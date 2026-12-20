@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DnSpy.App.ViewModels"
+             xmlns:controls="using:DnSpy.App.Controls"
+             x:Class="DnSpy.App.Views.ReplPanelView"
+             x:DataType="vm:MainWindowViewModel"
+             Background="{DynamicResource PanelBackgroundBrush}">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.repl-line">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock.repl-line.error">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+        </Style>
+        <Style Selector="TextBlock.repl-line.input">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+        </Style>
+        <Style Selector="TextBlock.repl-line-number">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="6,3">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button x:Name="ResetButton" Classes="toolbar" Command="{Binding ResetScriptCommand}" ToolTip.Tip="Reset script engine and clear output"
+                            Content="Reset" FontSize="11.5" Padding="7,2" MinHeight="24" />
+                    <Button x:Name="ClearScreenButton" Classes="toolbar" Command="{Binding ClearScriptOutputCommand}" ToolTip.Tip="Clear Screen (Ctrl+L)"
+                            Content="Clear Screen" FontSize="11.5" Padding="7,2" MinHeight="24" />
+                    <Button x:Name="HistoryPreviousButton" Classes="toolbar" Command="{Binding ReplHistoryPreviousCommand}" ToolTip.Tip="History Previous (Alt+Up)"
+                            Content="↑" FontSize="11.5" Padding="6,2" MinHeight="24" MinWidth="24" />
+                    <Button x:Name="HistoryNextButton" Classes="toolbar" Command="{Binding ReplHistoryNextCommand}" ToolTip.Tip="History Next (Alt+Down)"
+                            Content="↓" FontSize="11.5" Padding="6,2" MinHeight="24" MinWidth="24" />
+                    <Border Classes="toolbar-separator" />
+                    <Button x:Name="SaveReplButton" Classes="toolbar" Click="SaveRepl_Click" ToolTip.Tip="Save text (Ctrl+S)"
+                            Content="Save" FontSize="11.5" Padding="7,2" MinHeight="24" />
+                    <Button x:Name="SaveCodeButton" Classes="toolbar" Click="SaveCode_Click" ToolTip.Tip="Save code (Ctrl+Shift+S)"
+                            Content="Save Code" FontSize="11.5" Padding="7,2" MinHeight="24" />
+                    <CheckBox x:Name="WordWrapCheck" Content="Word Wrap" IsChecked="{Binding ReplWordWrap, Mode=OneWay}"
+                              Click="WordWrap_Click" ToolTip.Tip="Toggle word wrap (Ctrl+E, Ctrl+W)" FontSize="11.5" MinHeight="24" />
+                    <CheckBox x:Name="LineNumbersCheck" Content="Line Numbers" IsChecked="{Binding ReplLineNumbers, Mode=OneWay}"
+                              Click="LineNumbers_Click" ToolTip.Tip="Show line numbers" FontSize="11.5" MinHeight="24" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ScriptStatus}" VerticalAlignment="Center" FontSize="11.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                    <Button x:Name="RunButton" Classes="accent" Content="Run" Command="{Binding RunScriptCommand}"
+                            MinHeight="24" Padding="12,2" FontSize="11.5" ToolTip.Tip="Execute input (Enter / Ctrl+Enter)" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Output log -->
+        <Border Grid.Row="1" x:Name="OutputHost" Background="{DynamicResource CodeBackgroundBrush}">
+            <ScrollViewer x:Name="OutputScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="8,6">
+                <ItemsControl ItemsSource="{Binding ScriptOutputLines}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ReplOutputLine">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0" Text="{Binding LineNumber}" Classes="repl-line-number"
+                                           IsVisible="{Binding $parent[ItemsControl].DataContext.ReplLineNumbers}"
+                                           FontFamily="{Binding $parent[ItemsControl].DataContext.ReplFontFamilyValue}"
+                                           FontSize="{Binding $parent[ItemsControl].DataContext.ReplFontSize}"
+                                           TextAlignment="Right" MinWidth="26" />
+                                <SelectableTextBlock Grid.Column="1" Text="{Binding Text}" Classes="repl-line"
+                                                     Classes.error="{Binding IsError}" Classes.input="{Binding IsInput}"
+                                                     FontFamily="{Binding $parent[ItemsControl].DataContext.ReplFontFamilyValue}"
+                                                     FontSize="{Binding $parent[ItemsControl].DataContext.ReplFontSize}"
+                                                     TextWrapping="{Binding $parent[ItemsControl].DataContext.ReplTextWrapping}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Input editor -->
+        <Border Grid.Row="2" Background="{DynamicResource InputBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" MinHeight="92" MaxHeight="190">
+            <controls:ReplEditorView x:Name="ReplInput"
+                                     Text="{Binding ScriptCode, Mode=TwoWay}"
+                                     FontSize="{Binding ReplFontSize}"
+                                     EditorFontFamily="{Binding ReplFontFamily}"
+                                     ShowLineNumbers="{Binding ReplLineNumbers}"
+                                     WordWrap="{Binding ReplWordWrap}"
+                                     HighlightCurrentLine="{Binding ReplHighlightCurrentLine}"
+                                     TabSize="{Binding ReplTabSize}" />
+        </Border>
+    </Grid>
+</UserControl>

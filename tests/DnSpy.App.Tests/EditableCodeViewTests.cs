@@ -1,0 +1,319 @@
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using AvaloniaEdit;
+using DnSpy.App.Controls;
+using DnSpy.App.Services;
+using DnSpy.Core.Text;
+using Xunit;
+
+namespace DnSpy.App.Tests;
+
+public sealed class EditableCodeViewTests
+{
+    private static string ArtifactDirectory => Path.Combine(Path.GetTempPath(), "dnspy-next-headless-tests");
+
+    private sealed class TestViewModel : INotifyPropertyChanged
+    {
+        private string? _text;
+
+        public string? Text
+        {
+            get => _text;
+            set
+            {
+                if (_text == value)
+                    return;
+                _text = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Text)));
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    private static void ForceRender(Window window)
+    {
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static byte[] CapturePng(Window window, string name)
+    {
+        ForceRender(window);
+        var frame = window.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        Directory.CreateDirectory(ArtifactDirectory);
+        var path = Path.Combine(ArtifactDirectory, name + ".png");
+        frame!.Save(path, PngBitmapEncoderOptions.Default);
+        var bytes = File.ReadAllBytes(path);
+        Assert.True(bytes.Length > 5_000, $"Rendered frame '{name}' looks empty ({bytes.Length} bytes).");
+        return bytes;
+    }
+
+    private static Window ShowWindow(Control content)
+    {
+        var window = new Window
+        {
+            Width = 760,
+            Height = 460,
+            Content = content,
+        };
+        window.Show();
+        ForceRender(window);
+        return window;
+    }
+
+    private static void CloseWindow(Window window)
+    {
+        try
+        {
+            window.Close();
+        }
+        catch
+        {
+            // The headless test host may already have torn the window down.
+        }
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static TextEditor FindEditor(EditableCodeView view)
+    {
+        var editor = view.GetVisualDescendants().OfType<TextEditor>().FirstOrDefault();
+        Assert.NotNull(editor);
+        return editor!;
+    }
+
+    [AvaloniaFact]
+    public void Renders_Il_Text_To_Real_Pixels()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Text = "ldstr \"hello\"\nret",
+            Language = CodeLanguage.IL,
+        };
+        var window = ShowWindow(view);
+        try
+        {
+            var bytes = CapturePng(window, "editable-codeview-il");
+            Assert.Equal(0x89, bytes[0]);
+            Assert.Equal((byte)'P', bytes[1]);
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
+    }
+
+    [AvaloniaFact]
+    public void TwoWay_Binding_Updates_From_Vm_And_User_Edits()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var vm = new TestViewModel { Text = "initial" };
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Language = CodeLanguage.IL,
+        };
+        view.Bind(EditableCodeView.TextProperty, new Binding(nameof(TestViewModel.Text))
+        {
+            Mode = BindingMode.TwoWay,
+            Source = vm,
+        });
+        var window = ShowWindow(view);
+        try
+        {
+            Assert.Equal("initial", view.Text);
+            Assert.Equal("initial", FindEditor(view).Text);
+
+            int modifiedCount = 0;
+            view.TextModified += (_, _) => modifiedCount++;
+
+            vm.Text = "from vm";
+            ForceRender(window);
+            Assert.Equal("from vm", view.Text);
+            Assert.Equal("from vm", FindEditor(view).Text);
+            Assert.Equal(0, modifiedCount);
+
+            // Programmatic Text set (view -> editor) is not a user modification.
+            view.Text = "second";
+            Assert.Equal("second", vm.Text);
+            Assert.Equal(0, modifiedCount);
+
+            view.SelectAll();
+            view.InsertTextAtCaret("user edit");
+            Assert.Equal("user edit", view.Text);
+            Assert.Equal("user edit", vm.Text);
+            Assert.Equal("user edit", FindEditor(view).Text);
+            Assert.Equal(1, modifiedCount);
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
+    }
+
+    [AvaloniaFact]
+    public void CaretPositionChanged_Fires_With_OneBased_Position()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Text = "line1\nline2\nline3",
+            Language = CodeLanguage.IL,
+        };
+        var window = ShowWindow(view);
+        try
+        {
+            int events = 0;
+            (int Line, int Column) last = default;
+            view.CaretPositionChanged += (_, position) =>
+            {
+                events++;
+                last = position;
+            };
+
+            view.GoToLine(2);
+
+            Assert.Equal((2, 1), view.GetCaretPosition());
+            Assert.True(events > 0);
+            Assert.Equal((2, 1), last);
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
+    }
+
+    [AvaloniaFact]
+    public void IsReadOnly_Toggles_Editor_And_Blocks_InsertTextAtCaret()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Text = "abc",
+            Language = CodeLanguage.IL,
+        };
+        var window = ShowWindow(view);
+        try
+        {
+            var editor = FindEditor(view);
+            Assert.False(editor.IsReadOnly);
+
+            int modifiedCount = 0;
+            view.TextModified += (_, _) => modifiedCount++;
+
+            view.IsReadOnly = true;
+            Assert.True(view.IsReadOnly);
+            Assert.True(editor.IsReadOnly);
+
+            view.GoToLine(1);
+            view.InsertTextAtCaret("X");
+            Assert.Equal("abc", view.Text);
+            Assert.Equal(0, modifiedCount);
+
+            view.IsReadOnly = false;
+            Assert.False(editor.IsReadOnly);
+            view.InsertTextAtCaret("X");
+            Assert.Equal("Xabc", view.Text);
+            Assert.Equal(1, modifiedCount);
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Language_And_Theme_Switches_Rerender()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Text = ".method public void Foo()\n{\n    ldstr \"hello\"\n    ret\n}",
+            Language = CodeLanguage.IL,
+        };
+        var window = ShowWindow(view);
+        try
+        {
+            CapturePng(window, "editable-codeview-switch-dark-il");
+
+            view.Language = CodeLanguage.CSharp;
+            view.Text = "public sealed class Foo\n{\n    public int Value => 42;\n}";
+            CapturePng(window, "editable-codeview-switch-dark-csharp");
+
+            ThemeManager.Apply(ThemeKind.Light);
+            ForceRender(window);
+            CapturePng(window, "editable-codeview-switch-light-csharp");
+
+            view.Language = CodeLanguage.IL;
+            view.Text = ".method public void Foo()\n{\n    ldstr \"hello\"\n    ret\n}";
+            CapturePng(window, "editable-codeview-switch-light-il");
+
+            ThemeManager.Apply(ThemeKind.Dark);
+            ForceRender(window);
+            Assert.Equal(ThemeKind.Dark, ThemeManager.CurrentKind);
+            Assert.Equal(CodeLanguage.IL, view.Language);
+            Assert.Equal(".method public void Foo()\n{\n    ldstr \"hello\"\n    ret\n}", view.Text);
+        }
+        finally
+        {
+            ThemeManager.Apply(ThemeKind.Dark);
+            CloseWindow(window);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Indentation_Uses_Spaces_And_Indents_After_Opening_Brace()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Text = "{\nfoo();",
+            Language = CodeLanguage.CSharp,
+        };
+        var window = ShowWindow(view);
+        try
+        {
+            var editor = FindEditor(view);
+            Assert.Equal(4, editor.Options.IndentationSize);
+            Assert.True(editor.Options.ConvertTabsToSpaces);
+            Assert.True(editor.Options.AllowScrollBelowDocument);
+            Assert.False(editor.WordWrap);
+            Assert.True(editor.ShowLineNumbers);
+            Assert.Null(editor.SyntaxHighlighting);
+
+            var doc = editor.Document;
+            editor.TextArea.IndentationStrategy!.IndentLine(doc, doc.GetLineByNumber(2));
+            Assert.Equal("{\n    foo();", doc.Text);
+
+            doc.Replace(0, doc.TextLength, "{\n        bar();\n}");
+            var line3 = doc.GetLineByNumber(3);
+            editor.TextArea.IndentationStrategy!.IndentLine(doc, line3);
+            Assert.Equal("{\n        bar();\n    }", doc.Text);
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
+    }
+}

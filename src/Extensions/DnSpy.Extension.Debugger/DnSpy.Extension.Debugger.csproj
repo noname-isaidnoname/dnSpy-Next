@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DnSpy.Extension.Debugger</AssemblyName>
+    <RootNamespace>DnSpy.Extension.Debugger</RootNamespace>
+    <Description>Process explorer, process launch with console output capture, and .NET runtime diagnostics snapshots for dnSpy Next.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Diagnostics.NETCore.Client" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\..\tools\netcoredbg\**\*"
+          Link="tools\netcoredbg\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

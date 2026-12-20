@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DnSpy.Core</AssemblyName>
+    <RootNamespace>DnSpy.Core</RootNamespace>
+    <Description>Core assembly inspection, decompilation, search and analysis engine for dnSpy Next.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ICSharpCode.Decompiler" />
+    <PackageReference Include="dnlib" />
+  </ItemGroup>
+</Project>

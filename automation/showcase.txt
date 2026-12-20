@@ -1,0 +1,183 @@
+# Showcase automation script (drives the real desktop UI under Xvfb).
+# Run from the repository root via scripts/render-screenshots.sh, which prepares the
+# working copy at /tmp/dnspy-next-showcase/DnSpy.SampleLibrary.dll first.
+
+theme dark
+resize 1440 900
+screenshot docs/screenshots/01-welcome-dark.png
+
+# Run against a working copy so edit/assembly examples never modify the repository sample.
+open /tmp/dnspy-next-showcase/DnSpy.SampleLibrary.dll
+expect-workspace 1
+select DnSpy.SampleLibrary.TaskBoard
+expect-doc TaskBoard.cs
+expect-text BuildReportAsync
+expect-line-count 100
+screenshot docs/screenshots/02-csharp-decompile.png
+
+search TaskBoard
+expect-search 10
+screenshot docs/screenshots/03-workspace-search.png
+
+select DnSpy.SampleLibrary.TaskBoard::BuildReportAsync
+analyze
+expect-analyzer 4
+screenshot docs/screenshots/04-call-graph-analyzer.png
+
+dock close
+select DnSpy.SampleLibrary.InMemoryTaskRepository::AddAsync
+language il
+expect-doc AddAsync
+expect-text ldstr
+screenshot docs/screenshots/05-il-disassembly.png
+
+find ldstr
+screenshot docs/screenshots/06-find-in-document.png
+close-find
+
+metadata
+expect-doc metadata
+expect-text SHA-256
+screenshot docs/screenshots/07-metadata-overview.png
+
+language csharp
+select DnSpy.SampleLibrary.TaskBoard
+expect-doc TaskBoard.cs
+theme light
+expect-theme light
+screenshot docs/screenshots/08-csharp-light.png
+
+select DnSpy.SampleLibrary.InMemoryTaskRepository
+theme blue
+expect-theme blue
+screenshot docs/screenshots/09-csharp-blue-classic.png
+
+theme dark
+# ---- AsmEditor: C# editing in the top-level Edit Code window ----
+select DnSpy.SampleLibrary.TaskBoard::Classify
+expect-doc Classify
+edit-method
+screenshot-dialog docs/screenshots/10-edit-code-csharp.png
+edit-code-replace "\"critical: \"" "\"edited-critical: \""
+screenshot-dialog docs/screenshots/11-edit-code-modified.png
+edit-code-compile
+select DnSpy.SampleLibrary.TaskBoard::Classify
+expect-doc Classify
+expect-text "edited-critical: "
+screenshot docs/screenshots/12-csharp-edit-applied.png
+
+# Add Class (C#): baseline-style Add Type dialog, then the generated starter code
+add-class
+add-type-set name NewClass
+screenshot-dialog docs/screenshots/13-add-class-csharp.png
+add-type-accept
+screenshot-dialog docs/screenshots/13b-add-class-editor.png
+edit-code-close
+
+# Roslyn diagnostics when the edited code does not compile
+edit-class
+edit-code-replace "public sealed class TaskBoard" "public sealed class TaskBoard { broken"
+edit-code-compile-fail
+screenshot-dialog docs/screenshots/14-edit-code-errors.png
+edit-code-close
+
+# Save Assembly dialog (custom baseline-style dialog with .bak backup)
+save-as-dialog /tmp/dnspy-next-showcase/DnSpy.SampleLibrary-edited.dll
+screenshot-dialog docs/screenshots/15-save-assembly-dialog.png
+save-as-dialog-confirm
+
+# Settings dialog
+settings
+screenshot-dialog docs/screenshots/16-settings-appearance.png
+select-settings-category 1
+screenshot-dialog docs/screenshots/17-settings-editor.png
+select-settings-category 2
+screenshot-dialog docs/screenshots/18-settings-decompiler.png
+select-settings-category 3
+screenshot-dialog docs/screenshots/19-settings-extensions.png
+select-settings-page environment.fonts
+screenshot-dialog docs/screenshots/19b-settings-fonts.png
+select-settings-page decompiler.il
+screenshot-dialog docs/screenshots/19c-settings-decompiler-il.png
+select-settings-page compiler.csharp
+screenshot-dialog docs/screenshots/19d-settings-compiler-csharp.png
+select-settings-page compiler.autocompile
+screenshot-dialog docs/screenshots/19e-settings-auto-compile.png
+select-settings-page textviewer.general
+screenshot-dialog docs/screenshots/19f-settings-text-viewer.png
+select-settings-page output.general
+screenshot-dialog docs/screenshots/19g-settings-output.png
+settings-close
+
+# C# Interactive (Roslyn scripting extension)
+script "var total = 0; for (int i = 1; i <= 10; i++) total += i; Console.WriteLine(\"sum = \" + total); total"
+expect-script "return: 55"
+screenshot docs/screenshots/20-csharp-interactive.png
+script-reset
+
+# Debug & Diagnostics dock (process explorer + launch sessions)
+debug
+screenshot docs/screenshots/21-debug-diagnostics.png
+dock close
+
+# Interactive debugger via netcoredbg DAP: breakpoint in SampleConsole.Add, locals and call stack
+debugger-open
+debugger-break samples/DnSpy.SampleConsole/Program.cs 13
+debugger-launch false samples/DnSpy.SampleConsole/bin/Debug/net11.0/DnSpy.SampleConsole.dll
+debugger-wait-stopped 15000
+wait 300
+screenshot-dialog docs/screenshots/22-debugger-paused.png
+debugger-continue
+debugger-wait-exit 15000
+wait 150
+screenshot-dialog docs/screenshots/23-debugger-exited.png
+debugger-close
+
+# Edit Method uses a partial-class skeleton (rest of type supplied as hidden context)
+select DnSpy.SampleLibrary.TaskBoard::Classify
+edit-method
+screenshot-dialog docs/screenshots/25-edit-method-skeleton.png
+edit-code-close
+
+# Add Class Members opens an empty partial-class skeleton
+select DnSpy.SampleLibrary.TaskBoard
+add-members
+screenshot-dialog docs/screenshots/26-add-class-members.png
+edit-code-close
+
+# Metadata editor dialogs (Create/Edit/Delete/Duplicate) for types, members and assemblies
+select DnSpy.SampleLibrary.TaskBoard::Classify
+metadata-dialog edit-method
+screenshot-dialog docs/screenshots/27-metadata-edit-method.png
+metadata-dialog-close
+
+select DnSpy.SampleLibrary.TaskBoard
+metadata-dialog create-type
+screenshot-dialog docs/screenshots/28-metadata-create-type.png
+metadata-dialog-close
+
+# Per-method IL Instructions dialog (baseline-style opcode/operand/locals/EH/validation editor)
+select DnSpy.SampleLibrary.TaskBoard::Classify
+edit-il-instructions
+screenshot-dialog docs/screenshots/30-il-instructions.png
+il-instructions-close
+
+# C# IntelliSense completion popup (members after '.')
+edit-class
+edit-code-replace "public sealed class TaskBoard\n{\n" "public sealed class TaskBoard\n{\n\tprivate void CompProbe() { _repository. }\n"
+edit-code-caret 13 41
+edit-code-complete
+screenshot-dialog docs/screenshots/29-csharp-completion.png
+edit-code-close
+
+# Baseline-style Export to Project and Save Module dialogs
+export-dialog /tmp/dnspy-next-showcase/exported
+screenshot-dialog docs/screenshots/31-export-to-project.png
+export-dialog-close
+save-module-dialog /tmp/dnspy-next-showcase/DnSpy.SampleLibrary-saved-module.dll
+screenshot-dialog docs/screenshots/32-save-module.png
+save-module-dialog-close
+
+close-all
+screenshot docs/screenshots/24-welcome-recent.png
+dump

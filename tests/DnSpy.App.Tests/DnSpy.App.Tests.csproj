@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+    <UseAppHost>true</UseAppHost>
+    <AssemblyName>DnSpy.App.Tests</AssemblyName>
+    <RootNamespace>DnSpy.App.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" VersionOverride="4.0.2" />
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DnSpy.App\DnSpy.App.csproj" />
+    <ProjectReference Include="..\..\src\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\samples\DnSpy.SampleLibrary\DnSpy.SampleLibrary.csproj" />
+  </ItemGroup>
+</Project>

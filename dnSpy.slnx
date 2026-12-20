@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DnSpy.Core/DnSpy.Core.csproj" />
+    <Project Path="src/DnSpy.Cli/DnSpy.Cli.csproj" />
+    <Project Path="src/DnSpy.App/DnSpy.App.csproj" />
+    <Project Path="src/DnSpy.Extensions.Abstractions/DnSpy.Extensions.Abstractions.csproj" />
+  </Folder>
+  <Folder Name="/src/Extensions/">
+    <Project Path="src/Extensions/DnSpy.Extension.Analyzer/DnSpy.Extension.Analyzer.csproj" />
+    <Project Path="src/Extensions/DnSpy.Extension.AsmEditor/DnSpy.Extension.AsmEditor.csproj" />
+    <Project Path="src/Extensions/DnSpy.Extension.BamlDecompiler/DnSpy.Extension.BamlDecompiler.csproj" />
+    <Project Path="src/Extensions/DnSpy.Extension.Debugger/DnSpy.Extension.Debugger.csproj" />
+    <Project Path="src/Extensions/DnSpy.Extension.Examples/DnSpy.Extension.Examples.csproj" />
+    <Project Path="src/Extensions/DnSpy.Extension.Mcp/DnSpy.Extension.Mcp.csproj" />
+    <Project Path="src/Extensions/DnSpy.Extension.Scripting/DnSpy.Extension.Scripting.csproj" />
+    <Project Path="src/Extensions/DnSpy.Extension.StringSearcher/DnSpy.Extension.StringSearcher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj" />
+    <Project Path="tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj" />
+    <Project Path="tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/DnSpy.SampleConsole/DnSpy.SampleConsole.csproj" />
+    <Project Path="samples/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj" />
+  </Folder>
+</Solution>

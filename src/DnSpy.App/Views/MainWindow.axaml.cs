@@ -1,0 +1,2272 @@
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using DnSpy.App.Services;
+using DnSpy.App.ViewModels;
+using DnSpy.Core;
+using DnSpy.Extensions;
+using dnlib.DotNet;
+
+namespace DnSpy.App.Views;
+
+public partial class MainWindow : Window
+{
+    private MainWindowViewModel? _vm;
+    private bool _wordWrapChordPending;
+    private WordWrapChordTarget _wordWrapChordTarget = WordWrapChordTarget.Document;
+    private DispatcherTimer? _wordWrapChordTimer;
+    private bool _syncingFullScreen;
+
+    private enum WordWrapChordTarget
+    {
+        Document,
+        Repl,
+        Output,
+    }
+
+    /// <summary>The most recently opened top-level Edit Code window (used by automation and tests).</summary>
+    public EditCodeWindow? ActiveEditCodeWindow { get; private set; }
+
+    /// <summary>The most recently opened Save Assembly dialog (used by automation and tests).</summary>
+    public SaveAssemblyDialog? ActiveSaveAssemblyDialog { get; private set; }
+
+    /// <summary>The most recently opened metadata editor dialog (used by automation and tests).</summary>
+    public MetadataEditorDialog? ActiveMetadataDialog { get; private set; }
+
+    /// <summary>The most recently opened Export to Project dialog (used by automation and tests).</summary>
+    public ExportToProjectDialog? ActiveExportToProjectDialog { get; private set; }
+
+    /// <summary>The most recently opened Save Module dialog (used by automation and tests).</summary>
+    public SaveModuleDialog? ActiveSaveModuleDialog { get; private set; }
+
+    /// <summary>The most recently opened interactive Debugger window (used by automation and tests).</summary>
+    public DebuggerWindow? ActiveDebuggerWindow { get; private set; }
+
+    /// <summary>The Debug Program dialog opened by Start Without Debugging, if any.</summary>
+    public DebugProgramDialog? ActiveDebugProgramDialog { get; private set; }
+
+    /// <summary>The Add Type dialog opened by Add Class (C#) (used by automation and tests).</summary>
+    public AddTypeDialog? ActiveAddTypeDialog { get; private set; }
+
+    /// <summary>The most recently opened IL Instructions dialog (used by automation and tests).</summary>
+    public IlInstructionsDialog? ActiveIlInstructionsDialog { get; private set; }
+
+    /// <summary>Shared debugger/code-viewer integration service for this window.</summary>
+    public DebugCodeIntegrationService? DebugIntegration { get; private set; }
+
+    /// <summary>The main view model currently bound as DataContext (if any).</summary>
+    public MainWindowViewModel? ViewModel => _vm;
+
+    public AddTypeDialogViewModel? ActiveAddTypeViewModel => ActiveAddTypeDialog?.ViewModel;
+
+    public WindowsDialog? ActiveWindowsDialog { get; private set; }
+    public AboutDialog? ActiveAboutDialog { get; private set; }
+    public OpenListDialog? ActiveOpenListDialog { get; private set; }
+    public RuntimeAssemblyPickerDialog? ActiveRuntimePickerDialog { get; private set; }
+    public StringReferencesDialog? ActiveStringReferencesDialog { get; private set; }
+
+    /// <summary>Accepts the open Add Type dialog (validating its fields) and opens the Edit Code window.</summary>
+    public bool ConfirmAddType() => ActiveAddTypeDialog?.Accept() == true;
+
+    public void CancelAddType() => ActiveAddTypeDialog?.Cancel();
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        DataContextChanged += OnDataContextChanged;
+        AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(DragDrop.DropEvent, OnDrop);
+        AddHandler(DragDrop.DragOverEvent, OnDragOver);
+        ExplorerTree.AddHandler(DragDrop.DragOverEvent, ExplorerTree_DragOver);
+        ExplorerTree.AddHandler(DragDrop.DropEvent, ExplorerTree_Drop);
+        Closing += (_, _) => _vm?.SaveSettings();
+        Closed += (_, _) =>
+        {
+            try { DebugIntegration?.Dispose(); } catch { }
+            DebugIntegration = null;
+            _vm?.Workspace.Dispose();
+        };
+        PropertyChanged += OnWindowPropertyChanged;
+    }
+
+    private void OnDataContextChanged(object? sender, EventArgs e)
+    {
+        if (_vm is not null)
+        {
+            _vm.SearchFocusRequested -= OnSearchFocusRequested;
+            _vm.SettingsRequested -= OnSettingsRequested;
+            _vm.SaveAssemblyAsRequested -= OnSaveAssemblyAsRequested;
+            _vm.DebuggerWindowRequested -= OnDebuggerWindowRequested;
+            _vm.CodeEditRequested -= OnCodeEditRequested;
+            _vm.AddTypeDialogRequested -= OnAddTypeDialogRequested;
+            _vm.MetadataDialogRequested -= OnMetadataDialogRequested;
+            _vm.IlInstructionsDialogRequested -= OnIlInstructionsDialogRequested;
+            _vm.ExportToProjectDialogRequested -= OnExportToProjectDialogRequested;
+            _vm.SaveModuleDialogRequested -= OnSaveModuleDialogRequested;
+            _vm.WindowsDialogRequested -= OnWindowsDialogRequested;
+            _vm.AboutDialogRequested -= OnAboutDialogRequested;
+            _vm.OpenRuntimeDialogRequested -= OnOpenRuntimeDialogRequested;
+            _vm.OpenListDialogRequested -= OnOpenListDialogRequested;
+            _vm.StringReferencesDialogRequested -= OnStringReferencesDialogRequested;
+            _vm.OpenUrlRequested -= OnOpenUrlRequested;
+            _vm.NewWindowRequested -= OnNewWindowRequested;
+            _vm.CodeFocusRequested -= OnCodeFocusRequested;
+            _vm.ExplorerFocusRequested -= OnExplorerFocusRequested;
+            _vm.FullScreenChanged -= OnFullScreenChanged;
+        }
+        _vm = DataContext as MainWindowViewModel;
+        if (_vm is not null)
+            _vm.ClipboardWriter = null;
+        try { DebugIntegration?.Dispose(); } catch { }
+        DebugIntegration = null;
+        if (_vm is not null)
+        {
+            DebugIntegration = new DebugCodeIntegrationService(this, _vm);
+            _vm.SearchFocusRequested += OnSearchFocusRequested;
+            _vm.SettingsRequested += OnSettingsRequested;
+            _vm.SaveAssemblyAsRequested += OnSaveAssemblyAsRequested;
+            _vm.DebuggerWindowRequested += OnDebuggerWindowRequested;
+            _vm.CodeEditRequested += OnCodeEditRequested;
+            _vm.AddTypeDialogRequested += OnAddTypeDialogRequested;
+            _vm.MetadataDialogRequested += OnMetadataDialogRequested;
+            _vm.IlInstructionsDialogRequested += OnIlInstructionsDialogRequested;
+            _vm.ExportToProjectDialogRequested += OnExportToProjectDialogRequested;
+            _vm.SaveModuleDialogRequested += OnSaveModuleDialogRequested;
+            _vm.WindowsDialogRequested += OnWindowsDialogRequested;
+            _vm.AboutDialogRequested += OnAboutDialogRequested;
+            _vm.OpenRuntimeDialogRequested += OnOpenRuntimeDialogRequested;
+            _vm.OpenListDialogRequested += OnOpenListDialogRequested;
+            _vm.StringReferencesDialogRequested += OnStringReferencesDialogRequested;
+            _vm.OpenUrlRequested += OnOpenUrlRequested;
+            _vm.ClipboardWriter = WriteClipboardTextAsync;
+            _vm.NewWindowRequested += OnNewWindowRequested;
+            _vm.CodeFocusRequested += OnCodeFocusRequested;
+            _vm.ExplorerFocusRequested += OnExplorerFocusRequested;
+            _vm.FullScreenChanged += OnFullScreenChanged;
+        }
+    }
+
+    private void OnIlInstructionsDialogRequested(object? sender, MainWindowViewModel.IlInstructionsDialogRequest request)
+    {
+        if (_vm is null)
+            return;
+        if (ActiveIlInstructionsDialog is { } existing && existing.IsVisible)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new IlInstructionsDialog(_vm, request.Assembly, request.MethodToken);
+        dialog.OnAppliedAsync = result => _vm.CompleteIlBodyEditAsync(request, result);
+        ActiveIlInstructionsDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveIlInstructionsDialog, dialog))
+                ActiveIlInstructionsDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private void OnMetadataDialogRequested(object? sender, MainWindowViewModel.MetadataDialogRequest request)
+    {
+        if (_vm is null)
+            return;
+        if (ActiveMetadataDialog is { } existing && existing.IsVisible)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new MetadataEditorDialog(_vm, request.Assembly, request.ViewModel);
+        ActiveMetadataDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveMetadataDialog, dialog))
+                ActiveMetadataDialog = null;
+            _vm?.NotifyMetadataDialogClosed(request.ViewModel);
+        };
+        dialog.Show(this);
+    }
+
+    private void OnExportToProjectDialogRequested(object? sender, EventArgs e)
+    {
+        if (_vm is null || _vm.CurrentAssembly is not { } assembly)
+            return;
+        if (ActiveExportToProjectDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var viewModel = new ExportToProjectViewModel(new[] { assembly }, _vm.Dialogs, _vm.BamlDecompiler);
+        var dialog = new ExportToProjectDialog(viewModel);
+        ActiveExportToProjectDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveExportToProjectDialog, dialog))
+                ActiveExportToProjectDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private void OnSaveModuleDialogRequested(object? sender, EventArgs e)
+    {
+        if (_vm?.CurrentAssembly is not { } assembly)
+            return;
+        if (ActiveSaveModuleDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new SaveModuleDialog(assembly, _vm.Dialogs,
+            saveAsync: (asm, path, options) => _vm.SaveAssemblyWithOptionsAsync(asm, path, options));
+        ActiveSaveModuleDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveSaveModuleDialog, dialog))
+                ActiveSaveModuleDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private async void OnSettingsRequested(object? sender, EventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var dialog = new SettingsDialog(_vm);
+        var pageKey = _vm.SettingsRequestedPageKey;
+        _vm.SettingsRequestedPageKey = null;
+        if (!string.IsNullOrWhiteSpace(pageKey))
+            dialog.SelectCategoryByKey(pageKey!);
+        await dialog.ShowDialog(this);
+    }
+
+    private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != WindowStateProperty || _syncingFullScreen || _vm is null)
+            return;
+        _syncingFullScreen = true;
+        try { _vm.SetFullScreen(WindowState == WindowState.FullScreen); }
+        finally { _syncingFullScreen = false; }
+    }
+
+    private void OnFullScreenChanged(object? sender, bool fullScreen)
+    {
+        if (_syncingFullScreen)
+            return;
+        _syncingFullScreen = true;
+        try
+        {
+            WindowState = fullScreen ? WindowState.FullScreen : WindowState.Normal;
+        }
+        finally
+        {
+            _syncingFullScreen = false;
+        }
+    }
+
+    private void OnWindowsDialogRequested(object? sender, EventArgs e) => ShowWindowsDialog();
+
+    private void OnAboutDialogRequested(object? sender, EventArgs e) => ShowAboutDialog();
+
+    private void OnOpenRuntimeDialogRequested(object? sender, EventArgs e) => ShowRuntimePickerDialog();
+
+    private void OnOpenListDialogRequested(object? sender, EventArgs e) => ShowOpenListDialog();
+
+    private void OnStringReferencesDialogRequested(object? sender, LoadedAssembly assembly) => ShowStringReferencesDialog(assembly);
+
+    private void OnNewWindowRequested(object? sender, EventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var newVm = new MainWindowViewModel(_vm.SettingsService);
+        var window = new MainWindow { DataContext = newVm };
+        newVm.Dialogs = new AvaloniaFileDialogService(window);
+        window.Show();
+    }
+
+    private void OnCodeFocusRequested(object? sender, EventArgs e) => FocusActiveCodeView();
+
+    private void OnExplorerFocusRequested(object? sender, EventArgs e)
+    {
+        ExplorerTree.Focus();
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } node)
+            node.IsSelected = true;
+    }
+
+    private void ShowWindowsDialog()
+    {
+        if (_vm is null)
+            return;
+        if (ActiveWindowsDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            existing.RefreshEntries();
+            return;
+        }
+        var dialog = new WindowsDialog(_vm);
+        ActiveWindowsDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveWindowsDialog, dialog))
+                ActiveWindowsDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private void ShowAboutDialog()
+    {
+        if (_vm is null)
+            return;
+        if (ActiveAboutDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new AboutDialog(_vm);
+        ActiveAboutDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveAboutDialog, dialog))
+                ActiveAboutDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private void ShowRuntimePickerDialog()
+    {
+        if (_vm is null)
+            return;
+        if (ActiveRuntimePickerDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new RuntimeAssemblyPickerDialog();
+        ActiveRuntimePickerDialog = dialog;
+        dialog.Accepted += paths => _ = _vm.OpenAssemblyPathsAsync(paths);
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveRuntimePickerDialog, dialog))
+                ActiveRuntimePickerDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private void ShowOpenListDialog()
+    {
+        if (_vm is null)
+            return;
+        if (ActiveOpenListDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new OpenListDialog(_vm, _vm.Dialogs);
+        ActiveOpenListDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveOpenListDialog, dialog))
+                ActiveOpenListDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private void ShowStringReferencesDialog(LoadedAssembly assembly)
+    {
+        if (_vm is null)
+            return;
+        if (ActiveStringReferencesDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new StringReferencesDialog(_vm, assembly);
+        ActiveStringReferencesDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveStringReferencesDialog, dialog))
+                ActiveStringReferencesDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private async void OnSaveAssemblyAsRequested(object? sender, EventArgs e)
+    {
+        if (_vm?.CurrentAssembly is not { } assembly)
+            return;
+        var dialog = new SaveAssemblyDialog(_vm, assembly);
+        ActiveSaveAssemblyDialog = dialog;
+        try
+        {
+            await dialog.ShowDialog(this);
+        }
+        finally
+        {
+            if (ReferenceEquals(ActiveSaveAssemblyDialog, dialog))
+                ActiveSaveAssemblyDialog = null;
+        }
+    }
+
+    private void OnDebuggerWindowRequested(object? sender, EventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (ActiveDebuggerWindow is { } existing)
+        {
+            DebugIntegration?.AttachDebuggerWindow(existing, syncStoreToViewModel: true);
+            existing.Activate();
+            return;
+        }
+        var debuggerSettings = _vm.BuildDebuggerSettingsOptions();
+        var options = new DnSpy.Extensions.DebuggerWindowOptions(debuggerSettings)
+        {
+            StopAtEntryDefault = _vm.DebuggerStopAtEntryDefault,
+        };
+        var window = new DebuggerWindow(_vm, _vm.CurrentAssembly, options);
+        window.ViewModel.StopAtEntry = _vm.DebuggerStopAtEntryDefault;
+        ActiveDebuggerWindow = window;
+        DebugIntegration?.AttachDebuggerWindow(window, syncStoreToViewModel: true);
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveDebuggerWindow, window))
+                ActiveDebuggerWindow = null;
+        };
+        window.Show(this);
+    }
+
+    private void OnAddTypeDialogRequested(object? sender, MainWindowViewModel.AddTypeDialogRequest request)
+    {
+        if (_vm is null)
+            return;
+        if (ActiveAddTypeDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new AddTypeDialog(new AddTypeDialogViewModel(
+            request.Namespaces, request.DefaultNamespace, request.SuggestedName ?? ""));
+        ActiveAddTypeDialog = dialog;
+        dialog.Accepted += (_, _) =>
+        {
+            if (_vm is not null && !string.IsNullOrEmpty(_vm.StatusMessage))
+                _vm.StatusMessage = $"Creating {dialog.ViewModel.KindName} {dialog.ViewModel.Namespace}{(string.IsNullOrEmpty(dialog.ViewModel.Namespace) ? "" : ".")}{dialog.ViewModel.Name}…";
+            _vm?.OpenAddTypeEditor(request.Assembly, dialog.ViewModel.GetOptions());
+        };
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveAddTypeDialog, dialog))
+                ActiveAddTypeDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private void OnCodeEditRequested(object? sender, MainWindowViewModel.CodeEditRequest request)
+    {
+        if (_vm is null)
+            return;
+        var window = request.NewTypeOptions is not null
+            ? new EditCodeWindow(_vm, request.Assembly, request.NewTypeOptions)
+            : request.IsAddType
+                ? new EditCodeWindow(_vm, request.Assembly, request.Namespace, request.SuggestedName)
+                : new EditCodeWindow(_vm, request.Assembly, request.TypeToken, request.MemberToken, request.AddMembersOnly);
+        ActiveEditCodeWindow = window;
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveEditCodeWindow, window))
+                ActiveEditCodeWindow = null;
+        };
+        window.Show(this);
+    }
+
+    private async Task WriteClipboardTextAsync(string text)
+    {
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is not null)
+            await clipboard.SetTextAsync(text);
+    }
+
+    private void OnOpenUrlRequested(object? sender, string url) => _ = OpenUrlAsync(url);
+
+    private void OnSearchFocusRequested(object? sender, EventArgs e)
+    {
+        Dispatcher.UIThread.Post(() => SearchPanelHost.FocusSearchBox(), DispatcherPriority.Input);
+    }
+
+    private bool IsPanelContextActive(BottomDockTab tab, Control? panel)
+    {
+        if (_vm is null || !_vm.IsBottomDockVisible || _vm.SelectedBottomTab != tab)
+            return false;
+        if (panel is ReplPanelView repl && repl.ContainsFocus())
+            return true;
+        if (panel is OutputPanelView output && output.ContainsFocus())
+            return true;
+        if (panel is SearchPanelView search && search.ContainsFocus())
+            return true;
+        if (panel is AnalyzerPanelView analyzer && analyzer.ContainsFocus())
+            return true;
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        if (focused is Control control)
+        {
+            if (control is TextBox || control.FindAncestorOfType<CodeDocumentView>() is not null ||
+                control.FindAncestorOfType<DnSpy.App.Controls.EditableCodeView>() is not null ||
+                control.FindAncestorOfType<Window>() is not null)
+                return false;
+        }
+        return true;
+    }
+
+    private static bool IsCtrl(KeyEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Control);
+    private static bool IsShift(KeyEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+    private static bool IsAlt(KeyEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+
+    private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var ctrl = IsCtrl(e);
+        var shift = IsShift(e);
+        var alt = IsAlt(e);
+
+        if (ctrl && shift && !alt && e.Key == Key.O)
+        {
+            Execute(_vm.OpenRuntimeAssemblyCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.T)
+        {
+            Execute(_vm.NewTabCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.F4)
+        {
+            Execute(_vm.CloseDocumentCommand, _vm.ActiveDocument);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && shift && !alt && e.Key == Key.P)
+        {
+            _vm.Explorer.CollapseAll();
+            e.Handled = true;
+            return;
+        }
+        if (shift && alt && !ctrl && e.Key == Key.Enter)
+        {
+            Execute(_vm.ToggleFullScreenCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && alt && !shift && e.Key == Key.D0)
+        {
+            Execute(_vm.FocusCodeViewCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && alt && !shift && e.Key == Key.L)
+        {
+            Execute(_vm.FocusAssemblyExplorerCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && alt && !shift && e.Key == Key.D2)
+        {
+            _vm.ShowBottomDock(BottomDockTab.Output);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && alt && !shift && e.Key == Key.N)
+        {
+            _vm.ShowBottomDock(BottomDockTab.Scripting);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && shift && !alt && e.Key == Key.R)
+        {
+            Execute(_vm.AnalyzeSelectedCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && alt && !shift && e.Key == Key.E)
+        {
+            _ = ShowExceptionSettingsDialogAsync();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && alt && !shift && e.Key == Key.U)
+        {
+            _ = ShowModulesDialogAsync();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && alt && !shift && e.Key == Key.P)
+        {
+            _ = ShowAttachToProcessDialogAsync();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && alt && !shift && e.Key == Key.B)
+        {
+            EnsureDebuggerWindow()?.Activate();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.F5)
+        {
+            _ = StartWithoutDebuggingAsync();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && shift && !alt && e.Key == Key.F9)
+        {
+            _ = DebugDeleteAllBreakpointsAsync();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.F9)
+        {
+            _ = ToggleEnableBreakpointAtCaretAsync();
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && !shift && !alt && e.Key == Key.F9)
+        {
+            _ = ToggleBreakpointAtCaretAsync();
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && shift && !alt && e.Key == Key.F9)
+        {
+            _ = DebugDeleteAllBreakpointsAsync();
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && !shift && !alt && e.Key == Key.F10)
+        {
+            _ = DebugStepOverAsync();
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && !shift && !alt && e.Key == Key.F11)
+        {
+            _ = DebugStepIntoAsync();
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && shift && !alt && e.Key == Key.F11)
+        {
+            _ = DebugStepOutAsync();
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && shift && !alt && e.Key == Key.F5)
+        {
+            _ = DebugStopAsync();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && shift && !alt && e.Key == Key.F5)
+        {
+            _ = DebugRestartAsync();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && alt && e.Key is Key.Pause or Key.Cancel)
+        {
+            _ = DebugPauseAsync();
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && !shift && alt && e.Key == Key.Multiply)
+        {
+            _ = ShowNextStatementAsync();
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && !shift && !alt && e.Key == Key.Back && !IsTextEditingFocused() && _vm.GoBackCommand.CanExecute(null))
+        {
+            Execute(_vm.GoBackCommand, null);
+            e.Handled = true;
+            return;
+        }
+
+        if (_wordWrapChordPending)
+        {
+            _wordWrapChordPending = false;
+            _wordWrapChordTimer?.Stop();
+            if (ctrl && !shift && !alt && e.Key == Key.W)
+            {
+                if (_wordWrapChordTarget == WordWrapChordTarget.Repl)
+                {
+                    _vm.ToggleReplWordWrap();
+                    e.Handled = true;
+                    return;
+                }
+                if (_wordWrapChordTarget == WordWrapChordTarget.Output)
+                {
+                    _vm.Output.WordWrap = !_vm.Output.WordWrap;
+                    e.Handled = true;
+                    return;
+                }
+                if (_vm.ActiveDocument is { IsEditableIl: false })
+                {
+                    _vm.ToggleWordWrapCommand.Execute(null);
+                    e.Handled = true;
+                    return;
+                }
+            }
+            _wordWrapChordTarget = WordWrapChordTarget.Document;
+        }
+
+        if (ctrl && !shift && !alt && e.Key == Key.L)
+        {
+            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost))
+            {
+                _vm.ClearScriptScreen();
+                e.Handled = true;
+                return;
+            }
+            if (IsPanelContextActive(BottomDockTab.Output, OutputPanelHost))
+            {
+                if (_vm.ClearOutputCommand.CanExecute(null))
+                    _vm.ClearOutputCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+        }
+
+        if (ctrl && !alt && e.Key == Key.Z && !IsTextEditingFocused())
+        {
+            var activeDoc = _vm.ActiveDocument;
+            if (shift)
+            {
+                if (activeDoc is { IsEditableIl: false } && activeDoc.CanRedoTextEdit)
+                {
+                    activeDoc.RedoTextEdit();
+                    e.Handled = true;
+                    return;
+                }
+                if (_vm.RedoMetadataEditCommand.CanExecute(null))
+                {
+                    _vm.RedoMetadataEditCommand.Execute(null);
+                    e.Handled = true;
+                    return;
+                }
+            }
+            else
+            {
+                if (activeDoc is { IsEditableIl: false } && activeDoc.CanUndoTextEdit)
+                {
+                    activeDoc.UndoTextEdit();
+                    e.Handled = true;
+                    return;
+                }
+                if (_vm.UndoMetadataEditCommand.CanExecute(null))
+                {
+                    _vm.UndoMetadataEditCommand.Execute(null);
+                    e.Handled = true;
+                    return;
+                }
+            }
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.Y && !IsTextEditingFocused())
+        {
+            var activeDoc = _vm.ActiveDocument;
+            if (activeDoc is { IsEditableIl: false } && activeDoc.CanRedoTextEdit)
+            {
+                activeDoc.RedoTextEdit();
+                e.Handled = true;
+                return;
+            }
+            if (_vm.RedoMetadataEditCommand.CanExecute(null))
+            {
+                _vm.RedoMetadataEditCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+        }
+
+        if (!ctrl && !shift && alt && e.Key == Key.Enter && !IsTextEditingFocused())
+        {
+            var metadataNode = _vm.ResolveMetadataShortcutNode();
+            if (_vm.RequestEditMetadataForNode(metadataNode))
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+        if (!ctrl && !shift && !alt && e.Key == Key.Delete && !IsTextEditingFocused() &&
+            !IsPanelContextActive(BottomDockTab.Analyzer, AnalyzerPanelHost))
+        {
+            var deleteNode = _vm.ResolveMetadataShortcutNode();
+            if (deleteNode is not null && deleteNode.Kind is AssemblyNodeKind.Type or AssemblyNodeKind.Method or
+                AssemblyNodeKind.Field or AssemblyNodeKind.Property or AssemblyNodeKind.Event or
+                AssemblyNodeKind.Resource or AssemblyNodeKind.Namespace)
+            {
+                _ = _vm.DeleteMetadataNodeForNodeAsync(deleteNode);
+                e.Handled = true;
+                return;
+            }
+        }
+        if (!ctrl && !shift && !alt && e.Key == Key.F2)
+        {
+            Execute(_vm.RenameSelectedCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && !shift && !alt && e.Key == Key.F6)
+        {
+            Execute(_vm.EditAssemblyIlCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && shift && !alt && e.Key == Key.E)
+        {
+            var activeNode = _vm.ActiveDocument?.Node ?? (_vm.Explorer.SelectedNode is { IsPlaceholder: false } sv ? sv.Node : null);
+            if (activeNode is not null && activeNode.Kind != AssemblyNodeKind.Type && _vm.EditMethodCSharpCommand.CanExecute(null))
+                Execute(_vm.EditMethodCSharpCommand, null);
+            else
+                Execute(_vm.EditClassCSharpCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !alt && e.Key == Key.D)
+        {
+            if (_vm.ActiveDocument is { IsEditableIl: false } && FindActiveCodeView() is { } codeView)
+            {
+                if (shift)
+                    codeView.OpenGoToMetadataTableRowDialog();
+                else
+                    codeView.OpenGoToTokenDialog();
+                e.Handled = true;
+                return;
+            }
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.H)
+        {
+            if (_vm.ActiveDocument is { IsEditableIl: false } docReplace)
+            {
+                docReplace.OpenReplace();
+                e.Handled = true;
+                return;
+            }
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.I)
+        {
+            if (_vm.ActiveDocument is { IsEditableIl: false } docIncremental)
+            {
+                docIncremental.OpenIncrementalSearch();
+                e.Handled = true;
+                return;
+            }
+        }
+        if (ctrl && shift && !alt && e.Key == Key.S)
+        {
+            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost))
+            {
+                _ = _vm.SaveReplCodeAsync();
+                e.Handled = true;
+                return;
+            }
+            if (_vm.SaveAllCommand.CanExecute(null))
+                Execute(_vm.SaveAllCommand, null);
+            else
+                Execute(_vm.SaveAssemblyAsCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.S)
+        {
+            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost))
+            {
+                _ = _vm.SaveReplTextAsync();
+                e.Handled = true;
+                return;
+            }
+            if (IsPanelContextActive(BottomDockTab.Output, OutputPanelHost))
+            {
+                _ = _vm.SaveOutputAsync();
+                e.Handled = true;
+                return;
+            }
+            if (_vm.SaveAssemblyIlCommand.CanExecute(null))
+            {
+                _vm.SaveAssemblyIlCommand.Execute(null);
+                e.Handled = true;
+            }
+            else if (_vm.ActiveDocument is { IsEditableIl: true })
+            {
+                _vm.StatusMessage = "No IL changes to assemble. Edit the IL first.";
+                e.Handled = true;
+            }
+            else if (_vm.ActiveDocument is not null)
+            {
+                _ = _vm.SaveActiveCodeAsync();
+                e.Handled = true;
+            }
+            else
+            {
+                _vm.StatusMessage = "Open a document to save code.";
+                e.Handled = true;
+            }
+            return;
+        }
+
+        if (ctrl && !shift && !alt && e.Key == Key.B && !IsTextEditingFocused())
+        {
+            _ = CopySelectedIlBytesAsync();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.O)
+        {
+            Execute(_vm.OpenAssemblyCommand, null);
+            e.Handled = true;
+        }
+        else if (ctrl && !shift && !alt && e.Key == Key.W)
+        {
+            Execute(_vm.CloseDocumentCommand, _vm.ActiveDocument);
+            e.Handled = true;
+        }
+        else if (ctrl && !shift && !alt && e.Key == Key.R)
+        {
+            Execute(_vm.ReloadCommand, null);
+            e.Handled = true;
+        }
+        else if (ctrl && !shift && !alt && e.Key == Key.E)
+        {
+            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost))
+            {
+                _wordWrapChordTarget = WordWrapChordTarget.Repl;
+                _wordWrapChordPending = true;
+                EnsureWordWrapChordTimer();
+                e.Handled = true;
+            }
+            else if (IsPanelContextActive(BottomDockTab.Output, OutputPanelHost))
+            {
+                _wordWrapChordTarget = WordWrapChordTarget.Output;
+                _wordWrapChordPending = true;
+                EnsureWordWrapChordTimer();
+                e.Handled = true;
+            }
+            else if (_vm.ActiveDocument is { IsEditableIl: false })
+            {
+                // Baseline Word Wrap chord: Ctrl+E, Ctrl+W. Defer the Ctrl+E Export shortcut briefly
+                // so the chord can complete; timeout runs Export as before.
+                _wordWrapChordTarget = WordWrapChordTarget.Document;
+                _wordWrapChordPending = true;
+                EnsureWordWrapChordTimer();
+            }
+            else
+            {
+                Execute(_vm.ExportCommand, null);
+            }
+            e.Handled = true;
+        }
+        else if (ctrl && !shift && !alt && e.Key == Key.F)
+        {
+            if (_vm.ActiveDocument is not null)
+            {
+                _vm.ActiveDocument.OpenFind();
+                e.Handled = true;
+            }
+        }
+        else if (ctrl && shift && !alt && (e.Key == Key.F || e.Key == Key.K))
+        {
+            _vm.RequestSearchFocus();
+            e.Handled = true;
+        }
+        else if (!ctrl && alt && e.Key == Key.Left)
+        {
+            Execute(_vm.GoBackCommand, null);
+            e.Handled = true;
+        }
+        else if (!ctrl && alt && e.Key == Key.Right)
+        {
+            Execute(_vm.GoForwardCommand, null);
+            e.Handled = true;
+        }
+        else if (!ctrl && !alt && e.Key == Key.F3)
+        {
+            if (shift)
+                _vm.FindPreviousCommand.Execute(null);
+            else
+                _vm.FindNextCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (!ctrl && !shift && !alt && e.Key == Key.F5)
+        {
+            if (ActiveDebuggerWindow?.ViewModel.CanContinue == true)
+                _ = ActiveDebuggerWindow.ViewModel.ContinueAsync();
+            else
+                StartDebugging();
+            e.Handled = true;
+        }
+        else if (ctrl && !alt && e.Key == Key.Tab && _vm.Documents.Count > 0)
+        {
+            var index = _vm.ActiveDocument is null ? -1 : _vm.Documents.IndexOf(_vm.ActiveDocument);
+            index = shift
+                ? (index <= 0 ? _vm.Documents.Count - 1 : index - 1)
+                : (index + 1) % _vm.Documents.Count;
+            _vm.ActivateDocument(_vm.Documents[index]);
+            e.Handled = true;
+        }
+        else if (!ctrl && !shift && !alt && e.Key == Key.Escape)
+        {
+            if (_vm.ActiveDocument is { IsFindVisible: true })
+            {
+                _vm.ActiveDocument.CloseFind();
+                e.Handled = true;
+            }
+            else if (_vm.IsBottomDockVisible && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox &&
+                     !IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost))
+            {
+                _vm.IsBottomDockVisible = false;
+                e.Handled = true;
+            }
+        }
+    }
+
+    private void EnsureWordWrapChordTimer()
+    {
+        if (_wordWrapChordTimer is null)
+        {
+            _wordWrapChordTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+            _wordWrapChordTimer.Tick += OnWordWrapChordTimeout;
+        }
+        _wordWrapChordTimer.Stop();
+        _wordWrapChordTimer.Start();
+    }
+
+    private void OnWordWrapChordTimeout(object? sender, EventArgs e)
+    {
+        _wordWrapChordTimer?.Stop();
+        if (!_wordWrapChordPending)
+            return;
+        _wordWrapChordPending = false;
+        if (_wordWrapChordTarget != WordWrapChordTarget.Document)
+        {
+            _wordWrapChordTarget = WordWrapChordTarget.Document;
+            return;
+        }
+        if (_vm is not null)
+            Execute(_vm.ExportCommand, null);
+    }
+
+    private CodeDocumentView? FindActiveCodeView()
+    {
+        if (_vm?.ActiveDocument is not { } doc)
+            return null;
+        return this.GetVisualDescendants()
+            .OfType<CodeDocumentView>()
+            .FirstOrDefault(v => ReferenceEquals(v.DataContext, doc));
+    }
+
+    private bool IsTextEditingFocused()
+    {
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        return focused is TextBox or DnSpy.App.Controls.EditableCodeView;
+    }
+
+    private static void Execute(System.Windows.Input.ICommand command, object? parameter)
+    {
+        if (command.CanExecute(parameter))
+            command.Execute(parameter);
+    }
+
+    private async Task GoToMetadataTokenAsync()
+    {
+        if (_vm?.ActiveDocument is not { } doc)
+            return;
+        var input = await _vm.Dialogs.PromptAsync("Go to Metadata Token", "Metadata token (hex or decimal, e.g. 0x06000021):", "0x", "0x06000021");
+        if (string.IsNullOrWhiteSpace(input))
+            return;
+        input = input.Trim();
+        int token;
+        var ok = input.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? int.TryParse(input[2..], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out token)
+            : int.TryParse(input, out token) || int.TryParse(input, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out token);
+        if (!ok || token == 0)
+        {
+            _vm.StatusMessage = $"Invalid metadata token: {input}";
+            return;
+        }
+        var node = doc.Assembly.FindNodeByToken(token);
+        if (node is null)
+        {
+            _vm.StatusMessage = $"Token 0x{token:X8} was not found in {doc.Assembly.Name}.";
+            return;
+        }
+        await _vm.OpenEntityAsync(doc.Assembly, node, _vm.SelectedLanguage);
+    }
+
+    // ---------------------------------------------------------------------
+    // Explorer
+    // ---------------------------------------------------------------------
+
+    private async void ExplorerTree_DoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var node = _vm.Explorer.SelectedNode;
+        if (node is null || node.IsPlaceholder)
+            return;
+        await _vm.OpenNodeAsync(node.Node);
+        e.Handled = true;
+    }
+
+    private async void ExplorerTree_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (e.Key == Key.Enter)
+        {
+            await _vm.OpenSelectedNodeAsync();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Delete)
+        {
+            if (_vm.Explorer.SelectedNode is { IsPlaceholder: false } selected)
+                _ = _vm.DeleteMetadataNodeForNodeAsync(selected.Node);
+            e.Handled = true;
+        }
+    }
+
+    private void ExplorerTree_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var point = e.GetCurrentPoint(this);
+        var source = e.Source as Visual;
+        var item = source?.FindAncestorOfType<TreeViewItem>();
+        var nodeVm = item?.DataContext as TreeNodeViewModel;
+        if (point.Properties.IsRightButtonPressed)
+        {
+            if (nodeVm is not null && !nodeVm.IsPlaceholder)
+                _vm.Explorer.SelectedNode = nodeVm;
+            e.Handled = true;
+            return;
+        }
+        if (!point.Properties.IsLeftButtonPressed || nodeVm is null || nodeVm.IsPlaceholder)
+            return;
+        if (source?.FindAncestorOfType<Avalonia.Controls.Primitives.ToggleButton>() is not null)
+            return;
+        if (_vm.ExplorerSingleClickExpand && nodeVm.HasChildren && !nodeVm.IsExpanded)
+            nodeVm.ExpandAndLoad();
+    }
+
+    private void ExplorerTree_ContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        TreeNodeViewModel? nodeVm = null;
+        if (e.Source is Visual source)
+        {
+            var item = source.FindAncestorOfType<TreeViewItem>();
+            if (item?.DataContext is TreeNodeViewModel itemVm && !itemVm.IsPlaceholder)
+                nodeVm = itemVm;
+        }
+        if (nodeVm is not null)
+            _vm.Explorer.SelectedNode = nodeVm;
+        var menu = BuildExplorerContextMenu(nodeVm);
+        menu.Placement = PlacementMode.Pointer;
+        ExplorerTree.ContextMenu = menu;
+        menu.Open(ExplorerTree);
+        e.Handled = true;
+    }
+
+    private void ExplorerTree_DragOver(object? sender, DragEventArgs e)
+    {
+        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void ExplorerTree_Drop(object? sender, DragEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var files = e.DataTransfer.TryGetFiles();
+        if (files is not null)
+        {
+            var paths = new List<string>();
+            foreach (var file in files)
+            {
+                var path = file.TryGetLocalPath();
+                if (string.IsNullOrEmpty(path))
+                    continue;
+                AddDroppedPath(path, paths);
+            }
+            await _vm.OpenAssemblyPathsAsync(paths);
+        }
+        e.Handled = true;
+    }
+
+    private void CollapseExplorer_Click(object? sender, RoutedEventArgs e) => _vm?.Explorer.CollapseAll();
+
+    private async void ContextOpen_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            await _vm.OpenSelectedNodeAsync();
+    }
+
+    private async void ContextViewIL_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm &&
+            vm.Node.Kind is AssemblyNodeKind.Type or AssemblyNodeKind.Method or AssemblyNodeKind.Field or AssemblyNodeKind.Property or AssemblyNodeKind.Event)
+            await _vm.OpenEntityAsync(vm.Node.Assembly, vm.Node, DecompilerLanguage.IL);
+    }
+
+    private async void ContextViewCSharp_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm &&
+            vm.Node.Kind is AssemblyNodeKind.Type or AssemblyNodeKind.Method or AssemblyNodeKind.Field or AssemblyNodeKind.Property or AssemblyNodeKind.Event)
+            await _vm.OpenEntityAsync(vm.Node.Assembly, vm.Node, DecompilerLanguage.CSharp);
+    }
+
+    private async void ContextAnalyze_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+            await _vm.AnalyzeNodeAsync(vm.Node);
+    }
+
+    private async void ContextMetadata_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+            await _vm.OpenMetadataAsync(vm.Node.Assembly);
+    }
+
+    private async void ContextDecompileModule_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+            await _vm.OpenModuleAsync(vm.Node.Assembly, _vm.SelectedLanguage);
+    }
+
+    private async void ContextCopyFullName_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+        {
+            var text = vm.Node.FullName ?? vm.Node.Detail ?? vm.Node.DisplayName;
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard is not null)
+                await clipboard.SetTextAsync(text);
+            _vm.StatusMessage = $"Copied: {text}";
+        }
+    }
+
+    private void ContextEditClassCSharp_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+            _vm.RequestCodeEdit(vm.Node, methodContext: false);
+    }
+
+    private void ContextEditMethodCSharp_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+            _vm.RequestCodeEdit(vm.Node, methodContext: true);
+    }
+
+    private void ContextAddClassMembersCSharp_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+            _vm.RequestAddClassMembers(vm.Node);
+    }
+
+    private void ContextAddClassCSharp_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null && _vm.AddClassCSharpCommand.CanExecute(null))
+            _vm.AddClassCSharpCommand.Execute(null);
+    }
+
+    private void ContextRename_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.RenameSelectedCommand, null);
+    }
+
+    private void ContextMetadataEdit_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var header = (sender as MenuItem)?.Header as string ?? "";
+        System.Windows.Input.ICommand? command = header switch
+        {
+            "Create Type…" => _vm.CreateTypeCommand,
+            "Create Nested Type…" => _vm.CreateNestedTypeCommand,
+            "Edit Type…" => _vm.EditTypeCommand,
+            "Delete Type" => _vm.DeleteTypeCommand,
+            "Duplicate Type…" => _vm.DuplicateTypeCommand,
+            "Create Method…" => _vm.CreateMethodCommand,
+            "Edit Method… (Metadata)" => _vm.EditMethodMetadataCommand,
+            "Delete Method" => _vm.DeleteMethodCommand,
+            "Duplicate Method…" => _vm.DuplicateMethodCommand,
+            "Create Field…" => _vm.CreateFieldCommand,
+            "Edit Field… (Metadata)" => _vm.EditFieldCommand,
+            "Delete Field" => _vm.DeleteFieldCommand,
+            "Duplicate Field…" => _vm.DuplicateFieldCommand,
+            "Create Property…" => _vm.CreatePropertyCommand,
+            "Edit Property… (Metadata)" => _vm.EditPropertyCommand,
+            "Delete Property" => _vm.DeletePropertyCommand,
+            "Duplicate Property…" => _vm.DuplicatePropertyCommand,
+            "Create Event…" => _vm.CreateEventCommand,
+            "Edit Event… (Metadata)" => _vm.EditEventCommand,
+            "Delete Event" => _vm.DeleteEventCommand,
+            "Duplicate Event…" => _vm.DuplicateEventCommand,
+            "Edit Assembly…" => _vm.EditAssemblyCommand,
+            "Edit Module…" => _vm.EditModuleCommand,
+            "Create Resource…" => _vm.CreateEmbeddedResourceCommand,
+            "Create File Resource…" => _vm.CreateFileResourceCommand,
+            "Create Assembly Linked Resource…" => _vm.CreateAssemblyLinkedResourceCommand,
+            "Create File Linked Resource…" => _vm.CreateFileLinkedResourceCommand,
+            "Edit Resource…" => _vm.EditResourceCommand,
+            "Delete Resource" => _vm.DeleteResourceCommand,
+            "Rename Namespace…" => _vm.RenameNamespaceCommand,
+            "Move Types to Empty Namespace" => _vm.MoveNamespaceTypesToEmptyCommand,
+            "Delete Namespace" => _vm.DeleteNamespaceCommand,
+            _ => null,
+        };
+        if (command is null)
+            return;
+        if (command.CanExecute(null))
+            command.Execute(null);
+        else
+            _vm.StatusMessage = $"{header}: select an appropriate node in Assembly Explorer first.";
+    }
+
+    private async void ContextEditIl_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+            await _vm.OpenAssemblyIlEditorAsync(vm.Node.Assembly);
+    }
+
+    private void ContextIlInstructions_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+            _vm.RequestIlInstructions(vm.Node);
+    }
+
+    private async void ContextReplaceStub_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var kind = IlStubKind.Default;
+        var tag = (sender as MenuItem)?.Tag as string;
+        if (!string.IsNullOrEmpty(tag) && Enum.TryParse<IlStubKind>(tag, out var parsed))
+            kind = parsed;
+        await _vm.ReplaceMethodBodyWithStubAsync(kind);
+    }
+
+    private async void ContextCopyIlBytes_Click(object? sender, RoutedEventArgs e) => await CopySelectedIlBytesAsync();
+
+    private async Task CopySelectedIlBytesAsync()
+    {
+        if (_vm is null)
+            return;
+        var node = (_vm.Explorer.SelectedNode is { IsPlaceholder: false } vm ? vm.Node : null) ?? _vm.ActiveDocument?.Node;
+        var hex = _vm.TryGetIlBytesHex(node);
+        if (hex is null)
+        {
+            _vm.StatusMessage = "Select a method with a CIL body to copy its IL bytes.";
+            return;
+        }
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is not null)
+            await clipboard.SetTextAsync(hex);
+        _vm.StatusMessage = $"Copied {hex.Length / 2} IL byte(s) as hex.";
+    }
+
+    private void ContextSaveAs_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.SaveAssemblyAsCommand, null);
+    }
+
+    private async void ContextCopyDisplayName_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+        {
+            var text = vm.Node.DisplayName;
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard is not null)
+                await clipboard.SetTextAsync(text);
+            _vm.StatusMessage = $"Copied: {text}";
+            e.Handled = true;
+        }
+    }
+
+    private async void ContextCopyToken_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
+        {
+            var text = vm.Node.Token != 0 ? $"0x{vm.Node.Token:X8}" : "(no metadata token)";
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard is not null)
+                await clipboard.SetTextAsync(text);
+            _vm.StatusMessage = $"Copied: {text}";
+            e.Handled = true;
+        }
+    }
+
+    private async void ContextCopyDecompiled_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is not { IsPlaceholder: false } vm)
+            return;
+        var node = vm.Node;
+        if (node.Kind == AssemblyNodeKind.Assembly)
+        {
+            _vm.StatusMessage = "Select a type or member to copy its decompiled C#.";
+            return;
+        }
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is null)
+            return;
+        try
+        {
+            var assembly = node.Assembly;
+            var token = node.Token;
+            string text;
+            if (node.Kind == AssemblyNodeKind.Namespace)
+            {
+                text = string.Empty;
+                var types = node.GetChildren().Where(c => c.Kind == AssemblyNodeKind.Type).ToList();
+                var parts = new List<string>();
+                foreach (var type in types)
+                {
+                    var r = await Task.Run(() => _vm.Workspace.Decompiler.Decompile(assembly, type.Token, DecompilerLanguage.CSharp));
+                    parts.Add(r.Text);
+                }
+                text = string.Join("\n\n", parts);
+            }
+            else if (token != 0)
+            {
+                var r = await Task.Run(() => _vm.Workspace.Decompiler.Decompile(assembly, token, DecompilerLanguage.CSharp));
+                text = r.Text;
+            }
+            else
+            {
+                _vm.StatusMessage = "This node has no decompilable content.";
+                return;
+            }
+            await clipboard.SetTextAsync(text);
+            _vm.StatusMessage = $"Copied decompiled C# for {node.DisplayName} ({text.Length:N0} chars).";
+            _vm.Output.Add($"Copied decompiled C# for {node.FullName ?? node.DisplayName} to the clipboard.", OutputLevel.Info);
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusMessage = $"Copy decompiled C# failed: {ex.Message}";
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Tabs & search
+    // ---------------------------------------------------------------------
+
+    private void CloseTab_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (sender is Control { DataContext: CodeDocumentViewModel doc })
+            _vm.CloseDocument(doc);
+        e.Handled = true;
+    }
+
+    private void ToolbarSearchBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (e.Key == Key.Enter)
+        {
+            _vm.Search.Query = ToolbarSearchBox.Text ?? "";
+            _vm.ShowBottomDock(BottomDockTab.Search);
+            if (_vm.Search.SearchCommand.CanExecute(null))
+                _vm.Search.SearchCommand.Execute(null);
+            Dispatcher.UIThread.Post(() => SearchPanelHost.FocusSearchBox(), DispatcherPriority.Input);
+            e.Handled = true;
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Window events / drag-drop
+    // ---------------------------------------------------------------------
+
+    private void Exit_Click(object? sender, RoutedEventArgs e) => Close();
+
+    private void OnDragOver(object? sender, DragEventArgs e)
+    {
+        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void OnDrop(object? sender, DragEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var files = e.DataTransfer.TryGetFiles();
+        if (files is null)
+            return;
+        var paths = new List<string>();
+        foreach (var file in files)
+        {
+            var path = file.TryGetLocalPath();
+            if (!string.IsNullOrEmpty(path))
+                AddDroppedPath(path, paths);
+        }
+        await _vm.OpenAssemblyPathsAsync(paths);
+        e.Handled = true;
+    }
+
+    private static void AddDroppedPath(string path, List<string> paths)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                paths.Add(path);
+                return;
+            }
+            if (Directory.Exists(path))
+            {
+                foreach (var file in Directory.EnumerateFiles(path, "*.*", SearchOption.AllDirectories))
+                {
+                    var ext = Path.GetExtension(file);
+                    if (ext.Equals(".dll", StringComparison.OrdinalIgnoreCase) ||
+                        ext.Equals(".exe", StringComparison.OrdinalIgnoreCase) ||
+                        ext.Equals(".winmd", StringComparison.OrdinalIgnoreCase))
+                        paths.Add(file);
+                }
+            }
+        }
+        catch
+        {
+            // Ignore inaccessible dropped paths.
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Explorer context menu / shell dialogs / tabs / debug shortcuts
+    // ---------------------------------------------------------------------
+
+    private ContextMenu BuildExplorerContextMenu(TreeNodeViewModel? nodeVm)
+    {
+        var menu = new ContextMenu();
+        if (_vm is null)
+            return menu;
+        var vm = _vm;
+        var node = nodeVm?.Node;
+        void Add(string header, Action action, bool enabled = true)
+        {
+            var item = new MenuItem { Header = header, IsEnabled = enabled };
+            item.Click += (_, _) => action();
+            menu.Items.Add(item);
+        }
+        void AddCommand(string header, System.Windows.Input.ICommand command, object? parameter = null)
+        {
+            var item = new MenuItem { Header = header, Command = command, CommandParameter = parameter, IsEnabled = command.CanExecute(parameter) };
+            menu.Items.Add(item);
+        }
+        void Sep()
+        {
+            if (menu.Items.Count > 0 && menu.Items[^1] is not Separator)
+                menu.Items.Add(new Separator());
+        }
+        if (node is null)
+        {
+            Add("Sort Assemblies", () => Execute(vm.SortAssembliesCommand, null), vm.SortAssembliesCommand.CanExecute(null));
+            Add("Reload All Assemblies", () => Execute(vm.ReloadAllAssembliesCommand, null), vm.ReloadAllAssembliesCommand.CanExecute(null));
+            Add("Close All Assemblies", () => Execute(vm.CloseAllAssembliesCommand, null), vm.CloseAllAssembliesCommand.CanExecute(null));
+            return menu;
+        }
+
+        var isEntity = node.Kind is AssemblyNodeKind.Type or AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Field;
+        var isMember = node.Kind is AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Field;
+        var isResource = node.Kind == AssemblyNodeKind.Resource;
+        var isNamespace = node.Kind == AssemblyNodeKind.Namespace;
+        var isReference = node.Kind == AssemblyNodeKind.Reference || node.Category is AssemblyNodeCategory.TypeReference or AssemblyNodeCategory.TypeReferenceScope or AssemblyNodeCategory.PeField or AssemblyNodeCategory.BaseType or AssemblyNodeCategory.DerivedType;
+        var isContainer = node.Category is AssemblyNodeCategory.Module or AssemblyNodeCategory.Pe or AssemblyNodeCategory.PeHeader or AssemblyNodeCategory.TypeReferences or AssemblyNodeCategory.BaseTypesFolder or AssemblyNodeCategory.DerivedTypesFolder;
+        var isAssemblyNode = node.Kind == AssemblyNodeKind.Assembly;
+        var assembly = node.Assembly;
+
+        var isTypeReferenceLink = node.Category is AssemblyNodeCategory.BaseType or AssemblyNodeCategory.DerivedType or AssemblyNodeCategory.TypeReference;
+        if (isEntity || isResource || isNamespace || isTypeReferenceLink)
+            Add("Open", () => _ = vm.OpenNodeAsync(node));
+        if (isEntity || isResource)
+            Add("Open in New Tab", () => _ = vm.OpenNodeInNewTabAsync(node));
+        if (isEntity)
+        {
+            Add("Open in C#", () => _ = vm.OpenEntityAsync(assembly, node, DecompilerLanguage.CSharp));
+            Add("Open in IL", () => _ = vm.OpenEntityAsync(assembly, node, DecompilerLanguage.IL));
+        }
+        Sep();
+
+        if (node.Kind == AssemblyNodeKind.Type)
+        {
+            AddCommand("Create Nested Type…", vm.CreateNestedTypeCommand);
+            AddCommand("Create Method…", vm.CreateMethodCommand);
+            AddCommand("Create Field…", vm.CreateFieldCommand);
+            AddCommand("Create Property…", vm.CreatePropertyCommand);
+            AddCommand("Create Event…", vm.CreateEventCommand);
+            AddCommand("Duplicate Type…", vm.DuplicateTypeCommand);
+            AddCommand("Edit Type…", vm.EditTypeCommand);
+            AddCommand("Delete Type", vm.DeleteTypeCommand);
+            AddCommand("Edit Class (C#)…", vm.EditClassCSharpCommand);
+            AddCommand("Add Class Members (C#)…", vm.AddClassMembersCSharpCommand);
+            AddCommand("Add Class (C#)…", vm.AddClassCSharpCommand);
+            Sep();
+        }
+        else if (isMember)
+        {
+            var kindName = node.Kind switch
+            {
+                AssemblyNodeKind.Method => "Method",
+                AssemblyNodeKind.Field => "Field",
+                AssemblyNodeKind.Property => "Property",
+                _ => "Event",
+            };
+            AddCommand($"Edit {kindName}… (Metadata)", node.Kind switch
+            {
+                AssemblyNodeKind.Method => vm.EditMethodMetadataCommand,
+                AssemblyNodeKind.Field => vm.EditFieldCommand,
+                AssemblyNodeKind.Property => vm.EditPropertyCommand,
+                _ => vm.EditEventCommand,
+            });
+            AddCommand($"Duplicate {kindName}…", node.Kind switch
+            {
+                AssemblyNodeKind.Method => vm.DuplicateMethodCommand,
+                AssemblyNodeKind.Field => vm.DuplicateFieldCommand,
+                AssemblyNodeKind.Property => vm.DuplicatePropertyCommand,
+                _ => vm.DuplicateEventCommand,
+            });
+            AddCommand($"Delete {kindName}", node.Kind switch
+            {
+                AssemblyNodeKind.Method => vm.DeleteMethodCommand,
+                AssemblyNodeKind.Field => vm.DeleteFieldCommand,
+                AssemblyNodeKind.Property => vm.DeletePropertyCommand,
+                _ => vm.DeleteEventCommand,
+            });
+            if (node.Kind == AssemblyNodeKind.Method)
+                AddCommand("Edit Method (C#)…", vm.EditMethodCSharpCommand);
+            AddCommand("Edit Class (C#)…", vm.EditClassCSharpCommand);
+            AddCommand("Add Class Members (C#)…", vm.AddClassMembersCSharpCommand);
+            if (node.Kind == AssemblyNodeKind.Method)
+            {
+                AddCommand("Edit IL Instructions…", vm.EditIlInstructionsCommand);
+                var stubMenu = new MenuItem { Header = "Replace Method Body with Stub" };
+                foreach (var (label, kind) in new[]
+                {
+                    ("Replace Method Body with Stub", IlStubKind.Default),
+                    ("Return Default Value", IlStubKind.ReturnDefault),
+                    ("Return True", IlStubKind.ReturnTrue),
+                    ("Return False", IlStubKind.ReturnFalse),
+                    ("Return Null", IlStubKind.ReturnNull),
+                    ("Throw Null", IlStubKind.ThrowNull),
+                })
+                {
+                    var item = new MenuItem { Header = label };
+                    item.Click += async (_, _) => await vm.ReplaceMethodBodyWithStubAsync(node, kind);
+                    stubMenu.Items.Add(item);
+                }
+                menu.Items.Add(stubMenu);
+                Add("Copy IL Bytes", () => _ = CopySelectedIlBytesAsync());
+            }
+            Sep();
+        }
+        else if (node.Kind == AssemblyNodeKind.Assembly || node.Category == AssemblyNodeCategory.Module)
+        {
+            AddCommand("Create Type…", vm.CreateTypeCommand);
+            var resourceMenu = new MenuItem { Header = "Create Resource" };
+            foreach (var (label, command) in new (string, System.Windows.Input.ICommand)[]
+            {
+                ("Create Resource…", vm.CreateEmbeddedResourceCommand),
+                ("Create File Resource…", vm.CreateFileResourceCommand),
+                ("Create Assembly Linked Resource…", vm.CreateAssemblyLinkedResourceCommand),
+                ("Create File Linked Resource…", vm.CreateFileLinkedResourceCommand),
+            })
+            {
+                resourceMenu.Items.Add(new MenuItem { Header = label, Command = command, IsEnabled = command.CanExecute(null) });
+            }
+            menu.Items.Add(resourceMenu);
+            AddCommand("Edit Assembly…", vm.EditAssemblyCommand);
+            AddCommand("Edit Module…", vm.EditModuleCommand);
+            AddCommand("Load Dependencies", vm.LoadDependenciesCommand);
+            AddCommand("Load Dependencies Recursively", vm.LoadDependenciesRecursiveCommand);
+            Add("Remove Assembly", () => vm.CloseAssembly(assembly), true);
+            Sep();
+        }
+        else if (isNamespace)
+        {
+            AddCommand("Rename Namespace…", vm.RenameNamespaceCommand);
+            AddCommand("Move Types to Empty Namespace", vm.MoveNamespaceTypesToEmptyCommand);
+            AddCommand("Delete Namespace", vm.DeleteNamespaceCommand);
+            Sep();
+        }
+        else if (isResource)
+        {
+            AddCommand("Edit Resource…", vm.EditResourceCommand);
+            AddCommand("Delete Resource", vm.DeleteResourceCommand);
+            Sep();
+        }
+
+        var effectiveToken = GetEffectiveToken(node);
+        if (effectiveToken != 0 && node.Category != AssemblyNodeCategory.PeField)
+        {
+            Add("Go to MD Table Row…", () => OpenGoToTableRowForNode(node));
+            Add($"Go to MD Table Row ({effectiveToken:X8})", () => _ = vm.NavigateToTokenAsync(assembly, effectiveToken));
+            Add("Go to MD Token…", () => OpenGoToTokenForNode(node));
+            Sep();
+        }
+
+        if (isEntity || isNamespace || isResource || isTypeReferenceLink)
+        {
+            Add("Copy MD Token", async () => await CopyNodeTokenAsync(node, effectiveToken), effectiveToken != 0);
+            Add("Copy Full Name", async () => await CopyNodeFullNameAsync(node));
+        }
+        else if (node.Category == AssemblyNodeCategory.PeField && node.MetadataObject is PeFieldInfo peField)
+        {
+            Add("Copy Full Name", async () => await CopyTextAsync($"{peField.Name}: {peField.Value}"));
+        }
+        else
+        {
+            Add("Copy Full Name", async () => await CopyNodeFullNameAsync(node));
+        }
+        Add("Copy Display Name", async () => await CopyTextAsync(node.DisplayName));
+        Add("Open Containing Folder", () => OpenContainingFolder(assembly), File.Exists(assembly.Path));
+        Sep();
+
+        if (isEntity || isNamespace || node.Kind == AssemblyNodeKind.Assembly)
+        {
+            Add("Analyze", () => _ = vm.AnalyzeNodeAsync(node));
+            Add("Find String References in Module", () => vm.RequestFindStringReferences(node));
+            Add("Search MSDN", () => _ = SearchMsdnForNodeAsync(node));
+        }
+        else if (node.Category is AssemblyNodeCategory.Module or AssemblyNodeCategory.Pe or AssemblyNodeCategory.TypeReferences)
+        {
+            Add("Find String References in Module", () => vm.RequestFindStringReferences(node));
+        }
+
+        Sep();
+        Add("Sort Assemblies", () => Execute(vm.SortAssembliesCommand, null), vm.SortAssembliesCommand.CanExecute(null));
+        Add("Close All Assemblies", () => Execute(vm.CloseAllAssembliesCommand, null), vm.CloseAllAssembliesCommand.CanExecute(null));
+        // Trim trailing separators.
+        while (menu.Items.Count > 0 && menu.Items[^1] is Separator)
+            menu.Items.RemoveAt(menu.Items.Count - 1);
+        return menu;
+    }
+
+    private async Task CopyTextAsync(string text)
+    {
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is not null)
+            await clipboard.SetTextAsync(text);
+        if (_vm is not null)
+            _vm.StatusMessage = $"Copied: {text}";
+    }
+
+    private static uint GetEffectiveToken(AssemblyTreeNode node)
+    {
+        if (node.Token != 0)
+            return (uint)node.Token;
+        try
+        {
+            if (node.MetadataObject is IMDTokenProvider provider && provider.MDToken.Raw != 0)
+                return provider.MDToken.Raw;
+        }
+        catch
+        {
+            // ignore malformed metadata
+        }
+        return 0;
+    }
+
+    private Task CopyNodeTokenAsync(AssemblyTreeNode node, uint token) =>
+        CopyTextAsync(token != 0 ? $"0x{token:X8}" : "(no metadata token)");
+
+    private Task CopyNodeFullNameAsync(AssemblyTreeNode node) =>
+        CopyTextAsync(node.FullName ?? node.Detail ?? node.DisplayName);
+
+    private void OpenContainingFolder(LoadedAssembly assembly)
+    {
+        try
+        {
+            var directory = Path.GetDirectoryName(assembly.Path);
+            if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("xdg-open", directory) { UseShellExecute = false });
+                if (_vm is not null)
+                    _vm.StatusMessage = $"Opened folder: {directory}";
+            }
+        }
+        catch (Exception ex)
+        {
+            if (_vm is not null)
+                _vm.StatusMessage = $"Could not open folder: {ex.Message}";
+        }
+    }
+
+    private async Task SearchMsdnForNodeAsync(AssemblyTreeNode node)
+    {
+        var query = node.FullName ?? node.Name;
+        var url = "https://learn.microsoft.com/search/?terms=" + Uri.EscapeDataString(query);
+        await OpenUrlAsync(url);
+    }
+
+    private async Task OpenUrlAsync(string url)
+    {
+        try
+        {
+            var launcher = TopLevel.GetTopLevel(this)?.Launcher;
+            if (launcher is not null && Uri.TryCreate(url, UriKind.Absolute, out var uri))
+                await launcher.LaunchUriAsync(uri);
+        }
+        catch
+        {
+            // best effort
+        }
+    }
+
+    private void OpenGoToTokenForNode(AssemblyTreeNode node)
+    {
+        if (_vm is null)
+            return;
+        var token = GetEffectiveToken(node);
+        var initial = token != 0 ? $"0x{token:X8}" : "";
+        var dialog = new GoToTokenDialog(node.Assembly, _vm.Workspace.Assemblies.Where(a => !ReferenceEquals(a, node.Assembly)), initial);
+        dialog.Closed += async (_, _) =>
+        {
+            if (dialog.Accepted && dialog.ResultToken is uint token)
+                await _vm.NavigateToTokenAsync(node.Assembly, token);
+        };
+        dialog.Show(this);
+    }
+
+    private void OpenGoToTableRowForNode(AssemblyTreeNode node)
+    {
+        if (_vm is null)
+            return;
+        var token = GetEffectiveToken(node);
+        var initial = token != 0 ? $"0x{token:X8}" : "";
+        var dialog = new GoToMetadataTableRowDialog(node.Assembly, _vm.Workspace.Assemblies.Where(a => !ReferenceEquals(a, node.Assembly)), initial);
+        dialog.Closed += async (_, _) =>
+        {
+            if (dialog.Accepted && dialog.ResultToken is uint token)
+                await _vm.NavigateToTokenAsync(node.Assembly, token);
+        };
+        dialog.Show(this);
+    }
+
+    private void GoToMetadataToken_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (FindActiveCodeView() is { } view)
+        {
+            view.OpenGoToTokenDialog();
+            return;
+        }
+        if (_vm.CurrentAssembly is { } assembly)
+            OpenGoToTokenForNode(vmNodeForAssembly(assembly));
+    }
+
+    private void GoToMetadataTableRow_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (FindActiveCodeView() is { } view)
+        {
+            view.OpenGoToMetadataTableRowDialog();
+            return;
+        }
+        if (_vm.CurrentAssembly is { } assembly)
+            OpenGoToTableRowForNode(vmNodeForAssembly(assembly));
+    }
+
+    private void GoToLine_Click(object? sender, RoutedEventArgs e)
+    {
+        if (FindActiveCodeView() is { } view)
+            view.OpenGoToLineDialog();
+        else if (_vm is not null)
+            _vm.StatusMessage = "Open a code document to go to a line.";
+    }
+
+    private static AssemblyTreeNode vmNodeForAssembly(LoadedAssembly assembly) => assembly.Tree;
+
+    private void RecentFilesMenu_SubmenuOpened(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem menu || _vm is null)
+            return;
+        menu.Items.Clear();
+        if (_vm.RecentFiles.Count == 0)
+        {
+            menu.Items.Add(new MenuItem { Header = "(No recent files)", IsEnabled = false });
+            return;
+        }
+        foreach (var path in _vm.RecentFiles.Take(10))
+        {
+            var display = path.Length > 100 ? path[..99] + "…" : path;
+            var item = new MenuItem { Header = display };
+            var captured = path;
+            item.Click += (_, _) => _ = _vm.OpenRecentAsync(captured);
+            menu.Items.Add(item);
+        }
+    }
+
+    private void WindowTabsMenu_SubmenuOpened(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem menu || _vm is null)
+            return;
+        menu.Items.Clear();
+        if (_vm.Documents.Count == 0)
+        {
+            menu.Items.Add(new MenuItem { Header = "(No open tabs)", IsEnabled = false });
+            return;
+        }
+        var index = 1;
+        foreach (var doc in _vm.Documents.Take(10))
+        {
+            var captured = doc;
+            var item = new MenuItem
+            {
+                Header = $"_{index} {captured.TabTitle}",
+                ToggleType = MenuItemToggleType.CheckBox,
+                IsChecked = ReferenceEquals(doc, _vm.ActiveDocument),
+            };
+            item.Click += (_, _) => _vm.ActivateDocument(captured);
+            menu.Items.Add(item);
+            index++;
+        }
+    }
+
+    private void TabButton_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var point = e.GetCurrentPoint(this);
+        if (point.Properties.IsMiddleButtonPressed && sender is Control { DataContext: CodeDocumentViewModel doc })
+        {
+            _vm.CloseDocument(doc);
+            e.Handled = true;
+        }
+    }
+
+    private CodeDocumentViewModel? GetTabMenuDocument(object? sender) =>
+        (sender as Control)?.DataContext as CodeDocumentViewModel ?? _vm?.ActiveDocument;
+
+    private async void TabContextSave_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        await _vm.SaveCodeDocumentAsync(GetTabMenuDocument(sender));
+    }
+
+    private void TabContextClose_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        _vm.CloseDocument(GetTabMenuDocument(sender));
+    }
+
+    private void TabContextCloseAll_Click(object? sender, RoutedEventArgs e)
+    {
+        _vm?.CloseAllDocuments();
+    }
+
+    private void TabContextCloseOthers_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        _vm.CloseOtherDocuments(GetTabMenuDocument(sender));
+    }
+
+    private void TabContextNewTab_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.NewTabCommand, null);
+    }
+
+    private void ToggleFullScreen_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.ToggleFullScreenCommand, null);
+    }
+
+    private void FocusActiveCodeView()
+    {
+        var view = FindActiveCodeView();
+        if (view is not null)
+            view.Viewer.Focus();
+    }
+
+    // ---------------------------------------------------------------------
+    // Debug menu wiring
+    // ---------------------------------------------------------------------
+
+    private DebuggerWindow? EnsureDebuggerWindow()
+    {
+        if (ActiveDebuggerWindow is { IsVisible: true } existing)
+            return existing;
+        _vm?.OpenDebuggerCommand.Execute(null);
+        return ActiveDebuggerWindow;
+    }
+
+    private void StartDebugging()
+    {
+        _ = StartDebuggingAsync();
+    }
+
+    private async Task StartDebuggingAsync()
+    {
+        var window = EnsureDebuggerWindow();
+        if (window is null)
+            return;
+        await window.ShowStartDebuggingDialogAsync();
+    }
+
+    private async void StartDebugging_Click(object? sender, RoutedEventArgs e) => await StartDebuggingAsync();
+
+    private async Task StartWithoutDebuggingAsync()
+    {
+        if (_vm is null)
+            return;
+        try
+        {
+            var program = _vm.CurrentAssembly?.Path ?? "";
+            var vm = new DebugProgramDialogViewModel(
+                program, null, null, _vm.DebuggerStopAtEntryDefault, null,
+                runtimeVersions: null);
+            var dialog = new DebugProgramDialog(vm, _vm.Dialogs);
+            ActiveDebugProgramDialog = dialog;
+            bool accepted;
+            try
+            {
+                accepted = await dialog.ShowDialog<bool>(this);
+            }
+            finally
+            {
+                if (ReferenceEquals(ActiveDebugProgramDialog, dialog))
+                    ActiveDebugProgramDialog = null;
+            }
+            if (accepted && dialog.ResultRequest is { } request)
+            {
+                var window = EnsureDebuggerWindow();
+                if (window is not null)
+                {
+                    await window.StartWithoutDebuggingAsync(request.ProgramPath, request.Arguments,
+                        request.WorkingDirectory, request.EnvironmentVariables);
+                }
+            }
+        }
+        catch
+        {
+            // best effort
+        }
+    }
+
+    private async void StartWithoutDebugging_Click(object? sender, RoutedEventArgs e) => await StartWithoutDebuggingAsync();
+
+    private async Task ShowAttachToProcessDialogAsync()
+    {
+        var window = EnsureDebuggerWindow();
+        if (window is not null)
+            await window.ShowAttachToProcessDialogAsync();
+    }
+
+    private async void AttachToProcess_Click(object? sender, RoutedEventArgs e) => await ShowAttachToProcessDialogAsync();
+
+    private async Task ShowExceptionSettingsDialogAsync()
+    {
+        var window = EnsureDebuggerWindow();
+        if (window is not null)
+            await window.ShowExceptionSettingsDialogAsync();
+    }
+
+    private async void DebugExceptionSettings_Click(object? sender, RoutedEventArgs e) => await ShowExceptionSettingsDialogAsync();
+
+    private async Task ShowModulesDialogAsync()
+    {
+        var window = EnsureDebuggerWindow();
+        if (window is not null)
+            await window.ShowModulesDialogAsync();
+    }
+
+    private async void DebugModules_Click(object? sender, RoutedEventArgs e) => await ShowModulesDialogAsync();
+
+    private void DebugBreakpoints_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = EnsureDebuggerWindow();
+        window?.Activate();
+    }
+
+    private void DebugOutput_Click(object? sender, RoutedEventArgs e) => _vm?.ShowBottomDock(BottomDockTab.Output);
+
+    private async Task DebugContinueAsync()
+    {
+        if (ActiveDebuggerWindow is { ViewModel.CanContinue: true } window)
+            await window.ContinueAsync();
+        else
+            StartDebugging();
+    }
+
+    private void DebugContinue_Click(object? sender, RoutedEventArgs e) => _ = DebugContinueAsync();
+
+    private async Task DebugPauseAsync()
+    {
+        if (ActiveDebuggerWindow is { } window)
+            await window.PauseAsync();
+    }
+
+    private void DebugPause_Click(object? sender, RoutedEventArgs e) => _ = DebugPauseAsync();
+
+    private async Task DebugStopAsync()
+    {
+        if (ActiveDebuggerWindow is { } window)
+            await window.StopAsync();
+    }
+
+    private void DebugStop_Click(object? sender, RoutedEventArgs e) => _ = DebugStopAsync();
+
+    private async Task DebugRestartAsync()
+    {
+        if (ActiveDebuggerWindow is { } window)
+            await window.RestartAsync();
+    }
+
+    private void DebugRestart_Click(object? sender, RoutedEventArgs e) => _ = DebugRestartAsync();
+
+    private async Task DebugStepOverAsync()
+    {
+        if (ActiveDebuggerWindow is { } window)
+            await window.StepOverAsync();
+    }
+
+    private void DebugStepOver_Click(object? sender, RoutedEventArgs e) => _ = DebugStepOverAsync();
+
+    private async Task DebugStepIntoAsync()
+    {
+        if (ActiveDebuggerWindow is { } window)
+            await window.StepIntoAsync();
+    }
+
+    private void DebugStepInto_Click(object? sender, RoutedEventArgs e) => _ = DebugStepIntoAsync();
+
+    private async Task DebugStepOutAsync()
+    {
+        if (ActiveDebuggerWindow is { } window)
+            await window.StepOutAsync();
+    }
+
+    private void DebugStepOut_Click(object? sender, RoutedEventArgs e) => _ = DebugStepOutAsync();
+
+    private async Task ToggleBreakpointAtCaretAsync()
+    {
+        if (_vm is null)
+            return;
+        var doc = _vm.ActiveDocument;
+        if (doc is { IsEditableIl: false, Kind: CodeDocumentKind.CSharp or CodeDocumentKind.IL } &&
+            DebugIntegration is { } integration)
+        {
+            await integration.ToggleBreakpointAtDocumentLineAsync(doc, doc.CaretLine, doc.CaretColumn);
+            return;
+        }
+        if (ActiveDebuggerWindow is { } window)
+        {
+            var file = window.ViewModel.SourceFilePath;
+            var line = _vm.ActiveDocument?.CaretLine ?? 1;
+            if (!string.IsNullOrWhiteSpace(file))
+            {
+                await window.ToggleBreakpointAsync(file, line);
+                return;
+            }
+        }
+        _vm.StatusMessage = "Open a source-mapped C# or IL document to toggle a breakpoint.";
+    }
+
+    private void ToggleBreakpoint_Click(object? sender, RoutedEventArgs e) => _ = ToggleBreakpointAtCaretAsync();
+
+    private async Task ToggleEnableBreakpointAtCaretAsync()
+    {
+        if (_vm is null || DebugIntegration is null)
+            return;
+        var doc = _vm.ActiveDocument;
+        if (doc is { IsEditableIl: false, Kind: CodeDocumentKind.CSharp or CodeDocumentKind.IL })
+        {
+            await DebugIntegration.SetBreakpointEnabledAtDocumentLineAsync(doc, doc.CaretLine, null, doc.CaretColumn);
+            return;
+        }
+        if (ActiveDebuggerWindow is { } window && !string.IsNullOrWhiteSpace(window.ViewModel.SourceFilePath))
+        {
+            var file = window.ViewModel.SourceFilePath;
+            var line = _vm.ActiveDocument?.CaretLine ?? 1;
+            var existing = DebugIntegration.FindBreakpointForSource(file, line);
+            if (existing is not null)
+            {
+                await DebugIntegration.SetBreakpointEnabledAtSourceAsync(existing.FilePath, existing.Line, !existing.Enabled);
+                return;
+            }
+        }
+        _vm.StatusMessage = "There is no breakpoint at the current line to enable or disable.";
+    }
+
+    private void DebugToggleEnableBreakpoint_Click(object? sender, RoutedEventArgs e) =>
+        _ = ToggleEnableBreakpointAtCaretAsync();
+
+    private async Task DebugDeleteAllBreakpointsAsync()
+    {
+        if (_vm is null || DebugIntegration is null)
+            return;
+        await DebugIntegration.ClearAllBreakpointsAsync();
+        _vm.StatusMessage = "All breakpoints deleted.";
+    }
+
+    private void DebugDeleteAllBreakpoints_Click(object? sender, RoutedEventArgs e) =>
+        _ = DebugDeleteAllBreakpointsAsync();
+
+    private async Task DebugSetAllBreakpointsEnabledAsync(bool enabled)
+    {
+        if (_vm is null || DebugIntegration is null)
+            return;
+        int count = await DebugIntegration.SetAllBreakpointsEnabledAsync(enabled);
+        if (count > 0)
+            _vm.StatusMessage = enabled ? $"Enabled {count} breakpoint(s)." : $"Disabled {count} breakpoint(s).";
+    }
+
+    private void DebugEnableAllBreakpoints_Click(object? sender, RoutedEventArgs e) =>
+        _ = DebugSetAllBreakpointsEnabledAsync(true);
+
+    private void DebugDisableAllBreakpoints_Click(object? sender, RoutedEventArgs e) =>
+        _ = DebugSetAllBreakpointsEnabledAsync(false);
+
+    private async Task ShowNextStatementAsync()
+    {
+        if (DebugIntegration is not null)
+            await DebugIntegration.ShowNextStatementAsync();
+    }
+
+    private void DebugShowNextStatement_Click(object? sender, RoutedEventArgs e) =>
+        _ = ShowNextStatementAsync();
+
+    private async Task GoToDisassemblyAsync()
+    {
+        if (_vm?.ActiveDocument is not { } doc || DebugIntegration is null)
+            return;
+        await DebugIntegration.GoToDisassemblyAsync(doc, doc.CaretLine, doc.CaretColumn);
+    }
+
+    private void DebugGoToDisassembly_Click(object? sender, RoutedEventArgs e) =>
+        _ = GoToDisassemblyAsync();
+
+    private void DebugOptions_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        _vm.SettingsRequestedPageKey = "debugger.general";
+        Execute(_vm.SettingsCommand, null);
+    }
+
+    private void HelpLatestRelease_Click(object? sender, RoutedEventArgs e) => _ = OpenUrlAsync("https://github.com/0xd4d/dnSpy/releases");
+    private void HelpIssues_Click(object? sender, RoutedEventArgs e) => _ = OpenUrlAsync("https://github.com/0xd4d/dnSpy/issues");
+    private void HelpWiki_Click(object? sender, RoutedEventArgs e) => _ = OpenUrlAsync("https://github.com/0xd4d/dnSpy/wiki");
+    private void HelpSourceCode_Click(object? sender, RoutedEventArgs e) => _ = OpenUrlAsync("https://github.com/0xd4d/dnSpy");
+
+}

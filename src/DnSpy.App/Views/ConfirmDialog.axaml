@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DnSpy.App.Views.ConfirmDialog"
+        Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelBackgroundBrush}"
+        ShowInTaskbar="False">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Image x:Name="IconImage" Width="20" Height="20" VerticalAlignment="Center" />
+                <TextBlock x:Name="HeadingText" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+        <ScrollViewer Grid.Row="1" MaxHeight="360" Padding="18,14" VerticalScrollBarVisibility="Auto">
+            <SelectableTextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="12.5"
+                                 Foreground="{DynamicResource TextPrimaryBrush}" />
+        </ScrollViewer>
+        <Border Grid.Row="2" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button x:Name="NoButton" Classes="secondary" Content="No" IsCancel="True" Click="No_Click" MinWidth="84" />
+                <Button x:Name="YesButton" Classes="accent" Content="Yes" IsDefault="True" Click="Yes_Click" MinWidth="84" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

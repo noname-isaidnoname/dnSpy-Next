@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>dnSpy</AssemblyName>
+    <RootNamespace>DnSpy.App</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <Description>dnSpy Next - native cross-platform .NET assembly explorer, decompiler and debugger.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.Analyzer\DnSpy.Extension.Analyzer.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.AsmEditor\DnSpy.Extension.AsmEditor.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.BamlDecompiler\DnSpy.Extension.BamlDecompiler.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.Debugger\DnSpy.Extension.Debugger.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.Examples\DnSpy.Extension.Examples.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.Mcp\DnSpy.Extension.Mcp.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.Scripting\DnSpy.Extension.Scripting.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.StringSearcher\DnSpy.Extension.StringSearcher.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DnSpy.Extension.Scripting</AssemblyName>
+    <RootNamespace>DnSpy.Extension.Scripting</RootNamespace>
+    <Description>C# interactive scripting extension powered by Roslyn (fmr. dnSpy.Scripting.Roslyn).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

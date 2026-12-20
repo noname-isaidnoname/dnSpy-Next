@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DnSpy.Extension.AsmEditor</AssemblyName>
+    <RootNamespace>DnSpy.Extension.AsmEditor</RootNamespace>
+    <Description>Assembly editor tooling: metadata rename, Save As and editable whole-module IL round-tripping via Microsoft ILAsm.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="runtime.linux-x64.Microsoft.NETCore.ILAsm" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(NuGetPackageRoot)runtime.linux-x64.microsoft.netcore.ilasm/11.0.1/runtimes/linux-x64/native/ilasm"
+          Link="ilasm"
+          Condition="Exists('$(NuGetPackageRoot)runtime.linux-x64.microsoft.netcore.ilasm/11.0.1/runtimes/linux-x64/native/ilasm')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+</Project>

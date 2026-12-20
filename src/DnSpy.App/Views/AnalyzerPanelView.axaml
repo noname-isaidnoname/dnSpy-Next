@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DnSpy.App.ViewModels"
+             x:Class="DnSpy.App.Views.AnalyzerPanelView"
+             x:DataType="vm:MainWindowViewModel"
+             Background="{DynamicResource PanelBackgroundBrush}">
+    <UserControl.Styles>
+        <Style Selector="Border.analysis-root">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushX}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style Selector="Border.analysis-root.active">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="Button.analysis-group-header">
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="MinHeight" Value="22" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*">
+        <!-- Toolbar / active analysis header -->
+        <Border Grid.Row="0" Padding="10,6" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Image Grid.Column="0" Source="avares://dnSpy/Assets/Icons/ClassPublic.16.16.png" Width="18" Height="18" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="1">
+                    <TextBlock Text="{Binding Analyzer.TargetTitle}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Analyzer.Summary}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <CheckBox x:Name="ShowTokensCheck" Content="Tokens" IsChecked="{Binding Analyzer.ShowTokens, Mode=TwoWay}"
+                              ToolTip.Tip="Show metadata tokens (@XXXXXXXX) on analysis results" FontSize="11" MinHeight="24" />
+                    <CheckBox x:Name="SyntaxHighlightCheck" Content="Highlight" IsChecked="{Binding Analyzer.SyntaxHighlight, Mode=TwoWay}"
+                              ToolTip.Tip="Syntax highlight result labels" FontSize="11" MinHeight="24" />
+                    <Button x:Name="CopyAnalyzerButton" Classes="toolbar" Content="Copy" Command="{Binding Analyzer.CopySelectedCommand}"
+                            ToolTip.Tip="Copy selected result(s) as tab-indented text" Padding="6,2" MinHeight="24" FontSize="11" />
+                    <Button x:Name="RemoveRootButton" Classes="toolbar" Content="Remove" Command="{Binding Analyzer.RemoveActiveRootCommand}"
+                            ToolTip.Tip="Remove the selected analyzed target (Del)" Padding="6,2" MinHeight="24" FontSize="11" />
+                    <Button x:Name="ClearAnalyzerButton" Classes="toolbar" Content="Clear All" Command="{Binding Analyzer.ClearCommand}"
+                            ToolTip.Tip="Remove all analyzed targets" Padding="6,2" MinHeight="24" FontSize="11" />
+                    <TextBlock Text="{Binding Analyzer.ElapsedText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Multi-root analysis results -->
+        <Grid Grid.Row="1">
+            <ScrollViewer IsVisible="{Binding Analyzer.HasResult}" VerticalScrollBarVisibility="Auto" Padding="0,0,0,4">
+                <ItemsControl ItemsSource="{Binding Analyzer.Roots}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AnalysisRootViewModel">
+                            <Border Classes="analysis-root" Classes.active="{Binding IsActive}">
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="8,6,8,4"
+                                          Background="Transparent" PointerPressed="RootHeader_PointerPressed"
+                                          ContextRequested="Root_ContextRequested">
+                                        <Button Grid.Column="0" Classes="toolbar icon-only" Padding="3" MinWidth="20" MinHeight="20"
+                                                Click="ToggleRoot_Click" ToolTip.Tip="Expand/collapse this analyzed target">
+                                            <TextBlock Text="{Binding ExpandGlyph}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </Button>
+                                        <StackPanel Grid.Column="1" Spacing="1">
+                                            <TextBlock Text="{Binding TargetTitle}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ElapsedText}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                            <Button Classes="toolbar icon-only" Content="✕" Padding="3" MinWidth="20" MinHeight="20" FontSize="10"
+                                                    Click="RemoveRoot_Click" ToolTip.Tip="Remove analyzed target (Del)" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding IsExpanded}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:AnalysisGroupViewModel">
+                                                <StackPanel Margin="0,0,0,2">
+                                                    <Button Classes="result-row analysis-group-header"
+                                                            Click="GroupHeader_Click"
+                                                            DoubleTapped="GroupHeader_DoubleTapped"
+                                                            PointerPressed="GroupHeader_PointerPressed"
+                                                            ContextRequested="Group_ContextRequested"
+                                                            ToolTip.Tip="{Binding KindLabel}">
+                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                                                            <TextBlock Grid.Column="0" Text="{Binding ExpandGlyph}" FontSize="10"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding Header}" FontSize="10.5" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Button>
+                                                    <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding IsExpanded}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:AnalysisItemViewModel">
+                                                                <Button Classes="result-row" Command="{Binding OpenCommand}" Margin="0,0,0,1"
+                                                                        ToolTip.Tip="{Binding DisplaySubtitle}"
+                                                                        GotFocus="Item_GotFocus"
+                                                                        PointerPressed="Item_PointerPressed"
+                                                                        ContextRequested="Item_ContextRequested">
+                                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                                        <Image Grid.Column="0" Source="{Binding Icon}" Width="15" Height="15" VerticalAlignment="Center" />
+                                                                        <StackPanel Grid.Column="1">
+                                                                            <TextBlock Text="{Binding Title}" FontSize="12"
+                                                                                       Foreground="{Binding TitleBrush}" TextTrimming="CharacterEllipsis" />
+                                                                            <TextBlock Text="{Binding DisplaySubtitle}" FontSize="10.5"
+                                                                                       Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                                                        </StackPanel>
+                                                                        <TextBlock Grid.Column="2" Text="Open ›" FontSize="10.5"
+                                                                                   Foreground="{DynamicResource AccentTextBrush}"
+                                                                                   VerticalAlignment="Center" IsVisible="{Binding CanNavigate}" />
+                                                                    </Grid>
+                                                                </Button>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <StackPanel IsVisible="{Binding !Analyzer.HasResult}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="5">
+                <TextBlock Text="{Binding Analyzer.TargetTitle}" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="{Binding Analyzer.Summary}" HorizontalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5"
+                           TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,206 @@
+using System.Text;
+using dnlib.DotNet;
+using DnSpy.Core;
+
+namespace DnSpy.App.Services;
+
+/// <summary>Hover tooltip information for a symbol resolved in a decompiled document.</summary>
+public sealed record SymbolTooltipInfo(
+	string Header,
+	string Kind,
+	string? FullName,
+	string? ContainingType,
+	int Token,
+	string? DeclarationText,
+	int DeclarationLine,
+	string Hint)
+{
+	public string Text
+	{
+		get
+		{
+			var sb = new StringBuilder();
+			sb.Append(Header);
+			sb.Append('\n');
+			sb.Append(Kind);
+			if (!string.IsNullOrEmpty(ContainingType)) {
+				sb.Append(" in ");
+				sb.Append(ContainingType);
+			}
+			if (!string.IsNullOrEmpty(FullName) && !string.Equals(FullName, Header, StringComparison.Ordinal)) {
+				sb.Append('\n');
+				sb.Append(FullName);
+			}
+			if (Token != 0) {
+				sb.Append('\n');
+				sb.Append($"Token: 0x{Token:X8}");
+			}
+			if (DeclarationLine > 0) {
+				sb.Append('\n');
+				sb.Append($"Line {DeclarationLine}");
+				if (!string.IsNullOrEmpty(DeclarationText)) {
+					sb.Append(": ");
+					sb.Append(DeclarationText);
+				}
+			}
+			if (!string.IsNullOrEmpty(Hint)) {
+				sb.Append('\n');
+				sb.Append(Hint);
+			}
+			return sb.ToString();
+		}
+	}
+}
+
+/// <summary>Builds baseline-style hover tooltip data from <see cref="CodeSymbolNavigator"/> results.</summary>
+public static class SymbolTooltipBuilder
+{
+	public const string GoToDefinitionHint = "Ctrl+Click to go to definition";
+	public const string GoToDeclarationHint = "Ctrl+Click to go to declaration";
+
+	public static SymbolTooltipInfo? Build(
+		CodeSymbolNavigator navigator,
+		LoadedAssembly assembly,
+		AssemblyTreeNode? contextNode,
+		string documentText,
+		int lineIndex,
+		int columnIndex,
+		IEnumerable<LoadedAssembly>? otherLoadedAssemblies = null)
+	{
+		if (navigator is null || assembly is null)
+			return null;
+		var target = navigator.Resolve(assembly, contextNode, documentText, lineIndex, columnIndex, otherLoadedAssemblies);
+		if (target is null)
+			return null;
+		return FromTarget(target, documentText);
+	}
+
+	public static SymbolTooltipInfo FromTarget(SymbolNavigationTarget target, string documentText)
+	{
+		if (target.SameDocument) {
+			string name = target.DisplayName ?? "local";
+			string? declaration = null;
+			string kind = "local variable";
+			int declarationLine = target.CaretLine;
+			if (declarationLine > 0 && !string.IsNullOrEmpty(documentText)) {
+				var lines = documentText.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+				if (declarationLine <= lines.Length) {
+					declaration = lines[declarationLine - 1].Trim();
+					if (LooksLikeParameter(declaration, name))
+						kind = "parameter";
+				}
+			}
+			return new SymbolTooltipInfo(
+				name,
+				kind,
+				null,
+				null,
+				0,
+				string.IsNullOrEmpty(declaration) ? null : declaration,
+				declarationLine,
+				GoToDeclarationHint);
+		}
+
+		var node = target.Node;
+		if (node is null) {
+			return new SymbolTooltipInfo(
+				target.DisplayName ?? "symbol",
+				"symbol",
+				null,
+				null,
+				0,
+				null,
+				0,
+				GoToDefinitionHint);
+		}
+
+		string header = GetHeader(node);
+		string kindName = GetKindName(node);
+		string? containingType = GetContainingType(node);
+		string? fullName = node.FullName;
+		if (string.IsNullOrEmpty(fullName))
+			fullName = node.Detail;
+		return new SymbolTooltipInfo(
+			header,
+			kindName,
+			fullName,
+			containingType,
+			node.Token,
+			null,
+			0,
+			GoToDefinitionHint);
+	}
+
+	private static string GetHeader(AssemblyTreeNode node)
+	{
+		if (node.MetadataObject is MethodDef method) {
+			string signature = DisplayFormatter.FormatMethodSignature(method);
+			string returnType = DisplayFormatter.FormatType(method.ReturnType);
+			if (!string.IsNullOrEmpty(returnType))
+				return $"{returnType} {signature}";
+			return signature;
+		}
+		if (!string.IsNullOrWhiteSpace(node.DisplayName))
+			return node.DisplayName;
+		return node.Name;
+	}
+
+	private static string GetKindName(AssemblyTreeNode node)
+	{
+		if (node.MetadataObject is TypeDef type) {
+			if (type.IsInterface)
+				return "interface";
+			if (type.IsEnum)
+				return "enum";
+			if (type.IsValueType)
+				return "struct";
+			if (type.IsDelegate)
+				return "delegate";
+			return "class";
+		}
+		return node.Kind switch
+		{
+			AssemblyNodeKind.Method => "method",
+			AssemblyNodeKind.Field => "field",
+			AssemblyNodeKind.Property => "property",
+			AssemblyNodeKind.Event => "event",
+			AssemblyNodeKind.Type => "type",
+			AssemblyNodeKind.Namespace => "namespace",
+			AssemblyNodeKind.Assembly => "assembly",
+			AssemblyNodeKind.Resource => "resource",
+			AssemblyNodeKind.Reference => "assembly reference",
+			_ => node.Kind.ToString().ToLowerInvariant(),
+		};
+	}
+
+	private static string? GetContainingType(AssemblyTreeNode node)
+	{
+		if (node.Kind == AssemblyNodeKind.Type)
+			return null;
+		for (var parent = node.Parent; parent is not null; parent = parent.Parent) {
+			if (parent.Kind == AssemblyNodeKind.Type)
+				return parent.FullName ?? parent.DisplayName;
+		}
+		return null;
+	}
+
+	private static bool LooksLikeParameter(string? declaration, string name)
+	{
+		if (string.IsNullOrEmpty(declaration))
+			return false;
+		int openParen = declaration.IndexOf('(');
+		if (openParen < 0)
+			return false;
+		int nameIndex = declaration.IndexOf(name, StringComparison.Ordinal);
+		if (nameIndex <= openParen)
+			return false;
+		int closeParen = declaration.LastIndexOf(')');
+		if (closeParen > nameIndex)
+			return true;
+		// Multi-line signatures end with ',' or an opening brace on the declaration line.
+		string tail = declaration[nameIndex..];
+		if (tail.Contains('=') && declaration.EndsWith(';'))
+			return false;
+		return !declaration.EndsWith(';');
+	}
+}

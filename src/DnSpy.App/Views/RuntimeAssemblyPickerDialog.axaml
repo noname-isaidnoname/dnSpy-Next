@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DnSpy.App.Views.RuntimeAssemblyPickerDialog"
+        Title="Open from GAC"
+        Width="640" Height="450" MinWidth="420" MinHeight="300"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14">
+        <TextBlock Grid.Row="0" Text="Select one or more runtime/framework assemblies to open:"
+                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
+        <TextBox Grid.Row="1" x:Name="SearchBox" MinHeight="28" Padding="8,4" Margin="0,0,0,8"
+                 PlaceholderText="Search assemblies" />
+        <Border Grid.Row="2" Background="{DynamicResource InputBackgroundBrush}"
+                BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="3">
+            <ListBox x:Name="AssembliesList" ItemsSource="{Binding FilteredEntries}"
+                     SelectionMode="Multiple" Background="Transparent" BorderThickness="0" Padding="0"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     DoubleTapped="AssembliesList_DoubleTapped">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="220,*" Margin="2,1">
+                            <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Path}" VerticalAlignment="Center" FontSize="11"
+                                       Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="OpenButton" Classes="accent" Content="Open" MinWidth="88" IsDefault="True" Click="Open_Click" />
+            <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DnSpy.SampleConsole</AssemblyName>
+    <RootNamespace>DnSpy.SampleConsole</RootNamespace>
+    <Description>Tiny deterministic console app used by the DAP debugger tests and demos.</Description>
+      <!-- Test fixtures: keep full debug symbols and no optimization in every configuration so
+         sequence points/locals are identical in Debug and Release test runs. -->
+    <Optimize>false</Optimize>
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+</Project>

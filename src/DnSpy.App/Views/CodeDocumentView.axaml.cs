@@ -1,0 +1,1997 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Threading;
+using dnlib.DotNet;
+using DnSpy.App.Controls;
+using DnSpy.App.Services;
+using DnSpy.App.ViewModels;
+using DnSpy.Core;
+using DnSpy.Core.Text;
+using DnSpy.Extensions;
+
+namespace DnSpy.App.Views;
+
+public partial class CodeDocumentView : UserControl
+{
+    private CodeDocumentViewModel? _vm;
+    private readonly CodeSymbolNavigator _symbolNavigator = new();
+    private GoToLineDialog? _activeGoToLineDialog;
+    private GoToTokenDialog? _activeGoToTokenDialog;
+    private GoToMetadataTableRowDialog? _activeGoToTableRowDialog;
+    private BreakpointSettingsDialog? _activeBreakpointSettingsDialog;
+    private DebugCodeIntegrationService? _debugIntegration;
+    private DebugDocumentMap? _debugMap;
+    private IReadOnlyList<CodeGlyphMarker> _glyphMarkers = Array.Empty<CodeGlyphMarker>();
+    private bool _autoResolvedDebugIntegration;
+    private int? _currentStatementDisplayLine;
+    private int _glyphRefreshGeneration;
+    private bool _suppressZoomBoxEvents;
+    private double? _zoomAtFocus;
+    private bool _waitingForWordWrapChord;
+    private Task<bool>? _lastGoToTokenTask;
+    private Task<bool>? _lastGoToTableRowTask;
+
+    public CodeDocumentView()
+    {
+        InitializeComponent();
+        DataContextChanged += OnDataContextChanged;
+        AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        Code.SymbolTooltipProvider = BuildSymbolTooltipForView;
+        Code.GoToLineRequested += (_, _) => OpenGoToLineDialog();
+        Code.ZoomLevelChanged += (_, _) => UpdateZoomBoxText();
+        Code.GlyphMarginClicked += OnGlyphMarginClicked;
+        Code.GlyphMarginDoubleClicked += OnGlyphMarginDoubleClicked;
+        Code.AddHandler(PointerPressedEvent, OnCodePointerPressedTunnel, RoutingStrategies.Tunnel);
+        if (Code.ContextMenu is { } menu)
+            menu.Opening += (_, _) => UpdateContextMenuState();
+
+        ZoomBox.ItemsSource = CodeView.ZoomPresets.Select(FormatZoom).ToList();
+        ZoomBox.AddHandler(KeyDownEvent, ZoomBox_KeyDown, RoutingStrategies.Tunnel);
+        ZoomBox.AddHandler(GotFocusEvent, ZoomBox_GotFocus, RoutingStrategies.Tunnel);
+        ZoomBox.AddHandler(LostFocusEvent, ZoomBox_LostFocus, RoutingStrategies.Tunnel);
+        ZoomBox.SelectionChanged += ZoomBox_SelectionChanged;
+        UpdateZoomBoxText();
+        UpdateContextMenuState();
+    }
+
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ResolveDebugIntegrationFromWindow();
+        RefreshDebugState();
+    }
+
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        if (_autoResolvedDebugIntegration)
+        {
+            DebugIntegration = null;
+            _autoResolvedDebugIntegration = false;
+        }
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void ResolveDebugIntegrationFromWindow()
+    {
+        if (_debugIntegration is not null)
+            return;
+        if (TopLevel.GetTopLevel(this) is MainWindow main && main.DebugIntegration is { } integration)
+        {
+            DebugIntegration = integration;
+            _autoResolvedDebugIntegration = true;
+        }
+    }
+
+    /// <summary>Shared breakpoint/source-map service supplied by the hosting MainWindow.</summary>
+    public DebugCodeIntegrationService? DebugIntegration
+    {
+        get => _debugIntegration;
+        set
+        {
+            if (ReferenceEquals(_debugIntegration, value))
+                return;
+            if (_debugIntegration is not null)
+            {
+                _debugIntegration.BreakpointsChanged -= OnIntegrationBreakpointsChanged;
+                _debugIntegration.CurrentStatementChanged -= OnIntegrationCurrentStatementChanged;
+                _debugIntegration.DebuggerStateChanged -= OnIntegrationDebuggerStateChanged;
+                _debugIntegration.DocumentMapChanged -= OnIntegrationDocumentMapChanged;
+                _debugIntegration.NavigationRequested -= OnIntegrationNavigationRequested;
+            }
+            _debugIntegration = value;
+            if (_debugIntegration is not null)
+            {
+                _debugIntegration.BreakpointsChanged += OnIntegrationBreakpointsChanged;
+                _debugIntegration.CurrentStatementChanged += OnIntegrationCurrentStatementChanged;
+                _debugIntegration.DebuggerStateChanged += OnIntegrationDebuggerStateChanged;
+                _debugIntegration.DocumentMapChanged += OnIntegrationDocumentMapChanged;
+                _debugIntegration.NavigationRequested += OnIntegrationNavigationRequested;
+            }
+            RefreshDebugState();
+        }
+    }
+
+    /// <summary>The breakpoint settings dialog currently shown for this document, if any.</summary>
+    public BreakpointSettingsDialog? ActiveBreakpointSettingsDialog => _activeBreakpointSettingsDialog;
+
+    /// <summary>Cached debugger source map for the bound document, if computed.</summary>
+    public DebugDocumentMap? CurrentDebugMap => _debugMap;
+
+    /// <summary>Glyph markers currently pushed to the code viewer.</summary>
+    public IReadOnlyList<CodeGlyphMarker> DebugGlyphMarkers => _glyphMarkers;
+
+    /// <summary>The Go to Line dialog currently shown for this document, if any.</summary>
+    public GoToLineDialog? ActiveGoToLineDialog => _activeGoToLineDialog;
+
+    /// <summary>The Go to MD Token dialog currently shown for this document, if any.</summary>
+    public GoToTokenDialog? ActiveGoToTokenDialog => _activeGoToTokenDialog;
+
+    /// <summary>The Go to MD Table Row dialog currently shown for this document, if any.</summary>
+    public GoToMetadataTableRowDialog? ActiveGoToMetadataTableRowDialog => _activeGoToTableRowDialog;
+
+    /// <summary>Navigation task started when the last Go to MD Token dialog was accepted.</summary>
+    public Task<bool>? LastGoToTokenTask => _lastGoToTokenTask;
+
+    /// <summary>Navigation task started when the last Go to MD Table Row dialog was accepted.</summary>
+    public Task<bool>? LastGoToTableRowTask => _lastGoToTableRowTask;
+
+    /// <summary>The read-only code viewer hosted by this view.</summary>
+    public CodeView Viewer => Code;
+
+    /// <summary>The bottom-left zoom selector (editable ComboBox with 20..400 presets).</summary>
+    public ComboBox ZoomSelector => ZoomBox;
+
+    /// <summary>Optional URI launcher used by Search MSDN (tests inject a recorder).</summary>
+    public Func<Uri, Task>? UriLauncher { get; set; }
+
+    /// <summary>Mirrors <see cref="CodeView.HighlightCurrentLine"/> for host menu wiring.</summary>
+    public bool HighlightCurrentLine
+    {
+        get => Code.HighlightCurrentLine;
+        set => Code.HighlightCurrentLine = value;
+    }
+
+    /// <summary>Mirrors <see cref="CodeView.BraceMatchingEnabled"/> for host menu wiring.</summary>
+    public bool BraceMatchingEnabled
+    {
+        get => Code.BraceMatchingEnabled;
+        set => Code.BraceMatchingEnabled = value;
+    }
+
+    /// <summary>Mirrors <see cref="CodeView.WordWrap"/> and the document view model for host menu wiring.</summary>
+    public bool WordWrap
+    {
+        get => Code.WordWrap;
+        set
+        {
+            Code.WordWrap = value;
+            if (_vm is not null)
+                _vm.WordWrap = value;
+        }
+    }
+
+    /// <summary>Toggles Word Wrap (View ▸ Word Wrap / Ctrl+E,Ctrl+W).</summary>
+    public void ToggleWordWrap() => WordWrap = !WordWrap;
+
+    /// <summary>Mirrors <see cref="CodeView.ZoomIn"/> for host View menu wiring.</summary>
+    public void ZoomIn() => Code.ZoomIn();
+
+    /// <summary>Mirrors <see cref="CodeView.ZoomOut"/> for host View menu wiring.</summary>
+    public void ZoomOut() => Code.ZoomOut();
+
+    /// <summary>Mirrors <see cref="CodeView.ResetZoom"/> for host View menu wiring.</summary>
+    public void ResetZoom() => Code.ResetZoom();
+
+    /// <summary>Moves the read-only caret to a 1-based line and optional column.</summary>
+    public bool GoToLine(int line1Based, int? column1Based = null) => Code.GoToLine(line1Based, column1Based);
+
+    private void OnDataContextChanged(object? sender, EventArgs e)
+    {
+        if (_vm is not null)
+        {
+            _vm.ActiveMatchChanged -= OnActiveMatchChanged;
+            _vm.CaretNavigationRequested -= OnCaretNavigationRequested;
+            _vm.PropertyChanged -= OnVmPropertyChanged;
+            _vm.FindFocusRequested -= OnFindFocusRequested;
+        }
+        if (_activeGoToLineDialog is { IsVisible: true } openGoToLine)
+            openGoToLine.Close();
+        if (_activeGoToTokenDialog is { IsVisible: true } openGoToToken)
+            openGoToToken.Close();
+        if (_activeGoToTableRowDialog is { IsVisible: true } openGoToTableRow)
+            openGoToTableRow.Close();
+        _vm = DataContext as CodeDocumentViewModel;
+        Code.ResetForNewDocument();
+        _debugMap = null;
+        _glyphMarkers = Array.Empty<CodeGlyphMarker>();
+        _currentStatementDisplayLine = null;
+        Code.GlyphMarkers = null;
+        Code.CurrentStatementLine = null;
+        if (_vm is not null)
+        {
+            _vm.ActiveMatchChanged += OnActiveMatchChanged;
+            _vm.CaretNavigationRequested += OnCaretNavigationRequested;
+            _vm.PropertyChanged += OnVmPropertyChanged;
+            _vm.FindFocusRequested += OnFindFocusRequested;
+            if (_vm.IsIncrementalSearchActive)
+                FocusIncrementalBox();
+            else if (_vm.IsFindVisible)
+                FocusFindBox();
+        }
+        ResolveDebugIntegrationFromWindow();
+        RefreshDebugState();
+        UpdateContextMenuState();
+        UpdateZoomBoxText();
+    }
+
+    private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        // Ctrl+E, Ctrl+W chord (baseline WordWrap toggle).
+        if (!_vm.IsEditableIl) {
+            if (!_waitingForWordWrapChord && e.KeyModifiers == KeyModifiers.Control && e.Key == Key.E) {
+                _waitingForWordWrapChord = true;
+                e.Handled = true;
+                return;
+            }
+            if (_waitingForWordWrapChord) {
+                bool validMods = e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == KeyModifiers.None;
+                _waitingForWordWrapChord = false;
+                if (validMods && e.Key == Key.W) {
+                    ToggleWordWrap();
+                    e.Handled = true;
+                    return;
+                }
+            }
+        }
+
+        bool ctrl = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
+        bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+        bool alt = (e.KeyModifiers & KeyModifiers.Alt) != 0;
+        if (ctrl && !shift && !alt && e.Key == Key.G)
+        {
+            if (!_vm.IsEditableIl)
+            {
+                OpenGoToLineDialog();
+                e.Handled = true;
+            }
+            return;
+        }
+        if (_vm.IsEditableIl)
+            return;
+
+        // Viewer text-edit undo/redo (Replace/Revert). Host metadata-undo shortcuts may intercept
+        // Ctrl+Z before this handler when a metadata undo is available; lead wiring should route
+        // viewer undo first when the code viewer is focused.
+        if (ctrl && !alt && !shift && e.Key == Key.Z)
+        {
+            if (_vm.UndoTextEdit())
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+        if (ctrl && !alt && (e.Key == Key.Y || (shift && e.Key == Key.Z)))
+        {
+            if (_vm.RedoTextEdit())
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
+        // Find / Replace / Incremental shortcuts.
+        if (ctrl && !alt && !shift && e.Key == Key.F)
+        {
+            OpenFind();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !alt && !shift && e.Key == Key.H)
+        {
+            OpenReplace();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !alt && !shift && e.Key == Key.I)
+        {
+            OpenIncrementalSearch();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !alt && e.Key == Key.F3)
+        {
+            string? query = Code.SelectedText;
+            if (string.IsNullOrWhiteSpace(query))
+                query = Code.WordAtCaret;
+            bool moved = _vm.FindNextSelected(query, forward: !shift);
+            if (!moved && Main is { } main && !string.IsNullOrWhiteSpace(query))
+                main.StatusMessage = $"No occurrence of '{query.Trim()}' found.";
+            e.Handled = true;
+            return;
+        }
+
+        // Find bar Alt shortcuts (Alt+N/P/C/W/E/R/A/F) and Esc.
+        if (alt && !ctrl && _vm.IsFindVisible && !_vm.IsIncrementalSearchActive)
+        {
+            switch (e.Key)
+            {
+                case Key.N:
+                    FocusFindBox();
+                    e.Handled = true;
+                    return;
+                case Key.P:
+                    if (_vm.IsReplaceMode) {
+                        FocusReplaceBox();
+                        e.Handled = true;
+                    }
+                    return;
+                case Key.C:
+                    _vm.FindMatchCase = !_vm.FindMatchCase;
+                    e.Handled = true;
+                    return;
+                case Key.W:
+                    _vm.FindWholeWord = !_vm.FindWholeWord;
+                    e.Handled = true;
+                    return;
+                case Key.E:
+                    _vm.FindUseRegex = !_vm.FindUseRegex;
+                    e.Handled = true;
+                    return;
+                case Key.R:
+                    if (_vm.IsReplaceMode) {
+                        _vm.ReplaceNext();
+                        e.Handled = true;
+                    }
+                    return;
+                case Key.A:
+                    if (_vm.IsReplaceMode) {
+                        _vm.ReplaceAll();
+                        e.Handled = true;
+                    }
+                    return;
+                case Key.F:
+                    _vm.FindNext();
+                    e.Handled = true;
+                    return;
+            }
+        }
+        if (ctrl && !alt && e.Key == Key.F && shift)
+            return; // handled above with !shift; nothing else
+        if (ctrl && !shift && !alt && e.Key == Key.OemCloseBrackets)
+        {
+            Code.JumpToMatchingBrace();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && shift && !alt && e.Key == Key.OemCloseBrackets)
+        {
+            Code.SelectToMatchingBrace();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.S)
+            return;
+        if (ctrl && !shift && !alt && e.Key == Key.OemPlus || ctrl && !shift && !alt && e.Key == Key.Add)
+        {
+            Code.ZoomIn();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && (e.Key == Key.OemMinus || e.Key == Key.Subtract))
+        {
+            Code.ZoomOut();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && (e.Key == Key.D0 || e.Key == Key.NumPad0))
+        {
+            Code.ResetZoom();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && shift && !alt && (e.Key == Key.OemPeriod))
+        {
+            Code.ZoomIn();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && shift && !alt && (e.Key == Key.OemComma))
+        {
+            Code.ZoomOut();
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && !alt && !shift && e.Key == Key.F3)
+        {
+            if (_vm.IsIncrementalSearchActive) {
+                _vm.AcceptIncrementalSearch(forward: true);
+                Code.Focus();
+            }
+            else {
+                _vm.FindNext();
+            }
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && !alt && shift && e.Key == Key.F3)
+        {
+            if (_vm.IsIncrementalSearchActive) {
+                _vm.AcceptIncrementalSearch(forward: false);
+                Code.Focus();
+            }
+            else {
+                _vm.FindPrevious();
+            }
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && !alt && !shift && e.Key == Key.Escape)
+        {
+            if (_vm.IsIncrementalSearchActive) {
+                _vm.CancelIncrementalSearch(restoreCaret: true);
+                Code.Focus();
+                e.Handled = true;
+                return;
+            }
+            if (_vm.IsFindVisible) {
+                _vm.CloseFind();
+                Code.Focus();
+                e.Handled = true;
+                return;
+            }
+        }
+    }
+
+    private void OnCodePointerPressedTunnel(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is { IsIncrementalSearchActive: true } && !_vm.IsEditableIl) {
+            _vm.CancelIncrementalSearch(restoreCaret: true);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Opens the baseline-style Go to Line dialog for the read-only view.</summary>
+    public void OpenGoToLineDialog()
+    {
+        if (_vm is null || _vm.IsEditableIl)
+            return;
+        if (_activeGoToLineDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            existing.FocusInput();
+            return;
+        }
+        var dialog = new GoToLineDialog(Code.CaretLine, Math.Max(1, _vm.LineCount));
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_activeGoToLineDialog, dialog))
+                _activeGoToLineDialog = null;
+            if (dialog.Accepted && dialog.ResultLine is { } line)
+            {
+                Code.GoToLine(line, dialog.ResultColumn);
+                Code.Focus();
+            }
+        };
+        _activeGoToLineDialog = dialog;
+        ShowDialogWindow(dialog);
+    }
+
+    private void ShowDialogWindow(Window dialog)
+    {
+        if (TopLevel.GetTopLevel(this) is Window owner)
+            dialog.Show(owner);
+        else
+            dialog.Show();
+    }
+
+    private List<LoadedAssembly> GetOtherAssemblies()
+    {
+        if (_vm is null)
+            return new List<LoadedAssembly>();
+        var main = Main;
+        if (main is null)
+            return new List<LoadedAssembly>();
+        return main.Workspace.Assemblies.Where(a => !ReferenceEquals(a, _vm.Assembly)).ToList();
+    }
+
+    /// <summary>Opens the baseline-style Go to MD Token dialog for the current module.</summary>
+    public void OpenGoToTokenDialog(string initialText = "")
+    {
+        if (_vm is null || _vm.IsEditableIl)
+            return;
+        if (_activeGoToTokenDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            existing.FocusInput();
+            return;
+        }
+        var dialog = new GoToTokenDialog(_vm.Assembly, GetOtherAssemblies(), initialText);
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_activeGoToTokenDialog, dialog))
+                _activeGoToTokenDialog = null;
+            if (dialog.Accepted && dialog.ResultToken is uint token)
+                LastGoToTokenNavigation(token, dialog.ResultInfo);
+        };
+        _activeGoToTokenDialog = dialog;
+        ShowDialogWindow(dialog);
+    }
+
+    private void LastGoToTokenNavigation(uint token, MetadataTokenInfo? info)
+    {
+        var task = NavigateToMetadataTokenAsync(token, info);
+        _lastGoToTokenTask = task;
+    }
+
+    /// <summary>Opens the baseline-style Go to MD Table Row dialog for the current module.</summary>
+    public void OpenGoToMetadataTableRowDialog(string initialText = "")
+    {
+        if (_vm is null || _vm.IsEditableIl)
+            return;
+        if (_activeGoToTableRowDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            existing.FocusInput();
+            return;
+        }
+        var dialog = new GoToMetadataTableRowDialog(_vm.Assembly, GetOtherAssemblies(), initialText);
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_activeGoToTableRowDialog, dialog))
+                _activeGoToTableRowDialog = null;
+            if (dialog.Accepted && dialog.ResultToken is uint token) {
+                var task = NavigateToMetadataTokenAsync(token, dialog.ResultInfo);
+                _lastGoToTableRowTask = task;
+            }
+        };
+        _activeGoToTableRowDialog = dialog;
+        ShowDialogWindow(dialog);
+    }
+
+    /// <summary>
+    /// Resolves a metadata token in the current document's module and opens its definition node.
+    /// Non-definition rows (TypeRef/MemberRef/TypeSpec/MethodSpec/StandAloneSig/...) update the
+    /// status bar with their resolved description when no loaded definition exists.
+    /// </summary>
+    public async Task<bool> NavigateToMetadataTokenAsync(uint token, MetadataTokenInfo? info = null)
+    {
+        var main = Main;
+        if (main is null || _vm is null)
+            return false;
+        if (info is null) {
+            if (!MetadataTokenResolver.TryResolve(_vm.Assembly, token, GetOtherAssemblies(), out info, out string? error)) {
+                main.StatusMessage = error ?? $"Invalid token: {MetadataTokenParser.FormatToken(token)}";
+                return false;
+            }
+        }
+        if (info is null)
+            return false;
+        if (info.Node is not null) {
+            var opened = await main.OpenEntityAsync(info.Assembly, info.Node, main.SelectedLanguage);
+            if (opened is not null) {
+                main.StatusMessage = $"Opened {info.Description}";
+                return true;
+            }
+            main.StatusMessage = $"Token {info.TokenText} resolves to {info.Description}, but it could not be opened.";
+            return false;
+        }
+        main.StatusMessage = $"{info.Description} (metadata row {info.TableRowText}; no definition is available in the loaded assemblies).";
+        return false;
+    }
+
+    /// <summary>Parses table-row syntax ("TypeDef 6", "0x02000006") and navigates to that metadata row.</summary>
+    public async Task<bool> NavigateToMetadataTableRowAsync(string input)
+    {
+        var main = Main;
+        if (main is null || _vm is null)
+            return false;
+        string? error = MetadataTokenResolver.ValidateTableRow(_vm.Assembly, input, out var parsed);
+        if (error is not null) {
+            main.StatusMessage = error;
+            return false;
+        }
+        return await NavigateToMetadataTokenAsync(parsed.Token);
+    }
+
+    /// <summary>Resolves the symbol under the last right-click (or the caret) using <see cref="CodeSymbolNavigator"/>.</summary>
+    public SymbolNavigationTarget? ResolveContextTarget()
+    {
+        if (_vm is null || _vm.IsEditableIl || _vm.Kind != CodeDocumentKind.CSharp)
+            return null;
+        var contextNode = _vm.Node ?? (_vm.EntityToken != 0 ? _vm.Assembly.FindNodeByToken(_vm.EntityToken) : null);
+        var pos = Code.ContextPosition;
+        try {
+            return _symbolNavigator.Resolve(_vm.Assembly, contextNode, _vm.Text, pos.Line, pos.Column, GetOtherAssemblies());
+        }
+        catch {
+            return null;
+        }
+    }
+
+    /// <summary>Metadata token under the right-click/caret, if a definition node was resolved.</summary>
+    public bool TryGetContextToken(out int token, out AssemblyTreeNode? node)
+    {
+        token = 0;
+        node = null;
+        if (_vm is null || _vm.IsEditableIl)
+            return false;
+        var target = ResolveContextTarget();
+        if (target is { Node: { Token: not 0 } resolvedNode }) {
+            token = resolvedNode.Token;
+            node = resolvedNode;
+            return true;
+        }
+        if (target is { SameDocument: true })
+            return false;
+        if (target is null) {
+            var fallback = _vm.Node ?? (_vm.EntityToken != 0 ? _vm.Assembly.FindNodeByToken(_vm.EntityToken) : null);
+            if (fallback is not null && fallback.Token != 0) {
+                token = fallback.Token;
+                node = fallback;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Full name of the symbol under the right-click/caret (or current entity/document).</summary>
+    public string? GetContextFullName()
+    {
+        if (_vm is null)
+            return null;
+        var target = ResolveContextTarget();
+        if (target is not null) {
+            if (target.Node is not null)
+                return target.Node.FullName ?? target.Node.DisplayName;
+            if (!string.IsNullOrEmpty(target.DisplayName))
+                return target.DisplayName;
+        }
+        return _vm.Node?.FullName ?? _vm.Node?.DisplayName ?? _vm.Title;
+    }
+
+    /// <summary>Assembly tree node targeted by Analyze (symbol under right-click or its containing type).</summary>
+    public AssemblyTreeNode? GetContextAnalysisNode()
+    {
+        if (_vm is null)
+            return null;
+        var target = ResolveContextTarget();
+        if (target?.Node is { } node && node.Kind != AssemblyNodeKind.Folder && node.Kind != AssemblyNodeKind.Namespace)
+            return node;
+        return GetContainingTypeNode() ?? _vm.Node;
+    }
+
+    /// <summary>Containing TypeDef node for the symbol under the right-click/caret or the document entity.</summary>
+    public AssemblyTreeNode? GetContainingTypeNode()
+    {
+        if (_vm is null)
+            return null;
+        var target = ResolveContextTarget();
+        AssemblyTreeNode? node = target?.Node;
+        if (target is { SameDocument: true } || node is null)
+            node = _vm.Node;
+        for (var current = node; current is not null; current = current.Parent) {
+            if (current.Kind == AssemblyNodeKind.Type && current.MetadataObject is TypeDef td && !td.IsGlobalModuleType)
+                return current;
+            if (current.MetadataObject is IMemberDef member && member.DeclaringType is { } declaring && !declaring.IsGlobalModuleType) {
+                var found = current.Assembly.FindNodeByToken((int)declaring.MDToken.Raw) ?? current.Assembly.FindTypeNode(declaring.FullName);
+                if (found is not null)
+                    return found;
+            }
+        }
+        if (_vm.Node?.MetadataObject is TypeDef contextType && !contextType.IsGlobalModuleType) {
+            var found = _vm.Assembly.FindNodeByToken((int)contextType.MDToken.Raw) ?? _vm.Assembly.FindTypeNode(contextType.FullName);
+            if (found is not null)
+                return found;
+        }
+        return null;
+    }
+
+    /// <summary>Opens the containing type's metadata editor through the main window's Edit Type command.</summary>
+    public bool RequestEditContainingType()
+    {
+        var main = Main;
+        var typeNode = GetContainingTypeNode();
+        if (main is null || typeNode is null) {
+            if (main is not null)
+                main.StatusMessage = "No containing type is available for metadata editing.";
+            return false;
+        }
+        if (!main.EditTypeCommand.CanExecute(null)) {
+            main.StatusMessage = "Edit Type is not available.";
+            return false;
+        }
+        main.Explorer.SelectNode(typeNode);
+        main.EditTypeCommand.Execute(null);
+        main.StatusMessage = $"Opening metadata editor for {typeNode.DisplayName}…";
+        return true;
+    }
+
+    /// <summary>Copies the metadata token under the right-click/caret as 0xXXXXXXXX; returns it or null.</summary>
+    public async Task<string?> CopyContextTokenAsync()
+    {
+        if (!TryGetContextToken(out int token, out _)) {
+            if (Main is { } noMain)
+                noMain.StatusMessage = "No metadata token at the cursor.";
+            return null;
+        }
+        string text = $"0x{token:X8}";
+        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) {
+            try { await clipboard.SetTextAsync(text); }
+            catch { /* clipboard unavailable in headless runs */ }
+        }
+        if (Main is { } main)
+            main.StatusMessage = $"Copied metadata token {text}.";
+        return text;
+    }
+
+    /// <summary>Copies the full name of the symbol under the right-click/caret; returns it or null.</summary>
+    public async Task<string?> CopyContextFullNameAsync()
+    {
+        string? text = GetContextFullName();
+        if (string.IsNullOrEmpty(text))
+            return null;
+        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) {
+            try { await clipboard.SetTextAsync(text); }
+            catch { /* clipboard unavailable in headless runs */ }
+        }
+        if (Main is { } main)
+            main.StatusMessage = $"Copied full name: {text}";
+        return text;
+    }
+
+    /// <summary>Builds the baseline Search MSDN URL for a symbol name.</summary>
+    public static string BuildMsdnSearchUrl(string symbol) =>
+        "https://learn.microsoft.com/search/?q=" + Uri.EscapeDataString(symbol ?? "");
+
+    /// <summary>Opens the Search MSDN URL for the symbol at the right-click/caret.</summary>
+    public string? SearchMsdnForContextSymbol()
+    {
+        var target = ResolveContextTarget();
+        string symbol = target?.DisplayName
+            ?? target?.Node?.Name
+            ?? Code.WordAtCaret
+            ?? _vm?.Node?.Name
+            ?? _vm?.Title
+            ?? "";
+        if (string.IsNullOrWhiteSpace(symbol))
+            return null;
+        string url = BuildMsdnSearchUrl(symbol);
+        if (Main is { } main)
+            main.StatusMessage = $"Search MSDN: {url}";
+        try {
+            var uri = new Uri(url);
+            if (UriLauncher is not null)
+                _ = UriLauncher(uri);
+            else
+                Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+        }
+        catch (Exception ex) {
+            if (Main is { } mainAfterError)
+                mainAfterError.StatusMessage = $"Search MSDN: {url} ({ex.Message})";
+        }
+        return url;
+    }
+
+    /// <summary>
+    /// Opens the target symbol (or a duplicate of the current document when no symbol is resolved)
+    /// in a new tab.
+    /// </summary>
+    public async Task<bool> OpenInNewTabAsync()
+    {
+        var main = Main;
+        if (main is null || _vm is null)
+            return false;
+        var target = ResolveContextTarget();
+        if (target?.Node is { } targetNode) {
+            var language = _vm.Kind == CodeDocumentKind.IL ? DecompilerLanguage.IL : DecompilerLanguage.CSharp;
+            var kind = language == DecompilerLanguage.IL ? CodeDocumentKind.IL : CodeDocumentKind.CSharp;
+            try {
+                var (result, highlighted) = await Task.Run(() => {
+                    var r = main.Workspace.Decompiler.Decompile(target.Assembly, targetNode.Token, language);
+                    var h = HighlightedDocument.Create(r.Text, language == DecompilerLanguage.IL ? CodeLanguage.IL : CodeLanguage.CSharp);
+                    return (r, h);
+                });
+                if (result.Error is null) {
+                    string ext = language == DecompilerLanguage.IL ? "il" : "cs";
+                    string title = $"{targetNode.DisplayName}.{ext}";
+                    var newDoc = new CodeDocumentViewModel(
+                        target.Assembly,
+                        targetNode,
+                        targetNode.Token,
+                        kind,
+                        title,
+                        kind == CodeDocumentKind.IL ? "DisassemblyWindow" : "CSFileNode",
+                        highlighted,
+                        result.Elapsed,
+                        result.Error,
+                        targetNode.Detail ?? title);
+                    main.Documents.Add(newDoc);
+                    main.ActivateDocument(newDoc);
+                    main.StatusMessage = $"Opened {targetNode.DisplayName} in a new tab";
+                    return true;
+                }
+            }
+            catch {
+                // Fall through to the normal open path.
+            }
+            var opened = await main.OpenEntityAsync(target.Assembly, targetNode, language, recordHistory: true);
+            if (opened is not null) {
+                main.StatusMessage = $"Opened {targetNode.DisplayName}";
+                return true;
+            }
+            return false;
+        }
+
+        var clone = new CodeDocumentViewModel(
+            _vm.Assembly,
+            _vm.Node,
+            _vm.EntityToken,
+            _vm.Kind,
+            _vm.Title,
+            _vm.IconHint,
+            _vm.Highlighted,
+            _vm.Elapsed,
+            _vm.Error,
+            _vm.ToolTip) { IsEditableIl = _vm.IsEditableIl };
+        main.Documents.Add(clone);
+        main.ActivateDocument(clone);
+        main.StatusMessage = $"Opened {_vm.Title} in a new tab";
+        return true;
+    }
+
+    /// <summary>Recomputes context-menu item headers/enablement for the current right-click/caret.</summary>
+    public void RefreshContextMenuState() => UpdateContextMenuState();
+
+    private void UpdateContextMenuState()
+    {
+        if (Code.ContextMenu is not { } menu)
+            return;
+        var tableRowItem = menu.Items.OfType<MenuItem>().FirstOrDefault(m => m.Name == "GoToTableRowCurrentItem");
+        if (tableRowItem is not null)
+        {
+            if (TryGetContextToken(out int token, out _))
+            {
+                tableRowItem.Header = $"Go to MD Table Row ({token:X8})";
+                tableRowItem.IsEnabled = true;
+            }
+            else
+            {
+                tableRowItem.Header = "Go to MD Table Row (current token)";
+                tableRowItem.IsEnabled = false;
+            }
+        }
+
+        var toggleItem = FindContextItem(menu, "DebugToggleBreakpointItem");
+        var traceItem = FindContextItem(menu, "DebugAddTracepointItem");
+        var enableItem = FindContextItem(menu, "DebugEnableDisableBreakpointItem");
+        var settingsItem = FindContextItem(menu, "DebugBreakpointSettingsItem");
+        var classItem = FindContextItem(menu, "DebugAddClassBreakpointItem");
+        var classTraceItem = FindContextItem(menu, "DebugAddClassTracepointItem");
+        var exceptionItem = FindContextItem(menu, "DebugBreakWhenExceptionThrownItem");
+        var nextStatementItem = FindContextItem(menu, "DebugShowNextStatementItem");
+        var disassemblyItem = FindContextItem(menu, "DebugGoToDisassemblyItem");
+        var startItem = FindContextItem(menu, "DebugStartItem");
+
+        var integration = _debugIntegration;
+        bool supported = _vm is not null && !_vm.IsEditableIl &&
+            _vm.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL &&
+            integration is not null;
+        if (startItem is not null)
+            startItem.IsEnabled = integration is not null || Main is not null;
+        if (toggleItem is not null)
+            toggleItem.IsEnabled = supported;
+        if (traceItem is not null)
+            traceItem.IsEnabled = supported;
+        if (enableItem is not null)
+            enableItem.IsEnabled = supported;
+        if (settingsItem is not null)
+            settingsItem.IsEnabled = supported;
+
+        var line = GetContextLine1Based();
+        var column = GetContextColumn1Based();
+        DebugStoredBreakpoint? existing = null;
+        if (supported && _debugMap is not null && integration is not null && _vm is not null)
+            existing = integration.FindBreakpointForDocumentLine(_vm, _debugMap, line, column);
+        else if (supported && integration is not null && _debugMap is null &&
+            (integration.Breakpoints.Count > 0 || integration.CurrentSourceLocation is not null))
+            _ = RefreshDebugMarkersAsync(allowCompute: true);
+
+        if (toggleItem is not null)
+            toggleItem.Header = existing is null ? "Add Breakpoint" : "Delete Breakpoint";
+        if (enableItem is not null)
+        {
+            enableItem.Header = existing is { Enabled: true } ? "Disable Breakpoint" : "Enable Breakpoint";
+            enableItem.IsEnabled = supported && existing is not null;
+            enableItem.IsVisible = true;
+        }
+        if (classItem is not null)
+            classItem.IsEnabled = supported && _vm is not null && integration?.ResolveDocumentType(_vm) is not null;
+        if (classTraceItem is not null)
+            classTraceItem.IsEnabled = supported && _vm is not null && integration?.ResolveDocumentType(_vm) is not null;
+        if (exceptionItem is not null)
+            exceptionItem.IsEnabled = integration is not null;
+        if (nextStatementItem is not null)
+            nextStatementItem.IsEnabled = integration?.CanShowNextStatement == true;
+        if (disassemblyItem is not null)
+            disassemblyItem.IsEnabled = supported && _vm is not null && integration?.CanGoToDisassembly(_vm) == true;
+    }
+
+    private static MenuItem? FindContextItem(ContextMenu menu, string name) =>
+        menu.Items.OfType<MenuItem>().FirstOrDefault(m => m.Name == name);
+
+    // ---------------------------------------------------------------------
+    // Debugger integration (glyph margin, breakpoint state, current statement)
+    // ---------------------------------------------------------------------
+
+    private void OnIntegrationBreakpointsChanged(object? sender, EventArgs e) =>
+        _ = RefreshDebugMarkersAsync(allowCompute: _debugIntegration is not null &&
+            (_debugIntegration.Breakpoints.Count > 0 || _debugIntegration.CurrentSourceLocation is not null));
+
+    private void OnIntegrationCurrentStatementChanged(object? sender, EventArgs e) =>
+        _ = RefreshDebugMarkersAsync(allowCompute: _debugIntegration is not null &&
+            (_debugIntegration.CurrentSourceLocation is not null || _debugIntegration.Breakpoints.Count > 0));
+
+    private void OnIntegrationDebuggerStateChanged(object? sender, EventArgs e) =>
+        UpdateContextMenuState();
+
+    private void OnIntegrationDocumentMapChanged(object? sender, CodeDocumentViewModel document)
+    {
+        if (_vm is not null && ReferenceEquals(_vm, document))
+            _ = RefreshDebugMarkersAsync(allowCompute: true);
+    }
+
+    private void OnIntegrationNavigationRequested(object? sender, DebugNavigationRequest e)
+    {
+        if (_vm is null || !ReferenceEquals(_vm, e.Document) || e.Line <= 0)
+            return;
+        Code.GoToLine(e.Line);
+        Code.ScrollToLine(e.Line - 1, center: true);
+    }
+
+    private void RefreshDebugState() =>
+        _ = RefreshDebugMarkersAsync(allowCompute: _debugIntegration is not null &&
+            (_debugIntegration.Breakpoints.Count > 0 || _debugIntegration.CurrentSourceLocation is not null));
+
+    private async Task RefreshDebugMarkersAsync(bool allowCompute)
+    {
+        int generation = ++_glyphRefreshGeneration;
+        var vm = _vm;
+        var integration = _debugIntegration;
+        if (vm is null || integration is null || vm.IsEditableIl ||
+            vm.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL))
+        {
+            _debugMap = null;
+            ApplyGlyphMarkers(Array.Empty<CodeGlyphMarker>(), null, vm);
+            UpdateContextMenuState();
+            return;
+        }
+
+        var map = integration.TryGetCachedMap(vm);
+        if (map is null)
+        {
+            if (!allowCompute)
+            {
+                _debugMap = null;
+                ApplyGlyphMarkers(Array.Empty<CodeGlyphMarker>(), null, vm);
+                UpdateContextMenuState();
+                return;
+            }
+            map = await integration.GetDocumentMapAsync(vm).ConfigureAwait(true);
+            if (generation != _glyphRefreshGeneration || !ReferenceEquals(_vm, vm) || !ReferenceEquals(_debugIntegration, integration))
+                return;
+        }
+        _debugMap = map;
+
+        var markerMap = new Dictionary<int, (CodeGlyphKind Kind, string ToolTip)>();
+        foreach (var bp in integration.Breakpoints)
+        {
+            var entries = map.FindBySource(bp.FilePath, bp.Line);
+            if (entries.Count == 0)
+                continue;
+            var kind = GetGlyphKind(bp);
+            var tooltip = bp.ToolTipText;
+            var seenLines = new HashSet<int>();
+            foreach (var entry in entries)
+            {
+                int line = entry.DocumentStartLine;
+                if (line < 1 || line > vm.LineCount || !seenLines.Add(line))
+                    continue;
+                if (markerMap.TryGetValue(line, out var existing))
+                {
+                    var chosenKind = PreferGlyphKind(existing.Kind, kind);
+                    string mergedTip = existing.ToolTip.Contains(tooltip, StringComparison.Ordinal)
+                        ? existing.ToolTip
+                        : existing.ToolTip + "\n" + tooltip;
+                    markerMap[line] = (chosenKind, mergedTip);
+                }
+                else
+                {
+                    markerMap[line] = (kind, tooltip);
+                }
+            }
+        }
+
+        var markers = markerMap
+            .OrderBy(pair => pair.Key)
+            .Select(pair => new CodeGlyphMarker(pair.Key, pair.Value.Kind, pair.Value.ToolTip))
+            .ToList();
+
+        int? currentLine = null;
+        if (integration.CurrentSourceLocation is { } location)
+        {
+            var entries = map.FindBySource(location.SourcePath, location.Line);
+            if (entries.Count > 0)
+            {
+                int line = entries.Min(e => e.DocumentStartLine);
+                if (line >= 1 && line <= vm.LineCount)
+                    currentLine = line;
+            }
+        }
+
+        ApplyGlyphMarkers(markers, currentLine, vm);
+        if (Code.HoveredGlyphLine is { } hoverLine && Code.GetGlyphMarkerAtLine(hoverLine) is null)
+            Code.HideGlyphTooltip();
+        if (currentLine != _currentStatementDisplayLine)
+        {
+            bool scroll = currentLine is not null && vm.IsActive && !vm.IsEditableIl;
+            _currentStatementDisplayLine = currentLine;
+            if (scroll)
+                Code.ScrollToLine(currentLine!.Value - 1, center: true);
+        }
+        UpdateContextMenuState();
+    }
+
+    private void ApplyGlyphMarkers(IReadOnlyList<CodeGlyphMarker> markers, int? currentStatementLine, CodeDocumentViewModel? vm)
+    {
+        _glyphMarkers = markers;
+        Code.GlyphMarkers = markers;
+        Code.CurrentStatementLine = currentStatementLine;
+        if (currentStatementLine is null)
+            _currentStatementDisplayLine = null;
+    }
+
+    private static CodeGlyphKind GetGlyphKind(DebugStoredBreakpoint bp)
+    {
+        bool disabled = !bp.Enabled;
+        bool tracepoint = bp.IsTracepoint;
+        bool advanced = bp.HasOptions;
+        bool hasMessage = !string.IsNullOrWhiteSpace(bp.Message);
+        bool error = hasMessage && (bp.Message!.Contains("error", StringComparison.OrdinalIgnoreCase) ||
+            bp.Message.Contains("fail", StringComparison.OrdinalIgnoreCase));
+        bool warning = hasMessage && !bp.Verified && !error;
+        if (tracepoint)
+        {
+            if (disabled)
+                return advanced ? CodeGlyphKind.AdvancedTracepointDisabled : CodeGlyphKind.TracepointDisabled;
+            if (error)
+                return CodeGlyphKind.TracepointError;
+            if (warning)
+                return CodeGlyphKind.TracepointWarning;
+            return advanced ? CodeGlyphKind.AdvancedTracepointEnabled : CodeGlyphKind.TracepointEnabled;
+        }
+        if (disabled)
+            return advanced ? CodeGlyphKind.AdvancedBreakpointDisabled : CodeGlyphKind.BreakpointDisabled;
+        if (error)
+            return advanced ? CodeGlyphKind.AdvancedBreakpointError : CodeGlyphKind.BreakpointError;
+        if (warning)
+            return advanced ? CodeGlyphKind.AdvancedBreakpointWarning : CodeGlyphKind.BreakpointWarning;
+        return advanced ? CodeGlyphKind.AdvancedBreakpointEnabled : CodeGlyphKind.BreakpointEnabled;
+    }
+
+    private static bool IsDisabledGlyph(CodeGlyphKind kind) => kind is
+        CodeGlyphKind.BreakpointDisabled or CodeGlyphKind.AdvancedBreakpointDisabled or
+        CodeGlyphKind.TracepointDisabled or CodeGlyphKind.AdvancedTracepointDisabled;
+
+    private static CodeGlyphKind PreferGlyphKind(CodeGlyphKind oldKind, CodeGlyphKind newKind)
+    {
+        if (IsDisabledGlyph(oldKind) && !IsDisabledGlyph(newKind))
+            return newKind;
+        return oldKind;
+    }
+
+    private void OnGlyphMarginClicked(object? sender, CodeGlyphClickEventArgs e) =>
+        _ = HandleGlyphMarginClickAsync(e);
+
+    private void OnGlyphMarginDoubleClicked(object? sender, CodeGlyphClickEventArgs e) =>
+        _ = OpenBreakpointSettingsForLineAsync(e.Line, null, tracepointMode: false, restoreRecentlyRemoved: true);
+
+    private async Task HandleGlyphMarginClickAsync(CodeGlyphClickEventArgs e)
+    {
+        if (_vm is null || _debugIntegration is null || e.IsDoubleClick)
+            return;
+        if (_vm.IsEditableIl)
+            return;
+        await _debugIntegration.ToggleBreakpointAtDocumentLineAsync(_vm, e.Line, null).ConfigureAwait(true);
+        if (!ReferenceEquals(_vm, DataContext))
+            return;
+        _ = RefreshDebugMarkersAsync(allowCompute: true);
+        UpdateContextMenuState();
+    }
+
+    /// <summary>1-based line used by context menu/keys: the right-click line or the caret line.</summary>
+    public int GetContextLine1Based()
+    {
+        if (Code.HasContextPosition)
+            return Code.ContextPosition.Line + 1;
+        return _vm?.CaretLine ?? 1;
+    }
+
+    /// <summary>1-based column used by context menu/keys: the right-click column or the caret column.</summary>
+    public int? GetContextColumn1Based()
+    {
+        if (_vm is null)
+            return null;
+        if (Code.HasContextPosition)
+            return Code.ContextPosition.Column + 1;
+        return _vm.CaretColumn;
+    }
+
+    /// <summary>Toggles a real mapped breakpoint at the context/caret line (F9 / margin click).</summary>
+    public Task<bool> ToggleBreakpointAtContextLineAsync()
+    {
+        if (_vm is null || _debugIntegration is null)
+            return Task.FromResult(false);
+        return ToggleAndRefreshAsync(_debugIntegration, _vm, GetContextLine1Based(), GetContextColumn1Based());
+    }
+
+    private async Task<bool> ToggleAndRefreshAsync(DebugCodeIntegrationService integration, CodeDocumentViewModel vm, int line, int? column)
+    {
+        bool ok = await integration.ToggleBreakpointAtDocumentLineAsync(vm, line, column).ConfigureAwait(true);
+        if (ReferenceEquals(_vm, vm) && ReferenceEquals(_debugIntegration, integration))
+        {
+            _debugMap = integration.TryGetCachedMap(vm);
+            _ = RefreshDebugMarkersAsync(allowCompute: true);
+            UpdateContextMenuState();
+        }
+        return ok;
+    }
+
+    /// <summary>Enables or disables the breakpoint at the context/caret line (Ctrl+F9).</summary>
+    public async Task<bool> ToggleEnableBreakpointAtContextLineAsync()
+    {
+        if (_vm is null || _debugIntegration is null)
+            return false;
+        var integration = _debugIntegration;
+        var vm = _vm;
+        bool ok = await integration.SetBreakpointEnabledAtDocumentLineAsync(vm, GetContextLine1Based(), null, GetContextColumn1Based()).ConfigureAwait(true);
+        if (ReferenceEquals(_vm, vm) && ReferenceEquals(_debugIntegration, integration))
+        {
+            _debugMap = integration.TryGetCachedMap(vm);
+            _ = RefreshDebugMarkersAsync(allowCompute: true);
+            UpdateContextMenuState();
+        }
+        return ok;
+    }
+
+    /// <summary>Opens Breakpoint Settings for the context/caret line (edit existing, or create new).</summary>
+    public Task<bool> OpenBreakpointSettingsForContextLineAsync(bool tracepointMode = false) =>
+        OpenBreakpointSettingsForLineAsync(GetContextLine1Based(), GetContextColumn1Based(), tracepointMode);
+
+    private async Task<bool> OpenBreakpointSettingsForLineAsync(int displayLine, int? column, bool tracepointMode, bool restoreRecentlyRemoved = false)
+    {
+        if (_vm is null || _debugIntegration is null)
+            return false;
+        var vm = _vm;
+        var integration = _debugIntegration;
+        var map = await integration.GetDocumentMapAsync(vm).ConfigureAwait(true);
+        if (!ReferenceEquals(_vm, vm))
+            return false;
+        _debugMap = map;
+        var entry = map.FindByDocumentLine(displayLine, column);
+        if (entry is null)
+        {
+            string reason = string.IsNullOrWhiteSpace(map.Status) ? "no PDB source mapping" : map.Status;
+            if (Main is { } main)
+                main.StatusMessage = $"Cannot open breakpoint settings for {vm.Title}:{displayLine} — {reason}";
+            return false;
+        }
+        var existing = integration.FindBreakpointForSource(entry.SourcePath, entry.SourceLine);
+        if (existing is null && restoreRecentlyRemoved &&
+            integration.TryConsumeRecentlyRemovedBreakpoint(entry.SourcePath, entry.SourceLine, TimeSpan.FromSeconds(2)) is { } removed)
+        {
+            // A double-click is reported after the first click already toggled/removed the breakpoint;
+            // restore it so double-click edits the existing breakpoint instead of losing its options.
+            await integration.UpdateBreakpointAtSourceAsync(entry.SourcePath, entry.SourceLine, removed.Spec with { Line = entry.SourceLine }).ConfigureAwait(true);
+            existing = integration.FindBreakpointForSource(entry.SourcePath, entry.SourceLine) ?? removed with { Line = entry.SourceLine };
+        }
+        BreakpointSettingsViewModel settingsVm;
+        if (existing is not null)
+        {
+            settingsVm = BreakpointSettingsViewModel.ForEdit(existing.FilePath, existing.Line, existing.Spec with { Line = existing.Line });
+            if (tracepointMode && !existing.IsTracepoint)
+                settingsVm.TraceEnabled = true;
+        }
+        else
+        {
+            settingsVm = BreakpointSettingsViewModel.ForNew(entry.SourcePath, entry.SourceLine);
+            if (tracepointMode)
+                settingsVm.TraceEnabled = true;
+        }
+        var dialog = await ShowBreakpointSettingsDialogAsync(settingsVm).ConfigureAwait(true);
+        if (dialog is null || !dialog.Accepted || dialog.ResultSpec is not { } spec)
+            return false;
+        bool ok;
+        if (existing is not null)
+            ok = await integration.UpdateBreakpointAtSourceAsync(existing.FilePath, existing.Line, spec).ConfigureAwait(true);
+        else
+            ok = await integration.AddBreakpointAtSourceAsync(dialog.ResultFilePath, dialog.ResultLine, spec).ConfigureAwait(true);
+        if (ReferenceEquals(_vm, vm) && ReferenceEquals(_debugIntegration, integration))
+        {
+            _debugMap = await integration.GetDocumentMapAsync(vm).ConfigureAwait(true);
+            _ = RefreshDebugMarkersAsync(allowCompute: true);
+            UpdateContextMenuState();
+        }
+        return ok;
+    }
+
+    private async Task<BreakpointSettingsDialog?> ShowBreakpointSettingsDialogAsync(BreakpointSettingsViewModel settingsVm)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+            return null;
+        var main = Main;
+        var dialog = new BreakpointSettingsDialog(settingsVm, main?.Dialogs);
+        _activeBreakpointSettingsDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_activeBreakpointSettingsDialog, dialog))
+                _activeBreakpointSettingsDialog = null;
+        };
+        try
+        {
+            await dialog.ShowDialog<bool>(owner).ConfigureAwait(true);
+        }
+        catch
+        {
+            // Dialog failures leave the document/breakpoints untouched.
+        }
+        return dialog;
+    }
+
+    /// <summary>Adds a tracepoint at the context/caret line through the Breakpoint Settings dialog.</summary>
+    public Task<bool> AddTracepointAtContextLineAsync() =>
+        OpenBreakpointSettingsForContextLineAsync(tracepointMode: true);
+
+    /// <summary>
+    /// Adds method-entry source breakpoints for every mapped method of the current type, or opens
+    /// the tracepoint settings dialog first when <paramref name="tracepoint"/> is true.
+    /// </summary>
+    public async Task<int> AddClassBreakpointAsync(bool tracepoint)
+    {
+        if (_vm is null || _debugIntegration is null)
+            return 0;
+        var vm = _vm;
+        var integration = _debugIntegration;
+        var type = integration.ResolveDocumentType(vm);
+        if (type is null)
+        {
+            if (Main is { } main)
+                main.StatusMessage = "No type is available at the current position for a class breakpoint.";
+            return 0;
+        }
+        if (!tracepoint)
+        {
+            int added = await integration.AddClassBreakpointsAsync(vm, null, type).ConfigureAwait(true);
+            if (ReferenceEquals(_vm, vm) && ReferenceEquals(_debugIntegration, integration))
+                _ = RefreshDebugMarkersAsync(allowCompute: true);
+            return added;
+        }
+        var entries = integration.GetClassMethodEntryLocations(vm, type);
+        if (entries.Count == 0)
+        {
+            if (Main is { } main)
+                main.StatusMessage = $"No source-mapped methods found for {type.Name} (missing PDB or methods have no sequence points).";
+            return 0;
+        }
+        var settingsVm = BreakpointSettingsViewModel.ForNew(entries[0].SourcePath, entries[0].SourceLine);
+        settingsVm.TraceEnabled = true;
+        var dialog = await ShowBreakpointSettingsDialogAsync(settingsVm).ConfigureAwait(true);
+        if (dialog is null || !dialog.Accepted || dialog.ResultSpec is not { } spec)
+            return 0;
+        int addedTrace = await integration.AddClassBreakpointsAsync(vm, spec with { Line = 1 }, type).ConfigureAwait(true);
+        if (ReferenceEquals(_vm, vm) && ReferenceEquals(_debugIntegration, integration))
+            _ = RefreshDebugMarkersAsync(allowCompute: true);
+        return addedTrace;
+    }
+
+    /// <summary>Starts debugging from the code viewer: ensures the Debugger window and opens Debug Program.</summary>
+    public async Task<bool> StartDebuggingAsync()
+    {
+        var integration = _debugIntegration ?? (TopLevel.GetTopLevel(this) as MainWindow)?.DebugIntegration;
+        if (integration is null)
+            return false;
+        var window = integration.EnsureDebuggerWindow();
+        if (window is null)
+            return false;
+        await window.ShowStartDebuggingDialogAsync().ConfigureAwait(true);
+        return true;
+    }
+
+    /// <summary>Shows the current debugger statement by navigating this/open documents to its source map line.</summary>
+    public async Task<bool> ShowNextStatementAsync()
+    {
+        if (_debugIntegration is null)
+            return false;
+        return await _debugIntegration.ShowNextStatementAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Opens the IL/disassembly view for the current document entity.</summary>
+    public async Task<bool> GoToDisassemblyAsync()
+    {
+        if (_debugIntegration is null || _vm is null)
+            return false;
+        return await _debugIntegration.GoToDisassemblyAsync(_vm, GetContextLine1Based(), GetContextColumn1Based()).ConfigureAwait(true);
+    }
+
+    private async void StartDebugging_Click(object? sender, RoutedEventArgs e) =>
+        await StartDebuggingAsync();
+
+    private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
+        _ = ToggleBreakpointAtContextLineAsync();
+
+    private void DebugAddTracepoint_Click(object? sender, RoutedEventArgs e) =>
+        _ = AddTracepointAtContextLineAsync();
+
+    private void DebugEnableDisableBreakpoint_Click(object? sender, RoutedEventArgs e) =>
+        _ = ToggleEnableBreakpointAtContextLineAsync();
+
+    private void DebugBreakpointSettings_Click(object? sender, RoutedEventArgs e) =>
+        _ = OpenBreakpointSettingsForContextLineAsync();
+
+    private void DebugAddClassBreakpoint_Click(object? sender, RoutedEventArgs e) =>
+        _ = AddClassBreakpointAsync(tracepoint: false);
+
+    private void DebugAddClassTracepoint_Click(object? sender, RoutedEventArgs e) =>
+        _ = AddClassBreakpointAsync(tracepoint: true);
+
+    private void DebugBreakWhenExceptionThrown_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_debugIntegration is null)
+            return;
+        _debugIntegration.ShowExceptionSettings(_vm);
+        UpdateContextMenuState();
+    }
+
+    private void DebugShowNextStatement_Click(object? sender, RoutedEventArgs e) =>
+        _ = ShowNextStatementAsync();
+
+    private void DebugGoToDisassembly_Click(object? sender, RoutedEventArgs e) =>
+        _ = GoToDisassemblyAsync();
+
+    // ---------------------------------------------------------------------
+    // Find / Replace / Incremental helpers
+    // ---------------------------------------------------------------------
+
+    /// <summary>Opens the normal find bar and focuses the search box.</summary>
+    public void OpenFind()
+    {
+        if (_vm is null || _vm.IsEditableIl)
+            return;
+        _vm.OpenFind();
+        FocusFindBox();
+    }
+
+    /// <summary>Opens the find bar with the replace row visible (Ctrl+H).</summary>
+    public void OpenReplace()
+    {
+        if (_vm is null || _vm.IsEditableIl)
+            return;
+        _vm.OpenReplace();
+        FocusFindBox();
+    }
+
+    /// <summary>Enters true incremental search mode (Ctrl+I) starting at the caret.</summary>
+    public void OpenIncrementalSearch()
+    {
+        if (_vm is null || _vm.IsEditableIl)
+            return;
+        _vm.OpenIncrementalSearch();
+        FocusIncrementalBox();
+    }
+
+    private void FocusFindBox()
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (FindBox is null)
+                return;
+            FindBox.Focus();
+            FindBox.SelectAll();
+        }, DispatcherPriority.Input);
+    }
+
+    private void FocusReplaceBox()
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (ReplaceBox is null)
+                return;
+            ReplaceBox.Focus();
+            ReplaceBox.SelectAll();
+        }, DispatcherPriority.Input);
+    }
+
+    private void FocusIncrementalBox()
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (IncrementalSearchBox is null)
+                return;
+            IncrementalSearchBox.Focus();
+            IncrementalSearchBox.SelectAll();
+        }, DispatcherPriority.Input);
+    }
+
+    private void OnFindFocusRequested(object? sender, EventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (_vm.IsIncrementalSearchActive)
+            FocusIncrementalBox();
+        else if (_vm.IsFindVisible)
+            FocusFindBox();
+    }
+
+    private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (e.PropertyName == nameof(CodeDocumentViewModel.IsIncrementalSearchActive) && _vm.IsIncrementalSearchActive)
+            FocusIncrementalBox();
+        else if (e.PropertyName == nameof(CodeDocumentViewModel.IsFindVisible) && _vm.IsFindVisible && !_vm.IsIncrementalSearchActive)
+            FocusFindBox();
+    }
+
+    private void OnActiveMatchChanged(object? sender, int index)
+    {
+        if (_vm is null || index < 0)
+            return;
+        if (index >= _vm.Matches.Count)
+            return;
+        Code.ScrollToMatch(index);
+        Code.SelectTextMatch(_vm.Matches[index]);
+    }
+
+    private void OnCaretNavigationRequested(object? sender, (int Line, int Column) position)
+    {
+        Code.SetCaret(position.Line - 1, position.Column - 1);
+        Code.Focus();
+    }
+
+    private async void Code_NavigationRequested(object? sender, CodeNavigationRequest e)
+    {
+        var main = Main;
+        if (main is null || _vm is null)
+            return;
+        await main.NavigateToSymbolAsync(_vm, e.LineIndex, e.ColumnIndex);
+    }
+
+    private void FindBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (e.Key == Key.Enter) {
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                _vm.FindPrevious();
+            else
+                _vm.FindNext();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape) {
+            _vm.CloseFind();
+            Code.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F3 && !e.KeyModifiers.HasFlag(KeyModifiers.Control)) {
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                _vm.FindPrevious();
+            else
+                _vm.FindNext();
+            e.Handled = true;
+        }
+    }
+
+    private void ReplaceBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (e.Key == Key.Enter) {
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                _vm.FindPrevious();
+            else if (!_vm.ReplaceNext())
+                _vm.FindNext();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape) {
+            _vm.CloseFind();
+            Code.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F3 && !e.KeyModifiers.HasFlag(KeyModifiers.Control)) {
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                _vm.FindPrevious();
+            else
+                _vm.FindNext();
+            e.Handled = true;
+        }
+    }
+
+    private void IncrementalBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        if (e.Key == Key.Enter) {
+            _vm.AcceptIncrementalSearch(forward: !shift);
+            Code.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F3) {
+            if (ctrl) {
+                string? query = _vm.FindQuery;
+                _vm.AcceptIncrementalSearch(forward: !shift);
+                _vm.FindNextSelected(query, forward: !shift);
+            }
+            else {
+                _vm.AcceptIncrementalSearch(forward: !shift);
+            }
+            Code.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape) {
+            _vm.CancelIncrementalSearch(restoreCaret: true);
+            Code.Focus();
+            e.Handled = true;
+        }
+    }
+
+    private void Previous_Click(object? sender, RoutedEventArgs e) => _vm?.FindPrevious();
+    private void Next_Click(object? sender, RoutedEventArgs e) => _vm?.FindNext();
+    private void Close_Click(object? sender, RoutedEventArgs e) => _vm?.CloseFind();
+    private void ToggleReplace_Click(object? sender, RoutedEventArgs e) => _vm?.ToggleReplaceMode();
+    private void ReplaceNext_Click(object? sender, RoutedEventArgs e) => _vm?.ReplaceNext();
+    private void ReplaceAll_Click(object? sender, RoutedEventArgs e) => _vm?.ReplaceAll();
+
+    // ---------------------------------------------------------------------
+    // Zoom control
+    // ---------------------------------------------------------------------
+
+    private static string FormatZoom(double zoom)
+    {
+        double rounded = Math.Round(zoom);
+        string text = Math.Abs(zoom - rounded) < 0.001
+            ? rounded.ToString("0", CultureInfo.InvariantCulture)
+            : zoom.ToString("0.##", CultureInfo.InvariantCulture);
+        return text + " %";
+    }
+
+    private static bool TryParseZoomText(string? text, out double zoom)
+    {
+        zoom = 0;
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+        string s = text.Trim();
+        if (s.EndsWith("%", StringComparison.Ordinal))
+            s = s.Substring(0, s.Length - 1).Trim();
+        if (!double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out zoom) &&
+            !double.TryParse(s, NumberStyles.Float, CultureInfo.CurrentCulture, out zoom))
+            return false;
+        if (!double.IsFinite(zoom) || zoom < CodeView.MinZoomLevel || zoom > CodeView.MaxZoomLevel)
+            return false;
+        zoom = Math.Clamp(zoom, CodeView.MinZoomLevel, CodeView.MaxZoomLevel);
+        return true;
+    }
+
+    private void UpdateZoomBoxText()
+    {
+        if (ZoomBox is null || Code is null)
+            return;
+        _suppressZoomBoxEvents = true;
+        try {
+            ZoomBox.Text = FormatZoom(Code.ZoomLevel);
+        }
+        finally {
+            _suppressZoomBoxEvents = false;
+        }
+    }
+
+    private void CommitZoomBoxText()
+    {
+        if (!TryParseZoomText(ZoomBox.Text, out double zoom)) {
+            UpdateZoomBoxText();
+            return;
+        }
+        Code.SetZoom(zoom);
+        UpdateZoomBoxText();
+    }
+
+    private void ZoomBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressZoomBoxEvents)
+            return;
+        if (ZoomBox.SelectedItem is string item && TryParseZoomText(item, out double zoom)) {
+            Code.SetZoom(zoom);
+            UpdateZoomBoxText();
+        }
+    }
+
+    private void ZoomBox_GotFocus(object? sender, RoutedEventArgs e)
+    {
+        if (_zoomAtFocus is null)
+            _zoomAtFocus = Code.ZoomLevel;
+    }
+
+    private void ZoomBox_LostFocus(object? sender, RoutedEventArgs e)
+    {
+        _zoomAtFocus = null;
+        UpdateZoomBoxText();
+    }
+
+    private void ZoomBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.None && e.KeyModifiers != KeyModifiers.Shift)
+            return;
+        if (e.Key == Key.Enter) {
+            CommitZoomBoxText();
+            Code.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape) {
+            if (_zoomAtFocus is { } original && Math.Abs(Code.ZoomLevel - original) > 0.001)
+                Code.SetZoom(original);
+            UpdateZoomBoxText();
+            Code.Focus();
+            e.Handled = true;
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Symbol tooltip provider
+    // ---------------------------------------------------------------------
+
+    /// <summary>Resolves hover tooltip data for a 0-based document position using the symbol navigator.</summary>
+    public SymbolTooltipInfo? BuildSymbolTooltip(int lineIndex, int columnIndex) =>
+        BuildSymbolTooltipForView(lineIndex, columnIndex);
+
+    /// <summary>Returns the formatted hover tooltip text for a 0-based document position, or null.</summary>
+    public string? GetTooltipForPosition(int lineIndex, int columnIndex) =>
+        BuildSymbolTooltipForView(lineIndex, columnIndex)?.Text;
+
+    private SymbolTooltipInfo? BuildSymbolTooltipForView(int lineIndex, int columnIndex)
+    {
+        if (_vm is null || _vm.Kind != CodeDocumentKind.CSharp)
+            return null;
+        var contextNode = _vm.Node ?? (_vm.EntityToken != 0 ? _vm.Assembly.FindNodeByToken(_vm.EntityToken) : null);
+        var others = Main?.Workspace.Assemblies.Where(a => !ReferenceEquals(a, _vm.Assembly)).ToList();
+        var symbol = SymbolTooltipBuilder.Build(_symbolNavigator, _vm.Assembly, contextNode, _vm.Text, lineIndex, columnIndex, others);
+        return symbol ?? TryBuildNumberLiteralTooltip(lineIndex, columnIndex);
+    }
+
+    /// <summary>Hover tooltip for integer number literals (decimal, hex, binary, octal prefixes).</summary>
+    private SymbolTooltipInfo? TryBuildNumberLiteralTooltip(int lineIndex, int columnIndex)
+    {
+        if (_vm is null || _vm.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL))
+            return null;
+        var lines = _vm.Highlighted.Lines;
+        if (lineIndex < 0 || lineIndex >= lines.Count)
+            return null;
+        string line = lines[lineIndex] ?? "";
+        if (line.Length == 0)
+            return null;
+        int pos = Math.Clamp(columnIndex, 0, line.Length);
+        static bool IsLiteralChar(char c) => char.IsLetterOrDigit(c) || c == '_';
+        if ((pos >= line.Length || !IsLiteralChar(line[pos])) && pos > 0 && IsLiteralChar(line[pos - 1]))
+            pos--;
+        if (pos >= line.Length || !IsLiteralChar(line[pos]))
+            return null;
+        int start = pos;
+        while (start > 0 && IsLiteralChar(line[start - 1]))
+            start--;
+        int end = pos;
+        while (end < line.Length && IsLiteralChar(line[end]))
+            end++;
+        string token = line.Substring(start, end - start);
+        if (token.Length == 0 || !char.IsDigit(token[0]))
+            return null;
+
+        string body = token;
+        while (body.Length > 0 && (body[^1] is 'u' or 'U' or 'l' or 'L'))
+            body = body.Substring(0, body.Length - 1);
+        if (body.Length == 0)
+            return null;
+        bool parsed = false;
+        ulong value = 0;
+        string kind = "decimal";
+        try {
+            if (body.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) {
+                parsed = ulong.TryParse(body.Substring(2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out value);
+                kind = "hex";
+            }
+            else if (body.StartsWith("0b", StringComparison.OrdinalIgnoreCase)) {
+                string bits = body.Substring(2);
+                parsed = bits.Length > 0 && bits.All(c => c == '0' || c == '1');
+                if (parsed) {
+                    foreach (char c in bits) {
+                        if (value > (ulong.MaxValue >> 1)) { parsed = false; break; }
+                        ulong digit = c == '1' ? 1UL : 0UL;
+                        value = (value << 1) | digit;
+                    }
+                }
+                kind = "binary";
+            }
+            else if (body.StartsWith("0o", StringComparison.OrdinalIgnoreCase)) {
+                string oct = body.Substring(2);
+                parsed = oct.Length > 0 && oct.All(c => c >= '0' && c <= '7');
+                if (parsed) {
+                    foreach (char c in oct) {
+                        if (value > ulong.MaxValue / 8) { parsed = false; break; }
+                        value = value * 8 + (ulong)(c - '0');
+                    }
+                }
+                kind = "octal";
+            }
+            else {
+                parsed = ulong.TryParse(body, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+            }
+        }
+        catch {
+            parsed = false;
+        }
+        if (!parsed)
+            return null;
+
+        var bitsText = new System.Text.StringBuilder();
+        if (value == 0) {
+            bitsText.Append('0');
+        }
+        else {
+            var temp = value;
+            var rev = new Stack<char>();
+            while (temp > 0) {
+                rev.Push((temp & 1) == 0 ? '0' : '1');
+                temp >>= 1;
+            }
+            while (rev.Count > 0)
+                bitsText.Append(rev.Pop());
+        }
+        string signedNote = value <= int.MaxValue ? "" : $" (int {unchecked((int)(uint)value)})";
+        string summary = $"decimal {value}{signedNote} · hex 0x{value:X} · binary 0b{bitsText}";
+        return new SymbolTooltipInfo(token, $"number literal ({kind})", summary, null, 0, null, 0, "");
+    }
+
+    // ---------------------------------------------------------------------
+    // Navigation helpers
+    // ---------------------------------------------------------------------
+
+    /// <summary>Opens the module entry point in the active language.</summary>
+    public Task<bool> GoToEntryPointAsync()
+    {
+        if (_vm is null)
+            return Task.FromResult(false);
+        MethodDef? entryPoint;
+        try { entryPoint = _vm.Assembly.Module.EntryPoint; }
+        catch { entryPoint = null; }
+        return GoToSpecialMethodAsync(entryPoint, "entry point");
+    }
+
+    /// <summary>Opens the module's global type static constructor (&lt;Module&gt;..cctor).</summary>
+    public Task<bool> GoToGlobalCctorAsync()
+    {
+        if (_vm is null)
+            return Task.FromResult(false);
+        MethodDef? cctor;
+        try { cctor = _vm.Assembly.Module.GlobalType?.FindStaticConstructor(); }
+        catch { cctor = null; }
+        return GoToSpecialMethodAsync(cctor, "global type constructor");
+    }
+
+    private async Task<bool> GoToSpecialMethodAsync(MethodDef? method, string description)
+    {
+        if (_vm is null)
+            return false;
+        var main = Main;
+        if (main is null)
+            return false;
+        if (method is null)
+        {
+            main.StatusMessage = $"{_vm.Assembly.Name} has no {description}.";
+            return false;
+        }
+        int token = (int)method.MDToken.Raw;
+        var node = _vm.Assembly.FindNodeByToken(token);
+        if (node is null)
+        {
+            foreach (var candidate in _vm.Assembly.Tree.DescendantsAndSelf())
+            {
+                if (ReferenceEquals(candidate.MetadataObject, method) ||
+                    (candidate.Token == token && candidate.Kind != AssemblyNodeKind.Namespace))
+                {
+                    node = candidate;
+                    break;
+                }
+            }
+        }
+        if (node is null)
+        {
+            main.StatusMessage = $"Could not find the {description} node in the explorer tree.";
+            return false;
+        }
+        var opened = await main.OpenEntityAsync(_vm.Assembly, node, main.SelectedLanguage);
+        return opened is not null;
+    }
+
+    private void Revert_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not { IsEditableIl: true })
+            return;
+        _vm.EditableText = _vm.Text;
+    }
+
+    private MainWindowViewModel? Main =>
+        (TopLevel.GetTopLevel(this) as Window)?.DataContext as MainWindowViewModel;
+
+    private AssemblyTreeNode? TargetNode => _vm?.Node ?? Main?.Explorer.SelectedNode?.Node;
+
+    private void EditMethodCSharp_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        var node = TargetNode;
+        if (main is null || node is null)
+            return;
+        if (node.Kind == AssemblyNodeKind.Type)
+        {
+            main.StatusMessage = "Select a method, property, field or event in the document or Assembly Explorer to use Edit Method (C#).";
+            return;
+        }
+        main.RequestCodeEdit(node, methodContext: true);
+    }
+
+    private void EditClassCSharp_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        var node = TargetNode;
+        if (main is null || node is null)
+            return;
+        main.RequestCodeEdit(node, methodContext: false);
+    }
+
+    private void AddClassMembersCSharp_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        var node = TargetNode;
+        if (main is not null && node is not null)
+            main.RequestAddClassMembers(node);
+    }
+
+    private void AddClassCSharp_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        if (main?.AddClassCSharpCommand.CanExecute(null) == true)
+            main.AddClassCSharpCommand.Execute(null);
+    }
+
+    private void EditIl_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Main is { } main && _vm is not null)
+            _ = main.OpenAssemblyIlEditorAsync(_vm.Assembly);
+    }
+
+    private void EditIlInstructions_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        var node = TargetNode;
+        if (main is not null && node is not null && !main.RequestIlInstructions(node))
+            main.StatusMessage = "Select a method with a CIL body in Assembly Explorer to edit its IL instructions.";
+    }
+
+    private async void ReplaceStub_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        var node = TargetNode;
+        if (main is null || node is null)
+            return;
+        var kind = DnSpy.Core.IlStubKind.Default;
+        var tag = (sender as MenuItem)?.Tag as string;
+        if (!string.IsNullOrEmpty(tag) && Enum.TryParse<DnSpy.Core.IlStubKind>(tag, out var parsed))
+            kind = parsed;
+        if (!DnSpy.Core.MethodBodyCommands.CanEditMethodBody(node.Assembly, node.Token))
+        {
+            main.StatusMessage = "Select a method with a CIL body to replace its body with a stub.";
+            return;
+        }
+        await main.ReplaceMethodBodyWithStubAsync(node, kind);
+    }
+
+    private async void CopyIlBytes_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        var node = TargetNode;
+        if (main is null || node is null)
+            return;
+        var hex = main.TryGetIlBytesHex(node);
+        if (hex is null)
+        {
+            main.StatusMessage = "Select a method with a CIL body to copy its IL bytes.";
+            return;
+        }
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is not null)
+            await clipboard.SetTextAsync(hex);
+        main.StatusMessage = $"Copied {hex.Length / 2} IL byte(s) as hex.";
+    }
+
+    private void GoToMetadataToken_Click(object? sender, RoutedEventArgs e) => OpenGoToTokenDialog();
+    private void GoToMetadataTableRow_Click(object? sender, RoutedEventArgs e) => OpenGoToMetadataTableRowDialog();
+    private async void GoToTableRowCurrent_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!TryGetContextToken(out int token, out _)) {
+            if (Main is { } main)
+                main.StatusMessage = "No metadata token at the cursor.";
+            return;
+        }
+        _lastGoToTableRowTask = NavigateToMetadataTokenAsync((uint)token);
+        await _lastGoToTableRowTask;
+    }
+
+    private async void OpenInNewTab_Click(object? sender, RoutedEventArgs e) => await OpenInNewTabAsync();
+    private void EditType_Click(object? sender, RoutedEventArgs e) => RequestEditContainingType();
+    private async void CopyMdToken_Click(object? sender, RoutedEventArgs e) => await CopyContextTokenAsync();
+    private async void CopyFullName_Click(object? sender, RoutedEventArgs e) => await CopyContextFullNameAsync();
+    /// <summary>Analyzes the symbol under the right-click/caret (or containing type) through the main VM.</summary>
+    public async Task<bool> AnalyzeContextAsync()
+    {
+        var main = Main;
+        var node = GetContextAnalysisNode();
+        if (main is null || node is null) {
+            if (main is not null)
+                main.StatusMessage = "No symbol is available to analyze.";
+            return false;
+        }
+        await main.AnalyzeNodeAsync(node);
+        return true;
+    }
+
+    private async void AnalyzeContext_Click(object? sender, RoutedEventArgs e) => await AnalyzeContextAsync();
+    private void SearchMsdn_Click(object? sender, RoutedEventArgs e) => SearchMsdnForContextSymbol();
+
+    private void Find_Click(object? sender, RoutedEventArgs e) => OpenFind();
+    private void Replace_Click(object? sender, RoutedEventArgs e) => OpenReplace();
+    private void IncrementalSearch_Click(object? sender, RoutedEventArgs e) => OpenIncrementalSearch();
+    private void FindNext_Click(object? sender, RoutedEventArgs e) => _vm?.FindNext();
+    private void FindPrevious_Click(object? sender, RoutedEventArgs e) => _vm?.FindPrevious();
+
+    private void GoToLine_Click(object? sender, RoutedEventArgs e) => OpenGoToLineDialog();
+
+    private async void GoToEntryPoint_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null && !_vm.IsEditableIl)
+            await GoToEntryPointAsync();
+    }
+
+    private async void GoToGlobalCctor_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null && !_vm.IsEditableIl)
+            await GoToGlobalCctorAsync();
+    }
+
+    private async void CopySelection_Click(object? sender, RoutedEventArgs e)
+    {
+        var text = Code.SelectedText;
+        if (string.IsNullOrEmpty(text) || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+            return;
+        await clipboard.SetTextAsync(text);
+        if (Main is { } main)
+            main.StatusMessage = $"Copied {text.Length:N0} character(s) to the clipboard.";
+    }
+
+    private void SelectAll_Click(object? sender, RoutedEventArgs e) => Code.SelectAll();
+}

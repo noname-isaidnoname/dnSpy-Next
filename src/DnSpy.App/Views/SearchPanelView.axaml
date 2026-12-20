@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DnSpy.App.ViewModels"
+             x:Class="DnSpy.App.Views.SearchPanelView"
+             x:DataType="vm:MainWindowViewModel"
+             Background="{DynamicResource PanelBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- Search input row -->
+        <Border Grid.Row="0" Padding="10,8,10,4" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                <TextBox Grid.Column="0" x:Name="SearchBox" Text="{Binding Search.Query, Mode=TwoWay}"
+                         PlaceholderText="Search types, members, strings, resources…" MinHeight="28"
+                         KeyDown="SearchBox_KeyDown" />
+                <TextBlock Grid.Column="1" Text="Search for" VerticalAlignment="Center" FontSize="11.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="4,0,0,0" />
+                <ComboBox Grid.Column="2" x:Name="KindCombo" Width="154"
+                          SelectedIndex="{Binding Search.KindIndex, Mode=TwoWay}" ToolTip.Tip="What to search for">
+                    <ComboBoxItem Content="All" />
+                    <ComboBoxItem Content="Types" />
+                    <ComboBoxItem Content="Members" />
+                    <ComboBoxItem Content="Strings" />
+                    <ComboBoxItem Content="Assembly" />
+                    <ComboBoxItem Content="Module" />
+                    <ComboBoxItem Content="Namespace" />
+                    <ComboBoxItem Content="Class" />
+                    <ComboBoxItem Content="Interface" />
+                    <ComboBoxItem Content="Struct" />
+                    <ComboBoxItem Content="Enum" />
+                    <ComboBoxItem Content="Delegate" />
+                    <ComboBoxItem Content="Generic type" />
+                    <ComboBoxItem Content="Non-generic type" />
+                    <ComboBoxItem Content="Field" />
+                    <ComboBoxItem Content="Method" />
+                    <ComboBoxItem Content="Property" />
+                    <ComboBoxItem Content="Event" />
+                    <ComboBoxItem Content="Parameter" />
+                    <ComboBoxItem Content="Member" />
+                    <ComboBoxItem Content="Resource" />
+                    <ComboBoxItem Content="Literal" />
+                    <ComboBoxItem Content="AssemblyRef" />
+                    <ComboBoxItem Content="ModuleRef" />
+                    <ComboBoxItem Content="Local" />
+                    <ComboBoxItem Content="Parameter or local" />
+                </ComboBox>
+                <ComboBox Grid.Column="3" x:Name="ScopeCombo" Width="150"
+                          SelectedIndex="{Binding Search.ScopeIndex, Mode=TwoWay}" ToolTip.Tip="Where to search">
+                    <ComboBoxItem Content="All files" />
+                    <ComboBoxItem Content="Selected files" />
+                    <ComboBoxItem Content="Files in same folder" />
+                    <ComboBoxItem Content="Selected type" />
+                </ComboBox>
+                <Button Grid.Column="4" Classes="accent" Content="Search" MinHeight="28" Padding="14,4"
+                        Command="{Binding Search.SearchCommand}" />
+            </Grid>
+        </Border>
+
+        <!-- Expandable options (default collapsed) -->
+        <Expander Grid.Row="1" x:Name="OptionsExpander" Header="Options"
+                  IsExpanded="{Binding Search.IsOptionsExpanded, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch" Padding="8,0,8,4"
+                  Background="{DynamicResource PanelBackgroundBrush}"
+                  BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <WrapPanel Orientation="Horizontal">
+                <CheckBox Content="Match whole words" IsChecked="{Binding Search.WholeWord, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="Match whole words" />
+                <CheckBox Content="Case sensitive" IsChecked="{Binding Search.MatchCase, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="Case sensitive search" />
+                <CheckBox Content="Match any term" IsChecked="{Binding Search.MatchAnyTerm, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="Match items containing any whitespace-separated term (otherwise all terms must match)" />
+                <CheckBox Content="Decompile resources" IsChecked="{Binding Search.DecompileResources, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="Search inside resource text/data as well as resource names" />
+                <CheckBox Content="Search framework assemblies" IsChecked="{Binding Search.SearchFrameworkAssemblies, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="Include framework assemblies loaded in the workspace" />
+                <CheckBox Content="Search compiler generated members" IsChecked="{Binding Search.SearchCompilerGeneratedMembers, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="Include compiler-generated types and members" />
+                <CheckBox Content="Regular expression" IsChecked="{Binding Search.UseRegex, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="Interpret query as a regular expression (also supports /regex/ syntax)" />
+                <CheckBox Content="Live search (500 ms)" IsChecked="{Binding Search.LiveSearchEnabled, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="Search automatically 500 ms after typing or changing options" />
+            </WrapPanel>
+        </Expander>
+
+        <!-- Status row -->
+        <Border Grid.Row="2" Padding="10,3,10,4" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                <TextBlock Grid.Column="0" x:Name="StatusText" Text="{Binding Search.Status}" FontSize="11.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Search.ResultCount, StringFormat={}{0:N0} results}"
+                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Search.ElapsedText}" FontSize="11"
+                           Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Grouped results -->
+        <Grid Grid.Row="3">
+            <ScrollViewer IsVisible="{Binding Search.HasResults}" VerticalScrollBarVisibility="Auto" Padding="4,4">
+                <ItemsControl ItemsSource="{Binding Search.Groups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SearchGroupViewModel">
+                            <StackPanel Margin="0,0,0,6">
+                                <TextBlock Text="{Binding Header}" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="10,4,0,3" />
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:SearchResultItemViewModel">
+                                            <Button Classes="result-row" Command="{Binding OpenCommand}" Margin="4,0,4,1"
+                                                    ToolTip.Tip="{Binding Subtitle}"
+                                                    GotFocus="ResultRow_GotFocus"
+                                                    PointerPressed="ResultRow_PointerPressed"
+                                                    ContextRequested="ResultRow_ContextRequested">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+                                                    <Image Grid.Column="0" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <Border Grid.Column="2" Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2" Padding="5,1" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding KindLabel}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    </Border>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <StackPanel IsVisible="{Binding !Search.HasResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                <TextBlock Text="{Binding Search.Status}" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="Try a type name such as TaskBoard, a member such as StreamAsync, a resource name or a string literal."
+                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

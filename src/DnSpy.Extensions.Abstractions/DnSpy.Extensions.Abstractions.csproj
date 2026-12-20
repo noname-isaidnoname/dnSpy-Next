@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DnSpy.Extensions.Abstractions</AssemblyName>
+    <RootNamespace>DnSpy.Extensions</RootNamespace>
+    <Description>Extension contracts and capability interfaces for dnSpy Next extensions.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DnSpy.Core\DnSpy.Core.csproj" />
+  </ItemGroup>
+</Project>

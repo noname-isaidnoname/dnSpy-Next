@@ -1,0 +1,112 @@
+<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DnSpy.App.ViewModels"
+		x:Class="DnSpy.App.Views.BreakpointSettingsDialog"
+		Width="700" SizeToContent="Height" CanResize="False"
+		WindowStartupLocation="CenterOwner"
+		Title="Breakpoint Settings"
+		Background="{DynamicResource WindowBackgroundBrush}"
+		ShowInTaskbar="False">
+	<Grid RowDefinitions="Auto,Auto,Auto">
+		<Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+				<TextBlock x:Name="HeadingText" Text="Breakpoint Settings" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="1" x:Name="LocationText" Text="{Binding LocationText}" IsVisible="{Binding IsEdit}"
+						   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
+						   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+			</Grid>
+		</Border>
+
+		<StackPanel Grid.Row="1" Margin="18,14" Spacing="10">
+			<!-- New breakpoint location (hidden in edit mode) -->
+			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding IsNew}">
+				<TextBlock Grid.Column="0" Text="Source file" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBox Grid.Column="1" x:Name="FilePathBox" Text="{Binding FilePath, Mode=TwoWay}"
+						 PlaceholderText="/path/to/Program.cs" />
+				<Button Grid.Column="2" x:Name="BrowseFileButton" Classes="secondary" Content="…" Click="BrowseFile_Click"
+						Padding="10,4" MinHeight="28" ToolTip.Tip="Browse for a source file" />
+				<TextBlock Grid.Column="3" Text="Line" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBox Grid.Column="4" x:Name="LineNumberBox" Text="{Binding LineText, Mode=TwoWay}" Width="70" PlaceholderText="13" />
+			</Grid>
+
+			<CheckBox x:Name="EnabledCheckBox" Content="Breakpoint enabled" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+
+			<Border Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+					BorderThickness="1" CornerRadius="2" Padding="12,10">
+				<StackPanel Spacing="9">
+					<!-- Conditional Expression -->
+					<Grid ColumnDefinitions="160,170,*" ColumnSpacing="8">
+						<CheckBox Grid.Column="0" x:Name="ConditionCheckBox" Content="Conditional Expression"
+								  IsChecked="{Binding ConditionEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
+						<ComboBox Grid.Column="1" x:Name="ConditionKindCombo" HorizontalAlignment="Stretch"
+								  IsEnabled="{Binding ConditionEnabled}"
+								  SelectedIndex="{Binding ConditionKindIndex, Mode=TwoWay}" />
+						<TextBox Grid.Column="2" x:Name="ConditionTextBox" Text="{Binding ConditionText, Mode=TwoWay}"
+								 IsEnabled="{Binding ConditionEnabled}" PlaceholderText="Expression, e.g. a &gt; 0" />
+					</Grid>
+					<TextBlock Text="Is true stops when the expression is true; When changed stores the value on first hit and stops only when it changes on a later hit." FontSize="11"
+							   Foreground="{DynamicResource TextMutedBrush}" Margin="0,-4,0,0" TextWrapping="Wrap" />
+
+					<!-- Hit Count -->
+					<Grid ColumnDefinitions="160,170,*" ColumnSpacing="8">
+						<CheckBox Grid.Column="0" x:Name="HitCountCheckBox" Content="Hit Count"
+								  IsChecked="{Binding HitCountEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
+						<ComboBox Grid.Column="1" x:Name="HitCountKindCombo" HorizontalAlignment="Stretch"
+								  IsEnabled="{Binding HitCountEnabled}"
+								  SelectedIndex="{Binding HitCountKindOptionIndex, Mode=TwoWay}" />
+						<TextBox Grid.Column="2" x:Name="HitCountTextBox" Text="{Binding HitCountText, Mode=TwoWay}"
+								 IsEnabled="{Binding HitCountEnabled}" PlaceholderText="1" />
+					</Grid>
+					<TextBlock Text="Break on the Nth hit (=), every multiple of N (Is a multiple of), or every hit at or after N (&gt;=). Minimum value is 1." FontSize="11"
+							   Foreground="{DynamicResource TextMutedBrush}" Margin="0,-4,0,0" TextWrapping="Wrap" />
+
+					<!-- Filter -->
+					<Grid ColumnDefinitions="160,*,Auto" ColumnSpacing="8">
+						<CheckBox Grid.Column="0" x:Name="FilterCheckBox" Content="Filter"
+								  IsChecked="{Binding FilterEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
+						<TextBox Grid.Column="1" x:Name="FilterTextBox" Text="{Binding FilterText, Mode=TwoWay}"
+								 IsEnabled="{Binding FilterEnabled}"
+								 PlaceholderText="e.g. ProcessId == 0x1234 &amp;&amp; ThreadName == &quot;Main Thread&quot;" />
+						<Button Grid.Column="2" x:Name="FilterHelpButton" Classes="secondary" Content="?"
+								Click="FilterHelp_Click" Padding="9,4" MinHeight="28" MinWidth="30"
+								ToolTip.Tip="Filter expression help" />
+					</Grid>
+					<TextBlock Text="The netcoredbg DAP adapter has no native breakpoint filter field. dnSpy Next evaluates this expression client-side on each hit using MachineName, ProcessId, ProcessName, ThreadId and ThreadName."
+							   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,-4,0,0" TextWrapping="Wrap" />
+					<TextBlock x:Name="FilterErrorText" Text="{Binding FilterExpressionError}" IsVisible="{Binding HasFilterExpressionError}"
+							   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,-4,0,0" />
+
+					<!-- Log Message + Continue execution -->
+					<Grid ColumnDefinitions="160,160,*" ColumnSpacing="8">
+						<CheckBox Grid.Column="0" x:Name="TraceCheckBox" Content="Log Message"
+								  IsChecked="{Binding TraceEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
+						<CheckBox Grid.Column="1" x:Name="TraceContinueCheckBox" Content="Continue execution"
+								  IsEnabled="{Binding TraceEnabled}" IsChecked="{Binding TraceContinue, Mode=TwoWay}"
+								  VerticalAlignment="Center" />
+						<TextBox Grid.Column="2" x:Name="TraceTextBox" Text="{Binding TraceText, Mode=TwoWay}"
+								 IsEnabled="{Binding TraceEnabled}" PlaceholderText="Log message, e.g. a={a}, b={b}" />
+					</Grid>
+					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+						<TextBlock Text="{Binding TracepointBehaviorText}" FontSize="11"
+								   Foreground="{DynamicResource TextMutedBrush}" Margin="0,-4,0,0" TextWrapping="Wrap" />
+						<Button Grid.Column="1" x:Name="TraceHelpButton" Classes="secondary" Content="?"
+								Click="TraceHelp_Click" Padding="9,4" MinHeight="28" MinWidth="30"
+								ToolTip.Tip="Log message / tracepoint help" />
+					</Grid>
+				</StackPanel>
+			</Border>
+		</StackPanel>
+
+		<Border Grid.Row="2" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+			<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" x:Name="ErrorText" Text="{Binding FooterErrorText}" IsVisible="{Binding HasFooterError}"
+						   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+				<Button Grid.Column="1" x:Name="CancelButton" Classes="secondary" Content="Cancel" IsCancel="True" Click="Cancel_Click" MinWidth="84" />
+				<Button Grid.Column="2" x:Name="OkButton" Classes="accent" Content="OK" IsDefault="True" IsEnabled="{Binding CanAccept}"
+						Click="Ok_Click" MinWidth="84" />
+			</Grid>
+		</Border>
+	</Grid>
+</Window>

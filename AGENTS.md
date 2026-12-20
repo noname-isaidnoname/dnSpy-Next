@@ -1,0 +1,708 @@
+# AGENTS.md — dnSpy Next
+
+Native Linux rebuild of dnSpy on .NET 11 and Avalonia 12. This file is the internal hand-off for
+agents. Keep `README.md` user-facing (features, screenshots, install/use); put build internals,
+testing recipes, architecture notes and traps here.
+
+The baseline dnSpyEx repository at `../dnSpyEx-reference/dnSpy` is reference material only. Treat it as
+read-only. Its GPLv3 code and assets may be adapted when compatible with this project's GPLv3
+license (keep attribution); do not copy Windows-only dependencies.
+
+## Repository layout
+
+- `src/DnSpy.Core/` — UI-free engine: metadata/workspace (`AssemblyWorkspace`, `LoadedAssembly`,
+  lazy explorer tree), C#/IL decompilation (`DecompilerService`), metadata overview/resources
+  (`MetadataService`), search (`Search/AssemblySearchService`), analysis
+  (`Analysis/AssemblyAnalyzer`), project export (`Export/ProjectExporter`), syntax highlighting and
+  text search (`Text/`), metadata rename + in-memory edit tracking + Save As
+  (`Editing/AssemblyEditor`).
+- `src/DnSpy.Extensions.Abstractions/` — extension contracts (`IDnSpyExtension`, capability
+  interfaces for analyzer, string searcher, IL assembly, C# editor, scripting, BAML, debugger, MCP)
+  and `ExtensionRegistry`.
+- `src/Extensions/DnSpy.Extension.*/` — one project per rebuilt extension:
+  - `Analyzer` (wraps Core analyzer), `StringSearcher` (IL string literals via Core search),
+    `AsmEditor` (Microsoft ILAsm 11 wrapper, Roslyn C# compile/merge engine, rename/Save As),
+    `Scripting` (stateful Roslyn C# Interactive), `BamlDecompiler` (ported BAML reader ->
+    XAML writer), `Debugger` (process explorer/launch/diagnostics plus full DAP client backed by
+    vendored `tools/netcoredbg`), `Mcp` (stdio JSON-RPC MCP server), `Examples` (two SDK samples).
+- `src/DnSpy.App/` — Avalonia desktop app: `ViewModels/`, `Views/`, `Controls/` (`CodeView` custom
+  read-only renderer, `EditableCodeView` AvaloniaEdit wrapper), `Services/ThemeManager` +
+  `ExtensionHost`, `Automation/AutomationRunner` (headless scripted UI automation), `Assets/Icons`.
+- `src/DnSpy.Cli/` — `dnspy-cli` headless CLI: info/list/decompile/il/metadata/search/analyze/
+  export/tokens/mcp.
+- `src/DnSpy.App.Tests` (Avalonia.Headless + xunit v3) and `tests/DnSpy.Extensions.Tests` and
+  `tests/DnSpy.Core.Tests` (xunit 2).
+- `samples/DnSpy.SampleLibrary` (rich C# sample), `samples/DnSpy.SampleConsole` (debuggee).
+- `automation/*.txt` scripts + `docs/screenshots/`; `scripts/smoke.sh`,
+  `scripts/render-screenshots.sh`, `build.sh`.
+- `tools/netcoredbg/` vendored MIT netcoredbg 3.2.0-1092; NuGet package
+  `runtime.linux-x64.Microsoft.NETCore.ILAsm` supplies `ilasm`.
+
+## Commands
+
+```bash
+./build.sh                                  # Release build, all test suites, publish artifacts/dnspy
+./build.sh -c Debug --no-publish            # faster local build + tests
+dotnet test tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj
+dotnet test tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj
+dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj
+dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj --filter FullyQualifiedName~EditCodeWindowTests
+./scripts/smoke.sh                          # CLI + exported project build + Xvfb UI automation
+./scripts/render-screenshots.sh             # regenerate docs/screenshots (Xvfb)
+```
+
+Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net11.0/dnSpy.dll
+--automation automation/smoke.txt` (the apphost binary works as well once built). See
+`docs/AUTOMATION.md` for the full command reference. The CLI lives at
+`src/DnSpy.Cli/bin/Debug/net11.0/dnspy-cli` (`dnspy-cli mcp` starts the stdio MCP server).
+
+## Architecture notes
+
+- `LoadedAssembly` owns a dnlib `ModuleDefMD` and lazy `AssemblyTreeNode` tree. `IsDirty` means
+  unsaved metadata edits; `HasInMemoryEdits` means the live dnlib module differs from the file on
+  disk. Renames and C#/IL edits set both/refresh the tree. `GetInMemoryModuleBytes()` serializes a
+  cached snapshot; all PE consumers (`DecompilerService`, `ProjectExporter`, metadata overview) must
+  use it when non-null, otherwise they silently read stale disk metadata.
+- C# editing flow: `EditCodeWindow` -> `ICSharpEditorService.CreateTypeSource` (decompile target
+  type with ICSharpCode.Decompiler) -> `EditableCodeView` (AvaloniaEdit, code colorizer driven by
+  Core `Text.HighlightedDocument`) -> `CompileAndApplyAsync` (Roslyn compilation with TPA + target
+  snapshot + direct dependency refs) -> `CSharpEditorMergeEngine` clones/merges fields, methods, IL
+  bodies, exception handlers, properties/events, nested compiler-generated types and attributes into
+  the live dnlib module while preserving existing tokens -> `HandleCodeEditAppliedAsync` refreshes
+  explorer/documents. Save via Save Assembly dialog / `AssemblyEditor.SaveAs`.
+- Whole-module IL editing flow: F6 opens editable IL from `DecompilerService.DecompileAssembly(IL)`;
+  Ctrl+S runs `SaveAssemblyIlAsync`: AsmEditor `ILAssemblyService` invokes native Microsoft ILAsm,
+  writes a `.bak` next to the assembly, atomically replaces the file and reloads the workspace.
+- DAP debugging: `DnSpy.Extension.Debugger.DapDebuggerService` spawns `tools/netcoredbg/netcoredbg
+  --interpreter=vscode`, speaks LSP-style `Content-Length` framed JSON DAP over stdio, and exposes
+  launch/attach, breakpoints, stepping, threads, stack, scopes, variables, evaluate, set variable.
+  `DebuggerWindow` (App) is the UI on top of `IDapDebuggerService`.
+- Extension discovery: `ExtensionHost.Discover()` loads known `DnSpy.Extension.*` assemblies,
+  scans `DnSpy.Extension.*.dll` next to the app and `extensions/*.dll`, and initializes every
+  `IDnSpyExtension` through `ExtensionRegistry`. Features appear in Settings/Extensions and Output.
+- BAML: `IBamlDecompilerExtension` detects `.baml` / `.g.resources` bundles on dnlib resources and
+  converts real BAML records to XAML; `MainWindowViewModel.OpenResourceAsync` opens a XAML document
+  when decompilation succeeds and falls back to the raw resource preview with a warning otherwise.
+
+## Testing and verification rules
+
+- Run the narrowest relevant test filter while iterating, then all three test suites before
+  claiming completion. UI-only changes need a rendered frame check (`CaptureRenderedFrame` in
+  headless tests, or automation screenshots under Xvfb) and someone must actually look at the PNG.
+- `tests/DnSpy.App.Tests` renders real pixels: `TestAppBuilder` uses `UseHeadless` with
+  `UseHeadlessDrawing=false` + `UseSkia()`. Artifacts land in `/tmp/dnspy-next-headless-tests/`.
+- Every automation script uses a throwaway profile by default; pass `--profile <dir>` to persist.
+- Popups/context menus are separate top-level windows and are not in `RenderTargetBitmap` captures.
+  Verify right-click menus via Xvfb + `xdotool` + `import -window root` (see `docs/AUTOMATION.md`).
+  We verified the code-document menu (Edit Method/Class C#, Add Class, Edit IL, Go to metadata
+  token, Find/Incremental Search, Copy/Select All) and the explorer tree menu this way.
+- CodeView drag selection is covered by `CodeSelectionTests` using Avalonia.Headless mouse events.
+- Round-trip checks: rename -> decompile/IL/export before saving (`RoundTripTests`), C# merge ->
+  save -> load into collectible `AssemblyLoadContext` and invoke via reflection
+  (`CSharpEditorTests`), IL round-trip through ILAsm (`AsmEditorExtensionTests`), AddTypes in-memory
+  decompilation (same file), MCP round-trip (`McpExtensionTests`), DAP launch/breakpoint/locals/
+  stepping (`DapDebuggerTests`).
+
+## Traps this codebase has already paid for
+
+Hard-won lessons that cost an experiment to learn.
+If you learn something the next agent would rediscover the hard way — a platform quirk, a
+verification trap, a file that owns an unexpected behavior — write it down here in the same change.
+Keep it accurate; wrong notes are worse than missing ones.
+
+Add an entry only for a lesson that took repeated failed attempts or a costly experiment to pin down.
+Ordinary design choices and behavior changes do not belong here; document those in code comments
+instead.
+
+### 1. Avalonia 12 XAML and control quirks (12/19/2026 11:35 AM)
+* `ControlTheme x:Key=...` resources must sit inside `<Styles.Resources>` in a `Styles` file; direct
+  children of `<Styles>` fail with `AVLN3000`.
+* A literal `{` in a XAML attribute value (e.g. a preview block) needs markup-extension escaping
+  `Text="{}{{"`; `&#123;` still triggers the markup parser. A plain `}` is fine.
+* `TextBox.Watermark` is `PlaceholderText`; `TextBox` scrollbars use attached
+  `ScrollViewer.HorizontalScrollBarVisibility` / `ScrollViewer.VerticalScrollBarVisibility`.
+* In Avalonia 12 clipboard text uses `using Avalonia.Input.Platform; ... clipboard.SetTextAsync(...)`
+  (extension method). Drag/drop files use `DragEventArgs.DataTransfer`,
+  `DataTransfer.Contains(DataFormat.File)`, `TryGetFiles()` — `e.Data` and `DataFormats` do not exist.
+* `Window.DataContextChanged` must be subscribed explicitly in the constructor; `MainWindow`
+  depends on this subscription for `SearchFocusRequested`, `SettingsRequested`,
+  `SaveAssemblyAsRequested` and `CodeEditRequested`. Missing it makes menu commands appear to do
+  nothing.
+
+### 2. Headless test runner setup (12/19/2026 11:40 AM)
+* `Avalonia.Headless.XUnit` 12.2.2 depends on xunit v3 (`xunit.v3.extensibility.core`). Mixing it
+  with xunit 2 in one project makes the old visualstudio adapter try to launch a missing apphost.
+  `tests/DnSpy.App.Tests` therefore uses `OutputType=Exe`, `xunit.v3` 3.2.2 and
+  `xunit.runner.visualstudio` `VersionOverride="4.0.2"`; Core/Extensions tests stay on xunit 2.9.3 +
+  runner 3.1.5.
+* Real pixel capture needs `UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing =
+  false, ShouldRenderOnUIThread = true }).UseSkia()`. `UseHeadlessDrawing=true` yields no real
+  bitmap frames.
+
+### 3. ICSharpCode.Decompiler 11.3 reflection and in-memory edits (12/19/2026 11:58 AM)
+* `ReflectionDisassembler` needs `AssemblyResolver` assigned (use `UniversalAssemblyResolver` with
+  the workspace search dirs) before `DisassembleType`/`WriteModuleContents`. With the resolver null,
+  decoding custom-attribute blobs throws `NullReferenceException` inside
+  `SecurityDeclarationDecoder.ResolveType` for any type/method with attributes. Whole-module IL and
+  `--type`/`--whole` work after this.
+* `CSharpDecompiler.DecompileAsString`/`DecompileWholeModuleAsString` on a type/method handle accept
+  metadata tokens via `MetadataTokens.EntityHandle(token)`. For standalone type decompilation use
+  `DecompileTypeAsString(fullTypeName)` (as the C# editor does) when namespace retention matters.
+* dnlib `MDToken.Raw` is `uint` (cast to `int`); `MDToken.ToTable` lives in `dnlib.DotNet.MD.Table`;
+  `Module.Mvid` is nullable; `PublicKeyBase.ToString()` gives the token hex.
+* Hidden-this parameters (`Parameter.IsHiddenThisParameter`) must be filtered when formatting method
+  signatures, otherwise titles show `(, DateTime, ...)`.
+
+### 4. dnSpy baseline and Wine reference runs (12/19/2026 10:24 AM)
+* The baseline `dnSpy.exe publish` (self-contained win-x64) runs under Wine/Xvfb for screenshots via
+  its own `--automate` scripts. Screenshots of a single window via its automation do not include WPF
+  popups/menus; capture the X root (`import -window root`) with xdotool if a baseline menu is needed.
+
+### 5. IL editing and native ILAsm (12/19/2026 12:05 PM)
+* `runtime.linux-x64.Microsoft.NETCore.ILAsm` 11.0.1 contains the native `ilasm` at
+  `runtimes/linux-x64/native/ilasm`; NuGet does not copy it to the project output automatically.
+  `ILAssemblyService.FindILAsmPath()` searches env `ILASM_PATH`, app/assembly dirs, `ilasm`,
+  `tools/ilasm`, and the NuGet cache (honoring `NUGET_PACKAGES`), fixing the executable bit by
+  copying to temp if needed. `build.sh` also copies the binary next to the publish output.
+* On Linux ILAsm options must be passed with `-` (`-dll -quiet -output=<file> <source.il>`); using
+  `/dll` is interpreted as a source path by its Unix option parser. Netcoredbg uses `-` flags too.
+* ReflectionDisassembler whole-module IL round-trips through ILAsm cleanly (assembly refs, types,
+  fields, methods, custom attributes). `ilasm` may print a warning about "undeclared extern assembly
+  System.Runtime" when `.assembly extern` appears after `.assembly`; it still resolves and exits 0.
+* Editable IL document titles are `<ModuleName>.il`; saving assembles the whole module, writes
+  `<assembly>.bak`, atomically swaps the file, reloads the workspace and keeps the backup path in
+  Output. If the reload fails, the backup is restored.
+
+### 6. In-memory edits must feed every PE consumer (12/19/2026 02:05 PM)
+* dnlib renames/edit merge mutate the live module, while `CSharpDecompiler`/`PEFile`/`PEReader`
+  normally read the file path and show stale names. `LoadedAssembly.GetInMemoryModuleBytes()`
+  serializes the edited module (`Module.Write` with `MetadataFlags.PreserveAll`) and caches it;
+  `DecompilerService`, `ProjectExporter` and `MetadataService` use
+  `new PEFile(path, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage)`.
+* `HasInMemoryEdits` is separate from `IsDirty`: `SaveAs` to a different path clears `IsDirty` but
+  keeps `HasInMemoryEdits=true` because the loaded module (at its original path) is still edited.
+  Saving over the original path clears both.
+
+### 7. Roslyn C# editing and dnlib merge invariants (12/19/2026 03:20 PM)
+* Newly added TypeDefs/MethodDefs in dnlib need nonzero row IDs before serialized/decompiled
+  (`UpdateRowId`); missing row IDs produced `0x02000000`/`0x06000000` tokens and CSharpDecompiler
+  failed with "definitions contains null element" even though a saved DLL could look valid.
+* The merge engine validates on a cloned module + serialized write before touching the live module,
+  then merges in place. Existing type/method/field/parameter tokens are preserved; new members and
+  compiler-generated nested types are mapped through a custom `ImportMapper` (compiled module and
+  original-assembly refs must map to target defs to avoid self-referencing AssemblyRefs).
+* `CSharpEditorMergeEngine` matches compiled members to target members in two passes: exact
+  signature matches first (fields by name, methods by full signature key, properties by full key,
+  events by name), then remaining members by similarity (same name, parameter prefix/suffix, count,
+  generic arity, static-ness, return type) so an edited signature replaces the existing member in
+  place and keeps its token. Unmatched target members of the editable type are deleted after merge
+  (`CSharpEditorMergeEngine.Semantics.cs`), hidden partial `ContextText` members are matched and
+  survive, and unmatched source members become new members (genuine overloads are preserved).
+* Compiler-generated nested types are paired with old ones by family key (`>d__`,
+  `__DisplayClass`, etc.) and renamed in place; unreachable stale target nested types are removed.
+  References to deleted definitions inside the module are scrubbed or `nop`-sanitized, and deleted
+  metadata row holes are compacted so `PreserveAll` serialization never produces
+  `dummy_ptr.{guid}`/`dummy` types. Cross-module references to deleted members are left as-is;
+  deleted `MemberRef` rows are metadata-valid but unresolved.
+* `AsmEditorExtension` registers `asm-rename`, `asm-save`, `asm-il-roundtrip`, `asm-csharp-edit`;
+  tests asserting the exact list live in `AsmEditorExtensionTests`.
+
+### 8. netcoredbg on .NET 11 (12/19/2026 04:05 PM)
+* netcoredbg 3.2.0-1092 segfaults at startup on .NET 11 unless system `libunwind-x86_64.so.8` is
+  preloaded (`LD_PRELOAD`), because the runtime's `libmscordaccore.so` uses unwinder symbols without
+  a `DT_NEEDED` entry. `DapClient` sets `LD_PRELOAD` for the adapter process on Linux.
+* The DAP `launch` request must include `"env": {}` (omitting it crashes netcoredbg).
+* netcoredbg reports pre-launch breakpoints as pending/unverified; the service marks plausible
+  pending lines verified for callers until module load. Live sessions return the adapter's actual
+  verification. `stopped` events omit `hitBreakpointIds`; the service derives hits from the top
+  frame path/line. Stack frames only carry `moduleId`, so names come from `module` events.
+* Natural exit reports exit code 0; explicit terminate while stopped reports 1 from netcoredbg.
+* `tools/netcoredbg` is vendored (MIT, LICENSE included) and copied to output/publish by the
+  Debugger csproj and `build.sh`.
+* netcoredbg accepts DAP `condition` natively (invalid expressions log an adapter error and still
+  stop) but ignores `hitCondition` and `logMessage` (it stops every hit). `DapDebuggerService`
+  enforces hit counts (`N`, `>= N`, `% N`) and tracepoints (`{expr}` interpolation, log to Debugger
+  output, auto-continue without raising `Stopped`) client-side.
+* `setExceptionBreakpoints`: netcoredbg supports filters `all` (caught + unhandled) and
+  `user-unhandled` (unhandled), and `filterOptions` only when `filterId` is one of those filters
+  and `condition` is the exact full exception type name; using an exception type as `filterId` or
+  unknown filter fails with `0x80070057`, and `user-unhandled` ignores `condition`. Per-exception
+  predicate conditions are unsupported. `setVariable` replies may omit `type`.
+* DAP `disconnect { terminateDebuggee: false }` detaches while leaving the debuggee running
+  (netcoredbg exits); the `launch` request always includes an `env` object (empty `{}` by default,
+  filled with dialog environment variables).
+
+### 9. Xvfb automation and dialogs (12/19/2026 04:15 PM)
+* `RenderTargetBitmap` captures only the window's client area; title-bar chrome and X11 popups
+  (context menus, tooltips) are absent. Use `import -window root` for menu evidence.
+* Avalonia windows center on the screen with no window manager under bare Xvfb, which can place the
+  left/top of a 1440x900 window partly outside a 1600x1000 root; window-only screenshots are exact.
+* For deterministic visual tests, build dialogs as regular top-level `Window`s that can be shown
+  non-modally in automation; modal `ShowDialog` blocks the automation flow. `SettingsDialog`,
+  `EditCodeWindow`, and `SaveAssemblyDialog` all expose enough public state for tests and
+  `screenshot-dialog`.
+* The App's `AutomationRunner` creates a temp profile only for `--automation` and `--screenshot`
+  runs and deletes it on exit; unit tests should pass their own temp `SettingsService` directory.
+
+### 10. Extension test/package quirks (12/19/2026 04:25 PM)
+* `DnSpy.Extensions.Tests` references every extension project plus the two sample projects; a missing
+  sibling csproj blocks the whole test project. Add new extension projects to `dnSpy.slnx` and that
+  test csproj.
+* `StringSearcher` whole-word matching treats punctuation as a boundary (`critical` matches
+  `critical: `); use a partial word like `crit` to test rejection.
+* BAML conflicting `xmlns` prefixes in real WPF resources (`PresentationFramework.Fluent`) must be
+  skipped with a warning rather than serialized as duplicate attributes. Resolver-based type lookup
+  cuts large theme BAML decompile time from ~30 s to ~0.6 s; keep the caches.
+* MCP tool/resource contract tests use StringReader/StringWriter around `McpServer`; stdout must stay
+  pure JSON-RPC (single-line frames), diagnostics go to stderr.
+
+### 11. Fast metadata patching for Roslyn C# compiles (12/19/2026 09:38 PM)
+* `CSharpEditorService` prepares Roslyn reference snapshots with
+  `FastModuleSnapshotPatcher` (ported from baseline `MDEditorPatcher`/`MDEditor` under
+  `FastMetadata/`), not by rewriting a full dnlib module. `PrepareTargetReference` adds
+  `[InternalsVisibleTo]`, hides/renames the edited top-level type and nested types to private
+  shells, creates an AssemblyRef to the deterministic temp compilation assembly, and remaps
+  TypeRefs/TypeDefs/signatures/TypeSpecs/MemberRefs; `AddInternalsVisibleTo` patches friend
+  assemblies. Output snapshots are metadata-only PE images meant exclusively for Roslyn
+  references; never save or execute them. Timings are ~1-12 ms for friend patches, ~3-60 ms on
+  `dnSpy.Decompiler.dll`, ~200 ms on 3.8 MB `dnSpy.dll`.
+* Do not seed all TPA assemblies as references (170+ refs slow Roslyn metadata setup). Resolve
+  the target's dependency closure from direct AssemblyRefs/target dir, fall back to TPA by name,
+  and append only `CommonFrameworkReferenceNames` (core, LINQ, tasks, regex, memory, console).
+  Version-aware TPA overrides keep a target-directory 11.0 `WindowsBase` over the .NET 4.0 TPA
+  facade; `AssemblyRefUser` for the unsigned temp assembly needs `new PublicKeyToken()` (not
+  `new PublicKey()`); the delay-signed temp compile uses the fixed public key in the IVT value.
+* `ReferenceCache` clears above 2048 entries (lower limits evict warm references); `FileBytesCache`
+  caps at 256; `CompileResultCache` (16 entries) is keyed by SHA-256 of assembly name, target
+  bytes, edited top type, add/edit mode and every document's name/text/context, and returns in
+  milliseconds for unchanged source. `EditCodeWindowViewModel` starts a best-effort background
+  compile prewarm on open so Roslyn JIT/metadata setup happens while the user reads. Profiling
+  logs are gated behind `DNSPY_COMPILE_PROFILE=1`.
+
+### 12. Reload live module from merged bytes after C# edits (12/19/2026 09:38 PM)
+* dnlib's `MetadataFlags.PreserveAll` writer orders newly added Method/Field rows by TypeDef
+  order, so a newly merged member's `Rid` in the old live object model can differ from the
+  serialized metadata. After merging in `CSharpEditorService`, serialize the live module and call
+  `LoadedAssembly.ReplaceEditedModule(bytes)`, which loads a fresh `ModuleDefMD` from those exact
+  bytes, updates the resolver cache and in-memory snapshot, and refreshes the tree. Without the
+  reload, an explorer node for a new member decompiles a different metadata token (for example
+  `AddedByMembers` showing `IAsyncDisposable.DisposeAsync`).
+* Do not clear generated nested-type member lists during merge: orphaned Field/Method rows produce
+  dnlib `dummy_ptr.{guid}` synthetic types in saved assemblies.
+
+### 13. Partial Edit Method and Add Class Members sources (12/19/2026 09:38 PM)
+* Baseline-style `Edit Method (C#)` returns a partial-class skeleton with only the target
+  method; `Add Class Members (C#)` returns an empty partial-class skeleton. Both carry the rest
+  of the decompiled type in `CSharpSourceDocument.ContextText`/`ContextFileName` (`main.g.cs`),
+  which compilation parses as a second syntax tree in the same Roslyn compilation. Every caller
+  that rewrites the visible source must preserve the context fields (`source with { Text = ... }`);
+  this applies to compile and to completion.
+* In `BuildContextSourceWithMemberRemoved`, remove the member's full span before inserting
+  `partial ` at `typeDecl.Keyword.SpanStart`; inserting first shifts the member-removal offsets.
+* The partial skeleton path requires the target type's parent to be a compilation unit or
+  namespace; nested target types fall back to full-class source.
+
+### 14. Ctrl+click navigation wiring and limits (12/19/2026 09:38 PM)
+* `CodeView` raises `NavigationRequested` (`CodeNavigationRequest`: 0-based line/column, line
+  text, word) on Ctrl+left-click without changing selection or starting a drag, and switches the
+  cursor to a hand over identifiers while Ctrl is held. `CodeDocumentView` forwards it to
+  `MainWindowViewModel.NavigateToSymbolAsync`, which uses `CodeSymbolNavigator` to resolve
+  members/types across loaded assemblies, the context type hierarchy, and locals/parameters in
+  the current document. Same-document results raise `DocumentViewModel.CaretNavigationRequested`
+  and move the `CodeView` caret; cross-document results open the declaring type/method and find
+  the short symbol name to move the caret.
+* The navigator only resolves types in loaded assemblies (BCL types not loaded are not
+  navigable), has limited `var`/LINQ range inference, and picks the first overload without
+  argument-type analysis.
+
+### 15. Metadata editing uses snapshot/reload with compaction on delete (12/19/2026 11:45 PM)
+* `MetadataEditor` (Core) runs every create/edit/delete/duplicate/assembly mutation on a freshly
+  loaded clone of the current module bytes, serializes and validates it, then swaps the live
+  module via `LoadedAssembly.ReplaceEditedModule(bytes)`. Failures never mutate the live assembly.
+  Create/edit/duplicate writes use `PreserveAll | KeepOldMaxStack` to preserve tokens; deletes use
+  a compact writer so removed rows leave no `dummy_ptr.{guid}` synthetic types. Delete operations
+  compact rows, so remaining entities can shift token numbers after reload; undo restores exact
+  bytes/tokens through `CaptureSnapshot`/`RestoreSnapshot` (clears/sets dirty and in-memory flags).
+* Deleting an entity still referenced by remaining metadata/IL is rejected with an error and no
+  mutation (references are not rewritten). Editing a method signature keeps its existing IL body
+  (call sites inside the method/other members are not rewritten; `KeepOldMaxStack` lets metadata
+  write). Type/field/method/property/event dialogs preserve custom attributes/security/impl-map/
+  marshal data on edit even when those values are not editable in the UI.
+* `MetadataEditorViewModel`/`MetadataEditorDialog` is the unified non-modal dialog (shown from
+  `MainWindow` via `MetadataDialogRequested`, exposed as `MainWindow.ActiveMetadataDialog` and
+  `MainWindowViewModel.ActiveMetadataViewModel`/`ApplyMetadataDialogAsync`). Tests/automation call
+  `SaveAsync()` directly. Metadata undo history stores per-assembly byte snapshots; C# apply and
+  reload clear it; Ctrl+Z/Ctrl+Shift+Z/Ctrl+Y only route to metadata undo when focus is not in a
+  text editor.
+
+### 16. Completion engine and popup invariants (12/19/2026 11:45 PM)
+* `CSharpEditorCompletion.cs` implements `ICSharpEditorService.GetCompletionsAsync` using the
+  same compilation setup as `CompileCore` (context document as `main.g.cs`, fast target snapshot,
+  reference caches) without emitting IL. Kinds are `Method`, `ExtensionMethod`, `Property`,
+  `Field`, `Event`, `Local`, `Parameter`, `TypeParameter`, `Constant`, `Class`, `Struct`,
+  `Interface`, `Enum`, `Delegate`, `Namespace`, `Keyword`, `Alias`; `DisplayText` includes method
+  parameter lists, `InsertionText` is the bare symbol name, `ReplaceStart`/`ReplaceLength` cover
+  the typed prefix (including `@`), `CaretOffset` is 0. It handles `.`/`?.`/`->` receivers via
+  syntax lookup with balanced-expression fallback.
+* `EditableCodeView` completion provider receives the full editor text plus 1-based caret
+  line/column; `EditCodeWindowViewModel.GetCompletionsAsync` rebuilds `_sourceDocument with { Text = text }`
+  so `ContextText` survives. Auto-trigger fires on typed identifier chars/digits/`_`/`.` with a
+  150 ms debounce and obsolete-request cancellation/generation checks; Ctrl+Space triggers
+  explicitly even with an empty prefix. The popup uses an Avalonia `Popup` with
+  `ShouldUseOverlayLayer = true` (so window captures include it), is theme-aware and positioned at
+  the caret. When open, Up/Down/PageUp/PageDown select, Enter/Tab/click accept, Escape dismisses
+  only the popup (the window tunnel handler routes keys through `Editor.HandleCompletionKey`
+  before closing the Edit Code window, while Ctrl+Enter/F5 still compile). Accept uses a
+  `TextDocument.Replace` edit (undoable), places the caret after the insertion + CaretOffset, and
+  suppresses reopening until new input.
+
+### 17. Read-only viewer parity features (12/19/2026 11:45 PM)
+* `CodeView` implements lexical brace matching (`BraceMatcher`: C#/IL/XML/text, skips strings,
+  chars, comments), highlights the matching pair and jumps with Ctrl+]; Ctrl+G uses
+  `GoToLineParser`/`GoToLineDialog` (`line`, `line,column`); zoom is per-view (`ZoomLevel` percent,
+  Ctrl+=/Ctrl+-/Ctrl+0, min 20/max 400) and independent from editor font settings; hover symbol
+  tooltips resolve through `CodeSymbolNavigator` and `SymbolTooltipBuilder`; `HighlightCurrentLine`
+  and `BraceMatchingEnabled` are toggles. `CodeDocumentView` wires the tooltip provider, find
+  whole-word/regex options and incremental search entry, Go to Line and Go to Entry Point/Global
+  Cctor context items.
+* `CodeView` supports wrapped visual rows (word wrap default on) with monotonic layout/hit-testing
+  across wrapped rows (see trap 23); wrapping measures the viewer's monospace cell width. The
+  bottom zoom ComboBox and Ctrl+wheel zoom live in `CodeDocumentView`, bound to
+  `MainWindowViewModel.TextViewerZoom`/`TextViewerMouseWheelZoom`; `CodeView` exposes
+  `MouseWheelZoomEnabled`.
+
+### 18. MCP tool surface and IL patch snapshots (12/19/2026 11:45 PM)
+* `DnSpy.Extension.Mcp` exposes 44 tools over stdio JSON-RPC (each result content text, errors
+  with `isError: true`; stdout must contain only single-line JSON-RPC frames, diagnostics go to
+  stderr). Existing 15 tool names/schemas are stable; `list_types`/`list_assemblies` accept
+  optional filters/pagination. Editing tools mutate an in-memory workspace copy; `patch_method_il`
+  snapshots the pre-first-patch module bytes per `(assembly, method token)` for `revert_method_il`.
+  `save_assembly` writes atomically via `AssemblyEditor.SaveAs` and creates a timestamped `.bak`
+  when overwriting. `patch_method_il` rejects `calli`/InlineSig operands; invalid-but-writable IL
+  is only validated on execution. Tests use in-process `McpServer` with StringReader/StringWriter.
+
+### 19. Settings model, compiler options and Add Type dialog (12/20/2026 12:20 AM)
+* `SettingsService.AppSettings` persists all pages' values in `settings.json` and normalizes/clamps
+  on load/save; old profiles with only `ShowLineNumbers` migrate to editor + viewer settings.
+  `SettingsDialog` exposes `PageKeys`/`SelectCategoryByKey`/`SelectPageIndex`; legacy
+  `SelectCategory(0..4)` maps to Environment General, Code Editor General, Decompiler C#,
+  Extensions and About for existing automation. Page keys: `environment.general`,
+  `environment.fonts`, `decompiler.csharp`, `decompiler.il`, `compiler.autocompile`,
+  `compiler.csharp`, `codeeditor.general`, `codeeditor.advanced`, `textviewer.general`,
+  `textviewer.advanced`, `output.general`, `assemblerexplorer.general`, `debugger.general`,
+  `baml.general`, `repl.general`, `extensions`, `about`.
+* Compiler options cross the extension boundary via `CSharpCompileOptions`,
+  `CSharpNullableContext` and `ICSharpEditorService.DefaultCompileOptions` (plus trailing optional
+  `CSharpCompileOptions? options = null` on compile/completion methods). `CSharpEditorService`
+  maps language version, preprocessor symbols, unsafe, overflow checks, optimization and nullable
+  context into Roslyn parse/compilation options for compile, completion, prewarm and auto-compile;
+  `CompileResultCache` keys include the option values so option changes invalidate cached results.
+  `CreateNewTypeSource(NewTypeOptions)` generates Class/Struct/Interface/Enum/Delegate templates;
+  generated edit sources include a type-level `// Token: 0xXXXXXXXX RID: N` comment.
+* `AddClassCSharpCommand` opens `AddTypeDialog` (non-modal; `MainWindow.ActiveAddTypeDialog`,
+  `ConfirmAddType()`, `CancelAddType()`, `MainWindowViewModel.OpenAddTypeEditor`) instead of going
+  straight to Edit Code. Automation `add-class` waits for the Add Type dialog; use `add-type-set`,
+  `add-type-accept`, then the Edit Code window appears. `AutoCompileEnabled` defaults to true with
+  a 750 ms delay (baseline behavior); `EditCodeWindowViewModel.WaitForAutoCompileAsync()` exists
+  for tests. Decompiler C#/IL settings map to `DecompilerSettings` and IL disassembler options in
+  `DecompilerService`.
+
+### 20. Per-method IL editing, stubs and Copy IL Bytes (12/20/2026 12:20 AM)
+* Core `IlMethodEditor` decodes `CilBody` into an editable model (`IlMethodBodyModel`,
+  `IlInstructionModel`, `IlLocalModel`, `IlExceptionHandlerModel`): branch/switch targets are
+  instruction references and locals are local references so insertion/removal/move keeps
+  references valid; operands support numeric/string/length/token/branch/switch/local/param; the
+  builder computes offsets, relaxes short branches when `AutoRelaxBranches` is true, optionally
+  compresses macros (`OptimizeMacros`), and validates (operand category, token resolution, branch
+  targets, exception-handler ranges, stack analyzer including max stack; unreachable code is a
+  warning). Apply clones current module bytes, replaces the body, serializes with `PreserveAll`
+  (setting `KeepOldMaxStack` on other bodies), then swaps via `LoadedAssembly.ReplaceEditedModule`;
+  failures never mutate live state. Unchanged locals keep their original `TypeSig` (compiler-
+  generated names with `<`/`>` cannot round-trip through `TypeNameParser` text).
+* `IlStubKind`: `Default` (baseline default CIL body: base ctor call / value-type field init /
+  out-param defaults / default return), `ReturnDefault`, `ReturnTrue`, `ReturnFalse`, `ReturnNull`,
+  `ThrowNull`. `MethodBodyCommands.CopyILBytes` reads raw bytes from the PE file at
+  `method.RVA + HeaderSize + instruction.Offset` (falling back to encoding with `UnknownBytes`).
+* UI: `IlInstructionsDialog(assembly, methodToken, editor?)` /
+  `(MainWindowViewModel? main, assembly, methodToken, editor?)`, public `ViewModel`, `ApplyAsync()`,
+  `OnAppliedAsync` callback and `Applied` event; created from `MainWindow` via
+  `MainWindowViewModel.IlInstructionsDialogRequested` (`RequestIlInstructions(node)`), exposed as
+  `MainWindow.ActiveIlInstructionsDialog`. Applying routes through
+  `CompleteIlBodyEditAsync(request, result)`, which pushes a metadata undo snapshot and refreshes
+  explorer/documents. Commands: Edit IL Instructions, Replace Method Body with Stub (variants) and
+  Copy IL Bytes (Ctrl+B when a code view is focused, not text editing).
+
+### 21. Extension parity APIs and automation contracts (12/20/2026 12:20 AM)
+* StringSearcher: `StringSearcherExtension.SearchReferences(workspace, options)` /
+  `AssemblySearchService.SearchStringReferences` return `StringReferenceSearchResponse` with
+  IL ldstr hits, constants (fields/properties/parameters) and custom-attribute strings, tokens,
+  IL offsets, formatted literal, match spans and filters. Existing `SearchStrings` stays IL-only.
+* Analyzer: default `Analyze` keeps the old group contract (existing tests expect one `Callers`
+  group for events) while adding extended categories for methods/types/fields/properties; use
+  `AnalyzeDetailed`/`AnalyzeReport` for event Accessors/Raised By/Overrides/Implemented By and
+  tree metadata (`AnalysisSection.Category`, `CanAnalyzeFurther`, etc.).
+* BAML: all baseline record kinds parse/write/convert (ClrEvent, Comment, XmlAttribute,
+  ProcessingInstruction, DefTag, EndAttributes, LastRecordType); options live in
+  `BamlDecompilerExtension.Options` (`BamlDecompilationOptions`) and `DisassembleBytes`.
+* Debugger: extended contracts live in `DebuggerContracts.cs` (`IAdvancedDapDebuggerService`,
+  `IExtendedDebuggerExtension`, `DapBreakpointSpec`, `DapLaunchRequest`, `DapExceptionSettings`,
+  `DebuggerWindowOptions`, `DapDebuggerService`/`DebuggerExtension` concrete methods).
+  `DebuggerWindow(main, assembly, options)` accepts `DebuggerWindowOptions` (stop-at-entry default,
+  output category defaults); public helpers open breakpoint/exception/attach/start/environment
+  dialogs, toggle breakpoints by file/line, detach/restart/start-without-debugging. MainWindow
+  passes `DebuggerWindowOptions(DebuggerStopAtEntryDefault)` and sets Breakpoint/Code view wiring
+  still reports via `Breakpoint` APIs on `DebuggerWindowViewModel`.
+* Automation additions: `add-class` now stops at the Add Type dialog (`add-type-set`,
+  `add-type-accept`, `add-type-cancel`); `edit-il-instructions`, `il-instructions-apply`/
+  `il-instructions-close`, `replace-method-body-stub [kind]`, `copy-il-bytes`,
+  `select-settings-page <key>`, `edit-code-caret <line> <col>`, `edit-code-complete`,
+  `edit-code-accept-completion [index]`, `metadata-dialog <kind>`, `metadata-dialog-ok`/`-close`,
+  `debugger-open/break/launch/wait-stopped/wait-exit/continue/close`. `screenshot-dialog` captures
+  Settings, Save Assembly, Debugger, Edit Code, Metadata, IL Instructions or Add Type dialogs.
+
+### 22. Original-vs-rebuild comparison setup and example extensions (12/20/2026 02:35 AM)
+* Baseline dnSpy runs under Wine/Xvfb from a temp symlink copy of
+  `../dnSpyEx-reference/dnSpy/.build/raw/win-x64/publish/`; remove `Example1.Extension.x.*` and
+  `Example2.Extension.x.*` from that copy before capturing screenshots. Likewise remove
+  `DnSpy.Extension.Examples.*` from any rebuild output copy used for UI captures. Leaving the
+  example extensions loaded adds the Extension menu, toolbar `Item #2` combo, and green tree
+  colorizer, which contaminates visual comparisons.
+* Baseline's green `Types:` document appears when double-clicking the assembly root and is the
+  baseline's normal assembly-summary document (also in clean reference screenshots), not example
+  output; open a type for normal C# decompilation.
+* Comparison scripts/screenshots/report live in `/tmp/dnspy-compare/` (`REPORT.md`,
+  `original/`, `recreate/`, `scripts/`); baseline automation syntax is in
+  `../dnSpyEx-reference/dnSpy/dnSpy/Automation/README.md`. Rebuild automation lacks window-management
+  probes for Wine dialogs; use `xwininfo -root -tree` plus `xdotool windowmove/windowfocus/...`
+  under bare Xvfb for real keyboard/pointer tests (Avalonia top-level windows do not appear in
+  `xdotool search --name`).
+* Key baseline-vs-rebuild parity findings (see the report for detail): Edit Code completion popup
+  uses Roslyn trigger/commit/Enter rules, no initial selection, icon+name-only list with separate
+  syntax-highlighted description popup and 16 category filters; baseline emits `// Token: ... RVA:
+  ... File Offset: ...` comments for every member by default; baseline's read-only viewer has
+  word wrap enabled by default and a Replace row/incremental search/zoom combo; baseline tree has
+  Assembly → Module → PE/Type References/References/namespace nodes and hides compiler-generated
+  members in C#; baseline has a Window menu/Windows dialog and tab context menu; metadata delete
+  asks confirmation for Type/Method/Field; settings have 56 pages (incl. disassembler/hex/
+  bookmarks/MCP/background image/VB).
+
+### 23. Viewer P0: word wrap, replace, incremental search, zoom, GoTo (12/20/2026 03:10 AM)
+* `CodeView` lays out wrapped visual rows over logical lines (`WordWrap` defaults true, bound
+  two-way to `DocumentViewModel.WordWrap`). Wrap layout is cached by width/document/font/tab/zoom
+  and recalculated on changes; rendering, hit-testing, drag selection, caret movement
+  (Left/Right/Up/Down/Home/End/PageUp/PageDown), match scrolling, Ctrl+click and tooltips use
+  visual rows; line numbers render on the first row only and continuation rows indent to the
+  logical line's leading whitespace. Wrapping uses the viewer's measured monospace cell width.
+* `DocumentViewModel`/`CodeDocumentView` support a replace row (`Ctrl+H`, Replace Next/All,
+  regex capture expansion, undo/redo/revert, `IsModified`), shared search persistence across
+  documents, and a distinct incremental-search mode (`OpenIncrementalSearch`, case-sensitive when
+  query contains uppercase, Enter/F3 accepts, Esc/click cancels and restores caret). `CodeView`
+  Ctrl+wheel and the bottom zoom ComboBox (`20..400`, `100 %`, Enter commits/Esc reverts, preset
+  step table) bind to `MainWindowViewModel.TextViewerZoom`.
+* GoTo Line dialog disables OK and tints invalid input live. `GoToTokenDialog` (Ctrl+D) and
+  `GoToMetadataTableRowDialog` (Ctrl+Shift+D) validate tokens/rows (`TypeDef 6`, `0x02000006`,
+  `02000006`, `0x02 6`) and resolve to loaded definitions or descriptive row info; code context
+  menu adds Open in New Tab, Edit Type, Go to MD Token/Table Row, Copy MD/Full Name, Analyze,
+  Search MSDN and Replace. `CodeView.ContextPosition`/`HasContextPosition` and
+  `CodeDocumentView.TryGetContextToken`/`ResolveContextTarget` expose right-click context for the
+  debugger integration.
+* MainWindow integration owned by lead: `TextViewerWordWrap` setting + View menu toggle and
+  `Ctrl+E, Ctrl+W` chord (MainWindow's tunnel currently consumes Ctrl+E/Ctrl+W before the editor
+  sees them), Ctrl+I should call `OpenIncrementalSearch`, Ctrl+D should use
+  `CodeDocumentView.OpenGoToTokenDialog`, F3/Shift+F3 must work when find is closed
+  (`FindNextCommand` CanExecute change), Ctrl+H Edit menu Replace, viewer undo/redo should route
+  to `DocumentViewModel.UndoTextEdit`/`RedoTextEdit` before metadata undo when viewer text edits
+  exist, and the status bar zoom text should bind to `TextViewerZoom`. `CodeDocumentView`'s
+  `ZoomLevel` binds to `TextViewerZoom`; `MouseWheelZoomEnabled` is on `CodeView`.
+
+### 24. Metadata dialog parity and delete safety (12/20/2026 03:10 AM)
+* Type/Method/Field deletion asks a Yes/No confirmation (`ConfirmDialog`; baseline messages),
+  while Property/Event/Resource delete immediately. `Alt+Enter` opens the matching metadata
+  editor for the selected tree node or active document definition; `Del` deletes tree/document
+  definitions when focus is not a text editor.
+* `MetadataEditorViewModel` validates live and exposes `HasError`/`ValidationError`/`CanSave`; the
+  dialog binds OK `IsEnabled` to `CanSave` and shows footer errors before clicking. Duplicate uses
+  a compact 450×170 dialog with live duplicate/invalid-name validation and red border.
+* Unified dialog tabs/editors now cover Type (Main/Base Type/Interfaces/Generic Params/Custom
+  Attrs/Sec Decls), Method (Main/Signature/Params/Generic Params/ImplMap/Overrides/Custom
+  Attrs/Sec Decls), Field (Main/Field Type/Marshal/ImplMap/Custom Attrs/constant/offset/initial
+  value), Property (Main/Signature/Getters/Setters/Other Methods/Custom Attrs), Event
+  (Main/Type/Methods/Other Methods/Custom Attrs), Assembly (Main/Custom Attrs/Sec Decls),
+  Module (`EditModule`), Resources (embedded/assembly-linked/file-linked create/edit/delete),
+  and Namespace (rename/move/delete). Core `MetadataEditor` handles module/resource/namespace
+  mutations and preserves CAs/declsecs/implmap/marshal/overrides on edit and duplication.
+* Creating standalone assemblies/netmodules and convert-module commands remain unimplemented
+  because `LoadedAssembly` models one file-backed module per assembly. Resource `.resources`
+  element/image editors and struct-valued CA arguments are out of scope; CA editor supports
+  primitives/string/bool/type/enum/arrays. Module/Resource/Namespace automation commands exist
+  via MainWindowViewModel (`EditModuleCommand`, `Create*ResourceCommand`, `DeleteResourceCommand`,
+  `RenameNamespaceCommand`, `MoveNamespaceTypesToEmptyCommand`, `DeleteNamespaceCommand`).
+
+### 25. Debugger P1: options model, filters, dialogs, Modules (12/20/2026 03:10 AM)
+* `DebuggerContracts.cs` defines `DebuggerSettingsOptions` (~42 baseline properties with baseline
+  defaults), `DebuggerSettingsKeys` AppSettings property-name constants, extended
+  `DebuggerWindowOptions`/`DebuggerWindow` constructor accepting settings, `DapBreakpointSpec`
+  trailing fields `Filter`, `ConditionKind` (IsTrue/WhenChanged), `ContinueOnHit`, and DAP module
+  events via `IDapModuleDebuggerService`. Wired to real behavior when supplied: hex/digit
+  separator formatting (`X2/X4/X8/X16`, `_` groups), local/parameter sorting, compiler-generated
+  variable filtering, changed-variable highlighting, `justMyCode`, output categories and
+  stop-at-entry default. Other baseline debugger settings are modeled for the Settings page only.
+* Breakpoint Settings dialog evaluates `Conditional Expression` (`Is true` or `When changed`
+  client-side comparing previous hit value), Hit Count (`=`, `Is a multiple of`, `>=`), `Filter`
+  (client-side boolean expression over `MachineName`, `ProcessId`, `ProcessName`, `ThreadId`,
+  `ThreadName`, with comparison/arithmetic/string helpers; netcoredbg has no DAP filter field),
+  and Log Message + Continue execution (checked = tracepoint logs and continues; unchecked = logs
+  and stops). Validation is immediate; errors still stop like baseline.
+* Debug Program dialog has engine list (only `.NET` available on Linux; `.NET Framework`/Unity
+  entries explain unavailability), Runtime Version (from `dotnet --list-runtimes`), Break at
+  (mapped to `stopAtEntry`; netcoredbg has only one early-stop mode), executor fields
+  (`UseHost`/`Host`/`HostArguments`/`Timeout` persisted in `DapLaunchRequest`), environment
+  `KEY=value;` preview, red field validation (`Missing filename`/`The file doesn't exist`),
+  auto-filled working dir, per-file options cache/last engine. Attach dialog has seven columns
+  (Process/ID/Title/Type/Architecture/Filename/Command Line; Title is `—` on Linux, architecture/
+  filename best-effort `/proc`/ELF via `IDebuggerProcessDetailsProvider`) and prefix filter syntax
+  `-p/-i/-t/-T/-a/-f/-c` with `!` negation. Exception Settings has categories, conditions
+  (module equals/not equals, stored/displayed though netcoredbg DAP cannot enforce per-exception
+  predicates), COM/HRESULT code lookup (`DebuggerComExceptionCodes`), add by int/`0x` code, and
+  search columns. `ModulesDialog` is fed from DAP `module` events because netcoredbg 3.2.0-1092
+  returns `E_NOTIMPL` for `modules`, `loadedSources`, `readMemory` and `disassemble`
+  (capabilities include function breakpoints/setExpression/setVariable/terminate but no log
+  points/memory/disassembly); Autos/Static Fields/Memory/Disassembly panes are not faked.
+
+### 26. Assembly Explorer + main shell P0-B (12/20/2026 12:05 PM)
+* `AssemblyTree` builds Assembly → Module (`*.dll`/`*.exe`) → `PE` (real dnlib DOS/File/Optional/
+  section/CLR/metadata header, stream and table summary nodes via `PeTreeBuilder`), `Type
+  References`, `References`, `Resources` and namespaces (`{ }` for empty) → types. Types show
+  `Base Type and Interfaces` and `Derived Types` folders then members in configurable order
+  (default Methods, Properties, Events, Fields, Nested Types); property/event accessor methods are
+  children of the property/event; method labels include return type (`Name(params) : ReturnType`);
+  compiler-generated members/types are hidden in C# view and shown in IL view or when
+  `ExplorerShowCompilerGeneratedMembers` is set. Base/Derived/TypeRef link nodes use token 0 so
+  they never shadow real TypeDefs in `FindNodeByToken`; use `AssemblyTreeLookup`/`EnumerateAllNodes`
+  when locating hidden compiler-generated nodes.
+* Explorer settings (`ExplorerShowMetadataTokens`, `ExplorerShowAssemblyVersion`,
+  `ExplorerShowAssemblyPublicKeyToken`, `ExplorerSingleClickExpandNodes`, `ExplorerSyntaxHighlight`,
+  `ExplorerShowCompilerGeneratedMembers`, `ExplorerMemberOrder`, `ExplorerFilterDraggedItems`) are
+  persisted; member-order swaps update the live tree; refresh preserves expanded/selected state;
+  external `.dll/.exe/.winmd` file/directory drop loads assemblies recursively. Dragged-item
+  filtering itself is persisted-only (not yet applied to drop/reorder).
+* Shell has File/Edit/View/AsmEditor/Analyze/Debug/Window/Help menus, tab context menu + middle-
+  click close + Ctrl+F4/Ctrl+T, fullscreen (`WindowState.FullScreen`, Shift+Alt+Enter), baseline
+  themes (`Blue`, `Dark`, `Light`; dark method `#FF8000`, namespace `#FFD700`, comment `#57A64A`,
+  current line `#464646`, selection `#3399FF`), `WindowsDialog`, `AboutDialog`,
+  `RuntimeAssemblyPickerDialog` (Open from GAC/runtime), `OpenListDialog` (saved assembly lists)
+  and `StringReferencesDialog` (Find String References in Module). Save Code (`Ctrl+S` for
+  decompiled/resource docs via `MainWindowViewModel` shell commands) and Save All (`Ctrl+Shift+S`
+  when dirty docs exist; otherwise Save Assembly As fallback) are wired. Unsupported baseline
+  commands (Merge with Assembly, Edit Assembly Attributes, Create/Convert NetModule, Hex viewer,
+  tab groups, Bookmarks) are omitted from menus rather than shown dead.
+
+### 27. Settings P1: search, startup restore, debugger options, BAML options (12/20/2026 12:05 PM)
+* `SettingsDialog` has a page search box (`SetSearchQuery`, `FocusSearch`, `FilteredPageKeys`,
+  `SearchQuery`, `IsSearchEmptyStateVisible`), Ctrl+F/Ctrl+E focus, filtered/highlighted tree,
+  persists last page (`AppSettings.SettingsLastPageKey`), footer `Reset to defaults` + `Cancel` +
+  `OK` (public `SaveSettings()` and `SaveButton` name retained), live theme preview reverts on
+  cancel. Startup restore uses `SavedAssemblies`/`SavedTabs` (`RestoreLastAssemblyOnStartup`,
+  `RestoreTabsOnStartup`, default true), plus `DecompileFullType` for member navigation.
+* `AppSettings` now carries full baseline debugger options whose property names match
+  `DebuggerSettingsKeys` (all ~40 `DebuggerUseHexadecimal`, `DebuggerSortLocals`, … keys);
+  `MainWindowViewModel.BuildDebuggerSettingsOptions()` produces `DebuggerSettingsOptions` and
+  `MainWindow` passes it to `DebuggerWindowOptions` (wired by the debugger code integration).
+  `BuildBamlDecompilationOptions()` and `BamlDecompilerExtension.Options` are updated on startup,
+  settings apply and before resource decompile; BAML formatting changes refresh open BAML tabs.
+  IL page adds portable-PDB `ShowSequencePoints`/sequence-point comments (`// sequence point:`),
+  instruction bytes, opcode comment post-processing, and models sort/hex/XML-doc options that
+  ICSharpCode.Decompiler 11.3 does not expose. Output timestamp default format is `HH:mm:ss.fff`.
+  Text Viewer/Code Editor tab sizes allow 1..60 (CodeView/EditableCodeView clamps use 60).
+  `TextViewerMouseWheelZoom` binds `CodeView.MouseWheelZoomEnabled` in CodeDocumentView.
+* REPL settings (`ReplLineNumbers`, `ReplHighlightCurrentLine`, `ReplTabSize`, font/word wrap) exist
+  in `AppSettings` for the panels pass; only font/word-wrap controls are currently shown in the
+  dialog. Unsupported baseline pages/controls (Hex, Bookmarks, MCP in-app, Disassembler, VB,
+  background image, virtual space/scrollbar margins/ref highlighting) are omitted rather than faked.
+
+### 28. Debugger code-view integration: glyph margin, PDB mapping, breakpoint store (12/20/2026 12:05 PM)
+* `DebugCodeMappingService` maps displayed decompiled C#/IL lines to original source file/line:
+  decompiles with `CSharpDecompiler.CreateSequencePoints`, resolves IL offsets through the
+  assembly's portable PDB via System.Reflection.Metadata, re-applies token comments and maps line
+  numbers (matches PDB points by generated IL range and associates folded continuation points
+  with the previous visible statement). Documents without PDB/source mapping report a status and
+  never create bogus breakpoints. netcoredbg rejects `setInstructionBreakpoints` and
+  `gotoTargets`/`goto` (`E_NOTIMPL`), so IL lines map to PDB source lines and Set Next Statement
+  is omitted rather than faked.
+* `DebugCodeIntegrationService` (lives on `MainWindow.DebugIntegration`, auto-resolved by
+  `CodeDocumentView`) owns a session-wide breakpoint store persisting across DebuggerWindow
+  close/reopen, mirrors `DebuggerWindowViewModel.Breakpoints` changes, tracks current stopped
+  frame (`CurrentSourceLocation`), maps add/toggle/remove/update/enable-disable/clear-all/class
+  breakpoints, exception type enabling and Start/Attach/Start-Without-Debugging dialog requests.
+  Class breakpoints are implemented as real method-entry source breakpoints resolved from PDB.
+* `CodeView` renders a glyph margin (`CodeGlyphMargin.cs`) before line numbers with enabled/
+  pending/disabled/advanced breakpoint, tracepoint, warning/error and current-statement arrow
+  markers; click toggles mapped breakpoint, double-click opens Breakpoint Settings, Ctrl+F9
+  toggles enable/disable, hover tooltip shows file:line/status/options. `CodeDocumentView` has a
+  top debug context group (Start Debugging F5, Add/Delete Breakpoint F9, Add Tracepoint, Enable/
+  Disable Ctrl+F9, Breakpoint Settings, Add Class Breakpoint/Tracepoint, Break When Exception
+  Thrown, Show Next Statement, Go To Disassembly) and exposes `DebugGlyphMarkers`,
+  `CurrentDebugMap`, `ResolveContextTarget`. MainWindow routes F9/Ctrl+F9/Ctrl+Shift+F9, F5/
+  Ctrl+F5/F10/F11/Shift+F11/Shift+F5/Ctrl+Shift+F5/Ctrl+Alt+Break/Alt+Multiply to the active
+  debugger/store, and passes full `DebuggerWindowOptions` built from settings. Hover popup buttons
+  and editable-IL glyph margins are not implemented; only read-only CodeView has glyphs.
+
+### 29. Panels parity, Export to Project and Save Module wiring (12/20/2026 03:40 AM)
+* Search uses `AssemblySearchService.SearchAdvanced` (`AdvancedSearchOptions`/`AdvancedSearchResult`):
+  baseline target kinds, locations (All/Selected/Same folder/Selected type), match-any-term,
+  `/pattern/` implicit regex, resource text/name scanning, framework filtering
+  (`FrameworkAssemblyDetector`, loaded assemblies only), compiler-generated filtering, 10,000-result
+  cap with `Truncated` status and live 500 ms debounce. Result context menu supports Open/New Tab,
+  Copy MD Token/Full Name, Analyze and Search MSDN. `Ctrl+Shift+K` focuses search (Ctrl+Shift+F alias).
+* Analyzer supports multiple roots (`AnalyzerPanelViewModel.Roots`, dedupe, remove-root, Del),
+  `AnalyzeReport` extended categories, token suffix toggle, syntax-highlight toggle, tab-indented
+  copy, context menu (Go to Reference/New Tab/Analyze/Copy/Remove/Show Tokens/Syntax Highlight/
+  Single-click Expand) and Ctrl+Shift+R. Output has real sources (`Application`/`Extensions`/
+  `Debugger`/dynamic), Clear All Ctrl+L, Save Ctrl+S, Word Wrap Ctrl+E,Ctrl+W, line numbers
+  (`AppSettings.OutputShowLineNumbers`), timestamps (`HH:mm:ss.fff` default), context-menu copy.
+  String References is a non-modal dialog over `SearchStringReferences` (IL/constants/attributes)
+  with Copy Formatted/Raw and Go-to-Reference actions.
+* REPL is `ReplEditorView` (AvaloniaEdit syntax-highlighted input) + `ReplHistory` (max 100,
+  Alt+Up/Down, Ctrl+Alt+Up/Down same-text) supporting Enter/Ctrl+Enter execute, Shift+Enter newline,
+  Esc clear, Ctrl+L clear screen, Ctrl+Shift+C Copy Code, Ctrl+S Save, Ctrl+Shift+S Save Code,
+  `#help`/`#clear`/`#cls`/`#reset [noconfig]`/`#r`/`#load`. `ReplWordWrap` defaults true; REPL settings
+  (`ReplLineNumbers`/`ReplHighlightCurrentLine`/`ReplTabSize`/font) are persisted. There is no
+  combined prompt buffer or startup `.rsp` loading.
+* Export uses `ProjectExporter.Export(..., ProjectExportOptions, IProgress, CancellationToken)`
+  (multi-module overload preserved alongside the old flat API): solution creation, VS2005..VS2022
+  versions, legacy csproj (SDK props/targets imports for modern targets so it builds) and SDK-style
+  csproj, project GUID/root namespace/nullable/project references, unpack resources, `.resx`
+  creation, BAML→XAML via an injectable callback. `ExportToProjectDialog`/`ExportToProjectViewModel`
+  are shown non-modally from `MainWindow` (`ActiveExportToProjectDialog`); `ExportWithDialogAsync`
+  raises `ExportToProjectDialogRequested` when a dialog host is attached and falls back to the old
+  folder-picker export otherwise. Automation: `export-dialog [directory]`, `export-dialog-run`,
+  `export-dialog-close`.
+* Save Module uses `ModuleSaveOptions` (real dnlib fields only: `MetadataFlags`, heap order,
+  `MetadataHeaderOptions`, `TablesHeapOptions`, `Cor20HeaderOptions`, `PEHeadersOptions`,
+  `ModuleKind`, `ShareMethodBodies`, checksum/MVID section, PDB state, mixed mode for non-IL-only
+  modules) via `AssemblyEditor.SaveAs(assembly, path, options?)`. `SaveModuleDialog`
+  (Main/MD Writer Options/Metadata/Cor20/PE) is shown from `MainWindow` via
+  `SaveModuleDialogRequested`/`SaveModuleCommand`, saved through
+  `MainWindowViewModel.SaveAssemblyWithOptionsAsync`; the existing simple Save Assembly dialog
+  (`SaveAssemblyDialog`, `.bak` default on) is unchanged. PDB output is only written when the
+  module has `PdbState`; mixed-mode on IL-only modules is a validation error. Automation:
+  `save-module-dialog [path]`, `save-module-dialog-confirm`, `save-module-dialog-close`.
+
+### 30. Test/automation speed: no fixed sleep-like delays (12/20/2026 03:50 AM)
+* `AutomationRunner.SettleAsync` no longer sleeps for the requested duration: commands already
+  await their real work, so settle only yields one short (≤16 ms) delay between two render-priority
+  dispatcher passes. Polling loops in tests use 5–10 ms intervals (condition-checked, exit early);
+  fixed waits were replaced with event-driven waits (`WaitUntilAsync`, `WaitForAutoCompileAsync`,
+  breakpoint-count waits) or an intervening click at a different position instead of waiting out
+  the double-click interval. Showcase `wait` steps were removed except around the debugger stops.
+* Remaining `Task.Delay(250)` calls in `CSharpCompletionUiTests` are negative assertions that must
+  outlast the 150 ms completion debounce timer before asserting no popup/provider call; do not
+  shorten them below the debounce. DAP tests still launch netcoredbg per test (the dominant cost);
+  do not add shared-session state between tests.
+* Absolute line numbers in automation scripts are fragile: token/RVA comments added a line before
+  the class members, so `edit-code-caret` targets must be rechecked against generated source
+  (showcase completion caret is line 13).
+
+## Committing
+* Commit verified work instead of leaving it in the tree. Stage only the files your change
+  touched: `git status` before staging, because other agents leave WIP in this tree.

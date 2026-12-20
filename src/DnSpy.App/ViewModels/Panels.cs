@@ -1,0 +1,1363 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text;
+using System.Windows.Input;
+using Avalonia.Controls.Primitives;
+using Avalonia.Data.Converters;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Media.Immutable;
+using Avalonia.Threading;
+using DnSpy.App.Services;
+using DnSpy.Core;
+
+namespace DnSpy.App.ViewModels;
+
+public enum OutputLevel
+{
+	Info,
+	Success,
+	Warning,
+	Error,
+}
+
+public sealed class OutputEntry : ObservableObject
+{
+	private bool _showTimestamp = true;
+	private string _timestampFormat = AppSettings.DefaultOutputTimestampFormat;
+
+	public DateTime Timestamp { get; init; } = DateTime.Now;
+	public OutputLevel Level { get; init; }
+	public string Message { get; init; } = "";
+	/// <summary>Output pane/source this entry belongs to (baseline Show output from selector).</summary>
+	public string Source { get; init; } = OutputPanelViewModel.DefaultSource;
+	public int LineNumber { get; init; }
+
+	public bool ShowTimestamp
+	{
+		get => _showTimestamp;
+		set => SetProperty(ref _showTimestamp, value);
+	}
+
+	public string TimestampFormat
+	{
+		get => _timestampFormat;
+		set
+		{
+			if (SetProperty(ref _timestampFormat, string.IsNullOrWhiteSpace(value) ? AppSettings.DefaultOutputTimestampFormat : value))
+				OnPropertyChanged(nameof(TimeText));
+		}
+	}
+
+	public string TimeText
+	{
+		get
+		{
+			try
+			{
+				return Timestamp.ToString(TimestampFormat, CultureInfo.InvariantCulture);
+			}
+			catch
+			{
+				return Timestamp.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
+			}
+		}
+	}
+
+	public string IconHint => Level switch
+	{
+		OutputLevel.Error => "StatusError",
+		OutputLevel.Warning => "StatusWarning",
+		OutputLevel.Success => "StatusInformation",
+		_ => "StatusInformation",
+	};
+	public Bitmap? Icon => IconProvider.Get(IconHint);
+	public string LevelLabel => Level.ToString();
+}
+
+public sealed class OutputPanelViewModel : ObservableObject
+{
+	public const string DefaultSource = "Application";
+
+	private bool _showTimestamps = true;
+	private string _timestampFormat = AppSettings.DefaultOutputTimestampFormat;
+	private bool _wordWrap = true;
+	private bool _showLineNumbers = true;
+	private string _selectedSource = DefaultSource;
+	private bool _clearing;
+	private readonly Dictionary<string, int> _sourceLineNumbers = new(StringComparer.Ordinal);
+	private readonly ObservableCollection<OutputEntry> _filteredEntries = new();
+
+	public ObservableCollection<OutputEntry> Entries { get; } = new();
+	/// <summary>Entries of the selected source (bound by the Output view).</summary>
+	public ObservableCollection<OutputEntry> FilteredEntries => _filteredEntries;
+	/// <summary>Real output sources present in this session; Application is always available.</summary>
+	public ObservableCollection<string> Sources { get; } = new() { DefaultSource };
+
+	public bool HasEntries => Entries.Count > 0;
+	public int EntryCount => Entries.Count;
+	public string CountText => Entries.Count == 1 ? "1 entry" : $"{Entries.Count:N0} entries";
+
+	public event EventHandler? OptionsChanged;
+
+	public bool ShowTimestamps
+	{
+		get => _showTimestamps;
+		set
+		{
+			if (!SetProperty(ref _showTimestamps, value))
+				return;
+			foreach (var entry in Entries)
+				entry.ShowTimestamp = value;
+			OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	public string TimestampFormat
+	{
+		get => _timestampFormat;
+		set
+		{
+			var format = string.IsNullOrWhiteSpace(value) ? AppSettings.DefaultOutputTimestampFormat : value;
+			if (!SetProperty(ref _timestampFormat, format))
+				return;
+			foreach (var entry in Entries)
+				entry.TimestampFormat = format;
+			OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	public bool WordWrap
+	{
+		get => _wordWrap;
+		set
+		{
+			if (SetProperty(ref _wordWrap, value))
+			{
+				OnPropertyChanged(nameof(TextWrapping));
+				OnPropertyChanged(nameof(HorizontalScrollBarVisibility));
+				OptionsChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+	}
+
+	/// <summary>Disables horizontal scrolling while wrapping so long output lines wrap at the viewport edge.</summary>
+	public ScrollBarVisibility HorizontalScrollBarVisibility =>
+		_wordWrap ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+
+	public bool ShowLineNumbers
+	{
+		get => _showLineNumbers;
+		set
+		{
+			if (SetProperty(ref _showLineNumbers, value))
+				OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	public TextWrapping TextWrapping => _wordWrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
+
+	public string SelectedSource
+	{
+		get => _selectedSource;
+		set
+		{
+			if (_clearing)
+				return;
+			var source = string.IsNullOrWhiteSpace(value) ? DefaultSource : value.Trim();
+			if (!Sources.Contains(source))
+				Sources.Add(source);
+			if (!SetProperty(ref _selectedSource, source))
+				return;
+			RefreshFilter();
+		}
+	}
+
+	public void ApplyOptions(bool showTimestamps, string timestampFormat, bool wordWrap, bool showLineNumbers = true)
+	{
+		ShowTimestamps = showTimestamps;
+		TimestampFormat = timestampFormat;
+		WordWrap = wordWrap;
+		ShowLineNumbers = showLineNumbers;
+	}
+
+	public void Add(string message, OutputLevel level = OutputLevel.Info) => Add(message, level, DefaultSource);
+
+	public void Add(string message, OutputLevel level, string source)
+	{
+		if (string.IsNullOrWhiteSpace(source))
+			source = DefaultSource;
+		source = source.Trim();
+		if (!Sources.Contains(source))
+			Sources.Add(source);
+		var now = DateTime.Now;
+		_sourceLineNumbers.TryGetValue(source, out var sourceLineNumber);
+		foreach (var line in (message ?? "").Replace("\r\n", "\n").Split('\n'))
+		{
+			var entry = new OutputEntry
+			{
+				Message = line,
+				Level = level,
+				Source = source,
+				Timestamp = now,
+				LineNumber = ++sourceLineNumber,
+				ShowTimestamp = _showTimestamps,
+				TimestampFormat = _timestampFormat,
+			};
+			Entries.Add(entry);
+			if (string.Equals(source, _selectedSource, StringComparison.Ordinal))
+				_filteredEntries.Add(entry);
+		}
+		_sourceLineNumbers[source] = sourceLineNumber;
+		OnPropertyChanged(nameof(HasEntries));
+		OnPropertyChanged(nameof(EntryCount));
+		OnPropertyChanged(nameof(CountText));
+	}
+
+	public void Clear()
+	{
+		_clearing = true;
+		try
+		{
+			Entries.Clear();
+			_filteredEntries.Clear();
+			_sourceLineNumbers.Clear();
+			Sources.Clear();
+			Sources.Add(DefaultSource);
+			if (!string.Equals(_selectedSource, DefaultSource, StringComparison.Ordinal))
+			{
+				_selectedSource = DefaultSource;
+				OnPropertyChanged(nameof(SelectedSource));
+			}
+		}
+		finally
+		{
+			_clearing = false;
+		}
+		OnPropertyChanged(nameof(HasEntries));
+		OnPropertyChanged(nameof(EntryCount));
+		OnPropertyChanged(nameof(CountText));
+	}
+
+	private void RefreshFilter()
+	{
+		_filteredEntries.Clear();
+		foreach (var entry in Entries)
+		{
+			if (string.Equals(entry.Source, _selectedSource, StringComparison.Ordinal))
+				_filteredEntries.Add(entry);
+		}
+	}
+
+	/// <summary>Plain-text lines for the selected source (or a specific entry), honoring timestamps.</summary>
+	public string FormatEntries(IEnumerable<OutputEntry> entries, bool includeTimestamps = true)
+	{
+		var sb = new StringBuilder();
+		foreach (var entry in entries)
+		{
+			if (includeTimestamps && entry.ShowTimestamp)
+				sb.Append(entry.TimeText).Append(' ');
+			sb.Append(entry.Message).Append('\n');
+		}
+		return sb.ToString();
+	}
+
+	/// <summary>Collects the lines of the currently selected output source for saving/copying.</summary>
+	public string GetSelectedSourceText(bool includeTimestamps = true) =>
+		FormatEntries(_filteredEntries, includeTimestamps);
+
+	/// <summary>Collects every entry across all sources.</summary>
+	public string GetAllText(bool includeTimestamps = true) =>
+		FormatEntries(Entries, includeTimestamps);
+}
+
+/// <summary>
+/// Formats an Assembly Explorer tree node label, optionally hiding the " @TOKEN" suffix according
+/// to the Assembly Explorer settings page. The tree view model itself keeps the full label so
+/// automation/tests and tooltips keep reporting tokens.
+/// </summary>
+public sealed class ExplorerDisplayNameConverter : IMultiValueConverter
+{
+	public static readonly ExplorerDisplayNameConverter Instance = new();
+
+	public static string Format(string? displayName, bool showTokens)
+	{
+		var name = displayName ?? "";
+		if (showTokens)
+			return name;
+		var tokenIndex = name.LastIndexOf(" @", StringComparison.Ordinal);
+		if (tokenIndex > 0 && name.Length - tokenIndex == 10)
+			return name[..tokenIndex];
+		return name;
+	}
+
+	public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
+	{
+		var name = values.Count > 0 ? values[0] as string : null;
+		var showTokens = values.Count < 2 || values[1] is not bool flag || flag;
+		return Format(name, showTokens);
+	}
+
+	public object?[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
+		throw new NotSupportedException();
+}
+
+public sealed class SearchResultItemViewModel
+{
+	public SearchResultItemViewModel(AdvancedSearchResult result, MainWindowViewModel main)
+	{
+		Hit = result;
+		Result = result.ToLegacyResult();
+		IconHint = IconHintFor(result.Kind);
+		Icon = IconProvider.Get(IconHint);
+		OpenCommand = new RelayCommand(() => _ = main.OpenSearchResultAsync(this));
+		OpenInNewTabCommand = new RelayCommand(() => _ = main.OpenSearchResultAsync(this, newTab: true));
+		CopyMDTokenCommand = new RelayCommand(() => _ = main.CopySearchResultTextAsync(this, $"0x{Hit.Token:X8}"), () => Hit.Token != 0);
+		CopyFullNameCommand = new RelayCommand(() => _ = main.CopySearchResultFullNameAsync(this));
+		AnalyzeCommand = new RelayCommand(() => _ = main.AnalyzeSearchResultAsync(this), () => Hit.Token != 0);
+		SearchMsdnCommand = new RelayCommand(() => _ = main.SearchMsdnForSearchResultAsync(this));
+	}
+
+	public SearchResultItemViewModel(SearchResult result, MainWindowViewModel main)
+		: this(new AdvancedSearchResult(
+			result.Assembly,
+			MapLegacyKind(result.Kind),
+			result.Token,
+			result.Title,
+			result.Subtitle,
+			result.Detail,
+			StringToken: result.StringToken), main)
+	{
+	}
+
+	public AdvancedSearchResult Hit { get; }
+	public SearchResult Result { get; }
+	public string Title => Hit.Title;
+	public string Subtitle => Hit.Subtitle;
+	public string Detail => Hit.Detail ?? "";
+	public string KindLabel => Hit.KindLabel;
+	public string IconHint { get; }
+	public Bitmap? Icon { get; }
+	public bool HasToken => Hit.Token != 0;
+	public string TokenText => Hit.Token != 0 ? $"0x{Hit.Token:X8}" : "";
+	public ICommand OpenCommand { get; }
+	public ICommand OpenInNewTabCommand { get; }
+	public ICommand CopyMDTokenCommand { get; }
+	public ICommand CopyFullNameCommand { get; }
+	public ICommand AnalyzeCommand { get; }
+	public ICommand SearchMsdnCommand { get; }
+
+	private static AdvancedSearchResultKind MapLegacyKind(SearchResultKind kind) => kind switch
+	{
+		SearchResultKind.Method => AdvancedSearchResultKind.Method,
+		SearchResultKind.Property => AdvancedSearchResultKind.Property,
+		SearchResultKind.Event => AdvancedSearchResultKind.Event,
+		SearchResultKind.Field => AdvancedSearchResultKind.Field,
+		SearchResultKind.String => AdvancedSearchResultKind.String,
+		_ => AdvancedSearchResultKind.Type,
+	};
+
+	private static string IconHintFor(AdvancedSearchResultKind kind) => kind switch
+	{
+		AdvancedSearchResultKind.Type => "ClassPublic",
+		AdvancedSearchResultKind.Method or AdvancedSearchResultKind.Parameter or AdvancedSearchResultKind.Local => "MethodPublic",
+		AdvancedSearchResultKind.Property => "Property",
+		AdvancedSearchResultKind.Event => "EventPublic",
+		AdvancedSearchResultKind.Field => "FieldPublic",
+		AdvancedSearchResultKind.Resource => "TextFile",
+		AdvancedSearchResultKind.String or AdvancedSearchResultKind.Literal => "TextFile",
+		AdvancedSearchResultKind.Assembly => "Assembly",
+		AdvancedSearchResultKind.Module => "ModuleFile",
+		AdvancedSearchResultKind.Namespace => "Namespace",
+		AdvancedSearchResultKind.AssemblyReference or AdvancedSearchResultKind.ModuleReference => "Reference",
+		_ => "Search",
+	};
+}
+
+public sealed class SearchGroupViewModel
+{
+	public string Title { get; init; } = "";
+	public AdvancedSearchResultKind? ResultKind { get; init; }
+	public ObservableCollection<SearchResultItemViewModel> Items { get; } = new();
+	public int Count => Items.Count;
+	public string Header => $"{Title} ({Items.Count})";
+}
+
+public enum SearchScope
+{
+	AllAssemblies,
+	CurrentAssembly,
+	SameFolder,
+	SelectedType,
+}
+
+public sealed class SearchPanelViewModel : ObservableObject
+{
+	public const int DefaultMaxResults = 10000;
+
+	private readonly MainWindowViewModel _main;
+	private string _query = "";
+	private bool _matchCase;
+	private bool _useRegex;
+	private bool _wholeWord;
+	private bool _matchAnyTerm;
+	private bool _decompileResources = true;
+	private bool _searchFrameworkAssemblies = true;
+	private bool _searchCompilerGeneratedMembers = true;
+	private bool _liveSearchEnabled = true;
+	private bool _isOptionsExpanded;
+	private int _kindIndex;
+	private int _scopeIndex;
+	private bool _isSearching;
+	private bool _hasSearched;
+	private string _status = "Search loaded assemblies by type, member or string literal.";
+	private string _elapsedText = "";
+	private bool _truncated;
+	private int _resultCount;
+	private SearchResultItemViewModel? _selectedItem;
+	private CancellationTokenSource? _liveSearchCts;
+	private TimeSpan _liveSearchDelay = TimeSpan.FromMilliseconds(500);
+
+	public SearchPanelViewModel(MainWindowViewModel main)
+	{
+		_main = main;
+		SearchCommand = new AsyncRelayCommand(() => _main.RunSearchAsync(), _ => !IsSearching && !string.IsNullOrWhiteSpace(Query));
+		ClearCommand = new RelayCommand(Clear, () => HasSearched || HasResults);
+	}
+
+	public string Query
+	{
+		get => _query;
+		set
+		{
+			if (SetProperty(ref _query, value ?? ""))
+			{
+				SearchCommand.RaiseCanExecuteChanged();
+				OnPropertyChanged(nameof(CanSearch));
+				ScheduleLiveSearch();
+			}
+		}
+	}
+
+	public bool MatchCase
+	{
+		get => _matchCase;
+		set
+		{
+			if (SetProperty(ref _matchCase, value))
+				ScheduleLiveSearch();
+		}
+	}
+
+	public bool UseRegex
+	{
+		get => _useRegex;
+		set
+		{
+			if (SetProperty(ref _useRegex, value))
+				ScheduleLiveSearch();
+		}
+	}
+
+	public bool WholeWord
+	{
+		get => _wholeWord;
+		set
+		{
+			if (SetProperty(ref _wholeWord, value))
+				ScheduleLiveSearch();
+		}
+	}
+
+	/// <summary>Baseline MatchAnySearchTerm: true matches any whitespace-separated term (OR),
+	/// false requires every term to match (AND, the default).</summary>
+	public bool MatchAnyTerm
+	{
+		get => _matchAnyTerm;
+		set
+		{
+			if (SetProperty(ref _matchAnyTerm, value))
+				ScheduleLiveSearch();
+		}
+	}
+
+	public bool DecompileResources
+	{
+		get => _decompileResources;
+		set
+		{
+			if (SetProperty(ref _decompileResources, value))
+				ScheduleLiveSearch();
+		}
+	}
+
+	public bool SearchFrameworkAssemblies
+	{
+		get => _searchFrameworkAssemblies;
+		set
+		{
+			if (SetProperty(ref _searchFrameworkAssemblies, value))
+				ScheduleLiveSearch();
+		}
+	}
+
+	public bool SearchCompilerGeneratedMembers
+	{
+		get => _searchCompilerGeneratedMembers;
+		set
+		{
+			if (SetProperty(ref _searchCompilerGeneratedMembers, value))
+				ScheduleLiveSearch();
+		}
+	}
+
+	public bool LiveSearchEnabled
+	{
+		get => _liveSearchEnabled;
+		set
+		{
+			if (SetProperty(ref _liveSearchEnabled, value))
+			{
+				if (!value)
+					CancelPendingLiveSearch();
+				else
+					ScheduleLiveSearch();
+			}
+		}
+	}
+
+	public bool IsOptionsExpanded
+	{
+		get => _isOptionsExpanded;
+		set => SetProperty(ref _isOptionsExpanded, value);
+	}
+
+	public TimeSpan LiveSearchDelay
+	{
+		get => _liveSearchDelay;
+		set => _liveSearchDelay = value < TimeSpan.Zero ? TimeSpan.Zero : value;
+	}
+
+	/// <summary>0 = All, 1 = Types, 2 = Members, 3 = Strings, then baseline-specific kinds.</summary>
+	public int KindIndex
+	{
+		get => _kindIndex;
+		set
+		{
+			if (SetProperty(ref _kindIndex, Math.Max(0, value)))
+			{
+				OnPropertyChanged(nameof(SelectedKind));
+				OnPropertyChanged(nameof(SelectedTarget));
+				ScheduleLiveSearch();
+			}
+		}
+	}
+
+	/// <summary>0 = All files, 1 = Selected files/current assembly, 2 = Same folder, 3 = Selected type.</summary>
+	public int ScopeIndex
+	{
+		get => _scopeIndex;
+		set
+		{
+			if (SetProperty(ref _scopeIndex, Math.Clamp(value, 0, 3)))
+			{
+				OnPropertyChanged(nameof(SelectedScope));
+				ScheduleLiveSearch();
+			}
+		}
+	}
+
+	public bool IsSearching
+	{
+		get => _isSearching;
+		set
+		{
+			if (SetProperty(ref _isSearching, value))
+			{
+				SearchCommand.RaiseCanExecuteChanged();
+				OnPropertyChanged(nameof(CanSearch));
+			}
+		}
+	}
+
+	public bool CanSearch => !IsSearching && !string.IsNullOrWhiteSpace(Query);
+	public bool HasSearched { get => _hasSearched; private set => SetProperty(ref _hasSearched, value); }
+	public string Status { get => _status; private set => SetProperty(ref _status, value); }
+	public string ElapsedText { get => _elapsedText; private set => SetProperty(ref _elapsedText, value); }
+	public bool Truncated { get => _truncated; private set => SetProperty(ref _truncated, value); }
+	public int ResultCount { get => _resultCount; private set => SetProperty(ref _resultCount, value); }
+	public int MaxResults { get; set; } = DefaultMaxResults;
+	public ObservableCollection<SearchGroupViewModel> Groups { get; } = new();
+	public bool HasResults => Groups.Count > 0;
+	public AsyncRelayCommand SearchCommand { get; }
+	public RelayCommand ClearCommand { get; }
+
+	public SearchResultItemViewModel? SelectedItem
+	{
+		get => _selectedItem;
+		set
+		{
+			if (!SetProperty(ref _selectedItem, value))
+				return;
+			OnPropertyChanged(nameof(HasSelectedItem));
+		}
+	}
+
+	public bool HasSelectedItem => _selectedItem is not null;
+
+	public SearchKind SelectedKind => KindIndex switch
+	{
+		1 => SearchKind.Types,
+		2 => SearchKind.Members,
+		3 => SearchKind.Strings,
+		_ => SearchKind.All,
+	};
+
+	public SearchTargetKind SelectedTarget => KindIndex switch
+	{
+		1 => SearchTargetKind.Types,
+		2 => SearchTargetKind.Members,
+		3 => SearchTargetKind.Strings,
+		4 => SearchTargetKind.Assembly,
+		5 => SearchTargetKind.Module,
+		6 => SearchTargetKind.Namespace,
+		7 => SearchTargetKind.Class,
+		8 => SearchTargetKind.Interface,
+		9 => SearchTargetKind.Struct,
+		10 => SearchTargetKind.Enum,
+		11 => SearchTargetKind.Delegate,
+		12 => SearchTargetKind.GenericType,
+		13 => SearchTargetKind.NonGenericType,
+		14 => SearchTargetKind.Field,
+		15 => SearchTargetKind.Method,
+		16 => SearchTargetKind.Property,
+		17 => SearchTargetKind.Event,
+		18 => SearchTargetKind.Parameter,
+		19 => SearchTargetKind.Member,
+		20 => SearchTargetKind.Resource,
+		21 => SearchTargetKind.Literal,
+		22 => SearchTargetKind.AssemblyRef,
+		23 => SearchTargetKind.ModuleRef,
+		24 => SearchTargetKind.Local,
+		25 => SearchTargetKind.ParameterOrLocal,
+		_ => SearchTargetKind.Any,
+	};
+
+	public SearchScope SelectedScope => ScopeIndex switch
+	{
+		1 => SearchScope.CurrentAssembly,
+		2 => SearchScope.SameFolder,
+		3 => SearchScope.SelectedType,
+		_ => SearchScope.AllAssemblies,
+	};
+
+	private void ScheduleLiveSearch()
+	{
+		CancelPendingLiveSearch();
+		if (!LiveSearchEnabled || string.IsNullOrWhiteSpace(Query) || IsSearching)
+			return;
+		var cts = new CancellationTokenSource();
+		_liveSearchCts = cts;
+		_ = RunLiveSearchAsync(cts);
+	}
+
+	private async Task RunLiveSearchAsync(CancellationTokenSource cts)
+	{
+		try
+		{
+			await Task.Delay(LiveSearchDelay, cts.Token).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			return;
+		}
+		if (cts.IsCancellationRequested)
+			return;
+		Dispatcher.UIThread.Post(() =>
+		{
+			if (cts.IsCancellationRequested || !ReferenceEquals(_liveSearchCts, cts))
+				return;
+			if (!LiveSearchEnabled || string.IsNullOrWhiteSpace(Query) || IsSearching)
+				return;
+			_ = _main.RunSearchAsync();
+		});
+	}
+
+	public void CancelPendingLiveSearch()
+	{
+		var cts = _liveSearchCts;
+		_liveSearchCts = null;
+		if (cts is null)
+			return;
+		try { cts.Cancel(); } catch { }
+		cts.Dispose();
+	}
+
+	public void SetSearching()
+	{
+		CancelPendingLiveSearch();
+		IsSearching = true;
+		Status = $"Searching for \"{Query}\"…";
+		ElapsedText = "";
+	}
+
+	public void SetResults(AdvancedSearchResponse response, SearchTargetKind target)
+	{
+		IsSearching = false;
+		HasSearched = true;
+		Groups.Clear();
+		SelectedItem = null;
+		Truncated = response.Truncated;
+		ElapsedText = $"{response.Elapsed.TotalMilliseconds:0} ms";
+
+		if (response.Error is not null)
+		{
+			ResultCount = 0;
+			Status = $"Search error: {response.Error}";
+			NotifyResultsChanged();
+			return;
+		}
+
+		var order = new[]
+		{
+			AdvancedSearchResultKind.Type,
+			AdvancedSearchResultKind.Method,
+			AdvancedSearchResultKind.Property,
+			AdvancedSearchResultKind.Event,
+			AdvancedSearchResultKind.Field,
+			AdvancedSearchResultKind.String,
+			AdvancedSearchResultKind.Literal,
+			AdvancedSearchResultKind.Parameter,
+			AdvancedSearchResultKind.Local,
+			AdvancedSearchResultKind.Resource,
+			AdvancedSearchResultKind.Assembly,
+			AdvancedSearchResultKind.Module,
+			AdvancedSearchResultKind.Namespace,
+			AdvancedSearchResultKind.AssemblyReference,
+			AdvancedSearchResultKind.ModuleReference,
+		};
+		int total = 0;
+		foreach (var resultKind in order)
+		{
+			var items = response.Results.Where(r => r.Kind == resultKind).ToList();
+			if (items.Count == 0)
+				continue;
+			var group = new SearchGroupViewModel { Title = GroupTitle(resultKind), ResultKind = resultKind };
+			foreach (var item in items)
+				group.Items.Add(new SearchResultItemViewModel(item, _main));
+			total += group.Count;
+			Groups.Add(group);
+		}
+		ResultCount = total;
+
+		if (response.Truncated)
+		{
+			var limit = response.Limit > 0 ? response.Limit : MaxResults;
+			Status = $"Too many results: result limit reached at {limit:N0} matches (showing {total:N0}). Refine the search.";
+		}
+		else
+		{
+			var hitWord = total == 1 ? "match" : "matches";
+			Status = total == 0
+				? $"No matches for \"{Query}\""
+				: $"{total:N0} {hitWord} for \"{Query}\"";
+		}
+		NotifyResultsChanged();
+	}
+
+	/// <summary>Legacy overload kept for callers/tests using the old SearchResponse shape.</summary>
+	public void SetResults(SearchResponse response, SearchKind kind)
+	{
+		var results = new List<AdvancedSearchResult>(response.Results.Count);
+		foreach (var item in response.Results)
+		{
+			if (kind != SearchKind.All && !MatchesLegacyFilter(kind, item.Kind))
+				continue;
+			results.Add(new AdvancedSearchResult(item.Assembly, LegacyKind(item.Kind), item.Token, item.Title, item.Subtitle, item.Detail, item.StringToken));
+		}
+		SetResults(new AdvancedSearchResponse(results, response.TotalCount, response.Elapsed, response.Error, response.Truncated, MaxResults), SelectedTarget);
+	}
+
+	public void SetError(string message)
+	{
+		IsSearching = false;
+		HasSearched = true;
+		ResultCount = 0;
+		Status = message;
+		NotifyResultsChanged();
+	}
+
+	public void Clear()
+	{
+		CancelPendingLiveSearch();
+		Groups.Clear();
+		HasSearched = false;
+		Truncated = false;
+		ElapsedText = "";
+		ResultCount = 0;
+		SelectedItem = null;
+		Status = "Search loaded assemblies by type, member or string literal.";
+		NotifyResultsChanged();
+	}
+
+	private void NotifyResultsChanged()
+	{
+		OnPropertyChanged(nameof(HasResults));
+		OnPropertyChanged(nameof(HasSearched));
+		OnPropertyChanged(nameof(ResultCount));
+		ClearCommand.RaiseCanExecuteChanged();
+	}
+
+	private static bool MatchesLegacyFilter(SearchKind kind, SearchResultKind resultKind) => kind switch
+	{
+		SearchKind.Types => resultKind == SearchResultKind.Type,
+		SearchKind.Members => resultKind is SearchResultKind.Method or SearchResultKind.Property or SearchResultKind.Event or SearchResultKind.Field,
+		SearchKind.Strings => resultKind == SearchResultKind.String,
+		_ => true,
+	};
+
+	private static AdvancedSearchResultKind LegacyKind(SearchResultKind kind) => kind switch
+	{
+		SearchResultKind.Method => AdvancedSearchResultKind.Method,
+		SearchResultKind.Property => AdvancedSearchResultKind.Property,
+		SearchResultKind.Event => AdvancedSearchResultKind.Event,
+		SearchResultKind.Field => AdvancedSearchResultKind.Field,
+		SearchResultKind.String => AdvancedSearchResultKind.String,
+		_ => AdvancedSearchResultKind.Type,
+	};
+
+	private static string GroupTitle(AdvancedSearchResultKind kind) => kind switch
+	{
+		AdvancedSearchResultKind.Type => "Types",
+		AdvancedSearchResultKind.Method => "Methods",
+		AdvancedSearchResultKind.Property => "Properties",
+		AdvancedSearchResultKind.Event => "Events",
+		AdvancedSearchResultKind.Field => "Fields",
+		AdvancedSearchResultKind.String => "String literals",
+		AdvancedSearchResultKind.Literal => "Literals",
+		AdvancedSearchResultKind.Parameter => "Parameters",
+		AdvancedSearchResultKind.Local => "Locals",
+		AdvancedSearchResultKind.Resource => "Resources",
+		AdvancedSearchResultKind.Assembly => "Assemblies",
+		AdvancedSearchResultKind.Module => "Modules",
+		AdvancedSearchResultKind.Namespace => "Namespaces",
+		AdvancedSearchResultKind.AssemblyReference => "Assembly references",
+		AdvancedSearchResultKind.ModuleReference => "Module references",
+		_ => "Results",
+	};
+}
+
+public sealed class AnalysisItemViewModel : ObservableObject
+{
+	private bool _showTokens = true;
+	private bool _syntaxHighlight = true;
+	private IBrush _titleBrush = new ImmutableSolidColorBrush(ThemeManager.Current.TextPrimary);
+
+	public AnalysisItemViewModel(AnalysisItem item, MainWindowViewModel main)
+	{
+		Item = item;
+		IconHint = IconProvider.AnalysisItemIconHint(item.Kind);
+		Icon = IconProvider.Get(IconHint);
+		NavigateCommand = new RelayCommand(() => _ = main.OpenAnalysisItemAsync(Item), () => CanNavigate);
+		OpenCommand = new RelayCommand(() => _ = main.OpenAnalysisItemAsync(Item), () => CanNavigate);
+		OpenInNewTabCommand = new RelayCommand(() => _ = main.OpenAnalysisItemAsync(Item, newTab: true), () => CanNavigate);
+		AnalyzeCommand = new RelayCommand(() => _ = main.AnalyzeAnalysisItemAsync(this), () => CanNavigate);
+		CopyCommand = new RelayCommand(() => _ = main.CopyAnalysisItemAsTextAsync(this));
+		ApplyAppearance();
+	}
+
+	public AnalysisItem Item { get; }
+	public string Title => Item.Title;
+	public string Subtitle => Item.Subtitle;
+	public string IconHint { get; }
+	public Bitmap? Icon { get; }
+	public bool CanNavigate => Item.IsLocal && Item.Token != 0;
+	public ICommand NavigateCommand { get; }
+	public ICommand OpenCommand { get; }
+	public ICommand OpenInNewTabCommand { get; }
+	public ICommand AnalyzeCommand { get; }
+	public ICommand CopyCommand { get; }
+	public AnalysisGroupViewModel? Group { get; internal set; }
+	public AnalysisRootViewModel? Root { get; internal set; }
+
+	public bool ShowTokens
+	{
+		get => _showTokens;
+		internal set
+		{
+			if (SetProperty(ref _showTokens, value))
+				OnPropertyChanged(nameof(DisplaySubtitle));
+		}
+	}
+
+	public bool SyntaxHighlight
+	{
+		get => _syntaxHighlight;
+		internal set
+		{
+			if (SetProperty(ref _syntaxHighlight, value))
+				ApplyBrush();
+		}
+	}
+
+	public string TokenText => Item.Token != 0 ? $"@{Item.Token:X8}" : "";
+	public string DisplaySubtitle => _showTokens && Item.Token != 0 ? $"{Subtitle} {TokenText}" : Subtitle;
+
+	public IBrush TitleBrush
+	{
+		get => _titleBrush;
+		private set => SetProperty(ref _titleBrush, value);
+	}
+
+	internal void ApplyAppearance()
+	{
+		ApplyBrush();
+		OnPropertyChanged(nameof(DisplaySubtitle));
+	}
+
+	private void ApplyBrush()
+	{
+		var palette = ThemeManager.Current;
+		var color = !_syntaxHighlight
+			? palette.TextPrimary
+			: Item.Kind switch
+			{
+				AnalysisItemKind.Caller or AnalysisItemKind.Callee or AnalysisItemKind.Accessor => palette.SyntaxMethodName,
+				AnalysisItemKind.FieldAccess => palette.SyntaxLocal,
+				AnalysisItemKind.TypeReference or AnalysisItemKind.BaseType or AnalysisItemKind.Interface or
+					AnalysisItemKind.DerivedType or AnalysisItemKind.InstantiatedType or AnalysisItemKind.Instantiation => palette.SyntaxTypeName,
+				AnalysisItemKind.Member => palette.SyntaxKeyword,
+				_ => palette.TextPrimary,
+			};
+		TitleBrush = new ImmutableSolidColorBrush(color);
+	}
+}
+
+public sealed class AnalysisGroupViewModel : ObservableObject
+{
+	private bool _isExpanded = true;
+
+	public string Title { get; init; } = "";
+	public AnalysisCategory? Category { get; init; }
+	public string KindLabel { get; init; } = "";
+	public string IconHint { get; init; } = "";
+	public bool CanAnalyzeFurther { get; init; }
+	public ObservableCollection<AnalysisItemViewModel> Items { get; } = new();
+	public AnalysisRootViewModel? Root { get; internal set; }
+	public bool IsEmpty => Items.Count == 0;
+	public string Header => Title.Contains('(') ? Title : $"{Title} ({Items.Count})";
+
+	public bool IsExpanded
+	{
+		get => _isExpanded;
+		set
+		{
+			if (!SetProperty(ref _isExpanded, value))
+				return;
+			OnPropertyChanged(nameof(ExpandGlyph));
+		}
+	}
+
+	public string ExpandGlyph => _isExpanded ? "▾" : "▸";
+}
+
+public sealed class AnalysisRootViewModel : ObservableObject
+{
+	private bool _isActive;
+	private bool _isExpanded = true;
+
+	public string Key { get; init; } = "";
+	public string TargetTitle { get; internal set; } = "";
+	public string Summary { get; internal set; } = "";
+	public string ElapsedText { get; internal set; } = "";
+	public ObservableCollection<AnalysisGroupViewModel> Groups { get; } = new();
+	public int GroupCount => Groups.Count;
+	public int ItemCount => Groups.Sum(g => g.Items.Count);
+	public string Header => $"{TargetTitle} — {GroupCount} group(s), {ItemCount} item(s)";
+
+	public bool IsActive
+	{
+		get => _isActive;
+		internal set => SetProperty(ref _isActive, value);
+	}
+
+	public bool IsExpanded
+	{
+		get => _isExpanded;
+		set
+		{
+			if (!SetProperty(ref _isExpanded, value))
+				return;
+			OnPropertyChanged(nameof(ExpandGlyph));
+		}
+	}
+
+	public string ExpandGlyph => _isExpanded ? "▾" : "▸";
+}
+
+public sealed class AnalyzerPanelViewModel : ObservableObject
+{
+	private readonly MainWindowViewModel _main;
+	private readonly ObservableCollection<AnalysisGroupViewModel> _emptyGroups = new();
+	private bool _isAnalyzing;
+	private string _targetKindHint = "Analyzer";
+	private string _analyzingTitle = "Nothing analyzed yet";
+	private string _analyzingSummary = "Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R).";
+	private string _errorSummary = "";
+	private AnalysisRootViewModel? _activeRoot;
+	private AnalysisItemViewModel? _selectedItem;
+	private AnalysisGroupViewModel? _selectedGroup;
+	private AnalysisRootViewModel? _selectedRoot;
+	private bool _showTokens = true;
+	private bool _syntaxHighlight = true;
+	private bool _singleClickExpands = true;
+
+	public AnalyzerPanelViewModel(MainWindowViewModel main)
+	{
+		_main = main;
+		ClearCommand = new RelayCommand(Clear, () => HasResult);
+		RemoveActiveRootCommand = new RelayCommand(() => { if (ActiveRoot is { } root) RemoveRoot(root); }, () => ActiveRoot is not null);
+		CopySelectedCommand = new RelayCommand(() => _ = _main.CopyAnalysisItemAsTextAsync(SelectedItem), () => SelectedItem is not null || SelectedGroup is not null || SelectedRoot is not null);
+		ThemeManager.Changed += (_, _) => RefreshAppearance();
+	}
+
+	public ObservableCollection<AnalysisRootViewModel> Roots { get; } = new();
+	public ObservableCollection<AnalysisGroupViewModel> Groups => ActiveRoot?.Groups ?? _emptyGroups;
+
+	public AnalysisRootViewModel? ActiveRoot
+	{
+		get => _activeRoot;
+		private set
+		{
+			if (ReferenceEquals(_activeRoot, value))
+				return;
+			if (_activeRoot is not null)
+				_activeRoot.IsActive = false;
+			_activeRoot = value;
+			if (_activeRoot is not null)
+				_activeRoot.IsActive = true;
+			OnPropertyChanged(nameof(ActiveRoot));
+			NotifyActiveRootChanged();
+		}
+	}
+
+	public string TargetTitle => IsAnalyzing ? _analyzingTitle : ActiveRoot?.TargetTitle ?? "Nothing analyzed yet";
+	public string Summary => IsAnalyzing ? _analyzingSummary : (!string.IsNullOrEmpty(_errorSummary) ? _errorSummary : ActiveRoot?.Summary ?? "Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R).");
+	public bool IsAnalyzing { get => _isAnalyzing; private set { if (SetProperty(ref _isAnalyzing, value)) NotifyActiveRootChanged(); } }
+	public bool HasResult => Roots.Count > 0;
+	public bool HasGroups => ActiveRoot?.Groups.Count > 0;
+	public string ElapsedText => IsAnalyzing ? "" : ActiveRoot?.ElapsedText ?? "";
+	public RelayCommand ClearCommand { get; }
+	public RelayCommand RemoveActiveRootCommand { get; }
+	public RelayCommand CopySelectedCommand { get; }
+	public string TargetKindHint { get => _targetKindHint; private set => SetProperty(ref _targetKindHint, value); }
+
+	public AnalysisItemViewModel? SelectedItem
+	{
+		get => _selectedItem;
+		set
+		{
+			if (SetProperty(ref _selectedItem, value))
+			{
+				if (value?.Group is not null)
+					_selectedGroup = value.Group;
+				RaiseSelectionCommands();
+			}
+		}
+	}
+
+	public AnalysisGroupViewModel? SelectedGroup
+	{
+		get => _selectedGroup;
+		set
+		{
+			if (SetProperty(ref _selectedGroup, value))
+			{
+				if (value is not null && _selectedItem is not null && !value.Items.Contains(_selectedItem))
+					_selectedItem = null;
+				RaiseSelectionCommands();
+			}
+		}
+	}
+
+	public AnalysisRootViewModel? SelectedRoot
+	{
+		get => _selectedRoot;
+		set
+		{
+			if (SetProperty(ref _selectedRoot, value))
+			{
+				if (value is not null)
+					ActiveRoot = value;
+				RaiseSelectionCommands();
+			}
+		}
+	}
+
+	public bool ShowTokens
+	{
+		get => _showTokens;
+		set
+		{
+			if (!SetProperty(ref _showTokens, value))
+				return;
+			foreach (var root in Roots)
+				foreach (var group in root.Groups)
+					foreach (var item in group.Items)
+						item.ShowTokens = value;
+		}
+	}
+
+	public bool SyntaxHighlight
+	{
+		get => _syntaxHighlight;
+		set
+		{
+			if (!SetProperty(ref _syntaxHighlight, value))
+				return;
+			RefreshAppearance();
+		}
+	}
+
+	public bool SingleClickExpands
+	{
+		get => _singleClickExpands;
+		set => SetProperty(ref _singleClickExpands, value);
+	}
+
+	public void SetAnalyzing(string targetTitle)
+	{
+		_analyzingTitle = targetTitle;
+		_analyzingSummary = "Analyzing IL metadata and call graph…";
+		_errorSummary = "";
+		IsAnalyzing = true;
+		OnPropertyChanged(nameof(TargetTitle));
+		OnPropertyChanged(nameof(Summary));
+		OnPropertyChanged(nameof(ElapsedText));
+	}
+
+	public void SetResult(AnalysisResult result)
+	{
+		var sections = new List<AnalysisSection>();
+		foreach (var group in result.Groups)
+		{
+			var items = group.Items.ToList();
+			sections.Add(new AnalysisSection(AnalysisCategory.Other, group.Title, "item", "Reference", items.Any(AnalysisPresentation.CanAnalyzeFurther), items));
+		}
+		var report = new AnalysisReport(result.TargetTitle, result.Summary, sections, result.Elapsed);
+		AddReport(report);
+	}
+
+	public AnalysisRootViewModel AddReport(AnalysisReport report, string? key = null)
+	{
+		IsAnalyzing = false;
+		_errorSummary = "";
+		var rootKey = string.IsNullOrWhiteSpace(key) ? report.TargetTitle : key;
+		var root = Roots.FirstOrDefault(r => string.Equals(r.Key, rootKey, StringComparison.Ordinal));
+		if (root is null)
+		{
+			root = new AnalysisRootViewModel { Key = rootKey };
+			Roots.Add(root);
+		}
+		else
+		{
+			root.Groups.Clear();
+		}
+		root.TargetTitle = report.TargetTitle;
+		root.Summary = report.Summary;
+		root.ElapsedText = $"{report.Elapsed.TotalMilliseconds:0} ms";
+		root.IsExpanded = true;
+		foreach (var section in report.Sections)
+		{
+			var title = section.Title is "Base Type" or "Interfaces"
+				? section.Title
+				: $"{section.Title} ({section.Items.Count})";
+			var group = new AnalysisGroupViewModel
+			{
+				Title = title,
+				Category = section.Category,
+				KindLabel = section.KindLabel,
+				IconHint = section.IconHint,
+				CanAnalyzeFurther = section.CanAnalyzeFurther,
+				Root = root,
+			};
+			foreach (var item in section.Items)
+			{
+				var itemVm = new AnalysisItemViewModel(item, _main)
+				{
+					Group = group,
+					Root = root,
+					ShowTokens = _showTokens,
+					SyntaxHighlight = _syntaxHighlight,
+				};
+				group.Items.Add(itemVm);
+			}
+			root.Groups.Add(group);
+		}
+		ActiveRoot = root;
+		SelectedRoot = root;
+		SelectedGroup = null;
+		SelectedItem = null;
+		NotifyActiveRootChanged();
+		OnPropertyChanged(nameof(HasResult));
+		OnPropertyChanged(nameof(ActiveRoot));
+		RaiseSelectionCommands();
+		return root;
+	}
+
+	public void SetError(string message)
+	{
+		IsAnalyzing = false;
+		_errorSummary = message;
+		OnPropertyChanged(nameof(Summary));
+		OnPropertyChanged(nameof(ElapsedText));
+	}
+
+	public void SelectItem(AnalysisItemViewModel? item)
+	{
+		SelectedItem = item;
+		if (item is not null)
+		{
+			if (item.Root is not null)
+			{
+				ActiveRoot = item.Root;
+				SelectedRoot = item.Root;
+			}
+			SelectedGroup = item.Group;
+		}
+	}
+
+	public void SelectGroup(AnalysisGroupViewModel? group)
+	{
+		SelectedItem = null;
+		SelectedGroup = group;
+		if (group?.Root is not null)
+		{
+			SelectedRoot = group.Root;
+			ActiveRoot = group.Root;
+		}
+	}
+
+	public void SelectRoot(AnalysisRootViewModel? root)
+	{
+		SelectedItem = null;
+		SelectedGroup = null;
+		SelectedRoot = root;
+		if (root is not null)
+			ActiveRoot = root;
+	}
+
+	public void RemoveRoot(AnalysisRootViewModel root)
+	{
+		if (!Roots.Remove(root))
+			return;
+		foreach (var group in root.Groups)
+		{
+			foreach (var item in group.Items)
+				item.Root = null;
+		}
+		if (ReferenceEquals(_selectedRoot, root))
+			SelectedRoot = Roots.LastOrDefault();
+		if (ReferenceEquals(_activeRoot, root))
+			ActiveRoot = Roots.LastOrDefault();
+		if (ReferenceEquals(_activeRoot, null))
+			ActiveRoot = null;
+		NotifyActiveRootChanged();
+		OnPropertyChanged(nameof(HasResult));
+		RaiseSelectionCommands();
+	}
+
+	public void Clear()
+	{
+		Roots.Clear();
+		ActiveRoot = null;
+		SelectedRoot = null;
+		SelectedGroup = null;
+		SelectedItem = null;
+		IsAnalyzing = false;
+		_errorSummary = "";
+		_analyzingTitle = "Nothing analyzed yet";
+		OnPropertyChanged(nameof(TargetTitle));
+		OnPropertyChanged(nameof(Summary));
+		OnPropertyChanged(nameof(ElapsedText));
+		OnPropertyChanged(nameof(HasResult));
+		OnPropertyChanged(nameof(HasGroups));
+		RaiseSelectionCommands();
+	}
+
+	public string BuildCopyText()
+	{
+		var sb = new StringBuilder();
+		if (SelectedItem is { } item)
+		{
+			sb.Append("\t\t").Append(item.Title).Append('\t').Append(item.DisplaySubtitle);
+			return sb.ToString();
+		}
+		if (SelectedGroup is { } group)
+		{
+			sb.Append(group.Header);
+			foreach (var groupItem in group.Items)
+				sb.Append('\n').Append('\t').Append(groupItem.Title).Append('\t').Append(groupItem.DisplaySubtitle);
+			return sb.ToString();
+		}
+		if (SelectedRoot is { } selectedRoot)
+		{
+			AppendRoot(sb, selectedRoot);
+			return sb.ToString();
+		}
+		for (int i = 0; i < Roots.Count; i++)
+		{
+			if (i > 0)
+				sb.Append('\n');
+			AppendRoot(sb, Roots[i]);
+		}
+		return sb.ToString();
+	}
+
+	private static void AppendRoot(StringBuilder sb, AnalysisRootViewModel root)
+	{
+		sb.Append(root.TargetTitle);
+		foreach (var group in root.Groups)
+		{
+			sb.Append('\n').Append('\t').Append(group.Header);
+			foreach (var item in group.Items)
+				sb.Append('\n').Append("\t\t").Append(item.Title).Append('\t').Append(item.DisplaySubtitle);
+		}
+	}
+
+	private void RefreshAppearance()
+	{
+		foreach (var root in Roots)
+		{
+			foreach (var group in root.Groups)
+			{
+				foreach (var item in group.Items)
+				{
+					item.ShowTokens = _showTokens;
+					item.SyntaxHighlight = _syntaxHighlight;
+					item.ApplyAppearance();
+				}
+			}
+		}
+	}
+
+	private void NotifyActiveRootChanged()
+	{
+		OnPropertyChanged(nameof(TargetTitle));
+		OnPropertyChanged(nameof(Summary));
+		OnPropertyChanged(nameof(ElapsedText));
+		OnPropertyChanged(nameof(Groups));
+		OnPropertyChanged(nameof(HasGroups));
+		OnPropertyChanged(nameof(HasResult));
+		RemoveActiveRootCommand?.RaiseCanExecuteChanged();
+		ClearCommand?.RaiseCanExecuteChanged();
+	}
+
+	private void RaiseSelectionCommands()
+	{
+		OnPropertyChanged(nameof(SelectedItem));
+		OnPropertyChanged(nameof(SelectedGroup));
+		OnPropertyChanged(nameof(SelectedRoot));
+		CopySelectedCommand?.RaiseCanExecuteChanged();
+	}
+}

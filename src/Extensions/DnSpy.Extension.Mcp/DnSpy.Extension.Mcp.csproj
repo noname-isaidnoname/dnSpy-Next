@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DnSpy.Extension.Mcp</AssemblyName>
+    <RootNamespace>DnSpy.Extension.Mcp</RootNamespace>
+    <Description>Native Model Context Protocol (MCP) stdio server extension for dnSpy Next.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
+    <ProjectReference Include="..\DnSpy.Extension.AsmEditor\DnSpy.Extension.AsmEditor.csproj" />
+  </ItemGroup>
+</Project>

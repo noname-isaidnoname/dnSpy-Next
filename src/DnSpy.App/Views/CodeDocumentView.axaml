@@ -1,0 +1,220 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DnSpy.App.ViewModels"
+             xmlns:controls="using:DnSpy.App.Controls"
+             x:Class="DnSpy.App.Views.CodeDocumentView"
+             x:DataType="vm:CodeDocumentViewModel">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Background="{DynamicResource CodeBackgroundBrush}">
+        <!-- AsmEditor editable IL toolbar -->
+        <Border Grid.Row="0"
+                IsVisible="{Binding IsEditableIl}"
+                Background="{DynamicResource PanelAltBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}"
+                BorderThickness="0,0,0,1"
+                Padding="10,5">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                <Image Grid.Column="0" Source="avares://dnSpy/Assets/Icons/DisassemblyWindow.16.16.png" Width="16" Height="16" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="Assembly Editor" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="— edit whole-module IL, then Assemble &amp; Apply (Ctrl+S). A .bak backup is written next to the assembly." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="secondary" Content="Revert" MinHeight="26" Padding="10,2" FontSize="11.5" Click="Revert_Click" ToolTip.Tip="Discard edits and restore the disassembled IL" />
+                <Button Grid.Column="3" Classes="accent" Content="Assemble &amp; Apply (Ctrl+S)" MinHeight="26" Padding="12,2" FontSize="11.5"
+                        Command="{Binding $parent[Window].DataContext.SaveAssemblyIlCommand}" ToolTip.Tip="Assemble the IL with Microsoft ILAsm 11, replace the assembly and reload it" />
+            </Grid>
+        </Border>
+
+        <!-- In-document find/replace bar (read-only documents) -->
+        <Border Grid.Row="1"
+                IsVisible="{Binding IsFindBarVisible}"
+                Background="{DynamicResource PanelAltBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}"
+                BorderThickness="0,0,0,1"
+                Padding="8,5">
+            <StackPanel Orientation="Vertical" Spacing="4">
+                <Grid ColumnDefinitions="Auto,Auto,240,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
+                    <Button Grid.Column="0" Classes="toolbar icon-only" Content="⇄" Click="ToggleReplace_Click"
+                            ToolTip.Tip="Toggle Replace (Ctrl+H)" />
+                    <TextBlock Grid.Column="1" Text="Find" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Grid.Column="2" x:Name="FindBox"
+                             Text="{Binding FindQuery, Mode=TwoWay}"
+                             PlaceholderText="Find in document"
+                             MinHeight="26" Padding="6,2"
+                             KeyDown="FindBox_KeyDown" />
+                    <TextBlock Grid.Column="3" Text="{Binding FindStatus}" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" MinWidth="64" />
+                    <CheckBox Grid.Column="4" Content="Match case" IsChecked="{Binding FindMatchCase, Mode=TwoWay}"
+                              ToolTip.Tip="Match case (Alt+C)" />
+                    <CheckBox Grid.Column="5" Content="Whole word" IsChecked="{Binding FindWholeWord, Mode=TwoWay}"
+                              ToolTip.Tip="Match only whole words (identifier boundaries) (Alt+W)" />
+                    <CheckBox Grid.Column="6" Content="Regex" IsChecked="{Binding FindUseRegex, Mode=TwoWay}"
+                              ToolTip.Tip="Interpret the query as a regular expression (Alt+E)" />
+                    <Button Grid.Column="7" Classes="toolbar icon-only" Content="↑" ToolTip.Tip="Previous match (Shift+F3)" Click="Previous_Click" />
+                    <Button Grid.Column="8" Classes="toolbar icon-only" Content="↓" ToolTip.Tip="Next match (F3)" Click="Next_Click" />
+                    <Button Grid.Column="9" Classes="toolbar icon-only" Content="✕" ToolTip.Tip="Close find (Esc)" Click="Close_Click" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,240,*,Auto,Auto" ColumnSpacing="6"
+                      IsVisible="{Binding IsReplaceRowVisible}">
+                    <TextBlock Grid.Column="0" Text="Replace" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Grid.Column="1" x:Name="ReplaceBox"
+                             Text="{Binding ReplaceText, Mode=TwoWay}"
+                             PlaceholderText="Replace with"
+                             MinHeight="26" Padding="6,2"
+                             KeyDown="ReplaceBox_KeyDown" />
+                    <Button Grid.Column="3" x:Name="ReplaceNextButton" Classes="toolbar" Content="Replace Next"
+                            ToolTip.Tip="Replace Next (Alt+R)" Click="ReplaceNext_Click" />
+                    <Button Grid.Column="4" x:Name="ReplaceAllButton" Classes="toolbar" Content="Replace All"
+                            ToolTip.Tip="Replace All (Alt+A)" Click="ReplaceAll_Click" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Read-only decompiler view -->
+        <controls:CodeView Grid.Row="2" x:Name="Code"
+                           IsVisible="{Binding !IsEditableIl}"
+                           Document="{Binding Highlighted}"
+                           SearchMatches="{Binding Matches}"
+                           ActiveMatchIndex="{Binding ActiveMatchIndex}"
+                           CaretLine="{Binding CaretLine, Mode=TwoWay}"
+                           CaretColumn="{Binding CaretColumn, Mode=TwoWay}"
+                           WordWrap="{Binding WordWrap, Mode=TwoWay}"
+                           NavigationRequested="Code_NavigationRequested"
+                           FontSize="{Binding $parent[Window].DataContext.EditorFontSize}"
+                           EditorFontFamily="{Binding $parent[Window].DataContext.EditorFontFamily}"
+                           ShowLineNumbers="{Binding $parent[Window].DataContext.TextViewerShowLineNumbers}"
+                           HighlightCurrentLine="{Binding $parent[Window].DataContext.TextViewerHighlightCurrentLine}"
+                           BraceMatchingEnabled="{Binding $parent[Window].DataContext.TextViewerBraceMatching}"
+                           TabSize="{Binding $parent[Window].DataContext.TextViewerTabSize}"
+                           ZoomLevel="{Binding $parent[Window].DataContext.TextViewerZoom, Mode=TwoWay}"
+                           MouseWheelZoomEnabled="{Binding $parent[Window].DataContext.TextViewerMouseWheelZoom}">
+            <controls:CodeView.ContextMenu>
+                <ContextMenu>
+                    <MenuItem x:Name="DebugStartItem" Header="Start Debugging" InputGesture="F5" Click="StartDebugging_Click"
+                              ToolTip.Tip="Start debugging the current program (F5)" />
+                    <MenuItem x:Name="DebugToggleBreakpointItem" Header="Toggle Breakpoint" InputGesture="F9" Click="DebugToggleBreakpoint_Click"
+                              ToolTip.Tip="Toggle a breakpoint at the current line (F9)" />
+                    <MenuItem x:Name="DebugAddTracepointItem" Header="Add Tracepoint…" Click="DebugAddTracepoint_Click"
+                              ToolTip.Tip="Add a tracepoint with a log message at the current line" />
+                    <MenuItem x:Name="DebugEnableDisableBreakpointItem" Header="Disable Breakpoint" InputGesture="Ctrl+F9" Click="DebugEnableDisableBreakpoint_Click"
+                              ToolTip.Tip="Enable or disable the breakpoint at the current line (Ctrl+F9)" />
+                    <MenuItem x:Name="DebugBreakpointSettingsItem" Header="Breakpoint Settings…" Click="DebugBreakpointSettings_Click"
+                              ToolTip.Tip="Edit the condition, hit count, filter and log message of the breakpoint at this line" />
+                    <Separator />
+                    <MenuItem x:Name="DebugAddClassBreakpointItem" Header="Add Class Breakpoint" Click="DebugAddClassBreakpoint_Click"
+                              ToolTip.Tip="Break at every source-mapped method of the current type" />
+                    <MenuItem x:Name="DebugAddClassTracepointItem" Header="Add Class Tracepoint…" Click="DebugAddClassTracepoint_Click"
+                              ToolTip.Tip="Add tracepoints at every source-mapped method of the current type" />
+                    <MenuItem x:Name="DebugBreakWhenExceptionThrownItem" Header="Break When Exception Thrown" Click="DebugBreakWhenExceptionThrown_Click"
+                              ToolTip.Tip="Open Exception Settings (and enable this exception type when the current type is an exception)" />
+                    <Separator />
+                    <MenuItem x:Name="DebugShowNextStatementItem" Header="Show Next Statement" InputGesture="Alt+Multiply" Click="DebugShowNextStatement_Click"
+                              ToolTip.Tip="Jump to the current debugger statement" />
+                    <MenuItem x:Name="DebugGoToDisassemblyItem" Header="Go To Disassembly" Click="DebugGoToDisassembly_Click"
+                              ToolTip.Tip="Open the IL/disassembly view for the current document" />
+                    <Separator />
+                    <MenuItem Header="Edit Method (C#)…" InputGesture="Ctrl+Shift+E" Click="EditMethodCSharp_Click" />
+                    <MenuItem Header="Edit Class (C#)…" Click="EditClassCSharp_Click" />
+                    <MenuItem Header="Add Class Members (C#)…" Click="AddClassMembersCSharp_Click" />
+                    <MenuItem Header="Add Class (C#)…" Click="AddClassCSharp_Click" />
+                    <Separator />
+                    <MenuItem Header="Open in New Tab" Click="OpenInNewTab_Click" />
+                    <MenuItem Header="Edit Type…" InputGesture="Alt+Enter" Click="EditType_Click" />
+                    <Separator />
+                    <MenuItem Header="Edit IL Instructions… (Method)" Click="EditIlInstructions_Click" />
+                    <MenuItem Header="Replace Method Body with Stub">
+                        <MenuItem Header="Replace Method Body with Stub" Click="ReplaceStub_Click" Tag="Default" />
+                        <MenuItem Header="Return Default Value" Click="ReplaceStub_Click" Tag="ReturnDefault" />
+                        <MenuItem Header="Return True" Click="ReplaceStub_Click" Tag="ReturnTrue" />
+                        <MenuItem Header="Return False" Click="ReplaceStub_Click" Tag="ReturnFalse" />
+                        <MenuItem Header="Return Null" Click="ReplaceStub_Click" Tag="ReturnNull" />
+                        <MenuItem Header="Throw Null" Click="ReplaceStub_Click" Tag="ThrowNull" />
+                    </MenuItem>
+                    <MenuItem Header="Copy IL Bytes" Click="CopyIlBytes_Click" />
+                    <MenuItem Header="Edit IL (Whole Module)…" InputGesture="F6" Click="EditIl_Click" />
+                    <Separator />
+                    <MenuItem Header="Go To Line…" InputGesture="Ctrl+G" Click="GoToLine_Click" />
+                    <MenuItem Header="Go to MD Token…" InputGesture="Ctrl+D" Click="GoToMetadataToken_Click" />
+                    <MenuItem Header="Go to MD Table Row…" InputGesture="Ctrl+Shift+D" Click="GoToMetadataTableRow_Click" />
+                    <MenuItem x:Name="GoToTableRowCurrentItem" Header="Go to MD Table Row (current token)" Click="GoToTableRowCurrent_Click" />
+                    <MenuItem Header="Go to Entry Point" Click="GoToEntryPoint_Click" />
+                    <MenuItem Header="Go to Global Cctor" Click="GoToGlobalCctor_Click" />
+                    <Separator />
+                    <MenuItem Header="Copy MD Token" Click="CopyMdToken_Click" />
+                    <MenuItem Header="Copy Full Name" Click="CopyFullName_Click" />
+                    <MenuItem Header="Analyze" InputGesture="Ctrl+Shift+R" Click="AnalyzeContext_Click" />
+                    <MenuItem Header="Search MSDN" Click="SearchMsdn_Click" />
+                    <Separator />
+                    <MenuItem Header="Find…" InputGesture="Ctrl+F" Click="Find_Click" />
+                    <MenuItem Header="Replace…" InputGesture="Ctrl+H" Click="Replace_Click" />
+                    <MenuItem Header="Incremental Search" InputGesture="Ctrl+I" Click="IncrementalSearch_Click" />
+                    <MenuItem Header="Find Next" InputGesture="F3" Click="FindNext_Click" />
+                    <MenuItem Header="Find Previous" InputGesture="Shift+F3" Click="FindPrevious_Click" />
+                    <Separator />
+                    <MenuItem Header="Copy" InputGesture="Ctrl+C" Click="CopySelection_Click" />
+                    <MenuItem Header="Select All" InputGesture="Ctrl+A" Click="SelectAll_Click" />
+                </ContextMenu>
+            </controls:CodeView.ContextMenu>
+        </controls:CodeView>
+
+        <!-- Editable IL view (AsmEditor) -->
+        <controls:EditableCodeView Grid.Row="2" x:Name="Editable"
+                                   IsVisible="{Binding IsEditableIl}"
+                                   Text="{Binding EditableText, Mode=TwoWay}"
+                                   Language="IL"
+                                   FontSize="{Binding $parent[Window].DataContext.CodeEditorEffectiveFontSize}"
+                                   EditorFontFamily="{Binding $parent[Window].DataContext.CodeEditorEffectiveFontFamily}"
+                                   ShowLineNumbers="{Binding $parent[Window].DataContext.CodeEditorShowLineNumbers}"
+                                   WordWrap="{Binding $parent[Window].DataContext.CodeEditorWordWrap}"
+                                   HighlightCurrentLine="{Binding $parent[Window].DataContext.CodeEditorHighlightCurrentLine}"
+                                   TabSize="{Binding $parent[Window].DataContext.CodeEditorTabSize}"
+                                   IndentationSize="{Binding $parent[Window].DataContext.CodeEditorIndentationSize}"
+                                   ConvertTabsToSpaces="{Binding $parent[Window].DataContext.CodeEditorConvertTabsToSpaces}"
+                                   AllowScrollBelowDocument="{Binding $parent[Window].DataContext.CodeEditorAllowScrollBelowDocument}"
+                                   ShowSpaces="{Binding $parent[Window].DataContext.CodeEditorShowSpaces}"
+                                   ShowTabs="{Binding $parent[Window].DataContext.CodeEditorShowTabs}"
+                                   ShowEndOfLine="{Binding $parent[Window].DataContext.CodeEditorShowEndOfLine}"
+                                   EnableHyperlinks="{Binding $parent[Window].DataContext.CodeEditorEnableHyperlinks}" />
+
+        <!-- Incremental search overlay (Ctrl+I), top-right over the code area -->
+        <Border Grid.Row="2"
+                IsVisible="{Binding IsIncrementalSearchActive}"
+                HorizontalAlignment="Right" VerticalAlignment="Top"
+                Margin="0,8,26,0"
+                Background="{DynamicResource PanelAltBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="8,5"
+                ZIndex="20">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="Incremental" VerticalAlignment="Center" FontSize="11.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBox x:Name="IncrementalSearchBox"
+                         Text="{Binding FindQuery, Mode=TwoWay}"
+                         PlaceholderText="Type to search"
+                         MinHeight="26" Width="200" Padding="6,2"
+                         KeyDown="IncrementalBox_KeyDown" />
+                <TextBlock Text="{Binding FindStatus}" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" MinWidth="56" />
+            </StackPanel>
+        </Border>
+
+        <!-- Bottom viewer bar with baseline-style editable zoom selector (bottom-left) -->
+        <Border Grid.Row="3"
+                IsVisible="{Binding !IsEditableIl}"
+                Background="{DynamicResource PanelAltBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}"
+                BorderThickness="0,1,0,0"
+                Padding="6,2">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <ComboBox Grid.Column="0" x:Name="ZoomBox"
+                          Width="82" MinHeight="22" Padding="6,1" FontSize="11.5"
+                          HorizontalAlignment="Left" VerticalAlignment="Center"
+                          IsEditable="True"
+                          ToolTip.Tip="Zoom (Ctrl+mouse wheel; Ctrl+0 resets)" />
+                <TextBlock Grid.Column="2" Text="{Binding DisplayLanguage}" VerticalAlignment="Center"
+                           FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

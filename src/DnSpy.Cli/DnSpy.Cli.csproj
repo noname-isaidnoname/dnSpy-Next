@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>dnspy-cli</AssemblyName>
+    <RootNamespace>DnSpy.Cli</RootNamespace>
+    <Description>Headless command line interface for dnSpy Next.</Description>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\Extensions\DnSpy.Extension.Mcp\DnSpy.Extension.Mcp.csproj" />
+  </ItemGroup>
+</Project>

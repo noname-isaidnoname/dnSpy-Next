@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AssemblyName>DnSpy.Core.Tests</AssemblyName>
+    <RootNamespace>DnSpy.Core.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\samples\DnSpy.SampleLibrary\DnSpy.SampleLibrary.csproj" />
+  </ItemGroup>
+</Project>

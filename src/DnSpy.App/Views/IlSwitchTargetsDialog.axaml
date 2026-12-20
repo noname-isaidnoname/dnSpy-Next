@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DnSpy.App.Views.IlSwitchTargetsDialog"
+        Title="Edit Switch Targets"
+        Width="560" Height="440"
+        MinWidth="420" MinHeight="300"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12">
+        <TextBlock Grid.Row="0" Text="Switch targets (one per case, in order):" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <Border Grid.Row="1" Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                BorderThickness="1" CornerRadius="2" Height="150" Margin="0,0,0,8">
+            <ListBox x:Name="TargetsList" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget, Mode=TwoWay}"
+                     Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="4,2">
+                            <TextBlock Grid.Column="0" Text="{Binding Display}" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="secondary" Content="Remove" MinHeight="22" Padding="8,1"
+                                    Click="RemoveTarget_Click" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="6" VerticalAlignment="Top">
+            <ComboBox Grid.Column="0" x:Name="AvailableBox" HorizontalAlignment="Stretch" ItemsSource="{Binding AvailableChoices}"
+                      SelectedItem="{Binding SelectedAvailable, Mode=TwoWay}" PlaceholderText="Choose target instruction" />
+            <Button Grid.Column="1" Classes="secondary" Content="Add Target" Click="AddTarget_Click" MinHeight="28" />
+        </Grid>
+        <Border Grid.Row="3" Padding="0,10,0,0" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" Margin="0,8,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="ErrorText" Grid.Column="0" VerticalAlignment="Center" Foreground="{DynamicResource ErrorBrush}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="secondary" Content="Cancel" MinWidth="86" IsCancel="True" Click="Cancel_Click" />
+                    <Button x:Name="OkButton" Classes="accent" Content="OK" MinWidth="86" IsDefault="True" Click="Ok_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

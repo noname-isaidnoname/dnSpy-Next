@@ -1,0 +1,1086 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DnSpy.App.ViewModels"
+        x:Class="DnSpy.App.Views.MetadataEditorDialog"
+        Title="{Binding Title}"
+        Width="900" Height="700"
+        MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Window.Styles>
+        <Style Selector="TextBox.error">
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+        </Style>
+    </Window.Styles>
+    <Grid>
+        <!-- ==================== Full editor layout ==================== -->
+        <Grid IsVisible="{Binding IsFullLayout}" RowDefinitions="Auto,*,Auto">
+            <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,10"
+                    BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Image Source="avares://dnSpy/Assets/Icons/ModuleFile.16.16.png" Width="18" Height="18" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TabControl Grid.Row="1" Margin="10,8,10,0">
+                <!-- ============ Main tab ============ -->
+                <TabItem Header="Main">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="8,6,8,10" Spacing="10">
+                            <!-- Type Main -->
+                            <StackPanel IsVisible="{Binding IsTypeSection}" Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Namespace" VerticalAlignment="Center" IsVisible="{Binding IsNamespaceVisible}" />
+                                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="NamespaceBox" Text="{Binding Namespace, Mode=TwoWay}" IsVisible="{Binding IsNamespaceVisible}" PlaceholderText="Namespace (empty = global)" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Name" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="0" Grid.Column="3" x:Name="TypeNameBox" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Type name" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Packing size" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PackingSizeText, Mode=TwoWay}" PlaceholderText="Optional (0-65535)" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Class size" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding ClassSizeText, Mode=TwoWay}" PlaceholderText="Optional bytes" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Kind" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding TypeKindItems}" SelectedIndex="{Binding TypeKindIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Visibility" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="0" Grid.Column="3" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding TypeVisibilityItems}" SelectedIndex="{Binding TypeVisibilityIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Layout" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding TypeLayoutItems}" SelectedIndex="{Binding TypeLayoutIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Semantics" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="1" Grid.Column="3" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding TypeSemanticsItems}" SelectedIndex="{Binding TypeSemanticsIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="String format" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding TypeStringFormatItems}" SelectedIndex="{Binding TypeStringFormatIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Custom format" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="2" Grid.Column="3" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding TypeCustomFormatItems}" SelectedIndex="{Binding TypeCustomFormatIndex, Mode=TwoWay}" />
+                                </Grid>
+
+                                <GroupBox Header="Flags">
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox Content="Abstract" IsChecked="{Binding TypeAbstract, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Sealed" IsChecked="{Binding TypeSealed, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Serializable" IsChecked="{Binding TypeSerializable, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Import" IsChecked="{Binding TypeImport, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="SpecialName" IsChecked="{Binding TypeSpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="RTSpecialName" IsChecked="{Binding TypeRTSpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="WindowsRuntime" IsChecked="{Binding TypeWindowsRuntime, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="BeforeFieldInit" IsChecked="{Binding TypeBeforeFieldInit, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Forwarder" IsChecked="{Binding TypeForwarder, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="HasSecurity" IsChecked="{Binding TypeHasSecurity, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    </WrapPanel>
+                                </GroupBox>
+                            </StackPanel>
+
+                            <!-- Method Main -->
+                            <StackPanel IsVisible="{Binding IsMethodSection}" Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" x:Name="MethodNameBox" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Method name" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Access" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding AccessItems}" SelectedIndex="{Binding MethodAccessIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Vtable layout" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="1" Grid.Column="3" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding VtableLayoutItems}" SelectedIndex="{Binding VtableLayoutIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Code type" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding CodeTypeItems}" SelectedIndex="{Binding CodeTypeIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Managed" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="2" Grid.Column="3" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding ManagedTypeItems}" SelectedIndex="{Binding ManagedTypeIndex, Mode=TwoWay}" />
+                                </Grid>
+
+                                <GroupBox Header="Method attributes">
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox Content="Static" IsChecked="{Binding MethodStatic, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Final" IsChecked="{Binding MethodFinal, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Virtual" IsChecked="{Binding MethodVirtual, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="HideBySig" IsChecked="{Binding MethodHideBySig, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="CheckAccessOnOverride" IsChecked="{Binding MethodCheckAccessOnOverride, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Abstract" IsChecked="{Binding MethodAbstract, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="SpecialName" IsChecked="{Binding MethodSpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="PinvokeImpl" IsChecked="{Binding MethodPinvokeImpl, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="UnmanagedExport" IsChecked="{Binding MethodUnmanagedExport, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="RTSpecialName" IsChecked="{Binding MethodRTSpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="HasSecurity" IsChecked="{Binding MethodHasSecurity, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="RequireSecObject" IsChecked="{Binding MethodRequireSecObject, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    </WrapPanel>
+                                </GroupBox>
+
+                                <GroupBox Header="Impl attributes">
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox Content="ForwardRef" IsChecked="{Binding ImplForwardRef, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="PreserveSig" IsChecked="{Binding ImplPreserveSig, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="InternalCall" IsChecked="{Binding ImplInternalCall, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Synchronized" IsChecked="{Binding ImplSynchronized, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="NoInlining" IsChecked="{Binding ImplNoInlining, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="AggressiveInlining" IsChecked="{Binding ImplAggressiveInlining, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="NoOptimization" IsChecked="{Binding ImplNoOptimization, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="AggressiveOptimization" IsChecked="{Binding ImplAggressiveOptimization, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="SecurityMitigations" IsChecked="{Binding ImplSecurityMitigations, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    </WrapPanel>
+                                </GroupBox>
+                                <TextBlock Text="Return type, calling convention and parameters are edited on the Signature and Parameters tabs. New methods receive a safe default body (ret for void, throw null otherwise). Editing keeps the existing method body." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!-- Field Main -->
+                            <StackPanel IsVisible="{Binding IsFieldSection}" Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto" ColumnSpacing="6" RowSpacing="6">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="FieldNameBox" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Field name" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Access" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="0" Grid.Column="3" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding AccessItems}" SelectedIndex="{Binding FieldAccessIndex, Mode=TwoWay}" />
+                                </Grid>
+                                <TextBlock Text="Field type is selected on the Field Type tab." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                <GroupBox Header="Flags">
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox Content="Static" IsChecked="{Binding FieldStatic, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="InitOnly" IsChecked="{Binding FieldInitOnly, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Literal" IsChecked="{Binding FieldLiteral, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="NotSerialized" IsChecked="{Binding FieldNotSerialized, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="SpecialName" IsChecked="{Binding FieldSpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="RTSpecialName" IsChecked="{Binding FieldRTSpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="PinvokeImpl" IsChecked="{Binding FieldPinvokeImpl, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="HasFieldMarshal" IsChecked="{Binding FieldHasFieldMarshal, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="HasFieldRVA" IsChecked="{Binding FieldHasFieldRVA, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    </WrapPanel>
+                                </GroupBox>
+
+                                <StackPanel Spacing="5">
+                                    <CheckBox Content="Has constant / default value" IsChecked="{Binding FieldHasConstant, Mode=TwoWay}" />
+                                    <Grid ColumnDefinitions="Auto,160,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Kind" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding FieldHasConstant}"
+                                                  ItemsSource="{Binding ConstantKindItems}" SelectedIndex="{Binding ConstantKindIndex, Mode=TwoWay}" />
+                                        <TextBox Grid.Column="2" x:Name="FieldConstantBox" Text="{Binding ConstantText, Mode=TwoWay}" IsEnabled="{Binding FieldHasConstant}"
+                                                 PlaceholderText="Constant value" />
+                                    </Grid>
+                                </StackPanel>
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Field offset" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding FieldOffsetText, Mode=TwoWay}" PlaceholderText="Optional explicit offset" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="RVA" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding FieldRvaText, Mode=TwoWay}" IsEnabled="{Binding FieldHasFieldRVA}" PlaceholderText="Optional field RVA" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Initial value (hex)" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding FieldInitialValueHex, Mode=TwoWay}" IsEnabled="{Binding FieldHasFieldRVA}" PlaceholderText="01020304" />
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Property Main -->
+                            <StackPanel IsVisible="{Binding IsPropertySection}" Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6" RowSpacing="6">
+                                    <TextBlock Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" x:Name="PropertyNameBox" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Property name" />
+                                    <CheckBox Grid.Column="2" Grid.ColumnSpan="2" Content="Static" IsChecked="{Binding PropertyIsStatic, Mode=TwoWay}" />
+                                </Grid>
+                                <WrapPanel Orientation="Horizontal">
+                                    <CheckBox Content="SpecialName" IsChecked="{Binding PropertySpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    <CheckBox Content="RTSpecialName" IsChecked="{Binding PropertyRTSpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    <CheckBox Content="HasDefault" IsChecked="{Binding PropertyHasDefault, Mode=TwoWay}" Margin="0,2,14,2" />
+                                </WrapPanel>
+                                <TextBlock Text="Property type, signature and index parameters are edited on the Signature tab; getters, setters and other methods have their own tabs." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                                <StackPanel Spacing="5" IsVisible="{Binding PropertyHasDefault}">
+                                    <Grid ColumnDefinitions="Auto,160,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Kind" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding PropertyHasDefault}"
+                                                  ItemsSource="{Binding ConstantKindItems}" SelectedIndex="{Binding PropertyConstantKindIndex, Mode=TwoWay}" />
+                                        <TextBox Grid.Column="2" Text="{Binding PropertyConstantText, Mode=TwoWay}" IsEnabled="{Binding PropertyHasDefault}"
+                                                 PlaceholderText="Default value" />
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Event Main -->
+                            <StackPanel IsVisible="{Binding IsEventSection}" Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" RowSpacing="6">
+                                    <TextBlock Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" x:Name="EventNameBox" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Event name" />
+                                </Grid>
+                                <WrapPanel Orientation="Horizontal">
+                                    <CheckBox Content="SpecialName" IsChecked="{Binding EventSpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    <CheckBox Content="RTSpecialName" IsChecked="{Binding EventRTSpecialName, Mode=TwoWay}" Margin="0,2,14,2" />
+                                </WrapPanel>
+                                <TextBlock Text="Event type is edited on the Event Type tab; Add/Invoke/Remove and other methods are on the Methods tab." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!-- Assembly Main -->
+                            <StackPanel IsVisible="{Binding IsAssemblySection}" Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6" RowSpacing="6" RowDefinitions="Auto,Auto">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="AssemblyNameBox" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Assembly name" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Culture" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding CultureText, Mode=TwoWay}" PlaceholderText="neutral / en-US" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Version" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="4">
+                                        <TextBox Width="64" Text="{Binding VersionMajorText, Mode=TwoWay}" />
+                                        <TextBlock Text="." VerticalAlignment="Center" />
+                                        <TextBox Width="64" Text="{Binding VersionMinorText, Mode=TwoWay}" />
+                                        <TextBlock Text="." VerticalAlignment="Center" />
+                                        <TextBox Width="64" Text="{Binding VersionBuildText, Mode=TwoWay}" />
+                                        <TextBlock Text="." VerticalAlignment="Center" />
+                                        <TextBox Width="64" Text="{Binding VersionRevisionText, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6" RowSpacing="6" RowDefinitions="Auto,Auto">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Hash algorithm" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding HashAlgorithmItems}" SelectedIndex="{Binding HashAlgorithmIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Processor arch" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="0" Grid.Column="3" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding ProcessArchitectureItems}" SelectedIndex="{Binding ProcessArchitectureIndex, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Content type" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding ContentTypeItems}" SelectedIndex="{Binding ContentTypeIndex, Mode=TwoWay}" />
+                                </Grid>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Public key (hex)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <TextBox Grid.Column="0" x:Name="PublicKeyBox" Text="{Binding PublicKeyText, Mode=TwoWay}" PlaceholderText="Optional public key hex" />
+                                        <Button Grid.Column="1" Classes="secondary" Content="Open File…" Click="BrowsePublicKeyFile_Click" />
+                                    </Grid>
+                                </StackPanel>
+                                <GroupBox Header="Flags">
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox Content="PublicKey flag" IsChecked="{Binding AssemblyPublicKeyFlag, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="PA_Specified" IsChecked="{Binding AssemblyPaSpecified, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="Retargetable" IsChecked="{Binding AssemblyRetargetable, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="EnableJITcompileTracking" IsChecked="{Binding AssemblyEnableJitTracking, Mode=TwoWay}" Margin="0,2,14,2" />
+                                        <CheckBox Content="DisableJITcompileOptimizer" IsChecked="{Binding AssemblyDisableJitOptimizer, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    </WrapPanel>
+                                </GroupBox>
+                                <TextBlock Text="{Binding AssemblyFullNamePreview}" FontFamily="DejaVu Sans Mono, monospace" FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!-- Module Main -->
+                            <StackPanel IsVisible="{Binding IsModuleSection}" Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6" RowSpacing="6" RowDefinitions="Auto">
+                                    <TextBlock Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Text="{Binding ModuleName, Mode=TwoWay}" PlaceholderText="Module.dll" />
+                                    <TextBlock Grid.Column="2" Text="Module type" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" ItemsSource="{Binding ModuleKindItems}" SelectedIndex="{Binding ModuleKindIndex, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                    <TextBlock Grid.Column="0" Text=".NET version" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ModuleClrVersionItems}" SelectedIndex="{Binding ModuleClrVersionIndex, Mode=TwoWay}" />
+                                </Grid>
+                                <GroupBox Header="GUIDs">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="4">
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Mvid" VerticalAlignment="Center" />
+                                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ModuleMvidText, Mode=TwoWay}" />
+                                        <Button Grid.Row="0" Grid.Column="2" Classes="secondary" Content="New" Command="{Binding GenerateNewMvidCommand}" />
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="EncId" VerticalAlignment="Center" />
+                                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ModuleEncIdText, Mode=TwoWay}" />
+                                        <Button Grid.Row="1" Grid.Column="2" Classes="secondary" Content="New" Command="{Binding GenerateNewEncIdCommand}" />
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="EncBaseId" VerticalAlignment="Center" />
+                                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ModuleEncBaseIdText, Mode=TwoWay}" />
+                                        <Button Grid.Row="2" Grid.Column="2" Classes="secondary" Content="New" Command="{Binding GenerateNewEncBaseIdCommand}" />
+                                    </Grid>
+                                </GroupBox>
+                                <GroupBox Header="Entry point">
+                                    <StackPanel Spacing="4">
+                                        <RadioButton GroupName="EntryPoint" Content="None" IsChecked="{Binding ModuleEntryPointIsNone, Mode=TwoWay}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <RadioButton GroupName="EntryPoint" Content="Managed" IsChecked="{Binding ModuleEntryPointIsManaged, Mode=TwoWay}" VerticalAlignment="Center" />
+                                            <ComboBox MinWidth="240" HorizontalAlignment="Stretch" ItemsSource="{Binding ModuleMethodChoices}"
+                                                      SelectedIndex="{Binding ModuleManagedEntryPointIndex, Mode=TwoWay}" IsEnabled="{Binding ModuleEntryPointIsManaged}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <RadioButton GroupName="EntryPoint" Content="Native RVA" IsChecked="{Binding ModuleEntryPointIsNative, Mode=TwoWay}" VerticalAlignment="Center" />
+                                            <TextBox Width="160" Text="{Binding ModuleNativeEntryPointRvaText, Mode=TwoWay}" IsEnabled="{Binding ModuleEntryPointIsNative}" PlaceholderText="RVA" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </GroupBox>
+                            </StackPanel>
+
+                            <!-- Resource Main -->
+                            <StackPanel IsVisible="{Binding IsResourceSection}" Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                                    <TextBlock Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Text="{Binding ResourceName, Mode=TwoWay}" PlaceholderText="Resource name" />
+                                    <TextBlock Grid.Column="2" Text="Visibility" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" ItemsSource="{Binding ResourceVisibilityItems}" SelectedIndex="{Binding ResourceVisibilityIndex, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                    <TextBlock Grid.Column="0" Text="Resource type" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ResourceKindItems}" SelectedIndex="{Binding ResourceKindIndex, Mode=TwoWay}" />
+                                </Grid>
+                                <StackPanel IsVisible="{Binding IsResourceEmbedded}" Spacing="4">
+                                    <TextBlock Text="Embedded data (hex)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBox Text="{Binding ResourceDataHex, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="110" PlaceholderText="Resource bytes in hex" />
+                                </StackPanel>
+                                <StackPanel IsVisible="{Binding IsResourceAssemblyLinked}" Spacing="6">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Assembly" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding ResourceAssemblyName, Mode=TwoWay}" />
+                                        <TextBlock Grid.Column="2" Text="Version" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="3" Text="{Binding ResourceAssemblyVersionText, Mode=TwoWay}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Culture" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding ResourceAssemblyCulture, Mode=TwoWay}" />
+                                        <TextBlock Grid.Column="2" Text="Public key token" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="3" Text="{Binding ResourceAssemblyTokenHex, Mode=TwoWay}" />
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel IsVisible="{Binding IsResourceLinked}" Spacing="6">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="File name" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding ResourceFileName, Mode=TwoWay}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="File hash (hex)" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding ResourceFileHashHex, Mode=TwoWay}" />
+                                    </Grid>
+                                    <CheckBox Content="File contains no metadata" IsChecked="{Binding ResourceFileContainsNoMetadata, Mode=TwoWay}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ============ Type tabs ============ -->
+                <TabItem Header="Base Type" IsVisible="{Binding IsBaseTypeTabVisible}">
+                    <StackPanel Margin="10,10" Spacing="8">
+                        <TextBlock Text="Base type (leave empty for interfaces or no base type)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <TextBox Grid.Column="0" x:Name="BaseTypeBox" Text="{Binding BaseTypeText, Mode=TwoWay}" PlaceholderText="System.Object" />
+                            <Button Grid.Column="1" Classes="secondary" Content="Browse…" Click="BrowseType_Click" Tag="Base" />
+                        </Grid>
+                        <TextBlock Text="The type picker supports module types, type references, System types, nested types, arrays, generic instances, pointers and byrefs." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </TabItem>
+
+                <TabItem Header="Interfaces" IsVisible="{Binding IsInterfacesTabVisible}">
+                    <Grid RowDefinitions="Auto,*" Margin="8,6,8,8" RowSpacing="6">
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                            <Button Classes="secondary" Content="Add Interface" Click="AddInterface_Click" MinHeight="26" Padding="10,3" />
+                            <TextBlock Text="Each interface implementation can carry its own custom attributes." VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Interfaces}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
+                                            <StackPanel Spacing="5">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                                    <TextBox Grid.Column="0" Text="{Binding TypeName, Mode=TwoWay}" PlaceholderText="System.IDisposable" />
+                                                    <Button Grid.Column="1" Classes="secondary" Content="Browse…" Click="BrowseInterfaceType_Click" MinHeight="26" Padding="8,2" />
+                                                    <Button Grid.Column="2" Classes="secondary" Content="Remove" Click="RemoveInterface_Click" MinHeight="26" Padding="8,2" />
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Button Classes="secondary" Content="Add Attribute" Click="AddInterfaceAttribute_Click" MinHeight="24" Padding="8,2" />
+                                                </StackPanel>
+                                                <ItemsControl ItemsSource="{Binding CustomAttributes}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="6,4" Margin="0,2,0,2">
+                                                                <StackPanel Spacing="4">
+                                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                                        <TextBox Grid.Column="0" Text="{Binding ConstructorType, Mode=TwoWay}" PlaceholderText="System.ObsoleteAttribute" />
+                                                                        <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveInterfaceAttribute_Click" MinHeight="24" Padding="6,2" />
+                                                                    </Grid>
+                                                                    <ItemsControl ItemsSource="{Binding ConstructorArguments}">
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate>
+                                                                                <Grid ColumnDefinitions="120,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                                    <TextBox Grid.Column="0" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.String" />
+                                                                                    <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
+                                                                                    <Button Grid.Column="2" Classes="secondary" Content="✕" Click="RemoveCustomAttributeArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                                </Grid>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+                                                                    <Button Classes="secondary" Content="Add Arg" Click="AddCustomAttributeArgument_Click" MinHeight="24" Padding="8,2" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- ============ Method Signature tab ============ -->
+                <TabItem Header="Signature" IsVisible="{Binding IsSignatureTabVisible}">
+                  <Grid>
+                    <StackPanel Margin="10,10" Spacing="8" IsVisible="{Binding IsMethodSection}">
+                        <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6" RowSpacing="6" RowDefinitions="Auto,Auto">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Return type" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="ReturnTypeBox" Text="{Binding ReturnTypeText, Mode=TwoWay}" PlaceholderText="void, int, Task&lt;int&gt;" />
+                            <Button Grid.Row="0" Grid.Column="2" Classes="secondary" Content="Browse…" Click="BrowseType_Click" Tag="Return" />
+                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Calling conv" VerticalAlignment="Center" />
+                            <ComboBox Grid.Row="1" Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding CallingConventionItems}" SelectedIndex="{Binding CallingConventionIndex, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="1" Content="HasThis (instance)" IsChecked="{Binding MethodHasThis, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="2" Content="ExplicitThis" IsChecked="{Binding MethodExplicitThis, Mode=TwoWay}" IsEnabled="{Binding MethodHasThis}" />
+                            <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding SentinelParameterIndexText, Mode=TwoWay}" PlaceholderText="Sentinel index (optional)" />
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Margin="10,10" Spacing="8" IsVisible="{Binding IsPropertySection}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="Property type" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" x:Name="PropertyTypeBox" Text="{Binding PropertyTypeText, Mode=TwoWay}" PlaceholderText="int, string" />
+                            <Button Grid.Column="2" Classes="secondary" Content="Browse…" Click="BrowseType_Click" Tag="Property" />
+                        </Grid>
+                        <TextBlock Text="Index parameter types (comma separated)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox Text="{Binding PropertyIndexParamsText, Mode=TwoWay}" PlaceholderText="Optional comma-separated index parameter types" />
+                        <TextBlock Text="Calling convention HasThis follows the Static checkbox on the Main tab." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                  </Grid>
+                </TabItem>
+
+                <!-- ============ Field Type tab ============ -->
+                <TabItem Header="Field Type" IsVisible="{Binding IsFieldTypeTabVisible}">
+                    <StackPanel Margin="10,10" Spacing="8">
+                        <TextBlock Text="Field type" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <TextBox Grid.Column="0" x:Name="FieldTypeBox" Text="{Binding FieldTypeText, Mode=TwoWay}" PlaceholderText="int, string, List&lt;string&gt;, int[]" />
+                            <Button Grid.Column="1" Classes="secondary" Content="Browse…" Click="BrowseType_Click" Tag="Field" />
+                        </Grid>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- ============ Event Type tab ============ -->
+                <TabItem Header="Event Type" IsVisible="{Binding IsEventTypeTabVisible}">
+                    <StackPanel Margin="10,10" Spacing="8">
+                        <TextBlock Text="Event handler type" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <TextBox Grid.Column="0" x:Name="EventTypeBox" Text="{Binding EventTypeText, Mode=TwoWay}" PlaceholderText="System.EventHandler" />
+                            <Button Grid.Column="1" Classes="secondary" Content="Browse…" Click="BrowseType_Click" Tag="Event" />
+                        </Grid>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- ============ Property Getter / Setter / Other tabs ============ -->
+                <TabItem Header="Getters" IsVisible="{Binding IsGettersTabVisible}">
+                    <Grid RowDefinitions="Auto,Auto,*" Margin="8,6,8,8" RowSpacing="6">
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="Getter" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MethodChoices}" SelectedIndex="{Binding PropertyGetterIndex, Mode=TwoWay}" />
+                            <Button Grid.Column="2" Classes="secondary" Content="Clear" Click="ClearPropertyGetter_Click" MinHeight="26" Padding="8,2" />
+                        </Grid>
+                        <Button Grid.Row="1" Classes="secondary" Content="Add Additional Getter" Click="AddPropertyGetter_Click" HorizontalAlignment="Left" MinHeight="26" Padding="10,3" />
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding PropertyAdditionalGetters}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,2">
+                                            <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedMethod, Mode=TwoWay}" />
+                                            <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemovePropertyGetter_Click" MinHeight="26" Padding="8,2" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="Setters" IsVisible="{Binding IsSettersTabVisible}">
+                    <Grid RowDefinitions="Auto,Auto,*" Margin="8,6,8,8" RowSpacing="6">
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="Setter" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MethodChoices}" SelectedIndex="{Binding PropertySetterIndex, Mode=TwoWay}" />
+                            <Button Grid.Column="2" Classes="secondary" Content="Clear" Click="ClearPropertySetter_Click" MinHeight="26" Padding="8,2" />
+                        </Grid>
+                        <Button Grid.Row="1" Classes="secondary" Content="Add Additional Setter" Click="AddPropertySetter_Click" HorizontalAlignment="Left" MinHeight="26" Padding="10,3" />
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding PropertyAdditionalSetters}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,2">
+                                            <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedMethod, Mode=TwoWay}" />
+                                            <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemovePropertySetter_Click" MinHeight="26" Padding="8,2" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="Other Methods" IsVisible="{Binding IsOtherMethodsTabVisible}">
+                    <Grid RowDefinitions="Auto,*" Margin="8,6,8,8" RowSpacing="6">
+                        <Button Grid.Row="0" Classes="secondary" Content="Add Method" Click="AddOtherMethod_Click" HorizontalAlignment="Left" MinHeight="26" Padding="10,3" />
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding PropertyOtherMethods}" IsVisible="{Binding IsPropertySection}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,2">
+                                                <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedMethod, Mode=TwoWay}" />
+                                                <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemovePropertyOtherMethod_Click" MinHeight="26" Padding="8,2" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding EventOtherMethods}" IsVisible="{Binding IsEventSection}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,2">
+                                                <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedMethod, Mode=TwoWay}" />
+                                                <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveEventOtherMethod_Click" MinHeight="26" Padding="8,2" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- ============ Event Methods tab ============ -->
+                <TabItem Header="Methods" IsVisible="{Binding IsEventMethodsTabVisible}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="8,6,8,8" Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Add" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MethodChoices}" SelectedIndex="{Binding EventAddIndex, Mode=TwoWay}" />
+                                <Button Grid.Row="0" Grid.Column="2" Classes="secondary" Content="Clear" Click="ClearEventAdd_Click" MinHeight="26" Padding="8,2" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Remove" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MethodChoices}" SelectedIndex="{Binding EventRemoveIndex, Mode=TwoWay}" />
+                                <Button Grid.Row="1" Grid.Column="2" Classes="secondary" Content="Clear" Click="ClearEventRemove_Click" MinHeight="26" Padding="8,2" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Fire/Invoke" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MethodChoices}" SelectedIndex="{Binding EventFireIndex, Mode=TwoWay}" />
+                                <Button Grid.Row="2" Grid.Column="2" Classes="secondary" Content="Clear" Click="ClearEventFire_Click" MinHeight="26" Padding="8,2" />
+                            </Grid>
+                            <TextBlock Text="Other methods" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Button Classes="secondary" Content="Add Method" Click="AddOtherMethod_Click" HorizontalAlignment="Left" MinHeight="26" Padding="10,3" />
+                            <ItemsControl ItemsSource="{Binding EventOtherMethods}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,2">
+                                            <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedMethod, Mode=TwoWay}" />
+                                            <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveEventOtherMethod_Click" MinHeight="26" Padding="8,2" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ============ Method Parameters tab ============ -->
+                <TabItem Header="Params" IsVisible="{Binding IsParametersTabVisible}">
+                    <Grid RowDefinitions="Auto,*" Margin="8,6,8,8" RowSpacing="6">
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                            <Button Classes="secondary" Content="Add Parameter" Click="AddParameter_Click" MinHeight="26" Padding="10,3" />
+                            <TextBlock Text="In / Out / Optional attributes and default values are applied to parameter metadata rows." VerticalAlignment="Center"
+                                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Parameters}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                                                BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
+                                            <StackPanel Spacing="5">
+                                                <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="6">
+                                                    <TextBox Grid.Column="0" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Name" />
+                                                    <TextBox Grid.Column="1" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="Type (int, List&lt;string&gt;, ref int)" />
+                                                    <Button Grid.Column="2" Classes="secondary" Content="Remove" Click="RemoveParameter_Click" MinHeight="26" Padding="8,2" />
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <CheckBox Content="In" IsChecked="{Binding IsIn, Mode=TwoWay}" />
+                                                    <CheckBox Content="Out" IsChecked="{Binding IsOut, Mode=TwoWay}" />
+                                                    <CheckBox Content="Optional" IsChecked="{Binding IsOptional, Mode=TwoWay}" />
+                                                    <CheckBox Content="HasDefault" IsChecked="{Binding HasDefault, Mode=TwoWay}" />
+                                                    <TextBox Width="180" Text="{Binding DefaultValue, Mode=TwoWay}" IsEnabled="{Binding HasDefault}" PlaceholderText="Default value" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- ============ Generic Parameters tab ============ -->
+                <TabItem Header="Generic Params" IsVisible="{Binding IsGenericParamsTabVisible}">
+                    <Grid RowDefinitions="Auto,*" Margin="8,6,8,8" RowSpacing="6">
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                            <Button Classes="secondary" Content="Add Generic Parameter" Click="AddGenericParam_Click" MinHeight="26" Padding="10,3" />
+                            <TextBlock Text="Constraints are comma-separated type names; generic parameter names can be referenced by members." VerticalAlignment="Center"
+                                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding TypeGenericParameters}" IsVisible="{Binding IsTypeSection}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                                                    BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
+                                                <StackPanel Spacing="5">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                        <TextBox Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Generic parameter name" />
+                                                        <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveGenericParam_Click" MinHeight="26" Padding="8,2" />
+                                                    </Grid>
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <CheckBox Content="Covariant" IsChecked="{Binding Covariant, Mode=TwoWay}" />
+                                                        <CheckBox Content="Contravariant" IsChecked="{Binding Contravariant, Mode=TwoWay}" />
+                                                        <CheckBox Content="ReferenceTypeConstraint" IsChecked="{Binding ReferenceTypeConstraint, Mode=TwoWay}" />
+                                                        <CheckBox Content="NotNullableValueType" IsChecked="{Binding NotNullableValueTypeConstraint, Mode=TwoWay}" />
+                                                        <CheckBox Content="DefaultConstructor" IsChecked="{Binding DefaultConstructorConstraint, Mode=TwoWay}" />
+                                                    </StackPanel>
+                                                    <TextBox Text="{Binding ConstraintsText, Mode=TwoWay}" PlaceholderText="Constraints (comma separated, e.g. System.IDisposable)" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding GenericParameters}" IsVisible="{Binding IsMethodSection}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                                                    BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
+                                                <StackPanel Spacing="5">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                        <TextBox Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Generic parameter name" />
+                                                        <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveGenericParam_Click" MinHeight="26" Padding="8,2" />
+                                                    </Grid>
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <CheckBox Content="Covariant" IsChecked="{Binding Covariant, Mode=TwoWay}" />
+                                                        <CheckBox Content="Contravariant" IsChecked="{Binding Contravariant, Mode=TwoWay}" />
+                                                        <CheckBox Content="ReferenceTypeConstraint" IsChecked="{Binding ReferenceTypeConstraint, Mode=TwoWay}" />
+                                                        <CheckBox Content="NotNullableValueType" IsChecked="{Binding NotNullableValueTypeConstraint, Mode=TwoWay}" />
+                                                        <CheckBox Content="DefaultConstructor" IsChecked="{Binding DefaultConstructorConstraint, Mode=TwoWay}" />
+                                                    </StackPanel>
+                                                    <TextBox Text="{Binding ConstraintsText, Mode=TwoWay}" PlaceholderText="Constraints (comma separated, e.g. System.IDisposable)" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- ============ Field Marshal tab ============ -->
+                <TabItem Header="Marshal Type" IsVisible="{Binding IsMarshalTabVisible}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="8,6,8,8" Spacing="8">
+                            <CheckBox Content="Enable marshal descriptor (HasFieldMarshal)" IsChecked="{Binding FieldHasFieldMarshal, Mode=TwoWay}" />
+                            <StackPanel IsEnabled="{Binding FieldHasFieldMarshal}" Spacing="6">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                    <TextBlock Grid.Column="0" Text="Native type" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MarshalNativeTypeItems}" SelectedIndex="{Binding MarshalNativeTypeIndex, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding MarshalIsRaw}">
+                                    <TextBlock Grid.Column="0" Text="Raw data (hex)" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Text="{Binding MarshalRawDataHex, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding MarshalIsFixedSysString}">
+                                    <TextBlock Grid.Column="0" Text="Size" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Text="{Binding MarshalSizeText, Mode=TwoWay}" PlaceholderText="Optional size" />
+                                </Grid>
+                                <StackPanel Spacing="4" IsVisible="{Binding MarshalIsSafeArray}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Variant type" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MarshalVariantTypeItems}" SelectedIndex="{Binding MarshalVariantTypeIndex, Mode=TwoWay}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="User-defined subtype" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding MarshalUserDefinedSubTypeText, Mode=TwoWay}" PlaceholderText="Optional type" />
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel Spacing="4" IsVisible="{Binding MarshalIsFixedArray}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Size" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding MarshalSizeText, Mode=TwoWay}" PlaceholderText="Optional size" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Element type" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MarshalElementTypeItems}" SelectedIndex="{Binding MarshalElementTypeIndex, Mode=TwoWay}" />
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel Spacing="4" IsVisible="{Binding MarshalIsArray}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Element type" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MarshalElementTypeItems}" SelectedIndex="{Binding MarshalElementTypeIndex, Mode=TwoWay}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Param number" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding MarshalParamNumberText, Mode=TwoWay}" />
+                                        <TextBlock Grid.Column="2" Text="Num elements" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="3" Text="{Binding MarshalNumElementsText, Mode=TwoWay}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Flags" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding MarshalFlagsText, Mode=TwoWay}" />
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel Spacing="4" IsVisible="{Binding MarshalIsCustom}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="GUID" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding MarshalGuidText, Mode=TwoWay}" />
+                                        <TextBlock Grid.Column="2" Text="Native type name" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="3" Text="{Binding MarshalNativeTypeNameText, Mode=TwoWay}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="Custom marshaler" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding MarshalCustomMarshalerTypeText, Mode=TwoWay}" />
+                                        <TextBlock Grid.Column="2" Text="Cookie" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="3" Text="{Binding MarshalCookieText, Mode=TwoWay}" />
+                                    </Grid>
+                                </StackPanel>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding MarshalIsInterface}">
+                                    <TextBlock Grid.Column="0" Text="IID param index" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Text="{Binding MarshalIidParamIndexText, Mode=TwoWay}" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ============ ImplMap tab ============ -->
+                <TabItem Header="ImplMap" IsVisible="{Binding IsImplMapTabVisible}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="8,6,8,8" Spacing="8">
+                            <CheckBox Content="Enable P/Invoke mapping" IsChecked="{Binding MethodPinvokeImpl, Mode=TwoWay}" IsVisible="{Binding IsMethodSection}" />
+                            <CheckBox Content="Enable P/Invoke mapping" IsChecked="{Binding FieldPinvokeImpl, Mode=TwoWay}" IsVisible="{Binding IsFieldSection}" />
+                            <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6" RowSpacing="6" RowDefinitions="Auto,Auto,Auto,Auto"
+                                  IsEnabled="{Binding MethodPinvokeImpl}" IsVisible="{Binding IsMethodSection}">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Function name" VerticalAlignment="Center" />
+                                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ImplMapName, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="Module DLL" VerticalAlignment="Center" />
+                                <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding ImplMapModuleName, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Content="NoMangle" IsChecked="{Binding ImplMapNoMangle, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Content="SupportsLastError" IsChecked="{Binding ImplMapSupportsLastError, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="CharSet" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ImplMapCharSetItems}" SelectedIndex="{Binding ImplMapCharSetIndex, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="BestFit" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="2" Grid.Column="3" HorizontalAlignment="Stretch" ItemsSource="{Binding ImplMapBestFitItems}" SelectedIndex="{Binding ImplMapBestFitIndex, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="ThrowOnUnmappableChar" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ImplMapThrowItems}" SelectedIndex="{Binding ImplMapThrowIndex, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="3" Grid.Column="2" Text="CallConv" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="3" Grid.Column="3" HorizontalAlignment="Stretch" ItemsSource="{Binding ImplMapCallConvItems}" SelectedIndex="{Binding ImplMapCallConvIndex, Mode=TwoWay}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6" RowSpacing="6" RowDefinitions="Auto,Auto,Auto,Auto"
+                                  IsEnabled="{Binding FieldImplMapEnabled}" IsVisible="{Binding IsFieldSection}">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Function name" VerticalAlignment="Center" />
+                                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ImplMapName, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="Module DLL" VerticalAlignment="Center" />
+                                <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding ImplMapModuleName, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Content="NoMangle" IsChecked="{Binding ImplMapNoMangle, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Content="SupportsLastError" IsChecked="{Binding ImplMapSupportsLastError, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="CharSet" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ImplMapCharSetItems}" SelectedIndex="{Binding ImplMapCharSetIndex, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="BestFit" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="2" Grid.Column="3" HorizontalAlignment="Stretch" ItemsSource="{Binding ImplMapBestFitItems}" SelectedIndex="{Binding ImplMapBestFitIndex, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="ThrowOnUnmappableChar" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ImplMapThrowItems}" SelectedIndex="{Binding ImplMapThrowIndex, Mode=TwoWay}" />
+                                <TextBlock Grid.Row="3" Grid.Column="2" Text="CallConv" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="3" Grid.Column="3" HorizontalAlignment="Stretch" ItemsSource="{Binding ImplMapCallConvItems}" SelectedIndex="{Binding ImplMapCallConvIndex, Mode=TwoWay}" />
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ============ Method Overrides tab ============ -->
+                <TabItem Header="Overrides" IsVisible="{Binding IsOverridesTabVisible}">
+                    <Grid RowDefinitions="Auto,*" Margin="8,6,8,8" RowSpacing="6">
+                        <Button Grid.Row="0" Classes="secondary" Content="Add Override" Click="AddMethodOverride_Click" HorizontalAlignment="Left" MinHeight="26" Padding="10,3" />
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding MethodOverrides}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
+                                            <StackPanel Spacing="5">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                                    <TextBlock Grid.Column="0" Text="Declaration" VerticalAlignment="Center" />
+                                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding DeclarationChoices}" SelectedItem="{Binding Declaration, Mode=TwoWay}" />
+                                                    <Button Grid.Column="2" Classes="secondary" Content="Remove" Click="RemoveMethodOverride_Click" MinHeight="26" Padding="8,2" />
+                                                </Grid>
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                    <TextBlock Grid.Column="0" Text="Body" VerticalAlignment="Center" />
+                                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BodyChoices}" SelectedItem="{Binding Body, Mode=TwoWay}" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- ============ Custom Attributes tab ============ -->
+                <TabItem Header="Custom Attrs" IsVisible="{Binding IsCustomAttributesTabVisible}">
+                    <Grid RowDefinitions="Auto,*" Margin="8,6,8,8" RowSpacing="6">
+                        <Button Grid.Row="0" Classes="secondary" Content="Add Custom Attribute" Click="AddCustomAttribute_Click" HorizontalAlignment="Left" MinHeight="26" Padding="10,3" />
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding CustomAttributes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
+                                            <StackPanel Spacing="5">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                    <TextBox Grid.Column="0" Text="{Binding ConstructorType, Mode=TwoWay}" PlaceholderText="System.ObsoleteAttribute" />
+                                                    <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveCustomAttribute_Click" MinHeight="26" Padding="8,2" />
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <CheckBox Content="Raw data (hex)" IsChecked="{Binding IsRawData, Mode=TwoWay}" />
+                                                    <TextBox Width="240" Text="{Binding RawDataHex, Mode=TwoWay}" IsEnabled="{Binding IsRawData}" PlaceholderText="Raw attribute blob hex" />
+                                                </StackPanel>
+                                                <StackPanel Spacing="3" IsVisible="{Binding IsNotRawData}">
+                                                    <TextBlock Text="Constructor arguments" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <ItemsControl ItemsSource="{Binding ConstructorArguments}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid ColumnDefinitions="120,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                    <TextBox Grid.Column="0" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.String" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
+                                                                    <Button Grid.Column="2" Classes="secondary" Content="✕" Click="RemoveCustomAttributeArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Button Classes="secondary" Content="Add Argument" Click="AddCustomAttributeArgument_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                    <TextBlock Text="Named arguments (fields / properties)" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                                                    <ItemsControl ItemsSource="{Binding NamedArguments}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid ColumnDefinitions="Auto,110,110,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                    <CheckBox Grid.Column="0" Content="Field" IsChecked="{Binding IsField, Mode=TwoWay}" VerticalAlignment="Center" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Name" />
+                                                                    <TextBox Grid.Column="2" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.String" />
+                                                                    <TextBox Grid.Column="3" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
+                                                                    <Button Grid.Column="4" Classes="secondary" Content="✕" Click="RemoveCustomAttributeNamedArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Button Classes="secondary" Content="Add Named Argument" Click="AddCustomAttributeNamedArgument_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- ============ Security Declarations tab ============ -->
+                <TabItem Header="Sec Decls" IsVisible="{Binding IsSecurityDeclarationsTabVisible}">
+                    <Grid RowDefinitions="Auto,*" Margin="8,6,8,8" RowSpacing="6">
+                        <Button Grid.Row="0" Classes="secondary" Content="Add Security Declaration" Click="AddDeclSecurity_Click" HorizontalAlignment="Left" MinHeight="26" Padding="10,3" />
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding DeclSecurities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
+                                            <StackPanel Spacing="5">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                                    <TextBlock Grid.Column="0" Text="Action" VerticalAlignment="Center" />
+                                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ActionItems}" SelectedIndex="{Binding ActionIndex, Mode=TwoWay}" />
+                                                    <Button Grid.Column="2" Classes="secondary" Content="Remove" Click="RemoveDeclSecurity_Click" MinHeight="26" Padding="8,2" />
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                                    <RadioButton GroupName="DeclSecMode" Content="Attributes" IsChecked="{Binding UseAttributes, Mode=TwoWay}" />
+                                                    <RadioButton GroupName="DeclSecMode" Content="XML (v1)" IsChecked="{Binding UseXml, Mode=TwoWay}" />
+                                                </StackPanel>
+                                                <StackPanel IsVisible="{Binding UseXml}" Spacing="3">
+                                                    <TextBlock Text="Permission set XML" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <TextBox Text="{Binding Xml, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
+                                                </StackPanel>
+                                                <StackPanel IsVisible="{Binding UseAttributes}" Spacing="4">
+                                                    <ItemsControl ItemsSource="{Binding SecurityAttributes}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="6,4" Margin="0,2">
+                                                                    <StackPanel Spacing="4">
+                                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                                            <TextBox Grid.Column="0" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.Security.Permissions.SecurityPermissionAttribute" />
+                                                                            <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveSecurityAttribute_Click" MinHeight="24" Padding="6,2" />
+                                                                        </Grid>
+                                                                        <ItemsControl ItemsSource="{Binding NamedArguments}">
+                                                                            <ItemsControl.ItemTemplate>
+                                                                                <DataTemplate>
+                                                                                    <Grid ColumnDefinitions="Auto,110,110,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                                        <CheckBox Grid.Column="0" Content="Field" IsChecked="{Binding IsField, Mode=TwoWay}" VerticalAlignment="Center" />
+                                                                                        <TextBox Grid.Column="1" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Name" />
+                                                                                        <TextBox Grid.Column="2" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.Boolean" />
+                                                                                        <TextBox Grid.Column="3" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="true" />
+                                                                                        <Button Grid.Column="4" Classes="secondary" Content="✕" Click="RemoveSecurityNamedArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                                    </Grid>
+                                                                                </DataTemplate>
+                                                                            </ItemsControl.ItemTemplate>
+                                                                        </ItemsControl>
+                                                                        <Button Classes="secondary" Content="Add Named Argument" Click="AddSecurityNamedArgument_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                                    </StackPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Button Classes="secondary" Content="Add Security Attribute" Click="AddSecurityAttribute_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- ============ Module Metadata / Cor20 / PE tabs ============ -->
+                <TabItem Header="Metadata" IsVisible="{Binding IsModuleSection}">
+                    <StackPanel Margin="10,10" Spacing="8">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="Runtime version" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Text="{Binding ModuleRuntimeVersionText, Mode=TwoWay}" PlaceholderText="v4.0.30319" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="Header version" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Text="{Binding ModuleTablesHeaderVersionText, Mode=TwoWay}" PlaceholderText="0x0200" />
+                        </Grid>
+                    </StackPanel>
+                </TabItem>
+                <TabItem Header="Cor20" IsVisible="{Binding IsModuleSection}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10,10" Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                <TextBlock Grid.Column="0" Text="Runtime version" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="1" Text="{Binding ModuleCor20RuntimeVersionText, Mode=TwoWay}" PlaceholderText="0x00020005" />
+                            </Grid>
+                            <GroupBox Header="Flags">
+                                <WrapPanel Orientation="Horizontal">
+                                    <CheckBox Content="ILOnly" IsChecked="{Binding ModuleILOnly, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    <CheckBox Content="ILLibrary" IsChecked="{Binding ModuleILLibrary, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    <CheckBox Content="32BitRequired" IsChecked="{Binding ModuleBit32Required, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    <CheckBox Content="32BitPreferred" IsChecked="{Binding ModuleBit32Preferred, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    <CheckBox Content="TrackDebugData" IsChecked="{Binding ModuleTrackDebugData, Mode=TwoWay}" Margin="0,2,14,2" />
+                                    <CheckBox Content="StrongNameSigned" IsChecked="{Binding ModuleStrongNameSigned, Mode=TwoWay}" Margin="0,2,14,2" />
+                                </WrapPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="PE" IsVisible="{Binding IsModuleSection}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10,10" Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                <TextBlock Grid.Column="0" Text="Machine" VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ModuleMachineItems}" SelectedIndex="{Binding ModuleMachineIndex, Mode=TwoWay}" />
+                            </Grid>
+                            <GroupBox Header="Characteristics">
+                                <WrapPanel Orientation="Horizontal">
+                                    <CheckBox Content="Relocs Stripped" IsChecked="{Binding ModuleRelocsStripped, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Executable Image" IsChecked="{Binding ModuleExecutableImage, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Line Nums Stripped" IsChecked="{Binding ModuleLineNumsStripped, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Local Syms Stripped" IsChecked="{Binding ModuleLocalSymsStripped, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Aggressive WS Trim" IsChecked="{Binding ModuleAggressiveWsTrim, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Large Address Aware" IsChecked="{Binding ModuleLargeAddressAware, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Reserved 0040h" IsChecked="{Binding ModuleCharacteristicsReserved1, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Bytes Reversed Lo" IsChecked="{Binding ModuleBytesReversedLo, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="32-Bit Machine" IsChecked="{Binding ModuleBit32Machine, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Debug Stripped" IsChecked="{Binding ModuleDebugStripped, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Removable Run From Swap" IsChecked="{Binding ModuleRemovableRunFromSwap, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Net Run From Swap" IsChecked="{Binding ModuleNetRunFromSwap, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="System" IsChecked="{Binding ModuleSystem, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Dll" IsChecked="{Binding ModuleDll, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Up System Only" IsChecked="{Binding ModuleUpSystemOnly, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Bytes Reversed Hi" IsChecked="{Binding ModuleBytesReversedHi, Mode=TwoWay}" Margin="0,2,12,2" />
+                                </WrapPanel>
+                            </GroupBox>
+                            <GroupBox Header="DllCharacteristics">
+                                <WrapPanel Orientation="Horizontal">
+                                    <CheckBox Content="Reserved1" IsChecked="{Binding ModuleDllCharacteristicsReserved1, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Reserved2" IsChecked="{Binding ModuleDllCharacteristicsReserved2, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Reserved3" IsChecked="{Binding ModuleDllCharacteristicsReserved3, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Reserved4" IsChecked="{Binding ModuleDllCharacteristicsReserved4, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Reserved5" IsChecked="{Binding ModuleDllCharacteristicsReserved5, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="High Entropy VA" IsChecked="{Binding ModuleHighEntropyVA, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Dynamic Base" IsChecked="{Binding ModuleDynamicBase, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Force Integrity" IsChecked="{Binding ModuleForceIntegrity, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="NX Compat" IsChecked="{Binding ModuleNxCompat, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="No Isolation" IsChecked="{Binding ModuleNoIsolation, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="No SEH" IsChecked="{Binding ModuleNoSeh, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="No Bind" IsChecked="{Binding ModuleNoBind, Mode=TwoWay}" Margin="0,2,12,12" />
+                                    <CheckBox Content="AppContainer" IsChecked="{Binding ModuleAppContainer, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="WDM Driver" IsChecked="{Binding ModuleWdmDriver, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Guard CF" IsChecked="{Binding ModuleGuardCf, Mode=TwoWay}" Margin="0,2,12,2" />
+                                    <CheckBox Content="Terminal Server Aware" IsChecked="{Binding ModuleTerminalServerAware, Mode=TwoWay}" Margin="0,2,12,2" />
+                                </WrapPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+
+            <Border Grid.Row="2" Padding="14,10" Background="{DynamicResource PanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0" x:Name="ErrorText" Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}"
+                               Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="link" Content="Reset" Click="Restore_Click" VerticalAlignment="Center" ToolTip.Tip="Restore the original option values" />
+                        <Button Classes="secondary" Content="Cancel" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
+                        <Button x:Name="OkButton" Classes="accent" Content="OK" MinWidth="88" IsDefault="True"
+                                IsEnabled="{Binding CanSave}" Click="Ok_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ==================== Compact duplicate dialog ==================== -->
+        <Grid IsVisible="{Binding IsDuplicateSection}" RowDefinitions="Auto,*,Auto">
+            <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="14,10"
+                    BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" />
+            </Border>
+            <StackPanel Grid.Row="1" Margin="14,10" Spacing="6">
+                <TextBlock Text="New name" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBox x:Name="DuplicateNameBox" Text="{Binding Name, Mode=TwoWay}" Classes.error="{Binding HasError}" PlaceholderText="Copy name" />
+                <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />
+            </StackPanel>
+            <Border Grid.Row="2" Padding="12,8" Background="{DynamicResource PanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                    <Button Classes="secondary" Content="Cancel" MinWidth="84" IsCancel="True" Click="Cancel_Click" />
+                    <Button x:Name="DuplicateOkButton" Classes="accent" Content="OK" MinWidth="84" IsDefault="True"
+                            IsEnabled="{Binding CanSave}" Click="Ok_Click" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ==================== Compact namespace dialog ==================== -->
+        <Grid IsVisible="{Binding IsNamespaceSection}" RowDefinitions="Auto,*,Auto">
+            <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="14,10"
+                    BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" />
+            </Border>
+            <StackPanel Grid.Row="1" Margin="14,10" Spacing="6">
+                <TextBlock Text="Namespace" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBox x:Name="NamespaceNameBox" Text="{Binding Name, Mode=TwoWay}" Classes.error="{Binding HasError}" PlaceholderText="Namespace (empty = global)" />
+                <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />
+            </StackPanel>
+            <Border Grid.Row="2" Padding="12,8" Background="{DynamicResource PanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                    <Button Classes="link" Content="Reset" Click="Restore_Click" VerticalAlignment="Center" ToolTip.Tip="Restore the original option values" />
+                    <Button Classes="secondary" Content="Cancel" MinWidth="84" IsCancel="True" Click="Cancel_Click" />
+                    <Button Classes="accent" Content="OK" MinWidth="84" IsDefault="True" IsEnabled="{Binding CanSave}" Click="Ok_Click" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

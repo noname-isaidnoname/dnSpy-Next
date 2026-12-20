@@ -1,0 +1,261 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DnSpy.App.ViewModels"
+        xmlns:controls="using:DnSpy.App.Controls"
+        x:Class="DnSpy.App.Views.EditCodeWindow"
+        x:DataType="vm:EditCodeWindowViewModel"
+        Title="{Binding Title}"
+        Width="1300" Height="730"
+        MinWidth="500" MinHeight="300"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Window.Styles>
+        <Style Selector="TextBlock.sev-error">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+        </Style>
+        <Style Selector="TextBlock.sev-warning">
+            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+        </Style>
+        <Style Selector="TextBlock.sev-info">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+        <Style Selector="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="24" />
+        </Style>
+        <Style Selector="ListBox#DiagnosticsList > ListBoxItem">
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="MinHeight" Value="24" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="32,*,42,24">
+        <!-- ================= Toolbar ================= -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto" Margin="10,0">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2" Padding="6,1" VerticalAlignment="Center">
+                        <TextBlock Text="C#" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                    </Border>
+                    <TextBlock Text="{Binding ModeDescription}" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button x:Name="UndoButton" Classes="toolbar" Content="Undo" Click="Undo_Click"
+                            ToolTip.Tip="Undo (Ctrl+Z)" />
+                    <Button x:Name="RedoButton" Classes="toolbar" Content="Redo" Click="Redo_Click"
+                            ToolTip.Tip="Redo (Ctrl+Y)" />
+                    <Border Classes="toolbar-separator" />
+                    <Button x:Name="RestoreButton" Classes="toolbar" Content="Restore original code" Click="Restore_Click"
+                            ToolTip.Tip="Restore the original source" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= Editor + Diagnostics ================= -->
+        <Grid Grid.Row="1" RowDefinitions="*,5,190">
+            <Border Grid.Row="0" Margin="8,8,8,0" Background="{DynamicResource CodeBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="2" ClipToBounds="True">
+                <Grid>
+                    <controls:EditableCodeView x:Name="Editor"
+                                               Language="CSharp"
+                                               Text="{Binding CodeText, Mode=TwoWay}"
+                                               FontSize="{Binding EditorFontSize}"
+                                               EditorFontFamily="{Binding EditorFontFamily}"
+                                               ShowLineNumbers="{Binding ShowLineNumbers}"
+                                               WordWrap="{Binding WordWrap}"
+                                               HighlightCurrentLine="{Binding HighlightCurrentLine}"
+                                               TabSize="{Binding TabSize}"
+                                               IndentationSize="{Binding IndentationSize}"
+                                               ConvertTabsToSpaces="{Binding ConvertTabsToSpaces}"
+                                               AllowScrollBelowDocument="{Binding AllowScrollBelowDocument}"
+                                               ShowSpaces="{Binding ShowSpaces}"
+                                               ShowTabs="{Binding ShowTabs}"
+                                               ShowEndOfLine="{Binding ShowEndOfLine}"
+                                               EnableHyperlinks="{Binding EnableHyperlinks}"
+                                               IsReadOnly="{Binding IsCompiling}" />
+                    <Border x:Name="DecompilingOverlay" IsVisible="{Binding IsLoading}"
+                            Background="{DynamicResource CodeBackgroundBrush}" Opacity="0.94">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                            <TextBlock Text="Decompiling" FontSize="14" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <ProgressBar IsIndeterminate="True" Width="190" Height="5" MinHeight="5"
+                                         Foreground="{DynamicResource AccentBrush}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Row="1" Height="5" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+                          Background="{DynamicResource BorderBrushX}" Margin="0,2,0,2" />
+
+            <Border Grid.Row="2" Background="{DynamicResource PanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,1">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <!-- Diagnostics header -->
+                    <Border Grid.Row="0" Height="32" Background="{DynamicResource PanelAltBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,0">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <RadioButton x:Name="AllFilterRadio" GroupName="DiagFilter"
+                                             Content="{Binding AllFilterLabel}"
+                                             IsChecked="{Binding FilterAll, Mode=TwoWay}" />
+                                <RadioButton x:Name="ErrorsFilterRadio" GroupName="DiagFilter"
+                                             Content="{Binding ErrorsFilterLabel}"
+                                             IsChecked="{Binding FilterErrors, Mode=TwoWay}" />
+                                <RadioButton x:Name="WarningsFilterRadio" GroupName="DiagFilter"
+                                             Content="{Binding WarningsFilterLabel}"
+                                             IsChecked="{Binding FilterWarnings, Mode=TwoWay}" />
+                                <TextBox x:Name="DiagnosticsFilterBox"
+                                         Width="190" MinHeight="24" Padding="6,2" FontSize="11.5"
+                                         Text="{Binding DiagnosticFilterText, Mode=TwoWay}"
+                                         PlaceholderText="Filter diagnostics (code, message, file)"
+                                         ToolTip.Tip="Filter diagnostics by code, description or file name" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <ProgressBar IsIndeterminate="True" Width="74" Height="4" MinHeight="4"
+                                             IsVisible="{Binding IsBusy}" VerticalAlignment="Center"
+                                             Foreground="{DynamicResource AccentBrush}" />
+                                <TextBlock Text="{Binding ElapsedText}" IsVisible="{Binding HasElapsedText}"
+                                           FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding SummaryText}" FontSize="11.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <Button x:Name="CopyAllButton" Classes="toolbar" Content="Copy all"
+                                        Click="CopyAll_Click" IsEnabled="{Binding HasAnyDiagnostics}"
+                                        ToolTip.Tip="Copy all diagnostics to the clipboard" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Column headers -->
+                    <Border Grid.Row="1" Background="{DynamicResource PanelBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="10,4">
+                        <Grid ColumnDefinitions="90,80,*,90,50">
+                            <TextBlock Grid.Column="0" Text="Severity" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="1" Text="Code" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="2" Text="Description" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="3" Text="File" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="4" Text="Line" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Diagnostics list / empty state -->
+                    <Grid Grid.Row="2">
+                        <ListBox x:Name="DiagnosticsList"
+                                 ItemsSource="{Binding Diagnostics}"
+                                 SelectedItem="{Binding SelectedDiagnostic, Mode=TwoWay}"
+                                 SelectionMode="Multiple"
+                                 SelectionChanged="DiagnosticsList_SelectionChanged"
+                                 DoubleTapped="DiagnosticsList_DoubleTapped"
+                                 KeyDown="DiagnosticsList_KeyDown"
+                                 Background="Transparent" BorderThickness="0" Padding="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DiagnosticItemViewModel">
+                                    <Grid ColumnDefinitions="90,80,*,90,50">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Glyph}"
+                                                       Classes.sev-error="{Binding IsError}"
+                                                       Classes.sev-warning="{Binding IsWarning}"
+                                                       Classes.sev-info="{Binding IsInfo}"
+                                                       FontSize="11" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding SeverityLabel}"
+                                                       Classes.sev-error="{Binding IsError}"
+                                                       Classes.sev-warning="{Binding IsWarning}"
+                                                       Classes.sev-info="{Binding IsInfo}"
+                                                       FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Id}" IsVisible="{Binding HasNoHelpUri}"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <Button Classes="link" Content="{Binding Id}" IsVisible="{Binding HasHelpUri}"
+                                                    Click="DiagnosticHelp_Click" HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center" Padding="0" MinHeight="0"
+                                                    ToolTip.Tip="{Binding HelpUri}" />
+                                        </Grid>
+                                        <TextBlock Grid.Column="2" Text="{Binding Message}" ToolTip.Tip="{Binding Message}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="3" Text="{Binding FileDisplay}" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="4" Text="{Binding Line}" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Text="{Binding EmptyStateText}" IsVisible="{Binding IsEmptyVisible}"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= Bottom bar ================= -->
+        <Border Grid.Row="2" Background="{DynamicResource PanelAltBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto" Margin="10,0">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <ComboBox x:Name="DocumentSelector" Width="200" VerticalAlignment="Center"
+                              ItemsSource="{Binding Documents}"
+                              SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
+                              IsEnabled="{Binding CanSwitchDocument}"
+                              ToolTip.Tip="Select the document to edit">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayName}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button x:Name="AddAssemblyReferenceButton" Classes="toolbar" Click="AddAssemblyReference_Click"
+                            ToolTip.Tip="Add Assembly Reference (Ctrl+O)" Padding="4" Width="28">
+                        <Image Source="avares://dnSpy/Assets/Icons/OpenFolder.16.16.png" Width="16" Height="16" />
+                    </Button>
+                    <Button x:Name="AddGacReferenceButton" Classes="toolbar" Click="AddGacReference_Click"
+                            ToolTip.Tip="Add Assembly Reference (GAC) (Ctrl+Shift+O)" Padding="4" Width="28">
+                        <Image Source="avares://dnSpy/Assets/Icons/Library.16.16.png" Width="16" Height="16" />
+                    </Button>
+                    <Button x:Name="AddSourceCodeButton" Classes="toolbar" Click="AddSourceCode_Click"
+                            ToolTip.Tip="Add Source Code (Ctrl+Shift+A)" Padding="4" Width="28">
+                        <Image Source="avares://dnSpy/Assets/Icons/Add.16.16.png" Width="16" Height="16" />
+                    </Button>
+                    <TextBlock Text="Compiling..." IsVisible="{Binding IsBusy}" FontSize="11"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="Ctrl+Enter / F6 compile · F4 next error · Shift+F4 previous" FontSize="11"
+                               Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                    <Button x:Name="CompileButton" Classes="accent" Content="Compile" MinWidth="88"
+                            Click="Compile_Click" IsEnabled="{Binding CanCompile}" />
+                    <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="88"
+                            Click="Cancel_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= Status bar ================= -->
+        <Border Grid.Row="3" Background="{DynamicResource StatusBarBackgroundBrush}">
+            <Grid ColumnDefinitions="*,Auto" Margin="10,0">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CaretText}" FontSize="11.5"
+                               Foreground="{DynamicResource StatusBarForegroundBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ModeShortText}" FontSize="11.5"
+                               Foreground="{DynamicResource StatusBarForegroundBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="11.5"
+                           Foreground="{DynamicResource StatusBarForegroundBrush}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" MaxWidth="640" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

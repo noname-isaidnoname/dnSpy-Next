@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DnSpy.App.Views.StringReferencesDialog"
+        Title="Find String References in Module"
+        Width="900" Height="560" MinWidth="620" MinHeight="360"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14">
+        <TextBlock Grid.Row="0" x:Name="HeaderText" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <Border Grid.Row="1" Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                BorderThickness="1" CornerRadius="3" Padding="10,8" Margin="0,0,0,8">
+            <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBox x:Name="QueryBox" Width="310" MinHeight="28" Padding="8,4" PlaceholderText="Search string literals, constants or attribute arguments…" KeyDown="QueryBox_KeyDown" />
+                    <Button x:Name="SearchButton" Classes="accent" Content="Search" MinWidth="80" MinHeight="28" Click="Search_Click" IsDefault="True" />
+                    <Button x:Name="RefreshButton" Classes="secondary" Content="Refresh" MinWidth="76" MinHeight="28" Click="Refresh_Click" ToolTip.Tip="Re-run the string reference scan" />
+                    <TextBlock x:Name="SummaryText" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <CheckBox x:Name="MatchCaseBox" Content="Match case" />
+                    <CheckBox x:Name="WholeWordBox" Content="Whole word" />
+                    <CheckBox x:Name="RegexBox" Content="Regular expression" />
+                    <CheckBox x:Name="FormattedBox" Content="Match formatted string" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource InputBorderBrush}"
+                BorderThickness="1" CornerRadius="3">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="8,5"
+                        BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="70,*,220,140" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0" Text="Kind" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="Literal" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="2" Text="Referrer" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="3" Text="Module" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Grid>
+                </Border>
+                <ListBox Grid.Row="1" x:Name="ResultsList" ItemsSource="{Binding Results}"
+                         SelectedItem="{Binding SelectedResult, Mode=TwoWay}"
+                         Background="Transparent" BorderThickness="0" Padding="0"
+                         DoubleTapped="ResultsList_DoubleTapped" KeyDown="ResultsList_KeyDown">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="70,*,220,140" ColumnSpacing="8" Margin="2,1">
+                                <TextBlock Grid.Column="0" Text="{Binding KindLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding LiteralDisplay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding LiteralDisplay}" />
+                                <TextBlock Grid.Column="2" Text="{Binding Referrer}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Referrer}" />
+                                <TextBlock Grid.Column="3" Text="{Binding ModuleName}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="OpenButton" Classes="accent" Content="Open Reference" MinWidth="118" Click="Open_Click" />
+            <Button x:Name="CloseButton" Classes="secondary" Content="Close" MinWidth="88" IsCancel="True" Click="Close_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

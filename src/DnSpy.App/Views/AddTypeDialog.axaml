@@ -1,0 +1,72 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DnSpy.App.ViewModels"
+        x:Class="DnSpy.App.Views.AddTypeDialog"
+        x:DataType="vm:AddTypeDialogViewModel"
+        Title="Add Type"
+        Width="450" Height="330" MinWidth="400" MinHeight="300"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid RowDefinitions="*,Auto" Margin="12,10,12,10">
+        <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Kind" VerticalAlignment="Center" Margin="0,4,10,4" />
+            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="KindCombo" HorizontalAlignment="Left" MinWidth="160"
+                      SelectedIndex="{Binding KindIndex, Mode=TwoWay}">
+                <ComboBoxItem Content="Class" />
+                <ComboBoxItem Content="Struct" />
+                <ComboBoxItem Content="Interface" />
+                <ComboBoxItem Content="Enum" />
+                <ComboBoxItem Content="Delegate" />
+            </ComboBox>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Name" VerticalAlignment="Center" Margin="0,4,10,4" />
+            <TextBox Grid.Row="1" Grid.Column="1" x:Name="NameBox"
+                     Text="{Binding Name, Mode=TwoWay}"
+                     PlaceholderText="New type name"
+                     Margin="0,4,0,4" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Namespace" VerticalAlignment="Center" Margin="0,4,10,4" />
+            <TextBox Grid.Row="2" Grid.Column="1" x:Name="NamespaceBox"
+                     Text="{Binding Namespace, Mode=TwoWay}"
+                     PlaceholderText="Namespace (empty for global)"
+                     Margin="0,4,0,4" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Accessibility" VerticalAlignment="Center" Margin="0,4,10,4" />
+            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="AccessibilityCombo" HorizontalAlignment="Left" MinWidth="160"
+                      SelectedIndex="{Binding AccessibilityIndex, Mode=TwoWay}">
+                <ComboBoxItem Content="Public" />
+                <ComboBoxItem Content="Internal" />
+                <ComboBoxItem Content="Protected" />
+                <ComboBoxItem Content="Protected Internal" />
+                <ComboBoxItem Content="Private" />
+            </ComboBox>
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Base type" VerticalAlignment="Center" Margin="0,4,10,4" />
+            <TextBox Grid.Row="4" Grid.Column="1" x:Name="BaseTypeBox"
+                     Text="{Binding BaseType, Mode=TwoWay}"
+                     IsEnabled="{Binding HasBaseType}"
+                     PlaceholderText="Optional base type or interface"
+                     Margin="0,4,0,4" />
+
+            <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="0,6,0,4">
+                <CheckBox Content="Sealed" IsChecked="{Binding IsSealed, Mode=TwoWay}" />
+                <CheckBox Content="Static" IsChecked="{Binding IsStatic, Mode=TwoWay}" />
+                <CheckBox Content="Abstract" IsChecked="{Binding IsAbstract, Mode=TwoWay}" />
+                <CheckBox Content="Partial" IsChecked="{Binding IsPartial, Mode=TwoWay}" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" x:Name="ValidationText"
+                       Text="{Binding ValidationError}"
+                       IsVisible="{Binding HasError}"
+                       Foreground="{DynamicResource ErrorBrush}"
+                       FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,6,0,0" />
+        </Grid>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+            <Button x:Name="OkButton" Classes="accent" Content="OK" MinWidth="88"
+                    IsEnabled="{Binding CanConfirm}" Click="Ok_Click" />
+            <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="88" Click="Cancel_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

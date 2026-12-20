@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DnSpy.App.Views.IlTokenPickerDialog"
+        Title="Choose Metadata Token"
+        Width="720" Height="500"
+        MinWidth="520" MinHeight="360"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="14,10"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <StackPanel Spacing="2">
+                <TextBlock x:Name="HeadingText" Text="Choose a metadata token" FontSize="14" FontWeight="SemiBold" />
+                <TextBlock x:Name="SubtitleText" Text="Filter by token, kind or member name."
+                           FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+        </Border>
+        <TextBox Grid.Row="1" x:Name="FilterBox" Margin="12,6" Text="{Binding FilterText, Mode=TwoWay}"
+                 PlaceholderText="Filter (0x06000001, name, kind)…" />
+        <Border Grid.Row="2" Margin="12,0,12,8" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="2">
+            <ListBox x:Name="ItemsList" ItemsSource="{Binding FilteredItems}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                     DoubleTapped="ItemsList_DoubleTapped" Background="Transparent" BorderThickness="0" Padding="0"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="110,90,*" ColumnSpacing="8" Margin="4,2">
+                            <TextBlock Grid.Column="0" Text="{Binding TokenText}" FontFamily="Cascadia Mono, DejaVu Sans Mono, monospace"
+                                       FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="11.5" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="2" Text="{Binding Display}" FontSize="12" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Display}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+        <Border Grid.Row="3" Padding="12,8" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="StatusText" Grid.Column="0" VerticalAlignment="Center" FontSize="11.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="secondary" Content="Cancel" MinWidth="86" IsCancel="True" Click="Cancel_Click" />
+                    <Button x:Name="OkButton" Classes="accent" Content="OK" MinWidth="86" IsDefault="True" Click="Ok_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

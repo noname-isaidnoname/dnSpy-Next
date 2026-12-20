@@ -1,0 +1,2624 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using DnSpy.Extensions;
+
+namespace DnSpy.Extension.Debugger;
+
+/// <summary>
+/// Interactive debugger backed by Samsung netcoredbg over the Debug Adapter Protocol (stdio,
+/// Content-Length framed JSON). Supports launch/attach, breakpoints, stepping, threads, stack
+/// frames, scopes, variables, expression evaluation and variable modification.
+/// </summary>
+public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapModuleDebuggerService
+{
+	private static readonly Regex TraceExpressionRegex = new(@"\{([^{}]+)\}", RegexOptions.Compiled);
+	private const string StateRunning = "Running";
+	private const string StateStopped = "Stopped";
+	private const string StateExited = "Exited";
+	private const string StateLaunching = "Launching";
+
+	private static readonly TimeSpan InitializeTimeout = TimeSpan.FromSeconds(15);
+	private static readonly TimeSpan LaunchTimeout = TimeSpan.FromSeconds(30);
+	private static readonly TimeSpan ConfigurationDoneTimeout = TimeSpan.FromSeconds(30);
+	private static readonly TimeSpan DefaultRequestTimeout = TimeSpan.FromSeconds(15);
+	private static readonly TimeSpan ControlRequestTimeout = TimeSpan.FromSeconds(5);
+	private static readonly TimeSpan TerminateRequestTimeout = TimeSpan.FromSeconds(2);
+
+	private readonly object _gate = new();
+	private readonly SemaphoreSlim _operationLock = new(1, 1);
+	private readonly BlockingCollection<Action> _eventQueue = new();
+	private readonly Task _eventPump;
+	private readonly Dictionary<string, List<DapBreakpointSpec>> _pendingBreakpoints = new(StringComparer.Ordinal);
+	private readonly Dictionary<int, DebugBreakpointInfo> _breakpointsById = new();
+	private readonly Dictionary<int, DapBreakpointSpec> _breakpointSpecsById = new();
+	private readonly Dictionary<string, int> _hitCounts = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, string> _whenChangedValues = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, string> _moduleNames = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, DebuggerModuleInfo> _modules = new(StringComparer.Ordinal);
+	private DapExceptionSettings? _pendingExceptionSettings;
+	private DebuggerAdapterCapabilities _adapterCapabilities = new();
+
+	private DapClient? _client;
+	private bool _sessionConfigured;
+	private bool _sessionIsAttach;
+	private DebugSessionInfo? _currentSession;
+	private bool _isStopped;
+	private int _lastStoppedThreadId;
+	private int _lastKnownThreadId;
+	private int _stopEpoch;
+	private int _debuggeePid;
+	private bool _terminatedRaised;
+	private TaskCompletionSource _initializedEventTcs = NewSignal();
+	private TaskCompletionSource<int> _processEventTcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+	private Task _cleanupTask = Task.CompletedTask;
+	private volatile bool _disposed;
+
+	public DapDebuggerService()
+	{
+		_eventPump = Task.Run(EventPumpLoop);
+	}
+
+	public event EventHandler<DebugStopEvent>? Stopped;
+	public event EventHandler? Continued;
+	public event EventHandler<string>? OutputReceived;
+	public event EventHandler<DebugOutputEvent>? OutputEntryReceived;
+	public event EventHandler<DebugSessionInfo>? SessionChanged;
+	public event EventHandler? Terminated;
+	public event EventHandler? ModulesChanged;
+
+	public IReadOnlyList<DebuggerModuleInfo> Modules
+	{
+		get
+		{
+			lock (_gate)
+				return _modules.Values.ToList();
+		}
+	}
+
+	public DebugSessionInfo? CurrentSession
+	{
+		get
+		{
+			lock (_gate)
+				return _currentSession;
+		}
+	}
+
+	public DebuggerAdapterCapabilities AdapterCapabilities
+	{
+		get
+		{
+			lock (_gate)
+				return _adapterCapabilities;
+		}
+	}
+
+	public bool IsStopped
+	{
+		get
+		{
+			lock (_gate)
+				return _isStopped;
+		}
+	}
+
+	// ---------------------------------------------------------------------
+	// Path discovery
+	// ---------------------------------------------------------------------
+
+	public string? FindNetCoreDbgPath()
+	{
+		string? fromEnvironment = Environment.GetEnvironmentVariable("NETCOREDBG_PATH");
+		if (!string.IsNullOrWhiteSpace(fromEnvironment))
+		{
+			string? resolved = TryResolveExecutable(fromEnvironment);
+			if (resolved is not null)
+				return resolved;
+		}
+
+		foreach (var baseDirectory in EnumerateSearchRoots())
+		{
+			string? resolved = TryResolveExecutable(Path.Combine(baseDirectory, "tools", "netcoredbg", "netcoredbg"));
+			if (resolved is not null)
+				return resolved;
+			resolved = TryResolveExecutable(Path.Combine(baseDirectory, "tools", "netcoredbg"));
+			if (resolved is not null)
+				return resolved;
+		}
+
+		return null;
+	}
+
+	private static IEnumerable<string> EnumerateSearchRoots()
+	{
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		var startingDirectories = new List<string>();
+		try
+		{
+			startingDirectories.Add(AppContext.BaseDirectory);
+		}
+		catch
+		{
+		}
+		try
+		{
+			startingDirectories.Add(Environment.CurrentDirectory);
+		}
+		catch
+		{
+		}
+
+		foreach (var start in startingDirectories)
+		{
+			if (string.IsNullOrWhiteSpace(start))
+				continue;
+			string? directory;
+			try
+			{
+				directory = Path.GetFullPath(start);
+			}
+			catch
+			{
+				continue;
+			}
+			while (!string.IsNullOrEmpty(directory))
+			{
+				if (seen.Add(directory))
+					yield return directory;
+				string? parent = null;
+				try
+				{
+					parent = Path.GetDirectoryName(directory);
+				}
+				catch
+				{
+				}
+				if (string.IsNullOrEmpty(parent) || string.Equals(parent, directory, StringComparison.Ordinal))
+					break;
+				directory = parent;
+			}
+		}
+	}
+
+	private static string? TryResolveExecutable(string? path)
+	{
+		if (string.IsNullOrWhiteSpace(path))
+			return null;
+		string fullPath;
+		try
+		{
+			fullPath = Path.GetFullPath(path.Trim());
+		}
+		catch
+		{
+			return null;
+		}
+
+		try
+		{
+			if (Directory.Exists(fullPath))
+				fullPath = Path.Combine(fullPath, "netcoredbg");
+		}
+		catch
+		{
+			return null;
+		}
+
+		if (!File.Exists(fullPath))
+			return null;
+
+		if (!OperatingSystem.IsWindows())
+		{
+			try
+			{
+				const UnixFileMode executeBits = UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
+				var mode = File.GetUnixFileMode(fullPath);
+				if ((mode & executeBits) == 0)
+				{
+					File.SetUnixFileMode(fullPath, mode | executeBits);
+					mode = File.GetUnixFileMode(fullPath);
+				}
+				if ((mode & executeBits) == 0)
+					return null;
+			}
+			catch
+			{
+				// If the mode cannot be inspected or changed, still try running the file if it exists.
+			}
+		}
+
+		return fullPath;
+	}
+
+	// ---------------------------------------------------------------------
+	// Launch / attach
+	// ---------------------------------------------------------------------
+
+	public Task<DebugSessionInfo> LaunchAsync(
+		string programPath,
+		string? arguments = null,
+		string? workingDirectory = null,
+		bool stopAtEntry = false,
+		CancellationToken cancellationToken = default) =>
+		LaunchAsync(
+			new DapLaunchRequest(programPath, arguments, workingDirectory, null, stopAtEntry),
+			cancellationToken);
+
+	public async Task<DebugSessionInfo> LaunchAsync(
+		DapLaunchRequest request,
+		CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		ArgumentNullException.ThrowIfNull(request);
+		string programPath = request.ProgramPath;
+		if (string.IsNullOrWhiteSpace(programPath))
+			throw new ArgumentException("A program path is required to launch the debugger.", nameof(request));
+
+		string fullProgramPath;
+		try
+		{
+			fullProgramPath = Path.GetFullPath(programPath);
+		}
+		catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+		{
+			throw new ArgumentException($"Invalid program path '{programPath}': {ex.Message}", nameof(request), ex);
+		}
+		if (Directory.Exists(fullProgramPath))
+			throw new FileNotFoundException($"The path '{programPath}' is a directory, not a program.", programPath);
+		if (!File.Exists(fullProgramPath))
+			throw new FileNotFoundException($"Program not found: '{programPath}'.", programPath);
+
+		var launchEnvironment = new Dictionary<string, string>(StringComparer.Ordinal);
+		if (request.EnvironmentVariables is not null)
+		{
+			foreach (var pair in request.EnvironmentVariables)
+			{
+				if (string.IsNullOrWhiteSpace(pair.Key))
+					throw new ArgumentException("Environment variable names cannot be empty.", nameof(request));
+				if (pair.Key.Contains('=', StringComparison.Ordinal))
+					throw new ArgumentException($"Environment variable name '{pair.Key}' cannot contain '='.", nameof(request));
+				launchEnvironment[pair.Key] = pair.Value ?? string.Empty;
+			}
+		}
+
+		string? netCoreDbgPath = FindNetCoreDbgPath();
+		if (netCoreDbgPath is null)
+			throw new InvalidOperationException(
+				"netcoredbg was not found. Set the NETCOREDBG_PATH environment variable or place the netcoredbg build under tools/netcoredbg/.");
+
+		string? workingDirectory = request.WorkingDirectory;
+		string resolvedWorkingDirectory;
+		if (!string.IsNullOrWhiteSpace(workingDirectory))
+		{
+			try
+			{
+				resolvedWorkingDirectory = Path.GetFullPath(workingDirectory);
+			}
+			catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+			{
+				throw new ArgumentException($"Invalid working directory '{workingDirectory}': {ex.Message}", nameof(request), ex);
+			}
+			if (!Directory.Exists(resolvedWorkingDirectory))
+				throw new DirectoryNotFoundException($"Working directory not found: '{resolvedWorkingDirectory}'.");
+		}
+		else
+		{
+			resolvedWorkingDirectory = Path.GetDirectoryName(fullProgramPath) ?? Environment.CurrentDirectory;
+		}
+
+		string? arguments = request.Arguments;
+		string[] argumentArray = string.IsNullOrWhiteSpace(arguments)
+			? Array.Empty<string>()
+			: CommandLineSplitter.Split(arguments).ToArray();
+
+		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			await CleanupPreviousSessionAsync(terminateDebuggee: true).ConfigureAwait(false);
+
+			var client = new DapClient(netCoreDbgPath, new[] { "--interpreter=vscode" });
+			var processTcs = ResetForNewSession(client, fullProgramPath, initialPid: 0, isAttach: false);
+			try
+			{
+				await InitializeClientAsync(client, cancellationToken).ConfigureAwait(false);
+				await ApplyPendingBreakpointsAsync(client, cancellationToken).ConfigureAwait(false);
+				await ApplyPendingExceptionBreakpointsAsync(client, cancellationToken).ConfigureAwait(false);
+
+				var launchArguments = new Dictionary<string, object?>
+				{
+					["program"] = fullProgramPath,
+					["args"] = argumentArray,
+					["cwd"] = resolvedWorkingDirectory,
+					["stopAtEntry"] = request.EffectiveStopAtEntry,
+					["justMyCode"] = request.JustMyCode,
+					// netcoredbg requires the "env" key to be present on launch; omitting it crashes the adapter.
+					// Non-empty user environment variables replace the default empty dictionary.
+					["env"] = launchEnvironment,
+				};
+				var launchResponse = await client.SendRequestAsync("launch", launchArguments, LaunchTimeout, cancellationToken).ConfigureAwait(false);
+				if (!launchResponse.Success)
+					throw new InvalidOperationException($"netcoredbg failed to launch '{fullProgramPath}': {launchResponse.Message ?? "unknown error"}");
+
+				var configurationResponse = await client.SendRequestAsync(
+					"configurationDone",
+					new Dictionary<string, object?>(),
+					ConfigurationDoneTimeout,
+					cancellationToken).ConfigureAwait(false);
+				if (!configurationResponse.Success)
+					throw new InvalidOperationException($"netcoredbg rejected 'configurationDone': {configurationResponse.Message ?? "unknown error"}");
+
+				int processId = 0;
+				try
+				{
+					processId = await processTcs.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken).ConfigureAwait(false);
+				}
+				catch (TimeoutException)
+				{
+					lock (_gate)
+						processId = _debuggeePid;
+				}
+
+				DebugSessionInfo info;
+				lock (_gate)
+				{
+					bool clientStillCurrent = ReferenceEquals(_client, client);
+					if (!clientStillCurrent && _client is not null)
+						throw new InvalidOperationException("The debug session was terminated while launching.");
+					// The debuggee may have already run to completion (and the adapter been auto-cleaned)
+					// before configurationDone returned; keep the Exited session state in that case.
+					_sessionConfigured = clientStillCurrent;
+					if (processId > 0)
+						_debuggeePid = clientStillCurrent ? processId : 0;
+					var session = _currentSession ?? new DebugSessionInfo(
+						Guid.NewGuid().ToString("N"), processId, fullProgramPath, StateRunning, DateTimeOffset.UtcNow);
+					string state = session.State == StateExited
+						? StateExited
+						: (_isStopped ? StateStopped : StateRunning);
+					session = session with { ProcessId = processId, FilePath = fullProgramPath, State = state };
+					_currentSession = session;
+					info = session;
+				}
+				if (info.State != StateExited)
+					RaiseSessionChanged(info);
+				return info;
+			}
+			catch
+			{
+				await DiscardFailedLaunchAsync(client, netCoreDbgPath).ConfigureAwait(false);
+				throw;
+			}
+		}
+		finally
+		{
+			_operationLock.Release();
+		}
+	}
+
+	public async Task<DebugSessionInfo> AttachAsync(int processId, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (processId <= 0)
+			throw new ArgumentOutOfRangeException(nameof(processId), "A positive process id is required to attach.");
+
+		string targetPath = $"process:{processId}";
+		try
+		{
+			using var process = Process.GetProcessById(processId);
+			string? mainModule = null;
+			try
+			{
+				mainModule = process.MainModule?.FileName;
+			}
+			catch
+			{
+			}
+			if (!string.IsNullOrWhiteSpace(mainModule))
+				targetPath = mainModule;
+		}
+		catch (ArgumentException ex)
+		{
+			throw new InvalidOperationException($"Process {processId} was not found and cannot be attached.", ex);
+		}
+
+		string? netCoreDbgPath = FindNetCoreDbgPath();
+		if (netCoreDbgPath is null)
+			throw new InvalidOperationException(
+				"netcoredbg was not found. Set the NETCOREDBG_PATH environment variable or place the netcoredbg build under tools/netcoredbg/.");
+
+		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			await CleanupPreviousSessionAsync(terminateDebuggee: true).ConfigureAwait(false);
+
+			var client = new DapClient(netCoreDbgPath, new[] { "--interpreter=vscode" });
+			ResetForNewSession(client, targetPath, initialPid: processId, isAttach: true);
+			try
+			{
+				await InitializeClientAsync(client, cancellationToken).ConfigureAwait(false);
+				await ApplyPendingBreakpointsAsync(client, cancellationToken).ConfigureAwait(false);
+				await ApplyPendingExceptionBreakpointsAsync(client, cancellationToken).ConfigureAwait(false);
+
+				var attachArguments = new Dictionary<string, object?>
+				{
+					["processId"] = processId,
+					["justMyCode"] = false,
+				};
+				var attachResponse = await client.SendRequestAsync("attach", attachArguments, LaunchTimeout, cancellationToken).ConfigureAwait(false);
+				if (!attachResponse.Success)
+					throw new InvalidOperationException($"netcoredbg failed to attach to process {processId}: {attachResponse.Message ?? "unknown error"}");
+
+				var configurationResponse = await client.SendRequestAsync(
+					"configurationDone",
+					new Dictionary<string, object?>(),
+					ConfigurationDoneTimeout,
+					cancellationToken).ConfigureAwait(false);
+				if (!configurationResponse.Success)
+					throw new InvalidOperationException($"netcoredbg rejected 'configurationDone' for attach: {configurationResponse.Message ?? "unknown error"}");
+
+				DebugSessionInfo info;
+				lock (_gate)
+				{
+					bool clientStillCurrent = ReferenceEquals(_client, client);
+					if (!clientStillCurrent && _client is not null)
+						throw new InvalidOperationException("The debug session was terminated while attaching.");
+					_sessionConfigured = clientStillCurrent;
+					_debuggeePid = clientStillCurrent ? processId : 0;
+					var session = _currentSession ?? new DebugSessionInfo(
+						Guid.NewGuid().ToString("N"), processId, targetPath, StateRunning, DateTimeOffset.UtcNow);
+					string state = session.State == StateExited
+						? StateExited
+						: (_isStopped ? StateStopped : StateRunning);
+					session = session with { ProcessId = processId, FilePath = targetPath, State = state };
+					_currentSession = session;
+					info = session;
+				}
+				if (info.State != StateExited)
+					RaiseSessionChanged(info);
+				return info;
+			}
+			catch
+			{
+				await DiscardFailedLaunchAsync(client, netCoreDbgPath).ConfigureAwait(false);
+				throw;
+			}
+		}
+		finally
+		{
+			_operationLock.Release();
+		}
+	}
+
+	private TaskCompletionSource<int> ResetForNewSession(DapClient client, string targetPath, int initialPid, bool isAttach)
+	{
+		client.EventReceived += (name, body) => OnDapEvent(client, name, body);
+		client.Exited += code => OnClientExited(client, code);
+		var processTcs = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+		lock (_gate)
+		{
+			_client = client;
+			_sessionConfigured = false;
+			_sessionIsAttach = isAttach;
+			_currentSession = new DebugSessionInfo(
+				Guid.NewGuid().ToString("N"),
+				initialPid,
+				targetPath,
+				initialPid > 0 ? StateRunning : StateLaunching,
+				DateTimeOffset.UtcNow);
+			_isStopped = false;
+			_lastStoppedThreadId = 0;
+			_lastKnownThreadId = initialPid;
+			_stopEpoch = 0;
+			_debuggeePid = initialPid;
+			_terminatedRaised = false;
+			_initializedEventTcs = NewSignal();
+			_processEventTcs = processTcs;
+			_moduleNames.Clear();
+			_modules.Clear();
+			_breakpointsById.Clear();
+			_breakpointSpecsById.Clear();
+			_hitCounts.Clear();
+			_whenChangedValues.Clear();
+			_adapterCapabilities = new DebuggerAdapterCapabilities();
+		}
+		RaiseModulesChanged();
+		return processTcs;
+	}
+
+	private async Task InitializeClientAsync(DapClient client, CancellationToken cancellationToken)
+	{
+		TaskCompletionSource initializedTcs;
+		lock (_gate)
+			initializedTcs = _initializedEventTcs;
+
+		var initializeArguments = new Dictionary<string, object?>
+		{
+			["clientID"] = "dnspy-next",
+			["clientName"] = "dnSpy Next",
+			["adapterID"] = "coreclr",
+			["locale"] = "en-US",
+			["linesStartAt1"] = true,
+			["columnsStartAt1"] = true,
+			["pathFormat"] = "path",
+			["supportsRunInTerminalRequest"] = false,
+			["supportsVariableType"] = true,
+			["supportsMemoryReferences"] = false,
+			["supportsVariablePaging"] = false,
+			["supportsProgressReporting"] = false,
+			["supportsInvalidatedEvent"] = false,
+		};
+		var response = await client.SendRequestAsync("initialize", initializeArguments, InitializeTimeout, cancellationToken).ConfigureAwait(false);
+		if (!response.Success)
+			throw new InvalidOperationException($"netcoredbg rejected 'initialize': {response.Message ?? "unknown error"}");
+		UpdateCapabilities(response.Body);
+
+		try
+		{
+			await initializedTcs.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken).ConfigureAwait(false);
+		}
+		catch (TimeoutException)
+		{
+			// The adapter answered initialize; if it does not emit initialized, continue anyway.
+		}
+	}
+
+	private async Task ApplyPendingBreakpointsAsync(DapClient client, CancellationToken cancellationToken)
+	{
+		List<(string FilePath, List<DapBreakpointSpec> Specs)> pending;
+		lock (_gate)
+		{
+			pending = _pendingBreakpoints
+				.Select(pair => (pair.Key, new List<DapBreakpointSpec>(pair.Value)))
+				.ToList();
+		}
+
+		foreach (var entry in pending)
+		{
+			var enabled = entry.Specs.Where(s => s.Enabled).ToList();
+			if (enabled.Count == 0)
+				continue;
+			try
+			{
+				var response = await client.SendRequestAsync(
+					"setBreakpoints",
+					BuildSetBreakpointsArguments(entry.FilePath, entry.Specs),
+					DefaultRequestTimeout,
+					cancellationToken).ConfigureAwait(false);
+				if (!response.Success)
+					continue;
+				var parsed = ParseBreakpoints(response.Body, entry.FilePath, enabled.Select(s => s.Line).ToList());
+				lock (_gate)
+				{
+					for (int i = 0; i < parsed.Count; i++)
+					{
+						var breakpoint = parsed[i];
+						if (breakpoint.Id > 0)
+						{
+							_breakpointsById[breakpoint.Id] = breakpoint;
+							if (i < enabled.Count)
+								_breakpointSpecsById[breakpoint.Id] = enabled[i];
+						}
+					}
+				}
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch
+			{
+				// Breakpoint configuration is best-effort before launch; a bad line must not abort debugging.
+			}
+		}
+	}
+
+	private async Task ApplyPendingExceptionBreakpointsAsync(DapClient client, CancellationToken cancellationToken)
+	{
+		DapExceptionSettings? settings;
+		lock (_gate)
+			settings = _pendingExceptionSettings;
+		if (settings is null)
+			return;
+		try
+		{
+			var response = await client.SendRequestAsync(
+				"setExceptionBreakpoints",
+				BuildSetExceptionBreakpointsArguments(settings),
+				DefaultRequestTimeout,
+				cancellationToken).ConfigureAwait(false);
+			if (!response.Success)
+				EmitOutput($"Exception breakpoint configuration failed: {response.Message ?? "unknown error"}\n", DebugOutputCategory.Debugger);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch
+		{
+			// Exception breakpoint configuration is best-effort before launch.
+		}
+	}
+
+	private static Dictionary<string, object?> BuildSetBreakpointsArguments(string fullPath, IReadOnlyList<DapBreakpointSpec> specs)
+	{
+		var breakpoints = new List<Dictionary<string, object?>>();
+		foreach (var spec in specs)
+		{
+			if (!spec.Enabled)
+				continue;
+			var item = new Dictionary<string, object?> { ["line"] = spec.Line };
+			// "When changed" conditions are evaluated client-side against the previous hit value
+			// (netcoredbg only understands "Is true" boolean conditions).
+			if (!string.IsNullOrWhiteSpace(spec.Condition) && spec.ConditionKind == DapBreakpointConditionKind.IsTrue)
+				item["condition"] = spec.Condition!;
+			if (!string.IsNullOrWhiteSpace(spec.HitCondition))
+				item["hitCondition"] = spec.HitCondition!;
+			// A "break + log" tracepoint (Continue execution unchecked) must stop, so it is formatted
+			// client-side and not sent as a DAP logMessage (DAP logpoints always continue).
+			if (!string.IsNullOrWhiteSpace(spec.LogMessage) && spec.ContinueOnHit)
+				item["logMessage"] = spec.LogMessage!;
+			breakpoints.Add(item);
+		}
+		return new Dictionary<string, object?>
+		{
+			["source"] = new Dictionary<string, object?>
+			{
+				["path"] = fullPath,
+				["name"] = Path.GetFileName(fullPath),
+			},
+			["breakpoints"] = breakpoints,
+			["sourceModified"] = false,
+		};
+	}
+
+	private static Dictionary<string, object?> BuildSetExceptionBreakpointsArguments(DapExceptionSettings settings)
+	{
+		var args = new Dictionary<string, object?>
+		{
+			["filters"] = (settings.Filters ?? Array.Empty<string>())
+				.Where(f => !string.IsNullOrWhiteSpace(f))
+				.Distinct(StringComparer.Ordinal)
+				.ToList(),
+		};
+		if (settings.FilterOptions is { Count: > 0 })
+		{
+			var options = new List<Dictionary<string, object?>>();
+			foreach (var option in settings.FilterOptions)
+			{
+				if (option is null || string.IsNullOrWhiteSpace(option.FilterId))
+					continue;
+				var item = new Dictionary<string, object?> { ["filterId"] = option.FilterId };
+				if (!string.IsNullOrWhiteSpace(option.Condition))
+					item["condition"] = option.Condition!;
+				options.Add(item);
+			}
+			if (options.Count > 0)
+				args["filterOptions"] = options;
+		}
+		return args;
+	}
+
+	private async Task CleanupPreviousSessionAsync(bool terminateDebuggee)
+	{
+		DapClient? client;
+		int debuggeePid;
+		bool sessionActive;
+		Task cleanupTask;
+		lock (_gate)
+		{
+			client = _client;
+			debuggeePid = _debuggeePid;
+			sessionActive = _sessionConfigured && _currentSession is not null && _currentSession.State != StateExited;
+			if (ReferenceEquals(_client, client))
+			{
+				_client = null;
+				_sessionConfigured = false;
+			}
+			cleanupTask = _cleanupTask;
+		}
+
+		try
+		{
+			await cleanupTask.ConfigureAwait(false);
+		}
+		catch
+		{
+		}
+
+		if (client is not null)
+			await TerminateClientAsync(client, sessionActive).ConfigureAwait(false);
+		if (terminateDebuggee)
+			TryKillProcessTree(debuggeePid);
+
+		lock (_gate)
+		{
+			_isStopped = false;
+			_lastStoppedThreadId = 0;
+			_debuggeePid = 0;
+		}
+	}
+
+	private async Task DiscardFailedLaunchAsync(DapClient client, string netCoreDbgPath)
+	{
+		int debuggeePid = 0;
+		lock (_gate)
+		{
+			if (ReferenceEquals(_client, client))
+			{
+				_client = null;
+				_sessionConfigured = false;
+				debuggeePid = _debuggeePid;
+			}
+		}
+		try
+		{
+			client.Dispose();
+		}
+		catch
+		{
+		}
+		if (debuggeePid > 0)
+			TryKillProcessTree(debuggeePid);
+		lock (_gate)
+		{
+			_currentSession = null;
+			_isStopped = false;
+			_lastStoppedThreadId = 0;
+			_debuggeePid = 0;
+			_moduleNames.Clear();
+			_modules.Clear();
+			_breakpointsById.Clear();
+			_breakpointSpecsById.Clear();
+			_whenChangedValues.Clear();
+		}
+		RaiseModulesChanged();
+		await Task.CompletedTask.ConfigureAwait(false);
+	}
+
+	// ---------------------------------------------------------------------
+	// Breakpoints
+	// ---------------------------------------------------------------------
+
+	public Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointsAsync(
+		string filePath,
+		IReadOnlyList<int> lines,
+		CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(lines);
+		var specs = lines.Select(line => new DapBreakpointSpec(line)).ToList();
+		return SetBreakpointSpecsAsync(filePath, specs, cancellationToken);
+	}
+
+	public async Task<IReadOnlyList<DebugBreakpointInfo>> SetBreakpointSpecsAsync(
+		string filePath,
+		IReadOnlyList<DapBreakpointSpec> breakpoints,
+		CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (string.IsNullOrWhiteSpace(filePath))
+			throw new ArgumentException("A source file path is required to set breakpoints.", nameof(filePath));
+		ArgumentNullException.ThrowIfNull(breakpoints);
+
+		string fullPath;
+		try
+		{
+			fullPath = Path.GetFullPath(filePath);
+		}
+		catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+		{
+			throw new ArgumentException($"Invalid source file path '{filePath}': {ex.Message}", nameof(filePath), ex);
+		}
+
+		var normalized = new List<DapBreakpointSpec>(breakpoints.Count);
+		var seenLines = new HashSet<int>();
+		foreach (var spec in breakpoints)
+		{
+			if (spec is null)
+				throw new ArgumentException("Breakpoint entries cannot be null.", nameof(breakpoints));
+			if (spec.Line <= 0)
+				throw new ArgumentException($"Invalid breakpoint line '{spec.Line}'. Line numbers must be positive.", nameof(breakpoints));
+			if (!seenLines.Add(spec.Line))
+				throw new ArgumentException($"Duplicate breakpoint line {spec.Line}.", nameof(breakpoints));
+			normalized.Add(spec with
+			{
+				Condition = string.IsNullOrWhiteSpace(spec.Condition) ? null : spec.Condition,
+				HitCondition = string.IsNullOrWhiteSpace(spec.HitCondition) ? null : spec.HitCondition.Trim(),
+				LogMessage = string.IsNullOrWhiteSpace(spec.LogMessage) ? null : spec.LogMessage,
+			});
+		}
+
+		lock (_gate)
+		{
+			_pendingBreakpoints[fullPath] = new List<DapBreakpointSpec>(normalized);
+			ClearHitCountsForFileLocked(fullPath);
+			ClearWhenChangedForFileLocked(fullPath);
+		}
+
+		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			DapClient? client = null;
+			bool liveSession;
+			lock (_gate)
+			{
+				liveSession = _sessionConfigured &&
+					_currentSession is not null &&
+					_currentSession.State != StateExited &&
+					_client is not null &&
+					!_client.HasExited;
+				if (liveSession)
+					client = _client;
+			}
+
+			var enabled = normalized.Where(spec => spec.Enabled).ToList();
+			if (!liveSession || client is null)
+			{
+				// No runtime yet: keep the breakpoints buffered; LaunchAsync/AttachAsync applies them
+				// before starting the debuggee. Report plausible source lines as verified so the UI can
+				// show them immediately; once the module loads the adapter's real verification replaces this.
+				bool sourceExists = File.Exists(fullPath);
+				int sourceLineCount = 0;
+				if (sourceExists)
+				{
+					try
+					{
+						sourceLineCount = File.ReadLines(fullPath).Count();
+					}
+					catch
+					{
+						sourceLineCount = 0;
+					}
+				}
+				var buffered = new List<DebugBreakpointInfo>(enabled.Count);
+				foreach (var spec in enabled)
+				{
+					bool verified = sourceExists && spec.Line >= 1 && (sourceLineCount == 0 || spec.Line <= sourceLineCount);
+					string? message = verified ? null : "The source file was not found or the line is invalid.";
+					buffered.Add(new DebugBreakpointInfo(0, fullPath, spec.Line, verified, message));
+				}
+				return buffered;
+			}
+
+			var response = await client.SendRequestAsync(
+				"setBreakpoints",
+				BuildSetBreakpointsArguments(fullPath, normalized),
+				DefaultRequestTimeout,
+				cancellationToken).ConfigureAwait(false);
+			if (!response.Success)
+				throw new InvalidOperationException($"DAP 'setBreakpoints' failed: {response.Message ?? "unknown error"}");
+			var parsed = ParseBreakpoints(response.Body, fullPath, enabled.Select(spec => spec.Line).ToList());
+			lock (_gate)
+			{
+				for (int i = 0; i < parsed.Count; i++)
+				{
+					var breakpoint = parsed[i];
+					if (breakpoint.Id > 0)
+					{
+						_breakpointsById[breakpoint.Id] = breakpoint;
+						if (i < enabled.Count)
+							_breakpointSpecsById[breakpoint.Id] = enabled[i];
+					}
+				}
+			}
+			return parsed;
+		}
+		finally
+		{
+			_operationLock.Release();
+		}
+	}
+
+	public async Task SetExceptionBreakpointsAsync(
+		DapExceptionSettings settings,
+		CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		ArgumentNullException.ThrowIfNull(settings);
+		var normalized = new DapExceptionSettings(
+			(settings.Filters ?? Array.Empty<string>())
+				.Where(f => !string.IsNullOrWhiteSpace(f))
+				.Distinct(StringComparer.Ordinal)
+				.ToList(),
+			(settings.FilterOptions ?? Array.Empty<DapExceptionFilterOption>())
+				.Where(o => o is not null && !string.IsNullOrWhiteSpace(o.FilterId))
+				.Select(o => o with { Condition = string.IsNullOrWhiteSpace(o.Condition) ? null : o.Condition })
+				.ToList());
+		lock (_gate)
+			_pendingExceptionSettings = normalized;
+
+		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			DapClient? client = null;
+			bool liveSession;
+			lock (_gate)
+			{
+				liveSession = _sessionConfigured &&
+					_currentSession is not null &&
+					_currentSession.State != StateExited &&
+					_client is not null &&
+					!_client.HasExited;
+				if (liveSession)
+					client = _client;
+			}
+			if (!liveSession || client is null)
+				return;
+
+			var response = await client.SendRequestAsync(
+				"setExceptionBreakpoints",
+				BuildSetExceptionBreakpointsArguments(normalized),
+				DefaultRequestTimeout,
+				cancellationToken).ConfigureAwait(false);
+			if (!response.Success)
+				throw new InvalidOperationException($"DAP 'setExceptionBreakpoints' failed: {response.Message ?? "unknown error"}");
+		}
+		finally
+		{
+			_operationLock.Release();
+		}
+	}
+
+	private static List<DebugBreakpointInfo> ParseBreakpoints(JsonElement body, string filePath, IReadOnlyList<int> requestedLines)
+	{
+		var result = new List<DebugBreakpointInfo>();
+		if (TryGetProperty(body, "breakpoints", out var array) && array.ValueKind == JsonValueKind.Array)
+		{
+			int index = 0;
+			foreach (var item in array.EnumerateArray())
+			{
+				int id = GetInt32(item, "id", 0);
+				int fallbackLine = index < requestedLines.Count ? requestedLines[index] : 0;
+				int line = GetInt32(item, "line", fallbackLine);
+				bool verified = TryGetProperty(item, "verified", out var verifiedElement) && verifiedElement.ValueKind == JsonValueKind.True;
+				string? message = GetString(item, "message");
+				string path = filePath;
+				if (TryGetProperty(item, "source", out var source) && source.ValueKind == JsonValueKind.Object)
+				{
+					string? sourcePath = GetString(source, "path");
+					if (!string.IsNullOrWhiteSpace(sourcePath))
+						path = sourcePath;
+				}
+				result.Add(new DebugBreakpointInfo(id, path, line, verified, message));
+				index++;
+			}
+		}
+
+		if (result.Count == 0)
+		{
+			foreach (int line in requestedLines)
+				result.Add(new DebugBreakpointInfo(0, filePath, line, false, null));
+		}
+		return result;
+	}
+
+	// ---------------------------------------------------------------------
+	// Execution control
+	// ---------------------------------------------------------------------
+
+	public Task ContinueAsync(CancellationToken cancellationToken = default) =>
+		SendResumeCommandAsync("continue", cancellationToken);
+
+	public Task PauseAsync(CancellationToken cancellationToken = default) =>
+		SendPauseCommandAsync(cancellationToken);
+
+	public Task StepOverAsync(CancellationToken cancellationToken = default) =>
+		SendResumeCommandAsync("next", cancellationToken);
+
+	public Task StepIntoAsync(CancellationToken cancellationToken = default) =>
+		SendResumeCommandAsync("stepIn", cancellationToken);
+
+	public Task StepOutAsync(CancellationToken cancellationToken = default) =>
+		SendResumeCommandAsync("stepOut", cancellationToken);
+
+	private async Task SendResumeCommandAsync(string command, CancellationToken cancellationToken)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			var client = RequireClient();
+			int stopEpoch;
+			lock (_gate)
+				stopEpoch = _stopEpoch;
+			int threadId = await ResolveThreadIdAsync(client, cancellationToken).ConfigureAwait(false);
+
+			bool? success = null;
+			string? failureMessage = null;
+			try
+			{
+				var response = await client.SendRequestAsync(
+					command,
+					new Dictionary<string, object?> { ["threadId"] = threadId },
+					ControlRequestTimeout,
+					cancellationToken).ConfigureAwait(false);
+				success = response.Success;
+				failureMessage = response.Message;
+			}
+			catch (TimeoutException)
+			{
+				// Some adapters defer the response until the next stop; the request was sent and the
+				// reader loop continues processing events, so treat it as accepted.
+			}
+
+			if (success == false)
+				throw new InvalidOperationException($"DAP '{command}' failed: {failureMessage ?? "unknown error"}");
+
+			DebugSessionInfo? updated = null;
+			lock (_gate)
+			{
+				if (_stopEpoch == stopEpoch)
+				{
+					_isStopped = false;
+					if (_currentSession is not null && _currentSession.State == StateStopped)
+					{
+						_currentSession = _currentSession with { State = StateRunning };
+						updated = _currentSession;
+					}
+				}
+			}
+			if (updated is not null)
+				RaiseSessionChanged(updated);
+		}
+		finally
+		{
+			_operationLock.Release();
+		}
+	}
+
+	private async Task SendPauseCommandAsync(CancellationToken cancellationToken)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			var client = RequireClient();
+			int threadId;
+			lock (_gate)
+				threadId = _lastStoppedThreadId > 0 ? _lastStoppedThreadId : _lastKnownThreadId;
+			if (threadId <= 0)
+			{
+				var threads = await GetThreadsFromClientAsync(client, cancellationToken).ConfigureAwait(false);
+				if (threads.Count > 0)
+					threadId = threads[0].Id;
+			}
+			if (threadId <= 0)
+				throw new InvalidOperationException("No thread is available to pause. Wait until the debuggee has started.");
+
+			var response = await client.SendRequestAsync(
+				"pause",
+				new Dictionary<string, object?> { ["threadId"] = threadId },
+				ControlRequestTimeout,
+				cancellationToken).ConfigureAwait(false);
+			if (!response.Success)
+				throw new InvalidOperationException($"DAP 'pause' failed: {response.Message ?? "unknown error"}");
+		}
+		finally
+		{
+			_operationLock.Release();
+		}
+	}
+
+	private async Task<int> ResolveThreadIdAsync(DapClient client, CancellationToken cancellationToken)
+	{
+		lock (_gate)
+		{
+			if (_lastStoppedThreadId > 0)
+				return _lastStoppedThreadId;
+		}
+
+		var threads = await GetThreadsFromClientAsync(client, cancellationToken).ConfigureAwait(false);
+		if (threads.Count > 0)
+			return threads[0].Id;
+
+		throw new InvalidOperationException("The debuggee is not stopped and no thread id is available. Wait for a stopped event before continuing or stepping.");
+	}
+
+	// ---------------------------------------------------------------------
+	// Inspection
+	// ---------------------------------------------------------------------
+
+	public async Task<IReadOnlyList<DebugThreadInfo>> GetThreadsAsync(CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		var client = RequireClient();
+		return await GetThreadsFromClientAsync(client, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task<IReadOnlyList<DebugThreadInfo>> GetThreadsFromClientAsync(DapClient client, CancellationToken cancellationToken)
+	{
+		var body = await SendCheckedAsync(client, "threads", null, DefaultRequestTimeout, cancellationToken).ConfigureAwait(false);
+		var result = new List<DebugThreadInfo>();
+		if (TryGetProperty(body, "threads", out var threads) && threads.ValueKind == JsonValueKind.Array)
+		{
+			foreach (var thread in threads.EnumerateArray())
+			{
+				int id = GetInt32(thread, "id", 0);
+				string name = GetString(thread, "name") ?? string.Empty;
+				if (id != 0)
+					result.Add(new DebugThreadInfo(id, name));
+			}
+		}
+		return result;
+	}
+
+	public async Task<IReadOnlyList<DebugStackFrameInfo>> GetStackTraceAsync(int threadId, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		var client = RequireClient();
+		return await GetStackTraceFromClientAsync(client, threadId, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task<IReadOnlyList<DebugStackFrameInfo>> GetStackTraceFromClientAsync(DapClient client, int threadId, CancellationToken cancellationToken)
+	{
+		var body = await SendCheckedAsync(
+			client,
+			"stackTrace",
+			new Dictionary<string, object?> { ["threadId"] = threadId },
+			DefaultRequestTimeout,
+			cancellationToken).ConfigureAwait(false);
+
+		var result = new List<DebugStackFrameInfo>();
+		if (!TryGetProperty(body, "stackFrames", out var frames) || frames.ValueKind != JsonValueKind.Array)
+			return result;
+
+		Dictionary<string, string> moduleSnapshot;
+		lock (_gate)
+			moduleSnapshot = new Dictionary<string, string>(_moduleNames, StringComparer.OrdinalIgnoreCase);
+
+		foreach (var frame in frames.EnumerateArray())
+		{
+			int id = GetInt32(frame, "id", 0);
+			string name = GetString(frame, "name") ?? string.Empty;
+			string? sourcePath = null;
+			if (TryGetProperty(frame, "source", out var source) && source.ValueKind == JsonValueKind.Object)
+			{
+				string? path = GetString(source, "path");
+				if (!string.IsNullOrWhiteSpace(path))
+					sourcePath = path;
+			}
+			int line = GetInt32(frame, "line", 0);
+			int column = GetInt32(frame, "column", 0);
+			string? moduleId = GetString(frame, "moduleId");
+			string moduleName = string.Empty;
+			if (!string.IsNullOrEmpty(moduleId))
+			{
+				if (!moduleSnapshot.TryGetValue(moduleId, out moduleName!))
+					moduleName = moduleId;
+			}
+			bool optimized = TryGetProperty(frame, "optimized", out var optimizedElement) && optimizedElement.ValueKind == JsonValueKind.True;
+			result.Add(new DebugStackFrameInfo(id, name, sourcePath, line, column, moduleName, optimized));
+		}
+		return result;
+	}
+
+	public async Task<IReadOnlyList<DebugScopeInfo>> GetScopesAsync(int frameId, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		var client = RequireClient();
+		var body = await SendCheckedAsync(
+			client,
+			"scopes",
+			new Dictionary<string, object?> { ["frameId"] = frameId },
+			DefaultRequestTimeout,
+			cancellationToken).ConfigureAwait(false);
+		var result = new List<DebugScopeInfo>();
+		if (TryGetProperty(body, "scopes", out var scopes) && scopes.ValueKind == JsonValueKind.Array)
+		{
+			foreach (var scope in scopes.EnumerateArray())
+			{
+				string name = GetString(scope, "name") ?? string.Empty;
+				int reference = GetInt32(scope, "variablesReference", 0);
+				bool expensive = TryGetProperty(scope, "expensive", out var expensiveElement) && expensiveElement.ValueKind == JsonValueKind.True;
+				result.Add(new DebugScopeInfo(name, reference, expensive));
+			}
+		}
+		return result;
+	}
+
+	public async Task<IReadOnlyList<DebugVariableInfo>> GetVariablesAsync(int variablesReference, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		var client = RequireClient();
+		var body = await SendCheckedAsync(
+			client,
+			"variables",
+			new Dictionary<string, object?> { ["variablesReference"] = variablesReference },
+			DefaultRequestTimeout,
+			cancellationToken).ConfigureAwait(false);
+		var result = new List<DebugVariableInfo>();
+		if (TryGetProperty(body, "variables", out var variables) && variables.ValueKind == JsonValueKind.Array)
+		{
+			foreach (var variable in variables.EnumerateArray())
+			{
+				string name = GetString(variable, "name") ?? string.Empty;
+				string value = GetString(variable, "value") ?? string.Empty;
+				string type = GetString(variable, "type") ?? string.Empty;
+				int reference = GetInt32(variable, "variablesReference", 0);
+				result.Add(new DebugVariableInfo(name, value, type, reference, reference > 0));
+			}
+		}
+		return result;
+	}
+
+	public async Task<DebugEvaluateResult> EvaluateAsync(int frameId, string expression, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (string.IsNullOrWhiteSpace(expression))
+			return new DebugEvaluateResult(false, null, null, 0, "An expression is required.");
+
+		DapClient? client;
+		lock (_gate)
+			client = _client;
+		if (client is null || client.HasExited)
+			return new DebugEvaluateResult(false, null, null, 0, "No active debug session.");
+
+		try
+		{
+			var response = await client.SendRequestAsync(
+				"evaluate",
+				new Dictionary<string, object?>
+				{
+					["frameId"] = frameId,
+					["expression"] = expression,
+					["context"] = "repl",
+				},
+				DefaultRequestTimeout,
+				cancellationToken).ConfigureAwait(false);
+
+			if (!response.Success)
+			{
+				string error = ExtractErrorMessage(response, "Evaluation failed.");
+				return new DebugEvaluateResult(false, null, null, 0, error);
+			}
+
+			string? resultText = GetString(response.Body, "result");
+			string? type = GetString(response.Body, "type");
+			int reference = GetInt32(response.Body, "variablesReference", 0);
+			return new DebugEvaluateResult(true, resultText, type, reference, null);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			return new DebugEvaluateResult(false, null, null, 0, string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message);
+		}
+	}
+
+	public async Task<bool> SetVariableAsync(
+		int variablesReference,
+		string name,
+		string value,
+		CancellationToken cancellationToken = default)
+	{
+		var result = await SetVariableWithResultAsync(variablesReference, name, value, cancellationToken).ConfigureAwait(false);
+		return result.Success;
+	}
+
+	public async Task<DebugSetVariableResult> SetVariableWithResultAsync(
+		int variablesReference,
+		string name,
+		string value,
+		CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (string.IsNullOrEmpty(name))
+			return new DebugSetVariableResult(false, null, null, "A variable name is required.");
+
+		DapClient? client;
+		lock (_gate)
+			client = _client;
+		if (client is null || client.HasExited)
+			return new DebugSetVariableResult(false, null, null, "No active debug session.");
+
+		try
+		{
+			var response = await client.SendRequestAsync(
+				"setVariable",
+				new Dictionary<string, object?>
+				{
+					["variablesReference"] = variablesReference,
+					["name"] = name,
+					["value"] = value,
+				},
+				DefaultRequestTimeout,
+				cancellationToken).ConfigureAwait(false);
+			if (!response.Success)
+				return new DebugSetVariableResult(false, null, null, ExtractErrorMessage(response, "The debugger rejected the new value."));
+			string? newValue = GetString(response.Body, "value");
+			string? type = GetString(response.Body, "type");
+			return new DebugSetVariableResult(true, newValue ?? value, type, null);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			return new DebugSetVariableResult(false, null, null, string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message);
+		}
+	}
+
+	// ---------------------------------------------------------------------
+	// Termination / dispose
+	// ---------------------------------------------------------------------
+
+	public async Task TerminateAsync(CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			await TerminateCoreAsync().ConfigureAwait(false);
+		}
+		finally
+		{
+			_operationLock.Release();
+		}
+	}
+
+	public async Task DetachAsync(CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			DapClient? client;
+			Task cleanupTask;
+			bool hadSession;
+			lock (_gate)
+			{
+				client = _client;
+				cleanupTask = _cleanupTask;
+				hadSession = _currentSession is not null;
+				if (ReferenceEquals(_client, client))
+				{
+					_client = null;
+					_sessionConfigured = false;
+				}
+			}
+
+			try
+			{
+				await cleanupTask.ConfigureAwait(false);
+			}
+			catch
+			{
+			}
+
+			if (client is not null && !client.HasExited)
+			{
+				try
+				{
+					await client.SendRequestAsync(
+						"disconnect",
+						new Dictionary<string, object?> { ["terminateDebuggee"] = false },
+						TerminateRequestTimeout,
+						CancellationToken.None).ConfigureAwait(false);
+				}
+				catch
+				{
+				}
+			}
+			try
+			{
+				client?.Dispose();
+			}
+			catch
+			{
+			}
+
+			DebugSessionInfo? updated = null;
+			bool stateChanged = false;
+			bool raiseTerminated = false;
+			lock (_gate)
+			{
+				// Deliberately do not kill the debuggee: detach leaves it running.
+				_isStopped = false;
+				_lastStoppedThreadId = 0;
+				_debuggeePid = 0;
+				_breakpointsById.Clear();
+				_breakpointSpecsById.Clear();
+				if (_currentSession is not null && _currentSession.State != StateExited)
+				{
+					_currentSession = _currentSession with { State = StateExited };
+					updated = _currentSession;
+					stateChanged = true;
+				}
+				else
+				{
+					updated = _currentSession;
+				}
+				if (hadSession && !_terminatedRaised)
+				{
+					_terminatedRaised = true;
+					raiseTerminated = true;
+				}
+			}
+			if (stateChanged && updated is not null)
+				RaiseSessionChanged(updated);
+			if (raiseTerminated)
+				RaiseTerminated();
+		}
+		finally
+		{
+			_operationLock.Release();
+		}
+	}
+
+	private async Task TerminateCoreAsync()
+	{
+		DapClient? client;
+		int debuggeePid;
+		bool sessionActive;
+		bool hadSession;
+		Task cleanupTask;
+		lock (_gate)
+		{
+			client = _client;
+			debuggeePid = _debuggeePid;
+			hadSession = _currentSession is not null;
+			sessionActive = _sessionConfigured && _currentSession is not null && _currentSession.State != StateExited;
+			cleanupTask = _cleanupTask;
+			_client = null;
+			_sessionConfigured = false;
+		}
+
+		try
+		{
+			await cleanupTask.ConfigureAwait(false);
+		}
+		catch
+		{
+		}
+
+		if (client is not null)
+			await TerminateClientAsync(client, sessionActive).ConfigureAwait(false);
+		TryKillProcessTree(debuggeePid);
+
+		DebugSessionInfo? updated = null;
+		bool stateChanged = false;
+		bool raiseTerminated = false;
+		lock (_gate)
+		{
+			if (_currentSession is not null)
+			{
+				if (_currentSession.State != StateExited)
+				{
+					_currentSession = _currentSession with { State = StateExited };
+					stateChanged = true;
+				}
+				updated = _currentSession;
+				if (!_terminatedRaised)
+				{
+					_terminatedRaised = true;
+					raiseTerminated = true;
+				}
+			}
+			else if (!hadSession)
+			{
+				raiseTerminated = false;
+			}
+			_isStopped = false;
+			_lastStoppedThreadId = 0;
+			_debuggeePid = 0;
+			_breakpointsById.Clear();
+			_breakpointSpecsById.Clear();
+			_modules.Clear();
+			_moduleNames.Clear();
+		}
+
+		if (stateChanged && updated is not null)
+			RaiseSessionChanged(updated);
+		RaiseModulesChanged();
+		if (raiseTerminated)
+			RaiseTerminated();
+	}
+
+	private async Task TerminateClientAsync(DapClient? client, bool sessionActive)
+	{
+		if (client is null)
+			return;
+		if (!client.HasExited)
+		{
+			if (sessionActive)
+			{
+				try
+				{
+					await client.SendRequestAsync(
+						"terminate",
+						new Dictionary<string, object?>(),
+						TerminateRequestTimeout,
+						CancellationToken.None).ConfigureAwait(false);
+				}
+				catch
+				{
+				}
+			}
+			try
+			{
+				await client.SendRequestAsync(
+					"disconnect",
+					new Dictionary<string, object?> { ["terminateDebuggee"] = true },
+					TerminateRequestTimeout,
+					CancellationToken.None).ConfigureAwait(false);
+			}
+			catch
+			{
+			}
+		}
+		try
+		{
+			client.Dispose();
+		}
+		catch
+		{
+		}
+	}
+
+	private static void TryKillProcessTree(int processId)
+	{
+		if (processId <= 0 || processId == Environment.ProcessId)
+			return;
+		try
+		{
+			using var process = Process.GetProcessById(processId);
+			if (!process.HasExited)
+			{
+				process.Kill(entireProcessTree: true);
+				process.WaitForExit(2000);
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	public void Dispose()
+	{
+		if (_disposed)
+			return;
+		try
+		{
+			_operationLock.Wait();
+			try
+			{
+				TerminateCoreAsync().GetAwaiter().GetResult();
+			}
+			finally
+			{
+				_operationLock.Release();
+			}
+		}
+		catch
+		{
+		}
+		_disposed = true;
+		try
+		{
+			_eventQueue.CompleteAdding();
+		}
+		catch
+		{
+		}
+		try
+		{
+			_eventPump.Wait(1000);
+		}
+		catch
+		{
+		}
+		_operationLock.Dispose();
+	}
+
+	// ---------------------------------------------------------------------
+	// DAP event handling
+	// ---------------------------------------------------------------------
+
+	private void OnDapEvent(DapClient client, string eventName, JsonElement body)
+	{
+		lock (_gate)
+		{
+			if (!ReferenceEquals(_client, client))
+				return;
+		}
+
+		switch (eventName)
+		{
+			case "capabilities":
+				UpdateCapabilities(body);
+				break;
+			case "initialized":
+			{
+				TaskCompletionSource signal;
+				lock (_gate)
+					signal = _initializedEventTcs;
+				signal.TrySetResult();
+				break;
+			}
+			case "process":
+				HandleProcessEvent(client, body);
+				break;
+			case "module":
+				HandleModuleEvent(body);
+				break;
+			case "breakpoint":
+				HandleBreakpointEvent(body);
+				break;
+			case "thread":
+				HandleThreadEvent(body);
+				break;
+			case "stopped":
+				HandleStoppedEvent(client, body);
+				break;
+			case "continued":
+				HandleContinuedEvent();
+				break;
+			case "output":
+				HandleOutputEvent(body);
+				break;
+			case "exited":
+				HandleExitedEvent(body);
+				break;
+			case "terminated":
+				HandleTerminatedEvent(client);
+				break;
+		}
+	}
+
+	private void HandleProcessEvent(DapClient client, JsonElement body)
+	{
+		int processId = GetInt32(body, "systemProcessId", 0);
+		if (processId <= 0)
+			return;
+		TaskCompletionSource<int>? processTcs = null;
+		DebugSessionInfo? updated = null;
+		lock (_gate)
+		{
+			if (!ReferenceEquals(_client, client))
+				return;
+			_debuggeePid = processId;
+			if (_lastKnownThreadId <= 0)
+				_lastKnownThreadId = processId;
+			processTcs = _processEventTcs;
+			if (_sessionConfigured &&
+				_currentSession is not null &&
+				_currentSession.State != StateExited &&
+				_currentSession.ProcessId != processId)
+			{
+				_currentSession = _currentSession with { ProcessId = processId };
+				updated = _currentSession;
+			}
+		}
+		processTcs.TrySetResult(processId);
+		if (updated is not null)
+			RaiseSessionChanged(updated);
+	}
+
+	private void HandleModuleEvent(JsonElement body)
+	{
+		if (!TryGetProperty(body, "module", out var module) || module.ValueKind != JsonValueKind.Object)
+			return;
+		string? id = GetString(module, "id");
+		if (string.IsNullOrEmpty(id))
+			return;
+		string? reason = GetString(body, "reason");
+		string? name = GetString(module, "name");
+		string? path = GetString(module, "path");
+		string? symbolStatus = GetString(module, "symbolStatus");
+		bool? isOptimized = GetBool(module, "isOptimized");
+		bool? isUserCode = GetBool(module, "isUserCode");
+		string? version = GetString(module, "version");
+		string? displayName = name;
+		bool modulesChanged = false;
+		bool removed = string.Equals(reason, "remove", StringComparison.OrdinalIgnoreCase);
+		lock (_gate)
+		{
+			if (removed)
+			{
+				if (string.IsNullOrEmpty(displayName))
+					_moduleNames.TryGetValue(id, out displayName);
+				_moduleNames.Remove(id);
+				modulesChanged = _modules.Remove(id);
+			}
+			else
+			{
+				if (!string.IsNullOrWhiteSpace(name))
+					_moduleNames[id] = name!;
+				_modules.TryGetValue(id, out var existing);
+				string finalName = !string.IsNullOrWhiteSpace(name) ? name! : existing?.Name ?? id;
+				string finalPath = path ?? existing?.Path ?? string.Empty;
+				var updated = new DebuggerModuleInfo(
+					id,
+					finalName,
+					finalPath,
+					symbolStatus ?? existing?.SymbolStatus,
+					isOptimized ?? existing?.IsOptimized,
+					isUserCode ?? existing?.IsUserCode,
+					version ?? existing?.Version);
+				if (existing is null || !string.Equals(existing.Name, updated.Name, StringComparison.Ordinal) ||
+					!string.Equals(existing.Path, updated.Path, StringComparison.Ordinal) ||
+					!string.Equals(existing.SymbolStatus, updated.SymbolStatus, StringComparison.Ordinal) ||
+					existing.IsOptimized != updated.IsOptimized || existing.IsUserCode != updated.IsUserCode ||
+					!string.Equals(existing.Version, updated.Version, StringComparison.Ordinal))
+				{
+					_modules[id] = updated;
+					modulesChanged = true;
+				}
+			}
+		}
+		if (removed)
+			EmitOutput($"Module unloaded: {displayName ?? id}\n", DebugOutputCategory.Module);
+		else if (!string.IsNullOrWhiteSpace(name) &&
+			(reason is null || string.Equals(reason, "new", StringComparison.OrdinalIgnoreCase) ||
+			 string.Equals(reason, "load", StringComparison.OrdinalIgnoreCase) ||
+			 string.Equals(reason, "loaded", StringComparison.OrdinalIgnoreCase)))
+			EmitOutput($"Module loaded: {name}\n", DebugOutputCategory.Module);
+		if (modulesChanged)
+			RaiseModulesChanged();
+	}
+
+	private void RaiseModulesChanged()
+	{
+		var handlers = ModulesChanged;
+		if (handlers is null || _disposed)
+			return;
+		foreach (EventHandler handler in handlers.GetInvocationList())
+		{
+			try
+			{
+				handler(this, EventArgs.Empty);
+			}
+			catch
+			{
+				// A faulty subscriber must not break the protocol reader.
+			}
+		}
+	}
+
+	private void HandleBreakpointEvent(JsonElement body)
+	{
+		if (!TryGetProperty(body, "breakpoint", out var breakpoint) || breakpoint.ValueKind != JsonValueKind.Object)
+			return;
+		int id = GetInt32(breakpoint, "id", 0);
+		if (id <= 0)
+			return;
+		int line = GetInt32(breakpoint, "line", 0);
+		bool verified = TryGetProperty(breakpoint, "verified", out var verifiedElement) && verifiedElement.ValueKind == JsonValueKind.True;
+		string? message = GetString(breakpoint, "message");
+		string? path = null;
+		if (TryGetProperty(breakpoint, "source", out var source) && source.ValueKind == JsonValueKind.Object)
+			path = GetString(source, "path");
+		lock (_gate)
+		{
+			if (_breakpointsById.TryGetValue(id, out var existing))
+			{
+				_breakpointsById[id] = new DebugBreakpointInfo(
+					id,
+					string.IsNullOrWhiteSpace(path) ? existing.FilePath : path,
+					line > 0 ? line : existing.Line,
+					verified,
+					message);
+			}
+			else
+			{
+				_breakpointsById[id] = new DebugBreakpointInfo(id, path ?? string.Empty, line, verified, message);
+			}
+		}
+	}
+
+	private void HandleThreadEvent(JsonElement body)
+	{
+		int threadId = GetInt32(body, "threadId", 0);
+		string? reason = GetString(body, "reason");
+		if (threadId <= 0)
+			return;
+		if (string.Equals(reason, "exited", StringComparison.OrdinalIgnoreCase))
+		{
+			EmitOutput($"Thread {threadId} exited.\n", DebugOutputCategory.Thread);
+			return;
+		}
+		lock (_gate)
+		{
+			if (_lastStoppedThreadId <= 0)
+				_lastKnownThreadId = threadId;
+		}
+	}
+
+	private void HandleStoppedEvent(DapClient client, JsonElement body)
+	{
+		string reason = GetString(body, "reason") ?? string.Empty;
+		int threadId = GetInt32(body, "threadId", 0);
+		string? text = GetString(body, "text") ?? GetString(body, "description");
+		var hitIds = new List<int>();
+		if (TryGetProperty(body, "hitBreakpointIds", out var idsElement) && idsElement.ValueKind == JsonValueKind.Array)
+		{
+			foreach (var item in idsElement.EnumerateArray())
+			{
+				if (item.TryGetInt32(out int id))
+					hitIds.Add(id);
+			}
+		}
+
+		DebugSessionInfo? updatedSession = null;
+		List<DebugBreakpointInfo> hitBreakpoints = new();
+		List<DebugBreakpointInfo> cachedVerified = new();
+		lock (_gate)
+		{
+			if (!ReferenceEquals(_client, client))
+				return;
+			_isStopped = true;
+			_stopEpoch++;
+			if (threadId > 0)
+			{
+				_lastStoppedThreadId = threadId;
+				_lastKnownThreadId = threadId;
+			}
+			if (_currentSession is not null && _currentSession.State != StateExited && _currentSession.State != StateStopped)
+			{
+				_currentSession = _currentSession with { State = StateStopped };
+				updatedSession = _currentSession;
+			}
+			foreach (int id in hitIds)
+			{
+				if (_breakpointsById.TryGetValue(id, out var breakpoint))
+					hitBreakpoints.Add(breakpoint);
+				else
+					hitBreakpoints.Add(new DebugBreakpointInfo(id, string.Empty, 0, true, null));
+			}
+			foreach (var breakpoint in _breakpointsById.Values)
+			{
+				if (breakpoint.Verified)
+					cachedVerified.Add(breakpoint);
+			}
+		}
+
+		if (string.Equals(reason, "exception", StringComparison.OrdinalIgnoreCase))
+		{
+			string exceptionText = string.IsNullOrWhiteSpace(text) ? "Exception thrown." : text!.TrimEnd();
+			EmitOutput(exceptionText + "\n", DebugOutputCategory.Exception);
+		}
+
+		if (updatedSession is not null)
+			RaiseSessionChanged(updatedSession);
+
+		var stopEvent = new DebugStopEvent(reason, threadId, text, hitBreakpoints.Count > 0 ? hitBreakpoints : null);
+		if (hitBreakpoints.Count == 0 &&
+			string.Equals(reason, "breakpoint", StringComparison.OrdinalIgnoreCase) &&
+			cachedVerified.Count > 0 &&
+			threadId > 0)
+		{
+			// netcoredbg does not include hitBreakpointIds in its stopped event. Resolve the hit
+			// breakpoint from the top stack frame off the protocol reader thread. This is also where
+			// client-side hitCondition and tracepoint (logMessage) fallbacks run, because netcoredbg
+			// ignores those DAP fields and stops at every match.
+			_ = Task.Run(async () =>
+			{
+				IReadOnlyList<DebugStackFrameInfo> frames;
+				try
+				{
+					frames = await GetStackTraceFromClientAsync(client, threadId, CancellationToken.None).ConfigureAwait(false);
+				}
+				catch
+				{
+					frames = Array.Empty<DebugStackFrameInfo>();
+				}
+
+				DebugStopEvent finalEvent = stopEvent;
+				bool suppressStop = false;
+				if (frames.Count > 0)
+				{
+					var top = frames[0];
+					if (!string.IsNullOrWhiteSpace(top.SourcePath))
+					{
+						var matches = cachedVerified
+							.Where(bp => bp.Line == top.Line && PathsEqual(bp.FilePath, top.SourcePath!))
+							.ToList();
+						if (matches.Count > 0)
+						{
+							// Lazily resolve the thread name only when a matched breakpoint filter
+							// references ThreadName.
+							string? threadName = null;
+							bool threadNameResolved = false;
+							int debuggeePid;
+							string processName;
+							lock (_gate)
+							{
+								debuggeePid = _debuggeePid;
+								processName = _currentSession?.FilePath ?? "";
+							}
+
+							var normalMatches = new List<DebugBreakpointInfo>();
+							bool anyTraceLogged = false;
+							foreach (var match in matches)
+							{
+								var spec = FindBreakpointSpec(match);
+
+								// 1. Filter expression (baseline order: filter -> condition -> hit count -> trace).
+								if (spec is not null && !string.IsNullOrWhiteSpace(spec.Filter))
+								{
+									if (!threadNameResolved && spec.Filter!.Contains("ThreadName", StringComparison.Ordinal))
+									{
+										threadNameResolved = true;
+										try
+										{
+											var threads = await GetThreadsFromClientAsync(client, CancellationToken.None).ConfigureAwait(false);
+											threadName = threads.FirstOrDefault(t => t.Id == threadId)?.Name;
+										}
+										catch
+										{
+											threadName = null;
+										}
+									}
+									var context = new DapFilterContext(
+										Environment.MachineName,
+										debuggeePid,
+										processName,
+										threadId > 0 ? (ulong)threadId : ulong.MaxValue,
+										threadName);
+									var filterResult = DapBreakpointFilter.Evaluate(spec.Filter, context);
+									if (!filterResult.Success)
+									{
+										EmitOutput($"Breakpoint filter error: {filterResult.Error}\n", DebugOutputCategory.Debugger);
+										// Baseline reports the error and still stops.
+									}
+									else if (!filterResult.Result)
+									{
+										continue;
+									}
+								}
+
+								// 2. Conditional expression.
+								if (spec is not null && spec.ConditionKind == DapBreakpointConditionKind.WhenChanged &&
+									!string.IsNullOrWhiteSpace(spec.Condition))
+								{
+									var evaluation = await EvaluateExpressionRawAsync(client, top.Id, spec.Condition!).ConfigureAwait(false);
+									if (!evaluation.Success)
+									{
+										EmitOutput($"Breakpoint condition error: {evaluation.Error}\n", DebugOutputCategory.Debugger);
+										// Baseline reports the error and still stops.
+									}
+									else if (!UpdateWhenChangedValue(match.FilePath, match.Line, evaluation.Value ?? "null"))
+									{
+										continue;
+									}
+								}
+
+								// 3. Hit count (netcoredbg ignores DAP hitCondition).
+								if (spec is not null && !string.IsNullOrWhiteSpace(spec.HitCondition))
+								{
+									int hitCount = IncrementHitCount(match.FilePath, match.Line);
+									if (!DapHitCount.IsSatisfied(spec.HitCondition, hitCount))
+										continue;
+								}
+
+								// 4. Tracepoint (netcoredbg ignores DAP logMessage). ContinueOnHit=false logs
+								// and then stops like the baseline "Break and print message" action.
+								if (spec is not null && !string.IsNullOrWhiteSpace(spec.LogMessage))
+								{
+									string message = await FormatLogMessageAsync(client, top.Id, spec.LogMessage!).ConfigureAwait(false);
+									if (!message.EndsWith('\n'))
+										message += "\n";
+									EmitOutput(message, DebugOutputCategory.Debugger);
+									anyTraceLogged = true;
+									if (spec.ContinueOnHit)
+										continue;
+								}
+								normalMatches.Add(match);
+							}
+
+							if (normalMatches.Count > 0)
+							{
+								finalEvent = stopEvent with { HitBreakpoints = normalMatches };
+							}
+							else
+							{
+								// All matching breakpoints were filtered out, awaited a later hit or
+								// continued after logging a tracepoint. anyTraceLogged is kept for clarity.
+								_ = anyTraceLogged;
+								suppressStop = true;
+							}
+						}
+					}
+				}
+
+				if (suppressStop)
+				{
+					await AutoContinueAfterSuppressedStopAsync(client, threadId).ConfigureAwait(false);
+					return;
+				}
+				RaiseStopped(finalEvent);
+			});
+		}
+		else
+		{
+			RaiseStopped(stopEvent);
+		}
+	}
+
+	private void HandleContinuedEvent()
+	{
+		DebugSessionInfo? updated = null;
+		lock (_gate)
+		{
+			_isStopped = false;
+			if (_currentSession is not null && _currentSession.State == StateStopped)
+			{
+				_currentSession = _currentSession with { State = StateRunning };
+				updated = _currentSession;
+			}
+		}
+		if (updated is not null)
+			RaiseSessionChanged(updated);
+		RaiseContinued();
+	}
+
+	private void HandleOutputEvent(JsonElement body)
+	{
+		string? output = GetString(body, "output");
+		if (string.IsNullOrEmpty(output))
+			return;
+		string? category = GetString(body, "category");
+		string lower = (category ?? string.Empty).ToLowerInvariant();
+		DebugOutputCategory outputCategory;
+		string text;
+		string legacyText;
+		switch (lower)
+		{
+			case "stdout":
+				outputCategory = DebugOutputCategory.ProgramStdout;
+				text = output;
+				legacyText = output;
+				break;
+			case "stderr":
+				outputCategory = DebugOutputCategory.ProgramStderr;
+				text = "[stderr] " + output;
+				legacyText = text;
+				break;
+			case "exception":
+				outputCategory = DebugOutputCategory.Exception;
+				text = output;
+				legacyText = output;
+				break;
+			default:
+				outputCategory = DebugOutputCategory.Debugger;
+				text = output;
+				legacyText = output;
+				break;
+		}
+		EmitOutput(text, outputCategory, legacyText);
+	}
+
+	private void HandleExitedEvent(JsonElement body)
+	{
+		int? exitCode = null;
+		if (TryGetProperty(body, "exitCode", out var exitElement) && exitElement.ValueKind == JsonValueKind.Number && exitElement.TryGetInt32(out int code))
+			exitCode = code;
+
+		DebugSessionInfo? updated = null;
+		bool stateChanged = false;
+		lock (_gate)
+		{
+			_isStopped = false;
+			_lastStoppedThreadId = 0;
+			_lastKnownThreadId = 0;
+			if (_currentSession is not null && _currentSession.State != StateExited)
+			{
+				_currentSession = _currentSession with
+				{
+					State = StateExited,
+					ExitCode = exitCode ?? _currentSession.ExitCode,
+				};
+				updated = _currentSession;
+				stateChanged = true;
+			}
+			else if (_currentSession is not null && exitCode is not null && _currentSession.ExitCode != exitCode)
+			{
+				_currentSession = _currentSession with { ExitCode = exitCode };
+				updated = _currentSession;
+				stateChanged = true;
+			}
+		}
+		string exitText = exitCode is { } exitValue
+			? $"Process exited with code {exitValue}.\n"
+			: "Process exited.\n";
+		EmitOutput(exitText, DebugOutputCategory.Process);
+		if (stateChanged && updated is not null)
+			RaiseSessionChanged(updated);
+		MaybeRaiseTerminated();
+	}
+
+	private void HandleTerminatedEvent(DapClient client)
+	{
+		DebugSessionInfo? updated = null;
+		bool stateChanged = false;
+		lock (_gate)
+		{
+			_isStopped = false;
+			_lastStoppedThreadId = 0;
+			if (_currentSession is not null && _currentSession.State != StateExited)
+			{
+				_currentSession = _currentSession with { State = StateExited };
+				updated = _currentSession;
+				stateChanged = true;
+			}
+		}
+		if (stateChanged && updated is not null)
+			RaiseSessionChanged(updated);
+		MaybeRaiseTerminated();
+		ScheduleAutoCleanup(client);
+	}
+
+	private void MaybeRaiseTerminated()
+	{
+		bool raise = false;
+		lock (_gate)
+		{
+			if (!_terminatedRaised && _currentSession is not null)
+			{
+				_terminatedRaised = true;
+				raise = true;
+			}
+		}
+		if (raise)
+			RaiseTerminated();
+	}
+
+	private void ScheduleAutoCleanup(DapClient client)
+	{
+		lock (_gate)
+		{
+			if (!ReferenceEquals(_client, client))
+				return;
+			var toClean = _client!;
+			_client = null;
+			_sessionConfigured = false;
+			_cleanupTask = Task.Run(() => TerminateClientAsync(toClean, sessionActive: false));
+		}
+	}
+
+	private void OnClientExited(DapClient client, int? exitCode)
+	{
+		int debuggeePid = 0;
+		bool killDebuggee = false;
+		DebugSessionInfo? updated = null;
+		bool stateChanged = false;
+		lock (_gate)
+		{
+			if (!ReferenceEquals(_client, client))
+				return;
+			_client = null;
+			_sessionConfigured = false;
+			debuggeePid = _debuggeePid;
+			killDebuggee = !_sessionIsAttach && debuggeePid > 0 && (_currentSession is null || _currentSession.State != StateExited);
+			_isStopped = false;
+			_lastStoppedThreadId = 0;
+			if (_currentSession is not null && _currentSession.State != StateExited)
+			{
+				_currentSession = _currentSession with { State = StateExited, ExitCode = _currentSession.ExitCode };
+				updated = _currentSession;
+				stateChanged = true;
+			}
+		}
+		if (stateChanged && updated is not null)
+			RaiseSessionChanged(updated);
+		MaybeRaiseTerminated();
+		if (killDebuggee)
+			_ = Task.Run(() => TryKillProcessTree(debuggeePid));
+	}
+
+	// ---------------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------------
+
+	private void EmitOutput(string text, DebugOutputCategory category, string? legacyText = null)
+	{
+		if (string.IsNullOrEmpty(text))
+			return;
+		var entry = new DebugOutputEvent(text, category);
+		string legacy = legacyText ?? text;
+		EnqueueEvent(() =>
+		{
+			InvokeHandlers(OutputReceived, this, legacy);
+			InvokeHandlers(OutputEntryReceived, this, entry);
+		});
+	}
+
+	private void UpdateCapabilities(JsonElement element)
+	{
+		if (element.ValueKind != JsonValueKind.Object)
+			return;
+		if (TryGetProperty(element, "capabilities", out var nested) && nested.ValueKind == JsonValueKind.Object)
+			element = nested;
+		var filters = new List<DebuggerExceptionFilter>();
+		if (TryGetProperty(element, "exceptionBreakpointFilters", out var filtersElement) &&
+			filtersElement.ValueKind == JsonValueKind.Array)
+		{
+			foreach (var item in filtersElement.EnumerateArray())
+			{
+				string? filter = GetString(item, "filter");
+				if (string.IsNullOrWhiteSpace(filter))
+					continue;
+				string label = GetString(item, "label") ?? filter!;
+				filters.Add(new DebuggerExceptionFilter(filter!, label));
+			}
+		}
+		bool GetFlag(string name) =>
+			TryGetProperty(element, name, out var value) && value.ValueKind == JsonValueKind.True;
+		var capabilities = new DebuggerAdapterCapabilities(
+			SupportsConditionalBreakpoints: GetFlag("supportsConditionalBreakpoints"),
+			SupportsExceptionFilterOptions: GetFlag("supportsExceptionFilterOptions"),
+			SupportsLogPoints: GetFlag("supportsLogPoints"),
+			SupportsFunctionBreakpoints: GetFlag("supportsFunctionBreakpoints"),
+			SupportsSetVariable: GetFlag("supportsSetVariable"),
+			ExceptionFilters: filters);
+		lock (_gate)
+			_adapterCapabilities = capabilities;
+	}
+
+	private DapBreakpointSpec? FindBreakpointSpec(DebugBreakpointInfo breakpoint)
+	{
+		lock (_gate)
+		{
+			if (breakpoint.Id > 0 && _breakpointSpecsById.TryGetValue(breakpoint.Id, out var byId))
+				return byId;
+			foreach (var pair in _pendingBreakpoints)
+			{
+				if (!PathsEqual(pair.Key, breakpoint.FilePath))
+					continue;
+				return pair.Value.FirstOrDefault(spec => spec.Line == breakpoint.Line);
+			}
+			return null;
+		}
+	}
+
+	private int IncrementHitCount(string filePath, int line)
+	{
+		string key = MakeHitCountKey(filePath, line);
+		lock (_gate)
+		{
+			_hitCounts.TryGetValue(key, out int count);
+			count++;
+			_hitCounts[key] = count;
+			return count;
+		}
+	}
+
+	private static string MakeHitCountKey(string filePath, int line)
+	{
+		string fullPath;
+		try
+		{
+			fullPath = Path.GetFullPath(filePath);
+		}
+		catch
+		{
+			fullPath = filePath;
+		}
+		return fullPath + "\0" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
+	}
+
+	private void ClearHitCountsForFileLocked(string fullPath)
+	{
+		string prefix = fullPath + "\0";
+		var keys = _hitCounts.Keys.Where(key => key.StartsWith(prefix, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)).ToList();
+		foreach (var key in keys)
+			_hitCounts.Remove(key);
+	}
+
+	private void ClearWhenChangedForFileLocked(string fullPath)
+	{
+		string prefix = fullPath + "\0";
+		var keys = _whenChangedValues.Keys.Where(key => key.StartsWith(prefix, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)).ToList();
+		foreach (var key in keys)
+			_whenChangedValues.Remove(key);
+	}
+
+	/// <summary>
+	/// Tracks the previous evaluated value for a "When changed" condition. Returns false on the first
+	/// hit (baseline stores the value without breaking) and true when the value differs from the
+	/// previous hit.
+	/// </summary>
+	private bool UpdateWhenChangedValue(string filePath, int line, string value)
+	{
+		string key = MakeHitCountKey(filePath, line);
+		lock (_gate)
+		{
+			if (!_whenChangedValues.TryGetValue(key, out string? previous))
+			{
+				_whenChangedValues[key] = value;
+				return false;
+			}
+			if (string.Equals(previous, value, StringComparison.Ordinal))
+				return false;
+			_whenChangedValues[key] = value;
+			return true;
+		}
+	}
+
+	private static async Task<(bool Success, string? Value, string? Error)> EvaluateExpressionRawAsync(
+		DapClient client,
+		int frameId,
+		string expression)
+	{
+		try
+		{
+			var response = await client.SendRequestAsync(
+				"evaluate",
+				new Dictionary<string, object?>
+				{
+					["frameId"] = frameId,
+					["expression"] = expression,
+					["context"] = "repl",
+				},
+				DefaultRequestTimeout,
+				CancellationToken.None).ConfigureAwait(false);
+			if (response.Success)
+				return (true, GetString(response.Body, "result") ?? "null", null);
+			return (false, null, ExtractErrorMessage(response, "evaluation failed"));
+		}
+		catch (Exception ex)
+		{
+			return (false, null, string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message);
+		}
+	}
+
+	private static async Task<string> FormatLogMessageAsync(DapClient client, int frameId, string template)
+	{
+		if (string.IsNullOrEmpty(template) || template.IndexOf('{') < 0)
+			return template;
+		var matches = TraceExpressionRegex.Matches(template);
+		if (matches.Count == 0)
+			return template;
+		var builder = new StringBuilder(template.Length + 32);
+		int position = 0;
+		foreach (Match match in matches)
+		{
+			if (match.Index < position)
+				continue;
+			builder.Append(template, position, match.Index - position);
+			string expression = match.Groups[1].Value.Trim();
+			string replacement;
+			try
+			{
+				var response = await client.SendRequestAsync(
+					"evaluate",
+					new Dictionary<string, object?>
+					{
+						["frameId"] = frameId,
+						["expression"] = expression,
+						["context"] = "repl",
+					},
+					DefaultRequestTimeout,
+					CancellationToken.None).ConfigureAwait(false);
+				replacement = response.Success
+					? (GetString(response.Body, "result") ?? string.Empty)
+					: ExtractErrorMessage(response, "<error>");
+			}
+			catch (Exception ex)
+			{
+				replacement = string.IsNullOrWhiteSpace(ex.Message) ? "<error>" : ex.Message;
+			}
+			builder.Append(replacement);
+			position = match.Index + match.Length;
+		}
+		if (position < template.Length)
+			builder.Append(template, position, template.Length - position);
+		return builder.ToString();
+	}
+
+	private async Task AutoContinueAfterSuppressedStopAsync(DapClient client, int threadId)
+	{
+		try
+		{
+			if (threadId <= 0)
+				return;
+			try
+			{
+				await client.SendRequestAsync(
+					"continue",
+					new Dictionary<string, object?> { ["threadId"] = threadId },
+					ControlRequestTimeout,
+					CancellationToken.None).ConfigureAwait(false);
+			}
+			catch (TimeoutException)
+			{
+				// Some adapters defer the response until the next stop; treat it as accepted.
+			}
+			DebugSessionInfo? updated = null;
+			lock (_gate)
+			{
+				if (ReferenceEquals(_client, client))
+				{
+					_isStopped = false;
+					if (_currentSession is not null && _currentSession.State == StateStopped)
+					{
+						_currentSession = _currentSession with { State = StateRunning };
+						updated = _currentSession;
+					}
+				}
+			}
+			if (updated is not null)
+				RaiseSessionChanged(updated);
+		}
+		catch
+		{
+			// A suppressed stop must never crash the protocol worker; the adapter will report errors
+			// as output/terminated events if the continue failed.
+		}
+	}
+
+	private DapClient RequireClient()
+	{
+		lock (_gate)
+		{
+			if (_client is null || _client.HasExited)
+				throw new InvalidOperationException("No active debug session.");
+			return _client;
+		}
+	}
+
+	private static async Task<JsonElement> SendCheckedAsync(
+		DapClient client,
+		string command,
+		object? arguments,
+		TimeSpan timeout,
+		CancellationToken cancellationToken)
+	{
+		var response = await client.SendRequestAsync(command, arguments, timeout, cancellationToken).ConfigureAwait(false);
+		if (!response.Success)
+			throw new InvalidOperationException($"DAP '{command}' failed: {response.Message ?? "unknown error"}");
+		return response.Body;
+	}
+
+	private static string ExtractErrorMessage(DapResponse response, string fallback)
+	{
+		if (!string.IsNullOrWhiteSpace(response.Message))
+			return response.Message!;
+		if (response.Body.ValueKind == JsonValueKind.Object)
+		{
+			string? error = GetString(response.Body, "error");
+			if (!string.IsNullOrWhiteSpace(error))
+				return error!;
+			string? message = GetString(response.Body, "message");
+			if (!string.IsNullOrWhiteSpace(message))
+				return message!;
+		}
+		return fallback;
+	}
+
+	private static bool PathsEqual(string? left, string? right)
+	{
+		if (string.IsNullOrWhiteSpace(left) || string.IsNullOrWhiteSpace(right))
+			return false;
+		try
+		{
+			return string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+		}
+		catch
+		{
+			return string.Equals(left, right, StringComparison.Ordinal);
+		}
+	}
+
+	private static bool TryGetProperty(JsonElement element, string name, out JsonElement value)
+	{
+		if (element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out value))
+			return true;
+		value = default;
+		return false;
+	}
+
+	private static bool? GetBool(JsonElement element, string name)
+	{
+		if (!TryGetProperty(element, name, out var value))
+			return null;
+		return value.ValueKind switch
+		{
+			JsonValueKind.True => true,
+			JsonValueKind.False => false,
+			_ => null,
+		};
+	}
+
+	private static string? GetString(JsonElement element, string name)
+	{
+		if (!TryGetProperty(element, name, out var value))
+			return null;
+		return value.ValueKind == JsonValueKind.String ? value.GetString() : value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined ? null : value.ToString();
+	}
+
+	private static int GetInt32(JsonElement element, string name, int fallback)
+	{
+		if (!TryGetProperty(element, name, out var value))
+			return fallback;
+		if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number))
+			return number;
+		if (value.ValueKind == JsonValueKind.String && int.TryParse(value.GetString(), out int parsed))
+			return parsed;
+		return fallback;
+	}
+
+	private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+	private void EventPumpLoop()
+	{
+		try
+		{
+			foreach (var action in _eventQueue.GetConsumingEnumerable())
+			{
+				try
+				{
+					action();
+				}
+				catch
+				{
+					// Event subscribers must never break debugging.
+				}
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	private void EnqueueEvent(Action action)
+	{
+		if (_disposed)
+			return;
+		try
+		{
+			_eventQueue.Add(action);
+		}
+		catch (InvalidOperationException)
+		{
+		}
+	}
+
+	private void RaiseStopped(DebugStopEvent stopEvent) =>
+		EnqueueEvent(() => InvokeHandlers(Stopped, this, stopEvent));
+
+	private void RaiseContinued() =>
+		EnqueueEvent(() => InvokeHandlers(Continued, this, EventArgs.Empty));
+
+	private void RaiseTerminated() =>
+		EnqueueEvent(() => InvokeHandlers(Terminated, this, EventArgs.Empty));
+
+	private void RaiseSessionChanged(DebugSessionInfo session) =>
+		EnqueueEvent(() => InvokeHandlers(SessionChanged, this, session));
+
+	private static void InvokeHandlers<T>(EventHandler<T>? handlers, object sender, T argument)
+	{
+		if (handlers is null)
+			return;
+		foreach (EventHandler<T> handler in handlers.GetInvocationList())
+		{
+			try
+			{
+				handler(sender, argument);
+			}
+			catch
+			{
+			}
+		}
+	}
+
+	private static void InvokeHandlers(EventHandler? handlers, object sender, EventArgs argument)
+	{
+		if (handlers is null)
+			return;
+		foreach (EventHandler handler in handlers.GetInvocationList())
+		{
+			try
+			{
+				handler(sender, argument);
+			}
+			catch
+			{
+			}
+		}
+	}
+}

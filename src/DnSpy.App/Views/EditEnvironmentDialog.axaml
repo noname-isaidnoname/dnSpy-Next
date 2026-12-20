@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DnSpy.App.ViewModels"
+		x:Class="DnSpy.App.Views.EditEnvironmentDialog"
+		Width="540" Height="400" MinWidth="460" MinHeight="300"
+		WindowStartupLocation="CenterOwner"
+		Title="Environment Variables"
+		Background="{DynamicResource WindowBackgroundBrush}"
+		ShowInTaskbar="False">
+	<Grid RowDefinitions="Auto,*,Auto">
+		<Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+				<TextBlock Text="Environment Variables" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="1" Text="{Binding SummaryText}" FontSize="11.5"
+						   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+			</Grid>
+		</Border>
+
+		<Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="16,12" ColumnSpacing="10">
+			<Grid Grid.Column="0" RowDefinitions="Auto,*">
+				<Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="8" Margin="8,0,8,4">
+					<TextBlock Grid.Column="0" Text="Key" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+					<TextBlock Grid.Column="1" Text="Value" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				</Grid>
+				<Border Grid.Row="1" Background="{DynamicResource CodeBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+						BorderThickness="1" CornerRadius="2">
+					<Grid>
+						<ListBox x:Name="EnvironmentList" Background="Transparent" BorderThickness="0"
+								 ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+							<ListBox.ItemTemplate>
+								<DataTemplate x:DataType="vm:EnvironmentVariableItemViewModel">
+									<Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="2">
+										<TextBox Grid.Column="0" Text="{Binding Key, Mode=TwoWay}" PlaceholderText="NAME" />
+										<TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="value" />
+									</Grid>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+						<TextBlock Text="No environment variables. Click Add to create one."
+								   IsVisible="{Binding IsEmpty}"
+								   Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5"
+								   HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="18" />
+					</Grid>
+				</Border>
+			</Grid>
+
+			<StackPanel Grid.Column="1" Width="112" Spacing="6">
+				<Button x:Name="AddVariableButton" Classes="secondary" Content="Add" Command="{Binding AddCommand}" MinHeight="30" />
+				<Button x:Name="RemoveVariableButton" Classes="secondary" Content="Remove" Command="{Binding RemoveSelectedCommand}" MinHeight="30" />
+				<Button x:Name="ClearVariablesButton" Classes="secondary" Content="Clear All" Command="{Binding ClearCommand}" MinHeight="30" />
+			</StackPanel>
+		</Grid>
+
+		<Border Grid.Row="2" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+			<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" x:Name="ErrorText" Text="{Binding ErrorText}" IsVisible="{Binding HasError}"
+						   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+				<Button Grid.Column="1" x:Name="CancelButton" Classes="secondary" Content="Cancel" IsCancel="True"
+						Click="Cancel_Click" MinWidth="84" />
+				<Button Grid.Column="2" x:Name="OkButton" Classes="accent" Content="OK" IsDefault="True"
+						IsEnabled="{Binding CanAccept}" Click="Ok_Click" MinWidth="84" />
+			</Grid>
+		</Border>
+	</Grid>
+</Window>

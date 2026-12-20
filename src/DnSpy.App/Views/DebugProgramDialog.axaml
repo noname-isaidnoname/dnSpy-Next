@@ -1,0 +1,157 @@
+<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DnSpy.App.ViewModels"
+		x:Class="DnSpy.App.Views.DebugProgramDialog"
+		Width="560" SizeToContent="Height" CanResize="False"
+		WindowStartupLocation="CenterOwner"
+		Title="Debug Program"
+		Background="{DynamicResource WindowBackgroundBrush}"
+		ShowInTaskbar="False">
+	<Window.Styles>
+		<Style Selector="TextBox.error">
+			<Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
+		</Style>
+	</Window.Styles>
+	<Grid RowDefinitions="Auto,Auto,Auto">
+		<Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+				<TextBlock Text="Debug Program" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="1" Text="{Binding SelectedEngineName}" FontSize="11.5"
+						   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+			</Grid>
+		</Border>
+
+		<StackPanel Grid.Row="1" Margin="18,14" Spacing="10">
+			<Grid ColumnDefinitions="130,*" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" Text="Debug engine" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<ComboBox Grid.Column="1" x:Name="DebugEngineCombo" HorizontalAlignment="Stretch"
+						  ItemsSource="{Binding Engines}"
+						  SelectedIndex="{Binding SelectedEngineIndex, Mode=TwoWay}">
+					<ComboBox.ItemTemplate>
+						<DataTemplate>
+							<TextBlock Text="{Binding ComboLabel}" />
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+			</Grid>
+
+			<Border Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+					BorderThickness="1" CornerRadius="2" Padding="9,6">
+				<TextBlock x:Name="EngineNoteText" Text="{Binding EngineNote}" FontSize="11"
+						   Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+			</Border>
+
+			<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8" IsVisible="{Binding HasRecentPrograms}">
+				<TextBlock Grid.Column="0" Text="Recent" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<ComboBox Grid.Column="1" x:Name="RecentProgramsCombo" HorizontalAlignment="Stretch"
+						  ItemsSource="{Binding RecentPrograms}"
+						  SelectedItem="{Binding SelectedRecentProgram, Mode=TwoWay}" />
+				<Button Grid.Column="2" Classes="link" Content="Add current" Command="{Binding AddRecentCommand}" />
+			</Grid>
+
+			<StackPanel Spacing="3">
+				<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8">
+					<TextBlock Grid.Column="0" Text="Executable" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+					<TextBox Grid.Column="1" x:Name="ProgramPathBox" Text="{Binding ProgramPath, Mode=TwoWay}"
+							 Classes.error="{Binding HasProgramPathError}" ToolTip.Tip="{Binding ProgramPathErrorTip}"
+							 PlaceholderText="Path to a .dll or executable" />
+					<Button Grid.Column="2" x:Name="BrowseProgramButton" Classes="secondary" Content="…"
+							Click="BrowseProgram_Click" Padding="10,4" MinHeight="28" ToolTip.Tip="Browse for a program" />
+				</Grid>
+				<TextBlock x:Name="ProgramPathErrorText" Text="{Binding ProgramPathError}" IsVisible="{Binding HasProgramPathError}"
+						   Foreground="{DynamicResource ErrorBrush}" FontSize="11" Margin="138,0,0,0" TextWrapping="Wrap" />
+			</StackPanel>
+
+			<Grid ColumnDefinitions="130,*" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" Text="Arguments" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBox Grid.Column="1" x:Name="ArgumentsBox" Text="{Binding Arguments, Mode=TwoWay}"
+						 PlaceholderText="Command-line arguments (optional)" />
+			</Grid>
+
+			<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" Text="Working Directory" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBox Grid.Column="1" x:Name="WorkingDirectoryBox" Text="{Binding WorkingDirectory, Mode=TwoWay}"
+						 PlaceholderText="Defaults to the program folder" />
+				<Button Grid.Column="2" x:Name="BrowseWorkingDirectoryButton" Classes="secondary" Content="…"
+						Click="BrowseWorkingDirectory_Click" Padding="10,4" MinHeight="28" ToolTip.Tip="Browse for a working directory" />
+			</Grid>
+
+			<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" Text="Environment" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBox Grid.Column="1" x:Name="EnvironmentTextBox" Text="{Binding EnvironmentText, Mode=OneWay}"
+						 IsReadOnly="True" PlaceholderText="No environment variables" />
+				<Button Grid.Column="2" x:Name="EditEnvironmentButton" Classes="secondary" Content="…"
+						Click="EditEnvironment_Click" Padding="10,4" MinHeight="28" ToolTip.Tip="Edit environment variables" />
+			</Grid>
+
+			<!-- .NET page -->
+			<StackPanel Spacing="10" IsVisible="{Binding IsNetEnginePage}">
+				<Grid ColumnDefinitions="130,*" ColumnSpacing="8">
+					<TextBlock Grid.Column="0" Text="Runtime Version" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+					<ComboBox Grid.Column="1" x:Name="RuntimeVersionCombo" HorizontalAlignment="Stretch"
+							  ItemsSource="{Binding RuntimeVersions}" SelectedIndex="{Binding RuntimeVersionIndex, Mode=TwoWay}" />
+				</Grid>
+
+				<StackPanel Spacing="3">
+					<Grid ColumnDefinitions="130,*" ColumnSpacing="8">
+						<TextBlock Grid.Column="0" Text="Break at" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+						<ComboBox Grid.Column="1" x:Name="BreakAtCombo" HorizontalAlignment="Stretch"
+								  SelectedIndex="{Binding BreakAtKindIndex, Mode=TwoWay}" />
+					</Grid>
+					<TextBlock Text="{Binding BreakAtNote}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+							   Margin="138,0,0,0" TextWrapping="Wrap" />
+				</StackPanel>
+
+				<Border Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+						BorderThickness="1" CornerRadius="2" Padding="10,8">
+					<StackPanel Spacing="8">
+						<CheckBox x:Name="UseHostCheckBox" Content="Use host executable"
+								  IsChecked="{Binding UseHost, Mode=TwoWay}" />
+						<StackPanel Spacing="3">
+							<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8">
+								<TextBlock Grid.Column="0" Text="Host" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+								<TextBox Grid.Column="1" x:Name="HostPathBox" Text="{Binding HostPath, Mode=TwoWay}"
+										 IsEnabled="{Binding UseHost}" Classes.error="{Binding HasHostPathError}"
+										 PlaceholderText="dotnet host executable (optional)" />
+								<Button Grid.Column="2" x:Name="BrowseHostButton" Classes="secondary" Content="…"
+										IsEnabled="{Binding UseHost}" Click="BrowseHost_Click" Padding="10,4" MinHeight="28"
+										ToolTip.Tip="Browse for a host executable" />
+							</Grid>
+							<TextBlock x:Name="HostPathErrorText" Text="{Binding HostPathError}" IsVisible="{Binding HasHostPathError}"
+									   Foreground="{DynamicResource ErrorBrush}" FontSize="11" Margin="138,0,0,0" TextWrapping="Wrap" />
+						</StackPanel>
+						<Grid ColumnDefinitions="130,*,Auto,Auto" ColumnSpacing="8">
+							<TextBlock Grid.Column="0" Text="Host Arguments" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+							<TextBox Grid.Column="1" x:Name="HostArgumentsBox" Text="{Binding HostArguments, Mode=TwoWay}"
+									 IsEnabled="{Binding UseHost}" PlaceholderText="exec" />
+							<TextBlock Grid.Column="2" Text="Timeout" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+							<TextBox Grid.Column="3" x:Name="TimeoutBox" Text="{Binding ConnectionTimeoutText, Mode=TwoWay}"
+									 Width="70" PlaceholderText="0" />
+						</Grid>
+					</StackPanel>
+				</Border>
+			</StackPanel>
+
+			<!-- Unavailable baseline engines (.NET Framework / Unity / Unity Connect) -->
+			<Border IsVisible="{Binding IsUnavailableEngine}" Background="{DynamicResource PanelAltBackgroundBrush}"
+					BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="2" Padding="10,8">
+				<TextBlock x:Name="UnavailableEngineText" Text="{Binding EngineNote}" FontSize="11.5"
+						   Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+			</Border>
+
+			<TextBlock x:Name="ErrorText" Text="{Binding ErrorText}" IsVisible="{Binding HasError}"
+					   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />
+		</StackPanel>
+
+		<Border Grid.Row="2" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+			<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+				<Button x:Name="CancelButton" Classes="secondary" Content="Cancel" IsCancel="True" Click="Cancel_Click" MinWidth="84" />
+				<Button x:Name="StartButton" Classes="accent" Content="OK" IsDefault="True"
+						IsEnabled="{Binding CanStart}" Click="Start_Click" MinWidth="84" />
+			</StackPanel>
+		</Border>
+	</Grid>
+</Window>

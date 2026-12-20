@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DnSpy.App.Views.AboutDialog"
+        Title="About dnSpy Next"
+        Width="680" Height="620" MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="20,18">
+            <StackPanel Spacing="12" MaxWidth="620" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Image Source="avares://dnSpy/Assets/dnspy-logo.png" Width="48" Height="48" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="dnSpy Next 1.0.0" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="Native cross-platform .NET assembly explorer, decompiler and debugger."
+                                   Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="dnSpy is licensed under the GNU General Public License v3 (GPLv3)."
+                                   Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5" Margin="0,2,0,0" />
+                    </StackPanel>
+                </StackPanel>
+                <Border Background="{DynamicResource PanelBackgroundBrush}"
+                        BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="4" Padding="14,12">
+                    <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Version" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="dnSpy Next 1.0.0" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Runtime" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RuntimeText" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="UI framework" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Avalonia 12.2.2 (Fluent + custom dnSpy themes)" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Decompiler" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="DecompilerText" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Metadata" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="dnlib 4.5.0 · System.Reflection.Metadata" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Profile folder" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" x:Name="ProfileText" TextWrapping="Wrap" FontSize="11.5" />
+                    </Grid>
+                </Border>
+                <TextBlock Text="Loaded files:" FontSize="13" FontWeight="SemiBold" />
+                <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                        BorderThickness="1" CornerRadius="4" Padding="10,8">
+                    <StackPanel x:Name="LoadedFilesPanel" Spacing="6" />
+                </Border>
+                <TextBlock Text="Credits and third-party licenses" FontSize="13" FontWeight="SemiBold" />
+                <Border Background="{DynamicResource CodeBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                        BorderThickness="1" CornerRadius="4" Padding="10,8">
+                    <SelectableTextBlock x:Name="CreditsTextBlock" FontFamily="DejaVu Sans Mono, monospace" FontSize="11.5"
+                                         Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="1" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" Padding="16,10">
+            <Button Classes="accent" Content="Close" MinWidth="88" HorizontalAlignment="Right" Click="Close_Click" />
+        </Border>
+    </Grid>
+</Window>

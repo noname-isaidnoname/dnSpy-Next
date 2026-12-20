@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DnSpy.Extension.StringSearcher</AssemblyName>
+    <RootNamespace>DnSpy.Extension.StringSearcher</RootNamespace>
+    <Description>String literal searcher extension (fmr. dnSpy.StringSearcher).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

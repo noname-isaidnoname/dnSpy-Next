@@ -1,0 +1,121 @@
+using System.Collections.ObjectModel;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using DnSpy.App.ViewModels;
+
+namespace DnSpy.App.Views;
+
+/// <summary>One row in the Window ▸ Windows… dialog.</summary>
+public sealed class WindowListEntry : ObservableObject
+{
+	private bool _isSelected;
+	public required CodeDocumentViewModel Document { get; init; }
+	public string Name => Document.TabTitle;
+	public string Module => Document.Assembly.FileName;
+	public string Path => Document.Assembly.Path;
+	public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
+}
+
+/// <summary>Baseline-style Window ▸ Windows… list with Activate / Save / Close Window actions.</summary>
+public partial class WindowsDialog : Window
+{
+	private readonly MainWindowViewModel _vm = null!;
+
+	public WindowsDialog()
+	{
+		InitializeComponent();
+		DataContext = this;
+	}
+
+	public WindowsDialog(MainWindowViewModel vm) : this()
+	{
+		_vm = vm ?? throw new ArgumentNullException(nameof(vm));
+		RefreshEntries();
+		_vm.Documents.CollectionChanged += OnDocumentsChanged;
+		Closed += (_, _) => _vm.Documents.CollectionChanged -= OnDocumentsChanged;
+		Opened += (_, _) => WindowsList.Focus();
+	}
+
+	public ObservableCollection<WindowListEntry> Entries { get; } = new();
+
+	public WindowListEntry? SelectedEntry { get; set; }
+
+	public void RefreshEntries()
+	{
+		var selectedDoc = SelectedEntry?.Document;
+		Entries.Clear();
+		foreach (var doc in _vm.Documents)
+			Entries.Add(new WindowListEntry { Document = doc });
+		SelectedEntry = Entries.FirstOrDefault(e => ReferenceEquals(e.Document, selectedDoc)) ?? Entries.FirstOrDefault(e => ReferenceEquals(e.Document, _vm.ActiveDocument)) ?? Entries.FirstOrDefault();
+		if (WindowsList is not null && !ReferenceEquals(WindowsList.SelectedItem, SelectedEntry))
+			WindowsList.SelectedItem = SelectedEntry;
+		UpdateButtons();
+	}
+
+	private void OnDocumentsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => RefreshEntries();
+
+	private void UpdateButtons()
+	{
+		if (ActivateButton is null || SaveButton is null || CloseWindowButton is null)
+			return;
+		var hasSelection = SelectedEntry is not null;
+		ActivateButton.IsEnabled = hasSelection;
+		SaveButton.IsEnabled = hasSelection;
+		CloseWindowButton.IsEnabled = hasSelection;
+	}
+
+	public bool TryActivateSelected()
+	{
+		if (SelectedEntry is null)
+			return false;
+		_vm.ActivateDocument(SelectedEntry.Document);
+		Close();
+		return true;
+	}
+
+	public async Task<bool> TrySaveSelectedAsync()
+	{
+		if (SelectedEntry is null)
+			return false;
+		await _vm.SaveCodeDocumentAsync(SelectedEntry.Document);
+		RefreshEntries();
+		return true;
+	}
+
+	public bool TryCloseSelected()
+	{
+		if (SelectedEntry is null)
+			return false;
+		var doc = SelectedEntry.Document;
+		_vm.CloseDocument(doc);
+		RefreshEntries();
+		return true;
+	}
+
+	private void WindowsList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+	{
+		SelectedEntry = WindowsList.SelectedItem as WindowListEntry;
+		UpdateButtons();
+	}
+
+	private void WindowsList_DoubleTapped(object? sender, TappedEventArgs e)
+	{
+		if (TryActivateSelected())
+			e.Handled = true;
+	}
+
+	private void WindowsList_KeyDown(object? sender, KeyEventArgs e)
+	{
+		if (e.Key == Key.Enter)
+		{
+			e.Handled = true;
+			TryActivateSelected();
+		}
+	}
+
+	private void Activate_Click(object? sender, RoutedEventArgs e) => TryActivateSelected();
+	private async void Save_Click(object? sender, RoutedEventArgs e) => await TrySaveSelectedAsync();
+	private void CloseWindow_Click(object? sender, RoutedEventArgs e) => TryCloseSelected();
+	private void Cancel_Click(object? sender, RoutedEventArgs e) => Close();
+}

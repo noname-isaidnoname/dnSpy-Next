@@ -1,0 +1,107 @@
+# Smoke automation script used by scripts/smoke.sh.
+# Run from the repository root against a Debug build after preparing
+# /tmp/dnspy-next-smoke/app/DnSpy.SampleLibrary.dll as a working copy.
+
+open /tmp/dnspy-next-smoke/app/DnSpy.SampleLibrary.dll
+expect-workspace 1
+
+select DnSpy.SampleLibrary.TaskBoard
+expect-doc TaskBoard.cs
+expect-text public sealed class TaskBoard
+expect-text BuildReportAsync
+
+search TaskBoard
+expect-search 10
+search-option scope current
+search-option kind types
+search "TaskBoard"
+expect-search 1
+search-option kind all
+search-option scope all
+
+select DnSpy.SampleLibrary.TaskBoard::BuildReportAsync
+expect-doc BuildReportAsync
+analyze
+expect-analyzer 4
+dock analyzer
+
+language il
+expect-doc BuildReportAsync
+expect-text .method
+find StreamAsync
+close-find
+
+metadata
+expect-doc metadata
+expect-text SHA-256
+expect-text .NETCoreApp
+
+# C# scripting extension
+script "1 + 2"
+expect-script "return: 3"
+script "var acc = 10;"
+script "acc * 5"
+expect-script "return: 50"
+script-reset
+
+# Debugger foundation extension (process launch + captured output + exit tracking)
+debug
+expect-workspace 1
+debug-launch /usr/bin/dotnet --version
+debug-wait 8000
+expect-debug-session Exited
+
+# AsmEditor: edit a method in C# via the top-level Edit Code window, compile and apply in memory
+language csharp
+select DnSpy.SampleLibrary.TaskBoard::Classify
+expect-doc Classify
+edit-method
+edit-code-replace "\"critical: \"" "\"smoke-edited: \""
+edit-code-compile
+select DnSpy.SampleLibrary.TaskBoard::Classify
+expect-doc Classify
+expect-text "smoke-edited: "
+
+# AsmEditor: Add Class Members (C#) partial skeleton uses hidden type context (private _listeners)
+language csharp
+select DnSpy.SampleLibrary.TaskBoard
+add-members
+edit-code-replace "public sealed partial class TaskBoard\n{\n" "public sealed partial class TaskBoard\n{\n\tpublic int ListenerCount()\n\t{\n\t\treturn _listeners.Count;\n\t}\n\n"
+edit-code-compile
+select DnSpy.SampleLibrary.TaskBoard::ListenerCount
+expect-doc ListenerCount
+expect-text "return _listeners.Count;"
+
+# AsmEditor: whole-module IL round-trip through Microsoft ILAsm 11
+edit-il
+expect-doc DnSpy.SampleLibrary.dll.il
+il-replace "\"imported\"" "\"smoke-imported\""
+assemble-il
+language csharp
+select DnSpy.SampleLibrary.TaskBoard::ImportAsync
+expect-doc ImportAsync
+expect-text "smoke-imported"
+
+# Save the edited working copy through the Save Assembly dialog
+save-as-dialog /tmp/dnspy-next-smoke/app/saved.dll
+save-as-dialog-confirm
+expect-workspace 1
+
+# Full interactive debugger (netcoredbg DAP): breakpoint -> stop -> locals/stack -> continue -> exit
+debugger-open
+debugger-break samples/DnSpy.SampleConsole/Program.cs 13
+debugger-launch false samples/DnSpy.SampleConsole/bin/Debug/net11.0/DnSpy.SampleConsole.dll
+debugger-wait-stopped 15000
+debugger-continue
+debugger-wait-exit 15000
+debugger-close
+
+theme light
+expect-theme light
+theme blue
+expect-theme blue
+theme dark
+expect-theme dark
+
+close-all
+dump

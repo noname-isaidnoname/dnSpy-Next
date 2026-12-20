@@ -1,0 +1,579 @@
+<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DnSpy.App.ViewModels"
+		x:Class="DnSpy.App.Views.DebuggerWindow"
+		x:DataType="vm:DebuggerWindowViewModel"
+		Title="Debugger — dnSpy Next"
+		Width="1280" Height="820"
+		MinWidth="920" MinHeight="600"
+		WindowStartupLocation="CenterOwner"
+		ShowInTaskbar="False"
+		Background="{DynamicResource WindowBackgroundBrush}">
+	<Window.Styles>
+		<Style Selector="Border.panel">
+			<Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderBrushX}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="2" />
+		</Style>
+		<Style Selector="Border.panel-header">
+			<Setter Property="Height" Value="30" />
+			<Setter Property="Background" Value="{DynamicResource PanelAltBackgroundBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource BorderBrushX}" />
+			<Setter Property="BorderThickness" Value="0,0,0,1" />
+			<Setter Property="Padding" Value="10,0" />
+		</Style>
+		<Style Selector="TextBlock.panel-title">
+			<Setter Property="FontSize" Value="11.5" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+		</Style>
+		<Style Selector="TextBlock.panel-meta">
+			<Setter Property="FontSize" Value="11" />
+			<Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+		</Style>
+		<Style Selector="TextBlock.field-label">
+			<Setter Property="FontSize" Value="11" />
+			<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+		</Style>
+		<Style Selector="TextBlock.empty-hint">
+			<Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="HorizontalAlignment" Value="Center" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Setter Property="TextAlignment" Value="Center" />
+			<Setter Property="TextWrapping" Value="Wrap" />
+			<Setter Property="Margin" Value="24" />
+			<Setter Property="IsHitTestVisible" Value="False" />
+		</Style>
+		<Style Selector="TextBlock.mono">
+			<Setter Property="FontFamily" Value="DejaVu Sans Mono, monospace" />
+		</Style>
+		<Style Selector="TextBlock.status-error">
+			<Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+		</Style>
+		<Style Selector="Border.state-dot">
+			<Setter Property="Width" Value="10" />
+			<Setter Property="Height" Value="10" />
+			<Setter Property="CornerRadius" Value="5" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Setter Property="Background" Value="{DynamicResource TextMutedBrush}" />
+		</Style>
+		<Style Selector="Border.state-dot.running">
+			<Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+		</Style>
+		<Style Selector="Border.state-dot.paused">
+			<Setter Property="Background" Value="{DynamicResource WarningBrush}" />
+		</Style>
+		<Style Selector="Border.state-dot.exited">
+			<Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+		</Style>
+		<Style Selector="ListBox.debug-list">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+		</Style>
+		<Style Selector="ListBox.debug-list > ListBoxItem">
+			<Setter Property="Padding" Value="9,4" />
+			<Setter Property="MinHeight" Value="24" />
+			<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		</Style>
+		<Style Selector="TreeView.debug-tree">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="4,4" />
+		</Style>
+		<Style Selector="TreeViewItem">
+			<Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+			<Setter Property="MinHeight" Value="22" />
+			<Setter Property="Padding" Value="2,1" />
+			<Setter Property="FontSize" Value="12" />
+		</Style>
+		<Style Selector="Button.panel-action">
+			<Setter Property="FontSize" Value="11" />
+			<Setter Property="Padding" Value="6,2" />
+			<Setter Property="MinHeight" Value="22" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+		</Style>
+		<Style Selector="CheckBox.output-toggle">
+			<Setter Property="FontSize" Value="11" />
+			<Setter Property="MinHeight" Value="22" />
+			<Setter Property="Margin" Value="0,0,8,0" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+		</Style>
+		<Style Selector="TextBlock.badge">
+			<Setter Property="FontSize" Value="10.5" />
+			<Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+		</Style>
+		<Style Selector="TextBlock.changed">
+			<Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+		</Style>
+	</Window.Styles>
+
+	<Grid RowDefinitions="36,Auto,*">
+		<!-- ================= Debug toolbar ================= -->
+		<Border Grid.Row="0" Height="36" Background="{DynamicResource ToolbarBackgroundBrush}"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+			<Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="6,0">
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+					<Button x:Name="ContinueButton" Classes="toolbar" Content="▶ Continue" Command="{Binding ContinueCommand}"
+							ToolTip.Tip="Continue (F5)" />
+					<Button x:Name="PauseButton" Classes="toolbar" Content="Ⅱ Pause" Command="{Binding PauseCommand}"
+							ToolTip.Tip="Break / Pause (Ctrl+Alt+Break)" />
+					<Border Classes="toolbar-separator" />
+					<Button x:Name="StepOverButton" Classes="toolbar" Content="Step Over" Command="{Binding StepOverCommand}"
+							ToolTip.Tip="Step Over (F10)" />
+					<Button x:Name="StepIntoButton" Classes="toolbar" Content="Step Into" Command="{Binding StepIntoCommand}"
+							ToolTip.Tip="Step Into (F11)" />
+					<Button x:Name="StepOutButton" Classes="toolbar" Content="Step Out" Command="{Binding StepOutCommand}"
+							ToolTip.Tip="Step Out (Shift+F11)" />
+					<Border Classes="toolbar-separator" />
+					<Button x:Name="StopButton" Classes="toolbar" Content="■ Stop" Command="{Binding StopCommand}"
+							ToolTip.Tip="Stop debugging (Shift+F5)" />
+					<Button x:Name="DetachButton" Classes="toolbar" Content="Detach" Command="{Binding DetachCommand}"
+							ToolTip.Tip="Detach from the debuggee and leave it running (disconnect, terminateDebuggee=false)" />
+					<Button x:Name="RestartButton" Classes="toolbar" Content="⟲ Restart" Command="{Binding RestartCommand}"
+							ToolTip.Tip="Terminate and relaunch the last launched program with the same arguments, working directory and environment" />
+					<Border Classes="toolbar-separator" />
+					<Button x:Name="ExceptionSettingsButton" Classes="toolbar" Content="Exceptions…" Click="ExceptionSettings_Click"
+							ToolTip.Tip="Configure exception breakpoints (break when thrown per exception type)" />
+					<Button x:Name="ModulesButton" Classes="toolbar" Content="Modules…" Click="Modules_Click"
+							ToolTip.Tip="Show loaded modules collected from DAP module events (Ctrl+Alt+U)" />
+				</StackPanel>
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+					<Panel Width="10" Height="10" VerticalAlignment="Center">
+						<Border Classes="state-dot" IsVisible="{Binding IsNotDebugging}" />
+						<Border Classes="state-dot running" IsVisible="{Binding IsLaunching}" />
+						<Border Classes="state-dot running" IsVisible="{Binding IsRunning}" />
+						<Border Classes="state-dot paused" IsVisible="{Binding IsPaused}" />
+						<Border Classes="state-dot exited" IsVisible="{Binding IsExited}" />
+					</Panel>
+					<TextBlock x:Name="StateTextBlock" Text="{Binding StateText}" FontWeight="SemiBold"
+							   VerticalAlignment="Center" />
+				</StackPanel>
+				<TextBlock Grid.Column="2" x:Name="StatusTextBlock" Text="{Binding CurrentStatus}" FontSize="11.5"
+						   Foreground="{DynamicResource TextSecondaryBrush}"
+						   Classes.status-error="{Binding StatusIsError}"
+						   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0"
+						   ToolTip.Tip="{Binding CurrentStatus}" />
+				<StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+					<TextBlock x:Name="ProcessInfoTextBlock" Text="{Binding ProcessInfoText}" FontSize="11.5"
+							   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
+							   TextTrimming="CharacterEllipsis" MaxWidth="260" ToolTip.Tip="{Binding ProcessInfoText}" />
+					<Border Classes="toolbar-separator" />
+					<TextBlock Text="Elapsed" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+					<TextBlock x:Name="ElapsedTextBlock" Text="{Binding ElapsedText}" FontFamily="DejaVu Sans Mono, monospace"
+							   FontSize="12" VerticalAlignment="Center" MinWidth="42" TextAlignment="Right" />
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- ================= Launch / attach bar ================= -->
+		<Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="8,8">
+			<StackPanel Spacing="6">
+				<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+					<TextBlock Grid.Column="0" Classes="field-label" Text="Program" />
+					<TextBox Grid.Column="1" x:Name="ProgramPathBox" Text="{Binding ProgramPath, Mode=TwoWay}"
+							 PlaceholderText="Path to a .dll or executable to debug" />
+					<Button Grid.Column="2" x:Name="BrowseProgramButton" Classes="secondary" Content="Browse…"
+							Click="BrowseProgram_Click" Padding="10,4" MinHeight="28"
+							ToolTip.Tip="Choose the program to debug" />
+					<Button Grid.Column="3" x:Name="StartDebuggingDialogButton" Classes="secondary" Content="Start Debugging…"
+							Click="StartDebuggingDialog_Click" Padding="10,4" MinHeight="28"
+							ToolTip.Tip="Open the Debug Program dialog (program, arguments, working dir, environment, stop at entry)" />
+					<Button Grid.Column="4" x:Name="LaunchButton" Classes="accent" Content="▶ Launch"
+							Command="{Binding LaunchCommand}" Padding="12,4" MinHeight="28"
+							ToolTip.Tip="Launch the debugger (F5 when not debugging)" />
+					<TextBlock Grid.Column="5" Classes="field-label" Text="Attach PID" />
+					<TextBox Grid.Column="6" x:Name="AttachPidBox" Text="{Binding AttachPidText, Mode=TwoWay}"
+							 Width="78" PlaceholderText="1234" />
+					<Button Grid.Column="7" x:Name="AttachButton" Classes="secondary" Content="Attach"
+							Command="{Binding AttachCommand}" Padding="10,4" MinHeight="28"
+							ToolTip.Tip="Attach the debugger to the process id in the PID box" />
+					<Button Grid.Column="8" x:Name="AttachToProcessButton" Classes="secondary" Content="Attach to Process…"
+							Click="AttachToProcess_Click" Padding="10,4" MinHeight="28"
+							ToolTip.Tip="Browse running processes and attach to the selected process" />
+				</Grid>
+				<Grid ColumnDefinitions="Auto,*,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+					<TextBlock Grid.Column="0" Classes="field-label" Text="Arguments" />
+					<TextBox Grid.Column="1" x:Name="ArgumentsBox" Text="{Binding Arguments, Mode=TwoWay}"
+							 PlaceholderText="Command-line arguments (optional)" />
+					<TextBlock Grid.Column="2" Classes="field-label" Text="Working dir" />
+					<TextBox Grid.Column="3" x:Name="WorkingDirectoryBox" Text="{Binding WorkingDirectory, Mode=TwoWay}"
+							 PlaceholderText="Defaults to the program folder" />
+					<CheckBox Grid.Column="4" x:Name="StopAtEntryCheck" Content="Stop at entry"
+							  IsChecked="{Binding StopAtEntry, Mode=TwoWay}" VerticalAlignment="Center"
+							  ToolTip.Tip="Pause at the program entry point before running user code" />
+					<Button Grid.Column="5" x:Name="EnvironmentButton" Classes="secondary" Content="Environment…"
+							Click="EditEnvironment_Click" Padding="10,4" MinHeight="28"
+							ToolTip.Tip="Edit environment variables passed to the launched program" />
+					<TextBlock Grid.Column="6" x:Name="EnvironmentSummaryText" Text="{Binding EnvironmentSummaryText}"
+							   Classes="field-label" MaxWidth="100" ToolTip.Tip="{Binding EnvironmentSummaryText}" />
+					<Button Grid.Column="7" x:Name="StartWithoutDebuggingButton" Classes="secondary" Content="Start Without Debugging"
+							Command="{Binding StartWithoutDebuggingCommand}" Padding="10,4" MinHeight="28"
+							ToolTip.Tip="Start the program normally (no debugger attached) with the same arguments, working directory and environment" />
+				</Grid>
+			</StackPanel>
+		</Border>
+
+		<!-- ================= Main content ================= -->
+		<Grid Grid.Row="2" ColumnDefinitions="300,4,*">
+			<!-- Left sidebar: Breakpoints -->
+			<Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}"
+					BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,1,0">
+				<Grid RowDefinitions="Auto,Auto,*,Auto">
+					<Border Grid.Row="0" Height="30" Background="{DynamicResource PanelAltBackgroundBrush}"
+							BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="10,0">
+						<Grid ColumnDefinitions="*,Auto">
+							<TextBlock Grid.Column="0" Classes="panel-title" Text="Breakpoints" />
+							<TextBlock Grid.Column="1" Classes="panel-meta" Text="{Binding BreakpointCountText}" />
+						</Grid>
+					</Border>
+
+					<Border Grid.Row="1" Padding="10,8" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+						<StackPanel Spacing="5">
+							<TextBlock Classes="field-label" Text="Source file" />
+							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+								<TextBox Grid.Column="0" x:Name="SourceFilePathBox" Text="{Binding SourceFilePath, Mode=TwoWay}"
+										 PlaceholderText="/path/to/Program.cs" />
+								<Button Grid.Column="1" x:Name="BrowseSourceButton" Classes="secondary" Content="Browse…"
+										Click="BrowseSource_Click" Padding="8,4" MinHeight="28"
+										ToolTip.Tip="Choose a source file" />
+							</Grid>
+							<TextBlock Classes="field-label" Text="Lines" Margin="0,3,0,0" />
+							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+								<TextBox Grid.Column="0" x:Name="BreakpointLinesBox" Text="{Binding BreakpointLinesText, Mode=TwoWay}"
+										 PlaceholderText="13 or 13; 14" />
+								<Button Grid.Column="1" x:Name="AddBreakpointButton" Classes="accent" Content="Set"
+										Command="{Binding ApplyBreakpointInputCommand}" Padding="12,4" MinHeight="28"
+										ToolTip.Tip="Set breakpoints for this file at the listed lines" />
+							</Grid>
+							<TextBlock Text="Separate multiple lines with ';'. Double-click or right-click a breakpoint to edit conditions, hit counts and tracepoints. Disabled breakpoints stay in the list and are omitted from DAP requests."
+									   FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+						</StackPanel>
+					</Border>
+
+					<Grid Grid.Row="2">
+						<ListBox x:Name="BreakpointsList" Classes="debug-list"
+								 ItemsSource="{Binding Breakpoints}"
+								 SelectedItem="{Binding SelectedBreakpoint, Mode=TwoWay}"
+								 DoubleTapped="BreakpointsList_DoubleTapped">
+							<ListBox.ItemTemplate>
+								<DataTemplate x:DataType="vm:BreakpointItemViewModel">
+									<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8"
+										  ContextRequested="BreakpointItem_ContextRequested">
+										<Grid.ContextMenu>
+											<ContextMenu>
+												<MenuItem Header="Edit Breakpoint…" Click="EditBreakpointMenu_Click" />
+												<MenuItem Header="Enable / Disable" Click="ToggleBreakpointMenu_Click" />
+												<MenuItem Header="Remove Breakpoint" Click="RemoveBreakpointMenu_Click" />
+											</ContextMenu>
+										</Grid.ContextMenu>
+										<Panel Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center">
+											<Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource TextMutedBrush}"
+													IsVisible="{Binding IsDisabled}" Opacity="0.6" />
+											<Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource WarningBrush}"
+													IsVisible="{Binding IsPendingOnly}" />
+											<Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource SuccessBrush}"
+													IsVisible="{Binding IsVerified}" />
+											<Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource TextMutedBrush}"
+													IsVisible="{Binding IsUnverified}" />
+										</Panel>
+										<StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+											<StackPanel Orientation="Horizontal" Spacing="6">
+												<TextBlock Text="{Binding LocationText}" FontFamily="DejaVu Sans Mono, monospace"
+														   FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+												<TextBlock Text="{Binding StatusText}" FontSize="10.5"
+														   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+											</StackPanel>
+											<TextBlock Text="{Binding DetailText}" FontSize="10.5"
+													   Foreground="{DynamicResource TextMutedBrush}"
+													   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ToolTipText}" />
+											<TextBlock Text="{Binding OptionsText}" IsVisible="{Binding HasOptions}"
+													   Classes="badge" TextTrimming="CharacterEllipsis"
+													   ToolTip.Tip="{Binding OptionsText}" />
+										</StackPanel>
+										<Button Grid.Column="2" Classes="toolbar icon-only" Content="✕" Click="RemoveBreakpoint_Click"
+												ToolTip.Tip="Remove breakpoint" VerticalAlignment="Center" />
+									</Grid>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+						<TextBlock Classes="empty-hint" IsVisible="{Binding IsBreakpointsEmpty}"
+								   Text="No breakpoints yet.&#10;Add a source file and line numbers above." />
+					</Grid>
+
+					<Border Grid.Row="3" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" Padding="8,6"
+							Background="{DynamicResource PanelAltBackgroundBrush}">
+						<StackPanel Spacing="5">
+							<StackPanel Orientation="Horizontal" Spacing="6">
+								<Button x:Name="NewBreakpointButton" Classes="secondary" Content="New…"
+										Click="NewBreakpoint_Click" Padding="10,4" MinHeight="28" FontSize="11.5"
+										ToolTip.Tip="Create a breakpoint with condition, hit count and tracepoint options" />
+								<Button x:Name="EditBreakpointButton" Classes="secondary" Content="Edit…"
+										Click="EditSelectedBreakpoint_Click" Padding="10,4" MinHeight="28" FontSize="11.5"
+										ToolTip.Tip="Edit the selected breakpoint options" />
+							</StackPanel>
+							<StackPanel Orientation="Horizontal" Spacing="6">
+								<Button x:Name="RemoveSelectedBreakpointButton" Classes="secondary" Content="Remove Selected"
+										Command="{Binding RemoveSelectedBreakpointCommand}" Padding="10,4" MinHeight="28" FontSize="11.5" />
+								<Button x:Name="ClearBreakpointsButton" Classes="secondary" Content="Clear All"
+										Command="{Binding ClearBreakpointsCommand}" Padding="10,4" MinHeight="28" FontSize="11.5" />
+							</StackPanel>
+						</StackPanel>
+					</Border>
+				</Grid>
+			</Border>
+
+			<GridSplitter Grid.Column="1" Width="4" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+						  Background="Transparent" />
+
+			<!-- Right workspace -->
+			<Grid Grid.Column="2" Margin="6" RowDefinitions="1.02*,4,1.18*,4,0.88*">
+				<!-- Threads + Call Stack -->
+				<Grid Grid.Row="0" ColumnDefinitions="*,4,1.3*">
+					<Border Grid.Column="0" Classes="panel" ClipToBounds="True">
+						<Grid RowDefinitions="Auto,*">
+							<Border Grid.Row="0" Classes="panel-header">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="Threads" />
+									<TextBlock Grid.Column="1" Classes="panel-meta" Text="{Binding ThreadCount}" />
+								</Grid>
+							</Border>
+							<Grid Grid.Row="1">
+								<ListBox x:Name="ThreadsList" Classes="debug-list"
+										 ItemsSource="{Binding Threads}"
+										 SelectedItem="{Binding SelectedThread, Mode=TwoWay}">
+									<ListBox.ItemTemplate>
+										<DataTemplate x:DataType="vm:ThreadItemViewModel">
+											<TextBlock Text="{Binding DisplayText}" ToolTip.Tip="{Binding ToolTipText}"
+													   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
+													   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+										</DataTemplate>
+									</ListBox.ItemTemplate>
+								</ListBox>
+								<TextBlock Classes="empty-hint" IsVisible="{Binding IsThreadsEmpty}"
+										   Text="No threads. Threads appear when the debuggee pauses." />
+							</Grid>
+						</Grid>
+					</Border>
+
+					<GridSplitter Grid.Column="1" Width="4" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+								  Background="Transparent" />
+
+					<Border Grid.Column="2" Classes="panel" ClipToBounds="True">
+						<Grid RowDefinitions="Auto,*">
+							<Border Grid.Row="0" Classes="panel-header">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="Call Stack" />
+									<TextBlock Grid.Column="1" Classes="panel-meta" Text="{Binding StackFrameCount}" />
+								</Grid>
+							</Border>
+							<Grid Grid.Row="1">
+								<ListBox x:Name="CallStackList" Classes="debug-list"
+										 ItemsSource="{Binding StackFrames}"
+										 SelectedItem="{Binding SelectedFrame, Mode=TwoWay}">
+									<ListBox.ItemTemplate>
+										<DataTemplate x:DataType="vm:StackFrameItemViewModel">
+											<TextBlock Text="{Binding DisplayText}" ToolTip.Tip="{Binding DisplayText}"
+													   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
+													   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+										</DataTemplate>
+									</ListBox.ItemTemplate>
+								</ListBox>
+								<TextBlock Classes="empty-hint" IsVisible="{Binding IsCallStackEmpty}"
+										   Text="No call stack. Pause at a breakpoint or step to see frames." />
+							</Grid>
+						</Grid>
+					</Border>
+				</Grid>
+
+				<GridSplitter Grid.Row="1" Height="4" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+							  Background="Transparent" />
+
+				<!-- Variables / Scopes -->
+				<Border Grid.Row="2" Classes="panel" ClipToBounds="True">
+					<Grid RowDefinitions="Auto,*">
+						<Border Grid.Row="0" Classes="panel-header">
+							<Grid ColumnDefinitions="Auto,*,Auto">
+								<TextBlock Grid.Column="0" Classes="panel-title" Text="Locals / Variables" />
+								<TextBlock Grid.Column="2" Classes="panel-meta" Text="{Binding SelectedFrameDisplay}"
+										   MaxWidth="560" />
+							</Grid>
+						</Border>
+						<Grid Grid.Row="1">
+							<TreeView x:Name="VariablesTree" Classes="debug-tree"
+									  ItemsSource="{Binding RootVariables}"
+									  SelectedItem="{Binding SelectedVariable, Mode=TwoWay}">
+								<TreeView.ItemTemplate>
+									<TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:VariableNodeViewModel">
+										<StackPanel Orientation="Horizontal" Spacing="6" Margin="1,1,0,1" VerticalAlignment="Center"
+													  ContextRequested="VariableItem_ContextRequested">
+											<StackPanel.ContextMenu>
+												<ContextMenu>
+													<MenuItem Header="Copy Value" Click="CopyVariableValueMenu_Click" />
+													<MenuItem Header="Copy Name" Click="CopyVariableNameMenu_Click" />
+													<MenuItem Header="Add to Watch" Click="AddVariableWatchMenu_Click" />
+													<MenuItem Header="Edit Value…" Click="EditVariableValueMenu_Click" />
+													<Separator />
+													<MenuItem Header="Expand" Click="ExpandVariableMenu_Click" />
+													<MenuItem Header="Collapse" Click="CollapseVariableMenu_Click" />
+												</ContextMenu>
+											</StackPanel.ContextMenu>
+											<TextBlock Text="{Binding Name}" IsVisible="{Binding IsScope}"
+													   FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}"
+													   VerticalAlignment="Center" />
+											<TextBlock Text="{Binding DisplayText}" IsVisible="{Binding IsValueNode}"
+													   Classes.changed="{Binding IsChanged}"
+													   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
+													   VerticalAlignment="Center" ToolTip.Tip="{Binding ToolTipText}" />
+										</StackPanel>
+									</TreeDataTemplate>
+								</TreeView.ItemTemplate>
+							</TreeView>
+							<TextBlock Classes="empty-hint" IsVisible="{Binding IsVariablesEmpty}"
+									   Text="No variables. Pause at a breakpoint or step to inspect locals and arguments." />
+						</Grid>
+					</Grid>
+				</Border>
+
+				<GridSplitter Grid.Row="3" Height="4" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+							  Background="Transparent" />
+
+				<!-- Evaluate / Watch + Output -->
+				<Grid Grid.Row="4" ColumnDefinitions="1.05*,4,*">
+					<Border Grid.Column="0" Classes="panel" ClipToBounds="True">
+						<Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+							<Border Grid.Row="0" Classes="panel-header">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="Evaluate / Watch" />
+									<TextBlock Grid.Column="1" Classes="panel-meta" ToolTip.Tip="Right-click variables for Copy Value/Name, Add to Watch, Edit Value (DAP setVariable), Expand/Collapse. Watches re-evaluate on every stop." Text="Variable actions: right-click" />
+								</Grid>
+							</Border>
+							<Border Grid.Row="1" Padding="8,8" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+									<TextBox Grid.Column="0" x:Name="EvaluateBox" Text="{Binding EvaluateExpression, Mode=TwoWay}"
+											 PlaceholderText="Expression (e.g. a + b)" KeyDown="EvaluateBox_KeyDown" />
+									<Button Grid.Column="1" x:Name="EvaluateButton" Classes="accent" Content="Evaluate"
+											Command="{Binding EvaluateCommand}" Padding="12,4" MinHeight="28"
+											ToolTip.Tip="Evaluate the expression in the selected frame (Enter)" />
+								</Grid>
+							</Border>
+							<Border Grid.Row="2" Padding="9,6" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1"
+									MinHeight="30" Background="{DynamicResource CodeBackgroundBrush}">
+								<Grid>
+									<TextBlock x:Name="EvaluateResultText" Text="{Binding EvaluateResultText}" IsVisible="{Binding HasEvaluateResult}"
+											   FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextWrapping="Wrap"
+											   Classes.status-error="{Binding IsEvaluateError}" />
+									<TextBlock Text="Evaluation result appears here. Press Enter in the box to evaluate."
+											   IsVisible="{Binding IsEvaluateResultEmpty}"
+											   Foreground="{DynamicResource TextMutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+								</Grid>
+							</Border>
+							<Border Grid.Row="3" Padding="9,4" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+								<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+									<TextBlock Grid.Column="0" Text="Watches" FontSize="11" FontWeight="SemiBold"
+											   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+									<Button Grid.Column="1" x:Name="ReevaluateWatchesButton" Classes="link" Content="Re-evaluate All"
+											Click="ReevaluateWatches_Click" FontSize="11" ToolTip.Tip="Re-evaluate every watch in the selected frame" />
+									<Button Grid.Column="2" x:Name="ClearWatchesButton" Classes="link" Content="Clear"
+											Command="{Binding ClearWatchesCommand}" FontSize="11" ToolTip.Tip="Clear the watch history" />
+								</Grid>
+							</Border>
+							<Grid Grid.Row="4">
+								<ListBox x:Name="WatchesList" Classes="debug-list"
+										 ItemsSource="{Binding Watches}"
+										 DoubleTapped="WatchesList_DoubleTapped">
+									<ListBox.ItemTemplate>
+										<DataTemplate x:DataType="vm:WatchItemViewModel">
+											<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8"
+												  ContextRequested="WatchItem_ContextRequested">
+												<Grid.ContextMenu>
+													<ContextMenu>
+														<MenuItem Header="Re-evaluate" Click="ReevaluateWatchMenu_Click" />
+														<MenuItem Header="Edit Expression…" Click="EditWatchMenu_Click" />
+														<MenuItem Header="Copy Value" Click="CopyWatchValueMenu_Click" />
+														<Separator />
+														<MenuItem Header="Remove Watch" Click="RemoveWatchMenu_Click" />
+													</ContextMenu>
+												</Grid.ContextMenu>
+												<TextBlock Grid.Column="0" Text="{Binding Expression}"
+														   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
+														   Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Top" />
+												<TextBlock Grid.Column="1" Text="{Binding ResultText}"
+														   Classes.status-error="{Binding IsError}"
+														   FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextWrapping="Wrap" />
+												<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1" VerticalAlignment="Top">
+													<Button Classes="toolbar icon-only" Content="✎" Click="EditWatchRow_Click"
+															ToolTip.Tip="Edit watch expression" />
+													<Button Classes="toolbar icon-only" Content="✕" Click="RemoveWatchRow_Click"
+															ToolTip.Tip="Remove watch" />
+												</StackPanel>
+											</Grid>
+										</DataTemplate>
+									</ListBox.ItemTemplate>
+								</ListBox>
+								<TextBlock Classes="empty-hint" IsVisible="{Binding IsWatchesEmpty}"
+										   Text="No watches yet. Double-click a watch to evaluate it again; watches re-evaluate when execution stops." />
+							</Grid>
+						</Grid>
+					</Border>
+
+					<GridSplitter Grid.Column="1" Width="4" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+								  Background="Transparent" />
+
+					<Border Grid.Column="2" Classes="panel" ClipToBounds="True">
+						<Grid RowDefinitions="Auto,Auto,*">
+							<Border Grid.Row="0" Classes="panel-header">
+								<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="Output" />
+									<Button Grid.Column="1" x:Name="CopyOutputButton" Classes="link panel-action" Content="Copy"
+											Command="{Binding CopyOutputCommand}" ToolTip.Tip="Copy the visible output to the clipboard" />
+									<Button Grid.Column="2" x:Name="ClearOutputButton" Classes="link panel-action" Content="Clear"
+											Command="{Binding ClearOutputCommand}" ToolTip.Tip="Clear the output log" />
+								</Grid>
+							</Border>
+							<Border Grid.Row="1" Padding="8,3" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1"
+									Background="{DynamicResource PanelAltBackgroundBrush}">
+								<WrapPanel Orientation="Horizontal">
+									<CheckBox x:Name="ShowStdoutCheck" Classes="output-toggle" Content="stdout"
+											  IsChecked="{Binding ShowProgramStdout, Mode=TwoWay}" />
+									<CheckBox x:Name="ShowStderrCheck" Classes="output-toggle" Content="stderr"
+											  IsChecked="{Binding ShowProgramStderr, Mode=TwoWay}" />
+									<CheckBox x:Name="ShowDebuggerCheck" Classes="output-toggle" Content="debugger"
+											  IsChecked="{Binding ShowDebuggerMessages, Mode=TwoWay}" />
+									<CheckBox x:Name="ShowModulesCheck" Classes="output-toggle" Content="modules"
+											  IsChecked="{Binding ShowModuleEvents, Mode=TwoWay}" />
+									<CheckBox x:Name="ShowThreadsCheck" Classes="output-toggle" Content="threads"
+											  IsChecked="{Binding ShowThreadEvents, Mode=TwoWay}" />
+									<CheckBox x:Name="ShowProcessCheck" Classes="output-toggle" Content="process"
+											  IsChecked="{Binding ShowProcessEvents, Mode=TwoWay}" />
+									<CheckBox x:Name="ShowExceptionsCheck" Classes="output-toggle" Content="exceptions"
+											  IsChecked="{Binding ShowExceptionEvents, Mode=TwoWay}" />
+								</WrapPanel>
+							</Border>
+							<Grid Grid.Row="2" Background="{DynamicResource CodeBackgroundBrush}">
+								<ScrollViewer x:Name="OutputScroll" HorizontalScrollBarVisibility="Auto"
+											  VerticalScrollBarVisibility="Auto" Padding="8,6">
+									<SelectableTextBlock x:Name="OutputTextBlock" Text="{Binding OutputText}"
+														 FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
+														 TextWrapping="NoWrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+								</ScrollViewer>
+								<TextBlock Classes="empty-hint" IsVisible="{Binding IsOutputEmpty}"
+										   Text="Program output and debugger messages appear here." />
+							</Grid>
+						</Grid>
+					</Border>
+				</Grid>
+			</Grid>
+		</Grid>
+	</Grid>
+</Window>

@@ -1,0 +1,263 @@
+using dnlib.DotNet;
+using DnSpy.Core;
+using DnSpy.Extensions;
+using DnSpy.Extension.BamlDecompiler.Baml;
+
+namespace DnSpy.Extension.BamlDecompiler;
+
+/// <summary>
+/// Native BAML decompiler extension. Parses WPF BAML streams embedded in .baml resources
+/// or .g.resources / .resources bundles and emits readable XAML, without depending on
+/// System.Xaml or WPF.
+/// </summary>
+public sealed class BamlDecompilerExtension : IBamlDecompilerExtension
+{
+	public string Id => "DnSpy.BamlDecompiler";
+	public string Name => "BAML Decompiler";
+	public string Version => "1.0.0";
+	public string Description => "Decompiles WPF BAML streams embedded in .baml resources and .resources/.g.resources bundles into XAML.";
+	public string Category => "Decompilation";
+
+	/// <summary>Current decompilation options (mirrors baseline BamlSettings).</summary>
+	public BamlDecompilationOptions Options { get; set; } = new();
+
+	public void Initialize(IExtensionHost host)
+	{
+		host.RegisterFeature(new ExtensionFeature(
+			"baml-parsing",
+			"BAML parsing",
+			"Parses WPF BAML binary streams (records, type/property/string tables, deferred content and resource keys).",
+			"Decompilation"));
+		host.RegisterFeature(new ExtensionFeature(
+			"baml-xaml-output",
+			"XAML output",
+			"Converts BAML elements, properties, markup extensions, styles, templates and resources into readable XAML.",
+			"Decompilation"));
+		host.RegisterFeature(new ExtensionFeature(
+			"baml-resource-bundles",
+			"Resource bundles",
+			"Discovers and extracts .baml entries from .g.resources and .resources resource bundles.",
+			"Decompilation"));
+		host.Log("BAML decompiler extension initialized: BAML parsing, XAML output and resource bundles registered.", ExtensionLogLevel.Info);
+	}
+
+	public bool IsBamlResource(LoadedAssembly assembly, string resourceName, out string? entryName)
+	{
+		entryName = null;
+		if (assembly is null || string.IsNullOrEmpty(resourceName))
+			return false;
+
+		var resource = FindResource(assembly, resourceName);
+		if (resource is not EmbeddedResource embedded)
+			return false;
+
+		var name = resource.Name?.String ?? resourceName;
+		if (name.EndsWith(".baml", StringComparison.OrdinalIgnoreCase)) {
+			entryName = name;
+			return true;
+		}
+
+		if (!name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase))
+			return false;
+
+		byte[] data;
+		try {
+			data = embedded.CreateReader().ToArray();
+		}
+		catch {
+			return false;
+		}
+
+		var entries = BamlResourceBundle.ListBamlEntries(data);
+		if (entries.Count == 0)
+			return false;
+		entryName = entries[0];
+		return true;
+	}
+
+	public IReadOnlyList<string> ListBamlEntries(LoadedAssembly assembly, string resourceName)
+	{
+		if (assembly is null || string.IsNullOrEmpty(resourceName))
+			return Array.Empty<string>();
+
+		var resource = FindResource(assembly, resourceName);
+		if (resource is not EmbeddedResource embedded)
+			return Array.Empty<string>();
+
+		var name = resource.Name?.String ?? resourceName;
+		if (name.EndsWith(".baml", StringComparison.OrdinalIgnoreCase))
+			return new[] { name };
+
+		if (!name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase))
+			return Array.Empty<string>();
+
+		try {
+			var data = embedded.CreateReader().ToArray();
+			return BamlResourceBundle.ListBamlEntries(data);
+		}
+		catch {
+			return Array.Empty<string>();
+		}
+	}
+
+	public BamlDecompileResult Decompile(LoadedAssembly assembly, string resourceName, string? entryName = null, CancellationToken cancellationToken = default) =>
+		Decompile(assembly, resourceName, entryName, Options, cancellationToken);
+
+	public BamlDecompileResult Decompile(LoadedAssembly assembly, string resourceName, string? entryName, BamlDecompilationOptions options, CancellationToken cancellationToken = default)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+		options ??= Options;
+		if (assembly is null)
+			return new BamlDecompileResult(false, null, "No assembly was provided.", entryName, Array.Empty<string>());
+		if (string.IsNullOrEmpty(resourceName))
+			return new BamlDecompileResult(false, null, "No resource name was provided.", entryName, Array.Empty<string>());
+
+		var resource = FindResource(assembly, resourceName);
+		if (resource is null)
+			return new BamlDecompileResult(false, null, $"Resource '{resourceName}' was not found in assembly '{assembly.Name}'.", entryName, Array.Empty<string>());
+		if (resource is not EmbeddedResource embedded)
+			return new BamlDecompileResult(false, null, $"Resource '{resourceName}' is not an embedded resource.", entryName, Array.Empty<string>());
+
+		byte[] resourceBytes;
+		try {
+			resourceBytes = embedded.CreateReader().ToArray();
+		}
+		catch (Exception ex) {
+			return new BamlDecompileResult(false, null, $"Could not read resource '{resourceName}': {ex.Message}", entryName, Array.Empty<string>());
+		}
+
+		var name = resource.Name?.String ?? resourceName;
+		if (name.EndsWith(".baml", StringComparison.OrdinalIgnoreCase)) {
+			if (entryName is not null &&
+				!string.Equals(entryName, name, StringComparison.OrdinalIgnoreCase) &&
+				!name.EndsWith("/" + entryName, StringComparison.OrdinalIgnoreCase) &&
+				!string.Equals(Path.GetFileName(name), entryName, StringComparison.OrdinalIgnoreCase)) {
+				return new BamlDecompileResult(false, null, $"BAML entry '{entryName}' was not found; the resource itself is '{name}'.", name, Array.Empty<string>());
+			}
+			return DecompileBytesCore(resourceBytes, assembly, name, options, cancellationToken);
+		}
+
+		if (!name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase)) {
+			return new BamlDecompileResult(false, null, $"Resource '{name}' is neither a .baml resource nor a .resources bundle.", entryName, Array.Empty<string>());
+		}
+
+		var entries = BamlResourceBundle.ListBamlEntries(resourceBytes);
+		if (entries.Count == 0)
+			return new BamlDecompileResult(false, null, $"Resource bundle '{name}' contains no .baml entries.", entryName, Array.Empty<string>());
+
+		string actualEntry;
+		if (entryName is null) {
+			actualEntry = entries[0];
+		}
+		else {
+			actualEntry = entries.FirstOrDefault(e => string.Equals(e, entryName, StringComparison.Ordinal))
+				?? entries.FirstOrDefault(e => string.Equals(e, entryName, StringComparison.OrdinalIgnoreCase))
+				?? "";
+			if (actualEntry.Length == 0)
+				return new BamlDecompileResult(false, null, $"BAML entry '{entryName}' was not found in resource bundle '{name}'.", entryName, Array.Empty<string>());
+		}
+
+		if (!BamlResourceBundle.TryGetEntry(resourceBytes, actualEntry, out var bamlBytes, out var error))
+			return new BamlDecompileResult(false, null, error ?? $"Could not extract BAML entry '{actualEntry}'.", actualEntry, Array.Empty<string>());
+
+		return DecompileBytesCore(bamlBytes, assembly, actualEntry, options, cancellationToken);
+	}
+
+	public BamlDecompileResult DecompileBytes(byte[] bamlBytes, LoadedAssembly? assembly, CancellationToken cancellationToken = default) =>
+		DecompileBytesCore(bamlBytes, assembly, null, Options, cancellationToken);
+
+	public BamlDecompileResult DecompileBytes(byte[] bamlBytes, LoadedAssembly? assembly, BamlDecompilationOptions options, CancellationToken cancellationToken = default) =>
+		DecompileBytesCore(bamlBytes, assembly, null, options ?? Options, cancellationToken);
+
+	/// <summary>Disassembles BAML bytes to a readable record listing.</summary>
+	public BamlDecompileResult DisassembleBytes(byte[] bamlBytes, CancellationToken cancellationToken = default)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+		if (bamlBytes is null || bamlBytes.Length == 0)
+			return new BamlDecompileResult(false, null, "BAML data is empty.", null, Array.Empty<string>());
+		try {
+			using var stream = new MemoryStream(bamlBytes, writable: false);
+			if (stream.Length < 28)
+				return new BamlDecompileResult(false, null, "BAML data is truncated: header is incomplete.", null, Array.Empty<string>());
+			if (!BamlReader.IsBamlHeader(stream))
+				return new BamlDecompileResult(false, null, "Invalid BAML header: missing MSBAML signature.", null, Array.Empty<string>());
+			var document = BamlReader.ReadDocument(stream, cancellationToken);
+			return new BamlDecompileResult(true, BamlDisassembler.Disassemble(document), null, null, Array.Empty<string>());
+		}
+		catch (OperationCanceledException) {
+			throw;
+		}
+		catch (Exception ex) {
+			return new BamlDecompileResult(false, null, $"Malformed or unsupported BAML: {ex.Message}", null, Array.Empty<string>());
+		}
+	}
+
+	BamlDecompileResult DecompileBytesCore(byte[] bamlBytes, LoadedAssembly? assembly, string? entryName, BamlDecompilationOptions options, CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+		options ??= Options;
+		if (bamlBytes is null || bamlBytes.Length == 0)
+			return new BamlDecompileResult(false, null, "BAML data is empty.", entryName, Array.Empty<string>());
+
+		try {
+			using var stream = new MemoryStream(bamlBytes, writable: false);
+			if (stream.Length < 28)
+				return new BamlDecompileResult(false, null, "BAML data is truncated: header is incomplete.", entryName, Array.Empty<string>());
+			if (!BamlReader.IsBamlHeader(stream))
+				return new BamlDecompileResult(false, null, "Invalid BAML header: missing MSBAML signature.", entryName, Array.Empty<string>());
+
+			ModuleDef? module = assembly?.Module;
+			var document = BamlReader.ReadDocument(stream, cancellationToken);
+			if (options.DisassembleBaml) {
+				var listing = BamlDisassembler.Disassemble(document);
+				return new BamlDecompileResult(true, listing, null, entryName, Array.Empty<string>());
+			}
+			var converter = new BamlToXaml(document, module, cancellationToken) { EmitErrorComments = options.EmitErrorComments };
+			var root = converter.Convert();
+			var xaml = XamlOutputFormatter.Serialize(root, options);
+			return new BamlDecompileResult(true, xaml, null, entryName, converter.Warnings.ToArray());
+		}
+		catch (OperationCanceledException) {
+			throw;
+		}
+		catch (EndOfStreamException) {
+			return new BamlDecompileResult(false, null, "Truncated or malformed BAML: unexpected end of data.", entryName, Array.Empty<string>());
+		}
+		catch (NotSupportedException ex) {
+			return new BamlDecompileResult(false, null, $"Unsupported BAML: {ex.Message}", entryName, Array.Empty<string>());
+		}
+		catch (InvalidDataException ex) {
+			return new BamlDecompileResult(false, null, $"Malformed BAML: {ex.Message}", entryName, Array.Empty<string>());
+		}
+		catch (Exception ex) {
+			return new BamlDecompileResult(false, null, $"Malformed or unsupported BAML: {ex.Message}", entryName, Array.Empty<string>());
+		}
+	}
+
+	static Resource? FindResource(LoadedAssembly assembly, string resourceName)
+	{
+		var resources = assembly.Module.Resources;
+		foreach (var resource in resources) {
+			if (string.Equals(resource.Name?.String, resourceName, StringComparison.Ordinal))
+				return resource;
+		}
+		foreach (var resource in resources) {
+			if (string.Equals(resource.Name?.String, resourceName, StringComparison.OrdinalIgnoreCase))
+				return resource;
+		}
+		// Allow callers to pass the resource leaf name if it uniquely identifies one resource.
+		Resource? match = null;
+		foreach (var resource in resources) {
+			var fullName = resource.Name?.String;
+			if (string.IsNullOrEmpty(fullName))
+				continue;
+			if (fullName.EndsWith("/" + resourceName, StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(Path.GetFileName(fullName), resourceName, StringComparison.OrdinalIgnoreCase)) {
+				if (match is not null)
+					return null;
+				match = resource;
+			}
+		}
+		return match;
+	}
+}

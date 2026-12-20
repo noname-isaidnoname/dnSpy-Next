@@ -1,0 +1,105 @@
+<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:DnSpy.App.ViewModels"
+		x:Class="DnSpy.App.Views.AttachToProcessDialog"
+		Width="1000" Height="500" MinWidth="720" MinHeight="380"
+		WindowStartupLocation="CenterOwner"
+		Title="Attach to Process"
+		Background="{DynamicResource WindowBackgroundBrush}"
+		ShowInTaskbar="False">
+	<Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+		<Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+				<TextBlock Text="Attach to Process" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="1" x:Name="CountTextBlock" Text="{Binding CountText}" FontSize="11.5"
+						   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+			</Grid>
+		</Border>
+
+		<StackPanel Grid.Row="1" Margin="14,10,14,6" Spacing="6">
+			<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" Text="Search" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
+						   ToolTip.Tip="{Binding SearchToolTip}" />
+				<TextBox Grid.Column="1" x:Name="FilterBox" Text="{Binding FilterText, Mode=TwoWay}"
+						 ToolTip.Tip="{Binding SearchToolTip}"
+						 PlaceholderText="Search: plain text, or -p Process / -i ID / -t Title / -T Type / -a Architecture / -f Filename / -c Command Line" />
+				<Button Grid.Column="2" x:Name="SearchHelpButton" Classes="secondary" Content="?"
+						Command="{Binding SearchHelpCommand}" Padding="9,4" MinHeight="28" MinWidth="30"
+						ToolTip.Tip="Search syntax help" />
+				<Button Grid.Column="3" x:Name="RefreshButton" Classes="secondary" Content="Refresh"
+						Command="{Binding RefreshCommand}" Padding="12,4" MinHeight="28" />
+			</Grid>
+			<TextBlock x:Name="HelpTextBlock" Text="{Binding HelpText}" FontSize="11"
+					   Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+			<TextBlock x:Name="ErrorText" Text="{Binding ErrorText}" IsVisible="{Binding HasError}"
+					   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />
+		</StackPanel>
+
+		<Border Grid.Row="2" Background="{DynamicResource PanelAltBackgroundBrush}"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,1" Padding="12,6">
+			<Grid ColumnDefinitions="1.5*,58,1.3*,105,82,1.5*,2*" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" Text="Process" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="1" Text="ID" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="2" Text="Title" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="3" Text="Type" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="4" Text="Architecture" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="5" Text="Filename" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="6" Text="Command Line" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+			</Grid>
+		</Border>
+
+		<Grid Grid.Row="3">
+			<ListBox x:Name="ProcessesList" Background="{DynamicResource CodeBackgroundBrush}" BorderThickness="0"
+					 Padding="6,2"
+					 ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+					 DoubleTapped="ProcessesList_DoubleTapped">
+				<ListBox.ItemTemplate>
+					<DataTemplate x:DataType="vm:AttachProcessItemViewModel">
+						<Grid ColumnDefinitions="1.5*,58,1.3*,105,82,1.5*,2*" ColumnSpacing="8" Margin="0,1">
+							<TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12" VerticalAlignment="Center"
+									   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+							<TextBlock Grid.Column="1" Text="{Binding IdText}" FontFamily="DejaVu Sans Mono, monospace"
+									   FontSize="12" VerticalAlignment="Center" />
+							<TextBlock Grid.Column="2" Text="{Binding TitleText}" FontSize="11.5" VerticalAlignment="Center"
+									   Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+									   ToolTip.Tip="{Binding TitleText}" />
+							<TextBlock Grid.Column="3" Text="{Binding TypeText}" FontSize="11.5" VerticalAlignment="Center"
+									   Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+									   ToolTip.Tip="{Binding RuntimeText}" />
+							<TextBlock Grid.Column="4" Text="{Binding ArchitectureText}" FontFamily="DejaVu Sans Mono, monospace"
+									   FontSize="11.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+							<TextBlock Grid.Column="5" Text="{Binding FilenameText}" FontSize="11.5" VerticalAlignment="Center"
+									   Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"
+									   ToolTip.Tip="{Binding FilenameText}" />
+							<TextBlock Grid.Column="6" Text="{Binding CommandLineText}" FontSize="11.5" VerticalAlignment="Center"
+									   Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"
+									   ToolTip.Tip="{Binding CommandLineText}" />
+						</Grid>
+					</DataTemplate>
+				</ListBox.ItemTemplate>
+			</ListBox>
+			<TextBlock IsVisible="{Binding IsEmpty}" Text="No running processes match the filter."
+					   Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
+					   HorizontalAlignment="Center" VerticalAlignment="Center" />
+		</Grid>
+
+		<Border Grid.Row="4" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
+				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" x:Name="MessageTextBlock" Text="{Binding MessageText}"
+						   FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="1" Text="Select a running process (.NET processes are detected automatically)."
+						   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+						   TextTrimming="CharacterEllipsis" />
+				<Button Grid.Column="2" x:Name="InfoLinkButton" Classes="secondary" Content="ℹ"
+						Command="{Binding InfoLinkCommand}" ToolTip.Tip="{Binding InfoLinkToolTip}"
+						Padding="9,4" MinHeight="28" MinWidth="30" />
+				<Button Grid.Column="3" x:Name="CancelButton" Classes="secondary" Content="Cancel" IsCancel="True"
+						Click="Cancel_Click" MinWidth="84" />
+				<Button Grid.Column="4" x:Name="AttachButton" Classes="accent" Content="Attach" IsDefault="True"
+						IsEnabled="{Binding CanAttach}" Click="Attach_Click" MinWidth="90" />
+			</Grid>
+		</Border>
+	</Grid>
+</Window>

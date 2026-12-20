@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DnSpy.App.Views.TypePickerDialog"
+        Title="Select Type"
+        Width="480" Height="520"
+        MinWidth="420" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="12">
+        <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="10,8" CornerRadius="3" Margin="0,0,0,8">
+            <TextBlock Text="Select Type" FontSize="14" FontWeight="SemiBold" />
+        </Border>
+        <Grid Grid.Row="1" RowDefinitions="Auto,*" ColumnDefinitions="*,230" ColumnSpacing="10">
+            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                <TextBlock Text="Search" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBox x:Name="SearchBox" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Filter types…" />
+            </StackPanel>
+            <ListBox Grid.Row="1" Grid.Column="0" Margin="0,8,0,0"
+                     ItemsSource="{Binding FilteredTypes}"
+                     SelectedItem="{Binding SelectedType, Mode=TwoWay}"
+                     DoubleTapped="List_DoubleTapped"
+                     Background="{DynamicResource InputBackgroundBrush}"
+                     BorderBrush="{DynamicResource InputBorderBrush}"
+                     BorderThickness="1" />
+            <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Spacing="6">
+                <TextBlock Text="Type signature" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBox Text="{Binding BaseTypeText, Mode=TwoWay}" PlaceholderText="Namespace.Type" />
+                <TextBlock Text="Generic arguments (comma separated)" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBox Text="{Binding GenericArgumentsText, Mode=TwoWay}" PlaceholderText="System.String, System.Int32" />
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock Grid.Column="0" Text="Array" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ArraySuffixOptions}" SelectedIndex="{Binding ArraySuffixIndex, Mode=TwoWay}" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <CheckBox Content="Pointer (*)" IsChecked="{Binding IsPointer, Mode=TwoWay}" />
+                    <CheckBox Content="ByRef (ref)" IsChecked="{Binding IsByRef, Mode=TwoWay}" />
+                </StackPanel>
+                <TextBlock Text="Preview" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0" />
+                <TextBlock Text="{Binding PreviewText}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ValidationError}" Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+        <Border Grid.Row="2" Margin="0,10,0,0" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Classes="secondary" Content="Cancel" MinWidth="86" IsCancel="True" Click="Cancel_Click" />
+                <Button Classes="accent" Content="OK" MinWidth="86" IsDefault="True" IsEnabled="{Binding CanPick}" Click="Ok_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

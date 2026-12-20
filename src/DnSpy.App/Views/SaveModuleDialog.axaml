@@ -1,0 +1,397 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DnSpy.App.Views.SaveModuleDialog"
+        Title="Save Module"
+        Width="620" Height="560" MinWidth="520" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Window.Styles>
+        <Style Selector="TextBox.invalid">
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+        </Style>
+        <Style Selector="CheckBox.compact">
+            <Setter Property="Margin" Value="0,2,8,2" />
+        </Style>
+        <Style Selector="TextBlock.fieldLabel">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,2,4,2" />
+        </Style>
+    </Window.Styles>
+    <Grid RowDefinitions="*,Auto">
+        <TabControl Grid.Row="0" x:Name="Tabs" Margin="8,8,8,0">
+            <!-- ==================== Main ==================== -->
+            <TabItem Header="Main">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8" Spacing="8">
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                            <CheckBox Grid.Row="0" Grid.Column="0" x:Name="WritePdbCheck" IsChecked="{Binding WritePdb, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanWritePdb}" Content="Save _PDB File" />
+                            <CheckBox Grid.Row="0" Grid.Column="1" x:Name="UseMixedModeCheck" IsChecked="{Binding UseMixedMode, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanSaveMixedModeModule}" Content="_Mixed-Mode Module"
+                                      ToolTip.Tip="Should be checked if it's a mixed-mode module (e.g. C++/.NET). Most options are reinitialized when this checkbox is clicked." />
+                            <CheckBox Grid.Row="1" Grid.Column="0" x:Name="ShareMethodBodiesCheck" IsChecked="{Binding ShareMethodBodies, Mode=TwoWay}"
+                                      Content="Shared Method _Bodies"
+                                      ToolTip.Tip=".NET methods that have the exact same code share method bodies. The output file is slightly smaller." />
+                        </Grid>
+                        <TextBlock Text="{Binding PdbUnavailableNote}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                   TextWrapping="Wrap" IsVisible="{Binding IsPdbUnavailable}" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Module _Type" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ModuleKindCombo" Width="120"
+                                      ItemsSource="{Binding ModuleKindItems}" SelectedIndex="{Binding ModuleKindIndex, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="_Filename" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" x:Name="FileNameBox" Text="{Binding FileName, Mode=TwoWay}"
+                                     Classes.invalid="{Binding HasFileNameError}" />
+                            <Button Grid.Column="2" x:Name="BrowseButton" Classes="secondary" Content="…" MinWidth="32"
+                                    Padding="8,4" Click="Browse_Click" ToolTip.Tip="Select target file" />
+                        </Grid>
+
+                        <CheckBox x:Name="CreateBackupCheck" IsChecked="{Binding CreateBackup, Mode=TwoWay}"
+                                  Content="Create a .bak backup if the target file already exists" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                            <Image Source="avares://dnSpy/Assets/Icons/StatusWarning.16.16.png" Width="16" Height="16" VerticalAlignment="Center" />
+                            <TextBlock Text="Run NGEN.exe if this assembly is installed in the GAC" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ==================== MD Writer Options ==================== -->
+            <TabItem Header="MD Writer Options">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8" Spacing="8">
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="PreserveRidsCheck" IsThreeState="False" IsChecked="{Binding MetadataOptions.PreserveRids, Mode=TwoWay}"
+                                          Content="P_reserve All MD Tokens"
+                                          ToolTip.Tip="If the file is still obfuscated, RIDs might need to be preserved" />
+                            </GroupBox.Header>
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+                                <CheckBox Grid.Row="0" Grid.Column="0" Content="_TypeRef" IsChecked="{Binding MetadataOptions.PreserveTypeRefRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="0" Grid.Column="1" Content="T_ypeDef" IsChecked="{Binding MetadataOptions.PreserveTypeDefRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="0" Content="_Field" IsChecked="{Binding MetadataOptions.PreserveFieldRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="1" Content="Met_hod" IsChecked="{Binding MetadataOptions.PreserveMethodRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="0" Content="P_aram" IsChecked="{Binding MetadataOptions.PreserveParamRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="1" Content="_MemberRef" IsChecked="{Binding MetadataOptions.PreserveMemberRefRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="0" Content="StandAloneS_ig" IsChecked="{Binding MetadataOptions.PreserveStandAloneSigRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="1" Content="E_vent" IsChecked="{Binding MetadataOptions.PreserveEventRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="0" Content="Prop_erty" IsChecked="{Binding MetadataOptions.PreservePropertyRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="1" Content="Ty_peSpec" IsChecked="{Binding MetadataOptions.PreserveTypeSpecRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="0" Content="Metho_dSpec" IsChecked="{Binding MetadataOptions.PreserveMethodSpecRids, Mode=TwoWay}" />
+                            </Grid>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="PreserveHeapOffsetsCheck" IsThreeState="False" IsChecked="{Binding MetadataOptions.PreserveAllHeapOffsets, Mode=TwoWay}"
+                                          Content="Preserve Heap Offsets" />
+                            </GroupBox.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <CheckBox Content="#Stri_ngs" IsChecked="{Binding MetadataOptions.PreserveStringsOffsets, Mode=TwoWay}" />
+                                <CheckBox Content="#_US" IsChecked="{Binding MetadataOptions.PreserveUSOffsets, Mode=TwoWay}" />
+                                <CheckBox Content="#_Blob" IsChecked="{Binding MetadataOptions.PreserveBlobOffsets, Mode=TwoWay}" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="CreateHeapsCheck" IsThreeState="False" IsChecked="{Binding MetadataOptions.AlwaysCreateAllHeaps, Mode=TwoWay}"
+                                          Content="Create Heap Even If Empty" />
+                            </GroupBox.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <CheckBox Content="#Strings" IsChecked="{Binding MetadataOptions.AlwaysCreateStringsHeap, Mode=TwoWay}" />
+                                <CheckBox Content="#U_S" IsChecked="{Binding MetadataOptions.AlwaysCreateUSHeap, Mode=TwoWay}" />
+                                <CheckBox Content="#B_lob" IsChecked="{Binding MetadataOptions.AlwaysCreateBlobHeap, Mode=TwoWay}" />
+                                <CheckBox Content="#_Guid" IsChecked="{Binding MetadataOptions.AlwaysCreateGuidHeap, Mode=TwoWay}" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Misc Options">
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+                                <CheckBox Grid.Row="0" Grid.Column="0" Content="Preserve E_xtra Signature Data"
+                                          IsChecked="{Binding MetadataOptions.PreserveExtraSignatureData, Mode=TwoWay}"
+                                          ToolTip.Tip="Preserve any extra data after the signatures. Some obfuscators put data there." />
+                                <CheckBox Grid.Row="0" Grid.Column="1" Content="_Keep Old MaxStack Value"
+                                          IsChecked="{Binding MetadataOptions.KeepOldMaxStack, Mode=TwoWay}"
+                                          ToolTip.Tip="Use the MaxStack value from the method instead of calculating a new MaxStack value. Needed if the methods are still obfuscated." />
+                                <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Content="Copy Unkno_wn Metadata Streams"
+                                          IsChecked="{Binding MetadataOptions.PreserveOtherMetadataStreams, Mode=TwoWay}"
+                                          IsEnabled="{Binding CanPreserveOtherMetadataStreams}" />
+                            </Grid>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ==================== Metadata ==================== -->
+            <TabItem Header="Metadata">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8" Spacing="10">
+                        <GroupBox Header="Metadata Header Options">
+                            <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="_Signature" Classes="fieldLabel" />
+                                <TextBox Grid.Row="0" Grid.Column="1" x:Name="MetadataSignatureBox"
+                                         Text="{Binding MetadataOptions.MetadataHeaderOptions.Signature.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.Signature.HasError}" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="_VersionString" Classes="fieldLabel" />
+                                <TextBox Grid.Row="0" Grid.Column="3" x:Name="MetadataVersionStringBox"
+                                         Text="{Binding MetadataOptions.MetadataHeaderOptions.VersionString, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.HasVersionStringError}" />
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="_MajorVersion" Classes="fieldLabel" />
+                                <TextBox Grid.Row="1" Grid.Column="1"
+                                         Text="{Binding MetadataOptions.MetadataHeaderOptions.MajorVersion.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.MajorVersion.HasError}" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="MinorVe_rsion" Classes="fieldLabel" />
+                                <TextBox Grid.Row="1" Grid.Column="3"
+                                         Text="{Binding MetadataOptions.MetadataHeaderOptions.MinorVersion.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.MinorVersion.HasError}" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Reserved_1" Classes="fieldLabel" />
+                                <TextBox Grid.Row="2" Grid.Column="1"
+                                         Text="{Binding MetadataOptions.MetadataHeaderOptions.Reserved1.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.Reserved1.HasError}" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="Reserved_2" Classes="fieldLabel" />
+                                <TextBox Grid.Row="2" Grid.Column="3"
+                                         Text="{Binding MetadataOptions.MetadataHeaderOptions.Reserved2.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.Reserved2.HasError}" />
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="S_torageFlags" Classes="fieldLabel" />
+                                <TextBox Grid.Row="3" Grid.Column="1"
+                                         Text="{Binding MetadataOptions.MetadataHeaderOptions.StorageFlags.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.StorageFlags.HasError}"
+                                         ToolTip.Tip="Leave this blank or set it only to 0. Any other value will crash the assembly." />
+                            </Grid>
+                        </GroupBox>
+
+                        <GroupBox Header="Tables Heap Options">
+                            <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="M_ajorVersion" Classes="fieldLabel" />
+                                <TextBox Grid.Row="0" Grid.Column="1"
+                                         Text="{Binding MetadataOptions.TablesHeapOptions.MajorVersion.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.MajorVersion.HasError}" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="M_inorVersion" Classes="fieldLabel" />
+                                <TextBox Grid.Row="0" Grid.Column="3"
+                                         Text="{Binding MetadataOptions.TablesHeapOptions.MinorVersion.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.MinorVersion.HasError}" />
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Reserv_ed1" Classes="fieldLabel" />
+                                <TextBox Grid.Row="1" Grid.Column="1"
+                                         Text="{Binding MetadataOptions.TablesHeapOptions.Reserved1.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.Reserved1.HasError}" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="Extra_Data" Classes="fieldLabel" />
+                                <TextBox Grid.Row="1" Grid.Column="3"
+                                         Text="{Binding MetadataOptions.TablesHeapOptions.ExtraData.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.ExtraData.HasError}" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="_Log2Rid" Classes="fieldLabel" />
+                                <TextBox Grid.Row="2" Grid.Column="1"
+                                         Text="{Binding MetadataOptions.TablesHeapOptions.Log2Rid.StringValue, Mode=TwoWay}"
+                                         Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.Log2Rid.HasError}" />
+
+                                <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" IsThreeState="True"
+                                          Content="_HasDeletedRows" IsChecked="{Binding MetadataOptions.TablesHeapOptions.HasDeletedRows, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" IsThreeState="True"
+                                          Content="_Use #- Table" IsChecked="{Binding MetadataOptions.TablesHeapOptions.UseENC, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" IsThreeState="True"
+                                          Content="_Force Big Columns" IsChecked="{Binding MetadataOptions.TablesHeapOptions.ForceBigColumns, Mode=TwoWay}" />
+                            </Grid>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ==================== Cor20 ==================== -->
+            <TabItem Header="Cor20">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8" Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="5">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="_Major RT Ver" Classes="fieldLabel" />
+                            <TextBox Grid.Row="0" Grid.Column="1"
+                                     Text="{Binding Cor20HeaderOptions.MajorRuntimeVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding Cor20HeaderOptions.MajorRuntimeVersion.HasError}" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Mino_r RT Ver" Classes="fieldLabel" />
+                            <TextBox Grid.Row="0" Grid.Column="3"
+                                     Text="{Binding Cor20HeaderOptions.MinorRuntimeVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding Cor20HeaderOptions.MinorRuntimeVersion.HasError}" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="_Entry Point" Classes="fieldLabel" />
+                            <TextBox Grid.Row="1" Grid.Column="1"
+                                     Text="{Binding Cor20HeaderOptions.EntryPoint.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding Cor20HeaderOptions.EntryPoint.HasError}" />
+                        </Grid>
+
+                        <GroupBox Header="Flags">
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+                                <CheckBox Grid.Row="0" Grid.Column="0" IsThreeState="True" Content="ILOnly" IsChecked="{Binding Cor20HeaderOptions.ILOnly, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="0" Grid.Column="1" IsThreeState="True" Content="ILLibrary" IsChecked="{Binding Cor20HeaderOptions.ILLibrary, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="0" IsThreeState="True" Content="32BitRequired" IsChecked="{Binding Cor20HeaderOptions.Bit32Required, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="1" IsThreeState="True" Content="32BitPreferred" IsChecked="{Binding Cor20HeaderOptions.Bit32Preferred, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="0" IsThreeState="True" Content="TrackDebugData" IsChecked="{Binding Cor20HeaderOptions.TrackDebugData, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="1" IsThreeState="True" Content="StrongNameSigned" IsChecked="{Binding Cor20HeaderOptions.StrongNameSigned, Mode=TwoWay}" />
+                            </Grid>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ==================== PE ==================== -->
+            <TabItem Header="PE">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,8" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <CheckBox x:Name="AddChecksumCheck" Content="_Add PE Checksum" IsChecked="{Binding AddCheckSum, Mode=TwoWay}" />
+                            <CheckBox x:Name="AddMvidSectionCheck" Content="_Add MVID Section" IsChecked="{Binding AddMvidSection, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0" Text="_Machine" Classes="fieldLabel" />
+                            <ComboBox Grid.Column="1" x:Name="MachineCombo" HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding PEHeadersOptions.MachineItems}" SelectedIndex="{Binding PEHeadersOptions.MachineIndex, Mode=TwoWay}" />
+                            <TextBlock Grid.Column="2" Text="_Subsystem" Classes="fieldLabel" />
+                            <ComboBox Grid.Column="3" x:Name="SubsystemCombo" HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding PEHeadersOptions.SubsystemItems}" SelectedIndex="{Binding PEHeadersOptions.SubsystemIndex, Mode=TwoWay}" />
+                        </Grid>
+
+                        <GroupBox Header="Characteristics">
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="0">
+                                <CheckBox Grid.Row="0" Grid.Column="0" IsThreeState="True" Content="Relocs Stripped" IsChecked="{Binding PEHeadersOptions.RelocsStripped, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="0" Grid.Column="1" IsThreeState="True" Content="_Executable Image" IsChecked="{Binding PEHeadersOptions.ExecutableImage, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="0" IsThreeState="True" Content="Line Nums Stripped" IsChecked="{Binding PEHeadersOptions.LineNumsStripped, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="1" IsThreeState="True" Content="Local Syms Stripped" IsChecked="{Binding PEHeadersOptions.LocalSymsStripped, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="0" IsThreeState="True" Content="Aggressive WS Trim" IsChecked="{Binding PEHeadersOptions.AggressiveWsTrim, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="1" IsThreeState="True" Content="_Large Address Aware" IsChecked="{Binding PEHeadersOptions.LargeAddressAware, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="0" IsThreeState="True" Content="Reserved 0040h" IsChecked="{Binding PEHeadersOptions.CharacteristicsReserved1, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="1" IsThreeState="True" Content="Bytes Reversed Lo" IsChecked="{Binding PEHeadersOptions.BytesReversedLo, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="0" IsThreeState="True" Content="_32-Bit Machine" IsChecked="{Binding PEHeadersOptions.Bit32Machine, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="1" IsThreeState="True" Content="Debug Stripped" IsChecked="{Binding PEHeadersOptions.DebugStripped, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="0" IsThreeState="True" Content="Removable Run From Swap" IsChecked="{Binding PEHeadersOptions.RemovableRunFromSwap, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="1" IsThreeState="True" Content="Net Run From Swap" IsChecked="{Binding PEHeadersOptions.NetRunFromSwap, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="6" Grid.Column="0" IsThreeState="True" Content="System" IsChecked="{Binding PEHeadersOptions.System, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="6" Grid.Column="1" IsThreeState="True" Content="_Dll" IsChecked="{Binding PEHeadersOptions.Dll, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="7" Grid.Column="0" IsThreeState="True" Content="Up System Only" IsChecked="{Binding PEHeadersOptions.UpSystemOnly, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="7" Grid.Column="1" IsThreeState="True" Content="Bytes Reversed Hi" IsChecked="{Binding PEHeadersOptions.BytesReversedHi, Mode=TwoWay}" />
+                            </Grid>
+                        </GroupBox>
+
+                        <GroupBox Header="DllCharacteristics">
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="0">
+                                <CheckBox Grid.Row="0" Grid.Column="0" IsThreeState="True" Content="Reserved1" IsChecked="{Binding PEHeadersOptions.DllCharacteristicsReserved1, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="0" Grid.Column="1" IsThreeState="True" Content="Reserved2" IsChecked="{Binding PEHeadersOptions.DllCharacteristicsReserved2, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="0" IsThreeState="True" Content="Reserved3" IsChecked="{Binding PEHeadersOptions.DllCharacteristicsReserved3, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="1" IsThreeState="True" Content="Reserved4" IsChecked="{Binding PEHeadersOptions.DllCharacteristicsReserved4, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="0" IsThreeState="True" Content="Reserved5" IsChecked="{Binding PEHeadersOptions.DllCharacteristicsReserved5, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="1" IsThreeState="True" Content="High Entropy VA" IsChecked="{Binding PEHeadersOptions.HighEntropyVA, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="0" IsThreeState="True" Content="Dynamic Base" IsChecked="{Binding PEHeadersOptions.DynamicBase, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="1" IsThreeState="True" Content="Force Integrity" IsChecked="{Binding PEHeadersOptions.ForceIntegrity, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="0" IsThreeState="True" Content="NX Compat" IsChecked="{Binding PEHeadersOptions.NxCompat, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="1" IsThreeState="True" Content="No Isolation" IsChecked="{Binding PEHeadersOptions.NoIsolation, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="0" IsThreeState="True" Content="No SEH" IsChecked="{Binding PEHeadersOptions.NoSeh, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="1" IsThreeState="True" Content="No Bind" IsChecked="{Binding PEHeadersOptions.NoBind, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="6" Grid.Column="0" IsThreeState="True" Content="AppContainer" IsChecked="{Binding PEHeadersOptions.AppContainer, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="6" Grid.Column="1" IsThreeState="True" Content="WDM Driver" IsChecked="{Binding PEHeadersOptions.WdmDriver, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="7" Grid.Column="0" IsThreeState="True" Content="Guard CF" IsChecked="{Binding PEHeadersOptions.GuardCf, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="7" Grid.Column="1" IsThreeState="True" Content="Terminal Server Aware" IsChecked="{Binding PEHeadersOptions.TerminalServerAware, Mode=TwoWay}" />
+                            </Grid>
+                        </GroupBox>
+
+                        <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="4">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="_TimeDateStamp" Classes="fieldLabel" />
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="TimeDateStampBox" Text="{Binding PEHeadersOptions.TimeDateStamp.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.TimeDateStamp.HasError}" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="PointerToSymbolTable" Classes="fieldLabel" />
+                            <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding PEHeadersOptions.PointerToSymbolTable.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.PointerToSymbolTable.HasError}" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="NumberOfSymbols" Classes="fieldLabel" />
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PEHeadersOptions.NumberOfSymbols.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.NumberOfSymbols.HasError}" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="MajorLinkerVersion" Classes="fieldLabel" />
+                            <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding PEHeadersOptions.MajorLinkerVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.MajorLinkerVersion.HasError}" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="MinorLinkerVersion" Classes="fieldLabel" />
+                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding PEHeadersOptions.MinorLinkerVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.MinorLinkerVersion.HasError}" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="ImageBase" Classes="fieldLabel" />
+                            <TextBox Grid.Row="2" Grid.Column="3" Text="{Binding PEHeadersOptions.ImageBase.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.ImageBase.HasError}" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="SectionAlignment" Classes="fieldLabel" />
+                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding PEHeadersOptions.SectionAlignment.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.SectionAlignment.HasError}" />
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="FileAlignment" Classes="fieldLabel" />
+                            <TextBox Grid.Row="3" Grid.Column="3" Text="{Binding PEHeadersOptions.FileAlignment.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.FileAlignment.HasError}" />
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="MajorOSVersion" Classes="fieldLabel" />
+                            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding PEHeadersOptions.MajorOperatingSystemVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.MajorOperatingSystemVersion.HasError}" />
+                            <TextBlock Grid.Row="4" Grid.Column="2" Text="MinorOSVersion" Classes="fieldLabel" />
+                            <TextBox Grid.Row="4" Grid.Column="3" Text="{Binding PEHeadersOptions.MinorOperatingSystemVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.MinorOperatingSystemVersion.HasError}" />
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="MajorImageVersion" Classes="fieldLabel" />
+                            <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding PEHeadersOptions.MajorImageVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.MajorImageVersion.HasError}" />
+                            <TextBlock Grid.Row="5" Grid.Column="2" Text="MinorImageVersion" Classes="fieldLabel" />
+                            <TextBox Grid.Row="5" Grid.Column="3" Text="{Binding PEHeadersOptions.MinorImageVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.MinorImageVersion.HasError}" />
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="MajorSubsystemVersion" Classes="fieldLabel" />
+                            <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding PEHeadersOptions.MajorSubsystemVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.MajorSubsystemVersion.HasError}" />
+                            <TextBlock Grid.Row="6" Grid.Column="2" Text="MinorSubsystemVersion" Classes="fieldLabel" />
+                            <TextBox Grid.Row="6" Grid.Column="3" Text="{Binding PEHeadersOptions.MinorSubsystemVersion.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.MinorSubsystemVersion.HasError}" />
+
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="Win32VersionValue" Classes="fieldLabel" />
+                            <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding PEHeadersOptions.Win32VersionValue.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.Win32VersionValue.HasError}" />
+                            <TextBlock Grid.Row="7" Grid.Column="2" Text="SizeOfStackReserve" Classes="fieldLabel" />
+                            <TextBox Grid.Row="7" Grid.Column="3" Text="{Binding PEHeadersOptions.SizeOfStackReserve.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.SizeOfStackReserve.HasError}" />
+
+                            <TextBlock Grid.Row="8" Grid.Column="0" Text="SizeOfStackCommit" Classes="fieldLabel" />
+                            <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding PEHeadersOptions.SizeOfStackCommit.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.SizeOfStackCommit.HasError}" />
+                            <TextBlock Grid.Row="8" Grid.Column="2" Text="SizeOfHeapReserve" Classes="fieldLabel" />
+                            <TextBox Grid.Row="8" Grid.Column="3" Text="{Binding PEHeadersOptions.SizeOfHeapReserve.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.SizeOfHeapReserve.HasError}" />
+
+                            <TextBlock Grid.Row="9" Grid.Column="0" Text="SizeOfHeapCommit" Classes="fieldLabel" />
+                            <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding PEHeadersOptions.SizeOfHeapCommit.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.SizeOfHeapCommit.HasError}" />
+                            <TextBlock Grid.Row="9" Grid.Column="2" Text="LoaderFlags" Classes="fieldLabel" />
+                            <TextBox Grid.Row="9" Grid.Column="3" Text="{Binding PEHeadersOptions.LoaderFlags.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.LoaderFlags.HasError}" />
+
+                            <TextBlock Grid.Row="10" Grid.Column="0" Text="_NumberOfRvaAndSizes" Classes="fieldLabel" />
+                            <TextBox Grid.Row="10" Grid.Column="1" x:Name="NumberOfRvaAndSizesBox" Text="{Binding PEHeadersOptions.NumberOfRvaAndSizes.StringValue, Mode=TwoWay}"
+                                     Classes.invalid="{Binding PEHeadersOptions.NumberOfRvaAndSizes.HasError}" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <Border Grid.Row="1" Padding="10,8" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                <TextBlock Grid.Column="0" x:Name="ErrorText" Text="{Binding DisplayError}"
+                           Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap"
+                           VerticalAlignment="Center" IsVisible="{Binding HasDisplayError}" />
+                <Button Grid.Column="1" x:Name="ResetButton" Classes="secondary" Content="Reset" MinWidth="82" Click="Reset_Click" />
+                <Button Grid.Column="2" x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="82" IsCancel="True" Click="Cancel_Click" />
+                <Button Grid.Column="3" x:Name="OkButton" Classes="accent" Content="OK" MinWidth="82" IsDefault="True"
+                        IsEnabled="{Binding CanSave}" Click="Ok_Click" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

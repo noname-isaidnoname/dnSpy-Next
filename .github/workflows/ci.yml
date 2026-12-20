@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Install Linux UI/debugger dependencies
+        run: sudo apt-get update && sudo apt-get install -y xvfb libunwind8 imagemagick xdotool
+      - name: Build and run all test suites
+        run: ./build.sh --configuration Release --no-publish
+      - name: Run end-to-end smoke test (CLI, export build, headless desktop automation)
+        run: ./scripts/smoke.sh

@@ -1,0 +1,384 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DnSpy.App.ViewModels"
+        x:Class="DnSpy.App.Views.IlInstructionsDialog"
+        Title="Edit IL Instructions"
+        Width="1220" Height="740"
+        MinWidth="860" MinHeight="540"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Window.Styles>
+        <Style Selector="TextBlock.colhdr">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="Cascadia Mono, DejaVu Sans Mono, monospace" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="ListBox.list > ListBoxItem">
+            <Setter Property="Padding" Value="4,1" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="TextBox.cell">
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="ComboBox.cell">
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.err">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+        </Style>
+        <Style Selector="TextBlock.warn">
+            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+        </Style>
+        <Style Selector="Button.cell">
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="14,9"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Grid.Column="0" Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"
+                        Padding="7,2" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock Text="IL" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="1">
+                    <TextBlock x:Name="HeaderTitle" Text="{Binding MethodHeaderDisplay}" FontSize="14" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding DeclaringTypeName}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding MethodTokenText}" Classes="mono" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding BodyKindText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="Code type:" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding CodeTypeText}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="MaxStack" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox x:Name="MaxStackBox" Width="64" Classes="cell" Text="{Binding MaxStackText, Mode=TwoWay}"
+                             IsEnabled="{Binding IsEditable}" ToolTip.Tip="Maximum evaluation stack depth" />
+                    <Button Classes="secondary cell" Content="Recalculate" Command="{Binding RecalculateMaxStackCommand}"
+                            ToolTip.Tip="Calculates the number of values the stack needs and writes it to MaxStack" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Non-editable banner -->
+        <Border Grid.Row="1" IsVisible="{Binding HasNotEditableMessage}" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="14,10">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="⚠" Foreground="{DynamicResource WarningBrush}" FontSize="14" VerticalAlignment="Center" />
+                <StackPanel>
+                    <TextBlock Text="This method body cannot be edited as CIL." FontWeight="SemiBold" />
+                    <TextBlock x:Name="NotEditableReasonText" Text="{Binding NotEditableReason}" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Tabs -->
+        <TabControl Grid.Row="2" Margin="8,6,8,0" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+            <!-- ==================== Instructions ==================== -->
+            <TabItem Header="Instructions">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="4,4,4,4">
+                    <!-- Options -->
+                    <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,2,0,4">
+                        <CheckBox Content="Keep Old MaxStack" Margin="0,0,12,2" IsChecked="{Binding KeepOldMaxStack, Mode=TwoWay}"
+                                  IsEnabled="{Binding IsEditable}"
+                                  ToolTip.Tip="Don't recalculate the MaxStack value when saving the file" />
+                        <CheckBox Content="Init Locals" Margin="0,0,12,2" IsChecked="{Binding InitLocals, Mode=TwoWay}"
+                                  IsEnabled="{Binding IsEditable}" />
+                        <CheckBox Content="Optimize Macros" Margin="0,0,12,2" IsChecked="{Binding OptimizeMacros, Mode=TwoWay}"
+                                  IsEnabled="{Binding IsEditable}"
+                                  ToolTip.Tip="Compress instructions and branches to short forms when building the body" />
+                        <CheckBox Content="Relax Short Branches" Margin="0,0,12,2" IsChecked="{Binding AutoRelaxBranches, Mode=TwoWay}"
+                                  IsEnabled="{Binding IsEditable}"
+                                  ToolTip.Tip="Automatically widen short branches when a target is out of range" />
+                        <StackPanel Orientation="Horizontal" Margin="6,0,10,2">
+                            <TextBlock Text="Header RVA" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding HeaderRvaText}" Classes="mono" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
+                            <TextBlock Text="Header Offset" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding HeaderFileOffsetText}" Classes="mono" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
+                            <TextBlock Text="RVA" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding RvaText}" Classes="mono" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
+                            <TextBlock Text="File Offset" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding FileOffsetText}" Classes="mono" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,6,2">
+                            <TextBlock Text="LocalVarSigTok" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding LocalVarSigTokText}" Classes="mono" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <!-- Toolbar -->
+                    <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,2,0,4">
+                        <Button Classes="secondary cell" Content="Add" Command="{Binding AddInstructionCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="Append a new nop instruction after the selected instruction" />
+                        <Button Classes="secondary cell" Content="Insert Before" Command="{Binding AddInstructionBeforeCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="Add a new nop instruction before the selected instruction" />
+                        <Button Classes="secondary cell" Content="Remove" Command="{Binding RemoveInstructionCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="Move Up" Command="{Binding MoveUpCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="Move Down" Command="{Binding MoveDownCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="Duplicate" Command="{Binding DuplicateInstructionCommand}" Margin="0,0,10,2" />
+                        <Button Classes="secondary cell" Content="Nop" Command="{Binding ReplaceWithNopCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="Replace instruction with nop" />
+                        <Button Classes="secondary cell" Content="Multi-Nop" Command="{Binding ReplaceWithMultipleNopsCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="Replace instruction with as many nops as its size" />
+                        <Button Classes="secondary cell" Content="Invert Branch" Command="{Binding InvertBranchCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="To Pop+Br" Command="{Binding ConvertBranchToUnconditionalCommand}" Margin="0,0,10,2"
+                                ToolTip.Tip="Convert a conditional branch to pop(s) plus unconditional branch" />
+                        <Button Classes="secondary cell" Content="Find" Command="{Binding FindNextCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="Find Previous" Command="{Binding FindPreviousCommand}" Margin="0,0,4,2" />
+                    </WrapPanel>
+
+                    <!-- Find bar -->
+                    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,4">
+                        <TextBlock Grid.Column="0" Text="Find:" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" x:Name="FindBox" Classes="cell" Text="{Binding FindText, Mode=TwoWay}"
+                                 PlaceholderText="IL_0004, 0x0A, index, opcode or operand text" />
+                        <Button Grid.Column="2" Classes="secondary cell" Content="Find Next" Command="{Binding FindNextCommand}" />
+                        <TextBlock Grid.Column="3" Text="{Binding FindStatus}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Grid>
+
+                    <!-- Column headers -->
+                    <Border Grid.Row="3" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                            BorderThickness="0,1,0,1" Padding="4,4">
+                        <Grid ColumnDefinitions="44,54,64,40,160,*" ColumnSpacing="4">
+                            <TextBlock Grid.Column="0" Classes="colhdr" Text="Index" />
+                            <TextBlock Grid.Column="1" Classes="colhdr" Text="Offset" />
+                            <TextBlock Grid.Column="2" Classes="colhdr" Text="Label" />
+                            <TextBlock Grid.Column="3" Classes="colhdr" Text="Stack" />
+                            <TextBlock Grid.Column="4" Classes="colhdr" Text="OpCode" />
+                            <TextBlock Grid.Column="5" Classes="colhdr" Text="Operand" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Instruction list -->
+                    <ListBox Grid.Row="4" x:Name="InstructionsList" Classes="list" ItemsSource="{Binding Instructions}"
+                             SelectedItem="{Binding SelectedInstruction, Mode=TwoWay}"
+                             Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="44,54,64,40,160,*" RowDefinitions="Auto,Auto" ColumnSpacing="4">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding IndexText}" Classes="mono" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OffsetText}" Classes="mono" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Label}" Classes="mono" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentTextBrush}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding StackDepthText}" Classes="mono" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                    <ComboBox Grid.Row="0" Grid.Column="4" Classes="cell" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding OpCodeChoices}" SelectedItem="{Binding SelectedOpCode, Mode=TwoWay}" />
+                                    <Grid Grid.Row="0" Grid.Column="5">
+                                        <!-- Numeric / string text operand -->
+                                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsTextOperand}">
+                                            <TextBox Grid.Column="0" Classes="cell mono" Text="{Binding OperandText, Mode=TwoWay}"
+                                                     PlaceholderText="{Binding OperandHint}" />
+                                            <Button Grid.Column="1" Classes="secondary cell" Content="Pick…"
+                                                    IsVisible="{Binding IsStringOperand}" Command="{Binding EditOperandCommand}"
+                                                    ToolTip.Tip="Pick a user string from the module" Margin="4,0,0,0" />
+                                        </Grid>
+                                        <!-- Metadata token operand -->
+                                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4" IsVisible="{Binding IsTokenOperand}">
+                                            <TextBox Grid.Column="0" Classes="cell mono" Width="104" Text="{Binding TokenInput, Mode=TwoWay}"
+                                                     PlaceholderText="0x06000001" ToolTip.Tip="Metadata token (0x...) or member name" />
+                                            <Button Grid.Column="1" Classes="secondary cell" Content="…" Command="{Binding EditOperandCommand}"
+                                                    ToolTip.Tip="Choose a metadata token" />
+                                            <TextBlock Grid.Column="2" Text="{Binding TokenDisplay}" Classes="mono" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TokenDisplay}" />
+                                        </Grid>
+                                        <!-- Branch target -->
+                                        <ComboBox Classes="cell" HorizontalAlignment="Stretch" IsVisible="{Binding IsBranchTargetOperand}"
+                                                  ItemsSource="{Binding BranchTargetChoices}" SelectedItem="{Binding SelectedBranchTarget, Mode=TwoWay}" />
+                                        <!-- Local -->
+                                        <ComboBox Classes="cell" HorizontalAlignment="Stretch" IsVisible="{Binding IsLocalOperand}"
+                                                  ItemsSource="{Binding LocalChoices}" SelectedItem="{Binding SelectedLocal, Mode=TwoWay}" />
+                                        <!-- Parameter -->
+                                        <ComboBox Classes="cell" HorizontalAlignment="Stretch" IsVisible="{Binding IsParameterOperand}"
+                                                  ItemsSource="{Binding ParameterChoices}" SelectedItem="{Binding SelectedParameter, Mode=TwoWay}" />
+                                        <!-- Switch -->
+                                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsSwitchOperand}">
+                                            <Button Classes="secondary cell" Content="{Binding EditOperandButtonText}" Command="{Binding EditOperandCommand}" />
+                                            <TextBlock Text="{Binding SwitchTargetsSummary}" Classes="mono" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock IsVisible="{Binding IsNoOperand}" Text="" />
+                                    </Grid>
+                                    <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding OperandError}" IsVisible="{Binding HasOperandError}"
+                                               Foreground="{DynamicResource ErrorBrush}" FontSize="10.5" Margin="2,0,0,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== Locals ==================== -->
+            <TabItem Header="Locals">
+                <Grid RowDefinitions="Auto,Auto,*" Margin="4,4,4,4" RowSpacing="4">
+                    <WrapPanel Grid.Row="0" Orientation="Horizontal">
+                        <Button Classes="secondary cell" Content="Add Local" Command="{Binding AddLocalCommand}" Margin="0,0,4,0" />
+                        <Button Classes="secondary cell" Content="Remove Local" Command="{Binding RemoveLocalCommand}" Margin="0,0,4,0" />
+                        <TextBlock Text="Type uses C#-style type names (int, string, List&lt;int&gt;, ref int, byte*). Pinned wraps the type in a pinned modifier."
+                                   VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="6,0,0,0" />
+                    </WrapPanel>
+                    <Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                            BorderThickness="0,1,0,1" Padding="4,4">
+                        <Grid ColumnDefinitions="48,44,48,220,*" ColumnSpacing="4">
+                            <TextBlock Grid.Column="0" Classes="colhdr" Text="Index" />
+                            <TextBlock Grid.Column="1" Classes="colhdr" Text="Pinned" />
+                            <TextBlock Grid.Column="2" Classes="colhdr" Text="Hidden" />
+                            <TextBlock Grid.Column="3" Classes="colhdr" Text="Name" />
+                            <TextBlock Grid.Column="4" Classes="colhdr" Text="Type" />
+                        </Grid>
+                    </Border>
+                    <ListBox Grid.Row="2" x:Name="LocalsList" Classes="list" ItemsSource="{Binding Locals}"
+                             SelectedItem="{Binding SelectedLocal, Mode=TwoWay}"
+                             Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="48,44,48,220,*" ColumnSpacing="4">
+                                    <TextBlock Grid.Column="0" Text="{Binding IndexText}" Classes="mono" VerticalAlignment="Center" />
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding IsPinned, Mode=TwoWay}" ToolTip.Tip="Pinned local" />
+                                    <CheckBox Grid.Column="2" IsChecked="{Binding DebuggerHidden, Mode=TwoWay}" ToolTip.Tip="Compiler generated / debugger hidden" />
+                                    <TextBox Grid.Column="3" Classes="cell mono" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Name" />
+                                    <TextBox Grid.Column="4" Classes="cell mono" Text="{Binding TypeText, Mode=TwoWay}" PlaceholderText="int, string, List&lt;int&gt;" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== Exception Handlers ==================== -->
+            <TabItem Header="Exception Handlers">
+                <Grid RowDefinitions="Auto,Auto,*" Margin="4,4,4,4" RowSpacing="4">
+                    <WrapPanel Grid.Row="0" Orientation="Horizontal">
+                        <Button Classes="secondary cell" Content="Add Handler" Command="{Binding AddExceptionHandlerCommand}" Margin="0,0,4,0" />
+                        <Button Classes="secondary cell" Content="Remove Handler" Command="{Binding RemoveExceptionHandlerCommand}" Margin="0,0,4,0" />
+                        <TextBlock Text="Endpoint indices are instruction indices; empty means end of method (TryEnd/HandlerEnd) or not used. Filter handlers require FilterStart and a Catch type is required for Catch handlers."
+                                   VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="6,0,0,0" />
+                    </WrapPanel>
+                    <Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                            BorderThickness="0,1,0,1" Padding="4,4">
+                        <Grid ColumnDefinitions="40,125,125,125,125,125,96,*" ColumnSpacing="4">
+                            <TextBlock Grid.Column="0" Classes="colhdr" Text="Index" />
+                            <TextBlock Grid.Column="1" Classes="colhdr" Text="TryStart" />
+                            <TextBlock Grid.Column="2" Classes="colhdr" Text="TryEnd" />
+                            <TextBlock Grid.Column="3" Classes="colhdr" Text="FilterStart" />
+                            <TextBlock Grid.Column="4" Classes="colhdr" Text="HandlerStart" />
+                            <TextBlock Grid.Column="5" Classes="colhdr" Text="HandlerEnd" />
+                            <TextBlock Grid.Column="6" Classes="colhdr" Text="Type" />
+                            <TextBlock Grid.Column="7" Classes="colhdr" Text="CatchType" />
+                        </Grid>
+                    </Border>
+                    <ListBox Grid.Row="2" x:Name="ExceptionHandlersList" Classes="list" ItemsSource="{Binding ExceptionHandlers}"
+                             SelectedItem="{Binding SelectedExceptionHandler, Mode=TwoWay}"
+                             Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="40,125,125,125,125,125,96,*" ColumnSpacing="4">
+                                    <TextBlock Grid.Column="0" Text="{Binding IndexText}" Classes="mono" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" Classes="cell" HorizontalAlignment="Stretch" ItemsSource="{Binding InstructionChoices}"
+                                              SelectedItem="{Binding SelectedTryStart, Mode=TwoWay}" />
+                                    <ComboBox Grid.Column="2" Classes="cell" HorizontalAlignment="Stretch" ItemsSource="{Binding InstructionChoices}"
+                                              SelectedItem="{Binding SelectedTryEnd, Mode=TwoWay}" />
+                                    <ComboBox Grid.Column="3" Classes="cell" HorizontalAlignment="Stretch" ItemsSource="{Binding InstructionChoices}"
+                                              SelectedItem="{Binding SelectedFilterStart, Mode=TwoWay}" />
+                                    <ComboBox Grid.Column="4" Classes="cell" HorizontalAlignment="Stretch" ItemsSource="{Binding InstructionChoices}"
+                                              SelectedItem="{Binding SelectedHandlerStart, Mode=TwoWay}" />
+                                    <ComboBox Grid.Column="5" Classes="cell" HorizontalAlignment="Stretch" ItemsSource="{Binding InstructionChoices}"
+                                              SelectedItem="{Binding SelectedHandlerEnd, Mode=TwoWay}" />
+                                    <ComboBox Grid.Column="6" Classes="cell" HorizontalAlignment="Stretch" ItemsSource="{Binding HandlerTypeChoices}"
+                                              SelectedItem="{Binding SelectedHandlerType, Mode=TwoWay}" />
+                                    <TextBox Grid.Column="7" Classes="cell mono" Text="{Binding CatchTypeText, Mode=TwoWay}"
+                                             IsEnabled="{Binding CatchTypeEnabled}" PlaceholderText="System.Exception" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== Validation ==================== -->
+            <TabItem Header="Validation">
+                <Grid RowDefinitions="Auto,Auto,*" Margin="4,4,4,4" RowSpacing="4">
+                    <TextBlock Grid.Row="0" Text="Problems found in the method body. Apply is blocked while any error is present; warnings (such as unreachable instructions) do not block apply. Click Go to select the instruction."
+                               TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" />
+                    <Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                            BorderThickness="0,1,0,1" Padding="4,4">
+                        <Grid ColumnDefinitions="80,70,*,Auto" ColumnSpacing="4">
+                            <TextBlock Grid.Column="0" Classes="colhdr" Text="Instruction" />
+                            <TextBlock Grid.Column="1" Classes="colhdr" Text="Severity" />
+                            <TextBlock Grid.Column="2" Classes="colhdr" Text="Problem" />
+                            <TextBlock Grid.Column="3" Classes="colhdr" Text="" Width="52" />
+                        </Grid>
+                    </Border>
+                    <ListBox Grid.Row="2" x:Name="ValidationList" Classes="list" ItemsSource="{Binding ValidationIssues}"
+                             DoubleTapped="ValidationList_DoubleTapped"
+                             Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="80,70,*,Auto" ColumnSpacing="4">
+                                    <TextBlock Grid.Column="0" Text="{Binding InstructionIndexText}" Classes="mono" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SeverityText}" VerticalAlignment="Center" FontWeight="SemiBold"
+                                               Classes.err="{Binding IsError}" Classes.warn="{Binding IsWarning}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Message}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    <Button Grid.Column="3" Classes="secondary cell" Content="Go" Width="48" Command="{Binding GoToCommand}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Bottom bar -->
+        <Border Grid.Row="3" Padding="12,8" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="{Binding ValidationSummary}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock x:Name="ErrorText" Text="{Binding ErrorSummary}" IsVisible="{Binding HasErrorSummary}"
+                               Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="secondary" Content="Undo" Command="{Binding UndoCommand}" MinWidth="70" />
+                    <Button Classes="secondary" Content="Redo" Command="{Binding RedoCommand}" MinWidth="70" />
+                    <Button Classes="secondary" Content="Copy IL Bytes" Click="CopyILBytes_Click"
+                            ToolTip.Tip="Copy raw IL bytes of the selected instruction (or whole method) as hex" />
+                    <Button Classes="secondary" Content="Reset" Command="{Binding ResetCommand}" MinWidth="70" />
+                    <Button Classes="secondary" Content="Cancel" MinWidth="86" IsCancel="True" Click="Cancel_Click" />
+                    <Button x:Name="OkButton" Classes="accent" Content="OK" MinWidth="86" IsDefault="True"
+                            IsEnabled="{Binding CanApply}" Click="Ok_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

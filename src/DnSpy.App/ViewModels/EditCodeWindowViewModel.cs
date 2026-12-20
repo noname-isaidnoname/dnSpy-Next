@@ -1,0 +1,1645 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using Avalonia.Threading;
+using DnSpy.App.Views;
+using DnSpy.Core;
+using DnSpy.Extensions;
+using dnlib.DotNet;
+
+namespace DnSpy.App.ViewModels;
+
+/// <summary>Severity filter for the Edit Code diagnostics panel.</summary>
+public enum DiagnosticFilter
+{
+    All,
+    Errors,
+    Warnings,
+}
+
+/// <summary>One row in the Edit Code diagnostics list.</summary>
+public sealed class DiagnosticItemViewModel
+{
+    public DiagnosticItemViewModel(CSharpDiagnosticInfo info)
+    {
+        Severity = info.Severity ?? "";
+        Id = info.Id ?? "";
+        Message = info.Message ?? "";
+        File = info.File ?? "";
+        FullPath = string.IsNullOrWhiteSpace(info.File) ? "main.cs" : info.File;
+        HelpUri = info.HelpUri;
+        Line = info.Line;
+        Column = info.Column;
+
+        if (Severity.Equals("Error", StringComparison.OrdinalIgnoreCase) ||
+            Severity.Equals("Err", StringComparison.OrdinalIgnoreCase))
+        {
+            IsError = true;
+            SeverityLabel = "Error";
+            Glyph = "✕";
+        }
+        else if (Severity.Equals("Warning", StringComparison.OrdinalIgnoreCase) ||
+                 Severity.Equals("Warn", StringComparison.OrdinalIgnoreCase))
+        {
+            IsWarning = true;
+            SeverityLabel = "Warning";
+            Glyph = "▲";
+        }
+        else
+        {
+            IsInfo = true;
+            SeverityLabel = string.IsNullOrWhiteSpace(Severity) ? "Info" : Capitalize(Severity);
+            Glyph = "ℹ";
+        }
+    }
+
+    public string Severity { get; }
+    public string Id { get; }
+    public string Message { get; }
+    public string File { get; }
+    public string FullPath { get; }
+    public string? HelpUri { get; }
+    public bool HasHelpUri => !string.IsNullOrWhiteSpace(HelpUri);
+    public bool HasNoHelpUri => !HasHelpUri;
+    public int Line { get; }
+    public int Column { get; }
+
+    public bool IsError { get; }
+    public bool IsWarning { get; }
+    public bool IsInfo { get; }
+    public string SeverityLabel { get; }
+    public string Glyph { get; }
+
+    public string FileDisplay
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(File))
+                return "main.cs";
+            try
+            {
+                var name = Path.GetFileName(File);
+                return string.IsNullOrWhiteSpace(name) ? File : name;
+            }
+            catch
+            {
+                return File;
+            }
+        }
+    }
+
+    public string CopyLine => $"{FileDisplay}({Line},{Column}): {SeverityLabel.ToLowerInvariant()} {Id}: {Message}";
+
+    private static string Capitalize(string value) =>
+        value.Length == 0 ? value : char.ToUpperInvariant(value[0]) + value[1..].ToLowerInvariant();
+}
+
+/// <summary>One editable document in the Edit Code window (main.cs, main.g.cs or added sources).</summary>
+public sealed class EditCodeDocumentViewModel : ObservableObject
+{
+    private string _text;
+
+    public EditCodeDocumentViewModel(string name, string text, bool isMain = false, bool isGenerated = false)
+    {
+        Name = string.IsNullOrWhiteSpace(name) ? "main.cs" : name;
+        _text = text ?? "";
+        OriginalText = _text;
+        IsMain = isMain;
+        IsGenerated = isGenerated;
+    }
+
+    public string Name { get; }
+    public bool IsMain { get; }
+    public bool IsGenerated { get; }
+    public string DisplayName => IsGenerated ? $"{Name} (generated)" : Name;
+    public string OriginalText { get; }
+
+    public string Text
+    {
+        get => _text;
+        set
+        {
+            var text = value ?? "";
+            if (string.Equals(_text, text, StringComparison.Ordinal))
+                return;
+            _text = text;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsModified));
+        }
+    }
+
+    public bool IsModified => !string.Equals(_text, OriginalText, StringComparison.Ordinal);
+
+    public override string ToString() => DisplayName;
+}
+
+/// <summary>
+/// View model behind the top-level Edit Code window. Decompiles a type/member (or creates a new
+/// type template), runs the AsmEditor C# compile/merge service and exposes diagnostics and status
+/// to the view.
+/// </summary>
+public sealed class EditCodeWindowViewModel : ObservableObject
+{
+    private readonly MainWindowViewModel _main;
+    private readonly LoadedAssembly _assembly;
+    private readonly int? _typeToken;
+    private readonly int? _memberToken;
+    private readonly string _namespace;
+    private readonly string? _suggestedName;
+    private readonly NewTypeOptions? _newTypeOptions;
+    private readonly ICSharpEditorService? _service;
+    private readonly CancellationTokenSource _lifetimeCts = new();
+
+    private CSharpSourceDocument? _sourceDocument;
+    private EditCodeDocumentViewModel? _selectedDocument;
+    private string _originalCode = "";
+    private string _codeText = "";
+    private bool _hasSource;
+    private bool _isLoading;
+    private bool _isCompiling;
+    private bool _isAutoCompiling;
+    private bool _hasCompiled;
+    private bool _lastCompileSucceeded;
+    private bool _hasDiagnosticsResult;
+
+    private bool _disposed;
+    private DiagnosticFilter _filter = DiagnosticFilter.All;
+    private string _filterText = "";
+    private DiagnosticItemViewModel? _selectedDiagnostic;
+    private CancellationTokenSource? _autoCompileCts;
+    private Task _autoCompileTask = Task.CompletedTask;
+    private int _autoCompileGeneration;
+    private bool _autoCompileRunning;
+    private int _autoCompileRunningGeneration;
+
+    private string _statusText = "Loading…";
+    private string _elapsedText = "";
+    private string _summaryText = "0 error(s), 0 warning(s)";
+    private string _caretText = "Ln 1, Col 1";
+    private string _emptyStateText = "Compile to check for errors.";
+
+    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false)
+    {
+        _main = main;
+        _assembly = assembly;
+        _typeToken = typeToken;
+        _memberToken = memberToken;
+        _namespace = "";
+        _newTypeOptions = null;
+        Mode = addMembersOnly ? EditCodeMode.AddMembers : EditCodeMode.EditType;
+
+        var typeNode = assembly.FindNodeByToken(typeToken);
+        var typeName = typeNode?.MetadataObject is TypeDef typeDef
+            ? DisplayFormatter.FormatTypeDefName(typeDef)
+            : typeNode?.DisplayName ?? $"0x{typeToken:X8}";
+
+        MemberDisplay = null;
+        if (addMembersOnly)
+        {
+            TypeName = typeName;
+            Title = $"Add Class Members - {typeName} @{typeToken:X8}";
+            ModeDescription = $"Add Class Members — {typeName} (C#)";
+            ModeShortText = "C# · Add Class Members";
+            ModeLogText = "Add Class Members";
+        }
+        else if (memberToken is { } mt)
+        {
+            var memberNode = assembly.FindNodeByToken(mt);
+            var memberDisplay = FormatMemberNodeDisplay(memberNode, mt);
+            MemberDisplay = memberDisplay;
+            TypeName = typeName;
+            Title = $"Edit Code - {memberDisplay} @{mt:X8}";
+            ModeDescription = $"Edit Method — {typeName}.{memberDisplay} (C#)";
+            ModeShortText = "C# · Edit Method";
+            ModeLogText = "Edit Method";
+        }
+        else
+        {
+            TypeName = typeName;
+            Title = $"Edit Class - {typeName} @{typeToken:X8}";
+            ModeDescription = $"Edit Class — {typeName} (C#)";
+            ModeShortText = "C# · Edit Class";
+            ModeLogText = "Edit Class";
+        }
+
+        _service = ResolveService(main);
+        _isLoading = _service is not null;
+
+        _main.PropertyChanged += OnMainPropertyChanged;
+        InitializationTask = InitializeCoreAsync();
+    }
+
+    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, string @namespace, string? suggestedName = null)
+        : this(main, assembly, new NewTypeOptions
+        {
+            Namespace = @namespace ?? "",
+            Name = suggestedName ?? "NewClass",
+        })
+    {
+    }
+
+    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, NewTypeOptions options)
+    {
+        _main = main;
+        _assembly = assembly;
+        _typeToken = null;
+        _memberToken = null;
+        _newTypeOptions = options ?? new NewTypeOptions();
+        _namespace = _newTypeOptions.Namespace ?? "";
+        _suggestedName = _newTypeOptions.Name;
+        Mode = EditCodeMode.AddType;
+
+        var name = string.IsNullOrWhiteSpace(_newTypeOptions.Name) ? "NewClass" : _newTypeOptions.Name.Trim();
+        TypeName = name;
+        MemberDisplay = null;
+        var fullName = string.IsNullOrEmpty(_namespace) ? name : $"{_namespace}.{name}";
+        var assemblyName = assembly.Assembly?.Name?.String ?? Path.GetFileNameWithoutExtension(assembly.Path);
+        var assemblyVersion = assembly.Assembly?.Version;
+        var assemblyDisplay = assemblyVersion is null ? assemblyName : $"{assemblyName} ({assemblyVersion})";
+        Title = $"Add Class - {assemblyDisplay}";
+        ModeDescription = $"Add Class — {fullName} (C#)";
+        ModeShortText = "C# · Add Class";
+        ModeLogText = "Add Class";
+
+        _service = ResolveService(main);
+        _isLoading = _service is not null;
+
+        _main.PropertyChanged += OnMainPropertyChanged;
+        InitializationTask = InitializeCoreAsync();
+    }
+
+    private static string FormatMemberNodeDisplay(AssemblyTreeNode? memberNode, int token)
+    {
+        if (memberNode?.MetadataObject is IMemberDef member)
+        {
+            switch (member)
+            {
+                case MethodDef method:
+                    var signature = DisplayFormatter.FormatMethodSignature(method);
+                    if (!method.IsConstructor && !method.IsStaticConstructor)
+                        signature += " : " + DisplayFormatter.FormatType(method.ReturnType);
+                    return signature;
+                case PropertyDef property:
+                    return $"{DisplayFormatter.StripArity(property.Name?.String ?? "")} : {DisplayFormatter.FormatType(property.PropertySig?.RetType)}";
+                case EventDef evt:
+                    return $"{DisplayFormatter.StripArity(evt.Name?.String ?? "")} : {DisplayFormatter.FormatType(evt.EventType?.ToTypeSig())}";
+                case FieldDef field:
+                    return $"{DisplayFormatter.StripArity(field.Name?.String ?? "")} : {DisplayFormatter.FormatType(field.FieldType)}";
+            }
+        }
+        return memberNode?.DisplayName ?? $"0x{token:X8}";
+    }
+
+    private static ICSharpEditorService? ResolveService(MainWindowViewModel main)
+    {
+        try
+        {
+            return main.Extensions.Get<IAsmEditorExtension>()?.CSharpEditor;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public EditCodeMode Mode { get; }
+    public string Title { get; }
+    public string TypeName { get; }
+    public string? MemberDisplay { get; }
+    public string ModeDescription { get; }
+    public string ModeShortText { get; }
+    public string ModeLogText { get; }
+    public int? MemberToken => _memberToken;
+    public bool IsAddType => Mode == EditCodeMode.AddType;
+    public bool IsAddMembers => Mode == EditCodeMode.AddMembers;
+
+    public Task InitializationTask { get; }
+
+    public ObservableCollection<DiagnosticItemViewModel> AllDiagnostics { get; } = new();
+    public ObservableCollection<DiagnosticItemViewModel> Diagnostics { get; } = new();
+
+    public ObservableCollection<EditCodeDocumentViewModel> Documents { get; } = new();
+    public ObservableCollection<string> AdditionalReferences { get; } = new();
+
+    public EditCodeDocumentViewModel? SelectedDocument
+    {
+        get => _selectedDocument;
+        set
+        {
+            if (ReferenceEquals(_selectedDocument, value))
+                return;
+            _selectedDocument = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(CodeText));
+            OnPropertyChanged(nameof(OriginalCode));
+            OnPropertyChanged(nameof(IsModified));
+            OnPropertyChanged(nameof(FileName));
+            OnPropertyChanged(nameof(HasContextDocument));
+        }
+    }
+
+    public bool HasContextDocument => Documents.Any(d => d.IsGenerated);
+    public bool HasAdditionalReferences => AdditionalReferences.Count > 0;
+    public bool CanSwitchDocument => _hasSource && !_isCompiling && !_isAutoCompiling;
+    public IReadOnlyList<EditCodeDocumentViewModel> DocumentList => Documents;
+    public IReadOnlyList<string> AdditionalReferenceList => AdditionalReferences;
+
+    public string FileName => _selectedDocument?.Name ?? _sourceDocument?.FileName ?? "main.cs";
+    public int TargetLine => _sourceDocument?.TargetLine ?? 1;
+    public int TargetColumn => _sourceDocument?.TargetColumn ?? 1;
+
+    public string EditorFontFamily => _main.CodeEditorEffectiveFontFamily;
+    public double EditorFontSize => _main.CodeEditorEffectiveFontSize;
+    public bool ShowLineNumbers => _main.CodeEditorShowLineNumbers;
+    public bool WordWrap => _main.CodeEditorWordWrap;
+    public bool HighlightCurrentLine => _main.CodeEditorHighlightCurrentLine;
+    public int TabSize => _main.CodeEditorTabSize;
+    public int IndentationSize => _main.CodeEditorIndentationSize;
+    public bool ConvertTabsToSpaces => _main.CodeEditorConvertTabsToSpaces;
+    public bool AllowScrollBelowDocument => _main.CodeEditorAllowScrollBelowDocument;
+    public bool ShowSpaces => _main.CodeEditorShowSpaces;
+    public bool ShowTabs => _main.CodeEditorShowTabs;
+    public bool ShowEndOfLine => _main.CodeEditorShowEndOfLine;
+    public bool EnableHyperlinks => _main.CodeEditorEnableHyperlinks;
+    public CSharpCompileOptions CompileOptions => CreateCompileOptionsWithReferences();
+    public bool AutoCompileEnabled => _main.AutoCompileEnabled;
+    public int AutoCompileDelayMilliseconds => _main.AutoCompileDelayMilliseconds;
+    public Task AutoCompileTask => _autoCompileTask;
+
+    public string OriginalCode => _selectedDocument?.OriginalText ?? _originalCode;
+
+    public string CodeText
+    {
+        get => _selectedDocument?.Text ?? _codeText;
+        set
+        {
+            var text = value ?? "";
+            if (string.Equals(CodeText, text, StringComparison.Ordinal))
+                return;
+            if (_selectedDocument is not null)
+                _selectedDocument.Text = text;
+            if (_selectedDocument is null || _selectedDocument.IsMain)
+                _codeText = text;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsModified));
+            if (_hasSource)
+                ResetForEdit();
+        }
+    }
+
+    public bool HasSource => _hasSource;
+    public bool IsModified => _hasSource && (_selectedDocument?.IsModified ?? !string.Equals(_codeText, _originalCode, StringComparison.Ordinal));
+
+    public bool IsLoading
+    {
+        get => _isLoading;
+        private set
+        {
+            if (SetProperty(ref _isLoading, value))
+            {
+                OnPropertyChanged(nameof(CanCompile));
+                OnPropertyChanged(nameof(IsEmptyVisible));
+                OnPropertyChanged(nameof(CanSwitchDocument));
+            }
+        }
+    }
+
+    public bool IsCompiling
+    {
+        get => _isCompiling;
+        private set
+        {
+            if (SetProperty(ref _isCompiling, value))
+            {
+                OnPropertyChanged(nameof(CanCompile));
+                OnPropertyChanged(nameof(IsEmptyVisible));
+                OnPropertyChanged(nameof(IsBusy));
+                OnPropertyChanged(nameof(CanSwitchDocument));
+            }
+        }
+    }
+
+    public bool IsAutoCompiling
+    {
+        get => _isAutoCompiling;
+        private set
+        {
+            if (SetProperty(ref _isAutoCompiling, value))
+            {
+                OnPropertyChanged(nameof(IsBusy));
+                OnPropertyChanged(nameof(CanSwitchDocument));
+            }
+        }
+    }
+
+    public bool IsBusy => _isCompiling || _isAutoCompiling;
+
+    public bool CanCompile => !_disposed && _service is not null && _hasSource && !_isLoading && !_isCompiling;
+
+    public string StatusText
+    {
+        get => _statusText;
+        private set => SetProperty(ref _statusText, value ?? "");
+    }
+
+    public string ElapsedText
+    {
+        get => _elapsedText;
+        private set
+        {
+            if (SetProperty(ref _elapsedText, value ?? ""))
+                OnPropertyChanged(nameof(HasElapsedText));
+        }
+    }
+
+    public bool HasElapsedText => !string.IsNullOrEmpty(_elapsedText);
+
+    public string SummaryText
+    {
+        get => _summaryText;
+        private set => SetProperty(ref _summaryText, value ?? "");
+    }
+
+    public string CaretText
+    {
+        get => _caretText;
+        private set => SetProperty(ref _caretText, value ?? "");
+    }
+
+    public string EmptyStateText
+    {
+        get => _emptyStateText;
+        private set => SetProperty(ref _emptyStateText, value ?? "");
+    }
+
+    public int ErrorCount => AllDiagnostics.Count(d => d.IsError);
+    public int WarningCount => AllDiagnostics.Count(d => d.IsWarning);
+    public int InfoCount => AllDiagnostics.Count(d => d.IsInfo);
+
+    public string AllFilterLabel => $"All ({ErrorCount + WarningCount})";
+    public string ErrorsFilterLabel => $"Errors ({ErrorCount})";
+    public string WarningsFilterLabel => $"Warnings ({WarningCount})";
+
+    public bool HasDiagnostics => Diagnostics.Count > 0;
+    public bool IsEmptyVisible => Diagnostics.Count == 0;
+    public bool HasAnyDiagnostics => AllDiagnostics.Count > 0;
+
+    public DiagnosticFilter Filter => _filter;
+
+    public bool FilterAll
+    {
+        get => _filter == DiagnosticFilter.All;
+        set
+        {
+            if (value && _filter != DiagnosticFilter.All)
+                SetFilter(DiagnosticFilter.All);
+        }
+    }
+
+    public bool FilterErrors
+    {
+        get => _filter == DiagnosticFilter.Errors;
+        set
+        {
+            if (value && _filter != DiagnosticFilter.Errors)
+                SetFilter(DiagnosticFilter.Errors);
+        }
+    }
+
+    public bool FilterWarnings
+    {
+        get => _filter == DiagnosticFilter.Warnings;
+        set
+        {
+            if (value && _filter != DiagnosticFilter.Warnings)
+                SetFilter(DiagnosticFilter.Warnings);
+        }
+    }
+
+    /// <summary>Text filter applied on top of the severity filter (code, message or file name).</summary>
+    public string DiagnosticFilterText
+    {
+        get => _filterText;
+        set
+        {
+            var text = value ?? "";
+            if (!SetProperty(ref _filterText, text))
+                return;
+            RefreshFilteredDiagnostics();
+        }
+    }
+
+    public DiagnosticItemViewModel? SelectedDiagnostic
+    {
+        get => _selectedDiagnostic;
+        set => SetProperty(ref _selectedDiagnostic, value);
+    }
+
+    public bool NavigateDiagnostic(int delta)
+    {
+        if (Diagnostics.Count == 0)
+            return false;
+        int index = SelectedDiagnostic is null ? -1 : Diagnostics.IndexOf(SelectedDiagnostic);
+        int next;
+        if (index < 0)
+            next = delta >= 0 ? 0 : Diagnostics.Count - 1;
+        else
+            next = (index + delta + Diagnostics.Count) % Diagnostics.Count;
+        SelectedDiagnostic = Diagnostics[next];
+        return true;
+    }
+
+    public void SetFilter(DiagnosticFilter filter)
+    {
+        if (_filter == filter)
+            return;
+        _filter = filter;
+        RefreshFilteredDiagnostics();
+        RaiseFilterProperties();
+    }
+
+    public void UpdateCaret(int line, int column)
+    {
+        CaretText = $"Ln {line}, Col {column}";
+    }
+
+    public void NotifyRestored()
+    {
+        if (!_hasSource)
+            return;
+        StatusText = "Restored original code.";
+        _main.StatusMessage = "Restored original C# source.";
+        OnPropertyChanged(nameof(IsModified));
+    }
+
+    public void RestoreSelectedDocument()
+    {
+        if (_selectedDocument is null)
+            return;
+        _selectedDocument.Text = _selectedDocument.OriginalText;
+        if (_selectedDocument.IsMain)
+            _codeText = _originalCode;
+        OnPropertyChanged(nameof(CodeText));
+        OnPropertyChanged(nameof(IsModified));
+        NotifyRestored();
+    }
+
+    /// <summary>
+    /// Copy all diagnostics in baseline TSV format:
+    /// Severity\tCode\tDescription\tFullPath\tLine joined by '\n' (no header, ignores filter).
+    /// </summary>
+    public string FormatDiagnosticsForClipboard()
+    {
+        if (AllDiagnostics.Count == 0)
+            return "";
+        return string.Join("\n", AllDiagnostics.Select(d => FormatDiagnosticTsv(d)));
+    }
+
+    /// <summary>Copy selected diagnostics with the baseline column header row.</summary>
+    public string FormatSelectedDiagnosticsForClipboard(IEnumerable<DiagnosticItemViewModel> diagnostics)
+    {
+        var list = diagnostics.ToList();
+        if (list.Count == 0)
+            return "";
+        const string header = "Severity\tCode\tDescription\tFile\tLine";
+        return header + "\n" + string.Join("\n", list.Select(d => FormatDiagnosticTsv(d)));
+    }
+
+    private static string FormatDiagnosticTsv(DiagnosticItemViewModel d) =>
+        $"{d.SeverityLabel}\t{d.Id}\t{d.Message}\t{d.FullPath}\t{d.Line}";
+
+    /// <summary>Selects the document referenced by a diagnostic path (main.cs/main.g.cs/added sources).</summary>
+    public bool SelectDocumentForDiagnostic(string? file)
+    {
+        if (string.IsNullOrWhiteSpace(file))
+            return false;
+        var normalized = file!.Replace('\\', '/');
+        var name = Path.GetFileName(normalized);
+        var match = Documents.FirstOrDefault(d =>
+            string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(Path.GetFileName(d.Name), name, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(d.Name, file, StringComparison.OrdinalIgnoreCase));
+        if (match is null)
+            return false;
+        if (!ReferenceEquals(SelectedDocument, match))
+            SelectedDocument = match;
+        return true;
+    }
+
+    /// <summary>Shows the platform file picker and adds the selected assemblies as extra references.</summary>
+    public async Task<int> PickAndAddAssemblyReferencesAsync()
+    {
+        var files = await _main.Dialogs.OpenAssembliesAsync();
+        return files is null || files.Length == 0 ? 0 : AddReferencePaths(files);
+    }
+
+    /// <summary>Shows the platform file picker and adds the selected source files as extra documents.</summary>
+    public async Task<int> PickAndAddSourceDocumentsAsync()
+    {
+        var files = await _main.Dialogs.PickFilesAsync("Add Source Code");
+        return files is null || files.Length == 0 ? 0 : AddSourceDocuments(files);
+    }
+
+    /// <summary>Adds extra metadata reference paths (deduplicated); returns how many were added.</summary>
+    public int AddReferencePaths(IEnumerable<string> paths)
+    {
+        int added = 0;
+        foreach (var rawPath in paths)
+        {
+            if (string.IsNullOrWhiteSpace(rawPath))
+                continue;
+            string fullPath;
+            try
+            {
+                fullPath = Path.GetFullPath(rawPath.Trim());
+            }
+            catch
+            {
+                fullPath = rawPath.Trim();
+            }
+            if (!File.Exists(fullPath))
+            {
+                _main.Output.Add($"Assembly reference not found: {fullPath}", OutputLevel.Warning);
+                continue;
+            }
+            if (AdditionalReferences.Any(r => string.Equals(r, fullPath, StringComparison.OrdinalIgnoreCase)))
+                continue;
+            AdditionalReferences.Add(fullPath);
+            added++;
+        }
+        if (added > 0)
+        {
+            OnPropertyChanged(nameof(HasAdditionalReferences));
+            _main.StatusMessage = $"Added {added} assembly reference(s).";
+            _main.Output.Add($"Added {added} assembly reference(s) to C# editor.", OutputLevel.Info);
+            ScheduleAutoCompile();
+        }
+        return added;
+    }
+
+    /// <summary>Adds source files as additional editable documents; returns how many were added.</summary>
+    public int AddSourceDocuments(IEnumerable<string> paths)
+    {
+        int added = 0;
+        foreach (var rawPath in paths)
+        {
+            if (string.IsNullOrWhiteSpace(rawPath))
+                continue;
+            string fullPath;
+            try
+            {
+                fullPath = Path.GetFullPath(rawPath.Trim());
+            }
+            catch
+            {
+                fullPath = rawPath.Trim();
+            }
+            if (!File.Exists(fullPath))
+            {
+                _main.Output.Add($"Source file not found: {fullPath}", OutputLevel.Warning);
+                continue;
+            }
+            string text;
+            try
+            {
+                text = File.ReadAllText(fullPath);
+            }
+            catch (Exception ex)
+            {
+                _main.Output.Add($"Failed to read source file '{fullPath}': {ex.Message}", OutputLevel.Error);
+                continue;
+            }
+            var uniqueName = GetUniqueDocumentName(Path.GetFileName(fullPath));
+            Documents.Add(new EditCodeDocumentViewModel(uniqueName, text));
+            added++;
+        }
+        if (added > 0)
+        {
+            OnPropertyChanged(nameof(DocumentList));
+            _main.StatusMessage = $"Added {added} source document(s).";
+            _main.Output.Add($"Added {added} source document(s) to C# editor.", OutputLevel.Info);
+            ScheduleAutoCompile();
+        }
+        return added;
+    }
+
+    private string GetUniqueDocumentName(string desired)
+    {
+        if (string.IsNullOrWhiteSpace(desired))
+            desired = "source.cs";
+        bool Conflicts(string name) => Documents.Any(d => string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase));
+        if (!Conflicts(desired))
+            return desired;
+        var stem = Path.GetFileNameWithoutExtension(desired);
+        var extension = Path.GetExtension(desired);
+        for (int i = 2; i < 1000; i++)
+        {
+            var candidate = $"{stem}_{i}{extension}";
+            if (!Conflicts(candidate))
+                return candidate;
+        }
+        return desired;
+    }
+
+    public CSharpCompileOptions CreateCompileOptionsWithReferences()
+    {
+        var options = _main.CreateCSharpCompileOptions();
+        if (AdditionalReferences.Count > 0)
+            options = options with { AdditionalReferencePaths = AdditionalReferences.ToList() };
+        return options;
+    }
+
+    private CSharpSourceDocument CreateMainDocument(string mainText, string? generatedText)
+    {
+        var baseline = _sourceDocument ?? new CSharpSourceDocument("main.cs", mainText);
+        return baseline with
+        {
+            FileName = "main.cs",
+            Text = mainText,
+            ContextText = generatedText,
+            ContextFileName = generatedText is null ? null : "main.g.cs",
+        };
+    }
+
+    private IReadOnlyList<CSharpSourceDocument> BuildCompileDocuments()
+    {
+        var main = Documents.FirstOrDefault(d => d.IsMain);
+        var generated = Documents.FirstOrDefault(d => d.IsGenerated && d.Name == "main.g.cs");
+        var list = new List<CSharpSourceDocument>
+        {
+            CreateMainDocument(main?.Text ?? _codeText ?? "", generated?.Text),
+        };
+        foreach (var doc in Documents)
+        {
+            if (doc.IsMain || (doc.IsGenerated && doc.Name == "main.g.cs"))
+                continue;
+            list.Add(new CSharpSourceDocument(doc.Name, doc.Text));
+        }
+        return list;
+    }
+
+    private IReadOnlyList<CSharpSourceDocument> BuildCompletionDocuments(string activeText)
+    {
+        var active = _selectedDocument;
+        var main = Documents.FirstOrDefault(d => d.IsMain);
+        var generated = Documents.FirstOrDefault(d => d.IsGenerated && d.Name == "main.g.cs");
+        var list = new List<CSharpSourceDocument>();
+        if (active is not null && active.IsMain)
+        {
+            list.Add(CreateMainDocument(activeText, generated?.Text));
+        }
+        else if (active is not null && active.IsGenerated && active.Name == "main.g.cs")
+        {
+            list.Add(new CSharpSourceDocument("main.g.cs", activeText));
+            var baseline = _sourceDocument ?? new CSharpSourceDocument("main.cs", main?.Text ?? "");
+            list.Add(baseline with { FileName = "main.cs", Text = main?.Text ?? "", ContextText = null, ContextFileName = null });
+        }
+        else if (active is not null)
+        {
+            list.Add(new CSharpSourceDocument(active.Name, activeText));
+            list.Add(CreateMainDocument(main?.Text ?? "", generated?.Text));
+        }
+        else
+        {
+            list.Add(CreateMainDocument(activeText, generated?.Text));
+        }
+        foreach (var doc in Documents)
+        {
+            if (doc.IsMain || (doc.IsGenerated && doc.Name == "main.g.cs") || ReferenceEquals(doc, active))
+                continue;
+            list.Add(new CSharpSourceDocument(doc.Name, doc.Text));
+        }
+        return list;
+    }
+
+    // ---------------------------------------------------------------------
+    // IntelliSense completion
+    // ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Returns Roslyn completion items for the current visible text at the 1-based caret line/column.
+    /// Preserves the hidden <see cref="CSharpSourceDocument.ContextText"/> of the loaded source
+    /// document so Edit Method / Add Class Members completion sees the rest of the type.
+    /// Errors are logged best-effort and yield an empty list instead of disrupting typing.
+    /// </summary>
+    public async Task<IReadOnlyList<CSharpCompletionItem>> GetCompletionsAsync(
+        string text, int line, int column, CancellationToken cancellationToken = default)
+    {
+        var service = _service;
+        if (_disposed || service is null || !_hasSource || _isLoading)
+            return Array.Empty<CSharpCompletionItem>();
+
+        CancellationTokenSource? linked = null;
+        try
+        {
+            linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token, cancellationToken);
+            var docs = BuildCompletionDocuments(text ?? "");
+            var options = CreateCompileOptionsWithReferences();
+            var items = await service.GetCompletionsAsync(
+                _assembly,
+                _typeToken ?? 0,
+                docs,
+                line,
+                column,
+                linked.Token,
+                options);
+            return items ?? Array.Empty<CSharpCompletionItem>();
+        }
+        catch (OperationCanceledException)
+        {
+            return Array.Empty<CSharpCompletionItem>();
+        }
+        catch (ObjectDisposedException)
+        {
+            return Array.Empty<CSharpCompletionItem>();
+        }
+        catch (Exception ex)
+        {
+            LogCompletionError(ex);
+            return Array.Empty<CSharpCompletionItem>();
+        }
+        finally
+        {
+            linked?.Dispose();
+        }
+    }
+
+    /// <summary>Returns Roslyn signature help (parameter info) at the 1-based caret line/column.</summary>
+    public async Task<CSharpSignatureHelp?> GetSignatureHelpAsync(
+        string text, int line, int column, CancellationToken cancellationToken = default)
+    {
+        var service = _service;
+        if (_disposed || service is null || !_hasSource || _isLoading)
+            return null;
+        CancellationTokenSource? linked = null;
+        try
+        {
+            linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token, cancellationToken);
+            var docs = BuildCompletionDocuments(text ?? "");
+            var options = CreateCompileOptionsWithReferences();
+            return await service.GetSignatureHelpAsync(
+                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, options);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (ObjectDisposedException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            LogCompletionError(ex);
+            return null;
+        }
+        finally
+        {
+            linked?.Dispose();
+        }
+    }
+
+    /// <summary>Returns Roslyn quick info for the symbol or literal at the 1-based caret line/column.</summary>
+    public async Task<CSharpQuickInfo?> GetQuickInfoAsync(
+        string text, int line, int column, CancellationToken cancellationToken = default)
+    {
+        var service = _service;
+        if (_disposed || service is null || !_hasSource || _isLoading)
+            return null;
+        CancellationTokenSource? linked = null;
+        try
+        {
+            linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token, cancellationToken);
+            var docs = BuildCompletionDocuments(text ?? "");
+            var options = CreateCompileOptionsWithReferences();
+            return await service.GetQuickInfoAsync(
+                _assembly, _typeToken ?? 0, docs, line, column, linked.Token, options);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (ObjectDisposedException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            LogCompletionError(ex);
+            return null;
+        }
+        finally
+        {
+            linked?.Dispose();
+        }
+    }
+
+    private void LogCompletionError(Exception ex)
+    {
+        void Log()
+        {
+            try
+            {
+                StatusText = $"IntelliSense unavailable: {ex.Message}";
+                _main.Output.Add($"C# IntelliSense failed: {ex.Message}", OutputLevel.Warning);
+            }
+            catch
+            {
+                // Logging must never break typing.
+            }
+        }
+
+        if (Dispatcher.UIThread.CheckAccess())
+            Log();
+        else
+            Dispatcher.UIThread.Post(Log);
+    }
+
+    // ---------------------------------------------------------------------
+    // Initialization
+    // ---------------------------------------------------------------------
+
+    private async Task InitializeCoreAsync()
+    {
+        try
+        {
+            if (_service is null)
+            {
+                await RunOnUIAsync(ApplyMissingService);
+                return;
+            }
+
+            CSharpSourceDocument doc;
+            if (Mode == EditCodeMode.EditType)
+            {
+                var token = _typeToken ?? 0;
+                var service = _service;
+                doc = await Task.Run(() => service.CreateTypeSource(_assembly, token, _memberToken)).ConfigureAwait(false);
+            }
+            else if (Mode == EditCodeMode.AddMembers)
+            {
+                var token = _typeToken ?? 0;
+                var service = _service;
+                doc = await Task.Run(() => service.CreateAddMembersSource(_assembly, token)).ConfigureAwait(false);
+            }
+            else
+            {
+                var service = _service;
+                var options = _newTypeOptions ?? new NewTypeOptions { Namespace = _namespace, Name = _suggestedName ?? "" };
+                doc = await Task.Run(() => service.CreateNewTypeSource(options)).ConfigureAwait(false);
+            }
+
+            await RunOnUIAsync(() => ApplySourceDocument(doc));
+            if (!AutoCompileEnabled)
+                StartBackgroundPrewarm(doc);
+        }
+        catch (Exception ex)
+        {
+            await RunOnUIAsync(() => ApplyInitializationError(ex));
+        }
+    }
+
+    /// <summary>
+    /// Warms Roslyn, metadata references and the target snapshot while the user reads the code, so
+    /// the first Compile click is fast. The result is cached; failures are ignored (Compile shows them).
+    /// </summary>
+    private void StartBackgroundPrewarm(CSharpSourceDocument originalDocument)
+    {
+        var service = _service;
+        if (service is null)
+            return;
+        var assembly = _assembly;
+        var token = _typeToken ?? 0;
+        var docs = BuildCompileDocuments();
+        var options = CreateCompileOptionsWithReferences();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                if (Mode == EditCodeMode.AddType)
+                    await service.CompileAsync(assembly, 0, docs, default, options).ConfigureAwait(false);
+                else
+                    await service.CompileAsync(assembly, token, docs, default, options).ConfigureAwait(false);
+            }
+            catch
+            {
+                // Prewarm is strictly best effort.
+            }
+        });
+    }
+
+    private void ApplyMissingService()
+    {
+        var message = "C# editing is unavailable: the Assembly Editor extension (C# compiler) is not loaded.";
+        _isLoading = false;
+        _hasCompiled = true;
+        _lastCompileSucceeded = false;
+        AllDiagnostics.Clear();
+        AllDiagnostics.Add(CreateSyntheticError(message));
+        RefreshAfterDiagnosticsChanged();
+        StatusText = "C# compiler unavailable — Compile is disabled.";
+        _main.StatusMessage = message;
+        _main.Output.Add(message, OutputLevel.Error);
+        OnPropertyChanged(nameof(IsLoading));
+        OnPropertyChanged(nameof(CanCompile));
+        OnPropertyChanged(nameof(CanSwitchDocument));
+    }
+
+    private void ApplyInitializationError(Exception ex)
+    {
+        var message = $"Failed to prepare C# source: {ex.Message}";
+        _isLoading = false;
+        _hasCompiled = true;
+        _lastCompileSucceeded = false;
+        AllDiagnostics.Clear();
+        AllDiagnostics.Add(CreateSyntheticError(message));
+        RefreshAfterDiagnosticsChanged();
+        StatusText = message;
+        _main.StatusMessage = message;
+        _main.Output.Add(message, OutputLevel.Error);
+        OnPropertyChanged(nameof(IsLoading));
+        OnPropertyChanged(nameof(CanCompile));
+        OnPropertyChanged(nameof(CanSwitchDocument));
+    }
+
+    private void ApplySourceDocument(CSharpSourceDocument doc)
+    {
+        _sourceDocument = doc;
+        _originalCode = doc.Text ?? "";
+        _codeText = _originalCode;
+        Documents.Clear();
+        var mainDocument = new EditCodeDocumentViewModel("main.cs", _originalCode, isMain: true);
+        Documents.Add(mainDocument);
+        if (!string.IsNullOrWhiteSpace(doc.ContextText))
+        {
+            var contextName = string.IsNullOrWhiteSpace(doc.ContextFileName) ? "main.g.cs" : doc.ContextFileName;
+            Documents.Add(new EditCodeDocumentViewModel(contextName, doc.ContextText!, isGenerated: true));
+        }
+        _selectedDocument = mainDocument;
+        _hasSource = true;
+        _isLoading = false;
+        _hasCompiled = false;
+        _lastCompileSucceeded = false;
+        _filter = DiagnosticFilter.All;
+        AllDiagnostics.Clear();
+        ElapsedText = "";
+
+        OnPropertyChanged(nameof(Documents));
+        OnPropertyChanged(nameof(DocumentList));
+        OnPropertyChanged(nameof(SelectedDocument));
+        OnPropertyChanged(nameof(HasContextDocument));
+        OnPropertyChanged(nameof(CodeText));
+        OnPropertyChanged(nameof(OriginalCode));
+        OnPropertyChanged(nameof(IsModified));
+        OnPropertyChanged(nameof(HasSource));
+        OnPropertyChanged(nameof(IsLoading));
+        OnPropertyChanged(nameof(CanCompile));
+        OnPropertyChanged(nameof(CanSwitchDocument));
+        OnPropertyChanged(nameof(FileName));
+        OnPropertyChanged(nameof(TargetLine));
+        OnPropertyChanged(nameof(TargetColumn));
+        RefreshAfterDiagnosticsChanged();
+
+        StatusText = "Ready";
+        _main.StatusMessage = $"{ModeDescription} — press Compile (Ctrl+Enter) to apply changes.";
+
+        // Baseline auto-compiles the decompiled code immediately so diagnostics are visible on open.
+        if (AutoCompileEnabled)
+            ScheduleAutoCompile(immediately: true);
+    }
+
+    // ---------------------------------------------------------------------
+    // Compile
+    // ---------------------------------------------------------------------
+
+    public Task<bool> CompileAsync()
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            return CompileAsyncCoreAsync();
+
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Dispatcher.UIThread.Post(async () =>
+        {
+            try
+            {
+                var result = await CompileAsyncCoreAsync();
+                tcs.TrySetResult(result);
+            }
+            catch (Exception ex)
+            {
+                tcs.TrySetException(ex);
+            }
+        });
+        return tcs.Task;
+    }
+
+    private async Task<bool> CompileAsyncCoreAsync()
+    {
+        if (!InitializationTask.IsCompleted)
+        {
+            try
+            {
+                await InitializationTask.ConfigureAwait(false);
+            }
+            catch
+            {
+                // Initialization already records its error into diagnostics.
+            }
+        }
+        if (_disposed)
+            return false;
+
+        CancelAutoCompile();
+        if (!_autoCompileTask.IsCompleted)
+        {
+            try
+            {
+                await _autoCompileTask.ConfigureAwait(false);
+            }
+            catch
+            {
+                // Auto compile failures are recorded in diagnostics; explicit compile continues.
+            }
+        }
+
+        var start = await OnUIValueAsync(() =>
+        {
+            if (_disposed || _service is null || _isCompiling || !_hasSource)
+                return (ok: false, docs: Array.Empty<CSharpSourceDocument>(), token: 0, service: (ICSharpEditorService?)null, options: (CSharpCompileOptions?)null);
+
+            IsCompiling = true;
+            ElapsedText = "";
+            StatusText = "Compiling…";
+
+            var docs = BuildCompileDocuments();
+            return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)_service, options: (CSharpCompileOptions?)CreateCompileOptionsWithReferences());
+        });
+
+        if (!start.ok || start.service is null)
+            return false;
+
+        var sw = Stopwatch.StartNew();
+        CSharpCompileResult result;
+        try
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token);
+            var ct = linked.Token;
+            var service = start.service;
+            var docs = start.docs;
+            var options = start.options;
+            if (Mode != EditCodeMode.AddType)
+            {
+                var token = start.token;
+                result = await Task.Run(() => service.CompileAndApplyAsync(_assembly, token, docs, ct, options), ct)
+                    .ConfigureAwait(false);
+            }
+            else
+            {
+                result = await Task.Run(() => service.CompileAndAddTypesAsync(_assembly, docs, ct, options), ct)
+                    .ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            await RunOnUIAsync(() =>
+            {
+                if (_disposed)
+                    return;
+                IsCompiling = false;
+                StatusText = "Compile cancelled.";
+            });
+            return false;
+        }
+        catch (Exception ex)
+        {
+            sw.Stop();
+            await RunOnUIAsync(() => ApplyCompileException(ex, sw.Elapsed));
+            return false;
+        }
+
+        sw.Stop();
+        var elapsed = result.Elapsed > TimeSpan.Zero ? result.Elapsed : sw.Elapsed;
+        return await RunOnUIWithResultAsync(() => CompleteCompileOnUIAsync(result, elapsed));
+    }
+
+    private async Task<bool> CompleteCompileOnUIAsync(CSharpCompileResult result, TimeSpan elapsed)
+    {
+        if (_disposed)
+            return false;
+
+        IsCompiling = false;
+
+        SelectedDiagnostic = null;
+        var diagnostics = result.Diagnostics ?? Array.Empty<CSharpDiagnosticInfo>();
+        AllDiagnostics.Clear();
+        foreach (var diagnostic in diagnostics)
+            AllDiagnostics.Add(new DiagnosticItemViewModel(diagnostic));
+
+        var success = result.Success;
+        if (!success && !AllDiagnostics.Any(d => d.IsError))
+            AllDiagnostics.Add(CreateSyntheticError("Compile failed"));
+
+        _hasCompiled = true;
+        _lastCompileSucceeded = success;
+        if (!success && ErrorCount > 0)
+            _filter = DiagnosticFilter.Errors;
+
+        RefreshAfterDiagnosticsChanged();
+        ElapsedText = $"Compiled in {elapsed.TotalMilliseconds:0} ms";
+
+        if (!success)
+        {
+            StatusText = $"Compile failed: {ErrorCount} error(s), {WarningCount} warning(s)";
+            _main.StatusMessage = StatusText;
+            _main.Output.Add(
+                $"C# compile failed: {ErrorCount} error(s), {WarningCount} warning(s) ({elapsed.TotalMilliseconds:0} ms)",
+                OutputLevel.Warning);
+            OnPropertyChanged(nameof(CanCompile));
+            return false;
+        }
+
+        StatusText = $"Compiled successfully in {elapsed.TotalMilliseconds:0} ms";
+        _main.Output.Add($"Compiled and applied C# ({ModeLogText}) in {elapsed.TotalMilliseconds:0} ms", OutputLevel.Success);
+        try
+        {
+            await _main.HandleCodeEditAppliedAsync(_assembly, Mode != EditCodeMode.AddType ? (int?)_typeToken : null);
+        }
+        catch (Exception ex)
+        {
+            _main.Output.Add($"C# changes were applied, but refreshing the main window failed: {ex.Message}", OutputLevel.Error);
+        }
+        OnPropertyChanged(nameof(CanCompile));
+        return true;
+    }
+
+    private void ApplyCompileException(Exception ex, TimeSpan elapsed)
+    {
+        if (_disposed)
+            return;
+        IsCompiling = false;
+        AllDiagnostics.Clear();
+        AllDiagnostics.Add(CreateSyntheticError($"Compile failed: {ex.Message}"));
+        _hasCompiled = true;
+        _lastCompileSucceeded = false;
+        _filter = DiagnosticFilter.Errors;
+        RefreshAfterDiagnosticsChanged();
+        ElapsedText = $"Compiled in {elapsed.TotalMilliseconds:0} ms";
+        StatusText = $"Compile failed: {ErrorCount} error(s), {WarningCount} warning(s)";
+        _main.StatusMessage = StatusText;
+        _main.Output.Add($"C# compile failed: {ex.Message}", OutputLevel.Error);
+        OnPropertyChanged(nameof(CanCompile));
+    }
+
+    private DiagnosticItemViewModel CreateSyntheticError(string message) =>
+        new(new CSharpDiagnosticInfo(
+            "Error",
+            "CS0000",
+            message,
+            _sourceDocument?.FileName ?? "main.cs",
+            1,
+            1));
+
+    // ---------------------------------------------------------------------
+    // Edits / diagnostics
+    // ---------------------------------------------------------------------
+
+    private void ResetForEdit()
+    {
+        if (_isCompiling)
+            return;
+        CancelAutoCompile();
+        var hadResult = _hasCompiled || _hasDiagnosticsResult || AllDiagnostics.Count > 0 || !string.IsNullOrEmpty(_elapsedText);
+        if (hadResult)
+        {
+            AllDiagnostics.Clear();
+            _hasCompiled = false;
+            _lastCompileSucceeded = false;
+            _filter = DiagnosticFilter.All;
+            ElapsedText = "";
+            RefreshAfterDiagnosticsChanged();
+        }
+        StatusText = IsModified ? "Modified — compile to apply changes." : "Ready";
+    }
+
+    private void RefreshAfterDiagnosticsChanged()
+    {
+        _hasDiagnosticsResult = AllDiagnostics.Count > 0;
+        RefreshFilteredDiagnostics();
+        RaiseCountsAndLabels();
+        OnPropertyChanged(nameof(CanCompile));
+    }
+
+    private void RefreshFilteredDiagnostics()
+    {
+        Diagnostics.Clear();
+        var filterText = _filterText.Trim();
+        foreach (var diagnostic in AllDiagnostics)
+        {
+            var include = _filter switch
+            {
+                DiagnosticFilter.Errors => diagnostic.IsError,
+                DiagnosticFilter.Warnings => diagnostic.IsWarning,
+                _ => true,
+            };
+            if (include && filterText.Length > 0)
+            {
+                include = diagnostic.Id.Contains(filterText, StringComparison.OrdinalIgnoreCase) ||
+                    diagnostic.Message.Contains(filterText, StringComparison.OrdinalIgnoreCase) ||
+                    diagnostic.FileDisplay.Contains(filterText, StringComparison.OrdinalIgnoreCase) ||
+                    diagnostic.File.Contains(filterText, StringComparison.OrdinalIgnoreCase) ||
+                    diagnostic.SeverityLabel.Contains(filterText, StringComparison.OrdinalIgnoreCase);
+            }
+            if (include)
+                Diagnostics.Add(diagnostic);
+        }
+        if (SelectedDiagnostic is not null && !Diagnostics.Contains(SelectedDiagnostic))
+            SelectedDiagnostic = null;
+
+        if (AllDiagnostics.Count == 0)
+        {
+            EmptyStateText = _hasCompiled && _lastCompileSucceeded
+                ? "No diagnostics — code compiles cleanly."
+                : "Compile to check for errors.";
+        }
+        else
+        {
+            EmptyStateText = "No diagnostics match the selected filter.";
+        }
+
+        OnPropertyChanged(nameof(HasDiagnostics));
+        OnPropertyChanged(nameof(HasAnyDiagnostics));
+        OnPropertyChanged(nameof(IsEmptyVisible));
+        OnPropertyChanged(nameof(SummaryText));
+    }
+
+    private void RaiseCountsAndLabels()
+    {
+        SummaryText = $"{ErrorCount} error(s), {WarningCount} warning(s)";
+        OnPropertyChanged(nameof(ErrorCount));
+        OnPropertyChanged(nameof(WarningCount));
+        OnPropertyChanged(nameof(InfoCount));
+        OnPropertyChanged(nameof(AllFilterLabel));
+        OnPropertyChanged(nameof(ErrorsFilterLabel));
+        OnPropertyChanged(nameof(WarningsFilterLabel));
+        RaiseFilterProperties();
+    }
+
+    private void RaiseFilterProperties()
+    {
+        OnPropertyChanged(nameof(Filter));
+        OnPropertyChanged(nameof(FilterAll));
+        OnPropertyChanged(nameof(FilterErrors));
+        OnPropertyChanged(nameof(FilterWarnings));
+    }
+
+    private void OnMainPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.CodeEditorEffectiveFontFamily) or
+            nameof(MainWindowViewModel.EditorFontFamily) or nameof(MainWindowViewModel.CodeEditorFontFamily))
+        {
+            OnPropertyChanged(nameof(EditorFontFamily));
+        }
+        else if (e.PropertyName is nameof(MainWindowViewModel.CodeEditorEffectiveFontSize) or
+                 nameof(MainWindowViewModel.EditorFontSize) or nameof(MainWindowViewModel.CodeEditorFontSize))
+        {
+            OnPropertyChanged(nameof(EditorFontSize));
+        }
+        else if (e.PropertyName is nameof(MainWindowViewModel.ShowLineNumbers) or nameof(MainWindowViewModel.CodeEditorShowLineNumbers))
+            OnPropertyChanged(nameof(ShowLineNumbers));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorWordWrap))
+            OnPropertyChanged(nameof(WordWrap));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorHighlightCurrentLine))
+            OnPropertyChanged(nameof(HighlightCurrentLine));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorTabSize))
+            OnPropertyChanged(nameof(TabSize));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorIndentationSize))
+            OnPropertyChanged(nameof(IndentationSize));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorConvertTabsToSpaces))
+            OnPropertyChanged(nameof(ConvertTabsToSpaces));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorAllowScrollBelowDocument))
+            OnPropertyChanged(nameof(AllowScrollBelowDocument));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorShowSpaces))
+            OnPropertyChanged(nameof(ShowSpaces));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorShowTabs))
+            OnPropertyChanged(nameof(ShowTabs));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorShowEndOfLine))
+            OnPropertyChanged(nameof(ShowEndOfLine));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorEnableHyperlinks))
+            OnPropertyChanged(nameof(EnableHyperlinks));
+        else if (e.PropertyName is nameof(MainWindowViewModel.AutoCompileEnabled) or nameof(MainWindowViewModel.AutoCompileDelayMilliseconds))
+        {
+            OnPropertyChanged(nameof(AutoCompileEnabled));
+            OnPropertyChanged(nameof(AutoCompileDelayMilliseconds));
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Threading helpers
+    // ---------------------------------------------------------------------
+
+    private static Task RunOnUIAsync(Action action)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            try
+            {
+                action();
+                return Task.CompletedTask;
+            }
+            catch (Exception ex)
+            {
+                return Task.FromException(ex);
+            }
+        }
+        return Dispatcher.UIThread.InvokeAsync(action).GetTask();
+    }
+
+    private static async Task<T> OnUIValueAsync<T>(Func<T> func)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            return func();
+        return await Dispatcher.UIThread.InvokeAsync(func);
+    }
+
+    private static async Task<T> RunOnUIWithResultAsync<T>(Func<Task<T>> func)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            return await func();
+        return await Dispatcher.UIThread.InvokeAsync(func);
+    }
+
+    // ---------------------------------------------------------------------
+    // Automatic compilation (Compiler > Auto Compile)
+    // ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Called for user text edits. Schedules a debounced compile-only request that updates the
+    /// diagnostics panel without applying the changes or closing the window.
+    /// </summary>
+    public void ScheduleAutoCompile(bool immediately = false)
+    {
+        if (_disposed || _service is null || !_hasSource || _isLoading)
+            return;
+        if (!_main.AutoCompileEnabled)
+            return;
+        CancelAutoCompile();
+        var cts = new CancellationTokenSource();
+        _autoCompileCts = cts;
+        var generation = ++_autoCompileGeneration;
+        var delay = immediately ? TimeSpan.Zero : TimeSpan.FromMilliseconds(Math.Clamp(_main.AutoCompileDelayMilliseconds, 50, 10000));
+        _autoCompileTask = AutoCompileCoreAsync(generation, delay, cts);
+    }
+
+    public async Task WaitForAutoCompileAsync(int timeoutMs = 5000)
+    {
+        var task = _autoCompileTask;
+        if (task.IsCompleted)
+            return;
+        await Task.WhenAny(task, Task.Delay(timeoutMs)).ConfigureAwait(true);
+    }
+
+    private void CancelAutoCompile()
+    {
+        _autoCompileGeneration++;
+        var cts = _autoCompileCts;
+        _autoCompileCts = null;
+        if (cts is null)
+            return;
+        try
+        {
+            cts.Cancel();
+        }
+        catch
+        {
+            // ignore races
+        }
+    }
+
+    private async Task AutoCompileCoreAsync(int generation, TimeSpan delay, CancellationTokenSource cts)
+    {
+        try
+        {
+            await Task.Delay(delay, cts.Token).ConfigureAwait(false);
+            if (cts.IsCancellationRequested || generation != _autoCompileGeneration)
+                return;
+
+            var start = await OnUIValueAsync(() =>
+            {
+                if (_disposed || generation != _autoCompileGeneration || _isCompiling || _service is null || !_hasSource || !_main.AutoCompileEnabled)
+                    return (ok: false, docs: Array.Empty<CSharpSourceDocument>(), token: 0, service: (ICSharpEditorService?)null, options: (CSharpCompileOptions?)null);
+
+                IsAutoCompiling = true;
+                _autoCompileRunning = true;
+                _autoCompileRunningGeneration = generation;
+                ElapsedText = "";
+                StatusText = "Auto compiling…";
+
+                var docs = BuildCompileDocuments();
+                return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)_service, options: (CSharpCompileOptions?)CreateCompileOptionsWithReferences());
+            });
+            if (!start.ok || start.service is null)
+                return;
+
+            var sw = Stopwatch.StartNew();
+            CSharpCompileResult result;
+            try
+            {
+                result = await Task.Run(() => start.service.CompileAsync(_assembly, start.token, start.docs, cts.Token, start.options), cts.Token)
+                    .ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                await RunOnUIAsync(() => EndAutoCompileBusy(generation));
+                return;
+            }
+            catch (Exception ex)
+            {
+                sw.Stop();
+                await RunOnUIAsync(() => EndAutoCompileWithException(generation, ex, sw.Elapsed));
+                return;
+            }
+            sw.Stop();
+            var elapsed = result.Elapsed > TimeSpan.Zero ? result.Elapsed : sw.Elapsed;
+            await RunOnUIAsync(() => EndAutoCompileWithResult(generation, result, elapsed));
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled by a newer edit or an explicit compile.
+        }
+        finally
+        {
+            if (ReferenceEquals(_autoCompileCts, cts))
+                _autoCompileCts = null;
+            cts.Dispose();
+        }
+    }
+
+    private bool EndAutoCompileBusy(int generation)
+    {
+        if (!_autoCompileRunning || _autoCompileRunningGeneration != generation)
+            return false;
+        _autoCompileRunning = false;
+        if (!_disposed)
+        {
+            IsAutoCompiling = false;
+            OnPropertyChanged(nameof(CanCompile));
+        }
+        return true;
+    }
+
+    private void EndAutoCompileWithException(int generation, Exception ex, TimeSpan elapsed)
+    {
+        if (!EndAutoCompileBusy(generation) || _disposed || generation != _autoCompileGeneration)
+            return;
+        SelectedDiagnostic = null;
+        AllDiagnostics.Clear();
+        AllDiagnostics.Add(CreateSyntheticError($"Compile failed: {ex.Message}"));
+        _hasCompiled = true;
+        _lastCompileSucceeded = false;
+        RefreshAfterDiagnosticsChanged();
+        ElapsedText = $"Auto compiled in {elapsed.TotalMilliseconds:0} ms";
+        StatusText = $"Auto compile failed: {ErrorCount} error(s), {WarningCount} warning(s)";
+    }
+
+    private void EndAutoCompileWithResult(int generation, CSharpCompileResult result, TimeSpan elapsed)
+    {
+        if (!EndAutoCompileBusy(generation) || _disposed || generation != _autoCompileGeneration)
+            return;
+
+        SelectedDiagnostic = null;
+        var diagnostics = result.Diagnostics ?? Array.Empty<CSharpDiagnosticInfo>();
+        AllDiagnostics.Clear();
+        foreach (var diagnostic in diagnostics)
+            AllDiagnostics.Add(new DiagnosticItemViewModel(diagnostic));
+        var success = result.Success;
+        if (!success && !AllDiagnostics.Any(d => d.IsError))
+            AllDiagnostics.Add(CreateSyntheticError("Compile failed"));
+        _hasCompiled = true;
+        _lastCompileSucceeded = success;
+        RefreshAfterDiagnosticsChanged();
+        ElapsedText = $"Auto compiled in {elapsed.TotalMilliseconds:0} ms";
+        StatusText = success
+            ? $"Auto compile: no diagnostics ({elapsed.TotalMilliseconds:0} ms)"
+            : $"Auto compile: {ErrorCount} error(s), {WarningCount} warning(s)";
+        _main.StatusMessage = StatusText;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+        _disposed = true;
+        _main.PropertyChanged -= OnMainPropertyChanged;
+        CancelAutoCompile();
+        try
+        {
+            _lifetimeCts.Cancel();
+        }
+        catch
+        {
+            // ignore cancellation races during shutdown
+        }
+        _lifetimeCts.Dispose();
+        OnPropertyChanged(nameof(CanCompile));
+    }
+}

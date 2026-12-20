@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DnSpy.Extension.BamlDecompiler</AssemblyName>
+    <RootNamespace>DnSpy.Extension.BamlDecompiler</RootNamespace>
+    <Description>WPF BAML to XAML decompiler extension (fmr. dnSpy.BamlDecompiler).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
+  </ItemGroup>
+</Project>
