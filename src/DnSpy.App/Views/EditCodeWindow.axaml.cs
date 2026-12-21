@@ -31,8 +31,8 @@ public partial class EditCodeWindow : Window
     private bool _navigationApplied;
     private AddGacReferenceDialog? _gacReferenceDialog;
 
-    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false)
-        : this(new EditCodeWindowViewModel(main, assembly, typeToken, memberToken, addMembersOnly))
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false, int memberLineOffset = 0)
+        : this(new EditCodeWindowViewModel(main, assembly, typeToken, memberToken, addMembersOnly, memberLineOffset))
     {
     }
 

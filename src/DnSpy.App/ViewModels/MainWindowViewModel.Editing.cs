@@ -1079,7 +1079,7 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    public sealed record CodeEditRequest(LoadedAssembly Assembly, int TypeToken, int? MemberToken, bool IsAddType, string Namespace, string? SuggestedName, bool AddMembersOnly = false, NewTypeOptions? NewTypeOptions = null);
+    public sealed record CodeEditRequest(LoadedAssembly Assembly, int TypeToken, int? MemberToken, bool IsAddType, string Namespace, string? SuggestedName, bool AddMembersOnly = false, NewTypeOptions? NewTypeOptions = null, int MemberLineOffset = 0);
 
     public event EventHandler<CodeEditRequest>? CodeEditRequested;
 
@@ -1232,12 +1232,24 @@ public sealed partial class MainWindowViewModel
         return (node.Assembly, node, (int)declaring.MDToken.Raw, node.Token);
     }
 
+    /// <summary>Line offset from a member's declaration line to a 1-based source line in the document.</summary>
+    internal static int GetMemberSourceLineOffset(CodeDocumentViewModel? doc, int memberToken, int sourceLine)
+    {
+        if (doc is null || memberToken == 0 || sourceLine <= 0)
+            return 0;
+        int? memberLine = doc.GetTokenLine(memberToken)
+            ?? DecompiledMemberLocator.FindDeclarationLine(doc.Text, doc.Assembly, memberToken, doc.Language ?? DecompilerLanguage.CSharp);
+        return memberLine is > 0 ? Math.Max(0, sourceLine - memberLine.Value) : 0;
+    }
+
     /// <summary>
     /// Opens the C# editor for a specific tree node (used by code/document context menus).
     /// <paramref name="methodContext"/> = true opens the partial Edit Method skeleton for the
     /// selected member; false opens the full declaring class for types and members alike.
+    /// <paramref name="memberLineOffset"/> places the caret that many lines below the member
+    /// declaration (code context menu clicks); Edit Class ignores it.
     /// </summary>
-    public bool RequestCodeEdit(AssemblyTreeNode? node, bool methodContext)
+    public bool RequestCodeEdit(AssemblyTreeNode? node, bool methodContext, int memberLineOffset = 0)
     {
         if (node is null || node.Token == 0)
             return false;
@@ -1259,7 +1271,8 @@ public sealed partial class MainWindowViewModel
             if (declaring is null)
                 return false;
             var memberToken = methodContext ? (int?)node.Token : null;
-            CodeEditRequested?.Invoke(this, new CodeEditRequest(node.Assembly, (int)declaring.MDToken.Raw, memberToken, false, "", null));
+            int lineOffset = methodContext ? Math.Max(0, memberLineOffset) : 0;
+            CodeEditRequested?.Invoke(this, new CodeEditRequest(node.Assembly, (int)declaring.MDToken.Raw, memberToken, false, "", null, MemberLineOffset: lineOffset));
             return true;
         }
         return false;
@@ -1311,7 +1324,15 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a method, property, field or event to edit its declaring type in C#.";
             return Task.CompletedTask;
         }
-        CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, target.Value.MemberToken, false, "", null));
+        int lineOffset = 0;
+        var doc = ActiveDocument;
+        if (target.Value.MemberToken is { } memberToken && doc is not null &&
+            doc.Kind == CodeDocumentKind.CSharp && !doc.IsEditableIl &&
+            ResolveActiveDocumentMemberNode() is { } activeMember && activeMember.Token == memberToken)
+        {
+            lineOffset = GetMemberSourceLineOffset(doc, memberToken, doc.CaretLine);
+        }
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, target.Value.MemberToken, false, "", null, MemberLineOffset: lineOffset));
         return Task.CompletedTask;
     }
 

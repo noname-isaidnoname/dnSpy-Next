@@ -818,7 +818,9 @@ instead.
 * Whole-type decompiled documents store the Type node in `CodeDocumentViewModel.Node`, so code-view
   Edit Method/Class/Add Members/IL actions, Ctrl+Shift+E and command enablement resolve the
   enclosing member from `ResolveContextTarget` or nearest `TokenLines` entry at the caret/context
-  line. Never target `ActiveDocument.Node` directly for member actions. Prefer `Explorer.SelectedNode`
+  line. Code-view member actions prefer the enclosing token-line member over a referenced symbol
+  under the pointer, so clicking a property/field name inside a method body targets that method.
+  Never target `ActiveDocument.Node` directly for member actions. Prefer `Explorer.SelectedNode`
   when it is a member; when it is a Type, consult the active document's caret member only if that
   document belongs to the selected type (otherwise a stale tab wins).
 * `EditCodeWindow` binds `Editor.Text` to `CodeText` and initializes the source asynchronously;
@@ -827,11 +829,28 @@ instead.
   reapplies the caret position. AvaloniaEdit's `ScrollToLine` before the text view has measured
   its lines does not persist; `EditableCodeView` retries at `DispatcherPriority.Background` after
   `EnsureVisualLines()`.
+* Edit Method targets the clicked line inside the member, not the member declaration: the code
+  view/command computes `MemberLineOffset = sourceLine - memberTokenLine` via
+  `GetMemberSourceLineOffset`, `CodeEditRequest`/`EditCodeWindow` forward it through
+  `ICSharpEditorService.CreateTypeSource(..., memberLineOffset)`, and `CSharpEditorService` adds
+  it to the generated declaration line and clamps the caret column to that line's indentation.
+  Edit Class deliberately keeps the type declaration line (offset zero). A second Edit Code
+  request for the same member at a different offset counts as a different target.
 * A second Edit Code request for the same target reuses the visible window; a different target
   replaces an unmodified window and otherwise surfaces the open one with a status message. Compare
-  `Assembly`, tokens, mode and normalized AddType options so different entities are not treated as
-  the same target. Dialog hosts (IL Instructions, metadata) surface the existing dialog and warn
-  only when the requested entity differs.
+  `Assembly`, tokens, mode, source line offset and normalized AddType options so different
+  entities are not treated as the same target. Dialog hosts (IL Instructions, metadata) surface
+  the existing dialog and warn only when the requested entity differs.
+
+### 35. Explorer highlight reverts to stale reveal token (12/21/2026 07:31 AM)
+* `OpenEntityAsync` calls `ActivateDocument`, whose `SyncExplorerToDocument` selects the
+  document's `RevealToken`. Selecting the clicked node before `ActivateDocument` and updating
+  `RevealToken` afterwards makes a single click highlight the previously revealed member (the
+  lag disappears on a second click once `RevealToken` has caught up). Existing/concurrent/new
+  document paths activate first, then `ApplyMemberReveal`, then `Explorer.SelectNodeIfLoaded(node)`
+  so the clicked row is the final selection. The regression test must wait for the first open's
+  document/reveal state before clicking the next member, otherwise the async decompile hides the
+  ordering bug.
 
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change

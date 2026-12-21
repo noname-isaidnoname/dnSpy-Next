@@ -51,9 +51,10 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 	/// <summary>Decompiler preferences used when creating editable C# source.</summary>
 	public DecompilerPreferences DecompilerPreferences { get; set; } = new();
 
-	public CSharpSourceDocument CreateTypeSource(LoadedAssembly assembly, int typeToken, int? focusMemberToken = null)
+	public CSharpSourceDocument CreateTypeSource(LoadedAssembly assembly, int typeToken, int? focusMemberToken = null, int memberLineOffset = 0)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
+		int lineOffset = Math.Max(0, memberLineOffset);
 		var targetType = ResolveType(assembly, typeToken, out var tokenMember);
 		IMDTokenProvider? focusMember = tokenMember;
 		if (focusMemberToken.HasValue && TryResolveToken(assembly.Module, focusMemberToken.Value, out var explicitFocus) &&
@@ -84,6 +85,9 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		var (targetLine, targetColumn) = focusMember is null
 			? (1, 1)
 			: FindMemberPosition(text, targetType, focusMember);
+		int declarationStartRawLine = 0;
+		if (lineOffset > 0 && focusMember is not null)
+			declarationStartRawLine = FindMemberDeclarationStartLine(text, targetType, focusMember);
 
 		// Edit Method (C#): show the baseline-style partial-class skeleton (usings + namespace +
 		// partial type header + target method). The rest of the type is supplied as hidden
@@ -98,6 +102,11 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 				methodLine = skeletonComments.MapLine(methodLine);
 				methodContext = DecompilerTokenComments.InjectCSharp(methodContext, assembly.Module, targetType).Text;
 			}
+			if (lineOffset > 0)
+			{
+				methodLine = ClampLine(methodSource, methodLine + lineOffset);
+				methodColumn = GetLeadingWhitespaceColumn(methodSource, methodLine);
+			}
 			return new CSharpSourceDocument(DefaultSourceFileName, methodSource, methodLine, methodColumn, methodContext, ContextFileName);
 		}
 		if (withTokens)
@@ -105,9 +114,66 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 			var application = DecompilerTokenComments.InjectCSharp(text, assembly.Module, targetType);
 			text = application.Text;
 			if (focusMember is not null)
+			{
 				targetLine = application.MapLine(targetLine);
+				if (declarationStartRawLine > 0)
+					declarationStartRawLine = application.MapLine(declarationStartRawLine);
+			}
+		}
+		if (lineOffset > 0 && focusMember is not null)
+		{
+			int baseLine = declarationStartRawLine > 0 ? declarationStartRawLine : targetLine;
+			int requestedLine = ClampLine(text, baseLine + lineOffset);
+			return new CSharpSourceDocument(DefaultSourceFileName, text, requestedLine, GetLeadingWhitespaceColumn(text, requestedLine));
 		}
 		return new CSharpSourceDocument(DefaultSourceFileName, text, targetLine, targetColumn);
+	}
+
+	private static int ClampLine(string text, int lineNumber)
+	{
+		int lineCount = Math.Max(1, text.Split('\n').Length);
+		return Math.Clamp(lineNumber, 1, lineCount);
+	}
+
+	private static int GetLeadingWhitespaceColumn(string text, int lineNumber)
+	{
+		var lines = text.Split('\n');
+		if (lineNumber < 1 || lineNumber > lines.Length)
+			return 1;
+		var line = lines[lineNumber - 1];
+		int leading = 0;
+		while (leading < line.Length && char.IsWhiteSpace(line[leading]))
+			leading++;
+		return leading + 1;
+	}
+
+	private static int FindMemberDeclarationStartLine(string text, TypeDef targetType, IMDTokenProvider member)
+	{
+		try
+		{
+			var tree = CSharpSyntaxTree.ParseText(text, ParseOptions);
+			var root = tree.GetRoot();
+			var targetSimpleName = DisplayFormatter.StripArity(targetType.Name?.String ?? "");
+			var matchingTypes = root.DescendantNodes().OfType<TypeDeclarationSyntax>()
+				.Where(t => t.Identifier.ValueText == targetSimpleName)
+				.ToList();
+			if (matchingTypes.Count == 0)
+				matchingTypes = root.DescendantNodes().OfType<TypeDeclarationSyntax>().ToList();
+			foreach (var typeDeclaration in matchingTypes)
+			{
+				foreach (var syntaxMember in typeDeclaration.Members)
+				{
+					if (GetMemberIdentifierToken(syntaxMember, targetType, targetSimpleName, member) == default)
+						continue;
+					return tree.GetLineSpan(syntaxMember.Span).StartLinePosition.Line + 1;
+				}
+			}
+		}
+		catch
+		{
+			// fall back to the focused member position
+		}
+		return FindMemberPosition(text, targetType, member).Line;
 	}
 
 	private const string ContextFileName = "main.g.cs";

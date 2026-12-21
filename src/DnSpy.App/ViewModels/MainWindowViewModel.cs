@@ -1088,11 +1088,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
             if (FindOpenDocumentByCanonicalKey(key) is { } existing)
             {
                 var previousExisting = CaptureNavigation();
-                Explorer.SelectNodeIfLoaded(node);
                 ActivateDocument(existing);
+                // ActivateDocument syncs the explorer to the document's previous reveal token;
+                // apply the requested reveal and then select the clicked node so a click never
+                // reverts the highlight to the previously revealed member.
+                ApplyMemberReveal(existing, assembly, language, revealToken);
+                Explorer.SelectNodeIfLoaded(node);
                 if (recordHistory)
                     PushNavigation(previousExisting, existing);
-                ApplyMemberReveal(existing, assembly, language, revealToken);
                 return existing;
             }
         }
@@ -1125,9 +1128,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 if (requestGeneration == _openGeneration)
                 {
-                    Explorer.SelectNodeIfLoaded(node);
                     ActivateDocument(concurrentExisting);
                     ApplyMemberReveal(concurrentExisting, assembly, language, revealToken);
+                    Explorer.SelectNodeIfLoaded(node);
                 }
                 return concurrentExisting;
             }
@@ -1164,13 +1167,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             else
                 InsertDocument(doc, uniqueKey, targetGroup.Documents.Count, targetGroup);
 
-            if (isLatestRequest)
-                Explorer.SelectNodeIfLoaded(node);
             SeedHistoryForNewDocument(doc, previous, recordHistory, replacedActive, isLatestRequest);
             if (isLatestRequest)
             {
                 ActivateDocument(doc);
                 ApplyMemberReveal(doc, assembly, language, revealToken);
+                Explorer.SelectNodeIfLoaded(node);
             }
             if (result.Error is not null)
             {

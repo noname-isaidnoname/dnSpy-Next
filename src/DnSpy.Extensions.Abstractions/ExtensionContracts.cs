@@ -202,7 +202,8 @@ public interface ICSharpEditorService
     DecompilerPreferences DecompilerPreferences { get; set; }
 
     /// <summary>Returns an editable C# source document for the type with the given metadata token.</summary>
-    CSharpSourceDocument CreateTypeSource(LoadedAssembly assembly, int typeToken, int? focusMemberToken = null);
+    /// <param name="memberLineOffset">Optional 1-based line offset from the focused member's declaration line to place the caret on (for example the clicked line inside a method body).</param>
+    CSharpSourceDocument CreateTypeSource(LoadedAssembly assembly, int typeToken, int? focusMemberToken = null, int memberLineOffset = 0);
 
     /// <summary>Returns a starter C# source document for adding a new type.</summary>
     CSharpSourceDocument CreateNewTypeSource(string @namespace, string? suggestedName = null);

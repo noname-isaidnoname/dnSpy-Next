@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using DnSpy.App.Controls;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.App.Views;
@@ -124,6 +125,50 @@ public sealed class ExplorerInteractionParityTests
     }
 
     [AvaloniaFact]
+    public async Task SingleClickAfterAnotherSelection_UpdatesTreeHighlightImmediately()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var typeVm = session.Vm.Explorer.SelectNode(typeNode)!;
+        typeVm.ExpandAndLoad();
+        ForceRender(session.Window);
+        await WaitUntilAsync(() => typeVm.Children.Any(c => !c.IsPlaceholder));
+        var notify = typeVm.Children.First(c => c.Node.Kind == AssemblyNodeKind.Method && c.Node.Name == "Notify");
+        var classify = typeVm.Children.First(c => c.Node.Kind == AssemblyNodeKind.Method && c.Node.Name == "Classify");
+        var notifyItem = FindItem(session.Window, notify)!;
+        var classifyItem = FindItem(session.Window, classify)!;
+        Assert.NotNull(notifyItem);
+        Assert.NotNull(classifyItem);
+
+        void ClickRow(TreeViewItem item)
+        {
+            ForceRender(session.Window);
+            var point = RowPoint(session.Window, item);
+            session.Window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+            session.Window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        ClickRow(notifyItem);
+        await WaitUntilAsync(() => session.Vm.ActiveDocument is { } d &&
+            ReferenceEquals(d.Node, typeNode) && d.RevealToken == notify.Node.Token);
+        await WaitUntilAsync(() => ReferenceEquals(session.Vm.Explorer.SelectedNode, notify));
+        ClickRow(notifyItem);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(notifyItem.IsSelected, "Notify row should be highlighted after clicking it");
+
+        ClickRow(classifyItem);
+        Assert.Same(classify, session.Vm.Explorer.SelectedNode);
+        Assert.True(classifyItem.IsSelected, "Classify row should be highlighted on the first click");
+        Assert.False(notifyItem.IsSelected, "Notify row should lose highlight when Classify is selected");
+        await WaitUntilAsync(() => session.Vm.ActiveDocument is { } d &&
+            ReferenceEquals(d.Node, typeNode) && d.RevealToken == classify.Node.Token);
+        Assert.Same(classify, session.Vm.Explorer.SelectedNode);
+        Assert.True(classifyItem.IsSelected, "Classify row should stay highlighted after the click's open completes");
+    }
+
+    [AvaloniaFact]
     public async Task RapidMemberClicks_SelectionEndsOnLastClickedMember()
     {
         using var session = new Session();
@@ -171,6 +216,52 @@ public sealed class ExplorerInteractionParityTests
         await WaitUntilAsync(() => session.Vm.ActiveDocument is { } d && d.Title.Contains("TaskBoard", StringComparison.Ordinal));
         await WaitUntilAsync(() => session.Vm.Explorer.SelectedNode is { } s && s.Node.Token == second.Token);
         Assert.Equal(second.Token, session.Vm.ActiveDocument!.RevealToken);
+    }
+
+    [AvaloniaFact]
+    public async Task EditMethod_FromCaretInsideMethod_TargetsClickedLine()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var importNode = typeNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "ImportAsync");
+        var doc = await session.Vm.OpenEntityAsync(assembly, typeNode, DecompilerLanguage.CSharp);
+        Assert.NotNull(doc);
+        ForceRender(session.Window);
+        var lines = doc!.Text.Replace("\r\n", "\n").Split('\n');
+        int clickedLine = Array.FindIndex(lines, l => l.Contains("CreatedAt = DateTime.UtcNow", StringComparison.Ordinal)) + 1;
+        Assert.True(clickedLine > 1);
+        int createdAtIndex = lines[clickedLine - 1].IndexOf("CreatedAt", StringComparison.Ordinal);
+        doc.CaretLine = clickedLine;
+        doc.CaretColumn = createdAtIndex + 1;
+        ForceRender(session.Window);
+        var codeView = session.Window.GetVisualDescendants().OfType<CodeDocumentView>()
+            .First(v => ReferenceEquals(v.DataContext, doc));
+        Assert.Equal(importNode.Token, codeView.ResolveContextMemberNode()?.Token);
+
+        Assert.True(session.Vm.EditMethodCSharpCommand.CanExecute(null));
+        session.Vm.EditMethodCSharpCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        var window = session.Window.ActiveEditCodeWindow;
+        Assert.NotNull(window);
+        try
+        {
+            var init = window!.InitializationTask;
+            Assert.True(ReferenceEquals(await Task.WhenAny(init, Task.Delay(30000)), init));
+            await init;
+            ForceRender(window);
+            Assert.Equal(importNode.Token, window.ViewModel.MemberToken);
+            var editLines = window.CodeText.Replace("\r\n", "\n").Split('\n');
+            Assert.True(window.ViewModel.TargetLine >= 1 && window.ViewModel.TargetLine <= editLines.Length);
+            Assert.Contains("CreatedAt = DateTime.UtcNow", editLines[window.ViewModel.TargetLine - 1]);
+            var editor = window.GetVisualDescendants().OfType<EditableCodeView>().First();
+            Assert.Equal(window.ViewModel.TargetLine, editor.GetCaretPosition().Line);
+        }
+        finally
+        {
+            window?.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 
     [AvaloniaFact]

@@ -144,6 +144,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     private readonly LoadedAssembly _assembly;
     private readonly int? _typeToken;
     private readonly int? _memberToken;
+    private readonly int _memberLineOffset;
     private readonly string _namespace;
     private readonly string? _suggestedName;
     private readonly NewTypeOptions? _newTypeOptions;
@@ -178,12 +179,13 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     private string _caretText = "Ln 1, Col 1";
     private string _emptyStateText = "Compile to check for errors.";
 
-    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false)
+    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false, int memberLineOffset = 0)
     {
         _main = main;
         _assembly = assembly;
         _typeToken = typeToken;
         _memberToken = memberToken;
+        _memberLineOffset = Math.Max(0, memberLineOffset);
         _namespace = "";
         _newTypeOptions = null;
         Mode = addMembersOnly ? EditCodeMode.AddMembers : EditCodeMode.EditType;
@@ -244,6 +246,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         _assembly = assembly;
         _typeToken = null;
         _memberToken = null;
+        _memberLineOffset = 0;
         _newTypeOptions = options ?? new NewTypeOptions();
         _namespace = _newTypeOptions.Namespace ?? "";
         _suggestedName = _newTypeOptions.Name;
@@ -313,6 +316,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     public string ModeLogText { get; }
     public int? MemberToken => _memberToken;
     public int? TypeToken => _typeToken;
+    public int SourceLineOffset => _memberLineOffset;
     public bool IsAddType => Mode == EditCodeMode.AddType;
     public bool IsAddMembers => Mode == EditCodeMode.AddMembers;
 
@@ -977,7 +981,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             {
                 var token = _typeToken ?? 0;
                 var service = _service;
-                doc = await Task.Run(() => service.CreateTypeSource(_assembly, token, _memberToken)).ConfigureAwait(false);
+                doc = await Task.Run(() => service.CreateTypeSource(_assembly, token, _memberToken, _memberLineOffset)).ConfigureAwait(false);
             }
             else if (Mode == EditCodeMode.AddMembers)
             {

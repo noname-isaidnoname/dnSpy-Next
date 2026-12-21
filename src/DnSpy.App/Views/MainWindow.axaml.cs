@@ -677,6 +677,7 @@ public partial class MainWindow : Window
             bool sameTarget = ReferenceEquals(existingVm.Assembly, request.Assembly) &&
                               existingVm.TypeToken == request.TypeToken &&
                               existingVm.MemberToken == request.MemberToken &&
+                              existingVm.SourceLineOffset == request.MemberLineOffset &&
                               existingVm.IsAddMembers == request.AddMembersOnly &&
                               existingVm.IsAddType == (request.NewTypeOptions is not null || request.IsAddType) &&
                               sameAddType;
@@ -695,7 +696,7 @@ public partial class MainWindow : Window
             ? new EditCodeWindow(_vm, request.Assembly, request.NewTypeOptions)
             : request.IsAddType
                 ? new EditCodeWindow(_vm, request.Assembly, request.Namespace, request.SuggestedName)
-                : new EditCodeWindow(_vm, request.Assembly, request.TypeToken, request.MemberToken, request.AddMembersOnly);
+                : new EditCodeWindow(_vm, request.Assembly, request.TypeToken, request.MemberToken, request.AddMembersOnly, request.MemberLineOffset);
         ActiveEditCodeWindow = window;
         window.Closed += (_, _) =>
         {

@@ -2131,14 +2131,23 @@ public partial class CodeDocumentView : UserControl
     {
         if (_vm is null || _vm.IsEditableIl || _vm.Kind == CodeDocumentKind.Hex)
             return null;
+        var target = ResolveContextTarget();
+        int contextLine = GetContextLine1Based();
+        // Clicking on a nested/type declaration itself has no enclosing member to edit.
+        if (target?.Node is { Kind: AssemblyNodeKind.Type } targetType &&
+            _vm.TokenLines is { } tokenLines &&
+            tokenLines.TryGetValue(targetType.Token, out int typeLine) &&
+            typeLine == contextLine)
+            return null;
+        // Prefer the member whose source line range contains the click over a referenced
+        // symbol under the pointer (e.g. clicking a property name inside a method body
+        // edits the enclosing method and jumps to the clicked line).
+        if (MainWindowViewModel.ResolveDocumentMemberNodeAtLine(_vm, contextLine) is { } enclosing)
+            return enclosing;
         if (TryGetContextToken(out _, out var tokenNode) && IsMemberNode(tokenNode))
             return tokenNode;
-        var target = ResolveContextTarget();
         if (IsMemberNode(target?.Node))
             return target!.Node;
-        // Enclosing member by token-line mapping at the context line.
-        if (MainWindowViewModel.ResolveDocumentMemberNodeAtLine(_vm, GetContextLine1Based()) is { } enclosing)
-            return enclosing;
         if (IsMemberNode(_vm.Node))
             return _vm.Node;
         var selected = Main?.Explorer.SelectedNode?.Node;
@@ -2155,7 +2164,8 @@ public partial class CodeDocumentView : UserControl
                 main.StatusMessage = "Select a method, property, field or event in the document or Assembly Explorer to use Edit Method (C#).";
             return;
         }
-        main.RequestCodeEdit(node, methodContext: true);
+        var lineOffset = MainWindowViewModel.GetMemberSourceLineOffset(_vm, node.Token, GetContextLine1Based());
+        main.RequestCodeEdit(node, methodContext: true, memberLineOffset: lineOffset);
     }
 
     private void EditClassCSharp_Click(object? sender, RoutedEventArgs e)

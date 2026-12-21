@@ -232,6 +232,38 @@ public sealed class CSharpEditorTests
 	}
 
 	[Fact]
+	public void CreateTypeSource_EditMethod_TargetsClickedLineOffset()
+	{
+		var dir = CreateTempDir();
+		var workspace = new AssemblyWorkspace();
+		try
+		{
+			var dll = CopySampleToTemp(dir);
+			workspace.Dispose();
+			workspace = LoadWorkspace(dll, out var assembly);
+			var taskBoard = FindType(assembly, "TaskBoard");
+			var typeToken = unchecked((int)taskBoard.MDToken.Raw);
+			var importMethod = FindMethod(taskBoard, "ImportAsync");
+			var importToken = unchecked((int)importMethod.MDToken.Raw);
+
+			var plain = _service.CreateTypeSource(assembly, typeToken, importToken);
+			Assert.Contains("ImportAsync(", plain.Text.Split('\n')[plain.TargetLine - 1]);
+
+			// ImportAsync's declaration -> "CreatedAt = DateTime.UtcNow," is 8 lines down.
+			var offsetDoc = _service.CreateTypeSource(assembly, typeToken, importToken, memberLineOffset: 8);
+			var targetLine = offsetDoc.Text.Split('\n')[offsetDoc.TargetLine - 1];
+			Assert.Contains("CreatedAt = DateTime.UtcNow", targetLine);
+			var leading = targetLine.Length - targetLine.TrimStart().Length;
+			Assert.Equal(leading + 1, offsetDoc.TargetColumn);
+		}
+		finally
+		{
+			workspace.Dispose();
+			TryDeleteDirectory(dir);
+		}
+	}
+
+	[Fact]
 	public async Task EditClass_ReplacesStringLiteral_PreservesTokens_AndRunsSavedAssembly()
 	{
 		var dir = CreateTempDir();
