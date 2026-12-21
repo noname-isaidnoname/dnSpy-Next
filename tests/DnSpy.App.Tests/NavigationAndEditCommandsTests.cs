@@ -81,6 +81,68 @@ public sealed class NavigationAndEditCommandsTests
 	}
 
 	[AvaloniaFact]
+	public async Task EditMethodCommand_UsesMemberAtCaret_InWholeTypeDocument()
+	{
+		var vm = await CreateVmWithSampleAsync();
+		try {
+			var assembly = vm.Workspace.Assemblies.Single();
+			var type = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+			var doc = await vm.OpenEntityAsync(assembly, type, DecompilerLanguage.CSharp);
+			Assert.NotNull(doc);
+			// Explorer selection stays on the type; the caret is inside Classify.
+			vm.Explorer.SelectNode(type);
+			var pos = FindPosition(doc!.Text, "Classify(object");
+			doc.CaretLine = pos.Line + 1;
+			doc.CaretColumn = pos.Column + 1;
+			Dispatcher.UIThread.RunJobs();
+
+			var requests = new List<MainWindowViewModel.CodeEditRequest>();
+			vm.CodeEditRequested += (_, r) => requests.Add(r);
+			Assert.True(vm.EditMethodCSharpCommand.CanExecute(null),
+				"Edit Method should be available from the caret member in a whole-type document");
+			vm.EditMethodCSharpCommand.Execute(null);
+			var classify = type.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "Classify");
+			var request = Assert.Single(requests);
+			Assert.Equal(classify.Token, request.MemberToken);
+			Assert.Equal(type.Token, request.TypeToken);
+		}
+		finally {
+			vm.Workspace.Dispose();
+		}
+	}
+
+	[AvaloniaFact]
+	public async Task EditMethodCommand_DoesNotUseCaretMemberFromDifferentType()
+	{
+		var vm = await CreateVmWithSampleAsync();
+		try {
+			var assembly = vm.Workspace.Assemblies.Single();
+			var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+			var workItem = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
+			var doc = await vm.OpenEntityAsync(assembly, taskBoard, DecompilerLanguage.CSharp);
+			Assert.NotNull(doc);
+			var pos = FindPosition(doc!.Text, "Classify(object");
+			doc.CaretLine = pos.Line + 1;
+			doc.CaretColumn = pos.Column + 1;
+			vm.Explorer.SelectNode(workItem);
+			Dispatcher.UIThread.RunJobs();
+
+			Assert.False(vm.EditMethodCSharpCommand.CanExecute(null),
+				"Edit Method must not target another type's caret member when a different type is selected");
+			var requests = new List<MainWindowViewModel.CodeEditRequest>();
+			vm.CodeEditRequested += (_, r) => requests.Add(r);
+			Assert.True(vm.EditClassCSharpCommand.CanExecute(null));
+			vm.EditClassCSharpCommand.Execute(null);
+			var request = Assert.Single(requests);
+			Assert.Equal(workItem.Token, request.TypeToken);
+			Assert.Null(request.MemberToken);
+		}
+		finally {
+			vm.Workspace.Dispose();
+		}
+	}
+
+	[AvaloniaFact]
 	public async Task RequestCodeEdit_DistinguishesClassMethodAndAddMembers()
 	{
 		var vm = await CreateVmWithSampleAsync();

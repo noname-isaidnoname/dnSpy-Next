@@ -203,6 +203,99 @@ public sealed class EditCodeWindowTests
     }
 
     [AvaloniaFact]
+    public async Task EditMemberWindow_ScrollsCaretTargetLineIntoView()
+    {
+        using var session = new TestSession();
+        var assembly = await LoadSampleAsync(session.Vm);
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var window = new EditCodeWindow(session.Vm, assembly, typeNode.Token);
+        try
+        {
+            window.Show(session.Window);
+            await WaitReadyAsync(window);
+            window.CodeText = string.Join('\n', Enumerable.Range(1, 220).Select(i => $"// line {i}"));
+            ForceRender(window);
+            window.SetCaretPosition(190, 4);
+            ForceRender(window);
+
+            var editor = window.GetVisualDescendants().OfType<EditableCodeView>().First();
+            Assert.Equal(190, editor.GetCaretPosition().Line);
+            Assert.True(editor.VerticalScrollOffset > 0,
+                $"Editor did not scroll to line 190 (offset {editor.VerticalScrollOffset}).");
+        }
+        finally
+        {
+            window.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task EditCodeWindow_SecondRequestForDifferentTarget_ReplacesUnmodifiedWindow()
+    {
+        using var session = new TestSession();
+        var assembly = await LoadSampleAsync(session.Vm);
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var classify = typeNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "Classify");
+        var buildReport = typeNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "BuildReportAsync");
+
+        try
+        {
+            Assert.True(session.Vm.RequestCodeEdit(classify, methodContext: true));
+            Dispatcher.UIThread.RunJobs();
+            var first = session.Window.ActiveEditCodeWindow;
+            Assert.NotNull(first);
+            Assert.Equal(classify.Token, first!.ViewModel.MemberToken);
+
+            Assert.True(session.Vm.RequestCodeEdit(buildReport, methodContext: true));
+            Dispatcher.UIThread.RunJobs();
+            var second = session.Window.ActiveEditCodeWindow;
+            Assert.NotNull(second);
+            Assert.NotSame(first, second);
+            Assert.Equal(buildReport.Token, second!.ViewModel.MemberToken);
+            Assert.False(first.IsVisible);
+        }
+        finally
+        {
+            session.Window.ActiveEditCodeWindow?.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task EditMemberWindow_JumpsCaretToMemberDeclaration()
+    {
+        using var session = new TestSession();
+        var assembly = await LoadSampleAsync(session.Vm);
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var methodNode = typeNode.GetChildren()
+            .First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "Classify");
+
+        var window = new EditCodeWindow(session.Vm, assembly, typeNode.Token, methodNode.Token);
+        try
+        {
+            window.Show(session.Window);
+            await WaitReadyAsync(window);
+            await window.ViewModel.WaitForAutoCompileAsync();
+            ForceRender(window);
+
+            Assert.True(window.ViewModel.TargetLine > 1, $"TargetLine was {window.ViewModel.TargetLine}");
+            var caret = window.CaretPositionText;
+            var lines = window.CodeText.Replace("\r\n", "\n").Split('\n');
+            int caretLine = window.ViewModel.TargetLine;
+            Assert.True(caretLine >= 1 && caretLine <= lines.Length, $"caret {caret} out of range");
+            Assert.Contains("Classify", lines[caretLine - 1]);
+            var editor = window.GetVisualDescendants().OfType<EditableCodeView>().First();
+            Assert.Equal(caretLine, editor.GetCaretPosition().Line);
+        }
+        finally
+        {
+            window.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
     public async Task CompileErrors_KeepWindowOpen_PopulateDiagnostics_AndFilter()
     {
         using var session = new TestSession();

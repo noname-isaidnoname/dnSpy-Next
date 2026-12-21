@@ -2120,15 +2120,39 @@ public partial class CodeDocumentView : UserControl
 
     private AssemblyTreeNode? TargetNode => _vm?.Node ?? Main?.Explorer.SelectedNode?.Node;
 
+    private static bool IsMemberNode(AssemblyTreeNode? node) =>
+        node is { Kind: AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Field };
+
+    /// <summary>
+    /// Member targeted by the right-click/caret context or enclosing member at the caret.
+    /// Whole-type documents store the type node, so the document node alone cannot be used.
+    /// </summary>
+    public AssemblyTreeNode? ResolveContextMemberNode()
+    {
+        if (_vm is null || _vm.IsEditableIl || _vm.Kind == CodeDocumentKind.Hex)
+            return null;
+        if (TryGetContextToken(out _, out var tokenNode) && IsMemberNode(tokenNode))
+            return tokenNode;
+        var target = ResolveContextTarget();
+        if (IsMemberNode(target?.Node))
+            return target!.Node;
+        // Enclosing member by token-line mapping at the context line.
+        if (MainWindowViewModel.ResolveDocumentMemberNodeAtLine(_vm, GetContextLine1Based()) is { } enclosing)
+            return enclosing;
+        if (IsMemberNode(_vm.Node))
+            return _vm.Node;
+        var selected = Main?.Explorer.SelectedNode?.Node;
+        return IsMemberNode(selected) ? selected : null;
+    }
+
     private void EditMethodCSharp_Click(object? sender, RoutedEventArgs e)
     {
         var main = Main;
-        var node = TargetNode;
+        var node = ResolveContextMemberNode();
         if (main is null || node is null)
-            return;
-        if (node.Kind == AssemblyNodeKind.Type)
         {
-            main.StatusMessage = "Select a method, property, field or event in the document or Assembly Explorer to use Edit Method (C#).";
+            if (main is not null)
+                main.StatusMessage = "Select a method, property, field or event in the document or Assembly Explorer to use Edit Method (C#).";
             return;
         }
         main.RequestCodeEdit(node, methodContext: true);
@@ -2137,7 +2161,7 @@ public partial class CodeDocumentView : UserControl
     private void EditClassCSharp_Click(object? sender, RoutedEventArgs e)
     {
         var main = Main;
-        var node = TargetNode;
+        var node = GetContainingTypeNode() ?? ResolveContextMemberNode() ?? TargetNode;
         if (main is null || node is null)
             return;
         main.RequestCodeEdit(node, methodContext: false);
@@ -2146,7 +2170,7 @@ public partial class CodeDocumentView : UserControl
     private void AddClassMembersCSharp_Click(object? sender, RoutedEventArgs e)
     {
         var main = Main;
-        var node = TargetNode;
+        var node = GetContainingTypeNode() ?? ResolveContextMemberNode() ?? TargetNode;
         if (main is not null && node is not null)
             main.RequestAddClassMembers(node);
     }
@@ -2164,10 +2188,29 @@ public partial class CodeDocumentView : UserControl
             _ = main.OpenAssemblyIlEditorAsync(_vm.Assembly);
     }
 
+    private AssemblyTreeNode? ResolveContextMethodNode()
+    {
+        var node = ResolveContextMemberNode();
+        if (node is not { } member)
+            return null;
+        if (member.Kind == AssemblyNodeKind.Method)
+            return member;
+        MethodDef? accessor = member.MetadataObject switch
+        {
+            PropertyDef property => property.GetMethod ?? property.SetMethod,
+            EventDef evt => evt.AddMethod ?? evt.RemoveMethod ?? evt.InvokeMethod,
+            _ => null,
+        };
+        if (accessor is null)
+            return null;
+        return member.Assembly.FindNodeByToken((int)accessor.MDToken.Raw)
+            ?? AssemblyTreeLookup.FindNodeByToken(member.Assembly, (int)accessor.MDToken.Raw);
+    }
+
     private void EditIlInstructions_Click(object? sender, RoutedEventArgs e)
     {
         var main = Main;
-        var node = TargetNode;
+        var node = ResolveContextMethodNode();
         if (main is not null && node is not null && !main.RequestIlInstructions(node))
             main.StatusMessage = "Select a method with a CIL body in Assembly Explorer to edit its IL instructions.";
     }
@@ -2175,9 +2218,13 @@ public partial class CodeDocumentView : UserControl
     private async void ReplaceStub_Click(object? sender, RoutedEventArgs e)
     {
         var main = Main;
-        var node = TargetNode;
+        var node = ResolveContextMethodNode();
         if (main is null || node is null)
+        {
+            if (main is not null)
+                main.StatusMessage = "Select a method with a CIL body to replace its body with a stub.";
             return;
+        }
         var kind = DnSpy.Core.IlStubKind.Default;
         var tag = (sender as MenuItem)?.Tag as string;
         if (!string.IsNullOrEmpty(tag) && Enum.TryParse<DnSpy.Core.IlStubKind>(tag, out var parsed))
@@ -2193,7 +2240,7 @@ public partial class CodeDocumentView : UserControl
     private async void CopyIlBytes_Click(object? sender, RoutedEventArgs e)
     {
         var main = Main;
-        var node = TargetNode;
+        var node = ResolveContextMethodNode();
         if (main is null || node is null)
             return;
         var hex = main.TryGetIlBytesHex(node);

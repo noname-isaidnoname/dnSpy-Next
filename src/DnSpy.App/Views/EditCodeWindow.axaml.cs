@@ -193,6 +193,10 @@ public partial class EditCodeWindow : Window
     private void OnWindowOpened(object? sender, EventArgs e)
     {
         ApplyInitialNavigation();
+        // Initialization can finish before the window opens (warm decompile cache); the
+        // caret/scroll pass must also run against the laid-out view once the window is open.
+        if (_navigationApplied && !_isClosed && ViewModel.HasSource)
+            PositionCaretAtTarget();
         UpdateUndoRedoState();
     }
 
@@ -259,15 +263,26 @@ public partial class EditCodeWindow : Window
             return;
         if (!ViewModel.HasSource)
             return;
+        // The editor text binding can lag the view model by a dispatcher pass; sync it
+        // directly so the target line exists before moving the caret.
+        string expectedText = ViewModel.CodeText;
+        if (!string.Equals(Editor.Text, expectedText, StringComparison.Ordinal))
+            Editor.Text = expectedText;
         _navigationApplied = true;
+        PositionCaretAtTarget();
+        UpdateUndoRedoState();
+    }
 
+    private void PositionCaretAtTarget()
+    {
         if (ViewModel.Mode != EditCodeMode.AddType && ViewModel.TargetLine > 0)
-            Editor.GoToLine(ViewModel.TargetLine);
-
+        {
+            int targetColumn = ViewModel.TargetColumn > 0 ? ViewModel.TargetColumn : 1;
+            Editor.SetCaretPosition(ViewModel.TargetLine, targetColumn);
+        }
         var caret = Editor.GetCaretPosition();
         ViewModel.UpdateCaret(caret.Line, caret.Column);
         Editor.FocusEditor();
-        UpdateUndoRedoState();
     }
 
     // ---------------------------------------------------------------------
@@ -305,6 +320,7 @@ public partial class EditCodeWindow : Window
                 var expected = ViewModel.CodeText;
                 if (!string.Equals(Editor.Text, expected, StringComparison.Ordinal))
                     Editor.Text = expected;
+                ApplyInitialNavigation();
                 UpdateUndoRedoState();
             }, DispatcherPriority.Background);
         }

@@ -326,6 +326,9 @@ public partial class MainWindow : Window
         if (ActiveIlInstructionsDialog is { } existing && existing.IsVisible)
         {
             existing.Activate();
+            if (!ReferenceEquals(existing.ViewModel.Assembly, request.Assembly) ||
+                existing.ViewModel.MethodToken != request.MethodToken)
+                _vm.StatusMessage = "Finish or close the open IL Instructions dialog before editing another method.";
             return;
         }
         var dialog = new IlInstructionsDialog(_vm, request.Assembly, request.MethodToken);
@@ -346,6 +349,11 @@ public partial class MainWindow : Window
         if (ActiveMetadataDialog is { } existing && existing.IsVisible)
         {
             existing.Activate();
+            bool sameEntity = ReferenceEquals(existing.ViewModel.Assembly, request.ViewModel.Assembly) &&
+                              existing.ViewModel.TargetToken == request.ViewModel.TargetToken &&
+                              string.Equals(existing.ViewModel.Title, request.ViewModel.Title, StringComparison.Ordinal);
+            if (!sameEntity)
+                _vm.StatusMessage = "Finish or close the open metadata dialog before editing another entity.";
             return;
         }
         var dialog = new MetadataEditorDialog(_vm, request.Assembly, request.ViewModel);
@@ -654,6 +662,35 @@ public partial class MainWindow : Window
     {
         if (_vm is null)
             return;
+        if (ActiveEditCodeWindow is { IsVisible: true } existing)
+        {
+            // A second request must not stack another editor behind the open one (which reads
+            // as "nothing happened"). Reuse the open window for the same target; for a
+            // different target, surface the open editor instead of silently ignoring the click.
+            existing.Activate();
+            var existingVm = existing.ViewModel;
+            bool sameAddType = !existingVm.IsAddType || (request.NewTypeOptions is not null
+                ? Equals(existingVm.AddTypeOptions, request.NewTypeOptions)
+                : existingVm.AddTypeOptions is { } existingOptions &&
+                  existingOptions.Namespace == (request.Namespace ?? "") &&
+                  existingOptions.Name == (request.SuggestedName ?? "NewClass"));
+            bool sameTarget = ReferenceEquals(existingVm.Assembly, request.Assembly) &&
+                              existingVm.TypeToken == request.TypeToken &&
+                              existingVm.MemberToken == request.MemberToken &&
+                              existingVm.IsAddMembers == request.AddMembersOnly &&
+                              existingVm.IsAddType == (request.NewTypeOptions is not null || request.IsAddType) &&
+                              sameAddType;
+            if (!sameTarget && !existingVm.IsModified)
+            {
+                existing.CloseWindow();
+            }
+            else
+            {
+                if (!sameTarget)
+                    _vm.StatusMessage = "Finish or close the open Edit Code window before editing another target.";
+                return;
+            }
+        }
         var window = request.NewTypeOptions is not null
             ? new EditCodeWindow(_vm, request.Assembly, request.NewTypeOptions)
             : request.IsAddType
@@ -1097,11 +1134,14 @@ public partial class MainWindow : Window
         }
         if (ctrl && shift && !alt && e.Key == Key.E)
         {
-            var activeNode = _vm.ActiveDocument?.Node ?? (_vm.Explorer.SelectedNode is { IsPlaceholder: false } sv ? sv.Node : null);
-            if (activeNode is not null && activeNode.Kind != AssemblyNodeKind.Type && _vm.EditMethodCSharpCommand.CanExecute(null))
-                Execute(_vm.EditMethodCSharpCommand, null);
-            else
-                Execute(_vm.EditClassCSharpCommand, null);
+            // Prefer the member at the caret in the active code view (whole-type documents
+            // store the type node, so the document node alone would open Edit Class instead);
+            // fall back to Edit Class when no member context is available.
+            var command = _vm.EditMethodCSharpCommand.CanExecute(null)
+                ? _vm.EditMethodCSharpCommand
+                : _vm.EditClassCSharpCommand;
+            if (command.CanExecute(null))
+                Execute(command, null);
             e.Handled = true;
             return;
         }

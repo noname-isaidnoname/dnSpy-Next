@@ -174,6 +174,42 @@ public sealed class ExplorerInteractionParityTests
     }
 
     [AvaloniaFact]
+    public async Task CtrlShiftE_FromCodeView_OpensEditMethodForCaretMember()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var doc = await session.Vm.OpenEntityAsync(assembly, typeNode, DecompilerLanguage.CSharp);
+        Assert.NotNull(doc);
+        ForceRender(session.Window);
+        var view = session.Window.GetVisualDescendants().OfType<CodeDocumentView>()
+            .First(v => ReferenceEquals(v.DataContext, doc));
+        var lines = doc!.Text.Replace("\r\n", "\n").Split('\n');
+        int classifyLine = Array.FindIndex(lines, l => l.Contains("Classify(object", StringComparison.Ordinal)) + 1;
+        Assert.True(classifyLine > 1);
+        doc.CaretLine = classifyLine;
+        doc.CaretColumn = 2;
+        ForceRender(session.Window);
+
+        var member = view.ResolveContextMemberNode();
+        Assert.NotNull(member);
+        Assert.Equal("Classify", member!.Name);
+
+        session.Window.KeyPress(Key.E, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.E, null);
+        Dispatcher.UIThread.RunJobs();
+        var window = session.Window.ActiveEditCodeWindow;
+        Assert.NotNull(window);
+        var classify = typeNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "Classify");
+        Assert.Equal(classify.Token, window!.ViewModel.MemberToken);
+
+        // A second request for the same target reuses the open editor window.
+        Assert.True(session.Vm.RequestCodeEdit(classify, methodContext: true));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(window, session.Window.ActiveEditCodeWindow);
+        window.CloseWindow();
+    }
+
+    [AvaloniaFact]
     public async Task OpenConstructor_DecompilesWholeType_AndRevealsConstructor()
     {
         using var session = new Session();

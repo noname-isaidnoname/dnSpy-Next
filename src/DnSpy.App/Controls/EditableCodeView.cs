@@ -458,6 +458,7 @@ public sealed class EditableCodeView : UserControl
 		_editor.Select(docLine.Offset, 0);
 		_editor.CaretOffset = docLine.Offset;
 		_editor.ScrollToLine(line);
+		ScrollToLineWhenMeasured(line);
 	}
 
 	/// <summary>Moves the caret to the given 1-based line and column and scrolls it into view.</summary>
@@ -474,7 +475,25 @@ public sealed class EditableCodeView : UserControl
 		_editor.Select(offset, 0);
 		_editor.CaretOffset = offset;
 		_editor.ScrollToLine(line);
+		ScrollToLineWhenMeasured(line);
 	}
+
+	// AvaloniaEdit cannot scroll to a line reliably before the text view has measured
+	// its lines (e.g. right after the window opens); retry once layout has run.
+	private void ScrollToLineWhenMeasured(int line)
+	{
+		Dispatcher.UIThread.Post(() =>
+		{
+			var doc = _editor.Document;
+			if (doc is null || line < 1 || line > doc.LineCount)
+				return;
+			try { _editor.TextArea.TextView.EnsureVisualLines(); } catch { }
+			_editor.ScrollToLine(line);
+		}, DispatcherPriority.Background);
+	}
+
+	/// <summary>Vertical scroll offset of the editor's text view (used by tests/automation).</summary>
+	public double VerticalScrollOffset => _editor.TextArea.TextView.ScrollOffset.Y;
 
 	/// <summary>Returns the caret line and column, both 1-based.</summary>
 	public (int Line, int Column) GetCaretPosition()

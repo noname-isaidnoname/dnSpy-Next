@@ -1102,13 +1102,115 @@ public sealed partial class MainWindowViewModel
     public AsyncRelayCommand AddClassCSharpCommand { get; private set; } = null!;
     public RelayCommand OpenDebuggerCommand { get; private set; } = null!;
 
+    private static bool IsPotentialMemberToken(int token) =>
+        (token >> 24) is 0x04 or 0x06 or 0x14 or 0x17; // Field, Method, Event, Property
+
+    /// <summary>
+    /// Member node covering <paramref name="line"/> in a decompiled document, or null. Whole-type
+    /// documents store the type node, so the enclosing member comes from the token-line map
+    /// (with the revealed member as a fallback only when token lines are unavailable).
+    /// </summary>
+    internal static AssemblyTreeNode? ResolveDocumentMemberNodeAtLine(CodeDocumentViewModel? doc, int line)
+    {
+        if (doc is null || doc.IsEditableIl || doc.Kind is CodeDocumentKind.Metadata or CodeDocumentKind.Hex)
+            return null;
+        AssemblyTreeNode? ResolveTokenNode(int token)
+        {
+            if (!IsPotentialMemberToken(token))
+                return null;
+            var resolved = doc.Assembly.FindNodeByToken(token)
+                ?? AssemblyTreeLookup.FindNodeByToken(doc.Assembly, token);
+            return resolved is { Kind: AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Field }
+                ? resolved
+                : null;
+        }
+        bool hasTokenLines = doc.TokenLines is { Count: > 0 };
+        if (hasTokenLines)
+        {
+            int bestLine = -1;
+            List<int>? tokensAtBest = null;
+            foreach (var (token, tokenLine) in doc.TokenLines!)
+            {
+                if (tokenLine <= 0 || tokenLine > line || !IsPotentialMemberToken(token))
+                    continue;
+                if (tokenLine > bestLine)
+                {
+                    bestLine = tokenLine;
+                    tokensAtBest = new List<int> { token };
+                }
+                else if (tokenLine == bestLine)
+                {
+                    tokensAtBest!.Add(token);
+                }
+            }
+            if (tokensAtBest is not null)
+            {
+                AssemblyTreeNode? best = null;
+                foreach (var token in tokensAtBest)
+                {
+                    if (ResolveTokenNode(token) is not { } member)
+                        continue;
+                    // Accessors share their property/event declaration line; prefer the
+                    // declaring property/event over the compiler/accessor method node.
+                    if (best is null || (best.Kind == AssemblyNodeKind.Method && member.Kind != AssemblyNodeKind.Method))
+                        best = member;
+                }
+                if (best is not null)
+                    return best;
+            }
+        }
+        if (!hasTokenLines && ResolveTokenNode(doc.RevealToken) is { } revealed)
+            return revealed;
+        return doc.Node is { Kind: AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Field }
+            ? doc.Node
+            : null;
+    }
+
+    private static bool TryGetDocumentTypeToken(CodeDocumentViewModel? doc, out int typeToken)
+    {
+        typeToken = 0;
+        var node = doc?.Node;
+        if (node is null)
+            return false;
+        if (node.Kind == AssemblyNodeKind.Type)
+        {
+            typeToken = node.Token;
+            return typeToken != 0;
+        }
+        if (node.MetadataObject is IMemberDef member && member.DeclaringType is { } declaring)
+        {
+            typeToken = (int)declaring.MDToken.Raw;
+            return typeToken != 0;
+        }
+        return false;
+    }
+
+    internal AssemblyTreeNode? ResolveActiveDocumentMemberNode() =>
+        ResolveDocumentMemberNodeAtLine(ActiveDocument, ActiveDocument?.CaretLine ?? 0);
+
     private (LoadedAssembly Assembly, AssemblyTreeNode Node, int TypeToken, int? MemberToken)? ResolveCodeEditTarget(bool requireMember)
     {
-        AssemblyTreeNode? node = null;
-        if (Explorer.SelectedNode is { IsPlaceholder: false } selected && selected.Node.Token != 0)
-            node = selected.Node;
-        else if (ActiveDocument?.Node is { Token: not 0 } activeNode)
-            node = activeNode;
+        AssemblyTreeNode? node;
+        var selected = Explorer.SelectedNode is { IsPlaceholder: false } sv && sv.Node.Token != 0 ? sv.Node : null;
+        if (selected is { Kind: AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Field })
+        {
+            node = selected;
+        }
+        else if (selected is { Kind: AssemblyNodeKind.Type })
+        {
+            // Only consult the active document's caret member when that document actually
+            // shows the selected type; otherwise a stale tab from another type would win.
+            var activeMember = TryGetDocumentTypeToken(ActiveDocument, out int activeTypeToken) && activeTypeToken == selected.Token
+                ? ResolveActiveDocumentMemberNode()
+                : null;
+            node = activeMember ?? selected;
+        }
+        else
+        {
+            node = ResolveActiveDocumentMemberNode() ?? selected;
+            if (node is null && ActiveDocument?.Node is { Token: not 0 } activeNode)
+                node = activeNode;
+        }
         if (node is null)
             return null;
         if (node.Kind is not (AssemblyNodeKind.Type or AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Field))
@@ -1540,9 +1642,14 @@ public sealed partial class MainWindowViewModel
     private AssemblyTreeNode? ResolveMethodBodyNode()
     {
         var node = ResolveMetadataNode();
-        if (node is null || node.Kind != AssemblyNodeKind.Method || node.MetadataObject is not MethodDef)
-            return null;
-        return MethodBodyCommands.CanEditMethodBody(node.Assembly, node.Token) ? node : null;
+        if (node is { Kind: AssemblyNodeKind.Method } && node.MetadataObject is MethodDef &&
+            MethodBodyCommands.CanEditMethodBody(node.Assembly, node.Token))
+            return node;
+        var member = ResolveActiveDocumentMemberNode();
+        return member is { Kind: AssemblyNodeKind.Method } && member.MetadataObject is MethodDef &&
+            MethodBodyCommands.CanEditMethodBody(member.Assembly, member.Token)
+            ? member
+            : null;
     }
 
     /// <summary>Opens the IL Instructions dialog for a method node (used by context menus and automation).</summary>

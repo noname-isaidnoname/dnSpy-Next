@@ -1464,6 +1464,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             if (ReferenceEquals(group, ActiveTabGroup))
                 UpdateCaretText();
+            // Edit/IL command enablement depends on the member at the caret in whole-type documents.
+            EditMethodCSharpCommand?.RaiseCanExecuteChanged();
+            EditClassCSharpCommand?.RaiseCanExecuteChanged();
+            AddClassMembersCSharpCommand?.RaiseCanExecuteChanged();
+            EditIlInstructionsCommand?.RaiseCanExecuteChanged();
+            ReplaceMethodBodyWithStubCommand?.RaiseCanExecuteChanged();
         }
         if (e.PropertyName is nameof(CodeDocumentViewModel.IsModified))
         {

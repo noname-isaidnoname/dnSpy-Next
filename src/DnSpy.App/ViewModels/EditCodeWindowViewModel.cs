@@ -303,6 +303,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     }
 
     public EditCodeMode Mode { get; }
+    public LoadedAssembly Assembly => _assembly;
+    public NewTypeOptions? AddTypeOptions => _newTypeOptions;
     public string Title { get; }
     public string TypeName { get; }
     public string? MemberDisplay { get; }
@@ -310,6 +312,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     public string ModeShortText { get; }
     public string ModeLogText { get; }
     public int? MemberToken => _memberToken;
+    public int? TypeToken => _typeToken;
     public bool IsAddType => Mode == EditCodeMode.AddType;
     public bool IsAddMembers => Mode == EditCodeMode.AddMembers;
 

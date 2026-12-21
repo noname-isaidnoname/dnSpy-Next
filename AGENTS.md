@@ -814,6 +814,25 @@ instead.
   `DecompiledMemberLocator` falls back to a declaration-shaped line, then the type declaration
   line, instead of landing on a `new Type(...)` call site.
 
+### 34. Edit Method targeting and caret navigation (12/21/2026 07:02 AM)
+* Whole-type decompiled documents store the Type node in `CodeDocumentViewModel.Node`, so code-view
+  Edit Method/Class/Add Members/IL actions, Ctrl+Shift+E and command enablement resolve the
+  enclosing member from `ResolveContextTarget` or nearest `TokenLines` entry at the caret/context
+  line. Never target `ActiveDocument.Node` directly for member actions. Prefer `Explorer.SelectedNode`
+  when it is a member; when it is a Type, consult the active document's caret member only if that
+  document belongs to the selected type (otherwise a stale tab wins).
+* `EditCodeWindow` binds `Editor.Text` to `CodeText` and initializes the source asynchronously;
+  `ApplyInitialNavigation` syncs `Editor.Text` directly and moves the caret to
+  `TargetLine`/`TargetColumn`. Initialization can complete before `Opened`, so `OnWindowOpened`
+  reapplies the caret position. AvaloniaEdit's `ScrollToLine` before the text view has measured
+  its lines does not persist; `EditableCodeView` retries at `DispatcherPriority.Background` after
+  `EnsureVisualLines()`.
+* A second Edit Code request for the same target reuses the visible window; a different target
+  replaces an unmodified window and otherwise surfaces the open one with a status message. Compare
+  `Assembly`, tokens, mode and normalized AddType options so different entities are not treated as
+  the same target. Dialog hosts (IL Instructions, metadata) surface the existing dialog and warn
+  only when the requested entity differs.
+
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change
   touched: `git status` before staging, because other agents leave WIP in this tree.
