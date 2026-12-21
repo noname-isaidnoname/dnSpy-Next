@@ -341,6 +341,7 @@ public sealed class DebugCodeMappingService
 		using var peFile = CreatePEFile(assembly);
 		var resolver = CreateAssemblyResolver(assembly);
 		var decompiler = new CSharpDecompiler(peFile, resolver, settings);
+		DecompilerService.ConfigureDecompiler(decompiler, preferences);
 
 		SyntaxTree tree;
 		if (document.EntityToken != 0)
@@ -352,10 +353,11 @@ public sealed class DebugCodeMappingService
 		{
 			tree = decompiler.DecompileWholeModuleAsSingleFile();
 		}
+		DecompilerAstPostProcessor.Apply(tree, preferences, settings);
 
-		// Print with the location-recording token writer. This emits exactly the same text as
-		// CSharpDecompiler.DecompileAsString while storing StartLocation/EndLocation on every AST node,
-		// which CreateSequencePoints needs to map AST statements back to IL offsets.
+		// Print with the location-recording token writer. This emits the same transformed tree as
+		// DecompilerService while storing StartLocation/EndLocation on every AST node, which
+		// CreateSequencePoints needs to map AST statements back to IL offsets.
 		var writer = new StringWriter(CultureInfo.InvariantCulture);
 		var tokenWriter = TokenWriter.CreateWriterThatSetsLocationsInAST(writer, settings.CSharpFormattingOptions.IndentationString);
 		var outputVisitor = new CSharpOutputVisitor(tokenWriter, settings.CSharpFormattingOptions);

@@ -1492,10 +1492,23 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
     public async Task WaitForAutoCompileAsync(int timeoutMs = 5000)
     {
-        var task = _autoCompileTask;
-        if (task.IsCompleted)
-            return;
-        await Task.WhenAny(task, Task.Delay(timeoutMs)).ConfigureAwait(true);
+        // Follow replacement tasks: loading the source can schedule a new auto-compile
+        // after the task captured here has already completed.
+        var deadline = Environment.TickCount64 + timeoutMs;
+        while (true)
+        {
+            var task = _autoCompileTask;
+            if (task.IsCompleted)
+            {
+                await Task.Yield();
+                if (ReferenceEquals(_autoCompileTask, task) || Environment.TickCount64 >= deadline)
+                    return;
+                continue;
+            }
+            await task.ConfigureAwait(true);
+            if (Environment.TickCount64 >= deadline && ReferenceEquals(_autoCompileTask, task))
+                return;
+        }
     }
 
     private void CancelAutoCompile()

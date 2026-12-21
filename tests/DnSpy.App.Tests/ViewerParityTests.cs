@@ -252,6 +252,8 @@ public sealed class ViewerParityTests
 		using var session = new TestSession();
 		var doc = await session.OpenTaskBoardAsync();
 		var view = session.GetCodeView();
+		view.CompressBlankLines = false;
+		view.CompressLinesWithoutAlphanumeric = false;
 		var openPos = FindPosition(doc.Text, "{", 0, 3);
 		view.SetCaret(openPos.Line, openPos.Column);
 		view.Focus();

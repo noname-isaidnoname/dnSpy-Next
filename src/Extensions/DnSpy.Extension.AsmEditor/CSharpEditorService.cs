@@ -208,7 +208,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 
 			var memberFull = text.Substring(targetMember.FullSpan.Start, targetMember.FullSpan.Length).Replace("\r\n", "\n");
 			var memberSpanText = text.Substring(targetMember.SpanStart, targetMember.Span.Length).Replace("\r\n", "\n");
-			var memberBody = memberFull.Trim('\n', ' ', '\t');
+			var memberBody = TrimOuterBlankLines(memberFull);
 			if (memberBody.Length == 0)
 				return false;
 
@@ -279,15 +279,15 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 			var normalizedMember = memberText.Replace("\r\n", "\n");
 			var memberLines = normalizedMember.Split('\n');
 			var memberIndent = indent + "\t";
-			var firstContent = memberLines.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l));
+			var baseIndent = GetCommonIndent(memberLines);
 			var snippet = (searchSnippet ?? memberText).Split('\n').FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))?.Trim() ?? "";
 			targetFirstLine = snippet.Length > 80 ? snippet[..80] : snippet;
 			foreach (var line in memberLines)
 			{
-				if (line.Length == 0)
+				if (string.IsNullOrWhiteSpace(line))
 					sb.Append('\n');
 				else
-					sb.Append(memberIndent).Append(line.TrimStart()).Append('\n');
+					sb.Append(memberIndent).Append(RemoveIndent(line, baseIndent)).Append('\n');
 			}
 		}
 		sb.Append(indent).Append("}\n");
@@ -320,6 +320,53 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		targetLine = headerEnd >= 0 ? headerEnd + 2 : 1;
 		targetColumn = 1;
 		return built;
+	}
+
+	private static string TrimOuterBlankLines(string text)
+	{
+		var lines = text.Split('\n');
+		var start = 0;
+		while (start < lines.Length && string.IsNullOrWhiteSpace(lines[start]))
+			start++;
+		var end = lines.Length;
+		while (end > start && string.IsNullOrWhiteSpace(lines[end - 1]))
+			end--;
+		return start >= end ? "" : string.Join("\n", lines[start..end]);
+	}
+
+	private static string GetCommonIndent(string[] lines)
+	{
+		string? common = null;
+		foreach (var line in lines)
+		{
+			if (string.IsNullOrWhiteSpace(line))
+				continue;
+			var indentLength = 0;
+			while (indentLength < line.Length && (line[indentLength] == ' ' || line[indentLength] == '\t'))
+				indentLength++;
+			var current = line[..indentLength];
+			if (common is null)
+			{
+				common = current;
+				continue;
+			}
+			var shared = 0;
+			while (shared < common.Length && shared < current.Length && common[shared] == current[shared])
+				shared++;
+			common = common[..shared];
+			if (common.Length == 0)
+				break;
+		}
+		return common ?? "";
+	}
+
+	private static string RemoveIndent(string line, string baseIndent)
+	{
+		if (baseIndent.Length > 0 && line.StartsWith(baseIndent, StringComparison.Ordinal))
+			return line[baseIndent.Length..];
+		// Lines indented less than the common base (for example a column-zero
+		// preprocessor directive) keep their own indentation intact.
+		return line;
 	}
 
 	private static string BuildPartialTypeHeader(TypeDeclarationSyntax typeDecl)
@@ -1633,36 +1680,41 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		var ivtValue = GetInternalsVisibleToValue(compilationAssemblyName, strongNameKey);
 		var targetHash = Convert.ToHexString(SHA256.HashData(targetBytes));
 		var targetCacheKey = $"target|{targetHash}|{ivtValue}|{editedTopTypeFullName}|{compilationAssemblyName}";
-		MetadataReference targetReference;
-		Version targetVersion;
-		if (!ReferenceCache.TryGetValue(targetCacheKey, out targetReference!))
+		// Netmodules have no assembly manifest and Roslyn rejects them as metadata references
+		// (CS1509). Add-type compilations on a netmodule don't need a self reference, so skip it.
+		if (assembly.Module.Assembly is not null)
 		{
-			byte[] patchedTarget;
-			try
+			MetadataReference targetReference;
+			Version targetVersion;
+			if (!ReferenceCache.TryGetValue(targetCacheKey, out targetReference!))
 			{
-				// Ported baseline raw metadata patcher: adds IVT and removes/redirects the edited
-				// type in milliseconds instead of rewriting a full dnlib module model.
-				patchedTarget = FastModuleSnapshotPatcher.PrepareTargetReference(
-					targetBytes, ivtValue, editedTopTypeFullName, compilationAssemblyName, strongNameKey);
+				byte[] patchedTarget;
+				try
+				{
+					// Ported baseline raw metadata patcher: adds IVT and removes/redirects the edited
+					// type in milliseconds instead of rewriting a full dnlib module model.
+					patchedTarget = FastModuleSnapshotPatcher.PrepareTargetReference(
+						targetBytes, ivtValue, editedTopTypeFullName, compilationAssemblyName, strongNameKey);
+				}
+				catch (Exception ex) when (ex is not OutOfMemoryException)
+				{
+					patchedTarget = TryPatchTargetSnapshot(
+						targetBytes, ivtValue, editedTopTypeFullName, compilationAssemblyName, strongNameKey) ??
+						TryPatchModuleForInternalAccess(targetBytes, ivtValue) ?? targetBytes;
+				}
+				targetVersion = GetModuleAssemblyVersion(patchedTarget);
+				targetReference = MetadataReference.CreateFromImage(patchedTarget, documentation: GetDocumentationProvider(assembly.Path));
+				if (ReferenceCache.Count > 2048)
+					ReferenceCache.Clear();
+				ReferenceCache[targetCacheKey] = targetReference;
 			}
-			catch (Exception ex) when (ex is not OutOfMemoryException)
+			else
 			{
-				patchedTarget = TryPatchTargetSnapshot(
-					targetBytes, ivtValue, editedTopTypeFullName, compilationAssemblyName, strongNameKey) ??
-					TryPatchModuleForInternalAccess(targetBytes, ivtValue) ?? targetBytes;
+				targetVersion = GetModuleAssemblyVersion(targetBytes);
 			}
-			targetVersion = GetModuleAssemblyVersion(patchedTarget);
-			targetReference = MetadataReference.CreateFromImage(patchedTarget, documentation: GetDocumentationProvider(assembly.Path));
-			if (ReferenceCache.Count > 2048)
-				ReferenceCache.Clear();
-			ReferenceCache[targetCacheKey] = targetReference;
+			byName[targetAssemblyName] = targetReference;
+			versions[targetAssemblyName] = targetVersion;
 		}
-		else
-		{
-			targetVersion = GetModuleAssemblyVersion(targetBytes);
-		}
-		byName[targetAssemblyName] = targetReference;
-		versions[targetAssemblyName] = targetVersion;
 		if (profiling) Console.Error.WriteLine($"[refs-profile] targetPatch={refProfile.ElapsedMilliseconds}ms cached={!ReferenceCache.ContainsKey("x")}");
 		refProfile.Restart();
 

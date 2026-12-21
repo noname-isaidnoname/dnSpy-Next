@@ -1,4 +1,5 @@
 using dnlib.DotNet;
+using dnlib.DotNet.Writer;
 
 namespace DnSpy.Core;
 
@@ -9,6 +10,11 @@ public sealed class AssemblyWorkspace : IDisposable
     private readonly List<LoadedAssembly> _assemblies = new();
     private readonly Dictionary<string, LoadedAssembly> _byPath = new(StringComparer.OrdinalIgnoreCase);
     private readonly WorkspaceAssemblyResolver _resolver = new();
+
+    public AssemblyWorkspace()
+    {
+        Decompiler.ReferenceAssemblyProvider = () => Assemblies.Select(a => a.Path).ToArray();
+    }
 
     public DecompilerService Decompiler { get; } = new();
     public MetadataService Metadata { get; } = new();
@@ -87,6 +93,157 @@ public sealed class AssemblyWorkspace : IDisposable
         }
     }
 
+    /// <summary>
+    /// Creates a new empty .NET assembly in memory (no file is written yet). The module is
+    /// serialized to PE bytes, loaded as an edited in-memory document with a virtual path (the
+    /// supplied path or <c>&lt;name&gt;.dll</c> in the current directory), and added to the workspace.
+    /// </summary>
+    public LoadedAssembly CreateAssembly(string name, string? path = null) =>
+        CreateNewModule(name, path, netModule: false);
+
+    /// <summary>
+    /// Creates a new empty .NET netmodule in memory (no AssemblyDef, no file written yet) with a
+    /// virtual path (the supplied path or <c>&lt;name&gt;.netmodule</c> in the current directory).
+    /// </summary>
+    public LoadedAssembly CreateNetModule(string name, string? path = null) =>
+        CreateNewModule(name, path, netModule: true);
+
+    private LoadedAssembly CreateNewModule(string name, string? path, bool netModule)
+    {
+        var simpleName = ValidateNewModuleName(name);
+        var extension = netModule ? ".netmodule" : ".dll";
+        string fullPath;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            fullPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), simpleName + extension));
+        }
+        else
+        {
+            try
+            {
+                fullPath = Path.GetFullPath(path);
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                throw new ArgumentException($"Invalid module path '{path}': {ex.Message}", nameof(path), ex);
+            }
+            if (Directory.Exists(fullPath))
+                throw new IOException($"Module path points to an existing directory: {fullPath}");
+        }
+
+        byte[] image;
+        try
+        {
+            image = CreateEmptyModuleImage(simpleName, netModule);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
+        {
+            throw new InvalidOperationException($"Could not create {simpleName}: {ex.Message}", ex);
+        }
+
+        ModuleDefMD module;
+        try
+        {
+            module = ModuleDefMD.Load(image, new ModuleCreationOptions
+            {
+                Context = new ModuleContext(_resolver),
+                TryToLoadPdbFromDisk = false,
+            });
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidDataException($"Could not load newly created module '{simpleName}': {ex.Message}", ex);
+        }
+
+        lock (_lock)
+        {
+            if (_byPath.ContainsKey(fullPath))
+            {
+                module.Dispose();
+                throw new InvalidOperationException($"A module is already loaded from '{fullPath}'.");
+            }
+
+            var searchDirectories = new List<string>();
+            void AddDirectory(string? directory)
+            {
+                if (string.IsNullOrWhiteSpace(directory))
+                    return;
+                try
+                {
+                    var full = Path.GetFullPath(directory);
+                    if (Directory.Exists(full) && !searchDirectories.Contains(full, StringComparer.OrdinalIgnoreCase))
+                        searchDirectories.Add(full);
+                }
+                catch
+                {
+                    // ignore invalid search directory
+                }
+            }
+
+            AddDirectory(Path.GetDirectoryName(fullPath));
+            foreach (var dir in SearchDirectories)
+                AddDirectory(dir);
+            foreach (var loaded in _assemblies)
+                AddDirectory(loaded.Directory);
+            AddDirectory(Path.GetDirectoryName(typeof(object).Assembly.Location));
+
+            foreach (var dir in searchDirectories)
+                _resolver.AddSearchDirectory(dir);
+
+            var assembly = new LoadedAssembly(fullPath, module, _resolver, searchDirectories);
+            assembly.InitializeCreatedInMemoryImage(image);
+            _assemblies.Add(assembly);
+            _byPath[fullPath] = assembly;
+            SearchDirectories = searchDirectories;
+            AssemblyLoaded?.Invoke(this, assembly);
+            return assembly;
+        }
+    }
+
+    /// <summary>Validates and returns a trimmed simple name for a newly created assembly or netmodule.</summary>
+    public static string ValidateNewModuleName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Assembly name is required.", nameof(name));
+        var trimmed = name.Trim();
+        if (trimmed is "." or "..")
+            throw new ArgumentException("Assembly name cannot be '.' or '..'.", nameof(name));
+        if (trimmed.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            trimmed.Contains('/') || trimmed.Contains('\\') ||
+            trimmed.Contains(Path.DirectorySeparatorChar) || trimmed.Contains(Path.AltDirectorySeparatorChar))
+        {
+            throw new ArgumentException($"Assembly name '{trimmed}' must be a simple file name without directory separators or invalid characters.", nameof(name));
+        }
+        return trimmed;
+    }
+
+    private static byte[] CreateEmptyModuleImage(string name, bool netModule)
+    {
+        var module = new ModuleDefUser(name)
+        {
+            Mvid = Guid.NewGuid(),
+            Kind = netModule ? ModuleKind.NetModule : ModuleKind.Dll,
+            RuntimeVersion = "v4.0.30319",
+        };
+        module.Types.Add(new TypeDefUser("<Module>"));
+        if (!netModule)
+        {
+            var assembly = new AssemblyDefUser(name, new Version(1, 0, 0, 0));
+            assembly.Modules.Add(module);
+        }
+
+        using var stream = new MemoryStream();
+        var options = new ModuleWriterOptions(module)
+        {
+            Logger = DummyLogger.ThrowModuleWriterExceptionOnErrorInstance,
+        };
+        module.Write(stream, options);
+        var bytes = stream.ToArray();
+        if (bytes.Length == 0)
+            throw new InvalidOperationException("New module serialized to zero bytes.");
+        return bytes;
+    }
+
     public bool UnloadAssembly(LoadedAssembly assembly)
     {
         lock (_lock)
@@ -138,7 +295,8 @@ public sealed class AssemblyWorkspace : IDisposable
                        string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase) ||
                        string.Equals(a.FileName, name, StringComparison.OrdinalIgnoreCase) ||
                        string.Equals(a.FileName, name + ".dll", StringComparison.OrdinalIgnoreCase) ||
-                       string.Equals(a.FileName, name + ".exe", StringComparison.OrdinalIgnoreCase));
+                       string.Equals(a.FileName, name + ".exe", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(a.FileName, name + ".netmodule", StringComparison.OrdinalIgnoreCase));
         }
     }
 

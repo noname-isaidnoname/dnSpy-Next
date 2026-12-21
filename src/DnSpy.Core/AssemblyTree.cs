@@ -72,42 +72,45 @@ public static class AssemblyTreeSettings
 }
 
 
+/// <summary>Runs lazy tree child factories off the UI thread, serialized for dnlib metadata safety.</summary>
+public static class AssemblyTreeLoader
+{
+    private static readonly SemaphoreSlim Gate = new(1, 1);
+
+    public static Task<IReadOnlyList<AssemblyTreeNode>> LoadChildrenAsync(
+        LoadedAssembly assembly, AssemblyTreeNode node, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        ArgumentNullException.ThrowIfNull(node);
+        return Task.Run(async () =>
+        {
+            await Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return node.GetChildren();
+            }
+            finally
+            {
+                Gate.Release();
+            }
+        }, cancellationToken);
+    }
+}
+
 /// <summary>Token lookup helpers that also see explorer members hidden by the current view.</summary>
 public static class AssemblyTreeLookup
 {
     /// <summary>Finds a node for <paramref name="token"/>, including compiler-generated members hidden in C# view.</summary>
-    public static AssemblyTreeNode? FindNodeByToken(LoadedAssembly assembly, int token)
-    {
-        var node = assembly.FindNodeByToken(token);
-        if (node is not null)
-            return node;
-        var current = AssemblyTreeSettings.Current;
-        var options = current.Clone();
-        options.ShowCompilerGeneratedMembers = true;
-        options.IsIL = true;
-        options.GetLoadedAssemblies = current.GetLoadedAssemblies;
-        var root = AssemblyTreeBuilder.Build(assembly, options);
-        return Find(root, token);
-
-        static AssemblyTreeNode? Find(AssemblyTreeNode node, int token)
-        {
-            if (node.Token == token && node.Kind != AssemblyNodeKind.Namespace)
-                return node;
-            foreach (var child in node.GetChildren())
-            {
-                var match = Find(child, token);
-                if (match is not null)
-                    return match;
-            }
-            return null;
-        }
-    }
+    public static AssemblyTreeNode? FindNodeByToken(LoadedAssembly assembly, int token) =>
+        assembly.FindNodeByTokenIncludingHidden(token);
 }
 
 /// <summary>A lazy node in the assembly explorer tree.</summary>
 public sealed class AssemblyTreeNode
 {
     private readonly Func<IReadOnlyList<AssemblyTreeNode>>? _childrenFactory;
+    private readonly object _childrenLock = new();
     private IReadOnlyList<AssemblyTreeNode>? _children;
 
     internal AssemblyTreeNode(
@@ -160,11 +163,16 @@ public sealed class AssemblyTreeNode
     {
         if (_children is not null)
             return _children;
-        var children = _childrenFactory?.Invoke() ?? Array.Empty<AssemblyTreeNode>();
-        foreach (var child in children)
-            child.Parent ??= this;
-        _children = children;
-        return _children;
+        lock (_childrenLock)
+        {
+            if (_children is not null)
+                return _children;
+            var children = _childrenFactory?.Invoke() ?? Array.Empty<AssemblyTreeNode>();
+            foreach (var child in children)
+                child.Parent ??= this;
+            _children = children;
+            return _children;
+        }
     }
 
     public IEnumerable<AssemblyTreeNode> DescendantsAndSelf()
@@ -218,6 +226,105 @@ internal static class AssemblyTreeBuilder
             hasChildren: true);
         root.Depth = 0;
         return root;
+    }
+
+    /// <summary>
+    /// Resolves a metadata token to its explorer node by walking only the path from the module
+    /// through its namespace/declaring type, materializing just the child lists on that path.
+    /// Never enumerates the complete lazy tree.
+    /// </summary>
+    internal static AssemblyTreeNode? FindNodeByToken(AssemblyTreeNode root, LoadedAssembly assembly, int token)
+    {
+        if (token == 0)
+            return null;
+        var metadata = assembly.ResolveToken(token);
+        switch (metadata)
+        {
+            case TypeDef type:
+                return FindTypeNode(root, assembly, type);
+            case IMemberDef member:
+            {
+                TypeDef? declaring = null;
+                try { declaring = member.DeclaringType; } catch { }
+                if (declaring is null)
+                    return null;
+                var typeNode = FindTypeNode(root, assembly, declaring);
+                return typeNode is null ? null : FindMemberInTypeNode(typeNode, token);
+            }
+            case Resource resource:
+                return FindInFolder(root, AssemblyNodeCategory.Module, "Resources", AssemblyNodeCategory.None, token);
+            case AssemblyRef:
+                return FindInFolder(root, AssemblyNodeCategory.Module, "References", AssemblyNodeCategory.None, token);
+            case ModuleRef:
+                return FindInFolder(root, AssemblyNodeCategory.Module, "References", AssemblyNodeCategory.None, token);
+        }
+        return null;
+    }
+
+    private static AssemblyTreeNode? FindTypeNode(AssemblyTreeNode root, LoadedAssembly assembly, TypeDef type)
+    {
+        var moduleNode = root.GetChildren().FirstOrDefault(c => c.Category == AssemblyNodeCategory.Module);
+        if (moduleNode is null)
+            return null;
+        var declaring = type.DeclaringType;
+        if (declaring is not null)
+        {
+            var parentTypeNode = FindTypeNode(root, assembly, declaring);
+            if (parentTypeNode is null)
+                return null;
+            return FindTokenInChildren(parentTypeNode, unchecked((int)type.MDToken.Raw));
+        }
+        string ns = type.Namespace?.String ?? "";
+        var namespaceNode = moduleNode.GetChildren().FirstOrDefault(c =>
+            c.Kind == AssemblyNodeKind.Namespace && string.Equals(c.FullName ?? "", ns, StringComparison.Ordinal));
+        if (namespaceNode is null)
+            return null;
+        return FindTokenInChildren(namespaceNode, unchecked((int)type.MDToken.Raw));
+    }
+
+    private static AssemblyTreeNode? FindTokenInChildren(AssemblyTreeNode parent, int token)
+    {
+        foreach (var child in parent.GetChildren())
+        {
+            if (child.Token == token && child.Kind != AssemblyNodeKind.Namespace)
+                return child;
+        }
+        return null;
+    }
+
+    private static AssemblyTreeNode? FindMemberInTypeNode(AssemblyTreeNode typeNode, int token)
+    {
+        foreach (var child in typeNode.GetChildren())
+        {
+            if (child.Token == token && child.Kind != AssemblyNodeKind.Namespace)
+                return child;
+            if (child.Kind is AssemblyNodeKind.Property or AssemblyNodeKind.Event)
+            {
+                foreach (var accessor in child.GetChildren())
+                {
+                    if (accessor.Token == token)
+                        return accessor;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static AssemblyTreeNode? FindInFolder(AssemblyTreeNode root, AssemblyNodeCategory moduleCategory, string folderName, AssemblyNodeCategory childCategory, int token)
+    {
+        var moduleNode = root.GetChildren().FirstOrDefault(c => c.Category == moduleCategory);
+        if (moduleNode is null)
+            return null;
+        var folder = moduleNode.GetChildren().FirstOrDefault(c =>
+            c.Kind == AssemblyNodeKind.Folder && string.Equals(c.Name, folderName, StringComparison.Ordinal));
+        if (folder is null)
+            return null;
+        foreach (var child in folder.GetChildren())
+        {
+            if (child.Token == token && (childCategory == AssemblyNodeCategory.None || child.Category == childCategory))
+                return child;
+        }
+        return null;
     }
 
     public static string FormatAssemblyDisplayName(LoadedAssembly assembly, AssemblyTreeOptions options)
@@ -822,7 +929,9 @@ internal static class AssemblyTreeBuilder
 
     private static AssemblyTreeNode BuildDerivedTypesFolder(TypeDef type, LoadedAssembly assembly, AssemblyTreeNode parent, AssemblyTreeOptions options)
     {
-        var derived = FindDerivedTypes(assembly, type, options);
+        IReadOnlyList<(LoadedAssembly Assembly, TypeDef Type)>? derived = null;
+        IReadOnlyList<(LoadedAssembly Assembly, TypeDef Type)> GetDerived() =>
+            derived ??= FindDerivedTypes(assembly, type, options);
         return new AssemblyTreeNode(
             AssemblyNodeKind.Folder,
             "Derived Types",
@@ -833,7 +942,7 @@ internal static class AssemblyTreeBuilder
             detail: $"Types derived from {type.FullName}",
             iconHint: "Folder",
             category: AssemblyNodeCategory.DerivedTypesFolder,
-            childrenFactory: () => derived.Select(item =>
+            childrenFactory: () => GetDerived().Select(item =>
             {
                 var derivedType = item.Type;
                 var full = DisplayFormatter.FormatTypeDefFullName(derivedType);
@@ -849,7 +958,7 @@ internal static class AssemblyTreeBuilder
                     metadataObject: derivedType,
                     category: AssemblyNodeCategory.DerivedType);
             }).ToList(),
-            hasChildren: derived.Count > 0);
+            hasChildren: true);
     }
 
     private static AssemblyTreeNode? BuildMethodNode(MethodDef method, LoadedAssembly assembly, AssemblyTreeNode parent, AssemblyTreeOptions options, AssemblyNodeCategory category)

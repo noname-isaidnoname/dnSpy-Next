@@ -195,6 +195,43 @@ public sealed class CSharpEditorTests
 	}
 
 	[Fact]
+	public void CreateTypeSource_EditMethod_PreservesNestedIndentation()
+	{
+		var dir = CreateTempDir();
+		var workspace = new AssemblyWorkspace();
+		try
+		{
+			var dll = CopySampleToTemp(dir);
+			workspace.Dispose();
+			workspace = LoadWorkspace(dll, out var assembly);
+			var taskBoard = FindType(assembly, "TaskBoard");
+			var typeToken = unchecked((int)taskBoard.MDToken.Raw);
+			var importMethod = FindMethod(taskBoard, "ImportAsync");
+			var importToken = unchecked((int)importMethod.MDToken.Raw);
+
+			var doc = _service.CreateTypeSource(assembly, typeToken, importToken);
+			var lines = doc.Text.Split('\n');
+
+			int Leading(string line) => line.Length - line.TrimStart(' ', '\t').Length;
+			string LineContaining(string text) => lines.First(l => l.Contains(text, StringComparison.Ordinal));
+
+			var signature = LineContaining("ImportAsync(");
+			var signatureIndent = Leading(signature);
+			Assert.Equal(1, signatureIndent);
+			Assert.Equal("\t", signature[..signatureIndent]);
+			Assert.Equal(signatureIndent + 1, Leading(LineContaining("int count = 0;")));
+			Assert.Equal(signatureIndent + 1, Leading(LineContaining("foreach (var (title, priority) in rows)")));
+			Assert.Equal(signatureIndent + 2, Leading(LineContaining("ct.ThrowIfCancellationRequested();")));
+			Assert.Equal(signatureIndent + 4, Leading(LineContaining("\"imported\",")));
+		}
+		finally
+		{
+			workspace.Dispose();
+			TryDeleteDirectory(dir);
+		}
+	}
+
+	[Fact]
 	public async Task EditClass_ReplacesStringLiteral_PreservesTokens_AndRunsSavedAssembly()
 	{
 		var dir = CreateTempDir();

@@ -301,6 +301,23 @@ public sealed class BraceMatcher
 
 	public bool IsBraceAt(int line, int column) => _pairs.ContainsKey((line, column));
 
+	/// <summary>Returns all matched opener/closer pairs ordered by opener position.</summary>
+	public IReadOnlyList<BracePairMatch> GetPairs()
+	{
+		var result = new List<BracePairMatch>(_pairs.Count / 2);
+		foreach (var kv in _pairs) {
+			var a = new BracePosition(kv.Key.Line, kv.Key.Column);
+			var b = new BracePosition(kv.Value.Line, kv.Value.Column);
+			if (Compare(a, b) < 0)
+				result.Add(new BracePairMatch(a, b));
+		}
+		result.Sort(static (x, y) => {
+			int c = x.Open.Line.CompareTo(y.Open.Line);
+			return c != 0 ? c : x.Open.Column.CompareTo(y.Open.Column);
+		});
+		return result;
+	}
+
 	private static int Compare(BracePosition a, BracePosition b) =>
 		a.Line != b.Line ? a.Line.CompareTo(b.Line) : a.Column.CompareTo(b.Column);
 }

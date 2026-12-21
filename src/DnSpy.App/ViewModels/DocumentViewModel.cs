@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Avalonia.Media.Imaging;
+using DnSpy.App.Controls;
 using DnSpy.App.Services;
 using DnSpy.Core;
 using DnSpy.Core.Text;
@@ -11,9 +12,110 @@ public enum CodeDocumentKind
 {
     CSharp,
     IL,
+    VisualBasic,
     Metadata,
     Resource,
     Baml,
+    Hex,
+}
+
+/// <summary>Maps decompiler output languages to document kinds, syntax languages and titles.</summary>
+public static class DecompilerLanguageUi
+{
+    public static CodeDocumentKind ToDocumentKind(this DecompilerLanguage language) => language switch
+    {
+        DecompilerLanguage.IL => CodeDocumentKind.IL,
+        DecompilerLanguage.VisualBasic => CodeDocumentKind.VisualBasic,
+        _ => CodeDocumentKind.CSharp,
+    };
+
+    public static DecompilerLanguage ToDecompilerLanguage(this CodeDocumentKind kind) => kind switch
+    {
+        CodeDocumentKind.IL => DecompilerLanguage.IL,
+        CodeDocumentKind.VisualBasic => DecompilerLanguage.VisualBasic,
+        _ => DecompilerLanguage.CSharp,
+    };
+
+    public static CodeLanguage ToCodeLanguage(this DecompilerLanguage language) => language switch
+    {
+        DecompilerLanguage.IL => CodeLanguage.IL,
+        DecompilerLanguage.VisualBasic => CodeLanguage.VisualBasic,
+        _ => CodeLanguage.CSharp,
+    };
+
+    public static CodeLanguage ToCodeLanguage(this CodeDocumentKind kind) => kind switch
+    {
+        CodeDocumentKind.CSharp => CodeLanguage.CSharp,
+        CodeDocumentKind.IL => CodeLanguage.IL,
+        CodeDocumentKind.VisualBasic => CodeLanguage.VisualBasic,
+        CodeDocumentKind.Baml => CodeLanguage.Xml,
+        CodeDocumentKind.Metadata => CodeLanguage.Text,
+        _ => CodeLanguage.Text,
+    };
+
+    public static string ToFileExtension(this DecompilerLanguage language) => language switch
+    {
+        DecompilerLanguage.IL => "il",
+        DecompilerLanguage.VisualBasic => "vb",
+        _ => "cs",
+    };
+
+    public static string ToIconHint(this DecompilerLanguage language) => language switch
+    {
+        DecompilerLanguage.IL => "DisassemblyWindow",
+        DecompilerLanguage.VisualBasic => "VBFileNode",
+        _ => "CSFileNode",
+    };
+
+    public static string ToDisplayName(this DecompilerLanguage language) => language switch
+    {
+        DecompilerLanguage.IL => "IL",
+        DecompilerLanguage.VisualBasic => "VB",
+        _ => "C#",
+    };
+
+    public static int ToLanguageIndex(this DecompilerLanguage language) => language switch
+    {
+        DecompilerLanguage.IL => 1,
+        DecompilerLanguage.VisualBasic => 2,
+        _ => 0,
+    };
+
+    public static DecompilerLanguage FromLanguageIndex(int index) => index switch
+    {
+        1 => DecompilerLanguage.IL,
+        2 => DecompilerLanguage.VisualBasic,
+        _ => DecompilerLanguage.CSharp,
+    };
+
+    public static bool TryParseLanguage(string? value, out DecompilerLanguage language)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            language = DecompilerLanguage.CSharp;
+            return false;
+        }
+        switch (value.Trim().ToLowerInvariant())
+        {
+            case "csharp":
+            case "c#":
+            case "cs":
+                language = DecompilerLanguage.CSharp;
+                return true;
+            case "il":
+                language = DecompilerLanguage.IL;
+                return true;
+            case "vb":
+            case "vb.net":
+            case "visualbasic":
+            case "visual basic":
+                language = DecompilerLanguage.VisualBasic;
+                return true;
+            default:
+                language = DecompilerLanguage.CSharp;
+                return false;
+        }
+    }
 }
 
 /// <summary>Read-only document shown in the editor area: decompiled code, IL, metadata or a resource.</summary>
@@ -54,6 +156,9 @@ public sealed class CodeDocumentViewModel : ObservableObject
     private int _incrementalStartColumn = 1;
     private int _incrementalOriginalLine = 1;
     private int _incrementalOriginalColumn = 1;
+    private int _pendingCaretLine;
+    private int _pendingCaretColumn;
+    private double _scrollOffset;
 
     public CodeDocumentViewModel(
         LoadedAssembly assembly,
@@ -90,6 +195,12 @@ public sealed class CodeDocumentViewModel : ObservableObject
     public CodeDocumentKind Kind { get; }
     public string Title { get; }
     public string IconHint { get; }
+    /// <summary>Token → 1-based declaration line map captured during decompilation (when token comments are enabled).</summary>
+    public IReadOnlyDictionary<int, int>? TokenLines { get; internal set; }
+    /// <summary>Member token most recently revealed in this document (restored by Back/Forward).</summary>
+    public int RevealToken { get; set; }
+    public int? GetTokenLine(int token) =>
+        TokenLines is not null && TokenLines.TryGetValue(token, out var line) ? line : null;
     public Bitmap? Icon => IconProvider.Get(IconHint);
     public HighlightedDocument Highlighted => _highlighted;
     public string Text => _highlighted.Text;
@@ -104,6 +215,12 @@ public sealed class CodeDocumentViewModel : ObservableObject
 
     /// <summary>True for whole-module IL documents opened in the editable editor (AsmEditor).</summary>
     public bool IsEditableIl { get; init; }
+
+    /// <summary>Binary payload for <see cref="CodeDocumentKind.Hex"/> documents (owned by the document).</summary>
+    public HexDocument? HexDocument { get; init; }
+
+    public bool IsHex => Kind == CodeDocumentKind.Hex;
+    public bool IsCodeViewVisible => !IsEditableIl && Kind != CodeDocumentKind.Hex;
 
     /// <summary>
     /// Word wrap setting for the read-only viewer (default on, baseline behavior). Bound two-way to
@@ -158,32 +275,50 @@ public sealed class CodeDocumentViewModel : ObservableObject
         IsModified = false;
     }
 
+    /// <summary>Replaces the rendered text after a decompiler-settings refresh, preserving view state where possible.</summary>
+    public void ReplaceDecompiledContent(HighlightedDocument highlighted, IReadOnlyDictionary<int, int>? tokenLines)
+    {
+        _highlighted = highlighted;
+        _originalText = highlighted.Text;
+        _editableText = highlighted.Text;
+        _originalEditableText = highlighted.Text;
+        TokenLines = tokenLines;
+        _undoTexts.Clear();
+        _redoTexts.Clear();
+        _matches = Array.Empty<TextMatch>();
+        ActiveMatchIndex = -1;
+        IsModified = false;
+        CaretLine = Math.Clamp(CaretLine, 1, Math.Max(1, highlighted.Lines.Count));
+        OnPropertyChanged(nameof(Highlighted));
+        OnPropertyChanged(nameof(Text));
+        OnPropertyChanged(nameof(LineCount));
+        OnPropertyChanged(nameof(OriginalText));
+        OnPropertyChanged(nameof(EditableText));
+        OnPropertyChanged(nameof(WordWrap));
+    }
+
     public DecompilerLanguage? Language => Kind switch
     {
         CodeDocumentKind.CSharp => DecompilerLanguage.CSharp,
         CodeDocumentKind.IL => DecompilerLanguage.IL,
+        CodeDocumentKind.VisualBasic => DecompilerLanguage.VisualBasic,
         _ => null,
     };
 
-    public CodeLanguage CodeLanguage => Kind switch
-    {
-        CodeDocumentKind.CSharp => CodeLanguage.CSharp,
-        CodeDocumentKind.IL => CodeLanguage.IL,
-        CodeDocumentKind.Baml => CodeLanguage.Xml,
-        CodeDocumentKind.Metadata => CodeLanguage.Text,
-        _ => CodeLanguage.Text,
-    };
+    public CodeLanguage CodeLanguage => Kind.ToCodeLanguage();
 
     public string DisplayLanguage => Kind switch
     {
         CodeDocumentKind.CSharp => "C#",
         CodeDocumentKind.IL => "IL",
+        CodeDocumentKind.VisualBasic => "VB",
         CodeDocumentKind.Baml => "XAML",
         CodeDocumentKind.Metadata => "Metadata",
+        CodeDocumentKind.Hex => "Hex",
         _ => "Text",
     };
 
-    public bool CanSwitchLanguage => EntityToken != 0 && Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL;
+    public bool CanSwitchLanguage => EntityToken != 0 && Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic;
 
     public string Breadcrumb
     {
@@ -206,6 +341,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
                 CodeDocumentKind.Metadata => $"{LineCount:N0} lines  ·  PE / metadata overview",
                 CodeDocumentKind.Baml => $"{LineCount:N0} lines  ·  BAML decompiled to XAML",
                 CodeDocumentKind.Resource => $"{LineCount:N0} lines  ·  Resource preview",
+                CodeDocumentKind.Hex => $"{(HexDocument?.ByteCount ?? 0):N0} bytes  ·  Hex view",
                 _ => $"Decompiled in {Elapsed.TotalMilliseconds:0} ms  ·  {LineCount:N0} lines",
             };
         }
@@ -229,6 +365,13 @@ public sealed class CodeDocumentViewModel : ObservableObject
         set => SetProperty(ref _caretColumn, value);
     }
 
+    /// <summary>Last vertical scroll offset of the read-only viewer, preserved across tab switches.</summary>
+    public double ScrollOffset
+    {
+        get => _scrollOffset;
+        set => SetProperty(ref _scrollOffset, value);
+    }
+
     // ---------------------------------------------------------------------
     // Find / Replace
     // ---------------------------------------------------------------------
@@ -246,7 +389,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
     }
 
     /// <summary>Visible normal find/replace bar (hidden while the incremental-search box is active).</summary>
-    public bool IsFindBarVisible => IsFindVisible && !IsIncrementalSearchActive;
+    public bool IsFindBarVisible => IsFindVisible && !IsIncrementalSearchActive && Kind != CodeDocumentKind.Hex;
 
     /// <summary>True when the replace input row is shown below the find row.</summary>
     public bool IsReplaceMode
@@ -390,12 +533,25 @@ public sealed class CodeDocumentViewModel : ObservableObject
     {
         line = Math.Clamp(line, 1, Math.Max(1, LineCount));
         column = Math.Max(1, column);
+        _pendingCaretLine = line;
+        _pendingCaretColumn = column;
         CaretNavigationRequested?.Invoke(this, (line, column));
+    }
+
+    /// <summary>Returns and clears a pending caret move that was requested before the view attached.</summary>
+    public (int Line, int Column)? ConsumePendingCaret()
+    {
+        if (_pendingCaretLine <= 0)
+            return null;
+        var result = (_pendingCaretLine, Math.Max(1, _pendingCaretColumn));
+        _pendingCaretLine = 0;
+        _pendingCaretColumn = 0;
+        return result;
     }
 
     public void OpenFind(string? initialQuery = null)
     {
-        if (IsEditableIl)
+        if (IsEditableIl || Kind == CodeDocumentKind.Hex)
             return;
         if (_isIncrementalSearchActive)
             CancelIncrementalSearch(restoreCaret: true);

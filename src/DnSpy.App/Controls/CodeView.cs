@@ -102,6 +102,27 @@ public sealed class CodeView : UserControl
 	public static readonly StyledProperty<int?> CurrentStatementLineProperty =
 		AvaloniaProperty.Register<CodeView, int?>(nameof(CurrentStatementLine));
 
+	public static readonly StyledProperty<bool> CopyBlankLineIfNoSelectionProperty =
+		AvaloniaProperty.Register<CodeView, bool>(nameof(CopyBlankLineIfNoSelection), true);
+
+	public static readonly StyledProperty<bool> HighlightReferencesProperty =
+		AvaloniaProperty.Register<CodeView, bool>(nameof(HighlightReferences), true);
+
+	public static readonly StyledProperty<bool> HighlightRelatedKeywordsProperty =
+		AvaloniaProperty.Register<CodeView, bool>(nameof(HighlightRelatedKeywords), true);
+
+	public static readonly StyledProperty<bool> ShowIndentGuidesProperty =
+		AvaloniaProperty.Register<CodeView, bool>(nameof(ShowIndentGuides), true);
+
+	public static readonly StyledProperty<bool> ShowBlockStructureLinesProperty =
+		AvaloniaProperty.Register<CodeView, bool>(nameof(ShowBlockStructureLines), true);
+
+	public static readonly StyledProperty<bool> CompressBlankLinesProperty =
+		AvaloniaProperty.Register<CodeView, bool>(nameof(CompressBlankLines), true);
+
+	public static readonly StyledProperty<bool> CompressLinesWithoutAlphanumericProperty =
+		AvaloniaProperty.Register<CodeView, bool>(nameof(CompressLinesWithoutAlphanumeric), true);
+
 	public const double MinZoomLevel = 20;
 	public const double MaxZoomLevel = 400;
 
@@ -117,6 +138,7 @@ public sealed class CodeView : UserControl
 	private readonly ScrollViewer _scrollViewer;
 	private readonly CodeSurface _surface;
 	private readonly DispatcherTimer _hoverTimer;
+	private readonly DispatcherTimer _autoScrollTimer;
 	private Popup? _tooltipPopup;
 	private Border? _tooltipBorder;
 	private TextBlock? _tooltipHeaderText;
@@ -124,10 +146,12 @@ public sealed class CodeView : UserControl
 	private TextBlock? _tooltipFullNameText;
 	private TextBlock? _tooltipTokenText;
 	private TextBlock? _tooltipDeclarationText;
+	private TextBlock? _tooltipDocumentationText;
 	private TextBlock? _tooltipHintText;
 	private SymbolTooltipInfo? _activeTooltip;
 	private (int Line, int Column, Point Position)? _pendingHover;
 	private BraceMatcher? _braceMatcher;
+	private IReadOnlyList<BracePairMatch>? _blockStructurePairs;
 	private readonly Dictionary<CodeGlyphKind, IImage?> _glyphImageCache = new();
 	private IImage? _currentStatementImage;
 	private Popup? _glyphTooltipPopup;
@@ -145,6 +169,7 @@ public sealed class CodeView : UserControl
 	private double _charWidth = 8;
 	private double _lineHeight = 20;
 	private double _textTopOffset = 2;
+	private double _referenceTextHeight = 16;
 	private double _gutterWidth;
 	private int _gutterDigits = 3;
 	private double _textStartX;
@@ -166,6 +191,7 @@ public sealed class CodeView : UserControl
 	private ImmutableSolidColorBrush _braceMatchBrush = new(Colors.Transparent);
 	private ImmutablePen _braceMatchPen = new(new ImmutableSolidColorBrush(Colors.DodgerBlue), 1);
 	private ImmutableSolidColorBrush _breakpointRedBrush = new(Color.Parse("#E51400"));
+	private ImmutableSolidColorBrush _bookmarkBrush = new(Color.Parse("#2D9CDB"));
 	private ImmutableSolidColorBrush _warningBrush = new(Colors.Goldenrod);
 	private ImmutableSolidColorBrush _errorBrush = new(Colors.Red);
 	private ImmutableSolidColorBrush _mutedBrush = new(Colors.Gray);
@@ -176,6 +202,10 @@ public sealed class CodeView : UserControl
 	private ImmutableSolidColorBrush _tooltipAccentBrush = new(Colors.DodgerBlue);
 	private ImmutablePen _dividerPen = new(new ImmutableSolidColorBrush(Colors.Gray), 1);
 	private ImmutablePen _accentPen = new(new ImmutableSolidColorBrush(Colors.DodgerBlue), 1);
+	private ImmutablePen _indentGuidePen = new(new ImmutableSolidColorBrush(Colors.Gray, 0.25), 1);
+	private ImmutablePen _blockStructurePen = new(new ImmutableSolidColorBrush(Colors.Gray, 0.45), 1);
+	private ImmutableSolidColorBrush _referenceHighlightBrush = new(Colors.DodgerBlue, 0.18);
+	private ImmutableSolidColorBrush _relatedKeywordBrush = new(Colors.Goldenrod, 0.22);
 	private IBrush[] _tokenBrushes = Array.Empty<IBrush>();
 	private IBrush _plainBrush = new ImmutableSolidColorBrush(Colors.White);
 
@@ -197,6 +227,8 @@ public sealed class CodeView : UserControl
 
 	private DragMode _dragMode;
 	private int _gutterAnchorLine;
+	private Point _autoScrollViewportPoint;
+	private bool _autoScrollPointValid;
 	private Cursor? _handCursor;
 	private Cursor? _ibeamCursor;
 	private bool _navigationCursorActive;
@@ -241,11 +273,15 @@ public sealed class CodeView : UserControl
 	}
 
 	private readonly Dictionary<int, CachedLine> _lineCache = new();
+	private readonly Dictionary<string, List<(int Line, int Start, int Length, bool Related)>> _referenceCache = new(StringComparer.Ordinal);
+	private string? _activeReferenceWord;
+	private bool _activeReferenceIsRelated;
 	private readonly Dictionary<(string Text, CodeTokenKind Kind), FormattedText> _textCache = new();
 	private readonly Dictionary<(string Text, bool Current), FormattedText> _gutterTextCache = new();
 	private readonly List<Rect> _activeMatchRects = new();
 
 	private (int Line, int? Column, bool Center)? _pendingScroll;
+	private double _pendingVerticalOffset = -1;
 	private WrapLayout? _wrapLayout;
 	private int _focusVisualRowHint = -1;
 	private HighlightedDocument? _currentDocument;
@@ -263,17 +299,23 @@ public sealed class CodeView : UserControl
 		public int EndVis;
 		public int Indent;
 		public bool IsFirst;
+		public bool IsCompressed;
 	}
 
 	private sealed class WrapLayout
 	{
 		public static readonly WrapLayout Empty = new();
 		public double LayoutWidth;
+		public bool WordWrap;
+		public bool CompressBlankLines;
+		public bool CompressLinesWithoutAlphanumeric;
 		public int MaxCols;
 		public int LineCount;
 		public List<WrapRow> Rows = new();
 		public int[] LineFirstRow = Array.Empty<int>();
 		public int[] LineRowCount = Array.Empty<int>();
+		// Prefix sums of row heights in line-height units (index i = top of row i; last = total).
+		public double[] RowTopScales = Array.Empty<double>();
 	}
 
 	public CodeView()
@@ -312,6 +354,9 @@ public sealed class CodeView : UserControl
 		_hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
 		_hoverTimer.Tick += OnHoverTimerTick;
 
+		_autoScrollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+		_autoScrollTimer.Tick += OnAutoScrollTimerTick;
+
 		_tooltipPopup = BuildTooltipPopup();
 
 		_glyphHoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
@@ -335,6 +380,7 @@ public sealed class CodeView : UserControl
 		_tooltipFullNameText = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 };
 		_tooltipTokenText = new TextBlock { FontSize = 11.5 };
 		_tooltipDeclarationText = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 };
+		_tooltipDocumentationText = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 };
 		_tooltipHintText = new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 };
 		var panel = new StackPanel { Orientation = Orientation.Vertical, Spacing = 2 };
 		panel.Children.Add(_tooltipHeaderText);
@@ -342,6 +388,7 @@ public sealed class CodeView : UserControl
 		panel.Children.Add(_tooltipFullNameText);
 		panel.Children.Add(_tooltipTokenText);
 		panel.Children.Add(_tooltipDeclarationText);
+		panel.Children.Add(_tooltipDocumentationText);
 		panel.Children.Add(_tooltipHintText);
 		_tooltipBorder = new Border {
 			Background = _tooltipBackgroundBrush,
@@ -513,6 +560,68 @@ public sealed class CodeView : UserControl
 		set => SetValue(CurrentStatementLineProperty, value);
 	}
 
+	/// <summary>
+	/// When true, Ctrl+C with no selection copies the current line (baseline
+	/// CutOrCopyBlankLineIfNoSelection behavior). When false, whitespace-only lines are not copied.
+	/// </summary>
+	public bool CopyBlankLineIfNoSelection
+	{
+		get => GetValue(CopyBlankLineIfNoSelectionProperty);
+		set => SetValue(CopyBlankLineIfNoSelectionProperty, value);
+	}
+
+	/// <summary>Baseline option name alias for <see cref="CopyBlankLineIfNoSelection"/>.</summary>
+	public bool CutOrCopyBlankLineIfNoSelection
+	{
+		get => CopyBlankLineIfNoSelection;
+		set => CopyBlankLineIfNoSelection = value;
+	}
+
+	/// <summary>Highlights other occurrences of the identifier at the caret (default on).</summary>
+	public bool HighlightReferences
+	{
+		get => GetValue(HighlightReferencesProperty);
+		set => SetValue(HighlightReferencesProperty, value);
+	}
+
+	/// <summary>Highlights related control-flow keywords at the caret (default on).</summary>
+	public bool HighlightRelatedKeywords
+	{
+		get => GetValue(HighlightRelatedKeywordsProperty);
+		set => SetValue(HighlightRelatedKeywordsProperty, value);
+	}
+
+	/// <summary>Draws vertical indentation guides (default on).</summary>
+	public bool ShowIndentGuides
+	{
+		get => GetValue(ShowIndentGuidesProperty);
+		set => SetValue(ShowIndentGuidesProperty, value);
+	}
+
+	/// <summary>Draws vertical block structure guides between matching brace pairs (default on).</summary>
+	public bool ShowBlockStructureLines
+	{
+		get => GetValue(ShowBlockStructureLinesProperty);
+		set => SetValue(ShowBlockStructureLinesProperty, value);
+	}
+
+	/// <summary>Hides blank/whitespace-only lines in the visual row layout (baseline default on).</summary>
+	public bool CompressBlankLines
+	{
+		get => GetValue(CompressBlankLinesProperty);
+		set => SetValue(CompressBlankLinesProperty, value);
+	}
+
+	/// <summary>
+	/// Hides lines containing no alphanumeric characters (including blank/whitespace-only
+	/// lines) in the visual row layout (baseline default on).
+	/// </summary>
+	public bool CompressLinesWithoutAlphanumeric
+	{
+		get => GetValue(CompressLinesWithoutAlphanumericProperty);
+		set => SetValue(CompressLinesWithoutAlphanumericProperty, value);
+	}
+
 	/// <summary>Tooltip text currently shown for a hovered glyph margin marker, or null.</summary>
 	public string? ActiveGlyphTooltipText => _activeGlyphTooltipText;
 
@@ -542,40 +651,51 @@ public sealed class CodeView : UserControl
 	/// <summary>Current vertical scroll offset in pixels.</summary>
 	public double VerticalOffset => _scrollViewer?.Offset.Y ?? 0;
 
-	/// <summary>Total number of visual rows (wrapped rows when <see cref="WordWrap"/> is on).</summary>
+	/// <summary>Restores a previously saved vertical scroll offset once the viewer has layout.</summary>
+	public void RestoreVerticalOffset(double offset)
+	{
+		if (offset < 0 || double.IsNaN(offset) || double.IsInfinity(offset))
+			offset = 0;
+		if (_scrollViewer is not null && _scrollViewer.Extent.Height > 0 && EffectiveViewportHeight() > 0) {
+			_pendingVerticalOffset = -1;
+			_scrollViewer.Offset = new Vector(_scrollViewer.Offset.X, Math.Clamp(offset, 0, Math.Max(0, _scrollViewer.Extent.Height - _scrollViewer.Viewport.Height)));
+		}
+		else {
+			_pendingVerticalOffset = offset;
+		}
+	}
+
+	/// <summary>Total number of visual rows (visible logical lines or wrapped rows).</summary>
 	public int VisualRowCount
 	{
 		get
 		{
-			if (!WordWrap)
-				return LineCount;
-			return LineCount <= 0 ? 0 : EnsureWrapLayout().Rows.Count;
+			if (LineCount <= 0)
+				return 0;
+			return EnsureWrapLayout().Rows.Count;
 		}
 	}
 
-	/// <summary>Number of visual rows a logical line occupies when wrapped.</summary>
+	/// <summary>
+	/// Number of visual rows a logical line occupies (0 when the line is hidden by
+	/// <see cref="CompressBlankLines"/>/<see cref="CompressLinesWithoutAlphanumeric"/>).
+	/// </summary>
 	public int GetVisualRowCountForLine(int lineIndex)
 	{
 		int lineCount = LineCount;
 		if (lineCount <= 0)
 			return 0;
 		lineIndex = Math.Clamp(lineIndex, 0, lineCount - 1);
-		if (!WordWrap)
-			return 1;
 		var layout = EnsureWrapLayout();
 		return lineIndex < layout.LineRowCount.Length ? layout.LineRowCount[lineIndex] : 0;
 	}
 
-	/// <summary>Logical start position of a visual row (wrapped) or logical line (unwrapped).</summary>
+	/// <summary>Logical start position of a visual row.</summary>
 	public (int Line, int Column) GetVisualRowStart(int visualRowIndex)
 	{
 		int lineCount = LineCount;
 		if (lineCount <= 0)
 			return (0, 0);
-		if (!WordWrap) {
-			int line = Math.Clamp(visualRowIndex, 0, lineCount - 1);
-			return (line, 0);
-		}
 		var layout = EnsureWrapLayout();
 		if (layout.Rows.Count == 0)
 			return (0, 0);
@@ -583,16 +703,12 @@ public sealed class CodeView : UserControl
 		return (row.Line, row.StartCol);
 	}
 
-	/// <summary>Logical end position of a visual row (wrapped) or logical line end (unwrapped).</summary>
+	/// <summary>Logical end position of a visual row.</summary>
 	public (int Line, int Column) GetVisualRowEnd(int visualRowIndex)
 	{
 		int lineCount = LineCount;
 		if (lineCount <= 0)
 			return (0, 0);
-		if (!WordWrap) {
-			int line = Math.Clamp(visualRowIndex, 0, lineCount - 1);
-			return (line, GetLineLength(line));
-		}
 		var layout = EnsureWrapLayout();
 		if (layout.Rows.Count == 0)
 			return (0, 0);
@@ -600,15 +716,16 @@ public sealed class CodeView : UserControl
 		return (row.Line, row.EndCol);
 	}
 
-	/// <summary>Visual row index containing a 0-based logical line/column.</summary>
+	/// <summary>
+	/// Visual row index containing a 0-based logical line/column. Hidden lines map to the
+	/// nearest following visible row (or the last row when hidden at the end of the document).
+	/// </summary>
 	public int GetVisualRowIndex(int lineIndex, int columnIndex)
 	{
 		int lineCount = LineCount;
 		if (lineCount <= 0)
 			return 0;
 		lineIndex = Math.Clamp(lineIndex, 0, lineCount - 1);
-		if (!WordWrap)
-			return lineIndex;
 		return GetRowOfPosition(lineIndex, Math.Clamp(columnIndex, 0, GetLineLength(lineIndex)), preferNextAtBoundary: true);
 	}
 
@@ -628,19 +745,15 @@ public sealed class CodeView : UserControl
 		columnIndex = Math.Clamp(columnIndex, 0, GetLineLength(lineIndex));
 		double x;
 		double y;
-		if (WordWrap) {
-			var layout = EnsureWrapLayout();
-			if (layout.Rows.Count == 0)
-				return default;
-			int rowIndex = Math.Clamp(GetRowOfPosition(lineIndex, columnIndex, preferNextAtBoundary: true), 0, layout.Rows.Count - 1);
-			var row = layout.Rows[rowIndex];
-			x = XForRowColumn(row, columnIndex);
-			y = TopPadding + rowIndex * _lineHeight + _lineHeight / 2;
-		}
-		else {
-			x = _textStartX + VisualColumnOf(GetLineText(lineIndex), columnIndex) * _charWidth;
-			y = TopPadding + lineIndex * _lineHeight + _lineHeight / 2;
-		}
+		var layout = EnsureWrapLayout();
+		if (layout.Rows.Count == 0)
+			return default;
+		int rowIndex = Math.Clamp(GetRowOfPosition(lineIndex, columnIndex, preferNextAtBoundary: true), 0, layout.Rows.Count - 1);
+		var row = layout.Rows[rowIndex];
+		if (row.Line != lineIndex)
+			columnIndex = 0;
+		x = XForRowColumn(row, columnIndex);
+		y = GetRowTop(layout, rowIndex) + GetRowHeight(layout, rowIndex) / 2;
 		return new Point(x - _scrollViewer.Offset.X, y - _scrollViewer.Offset.Y);
 	}
 
@@ -657,6 +770,21 @@ public sealed class CodeView : UserControl
 				found = markers[i];
 		}
 		return found;
+	}
+
+	/// <summary>Returns every glyph marker at a 1-based logical line (breakpoint and bookmark can share a line).</summary>
+	public IReadOnlyList<CodeGlyphMarker> GetGlyphMarkersAtLine(int line1Based)
+	{
+		var markers = GlyphMarkers;
+		if (markers is null || markers.Count == 0 || line1Based <= 0)
+			return Array.Empty<CodeGlyphMarker>();
+		var result = new List<CodeGlyphMarker>(2);
+		for (int i = 0; i < markers.Count; i++)
+		{
+			if (markers[i].Line == line1Based)
+				result.Add(markers[i]);
+		}
+		return result;
 	}
 
 	/// <summary>Immediately shows the glyph tooltip for a 1-based line (used by hover and tests).</summary>
@@ -689,17 +817,12 @@ public sealed class CodeView : UserControl
 		if (LineCount <= 0 || line1Based <= 0)
 			return default;
 		int line = Math.Clamp(line1Based - 1, 0, LineCount - 1);
-		double y;
-		if (WordWrap) {
-			var layout = EnsureWrapLayout();
-			if (layout.Rows.Count == 0)
-				return default;
-			int row = layout.LineFirstRow.Length > line ? layout.LineFirstRow[line] : 0;
-			y = TopPadding + row * _lineHeight + _lineHeight / 2;
-		}
-		else {
-			y = TopPadding + line * _lineHeight + _lineHeight / 2;
-		}
+		var layout = EnsureWrapLayout();
+		if (layout.Rows.Count == 0)
+			return default;
+		int row = layout.LineFirstRow.Length > line ? layout.LineFirstRow[line] : 0;
+		row = Math.Clamp(row, 0, layout.Rows.Count - 1);
+		double y = GetRowTop(layout, row) + GetRowHeight(layout, row) / 2;
 		double x = Math.Max(2, _glyphMarginWidth / 2);
 		return new Point(x - _scrollViewer.Offset.X, y - _scrollViewer.Offset.Y);
 	}
@@ -734,6 +857,9 @@ public sealed class CodeView : UserControl
 
 	/// <summary>Raised whenever <see cref="ZoomLevel"/> changes (keyboard, wheel, settings binding).</summary>
 	public event EventHandler? ZoomLevelChanged;
+
+	/// <summary>Optional clipboard writer for headless hosts/tests; defaults to the top-level clipboard.</summary>
+	public Func<string, Task>? ClipboardWriter { get; set; }
 
 	// ---------------------------------------------------------------------
 	// Public methods
@@ -886,6 +1012,7 @@ public sealed class CodeView : UserControl
 		_desiredVisColumn = -1;
 		_focusVisualRowHint = -1;
 		_pendingScroll = null;
+		_pendingVerticalOffset = -1;
 		SetCaretPropsQuietly(1, 1);
 		if (_scrollViewer is not null)
 			_scrollViewer.Offset = default;
@@ -1123,6 +1250,28 @@ public sealed class CodeView : UserControl
 		_activeTooltip = null;
 	}
 
+	/// <summary>
+	/// Returns the text that Ctrl+C copies: the selection when present, otherwise the current line
+	/// including its trailing line break (blank/whitespace lines can be suppressed by
+	/// <see cref="CopyBlankLineIfNoSelection"/>).
+	/// </summary>
+	public string GetCopyText()
+	{
+		if (HasSelection)
+			return GetSelectedText();
+		var doc = Document;
+		if (doc is null || LineCount <= 0)
+			return string.Empty;
+		int line = Math.Clamp(_focusLine, 0, LineCount - 1);
+		string text = GetLineText(line);
+		if (!CopyBlankLineIfNoSelection && string.IsNullOrWhiteSpace(text))
+			return string.Empty;
+		if (line >= LineCount - 1)
+			return text;
+		string newline = doc.Text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+		return text + newline;
+	}
+
 	/// <summary>Returns the selected document text (lines joined with '\n', no trailing newline).</summary>
 	public string GetSelectedText()
 	{
@@ -1231,8 +1380,21 @@ public sealed class CodeView : UserControl
 		else if (property == HighlightCurrentLineProperty || property == BraceMatchingEnabledProperty) {
 			_surface.InvalidateVisual();
 		}
-		else if (property == GlyphMarkersProperty || property == CurrentStatementLineProperty) {
+		else if (property == GlyphMarkersProperty || property == CurrentStatementLineProperty ||
+			property == CopyBlankLineIfNoSelectionProperty || property == ShowIndentGuidesProperty ||
+			property == ShowBlockStructureLinesProperty) {
 			_surface.InvalidateVisual();
+		}
+		else if (property == HighlightReferencesProperty || property == HighlightRelatedKeywordsProperty) {
+			InvalidateReferenceHighlights();
+			_surface.InvalidateVisual();
+		}
+		else if (property == CompressBlankLinesProperty || property == CompressLinesWithoutAlphanumericProperty) {
+			InvalidateWrapLayout();
+			_surface.InvalidateMeasure();
+			_surface.InvalidateVisual();
+			if (LineCount > 0)
+				EnsureCaretVisible();
 		}
 	}
 
@@ -1278,8 +1440,11 @@ public sealed class CodeView : UserControl
 		_activeMatchRects.Clear();
 		_desiredVisColumn = -1;
 		_dragMode = DragMode.None;
+		StopAutoScroll();
 		_pendingScroll = null;
 		_braceMatcher = null;
+		_blockStructurePairs = null;
+		InvalidateReferenceHighlights();
 		HideSymbolTooltip();
 		InvalidateWrapLayout();
 
@@ -1397,6 +1562,7 @@ public sealed class CodeView : UserControl
 	{
 		ThemeManager.Changed -= OnThemeChanged;
 		_dragMode = DragMode.None;
+		StopAutoScroll();
 		_hoverTimer.Stop();
 		_pendingHover = null;
 		_glyphHoverTimer?.Stop();
@@ -1436,6 +1602,10 @@ public sealed class CodeView : UserControl
 		_accentPen = new ImmutablePen(Brush(p.Accent), 1);
 		_braceMatchBrush = new ImmutableSolidColorBrush(p.Accent, 0.42);
 		_braceMatchPen = new ImmutablePen(Brush(p.Accent), 1);
+		_indentGuidePen = new ImmutablePen(new ImmutableSolidColorBrush(p.BorderLight, 0.55), 1);
+		_blockStructurePen = new ImmutablePen(new ImmutableSolidColorBrush(p.TextMuted, 0.45), 1);
+		_referenceHighlightBrush = new ImmutableSolidColorBrush(p.Accent, 0.22);
+		_relatedKeywordBrush = new ImmutableSolidColorBrush(p.Warning, 0.24);
 		_tooltipBackgroundBrush = Brush(p.PanelAltBackground);
 		_tooltipBorderBrush = Brush(p.Border);
 		_tooltipPrimaryBrush = Brush(p.TextPrimary);
@@ -1484,6 +1654,8 @@ public sealed class CodeView : UserControl
 			_tooltipTokenText.Foreground = _tooltipSecondaryBrush;
 		if (_tooltipDeclarationText is not null)
 			_tooltipDeclarationText.Foreground = _tooltipSecondaryBrush;
+		if (_tooltipDocumentationText is not null)
+			_tooltipDocumentationText.Foreground = _tooltipSecondaryBrush;
 		if (_tooltipHintText is not null)
 			_tooltipHintText.Foreground = _tooltipAccentBrush;
 		if (_glyphTooltipBorder is not null) {
@@ -1512,6 +1684,7 @@ public sealed class CodeView : UserControl
 		if (double.IsNaN(refHeight) || double.IsInfinity(refHeight) || refHeight <= 0)
 			refHeight = _fontSize * 1.2;
 		_lineHeight = Math.Max(Math.Round(_fontSize * 1.45), Math.Ceiling(refHeight + 2));
+		_referenceTextHeight = refHeight;
 		_textTopOffset = Math.Max(0, (_lineHeight - refHeight) / 2.0);
 
 		_textCache.Clear();
@@ -1571,22 +1744,103 @@ public sealed class CodeView : UserControl
 		if (!(width > 0) || double.IsNaN(width) || double.IsInfinity(width))
 			width = 800;
 		int lineCount = LineCount;
+		bool wrap = WordWrap;
+		double keyWidth = wrap ? width : 0;
 		if (_wrapLayout is not null &&
-			Math.Abs(_wrapLayout.LayoutWidth - width) < 0.5 &&
+			_wrapLayout.WordWrap == wrap &&
+			_wrapLayout.CompressBlankLines == CompressBlankLines &&
+			_wrapLayout.CompressLinesWithoutAlphanumeric == CompressLinesWithoutAlphanumeric &&
+			Math.Abs(_wrapLayout.LayoutWidth - keyWidth) < 0.5 &&
 			_wrapLayout.LineCount == lineCount) {
 			return _wrapLayout;
 		}
-		_wrapLayout = BuildWrapLayout(width);
+		_wrapLayout = BuildWrapLayout(wrap ? width : 0);
 		_focusVisualRowHint = -1;
 		return _wrapLayout;
 	}
+
+	private const double CompressedRowScale = 0.75;
+	private const double MaxCompressedLineLength = 150;
+
+	// Baseline dnSpy compresses blank / non-alphanumeric lines by scaling their height
+	// (LineCompressor SCALE = 0.75), never by removing the row: structural lines such as
+	// `{`, `}` or `);` stay visible.
+	private static bool IsCompressedLine(string text, bool compressBlankLines, bool compressLinesWithoutAlphanumeric)
+	{
+		if (text.Length > MaxCompressedLineLength)
+			return false;
+		if (compressLinesWithoutAlphanumeric) {
+			for (int i = 0; i < text.Length; i++) {
+				if (char.IsLetterOrDigit(text[i]))
+					return false;
+			}
+			return true;
+		}
+		if (compressBlankLines)
+			return string.IsNullOrWhiteSpace(text);
+		return false;
+	}
+
+	private double GetRowTop(WrapLayout layout, int rowIndex)
+	{
+		if (layout.RowTopScales.Length == 0)
+			return TopPadding + rowIndex * _lineHeight;
+		int clamped = Math.Clamp(rowIndex, 0, layout.Rows.Count);
+		return TopPadding + layout.RowTopScales[clamped] * _lineHeight;
+	}
+
+	private double GetRowTop(int rowIndex) => GetRowTop(EnsureWrapLayout(), rowIndex);
+
+	private double GetRowHeight(WrapLayout layout, int rowIndex)
+	{
+		if (rowIndex < 0 || rowIndex >= layout.Rows.Count)
+			return _lineHeight;
+		return layout.Rows[rowIndex].IsCompressed ? _lineHeight * CompressedRowScale : _lineHeight;
+	}
+
+	private double GetRowHeight(int rowIndex) => GetRowHeight(EnsureWrapLayout(), rowIndex);
+
+	private double GetRowHeight(WrapRow row) => row.IsCompressed ? _lineHeight * CompressedRowScale : _lineHeight;
+
+	private int GetRowAtY(double y)
+	{
+		var layout = EnsureWrapLayout();
+		if (layout.Rows.Count == 0)
+			return 0;
+		double scaleY = (y - TopPadding) / _lineHeight;
+		if (scaleY <= 0)
+			return 0;
+		var tops = layout.RowTopScales;
+		if (tops.Length == 0)
+			return Math.Clamp((int)Math.Floor(scaleY), 0, layout.Rows.Count - 1);
+		int lo = 0, hi = tops.Length - 1;
+		while (lo < hi) {
+			int mid = (lo + hi + 1) / 2;
+			if (tops[mid] <= scaleY)
+				lo = mid;
+			else
+				hi = mid - 1;
+		}
+		return Math.Clamp(lo, 0, layout.Rows.Count - 1);
+	}
+
+	private double GetTextTopOffset(WrapRow row) =>
+		row.IsCompressed
+			? Math.Max(0, (_lineHeight * CompressedRowScale - _referenceTextHeight) / 2.0)
+			: _textTopOffset;
 
 	private WrapLayout BuildWrapLayout(double width)
 	{
 		var lines = Document?.Lines;
 		int lineCount = lines?.Count ?? 0;
+		bool wrap = WordWrap;
+		bool compressBlankLines = CompressBlankLines;
+		bool compressLinesWithoutAlphanumeric = CompressLinesWithoutAlphanumeric;
 		var layout = new WrapLayout {
-			LayoutWidth = width,
+			LayoutWidth = wrap ? width : 0,
+			WordWrap = wrap,
+			CompressBlankLines = compressBlankLines,
+			CompressLinesWithoutAlphanumeric = compressLinesWithoutAlphanumeric,
 			LineCount = lineCount,
 			LineFirstRow = new int[lineCount],
 			LineRowCount = new int[lineCount],
@@ -1594,25 +1848,30 @@ public sealed class CodeView : UserControl
 		if (lineCount == 0)
 			return layout;
 
-		double available = width - _textStartX - TextRightPadding;
-		if (available < _charWidth)
-			available = Math.Max(_charWidth, width - _gutterWidth);
-		int maxCols = Math.Max(1, (int)Math.Floor(available / _charWidth));
+		int maxCols = 1;
+		if (wrap) {
+			double available = width - _textStartX - TextRightPadding;
+			if (available < _charWidth)
+				available = Math.Max(_charWidth, width - _gutterWidth);
+			maxCols = Math.Max(1, (int)Math.Floor(available / _charWidth));
+		}
 		layout.MaxCols = maxCols;
 
 		for (int lineIndex = 0; lineIndex < lineCount; lineIndex++) {
 			string text = lines![lineIndex] ?? string.Empty;
 			layout.LineFirstRow[lineIndex] = layout.Rows.Count;
+			bool isCompressed = IsCompressedLine(text, compressBlankLines, compressLinesWithoutAlphanumeric);
 			int len = text.Length;
-			if (len == 0) {
+			if (len == 0 || !wrap) {
 				layout.Rows.Add(new WrapRow {
 					Line = lineIndex,
 					StartCol = 0,
-					EndCol = 0,
+					EndCol = len,
 					StartVis = 0,
-					EndVis = 0,
+					EndVis = AdvanceVisualColumns(text, 0, len, 0),
 					Indent = 0,
 					IsFirst = true,
+					IsCompressed = isCompressed,
 				});
 				layout.LineRowCount[lineIndex] = 1;
 				continue;
@@ -1662,6 +1921,7 @@ public sealed class CodeView : UserControl
 					EndVis = endVis,
 					Indent = rowIndent,
 					IsFirst = first,
+					IsCompressed = isCompressed,
 				});
 				startCol = endCol;
 				startVis = endVis;
@@ -1669,6 +1929,10 @@ public sealed class CodeView : UserControl
 			}
 			layout.LineRowCount[lineIndex] = rowCount;
 		}
+		var tops = new double[layout.Rows.Count + 1];
+		for (int i = 0; i < layout.Rows.Count; i++)
+			tops[i + 1] = tops[i] + (layout.Rows[i].IsCompressed ? CompressedRowScale : 1.0);
+		layout.RowTopScales = tops;
 		return layout;
 	}
 
@@ -1677,22 +1941,23 @@ public sealed class CodeView : UserControl
 		if (LineCount <= 0)
 			return 0;
 		lineIndex = Math.Clamp(lineIndex, 0, LineCount - 1);
-		if (!WordWrap)
-			return lineIndex;
 		var layout = EnsureWrapLayout();
-		return lineIndex < layout.LineFirstRow.Length ? layout.LineFirstRow[lineIndex] : 0;
+		if (layout.Rows.Count == 0)
+			return 0;
+		int row = lineIndex < layout.LineFirstRow.Length ? layout.LineFirstRow[lineIndex] : 0;
+		return Math.Clamp(row, 0, layout.Rows.Count - 1);
 	}
 
 	private int GetRowOfPosition(int line, int col, bool preferNextAtBoundary)
 	{
-		if (!WordWrap)
-			return Math.Clamp(line, 0, Math.Max(0, LineCount - 1));
 		var layout = EnsureWrapLayout();
 		if (layout.Rows.Count == 0)
 			return 0;
 		line = Math.Clamp(line, 0, Math.Max(0, layout.LineCount - 1));
-		int first = layout.LineFirstRow[line];
 		int count = layout.LineRowCount[line];
+		if (count <= 0)
+			return Math.Clamp(layout.LineFirstRow[line], 0, layout.Rows.Count - 1);
+		int first = layout.LineFirstRow[line];
 		if (count <= 1)
 			return first;
 		int lo = first;
@@ -1719,8 +1984,6 @@ public sealed class CodeView : UserControl
 	{
 		if (LineCount <= 0)
 			return 0;
-		if (!WordWrap)
-			return Math.Clamp(_focusLine, 0, LineCount - 1);
 		var layout = EnsureWrapLayout();
 		var rows = layout.Rows;
 		if (rows.Count == 0)
@@ -1755,21 +2018,14 @@ public sealed class CodeView : UserControl
 		return Math.Clamp(col, row.StartCol, row.EndCol);
 	}
 
-	private int RowAtY(double y)
-	{
-		int rowCount = WordWrap ? EnsureWrapLayout().Rows.Count : LineCount;
-		if (rowCount <= 0)
-			return 0;
-		int row = (int)Math.Floor((y - TopPadding) / _lineHeight);
-		return Math.Clamp(row, 0, rowCount - 1);
-	}
+	private int RowAtY(double y) => GetRowAtY(y);
 
 	private void EnsureWrapLayoutForMeasure(double width)
 	{
-		if (!WordWrap)
-			return;
-		if (width > 0 && !double.IsNaN(width) && !double.IsInfinity(width))
+		if (WordWrap && width > 0 && !double.IsNaN(width) && !double.IsInfinity(width))
 			EnsureWrapLayout(width);
+		else
+			EnsureWrapLayout(0);
 	}
 
 	private BraceMatcher GetBraceMatcher()
@@ -1804,7 +2060,12 @@ public sealed class CodeView : UserControl
 		return _textStartX + _maxVisualColumns * _charWidth + TextRightPadding;
 	}
 
-	private double ComputeContentHeight() => TopPadding + VisualRowCount * _lineHeight + BottomPadding;
+	private double ComputeContentHeight()
+	{
+		var layout = EnsureWrapLayout();
+		double totalScale = layout.RowTopScales.Length > 0 ? layout.RowTopScales[^1] : layout.Rows.Count;
+		return TopPadding + totalScale * _lineHeight + BottomPadding;
+	}
 
 	// ---------------------------------------------------------------------
 	// Search match indexing
@@ -2045,67 +2306,155 @@ public sealed class CodeView : UserControl
 		SetFocusInternal(line, col, clearSelection: !extend, ensureVisible: true);
 	}
 
+	private void MoveHorizontalWord(int direction, bool extend)
+	{
+		var doc = Document;
+		if (doc is null || doc.Lines.Count == 0)
+			return;
+		if (!extend && HasSelection) {
+			GetSelectionNormalized(out int sl, out int sc, out int el, out int ec);
+			if (direction < 0)
+				SetFocusInternal(sl, sc, clearSelection: true, ensureVisible: true);
+			else
+				SetFocusInternal(el, ec, clearSelection: true, ensureVisible: true);
+			return;
+		}
+		int line = Math.Clamp(_focusLine, 0, doc.Lines.Count - 1);
+		int col = Math.Clamp(_focusColumn, 0, GetLineLength(line));
+		if (direction > 0) {
+			string text = GetLineText(line);
+			if (col < text.Length && !char.IsWhiteSpace(text[col])) {
+				if (IsIdentifierChar(text[col])) {
+					while (col < text.Length && IsIdentifierChar(text[col]))
+						col++;
+				}
+				else {
+					while (col < text.Length && !char.IsWhiteSpace(text[col]) && !IsIdentifierChar(text[col]))
+						col++;
+				}
+			}
+			else {
+				// Skip whitespace (including line breaks) to the next token, then to its end.
+				while (true) {
+					text = GetLineText(line);
+					if (col < text.Length) {
+						if (char.IsWhiteSpace(text[col])) {
+							col++;
+							continue;
+						}
+						break;
+					}
+					if (line >= doc.Lines.Count - 1)
+						break;
+					line++;
+					col = 0;
+				}
+				text = GetLineText(line);
+				if (col < text.Length) {
+					if (IsIdentifierChar(text[col])) {
+						while (col < text.Length && IsIdentifierChar(text[col]))
+							col++;
+					}
+					else {
+						while (col < text.Length && !char.IsWhiteSpace(text[col]) && !IsIdentifierChar(text[col]))
+							col++;
+					}
+				}
+			}
+		}
+		else {
+			string text = GetLineText(line);
+			if (col > 0 && !char.IsWhiteSpace(text[col - 1])) {
+				if (IsIdentifierChar(text[col - 1])) {
+					while (col > 0 && IsIdentifierChar(text[col - 1]))
+						col--;
+				}
+				else {
+					while (col > 0 && !char.IsWhiteSpace(text[col - 1]) && !IsIdentifierChar(text[col - 1]))
+						col--;
+				}
+			}
+			else {
+				// Skip whitespace (including line breaks) to the previous token, then to its start.
+				while (true) {
+					if (col > 0) {
+						if (char.IsWhiteSpace(text[col - 1])) {
+							col--;
+							continue;
+						}
+						break;
+					}
+					if (line <= 0)
+						break;
+					line--;
+					col = GetLineLength(line);
+					text = GetLineText(line);
+				}
+				if (col > 0) {
+					if (IsIdentifierChar(text[col - 1])) {
+						while (col > 0 && IsIdentifierChar(text[col - 1]))
+							col--;
+					}
+					else {
+						while (col > 0 && !char.IsWhiteSpace(text[col - 1]) && !IsIdentifierChar(text[col - 1]))
+							col--;
+					}
+				}
+			}
+		}
+		if (line == _focusLine && col == _focusColumn && extend) {
+			_surface.InvalidateVisual();
+			return;
+		}
+		SetFocusInternal(line, col, clearSelection: !extend, ensureVisible: true);
+	}
+
 	private void MoveVertical(int delta, bool extend)
 	{
 		var doc = Document;
 		int lineCount = doc?.Lines.Count ?? 0;
 		if (doc is null || lineCount == 0)
 			return;
-		if (WordWrap) {
-			var layout = EnsureWrapLayout();
-			var rows = layout.Rows;
-			if (rows.Count == 0)
-				return;
-			int currentRowIndex = GetFocusRowIndex();
-			int currentLine = Math.Clamp(_focusLine, 0, lineCount - 1);
-			int desired = _desiredVisColumn;
-			if (desired < 0) {
-				var currentRow = rows[Math.Clamp(currentRowIndex, 0, rows.Count - 1)];
-				int vis = VisualColumnOf(GetLineText(currentLine), _focusColumn);
-				desired = (int)Math.Round((double)(currentRow.Indent + (vis - currentRow.StartVis)));
+		var layout = EnsureWrapLayout();
+		var rows = layout.Rows;
+		if (rows.Count == 0)
+			return;
+		int currentRowIndex = GetFocusRowIndex();
+		int currentLine = Math.Clamp(_focusLine, 0, lineCount - 1);
+		int currentColumn = Math.Clamp(_focusColumn, 0, GetLineLength(currentLine));
+		int desired = _desiredVisColumn;
+		if (desired < 0) {
+			var currentRow = rows[Math.Clamp(currentRowIndex, 0, rows.Count - 1)];
+			if (currentRow.Line != currentLine) {
+				currentLine = currentRow.Line;
+				currentColumn = currentRow.StartCol;
 			}
-			int targetRowIndex = Math.Clamp(currentRowIndex + delta, 0, rows.Count - 1);
-			if (targetRowIndex == currentRowIndex && !extend) {
-				_desiredVisColumn = desired;
-				return;
-			}
-			var targetRow = rows[targetRowIndex];
-			int newCol = ColumnFromRowVisualOffset(targetRow, desired);
-			SetFocusInternal(targetRow.Line, newCol, clearSelection: !extend, ensureVisible: true, visualRowHint: targetRowIndex);
+			int vis = VisualColumnOf(GetLineText(currentLine), currentColumn);
+			desired = (int)Math.Round((double)(currentRow.Indent + (vis - currentRow.StartVis)));
+		}
+		int targetRowIndex = Math.Clamp(currentRowIndex + delta, 0, rows.Count - 1);
+		if (targetRowIndex == currentRowIndex && !extend) {
 			_desiredVisColumn = desired;
 			return;
 		}
-		int currentLineIndex = Math.Clamp(_focusLine, 0, lineCount - 1);
-		int desiredX = _desiredVisColumn;
-		if (desiredX < 0)
-			desiredX = VisualColumnOf(GetLineText(currentLineIndex), _focusColumn);
-		int newLine = Math.Clamp(currentLineIndex + delta, 0, lineCount - 1);
-		if (newLine == currentLineIndex && !extend) {
-			_desiredVisColumn = desiredX;
-			return;
-		}
-		int newColUnwrapped = ColumnFromVisualColumn(GetLineText(newLine), desiredX);
-		SetFocusInternal(newLine, newColUnwrapped, clearSelection: !extend, ensureVisible: true);
-		_desiredVisColumn = desiredX;
+		var targetRow = rows[targetRowIndex];
+		int newCol = ColumnFromRowVisualOffset(targetRow, desired);
+		SetFocusInternal(targetRow.Line, newCol, clearSelection: !extend, ensureVisible: true, visualRowHint: targetRowIndex);
+		_desiredVisColumn = desired;
 	}
 
 	private void MoveToLineBoundary(bool end, bool extend)
 	{
 		if (LineCount <= 0)
 			return;
-		if (WordWrap) {
-			var layout = EnsureWrapLayout();
-			var rows = layout.Rows;
-			if (rows.Count == 0)
-				return;
-			int rowIndex = GetFocusRowIndex();
-			var row = rows[Math.Clamp(rowIndex, 0, rows.Count - 1)];
-			int colBoundary = end ? row.EndCol : row.StartCol;
-			SetFocusInternal(row.Line, colBoundary, clearSelection: !extend, ensureVisible: true, visualRowHint: rowIndex);
+		var layout = EnsureWrapLayout();
+		var rows = layout.Rows;
+		if (rows.Count == 0)
 			return;
-		}
-		int col = end ? GetLineLength(_focusLine) : 0;
-		SetFocusInternal(_focusLine, col, clearSelection: !extend, ensureVisible: true);
+		int rowIndex = GetFocusRowIndex();
+		var row = rows[Math.Clamp(rowIndex, 0, rows.Count - 1)];
+		int colBoundary = end ? row.EndCol : row.StartCol;
+		SetFocusInternal(row.Line, colBoundary, clearSelection: !extend, ensureVisible: true, visualRowHint: rowIndex);
 	}
 
 	private void MoveToDocumentBoundary(bool end, bool extend)
@@ -2148,27 +2497,21 @@ public sealed class CodeView : UserControl
 			return;
 		double lineTop;
 		double lineBottom;
-		if (WordWrap) {
-			var layout = EnsureWrapLayout();
-			if (layout.Rows.Count == 0)
-				return;
-			line = Math.Clamp(line, 0, Math.Max(0, LineCount - 1));
-			int rowIndex = column is { } c
-				? GetRowOfPosition(line, c, preferNextAtBoundary: true)
-				: FirstRowOfLine(line);
-			rowIndex = Math.Clamp(rowIndex, 0, layout.Rows.Count - 1);
-			lineTop = TopPadding + rowIndex * _lineHeight;
-			lineBottom = lineTop + _lineHeight;
-		}
-		else {
-			lineTop = TopPadding + line * _lineHeight;
-			lineBottom = lineTop + _lineHeight;
-		}
+		var layout = EnsureWrapLayout();
+		if (layout.Rows.Count == 0)
+			return;
+		line = Math.Clamp(line, 0, Math.Max(0, LineCount - 1));
+		int rowIndex = column is { } c
+			? GetRowOfPosition(line, c, preferNextAtBoundary: true)
+			: FirstRowOfLine(line);
+		rowIndex = Math.Clamp(rowIndex, 0, layout.Rows.Count - 1);
+		lineTop = GetRowTop(layout, rowIndex);
+		lineBottom = lineTop + GetRowHeight(layout, rowIndex);
 		var offset = _scrollViewer.Offset;
 		double maxY = Math.Max(0, ComputeContentHeight() - vh);
 		double targetY;
 		if (center)
-			targetY = lineTop + _lineHeight / 2 - vh / 2;
+			targetY = lineTop + GetRowHeight(layout, rowIndex) / 2 - vh / 2;
 		else if (lineTop < offset.Y)
 			targetY = lineTop;
 		else if (lineBottom > offset.Y + vh)
@@ -2200,64 +2543,46 @@ public sealed class CodeView : UserControl
 		if (vh <= 0 || vw <= 0)
 			return;
 		int line = Math.Clamp(_focusLine, 0, lineCount - 1);
-		if (WordWrap) {
-			var layout = EnsureWrapLayout();
-			if (layout.Rows.Count == 0)
-				return;
-			int rowIndex = Math.Clamp(GetFocusRowIndex(), 0, layout.Rows.Count - 1);
-			double rowTop = TopPadding + rowIndex * _lineHeight;
-			double rowBottom = rowTop + _lineHeight;
-			var curOffset = _scrollViewer.Offset;
-			double newY = curOffset.Y;
-			if (rowTop < curOffset.Y)
-				newY = rowTop;
-			else if (rowBottom > curOffset.Y + vh)
-				newY = rowBottom - vh;
-			newY = Math.Clamp(newY, 0, Math.Max(0, ComputeContentHeight() - vh));
-			double extentHeight = _scrollViewer.Extent.Height;
-			double currentMaxY = extentHeight > 0 ? Math.Max(0, extentHeight - vh) : 0;
-			if (newY > currentMaxY + 0.5) {
-				_pendingScroll = (_focusLine, _focusColumn, false);
-				newY = currentMaxY;
-			}
-			if (Math.Abs(newY - curOffset.Y) > 0.01 || curOffset.X != 0)
-				_scrollViewer.Offset = new Vector(0, newY);
+		var layout = EnsureWrapLayout();
+		if (layout.Rows.Count == 0)
 			return;
-		}
-		double lineTop = TopPadding + line * _lineHeight;
-		double lineBottom = lineTop + _lineHeight;
+		int rowIndex = Math.Clamp(GetFocusRowIndex(), 0, layout.Rows.Count - 1);
+		double rowTop = GetRowTop(layout, rowIndex);
+		double rowBottom = rowTop + GetRowHeight(layout, rowIndex);
 		var offset = _scrollViewer.Offset;
-		double newYUnwrapped = offset.Y;
-		if (lineTop < offset.Y)
-			newYUnwrapped = lineTop;
-		else if (lineBottom > offset.Y + vh)
-			newYUnwrapped = lineBottom - vh;
-		newYUnwrapped = Math.Clamp(newYUnwrapped, 0, Math.Max(0, ComputeContentHeight() - vh));
-		double currentExtent = _scrollViewer.Extent.Height;
-		double currentMaxScrollY = currentExtent > 0 ? Math.Max(0, currentExtent - vh) : 0;
-		if (newYUnwrapped > currentMaxScrollY + 0.5) {
+		double newY = offset.Y;
+		if (rowTop < offset.Y)
+			newY = rowTop;
+		else if (rowBottom > offset.Y + vh)
+			newY = rowBottom - vh;
+		newY = Math.Clamp(newY, 0, Math.Max(0, ComputeContentHeight() - vh));
+		double extentHeight = _scrollViewer.Extent.Height;
+		double currentMaxY = extentHeight > 0 ? Math.Max(0, extentHeight - vh) : 0;
+		if (newY > currentMaxY + 0.5) {
 			// Content is taller than the last measured extent; finish scrolling after layout.
 			_pendingScroll = (line, _focusColumn, false);
-			newYUnwrapped = currentMaxScrollY;
+			newY = currentMaxY;
 		}
 
-		string text = GetLineText(line);
-		int visCol = VisualColumnOf(text, _focusColumn);
-		double caretX = _textStartX + visCol * _charWidth;
-		double screenX = caretX - offset.X;
-		double minScreenX = _gutterWidth + TextLeftPadding * 0.5;
-		double maxScreenX = vw - _charWidth - 12;
-		double newX = offset.X;
-		if (maxScreenX < minScreenX)
-			maxScreenX = minScreenX;
-		if (screenX < minScreenX)
-			newX = caretX - minScreenX;
-		else if (screenX > maxScreenX)
-			newX = caretX - maxScreenX;
-		newX = Math.Clamp(newX, 0, Math.Max(0, ComputeContentWidth() - vw));
+		double newX = WordWrap ? 0 : offset.X;
+		if (!WordWrap) {
+			string text = GetLineText(line);
+			int visCol = VisualColumnOf(text, _focusColumn);
+			double caretX = _textStartX + visCol * _charWidth;
+			double screenX = caretX - offset.X;
+			double minScreenX = _gutterWidth + TextLeftPadding * 0.5;
+			double maxScreenX = vw - _charWidth - 12;
+			if (maxScreenX < minScreenX)
+				maxScreenX = minScreenX;
+			if (screenX < minScreenX)
+				newX = caretX - minScreenX;
+			else if (screenX > maxScreenX)
+				newX = caretX - maxScreenX;
+			newX = Math.Clamp(newX, 0, Math.Max(0, ComputeContentWidth() - vw));
+		}
 
-		if (Math.Abs(newX - offset.X) > 0.01 || Math.Abs(newYUnwrapped - offset.Y) > 0.01)
-			_scrollViewer.Offset = new Vector(newX, newYUnwrapped);
+		if (Math.Abs(newX - offset.X) > 0.01 || Math.Abs(newY - offset.Y) > 0.01)
+			_scrollViewer.Offset = new Vector(newX, newY);
 	}
 
 	private void OnScrollViewerScrollChanged(object? sender, ScrollChangedEventArgs e)
@@ -2266,8 +2591,14 @@ public sealed class CodeView : UserControl
 		OnViewportSizeChanged();
 		if (_pendingScroll is { } pending) {
 			_pendingScroll = null;
+			_pendingVerticalOffset = -1;
 			if (EffectiveViewportHeight() > 0)
 				ApplyScrollToLine(pending.Line, pending.Column, pending.Center);
+		}
+		else if (_pendingVerticalOffset >= 0 && _scrollViewer.Extent.Height > 0 && EffectiveViewportHeight() > 0) {
+			double target = Math.Clamp(_pendingVerticalOffset, 0, Math.Max(0, _scrollViewer.Extent.Height - _scrollViewer.Viewport.Height));
+			_pendingVerticalOffset = -1;
+			_scrollViewer.Offset = new Vector(_scrollViewer.Offset.X, target);
 		}
 		if (_activeTooltip is not null || _pendingHover is not null)
 			HideSymbolTooltip();
@@ -2342,10 +2673,16 @@ public sealed class CodeView : UserControl
 		bool ctrl = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
 		switch (e.Key) {
 			case Key.Left:
-				MoveHorizontal(-1, shift);
+				if (ctrl)
+					MoveHorizontalWord(-1, shift);
+				else
+					MoveHorizontal(-1, shift);
 				return true;
 			case Key.Right:
-				MoveHorizontal(1, shift);
+				if (ctrl)
+					MoveHorizontalWord(1, shift);
+				else
+					MoveHorizontal(1, shift);
 				return true;
 			case Key.Up:
 				MoveVertical(-1, shift);
@@ -2443,9 +2780,20 @@ public sealed class CodeView : UserControl
 
 	private void CopySelectionToClipboard()
 	{
-		string text = GetSelectedText();
+		string text = GetCopyText();
 		if (string.IsNullOrEmpty(text))
 			return;
+		if (ClipboardWriter is { } writer) {
+			try {
+				var writerTask = writer(text);
+				if (writerTask is not null)
+					_ = ObserveClipboardAsync(writerTask);
+			}
+			catch {
+				// Clipboard writer failures are ignored, matching the real clipboard path.
+			}
+			return;
+		}
 		var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
 		if (clipboard is null)
 			return;
@@ -2484,15 +2832,11 @@ public sealed class CodeView : UserControl
 		int lineCount = LineCount;
 		if (lineCount <= 0)
 			return false;
-		if (WordWrap) {
-			var layout = EnsureWrapLayout();
-			if (layout.Rows.Count == 0)
-				return false;
-			int row = Math.Clamp((int)Math.Floor((p.Y - TopPadding) / _lineHeight), 0, layout.Rows.Count - 1);
-			line = layout.Rows[row].Line;
-			return true;
-		}
-		line = Math.Clamp((int)Math.Floor((p.Y - TopPadding) / _lineHeight), 0, lineCount - 1);
+		var layout = EnsureWrapLayout();
+		if (layout.Rows.Count == 0)
+			return false;
+		int row = GetRowAtY(p.Y);
+		line = layout.Rows[row].Line;
 		return true;
 	}
 
@@ -2507,15 +2851,11 @@ public sealed class CodeView : UserControl
 		int lineCount = LineCount;
 		if (lineCount <= 0)
 			return false;
-		if (WordWrap) {
-			var layout = EnsureWrapLayout();
-			if (layout.Rows.Count == 0)
-				return false;
-			int row = Math.Clamp((int)Math.Floor((p.Y - TopPadding) / _lineHeight), 0, layout.Rows.Count - 1);
-			line = layout.Rows[row].Line;
-			return true;
-		}
-		line = Math.Clamp((int)Math.Floor((p.Y - TopPadding) / _lineHeight), 0, lineCount - 1);
+		var layout = EnsureWrapLayout();
+		if (layout.Rows.Count == 0)
+			return false;
+		int row = GetRowAtY(p.Y);
+		line = layout.Rows[row].Line;
 		return true;
 	}
 
@@ -2524,14 +2864,11 @@ public sealed class CodeView : UserControl
 		int lineCount = LineCount;
 		if (lineCount <= 0)
 			return 0;
-		if (WordWrap) {
-			var layout = EnsureWrapLayout();
-			if (layout.Rows.Count == 0)
-				return 0;
-			int row = Math.Clamp((int)Math.Floor((p.Y - TopPadding) / _lineHeight), 0, layout.Rows.Count - 1);
-			return layout.Rows[row].Line;
-		}
-		return Math.Clamp((int)Math.Floor((p.Y - TopPadding) / _lineHeight), 0, lineCount - 1);
+		var layout = EnsureWrapLayout();
+		if (layout.Rows.Count == 0)
+			return 0;
+		int row = GetRowAtY(p.Y);
+		return layout.Rows[row].Line;
 	}
 
 	private (int Line, int Column) HitTestText(Point p) => HitTestText(p, out _);
@@ -2542,22 +2879,15 @@ public sealed class CodeView : UserControl
 		int lineCount = LineCount;
 		if (lineCount <= 0)
 			return (0, 0);
-		if (!WordWrap) {
-			int line = Math.Clamp((int)Math.Floor((p.Y - TopPadding) / _lineHeight), 0, lineCount - 1);
-			visualRow = line;
-			double visCol = (p.X - _textStartX) / _charWidth;
-			if (double.IsNaN(visCol) || visCol <= 0)
-				return (line, 0);
-			string lineText = GetLineText(line);
-			return (line, ColumnFromVisualColumn(lineText, visCol));
-		}
 		var layout = EnsureWrapLayout();
 		if (layout.Rows.Count == 0)
 			return (0, 0);
-		int hitRow = Math.Clamp((int)Math.Floor((p.Y - TopPadding) / _lineHeight), 0, layout.Rows.Count - 1);
+		int hitRow = GetRowAtY(p.Y);
 		visualRow = hitRow;
 		var row = layout.Rows[hitRow];
 		double offset = (p.X - _textStartX) / _charWidth;
+		if (double.IsNaN(offset))
+			offset = 0;
 		int col = ColumnFromRowVisualOffset(row, offset);
 		return (row.Line, col);
 	}
@@ -2683,7 +3013,7 @@ public sealed class CodeView : UserControl
 	{
 		if (_tooltipPopup is null || _tooltipHeaderText is null || _tooltipKindText is null ||
 			_tooltipFullNameText is null || _tooltipTokenText is null ||
-			_tooltipDeclarationText is null || _tooltipHintText is null)
+			_tooltipDeclarationText is null || _tooltipDocumentationText is null || _tooltipHintText is null)
 			return;
 		_activeTooltip = info;
 		_tooltipHeaderText.Text = info.Header;
@@ -2705,6 +3035,9 @@ public sealed class CodeView : UserControl
 				: $"Line {info.DeclarationLine}: {info.DeclarationText}")
 			: string.Empty;
 		_tooltipDeclarationText.IsVisible = hasDeclaration;
+		bool hasDocumentation = !string.IsNullOrWhiteSpace(info.Documentation);
+		_tooltipDocumentationText.Text = hasDocumentation ? info.Documentation : string.Empty;
+		_tooltipDocumentationText.IsVisible = hasDocumentation;
 		_tooltipHintText.Text = info.Hint;
 		_tooltipHintText.IsVisible = !string.IsNullOrEmpty(info.Hint);
 		_tooltipPopup.PlacementTarget = _surface;
@@ -2854,12 +3187,104 @@ public sealed class CodeView : UserControl
 			EndDrag(e.Pointer);
 			return;
 		}
-		int lineCount = LineCount;
-		if (lineCount <= 0)
+		if (LineCount <= 0)
 			return;
-		var p = e.GetPosition(_surface);
+		var viewportPoint = e.GetPosition(_scrollViewer);
+		_autoScrollViewportPoint = viewportPoint;
+		_autoScrollPointValid = true;
+		if (IsPointerOutsideViewport(viewportPoint)) {
+			StartAutoScroll();
+			AutoScrollStep();
+		}
+		else {
+			StopAutoScroll();
+			UpdateDragSelectionAt(e.GetPosition(_surface), ensureVisible: true);
+		}
+		e.Handled = true;
+	}
+
+	private bool IsPointerOutsideViewport(Point viewportPoint)
+	{
+		double vw = EffectiveViewportWidth();
+		double vh = EffectiveViewportHeight();
+		if (vw <= 0)
+			vw = _scrollViewer.Bounds.Width;
+		if (vh <= 0)
+			vh = _scrollViewer.Bounds.Height;
+		if (viewportPoint.Y < 0 || (vh > 0 && viewportPoint.Y > vh))
+			return true;
+		if (!WordWrap && (viewportPoint.X < 0 || (vw > 0 && viewportPoint.X > vw)))
+			return true;
+		return false;
+	}
+
+	private void StartAutoScroll()
+	{
+		if (!_autoScrollTimer.IsEnabled)
+			_autoScrollTimer.Start();
+	}
+
+	private void StopAutoScroll()
+	{
+		_autoScrollTimer?.Stop();
+		_autoScrollPointValid = false;
+	}
+
+	private void OnAutoScrollTimerTick(object? sender, EventArgs e)
+	{
+		if (_dragMode == DragMode.None || !_autoScrollPointValid) {
+			StopAutoScroll();
+			return;
+		}
+		if (!AutoScrollStep())
+			StopAutoScroll();
+	}
+
+	private bool AutoScrollStep()
+	{
+		if (_dragMode == DragMode.None || !_autoScrollPointValid || LineCount <= 0)
+			return false;
+		double vw = EffectiveViewportWidth();
+		double vh = EffectiveViewportHeight();
+		if (vw <= 0)
+			vw = _scrollViewer.Bounds.Width;
+		if (vh <= 0)
+			vh = _scrollViewer.Bounds.Height;
+		var vp = _autoScrollViewportPoint;
+		var offset = _scrollViewer.Offset;
+		double newX = offset.X;
+		double newY = offset.Y;
+		if (vp.Y < 0)
+			newY = offset.Y - AutoScrollSpeed(-vp.Y);
+		else if (vh > 0 && vp.Y > vh)
+			newY = offset.Y + AutoScrollSpeed(vp.Y - vh);
+		if (!WordWrap) {
+			if (vp.X < 0)
+				newX = offset.X - AutoScrollSpeed(-vp.X);
+			else if (vw > 0 && vp.X > vw)
+				newX = offset.X + AutoScrollSpeed(vp.X - vw);
+		}
+		double maxY = Math.Max(0, ComputeContentHeight() - Math.Max(0, vh));
+		double maxX = WordWrap ? 0 : Math.Max(0, ComputeContentWidth() - Math.Max(0, vw));
+		newY = Math.Clamp(newY, 0, maxY);
+		newX = Math.Clamp(newX, 0, maxX);
+		bool changed = Math.Abs(newX - offset.X) > 0.01 || Math.Abs(newY - offset.Y) > 0.01;
+		if (changed)
+			_scrollViewer.Offset = new Vector(newX, newY);
+		var current = _scrollViewer.Offset;
+		var surfacePoint = new Point(vp.X + current.X, vp.Y + current.Y);
+		UpdateDragSelectionAt(surfacePoint, ensureVisible: false);
+		return changed;
+	}
+
+	private static double AutoScrollSpeed(double distanceOutside) => distanceOutside <= 0 ? 0 : Math.Clamp(distanceOutside * 0.75, 16, 140);
+
+	private void UpdateDragSelectionAt(Point surfacePoint, bool ensureVisible)
+	{
+		if (LineCount <= 0)
+			return;
 		if (_dragMode == DragMode.Gutter) {
-			int line = HitTestLine(p);
+			int line = HitTestLine(surfacePoint);
 			if (line >= _gutterAnchorLine) {
 				_anchorLine = _gutterAnchorLine;
 				_anchorColumn = 0;
@@ -2875,14 +3300,14 @@ public sealed class CodeView : UserControl
 			_desiredVisColumn = -1;
 			_focusVisualRowHint = -1;
 			SyncCaretProperties();
-			EnsureCaretVisible();
+			if (ensureVisible)
+				EnsureCaretVisible();
 			_surface.InvalidateVisual();
 		}
 		else {
-			var hit = HitTestText(p, out int hitRow);
-			SetFocusInternal(hit.Line, hit.Column, clearSelection: false, ensureVisible: true, visualRowHint: hitRow);
+			var hit = HitTestText(surfacePoint, out int hitRow);
+			SetFocusInternal(hit.Line, hit.Column, clearSelection: false, ensureVisible: ensureVisible, visualRowHint: hitRow);
 		}
-		e.Handled = true;
 	}
 
 	private void OnSurfacePointerReleased(object? sender, PointerReleasedEventArgs e)
@@ -2896,11 +3321,13 @@ public sealed class CodeView : UserControl
 	private void OnSurfacePointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
 	{
 		_dragMode = DragMode.None;
+		StopAutoScroll();
 	}
 
 	private void EndDrag(IPointer pointer)
 	{
 		_dragMode = DragMode.None;
+		StopAutoScroll();
 		pointer.Capture(null);
 	}
 
@@ -2928,6 +3355,8 @@ public sealed class CodeView : UserControl
 			CodeGlyphKind.AdvancedBreakpointError => "AdvancedBreakpointError",
 			CodeGlyphKind.TracepointWarning => "TracepointWarning",
 			CodeGlyphKind.TracepointError => "TracepointError",
+			CodeGlyphKind.BookmarkEnabled => "Bookmark",
+			CodeGlyphKind.BookmarkDisabled => "BookmarkDisabled",
 			_ => "BreakpointEnabled",
 		};
 		IImage? image = IconProvider.Get(hint);
@@ -2955,27 +3384,41 @@ public sealed class CodeView : UserControl
 	private void DrawLineGlyphs(DrawingContext context, int lineIndex, double gutterLeft, double lineTop, IReadOnlyList<CodeGlyphMarker>? markers)
 	{
 		int line1Based = lineIndex + 1;
+		int lineMarkerCount = 0;
+		int lineMarkerIndex = 0;
 		if (markers is not null)
 		{
+			for (int i = 0; i < markers.Count; i++)
+			{
+				if (markers[i].Line == line1Based)
+					lineMarkerCount++;
+			}
 			for (int i = 0; i < markers.Count; i++)
 			{
 				var marker = markers[i];
 				if (marker.Line != line1Based)
 					continue;
 				var image = GetGlyphImage(marker.Kind);
-				DrawGlyphIcon(context, image, marker.Kind, gutterLeft, lineTop);
+				double availableWidth = Math.Max(4, _glyphMarginWidth);
+				double centerX = lineMarkerCount <= 1
+					? gutterLeft + availableWidth / 2
+					: gutterLeft + availableWidth * (lineMarkerIndex + 0.5) / lineMarkerCount;
+				double scale = lineMarkerCount <= 1 ? 1.0 : 0.78;
+				DrawGlyphIcon(context, image, marker.Kind, gutterLeft, lineTop, centerX, scale);
+				lineMarkerIndex++;
 			}
 		}
 		if (lineIndex == GetCurrentStatementLineIndex())
 			DrawGlyphIcon(context, GetCurrentStatementImage(), null, gutterLeft, lineTop);
 	}
 
-	private void DrawGlyphIcon(DrawingContext context, IImage? image, CodeGlyphKind? kind, double gutterLeft, double lineTop)
+	private void DrawGlyphIcon(DrawingContext context, IImage? image, CodeGlyphKind? kind, double gutterLeft, double lineTop, double? centerXOverride = null, double scale = 1.0)
 	{
 		double availableWidth = Math.Max(4, _glyphMarginWidth);
 		double availableHeight = Math.Max(4, _lineHeight);
-		double size = Math.Min(18, Math.Max(8, Math.Min(availableHeight - 2, availableWidth - 4)));
-		double x = gutterLeft + (availableWidth - size) / 2;
+		double size = Math.Min(18, Math.Max(8, Math.Min(availableHeight - 2, availableWidth - 4))) * scale;
+		double centerX = centerXOverride ?? gutterLeft + availableWidth / 2;
+		double x = centerX - size / 2;
 		double y = lineTop + (availableHeight - size) / 2;
 		if (image is not null) {
 			context.DrawImage(image, new Rect(x, y, size, size));
@@ -2994,12 +3437,31 @@ public sealed class CodeView : UserControl
 			context.DrawGeometry(_warningBrush, null, arrow);
 			return;
 		}
+		if (kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled) {
+			bool bookmarkDisabled = kind == CodeGlyphKind.BookmarkDisabled;
+			IImmutableBrush bookmarkBrush = bookmarkDisabled ? _mutedBrush : _bookmarkBrush;
+			var ribbon = new StreamGeometry();
+			using (var gctx = ribbon.Open()) {
+				double notch = size * 0.28;
+				gctx.BeginFigure(new Point(x + size * 0.16, y), true);
+				gctx.LineTo(new Point(x + size * 0.84, y));
+				gctx.LineTo(new Point(x + size * 0.84, y + size));
+				gctx.LineTo(new Point(centerX, y + size - notch));
+				gctx.LineTo(new Point(x + size * 0.16, y + size));
+				gctx.EndFigure(true);
+			}
+			if (bookmarkDisabled)
+				context.DrawGeometry(null, new ImmutablePen(bookmarkBrush, 1.4), ribbon);
+			else
+				context.DrawGeometry(bookmarkBrush, null, ribbon);
+			return;
+		}
 		bool error = kind is CodeGlyphKind.BreakpointError or CodeGlyphKind.AdvancedBreakpointError or CodeGlyphKind.TracepointError;
 		bool warning = kind is CodeGlyphKind.BreakpointWarning or CodeGlyphKind.AdvancedBreakpointWarning or CodeGlyphKind.TracepointWarning;
 		bool disabled = kind is CodeGlyphKind.BreakpointDisabled or CodeGlyphKind.AdvancedBreakpointDisabled or CodeGlyphKind.TracepointDisabled or CodeGlyphKind.AdvancedTracepointDisabled;
 		bool tracepoint = kind is CodeGlyphKind.TracepointEnabled or CodeGlyphKind.AdvancedTracepointEnabled or CodeGlyphKind.TracepointDisabled or CodeGlyphKind.AdvancedTracepointDisabled or CodeGlyphKind.TracepointWarning or CodeGlyphKind.TracepointError;
 		IImmutableBrush brush = error ? _errorBrush : warning ? _warningBrush : disabled ? _mutedBrush : _breakpointRedBrush;
-		var center = new Point(x + size / 2, y + size / 2);
+		var center = new Point(centerX, y + size / 2);
 		if (tracepoint) {
 			var diamond = new StreamGeometry();
 			using (var gctx = diamond.Open()) {
@@ -3039,7 +3501,9 @@ public sealed class CodeView : UserControl
 		if (_glyphTooltipPopup is null || _glyphTooltipText is null)
 			return;
 		string text = marker.ToolTip;
-		_glyphTooltipText.Text = text + "\nDouble-click or right-click for breakpoint settings";
+		_glyphTooltipText.Text = text + (marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled
+			? "\nDouble-click to go to bookmark; right-click for bookmark actions"
+			: "\nDouble-click or right-click for breakpoint settings");
 		_hoveredGlyphLine = marker.Line;
 		_activeGlyphTooltipText = text;
 		_glyphTooltipPopup.PlacementTarget = _surface;
@@ -3076,6 +3540,252 @@ public sealed class CodeView : UserControl
 		_hoveredGlyphLine = null;
 		_glyphHoverTimer?.Stop();
 		_glyphHoverTimer?.Start();
+	}
+
+	// ---------------------------------------------------------------------
+	// Rendering helpers: reference highlighting, indent guides, block structure
+	// ---------------------------------------------------------------------
+
+	private static readonly Dictionary<string, string[]> RelatedCSharpKeywords = new(StringComparer.Ordinal) {
+		["if"] = new[] { "else" },
+		["else"] = new[] { "if" },
+		["try"] = new[] { "catch", "finally" },
+		["catch"] = new[] { "try", "finally" },
+		["finally"] = new[] { "try", "catch" },
+		["switch"] = new[] { "case", "default" },
+		["case"] = new[] { "switch", "default" },
+		["default"] = new[] { "switch", "case" },
+		["do"] = new[] { "while" },
+		["while"] = new[] { "do" },
+		["for"] = new[] { "break", "continue" },
+		["foreach"] = new[] { "break", "continue" },
+		["break"] = new[] { "for", "foreach", "while", "do", "switch" },
+		["continue"] = new[] { "for", "foreach", "while", "do" },
+	};
+
+	private void InvalidateReferenceHighlights()
+	{
+		_referenceCache.Clear();
+		_activeReferenceWord = null;
+		_activeReferenceIsRelated = false;
+	}
+
+	private static CodeTokenKind GetTokenKindAt(HighlightedDocument doc, int line, int column)
+	{
+		var hl = doc.HighlightedLines;
+		if (hl is null || line < 0 || line >= hl.Count || hl[line] is null)
+			return CodeTokenKind.Plain;
+		string text = line >= 0 && line < doc.Lines.Count ? doc.Lines[line] ?? string.Empty : string.Empty;
+		int pos = Math.Clamp(column, 0, text.Length);
+		var spans = hl[line].Spans;
+		if (spans is null)
+			return CodeTokenKind.Plain;
+		for (int i = 0; i < spans.Count; i++) {
+			var span = spans[i];
+			if (span.Length > 0 && pos >= span.Start && pos < span.Start + span.Length)
+				return span.Kind;
+		}
+		if (pos > 0) {
+			for (int i = 0; i < spans.Count; i++) {
+				var span = spans[i];
+				if (span.Length > 0 && pos - 1 >= span.Start && pos - 1 < span.Start + span.Length)
+					return span.Kind;
+			}
+		}
+		return CodeTokenKind.Plain;
+	}
+
+	private IReadOnlyList<(int Line, int Start, int Length, bool Related)>? GetReferenceHighlights()
+	{
+		if (!HighlightReferences && !HighlightRelatedKeywords)
+			return null;
+		var doc = Document;
+		if (doc is null || LineCount <= 0)
+			return null;
+		int line = Math.Clamp(_focusLine, 0, LineCount - 1);
+		string text = GetLineText(line);
+		string? word = GetWordAt(text, _focusColumn);
+		if (string.IsNullOrEmpty(word)) {
+			_activeReferenceWord = null;
+			_activeReferenceIsRelated = false;
+			return null;
+		}
+		var kind = GetTokenKindAt(doc, line, _focusColumn);
+		if (kind is CodeTokenKind.Comment or CodeTokenKind.String or CodeTokenKind.Character or CodeTokenKind.Whitespace)
+			return null;
+		bool isRelated = kind == CodeTokenKind.Keyword && RelatedCSharpKeywords.ContainsKey(word!);
+		if (isRelated && HighlightRelatedKeywords)
+			return EnsureReferenceList(doc, word!, related: true);
+		if (!HighlightReferences) {
+			_activeReferenceWord = null;
+			_activeReferenceIsRelated = false;
+			return null;
+		}
+		return EnsureReferenceList(doc, word!, related: false);
+	}
+
+	private IReadOnlyList<(int Line, int Start, int Length, bool Related)> EnsureReferenceList(HighlightedDocument doc, string word, bool related)
+	{
+		string key = (related ? "R:" : "I:") + word;
+		_activeReferenceWord = key;
+		_activeReferenceIsRelated = related;
+		if (_referenceCache.TryGetValue(key, out var cached))
+			return cached;
+		if (_referenceCache.Count > 64)
+			_referenceCache.Clear();
+		var result = new List<(int Line, int Start, int Length, bool Related)>();
+		var lines = doc.Lines;
+		HashSet<string>? targets = null;
+		if (related && RelatedCSharpKeywords.TryGetValue(word, out var relatedWords))
+			targets = new HashSet<string>(relatedWords, StringComparer.Ordinal);
+		for (int lineIndex = 0; lineIndex < lines.Count && result.Count < 2000; lineIndex++) {
+			string lineText = lines[lineIndex] ?? string.Empty;
+			if (lineText.Length == 0)
+				continue;
+			if (related && targets is not null) {
+				for (int i = 0; i < lineText.Length && result.Count < 2000;) {
+					if (!IsIdentifierChar(lineText[i])) {
+						i++;
+						continue;
+					}
+					int start = i;
+					while (i < lineText.Length && IsIdentifierChar(lineText[i]))
+						i++;
+					if (targets.Contains(lineText.Substring(start, i - start)) &&
+						GetTokenKindAt(doc, lineIndex, start) == CodeTokenKind.Keyword)
+						result.Add((lineIndex, start, i - start, true));
+				}
+			}
+			else {
+				int search = 0;
+				while (search < lineText.Length && result.Count < 2000) {
+					int idx = lineText.IndexOf(word, search, StringComparison.Ordinal);
+					if (idx < 0)
+						break;
+					int end = idx + word.Length;
+					bool leftBoundary = idx == 0 || !IsIdentifierChar(lineText[idx - 1]);
+					bool rightBoundary = end >= lineText.Length || !IsIdentifierChar(lineText[end]);
+					if (leftBoundary && rightBoundary) {
+						var kind = GetTokenKindAt(doc, lineIndex, idx);
+						if (kind is not (CodeTokenKind.Comment or CodeTokenKind.String or CodeTokenKind.Character or CodeTokenKind.Whitespace))
+							result.Add((lineIndex, idx, word.Length, false));
+					}
+					search = end;
+				}
+			}
+		}
+		_referenceCache[key] = result;
+		return result;
+	}
+
+	private void DrawReferenceHighlightsForLine(DrawingContext context, int lineIndex, string lineText, double lineTop,
+		IReadOnlyList<(int Line, int Start, int Length, bool Related)>? highlights)
+	{
+		if (highlights is null || highlights.Count == 0)
+			return;
+		for (int i = 0; i < highlights.Count; i++) {
+			var h = highlights[i];
+			if (h.Line != lineIndex)
+				continue;
+			int s = Math.Clamp(h.Start, 0, lineText.Length);
+			int e = Math.Clamp(h.Start + h.Length, s, lineText.Length);
+			if (e <= s)
+				continue;
+			int v0 = VisualColumnOf(lineText, s);
+			int v1 = VisualColumnOf(lineText, e);
+			double x0 = _textStartX + v0 * _charWidth;
+			double x1 = _textStartX + v1 * _charWidth;
+			if (x1 <= x0)
+				continue;
+			context.FillRectangle(h.Related ? _relatedKeywordBrush : _referenceHighlightBrush, new Rect(x0, lineTop, x1 - x0, _lineHeight));
+		}
+	}
+
+	private void DrawReferenceHighlightsForRow(DrawingContext context, WrapRow row, string lineText, double rowTop,
+		IReadOnlyList<(int Line, int Start, int Length, bool Related)>? highlights)
+	{
+		if (highlights is null || highlights.Count == 0)
+			return;
+		for (int i = 0; i < highlights.Count; i++) {
+			var h = highlights[i];
+			if (h.Line != row.Line)
+				continue;
+			int rs = Math.Max(row.StartCol, Math.Clamp(h.Start, 0, lineText.Length));
+			int re = Math.Min(row.EndCol, Math.Clamp(h.Start + h.Length, 0, lineText.Length));
+			if (re <= rs)
+				continue;
+			double x0 = XForRowColumn(row, rs);
+			double x1 = XForRowColumn(row, re);
+			if (x1 <= x0)
+				continue;
+			context.FillRectangle(h.Related ? _relatedKeywordBrush : _referenceHighlightBrush, new Rect(x0, rowTop, x1 - x0, GetRowHeight(row)));
+		}
+	}
+
+	private int GetLeadingIndentVisualColumns(string lineText)
+	{
+		int leading = 0;
+		while (leading < lineText.Length && (lineText[leading] == ' ' || lineText[leading] == '\t'))
+			leading++;
+		return AdvanceVisualColumns(lineText, 0, leading, 0);
+	}
+
+	private void DrawIndentGuidesForRow(DrawingContext context, string lineText, double rowTop, double rowHeight, int? indentOverride = null)
+	{
+		if (!ShowIndentGuides)
+			return;
+		bool hasCode = false;
+		for (int i = 0; i < lineText.Length; i++) {
+			if (!char.IsWhiteSpace(lineText[i])) {
+				hasCode = true;
+				break;
+			}
+		}
+		if (!hasCode && indentOverride is null)
+			return;
+		int indent = indentOverride ?? GetLeadingIndentVisualColumns(lineText);
+		int step = Math.Max(1, TabSize);
+		if (indent < step)
+			return;
+		for (int vis = step; vis <= indent; vis += step) {
+			double x = _textStartX + vis * _charWidth;
+			context.DrawLine(_indentGuidePen, new Point(x, rowTop), new Point(x, rowTop + rowHeight));
+		}
+	}
+
+	private IReadOnlyList<BracePairMatch>? GetBlockStructurePairs()
+	{
+		if (!ShowBlockStructureLines || Document is null)
+			return null;
+		_blockStructurePairs ??= GetBraceMatcher().GetPairs();
+		return _blockStructurePairs;
+	}
+
+	private void DrawBlockStructureForLine(DrawingContext context, int lineIndex, double lineTop, double rowHeight,
+		IReadOnlyList<BracePairMatch>? pairs, bool halfOnCloseLine)
+	{
+		if (pairs is null || pairs.Count == 0)
+			return;
+		for (int i = 0; i < pairs.Count; i++) {
+			var pair = pairs[i];
+			if (pair.Close.Line <= pair.Open.Line)
+				continue;
+			if (lineIndex <= pair.Open.Line)
+				break;
+			if (lineIndex > pair.Close.Line)
+				continue;
+			string openLine = GetLineText(pair.Open.Line);
+			int openCol = Math.Clamp(pair.Open.Column, 0, openLine.Length);
+			int openVis = VisualColumnOf(openLine, openCol);
+			double x = _textStartX + openVis * _charWidth;
+			if (x < _gutterWidth)
+				continue;
+			double y0 = lineTop;
+			double y1 = lineTop + rowHeight;
+			if (halfOnCloseLine && lineIndex == pair.Close.Line)
+				y1 = lineTop + rowHeight * 0.5;
+			context.DrawLine(_blockStructurePen, new Point(x, y0), new Point(x, y1));
+		}
 	}
 
 	// ---------------------------------------------------------------------
@@ -3198,9 +3908,10 @@ public sealed class CodeView : UserControl
 		}
 	}
 
-	private void DrawBraceHighlightAt(DrawingContext context, double x, double lineTop)
+	private void DrawBraceHighlightAt(DrawingContext context, double x, double lineTop, double height = -1)
 	{
-		var rect = new Rect(x, lineTop, Math.Max(2, _charWidth), _lineHeight);
+		double h = height > 0 ? height : _lineHeight;
+		var rect = new Rect(x, lineTop, Math.Max(2, _charWidth), h);
 		context.FillRectangle(_braceMatchBrush, rect);
 		var border = new Rect(rect.X + 0.5, rect.Y + 0.5, Math.Max(0, rect.Width - 1), Math.Max(0, rect.Height - 1));
 		context.DrawRectangle(null, _braceMatchPen, border);
@@ -3296,8 +4007,8 @@ public sealed class CodeView : UserControl
 		if (visBottom <= visTop)
 			return;
 
-		int firstRow = (int)Math.Floor((visTop - TopPadding) / _lineHeight);
-		int lastRow = (int)Math.Floor((visBottom - TopPadding) / _lineHeight);
+		int firstRow = GetRowAtY(visTop);
+		int lastRow = GetRowAtY(visBottom - 0.01);
 		if (firstRow < 0)
 			firstRow = 0;
 		if (lastRow >= rowCount)
@@ -3318,13 +4029,16 @@ public sealed class CodeView : UserControl
 			? GetMatchingBrace(_focusLine, _focusColumn)
 			: null;
 		int currentStatementLineIndex = GetCurrentStatementLineIndex();
+		var refHighlights = GetReferenceHighlights();
+		var blockPairs = GetBlockStructurePairs();
 
 		using (context.PushClip(new Rect(0, 0, bw, bh))) {
 			_activeMatchRects.Clear();
 
 			for (int r = firstRow; r <= lastRow; r++) {
 				var row = rows[r];
-				double rowTop = TopPadding + r * _lineHeight;
+				double rowTop = GetRowTop(layout, r);
+				double rowHeight = GetRowHeight(layout, r);
 				string lineText = GetLineText(row.Line);
 				int lineLen = lineText.Length;
 
@@ -3332,14 +4046,19 @@ public sealed class CodeView : UserControl
 					double stmtLeft = _gutterWidth;
 					double stmtWidth = Math.Max(0, rightEdge - stmtLeft);
 					if (stmtWidth > 0)
-						context.FillRectangle(_currentStatementBrush, new Rect(stmtLeft, rowTop, stmtWidth, _lineHeight));
+						context.FillRectangle(_currentStatementBrush, new Rect(stmtLeft, rowTop, stmtWidth, rowHeight));
 				}
 				if (HighlightCurrentLine && row.Line == caretLineIndex) {
 					double hlLeft = _gutterWidth;
 					double hlWidth = Math.Max(0, rightEdge - hlLeft);
 					if (hlWidth > 0)
-						context.FillRectangle(_currentLineBrush, new Rect(hlLeft, rowTop, hlWidth, _lineHeight));
+						context.FillRectangle(_currentLineBrush, new Rect(hlLeft, rowTop, hlWidth, rowHeight));
 				}
+
+				if (ShowIndentGuides)
+					DrawIndentGuidesForRow(context, lineText, rowTop, rowHeight, row.IsFirst ? (int?)null : row.Indent);
+				if (ShowBlockStructureLines)
+					DrawBlockStructureForLine(context, row.Line, rowTop, rowHeight, blockPairs, halfOnCloseLine: !WordWrap);
 
 				if (hasSelection && row.Line >= selStartLine && row.Line <= selEndLine) {
 					int lineSelStart = row.Line == selStartLine ? Math.Clamp(selStartCol, 0, lineLen) : 0;
@@ -3352,9 +4071,11 @@ public sealed class CodeView : UserControl
 						if (row.Line < selEndLine && row.EndCol >= lineLen)
 							x1 += _charWidth * 0.4;
 						if (x1 > x0)
-							context.FillRectangle(_selectionBrush, new Rect(x0, rowTop, x1 - x0, _lineHeight));
+							context.FillRectangle(_selectionBrush, new Rect(x0, rowTop, x1 - x0, rowHeight));
 					}
 				}
+
+				DrawReferenceHighlightsForRow(context, row, lineText, rowTop, refHighlights);
 
 				if (_matchesByLine.TryGetValue(row.Line, out var lineMatches)) {
 					for (int m = 0; m < lineMatches.Count; m++) {
@@ -3373,7 +4094,7 @@ public sealed class CodeView : UserControl
 							x1 += _charWidth * 0.4;
 						if (x1 <= x0)
 							continue;
-						var rect = new Rect(x0, rowTop, x1 - x0, _lineHeight);
+						var rect = new Rect(x0, rowTop, x1 - x0, rowHeight);
 						bool active = ms.Index == activeIndex;
 						context.FillRectangle(active ? _activeSearchMatchBrush : _searchMatchBrush, rect);
 						if (active)
@@ -3383,23 +4104,27 @@ public sealed class CodeView : UserControl
 
 				if (currentBracePair is { } bracePair) {
 					if (bracePair.Open.Line == row.Line && bracePair.Open.Column >= row.StartCol && bracePair.Open.Column < row.EndCol)
-						DrawBraceHighlightAt(context, XForRowColumn(row, bracePair.Open.Column), rowTop);
+						DrawBraceHighlightAt(context, XForRowColumn(row, bracePair.Open.Column), rowTop, rowHeight);
 					if (bracePair.Close.Line == row.Line && bracePair.Close.Column >= row.StartCol && bracePair.Close.Column < row.EndCol)
-						DrawBraceHighlightAt(context, XForRowColumn(row, bracePair.Close.Column), rowTop);
+						DrawBraceHighlightAt(context, XForRowColumn(row, bracePair.Close.Column), rowTop, rowHeight);
 				}
 
 				GetLineInfo(doc, row.Line, out string _, out var spans);
-				DrawWrappedRowText(context, row, lineText, spans, rowTop + _textTopOffset);
+				DrawWrappedRowText(context, row, lineText, spans, rowTop + GetTextTopOffset(row));
 			}
 
 			// Caret.
 			{
 				var caretRow = rows[Math.Clamp(caretRowIndex, 0, rowCount - 1)];
 				string caretText = GetLineText(caretRow.Line);
-				int caretCol = Math.Clamp(_focusColumn, 0, caretText.Length);
+				int caretCol = caretRow.Line == caretLineIndex
+					? Math.Clamp(_focusColumn, 0, caretText.Length)
+					: caretRow.StartCol;
 				double caretX = XForRowColumn(caretRow, caretCol);
-				double caretTop = TopPadding + caretRowIndex * _lineHeight + 1;
-				double caretHeight = Math.Max(1, _lineHeight - 2);
+				double caretRowTop = GetRowTop(layout, caretRowIndex);
+				double caretRowHeight = GetRowHeight(layout, caretRowIndex);
+				double caretTop = caretRowTop + 1;
+				double caretHeight = Math.Max(1, caretRowHeight - 2);
 				double thickness = Math.Max(1.5, Math.Round(_charWidth * 0.16 * 2) / 2);
 				IBrush caretBrush = IsKeyboardFocusWithin || IsFocused ? _caretBrush : _caretDimBrush;
 				context.FillRectangle(caretBrush, new Rect(caretX, caretTop, thickness, caretHeight));
@@ -3423,7 +4148,7 @@ public sealed class CodeView : UserControl
 				for (int r = firstRow; r <= lastRow; r++) {
 					var row = rows[r];
 					if (row.IsFirst && row.Line >= 0 && row.Line < lineCount)
-						DrawLineGlyphs(context, row.Line, gutterLeft, TopPadding + r * _lineHeight, glyphMarkers);
+						DrawLineGlyphs(context, row.Line, gutterLeft, GetRowTop(layout, r), glyphMarkers);
 				}
 
 				if (ShowLineNumbers) {
@@ -3434,7 +4159,7 @@ public sealed class CodeView : UserControl
 						string label = (row.Line + 1).ToString(CultureInfo.InvariantCulture);
 						var ft = GetGutterText(label, row.Line == caretLineIndex);
 						double x = gutterLeft + _gutterWidth - GutterRightPadding - GutterDividerWidth - label.Length * _charWidth;
-						double y = TopPadding + r * _lineHeight + _textTopOffset;
+						double y = GetRowTop(layout, r) + GetTextTopOffset(row);
 						context.DrawText(ft, new Point(x, y));
 					}
 				}
@@ -3457,182 +4182,7 @@ public sealed class CodeView : UserControl
 		int lineCount = lines?.Count ?? 0;
 		if (doc is null || lines is null || lineCount <= 0)
 			return;
-		if (WordWrap) {
-			RenderWrappedSurface(context, surface, doc, lines);
-			return;
-		}
-
-		var offset = _scrollViewer.Offset;
-		double offX = double.IsFinite(offset.X) && offset.X > 0 ? offset.X : 0;
-		double offY = double.IsFinite(offset.Y) && offset.Y > 0 ? offset.Y : 0;
-		double vw = EffectiveViewportWidth();
-		double vh = EffectiveViewportHeight();
-		if (vw <= 0)
-			vw = bw;
-		if (vh <= 0)
-			vh = bh;
-
-		double visTop = offY;
-		double visBottom = Math.Min(bh, offY + vh);
-		if (visBottom <= visTop) {
-			// Still paint the background; nothing else is visible.
-			return;
-		}
-
-		int firstLine = (int)Math.Floor((visTop - TopPadding) / _lineHeight);
-		int lastLine = (int)Math.Floor((visBottom - TopPadding) / _lineHeight);
-		if (firstLine < 0)
-			firstLine = 0;
-		if (lastLine >= lineCount)
-			lastLine = lineCount - 1;
-
-		int caretLineIndex = Math.Clamp(_focusLine, 0, lineCount - 1);
-		double rightEdge = Math.Max(bw, offX + vw);
-
-		bool hasSelection = HasSelection;
-		int selStartLine = 0, selStartCol = 0, selEndLine = 0, selEndCol = 0;
-		if (hasSelection)
-			GetSelectionNormalized(out selStartLine, out selStartCol, out selEndLine, out selEndCol);
-		int activeIndex = ActiveMatchIndex;
-		BracePairMatch? currentBracePair = BraceMatchingEnabled && Document is not null && LineCount > 0
-			? GetMatchingBrace(_focusLine, _focusColumn)
-			: null;
-		int currentStatementLineIndex = GetCurrentStatementLineIndex();
-
-		using (context.PushClip(new Rect(0, 0, bw, bh))) {
-			// Current line highlight across the whole text column.
-			double currentLineTop = TopPadding + caretLineIndex * _lineHeight;
-			if (currentStatementLineIndex >= 0 &&
-				currentStatementLineIndex >= firstLine && currentStatementLineIndex <= lastLine) {
-				double stmtTop = TopPadding + currentStatementLineIndex * _lineHeight;
-				double stmtLeft = _gutterWidth;
-				double stmtWidth = Math.Max(0, rightEdge - stmtLeft);
-				if (stmtWidth > 0)
-					context.FillRectangle(_currentStatementBrush, new Rect(stmtLeft, stmtTop, stmtWidth, _lineHeight));
-			}
-			if (HighlightCurrentLine && currentLineTop + _lineHeight > visTop && currentLineTop < visBottom) {
-				double hlLeft = _gutterWidth;
-				double hlWidth = Math.Max(0, rightEdge - hlLeft);
-				if (hlWidth > 0)
-					context.FillRectangle(_currentLineBrush, new Rect(hlLeft, currentLineTop, hlWidth, _lineHeight));
-			}
-
-			_activeMatchRects.Clear();
-
-			for (int i = firstLine; i <= lastLine; i++) {
-				double lineTop = TopPadding + i * _lineHeight;
-				GetLineInfo(doc, i, out string lineText, out var spans);
-				int lineLen = lineText.Length;
-
-				// Selection rectangle for this line.
-				if (hasSelection && i >= selStartLine && i <= selEndLine) {
-					int sc = i == selStartLine ? Math.Clamp(selStartCol, 0, lineLen) : 0;
-					int ec = i == selEndLine ? Math.Clamp(selEndCol, 0, lineLen) : lineLen;
-					if (ec < sc)
-						ec = sc;
-					int v0 = VisualColumnOf(lineText, sc);
-					int v1 = VisualColumnOf(lineText, ec);
-					double x0 = _textStartX + v0 * _charWidth;
-					double x1 = _textStartX + v1 * _charWidth;
-					if (i < selEndLine)
-						x1 += _charWidth * 0.4;
-					if (x1 > x0)
-						context.FillRectangle(_selectionBrush, new Rect(x0, lineTop, x1 - x0, _lineHeight));
-				}
-
-				// Search match rectangles for this line.
-				if (_matchesByLine.TryGetValue(i, out var lineMatches)) {
-					for (int m = 0; m < lineMatches.Count; m++) {
-						var ms = lineMatches[m];
-						int sc = i == ms.StartLine ? Math.Clamp(ms.StartCol, 0, lineLen) : 0;
-						int ec = i == ms.EndLine ? Math.Clamp(ms.EndCol, 0, lineLen) : lineLen;
-						if (i < ms.EndLine)
-							ec = lineLen;
-						if (ec < sc)
-							ec = sc;
-						int v0 = VisualColumnOf(lineText, sc);
-						int v1 = VisualColumnOf(lineText, ec);
-						double x0 = _textStartX + v0 * _charWidth;
-						double x1 = _textStartX + v1 * _charWidth;
-						if (i < ms.EndLine)
-							x1 += _charWidth * 0.4;
-						if (x1 <= x0) {
-							if (i == ms.StartLine && i == ms.EndLine)
-								continue;
-							x1 = x0 + Math.Max(2, _charWidth * 0.4);
-						}
-						var rect = new Rect(x0, lineTop, x1 - x0, _lineHeight);
-						bool active = ms.Index == activeIndex;
-						context.FillRectangle(active ? _activeSearchMatchBrush : _searchMatchBrush, rect);
-						if (active)
-							_activeMatchRects.Add(rect);
-					}
-				}
-
-				// Matching brace highlight for this line.
-				if (currentBracePair is { } bracePair) {
-					if (bracePair.Open.Line == i)
-						DrawBraceHighlight(context, lineText, lineTop, bracePair.Open);
-					if (bracePair.Close.Line == i)
-						DrawBraceHighlight(context, lineText, lineTop, bracePair.Close);
-				}
-
-				// Text spans.
-				var cached = GetCachedLine(i, lineText, spans);
-				double textY = lineTop + _textTopOffset;
-				for (int r = 0; r < cached.Runs.Count; r++) {
-					var run = cached.Runs[r];
-					context.DrawText(run.Text, new Point(run.X, textY));
-				}
-			}
-
-			// Caret.
-			{
-				string caretText = GetLineText(caretLineIndex);
-				int caretCol = Math.Clamp(_focusColumn, 0, caretText.Length);
-				int caretVis = VisualColumnOf(caretText, caretCol);
-				double caretX = _textStartX + caretVis * _charWidth;
-				double caretTop = TopPadding + caretLineIndex * _lineHeight + 1;
-				double caretHeight = Math.Max(1, _lineHeight - 2);
-				double thickness = Math.Max(1.5, Math.Round(_charWidth * 0.16 * 2) / 2);
-				IBrush caretBrush = IsKeyboardFocusWithin || IsFocused ? _caretBrush : _caretDimBrush;
-				context.FillRectangle(caretBrush, new Rect(caretX, caretTop, thickness, caretHeight));
-			}
-
-			// Active search match border.
-			for (int i = 0; i < _activeMatchRects.Count; i++) {
-				var r = _activeMatchRects[i];
-				var border = new Rect(r.X + 0.5, r.Y + 0.5, Math.Max(0, r.Width - 1), Math.Max(0, r.Height - 1));
-				context.DrawRectangle(null, _accentPen, border);
-			}
-
-			// Frozen gutter (drawn at the horizontal scroll offset so it stays fixed on screen).
-			if (_gutterWidth > 0) {
-				double gutterLeft = offX;
-				double gutterTop = offY;
-				double gutterHeight = vh;
-				context.FillRectangle(_gutterBgBrush, new Rect(gutterLeft, gutterTop, _gutterWidth, gutterHeight));
-				double divX = Math.Round(gutterLeft + _gutterWidth) - 0.5;
-				context.DrawLine(_dividerPen, new Point(divX, gutterTop), new Point(divX, gutterTop + gutterHeight));
-
-				int gFirst = Math.Max(0, firstLine);
-				int gLast = Math.Min(lineCount - 1, lastLine);
-				var glyphMarkers = GlyphMarkers;
-				for (int i = gFirst; i <= gLast; i++) {
-					double lineTop = TopPadding + i * _lineHeight;
-					DrawLineGlyphs(context, i, gutterLeft, lineTop, glyphMarkers);
-				}
-				if (ShowLineNumbers) {
-					for (int i = gFirst; i <= gLast; i++) {
-						string label = (i + 1).ToString(CultureInfo.InvariantCulture);
-						var ft = GetGutterText(label, i == caretLineIndex);
-						double x = gutterLeft + _gutterWidth - GutterRightPadding - GutterDividerWidth - label.Length * _charWidth;
-						double y = TopPadding + i * _lineHeight + _textTopOffset;
-						context.DrawText(ft, new Point(x, y));
-					}
-				}
-			}
-		}
+		RenderWrappedSurface(context, surface, doc, lines);
 	}
 
 	// ---------------------------------------------------------------------

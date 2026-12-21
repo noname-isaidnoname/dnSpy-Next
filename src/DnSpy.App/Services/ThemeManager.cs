@@ -74,6 +74,25 @@ public sealed class ThemePalette
     public required Color SyntaxNamespace { get; init; }
     public required Color SyntaxLocal { get; init; }
     public required Color SyntaxParameter { get; init; }
+    public required Color SyntaxAssembly { get; init; }
+    public required Color SyntaxAssemblyExe { get; init; }
+    public required Color SyntaxModule { get; init; }
+    public required Color SyntaxInterface { get; init; }
+    public required Color SyntaxEnum { get; init; }
+    public required Color SyntaxValueType { get; init; }
+    public required Color SyntaxDelegate { get; init; }
+    public required Color SyntaxStaticType { get; init; }
+    public required Color SyntaxSealedType { get; init; }
+    public required Color SyntaxStaticMethod { get; init; }
+    public required Color SyntaxExtensionMethod { get; init; }
+    public required Color SyntaxInstanceField { get; init; }
+    public required Color SyntaxStaticField { get; init; }
+    public required Color SyntaxLiteralField { get; init; }
+    public required Color SyntaxEnumField { get; init; }
+    public required Color SyntaxInstanceEvent { get; init; }
+    public required Color SyntaxStaticEvent { get; init; }
+    public required Color SyntaxInstanceProperty { get; init; }
+    public required Color SyntaxStaticProperty { get; init; }
 
     public Color ColorFor(CodeTokenKind kind) => kind switch
     {
@@ -93,6 +112,8 @@ public sealed class ThemePalette
         CodeTokenKind.Namespace => SyntaxNamespace,
         CodeTokenKind.Local => SyntaxLocal,
         CodeTokenKind.Parameter => SyntaxParameter,
+        CodeTokenKind.PropertyName => SyntaxInstanceProperty,
+        CodeTokenKind.InterfaceName => SyntaxInterface,
         _ => SyntaxPlain,
     };
 }
@@ -115,11 +136,16 @@ public static class ThemeManager
 
     public static ThemePalette Get(ThemeKind kind) => Palettes[kind];
 
+    private static bool _resourcesApplied;
+
     public static void Apply(ThemeKind kind)
     {
+        if (_resourcesApplied && CurrentKind == kind)
+            return;
         CurrentKind = kind;
         Current = Palettes[kind];
         ApplyToApplication(Current);
+        _resourcesApplied = Application.Current is not null;
         Changed?.Invoke(null, EventArgs.Empty);
     }
 
@@ -247,6 +273,25 @@ public static class ThemeManager
         SyntaxNamespace = Color.Parse("#FFD700"),
         SyntaxLocal = Color.Parse("#DCDCDC"),
         SyntaxParameter = Color.Parse("#DCDCDC"),
+        SyntaxAssembly = Color.Parse("#C4C4C4"),
+        SyntaxAssemblyExe = Color.Parse("#F0CA93"),
+        SyntaxModule = Color.Parse("#B17FD7"),
+        SyntaxInterface = Color.Parse("#9B9B82"),
+        SyntaxEnum = Color.Parse("#B8D7A3"),
+        SyntaxValueType = Color.Parse("#009933"),
+        SyntaxDelegate = Color.Parse("#33CCFF"),
+        SyntaxStaticType = Color.Parse("#378D7B"),
+        SyntaxSealedType = Color.Parse("#4EC9B0"),
+        SyntaxStaticMethod = Color.Parse("#E67300"),
+        SyntaxExtensionMethod = Color.Parse("#CC6600"),
+        SyntaxInstanceField = Color.Parse("#AA70FF"),
+        SyntaxStaticField = Color.Parse("#8D8DC6"),
+        SyntaxLiteralField = Color.Parse("#C266FF"),
+        SyntaxEnumField = Color.Parse("#BD63C5"),
+        SyntaxInstanceEvent = Color.Parse("#CC6699"),
+        SyntaxStaticEvent = Color.Parse("#DB94B8"),
+        SyntaxInstanceProperty = Color.Parse("#248F8F"),
+        SyntaxStaticProperty = Color.Parse("#1F8E8E"),
     };
 
     private static ThemePalette CreateLight() => new()
@@ -309,6 +354,25 @@ public static class ThemeManager
         SyntaxNamespace = Color.Parse("#9E7E00"),
         SyntaxLocal = Color.Parse("#000000"),
         SyntaxParameter = Color.Parse("#000000"),
+        SyntaxAssembly = Color.Parse("#414141"),
+        SyntaxAssemblyExe = Color.Parse("#C17B19"),
+        SyntaxModule = Color.Parse("#642C8F"),
+        SyntaxInterface = Color.Parse("#1E667A"),
+        SyntaxEnum = Color.Parse("#336600"),
+        SyntaxValueType = Color.Parse("#009933"),
+        SyntaxDelegate = Color.Parse("#6666FF"),
+        SyntaxStaticType = Color.Parse("#1B5D70"),
+        SyntaxSealedType = Color.Parse("#2B91AF"),
+        SyntaxStaticMethod = Color.Parse("#880000"),
+        SyntaxExtensionMethod = Color.Parse("#960000"),
+        SyntaxInstanceField = Color.Parse("#CC3399"),
+        SyntaxStaticField = Color.Parse("#990099"),
+        SyntaxLiteralField = Color.Parse("#9900FF"),
+        SyntaxEnumField = Color.Parse("#6F008A"),
+        SyntaxInstanceEvent = Color.Parse("#990033"),
+        SyntaxStaticEvent = Color.Parse("#660033"),
+        SyntaxInstanceProperty = Color.Parse("#996633"),
+        SyntaxStaticProperty = Color.Parse("#7A5229"),
     };
 
     private static ThemePalette CreateBlue() => new()
@@ -371,5 +435,24 @@ public static class ThemeManager
         SyntaxNamespace = Color.Parse("#9E7E00"),
         SyntaxLocal = Color.Parse("#000000"),
         SyntaxParameter = Color.Parse("#000000"),
+        SyntaxAssembly = Color.Parse("#444444"),
+        SyntaxAssemblyExe = Color.Parse("#C9801A"),
+        SyntaxModule = Color.Parse("#682E95"),
+        SyntaxInterface = Color.Parse("#1E667A"),
+        SyntaxEnum = Color.Parse("#336600"),
+        SyntaxValueType = Color.Parse("#009933"),
+        SyntaxDelegate = Color.Parse("#6666FF"),
+        SyntaxStaticType = Color.Parse("#1B5D70"),
+        SyntaxSealedType = Color.Parse("#2B91AF"),
+        SyntaxStaticMethod = Color.Parse("#880000"),
+        SyntaxExtensionMethod = Color.Parse("#960000"),
+        SyntaxInstanceField = Color.Parse("#CC3399"),
+        SyntaxStaticField = Color.Parse("#990099"),
+        SyntaxLiteralField = Color.Parse("#9900FF"),
+        SyntaxEnumField = Color.Parse("#6F008A"),
+        SyntaxInstanceEvent = Color.Parse("#990033"),
+        SyntaxStaticEvent = Color.Parse("#660033"),
+        SyntaxInstanceProperty = Color.Parse("#996633"),
+        SyntaxStaticProperty = Color.Parse("#7A5229"),
     };
 }

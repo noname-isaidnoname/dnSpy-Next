@@ -71,7 +71,7 @@
 
         <!-- Read-only decompiler view -->
         <controls:CodeView Grid.Row="2" x:Name="Code"
-                           IsVisible="{Binding !IsEditableIl}"
+                           IsVisible="{Binding IsCodeViewVisible}"
                            Document="{Binding Highlighted}"
                            SearchMatches="{Binding Matches}"
                            ActiveMatchIndex="{Binding ActiveMatchIndex}"
@@ -111,6 +111,19 @@
                               ToolTip.Tip="Jump to the current debugger statement" />
                     <MenuItem x:Name="DebugGoToDisassemblyItem" Header="Go To Disassembly" Click="DebugGoToDisassembly_Click"
                               ToolTip.Tip="Open the IL/disassembly view for the current document" />
+                    <Separator />
+                    <MenuItem x:Name="BookmarkToggleItem" Header="Add Bookmark" InputGesture="Ctrl+F2" Click="BookmarkToggle_Click"
+                              ToolTip.Tip="Toggle a bookmark at the context line (Ctrl+F2)" />
+                    <MenuItem x:Name="BookmarkRemoveItem" Header="Remove Bookmark" Click="BookmarkRemove_Click"
+                              ToolTip.Tip="Remove the bookmark at the context line" />
+                    <MenuItem x:Name="BookmarkPreviousItem" Header="Previous Bookmark" InputGesture="Shift+F2" Click="BookmarkPrevious_Click"
+                              ToolTip.Tip="Go to the previous bookmark (Shift+F2, Ctrl+K Ctrl+P)" />
+                    <MenuItem x:Name="BookmarkNextItem" Header="Next Bookmark" InputGesture="F2" Click="BookmarkNext_Click"
+                              ToolTip.Tip="Go to the next bookmark (F2, Ctrl+K Ctrl+N)" />
+                    <MenuItem x:Name="BookmarkClearDocumentItem" Header="Remove All Bookmarks in Document" Click="BookmarkClearDocument_Click"
+                              ToolTip.Tip="Remove every bookmark in this document" />
+                    <MenuItem x:Name="BookmarkShowPanelItem" Header="Bookmarks" Click="BookmarkShowPanel_Click"
+                              ToolTip.Tip="Show the Bookmarks tool window (Ctrl+K, Ctrl+W)" />
                     <Separator />
                     <MenuItem Header="Edit Method (C#)…" InputGesture="Ctrl+Shift+E" Click="EditMethodCSharp_Click" />
                     <MenuItem Header="Edit Class (C#)…" Click="EditClassCSharp_Click" />
@@ -155,6 +168,24 @@
                 </ContextMenu>
             </controls:CodeView.ContextMenu>
         </controls:CodeView>
+
+        <!-- Read-only hex viewer -->
+        <controls:HexView Grid.Row="2" x:Name="Hex"
+                          IsVisible="{Binding IsHex}"
+                          Document="{Binding HexDocument}"
+                          FontSize="{Binding $parent[Window].DataContext.EditorFontSize}"
+                          EditorFontFamily="{Binding $parent[Window].DataContext.EditorFontFamily}">
+            <controls:HexView.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Go to Offset…" InputGesture="Ctrl+G" Click="HexGoToOffset_Click" />
+                    <Separator />
+                    <MenuItem Header="Copy Hex Bytes" InputGesture="Ctrl+C" Click="HexCopyHex_Click" />
+                    <MenuItem Header="Copy ASCII" Click="HexCopyAscii_Click" />
+                    <MenuItem Header="Copy C-style Bytes" Click="HexCopyCStyle_Click" />
+                    <MenuItem Header="Select All" InputGesture="Ctrl+A" Click="HexSelectAll_Click" />
+                </ContextMenu>
+            </controls:HexView.ContextMenu>
+        </controls:HexView>
 
         <!-- Editable IL view (AsmEditor) -->
         <controls:EditableCodeView Grid.Row="2" x:Name="Editable"
@@ -201,7 +232,7 @@
 
         <!-- Bottom viewer bar with baseline-style editable zoom selector (bottom-left) -->
         <Border Grid.Row="3"
-                IsVisible="{Binding !IsEditableIl}"
+                IsVisible="{Binding IsCodeViewVisible}"
                 Background="{DynamicResource PanelAltBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushX}"
                 BorderThickness="0,1,0,0"

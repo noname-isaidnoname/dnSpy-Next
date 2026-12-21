@@ -20,13 +20,13 @@ search-option kind all
 search-option scope all
 
 select DnSpy.SampleLibrary.TaskBoard::BuildReportAsync
-expect-doc BuildReportAsync
+expect-doc TaskBoard.cs
 analyze
 expect-analyzer 4
 dock analyzer
 
 language il
-expect-doc BuildReportAsync
+expect-doc TaskBoard.il
 expect-text .method
 find StreamAsync
 close-find
@@ -54,12 +54,12 @@ expect-debug-session Exited
 # AsmEditor: edit a method in C# via the top-level Edit Code window, compile and apply in memory
 language csharp
 select DnSpy.SampleLibrary.TaskBoard::Classify
-expect-doc Classify
+expect-doc TaskBoard.cs
 edit-method
 edit-code-replace "\"critical: \"" "\"smoke-edited: \""
 edit-code-compile
 select DnSpy.SampleLibrary.TaskBoard::Classify
-expect-doc Classify
+expect-doc TaskBoard.cs
 expect-text "smoke-edited: "
 
 # AsmEditor: Add Class Members (C#) partial skeleton uses hidden type context (private _listeners)
@@ -69,7 +69,7 @@ add-members
 edit-code-replace "public sealed partial class TaskBoard\n{\n" "public sealed partial class TaskBoard\n{\n\tpublic int ListenerCount()\n\t{\n\t\treturn _listeners.Count;\n\t}\n\n"
 edit-code-compile
 select DnSpy.SampleLibrary.TaskBoard::ListenerCount
-expect-doc ListenerCount
+expect-doc TaskBoard.cs
 expect-text "return _listeners.Count;"
 
 # AsmEditor: whole-module IL round-trip through Microsoft ILAsm 11
@@ -79,7 +79,7 @@ il-replace "\"imported\"" "\"smoke-imported\""
 assemble-il
 language csharp
 select DnSpy.SampleLibrary.TaskBoard::ImportAsync
-expect-doc ImportAsync
+expect-doc TaskBoard.cs
 expect-text "smoke-imported"
 
 # Save the edited working copy through the Save Assembly dialog

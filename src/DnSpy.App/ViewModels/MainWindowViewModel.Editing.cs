@@ -265,7 +265,7 @@ public sealed partial class MainWindowViewModel
                 return;
             if (!_applyingSettings)
                 _settingsService.Current.TextViewerWordWrap = value;
-            foreach (var doc in Documents)
+            foreach (var doc in AllDocuments)
                 doc.WordWrap = value;
         }
     }
@@ -496,6 +496,7 @@ public sealed partial class MainWindowViewModel
         p.RecursivePatternMatching = s.CSharpRecursivePatternMatching;
         p.Ranges = s.CSharpRanges;
         p.FunctionPointers = s.CSharpFunctionPointers;
+        p.EmitCalliAsInvocationExpression = s.CSharpEmitCalliAsInvocationExpression;
         p.RequiredMembers = s.CSharpRequiredMembers;
         p.InitAccessors = s.CSharpInitAccessors;
         p.RecordClasses = s.CSharpRecordClasses;
@@ -514,6 +515,20 @@ public sealed partial class MainWindowViewModel
         p.ExpandUsingDeclarations = s.CSharpExpandUsingDeclarations;
         p.AlwaysUseBraces = s.CSharpAlwaysUseBraces;
         p.SortCustomAttributes = s.CSharpSortCustomAttributes;
+        p.SortMembers = s.CSharpSortMembers;
+        p.SortSystemUsingStatementsFirst = s.CSharpSortSystemUsingStatementsFirst;
+        p.AllowFieldInitializers = s.CSharpAllowFieldInitializers;
+        p.RemoveEmptyDefaultConstructors = s.CSharpRemoveEmptyDefaultConstructors;
+        p.TypeAddInternalModifier = s.CSharpTypeAddInternalModifier;
+        p.MemberAddPrivateModifier = s.CSharpMemberAddPrivateModifier;
+        p.FullyQualifyAmbiguousTypeNames = s.CSharpFullyQualifyAmbiguousTypeNames;
+        p.FullyQualifyAllTypes = s.CSharpFullyQualifyAllTypes;
+        p.ForceShowAllMembers = s.CSharpForceShowAllMembers;
+        p.UseSourceCodeOrder = s.CSharpUseSourceCodeOrder;
+        p.OneCustomAttributePerLine = s.CSharpOneCustomAttributePerLine;
+        p.HexadecimalNumbers = s.CSharpHexadecimalNumbers;
+        p.InsertParenthesesForReadability = s.CSharpInsertParenthesesForReadability;
+        p.SetDecompilationOrder(s.GetCSharpDecompilationOrder());
 
         p.ILShowMetadataTokens = s.ILShowMetadataTokens;
         p.ILShowMetadataTokensInBase10 = s.ILShowMetadataTokensInBase10;
@@ -608,7 +623,7 @@ public sealed partial class MainWindowViewModel
         {
             if (Enum.TryParse<ThemeKind>(current.Theme, ignoreCase: true, out var theme))
                 ApplyTheme(theme);
-            var languageIndex = string.Equals(current.Language, "IL", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            var languageIndex = AppSettings.LanguageIndexFromSetting(current.Language);
             if (_selectedLanguageIndex != languageIndex)
             {
                 _suppressLanguageChange = true;
@@ -681,6 +696,41 @@ public sealed partial class MainWindowViewModel
         }
         if (bamlOptionsChanged)
             _ = RefreshOpenBamlDocumentsAsync();
+        if (AllDocuments.Any(d => d.Node is not null && d.EntityToken != 0 && !d.IsEditableIl &&
+                                  d.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic))
+            _ = RefreshOpenDecompilerDocumentsAsync();
+    }
+
+    private async Task RefreshOpenDecompilerDocumentsAsync()
+    {
+        var targets = AllDocuments
+            .Where(d => d.Node is not null && d.EntityToken != 0 && !d.IsEditableIl &&
+                        (d.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic) &&
+                        d.Language is not null)
+            .ToList();
+        foreach (var doc in targets)
+        {
+            if (doc.IsModified)
+                continue;
+            var assembly = doc.Assembly;
+            var token = doc.EntityToken;
+            var language = doc.Language!.Value;
+            try
+            {
+                var (result, highlighted) = await Task.Run(() =>
+                {
+                    var r = Workspace.Decompiler.Decompile(assembly, token, language);
+                    var h = HighlightedDocument.Create(r.Text, language.ToCodeLanguage());
+                    return (r, h);
+                });
+                if (result.Success && IsDocumentOpen(doc))
+                    doc.ReplaceDecompiledContent(highlighted, result.TokenLines);
+            }
+            catch
+            {
+                // best effort refresh
+            }
+        }
     }
 
     private Task ShowSettingsAsync()
@@ -762,8 +812,7 @@ public sealed partial class MainWindowViewModel
         if (renamedNode is null && node.Kind == AssemblyNodeKind.Namespace)
             renamedNode = assembly.EnumerateAllNodes().FirstOrDefault(n => n.Kind == AssemblyNodeKind.Namespace && n.FullName == result.NewName);
         renamedNode ??= assembly.FindTypeNode(result.NewName ?? "");
-        _backStack.Clear();
-        _forwardStack.Clear();
+        ClearAllNavigationHistories();
         Explorer.ReplaceAssembly(assembly, renamedNode);
         var afterBytes = assembly.GetInMemoryModuleBytes() ?? MetadataEditor.CaptureSnapshot(assembly);
         PushMetadataHistory(assembly, new MetadataHistoryEntry
@@ -786,7 +835,7 @@ public sealed partial class MainWindowViewModel
 
     private void CloseDocumentsForAssembly(LoadedAssembly assembly)
     {
-        foreach (var doc in Documents.Where(d => ReferenceEquals(d.Assembly, assembly)).ToList())
+        foreach (var doc in AllDocuments.Where(d => ReferenceEquals(d.Assembly, assembly)).ToList())
             CloseDocument(doc);
     }
 
@@ -1226,14 +1275,17 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>Ctrl+click navigation: jump to the definition of the symbol at a 0-based position.</summary>
-    public async Task<bool> NavigateToSymbolAsync(CodeDocumentViewModel doc, int lineIndex, int columnIndex)
+    public async Task<bool> NavigateToSymbolAsync(CodeDocumentViewModel doc, int lineIndex, int columnIndex, bool newTab = true)
     {
         var contextNode = doc.Node ?? (doc.EntityToken != 0 ? doc.Assembly.FindNodeByToken(doc.EntityToken) : null);
         var others = Workspace.Assemblies.Where(a => !ReferenceEquals(a, doc.Assembly)).ToList();
+        var assembly = doc.Assembly;
+        var textSnapshot = doc.Text;
+        StatusMessage = "Resolving symbol…";
         SymbolNavigationTarget? target;
         try
         {
-            target = _symbolNavigator.Resolve(doc.Assembly, contextNode, doc.Text, lineIndex, columnIndex, others);
+            target = await Task.Run(() => _symbolNavigator.Resolve(assembly, contextNode, textSnapshot, lineIndex, columnIndex, others));
         }
         catch (Exception ex)
         {
@@ -1251,29 +1303,62 @@ public sealed partial class MainWindowViewModel
             StatusMessage = $"Go to definition: {target.DisplayName ?? "local/parameter"} (line {target.CaretLine})";
             return true;
         }
-        if (target.Node is not null)
+
+        var resolvedAssembly = target.Assembly;
+        var resolvedNode = target.Node;
+        if (resolvedNode is null && !string.IsNullOrWhiteSpace(target.RuntimeAssemblyPath))
         {
-            var language = doc.Kind == CodeDocumentKind.CSharp ? DecompilerLanguage.CSharp : SelectedLanguage;
-            var opened = await OpenEntityAsync(target.Assembly, target.Node, language, recordHistory: true);
+            var runtimePath = target.RuntimeAssemblyPath!;
+            try
+            {
+                var loaded = Workspace.FindByPath(runtimePath);
+                if (loaded is null)
+                {
+                    StatusMessage = $"Loading {Path.GetFileName(runtimePath)}…";
+                    var token = target.TargetToken;
+                    var loadResult = await Task.Run(() =>
+                    {
+                        var runtimeAssembly = Workspace.LoadAssembly(runtimePath);
+                        var node = token != 0
+                            ? runtimeAssembly.FindNodeByTokenIncludingHidden(token) ?? runtimeAssembly.FindNodeByToken(token)
+                            : null;
+                        return (runtimeAssembly, node);
+                    });
+                    loaded = loadResult.runtimeAssembly;
+                    resolvedNode = loadResult.node;
+                    if (Explorer.Roots.All(r => !ReferenceEquals(r.Node.Assembly, loaded)))
+                        Explorer.AddAssembly(loaded, expandRoot: false);
+                }
+                else if (target.TargetToken != 0)
+                {
+                    var token = target.TargetToken;
+                    resolvedNode = await Task.Run(() =>
+                        loaded.FindNodeByTokenIncludingHidden(token) ?? loaded.FindNodeByToken(token));
+                }
+                resolvedAssembly = loaded;
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Go to definition failed: {ex.Message}";
+                return false;
+            }
+        }
+        if (resolvedAssembly is null || resolvedNode is null)
+        {
+            StatusMessage = "No definition found for the symbol under the cursor.";
+            return false;
+        }
+        if (resolvedNode is not null)
+        {
+            var language = doc.Language ?? SelectedLanguage;
+            int revealTokenOverride = resolvedNode.Kind != AssemblyNodeKind.Type && target.TargetToken != 0
+                ? target.TargetToken
+                : 0;
+            var opened = await OpenEntityAsync(resolvedAssembly, resolvedNode, language, recordHistory: true,
+                forceNewTab: newTab, revealTokenOverride: revealTokenOverride);
             if (opened is null)
                 return false;
-            // Move the caret to the symbol name in the opened definition when it is visible in the document.
-            var shortName = (target.DisplayName ?? target.Node.Name).Split('(')[0].Trim();
-            if (shortName.Length > 0)
-            {
-                var idx = opened.Text.IndexOf(shortName, StringComparison.Ordinal);
-                if (idx >= 0 && idx < 200000)
-                {
-                    var line = 1;
-                    var lastNl = -1;
-                    for (var j = 0; j < idx; j++)
-                    {
-                        if (opened.Text[j] == '\n') { line++; lastNl = j; }
-                    }
-                    opened.RequestCaretMove(line, idx - lastNl);
-                }
-            }
-            StatusMessage = $"Go to definition: {target.DisplayName ?? target.Node.DisplayName}";
+            StatusMessage = $"Go to definition: {target.DisplayName ?? resolvedNode.DisplayName}";
             return true;
         }
         StatusMessage = "No definition found for the symbol under the cursor.";
@@ -1285,8 +1370,7 @@ public sealed partial class MainWindowViewModel
     {
         ClearMetadataHistory(assembly);
         CloseDocumentsForAssembly(assembly);
-        _backStack.Clear();
-        _forwardStack.Clear();
+        ClearAllNavigationHistories();
         AssemblyTreeNode? node = typeToken is { } token ? assembly.FindNodeByToken(token) : null;
         Explorer.ReplaceAssembly(assembly, node);
         var message = $"Applied C# changes to {assembly.Name}. Save the assembly (File → Save Assembly As…, Ctrl+Shift+S) to persist them.";
@@ -2122,8 +2206,7 @@ public sealed partial class MainWindowViewModel
         var afterBytes = assembly.GetInMemoryModuleBytes() ?? MetadataEditor.CaptureSnapshot(assembly);
         var resultNode = FindResultNode(assembly, result);
         CloseDocumentsForAssembly(assembly);
-        _backStack.Clear();
-        _forwardStack.Clear();
+        ClearAllNavigationHistories();
         Explorer.ReplaceAssembly(assembly, resultNode);
         var afterSelection = DescribeNode(resultNode ?? (Explorer.SelectedNode is { IsPlaceholder: false } vm ? vm.Node : null));
         PushMetadataHistory(assembly, new MetadataHistoryEntry
@@ -2253,8 +2336,7 @@ public sealed partial class MainWindowViewModel
     {
         MetadataEditor.RestoreSnapshot(assembly, bytes, hadInMemoryEdits, wasDirty);
         CloseDocumentsForAssembly(assembly);
-        _backStack.Clear();
-        _forwardStack.Clear();
+        ClearAllNavigationHistories();
         var node = FindSelectionNode(assembly, selection);
         Explorer.ReplaceAssembly(assembly, node);
         OnPropertyChanged(nameof(CurrentAssembly));
@@ -2884,7 +2966,7 @@ public sealed partial class MainWindowViewModel
                               (session.ExitCode is { } code ? $" (exit {code})" : "");
             });
         };
-        RefreshProcesses();
+        // Process enumeration scans /proc and is deferred until the Debug dock/Process Explorer is opened.
     }
 
     private void SyncDebugSessions(IDebuggerExtension ext)

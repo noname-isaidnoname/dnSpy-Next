@@ -44,12 +44,43 @@ echo "==> Building solution"
 dotnet build dnSpy.slnx -c "$CONFIGURATION" --no-restore -v:minimal --nologo
 
 if [[ "$RUN_TESTS" == "1" ]]; then
-	echo "==> Running core tests"
-	dotnet test tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj -c "$CONFIGURATION" --no-build -v:minimal --nologo
-	echo "==> Running extension tests"
-	dotnet test tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj -c "$CONFIGURATION" --no-build -v:minimal --nologo
-	echo "==> Running headless UI tests"
-	dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj -c "$CONFIGURATION" --no-build -v:minimal --nologo
+	echo "==> Running test suites in parallel (core, extensions, headless UI)"
+	TEST_LOGS="$(mktemp -d "${TMPDIR:-/tmp}/dnspy-next-test-logs.XXXXXX")"
+	run_suite() {
+		local name="$1"
+		local project="$2"
+		if dotnet test "$project" -c "$CONFIGURATION" --no-build -v:minimal --nologo >"$TEST_LOGS/$name.log" 2>&1; then
+			echo "0" > "$TEST_LOGS/$name.status"
+		else
+			echo "$?" > "$TEST_LOGS/$name.status"
+		fi
+	}
+	run_suite core tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj &
+	run_suite extensions tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj &
+	wait
+	# Run the CPU-heavy Avalonia headless suite alone so its 4 shards do not contend
+	# with Core/Extensions for the available cores (which can trip test timeouts).
+	(
+		if "$ROOT/scripts/run-app-tests.sh" \
+			"$ROOT/tests/DnSpy.App.Tests/bin/$CONFIGURATION/net11.0/DnSpy.App.Tests.dll" \
+			"${DNSPY_APP_TEST_SHARDS:-4}" >"$TEST_LOGS/app.log" 2>&1; then
+			echo "0" > "$TEST_LOGS/app.status"
+		else
+			echo "$?" > "$TEST_LOGS/app.status"
+		fi
+	)
+	TEST_FAILED=0
+	for suite in core extensions app; do
+		cat "$TEST_LOGS/$suite.log"
+		if [[ "$(cat "$TEST_LOGS/$suite.status")" != "0" ]]; then
+			echo "Test suite failed: $suite" >&2
+			TEST_FAILED=1
+		fi
+	done
+	rm -rf "$TEST_LOGS"
+	if [[ "$TEST_FAILED" != "0" ]]; then
+		exit 1
+	fi
 fi
 
 if [[ "$PUBLISH" == "1" ]]; then

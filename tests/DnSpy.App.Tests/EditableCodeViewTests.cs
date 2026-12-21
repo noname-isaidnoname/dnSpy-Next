@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -89,6 +90,32 @@ public sealed class EditableCodeViewTests
         var editor = view.GetVisualDescendants().OfType<TextEditor>().FirstOrDefault();
         Assert.NotNull(editor);
         return editor!;
+    }
+
+    private static IReadOnlyList<Color> GetLineColors(TextEditor editor, int lineNumber)
+    {
+        var textView = editor.TextArea.TextView;
+        textView.EnsureVisualLines();
+        var visualLine = textView.VisualLines.FirstOrDefault(v =>
+            v.FirstDocumentLine.LineNumber <= lineNumber && lineNumber <= v.LastDocumentLine.LineNumber);
+        Assert.NotNull(visualLine);
+        return visualLine!.Elements
+            .Where(e => e.DocumentLength > 0)
+            .Select(e => (e.TextRunProperties.ForegroundBrush as ISolidColorBrush)?.Color ?? default)
+            .ToList();
+    }
+
+    private static void AssertLineHasColor(TextEditor editor, int lineNumber, Color expected)
+    {
+        var colors = GetLineColors(editor, lineNumber);
+        Assert.Contains(expected, colors);
+    }
+
+    private static void AssertLineAllColor(TextEditor editor, int lineNumber, Color expected)
+    {
+        var colors = GetLineColors(editor, lineNumber);
+        Assert.NotEmpty(colors);
+        Assert.All(colors, color => Assert.Equal(expected, color));
     }
 
     [AvaloniaFact]
@@ -310,6 +337,143 @@ public sealed class EditableCodeViewTests
             var line3 = doc.GetLineByNumber(3);
             editor.TextArea.IndentationStrategy!.IndentLine(doc, line3);
             Assert.Equal("{\n        bar();\n    }", doc.Text);
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Edit_Updates_Line_Token_Colors_Immediately()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Text = "int value = 1;",
+            Language = CodeLanguage.CSharp,
+        };
+        var window = ShowWindow(view);
+        try
+        {
+            var editor = FindEditor(view);
+            int end = editor.Document.GetLineByNumber(1).EndOffset;
+            view.SetCaretPosition(1, end - editor.Document.GetLineByNumber(1).Offset + 1);
+            view.InsertTextAtCaret(" // note");
+            Assert.Equal("int value = 1; // note", editor.Document.Text);
+
+            var palette = ThemeManager.Current;
+            AssertLineHasColor(editor, 1, palette.SyntaxKeyword);
+            AssertLineHasColor(editor, 1, palette.SyntaxNumber);
+            AssertLineHasColor(editor, 1, palette.SyntaxComment);
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Edit_Newline_Insertion_And_Deletion_Update_Colors_Immediately()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Text = "int a = 1;\nint b = 2;",
+            Language = CodeLanguage.CSharp,
+        };
+        var window = ShowWindow(view);
+        try
+        {
+            var editor = FindEditor(view);
+            var doc = editor.Document;
+            var palette = ThemeManager.Current;
+
+            int line2Start = doc.GetLineByNumber(2).Offset;
+            doc.Insert(line2Start, "\n");
+            Assert.Equal("int a = 1;\n\nint b = 2;", doc.Text);
+            AssertLineHasColor(editor, 3, palette.SyntaxKeyword);
+            AssertLineHasColor(editor, 3, palette.SyntaxNumber);
+
+            int firstLineEnd = doc.GetLineByNumber(1).EndOffset;
+            int delimiterLength = doc.GetLineByNumber(1).DelimiterLength;
+            doc.Remove(firstLineEnd, delimiterLength);
+            doc.Remove(doc.GetLineByNumber(1).EndOffset, doc.GetLineByNumber(1).DelimiterLength);
+            Assert.Equal("int a = 1;int b = 2;", doc.Text);
+            AssertLineHasColor(editor, 1, palette.SyntaxKeyword);
+            AssertLineHasColor(editor, 1, palette.SyntaxNumber);
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Edit_BlockComment_State_Propagates_To_Following_Lines_Immediately()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Text = "int a = 1;\nint b = 2;\nint c = 3;",
+            Language = CodeLanguage.CSharp,
+        };
+        var window = ShowWindow(view);
+        try
+        {
+            var editor = FindEditor(view);
+            var doc = editor.Document;
+            var palette = ThemeManager.Current;
+
+            doc.Insert(doc.GetLineByNumber(2).Offset, "/* ");
+            Assert.Equal("int a = 1;\n/* int b = 2;\nint c = 3;", doc.Text);
+            AssertLineAllColor(editor, 3, palette.SyntaxComment);
+
+            doc.Insert(doc.GetLineByNumber(2).EndOffset, " */");
+            Assert.Equal("int a = 1;\n/* int b = 2; */\nint c = 3;", doc.Text);
+            AssertLineHasColor(editor, 3, palette.SyntaxKeyword);
+            Assert.DoesNotContain(palette.SyntaxComment, GetLineColors(editor, 3));
+        }
+        finally
+        {
+            CloseWindow(window);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Edit_Newline_Inside_Verbatim_And_Raw_Strings_Updates_Colors_Immediately()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var view = new EditableCodeView
+        {
+            Width = 700,
+            Height = 400,
+            Text = "var text = @\"hello\";\nvar raw = \"\"\"raw\"\"\";\nint after = 1;",
+            Language = CodeLanguage.CSharp,
+        };
+        var window = ShowWindow(view);
+        try
+        {
+            var editor = FindEditor(view);
+            var doc = editor.Document;
+            var palette = ThemeManager.Current;
+
+            int verbatimQuote = doc.GetText(0, doc.GetLineByNumber(1).Length).LastIndexOf('"');
+            doc.Insert(verbatimQuote, "\n");
+            Assert.Equal("var text = @\"hello\n\";\nvar raw = \"\"\"raw\"\"\";\nint after = 1;", doc.Text);
+            AssertLineHasColor(editor, 2, palette.SyntaxString);
+            AssertLineHasColor(editor, 4, palette.SyntaxKeyword);
+
+            int rawClosingStart = doc.GetText(doc.GetLineByNumber(3).Offset, doc.GetLineByNumber(3).Length).LastIndexOf("\"\"\"");
+            doc.Insert(doc.GetLineByNumber(3).Offset + rawClosingStart, "\n");
+            AssertLineHasColor(editor, 4, palette.SyntaxString);
+            AssertLineHasColor(editor, 5, palette.SyntaxKeyword);
         }
         finally
         {

@@ -155,7 +155,8 @@ public sealed class MainWindowTests
 
         var doc = await vm.OpenEntityAsync(assembly, methodNode, DecompilerLanguage.CSharp);
         Assert.NotNull(doc);
-        Assert.Contains("BuildReportAsync", doc!.Title);
+        Assert.Contains("TaskBoard", doc!.Title);
+        Assert.Contains("BuildReportAsync", doc.Text);
         Assert.DoesNotContain("(,", doc.Title);
         Assert.Contains("await foreach", doc.Text);
 
@@ -200,7 +201,8 @@ public sealed class MainWindowTests
         var doc = vm.ActiveDocument;
         Assert.NotNull(doc);
         Assert.Equal(CodeDocumentKind.IL, doc!.Kind);
-        Assert.Contains("Classify", doc.Title);
+        Assert.Contains("TaskBoard", doc.Title);
+        Assert.Contains("Classify", doc.Text);
         Assert.True(doc.IsFindVisible);
         Assert.Contains("critical", doc.FindQuery.ToLowerInvariant());
         Assert.NotEmpty(doc.Matches);
@@ -310,7 +312,7 @@ public sealed class MainWindowTests
         var method = type.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "Classify");
 
         var d1 = await vm.OpenEntityAsync(assembly, type, DecompilerLanguage.CSharp);
-        var d2 = await vm.OpenEntityAsync(assembly, method, DecompilerLanguage.CSharp);
+        var d2 = await vm.OpenEntityAsync(assembly, method, DecompilerLanguage.CSharp, forceNewTab: true);
         var d3 = await vm.OpenMetadataAsync(assembly);
         Assert.Equal(3, vm.Documents.Count);
         Assert.Same(d3, vm.ActiveDocument);

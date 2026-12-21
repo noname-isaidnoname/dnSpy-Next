@@ -135,6 +135,10 @@ public sealed class ViewerParityP0Tests
 		Assert.True(view.WordWrap);
 		Assert.True(doc.WordWrap);
 		Assert.True(documentView.WordWrap);
+		// Isolate wrap row counts from the baseline line-compression defaults.
+		view.CompressBlankLines = false;
+		view.CompressLinesWithoutAlphanumeric = false;
+		ForceRender(session.Window);
 
 		int longestLine = -1;
 		int longestLength = 0;
@@ -1016,7 +1020,7 @@ public sealed class ViewerParityP0Tests
 		Assert.Equal(BottomDockTab.Analyzer, main.SelectedBottomTab);
 
 		// Edit Type… opens the metadata editor for the containing type.
-		Assert.True(documentView.RequestEditContainingType());
+		Assert.True(documentView.RequestEditContainingType(), $"selected={main.Explorer.SelectedNode?.DisplayName}; status={main.StatusMessage}");
 		ForceRender(session.Window);
 		Assert.NotNull(session.Window.ActiveMetadataDialog);
 		session.Window.ActiveMetadataDialog!.Close();
@@ -1029,7 +1033,8 @@ public sealed class ViewerParityP0Tests
 		ForceRender(session.Window);
 		Assert.Equal(docCount + 1, main.Documents.Count);
 		Assert.NotNull(main.ActiveDocument);
-		Assert.Contains("Classify", main.ActiveDocument!.Title);
+		Assert.Contains("TaskBoard", main.ActiveDocument!.Title);
+		Assert.Contains("Classify", main.ActiveDocument!.Text);
 	}
 
 	private sealed class ViewerHostViewModel

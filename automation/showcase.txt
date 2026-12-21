@@ -27,7 +27,7 @@ screenshot docs/screenshots/04-call-graph-analyzer.png
 dock close
 select DnSpy.SampleLibrary.InMemoryTaskRepository::AddAsync
 language il
-expect-doc AddAsync
+expect-doc InMemoryTaskRepository.il
 expect-text ldstr
 screenshot docs/screenshots/05-il-disassembly.png
 
@@ -55,14 +55,14 @@ screenshot docs/screenshots/09-csharp-blue-classic.png
 theme dark
 # ---- AsmEditor: C# editing in the top-level Edit Code window ----
 select DnSpy.SampleLibrary.TaskBoard::Classify
-expect-doc Classify
+expect-doc TaskBoard.cs
 edit-method
 screenshot-dialog docs/screenshots/10-edit-code-csharp.png
 edit-code-replace "\"critical: \"" "\"edited-critical: \""
 screenshot-dialog docs/screenshots/11-edit-code-modified.png
 edit-code-compile
 select DnSpy.SampleLibrary.TaskBoard::Classify
-expect-doc Classify
+expect-doc TaskBoard.cs
 expect-text "edited-critical: "
 screenshot docs/screenshots/12-csharp-edit-applied.png
 

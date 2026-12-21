@@ -1,10 +1,15 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Text;
+using System.Text.RegularExpressions;
 using ICSharpCode.Decompiler;
 using ICSharpCode.Decompiler.CSharp;
+using ICSharpCode.Decompiler.CSharp.Transforms;
+using ICSharpCode.Decompiler.Documentation;
 using ICSharpCode.Decompiler.Disassembler;
 using ICSharpCode.Decompiler.Metadata;
 using dnlib.DotNet;
@@ -16,12 +21,27 @@ public enum DecompilerLanguage
 {
     CSharp,
     IL,
+    VisualBasic,
 }
 
-public sealed record DecompileResult(string Text, string? Error, DecompilerLanguage Language, TimeSpan Elapsed)
+public sealed record DecompileResult(
+    string Text,
+    string? Error,
+    DecompilerLanguage Language,
+    TimeSpan Elapsed,
+    IReadOnlyDictionary<int, int>? TokenLines = null)
 {
     public bool Success => Error is null;
-    public string LanguageDisplayName => Language == DecompilerLanguage.CSharp ? "C#" : "IL";
+    public string LanguageDisplayName => Language switch
+    {
+        DecompilerLanguage.CSharp => "C#",
+        DecompilerLanguage.VisualBasic => "VB",
+        _ => "IL",
+    };
+
+    /// <summary>1-based declaration line for a metadata token, when token comments were injected.</summary>
+    public int? GetTokenLine(int token) =>
+        TokenLines is not null && TokenLines.TryGetValue(token, out var line) ? line : null;
 }
 
 /// <summary>
@@ -53,6 +73,8 @@ public sealed class DecompilerPreferences
     public bool RecursivePatternMatching { get; set; } = true;
     public bool Ranges { get; set; } = true;
     public bool FunctionPointers { get; set; } = true;
+    /// <summary>Emit calli as a function-pointer invocation expression instead of pseudo `calli(...)` syntax (baseline default false).</summary>
+    public bool EmitCalliAsInvocationExpression { get; set; }
     public bool RequiredMembers { get; set; } = true;
     public bool InitAccessors { get; set; } = true;
     public bool RecordClasses { get; set; } = true;
@@ -71,8 +93,56 @@ public sealed class DecompilerPreferences
     public bool ExpandUsingDeclarations { get; set; }
     public bool AlwaysUseBraces { get; set; } = true;
     public bool SortCustomAttributes { get; set; }
+    /// <summary>Sort members within each type (methods/constructors, properties/indexers, events, fields, nested types) by name.</summary>
+    public bool SortMembers { get; set; }
+    /// <summary>Place <c>System</c> using directives before other namespaces when sorting usings (default true).</summary>
+    public bool SortSystemUsingStatementsFirst { get; set; } = true;
+    /// <summary>Keep field/property initializers on declarations instead of moving assignments into constructors (default true).</summary>
+    public bool AllowFieldInitializers { get; set; } = true;
+    /// <summary>Remove a single empty default constructor declaration (default true, matching dnSpy baseline).</summary>
+    public bool RemoveEmptyDefaultConstructors { get; set; } = true;
+    /// <summary>Add the <c>internal</c> modifier to non-public top-level types (default true).</summary>
+    public bool TypeAddInternalModifier { get; set; } = true;
+    /// <summary>Add the <c>private</c> modifier to private type members (default true).</summary>
+    public bool MemberAddPrivateModifier { get; set; } = true;
     /// <summary>Emit dnSpy-style token/RID/RVA/file-offset comments before C# types and members (default true).</summary>
     public bool ShowTokenAndRvaComments { get; set; } = true;
+    /// <summary>Add a namespace to types whose short name is ambiguous or conflicts with a member/type parameter (default true).</summary>
+    public bool FullyQualifyAmbiguousTypeNames { get; set; } = true;
+    /// <summary>Add namespaces to all non-builtin type references (default false).</summary>
+    public bool FullyQualifyAllTypes { get; set; }
+    /// <summary>Show hidden compiler-generated types/members by disabling the decompiler hiding/pattern transforms (default false).</summary>
+    public bool ForceShowAllMembers { get; set; }
+    /// <summary>Order methods, properties and events in source metadata order (default true).</summary>
+    public bool UseSourceCodeOrder { get; set; } = true;
+    /// <summary>Emit one custom attribute per line instead of combining attributes into one section (default true).</summary>
+    public bool OneCustomAttributePerLine { get; set; } = true;
+    /// <summary>Format integral C# literals in hexadecimal (values above 9, default false).</summary>
+    public bool HexadecimalNumbers { get; set; }
+    /// <summary>Insert optional parentheses for readability in decompiled C# expressions (default true).</summary>
+    public bool InsertParenthesesForReadability { get; set; } = true;
+
+    private int[] _decompilationOrder = [4, 3, 2, 1, 0];
+
+    /// <summary>Category order (Methods=4, Properties=3, Events=2, Fields=1, NestedTypes=0) for non-source ordering.</summary>
+    public IReadOnlyList<int> DecompilationOrder => _decompilationOrder;
+
+    public void SetDecompilationOrder(IReadOnlyList<int>? order)
+    {
+        if (order is null || order.Count != 5)
+            return;
+        var seen = new bool[5];
+        var copy = new int[5];
+        for (var i = 0; i < 5; i++)
+        {
+            var value = order[i];
+            if (value < 0 || value > 4 || seen[value])
+                return;
+            seen[value] = true;
+            copy[i] = value;
+        }
+        _decompilationOrder = copy;
+    }
 
     // ---- IL disassembler (ReflectionDisassembler) ----
     public bool ILShowMetadataTokens { get; set; } = true;
@@ -86,7 +156,7 @@ public sealed class DecompilerPreferences
     public bool ILShowSequencePoints { get; set; }
     // Baseline IL (ILSpy) options.
     public bool ILShowXmlDocumentation { get; set; } = true;
-    public bool ILShowInstructionBytes { get; set; }
+    public bool ILShowInstructionBytes { get; set; } = true;
     public bool ILShowOpCodeComments { get; set; }
     public bool ILSortMembers { get; set; }
     public bool ILShowLineNumbersAndFilenames { get; set; } = true;
@@ -99,15 +169,62 @@ public sealed class DecompilerService
     public const string Version = "ICSharpCode.Decompiler 11.3.0";
     public DecompilerPreferences Preferences { get; } = new();
 
+    /// <summary>
+    /// Optional provider of additional assembly paths (usually the workspace's loaded assemblies)
+    /// used as Roslyn metadata references when converting C# to Visual Basic.
+    /// </summary>
+    public Func<IEnumerable<string>>? ReferenceAssemblyProvider { get; set; }
+
+    private const int DecompileCacheLimit = 128;
+    private static readonly ConcurrentDictionary<string, DecompileResult> DecompileCache = new(StringComparer.Ordinal);
+    // Serializes concurrent decompilations of the same entity so rapid explorer clicks
+    // share one computation instead of launching duplicate CPU-heavy decompiles.
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> DecompileLocks = new(StringComparer.Ordinal);
+    private static PropertyInfo[]? _preferenceProperties;
+
     public DecompileResult Decompile(LoadedAssembly assembly, int token, DecompilerLanguage language, CancellationToken cancellationToken = default)
     {
         var sw = Stopwatch.StartNew();
         try
         {
-            var text = language == DecompilerLanguage.CSharp
-                ? DecompileCSharpToken(assembly, token, cancellationToken)
-                : DecompileILToken(assembly, token, cancellationToken);
-            return new DecompileResult(text, null, language, sw.Elapsed);
+            string? cacheKey = null;
+            if (!string.IsNullOrWhiteSpace(assembly.Path))
+            {
+                cacheKey = TryBuildCacheKey(assembly, token, language);
+                if (cacheKey is not null && DecompileCache.TryGetValue(cacheKey, out var cached))
+                    return cached with { Elapsed = sw.Elapsed };
+            }
+            SemaphoreSlim? gate = cacheKey is null ? null : DecompileLocks.GetOrAdd(cacheKey, static _ => new SemaphoreSlim(1, 1));
+            bool gateEntered = false;
+            try
+            {
+                if (gate is not null)
+                {
+                    gate.Wait(cancellationToken);
+                    gateEntered = true;
+                    if (DecompileCache.TryGetValue(cacheKey!, out var raced))
+                        return raced with { Elapsed = sw.Elapsed };
+                }
+                var decompiled = language switch
+                {
+                    DecompilerLanguage.CSharp => DecompileCSharpToken(assembly, token, cancellationToken),
+                    DecompilerLanguage.VisualBasic => DecompileVisualBasicToken(assembly, token, cancellationToken),
+                    _ => DecompileILToken(assembly, token, cancellationToken),
+                };
+                var result = new DecompileResult(decompiled.Text, decompiled.Error, language, sw.Elapsed, decompiled.TokenLines);
+                if (cacheKey is not null)
+                {
+                    if (DecompileCache.Count >= DecompileCacheLimit)
+                        DecompileCache.Clear();
+                    DecompileCache[cacheKey] = result;
+                }
+                return result;
+            }
+            finally
+            {
+                if (gateEntered)
+                    gate!.Release();
+            }
         }
         catch (OperationCanceledException)
         {
@@ -115,31 +232,129 @@ public sealed class DecompilerService
         }
         catch (Exception ex)
         {
-            var error = $"// Failed to decompile 0x{token:X8} ({language}): {ex.Message}";
+            var comment = language == DecompilerLanguage.VisualBasic ? "'" : "//";
+            var error = $"{comment} Failed to decompile 0x{token:X8} ({language}): {ex.Message}";
             return new DecompileResult(error, ex.Message, language, sw.Elapsed);
+        }
+    }
+
+    private string? TryBuildCacheKey(LoadedAssembly assembly, int token, DecompilerLanguage language) =>
+        TryBuildCacheKey(assembly, language, token.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    private string? TryBuildCacheKey(LoadedAssembly assembly, DecompilerLanguage language, string targetKey)
+    {
+        try
+        {
+            string prefix;
+            if (assembly.HasInMemoryEdits)
+            {
+                var bytes = assembly.GetInMemoryModuleBytes();
+                if (bytes is null)
+                    return null;
+                prefix = $"{assembly.Id}|edited:{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(bytes)}:{bytes.Length}";
+            }
+            else
+            {
+                var info = new FileInfo(assembly.Path);
+                if (!info.Exists)
+                    return null;
+                prefix = $"{assembly.Path}|{info.LastWriteTimeUtc.Ticks}|{info.Length}";
+            }
+            var props = _preferenceProperties ??= typeof(DecompilerPreferences)
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .OrderBy(p => p.Name, StringComparer.Ordinal)
+                .ToArray();
+            var sb = new StringBuilder(256);
+            sb.Append(prefix).Append('|')
+                .Append((int)language).Append('|').Append(targetKey);
+            foreach (var prop in props)
+            {
+                sb.Append('|').Append(prop.Name).Append('=');
+                var value = prop.GetValue(Preferences);
+                if (value is System.Collections.IEnumerable enumerable and not string)
+                {
+                    sb.Append('[');
+                    foreach (var item in enumerable)
+                        sb.Append(item).Append(',');
+                    sb.Append(']');
+                }
+                else
+                {
+                    sb.Append(value);
+                }
+            }
+            return sb.ToString();
+        }
+        catch
+        {
+            return null;
         }
     }
 
     public DecompileResult DecompileAssembly(LoadedAssembly assembly, DecompilerLanguage language, CancellationToken cancellationToken = default)
     {
         var sw = Stopwatch.StartNew();
+        string? cacheKey = null;
+        if (!assembly.HasInMemoryEdits && !string.IsNullOrWhiteSpace(assembly.Path))
+        {
+            cacheKey = TryBuildCacheKey(assembly, language, "assembly");
+            if (cacheKey is not null && DecompileCache.TryGetValue(cacheKey, out var cached))
+                return cached with { Elapsed = sw.Elapsed };
+        }
         try
         {
             string text;
+            string? error = null;
             if (language == DecompilerLanguage.CSharp)
             {
-                text = NormalizeLineEndings(RunCSharpDecompile(assembly, decompiler => decompiler.DecompileWholeModuleAsString()));
+                text = NormalizeLineEndings(RunCSharpDecompile(assembly, decompiler => decompiler.DecompileWholeModuleAsSingleFile()));
                 if (Preferences.ShowTokenAndRvaComments)
                     text = DecompilerTokenComments.InjectCSharp(text, assembly.Module).Text;
+                text = NormalizeOutputText(text);
+            }
+            else if (language == DecompilerLanguage.VisualBasic)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var csharp = NormalizeLineEndings(RunCSharpDecompile(assembly, decompiler => decompiler.DecompileWholeModuleAsSingleFile()));
+                if (Preferences.ShowTokenAndRvaComments)
+                    csharp = DecompilerTokenComments.InjectCSharp(csharp, assembly.Module).Text;
+                cancellationToken.ThrowIfCancellationRequested();
+                var conversion = VisualBasicDecompiler.Convert(assembly, csharp, ReferenceAssemblyProvider?.Invoke(), cancellationToken);
+                if (conversion.Success)
+                {
+                    text = NormalizeOutputText(conversion.Text!);
+                }
+                else
+                {
+                    error = conversion.Error ?? "unknown conversion error";
+                    text = BuildVisualBasicConversionFailure(csharp, error);
+                }
             }
             else
             {
                 text = DecompileILAssembly(assembly, cancellationToken);
-                if (Preferences.ILShowTokenAndRvaComments)
-                    text = DecompilerTokenComments.InjectIL(text, assembly.Module).Text;
+                using var peFile = CreatePEImage(assembly);
+                var xmlDocs = Preferences.ILShowXmlDocumentation ? CreateILXmlDocLookup(peFile) : null;
+                if (Preferences.ILShowTokenAndRvaComments || xmlDocs is not null)
+                {
+                    text = DecompilerTokenComments.InjectIL(
+                        text,
+                        assembly.Module,
+                        fallbackToken: null,
+                        includeTokenComments: Preferences.ILShowTokenAndRvaComments,
+                        extraComments: xmlDocs).Text;
+                }
                 text = ApplyILPostProcessing(text, Preferences);
+                text = NormalizeOutputText(text);
             }
-            return new DecompileResult(text, null, language, sw.Elapsed);
+            var result = new DecompileResult(text, error, language, sw.Elapsed);
+            if (cacheKey is not null && error is null)
+            {
+                if (DecompileCache.Count >= DecompileCacheLimit)
+                    DecompileCache.Clear();
+                DecompileCache[cacheKey] = result;
+            }
+            return result;
         }
         catch (OperationCanceledException)
         {
@@ -147,7 +362,8 @@ public sealed class DecompilerService
         }
         catch (Exception ex)
         {
-            var message = $"// Failed to decompile module ({language}): {ex.Message}";
+            var comment = language == DecompilerLanguage.VisualBasic ? "'" : "//";
+            var message = $"{comment} Failed to decompile module ({language}): {ex.Message}";
             return new DecompileResult(message, ex.Message, language, sw.Elapsed);
         }
     }
@@ -159,7 +375,7 @@ public sealed class DecompilerService
     public static DecompilerSettings CreateSettings(DecompilerPreferences p)
     {
         ArgumentNullException.ThrowIfNull(p);
-        return new(LanguageVersion.Latest)
+        var settings = new DecompilerSettings(LanguageVersion.Latest)
         {
             ThrowOnAssemblyResolveErrors = false,
             UseSdkStyleProjectFormat = true,
@@ -205,23 +421,80 @@ public sealed class DecompilerService
             AlwaysUseBraces = p.AlwaysUseBraces,
             SortCustomAttributes = p.SortCustomAttributes,
         };
+        // Baseline layout defaults: tab indentation rendered at width 4, one blank line
+        // between members/types and after usings, and no trailing whitespace on lines.
+        var formatting = settings.CSharpFormattingOptions;
+        formatting.IndentationString = "\t";
+        formatting.RemoveEndOfLineWhiteSpace = true;
+        formatting.MinimumBlankLinesAfterUsings = 1;
+        formatting.MinimumBlankLinesBetweenMembers = 1;
+        formatting.MinimumBlankLinesBetweenTypes = 1;
+        if (p.ForceShowAllMembers)
+            ApplyForceShowAllMembers(settings);
+        return settings;
+    }
+
+    private static void ApplyForceShowAllMembers(DecompilerSettings settings)
+    {
+        // ICSharpCode.Decompiler 11.3 couples hiding compiler-generated members/types to the
+        // language-feature flags used to transform them. Disabling those flags makes the hidden
+        // state machines, display classes, backing fields and helper methods visible again.
+        settings.AsyncAwait = false;
+        settings.AsyncEnumerator = false;
+        settings.AnonymousMethods = false;
+        settings.LocalFunctions = false;
+        settings.YieldReturn = false;
+        settings.AutomaticProperties = false;
+        settings.AutomaticEvents = false;
+        settings.GetterOnlyAutomaticProperties = false;
+        settings.SwitchStatementOnString = false;
+        settings.ArrayInitializers = false;
+        settings.AnonymousTypes = false;
+        settings.Dynamic = false;
+        settings.FixedBuffers = false;
+        settings.InlineArrays = false;
+        settings.ExtensionMembers = false;
+        settings.FieldKeyword = false;
+        settings.UsePrimaryConstructorSyntaxForNonRecordTypes = false;
+    }
+
+    /// <summary>Applies dnSpy layout post-transforms to a C# decompiler instance.</summary>
+    public static void ConfigureDecompiler(CSharpDecompiler decompiler, DecompilerPreferences p)
+    {
+        ArgumentNullException.ThrowIfNull(decompiler);
+        ArgumentNullException.ThrowIfNull(p);
+        decompiler.AstTransforms.Add(new DecompilerLayoutTransform(p));
     }
 
     public static string DescribeSettings() => $"{Version} · C# {LanguageVersion.Latest}";
 
-    private CSharpDecompiler CreateCSharpDecompiler(LoadedAssembly assembly) =>
-        new(assembly.Path, CreateAssemblyResolver(assembly), CreateSettings());
+    private CSharpDecompiler CreateCSharpDecompiler(LoadedAssembly assembly, DecompilerSettings settings)
+    {
+        var decompiler = new CSharpDecompiler(assembly.Path, CreateAssemblyResolver(assembly), settings);
+        ConfigureDecompiler(decompiler, Preferences);
+        return decompiler;
+    }
 
-    private string RunCSharpDecompile(LoadedAssembly assembly, Func<CSharpDecompiler, string> decompile)
+    private string RunCSharpDecompile(LoadedAssembly assembly, Func<CSharpDecompiler, ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree> decompile)
     {
         // When the in-memory dnlib module has edits, decompile a serialized snapshot of it so
         // renames are reflected immediately, without forcing the user to save first.
         var bytes = assembly.GetInMemoryModuleBytes();
+        var settings = CreateSettings();
+        ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree tree;
         if (bytes is null)
-            return decompile(CreateCSharpDecompiler(assembly));
-        using var peFile = new PEFile(assembly.Path, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
-        var editedDecompiler = new CSharpDecompiler(peFile, CreateAssemblyResolver(assembly), CreateSettings());
-        return decompile(editedDecompiler);
+        {
+            tree = decompile(CreateCSharpDecompiler(assembly, settings));
+        }
+        else
+        {
+            using var peFile = new PEFile(assembly.Path, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
+            var editedDecompiler = new CSharpDecompiler(peFile, CreateAssemblyResolver(assembly), settings);
+            ConfigureDecompiler(editedDecompiler, Preferences);
+            tree = decompile(editedDecompiler);
+        }
+        DecompilerAstPostProcessor.Apply(tree, Preferences, settings);
+        return DecompilerAstPostProcessor.Render(tree, Preferences, settings);
     }
 
     private static PEFile CreatePEImage(LoadedAssembly assembly)
@@ -232,19 +505,112 @@ public sealed class DecompilerService
             : new PEFile(assembly.Path, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
     }
 
-    private string DecompileCSharpToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
+    private sealed record DecompiledTokenText(string Text, IReadOnlyDictionary<int, int>? TokenLines = null, string? Error = null);
+
+    private DecompiledTokenText DecompileCSharpToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var handle = MetadataTokens.EntityHandle(token);
-        var text = NormalizeLineEndings(RunCSharpDecompile(assembly, decompiler => decompiler.DecompileAsString(handle)));
+        var text = NormalizeLineEndings(RunCSharpDecompile(assembly, decompiler => decompiler.Decompile(handle)));
         cancellationToken.ThrowIfCancellationRequested();
+        IReadOnlyDictionary<int, int>? tokenLines = null;
         if (Preferences.ShowTokenAndRvaComments)
         {
             IMDTokenProvider? fallback = null;
             try { fallback = assembly.Module.ResolveToken(token); } catch { }
-            text = DecompilerTokenComments.InjectCSharp(text, assembly.Module, fallback).Text;
+            var application = DecompilerTokenComments.InjectCSharp(text, assembly.Module, fallback);
+            text = application.Text;
+            tokenLines = AddAccessorTokenLines(assembly.Module, application.TokenLines);
         }
-        return text;
+        return new DecompiledTokenText(NormalizeOutputText(text), tokenLines);
+    }
+
+    private DecompiledTokenText DecompileVisualBasicToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var csharp = DecompileCSharpToken(assembly, token, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        var table = MDToken.ToTable(token);
+        var isMemberToken = table is Table.Method or Table.Field or Table.Property or Table.Event;
+        var conversion = VisualBasicDecompiler.Convert(
+            assembly,
+            csharp.Text,
+            ReferenceAssemblyProvider?.Invoke(),
+            cancellationToken,
+            wrapTopLevelMember: isMemberToken);
+        if (!conversion.Success)
+        {
+            var error = conversion.Error ?? "unknown conversion error";
+            return new DecompiledTokenText(BuildVisualBasicConversionFailure(csharp.Text, error), null, error);
+        }
+        var text = NormalizeOutputText(conversion.Text!);
+        IReadOnlyDictionary<int, int>? tokenLines = null;
+        if (Preferences.ShowTokenAndRvaComments)
+        {
+            var parsed = VisualBasicDecompiler.ParseTokenLines(text);
+            if (parsed.Count > 0 || csharp.TokenLines is not null)
+                tokenLines = AddAccessorTokenLines(assembly.Module, parsed);
+        }
+        return new DecompiledTokenText(text, tokenLines);
+    }
+
+    private static string BuildVisualBasicConversionFailure(string csharpText, string error)
+    {
+        var sb = new StringBuilder();
+        var cleanError = error.Replace('\r', ' ').Replace('\n', ' ').Trim();
+        sb.Append("' Conversion failed: ").Append(cleanError);
+        foreach (var line in NormalizeLineEndings(csharpText).Split('\n'))
+        {
+            sb.Append('\n');
+            sb.Append(line.Length == 0 ? "'" : "' " + line);
+        }
+        return NormalizeOutputText(sb.ToString());
+    }
+
+    /// <summary>
+    /// Adds getter/setter/add/remove accessor method tokens as aliases of their containing
+    /// property/event declaration line, so clicking an accessor child jumps to the visible member.
+    /// </summary>
+    private static IReadOnlyDictionary<int, int>? AddAccessorTokenLines(ModuleDef? module, IReadOnlyDictionary<int, int>? tokenLines)
+    {
+        if (module is null || tokenLines is null || tokenLines.Count == 0)
+            return tokenLines;
+        var result = new Dictionary<int, int>(tokenLines);
+        try
+        {
+            foreach (var type in module.GetTypes())
+            {
+                foreach (var property in type.Properties)
+                {
+                    if (!result.TryGetValue(unchecked((int)property.MDToken.Raw), out var line))
+                        continue;
+                    foreach (var method in property.GetMethods)
+                        result.TryAdd(unchecked((int)method.MDToken.Raw), line);
+                    foreach (var method in property.SetMethods)
+                        result.TryAdd(unchecked((int)method.MDToken.Raw), line);
+                    foreach (var method in property.OtherMethods)
+                        result.TryAdd(unchecked((int)method.MDToken.Raw), line);
+                }
+                foreach (var evt in type.Events)
+                {
+                    if (!result.TryGetValue(unchecked((int)evt.MDToken.Raw), out var line))
+                        continue;
+                    if (evt.AddMethod is { } add)
+                        result.TryAdd(unchecked((int)add.MDToken.Raw), line);
+                    if (evt.RemoveMethod is { } remove)
+                        result.TryAdd(unchecked((int)remove.MDToken.Raw), line);
+                    if (evt.InvokeMethod is { } invoke)
+                        result.TryAdd(unchecked((int)invoke.MDToken.Raw), line);
+                    foreach (var method in evt.OtherMethods)
+                        result.TryAdd(unchecked((int)method.MDToken.Raw), line);
+                }
+            }
+        }
+        catch
+        {
+            // Best effort; direct member tokens are still mapped.
+        }
+        return result;
     }
 
     private ReflectionDisassembler CreateDisassembler(LoadedAssembly assembly, PlainTextOutput output, CancellationToken cancellationToken, ICSharpCode.Decompiler.DebugInfo.IDebugInfoProvider? debugInfo = null)
@@ -262,6 +628,7 @@ public sealed class DecompilerService
             ShowRawRVAOffsetAndBytes = p.ILShowRawRVAOffsetAndBytes || p.ILShowInstructionBytes,
             ExpandMemberDefinitions = p.ILExpandMemberDefinitions,
             ShowSequencePoints = p.ILShowLineNumbersAndFilenames || p.ILShowSequencePoints,
+            EntityProcessor = p.ILSortMembers ? new SortingEntityProcessor() : null,
             DebugInfo = debugInfo,
         };
     }
@@ -285,9 +652,273 @@ public sealed class DecompilerService
 
     private static string ApplyILPostProcessing(string text, DecompilerPreferences preferences)
     {
+        if (preferences.ILHexadecimalNumbers)
+            text = ApplyILHexNumbers(text);
         if (preferences.ILShowOpCodeComments)
             text = AppendILOpCodeComments(text);
         return text;
+    }
+
+    private static Func<IMemberDef, IEnumerable<string>>? CreateILXmlDocLookup(PEFile peFile)
+    {
+        try
+        {
+            var provider = XmlDocLoader.LoadDocumentation(peFile);
+            if (provider is null)
+                return null;
+            return member =>
+            {
+                try
+                {
+                    var raw = member.MDToken.Raw;
+                    if (raw == 0)
+                        return Array.Empty<string>();
+                    var handle = MetadataTokens.EntityHandle(unchecked((int)raw));
+                    if (handle.IsNil)
+                        return Array.Empty<string>();
+                    foreach (var id in peFile.GetIdStringCandidates(handle))
+                    {
+                        var documentation = provider.GetDocumentation(id);
+                        if (!string.IsNullOrWhiteSpace(documentation))
+                            return FormatXmlDocLines(documentation);
+                    }
+                }
+                catch
+                {
+                    // Missing/invalid documentation must never fail disassembly.
+                }
+                return Array.Empty<string>();
+            };
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static IReadOnlyList<string> FormatXmlDocLines(string documentation)
+    {
+        var result = new List<string>();
+        foreach (var rawLine in documentation.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+        {
+            var line = rawLine.Trim();
+            if (line.Length == 0)
+                continue;
+            result.Add("/// " + line);
+        }
+        return result;
+    }
+
+    private static string ApplyILHexNumbers(string text)
+    {
+        if (string.IsNullOrEmpty(text) || !text.Contains("IL_", StringComparison.Ordinal) && !text.Contains("(", StringComparison.Ordinal))
+            return text;
+        var lines = text.Split('\n');
+        var changed = false;
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var line = lines[i];
+            var updated = ConvertILHexNumbersOnLine(line);
+            if (!string.Equals(updated, line, StringComparison.Ordinal))
+            {
+                lines[i] = updated;
+                changed = true;
+            }
+        }
+        return changed ? string.Join('\n', lines) : text;
+    }
+
+    private static string ConvertILHexNumbersOnLine(string line)
+    {
+        var colon = FindILInstructionColon(line);
+        if (colon < 0)
+            return ConvertPrimitiveConstants(line);
+
+        var commentStart = FindILCommentStart(line, colon + 1);
+        var end = commentStart < 0 ? line.Length : commentStart;
+        var code = line[(colon + 1)..end];
+        var changed = false;
+        var builder = new StringBuilder(code.Length + 8);
+        var index = 0;
+        while (index < code.Length)
+        {
+            if (char.IsLetter(code[index]) || code[index] == '_')
+            {
+                var opcodeStart = index;
+                while (index < code.Length && (char.IsLetterOrDigit(code[index]) || code[index] is '.' or '_'))
+                    index++;
+                var token = code[opcodeStart..index];
+                var isIntegerLoad = token is "ldc.i4" or "ldc.i4.s" or "ldc.i8";
+                if (!isIntegerLoad)
+                {
+                    builder.Append(token);
+                    continue;
+                }
+                builder.Append(token);
+                // Preserve whitespace then convert a single decimal integer operand.
+                while (index < code.Length && char.IsWhiteSpace(code[index]))
+                {
+                    builder.Append(code[index]);
+                    index++;
+                }
+                var operandStart = index;
+                if (index < code.Length && code[index] == '-')
+                    index++;
+                while (index < code.Length && char.IsDigit(code[index]))
+                    index++;
+                if (index > operandStart)
+                {
+                    var operand = code[operandStart..index];
+                    var converted = ConvertIntegerLiteral(operand);
+                    if (!string.Equals(converted, operand, StringComparison.Ordinal))
+                        changed = true;
+                    builder.Append(converted);
+                }
+                continue;
+            }
+            builder.Append(code[index]);
+            index++;
+        }
+        var newCode = builder.ToString();
+        if (changed)
+            line = line[..(colon + 1)] + newCode + line[end..];
+        return ConvertPrimitiveConstants(line);
+    }
+
+    private static int FindILInstructionColon(string line)
+    {
+        var search = 0;
+        while (search < line.Length)
+        {
+            var index = line.IndexOf("IL_", search, StringComparison.Ordinal);
+            if (index < 0)
+                return -1;
+            var pos = index + 3;
+            var digits = 0;
+            while (pos < line.Length && Uri.IsHexDigit(line[pos]))
+            {
+                pos++;
+                digits++;
+            }
+            if (digits >= 4 && pos < line.Length && line[pos] == ':')
+                return pos;
+            search = index + 3;
+        }
+        return -1;
+    }
+
+    private static int FindILCommentStart(string line, int start)
+    {
+        var inString = false;
+        for (var i = start; i < line.Length; i++)
+        {
+            var c = line[i];
+            if (c == '"')
+            {
+                inString = !inString;
+                continue;
+            }
+            if (inString)
+                continue;
+            if (c == '/' && i + 1 < line.Length && (line[i + 1] == '/' || line[i + 1] == '*'))
+                return i;
+        }
+        return -1;
+    }
+
+    private static string ConvertPrimitiveConstants(string line)
+    {
+        if (line.IndexOf("int", StringComparison.Ordinal) < 0 && line.IndexOf("char", StringComparison.Ordinal) < 0)
+            return line;
+        // Convert integer constant operands such as int32(100) or uint8(10) in field/attribute lines.
+        // Operate on a masked copy so string literals and comments are never rewritten.
+        var masked = MaskILStringsAndComments(line);
+        var matches = Regex.Matches(masked, @"\b(u?int(?:8|16|32|64)|char)\((-?\d+)\)");
+        if (matches.Count == 0)
+            return line;
+        var builder = new StringBuilder(line);
+        for (var i = matches.Count - 1; i >= 0; i--)
+        {
+            var match = matches[i];
+            var original = line.Substring(match.Index, match.Length);
+            var converted = ConvertIntegerLiteral(match.Groups[2].Value);
+            var replacement = match.Groups[1].Value + "(" + converted + ")";
+            if (!string.Equals(original, replacement, StringComparison.Ordinal))
+                builder.Remove(match.Index, match.Length).Insert(match.Index, replacement);
+        }
+        return builder.ToString();
+    }
+
+    private static string MaskILStringsAndComments(string line)
+    {
+        var chars = line.ToCharArray();
+        var inString = false;
+        var inBlockComment = false;
+        for (var i = 0; i < chars.Length; i++)
+        {
+            var c = chars[i];
+            if (inBlockComment)
+            {
+                if (c == '*' && i + 1 < chars.Length && chars[i + 1] == '/')
+                {
+                    chars[i] = chars[i + 1] = ' ';
+                    inBlockComment = false;
+                    i++;
+                }
+                else if (c != ' ')
+                    chars[i] = ' ';
+                continue;
+            }
+            if (inString)
+            {
+                if (c == '\\' && i + 1 < chars.Length)
+                {
+                    chars[i] = chars[i + 1] = ' ';
+                    i++;
+                }
+                else if (c == '"')
+                {
+                    chars[i] = ' ';
+                    inString = false;
+                }
+                else if (c != ' ')
+                    chars[i] = ' ';
+                continue;
+            }
+            if (c == '"')
+            {
+                chars[i] = ' ';
+                inString = true;
+                continue;
+            }
+            if (c == '/' && i + 1 < chars.Length && chars[i + 1] == '/')
+            {
+                for (var j = i; j < chars.Length; j++)
+                    chars[j] = ' ';
+                break;
+            }
+            if (c == '/' && i + 1 < chars.Length && chars[i + 1] == '*')
+            {
+                chars[i] = chars[i + 1] = ' ';
+                inBlockComment = true;
+                i++;
+            }
+        }
+        return new string(chars);
+    }
+
+    private static string ConvertIntegerLiteral(string operand)
+    {
+        if (operand.Length == 0 || operand.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            return operand;
+        var negative = operand.StartsWith('-');
+        var digits = negative ? operand[1..] : operand;
+        if (digits.Length == 0 || !ulong.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var magnitude))
+            return operand;
+        if (magnitude <= 9)
+            return operand;
+        var hex = "0x" + magnitude.ToString("X", System.Globalization.CultureInfo.InvariantCulture);
+        return negative ? "-" + hex : hex;
     }
 
     private static string AppendILOpCodeComments(string text)
@@ -322,7 +953,7 @@ public sealed class DecompilerService
         return changed ? string.Join('\n', lines) : text;
     }
 
-    private string DecompileILToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
+    private DecompiledTokenText DecompileILToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var peFile = CreatePEImage(assembly);
@@ -352,13 +983,22 @@ public sealed class DecompilerService
                 throw new NotSupportedException($"Metadata table {table} can't be disassembled directly.");
         }
         var text = NormalizeLineEndings(output.ToString());
-        if (Preferences.ILShowTokenAndRvaComments)
+        IReadOnlyDictionary<int, int>? tokenLines = null;
+        var xmlDocs = Preferences.ILShowXmlDocumentation ? CreateILXmlDocLookup(peFile) : null;
+        if (Preferences.ILShowTokenAndRvaComments || xmlDocs is not null)
         {
             IMDTokenProvider? fallback = null;
             try { fallback = assembly.Module.ResolveToken(token); } catch { }
-            text = DecompilerTokenComments.InjectIL(text, assembly.Module, fallback).Text;
+            var application = DecompilerTokenComments.InjectIL(
+                text,
+                assembly.Module,
+                fallback,
+                includeTokenComments: Preferences.ILShowTokenAndRvaComments,
+                extraComments: xmlDocs);
+            text = application.Text;
+            tokenLines = AddAccessorTokenLines(assembly.Module, application.TokenLines);
         }
-        return ApplyILPostProcessing(text, Preferences);
+        return new DecompiledTokenText(NormalizeOutputText(ApplyILPostProcessing(text, Preferences)), tokenLines);
     }
 
     private string DecompileILAssembly(LoadedAssembly assembly, CancellationToken cancellationToken)
@@ -391,6 +1031,16 @@ public sealed class DecompilerService
     }
 
     private static string NormalizeLineEndings(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
+
+    private static string NormalizeOutputText(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return text ?? "";
+        var lines = NormalizeLineEndings(text).Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+            lines[i] = lines[i].TrimEnd(' ', '\t');
+        return string.Join('\n', lines);
+    }
 }
 
 /// <summary>

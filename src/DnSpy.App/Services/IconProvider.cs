@@ -38,8 +38,7 @@ public static class IconProvider
 
     public static string NodeIconHint(AssemblyTreeNode node)
     {
-        if (node.IconHint == "Folder" && node.GetChildren().Count == 0)
-            return "FolderClosed";
+        // Never call GetChildren() here: choosing an icon must not materialize a folder's children.
         return node.IconHint ?? node.Kind.ToString();
     }
 

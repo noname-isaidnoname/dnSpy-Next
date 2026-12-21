@@ -222,6 +222,27 @@ public sealed class TextFormattingTests
 	}
 
 	[Fact]
+	public void CSharp_ConstructorPropertyAndInterfaceDeclarations_UseSemanticKinds()
+	{
+		const string text =
+			"public sealed class Widget\n" +
+			"{\n" +
+			"\tpublic Widget(int id) { }\n" +
+			"\tpublic int Count => _items.Count;\n" +
+			"\tpublic string Name { get; }\n" +
+			"\tpublic void Run() { }\n" +
+			"}\n" +
+			"public interface IWidget { }";
+		var document = HighlightedDocument.Create(text, CodeLanguage.CSharp);
+		AssertSpanInvariant(document);
+		Assert.Contains(("Widget", CodeTokenKind.TypeName), Tokens(document.HighlightedLines[2]));
+		Assert.Contains(("Count", CodeTokenKind.PropertyName), Tokens(document.HighlightedLines[3]));
+		Assert.Contains(("Name", CodeTokenKind.PropertyName), Tokens(document.HighlightedLines[4]));
+		Assert.Contains(("Run", CodeTokenKind.MethodName), Tokens(document.HighlightedLines[5]));
+		Assert.Contains(("IWidget", CodeTokenKind.InterfaceName), Tokens(document.HighlightedLines[7]));
+	}
+
+	[Fact]
 	public void CSharp_CRLF_SplittingPreservesText()
 	{
 		const string text = "a\r\nb\r\n";

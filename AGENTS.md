@@ -41,8 +41,8 @@ license (keep attribution); do not copy Windows-only dependencies.
 ## Commands
 
 ```bash
-./build.sh                                  # Release build, all test suites, publish artifacts/dnspy
-./build.sh -c Debug --no-publish            # faster local build + tests
+./build.sh                                  # Release build, all test suites in parallel, publish artifacts/dnspy
+./build.sh -c Debug --no-publish            # faster local build + parallel test suites
 dotnet test tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj
 dotnet test tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj
 dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj
@@ -302,16 +302,20 @@ instead.
 * The partial skeleton path requires the target type's parent to be a compilation unit or
   namespace; nested target types fall back to full-class source.
 
-### 14. Ctrl+click navigation wiring and limits (12/19/2026 09:38 PM)
+### 14. Ctrl+click navigation wiring and limits (12/20/2026 05:20 PM)
 * `CodeView` raises `NavigationRequested` (`CodeNavigationRequest`: 0-based line/column, line
   text, word) on Ctrl+left-click without changing selection or starting a drag, and switches the
   cursor to a hand over identifiers while Ctrl is held. `CodeDocumentView` forwards it to
-  `MainWindowViewModel.NavigateToSymbolAsync`, which uses `CodeSymbolNavigator` to resolve
-  members/types across loaded assemblies, the context type hierarchy, and locals/parameters in
-  the current document. Same-document results raise `DocumentViewModel.CaretNavigationRequested`
-  and move the `CodeView` caret; cross-document results open the declaring type/method and find
-  the short symbol name to move the caret.
-* The navigator only resolves types in loaded assemblies (BCL types not loaded are not
+  `MainWindowViewModel.NavigateToSymbolAsync(doc, line, column, newTab: true)`, which runs
+  `CodeSymbolNavigator` off the UI thread and opens the target in a new tab. When
+  `DecompileFullType` is true, member targets decompile their declaring type and reveal the member
+  via `DecompileResult.TokenLines` (with `DecompiledMemberLocator` as the comments-disabled
+  fallback); pending caret moves are stored on `CodeDocumentViewModel` so they survive view
+  attachment. Same-document results raise `CaretNavigationRequested` and move the caret directly.
+* `CodeSymbolNavigator` uses the per-assembly type/member indexes and O(1)/path-only node lookup;
+  do not reintroduce full-tree `EnumerateAllNodes()` or per-call `Module.GetTypes().ToList()` scans
+  in its resolution paths.
+* The navigator still resolves only types in loaded assemblies (BCL types not loaded are not
   navigable), has limited `var`/LINQ range inference, and picks the first overload without
   argument-type analysis.
 
@@ -506,14 +510,12 @@ instead.
   Search MSDN and Replace. `CodeView.ContextPosition`/`HasContextPosition` and
   `CodeDocumentView.TryGetContextToken`/`ResolveContextTarget` expose right-click context for the
   debugger integration.
-* MainWindow integration owned by lead: `TextViewerWordWrap` setting + View menu toggle and
-  `Ctrl+E, Ctrl+W` chord (MainWindow's tunnel currently consumes Ctrl+E/Ctrl+W before the editor
-  sees them), Ctrl+I should call `OpenIncrementalSearch`, Ctrl+D should use
-  `CodeDocumentView.OpenGoToTokenDialog`, F3/Shift+F3 must work when find is closed
-  (`FindNextCommand` CanExecute change), Ctrl+H Edit menu Replace, viewer undo/redo should route
-  to `DocumentViewModel.UndoTextEdit`/`RedoTextEdit` before metadata undo when viewer text edits
-  exist, and the status bar zoom text should bind to `TextViewerZoom`. `CodeDocumentView`'s
-  `ZoomLevel` binds to `TextViewerZoom`; `MouseWheelZoomEnabled` is on `CodeView`.
+* `MainWindow` wires the viewer integration: `TextViewerWordWrap` setting plus View menu toggle
+  and the `Ctrl+E, Ctrl+W` chord, Ctrl+I incremental search, Ctrl+D
+  `CodeDocumentView.OpenGoToTokenDialog`, F3/Shift+F3 find stepping when find is closed, Ctrl+H
+  Replace, viewer undo/redo routed to `DocumentViewModel.UndoTextEdit`/`RedoTextEdit` before
+  metadata undo, and the status bar zoom text bound to `TextViewerZoom`.
+  `CodeDocumentView.ZoomLevel` binds to `TextViewerZoom`; `MouseWheelZoomEnabled` is on `CodeView`.
 
 ### 24. Metadata dialog parity and delete safety (12/20/2026 03:10 AM)
 * Type/Method/Field deletion asks a Yes/No confirmation (`ConfirmDialog`; baseline messages),
@@ -531,12 +533,17 @@ instead.
   Module (`EditModule`), Resources (embedded/assembly-linked/file-linked create/edit/delete),
   and Namespace (rename/move/delete). Core `MetadataEditor` handles module/resource/namespace
   mutations and preserves CAs/declsecs/implmap/marshal/overrides on edit and duplication.
-* Creating standalone assemblies/netmodules and convert-module commands remain unimplemented
-  because `LoadedAssembly` models one file-backed module per assembly. Resource `.resources`
-  element/image editors and struct-valued CA arguments are out of scope; CA editor supports
-  primitives/string/bool/type/enum/arrays. Module/Resource/Namespace automation commands exist
-  via MainWindowViewModel (`EditModuleCommand`, `Create*ResourceCommand`, `DeleteResourceCommand`,
-  `RenameNamespaceCommand`, `MoveNamespaceTypesToEmptyCommand`, `DeleteNamespaceCommand`).
+* Create Assembly / Create NetModule use `AssemblyWorkspace.CreateAssembly`/`CreateNetModule`:
+  they serialize an empty dnlib `ModuleDefUser`/`AssemblyDefUser` to PE bytes, load it as a dirty
+  in-memory `LoadedAssembly` at a virtual `<name>.dll`/`<name>.netmodule` path (or user path), and
+  open the `CreateAssemblyDialog` with live name/path/duplicate validation. Netmodules have no
+  assembly manifest, `IsNetModule` is true, and `CSharpEditorService` skips the target module as a
+  self metadata reference for netmodules; convert-module commands remain unimplemented. Resource
+  `.resources` element/image editors and struct-valued CA arguments are out of scope; CA editor
+  supports primitives/string/bool/type/enum/arrays. Module/Resource/Namespace automation commands
+  exist via MainWindowViewModel (`EditModuleCommand`, `Create*ResourceCommand`,
+  `DeleteResourceCommand`, `RenameNamespaceCommand`, `MoveNamespaceTypesToEmptyCommand`,
+  `DeleteNamespaceCommand`).
 
 ### 25. Debugger P1: options model, filters, dialogs, Modules (12/20/2026 03:10 AM)
 * `DebuggerContracts.cs` defines `DebuggerSettingsOptions` (~42 baseline properties with baseline
@@ -578,8 +585,23 @@ instead.
   children of the property/event; method labels include return type (`Name(params) : ReturnType`);
   compiler-generated members/types are hidden in C# view and shown in IL view or when
   `ExplorerShowCompilerGeneratedMembers` is set. Base/Derived/TypeRef link nodes use token 0 so
-  they never shadow real TypeDefs in `FindNodeByToken`; use `AssemblyTreeLookup`/`EnumerateAllNodes`
-  when locating hidden compiler-generated nodes.
+  they never shadow real TypeDefs. `LoadedAssembly.FindNodeByToken` resolves a token by walking
+  only the module → namespace → declaring-type path and caches results;
+  `FindNodeByTokenIncludingHidden` uses a lazy alternate root with compiler-generated nodes/IL
+  visibility and never rebuilds a tree on a lookup. Do not call `EnumerateAllNodes()` or
+  `Module.GetTypes().ToList()` for ordinary token/type lookup.
+* Explorer expansion is asynchronous: `TreeNodeViewModel.IsExpanded=true`/`BeginExpand()` shows
+  an indeterminate `ProgressBar` loading row and runs `AssemblyTreeLoader.LoadChildrenAsync`
+  (serialized off the UI thread), then materializes children in batches. `ExpandAndLoad()` stays
+  synchronous for programmatic selection/tests. Derived Types computation is lazy inside its
+  folder factory. `CollapseAll`/`CollapseUnused`/`CaptureState` walk only already-materialized
+  children and never call `LoadChildren`.
+* Explorer open semantics: a single tap/click on an actionable node opens it in the active tab
+  (replacing a non-modified, non-editable document in place), Ctrl+click opens a new tab, Enter
+  opens in the active tab and Ctrl+Enter in a new tab, and double-click does not open a second
+  time. Opening a member with `DecompileFullType` (default true) decompiles its whole declaring
+  type and reveals the member; context menu "Open in New Tab" and search/analyzer new-tab paths
+  pass `forceNewTab: true`. Dirty or editable active documents are never replaced.
 * Explorer settings (`ExplorerShowMetadataTokens`, `ExplorerShowAssemblyVersion`,
   `ExplorerShowAssemblyPublicKeyToken`, `ExplorerSingleClickExpandNodes`, `ExplorerSyntaxHighlight`,
   `ExplorerShowCompilerGeneratedMembers`, `ExplorerMemberOrder`, `ExplorerFilterDraggedItems`) are
@@ -593,9 +615,19 @@ instead.
   `RuntimeAssemblyPickerDialog` (Open from GAC/runtime), `OpenListDialog` (saved assembly lists)
   and `StringReferencesDialog` (Find String References in Module). Save Code (`Ctrl+S` for
   decompiled/resource docs via `MainWindowViewModel` shell commands) and Save All (`Ctrl+Shift+S`
-  when dirty docs exist; otherwise Save Assembly As fallback) are wired. Unsupported baseline
-  commands (Merge with Assembly, Edit Assembly Attributes, Create/Convert NetModule, Hex viewer,
-  tab groups, Bookmarks) are omitted from menus rather than shown dead.
+  when dirty docs exist; otherwise Save Assembly As fallback) are wired. Tab groups support up to
+  six horizontal/vertical split groups (`MainWindowViewModel.TabGroups.cs`): `TabGroups` owns
+  `TabGroupViewModel` instances with independent documents, active document, back/forward stacks
+  and tab histories; the document grid is rebuilt dynamically for the current group count. Window
+  and tab context menus create/move/close/merge groups, and pointer dragging reorders tabs within
+  a group or moves them to another group. Container nodes open lightweight summary documents
+  (`MainWindowViewModel.Summaries.cs`), and Back/Forward history is per-group and covers summary,
+  resource, metadata and module documents. Unsupported baseline commands (Merge with Assembly,
+  Edit Assembly Attributes, Create/Convert NetModule, Hex viewer, Bookmarks) are omitted rather
+  than shown dead.
+* `Documents`, `ActiveDocument`, `_backStack`, `_forwardStack` and `_tabHistories` resolve through
+  `ActiveTabGroup`; do not add shadow copies. When a document is replaced in place, transfer its
+  group history with `SeedHistoryForNewDocument`; tab activation saves/restores the per-tab stacks.
 
 ### 27. Settings P1: search, startup restore, debugger options, BAML options (12/20/2026 12:05 PM)
 * `SettingsDialog` has a page search box (`SetSearchQuery`, `FocusSearch`, `FilteredPageKeys`,
@@ -603,7 +635,11 @@ instead.
   persists last page (`AppSettings.SettingsLastPageKey`), footer `Reset to defaults` + `Cancel` +
   `OK` (public `SaveSettings()` and `SaveButton` name retained), live theme preview reverts on
   cancel. Startup restore uses `SavedAssemblies`/`SavedTabs` (`RestoreLastAssemblyOnStartup`,
-  `RestoreTabsOnStartup`, default true), plus `DecompileFullType` for member navigation.
+  `RestoreTabsOnStartup`, default true) and is posted at `DispatcherPriority.Background` after
+  construction so the first frame is not blocked; restored tabs open with `forceNewTab: true`.
+  `DecompileFullType` applies to explorer member opening, Ctrl+click/reference navigation and
+  token navigation. Applying settings refreshes open BAML tabs and re-decompiles open C#/IL
+  documents in place through `ReplaceDecompiledContent` (preserving caret/scroll).
 * `AppSettings` now carries full baseline debugger options whose property names match
   `DebuggerSettingsKeys` (all ~40 `DebuggerUseHexadecimal`, `DebuggerSortLocals`, … keys);
   `MainWindowViewModel.BuildDebuggerSettingsOptions()` produces `DebuggerSettingsOptions` and
@@ -618,7 +654,31 @@ instead.
 * REPL settings (`ReplLineNumbers`, `ReplHighlightCurrentLine`, `ReplTabSize`, font/word wrap) exist
   in `AppSettings` for the panels pass; only font/word-wrap controls are currently shown in the
   dialog. Unsupported baseline pages/controls (Hex, Bookmarks, MCP in-app, Disassembler, VB,
-  background image, virtual space/scrollbar margins/ref highlighting) are omitted rather than faked.
+  background image, virtual space, scroll-bar margins) are omitted rather than faked.
+  Text Viewer Advanced wires reference/keyword highlighting, indent guides, block-structure
+  lines, XML documentation quick info, cut/copy-blank-line behavior and blank/non-alphanumeric
+  line compression. `CodeView` maps compressed visual rows back to logical caret/selection lines
+  through its unified cached layout; disable `CompressBlankLines`/`CompressLinesWithoutAlphanumeric`
+  in tests that assert raw wrapped-row counts.
+* Decompiler option parity: `DecompilerLayoutTransform`, `DecompilerAstPostProcessor` and
+  `DisassemblerEntityProcessors` implement C# member/system-using sorting, field initializer
+  placement, empty default constructor insertion, internal/private modifier post-passes/default
+  layout, fully-qualify options, readability parentheses, force-show all members, one custom
+  attribute per line, hexadecimal literals, source-code/5-slot decompilation ordering and IL XML
+  docs, member sorting and hexadecimal numbers. `DecompilerLayoutSettingsSync.Apply` lets Settings
+  apply the C# layout options live; `MainWindowViewModel.ApplyDecompilerPreferences` and
+  `ApplyOwnedDecompilerSettings` also map them for normal startup/settings apply. Calli output
+  toggles between baseline pseudo `calli(...)` syntax and function-pointer invocation expressions
+  through `EmitCalliAsInvocationExpression` (`CSharpEmitCalliAsInvocationExpression`).
+* Visual Basic decompilation uses `DecompilerLanguage.VisualBasic` and
+  `VisualBasicDecompiler` (Core): it decompiles C# first, converts with
+  ICSharpCode.CodeConverter against TPA/workspace metadata references, preserves `' Token: ...`
+  comments/token-line mapping and caches conversions. CodeConverter cannot convert complex
+  pattern-matching switches (they appear as commented unsupported blocks), emits generated
+  `CSharpImpl` helpers for throw/assignment expressions, and assembly/module attributes are
+  preserved as a VB comment header. `DecompilerLanguageUi`/`SelectedLanguageIndex` map C#=0,
+  IL=1, VB=2; Explorer context menu and View → Language expose VB, and
+  `VisualBasic`/`VB` profile language values normalize to the same language.
 
 ### 28. Debugger code-view integration: glyph margin, PDB mapping, breakpoint store (12/20/2026 12:05 PM)
 * `DebugCodeMappingService` maps displayed decompiled C#/IL lines to original source file/line:
@@ -687,6 +747,18 @@ instead.
   (`SaveAssemblyDialog`, `.bak` default on) is unchanged. PDB output is only written when the
   module has `PdbState`; mixed-mode on IL-only modules is a validation error. Automation:
   `save-module-dialog [path]`, `save-module-dialog-confirm`, `save-module-dialog-close`.
+* Bookmarks: `Bookmarks.cs`/`BookmarkPanelViewModel` persists `AppSettings.Bookmarks`
+  (`SavedBookmark`) per profile, resolves token→line through `TokenLines`/`DecompiledMemberLocator`,
+  merges enabled/disabled glyphs with debug markers in `CodeDocumentView`, and exposes the
+  Bookmarks bottom dock (`BookmarksPanelView`) plus Edit/View menus, Ctrl+F2 toggle, F2/Shift+F2
+  navigation and Ctrl+K chords. Bookmark import/export, label filtering and editable-IL glyph
+  margins remain absent.
+* Hex viewer: `Controls/HexView.cs` (`HexDocument`, virtualized rows, selection/copy/GoToOffset) is
+  hosted by `CodeDocumentView` for `CodeDocumentKind.Hex`; `MainWindowViewModel.OpenHexAsync`
+  opens the current in-memory module bytes or file bytes in a tab (File ▸ Open Hex Editor and
+  explorer context menu), uses the active tab unless new-tab is explicit, records Back/Forward
+  history and disposes the `HexDocument` when the tab closes. Hex documents bypass find, debug
+  mapping, bookmarks and viewer zoom state; Ctrl+G prompts for a byte offset.
 
 ### 30. Test/automation speed: no fixed sleep-like delays (12/20/2026 03:50 AM)
 * `AutomationRunner.SettleAsync` no longer sleeps for the requested duration: commands already
@@ -702,6 +774,45 @@ instead.
 * Absolute line numbers in automation scripts are fragile: token/RVA comments added a line before
   the class members, so `edit-code-caret` targets must be rechecked against generated source
   (showcase completion caret is line 13).
+* The Avalonia headless xUnit runner serializes tests on one UI session per process. Use
+  `scripts/run-app-tests.sh <DnSpy.App.Tests.dll> <shards>` (called by `build.sh` with four
+  shards) to run test classes in parallel processes; `-class` filters are balanced by discovered
+  method count. Whole-suite timings remain CPU-bound because Avalonia/Skia tests consume the
+  available cores.
+
+### 31. Debug C# maps mirror decompiler post-processing (12/21/2026 01:30 AM)
+* `DebugCodeMappingService.BuildCSharpMap` must call `DecompilerService.ConfigureDecompiler` and
+  `DecompilerAstPostProcessor.Apply` before rendering the tree; otherwise layout/option transforms
+  change displayed lines relative to the raw decompiler output and the line map produces no source
+  mappings. `AstPostProcessor` is public so the mapping service can use the same pipeline.
+
+### 32. Tab switches recreate CodeDocumentView instances (12/21/2026 01:30 AM)
+* The tab-group document `ContentControl` recreates its `CodeDocumentView` when switching between
+  documents. Tests must call `GetDocumentView(doc)` again after activating a different tab instead
+  of holding an earlier view reference; view state (caret/scroll) is restored from the document,
+  not from object identity. `session.GetDocumentView(doc)` looks up the visible view bound to the
+  requested document.
+
+### 33. Compression scales rows, explorer selects on press (12/21/2026 05:49 AM)
+* Baseline line compression (`LineCompressor`, SCALE = 0.75) shrinks blank/non-alphanumeric lines
+  to 75% height/font; it never removes rows. `CodeView` mirrors this with per-row
+  `IsCompressed` + prefix-sum `RowTopScales`: use `GetRowTop`/`GetRowHeight`/`GetRowAtY` for every
+  Y calculation (render, hit-testing, scrolling, caret, glyphs) instead of `row * _lineHeight`,
+  which hides `{`/`}` lines when rows are skipped. Long (>150 chars) lines stay uncompressed.
+* Explorer row presses run in the Tunnel phase with `handledEventsToo` on `ExplorerTree`:
+  TreeViewItem marks pointer presses handled before they bubble to the TreeView, so a bubble-only
+  handler never expands rows or updates selection. `ExplorerTree_Tapped` also selects/expands as a
+  backstop. Rapid member clicks share one decompilation through the per-key semaphore in
+  `DecompilerService.Decompile`; stale completions must not call `SelectNodeIfLoaded`.
+* Explorer label colors follow baseline `MetadataTextColorProvider`: constructors take their
+  declaring type's color, properties/events/fields split static vs instance (and enum/literal
+  fields), interfaces/enums/value types/delegates/static types have distinct palette entries in
+  `ThemePalette` (from the `.dntheme` files). `SyntaxHighlighter` additionally colors constructor
+  declarations as type names, `=>`/`{ get; }` properties as `PropertyName`, and interface
+  declarations as `InterfaceName` lexically.
+* Implicit constructors have no declaration in decompiled C# text and no token-comment line;
+  `DecompiledMemberLocator` falls back to a declaration-shaped line, then the type declaration
+  line, instead of landing on a `new Type(...)` call site.
 
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change

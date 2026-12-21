@@ -6,6 +6,7 @@ public enum CodeLanguage
 	IL,
 	Text,
 	Xml,
+	VisualBasic,
 }
 
 public enum CodeTokenKind
@@ -29,6 +30,8 @@ public enum CodeTokenKind
 	Namespace,
 	Local,
 	Parameter,
+	PropertyName,
+	InterfaceName,
 }
 
 /// <summary>A token span. Offsets are relative to the line that owns the span.</summary>
@@ -88,7 +91,7 @@ public sealed class HighlightedDocument
 		var lines = new List<string>(rawLines.Count);
 		var highlighted = new List<HighlightedLine>(rawLines.Count);
 
-		var state = SyntaxHighlighter.CreateState(language);
+		var state = SyntaxHighlighter.CreateHighlighterState(language);
 		for (int index = 0; index < rawLines.Count; index++) {
 			var (lineText, start) = rawLines[index];
 			lines.Add(lineText);

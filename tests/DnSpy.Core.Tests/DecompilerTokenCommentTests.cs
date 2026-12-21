@@ -22,6 +22,39 @@ public sealed class DecompilerTokenCommentTests
 		type.Methods.First(m => m.Name?.String == name);
 
 	[Fact]
+	public void DecompiledMemberLocator_Constructor_FindsDeclarationBeforeCallSites()
+	{
+		var (workspace, assembly) = LoadSample();
+		try
+		{
+			var workItem = FindType(assembly, "WorkItem");
+			var ctor = FindMethod(workItem, ".ctor");
+			const string text =
+				"public sealed class WorkItem\n" +
+				"{\n" +
+				"\tpublic void Make() => new WorkItem(1, \"x\");\n" +
+				"}";
+			// No explicit constructor declaration in this text: fall back to the type declaration,
+			// not the `new WorkItem(...)` call site.
+			var line = DecompiledMemberLocator.FindDeclarationLine(text, assembly, unchecked((int)ctor.MDToken.Raw), DecompilerLanguage.CSharp);
+			Assert.Equal(1, line);
+
+			const string withDecl =
+				"public sealed class WorkItem\n" +
+				"{\n" +
+				"\tpublic void Make() => new WorkItem(1, \"x\");\n" +
+				"\tpublic WorkItem(int id, string title) { }\n" +
+				"}";
+			var declLine = DecompiledMemberLocator.FindDeclarationLine(withDecl, assembly, unchecked((int)ctor.MDToken.Raw), DecompilerLanguage.CSharp);
+			Assert.Equal(4, declLine);
+		}
+		finally
+		{
+			workspace.Dispose();
+		}
+	}
+
+	[Fact]
 	public void CSharp_TokenRvaComments_AreEmittedByDefault_ForTypesMembersPropertiesAndEvents()
 	{
 		var (workspace, assembly) = LoadSample();

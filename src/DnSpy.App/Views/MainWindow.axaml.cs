@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -21,7 +22,21 @@ public partial class MainWindow : Window
     private bool _wordWrapChordPending;
     private WordWrapChordTarget _wordWrapChordTarget = WordWrapChordTarget.Document;
     private DispatcherTimer? _wordWrapChordTimer;
+    private bool _bookmarkChordPending;
+    private DispatcherTimer? _bookmarkChordTimer;
     private bool _syncingFullScreen;
+    private bool _explorerClickNewTab;
+    private string? _lastExplorerActivatedKey;
+    private long _lastExplorerActivatedAt;
+    private bool _confirmingClose;
+    private bool _forceClose;
+    private CodeDocumentViewModel? _tabDragDocument;
+    private TabGroupViewModel? _tabDragGroup;
+    private TabGroupViewModel? _tabDragTargetGroup;
+    private Point _tabDragStartPoint;
+    private int _tabDragTargetIndex = -1;
+    private bool _tabDragArmed;
+    private bool _tabDragInProgress;
 
     private enum WordWrapChordTarget
     {
@@ -35,6 +50,9 @@ public partial class MainWindow : Window
 
     /// <summary>The most recently opened Save Assembly dialog (used by automation and tests).</summary>
     public SaveAssemblyDialog? ActiveSaveAssemblyDialog { get; private set; }
+
+    /// <summary>The most recently opened Create Assembly / Create NetModule dialog (used by tests).</summary>
+    public CreateAssemblyDialog? ActiveCreateAssemblyDialog { get; private set; }
 
     /// <summary>The most recently opened metadata editor dialog (used by automation and tests).</summary>
     public MetadataEditorDialog? ActiveMetadataDialog { get; private set; }
@@ -78,14 +96,24 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        StartupProfiler.Mark("window: InitializeComponent started");
         InitializeComponent();
+        StartupProfiler.Mark("window: InitializeComponent finished");
         DataContextChanged += OnDataContextChanged;
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, OnTabDragPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerMovedEvent, OnTabDragPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerReleasedEvent, OnTabDragPointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         ExplorerTree.AddHandler(DragDrop.DragOverEvent, ExplorerTree_DragOver);
         ExplorerTree.AddHandler(DragDrop.DropEvent, ExplorerTree_Drop);
-        Closing += (_, _) => _vm?.SaveSettings();
+        // TreeViewItem may handle pointer events while completing selection; still open on tap.
+        ExplorerTree.AddHandler(TappedEvent, ExplorerTree_Tapped, RoutingStrategies.Bubble, handledEventsToo: true);
+        // Row presses are handled by TreeViewItem (selection) and can mark the event handled before
+        // it bubbles to the TreeView; tunnel through so selection/expansion happen on press.
+        ExplorerTree.AddHandler(PointerPressedEvent, ExplorerTree_PointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        Closing += OnWindowClosing;
         Closed += (_, _) =>
         {
             try { DebugIntegration?.Dispose(); } catch { }
@@ -95,6 +123,35 @@ public partial class MainWindow : Window
         PropertyChanged += OnWindowPropertyChanged;
     }
 
+    private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (!_forceClose && _vm?.HasModifiedDocumentsOrAssemblies == true)
+        {
+            e.Cancel = true;
+            if (_confirmingClose || _vm is null)
+                return;
+            _confirmingClose = true;
+            try
+            {
+                bool close = await _vm.Dialogs.ConfirmAsync(
+                    "Close dnSpy",
+                    "There are unsaved changes. Close anyway?");
+                if (close)
+                {
+                    _vm.SaveSettings();
+                    _forceClose = true;
+                    Close();
+                }
+            }
+            finally
+            {
+                _confirmingClose = false;
+            }
+            return;
+        }
+        _vm?.SaveSettings();
+    }
+
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         if (_vm is not null)
@@ -102,6 +159,7 @@ public partial class MainWindow : Window
             _vm.SearchFocusRequested -= OnSearchFocusRequested;
             _vm.SettingsRequested -= OnSettingsRequested;
             _vm.SaveAssemblyAsRequested -= OnSaveAssemblyAsRequested;
+            _vm.CreateAssemblyDialogRequested -= OnCreateAssemblyDialogRequested;
             _vm.DebuggerWindowRequested -= OnDebuggerWindowRequested;
             _vm.CodeEditRequested -= OnCodeEditRequested;
             _vm.AddTypeDialogRequested -= OnAddTypeDialogRequested;
@@ -119,6 +177,7 @@ public partial class MainWindow : Window
             _vm.CodeFocusRequested -= OnCodeFocusRequested;
             _vm.ExplorerFocusRequested -= OnExplorerFocusRequested;
             _vm.FullScreenChanged -= OnFullScreenChanged;
+            _vm.PropertyChanged -= OnViewModelPropertyChanged;
         }
         _vm = DataContext as MainWindowViewModel;
         if (_vm is not null)
@@ -131,6 +190,7 @@ public partial class MainWindow : Window
             _vm.SearchFocusRequested += OnSearchFocusRequested;
             _vm.SettingsRequested += OnSettingsRequested;
             _vm.SaveAssemblyAsRequested += OnSaveAssemblyAsRequested;
+            _vm.CreateAssemblyDialogRequested += OnCreateAssemblyDialogRequested;
             _vm.DebuggerWindowRequested += OnDebuggerWindowRequested;
             _vm.CodeEditRequested += OnCodeEditRequested;
             _vm.AddTypeDialogRequested += OnAddTypeDialogRequested;
@@ -149,7 +209,114 @@ public partial class MainWindow : Window
             _vm.CodeFocusRequested += OnCodeFocusRequested;
             _vm.ExplorerFocusRequested += OnExplorerFocusRequested;
             _vm.FullScreenChanged += OnFullScreenChanged;
+            _vm.PropertyChanged += OnViewModelPropertyChanged;
         }
+        UpdateTabGroupLayout();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.HasSecondaryTabGroup)
+            or nameof(MainWindowViewModel.PrimaryTabGroup)
+            or nameof(MainWindowViewModel.SecondaryTabGroup)
+            or nameof(MainWindowViewModel.TabGroupOrientation)
+            or nameof(MainWindowViewModel.TabGroups))
+        {
+            UpdateTabGroupLayout();
+        }
+    }
+
+    private void UpdateTabGroupLayout()
+    {
+        if (TabGroupGrid is null)
+            return;
+        TabGroupGrid.Children.Clear();
+        TabGroupGrid.RowDefinitions = new RowDefinitions("*");
+        TabGroupGrid.ColumnDefinitions = new ColumnDefinitions("*");
+        var groups = _vm?.TabGroups;
+        if (groups is null || groups.Count == 0)
+            return;
+
+        if (groups.Count == 1)
+        {
+            var single = CreateTabGroupHost(groups[0]);
+            Grid.SetRow(single, 0);
+            Grid.SetColumn(single, 0);
+            TabGroupGrid.Children.Add(single);
+            return;
+        }
+
+        bool stacked = _vm?.IsHorizontalTabGroups != false;
+        var splitterBrush = this.TryFindResource("BorderBrushX", out var brush) ? brush as IBrush : null;
+        if (stacked)
+        {
+            TabGroupGrid.RowDefinitions = new RowDefinitions();
+            for (int i = 0; i < groups.Count; i++)
+            {
+                if (i > 0)
+                    TabGroupGrid.RowDefinitions.Add(new RowDefinition(new GridLength(4, GridUnitType.Pixel)));
+                TabGroupGrid.RowDefinitions.Add(new RowDefinition(new GridLength(1, GridUnitType.Star)));
+            }
+            TabGroupGrid.ColumnDefinitions = new ColumnDefinitions("*");
+            for (int i = 0; i < groups.Count; i++)
+            {
+                int row = i * 2;
+                var host = CreateTabGroupHost(groups[i]);
+                Grid.SetRow(host, row);
+                TabGroupGrid.Children.Add(host);
+                if (i < groups.Count - 1)
+                {
+                    var splitter = CreateTabGroupSplitter(GridResizeDirection.Rows, splitterBrush, i == 0);
+                    Grid.SetRow(splitter, row + 1);
+                    TabGroupGrid.Children.Add(splitter);
+                }
+            }
+        }
+        else
+        {
+            TabGroupGrid.ColumnDefinitions = new ColumnDefinitions();
+            for (int i = 0; i < groups.Count; i++)
+            {
+                if (i > 0)
+                    TabGroupGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(4, GridUnitType.Pixel)));
+                TabGroupGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
+            }
+            TabGroupGrid.RowDefinitions = new RowDefinitions("*");
+            for (int i = 0; i < groups.Count; i++)
+            {
+                int column = i * 2;
+                var host = CreateTabGroupHost(groups[i]);
+                Grid.SetColumn(host, column);
+                TabGroupGrid.Children.Add(host);
+                if (i < groups.Count - 1)
+                {
+                    var splitter = CreateTabGroupSplitter(GridResizeDirection.Columns, splitterBrush, i == 0);
+                    Grid.SetColumn(splitter, column + 1);
+                    TabGroupGrid.Children.Add(splitter);
+                }
+            }
+        }
+    }
+
+    private static ContentControl CreateTabGroupHost(TabGroupViewModel group) => new()
+    {
+        Content = group,
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch,
+    };
+
+    private static GridSplitter CreateTabGroupSplitter(GridResizeDirection direction, IBrush? background, bool primary)
+    {
+        var splitter = new GridSplitter
+        {
+            ResizeDirection = direction,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch,
+            Background = background ?? Brushes.Transparent,
+        };
+        if (primary)
+            splitter.Name = "TabGroupSplitter";
+        return splitter;
     }
 
     private void OnIlInstructionsDialogRequested(object? sender, MainWindowViewModel.IlInstructionsDialogRequest request)
@@ -394,6 +561,25 @@ public partial class MainWindow : Window
         dialog.Show(this);
     }
 
+    private void OnCreateAssemblyDialogRequested(object? sender, MainWindowViewModel.CreateAssemblyDialogRequest request)
+    {
+        if (_vm is null)
+            return;
+        if (ActiveCreateAssemblyDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new CreateAssemblyDialog(_vm, request.NetModule);
+        ActiveCreateAssemblyDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveCreateAssemblyDialog, dialog))
+                ActiveCreateAssemblyDialog = null;
+        };
+        dialog.Show(this);
+    }
+
     private async void OnSaveAssemblyAsRequested(object? sender, EventArgs e)
     {
         if (_vm?.CurrentAssembly is not { } assembly)
@@ -508,6 +694,8 @@ public partial class MainWindow : Window
             return true;
         if (panel is AnalyzerPanelView analyzer && analyzer.ContainsFocus())
             return true;
+        if (panel is BookmarksPanelView bookmarks && bookmarks.ContainsFocus())
+            return true;
         var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
         if (focused is Control control)
         {
@@ -531,6 +719,78 @@ public partial class MainWindow : Window
         var shift = IsShift(e);
         var alt = IsAlt(e);
 
+        // Bookmark Ctrl+K chords: Ctrl+K, Ctrl+N/P/K/T/L/W/E (also accepted without the second Ctrl).
+        if (_bookmarkChordPending)
+        {
+            _bookmarkChordPending = false;
+            _bookmarkChordTimer?.Stop();
+            bool noAlt = !alt;
+            bool secondCtrlOrNone = e.KeyModifiers == KeyModifiers.None || e.KeyModifiers == KeyModifiers.Control;
+            bool handled = false;
+            if (noAlt && secondCtrlOrNone)
+            {
+                switch (e.Key)
+                {
+                    case Key.N:
+                        Execute(_vm.NextBookmarkCommand, null);
+                        handled = true;
+                        break;
+                    case Key.P:
+                        Execute(_vm.PreviousBookmarkCommand, null);
+                        handled = true;
+                        break;
+                    case Key.K:
+                    case Key.T:
+                        Execute(_vm.ToggleBookmarkCommand, null);
+                        handled = true;
+                        break;
+                    case Key.L:
+                    case Key.C:
+                        Execute(_vm.RemoveAllBookmarksCommand, null);
+                        handled = true;
+                        break;
+                    case Key.W:
+                        _vm.ShowBottomDock(BottomDockTab.Bookmarks);
+                        handled = true;
+                        break;
+                    case Key.E:
+                        Execute(_vm.ToggleEnableBookmarkCommand, null);
+                        handled = true;
+                        break;
+                }
+            }
+            if (handled)
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.K && !IsTextEditingFocused())
+        {
+            _bookmarkChordPending = true;
+            EnsureBookmarkChordTimer();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && !shift && !alt && e.Key == Key.F2)
+        {
+            var focusedElement = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+            bool explorerFocused = focusedElement is not null &&
+                (ReferenceEquals(focusedElement, ExplorerTree) || ExplorerTree.IsVisualAncestorOf(focusedElement));
+            if (explorerFocused)
+                _vm.ToggleBookmarkAtSelectedExplorerNode();
+            else
+                Execute(_vm.ToggleBookmarkCommand, null);
+            e.Handled = true;
+            return;
+        }
+        if (!ctrl && shift && !alt && e.Key == Key.F2)
+        {
+            Execute(_vm.PreviousBookmarkCommand, null);
+            e.Handled = true;
+            return;
+        }
+
         if (ctrl && shift && !alt && e.Key == Key.O)
         {
             Execute(_vm.OpenRuntimeAssemblyCommand, null);
@@ -545,7 +805,7 @@ public partial class MainWindow : Window
         }
         if (ctrl && !shift && !alt && e.Key == Key.F4)
         {
-            Execute(_vm.CloseDocumentCommand, _vm.ActiveDocument);
+            _ = ConfirmCloseDocumentAsync(_vm.ActiveDocument);
             e.Handled = true;
             return;
         }
@@ -800,7 +1060,8 @@ public partial class MainWindow : Window
             }
         }
         if (!ctrl && !shift && !alt && e.Key == Key.Delete && !IsTextEditingFocused() &&
-            !IsPanelContextActive(BottomDockTab.Analyzer, AnalyzerPanelHost))
+            !IsPanelContextActive(BottomDockTab.Analyzer, AnalyzerPanelHost) &&
+            !IsPanelContextActive(BottomDockTab.Bookmarks, BookmarksPanelHost))
         {
             var deleteNode = _vm.ResolveMetadataShortcutNode();
             if (deleteNode is not null && deleteNode.Kind is AssemblyNodeKind.Type or AssemblyNodeKind.Method or
@@ -814,6 +1075,16 @@ public partial class MainWindow : Window
         }
         if (!ctrl && !shift && !alt && e.Key == Key.F2)
         {
+            var focusedElement = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+            bool explorerFocused = focusedElement is not null &&
+                (ReferenceEquals(focusedElement, ExplorerTree) || ExplorerTree.IsVisualAncestorOf(focusedElement));
+            if (!explorerFocused && _vm.ActiveDocument is not null && !IsTextEditingFocused() &&
+                _vm.NextBookmarkCommand.CanExecute(null))
+            {
+                Execute(_vm.NextBookmarkCommand, null);
+                e.Handled = true;
+                return;
+            }
             Execute(_vm.RenameSelectedCommand, null);
             e.Handled = true;
             return;
@@ -929,7 +1200,7 @@ public partial class MainWindow : Window
         }
         else if (ctrl && !shift && !alt && e.Key == Key.W)
         {
-            Execute(_vm.CloseDocumentCommand, _vm.ActiveDocument);
+            _ = ConfirmCloseDocumentAsync(_vm.ActiveDocument);
             e.Handled = true;
         }
         else if (ctrl && !shift && !alt && e.Key == Key.R)
@@ -1042,6 +1313,21 @@ public partial class MainWindow : Window
         _wordWrapChordTimer.Start();
     }
 
+    private void EnsureBookmarkChordTimer()
+    {
+        if (_bookmarkChordTimer is null)
+        {
+            _bookmarkChordTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
+            _bookmarkChordTimer.Tick += (_, _) =>
+            {
+                _bookmarkChordTimer?.Stop();
+                _bookmarkChordPending = false;
+            };
+        }
+        _bookmarkChordTimer.Stop();
+        _bookmarkChordTimer.Start();
+    }
+
     private void OnWordWrapChordTimeout(object? sender, EventArgs e)
     {
         _wordWrapChordTimer?.Stop();
@@ -1108,14 +1394,9 @@ public partial class MainWindow : Window
     // Explorer
     // ---------------------------------------------------------------------
 
-    private async void ExplorerTree_DoubleTapped(object? sender, TappedEventArgs e)
+    private void ExplorerTree_DoubleTapped(object? sender, TappedEventArgs e)
     {
-        if (_vm is null)
-            return;
-        var node = _vm.Explorer.SelectedNode;
-        if (node is null || node.IsPlaceholder)
-            return;
-        await _vm.OpenNodeAsync(node.Node);
+        // Single click (PointerReleased) opens; double-click must not trigger a second open/new tab.
         e.Handled = true;
     }
 
@@ -1125,7 +1406,8 @@ public partial class MainWindow : Window
             return;
         if (e.Key == Key.Enter)
         {
-            await _vm.OpenSelectedNodeAsync();
+            if (_vm.Explorer.SelectedNode is { IsPlaceholder: false } selected)
+                await _vm.OpenNodeAsync(selected.Node, newTab: e.KeyModifiers.HasFlag(KeyModifiers.Control));
             e.Handled = true;
         }
         else if (e.Key == Key.Delete)
@@ -1148,15 +1430,57 @@ public partial class MainWindow : Window
         {
             if (nodeVm is not null && !nodeVm.IsPlaceholder)
                 _vm.Explorer.SelectedNode = nodeVm;
-            e.Handled = true;
             return;
         }
         if (!point.Properties.IsLeftButtonPressed || nodeVm is null || nodeVm.IsPlaceholder)
             return;
         if (source?.FindAncestorOfType<Avalonia.Controls.Primitives.ToggleButton>() is not null)
             return;
+        // Highlight the pressed row immediately; native TreeView selection alone can lag
+        // behind the async open that follows.
+        _vm.Explorer.SelectedNode = nodeVm;
+        _vm.CancelPendingEntityOpen();
+        _explorerClickNewTab = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         if (_vm.ExplorerSingleClickExpand && nodeVm.HasChildren && !nodeVm.IsExpanded)
-            nodeVm.ExpandAndLoad();
+            nodeVm.BeginExpand();
+    }
+
+    private async void ExplorerTree_Tapped(object? sender, TappedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var source = e.Source as Visual;
+        var item = source?.FindAncestorOfType<TreeViewItem>();
+        if (item?.DataContext is not TreeNodeViewModel nodeVm || nodeVm.IsPlaceholder)
+            return;
+        if (source?.FindAncestorOfType<Avalonia.Controls.Primitives.ToggleButton>() is not null)
+            return;
+        // Selection and expansion happen on the row itself (not only via the expander arrow).
+        _vm.Explorer.SelectedNode = nodeVm;
+        if (_vm.ExplorerSingleClickExpand && nodeVm.HasChildren && !nodeVm.IsExpanded)
+            nodeVm.BeginExpand();
+        if (!IsExplorerActionable(nodeVm.Node))
+            return;
+        bool newTab = _explorerClickNewTab || e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        long now = Environment.TickCount64;
+        string key = nodeVm.Node.Key + (newTab ? "|newtab" : "");
+        if (string.Equals(_lastExplorerActivatedKey, key, StringComparison.Ordinal) && now - _lastExplorerActivatedAt < 350)
+            return;
+        _lastExplorerActivatedKey = key;
+        _lastExplorerActivatedAt = now;
+        await _vm.OpenNodeAsync(nodeVm.Node, newTab: newTab);
+    }
+
+    private static bool IsExplorerActionable(AssemblyTreeNode node)
+    {
+        if (node.Kind is AssemblyNodeKind.Assembly or AssemblyNodeKind.Namespace or AssemblyNodeKind.Folder or
+            AssemblyNodeKind.Type or AssemblyNodeKind.Method or AssemblyNodeKind.Property or
+            AssemblyNodeKind.Event or AssemblyNodeKind.Field or AssemblyNodeKind.Resource)
+            return true;
+        if (node.Kind == AssemblyNodeKind.Reference &&
+            node.Category is AssemblyNodeCategory.BaseType or AssemblyNodeCategory.DerivedType or AssemblyNodeCategory.TypeReference)
+            return true;
+        return false;
     }
 
     private void ExplorerTree_ContextRequested(object? sender, ContextRequestedEventArgs e)
@@ -1227,6 +1551,13 @@ public partial class MainWindow : Window
             await _vm.OpenEntityAsync(vm.Node.Assembly, vm.Node, DecompilerLanguage.CSharp);
     }
 
+    private async void ContextViewVisualBasic_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm &&
+            vm.Node.Kind is AssemblyNodeKind.Type or AssemblyNodeKind.Method or AssemblyNodeKind.Field or AssemblyNodeKind.Property or AssemblyNodeKind.Event)
+            await _vm.OpenEntityAsync(vm.Node.Assembly, vm.Node, DecompilerLanguage.VisualBasic);
+    }
+
     private async void ContextAnalyze_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
@@ -1243,6 +1574,12 @@ public partial class MainWindow : Window
     {
         if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
             await _vm.OpenModuleAsync(vm.Node.Assembly, _vm.SelectedLanguage);
+    }
+
+    private async void OpenHexEditor_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.CurrentAssembly is { } assembly)
+            await _vm.OpenHexAsync(assembly);
     }
 
     private async void ContextCopyFullName_Click(object? sender, RoutedEventArgs e)
@@ -1464,12 +1801,44 @@ public partial class MainWindow : Window
     // Tabs & search
     // ---------------------------------------------------------------------
 
+    private async Task<bool> ConfirmCloseDocumentAsync(CodeDocumentViewModel? doc)
+    {
+        if (_vm is null || doc is null)
+            return false;
+        if (doc.IsModified)
+        {
+            bool close = await _vm.Dialogs.ConfirmAsync("Close document", $"'{doc.Title}' has unsaved changes. Close anyway?");
+            if (!close)
+                return false;
+        }
+        _vm.CloseDocument(doc);
+        return true;
+    }
+
+    private async Task<bool> ConfirmCloseManyAsync(IEnumerable<CodeDocumentViewModel> documents)
+    {
+        if (_vm is null)
+            return false;
+        var modified = documents.Where(d => d.IsModified).ToList();
+        if (modified.Count > 0)
+        {
+            string message = modified.Count == 1
+                ? $"'{modified[0].Title}' has unsaved changes. Close anyway?"
+                : $"{modified.Count} documents have unsaved changes. Close anyway?";
+            if (!await _vm.Dialogs.ConfirmAsync("Close documents", message))
+                return false;
+        }
+        foreach (var doc in documents.ToList())
+            _vm.CloseDocument(doc);
+        return true;
+    }
+
     private void CloseTab_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm is null)
             return;
         if (sender is Control { DataContext: CodeDocumentViewModel doc })
-            _vm.CloseDocument(doc);
+            _ = ConfirmCloseDocumentAsync(doc);
         e.Handled = true;
     }
 
@@ -1598,7 +1967,10 @@ public partial class MainWindow : Window
         {
             Add("Open in C#", () => _ = vm.OpenEntityAsync(assembly, node, DecompilerLanguage.CSharp));
             Add("Open in IL", () => _ = vm.OpenEntityAsync(assembly, node, DecompilerLanguage.IL));
+            Add("Open in VB", () => _ = vm.OpenEntityAsync(assembly, node, DecompilerLanguage.VisualBasic));
         }
+        Add("Open Hex Editor", () => _ = vm.OpenHexAsync(assembly));
+        Add("Open Hex Editor in New Tab", () => _ = vm.OpenHexAsync(assembly, forceNewTab: true));
         Sep();
 
         if (node.Kind == AssemblyNodeKind.Type)
@@ -1917,20 +2289,23 @@ public partial class MainWindow : Window
         if (sender is not MenuItem menu || _vm is null)
             return;
         menu.Items.Clear();
-        if (_vm.Documents.Count == 0)
+        var docs = _vm.AllDocuments.ToList();
+        if (docs.Count == 0)
         {
             menu.Items.Add(new MenuItem { Header = "(No open tabs)", IsEnabled = false });
             return;
         }
         var index = 1;
-        foreach (var doc in _vm.Documents.Take(10))
+        foreach (var doc in docs.Take(10))
         {
             var captured = doc;
+            var group = _vm.FindTabGroupForDocument(doc);
+            var isActive = group is not null && ReferenceEquals(group.ActiveDocument, doc);
             var item = new MenuItem
             {
                 Header = $"_{index} {captured.TabTitle}",
                 ToggleType = MenuItemToggleType.CheckBox,
-                IsChecked = ReferenceEquals(doc, _vm.ActiveDocument),
+                IsChecked = isActive,
             };
             item.Click += (_, _) => _vm.ActivateDocument(captured);
             menu.Items.Add(item);
@@ -1938,16 +2313,190 @@ public partial class MainWindow : Window
         }
     }
 
-    private void TabButton_PointerPressed(object? sender, PointerPressedEventArgs e)
+    private async void TabButton_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (sender is not Control { DataContext: CodeDocumentViewModel doc })
+            return;
+        var point = e.GetCurrentPoint(this);
+        var group = _vm.FindTabGroupForDocument(doc);
+        if (point.Properties.IsMiddleButtonPressed)
+        {
+            e.Handled = true;
+            await ConfirmCloseDocumentAsync(doc);
+            return;
+        }
+        if (point.Properties.IsRightButtonPressed)
+        {
+            if (!ReferenceEquals(_vm.ActiveDocument, doc))
+                _vm.ActivateDocument(doc);
+            else if (group is not null)
+                _vm.ActivateTabGroup(group);
+            return;
+        }
+        if (point.Properties.IsLeftButtonPressed && group is not null)
+        {
+            _tabDragDocument = doc;
+            _tabDragGroup = group;
+            _tabDragStartPoint = e.GetPosition(this);
+            _tabDragTargetIndex = group.Documents.IndexOf(doc);
+            _tabDragArmed = true;
+            _tabDragInProgress = false;
+        }
+    }
+
+    private void TabGroup_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is null || sender is not Control { DataContext: TabGroupViewModel group })
+            return;
+        if (!ReferenceEquals(_vm.ActiveTabGroup, group))
+            _vm.ActivateTabGroup(group);
+    }
+
+    private void ResetTabDrag()
+    {
+        _tabDragDocument = null;
+        _tabDragGroup = null;
+        _tabDragTargetGroup = null;
+        _tabDragTargetIndex = -1;
+        _tabDragArmed = false;
+        _tabDragInProgress = false;
+    }
+
+    private static Button? FindTabButton(object? source)
+    {
+        if (source is not Visual visual)
+            return null;
+        for (Visual? current = visual; current is not null; current = current.GetVisualParent())
+        {
+            if (current is Button button && button.Classes.Contains("tab"))
+                return button;
+        }
+        return null;
+    }
+
+    private void OnTabDragPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (_vm is null)
             return;
         var point = e.GetCurrentPoint(this);
-        if (point.Properties.IsMiddleButtonPressed && sender is Control { DataContext: CodeDocumentViewModel doc })
+        if (!point.Properties.IsLeftButtonPressed && point.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+            return;
+        var button = FindTabButton(e.Source);
+        if (button?.DataContext is not CodeDocumentViewModel doc)
+            return;
+        var group = _vm.FindTabGroupForDocument(doc);
+        if (group is null)
+            return;
+        _tabDragDocument = doc;
+        _tabDragGroup = group;
+        _tabDragTargetGroup = group;
+        _tabDragStartPoint = point.Position;
+        _tabDragTargetIndex = group.Documents.IndexOf(doc);
+        _tabDragArmed = true;
+        _tabDragInProgress = false;
+    }
+
+    private void OnTabDragPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_tabDragArmed || _tabDragDocument is null || _tabDragGroup is null)
+            return;
+        var point = e.GetCurrentPoint(this);
+        if (!point.Properties.IsLeftButtonPressed)
         {
-            _vm.CloseDocument(doc);
-            e.Handled = true;
+            ResetTabDrag();
+            return;
         }
+        if (!_tabDragInProgress)
+        {
+            var delta = point.Position - _tabDragStartPoint;
+            if (Math.Abs(delta.X) < 5 && Math.Abs(delta.Y) < 5)
+                return;
+            _tabDragInProgress = true;
+        }
+        if (_vm is null || _tabDragDocument is null || _tabDragGroup is null)
+            return;
+
+        Button? best = null;
+        double bestDistance = double.MaxValue;
+        foreach (var button in this.GetVisualDescendants().OfType<Button>())
+        {
+            if (!button.IsVisible || !button.Classes.Contains("tab"))
+                continue;
+            if (button.DataContext is not CodeDocumentViewModel tabDoc)
+                continue;
+            var owner = _vm.FindTabGroupForDocument(tabDoc);
+            if (owner is null)
+                continue;
+            var origin = button.TranslatePoint(new Point(0, 0), this);
+            if (origin is null)
+                continue;
+            // Prefer tabs under the pointer (any group); otherwise nearest tab horizontally.
+            var rect = new Rect(origin.Value, button.Bounds.Size);
+            double distance = rect.Contains(point.Position)
+                ? 0
+                : Math.Abs(point.Position.X - (origin.Value.X + button.Bounds.Width / 2)) +
+                  Math.Abs(point.Position.Y - (origin.Value.Y + button.Bounds.Height / 2)) * 0.25;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = button;
+            }
+        }
+        if (best?.DataContext is CodeDocumentViewModel targetDoc)
+        {
+            var owner = _vm.FindTabGroupForDocument(targetDoc);
+            if (owner is not null)
+            {
+                _tabDragTargetGroup = owner;
+                _tabDragTargetIndex = owner.Documents.IndexOf(targetDoc);
+                return;
+            }
+        }
+
+        // Dropping over a group's body (including an empty group) appends to that group.
+        foreach (var host in this.GetVisualDescendants().OfType<ContentControl>())
+        {
+            if (host.Content is not TabGroupViewModel group || !host.IsVisible)
+                continue;
+            var origin = host.TranslatePoint(new Point(0, 0), this);
+            if (origin is null)
+                continue;
+            if (new Rect(origin.Value, host.Bounds.Size).Contains(point.Position))
+            {
+                _tabDragTargetGroup = group;
+                _tabDragTargetIndex = group.Documents.Count;
+                return;
+            }
+        }
+    }
+
+    private void OnTabDragPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_tabDragArmed)
+            return;
+        var doc = _tabDragDocument;
+        var group = _tabDragGroup;
+        var targetGroup = _tabDragTargetGroup;
+        bool dragging = _tabDragInProgress;
+        int targetIndex = _tabDragTargetIndex;
+        ResetTabDrag();
+        if (!dragging || doc is null || group is null || _vm is null)
+            return;
+        if (targetGroup is not null && !ReferenceEquals(targetGroup, group))
+        {
+            int insertIndex = targetIndex < 0 ? targetGroup.Documents.Count : Math.Clamp(targetIndex, 0, targetGroup.Documents.Count);
+            if (_vm.MoveDocumentToTabGroup(doc, targetGroup, insertIndex, activate: true, removeEmptySource: true))
+                _vm.StatusMessage = $"Moved tab {doc.Title} to another tab group.";
+        }
+        else if (targetGroup is not null && targetIndex >= 0 && targetIndex != group.Documents.IndexOf(doc))
+        {
+            if (_vm.ReorderDocument(doc, targetIndex, group))
+                _vm.StatusMessage = $"Reordered tab {doc.Title}.";
+        }
+        // Suppress the tab button click that would otherwise activate the dragged tab.
+        e.Handled = true;
     }
 
     private CodeDocumentViewModel? GetTabMenuDocument(object? sender) =>
@@ -1964,25 +2513,90 @@ public partial class MainWindow : Window
     {
         if (_vm is null)
             return;
-        _vm.CloseDocument(GetTabMenuDocument(sender));
+        _ = ConfirmCloseDocumentAsync(GetTabMenuDocument(sender));
     }
 
     private void TabContextCloseAll_Click(object? sender, RoutedEventArgs e)
     {
-        _vm?.CloseAllDocuments();
+        if (_vm is null)
+            return;
+        var doc = GetTabMenuDocument(sender);
+        var group = _vm.FindTabGroupForDocument(doc) ?? _vm.ActiveTabGroup;
+        _ = ConfirmCloseManyAsync(group.Documents);
     }
 
     private void TabContextCloseOthers_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm is null)
             return;
-        _vm.CloseOtherDocuments(GetTabMenuDocument(sender));
+        var keep = GetTabMenuDocument(sender);
+        var group = _vm.FindTabGroupForDocument(keep) ?? _vm.ActiveTabGroup;
+        _ = ConfirmCloseManyAsync(group.Documents.Where(d => !ReferenceEquals(d, keep)));
     }
 
     private void TabContextNewTab_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm is not null)
             Execute(_vm.NewTabCommand, null);
+    }
+
+    private void TabContextNewHorizontalGroup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.NewHorizontalTabGroupCommand, null);
+    }
+
+    private void TabContextNewVerticalGroup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.NewVerticalTabGroupCommand, null);
+    }
+
+    private void TabContextMoveNextGroup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.MoveToNextTabGroupCommand, null);
+    }
+
+    private void TabContextMovePreviousGroup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.MoveToPreviousTabGroupCommand, null);
+    }
+
+    private void TabContextUseHorizontalGroups_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.UseHorizontalTabGroupsCommand, null);
+    }
+
+    private void TabContextUseVerticalGroups_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.UseVerticalTabGroupsCommand, null);
+    }
+
+    private async void TabContextCloseGroup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var group = _vm.ActiveTabGroup;
+        var modified = group.Documents.Where(d => d.IsModified).ToList();
+        if (modified.Count > 0)
+        {
+            string message = modified.Count == 1
+                ? $"'{modified[0].Title}' has unsaved changes. Close anyway?"
+                : $"{modified.Count} documents have unsaved changes. Close anyway?";
+            if (!await _vm.Dialogs.ConfirmAsync("Close tab group", message))
+                return;
+        }
+        _vm.CloseTabGroup(group);
+    }
+
+    private void TabContextMergeAllGroups_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not null)
+            Execute(_vm.MergeAllTabGroupsCommand, null);
     }
 
     private void ToggleFullScreen_Click(object? sender, RoutedEventArgs e)

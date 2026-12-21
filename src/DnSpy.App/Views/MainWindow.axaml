@@ -18,6 +18,97 @@
         <DataTemplate DataType="vm:CodeDocumentViewModel">
             <views:CodeDocumentView />
         </DataTemplate>
+        <DataTemplate DataType="vm:TabGroupViewModel">
+            <Grid RowDefinitions="Auto,Auto,*" Background="{DynamicResource CodeBackgroundBrush}"
+                  PointerPressed="TabGroup_PointerPressed">
+                <!-- Tabs -->
+                <Border Grid.Row="0" Background="{DynamicResource TabBarBackgroundBrush}"
+                        BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Orientation="Horizontal">
+                            <Border IsVisible="{Binding IsWelcomeVisible}"
+                                    Background="{DynamicResource TabActiveBackgroundBrush}"
+                                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0,2,0,0"
+                                    Height="31" Padding="14,0">
+                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                    <Image Source="avares://dnSpy/Assets/Icons/Assembly.16.16.png" Width="16" Height="16" />
+                                    <TextBlock Text="Start" VerticalAlignment="Center" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Documents}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:CodeDocumentViewModel">
+                                        <Button Classes="tab" Classes.active="{Binding IsActive}"
+                                                Command="{Binding $parent[Window].DataContext.ActivateDocumentCommand}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip.Tip="{Binding ToolTip}"
+                                                PointerPressed="TabButton_PointerPressed">
+                                            <Button.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="Save Code…" InputGesture="Ctrl+S" Click="TabContextSave_Click" />
+                                                    <MenuItem Header="Close" InputGesture="Ctrl+F4" Click="TabContextClose_Click" />
+                                                    <MenuItem Header="Close All Tabs" Click="TabContextCloseAll_Click" />
+                                                    <MenuItem Header="Close All But This" Click="TabContextCloseOthers_Click" />
+                                                    <Separator />
+                                                    <MenuItem Header="New Tab" InputGesture="Ctrl+T" Click="TabContextNewTab_Click" />
+                                                    <Separator />
+                                                    <MenuItem Header="New Horizontal Tab Group" Click="TabContextNewHorizontalGroup_Click" />
+                                                    <MenuItem Header="New Vertical Tab Group" Click="TabContextNewVerticalGroup_Click" />
+                                                    <MenuItem Header="Move to Next Tab Group" Click="TabContextMoveNextGroup_Click" />
+                                                    <MenuItem Header="Move to Previous Tab Group" Click="TabContextMovePreviousGroup_Click" />
+                                                    <MenuItem Header="Use Horizontal Tab Groups" Click="TabContextUseHorizontalGroups_Click" />
+                                                    <MenuItem Header="Use Vertical Tab Groups" Click="TabContextUseVerticalGroups_Click" />
+                                                    <Separator />
+                                                    <MenuItem Header="Close Tab Group" Click="TabContextCloseGroup_Click" />
+                                                    <MenuItem Header="Merge All Tab Groups" Click="TabContextMergeAllGroups_Click" />
+                                                </ContextMenu>
+                                            </Button.ContextMenu>
+                                            <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="6" Margin="10,0,4,0">
+                                                <Image Grid.Column="0" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding TabTitle}" MaxWidth="190"
+                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12" />
+                                                <Button Grid.Column="2" Classes="toolbar icon-only" Content="✕"
+                                                        Padding="2" MinWidth="20" MinHeight="20" FontSize="10"
+                                                        Click="CloseTab_Click" ToolTip.Tip="Close (Ctrl+W)" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Width="1" Height="18" Background="{DynamicResource BorderBrushX}" VerticalAlignment="Center" Margin="6,0" IsVisible="{Binding IsDocumentVisible}" />
+                            <Button Classes="toolbar icon-only" IsVisible="{Binding IsDocumentVisible}"
+                                    Command="{Binding $parent[Window].DataContext.CloseAllDocumentsCommand}" ToolTip.Tip="Close all documents" Margin="0,0,4,0">
+                                <Image Source="avares://dnSpy/Assets/Icons/CloseAll.16.16.png" Width="14" Height="14" />
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Document info bar -->
+                <Border Grid.Row="1" Height="25" IsVisible="{Binding IsDocumentVisible}"
+                        Background="{DynamicResource PanelBackgroundBrush}"
+                        BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="10,0">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <TextBlock Grid.Column="0" Text="{Binding ActiveDocumentInfo}" FontSize="11.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding ActiveDocument.StatusDetail}" FontSize="11.5"
+                                   Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Document content -->
+                <Grid Grid.Row="2" Background="{DynamicResource CodeBackgroundBrush}">
+                    <views:WelcomeView IsVisible="{Binding IsWelcomeVisible}" />
+                    <ContentControl Content="{Binding ActiveDocument}" IsVisible="{Binding IsDocumentVisible}" />
+                </Grid>
+            </Grid>
+        </DataTemplate>
     </Window.DataTemplates>
 
     <Grid RowDefinitions="Auto,1,Auto,1,*,Auto">
@@ -27,10 +118,13 @@
                 <MenuItem Header="_Open Assembly…" InputGesture="Ctrl+O" Command="{Binding OpenAssemblyCommand}" />
                 <MenuItem Header="Open from _GAC…" InputGesture="Ctrl+Shift+O" Command="{Binding OpenRuntimeAssemblyCommand}" />
                 <MenuItem Header="Open _List…" Command="{Binding OpenListCommand}" />
+                <MenuItem Header="Create _Assembly…" Command="{Binding CreateAssemblyCommand}" />
+                <MenuItem Header="Create _NetModule…" Command="{Binding CreateNetModuleCommand}" />
                 <MenuItem x:Name="RecentFilesMenu" Header="_Recent Files" SubmenuOpened="RecentFilesMenu_SubmenuOpened" />
                 <Separator />
                 <MenuItem Header="_Export to Project…" InputGesture="Ctrl+E" Command="{Binding ExportCommand}" />
                 <MenuItem Header="Decompile _Module" Command="{Binding DecompileModuleCommand}" />
+                <MenuItem Header="Open _Hex Editor" Click="OpenHexEditor_Click" />
                 <Separator />
                 <MenuItem Header="_Save Code…" InputGesture="Ctrl+S" Command="{Binding SaveCodeCommand}" />
                 <MenuItem Header="Save _All" InputGesture="Ctrl+Shift+S" Command="{Binding SaveAllCommand}" />
@@ -63,6 +157,18 @@
                     <MenuItem Header="Go to MD _Token…" InputGesture="Ctrl+D" Click="GoToMetadataToken_Click" />
                     <MenuItem Header="Go to MD Table _Row…" InputGesture="Ctrl+Shift+D" Click="GoToMetadataTableRow_Click" />
                     <MenuItem Header="Go to _Line…" InputGesture="Ctrl+G" Click="GoToLine_Click" />
+                </MenuItem>
+                <MenuItem Header="_Bookmarks">
+                    <MenuItem Header="_Toggle Bookmark" InputGesture="Ctrl+F2" Command="{Binding ToggleBookmarkCommand}" />
+                    <MenuItem Header="_Next Bookmark" InputGesture="F2" Command="{Binding NextBookmarkCommand}" ToolTip.Tip="Go to next bookmark (F2; Ctrl+K, Ctrl+N)" />
+                    <MenuItem Header="_Previous Bookmark" InputGesture="Shift+F2" Command="{Binding PreviousBookmarkCommand}" ToolTip.Tip="Go to previous bookmark (Shift+F2; Ctrl+K, Ctrl+P)" />
+                    <Separator />
+                    <MenuItem Header="Remove Bookmark" Command="{Binding RemoveBookmarkCommand}" />
+                    <MenuItem Header="Remove All Bookmarks in Document" Command="{Binding ClearDocumentBookmarksCommand}" />
+                    <MenuItem Header="Clear All Bookmarks" Command="{Binding RemoveAllBookmarksCommand}" />
+                    <MenuItem Header="Enable/Disable Bookmark" Command="{Binding ToggleEnableBookmarkCommand}" />
+                    <Separator />
+                    <MenuItem Header="Show Bookmarks Window" Command="{Binding ShowBookmarksDockCommand}" ToolTip.Tip="Show Bookmarks (Ctrl+K, Ctrl+W)" />
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="_Rename…" InputGesture="F2" Command="{Binding RenameSelectedCommand}" />
@@ -141,18 +247,21 @@
                 <MenuItem Header="_Language">
                     <MenuItem Header="C#" Command="{Binding ViewCSharpCommand}" />
                     <MenuItem Header="IL" Command="{Binding ViewILCommand}" />
+                    <MenuItem Header="VB" Command="{Binding ViewVisualBasicCommand}" />
                 </MenuItem>
                 <MenuItem Header="_Code" InputGesture="Ctrl+Alt+D0" Command="{Binding FocusCodeViewCommand}" />
                 <MenuItem Header="_Assembly Explorer" InputGesture="Ctrl+Alt+L" Command="{Binding FocusAssemblyExplorerCommand}" />
                 <MenuItem Header="_Output" InputGesture="Alt+D2" Command="{Binding ShowOutputDockCommand}" />
                 <MenuItem Header="_C# Interactive" InputGesture="Ctrl+Alt+N" Command="{Binding SelectDockTabCommand}" CommandParameter="Scripting" />
                 <Separator />
+                <MenuItem Header="_Bookmarks" Command="{Binding ShowBookmarksDockCommand}" ToolTip.Tip="Show Bookmarks tool window (Ctrl+K, Ctrl+W)" />
                 <MenuItem Header="Search _Results" Command="{Binding ShowSearchDockCommand}" />
                 <MenuItem Header="_Analyzer" Command="{Binding ShowAnalyzerDockCommand}" />
                 <MenuItem Header="_Debug &amp; Diagnostics" Command="{Binding SelectDockTabCommand}" CommandParameter="Debug" />
                 <Separator />
                 <MenuItem Header="View _IL" Command="{Binding ViewILCommand}" />
                 <MenuItem Header="View _C#" Command="{Binding ViewCSharpCommand}" />
+                <MenuItem Header="View _VB" Command="{Binding ViewVisualBasicCommand}" />
                 <MenuItem Header="_Metadata" Command="{Binding ViewMetadataCommand}" />
                 <MenuItem Header="Process E_xplorer" Command="{Binding OpenProcessExplorerCommand}" />
                 <Separator />
@@ -268,6 +377,16 @@
                 <MenuItem Header="_Close" InputGesture="Ctrl+F4" Command="{Binding CloseDocumentCommand}" CommandParameter="{Binding ActiveDocument}" />
                 <MenuItem Header="_New Tab" InputGesture="Ctrl+T" Command="{Binding NewTabCommand}" />
                 <Separator />
+                <MenuItem Header="_New Horizontal Tab Group" Command="{Binding NewHorizontalTabGroupCommand}" />
+                <MenuItem Header="_New Vertical Tab Group" Command="{Binding NewVerticalTabGroupCommand}" />
+                <MenuItem Header="_Move to Next Tab Group" Command="{Binding MoveToNextTabGroupCommand}" />
+                <MenuItem Header="_Move to Previous Tab Group" Command="{Binding MoveToPreviousTabGroupCommand}" />
+                <MenuItem Header="Move _All Tabs to Next Tab Group" Command="{Binding MoveAllTabsToNextTabGroupCommand}" />
+                <Separator />
+                <MenuItem Header="_Close Tab Group" Command="{Binding CloseTabGroupCommand}" />
+                <MenuItem Header="_Merge All Tab Groups" Command="{Binding MergeAllTabGroupsCommand}" />
+                <MenuItem Header="Close _All Tabs" Command="{Binding CloseAllTabsCommand}" />
+                <Separator />
                 <MenuItem x:Name="WindowTabsMenu" Header="Open _Tabs" SubmenuOpened="WindowTabsMenu_SubmenuOpened" />
                 <Separator />
                 <MenuItem Header="_Windows…" Command="{Binding WindowsDialogCommand}" />
@@ -325,6 +444,7 @@
                     <ComboBox Width="74" SelectedIndex="{Binding SelectedLanguageIndex, Mode=TwoWay}" ToolTip.Tip="Decompiler output language">
                         <ComboBoxItem Content="C#" />
                         <ComboBoxItem Content="IL" />
+                        <ComboBoxItem Content="VB" />
                     </ComboBox>
                     <Border Classes="toolbar-separator" />
                     <Button Classes="toolbar" Command="{Binding AnalyzeSelectedCommand}" ToolTip.Tip="Analyze selected type or member (Ctrl+Shift+R)">
@@ -418,7 +538,6 @@
                               Padding="2,2,2,4"
                               DoubleTapped="ExplorerTree_DoubleTapped"
                               KeyDown="ExplorerTree_KeyDown"
-                              PointerPressed="ExplorerTree_PointerPressed"
                               ContextRequested="ExplorerTree_ContextRequested"
                               DragDrop.AllowDrop="True">
                         <TreeView.Styles>
@@ -432,7 +551,10 @@
                         <TreeView.ItemTemplate>
                             <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:TreeNodeViewModel">
                                 <StackPanel Orientation="Horizontal" Spacing="5" Margin="1,1,0,1" VerticalAlignment="Center">
-                                    <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
+                                    <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
+                                           IsVisible="{Binding !IsLoadingPlaceholder}" />
+                                    <ProgressBar IsIndeterminate="True" Width="64" Height="4" Minimum="0" Maximum="100"
+                                                 VerticalAlignment="Center" IsVisible="{Binding IsLoadingPlaceholder}" />
                                     <TextBlock VerticalAlignment="Center" Foreground="{Binding LabelBrush}"
                                                TextTrimming="CharacterEllipsis" MaxWidth="300"
                                                ToolTip.Tip="{Binding Detail}">
@@ -450,7 +572,7 @@
                     </TreeView>
 
                     <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" Padding="9,5">
-                        <TextBlock Text="Double-click to open  ·  Right-click for actions" FontSize="10.5"
+                        <TextBlock Text="Click to open  ·  Ctrl+click for new tab  ·  Right-click for actions" FontSize="10.5"
                                    Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
                     </Border>
                 </Grid>
@@ -459,88 +581,14 @@
             <GridSplitter Grid.Column="1" Background="{DynamicResource BorderBrushX}" ResizeDirection="Columns" />
 
             <!-- Document area -->
-            <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*,Auto,Auto" Background="{DynamicResource CodeBackgroundBrush}">
-                <!-- Tabs -->
-                <Border Grid.Row="0" Background="{DynamicResource TabBarBackgroundBrush}"
-                        BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                        <StackPanel Orientation="Horizontal">
-                            <Border IsVisible="{Binding IsWelcomeVisible}"
-                                    Background="{DynamicResource TabActiveBackgroundBrush}"
-                                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0,2,0,0"
-                                    Height="31" Padding="14,0">
-                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                                    <Image Source="avares://dnSpy/Assets/Icons/Assembly.16.16.png" Width="16" Height="16" />
-                                    <TextBlock Text="Start" VerticalAlignment="Center" FontSize="12" />
-                                </StackPanel>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding Documents}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:CodeDocumentViewModel">
-                                        <Button Classes="tab" Classes.active="{Binding IsActive}"
-                                                Command="{Binding $parent[Window].DataContext.ActivateDocumentCommand}"
-                                                CommandParameter="{Binding}"
-                                                ToolTip.Tip="{Binding ToolTip}"
-                                                PointerPressed="TabButton_PointerPressed">
-                                            <Button.ContextMenu>
-                                                <ContextMenu>
-                                                    <MenuItem Header="Save Code…" InputGesture="Ctrl+S" Click="TabContextSave_Click" />
-                                                    <MenuItem Header="Close" InputGesture="Ctrl+F4" Click="TabContextClose_Click" />
-                                                    <MenuItem Header="Close All Tabs" Click="TabContextCloseAll_Click" />
-                                                    <MenuItem Header="Close All But This" Click="TabContextCloseOthers_Click" />
-                                                    <Separator />
-                                                    <MenuItem Header="New Tab" InputGesture="Ctrl+T" Click="TabContextNewTab_Click" />
-                                                </ContextMenu>
-                                            </Button.ContextMenu>
-                                            <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="6" Margin="10,0,4,0">
-                                                <Image Grid.Column="0" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="1" Text="{Binding TabTitle}" MaxWidth="190"
-                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12" />
-                                                <Button Grid.Column="2" Classes="toolbar icon-only" Content="✕"
-                                                        Padding="2" MinWidth="20" MinHeight="20" FontSize="10"
-                                                        Click="CloseTab_Click" ToolTip.Tip="Close (Ctrl+W)" />
-                                            </Grid>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <Border Width="1" Height="18" Background="{DynamicResource BorderBrushX}" VerticalAlignment="Center" Margin="6,0" IsVisible="{Binding IsDocumentVisible}" />
-                            <Button Classes="toolbar icon-only" IsVisible="{Binding IsDocumentVisible}"
-                                    Command="{Binding CloseAllDocumentsCommand}" ToolTip.Tip="Close all documents" Margin="0,0,4,0">
-                                <Image Source="avares://dnSpy/Assets/Icons/CloseAll.16.16.png" Width="14" Height="14" />
-                            </Button>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Border>
-
-                <!-- Document info bar -->
-                <Border Grid.Row="1" Height="25" IsVisible="{Binding IsDocumentVisible}"
-                        Background="{DynamicResource PanelBackgroundBrush}"
-                        BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="10,0">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                        <TextBlock Grid.Column="0" Text="{Binding ActiveDocumentInfo}" FontSize="11.5"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Text="{Binding ActiveDocument.StatusDetail}" FontSize="11.5"
-                                   Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                    </Grid>
-                </Border>
-
-                <!-- Document content -->
-                <Grid Grid.Row="2" Background="{DynamicResource CodeBackgroundBrush}">
-                    <views:WelcomeView IsVisible="{Binding IsWelcomeVisible}" />
-                    <ContentControl Content="{Binding ActiveDocument}" IsVisible="{Binding IsDocumentVisible}" />
-                </Grid>
+            <Grid Grid.Column="2" RowDefinitions="*,Auto,Auto" Background="{DynamicResource CodeBackgroundBrush}">
+                <!-- Tab group split area (populated dynamically for one or more groups) -->
+                <Grid Grid.Row="0" x:Name="TabGroupGrid" Background="{DynamicResource CodeBackgroundBrush}" />
 
                 <!-- Bottom tool window -->
-                <GridSplitter Grid.Row="3" Height="4" Background="{DynamicResource BorderBrushX}"
+                <GridSplitter Grid.Row="1" Height="4" Background="{DynamicResource BorderBrushX}"
                               ResizeDirection="Rows" IsVisible="{Binding IsBottomDockVisible}" />
-                <Border Grid.Row="4" Height="300" IsVisible="{Binding IsBottomDockVisible}"
+                <Border Grid.Row="2" Height="300" IsVisible="{Binding IsBottomDockVisible}"
                         Background="{DynamicResource PanelBackgroundBrush}"
                         BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
                     <Grid RowDefinitions="Auto,*">
@@ -584,6 +632,13 @@
                                             <TextBlock Text="Debug &amp; Diagnostics" FontSize="12" />
                                         </StackPanel>
                                     </Button>
+                                    <Button Classes="dock-tab" Classes.active="{Binding IsBookmarksTabActive}"
+                                            Command="{Binding SelectDockTabCommand}" CommandParameter="Bookmarks">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Image Source="avares://dnSpy/Assets/Icons/Bookmark.16.16.png" Width="14" Height="14" />
+                                            <TextBlock Text="Bookmarks" FontSize="12" />
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                                 <Button Grid.Column="2" Classes="toolbar icon-only" Command="{Binding CloseBottomDockCommand}"
                                         ToolTip.Tip="Close tool window" Padding="3" MinWidth="24" MinHeight="24" VerticalAlignment="Center">
@@ -602,6 +657,9 @@
 
                             <!-- Output panel -->
                             <views:OutputPanelView x:Name="OutputPanelHost" IsVisible="{Binding IsOutputTabActive}" />
+
+                            <!-- Bookmarks panel -->
+                            <views:BookmarksPanelView x:Name="BookmarksPanelHost" IsVisible="{Binding IsBookmarksTabActive}" />
 
                             <!-- C# Interactive panel (DnSpy.Extension.Scripting) -->
                             <views:ReplPanelView x:Name="ReplPanelHost" IsVisible="{Binding IsScriptingTabActive}" />

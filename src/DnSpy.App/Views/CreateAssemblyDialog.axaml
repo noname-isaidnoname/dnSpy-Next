@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DnSpy.App.Views.CreateAssemblyDialog"
+        Title="Create Assembly"
+        Width="580" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,Auto" Margin="18,14,18,12">
+        <TextBlock Grid.Row="0" x:Name="HeadingText" Text="Create Assembly"
+                   FontSize="14" FontWeight="SemiBold" />
+
+        <StackPanel Grid.Row="1" Spacing="8" Margin="0,12,0,0">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                <TextBox Grid.Row="0" Grid.Column="1" x:Name="NameBox" MinHeight="30"
+                         PlaceholderText="Simple name (no path)" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Output path" VerticalAlignment="Center" />
+                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                    <TextBox Grid.Column="0" x:Name="PathBox" MinHeight="30"
+                             PlaceholderText="Virtual file path" />
+                    <Button Grid.Column="1" x:Name="BrowseButton" Classes="secondary" Content="…" MinWidth="32"
+                            Padding="8,4" Click="Browse_Click" ToolTip.Tip="Select output file" />
+                </Grid>
+            </Grid>
+
+            <TextBlock x:Name="InfoText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                       TextWrapping="Wrap" />
+            <TextBlock x:Name="ErrorText" FontSize="11.5" Foreground="{DynamicResource ErrorBrush}"
+                       TextWrapping="Wrap" IsVisible="False" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
+            <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="84"
+                    IsCancel="True" Click="Cancel_Click" />
+            <Button x:Name="CreateButton" Classes="accent" Content="Create" MinWidth="84"
+                    IsDefault="True" Click="Create_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -288,7 +288,7 @@ public sealed class SettingsAndCompilerParityTests
 			Assert.Equal("Latest", rich.CSharpCompilerLanguageVersion);
 			Assert.Equal("Enable", rich.CSharpCompilerNullableContext);
 			Assert.Equal("HH:mm:ss", rich.OutputTimestampFormat);
-			Assert.Equal("CSharp", rich.Language);
+			Assert.Equal("VisualBasic", rich.Language);
 
 			// Legacy profile with only ShowLineNumbers/FontSize migrates to both editor surfaces.
 			var legacyDir = Path.Combine(Path.GetTempPath(), "dnspy-next-settings-legacy-" + Guid.NewGuid().ToString("N"));

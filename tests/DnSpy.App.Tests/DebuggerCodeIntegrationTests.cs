@@ -439,10 +439,12 @@ public sealed class DebuggerCodeIntegrationTests
 
 		// Open the type document after Add so Show Next Statement has an open non-active mapping target too.
 		var typeNode = assembly.FindTypeNode("DnSpy.SampleConsole.Program")!;
-		var typeDoc = await session.Vm.OpenEntityAsync(assembly, typeNode, DecompilerLanguage.CSharp);
+		var typeDoc = await session.Vm.OpenEntityAsync(assembly, typeNode, DecompilerLanguage.CSharp, forceNewTab: true);
 		Assert.NotNull(typeDoc);
 		session.Vm.ActivateDocument(addDoc);
 		ForceRender(session.Window);
+		view = session.GetDocumentView(addDoc);
+		viewer = view.Viewer;
 
 		// Toggle the breakpoint from the code view (F9); it maps to Program.cs:12.
 		addDoc.CaretLine = displayLine;
@@ -473,7 +475,7 @@ public sealed class DebuggerCodeIntegrationTests
 
 		// Current statement marker is drawn on the mapped decompiled line.
 		Assert.True(await WaitUntilAsync(() => viewer.CurrentStatementLine == displayLine),
-			$"Expected current statement at display line {displayLine}, got {viewer.CurrentStatementLine}. Map={view.CurrentDebugMap?.Status}");
+			$"Expected current statement at display line {displayLine}, got {viewer.CurrentStatementLine}. Map={view.CurrentDebugMap?.Status}; viewDoc={(view.DataContext as CodeDocumentViewModel)?.Title}; active={session.Vm.ActiveDocument?.Title}; views={session.Window.GetVisualDescendants().OfType<CodeDocumentView>().Count(v => v.IsVisible)}; glyphs={view.DebugGlyphMarkers.Count}");
 		Assert.True(viewer.GetGlyphMarkerAtLine(displayLine) is not null);
 		Assert.True(integration.CanShowNextStatement);
 		CapturePng(session.Window, "debugger-code-current-statement");
@@ -499,9 +501,12 @@ public sealed class DebuggerCodeIntegrationTests
 		session.Vm.ActivateDocument(typeDoc!);
 		ForceRender(session.Window);
 		session.Window.KeyPress(Key.Multiply, RawInputModifiers.Alt, PhysicalKey.None, null);
-		Assert.True(await WaitUntilAsync(() => ReferenceEquals(session.Vm.ActiveDocument, addDoc) && viewer.CaretLine == displayLine),
-			$"Alt+Multiply did not navigate to the mapped statement (active={session.Vm.ActiveDocument?.Title}, caret={viewer.CaretLine}).");
+		Assert.True(await WaitUntilAsync(() => ReferenceEquals(session.Vm.ActiveDocument, addDoc)),
+			$"Alt+Multiply did not navigate to the mapped statement (active={session.Vm.ActiveDocument?.Title}).");
 		ForceRender(session.Window);
+		view = session.GetDocumentView(addDoc);
+		viewer = view.Viewer;
+		Assert.Equal(displayLine, viewer.CaretLine);
 
 		// Go To Disassembly opens the IL view for the method.
 		Assert.True(await view.GoToDisassemblyAsync());
@@ -511,6 +516,8 @@ public sealed class DebuggerCodeIntegrationTests
 		Assert.Contains(".method", session.Vm.ActiveDocument.Text);
 		session.Vm.ActivateDocument(addDoc);
 		ForceRender(session.Window);
+		view = session.GetDocumentView(addDoc);
+		viewer = view.Viewer;
 
 		// F5 routed from the main window continues: the current statement marker clears when running.
 		session.Window.KeyPress(Key.F5, RawInputModifiers.None, PhysicalKey.F5, null);

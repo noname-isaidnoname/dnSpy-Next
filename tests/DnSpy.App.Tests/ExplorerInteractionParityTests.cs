@@ -1,0 +1,360 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using DnSpy.App.Services;
+using DnSpy.App.ViewModels;
+using DnSpy.App.Views;
+using DnSpy.Core;
+using Xunit;
+
+namespace DnSpy.App.Tests;
+
+public sealed class ExplorerInteractionParityTests
+{
+    private static string SampleAssemblyPath => typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location;
+
+    private sealed class Session : IDisposable
+    {
+        public string ProfileDirectory { get; }
+        public HeadlessDialogService Dialogs { get; }
+        public MainWindowViewModel Vm { get; }
+        public MainWindow Window { get; }
+
+        public Session()
+        {
+            ProfileDirectory = Path.Combine(Path.GetTempPath(), "dnspy-next-explorer-test-" + Guid.NewGuid().ToString("N"));
+            Dialogs = new HeadlessDialogService();
+            Vm = new MainWindowViewModel(new SettingsService(ProfileDirectory), Dialogs);
+            Window = new MainWindow { DataContext = Vm, Width = 1280, Height = 820 };
+            Window.Show();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        public async Task<LoadedAssembly> LoadSampleAsync()
+        {
+            Assert.True(await Vm.OpenAssemblyAsync(SampleAssemblyPath, showErrors: false));
+            return Vm.Workspace.Assemblies.Single();
+        }
+
+        public void Dispose()
+        {
+            try { Window.Close(); } catch { }
+            Dispatcher.UIThread.RunJobs();
+            try { if (Directory.Exists(ProfileDirectory)) Directory.Delete(ProfileDirectory, recursive: true); } catch { }
+        }
+    }
+
+    private static void ForceRender(Window window)
+    {
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 5000)
+    {
+        var deadline = Environment.TickCount64 + timeoutMs;
+        while (!condition() && Environment.TickCount64 < deadline)
+        {
+            await Task.Delay(5);
+            Dispatcher.UIThread.RunJobs();
+        }
+        Assert.True(condition(), "Condition was not met before timeout.");
+    }
+
+    [AvaloniaFact]
+    public async Task OpenMember_DecompilesWholeType_AndRevealsMember()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var methodNode = typeNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "BuildReportAsync");
+
+        var doc = await session.Vm.OpenEntityAsync(assembly, methodNode, DecompilerLanguage.CSharp);
+        Assert.NotNull(doc);
+        Assert.Equal("TaskBoard.cs", doc!.Title);
+        Assert.Contains("class TaskBoard", doc.Text);
+        Assert.Single(session.Vm.Documents);
+        Assert.Equal(methodNode.Token, doc.RevealToken);
+        Assert.True(doc.CaretLine > 1);
+        Assert.Contains("BuildReportAsync", doc.Highlighted.Lines[doc.CaretLine - 1]);
+    }
+
+    private static TreeViewItem? FindItem(Window window, TreeNodeViewModel vm) =>
+        window.GetVisualDescendants().OfType<TreeView>()
+            .First(t => t.Name == "ExplorerTree")
+            .GetVisualDescendants().OfType<TreeViewItem>()
+            .FirstOrDefault(t => ReferenceEquals(t.DataContext, vm));
+
+    private static Point RowPoint(Window window, TreeViewItem item)
+    {
+        var origin = item.TranslatePoint(new Point(0, 0), window)!.Value;
+        // Click the middle of the row (on the label), away from the expander toggle at the left.
+        return origin + new Point(item.Bounds.Width / 2, item.Bounds.Height / 2);
+    }
+
+    [AvaloniaFact]
+    public async Task ClickingRow_WithoutExpander_SelectsImmediatelyAndExpands()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var root = session.Vm.Explorer.Roots[0];
+        root.ExpandAndLoad();
+        var module = root.Children.First(c => !c.IsPlaceholder);
+        module.ExpandAndLoad();
+        var ns = module.Children.First(c => !c.IsPlaceholder && c.Node.Kind == AssemblyNodeKind.Namespace && c.Node.FullName == "DnSpy.SampleLibrary");
+        ns.ExpandAndLoad();
+        var typeVm = ns.Children.First(c => !c.IsPlaceholder && c.Node.Name == "TaskBoard");
+        Assert.False(typeVm.IsExpanded);
+        ForceRender(session.Window);
+        var item = FindItem(session.Window, typeVm);
+        Assert.NotNull(item);
+        var point = RowPoint(session.Window, item!);
+
+        session.Window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(typeVm, session.Vm.Explorer.SelectedNode);
+        Assert.True(typeVm.IsExpanded);
+        session.Window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+        await WaitUntilAsync(() => typeVm.Children.Any(c => !c.IsPlaceholder));
+    }
+
+    [AvaloniaFact]
+    public async Task RapidMemberClicks_SelectionEndsOnLastClickedMember()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var first = typeNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == ".ctor");
+        var second = typeNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "BuildReportAsync");
+        var typeVm = session.Vm.Explorer.SelectNode(typeNode)!;
+        typeVm.ExpandAndLoad();
+        ForceRender(session.Window);
+        var vm1 = typeVm.Children.First(c => ReferenceEquals(c.Node, first));
+        var vm2 = typeVm.Children.First(c => ReferenceEquals(c.Node, second));
+
+        var item1 = FindItem(session.Window, vm1);
+        var item2 = FindItem(session.Window, vm2);
+        Assert.NotNull(item1);
+        Assert.NotNull(item2);
+        var p1 = RowPoint(session.Window, item1!);
+        session.Window.MouseDown(p1, MouseButton.Left, RawInputModifiers.None);
+        session.Window.MouseUp(p1, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(vm1, session.Vm.Explorer.SelectedNode);
+
+        // Second click happens while the first decompilation may still be running.
+        // Recompute the row point from the current layout before each attempt: under heavy
+        // parallel load a completion/scroll can move rows between measuring and clicking.
+        bool secondSelected = false;
+        for (int attempt = 0; attempt < 3 && !secondSelected; attempt++)
+        {
+            ForceRender(session.Window);
+            item2 = FindItem(session.Window, vm2);
+            Assert.NotNull(item2);
+            item2!.BringIntoView(new Rect(item2.Bounds.Size));
+            ForceRender(session.Window);
+            item2 = FindItem(session.Window, vm2);
+            Assert.NotNull(item2);
+            var p2 = RowPoint(session.Window, item2!);
+            session.Window.MouseDown(p2, MouseButton.Left, RawInputModifiers.None);
+            session.Window.MouseUp(p2, MouseButton.Left, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            secondSelected = ReferenceEquals(vm2, session.Vm.Explorer.SelectedNode);
+        }
+        Assert.True(secondSelected, $"Explorer selection stayed on {session.Vm.Explorer.SelectedNode?.DisplayName}");
+
+        await WaitUntilAsync(() => session.Vm.ActiveDocument is { } d && d.Title.Contains("TaskBoard", StringComparison.Ordinal));
+        await WaitUntilAsync(() => session.Vm.Explorer.SelectedNode is { } s && s.Node.Token == second.Token);
+        Assert.Equal(second.Token, session.Vm.ActiveDocument!.RevealToken);
+    }
+
+    [AvaloniaFact]
+    public async Task OpenConstructor_DecompilesWholeType_AndRevealsConstructor()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var ctorNode = typeNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == ".ctor");
+
+        var doc = await session.Vm.OpenEntityAsync(assembly, ctorNode, DecompilerLanguage.CSharp);
+        Assert.NotNull(doc);
+        Assert.Equal("TaskBoard.cs", doc!.Title);
+        Assert.Equal(ctorNode.Token, doc.RevealToken);
+        Assert.True(doc.CaretLine > 1, $"caret line was {doc.CaretLine}");
+        Assert.Contains("TaskBoard(", doc.Highlighted.Lines[doc.CaretLine - 1]);
+    }
+
+    [AvaloniaFact]
+    public async Task OpenEntity_ReplacesActiveTab_AndExplicitNewTabAddsTab()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var workItem = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
+
+        var first = await session.Vm.OpenEntityAsync(assembly, taskBoard, DecompilerLanguage.CSharp);
+        var second = await session.Vm.OpenEntityAsync(assembly, workItem, DecompilerLanguage.CSharp);
+        Assert.NotNull(first);
+        Assert.NotNull(second);
+        Assert.Single(session.Vm.Documents);
+        Assert.Same(second, session.Vm.ActiveDocument);
+        Assert.Contains("WorkItem.cs", second!.Title);
+
+        var third = await session.Vm.OpenEntityAsync(assembly, taskBoard, DecompilerLanguage.CSharp, forceNewTab: true);
+        Assert.Equal(2, session.Vm.Documents.Count);
+        Assert.Same(third, session.Vm.ActiveDocument);
+        Assert.Contains("TaskBoard.cs", third!.Title);
+    }
+
+    [AvaloniaFact]
+    public async Task ExplorerTree_CtrlClickOpensNewTab_PlainClickReplacesActive()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var workItem = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
+        var taskVm = session.Vm.Explorer.SelectNode(taskBoard)!;
+        var workVm = session.Vm.Explorer.SelectNode(workItem)!;
+        ForceRender(session.Window);
+        var tree = session.Window.FindControl<TreeView>("ExplorerTree")!;
+        ForceRender(session.Window);
+
+        TreeViewItem? FindItem(TreeNodeViewModel vm) =>
+            tree.GetVisualDescendants().OfType<TreeViewItem>().FirstOrDefault(t => ReferenceEquals(t.DataContext, vm));
+
+        var taskItem = FindItem(taskVm);
+        Assert.NotNull(taskItem);
+        var taskOrigin = taskItem!.TranslatePoint(new Point(0, 0), session.Window)!.Value;
+        var taskPoint = taskOrigin + new Point(Math.Min(40, taskItem.Bounds.Width / 2), taskItem.Bounds.Height / 2);
+        session.Window.MouseDown(taskPoint, MouseButton.Left, RawInputModifiers.None);
+        session.Window.MouseUp(taskPoint, MouseButton.Left, RawInputModifiers.None);
+        await WaitUntilAsync(() => session.Vm.ActiveDocument is { } d && d.Title.Contains("TaskBoard", StringComparison.Ordinal));
+
+        var workItem2 = FindItem(workVm);
+        Assert.NotNull(workItem2);
+        var workOrigin = workItem2!.TranslatePoint(new Point(0, 0), session.Window)!.Value;
+        var workPoint = workOrigin + new Point(Math.Min(40, workItem2.Bounds.Width / 2), workItem2.Bounds.Height / 2);
+        session.Window.MouseDown(workPoint, MouseButton.Left, RawInputModifiers.Control);
+        session.Window.MouseUp(workPoint, MouseButton.Left, RawInputModifiers.Control);
+        await WaitUntilAsync(() => session.Vm.Documents.Count == 2);
+        Assert.Contains("WorkItem.cs", session.Vm.ActiveDocument!.Title);
+    }
+
+    [AvaloniaFact]
+    public async Task ContainerNodes_OpenSummaryDocuments_InsteadOfWholeModuleDecompile()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var root = assembly.Tree;
+        await session.Vm.OpenNodeAsync(root);
+        var assemblyDoc = session.Vm.ActiveDocument;
+        Assert.NotNull(assemblyDoc);
+        Assert.Contains("Assembly:", assemblyDoc!.Text);
+        Assert.Contains("Types:", assemblyDoc.Text);
+
+        var module = root.GetChildren().Single();
+        await session.Vm.OpenNodeAsync(module);
+        var moduleDoc = session.Vm.ActiveDocument;
+        Assert.NotNull(moduleDoc);
+        Assert.Equal(1, session.Vm.Documents.Count);
+        Assert.Contains("Module:", moduleDoc!.Text);
+        Assert.DoesNotContain(".assembly", moduleDoc.Text);
+
+        var ns = module.GetChildren().First(c => c.Kind == AssemblyNodeKind.Namespace && c.FullName == "DnSpy.SampleLibrary");
+        await session.Vm.OpenNodeAsync(ns);
+        Assert.Contains("Namespace: DnSpy.SampleLibrary", session.Vm.ActiveDocument!.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task History_IsPerTab_AndBackRestoresPreviousEntity()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var workItem = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
+        var first = await session.Vm.OpenEntityAsync(assembly, taskBoard, DecompilerLanguage.CSharp);
+        var second = await session.Vm.OpenEntityAsync(assembly, workItem, DecompilerLanguage.CSharp);
+        Assert.Single(session.Vm.Documents);
+        Assert.Same(second, session.Vm.ActiveDocument);
+
+        session.Vm.GoBackCommand.Execute(null);
+        await WaitUntilAsync(() => session.Vm.ActiveDocument is { } d && d.Title.Contains("TaskBoard", StringComparison.Ordinal));
+        Assert.Contains("class TaskBoard", session.Vm.ActiveDocument!.Text);
+        session.Vm.GoForwardCommand.Execute(null);
+        await WaitUntilAsync(() => session.Vm.ActiveDocument is { } d && d.Title.Contains("WorkItem", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public async Task History_BackFromSummary_ReturnsToPreviousEntity()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        await session.Vm.OpenEntityAsync(assembly, taskBoard, DecompilerLanguage.CSharp);
+        await session.Vm.OpenNodeAsync(assembly.Tree);
+        Assert.Contains("Assembly:", session.Vm.ActiveDocument!.Text);
+
+        session.Vm.GoBackCommand.Execute(null);
+        await WaitUntilAsync(() => session.Vm.ActiveDocument is { } d && d.Title.Contains("TaskBoard", StringComparison.Ordinal));
+        Assert.Contains("class TaskBoard", session.Vm.ActiveDocument!.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task NewTab_ClonesActiveDocument()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var doc = await session.Vm.OpenEntityAsync(assembly, taskBoard, DecompilerLanguage.CSharp);
+        Assert.NotNull(doc);
+        doc!.CaretLine = 5;
+        session.Vm.NewTab();
+        Assert.Equal(2, session.Vm.Documents.Count);
+        Assert.NotSame(doc, session.Vm.ActiveDocument);
+        Assert.Equal(doc.Title, session.Vm.ActiveDocument!.Title);
+        Assert.Equal(doc.Text, session.Vm.ActiveDocument.Text);
+        Assert.Equal(5, session.Vm.ActiveDocument.CaretLine);
+    }
+
+    [AvaloniaFact]
+    public async Task OpenHexEditor_ShowsHexDocumentInTab()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var doc = await session.Vm.OpenHexAsync(assembly);
+        Assert.NotNull(doc);
+        Assert.Equal(CodeDocumentKind.Hex, doc!.Kind);
+        Assert.EndsWith(".hex", doc.Title, StringComparison.Ordinal);
+        Assert.NotNull(doc.HexDocument);
+        Assert.True(doc.HexDocument!.ByteCount > 0);
+        ForceRender(session.Window);
+        var hex = session.Window.GetVisualDescendants().OfType<DnSpy.App.Controls.HexView>()
+            .FirstOrDefault(v => v.IsVisible && ReferenceEquals(v.Document, doc.HexDocument));
+        Assert.NotNull(hex);
+        hex!.GoToOffset(64);
+        Assert.Equal(64, hex.CaretOffset);
+
+        var second = await session.Vm.OpenHexAsync(assembly, forceNewTab: true);
+        Assert.NotNull(second);
+        Assert.Equal(2, session.Vm.Documents.Count);
+    }
+
+    [AvaloniaFact]
+    public async Task ExpandingNode_ShowsLoadingPlaceholder_ThenChildren()
+    {
+        using var session = new Session();
+        var assembly = await session.LoadSampleAsync();
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var typeVm = session.Vm.Explorer.SelectNode(typeNode)!;
+        Assert.False(typeVm.IsExpanded);
+        typeVm.IsExpanded = true;
+        Assert.Contains(typeVm.Children, c => c.IsLoadingPlaceholder);
+        await WaitUntilAsync(() => typeVm.Children.Any(c => !c.IsPlaceholder));
+        Assert.DoesNotContain(typeVm.Children, c => c.IsLoadingPlaceholder);
+    }
+}

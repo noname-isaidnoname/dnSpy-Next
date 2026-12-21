@@ -22,14 +22,13 @@ namespace DnSpy.App.Controls;
 public sealed record CompletionRequest(string Text, int Line, int Column);
 
 /// <summary>
-/// Editable code editor backed by AvaloniaEdit, with syntax highlighting driven by
-/// <see cref="DnSpy.Core.Text.HighlightedDocument"/> and colors taken from <see cref="ThemeManager"/>.
+/// Editable code editor backed by AvaloniaEdit, with incremental syntax highlighting driven by
+/// <see cref="DnSpy.Core.Text.SyntaxHighlighter"/> and colors taken from <see cref="ThemeManager"/>.
 /// </summary>
 public sealed class EditableCodeView : UserControl
 {
 	private const string EditorFontFamilyList = "JetBrains Mono, Cascadia Mono, Fira Code, DejaVu Sans Mono, Liberation Mono, monospace";
 	private const double DefaultFontSize = 13.5;
-	private const int HighlightDebounceMilliseconds = 150;
 	private const int CompletionDebounceMilliseconds = 150;
 	private const int CompletionPageSize = 8;
 	private const int SignatureHelpDebounceMilliseconds = 80;
@@ -95,7 +94,7 @@ public sealed class EditableCodeView : UserControl
 
 	private readonly TextEditor _editor;
 	private readonly HighlightColorizer _colorizer;
-	private readonly DispatcherTimer _highlightTimer;
+	private readonly List<HighlightedLineState> _highlightedLines = new();
 	private readonly CompletionPopupView _completionPopup;
 	private readonly SignatureHelpPopupView _signatureHelpPopup;
 	private readonly QuickInfoPopupView _quickInfoPopup;
@@ -103,7 +102,6 @@ public sealed class EditableCodeView : UserControl
 	private readonly DispatcherTimer _signatureHelpTimer;
 	private readonly DispatcherTimer _quickInfoTimer;
 
-	private HighlightedDocument _highlighted;
 	private IBrush[] _tokenBrushes = Array.Empty<IBrush>();
 	private IBrush _plainBrush = new ImmutableSolidColorBrush(Colors.White);
 	private IReadOnlyList<CSharpCompletionItem> _allCompletionItems = Array.Empty<CSharpCompletionItem>();
@@ -126,6 +124,10 @@ public sealed class EditableCodeView : UserControl
 	private bool _initialized;
 	private bool _syncingFromProperty;
 	private bool _syncingFromEditor;
+	private bool _pendingLineChange;
+	private int _pendingOldFirstLine;
+	private int _pendingOldLastLine;
+	private int _pendingOldLineCount;
 
 	public EditableCodeView()
 	{
@@ -138,13 +140,6 @@ public sealed class EditableCodeView : UserControl
 		});
 
 		_colorizer = new HighlightColorizer(this);
-		_highlighted = HighlightedDocument.Create(string.Empty, CodeLanguage.IL);
-
-		_highlightTimer = new DispatcherTimer
-		{
-			Interval = TimeSpan.FromMilliseconds(HighlightDebounceMilliseconds),
-		};
-		_highlightTimer.Tick += OnHighlightTimerTick;
 
 		_editor = new TextEditor
 		{
@@ -172,6 +167,8 @@ public sealed class EditableCodeView : UserControl
 		_editor.TextArea.IndentationStrategy = new EditableIndentationStrategy(this);
 		_editor.TextArea.TextView.LineTransformers.Add(_colorizer);
 		_editor.TextArea.Caret.PositionChanged += OnCaretPositionChanged;
+		_editor.Document.Changing += OnDocumentChanging;
+		_editor.Document.Changed += OnDocumentChanged;
 		_editor.Document.TextChanged += OnDocumentTextChanged;
 		_editor.TextArea.TextEntered += OnTextEntered;
 		_editor.TextArea.PointerPressed += OnEditorPointerPressed;
@@ -220,9 +217,8 @@ public sealed class EditableCodeView : UserControl
 		_editor.WordWrap = WordWrap;
 		_editor.FontFamily = ParseFontFamily(EditorFontFamily);
 		ApplyEditorOptions();
-		_highlighted = HighlightedDocument.Create(_editor.Text ?? string.Empty, Language);
-
 		_initialized = true;
+		RefreshHighlightNow();
 	}
 
 	private ContextMenu BuildEditorContextMenu()
@@ -851,7 +847,6 @@ public sealed class EditableCodeView : UserControl
 		try {
 			var doc = _editor.Document;
 			int caret = Math.Clamp(_editor.CaretOffset, 0, doc.TextLength);
-			_highlightTimer.Stop();
 			doc.BeginUpdate();
 			try {
 				doc.Replace(0, doc.TextLength, newText);
@@ -886,7 +881,6 @@ public sealed class EditableCodeView : UserControl
 
 		if (!_applyingCompletion)
 			OnUserTextChanged();
-		ScheduleHighlight();
 		TextModified?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -894,22 +888,149 @@ public sealed class EditableCodeView : UserControl
 	// Syntax highlighting
 	// ---------------------------------------------------------------------
 
-	private void ScheduleHighlight()
+	private sealed class HighlightedLineState
 	{
-		_highlightTimer.Stop();
-		_highlightTimer.Start();
+		public HighlightedLineState(string text, IReadOnlyList<HighlightedSpan> spans, SyntaxHighlightState startState, SyntaxHighlightState endState)
+		{
+			Text = text;
+			Spans = spans;
+			StartState = startState;
+			EndState = endState;
+		}
+
+		public string Text { get; }
+		public IReadOnlyList<HighlightedSpan> Spans { get; }
+		public SyntaxHighlightState StartState { get; }
+		public SyntaxHighlightState EndState { get; }
 	}
 
-	private void OnHighlightTimerTick(object? sender, EventArgs e)
+	private void OnDocumentChanging(object? sender, DocumentChangeEventArgs e)
 	{
-		_highlightTimer.Stop();
-		RefreshHighlightNow();
+		if (!_initialized || _syncingFromProperty)
+		{
+			_pendingLineChange = false;
+			return;
+		}
+		var doc = _editor.Document;
+		if (doc is null)
+		{
+			_pendingLineChange = false;
+			return;
+		}
+		_pendingOldLineCount = doc.LineCount;
+		int oldLength = doc.TextLength;
+		int offset = Math.Clamp(e.Offset, 0, oldLength);
+		var firstLine = doc.GetLineByOffset(offset);
+		int first = firstLine.LineNumber;
+		int last = first;
+		if (e.RemovalLength > 0 && oldLength > 0)
+		{
+			int lastRemovedOffset = Math.Clamp(e.Offset + e.RemovalLength - 1, 0, oldLength - 1);
+			var lastLine = doc.GetLineByOffset(lastRemovedOffset);
+			last = lastLine.LineNumber;
+			// Removing a newline merges the following line into the edited range.
+			if (doc.GetCharAt(lastRemovedOffset) == '\n' && lastLine.NextLine is not null)
+				last++;
+		}
+		_pendingOldFirstLine = first;
+		_pendingOldLastLine = last;
+		_pendingLineChange = true;
+	}
+
+	private void OnDocumentChanged(object? sender, DocumentChangeEventArgs e)
+	{
+		if (!_initialized || _syncingFromProperty)
+		{
+			_pendingLineChange = false;
+			return;
+		}
+		var doc = _editor.Document;
+		if (doc is null)
+		{
+			_pendingLineChange = false;
+			return;
+		}
+		if (!_pendingLineChange || _highlightedLines.Count != _pendingOldLineCount)
+		{
+			_pendingLineChange = false;
+			RefreshHighlightNow();
+			return;
+		}
+		_pendingLineChange = false;
+
+		int deltaLines = doc.LineCount - _pendingOldLineCount;
+		int oldStart = Math.Clamp(_pendingOldFirstLine - 1, 0, _highlightedLines.Count);
+		int oldEnd = Math.Clamp(_pendingOldLastLine, oldStart, _highlightedLines.Count);
+		int newEnd = Math.Clamp(_pendingOldLastLine + deltaLines, oldStart, doc.LineCount);
+		var (firstChanged, lastChanged) = UpdateHighlightRange(oldStart, oldEnd, newEnd, doc);
+		RedrawHighlightLines(doc, firstChanged, lastChanged);
+	}
+
+	private (int First, int Last) UpdateHighlightRange(int oldStart, int oldEnd, int newEnd, TextDocument doc)
+	{
+		var state = oldStart > 0
+			? _highlightedLines[oldStart - 1].EndState
+			: SyntaxHighlighter.CreateState(Language);
+		var replacement = new List<HighlightedLineState>(Math.Max(0, newEnd - oldStart));
+		for (int i = oldStart; i < newEnd; i++)
+		{
+			var docLine = doc.GetLineByNumber(i + 1);
+			var text = doc.GetText(docLine.Offset, docLine.Length);
+			replacement.Add(TokenizeLine(text, ref state));
+		}
+		_highlightedLines.RemoveRange(oldStart, oldEnd - oldStart);
+		_highlightedLines.InsertRange(oldStart, replacement);
+
+		int firstChanged = oldStart;
+		int lastChanged = Math.Max(oldStart, newEnd - 1);
+		for (int i = newEnd; i < _highlightedLines.Count; i++)
+		{
+			var existing = _highlightedLines[i];
+			if (state == existing.StartState)
+				break;
+			var tokenized = TokenizeLine(existing.Text, ref state);
+			_highlightedLines[i] = tokenized;
+			lastChanged = i;
+		}
+		return (firstChanged, lastChanged);
+	}
+
+	private HighlightedLineState TokenizeLine(string text, ref SyntaxHighlightState state)
+	{
+		var startState = state;
+		var spans = SyntaxHighlighter.HighlightLine(text, Language, ref state);
+		return new HighlightedLineState(text, spans, startState, state);
+	}
+
+	private void RedrawHighlightLines(TextDocument doc, int firstLineIndex, int lastLineIndex)
+	{
+		if (firstLineIndex < 0 || lastLineIndex < firstLineIndex)
+			return;
+		int firstLineNumber = Math.Clamp(firstLineIndex + 1, 1, doc.LineCount);
+		int lastLineNumber = Math.Clamp(lastLineIndex + 1, 1, doc.LineCount);
+		var firstLine = doc.GetLineByNumber(firstLineNumber);
+		var lastLine = doc.GetLineByNumber(lastLineNumber);
+		int endOffset = lastLine.Offset + Math.Max(lastLine.Length, lastLine.TotalLength);
+		int length = endOffset - firstLine.Offset;
+		if (length > 0)
+			_editor.TextArea?.TextView?.Redraw(firstLine.Offset, length);
 	}
 
 	private void RefreshHighlightNow()
 	{
-		_highlightTimer.Stop();
-		_highlighted = HighlightedDocument.Create(_editor.Document?.Text ?? string.Empty, Language);
+		_pendingLineChange = false;
+		_highlightedLines.Clear();
+		var doc = _editor.Document;
+		if (doc is not null)
+		{
+			var state = SyntaxHighlighter.CreateState(Language);
+			for (int lineNumber = 1; lineNumber <= doc.LineCount; lineNumber++)
+			{
+				var docLine = doc.GetLineByNumber(lineNumber);
+				var text = doc.GetText(docLine.Offset, docLine.Length);
+				_highlightedLines.Add(TokenizeLine(text, ref state));
+			}
+		}
 		_editor.TextArea?.TextView?.Redraw();
 	}
 
@@ -933,7 +1054,6 @@ public sealed class EditableCodeView : UserControl
 		CloseCompletion();
 		DismissSignatureHelp();
 		DismissQuickInfo();
-		_highlightTimer.Stop();
 		_completionTimer.Stop();
 		_signatureHelpTimer.Stop();
 		_quickInfoTimer.Stop();
@@ -1935,18 +2055,18 @@ public sealed class EditableCodeView : UserControl
 			int lineLength = line.Length;
 			if (lineLength <= 0)
 				return;
-			int index = line.LineNumber - 1;
-			var highlighted = _owner._highlighted;
-			if (index < 0 || index >= highlighted.HighlightedLines.Count)
-				return;
-			var highlightedLine = highlighted.HighlightedLines[index];
-			if (highlightedLine is null || highlightedLine.Text.Length != lineLength)
-				return;
-			var spans = highlightedLine.Spans;
-			if (spans is null || spans.Count == 0)
-				return;
-
 			int lineStart = line.Offset;
+			int index = line.LineNumber - 1;
+			var lines = _owner._highlightedLines;
+			HighlightedLineState? highlightedLine = index >= 0 && index < lines.Count ? lines[index] : null;
+			var spans = highlightedLine is not null && highlightedLine.Text.Length == lineLength
+				? highlightedLine.Spans
+				: null;
+			if (spans is null || spans.Count == 0) {
+				ApplyPlain(lineStart, lineStart + lineLength);
+				return;
+			}
+
 			int walked = 0;
 			for (int i = 0; i < spans.Count; i++) {
 				var span = spans[i];

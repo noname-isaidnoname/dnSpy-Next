@@ -287,9 +287,18 @@ public sealed class CtrlClickNavigationTests
 		if (blankLine >= 0)
 			Assert.Null(navigator.Resolve(doc.Assembly, doc.TypeNode, doc.Text, blankLine, 0));
 
-		// List<T> comes from the BCL, which is not loaded in the workspace.
+		// List<T> comes from the BCL/runtime; it resolves to the runtime assembly and is loaded
+		// on demand only when navigating to it.
 		var listPos = FindPosition(doc.Text, "new List<WorkItem>", 0, "new ".Length);
-		Assert.Null(navigator.Resolve(doc.Assembly, doc.TypeNode, doc.Text, listPos.Line, listPos.Column));
+		var listTarget = navigator.Resolve(doc.Assembly, doc.TypeNode, doc.Text, listPos.Line, listPos.Column);
+		Assert.NotNull(listTarget);
+		Assert.Null(listTarget!.Node);
+		Assert.Null(listTarget.Assembly);
+		Assert.Equal("List", listTarget.DisplayName);
+		Assert.True(listTarget.TargetToken != 0);
+		Assert.False(string.IsNullOrEmpty(listTarget.RuntimeAssemblyPath));
+		Assert.True(File.Exists(listTarget.RuntimeAssemblyPath));
+		Assert.Equal("System.Private.CoreLib", listTarget.RuntimeAssemblyName);
 	}
 
 	[Fact]

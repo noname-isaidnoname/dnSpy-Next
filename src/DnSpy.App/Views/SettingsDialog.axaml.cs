@@ -37,9 +37,9 @@ public partial class SettingsDialog : Window
 
     private static readonly Dictionary<string, string> PageSearchKeywords = new(StringComparer.Ordinal)
     {
-        ["environment.general"] = "appearance theme dark light blue restore assemblies tabs startup decompile enclosing class member full type recent files language default decompiler",
+        ["environment.general"] = "appearance theme dark light blue restore assemblies tabs startup decompile enclosing class member full type recent files language default decompiler csharp il vb visual basic",
         ["environment.fonts"] = "font family size text editor output window monospace custom preset 6 24 200 category",
-        ["decompiler.csharp"] = "csharp c# decompiler ilspy show xml documentation tokens rvas offsets debug symbols pdb deconstruction members using foreach lock switch query automatic properties events anonymous expression trees yield async await string interpolation patterns ranges function pointers required init record params ref readonly scoped utf8 span primary constructor nullable file scoped fold braces expand always braces sort attributes",
+        ["decompiler.csharp"] = "csharp c# decompiler ilspy show xml documentation tokens rvas offsets debug symbols pdb deconstruction members using foreach lock switch query automatic properties events anonymous expression trees yield async await string interpolation patterns ranges function pointers required init record params ref readonly scoped utf8 span primary constructor nullable file scoped fold braces expand always braces sort attributes sort members field initializers system using directives internal private modifier constructor fully qualify namespaces all types same name ambiguous force show hidden compiler generated one custom attribute per line hexadecimal numbers readability parentheses source code order decompilation order",
         ["decompiler.il"] = "il ilspy disassembler xml documentation tokens rvas file offsets instruction bytes opcode comments sort members line numbers filenames hexadecimal metadata tokens base10 raw rva expand decode custom attribute blobs control flow sequence points pdb",
         ["compiler.autocompile"] = "compiler auto compile automatically compile delay milliseconds roslyn edit code",
         ["compiler.csharp"] = "compiler csharp c# roslyn language version preview preprocessor symbols trace unsafe overflow optimize nullable context",
@@ -54,6 +54,7 @@ public partial class SettingsDialog : Window
         ["debugger.general"] = "debugger netcoredbg stop entry log session output hexadecimal digit separators syntax highlight full strings locals anti debug IsDebuggerPresent CheckRemoteDebuggerPresent NtRaiseHardError CloseHandle property evaluation function calls string conversion step over properties operators ignore break instructions process memory break all async focus foreground console output MDA Just My Code system modules primary module raw structure unhandled exceptions JIT optimization hide compiler generated respect hide member attributes deprecated sort parameters locals group variables return values highlight changed public members",
         ["baml.general"] = "baml xaml wpf decompiler resources auto decompile one attribute per line use tabs disassemble errors comments",
         ["repl.general"] = "repl c# interactive scripting font family size word wrap line numbers highlight current line tab size",
+        ["bookmarks.general"] = "bookmarks bookmark syntax highlight colorize names labels markers tool window",
         ["extensions"] = "extensions loaded plugins features",
         ["about"] = "about version runtime framework decompiler metadata profile gpl license",
     };
@@ -88,6 +89,7 @@ public partial class SettingsDialog : Window
         {
             if (!_closedWithDecision && _vm is not null && _original is not null)
             {
+                DecompilerLayoutSettingsSync.Apply(_original, _vm.Workspace.Decompiler.Preferences);
                 _vm.ApplySettings(_original);
                 PersistLastPageKey();
             }
@@ -99,6 +101,7 @@ public partial class SettingsDialog : Window
         _vm = vm;
         _original = vm.CreateSettingsSnapshot();
         _working = _original.Clone();
+        DecompilerLayoutSettingsSync.Apply(_working, vm.Workspace.Decompiler.Preferences);
         AttachWorking();
 
         ExtensionsList.ItemsSource = vm.Extensions.Extensions;
@@ -234,6 +237,9 @@ public partial class SettingsDialog : Window
         var repl = Group("REPL");
         RegisterPage(repl, "General", "repl.general", PageRepl);
 
+        var bookmarks = Group("Bookmarks");
+        RegisterPage(bookmarks, "General", "bookmarks.general", PageBookmarks);
+
         _categoryRoots.Add(new SettingsCategoryNode { Title = "Extensions", PageKey = "extensions" });
         _nodesByKey["extensions"] = _categoryRoots[^1];
         _pageKeys.Add("extensions");
@@ -331,7 +337,7 @@ public partial class SettingsDialog : Window
         _lastThemeIndex = themeIndex;
         ThemeCombo.SelectedIndex = themeIndex;
 
-        LanguageCombo.SelectedIndex = string.Equals(_working.Language, "IL", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        LanguageCombo.SelectedIndex = AppSettings.LanguageIndexFromSetting(_working.Language);
         EditorFontFamilyBox.Text = _working.EditorFontFamily;
         OutputFontFamilyBox.Text = _working.OutputFontFamily;
         var presetIndex = Array.FindIndex(FontFamilyPresets, p => string.Equals(p, _working.EditorFontFamily, StringComparison.OrdinalIgnoreCase));
@@ -647,7 +653,12 @@ public partial class SettingsDialog : Window
     {
         if (_loading || LanguageCombo.SelectedIndex < 0)
             return;
-        _working.Language = LanguageCombo.SelectedIndex == 1 ? "IL" : "CSharp";
+        _working.Language = LanguageCombo.SelectedIndex switch
+        {
+            1 => "IL",
+            2 => "VisualBasic",
+            _ => "CSharp",
+        };
     }
 
     private void FontCategoryCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -762,6 +773,7 @@ public partial class SettingsDialog : Window
         working.SettingsLastPageKey = _currentPageKey;
         working.Normalize();
         _closedWithDecision = true;
+        DecompilerLayoutSettingsSync.Apply(working, _vm.Workspace.Decompiler.Preferences);
         _vm.ApplySettings(working);
         _vm.SaveSettings();
         Close(true);
@@ -775,6 +787,7 @@ public partial class SettingsDialog : Window
         _closedWithDecision = true;
         if (_vm is not null && _original is not null)
         {
+            DecompilerLayoutSettingsSync.Apply(_original, _vm.Workspace.Decompiler.Preferences);
             _vm.ApplySettings(_original);
             PersistLastPageKey();
         }

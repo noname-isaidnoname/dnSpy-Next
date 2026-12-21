@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DnSpy.Core;
 
 namespace DnSpy.App.Services;
 
@@ -42,6 +43,34 @@ public sealed class SavedTab
     public string NodeKind { get; set; } = "";
     public string DocumentKind { get; set; } = "";
     public string Language { get; set; } = "";
+    public int CaretLine { get; set; } = 1;
+    public int CaretColumn { get; set; } = 1;
+    public double ScrollOffset { get; set; }
+    public bool IsActive { get; set; }
+}
+
+/// <summary>
+/// Persisted bookmark record. The bookmark is anchored to the assembly path, the metadata token
+/// of the nearest member/type, and the logical document key, with line/column as a fallback and
+/// display location. Token + TokenLine/LineOffset let a reopened document relocate the marker
+/// through TokenLines/DecompiledMemberLocator even when line numbers shift.
+/// </summary>
+public sealed class SavedBookmark
+{
+    public string Id { get; set; } = "";
+    public string AssemblyPath { get; set; } = "";
+    public string ModuleName { get; set; } = "";
+    public int Token { get; set; }
+    public string DocumentKey { get; set; } = "";
+    public string DocumentTitle { get; set; } = "";
+    public string DocumentKind { get; set; } = "";
+    public int Line { get; set; } = 1;
+    public int Column { get; set; } = 1;
+    public int TokenLine { get; set; }
+    public int LineOffset { get; set; }
+    public string Name { get; set; } = "";
+    public List<string> Labels { get; set; } = new();
+    public bool Enabled { get; set; } = true;
 }
 
 public sealed class AppSettings : INotifyPropertyChanged
@@ -67,6 +96,10 @@ public sealed class AppSettings : INotifyPropertyChanged
     public string SettingsLastPageKey { get; set; } = "";
     public List<string> SavedAssemblies { get; set; } = new();
     public List<SavedTab> SavedTabs { get; set; } = new();
+    /// <summary>Persisted user bookmarks for this profile.</summary>
+    public List<SavedBookmark> Bookmarks { get; set; } = new();
+    /// <summary>Syntax highlight bookmark names/labels in the Bookmarks tool window and markers.</summary>
+    public bool BookmarksSyntaxHighlight { get; set; } = true;
 
     // Window state
     public double WindowWidth { get; set; } = 1440;
@@ -102,6 +135,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool CSharpRecursivePatternMatching { get; set; } = true;
     public bool CSharpRanges { get; set; } = true;
     public bool CSharpFunctionPointers { get; set; } = true;
+    public bool CSharpEmitCalliAsInvocationExpression { get; set; }
     public bool CSharpRequiredMembers { get; set; } = true;
     public bool CSharpInitAccessors { get; set; } = true;
     public bool CSharpRecordClasses { get; set; } = true;
@@ -120,7 +154,57 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool CSharpExpandUsingDeclarations { get; set; }
     public bool CSharpAlwaysUseBraces { get; set; } = true;
     public bool CSharpSortCustomAttributes { get; set; }
+    public bool CSharpSortMembers { get; set; }
+    public bool CSharpSortSystemUsingStatementsFirst { get; set; } = true;
+    public bool CSharpAllowFieldInitializers { get; set; } = true;
+    public bool CSharpRemoveEmptyDefaultConstructors { get; set; } = true;
+    public bool CSharpTypeAddInternalModifier { get; set; } = true;
+    public bool CSharpMemberAddPrivateModifier { get; set; } = true;
+    public bool CSharpFullyQualifyAmbiguousTypeNames { get; set; } = true;
+    public bool CSharpFullyQualifyAllTypes { get; set; }
+    public bool CSharpForceShowAllMembers { get; set; }
+    public bool CSharpUseSourceCodeOrder { get; set; } = true;
+    public bool CSharpOneCustomAttributePerLine { get; set; } = true;
+    public bool CSharpHexadecimalNumbers { get; set; }
+    public bool CSharpInsertParenthesesForReadability { get; set; } = true;
     public bool ShowTokenAndRvaComments { get; set; } = true;
+
+    private int[] _csharpDecompilationOrder = [4, 3, 2, 1, 0];
+
+    public int CSharpDecompilationOrder0 { get => _csharpDecompilationOrder[0]; set => SetCSharpDecompilationOrder(0, value); }
+    public int CSharpDecompilationOrder1 { get => _csharpDecompilationOrder[1]; set => SetCSharpDecompilationOrder(1, value); }
+    public int CSharpDecompilationOrder2 { get => _csharpDecompilationOrder[2]; set => SetCSharpDecompilationOrder(2, value); }
+    public int CSharpDecompilationOrder3 { get => _csharpDecompilationOrder[3]; set => SetCSharpDecompilationOrder(3, value); }
+    public int CSharpDecompilationOrder4 { get => _csharpDecompilationOrder[4]; set => SetCSharpDecompilationOrder(4, value); }
+
+    public int[] GetCSharpDecompilationOrder() => _csharpDecompilationOrder.ToArray();
+
+    public void SetCSharpDecompilationOrderValues(IReadOnlyList<int>? values)
+    {
+        if (values is null || values.Count != 5)
+            return;
+        var copy = values.ToArray();
+        if (!IsMemberOrderPermutation(copy))
+            return;
+        _csharpDecompilationOrder = copy;
+        for (int i = 0; i < 5; i++)
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs($"CSharpDecompilationOrder{i}"));
+    }
+
+    private void SetCSharpDecompilationOrder(int index, int value)
+    {
+        if (value < 0 || value > 4)
+            return;
+        if (_csharpDecompilationOrder[index] == value)
+            return;
+        int other = Array.IndexOf(_csharpDecompilationOrder, value);
+        if (other >= 0)
+            _csharpDecompilationOrder[other] = _csharpDecompilationOrder[index];
+        _csharpDecompilationOrder[index] = value;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs($"CSharpDecompilationOrder{index}"));
+        if (other >= 0 && other != index)
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs($"CSharpDecompilationOrder{other}"));
+    }
 
     // ---- Decompiler > IL ----
     public bool ILShowMetadataTokens { get; set; } = true;
@@ -174,6 +258,14 @@ public sealed class AppSettings : INotifyPropertyChanged
     public int TextViewerTabSize { get; set; } = 4;
     public double TextViewerZoom { get; set; } = 100.0;
     public bool TextViewerMouseWheelZoom { get; set; } = true;
+    public bool TextViewerCutOrCopyBlankLineIfNoSelection { get; set; } = true;
+    public bool TextViewerHighlightReferences { get; set; } = true;
+    public bool TextViewerHighlightRelatedKeywords { get; set; } = true;
+    public bool TextViewerShowIndentGuides { get; set; } = true;
+    public bool TextViewerShowBlockStructureLines { get; set; } = true;
+    public bool TextViewerShowXmlDocumentation { get; set; } = true;
+    public bool TextViewerCompressBlankLines { get; set; } = true;
+    public bool TextViewerCompressLinesWithoutAlphanumeric { get; set; } = true;
 
     // ---- Output Window ----
     public bool OutputShowTimestamps { get; set; } = true;
@@ -321,7 +413,8 @@ public sealed class AppSettings : INotifyPropertyChanged
         {
             if (!property.CanRead || !property.CanWrite || property.GetIndexParameters().Length > 0)
                 continue;
-            if (property.Name.StartsWith("ExplorerMemberOrder", StringComparison.Ordinal))
+            if (property.Name.StartsWith("ExplorerMemberOrder", StringComparison.Ordinal) ||
+                property.Name.StartsWith("CSharpDecompilationOrder", StringComparison.Ordinal))
                 continue;
             var value = property.GetValue(other);
             if (value is List<string> list)
@@ -340,9 +433,28 @@ public sealed class AppSettings : INotifyPropertyChanged
                     DocumentKind = t.DocumentKind ?? "",
                     Language = t.Language ?? "",
                 }).ToList();
+            else if (value is List<SavedBookmark> savedBookmarks)
+                value = savedBookmarks.Select(b => new SavedBookmark
+                {
+                    Id = b.Id ?? "",
+                    AssemblyPath = b.AssemblyPath ?? "",
+                    ModuleName = b.ModuleName ?? "",
+                    Token = b.Token,
+                    DocumentKey = b.DocumentKey ?? "",
+                    DocumentTitle = b.DocumentTitle ?? "",
+                    DocumentKind = b.DocumentKind ?? "",
+                    Line = b.Line,
+                    Column = b.Column,
+                    TokenLine = b.TokenLine,
+                    LineOffset = b.LineOffset,
+                    Name = b.Name ?? "",
+                    Labels = (b.Labels ?? new List<string>()).ToList(),
+                    Enabled = b.Enabled,
+                }).ToList();
             property.SetValue(this, value);
         }
         SetExplorerMemberOrderValues(other.GetExplorerMemberOrder());
+        SetCSharpDecompilationOrderValues(other.GetCSharpDecompilationOrder());
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -351,8 +463,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(Theme))
             Theme = "Dark";
-        if (!string.Equals(Language, "IL", StringComparison.OrdinalIgnoreCase))
-            Language = "CSharp";
+        Language = NormalizeLanguage(Language);
         RecentFiles ??= new List<string>();
         RecentFiles.RemoveAll(string.IsNullOrWhiteSpace);
         SavedAssemblies ??= new List<string>();
@@ -369,6 +480,25 @@ public sealed class AppSettings : INotifyPropertyChanged
         }
         if (SavedTabs.Count > 250)
             SavedTabs = SavedTabs.Take(250).ToList();
+        Bookmarks ??= new List<SavedBookmark>();
+        Bookmarks.RemoveAll(b => b is null || string.IsNullOrWhiteSpace(b.AssemblyPath));
+        foreach (var bookmark in Bookmarks)
+        {
+            bookmark.Id ??= "";
+            bookmark.AssemblyPath ??= "";
+            bookmark.ModuleName ??= "";
+            bookmark.DocumentKey ??= "";
+            bookmark.DocumentTitle ??= "";
+            bookmark.DocumentKind ??= "";
+            bookmark.Name ??= "";
+            bookmark.Labels ??= new List<string>();
+            bookmark.Labels.RemoveAll(string.IsNullOrWhiteSpace);
+            bookmark.Line = Math.Max(1, bookmark.Line);
+            bookmark.Column = Math.Max(1, bookmark.Column);
+            bookmark.TokenLine = Math.Max(0, bookmark.TokenLine);
+        }
+        if (Bookmarks.Count > 10000)
+            Bookmarks = Bookmarks.Take(10000).ToList();
         SavedAssemblyLists ??= new List<SavedAssemblyList>();
         SavedAssemblyLists.RemoveAll(l => l is null);
         foreach (var list in SavedAssemblyLists)
@@ -401,6 +531,8 @@ public sealed class AppSettings : INotifyPropertyChanged
         ExplorerFilterDraggedItems = Math.Clamp(ExplorerFilterDraggedItems, 0, 2);
         if (!IsMemberOrderPermutation(_explorerMemberOrder))
             _explorerMemberOrder = [4, 3, 2, 1, 0];
+        if (!IsMemberOrderPermutation(_csharpDecompilationOrder))
+            _csharpDecompilationOrder = [4, 3, 2, 1, 0];
         CSharpCompilerPreprocessorSymbols ??= "";
         if (string.IsNullOrWhiteSpace(CSharpCompilerLanguageVersion))
             CSharpCompilerLanguageVersion = "Latest";
@@ -440,6 +572,28 @@ public sealed class AppSettings : INotifyPropertyChanged
         ShowLineNumbers = CodeEditorShowLineNumbers;
     }
 
+    /// <summary>Canonicalizes the default decompiler language setting to CSharp, IL or VisualBasic.</summary>
+    public static string NormalizeLanguage(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return "CSharp";
+        return value.Trim().ToLowerInvariant() switch
+        {
+            "il" => "IL",
+            "vb" or "vb.net" or "visualbasic" or "visual basic" => "VisualBasic",
+            _ => "CSharp",
+        };
+    }
+
+    /// <summary>Maps a persisted default-language value to the language index used by the UI.</summary>
+    public static int LanguageIndexFromSetting(string? value) =>
+        NormalizeLanguage(value) switch
+        {
+            "IL" => 1,
+            "VisualBasic" => 2,
+            _ => 0,
+        };
+
     private static bool IsKnownLanguageVersion(string value) => value.ToLowerInvariant() switch
     {
         "latest" or "latestmajor" or "preview" or "default" or
@@ -454,6 +608,35 @@ public sealed class AppSettings : INotifyPropertyChanged
         "disable" or "warnings" or "annotations" or "enable" => true,
         _ => false,
     };
+}
+
+/// <summary>
+/// Applies the baseline C# layout options added alongside the decompiler option parity pass.
+/// Kept in one place so the Settings dialog can update live preferences even when a host only
+/// calls its existing ApplySettings mapping.
+/// </summary>
+public static class DecompilerLayoutSettingsSync
+{
+    public static void Apply(AppSettings settings, DecompilerPreferences preferences)
+    {
+        if (settings is null || preferences is null)
+            return;
+        preferences.SortMembers = settings.CSharpSortMembers;
+        preferences.SortSystemUsingStatementsFirst = settings.CSharpSortSystemUsingStatementsFirst;
+        preferences.AllowFieldInitializers = settings.CSharpAllowFieldInitializers;
+        preferences.RemoveEmptyDefaultConstructors = settings.CSharpRemoveEmptyDefaultConstructors;
+        preferences.TypeAddInternalModifier = settings.CSharpTypeAddInternalModifier;
+        preferences.MemberAddPrivateModifier = settings.CSharpMemberAddPrivateModifier;
+        preferences.FullyQualifyAmbiguousTypeNames = settings.CSharpFullyQualifyAmbiguousTypeNames;
+        preferences.FullyQualifyAllTypes = settings.CSharpFullyQualifyAllTypes;
+        preferences.EmitCalliAsInvocationExpression = settings.CSharpEmitCalliAsInvocationExpression;
+        preferences.ForceShowAllMembers = settings.CSharpForceShowAllMembers;
+        preferences.UseSourceCodeOrder = settings.CSharpUseSourceCodeOrder;
+        preferences.OneCustomAttributePerLine = settings.CSharpOneCustomAttributePerLine;
+        preferences.HexadecimalNumbers = settings.CSharpHexadecimalNumbers;
+        preferences.InsertParenthesesForReadability = settings.CSharpInsertParenthesesForReadability;
+        preferences.SetDecompilationOrder(settings.GetCSharpDecompilationOrder());
+    }
 }
 
 public sealed class SettingsService

@@ -452,11 +452,18 @@ internal sealed class CompletionPopupView
 	{
 		var color = kind switch
 		{
-			"Method" or "ExtensionMethod" => palette.SyntaxMethodName,
-			"Property" => palette.SyntaxMethodName,
-			"Field" or "Event" or "Local" or "Parameter" or "TypeParameter" => palette.SyntaxLocal,
+			"Method" => palette.SyntaxMethodName,
+			"ExtensionMethod" => palette.SyntaxExtensionMethod,
+			"Property" => palette.SyntaxInstanceProperty,
+			"Field" => palette.SyntaxInstanceField,
+			"Event" => palette.SyntaxInstanceEvent,
+			"Local" or "Parameter" or "TypeParameter" => palette.SyntaxLocal,
 			"Constant" => palette.SyntaxNumber,
-			"Class" or "Struct" or "Interface" or "Enum" or "Delegate" or "Alias" => palette.SyntaxTypeName,
+			"Interface" => palette.SyntaxInterface,
+			"Enum" => palette.SyntaxEnum,
+			"Struct" => palette.SyntaxValueType,
+			"Delegate" => palette.SyntaxDelegate,
+			"Class" or "Alias" => palette.SyntaxTypeName,
 			"Namespace" => palette.SyntaxNamespace,
 			"Keyword" => palette.SyntaxKeyword,
 			_ => palette.TextPrimary,

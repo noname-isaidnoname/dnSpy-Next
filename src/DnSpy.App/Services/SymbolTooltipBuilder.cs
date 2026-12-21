@@ -13,7 +13,8 @@ public sealed record SymbolTooltipInfo(
 	int Token,
 	string? DeclarationText,
 	int DeclarationLine,
-	string Hint)
+	string Hint,
+	string? Documentation = null)
 {
 	public string Text
 	{
@@ -43,6 +44,10 @@ public sealed record SymbolTooltipInfo(
 					sb.Append(DeclarationText);
 				}
 			}
+			if (!string.IsNullOrWhiteSpace(Documentation)) {
+				sb.Append('\n');
+				sb.Append(Documentation);
+			}
 			if (!string.IsNullOrEmpty(Hint)) {
 				sb.Append('\n');
 				sb.Append(Hint);
@@ -65,17 +70,18 @@ public static class SymbolTooltipBuilder
 		string documentText,
 		int lineIndex,
 		int columnIndex,
-		IEnumerable<LoadedAssembly>? otherLoadedAssemblies = null)
+		IEnumerable<LoadedAssembly>? otherLoadedAssemblies = null,
+		bool includeDocumentation = true)
 	{
 		if (navigator is null || assembly is null)
 			return null;
 		var target = navigator.Resolve(assembly, contextNode, documentText, lineIndex, columnIndex, otherLoadedAssemblies);
 		if (target is null)
 			return null;
-		return FromTarget(target, documentText);
+		return FromTarget(target, documentText, includeDocumentation);
 	}
 
-	public static SymbolTooltipInfo FromTarget(SymbolNavigationTarget target, string documentText)
+	public static SymbolTooltipInfo FromTarget(SymbolNavigationTarget target, string documentText, bool includeDocumentation = true)
 	{
 		if (target.SameDocument) {
 			string name = target.DisplayName ?? "local";
@@ -90,6 +96,9 @@ public static class SymbolTooltipBuilder
 						kind = "parameter";
 				}
 			}
+			string? documentation = includeDocumentation
+				? GetPrecedingXmlDocumentation(documentText, declarationLine)
+				: null;
 			return new SymbolTooltipInfo(
 				name,
 				kind,
@@ -98,7 +107,8 @@ public static class SymbolTooltipBuilder
 				0,
 				string.IsNullOrEmpty(declaration) ? null : declaration,
 				declarationLine,
-				GoToDeclarationHint);
+				GoToDeclarationHint,
+				documentation);
 		}
 
 		var node = target.Node;
@@ -120,6 +130,9 @@ public static class SymbolTooltipBuilder
 		string? fullName = node.FullName;
 		if (string.IsNullOrEmpty(fullName))
 			fullName = node.Detail;
+		string? metadataDocumentation = includeDocumentation
+			? XmlDocCommentReader.TryGetDocumentation(target.Assembly?.Path, node.MetadataObject)
+			: null;
 		return new SymbolTooltipInfo(
 			header,
 			kindName,
@@ -128,7 +141,40 @@ public static class SymbolTooltipBuilder
 			node.Token,
 			null,
 			0,
-			GoToDefinitionHint);
+			GoToDefinitionHint,
+			metadataDocumentation);
+	}
+
+	private static string? GetPrecedingXmlDocumentation(string documentText, int declarationLine)
+	{
+		if (declarationLine <= 1 || string.IsNullOrEmpty(documentText))
+			return null;
+		var lines = documentText.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+		int index = Math.Min(lines.Length - 1, declarationLine - 2);
+		var collected = new List<string>();
+		while (index >= 0) {
+			string trimmed = lines[index].TrimStart();
+			if (!trimmed.StartsWith("///", StringComparison.Ordinal))
+				break;
+			string content = trimmed.Substring(3).Trim();
+			if (content.StartsWith('<') && content.EndsWith("/>", StringComparison.Ordinal))
+				content = string.Empty;
+			else
+				content = content.Replace("<summary>", "", StringComparison.Ordinal)
+					.Replace("</summary>", "", StringComparison.Ordinal)
+					.Replace("<remarks>", "", StringComparison.Ordinal)
+					.Replace("</remarks>", "", StringComparison.Ordinal)
+					.Replace("<returns>", "", StringComparison.Ordinal)
+					.Replace("</returns>", "", StringComparison.Ordinal)
+					.Trim();
+			if (content.Length > 0)
+				collected.Add(content);
+			index--;
+		}
+		if (collected.Count == 0)
+			return null;
+		collected.Reverse();
+		return string.Join(" ", collected).Trim();
 	}
 
 	private static string GetHeader(AssemblyTreeNode node)

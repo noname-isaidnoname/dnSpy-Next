@@ -27,8 +27,12 @@ public partial class CodeDocumentView : UserControl
     private GoToMetadataTableRowDialog? _activeGoToTableRowDialog;
     private BreakpointSettingsDialog? _activeBreakpointSettingsDialog;
     private DebugCodeIntegrationService? _debugIntegration;
+    private BookmarkPanelViewModel? _bookmarkPanel;
+    private AppSettings? _viewerSettings;
+    private bool _showXmlDocumentation = true;
     private DebugDocumentMap? _debugMap;
     private IReadOnlyList<CodeGlyphMarker> _glyphMarkers = Array.Empty<CodeGlyphMarker>();
+    private IReadOnlyList<CodeGlyphMarker> _bookmarkGlyphMarkers = Array.Empty<CodeGlyphMarker>();
     private bool _autoResolvedDebugIntegration;
     private int? _currentStatementDisplayLine;
     private int _glyphRefreshGeneration;
@@ -65,7 +69,11 @@ public partial class CodeDocumentView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         ResolveDebugIntegrationFromWindow();
+        ResolveBookmarkPanelFromWindow();
+        ResolveViewerSettingsFromWindow();
         RefreshDebugState();
+        PushGlyphMarkers(_vm);
+        UpdateContextMenuState();
     }
 
     protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
@@ -75,7 +83,91 @@ public partial class CodeDocumentView : UserControl
             DebugIntegration = null;
             _autoResolvedDebugIntegration = false;
         }
+        if (_bookmarkPanel is not null)
+        {
+            _bookmarkPanel.Changed -= OnBookmarksChanged;
+            _bookmarkPanel = null;
+        }
+        if (_viewerSettings is not null)
+        {
+            _viewerSettings.Changed -= OnViewerSettingsChanged;
+            _viewerSettings = null;
+        }
         base.OnDetachedFromVisualTree(e);
+    }
+
+    private void ResolveBookmarkPanelFromWindow()
+    {
+        var panel = Main?.Bookmarks;
+        if (ReferenceEquals(_bookmarkPanel, panel))
+            return;
+        if (_bookmarkPanel is not null)
+            _bookmarkPanel.Changed -= OnBookmarksChanged;
+        _bookmarkPanel = panel;
+        if (_bookmarkPanel is not null)
+            _bookmarkPanel.Changed += OnBookmarksChanged;
+    }
+
+    private void OnBookmarksChanged(object? sender, EventArgs e)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            PushGlyphMarkers(_vm);
+            UpdateContextMenuState();
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                PushGlyphMarkers(_vm);
+                UpdateContextMenuState();
+            });
+        }
+    }
+
+    private void ResolveViewerSettingsFromWindow()
+    {
+        AppSettings? settings = null;
+        try
+        {
+            settings = Main?.Settings;
+        }
+        catch
+        {
+            settings = null;
+        }
+        if (ReferenceEquals(_viewerSettings, settings))
+        {
+            if (_viewerSettings is not null)
+                ApplyViewerSettings(_viewerSettings);
+            return;
+        }
+        if (_viewerSettings is not null)
+            _viewerSettings.Changed -= OnViewerSettingsChanged;
+        _viewerSettings = settings;
+        if (_viewerSettings is not null)
+            _viewerSettings.Changed += OnViewerSettingsChanged;
+        ApplyViewerSettings(_viewerSettings);
+    }
+
+    private void OnViewerSettingsChanged(object? sender, EventArgs e)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            ApplyViewerSettings(_viewerSettings);
+        else
+            Dispatcher.UIThread.Post(() => ApplyViewerSettings(_viewerSettings));
+    }
+
+    private void ApplyViewerSettings(AppSettings? settings)
+    {
+        Code.CopyBlankLineIfNoSelection = settings?.TextViewerCutOrCopyBlankLineIfNoSelection ?? true;
+        Code.HighlightReferences = settings?.TextViewerHighlightReferences ?? true;
+        Code.HighlightRelatedKeywords = settings?.TextViewerHighlightRelatedKeywords ?? true;
+        Code.ShowIndentGuides = settings?.TextViewerShowIndentGuides ?? true;
+        Code.ShowBlockStructureLines = settings?.TextViewerShowBlockStructureLines ?? true;
+        Code.CompressBlankLines = settings?.TextViewerCompressBlankLines ?? true;
+        Code.CompressLinesWithoutAlphanumeric = settings?.TextViewerCompressLinesWithoutAlphanumeric ?? true;
+        _showXmlDocumentation = settings?.TextViewerShowXmlDocumentation ?? true;
     }
 
     private void ResolveDebugIntegrationFromWindow()
@@ -124,8 +216,11 @@ public partial class CodeDocumentView : UserControl
     /// <summary>Cached debugger source map for the bound document, if computed.</summary>
     public DebugDocumentMap? CurrentDebugMap => _debugMap;
 
-    /// <summary>Glyph markers currently pushed to the code viewer.</summary>
+    /// <summary>Glyph markers currently pushed to the code viewer (debugger breakpoints/tracepoints).</summary>
     public IReadOnlyList<CodeGlyphMarker> DebugGlyphMarkers => _glyphMarkers;
+
+    /// <summary>Bookmark glyph markers currently merged into the code viewer.</summary>
+    public IReadOnlyList<CodeGlyphMarker> BookmarkGlyphMarkers => _bookmarkGlyphMarkers;
 
     /// <summary>The Go to Line dialog currently shown for this document, if any.</summary>
     public GoToLineDialog? ActiveGoToLineDialog => _activeGoToLineDialog;
@@ -192,10 +287,61 @@ public partial class CodeDocumentView : UserControl
     /// <summary>Moves the read-only caret to a 1-based line and optional column.</summary>
     public bool GoToLine(int line1Based, int? column1Based = null) => Code.GoToLine(line1Based, column1Based);
 
+    private async Task OpenHexGoToOffsetAsync()
+    {
+        if (_vm is not { IsHex: true } || Main is not { } main)
+            return;
+        string? input = await main.Dialogs.PromptAsync(
+            "Go to Offset", "Byte offset (decimal or 0x hex):", "0x", "0x0");
+        if (string.IsNullOrWhiteSpace(input))
+            return;
+        input = input.Trim();
+        long offset;
+        bool parsed = input.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? long.TryParse(input[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out offset)
+            : long.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out offset);
+        if (!parsed || offset < 0)
+        {
+            main.StatusMessage = $"Invalid byte offset: {input}";
+            return;
+        }
+        Hex.GoToOffset(offset);
+        Hex.Focus();
+        main.StatusMessage = $"Hex offset {offset:X} (decimal {offset})";
+    }
+
+    private async void HexGoToOffset_Click(object? sender, RoutedEventArgs e) => await OpenHexGoToOffsetAsync();
+
+    private async void HexCopyHex_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is { IsHex: true })
+            await Hex.CopySelectedHexBytesAsync();
+    }
+
+    private async void HexCopyAscii_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is { IsHex: true })
+            await Hex.CopySelectedAsciiAsync();
+    }
+
+    private async void HexCopyCStyle_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is { IsHex: true })
+            await Hex.CopySelectedCStyleBytesAsync();
+    }
+
+    private void HexSelectAll_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is { IsHex: true })
+            Hex.SelectAll();
+    }
+
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         if (_vm is not null)
         {
+            if (!_vm.IsHex && !_vm.IsEditableIl)
+                _vm.ScrollOffset = Code.VerticalOffset;
             _vm.ActiveMatchChanged -= OnActiveMatchChanged;
             _vm.CaretNavigationRequested -= OnCaretNavigationRequested;
             _vm.PropertyChanged -= OnVmPropertyChanged;
@@ -208,9 +354,18 @@ public partial class CodeDocumentView : UserControl
         if (_activeGoToTableRowDialog is { IsVisible: true } openGoToTableRow)
             openGoToTableRow.Close();
         _vm = DataContext as CodeDocumentViewModel;
+        if (_vm is { IsHex: true })
+        {
+            // Hex documents do not use the text viewer, debug mapping or bookmark glyphs.
+            Code.GlyphMarkers = null;
+            Code.CurrentStatementLine = null;
+            Hex.Focus();
+            return;
+        }
         Code.ResetForNewDocument();
         _debugMap = null;
         _glyphMarkers = Array.Empty<CodeGlyphMarker>();
+        _bookmarkGlyphMarkers = Array.Empty<CodeGlyphMarker>();
         _currentStatementDisplayLine = null;
         Code.GlyphMarkers = null;
         Code.CurrentStatementLine = null;
@@ -226,15 +381,40 @@ public partial class CodeDocumentView : UserControl
                 FocusFindBox();
         }
         ResolveDebugIntegrationFromWindow();
+        ResolveBookmarkPanelFromWindow();
+        ResolveViewerSettingsFromWindow();
         RefreshDebugState();
+        PushGlyphMarkers(_vm);
         UpdateContextMenuState();
         UpdateZoomBoxText();
+        if (_vm is not null)
+        {
+            if (_vm.ConsumePendingCaret() is { } pending)
+            {
+                Code.SetCaret(pending.Line - 1, pending.Column - 1);
+                Code.ScrollToLine(pending.Line - 1, center: true);
+            }
+            else if (!_vm.IsEditableIl)
+            {
+                Code.SetCaret(Math.Max(0, _vm.CaretLine - 1), Math.Max(0, _vm.CaretColumn - 1));
+                Code.RestoreVerticalOffset(_vm.ScrollOffset);
+            }
+        }
     }
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
         if (_vm is null)
             return;
+        if (_vm.IsHex)
+        {
+            if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.G)
+            {
+                _ = OpenHexGoToOffsetAsync();
+                e.Handled = true;
+            }
+            return;
+        }
         // Ctrl+E, Ctrl+W chord (baseline WordWrap toggle).
         if (!_vm.IsEditableIl) {
             if (!_waitingForWordWrapChord && e.KeyModifiers == KeyModifiers.Control && e.Key == Key.E) {
@@ -705,11 +885,11 @@ public partial class CodeDocumentView : UserControl
                 main.StatusMessage = "No containing type is available for metadata editing.";
             return false;
         }
+        main.Explorer.SelectNode(typeNode);
         if (!main.EditTypeCommand.CanExecute(null)) {
             main.StatusMessage = "Edit Type is not available.";
             return false;
         }
-        main.Explorer.SelectNode(typeNode);
         main.EditTypeCommand.Execute(null);
         main.StatusMessage = $"Opening metadata editor for {typeNode.DisplayName}…";
         return true;
@@ -792,40 +972,10 @@ public partial class CodeDocumentView : UserControl
             return false;
         var target = ResolveContextTarget();
         if (target?.Node is { } targetNode) {
-            var language = _vm.Kind == CodeDocumentKind.IL ? DecompilerLanguage.IL : DecompilerLanguage.CSharp;
-            var kind = language == DecompilerLanguage.IL ? CodeDocumentKind.IL : CodeDocumentKind.CSharp;
-            try {
-                var (result, highlighted) = await Task.Run(() => {
-                    var r = main.Workspace.Decompiler.Decompile(target.Assembly, targetNode.Token, language);
-                    var h = HighlightedDocument.Create(r.Text, language == DecompilerLanguage.IL ? CodeLanguage.IL : CodeLanguage.CSharp);
-                    return (r, h);
-                });
-                if (result.Error is null) {
-                    string ext = language == DecompilerLanguage.IL ? "il" : "cs";
-                    string title = $"{targetNode.DisplayName}.{ext}";
-                    var newDoc = new CodeDocumentViewModel(
-                        target.Assembly,
-                        targetNode,
-                        targetNode.Token,
-                        kind,
-                        title,
-                        kind == CodeDocumentKind.IL ? "DisassemblyWindow" : "CSFileNode",
-                        highlighted,
-                        result.Elapsed,
-                        result.Error,
-                        targetNode.Detail ?? title);
-                    main.Documents.Add(newDoc);
-                    main.ActivateDocument(newDoc);
-                    main.StatusMessage = $"Opened {targetNode.DisplayName} in a new tab";
-                    return true;
-                }
-            }
-            catch {
-                // Fall through to the normal open path.
-            }
-            var opened = await main.OpenEntityAsync(target.Assembly, targetNode, language, recordHistory: true);
+            var language = _vm.Language ?? DecompilerLanguage.CSharp;
+            var opened = await main.OpenEntityAsync(target.Assembly!, targetNode, language, recordHistory: true, forceNewTab: true);
             if (opened is not null) {
-                main.StatusMessage = $"Opened {targetNode.DisplayName}";
+                main.StatusMessage = $"Opened {opened.Title} in a new tab";
                 return true;
             }
             return false;
@@ -923,6 +1073,34 @@ public partial class CodeDocumentView : UserControl
             nextStatementItem.IsEnabled = integration?.CanShowNextStatement == true;
         if (disassemblyItem is not null)
             disassemblyItem.IsEnabled = supported && _vm is not null && integration?.CanGoToDisassembly(_vm) == true;
+
+        var main = Main;
+        var bookmarkToggleItem = FindContextItem(menu, "BookmarkToggleItem");
+        var bookmarkRemoveItem = FindContextItem(menu, "BookmarkRemoveItem");
+        var bookmarkPreviousItem = FindContextItem(menu, "BookmarkPreviousItem");
+        var bookmarkNextItem = FindContextItem(menu, "BookmarkNextItem");
+        var bookmarkClearDocumentItem = FindContextItem(menu, "BookmarkClearDocumentItem");
+        var bookmarkShowPanelItem = FindContextItem(menu, "BookmarkShowPanelItem");
+        bool bookmarkSupported = _vm is not null && !_vm.IsEditableIl && main is not null;
+        BookmarkEntry? contextBookmark = bookmarkSupported ? main!.Bookmarks.FindAtDocumentLine(_vm!, line) : null;
+        if (bookmarkToggleItem is not null)
+        {
+            bookmarkToggleItem.Header = contextBookmark is null ? "Add Bookmark" : "Remove Bookmark";
+            bookmarkToggleItem.IsEnabled = bookmarkSupported;
+        }
+        if (bookmarkRemoveItem is not null)
+        {
+            bookmarkRemoveItem.IsVisible = contextBookmark is not null;
+            bookmarkRemoveItem.IsEnabled = bookmarkSupported && contextBookmark is not null;
+        }
+        if (bookmarkPreviousItem is not null)
+            bookmarkPreviousItem.IsEnabled = main is not null && main.Bookmarks.Items.Any(b => b.Enabled);
+        if (bookmarkNextItem is not null)
+            bookmarkNextItem.IsEnabled = main is not null && main.Bookmarks.Items.Any(b => b.Enabled);
+        if (bookmarkClearDocumentItem is not null)
+            bookmarkClearDocumentItem.IsEnabled = bookmarkSupported && main!.Bookmarks.Items.Any(b => ReferenceEquals(b.Document, _vm));
+        if (bookmarkShowPanelItem is not null)
+            bookmarkShowPanelItem.IsEnabled = main is not null;
     }
 
     private static MenuItem? FindContextItem(ContextMenu menu, string name) =>
@@ -1053,10 +1231,36 @@ public partial class CodeDocumentView : UserControl
     private void ApplyGlyphMarkers(IReadOnlyList<CodeGlyphMarker> markers, int? currentStatementLine, CodeDocumentViewModel? vm)
     {
         _glyphMarkers = markers;
-        Code.GlyphMarkers = markers;
         Code.CurrentStatementLine = currentStatementLine;
         if (currentStatementLine is null)
             _currentStatementDisplayLine = null;
+        PushGlyphMarkers(vm);
+    }
+
+    private void PushGlyphMarkers(CodeDocumentViewModel? vm)
+    {
+        var bookmarkMarkers = new List<CodeGlyphMarker>();
+        if (vm is not null && !vm.IsEditableIl && _bookmarkPanel is not null)
+        {
+            foreach (var raw in _bookmarkPanel.GetGlyphMarkers(vm))
+            {
+                string tooltip = raw.ToolTip;
+                var debugMarker = _glyphMarkers.FirstOrDefault(m => m.Line == raw.Line);
+                if (debugMarker is not null && !string.IsNullOrWhiteSpace(debugMarker.ToolTip))
+                    tooltip = raw.ToolTip + "\n" + debugMarker.ToolTip;
+                bookmarkMarkers.Add(raw with { ToolTip = tooltip });
+            }
+        }
+        _bookmarkGlyphMarkers = bookmarkMarkers;
+        if (_glyphMarkers.Count == 0 && bookmarkMarkers.Count == 0)
+        {
+            Code.GlyphMarkers = null;
+            return;
+        }
+        var combined = new List<CodeGlyphMarker>(_glyphMarkers.Count + bookmarkMarkers.Count);
+        combined.AddRange(_glyphMarkers);
+        combined.AddRange(bookmarkMarkers);
+        Code.GlyphMarkers = combined;
     }
 
     private static CodeGlyphKind GetGlyphKind(DebugStoredBreakpoint bp)
@@ -1101,14 +1305,42 @@ public partial class CodeDocumentView : UserControl
     private void OnGlyphMarginClicked(object? sender, CodeGlyphClickEventArgs e) =>
         _ = HandleGlyphMarginClickAsync(e);
 
-    private void OnGlyphMarginDoubleClicked(object? sender, CodeGlyphClickEventArgs e) =>
+    private void OnGlyphMarginDoubleClicked(object? sender, CodeGlyphClickEventArgs e)
+    {
+        if (_vm is null || e.IsRightButton)
+            return;
+        bool hasDebugMarker = _glyphMarkers.Any(m => m.Line == e.Line);
+        var bookmarkMarker = _bookmarkGlyphMarkers.FirstOrDefault(m => m.Line == e.Line);
+        if (!hasDebugMarker && bookmarkMarker?.Tag is BookmarkEntry entry)
+        {
+            _ = Main?.GoToBookmarkAsync(entry);
+            return;
+        }
         _ = OpenBreakpointSettingsForLineAsync(e.Line, null, tracepointMode: false, restoreRecentlyRemoved: true);
+    }
 
     private async Task HandleGlyphMarginClickAsync(CodeGlyphClickEventArgs e)
     {
-        if (_vm is null || _debugIntegration is null || e.IsDoubleClick)
+        if (_vm is null || e.IsDoubleClick)
             return;
         if (_vm.IsEditableIl)
+            return;
+        var main = Main;
+        bool hasDebugMarker = _glyphMarkers.Any(m => m.Line == e.Line);
+        var bookmarkMarker = _bookmarkGlyphMarkers.FirstOrDefault(m => m.Line == e.Line);
+        // Bookmark-only glyphs select the bookmark; double-click navigates to it. A line that
+        // also has a breakpoint keeps the existing breakpoint click behavior.
+        if (bookmarkMarker?.Tag is BookmarkEntry entry && !hasDebugMarker)
+        {
+            if (main is not null)
+            {
+                main.Bookmarks.SelectedItem = entry;
+                main.StatusMessage = $"Bookmark {entry.DisplayName} — {entry.LocationText}";
+            }
+            UpdateContextMenuState();
+            return;
+        }
+        if (_debugIntegration is null)
             return;
         await _debugIntegration.ToggleBreakpointAtDocumentLineAsync(_vm, e.Line, null).ConfigureAwait(true);
         if (!ReferenceEquals(_vm, DataContext))
@@ -1116,6 +1348,31 @@ public partial class CodeDocumentView : UserControl
         _ = RefreshDebugMarkersAsync(allowCompute: true);
         UpdateContextMenuState();
     }
+
+    /// <summary>Toggles a bookmark at the context/caret line of this document (Ctrl+F2 / context menu).</summary>
+    public bool ToggleBookmarkAtContextLine()
+    {
+        var main = Main;
+        if (main is null || _vm is null || _vm.IsEditableIl)
+            return false;
+        bool result = main.ToggleBookmarkAt(_vm, GetContextLine1Based(), GetContextColumn1Based());
+        UpdateContextMenuState();
+        return result;
+    }
+
+    /// <summary>Removes the bookmark at the context/caret line of this document.</summary>
+    public bool RemoveBookmarkAtContextLine()
+    {
+        var main = Main;
+        if (main is null || _vm is null || _vm.IsEditableIl)
+            return false;
+        bool result = main.RemoveBookmarkAtActiveContext(GetContextLine1Based());
+        UpdateContextMenuState();
+        return result;
+    }
+
+    public Task<bool> GoToNextBookmarkAsync() => Main?.GoToNextBookmarkAsync() ?? Task.FromResult(false);
+    public Task<bool> GoToPreviousBookmarkAsync() => Main?.GoToPreviousBookmarkAsync() ?? Task.FromResult(false);
 
     /// <summary>1-based line used by context menu/keys: the right-click line or the caret line.</summary>
     public int GetContextLine1Based()
@@ -1366,6 +1623,27 @@ public partial class CodeDocumentView : UserControl
     private void DebugGoToDisassembly_Click(object? sender, RoutedEventArgs e) =>
         _ = GoToDisassemblyAsync();
 
+    private void BookmarkToggle_Click(object? sender, RoutedEventArgs e) =>
+        ToggleBookmarkAtContextLine();
+
+    private void BookmarkRemove_Click(object? sender, RoutedEventArgs e) =>
+        RemoveBookmarkAtContextLine();
+
+    private void BookmarkPrevious_Click(object? sender, RoutedEventArgs e) =>
+        _ = GoToPreviousBookmarkAsync();
+
+    private void BookmarkNext_Click(object? sender, RoutedEventArgs e) =>
+        _ = GoToNextBookmarkAsync();
+
+    private void BookmarkClearDocument_Click(object? sender, RoutedEventArgs e)
+    {
+        Main?.ClearBookmarksInActiveDocument();
+        UpdateContextMenuState();
+    }
+
+    private void BookmarkShowPanel_Click(object? sender, RoutedEventArgs e) =>
+        Main?.ShowBookmarksDockCommand.Execute(null);
+
     // ---------------------------------------------------------------------
     // Find / Replace / Incremental helpers
     // ---------------------------------------------------------------------
@@ -1463,6 +1741,7 @@ public partial class CodeDocumentView : UserControl
     private void OnCaretNavigationRequested(object? sender, (int Line, int Column) position)
     {
         Code.SetCaret(position.Line - 1, position.Column - 1);
+        Code.ScrollToLine(position.Line - 1, center: true);
         Code.Focus();
     }
 
@@ -1672,7 +1951,7 @@ public partial class CodeDocumentView : UserControl
             return null;
         var contextNode = _vm.Node ?? (_vm.EntityToken != 0 ? _vm.Assembly.FindNodeByToken(_vm.EntityToken) : null);
         var others = Main?.Workspace.Assemblies.Where(a => !ReferenceEquals(a, _vm.Assembly)).ToList();
-        var symbol = SymbolTooltipBuilder.Build(_symbolNavigator, _vm.Assembly, contextNode, _vm.Text, lineIndex, columnIndex, others);
+        var symbol = SymbolTooltipBuilder.Build(_symbolNavigator, _vm.Assembly, contextNode, _vm.Text, lineIndex, columnIndex, others, _showXmlDocumentation);
         return symbol ?? TryBuildNumberLiteralTooltip(lineIndex, columnIndex);
     }
 
@@ -1985,10 +2264,17 @@ public partial class CodeDocumentView : UserControl
 
     private async void CopySelection_Click(object? sender, RoutedEventArgs e)
     {
-        var text = Code.SelectedText;
+        var text = Code.GetCopyText();
         if (string.IsNullOrEmpty(text) || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
             return;
-        await clipboard.SetTextAsync(text);
+        try
+        {
+            await clipboard.SetTextAsync(text);
+        }
+        catch
+        {
+            return;
+        }
         if (Main is { } main)
             main.StatusMessage = $"Copied {text.Length:N0} character(s) to the clipboard.";
     }

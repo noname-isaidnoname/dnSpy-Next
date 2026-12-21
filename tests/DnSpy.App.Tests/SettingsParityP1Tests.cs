@@ -1249,4 +1249,92 @@ public sealed class SettingsParityP1Tests
 			try { if (Directory.Exists(profile)) Directory.Delete(profile, recursive: true); } catch { }
 		}
 	}
+
+	[Fact]
+	public void SettingsService_PersistsDecompilerLayoutOptionsAndDefaults()
+	{
+		var dir = Path.Combine(Path.GetTempPath(), "dnspy-next-settings-layout-" + Guid.NewGuid().ToString("N"));
+		try
+		{
+			var service = new SettingsService(dir);
+			var defaults = service.Load();
+			Assert.False(defaults.CSharpSortMembers);
+			Assert.True(defaults.CSharpSortSystemUsingStatementsFirst);
+			Assert.True(defaults.CSharpAllowFieldInitializers);
+			Assert.True(defaults.CSharpRemoveEmptyDefaultConstructors);
+			Assert.True(defaults.CSharpTypeAddInternalModifier);
+			Assert.True(defaults.CSharpMemberAddPrivateModifier);
+			Assert.Equal(4, defaults.CodeEditorTabSize);
+			Assert.Equal(4, defaults.TextViewerTabSize);
+
+			defaults.CSharpSortMembers = true;
+			defaults.CSharpSortSystemUsingStatementsFirst = false;
+			defaults.CSharpAllowFieldInitializers = false;
+			defaults.CSharpRemoveEmptyDefaultConstructors = false;
+			defaults.CSharpTypeAddInternalModifier = false;
+			defaults.CSharpMemberAddPrivateModifier = false;
+			service.Save();
+			var reloaded = new SettingsService(dir).Load();
+			Assert.True(reloaded.CSharpSortMembers);
+			Assert.False(reloaded.CSharpSortSystemUsingStatementsFirst);
+			Assert.False(reloaded.CSharpAllowFieldInitializers);
+			Assert.False(reloaded.CSharpRemoveEmptyDefaultConstructors);
+			Assert.False(reloaded.CSharpTypeAddInternalModifier);
+			Assert.False(reloaded.CSharpMemberAddPrivateModifier);
+		}
+		finally
+		{
+			try { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); } catch { }
+		}
+	}
+
+	[AvaloniaFact]
+	public void SettingsDialog_DecompilerLayoutOptions_ApplyToLivePreferences()
+	{
+		using var session = new TestSession();
+		var dialog = new SettingsDialog(session.Vm);
+		dialog.Show();
+		Dispatcher.UIThread.RunJobs();
+		try
+		{
+			Assert.True(dialog.SelectCategoryByKey("decompiler.csharp"));
+			ForceRender(dialog);
+			var csharpPage = dialog.FindControl<ScrollViewer>("PageDecompilerCSharp")!;
+			Assert.True(HasCheckBox(csharpPage, "Sort members (methods, properties, events, fields, nested types)"));
+			Assert.True(HasCheckBox(csharpPage, "Place 'System' directives first when sorting usings"));
+			Assert.True(HasCheckBox(csharpPage, "Allow field initializers"));
+			Assert.True(HasCheckBox(csharpPage, "Remove empty default constructors"));
+			Assert.True(HasCheckBox(csharpPage, "Add 'internal' modifier to types"));
+			Assert.True(HasCheckBox(csharpPage, "Add 'private' modifier to type members"));
+
+			FindCheckBox(csharpPage, "Sort members (methods, properties, events, fields, nested types)").IsChecked = true;
+			FindCheckBox(csharpPage, "Place 'System' directives first when sorting usings").IsChecked = false;
+			FindCheckBox(csharpPage, "Allow field initializers").IsChecked = false;
+			FindCheckBox(csharpPage, "Remove empty default constructors").IsChecked = false;
+			FindCheckBox(csharpPage, "Add 'internal' modifier to types").IsChecked = false;
+			FindCheckBox(csharpPage, "Add 'private' modifier to type members").IsChecked = false;
+			Dispatcher.UIThread.RunJobs();
+
+			Assert.True(dialog.SaveSettings());
+			var prefs = session.Vm.Workspace.Decompiler.Preferences;
+			Assert.True(session.Vm.Settings.CSharpSortMembers);
+			Assert.False(session.Vm.Settings.CSharpSortSystemUsingStatementsFirst);
+			Assert.False(session.Vm.Settings.CSharpAllowFieldInitializers);
+			Assert.False(session.Vm.Settings.CSharpRemoveEmptyDefaultConstructors);
+			Assert.False(session.Vm.Settings.CSharpTypeAddInternalModifier);
+			Assert.False(session.Vm.Settings.CSharpMemberAddPrivateModifier);
+			Assert.True(prefs.SortMembers);
+			Assert.False(prefs.SortSystemUsingStatementsFirst);
+			Assert.False(prefs.AllowFieldInitializers);
+			Assert.False(prefs.RemoveEmptyDefaultConstructors);
+			Assert.False(prefs.TypeAddInternalModifier);
+			Assert.False(prefs.MemberAddPrivateModifier);
+		}
+		finally
+		{
+			if (dialog.IsVisible)
+				dialog.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+	}
 }

@@ -17,15 +17,22 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            StartupProfiler.Mark("app: framework initialization started");
             var options = Program.Options;
             var (profileDirectory, isTemporaryProfile) = AutomationProfile.Resolve(options);
             var settingsService = new SettingsService(profileDirectory);
+            var initialSettings = settingsService.Load();
+            if (Enum.TryParse<ThemeKind>(initialSettings.Theme, ignoreCase: true, out var initialTheme))
+                ThemeManager.Apply(initialTheme);
             var window = new MainWindow();
+            StartupProfiler.Mark("app: MainWindow constructed");
             IFileDialogService dialogs = options.HasAutomation || options.HasDirectActions
                 ? new HeadlessDialogService()
                 : new AvaloniaFileDialogService(window);
             var viewModel = new MainWindowViewModel(settingsService, dialogs);
+            StartupProfiler.Mark("app: MainWindowViewModel constructed");
             window.DataContext = viewModel;
+            StartupProfiler.Mark("app: DataContext assigned");
 
             if (options.Width is { } width)
                 window.Width = width;
@@ -41,6 +48,10 @@ public partial class App : Application
 
             window.Opened += async (_, _) =>
             {
+                StartupProfiler.Mark("app: window Opened");
+                Avalonia.Threading.Dispatcher.UIThread.Post(
+                    () => StartupProfiler.Mark("app: first post-open dispatcher pass"),
+                    Avalonia.Threading.DispatcherPriority.Render);
                 if (options.HasAutomation)
                 {
                     var exitCode = await runner.RunScriptAsync(options.AutomationScript!);

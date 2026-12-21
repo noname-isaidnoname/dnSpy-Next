@@ -1,5 +1,22 @@
 namespace DnSpy.Core.Text;
 
+/// <summary>Opaque lexer state carried from one line to the next for incremental highlighting.</summary>
+public struct SyntaxHighlightState
+{
+	internal SyntaxHighlighter.HighlighterState State;
+
+	public override bool Equals(object? obj) =>
+		obj is SyntaxHighlightState other &&
+		State.Mode == other.State.Mode &&
+		State.RawQuoteCount == other.State.RawQuoteCount;
+
+	public override int GetHashCode() => HashCode.Combine((int)State.Mode, State.RawQuoteCount);
+
+	public static bool operator ==(SyntaxHighlightState left, SyntaxHighlightState right) => left.Equals(right);
+
+	public static bool operator !=(SyntaxHighlightState left, SyntaxHighlightState right) => !left.Equals(right);
+}
+
 public static class SyntaxHighlighter
 {
 	internal enum CSharpMode
@@ -38,6 +55,37 @@ public static class SyntaxHighlighter
 		"as", "base", "catch", "class", "delegate", "enum", "event", "foreach", "in", "interface", "is",
 		"namespace", "new", "out", "params", "record", "ref", "returns", "sizeof", "struct", "typeof",
 		"using", "where",
+	};
+
+	private static readonly HashSet<string> VisualBasicKeywords = new(StringComparer.OrdinalIgnoreCase) {
+		// Reserved keywords.
+		"AddHandler", "AddressOf", "Alias", "And", "AndAlso", "As", "Boolean", "ByRef", "Byte",
+		"ByVal", "Call", "Case", "Catch", "CBool", "CByte", "CChar", "CDate", "CDbl", "CDec",
+		"CInt", "Class", "CLng", "CObj", "Const", "Continue", "CSByte", "CShort", "CSng", "CStr",
+		"CType", "CUInt", "CULng", "CUShort", "Custom", "Date", "Decimal", "Declare", "Default",
+		"Delegate", "Dim", "DirectCast", "Do", "Double", "Each", "Else", "ElseIf", "End", "EndIf",
+		"Enum", "Erase", "Error", "Event", "Exit", "False", "Finally", "For", "Friend", "Function",
+		"Get", "GetType", "GetXMLNamespace", "Global", "GoSub", "GoTo", "Handles", "If",
+		"Implements", "Imports", "In", "Inherits", "Integer", "Interface", "Is", "IsNot", "Let",
+		"Lib", "Like", "Long", "Loop", "Me", "Mod", "Module", "MustInherit", "MustOverride",
+		"MyBase", "MyClass", "NameOf", "Namespace", "Narrowing", "New", "Next", "Not", "Nothing",
+		"NotInheritable", "NotOverridable", "Object", "Of", "On", "Operator", "Option", "Optional",
+		"Or", "OrderOf", "OrElse", "Out", "Overloads", "Overridable", "Overrides", "ParamArray",
+		"Partial", "Private", "Protected", "Public", "RaiseEvent", "ReadOnly", "ReDim", "REM",
+		"RemoveHandler", "Resume", "Return", "SByte", "Select", "Set", "Shadows", "Shared", "Short",
+		"Single", "Static", "Step", "Stop", "String", "Structure", "Sub", "SyncLock", "Then",
+		"Throw", "To", "True", "Try", "TryCast", "TypeOf", "UInteger", "ULong", "UShort", "Using",
+		"Variant", "Wend", "When", "While", "Widening", "With", "WithEvents", "WriteOnly", "Xor",
+		// Contextual keywords.
+		"Aggregate", "Ansi", "Assembly", "Async", "Auto", "Await", "Distinct", "Equals", "From",
+		"Group", "Into", "Iterator", "Join", "Key", "Mid", "Order", "Preserve", "Skip", "Strict",
+		"Take", "Unicode", "Until", "Where", "Yield",
+	};
+
+	private static readonly HashSet<string> VisualBasicTypeContextKeywords = new(StringComparer.OrdinalIgnoreCase) {
+		"As", "Inherits", "Implements", "New", "Of", "TypeOf", "DirectCast", "TryCast", "CType",
+		"GetType", "Delegate", "Event", "Handles", "Imports", "Namespace", "Using", "Is", "IsNot",
+		"Like", "Cast",
 	};
 
 	private static readonly HashSet<string> ILPrefixOpcodes = new(StringComparer.Ordinal) {
@@ -105,7 +153,16 @@ public static class SyntaxHighlighter
 		"object", "sbyte", "string", "typedref", "uint8", "uint16", "uint32", "uint64", "uintptr",
 	};
 
-	internal static HighlighterState CreateState(CodeLanguage language) => new();
+	internal static HighlighterState CreateHighlighterState(CodeLanguage language) => new();
+
+	/// <summary>Creates the initial lexer state for incremental line-by-line highlighting.</summary>
+	public static SyntaxHighlightState CreateState(CodeLanguage language) => new() { State = CreateHighlighterState(language) };
+
+	/// <summary>Highlights one line and advances <paramref name="state"/> for the next line.</summary>
+	public static IReadOnlyList<HighlightedSpan> HighlightLine(string line, CodeLanguage language, ref SyntaxHighlightState state)
+	{
+		return HighlightLineCore(line, language, ref state.State);
+	}
 
 	internal static IReadOnlyList<HighlightedSpan> HighlightLineCore(string line, CodeLanguage language, ref HighlighterState state)
 	{
@@ -117,6 +174,9 @@ public static class SyntaxHighlighter
 		switch (language) {
 			case CodeLanguage.CSharp:
 				HighlightCSharpLine(line, spans, ref state);
+				break;
+			case CodeLanguage.VisualBasic:
+				HighlightVisualBasicLine(line, spans, ref state);
 				break;
 			case CodeLanguage.IL:
 				HighlightILLine(line, spans);
@@ -139,7 +199,7 @@ public static class SyntaxHighlighter
 	/// <summary>Highlights a single line without any context from previous lines.</summary>
 	public static IReadOnlyList<HighlightedSpan> HighlightLine(string line, CodeLanguage language)
 	{
-		var state = CreateState(language);
+		var state = CreateHighlighterState(language);
 		return HighlightLineCore(line, language, ref state);
 	}
 
@@ -167,6 +227,63 @@ public static class SyntaxHighlighter
 	private static bool IsIdentPart(char c) =>
 		IsIdentStart(c) || (c >= '0' && c <= '9');
 
+	private static readonly HashSet<string> CSharpModifierKeywords = new(StringComparer.Ordinal)
+	{
+		"public", "private", "protected", "internal", "static", "extern", "unsafe",
+		"sealed", "abstract", "virtual", "override", "new", "partial", "readonly", "volatile",
+	};
+
+	/// <summary>True for `public Type(...)` style constructor declarations (modifiers only before the name).</summary>
+	private static bool IsConstructorDeclarationName(string line, int nameStart, string name)
+	{
+		if (name.Length == 0 || !char.IsUpper(name[0]))
+			return false;
+		int pos = nameStart;
+		int modifiers = 0;
+		while (true)
+		{
+			while (pos > 0 && char.IsWhiteSpace(line[pos - 1]))
+				pos--;
+			if (pos <= 0)
+				break;
+			char prev = line[pos - 1];
+			if (prev is '{' or '}' or ';')
+				break;
+			int wordEnd = pos;
+			int wordStart = wordEnd;
+			while (wordStart > 0 && IsIdentPart(line[wordStart - 1]))
+				wordStart--;
+			if (wordStart == wordEnd)
+				return false;
+			string word = line.Substring(wordStart, wordEnd - wordStart);
+			if (!CSharpModifierKeywords.Contains(word))
+				return false;
+			modifiers++;
+			pos = wordStart;
+		}
+		return modifiers > 0;
+	}
+
+	/// <summary>True for property declarations: `Type Name => ...`, `Type Name { get; ... }`.</summary>
+	private static bool IsPropertyDeclarationName(string line, int nameEnd)
+	{
+		int k = nameEnd;
+		while (k < line.Length && char.IsWhiteSpace(line[k]))
+			k++;
+		if (k + 1 < line.Length && line[k] == '=' && line[k + 1] == '>')
+			return true;
+		if (k >= line.Length || line[k] != '{')
+			return false;
+		// Previous significant token must look like a type (identifier, `>`, `]`, `?`).
+		int pos = nameEnd;
+		while (pos > 0 && char.IsWhiteSpace(line[pos - 1]))
+			pos--;
+		if (pos <= 0)
+			return false;
+		char prev = line[pos - 1];
+		return prev is '>' or ']' or '?' || IsIdentPart(prev);
+	}
+
 	private static bool IsHexDigit(char c) =>
 		(c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
 
@@ -180,6 +297,7 @@ public static class SyntaxHighlighter
 		int i = 0;
 		bool seenNonWhitespace = false;
 		bool typeContext = false;
+		CodeTokenKind? pendingDeclaredTypeKind = null;
 
 		while (i < n) {
 			if (state.Mode == CSharpMode.BlockComment) {
@@ -319,6 +437,10 @@ public static class SyntaxHighlighter
 				if (isKeyword) {
 					kind = CodeTokenKind.Keyword;
 				}
+				else if (pendingDeclaredTypeKind is { } declaredKind) {
+					kind = declaredKind;
+					pendingDeclaredTypeKind = null;
+				}
 				else {
 					int k = j;
 					while (k < n && (line[k] == ' ' || line[k] == '\t'))
@@ -327,7 +449,11 @@ public static class SyntaxHighlighter
 					if (typeContext)
 						kind = CodeTokenKind.TypeName;
 					else if (followedByParen)
-						kind = CodeTokenKind.MethodName;
+						kind = IsConstructorDeclarationName(line, start, name)
+							? CodeTokenKind.TypeName
+							: CodeTokenKind.MethodName;
+					else if (IsPropertyDeclarationName(line, j))
+						kind = CodeTokenKind.PropertyName;
 					else if (name.Length > 0 && char.IsUpper(name[0]))
 						kind = CodeTokenKind.TypeName;
 					else
@@ -338,6 +464,16 @@ public static class SyntaxHighlighter
 				i = j;
 				seenNonWhitespace = true;
 				typeContext = isKeyword && CSharpTypeContextKeywords.Contains(name);
+				if (isKeyword) {
+					pendingDeclaredTypeKind = name switch
+					{
+						"interface" => CodeTokenKind.InterfaceName,
+						"struct" => CodeTokenKind.TypeName,
+						"enum" => CodeTokenKind.TypeName,
+						"delegate" => CodeTokenKind.TypeName,
+						_ => null,
+					};
+				}
 				continue;
 			}
 
@@ -573,6 +709,197 @@ public static class SyntaxHighlighter
 			i++;
 		}
 		return n;
+	}
+
+	// ---------------------------------------------------------------------
+	// Visual Basic lexer
+	// ---------------------------------------------------------------------
+
+	private static void HighlightVisualBasicLine(string line, List<HighlightedSpan> spans, ref HighlighterState state)
+	{
+		int n = line.Length;
+		int i = 0;
+		bool seenNonWhitespace = false;
+		bool typeContext = false;
+		// VB has no multi-line comments or strings, but keep state reset in case a previous
+		// document reused the state struct.
+		state.Mode = CSharpMode.Normal;
+
+		while (i < n) {
+			char c = line[i];
+
+			if (char.IsWhiteSpace(c)) {
+				int j = i + 1;
+				while (j < n && char.IsWhiteSpace(line[j]))
+					j++;
+				Add(spans, CodeTokenKind.Whitespace, i, j - i);
+				i = j;
+				continue;
+			}
+
+			if (c == '\'') {
+				Add(spans, CodeTokenKind.Comment, i, n - i);
+				break;
+			}
+
+			if (!seenNonWhitespace && c == '#') {
+				Add(spans, CodeTokenKind.Preprocessor, i, n - i);
+				break;
+			}
+
+			if (c == '"' || (c == '$' && i + 1 < n && line[i + 1] == '"')) {
+				int quoteIndex = c == '$' ? i + 1 : i;
+				int end = FindVisualBasicStringEnd(line, quoteIndex + 1);
+				Add(spans, CodeTokenKind.String, i, end - i);
+				i = end;
+				seenNonWhitespace = true;
+				typeContext = false;
+				continue;
+			}
+
+			if (IsIdentStart(c)) {
+				int start = i;
+				int j = i + 1;
+				while (j < n && IsIdentPart(line[j]))
+					j++;
+				string name = line.Substring(start, j - start);
+				if (string.Equals(name, "REM", StringComparison.OrdinalIgnoreCase) &&
+					(j == n || char.IsWhiteSpace(line[j]))) {
+					Add(spans, CodeTokenKind.Comment, start, n - start);
+					break;
+				}
+				bool isKeyword = VisualBasicKeywords.Contains(name);
+				CodeTokenKind kind;
+				if (isKeyword) {
+					kind = CodeTokenKind.Keyword;
+				}
+				else {
+					int k = j;
+					while (k < n && (line[k] == ' ' || line[k] == '\t'))
+						k++;
+					bool followedByParen = k < n && line[k] == '(';
+					if (typeContext)
+						kind = CodeTokenKind.TypeName;
+					else if (followedByParen)
+						kind = CodeTokenKind.MethodName;
+					else if (name.Length > 0 && char.IsUpper(name[0]))
+						kind = CodeTokenKind.TypeName;
+					else
+						kind = CodeTokenKind.Plain;
+				}
+				Add(spans, kind, start, j - start);
+				i = j;
+				seenNonWhitespace = true;
+				typeContext = isKeyword && VisualBasicTypeContextKeywords.Contains(name);
+				continue;
+			}
+
+			if (c == '&' && i + 1 < n && line[i + 1] is 'H' or 'h' or 'B' or 'b' or 'O' or 'o') {
+				int end = ScanVisualBasicNumber(line, i);
+				Add(spans, CodeTokenKind.Number, i, end - i);
+				i = end;
+				seenNonWhitespace = true;
+				typeContext = false;
+				continue;
+			}
+
+			if (char.IsDigit(c) || (c == '.' && i + 1 < n && char.IsDigit(line[i + 1]))) {
+				int end = ScanVisualBasicNumber(line, i);
+				if (end <= i)
+					end = i + 1;
+				Add(spans, CodeTokenKind.Number, i, end - i);
+				i = end;
+				seenNonWhitespace = true;
+				typeContext = false;
+				continue;
+			}
+
+			if (TryMatchOperator(line, i, out int opLength) || c == '\\') {
+				if (c == '\\')
+					opLength = 1;
+				Add(spans, CodeTokenKind.Operator, i, opLength);
+				i += opLength;
+				seenNonWhitespace = true;
+				typeContext = false;
+				continue;
+			}
+
+			if (IsCSharpPunctuation(c)) {
+				Add(spans, CodeTokenKind.Punctuation, i, 1);
+				i++;
+				seenNonWhitespace = true;
+				typeContext = false;
+				continue;
+			}
+
+			Add(spans, CodeTokenKind.Plain, i, 1);
+			i++;
+			seenNonWhitespace = true;
+			typeContext = false;
+		}
+	}
+
+	private static int FindVisualBasicStringEnd(string line, int start)
+	{
+		int n = line.Length;
+		int i = start;
+		while (i < n) {
+			if (line[i] != '"') {
+				i++;
+				continue;
+			}
+			if (i + 1 < n && line[i + 1] == '"') {
+				i += 2;
+				continue;
+			}
+			return i + 1;
+		}
+		return n;
+	}
+
+	private static int ScanVisualBasicNumber(string line, int start)
+	{
+		int i = start;
+		int n = line.Length;
+		if (i < n && line[i] == '&' && i + 1 < n) {
+			char kind = char.ToUpperInvariant(line[i + 1]);
+			if (kind is 'H' or 'B' or 'O') {
+				i += 2;
+				while (i < n && (IsHexDigit(line[i]) || line[i] == '_'))
+					i++;
+				while (i < n && line[i] is 'S' or 's' or 'I' or 'i' or 'L' or 'l' or 'U' or 'u' or 'R' or 'r' or 'D' or 'd' or 'F' or 'f' or '%' or '&')
+					i++;
+				return i;
+			}
+		}
+		while (i < n && (char.IsDigit(line[i]) || line[i] == '_'))
+			i++;
+		if (i < n && line[i] == '.' && i + 1 < n && char.IsDigit(line[i + 1])) {
+			i++;
+			while (i < n && (char.IsDigit(line[i]) || line[i] == '_'))
+				i++;
+		}
+		if (i < n && (line[i] == 'e' || line[i] == 'E')) {
+			int save = i;
+			i++;
+			if (i < n && (line[i] == '+' || line[i] == '-'))
+				i++;
+			if (i < n && char.IsDigit(line[i])) {
+				while (i < n && (char.IsDigit(line[i]) || line[i] == '_'))
+					i++;
+			}
+			else {
+				i = save;
+			}
+		}
+		while (i < n && line[i] is 'S' or 's' or 'I' or 'i' or 'L' or 'l' or 'U' or 'u' or 'R' or 'r' or 'D' or 'd' or 'F' or 'f' or 'M' or 'm' or '%' or '&') {
+			if (line[i] is 'U' or 'u' && i + 1 < n && line[i + 1] is 'S' or 's' or 'I' or 'i' or 'L' or 'l') {
+				i += 2;
+				continue;
+			}
+			i++;
+		}
+		return i;
 	}
 
 	// ---------------------------------------------------------------------

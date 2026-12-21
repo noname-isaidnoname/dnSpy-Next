@@ -252,11 +252,11 @@ public sealed class AutomationRunner
 
             case "language":
             {
-                RequireArgs(args, "language <csharp|il>");
+                RequireArgs(args, "language <csharp|il|vb>");
                 if (!TryParseLanguage(args[0], out var language))
-                    throw new ArgumentException($"Unknown language '{args[0]}'. Expected csharp or il.");
+                    throw new ArgumentException($"Unknown language '{args[0]}'. Expected csharp, il or vb.");
                 await _vm.SwitchLanguageAsync(language);
-                Log($"Language: {(_vm.SelectedLanguage == DecompilerLanguage.IL ? "IL" : "C#")}");
+                Log($"Language: {_vm.SelectedLanguage.ToDisplayName()}");
                 break;
             }
 
@@ -1353,23 +1353,8 @@ public sealed class AutomationRunner
         }
     }
 
-    private static bool TryParseLanguage(string text, out DecompilerLanguage language)
-    {
-        switch (text.Trim().ToLowerInvariant())
-        {
-            case "csharp":
-            case "c#":
-            case "cs":
-                language = DecompilerLanguage.CSharp;
-                return true;
-            case "il":
-                language = DecompilerLanguage.IL;
-                return true;
-            default:
-                language = DecompilerLanguage.CSharp;
-                return false;
-        }
-    }
+    private static bool TryParseLanguage(string text, out DecompilerLanguage language) =>
+        DecompilerLanguageUi.TryParseLanguage(text, out language);
 
     private static void RequireArgs(List<string> args, string usage)
     {

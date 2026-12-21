@@ -6,8 +6,15 @@ using dnlib.PE;
 namespace DnSpy.Core;
 
 /// <summary>Result of adding token/RVA comments; maps original 1-based line numbers to the new text.</summary>
-public sealed record TokenCommentApplication(string Text, IReadOnlyList<KeyValuePair<int, int>> InsertionsByLineIndex)
+public sealed record TokenCommentApplication(
+	string Text,
+	IReadOnlyList<KeyValuePair<int, int>> InsertionsByLineIndex,
+	IReadOnlyDictionary<int, int>? TokenLines = null)
 {
+	/// <summary>Maps a token to the 1-based declaration line that follows its injected comment.</summary>
+	public int? GetTokenLine(int token) =>
+		TokenLines is not null && TokenLines.TryGetValue(token, out var line) ? line : null;
+
 	/// <summary>Maps a 1-based line number in the original text to the corresponding line in <see cref="Text"/>.</summary>
 	public int MapLine(int originalLine1Based)
 	{
@@ -284,7 +291,12 @@ public static class DecompilerTokenComments
 	/// token comments emitted by ReflectionDisassembler when available; falls back to matching
 	/// type declarations by name.
 	/// </summary>
-	public static TokenCommentApplication InjectIL(string source, ModuleDef? module, IMDTokenProvider? fallbackToken = null)
+	public static TokenCommentApplication InjectIL(
+		string source,
+		ModuleDef? module,
+		IMDTokenProvider? fallbackToken = null,
+		bool includeTokenComments = true,
+		Func<IMemberDef, IEnumerable<string>>? extraComments = null)
 	{
 		if (string.IsNullOrEmpty(source) || module is null)
 			return new TokenCommentApplication(source ?? "", Array.Empty<KeyValuePair<int, int>>());
@@ -338,7 +350,32 @@ public static class DecompilerTokenComments
 				logicalLine = sbLine.ToString();
 			}
 
-			var comment = "";
+			var comments = new List<string>();
+			void AddCommentsFor(IMemberDef? resolved)
+			{
+				if (resolved is null)
+					return;
+				if (extraComments is not null)
+				{
+					try
+					{
+						foreach (var extra in extraComments(resolved))
+						{
+							if (!string.IsNullOrWhiteSpace(extra))
+								comments.Add(extra);
+						}
+					}
+					catch
+					{
+						// Optional extras (for example XML docs) must never fail disassembly.
+					}
+				}
+				if (!includeTokenComments)
+					return;
+				var tokenComment = FormatMemberComment(resolved);
+				if (tokenComment is not null)
+					comments.Add(tokenComment);
+			}
 			var inlineToken = TryExtractInlineToken(trimmed);
 			IMDTokenProvider? provider = null;
 			if (inlineToken != 0)
@@ -353,9 +390,7 @@ public static class DecompilerTokenComments
 					resolvedType = FindTypeByILName(allTypes, trimmed, typeStack);
 				if (resolvedType is not null)
 				{
-					var c = FormatMemberComment(resolvedType);
-					if (c is not null)
-						comment = c;
+					AddCommentsFor(resolvedType);
 					usedTokens.Add(resolvedType.MDToken.Raw);
 					typeStack.Add(resolvedType);
 				}
@@ -375,22 +410,40 @@ public static class DecompilerTokenComments
 				}
 				if (member is not null)
 				{
-					var c = FormatMemberComment(member);
-					if (c is not null)
-						comment = c;
+					AddCommentsFor(member);
 					usedTokens.Add(member.MDToken.Raw);
 				}
 			}
-			if (comment.Length > 0)
+			if (comments.Count > 0)
 			{
 				var indent = GetIndent(raw);
-				insertions.Add(new Insertion(i, indent, new List<string> { comment }));
+				insertions.Add(new Insertion(i, indent, comments));
 			}
 			else if (i == 0 && fallbackToken is IMemberDef fb)
 			{
-				var c = FormatMemberComment(fb);
-				if (c is not null)
-					insertions.Add(new Insertion(i, "", new List<string> { c }));
+				var fallbackComments = new List<string>();
+				if (extraComments is not null)
+				{
+					try
+					{
+						foreach (var extra in extraComments(fb))
+						{
+							if (!string.IsNullOrWhiteSpace(extra))
+								fallbackComments.Add(extra);
+						}
+					}
+					catch
+					{
+					}
+				}
+				if (includeTokenComments)
+				{
+					var c = FormatMemberComment(fb);
+					if (c is not null)
+						fallbackComments.Add(c);
+				}
+				if (fallbackComments.Count > 0)
+					insertions.Add(new Insertion(i, "", fallbackComments));
 			}
 		}
 		return ApplyInsertions(source ?? "", lines, insertions);
@@ -399,7 +452,7 @@ public static class DecompilerTokenComments
 	private static TokenCommentApplication ApplyInsertions(string source, string[] lines, List<Insertion> insertions)
 	{
 		if (insertions.Count == 0)
-			return new TokenCommentApplication(source, Array.Empty<KeyValuePair<int, int>>());
+			return new TokenCommentApplication(source, Array.Empty<KeyValuePair<int, int>>(), new Dictionary<int, int>());
 		var merged = new Dictionary<int, (string Indent, List<string> Comments)>();
 		foreach (var ins in insertions.OrderBy(i => i.LineIndex))
 		{
@@ -414,19 +467,44 @@ public static class DecompilerTokenComments
 		}
 		var output = new List<string>(lines.Length + merged.Values.Sum(v => v.Comments.Count));
 		var byOriginalIndex = new List<KeyValuePair<int, int>>();
+		var tokenLines = new Dictionary<int, int>();
 		var addedSoFar = 0;
 		for (var i = 0; i < lines.Length; i++)
 		{
 			if (merged.TryGetValue(i, out var entry) && entry.Comments.Count > 0)
 			{
+				int declarationLine = output.Count + entry.Comments.Count + 1;
 				foreach (var comment in entry.Comments)
+				{
 					output.Add(entry.Indent + comment);
+					foreach (var token in ExtractTokens(comment))
+						tokenLines.TryAdd(unchecked((int)token), declarationLine);
+				}
 				addedSoFar += entry.Comments.Count;
 				byOriginalIndex.Add(new KeyValuePair<int, int>(i, addedSoFar));
 			}
 			output.Add(lines[i]);
 		}
-		return new TokenCommentApplication(string.Join("\n", output), byOriginalIndex);
+		return new TokenCommentApplication(string.Join("\n", output), byOriginalIndex, tokenLines);
+	}
+
+	private static IEnumerable<uint> ExtractTokens(string comment)
+	{
+		const string marker = "Token: 0x";
+		int search = 0;
+		while (true)
+		{
+			int index = comment.IndexOf(marker, search, StringComparison.Ordinal);
+			if (index < 0)
+				yield break;
+			int start = index + marker.Length;
+			int end = start;
+			while (end < comment.Length && end - start < 8 && Uri.IsHexDigit(comment[end]))
+				end++;
+			if (end - start == 8 && uint.TryParse(comment.AsSpan(start, 8), System.Globalization.NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var token))
+				yield return token;
+			search = end;
+		}
 	}
 
 	private static void AddInsertion(List<Insertion> insertions, int lineIndex, string rawLine, List<string> comments)

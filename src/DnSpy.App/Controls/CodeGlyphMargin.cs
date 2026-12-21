@@ -31,6 +31,10 @@ public enum CodeGlyphKind
 	TracepointWarning,
 	/// <summary>Tracepoint error.</summary>
 	TracepointError,
+	/// <summary>Enabled user bookmark (distinct ribbon marker).</summary>
+	BookmarkEnabled,
+	/// <summary>Disabled user bookmark.</summary>
+	BookmarkDisabled,
 }
 
 /// <summary>One glyph margin marker on a 1-based logical document line.</summary>

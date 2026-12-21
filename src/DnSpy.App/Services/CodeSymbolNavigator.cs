@@ -4,18 +4,21 @@ using DnSpy.Core;
 namespace DnSpy.App.Services;
 
 public sealed record SymbolNavigationTarget(
-	LoadedAssembly Assembly,
+	LoadedAssembly? Assembly,
 	AssemblyTreeNode? Node,
 	bool SameDocument = false,
 	int CaretLine = 0,
 	int CaretColumn = 0,
-	string? DisplayName = null);
+	string? DisplayName = null,
+	int TargetToken = 0,
+	string? RuntimeAssemblyPath = null,
+	string? RuntimeAssemblyName = null);
 
 /// <summary>
 /// Resolves identifiers and dotted member chains in decompiled C# text to explorer nodes or
 /// in-document declarations (locals/parameters). Pure metadata/text logic; never throws.
 /// </summary>
-public sealed class CodeSymbolNavigator
+public sealed partial class CodeSymbolNavigator
 {
 	private readonly record struct ResolvedType(LoadedAssembly Assembly, TypeDef Type);
 
@@ -31,6 +34,17 @@ public sealed class CodeSymbolNavigator
 	private readonly record struct LineInfo(int DepthBefore, int DepthAfter, string Code);
 
 	private readonly record struct Token(string Text, int Start, int End, bool IsIdentifier);
+
+	private sealed class DocumentAnalysisEntry
+	{
+		public required string Text { get; init; }
+		public required string[] Lines { get; init; }
+		public required LineInfo[] Infos { get; init; }
+	}
+
+	private readonly object _documentCacheLock = new();
+	private readonly List<DocumentAnalysisEntry> _documentCache = new();
+	private const int MaxDocumentCacheEntries = 8;
 
 	private static readonly HashSet<string> ReservedKeywords = new(StringComparer.Ordinal)
 	{
@@ -78,7 +92,7 @@ public sealed class CodeSymbolNavigator
 		try {
 			if (assembly is null || string.IsNullOrEmpty(documentText))
 				return null;
-			var rawLines = SplitLines(documentText);
+			var (rawLines, infos) = GetDocumentAnalysis(documentText);
 			if (rawLines.Length == 0 || lineIndex < 0 || lineIndex >= rawLines.Length)
 				return null;
 			string clickedLine = rawLines[lineIndex];
@@ -91,19 +105,27 @@ public sealed class CodeSymbolNavigator
 				return null;
 
 			string last = segments[^1];
-			if (IsKeywordName(last))
+			if (IsKeywordName(last) && last is not ("base" or "this"))
 				return null;
 
 			var assemblies = BuildAssemblyList(assembly, otherLoadedAssemblies);
 			var contextAssembly = contextNode?.Assembly ?? assembly;
 			var contextType = GetContextType(contextNode, contextAssembly);
-			var infos = BuildLineInfos(rawLines);
 			var scope = FindMemberScope(infos, lineIndex);
 
-			if (segments.Count == 1)
+			if (segments.Count == 1) {
+				var semantic = TryResolveSemantically(assembly, contextAssembly, contextNode, contextType,
+					documentText, rawLines, lineIndex, col, segments[0], assemblies);
+				if (semantic is not null)
+					return semantic;
 				return ResolveSingle(assembly, contextAssembly, contextNode, contextType, segments[0],
 					rawLines, infos, lineIndex, col, scope, assemblies);
+			}
 
+			var semanticQualified = TryResolveSemantically(assembly, contextAssembly, contextNode, contextType,
+				documentText, rawLines, lineIndex, col, segments[^1], assemblies);
+			if (semanticQualified is not null)
+				return semanticQualified;
 			return ResolveQualified(assembly, contextAssembly, contextNode, contextType, segments, isThis, isBase,
 				rawLines, infos, lineIndex, col, scope, assemblies);
 		}
@@ -115,6 +137,32 @@ public sealed class CodeSymbolNavigator
 	// ---------------------------------------------------------------------
 	// Resolution
 	// ---------------------------------------------------------------------
+
+	private (string[] Lines, LineInfo[] Infos) GetDocumentAnalysis(string documentText)
+	{
+		lock (_documentCacheLock)
+		{
+			for (int i = 0; i < _documentCache.Count; i++) {
+				var entry = _documentCache[i];
+				if (!ReferenceEquals(entry.Text, documentText))
+					continue;
+				if (i != _documentCache.Count - 1) {
+					_documentCache.RemoveAt(i);
+					_documentCache.Add(entry);
+				}
+				return (entry.Lines, entry.Infos);
+			}
+		}
+		var lines = SplitLines(documentText);
+		var infos = BuildLineInfos(lines);
+		lock (_documentCacheLock)
+		{
+			_documentCache.Add(new DocumentAnalysisEntry { Text = documentText, Lines = lines, Infos = infos });
+			if (_documentCache.Count > MaxDocumentCacheEntries)
+				_documentCache.RemoveRange(0, _documentCache.Count - MaxDocumentCacheEntries);
+		}
+		return (lines, infos);
+	}
 
 	private SymbolNavigationTarget? ResolveSingle(
 		LoadedAssembly documentAssembly,
@@ -1088,6 +1136,10 @@ public sealed class CodeSymbolNavigator
 			return null;
 		string normalized = NormalizeTypeNameString(fullName);
 		foreach (var asm in assemblies) {
+			if (asm.FindTypeDefByNormalizedName(normalized) is { } indexed)
+				return new ResolvedType(asm, indexed);
+		}
+		foreach (var asm in assemblies) {
 			foreach (var t in SafeTypes(asm)) {
 				if (string.Equals(NormalizeTypeFullName(t), normalized, StringComparison.Ordinal))
 					return new ResolvedType(asm, t);
@@ -1256,16 +1308,13 @@ public sealed class CodeSymbolNavigator
 		return new SymbolNavigationTarget(match.Assembly, match.Node, false, 0, 0, display);
 	}
 
+	private static readonly object NodeLookupLock = new();
+
 	private static AssemblyTreeNode? FindNodeByToken(LoadedAssembly assembly, int token)
 	{
 		try {
-			var node = assembly.FindNodeByToken(token);
-			if (node is not null)
-				return node;
-			foreach (var candidate in assembly.EnumerateAllNodes()) {
-				if (candidate.Token == token && candidate.Kind != AssemblyNodeKind.Namespace)
-					return candidate;
-			}
+			lock (NodeLookupLock)
+				return assembly.FindNodeByTokenIncludingHidden(token);
 		}
 		catch {
 			// ignore
@@ -1276,15 +1325,7 @@ public sealed class CodeSymbolNavigator
 	private static AssemblyTreeNode? FindTypeNode(LoadedAssembly assembly, TypeDef type)
 	{
 		try {
-			var node = FindNodeByToken(assembly, (int)type.MDToken.Raw);
-			if (node is not null)
-				return node;
-			string normalized = NormalizeTypeFullName(type);
-			foreach (var candidate in assembly.EnumerateAllNodes()) {
-				if (candidate.Kind == AssemblyNodeKind.Type &&
-					string.Equals(NormalizeTypeNameString(candidate.FullName), normalized, StringComparison.Ordinal))
-					return candidate;
-			}
+			return FindNodeByToken(assembly, unchecked((int)type.MDToken.Raw));
 		}
 		catch {
 			// ignore
@@ -1305,12 +1346,10 @@ public sealed class CodeSymbolNavigator
 			return null;
 		bool qualified = cleaned.Contains('.');
 
-		// 1. Exact full name.
+		// 1. Exact full name (indexed lookup).
 		foreach (var asm in assemblies) {
-			foreach (var type in SafeTypes(asm)) {
-				if (string.Equals(NormalizeTypeFullName(type), cleaned, StringComparison.Ordinal))
-					return new ResolvedType(asm, type);
-			}
+			if (asm.FindTypeDefByNormalizedName(cleaned) is { } exact)
+				return new ResolvedType(asm, exact);
 		}
 
 		// 1b. Full-name suffix for qualified references such as Outer.Inner or Namespace.Type.
@@ -1333,13 +1372,9 @@ public sealed class CodeSymbolNavigator
 			return null;
 		}
 
-		// 2. Exact short name (case-sensitive).
+		// 2. Exact short name (case-sensitive, indexed).
 		foreach (var asm in assemblies) {
-			var matches = new List<TypeDef>();
-			foreach (var type in SafeTypes(asm)) {
-				if (string.Equals(StripArity(type.Name?.String), cleaned, StringComparison.Ordinal))
-					matches.Add(type);
-			}
+			var matches = asm.FindTypeDefsBySimpleNameWithoutArity(cleaned);
 			if (matches.Count == 1)
 				return new ResolvedType(asm, matches[0]);
 			if (matches.Count > 1) {
@@ -1350,7 +1385,7 @@ public sealed class CodeSymbolNavigator
 			}
 		}
 
-		// 3. Short name (case-insensitive).
+		// 3. Short name (case-insensitive); only the matching types are examined.
 		foreach (var asm in assemblies) {
 			var matches = new List<TypeDef>();
 			foreach (var type in SafeTypes(asm)) {
@@ -1477,7 +1512,7 @@ public sealed class CodeSymbolNavigator
 	private static IEnumerable<TypeDef> SafeTypes(LoadedAssembly assembly)
 	{
 		try {
-			return assembly.EnumerateTypeDefs().ToList();
+			return assembly.AllTypeDefs;
 		}
 		catch {
 			return Array.Empty<TypeDef>();

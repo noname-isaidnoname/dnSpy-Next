@@ -177,7 +177,7 @@ public sealed class ShellParityP0Tests
 			"Theme", "Word Wrap", "Highlight Current Line", "Brace Matching", "Full Screen",
 			"Collapse TreeView Nodes", "Zoom In", "Zoom Out", "Reset Zoom", "Language", "Code",
 			"Assembly Explorer", "Output", "C# Interactive", "Search Results", "Analyzer",
-			"Debug & Diagnostics", "View IL", "View C#", "Metadata", "Process Explorer", "Options…",
+			"Debug & Diagnostics", "View IL", "View C#", "View VB", "Metadata", "Process Explorer", "Options…",
 		})
 			Assert.NotNull(FindMenuItem(view, header));
 		var theme = FindMenuItem(view, "Theme")!;
@@ -189,6 +189,7 @@ public sealed class ShellParityP0Tests
 		var lang = FindMenuItem(view, "Language")!;
 		Assert.NotNull(FindMenuItem(lang, "C#"));
 		Assert.NotNull(FindMenuItem(lang, "IL"));
+		Assert.NotNull(FindMenuItem(lang, "VB"));
 
 		var debug = top.First(i => HeaderText(i.Header) == "Debug");
 		foreach (var header in new[]
@@ -260,12 +261,25 @@ public sealed class ShellParityP0Tests
 		Assert.Contains("@", typeVm.DisplayName, StringComparison.Ordinal);
 		Assert.Equal(ThemeManager.Current.SyntaxTypeName, ((ISolidColorBrush)typeVm.LabelBrush!).Color);
 		Assert.Equal(ThemeManager.Current.SyntaxNamespace, ((ISolidColorBrush)nsVm.LabelBrush!).Color);
-		Assert.Equal(ThemeManager.Current.SyntaxTypeName, ((ISolidColorBrush)module.LabelBrush!).Color);
+		Assert.Equal(ThemeManager.Current.SyntaxModule, ((ISolidColorBrush)module.LabelBrush!).Color);
 
 		typeVm.ExpandAndLoad();
 		var methodVm = typeVm.Children.First(c => c.Node.Kind == AssemblyNodeKind.Method && c.Node.Name == "BuildReportAsync");
 		Assert.StartsWith("BuildReportAsync(DateTime, CancellationToken) : Task<string>", methodVm.DisplayName, StringComparison.Ordinal);
 		Assert.Equal(ThemeManager.Current.SyntaxMethodName, ((ISolidColorBrush)methodVm.LabelBrush!).Color);
+
+		// Constructors use their declaring type's color (baseline MetadataTextColorProvider).
+		var ctorVm = typeVm.Children.First(c => c.Node.Kind == AssemblyNodeKind.Method && c.Node.Name == ".ctor");
+		Assert.Equal(ThemeManager.Current.SyntaxSealedType, ((ISolidColorBrush)ctorVm.LabelBrush!).Color);
+		Assert.NotEqual(ThemeManager.Current.SyntaxMethodName, ((ISolidColorBrush)ctorVm.LabelBrush!).Color);
+
+		// Static methods, instance fields and enum members each have distinct baseline colors.
+		var staticVm = typeVm.Children.First(c => c.Node.Kind == AssemblyNodeKind.Method && c.Node.Name == "CountByPriority");
+		Assert.Equal(ThemeManager.Current.SyntaxStaticMethod, ((ISolidColorBrush)staticVm.LabelBrush!).Color);
+		var fieldVm = typeVm.Children.First(c => c.Node.Kind == AssemblyNodeKind.Field && c.Node.Name == "_repository");
+		Assert.Equal(ThemeManager.Current.SyntaxInstanceField, ((ISolidColorBrush)fieldVm.LabelBrush!).Color);
+		var ifaceVm = nsVm.Children.First(c => c.Node.Kind == AssemblyNodeKind.Type && c.Node.Name == "ITaskRepository");
+		Assert.Equal(ThemeManager.Current.SyntaxInterface, ((ISolidColorBrush)ifaceVm.LabelBrush!).Color);
 
 		var repoVm = nsVm.Children.First(c => c.Node.Kind == AssemblyNodeKind.Type && c.Node.Name == "InMemoryTaskRepository");
 		repoVm.ExpandAndLoad();
@@ -273,6 +287,9 @@ public sealed class ShellParityP0Tests
 		eventVm.ExpandAndLoad();
 		Assert.Contains(eventVm.Children, c => c.Node.Kind == AssemblyNodeKind.Method && c.Node.Name == "add_ItemAdded" && c.Node.Category == AssemblyNodeCategory.Accessor);
 		Assert.DoesNotContain(repoVm.Children, c => c.Node.Kind == AssemblyNodeKind.Method && c.Node.Name == "add_ItemAdded");
+		var propertyVm = repoVm.Children.First(c => c.Node.Kind == AssemblyNodeKind.Property && c.Node.Name == "Count");
+		Assert.Equal(ThemeManager.Current.SyntaxInstanceProperty, ((ISolidColorBrush)propertyVm.LabelBrush!).Color);
+		Assert.Equal(ThemeManager.Current.SyntaxInstanceEvent, ((ISolidColorBrush)eventVm.LabelBrush!).Color);
 
 		// Syntax highlight toggle changes label brushes to plain text.
 		var settings = s.Vm.CreateSettingsSnapshot();
@@ -353,6 +370,10 @@ public sealed class ShellParityP0Tests
 		Assert.Equal(Color.Parse("#773800"), dark.SearchMatchBackground);
 		Assert.Equal(Color.Parse("#9E6A03"), dark.ActiveSearchMatchBackground);
 		Assert.Equal(Color.Parse("#FF8000"), dark.SyntaxMethodName);
+		Assert.Equal(Color.Parse("#E67300"), dark.SyntaxStaticMethod);
+		Assert.Equal(Color.Parse("#248F8F"), dark.SyntaxInstanceProperty);
+		Assert.Equal(Color.Parse("#9B9B82"), dark.SyntaxInterface);
+		Assert.Equal(Color.Parse("#AA70FF"), dark.SyntaxInstanceField);
 		Assert.Equal(Color.Parse("#FFD700"), dark.SyntaxNamespace);
 		Assert.Equal(Color.Parse("#57A64A"), dark.SyntaxComment);
 		Assert.Equal(Color.Parse("#4EC9B0"), dark.SyntaxTypeName);
@@ -405,7 +426,7 @@ public sealed class ShellParityP0Tests
 		var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
 		var workItem = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
 		var doc1 = (await s.Vm.OpenEntityAsync(assembly, taskBoard, DecompilerLanguage.CSharp))!;
-		var doc2 = (await s.Vm.OpenEntityAsync(assembly, workItem, DecompilerLanguage.CSharp))!;
+		var doc2 = (await s.Vm.OpenEntityAsync(assembly, workItem, DecompilerLanguage.CSharp, forceNewTab: true))!;
 		Assert.Equal(2, s.Vm.Documents.Count);
 
 		s.Vm.WindowsDialogCommand.Execute(null);
@@ -594,7 +615,7 @@ public sealed class ShellParityP0Tests
 		ForceRender(s.Window);
 		Assert.Equal(2, s.Vm.Documents.Count);
 		Assert.NotNull(s.Vm.ActiveDocument);
-		Assert.Contains("Untitled", s.Vm.ActiveDocument!.Title, StringComparison.Ordinal);
+		Assert.Contains("TaskBoard.cs", s.Vm.ActiveDocument!.Title, StringComparison.Ordinal);
 
 		var tabButtons = s.Window.GetVisualDescendants().OfType<Button>()
 			.Where(b => b.Classes.Contains("tab"))
@@ -692,6 +713,7 @@ public sealed class ShellParityP0Tests
 		Assert.Contains("Open in New Tab", typeMenu);
 		Assert.Contains("Open in C#", typeMenu);
 		Assert.Contains("Open in IL", typeMenu);
+		Assert.Contains("Open in VB", typeMenu);
 		Assert.Contains("Create Nested Type…", typeMenu);
 		Assert.Contains("Edit Type…", typeMenu);
 		Assert.Contains("Delete Type", typeMenu);

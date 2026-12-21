@@ -1129,7 +1129,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 			var node = _main.Workspace.FindNodeByToken(document.Assembly, document.EntityToken) ??
 				AssemblyTreeLookup.FindNodeByToken(document.Assembly, document.EntityToken);
 			if (node is not null)
-				ilDoc = await _main.OpenEntityAsync(document.Assembly, node, DecompilerLanguage.IL).ConfigureAwait(true);
+				ilDoc = await _main.OpenEntityAsync(document.Assembly, node, DecompilerLanguage.IL, forceNewTab: true).ConfigureAwait(true);
 		}
 		else
 		{
