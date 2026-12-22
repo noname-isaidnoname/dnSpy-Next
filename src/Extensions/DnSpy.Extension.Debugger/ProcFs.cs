@@ -27,8 +27,9 @@ internal static class ProcFs
 		{
 			string? fileName = TryGetExecutablePath(summary.Id) ?? TryGetFileNameFromCommandLine(summary.CommandLine);
 			string? architecture = TryGetProcessArchitecture(summary.Id);
-			// Linux /proc does not expose a window title; Title stays null (shown as "—").
-			result.Add(new DebuggerProcessDetails(summary, Title: null, Architecture: architecture, FileName: fileName));
+			// Linux /proc has no window title; the baseline Title column displays the /proc comm/status name.
+			string? title = TryGetProcessTitle(summary.Id) ?? summary.Name;
+			result.Add(new DebuggerProcessDetails(summary, Title: title, Architecture: architecture, FileName: fileName));
 		}
 		return result;
 	}
@@ -122,8 +123,17 @@ internal static class ProcFs
 			name = commandLine is not null ? ExtractExecutableName(commandLine) : $"pid {pid}";
 
 		var maps = InspectMaps(pid);
+		string? exePath = TryGetExecutablePath(pid);
+		bool exeIsDotNet = false;
+		if (!string.IsNullOrWhiteSpace(exePath))
+		{
+			string exeName = Path.GetFileName(exePath);
+			exeIsDotNet = exeName.Equals("dotnet", StringComparison.OrdinalIgnoreCase) ||
+				exeName.StartsWith("dotnet-", StringComparison.OrdinalIgnoreCase) ||
+				IsManagedAssembly(exePath);
+		}
 		bool isDotNet = maps.Accessible
-			? maps.HasClr
+			? (maps.HasClr || exeIsDotNet)
 			: IsDotNetHeuristic(name, commandLine);
 
 		return new ProcessSummary(pid, name, commandLine, isDotNet, maps.RuntimeVersion);
@@ -381,6 +391,46 @@ internal static class ProcFs
 	/// <c>/usr/share/dotnet/shared/Microsoft.NETCore.App/11.0.1/libcoreclr.so</c>.
 	/// Returns null when the parent directory is not a numeric version.
 	/// </summary>
+	/// <summary>Reads /proc/&lt;pid&gt;/comm (falling back to the Name: line in /proc/&lt;pid&gt;/status).</summary>
+	public static string? TryGetProcessTitle(int pid)
+	{
+		string? comm = TryReadText($"/proc/{pid}/comm")?.Trim();
+		if (!string.IsNullOrEmpty(comm))
+			return comm;
+		string? status = TryReadText($"/proc/{pid}/status");
+		if (!string.IsNullOrEmpty(status))
+		{
+			foreach (string line in status.Split('\n'))
+			{
+				if (line.StartsWith("Name:", StringComparison.Ordinal))
+				{
+					string name = line["Name:".Length..].Trim();
+					if (name.Length > 0)
+						return name;
+				}
+			}
+		}
+		return null;
+	}
+
+	/// <summary>Real process comm name (used for tracepoint $PNAME and ProcessName breakpoint filters).</summary>
+	public static string? TryGetProcessName(int pid)
+	{
+		if (pid <= 0)
+			return null;
+		if (IsAvailable)
+			return TryGetProcessTitle(pid);
+		try
+		{
+			using var process = Process.GetProcessById(pid);
+			return process.ProcessName;
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
 	public static string? TryGetRuntimeVersionFromRuntimeBinary(string runtimeBinaryPath)
 	{
 		try

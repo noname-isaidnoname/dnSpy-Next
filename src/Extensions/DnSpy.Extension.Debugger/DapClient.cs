@@ -27,7 +27,7 @@ internal sealed class DapClient : IDisposable
 	private int _closed;
 	private bool _disposed;
 
-	public DapClient(string executablePath, IEnumerable<string>? arguments = null, string? workingDirectory = null)
+	public DapClient(string executablePath, IEnumerable<string>? arguments = null, string? workingDirectory = null, IReadOnlyDictionary<string, string>? environment = null)
 	{
 		var startInfo = new ProcessStartInfo
 		{
@@ -46,6 +46,14 @@ internal sealed class DapClient : IDisposable
 		}
 
 		ConfigureEnvironment(startInfo);
+		if (environment is not null)
+		{
+			foreach (var pair in environment)
+			{
+				if (!string.IsNullOrEmpty(pair.Key))
+					startInfo.Environment[pair.Key] = pair.Value ?? string.Empty;
+			}
+		}
 
 		_process = new Process { StartInfo = startInfo };
 		try
