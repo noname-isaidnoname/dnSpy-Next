@@ -198,8 +198,41 @@ public partial class DebuggerWindow : Window
 		_ = paused;
 	}
 
+	private void SetNextStatementButton_Click(object? sender, RoutedEventArgs e) =>
+		_ = PromptSetNextStatementAsync();
+
 	private void SetNextStatementMenu_Click(object? sender, RoutedEventArgs e) =>
-		_ = ViewModel.SetNextStatementAtSelectedFrameAsync();
+		_ = PromptSetNextStatementAsync();
+
+	private async Task PromptSetNextStatementAsync()
+	{
+		if (ViewModel.SelectedFrame is not { } frame || string.IsNullOrWhiteSpace(frame.SourcePath) || frame.Line <= 0)
+		{
+			ViewModel.SetStatusForUi("Set Next Statement requires a selected stack frame with a source location.", isError: true);
+			return;
+		}
+		try
+		{
+			var dialog = new InputDialog(
+				"Set Next Statement",
+				$"Target source line in {Path.GetFileName(frame.SourcePath)} (currently stopped at line {frame.Line}):",
+				frame.Line.ToString(CultureInfo.InvariantCulture),
+				"line");
+			var result = await dialog.ShowDialog<string?>(this);
+			if (string.IsNullOrWhiteSpace(result))
+				return;
+			if (!int.TryParse(result.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int line) || line <= 0)
+			{
+				ViewModel.SetStatusForUi("Enter a positive line number for Set Next Statement.", isError: true);
+				return;
+			}
+			await ViewModel.SetNextStatementAsync(frame.SourcePath!, line, null);
+		}
+		catch
+		{
+			// Prompt failures leave the current statement untouched.
+		}
+	}
 
 	private void UnwindToFrameMenu_Click(object? sender, RoutedEventArgs e) =>
 		_ = ViewModel.UnwindToSelectedFrameAsync();

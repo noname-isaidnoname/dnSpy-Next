@@ -1746,6 +1746,11 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 					(result.TargetId is { } id ? $" (goto target {id})." : ".");
 				SetStatus(moved);
 				AppendDebugLine(moved);
+				// ICorDebug::SetIP invalidates frames on the thread; reload the stack/scopes so the
+				// UI shows the new statement location and fresh variables.
+				await RefreshStackForThreadAsync(threadId).ConfigureAwait(true);
+				if (!_disposed && _viewState == DebuggerViewState.Paused)
+					SetStatus(moved);
 			}
 			else
 			{

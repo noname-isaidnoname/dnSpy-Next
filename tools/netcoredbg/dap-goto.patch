@@ -1,0 +1,239 @@
+diff --git a/src/debugger/manageddebugger.cpp b/src/debugger/manageddebugger.cpp
+index d6e8daa..fe14c9e 100644
+--- a/src/debugger/manageddebugger.cpp
++++ b/src/debugger/manageddebugger.cpp
+@@ -392,6 +392,108 @@ HRESULT ManagedDebugger::StepCommand(ThreadId threadId, StepType stepType)
+     return Status;
+ }
+ 
++HRESULT ManagedDebugger::GetGotoTargets(const std::string &sourcePath, int line, int column, std::vector<GotoTarget> &targets)
++{
++    LogFuncEntry();
++
++    if (sourcePath.empty() || line <= 0)
++        return E_INVALIDARG;
++
++    std::lock_guard<Utility::RWLock::Reader> guardProcessRWLock(m_debugProcessRWLock.reader);
++    std::lock_guard<std::mutex> lockGotoTargets(m_gotoTargetsMutex);
++    m_gotoTargets.clear();
++    targets.clear();
++
++    // Target resolution uses the same real PDB/source mapping as line breakpoints.
++    unsigned fullnameIndex = 0;
++    std::vector<ModulesSources::resolved_bp_t> resolvedPoints;
++    HRESULT Status = m_sharedModules->ResolveBreakpoint(0, sourcePath, fullnameIndex, line, resolvedPoints);
++    if (FAILED(Status) || resolvedPoints.empty())
++        return FAILED(Status) ? Status : E_FAIL;
++
++    std::string fullPath;
++    if (FAILED(m_sharedModules->GetSourceFullPathByIndex(fullnameIndex, fullPath)))
++        fullPath = sourcePath;
++
++    int nextId = 1;
++    for (auto &rp : resolvedPoints)
++    {
++        // Only expose real sequence-point locations resolved from loaded module PDBs.
++        if (rp.startLine <= 0)
++            continue;
++        ICorDebugModule *pModule = rp.iCorModule.GetPtr();
++        if (!pModule)
++            continue;
++        pModule->AddRef();
++        m_gotoTargets.emplace_back(pModule, rp.methodToken, rp.ilOffset, rp.startLine);
++        std::ostringstream label;
++        label << fullPath << ":" << rp.startLine;
++        targets.emplace_back(nextId++, label.str(), rp.startLine, column > 0 ? column : 0);
++    }
++
++    if (targets.empty())
++        return E_FAIL;
++
++    return S_OK;
++}
++
++HRESULT ManagedDebugger::Goto(ThreadId threadId, int targetId)
++{
++    LogFuncEntry();
++
++    std::lock_guard<Utility::RWLock::Reader> guardProcessRWLock(m_debugProcessRWLock.reader);
++    HRESULT Status;
++    IfFailRet(CheckDebugProcess());
++
++    if (m_sharedEvalWaiter->IsEvalRunning())
++    {
++        LOGE("Can't 'goto' during running evaluation.");
++        return E_UNEXPECTED;
++    }
++    if (m_sharedCallbacksQueue->IsRunning())
++    {
++        LOGW("Can't 'goto', process already running.");
++        return E_FAIL;
++    }
++
++    GotoTargetInternal *pTarget = nullptr;
++    {
++        std::lock_guard<std::mutex> lockGotoTargets(m_gotoTargetsMutex);
++        if (targetId <= 0 || (size_t)targetId > m_gotoTargets.size())
++            return E_INVALIDARG;
++        pTarget = &m_gotoTargets[(size_t)targetId - 1];
++    }
++
++    ToRelease<ICorDebugThread> pThread;
++    IfFailRet(m_iCorProcess->GetThread(int(threadId), &pThread));
++
++    ToRelease<ICorDebugFrame> pFrame;
++    IfFailRet(pThread->GetActiveFrame(&pFrame));
++    if (!pFrame)
++        return E_FAIL;
++
++    ToRelease<ICorDebugFunction> pFrameFunc;
++    IfFailRet(pFrame->GetFunction(&pFrameFunc));
++    mdMethodDef frameMethodToken = 0;
++    IfFailRet(pFrame->GetFunctionToken(&frameMethodToken));
++    if (frameMethodToken != pTarget->methodToken)
++    {
++        LOGE("Set Next Statement target is in a different method (frame 0x%08x, target 0x%08x).", frameMethodToken, pTarget->methodToken);
++        return E_INVALIDARG;
++    }
++
++    ToRelease<ICorDebugILFrame> pILFrame;
++    IfFailRet(pFrame->QueryInterface(IID_ICorDebugILFrame, (LPVOID *)&pILFrame));
++    if (FAILED(Status = pILFrame->CanSetIP(pTarget->ilOffset)))
++    {
++        LOGE("CanSetIP failed for IL offset 0x%08x: %s", pTarget->ilOffset, errormessage(Status));
++        return Status;
++    }
++    IfFailRet(pILFrame->SetIP(pTarget->ilOffset));
++
++    return S_OK;
++}
++
+ HRESULT ManagedDebugger::Continue(ThreadId threadId)
+ {
+     LogFuncEntry();
+diff --git a/src/debugger/manageddebugger.h b/src/debugger/manageddebugger.h
+index 5ef62ef..4025efd 100644
+--- a/src/debugger/manageddebugger.h
++++ b/src/debugger/manageddebugger.h
+@@ -65,6 +65,20 @@ protected:
+     void NotifyProcessExited();
+     HRESULT CheckNoProcess();
+ 
++    struct GotoTargetInternal
++    {
++        ToRelease<ICorDebugModule> pModule;
++        uint32_t methodToken;
++        uint32_t ilOffset;
++        int line;
++        GotoTargetInternal(ICorDebugModule *pModule_, uint32_t methodToken_, uint32_t ilOffset_, int line_) :
++            pModule(pModule_), methodToken(methodToken_), ilOffset(ilOffset_), line(line_) {}
++        GotoTargetInternal(GotoTargetInternal&&) = default;
++        GotoTargetInternal& operator=(GotoTargetInternal&&) = default;
++    };
++    std::mutex m_gotoTargetsMutex;
++    std::vector<GotoTargetInternal> m_gotoTargets;
++
+     std::mutex m_lastStoppedMutex;
+     ThreadId m_lastStoppedThreadId;
+ 
+@@ -184,6 +198,8 @@ public:
+     HRESULT AllBreakpointsActivate(bool act) override;
+     HRESULT GetStackTrace(ThreadId threadId, FrameLevel startFrame, unsigned maxFrames, std::vector<StackFrame> &stackFrames, int &totalFrames, bool hotReloadAwareCaller = false) override;
+     HRESULT StepCommand(ThreadId threadId, StepType stepType) override;
++    HRESULT GetGotoTargets(const std::string &sourcePath, int line, int column, std::vector<GotoTarget> &targets) override;
++    HRESULT Goto(ThreadId threadId, int targetId) override;
+     HRESULT GetScopes(FrameId frameId, std::vector<Scope> &scopes) override;
+     HRESULT GetVariables(uint32_t variablesReference, VariablesFilter filter, int start, int count, std::vector<Variable> &variables) override;
+     int GetNamedVariables(uint32_t variablesReference) override;
+diff --git a/src/interfaces/idebugger.h b/src/interfaces/idebugger.h
+index 77b9f8d..c7495a6 100644
+--- a/src/interfaces/idebugger.h
++++ b/src/interfaces/idebugger.h
+@@ -91,6 +91,8 @@ public:
+     virtual HRESULT AllBreakpointsActivate(bool act) = 0;
+     virtual HRESULT GetStackTrace(ThreadId threadId, FrameLevel startFrame, unsigned maxFrames, std::vector<StackFrame> &stackFrames, int &totalFrames, bool hotReloadAwareCaller = false) = 0;
+     virtual HRESULT StepCommand(ThreadId threadId, StepType stepType) = 0;
++    virtual HRESULT GetGotoTargets(const std::string &sourcePath, int line, int column, std::vector<GotoTarget> &targets) = 0;
++    virtual HRESULT Goto(ThreadId threadId, int targetId) = 0;
+     virtual HRESULT GetScopes(FrameId frameId, std::vector<Scope> &scopes) = 0;
+     virtual HRESULT GetVariables(uint32_t variablesReference, VariablesFilter filter, int start, int count, std::vector<Variable> &variables) = 0;
+     virtual int GetNamedVariables(uint32_t variablesReference) = 0;
+diff --git a/src/interfaces/types.h b/src/interfaces/types.h
+index febfd29..5ee5cdb 100644
+--- a/src/interfaces/types.h
++++ b/src/interfaces/types.h
+@@ -445,6 +445,18 @@ struct LineBreakpoint
+     {}
+ };
+ 
++struct GotoTarget
++{
++    int id;
++    std::string label;
++    int line;
++    int column;
++
++    GotoTarget() : id(0), line(0), column(0) {}
++    GotoTarget(int id_, const std::string &label_, int line_, int column_ = 0) :
++        id(id_), label(label_), line(line_), column(column_) {}
++};
++
+ struct FuncBreakpoint
+ {
+     std::string module;
+diff --git a/src/protocols/vscodeprotocol.cpp b/src/protocols/vscodeprotocol.cpp
+index 7712318..6c0eee1 100644
+--- a/src/protocols/vscodeprotocol.cpp
++++ b/src/protocols/vscodeprotocol.cpp
+@@ -88,6 +88,15 @@ void to_json(json &j, const StackFrame &f) {
+         j["source"] = f.source;
+ }
+ 
++void to_json(json &j, const GotoTarget &t) {
++    j = json{
++        {"id",     t.id},
++        {"label",  t.label},
++        {"line",   t.line}};
++    if (t.column > 0)
++        j["column"] = t.column;
++}
++
+ void to_json(json &j, const Thread &t) {
+     j = json{{"id",   int(t.id)},
+              {"name", t.name}};
+@@ -421,6 +430,7 @@ static void AddCapabilitiesTo(json &capabilities)
+     capabilities["supportsSetExpression"] = true;
+     capabilities["supportsTerminateRequest"] = true;
+     capabilities["supportsCancelRequest"] = true;
++    capabilities["supportsGotoTargetsRequest"] = true;
+ 
+     capabilities["supportsExceptionInfoRequest"] = true;
+     capabilities["supportsExceptionFilterOptions"] = true;
+@@ -684,6 +694,27 @@ static HRESULT HandleCommand(std::shared_ptr<IDebugger> &sharedDebugger, std::st
+     { "stepOut", [&](const json &arguments, json &body){
+         return sharedDebugger->StepCommand(ThreadId{int(arguments.at("threadId"))}, IDebugger::StepType::STEP_OUT);
+     } },
++    { "gotoTargets", [&](const json &arguments, json &body){
++        HRESULT Status;
++        std::string sourcePath;
++        if (arguments.contains("source") && arguments["source"].is_object())
++            sourcePath = arguments["source"].value("path", std::string());
++        int line = arguments.value("line", 0);
++        int column = arguments.value("column", 0);
++        if (sourcePath.empty() || line <= 0)
++            return E_INVALIDARG;
++        std::vector<GotoTarget> targets;
++        IfFailRet(sharedDebugger->GetGotoTargets(sourcePath, line, column, targets));
++        body["targets"] = targets;
++        return S_OK;
++    } },
++    { "goto", [&](const json &arguments, json &body){
++        HRESULT Status;
++        ThreadId threadId{int(arguments.at("threadId"))};
++        int targetId = arguments.at("targetId");
++        IfFailRet(sharedDebugger->Goto(threadId, targetId));
++        return S_OK;
++    } },
+     { "scopes", [&](const json &arguments, json &body){
+         HRESULT Status;
+         std::vector<Scope> scopes;

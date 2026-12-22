@@ -135,8 +135,8 @@
 							ToolTip.Tip="Step Into (F11)" />
 					<Button x:Name="StepOutButton" Classes="toolbar" Content="Step Out" Command="{Binding StepOutCommand}"
 							ToolTip.Tip="Step Out (Shift+F11)" />
-					<Button x:Name="SetNextStatementButton" Classes="toolbar" Content="Set Next Stmt" Command="{Binding SetNextStatementCommand}"
-							ToolTip.Tip="{Binding SetNextStatementSupportText}" />
+					<Button x:Name="SetNextStatementButton" Classes="toolbar" Content="Set Next Stmt" IsEnabled="{Binding CanSetNextStatement}"
+							Click="SetNextStatementButton_Click" ToolTip.Tip="{Binding SetNextStatementSupportText}" />
 					<Button x:Name="UnwindToFrameButton" Classes="toolbar" Content="Unwind" Command="{Binding UnwindToFrameCommand}"
 							ToolTip.Tip="{Binding UnwindToFrameSupportText}" />
 					<Button x:Name="EditAndContinueButton" Classes="toolbar" Content="EnC" Command="{Binding EditAndContinueCommand}"

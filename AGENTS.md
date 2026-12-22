@@ -218,7 +218,10 @@ instead.
   frame path/line. Stack frames only carry `moduleId`, so names come from `module` events.
 * Natural exit reports exit code 0; explicit terminate while stopped reports 1 from netcoredbg.
 * `tools/netcoredbg` is vendored (MIT, LICENSE included) and copied to output/publish by the
-  Debugger csproj and `build.sh`.
+  Debugger csproj and `build.sh`. It is a source build of upstream tag `3.2.0-1092` (latest
+  release, and upstream `master` is the same commit) plus the local `dap-goto.patch` adding
+  DAP `gotoTargets`/`goto` through real `ICorDebugILFrame::SetIP`; see
+  `tools/netcoredbg/README.md` for build and capability details.
 * netcoredbg accepts DAP `condition` natively (invalid expressions log an adapter error and still
   stop) but ignores `hitCondition` and `logMessage` (it stops every hit). `DapDebuggerService`
   enforces hit counts (`N`, `>= N`, `% N`) and tracepoints (`{expr}` interpolation, log to Debugger
@@ -853,12 +856,32 @@ instead.
   ordering bug.
 
 ### 36. Debugger memory/disassembly fallbacks and engine capability limits (12/22/2026 01:35 PM)
-* Vendored netcoredbg 3.2.0-1092 advertises `supportsReadMemoryRequest=false`,
-  `supportsDisassembleRequest=false`, `supportsGotoTargetsRequest=false`,
-  `supportsEditAndContinue=false`, `supportsUnwindToFrame=false`. The real DAP errors are
-  `Failed command 'readMemory' : 0x80004001`, `Failed command 'disassemble' : 0x80004001`, and
-  `Failed command 'gotoTargets' : 0x80004001` (E_NOTIMPL); Set Next Statement, Unwind to Frame and
-  Edit and Continue never simulate with temporary breakpoints or fake state.
+* Vendored netcoredbg 3.2.0-1092 is the latest upstream release (upstream `master` is the same
+  commit `9744e1f`; no newer release exists). The vendored binary carries `dap-goto.patch`,
+  which advertises `supportsGotoTargetsRequest=true` and implements DAP `gotoTargets` (PDB/source
+  resolution matching line breakpoints) and `goto` (real `ICorDebugILFrame::CanSetIP`/`SetIP`
+  on the active IL frame, rejecting cross-method targets). Live proof:
+  `ExtendedDebuggerLiveTests.NetCoreDbg_SetNextStatementWorksLive_UnwindAndEnCReportUnsupported`
+  jumps from `int sum = a + b;` to `return sum;` and the program prints `sum=0` (assignment
+  skipped), while a cross-method jump fails without moving the IP.
+* The adapter still advertises `supportsReadMemoryRequest=false` and
+  `supportsDisassembleRequest=false`; real errors are
+  `Failed command 'readMemory' : 0x80004001` and
+  `Failed command 'disassemble' : 0x80004001` (E_NOTIMPL). ClrMD/Iced fallbacks supply real
+  bytes/disassembly. Unwind to Frame and Edit and Continue have no DAP request/capability and
+  stay capability-gated with exact honest error text; never simulate with temporary breakpoints
+  or fake state.
+* Unwind to Frame upstream blocker: `ICorDebug` exposes `ICorDebugStackWalk` and per-frame
+  `GetIP` but no API to pop frames or commit a caller frame as active execution state; ClrMD
+  (Microsoft.Diagnostics.Runtime 4.2) is read-only diagnostics with no thread/stack control API.
+* Edit and Continue upstream blocker: netcoredbg has no DAP EnC request (open
+  https://github.com/Samsung/netcoredbg/issues/214 and PR
+  https://github.com/Samsung/netcoredbg/pull/262). Linux amd64 CoreCLR ships `libmscordbi.so`,
+  defines `FEATURE_METADATA_UPDATER`/`FEATURE_REMAP_FUNCTION`, and netcoredbg exposes EnC only
+  through MI `gdb-set enable-hot-reload 1` + `apply-deltas` (`ICorDebugModule2::ApplyChanges`)
+  with externally generated Roslyn metadata/IL/PDB deltas and `NCDB_DOTNET_STARTUP_HOOK`; the
+  DAP contract carries no delta metadata or generator, so the EnC UI stays unsupported rather
+  than faked.
 * netcoredbg stack frames omit `instructionPointerReference`; `ClrMdMemoryService` resolves the
   real native IP through ClrMD's managed stack walk keyed by netcoredbg's DAP thread id (OS thread
   id). When no native IP exists, the Disassembly pane decompiles the frame method to managed IL
@@ -875,7 +898,9 @@ instead.
 * DebuggerWindow exposes Memory/Disassembly panes toggled from the toolbar and via
   `OpenDebuggerToolWindow(name)` / `FocusDebuggerPane(name)`. Show in Memory stays disabled for
   variables without a parseable DAP `memoryReference`/`memoryAddress`; failures show the real
-  adapter/ClrMD error text with `adapter error:` included.
+  adapter/ClrMD error text with `adapter error:` included. The UI Set Next Statement command
+  prompts for a target source line and refreshes the stack/scopes after `SetIP` invalidates the
+  thread's frames.
 
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change

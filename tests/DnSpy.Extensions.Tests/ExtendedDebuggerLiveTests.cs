@@ -34,6 +34,19 @@ public sealed class ExtendedDebuggerLiveTests
 		throw new InvalidOperationException("Could not locate DnSpy.SampleConsole/Program.cs.");
 	}
 
+	private static int FindSourceLine(string sourcePath, string marker)
+	{
+		string[] lines = File.ReadAllLines(sourcePath);
+		for (int i = 0; i < lines.Length; i++)
+		{
+			if (lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal))
+				continue;
+			if (lines[i].Contains(marker, StringComparison.Ordinal))
+				return i + 1;
+		}
+		throw new InvalidOperationException($"Marker '{marker}' was not found in '{sourcePath}'.");
+	}
+
 	[Fact]
 	public async Task NetCoreDbg_ReadMemoryAndDisassemble_FallBackToClrMdAndIced_WithRealBytes()
 	{
@@ -56,7 +69,8 @@ public sealed class ExtendedDebuggerLiveTests
 			var caps = service.AdapterCapabilities;
 			Assert.False(caps.SupportsReadMemoryRequest);
 			Assert.False(caps.SupportsDisassembleRequest);
-			Assert.False(caps.SupportsGotoTargetsRequest);
+			// The vendored 3.2.0-1092 build carries the local DAP gotoTargets/goto patch.
+			Assert.True(caps.SupportsGotoTargetsRequest);
 
 			var frames = await service.GetStackTraceAsync(stop.ThreadId);
 			var top = frames.First(f => f.SourcePath == source && f.Line == line);
@@ -69,15 +83,13 @@ public sealed class ExtendedDebuggerLiveTests
 			Assert.True(memory.Success, memory.Error);
 			Assert.Equal(32, memory.Bytes.Length);
 			Assert.Equal("ClrMD", memory.Source);
-			Assert.Contains("readMemory", memory.AdapterError, StringComparison.OrdinalIgnoreCase);
-			Assert.Contains("0x80004001", memory.AdapterError, StringComparison.OrdinalIgnoreCase);
+			Assert.Equal("Failed command 'readMemory' : 0x80004001", memory.AdapterError);
 
 			var disassembly = await service.DisassembleAsync(ip.Address, 8);
 			Assert.True(disassembly.Success, disassembly.Error);
 			Assert.NotEmpty(disassembly.Instructions);
 			Assert.Contains("Iced.Intel", disassembly.Source, StringComparison.OrdinalIgnoreCase);
-			Assert.Contains("disassemble", disassembly.AdapterError, StringComparison.OrdinalIgnoreCase);
-			Assert.Contains("0x80004001", disassembly.AdapterError, StringComparison.OrdinalIgnoreCase);
+			Assert.Equal("Failed command 'disassemble' : 0x80004001", disassembly.AdapterError);
 			Assert.All(disassembly.Instructions, ins =>
 			{
 				Assert.True(ins.Address != 0);
@@ -97,46 +109,72 @@ public sealed class ExtendedDebuggerLiveTests
 	}
 
 	[Fact]
-	public async Task NetCoreDbg_SetNextStatementUnwindAndEnC_ReportHonestUnsupportedErrors()
+	public async Task NetCoreDbg_SetNextStatementWorksLive_UnwindAndEnCReportUnsupported()
 	{
 		if (!OperatingSystem.IsLinux())
 			return;
 		string assembly = SampleAssemblyPath;
 		string source = FindSampleSource();
-		int line = DnSpy.SampleConsole.Program.AddBreakpointLine;
+		int startLine = FindSourceLine(source, "int sum = a + b;");
+		int targetLine = FindSourceLine(source, "return sum;");
+		int mainLine = FindSourceLine(source, "int result = Add(2, 3);");
 		using var service = new DapDebuggerService();
 		var stopped = new TaskCompletionSource<DebugStopEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var output = new System.Collections.Concurrent.ConcurrentQueue<string>();
 		service.Stopped += (_, stop) => stopped.TrySetResult(stop);
+		service.Terminated += (_, _) => exited.TrySetResult();
+		service.OutputReceived += (_, text) => output.Enqueue(text);
 		try
 		{
-			await service.SetBreakpointsAsync(source, new[] { line });
+			await service.SetBreakpointsAsync(source, new[] { startLine });
 			await service.LaunchAsync(assembly, null, Path.GetDirectoryName(assembly), stopAtEntry: false);
 			var stop = await stopped.Task.WaitAsync(TimeSpan.FromSeconds(15));
+			Assert.Equal("breakpoint", stop.Reason);
 			var frames = await service.GetStackTraceAsync(stop.ThreadId);
+			Assert.Equal(startLine, frames[0].Line);
 
-			var targets = await service.GotoTargetsAsync(source, line);
-			Assert.False(targets.Success);
-			Assert.True(targets.Unsupported);
-			Assert.Equal(DapDebuggerService.GotoTargetsUnsupportedMessage, targets.Error);
-			Assert.Contains("gotoTargets", targets.AdapterError, StringComparison.OrdinalIgnoreCase);
-			Assert.Contains("0x80004001", targets.AdapterError, StringComparison.OrdinalIgnoreCase);
+			var targets = await service.GotoTargetsAsync(source, targetLine);
+			Assert.True(targets.Success, targets.Error);
+			Assert.False(targets.Unsupported);
+			Assert.Null(targets.AdapterError);
+			Assert.Contains(targets.Targets, t => t.Line == targetLine);
 
-			var next = await service.SetNextStatementAsync(stop.ThreadId, source, line);
-			Assert.False(next.Success);
-			Assert.True(next.Unsupported);
-			Assert.False(next.Moved);
-			Assert.Equal(DapDebuggerService.GotoTargetsUnsupportedMessage, next.Error);
-			Assert.NotNull(next.AdapterError);
+			// Cross-method goto is rejected by ICorDebug and leaves the IP untouched.
+			var cross = await service.SetNextStatementAsync(stop.ThreadId, source, mainLine);
+			Assert.False(cross.Success);
+			Assert.False(cross.Moved);
+			Assert.True(cross.Error is not null || cross.AdapterError is not null);
+			var unchanged = await service.GetStackTraceAsync(stop.ThreadId);
+			Assert.Equal(startLine, unchanged[0].Line);
 
-			var unwind = await service.UnwindToFrameAsync(stop.ThreadId, frames[0].Id);
+			var next = await service.SetNextStatementAsync(stop.ThreadId, source, targetLine);
+			Assert.True(next.Success, next.Error ?? next.AdapterError);
+			Assert.False(next.Unsupported);
+			Assert.True(next.Moved);
+			Assert.NotNull(next.TargetId);
+			var moved = await service.GetStackTraceAsync(stop.ThreadId);
+			Assert.Equal(targetLine, moved[0].Line);
+
+			// Unwind to Frame and EnC remain engine/adapter-blocked with exact honest errors.
+			var unwind = await service.UnwindToFrameAsync(stop.ThreadId, moved[0].Id);
 			Assert.False(unwind.Success);
 			Assert.False(unwind.Supported);
+			Assert.Equal("Unwind to Frame is not supported by the netcoredbg adapter (DAP has no unwind-to-frame request)", unwind.Error);
 			Assert.Equal(DapDebuggerService.UnwindToFrameUnsupportedMessage, unwind.Error);
 
 			var enc = await service.ApplyEditAndContinueAsync(new[] { new DebugManagedEdit(0x06000001, new byte[] { 0x2A }) });
 			Assert.False(enc.Success);
 			Assert.False(enc.Supported);
+			Assert.Equal("Edit and Continue is not supported by the netcoredbg adapter (requires engine ApplyChanges; DAP has no edit-and-continue request)", enc.Error);
 			Assert.Equal(DapDebuggerService.EditAndContinueUnsupportedMessage, enc.Error);
+
+			// Continuing from line 13 skips "int sum = a + b;" (line 12), so sum is still 0.
+			await service.ContinueAsync();
+			await exited.Task.WaitAsync(TimeSpan.FromSeconds(15));
+			string allOutput = string.Join("\n", output);
+			Assert.Contains("sum=0", allOutput, StringComparison.Ordinal);
+			Assert.Contains("total=6", allOutput, StringComparison.Ordinal);
 		}
 		finally
 		{

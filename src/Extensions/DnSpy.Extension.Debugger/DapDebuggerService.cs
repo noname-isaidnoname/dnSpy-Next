@@ -3723,7 +3723,10 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		if (targetsResult.Targets.Count == 0)
 			return new DebugSetNextStatementResult(false, null, $"The debug adapter returned no goto targets for {Path.GetFileName(filePath)}:{line}.", false, false, null);
 		var target = targetsResult.Targets.FirstOrDefault(t => t.Line == line && (!column.HasValue || t.Column == 0 || t.Column == column.Value))
-			?? targetsResult.Targets.First(t => t.Line == line || t.Line == 0);
+			?? targetsResult.Targets.FirstOrDefault(t => t.Line == line)
+			?? targetsResult.Targets.FirstOrDefault(t => t.Line == 0);
+		if (target is null)
+			return new DebugSetNextStatementResult(false, null, $"The debug adapter returned no goto target at {Path.GetFileName(filePath)}:{line}.", false, false, null);
 		DapClient? client;
 		lock (_gate)
 			client = _client;
