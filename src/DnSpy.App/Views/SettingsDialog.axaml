@@ -84,9 +84,12 @@
                             </TreeView.Styles>
                             <TreeView.ItemTemplate>
                                 <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:SettingsCategoryNode">
-                                    <vm:SettingsHighlightTextBlock FullText="{Binding Title}"
-                                                                   Query="{Binding SearchQuery}"
-                                                                   IsMatched="{Binding IsSearchMatch}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Image Source="{Binding Icon}" Width="14" Height="14" VerticalAlignment="Center" />
+                                        <vm:SettingsHighlightTextBlock FullText="{Binding Title}"
+                                                                       Query="{Binding SearchQuery}"
+                                                                       IsMatched="{Binding IsSearchMatch}" />
+                                    </StackPanel>
                                 </TreeDataTemplate>
                             </TreeView.ItemTemplate>
                         </TreeView>

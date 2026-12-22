@@ -173,8 +173,11 @@
         <controls:HexView Grid.Row="2" x:Name="Hex"
                           IsVisible="{Binding IsHex}"
                           Document="{Binding HexDocument}"
-                          FontSize="{Binding $parent[Window].DataContext.EditorFontSize}"
-                          EditorFontFamily="{Binding $parent[Window].DataContext.EditorFontFamily}">
+                          FontSize="{Binding $parent[Window].DataContext.HexFontSize}"
+                          EditorFontFamily="{Binding $parent[Window].DataContext.HexFontFamily}"
+                          BytesPerRow="{Binding $parent[Window].DataContext.HexBytesPerRow}"
+                          ShowAscii="{Binding $parent[Window].DataContext.HexShowAscii}"
+                          LowerCaseHex="{Binding $parent[Window].DataContext.HexLowerCaseHex}">
             <controls:HexView.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Go to Offset…" InputGesture="Ctrl+G" Click="HexGoToOffset_Click" />

@@ -92,36 +92,11 @@ public sealed class AutomationRunner
 
     public async Task<int> RunDirectAsync(AppOptions options)
     {
-        var commands = new List<string>();
-        if (options.Theme is not null)
-            commands.Add($"theme {options.Theme}");
-        if (options.Language is not null)
-            commands.Add($"language {options.Language}");
-        foreach (var file in options.Files)
-            commands.Add($"open {Quote(file)}");
-        if (options.MetadataAssembly is not null)
-            commands.Add(options.MetadataAssembly.Length == 0 ? "metadata" : $"metadata {Quote(options.MetadataAssembly)}");
-        if (options.ModuleAssembly is not null)
-            commands.Add(options.ModuleAssembly.Length == 0 ? "module" : $"module {Quote(options.ModuleAssembly)}");
-        if (options.Select is not null)
-            commands.Add($"select {Quote(options.Select)}");
-        if (options.Analyze is not null)
-            commands.Add(options.Analyze.Length == 0 ? "analyze" : $"analyze {Quote(options.Analyze)}");
-        if (options.Search is not null)
-            commands.Add($"search {Quote(options.Search)}");
-        if (options.Find is not null)
-            commands.Add($"find {Quote(options.Find)}");
-        if (options.ExportDirectory is not null)
-            commands.Add($"export {Quote(options.ExportDirectory)}");
-        if (options.ScreenshotPath is not null)
-            commands.Add($"screenshot {Quote(options.ScreenshotPath)}");
-
-        if (commands.Count == 0)
-            return 0;
-
         try
         {
-            await RunCommandsAsync(commands, "direct");
+            await _vm.ApplyCommandLineOptionsAsync(options);
+            if (options.ScreenshotPath is not null)
+                await CaptureScreenshotAsync(options.ScreenshotPath);
         }
         catch (Exception ex)
         {

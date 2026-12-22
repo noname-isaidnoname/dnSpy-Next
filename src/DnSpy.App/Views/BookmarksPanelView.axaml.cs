@@ -51,10 +51,51 @@ public partial class BookmarksPanelView : UserControl
 
     public bool RemoveSelectedBookmark()
     {
-        if (Vm?.Bookmarks.SelectedItem is not { } entry)
+        var bookmarks = Vm?.Bookmarks;
+        if (bookmarks is null)
             return false;
-        return Vm.Bookmarks.Remove(entry);
+        if (bookmarks.SelectedItems.Count > 1)
+        {
+            foreach (var entry in bookmarks.SelectedItems.ToList())
+                bookmarks.Remove(entry);
+            return true;
+        }
+        if (bookmarks.SelectedItem is not { } single)
+            return false;
+        return bookmarks.Remove(single);
     }
+
+    public void SortByColumn(string column) => Vm?.Bookmarks.SortBy(column);
+
+    public async Task ShowSearchHelpAsync()
+    {
+        if (Vm is null)
+            return;
+        await Vm.Dialogs.ShowMessageAsync("Bookmark Search Help", Vm.Bookmarks.FilterHelpText);
+    }
+
+    public IReadOnlyList<BookmarkEntry> GetSelectedBookmarks()
+    {
+        if (Vm is null)
+            return Array.Empty<BookmarkEntry>();
+        if (Vm.Bookmarks.SelectedItems.Count > 0)
+            return Vm.Bookmarks.SelectedItems.ToList();
+        return Vm.Bookmarks.SelectedItem is { } single ? new[] { single } : Array.Empty<BookmarkEntry>();
+    }
+
+    private void BookmarkList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (Vm is null || BookmarkList is null)
+            return;
+        var selected = BookmarkList.SelectedItems?.OfType<BookmarkEntry>().ToList() ?? new List<BookmarkEntry>();
+        Vm.Bookmarks.SetFilteredSelection(selected);
+    }
+
+    private void SortName_Click(object? sender, RoutedEventArgs e) => SortByColumn("Name");
+    private void SortLabels_Click(object? sender, RoutedEventArgs e) => SortByColumn("Labels");
+    private void SortLocation_Click(object? sender, RoutedEventArgs e) => SortByColumn("Location");
+    private void SortModule_Click(object? sender, RoutedEventArgs e) => SortByColumn("Module");
+    private async void SearchHelp_Click(object? sender, RoutedEventArgs e) => await ShowSearchHelpAsync();
 
     private static BookmarkEntry? EntryFromSource(object? source)
     {
@@ -132,6 +173,18 @@ public partial class BookmarksPanelView : UserControl
         var menu = new ContextMenu();
         menu.Items.Add(Item("Go To", entry.GoToCommand));
         menu.Items.Add(Item(entry.Enabled ? "Disable" : "Enable", entry.ToggleEnabledCommand));
+        if (Vm is not null)
+        {
+            menu.Items.Add(Item("Remove Selected Bookmark(s)", Vm.RemoveSelectedBookmarksCommand));
+            menu.Items.Add(Item("Copy Formatted", Vm.CopyFormattedBookmarksCommand));
+            menu.Items.Add(Item("Export Selected/Matching…", Vm.ExportBookmarksCommand));
+            menu.Items.Add(Item("Import Bookmarks…", Vm.ImportBookmarksCommand));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Item("Remove Matching Bookmarks", Vm.RemoveMatchingBookmarksCommand));
+            menu.Items.Add(Item("Toggle Matching Bookmarks", Vm.ToggleMatchingBookmarksCommand));
+            menu.Items.Add(Item("Enable All Bookmarks", Vm.EnableAllBookmarksCommand));
+            menu.Items.Add(Item("Disable All Bookmarks", Vm.DisableAllBookmarksCommand));
+        }
         menu.Items.Add(new Separator());
         menu.Items.Add(Item("Remove Bookmark", entry.RemoveCommand));
         return menu;

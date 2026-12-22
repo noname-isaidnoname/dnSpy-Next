@@ -64,12 +64,12 @@
                                 <TextBlock Grid.Column="0" Text="{Binding LineNumber}" Classes="repl-line-number"
                                            IsVisible="{Binding $parent[ItemsControl].DataContext.ReplLineNumbers}"
                                            FontFamily="{Binding $parent[ItemsControl].DataContext.ReplFontFamilyValue}"
-                                           FontSize="{Binding $parent[ItemsControl].DataContext.ReplFontSize}"
+                                           FontSize="{Binding $parent[ItemsControl].DataContext.ReplEffectiveFontSize}"
                                            TextAlignment="Right" MinWidth="26" />
                                 <SelectableTextBlock Grid.Column="1" Text="{Binding Text}" Classes="repl-line"
                                                      Classes.error="{Binding IsError}" Classes.input="{Binding IsInput}"
                                                      FontFamily="{Binding $parent[ItemsControl].DataContext.ReplFontFamilyValue}"
-                                                     FontSize="{Binding $parent[ItemsControl].DataContext.ReplFontSize}"
+                                                     FontSize="{Binding $parent[ItemsControl].DataContext.ReplEffectiveFontSize}"
                                                      TextWrapping="{Binding $parent[ItemsControl].DataContext.ReplTextWrapping}" />
                             </Grid>
                         </DataTemplate>
@@ -83,12 +83,14 @@
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" MinHeight="92" MaxHeight="190">
             <controls:ReplEditorView x:Name="ReplInput"
                                      Text="{Binding ScriptCode, Mode=TwoWay}"
-                                     FontSize="{Binding ReplFontSize}"
+                                     FontSize="{Binding ReplEffectiveFontSize}"
                                      EditorFontFamily="{Binding ReplFontFamily}"
                                      ShowLineNumbers="{Binding ReplLineNumbers}"
                                      WordWrap="{Binding ReplWordWrap}"
                                      HighlightCurrentLine="{Binding ReplHighlightCurrentLine}"
-                                     TabSize="{Binding ReplTabSize}" />
+                                     TabSize="{Binding ReplTabSize}"
+                                     IndentationSize="{Binding ReplIndentationSize}"
+                                     ConvertTabsToSpaces="{Binding ReplConvertTabsToSpaces}" />
         </Border>
     </Grid>
 </UserControl>

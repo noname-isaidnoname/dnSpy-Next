@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Text;
+using Avalonia.Threading;
 using DnSpy.App.ViewModels;
 using DnSpy.Extensions;
 
@@ -23,21 +24,28 @@ public sealed class ExtensionHost : IExtensionHost
 
     private readonly Action<string, OutputLevel> _log;
     private readonly List<ExtensionFeature> _features = new();
+    private readonly List<string> _loadErrors = new();
+    private readonly List<string> _extraDirectories = new();
+    private MainWindowViewModel? _owner;
 
-    public ExtensionHost(Action<string, OutputLevel> log)
+    public ExtensionHost(Action<string, OutputLevel> log, string? profileDirectory = null)
     {
         _log = log;
+        ProfileDirectory = profileDirectory;
     }
 
+    /// <summary>Called by the main view model once constructed so extension host callbacks reach the workspace.</summary>
+    public void AttachOwner(MainWindowViewModel owner) => _owner = owner;
+
     public string AppVersion => "1.0.0";
+    public string? ProfileDirectory { get; }
     public ExtensionRegistry Registry { get; } = new();
     public ObservableCollection<ExtensionInfo> Extensions { get; } = new();
     public IReadOnlyList<ExtensionFeature> Features => _features;
+    public IReadOnlyList<string> LoadErrors => _loadErrors;
+    public List<IAppSettingsPageProvider> SettingsPages { get; } = new();
 
-    public void RegisterFeature(ExtensionFeature feature)
-    {
-        _features.Add(feature);
-    }
+    public void RegisterFeature(ExtensionFeature feature) => _features.Add(feature);
 
     public void Log(string message, ExtensionLogLevel level = ExtensionLogLevel.Info)
     {
@@ -49,6 +57,12 @@ public sealed class ExtensionHost : IExtensionHost
             _ => OutputLevel.Info,
         };
         _log(message, outputLevel);
+    }
+
+    public void RegisterSettingsPage(IAppSettingsPageProvider page)
+    {
+        if (page is not null && !SettingsPages.Contains(page))
+            SettingsPages.Add(page);
     }
 
     /// <summary>Loads built-in extension assemblies, scans for other extensions and initializes them.</summary>
@@ -65,7 +79,9 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                Log($"Extension assembly '{name}' is not available: {ex.Message}", ExtensionLogLevel.Warning);
+                var message = $"Extension assembly '{name}' is not available: {ex.Message}";
+                _loadErrors.Add(message);
+                Log(message, ExtensionLogLevel.Warning);
             }
         }
 
@@ -82,15 +98,44 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                Log($"Could not load extension '{Path.GetFileName(file)}': {ex.Message}", ExtensionLogLevel.Warning);
+                var message = $"Could not load extension '{Path.GetFileName(file)}': {ex.Message}";
+                _loadErrors.Add(message);
+                Log(message, ExtensionLogLevel.Warning);
             }
         }
 
         var externalDirectory = Path.Combine(baseDir, "extensions");
         Registry.Discover(this, assemblies, externalDirectory);
+        foreach (var extra in _extraDirectories)
+        {
+            try
+            {
+                if (!Directory.Exists(extra))
+                {
+                    var message = $"Extra extension directory not found: {extra}";
+                    _loadErrors.Add(message);
+                    Log(message, ExtensionLogLevel.Warning);
+                    continue;
+                }
+                var already = assemblies.ToList();
+                Registry.Discover(this, already, extra);
+            }
+            catch (Exception ex)
+            {
+                var message = $"Failed to scan extension directory '{extra}': {ex.Message}";
+                _loadErrors.Add(message);
+                Log(message, ExtensionLogLevel.Warning);
+            }
+        }
         Extensions.Clear();
         foreach (var info in Registry.Extensions.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
             Extensions.Add(info);
+    }
+
+    public void AddExtraDirectory(string directory)
+    {
+        if (!string.IsNullOrWhiteSpace(directory))
+            _extraDirectories.Add(directory);
     }
 
     public T? Get<T>() where T : class, IDnSpyExtension => Registry.Get<T>();

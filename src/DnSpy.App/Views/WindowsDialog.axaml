@@ -20,6 +20,7 @@
                     </Grid>
                 </Border>
                 <ListBox Grid.Row="1" x:Name="WindowsList" ItemsSource="{Binding Entries}"
+                         SelectionMode="Multiple"
                          SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
                          Background="Transparent" BorderThickness="0" Padding="0"
                          SelectionChanged="WindowsList_SelectionChanged"

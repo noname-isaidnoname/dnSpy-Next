@@ -161,6 +161,8 @@ public sealed class DecompilerPreferences
     public bool ILSortMembers { get; set; }
     public bool ILShowLineNumbersAndFilenames { get; set; } = true;
     public bool ILHexadecimalNumbers { get; set; }
+    /// <summary>Show decompiler-generated IL comments (token/RVA/XML docs/opcode comments).</summary>
+    public bool ILShowILComments { get; set; } = true;
 }
 
 /// <summary>Produces C# or IL for any entity in a <see cref="LoadedAssembly"/>.</summary>
@@ -334,8 +336,8 @@ public sealed class DecompilerService
             {
                 text = DecompileILAssembly(assembly, cancellationToken);
                 using var peFile = CreatePEImage(assembly);
-                var xmlDocs = Preferences.ILShowXmlDocumentation ? CreateILXmlDocLookup(peFile) : null;
-                if (Preferences.ILShowTokenAndRvaComments || xmlDocs is not null)
+                var xmlDocs = Preferences.ILShowILComments && Preferences.ILShowXmlDocumentation ? CreateILXmlDocLookup(peFile) : null;
+                if (Preferences.ILShowILComments && (Preferences.ILShowTokenAndRvaComments || xmlDocs is not null))
                 {
                     text = DecompilerTokenComments.InjectIL(
                         text,
@@ -654,7 +656,7 @@ public sealed class DecompilerService
     {
         if (preferences.ILHexadecimalNumbers)
             text = ApplyILHexNumbers(text);
-        if (preferences.ILShowOpCodeComments)
+        if (preferences.ILShowILComments && preferences.ILShowOpCodeComments)
             text = AppendILOpCodeComments(text);
         return text;
     }
@@ -984,8 +986,8 @@ public sealed class DecompilerService
         }
         var text = NormalizeLineEndings(output.ToString());
         IReadOnlyDictionary<int, int>? tokenLines = null;
-        var xmlDocs = Preferences.ILShowXmlDocumentation ? CreateILXmlDocLookup(peFile) : null;
-        if (Preferences.ILShowTokenAndRvaComments || xmlDocs is not null)
+        var xmlDocs = Preferences.ILShowILComments && Preferences.ILShowXmlDocumentation ? CreateILXmlDocLookup(peFile) : null;
+        if (Preferences.ILShowILComments && (Preferences.ILShowTokenAndRvaComments || xmlDocs is not null))
         {
             IMDTokenProvider? fallback = null;
             try { fallback = assembly.Module.ResolveToken(token); } catch { }

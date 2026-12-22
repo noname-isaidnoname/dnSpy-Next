@@ -1554,6 +1554,8 @@ public sealed class CodeView : UserControl
 		base.OnAttachedToVisualTree(e);
 		ThemeManager.Changed -= OnThemeChanged;
 		ThemeManager.Changed += OnThemeChanged;
+		DnSpy.App.Services.BackgroundImageService.Changed -= OnBackgroundImageChanged;
+		DnSpy.App.Services.BackgroundImageService.Changed += OnBackgroundImageChanged;
 		ApplyTheme();
 		SyncViewportConstraints();
 	}
@@ -1572,6 +1574,14 @@ public sealed class CodeView : UserControl
 		if (_glyphTooltipPopup is { IsOpen: true })
 			_glyphTooltipPopup.IsOpen = false;
 		base.OnDetachedFromVisualTree(e);
+	}
+
+	private void OnBackgroundImageChanged(object? sender, EventArgs e)
+	{
+		if (Dispatcher.UIThread.CheckAccess())
+			_surface?.InvalidateVisual();
+		else
+			Dispatcher.UIThread.Post(() => _surface?.InvalidateVisual());
 	}
 
 	private void OnThemeChanged(object? sender, EventArgs e)
@@ -4176,6 +4186,7 @@ public sealed class CodeView : UserControl
 			return;
 
 		context.FillRectangle(_codeBgBrush, new Rect(0, 0, bw, bh));
+		try { DnSpy.App.Services.BackgroundImageService.Draw(context, new Rect(0, 0, bw, bh)); } catch { }
 
 		var doc = Document;
 		var lines = doc?.Lines;

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -11,6 +12,8 @@ namespace DnSpy.App.Views;
 /// <summary>Rich About dialog: version/build info, loaded extensions and CREDITS.md contents.</summary>
 public partial class AboutDialog : Window
 {
+	private MainWindowViewModel? _main;
+
 	public AboutDialog()
 	{
 		InitializeComponent();
@@ -19,6 +22,7 @@ public partial class AboutDialog : Window
 	public AboutDialog(MainWindowViewModel main) : this()
 	{
 		ArgumentNullException.ThrowIfNull(main);
+		_main = main;
 		RuntimeText.Text = $".NET {Environment.Version} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
 		DecompilerText.Text = DecompilerService.Version;
 		ProfileText.Text = main.SettingsService.ProfileDirectory;
@@ -30,22 +34,104 @@ public partial class AboutDialog : Window
 
 	private void BuildLoadedFiles(MainWindowViewModel main)
 	{
-		LoadedFilesPanel.Children.Add(FileCard("dnSpy Next", "1.0.0", "Native cross-platform .NET assembly explorer, decompiler and debugger."));
+		LoadedFilesPanel.Children.Add(FileCard("dnSpy Next", "1.0.0 · " + typeof(AboutDialog).Assembly.Location,
+			"Native cross-platform .NET assembly explorer, decompiler and debugger.", "dnSpy Next"));
 		foreach (var extension in main.Extensions.Extensions.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
 		{
 			var description = extension.Description ?? "";
 			if (description.Length > 128)
 				description = description[..127] + "…";
-			LoadedFilesPanel.Children.Add(FileCard(extension.Name, extension.Version, description));
+			string path = "";
+			try
+			{
+				var assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a =>
+					string.Equals(a.GetName().Name, extension.AssemblyName, StringComparison.OrdinalIgnoreCase));
+				path = assembly?.Location ?? "";
+				if (string.IsNullOrEmpty(path) && !string.IsNullOrWhiteSpace(extension.AssemblyName))
+				{
+					var candidate = Path.Combine(AppContext.BaseDirectory, extension.AssemblyName + ".dll");
+					if (File.Exists(candidate))
+						path = candidate;
+				}
+			}
+			catch { }
+			var details = string.IsNullOrWhiteSpace(path) ? extension.AssemblyName : $"{extension.AssemblyName} · {path}";
+			LoadedFilesPanel.Children.Add(FileCard(extension.Name, $"{extension.Version} · {details}", description, extension.Id));
 		}
 	}
 
-	private static Control FileCard(string name, string version, string description)
+	public string BuildInfoText()
+	{
+		var sb = new System.Text.StringBuilder();
+		sb.AppendLine("dnSpy Next 1.0.0");
+		sb.AppendLine(RuntimeText.Text ?? "");
+		sb.AppendLine(DecompilerText.Text ?? "");
+		sb.AppendLine("Profile: " + (ProfileText.Text ?? ""));
+		foreach (var child in LoadedFilesPanel.Children)
+		{
+			if (child is StackPanel panel)
+			{
+				foreach (var tb in panel.Children.OfType<TextBlock>())
+					sb.AppendLine(tb.Text);
+			}
+		}
+		sb.AppendLine();
+		sb.AppendLine("https://github.com/dnSpyEx/dnSpy");
+		return sb.ToString();
+	}
+
+	private async void CheckUpdates_Click(object? sender, RoutedEventArgs e)
+	{
+		if (_main is null)
+			return;
+		UpdateStatusText.Text = "Checking for updates…";
+		CheckUpdatesButton.IsEnabled = false;
+		try
+		{
+			var result = await new UpdateService().CheckForUpdatesAsync();
+			if (!result.Success)
+			{
+				UpdateStatusText.Text = $"Update check failed: {result.Error}";
+				return;
+			}
+			var info = result.Info!;
+			if (!result.IsNewer)
+			{
+				UpdateStatusText.Text = $"Running the latest version (v{UpdateService.CurrentVersion}).";
+				return;
+			}
+			UpdateStatusText.Text = $"New version v{info.Version} available.";
+			await _main.Dialogs.ShowMessageAsync("Update Available",
+				$"A newer version v{info.Version} is available.\n{info.HtmlUrl}");
+		}
+		finally
+		{
+			CheckUpdatesButton.IsEnabled = true;
+		}
+	}
+
+	private async void CopyInfo_Click(object? sender, RoutedEventArgs e)
+	{
+		var text = BuildInfoText();
+		UpdateStatusText.Text = "Copied version and extension info.";
+		try
+		{
+			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+			if (clipboard is not null)
+				await clipboard.SetTextAsync(text);
+		}
+		catch
+		{
+			// clipboard is best effort
+		}
+	}
+
+	private static Control FileCard(string name, string version, string description, string? id = null)
 	{
 		var panel = new StackPanel { Spacing = 1 };
 		panel.Children.Add(new TextBlock
 		{
-			Text = $"{name} ({version})",
+			Text = $"{name} ({version})" + (string.IsNullOrWhiteSpace(id) ? "" : $"  [{id}]"),
 			FontWeight = FontWeight.SemiBold,
 			FontSize = 12.5,
 		});

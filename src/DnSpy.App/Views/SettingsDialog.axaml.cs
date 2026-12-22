@@ -1,15 +1,22 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
+using DnSpy.Extensions;
 
 namespace DnSpy.App.Views;
 
@@ -54,7 +61,22 @@ public partial class SettingsDialog : Window
         ["debugger.general"] = "debugger netcoredbg stop entry log session output hexadecimal digit separators syntax highlight full strings locals anti debug IsDebuggerPresent CheckRemoteDebuggerPresent NtRaiseHardError CloseHandle property evaluation function calls string conversion step over properties operators ignore break instructions process memory break all async focus foreground console output MDA Just My Code system modules primary module raw structure unhandled exceptions JIT optimization hide compiler generated respect hide member attributes deprecated sort parameters locals group variables return values highlight changed public members",
         ["baml.general"] = "baml xaml wpf decompiler resources auto decompile one attribute per line use tabs disassemble errors comments",
         ["repl.general"] = "repl c# interactive scripting font family size word wrap line numbers highlight current line tab size",
-        ["bookmarks.general"] = "bookmarks bookmark syntax highlight colorize names labels markers tool window",
+        ["bookmarks.general"] = "bookmarks bookmark syntax highlight colorize names labels markers tool window show tokens module names parameter types names declaring return namespaces intrinsic keywords",
+        ["hexeditor.default"] = "hex editor bytes per row ascii lowercase hexadecimal font family size default",
+        ["hexeditor.memory"] = "hex editor debugger memory bytes per row ascii lowercase font",
+        ["backgroundimage.general"] = "background image path opacity stretch uniform fill none text viewer",
+        ["disassembler.general"] = "disassembler x86 masm nasm gas syntax style display options",
+        ["codeeditor.csharp.general"] = "code editor csharp general line numbers word wrap highlight current line hyperlinks",
+        ["codeeditor.csharp.scrollbars"] = "code editor csharp scroll bars scrollbars",
+        ["codeeditor.csharp.tabs"] = "code editor csharp tabs tab size indentation convert spaces",
+        ["codeeditor.csharp.advanced"] = "code editor csharp advanced show spaces tabs end of line eol scroll below document",
+        ["codeeditor.visualbasic.general"] = "code editor visual basic vb general",
+        ["codeeditor.visualbasic.scrollbars"] = "code editor visual basic vb scroll bars",
+        ["codeeditor.visualbasic.tabs"] = "code editor visual basic vb tabs",
+        ["codeeditor.visualbasic.advanced"] = "code editor visual basic vb advanced",
+        ["textviewer.scrollbars"] = "text viewer scroll bars scrollbars",
+        ["repl.csharp"] = "repl csharp interactive font family size word wrap line numbers highlight current line tab size indentation convert spaces mouse wheel zoom",
+        ["repl.visualbasic"] = "repl visual basic vb interactive",
         ["extensions"] = "extensions loaded plugins features",
         ["about"] = "about version runtime framework decompiler metadata profile gpl license",
     };
@@ -75,13 +97,26 @@ public partial class SettingsDialog : Window
     private readonly List<string> _pageKeys = new();
     private readonly Dictionary<string, Control> _pageControls = new();
     private readonly Dictionary<string, SettingsCategoryNode> _nodesByKey = new();
+    private readonly List<ExtensionPageBinding> _extensionPageBindings = new();
+    private readonly Dictionary<TextBlock, string> _highlightedPageTextBlocks = new();
+    private ComboBox? _systemFontCombo;
+    private CheckBox? _monospacedOnlyCheck;
+    private bool _updatingSystemFonts;
+
+    private sealed class ExtensionPageBinding
+    {
+        public required IAppSettingsPageProvider Provider { get; init; }
+        public object? View { get; init; }
+    }
 
     public SettingsDialog()
     {
         InitializeComponent();
+        ApplyLocalization();
         InitializeCombos();
         BuildCategoryTree();
         BuildSearchIndex();
+        RefreshSystemFonts();
         DataContext = _working;
         ShowPage("environment.general");
         AddHandler(KeyDownEvent, OnDialogKeyDown, RoutingStrategies.Tunnel);
@@ -103,6 +138,7 @@ public partial class SettingsDialog : Window
         _working = _original.Clone();
         DecompilerLayoutSettingsSync.Apply(_working, vm.Workspace.Decompiler.Preferences);
         AttachWorking();
+        AddExtensionSettingsPages(vm);
 
         ExtensionsList.ItemsSource = vm.Extensions.Extensions;
         ExtensionsSummaryText.Text = $"{vm.Extensions.Extensions.Count} extension(s) loaded from the built-in extension assemblies and the extensions folder.";
@@ -118,6 +154,24 @@ public partial class SettingsDialog : Window
             SelectCategoryByKey(initialPage);
         else
             SelectCategoryByKey("environment.general");
+    }
+
+    private void ApplyLocalization()
+    {
+        try
+        {
+            Title = CultureService.GetString("OptionsTitle", "Options");
+            if (SaveButton is not null)
+                SaveButton.Content = CultureService.GetString("Button_OK", "OK").Replace("_", "");
+            if (CancelButton is not null)
+                CancelButton.Content = CultureService.GetString("Button_Cancel", "Cancel").Replace("_", "");
+            if (SearchBox is not null)
+                SearchBox.PlaceholderText = CultureService.GetString("Options_Search", SearchBox.PlaceholderText ?? "Search options (Ctrl+F)");
+        }
+        catch
+        {
+            // Localization labels use English fallbacks.
+        }
     }
 
     /// <summary>The mutable working copy bound to the dialog controls.</summary>
@@ -136,6 +190,138 @@ public partial class SettingsDialog : Window
     public string SearchQuery => SearchBox.Text ?? "";
 
     public bool IsSearchEmptyStateVisible => SearchEmptyState.IsVisible;
+
+    /// <summary>Returns the indexed search text for a page (key, title, keywords, control labels).</summary>
+    public string GetSearchStrings(string pageKey)
+    {
+        if (string.IsNullOrWhiteSpace(pageKey))
+            return "";
+        return _pageSearchText.TryGetValue(pageKey, out var text) ? text : "";
+    }
+
+    /// <summary>Search strings for every page key.</summary>
+    public IReadOnlyDictionary<string, string> GetAllSearchStrings() => _pageSearchText;
+
+    private void AddExtensionSettingsPages(MainWindowViewModel vm)
+    {
+        if (vm.Extensions.SettingsPages.Count == 0)
+            return;
+        var host = PageEnvironmentGeneral.Parent as Grid;
+        var extensionsNode = _nodesByKey.TryGetValue("extensions", out var existingNode) ? existingNode : null;
+        foreach (var provider in vm.Extensions.SettingsPages)
+        {
+            try
+            {
+                provider.Load();
+                var view = provider.CreateView();
+                var key = "extension." + new string(provider.Id.Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : '.').ToArray()).Trim('.');
+                if (string.IsNullOrWhiteSpace(key) || key == "extension." || _pageControls.ContainsKey(key))
+                    key = "extension.page." + (_pageKeys.Count + 1);
+                var control = BuildExtensionPageControl(provider, view);
+                control.IsVisible = false;
+                host?.Children.Add(control);
+                var node = new SettingsCategoryNode { Title = provider.Title, PageKey = key, IconHint = "AddReference" };
+                extensionsNode?.Children.Add(node);
+                if (extensionsNode is null)
+                {
+                    var group = new SettingsCategoryNode { Title = string.IsNullOrWhiteSpace(provider.Category) ? "Extensions" : provider.Category, IconHint = "AddReference" };
+                    group.Children.Add(node);
+                    _categoryRoots.Add(group);
+                }
+                _nodesByKey[key] = node;
+                _pageKeys.Add(key);
+                _pageControls[key] = control;
+                _extensionPageBindings.Add(new ExtensionPageBinding { Provider = provider, View = view });
+            }
+            catch (Exception ex)
+            {
+                _vm?.Output.Add($"Settings page '{provider.Title}' failed to load: {ex.Message}", OutputLevel.Warning, "Extensions");
+            }
+        }
+        if (_extensionPageBindings.Count > 0)
+        {
+            BuildSearchIndex();
+            _filteredPageKeys.Clear();
+            _filteredPageKeys.AddRange(_pageKeys);
+            CategoryTree.ItemsSource = null;
+            CategoryTree.ItemsSource = _categoryRoots;
+        }
+    }
+
+    private Control BuildExtensionPageControl(IAppSettingsPageProvider provider, object? view)
+    {
+        if (view is Control existing)
+            return existing;
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = provider.Title, FontSize = 20, FontWeight = FontWeight.SemiBold });
+        var description = string.IsNullOrWhiteSpace(provider.Description)
+            ? "Settings contributed by an extension."
+            : provider.Description;
+        panel.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        if (view is not null)
+        {
+            foreach (var property in view.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (!property.CanRead || !property.CanWrite || property.GetIndexParameters().Length > 0)
+                    continue;
+                if (property.DeclaringType == typeof(object))
+                    continue;
+                var type = property.PropertyType;
+                var label = new TextBlock { Text = property.Name, Width = 190, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 };
+                Control editor;
+                if (type == typeof(bool))
+                {
+                    var cb = new CheckBox { MinHeight = 24 };
+                    cb.Bind(ToggleButton.IsCheckedProperty, new Binding(property.Name) { Source = view, Mode = BindingMode.TwoWay });
+                    editor = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                    ((StackPanel)editor).Children.Add(label);
+                    ((StackPanel)editor).Children.Add(cb);
+                }
+                else if (type == typeof(string))
+                {
+                    var tb = new TextBox { Width = 360, MinHeight = 28 };
+                    tb.Bind(TextBox.TextProperty, new Binding(property.Name) { Source = view, Mode = BindingMode.TwoWay });
+                    var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                    row.Children.Add(label);
+                    row.Children.Add(tb);
+                    editor = row;
+                }
+                else if (type == typeof(int) || type == typeof(long) || type == typeof(double) || type == typeof(float) || type == typeof(decimal))
+                {
+                    var num = new NumericUpDown { Width = 140, Minimum = -1000000, Maximum = 1000000, Increment = 1, FormatString = type == typeof(int) || type == typeof(long) ? "0" : "0.##" };
+                    num.Bind(NumericUpDown.ValueProperty, new Binding(property.Name) { Source = view, Mode = BindingMode.TwoWay });
+                    var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                    row.Children.Add(label);
+                    row.Children.Add(num);
+                    editor = row;
+                }
+                else if (type.IsEnum)
+                {
+                    var names = Enum.GetNames(type);
+                    var combo = new ComboBox { Width = 220, ItemsSource = names };
+                    combo.SelectedIndex = Math.Max(0, Array.IndexOf(names, property.GetValue(view)?.ToString()));
+                    var capturedProperty = property;
+                    combo.SelectionChanged += (_, _) =>
+                    {
+                        if (combo.SelectedIndex >= 0 && combo.SelectedIndex < names.Length)
+                        {
+                            try { capturedProperty.SetValue(view, Enum.Parse(type, names[combo.SelectedIndex])); } catch { }
+                        }
+                    };
+                    var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                    row.Children.Add(label);
+                    row.Children.Add(combo);
+                    editor = row;
+                }
+                else
+                {
+                    continue;
+                }
+                panel.Children.Add(editor);
+            }
+        }
+        return WrapPage(panel);
+    }
 
     /// <summary>Sets the Options search query and filters/highlights the category tree.</summary>
     public void SetSearchQuery(string? query)
@@ -166,7 +352,7 @@ public partial class SettingsDialog : Window
 
     private void InitializeCombos()
     {
-        foreach (var theme in ThemeManager.All)
+        foreach (var theme in ThemeManager.AllSelectableThemes)
             ThemeCombo.Items.Add(theme.DisplayName);
         foreach (var preset in FontFamilyPresets)
         {
@@ -186,7 +372,7 @@ public partial class SettingsDialog : Window
     {
         void RegisterPage(SettingsCategoryNode parent, string title, string key, Control control)
         {
-            var node = new SettingsCategoryNode { Title = title, PageKey = key };
+            var node = new SettingsCategoryNode { Title = title, PageKey = key, IconHint = IconForPageKey(key, title) };
             parent.Children.Add(node);
             _nodesByKey[key] = node;
             _pageKeys.Add(key);
@@ -195,7 +381,7 @@ public partial class SettingsDialog : Window
 
         SettingsCategoryNode Group(string title)
         {
-            var node = new SettingsCategoryNode { Title = title };
+            var node = new SettingsCategoryNode { Title = title, IconHint = IconForPageKey("", title) };
             _categoryRoots.Add(node);
             return node;
         }
@@ -240,7 +426,48 @@ public partial class SettingsDialog : Window
         var bookmarks = Group("Bookmarks");
         RegisterPage(bookmarks, "General", "bookmarks.general", PageBookmarks);
 
-        _categoryRoots.Add(new SettingsCategoryNode { Title = "Extensions", PageKey = "extensions" });
+        var hex = Group("Hex Editor");
+        RegisterPage(hex, "Default", "hexeditor.default", CreateHexEditorPage());
+        RegisterPage(hex, "Debugger Memory", "hexeditor.memory", CreateDebuggerMemoryPage());
+
+        var background = Group("Background Image");
+        RegisterPage(background, "General", "backgroundimage.general", CreateBackgroundImagePage());
+
+        var disassembler = Group("Disassembler");
+        RegisterPage(disassembler, "General", "disassembler.general",
+            CreateNotePage("Disassembler",
+                "The x86 disassembler syntax/style options (Masm/Nasm/Gas) require a live disassembly pane backed by an x86 disassembler engine. No disassembly pane is available in this build, so this page is disabled and no dead options are shown.", disabled: true));
+
+        // Per-language Code Editor pages: C# pages bind the live C#/IL editor options; VB pages
+        // document that VB source editing is unavailable instead of showing dead controls.
+        RegisterPage(editor, "C# — General", "codeeditor.csharp.general", CreateCodeEditorCSharpGeneralPage());
+        RegisterPage(editor, "C# — Scroll Bars", "codeeditor.csharp.scrollbars",
+            CreateNotePage("Code Editor — C# — Scroll Bars",
+                "AvaloniaEdit manages editor scroll bars automatically; there are no independent scroll bar visibility options for the C# code editor."));
+        RegisterPage(editor, "C# — Tabs", "codeeditor.csharp.tabs", CreateCodeEditorCSharpTabsPage());
+        RegisterPage(editor, "C# — Advanced", "codeeditor.csharp.advanced", CreateCodeEditorCSharpAdvancedPage());
+        RegisterPage(editor, "VB — General", "codeeditor.visualbasic.general",
+            CreateNotePage("Code Editor — VB — General",
+                "Visual Basic source editing is not available in this build. Visual Basic documents are decompiled as read-only text and use the Text Viewer pages (decompiler output formatting is under Decompiler > C# / IL / Visual Basic)."));
+        RegisterPage(editor, "VB — Scroll Bars", "codeeditor.visualbasic.scrollbars",
+            CreateNotePage("Code Editor — VB — Scroll Bars", "Visual Basic source editing is not available in this build."));
+        RegisterPage(editor, "VB — Tabs", "codeeditor.visualbasic.tabs",
+            CreateNotePage("Code Editor — VB — Tabs", "Visual Basic source editing is not available in this build."));
+        RegisterPage(editor, "VB — Advanced", "codeeditor.visualbasic.advanced",
+            CreateNotePage("Code Editor — VB — Advanced", "Visual Basic source editing is not available in this build."));
+
+        RegisterPage(viewer, "Scroll Bars", "textviewer.scrollbars",
+            CreateNotePage("Text Viewer — Scroll Bars",
+                "The read-only text viewer displays scroll bars automatically (horizontal scrolling is disabled while word wrap is on). Independent scroll bar visibility options are not supported by the viewer control; use Word Wrap on the General page."));
+
+        RegisterPage(repl, "C# Interactive", "repl.csharp", CreateReplCSharpPage());
+        RegisterPage(repl, "Visual Basic Interactive", "repl.visualbasic",
+            CreateNotePage("REPL — Visual Basic",
+                "Visual Basic Interactive is not available in this build; only the C# Interactive (Roslyn) scripting engine is configured on the C# Interactive page."));
+
+        ExtendExistingPages();
+
+        _categoryRoots.Add(new SettingsCategoryNode { Title = "Extensions", PageKey = "extensions", IconHint = "Extensions" });
         _nodesByKey["extensions"] = _categoryRoots[^1];
         _pageKeys.Add("extensions");
         _pageControls["extensions"] = PageExtensions;
@@ -252,6 +479,370 @@ public partial class SettingsDialog : Window
 
         CategoryTree.ItemsSource = _categoryRoots;
         _filteredPageKeys.AddRange(_pageKeys);
+    }
+
+    private static string IconForPageKey(string key, string title)
+    {
+        var k = key + " " + title;
+        if (k.Contains("hex", StringComparison.OrdinalIgnoreCase)) return "Binary";
+        if (k.Contains("background", StringComparison.OrdinalIgnoreCase)) return "TextFile";
+        if (k.Contains("disassembl", StringComparison.OrdinalIgnoreCase)) return "DisassemblyWindow";
+        if (k.Contains("font", StringComparison.OrdinalIgnoreCase)) return "TextFile";
+        if (k.Contains("output", StringComparison.OrdinalIgnoreCase)) return "Output";
+        if (k.Contains("search", StringComparison.OrdinalIgnoreCase)) return "Search";
+        if (k.Contains("bookmark", StringComparison.OrdinalIgnoreCase)) return "Bookmark";
+        if (k.Contains("debug", StringComparison.OrdinalIgnoreCase)) return "ExceptionSettings";
+        if (k.Contains("explorer", StringComparison.OrdinalIgnoreCase)) return "Assembly";
+        if (k.Contains("repl", StringComparison.OrdinalIgnoreCase) || k.Contains("interactive", StringComparison.OrdinalIgnoreCase)) return "CSInteractiveWindow";
+        if (k.Contains("compiler", StringComparison.OrdinalIgnoreCase)) return "BuildSolution";
+        if (k.Contains("decompiler", StringComparison.OrdinalIgnoreCase)) return "CSFileNode";
+        if (k.Contains("editor", StringComparison.OrdinalIgnoreCase)) return "CSFileNode";
+        if (k.Contains("viewer", StringComparison.OrdinalIgnoreCase)) return "TextFile";
+        if (k.Contains("extension", StringComparison.OrdinalIgnoreCase)) return "AddReference";
+        if (k.Contains("about", StringComparison.OrdinalIgnoreCase)) return "StatusInformation";
+        return "Settings";
+    }
+
+    private static ScrollViewer WrapPage(StackPanel content)
+    {
+        content.Spacing = 6;
+        content.MaxWidth = 700;
+        content.HorizontalAlignment = HorizontalAlignment.Left;
+        content.Margin = new Thickness(0, 0, 12, 12);
+        return new ScrollViewer
+        {
+            Content = content,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        };
+    }
+
+    private static CheckBox BoundCheckBox(string content, string property, string? tooltip = null)
+    {
+        var cb = new CheckBox { Content = content, MinHeight = 24 };
+        if (tooltip is not null)
+            ToolTip.SetTip(cb, tooltip);
+        cb.Bind(ToggleButton.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay });
+        return cb;
+    }
+
+    private static TextBox BoundTextBox(string property, string? placeholder = null, double width = 420)
+    {
+        var box = new TextBox { Width = width, PlaceholderText = placeholder ?? "", MinHeight = 28 };
+        box.Bind(TextBox.TextProperty, new Binding(property) { Mode = BindingMode.TwoWay });
+        return box;
+    }
+
+    private static ComboBox BoundCombo(string property, params string[] items)
+    {
+        var combo = new ComboBox { Width = 220, ItemsSource = items };
+        combo.Bind(ComboBox.SelectedIndexProperty, new Binding(property) { Mode = BindingMode.TwoWay });
+        return combo;
+    }
+
+    private static NumericUpDown BoundNumber(string property, decimal min, decimal max, decimal increment, string format = "0.##", double width = 130)
+    {
+        var num = new NumericUpDown { Width = width, Minimum = min, Maximum = max, Increment = increment, FormatString = format };
+        num.Bind(NumericUpDown.ValueProperty, new Binding(property) { Mode = BindingMode.TwoWay });
+        return num;
+    }
+
+    private static StackPanel Row(string label, params Control[] controls)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        row.Children.Add(new TextBlock { Text = label, Width = 190, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 });
+        foreach (var control in controls)
+            row.Children.Add(control);
+        return row;
+    }
+
+    private static Control CreateNotePage(string title, string note, bool disabled = false)
+    {
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(new TextBlock { Text = title, FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new Border
+        {
+            Background = new SolidColorBrush(ThemeManager.Current.CardBackground),
+            BorderBrush = new SolidColorBrush(ThemeManager.Current.Border),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(14, 10),
+            Child = new TextBlock
+            {
+                Text = note,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary),
+                FontSize = 12,
+                MaxWidth = 640,
+            },
+        });
+        if (disabled)
+            panel.IsEnabled = false;
+        return WrapPage(panel);
+    }
+
+    private Control CreateHexEditorPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = "Hex Editor", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = "Display defaults for the Hex Editor (File ▸ Open Hex Editor and the explorer Open Hex Editor action).", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(new TextBlock { Text = "Bytes per row", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(BoundCombo(nameof(AppSettings.HexBytesPerRowIndex), "8 bytes", "16 bytes", "32 bytes"));
+        panel.Children.Add(BoundCheckBox("Show ASCII column", nameof(AppSettings.HexShowAscii)));
+        panel.Children.Add(BoundCheckBox("Use lower-case hexadecimal digits", nameof(AppSettings.HexLowerCaseHex)));
+        panel.Children.Add(new TextBlock { Text = "Font", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        var fontRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var fontBox = BoundTextBox(nameof(AppSettings.HexFontFamily), "Font family list", 380);
+        var pick = new Button { Content = "Pick Font…", Classes = { "secondary" } };
+        pick.Click += async (_, _) => await PickFontIntoAsync(fontBox, family => ((AppSettings)DataContext!).HexFontFamily = family);
+        fontRow.Children.Add(fontBox);
+        fontRow.Children.Add(pick);
+        panel.Children.Add(fontRow);
+        panel.Children.Add(Row("Font size", BoundNumber(nameof(AppSettings.HexFontSize), 1, 200, 0.5m, "0.##")));
+        panel.Children.Add(new TextBlock { Text = "Hex Editor background images are not rendered by the hex viewer; the Background Image page applies to the read-only text viewer.", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
+        return WrapPage(panel);
+    }
+
+    private Control CreateDebuggerMemoryPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = "Debugger Memory", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = "Display defaults for the Debugger Memory window. These options are persisted with the debugger settings model; the netcoredbg DAP engine on Linux does not expose readMemory so no live memory pane is shown in this build.", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(new TextBlock { Text = "Bytes per row", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(BoundCombo(nameof(AppSettings.DebuggerMemoryBytesPerRowIndex), "8 bytes", "16 bytes", "32 bytes"));
+        panel.Children.Add(BoundCheckBox("Show ASCII column", nameof(AppSettings.DebuggerMemoryShowAscii)));
+        panel.Children.Add(BoundCheckBox("Use lower-case hexadecimal digits", nameof(AppSettings.DebuggerMemoryLowerCaseHex)));
+        return WrapPage(panel);
+    }
+
+    private Control CreateBackgroundImagePage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = "Background Image", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = "Shows an image behind the read-only text viewer (decompiled C#/IL/VB documents).", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(BoundCheckBox("Enable background image", nameof(AppSettings.BackgroundImageEnabled)));
+        panel.Children.Add(BoundCheckBox("Apply to text viewer", nameof(AppSettings.BackgroundImageApplyToTextViewer)));
+        panel.Children.Add(new TextBlock { Text = "Image file", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        var pathRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var pathBox = BoundTextBox(nameof(AppSettings.BackgroundImagePath), "Path to an image file", 420);
+        var browse = new Button { Content = "Browse…", Classes = { "secondary" } };
+        browse.Click += async (_, _) =>
+        {
+            try
+            {
+                var files = await StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions
+                {
+                    Title = "Select Background Image",
+                    AllowMultiple = false,
+                    FileTypeFilter = new[] { new Avalonia.Platform.Storage.FilePickerFileType("Images") { Patterns = new[] { "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp" } } },
+                });
+                var path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+                if (!string.IsNullOrWhiteSpace(path) && DataContext is AppSettings ws)
+                {
+                    ws.BackgroundImagePath = path;
+                    pathBox.Text = path;
+                }
+            }
+            catch
+            {
+                // file picker is best effort
+            }
+        };
+        pathRow.Children.Add(pathBox);
+        pathRow.Children.Add(browse);
+        panel.Children.Add(pathRow);
+        panel.Children.Add(Row("Opacity (0–1)", BoundNumber(nameof(AppSettings.BackgroundImageOpacity), 0, 1, 0.05m, "0.##")));
+        panel.Children.Add(new TextBlock { Text = "Stretch", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(BoundCombo(nameof(AppSettings.BackgroundImageStretchIndex), "Uniform", "Uniform to fill", "Fill", "None (center)"));
+        panel.Children.Add(new TextBlock { Text = "Settings are applied live when you press OK; the text viewer repaints with the configured image, opacity and stretch mode.", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
+        return WrapPage(panel);
+    }
+
+    private Control CreateCodeEditorCSharpGeneralPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = "Code Editor — C# — General", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = "Live options for the editable C#/IL code editor (Edit Code windows and the inline IL editor share these controls).", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(BoundCheckBox("Show line numbers", nameof(AppSettings.CodeEditorShowLineNumbers)));
+        panel.Children.Add(BoundCheckBox("Word wrap", nameof(AppSettings.CodeEditorWordWrap)));
+        panel.Children.Add(BoundCheckBox("Highlight current line", nameof(AppSettings.CodeEditorHighlightCurrentLine)));
+        panel.Children.Add(BoundCheckBox("Enable hyperlinks", nameof(AppSettings.CodeEditorEnableHyperlinks)));
+        return WrapPage(panel);
+    }
+
+    private Control CreateCodeEditorCSharpTabsPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = "Code Editor — C# — Tabs", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(Row("Tab size (1–60)", BoundNumber(nameof(AppSettings.CodeEditorTabSize), 1, 60, 1, "0")));
+        panel.Children.Add(Row("Indentation size (1–16)", BoundNumber(nameof(AppSettings.CodeEditorIndentationSize), 1, 16, 1, "0")));
+        panel.Children.Add(BoundCheckBox("Convert tabs to spaces", nameof(AppSettings.CodeEditorConvertTabsToSpaces)));
+        return WrapPage(panel);
+    }
+
+    private Control CreateCodeEditorCSharpAdvancedPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = "Code Editor — C# — Advanced", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(BoundCheckBox("Allow scrolling below the document", nameof(AppSettings.CodeEditorAllowScrollBelowDocument)));
+        panel.Children.Add(BoundCheckBox("Show spaces", nameof(AppSettings.CodeEditorShowSpaces)));
+        panel.Children.Add(BoundCheckBox("Show tabs", nameof(AppSettings.CodeEditorShowTabs)));
+        panel.Children.Add(BoundCheckBox("Show end of line", nameof(AppSettings.CodeEditorShowEndOfLine)));
+        panel.Children.Add(new TextBlock { Text = "Not supported by AvaloniaEdit and intentionally omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles and zoom control toggles.", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
+        return WrapPage(panel);
+    }
+
+    private Control CreateReplCSharpPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = "REPL — C# Interactive", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(Row("Font family", BoundTextBox(nameof(AppSettings.ReplFontFamily), "DejaVu Sans Mono, monospace", 360)));
+        panel.Children.Add(Row("Font size", BoundNumber(nameof(AppSettings.ReplFontSize), 1, 200, 0.5m, "0.##")));
+        panel.Children.Add(BoundCheckBox("Word wrap", nameof(AppSettings.ReplWordWrap)));
+        panel.Children.Add(BoundCheckBox("Show line numbers", nameof(AppSettings.ReplLineNumbers)));
+        panel.Children.Add(BoundCheckBox("Highlight current line", nameof(AppSettings.ReplHighlightCurrentLine)));
+        panel.Children.Add(Row("Tab size", BoundNumber(nameof(AppSettings.ReplTabSize), 1, 60, 1, "0")));
+        panel.Children.Add(Row("Indentation size", BoundNumber(nameof(AppSettings.ReplIndentationSize), 1, 16, 1, "0")));
+        panel.Children.Add(BoundCheckBox("Convert tabs to spaces", nameof(AppSettings.ReplConvertTabsToSpaces)));
+        panel.Children.Add(BoundCheckBox("Ctrl+mouse wheel zoom", nameof(AppSettings.ReplMouseWheelZoom)));
+        panel.Children.Add(Row("Zoom (%)", BoundNumber(nameof(AppSettings.ReplZoom), 20, 400, 10, "0")));
+        return WrapPage(panel);
+    }
+
+    private async Task PickFontIntoAsync(TextBox target, Action<string> assign)
+    {
+        var dialog = new FontPickerDialog(target.Text);
+        try
+        {
+            var ok = await dialog.ShowDialog<bool>(this);
+            if (ok && !string.IsNullOrWhiteSpace(dialog.SelectedFont))
+            {
+                target.Text = dialog.SelectedFont;
+                assign(dialog.SelectedFont!);
+            }
+        }
+        catch
+        {
+            // Non-modal/headless environments may not support ShowDialog.
+        }
+    }
+
+    private void ExtendExistingPages()
+    {
+        // Environment > General additions: single-instance, updates, startup time, all themes and warning controls.
+        if (PageEnvironmentGeneral.Content is StackPanel envPanel)
+        {
+            envPanel.Children.Add(new TextBlock { Classes = { "section" }, Text = "Application" });
+            envPanel.Children.Add(BoundCheckBox("Allow more than one instance", nameof(AppSettings.AllowMoreThanOneInstance),
+                "When disabled, launching dnSpy again forwards its arguments to the running instance over the single-instance socket. The --multiple flag always starts a new instance."));
+            envPanel.Children.Add(BoundCheckBox("Check for updates on startup", nameof(AppSettings.CheckForUpdatesOnStartup)));
+            envPanel.Children.Add(BoundCheckBox("Show startup time in Output", nameof(AppSettings.ShowStartupTime)));
+            envPanel.Children.Add(BoundCheckBox("Show all themes (including high contrast)", nameof(AppSettings.ShowAllThemes)));
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 6, 0, 0) };
+            var check = new Button { Content = "Check for Updates", Classes = { "secondary" }, MinHeight = 26 };
+            check.Click += async (_, _) => { if (_vm is not null) await _vm.CheckForUpdatesAsync(manual: true); };
+            var clear = new Button { Name = "ClearAllWarningsButton", Content = "Clear All Warnings", Classes = { "secondary" }, MinHeight = 26 };
+            clear.Click += (_, _) => { _vm?.ClearAllWarnings(); };
+            var reset = new Button { Name = "ResetIgnoredUpdatesButton", Content = "Reset Ignored Updates", Classes = { "secondary" }, MinHeight = 26 };
+            reset.Click += (_, _) => { _vm?.ResetIgnoredUpdates(); };
+            buttons.Children.Add(check);
+            buttons.Children.Add(clear);
+            buttons.Children.Add(reset);
+            envPanel.Children.Add(buttons);
+        }
+
+        // Environment > Fonts: installed system font picker with monospaced-only filter.
+        if (PageEnvironmentFonts.Content is StackPanel fontsPanel)
+        {
+            fontsPanel.Children.Add(new TextBlock { Classes = { "section" }, Text = "Installed system fonts" });
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            _monospacedOnlyCheck = new CheckBox { Content = "Monospaced only", IsChecked = true, MinHeight = 24 };
+            _monospacedOnlyCheck.IsCheckedChanged += (_, _) => RefreshSystemFonts();
+            _systemFontCombo = new ComboBox { Width = 240 };
+            _systemFontCombo.SelectionChanged += (_, _) => ApplySelectedSystemFont();
+            row.Children.Add(_monospacedOnlyCheck);
+            row.Children.Add(_systemFontCombo);
+            fontsPanel.Children.Add(row);
+            fontsPanel.Children.Add(new TextBlock
+            {
+                Classes = { "hint" },
+                Text = "Picked fonts apply to the category selected above (Text Editor or Output Window). Hex Editor fonts are configured on the Hex Editor page.",
+            });
+        }
+
+        if (PageDecompilerIL.Content is StackPanel ilPanel)
+            ilPanel.Children.Add(BoundCheckBox("Show decompiler-generated IL comments (tokens, RVAs, XML docs, opcode comments)", nameof(AppSettings.ILShowILComments)));
+
+        if (PageBookmarks.Content is StackPanel bookmarksPanel)
+        {
+            bookmarksPanel.Children.Add(new TextBlock { Classes = { "section" }, Text = "Display" });
+            bookmarksPanel.Children.Add(BoundCheckBox("Show metadata tokens", nameof(AppSettings.BookmarksShowTokens)));
+            bookmarksPanel.Children.Add(BoundCheckBox("Show module names", nameof(AppSettings.BookmarksShowModuleNames)));
+            bookmarksPanel.Children.Add(BoundCheckBox("Show parameter types", nameof(AppSettings.BookmarksShowParameterTypes)));
+            bookmarksPanel.Children.Add(BoundCheckBox("Show parameter names", nameof(AppSettings.BookmarksShowParameterNames)));
+            bookmarksPanel.Children.Add(BoundCheckBox("Show declaring types", nameof(AppSettings.BookmarksShowDeclaringTypes)));
+            bookmarksPanel.Children.Add(BoundCheckBox("Show return types", nameof(AppSettings.BookmarksShowReturnTypes)));
+            bookmarksPanel.Children.Add(BoundCheckBox("Show namespaces", nameof(AppSettings.BookmarksShowNamespaces)));
+            bookmarksPanel.Children.Add(BoundCheckBox("Show intrinsic type keywords", nameof(AppSettings.BookmarksShowIntrinsicTypeKeywords)));
+            bookmarksPanel.Children.Add(new TextBlock
+            {
+                Classes = { "hint" },
+                Text = "Token and module display options are applied to bookmark labels and tooltips. Parameter/declaring/return/namespace/keyword options are persisted and applied where bookmark titles include decompiled metadata signatures.",
+            });
+        }
+
+        // Text Viewer notes for unsupported options.
+        if (PageTextViewerAdvanced.Content is StackPanel viewerPanel)
+        {
+            viewerPanel.Children.Add(new TextBlock
+            {
+                Classes = { "hint" },
+                Text = "Not supported by the read-only viewer and therefore omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles, scroll-bar visibility and URL hyperlink toggles.",
+            });
+        }
+        if (PageTextViewerGeneral.Content is StackPanel viewerGeneral)
+        {
+            viewerGeneral.Children.Add(new TextBlock
+            {
+                Classes = { "hint" },
+                Text = "The viewer renders tabs using the tab size on the Tabs page and does not convert tabs (read-only text cannot be edited).",
+            });
+        }
+    }
+
+    private void RefreshSystemFonts()
+    {
+        if (_systemFontCombo is null)
+            return;
+        _updatingSystemFonts = true;
+        try
+        {
+            var fonts = FontCatalog.Filter(_monospacedOnlyCheck?.IsChecked == true);
+            _systemFontCombo.ItemsSource = fonts;
+            _systemFontCombo.SelectedIndex = fonts.Count > 0 ? 0 : -1;
+        }
+        finally
+        {
+            _updatingSystemFonts = false;
+        }
+    }
+
+    private void ApplySelectedSystemFont()
+    {
+        if (_updatingSystemFonts || _systemFontCombo?.SelectedItem is not string font)
+            return;
+        var outputSelected = FontCategoryCombo?.SelectedIndex == 1;
+        if (outputSelected)
+        {
+            _working.OutputFontFamily = font;
+            if (OutputFontFamilyBox is not null)
+                OutputFontFamilyBox.Text = font;
+        }
+        else
+        {
+            _working.EditorFontFamily = font;
+            if (EditorFontFamilyBox is not null)
+                EditorFontFamilyBox.Text = font;
+        }
     }
 
     private void BuildSearchIndex()
@@ -330,8 +921,12 @@ public partial class SettingsDialog : Window
 
     private void LoadControlsFromWorking()
     {
-        var themes = ThemeManager.All.ToList();
-        var themeIndex = themes.FindIndex(t => string.Equals(t.Kind.ToString(), _working.Theme, StringComparison.OrdinalIgnoreCase));
+        var themes = ThemeManager.AllSelectableThemes.ToList();
+        var themeIndex = themes.FindIndex(t =>
+            string.Equals(t.ThemeId, _working.Theme, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(t.ThemeGuid, _working.Theme, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(t.Name, _working.Theme, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(t.Kind.ToString(), _working.Theme, StringComparison.OrdinalIgnoreCase));
         if (themeIndex < 0)
             themeIndex = 0;
         _lastThemeIndex = themeIndex;
@@ -475,6 +1070,85 @@ public partial class SettingsDialog : Window
         foreach (var pair in _pageControls)
             pair.Value.IsVisible = pair.Key == key;
         _currentPageKey = key;
+        HighlightPageControlText(SearchBox?.Text);
+    }
+
+    private void RestoreHighlightedPageText()
+    {
+        foreach (var pair in _highlightedPageTextBlocks)
+        {
+            if (pair.Key.Inlines is not null)
+                pair.Key.Inlines.Clear();
+            pair.Key.Text = pair.Value;
+        }
+        _highlightedPageTextBlocks.Clear();
+    }
+
+    /// <summary>Highlights search terms inside the static text labels of the selected page.</summary>
+    private void HighlightPageControlText(string? rawQuery)
+    {
+        RestoreHighlightedPageText();
+        var query = (rawQuery ?? "").Trim();
+        if (query.Length == 0 || !_pageControls.TryGetValue(_currentPageKey, out var page))
+            return;
+        var terms = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (terms.Length == 0)
+            return;
+        var accent = new SolidColorBrush(ThemeManager.Current.Accent);
+        IEnumerable<TextBlock> blocks;
+        try { blocks = page.GetLogicalDescendants().OfType<TextBlock>().ToList(); }
+        catch { return; }
+        foreach (var block in blocks)
+        {
+            var text = block.Inlines is { Count: > 0 } ? null : (block.Text ?? "");
+            if (string.IsNullOrWhiteSpace(text))
+                continue;
+            if (block.FindAncestorOfType<ComboBox>() is not null)
+                continue;
+            if (!terms.Any(t => text.Contains(t, StringComparison.OrdinalIgnoreCase)))
+                continue;
+            _highlightedPageTextBlocks[block] = text;
+            var inlines = new Avalonia.Controls.Documents.InlineCollection();
+            int index = 0;
+            while (index < text.Length)
+            {
+                int matchStart = -1;
+                string? matched = null;
+                for (int i = index; i < text.Length && matchStart < 0; i++)
+                {
+                    foreach (var term in terms)
+                    {
+                        if (term.Length > 0 && i + term.Length <= text.Length &&
+                            string.Compare(text, i, term, 0, term.Length, StringComparison.OrdinalIgnoreCase) == 0)
+                        {
+                            matchStart = i;
+                            matched = term;
+                            break;
+                        }
+                    }
+                }
+                if (matchStart < 0 || matched is null)
+                {
+                    inlines.Add(new Avalonia.Controls.Documents.Run(text[index..]));
+                    break;
+                }
+                if (matchStart > index)
+                    inlines.Add(new Avalonia.Controls.Documents.Run(text[index..matchStart]));
+                inlines.Add(new Avalonia.Controls.Documents.Run(text.Substring(matchStart, matched.Length))
+                {
+                    FontWeight = FontWeight.Bold,
+                    Foreground = accent,
+                });
+                index = matchStart + matched.Length;
+            }
+            block.Inlines ??= new Avalonia.Controls.Documents.InlineCollection();
+            block.Inlines.Clear();
+            foreach (var inline in inlines.ToList())
+            {
+                inlines.Remove(inline);
+                block.Inlines.Add(inline);
+            }
+        }
     }
 
     private void CategoryTree_SelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -499,6 +1173,7 @@ public partial class SettingsDialog : Window
         var query = (rawQuery ?? "").Trim();
         if (query.Length == 0)
         {
+            RestoreHighlightedPageText();
             _isFiltering = false;
             SearchEmptyState.IsVisible = false;
             CategoryTree.IsVisible = true;
@@ -603,6 +1278,7 @@ public partial class SettingsDialog : Window
                 ShowPage(firstKey);
             }
         }
+        HighlightPageControlText(query);
     }
 
     private static string GroupKey(SettingsCategoryNode node) => node.PageKey ?? "group:" + node.Title;
@@ -642,11 +1318,13 @@ public partial class SettingsDialog : Window
 
     private void ThemeCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_loading || ThemeCombo.SelectedIndex < 0 || ThemeCombo.SelectedIndex >= ThemeManager.All.Count)
+        var selectable = ThemeManager.AllSelectableThemes;
+        if (_loading || ThemeCombo.SelectedIndex < 0 || ThemeCombo.SelectedIndex >= selectable.Count)
             return;
         _lastThemeIndex = ThemeCombo.SelectedIndex;
-        _working.Theme = ThemeManager.All[_lastThemeIndex].Kind.ToString();
-        ThemeManager.Apply(ThemeManager.All[_lastThemeIndex].Kind);
+        var palette = selectable[_lastThemeIndex];
+        _working.Theme = palette.ThemeId;
+        ThemeManager.Apply(palette.ThemeId);
     }
 
     private void LanguageCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -773,6 +1451,10 @@ public partial class SettingsDialog : Window
         working.SettingsLastPageKey = _currentPageKey;
         working.Normalize();
         _closedWithDecision = true;
+        foreach (var binding in _extensionPageBindings)
+        {
+            try { binding.Provider.Save(); } catch { }
+        }
         DecompilerLayoutSettingsSync.Apply(working, _vm.Workspace.Decompiler.Preferences);
         _vm.ApplySettings(working);
         _vm.SaveSettings();

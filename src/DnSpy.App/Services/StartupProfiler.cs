@@ -10,6 +10,7 @@ public static class StartupProfiler
         Environment.GetEnvironmentVariable("DNSPY_STARTUP_PROFILE"), "1", StringComparison.Ordinal);
 
     public static bool IsEnabled => Enabled;
+    public static TimeSpan Elapsed => Clock.Elapsed;
 
     public static void Mark(string phase)
     {

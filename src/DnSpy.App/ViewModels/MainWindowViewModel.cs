@@ -25,7 +25,22 @@ public sealed record NavigationEntry(
     DecompilerLanguage Language,
     int RevealToken = 0,
     CodeDocumentKind DocumentKind = CodeDocumentKind.CSharp,
-    int EntityToken = 0);
+    int EntityToken = 0,
+    int CaretLine = 1,
+    int CaretColumn = 1,
+    double ScrollOffset = 0);
+
+/// <summary>Persisted session snapshot used by reload operations (preserves tabs/history/caret).</summary>
+public sealed class SessionSnapshot
+{
+    public List<SavedTab> Tabs { get; } = new();
+    public List<SavedTabGroup> Groups { get; } = new();
+    public int ActiveGroupIndex { get; set; }
+    public HashSet<string> Assemblies { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<string> ActiveDocumentAssemblies { get; } = new();
+    public bool HadModifiedDocuments { get; set; }
+    public bool HadEditableIl { get; set; }
+}
 
 /// <summary>How an explorer/navigation open treats the active document tab.</summary>
 public enum DocumentOpenMode
@@ -68,18 +83,27 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool _suppressLanguageChange;
     private bool _isBusy;
     private string _busyText = "";
+    private readonly bool _suppressStartupRestore;
 
-    public MainWindowViewModel(SettingsService settingsService, IFileDialogService? dialogs = null)
+    public MainWindowViewModel(SettingsService settingsService, IFileDialogService? dialogs = null, IReadOnlyList<string>? extraExtensionDirectories = null, bool suppressStartupRestore = false)
     {
         _settingsService = settingsService;
         _dialogs = dialogs ?? new HeadlessDialogService();
+        _suppressStartupRestore = suppressStartupRestore;
         InitializeBookmarks();
         InitializeTabGroups();
+        InitializeShellFeatures();
         Explorer = new ExplorerViewModel();
         Search = new SearchPanelViewModel(this);
         Analyzer = new AnalyzerPanelViewModel(this);
         Output = new OutputPanelViewModel();
-        _extensionHost = new ExtensionHost((message, level) => Output.Add(message, level, "Extensions"));
+        _extensionHost = new ExtensionHost((message, level) => Output.Add(message, level, "Extensions"), settingsService.ProfileDirectory);
+        if (extraExtensionDirectories is not null)
+        {
+            foreach (var dir in extraExtensionDirectories)
+                _extensionHost.AddExtraDirectory(dir);
+        }
+        _extensionHost.AttachOwner(this);
         Output.OptionsChanged += (_, _) => SyncOutputOptionsToSettings();
 
         OpenAssemblyCommand = new AsyncRelayCommand(OpenAssemblyFromDialogAsync);
@@ -199,6 +223,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Output.Add($"Decompiler engine: {DecompilerService.Version}", OutputLevel.Info);
         _extensionHost.Discover();
         StartupProfiler.Mark("vm: extensions discovered");
+        _ = StartupTasksAsync();
         ApplyOwnedDecompilerSettings(_settingsService.Current);
         OnPropertyChanged(nameof(Extensions));
         OnPropertyChanged(nameof(HasExtensions));
@@ -209,7 +234,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         StartupProfiler.Mark("vm: debugger initialized");
         RaiseCommandStates();
         StartupProfiler.Mark("vm: command states raised");
-        if (_settingsService.Current.RestoreLastAssemblyOnStartup)
+        if (_settingsService.Current.RestoreLastAssemblyOnStartup && !_suppressStartupRestore)
         {
             // Defer restoration until after the window has had a chance to render its first frame.
             Avalonia.Threading.Dispatcher.UIThread.Post(
@@ -354,11 +379,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
         get => _selectedThemeIndex;
         set
         {
-            if (value < 0 || value >= ThemeManager.All.Count)
+            if (value < 0 || value >= ThemeManager.SelectableThemes.Count)
                 return;
             SetProperty(ref _selectedThemeIndex, value);
-            ThemeManager.Apply(ThemeManager.All[value].Kind);
-            _settingsService.Current.Theme = ThemeManager.CurrentKind.ToString();
+            var palette = ThemeManager.SelectableThemes[value];
+            ThemeManager.Apply(palette.ThemeId);
+            _settingsService.Current.Theme = ThemeManager.CurrentThemeId;
+        }
+    }
+
+    private void SyncSelectedThemeIndex()
+    {
+        var themes = ThemeManager.SelectableThemes;
+        var id = ThemeManager.CurrentThemeId;
+        var idx = themes.ToList().FindIndex(t => string.Equals(t.ThemeId, id, StringComparison.OrdinalIgnoreCase));
+        if (idx < 0)
+            idx = themes.ToList().FindIndex(t => string.Equals(t.ThemeGuid, ThemeManager.Current.ThemeGuid, StringComparison.OrdinalIgnoreCase));
+        if (idx < 0)
+            idx = 0;
+        if (_selectedThemeIndex != idx)
+        {
+            _selectedThemeIndex = idx;
+            OnPropertyChanged(nameof(SelectedThemeIndex));
         }
     }
 
@@ -553,14 +595,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void LoadSettings()
     {
         var settings = _settingsService.Load();
+        ThemeManager.LoadThemes(_settingsService.ProfileDirectory);
         settings.Changed -= OnAppSettingsChanged;
         settings.Changed += OnAppSettingsChanged;
-        var themeKind = Enum.TryParse<ThemeKind>(settings.Theme, ignoreCase: true, out var parsed) ? parsed : ThemeKind.Dark;
-        _selectedThemeIndex = ThemeManager.All.ToList().FindIndex(t => t.Kind == themeKind);
-        if (_selectedThemeIndex < 0)
-            _selectedThemeIndex = 0;
-        ThemeManager.Apply(ThemeManager.All[_selectedThemeIndex].Kind);
-        _selectedLanguageIndex = string.Equals(settings.Language, "IL", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        ThemeManager.ShowAllThemes = settings.ShowAllThemes;
+        ThemeManager.RefreshHighContrastDecision(settings.ShowAllThemes.ToString());
+        if (!ThemeManager.Apply(settings.Theme) &&
+            !Enum.TryParse<ThemeKind>(settings.Theme, ignoreCase: true, out _))
+            ThemeManager.Apply(ThemeKind.Dark);
+        else if (Enum.TryParse<ThemeKind>(settings.Theme, ignoreCase: true, out var legacyTheme))
+            ThemeManager.Apply(legacyTheme);
+        SyncSelectedThemeIndex();
+        CultureService.Apply(settings.UICulture);
+        _selectedLanguageIndex = AppSettings.LanguageIndexFromSetting(settings.Language);
         RecentFiles.Clear();
         var limit = Math.Clamp(settings.MaxRecentFiles, 1, 30);
         foreach (var file in settings.RecentFiles.Distinct(StringComparer.OrdinalIgnoreCase).Take(limit))
@@ -596,11 +643,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
         prefs.ILSortMembers = settings.ILSortMembers;
         prefs.ILShowLineNumbersAndFilenames = settings.ILShowLineNumbersAndFilenames;
         prefs.ILHexadecimalNumbers = settings.ILHexadecimalNumbers;
+        prefs.ILShowILComments = settings.ILShowILComments;
         var editor = _extensionHost.Get<IAsmEditorExtension>()?.CSharpEditor;
         if (editor is not null)
             editor.DecompilerPreferences = prefs;
         if (Bookmarks is not null)
+        {
             Bookmarks.SyntaxHighlight = settings.BookmarksSyntaxHighlight;
+            Bookmarks.ApplyDisplaySettings(settings);
+        }
         ApplyBamlExtensionOptions(settings);
     }
 
@@ -634,8 +685,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public void SaveSettings()
     {
         var settings = _settingsService.Current;
-        settings.Theme = ThemeManager.CurrentKind.ToString();
+        settings.Theme = ThemeManager.CurrentThemeId;
         settings.Language = SelectedLanguage.ToString();
+        settings.UICulture = CultureService.CurrentCode;
         settings.RecentFiles = RecentFiles.ToList();
         settings.SavedAssemblies = Workspace.Assemblies
             .Select(a => a.Path)
@@ -643,6 +695,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         settings.SavedTabs = CaptureOpenTabs();
+        settings.SavedTabGroups = CaptureTabGroups();
+        settings.SavedActiveTabGroupIndex = Math.Max(0, TabGroups.IndexOf(ActiveTabGroup));
+        settings.ToolWindows = CaptureToolWindowLayout();
+        settings.AutoLoadedDependencyPaths = AutoLoadedDependencyPaths.ToList();
         Bookmarks.SyncToSettings();
         _settingsService.Save();
     }
@@ -652,8 +708,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var tabs = new List<SavedTab>();
         foreach (var doc in AllDocuments)
         {
-            if (doc.IsEditableIl || doc.IsHex)
+            int groupIndex = Math.Max(0, TabGroups.IndexOf(FindTabGroupForDocument(doc) ?? ActiveTabGroup));
+            if (doc.IsEditableIl && doc.IsModified)
                 continue;
+            if (doc.Kind == CodeDocumentKind.Hex && doc.HexDocument is null)
+                continue;
+            var group = FindTabGroupForDocument(doc);
+            bool isActive = group is not null && ReferenceEquals(group.ActiveDocument, doc);
             var tab = new SavedTab
             {
                 AssemblyPath = doc.Assembly.Path,
@@ -665,13 +726,84 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 CaretLine = doc.CaretLine,
                 CaretColumn = doc.CaretColumn,
                 ScrollOffset = doc.ScrollOffset,
-                IsActive = ReferenceEquals(doc, ActiveDocument),
+                IsActive = isActive,
+                GroupIndex = groupIndex,
+                ZoomLevel = doc.ZoomLevel > 0 ? doc.ZoomLevel : TextViewerZoom,
+                SelectionAnchorLine = doc.SelectionAnchorLine,
+                SelectionAnchorColumn = doc.SelectionAnchorColumn,
+                EditText = doc.IsEditableIl ? "\u0001editable" : "",
             };
-            if (doc.Node is null && doc.Kind is not (CodeDocumentKind.Metadata or CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic))
+            if (doc.IsEditableIl && !doc.IsModified)
+                tab.DocumentKind = nameof(CodeDocumentKind.IL);
+            if (!doc.IsEditableIl && !doc.IsHex && doc.Node is null &&
+                doc.Kind is not (CodeDocumentKind.Metadata or CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic))
                 continue;
+            if (doc.IsHex)
+                tab.Language = "";
+            // Persist per-tab navigation history with caret/scroll UI state.
+            List<NavigationEntry> back;
+            List<NavigationEntry> forward;
+            if (group is not null && ReferenceEquals(group.ActiveDocument, doc))
+            {
+                back = group.BackStack.ToList();
+                forward = group.ForwardStack.ToList();
+            }
+            else if (group is not null && group.TabHistories.TryGetValue(doc, out var hist))
+            {
+                back = hist.Back.ToList();
+                forward = hist.Forward.ToList();
+            }
+            else
+            {
+                back = new List<NavigationEntry>();
+                forward = new List<NavigationEntry>();
+            }
+            tab.BackHistory = back.Select(ToSavedNavigation).ToList();
+            tab.ForwardHistory = forward.Select(ToSavedNavigation).ToList();
             tabs.Add(tab);
         }
         return tabs;
+    }
+
+    private static SavedNavigationEntry ToSavedNavigation(NavigationEntry entry) => new()
+    {
+        AssemblyPath = entry.Assembly.Path,
+        NodeToken = entry.Node?.Token ?? 0,
+        RevealToken = entry.RevealToken,
+        EntityToken = entry.EntityToken,
+        NodeFullName = entry.Node?.FullName ?? entry.Node?.Name ?? "",
+        NodeKind = entry.Node?.Kind.ToString() ?? "",
+        Language = entry.Language.ToString(),
+        DocumentKind = entry.DocumentKind.ToString(),
+        CaretLine = entry.CaretLine,
+        CaretColumn = entry.CaretColumn,
+        ScrollOffset = entry.ScrollOffset,
+    };
+
+    private NavigationEntry? FromSavedNavigation(SavedNavigationEntry saved)
+    {
+        if (string.IsNullOrWhiteSpace(saved.AssemblyPath))
+            return null;
+        var assembly = Workspace.FindByPath(saved.AssemblyPath);
+        if (assembly is null)
+            return null;
+        AssemblyTreeNode? node = null;
+        if (saved.NodeToken != 0)
+            node = assembly.FindNodeByToken(saved.NodeToken) ?? AssemblyTreeLookup.FindNodeByToken(assembly, saved.NodeToken);
+        if (node is null && !string.IsNullOrWhiteSpace(saved.NodeFullName))
+        {
+            node = assembly.EnumerateAllNodes().FirstOrDefault(n =>
+                (string.IsNullOrEmpty(saved.NodeKind) || string.Equals(n.Kind.ToString(), saved.NodeKind, StringComparison.Ordinal)) &&
+                (string.Equals(n.FullName, saved.NodeFullName, StringComparison.Ordinal) ||
+                 string.Equals(n.Name, saved.NodeFullName, StringComparison.Ordinal)));
+        }
+        node ??= assembly.Tree;
+        var language = DecompilerLanguageUi.TryParseLanguage(saved.Language, out var parsed)
+            ? parsed
+            : DecompilerLanguage.CSharp;
+        var kind = Enum.TryParse<CodeDocumentKind>(saved.DocumentKind, true, out var parsedKind) ? parsedKind : CodeDocumentKind.CSharp;
+        return new NavigationEntry(assembly, node, language, saved.RevealToken, kind, saved.EntityToken,
+            saved.CaretLine, saved.CaretColumn, saved.ScrollOffset);
     }
 
     private async Task RefreshOpenBamlDocumentsAsync()
@@ -698,10 +830,49 @@ public sealed partial class MainWindowViewModel : ObservableObject
             assemblyPaths.Add(RecentFiles[0]);
         foreach (var path in assemblyPaths)
             await OpenAssemblyAsync(path, showErrors: false);
+        foreach (var dep in settings.AutoLoadedDependencyPaths.Where(File.Exists).ToList())
+        {
+            if (Workspace.FindByPath(dep) is null)
+                await OpenAssemblyAsync(dep, showErrors: false);
+            if (!AutoLoadedDependencyPaths.Contains(dep, StringComparer.OrdinalIgnoreCase))
+                AutoLoadedDependencyPaths.Add(dep);
+        }
         if (!settings.RestoreTabsOnStartup)
             return;
-        var savedTabs = settings.SavedTabs.ToList();
+        await RestoreTabsSnapshotAsync(settings.SavedTabs.ToList(), settings.SavedTabGroups?.ToList() ?? new List<SavedTabGroup>(), settings.SavedActiveTabGroupIndex);
+    }
+
+    private async Task RestoreTabsSnapshotAsync(List<SavedTab> savedTabs, List<SavedTabGroup> savedGroups, int activeGroupIndexSetting)
+    {
+        // Reset to the saved group layout when snapshot creation was not the startup state.
+        while (TabGroups.Count > 1)
+        {
+            var extra = TabGroups[^1];
+            extra.IsActive = false;
+            TabGroups.RemoveAt(TabGroups.Count - 1);
+        }
+        if (TabGroups.Count == 0)
+        {
+            TabGroups.Add(new TabGroupViewModel { IsActive = true });
+            _activeTabGroup = TabGroups[0];
+        }
+        _activeTabGroup = TabGroups[0];
+        _activeTabGroup.IsActive = true;
+        int groupCount = Math.Max(1, Math.Max(savedGroups.Count, savedTabs.Count == 0 ? 1 : savedTabs.Max(t => t.GroupIndex) + 1));
+        groupCount = Math.Min(groupCount, 6);
+        while (TabGroups.Count < groupCount)
+            TabGroups.Add(new TabGroupViewModel());
+        if (savedGroups.Count > 0 && Enum.TryParse<TabGroupOrientation>(savedGroups[0].Orientation, true, out var restoredOrientation))
+            SetTabGroupOrientation(restoredOrientation);
+        TabGroupSizes.Clear();
+        for (int i = 0; i < TabGroups.Count; i++)
+        {
+            var size = i < savedGroups.Count && savedGroups[i].Sizes is { Count: > 0 } ? savedGroups[i].Sizes[0] : 1;
+            TabGroupSizes.Add(size > 0 ? size : 1);
+        }
+        NotifyTabGroupLayoutChanged();
         CodeDocumentViewModel? restoredActive = null;
+        int activeGroupIndex = Math.Clamp(activeGroupIndexSetting, 0, TabGroups.Count - 1);
         foreach (var tab in savedTabs)
         {
             if (string.IsNullOrWhiteSpace(tab.AssemblyPath) || !File.Exists(tab.AssemblyPath))
@@ -715,61 +886,128 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 if (assembly is null)
                     continue;
             }
-            AssemblyTreeNode? node = null;
-            if (tab.NodeToken != 0)
-                node = assembly.FindNodeByToken(tab.NodeToken) ?? AssemblyTreeLookup.FindNodeByToken(assembly, tab.NodeToken);
-            if (node is null && !string.IsNullOrWhiteSpace(tab.NodeFullName))
+            var targetGroup = TabGroups[Math.Clamp(tab.GroupIndex, 0, TabGroups.Count - 1)];
+            if (!ReferenceEquals(targetGroup, _activeTabGroup))
+                ActivateTabGroup(targetGroup);
+            var openedDoc = await RestoreSavedTabAsync(assembly, tab);
+            if (openedDoc is null)
+                continue;
+            openedDoc.ZoomLevel = tab.ZoomLevel > 0 ? tab.ZoomLevel : 0;
+            openedDoc.SelectionAnchorLine = tab.SelectionAnchorLine;
+            openedDoc.SelectionAnchorColumn = tab.SelectionAnchorColumn;
+            openedDoc.CaretLine = Math.Clamp(tab.CaretLine, 1, Math.Max(1, openedDoc.LineCount));
+            openedDoc.CaretColumn = Math.Max(1, tab.CaretColumn);
+            openedDoc.ScrollOffset = Math.Max(0, tab.ScrollOffset);
+            var finalGroup = FindTabGroupForDocument(openedDoc);
+            if (finalGroup is not null)
             {
-                node = assembly.EnumerateAllNodes().FirstOrDefault(n =>
-                    (string.IsNullOrEmpty(tab.NodeKind) || string.Equals(n.Kind.ToString(), tab.NodeKind, StringComparison.Ordinal)) &&
-                    (string.Equals(n.FullName, tab.NodeFullName, StringComparison.Ordinal) ||
-                     string.Equals(n.Name, tab.NodeFullName, StringComparison.Ordinal)));
+                var back = (tab.BackHistory ?? new List<SavedNavigationEntry>()).Select(FromSavedNavigation).Where(n => n is not null).Select(n => n!).ToList();
+                var forward = (tab.ForwardHistory ?? new List<SavedNavigationEntry>()).Select(FromSavedNavigation).Where(n => n is not null).Select(n => n!).ToList();
+                if (back.Count > 0 || forward.Count > 0)
+                    finalGroup.TabHistories[openedDoc] = (back, forward);
+                if (ReferenceEquals(finalGroup, TabGroups[Math.Clamp(tab.GroupIndex, 0, TabGroups.Count - 1)]) == false)
+                {
+                    // ensure the document ends up in the saved group
+                    MoveDocumentToTabGroup(openedDoc, TabGroups[Math.Clamp(tab.GroupIndex, 0, TabGroups.Count - 1)], insertIndex: -1, activate: false, removeEmptySource: false);
+                }
             }
-            var language = DecompilerLanguageUi.TryParseLanguage(tab.Language, out var parsedTabLanguage)
-                ? parsedTabLanguage
-                : DecompilerLanguage.CSharp;
-            CodeDocumentViewModel? openedDoc = null;
-            if (string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.Metadata), StringComparison.Ordinal))
+            if (tab.IsActive && openedDoc is not null)
+                restoredActive = openedDoc;
+        }
+        for (int i = 0; i < TabGroups.Count; i++)
+        {
+            var group = TabGroups[i];
+            if (group.ActiveDocument is null && group.Documents.Count > 0)
             {
-                openedDoc = await OpenMetadataAsync(assembly);
-            }
-            else if (node is not null && node.Kind is AssemblyNodeKind.Assembly or AssemblyNodeKind.Namespace or AssemblyNodeKind.Folder)
-            {
-                openedDoc = await OpenSummaryAsync(assembly, node, forceNewTab: true, recordHistory: false);
-            }
-            else if ((string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.Resource), StringComparison.Ordinal) ||
-                      string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.Baml), StringComparison.Ordinal)) && node is not null)
-            {
-                openedDoc = await OpenResourceAsync(assembly, node, recordHistory: false, forceNewTab: true);
-            }
-            else if (node is not null)
-            {
-                openedDoc = await OpenEntityAsync(assembly, node, language, recordHistory: false, forceNewTab: true);
-            }
-            else if (string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.CSharp), StringComparison.Ordinal) ||
-                     string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.IL), StringComparison.Ordinal) ||
-                     string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.VisualBasic), StringComparison.Ordinal))
-            {
-                openedDoc = await OpenModuleAsync(assembly, language);
-            }
-            if (openedDoc is not null)
-            {
-                openedDoc.CaretLine = Math.Clamp(tab.CaretLine, 1, Math.Max(1, openedDoc.LineCount));
-                openedDoc.CaretColumn = Math.Max(1, tab.CaretColumn);
-                openedDoc.ScrollOffset = Math.Max(0, tab.ScrollOffset);
-                if (tab.IsActive)
-                    restoredActive = openedDoc;
+                int activeIndex = i < savedGroups.Count ? Math.Clamp(savedGroups[i].ActiveTabIndex, 0, group.Documents.Count - 1) : 0;
+                ActivateDocumentInGroup(group, group.Documents[activeIndex], activateGroup: false, syncExplorer: false);
             }
         }
+        activeGroupIndex = Math.Clamp(activeGroupIndex, 0, TabGroups.Count - 1);
+        ActivateTabGroup(TabGroups[activeGroupIndex]);
         if (restoredActive is not null && IsDocumentOpen(restoredActive))
             ActivateDocument(restoredActive);
+        else if (ActiveTabGroup.ActiveDocument is not null)
+            SyncZoomToActiveDocument();
+    }
+
+    private async Task<CodeDocumentViewModel?> RestoreSavedTabAsync(LoadedAssembly assembly, SavedTab tab)
+    {
+        AssemblyTreeNode? node = null;
+        if (tab.NodeToken != 0)
+            node = assembly.FindNodeByToken(tab.NodeToken) ?? AssemblyTreeLookup.FindNodeByToken(assembly, tab.NodeToken);
+        if (node is null && !string.IsNullOrWhiteSpace(tab.NodeFullName))
+        {
+            node = assembly.EnumerateAllNodes().FirstOrDefault(n =>
+                (string.IsNullOrEmpty(tab.NodeKind) || string.Equals(n.Kind.ToString(), tab.NodeKind, StringComparison.Ordinal)) &&
+                (string.Equals(n.FullName, tab.NodeFullName, StringComparison.Ordinal) ||
+                 string.Equals(n.Name, tab.NodeFullName, StringComparison.Ordinal)));
+        }
+        var language = DecompilerLanguageUi.TryParseLanguage(tab.Language, out var parsedTabLanguage)
+            ? parsedTabLanguage
+            : DecompilerLanguage.CSharp;
+        CodeDocumentViewModel? openedDoc = null;
+        if (string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.Hex), StringComparison.Ordinal))
+        {
+            openedDoc = await OpenHexAsync(assembly, forceNewTab: true, recordHistory: false);
+            if (openedDoc?.HexDocument is not null && tab.HexCaretOffset > 0 &&
+                tab.HexCaretOffset < openedDoc.HexDocument.Length)
+            {
+                // caret offset restored via document metadata where consumed by the hex view
+                openedDoc.SelectionAnchorLine = (int)Math.Min(int.MaxValue, tab.HexCaretOffset);
+            }
+        }
+        else if (string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.Metadata), StringComparison.Ordinal))
+        {
+            openedDoc = await OpenMetadataAsync(assembly);
+        }
+        else if (tab.EditText == "\u0001editable")
+        {
+            openedDoc = await OpenAssemblyIlEditorAsync(assembly);
+        }
+        else if (node is not null && node.Kind is AssemblyNodeKind.Assembly or AssemblyNodeKind.Namespace or AssemblyNodeKind.Folder)
+        {
+            openedDoc = await OpenSummaryAsync(assembly, node, forceNewTab: true, recordHistory: false);
+        }
+        else if ((string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.Resource), StringComparison.Ordinal) ||
+                  string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.Baml), StringComparison.Ordinal)) && node is not null)
+        {
+            openedDoc = await OpenResourceAsync(assembly, node, recordHistory: false, forceNewTab: true);
+        }
+        else if (node is not null)
+        {
+            openedDoc = await OpenEntityAsync(assembly, node, language, recordHistory: false, forceNewTab: true);
+        }
+        else if (string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.CSharp), StringComparison.Ordinal) ||
+                 string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.IL), StringComparison.Ordinal) ||
+                 string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.VisualBasic), StringComparison.Ordinal))
+        {
+            openedDoc = await OpenModuleAsync(assembly, language);
+        }
+        return openedDoc;
     }
 
     public void ApplyTheme(ThemeKind kind)
     {
-        var index = ThemeManager.All.ToList().FindIndex(t => t.Kind == kind);
-        if (index >= 0)
-            SelectedThemeIndex = index;
+        ThemeManager.Apply(kind);
+        SyncSelectedThemeIndex();
+    }
+
+    /// <summary>Applies a theme by name, GUID or built-in kind name.</summary>
+    public bool ApplyTheme(string? nameOrGuid)
+    {
+        if (Enum.TryParse<ThemeKind>(nameOrGuid, ignoreCase: true, out var kind))
+        {
+            ApplyTheme(kind);
+            return true;
+        }
+        if (ThemeManager.Apply(nameOrGuid))
+        {
+            SyncSelectedThemeIndex();
+            _settingsService.Current.Theme = ThemeManager.CurrentThemeId;
+            return true;
+        }
+        return false;
     }
 
     private void ApplyThemeFromParameter(object? parameter)
@@ -779,8 +1017,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ApplyTheme(kind);
             return;
         }
-        if (parameter is string text && Enum.TryParse<ThemeKind>(text, ignoreCase: true, out var parsed))
-            ApplyTheme(parsed);
+        if (parameter is string text)
+        {
+            if (Enum.TryParse<ThemeKind>(text, ignoreCase: true, out var parsed))
+                ApplyTheme(parsed);
+            else
+                ApplyTheme(text);
+        }
     }
 
     private void AddRecentFile(string path)
@@ -906,32 +1149,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 if (node.Category is AssemblyNodeCategory.BaseType or AssemblyNodeCategory.DerivedType or AssemblyNodeCategory.TypeReference)
                     await OpenTypeReferenceNodeAsync(node, language ?? SelectedLanguage, newTab);
                 else
-                    SelectReferenceTarget(node);
+                    await SelectReferenceTargetAsync(node);
                 break;
         }
-    }
-
-    private void SelectReferenceTarget(AssemblyTreeNode node)
-    {
-        string? targetName = node.MetadataObject switch
-        {
-            AssemblyRef assemblyRef => assemblyRef.Name?.String,
-            ModuleRef moduleRef => moduleRef.Name?.String,
-            _ => null,
-        };
-        if (!string.IsNullOrWhiteSpace(targetName))
-        {
-            var target = Workspace.Assemblies.FirstOrDefault(a =>
-                string.Equals(a.Name, targetName, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(a.ModuleName, targetName, StringComparison.OrdinalIgnoreCase));
-            if (target is not null)
-            {
-                Explorer.SelectNodeIfLoaded(target.Tree);
-                StatusMessage = $"Selected {target.DisplayName}";
-                return;
-            }
-        }
-        StatusMessage = node.Detail ?? node.DisplayName;
     }
 
     private async Task OpenTypeReferenceNodeAsync(AssemblyTreeNode node, DecompilerLanguage language, bool newTab = false)
@@ -949,6 +1169,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
         catch
         {
             definition = null;
+        }
+        if (definition is null)
+        {
+            var resolvedNode = await ResolveTypeRefWithLoadAsync(node);
+            if (resolvedNode is not null)
+            {
+                Explorer.SelectNode(resolvedNode);
+                if (IsEntityNode(resolvedNode))
+                {
+                    await OpenEntityAsync(resolvedNode.Assembly, resolvedNode, language, forceNewTab: newTab);
+                    return;
+                }
+            }
         }
         if (definition is null)
         {
@@ -1696,18 +1929,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var doc = ActiveDocument;
         if (doc is null)
             return null;
+        NavigationEntry Entry(LoadedAssembly assembly, AssemblyTreeNode node, DecompilerLanguage language, int reveal, CodeDocumentKind kind, int entity) =>
+            new(assembly, node, language, reveal, kind, entity, doc.CaretLine, doc.CaretColumn, doc.ScrollOffset);
         if (doc.Node is not null && doc.CanSwitchLanguage && doc.Language is { } lang)
-            return new NavigationEntry(doc.Assembly, doc.Node, lang, doc.RevealToken, doc.Kind, doc.EntityToken);
+            return Entry(doc.Assembly, doc.Node, lang, doc.RevealToken, doc.Kind, doc.EntityToken);
         if (doc.Node is not null && doc.Kind is CodeDocumentKind.Resource or CodeDocumentKind.Baml)
-            return new NavigationEntry(doc.Assembly, doc.Node, DecompilerLanguage.CSharp, 0, doc.Kind, doc.EntityToken);
+            return Entry(doc.Assembly, doc.Node, DecompilerLanguage.CSharp, 0, doc.Kind, doc.EntityToken);
         if (doc.Kind == CodeDocumentKind.Metadata)
-            return new NavigationEntry(doc.Assembly, doc.Assembly.Tree, SelectedLanguage, 0, doc.Kind, 0);
+            return Entry(doc.Assembly, doc.Assembly.Tree, SelectedLanguage, 0, doc.Kind, 0);
         if (doc.Kind == CodeDocumentKind.Hex)
-            return new NavigationEntry(doc.Assembly, doc.Assembly.Tree, SelectedLanguage, 0, doc.Kind, 0);
+            return Entry(doc.Assembly, doc.Assembly.Tree, SelectedLanguage, 0, doc.Kind, 0);
         if (doc.Node is null && doc.EntityToken == 0 && !doc.IsEditableIl &&
             doc.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic &&
             doc.Language is { } moduleLang)
-            return new NavigationEntry(doc.Assembly, doc.Assembly.Tree, moduleLang, 0, doc.Kind, 0);
+            return Entry(doc.Assembly, doc.Assembly.Tree, moduleLang, 0, doc.Kind, 0);
         return null;
     }
 
@@ -1717,10 +1952,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             case CodeDocumentKind.Metadata:
                 await OpenMetadataAsync(entry.Assembly);
-                return;
+                break;
             case CodeDocumentKind.Hex:
                 await OpenHexAsync(entry.Assembly, recordHistory: false);
-                return;
+                break;
             case CodeDocumentKind.Resource:
             case CodeDocumentKind.Baml:
                 if (entry.Node is not null)
@@ -1730,15 +1965,23 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     else if (entry.Node.Kind is AssemblyNodeKind.Assembly or AssemblyNodeKind.Namespace or AssemblyNodeKind.Folder)
                         await OpenSummaryAsync(entry.Assembly, entry.Node, recordHistory: false);
                 }
-                return;
+                break;
             default:
                 if (entry.EntityToken == 0 && entry.Node.Kind == AssemblyNodeKind.Assembly)
                 {
                     await OpenModuleAsync(entry.Assembly, entry.Language);
-                    return;
+                    break;
                 }
                 await OpenEntityAsync(entry.Assembly, entry.Node, entry.Language, recordHistory: false, revealTokenOverride: entry.RevealToken);
-                return;
+                break;
+        }
+        if (ActiveDocument is { } doc && (entry.CaretLine > 1 || entry.CaretColumn > 1 || entry.ScrollOffset > 0))
+        {
+            int line = Math.Clamp(entry.CaretLine, 1, Math.Max(1, doc.LineCount));
+            doc.CaretLine = line;
+            doc.CaretColumn = Math.Max(1, entry.CaretColumn);
+            doc.ScrollOffset = Math.Max(0, entry.ScrollOffset);
+            doc.RequestCaretMove(line, doc.CaretColumn);
         }
     }
 
@@ -2274,16 +2517,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
             RaiseCommandStates();
             return false;
         }
+        var snapshotTabs = CaptureOpenTabs();
+        var snapshotGroups = CaptureTabGroups();
+        int snapshotActiveGroup = Math.Max(0, TabGroups.IndexOf(ActiveTabGroup));
         ClearMetadataHistory(assembly);
-        foreach (var doc in AllDocuments.Where(d => ReferenceEquals(d.Assembly, assembly)).ToList())
-            CloseDocument(doc);
+        CloseAllDocuments();
         Explorer.RemoveAssembly(assembly);
         Workspace.UnloadAssembly(assembly);
         RemoveAssemblyFromNavigationHistory(assembly);
         RaiseCommandStates();
         var loaded = await OpenAssemblyAsync(path, showErrors: false);
         if (loaded)
+        {
+            await RestoreTabsSnapshotAsync(snapshotTabs, snapshotGroups, snapshotActiveGroup);
             Output.Add($"Reloaded {Path.GetFileName(path)}", OutputLevel.Success);
+        }
         return loaded;
     }
 
@@ -2597,6 +2845,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var paths = Workspace.Assemblies.Select(a => a.Path).ToList();
         if (paths.Count == 0)
             return;
+        var snapshotTabs = CaptureOpenTabs();
+        var snapshotGroups = CaptureTabGroups();
+        int snapshotActiveGroup = Math.Max(0, TabGroups.IndexOf(ActiveTabGroup));
         CloseAllDocuments();
         Explorer.Clear();
         Workspace.Clear();
@@ -2611,6 +2862,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             if (await OpenAssemblyAsync(path, showErrors: false))
                 reloaded++;
         }
+        await RestoreTabsSnapshotAsync(snapshotTabs, snapshotGroups, snapshotActiveGroup);
         Output.Add($"Reloaded {reloaded} assembly(s).", OutputLevel.Info);
         StatusMessage = $"Reloaded {reloaded} assembly(s).";
         RaiseCommandStates();

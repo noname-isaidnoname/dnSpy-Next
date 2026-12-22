@@ -852,6 +852,14 @@ instead.
   document/reveal state before clicking the next member, otherwise the async decompile hides the
   ordering bug.
 
+### 36. Avalonia InputGesture and XAML shell quirks (12/22/2026 12:00 PM)
+* `MenuItem.InputGesture` / `KeyGesture.Parse` accepts a single gesture only; chord strings such as
+  `Ctrl+K, Ctrl+L` or `Shift+Esc` throw `ArgumentException` while loading `MainWindow.axaml`. Put
+  chord descriptions in `ToolTip.Tip` and handle them in `OnPreviewKeyDown`; use `Escape` (not `Esc`)
+  for the key name.
+* `SettingsService` / `MainWindowViewModel` are shared by several feature batches; keep additions
+  grouped by feature and never copy interleaved WIP from the shared tree when rebuilding a branch.
+
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change
   touched: `git status` before staging, because other agents leave WIP in this tree.

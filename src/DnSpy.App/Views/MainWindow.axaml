@@ -54,6 +54,8 @@
                                                     <MenuItem Header="Close" InputGesture="Ctrl+F4" Click="TabContextClose_Click" />
                                                     <MenuItem Header="Close All Tabs" Click="TabContextCloseAll_Click" />
                                                     <MenuItem Header="Close All But This" Click="TabContextCloseOthers_Click" />
+                                                    <MenuItem Header="Close All Tabs But This (Window)" Click="TabContextCloseAllTabsButThis_Click" />
+                                                    <MenuItem Header="Close All Groups But This" Click="TabContextCloseAllGroupsButThis_Click" />
                                                     <Separator />
                                                     <MenuItem Header="New Tab" InputGesture="Ctrl+T" Click="TabContextNewTab_Click" />
                                                     <Separator />
@@ -111,30 +113,31 @@
         </DataTemplate>
     </Window.DataTemplates>
 
-    <Grid RowDefinitions="Auto,1,Auto,1,*,Auto">
+    <Grid RowDefinitions="Auto,1,Auto,1,Auto,*,Auto">
         <!-- ================= Menu bar ================= -->
         <Menu Grid.Row="0" Background="{DynamicResource MenuBackgroundBrush}">
-            <MenuItem Header="_File">
+            <MenuItem x:Name="FileMenu" Header="_File">
                 <MenuItem Header="_Open Assembly…" InputGesture="Ctrl+O" Command="{Binding OpenAssemblyCommand}" />
                 <MenuItem Header="Open from _GAC…" InputGesture="Ctrl+Shift+O" Command="{Binding OpenRuntimeAssemblyCommand}" />
                 <MenuItem Header="Open _List…" Command="{Binding OpenListCommand}" />
                 <MenuItem Header="Create _Assembly…" Command="{Binding CreateAssemblyCommand}" />
                 <MenuItem Header="Create _NetModule…" Command="{Binding CreateNetModuleCommand}" />
-                <MenuItem x:Name="RecentFilesMenu" Header="_Recent Files" SubmenuOpened="RecentFilesMenu_SubmenuOpened" />
+                <MenuItem x:Name="RecentFilesMenu" Header="_Recent Files" IsEnabled="{Binding HasRecentFiles}" SubmenuOpened="RecentFilesMenu_SubmenuOpened" />
                 <Separator />
                 <MenuItem Header="_Export to Project…" InputGesture="Ctrl+E" Command="{Binding ExportCommand}" />
                 <MenuItem Header="Decompile _Module" Command="{Binding DecompileModuleCommand}" />
                 <MenuItem Header="Open _Hex Editor" Click="OpenHexEditor_Click" />
                 <Separator />
-                <MenuItem Header="_Save Code…" InputGesture="Ctrl+S" Command="{Binding SaveCodeCommand}" />
+                <MenuItem x:Name="FileSaveCodeMenuItem" Header="_Save Code…" InputGesture="Ctrl+S" Command="{Binding SaveCodeCommand}" />
                 <MenuItem Header="Save _All" InputGesture="Ctrl+Shift+S" Command="{Binding SaveAllCommand}" />
                 <MenuItem Header="Save Assembly _As…" Command="{Binding SaveAssemblyAsCommand}" />
-                <MenuItem Header="Save _Module…" Command="{Binding SaveModuleCommand}" />
+                <MenuItem x:Name="FileSaveModuleMenuItem" Header="Save _Module…" Command="{Binding SaveModuleCommand}" />
                 <MenuItem Header="_Reload Assembly" InputGesture="Ctrl+R" Command="{Binding ReloadCommand}" />
                 <MenuItem Header="Reload A_ll Assemblies" Command="{Binding ReloadAllAssembliesCommand}" />
                 <Separator />
                 <MenuItem Header="_Close Tab" InputGesture="Ctrl+W" Command="{Binding CloseDocumentCommand}" CommandParameter="{Binding ActiveDocument}" />
                 <MenuItem Header="Close _All Documents" Command="{Binding CloseAllDocumentsCommand}" />
+                <MenuItem x:Name="FileCloseAllMenuItem" Header="Close All" Command="{Binding CloseAllDocumentsCommand}" />
                 <MenuItem Header="Close All _Assemblies" Command="{Binding CloseAllAssembliesCommand}" />
                 <MenuItem Header="Close Old In-Memory Modules" Command="{Binding CloseOldInMemoryModulesCommand}" />
                 <MenuItem Header="Close All Framework Assemblies" Command="{Binding CloseFrameworkAssembliesCommand}" />
@@ -144,7 +147,7 @@
                 <MenuItem Header="_Settings…" Command="{Binding SettingsCommand}" />
                 <MenuItem Header="E_xit" Click="Exit_Click" />
             </MenuItem>
-            <MenuItem Header="_Edit">
+            <MenuItem x:Name="EditMenu" Header="_Edit">
                 <MenuItem Header="_Find…" InputGesture="Ctrl+F" Command="{Binding FindInDocumentCommand}" />
                 <MenuItem Header="_Replace…" InputGesture="Ctrl+H" Command="{Binding ReplaceInDocumentCommand}" />
                 <MenuItem Header="_Incremental Search" InputGesture="Ctrl+I" Command="{Binding IncrementalSearchInDocumentCommand}" />
@@ -160,13 +163,27 @@
                 </MenuItem>
                 <MenuItem Header="_Bookmarks">
                     <MenuItem Header="_Toggle Bookmark" InputGesture="Ctrl+F2" Command="{Binding ToggleBookmarkCommand}" />
-                    <MenuItem Header="_Next Bookmark" InputGesture="F2" Command="{Binding NextBookmarkCommand}" ToolTip.Tip="Go to next bookmark (F2; Ctrl+K, Ctrl+N)" />
-                    <MenuItem Header="_Previous Bookmark" InputGesture="Shift+F2" Command="{Binding PreviousBookmarkCommand}" ToolTip.Tip="Go to previous bookmark (Shift+F2; Ctrl+K, Ctrl+P)" />
+                    <MenuItem Header="_Next Bookmark" InputGesture="F2" Command="{Binding NextBookmarkCommand}" ToolTip.Tip="Go to next bookmark (F2; Ctrl+K, Ctrl+N; Ctrl+B, Ctrl+N)" />
+                    <MenuItem Header="_Previous Bookmark" InputGesture="Shift+F2" Command="{Binding PreviousBookmarkCommand}" ToolTip.Tip="Go to previous bookmark (Shift+F2; Ctrl+K, Ctrl+P; Ctrl+B, Ctrl+P)" />
+                    <MenuItem Header="Next Bookmark in Document" Command="{Binding NextBookmarkInDocumentCommand}" />
+                    <MenuItem Header="Previous Bookmark in Document" Command="{Binding PreviousBookmarkInDocumentCommand}" />
+                    <MenuItem Header="Next Bookmark With Same Label" Command="{Binding NextBookmarkWithSameLabelCommand}" />
+                    <MenuItem Header="Previous Bookmark With Same Label" Command="{Binding PreviousBookmarkWithSameLabelCommand}" />
                     <Separator />
                     <MenuItem Header="Remove Bookmark" Command="{Binding RemoveBookmarkCommand}" />
-                    <MenuItem Header="Remove All Bookmarks in Document" Command="{Binding ClearDocumentBookmarksCommand}" />
+                    <MenuItem Header="Remove Selected Bookmarks" Command="{Binding RemoveSelectedBookmarksCommand}" />
+                    <MenuItem Header="Remove Matching Bookmarks" Command="{Binding RemoveMatchingBookmarksCommand}" />
+                    <MenuItem Header="Clear All Bookmarks in Document" Command="{Binding ClearDocumentBookmarksCommand}" />
                     <MenuItem Header="Clear All Bookmarks" Command="{Binding RemoveAllBookmarksCommand}" />
+                    <Separator />
                     <MenuItem Header="Enable/Disable Bookmark" Command="{Binding ToggleEnableBookmarkCommand}" />
+                    <MenuItem Header="Enable All Bookmarks" Command="{Binding EnableAllBookmarksCommand}" />
+                    <MenuItem Header="Disable All Bookmarks" Command="{Binding DisableAllBookmarksCommand}" />
+                    <MenuItem Header="Toggle Matching Bookmarks" Command="{Binding ToggleMatchingBookmarksCommand}" />
+                    <Separator />
+                    <MenuItem Header="Export Bookmarks…" Command="{Binding ExportBookmarksCommand}" />
+                    <MenuItem Header="Import Bookmarks…" Command="{Binding ImportBookmarksCommand}" />
+                    <MenuItem Header="Copy Formatted Bookmarks" Command="{Binding CopyFormattedBookmarksCommand}" />
                     <Separator />
                     <MenuItem Header="Show Bookmarks Window" Command="{Binding ShowBookmarksDockCommand}" ToolTip.Tip="Show Bookmarks (Ctrl+K, Ctrl+W)" />
                 </MenuItem>
@@ -227,8 +244,8 @@
                 </MenuItem>
                 <MenuItem Header="Copy IL Bytes" Click="ContextCopyIlBytes_Click" />
             </MenuItem>
-            <MenuItem Header="_View">
-                <MenuItem Header="_Theme">
+            <MenuItem x:Name="ViewMenu" Header="_View">
+                <MenuItem x:Name="ThemesMenu" Header="_Theme" SubmenuOpened="ThemesMenu_SubmenuOpened">
                     <MenuItem Header="_Dark" Command="{Binding SetThemeCommand}" CommandParameter="Dark" />
                     <MenuItem Header="_Light" Command="{Binding SetThemeCommand}" CommandParameter="Light" />
                     <MenuItem Header="_Blue" Command="{Binding SetThemeCommand}" CommandParameter="Blue" />
@@ -248,16 +265,58 @@
                     <MenuItem Header="C#" Command="{Binding ViewCSharpCommand}" />
                     <MenuItem Header="IL" Command="{Binding ViewILCommand}" />
                     <MenuItem Header="VB" Command="{Binding ViewVisualBasicCommand}" />
+                    <Separator />
+                    <MenuItem x:Name="UiLanguageMenu" Header="_UI Language" SubmenuOpened="UiLanguageMenu_SubmenuOpened" />
                 </MenuItem>
                 <MenuItem Header="_Code" InputGesture="Ctrl+Alt+D0" Command="{Binding FocusCodeViewCommand}" />
-                <MenuItem Header="_Assembly Explorer" InputGesture="Ctrl+Alt+L" Command="{Binding FocusAssemblyExplorerCommand}" />
-                <MenuItem Header="_Output" InputGesture="Alt+D2" Command="{Binding ShowOutputDockCommand}" />
-                <MenuItem Header="_C# Interactive" InputGesture="Ctrl+Alt+N" Command="{Binding SelectDockTabCommand}" CommandParameter="Scripting" />
+                <MenuItem Header="_Assembly Explorer" InputGesture="Ctrl+Alt+L" ToggleType="CheckBox"
+                          IsChecked="{Binding ExplorerVisible, Mode=TwoWay}" ToolTip.Tip="Show or hide the Assembly Explorer tool window" />
+                <MenuItem Header="_Output" InputGesture="Alt+D2" ToggleType="CheckBox"
+                          IsChecked="{Binding IsOutputTabVisible, Mode=TwoWay}" ToolTip.Tip="Show or hide the Output tool window" />
+                <MenuItem Header="_C# Interactive" InputGesture="Ctrl+Alt+N" ToggleType="CheckBox"
+                          IsChecked="{Binding IsScriptingTabVisible, Mode=TwoWay}" ToolTip.Tip="Show or hide the C# Interactive tool window" />
                 <Separator />
-                <MenuItem Header="_Bookmarks" Command="{Binding ShowBookmarksDockCommand}" ToolTip.Tip="Show Bookmarks tool window (Ctrl+K, Ctrl+W)" />
-                <MenuItem Header="Search _Results" Command="{Binding ShowSearchDockCommand}" />
-                <MenuItem Header="_Analyzer" Command="{Binding ShowAnalyzerDockCommand}" />
-                <MenuItem Header="_Debug &amp; Diagnostics" Command="{Binding SelectDockTabCommand}" CommandParameter="Debug" />
+                <MenuItem Header="_Bookmarks" ToolTip.Tip="Bookmarks tool window and navigation">
+                    <MenuItem Header="Bookmarks _Window" ToggleType="CheckBox" IsChecked="{Binding IsBookmarksTabVisible, Mode=TwoWay}"
+                              ToolTip.Tip="Show or hide the Bookmarks tool window (Ctrl+K, Ctrl+W)" />
+                    <MenuItem Header="_Toggle Bookmark" InputGesture="Ctrl+F2" Command="{Binding ToggleBookmarkCommand}" />
+                    <Separator />
+                    <MenuItem Header="Go to _Next Bookmark" InputGesture="F2" Command="{Binding NextBookmarkCommand}" />
+                    <MenuItem Header="Go to _Previous Bookmark" InputGesture="Shift+F2" Command="{Binding PreviousBookmarkCommand}" />
+                    <MenuItem Header="Next Bookmark in Document" Command="{Binding NextBookmarkInDocumentCommand}" />
+                    <MenuItem Header="Previous Bookmark in Document" Command="{Binding PreviousBookmarkInDocumentCommand}" />
+                    <MenuItem Header="Next Bookmark With Same Label" Command="{Binding NextBookmarkWithSameLabelCommand}" />
+                    <MenuItem Header="Previous Bookmark With Same Label" Command="{Binding PreviousBookmarkWithSameLabelCommand}" />
+                    <Separator />
+                    <MenuItem Header="Remove Bookmark" Command="{Binding RemoveBookmarkCommand}" />
+                    <MenuItem Header="Remove Selected Bookmarks" Command="{Binding RemoveSelectedBookmarksCommand}" />
+                    <MenuItem Header="Remove Matching Bookmarks" Command="{Binding RemoveMatchingBookmarksCommand}" />
+                    <MenuItem Header="Clear All Bookmarks in Document" Command="{Binding ClearDocumentBookmarksCommand}" />
+                    <MenuItem Header="Clear All Bookmarks" Command="{Binding RemoveAllBookmarksCommand}" />
+                    <Separator />
+                    <MenuItem Header="Enable All Bookmarks" Command="{Binding EnableAllBookmarksCommand}" />
+                    <MenuItem Header="Disable All Bookmarks" Command="{Binding DisableAllBookmarksCommand}" />
+                    <MenuItem Header="Toggle Matching Bookmarks" Command="{Binding ToggleMatchingBookmarksCommand}" />
+                    <Separator />
+                    <MenuItem Header="Export Bookmarks…" Command="{Binding ExportBookmarksCommand}" />
+                    <MenuItem Header="Import Bookmarks…" Command="{Binding ImportBookmarksCommand}" />
+                    <MenuItem Header="Copy Formatted Bookmarks" Command="{Binding CopyFormattedBookmarksCommand}" />
+                </MenuItem>
+                <MenuItem Header="Search _Results" ToggleType="CheckBox" IsChecked="{Binding IsSearchTabVisible, Mode=TwoWay}" />
+                <MenuItem Header="_Analyzer" ToggleType="CheckBox" IsChecked="{Binding IsAnalyzerTabVisible, Mode=TwoWay}" />
+                <MenuItem Header="_Debug &amp; Diagnostics" ToggleType="CheckBox" IsChecked="{Binding IsDebugTabVisible, Mode=TwoWay}" />
+                <MenuItem Header="_String References" ToggleType="CheckBox" IsChecked="{Binding IsStringReferencesTabVisible, Mode=TwoWay}" />
+                <MenuItem Header="Hide _All Tool Windows" InputGesture="Shift+Escape" Command="{Binding HideAllToolWindowsCommand}" />
+                <MenuItem Header="Move Assembly Explorer">
+                    <MenuItem Header="Left" Command="{Binding MoveToolWindowCommand}" CommandParameter="Explorer:Left" />
+                    <MenuItem Header="Right" Command="{Binding MoveToolWindowCommand}" CommandParameter="Explorer:Right" />
+                    <MenuItem Header="Bottom" Command="{Binding MoveToolWindowCommand}" CommandParameter="Explorer:Bottom" />
+                </MenuItem>
+                <MenuItem Header="Move Bookmarks Window">
+                    <MenuItem Header="Left" Command="{Binding MoveToolWindowCommand}" CommandParameter="Bookmarks:Left" />
+                    <MenuItem Header="Right" Command="{Binding MoveToolWindowCommand}" CommandParameter="Bookmarks:Right" />
+                    <MenuItem Header="Bottom" Command="{Binding MoveToolWindowCommand}" CommandParameter="Bookmarks:Bottom" />
+                </MenuItem>
                 <Separator />
                 <MenuItem Header="View _IL" Command="{Binding ViewILCommand}" />
                 <MenuItem Header="View _C#" Command="{Binding ViewCSharpCommand}" />
@@ -372,26 +431,33 @@
                 <Separator />
                 <MenuItem Header="_Options…" Click="DebugOptions_Click" />
             </MenuItem>
-            <MenuItem Header="_Window">
+            <MenuItem x:Name="WindowMenu" Header="_Window">
                 <MenuItem Header="_New Window" Command="{Binding NewWindowCommand}" />
                 <MenuItem Header="_Close" InputGesture="Ctrl+F4" Command="{Binding CloseDocumentCommand}" CommandParameter="{Binding ActiveDocument}" />
                 <MenuItem Header="_New Tab" InputGesture="Ctrl+T" Command="{Binding NewTabCommand}" />
                 <Separator />
                 <MenuItem Header="_New Horizontal Tab Group" Command="{Binding NewHorizontalTabGroupCommand}" />
                 <MenuItem Header="_New Vertical Tab Group" Command="{Binding NewVerticalTabGroupCommand}" />
+                <MenuItem Header="Use _Horizontal Tab Groups in Window" Command="{Binding UseHorizontalTabGroupsCommand}" />
+                <MenuItem Header="Use _Vertical Tab Groups in Window" Command="{Binding UseVerticalTabGroupsCommand}" />
                 <MenuItem Header="_Move to Next Tab Group" Command="{Binding MoveToNextTabGroupCommand}" />
                 <MenuItem Header="_Move to Previous Tab Group" Command="{Binding MoveToPreviousTabGroupCommand}" />
                 <MenuItem Header="Move _All Tabs to Next Tab Group" Command="{Binding MoveAllTabsToNextTabGroupCommand}" />
+                <MenuItem Header="Move All Tabs to Previous Tab Group" Command="{Binding MoveAllTabsToPreviousTabGroupCommand}" />
+                <MenuItem x:Name="MoveGroupAfterMenu" Header="Move Group _After" SubmenuOpened="MoveGroupAfterMenu_SubmenuOpened" />
+                <MenuItem x:Name="MoveGroupBeforeMenu" Header="Move Group _Before" SubmenuOpened="MoveGroupBeforeMenu_SubmenuOpened" />
                 <Separator />
                 <MenuItem Header="_Close Tab Group" Command="{Binding CloseTabGroupCommand}" />
+                <MenuItem Header="Close All Groups But This" Command="{Binding CloseAllGroupsButThisCommand}" />
                 <MenuItem Header="_Merge All Tab Groups" Command="{Binding MergeAllTabGroupsCommand}" />
                 <MenuItem Header="Close _All Tabs" Command="{Binding CloseAllTabsCommand}" />
+                <MenuItem Header="Close All Tabs But This" Command="{Binding CloseAllTabsButThisCommand}" CommandParameter="{Binding ActiveDocument}" />
                 <Separator />
                 <MenuItem x:Name="WindowTabsMenu" Header="Open _Tabs" SubmenuOpened="WindowTabsMenu_SubmenuOpened" />
                 <Separator />
                 <MenuItem Header="_Windows…" Command="{Binding WindowsDialogCommand}" />
             </MenuItem>
-            <MenuItem Header="_Help">
+            <MenuItem x:Name="HelpMenu" Header="_Help">
                 <MenuItem Header="Latest _Release" Click="HelpLatestRelease_Click" />
                 <MenuItem Header="_Issues" Click="HelpIssues_Click" />
                 <MenuItem Header="_Wiki" Click="HelpWiki_Click" />
@@ -441,7 +507,7 @@
                     </Button>
                     <Border Classes="toolbar-separator" />
                     <TextBlock Text="Language" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="4,0,6,0" />
-                    <ComboBox Width="74" SelectedIndex="{Binding SelectedLanguageIndex, Mode=TwoWay}" ToolTip.Tip="Decompiler output language">
+                    <ComboBox x:Name="ToolbarLanguageCombo" Width="74" SelectedIndex="{Binding SelectedLanguageIndex, Mode=TwoWay}" ToolTip.Tip="Decompiler output language">
                         <ComboBoxItem Content="C#" />
                         <ComboBoxItem Content="IL" />
                         <ComboBoxItem Content="VB" />
@@ -478,6 +544,27 @@
                             <TextBlock Text="Start" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
+                    <Button x:Name="DebugContinueButton" Classes="toolbar icon-only" Click="DebugContinue_Click" IsEnabled="False" ToolTip.Tip="Continue (F5)">
+                        <Image Source="avares://dnSpy/Assets/Icons/Run.16.16.png" Width="16" Height="16" />
+                    </Button>
+                    <Button x:Name="DebugPauseButton" Classes="toolbar icon-only" Click="DebugPause_Click" IsEnabled="False" ToolTip.Tip="Break All (Ctrl+Alt+Break)">
+                        <TextBlock Text="Ⅱ" FontSize="13" VerticalAlignment="Center" />
+                    </Button>
+                    <Button x:Name="DebugStopButton" Classes="toolbar icon-only" Click="DebugStop_Click" IsEnabled="False" ToolTip.Tip="Stop Debugging (Shift+F5)">
+                        <TextBlock Text="■" FontSize="12" VerticalAlignment="Center" />
+                    </Button>
+                    <Button x:Name="DebugRestartButton" Classes="toolbar icon-only" Click="DebugRestart_Click" IsEnabled="False" ToolTip.Tip="Restart (Ctrl+Shift+F5)">
+                        <TextBlock Text="↻" FontSize="14" VerticalAlignment="Center" />
+                    </Button>
+                    <Button x:Name="DebugStepOverButton" Classes="toolbar icon-only" Click="DebugStepOver_Click" IsEnabled="False" ToolTip.Tip="Step Over (F10)">
+                        <TextBlock Text="⤵" FontSize="13" VerticalAlignment="Center" />
+                    </Button>
+                    <Button x:Name="DebugStepIntoButton" Classes="toolbar icon-only" Click="DebugStepInto_Click" IsEnabled="False" ToolTip.Tip="Step Into (F11)">
+                        <TextBlock Text="⤓" FontSize="13" VerticalAlignment="Center" />
+                    </Button>
+                    <Button x:Name="DebugStepOutButton" Classes="toolbar icon-only" Click="DebugStepOut_Click" IsEnabled="False" ToolTip.Tip="Step Out (Shift+F11)">
+                        <TextBlock Text="⤴" FontSize="13" VerticalAlignment="Center" />
+                    </Button>
                     <Button x:Name="FullScreenButton" Classes="toolbar icon-only" IsVisible="{Binding IsFullScreen}"
                             Click="ToggleFullScreen_Click" ToolTip.Tip="{Binding FullScreenButtonToolTip}">
                         <TextBlock Text="⤢" FontSize="15" VerticalAlignment="Center" />
@@ -510,10 +597,38 @@
 
         <Border Grid.Row="3" Background="{DynamicResource BorderBrushX}" />
 
+        <!-- ================= Info bars ================= -->
+        <ItemsControl Grid.Row="4" x:Name="InfoBarHost" ItemsSource="{Binding InfoBars}" IsVisible="{Binding HasInfoBars}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InfoBarItem">
+                    <Border IsVisible="{Binding IsVisible}"
+                            Background="{DynamicResource PanelAltBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="10,5">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Image Grid.Column="0" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Message}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button Classes="secondary" Content="{Binding ActionText}" IsVisible="{Binding HasAction}"
+                                        Command="{Binding ActionCommand}" CommandParameter="{Binding ActionParameter}" MinHeight="22" Padding="8,1" FontSize="11" />
+                                <Button Classes="secondary" Content="{Binding SecondaryActionText}" IsVisible="{Binding HasSecondaryAction}"
+                                        Command="{Binding SecondaryActionCommand}" CommandParameter="{Binding SecondaryActionParameter}" MinHeight="22" Padding="8,1" FontSize="11" />
+                                <Button Classes="toolbar icon-only" Content="✕" Command="{Binding CloseCommand}" CommandParameter="{Binding}"
+                                        MinWidth="22" MinHeight="22" Padding="2" FontSize="10" ToolTip.Tip="Close" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
         <!-- ================= Main area ================= -->
-        <Grid Grid.Row="4" ColumnDefinitions="300,5,*">
+        <Grid Grid.Row="5" x:Name="MainAreaGrid" ColumnDefinitions="300,5,*">
             <!-- Assembly Explorer -->
-            <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}">
+            <Border Grid.Column="0" x:Name="ExplorerPanel" IsVisible="{Binding ExplorerVisible}" Background="{DynamicResource PanelBackgroundBrush}">
                 <Grid RowDefinitions="Auto,*,Auto">
                     <Border Grid.Row="0" Height="32" Background="{DynamicResource PanelAltBackgroundBrush}"
                             BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="8,0,4,0">
@@ -532,7 +647,9 @@
 
                     <TreeView Grid.Row="1" x:Name="ExplorerTree"
                               ItemsSource="{Binding Explorer.Roots}"
+                              SelectionMode="Multiple"
                               SelectedItem="{Binding Explorer.SelectedNode, Mode=TwoWay}"
+                              SelectionChanged="ExplorerTree_SelectionChanged"
                               Background="Transparent"
                               BorderThickness="0"
                               Padding="2,2,2,4"
@@ -578,17 +695,17 @@
                 </Grid>
             </Border>
 
-            <GridSplitter Grid.Column="1" Background="{DynamicResource BorderBrushX}" ResizeDirection="Columns" />
+            <GridSplitter Grid.Column="1" x:Name="ExplorerSplitter" Background="{DynamicResource BorderBrushX}" ResizeDirection="Columns" />
 
             <!-- Document area -->
-            <Grid Grid.Column="2" RowDefinitions="*,Auto,Auto" Background="{DynamicResource CodeBackgroundBrush}">
+            <Grid Grid.Column="2" x:Name="DocumentArea" RowDefinitions="*,Auto,Auto" Background="{DynamicResource CodeBackgroundBrush}">
                 <!-- Tab group split area (populated dynamically for one or more groups) -->
                 <Grid Grid.Row="0" x:Name="TabGroupGrid" Background="{DynamicResource CodeBackgroundBrush}" />
 
                 <!-- Bottom tool window -->
-                <GridSplitter Grid.Row="1" Height="4" Background="{DynamicResource BorderBrushX}"
+                <GridSplitter Grid.Row="1" x:Name="BottomDockSplitter" Height="4" Background="{DynamicResource BorderBrushX}"
                               ResizeDirection="Rows" IsVisible="{Binding IsBottomDockVisible}" />
-                <Border Grid.Row="2" Height="300" IsVisible="{Binding IsBottomDockVisible}"
+                <Border Grid.Row="2" x:Name="BottomDockPanel" Height="300" IsVisible="{Binding IsBottomDockVisible}"
                         Background="{DynamicResource PanelBackgroundBrush}"
                         BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
                     <Grid RowDefinitions="Auto,*">
@@ -597,42 +714,42 @@
                                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Height="31">
                             <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0">
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="1">
-                                    <Button Classes="dock-tab" Classes.active="{Binding IsSearchTabActive}"
+                                    <Button Classes="dock-tab" IsVisible="{Binding IsSearchTabVisible}" Classes.active="{Binding IsSearchTabActive}"
                                             Command="{Binding SelectDockTabCommand}" CommandParameter="Search">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Image Source="avares://dnSpy/Assets/Icons/Search.16.16.png" Width="14" Height="14" />
                                             <TextBlock Text="Search Results" FontSize="12" />
                                         </StackPanel>
                                     </Button>
-                                    <Button Classes="dock-tab" Classes.active="{Binding IsAnalyzerTabActive}"
+                                    <Button Classes="dock-tab" IsVisible="{Binding IsAnalyzerTabVisible}" Classes.active="{Binding IsAnalyzerTabActive}"
                                             Command="{Binding SelectDockTabCommand}" CommandParameter="Analyzer">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Image Source="avares://dnSpy/Assets/Icons/ClassPublic.16.16.png" Width="14" Height="14" />
                                             <TextBlock Text="Analyzer" FontSize="12" />
                                         </StackPanel>
                                     </Button>
-                                    <Button Classes="dock-tab" Classes.active="{Binding IsOutputTabActive}"
+                                    <Button Classes="dock-tab" IsVisible="{Binding IsOutputTabVisible}" Classes.active="{Binding IsOutputTabActive}"
                                             Command="{Binding SelectDockTabCommand}" CommandParameter="Output">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Image Source="avares://dnSpy/Assets/Icons/Output.16.16.png" Width="14" Height="14" />
                                             <TextBlock Text="Output" FontSize="12" />
                                         </StackPanel>
                                     </Button>
-                                    <Button Classes="dock-tab" Classes.active="{Binding IsScriptingTabActive}"
+                                    <Button Classes="dock-tab" IsVisible="{Binding IsScriptingTabVisible}" Classes.active="{Binding IsScriptingTabActive}"
                                             Command="{Binding SelectDockTabCommand}" CommandParameter="Scripting">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Image Source="avares://dnSpy/Assets/Icons/CSInteractiveWindow.16.16.png" Width="14" Height="14" />
                                             <TextBlock Text="C# Interactive" FontSize="12" />
                                         </StackPanel>
                                     </Button>
-                                    <Button Classes="dock-tab" Classes.active="{Binding IsDebugTabActive}"
+                                    <Button Classes="dock-tab" IsVisible="{Binding IsDebugTabVisible}" Classes.active="{Binding IsDebugTabActive}"
                                             Command="{Binding SelectDockTabCommand}" CommandParameter="Debug">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Image Source="avares://dnSpy/Assets/Icons/Run.16.16.png" Width="14" Height="14" />
                                             <TextBlock Text="Debug &amp; Diagnostics" FontSize="12" />
                                         </StackPanel>
                                     </Button>
-                                    <Button Classes="dock-tab" Classes.active="{Binding IsBookmarksTabActive}"
+                                    <Button Classes="dock-tab" IsVisible="{Binding IsBookmarksTabVisible}" Classes.active="{Binding IsBookmarksTabActive}"
                                             Command="{Binding SelectDockTabCommand}" CommandParameter="Bookmarks">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Image Source="avares://dnSpy/Assets/Icons/Bookmark.16.16.png" Width="14" Height="14" />
@@ -720,7 +837,7 @@
         </Grid>
 
         <!-- ================= Status bar ================= -->
-        <Border Grid.Row="5" Height="24" Background="{DynamicResource StatusBarBackgroundBrush}">
+        <Border Grid.Row="6" Height="24" Background="{DynamicResource StatusBarBackgroundBrush}">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="10" Margin="9,0,10,0">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                     <Image Source="avares://dnSpy/Assets/Icons/StatusInformation.16.16.png" Width="13" Height="13" />

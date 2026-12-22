@@ -39,14 +39,35 @@ public partial class WindowsDialog : Window
 
 	public ObservableCollection<WindowListEntry> Entries { get; } = new();
 
-	public WindowListEntry? SelectedEntry { get; set; }
+	private WindowListEntry? _selectedEntry;
+	private bool _syncingSelectionFromList;
+	public WindowListEntry? SelectedEntry
+	{
+		get => _selectedEntry;
+		set
+		{
+			if (ReferenceEquals(_selectedEntry, value))
+				return;
+			_selectedEntry = value;
+			if (!_syncingSelectionFromList)
+			{
+				SelectedEntries.Clear();
+				if (value is not null)
+					SelectedEntries.Add(value);
+				UpdateButtons();
+			}
+		}
+	}
+	public List<WindowListEntry> SelectedEntries { get; private set; } = new();
 
 	public void RefreshEntries()
 	{
 		var selectedDoc = SelectedEntry?.Document;
+		var selectedDocs = WindowsList?.SelectedItems?.OfType<WindowListEntry>().Select(e => e.Document).ToHashSet() ?? new HashSet<CodeDocumentViewModel>();
 		Entries.Clear();
-		foreach (var doc in _vm.Documents)
+		foreach (var doc in _vm.AllDocuments.OrderBy(d => d.TabTitle, StringComparer.OrdinalIgnoreCase).ThenBy(d => d.Assembly.FileName, StringComparer.OrdinalIgnoreCase))
 			Entries.Add(new WindowListEntry { Document = doc });
+		SelectedEntries = Entries.Where(e => selectedDocs.Contains(e.Document)).ToList();
 		SelectedEntry = Entries.FirstOrDefault(e => ReferenceEquals(e.Document, selectedDoc)) ?? Entries.FirstOrDefault(e => ReferenceEquals(e.Document, _vm.ActiveDocument)) ?? Entries.FirstOrDefault();
 		if (WindowsList is not null && !ReferenceEquals(WindowsList.SelectedItem, SelectedEntry))
 			WindowsList.SelectedItem = SelectedEntry;
@@ -59,10 +80,10 @@ public partial class WindowsDialog : Window
 	{
 		if (ActivateButton is null || SaveButton is null || CloseWindowButton is null)
 			return;
-		var hasSelection = SelectedEntry is not null;
-		ActivateButton.IsEnabled = hasSelection;
-		SaveButton.IsEnabled = hasSelection;
-		CloseWindowButton.IsEnabled = hasSelection;
+		var hasSelection = SelectedEntry is not null || SelectedEntries.Count > 0;
+		ActivateButton.IsEnabled = SelectedEntry is not null || SelectedEntries.Count > 0;
+		SaveButton.IsEnabled = SelectedEntry is not null || SelectedEntries.Count > 0;
+		CloseWindowButton.IsEnabled = SelectedEntries.Count > 0 || SelectedEntry is not null;
 	}
 
 	public bool TryActivateSelected()
@@ -85,17 +106,28 @@ public partial class WindowsDialog : Window
 
 	public bool TryCloseSelected()
 	{
-		if (SelectedEntry is null)
+		var docs = SelectedEntries.Count > 0 ? SelectedEntries.Select(e => e.Document).ToList()
+			: SelectedEntry is not null ? new List<CodeDocumentViewModel> { SelectedEntry.Document } : new List<CodeDocumentViewModel>();
+		if (docs.Count == 0)
 			return false;
-		var doc = SelectedEntry.Document;
-		_vm.CloseDocument(doc);
+		foreach (var doc in docs)
+			_vm.CloseDocument(doc);
 		RefreshEntries();
 		return true;
 	}
 
 	private void WindowsList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
 	{
-		SelectedEntry = WindowsList.SelectedItem as WindowListEntry;
+		_syncingSelectionFromList = true;
+		try
+		{
+			SelectedEntries = WindowsList.SelectedItems?.OfType<WindowListEntry>().ToList() ?? new List<WindowListEntry>();
+			_selectedEntry = WindowsList.SelectedItem as WindowListEntry ?? SelectedEntries.FirstOrDefault();
+		}
+		finally
+		{
+			_syncingSelectionFromList = false;
+		}
 		UpdateButtons();
 	}
 
