@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:vm="using:DnSpy.App.ViewModels"
+		xmlns:controls="using:DnSpy.App.Controls"
 		x:Class="DnSpy.App.Views.DebuggerWindow"
 		x:DataType="vm:DebuggerWindowViewModel"
 		Title="Debugger — dnSpy Next"
@@ -134,6 +135,12 @@
 							ToolTip.Tip="Step Into (F11)" />
 					<Button x:Name="StepOutButton" Classes="toolbar" Content="Step Out" Command="{Binding StepOutCommand}"
 							ToolTip.Tip="Step Out (Shift+F11)" />
+					<Button x:Name="SetNextStatementButton" Classes="toolbar" Content="Set Next Stmt" Command="{Binding SetNextStatementCommand}"
+							ToolTip.Tip="{Binding SetNextStatementSupportText}" />
+					<Button x:Name="UnwindToFrameButton" Classes="toolbar" Content="Unwind" Command="{Binding UnwindToFrameCommand}"
+							ToolTip.Tip="{Binding UnwindToFrameSupportText}" />
+					<Button x:Name="EditAndContinueButton" Classes="toolbar" Content="EnC" Command="{Binding EditAndContinueCommand}"
+							ToolTip.Tip="{Binding EditAndContinueSupportText}" />
 					<Border Classes="toolbar-separator" />
 					<Button x:Name="StopButton" Classes="toolbar" Content="■ Stop" Command="{Binding StopCommand}"
 							ToolTip.Tip="Stop debugging (Shift+F5)" />
@@ -146,6 +153,11 @@
 							ToolTip.Tip="Configure exception breakpoints (break when thrown per exception type)" />
 					<Button x:Name="ModulesButton" Classes="toolbar" Content="Modules…" Click="Modules_Click"
 							ToolTip.Tip="Show loaded modules collected from DAP module events (Ctrl+Alt+U)" />
+					<Border Classes="toolbar-separator" />
+					<Button x:Name="MemoryPaneButton" Classes="toolbar" Content="Memory" Click="ToggleMemoryPane_Click"
+							ToolTip.Tip="Show/hide the Memory pane (read-only process memory in HexView; DAP readMemory when supported, otherwise ClrMD read-only attach)" />
+					<Button x:Name="DisassemblyPaneButton" Classes="toolbar" Content="Disassembly" Click="ToggleDisassemblyPane_Click"
+							ToolTip.Tip="Show/hide the Disassembly pane (DAP disassemble when supported, otherwise ClrMD + Iced.Intel; falls back to labelled IL (managed) when no instruction pointer exists)" />
 				</StackPanel>
 				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
 					<Panel Width="10" Height="10" VerticalAlignment="Center">
@@ -337,7 +349,7 @@
 						  Background="Transparent" />
 
 			<!-- Right workspace -->
-			<Grid Grid.Column="2" Margin="6" RowDefinitions="1.02*,4,1.18*,4,0.88*">
+			<Grid Grid.Column="2" Margin="6" RowDefinitions="1.02*,4,1.18*,4,0.88*,4,Auto">
 				<!-- Threads + Call Stack -->
 				<Grid Grid.Row="0" ColumnDefinitions="*,4,1.3*">
 					<Border Grid.Column="0" Classes="panel" ClipToBounds="True">
@@ -381,6 +393,13 @@
 								<ListBox x:Name="CallStackList" Classes="debug-list"
 										 ItemsSource="{Binding StackFrames}"
 										 SelectedItem="{Binding SelectedFrame, Mode=TwoWay}">
+									<ListBox.ContextMenu>
+										<ContextMenu Opening="CallStackContextMenu_Opening">
+											<MenuItem x:Name="CallStackSetNextMenuItem" Header="Set Next Statement" Click="SetNextStatementMenu_Click" />
+											<MenuItem x:Name="CallStackUnwindMenuItem" Header="Unwind to Frame" Click="UnwindToFrameMenu_Click" />
+											<MenuItem x:Name="CallStackEditAndContinueMenuItem" Header="Edit and Continue" Click="EditAndContinueMenu_Click" />
+										</ContextMenu>
+									</ListBox.ContextMenu>
 									<ListBox.ItemTemplate>
 										<DataTemplate x:DataType="vm:StackFrameItemViewModel">
 											<TextBlock Text="{Binding DisplayText}" ToolTip.Tip="{Binding DisplayText}"
@@ -418,11 +437,12 @@
 										<StackPanel Orientation="Horizontal" Spacing="6" Margin="1,1,0,1" VerticalAlignment="Center"
 													  ContextRequested="VariableItem_ContextRequested">
 											<StackPanel.ContextMenu>
-												<ContextMenu>
+												<ContextMenu Opening="VariableContextMenu_Opening">
 													<MenuItem Header="Copy Value" Click="CopyVariableValueMenu_Click" />
 													<MenuItem Header="Copy Name" Click="CopyVariableNameMenu_Click" />
 													<MenuItem Header="Add to Watch" Click="AddVariableWatchMenu_Click" />
 													<MenuItem Header="Edit Value…" Click="EditVariableValueMenu_Click" />
+													<MenuItem x:Name="VariableShowInMemoryMenuItem" Header="Show in Memory" Click="ShowInMemoryMenu_Click" />
 													<Separator />
 													<MenuItem Header="Expand" Click="ExpandVariableMenu_Click" />
 													<MenuItem Header="Collapse" Click="CollapseVariableMenu_Click" />
@@ -569,6 +589,149 @@
 								</ScrollViewer>
 								<TextBlock Classes="empty-hint" IsVisible="{Binding IsOutputEmpty}"
 										   Text="Program output and debugger messages appear here." />
+							</Grid>
+						</Grid>
+					</Border>
+				</Grid>
+
+				<GridSplitter Grid.Row="5" Height="4" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+							  Background="Transparent" IsVisible="{Binding ShowAnyExtendedPane}" />
+
+				<!-- Memory + Disassembly panes (toggle from toolbar or FocusDebuggerPane/OpenDebuggerToolWindow) -->
+				<Grid Grid.Row="6" x:Name="ExtendedPanesGrid" Height="250" ColumnDefinitions="*,4,*"
+					  IsVisible="{Binding ShowAnyExtendedPane}">
+					<Border Grid.Column="0" x:Name="MemoryPane" Classes="panel" ClipToBounds="True"
+							IsVisible="{Binding ShowMemoryPane}">
+						<Grid RowDefinitions="Auto,Auto,Auto,*">
+							<Border Grid.Row="0" Classes="panel-header">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="Memory" />
+									<TextBlock Grid.Column="1" Classes="panel-meta" Text="{Binding MemorySourceText}"
+											   ToolTip.Tip="{Binding MemorySourceText}" MaxWidth="240" />
+								</Grid>
+							</Border>
+							<Border Grid.Row="1" Padding="8,6" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+								<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+									<TextBlock Grid.Column="0" Classes="field-label" Text="Address" />
+									<TextBox Grid.Column="1" x:Name="MemoryAddressBox" Text="{Binding MemoryAddressText, Mode=TwoWay}"
+											 PlaceholderText="0x7f..." FontFamily="DejaVu Sans Mono, monospace" />
+									<TextBlock Grid.Column="2" Classes="field-label" Text="Bytes" />
+									<TextBox Grid.Column="3" x:Name="MemoryByteCountBox" Text="{Binding MemoryReadCountText, Mode=TwoWay}"
+											 Width="64" FontFamily="DejaVu Sans Mono, monospace" />
+									<Button Grid.Column="4" x:Name="MemoryGoButton" Classes="accent" Content="Go"
+											Command="{Binding MemoryGoCommand}" Padding="10,2" MinHeight="24"
+											ToolTip.Tip="Read live process memory at the address (DAP readMemory when supported, otherwise ClrMD read-only attach)" />
+									<Button Grid.Column="5" x:Name="MemoryModulesButton" Classes="secondary" Content="Modules"
+											Command="{Binding MemoryRefreshModulesCommand}" Padding="10,2" MinHeight="24"
+											ToolTip.Tip="Load loaded-module base/size ranges through a read-only ClrMD attach" />
+								</Grid>
+							</Border>
+							<Border Grid.Row="2" Padding="8,4" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+								<Grid ColumnDefinitions="220,*" ColumnSpacing="8">
+									<ComboBox Grid.Column="0" x:Name="MemoryModulesCombo" HorizontalAlignment="Stretch"
+											  ItemsSource="{Binding MemoryModules}"
+											  SelectedItem="{Binding SelectedMemoryModule, Mode=TwoWay}"
+											  PlaceholderText="Module ranges (ClrMD)"
+											  ToolTip.Tip="{Binding MemoryModulesStatusText}" FontSize="11">
+										<ComboBox.ItemTemplate>
+											<DataTemplate x:DataType="vm:MemoryModuleItemViewModel">
+												<TextBlock Text="{Binding DisplayText}" FontFamily="DejaVu Sans Mono, monospace"
+														   FontSize="11" TextTrimming="CharacterEllipsis" />
+											</DataTemplate>
+										</ComboBox.ItemTemplate>
+									</ComboBox>
+									<TextBlock Grid.Column="1" x:Name="MemoryStatusTextBlock" Text="{Binding MemoryStatusText}"
+											   Classes.status-error="{Binding HasMemoryError}" FontSize="11"
+											   Foreground="{DynamicResource TextSecondaryBrush}"
+											   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+											   ToolTip.Tip="{Binding MemoryErrorText}" />
+								</Grid>
+							</Border>
+							<Grid Grid.Row="3" Background="{DynamicResource CodeBackgroundBrush}">
+								<controls:HexView Grid.Row="0" x:Name="MemoryHexView"
+												  Document="{Binding MemoryDocument}"
+												  BytesPerRow="16" ShowAscii="True" FontSize="13" />
+								<TextBlock Classes="empty-hint" IsVisible="{Binding IsMemoryEmpty}"
+										   Text="Enter an address above and click Go, or use Show in Memory from a variable. Bytes come from the live debuggee (ClrMD fallback when DAP readMemory is unsupported)." />
+							</Grid>
+						</Grid>
+					</Border>
+
+					<GridSplitter Grid.Column="1" x:Name="ExtendedPaneSplitter" Width="4" ResizeDirection="Columns"
+								  ResizeBehavior="PreviousAndNext" Background="Transparent"
+								  IsVisible="{Binding ShowMemoryPane}" />
+
+					<Border Grid.Column="2" x:Name="DisassemblyPane" Classes="panel" ClipToBounds="True"
+							IsVisible="{Binding ShowDisassemblyPane}">
+						<Grid RowDefinitions="Auto,Auto,Auto,*">
+							<Border Grid.Row="0" Classes="panel-header">
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="Disassembly" />
+									<TextBlock Grid.Column="1" x:Name="DisassemblySourceTextBlock" Classes="panel-meta"
+											   Text="{Binding DisassemblySourceText}" MaxWidth="280"
+											   ToolTip.Tip="{Binding DisassemblySourceText}" />
+								</Grid>
+							</Border>
+							<Border Grid.Row="1" Padding="8,6" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+								<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+									<TextBlock Grid.Column="0" Classes="field-label" Text="Address" />
+									<TextBox Grid.Column="1" x:Name="DisassemblyAddressBox" Text="{Binding DisassemblyAddressText, Mode=TwoWay}"
+											 PlaceholderText="0x7f..." FontFamily="DejaVu Sans Mono, monospace" />
+									<Button Grid.Column="2" x:Name="DisassembleGoButton" Classes="accent" Content="Go"
+											Command="{Binding DisassemblyGoCommand}" Padding="10,2" MinHeight="24"
+											ToolTip.Tip="Disassemble native memory at the address (DAP disassemble when supported, otherwise ClrMD + Iced.Intel)" />
+									<Button Grid.Column="3" x:Name="DisassemblyFrameButton" Classes="secondary" Content="Current Frame"
+											Command="{Binding DisassemblyFrameCommand}" Padding="10,2" MinHeight="24"
+											ToolTip.Tip="Disassemble at the selected frame's instruction pointer; when no native IP exists, shows managed IL labelled IL (managed)" />
+								</Grid>
+							</Border>
+							<Border Grid.Row="2" Padding="8,4" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1"
+									IsVisible="{Binding HasDisassemblyStatus}">
+								<StackPanel Spacing="2">
+									<TextBlock x:Name="DisassemblyStatusTextBlock" Text="{Binding DisassemblyStatusText}"
+											   Classes.status-error="{Binding DisassemblyIsError}" FontSize="11"
+											   Foreground="{DynamicResource TextSecondaryBrush}"
+											   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisassemblyStatusText}" />
+									<TextBlock x:Name="ManagedIlNoteTextBlock" Text="{Binding DisassemblyManagedILNote}"
+											   IsVisible="{Binding DisassemblyIsManagedIL}" FontSize="10.5"
+											   Foreground="{DynamicResource WarningBrush}" TextTrimming="CharacterEllipsis" />
+								</StackPanel>
+							</Border>
+							<Grid Grid.Row="3" Background="{DynamicResource CodeBackgroundBrush}">
+								<Grid RowDefinitions="Auto,*">
+									<Border Grid.Row="0" Padding="8,2" BorderBrush="{DynamicResource BorderBrushX}"
+											BorderThickness="0,0,0,1" Background="{DynamicResource PanelAltBackgroundBrush}">
+										<Grid ColumnDefinitions="100,190,*" ColumnSpacing="4">
+											<TextBlock Grid.Column="0" Text="Address" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+											<TextBlock Grid.Column="1" Text="Bytes" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+											<TextBlock Grid.Column="2" Text="Instruction" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+										</Grid>
+									</Border>
+									<ListBox Grid.Row="1" x:Name="DisassemblyList" Classes="debug-list"
+											 ItemsSource="{Binding DisassemblyLines}">
+										<ListBox.ItemTemplate>
+											<DataTemplate x:DataType="vm:DisassemblyLineViewModel">
+												<Grid ColumnDefinitions="100,190,*" ColumnSpacing="4">
+													<TextBlock Grid.Column="0" Text="{Binding AddressText}"
+															   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
+															   Foreground="{DynamicResource TextSecondaryBrush}" />
+													<TextBlock Grid.Column="1" Text="{Binding BytesText}"
+															   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
+															   Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+													<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+														<TextBlock Text="{Binding InstructionText}"
+																   FontFamily="DejaVu Sans Mono, monospace" FontSize="12" />
+														<TextBlock Text="{Binding SymbolText}"
+																   FontFamily="DejaVu Sans Mono, monospace" FontSize="11"
+																   Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+													</StackPanel>
+												</Grid>
+											</DataTemplate>
+										</ListBox.ItemTemplate>
+									</ListBox>
+								</Grid>
+								<TextBlock Classes="empty-hint" IsVisible="{Binding IsDisassemblyEmpty}"
+										   Text="Click Current Frame (or enter an address) to disassemble. If no native instruction pointer exists, managed IL is shown explicitly as IL (managed)." />
 							</Grid>
 						</Grid>
 					</Border>

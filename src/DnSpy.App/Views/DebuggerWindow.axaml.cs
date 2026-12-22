@@ -63,6 +63,180 @@ public partial class DebuggerWindow : Window
 	public Task InitializationTask => Task.CompletedTask;
 
 	// ---------------------------------------------------------------------
+	// Extended panes: public tool-window / focus entry points
+	// ---------------------------------------------------------------------
+
+	/// <summary>
+	/// Opens one of the debugger tool panes by name (Memory, Disassembly, Breakpoints, Threads,
+	/// Call Stack, Variables/Locals, Evaluate/Watch, Output). Returns true when the name is known.
+	/// </summary>
+	public bool OpenDebuggerToolWindow(string name)
+	{
+		string key = DebuggerWindowViewModel.NormalizePaneName(name);
+		bool opened = ViewModel.OpenToolWindow(name);
+		if (opened)
+			UpdateExtendedPaneLayout();
+		return opened;
+	}
+
+	/// <summary>
+	/// Opens (when hidden) and focuses the named debugger pane. Returns false for an unknown pane
+	/// name or when the pane's control is unavailable.
+	/// </summary>
+	public bool FocusDebuggerPane(string name)
+	{
+		string key = DebuggerWindowViewModel.NormalizePaneName(name);
+		if (key is "memory" or "disassembly")
+		{
+			bool visible = key == "memory" ? ViewModel.ShowMemoryPane : ViewModel.ShowDisassemblyPane;
+			if (!visible && !OpenDebuggerToolWindow(name))
+				return false;
+		}
+		else if (!OpenDebuggerToolWindow(name))
+		{
+			return false;
+		}
+		Control? target = key switch
+		{
+			"memory" => MemoryAddressBox,
+			"disassembly" => DisassemblyList ?? (Control?)DisassemblyAddressBox,
+			"breakpoints" => BreakpointsList,
+			"threads" => ThreadsList,
+			"callstack" => CallStackList,
+			"variables" or "locals" => VariablesTree,
+			"evaluate" or "watch" => EvaluateBox,
+			"output" => OutputTextBlock,
+			_ => null,
+		};
+		if (target is null)
+			return false;
+		Dispatcher.UIThread.Post(() =>
+		{
+			try { target.Focus(); }
+			catch { /* focus is best effort */ }
+		}, DispatcherPriority.Input);
+		try { target.Focus(); } catch { }
+		return true;
+	}
+
+	private void UpdateExtendedPaneLayout()
+	{
+		if (MemoryPane is null || DisassemblyPane is null || ExtendedPaneSplitter is null)
+			return;
+		bool showMemory = ViewModel.ShowMemoryPane;
+		bool showDisassembly = ViewModel.ShowDisassemblyPane;
+		if (showMemory && showDisassembly)
+		{
+			Grid.SetColumn(MemoryPane, 0);
+			Grid.SetColumnSpan(MemoryPane, 1);
+			Grid.SetColumn(ExtendedPaneSplitter, 1);
+			ExtendedPaneSplitter.IsVisible = true;
+			Grid.SetColumn(DisassemblyPane, 2);
+			Grid.SetColumnSpan(DisassemblyPane, 1);
+		}
+		else if (showMemory)
+		{
+			Grid.SetColumn(MemoryPane, 0);
+			Grid.SetColumnSpan(MemoryPane, 3);
+			ExtendedPaneSplitter.IsVisible = false;
+		}
+		else if (showDisassembly)
+		{
+			ExtendedPaneSplitter.IsVisible = false;
+			Grid.SetColumn(DisassemblyPane, 0);
+			Grid.SetColumnSpan(DisassemblyPane, 3);
+		}
+		else
+		{
+			ExtendedPaneSplitter.IsVisible = false;
+		}
+	}
+
+	private void ToggleMemoryPane_Click(object? sender, RoutedEventArgs e)
+	{
+		ViewModel.ShowMemoryPane = !ViewModel.ShowMemoryPane;
+		UpdateExtendedPaneLayout();
+		if (ViewModel.ShowMemoryPane)
+			FocusDebuggerPane("Memory");
+	}
+
+	private void ToggleDisassemblyPane_Click(object? sender, RoutedEventArgs e)
+	{
+		bool show = !ViewModel.ShowDisassemblyPane;
+		ViewModel.ShowDisassemblyPane = show;
+		UpdateExtendedPaneLayout();
+		if (show)
+		{
+			_ = ViewModel.ShowDisassemblyForCurrentFrameAsync();
+			FocusDebuggerPane("Disassembly");
+		}
+	}
+
+	private void CallStackContextMenu_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
+	{
+		if (sender is not ContextMenu menu)
+			return;
+		bool paused = ViewModel.IsPaused;
+		foreach (var item in menu.Items.OfType<MenuItem>())
+		{
+			if (ReferenceEquals(item, CallStackSetNextMenuItem) || string.Equals(item.Header as string, "Set Next Statement", StringComparison.Ordinal))
+			{
+				item.IsEnabled = ViewModel.CanSetNextStatement;
+				ToolTip.SetTip(item, ViewModel.SetNextStatementSupportText);
+			}
+			else if (ReferenceEquals(item, CallStackUnwindMenuItem) || string.Equals(item.Header as string, "Unwind to Frame", StringComparison.Ordinal))
+			{
+				item.IsEnabled = ViewModel.CanUnwindToFrame;
+				ToolTip.SetTip(item, ViewModel.UnwindToFrameSupportText);
+			}
+			else if (ReferenceEquals(item, CallStackEditAndContinueMenuItem) || string.Equals(item.Header as string, "Edit and Continue", StringComparison.Ordinal))
+			{
+				item.IsEnabled = ViewModel.CanEditAndContinue;
+				ToolTip.SetTip(item, ViewModel.EditAndContinueSupportText);
+			}
+		}
+		_ = paused;
+	}
+
+	private void SetNextStatementMenu_Click(object? sender, RoutedEventArgs e) =>
+		_ = ViewModel.SetNextStatementAtSelectedFrameAsync();
+
+	private void UnwindToFrameMenu_Click(object? sender, RoutedEventArgs e) =>
+		_ = ViewModel.UnwindToSelectedFrameAsync();
+
+	private void EditAndContinueMenu_Click(object? sender, RoutedEventArgs e) =>
+		_ = ViewModel.ApplyEditAndContinueAsync();
+
+	private void VariableContextMenu_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
+	{
+		if (sender is not ContextMenu menu)
+			return;
+		VariableNodeViewModel? variable = (menu.PlacementTarget as Control)?.DataContext as VariableNodeViewModel ?? ViewModel.SelectedVariable;
+		foreach (var item in menu.Items.OfType<MenuItem>())
+		{
+			if (string.Equals(item.Header as string, "Show in Memory", StringComparison.Ordinal))
+			{
+				bool canShow = ViewModel.CanShowInMemory(variable);
+				item.IsEnabled = canShow;
+				ToolTip.SetTip(item, canShow
+					? "Open the Memory pane at this variable's DAP memory address"
+					: "Show in Memory is unavailable: this variable has no memory address (DAP memoryReference).");
+			}
+		}
+	}
+
+	private void ShowInMemoryMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		VariableNodeViewModel? variable = GetVariableFromMenu(sender) ?? ViewModel.SelectedVariable;
+		if (variable is null)
+			return;
+		ViewModel.ShowMemoryPane = true;
+		UpdateExtendedPaneLayout();
+		_ = ViewModel.ShowInMemoryAsync(variable);
+		FocusDebuggerPane("Memory");
+	}
+
+	// ---------------------------------------------------------------------
 	// Automation / test helpers
 	// ---------------------------------------------------------------------
 
@@ -190,6 +364,12 @@ public partial class DebuggerWindow : Window
 					// Auto-scroll is best effort.
 				}
 			}, DispatcherPriority.Background);
+		}
+		else if (e.PropertyName is nameof(DebuggerWindowViewModel.ShowMemoryPane)
+			or nameof(DebuggerWindowViewModel.ShowDisassemblyPane)
+			or nameof(DebuggerWindowViewModel.ShowAnyExtendedPane))
+		{
+			UpdateExtendedPaneLayout();
 		}
 	}
 

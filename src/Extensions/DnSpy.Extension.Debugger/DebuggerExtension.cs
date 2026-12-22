@@ -13,7 +13,7 @@ namespace DnSpy.Extension.Debugger;
 /// snapshots and a full DAP debugger (Samsung netcoredbg) with breakpoints, stepping, threads,
 /// call stacks, scopes, variables and expression evaluation.
 /// </summary>
-public sealed class DebuggerExtension : IExtendedDebuggerExtension, IDebuggerProcessDetailsProvider
+public sealed class DebuggerExtension : IExtendedDebuggerExtension, IDebuggerProcessDetailsProvider, IMultiProcessDebuggerExtension
 {
 	private const string RunningState = "Running";
 	private const string ExitedState = "Exited";
@@ -29,6 +29,9 @@ public sealed class DebuggerExtension : IExtendedDebuggerExtension, IDebuggerPro
 	public string Category => "Debugging";
 
 	public IDapDebuggerService Debugging { get; } = new DapDebuggerService();
+
+	/// <summary>Creates an independent DAP debugger session (one netcoredbg per debuggee for multi-process debugging).</summary>
+	public IDapDebuggerService CreateDebugSession() => new DapDebuggerService();
 
 	public string Description =>
 		"Launch .NET and native processes with captured stdout/stderr, explore running processes and .NET detection, " +

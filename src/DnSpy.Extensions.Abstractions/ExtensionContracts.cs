@@ -440,15 +440,23 @@ public sealed record DebugBreakpointInfo(int Id, string FilePath, int Line, bool
 
 public sealed record DebugThreadInfo(int Id, string Name);
 
-public sealed record DebugStackFrameInfo(int Id, string FunctionName, string? SourcePath, int Line, int Column, string ModuleName, bool IsOptimized = false);
+public sealed record DebugStackFrameInfo(int Id, string FunctionName, string? SourcePath, int Line, int Column, string ModuleName, bool IsOptimized = false, string? InstructionPointerReference = null, string? ModuleId = null);
 
 public sealed record DebugScopeInfo(string Name, int VariablesReference, bool Expensive);
 
-public sealed record DebugVariableInfo(string Name, string Value, string Type, int VariablesReference, bool HasChildren);
+public sealed record DebugVariableInfo(string Name, string Value, string Type, int VariablesReference, bool HasChildren, string? MemoryReference = null);
 
-public sealed record DebugEvaluateResult(bool Success, string? Result, string? Type, int VariablesReference, string? Error);
+public sealed record DebugEvaluateResult(bool Success, string? Result, string? Type, int VariablesReference, string? Error, string? MemoryReference = null);
 
-public sealed record DebugStopEvent(string Reason, int ThreadId, string? Text, IReadOnlyList<DebugBreakpointInfo>? HitBreakpoints = null);
+public sealed record DebugStopEvent(
+    string Reason,
+    int ThreadId,
+    string? Text,
+    IReadOnlyList<DebugBreakpointInfo>? HitBreakpoints = null,
+    string? ExceptionType = null,
+    string? ExceptionModule = null,
+    string? ExceptionMessage = null,
+    string? ReturnValue = null);
 
 /// <summary>
 /// Full interactive debugger using the Debug Adapter Protocol with Samsung netcoredbg (MIT).

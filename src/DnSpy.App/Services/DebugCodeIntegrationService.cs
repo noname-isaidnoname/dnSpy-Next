@@ -1092,6 +1092,25 @@ public sealed class DebugCodeIntegrationService : IDisposable
 	{
 		if (_disposed || document is null || document.IsEditableIl)
 			return false;
+		// While paused with a stopped frame, Go To Disassembly uses the real debugger
+		// disassembly contract: DAP disassemble when supported, otherwise ClrMD process memory
+		// + Iced.Intel, and finally managed IL explicitly labelled "IL (managed)" when no
+		// native instruction pointer is available.
+		if (_debuggerVm is { IsPaused: true, SelectedFrame: not null } vm)
+		{
+			vm.ShowDisassemblyPane = true;
+			bool shown = await vm.ShowDisassemblyForCurrentFrameAsync().ConfigureAwait(true);
+			if (shown)
+			{
+				_debuggerWindow?.FocusDebuggerPane("Disassembly");
+				_main.StatusMessage = vm.DisassemblyIsManagedIL
+					? "Opened managed IL disassembly (labelled IL (managed)) for the current frame."
+					: "Opened native disassembly for the current frame.";
+				return true;
+			}
+			// Fall through to the managed IL editor view when the debugger pane could not
+			// produce disassembly for this frame (for example the module is not loaded).
+		}
 		if (document.Kind == CodeDocumentKind.IL && document.EntityToken != 0)
 		{
 			// Already viewing IL for this entity: jump to the mapped line if one is known.
@@ -1156,6 +1175,30 @@ public sealed class DebugCodeIntegrationService : IDisposable
 			NavigationRequested?.Invoke(this, new DebugNavigationRequest(ilDoc, ilLine.Value));
 		return true;
 	}
+
+	/// <summary>True when the active debugger has a stopped frame with a source location for Set Next Statement.</summary>
+	public bool CanSetNextStatement => _debuggerVm?.CanSetNextStatement == true;
+
+	/// <summary>
+	/// Sends a real DAP <c>gotoTargets</c> + <c>goto</c> Set Next Statement request through the
+	/// active debugger window; returns an honest unsupported result when the adapter lacks it.
+	/// </summary>
+	public async Task<DebugSetNextStatementResult> SetNextStatementAsync(int line, int? column = null, string? filePath = null)
+	{
+		if (_disposed || _debuggerVm is null)
+			return new DebugSetNextStatementResult(false, null, "No active debugger window.");
+		string path = filePath ?? _currentLocation?.SourcePath ?? _debuggerVm.SelectedFrame?.SourcePath ?? "";
+		if (string.IsNullOrWhiteSpace(path) || line <= 0)
+			return new DebugSetNextStatementResult(false, null, "A stopped source location is required for Set Next Statement.");
+		return await _debuggerVm.SetNextStatementAsync(path, line, column ?? _currentLocation?.Column).ConfigureAwait(true);
+	}
+
+	/// <summary>True when the active debugger can report supported engine operations.</summary>
+	public bool SupportsEditAndContinue => _debuggerVm?.SupportsEditAndContinue == true;
+	public bool SupportsUnwindToFrame => _debuggerVm?.SupportsUnwindToFrame == true;
+	public string EditAndContinueSupportText => _debuggerVm?.EditAndContinueSupportText ?? "No active debugger window.";
+	public string UnwindToFrameSupportText => _debuggerVm?.UnwindToFrameSupportText ?? "No active debugger window.";
+	public string SetNextStatementSupportText => _debuggerVm?.SetNextStatementSupportText ?? "No active debugger window.";
 
 	// ---------------------------------------------------------------------
 	// Dispose

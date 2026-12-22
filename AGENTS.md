@@ -852,6 +852,31 @@ instead.
   document/reveal state before clicking the next member, otherwise the async decompile hides the
   ordering bug.
 
+### 36. Debugger memory/disassembly fallbacks and engine capability limits (12/22/2026 01:35 PM)
+* Vendored netcoredbg 3.2.0-1092 advertises `supportsReadMemoryRequest=false`,
+  `supportsDisassembleRequest=false`, `supportsGotoTargetsRequest=false`,
+  `supportsEditAndContinue=false`, `supportsUnwindToFrame=false`. The real DAP errors are
+  `Failed command 'readMemory' : 0x80004001`, `Failed command 'disassemble' : 0x80004001`, and
+  `Failed command 'gotoTargets' : 0x80004001` (E_NOTIMPL); Set Next Statement, Unwind to Frame and
+  Edit and Continue never simulate with temporary breakpoints or fake state.
+* netcoredbg stack frames omit `instructionPointerReference`; `ClrMdMemoryService` resolves the
+  real native IP through ClrMD's managed stack walk keyed by netcoredbg's DAP thread id (OS thread
+  id). When no native IP exists, the Disassembly pane decompiles the frame method to managed IL
+  and labels it `IL (managed)`, never native.
+* ClrMD `DataTarget.AttachToProcess(Environment.ProcessId, ...)` throws
+  `Attaching to the current process is not supported. Use CreateSnapshotAndAttach instead.` and
+  `CreateSnapshotAndAttach` is Windows-only. `ClrMdMemoryService` falls back on Linux to the
+  internal `LinuxLiveDataReader` via reflection plus the public `DataTarget(IDataReader, options)`
+  constructor, so the offline self-read test exercises real process bytes.
+* `ClrMdMemoryService` uses `AttachToProcess(pid, suspend:false)` and preloads
+  `libunwind-x86_64.so.8` before loading the DAC, matching `DapClient`'s netcoredbg requirement on
+  .NET 11. Memory reads are capped at 16 MiB request size; module ranges come from
+  `DataTarget.EnumerateModules()`.
+* DebuggerWindow exposes Memory/Disassembly panes toggled from the toolbar and via
+  `OpenDebuggerToolWindow(name)` / `FocusDebuggerPane(name)`. Show in Memory stays disabled for
+  variables without a parseable DAP `memoryReference`/`memoryAddress`; failures show the real
+  adapter/ClrMD error text with `adapter error:` included.
+
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change
   touched: `git status` before staging, because other agents leave WIP in this tree.
