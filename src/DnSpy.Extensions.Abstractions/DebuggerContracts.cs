@@ -993,9 +993,9 @@ public sealed record DebuggerAdapterCapabilities(
 	public bool SupportsEditAndContinue { get; init; }
 	/// <summary>True when the adapter advertises an engine-level unwind-to-frame operation.</summary>
 	public bool SupportsUnwindToFrame { get; init; }
-	/// <summary>True when the adapter advertises the custom <c>freezeThread</c> request.</summary>
+	/// <summary>True when the adapter advertises <c>supportsFreezeThread</c> (custom DAP request <c>freezeThread</c>).</summary>
 	public bool SupportsFreezeThread { get; init; }
-	/// <summary>True when the adapter advertises the custom <c>thawThread</c> request.</summary>
+	/// <summary>True when the adapter advertises <c>supportsThawThread</c> (custom DAP request <c>thawThread</c>).</summary>
 	public bool SupportsThawThread { get; init; }
 }
 
@@ -2528,6 +2528,14 @@ public sealed record EnvironmentParseResult(
 /// </summary>
 public static class EnvironmentStringParser
 {
+	public static bool TryParse(string? text, out IReadOnlyList<KeyValuePair<string, string>> variables, out string? error)
+	{
+		var result = Parse(text);
+		variables = result.Variables;
+		error = result.Error;
+		return result.Success;
+	}
+
 	public static EnvironmentParseResult Parse(string? text)
 	{
 		var result = new List<KeyValuePair<string, string>>();
@@ -2598,8 +2606,28 @@ public static class EnvironmentStringParser
 
 // -------------------------------------------------------------------------
 // Process memory, native disassembly, Set Next Statement/goto and engine-level
-// edit-and-continue/unwind contracts (dnSpy Next debugger parity).
+// edit-and-continue/unwind contracts (dnSpy Next debugger parity), plus
+// thread freeze/thaw contracts (debugger-core).
 // -------------------------------------------------------------------------
+
+/// <summary>Result of a custom DAP thread freeze/thaw request.</summary>
+public sealed record DebugThreadFreezeResult(bool Success, bool Supported, string? Error = null)
+{
+	public static DebugThreadFreezeResult Unsupported(string error) => new(false, false, error);
+	public static DebugThreadFreezeResult Failed(string error) => new(false, true, error);
+	public static DebugThreadFreezeResult Ok() => new(true, true, null);
+}
+
+/// <summary>
+/// DAP thread freeze/thaw extension. Request names chosen for adapter alignment:
+/// <c>freezeThread</c> / <c>thawThread</c> with arguments <c>{"threadId": int}</c>;
+/// capabilities <c>supportsFreezeThread</c> / <c>supportsThawThread</c>.
+/// </summary>
+public interface IDapThreadFreezeService
+{
+	Task<DebugThreadFreezeResult> FreezeThreadAsync(int threadId, CancellationToken cancellationToken = default);
+	Task<DebugThreadFreezeResult> ThawThreadAsync(int threadId, CancellationToken cancellationToken = default);
+}
 
 /// <summary>Result of a DAP/ClrMD process memory read.</summary>
 public sealed record DebugMemoryReadResult(
@@ -2745,4 +2773,86 @@ public interface IDapExtendedDebuggerService : IAdvancedDapDebuggerService
 
 	/// <summary>Capability-gated engine edit-and-continue operation; reports an honest unsupported error when unavailable.</summary>
 	Task<DebugEngineOperationResult> ApplyEditAndContinueAsync(IReadOnlyList<DebugManagedEdit> edits, CancellationToken cancellationToken = default);
+}
+
+// -------------------------------------------------------------------------
+// Tracepoint caller frame resolution helpers (testable with fabricated frames)
+// -------------------------------------------------------------------------
+
+/// <summary>Minimal frame data needed to format caller tracepoint keywords.</summary>
+public sealed record TracepointFrameInfo(
+	string FunctionName,
+	string? ModuleName = null,
+	string? ModulePath = null,
+	string? SourcePath = null,
+	int Line = 0,
+	int? MethodToken = null,
+	int? ILOffset = null);
+
+/// <summary>Resolved metadata for a caller frame used by $CALLERMODULE/$CALLEROFFSET/$CALLERTOKEN.</summary>
+public sealed record TracepointCallerInfo(string? ModuleName, int? MethodToken, int? ILOffset);
+
+/// <summary>
+/// Formats the caller tracepoint keywords. Index rules match baseline dnSpy:
+/// <c>$CALLERMODULE</c>/<c>$CALLERMODULE1</c> = caller frame 1 (immediate caller), N = frame N.
+/// Formats: module name, <c>0x{ILOffset:X8}</c>, <c>0x{MethodToken:X8}</c>; empty when unavailable.
+/// </summary>
+public static class TracepointMessageFormatter
+{
+	public static int ResolveCallerIndex(string keyword)
+	{
+		string upper = (keyword ?? "").Trim().ToUpperInvariant();
+		string prefix = upper.StartsWith("CALLERMODULE", StringComparison.Ordinal) ? "CALLERMODULE"
+			: upper.StartsWith("CALLEROFFSET", StringComparison.Ordinal) ? "CALLEROFFSET"
+			: upper.StartsWith("CALLERTOKEN", StringComparison.Ordinal) ? "CALLERTOKEN"
+			: upper.StartsWith("CALLER", StringComparison.Ordinal) ? "CALLER"
+			: "";
+		if (prefix.Length == 0)
+			return -1;
+		string suffix = upper[prefix.Length..];
+		if (suffix.Length == 0)
+			return 1;
+		return int.TryParse(suffix, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int index) && index > 0
+			? index
+			: 1;
+	}
+
+	public static string FormatModule(string? moduleName) => string.IsNullOrWhiteSpace(moduleName) ? "" : moduleName!;
+	public static string FormatOffset(int? offset) => offset is int value ? "0x" + value.ToString("X8", System.Globalization.CultureInfo.InvariantCulture) : "";
+	public static string FormatToken(int? token) => token is int value ? "0x" + value.ToString("X8", System.Globalization.CultureInfo.InvariantCulture) : "";
+
+	public static string ResolveCallerKeyword(
+		string keyword,
+		IReadOnlyList<TracepointFrameInfo>? frames,
+		Func<TracepointFrameInfo, TracepointCallerInfo>? resolver = null)
+	{
+		int index = ResolveCallerIndex(keyword);
+		if (index < 0 || frames is null || index >= frames.Count)
+			return "";
+		var frame = frames[index];
+		TracepointCallerInfo? info = null;
+		try
+		{
+			info = resolver?.Invoke(frame);
+		}
+		catch
+		{
+			info = null;
+		}
+		string upper = (keyword ?? "").Trim().ToUpperInvariant();
+		if (upper.StartsWith("CALLERMODULE", StringComparison.Ordinal))
+		{
+			string module = info?.ModuleName is { Length: > 0 } fromResolver ? fromResolver : frame.ModuleName ?? "";
+			if (string.IsNullOrWhiteSpace(module) && !string.IsNullOrWhiteSpace(frame.ModulePath))
+			{
+				try { module = System.IO.Path.GetFileName(frame.ModulePath); } catch { }
+			}
+			return FormatModule(module);
+		}
+		if (upper.StartsWith("CALLEROFFSET", StringComparison.Ordinal))
+			return FormatOffset(info?.ILOffset ?? frame.ILOffset);
+		if (upper.StartsWith("CALLERTOKEN", StringComparison.Ordinal))
+			return FormatToken(info?.MethodToken ?? frame.MethodToken);
+		return "";
+	}
 }

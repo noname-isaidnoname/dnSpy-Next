@@ -12,15 +12,41 @@ public partial class EditEnvironmentDialog : Window
 	{
 	}
 
+	private readonly EnvironmentVariablesViewModel _original;
+
 	public EditEnvironmentDialog(EnvironmentVariablesViewModel source)
 	{
 		ArgumentNullException.ThrowIfNull(source);
 		ViewModel = source.Clone();
+		_original = source.Clone();
 		InitializeComponent();
 		DataContext = ViewModel;
 	}
 
 	public EnvironmentVariablesViewModel ViewModel { get; }
+
+	public bool AddMany(string? text)
+	{
+		bool ok = ViewModel.TryAddMany(text, out _);
+		if (ok && AddManyBox is not null)
+			AddManyBox.Text = "";
+		return ok;
+	}
+
+	public void ResetToOriginal()
+	{
+		ViewModel.CopyFrom(_original);
+	}
+
+	private void AddMany_Click(object? sender, RoutedEventArgs e) => AddMany(AddManyBox?.Text);
+
+	private void Reset_Click(object? sender, RoutedEventArgs e) => ResetToOriginal();
+
+	private void EnvironmentList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+	{
+		if (EnvironmentList?.SelectedItems is { } selected)
+			ViewModel.SetSelectedItems(selected.OfType<EnvironmentVariableItemViewModel>());
+	}
 	public bool Accepted { get; private set; }
 	public EnvironmentVariablesViewModel? Result { get; private set; }
 

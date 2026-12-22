@@ -599,7 +599,9 @@ public sealed class DebugCodeMappingService
 
 		string assemblyDirectory = Path.GetDirectoryName(assembly.Path) ?? "";
 		var entries = new List<DebugMappingEntry>();
-		var lines = document.Highlighted.Lines;
+		IReadOnlyList<string> lines = document.IsEditableIl
+			? NormalizeNewlines(document.EditableText).Split('\n')
+			: document.Highlighted.Lines;
 		int currentMethodToken = 0;
 		for (int i = 0; i < lines.Count; i++)
 		{

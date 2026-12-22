@@ -67,3 +67,29 @@ public sealed class CodeGlyphClickEventArgs : EventArgs
 
 /// <summary>Single-line tooltip text marked with a glyph line for hot paths.</summary>
 public sealed record CodeGlyphHoverInfo(int Line, CodeGlyphMarker Marker);
+
+
+/// <summary>Action requested from the glyph hover popup buttons.</summary>
+public enum CodeGlyphAction
+{
+	Delete,
+	Enable,
+	Disable,
+	EditSettings,
+	Tracepoint,
+}
+
+/// <summary>Event args for glyph hover popup button actions.</summary>
+public sealed class CodeGlyphActionEventArgs : EventArgs
+{
+	public CodeGlyphActionEventArgs(int line, CodeGlyphMarker? marker, CodeGlyphAction action)
+	{
+		Line = line;
+		Marker = marker;
+		Action = action;
+	}
+
+	public int Line { get; }
+	public CodeGlyphMarker? Marker { get; }
+	public CodeGlyphAction Action { get; }
+}

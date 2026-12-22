@@ -141,6 +141,13 @@
 						   Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
 			</Border>
 
+			<Border IsVisible="{Binding HasMachineWarning}" Background="{DynamicResource PanelAltBackgroundBrush}"
+					BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="2" Padding="9,6">
+				<TextBlock x:Name="MachineWarningText" Text="{Binding MachineWarningText}" FontSize="11.5"
+						   Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+			</Border>
+			<TextBlock Text="CreateProcess is disabled by the netcoredbg adapter (no create-process break event). Use host/arguments/timeout for the launch; Runtime Version maps to DOTNET_ROLL_FORWARD and host selection."
+					   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
 			<TextBlock x:Name="ErrorText" Text="{Binding ErrorText}" IsVisible="{Binding HasError}"
 					   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />
 		</StackPanel>

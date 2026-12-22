@@ -50,7 +50,7 @@
 		<Border Grid.Row="2" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
 			<Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Conditions are stored per exception. netcoredbg DAP filters only support exact exception type names; module conditions are informational."
+				<TextBlock Grid.Column="0" Text="Module conditions are enforced client-side by dnSpy Next after the exception stop (evaluates $exception and auto-continues when a condition fails); netcoredbg DAP filters only support exact exception type names."
 						   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
 						   TextWrapping="Wrap" MaxWidth="360" />
 				<Button Grid.Column="1" x:Name="AddConditionButton" Classes="secondary" Content="Add Condition"

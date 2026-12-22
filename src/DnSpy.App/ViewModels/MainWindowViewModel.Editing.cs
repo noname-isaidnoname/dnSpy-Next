@@ -594,6 +594,23 @@ public sealed partial class MainWindowViewModel
             HideCompilerGeneratedMembers = s.DebuggerHideCompilerGeneratedMembers,
             RespectHideMemberAttributes = s.DebuggerRespectHideMemberAttributes,
             HideDeprecatedError = s.DebuggerHideDeprecatedError,
+            CallStackShowModuleNames = s.DebuggerCallStackShowModuleNames,
+            CallStackShowParameterTypes = s.DebuggerCallStackShowParameterTypes,
+            CallStackShowParameterNames = s.DebuggerCallStackShowParameterNames,
+            CallStackShowParameterValues = s.DebuggerCallStackShowParameterValues,
+            CallStackShowDeclaringType = s.DebuggerCallStackShowDeclaringType,
+            CallStackShowNamespace = s.DebuggerCallStackShowNamespace,
+            CallStackShowReturnType = s.DebuggerCallStackShowReturnType,
+            CallStackShowTokens = s.DebuggerCallStackShowTokens,
+            CallStackShowIntrinsicKeywords = s.DebuggerCallStackShowIntrinsicKeywords,
+            OutputCategories = new DebuggerOutputCategoryOptions(
+                s.DebuggerOutputShowProgramStdout,
+                s.DebuggerOutputShowProgramStderr,
+                s.DebuggerOutputShowDebuggerMessages,
+                s.DebuggerOutputShowModuleEvents,
+                s.DebuggerOutputShowThreadEvents,
+                s.DebuggerOutputShowProcessEvents,
+                s.DebuggerOutputShowExceptionEvents),
         };
     }
 
