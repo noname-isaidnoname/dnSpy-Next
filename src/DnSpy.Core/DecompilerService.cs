@@ -22,6 +22,8 @@ public enum DecompilerLanguage
     CSharp,
     IL,
     VisualBasic,
+    /// <summary>IL disassembly with decompiled C# method bodies interleaved as comments (fmr. IL with C#).</summary>
+    Mixed,
 }
 
 public sealed record DecompileResult(
@@ -36,6 +38,7 @@ public sealed record DecompileResult(
     {
         DecompilerLanguage.CSharp => "C#",
         DecompilerLanguage.VisualBasic => "VB",
+        DecompilerLanguage.Mixed => "IL with C#",
         _ => "IL",
     };
 
@@ -209,6 +212,7 @@ public sealed class DecompilerService
                 {
                     DecompilerLanguage.CSharp => DecompileCSharpToken(assembly, token, cancellationToken),
                     DecompilerLanguage.VisualBasic => DecompileVisualBasicToken(assembly, token, cancellationToken),
+                    DecompilerLanguage.Mixed => DecompileMixedToken(assembly, token, cancellationToken),
                     _ => DecompileILToken(assembly, token, cancellationToken),
                 };
                 var result = new DecompileResult(decompiled.Text, decompiled.Error, language, sw.Elapsed, decompiled.TokenLines);
@@ -345,6 +349,8 @@ public sealed class DecompilerService
                         extraComments: xmlDocs).Text;
                 }
                 text = ApplyILPostProcessing(text, Preferences);
+                if (language == DecompilerLanguage.Mixed)
+                    text = InjectMixedMethodBodies(assembly, text, null, cancellationToken);
                 text = NormalizeOutputText(text);
             }
             var result = new DecompileResult(text, error, language, sw.Elapsed);
@@ -523,6 +529,163 @@ public sealed class DecompilerService
             tokenLines = AddAccessorTokenLines(assembly.Module, application.TokenLines);
         }
         return new DecompiledTokenText(NormalizeOutputText(text), tokenLines);
+    }
+
+
+    private DecompiledTokenText DecompileMixedToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var il = DecompileILToken(assembly, token, cancellationToken);
+        var table = MDToken.ToTable(token);
+        IEnumerable<MethodDef>? methods = null;
+        try
+        {
+            var rid = token & 0x00FFFFFF;
+            switch (table)
+            {
+                case Table.Method:
+                    var resolvedMethod = assembly.Module.ResolveToken(token) as MethodDef;
+                    methods = resolvedMethod is not null ? new[] { resolvedMethod } : null;
+                    break;
+                case Table.TypeDef:
+                    var type = assembly.Module.ResolveToken(token) as TypeDef;
+                    methods = type?.Methods.ToList();
+                    break;
+                case Table.Assembly:
+                case Table.Module:
+                    methods = assembly.Module.GetTypes().SelectMany(t => t.Methods).ToList();
+                    break;
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            methods = null;
+        }
+        var text = methods is null
+            ? il.Text
+            : InjectMixedMethodBodies(assembly, il.Text, methods.ToList(), cancellationToken);
+        return new DecompiledTokenText(NormalizeOutputText(text), il.TokenLines, il.Error);
+    }
+
+    /// <summary>
+    /// Inserts decompiled C# method bodies as comment blocks before each IL <c>.method</c>
+    /// declaration (the practical equivalent of dnSpy's IL-with-C# method body disassembler).
+    /// </summary>
+    private string InjectMixedMethodBodies(
+        LoadedAssembly assembly,
+        string ilText,
+        IReadOnlyList<MethodDef>? methods,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(ilText) || !ilText.Contains(".method", StringComparison.Ordinal))
+            return ilText;
+        var candidates = methods ?? assembly.Module.GetTypes().SelectMany(t => t.Methods).ToList();
+        var byName = new Dictionary<string, Queue<MethodDef>>(StringComparer.Ordinal);
+        foreach (var method in candidates)
+        {
+            var name = method.Name?.String ?? "";
+            if (!byName.TryGetValue(name, out var queue))
+                byName[name] = queue = new Queue<MethodDef>();
+            queue.Enqueue(method);
+        }
+        var lines = ilText.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+        var output = new List<string>(lines.Length + 64);
+        var used = new HashSet<MethodDef>();
+        foreach (var line in lines)
+        {
+            var trimmed = line.TrimStart();
+            if (trimmed.StartsWith(".method", StringComparison.Ordinal))
+            {
+                var method = PickMixedMethod(line, candidates, byName, used);
+                if (method is not null)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var csharp = TryDecompileMethodBodyForMixed(assembly, method, cancellationToken);
+                    if (!string.IsNullOrWhiteSpace(csharp))
+                    {
+                        output.Add("// C#:");
+                        foreach (var csharpLine in csharp.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+                        {
+                            var trimmedCs = csharpLine.TrimEnd();
+                            if (trimmedCs.Length == 0)
+                                output.Add("//");
+                            else
+                                output.Add("// " + trimmedCs);
+                        }
+                        output.Add("//");
+                    }
+                }
+            }
+            output.Add(line);
+        }
+        return string.Join('\n', output);
+    }
+
+    private static MethodDef? PickMixedMethod(
+        string ilMethodLine,
+        IReadOnlyList<MethodDef> candidates,
+        Dictionary<string, Queue<MethodDef>> byName,
+        HashSet<MethodDef> used)
+    {
+        // Try to derive the method name from ".method ... Name(" (also handles constructors).
+        var openParen = ilMethodLine.IndexOf('(');
+        var head = openParen > 0 ? ilMethodLine[..openParen] : ilMethodLine;
+        var tokens = head.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        for (int i = tokens.Length - 1; i >= 0; i--)
+        {
+            var token = tokens[i].Trim();
+            if (token.Length == 0 || token.StartsWith(".", StringComparison.Ordinal))
+                continue;
+            if (token is "instance" or "static" or "public" or "private" or "protected" or "internal" or "virtual" or "abstract" or "final" or "hidebysig" or "specialname" or "rtspecialname" or "cil" or "managed" or "newsact" or "strict" or "noinline" or "aggressiveinlining" or "dllimport" or "runtime")
+                continue;
+            // Method name may be quoted or include generic arity.
+            var name = token.Trim('\'');
+            if (byName.TryGetValue(name, out var queue))
+            {
+                while (queue.Count > 0)
+                {
+                    var method = queue.Dequeue();
+                    if (used.Add(method))
+                        return method;
+                }
+            }
+            if (name.EndsWith("::.ctor", StringComparison.Ordinal) || name == ".ctor")
+            {
+                var ctor = candidates.FirstOrDefault(m => m.Name?.String == ".ctor" && used.Add(m));
+                if (ctor is not null)
+                    return ctor;
+            }
+            break;
+        }
+        // Fallback: next unused method in metadata order.
+        foreach (var candidate in candidates)
+        {
+            if (used.Add(candidate))
+                return candidate;
+        }
+        return null;
+    }
+
+    private string? TryDecompileMethodBodyForMixed(LoadedAssembly assembly, MethodDef method, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (method is null || !method.HasBody || method.MDToken.Raw == 0)
+                return null;
+            cancellationToken.ThrowIfCancellationRequested();
+            var handle = MetadataTokens.EntityHandle(unchecked((int)method.MDToken.Raw));
+            var text = RunCSharpDecompile(assembly, decompiler => decompiler.Decompile(handle));
+            cancellationToken.ThrowIfCancellationRequested();
+            return text;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private DecompiledTokenText DecompileVisualBasicToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)

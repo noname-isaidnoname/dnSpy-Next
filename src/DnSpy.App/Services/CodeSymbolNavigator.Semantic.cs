@@ -707,6 +707,8 @@ public sealed partial class CodeSymbolNavigator
 
 		string? runtimePath = referencePath;
 		if (string.IsNullOrWhiteSpace(runtimePath) || !File.Exists(runtimePath))
+			runtimePath = TryFindAssemblyFileInSearchDirectories(assemblyName, doc, assemblies);
+		if (string.IsNullOrWhiteSpace(runtimePath) || !File.Exists(runtimePath))
 			runtimePath = TryGetTrustedPlatformPath(assemblyName);
 		if (string.IsNullOrWhiteSpace(runtimePath) || !File.Exists(runtimePath))
 			return null;
@@ -720,6 +722,68 @@ public sealed partial class CodeSymbolNavigator
 			TargetToken: token,
 			RuntimeAssemblyPath: runtimePath,
 			RuntimeAssemblyName: assemblyName);
+	}
+
+
+	private static string? TryFindAssemblyFileInSearchDirectories(
+		string? assemblyName,
+		SemanticDocument doc,
+		IReadOnlyList<LoadedAssembly> assemblies)
+	{
+		if (string.IsNullOrWhiteSpace(assemblyName))
+			return null;
+		var fileName = assemblyName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
+			assemblyName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+			? assemblyName
+			: assemblyName + ".dll";
+		var directories = new List<string>();
+		void AddDirectory(string? dir)
+		{
+			if (string.IsNullOrWhiteSpace(dir))
+				return;
+			if (!directories.Contains(dir, StringComparer.OrdinalIgnoreCase))
+				directories.Add(dir);
+		}
+		try
+		{
+			foreach (var dir in doc.DocumentAssembly.SearchDirectories)
+				AddDirectory(dir);
+		}
+		catch { }
+		try
+		{
+			var moduleDir = Path.GetDirectoryName(doc.DocumentAssembly.Path);
+			AddDirectory(moduleDir);
+		}
+		catch { }
+		foreach (var assembly in assemblies)
+		{
+			try { AddDirectory(Path.GetDirectoryName(assembly.Path)); } catch { }
+		}
+		foreach (var dir in directories)
+		{
+			try
+			{
+				var candidate = Path.Combine(dir, fileName);
+				if (File.Exists(candidate))
+					return candidate;
+				if (!fileName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+					continue;
+				var exe = Path.ChangeExtension(candidate, ".exe");
+				if (File.Exists(exe))
+					return exe;
+				// Platform-specific runtime directory layouts.
+				var runtimeDir = Path.Combine(dir, "runtimes", "win-x64", "lib");
+				if (Directory.Exists(runtimeDir))
+				{
+					var found = Directory.EnumerateFiles(runtimeDir, fileName, SearchOption.AllDirectories).FirstOrDefault();
+					if (found is not null)
+						return found;
+				}
+			}
+			catch { }
+		}
+		return null;
 	}
 
 	private static SymbolNavigationTarget? TryTargetFromToken(LoadedAssembly assembly, int token, string? fallbackName)

@@ -99,6 +99,30 @@ public sealed partial class CodeSymbolNavigator
 			if (clickedLine.Length == 0)
 				return null;
 			int col = Math.Clamp(columnIndex, 0, clickedLine.Length);
+			var assemblies = BuildAssemblyList(assembly, otherLoadedAssemblies);
+			var contextAssembly = contextNode?.Assembly ?? assembly;
+			var contextType = GetContextType(contextNode, contextAssembly);
+
+			if (LooksLikeIL(documentText))
+			{
+				var ilName = ExtractIdentifierAt(clickedLine, col);
+				if (string.IsNullOrEmpty(ilName))
+					ilName = WordAt(clickedLine, col);
+				var ilTarget = TryResolveIL(assembly, contextNode, documentText, rawLines, lineIndex, col, ilName, assemblies);
+				if (ilTarget is not null)
+					return ilTarget;
+				return null;
+			}
+			if (LooksLikeVisualBasic(documentText))
+			{
+				var vbName = WordAt(clickedLine, col);
+				var vbTarget = TryResolveVisualBasic(assembly, contextAssembly, contextNode, contextType,
+					documentText, rawLines, lineIndex, col, vbName, assemblies);
+				if (vbTarget is not null)
+					return vbTarget;
+				// fall through to generic lexical resolution if the VB heuristic had no answer
+			}
+
 			if (!TryExtractChain(clickedLine, col, out var segments, out bool isThis, out bool isBase))
 				return null;
 			if (segments.Count == 0)
@@ -108,9 +132,6 @@ public sealed partial class CodeSymbolNavigator
 			if (IsKeywordName(last) && last is not ("base" or "this"))
 				return null;
 
-			var assemblies = BuildAssemblyList(assembly, otherLoadedAssemblies);
-			var contextAssembly = contextNode?.Assembly ?? assembly;
-			var contextType = GetContextType(contextNode, contextAssembly);
 			var scope = FindMemberScope(infos, lineIndex);
 
 			if (segments.Count == 1) {
@@ -132,6 +153,22 @@ public sealed partial class CodeSymbolNavigator
 		catch {
 			return null;
 		}
+	}
+
+	private static string WordAt(string line, int column)
+	{
+		if (string.IsNullOrEmpty(line))
+			return "";
+		int col = Math.Clamp(column, 0, line.Length);
+		int start = col;
+		if (start > 0 && (start >= line.Length || !(char.IsLetterOrDigit(line[start]) || line[start] == '_')))
+			start--;
+		while (start > 0 && (char.IsLetterOrDigit(line[start - 1]) || line[start - 1] == '_'))
+			start--;
+		int end = start;
+		while (end < line.Length && (char.IsLetterOrDigit(line[end]) || line[end] == '_'))
+			end++;
+		return end > start ? line[start..end] : "";
 	}
 
 	// ---------------------------------------------------------------------
@@ -191,7 +228,7 @@ public sealed partial class CodeSymbolNavigator
 		// 3. Members of the context type or its hierarchy.
 		if (contextType is not null) {
 			var root = new ResolvedType(contextAssembly, contextType);
-			var member = FindMemberInHierarchy(root, name, assemblies, baseFirst: false);
+			var member = FindMemberInHierarchy(root, name, assemblies, baseFirst: false, rawLines[lineIndex]);
 			if (member is not null)
 				return ToTarget(member.Value);
 		}
@@ -245,7 +282,7 @@ public sealed partial class CodeSymbolNavigator
 					node?.DisplayName ?? StripArity(resolvedType.Value.Type.Name?.String));
 			}
 			var remaining = segments.GetRange(k, segments.Count - k);
-			var memberTarget = ResolveMemberChain(resolvedType.Value, remaining, assemblies);
+			var memberTarget = ResolveMemberChain(resolvedType.Value, remaining, assemblies, rawLines[lineIndex]);
 			if (memberTarget is not null)
 				return memberTarget;
 			return null;
@@ -257,7 +294,7 @@ public sealed partial class CodeSymbolNavigator
 				lineIndex, col, scope, assemblies);
 			if (qualifierType is not null) {
 				var remaining = segments.GetRange(1, segments.Count - 1);
-				var memberTarget = ResolveMemberChain(qualifierType.Value, remaining, assemblies);
+				var memberTarget = ResolveMemberChain(qualifierType.Value, remaining, assemblies, rawLines[lineIndex]);
 				if (memberTarget is not null)
 					return memberTarget;
 			}
@@ -270,11 +307,12 @@ public sealed partial class CodeSymbolNavigator
 	private SymbolNavigationTarget? ResolveMemberChain(
 		ResolvedType current,
 		List<string> remaining,
-		IReadOnlyList<LoadedAssembly> assemblies)
+		IReadOnlyList<LoadedAssembly> assemblies,
+		string? callLine = null)
 	{
 		for (int i = 0; i < remaining.Count; i++) {
 			string name = remaining[i];
-			var member = FindMemberInHierarchy(current, name, assemblies, baseFirst: false);
+			var member = FindMemberInHierarchy(current, name, assemblies, baseFirst: false, callLine);
 			if (member is null)
 				return null;
 			if (i == remaining.Count - 1)
@@ -1064,11 +1102,12 @@ public sealed partial class CodeSymbolNavigator
 		ResolvedType root,
 		string name,
 		IReadOnlyList<LoadedAssembly> assemblies,
-		bool baseFirst)
+		bool baseFirst,
+		string? callLine = null)
 	{
 		var hierarchy = BuildHierarchy(root, assemblies, baseFirst);
 		foreach (var rt in hierarchy) {
-			var match = FindMemberInSingleType(rt, name);
+			var match = FindMemberInSingleType(rt, name, callLine);
 			if (match is not null)
 				return match;
 		}
@@ -1148,7 +1187,7 @@ public sealed partial class CodeSymbolNavigator
 		return null;
 	}
 
-	private static MemberMatch? FindMemberInSingleType(ResolvedType rt, string name)
+	private static MemberMatch? FindMemberInSingleType(ResolvedType rt, string name, string? callLine = null)
 	{
 		try {
 			string declaringKey = (rt.Assembly.Path ?? "") + "|" + NormalizeTypeFullName(rt.Type);
@@ -1176,17 +1215,240 @@ public sealed partial class CodeSymbolNavigator
 					return new MemberMatch(rt.Assembly, node, evt, name, declaringKey);
 				}
 			}
+			MethodDef? bestMethod = null;
+			int bestScore = int.MinValue;
 			foreach (var method in rt.Type.Methods) {
-				if (string.Equals(method.Name?.String, name, StringComparison.Ordinal)) {
-					var node = FindNodeByToken(rt.Assembly, (int)method.MDToken.Raw);
-					return new MemberMatch(rt.Assembly, node, method, name, declaringKey);
+				if (!string.Equals(method.Name?.String, name, StringComparison.Ordinal))
+					continue;
+				int score = callLine is null ? 0 : ScoreMethodOverloadFromCall(method, callLine, name);
+				if (bestMethod is null || score > bestScore) {
+					bestMethod = method;
+					bestScore = score;
 				}
+			}
+			if (bestMethod is not null) {
+				var node = FindNodeByToken(rt.Assembly, (int)bestMethod.MDToken.Raw);
+				return new MemberMatch(rt.Assembly, node, bestMethod, name, declaringKey);
 			}
 		}
 		catch {
 			// ignore malformed metadata
 		}
 		return null;
+	}
+
+	/// <summary>
+	/// Lexical fallback overload scoring (used when Roslyn semantic resolution is unavailable,
+	/// e.g. VB heuristics or malformed C#): matches argument count, params/optional parameters and
+	/// simple literal/constructor argument types against the overload's parameter types.
+	/// </summary>
+	private static int ScoreMethodOverloadFromCall(MethodDef method, string callLine, string name)
+	{
+		var args = ExtractCallArgumentTexts(callLine, name);
+		if (args is null)
+			return 0;
+		var parameters = method.Parameters.Where(p => !p.IsHiddenThisParameter).ToList();
+		bool hasParams = parameters.Count > 0 && IsParamsParameter(parameters[^1]);
+		int required = 0;
+		foreach (var p in parameters) {
+			if (IsOptionalParameter(p) || IsParamsParameter(p))
+				continue;
+			required++;
+		}
+		if (args.Count < required)
+			return -1000;
+		if (!hasParams && args.Count > parameters.Count)
+			return -1000;
+		int score = 100;
+		score -= Math.Abs(Math.Max(args.Count, required) - parameters.Count) * 2;
+		for (int i = 0; i < args.Count; i++)
+		{
+			Parameter? p = i < parameters.Count ? parameters[i] : (hasParams ? parameters[^1] : null);
+			if (p is null)
+				return -1000;
+			var paramType = p.Type;
+			if (IsParamsParameter(p) && paramType is SZArraySig array && array.Next is not null)
+				paramType = array.Next;
+			var inferred = InferArgumentTypeName(args[i]);
+			if (inferred is null)
+				continue;
+			if (inferred == "null")
+			{
+				if (paramType.IsValueType)
+					score -= 15;
+				continue;
+			}
+			if (TypeNameMatches(paramType, inferred))
+				score += 4;
+			else if (IsNumericType(paramType) && IsNumericTypeName(inferred))
+				score += 1;
+			else
+				score -= 6;
+		}
+		if (hasParams)
+			score += 1;
+		return score;
+	}
+
+	private static bool IsParamsParameter(Parameter parameter)
+	{
+		try
+		{
+			if (parameter.ParamDef?.CustomAttributes is { } attrs)
+				foreach (var ca in attrs)
+					if (string.Equals(ca.TypeFullName, "System.ParamArrayAttribute", StringComparison.Ordinal))
+						return true;
+		}
+		catch { }
+		return false;
+	}
+
+	private static bool IsOptionalParameter(Parameter parameter) =>
+		parameter.ParamDef is { } pd && (pd.IsOptional || pd.HasConstant);
+
+	private static bool IsGenericParamType(TypeSig? type) =>
+		type is not null && type.ElementType is ElementType.MVar or ElementType.Var;
+
+	private static List<string>? ExtractCallArgumentTexts(string callLine, string name)
+	{
+		int search = 0;
+		int nameIndex = -1;
+		while (search < callLine.Length)
+		{
+			int idx = callLine.IndexOf(name, search, StringComparison.Ordinal);
+			if (idx < 0)
+				return null;
+			bool boundaryBefore = idx == 0 || !IsChainChar(callLine[idx - 1]);
+			int after = idx + name.Length;
+			bool boundaryAfter = after >= callLine.Length || !IsChainChar(callLine[after]);
+			if (boundaryBefore && boundaryAfter)
+			{
+				nameIndex = idx;
+				break;
+			}
+			search = idx + 1;
+		}
+		if (nameIndex < 0)
+			return null;
+		int open = callLine.IndexOf('(', nameIndex + name.Length);
+		if (open < 0)
+			return null;
+		int depth = 0;
+		var args = new List<string>();
+		int argStart = open + 1;
+		for (int i = open; i < callLine.Length; i++)
+		{
+			char c = callLine[i];
+			if (c == '"' || c == '\'')
+			{
+				char quote = c;
+				i++;
+				while (i < callLine.Length)
+				{
+					if (callLine[i] == '\\') { i += 2; continue; }
+					if (callLine[i] == quote) break;
+					i++;
+				}
+				continue;
+			}
+			if (c == '(' || c == '[' || c == '{')
+				depth++;
+			else if (c == ')' || c == ']' || c == '}')
+			{
+				depth--;
+				if (depth == 0)
+				{
+					var last = callLine[argStart..i].Trim();
+					if (last.Length > 0 || args.Count > 0)
+						args.Add(last);
+					return args;
+				}
+			}
+			else if (c == ',' && depth == 1)
+			{
+				args.Add(callLine[argStart..i].Trim());
+				argStart = i + 1;
+			}
+		}
+		return args;
+	}
+
+	private static string? InferArgumentTypeName(string arg)
+	{
+		var text = arg.Trim();
+		int colon = text.IndexOf(':');
+		if (colon > 0 && text[..colon].Trim().All(ch => char.IsLetterOrDigit(ch) || ch == '_'))
+			text = text[(colon + 1)..].Trim();
+		if (text.Length == 0)
+			return null;
+		if (text.StartsWith("$\"") || text.StartsWith("@\"") || text.StartsWith("\""))
+			return "String";
+		if (text.StartsWith("'")) return "Char";
+		if (text is "true" or "false") return "Boolean";
+		if (text == "null") return "null";
+		if (text.StartsWith("new ", StringComparison.Ordinal))
+		{
+			var rest = text[4..].TrimStart();
+			int end = 0;
+			while (end < rest.Length && (char.IsLetterOrDigit(rest[end]) || rest[end] is '_' or '.' or '<' or '>'))
+				end++;
+			var typeName = rest[..end];
+			int lt = typeName.IndexOf('<');
+			if (lt > 0) typeName = typeName[..lt];
+			int dot = typeName.LastIndexOf('.');
+			return dot >= 0 ? typeName[(dot + 1)..] : typeName;
+		}
+		if (char.IsDigit(text[0]) || text[0] == '-' && text.Length > 1 && char.IsDigit(text[1]))
+		{
+			if (text.EndsWith("f", StringComparison.OrdinalIgnoreCase)) return "Single";
+			if (text.EndsWith("m", StringComparison.OrdinalIgnoreCase)) return "Decimal";
+			if (text.EndsWith("d", StringComparison.OrdinalIgnoreCase)) return "Double";
+			if (text.EndsWith("L", StringComparison.OrdinalIgnoreCase)) return "Int64";
+			if (text.Contains('.') || text.Contains('e') || text.Contains('E')) return "Double";
+			return "Int32";
+		}
+		// Identifier/chain: try the last segment as a type name; unknown types are left unmatched
+		// (ScoreMethodOverloadFromCall treats unknown as neutral only when short name matches).
+		int lastDot = text.LastIndexOf('.');
+		if (lastDot >= 0 && lastDot + 1 < text.Length)
+		{
+			var tail = text[(lastDot + 1)..];
+			int end = 0;
+			while (end < tail.Length && (char.IsLetterOrDigit(tail[end]) || tail[end] == '_'))
+				end++;
+			if (end > 0) return tail[..end];
+		}
+		return null;
+	}
+
+	private static bool TypeNameMatches(TypeSig? paramType, string inferredName)
+	{
+		if (paramType is null)
+			return false;
+		var full = paramType.FullName ?? "";
+		var simple = full;
+		int dot = simple.LastIndexOf('.');
+		if (dot >= 0) simple = simple[(dot + 1)..];
+		int slash = simple.LastIndexOf('/');
+		if (slash >= 0) simple = simple[(slash + 1)..];
+		int bangs = simple.IndexOf('!');
+		if (bangs > 0) simple = simple[..bangs];
+		var target = inferredName;
+		return string.Equals(simple, target, StringComparison.Ordinal) ||
+			full == target ||
+			(target == "Int32" && simple is "Int32" or "Int64" or "Double" or "Single" or "Decimal") ||
+			(target == "String" && simple == "String") ||
+			(target == "Boolean" && simple == "Boolean");
+	}
+
+	private static bool IsNumericTypeName(string name) => name is "Int32" or "Int64" or "Int16" or "Byte" or "SByte" or "UInt32" or "UInt64" or "Single" or "Double" or "Decimal";
+
+	private static bool IsNumericType(TypeSig? type)
+	{
+		if (type is null)
+			return false;
+		return type.ElementType is ElementType.I4 or ElementType.U4 or ElementType.I8 or ElementType.U8 or
+			ElementType.I2 or ElementType.U2 or ElementType.I1 or ElementType.U1 or ElementType.R4 or ElementType.R8 or ElementType.R;
 	}
 
 	private ResolvedType? ResolveMemberType(object? metadata, IReadOnlyList<LoadedAssembly> assemblies)
@@ -1305,7 +1567,10 @@ public sealed partial class CodeSymbolNavigator
 	private static SymbolNavigationTarget ToTarget(MemberMatch match)
 	{
 		string? display = match.Node?.DisplayName ?? match.Name;
-		return new SymbolNavigationTarget(match.Assembly, match.Node, false, 0, 0, display);
+		int token = match.Node?.Token ?? 0;
+		if (token == 0 && match.Metadata is dnlib.DotNet.IMDTokenProvider provider)
+			token = unchecked((int)provider.MDToken.Raw);
+		return new SymbolNavigationTarget(match.Assembly, match.Node, false, 0, 0, display, TargetToken: token);
 	}
 
 	private static readonly object NodeLookupLock = new();

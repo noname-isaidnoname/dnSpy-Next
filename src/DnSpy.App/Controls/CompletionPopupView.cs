@@ -44,6 +44,8 @@ internal sealed class CompletionPopupView
 	private TextBlock? _descriptionDocumentation;
 	private string? _descriptionText;
 	private bool _suppressFilterEvents;
+	private CancellationTokenSource? _descriptionCts;
+	private int _descriptionGeneration;
 
 	public CompletionPopupView(IResourceHost resources, Control placementTarget)
 	{
@@ -155,6 +157,9 @@ internal sealed class CompletionPopupView
 
 	public event Action<string>? FilterToggled;
 
+	/// <summary>Raised when the pointer enters a row (hover selection without accepting).</summary>
+	public event Action<int>? ItemHovered;
+
 	public Popup Popup => _popup;
 
 	public IReadOnlyList<Control> Rows => _rows;
@@ -236,6 +241,7 @@ internal sealed class CompletionPopupView
 
 	public void Clear()
 	{
+		CancelPendingDescription();
 		foreach (var binding in _backgroundBindings)
 			binding?.Dispose();
 		_backgroundBindings.Clear();
@@ -389,6 +395,8 @@ internal sealed class CompletionPopupView
 			e.Handled = true;
 			ItemClicked?.Invoke(index);
 		};
+		row.PointerEntered += (_, _) => ItemHovered?.Invoke(index);
+		row.PointerMoved += (_, _) => ItemHovered?.Invoke(index);
 
 		_rows.Add(row);
 		_rowTexts.Add(displayBlock);
@@ -419,16 +427,70 @@ internal sealed class CompletionPopupView
 		_descriptionText = string.IsNullOrWhiteSpace(documentation)
 			? signature
 			: signature + Environment.NewLine + documentation;
+		_descriptionPanel.IsVisible = true;
 		_descriptionPanelContent.Children.Clear();
+		RenderDescription(item, palette, signature, documentation);
+
+		// Refresh the description asynchronously; a newer selection cancels the pending render.
+		CancelPendingDescription();
+		var cts = new CancellationTokenSource();
+		_descriptionCts = cts;
+		int generation = ++_descriptionGeneration;
+		_ = RefreshDescriptionAsync(item, palette, signature, documentation, generation, cts.Token);
+	}
+
+	private void CancelPendingDescription()
+	{
+		var cts = _descriptionCts;
+		_descriptionCts = null;
+		if (cts is null)
+			return;
+		try { cts.Cancel(); } catch { }
+		cts.Dispose();
+	}
+
+	private async Task RefreshDescriptionAsync(
+		CSharpCompletionItem item,
+		ThemePalette palette,
+		string? signature,
+		string? documentation,
+		int generation,
+		CancellationToken cancellationToken)
+	{
+		try {
+			// Yield to let selection changes cancel stale description work before building UI.
+			await Task.Yield();
+			if (cancellationToken.IsCancellationRequested || generation != _descriptionGeneration || !ReferenceEquals(_selectedItem, item))
+				return;
+			if (Dispatcher.UIThread.CheckAccess()) {
+				_descriptionPanelContent.Children.Clear();
+				RenderDescription(item, palette, signature, documentation);
+			}
+		}
+		catch (OperationCanceledException) {
+			// Superseded by a newer selection.
+		}
+	}
+
+	private void RenderDescription(CSharpCompletionItem item, ThemePalette palette, string? signature, string? documentation)
+	{
+		if (item.DescriptionParts is { Count: > 0 } parts) {
+			_descriptionSignature = SyntaxTooltipBuilder.CreateTaggedText(parts, palette, 12.5, wrap: true);
+			_descriptionPanelContent.Children.Add(_descriptionSignature);
+			_descriptionDocumentation = null;
+			if (!string.IsNullOrWhiteSpace(documentation)) {
+				_descriptionDocumentation = SyntaxTooltipBuilder.CreateDocumentationText(documentation!, palette, 11.5, wrap: true);
+				_descriptionPanelContent.Children.Add(_descriptionDocumentation);
+			}
+			return;
+		}
 		_descriptionSignature = SyntaxTooltipBuilder.CreateSignatureText(signature ?? string.Empty, palette, 12.5, wrap: true);
 		_descriptionPanelContent.Children.Add(_descriptionSignature);
 		_descriptionDocumentation = null;
-		if (!string.IsNullOrWhiteSpace(documentation))
-		{
+		if (!string.IsNullOrWhiteSpace(documentation)) {
 			_descriptionDocumentation = SyntaxTooltipBuilder.CreateDocumentationText(documentation!, palette, 11.5, wrap: true);
 			_descriptionPanelContent.Children.Add(_descriptionDocumentation);
 		}
-		_descriptionPanel.IsVisible = true;
 	}
 
 	internal static string GetListText(CSharpCompletionItem item)

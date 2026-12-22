@@ -852,6 +852,25 @@ instead.
   document/reveal state before clicking the next member, otherwise the async decompile hides the
   ordering bug.
 
+
+### 36. Completion MRU resets across closed editor sessions (12/22/2026 05:40 PM)
+* `EditableCodeView` shares completion MRU across concurrently attached editors and clears the
+  list when the first editor attaches after the attached-view count reached zero. A permanent
+  process-wide MRU leaks accepted names between headless tests, and existing tests expect index 0
+  on the first open of a fresh editor. Headless tests that check sharing keep both editors open
+  at once; `RefreshSemanticTokens` runs semantic classification on a worker with a generation
+  check so Roslyn setup does not starve explorer/search UI tests under parallel shards.
+* First VisualBasic decompilation through ICSharpCode.CodeConverter costs several seconds of cold
+  Roslyn/MEF setup and can exceed a 10-second test wait under shard load; `VisualBasicAppTests`
+  waits up to 30 seconds.
+
+### 37. Roslyn completion simple items use the typed prefix span (12/22/2026 05:40 PM)
+* Roslyn `CompletionItem.Span` can point outside the typed prefix (including an empty-prefix
+  position in the middle of the file). Simple Roslyn completion items map to
+  `CompletionPrefix.Start/Length` and `DisplayText`; only complex edits read
+  `CompletionService.GetChangeAsync`. Add-using complex edits are skipped so the manual provider
+  keeps the empty-prefix `ReplaceStart == caret` invariant.
+
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change
   touched: `git status` before staging, because other agents leave WIP in this tree.

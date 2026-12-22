@@ -39,6 +39,8 @@ public partial class CodeDocumentView : UserControl
     private bool _suppressZoomBoxEvents;
     private double? _zoomAtFocus;
     private bool _waitingForWordWrapChord;
+    private int _semanticGeneration;
+    private CancellationTokenSource? _semanticCts;
     private Task<bool>? _lastGoToTokenTask;
     private Task<bool>? _lastGoToTableRowTask;
 
@@ -48,6 +50,9 @@ public partial class CodeDocumentView : UserControl
         DataContextChanged += OnDataContextChanged;
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         Code.SymbolTooltipProvider = BuildSymbolTooltipForView;
+        Code.ReferenceHighlightProvider = BuildReferenceHighlights;
+        Code.ReferenceTapped += Code_ReferenceTapped;
+        Code.UriOpenRequested += Code_UriOpenRequested;
         Code.GoToLineRequested += (_, _) => OpenGoToLineDialog();
         Code.ZoomLevelChanged += (_, _) => UpdateZoomBoxText();
         Code.GlyphMarginClicked += OnGlyphMarginClicked;
@@ -167,6 +172,17 @@ public partial class CodeDocumentView : UserControl
         Code.ShowBlockStructureLines = settings?.TextViewerShowBlockStructureLines ?? true;
         Code.CompressBlankLines = settings?.TextViewerCompressBlankLines ?? true;
         Code.CompressLinesWithoutAlphanumeric = settings?.TextViewerCompressLinesWithoutAlphanumeric ?? true;
+        Code.LineSeparators = settings?.TextViewerLineSeparators ?? true;
+        Code.BlockStructureLineKind = settings?.TextViewerBlockStructureLineKind ?? 3;
+        Code.SelectionMargin = settings?.TextViewerSelectionMargin ?? true;
+        Code.GlyphMargin = settings?.TextViewerGlyphMargin ?? true;
+        Code.MinimumLineSpacing = settings?.TextViewerMinimumLineSpacing ?? false;
+        Code.HorizontalScrollBarVisibility = settings?.TextViewerHorizontalScrollBarVisibility ?? 0;
+        Code.VerticalScrollBarVisibility = settings?.TextViewerVerticalScrollBarVisibility ?? 0;
+        Code.WordWrapVisualGlyphs = settings?.TextViewerWordWrapVisualGlyphs ?? true;
+        Code.DisplayUrlsAsHyperlinks = settings?.TextViewerDisplayUrlsAsHyperlinks ?? true;
+        if (ZoomBox is not null && settings is not null)
+            ZoomBox.IsVisible = settings.TextViewerShowZoomControl;
         _showXmlDocumentation = settings?.TextViewerShowXmlDocumentation ?? true;
     }
 
@@ -287,6 +303,9 @@ public partial class CodeDocumentView : UserControl
     /// <summary>Moves the read-only caret to a 1-based line and optional column.</summary>
     public bool GoToLine(int line1Based, int? column1Based = null) => Code.GoToLine(line1Based, column1Based);
 
+    /// <summary>Clamped variant used by integer-argument command paths (baseline parity).</summary>
+    public bool GoToLineClamped(int line1Based, int? column1Based = null) => Code.GoToLineClamped(line1Based, column1Based);
+
     private async Task OpenHexGoToOffsetAsync()
     {
         if (_vm is not { IsHex: true } || Main is not { } main)
@@ -387,6 +406,7 @@ public partial class CodeDocumentView : UserControl
         PushGlyphMarkers(_vm);
         UpdateContextMenuState();
         UpdateZoomBoxText();
+        RefreshSemanticTokens();
         if (_vm is not null)
         {
             if (_vm.ConsumePendingCaret() is { } pending)
@@ -447,6 +467,8 @@ public partial class CodeDocumentView : UserControl
         }
         if (_vm.IsEditableIl)
             return;
+        if (!IsTextInputFocused() && HandleReferenceNavigationKey(e, ref ctrl, ref shift, ref alt))
+            return;
 
         // Viewer text-edit undo/redo (Replace/Revert). Host metadata-undo shortcuts may intercept
         // Ctrl+Z before this handler when a metadata undo is available; lead wiring should route
@@ -481,9 +503,12 @@ public partial class CodeDocumentView : UserControl
             e.Handled = true;
             return;
         }
-        if (ctrl && !alt && !shift && e.Key == Key.I)
+        if (ctrl && !alt && e.Key == Key.I)
         {
-            OpenIncrementalSearch();
+            if (shift)
+                OpenIncrementalSearchBackward();
+            else
+                OpenIncrementalSearch();
             e.Handled = true;
             return;
         }
@@ -637,6 +662,156 @@ public partial class CodeDocumentView : UserControl
             _vm.CancelIncrementalSearch(restoreCaret: true);
             e.Handled = true;
         }
+    }
+
+    private bool IsTextInputFocused()
+    {
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        return focused is TextBox or ComboBox;
+    }
+
+    private bool HandleReferenceNavigationKey(KeyEventArgs e, ref bool ctrl, ref bool shift, ref bool alt)
+    {
+        var vm = _vm;
+        var main = Main;
+        if (vm is null)
+            return false;
+        // F12 / Ctrl+F12: follow definition (current tab / new tab).
+        if (!alt && !shift && e.Key == Key.F12)
+        {
+            e.Handled = true;
+            if (main is not null)
+                _ = main.NavigateToSymbolAsync(vm, Math.Max(0, Code.CaretLine - 1), Math.Max(0, Code.CaretColumn - 1), newTab: ctrl);
+            return true;
+        }
+        // Enter / Ctrl+Enter: follow reference at caret.
+        if (!alt && !shift && e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            if (main is not null)
+                _ = main.NavigateToSymbolAsync(vm, Math.Max(0, Code.CaretLine - 1), Math.Max(0, Code.CaretColumn - 1), newTab: ctrl);
+            return true;
+        }
+        // Tab / Shift+Tab (and Ctrl+Shift+Down/Up): next/previous reference in document.
+        if (e.Key == Key.Tab && !ctrl && !alt)
+        {
+            if (MoveToReference(next: !shift))
+                e.Handled = true;
+            return e.Handled;
+        }
+        if (ctrl && shift && !alt && (e.Key == Key.Down || e.Key == Key.Up))
+        {
+            if (MoveToReference(next: e.Key == Key.Down))
+                e.Handled = true;
+            return e.Handled;
+        }
+        // Alt+Up / Alt+Down: previous/next definition.
+        if (alt && !ctrl && !shift && (e.Key == Key.Down || e.Key == Key.Up))
+        {
+            if (MoveToDefinition(next: e.Key == Key.Down))
+                e.Handled = true;
+            return e.Handled;
+        }
+        return false;
+    }
+
+    private bool MoveToReference(bool next)
+    {
+        var vm = _vm;
+        if (vm is null)
+            return false;
+        var contextNode = vm.Node ?? (vm.EntityToken != 0 ? vm.Assembly.FindNodeByToken(vm.EntityToken) : null);
+        int line = Math.Max(0, Code.CaretLine - 1);
+        int col = Math.Max(0, Code.CaretColumn - 1);
+        var occurrences = _symbolNavigator.FindReferenceOccurrences(vm.Assembly, contextNode, vm.Text, line, col, GetOtherAssemblies());
+        if (occurrences.Count == 0)
+            return false;
+        int current = -1;
+        for (int i = 0; i < occurrences.Count; i++)
+        {
+            if (occurrences[i].Line == line && occurrences[i].Column == col)
+            {
+                current = i;
+                break;
+            }
+        }
+        int target;
+        if (current >= 0)
+            target = (current + (next ? 1 : -1) + occurrences.Count) % occurrences.Count;
+        else if (next)
+        {
+            target = 0;
+            for (int i = 0; i < occurrences.Count; i++)
+            {
+                if (occurrences[i].Line > line || occurrences[i].Line == line && occurrences[i].Column > col)
+                {
+                    target = i;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            target = occurrences.Count - 1;
+            for (int i = occurrences.Count - 1; i >= 0; i--)
+            {
+                if (occurrences[i].Line < line || occurrences[i].Line == line && occurrences[i].Column < col)
+                {
+                    target = i;
+                    break;
+                }
+            }
+        }
+        var occurrence = occurrences[target];
+        Code.SelectRange(occurrence.Line, occurrence.Column, occurrence.Line, occurrence.Column + occurrence.Length);
+        Code.Focus();
+        return true;
+    }
+
+    private bool MoveToDefinition(bool next)
+    {
+        var vm = _vm;
+        if (vm is null)
+            return false;
+        int line = Math.Max(0, Code.CaretLine - 1);
+        var definitions = _symbolNavigator.FindDefinitionPositions(vm.Assembly, vm.Text, GetOtherAssemblies());
+        if (definitions.Count == 0 && vm.TokenLines is { Count: > 0 } tokenLines)
+            definitions = tokenLines.Values.Distinct().OrderBy(l => l).Select(l => (Math.Max(0, l - 1), 0)).ToList();
+        if (definitions.Count == 0)
+            return false;
+        (int Line, int Column) chosen = definitions[0];
+        if (next)
+        {
+            chosen = definitions[0];
+            foreach (var d in definitions)
+            {
+                if (d.Line > line)
+                {
+                    chosen = d;
+                    break;
+                }
+            }
+            if (chosen.Line <= line)
+                chosen = definitions[0];
+        }
+        else
+        {
+            chosen = definitions[^1];
+            for (int i = definitions.Count - 1; i >= 0; i--)
+            {
+                if (definitions[i].Line < line)
+                {
+                    chosen = definitions[i];
+                    break;
+                }
+            }
+            if (chosen.Line >= line)
+                chosen = definitions[^1];
+        }
+        Code.SetCaret(chosen.Line, chosen.Column);
+        Code.ScrollToLine(chosen.Line);
+        Code.Focus();
+        return true;
     }
 
     /// <summary>Opens the baseline-style Go to Line dialog for the read-only view.</summary>
@@ -1033,7 +1208,7 @@ public partial class CodeDocumentView : UserControl
 
         var integration = _debugIntegration;
         bool supported = _vm is not null && !_vm.IsEditableIl &&
-            _vm.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL &&
+            _vm.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.Mixed &&
             integration is not null;
         if (startItem is not null)
             startItem.IsEnabled = integration is not null || Main is not null;
@@ -1145,7 +1320,7 @@ public partial class CodeDocumentView : UserControl
         var vm = _vm;
         var integration = _debugIntegration;
         if (vm is null || integration is null || vm.IsEditableIl ||
-            vm.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL))
+            vm.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.Mixed))
         {
             _debugMap = null;
             ApplyGlyphMarkers(Array.Empty<CodeGlyphMarker>(), null, vm);
@@ -1675,6 +1850,15 @@ public partial class CodeDocumentView : UserControl
         FocusIncrementalBox();
     }
 
+    /// <summary>Opens the incremental search box searching backwards from the caret (Ctrl+Shift+I).</summary>
+    public void OpenIncrementalSearchBackward()
+    {
+        if (_vm is null || _vm.IsEditableIl)
+            return;
+        _vm.OpenIncrementalSearchBackward();
+        FocusIncrementalBox();
+    }
+
     private void FocusFindBox()
     {
         Dispatcher.UIThread.Post(() =>
@@ -1726,6 +1910,109 @@ public partial class CodeDocumentView : UserControl
             FocusIncrementalBox();
         else if (e.PropertyName == nameof(CodeDocumentViewModel.IsFindVisible) && _vm.IsFindVisible && !_vm.IsIncrementalSearchActive)
             FocusFindBox();
+        else if (e.PropertyName == nameof(CodeDocumentViewModel.Highlighted))
+            RefreshSemanticTokens();
+    }
+
+    private void RefreshSemanticTokens()
+    {
+        var vm = _vm;
+        if (vm is null)
+            return;
+        int generation = ++_semanticGeneration;
+        _semanticCts?.Cancel();
+        _semanticCts?.Dispose();
+        _semanticCts = null;
+        if (vm.Kind != CodeDocumentKind.CSharp)
+        {
+            Code.SemanticTokens = null;
+            return;
+        }
+        var assembly = vm.Assembly;
+        var text = vm.Text;
+        var others = GetOtherAssemblies();
+        var cts = new CancellationTokenSource();
+        _semanticCts = cts;
+        var token = cts.Token;
+        var navigator = _symbolNavigator;
+        // Semantic classification builds a Roslyn compilation and must stay off the UI thread so
+        // document opening and explorer highlighting remain responsive. Stale results are
+        // discarded by generation/text checks, and teardown races are caught inside the worker.
+        _ = Task.Run(() =>
+        {
+            IReadOnlyList<SemanticTokenSpan>? tokens = null;
+            try
+            {
+                tokens = navigator.GetSemanticClassification(assembly, text, others, token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch
+            {
+                tokens = null;
+            }
+            if (token.IsCancellationRequested)
+                return;
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (generation != _semanticGeneration || token.IsCancellationRequested ||
+                    !ReferenceEquals(_vm, vm) || !string.Equals(vm.Text, text, StringComparison.Ordinal))
+                    return;
+                vm.SemanticTokens = tokens;
+            });
+        }, token);
+    }
+
+    private IReadOnlyList<ReferenceHighlightSpan>? BuildReferenceHighlights(int lineIndex, int columnIndex)
+    {
+        var vm = _vm;
+        if (vm is null || vm.Kind != CodeDocumentKind.CSharp)
+            return null;
+        var contextNode = vm.Node ?? (vm.EntityToken != 0 ? vm.Assembly.FindNodeByToken(vm.EntityToken) : null);
+        return _symbolNavigator.GetSemanticReferenceHighlights(vm.Assembly, contextNode, vm.Text, lineIndex, columnIndex, GetOtherAssemblies());
+    }
+
+    private async void Code_ReferenceTapped(object? sender, CodeNavigationRequest e)
+    {
+        var vm = _vm;
+        var main = Main;
+        if (vm is null || main is null)
+            return;
+        bool isReference = false;
+        try
+        {
+            isReference = await Task.Run(() => _symbolNavigator.IsReferencePosition(vm.Assembly, vm.Text, e.LineIndex, e.ColumnIndex, GetOtherAssemblies()));
+        }
+        catch { isReference = false; }
+        if (!isReference)
+            return;
+        await main.NavigateToSymbolAsync(vm, e.LineIndex, e.ColumnIndex, newTab: false);
+    }
+
+    private void Code_UriOpenRequested(object? sender, Uri uri)
+    {
+        _ = OpenUriAsync(uri);
+    }
+
+    private async Task OpenUriAsync(Uri uri)
+    {
+        try
+        {
+            if (UriLauncher is not null)
+            {
+                await UriLauncher(uri);
+                return;
+            }
+            var launcher = TopLevel.GetTopLevel(this)?.Launcher;
+            if (launcher is not null)
+                await launcher.LaunchUriAsync(uri);
+        }
+        catch
+        {
+            // Opening URLs is best effort (may be unavailable headless).
+        }
     }
 
     private void OnActiveMatchChanged(object? sender, int index)
@@ -1809,19 +2096,20 @@ public partial class CodeDocumentView : UserControl
             return;
         bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        bool forward = _vm.IncrementalSearchForward != shift;
         if (e.Key == Key.Enter) {
-            _vm.AcceptIncrementalSearch(forward: !shift);
+            _vm.AcceptIncrementalSearch(forward: forward);
             Code.Focus();
             e.Handled = true;
         }
         else if (e.Key == Key.F3) {
             if (ctrl) {
                 string? query = _vm.FindQuery;
-                _vm.AcceptIncrementalSearch(forward: !shift);
-                _vm.FindNextSelected(query, forward: !shift);
+                _vm.AcceptIncrementalSearch(forward: forward);
+                _vm.FindNextSelected(query, forward: forward);
             }
             else {
-                _vm.AcceptIncrementalSearch(forward: !shift);
+                _vm.AcceptIncrementalSearch(forward: forward);
             }
             Code.Focus();
             e.Handled = true;
@@ -1947,7 +2235,7 @@ public partial class CodeDocumentView : UserControl
 
     private SymbolTooltipInfo? BuildSymbolTooltipForView(int lineIndex, int columnIndex)
     {
-        if (_vm is null || _vm.Kind != CodeDocumentKind.CSharp)
+        if (_vm is null || _vm.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed))
             return null;
         var contextNode = _vm.Node ?? (_vm.EntityToken != 0 ? _vm.Assembly.FindNodeByToken(_vm.EntityToken) : null);
         var others = Main?.Workspace.Assemblies.Where(a => !ReferenceEquals(a, _vm.Assembly)).ToList();
@@ -1958,7 +2246,7 @@ public partial class CodeDocumentView : UserControl
     /// <summary>Hover tooltip for integer number literals (decimal, hex, binary, octal prefixes).</summary>
     private SymbolTooltipInfo? TryBuildNumberLiteralTooltip(int lineIndex, int columnIndex)
     {
-        if (_vm is null || _vm.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL))
+        if (_vm is null || _vm.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.Mixed))
             return null;
         var lines = _vm.Highlighted.Lines;
         if (lineIndex < 0 || lineIndex >= lines.Count)

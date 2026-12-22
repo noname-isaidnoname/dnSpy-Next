@@ -248,6 +248,7 @@
                     <MenuItem Header="C#" Command="{Binding ViewCSharpCommand}" />
                     <MenuItem Header="IL" Command="{Binding ViewILCommand}" />
                     <MenuItem Header="VB" Command="{Binding ViewVisualBasicCommand}" />
+                    <MenuItem Header="IL with C#" Command="{Binding ViewMixedCommand}" />
                 </MenuItem>
                 <MenuItem Header="_Code" InputGesture="Ctrl+Alt+D0" Command="{Binding FocusCodeViewCommand}" />
                 <MenuItem Header="_Assembly Explorer" InputGesture="Ctrl+Alt+L" Command="{Binding FocusAssemblyExplorerCommand}" />
@@ -262,6 +263,7 @@
                 <MenuItem Header="View _IL" Command="{Binding ViewILCommand}" />
                 <MenuItem Header="View _C#" Command="{Binding ViewCSharpCommand}" />
                 <MenuItem Header="View _VB" Command="{Binding ViewVisualBasicCommand}" />
+                <MenuItem Header="View IL with _C#" Command="{Binding ViewMixedCommand}" />
                 <MenuItem Header="_Metadata" Command="{Binding ViewMetadataCommand}" />
                 <MenuItem Header="Process E_xplorer" Command="{Binding OpenProcessExplorerCommand}" />
                 <Separator />
@@ -445,6 +447,7 @@
                         <ComboBoxItem Content="C#" />
                         <ComboBoxItem Content="IL" />
                         <ComboBoxItem Content="VB" />
+                        <ComboBoxItem Content="IL with C#" />
                     </ComboBox>
                     <Border Classes="toolbar-separator" />
                     <Button Classes="toolbar" Command="{Binding AnalyzeSelectedCommand}" ToolTip.Tip="Analyze selected type or member (Ctrl+Shift+R)">

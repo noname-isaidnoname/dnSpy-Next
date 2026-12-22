@@ -3,10 +3,12 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using System.Text;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -42,7 +44,10 @@ public sealed class EditableCodeView : UserControl
 		'=', '<', '>', '?', '@', '#', '\'', '"', '`',
 	];
 
-	private readonly List<string> _mruItems = new(MaxMruItems);
+	private static readonly List<string> SharedMruItems = new(MaxMruItems);
+	private static readonly object SharedMruLock = new();
+	private static int _attachedViewCount;
+	private bool _forceSuggestionMode;
 
 	public static readonly StyledProperty<string?> TextProperty =
 		AvaloniaProperty.Register<EditableCodeView, string?>(nameof(Text), string.Empty, defaultBindingMode: BindingMode.TwoWay);
@@ -92,6 +97,24 @@ public sealed class EditableCodeView : UserControl
 	public static readonly StyledProperty<bool> EnableHyperlinksProperty =
 		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(EnableHyperlinks), false);
 
+	public static readonly StyledProperty<double> ZoomLevelProperty =
+		AvaloniaProperty.Register<EditableCodeView, double>(nameof(ZoomLevel), 100d, coerce: (_, v) => double.IsFinite(v) ? Math.Clamp(v, 20, 400) : 100d);
+
+	public static readonly StyledProperty<bool> MouseWheelZoomEnabledProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(MouseWheelZoomEnabled), true);
+
+	public static readonly StyledProperty<bool> UseVirtualSpaceProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(UseVirtualSpace), false);
+
+	public static readonly StyledProperty<int> HorizontalScrollBarVisibilityProperty =
+		AvaloniaProperty.Register<EditableCodeView, int>(nameof(HorizontalScrollBarVisibility), 0, coerce: (_, v) => Math.Clamp(v, 0, 3));
+
+	public static readonly StyledProperty<int> VerticalScrollBarVisibilityProperty =
+		AvaloniaProperty.Register<EditableCodeView, int>(nameof(VerticalScrollBarVisibility), 0, coerce: (_, v) => Math.Clamp(v, 0, 3));
+
+	public static readonly StyledProperty<bool> LineSeparatorsProperty =
+		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(LineSeparators), false);
+
 	private readonly TextEditor _editor;
 	private readonly HighlightColorizer _colorizer;
 	private readonly List<HighlightedLineState> _highlightedLines = new();
@@ -103,6 +126,7 @@ public sealed class EditableCodeView : UserControl
 	private readonly DispatcherTimer _quickInfoTimer;
 
 	private IBrush[] _tokenBrushes = Array.Empty<IBrush>();
+	private ImmutableSolidColorBrush _lineSeparatorBrush = new(Colors.Gray, 0.35);
 	private IBrush _plainBrush = new ImmutableSolidColorBrush(Colors.White);
 	private IReadOnlyList<CSharpCompletionItem> _allCompletionItems = Array.Empty<CSharpCompletionItem>();
 	private IReadOnlyList<CSharpCompletionItem> _completionItems = Array.Empty<CSharpCompletionItem>();
@@ -161,11 +185,15 @@ public sealed class EditableCodeView : UserControl
 				ShowSpaces = ShowSpaces,
 				ShowTabs = ShowTabs,
 				ShowEndOfLine = ShowEndOfLine,
+				EnableRectangularSelection = true,
+				EnableVirtualSpace = UseVirtualSpace,
 			},
 		};
 
 		_editor.TextArea.IndentationStrategy = new EditableIndentationStrategy(this);
+		AddHandler(PointerWheelChangedEvent, OnPointerWheelChanged, RoutingStrategies.Tunnel);
 		_editor.TextArea.TextView.LineTransformers.Add(_colorizer);
+		_editor.TextArea.TextView.BackgroundRenderers.Add(new EditableLineSeparatorRenderer(this));
 		_editor.TextArea.Caret.PositionChanged += OnCaretPositionChanged;
 		_editor.Document.Changing += OnDocumentChanging;
 		_editor.Document.Changed += OnDocumentChanged;
@@ -183,6 +211,7 @@ public sealed class EditableCodeView : UserControl
 		_completionTimer.Tick += OnCompletionTimerTick;
 		_completionPopup = new CompletionPopupView(this, _editor.TextArea.TextView);
 		_completionPopup.ItemClicked += OnCompletionItemClicked;
+		_completionPopup.ItemHovered += OnCompletionItemHovered;
 		_completionPopup.FilterToggled += OnCompletionFilterToggled;
 		((ISetLogicalParent)_completionPopup.Popup).SetParent(this);
 
@@ -217,27 +246,59 @@ public sealed class EditableCodeView : UserControl
 		_editor.WordWrap = WordWrap;
 		_editor.FontFamily = ParseFontFamily(EditorFontFamily);
 		ApplyEditorOptions();
+		ApplyZoomFontSize();
+		ApplyScrollBarVisibility();
 		_initialized = true;
 		RefreshHighlightNow();
 	}
 
 	private ContextMenu BuildEditorContextMenu()
 	{
-		MenuItem Item(string header, Action action)
+		MenuItem Item(string header, Action action, string? gesture = null)
 		{
 			var item = new MenuItem { Header = header };
+			_ = gesture;
 			item.Click += (_, _) => action();
 			return item;
 		}
 
 		var menu = new ContextMenu();
-		menu.Items.Add(Item("Undo", () => _editor.Undo()));
-		menu.Items.Add(Item("Redo", () => _editor.Redo()));
+		menu.Items.Add(Item("Undo", () => _editor.Undo(), "Ctrl+Z"));
+		menu.Items.Add(Item("Redo", () => _editor.Redo(), "Ctrl+Y"));
 		menu.Items.Add(new Separator());
-		menu.Items.Add(Item("Cut", () => _editor.Cut()));
-		menu.Items.Add(Item("Copy", () => _editor.Copy()));
-		menu.Items.Add(Item("Paste", () => _editor.Paste()));
-		menu.Items.Add(Item("Select All", () => _editor.SelectAll()));
+		menu.Items.Add(Item("Cut", () => _editor.Cut(), "Ctrl+X"));
+		menu.Items.Add(Item("Copy", () => _editor.Copy(), "Ctrl+C"));
+		menu.Items.Add(Item("Paste", () => _editor.Paste(), "Ctrl+V"));
+		menu.Items.Add(Item("Select All", () => _editor.SelectAll(), "Ctrl+A"));
+		menu.Items.Add(Item("Select Current Word", () => SelectCurrentWord(), "Ctrl+W"));
+		menu.Items.Add(new Separator());
+		menu.Items.Add(Item("Cut Line", () => CutLine(), "Ctrl+L"));
+		menu.Items.Add(Item("Delete Line", () => DeleteLine(), "Ctrl+Shift+L"));
+		menu.Items.Add(Item("Open Line Above", () => OpenLineAbove(), "Ctrl+Enter"));
+		menu.Items.Add(Item("Open Line Below", () => OpenLineBelow(), "Ctrl+Shift+Enter"));
+		menu.Items.Add(Item("Transpose Character", () => TransposeCharacter(), "Ctrl+T"));
+		menu.Items.Add(Item("Transpose Word", () => TransposeWord(), "Ctrl+Shift+T"));
+		menu.Items.Add(Item("Transpose Line", () => TransposeLine(), "Shift+Alt+T"));
+		menu.Items.Add(Item("Delete Word Left", () => DeleteWordLeft(), "Ctrl+Backspace"));
+		menu.Items.Add(Item("Delete Word Right", () => DeleteWordRight(), "Ctrl+Delete"));
+		menu.Items.Add(Item("Move Lines Up", () => MoveLinesUp(), "Alt+Up"));
+		menu.Items.Add(Item("Move Lines Down", () => MoveLinesDown(), "Alt+Down"));
+		menu.Items.Add(Item("Indent Selection", () => IndentSelection(), "Tab"));
+		menu.Items.Add(Item("Unindent Selection", () => UnindentSelection(), "Shift+Tab"));
+		menu.Items.Add(Item("Upper Case", () => ConvertSelectionCase(TextCaseKind.Upper), "Ctrl+Shift+U"));
+		menu.Items.Add(Item("Lower Case", () => ConvertSelectionCase(TextCaseKind.Lower), "Ctrl+U"));
+		menu.Items.Add(Item("Title Case", () => ConvertSelectionCase(TextCaseKind.Title)));
+		menu.Items.Add(Item("Toggle Case", () => ConvertSelectionCase(TextCaseKind.Toggle)));
+		menu.Items.Add(Item("Convert Tabs to Spaces", () => ConvertTabsToSpacesInSelection(), "Ctrl+Shift+Q"));
+		menu.Items.Add(Item("Convert Spaces to Tabs", () => ConvertSpacesToTabsInSelection(), "Ctrl+Q"));
+		menu.Items.Add(new Separator());
+		menu.Items.Add(Item("Find…", () => FindRequested?.Invoke(this, EventArgs.Empty), "Ctrl+F"));
+		menu.Items.Add(Item("Replace…", () => ReplaceRequested?.Invoke(this, EventArgs.Empty), "Ctrl+Shift+H"));
+		menu.Items.Add(Item("Incremental Search", () => IncrementalSearchRequested?.Invoke(this, EventArgs.Empty), "Ctrl+I"));
+		menu.Items.Add(Item("Incremental Search Backward", () => IncrementalSearchBackwardRequested?.Invoke(this, EventArgs.Empty), "Ctrl+Shift+I"));
+		menu.Items.Add(Item("Go To Line…", () => GoToLineRequested?.Invoke(this, EventArgs.Empty), "Ctrl+G"));
+		menu.Items.Add(new Separator());
+		menu.Items.Add(Item("Compile", () => CompileRequested?.Invoke(this, EventArgs.Empty), "Ctrl+Enter"));
 		return menu;
 	}
 
@@ -353,6 +414,63 @@ public sealed class EditableCodeView : UserControl
 		set => SetValue(EnableHyperlinksProperty, value);
 	}
 
+	/// <summary>Zoom percentage (20..400) multiplied with <see cref="FontSize"/>.</summary>
+	public double ZoomLevel
+	{
+		get => GetValue(ZoomLevelProperty);
+		set => SetValue(ZoomLevelProperty, value);
+	}
+
+	public bool MouseWheelZoomEnabled
+	{
+		get => GetValue(MouseWheelZoomEnabledProperty);
+		set => SetValue(MouseWheelZoomEnabledProperty, value);
+	}
+
+	public bool UseVirtualSpace
+	{
+		get => GetValue(UseVirtualSpaceProperty);
+		set => SetValue(UseVirtualSpaceProperty, value);
+	}
+
+	/// <summary>0 = Auto, 1 = Visible, 2 = Hidden, 3 = Disabled.</summary>
+	public int HorizontalScrollBarVisibility
+	{
+		get => GetValue(HorizontalScrollBarVisibilityProperty);
+		set => SetValue(HorizontalScrollBarVisibilityProperty, value);
+	}
+
+	/// <summary>0 = Auto, 1 = Visible, 2 = Hidden, 3 = Disabled.</summary>
+	public int VerticalScrollBarVisibility
+	{
+		get => GetValue(VerticalScrollBarVisibilityProperty);
+		set => SetValue(VerticalScrollBarVisibilityProperty, value);
+	}
+
+	public bool LineSeparators
+	{
+		get => GetValue(LineSeparatorsProperty);
+		set => SetValue(LineSeparatorsProperty, value);
+	}
+
+	/// <summary>Effective rendered font size including <see cref="ZoomLevel"/>.</summary>
+	public double EffectiveFontSize => FontSize * (Math.Clamp(ZoomLevel, 20, 400) / 100.0);
+
+	/// <summary>True when the completion popup is in suggestion (consume-first / no selection) mode.</summary>
+	public bool IsSuggestionModeToggled => _forceSuggestionMode;
+
+	public void SetZoom(double zoomLevel)
+	{
+		var clamped = double.IsFinite(zoomLevel) ? Math.Clamp(zoomLevel, 20, 400) : 100d;
+		if (Math.Abs(ZoomLevel - clamped) < 0.001)
+			return;
+		SetCurrentValue(ZoomLevelProperty, clamped);
+	}
+
+	public void ZoomIn() => SetZoom(CodeView.GetNextZoomInLevel(ZoomLevel));
+	public void ZoomOut() => SetZoom(CodeView.GetNextZoomOutLevel(ZoomLevel));
+	public void ResetZoom() => SetZoom(100);
+
 	/// <summary>
 	/// Completion source; receives the full editor text and 1-based caret line/column. When null,
 	/// completion is unavailable (for example the editable IL editor).
@@ -438,6 +556,14 @@ public sealed class EditableCodeView : UserControl
 	/// <summary>Raised when the quick info popup opens, updates or closes.</summary>
 	public event EventHandler? QuickInfoStateChanged;
 
+	public event EventHandler? FindRequested;
+	public event EventHandler? ReplaceRequested;
+	public event EventHandler? IncrementalSearchRequested;
+	public event EventHandler? IncrementalSearchBackwardRequested;
+	public event EventHandler? GoToLineRequested;
+	public event EventHandler? CompileRequested;
+	public event EventHandler? ZoomLevelChanged;
+
 	// ---------------------------------------------------------------------
 	// Public methods
 	// ---------------------------------------------------------------------
@@ -446,6 +572,9 @@ public sealed class EditableCodeView : UserControl
 	{
 		_editor.TextArea.Focus();
 	}
+
+	/// <summary>Integer-argument GOTOLINE command: clamps out-of-range lines/columns.</summary>
+	public void GoToLineClamped(int lineNumber, int columnNumber = 1) => SetCaretPosition(lineNumber, columnNumber);
 
 	/// <summary>Moves the caret to the start of the given 1-based line and scrolls it into view.</summary>
 	public void GoToLine(int lineNumber)
@@ -494,6 +623,63 @@ public sealed class EditableCodeView : UserControl
 
 	/// <summary>Vertical scroll offset of the editor's text view (used by tests/automation).</summary>
 	public double VerticalScrollOffset => _editor.TextArea.TextView.ScrollOffset.Y;
+
+	/// <summary>Current caret offset (0-based) in the editor document.</summary>
+	public int CaretOffset
+	{
+		get => Math.Clamp(_editor.CaretOffset, 0, _editor.Document?.TextLength ?? 0);
+		set
+		{
+			int offset = Math.Clamp(value, 0, _editor.Document?.TextLength ?? 0);
+			_editor.Select(offset, 0);
+			_editor.CaretOffset = offset;
+		}
+	}
+
+	/// <summary>Selects a document range (start/length offsets) and scrolls it into view.</summary>
+	public void SelectRange(int start, int length)
+	{
+		var doc = _editor.Document;
+		if (doc is null)
+			return;
+		start = Math.Clamp(start, 0, doc.TextLength);
+		length = Math.Clamp(length, 0, doc.TextLength - start);
+		_editor.Select(start, length);
+		_editor.CaretOffset = start + length;
+		try { _editor.ScrollTo(doc.GetLocation(start).Line, doc.GetLocation(start + length).Line); }
+		catch { }
+	}
+
+	/// <summary>Selects a range without changing focus (used by find/highlight while typing).</summary>
+	public void SelectAndReveal(int start, int length)
+	{
+		var doc = _editor.Document;
+		if (doc is null)
+			return;
+		start = Math.Clamp(start, 0, doc.TextLength);
+		length = Math.Clamp(length, 0, doc.TextLength - start);
+		_editor.Select(start, length);
+		int line = doc.GetLineByOffset(start).LineNumber;
+		_editor.ScrollToLine(line);
+	}
+
+	/// <summary>Replaces text in the document as an undoable edit.</summary>
+	public bool ReplaceRange(int start, int length, string replacement)
+	{
+		var doc = _editor.Document;
+		if (doc is null || IsReadOnly || _editor.IsReadOnly)
+			return false;
+		start = Math.Clamp(start, 0, doc.TextLength);
+		length = Math.Clamp(length, 0, doc.TextLength - start);
+		string text = replacement ?? string.Empty;
+		bool same = length == text.Length && string.Equals(doc.GetText(start, length), text, StringComparison.Ordinal);
+		if (!same)
+			doc.Replace(start, length, text);
+		int caret = Math.Clamp(start + text.Length, 0, doc.TextLength);
+		_editor.Select(caret, 0);
+		_editor.CaretOffset = caret;
+		return true;
+	}
 
 	/// <summary>Returns the caret line and column, both 1-based.</summary>
 	public (int Line, int Column) GetCaretPosition()
@@ -646,10 +832,22 @@ public sealed class EditableCodeView : UserControl
 					e.Handled = true;
 					CloseCompletion();
 					return true;
+				case Key.Home:
+					if (_completionItems.Count > 0) {
+						SelectCompletion(0);
+						e.Handled = true;
+						return true;
+					}
+					return false;
+				case Key.End:
+					if (_completionItems.Count > 0) {
+						SelectCompletion(_completionItems.Count - 1);
+						e.Handled = true;
+						return true;
+					}
+					return false;
 				case Key.Left:
 				case Key.Right:
-				case Key.Home:
-				case Key.End:
 				case Key.Delete:
 					CloseCompletion();
 					return false;
@@ -800,7 +998,19 @@ public sealed class EditableCodeView : UserControl
 			}
 		}
 		else if (change.Property == FontSizeProperty) {
-			_editor.FontSize = change.GetNewValue<double>();
+			ApplyZoomFontSize();
+		}
+		else if (change.Property == ZoomLevelProperty) {
+			ApplyZoomFontSize();
+			ZoomLevelChanged?.Invoke(this, EventArgs.Empty);
+		}
+		else if (change.Property == MouseWheelZoomEnabledProperty) {
+		}
+		else if (change.Property == HorizontalScrollBarVisibilityProperty || change.Property == VerticalScrollBarVisibilityProperty) {
+			ApplyScrollBarVisibility();
+		}
+		else if (change.Property == LineSeparatorsProperty) {
+			_editor.TextArea?.TextView?.Redraw();
 		}
 		else if (change.Property == ShowLineNumbersProperty) {
 			_editor.ShowLineNumbers = change.GetNewValue<bool>();
@@ -821,7 +1031,8 @@ public sealed class EditableCodeView : UserControl
 			change.Property == ShowSpacesProperty ||
 			change.Property == ShowTabsProperty ||
 			change.Property == ShowEndOfLineProperty ||
-			change.Property == EnableHyperlinksProperty) {
+			change.Property == EnableHyperlinksProperty ||
+			change.Property == UseVirtualSpaceProperty) {
 			ApplyEditorOptions();
 		}
 	}
@@ -850,7 +1061,37 @@ public sealed class EditableCodeView : UserControl
 		options.ShowSpaces = ShowSpaces;
 		options.ShowTabs = ShowTabs;
 		options.ShowEndOfLine = ShowEndOfLine;
+		options.EnableVirtualSpace = UseVirtualSpace;
 		_editor.TextArea?.TextView?.Redraw();
+	}
+
+	private void ApplyZoomFontSize()
+	{
+		_editor.FontSize = EffectiveFontSize;
+	}
+
+	private void ApplyScrollBarVisibility()
+	{
+		static ScrollBarVisibility Map(int value) => value switch
+		{
+			1 => ScrollBarVisibility.Visible,
+			2 => ScrollBarVisibility.Hidden,
+			3 => ScrollBarVisibility.Disabled,
+			_ => ScrollBarVisibility.Auto,
+		};
+		_editor.HorizontalScrollBarVisibility = Map(HorizontalScrollBarVisibility);
+		_editor.VerticalScrollBarVisibility = Map(VerticalScrollBarVisibility);
+	}
+
+	private void OnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
+	{
+		if (!MouseWheelZoomEnabled || !e.KeyModifiers.HasFlag(KeyModifiers.Control) && !e.KeyModifiers.HasFlag(KeyModifiers.Meta))
+			return;
+		if (e.Delta.Y > 0)
+			ZoomIn();
+		else if (e.Delta.Y < 0)
+			ZoomOut();
+		e.Handled = true;
 	}
 
 	private void ApplyPropertyText(string? value)
@@ -1062,6 +1303,14 @@ public sealed class EditableCodeView : UserControl
 	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		base.OnAttachedToVisualTree(e);
+		lock (SharedMruLock)
+		{
+			// Completion MRU is shared by concurrently open editors, but not kept across
+			// sessions where every editor was closed (which would also leak state across tests).
+			if (_attachedViewCount == 0)
+				SharedMruItems.Clear();
+			_attachedViewCount++;
+		}
 		ThemeManager.Changed -= OnThemeManagerChanged;
 		ThemeManager.Changed += OnThemeManagerChanged;
 		ApplyTheme();
@@ -1069,6 +1318,11 @@ public sealed class EditableCodeView : UserControl
 
 	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
 	{
+		lock (SharedMruLock)
+		{
+			if (_attachedViewCount > 0)
+				_attachedViewCount--;
+		}
 		ThemeManager.Changed -= OnThemeManagerChanged;
 		CloseCompletion();
 		DismissSignatureHelp();
@@ -1111,6 +1365,7 @@ public sealed class EditableCodeView : UserControl
 		_editor.BorderThickness = new Thickness(1);
 		_editor.LineNumbersForeground = CreateBrush(p.GutterForeground);
 		_editor.SearchResultsBrush = CreateBrush(p.SearchMatchBackground);
+		_lineSeparatorBrush = new ImmutableSolidColorBrush(p.BorderLight, 0.55);
 
 		var textArea = _editor.TextArea;
 		textArea.Background = CreateBrush(p.CodeBackground);
@@ -1186,6 +1441,12 @@ public sealed class EditableCodeView : UserControl
 			_ = TriggerSignatureHelpAsync();
 			return;
 		}
+		if (ctrl && alt && !shift && e.Key == Key.Space)
+		{
+			e.Handled = true;
+			ToggleCompletionSuggestionMode();
+			return;
+		}
 		if (ctrl && !alt && !shift && (e.Key == Key.Space || e.Key == Key.J))
 		{
 			if (CanShowCompletion)
@@ -1194,6 +1455,31 @@ public sealed class EditableCodeView : UserControl
 				_ = TriggerCompletionAsync();
 			}
 			return;
+		}
+		if (ctrl && !alt && (e.Key == Key.OemPlus || e.Key == Key.Add))
+		{
+			ZoomIn(); e.Handled = true; return;
+		}
+		if (ctrl && !alt && (e.Key == Key.OemMinus || e.Key == Key.Subtract))
+		{
+			ZoomOut(); e.Handled = true; return;
+		}
+		if (ctrl && !alt && (e.Key == Key.D0 || e.Key == Key.NumPad0))
+		{
+			ResetZoom(); e.Handled = true; return;
+		}
+		if (ctrl && shift && !alt && e.Key == Key.OemPeriod)
+		{
+			ZoomIn(); e.Handled = true; return;
+		}
+		if (ctrl && shift && !alt && e.Key == Key.OemComma)
+		{
+			ZoomOut(); e.Handled = true; return;
+		}
+		if (!_completionOpen && !_signatureHelpPopup.IsOpen && !_quickInfoPopup.IsOpen && !IsReadOnly && !_editor.IsReadOnly)
+		{
+			if (HandleEditingCommandKey(e, ctrl, shift, alt))
+				return;
 		}
 		if (ctrl && !alt && !shift && e.Key == Key.I && !_ctrlKPending)
 		{
@@ -1228,6 +1514,538 @@ public sealed class EditableCodeView : UserControl
 			HandleCompletionKey(e);
 	}
 
+	private void ToggleCompletionSuggestionMode()
+	{
+		_forceSuggestionMode = !_forceSuggestionMode;
+		if (!_completionOpen)
+		{
+			if (CanShowCompletion)
+				_ = TriggerCompletionAsync();
+			return;
+		}
+		int selected = _forceSuggestionMode ? -1 : ComputeBestMatchIndex(_completionItems);
+		_selectedCompletionIndex = selected;
+		_completionPopup.Select(selected, ensureVisible: true);
+		CompletionStateChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	private bool HandleEditingCommandKey(KeyEventArgs e, bool ctrl, bool shift, bool alt)
+	{
+		if (ctrl && !alt && !shift && e.Key == Key.T) { TransposeCharacter(); e.Handled = true; return true; }
+		if (ctrl && shift && !alt && e.Key == Key.T) { TransposeWord(); e.Handled = true; return true; }
+		if (alt && shift && !ctrl && e.Key == Key.T) { TransposeLine(); e.Handled = true; return true; }
+		if (ctrl && !alt && !shift && e.Key == Key.L) { CutLine(); e.Handled = true; return true; }
+		if (ctrl && shift && !alt && e.Key == Key.L) { DeleteLine(); e.Handled = true; return true; }
+		if (ctrl && !alt && !shift && e.Key == Key.Back) { DeleteWordLeft(); e.Handled = true; return true; }
+		if (ctrl && !alt && !shift && e.Key == Key.Delete) { DeleteWordRight(); e.Handled = true; return true; }
+		if (ctrl && !alt && !shift && e.Key == Key.Enter) { OpenLineAbove(); e.Handled = true; return true; }
+		if (ctrl && shift && !alt && e.Key == Key.Enter) { OpenLineBelow(); e.Handled = true; return true; }
+		if (alt && !ctrl && !shift && e.Key == Key.Up) { MoveLinesUp(); e.Handled = true; return true; }
+		if (alt && !ctrl && !shift && e.Key == Key.Down) { MoveLinesDown(); e.Handled = true; return true; }
+		if (ctrl && !alt && !shift && e.Key == Key.W) { SelectCurrentWord(); e.Handled = true; return true; }
+		if (ctrl && shift && !alt && e.Key == Key.W) { SelectCurrentWord(); e.Handled = true; return true; }
+		if (ctrl && !alt && !shift && e.Key == Key.U) { ConvertSelectionCase(TextCaseKind.Lower); e.Handled = true; return true; }
+		if (ctrl && shift && !alt && e.Key == Key.U) { ConvertSelectionCase(TextCaseKind.Upper); e.Handled = true; return true; }
+		if (ctrl && !alt && !shift && e.Key == Key.Q) { ConvertSpacesToTabsInSelection(); e.Handled = true; return true; }
+		if (ctrl && shift && !alt && e.Key == Key.Q) { ConvertTabsToSpacesInSelection(); e.Handled = true; return true; }
+		if (e.Key == Key.Tab && !ctrl && !alt)
+		{
+			if (shift) UnindentSelection(); else IndentSelection();
+			e.Handled = true;
+			return true;
+		}
+		return false;
+	}
+
+	public enum TextCaseKind { Upper, Lower, Title, Toggle }
+
+	private TextDocument? EditableDocument => _editor.Document;
+
+	private (int Start, int Length) GetSelectionOrCaretRange()
+	{
+		var doc = _editor.Document;
+		if (doc is null)
+			return (0, 0);
+		int start = Math.Clamp(_editor.SelectionStart, 0, doc.TextLength);
+		int length = Math.Clamp(_editor.SelectionLength, 0, doc.TextLength - start);
+		return (start, length);
+	}
+
+	private void ApplyEdit(int start, int length, string replacement, int caretOffset, int selectionLength = 0)
+	{
+		var doc = _editor.Document;
+		if (doc is null || IsReadOnly || _editor.IsReadOnly)
+			return;
+		_applyingCompletion = true;
+		try
+		{
+			if (length > 0 || replacement.Length > 0)
+				doc.Replace(start, length, replacement);
+			int caret = Math.Clamp(start + caretOffset, 0, doc.TextLength);
+			_editor.Select(caret, Math.Clamp(selectionLength, 0, doc.TextLength - caret));
+			_editor.CaretOffset = caret;
+		}
+		finally
+		{
+			_applyingCompletion = false;
+		}
+	}
+
+	public void TransposeCharacter()
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return;
+		int caret = Math.Clamp(_editor.CaretOffset, 0, doc.TextLength);
+		if (caret == 0)
+			return;
+		if (caret >= doc.TextLength)
+			caret = Math.Max(1, doc.TextLength - 1);
+		int start = Math.Max(0, caret - 1);
+		if (start + 1 >= doc.TextLength)
+			return;
+		var a = doc.GetText(start, 1);
+		var b = doc.GetText(start + 1, 1);
+		if (a == "\r" || a == "\n" || b == "\r" || b == "\n")
+			return;
+		ApplyEdit(start, 2, b + a, 1);
+	}
+
+	public void TransposeWord()
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return;
+		string text = doc.Text;
+		int caret = Math.Clamp(_editor.CaretOffset, 0, text.Length);
+		int leftEnd = caret;
+		while (leftEnd > 0 && char.IsWhiteSpace(text[leftEnd - 1])) leftEnd--;
+		int leftStart = leftEnd;
+		while (leftStart > 0 && (char.IsLetterOrDigit(text[leftStart - 1]) || text[leftStart - 1] == '_')) leftStart--;
+		int midStart = leftEnd;
+		while (midStart < text.Length && char.IsWhiteSpace(text[midStart])) midStart++;
+		int rightStart = midStart;
+		while (rightStart < text.Length && (char.IsLetterOrDigit(text[rightStart]) || text[rightStart] == '_')) rightStart++;
+		if (leftStart >= leftEnd || midStart >= rightStart)
+			return;
+		string left = text[leftStart..leftEnd];
+		string middle = text[leftEnd..midStart];
+		string right = text[midStart..rightStart];
+		ApplyEdit(leftStart, rightStart - leftStart, right + middle + left, right.Length + middle.Length + left.Length);
+	}
+
+	public void TransposeLine()
+	{
+		var doc = EditableDocument;
+		if (doc is null || doc.LineCount < 2)
+			return;
+		var line = doc.GetLineByOffset(Math.Clamp(_editor.CaretOffset, 0, doc.TextLength));
+		var next = line.NextLine;
+		if (next is null)
+		{
+			var prev = line.PreviousLine;
+			if (prev is null)
+				return;
+			int s = prev.Offset;
+			int len = line.Offset + line.TotalLength - prev.Offset;
+			string prevText = doc.GetText(prev.Offset, prev.TotalLength);
+			string curText = doc.GetText(line.Offset, line.TotalLength);
+			ApplyEdit(s, len, curText + prevText, curText.Length);
+			return;
+		}
+		int start = line.Offset;
+		int length = line.TotalLength + next.TotalLength;
+		string first = doc.GetText(line.Offset, line.TotalLength);
+		string second = doc.GetText(next.Offset, next.TotalLength);
+		bool firstEndsNewline = first.EndsWith("\n", StringComparison.Ordinal);
+		bool secondEndsNewline = second.EndsWith("\n", StringComparison.Ordinal);
+		if (firstEndsNewline && !secondEndsNewline)
+		{
+			string f = first.TrimEnd('\r', '\n');
+			string nl = first.EndsWith("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+			ApplyEdit(start, length, second + nl + f, (second + nl).Length);
+		}
+		else
+		{
+			ApplyEdit(start, length, second + first, (second + first).TrimEnd('\r', '\n').Length);
+		}
+	}
+
+	public void DeleteLine()
+	{
+		var doc = EditableDocument;
+		if (doc is null || doc.LineCount == 0)
+			return;
+		var line = doc.GetLineByOffset(Math.Clamp(_editor.CaretOffset, 0, doc.TextLength));
+		int start = line.Offset;
+		int len = line.TotalLength;
+		if (len == 0 && line.PreviousLine is not null)
+		{
+			start = line.PreviousLine.Offset + line.PreviousLine.Length;
+			len = line.PreviousLine.TotalLength - line.PreviousLine.Length;
+		}
+		ApplyEdit(start, len, string.Empty, 0);
+	}
+
+	public async void CutLine()
+	{
+		var doc = EditableDocument;
+		if (doc is null || doc.LineCount == 0)
+			return;
+		var line = doc.GetLineByOffset(Math.Clamp(_editor.CaretOffset, 0, doc.TextLength));
+		string text = doc.GetText(line.Offset, line.TotalLength);
+		try
+		{
+			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+			if (clipboard is not null)
+				await clipboard.SetTextAsync(text);
+		}
+		catch { }
+		DeleteLine();
+	}
+
+	public void DeleteWordLeft()
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return;
+		var (selStart, selLen) = GetSelectionOrCaretRange();
+		int start = selStart;
+		int end = selStart + selLen;
+		if (selLen == 0)
+		{
+			string text = doc.Text;
+			int i = start;
+			while (i > 0 && char.IsWhiteSpace(text[i - 1])) i--;
+			while (i > 0 && (char.IsLetterOrDigit(text[i - 1]) || text[i - 1] == '_')) i--;
+			start = i;
+		}
+		if (end > start)
+			ApplyEdit(start, end - start, string.Empty, 0);
+	}
+
+	public void DeleteWordRight()
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return;
+		var (selStart, selLen) = GetSelectionOrCaretRange();
+		int start = selStart;
+		int end = selStart + selLen;
+		if (selLen == 0)
+		{
+			string text = doc.Text;
+			int i = end;
+			while (i < text.Length && char.IsWhiteSpace(text[i])) i++;
+			while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_')) i++;
+			end = i;
+		}
+		if (end > start)
+			ApplyEdit(start, end - start, string.Empty, 0);
+	}
+
+	private string GetCurrentLineIndent()
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return "";
+		var line = doc.GetLineByOffset(Math.Clamp(_editor.CaretOffset, 0, doc.TextLength));
+		string text = doc.GetText(line.Offset, line.Length);
+		int i = 0;
+		while (i < text.Length && (text[i] == ' ' || text[i] == '\t')) i++;
+		return text[..i];
+	}
+
+	public void OpenLineAbove()
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return;
+		var line = doc.GetLineByOffset(Math.Clamp(_editor.CaretOffset, 0, doc.TextLength));
+		string indent = GetCurrentLineIndent();
+		string newline = doc.Text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+		ApplyEdit(line.Offset, 0, indent + newline, indent.Length);
+	}
+
+	public void OpenLineBelow()
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return;
+		var line = doc.GetLineByOffset(Math.Clamp(_editor.CaretOffset, 0, doc.TextLength));
+		string indent = GetCurrentLineIndent();
+		string newline = doc.Text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+		int offset = line.Offset + line.Length;
+		ApplyEdit(offset, 0, newline + indent, newline.Length + indent.Length);
+	}
+
+	public void SelectCurrentWord()
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return;
+		string text = doc.Text;
+		int pos = Math.Clamp(_editor.CaretOffset, 0, text.Length);
+		if (pos < text.Length && !(char.IsLetterOrDigit(text[pos]) || text[pos] == '_') && pos > 0 &&
+			(char.IsLetterOrDigit(text[pos - 1]) || text[pos - 1] == '_'))
+			pos--;
+		if (pos >= text.Length || !(char.IsLetterOrDigit(text[pos]) || text[pos] == '_'))
+			return;
+		int start = pos;
+		while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] == '_')) start--;
+		int end = pos;
+		while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] == '_')) end++;
+		_editor.Select(start, end - start);
+		_editor.CaretOffset = end;
+	}
+
+	private void GetSelectedLines(out int firstLine, out int lastLine)
+	{
+		var doc = EditableDocument!;
+		var (selStart, selLen) = GetSelectionOrCaretRange();
+		if (selLen == 0)
+		{
+			var line = doc.GetLineByOffset(Math.Clamp(selStart, 0, doc.TextLength));
+			firstLine = line.LineNumber;
+			lastLine = line.LineNumber;
+			return;
+		}
+		int endOffset = Math.Clamp(selStart + selLen, 0, doc.TextLength);
+		firstLine = doc.GetLineByOffset(Math.Clamp(selStart, 0, Math.Max(0, doc.TextLength - 1))).LineNumber;
+		var endLine = doc.GetLineByOffset(endOffset);
+		lastLine = endLine.LineNumber;
+		if (endOffset == endLine.Offset && lastLine > firstLine && endOffset > 0 && doc.GetText(endOffset - 1, 1) == "\n")
+			lastLine--;
+	}
+
+	private string IndentUnit()
+	{
+		int size = Math.Clamp(IndentationSize, 1, 60);
+		return ConvertTabsToSpaces ? new string(' ', size) : "\t";
+	}
+
+	public void IndentSelection()
+	{
+		var doc = EditableDocument;
+		if (doc is null || IsReadOnly || _editor.IsReadOnly)
+			return;
+		GetSelectedLines(out int firstLine, out int lastLine);
+		string unit = IndentUnit();
+		_applyingCompletion = true;
+		try
+		{
+			doc.BeginUpdate();
+			for (int lineNumber = lastLine; lineNumber >= firstLine; lineNumber--)
+			{
+				var line = doc.GetLineByNumber(lineNumber);
+				doc.Insert(line.Offset, unit);
+			}
+			doc.EndUpdate();
+		}
+		finally { _applyingCompletion = false; }
+	}
+
+	public void UnindentSelection()
+	{
+		var doc = EditableDocument;
+		if (doc is null || IsReadOnly || _editor.IsReadOnly)
+			return;
+		GetSelectedLines(out int firstLine, out int lastLine);
+		int size = Math.Clamp(IndentationSize, 1, 60);
+		_applyingCompletion = true;
+		try
+		{
+			doc.BeginUpdate();
+			for (int lineNumber = lastLine; lineNumber >= firstLine; lineNumber--)
+			{
+				var line = doc.GetLineByNumber(lineNumber);
+				if (line.Length == 0)
+					continue;
+				if (doc.GetCharAt(line.Offset) == '\t')
+					doc.Remove(line.Offset, 1);
+				else
+				{
+					int spaces = 0;
+					while (spaces < size && spaces < line.Length && doc.GetCharAt(line.Offset + spaces) == ' ')
+						spaces++;
+					if (spaces > 0)
+						doc.Remove(line.Offset, spaces);
+				}
+			}
+			doc.EndUpdate();
+		}
+		finally { _applyingCompletion = false; }
+	}
+
+	public void MoveLinesUp() => MoveLines(-1);
+	public void MoveLinesDown() => MoveLines(1);
+
+	private void MoveLines(int direction)
+	{
+		var doc = EditableDocument;
+		if (doc is null || IsReadOnly || _editor.IsReadOnly || doc.LineCount < 2)
+			return;
+		GetSelectedLines(out int firstLine, out int lastLine);
+		if (direction < 0 && firstLine <= 1 || direction > 0 && lastLine >= doc.LineCount)
+			return;
+		int otherLineNumber = direction < 0 ? firstLine - 1 : lastLine + 1;
+		var blockFirst = doc.GetLineByNumber(firstLine);
+		var blockLast = doc.GetLineByNumber(lastLine);
+		var other = doc.GetLineByNumber(otherLineNumber);
+		string blockText = doc.GetText(blockFirst.Offset, blockLast.Offset + blockLast.TotalLength - blockFirst.Offset);
+		string blockCore = blockText;
+		string blockEol = "";
+		if (blockCore.EndsWith("\r\n", StringComparison.Ordinal)) { blockEol = "\r\n"; blockCore = blockCore[..^2]; }
+		else if (blockCore.EndsWith("\n", StringComparison.Ordinal)) { blockEol = "\n"; blockCore = blockCore[..^1]; }
+		var (selStart, selLen) = GetSelectionOrCaretRange();
+		if (direction < 0)
+		{
+			string otherText = doc.GetText(other.Offset, other.TotalLength);
+			string otherCore = otherText;
+			if (otherCore.EndsWith("\r\n", StringComparison.Ordinal)) otherCore = otherCore[..^2];
+			else if (otherCore.EndsWith("\n", StringComparison.Ordinal)) otherCore = otherCore[..^1];
+			int start = other.Offset;
+			int length = blockLast.Offset + blockLast.TotalLength - other.Offset;
+			string replacement = blockCore + blockEol + otherCore + blockEol;
+			int delta = blockCore.Length + blockEol.Length - otherText.Length;
+			int newSelStart = Math.Clamp(selStart + (selStart >= blockFirst.Offset ? delta : 0), 0, start + replacement.Length);
+			ApplyEdit(start, length, replacement, 0);
+			_editor.Select(Math.Max(start, newSelStart), selLen);
+		}
+		else
+		{
+			string otherText = doc.GetText(other.Offset, other.TotalLength);
+			string otherCore = otherText;
+			string otherEol = "";
+			if (otherCore.EndsWith("\r\n", StringComparison.Ordinal)) { otherEol = "\r\n"; otherCore = otherCore[..^2]; }
+			else if (otherCore.EndsWith("\n", StringComparison.Ordinal)) { otherEol = "\n"; otherCore = otherCore[..^1]; }
+			int start = blockFirst.Offset;
+			int length = other.Offset + other.TotalLength - blockFirst.Offset;
+			string replacement = otherCore + blockEol + blockCore + otherEol;
+			int delta = otherCore.Length + blockEol.Length;
+			int newSelStart = Math.Clamp(selStart + delta, 0, start + replacement.Length);
+			ApplyEdit(start, length, replacement, 0);
+			_editor.Select(newSelStart, selLen);
+		}
+	}
+
+	public void ConvertSelectionCase(TextCaseKind kind)
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return;
+		var (selStart, selLen) = GetSelectionOrCaretRange();
+		if (selLen <= 0)
+			return;
+		string text = doc.GetText(selStart, selLen);
+		string converted = kind switch
+		{
+			TextCaseKind.Upper => text.ToUpperInvariant(),
+			TextCaseKind.Lower => text.ToLowerInvariant(),
+			TextCaseKind.Title => System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.ToLowerInvariant()),
+			TextCaseKind.Toggle => ToggleCaseText(text),
+			_ => text,
+		};
+		if (!string.Equals(text, converted, StringComparison.Ordinal))
+			ApplyEdit(selStart, selLen, converted, 0, converted.Length);
+	}
+
+	private static string ToggleCaseText(string text)
+	{
+		var chars = text.ToCharArray();
+		for (int i = 0; i < chars.Length; i++)
+			chars[i] = char.IsUpper(chars[i]) ? char.ToLowerInvariant(chars[i]) : char.ToUpperInvariant(chars[i]);
+		return new string(chars);
+	}
+
+	public void ConvertTabsToSpacesInSelection() => ConvertTabsAndSpaces(tabsToSpaces: true);
+
+	public void ConvertSpacesToTabsInSelection() => ConvertTabsAndSpaces(tabsToSpaces: false);
+
+	private void ConvertTabsAndSpaces(bool tabsToSpaces)
+	{
+		var doc = EditableDocument;
+		if (doc is null)
+			return;
+		var (selStart, selLen) = GetSelectionOrCaretRange();
+		if (selLen <= 0)
+		{
+			selStart = 0;
+			selLen = doc.TextLength;
+		}
+		if (selLen <= 0)
+			return;
+		string text = doc.GetText(selStart, selLen);
+		int size = Math.Clamp(TabSize, 1, 60);
+		string converted;
+		if (tabsToSpaces)
+		{
+			var sb = new StringBuilder();
+			int col = 0;
+			foreach (char c in text)
+			{
+				if (c == '\t')
+				{
+					int spaces = size - (col % size);
+					sb.Append(' ', spaces);
+					col += spaces;
+				}
+				else
+				{
+					sb.Append(c);
+					col = c == '\n' ? 0 : col + 1;
+				}
+			}
+			converted = sb.ToString();
+		}
+		else
+		{
+			var sb = new StringBuilder();
+			bool atLineStart = true;
+			int col = 0;
+			int pendingSpaces = 0;
+			foreach (char c in text)
+			{
+				if (c == ' ')
+				{
+					pendingSpaces++;
+					col++;
+					continue;
+				}
+				if (pendingSpaces > 0)
+				{
+					if (atLineStart)
+					{
+						while (pendingSpaces >= size)
+						{
+							sb.Append('\t');
+							pendingSpaces -= size;
+							col -= size;
+						}
+					}
+					sb.Append(' ', pendingSpaces);
+					pendingSpaces = 0;
+				}
+				if (c == '\t')
+				{
+					sb.Append('\t');
+					col += size - (col % size);
+				}
+				else
+				{
+					sb.Append(c);
+					col = c == '\n' ? 0 : col + 1;
+				}
+				atLineStart = c == '\n';
+			}
+			if (pendingSpaces > 0)
+				sb.Append(' ', pendingSpaces);
+			converted = sb.ToString();
+		}
+		if (!string.Equals(text, converted, StringComparison.Ordinal))
+			ApplyEdit(selStart, selLen, converted, 0, converted.Length);
+	}
+
 	private void OnTextEntering(object? sender, TextInputEventArgs e)
 	{
 		if (!_initialized || string.IsNullOrEmpty(e.Text))
@@ -1259,7 +2077,7 @@ public sealed class EditableCodeView : UserControl
 
 		if (!string.IsNullOrEmpty(entered) && !inLiteralOrComment)
 		{
-			if (entered is "(" or ",")
+			if (entered is "(" or "," or "<" or ")")
 				_ = TriggerSignatureHelpAsync();
 			else if (_signatureHelpPopup.IsOpen)
 				ScheduleSignatureHelpRefresh();
@@ -1275,7 +2093,8 @@ public sealed class EditableCodeView : UserControl
 		}
 		if (string.IsNullOrEmpty(entered))
 			return;
-		if (!IsCompletionTriggerText(entered))
+		bool modifierSpaceTrigger = entered == " " && IsSpaceAfterModifierTrigger(currentText, offset);
+		if (!IsCompletionTriggerText(entered) && !modifierSpaceTrigger)
 		{
 			if (_completionOpen)
 				CloseCompletion();
@@ -1543,7 +2362,7 @@ public sealed class EditableCodeView : UserControl
 		if (items.Count == 0)
 			return -1;
 		string input = _completionInputText ?? "";
-		bool suggestionMode = items.Any(i => i.IsSuggestionMode);
+		bool suggestionMode = _forceSuggestionMode || items.Any(i => i.IsSuggestionMode);
 		if (suggestionMode)
 		{
 			if (input.Length == 0)
@@ -1565,6 +2384,7 @@ public sealed class EditableCodeView : UserControl
 		int mruCaseRank = int.MaxValue;
 		int mruIgnoreIndex = -1;
 		int mruIgnoreRank = int.MaxValue;
+		bool useMru = input.Length > 1;
 		for (int i = 0; i < items.Count; i++)
 		{
 			var filterText = GetFilterText(items[i]);
@@ -1574,7 +2394,7 @@ public sealed class EditableCodeView : UserControl
 				bestPriority = priority;
 				bestSelector = i;
 			}
-			if (filterText.StartsWith(input, StringComparison.Ordinal))
+			if (useMru && filterText.StartsWith(input, StringComparison.Ordinal))
 			{
 				int rank = GetMruIndex(filterText);
 				if (mruCaseIndex < 0 || rank < mruCaseRank)
@@ -1583,7 +2403,7 @@ public sealed class EditableCodeView : UserControl
 					mruCaseRank = rank;
 				}
 			}
-			else if (filterText.StartsWith(input, StringComparison.OrdinalIgnoreCase))
+			else if (useMru && filterText.StartsWith(input, StringComparison.OrdinalIgnoreCase))
 			{
 				int rank = GetMruIndex(filterText);
 				if (mruIgnoreIndex < 0 || rank < mruIgnoreRank)
@@ -1594,7 +2414,9 @@ public sealed class EditableCodeView : UserControl
 			}
 		}
 
-		int selected = mruCaseIndex >= 0 ? mruCaseIndex : mruIgnoreIndex >= 0 ? mruIgnoreIndex : bestSelector;
+		int selected = useMru
+			? (mruCaseIndex >= 0 ? mruCaseIndex : mruIgnoreIndex >= 0 ? mruIgnoreIndex : bestSelector)
+			: bestSelector;
 		if (bestSelector >= 0 && bestSelector < items.Count &&
 			string.Equals(GetFilterText(items[bestSelector]), input, StringComparison.OrdinalIgnoreCase))
 		{
@@ -1689,24 +2511,30 @@ public sealed class EditableCodeView : UserControl
 		}
 	}
 
-	private void RememberMru(string text)
+	private static void RememberMru(string text)
 	{
 		if (string.IsNullOrEmpty(text))
 			return;
-		int index = _mruItems.IndexOf(text);
-		if (index == 0)
-			return;
-		if (index > 0)
-			_mruItems.RemoveAt(index);
-		else if (_mruItems.Count >= MaxMruItems)
-			_mruItems.RemoveAt(_mruItems.Count - 1);
-		_mruItems.Insert(0, text);
+		lock (SharedMruLock)
+		{
+			int index = SharedMruItems.IndexOf(text);
+			if (index == 0)
+				return;
+			if (index > 0)
+				SharedMruItems.RemoveAt(index);
+			else if (SharedMruItems.Count >= MaxMruItems)
+				SharedMruItems.RemoveAt(SharedMruItems.Count - 1);
+			SharedMruItems.Insert(0, text);
+		}
 	}
 
-	private int GetMruIndex(string text)
+	private static int GetMruIndex(string text)
 	{
-		int index = _mruItems.IndexOf(text);
-		return index >= 0 ? index : int.MaxValue;
+		lock (SharedMruLock)
+		{
+			int index = SharedMruItems.IndexOf(text);
+			return index >= 0 ? index : int.MaxValue;
+		}
 	}
 
 	private static bool TryGetAccessKeyLetter(Key key, out string letter)
@@ -1764,6 +2592,17 @@ public sealed class EditableCodeView : UserControl
 			return;
 		_selectedCompletionIndex = index;
 		AcceptCompletion();
+	}
+
+	private void OnCompletionItemHovered(int index)
+	{
+		if (!_completionOpen || index < 0 || index >= _completionItems.Count)
+			return;
+		if (_selectedCompletionIndex == index)
+			return;
+		_selectedCompletionIndex = index;
+		_completionPopup.Select(index, ensureVisible: false);
+		CompletionStateChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	private Point GetCompletionAnchorPoint()
@@ -1832,10 +2671,32 @@ public sealed class EditableCodeView : UserControl
 		if (string.IsNullOrEmpty(text))
 			return false;
 		foreach (char c in text) {
-			if (c == '.' || c == '_' || char.IsLetterOrDigit(c))
+			if (c == '.' || c == '_' || c == '#' || c == '[' || c == '@' || char.IsLetterOrDigit(c))
 				return true;
 		}
 		return false;
+	}
+
+	private static readonly HashSet<string> CompletionTriggerModifiers = new(StringComparer.Ordinal)
+	{
+		"override", "new", "partial", "async", "extern", "unsafe", "static", "virtual", "abstract",
+		"sealed", "public", "private", "protected", "internal", "readonly", "const", "using", "namespace",
+		"class", "struct", "interface", "enum", "record", "delegate", "event", "return", "case",
+	};
+
+	private bool IsSpaceAfterModifierTrigger(string text, int offset)
+	{
+		if (offset <= 0 || offset > text.Length || text[offset - 1] != ' ')
+			return false;
+		int end = offset - 1;
+		while (end > 0 && (text[end - 1] == ' ' || text[end - 1] == '\t'))
+			end--;
+		int start = end;
+		while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] == '_'))
+			start--;
+		if (end <= start)
+			return false;
+		return CompletionTriggerModifiers.Contains(text[start..end]);
 	}
 
 	// ---------------------------------------------------------------------
@@ -2123,6 +2984,30 @@ public sealed class EditableCodeView : UserControl
 		}
 	}
 
+	private sealed class EditableLineSeparatorRenderer : IBackgroundRenderer
+	{
+		private readonly EditableCodeView _owner;
+
+		public EditableLineSeparatorRenderer(EditableCodeView owner) => _owner = owner;
+
+		public KnownLayer Layer => KnownLayer.Background;
+
+		public void Draw(TextView textView, DrawingContext drawingContext)
+		{
+			if (!_owner.LineSeparators || textView.VisualLinesValid == false)
+				return;
+			var pen = new ImmutablePen(_owner._lineSeparatorBrush, 1);
+			double width = textView.Bounds.Width;
+			if (!(width > 0))
+				return;
+			foreach (var line in textView.VisualLines)
+			{
+				double y = line.VisualTop - textView.ScrollOffset.Y + line.Height - 0.5;
+				drawingContext.DrawLine(pen, new Point(0, y), new Point(width, y));
+			}
+		}
+	}
+
 	// ---------------------------------------------------------------------
 	// Indentation
 	// ---------------------------------------------------------------------
@@ -2135,31 +3020,59 @@ public sealed class EditableCodeView : UserControl
 
 		public void IndentLine(TextDocument document, DocumentLine line)
 		{
-			var previous = line.PreviousLine;
-			if (previous is null)
+			if (line is null || document is null)
 				return;
-
 			int indentationSize = Math.Clamp(_owner.IndentationSize, 1, 60);
-			string previousText = document.GetText(previous.Offset, previous.Length);
-			string indent = GetLeadingWhitespace(previousText);
-			string previousTrimmed = previousText.TrimEnd();
-			if (previousTrimmed.EndsWith('{') || previousTrimmed.EndsWith('(') || previousTrimmed.EndsWith('['))
-				indent += new string(' ', indentationSize);
-
-			string currentText = document.GetText(line.Offset, line.Length);
-			string currentTrimmed = currentText.TrimStart();
-			if (currentTrimmed.StartsWith('}') || currentTrimmed.StartsWith(')') || currentTrimmed.StartsWith(']')) {
-				if (indent.Length >= indentationSize)
-					indent = indent.Substring(0, indent.Length - indentationSize);
-				else
-					indent = string.Empty;
+			string indent;
+			if (_owner.Language == CodeLanguage.CSharp) {
+				var previous = line.PreviousLine;
+				if (previous is not null) {
+					string previousLineText = document.GetText(previous.Offset, previous.Length);
+					string previousTrimmed = previousLineText.TrimEnd();
+					if (previousTrimmed.EndsWith("{", StringComparison.Ordinal) || previousTrimmed.EndsWith(":", StringComparison.Ordinal)) {
+						int leadingWs = previousLineText.Length - previousLineText.TrimStart().Length;
+						int prevIndentLevel = 0;
+						foreach (char c in previousLineText[..leadingWs]) prevIndentLevel += c == '\t' ? 1 : 0;
+						if (prevIndentLevel == 0 && leadingWs > 0) prevIndentLevel = leadingWs / Math.Max(1, indentationSize);
+						string formatted = CSharpSmartIndentation.FormatLineForEnter(previousLineText, prevIndentLevel, indentationSize, _owner.ConvertTabsToSpaces, _owner.TabSize);
+						if (!string.Equals(formatted, previousLineText, StringComparison.Ordinal))
+							document.Replace(previous.Offset, previousLineText.Length, formatted);
+					}
+				}
+				indent = CSharpSmartIndentation.ComputeIndent(document.Text, line.LineNumber, indentationSize, _owner.ConvertTabsToSpaces, _owner.TabSize);
+			}
+			else {
+				indent = ComputeIlIndent(document, line, indentationSize, _owner.ConvertTabsToSpaces);
 			}
 
+			string currentText = document.GetText(line.Offset, line.Length);
 			int currentLeading = 0;
 			while (currentLeading < currentText.Length && (currentText[currentLeading] == ' ' || currentText[currentLeading] == '\t'))
 				currentLeading++;
 			if (currentLeading != indent.Length || !string.Equals(currentText.Substring(0, currentLeading), indent, StringComparison.Ordinal))
 				document.Replace(line.Offset, currentLeading, indent);
+		}
+
+		private static string ComputeIlIndent(TextDocument document, DocumentLine line, int indentationSize, bool convertTabsToSpaces)
+		{
+			var previous = line.PreviousLine;
+			if (previous is null)
+				return string.Empty;
+			string previousText = document.GetText(previous.Offset, previous.Length);
+			string indent = GetLeadingWhitespace(previousText);
+			string previousTrimmed = previousText.TrimEnd();
+			string unit = convertTabsToSpaces ? new string(' ', indentationSize) : "\t";
+			if (previousTrimmed.EndsWith('{') || previousTrimmed.EndsWith('(') || previousTrimmed.EndsWith('['))
+				indent += unit;
+			string currentText = document.GetText(line.Offset, line.Length);
+			string currentTrimmed = currentText.TrimStart();
+			if (currentTrimmed.StartsWith('}') || currentTrimmed.StartsWith(')') || currentTrimmed.StartsWith(']')) {
+				if (indent.EndsWith(unit, StringComparison.Ordinal))
+					indent = indent[..^unit.Length];
+				else if (convertTabsToSpaces && indent.Length >= indentationSize)
+					indent = indent[..^indentationSize];
+			}
+			return indent;
 		}
 
 		public void IndentLines(TextDocument document, int beginLine, int endLine)

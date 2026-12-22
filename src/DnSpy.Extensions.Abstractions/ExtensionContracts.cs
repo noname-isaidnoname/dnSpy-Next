@@ -284,6 +284,9 @@ public sealed record CSharpCommitCharacterRule(
     CSharpCommitCharacterModificationKind Kind,
     IReadOnlyList<char> Characters);
 
+/// <summary>One tagged-text fragment (for Roslyn-style classified descriptions/quick info).</summary>
+public sealed record CSharpTaggedText(string Text, string? Tag = null);
+
 public sealed record CSharpCompletionItem(
     string DisplayText,
     string InsertionText,
@@ -299,7 +302,8 @@ public sealed record CSharpCompletionItem(
     bool IsSuggestionMode = false,
     CSharpEnterKeyRule EnterKeyRule = CSharpEnterKeyRule.Default,
     IReadOnlyList<CSharpCommitCharacterRule>? CommitCharacterRules = null,
-    IReadOnlyList<string>? Tags = null);
+    IReadOnlyList<string>? Tags = null,
+    IReadOnlyList<CSharpTaggedText>? DescriptionParts = null);
 
 /// <summary>One parameter of a signature-help item.</summary>
 public sealed record CSharpSignatureParameter(
@@ -324,12 +328,16 @@ public sealed record CSharpSignatureHelp(
     int ActiveSignature = 0,
     int ActiveParameter = 0);
 
+/// <summary>One classified part of a quick-info popup (signature, usage, documentation, exception, ...).</summary>
+public sealed record CSharpQuickInfoPart(string Text, string? Kind = null, IReadOnlyList<CSharpTaggedText>? Parts = null);
+
 /// <summary>Quick-info (hover / Ctrl+K, Ctrl+I) content.</summary>
 public sealed record CSharpQuickInfo(
     string Text,
     string? Documentation = null,
     string? Kind = null,
-    string? Signature = null);
+    string? Signature = null,
+    IReadOnlyList<CSharpQuickInfoPart>? Parts = null);
 
 /// <summary>Assembly editor tooling (fmr. dnSpy.AsmEditor).</summary>
 public interface IAsmEditorExtension : IDnSpyExtension

@@ -78,6 +78,8 @@
                           ToolTip.Tip="Interpret query as a regular expression (also supports /regex/ syntax)" />
                 <CheckBox Content="Live search (500 ms)" IsChecked="{Binding Search.LiveSearchEnabled, Mode=TwoWay}" Margin="0,2,14,2"
                           ToolTip.Tip="Search automatically 500 ms after typing or changing options" />
+                <CheckBox Content="Syntax highlight results" IsChecked="{Binding Search.SyntaxHighlight, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="Color result titles by symbol kind" />
             </WrapPanel>
         </Expander>
 
@@ -115,7 +117,7 @@
                                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
                                                     <Image Grid.Column="0" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="1">
-                                                        <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding Title}" FontSize="12.5" Foreground="{Binding TitleBrush}" TextTrimming="CharacterEllipsis" />
                                                         <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
                                                     <Border Grid.Column="2" Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2" Padding="5,1" VerticalAlignment="Center">

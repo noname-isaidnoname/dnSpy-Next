@@ -112,7 +112,7 @@ public static class DecompiledMemberLocator
             case TypeDef type:
             {
                 string name = DisplayFormatter.StripArity(type.Name?.String ?? "");
-                if (language == DecompilerLanguage.IL)
+                if (language is DecompilerLanguage.IL or DecompilerLanguage.Mixed)
                 {
                     needles.Add($".class ");
                     needles.Add(name);
@@ -141,7 +141,7 @@ public static class DecompiledMemberLocator
             case MethodDef method:
             {
                 string name = method.Name?.String ?? "";
-                if (language == DecompilerLanguage.IL)
+                if (language is DecompilerLanguage.IL or DecompilerLanguage.Mixed)
                 {
                     if (name is ".ctor" or ".cctor")
                         needles.Add(".method ");
@@ -195,7 +195,7 @@ public static class DecompiledMemberLocator
                 if (language == DecompilerLanguage.VisualBasic)
                     needles.Add("Property " + (property.Name?.String ?? ""));
                 else
-                    needles.Add((property.Name?.String ?? "") + (language == DecompilerLanguage.IL ? "(" : ""));
+                    needles.Add((property.Name?.String ?? "") + (language is DecompilerLanguage.IL or DecompilerLanguage.Mixed ? "(" : ""));
                 break;
             case EventDef evt:
                 if (language == DecompilerLanguage.VisualBasic)
@@ -205,7 +205,7 @@ public static class DecompiledMemberLocator
                 needles.Add(evt.Name?.String ?? "");
                 break;
             case FieldDef field:
-                needles.Add((language == DecompilerLanguage.IL ? ".field " : language == DecompilerLanguage.VisualBasic ? "Dim " : "") + (field.Name?.String ?? ""));
+                needles.Add((language is DecompilerLanguage.IL or DecompilerLanguage.Mixed ? ".field " : language == DecompilerLanguage.VisualBasic ? "Dim " : "") + (field.Name?.String ?? ""));
                 if (language == DecompilerLanguage.VisualBasic)
                     needles.Add(field.Name?.String ?? "");
                 break;

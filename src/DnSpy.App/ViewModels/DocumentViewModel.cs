@@ -17,6 +17,7 @@ public enum CodeDocumentKind
     Resource,
     Baml,
     Hex,
+    Mixed,
 }
 
 /// <summary>Maps decompiler output languages to document kinds, syntax languages and titles.</summary>
@@ -26,6 +27,7 @@ public static class DecompilerLanguageUi
     {
         DecompilerLanguage.IL => CodeDocumentKind.IL,
         DecompilerLanguage.VisualBasic => CodeDocumentKind.VisualBasic,
+        DecompilerLanguage.Mixed => CodeDocumentKind.Mixed,
         _ => CodeDocumentKind.CSharp,
     };
 
@@ -33,6 +35,7 @@ public static class DecompilerLanguageUi
     {
         CodeDocumentKind.IL => DecompilerLanguage.IL,
         CodeDocumentKind.VisualBasic => DecompilerLanguage.VisualBasic,
+        CodeDocumentKind.Mixed => DecompilerLanguage.Mixed,
         _ => DecompilerLanguage.CSharp,
     };
 
@@ -40,6 +43,7 @@ public static class DecompilerLanguageUi
     {
         DecompilerLanguage.IL => CodeLanguage.IL,
         DecompilerLanguage.VisualBasic => CodeLanguage.VisualBasic,
+        DecompilerLanguage.Mixed => CodeLanguage.IL,
         _ => CodeLanguage.CSharp,
     };
 
@@ -48,6 +52,7 @@ public static class DecompilerLanguageUi
         CodeDocumentKind.CSharp => CodeLanguage.CSharp,
         CodeDocumentKind.IL => CodeLanguage.IL,
         CodeDocumentKind.VisualBasic => CodeLanguage.VisualBasic,
+        CodeDocumentKind.Mixed => CodeLanguage.IL,
         CodeDocumentKind.Baml => CodeLanguage.Xml,
         CodeDocumentKind.Metadata => CodeLanguage.Text,
         _ => CodeLanguage.Text,
@@ -56,6 +61,7 @@ public static class DecompilerLanguageUi
     public static string ToFileExtension(this DecompilerLanguage language) => language switch
     {
         DecompilerLanguage.IL => "il",
+        DecompilerLanguage.Mixed => "il",
         DecompilerLanguage.VisualBasic => "vb",
         _ => "cs",
     };
@@ -63,6 +69,7 @@ public static class DecompilerLanguageUi
     public static string ToIconHint(this DecompilerLanguage language) => language switch
     {
         DecompilerLanguage.IL => "DisassemblyWindow",
+        DecompilerLanguage.Mixed => "DisassemblyWindow",
         DecompilerLanguage.VisualBasic => "VBFileNode",
         _ => "CSFileNode",
     };
@@ -70,6 +77,7 @@ public static class DecompilerLanguageUi
     public static string ToDisplayName(this DecompilerLanguage language) => language switch
     {
         DecompilerLanguage.IL => "IL",
+        DecompilerLanguage.Mixed => "IL with C#",
         DecompilerLanguage.VisualBasic => "VB",
         _ => "C#",
     };
@@ -78,6 +86,7 @@ public static class DecompilerLanguageUi
     {
         DecompilerLanguage.IL => 1,
         DecompilerLanguage.VisualBasic => 2,
+        DecompilerLanguage.Mixed => 3,
         _ => 0,
     };
 
@@ -85,6 +94,7 @@ public static class DecompilerLanguageUi
     {
         1 => DecompilerLanguage.IL,
         2 => DecompilerLanguage.VisualBasic,
+        3 => DecompilerLanguage.Mixed,
         _ => DecompilerLanguage.CSharp,
     };
 
@@ -111,6 +121,12 @@ public static class DecompilerLanguageUi
             case "visual basic":
                 language = DecompilerLanguage.VisualBasic;
                 return true;
+            case "mixed":
+            case "il with c#":
+            case "ilwithcsharp":
+            case "il+c#":
+                language = DecompilerLanguage.Mixed;
+                return true;
             default:
                 language = DecompilerLanguage.CSharp;
                 return false;
@@ -128,6 +144,12 @@ public sealed class CodeDocumentViewModel : ObservableObject
     // host settings wiring (see ViewerParityP0 integration notes).
     private static string s_lastFindQuery = "";
     private static string s_lastReplaceText = "";
+    private static bool s_lastFindMatchCase;
+    private static bool s_lastFindWholeWord;
+    private static bool s_lastFindUseRegex;
+    private static Action<bool, bool, bool, string, string>? s_persistFindSettings;
+    private bool _incrementalForward = true;
+    private bool _incrementalWrapped;
 
     private HighlightedDocument _highlighted;
     private string _originalText;
@@ -187,6 +209,9 @@ public sealed class CodeDocumentViewModel : ObservableObject
         _originalEditableText = highlighted.Text;
         _findQuery = s_lastFindQuery;
         _replaceText = s_lastReplaceText;
+        _findMatchCase = s_lastFindMatchCase;
+        _findWholeWord = s_lastFindWholeWord;
+        _findUseRegex = s_lastFindUseRegex;
     }
 
     public LoadedAssembly Assembly { get; }
@@ -202,6 +227,13 @@ public sealed class CodeDocumentViewModel : ObservableObject
     public int? GetTokenLine(int token) =>
         TokenLines is not null && TokenLines.TryGetValue(token, out var line) ? line : null;
     public Bitmap? Icon => IconProvider.Get(IconHint);
+    private IReadOnlyList<SemanticTokenSpan>? _semanticTokens;
+    public IReadOnlyList<SemanticTokenSpan>? SemanticTokens
+    {
+        get => _semanticTokens;
+        set => SetProperty(ref _semanticTokens, value);
+    }
+
     public HighlightedDocument Highlighted => _highlighted;
     public string Text => _highlighted.Text;
     public int LineCount => _highlighted.Lines.Count;
@@ -302,6 +334,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
         CodeDocumentKind.CSharp => DecompilerLanguage.CSharp,
         CodeDocumentKind.IL => DecompilerLanguage.IL,
         CodeDocumentKind.VisualBasic => DecompilerLanguage.VisualBasic,
+        CodeDocumentKind.Mixed => DecompilerLanguage.Mixed,
         _ => null,
     };
 
@@ -311,6 +344,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
     {
         CodeDocumentKind.CSharp => "C#",
         CodeDocumentKind.IL => "IL",
+        CodeDocumentKind.Mixed => "IL with C#",
         CodeDocumentKind.VisualBasic => "VB",
         CodeDocumentKind.Baml => "XAML",
         CodeDocumentKind.Metadata => "Metadata",
@@ -318,7 +352,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
         _ => "Text",
     };
 
-    public bool CanSwitchLanguage => EntityToken != 0 && Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic;
+    public bool CanSwitchLanguage => EntityToken != 0 && Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed;
 
     public string Breadcrumb
     {
@@ -422,6 +456,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
                 return;
             }
             s_lastFindQuery = v;
+            PersistFindSettings();
             if (_isIncrementalSearchActive)
                 RunIncrementalSearch();
             else
@@ -439,6 +474,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
             if (!SetProperty(ref _replaceText, v))
                 return;
             s_lastReplaceText = v;
+            PersistFindSettings();
         }
     }
 
@@ -447,8 +483,14 @@ public sealed class CodeDocumentViewModel : ObservableObject
         get => _findMatchCase;
         set
         {
-            if (SetProperty(ref _findMatchCase, value))
-                UpdateMatches();
+            if (SetProperty(ref _findMatchCase, value)) {
+                s_lastFindMatchCase = value;
+                PersistFindSettings();
+                if (_isIncrementalSearchActive)
+                    RunIncrementalSearch();
+                else
+                    UpdateMatches();
+            }
         }
     }
 
@@ -458,8 +500,14 @@ public sealed class CodeDocumentViewModel : ObservableObject
         get => _findWholeWord;
         set
         {
-            if (SetProperty(ref _findWholeWord, value))
-                UpdateMatches();
+            if (SetProperty(ref _findWholeWord, value)) {
+                s_lastFindWholeWord = value;
+                PersistFindSettings();
+                if (_isIncrementalSearchActive)
+                    RunIncrementalSearch();
+                else
+                    UpdateMatches();
+            }
         }
     }
 
@@ -469,10 +517,19 @@ public sealed class CodeDocumentViewModel : ObservableObject
         get => _findUseRegex;
         set
         {
-            if (SetProperty(ref _findUseRegex, value))
-                UpdateMatches();
+            if (SetProperty(ref _findUseRegex, value)) {
+                s_lastFindUseRegex = value;
+                PersistFindSettings();
+                if (_isIncrementalSearchActive)
+                    RunIncrementalSearch();
+                else
+                    UpdateMatches();
+            }
         }
     }
+
+    /// <summary>True while plain incremental search started forward (Ctrl+I).</summary>
+    public bool IncrementalSearchForward => _incrementalForward;
 
     public bool CanReplace => IsReplaceMode && !string.IsNullOrEmpty(FindQuery);
 
@@ -504,7 +561,10 @@ public sealed class CodeDocumentViewModel : ObservableObject
                 return "";
             if (Matches.Count == 0)
                 return "No results";
-            return $"{Math.Max(0, ActiveMatchIndex) + 1} of {Matches.Count}";
+            var status = $"{Math.Max(0, ActiveMatchIndex) + 1} of {Matches.Count}";
+            if (_isIncrementalSearchActive && _incrementalWrapped)
+                status += _incrementalForward ? " (wrapped to start)" : " (wrapped to end)";
+            return status;
         }
     }
 
@@ -514,11 +574,14 @@ public sealed class CodeDocumentViewModel : ObservableObject
     /// <summary>Raised when find/replace/incremental UI should take keyboard focus.</summary>
     public event EventHandler? FindFocusRequested;
 
-    /// <summary>Resets the cross-document search/replace strings (used by tests).</summary>
+    /// <summary>Resets the cross-document search/replace strings and options (used by tests).</summary>
     public static void ResetSharedSearchState()
     {
         s_lastFindQuery = "";
         s_lastReplaceText = "";
+        s_lastFindMatchCase = false;
+        s_lastFindWholeWord = false;
+        s_lastFindUseRegex = false;
     }
 
     /// <summary>Seeds the cross-document search/replace strings (for host settings persistence).</summary>
@@ -526,6 +589,26 @@ public sealed class CodeDocumentViewModel : ObservableObject
     {
         s_lastFindQuery = query ?? "";
         s_lastReplaceText = replaceText ?? "";
+    }
+
+    /// <summary>Loads the shared find/replace options from persisted settings.</summary>
+    public static void ConfigureSharedSearchState(string? query, string? replaceText, bool matchCase, bool wholeWord, bool useRegex)
+    {
+        s_lastFindQuery = query ?? "";
+        s_lastReplaceText = replaceText ?? "";
+        s_lastFindMatchCase = matchCase;
+        s_lastFindWholeWord = wholeWord;
+        s_lastFindUseRegex = useRegex;
+    }
+
+    /// <summary>Callback invoked whenever shared find/replace state changes so the host can persist settings.</summary>
+    public static void SetFindSettingsPersistence(Action<bool, bool, bool, string, string>? persist) =>
+        s_persistFindSettings = persist;
+
+    private static void PersistFindSettings()
+    {
+        try { s_persistFindSettings?.Invoke(s_lastFindMatchCase, s_lastFindWholeWord, s_lastFindUseRegex, s_lastFindQuery, s_lastReplaceText); }
+        catch { /* best effort */ }
     }
 
     /// <summary>Asks the code view to move the caret to a 1-based line/column and scroll it into view.</summary>
@@ -612,10 +695,17 @@ public sealed class CodeDocumentViewModel : ObservableObject
     /// Opens the baseline-style incremental search box (Ctrl+I). Search starts at the caret and
     /// case-sensitivity follows whether the query contains an uppercase character.
     /// </summary>
-    public void OpenIncrementalSearch(string? initialQuery = null)
+    public void OpenIncrementalSearch(string? initialQuery = null) => OpenIncrementalSearchCore(initialQuery, forward: true);
+
+    /// <summary>Opens the incremental search box searching backwards from the caret (Ctrl+Shift+I).</summary>
+    public void OpenIncrementalSearchBackward(string? initialQuery = null) => OpenIncrementalSearchCore(initialQuery, forward: false);
+
+    private void OpenIncrementalSearchCore(string? initialQuery, bool forward)
     {
         if (IsEditableIl)
             return;
+        _incrementalForward = forward;
+        _incrementalWrapped = false;
 
         if (_isIncrementalSearchActive && string.IsNullOrEmpty(initialQuery)) {
             // Pressing Ctrl+I again with an active selection advances from the current match.
@@ -677,6 +767,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
             return false;
         int acceptedIndex = ActiveMatchIndex;
         _isIncrementalSearchActive = false;
+        _incrementalWrapped = false;
         IsFindVisible = false;
         IsReplaceMode = false;
         OnPropertyChanged(nameof(IsIncrementalSearchActive));
@@ -710,6 +801,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
         if (!_isIncrementalSearchActive)
             return;
         _isIncrementalSearchActive = false;
+        _incrementalWrapped = false;
         IsFindVisible = false;
         IsReplaceMode = false;
         OnPropertyChanged(nameof(IsIncrementalSearchActive));
@@ -752,11 +844,30 @@ public sealed class CodeDocumentViewModel : ObservableObject
         }
 
         int startOffset = LineColumnToOffset(_incrementalStartLine, _incrementalStartColumn);
-        int chosen = 0;
-        for (int i = 0; i < matches.Count; i++) {
-            if (matches[i].Start >= startOffset) {
-                chosen = i;
-                break;
+        int chosen = -1;
+        _incrementalWrapped = false;
+        if (_incrementalForward) {
+            for (int i = 0; i < matches.Count; i++) {
+                if (matches[i].Start >= startOffset) {
+                    chosen = i;
+                    break;
+                }
+            }
+            if (chosen < 0) {
+                chosen = 0;
+                _incrementalWrapped = true;
+            }
+        }
+        else {
+            for (int i = matches.Count - 1; i >= 0; i--) {
+                if (matches[i].Start < startOffset) {
+                    chosen = i;
+                    break;
+                }
+            }
+            if (chosen < 0) {
+                chosen = matches.Count - 1;
+                _incrementalWrapped = true;
             }
         }
         ActiveMatchIndex = chosen;
@@ -982,10 +1093,10 @@ public sealed class CodeDocumentViewModel : ObservableObject
                 break;
             bool accept = true;
             if (FindWholeWord) {
-                if (found > 0 && IsSearchIdentifierChar(oldText[found - 1]))
+                if (found > 0 && TextSearch.IsIdentifierChar(oldText[found - 1]))
                     accept = false;
                 int after = found + query.Length;
-                if (after < oldText.Length && IsSearchIdentifierChar(oldText[after]))
+                if (after < oldText.Length && TextSearch.IsIdentifierChar(oldText[after]))
                     accept = false;
             }
             if (!accept) {
@@ -1011,7 +1122,8 @@ public sealed class CodeDocumentViewModel : ObservableObject
             var options = RegexOptions.Multiline | RegexOptions.CultureInvariant;
             if (!FindMatchCase)
                 options |= RegexOptions.IgnoreCase;
-            regex = new Regex(FindQuery, options);
+            var pattern = FindWholeWord ? TextSearch.WrapRegexWholeWord(FindQuery) : FindQuery;
+            regex = new Regex(pattern, options);
         }
         catch (ArgumentException) {
             return false;
@@ -1054,7 +1166,8 @@ public sealed class CodeDocumentViewModel : ObservableObject
             var options = RegexOptions.Multiline | RegexOptions.CultureInvariant;
             if (!FindMatchCase)
                 options |= RegexOptions.IgnoreCase;
-            var regex = new Regex(FindQuery, options);
+            var regexPattern = FindWholeWord ? TextSearch.WrapRegexWholeWord(FindQuery) : FindQuery;
+            var regex = new Regex(regexPattern, options);
             var m = regex.Match(Text, match.Start);
             if (!m.Success || m.Index != match.Start || m.Length != match.Length)
                 return false;
@@ -1094,9 +1207,6 @@ public sealed class CodeDocumentViewModel : ObservableObject
         }
         return sb.ToString();
     }
-
-    private static bool IsSearchIdentifierChar(char c) =>
-        (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
 
     // ---------------------------------------------------------------------
     // Viewer text overrides, undo/redo and revert

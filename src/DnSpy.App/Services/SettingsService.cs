@@ -249,6 +249,16 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool CodeEditorEnableHyperlinks { get; set; } = true;
     public string CodeEditorFontFamily { get; set; } = "";
     public double CodeEditorFontSize { get; set; }
+    public bool CodeEditorMouseWheelZoom { get; set; } = true;
+    public bool CodeEditorShowZoomControl { get; set; } = true;
+    public bool CodeEditorLineSeparators { get; set; } = true;
+    public int CodeEditorBlockStructureLineKind { get; set; } = 3;
+    public bool CodeEditorSelectionMargin { get; set; } = true;
+    public bool CodeEditorUseVirtualSpace { get; set; }
+    public int CodeEditorHorizontalScrollBarVisibility { get; set; }
+    public int CodeEditorVerticalScrollBarVisibility { get; set; }
+    public bool CodeEditorHighlightReferences { get; set; } = true;
+    public bool CodeEditorDisplayUrlsAsHyperlinks { get; set; } = true;
 
     // ---- Text Viewer ----
     public bool TextViewerShowLineNumbers { get; set; } = true;
@@ -266,6 +276,35 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool TextViewerShowXmlDocumentation { get; set; } = true;
     public bool TextViewerCompressBlankLines { get; set; } = true;
     public bool TextViewerCompressLinesWithoutAlphanumeric { get; set; } = true;
+    public bool TextViewerLineSeparators { get; set; } = true;
+    public int TextViewerBlockStructureLineKind { get; set; } = 3;
+    public bool TextViewerSelectionMargin { get; set; } = true;
+    public bool TextViewerGlyphMargin { get; set; } = true;
+    public bool TextViewerShowZoomControl { get; set; } = true;
+    public bool TextViewerMinimumLineSpacing { get; set; }
+    public int TextViewerHorizontalScrollBarVisibility { get; set; }
+    public int TextViewerVerticalScrollBarVisibility { get; set; }
+    public bool TextViewerWordWrapVisualGlyphs { get; set; } = true;
+    public bool TextViewerDisplayUrlsAsHyperlinks { get; set; } = true;
+
+    // ---- Find / Replace (shared across documents) ----
+    public bool FindMatchCase { get; set; }
+    public bool FindWholeWord { get; set; }
+    public bool FindUseRegex { get; set; }
+    public string FindText { get; set; } = "";
+    public string ReplaceText { get; set; } = "";
+
+    // ---- Search panel ----
+    public int SearchType { get; set; }
+    public int SearchLocation { get; set; }
+    public bool SearchSyntaxHighlight { get; set; } = true;
+    public bool SearchMatchCase { get; set; }
+    public bool SearchUseRegex { get; set; }
+    public bool SearchWholeWord { get; set; }
+    public bool SearchMatchAnyTerm { get; set; }
+    public bool SearchDecompiledData { get; set; } = true;
+    public bool SearchFrameworkAssemblies { get; set; } = true;
+    public bool SearchCompilerGeneratedMembers { get; set; } = true;
 
     // ---- Output Window ----
     public bool OutputShowTimestamps { get; set; } = true;
@@ -547,6 +586,9 @@ public sealed class AppSettings : INotifyPropertyChanged
 
         CodeEditorTabSize = Math.Clamp(CodeEditorTabSize, 1, 60);
         CodeEditorIndentationSize = Math.Clamp(CodeEditorIndentationSize, 1, 16);
+        CodeEditorBlockStructureLineKind = Math.Clamp(CodeEditorBlockStructureLineKind, 0, 4);
+        CodeEditorHorizontalScrollBarVisibility = Math.Clamp(CodeEditorHorizontalScrollBarVisibility, 0, 3);
+        CodeEditorVerticalScrollBarVisibility = Math.Clamp(CodeEditorVerticalScrollBarVisibility, 0, 3);
         CodeEditorFontFamily ??= "";
         CodeEditorFontFamily = CodeEditorFontFamily.Trim();
         if (!double.IsFinite(CodeEditorFontSize) || CodeEditorFontSize <= 0)
@@ -556,6 +598,13 @@ public sealed class AppSettings : INotifyPropertyChanged
 
         TextViewerTabSize = Math.Clamp(TextViewerTabSize, 1, 60);
         TextViewerZoom = double.IsFinite(TextViewerZoom) ? Math.Clamp(TextViewerZoom, 20, 400) : 100;
+        TextViewerBlockStructureLineKind = Math.Clamp(TextViewerBlockStructureLineKind, 0, 4);
+        TextViewerHorizontalScrollBarVisibility = Math.Clamp(TextViewerHorizontalScrollBarVisibility, 0, 3);
+        TextViewerVerticalScrollBarVisibility = Math.Clamp(TextViewerVerticalScrollBarVisibility, 0, 3);
+        FindText ??= "";
+        ReplaceText ??= "";
+        SearchType = Math.Clamp(SearchType, 0, 25);
+        SearchLocation = Math.Clamp(SearchLocation, 0, 3);
 
         if (string.IsNullOrWhiteSpace(OutputTimestampFormat))
             OutputTimestampFormat = "HH:mm:ss";
@@ -581,6 +630,7 @@ public sealed class AppSettings : INotifyPropertyChanged
         {
             "il" => "IL",
             "vb" or "vb.net" or "visualbasic" or "visual basic" => "VisualBasic",
+            "mixed" or "il with c#" or "ilwithcsharp" or "il+c#" => "Mixed",
             _ => "CSharp",
         };
     }
@@ -591,6 +641,7 @@ public sealed class AppSettings : INotifyPropertyChanged
         {
             "IL" => 1,
             "VisualBasic" => 2,
+            "Mixed" => 3,
             _ => 0,
         };
 

@@ -230,6 +230,8 @@ internal sealed class SignatureHelpPopupView
 		// Locate parameters in order inside the parameter list portion of the signature.
 		int searchStart = signature.IndexOf('(');
 		if (searchStart < 0)
+			searchStart = signature.IndexOf('[');
+		if (searchStart < 0)
 			return -1;
 		searchStart++;
 		int found = -1;

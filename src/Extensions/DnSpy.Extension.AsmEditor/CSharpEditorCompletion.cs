@@ -142,7 +142,34 @@ public sealed partial class CSharpEditorService
 
 			cancellationToken.ThrowIfCancellationRequested();
 
-			return items
+			var manualItems = items
+				.OrderBy(i => i.DisplayText, StringComparer.OrdinalIgnoreCase)
+				.ThenBy(i => i.DisplayText, StringComparer.Ordinal)
+				.ThenBy(i => i.InsertionText, StringComparer.OrdinalIgnoreCase)
+				.ThenBy(i => i.InsertionText, StringComparer.Ordinal)
+				.ThenBy(i => i.Kind, StringComparer.Ordinal)
+				.ToList();
+
+			// Host the real Roslyn CompletionService on top of the same compilation snapshot.
+			// Items only Roslyn knows about (override templates, snippets, using/directive,
+			// attributes, object initializer/named-argument lists, preprocessor) are merged in
+			// with their commit/Enter rules and computed text changes; the manual provider stays
+			// authoritative for symbol items and acts as the fallback if the Roslyn host fails.
+			IReadOnlyList<CSharpCompletionItem>? roslynItems = null;
+			try
+			{
+				roslynItems = await TryGetRoslynCompletionItemsAsync(context, prefix, cancellationToken);
+			}
+			catch (OperationCanceledException)
+			{
+				throw;
+			}
+			catch (Exception ex) when (ex is not OutOfMemoryException)
+			{
+				roslynItems = null;
+			}
+			var merged = MergeRoslynCompletionItems(manualItems, roslynItems);
+			return merged
 				.OrderBy(i => i.DisplayText, StringComparer.OrdinalIgnoreCase)
 				.ThenBy(i => i.DisplayText, StringComparer.Ordinal)
 				.ThenBy(i => i.InsertionText, StringComparer.OrdinalIgnoreCase)
