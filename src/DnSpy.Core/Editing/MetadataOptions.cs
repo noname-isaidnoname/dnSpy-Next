@@ -161,6 +161,12 @@ public sealed class ResourceOptions
 	public string Name { get; set; } = "";
 	public ManifestResourceAttributes Attributes { get; set; } = ManifestResourceAttributes.Public;
 	public byte[] Data { get; set; } = Array.Empty<byte>();
+	/// <summary>
+	/// Optional editable elements for an embedded .resources container. When non-null the
+	/// container is serialized from these elements with dnlib's ResourceWriter instead of using
+	/// <see cref="Data"/> verbatim.
+	/// </summary>
+	public List<ResourceElementOptions>? Elements { get; set; }
 	public string? AssemblyName { get; set; }
 	public Version? AssemblyVersion { get; set; }
 	public string? AssemblyCulture { get; set; }

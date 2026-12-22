@@ -24,6 +24,35 @@
             </Grid>
         </Border>
 
+        <!-- Hex editor search and layout toolbar -->
+        <Border Grid.Row="1" IsVisible="{Binding IsHex}"
+                Background="{DynamicResource PanelAltBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}"
+                BorderThickness="0,0,0,1" Padding="8,5">
+            <StackPanel Orientation="Vertical" Spacing="4">
+                <Grid ColumnDefinitions="Auto,240,Auto,Auto,Auto,*" ColumnSpacing="6">
+                    <TextBlock Grid.Column="0" Text="Find" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Grid.Column="1" x:Name="HexSearchBox" PlaceholderText="ASCII or hex bytes (e.g. 48 65 or 0x4865)" MinHeight="26" Padding="6,2" KeyDown="HexSearchBox_KeyDown" />
+                    <Button Grid.Column="2" x:Name="HexSearchPrevButton" Classes="toolbar" Content="↑" ToolTip.Tip="Previous match (Shift+F3)" Click="HexSearchPrev_Click" />
+                    <Button Grid.Column="3" x:Name="HexSearchNextButton" Classes="toolbar" Content="↓" ToolTip.Tip="Next match (F3)" Click="HexSearchNext_Click" />
+                    <Button Grid.Column="4" Classes="toolbar" Content="✕" ToolTip.Tip="Clear search" Click="HexSearchClear_Click" />
+                    <TextBlock Grid.Column="5" x:Name="HexSearchStatus" Text="{Binding $parent[Window].DataContext.HexSearchStatus}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="Bytes/row" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ComboBox x:Name="HexBytesPerRowCombo" Width="66" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexBytesPerRowItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexBytesPerRowIndex, Mode=TwoWay}" />
+                    <CheckBox x:Name="HexShowAsciiCheck" Content="ASCII" IsChecked="{Binding $parent[Window].DataContext.HexShowAscii, Mode=TwoWay}" />
+                    <CheckBox x:Name="HexLowerCaseCheck" Content="lowercase" IsChecked="{Binding $parent[Window].DataContext.HexLowerCaseHex, Mode=TwoWay}" />
+                    <TextBlock Text="Group" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ComboBox x:Name="HexGroupSizeCombo" Width="56" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexGroupSizeItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexGroupSizeIndex, Mode=TwoWay}" />
+                    <TextBlock Text="Offset" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ComboBox x:Name="HexOffsetFormatCombo" Width="78" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexOffsetFormatItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexOffsetFormatIndex, Mode=TwoWay}" />
+                    <TextBlock Text="Value" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ComboBox x:Name="HexValueFormatCombo" Width="78" MinHeight="24" ItemsSource="{Binding $parent[Window].DataContext.HexValueFormatItems}" SelectedIndex="{Binding $parent[Window].DataContext.HexValueFormatIndex, Mode=TwoWay}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
         <!-- In-document find/replace bar (read-only documents) -->
         <Border Grid.Row="1"
                 IsVisible="{Binding IsFindBarVisible}"
@@ -89,6 +118,9 @@
                            MouseWheelZoomEnabled="{Binding $parent[Window].DataContext.TextViewerMouseWheelZoom}">
             <controls:CodeView.ContextMenu>
                 <ContextMenu>
+                    <MenuItem x:Name="BamlDisassembleItem" Header="Disassemble BAML" IsVisible="False" Click="BamlDisassemble_Click" />
+                    <MenuItem x:Name="BamlSaveItem" Header="Save XAML…" IsVisible="False" Click="BamlSave_Click" />
+                    <Separator x:Name="BamlSeparator" IsVisible="False" />
                     <MenuItem x:Name="DebugStartItem" Header="Start Debugging" InputGesture="F5" Click="StartDebugging_Click"
                               ToolTip.Tip="Start debugging the current program (F5)" />
                     <MenuItem x:Name="DebugToggleBreakpointItem" Header="Toggle Breakpoint" InputGesture="F9" Click="DebugToggleBreakpoint_Click"
@@ -131,6 +163,7 @@
                     <MenuItem Header="Add Class (C#)…" Click="AddClassCSharp_Click" />
                     <Separator />
                     <MenuItem Header="Open in New Tab" Click="OpenInNewTab_Click" />
+                    <MenuItem Header="Show in Hex Editor" Click="ShowInHex_Click" />
                     <MenuItem Header="Edit Type…" InputGesture="Alt+Enter" Click="EditType_Click" />
                     <Separator />
                     <MenuItem Header="Edit IL Instructions… (Method)" Click="EditIlInstructions_Click" />
@@ -173,16 +206,55 @@
         <controls:HexView Grid.Row="2" x:Name="Hex"
                           IsVisible="{Binding IsHex}"
                           Document="{Binding HexDocument}"
+                          BytesPerRow="{Binding $parent[Window].DataContext.HexBytesPerRow}"
+                          ShowAscii="{Binding $parent[Window].DataContext.HexShowAscii}"
+                          LowerCaseHex="{Binding $parent[Window].DataContext.HexLowerCaseHex}"
+                          GroupSize="{Binding $parent[Window].DataContext.HexGroupSize}"
+                          OffsetFormat="{Binding $parent[Window].DataContext.HexOffsetFormat}"
+                          ValueFormat="{Binding $parent[Window].DataContext.HexValueFormat}"
+                          InsertMode="{Binding $parent[Window].DataContext.HexInsertMode, Mode=TwoWay}"
                           FontSize="{Binding $parent[Window].DataContext.EditorFontSize}"
                           EditorFontFamily="{Binding $parent[Window].DataContext.EditorFontFamily}">
             <controls:HexView.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="Go to Offset…" InputGesture="Ctrl+G" Click="HexGoToOffset_Click" />
+                    <MenuItem Header="Go to Address…" InputGesture="Ctrl+G" Click="HexGoToOffset_Click" />
+                    <MenuItem Header="Go to Metadata Token…" Click="HexGoToToken_Click" />
+                    <MenuItem Header="Go to Metadata Table Row…" Click="HexGoToTableRow_Click" />
                     <Separator />
-                    <MenuItem Header="Copy Hex Bytes" InputGesture="Ctrl+C" Click="HexCopyHex_Click" />
-                    <MenuItem Header="Copy ASCII" Click="HexCopyAscii_Click" />
-                    <MenuItem Header="Copy C-style Bytes" Click="HexCopyCStyle_Click" />
+                    <MenuItem Header="Undo" InputGesture="Ctrl+Z" Click="HexUndo_Click" />
+                    <MenuItem Header="Redo" InputGesture="Ctrl+Y" Click="HexRedo_Click" />
+                    <MenuItem Header="Insert Mode" Click="HexToggleInsert_Click" />
+                    <MenuItem Header="Fill Selection…" Click="HexFillSelection_Click" />
+                    <MenuItem Header="Sort Metadata Table" InputGesture="Ctrl+Shift+T" Click="HexSortMetadataTable_Click" />
+                    <Separator />
+                    <MenuItem Header="Copy">
+                        <MenuItem Header="Hex Bytes" InputGesture="Ctrl+C" Click="HexCopyHex_Click" />
+                        <MenuItem Header="ASCII" Click="HexCopyAscii_Click" />
+                        <MenuItem Header="C-style Bytes" Click="HexCopyCStyle_Click" />
+                        <MenuItem Header="C# byte array" Click="HexCopyCSharp_Click" />
+                        <MenuItem Header="VB byte array" Click="HexCopyVb_Click" />
+                        <MenuItem Header="Offset" Click="HexCopyOffset_Click" />
+                        <MenuItem Header="RVA" Click="HexCopyRva_Click" />
+                        <MenuItem Header="File Offset" Click="HexCopyFileOffset_Click" />
+                        <MenuItem Header="Value" Click="HexCopyValue_Click" />
+                        <MenuItem Header="UTF-8 String" Click="HexCopyUtf8_Click" />
+                        <MenuItem Header="Unicode String" Click="HexCopyUnicode_Click" />
+                        <MenuItem Header="Copy Special" Click="HexCopySpecial_Click" />
+                    </MenuItem>
+                    <MenuItem Header="Paste" InputGesture="Ctrl+V" Click="HexPaste_Click" />
+                    <MenuItem Header="Paste Special">
+                        <MenuItem Header="UTF-8" Click="HexPasteSpecial_Click" Tag="Utf8" />
+                        <MenuItem Header="Unicode" Click="HexPasteSpecial_Click" Tag="Unicode" />
+                        <MenuItem Header="Hex Bytes" Click="HexPasteSpecial_Click" Tag="HexBytes" />
+                        <MenuItem Header="C# array" Click="HexPasteSpecial_Click" Tag="CSharpArray" />
+                        <MenuItem Header="VB array" Click="HexPasteSpecial_Click" Tag="VbArray" />
+                        <MenuItem Header="UTF-8 with length" Click="HexPasteSpecial_Click" Tag="Utf8WithLength" />
+                        <MenuItem Header="Unicode with length" Click="HexPasteSpecial_Click" Tag="UnicodeWithLength" />
+                        <MenuItem Header="Metadata Blob" Click="HexPasteSpecial_Click" Tag="MetadataBlob" />
+                    </MenuItem>
+                    <Separator />
                     <MenuItem Header="Select All" InputGesture="Ctrl+A" Click="HexSelectAll_Click" />
+                    <MenuItem Header="Save Hex" InputGesture="Ctrl+S" Click="HexSave_Click" />
                 </ContextMenu>
             </controls:HexView.ContextMenu>
         </controls:HexView>

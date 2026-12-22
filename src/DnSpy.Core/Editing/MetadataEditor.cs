@@ -721,6 +721,95 @@ public sealed class MetadataEditor
 			return md => (null, name);
 		});
 
+	/// <summary>Reads the elements of an embedded .resources container without modifying the module.</summary>
+	public static ResourceElementReadResult ReadResourceElements(LoadedAssembly assembly, string resourceName)
+	{
+		ArgumentNullException.ThrowIfNull(assembly);
+		var resource = assembly.Module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal));
+		if (resource is not EmbeddedResource embedded)
+			return new ResourceElementReadResult(false, null, Array.Empty<ResourceElementOptions>(),
+				resource is null ? $"Resource '{resourceName}' was not found." : $"Resource '{resourceName}' is not embedded.");
+		return ResourceElementCodec.Read(assembly.Module, embedded.CreateReader().ToArray(), resourceName);
+	}
+
+	/// <summary>Creates a new element in an embedded .resources container.</summary>
+	public MetadataEditResult CreateResourceElement(LoadedAssembly assembly, string resourceName, ResourceElementOptions options) =>
+		ExecuteResourceElements(assembly, resourceName, (module, elements) =>
+		{
+			ArgumentNullException.ThrowIfNull(options);
+			var name = options.Name ?? string.Empty;
+			if (name.Length == 0)
+				throw new MetadataEditException("Resource element name cannot be empty.");
+			if (elements.Any(e => string.Equals(e.Name ?? string.Empty, name, StringComparison.Ordinal)))
+				throw new MetadataEditException($"A resource element named '{name}' already exists.");
+			var clone = options.Clone();
+			clone.IsUnchanged = false;
+			elements.Add(clone);
+		});
+
+	/// <summary>Edits or renames one element in an embedded .resources container.</summary>
+	public MetadataEditResult EditResourceElement(LoadedAssembly assembly, string resourceName, string oldElementName, ResourceElementOptions options) =>
+		ExecuteResourceElements(assembly, resourceName, (module, elements) =>
+		{
+			ArgumentNullException.ThrowIfNull(options);
+			var index = elements.FindIndex(e => string.Equals(e.Name ?? string.Empty, oldElementName, StringComparison.Ordinal));
+			if (index < 0)
+				throw new MetadataEditException($"Resource element '{oldElementName}' was not found.");
+			var newName = options.Name ?? string.Empty;
+			if (newName.Length == 0)
+				throw new MetadataEditException("Resource element name cannot be empty.");
+			if (!string.Equals(oldElementName, newName, StringComparison.Ordinal) &&
+				elements.Where((e, i) => i != index).Any(e => string.Equals(e.Name ?? string.Empty, newName, StringComparison.Ordinal)))
+				throw new MetadataEditException($"A resource element named '{newName}' already exists.");
+			options.IsUnchanged = false;
+			elements[index] = options.Clone();
+		});
+
+	/// <summary>Deletes one element from an embedded .resources container.</summary>
+	public MetadataEditResult DeleteResourceElement(LoadedAssembly assembly, string resourceName, string elementName) =>
+		ExecuteResourceElements(assembly, resourceName, (module, elements) =>
+		{
+			var index = elements.FindIndex(e => string.Equals(e.Name ?? string.Empty, elementName, StringComparison.Ordinal));
+			if (index < 0)
+				throw new MetadataEditException($"Resource element '{elementName}' was not found.");
+			elements.RemoveAt(index);
+		});
+
+	/// <summary>Replaces all elements of an embedded .resources container (creates it when absent).</summary>
+	public MetadataEditResult SetResourceElements(LoadedAssembly assembly, string resourceName, IReadOnlyList<ResourceElementOptions> elements) =>
+		ExecuteResourceElements(assembly, resourceName, (module, list) =>
+		{
+			ArgumentNullException.ThrowIfNull(elements);
+			if (elements.Any(e => string.IsNullOrEmpty(e.Name)))
+				throw new MetadataEditException("Resource element name cannot be empty.");
+			if (elements.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count() != elements.Count)
+				throw new MetadataEditException("Resource element names must be unique.");
+			list.Clear();
+			list.AddRange(elements.Select(e => e.Clone()));
+		});
+
+	private MetadataEditResult ExecuteResourceElements(LoadedAssembly assembly, string resourceName, Action<ModuleDef, List<ResourceElementOptions>> mutate) =>
+		Execute(assembly, preserveRids: true, (module, ctx) =>
+		{
+			var resource = module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal)) ??
+				throw new MetadataEditException($"Resource '{resourceName}' was not found.");
+			if (resource is not EmbeddedResource embedded)
+				throw new MetadataEditException($"Resource '{resourceName}' is not embedded and has no .resources elements.");
+			var originalBytes = embedded.CreateReader().ToArray();
+			var read = ResourceElementCodec.Read(module, originalBytes, resourceName);
+			if (!read.Success)
+				throw new MetadataEditException($"Resource '{resourceName}' is not a valid .resources container: {read.Error}");
+			var elements = read.Elements.Select(e => e.Clone()).ToList();
+			mutate(module, elements);
+			var bytes = ResourceElementCodec.WritePreservingUnchanged(module, originalBytes, read.Set, elements);
+			var index = module.Resources.IndexOf(resource);
+			var replacement = new EmbeddedResource(resource.Name, bytes, resource.Attributes);
+			foreach (var ca in resource.CustomAttributes)
+				replacement.CustomAttributes.Add(ca);
+			module.Resources[index] = module.UpdateRowId(replacement);
+			return md => (null, resource.Name?.String);
+		});
+
 	private static Resource CreateResourceCore(ModuleDef module, TypeNameParserContext ctx, ResourceOptions options, string name, Resource? existing)
 	{
 		Resource resource;
@@ -728,7 +817,18 @@ public sealed class MetadataEditor
 		{
 		case MetadataResourceKind.Embedded:
 		{
-			var er = new EmbeddedResource(name, options.Data ?? Array.Empty<byte>(), options.Attributes);
+			var data = options.Elements is not null
+				? ResourceElementCodec.Write(module, options.Elements)
+				: options.Data ?? Array.Empty<byte>();
+			if (options.Elements is not null && existing is EmbeddedResource existingEmbedded && ResourceElementCodec.IsResourcesContainer(data))
+			{
+				// If the caller re-encoded an unchanged element set, keep the original bytes.
+				var originalBytes = existingEmbedded.CreateReader().ToArray();
+				var originalRead = ResourceElementCodec.Read(module, originalBytes, name);
+				if (originalRead.Success && originalRead.Set is not null && ResourceElementCodec.IsEquivalent(originalRead.Set, options.Elements))
+					data = originalBytes;
+			}
+			var er = new EmbeddedResource(name, data, options.Attributes);
 			resource = er;
 			break;
 		}

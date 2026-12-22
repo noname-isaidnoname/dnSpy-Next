@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -55,6 +56,11 @@ public partial class CodeDocumentView : UserControl
         Code.AddHandler(PointerPressedEvent, OnCodePointerPressedTunnel, RoutingStrategies.Tunnel);
         if (Code.ContextMenu is { } menu)
             menu.Opening += (_, _) => UpdateContextMenuState();
+        Hex.SaveRequested += async (_, _) =>
+        {
+            if (Main is { } main && _vm is { IsHex: true })
+                await main.SaveHexDocumentAsync(_vm);
+        };
 
         ZoomBox.ItemsSource = CodeView.ZoomPresets.Select(FormatZoom).ToList();
         ZoomBox.AddHandler(KeyDownEvent, ZoomBox_KeyDown, RoutingStrategies.Tunnel);
@@ -287,27 +293,237 @@ public partial class CodeDocumentView : UserControl
     /// <summary>Moves the read-only caret to a 1-based line and optional column.</summary>
     public bool GoToLine(int line1Based, int? column1Based = null) => Code.GoToLine(line1Based, column1Based);
 
+    private async void ShowInHex_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null || Main is not { } main)
+            return;
+        AssemblyTreeNode? node = null;
+        if (TryGetContextToken(out _, out var contextNode))
+            node = contextNode;
+        node ??= _vm.Node ?? _vm.Assembly.FindNodeByToken(_vm.EntityToken);
+        if (node is not null)
+            await main.ShowInHexEditorAsync(node);
+    }
+
     private async Task OpenHexGoToOffsetAsync()
     {
         if (_vm is not { IsHex: true } || Main is not { } main)
             return;
-        string? input = await main.Dialogs.PromptAsync(
-            "Go to Offset", "Byte offset (decimal or 0x hex):", "0x", "0x0");
+        var dialog = new HexGoToDialog(_vm.Assembly, _vm.HexDocument?.Bytes, _vm.HexDocument, Hex.CaretOffset);
+        var accepted = await dialog.ShowDialog<bool?>(TopLevel.GetTopLevel(this) as Window ?? throw new InvalidOperationException());
+        if (!accepted.GetValueOrDefault() || !dialog.Accepted)
+            return;
+        if (dialog.ResultLength > 0)
+            Hex.SelectRange(dialog.ResultOffset, dialog.ResultLength);
+        else
+            Hex.GoToOffset(dialog.ResultOffset);
+        Hex.Focus();
+        main.StatusMessage = $"Hex offset 0x{dialog.ResultOffset:X} (decimal {dialog.ResultOffset})";
+    }
+
+    private void FocusHexSearchBox()
+    {
+        if (_vm is not { IsHex: true })
+            return;
+        Dispatcher.UIThread.Post(() => {
+            HexSearchBox.Focus();
+            HexSearchBox.SelectAll();
+        }, DispatcherPriority.Input);
+    }
+
+    private static byte[] ParseHexSearchPattern(string query)
+    {
+        if (string.IsNullOrEmpty(query))
+            return Array.Empty<byte>();
+        var trimmed = query.Trim();
+        bool looksHex = trimmed.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.Contains(' ') ||
+            (trimmed.Length >= 2 && trimmed.Length % 2 == 0 && trimmed.All(Uri.IsHexDigit));
+        if (looksHex)
+        {
+            var bytes = MainWindowViewModel.ParseHexString(trimmed);
+            if (bytes.Length > 0)
+                return bytes;
+        }
+        return Encoding.UTF8.GetBytes(query);
+    }
+
+    private void RunHexSearch(bool forward)
+    {
+        if (_vm is not { IsHex: true } || _vm.HexDocument is null)
+            return;
+        var query = HexSearchBox.Text ?? string.Empty;
+        if (string.IsNullOrEmpty(query))
+        {
+            Hex.ClearSearch();
+            (Main)?.HexSearchStatus = string.Empty;
+            return;
+        }
+        var pattern = ParseHexSearchPattern(query);
+        if (pattern.Length == 0)
+        {
+            (Main)?.HexSearchStatus = "No pattern";
+            return;
+        }
+        var offset = Hex.FindNext(pattern, forward, wrap: true);
+        if (offset < 0)
+        {
+            (Main)?.HexSearchStatus = "No matches";
+            return;
+        }
+        var index = Hex.SearchMatchOffsets.ToList().IndexOf(offset);
+        (Main)?.HexSearchStatus = $"{index + 1}/{Hex.SearchMatchCount} at 0x{offset:X}";
+        Hex.Focus();
+    }
+
+    private void HexSearchBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            RunHexSearch(!e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            HexSearchBox.Text = string.Empty;
+            Hex.ClearSearch();
+            (Main)?.HexSearchStatus = string.Empty;
+            Hex.Focus();
+            e.Handled = true;
+        }
+    }
+
+    private void HexSearchNext_Click(object? sender, RoutedEventArgs e) => RunHexSearch(true);
+    private void HexSearchPrev_Click(object? sender, RoutedEventArgs e) => RunHexSearch(false);
+    private void HexSearchClear_Click(object? sender, RoutedEventArgs e)
+    {
+        HexSearchBox.Text = string.Empty;
+        Hex.ClearSearch();
+        if (_vm is not null)
+            (Main)?.HexSearchStatus = string.Empty;
+    }
+
+    private void HexSave_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Main is { } main && _vm is { IsHex: true })
+            _ = main.SaveHexDocumentAsync(_vm);
+    }
+
+    private void HexUndo_Click(object? sender, RoutedEventArgs e) => Hex.UndoEdit();
+    private void HexRedo_Click(object? sender, RoutedEventArgs e) => Hex.RedoEdit();
+    private void HexToggleInsert_Click(object? sender, RoutedEventArgs e)
+    {
+        Hex.InsertMode = !Hex.InsertMode;
+        if (_vm is not null)
+            (Main)?.HexInsertMode = Hex.InsertMode;
+    }
+
+    private async void HexFillSelection_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not { IsHex: true } || Main is not { } main)
+            return;
+        if (!Hex.HasSelection)
+        {
+            main.StatusMessage = "Select a byte range to fill.";
+            return;
+        }
+        var input = await main.Dialogs.PromptAsync("Fill Selection", "Fill value (hex 0xNN or decimal 0-255):", "0x00", "0x00");
         if (string.IsNullOrWhiteSpace(input))
             return;
         input = input.Trim();
-        long offset;
-        bool parsed = input.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
-            ? long.TryParse(input[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out offset)
-            : long.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out offset);
-        if (!parsed || offset < 0)
+        byte value;
+        bool ok = input.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? byte.TryParse(input[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value)
+            : byte.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
+        if (!ok)
         {
-            main.StatusMessage = $"Invalid byte offset: {input}";
+            main.StatusMessage = $"Invalid fill value: {input}";
+            return;
+        }
+        Hex.FillSelection(value);
+        main.StatusMessage = $"Filled {Hex.SelectionLength} byte(s) with 0x{value:X2}";
+    }
+
+    private void HexSortMetadataTable_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is { IsHex: true })
+            Main?.SortMetadataTable();
+    }
+
+    private async void HexGoToToken_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not { IsHex: true } || Main is not { } main)
+            return;
+        var tokenText = await main.Dialogs.PromptAsync("Go to Metadata Token", "Token (decimal or 0x hex):", "0x", "0x");
+        if (string.IsNullOrWhiteSpace(tokenText))
+            return;
+        tokenText = tokenText.Trim();
+        bool parsed = tokenText.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? uint.TryParse(tokenText[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint token)
+            : uint.TryParse(tokenText, NumberStyles.Integer, CultureInfo.InvariantCulture, out token);
+        if (!parsed)
+        {
+            main.StatusMessage = $"Invalid token: {tokenText}";
+            return;
+        }
+        if (_vm.HexDocument is null || !HexAddressing.TryTokenToFileOffset(_vm.HexDocument.Bytes, token, out long offset, out var desc))
+        {
+            main.StatusMessage = $"Token 0x{token:X8} could not be mapped into this file.";
             return;
         }
         Hex.GoToOffset(offset);
-        Hex.Focus();
-        main.StatusMessage = $"Hex offset {offset:X} (decimal {offset})";
+        main.StatusMessage = $"Hex offset 0x{offset:X} — {desc}";
+    }
+
+    private async void HexGoToTableRow_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not { IsHex: true } || Main is not { } main)
+            return;
+        var input = await main.Dialogs.PromptAsync("Go to Metadata Table Row", "Table row (e.g. TypeDef 6 or 0x02000006):", "TypeDef 1", "TypeDef 1");
+        if (string.IsNullOrWhiteSpace(input))
+            return;
+        if (_vm.HexDocument is null || !HexAddressing.TryTableRowToFileOffset(_vm.HexDocument.Bytes, input, out long offset, out var desc))
+        {
+            main.StatusMessage = $"Metadata row '{input}' could not be mapped into this file.";
+            return;
+        }
+        Hex.GoToOffset(offset);
+        main.StatusMessage = $"Hex offset 0x{offset:X} — {desc}";
+    }
+
+    private async void HexCopyCSharp_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.CSharpByteArray);
+    private async void HexCopyVb_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.VbByteArray);
+    private async void HexCopyOffset_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.Offset);
+    private async void HexCopyRva_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.Rva);
+    private async void HexCopyFileOffset_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.FileOffset);
+    private async void HexCopyValue_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.Value);
+    private async void HexCopyUtf8_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.Utf8String);
+    private async void HexCopyUnicode_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.UnicodeString);
+    private async void HexCopySpecial_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.CopySpecial);
+
+    private async void HexPaste_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is { IsHex: true })
+            await Hex.PasteFromClipboardAsync(Hex.InsertMode, HexPasteFormat.Auto);
+    }
+
+    private async void HexPasteSpecial_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not { IsHex: true })
+            return;
+        var format = (sender as MenuItem)?.Tag as string switch
+        {
+            "Utf8" => HexPasteFormat.Utf8,
+            "Unicode" => HexPasteFormat.Unicode,
+            "HexBytes" => HexPasteFormat.HexBytes,
+            "CSharpArray" => HexPasteFormat.CSharpArray,
+            "VbArray" => HexPasteFormat.VbArray,
+            "Utf8WithLength" => HexPasteFormat.Utf8WithLength,
+            "UnicodeWithLength" => HexPasteFormat.UnicodeWithLength,
+            "MetadataBlob" => HexPasteFormat.MetadataBlob,
+            _ => HexPasteFormat.Auto,
+        };
+        await Hex.PasteFromClipboardAsync(Hex.InsertMode, format);
     }
 
     private async void HexGoToOffset_Click(object? sender, RoutedEventArgs e) => await OpenHexGoToOffsetAsync();
@@ -359,6 +575,17 @@ public partial class CodeDocumentView : UserControl
             // Hex documents do not use the text viewer, debug mapping or bookmark glyphs.
             Code.GlyphMarkers = null;
             Code.CurrentStatementLine = null;
+            var vm = _vm;
+            Hex.StructureTooltipProvider = offset => vm.StructureMap?.Find(offset)?.Description;
+            Hex.StructureReferenceResolver = offset => vm.StructureMap?.Find(offset)?.ReferenceOffset;
+            if (_vm.PendingHexOffset is { } pendingOffset)
+            {
+                _vm.PendingHexOffset = null;
+                Dispatcher.UIThread.Post(() => {
+                    if (ReferenceEquals(_vm, vm))
+                        Hex.GoToOffset(pendingOffset);
+                }, DispatcherPriority.Background);
+            }
             Hex.Focus();
             return;
         }
@@ -408,10 +635,37 @@ public partial class CodeDocumentView : UserControl
             return;
         if (_vm.IsHex)
         {
-            if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.G)
+            bool hexCtrl = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
+            bool hexShift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+            if (hexCtrl && e.Key == Key.G)
             {
                 _ = OpenHexGoToOffsetAsync();
                 e.Handled = true;
+                return;
+            }
+            if (hexCtrl && hexShift && e.Key == Key.T)
+            {
+                Main?.SortMetadataTable();
+                e.Handled = true;
+                return;
+            }
+            if (hexCtrl && e.Key == Key.F)
+            {
+                FocusHexSearchBox();
+                e.Handled = true;
+                return;
+            }
+            if (hexCtrl && e.Key == Key.S)
+            {
+                _ = Main?.SaveHexDocumentAsync(_vm);
+                e.Handled = true;
+                return;
+            }
+            if (e.Key == Key.F3)
+            {
+                RunHexSearch(!hexShift);
+                e.Handled = true;
+                return;
             }
             return;
         }
@@ -1101,6 +1355,34 @@ public partial class CodeDocumentView : UserControl
             bookmarkClearDocumentItem.IsEnabled = bookmarkSupported && main!.Bookmarks.Items.Any(b => ReferenceEquals(b.Document, _vm));
         if (bookmarkShowPanelItem is not null)
             bookmarkShowPanelItem.IsEnabled = main is not null;
+        var bamlDisassembleItem = FindContextItem(menu, "BamlDisassembleItem");
+        var bamlSaveItem = FindContextItem(menu, "BamlSaveItem");
+        var bamlSeparator = menu.Items.OfType<Separator>().FirstOrDefault(i => i.Name == "BamlSeparator");
+        bool isBaml = _vm is { Kind: CodeDocumentKind.Baml };
+        if (bamlDisassembleItem is not null) {
+            bamlDisassembleItem.IsVisible = isBaml;
+            bamlDisassembleItem.IsEnabled = isBaml && _vm!.BamlRawBytes is not null;
+            bamlDisassembleItem.Header = isBaml && _vm!.BamlDisassemble ? "Decompile BAML to XAML" : "Disassemble BAML";
+        }
+        if (bamlSaveItem is not null) {
+            bamlSaveItem.IsVisible = isBaml;
+            bamlSaveItem.IsEnabled = isBaml;
+            bamlSaveItem.Header = isBaml && _vm!.BamlDisassemble ? "Save BAML…" : "Save XAML…";
+        }
+        if (bamlSeparator is not null)
+            bamlSeparator.IsVisible = isBaml;
+    }
+
+    private async void BamlDisassemble_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Main is { } main && _vm is { Kind: CodeDocumentKind.Baml })
+            await main.ToggleBamlDisassembleAsync(_vm);
+    }
+
+    private async void BamlSave_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Main is { } main && _vm is not null)
+            await main.SaveCodeDocumentAsync(_vm);
     }
 
     private static MenuItem? FindContextItem(ContextMenu menu, string name) =>
@@ -1947,7 +2229,21 @@ public partial class CodeDocumentView : UserControl
 
     private SymbolTooltipInfo? BuildSymbolTooltipForView(int lineIndex, int columnIndex)
     {
-        if (_vm is null || _vm.Kind != CodeDocumentKind.CSharp)
+        if (_vm is null)
+            return null;
+        if (_vm.Kind == CodeDocumentKind.Baml)
+        {
+            var spans = _vm.BamlTooltips;
+            if (spans is null)
+                return null;
+            foreach (var span in spans)
+            {
+                if (span.Line == lineIndex && columnIndex >= span.Column && columnIndex < span.Column + span.Length)
+                    return new SymbolTooltipInfo(span.Text, span.Kind, null, null, 0, null, 0, "");
+            }
+            return null;
+        }
+        if (_vm.Kind != CodeDocumentKind.CSharp)
             return null;
         var contextNode = _vm.Node ?? (_vm.EntityToken != 0 ? _vm.Assembly.FindNodeByToken(_vm.EntityToken) : null);
         var others = Main?.Workspace.Assemblies.Where(a => !ReferenceEquals(a, _vm.Assembly)).ToList();

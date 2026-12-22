@@ -61,6 +61,8 @@
                               Content="Decompile baml to xaml" />
                     <CheckBox x:Name="UseSdkStyleCheck" IsChecked="{Binding UseSdkStyleProjectFormat, Mode=TwoWay}"
                               Content="Use SDK style project format" />
+                    <CheckBox x:Name="DontReferenceStdLibCheck" IsChecked="{Binding DontReferenceStdLib, Mode=TwoWay}"
+                              Content="Do not reference standard library" />
                     <CheckBox x:Name="OpenProjectCheck" IsChecked="{Binding OpenProject, Mode=TwoWay}"
                               Content="Open project in Visual Studio" ToolTip.Tip="Opens the generated solution or project with the system default application." />
 

@@ -15,7 +15,8 @@ public sealed record ExportedModuleProject(
     string ProjectFile,
     Guid ProjectGuid,
     string RootNamespace,
-    string Platform);
+    string Platform,
+    ProjectExportLanguage Language = ProjectExportLanguage.CSharp);
 
 /// <summary>
 /// Writes a classic (non-SDK-style) csproj whose layout matches baseline dnSpy's default project
@@ -42,17 +43,25 @@ public sealed class LegacyProjectFileWriter : IProjectFileWriter
         ["Page"] = 3,
         ["Resource"] = 4,
         ["None"] = 5,
+        ["SplashScreen"] = 6,
+    };
+
+    private static readonly HashSet<string> StandardLibraryReferences = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "mscorlib", "System", "System.Runtime", "netstandard", "System.Private.CoreLib",
     };
 
     private readonly ProjectVersion _version;
     private readonly string _rootNamespace;
     private readonly bool _enableNullable;
+    private readonly bool _dontReferenceStdLib;
 
-    public LegacyProjectFileWriter(ProjectVersion version, string rootNamespace, bool enableNullable = true)
+    public LegacyProjectFileWriter(ProjectVersion version, string rootNamespace, bool enableNullable = true, bool dontReferenceStdLib = false)
     {
         _version = version;
         _rootNamespace = string.IsNullOrWhiteSpace(rootNamespace) ? string.Empty : rootNamespace;
         _enableNullable = enableNullable;
+        _dontReferenceStdLib = dontReferenceStdLib;
     }
 
     public void Write(TextWriter target, IProjectInfoProvider project, IEnumerable<ProjectItemInfo> files, MetadataFile module)
@@ -108,6 +117,8 @@ public sealed class LegacyProjectFileWriter : IProjectFileWriter
         xml.WriteElementString("LangVersion", ns, project.LanguageVersion.ToString().Replace("CSharp", "").Replace('_', '.'));
         xml.WriteElementString("AllowUnsafeBlocks", ns, "True");
         xml.WriteElementString("CheckForOverflowUnderflow", ns, project.CheckForOverflowUnderflow ? "true" : "false");
+        if (_dontReferenceStdLib)
+            xml.WriteElementString("NoStdLib", ns, "true");
         if (_enableNullable)
             xml.WriteElementString("Nullable", ns, "enable");
         if (usesSdkImports)
@@ -150,7 +161,7 @@ public sealed class LegacyProjectFileWriter : IProjectFileWriter
             WriteConfigurationGroup(xml, ns, platform, "Release", "bin\\Release\\", "true", "pdbonly", "true", "TRACE");
         }
 
-        WriteReferences(xml, ns, project, module, usesSdkImports);
+        WriteReferences(xml, ns, project, module, usesSdkImports, _dontReferenceStdLib);
         WriteItems(xml, ns, items);
 
         xml.WriteStartElement("Import", ns);
@@ -192,13 +203,15 @@ public sealed class LegacyProjectFileWriter : IProjectFileWriter
         xml.WriteEndElement();
     }
 
-    private static void WriteReferences(XmlWriter xml, string ns, IProjectInfoProvider project, MetadataFile module, bool usesSdkImports)
+    private static void WriteReferences(XmlWriter xml, string ns, IProjectInfoProvider project, MetadataFile module, bool usesSdkImports, bool dontReferenceStdLib)
     {
         var refs = new List<(string Name, string? HintPath)>();
         foreach (var reference in module.AssemblyReferences)
         {
             var name = reference.Name;
             if (string.IsNullOrEmpty(name))
+                continue;
+            if (dontReferenceStdLib && StandardLibraryReferences.Contains(name))
                 continue;
             if (ImplicitReferences.Contains(name))
                 continue;
@@ -280,7 +293,6 @@ public sealed class LegacyProjectFileWriter : IProjectFileWriter
             return null;
         return itemType switch
         {
-            "ApplicationIcon" or "ApplicationManifest" => null,
             "ApplicationConfig" => "None",
             _ => itemType,
         };
@@ -391,6 +403,7 @@ public static class SolutionFileWriter
         }
 
         const string csharpProjectTypeGuid = "FAE04EC0-301F-11D3-BF4B-00C04F79EFBC";
+        const string visualBasicProjectTypeGuid = "F184B08F-C81C-45F6-A57F-5ABD9991F28F";
         using var writer = new StreamWriter(solutionPath, false, new UTF8Encoding(false));
         writer.Write(crlf);
         switch (version)
@@ -449,7 +462,7 @@ public static class SolutionFileWriter
         {
             var relative = Path.GetRelativePath(solutionDir, module.ProjectFile).Replace('/', '\\');
             writer.Write("Project(\"{0}\") = \"{1}\", \"{2}\", \"{3}\"" + crlf,
-                csharpProjectTypeGuid,
+                module.Language == ProjectExportLanguage.VisualBasic ? visualBasicProjectTypeGuid : csharpProjectTypeGuid,
                 module.AssemblyName,
                 relative,
                 module.ProjectGuid.ToString("B").ToUpperInvariant());

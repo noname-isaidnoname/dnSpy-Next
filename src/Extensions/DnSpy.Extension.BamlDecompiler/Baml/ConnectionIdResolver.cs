@@ -1,243 +1,352 @@
 /*
-	Lightweight IL scan for WPF generated Connect(int, object) methods.
-	Recovers x:Name fields and event handler attachments from connection ids.
+	Connect(int, object) event/name extraction using ICSharpCode.Decompiler's decompilation
+	pipeline (IL AST -> C#). Replaces the old heuristic IL scan; each method is isolated so a
+	single malformed method cannot break BAML decompilation.
 */
 
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Reflection.Metadata.Ecma335;
+using System.Text.RegularExpressions;
 using dnlib.DotNet;
-using dnlib.DotNet.Emit;
+using dnlib.DotNet.Writer;
+using ICSharpCode.Decompiler;
+using ICSharpCode.Decompiler.CSharp;
+using ICSharpCode.Decompiler.Metadata;
 
 namespace DnSpy.Extension.BamlDecompiler.Baml;
 
-sealed class ConnectionIdInfo
+public sealed class ConnectionIdInfo
 {
 	public string? Name { get; set; }
 	public string? EventName { get; set; }
 	public string? HandlerName { get; set; }
+	public bool IsAttached { get; set; }
+	public string? AttachSourceType { get; set; }
 }
 
-sealed class ConnectionIdResolver
+public sealed class ConnectMethodDecompiler
 {
-	readonly TypeDef typeDef;
-	readonly ModuleDef? module;
+	static readonly Regex SwitchCaseRegex = new(@"^\s*case\s+(\d+)\s*:", RegexOptions.Compiled | RegexOptions.Multiline);
+	static readonly Regex IfConditionRegex = new(@"^\s*if\s*\(\s*(?:(\d+)\s*==\s*connectionId|connectionId\s*==\s*(\d+))\s*\)", RegexOptions.Compiled | RegexOptions.Multiline);
+	static readonly Regex NameAssignRegex = new(@"^\s*(?:this\.)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*[^;]*\btarget\b[^;]*;", RegexOptions.Compiled | RegexOptions.Multiline);
+	static readonly Regex EventAssignmentRegex = new(@"(?:\.|\b)([A-Za-z_][A-Za-z0-9_]*)\s*\+=\s*([^;]+);", RegexOptions.Compiled);
+	static readonly Regex AddHandlerLineRegex = new(@"\.\s*AddHandler\s*\(\s*(?:[A-Za-z_][A-Za-z0-9_.]*\.)?([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([^;]+);", RegexOptions.Compiled);
 
-	public ConnectionIdResolver(TypeDef typeDef, ModuleDef? module)
+	readonly TypeDef typeDef;
+	readonly HashSet<string> declaredFields;
+
+	public ConnectMethodDecompiler(TypeDef typeDef)
 	{
-		this.typeDef = typeDef;
-		this.module = module;
+		this.typeDef = typeDef ?? throw new ArgumentNullException(nameof(typeDef));
+		declaredFields = new HashSet<string>(typeDef.Fields.Select(f => f.Name?.String ?? ""), StringComparer.Ordinal);
 	}
 
 	public Dictionary<uint, ConnectionIdInfo> Resolve()
 	{
 		var result = new Dictionary<uint, ConnectionIdInfo>();
 		foreach (var method in typeDef.Methods) {
-			if (method.Body is null || method.MethodSig is null || method.MethodSig.Params.Count != 2)
-				continue;
-			var name = method.Name?.String ?? "";
-			if (!name.Equals("Connect", StringComparison.Ordinal) && !name.EndsWith(".Connect", StringComparison.Ordinal))
+			if (!IsConnectMethod(method))
 				continue;
 			try {
 				AnalyzeMethod(method, result);
 			}
 			catch {
-				// Ignore malformed / unusual IL; decompilation continues with comments.
+				// Per-method isolation: a malformed/unusual method is skipped.
 			}
 		}
 		return result;
 	}
 
+	static bool IsConnectMethod(MethodDef method)
+	{
+		if (method.Body is null || method.MethodSig is null)
+			return false;
+		if (method.MethodSig.Params.Count != 2)
+			return false;
+		var name = method.Name?.String ?? "";
+		return name.Equals("Connect", StringComparison.Ordinal) ||
+			name.EndsWith(".Connect", StringComparison.Ordinal);
+	}
+
+	/// <summary>Returns the decompiled C# text for a method (used by diagnostics/tests).</summary>
+	public string? DecompileMethodText(MethodDef method) => Decompile(method);
+
 	void AnalyzeMethod(MethodDef method, Dictionary<uint, ConnectionIdInfo> result)
 	{
-		var ins = method.Body.Instructions;
-		if (ins.Count == 0)
+		var code = Decompile(method);
+		if (string.IsNullOrWhiteSpace(code))
 			return;
+		var bodyStart = code.IndexOf("Connect(", StringComparison.Ordinal);
+		if (bodyStart < 0)
+			bodyStart = 0;
+		var (connectionIdName, targetName) = ParseParameterNames(code, bodyStart);
 
-		bool foundSwitch = false;
-		var caseStarts = new HashSet<Instruction>();
-
-		for (int i = 0; i < ins.Count; i++) {
-			var instr = ins[i];
-			if (instr.OpCode == OpCodes.Switch && instr.Operand is Instruction[] targets) {
-				foundSwitch = true;
-				int baseVal = 0;
-				if (i >= 2 && ins[i - 1].OpCode == OpCodes.Sub && ins[i - 2].IsLdcI4())
-					baseVal = ins[i - 2].GetLdcI4Value();
-				else if (i >= 1 && ins[i - 1].IsLdcI4() && (i >= 2 && (ins[i - 2].OpCode == OpCodes.Sub || ins[i - 2].OpCode == OpCodes.Add)))
-					baseVal = ins[i - 2].OpCode == OpCodes.Sub ? ins[i - 1].GetLdcI4Value() : -ins[i - 1].GetLdcI4Value();
-				foreach (var t in targets)
-					caseStarts.Add(t);
-			}
+		// Decompile the switch cases and the simple if connectionId == N form.
+		var cases = ExtractSwitchCases(code, bodyStart);
+		foreach (var (id, block) in cases) {
+			var info = ParseBlock(block, id, targetName);
+			if (info is not null)
+				Merge(result, id, info);
 		}
 
-		// Parse switch targets first.
-		for (int i = 0; i < ins.Count; i++) {
-			var instr = ins[i];
-			if (instr.OpCode != OpCodes.Switch || instr.Operand is not Instruction[] targets)
+		// Also parse if/return guards: if (connectionId == N) { ... }
+		foreach (Match match in IfConditionRegex.Matches(code)) {
+			var idText = match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value;
+			if (!uint.TryParse(idText, out var id))
 				continue;
-			int baseVal = 0;
-			if (i >= 2 && ins[i - 1].OpCode == OpCodes.Sub && ins[i - 2].IsLdcI4())
-				baseVal = ins[i - 2].GetLdcI4Value();
-			else if (i >= 2 && ins[i - 2].OpCode == OpCodes.Sub && ins[i - 2].GetLdcI4Value() == 1 && ins[i - 1].IsLdcI4()) {
-				// uncommon form: already handled above mostly
+			var start = match.Index + match.Length;
+			var block = ExtractBracedBlock(code, start) ?? ExtractStatementAfter(code, start);
+			var info = ParseBlock(block, id, targetName);
+			if (info is not null)
+				Merge(result, id, info);
+		}
+	}
+
+	string Decompile(MethodDef method)
+	{
+		var module = typeDef.Module;
+		if (module is null)
+			return string.Empty;
+		var bytes = SerializeModule(module);
+		if (bytes.Length == 0)
+			return string.Empty;
+		var resolver = new UniversalAssemblyResolver(
+			string.IsNullOrEmpty(module.Location) ? "memory.dll" : module.Location,
+			false, targetFramework: null, runtimePack: null);
+		if (!string.IsNullOrEmpty(module.Location)) {
+			var dir = Path.GetDirectoryName(module.Location);
+			if (!string.IsNullOrEmpty(dir))
+				resolver.AddSearchDirectory(dir);
+		}
+		using var peFile = new PEFile("memory.dll", new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
+		var settings = new DecompilerSettings
+		{
+			ThrowOnAssemblyResolveErrors = false,
+			ShowXmlDocumentation = false,
+			DecompileMemberBodies = true,
+		};
+		var decompiler = new CSharpDecompiler(peFile, resolver, settings);
+		var handle = MetadataTokens.EntityHandle((int)method.MDToken.Raw);
+		if (handle.Kind != HandleKind.MethodDefinition)
+			return string.Empty;
+		return decompiler.DecompileAsString(handle);
+	}
+
+	static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ModuleDef, byte[]> ModuleSnapshots = new();
+
+	static byte[] SerializeModule(ModuleDef module)
+	{
+		return ModuleSnapshots.GetValue(module, mod =>
+		{
+			try {
+				using var stream = new MemoryStream();
+				var options = new ModuleWriterOptions(mod)
+				{
+					Logger = DummyLogger.NoThrowInstance,
+				};
+				options.MetadataOptions.Flags |= MetadataFlags.PreserveAll | MetadataFlags.KeepOldMaxStack;
+				mod.Write(stream, options);
+				return stream.ToArray();
 			}
-			for (int k = 0; k < targets.Length; k++) {
-				uint connId = unchecked((uint)(baseVal + k));
-				if (connId == 0)
-					connId = (uint)k;
-				var info = ParseCase(targets[k], ins, caseStarts);
-				if (info is not null && (info.Name is not null || info.EventName is not null))
-					Merge(result, connId, info);
+			catch {
+				return Array.Empty<byte>();
+			}
+		});
+	}
+
+	static (string ConnectionId, string Target) ParseParameterNames(string code, int connectIndex)
+	{
+		var paren = code.IndexOf('(', connectIndex);
+		if (paren < 0)
+			return ("connectionId", "target");
+		int depth = 0;
+		int end = -1;
+		for (int i = paren; i < code.Length; i++) {
+			if (code[i] == '(') depth++;
+			else if (code[i] == ')') {
+				depth--;
+				if (depth == 0) { end = i; break; }
 			}
 		}
+		if (end < 0)
+			return ("connectionId", "target");
+		var sig = code.Substring(paren + 1, end - paren - 1);
+		var parts = new List<string>();
+		int start = 0;
+		depth = 0;
+		for (int i = 0; i < sig.Length; i++) {
+			char c = sig[i];
+			if (c is '<' or '[' or '(') depth++;
+			else if (c is '>' or ']' or ')') depth--;
+			else if (c == ',' && depth == 0) {
+				parts.Add(sig.Substring(start, i - start));
+				start = i + 1;
+			}
+		}
+		parts.Add(sig.Substring(start));
+		static string NameOf(string param)
+		{
+			var m = Regex.Match(param.Trim(), @"([A-Za-z_][A-Za-z0-9_]*)\s*$");
+			return m.Success ? m.Groups[1].Value : "";
+		}
+		var idName = parts.Count > 0 ? NameOf(parts[0]) : "";
+		var targetName = parts.Count > 1 ? NameOf(parts[1]) : "";
+		if (string.IsNullOrEmpty(idName)) idName = "connectionId";
+		if (string.IsNullOrEmpty(targetName)) targetName = "target";
+		return (idName, targetName);
+	}
 
-		// Parse if/else chains: ldarg.1; ldc.i4 N; beq/bne.un target
-		for (int i = 0; i + 2 < ins.Count; i++) {
-			if (!IsConnectionIdLoad(ins[i]))
+	static Dictionary<uint, string> ExtractSwitchCases(string code, int start)
+	{
+		var result = new Dictionary<uint, string>();
+		var matches = SwitchCaseRegex.Matches(code);
+		var switchOffset = 0;
+		int lastSwitchPos = -1;
+		var switchExprRegex = new Regex(@"switch\s*\(([^)]*)\)", RegexOptions.Compiled);
+		for (int i = 0; i < matches.Count; i++) {
+			if (matches[i].Index < start)
 				continue;
-			if (!ins[i + 1].IsLdcI4())
+			if (!uint.TryParse(matches[i].Groups[1].Value, out var id))
 				continue;
-			int connId = ins[i + 1].GetLdcI4Value();
-			var branch = ins[i + 2];
-			var op = branch.OpCode;
-			if (op == OpCodes.Beq || op == OpCodes.Beq_S) {
-				if (branch.Operand is Instruction target) {
-					var info = ParseCase(target, ins, caseStarts);
-					if (info is not null && (info.Name is not null || info.EventName is not null))
-						Merge(result, (uint)connId, info);
+			// Update offset when a new switch statement begins before this case.
+			foreach (Match sm in switchExprRegex.Matches(code.Substring(start, matches[i].Index - start))) {
+				int absolute = start + sm.Index;
+				if (absolute <= lastSwitchPos)
+					continue;
+				lastSwitchPos = absolute;
+				switchOffset = 0;
+				var expr = sm.Groups[1].Value;
+				var offsetMatch = Regex.Match(expr, @"-\s*(\d+)");
+				if (offsetMatch.Success && int.TryParse(offsetMatch.Groups[1].Value, out int minus))
+					switchOffset = minus;
+				else {
+					var plusMatch = Regex.Match(expr, @"\+\s*(\d+)");
+					if (plusMatch.Success && int.TryParse(plusMatch.Groups[1].Value, out int plus))
+						switchOffset = -plus;
 				}
 			}
-			else if (op == OpCodes.Bne_Un || op == OpCodes.Bne_Un_S) {
-				if (i + 3 < ins.Count) {
-					var info = ParseCase(ins[i + 3], ins, caseStarts);
-					if (info is not null && (info.Name is not null || info.EventName is not null))
-						Merge(result, (uint)connId, info);
-				}
-			}
+			uint adjustedId = unchecked((uint)((long)id + switchOffset));
+			var blockStart = matches[i].Index + matches[i].Length;
+			var blockEnd = i + 1 < matches.Count ? matches[i + 1].Index : code.Length;
+			var block = code.Substring(blockStart, blockEnd - blockStart);
+			if (result.TryGetValue(adjustedId, out var existing))
+				result[adjustedId] = existing + "\n" + block;
+			else
+				result[adjustedId] = block;
 		}
-
-		_ = foundSwitch;
+		return result;
 	}
 
-	static bool IsConnectionIdLoad(Instruction instr)
+	static string? ExtractBracedBlock(string code, int start)
 	{
-		if (instr.OpCode == OpCodes.Ldarg_1)
-			return true;
-		if (instr.OpCode == OpCodes.Ldarg && instr.Operand is Parameter p && p.Index == 1)
-			return true;
-		return false;
-	}
-
-	static bool IsTargetLoad(Instruction instr)
-	{
-		if (instr.OpCode == OpCodes.Ldarg_2)
-			return true;
-		if (instr.OpCode == OpCodes.Ldarg && instr.Operand is Parameter p && p.Index == 2)
-			return true;
-		return false;
-	}
-
-	ConnectionIdInfo? ParseCase(Instruction start, IList<Instruction> ins, HashSet<Instruction> caseStarts)
-	{
-		int startIdx = ins.IndexOf(start);
-		if (startIdx < 0)
+		var open = code.IndexOf('{', start);
+		if (open < 0)
 			return null;
+		// Only accept if no semicolon precedes the opening brace (avoid grabbing a later block).
+		var between = code.Substring(start, open - start);
+		if (between.Contains(';'))
+			return null;
+		int depth = 0;
+		for (int i = open; i < code.Length; i++) {
+			if (code[i] == '{')
+				depth++;
+			else if (code[i] == '}') {
+				depth--;
+				if (depth == 0)
+					return code.Substring(open + 1, i - open - 1);
+			}
+		}
+		return null;
+	}
+
+	static string ExtractStatementAfter(string code, int start)
+	{
+		var semi = code.IndexOf(';', start);
+		if (semi < 0)
+			return string.Empty;
+		var newline = code.IndexOf('\n', start);
+		if (newline < 0 || newline > semi)
+			return code.Substring(start, semi - start + 1);
+		return code.Substring(start, Math.Min(code.Length - start, 2048));
+	}
+
+	ConnectionIdInfo? ParseBlock(string block, uint id, string targetName)
+	{
 		var info = new ConnectionIdInfo();
-		IField? lastStaticField = null;
-		IMethod? lastHandler = null;
-		var castTypes = new Stack<string>();
-		bool sawTarget = false;
+		var targetPattern = Regex.Escape(string.IsNullOrEmpty(targetName) ? "target" : targetName);
+		var nameRegex = new Regex(@"^\s*(?:this\.)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*[^;]*\b" + targetPattern + @"\b[^;]*;", RegexOptions.Compiled | RegexOptions.Multiline);
+		foreach (Match m in nameRegex.Matches(block)) {
+			var name = m.Groups[1].Value;
+			if (name is "connectionId" or "target" or "_contentLoaded")
+				continue;
+			if (!declaredFields.Contains(name))
+				continue;
+			info.Name ??= name;
+		}
 
-		for (int i = startIdx; i < ins.Count && i < startIdx + 256; i++) {
-			var instr = ins[i];
-			if (i != startIdx && caseStarts.Contains(instr))
-				break;
-
-			var op = instr.OpCode;
-			if (op == OpCodes.Ret || op == OpCodes.Leave || op == OpCodes.Leave_S ||
-				op == OpCodes.Throw || op == OpCodes.Endfinally)
-				break;
-			if (i != startIdx && (op == OpCodes.Br || op == OpCodes.Br_S)) {
-				// Follow simple branch within the case if it's not a jump to the default case.
-				if (instr.Operand is Instruction target) {
-					int ti = ins.IndexOf(target);
-					if (ti > startIdx && ti < startIdx + 256 && !caseStarts.Contains(target)) {
-						i = ti - 1;
-						continue;
-					}
-				}
-				break;
+		foreach (Match m in AddHandlerLineRegex.Matches(block)) {
+			var eventName = m.Groups[1].Value;
+			if (eventName.EndsWith("Event", StringComparison.Ordinal) && eventName.Length > 5)
+				eventName = eventName[..^5];
+			var handler = ExtractHandlerName(m.Groups[2].Value);
+			if (string.IsNullOrEmpty(info.EventName)) {
+				info.EventName = eventName;
+				info.HandlerName = handler;
+				info.IsAttached = true;
 			}
-
-			if (IsTargetLoad(instr))
-				sawTarget = true;
-			if (op == OpCodes.Castclass && instr.Operand is ITypeDefOrRef castType)
-				castTypes.Push(castType.FullName);
-			if (op == OpCodes.Stfld && instr.Operand is IField field) {
-				if (field.DeclaringType?.FullName == typeDef.FullName &&
-					!field.Name.String.Contains("contentLoaded", StringComparison.OrdinalIgnoreCase) &&
-					field.Name.String != "_contentLoaded") {
-					info.Name ??= field.Name;
-				}
-				if (info.EventName is null && castTypes.Count > 0 && IsEventLike(field.Name.String)) {
-					// Field notifications for control fields: don't treat as event.
-					_ = field;
-				}
-			}
-			if (op == OpCodes.Ldsfld && instr.Operand is IField sf)
-				lastStaticField = sf;
-			if (op == OpCodes.Ldftn && instr.Operand is IMethod hm) {
-				lastHandler = hm;
-				if (info.EventName is not null && info.HandlerName is null)
-					info.HandlerName = hm.Name;
-			}
-			if (op == OpCodes.Ldftn && instr.Operand is MethodDef md) {
-				lastHandler = md;
-				if (info.EventName is not null && info.HandlerName is null)
-					info.HandlerName = md.Name;
-			}
-			if (op == OpCodes.Call || op == OpCodes.Callvirt) {
-				if (instr.Operand is IMethod called) {
-					var calledName = called.Name.String;
-					if (calledName.StartsWith("add_", StringComparison.Ordinal) && lastHandler is not null) {
-						info.EventName ??= calledName[4..];
-						info.HandlerName ??= lastHandler.Name;
-					}
-					else if (calledName == "AddHandler" && lastHandler is not null) {
-						string? evName = null;
-						if (lastStaticField is not null) {
-							evName = lastStaticField.Name.String;
-							if (evName.EndsWith("Event", StringComparison.Ordinal) && evName.Length > 5)
-								evName = evName[..^5];
-						}
-						if (!string.IsNullOrEmpty(evName)) {
-							info.EventName ??= evName;
-							info.HandlerName ??= lastHandler.Name;
-						}
-					}
-					else if (calledName == "set_Event" && lastStaticField is not null) {
-						var evName = lastStaticField.Name.String;
-						if (evName.EndsWith("Event", StringComparison.Ordinal) && evName.Length > 5)
-							evName = evName[..^5];
-						info.EventName ??= evName;
-						if (lastHandler is not null)
-							info.HandlerName ??= lastHandler.Name;
-					}
-					else if (calledName == "set_Handler" && lastHandler is not null) {
-						info.HandlerName ??= lastHandler.Name;
-					}
-				}
+			else if (info.HandlerName is null && handler.Length > 0) {
+				info.HandlerName = handler;
 			}
 		}
 
-		if (info.EventName is not null && info.HandlerName is null && lastHandler is not null)
-			info.HandlerName = lastHandler.Name;
-		if (!sawTarget && info.Name is null && info.EventName is null)
+		foreach (Match m in EventAssignmentRegex.Matches(block)) {
+			var eventName = m.Groups[1].Value;
+			if (eventName is "connectionId" or "target")
+				continue;
+			var handler = ExtractHandlerName(m.Groups[2].Value);
+			if (string.IsNullOrEmpty(info.EventName)) {
+				info.EventName = eventName;
+				info.HandlerName = handler;
+			}
+			else if (info.HandlerName is null && handler.Length > 0) {
+				info.HandlerName = handler;
+			}
+		}
+
+		if (info.Name is null && info.EventName is null)
 			return null;
 		return info;
 	}
 
-	static bool IsEventLike(string name) => name.Contains("Event", StringComparison.Ordinal) || name.EndsWith("Changed", StringComparison.Ordinal);
+	static string ExtractHandlerName(string rhs)
+	{
+		var ldftn = Regex.Match(rhs, @"__ldftn\s*\(\s*([^)]+)\s*\)", RegexOptions.Compiled);
+		if (ldftn.Success) {
+			var target = ldftn.Groups[1].Value.Trim();
+			var lastDot = target.LastIndexOf('.');
+			if (lastDot >= 0)
+				target = target[(lastDot + 1)..];
+			var lastColon = target.LastIndexOf(':');
+			if (lastColon >= 0)
+				target = target[(lastColon + 1)..];
+			return target.Trim();
+		}
+		var methodGroup = Regex.Match(rhs, @"ldftn\s+(?:[A-Za-z0-9_<>+,.]+\.)?([A-Za-z_][A-Za-z0-9_]*)", RegexOptions.Compiled);
+		if (methodGroup.Success)
+			return methodGroup.Groups[1].Value;
+		var thisMethod = Regex.Match(rhs, @"\bthis\.([A-Za-z_][A-Za-z0-9_]*)", RegexOptions.Compiled);
+		if (thisMethod.Success)
+			return thisMethod.Groups[1].Value;
+		var staticMethod = Regex.Match(rhs, @"\.([A-Za-z_][A-Za-z0-9_]*)\s*[,)]", RegexOptions.Compiled);
+		if (staticMethod.Success)
+			return staticMethod.Groups[1].Value;
+		return string.Empty;
+	}
 
 	static void Merge(Dictionary<uint, ConnectionIdInfo> result, uint id, ConnectionIdInfo info)
 	{
@@ -248,7 +357,24 @@ sealed class ConnectionIdResolver
 		existing.Name ??= info.Name;
 		existing.EventName ??= info.EventName;
 		existing.HandlerName ??= info.HandlerName;
+		existing.IsAttached |= info.IsAttached;
+		existing.AttachSourceType ??= info.AttachSourceType;
 	}
+}
+
+/// <summary>Backwards-compatible wrapper around <see cref="ConnectMethodDecompiler"/>.</summary>
+public sealed class ConnectionIdResolver
+{
+	readonly TypeDef typeDef;
+	readonly ModuleDef? module;
+
+	public ConnectionIdResolver(TypeDef typeDef, ModuleDef? module)
+	{
+		this.typeDef = typeDef;
+		this.module = module;
+	}
+
+	public Dictionary<uint, ConnectionIdInfo> Resolve() => new ConnectMethodDecompiler(typeDef).Resolve();
 
 	public ModuleDef? Module => module;
 }

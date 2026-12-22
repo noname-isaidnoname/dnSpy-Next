@@ -458,17 +458,58 @@ internal static class AssemblyTreeBuilder
             fullName: "Resources",
             detail: "Embedded and linked resources",
             iconHint: "Folder",
-            childrenFactory: () => resources.Select(r => new AssemblyTreeNode(
-                AssemblyNodeKind.Resource,
-                r.Name?.String ?? "?",
-                r.Name?.String ?? "?",
-                assembly,
-                fullName: r.Name?.String,
-                detail: $"Resource ({r.ResourceType})",
-                iconHint: "Resource",
-                metadataObject: r,
-                token: (int)r.MDToken.Raw)).ToList(),
+            childrenFactory: () => resources.Select(r => BuildResourceNode(assembly, r)).ToList(),
             hasChildren: resources.Count > 0);
+    }
+
+    private static AssemblyTreeNode BuildResourceNode(LoadedAssembly assembly, Resource r)
+    {
+        var resourceName = r.Name?.String ?? "?";
+        Func<IReadOnlyList<AssemblyTreeNode>>? childrenFactory = null;
+        var hasChildren = false;
+        if (r is EmbeddedResource embedded)
+        {
+            try
+            {
+                var bytes = embedded.CreateReader().ToArray();
+                if (ResourceElementCodec.IsResourcesContainer(bytes))
+                {
+                    childrenFactory = () =>
+                    {
+                        var read = ResourceElementCodec.Read(assembly.Module, bytes, resourceName);
+                        if (!read.Success)
+                            return Array.Empty<AssemblyTreeNode>();
+                        return read.Elements.Select(e => new AssemblyTreeNode(
+                            AssemblyNodeKind.Resource,
+                            e.Name ?? "?",
+                            e.Name ?? "?",
+                            assembly,
+                            fullName: $"{resourceName}/{e.Name}",
+                            detail: $"Resource element ({e.Type})",
+                            iconHint: "Resource",
+                            metadataObject: new ResourceElementRef(resourceName, e.Name ?? "", e),
+                            token: 0)).ToList();
+                    };
+                    hasChildren = true;
+                }
+            }
+            catch
+            {
+                // Malformed resource: keep the resource node without element children.
+            }
+        }
+        return new AssemblyTreeNode(
+            AssemblyNodeKind.Resource,
+            resourceName,
+            resourceName,
+            assembly,
+            fullName: resourceName,
+            detail: $"Resource ({r.ResourceType})",
+            iconHint: "Resource",
+            metadataObject: r,
+            token: (int)r.MDToken.Raw,
+            childrenFactory: childrenFactory,
+            hasChildren: hasChildren);
     }
 
     private static AssemblyTreeNode BuildReferencesFolder(LoadedAssembly assembly)

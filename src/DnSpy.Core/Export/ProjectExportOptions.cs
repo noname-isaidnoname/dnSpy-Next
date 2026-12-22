@@ -16,14 +16,21 @@ public enum ProjectVersion
     VS2022,
 }
 
+public enum ProjectExportLanguage
+{
+    CSharp,
+    VisualBasic,
+}
+
 /// <summary>Result of decompiling one BAML stream during project export.</summary>
 public sealed record ProjectExportBamlResult(
     string? Xaml,
     IReadOnlyList<string>? ReferencedAssemblies = null,
-    string? Error = null)
+    string? Error = null,
+    string? TypeName = null)
 {
-    public static ProjectExportBamlResult Ok(string xaml, IReadOnlyList<string>? referencedAssemblies = null) =>
-        new(xaml, referencedAssemblies, null);
+    public static ProjectExportBamlResult Ok(string xaml, IReadOnlyList<string>? referencedAssemblies = null, string? typeName = null) =>
+        new(xaml, referencedAssemblies, null, typeName);
 
     public static ProjectExportBamlResult Fail(string error) => new(null, null, error);
 }
@@ -106,6 +113,9 @@ public sealed class ProjectExportOptions
 
     /// <summary>Do not add references to the standard library (core library).</summary>
     public bool DontReferenceStdLib { get; set; }
+
+    /// <summary>Target language of the generated project (C# or Visual Basic).</summary>
+    public ProjectExportLanguage Language { get; set; } = ProjectExportLanguage.CSharp;
 
     /// <summary>Use debug symbol information while decompiling (best effort).</summary>
     public bool IncludeDebugInfo { get; set; } = true;

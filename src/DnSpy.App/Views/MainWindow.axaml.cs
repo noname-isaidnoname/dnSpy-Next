@@ -1959,6 +1959,52 @@ public partial class MainWindow : Window
     // Explorer context menu / shell dialogs / tabs / debug shortcuts
     // ---------------------------------------------------------------------
 
+    private void OpenResourceElementEditor(AssemblyTreeNode node)
+    {
+        if (_vm is null)
+            return;
+        var model = _vm.CreateResourceElementEditorModel(node);
+        if (model is null)
+        {
+            _vm.StatusMessage = "Select an embedded .resources resource to edit its elements.";
+            return;
+        }
+        var dialog = new ResourceElementEditorDialog(model, vmModel => _vm.ApplyResourceElementEditor(vmModel));
+        dialog.Show(this);
+    }
+
+    private void OpenNewResourceElementEditor(AssemblyTreeNode node)
+    {
+        if (_vm is null)
+            return;
+        var model = _vm.CreateNewResourceElementEditorModel(node);
+        if (model is null)
+            return;
+        var dialog = new ResourceElementEditorDialog(model, vmModel => _vm.ApplyResourceElementEditor(vmModel));
+        dialog.Show(this);
+    }
+
+    private async Task PasteMethodBodyFromClipboardAsync(AssemblyTreeNode node)
+    {
+        if (_vm is null)
+            return;
+        try
+        {
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            var text = clipboard is null ? null : await clipboard.TryGetTextAsync();
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                _vm.StatusMessage = "Clipboard does not contain method body hex bytes.";
+                return;
+            }
+            await _vm.PasteMethodBodyAsync(text, node);
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusMessage = $"Paste method body failed: {ex.Message}";
+        }
+    }
+
     private ContextMenu BuildExplorerContextMenu(TreeNodeViewModel? nodeVm)
     {
         var menu = new ContextMenu();
@@ -1981,6 +2027,20 @@ public partial class MainWindow : Window
         {
             if (menu.Items.Count > 0 && menu.Items[^1] is not Separator)
                 menu.Items.Add(new Separator());
+        }
+        static void AddMenuItem(MenuItem parent, string header, Action action)
+        {
+            var item = new MenuItem { Header = header };
+            item.Click += (_, _) => action();
+            parent.Items.Add(item);
+        }
+        void AddResourceVariantMenu(MenuItem parent, AssemblyTreeNode target)
+        {
+            AddMenuItem(parent, "Create Bitmap Resource…", () => _ = vm.CreateBitmapResourceAsync(target));
+            AddMenuItem(parent, "Create Icon Resource…", () => _ = vm.CreateIconResourceAsync(target));
+            AddMenuItem(parent, "Create ByteArray Element…", () => _ = vm.CreateByteArrayResourceElementAsync(target));
+            AddMenuItem(parent, "Create Stream Element…", () => _ = vm.CreateStreamResourceElementAsync(target));
+            AddMenuItem(parent, "Create Multi-File Resource…", () => _ = vm.CreateMultiFileResourceAsync(target));
         }
         if (node is null)
         {
@@ -2012,6 +2072,7 @@ public partial class MainWindow : Window
         }
         Add("Open Hex Editor", () => _ = vm.OpenHexAsync(assembly));
         Add("Open Hex Editor in New Tab", () => _ = vm.OpenHexAsync(assembly, forceNewTab: true));
+        Add("Show in Hex Editor", () => _ = vm.ShowInHexEditorAsync(node));
         Sep();
 
         if (node.Kind == AssemblyNodeKind.Type)
@@ -2083,6 +2144,19 @@ public partial class MainWindow : Window
                 }
                 menu.Items.Add(stubMenu);
                 Add("Copy IL Bytes", () => _ = CopySelectedIlBytesAsync());
+                var hexBodyMenu = new MenuItem { Header = "Hex Method Body" };
+                void AddHexBody(string label, Func<Task> action)
+                {
+                    var hi = new MenuItem { Header = label };
+                    hi.Click += async (_, _) => await action();
+                    hexBodyMenu.Items.Add(hi);
+                }
+                AddHexBody("Write Return True Body", () => vm.HexWriteReturnTrueBodyAsync(node));
+                AddHexBody("Write Return False Body", () => vm.HexWriteReturnFalseBodyAsync(node));
+                AddHexBody("Write Empty Body", () => vm.HexWriteEmptyBodyAsync(node));
+                AddHexBody("Copy Method Body", () => vm.CopyMethodBodyHexAsync(node));
+                AddHexBody("Paste Method Body", () => PasteMethodBodyFromClipboardAsync(node));
+                menu.Items.Add(hexBodyMenu);
             }
             Sep();
         }
@@ -2100,6 +2174,7 @@ public partial class MainWindow : Window
             {
                 resourceMenu.Items.Add(new MenuItem { Header = label, Command = command, IsEnabled = command.CanExecute(null) });
             }
+            AddResourceVariantMenu(resourceMenu, node);
             menu.Items.Add(resourceMenu);
             AddCommand("Edit Assembly…", vm.EditAssemblyCommand);
             AddCommand("Edit Module…", vm.EditModuleCommand);
@@ -2118,7 +2193,43 @@ public partial class MainWindow : Window
         else if (isResource)
         {
             AddCommand("Edit Resource…", vm.EditResourceCommand);
+            if (node.MetadataObject is ResourceElementRef)
+                Add("Delete Resource Element", () => _ = vm.DeleteResourceElementAsync(node));
+            Add("Edit Resource Elements…", () => OpenResourceElementEditor(node));
+            var saveMenu = new MenuItem { Header = "Save" };
+            AddMenuItem(saveMenu, "Save Resource…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: false));
+            AddMenuItem(saveMenu, "Save Resources (subdirectories)…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: true));
+            AddMenuItem(saveMenu, "Save Raw…", () => _ = vm.SaveResourcesAsync(node, raw: true, useSubDirectories: false));
+            AddMenuItem(saveMenu, "Save Raw (subdirectories)…", () => _ = vm.SaveResourcesAsync(node, raw: true, useSubDirectories: true));
+            menu.Items.Add(saveMenu);
+            if (node.Parent is { Kind: AssemblyNodeKind.Folder } || node.Kind == AssemblyNodeKind.Folder)
+            {
+                Add("Create Resource Elements…", () => OpenNewResourceElementEditor(node));
+                Add("Create Multi-File Resource…", () => _ = vm.CreateMultiFileResourceAsync(node));
+            }
             AddCommand("Delete Resource", vm.DeleteResourceCommand);
+            Sep();
+        }
+        else if (node.FullName == "Resources")
+        {
+            var resourceMenu = new MenuItem { Header = "Create Resource" };
+            AddResourceVariantMenu(resourceMenu, node);
+            foreach (var (label, command) in new (string, System.Windows.Input.ICommand)[]
+            {
+                ("Create Resource…", vm.CreateEmbeddedResourceCommand),
+                ("Create File Resource…", vm.CreateFileResourceCommand),
+                ("Create Assembly Linked Resource…", vm.CreateAssemblyLinkedResourceCommand),
+                ("Create File Linked Resource…", vm.CreateFileLinkedResourceCommand),
+            })
+                resourceMenu.Items.Add(new MenuItem { Header = label, Command = command, IsEnabled = command.CanExecute(null) });
+            menu.Items.Add(resourceMenu);
+            Add("Create Resource Elements…", () => OpenNewResourceElementEditor(node));
+            var saveMenu = new MenuItem { Header = "Save" };
+            AddMenuItem(saveMenu, "Save Resources…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: false));
+            AddMenuItem(saveMenu, "Save Resources (subdirectories)…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: true));
+            AddMenuItem(saveMenu, "Save Raw Resources…", () => _ = vm.SaveResourcesAsync(node, raw: true, useSubDirectories: false));
+            AddMenuItem(saveMenu, "Save Raw Resources (subdirectories)…", () => _ = vm.SaveResourcesAsync(node, raw: true, useSubDirectories: true));
+            menu.Items.Add(saveMenu);
             Sep();
         }
 

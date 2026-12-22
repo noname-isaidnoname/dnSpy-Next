@@ -365,7 +365,16 @@ public sealed record BamlDecompileResult(
     string? Xaml,
     string? Error,
     string? EntryName = null,
-    IReadOnlyList<string>? Warnings = null);
+    IReadOnlyList<string>? Warnings = null)
+{
+    private string? _typeName;
+    /// <summary>Full type name of the root class declared by the BAML (x:Class), when known.</summary>
+    public string? TypeName { get => _typeName; init => _typeName = value; }
+    /// <summary>Alias for <see cref="TypeName"/> (baseline IBamlDecompiler.DecompileTypeName).</summary>
+    public string? DecompileTypeName { get => _typeName; init => _typeName = value; }
+    /// <summary>Assembly names referenced by the BAML stream that must be referenced by the project.</summary>
+    public IReadOnlyList<string>? ReferencedAssemblies { get; init; }
+}
 
 /// <summary>Decompiles WPF BAML streams embedded in .g.resources / .baml resources (fmr. dnSpy.BamlDecompiler).</summary>
 public interface IBamlDecompilerExtension : IDnSpyExtension

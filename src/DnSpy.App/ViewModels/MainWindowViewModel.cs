@@ -1361,26 +1361,52 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SetBusy(true, $"Reading resource {node.Name}…");
         try
         {
-            var name = node.Name;
+            var elementRef = node.MetadataObject as ResourceElementRef;
+            var name = elementRef?.ResourceName ?? node.Name;
+            var elementName = elementRef?.ElementName;
             var baml = _extensionHost.Get<IBamlDecompilerExtension>();
             ApplyBamlExtensionOptions(_settingsService.Current);
-            if (BamlAutoDecompileResources && baml is not null && baml.IsBamlResource(assembly, name, out var entryName))
+            var isBamlCandidate = elementRef is null || elementRef.IsBaml;
+            if (isBamlCandidate && BamlAutoDecompileResources && baml is not null &&
+                baml.IsBamlResource(assembly, name, out var detectedEntry))
             {
                 try
                 {
-                    var targetEntry = entryName;
+                    var targetEntry = elementName ?? detectedEntry;
                     var bamlResult = await Task.Run(() => baml.Decompile(assembly, name, targetEntry));
                     if (bamlResult.Success && !string.IsNullOrWhiteSpace(bamlResult.Xaml))
                     {
                         var xamlText = bamlResult.Xaml!;
                         var highlightedXaml = await Task.Run(() => HighlightedDocument.Create(xamlText, CodeLanguage.Xml));
-                        var xamlName = (bamlResult.EntryName ?? entryName ?? name).Replace('/', '.').Replace('\\', '.');
+                        var effectiveEntry = bamlResult.EntryName ?? targetEntry ?? name;
+                        var xamlName = effectiveEntry.Replace('/', '.').Replace('\\', '.');
                         if (!xamlName.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
                             xamlName += ".xaml";
-                        var bamlKey = $"{assembly.Id}|baml|{name}|{entryName}";
+                        byte[]? rawBytes = null;
+                        IReadOnlyList<BamlTooltipSpan>? tooltipSpans = null;
+                        if (baml is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension concrete &&
+                            concrete.TryGetBamlEntryBytes(assembly, name, effectiveEntry, out var entryBytes, out _))
+                        {
+                            rawBytes = entryBytes;
+                            var options = BuildBamlDecompilationOptions();
+                            tooltipSpans = await Task.Run(() =>
+                                concrete.GetTooltipReferences(assembly, entryBytes, xamlText, options.DisassembleBaml)
+                                    .Select(r => new BamlTooltipSpan(r.Line, r.Column, r.Length, r.Kind, r.Text))
+                                    .ToList());
+                        }
+                        var bamlKey = $"{assembly.Id}|baml|{name}|{elementName ?? detectedEntry}";
                         var bamlDoc = new CodeDocumentViewModel(
                             assembly, node, 0, CodeDocumentKind.Baml, xamlName, "XMLFile", highlightedXaml,
-                            TimeSpan.Zero, toolTip: $"BAML decompiled to XAML — {assembly.Name} / {name}" + (entryName is null ? "" : $" / {entryName}"));
+                            TimeSpan.Zero, toolTip: $"BAML decompiled to XAML — {assembly.Name} / {name}" + (effectiveEntry is null ? "" : $" / {effectiveEntry}"))
+                        {
+                            BamlResourceName = name,
+                            BamlEntryName = effectiveEntry,
+                            BamlRawBytes = rawBytes,
+                            BamlTypeName = bamlResult.TypeName,
+                            BamlReferencedAssemblies = bamlResult.ReferencedAssemblies,
+                            BamlDisassemble = BuildBamlDecompilationOptions().DisassembleBaml,
+                            BamlTooltips = tooltipSpans,
+                        };
                         AddDocument(bamlDoc, bamlKey);
                         if (recordHistory)
                             PushNavigation(previous, bamlDoc);
@@ -1398,21 +1424,113 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     Output.Add($"BAML decompile threw for {name}, showing raw resource preview: {ex.Message}", OutputLevel.Warning);
                 }
             }
-            var text = await Task.Run(() => Workspace.Metadata.ReadResource(assembly, name)) ?? $"// Resource not found: {name}";
+            string text;
+            if (elementRef is not null)
+                text = FormatResourceElementPreview(elementRef);
+            else
+                text = await Task.Run(() => Workspace.Metadata.ReadResource(assembly, name)) ?? $"// Resource not found: {name}";
             var highlighted = await Task.Run(() => HighlightedDocument.Create(text, CodeLanguage.Text));
             var doc = new CodeDocumentViewModel(
-                assembly, node, 0, CodeDocumentKind.Resource, name, "TextFile", highlighted,
-                TimeSpan.Zero, toolTip: $"Resource — {assembly.Name} / {name}");
+                assembly, node, 0, CodeDocumentKind.Resource, node.Name == name ? name : name + " / " + node.Name, "TextFile", highlighted,
+                TimeSpan.Zero, toolTip: $"Resource — {assembly.Name} / {node.FullName}");
             AddDocument(doc, key);
             if (recordHistory)
                 PushNavigation(previous, doc);
             ActivateDocument(doc);
-            StatusMessage = $"Opened resource {name}";
+            StatusMessage = $"Opened resource {node.FullName}";
             return doc;
         }
         finally
         {
             SetBusy(false, "");
+        }
+    }
+
+    private static string FormatResourceElementPreview(ResourceElementRef elementRef)
+    {
+        var opt = elementRef.Options;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"// Resource: {elementRef.ResourceName}");
+        sb.AppendLine($"// Element: {elementRef.ElementName}");
+        sb.AppendLine($"// Type: {opt.Type}");
+        if (opt.Type == ResourceElementType.String)
+        {
+            sb.AppendLine();
+            sb.AppendLine(opt.StringValue ?? string.Empty);
+        }
+        else if (opt.Type is ResourceElementType.ByteArray or ResourceElementType.Stream)
+        {
+            var data = opt.Data ?? Array.Empty<byte>();
+            sb.AppendLine($"// Size: {data.Length} bytes");
+            sb.AppendLine(Convert.ToHexString(data.AsSpan(0, Math.Min(data.Length, 4096))));
+            if (data.Length > 4096)
+                sb.AppendLine("// ... (truncated)");
+        }
+        else if (opt.Type == ResourceElementType.SerializedType)
+        {
+            sb.AppendLine($"// Serialized type: {opt.TypeName}");
+            sb.AppendLine($"// Format: {opt.Format}");
+            var data = opt.Data ?? Array.Empty<byte>();
+            sb.AppendLine($"// Size: {data.Length} bytes");
+            sb.AppendLine(Convert.ToHexString(data.AsSpan(0, Math.Min(data.Length, 4096))));
+            if (ResourceElementCodec.FormatValueText(opt).Length > 0 &&
+                ImageListStreamerSupport.IsImageListStreamer(opt.TypeName))
+                sb.AppendLine("// " + ImageListStreamerSupport.ReadOnlyReason);
+        }
+        else if (opt.Type == ResourceElementType.Null)
+        {
+            sb.AppendLine("// (null)");
+        }
+        else
+        {
+            sb.AppendLine();
+            sb.AppendLine(ResourceElementCodec.FormatValueText(opt));
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>Re-decompiles an open BAML document as XAML or as a record disassembly.</summary>
+    public async Task<bool> ToggleBamlDisassembleAsync(CodeDocumentViewModel? doc = null)
+    {
+        doc ??= ActiveDocument;
+        if (doc is null || doc.Kind != CodeDocumentKind.Baml || doc.BamlRawBytes is null)
+            return false;
+        var baml = _extensionHost.Get<IBamlDecompilerExtension>();
+        if (baml is null)
+            return false;
+        var options = BuildBamlDecompilationOptions();
+        options.DisassembleBaml = !doc.BamlDisassemble;
+        try
+        {
+            var result = await Task.Run(() => baml is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension concrete
+                ? concrete.DecompileBytes(doc.BamlRawBytes, doc.Assembly, options)
+                : baml.DecompileBytes(doc.BamlRawBytes, doc.Assembly));
+            if (!result.Success || string.IsNullOrWhiteSpace(result.Xaml))
+            {
+                Output.Add($"BAML decompile failed: {result.Error ?? "no output"}", OutputLevel.Warning);
+                return false;
+            }
+            var language = options.DisassembleBaml ? CodeLanguage.Text : CodeLanguage.Xml;
+            var highlighted = await Task.Run(() => HighlightedDocument.Create(result.Xaml!, language));
+            doc.BamlDisassemble = options.DisassembleBaml;
+            doc.ReplaceDecompiledContent(highlighted, null);
+            if (baml is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension concrete)
+            {
+                var spans = await Task.Run(() =>
+                    concrete.GetTooltipReferences(doc.Assembly, doc.BamlRawBytes, result.Xaml, options.DisassembleBaml)
+                        .Select(r => new BamlTooltipSpan(r.Line, r.Column, r.Length, r.Kind, r.Text))
+                        .ToList());
+                doc.BamlTooltips = spans;
+            }
+            StatusMessage = options.DisassembleBaml
+                ? $"Disassembling BAML {doc.BamlEntryName ?? doc.BamlResourceName}"
+                : $"Decompiled BAML {doc.BamlEntryName ?? doc.BamlResourceName} to XAML";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Output.Add($"BAML decompile failed: {ex.Message}", OutputLevel.Warning);
+            return false;
         }
     }
 
@@ -2413,6 +2531,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // Shell / File / Window / View helpers
     // ---------------------------------------------------------------------
 
+    private static string GetBamlSaveFilename(CodeDocumentViewModel doc)
+    {
+        const string xamlExt = ".xaml";
+        const string bamlExt = ".baml";
+        var name = Path.GetFileName(doc.BamlEntryName ?? doc.BamlResourceName ?? doc.Title);
+        if (string.IsNullOrWhiteSpace(name))
+            name = doc.Title;
+        var otherExt = doc.BamlDisassemble ? xamlExt : bamlExt;
+        var targetExt = doc.BamlDisassemble ? bamlExt : xamlExt;
+        if (name.EndsWith(otherExt, StringComparison.OrdinalIgnoreCase))
+            return name[..^otherExt.Length] + targetExt;
+        if (name.EndsWith(targetExt, StringComparison.OrdinalIgnoreCase))
+            return name;
+        return name + targetExt;
+    }
+
     public Task SaveActiveCodeAsync() => SaveCodeDocumentAsync(ActiveDocument);
 
     public async Task SaveCodeDocumentAsync(CodeDocumentViewModel? doc)
@@ -2426,8 +2560,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await SaveAssemblyIlAsync();
             return;
         }
+        if (doc.IsHex)
+        {
+            await SaveHexDocumentAsync(doc);
+            return;
+        }
+        var saveTitle = doc.Title;
         var extension = Path.GetExtension(doc.Title);
-        if (string.IsNullOrWhiteSpace(extension))
+        if (doc.Kind == CodeDocumentKind.Baml)
+        {
+            saveTitle = GetBamlSaveFilename(doc);
+            extension = Path.GetExtension(saveTitle);
+        }
+        else if (string.IsNullOrWhiteSpace(extension))
+        {
             extension = doc.CodeLanguage switch
             {
                 CodeLanguage.CSharp => ".cs",
@@ -2436,7 +2582,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 CodeLanguage.Xml => ".xaml",
                 _ => ".txt",
             };
-        var path = await _dialogs.PickSaveFileAsync("Save Code", doc.Title, extension);
+        }
+        var path = await _dialogs.PickSaveFileAsync(doc.Kind == CodeDocumentKind.Baml && doc.BamlDisassemble ? "Save BAML" : "Save Code", saveTitle, extension);
         if (string.IsNullOrWhiteSpace(path))
             return;
         try
@@ -2465,10 +2612,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     saved++;
                 continue;
             }
-            var extension = Path.GetExtension(doc.Title);
+            if (doc.IsHex)
+            {
+                if (await SaveHexDocumentAsync(doc))
+                    saved++;
+                continue;
+            }
+            var saveTitle = doc.Kind == CodeDocumentKind.Baml ? GetBamlSaveFilename(doc) : doc.Title;
+            var extension = Path.GetExtension(saveTitle);
             if (string.IsNullOrWhiteSpace(extension))
-                extension = ".txt";
-            var path = await _dialogs.PickSaveFileAsync("Save All — " + doc.Title, doc.Title, extension);
+                extension = doc.CodeLanguage == CodeLanguage.Xml ? ".xaml" : ".txt";
+            var path = await _dialogs.PickSaveFileAsync("Save All — " + saveTitle, saveTitle, extension);
             if (string.IsNullOrWhiteSpace(path))
                 continue;
             try
