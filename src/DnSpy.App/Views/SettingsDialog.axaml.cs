@@ -673,6 +673,7 @@ public partial class SettingsDialog : Window
         {
             1 => "IL",
             2 => "VisualBasic",
+            3 => "Mixed",
             _ => "CSharp",
         };
     }

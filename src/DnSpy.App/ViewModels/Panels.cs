@@ -410,8 +410,11 @@ public sealed class ExplorerDisplayNameConverter : IMultiValueConverter
 		throw new NotSupportedException();
 }
 
-public sealed class SearchResultItemViewModel
+public sealed class SearchResultItemViewModel : ObservableObject
 {
+	private bool _syntaxHighlight = true;
+	private IBrush _titleBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(ThemeManager.Current.TextPrimary);
+
 	public SearchResultItemViewModel(AdvancedSearchResult result, MainWindowViewModel main)
 	{
 		Hit = result;
@@ -424,6 +427,7 @@ public sealed class SearchResultItemViewModel
 		CopyFullNameCommand = new RelayCommand(() => _ = main.CopySearchResultFullNameAsync(this));
 		AnalyzeCommand = new RelayCommand(() => _ = main.AnalyzeSearchResultAsync(this), () => Hit.Token != 0);
 		SearchMsdnCommand = new RelayCommand(() => _ = main.SearchMsdnForSearchResultAsync(this));
+		ApplyBrush();
 	}
 
 	public SearchResultItemViewModel(SearchResult result, MainWindowViewModel main)
@@ -454,6 +458,45 @@ public sealed class SearchResultItemViewModel
 	public ICommand CopyFullNameCommand { get; }
 	public ICommand AnalyzeCommand { get; }
 	public ICommand SearchMsdnCommand { get; }
+
+	public bool SyntaxHighlight
+	{
+		get => _syntaxHighlight;
+		set
+		{
+			if (SetProperty(ref _syntaxHighlight, value))
+				ApplyBrush();
+		}
+	}
+
+	public IBrush TitleBrush
+	{
+		get => _titleBrush;
+		private set => SetProperty(ref _titleBrush, value);
+	}
+
+	private void ApplyBrush()
+	{
+		var palette = ThemeManager.Current;
+		var color = !_syntaxHighlight
+			? palette.TextPrimary
+			: Hit.Kind switch
+			{
+				AdvancedSearchResultKind.Type => palette.SyntaxTypeName,
+				AdvancedSearchResultKind.Method or AdvancedSearchResultKind.Parameter or AdvancedSearchResultKind.Local => palette.SyntaxMethodName,
+				AdvancedSearchResultKind.Property => palette.SyntaxInstanceProperty,
+				AdvancedSearchResultKind.Event => palette.SyntaxInstanceEvent,
+				AdvancedSearchResultKind.Field => palette.SyntaxInstanceField,
+				AdvancedSearchResultKind.String => palette.SyntaxString,
+				AdvancedSearchResultKind.Literal => palette.SyntaxNumber,
+				AdvancedSearchResultKind.Namespace => palette.SyntaxNamespace,
+				AdvancedSearchResultKind.Resource => palette.SyntaxString,
+				AdvancedSearchResultKind.Assembly or AdvancedSearchResultKind.AssemblyReference => palette.SyntaxAssembly,
+				AdvancedSearchResultKind.Module or AdvancedSearchResultKind.ModuleReference => palette.SyntaxModule,
+				_ => palette.TextPrimary,
+			};
+		TitleBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(color);
+	}
 
 	private static AdvancedSearchResultKind MapLegacyKind(SearchResultKind kind) => kind switch
 	{
@@ -513,6 +556,8 @@ public sealed class SearchPanelViewModel : ObservableObject
 	private bool _searchFrameworkAssemblies = true;
 	private bool _searchCompilerGeneratedMembers = true;
 	private bool _liveSearchEnabled = true;
+	private bool _syntaxHighlight = true;
+	private bool _loadingSettings;
 	private bool _isOptionsExpanded;
 	private int _kindIndex;
 	private int _scopeIndex;
@@ -531,6 +576,87 @@ public sealed class SearchPanelViewModel : ObservableObject
 		_main = main;
 		SearchCommand = new AsyncRelayCommand(() => _main.RunSearchAsync(), _ => !IsSearching && !string.IsNullOrWhiteSpace(Query));
 		ClearCommand = new RelayCommand(Clear, () => HasSearched || HasResults);
+		try { LoadFromSettings(_main.Settings); } catch { }
+	}
+
+	/// <summary>Loads persisted search panel options without triggering a live search or save.</summary>
+	public void LoadFromSettings(AppSettings settings)
+	{
+		if (settings is null)
+			return;
+		_loadingSettings = true;
+		try
+		{
+			_query = "";
+			_matchCase = settings.SearchMatchCase;
+			_useRegex = settings.SearchUseRegex;
+			_wholeWord = settings.SearchWholeWord;
+			_matchAnyTerm = settings.SearchMatchAnyTerm;
+			_decompileResources = settings.SearchDecompiledData;
+			_searchFrameworkAssemblies = settings.SearchFrameworkAssemblies;
+			_searchCompilerGeneratedMembers = settings.SearchCompilerGeneratedMembers;
+			_kindIndex = Math.Clamp(settings.SearchType, 0, 25);
+			_scopeIndex = Math.Clamp(settings.SearchLocation, 0, 3);
+			_syntaxHighlight = settings.SearchSyntaxHighlight;
+		}
+		finally
+		{
+			_loadingSettings = false;
+		}
+		OnPropertyChanged(nameof(MatchCase));
+		OnPropertyChanged(nameof(UseRegex));
+		OnPropertyChanged(nameof(WholeWord));
+		OnPropertyChanged(nameof(MatchAnyTerm));
+		OnPropertyChanged(nameof(DecompileResources));
+		OnPropertyChanged(nameof(SearchFrameworkAssemblies));
+		OnPropertyChanged(nameof(SearchCompilerGeneratedMembers));
+		OnPropertyChanged(nameof(KindIndex));
+		OnPropertyChanged(nameof(SelectedKind));
+		OnPropertyChanged(nameof(SelectedTarget));
+		OnPropertyChanged(nameof(ScopeIndex));
+		OnPropertyChanged(nameof(SelectedScope));
+		OnPropertyChanged(nameof(SyntaxHighlight));
+	}
+
+	private void PersistSettings()
+	{
+		if (_loadingSettings)
+			return;
+		try
+		{
+			var settings = _main.Settings;
+			settings.SearchMatchCase = _matchCase;
+			settings.SearchUseRegex = _useRegex;
+			settings.SearchWholeWord = _wholeWord;
+			settings.SearchMatchAnyTerm = _matchAnyTerm;
+			settings.SearchDecompiledData = _decompileResources;
+			settings.SearchFrameworkAssemblies = _searchFrameworkAssemblies;
+			settings.SearchCompilerGeneratedMembers = _searchCompilerGeneratedMembers;
+			settings.SearchType = _kindIndex;
+			settings.SearchLocation = _scopeIndex;
+			settings.SearchSyntaxHighlight = _syntaxHighlight;
+			_main.SaveSettings();
+		}
+		catch
+		{
+			// best effort persistence
+		}
+	}
+
+	public bool SyntaxHighlight
+	{
+		get => _syntaxHighlight;
+		set
+		{
+			if (!SetProperty(ref _syntaxHighlight, value))
+				return;
+			foreach (var group in Groups)
+			{
+				foreach (var item in group.Items)
+					item.SyntaxHighlight = value;
+			}
+			PersistSettings();
+		}
 	}
 
 	public string Query
@@ -552,8 +678,10 @@ public sealed class SearchPanelViewModel : ObservableObject
 		get => _matchCase;
 		set
 		{
-			if (SetProperty(ref _matchCase, value))
+			if (SetProperty(ref _matchCase, value)) {
+				PersistSettings();
 				ScheduleLiveSearch();
+			}
 		}
 	}
 
@@ -562,8 +690,10 @@ public sealed class SearchPanelViewModel : ObservableObject
 		get => _useRegex;
 		set
 		{
-			if (SetProperty(ref _useRegex, value))
+			if (SetProperty(ref _useRegex, value)) {
+				PersistSettings();
 				ScheduleLiveSearch();
+			}
 		}
 	}
 
@@ -572,8 +702,10 @@ public sealed class SearchPanelViewModel : ObservableObject
 		get => _wholeWord;
 		set
 		{
-			if (SetProperty(ref _wholeWord, value))
+			if (SetProperty(ref _wholeWord, value)) {
+				PersistSettings();
 				ScheduleLiveSearch();
+			}
 		}
 	}
 
@@ -584,8 +716,10 @@ public sealed class SearchPanelViewModel : ObservableObject
 		get => _matchAnyTerm;
 		set
 		{
-			if (SetProperty(ref _matchAnyTerm, value))
+			if (SetProperty(ref _matchAnyTerm, value)) {
+				PersistSettings();
 				ScheduleLiveSearch();
+			}
 		}
 	}
 
@@ -594,8 +728,10 @@ public sealed class SearchPanelViewModel : ObservableObject
 		get => _decompileResources;
 		set
 		{
-			if (SetProperty(ref _decompileResources, value))
+			if (SetProperty(ref _decompileResources, value)) {
+				PersistSettings();
 				ScheduleLiveSearch();
+			}
 		}
 	}
 
@@ -604,8 +740,10 @@ public sealed class SearchPanelViewModel : ObservableObject
 		get => _searchFrameworkAssemblies;
 		set
 		{
-			if (SetProperty(ref _searchFrameworkAssemblies, value))
+			if (SetProperty(ref _searchFrameworkAssemblies, value)) {
+				PersistSettings();
 				ScheduleLiveSearch();
+			}
 		}
 	}
 
@@ -614,8 +752,10 @@ public sealed class SearchPanelViewModel : ObservableObject
 		get => _searchCompilerGeneratedMembers;
 		set
 		{
-			if (SetProperty(ref _searchCompilerGeneratedMembers, value))
+			if (SetProperty(ref _searchCompilerGeneratedMembers, value)) {
+				PersistSettings();
 				ScheduleLiveSearch();
+			}
 		}
 	}
 
@@ -656,6 +796,7 @@ public sealed class SearchPanelViewModel : ObservableObject
 			{
 				OnPropertyChanged(nameof(SelectedKind));
 				OnPropertyChanged(nameof(SelectedTarget));
+				PersistSettings();
 				ScheduleLiveSearch();
 			}
 		}
@@ -670,6 +811,7 @@ public sealed class SearchPanelViewModel : ObservableObject
 			if (SetProperty(ref _scopeIndex, Math.Clamp(value, 0, 3)))
 			{
 				OnPropertyChanged(nameof(SelectedScope));
+				PersistSettings();
 				ScheduleLiveSearch();
 			}
 		}
@@ -852,7 +994,7 @@ public sealed class SearchPanelViewModel : ObservableObject
 				continue;
 			var group = new SearchGroupViewModel { Title = GroupTitle(resultKind), ResultKind = resultKind };
 			foreach (var item in items)
-				group.Items.Add(new SearchResultItemViewModel(item, _main));
+				group.Items.Add(new SearchResultItemViewModel(item, _main) { SyntaxHighlight = _syntaxHighlight });
 			total += group.Count;
 			Groups.Add(group);
 		}

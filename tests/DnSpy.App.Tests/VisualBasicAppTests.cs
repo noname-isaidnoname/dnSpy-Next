@@ -75,7 +75,7 @@ public sealed class VisualBasicAppTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 10000)
+    private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 30000)
     {
         var deadline = Environment.TickCount64 + timeoutMs;
         while (!condition() && Environment.TickCount64 < deadline)
@@ -135,7 +135,8 @@ public sealed class VisualBasicAppTests
             ForceRender(dialog);
             var combo = dialog.GetVisualDescendants().OfType<ComboBox>()
                 .First(c => c.Name == "LanguageCombo");
-            Assert.Equal(3, combo.ItemCount);
+            Assert.Equal(4, combo.ItemCount);
+            Assert.Contains(combo.Items.OfType<ComboBoxItem>(), i => Equals(i.Content, "IL with C#"));
             combo.SelectedIndex = 2;
             Dispatcher.UIThread.RunJobs();
             Assert.Equal("VisualBasic", dialog.WorkingSettings.Language);

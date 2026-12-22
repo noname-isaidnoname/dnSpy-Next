@@ -154,6 +154,7 @@
                                 <ComboBoxItem Content="C#" />
                                 <ComboBoxItem Content="IL" />
                                 <ComboBoxItem Content="VB" />
+                                <ComboBoxItem Content="IL with C#" />
                             </ComboBox>
                         </StackPanel>
                         <TextBlock Classes="hint" Text="Used when opening a type or member that is not already open in the other language." />
@@ -408,6 +409,23 @@
                         <CheckBox Content="Highlight current line" IsChecked="{Binding CodeEditorHighlightCurrentLine, Mode=TwoWay}" />
                         <CheckBox Content="Allow scrolling past the end of the document" IsChecked="{Binding CodeEditorAllowScrollBelowDocument, Mode=TwoWay}" />
                         <CheckBox Content="Enable hyperlinks" IsChecked="{Binding CodeEditorEnableHyperlinks, Mode=TwoWay}" />
+                        <CheckBox Content="Mouse wheel zoom (Ctrl+mouse wheel)" IsChecked="{Binding CodeEditorMouseWheelZoom, Mode=TwoWay}" />
+                        <CheckBox Content="Show zoom control" IsChecked="{Binding CodeEditorShowZoomControl, Mode=TwoWay}" />
+                        <CheckBox Content="Show line separators" IsChecked="{Binding CodeEditorLineSeparators, Mode=TwoWay}" />
+                        <CheckBox Content="Use virtual space" IsChecked="{Binding CodeEditorUseVirtualSpace, Mode=TwoWay}" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="field-label" Text="Horizontal scroll bar" />
+                            <ComboBox Width="140" SelectedIndex="{Binding CodeEditorHorizontalScrollBarVisibility, Mode=TwoWay}">
+                                <ComboBoxItem Content="Auto" /><ComboBoxItem Content="Visible" /><ComboBoxItem Content="Hidden" /><ComboBoxItem Content="Disabled" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="field-label" Text="Vertical scroll bar" />
+                            <ComboBox Width="140" SelectedIndex="{Binding CodeEditorVerticalScrollBarVisibility, Mode=TwoWay}">
+                                <ComboBoxItem Content="Auto" /><ComboBoxItem Content="Visible" /><ComboBoxItem Content="Hidden" /><ComboBoxItem Content="Disabled" />
+                            </ComboBox>
+                        </StackPanel>
+                        <TextBlock Classes="hint" Text="AvaloniaEdit does not expose a selection-margin toggle or ClearType setting; those options are not offered for the code editor." />
                         <TextBlock Classes="section" Text="Font override" />
                         <TextBox Width="430" HorizontalAlignment="Left"
                                  Text="{Binding CodeEditorFontFamily, Mode=TwoWay}"
@@ -498,7 +516,32 @@
                         <CheckBox Content="Compress blank lines" IsChecked="{Binding TextViewerCompressBlankLines, Mode=TwoWay}" />
                         <CheckBox Content="Compress lines without alphanumeric characters" IsChecked="{Binding TextViewerCompressLinesWithoutAlphanumeric, Mode=TwoWay}" />
                         <CheckBox Content="Mouse wheel zoom" IsChecked="{Binding TextViewerMouseWheelZoom, Mode=TwoWay}" ToolTip.Tip="Allow Ctrl+mouse wheel zoom in the code viewer" />
-                        <TextBlock Classes="hint" Text="Selection/glyph margins and scroll-bar toggles are not offered because the custom read-only viewer does not implement those surfaces." />
+                        <CheckBox Content="Show zoom control" IsChecked="{Binding TextViewerShowZoomControl, Mode=TwoWay}" />
+                        <CheckBox Content="Show line separators" IsChecked="{Binding TextViewerLineSeparators, Mode=TwoWay}" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="field-label" Text="Block structure lines" />
+                            <ComboBox Width="160" SelectedIndex="{Binding TextViewerBlockStructureLineKind, Mode=TwoWay}">
+                                <ComboBoxItem Content="Solid" /><ComboBoxItem Content="Dashed 1" /><ComboBoxItem Content="Dashed 2" /><ComboBoxItem Content="Dashed 3" /><ComboBoxItem Content="Dashed 4" />
+                            </ComboBox>
+                        </StackPanel>
+                        <CheckBox Content="Show selection margin" IsChecked="{Binding TextViewerSelectionMargin, Mode=TwoWay}" />
+                        <CheckBox Content="Show glyph margin" IsChecked="{Binding TextViewerGlyphMargin, Mode=TwoWay}" />
+                        <CheckBox Content="Minimum line spacing (remove extra vertical pixels)" IsChecked="{Binding TextViewerMinimumLineSpacing, Mode=TwoWay}" />
+                        <CheckBox Content="Show word wrap visual glyphs" IsChecked="{Binding TextViewerWordWrapVisualGlyphs, Mode=TwoWay}" />
+                        <CheckBox Content="Display URLs as hyperlinks (Ctrl+click to open)" IsChecked="{Binding TextViewerDisplayUrlsAsHyperlinks, Mode=TwoWay}" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="field-label" Text="Horizontal scroll bar" />
+                            <ComboBox Width="140" SelectedIndex="{Binding TextViewerHorizontalScrollBarVisibility, Mode=TwoWay}">
+                                <ComboBoxItem Content="Auto" /><ComboBoxItem Content="Visible" /><ComboBoxItem Content="Hidden" /><ComboBoxItem Content="Disabled" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="field-label" Text="Vertical scroll bar" />
+                            <ComboBox Width="140" SelectedIndex="{Binding TextViewerVerticalScrollBarVisibility, Mode=TwoWay}">
+                                <ComboBoxItem Content="Auto" /><ComboBoxItem Content="Visible" /><ComboBoxItem Content="Hidden" /><ComboBoxItem Content="Disabled" />
+                            </ComboBox>
+                        </StackPanel>
+                        <TextBlock Classes="hint" Text="ClearType and virtual space are Windows/WPF-specific and are not applicable on Linux/Avalonia; virtual space is available for the editable code editor." />
                     </StackPanel>
                 </ScrollViewer>
 

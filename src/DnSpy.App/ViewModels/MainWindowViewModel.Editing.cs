@@ -33,6 +33,12 @@ public sealed partial class MainWindowViewModel
     private bool _codeEditorEnableHyperlinks = true;
     private string _codeEditorFontFamily = "";
     private double _codeEditorFontSize;
+    private bool _codeEditorMouseWheelZoom = true;
+    private bool _codeEditorShowZoomControl = true;
+    private bool _codeEditorLineSeparators = true;
+    private bool _codeEditorUseVirtualSpace;
+    private int _codeEditorHorizontalScrollBarVisibility;
+    private int _codeEditorVerticalScrollBarVisibility;
     private bool _textViewerShowLineNumbers = true;
     private bool _textViewerHighlightCurrentLine = true;
     private bool _textViewerBraceMatching = true;
@@ -222,6 +228,42 @@ public sealed partial class MainWindowViewModel
 
     public string CodeEditorEffectiveFontFamily =>
         string.IsNullOrWhiteSpace(CodeEditorFontFamily) ? EditorFontFamily : CodeEditorFontFamily;
+
+    public bool CodeEditorMouseWheelZoom
+    {
+        get => _codeEditorMouseWheelZoom;
+        private set => SetProperty(ref _codeEditorMouseWheelZoom, value);
+    }
+
+    public bool CodeEditorShowZoomControl
+    {
+        get => _codeEditorShowZoomControl;
+        private set => SetProperty(ref _codeEditorShowZoomControl, value);
+    }
+
+    public bool CodeEditorLineSeparators
+    {
+        get => _codeEditorLineSeparators;
+        private set => SetProperty(ref _codeEditorLineSeparators, value);
+    }
+
+    public bool CodeEditorUseVirtualSpace
+    {
+        get => _codeEditorUseVirtualSpace;
+        private set => SetProperty(ref _codeEditorUseVirtualSpace, value);
+    }
+
+    public int CodeEditorHorizontalScrollBarVisibility
+    {
+        get => _codeEditorHorizontalScrollBarVisibility;
+        private set => SetProperty(ref _codeEditorHorizontalScrollBarVisibility, Math.Clamp(value, 0, 3));
+    }
+
+    public int CodeEditorVerticalScrollBarVisibility
+    {
+        get => _codeEditorVerticalScrollBarVisibility;
+        private set => SetProperty(ref _codeEditorVerticalScrollBarVisibility, Math.Clamp(value, 0, 3));
+    }
 
     public double CodeEditorEffectiveFontSize =>
         CodeEditorFontSize > 0 ? CodeEditorFontSize : EditorFontSize;
@@ -636,6 +678,8 @@ public sealed partial class MainWindowViewModel
             current.BamlDisassembleBaml != normalized.BamlDisassembleBaml ||
             current.BamlEmitErrorComments != normalized.BamlEmitErrorComments;
         current.CopyFrom(normalized);
+        CodeDocumentViewModel.ConfigureSharedSearchState(current.FindText, current.ReplaceText, current.FindMatchCase, current.FindWholeWord, current.FindUseRegex);
+        try { Search.LoadFromSettings(current); } catch { }
 
         _applyingSettings = true;
         try
@@ -665,6 +709,12 @@ public sealed partial class MainWindowViewModel
             CodeEditorEnableHyperlinks = current.CodeEditorEnableHyperlinks;
             CodeEditorFontFamily = current.CodeEditorFontFamily;
             CodeEditorFontSize = current.CodeEditorFontSize;
+            CodeEditorMouseWheelZoom = current.CodeEditorMouseWheelZoom;
+            CodeEditorShowZoomControl = current.CodeEditorShowZoomControl;
+            CodeEditorLineSeparators = current.CodeEditorLineSeparators;
+            CodeEditorUseVirtualSpace = current.CodeEditorUseVirtualSpace;
+            CodeEditorHorizontalScrollBarVisibility = current.CodeEditorHorizontalScrollBarVisibility;
+            CodeEditorVerticalScrollBarVisibility = current.CodeEditorVerticalScrollBarVisibility;
 
             TextViewerShowLineNumbers = current.TextViewerShowLineNumbers;
             TextViewerHighlightCurrentLine = current.TextViewerHighlightCurrentLine;
@@ -718,7 +768,7 @@ public sealed partial class MainWindowViewModel
         if (bamlOptionsChanged)
             _ = RefreshOpenBamlDocumentsAsync();
         if (AllDocuments.Any(d => d.Node is not null && d.EntityToken != 0 && !d.IsEditableIl &&
-                                  d.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic))
+                                  d.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed))
             _ = RefreshOpenDecompilerDocumentsAsync();
     }
 
@@ -726,7 +776,7 @@ public sealed partial class MainWindowViewModel
     {
         var targets = AllDocuments
             .Where(d => d.Node is not null && d.EntityToken != 0 && !d.IsEditableIl &&
-                        (d.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic) &&
+                        (d.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed) &&
                         d.Language is not null)
             .ToList();
         foreach (var doc in targets)

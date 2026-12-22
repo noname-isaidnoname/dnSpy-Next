@@ -127,10 +127,10 @@ public sealed class VisualBasicDecompilerTests
             Assert.Contains("Public NotInheritable Class InMemoryTaskRepository", result.Text);
             Assert.Contains("' Token: 0x", result.Text);
             Assert.DoesNotContain("// Token:", result.Text);
-            // Assembly/module attributes are preserved as VB comments because CodeConverter
-            // cannot represent assembly-level attribute lists.
-            Assert.Contains("' Assembly-level attributes", result.Text);
-            Assert.Contains("[assembly: AssemblyTitle(\"DnSpy.SampleLibrary\")]", result.Text);
+            // Assembly/module attributes are emitted as native VB attribute blocks.
+            Assert.Contains("<Assembly: AssemblyTitle(\"DnSpy.SampleLibrary\")>", result.Text);
+            Assert.DoesNotContain("' Assembly-level attributes", result.Text);
+            Assert.DoesNotContain("[assembly:", result.Text);
             Assert.True(result.Text.Split('\n').Length > 100);
         }
         finally

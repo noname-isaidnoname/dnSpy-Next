@@ -112,13 +112,21 @@ public static class SymbolTooltipBuilder
 		}
 
 		var node = target.Node;
+		if (node is null && target.TargetToken != 0 && target.Assembly is { } tokenAssembly) {
+			try {
+				node = tokenAssembly.FindNodeByTokenIncludingHidden(target.TargetToken);
+			}
+			catch {
+				node = null;
+			}
+		}
 		if (node is null) {
 			return new SymbolTooltipInfo(
 				target.DisplayName ?? "symbol",
 				"symbol",
 				null,
 				null,
-				0,
+				target.TargetToken,
 				null,
 				0,
 				GoToDefinitionHint);

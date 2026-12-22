@@ -419,9 +419,10 @@ public sealed class TextFormattingTests
 		Assert.Equal(text.IndexOf("foo-bar", StringComparison.Ordinal), matches[1].Start);
 		Assert.Equal(text.IndexOf("(foo)", StringComparison.Ordinal) + 1, matches[2].Start);
 
-		// Whole-word is ignored for regex queries.
+		// Regex queries also honor whole-word matching using Unicode identifier boundaries.
 		var regexMatches = TextSearch.FindAll("foobar foo", "foo", wholeWord: true, useRegex: true);
-		Assert.Equal(2, regexMatches.Count);
+		Assert.Equal(1, regexMatches.Count);
+		Assert.Equal(7, regexMatches[0].Start);
 	}
 
 	[Fact]

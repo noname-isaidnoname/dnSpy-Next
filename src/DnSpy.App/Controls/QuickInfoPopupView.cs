@@ -111,6 +111,24 @@ internal sealed class QuickInfoPopupView
 		}
 		var palette = ThemeManager.Current;
 		_content.Children.Clear();
+		if (_info.Parts is { Count: > 0 } parts)
+		{
+			foreach (var part in parts)
+			{
+				if (string.IsNullOrWhiteSpace(part.Text))
+					continue;
+				Control control;
+				bool isDoc = part.Kind is "Documentation" or "Remarks" or "Returns" or "Value" or "Exception" or "TypeParameters" or "Captures" or "AnonymousTypes" or "DocumentationComments";
+				if (part.Parts is { Count: > 0 } tagged)
+					control = SyntaxTooltipBuilder.CreateTaggedText(tagged, palette, isDoc ? 11.5 : 12.5, wrap: true);
+				else if (isDoc)
+					control = SyntaxTooltipBuilder.CreateDocumentationText(part.Text, palette, 11.5, wrap: true);
+				else
+					control = SyntaxTooltipBuilder.CreateSignatureText(part.Text, palette, 12.5, wrap: true);
+				_content.Children.Add(control);
+			}
+			return;
+		}
 		var signature = string.IsNullOrWhiteSpace(_info.Signature) ? _info.Text : _info.Signature;
 		_content.Children.Add(SyntaxTooltipBuilder.BuildSignatureAndDocumentation(
 			signature,

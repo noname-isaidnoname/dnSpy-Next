@@ -103,6 +103,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ViewILCommand = new AsyncRelayCommand(() => SwitchLanguageAsync(DecompilerLanguage.IL), () => CanSwitchActiveLanguage(DecompilerLanguage.IL));
         ViewCSharpCommand = new AsyncRelayCommand(() => SwitchLanguageAsync(DecompilerLanguage.CSharp), () => CanSwitchActiveLanguage(DecompilerLanguage.CSharp));
         ViewVisualBasicCommand = new AsyncRelayCommand(() => SwitchLanguageAsync(DecompilerLanguage.VisualBasic), () => CanSwitchActiveLanguage(DecompilerLanguage.VisualBasic));
+        ViewMixedCommand = new AsyncRelayCommand(() => SwitchLanguageAsync(DecompilerLanguage.Mixed), () => CanSwitchActiveLanguage(DecompilerLanguage.Mixed));
         ViewMetadataCommand = new AsyncRelayCommand(OpenMetadataForSelectionAsync, () => CurrentAssembly is not null);
         DecompileModuleCommand = new AsyncRelayCommand(() => OpenModuleForSelectionAsync(SelectedLanguage), () => CurrentAssembly is not null);
         AnalyzeSelectedCommand = new AsyncRelayCommand(AnalyzeSelectionAsync, () => AnalyzeTargetNode is not null || Analyzer.SelectedItem is not null || Search.SelectedItem is not null);
@@ -418,6 +419,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public AsyncRelayCommand ViewILCommand { get; }
     public AsyncRelayCommand ViewCSharpCommand { get; }
     public AsyncRelayCommand ViewVisualBasicCommand { get; }
+    public AsyncRelayCommand ViewMixedCommand { get; }
     public AsyncRelayCommand ViewMetadataCommand { get; }
     public AsyncRelayCommand DecompileModuleCommand { get; }
     public AsyncRelayCommand AnalyzeSelectedCommand { get; }
@@ -566,6 +568,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void LoadSettings()
     {
         var settings = _settingsService.Load();
+        CodeDocumentViewModel.SetFindSettingsPersistence((matchCase, wholeWord, useRegex, query, replaceText) =>
+        {
+            var current = _settingsService.Current;
+            current.FindMatchCase = matchCase;
+            current.FindWholeWord = wholeWord;
+            current.FindUseRegex = useRegex;
+            current.FindText = query;
+            current.ReplaceText = replaceText;
+        });
+        CodeDocumentViewModel.ConfigureSharedSearchState(settings.FindText, settings.ReplaceText, settings.FindMatchCase, settings.FindWholeWord, settings.FindUseRegex);
         settings.Changed -= OnAppSettingsChanged;
         settings.Changed += OnAppSettingsChanged;
         var themeKind = Enum.TryParse<ThemeKind>(settings.Theme, ignoreCase: true, out var parsed) ? parsed : ThemeKind.Dark;
@@ -581,6 +593,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         InitializeBookmarkState(settings);
         ApplySettings(settings);
         ApplyOwnedDecompilerSettings(settings);
+        try { Search.LoadFromSettings(settings); } catch { }
     }
 
     private void OnAppSettingsChanged(object? sender, EventArgs e)
@@ -691,7 +704,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 ScrollOffset = doc.ScrollOffset,
                 IsActive = ReferenceEquals(doc, ActiveDocument),
             };
-            if (doc.Node is null && doc.Kind is not (CodeDocumentKind.Metadata or CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic))
+            if (doc.Node is null && doc.Kind is not (CodeDocumentKind.Metadata or CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed))
                 continue;
             tabs.Add(tab);
         }
@@ -772,6 +785,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
             else if (string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.CSharp), StringComparison.Ordinal) ||
                      string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.IL), StringComparison.Ordinal) ||
+                     string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.Mixed), StringComparison.Ordinal) ||
                      string.Equals(tab.DocumentKind, nameof(CodeDocumentKind.VisualBasic), StringComparison.Ordinal))
             {
                 openedDoc = await OpenModuleAsync(assembly, language);
@@ -1817,7 +1831,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 ActivateDocument(reopened);
             }
         }
-        else if (doc.EntityToken == 0 && doc.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic)
+        else if (doc.EntityToken == 0 && doc.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed)
         {
             CloseDocumentInternal(doc, removeEmptyGroup: false);
             var opened = await OpenModuleAsync(doc.Assembly, language);
@@ -2516,6 +2530,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ViewILCommand.RaiseCanExecuteChanged();
         ViewCSharpCommand.RaiseCanExecuteChanged();
         ViewVisualBasicCommand.RaiseCanExecuteChanged();
+        ViewMixedCommand.RaiseCanExecuteChanged();
         ViewMetadataCommand.RaiseCanExecuteChanged();
         DecompileModuleCommand.RaiseCanExecuteChanged();
         AnalyzeSelectedCommand.RaiseCanExecuteChanged();

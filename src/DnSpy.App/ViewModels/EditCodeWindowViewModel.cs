@@ -178,6 +178,15 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     private string _summaryText = "0 error(s), 0 warning(s)";
     private string _caretText = "Ln 1, Col 1";
     private string _emptyStateText = "Compile to check for errors.";
+    private bool _isFindVisible;
+    private bool _isReplaceMode;
+    private bool _isIncrementalSearchActive;
+    private string _findQuery = "";
+    private string _replaceText = "";
+    private bool _findMatchCase;
+    private bool _findWholeWord;
+    private bool _findUseRegex;
+    private string _findStatus = "";
 
     public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false, int memberLineOffset = 0)
     {
@@ -395,6 +404,12 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     public bool ShowTabs => _main.CodeEditorShowTabs;
     public bool ShowEndOfLine => _main.CodeEditorShowEndOfLine;
     public bool EnableHyperlinks => _main.CodeEditorEnableHyperlinks;
+    public bool MouseWheelZoomEnabled => _main.CodeEditorMouseWheelZoom;
+    public bool ShowZoomControl => _main.CodeEditorShowZoomControl;
+    public bool LineSeparators => _main.CodeEditorLineSeparators;
+    public bool UseVirtualSpace => _main.CodeEditorUseVirtualSpace;
+    public int HorizontalScrollBarVisibility => _main.CodeEditorHorizontalScrollBarVisibility;
+    public int VerticalScrollBarVisibility => _main.CodeEditorVerticalScrollBarVisibility;
     public CSharpCompileOptions CompileOptions => CreateCompileOptionsWithReferences();
     public bool AutoCompileEnabled => _main.AutoCompileEnabled;
     public int AutoCompileDelayMilliseconds => _main.AutoCompileDelayMilliseconds;
@@ -498,6 +513,89 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     {
         get => _caretText;
         private set => SetProperty(ref _caretText, value ?? "");
+    }
+
+    // ---- Find / Replace / Incremental search (editor overlay) ----
+    public bool IsFindVisible
+    {
+        get => _isFindVisible;
+        set
+        {
+            if (SetProperty(ref _isFindVisible, value)) {
+                OnPropertyChanged(nameof(IsFindBarVisible));
+                OnPropertyChanged(nameof(IsReplaceRowVisible));
+            }
+        }
+    }
+
+    public bool IsReplaceMode
+    {
+        get => _isReplaceMode;
+        set
+        {
+            if (SetProperty(ref _isReplaceMode, value)) {
+                OnPropertyChanged(nameof(IsReplaceRowVisible));
+                OnPropertyChanged(nameof(CanReplace));
+            }
+        }
+    }
+
+    public bool IsIncrementalSearchActive
+    {
+        get => _isIncrementalSearchActive;
+        set
+        {
+            if (SetProperty(ref _isIncrementalSearchActive, value)) {
+                OnPropertyChanged(nameof(IsFindBarVisible));
+                OnPropertyChanged(nameof(IsReplaceRowVisible));
+            }
+        }
+    }
+
+    public bool IsFindBarVisible => IsFindVisible && !IsIncrementalSearchActive;
+    public bool IsReplaceRowVisible => IsFindBarVisible && IsReplaceMode;
+    public bool CanReplace => IsReplaceMode && !string.IsNullOrEmpty(FindQuery);
+
+    public string FindQuery
+    {
+        get => _findQuery;
+        set
+        {
+            if (SetProperty(ref _findQuery, value ?? "")) {
+                OnPropertyChanged(nameof(CanReplace));
+                OnPropertyChanged(nameof(FindStatus));
+            }
+        }
+    }
+
+    public string ReplaceText
+    {
+        get => _replaceText;
+        set => SetProperty(ref _replaceText, value ?? "");
+    }
+
+    public bool FindMatchCase
+    {
+        get => _findMatchCase;
+        set => SetProperty(ref _findMatchCase, value);
+    }
+
+    public bool FindWholeWord
+    {
+        get => _findWholeWord;
+        set => SetProperty(ref _findWholeWord, value);
+    }
+
+    public bool FindUseRegex
+    {
+        get => _findUseRegex;
+        set => SetProperty(ref _findUseRegex, value);
+    }
+
+    public string FindStatus
+    {
+        get => _findStatus;
+        set => SetProperty(ref _findStatus, value ?? "");
     }
 
     public string EmptyStateText
@@ -1470,6 +1568,18 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowEndOfLine));
         else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorEnableHyperlinks))
             OnPropertyChanged(nameof(EnableHyperlinks));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorMouseWheelZoom))
+            OnPropertyChanged(nameof(MouseWheelZoomEnabled));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorShowZoomControl))
+            OnPropertyChanged(nameof(ShowZoomControl));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorLineSeparators))
+            OnPropertyChanged(nameof(LineSeparators));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorUseVirtualSpace))
+            OnPropertyChanged(nameof(UseVirtualSpace));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorHorizontalScrollBarVisibility))
+            OnPropertyChanged(nameof(HorizontalScrollBarVisibility));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorVerticalScrollBarVisibility))
+            OnPropertyChanged(nameof(VerticalScrollBarVisibility));
         else if (e.PropertyName is nameof(MainWindowViewModel.AutoCompileEnabled) or nameof(MainWindowViewModel.AutoCompileDelayMilliseconds))
         {
             OnPropertyChanged(nameof(AutoCompileEnabled));

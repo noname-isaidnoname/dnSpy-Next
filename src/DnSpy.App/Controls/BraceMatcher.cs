@@ -50,6 +50,10 @@ public sealed class BraceMatcher
 			bool inString = false;
 			bool inChar = false;
 			int rawQuoteCount = 0;
+			bool inInterpolated = false;
+			bool interpolatedVerbatim = false;
+			bool inInterpolationHole = false;
+			int interpolationBraceDepth = 0;
 			for (int lineIndex = 0; lineIndex < lines.Count; lineIndex++) {
 				string line = lines[lineIndex] ?? string.Empty;
 				for (int i = 0; i < line.Length; i++) {
@@ -69,6 +73,71 @@ public sealed class BraceMatcher
 								i += count - 1;
 							}
 						}
+						continue;
+					}
+
+					if (inInterpolated && !inInterpolationHole) {
+						if (interpolatedVerbatim) {
+							if (c == '"') {
+								if (next == '"') {
+									i++;
+								}
+								else {
+									inInterpolated = false;
+									interpolatedVerbatim = false;
+								}
+								continue;
+							}
+						}
+						else {
+							if (c == '\\') {
+								i++;
+								continue;
+							}
+							if (c == '"') {
+								inInterpolated = false;
+								continue;
+							}
+						}
+						if (c == '{') {
+							if (next == '{') {
+								i++;
+								continue;
+							}
+							inInterpolationHole = true;
+							interpolationBraceDepth = 0;
+							continue;
+						}
+						if (c == '}' && next == '}') {
+							i++;
+							continue;
+						}
+						continue;
+					}
+
+					if (inInterpolationHole && !inBlockComment && !inString && !inChar && !inVerbatimString) {
+						if (c == '/' && next == '/')
+							break;
+						if (c == '/' && next == '*') {
+							inBlockComment = true;
+							i++;
+							continue;
+						}
+						if (c == '{') {
+							ProcessCharacter(c, lineIndex, i, stack, pairs);
+							interpolationBraceDepth++;
+							continue;
+						}
+						if (c == '}') {
+							if (interpolationBraceDepth == 0) {
+								inInterpolationHole = false;
+								continue;
+							}
+							interpolationBraceDepth--;
+							ProcessCharacter(c, lineIndex, i, stack, pairs);
+							continue;
+						}
+						ProcessCharacter(c, lineIndex, i, stack, pairs);
 						continue;
 					}
 
@@ -123,12 +192,16 @@ public sealed class BraceMatcher
 						continue;
 					}
 					if (c == '$' && next == '@' && i + 2 < line.Length && line[i + 2] == '"') {
-						inVerbatimString = true;
+						inInterpolated = true;
+						interpolatedVerbatim = true;
+						inInterpolationHole = false;
 						i += 2;
 						continue;
 					}
 					if (c == '@' && next == '$' && i + 2 < line.Length && line[i + 2] == '"') {
-						inVerbatimString = true;
+						inInterpolated = true;
+						interpolatedVerbatim = true;
+						inInterpolationHole = false;
 						i += 2;
 						continue;
 					}
@@ -141,7 +214,9 @@ public sealed class BraceMatcher
 								continue;
 							}
 						}
-						inString = true;
+						inInterpolated = true;
+						interpolatedVerbatim = false;
+						inInterpolationHole = false;
 						i++;
 						continue;
 					}
@@ -160,6 +235,41 @@ public sealed class BraceMatcher
 						continue;
 					}
 
+					ProcessCharacter(c, lineIndex, i, stack, pairs);
+				}
+			}
+		}
+		else if (language == CodeLanguage.VisualBasic) {
+			bool inString = false;
+			for (int lineIndex = 0; lineIndex < lines.Count; lineIndex++) {
+				string line = lines[lineIndex] ?? string.Empty;
+				for (int i = 0; i < line.Length; i++) {
+					char c = line[i];
+					if (inString) {
+						if (c == '"') {
+							if (i + 1 < line.Length && line[i + 1] == '"') {
+								i++;
+							}
+							else {
+								inString = false;
+							}
+						}
+						continue;
+					}
+					if (c == '"') {
+						inString = true;
+						continue;
+					}
+					if (c == (char)39) {
+						// VB comment to end of line (covers XML doc comments as well).
+						break;
+					}
+					if ((i == 0 || char.IsWhiteSpace(line[i - 1])) &&
+						i + 3 <= line.Length &&
+						string.Compare(line, i, "REM", 0, 3, StringComparison.OrdinalIgnoreCase) == 0 &&
+						(i + 3 == line.Length || char.IsWhiteSpace(line[i + 3]))) {
+						break;
+					}
 					ProcessCharacter(c, lineIndex, i, stack, pairs);
 				}
 			}
@@ -194,6 +304,15 @@ public sealed class BraceMatcher
 					if (c == '<' && i + 3 < line.Length && line[i + 1] == '!' && line[i + 2] == '-' && line[i + 3] == '-') {
 						inComment = true;
 						i += 3;
+						continue;
+					}
+					if (c == '<' && i + 1 < line.Length && line[i + 1] == '?') {
+						int endPi = line.IndexOf("?>", i + 2, StringComparison.Ordinal);
+						if (endPi >= 0) {
+							i = endPi + 1;
+							continue;
+						}
+						inComment = true;
 						continue;
 					}
 					if (c == '<' && i + 8 < line.Length &&

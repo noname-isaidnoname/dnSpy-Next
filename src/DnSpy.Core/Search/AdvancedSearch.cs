@@ -439,11 +439,24 @@ internal static class AdvancedSearchEngine
 				}
 			}
 
+			if (!ScanOwnerCustomAttributes(assembly, assembly.Assembly, AdvancedSearchResultKind.Assembly, 0,
+				assembly.Assembly?.FullName ?? assembly.DisplayName,
+				$"assembly in {assembly.FileName}", "custom attribute argument"))
+				return false;
+			if (!ScanOwnerCustomAttributes(assembly, module, AdvancedSearchResultKind.Module, 0,
+				module.Name?.String ?? assembly.FileName,
+				$"module in {assembly.Name}", "custom attribute argument"))
+				return false;
+
 			foreach (var type in module.GetTypes())
 			{
 				_ct.ThrowIfCancellationRequested();
 				if (!ShouldScanType(type, assembly))
 					continue;
+				var typeFullNameForCa = DisplayFormatter.FormatTypeDefFullName(type);
+				if (!ScanOwnerCustomAttributes(assembly, type, AdvancedSearchResultKind.Type, unchecked((int)type.MDToken.Raw),
+					typeFullNameForCa, $"type in {assembly.Name}", "custom attribute argument"))
+					return false;
 				if (_wantTypes && MatchesTypeTarget(type) && MatchesTypeQuery(type))
 				{
 					var fullName = DisplayFormatter.FormatTypeDefFullName(type);
@@ -735,7 +748,193 @@ internal static class AdvancedSearchEngine
 				}
 			}
 
+			// Custom attribute constructor/named arguments (recursively through arrays/boxed
+			// values) on types' members and parameters.
+			if (WantsCustomAttributeScan)
+			{
+				foreach (var field in type.Fields)
+				{
+					_ct.ThrowIfCancellationRequested();
+					if (!ScanOwnerCustomAttributes(assembly, field, AdvancedSearchResultKind.Field, unchecked((int)field.MDToken.Raw),
+						$"{typeShort}.{field.Name}", $"field in {typeFullName} — {assembly.Name}", "custom attribute argument"))
+						return false;
+				}
+				foreach (var property in type.Properties)
+				{
+					_ct.ThrowIfCancellationRequested();
+					if (!ScanOwnerCustomAttributes(assembly, property, AdvancedSearchResultKind.Property, unchecked((int)property.MDToken.Raw),
+						$"{typeShort}.{DisplayFormatter.FormatProperty(property)}", $"property in {typeFullName} — {assembly.Name}", "custom attribute argument"))
+						return false;
+				}
+				foreach (var evt in type.Events)
+				{
+					_ct.ThrowIfCancellationRequested();
+					if (!ScanOwnerCustomAttributes(assembly, evt, AdvancedSearchResultKind.Event, unchecked((int)evt.MDToken.Raw),
+						$"{typeShort}.{evt.Name}", $"event in {typeFullName} — {assembly.Name}", "custom attribute argument"))
+						return false;
+				}
+				foreach (var method in type.Methods)
+				{
+					_ct.ThrowIfCancellationRequested();
+					var methodDisplayCa = DisplayFormatter.FormatMethodSignature(method);
+					if (!ScanOwnerCustomAttributes(assembly, method, AdvancedSearchResultKind.Method, unchecked((int)method.MDToken.Raw),
+						$"{typeShort}.{methodDisplayCa}", $"method in {typeFullName} — {assembly.Name}", "custom attribute argument"))
+						return false;
+					foreach (var param in method.ParamDefs)
+					{
+						if (param.Sequence == 0)
+							continue;
+						_ct.ThrowIfCancellationRequested();
+						if (!ScanOwnerCustomAttributes(assembly, param, AdvancedSearchResultKind.Parameter, unchecked((int)method.MDToken.Raw),
+							$"{typeShort}.{methodDisplayCa} : {param.Name?.String}", $"parameter in {typeFullName}.{DisplayFormatter.FormatMethodName(method)} — {assembly.Name}", "custom attribute argument"))
+							return false;
+					}
+				}
+			}
+
 			return true;
+		}
+
+		private static string TruncateForDetail(string value)
+		{
+			if (string.IsNullOrEmpty(value))
+				return "";
+			return value.Length <= 80 ? value : value[..77] + "...";
+		}
+
+		private bool WantsCustomAttributeScan =>
+			_wantLiterals || _wantStrings || _target == SearchTargetKind.Any;
+
+		private bool ScanOwnerCustomAttributes(
+			LoadedAssembly assembly,
+			IHasCustomAttribute? owner,
+			AdvancedSearchResultKind ownerKind,
+			int token,
+			string title,
+			string subtitle,
+			string detailPrefix)
+		{
+			if (!WantsCustomAttributeScan || owner is null)
+				return true;
+			try
+			{
+				foreach (var attribute in owner.CustomAttributes)
+				{
+					_ct.ThrowIfCancellationRequested();
+					foreach (var argument in attribute.ConstructorArguments)
+					{
+						if (TryMatchCustomAttributeArgument(argument, out var matchedValue))
+						{
+							var kind = _target == SearchTargetKind.Literal ? AdvancedSearchResultKind.Literal
+								: _target == SearchTargetKind.Strings ? AdvancedSearchResultKind.String
+								: ownerKind;
+							var resultTitle = _target == SearchTargetKind.Literal || _target == SearchTargetKind.Strings
+								? (string.IsNullOrEmpty(matchedValue) ? title : matchedValue)
+								: title;
+							var detail = $"{detailPrefix} · {attribute.TypeFullName} · {TruncateForDetail(matchedValue)}";
+							if (!_add(new AdvancedSearchResult(assembly, kind, token, resultTitle,
+								subtitle + " (custom attribute)", detail, FindText: matchedValue)))
+								return false;
+							return true;
+						}
+					}
+					foreach (var named in attribute.NamedArguments)
+					{
+						_ct.ThrowIfCancellationRequested();
+						if (TryMatchCustomAttributeArgument(named.Argument, out var matchedValue))
+						{
+							var kind = _target == SearchTargetKind.Literal ? AdvancedSearchResultKind.Literal
+								: _target == SearchTargetKind.Strings ? AdvancedSearchResultKind.String
+								: ownerKind;
+							var resultTitle = _target == SearchTargetKind.Literal || _target == SearchTargetKind.Strings
+								? (string.IsNullOrEmpty(matchedValue) ? title : matchedValue)
+								: title;
+							var detail = $"{detailPrefix} · {attribute.TypeFullName}.{named.Name} · {TruncateForDetail(matchedValue)}";
+							if (!_add(new AdvancedSearchResult(assembly, kind, token, resultTitle,
+								subtitle + " (custom attribute)", detail, FindText: matchedValue)))
+								return false;
+							return true;
+						}
+					}
+				}
+			}
+			catch (OperationCanceledException)
+			{
+				throw;
+			}
+			catch
+			{
+				// Malformed custom attribute blobs are ignored.
+			}
+			return true;
+		}
+
+		private bool TryMatchCustomAttributeArgument(CAArgument argument, out string matchedValue)
+		{
+			matchedValue = "";
+			return TryMatchCustomAttributeValue(argument.Value, out matchedValue);
+		}
+
+		private bool TryMatchCustomAttributeValue(object? value, out string matchedValue)
+		{
+			matchedValue = "";
+			if (value is null)
+				return false;
+			switch (value)
+			{
+				case CAArgument nested:
+					return TryMatchCustomAttributeValue(nested.Value, out matchedValue);
+				case UTF8String utf8:
+					return MatchCustomAttributeText(utf8.String, out matchedValue);
+				case string str:
+					return MatchCustomAttributeText(str, out matchedValue);
+			}
+			if (value is System.Collections.IList list && value is not string)
+			{
+				foreach (var item in list)
+				{
+					if (TryMatchCustomAttributeValue(item, out matchedValue))
+						return true;
+				}
+				return false;
+			}
+			if (value is TypeSig typeSig)
+				return MatchCustomAttributeText(typeSig.FullName, out matchedValue);
+			if (value is ITypeDefOrRef typeRef)
+				return MatchCustomAttributeText(typeRef.FullName, out matchedValue);
+			return MatchCustomAttributeText(Convert.ToString(value, CultureInfo.InvariantCulture) ?? "", out matchedValue, value);
+		}
+
+		private bool MatchCustomAttributeText(string text, out string matchedValue, object? numericValue = null)
+		{
+			matchedValue = "";
+			if (text is null)
+				return false;
+			if (!_matcher.IsMatch(text) && !(numericValue is not null && NumericQueryMatches(_options.Query, numericValue)) &&
+				!_matcher.IsMatch($"0x{TryFormatHex(numericValue)}"))
+				return false;
+			matchedValue = text;
+			return true;
+
+			static string TryFormatHex(object? value)
+			{
+				try
+				{
+					switch (value)
+					{
+						case int i: return unchecked((uint)i).ToString("X", CultureInfo.InvariantCulture);
+						case uint u: return u.ToString("X", CultureInfo.InvariantCulture);
+						case long l: return l.ToString("X", CultureInfo.InvariantCulture);
+						case ulong ul: return ul.ToString("X", CultureInfo.InvariantCulture);
+						case short sh: return sh.ToString("X", CultureInfo.InvariantCulture);
+						case ushort ush: return ush.ToString("X", CultureInfo.InvariantCulture);
+						case byte b: return b.ToString("X", CultureInfo.InvariantCulture);
+						case sbyte sb: return sb.ToString("X", CultureInfo.InvariantCulture);
+						default: return "x";
+					}
+				}
+				catch { return "x"; }
+			}
 		}
 
 		private bool LiteralMatches(string text, Constant constant)

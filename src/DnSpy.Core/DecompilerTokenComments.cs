@@ -523,7 +523,7 @@ public static class DecompilerTokenComments
 		return i == 0 ? "" : line[..i];
 	}
 
-	private static string? FormatMemberComment(IMemberDef? member, string? label = null)
+	internal static string? FormatMemberComment(IMemberDef? member, string? label = null)
 	{
 		if (member is null)
 			return null;

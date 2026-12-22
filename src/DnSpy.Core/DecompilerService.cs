@@ -22,6 +22,8 @@ public enum DecompilerLanguage
     CSharp,
     IL,
     VisualBasic,
+    /// <summary>IL disassembly with decompiled C# method bodies interleaved as comments (fmr. IL with C#).</summary>
+    Mixed,
 }
 
 public sealed record DecompileResult(
@@ -36,6 +38,7 @@ public sealed record DecompileResult(
     {
         DecompilerLanguage.CSharp => "C#",
         DecompilerLanguage.VisualBasic => "VB",
+        DecompilerLanguage.Mixed => "IL with C#",
         _ => "IL",
     };
 
@@ -216,6 +219,7 @@ public sealed class DecompilerService
                 {
                     DecompilerLanguage.CSharp => DecompileCSharpToken(assembly, owningModule, token, cancellationToken),
                     DecompilerLanguage.VisualBasic => DecompileVisualBasicToken(assembly, owningModule, token, cancellationToken),
+                    DecompilerLanguage.Mixed => DecompileMixedToken(assembly, owningModule, token, cancellationToken),
                     _ => DecompileILToken(assembly, owningModule, token, cancellationToken),
                 };
                 var result = new DecompileResult(decompiled.Text, decompiled.Error, language, sw.Elapsed, decompiled.TokenLines);
@@ -329,20 +333,11 @@ public sealed class DecompilerService
             else if (language == DecompilerLanguage.VisualBasic)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var csharp = NormalizeLineEndings(RunCSharpDecompile(assembly, owningModule, decompiler => decompiler.DecompileWholeModuleAsSingleFile()));
-                if (Preferences.ShowTokenAndRvaComments)
-                    csharp = DecompilerTokenComments.InjectCSharp(csharp, owningModule).Text;
+                var tree = RunCSharpDecompileTree(assembly, owningModule, decompiler => decompiler.DecompileWholeModuleAsSingleFile());
                 cancellationToken.ThrowIfCancellationRequested();
-                var conversion = VisualBasicDecompiler.Convert(assembly, csharp, ReferenceAssemblyProvider?.Invoke(), cancellationToken, module: owningModule);
-                if (conversion.Success)
-                {
-                    text = NormalizeOutputText(conversion.Text!);
-                }
-                else
-                {
-                    error = conversion.Error ?? "unknown conversion error";
-                    text = BuildVisualBasicConversionFailure(csharp, error);
-                }
+                var native = PrintVisualBasicTree(assembly, owningModule, tree, includeTokenComments: Preferences.ShowTokenAndRvaComments,
+                    wrapFallbackMembers: false, cancellationToken);
+                text = NormalizeOutputText(native);
             }
             else
             {
@@ -359,9 +354,18 @@ public sealed class DecompilerService
                         extraComments: xmlDocs).Text;
                 }
                 text = ApplyILPostProcessing(text, Preferences);
+                if (language == DecompilerLanguage.Mixed)
+                    text = InjectMixedMethodBodies(assembly, owningModule, text, null, cancellationToken);
                 text = NormalizeOutputText(text);
             }
-            var result = new DecompileResult(text, error, language, sw.Elapsed);
+            IReadOnlyDictionary<int, int>? assemblyTokenLines = null;
+            if (language == DecompilerLanguage.VisualBasic && error is null && Preferences.ShowTokenAndRvaComments)
+            {
+                var parsed = VisualBasicDecompiler.ParseTokenLines(text);
+                if (parsed.Count > 0)
+                    assemblyTokenLines = AddAccessorTokenLines(owningModule, parsed);
+            }
+            var result = new DecompileResult(text, error, language, sw.Elapsed, assemblyTokenLines);
             if (cacheKey is not null && error is null)
             {
                 if (DecompileCache.Count >= DecompileCacheLimit)
@@ -494,11 +498,22 @@ public sealed class DecompilerService
 
     private string RunCSharpDecompile(LoadedAssembly assembly, ModuleDef module, Func<CSharpDecompiler, ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree> decompile)
     {
+        var settings = CreateSettings();
+        var tree = RunCSharpDecompileTree(assembly, module, decompile, settings);
+        return DecompilerAstPostProcessor.Render(tree, Preferences, settings);
+    }
+
+    private ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree RunCSharpDecompileTree(
+        LoadedAssembly assembly,
+        ModuleDef module,
+        Func<CSharpDecompiler, ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree> decompile,
+        DecompilerSettings? settingsOverride = null)
+    {
         // When the in-memory dnlib module has edits, decompile a serialized snapshot of it so
         // renames are reflected immediately, without forcing the user to save first.
         var bytes = assembly.GetInMemoryModuleBytes(module);
         var modulePath = assembly.GetModulePath(module);
-        var settings = CreateSettings();
+        var settings = settingsOverride ?? CreateSettings();
         ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree tree;
         if (bytes is null)
         {
@@ -512,7 +527,7 @@ public sealed class DecompilerService
             tree = decompile(editedDecompiler);
         }
         DecompilerAstPostProcessor.Apply(tree, Preferences, settings);
-        return DecompilerAstPostProcessor.Render(tree, Preferences, settings);
+        return tree;
     }
 
     private static PEFile CreatePEImage(LoadedAssembly assembly) => CreatePEImage(assembly, assembly.Module);
@@ -545,34 +560,222 @@ public sealed class DecompilerService
         return new DecompiledTokenText(NormalizeOutputText(text), tokenLines);
     }
 
+    private DecompiledTokenText DecompileMixedToken(LoadedAssembly assembly, ModuleDef module, int token, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var il = DecompileILToken(assembly, module, token, cancellationToken);
+        var table = MDToken.ToTable(token);
+        IEnumerable<MethodDef>? methods = null;
+        try
+        {
+            var rid = token & 0x00FFFFFF;
+            switch (table)
+            {
+                case Table.Method:
+                    var resolvedMethod = module.ResolveToken(token) as MethodDef;
+                    methods = resolvedMethod is not null ? new[] { resolvedMethod } : null;
+                    break;
+                case Table.TypeDef:
+                    var type = module.ResolveToken(token) as TypeDef;
+                    methods = type?.Methods.ToList();
+                    break;
+                case Table.Assembly:
+                case Table.Module:
+                    methods = module.GetTypes().SelectMany(t => t.Methods).ToList();
+                    break;
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            methods = null;
+        }
+        var text = methods is null
+            ? il.Text
+            : InjectMixedMethodBodies(assembly, module, il.Text, methods.ToList(), cancellationToken);
+        return new DecompiledTokenText(NormalizeOutputText(text), il.TokenLines, il.Error);
+    }
+
+    /// <summary>
+    /// Inserts decompiled C# method bodies as comment blocks before each IL <c>.method</c>
+    /// declaration (the practical equivalent of dnSpy's IL-with-C# method body disassembler).
+    /// </summary>
+    private string InjectMixedMethodBodies(
+        LoadedAssembly assembly,
+        ModuleDef module,
+        string ilText,
+        IReadOnlyList<MethodDef>? methods,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(ilText) || !ilText.Contains(".method", StringComparison.Ordinal))
+            return ilText;
+        var candidates = methods ?? module.GetTypes().SelectMany(t => t.Methods).ToList();
+        var byName = new Dictionary<string, Queue<MethodDef>>(StringComparer.Ordinal);
+        foreach (var method in candidates)
+        {
+            var name = method.Name?.String ?? "";
+            if (!byName.TryGetValue(name, out var queue))
+                byName[name] = queue = new Queue<MethodDef>();
+            queue.Enqueue(method);
+        }
+        var lines = ilText.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+        var output = new List<string>(lines.Length + 64);
+        var used = new HashSet<MethodDef>();
+        foreach (var line in lines)
+        {
+            var trimmed = line.TrimStart();
+            if (trimmed.StartsWith(".method", StringComparison.Ordinal))
+            {
+                var method = PickMixedMethod(line, candidates, byName, used);
+                if (method is not null)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var csharp = TryDecompileMethodBodyForMixed(assembly, module, method, cancellationToken);
+                    if (!string.IsNullOrWhiteSpace(csharp))
+                    {
+                        output.Add("// C#:");
+                        foreach (var csharpLine in csharp.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+                        {
+                            var trimmedCs = csharpLine.TrimEnd();
+                            if (trimmedCs.Length == 0)
+                                output.Add("//");
+                            else
+                                output.Add("// " + trimmedCs);
+                        }
+                        output.Add("//");
+                    }
+                }
+            }
+            output.Add(line);
+        }
+        return string.Join('\n', output);
+    }
+
+    private static MethodDef? PickMixedMethod(
+        string ilMethodLine,
+        IReadOnlyList<MethodDef> candidates,
+        Dictionary<string, Queue<MethodDef>> byName,
+        HashSet<MethodDef> used)
+    {
+        // Try to derive the method name from ".method ... Name(" (also handles constructors).
+        var openParen = ilMethodLine.IndexOf('(');
+        var head = openParen > 0 ? ilMethodLine[..openParen] : ilMethodLine;
+        var tokens = head.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        for (int i = tokens.Length - 1; i >= 0; i--)
+        {
+            var token = tokens[i].Trim();
+            if (token.Length == 0 || token.StartsWith(".", StringComparison.Ordinal))
+                continue;
+            if (token is "instance" or "static" or "public" or "private" or "protected" or "internal" or "virtual" or "abstract" or "final" or "hidebysig" or "specialname" or "rtspecialname" or "cil" or "managed" or "newsact" or "strict" or "noinline" or "aggressiveinlining" or "dllimport" or "runtime")
+                continue;
+            // Method name may be quoted or include generic arity.
+            var name = token.Trim('\'');
+            if (byName.TryGetValue(name, out var queue))
+            {
+                while (queue.Count > 0)
+                {
+                    var method = queue.Dequeue();
+                    if (used.Add(method))
+                        return method;
+                }
+            }
+            if (name.EndsWith("::.ctor", StringComparison.Ordinal) || name == ".ctor")
+            {
+                var ctor = candidates.FirstOrDefault(m => m.Name?.String == ".ctor" && used.Add(m));
+                if (ctor is not null)
+                    return ctor;
+            }
+            break;
+        }
+        // Fallback: next unused method in metadata order.
+        foreach (var candidate in candidates)
+        {
+            if (used.Add(candidate))
+                return candidate;
+        }
+        return null;
+    }
+
+    private string? TryDecompileMethodBodyForMixed(LoadedAssembly assembly, ModuleDef module, MethodDef method, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (method is null || !method.HasBody || method.MDToken.Raw == 0)
+                return null;
+            cancellationToken.ThrowIfCancellationRequested();
+            var handle = MetadataTokens.EntityHandle(unchecked((int)method.MDToken.Raw));
+            var text = RunCSharpDecompile(assembly, module, decompiler => decompiler.Decompile(handle));
+            cancellationToken.ThrowIfCancellationRequested();
+            return text;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     private DecompiledTokenText DecompileVisualBasicToken(LoadedAssembly assembly, ModuleDef module, int token, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var csharp = DecompileCSharpToken(assembly, module, token, cancellationToken);
-        cancellationToken.ThrowIfCancellationRequested();
         var table = MDToken.ToTable(token);
         var isMemberToken = table is Table.Method or Table.Field or Table.Property or Table.Event;
-        var conversion = VisualBasicDecompiler.Convert(
-            assembly,
-            csharp.Text,
-            ReferenceAssemblyProvider?.Invoke(),
-            cancellationToken,
-            wrapTopLevelMember: isMemberToken,
-            module: module);
-        if (!conversion.Success)
+        try
         {
-            var error = conversion.Error ?? "unknown conversion error";
-            return new DecompiledTokenText(BuildVisualBasicConversionFailure(csharp.Text, error), null, error);
+            var handle = MetadataTokens.EntityHandle(token);
+            var tree = RunCSharpDecompileTree(assembly, module, decompiler => decompiler.Decompile(handle));
+            cancellationToken.ThrowIfCancellationRequested();
+            var text = NormalizeOutputText(PrintVisualBasicTree(assembly, module, tree, Preferences.ShowTokenAndRvaComments,
+                wrapFallbackMembers: isMemberToken, cancellationToken));
+            IReadOnlyDictionary<int, int>? tokenLines = null;
+            if (Preferences.ShowTokenAndRvaComments)
+            {
+                var parsed = VisualBasicDecompiler.ParseTokenLines(text);
+                if (parsed.Count > 0)
+                    tokenLines = AddAccessorTokenLines(module, parsed);
+            }
+            return new DecompiledTokenText(text, tokenLines);
         }
-        var text = NormalizeOutputText(conversion.Text!);
-        IReadOnlyDictionary<int, int>? tokenLines = null;
-        if (Preferences.ShowTokenAndRvaComments)
+        catch (VisualBasicPrinterUnsupportedException ex)
         {
-            var parsed = VisualBasicDecompiler.ParseTokenLines(text);
-            if (parsed.Count > 0 || csharp.TokenLines is not null)
-                tokenLines = AddAccessorTokenLines(module, parsed);
+            // Member-level fallback is handled inside the printer; reaching here means a root
+            // construct could not be printed natively. Do not replace the whole document with a
+            // text-converter result.
+            var error = ex.Message;
+            return new DecompiledTokenText($"' VB decompilation failed: {error}", null, error);
         }
-        return new DecompiledTokenText(text, tokenLines);
+    }
+
+    private string PrintVisualBasicTree(
+        LoadedAssembly assembly,
+        ModuleDef module,
+        ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree tree,
+        bool includeTokenComments,
+        bool wrapFallbackMembers,
+        CancellationToken cancellationToken)
+    {
+        var references = ReferenceAssemblyProvider?.Invoke();
+        var result = VisualBasicAstPrinter.Print(
+            tree,
+            module,
+            includeTokenComments,
+            member =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var csharp = member.ToString();
+                var conversion = VisualBasicDecompiler.Convert(
+                    assembly,
+                    csharp,
+                    references,
+                    cancellationToken,
+                    wrapTopLevelMember: true,
+                    module: module);
+                return conversion.Success ? conversion.Text : null;
+            },
+            cancellationToken);
+        return result.Text;
     }
 
     private static string BuildVisualBasicConversionFailure(string csharpText, string error)

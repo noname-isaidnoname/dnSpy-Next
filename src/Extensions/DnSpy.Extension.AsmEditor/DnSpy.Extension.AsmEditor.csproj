@@ -11,6 +11,9 @@
   <ItemGroup>
     <PackageReference Include="runtime.linux-x64.Microsoft.NETCore.ILAsm" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.Workspaces" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(NuGetPackageRoot)runtime.linux-x64.microsoft.netcore.ilasm/11.0.1/runtimes/linux-x64/native/ilasm"

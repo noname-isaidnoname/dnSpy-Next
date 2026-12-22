@@ -32,6 +32,28 @@ public enum CodeTokenKind
 	Parameter,
 	PropertyName,
 	InterfaceName,
+	// Semantic classification kinds (produced by Roslyn semantic classification or
+	// decompiler-emitted classification; lexical highlighting remains the fallback).
+	StaticField,
+	InstanceField,
+	StaticMethod,
+	InstanceMethod,
+	ExtensionMethod,
+	StaticProperty,
+	InstanceProperty,
+	StaticEvent,
+	InstanceEvent,
+	EnumField,
+	Literal,
+	Constant,
+	Delegate,
+	ValueType,
+	EnumType,
+	StaticType,
+	SealedType,
+	TypeParameter,
+	Assembly,
+	Module,
 }
 
 /// <summary>A token span. Offsets are relative to the line that owns the span.</summary>

@@ -115,7 +115,17 @@
                            BraceMatchingEnabled="{Binding $parent[Window].DataContext.TextViewerBraceMatching}"
                            TabSize="{Binding $parent[Window].DataContext.TextViewerTabSize}"
                            ZoomLevel="{Binding $parent[Window].DataContext.TextViewerZoom, Mode=TwoWay}"
-                           MouseWheelZoomEnabled="{Binding $parent[Window].DataContext.TextViewerMouseWheelZoom}">
+                           MouseWheelZoomEnabled="{Binding $parent[Window].DataContext.TextViewerMouseWheelZoom}"
+                           LineSeparators="{Binding $parent[Window].DataContext.TextViewerLineSeparators}"
+                           BlockStructureLineKind="{Binding $parent[Window].DataContext.TextViewerBlockStructureLineKind}"
+                           SelectionMargin="{Binding $parent[Window].DataContext.TextViewerSelectionMargin}"
+                           GlyphMargin="{Binding $parent[Window].DataContext.TextViewerGlyphMargin}"
+                           MinimumLineSpacing="{Binding $parent[Window].DataContext.TextViewerMinimumLineSpacing}"
+                           HorizontalScrollBarVisibility="{Binding $parent[Window].DataContext.TextViewerHorizontalScrollBarVisibility}"
+                           VerticalScrollBarVisibility="{Binding $parent[Window].DataContext.TextViewerVerticalScrollBarVisibility}"
+                           WordWrapVisualGlyphs="{Binding $parent[Window].DataContext.TextViewerWordWrapVisualGlyphs}"
+                           DisplayUrlsAsHyperlinks="{Binding $parent[Window].DataContext.TextViewerDisplayUrlsAsHyperlinks}"
+                           SemanticTokens="{Binding SemanticTokens}">
             <controls:CodeView.ContextMenu>
                 <ContextMenu>
                     <MenuItem x:Name="BamlDisassembleItem" Header="Disassemble BAML" IsVisible="False" Click="BamlDisassemble_Click" />
@@ -320,6 +330,7 @@
                           Width="82" MinHeight="22" Padding="6,1" FontSize="11.5"
                           HorizontalAlignment="Left" VerticalAlignment="Center"
                           IsEditable="True"
+                          IsVisible="{Binding $parent[Window].DataContext.TextViewerShowZoomControl}"
                           ToolTip.Tip="Zoom (Ctrl+mouse wheel; Ctrl+0 resets)" />
                 <TextBlock Grid.Column="2" Text="{Binding DisplayLanguage}" VerticalAlignment="Center"
                            FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />

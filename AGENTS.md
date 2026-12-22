@@ -964,6 +964,35 @@ instead.
   carries the explorer node module through dialogs. `LoadedAssembly.ReplaceEditedModule` reloads
   every module object, and `ActiveModule` resolves a stale `TargetModule` by module name.
 
+### 40. Completion MRU resets across closed editor sessions (12/22/2026 05:40 PM)
+* `EditableCodeView` shares completion MRU across concurrently attached editors and clears the
+  list when the first editor attaches after the attached-view count reached zero. A permanent
+  process-wide MRU leaks accepted names between headless tests, and existing tests expect index 0
+  on the first open of a fresh editor. Headless tests that check sharing keep both editors open
+  at once; `RefreshSemanticTokens` runs semantic classification on a worker with a generation
+  check so Roslyn setup does not starve explorer/search UI tests under parallel shards.
+* First VisualBasic decompilation through ICSharpCode.CodeConverter costs several seconds of cold
+  Roslyn/MEF setup and can exceed a 10-second test wait under shard load; `VisualBasicAppTests`
+  waits up to 30 seconds.
+
+### 41. Roslyn completion simple items use the typed prefix span (12/22/2026 05:40 PM)
+* Roslyn `CompletionItem.Span` can point outside the typed prefix (including an empty-prefix
+  position in the middle of the file). Simple Roslyn completion items map to
+  `CompletionPrefix.Start/Length` and `DisplayText`; only complex edits read
+  `CompletionService.GetChangeAsync`. Add-using complex edits are skipped so the manual provider
+  keeps the empty-prefix `ReplaceStart == caret` invariant.
+
+### 42. Native VB AST printer boundaries (12/22/2026 06:55 PM)
+* `DecompilerService` decompiles a VB token/module to the C# syntax tree once and prints VB directly
+  through `VisualBasicAstPrinter`; `VisualBasicDecompiler`/CodeConverter is only a per-member
+  fallback when the printer throws `VisualBasicPrinterUnsupportedException`. Do not reintroduce a
+  whole-document text-conversion fallback.
+* ICSharpCode.Decompiler 11.x AST declaration symbols expose metadata tokens through
+  `IEntity.MetadataToken`; `VisualBasicAstPrinter` maps those to dnlib `IMemberDef` for
+  `' Token:` comments. VB attributes must immediately precede the declaration, so emit token
+  comments before attribute blocks. VB generic constraints are inline in `(Of T As {Class, New})`,
+  not a `Where` clause, and a typed `Catch` with no variable needs a synthesized variable name.
+
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change
   touched: `git status` before staging, because other agents leave WIP in this tree.

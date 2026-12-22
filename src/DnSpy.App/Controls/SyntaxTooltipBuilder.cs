@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using DnSpy.App.Services;
 using DnSpy.Core.Text;
+using DnSpy.Extensions;
 
 namespace DnSpy.App.Controls;
 
@@ -33,6 +34,65 @@ internal static class SyntaxTooltipBuilder
 		AppendHighlightedLines(inlines, text ?? string.Empty, palette, highlightStart, highlightLength);
 		block.Inlines = inlines;
 		return block;
+	}
+
+	/// <summary>
+	/// Renders Roslyn-style tagged text parts with syntax classification taken from the tag names
+	/// (Keyword, Method, Class, String, Comment, ...). Literal punctuation/whitespace keeps the plain
+	/// color.
+	/// </summary>
+	public static TextBlock CreateTaggedText(IReadOnlyList<CSharpTaggedText> parts, ThemePalette palette, double fontSize = 12.5, bool wrap = true)
+	{
+		var block = new TextBlock
+		{
+			FontSize = fontSize,
+			TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap,
+			Foreground = new ImmutableSolidColorBrush(palette.SyntaxPlain),
+		};
+		var inlines = new InlineCollection();
+		foreach (var part in parts)
+		{
+			if (string.IsNullOrEmpty(part.Text))
+				continue;
+			var color = ColorForTag(part.Tag, palette);
+			var segments = part.Text.Replace("\r\n", "\n").Split('\n');
+			for (int i = 0; i < segments.Length; i++)
+			{
+				if (i > 0)
+					inlines.Add(new LineBreak());
+				if (segments[i].Length > 0)
+					inlines.Add(new Run(segments[i]) { Foreground = new ImmutableSolidColorBrush(color) });
+			}
+		}
+		block.Inlines = inlines;
+		return block;
+	}
+
+	private static Color ColorForTag(string? tag, ThemePalette palette)
+	{
+		if (string.IsNullOrEmpty(tag))
+			return palette.SyntaxPlain;
+		var t = tag.ToLowerInvariant();
+		if (t.Contains("keyword")) return palette.SyntaxKeyword;
+		if (t.Contains("namespace")) return palette.SyntaxNamespace;
+		if (t.Contains("extensionmethod")) return palette.SyntaxExtensionMethod;
+		if (t.Contains("method")) return t.Contains("static") ? palette.SyntaxStaticMethod : palette.SyntaxMethodName;
+		if (t.Contains("property")) return t.Contains("static") ? palette.SyntaxStaticProperty : palette.SyntaxInstanceProperty;
+		if (t.Contains("event")) return t.Contains("static") ? palette.SyntaxStaticEvent : palette.SyntaxInstanceEvent;
+		if (t.Contains("field")) return t.Contains("enum") ? palette.SyntaxEnumField : t.Contains("static") ? palette.SyntaxStaticField : palette.SyntaxInstanceField;
+		if (t.Contains("local") || t.Contains("parameter")) return palette.SyntaxLocal;
+		if (t.Contains("string") || t.Contains("character")) return palette.SyntaxString;
+		if (t.Contains("number") || t.Contains("numeric")) return palette.SyntaxNumber;
+		if (t.Contains("comment") || t.Contains("documentation")) return palette.SyntaxComment;
+		if (t.Contains("interface")) return palette.SyntaxInterface;
+		if (t.Contains("enum")) return palette.SyntaxEnum;
+		if (t.Contains("struct") || t.Contains("valuetype")) return palette.SyntaxValueType;
+		if (t.Contains("delegate")) return palette.SyntaxDelegate;
+		if (t.Contains("class") || t.Contains("type")) return palette.SyntaxTypeName;
+		if (t.Contains("operator")) return palette.SyntaxOperator;
+		if (t.Contains("punctuation")) return palette.SyntaxPunctuation;
+		if (t.Contains("preprocessor")) return palette.SyntaxPreprocessor;
+		return palette.SyntaxPlain;
 	}
 
 	public static TextBlock CreateDocumentationText(string text, ThemePalette palette, double fontSize = 11.5, bool wrap = true)
