@@ -263,7 +263,8 @@ internal static class AssemblyTreeBuilder
 
     private static AssemblyTreeNode? FindTypeNode(AssemblyTreeNode root, LoadedAssembly assembly, TypeDef type)
     {
-        var moduleNode = root.GetChildren().FirstOrDefault(c => c.Category == AssemblyNodeCategory.Module);
+        var moduleNode = root.GetChildren().FirstOrDefault(c => c.Category == AssemblyNodeCategory.Module && ReferenceEquals(c.MetadataObject, type.Module))
+            ?? root.GetChildren().FirstOrDefault(c => c.Category == AssemblyNodeCategory.Module);
         if (moduleNode is null)
             return null;
         var declaring = type.DeclaringType;
@@ -351,28 +352,38 @@ internal static class AssemblyTreeBuilder
 
     private static IReadOnlyList<AssemblyTreeNode> BuildAssemblyChildren(LoadedAssembly assembly, AssemblyTreeOptions options)
     {
-        var module = assembly.Module;
-        var moduleDisplay = string.IsNullOrWhiteSpace(module.Name?.String) ? assembly.FileName : module.Name!.String;
-        var moduleNode = new AssemblyTreeNode(
-            AssemblyNodeKind.Folder,
-            moduleDisplay,
-            moduleDisplay,
-            assembly,
-            fullName: $"module:{moduleDisplay}",
-            detail: BuildModuleDetail(assembly),
-            iconHint: assembly.IsExe ? "AssemblyExe" : "ModuleFile",
-            metadataObject: module,
-            childrenFactory: () => BuildModuleChildren(assembly, options),
-            hasChildren: true,
-            category: AssemblyNodeCategory.Module);
-        return new[] { moduleNode };
+        var nodes = new List<AssemblyTreeNode>();
+        for (var i = 0; i < assembly.Modules.Count; i++)
+        {
+            var module = assembly.Modules[i];
+            var moduleDisplay = string.IsNullOrWhiteSpace(module.Name?.String)
+                ? (i == 0 ? assembly.FileName : Path.GetFileName(assembly.GetModulePath(module)))
+                : module.Name!.String;
+            var moduleNode = new AssemblyTreeNode(
+                AssemblyNodeKind.Folder,
+                moduleDisplay,
+                moduleDisplay,
+                assembly,
+                fullName: $"module:{moduleDisplay}",
+                detail: BuildModuleDetail(assembly, module),
+                iconHint: assembly.IsExe && ReferenceEquals(module, assembly.Module) ? "AssemblyExe" : "ModuleFile",
+                metadataObject: module,
+                childrenFactory: () => BuildModuleChildren(assembly, options, module),
+                hasChildren: true,
+                category: AssemblyNodeCategory.Module);
+            nodes.Add(moduleNode);
+        }
+        return nodes;
     }
 
-    private static string BuildModuleDetail(LoadedAssembly assembly)
+    private static string BuildModuleDetail(LoadedAssembly assembly, ModuleDef module)
     {
         try
         {
-            return $"{assembly.FileName}\n{assembly.FullAssemblyName}\nRuntime: {assembly.RuntimeVersion}\nArchitecture: {assembly.Architecture}";
+            var fileName = Path.GetFileName(assembly.GetModulePath(module));
+            var runtime = (module as ModuleDefMD)?.Metadata?.VersionString ?? module.RuntimeVersion;
+            var arch = module.Machine.ToString();
+            return $"{fileName}\n{assembly.FullAssemblyName}\nRuntime: {runtime}\nArchitecture: {arch}";
         }
         catch
         {
@@ -380,24 +391,24 @@ internal static class AssemblyTreeBuilder
         }
     }
 
-    private static IReadOnlyList<AssemblyTreeNode> BuildModuleChildren(LoadedAssembly assembly, AssemblyTreeOptions options)
+    private static IReadOnlyList<AssemblyTreeNode> BuildModuleChildren(LoadedAssembly assembly, AssemblyTreeOptions options, ModuleDef? moduleOverride = null)
     {
-        var module = assembly.Module;
+        var module = moduleOverride ?? assembly.Module;
         var result = new List<AssemblyTreeNode>
         {
-            PeTreeBuilder.BuildPeNode(assembly),
+            PeTreeBuilder.BuildPeNode(assembly, module),
         };
 
         // Type References (TypeRefs + exported types grouped by scope assembly/module).
-        var typeReferences = BuildTypeReferencesFolder(assembly);
+        var typeReferences = BuildTypeReferencesFolder(assembly, module);
         result.Add(typeReferences);
 
         // References (assembly refs + module refs).
-        result.Add(BuildReferencesFolder(assembly));
+        result.Add(BuildReferencesFolder(assembly, module));
 
         // Resources (module resources for the assembly).
         if (module.Resources.Count > 0)
-            result.Add(BuildResourcesFolder(assembly));
+            result.Add(BuildResourcesFolder(assembly, module));
 
         // Namespaces -> types.
         var topLevelTypes = module.Types
@@ -447,9 +458,10 @@ internal static class AssemblyTreeBuilder
         return !options.HideCompilerGenerated;
     }
 
-    private static AssemblyTreeNode BuildResourcesFolder(LoadedAssembly assembly)
+    private static AssemblyTreeNode BuildResourcesFolder(LoadedAssembly assembly, ModuleDef? module = null)
     {
-        var resources = assembly.Module.Resources.OrderBy(r => r.Name?.String, StringComparer.OrdinalIgnoreCase).ToList();
+        module ??= assembly.Module;
+        var resources = module.Resources.OrderBy(r => r.Name?.String, StringComparer.OrdinalIgnoreCase).ToList();
         return new AssemblyTreeNode(
             AssemblyNodeKind.Folder,
             "Resources",
@@ -471,9 +483,9 @@ internal static class AssemblyTreeBuilder
             hasChildren: resources.Count > 0);
     }
 
-    private static AssemblyTreeNode BuildReferencesFolder(LoadedAssembly assembly)
+    private static AssemblyTreeNode BuildReferencesFolder(LoadedAssembly assembly, ModuleDef? module = null)
     {
-        var module = assembly.Module;
+        module ??= assembly.Module;
         var references = module.GetAssemblyRefs()
             .OrderBy(r => r.Name?.String, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -531,9 +543,9 @@ internal static class AssemblyTreeBuilder
             metadataObject: reference);
     }
 
-    private static AssemblyTreeNode BuildTypeReferencesFolder(LoadedAssembly assembly)
+    private static AssemblyTreeNode BuildTypeReferencesFolder(LoadedAssembly assembly, ModuleDef? module = null)
     {
-        var module = assembly.Module;
+        module ??= assembly.Module;
         var scopes = new List<(string ScopeName, List<(string FullName, IMDTokenProvider? TokenProvider, object Obj)> Items)>();
         var byScope = new Dictionary<string, List<(string FullName, IMDTokenProvider? TokenProvider, object Obj)>>(StringComparer.OrdinalIgnoreCase);
 

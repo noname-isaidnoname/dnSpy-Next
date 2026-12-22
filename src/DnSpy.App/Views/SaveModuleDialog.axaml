@@ -55,6 +55,22 @@
                         <CheckBox x:Name="CreateBackupCheck" IsChecked="{Binding CreateBackup, Mode=TwoWay}"
                                   Content="Create a .bak backup if the target file already exists" />
 
+                        <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                                BorderThickness="1" CornerRadius="3" Padding="8,6">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Win32 Resources" FontWeight="SemiBold" FontSize="12" />
+                                <TextBlock Text="{Binding Win32ResourcesSummary}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button x:Name="PickWin32ResourcesButton" Classes="secondary" Content="Pick from module…"
+                                            Command="{Binding PickWin32ResourcesCommand}" MinHeight="26" Padding="8,2" />
+                                    <Button x:Name="UseModuleWin32ResourcesButton" Classes="secondary" Content="Use Current Module"
+                                            Command="{Binding UseModuleWin32ResourcesCommand}" MinHeight="26" Padding="8,2" />
+                                    <Button x:Name="ClearWin32ResourcesButton" Classes="secondary" Content="Clear"
+                                            Command="{Binding ClearWin32ResourcesCommand}" MinHeight="26" Padding="8,2" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
                         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
                             <Image Source="avares://dnSpy/Assets/Icons/StatusWarning.16.16.png" Width="16" Height="16" VerticalAlignment="Center" />
                             <TextBlock Text="Run NGEN.exe if this assembly is installed in the GAC" VerticalAlignment="Center" TextWrapping="Wrap" />

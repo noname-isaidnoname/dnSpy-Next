@@ -63,6 +63,9 @@ public partial class MainWindow : Window
     /// <summary>The most recently opened Save Module dialog (used by automation and tests).</summary>
     public SaveModuleDialog? ActiveSaveModuleDialog { get; private set; }
 
+    /// <summary>The most recently opened Save Multi-Module dialog (used by automation and tests).</summary>
+    public SaveMultiModuleDialog? ActiveSaveMultiModuleDialog { get; private set; }
+
     /// <summary>The most recently opened interactive Debugger window (used by automation and tests).</summary>
     public DebuggerWindow? ActiveDebuggerWindow { get; private set; }
 
@@ -167,6 +170,7 @@ public partial class MainWindow : Window
             _vm.IlInstructionsDialogRequested -= OnIlInstructionsDialogRequested;
             _vm.ExportToProjectDialogRequested -= OnExportToProjectDialogRequested;
             _vm.SaveModuleDialogRequested -= OnSaveModuleDialogRequested;
+            _vm.SaveMultiModuleDialogRequested -= OnSaveMultiModuleDialogRequested;
             _vm.WindowsDialogRequested -= OnWindowsDialogRequested;
             _vm.AboutDialogRequested -= OnAboutDialogRequested;
             _vm.OpenRuntimeDialogRequested -= OnOpenRuntimeDialogRequested;
@@ -198,6 +202,7 @@ public partial class MainWindow : Window
             _vm.IlInstructionsDialogRequested += OnIlInstructionsDialogRequested;
             _vm.ExportToProjectDialogRequested += OnExportToProjectDialogRequested;
             _vm.SaveModuleDialogRequested += OnSaveModuleDialogRequested;
+            _vm.SaveMultiModuleDialogRequested += OnSaveMultiModuleDialogRequested;
             _vm.WindowsDialogRequested += OnWindowsDialogRequested;
             _vm.AboutDialogRequested += OnAboutDialogRequested;
             _vm.OpenRuntimeDialogRequested += OnOpenRuntimeDialogRequested;
@@ -331,7 +336,7 @@ public partial class MainWindow : Window
                 _vm.StatusMessage = "Finish or close the open IL Instructions dialog before editing another method.";
             return;
         }
-        var dialog = new IlInstructionsDialog(_vm, request.Assembly, request.MethodToken);
+        var dialog = new IlInstructionsDialog(_vm, request.Assembly, request.MethodToken, lineOffset: request.LineOffset);
         dialog.OnAppliedAsync = result => _vm.CompleteIlBodyEditAsync(request, result);
         ActiveIlInstructionsDialog = dialog;
         dialog.Closed += (_, _) =>
@@ -403,6 +408,26 @@ public partial class MainWindow : Window
         {
             if (ReferenceEquals(ActiveSaveModuleDialog, dialog))
                 ActiveSaveModuleDialog = null;
+        };
+        dialog.Show(this);
+    }
+
+    private void OnSaveMultiModuleDialogRequested(object? sender, MainWindowViewModel.SaveMultiModuleRequest request)
+    {
+        if (_vm is null || request.Assemblies.Count == 0)
+            return;
+        if (ActiveSaveMultiModuleDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new SaveMultiModuleDialog(request.Assemblies,
+            saveAsync: (asm, path, options) => _vm.SaveAssemblyWithOptionsAsync(asm, path, options));
+        ActiveSaveMultiModuleDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveSaveMultiModuleDialog, dialog))
+                ActiveSaveMultiModuleDialog = null;
         };
         dialog.Show(this);
     }
@@ -679,6 +704,7 @@ public partial class MainWindow : Window
                               existingVm.MemberToken == request.MemberToken &&
                               existingVm.SourceLineOffset == request.MemberLineOffset &&
                               existingVm.IsAddMembers == request.AddMembersOnly &&
+                              existingVm.IsEditAssembly == request.EditAssembly &&
                               existingVm.IsAddType == (request.NewTypeOptions is not null || request.IsAddType) &&
                               sameAddType;
             if (!sameTarget && !existingVm.IsModified)
@@ -694,9 +720,11 @@ public partial class MainWindow : Window
         }
         var window = request.NewTypeOptions is not null
             ? new EditCodeWindow(_vm, request.Assembly, request.NewTypeOptions)
-            : request.IsAddType
-                ? new EditCodeWindow(_vm, request.Assembly, request.Namespace, request.SuggestedName)
-                : new EditCodeWindow(_vm, request.Assembly, request.TypeToken, request.MemberToken, request.AddMembersOnly, request.MemberLineOffset);
+            : request.EditAssembly
+                ? new EditCodeWindow(_vm, request.Assembly, CompilationKind.EditAssembly)
+                : request.IsAddType
+                    ? new EditCodeWindow(_vm, request.Assembly, request.Namespace, request.SuggestedName)
+                    : new EditCodeWindow(_vm, request.Assembly, request.TypeToken, request.MemberToken, request.AddMembersOnly, request.MemberLineOffset);
         ActiveEditCodeWindow = window;
         window.Closed += (_, _) =>
         {
@@ -2102,7 +2130,17 @@ public partial class MainWindow : Window
             }
             menu.Items.Add(resourceMenu);
             AddCommand("Edit Assembly…", vm.EditAssemblyCommand);
+            AddCommand("Edit Assembly Attributes (C#)…", vm.EditAssemblyAttributesCodeCommand);
             AddCommand("Edit Module…", vm.EditModuleCommand);
+            AddCommand("Convert NetModule to Assembly", vm.ConvertNetModuleToAssemblyCommand);
+            AddCommand("Convert Assembly to NetModule", vm.ConvertAssemblyToNetModuleCommand);
+            AddCommand("Merge with Assembly…", vm.MergeWithAssemblyCommand);
+            if (vm.AddNewNetModuleToAssemblyCommand.CanExecute(null))
+                AddCommand("Add New NetModule to Assembly…", vm.AddNewNetModuleToAssemblyCommand);
+            if (vm.AddExistingNetModuleToAssemblyCommand.CanExecute(null))
+                AddCommand("Add Existing NetModule to Assembly…", vm.AddExistingNetModuleToAssemblyCommand);
+            if (vm.RemoveNetModuleFromAssemblyCommand.CanExecute(null))
+                AddCommand("Remove NetModule", vm.RemoveNetModuleFromAssemblyCommand);
             AddCommand("Load Dependencies", vm.LoadDependenciesCommand);
             AddCommand("Load Dependencies Recursively", vm.LoadDependenciesRecursiveCommand);
             Add("Remove Assembly", () => vm.CloseAssembly(assembly), true);

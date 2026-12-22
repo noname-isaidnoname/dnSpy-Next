@@ -53,6 +53,14 @@ public sealed class ParameterRowViewModel : ObservableObject
 	private bool _isOptional;
 	private bool _hasDefault;
 	private string _defaultValue = "";
+	private string _sequenceText = "";
+	private bool _isRetval;
+	private bool _isLcid;
+	private bool _hasFieldMarshal;
+	private string _marshalNativeTypeText = "";
+	private ParamAttributes _extraAttributes;
+	/// <summary>Original marshal native type text loaded from metadata (used to preserve complex descriptors).</summary>
+	public string? OriginalMarshalText { get; set; }
 
 	public string Name { get => _name; set => SetProperty(ref _name, value ?? ""); }
 	public string Type { get => _type; set => SetProperty(ref _type, value ?? ""); }
@@ -61,24 +69,45 @@ public sealed class ParameterRowViewModel : ObservableObject
 	public bool IsOptional { get => _isOptional; set => SetProperty(ref _isOptional, value); }
 	public bool HasDefault { get => _hasDefault; set => SetProperty(ref _hasDefault, value); }
 	public string DefaultValue { get => _defaultValue; set => SetProperty(ref _defaultValue, value ?? ""); }
+	public string SequenceText { get => _sequenceText; set => SetProperty(ref _sequenceText, value ?? ""); }
+	public bool IsRetval { get => _isRetval; set => SetProperty(ref _isRetval, value); }
+	public bool IsLcid { get => _isLcid; set => SetProperty(ref _isLcid, value); }
+	public bool HasFieldMarshal { get => _hasFieldMarshal; set => SetProperty(ref _hasFieldMarshal, value); }
+	public string MarshalNativeTypeText { get => _marshalNativeTypeText; set => SetProperty(ref _marshalNativeTypeText, value ?? ""); }
+	public ObservableCollection<CustomAttributeRowViewModel> CustomAttributes { get; } = new();
+
+	public ushort? Sequence
+	{
+		get => ushort.TryParse((SequenceText ?? "").Trim(), out var value) ? value : null;
+		set => SequenceText = value?.ToString() ?? "";
+	}
 
 	public ParamAttributes Attributes
 	{
 		get
 		{
-			var a = (ParamAttributes)0;
+			var a = _extraAttributes;
 			if (IsIn) a |= ParamAttributes.In;
 			if (IsOut) a |= ParamAttributes.Out;
 			if (IsOptional) a |= ParamAttributes.Optional;
 			if (HasDefault) a |= ParamAttributes.HasDefault;
+			if (HasFieldMarshal) a |= ParamAttributes.HasFieldMarshal;
+			if (IsRetval) a |= ParamAttributes.Retval;
+			if (IsLcid) a |= ParamAttributes.Lcid;
 			return a;
 		}
 		set
 		{
+			const ParamAttributes known = ParamAttributes.In | ParamAttributes.Out | ParamAttributes.Optional |
+				ParamAttributes.HasDefault | ParamAttributes.HasFieldMarshal | ParamAttributes.Retval | ParamAttributes.Lcid;
+			_extraAttributes = value & ~known;
 			IsIn = (value & ParamAttributes.In) != 0;
 			IsOut = (value & ParamAttributes.Out) != 0;
 			IsOptional = (value & ParamAttributes.Optional) != 0;
 			HasDefault = (value & ParamAttributes.HasDefault) != 0;
+			HasFieldMarshal = (value & ParamAttributes.HasFieldMarshal) != 0;
+			IsRetval = (value & ParamAttributes.Retval) != 0;
+			IsLcid = (value & ParamAttributes.Lcid) != 0;
 		}
 	}
 }
@@ -92,6 +121,7 @@ public sealed class GenericParamRowViewModel : ObservableObject
 	private bool _notNullableValueTypeConstraint;
 	private bool _defaultConstructorConstraint;
 	private string _constraintsText = "";
+	private string _kindText = "";
 
 	public string Name { get => _name; set => SetProperty(ref _name, value ?? ""); }
 
@@ -125,6 +155,9 @@ public sealed class GenericParamRowViewModel : ObservableObject
 	public bool NotNullableValueTypeConstraint { get => _notNullableValueTypeConstraint; set => SetProperty(ref _notNullableValueTypeConstraint, value); }
 	public bool DefaultConstructorConstraint { get => _defaultConstructorConstraint; set => SetProperty(ref _defaultConstructorConstraint, value); }
 	public string ConstraintsText { get => _constraintsText; set => SetProperty(ref _constraintsText, value ?? ""); }
+	/// <summary>Optional GenericParam.Kind base type/constraint text.</summary>
+	public string KindText { get => _kindText; set => SetProperty(ref _kindText, value ?? ""); }
+	public ObservableCollection<CustomAttributeRowViewModel> CustomAttributes { get; } = new();
 
 	public GenericParamAttributes Flags
 	{
@@ -1022,9 +1055,17 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 				Type = TypeNameFormatter.FormatEditable(sigParams[i]),
 				Attributes = p?.Attributes ?? (ParamAttributes)0,
 				HasDefault = p?.HasDefault == true,
+				Sequence = seq,
+				MarshalNativeTypeText = p?.HasFieldMarshal == true && p.MarshalType is not null
+					? p.MarshalType.NativeType.ToString() : "",
+				OriginalMarshalText = p is null
+					? null
+					: (p.HasFieldMarshal && p.MarshalType is not null ? p.MarshalType.NativeType.ToString() : ""),
 			};
 			if (p?.HasDefault == true && p.Constant is not null)
 				row.DefaultValue = ConstantValueParser.FormatConstant(p.Constant.Value);
+			if (p is not null)
+				LoadCustomAttributeRows(p.CustomAttributes, row.CustomAttributes);
 			Parameters.Add(row);
 		}
 		foreach (var gp in method.GenericParameters)
@@ -1471,16 +1512,19 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			GenericParameters.Remove(row);
 	}
 
-	private static GenericParamRowViewModel GenericParamRowFrom(GenericParam gp)
+	private GenericParamRowViewModel GenericParamRowFrom(GenericParam gp)
 	{
-		return new GenericParamRowViewModel
+		var row = new GenericParamRowViewModel
 		{
 			Name = gp.Name?.String ?? "",
 			Flags = gp.Flags,
 			ConstraintsText = string.Join(", ", gp.GenericParamConstraints
 				.Where(c => c.Constraint is not null)
 				.Select(c => TypeNameFormatter.FormatTypeDefOrRef(c.Constraint))),
+			KindText = gp.Kind is null ? "" : TypeNameFormatter.FormatTypeDefOrRef(gp.Kind),
 		};
+		LoadCustomAttributeRows(gp.CustomAttributes, row.CustomAttributes);
+		return row;
 	}
 
 	private void BuildMethodChoices(TypeDef ownerType)
@@ -1621,8 +1665,31 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 				Name = row.Name.Trim(),
 				Type = row.Type.Trim(),
 				Attributes = row.Attributes,
+				AttributesSpecified = true,
+				Sequence = row.Sequence,
 				HasDefault = row.HasDefault,
+				CustomAttributes = row.CustomAttributes.Select(c => c.BuildOptions()).ToList(),
 			};
+			var marshalText = (row.MarshalNativeTypeText ?? "").Trim();
+			if (!row.HasFieldMarshal)
+			{
+				p.MarshalType = null;
+				p.MarshalTypeSpecified = true;
+			}
+			else if (row.OriginalMarshalText is not null && string.Equals(row.OriginalMarshalText, marshalText, StringComparison.Ordinal))
+			{
+				// Preserve the original (possibly complex) marshal descriptor when unchanged.
+				p.MarshalTypeSpecified = false;
+			}
+			else if (!string.IsNullOrEmpty(marshalText))
+			{
+				p.MarshalType = new MarshalTypeOptions { NativeType = marshalText };
+				p.MarshalTypeSpecified = true;
+			}
+			else
+			{
+				p.MarshalTypeSpecified = false;
+			}
 			if (row.HasDefault)
 			{
 				var targetSig = TryParseType(row.Type, ownerType, allowVoid: false);
@@ -1755,7 +1822,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		};
 	}
 
-	private static List<GenericParamOptions> BuildGenericParamOptions(IEnumerable<GenericParamRowViewModel> rows)
+	private List<GenericParamOptions> BuildGenericParamOptions(IEnumerable<GenericParamRowViewModel> rows)
 	{
 		var list = new List<GenericParamOptions>();
 		foreach (var row in rows)
@@ -1764,6 +1831,8 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			{
 				Name = row.Name.Trim(),
 				Flags = row.Flags,
+				Kind = (row.KindText ?? "").Trim(),
+				CustomAttributes = row.CustomAttributes.Select(c => c.BuildOptions()).ToList(),
 			};
 			foreach (var c in SplitTopLevelComma(row.ConstraintsText))
 				option.Constraints.Add(c);

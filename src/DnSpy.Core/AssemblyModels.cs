@@ -30,11 +30,13 @@ public enum AssemblyNodeKind
     Resource,
 }
 
-/// <summary>A .NET module loaded in an <see cref="AssemblyWorkspace"/>.</summary>
+/// <summary>A .NET module or multi-module assembly loaded in an <see cref="AssemblyWorkspace"/>.</summary>
 public sealed class LoadedAssembly : IDisposable
 {
     private readonly WorkspaceAssemblyResolver _resolver;
-    private byte[]? _inMemoryImage;
+    private readonly List<ModuleDefMD> _modules = new();
+    private readonly Dictionary<ModuleDef, string> _modulePaths = new();
+    private List<byte[]>? _moduleImages;
     private readonly Dictionary<int, AssemblyTreeNode> _nodeByToken = new();
     private List<TypeDef>? _allTypeDefs;
     private Dictionary<string, TypeDef>? _typeDefsByFullName;
@@ -44,23 +46,46 @@ public sealed class LoadedAssembly : IDisposable
     private AssemblyTreeNode? _lookupTree;
 
     internal LoadedAssembly(string path, ModuleDefMD module, WorkspaceAssemblyResolver resolver, IReadOnlyList<string> searchDirectories)
+        : this(path, new[] { module }, null, resolver, searchDirectories)
     {
+    }
+
+    internal LoadedAssembly(
+        string path,
+        IReadOnlyList<ModuleDefMD> modules,
+        IReadOnlyList<string>? modulePaths,
+        WorkspaceAssemblyResolver resolver,
+        IReadOnlyList<string> searchDirectories)
+    {
+        if (modules is null || modules.Count == 0)
+            throw new ArgumentException("At least one module is required.", nameof(modules));
         Path = path;
-        Module = module;
         _resolver = resolver;
         SearchDirectories = searchDirectories;
-        Assembly = module.Assembly;
         Id = Guid.NewGuid().ToString("N");
+        for (var i = 0; i < modules.Count; i++)
+        {
+            var module = modules[i];
+            _modules.Add(module);
+            _resolver.AddToCache(module);
+            if (modulePaths is not null && i < modulePaths.Count && !string.IsNullOrWhiteSpace(modulePaths[i]))
+                _modulePaths[module] = modulePaths[i]!;
+            else if (i == 0)
+                _modulePaths[module] = path;
+            else
+                _modulePaths[module] = ComputeAdditionalModulePath(path, module);
+        }
         Tree = AssemblyTreeBuilder.Build(this);
-        _resolver.AddToCache(module);
     }
 
     public string Id { get; }
     public string Path { get; }
     public string FileName => System.IO.Path.GetFileName(Path);
     public string Directory => System.IO.Path.GetDirectoryName(Path) ?? ".";
-    public ModuleDefMD Module { get; private set; }
-    public AssemblyDef? Assembly { get; private set; }
+    public ModuleDefMD Module => _modules[0];
+    public AssemblyDef? Assembly => Module.Assembly;
+    public IReadOnlyList<ModuleDefMD> Modules => _modules;
+    public IReadOnlyList<ModuleDefMD> AdditionalModules => _modules.Count <= 1 ? Array.Empty<ModuleDefMD>() : _modules.Skip(1).ToArray();
     public AssemblyTreeNode Tree { get; private set; }
     public IReadOnlyList<string> SearchDirectories { get; }
 
@@ -91,13 +116,13 @@ public sealed class LoadedAssembly : IDisposable
     internal void MarkInMemoryEdits()
     {
         HasInMemoryEdits = true;
-        _inMemoryImage = null;
+        _moduleImages = null;
     }
 
     internal void ClearInMemoryEdits()
     {
         HasInMemoryEdits = false;
-        _inMemoryImage = null;
+        _moduleImages = null;
     }
 
     /// <summary>
@@ -109,7 +134,7 @@ public sealed class LoadedAssembly : IDisposable
         if (moduleBytes is null || moduleBytes.Length == 0)
             throw new ArgumentException("Module bytes are required.", nameof(moduleBytes));
         HasInMemoryEdits = true;
-        _inMemoryImage = moduleBytes;
+        _moduleImages = new List<byte[]> { moduleBytes };
         IsDirty = true;
     }
 
@@ -124,22 +149,135 @@ public sealed class LoadedAssembly : IDisposable
     {
         if (moduleBytes is null || moduleBytes.Length == 0)
             throw new ArgumentException("Edited module bytes are required.", nameof(moduleBytes));
-        var oldModule = Module;
+        if (_modules.Count == 1)
+        {
+            ReplaceModules(new[] { moduleBytes }, new[] { Path });
+            return;
+        }
+        var images = GetCurrentModuleImages().Select(b => b.ToArray()).ToList();
+        images[0] = moduleBytes.ToArray();
+        var paths = _modules.Select(GetModulePath).ToArray();
+        ReplaceModules(images, paths);
+    }
+
+    /// <summary>Replaces all live modules of this loaded assembly from serialized bytes.</summary>
+    public void ReplaceModules(IReadOnlyList<byte[]> moduleBytesList, IReadOnlyList<string>? modulePaths = null)
+    {
+        if (moduleBytesList is null || moduleBytesList.Count == 0)
+            throw new ArgumentException("Edited module bytes are required.", nameof(moduleBytesList));
+        foreach (var bytes in moduleBytesList)
+        {
+            if (bytes is null || bytes.Length == 0)
+                throw new ArgumentException("Edited module bytes are required.", nameof(moduleBytesList));
+        }
         var options = new ModuleCreationOptions
         {
             Context = new ModuleContext(_resolver),
             TryToLoadPdbFromDisk = false,
         };
-        var newModule = ModuleDefMD.Load(moduleBytes, options);
-        _resolver.Remove(oldModule);
-        _resolver.AddToCache(newModule);
-        Module = newModule;
-        Assembly = newModule.Assembly;
+        var newModules = new List<ModuleDefMD>(moduleBytesList.Count);
+        try
+        {
+            var manifest = ModuleDefMD.Load(moduleBytesList[0], options);
+            newModules.Add(manifest);
+            for (var i = 1; i < moduleBytesList.Count; i++)
+            {
+                var extra = ModuleDefMD.Load(moduleBytesList[i], options);
+                newModules.Add(extra);
+                if (manifest.Assembly is { } assembly && extra.Assembly is null && !assembly.Modules.Contains(extra))
+                    assembly.Modules.Add(extra);
+            }
+        }
+        catch
+        {
+            foreach (var loaded in newModules)
+                loaded.Dispose();
+            throw;
+        }
+
+        var oldModules = _modules.ToList();
+        var oldPaths = oldModules.ToDictionary(m => m, GetModulePath);
+        _modules.Clear();
+        _modules.AddRange(newModules);
+        _modulePaths.Clear();
+        for (var i = 0; i < newModules.Count; i++)
+        {
+            string? path = null;
+            if (modulePaths is not null && i < modulePaths.Count && !string.IsNullOrWhiteSpace(modulePaths[i]))
+                path = modulePaths[i];
+            else if (i == 0)
+                path = Path;
+            else if (i < oldModules.Count && oldPaths.TryGetValue(oldModules[i], out var oldPath))
+                path = oldPath;
+            _modulePaths[newModules[i]] = path ?? (i == 0 ? Path : ComputeAdditionalModulePath(Path, newModules[i]));
+        }
+        foreach (var old in oldModules)
+            _resolver.Remove(old);
+        foreach (var module in newModules)
+            _resolver.AddToCache(module);
+        foreach (var old in oldModules)
+            old.Dispose();
+        _moduleImages = moduleBytesList.Select(b => b.ToArray()).ToList();
         HasInMemoryEdits = true;
-        _inMemoryImage = moduleBytes;
         IsDirty = true;
-        oldModule.Dispose();
         RefreshTree();
+    }
+
+    /// <summary>Returns the on-disk or pending file path for one module of this assembly.</summary>
+    public string GetModulePath(ModuleDef module)
+    {
+        if (_modulePaths.TryGetValue(module, out var path))
+            return path;
+        if (ReferenceEquals(module, Module))
+            return Path;
+        return ComputeAdditionalModulePath(Path, module);
+    }
+
+    private static string ComputeAdditionalModulePath(string assemblyPath, ModuleDef module)
+    {
+        var dir = System.IO.Path.GetDirectoryName(assemblyPath) ?? ".";
+        var name = module.Name?.String ?? "";
+        if (string.IsNullOrWhiteSpace(name))
+            name = (module.Assembly?.Name?.String ?? "module") + ".netmodule";
+        if (!name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) &&
+            !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+            !name.EndsWith(".netmodule", StringComparison.OrdinalIgnoreCase))
+            name += ".netmodule";
+        return System.IO.Path.Combine(dir, name);
+    }
+
+    internal void SetModulePath(ModuleDef module, string path) => _modulePaths[module] = path;
+
+    /// <summary>Returns the current serialized bytes of every module (manifest first).</summary>
+    public IReadOnlyList<byte[]> GetCurrentModuleImages()
+    {
+        var result = new List<byte[]>(_modules.Count);
+        for (var i = 0; i < _modules.Count; i++)
+            result.Add(GetCurrentModuleBytes(i));
+        return result;
+    }
+
+    private byte[] GetCurrentModuleBytes(int index)
+    {
+        if (_moduleImages is not null && index >= 0 && index < _moduleImages.Count)
+            return _moduleImages[index];
+        if (index == 0 && File.Exists(Path))
+        {
+            try { return File.ReadAllBytes(Path); }
+            catch { /* fall through to serialization */ }
+        }
+        if (index > 0)
+        {
+            var modulePath = _modules[index].Location;
+            if (!string.IsNullOrWhiteSpace(modulePath) && File.Exists(modulePath))
+            {
+                try { return File.ReadAllBytes(modulePath); }
+                catch { /* fall through */ }
+            }
+        }
+        var module = _modules[index];
+        return ModuleUtils.SerializeModule(module, preserveAll: true, keepOldMaxStack: false,
+            moduleKindOverride: index == 0 ? null : ModuleKind.NetModule);
     }
 
     /// <summary>
@@ -150,8 +288,8 @@ public sealed class LoadedAssembly : IDisposable
     {
         if (!HasInMemoryEdits)
             return null;
-        if (_inMemoryImage is not null)
-            return _inMemoryImage;
+        if (_moduleImages is not null && _moduleImages.Count > 0 && _moduleImages[0] is not null)
+            return _moduleImages[0];
         using var stream = new MemoryStream();
         var options = new ModuleWriterOptions(Module)
         {
@@ -159,8 +297,13 @@ public sealed class LoadedAssembly : IDisposable
         };
         options.MetadataOptions.Flags |= MetadataFlags.PreserveAll;
         Module.Write(stream, options);
-        _inMemoryImage = stream.ToArray();
-        return _inMemoryImage;
+        var bytes = stream.ToArray();
+        if (_moduleImages is null)
+            _moduleImages = new List<byte[]>();
+        while (_moduleImages.Count < _modules.Count)
+            _moduleImages.Add(Array.Empty<byte>());
+        _moduleImages[0] = bytes;
+        return bytes;
     }
 
     /// <summary>Simple assembly/module name, e.g. <c>System.Linq</c>.</summary>
@@ -181,7 +324,7 @@ public sealed class LoadedAssembly : IDisposable
 
     public bool IsExe => Module.Kind == ModuleKind.Console || Module.Kind == ModuleKind.Windows;
 
-    public bool IsNetModule => Module.Kind == ModuleKind.NetModule;
+    public bool IsNetModule => Assembly is null && Module.Kind == ModuleKind.NetModule;
 
     public ModuleKind ModuleKind => Module.Kind;
 
@@ -199,8 +342,8 @@ public sealed class LoadedAssembly : IDisposable
 
     public string FullAssemblyName => Assembly?.FullName ?? ModuleName;
 
-    /// <summary>Cached flat list of all types (top-level and nested) in the module.</summary>
-    public IReadOnlyList<TypeDef> AllTypeDefs => _allTypeDefs ??= Module.GetTypes().ToList();
+    /// <summary>Cached flat list of all types (top-level and nested) across all modules.</summary>
+    public IReadOnlyList<TypeDef> AllTypeDefs => _allTypeDefs ??= _modules.SelectMany(m => m.GetTypes()).ToList();
 
     /// <summary>Returns all type definitions in the assembly.</summary>
     public IEnumerable<TypeDef> EnumerateTypeDefs() => AllTypeDefs;
@@ -336,13 +479,44 @@ public sealed class LoadedAssembly : IDisposable
         return _typeDefsBySimpleNameWithoutArity!.TryGetValue(simpleName, out var list) ? list : Array.Empty<TypeDef>();
     }
 
-    /// <summary>Resolves a metadata token to its dnlib definition in the current module.</summary>
+    /// <summary>Resolves a metadata token to its dnlib definition in the manifest/first module, then other modules.</summary>
     public IMDTokenProvider? ResolveToken(int token)
     {
         if (token == 0)
             return null;
-        try { return Module.ResolveToken(token); }
+        foreach (var module in _modules)
+        {
+            try
+            {
+                var resolved = module.ResolveToken(token);
+                if (resolved is not null)
+                    return resolved;
+            }
+            catch
+            {
+                // try next module
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Resolves a metadata token in a specific module.</summary>
+    public static IMDTokenProvider? ResolveToken(ModuleDef module, int token)
+    {
+        if (token == 0 || module is null)
+            return null;
+        try { return module.ResolveToken(token); }
         catch { return null; }
+    }
+
+    /// <summary>Finds a loaded module by its file/module name.</summary>
+    public ModuleDefMD? FindModule(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return null;
+        return _modules.FirstOrDefault(m =>
+            string.Equals(m.Name?.String, name, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(System.IO.Path.GetFileName(GetModulePath(m)), name, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Finds a TypeDef by metadata token.</summary>
@@ -413,7 +587,13 @@ public sealed class LoadedAssembly : IDisposable
 
     public void Dispose()
     {
-        _resolver.Remove(Module);
-        Module.Dispose();
+        foreach (var module in _modules)
+        {
+            _resolver.Remove(module);
+            module.Dispose();
+        }
+        // Keep the module list intact: stale explorer/theme callbacks may still inspect node
+        // assemblies (Module/Name/IsExe) after the workspace is disposed.
+        _moduleImages = null;
     }
 }

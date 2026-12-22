@@ -174,6 +174,45 @@ public sealed class AssemblyEditor
             File.Move(tempPath, fullPath, overwrite: true);
             if (options?.WritePdb == true && File.Exists(tempPdbPath))
                 File.Move(tempPdbPath, finalPdbPath, overwrite: true);
+
+            // Multi-module assembly: write each additional netmodule next to the manifest.
+            for (var i = 1; i < assembly.Modules.Count; i++)
+            {
+                var extra = assembly.Modules[i];
+                var extraName = extra.Name?.String ?? "";
+                if (string.IsNullOrWhiteSpace(extraName))
+                    extraName = $"{assembly.Name}_{i}.netmodule";
+                var extraPath = Path.Combine(directory, Path.GetFileName(extraName));
+                var extraTemp = Path.Combine(directory, $".{Path.GetFileName(extraPath)}.{Guid.NewGuid():N}.tmp");
+                try
+                {
+                    var bytes = ModuleUtils.SerializeModule(extra, preserveAll: true, moduleKindOverride: ModuleKind.NetModule);
+                    File.WriteAllBytes(extraTemp, bytes);
+                    File.Move(extraTemp, extraPath, overwrite: true);
+                }
+                catch
+                {
+                    TryDeleteFile(extraTemp);
+                    throw;
+                }
+            }
+
+            // Baseline SaveAppConfig: copy <orig>.config to <new>.config when saving to a new path.
+            try
+            {
+                var originalFullPath = Path.GetFullPath(assembly.Path);
+                if (!string.Equals(fullPath, originalFullPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    var origConfig = originalFullPath + ".config";
+                    var newConfig = fullPath + ".config";
+                    if (File.Exists(origConfig) && !string.Equals(origConfig, newConfig, StringComparison.OrdinalIgnoreCase))
+                        File.Copy(origConfig, newConfig, overwrite: true);
+                }
+            }
+            catch
+            {
+                // App config copying is best-effort (matches baseline ModuleSaver).
+            }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
         {

@@ -9,7 +9,7 @@ using Avalonia.Threading;
 
 namespace DnSpy.App.Views;
 
-public sealed record IlPickerItem(string Value, string TokenText, string Display, string Kind)
+public sealed record IlPickerItem(string Value, string TokenText, string Display, string Kind, object? Tag = null)
 {
 	public override string ToString() => $"{TokenText}  {Display}";
 }

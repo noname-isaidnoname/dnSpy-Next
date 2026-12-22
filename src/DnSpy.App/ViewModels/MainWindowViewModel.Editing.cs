@@ -913,8 +913,23 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    public sealed record SaveMultiModuleRequest(IReadOnlyList<LoadedAssembly> Assemblies);
+    public event EventHandler<SaveMultiModuleRequest>? SaveMultiModuleDialogRequested;
+
+    public IReadOnlyList<LoadedAssembly> GetDirtyAssemblies() =>
+        Workspace.Assemblies.Where(a => a.IsDirty).ToList();
+
+    public string SaveModuleMenuHeader => GetDirtyAssemblies().Count > 1 ? "Save _Modules…" : "Save _Module…";
+    public AsyncRelayCommand SaveModulesCommand => SaveModuleCommand;
+
     private Task SaveModuleDialogAsync()
     {
+        var dirty = GetDirtyAssemblies();
+        if (dirty.Count > 1 && SaveMultiModuleDialogRequested is not null)
+        {
+            SaveMultiModuleDialogRequested.Invoke(this, new SaveMultiModuleRequest(dirty));
+            return Task.CompletedTask;
+        }
         if (CurrentAssembly is null)
             return Task.CompletedTask;
         if (SaveModuleDialogRequested is not null)
@@ -1079,7 +1094,7 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    public sealed record CodeEditRequest(LoadedAssembly Assembly, int TypeToken, int? MemberToken, bool IsAddType, string Namespace, string? SuggestedName, bool AddMembersOnly = false, NewTypeOptions? NewTypeOptions = null, int MemberLineOffset = 0);
+    public sealed record CodeEditRequest(LoadedAssembly Assembly, int TypeToken, int? MemberToken, bool IsAddType, string Namespace, string? SuggestedName, bool AddMembersOnly = false, NewTypeOptions? NewTypeOptions = null, int MemberLineOffset = 0, bool EditAssembly = false);
 
     public event EventHandler<CodeEditRequest>? CodeEditRequested;
 
@@ -1505,6 +1520,235 @@ public sealed partial class MainWindowViewModel
     }
 
     // ---------------------------------------------------------------------
+    // Module conversion, merge, multi-module and Edit Assembly Attributes (C#)
+    // ---------------------------------------------------------------------
+
+    private LoadedAssembly? ResolveConversionAssembly() =>
+        (Explorer.SelectedNode is { IsPlaceholder: false } vm ? vm.Node.Assembly : null)
+        ?? ActiveDocument?.Assembly ?? CurrentAssembly;
+
+    private bool CanConvertNetModuleToAssembly()
+    {
+        var assembly = ResolveConversionAssembly();
+        return assembly is not null && assembly.Assembly is null && assembly.Modules.Count == 1;
+    }
+
+    private bool CanConvertAssemblyToNetModule()
+    {
+        var assembly = ResolveConversionAssembly();
+        return assembly is not null && assembly.Assembly is not null && assembly.Modules.Count == 1;
+    }
+
+    public Task<MetadataEditResult> ConvertNetModuleToAssemblyAsync(LoadedAssembly? assembly = null)
+    {
+        assembly ??= ResolveConversionAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No module is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.ConvertNetModuleToAssembly(assembly);
+        if (!result.Success)
+        {
+            Output.Add($"Convert to assembly failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Convert to assembly failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Converted netmodule '{assembly.ModuleName}' to an assembly", selection);
+        return Task.FromResult(result);
+    }
+
+    private Task ConvertNetModuleToAssemblyAsync() => ConvertNetModuleToAssemblyAsync(null);
+
+    public Task<MetadataEditResult> ConvertAssemblyToNetModuleAsync(LoadedAssembly? assembly = null)
+    {
+        assembly ??= ResolveConversionAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.ConvertAssemblyToNetModule(assembly);
+        if (!result.Success)
+        {
+            Output.Add($"Convert to netmodule failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Convert to netmodule failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Converted assembly '{assembly.Assembly?.Name}' to a netmodule", selection);
+        return Task.FromResult(result);
+    }
+
+    private Task ConvertAssemblyToNetModuleAsync() => ConvertAssemblyToNetModuleAsync(null);
+
+    public async Task<MetadataEditResult> MergeWithAssemblyAsync(LoadedAssembly? targetAssembly, byte[] sourceModuleBytes)
+    {
+        targetAssembly ??= ResolveConversionAssembly();
+        if (targetAssembly is null)
+            return MetadataEditResult.Fail("No assembly is selected.");
+        var before = CaptureMetadataBefore(targetAssembly);
+        var selection = DescribeNode(targetAssembly.Tree);
+        var result = _metadataEditor.MergeWithAssembly(targetAssembly, sourceModuleBytes);
+        if (!result.Success)
+        {
+            Output.Add($"Merge failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Merge failed: {result.Error}";
+            return result;
+        }
+        CompleteMetadataEdit(targetAssembly, result, before, result.FullName ?? "Merged with assembly", selection);
+        return result;
+    }
+
+    public async Task<MetadataEditResult> MergeWithAssemblyAsync(LoadedAssembly? targetAssembly, string sourcePath)
+    {
+        if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
+            return MetadataEditResult.Fail($"Merge source file not found: {sourcePath}");
+        return await MergeWithAssemblyAsync(targetAssembly, await File.ReadAllBytesAsync(sourcePath));
+    }
+
+    private async Task MergeWithAssemblyAsync()
+    {
+        var target = ResolveConversionAssembly();
+        if (target is null)
+            return;
+        string[]? files;
+        try { files = await _dialogs.PickFilesAsync("Merge with Assembly"); }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Merge failed: {ex.Message}";
+            return;
+        }
+        if (files is null || files.Length == 0)
+            return;
+        var result = await MergeWithAssemblyAsync(target, files[0]);
+        if (!result.Success)
+            await _dialogs.ShowMessageAsync("Merge with Assembly", result.Error ?? "Merge failed.", isError: true);
+    }
+
+    private Task EditAssemblyAttributesCodeAsync()
+    {
+        var assembly = ResolveMetadataAssembly();
+        if (assembly is null)
+        {
+            StatusMessage = "Open an assembly before editing its assembly attributes.";
+            return Task.CompletedTask;
+        }
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(assembly, 0, null, false, "", null, EditAssembly: true));
+        return Task.CompletedTask;
+    }
+
+    public Task<MetadataEditResult> AddNewNetModuleToAssemblyAsync(LoadedAssembly? assembly, string name, Guid mvid, ClrVersion clrVersion = ClrVersion.DefaultVersion)
+    {
+        assembly ??= ResolveMetadataAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.AddNewNetModuleToAssembly(assembly, name, mvid, clrVersion);
+        if (!result.Success)
+        {
+            Output.Add($"Add netmodule failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Add netmodule failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Added netmodule '{name}' to assembly '{assembly.Name}'", selection);
+        return Task.FromResult(result);
+    }
+
+    private async Task AddNewNetModuleToAssemblyAsync()
+    {
+        var assembly = ResolveMetadataAssembly();
+        if (assembly?.Assembly is null)
+        {
+            StatusMessage = "Select an assembly before adding a netmodule.";
+            return;
+        }
+        var name = await _dialogs.PromptAsync("Add New NetModule", "NetModule name:", "NewModule.netmodule", "Simple name");
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+        if (!name!.EndsWith(".netmodule", StringComparison.OrdinalIgnoreCase))
+            name += ".netmodule";
+        await AddNewNetModuleToAssemblyAsync(assembly, name.Trim(), Guid.NewGuid());
+    }
+
+    public Task<MetadataEditResult> AddExistingNetModuleToAssemblyAsync(LoadedAssembly? assembly, string netModulePath)
+    {
+        assembly ??= ResolveMetadataAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.AddExistingNetModuleToAssembly(assembly, netModulePath);
+        if (!result.Success)
+        {
+            Output.Add($"Add existing netmodule failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Add existing netmodule failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Added netmodule '{Path.GetFileName(netModulePath)}' to assembly '{assembly.Name}'", selection);
+        return Task.FromResult(result);
+    }
+
+    private async Task AddExistingNetModuleToAssemblyAsync()
+    {
+        var assembly = ResolveMetadataAssembly();
+        if (assembly?.Assembly is null)
+        {
+            StatusMessage = "Select an assembly before adding a netmodule.";
+            return;
+        }
+        string[]? files;
+        try { files = await _dialogs.PickFilesAsync("Add Existing NetModule"); }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Add existing netmodule failed: {ex.Message}";
+            return;
+        }
+        if (files is null || files.Length == 0)
+            return;
+        var result = await AddExistingNetModuleToAssemblyAsync(assembly, files[0]);
+        if (!result.Success)
+            await _dialogs.ShowMessageAsync("Add Existing NetModule", result.Error ?? "Add netmodule failed.", isError: true);
+    }
+
+    private AssemblyTreeNode? ResolveRemovableNetModuleNode()
+    {
+        var node = ResolveMetadataNode();
+        if (node is not { Kind: AssemblyNodeKind.Folder, Category: AssemblyNodeCategory.Module })
+            return null;
+        if (node.MetadataObject is not ModuleDef module || ReferenceEquals(module, node.Assembly.Module))
+            return null;
+        return node;
+    }
+
+    public Task<MetadataEditResult> RemoveNetModuleFromAssemblyAsync(LoadedAssembly? assembly, string moduleName)
+    {
+        assembly ??= ResolveMetadataAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.RemoveNetModuleFromAssembly(assembly, moduleName);
+        if (!result.Success)
+        {
+            Output.Add($"Remove netmodule failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Remove netmodule failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Removed netmodule '{moduleName}' from assembly '{assembly.Name}'", selection);
+        return Task.FromResult(result);
+    }
+
+    private async Task RemoveSelectedNetModuleFromAssemblyAsync()
+    {
+        var node = ResolveRemovableNetModuleNode();
+        if (node?.MetadataObject is not ModuleDef module)
+            return;
+        var assembly = node.Assembly;
+        if (!await _dialogs.ConfirmAsync("Remove NetModule", $"Remove netmodule '{module.Name}' from assembly '{assembly.Name}'?"))
+            return;
+        await RemoveNetModuleFromAssemblyAsync(assembly, module.Name?.String ?? node.Name);
+    }
+
+    // ---------------------------------------------------------------------
     // Metadata editing (AsmEditor dialogs, commands, undo/redo)
     // ---------------------------------------------------------------------
 
@@ -1517,6 +1761,8 @@ public sealed partial class MainWindowViewModel
         public required byte[] AfterBytes { get; init; }
         public required bool BeforeHadInMemoryEdits { get; init; }
         public required bool BeforeWasDirty { get; init; }
+        public MetadataEditor.AssemblySnapshot? BeforeSnapshot { get; init; }
+        public MetadataEditor.AssemblySnapshot? AfterSnapshot { get; init; }
         public required string Description { get; init; }
         public NodeSelection? BeforeSelection { get; init; }
         public NodeSelection? AfterSelection { get; init; }
@@ -1528,7 +1774,7 @@ public sealed partial class MainWindowViewModel
         public List<MetadataHistoryEntry> Redo { get; } = new();
     }
 
-    private sealed record MetadataBeforeState(byte[] Bytes, bool HadInMemoryEdits, bool WasDirty);
+    private sealed record MetadataBeforeState(byte[] Bytes, bool HadInMemoryEdits, bool WasDirty, MetadataEditor.AssemblySnapshot Snapshot);
 
     private sealed record NodeSelection(AssemblyNodeKind Kind, int Token, string? FullName, string? Name);
 
@@ -1590,6 +1836,13 @@ public sealed partial class MainWindowViewModel
     public AsyncRelayCommand DeleteNamespaceCommand { get; private set; } = null!;
     public RelayCommand UndoMetadataEditCommand { get; private set; } = null!;
     public RelayCommand RedoMetadataEditCommand { get; private set; } = null!;
+    public AsyncRelayCommand ConvertNetModuleToAssemblyCommand { get; private set; } = null!;
+    public AsyncRelayCommand ConvertAssemblyToNetModuleCommand { get; private set; } = null!;
+    public AsyncRelayCommand MergeWithAssemblyCommand { get; private set; } = null!;
+    public AsyncRelayCommand EditAssemblyAttributesCodeCommand { get; private set; } = null!;
+    public AsyncRelayCommand AddNewNetModuleToAssemblyCommand { get; private set; } = null!;
+    public AsyncRelayCommand AddExistingNetModuleToAssemblyCommand { get; private set; } = null!;
+    public AsyncRelayCommand RemoveNetModuleFromAssemblyCommand { get; private set; } = null!;
 
     public MetadataEditor MetadataEditor => _metadataEditor;
 
@@ -1629,6 +1882,13 @@ public sealed partial class MainWindowViewModel
         DeleteNamespaceCommand = new AsyncRelayCommand(DeleteNamespaceAsync, () => ResolveNamespaceNode() is not null);
         UndoMetadataEditCommand = new RelayCommand(UndoMetadataEdit, () => CanUndoMetadataEdit());
         RedoMetadataEditCommand = new RelayCommand(RedoMetadataEdit, () => CanRedoMetadataEdit());
+        ConvertNetModuleToAssemblyCommand = new AsyncRelayCommand(ConvertNetModuleToAssemblyAsync, () => CanConvertNetModuleToAssembly());
+        ConvertAssemblyToNetModuleCommand = new AsyncRelayCommand(ConvertAssemblyToNetModuleAsync, () => CanConvertAssemblyToNetModule());
+        MergeWithAssemblyCommand = new AsyncRelayCommand(MergeWithAssemblyAsync, () => ResolveMetadataAssembly() is not null);
+        EditAssemblyAttributesCodeCommand = new AsyncRelayCommand(EditAssemblyAttributesCodeAsync, () => ResolveMetadataAssembly() is not null);
+        AddNewNetModuleToAssemblyCommand = new AsyncRelayCommand(AddNewNetModuleToAssemblyAsync, () => ResolveMetadataAssembly() is { Assembly: not null });
+        AddExistingNetModuleToAssemblyCommand = new AsyncRelayCommand(AddExistingNetModuleToAssemblyAsync, () => ResolveMetadataAssembly() is { Assembly: not null });
+        RemoveNetModuleFromAssemblyCommand = new AsyncRelayCommand(RemoveSelectedNetModuleFromAssemblyAsync, () => ResolveRemovableNetModuleNode() is not null);
         InitializeIlEditingCommands();
     }
 
@@ -1647,7 +1907,9 @@ public sealed partial class MainWindowViewModel
         AssemblyNodeKind? SelectionKind,
         int SelectionToken,
         string? SelectionFullName,
-        string? SelectionName);
+        string? SelectionName,
+        int LineOffset = 0,
+        MetadataEditor.AssemblySnapshot? BeforeSnapshot = null);
 
     public event EventHandler<IlInstructionsDialogRequest>? IlInstructionsDialogRequested;
 
@@ -1674,7 +1936,7 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>Opens the IL Instructions dialog for a method node (used by context menus and automation).</summary>
-    public bool RequestIlInstructions(AssemblyTreeNode? node)
+    public bool RequestIlInstructions(AssemblyTreeNode? node, int lineOffset = 0)
     {
         if (node is null || node.Kind != AssemblyNodeKind.Method || node.MetadataObject is not MethodDef)
             return false;
@@ -1697,7 +1959,9 @@ public sealed partial class MainWindowViewModel
             selection?.Kind,
             selection?.Token ?? 0,
             selection?.FullName,
-            selection?.Name);
+            selection?.Name,
+            Math.Max(0, lineOffset),
+            before.Snapshot);
         IlInstructionsDialogRequested.Invoke(this, request);
         return true;
     }
@@ -1725,7 +1989,9 @@ public sealed partial class MainWindowViewModel
             return Task.CompletedTask;
         }
         var assembly = request.Assembly;
-        var before = new MetadataBeforeState(request.BeforeBytes, request.BeforeHadInMemoryEdits, request.BeforeWasDirty);
+        var beforeSnapshot = request.BeforeSnapshot ?? new MetadataEditor.AssemblySnapshot(
+            new[] { request.BeforeBytes }, new[] { assembly.Path }, request.BeforeHadInMemoryEdits, request.BeforeWasDirty);
+        var before = new MetadataBeforeState(request.BeforeBytes, request.BeforeHadInMemoryEdits, request.BeforeWasDirty, beforeSnapshot);
         NodeSelection? selection = request.SelectionKind is { } kind
             ? new NodeSelection(kind, request.SelectionToken, request.SelectionFullName, request.SelectionName)
             : null;
@@ -2327,11 +2593,13 @@ public sealed partial class MainWindowViewModel
     }
 
     private MetadataBeforeState CaptureMetadataBefore(LoadedAssembly assembly) =>
-        new(MetadataEditor.CaptureSnapshot(assembly), assembly.HasInMemoryEdits, assembly.IsDirty);
+        new(MetadataEditor.CaptureSnapshot(assembly), assembly.HasInMemoryEdits, assembly.IsDirty,
+            MetadataEditor.CaptureAssemblySnapshot(assembly));
 
     private void CompleteMetadataEdit(LoadedAssembly assembly, MetadataEditResult result, MetadataBeforeState before, string description, NodeSelection? beforeSelection)
     {
         var afterBytes = assembly.GetInMemoryModuleBytes() ?? MetadataEditor.CaptureSnapshot(assembly);
+        var afterSnapshot = MetadataEditor.CaptureAssemblySnapshot(assembly);
         var resultNode = FindResultNode(assembly, result);
         CloseDocumentsForAssembly(assembly);
         ClearAllNavigationHistories();
@@ -2343,6 +2611,8 @@ public sealed partial class MainWindowViewModel
             AfterBytes = afterBytes,
             BeforeHadInMemoryEdits = before.HadInMemoryEdits,
             BeforeWasDirty = before.WasDirty,
+            BeforeSnapshot = before.Snapshot,
+            AfterSnapshot = afterSnapshot,
             Description = description,
             BeforeSelection = beforeSelection,
             AfterSelection = afterSelection,
@@ -2438,7 +2708,10 @@ public sealed partial class MainWindowViewModel
         var entry = history.Undo[^1];
         history.Undo.RemoveAt(history.Undo.Count - 1);
         history.Redo.Add(entry);
-        RestoreMetadataHistoryState(assembly, entry.BeforeBytes, entry.BeforeHadInMemoryEdits, entry.BeforeWasDirty, entry.BeforeSelection);
+        if (entry.BeforeSnapshot is not null)
+            RestoreMetadataHistoryState(assembly, entry.BeforeSnapshot, entry.BeforeSelection);
+        else
+            RestoreMetadataHistoryState(assembly, entry.BeforeBytes, entry.BeforeHadInMemoryEdits, entry.BeforeWasDirty, entry.BeforeSelection);
         var message = $"Undid: {entry.Description}";
         Output.Add(message, OutputLevel.Info);
         StatusMessage = message;
@@ -2453,10 +2726,25 @@ public sealed partial class MainWindowViewModel
         var entry = history.Redo[^1];
         history.Redo.RemoveAt(history.Redo.Count - 1);
         history.Undo.Add(entry);
-        RestoreMetadataHistoryState(assembly, entry.AfterBytes, hadInMemoryEdits: true, wasDirty: true, entry.AfterSelection);
+        if (entry.AfterSnapshot is not null)
+            RestoreMetadataHistoryState(assembly, entry.AfterSnapshot, entry.AfterSelection);
+        else
+            RestoreMetadataHistoryState(assembly, entry.AfterBytes, hadInMemoryEdits: true, wasDirty: true, entry.AfterSelection);
         var message = $"Redid: {entry.Description}";
         Output.Add(message, OutputLevel.Info);
         StatusMessage = message;
+        RaiseCommandStates();
+    }
+
+    private void RestoreMetadataHistoryState(LoadedAssembly assembly, MetadataEditor.AssemblySnapshot snapshot, NodeSelection? selection)
+    {
+        MetadataEditor.RestoreAssemblySnapshot(assembly, snapshot);
+        CloseDocumentsForAssembly(assembly);
+        ClearAllNavigationHistories();
+        var node = FindSelectionNode(assembly, selection);
+        Explorer.ReplaceAssembly(assembly, node);
+        OnPropertyChanged(nameof(CurrentAssembly));
+        UpdateWindowTitle();
         RaiseCommandStates();
     }
 

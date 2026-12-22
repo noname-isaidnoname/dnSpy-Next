@@ -228,6 +228,8 @@ public sealed class CustomAttributeRowViewModel : MetadataRowViewModel
 
 	public void RemoveNamedArgument(CustomAttributeNamedArgumentRowViewModel row) => NamedArguments.Remove(row);
 
+	public AsyncRelayCommand? PickConstructorCommand { get; set; }
+
 	public CustomAttributeOptions BuildOptions()
 	{
 		var opt = new CustomAttributeOptions

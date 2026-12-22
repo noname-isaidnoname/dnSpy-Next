@@ -8,6 +8,7 @@ using dnlib.DotNet;
 using dnlib.DotNet.MD;
 using dnlib.DotNet.Writer;
 using dnlib.PE;
+using dnlib.W32Resources;
 
 namespace DnSpy.App.ViewModels;
 
@@ -120,6 +121,7 @@ public sealed class SaveModuleViewModel : ObservableObject
     private string _originalFileName;
     private bool _createBackup;
     private string? _operationError;
+    private ModuleDefMD? _pickedWin32Module;
 
     public SaveModuleViewModel(LoadedAssembly assembly, IFileDialogService? dialogs = null)
     {
@@ -138,6 +140,9 @@ public sealed class SaveModuleViewModel : ObservableObject
 
         ResetCommand = new RelayCommand(Reset);
         PickFileNameCommand = new AsyncRelayCommand(PickFileNameAsync, () => CanEdit);
+        PickWin32ResourcesCommand = new AsyncRelayCommand(PickWin32ResourcesAsync, () => CanEdit && _dialogs is not null);
+        UseModuleWin32ResourcesCommand = new RelayCommand(UseModuleWin32Resources, () => _module is ModuleDefMD);
+        ClearWin32ResourcesCommand = new RelayCommand(ClearWin32Resources, () => HasReplacementWin32Resources);
     }
 
     public LoadedAssembly Assembly => _assembly;
@@ -147,6 +152,29 @@ public sealed class SaveModuleViewModel : ObservableObject
 
     public ICommand ResetCommand { get; }
     public ICommand PickFileNameCommand { get; }
+    public ICommand PickWin32ResourcesCommand { get; }
+    public ICommand UseModuleWin32ResourcesCommand { get; }
+    public ICommand ClearWin32ResourcesCommand { get; }
+
+    public Win32Resources? Win32Resources
+    {
+        get => _model.Win32Resources;
+        set
+        {
+            if (ReferenceEquals(_model.Win32Resources, value))
+                return;
+            _model.Win32Resources = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasReplacementWin32Resources));
+            OnPropertyChanged(nameof(Win32ResourcesSummary));
+            NotifyValidationChanged();
+        }
+    }
+
+    public bool HasReplacementWin32Resources => _model.Win32Resources is not null;
+    public string Win32ResourcesSummary => _model.Win32Resources is null
+        ? "Default (module's current Win32 resources)"
+        : "Replacement Win32 resources tree";
 
     public SaveMetadataOptionsViewModel MetadataOptions { get; }
     public SaveCor20HeaderOptionsViewModel Cor20HeaderOptions { get; }
@@ -344,6 +372,7 @@ public sealed class SaveModuleViewModel : ObservableObject
     public void Reset()
     {
         _fileName = _originalFileName;
+        DisposePickedWin32Module();
         _model.Reset(_module);
         _model.FileName = _fileName;
         _model.OriginalFileName = _originalFileName;
@@ -372,6 +401,59 @@ public sealed class SaveModuleViewModel : ObservableObject
         var picked = await _dialogs.PickSaveFileAsync("Save Module", suggested, extension);
         if (!string.IsNullOrWhiteSpace(picked))
             FileName = picked;
+    }
+
+    public async Task PickWin32ResourcesAsync()
+    {
+        if (_dialogs is null)
+            return;
+        string[]? files;
+        try
+        {
+            files = await _dialogs.PickFilesAsync("Pick Win32 Resources Module");
+        }
+        catch (Exception ex)
+        {
+            SetError(ex.Message);
+            return;
+        }
+        if (files is null || files.Length == 0)
+            return;
+        try
+        {
+            var picked = ModuleDefMD.Load(files[0], new ModuleCreationOptions { TryToLoadPdbFromDisk = false });
+            if (picked.Win32Resources is null)
+            {
+                picked.Dispose();
+                SetError("The selected module has no Win32 resources.");
+                return;
+            }
+            DisposePickedWin32Module();
+            _pickedWin32Module = picked;
+            Win32Resources = picked.Win32Resources;
+        }
+        catch (Exception ex)
+        {
+            SetError($"Could not load Win32 resources: {ex.Message}");
+        }
+    }
+
+    public void UseModuleWin32Resources()
+    {
+        if (_module is ModuleDefMD md)
+            Win32Resources = md.Win32Resources;
+    }
+
+    public void ClearWin32Resources()
+    {
+        DisposePickedWin32Module();
+        Win32Resources = null;
+    }
+
+    private void DisposePickedWin32Module()
+    {
+        try { _pickedWin32Module?.Dispose(); } catch { }
+        _pickedWin32Module = null;
     }
 
     public ModuleSaveOptions CreateOptions()

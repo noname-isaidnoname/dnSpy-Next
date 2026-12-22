@@ -2360,6 +2360,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         RaiseExtensionCommandStates();
         RaiseTabGroupCommandStates();
         RaiseBookmarkCommandStates();
+        OnPropertyChanged(nameof(SaveModuleMenuHeader));
     }
 
     private void OpenFindInActiveDocument()

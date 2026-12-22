@@ -144,6 +144,10 @@
                     </MenuItem>
                     <MenuItem Header="Copy IL Bytes" Click="CopyIlBytes_Click" />
                     <MenuItem Header="Edit IL (Whole Module)…" InputGesture="F6" Click="EditIl_Click" />
+                    <MenuItem Header="Edit Assembly Attributes (C#)…" Click="EditAssemblyAttributesCode_Click" />
+                    <MenuItem Header="Merge with Assembly…" Click="MergeWithAssembly_Click" />
+                    <MenuItem Header="Convert NetModule to Assembly" Click="ConvertNetModuleToAssembly_Click" />
+                    <MenuItem Header="Convert Assembly to NetModule" Click="ConvertAssemblyToNetModule_Click" />
                     <Separator />
                     <MenuItem Header="Go To Line…" InputGesture="Ctrl+G" Click="GoToLine_Click" />
                     <MenuItem Header="Go to MD Token…" InputGesture="Ctrl+D" Click="GoToMetadataToken_Click" />

@@ -29,7 +29,7 @@ public sealed record MetadataEditResult(
 /// Existing tokens are preserved for create/edit/duplicate operations; delete operations use a
 /// compact writer so removed rows never leave synthetic dummy types behind.
 /// </summary>
-public sealed class MetadataEditor
+public sealed partial class MetadataEditor
 {
 	private sealed class MetadataEditException : Exception
 	{
@@ -991,8 +991,10 @@ public sealed class MetadataEditor
 			ApplyGenericParameters(module, ctx, method.GenericParameters, ownerType, method, options.GenericParameters);
 			var retSig = ParseTypeSig(ctx, options.ReturnType, "Return type", allowVoid: true);
 			var parameters = options.Parameters ?? new List<ParameterOptions>();
+			var returnOption = parameters.FirstOrDefault(p => p.Sequence == 0);
+			var signatureParameters = parameters.Where(p => p.Sequence != 0).ToList();
 			var paramSigTypeList = new List<TypeSig>();
-			foreach (var p in parameters)
+			foreach (var p in signatureParameters)
 				paramSigTypeList.Add(ParseTypeSig(ctx, p.Type, $"Parameter '{p.Name}' type", allowVoid: false));
 			var genericCount = (uint)method.GenericParameters.Count;
 			var conv = (options.CallingConvention ?? CallingConvention.Default) & CallingConvention.Mask;
@@ -1029,40 +1031,41 @@ public sealed class MetadataEditor
 			}
 			method.MethodSig = sig;
 
-			// Rebuild parameter rows, reusing existing rows by sequence number.
+			// Rebuild parameter rows, reusing existing rows by sequence number. The return
+			// parameter (sequence 0) is retained and updated only when explicitly supplied.
 			var existingBySeq = new Dictionary<ushort, ParamDef>();
-			foreach (var existing in method.ParamDefs)
+			var existingDefs = method.ParamDefs.ToList();
+			foreach (var existing in existingDefs)
 				if (!existingBySeq.ContainsKey(existing.Sequence))
 					existingBySeq[existing.Sequence] = existing;
-			var returnParam = existingBySeq.TryGetValue(0, out var rp) ? rp : null;
 			var newParams = new List<ParamDef>();
+			ParamDef? returnParam = existingBySeq.TryGetValue(0, out var rp) ? rp : null;
+			existingBySeq.Remove(0);
+			if (returnOption is not null)
+			{
+				if (returnParam is null)
+				{
+					returnParam = new ParamDefUser(returnOption.Name ?? "", 0, returnOption.Attributes);
+					module.UpdateRowId(returnParam);
+				}
+				ApplyParameterOptions(module, ctx, ownerType, method, returnParam, returnOption, isNew: false);
+			}
 			if (returnParam is not null)
 				newParams.Add(returnParam);
-			existingBySeq.Remove(0);
-			for (var i = 0; i < parameters.Count; i++)
+			var usedSequences = new HashSet<ushort> { 0 };
+			for (var i = 0; i < signatureParameters.Count; i++)
 			{
-				var opt = parameters[i];
-				var seq = (ushort)(i + 1);
-				if (!existingBySeq.Remove(seq, out var p))
+				var opt = signatureParameters[i];
+				var seq = opt.Sequence ?? (ushort)(i + 1);
+				if (seq == 0 || !usedSequences.Add(seq))
+					throw new MetadataEditException($"Duplicate parameter sequence {seq}.");
+				if (!existingBySeq.TryGetValue(seq, out var p))
 				{
 					p = new ParamDefUser(opt.Name ?? "", seq, opt.Attributes);
+					existingBySeq[seq] = p;
 					module.UpdateRowId(p);
 				}
-				p.Name = opt.Name ?? "";
-				p.Sequence = seq;
-				var pattrs = opt.Attributes;
-				p.Constant = null;
-				if (opt.HasDefault)
-				{
-					pattrs |= ParamAttributes.HasDefault;
-					var elemType = opt.DefaultValueType ?? ConstantValueParser.InferElementType(opt.DefaultValue);
-					p.Constant = module.UpdateRowId(new ConstantUser(opt.DefaultValue, elemType));
-				}
-				else
-				{
-					pattrs &= ~ParamAttributes.HasDefault;
-				}
-				p.Attributes = pattrs;
+				ApplyParameterOptions(module, ctx, ownerType, method, p, opt, isNew: false, sequence: seq);
 				newParams.Add(p);
 			}
 			method.ParamDefs.Clear();
@@ -1151,6 +1154,54 @@ public sealed class MetadataEditor
 		{
 			ctx.OwnerType = oldOwnerType;
 			ctx.OwnerMethod = oldOwnerMethod;
+		}
+	}
+
+	private static void ApplyParameterOptions(ModuleDef module, TypeNameParserContext ctx, TypeDef ownerType, MethodDef method,
+		ParamDef param, ParameterOptions options, bool isNew, ushort? sequence = null)
+	{
+		param.Name = options.Name ?? "";
+		param.Sequence = sequence ?? options.Sequence ?? param.Sequence;
+		var existingAttrs = isNew ? (ParamAttributes)0 : param.Attributes;
+		const ParamAttributes knownBits = ParamAttributes.In | ParamAttributes.Out | ParamAttributes.Optional |
+			ParamAttributes.HasDefault | ParamAttributes.HasFieldMarshal | ParamAttributes.Retval | ParamAttributes.Lcid;
+		var pattrs = (options.Attributes & knownBits) | (existingAttrs & ~knownBits);
+		if (!options.AttributesSpecified && !isNew)
+		{
+			// Preserve Retval/Lcid flags when callers edit parameters without specifying full attributes.
+			pattrs = (pattrs & ~(ParamAttributes.Retval | ParamAttributes.Lcid)) |
+				(existingAttrs & (ParamAttributes.Retval | ParamAttributes.Lcid));
+		}
+		param.Constant = null;
+		if (options.HasDefault)
+		{
+			pattrs |= ParamAttributes.HasDefault;
+			var elemType = options.DefaultValueType ?? ConstantValueParser.InferElementType(options.DefaultValue);
+			param.Constant = module.UpdateRowId(new ConstantUser(options.DefaultValue, elemType));
+		}
+		else
+		{
+			pattrs &= ~ParamAttributes.HasDefault;
+		}
+		if (options.MarshalTypeSpecified || options.MarshalType is not null)
+		{
+			var marshal = BuildMarshalType(ctx, options.MarshalType);
+			param.MarshalType = marshal;
+			if (marshal is not null)
+				pattrs |= ParamAttributes.HasFieldMarshal;
+			else
+				pattrs &= ~ParamAttributes.HasFieldMarshal;
+		}
+		else if (!isNew)
+		{
+			// Not explicitly changed: keep existing marshal info and HasFieldMarshal flag.
+			pattrs = (pattrs & ~ParamAttributes.HasFieldMarshal) | (existingAttrs & ParamAttributes.HasFieldMarshal);
+		}
+		param.Attributes = pattrs;
+		if (options.CustomAttributes is not null)
+		{
+			var oldCas = isNew ? new List<CustomAttribute>() : param.CustomAttributes.ToList();
+			ApplyCustomAttributes(module, ctx, param.CustomAttributes, oldCas, options.CustomAttributes, ownerType, method);
 		}
 	}
 
@@ -1450,7 +1501,7 @@ public sealed class MetadataEditor
 			if (!seen.Add(gp.Name?.String ?? ""))
 				throw new MetadataEditException($"Duplicate generic parameter name '{gp.Name}'.");
 		}
-		// Second pass: constraints.
+		// Second pass: Kind/base constraints, constraints and custom attributes.
 		var oldOwnerType = ctx.OwnerType;
 		var oldOwnerMethod = ctx.OwnerMethod;
 		ctx.OwnerType = ownerType;
@@ -1460,8 +1511,14 @@ public sealed class MetadataEditor
 			for (var i = 0; i < options.Count; i++)
 			{
 				var gp = target[i];
+				var opt = options[i];
+				if (opt.Kind is not null)
+				{
+					var kindText = opt.Kind.Trim();
+					gp.Kind = kindText.Length == 0 ? null : ParseTypeDefOrRef(ctx, kindText, $"Kind on '{gp.Name}'");
+				}
 				gp.GenericParamConstraints.Clear();
-				foreach (var constraintText in options[i].Constraints ?? new List<string>())
+				foreach (var constraintText in opt.Constraints ?? new List<string>())
 				{
 					if (string.IsNullOrWhiteSpace(constraintText))
 						continue;
@@ -1470,6 +1527,11 @@ public sealed class MetadataEditor
 					gp.GenericParamConstraints.Add(constraint);
 					if (constraint.Rid == 0)
 						module.UpdateRowId(constraint);
+				}
+				if (opt.CustomAttributes is not null)
+				{
+					var oldCas = gp.CustomAttributes.ToList();
+					ApplyCustomAttributes(module, ctx, gp.CustomAttributes, oldCas, opt.CustomAttributes, ownerType, ownerMethod);
 				}
 			}
 		}
@@ -1568,6 +1630,45 @@ public sealed class MetadataEditor
 		}
 		var ctorMethod = ResolveOrCreateAttributeConstructor(module, ctx, attrType, argumentSigs);
 		var ctorParams = ctorMethod.MethodSig?.Params ?? new List<TypeSig>();
+		if (argOptions.Count != ctorParams.Count)
+			throw new MetadataEditException($"Custom attribute constructor expects {ctorParams.Count} argument(s), but {argOptions.Count} were provided.");
+		if (opt.ConstructorParameterTypes is { Count: > 0 } expectedParams)
+		{
+			var comparer = new SigComparer();
+			for (var i = 0; i < argOptions.Count && i < expectedParams.Count && i < ctorParams.Count; i++)
+			{
+				TypeSig actualSig;
+				try { actualSig = ctx.ParseTypeSig(argOptions[i].Type, allowVoid: false); }
+				catch (TypeNameParseException ex)
+				{
+					throw new MetadataEditException($"Custom attribute argument #{i + 1} type '{argOptions[i].Type}': {ex.Message}");
+				}
+				if (!comparer.Equals(actualSig, ctorParams[i]) && !comparer.Equals(actualSig, argumentSigs[i]))
+					throw new MetadataEditException($"Custom attribute argument #{i + 1} type '{argOptions[i].Type}' does not match constructor parameter type '{TypeNameFormatter.FormatEditable(ctorParams[i])}'.");
+			}
+		}
+		var usesStructs = false;
+		for (var i = 0; i < argOptions.Count; i++)
+		{
+			if (OptionMentionsStruct(module, ctx, ctorParams[i], argOptions[i]))
+			{
+				usesStructs = true;
+				break;
+			}
+		}
+		if (!usesStructs && opt.NamedArguments is not null)
+		{
+			foreach (var na in opt.NamedArguments)
+			{
+				if (NamedMentionsStruct(module, ctx, na))
+				{
+					usesStructs = true;
+					break;
+				}
+			}
+		}
+		if (usesStructs)
+			return CreateCustomAttributeWithStructs(module, ctx, opt, ctorMethod, ctorParams.ToList());
 		var caArgs = new List<CAArgument>();
 		for (var i = 0; i < argOptions.Count; i++)
 		{
@@ -1991,10 +2092,12 @@ public sealed class MetadataEditor
 				TryToLoadPdbFromDisk = false,
 			};
 			using var clone = ModuleDefMD.Load(currentBytes, creationOptions);
+			CopyGenericParamKinds(assembly.Module, clone);
 			var ctx = new TypeNameParserContext(clone);
 			var locator = mutate(clone, ctx);
 			var bytes = Serialize(clone, preserveRids);
 			assembly.ReplaceEditedModule(bytes);
+			SyncGenericParamKindsAfterReload(clone, assembly.Module);
 			var (token, fullName) = locator(assembly.Module);
 			return MetadataEditResult.Ok(token, fullName, bytes);
 		}

@@ -129,7 +129,7 @@
                 <MenuItem Header="_Save Code…" InputGesture="Ctrl+S" Command="{Binding SaveCodeCommand}" />
                 <MenuItem Header="Save _All" InputGesture="Ctrl+Shift+S" Command="{Binding SaveAllCommand}" />
                 <MenuItem Header="Save Assembly _As…" Command="{Binding SaveAssemblyAsCommand}" />
-                <MenuItem Header="Save _Module…" Command="{Binding SaveModuleCommand}" />
+                <MenuItem Header="{Binding SaveModuleMenuHeader}" Command="{Binding SaveModuleCommand}" />
                 <MenuItem Header="_Reload Assembly" InputGesture="Ctrl+R" Command="{Binding ReloadCommand}" />
                 <MenuItem Header="Reload A_ll Assemblies" Command="{Binding ReloadAllAssembliesCommand}" />
                 <Separator />
@@ -274,6 +274,13 @@
                 <MenuItem Header="Add Class _Members (C#)…" Command="{Binding AddClassMembersCSharpCommand}" />
                 <MenuItem Header="Add _Class (C#)…" Command="{Binding AddClassCSharpCommand}" />
                 <Separator />
+                <MenuItem Header="Convert NetModule to _Assembly" Command="{Binding ConvertNetModuleToAssemblyCommand}" />
+                <MenuItem Header="Convert Assembly to Net_Module" Command="{Binding ConvertAssemblyToNetModuleCommand}" />
+                <MenuItem Header="_Merge with Assembly…" Command="{Binding MergeWithAssemblyCommand}" />
+                <MenuItem Header="Add _New NetModule to Assembly…" Command="{Binding AddNewNetModuleToAssemblyCommand}" />
+                <MenuItem Header="Add _Existing NetModule to Assembly…" Command="{Binding AddExistingNetModuleToAssemblyCommand}" />
+                <MenuItem Header="_Remove NetModule from Assembly" Command="{Binding RemoveNetModuleFromAssemblyCommand}" />
+                <Separator />
                 <MenuItem Header="_Metadata">
                     <MenuItem Header="Undo Metadata Edit" InputGesture="Ctrl+Z" Command="{Binding UndoMetadataEditCommand}" />
                     <MenuItem Header="Redo Metadata Edit" InputGesture="Ctrl+Y" Command="{Binding RedoMetadataEditCommand}" />
@@ -300,6 +307,7 @@
                     <MenuItem Header="Delete Event" Command="{Binding DeleteEventCommand}" />
                     <MenuItem Header="Duplicate Event…" Command="{Binding DuplicateEventCommand}" />
                     <MenuItem Header="Edit Assembly…" Command="{Binding EditAssemblyCommand}" />
+                    <MenuItem Header="Edit Assembly Attributes (C#)…" Command="{Binding EditAssemblyAttributesCodeCommand}" />
                     <MenuItem Header="Edit Module…" Command="{Binding EditModuleCommand}" />
                     <MenuItem Header="Create Resource…" Command="{Binding CreateEmbeddedResourceCommand}" />
                     <MenuItem Header="Create File Resource…" Command="{Binding CreateFileResourceCommand}" />

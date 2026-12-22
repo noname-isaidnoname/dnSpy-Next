@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DnSpy.App.Views.CreateAssemblyDialog"
         Title="Create Assembly"
-        Width="580" SizeToContent="Height" CanResize="False"
+        Width="660" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}">
@@ -10,26 +10,90 @@
         <TextBlock Grid.Row="0" x:Name="HeadingText" Text="Create Assembly"
                    FontSize="14" FontWeight="SemiBold" />
 
-        <StackPanel Grid.Row="1" Spacing="8" Margin="0,12,0,0">
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" VerticalAlignment="Center" />
-                <TextBox Grid.Row="0" Grid.Column="1" x:Name="NameBox" MinHeight="30"
-                         PlaceholderText="Simple name (no path)" />
+        <ScrollViewer Grid.Row="1" MaxHeight="560" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="8" Margin="0,12,0,0">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="NameBox" MinHeight="30"
+                             PlaceholderText="Simple name (no path)" />
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Output path" VerticalAlignment="Center" />
-                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                    <TextBox Grid.Column="0" x:Name="PathBox" MinHeight="30"
-                             PlaceholderText="Virtual file path" />
-                    <Button Grid.Column="1" x:Name="BrowseButton" Classes="secondary" Content="…" MinWidth="32"
-                            Padding="8,4" Click="Browse_Click" ToolTip.Tip="Select output file" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Output path" VerticalAlignment="Center" />
+                    <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox Grid.Column="0" x:Name="PathBox" MinHeight="30"
+                                 PlaceholderText="Virtual file path" />
+                        <Button Grid.Column="1" x:Name="BrowseButton" Classes="secondary" Content="…" MinWidth="32"
+                                Padding="8,4" Click="Browse_Click" ToolTip.Tip="Select output file" />
+                    </Grid>
                 </Grid>
-            </Grid>
 
-            <TextBlock x:Name="InfoText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
-                       TextWrapping="Wrap" />
-            <TextBlock x:Name="ErrorText" FontSize="11.5" Foreground="{DynamicResource ErrorBrush}"
-                       TextWrapping="Wrap" IsVisible="False" />
-        </StackPanel>
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="CLR version" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="ClrVersionBox" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding}" SelectedIndex="3" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Mvid" VerticalAlignment="Center" />
+                    <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox Grid.Column="0" x:Name="MvidBox" MinHeight="28" PlaceholderText="GUID" />
+                        <Button Grid.Column="1" x:Name="NewMvidButton" Classes="secondary" Content="New MVID" Click="NewMvid_Click" Padding="8,3" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Version" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="VersionBox" MinHeight="28" Text="1.0.0.0" PlaceholderText="1.0.0.0" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Culture" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="3" Grid.Column="1" x:Name="CultureBox" MinHeight="28" PlaceholderText="neutral" />
+                </Grid>
+
+                <StackPanel x:Name="AssemblyOptionsPanel" Spacing="8">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Public key (hex)" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="0" Grid.Column="1" x:Name="PublicKeyBox" MinHeight="28" PlaceholderText="Optional public key hex" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Hash algorithm" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="HashAlgorithmBox" HorizontalAlignment="Stretch" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Process arch" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" x:Name="ProcessArchitectureBox" HorizontalAlignment="Stretch" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Content type" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="3" Grid.Column="1" x:Name="ContentTypeBox" HorizontalAlignment="Stretch" />
+                    </Grid>
+
+                    <WrapPanel Orientation="Horizontal">
+                        <CheckBox x:Name="RetargetableBox" Content="Retargetable" Margin="0,0,12,0" />
+                        <CheckBox x:Name="PaSpecifiedBox" Content="PA_Specified" Margin="0,0,12,0" />
+                        <CheckBox x:Name="EnableJitTrackingBox" Content="EnableJITcompileTracking" Margin="0,0,12,0" />
+                        <CheckBox x:Name="DisableJitOptimizerBox" Content="DisableJITcompileOptimizer" />
+                    </WrapPanel>
+                    <StackPanel Spacing="4">
+                        <Button x:Name="AddAttributeButton" Classes="secondary" Content="Add Assembly Attribute" Click="AddAttribute_Click" HorizontalAlignment="Left" Padding="8,2" />
+                        <ItemsControl x:Name="CustomAttributesList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,1">
+                                        <TextBox Grid.Column="0" MinHeight="26" Text="{Binding ConstructorType, Mode=TwoWay}" PlaceholderText="System.ObsoleteAttribute" />
+                                        <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveAttribute_Click" MinHeight="26" Padding="8,2" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button x:Name="AddDeclSecButton" Classes="secondary" Content="Add Security Declaration" Click="AddDeclSec_Click" HorizontalAlignment="Left" Padding="8,2" />
+                        <ItemsControl x:Name="DeclSecuritiesList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="Security declaration (Demand / SecurityPermissionAttribute Unrestricted)" FontSize="11" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock x:Name="InfoText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                           TextWrapping="Wrap" />
+                <TextBlock x:Name="ErrorText" FontSize="11.5" Foreground="{DynamicResource ErrorBrush}"
+                           TextWrapping="Wrap" IsVisible="False" />
+            </StackPanel>
+        </ScrollViewer>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
             <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="84"

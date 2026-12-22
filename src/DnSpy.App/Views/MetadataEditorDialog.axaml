@@ -596,11 +596,51 @@
                                                     <Button Grid.Column="2" Classes="secondary" Content="Remove" Click="RemoveParameter_Click" MinHeight="26" Padding="8,2" />
                                                 </Grid>
                                                 <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <TextBlock Text="Seq" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <TextBox Width="52" Text="{Binding SequenceText, Mode=TwoWay}" PlaceholderText="1" />
                                                     <CheckBox Content="In" IsChecked="{Binding IsIn, Mode=TwoWay}" />
                                                     <CheckBox Content="Out" IsChecked="{Binding IsOut, Mode=TwoWay}" />
                                                     <CheckBox Content="Optional" IsChecked="{Binding IsOptional, Mode=TwoWay}" />
+                                                    <CheckBox Content="Retval" IsChecked="{Binding IsRetval, Mode=TwoWay}" />
+                                                    <CheckBox Content="Lcid" IsChecked="{Binding IsLcid, Mode=TwoWay}" />
                                                     <CheckBox Content="HasDefault" IsChecked="{Binding HasDefault, Mode=TwoWay}" />
                                                     <TextBox Width="180" Text="{Binding DefaultValue, Mode=TwoWay}" IsEnabled="{Binding HasDefault}" PlaceholderText="Default value" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <CheckBox Content="HasFieldMarshal" IsChecked="{Binding HasFieldMarshal, Mode=TwoWay}" />
+                                                    <TextBlock Text="Marshal native type" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <TextBox Width="160" Text="{Binding MarshalNativeTypeText, Mode=TwoWay}" IsEnabled="{Binding HasFieldMarshal}" PlaceholderText="Boolean, LPStr, …" />
+                                                </StackPanel>
+                                                <StackPanel Spacing="3">
+                                                    <TextBlock Text="Parameter custom attributes" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <ItemsControl ItemsSource="{Binding CustomAttributes}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <StackPanel Spacing="2" Margin="0,1">
+                                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                                                        <TextBox Grid.Column="0" Text="{Binding ConstructorType, Mode=TwoWay}" PlaceholderText="System.ObsoleteAttribute" />
+                                                                        <Button Grid.Column="1" Classes="secondary" Content="✕" Click="RemoveParameterAttribute_Click" MinHeight="24" Padding="6,1" />
+                                                                    </Grid>
+                                                                    <ItemsControl ItemsSource="{Binding ConstructorArguments}">
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate>
+                                                                                <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                                    <TextBox Grid.Column="0" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.String" />
+                                                                                    <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
+                                                                                    <Button Grid.Column="2" Classes="secondary" Content="✕" Click="RemoveParameterAttributeArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                                </Grid>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+                                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                        <Button Classes="secondary" Content="Add Arg" Click="AddParameterAttributeArgument_Click" MinHeight="22" Padding="6,1" />
+                                                                        <Button Classes="secondary" Content="Add Attribute" Click="AddParameterAttribute_Click" MinHeight="22" Padding="6,1" />
+                                                                    </StackPanel>
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Button Classes="secondary" Content="Add Param Attribute" Click="AddParameterAttribute_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
@@ -639,6 +679,38 @@
                                                         <CheckBox Content="DefaultConstructor" IsChecked="{Binding DefaultConstructorConstraint, Mode=TwoWay}" />
                                                     </StackPanel>
                                                     <TextBox Text="{Binding ConstraintsText, Mode=TwoWay}" PlaceholderText="Constraints (comma separated, e.g. System.IDisposable)" />
+                                                    <TextBox Text="{Binding KindText, Mode=TwoWay}" PlaceholderText="Kind base constraint (e.g. System.ValueType) — optional" />
+                                                    <StackPanel Spacing="3">
+                                                        <TextBlock Text="Generic parameter custom attributes" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                        <ItemsControl ItemsSource="{Binding CustomAttributes}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <StackPanel Spacing="2" Margin="0,1">
+                                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                                                            <TextBox Grid.Column="0" Text="{Binding ConstructorType, Mode=TwoWay}" PlaceholderText="System.ObsoleteAttribute" />
+                                                                            <Button Grid.Column="1" Classes="secondary" Content="✕" Click="RemoveGenericParamAttribute_Click" MinHeight="24" Padding="6,1" />
+                                                                        </Grid>
+                                                                        <ItemsControl ItemsSource="{Binding ConstructorArguments}">
+                                                                            <ItemsControl.ItemTemplate>
+                                                                                <DataTemplate>
+                                                                                    <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                                        <TextBox Grid.Column="0" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.String" />
+                                                                                        <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
+                                                                                        <Button Grid.Column="2" Classes="secondary" Content="✕" Click="RemoveGenericParamAttributeArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                                    </Grid>
+                                                                                </DataTemplate>
+                                                                            </ItemsControl.ItemTemplate>
+                                                                        </ItemsControl>
+                                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                            <Button Classes="secondary" Content="Add Arg" Click="AddGenericParamAttributeArgument_Click" MinHeight="22" Padding="6,1" />
+                                                                            <Button Classes="secondary" Content="Add Attribute" Click="AddGenericParamAttribute_Click" MinHeight="22" Padding="6,1" />
+                                                                        </StackPanel>
+                                                                    </StackPanel>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <Button Classes="secondary" Content="Add Generic Param Attribute" Click="AddGenericParamAttribute_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                    </StackPanel>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -662,6 +734,38 @@
                                                         <CheckBox Content="DefaultConstructor" IsChecked="{Binding DefaultConstructorConstraint, Mode=TwoWay}" />
                                                     </StackPanel>
                                                     <TextBox Text="{Binding ConstraintsText, Mode=TwoWay}" PlaceholderText="Constraints (comma separated, e.g. System.IDisposable)" />
+                                                    <TextBox Text="{Binding KindText, Mode=TwoWay}" PlaceholderText="Kind base constraint (e.g. System.ValueType) — optional" />
+                                                    <StackPanel Spacing="3">
+                                                        <TextBlock Text="Generic parameter custom attributes" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                        <ItemsControl ItemsSource="{Binding CustomAttributes}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <StackPanel Spacing="2" Margin="0,1">
+                                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                                                            <TextBox Grid.Column="0" Text="{Binding ConstructorType, Mode=TwoWay}" PlaceholderText="System.ObsoleteAttribute" />
+                                                                            <Button Grid.Column="1" Classes="secondary" Content="✕" Click="RemoveGenericParamAttribute_Click" MinHeight="24" Padding="6,1" />
+                                                                        </Grid>
+                                                                        <ItemsControl ItemsSource="{Binding ConstructorArguments}">
+                                                                            <ItemsControl.ItemTemplate>
+                                                                                <DataTemplate>
+                                                                                    <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                                        <TextBox Grid.Column="0" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.String" />
+                                                                                        <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
+                                                                                        <Button Grid.Column="2" Classes="secondary" Content="✕" Click="RemoveGenericParamAttributeArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                                    </Grid>
+                                                                                </DataTemplate>
+                                                                            </ItemsControl.ItemTemplate>
+                                                                        </ItemsControl>
+                                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                            <Button Classes="secondary" Content="Add Arg" Click="AddGenericParamAttributeArgument_Click" MinHeight="22" Padding="6,1" />
+                                                                            <Button Classes="secondary" Content="Add Attribute" Click="AddGenericParamAttribute_Click" MinHeight="22" Padding="6,1" />
+                                                                        </StackPanel>
+                                                                    </StackPanel>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <Button Classes="secondary" Content="Add Generic Param Attribute" Click="AddGenericParamAttribute_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                    </StackPanel>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -831,9 +935,10 @@
                                     <DataTemplate>
                                         <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
                                             <StackPanel Spacing="5">
-                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                                                     <TextBox Grid.Column="0" Text="{Binding ConstructorType, Mode=TwoWay}" PlaceholderText="System.ObsoleteAttribute" />
-                                                    <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveCustomAttribute_Click" MinHeight="26" Padding="8,2" />
+                                                    <Button Grid.Column="1" Classes="secondary" Content="Pick Constructor…" Click="PickCustomAttributeConstructor_Click" MinHeight="26" Padding="8,2" />
+                                                    <Button Grid.Column="2" Classes="secondary" Content="Remove" Click="RemoveCustomAttribute_Click" MinHeight="26" Padding="8,2" />
                                                 </Grid>
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <CheckBox Content="Raw data (hex)" IsChecked="{Binding IsRawData, Mode=TwoWay}" />
@@ -844,10 +949,11 @@
                                                     <ItemsControl ItemsSource="{Binding ConstructorArguments}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
-                                                                <Grid ColumnDefinitions="120,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                <Grid ColumnDefinitions="120,*,Auto,Auto" ColumnSpacing="4" Margin="0,1">
                                                                     <TextBox Grid.Column="0" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.String" />
                                                                     <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
-                                                                    <Button Grid.Column="2" Classes="secondary" Content="✕" Click="RemoveCustomAttributeArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                    <Button Grid.Column="2" Classes="secondary" Content="Enum…" Click="PickEnumValue_Click" MinHeight="24" Padding="6,1" ToolTip.Tip="Pick an enum member value" />
+                                                                    <Button Grid.Column="3" Classes="secondary" Content="✕" Click="RemoveCustomAttributeArgument_Click" MinHeight="24" Padding="6,1" />
                                                                 </Grid>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>

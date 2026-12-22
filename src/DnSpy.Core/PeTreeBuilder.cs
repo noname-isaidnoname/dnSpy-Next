@@ -14,13 +14,13 @@ public sealed record PeFieldInfo(string Name, string Value)
 /// <summary>Builds the expandable PE / metadata structure tree using real dnlib PEReader values.</summary>
 internal static class PeTreeBuilder
 {
-    public static AssemblyTreeNode BuildPeNode(LoadedAssembly assembly)
+    public static AssemblyTreeNode BuildPeNode(LoadedAssembly assembly, ModuleDef? module = null)
     {
         IPEImage? pe = null;
         ModuleDefMD? md = null;
         try
         {
-            md = assembly.Module as ModuleDefMD;
+            md = (module ?? assembly.Module) as ModuleDefMD;
             pe = md?.Metadata?.PEImage;
         }
         catch

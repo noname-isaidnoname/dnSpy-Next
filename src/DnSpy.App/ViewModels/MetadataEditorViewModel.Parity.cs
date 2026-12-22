@@ -90,6 +90,8 @@ public sealed partial class MetadataEditorViewModel
 	private MetadataResourceKind? _pendingResourceKind;
 
 	public ObservableCollection<CustomAttributeRowViewModel> CustomAttributes { get; } = new();
+	/// <summary>Set by the dialog view to open the constructor picker for a custom attribute row.</summary>
+	public Func<CustomAttributeRowViewModel, Task>? PickConstructorHandler { get; set; }
 	public ObservableCollection<DeclSecurityRowViewModel> DeclSecurities { get; } = new();
 	public ObservableCollection<InterfaceRowViewModel> Interfaces { get; } = new();
 	public ObservableCollection<MethodSelectionRowViewModel> PropertyAdditionalGetters { get; } = new();
@@ -705,6 +707,13 @@ public sealed partial class MetadataEditorViewModel
 		}
 	}
 
+	/// <summary>Runs live validation immediately (used after row-internal collection edits).</summary>
+	public void RevalidateNow()
+	{
+		_validationError = null;
+		Revalidate();
+	}
+
 	private void Revalidate()
 	{
 		if (_suppressValidation || _validating)
@@ -743,10 +752,61 @@ public sealed partial class MetadataEditorViewModel
 	public void AddCustomAttribute()
 	{
 		var row = new CustomAttributeRowViewModel { ConstructorType = "System.ObsoleteAttribute" };
+		WireCustomAttributeRow(row);
 		CustomAttributes.Add(row);
 	}
 
+	private void WireCustomAttributeRow(CustomAttributeRowViewModel row)
+	{
+		row.PickConstructorCommand = new AsyncRelayCommand(async () =>
+		{
+			if (PickConstructorHandler is not null)
+				await PickConstructorHandler(row);
+		});
+	}
+
 	public void RemoveCustomAttribute(CustomAttributeRowViewModel row) => CustomAttributes.Remove(row);
+
+	/// <summary>
+	/// Picks a constructor signature for a custom attribute row and auto-populates typed
+	/// argument rows from the signature (preserving existing values positionally).
+	/// </summary>
+	public void ApplyCustomAttributeConstructor(CustomAttributeRowViewModel row, string typeFullName, IReadOnlyList<string> parameterTypes)
+	{
+		if (row is null)
+			return;
+		row.ConstructorType = typeFullName ?? "";
+		row.ConstructorParameterTypes.Clear();
+		if (parameterTypes is not null)
+			row.ConstructorParameterTypes.AddRange(parameterTypes);
+		var existing = row.ConstructorArguments.Select(a => (a.Type, a.Value)).ToList();
+		row.ConstructorArguments.Clear();
+		var count = parameterTypes?.Count ?? 0;
+		for (var i = 0; i < count; i++)
+		{
+			var ptype = parameterTypes![i];
+			var arg = new CustomAttributeArgumentRowViewModel { Type = ptype };
+			arg.Value = i < existing.Count ? existing[i].Value : DefaultCustomAttributeValue(ptype);
+			row.ConstructorArguments.Add(arg);
+		}
+		row.RefreshDisplayText();
+		Revalidate();
+	}
+
+	private static string DefaultCustomAttributeValue(string type)
+	{
+		var t = (type ?? "").Trim();
+		if (t is "bool" or "System.Boolean") return "false";
+		if (t is "char" or "System.Char") return "0";
+		if (t is "string" or "System.String") return "";
+		if (t is "sbyte" or "System.SByte" or "byte" or "System.Byte" or "short" or "System.Int16" or "ushort" or "System.UInt16" or
+			"int" or "System.Int32" or "uint" or "System.UInt32" or "long" or "System.Int64" or "ulong" or "System.UInt64" or
+			"float" or "System.Single" or "double" or "System.Double")
+			return "0";
+		if (t.EndsWith("[]", StringComparison.Ordinal)) return "[]";
+		if (t.Contains("System.Type", StringComparison.Ordinal)) return "System.Object";
+		return "0";
+	}
 	public void AddCustomAttributeArgument(CustomAttributeRowViewModel row) { row.AddArgument(); row.RefreshDisplayText(); }
 	public void RemoveCustomAttributeArgument(CustomAttributeRowViewModel row, CustomAttributeArgumentRowViewModel arg) { row.RemoveArgument(arg); row.RefreshDisplayText(); }
 	public void AddCustomAttributeNamedArgument(CustomAttributeRowViewModel row) { row.AddNamedArgument(); row.RefreshDisplayText(); }
@@ -773,7 +833,12 @@ public sealed partial class MetadataEditorViewModel
 
 	public void AddInterface() => Interfaces.Add(new InterfaceRowViewModel { TypeName = "System.IDisposable" });
 	public void RemoveInterface(InterfaceRowViewModel row) => Interfaces.Remove(row);
-	public void AddInterfaceCustomAttribute(InterfaceRowViewModel row) => row.AddCustomAttribute();
+	public void AddInterfaceCustomAttribute(InterfaceRowViewModel row)
+	{
+		row.AddCustomAttribute();
+		if (row.CustomAttributes.Count > 0)
+			WireCustomAttributeRow(row.CustomAttributes[^1]);
+	}
 	public void RemoveInterfaceCustomAttribute(InterfaceRowViewModel row, CustomAttributeRowViewModel ca) => row.CustomAttributes.Remove(ca);
 
 	public void AddPropertyAdditionalGetter() => PropertyAdditionalGetters.Add(NewMethodSelectionRow());
@@ -1299,6 +1364,7 @@ public sealed partial class MetadataEditorViewModel
 		{
 			var ca = list[i];
 			var row = new CustomAttributeRowViewModel();
+			WireCustomAttributeRow(row);
 			row.LoadUnchangedValues(() =>
 			{
 				var ctorType = GetAttributeConstructorTypeName(ca);
@@ -2022,10 +2088,23 @@ public sealed partial class MetadataEditorViewModel
 				return idErr;
 			if (!seen.Add(name))
 				return $"Duplicate generic parameter name '{name}'.";
+			if (!string.IsNullOrWhiteSpace(row.KindText))
+			{
+				try { ctx.ParseTypeDefOrRef(row.KindText.Trim()); }
+				catch (TypeNameParseException ex) { return $"Kind on '{name}': {ex.Message}"; }
+			}
 			foreach (var c in SplitTopLevelComma(row.ConstraintsText))
 			{
 				try { ctx.ParseTypeDefOrRef(c); }
 				catch (TypeNameParseException ex) { return $"Constraint '{c}' on '{name}': {ex.Message}"; }
+			}
+			foreach (var ca in row.CustomAttributes)
+			{
+				if (ca.IsUnchanged)
+					continue;
+				var err = ValidateCustomAttributeRow(ca, tempType, tempMethod);
+				if (err is not null)
+					return err;
 			}
 		}
 		return null;
@@ -2106,6 +2185,24 @@ public sealed partial class MetadataEditorViewModel
 			TypeSig? sig;
 			try { sig = ctx.ParseTypeSig(row.Type.Trim(), allowVoid: false); }
 			catch (TypeNameParseException ex) { return $"Parameter '{row.Name}' type: {ex.Message}"; }
+			if (!string.IsNullOrWhiteSpace(row.SequenceText) &&
+				!ushort.TryParse(row.SequenceText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+				return $"Parameter '{row.Name}' sequence must be an unsigned 16-bit integer.";
+			if (!string.IsNullOrWhiteSpace(row.MarshalNativeTypeText))
+			{
+				var mErr = MetadataEditor.ValidateMarshalTypeOptions(Assembly.Module, ctxInfo.OwnerType, ctxInfo.OwnerMethod,
+					new MarshalTypeOptions { NativeType = row.MarshalNativeTypeText.Trim() });
+				if (mErr is not null)
+					return $"Parameter '{row.Name}' marshal type: {mErr}";
+			}
+			foreach (var ca in row.CustomAttributes)
+			{
+				if (ca.IsUnchanged)
+					continue;
+				var caErr = ValidateCustomAttributeRow(ca, ctxInfo.OwnerType, ctxInfo.OwnerMethod);
+				if (caErr is not null)
+					return $"Parameter '{row.Name}': {caErr}";
+			}
 			if (row.HasDefault)
 			{
 				if (!ConstantValueParser.TryParse(row.DefaultValue, "Auto", sig, out _, out _, out var err))

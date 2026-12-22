@@ -129,6 +129,335 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		return new CSharpSourceDocument(DefaultSourceFileName, text, targetLine, targetColumn);
 	}
 
+	/// <summary>Returns the editable assembly-info C# source for Edit Assembly Attributes.</summary>
+	public CSharpSourceDocument CreateAssemblySource(LoadedAssembly assembly)
+	{
+		ArgumentNullException.ThrowIfNull(assembly);
+		string text;
+		try
+		{
+			var settings = DecompilerService.CreateSettings(DecompilerPreferences);
+			var resolver = new UniversalAssemblyResolver(assembly.Path, false, targetFramework: null, runtimePack: null);
+			foreach (var dir in assembly.SearchDirectories)
+			{
+				if (Directory.Exists(dir))
+					resolver.AddSearchDirectory(dir);
+			}
+			var assemblyDirectory = Path.GetDirectoryName(assembly.Path);
+			if (!string.IsNullOrEmpty(assemblyDirectory))
+				resolver.AddSearchDirectory(assemblyDirectory);
+			var bytes = assembly.GetInMemoryModuleBytes();
+			using PEFile peFile = bytes is null
+				? new PEFile(assembly.Path)
+				: new PEFile(assembly.Path, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
+			var decompiler = new CSharpDecompiler(peFile, resolver, settings);
+			text = decompiler.DecompileModuleAndAssemblyAttributesToString();
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+		{
+			throw new InvalidOperationException($"Failed to decompile assembly info: {ex.Message}", ex);
+		}
+		text = SanitizeDecompilerArtifacts(NormalizeLineEndings(text ?? ""));
+		// RefSafetyRules is compiler-reserved and cannot be reapplied in source (CS8335).
+		text = string.Join("\n", text.Split('\n').Where(line =>
+			!line.Contains("RefSafetyRules", StringComparison.Ordinal)));
+		// KeepAllAttributes semantics: the decompiler prints assembly/module attributes and
+		// declarative security attributes. Explicitly include exported/type-forwarded types when
+		// the decompiler output does not already contain them.
+		try
+		{
+			var module = assembly.Module;
+			var lines = new List<string>();
+			var existing = text;
+			foreach (var et in module.ExportedTypes)
+			{
+				var fullName = (et.FullName ?? "").Replace('/', '+').Trim();
+				if (fullName.Length == 0)
+					continue;
+				if (existing.Contains("TypeForwardedTo", StringComparison.Ordinal) &&
+					existing.Contains(fullName.Replace('+', '.'), StringComparison.Ordinal))
+					continue;
+				lines.Add($"[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(global::{fullName.Replace('+', '.')}))]");
+			}
+			if (lines.Count > 0)
+			{
+				var sb = new StringBuilder();
+				if (!string.IsNullOrWhiteSpace(existing))
+				{
+					sb.AppendLine(existing.TrimEnd());
+					sb.AppendLine();
+				}
+				else
+				{
+					sb.AppendLine("using System.Runtime.CompilerServices;");
+					sb.AppendLine();
+				}
+				foreach (var line in lines)
+					sb.AppendLine(line);
+				text = sb.ToString();
+			}
+		}
+		catch
+		{
+			// best effort for exported types
+		}
+		if (string.IsNullOrWhiteSpace(text))
+			text = "// Assembly attributes" + Environment.NewLine;
+		return new CSharpSourceDocument(DefaultSourceFileName, text, 1, 1);
+	}
+
+	/// <summary>Compiles assembly-info source and replaces assembly/module attributes, declsecs and exported types.</summary>
+	public async Task<CSharpCompileResult> CompileAndApplyAssemblyAsync(
+		LoadedAssembly assembly,
+		IReadOnlyList<CSharpSourceDocument> documents,
+		CancellationToken cancellationToken = default,
+		CSharpCompileOptions? options = null)
+	{
+		await Task.Yield();
+		cancellationToken.ThrowIfCancellationRequested();
+		ArgumentNullException.ThrowIfNull(assembly);
+		ArgumentNullException.ThrowIfNull(documents);
+		var compileResult = CompileCore(assembly, documents, checkAddTypeConflicts: false, cancellationToken, 0, options ?? DefaultCompileOptions ?? CSharpCompileOptions.Default);
+		if (!compileResult.Success || compileResult.AssemblyBytes is null)
+			return compileResult;
+		try
+		{
+			ApplyCompiledAssemblyInfo(assembly, compileResult.AssemblyBytes);
+			return compileResult;
+		}
+		catch (OperationCanceledException)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			return CreateFailureResult(MergeErrorId, $"Failed to apply assembly attributes: {ex.Message}", documents, compileResult.Elapsed);
+		}
+	}
+
+	private static void ApplyCompiledAssemblyInfo(LoadedAssembly assembly, byte[] compiledBytes)
+	{
+		using var compiledModule = LoadCompiledModule(compiledBytes);
+		var compiledAssembly = compiledModule.Assembly;
+		var currentBytes = GetCurrentModuleBytes(assembly);
+		using var clone = LoadCompiledModule(currentBytes);
+		var cloneAssembly = clone.Assembly ?? throw new InvalidOperationException("The target module has no assembly manifest.");
+		var importer = new Importer(clone, ImporterOptions.TryToUseExistingAssemblyRefs);
+
+		// Module attributes. Preserve compiler-reserved RefSafetyRules from the original module.
+		var preservedRefSafety = clone.CustomAttributes.Where(ca => string.Equals(ca.TypeFullName, "System.Runtime.CompilerServices.RefSafetyRulesAttribute", StringComparison.Ordinal)).ToList();
+		clone.CustomAttributes.Clear();
+		ImportCustomAttributes(clone, importer, compiledModule.CustomAttributes, clone.CustomAttributes);
+		RemoveDuplicateCustomAttributes(clone.CustomAttributes, "System.Security.UnverifiableCodeAttribute");
+		foreach (var ca in preservedRefSafety)
+			clone.CustomAttributes.Add(ca);
+
+		if (compiledAssembly is not null)
+		{
+			// Assembly attributes.
+			cloneAssembly.CustomAttributes.Clear();
+			ImportCustomAttributes(clone, importer, compiledAssembly.CustomAttributes, cloneAssembly.CustomAttributes);
+			RemoveDuplicateCustomAttributes(cloneAssembly.CustomAttributes, "System.Security.UnverifiableCodeAttribute");
+			// Assembly declarative security.
+			cloneAssembly.DeclSecurities.Clear();
+			foreach (var ds in compiledAssembly.DeclSecurities)
+				ImportDeclSecurity(clone, importer, ds, cloneAssembly.DeclSecurities);
+			RemoveDuplicateSecurityPermissionAttributes(cloneAssembly.DeclSecurities);
+		}
+
+		// Exported / type-forwarded types replace the target list.
+		clone.ExportedTypes.Clear();
+		var exportedMap = new Dictionary<dnlib.DotNet.ExportedType, dnlib.DotNet.ExportedType>();
+		foreach (var et in compiledModule.ExportedTypes)
+		{
+			var copy = clone.UpdateRowId(new ExportedTypeUser(clone, et.TypeDefId, et.TypeNamespace, et.Name, et.Attributes, null));
+			clone.ExportedTypes.Add(copy);
+			exportedMap[et] = copy;
+		}
+		foreach (var kv in exportedMap)
+		{
+			var impl = kv.Key.Implementation;
+			switch (impl)
+			{
+			case null:
+				break;
+			case AssemblyRef asmRef:
+				kv.Value.Implementation = FindOrCreateAssemblyRef(clone, asmRef);
+				break;
+			case FileDef file:
+				kv.Value.Implementation = clone.UpdateRowId(new FileDefUser(file.Name, file.Flags, file.HashValue ?? Array.Empty<byte>()));
+				break;
+			case dnlib.DotNet.ExportedType decl when exportedMap.TryGetValue(decl, out var mappedDecl):
+				kv.Value.Implementation = mappedDecl;
+				break;
+			}
+		}
+
+		var editedBytes = SerializeModule(clone);
+		// Validate by loading the serialized bytes before touching the live assembly.
+		using (var check = LoadCompiledModule(editedBytes))
+		{
+			_ = check.Assembly;
+		}
+		assembly.ReplaceEditedModule(editedBytes);
+	}
+
+	private static void RemoveDuplicateCustomAttributes(IList<dnlib.DotNet.CustomAttribute> attributes, string fullName)
+	{
+		var found = false;
+		for (var i = 0; i < attributes.Count; i++)
+		{
+			if (!string.Equals(attributes[i].TypeFullName, fullName, StringComparison.Ordinal))
+				continue;
+			if (!found)
+			{
+				found = true;
+				continue;
+			}
+			attributes.RemoveAt(i);
+			i--;
+		}
+	}
+
+	private static void RemoveDuplicateSecurityPermissionAttributes(IList<DeclSecurity> declSecs)
+	{
+		foreach (var ds in declSecs)
+		{
+			if (ds.Action != SecurityAction.RequestMinimum)
+				continue;
+			var found = false;
+			var list = ds.SecurityAttributes;
+			for (var i = 0; i < list.Count; i++)
+			{
+				if (!string.Equals(list[i].TypeFullName, "System.Security.Permissions.SecurityPermissionAttribute", StringComparison.Ordinal))
+					continue;
+				if (!found)
+				{
+					found = true;
+					continue;
+				}
+				list.RemoveAt(i);
+				i--;
+			}
+		}
+	}
+
+	private static void ImportCustomAttributes(ModuleDef target, Importer importer, IList<dnlib.DotNet.CustomAttribute> source, IList<dnlib.DotNet.CustomAttribute> dst)
+	{
+		foreach (var ca in source)
+		{
+			try
+			{
+				ICustomAttributeType? ctor = null;
+				if (ca.Constructor is MemberRef mr)
+					ctor = target.UpdateRowId(importer.Import(mr)) as ICustomAttributeType;
+				else if (ca.Constructor is MethodDef md)
+					ctor = md.Module == target ? md : importer.Import(md) as ICustomAttributeType;
+				else if (ca.Constructor is MethodSpec ms)
+					ctor = target.UpdateRowId(importer.Import(ms)) as ICustomAttributeType;
+				if (ctor is null)
+					continue;
+				var raw = ca.RawData;
+				if (raw is { Length: > 0 })
+				{
+					dst.Add(new dnlib.DotNet.CustomAttribute(ctor, raw));
+				}
+				else
+				{
+					var args = new List<CAArgument>();
+					foreach (var arg in ca.ConstructorArguments)
+					{
+						var argType = importer.Import(arg.Type);
+						var value = ImportCaValue(target, importer, arg.Value);
+						args.Add(new CAArgument(argType, value));
+					}
+					var named = new List<CANamedArgument>();
+					foreach (var na in ca.NamedArguments)
+					{
+						var naType = importer.Import(na.Type);
+						var value = ImportCaValue(target, importer, na.Argument is { } caArg ? caArg.Value : na.Value);
+						named.Add(new CANamedArgument(na.IsField, naType, na.Name, new CAArgument(naType, value)));
+					}
+					dst.Add(new dnlib.DotNet.CustomAttribute(ctor, args, named));
+				}
+			}
+			catch
+			{
+				// skip attributes that cannot be imported
+			}
+		}
+	}
+
+	private static object? ImportCaValue(ModuleDef target, Importer importer, object? value)
+	{
+		switch (value)
+		{
+		case null:
+			return null;
+		case TypeSig ts:
+			return importer.Import(ts);
+		case ITypeDefOrRef tdr:
+			return importer.Import(tdr);
+		case IList<CAArgument> list:
+			var result = new List<CAArgument>(list.Count);
+			foreach (var item in list)
+			{
+				var type = importer.Import(item.Type);
+				result.Add(new CAArgument(type, ImportCaValue(target, importer, item.Value)));
+			}
+			return result;
+		default:
+			return value;
+		}
+	}
+
+	private static void ImportDeclSecurity(ModuleDef target, Importer importer, DeclSecurity source, IList<DeclSecurity> dst)
+	{
+		try
+		{
+			var attrs = new List<SecurityAttribute>();
+			foreach (var sa in source.SecurityAttributes)
+			{
+				if (sa.AttributeType is null)
+					continue;
+				var type = importer.Import(sa.AttributeType);
+				if (type is null)
+					continue;
+				var copy = new SecurityAttribute(type);
+				foreach (var na in sa.NamedArguments)
+				{
+					if (na.Type is null)
+						continue;
+					var sig = importer.Import(na.Type);
+					if (sig is null)
+						continue;
+					object? value = na.Value;
+					if (value is ITypeDefOrRef tdr)
+						value = importer.Import(tdr);
+					copy.NamedArguments.Add(new CANamedArgument(na.IsField, sig, na.Name, new CAArgument(sig, value)));
+				}
+				attrs.Add(copy);
+			}
+			var ds = target.UpdateRowId(new DeclSecurityUser(source.Action, attrs));
+			dst.Add(ds);
+		}
+		catch
+		{
+			// skip malformed declaration
+		}
+	}
+
+	private static AssemblyRef FindOrCreateAssemblyRef(ModuleDef target, IAssembly source)
+	{
+		var existing = target.GetAssemblyRefs().FirstOrDefault(r =>
+			string.Equals(r.Name?.String, source.Name?.String, StringComparison.Ordinal) &&
+			(r.Version?.ToString() ?? "") == (source.Version?.ToString() ?? ""));
+		if (existing is not null)
+			return existing;
+		PublicKeyBase pk = source.PublicKeyOrToken is PublicKey publicKey ? publicKey.Token : source.PublicKeyOrToken ?? new PublicKeyToken();
+		return target.UpdateRowId(new AssemblyRefUser(source.Name, source.Version, pk, source.Culture ?? ""));
+	}
+
 	private static int ClampLine(string text, int lineNumber)
 	{
 		int lineCount = Math.Max(1, text.Split('\n').Length);
