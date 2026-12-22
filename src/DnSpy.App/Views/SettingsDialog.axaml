@@ -567,65 +567,90 @@
                 <ScrollViewer x:Name="PageDebugger" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="4" MaxWidth="700" HorizontalAlignment="Left">
                         <TextBlock Classes="page-title" Text="Debugger" />
-                        <TextBlock Classes="page-desc" Text="Defaults used when opening the interactive netcoredbg debugger. Value formatting, sorting, compiler-generated filtering, changed-variable highlighting, Just My Code, stop-at-entry and output logging are wired to the Debugger window; the remaining baseline options are persisted in the debugger settings model for engine parity." />
+                        <TextBlock Classes="page-desc" Text="Defaults used when opening the interactive netcoredbg debugger. Value formatting, sorting, variable filtering, compiler-generated filtering, changed-variable highlighting, Just My Code, step filters, stop-at-entry, call stack display, output categories, output logging and tool state are wired to the Debugger window. Disabled controls are not supported by netcoredbg adapter (property evaluation/function calls, string conversion, Ignore Debugger.Break(), process-memory modules, async debugging, MDA, anti-debug hooks, JIT-optimization suppression, debugger syntax highlighting, deprecated-member hiding, return values); their values are persisted for profile compatibility only." />
 
                         <TextBlock Classes="section" Text="General" />
                         <CheckBox Content="Stop at entry by default when launching" IsChecked="{Binding DebuggerStopAtEntryDefault, Mode=TwoWay}" />
                         <CheckBox Content="Log debug session output to the Output window" IsChecked="{Binding DebuggerLogSessionOutput, Mode=TwoWay}" />
                         <CheckBox Content="Show values in hexadecimal" IsChecked="{Binding DebuggerUseHexadecimal, Mode=TwoWay}" />
                         <CheckBox Content="Use digit separators" IsChecked="{Binding DebuggerUseDigitSeparators, Mode=TwoWay}" />
-                        <CheckBox Content="Enable syntax highlighting" IsChecked="{Binding DebuggerSyntaxHighlight, Mode=TwoWay}" />
+                        <CheckBox Content="Enable syntax highlighting" IsChecked="{Binding DebuggerSyntaxHighlight, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter (debugger panes are plain text)." />
                         <CheckBox Content="Display full strings (do not truncate)" IsChecked="{Binding DebuggerFullString, Mode=TwoWay}" />
                         <CheckBox Content="Show the Locals window when the debugger starts" IsChecked="{Binding DebuggerAutoOpenLocalsWindow, Mode=TwoWay}" />
 
                         <TextBlock Classes="section" Text="Disable debugger detection" />
-                        <TextBlock Classes="hint" Text="Persisted baseline anti-debug options; the netcoredbg DAP adapter does not install native Windows hooks." />
-                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="0">
-                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="IsDebuggerPresent" IsChecked="{Binding DebuggerAntiIsDebuggerPresent, Mode=TwoWay}" />
-                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="CheckRemoteDebuggerPresent" IsChecked="{Binding DebuggerAntiCheckRemoteDebuggerPresent, Mode=TwoWay}" />
-                            <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="System.Diagnostics.Debugger" IsChecked="{Binding DebuggerPreventManagedDebuggerDetection, Mode=TwoWay}" />
-                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="NtRaiseHardError" IsChecked="{Binding DebuggerAntiNtRaiseHardError, Mode=TwoWay}" />
-                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="CloseHandle" IsChecked="{Binding DebuggerAntiCloseHandle, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="Not supported by netcoredbg adapter (no native Windows hooks or anti-debug launch options). Controls are disabled; values are persisted for profile compatibility." />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="0" IsEnabled="False">
+                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="IsDebuggerPresent" IsChecked="{Binding DebuggerAntiIsDebuggerPresent, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="CheckRemoteDebuggerPresent" IsChecked="{Binding DebuggerAntiCheckRemoteDebuggerPresent, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="System.Diagnostics.Debugger" IsChecked="{Binding DebuggerPreventManagedDebuggerDetection, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="NtRaiseHardError" IsChecked="{Binding DebuggerAntiNtRaiseHardError, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="CloseHandle" IsChecked="{Binding DebuggerAntiCloseHandle, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
                         </Grid>
 
                         <TextBlock Classes="section" Text="Property evaluation and stepping" />
-                        <CheckBox x:Name="DebuggerPropertyEvalCheckBox" Content="Enable property evaluation and other implicit function calls" IsChecked="{Binding DebuggerPropertyEvalAndFunctionCalls, Mode=TwoWay}" IsCheckedChanged="DebuggerPropertyEval_Changed" />
-                        <CheckBox x:Name="DebuggerStringConversionCheckBox" Content="Call string-conversion function on objects in variable windows" IsChecked="{Binding DebuggerUseStringConversionFunction, Mode=TwoWay}" />
-                        <CheckBox Content="Step over properties and operators" IsChecked="{Binding DebuggerStepOverPropertiesAndOperators, Mode=TwoWay}" />
-                        <CheckBox Content="Ignore Debugger.Break() and break instructions" IsChecked="{Binding DebuggerIgnoreBreakInstructions, Mode=TwoWay}" />
+                        <CheckBox x:Name="DebuggerPropertyEvalCheckBox" Content="Enable property evaluation and other implicit function calls" IsChecked="{Binding DebuggerPropertyEvalAndFunctionCalls, Mode=TwoWay}" IsEnabled="False" IsCheckedChanged="DebuggerPropertyEval_Changed" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                        <CheckBox x:Name="DebuggerStringConversionCheckBox" Content="Call string-conversion function on objects in variable windows" IsChecked="{Binding DebuggerUseStringConversionFunction, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                        <CheckBox Content="Step over properties and operators" IsChecked="{Binding DebuggerStepOverPropertiesAndOperators, Mode=TwoWay}" ToolTip.Tip="Client-side step loop: steps out of property/operator methods." />
+                        <CheckBox Content="Ignore Debugger.Break() and break instructions" IsChecked="{Binding DebuggerIgnoreBreakInstructions, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
 
                         <TextBlock Classes="section" Text="Windows, processes and exceptions" />
-                        <CheckBox Content="Debug files loaded from process memory (don't use files on disk)" IsChecked="{Binding DebuggerUseMemoryModules, Mode=TwoWay}" />
+                        <CheckBox Content="Debug files loaded from process memory (don't use files on disk)" IsChecked="{Binding DebuggerUseMemoryModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
                         <CheckBox Content="Break all processes when one process breaks" IsChecked="{Binding DebuggerBreakAllProcesses, Mode=TwoWay}" />
-                        <CheckBox Content="Enable async debugging" IsChecked="{Binding DebuggerAsyncDebugging, Mode=TwoWay}" />
+                        <CheckBox Content="Enable async debugging" IsChecked="{Binding DebuggerAsyncDebugging, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
                         <CheckBox Content="Focus the debugged process" IsChecked="{Binding DebuggerFocusActiveProcess, Mode=TwoWay}" />
                         <CheckBox Content="Bring dnSpy to the foreground when the process breaks" IsChecked="{Binding DebuggerFocusDebuggerWhenProcessBreaks, Mode=TwoWay}" />
-                        <CheckBox Content="Redirect GUI console output to the Output window" IsChecked="{Binding DebuggerRedirectGuiConsoleOutput, Mode=TwoWay}" />
-                        <CheckBox Content="Enable Managed Debugging Assistants (MDA)" IsChecked="{Binding DebuggerEnableManagedDebuggingAssistants, Mode=TwoWay}" />
+                        <CheckBox Content="Redirect GUI console output to the Output window" IsChecked="{Binding DebuggerRedirectGuiConsoleOutput, Mode=TwoWay}" ToolTip.Tip="DAP console output capture: when off, program stdout/stderr is not shown or mirrored." />
+                        <CheckBox Content="Enable Managed Debugging Assistants (MDA)" IsChecked="{Binding DebuggerEnableManagedDebuggingAssistants, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
                         <CheckBox x:Name="DebuggerJmcCheckBox" Content="Enable Just My Code" IsChecked="{Binding DebuggerEnableJustMyCodeDebugging, Mode=TwoWay}" IsCheckedChanged="DebuggerJmc_Changed" />
-                        <CheckBox x:Name="DebuggerStepOverSystemCheckBox" Content="Step over code in system modules" IsChecked="{Binding DebuggerStepOverCodeInSystemModules, Mode=TwoWay}" />
-                        <CheckBox x:Name="DebuggerOnlyPrimaryCheckBox" Content="Only step into code in the primary module" IsChecked="{Binding DebuggerOnlyStepIntoCodeInPrimaryModule, Mode=TwoWay}" />
+                        <CheckBox x:Name="DebuggerStepOverSystemCheckBox" Content="Step over code in system modules" IsChecked="{Binding DebuggerStepOverCodeInSystemModules, Mode=TwoWay}" ToolTip.Tip="Client-side step loop." />
+                        <CheckBox x:Name="DebuggerOnlyPrimaryCheckBox" Content="Only step into code in the primary module" IsChecked="{Binding DebuggerOnlyStepIntoCodeInPrimaryModule, Mode=TwoWay}" ToolTip.Tip="Client-side step loop." />
                         <CheckBox Content="Show raw structure of objects in variable windows" IsChecked="{Binding DebuggerShowRawStructureOfObjects, Mode=TwoWay}" />
-                        <CheckBox Content="Ignore unhandled exceptions" IsChecked="{Binding DebuggerIgnoreUnhandledExceptions, Mode=TwoWay}" />
-                        <StackPanel Spacing="2">
+                        <CheckBox Content="Ignore unhandled exceptions" IsChecked="{Binding DebuggerIgnoreUnhandledExceptions, Mode=TwoWay}" ToolTip.Tip="Client-side stop filter (works when Break on all exceptions is off)." />
+                        <StackPanel Spacing="2" IsEnabled="False">
                             <TextBlock Classes="section" Text="Suppress JIT optimization on module load" />
-                            <CheckBox Content="System modules" IsChecked="{Binding DebuggerSuppressJITOptimizationSystemModules, Mode=TwoWay}" />
-                            <CheckBox Content="Program modules" IsChecked="{Binding DebuggerSuppressJITOptimizationProgramModules, Mode=TwoWay}" />
+                            <CheckBox Content="System modules" IsChecked="{Binding DebuggerSuppressJITOptimizationSystemModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Content="Program modules" IsChecked="{Binding DebuggerSuppressJITOptimizationProgramModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
                         </StackPanel>
 
                         <TextBlock Classes="section" Text="Variables and member display" />
                         <CheckBox Content="Hide compiler-generated members" IsChecked="{Binding DebuggerHideCompilerGeneratedMembers, Mode=TwoWay}" />
                         <CheckBox Content="Respect HideMember attributes" IsChecked="{Binding DebuggerRespectHideMemberAttributes, Mode=TwoWay}" />
-                        <CheckBox Content="Hide deprecated members in variable windows" IsChecked="{Binding DebuggerHideDeprecatedError, Mode=TwoWay}" />
+                        <CheckBox Content="Hide deprecated members in variable windows" IsChecked="{Binding DebuggerHideDeprecatedError, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter (no obsolete metadata in DAP variables)." />
                         <CheckBox Content="Sort parameters" IsChecked="{Binding DebuggerSortParameters, Mode=TwoWay}" />
                         <CheckBox Content="Sort locals" IsChecked="{Binding DebuggerSortLocals, Mode=TwoWay}" />
                         <CheckBox Content="Group parameters and locals together" IsChecked="{Binding DebuggerGroupParametersAndLocalsTogether, Mode=TwoWay}" />
                         <CheckBox Content="Show compiler-generated variables" IsChecked="{Binding DebuggerShowCompilerGeneratedVariables, Mode=TwoWay}" />
                         <CheckBox Content="Show decompiler-generated variables" IsChecked="{Binding DebuggerShowDecompilerGeneratedVariables, Mode=TwoWay}" />
                         <CheckBox Content="Show raw locals" IsChecked="{Binding DebuggerShowRawLocals, Mode=TwoWay}" />
-                        <CheckBox Content="Show return values" IsChecked="{Binding DebuggerShowReturnValues, Mode=TwoWay}" />
+                        <CheckBox Content="Show return values" IsChecked="{Binding DebuggerShowReturnValues, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="netcoredbg DAP does not provide return values (shown if a future adapter supplies them)." />
                         <CheckBox Content="Highlight changed variables" IsChecked="{Binding DebuggerHighlightChangedVariables, Mode=TwoWay}" />
                         <CheckBox Content="Show only public members" IsChecked="{Binding DebuggerShowOnlyPublicMembers, Mode=TwoWay}" />
+
+                        <TextBlock Classes="section" Text="Debugger output logger categories" />
+                        <TextBlock Classes="hint" Text="Persisted category toggles for the Debugger window Output panel; enabled categories are also mirrored to the main Output window when 'Log debug session output' is checked." />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="0">
+                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="Program stdout" IsChecked="{Binding DebuggerOutputShowProgramStdout, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="Program stderr" IsChecked="{Binding DebuggerOutputShowProgramStderr, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="Debugger messages" IsChecked="{Binding DebuggerOutputShowDebuggerMessages, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="Module events" IsChecked="{Binding DebuggerOutputShowModuleEvents, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="Thread events" IsChecked="{Binding DebuggerOutputShowThreadEvents, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="2" Grid.Column="1" Classes="compact" Content="Process events" IsChecked="{Binding DebuggerOutputShowProcessEvents, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="3" Grid.Column="0" Classes="compact" Content="Exception events" IsChecked="{Binding DebuggerOutputShowExceptionEvents, Mode=TwoWay}" />
+                        </Grid>
+
+                        <TextBlock Classes="section" Text="Call Stack window display" />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="0">
+                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="Module names" IsChecked="{Binding DebuggerCallStackShowModuleNames, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="Parameter types" IsChecked="{Binding DebuggerCallStackShowParameterTypes, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="Parameter names" IsChecked="{Binding DebuggerCallStackShowParameterNames, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="Parameter values" IsChecked="{Binding DebuggerCallStackShowParameterValues, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="Declaring type" IsChecked="{Binding DebuggerCallStackShowDeclaringType, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="2" Grid.Column="1" Classes="compact" Content="Namespace" IsChecked="{Binding DebuggerCallStackShowNamespace, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="3" Grid.Column="0" Classes="compact" Content="Return type" IsChecked="{Binding DebuggerCallStackShowReturnType, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="3" Grid.Column="1" Classes="compact" Content="Metadata tokens" IsChecked="{Binding DebuggerCallStackShowTokens, Mode=TwoWay}" />
+                            <CheckBox Grid.Row="4" Grid.Column="0" Classes="compact" Content="Intrinsic keywords" IsChecked="{Binding DebuggerCallStackShowIntrinsicKeywords, Mode=TwoWay}" />
+                        </Grid>
 
                         <TextBlock Classes="section" Text="Language" />
                         <Border Classes="card">

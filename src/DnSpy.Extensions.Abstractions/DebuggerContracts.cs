@@ -3,6 +3,7 @@
 
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 
 namespace DnSpy.Extensions;
 
@@ -56,9 +57,61 @@ public sealed record DapBreakpointSpec(
 	bool Enabled = true,
 	string? Filter = null,
 	DapBreakpointConditionKind ConditionKind = DapBreakpointConditionKind.IsTrue,
-	bool ContinueOnHit = true)
+	bool ContinueOnHit = true,
+	string? Labels = null,
+	bool IsTemporary = false)
 {
 	public bool IsTracepoint => !string.IsNullOrWhiteSpace(LogMessage);
+
+	/// <summary>Comma/space separated labels shown in the Breakpoints window and exported with saved breakpoints.</summary>
+	public IReadOnlyList<string> LabelList => string.IsNullOrWhiteSpace(Labels)
+		? Array.Empty<string>()
+		: Labels!.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+/// <summary>One DAP function breakpoint (setFunctionBreakpoints). netcoredbg supports function breakpoints natively.</summary>
+public sealed record DapFunctionBreakpointSpec(
+	string Name,
+	bool Enabled = true,
+	string? Condition = null,
+	string? HitCondition = null,
+	string? Labels = null);
+
+/// <summary>Function breakpoint support layered on top of the DAP debugger service (netcoredbg advertises supportsFunctionBreakpoints).</summary>
+public interface IDapFunctionBreakpointService
+{
+	Task<IReadOnlyList<DebugBreakpointInfo>> SetFunctionBreakpointsAsync(
+		IReadOnlyList<DapFunctionBreakpointSpec> breakpoints,
+		CancellationToken cancellationToken = default);
+}
+
+/// <summary>Hit-count reset API (baseline Breakpoints window Reset Hit Count).</summary>
+public interface IDapHitCountResetService
+{
+	/// <summary>Resets client-side hit counts for a file (or every file when null) and optional line.</summary>
+	void ResetHitCounts(string? filePath = null, int? line = null);
+}
+
+/// <summary>DAP setExpression support (edit a watch result when the adapter advertises supportsSetExpression).</summary>
+public interface IDapExpressionDebuggerService
+{
+	Task<DebugSetVariableResult> SetExpressionAsync(
+		int frameId,
+		string expression,
+		string value,
+		CancellationToken cancellationToken = default);
+}
+
+/// <summary>Real DAP module load notification (from module events) for module breakpoints.</summary>
+public interface IDapModuleLoadEventService
+{
+	event EventHandler<DebuggerModuleInfo>? ModuleLoaded;
+}
+
+/// <summary>Creates independent DAP debugger sessions so one netcoredbg process can be used per debuggee.</summary>
+public interface IMultiProcessDebuggerExtension
+{
+	IDapDebuggerService CreateDebugSession();
 }
 
 /// <summary>Context in which a breakpoint filter expression is evaluated.</summary>
@@ -889,10 +942,19 @@ public sealed record DapLaunchRequest(
 /// <summary>One entry of the DAP <c>setExceptionBreakpoints.filterOptions</c> array.</summary>
 public sealed record DapExceptionFilterOption(string FilterId, string? Condition = null);
 
+/// <summary>Per-exception client-side module conditions (netcoredbg DAP cannot evaluate predicates).</summary>
+public sealed record DapExceptionConditionSpec(
+	string ExceptionType,
+	bool BreakWhenThrown,
+	IReadOnlyList<DebuggerExceptionCondition> Conditions,
+	string? ExceptionModule = null);
+
 /// <summary>DAP exception breakpoint configuration.</summary>
 public sealed record DapExceptionSettings(
 	IReadOnlyList<string> Filters,
-	IReadOnlyList<DapExceptionFilterOption>? FilterOptions = null);
+	IReadOnlyList<DapExceptionFilterOption>? FilterOptions = null,
+	IReadOnlyList<DapExceptionConditionSpec>? Conditions = null,
+	bool IgnoreUnhandledExceptions = false);
 
 public sealed record DebuggerExceptionFilter(string Filter, string Label);
 
@@ -907,6 +969,18 @@ public sealed record DebuggerAdapterCapabilities(
 {
 	public IReadOnlyList<DebuggerExceptionFilter> ExceptionFilters { get; init; } =
 		ExceptionFilters ?? Array.Empty<DebuggerExceptionFilter>();
+	/// <summary>True when the adapter advertises DAP <c>supportsSetExpression</c>.</summary>
+	public bool SupportsSetExpression { get; init; }
+	/// <summary>True when the adapter advertises DAP <c>supportsSetVariable</c>.</summary>
+	public bool SupportsTerminateRequest { get; init; }
+	/// <summary>True when the adapter advertises DAP <c>supportsStepBack</c>.</summary>
+	public bool SupportsStepBack { get; init; }
+	/// <summary>True when the adapter advertises DAP <c>supportsExceptionInfoRequest</c>.</summary>
+	public bool SupportsExceptionInfoRequest { get; init; }
+	/// <summary>True when the adapter advertises DAP <c>supportsModulesRequest</c>.</summary>
+	public bool SupportsModulesRequest { get; init; }
+	/// <summary>True when the adapter advertises DAP <c>supportsReadMemoryRequest</c>.</summary>
+	public bool SupportsReadMemoryRequest { get; init; }
 }
 
 /// <summary>Result of editing a variable through DAP <c>setVariable</c>.</summary>
@@ -1063,6 +1137,17 @@ public sealed record DebuggerSettingsOptions
 	public bool HideCompilerGeneratedMembers { get; init; } = true;
 	public bool RespectHideMemberAttributes { get; init; } = true;
 	public bool HideDeprecatedError { get; init; }
+
+	// Call Stack window display options (persisted with the other debugger settings).
+	public bool CallStackShowModuleNames { get; init; } = true;
+	public bool CallStackShowParameterTypes { get; init; } = true;
+	public bool CallStackShowParameterNames { get; init; } = true;
+	public bool CallStackShowParameterValues { get; init; } = true;
+	public bool CallStackShowDeclaringType { get; init; } = true;
+	public bool CallStackShowNamespace { get; init; } = true;
+	public bool CallStackShowReturnType { get; init; } = true;
+	public bool CallStackShowTokens { get; init; } = true;
+	public bool CallStackShowIntrinsicKeywords { get; init; } = true;
 
 	/// <summary>Default output category visibility used when creating <see cref="DebuggerWindowOptions"/>.</summary>
 	public DebuggerOutputCategoryOptions OutputCategories { get; init; } = new();
@@ -1977,16 +2062,47 @@ public sealed class DebugProgramOptionsCache
 			return _byFile.TryGetValue(key, out options!);
 	}
 
+	public event Action<string, DebugProgramCachedOptions>? OptionsStored;
+
 	public void Store(string? programPath, DebugProgramCachedOptions options)
 	{
 		if (options is null)
 			return;
+		string fullKey;
 		lock (_gate)
 		{
 			_lastEngineId = options.EngineId;
 			string key = NormalizeKey(programPath);
 			if (key.Length > 0)
 				_byFile[key] = options;
+			fullKey = key;
+		}
+		if (fullKey.Length > 0)
+			OptionsStored?.Invoke(fullKey, options);
+	}
+
+	public IReadOnlyDictionary<string, DebugProgramCachedOptions> Snapshot()
+	{
+		lock (_gate)
+			return new Dictionary<string, DebugProgramCachedOptions>(_byFile, StringComparer.Ordinal);
+	}
+
+	public void Load(IEnumerable<KeyValuePair<string, DebugProgramCachedOptions>> entries)
+	{
+		if (entries is null)
+			return;
+		lock (_gate)
+		{
+			_byFile.Clear();
+			_lastEngineId = null;
+			foreach (var pair in entries)
+			{
+				string key = NormalizeKey(pair.Key);
+				if (key.Length == 0 || pair.Value is null)
+					continue;
+				_byFile[key] = pair.Value;
+				_lastEngineId = pair.Value.EngineId;
+			}
 		}
 	}
 
@@ -2012,5 +2128,453 @@ public sealed class DebugProgramOptionsCache
 		{
 			return path;
 		}
+	}
+}
+
+// -------------------------------------------------------------------------
+// Tracepoint message parsing (baseline TracepointMessageParser / Creator)
+// -------------------------------------------------------------------------
+
+public enum TracepointTokenKind
+{
+	Literal,
+	Expression,
+	Keyword,
+}
+
+public sealed record TracepointToken(TracepointTokenKind Kind, string Text);
+
+/// <summary>
+/// Parses baseline tracepoint/log messages: <c>{expr}</c> expression placeholders, escapes
+/// (<c>\a \b \f \n \r \t \v \\ \$ \{ \}</c>) and <c>$KEYWORD</c> diagnostics. The parser is shared
+/// by the DAP service (message formatting) and the Breakpoint Settings dialog (validation).
+/// </summary>
+public static class TracepointMessageParser
+{
+	private static readonly string[] KeywordBases =
+	{
+		"ADDRESS", "ADID", "BPADDR", "CALLERMODULE", "CALLEROFFSET", "CALLERTOKEN",
+		"CALLSTACK", "CALLER", "FUNCTION", "MID", "PNAME", "PID", "TNAME", "TID",
+	};
+
+	private static string Escape(char c) => c switch
+	{
+		'a' => "\a",
+		'b' => "\b",
+		'f' => "\f",
+		'n' => "\n",
+		'r' => "\r",
+		't' => "\t",
+		'v' => "\v",
+		'\\' => "\\",
+		'$' => "$",
+		'{' => "{",
+		'}' => "}",
+		_ => "",
+	};
+
+	/// <summary>Returns null when the tracepoint message is syntactically valid, otherwise an error message.</summary>
+	public static string? Validate(string? template) => Parse(template, out string? error) is null ? error ?? "Invalid log message." : null;
+
+	/// <summary>Parses a tracepoint message. Returns null and sets <paramref name="error"/> on invalid syntax.</summary>
+	public static IReadOnlyList<TracepointToken>? Parse(string? template, out string? error)
+	{
+		error = null;
+		string text = template ?? "";
+		var tokens = new List<TracepointToken>();
+		var literal = new StringBuilder();
+		void FlushLiteral()
+		{
+			if (literal.Length > 0)
+			{
+				tokens.Add(new TracepointToken(TracepointTokenKind.Literal, literal.ToString()));
+				literal.Clear();
+			}
+		}
+		int i = 0;
+		while (i < text.Length)
+		{
+			char c = text[i];
+			if (c == '\\')
+			{
+				if (i + 1 >= text.Length)
+				{
+					error = "Trailing escape character '\\'.";
+					return null;
+				}
+				string escaped = Escape(text[i + 1]);
+				if (escaped.Length == 0)
+				{
+					error = $"Invalid escape sequence '\\{text[i + 1]}'. Use \\a \\b \\f \\n \\r \\t \\v \\\\ \\$ \\{{ \\}}.";
+					return null;
+				}
+				literal.Append(escaped);
+				i += 2;
+				continue;
+			}
+			if (c == '{')
+			{
+				FlushLiteral();
+				int close = text.IndexOf('}', i + 1);
+				if (close < 0)
+				{
+					error = "Unterminated expression placeholder '{'.";
+					return null;
+				}
+				string expression = text.Substring(i + 1, close - i - 1);
+				if (expression.Contains('{', StringComparison.Ordinal))
+				{
+					error = "Nested '{' in expression placeholder.";
+					return null;
+				}
+				if (string.IsNullOrWhiteSpace(expression))
+				{
+					error = "Empty expression placeholder '{}'.";
+					return null;
+				}
+				tokens.Add(new TracepointToken(TracepointTokenKind.Expression, expression.Trim()));
+				i = close + 1;
+				continue;
+			}
+			if (c == '$')
+			{
+				int start = i + 1;
+				int end = start;
+				while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] == '_'))
+					end++;
+				if (end > start && TryNormalizeKeyword(text.Substring(start, end - start), out string keyword))
+				{
+					FlushLiteral();
+					tokens.Add(new TracepointToken(TracepointTokenKind.Keyword, keyword));
+					i = end;
+					continue;
+				}
+			}
+			literal.Append(c);
+			i++;
+		}
+		FlushLiteral();
+		if (tokens.Count == 0)
+			tokens.Add(new TracepointToken(TracepointTokenKind.Literal, ""));
+		return tokens;
+	}
+
+	private static bool TryNormalizeKeyword(string candidate, out string keyword)
+	{
+		keyword = "";
+		string upper = candidate.ToUpperInvariant();
+		foreach (string baseName in KeywordBases)
+		{
+			if (!upper.StartsWith(baseName, StringComparison.Ordinal))
+				continue;
+			string suffix = upper[baseName.Length..];
+			if (suffix.Length == 0)
+			{
+				keyword = baseName;
+				return true;
+			}
+			if (suffix.All(char.IsDigit))
+			{
+				keyword = baseName + suffix;
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
+// -------------------------------------------------------------------------
+// Module breakpoints
+// -------------------------------------------------------------------------
+
+public enum DapModuleBreakpointKind
+{
+	/// <summary>Pause the process when the matching module loads; the debugger reports a "module load" stop.</summary>
+	PauseOnLoad,
+	/// <summary>Set a real DAP function breakpoint (for example a module .cctor or entry point method).</summary>
+	FunctionBreakpoint,
+}
+
+/// <summary>One persisted module breakpoint: wildcard name/path, enabled state, order and action.</summary>
+public sealed record DapModuleBreakpointSpec(
+	string NamePattern,
+	string? PathPattern = null,
+	bool Enabled = true,
+	int Order = 0,
+	DapModuleBreakpointKind Kind = DapModuleBreakpointKind.PauseOnLoad,
+	string? FunctionName = null)
+{
+	public string KindDisplay => Kind == DapModuleBreakpointKind.FunctionBreakpoint
+		? $"Function: {FunctionName}"
+		: "Pause when loaded";
+}
+
+public static class DapModuleBreakpointMatcher
+{
+	/// <summary>Case-insensitive wildcard match supporting '*' and '?'.</summary>
+	public static bool IsMatch(string? pattern, string? value)
+	{
+		string p = (pattern ?? "").Trim();
+		if (p.Length == 0)
+			return true;
+		string v = value ?? "";
+		int pi = 0, vi = 0, star = -1, match = 0;
+		while (vi < v.Length)
+		{
+			if (pi < p.Length && (p[pi] == '?' || char.ToUpperInvariant(p[pi]) == char.ToUpperInvariant(v[vi])))
+			{
+				pi++;
+				vi++;
+			}
+			else if (pi < p.Length && p[pi] == '*')
+			{
+				star = pi++;
+				match = vi;
+			}
+			else if (star >= 0)
+			{
+				pi = star + 1;
+				vi = ++match;
+			}
+			else
+			{
+				return false;
+			}
+		}
+		while (pi < p.Length && p[pi] == '*')
+			pi++;
+		return pi == p.Length;
+	}
+
+	public static bool Matches(DapModuleBreakpointSpec spec, string? moduleName, string? modulePath)
+	{
+		if (spec is null || !spec.Enabled)
+			return false;
+		bool hasName = !string.IsNullOrWhiteSpace(spec.NamePattern);
+		bool hasPath = !string.IsNullOrWhiteSpace(spec.PathPattern);
+		if (!hasName && !hasPath)
+			return false;
+		if (hasName && !IsMatch(spec.NamePattern, moduleName))
+			return false;
+		if (hasPath && !IsMatch(spec.PathPattern, modulePath))
+			return false;
+		return true;
+	}
+}
+
+// -------------------------------------------------------------------------
+// Persisted debugger models (stored in AppSettings / settings.json)
+// -------------------------------------------------------------------------
+
+/// <summary>Serializable source or function breakpoint persisted in the user profile.</summary>
+public sealed class SavedDebugBreakpoint
+{
+	public string FilePath { get; set; } = "";
+	public int Line { get; set; }
+	public string? FunctionName { get; set; }
+	public string? Condition { get; set; }
+	public string? HitCondition { get; set; }
+	public string? LogMessage { get; set; }
+	public string? Labels { get; set; }
+	public string? Filter { get; set; }
+	public bool Enabled { get; set; } = true;
+	public int ConditionKind { get; set; }
+	public bool ContinueOnHit { get; set; } = true;
+
+	public bool IsFunctionBreakpoint => !string.IsNullOrWhiteSpace(FunctionName);
+
+	public DapBreakpointSpec ToSpec() => new(
+		Line,
+		Condition,
+		HitCondition,
+		LogMessage,
+		Enabled,
+		Filter,
+		ConditionKind == 1 ? DapBreakpointConditionKind.WhenChanged : DapBreakpointConditionKind.IsTrue,
+		ContinueOnHit,
+		Labels);
+
+	public static SavedDebugBreakpoint FromSpec(string filePath, int line, DapBreakpointSpec spec) => new()
+	{
+		FilePath = filePath,
+		Line = line,
+		Condition = spec.Condition,
+		HitCondition = spec.HitCondition,
+		LogMessage = spec.LogMessage,
+		Labels = spec.Labels,
+		Filter = spec.Filter,
+		Enabled = spec.Enabled,
+		ConditionKind = spec.ConditionKind == DapBreakpointConditionKind.WhenChanged ? 1 : 0,
+		ContinueOnHit = spec.ContinueOnHit,
+	};
+
+	public static SavedDebugBreakpoint FromFunction(DapFunctionBreakpointSpec spec) => new()
+	{
+		FilePath = "",
+		Line = 0,
+		FunctionName = spec.Name,
+		Condition = spec.Condition,
+		HitCondition = spec.HitCondition,
+		Labels = spec.Labels,
+		Enabled = spec.Enabled,
+		ConditionKind = 0,
+		ContinueOnHit = true,
+	};
+
+	public DapFunctionBreakpointSpec ToFunctionSpec() => new(
+		FunctionName ?? "",
+		Enabled,
+		Condition,
+		HitCondition,
+		Labels);
+}
+
+/// <summary>Serializable exception setting persisted in the user profile.</summary>
+public sealed class SavedDebuggerExceptionSetting
+{
+	public string Name { get; set; } = "";
+	public string Category { get; set; } = "";
+	public bool IsDefault { get; set; }
+	public bool BreakWhenThrown { get; set; }
+	public string? Description { get; set; }
+	public int? Code { get; set; }
+	public string? DapCondition { get; set; }
+	public List<DebuggerExceptionCondition> Conditions { get; set; } = new();
+}
+
+/// <summary>Serializable module breakpoint persisted in the user profile.</summary>
+public sealed class SavedDebuggerModuleBreakpoint
+{
+	public string NamePattern { get; set; } = "";
+	public string? PathPattern { get; set; }
+	public bool Enabled { get; set; } = true;
+	public int Order { get; set; }
+	public int Kind { get; set; }
+	public string? FunctionName { get; set; }
+
+	public DapModuleBreakpointSpec ToSpec() => new(
+		NamePattern,
+		PathPattern,
+		Enabled,
+		Order,
+		Kind == (int)DapModuleBreakpointKind.FunctionBreakpoint ? DapModuleBreakpointKind.FunctionBreakpoint : DapModuleBreakpointKind.PauseOnLoad,
+		FunctionName);
+
+	public static SavedDebuggerModuleBreakpoint FromSpec(DapModuleBreakpointSpec spec) => new()
+	{
+		NamePattern = spec.NamePattern,
+		PathPattern = spec.PathPattern,
+		Enabled = spec.Enabled,
+		Order = spec.Order,
+		Kind = (int)spec.Kind,
+		FunctionName = spec.FunctionName,
+	};
+}
+
+/// <summary>Serializable Debug Program (launch) per-file options persisted in AppSettings.</summary>
+public sealed class SavedDebugProgramOptions
+{
+	public string ProgramPath { get; set; } = "";
+	public string? Arguments { get; set; }
+	public string? WorkingDirectory { get; set; }
+	public string? EnvironmentVariables { get; set; }
+	public int BreakAt { get; set; }
+	public string? RuntimeVersion { get; set; }
+	public string? EngineId { get; set; }
+	public bool UseHost { get; set; }
+	public string? HostPath { get; set; }
+	public string? HostArguments { get; set; }
+	public int ConnectionTimeoutSeconds { get; set; }
+}
+
+// -------------------------------------------------------------------------
+// Environment string parser (baseline EnvironmentStringParser, GPLv3)
+// -------------------------------------------------------------------------
+
+public sealed record EnvironmentParseResult(
+	bool Success,
+	IReadOnlyList<KeyValuePair<string, string>> Variables,
+	string? Error);
+
+/// <summary>
+/// Parses the baseline environment text syntax: <c>KEY=value;KEY2="quoted;value";</c>. Entries are
+/// separated by ';' or newlines, values may be double-quoted (with <c>\"</c>/<c>\\</c> escapes),
+/// and malformed entries (missing '=', empty/whitespace key, unterminated quote) are reported.
+/// </summary>
+public static class EnvironmentStringParser
+{
+	public static bool TryParse(string? text, out IReadOnlyList<KeyValuePair<string, string>> variables, out string? error)
+	{
+		var result = Parse(text);
+		variables = result.Variables;
+		error = result.Error;
+		return result.Success;
+	}
+
+	public static EnvironmentParseResult Parse(string? text)
+	{
+		var result = new List<KeyValuePair<string, string>>();
+		string input = text ?? "";
+		int i = 0;
+		while (i < input.Length)
+		{
+			while (i < input.Length && (input[i] == ';' || input[i] == '\n' || input[i] == '\r' || char.IsWhiteSpace(input[i])))
+				i++;
+			if (i >= input.Length)
+				break;
+			int keyStart = i;
+			while (i < input.Length && input[i] != '=' && input[i] != ';' && input[i] != '\n' && input[i] != '\r')
+				i++;
+			string key = input[keyStart..i].Trim();
+			if (key.Length == 0)
+				return new EnvironmentParseResult(false, result, "Environment variable names cannot be empty.");
+			if (key.Any(char.IsWhiteSpace))
+				return new EnvironmentParseResult(false, result, $"Environment variable name '{key}' cannot contain whitespace.");
+			if (i >= input.Length || input[i] != '=')
+				return new EnvironmentParseResult(false, result, $"Missing '=' after environment variable name '{key}'.");
+			i++; // skip '='
+			while (i < input.Length && (input[i] == ' ' || input[i] == '\t'))
+				i++;
+			string value;
+			if (i < input.Length && input[i] == '"')
+			{
+				i++;
+				var sb = new StringBuilder();
+				bool closed = false;
+				while (i < input.Length)
+				{
+					char c = input[i++];
+					if (c == '\\' && i < input.Length)
+					{
+						sb.Append(input[i++]);
+						continue;
+					}
+					if (c == '"')
+					{
+						closed = true;
+						break;
+					}
+					sb.Append(c);
+				}
+				if (!closed)
+					return new EnvironmentParseResult(false, result, $"Unterminated quote in value for '{key}'.");
+				value = sb.ToString();
+				while (i < input.Length && (input[i] == ' ' || input[i] == '\t'))
+					i++;
+				if (i < input.Length && input[i] != ';' && input[i] != '\n' && input[i] != '\r')
+					return new EnvironmentParseResult(false, result, $"Unexpected text after quoted value for '{key}'.");
+			}
+			else
+			{
+				int valueStart = i;
+				while (i < input.Length && input[i] != ';' && input[i] != '\n' && input[i] != '\r')
+					i++;
+				value = input[valueStart..i].Trim();
+			}
+			if (result.Any(p => string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase)))
+				return new EnvironmentParseResult(false, result, $"Duplicate environment variable '{key}'.");
+			result.Add(new KeyValuePair<string, string>(key, value));
+		}
+		return new EnvironmentParseResult(true, result, null);
 	}
 }

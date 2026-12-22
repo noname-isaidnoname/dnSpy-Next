@@ -19,8 +19,10 @@
 		</Border>
 
 		<StackPanel Grid.Row="1" Margin="18,14" Spacing="10">
-			<!-- New breakpoint location (hidden in edit mode) -->
-			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding IsNew}">
+			<!-- Location mode: source line or function breakpoint (new breakpoints only) -->
+			<CheckBox x:Name="FunctionModeCheckBox" Content="Break at function (DAP setFunctionBreakpoints, Type::Method)"
+					  IsChecked="{Binding IsFunctionBreakpoint, Mode=TwoWay}" IsVisible="{Binding IsNew}" />
+			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding IsNewSourceBreakpoint}">
 				<TextBlock Grid.Column="0" Text="Source file" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<TextBox Grid.Column="1" x:Name="FilePathBox" Text="{Binding FilePath, Mode=TwoWay}"
 						 PlaceholderText="/path/to/Program.cs" />
@@ -28,6 +30,16 @@
 						Padding="10,4" MinHeight="28" ToolTip.Tip="Browse for a source file" />
 				<TextBlock Grid.Column="3" Text="Line" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<TextBox Grid.Column="4" x:Name="LineNumberBox" Text="{Binding LineText, Mode=TwoWay}" Width="70" PlaceholderText="13" />
+			</Grid>
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding IsFunctionBreakpoint}">
+				<TextBlock Grid.Column="0" Text="Function" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBox Grid.Column="1" x:Name="FunctionNameBox" Text="{Binding FunctionName, Mode=TwoWay}"
+						 PlaceholderText="Namespace.Type::Method or Namespace.Type.Method" />
+			</Grid>
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+				<TextBlock Grid.Column="0" Text="Labels" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBox Grid.Column="1" x:Name="LabelsBox" Text="{Binding LabelsText, Mode=TwoWay}"
+						 PlaceholderText="Comma-separated labels (optional)" />
 			</Grid>
 
 			<CheckBox x:Name="EnabledCheckBox" Content="Breakpoint enabled" IsChecked="{Binding Enabled, Mode=TwoWay}" />

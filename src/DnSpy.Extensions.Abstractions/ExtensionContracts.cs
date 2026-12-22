@@ -448,7 +448,15 @@ public sealed record DebugVariableInfo(string Name, string Value, string Type, i
 
 public sealed record DebugEvaluateResult(bool Success, string? Result, string? Type, int VariablesReference, string? Error);
 
-public sealed record DebugStopEvent(string Reason, int ThreadId, string? Text, IReadOnlyList<DebugBreakpointInfo>? HitBreakpoints = null);
+public sealed record DebugStopEvent(
+    string Reason,
+    int ThreadId,
+    string? Text,
+    IReadOnlyList<DebugBreakpointInfo>? HitBreakpoints = null,
+    string? ExceptionType = null,
+    string? ExceptionModule = null,
+    string? ExceptionMessage = null,
+    string? ReturnValue = null);
 
 /// <summary>
 /// Full interactive debugger using the Debug Adapter Protocol with Samsung netcoredbg (MIT).

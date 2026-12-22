@@ -1,9 +1,12 @@
 using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using DnSpy.Extensions;
@@ -12,9 +15,10 @@ namespace DnSpy.App.Views;
 
 /// <summary>
 /// Top-level interactive debugger window backed by the netcoredbg DAP service
-/// (<see cref="IDapDebuggerService"/>). Provides launch/attach, breakpoints with options,
-/// exception settings, stepping, threads, call stack, scopes/variables actions, expression
-/// evaluation/watches, categorized output and debugger dialogs.
+/// (<see cref="IDapDebuggerService"/>). Provides multi-process sessions, launch/attach, breakpoints
+/// (source/function/tracepoint), exception settings, stepping with client-side step filters, threads,
+/// call stack, scopes/variables, Autos, Static Fields, Watch 1-4, expression evaluation, categorized
+/// output and debugger dialogs.
 /// </summary>
 public partial class DebuggerWindow : Window
 {
@@ -22,6 +26,10 @@ public partial class DebuggerWindow : Window
 	private bool _uiReady;
 	private bool _isClosed;
 	private bool _cleanedUp;
+	private ThreadItemViewModel? _contextThread;
+	private StackFrameItemViewModel? _contextFrame;
+	private DebugProcessSessionViewModel? _contextProcess;
+	private BreakpointItemViewModel? _contextBreakpoint;
 
 	public DebuggerWindow(MainWindowViewModel main, LoadedAssembly? selectedAssembly = null)
 		: this(main, selectedAssembly, options: null, debuggingService: null, debuggerExtension: null)
@@ -44,8 +52,13 @@ public partial class DebuggerWindow : Window
 
 		ViewModel.PropertyChanged += OnViewModelPropertyChanged;
 		ViewModel.CopyTextRequested += OnCopyTextRequested;
+		ViewModel.FocusRequested += OnFocusRequested;
+		ViewModel.SaveTextFileRequested += OnSaveTextFileRequested;
+		ViewModel.GoToSourceRequested += OnGoToSourceRequested;
+		ViewModel.RunToCursorRequested += OnRunToCursorRequested;
 		AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 		Closed += OnWindowClosed;
+		UpdatePaneLayout();
 	}
 
 	public DebuggerWindowViewModel ViewModel { get; }
@@ -59,8 +72,129 @@ public partial class DebuggerWindow : Window
 	/// <summary>The Breakpoint Settings dialog currently shown from this window, if any.</summary>
 	public BreakpointSettingsDialog? ActiveBreakpointSettingsDialog { get; private set; }
 
+	/// <summary>The Modules dialog currently shown from this window, if any.</summary>
+	public ModulesDialog? ActiveModulesDialog { get; private set; }
+
 	/// <summary>The window has no asynchronous initialization work; the task is always completed.</summary>
 	public Task InitializationTask => Task.CompletedTask;
+
+	/// <summary>Focuses a debugger pane by name (Breakpoints/Processes/Threads/CallStack/Variables/Autos/StaticFields/Evaluate/Output).</summary>
+	public bool ShowPane(string paneName) => FocusPane(paneName);
+	public void TogglePane(string paneName) => ViewModel.TogglePaneVisibility(paneName);
+	public bool FocusBreakpointsPane() => FocusPane("Breakpoints");
+	public bool FocusProcessesPane() => FocusPane("Processes");
+	public bool FocusThreadsPane() => FocusPane("Threads");
+	public bool FocusCallStackPane() => FocusPane("CallStack");
+	public bool FocusVariablesPane() => FocusPane("Variables");
+	public bool FocusAutosPane() => FocusPane("Autos");
+	public bool FocusStaticFieldsPane() => FocusPane("StaticFields");
+	public bool FocusEvaluatePane() => FocusPane("Evaluate");
+	public bool FocusOutputPane() => FocusPane("Output");
+
+	public bool FocusPane(string paneName)
+	{
+		string key = (paneName ?? "").Replace(" ", "", StringComparison.Ordinal).ToLowerInvariant();
+		Control? target = null;
+		switch (key)
+		{
+			case "breakpoints":
+				ViewModel.ShowBreakpointsPane = true;
+				target = BreakpointsList;
+				break;
+			case "processes":
+				ViewModel.ShowProcessesPane = true;
+				target = ProcessesList;
+				break;
+			case "threads":
+				ViewModel.ShowThreadsPane = true;
+				target = ThreadsList;
+				break;
+			case "callstack":
+				ViewModel.ShowCallStackPane = true;
+				target = CallStackList;
+				break;
+			case "variables":
+			case "locals":
+				ViewModel.ShowVariablesPane = true;
+				VariablesTabs.SelectedIndex = 0;
+				target = VariablesTree;
+				break;
+			case "autos":
+				ViewModel.ShowVariablesPane = true;
+				ViewModel.ShowAutosPane = true;
+				VariablesTabs.SelectedItem = AutosTab;
+				target = AutosList;
+				break;
+			case "staticfields":
+				ViewModel.ShowVariablesPane = true;
+				ViewModel.ShowStaticFieldsPane = true;
+				VariablesTabs.SelectedItem = StaticFieldsTab;
+				target = StaticFieldsList;
+				break;
+			case "evaluate":
+			case "watch":
+				ViewModel.ShowEvaluatePane = true;
+				target = EvaluateBox;
+				break;
+			case "output":
+				ViewModel.ShowOutputPane = true;
+				target = OutputTextBlock;
+				break;
+			default:
+				return false;
+		}
+		UpdatePaneLayout();
+		target?.Focus();
+		return true;
+	}
+
+	private void UpdatePaneLayout()
+	{
+		if (!_uiReady || BreakpointsPane is null)
+			return;
+		if (BreakpointsPane.Parent is Grid sidebarGrid && sidebarGrid.ColumnDefinitions.Count > 0)
+			sidebarGrid.ColumnDefinitions[0].Width = ViewModel.ShowBreakpointsPane ? new GridLength(330) : new GridLength(0);
+		if (RightWorkspace is not null && RightWorkspace.RowDefinitions.Count >= 7)
+		{
+			var rows = RightWorkspace.RowDefinitions;
+			rows[0].Height = ViewModel.ShowProcessesPane ? new GridLength(118) : new GridLength(0);
+			rows[1].Height = new GridLength(ViewModel.ShowProcessesPane ? 4 : 0);
+			rows[2].Height = ViewModel.ShowThreadsPane || ViewModel.ShowCallStackPane ? new GridLength(1.0, GridUnitType.Star) : new GridLength(0);
+			rows[3].Height = new GridLength(ViewModel.ShowThreadsPane || ViewModel.ShowCallStackPane ? 4 : 0);
+			rows[4].Height = ViewModel.ShowVariablesPane ? new GridLength(1.12, GridUnitType.Star) : new GridLength(0);
+			rows[5].Height = new GridLength(ViewModel.ShowVariablesPane ? 4 : 0);
+			rows[6].Height = ViewModel.ShowEvaluatePane || ViewModel.ShowOutputPane ? new GridLength(0.9, GridUnitType.Star) : new GridLength(0);
+		}
+		if (ThreadsStackGrid is not null && ThreadsStackGrid.ColumnDefinitions.Count >= 3)
+		{
+			var cols = ThreadsStackGrid.ColumnDefinitions;
+			cols[0].Width = ViewModel.ShowThreadsPane ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+			cols[1].Width = new GridLength(ViewModel.ShowThreadsPane && ViewModel.ShowCallStackPane ? 4 : 0);
+			cols[2].Width = ViewModel.ShowCallStackPane ? new GridLength(1.3, GridUnitType.Star) : new GridLength(0);
+		}
+		if (EvaluateOutputGrid is not null && EvaluateOutputGrid.ColumnDefinitions.Count >= 3)
+		{
+			var cols = EvaluateOutputGrid.ColumnDefinitions;
+			cols[0].Width = ViewModel.ShowEvaluatePane ? new GridLength(1.05, GridUnitType.Star) : new GridLength(0);
+			cols[1].Width = new GridLength(ViewModel.ShowEvaluatePane && ViewModel.ShowOutputPane ? 4 : 0);
+			cols[2].Width = ViewModel.ShowOutputPane ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+		}
+	}
+
+	private DebugCodeIntegrationService? ResolveIntegration()
+	{
+		if (Owner is MainWindow owner && owner.DebugIntegration is { } ownerIntegration)
+			return ownerIntegration;
+		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+		{
+			foreach (var window in desktop.Windows)
+			{
+				if (window is MainWindow main && main.DebugIntegration is { } integration)
+					return integration;
+			}
+		}
+		return null;
+	}
 
 	// ---------------------------------------------------------------------
 	// Automation / test helpers
@@ -81,6 +215,9 @@ public partial class DebuggerWindow : Window
 	public Task<bool> AddBreakpointAsync(string filePath, int line, DapBreakpointSpec? options = null) =>
 		RunGuardedAsync(() => ViewModel.AddBreakpointAsync(filePath, line, options));
 
+	public Task<bool> AddFunctionBreakpointAsync(DapFunctionBreakpointSpec spec) =>
+		RunGuardedAsync(() => ViewModel.AddFunctionBreakpointAsync(spec));
+
 	public Task<bool> UpdateBreakpointOptionsAsync(BreakpointItemViewModel breakpoint, DapBreakpointSpec spec) =>
 		RunGuardedAsync(() => ViewModel.UpdateBreakpointOptionsAsync(breakpoint, spec));
 
@@ -92,6 +229,10 @@ public partial class DebuggerWindow : Window
 	public Task<bool> StopAsync() => RunGuardedAsync(() => ViewModel.StopAsync());
 	public Task<bool> DetachAsync() => RunGuardedAsync(() => ViewModel.DetachAsync());
 	public Task<bool> RestartAsync() => RunGuardedAsync(() => ViewModel.RestartAsync());
+	public Task<bool> BreakAllAsync() => RunGuardedAsync(() => ViewModel.BreakAllAsync());
+	public Task<bool> ContinueAllAsync() => RunGuardedAsync(() => ViewModel.ContinueAllAsync());
+	public Task<bool> DetachAllAsync() => RunGuardedAsync(() => ViewModel.DetachAllAsync());
+	public Task<bool> TerminateAllAsync() => RunGuardedAsync(() => ViewModel.TerminateAllAsync());
 
 	public Task<bool> StartWithoutDebuggingAsync(
 		string programPath,
@@ -168,6 +309,10 @@ public partial class DebuggerWindow : Window
 		_isClosed = true;
 		ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
 		ViewModel.CopyTextRequested -= OnCopyTextRequested;
+		ViewModel.FocusRequested -= OnFocusRequested;
+		ViewModel.SaveTextFileRequested -= OnSaveTextFileRequested;
+		ViewModel.GoToSourceRequested -= OnGoToSourceRequested;
+		ViewModel.RunToCursorRequested -= OnRunToCursorRequested;
 		ViewModel.Dispose();
 	}
 
@@ -191,10 +336,93 @@ public partial class DebuggerWindow : Window
 				}
 			}, DispatcherPriority.Background);
 		}
+		else if (e.PropertyName is nameof(DebuggerWindowViewModel.ShowBreakpointsPane)
+			or nameof(DebuggerWindowViewModel.ShowProcessesPane)
+			or nameof(DebuggerWindowViewModel.ShowThreadsPane)
+			or nameof(DebuggerWindowViewModel.ShowCallStackPane)
+			or nameof(DebuggerWindowViewModel.ShowVariablesPane)
+			or nameof(DebuggerWindowViewModel.ShowAutosPane)
+			or nameof(DebuggerWindowViewModel.ShowStaticFieldsPane)
+			or nameof(DebuggerWindowViewModel.ShowEvaluatePane)
+			or nameof(DebuggerWindowViewModel.ShowOutputPane))
+		{
+			UpdatePaneLayout();
+		}
 	}
 
 	private void OnCopyTextRequested(object? sender, string text) =>
 		_ = CopyToClipboardAsync(text);
+
+	private void OnFocusRequested(object? sender, EventArgs e)
+	{
+		if (_isClosed)
+			return;
+		try
+		{
+			if (WindowState == WindowState.Minimized)
+				WindowState = WindowState.Normal;
+			Activate();
+		}
+		catch
+		{
+			// Focus is best effort.
+		}
+	}
+
+	private async void OnSaveTextFileRequested(object? sender, string text)
+	{
+		try
+		{
+			string? path = await _main.Dialogs.PickSaveFileAsync("Export Breakpoints", "Breakpoints.txt", ".txt");
+			if (string.IsNullOrWhiteSpace(path))
+				return;
+			await File.WriteAllTextAsync(path, text ?? "");
+			ViewModel.SetStatusForUi($"Exported to {path}.");
+		}
+		catch (Exception ex)
+		{
+			ViewModel.SetStatusForUi($"Export failed: {ex.Message}", isError: true);
+		}
+	}
+
+	private async void OnGoToSourceRequested(object? sender, (string FilePath, int Line, bool NewTab) request)
+	{
+		try
+		{
+			var integration = ResolveIntegration();
+			bool ok = false;
+			if (integration is not null)
+				ok = await integration.OpenSourceLocationAsync(request.FilePath, request.Line, request.NewTab).ConfigureAwait(true);
+			if (!ok && File.Exists(request.FilePath))
+			{
+				var doc = await _main.OpenSourceFileAsync(request.FilePath, request.Line, request.NewTab).ConfigureAwait(true);
+				ok = doc is not null;
+			}
+			ViewModel.SetStatusForUi(ok
+				? $"Opened source {Path.GetFileName(request.FilePath)}:{request.Line}."
+				: $"Could not open source {request.FilePath}:{request.Line}.");
+		}
+		catch (Exception ex)
+		{
+			ViewModel.SetStatusForUi($"Go to source failed: {ex.Message}", isError: true);
+		}
+	}
+
+	private async void OnRunToCursorRequested(object? sender, (string SourcePath, int Line) request)
+	{
+		try
+		{
+			var integration = ResolveIntegration();
+			bool ok = integration is not null &&
+				await integration.RunToCursorAtFrameAsync(ViewModel.SelectedFrame).ConfigureAwait(true);
+			if (!ok)
+				ViewModel.SetStatusForUi("Run To Cursor requires an open document mapping the frame source line.");
+		}
+		catch (Exception ex)
+		{
+			ViewModel.SetStatusForUi($"Run To Cursor failed: {ex.Message}", isError: true);
+		}
+	}
 
 	private async Task CopyToClipboardAsync(string? text)
 	{
@@ -210,6 +438,21 @@ public partial class DebuggerWindow : Window
 		{
 			// Clipboard failures are non-fatal.
 		}
+	}
+
+	private async Task<string?> PasteFromClipboardAsync()
+	{
+		try
+		{
+			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+			if (clipboard is not null)
+				return await clipboard.TryGetTextAsync();
+		}
+		catch
+		{
+			// Clipboard failures are non-fatal.
+		}
+		return null;
 	}
 
 	// ---------------------------------------------------------------------
@@ -324,10 +567,10 @@ public partial class DebuggerWindow : Window
 			}
 			var dialog = new AttachToProcessDialog(vm);
 			bool accepted = await dialog.ShowDialog<bool>(this);
-			if (accepted && dialog.ResultProcessId > 0)
+			if (accepted && dialog.ResultProcessIds.Count > 0)
 			{
 				ViewModel.AttachPidText = dialog.ResultProcessId.ToString(CultureInfo.InvariantCulture);
-				await ViewModel.AttachAsync(dialog.ResultProcessId);
+				await ViewModel.AttachManyAsync(dialog.ResultProcessIds);
 			}
 		}
 		catch
@@ -363,13 +606,22 @@ public partial class DebuggerWindow : Window
 
 	private async void Modules_Click(object? sender, RoutedEventArgs e) => await ShowModulesDialogAsync();
 
-	/// <summary>Opens the Modules window fed by DAP module events (netcoredbg has no DAP modules request).</summary>
+	/// <summary>Opens the Modules window fed by DAP module events plus the persisted Module Breakpoints editor.</summary>
 	public async Task ShowModulesDialogAsync()
 	{
 		try
 		{
-			var dialog = new ModulesDialog(ViewModel.ModuleDebugging);
-			await dialog.ShowDialog(this);
+			var dialog = new ModulesDialog(ViewModel.ModuleDebugging, _main, ViewModel.ModuleBreakpoints);
+			ActiveModulesDialog = dialog;
+			try
+			{
+				await dialog.ShowDialog(this);
+			}
+			finally
+			{
+				if (ReferenceEquals(ActiveModulesDialog, dialog))
+					ActiveModulesDialog = null;
+			}
 		}
 		catch
 		{
@@ -384,7 +636,10 @@ public partial class DebuggerWindow : Window
 	private void BreakpointItem_ContextRequested(object? sender, ContextRequestedEventArgs e)
 	{
 		if (sender is Control { DataContext: BreakpointItemViewModel breakpoint })
+		{
 			ViewModel.SelectedBreakpoint = breakpoint;
+			_contextBreakpoint = breakpoint;
+		}
 	}
 
 	private void VariableItem_ContextRequested(object? sender, ContextRequestedEventArgs e)
@@ -403,7 +658,7 @@ public partial class DebuggerWindow : Window
 	{
 		if (sender is Control { DataContext: BreakpointItemViewModel fromData })
 			return fromData;
-		return ViewModel.SelectedBreakpoint;
+		return _contextBreakpoint ?? ViewModel.SelectedBreakpoint;
 	}
 
 	private void RemoveBreakpoint_Click(object? sender, RoutedEventArgs e)
@@ -439,11 +694,35 @@ public partial class DebuggerWindow : Window
 			await ViewModel.SetBreakpointEnabledAsync(breakpoint, !breakpoint.Enabled);
 	}
 
+	private void GoToBreakpointSourceMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetBreakpointFromMenu(sender) is { } breakpoint)
+			ViewModel.GoToBreakpointSource(breakpoint);
+	}
+
+	private void ResetBreakpointHitCountMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetBreakpointFromMenu(sender) is { } breakpoint)
+			ViewModel.ResetHitCount(breakpoint);
+	}
+
+	private void CopyBreakpointRowMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetBreakpointFromMenu(sender) is { } breakpoint)
+			_ = CopyToClipboardAsync(ViewModel.GetBreakpointRowCopyText(breakpoint));
+	}
+
 	private async void RemoveBreakpointMenu_Click(object? sender, RoutedEventArgs e)
 	{
 		if (GetBreakpointFromMenu(sender) is { } breakpoint)
 			await ViewModel.RemoveBreakpointAsync(breakpoint);
 	}
+
+	private void ExportBreakpoints_Click(object? sender, RoutedEventArgs e) => ViewModel.RequestExportBreakpoints();
+
+	private void CopyBreakpoints_Click(object? sender, RoutedEventArgs e) => ViewModel.CopySelectedOrAllBreakpoints();
+
+	private void ResetHitCounts_Click(object? sender, RoutedEventArgs e) => ViewModel.ResetAllHitCounts();
 
 	public Task ShowEditBreakpointDialogAsync(BreakpointItemViewModel breakpoint) =>
 		OpenBreakpointEditorAsync(breakpoint);
@@ -452,14 +731,21 @@ public partial class DebuggerWindow : Window
 	{
 		try
 		{
-			var vm = BreakpointSettingsViewModel.ForEdit(breakpoint.FilePath, breakpoint.Line, breakpoint.ToSpec());
+			var vm = breakpoint.IsFunctionBreakpoint
+				? BreakpointSettingsViewModel.ForEditFunction(breakpoint.FunctionName, breakpoint.ToSpec())
+				: BreakpointSettingsViewModel.ForEdit(breakpoint.FilePath, breakpoint.Line, breakpoint.ToSpec());
 			var dialog = new BreakpointSettingsDialog(vm, _main.Dialogs);
 			ActiveBreakpointSettingsDialog = dialog;
 			try
 			{
 				bool accepted = await dialog.ShowDialog<bool>(this);
-				if (accepted && dialog.ResultSpec is { } spec)
-					await ViewModel.UpdateBreakpointOptionsAsync(breakpoint, spec);
+				if (accepted)
+				{
+					if (breakpoint.IsFunctionBreakpoint && dialog.ResultFunctionSpec is { } functionSpec)
+						await ViewModel.UpdateFunctionBreakpointAsync(breakpoint, functionSpec);
+					else if (dialog.ResultSpec is { } spec)
+						await ViewModel.UpdateBreakpointOptionsAsync(breakpoint, spec);
+				}
 			}
 			finally
 			{
@@ -476,6 +762,9 @@ public partial class DebuggerWindow : Window
 	private async void NewBreakpoint_Click(object? sender, RoutedEventArgs e) =>
 		await ShowNewBreakpointDialogAsync();
 
+	private async void NewFunctionBreakpoint_Click(object? sender, RoutedEventArgs e) =>
+		await ShowNewFunctionBreakpointDialogAsync();
+
 	public async Task ShowNewBreakpointDialogAsync()
 	{
 		try
@@ -486,15 +775,258 @@ public partial class DebuggerWindow : Window
 				line = lines[0];
 			var vm = BreakpointSettingsViewModel.ForNew(ViewModel.SourceFilePath, line);
 			var dialog = new BreakpointSettingsDialog(vm, _main.Dialogs);
-			bool accepted = await dialog.ShowDialog<bool>(this);
-			if (accepted && dialog.ResultSpec is { } spec)
-				await ViewModel.AddBreakpointAsync(dialog.ResultFilePath, dialog.ResultLine, spec);
+			ActiveBreakpointSettingsDialog = dialog;
+			try
+			{
+				bool accepted = await dialog.ShowDialog<bool>(this);
+				if (accepted && dialog.ResultFunctionSpec is { } functionSpec)
+					await ViewModel.AddFunctionBreakpointAsync(functionSpec);
+				else if (accepted && dialog.ResultSpec is { } spec)
+					await ViewModel.AddBreakpointAsync(dialog.ResultFilePath, dialog.ResultLine, spec);
+			}
+			finally
+			{
+				if (ReferenceEquals(ActiveBreakpointSettingsDialog, dialog))
+					ActiveBreakpointSettingsDialog = null;
+			}
 		}
 		catch
 		{
 			// Dialog failures leave the debugger usable.
 		}
 	}
+
+	public async Task ShowNewFunctionBreakpointDialogAsync()
+	{
+		try
+		{
+			var vm = BreakpointSettingsViewModel.ForNewFunction(null);
+			var dialog = new BreakpointSettingsDialog(vm, _main.Dialogs);
+			ActiveBreakpointSettingsDialog = dialog;
+			try
+			{
+				bool accepted = await dialog.ShowDialog<bool>(this);
+				if (accepted && dialog.ResultFunctionSpec is { } functionSpec)
+					await ViewModel.AddFunctionBreakpointAsync(functionSpec);
+			}
+			finally
+			{
+				if (ReferenceEquals(ActiveBreakpointSettingsDialog, dialog))
+					ActiveBreakpointSettingsDialog = null;
+			}
+		}
+		catch
+		{
+			// Dialog failures leave the debugger usable.
+		}
+	}
+
+	// ---------------------------------------------------------------------
+	// Processes pane
+	// ---------------------------------------------------------------------
+
+	private void ProcessItem_ContextRequested(object? sender, ContextRequestedEventArgs e)
+	{
+		if (sender is Control { DataContext: DebugProcessSessionViewModel process })
+			_contextProcess = process;
+	}
+
+	private DebugProcessSessionViewModel? GetProcessFromControl(object? sender) =>
+		(sender as Control)?.DataContext as DebugProcessSessionViewModel ?? _contextProcess ?? ViewModel.SelectedProcess;
+
+	private void ActivateProcessMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetProcessFromControl(sender) is { } process)
+			ViewModel.ActiveProcess = process;
+	}
+
+	private async void ContinueProcessRow_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetProcessFromControl(sender) is { } process)
+			await ViewModel.ContinueProcessAsync(process);
+	}
+
+	private async void BreakProcessRow_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetProcessFromControl(sender) is { } process)
+			await ViewModel.PauseProcessAsync(process);
+	}
+
+	private async void DetachProcessRow_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetProcessFromControl(sender) is { } process)
+			await ViewModel.DetachProcessAsync(process);
+	}
+
+	private async void TerminateProcessRow_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetProcessFromControl(sender) is { } process)
+			await ViewModel.TerminateProcessAsync(process);
+	}
+
+	private async void ContinueProcessMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.ContinueProcessAsync(GetProcessFromControl(sender));
+	private async void BreakProcessMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.PauseProcessAsync(GetProcessFromControl(sender));
+	private async void DetachProcessMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.DetachProcessAsync(GetProcessFromControl(sender));
+	private async void TerminateProcessMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.TerminateProcessAsync(GetProcessFromControl(sender));
+
+	// ---------------------------------------------------------------------
+	// Threads pane
+	// ---------------------------------------------------------------------
+
+	private ThreadItemViewModel? GetThreadFromControl(object? sender) =>
+		(sender as Control)?.DataContext as ThreadItemViewModel ?? _contextThread ?? ViewModel.SelectedThread;
+
+	private void ThreadsList_ContextRequested(object? sender, ContextRequestedEventArgs e)
+	{
+		if ((e.Source as Control)?.DataContext is ThreadItemViewModel thread)
+			_contextThread = thread;
+		else if (sender is Control { DataContext: ThreadItemViewModel fromSender })
+			_contextThread = fromSender;
+	}
+
+	private void SwitchThreadMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetThreadFromControl(sender) is { } thread)
+			ViewModel.SwitchThread(thread);
+	}
+
+	private async void RenameThreadMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		var thread = GetThreadFromControl(sender);
+		if (thread is null)
+			return;
+		try
+		{
+			string? alias = await _main.Dialogs.PromptAsync("Rename Thread", $"Display alias for thread #{thread.Id} ({thread.Name}):", thread.Alias, "alias (empty to clear)");
+			if (alias is not null)
+				ViewModel.RenameThread(thread, alias);
+		}
+		catch
+		{
+		}
+	}
+
+	private async void CopyThreadMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetThreadFromControl(sender) is { } thread)
+			await CopyToClipboardAsync(thread.CopyText);
+	}
+
+	private async void CopyAllThreadsMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		await CopyToClipboardAsync(string.Join(Environment.NewLine, ViewModel.Threads.Select(t => t.CopyText)));
+	}
+
+	private void SelectAllThreadsMenu_Click(object? sender, RoutedEventArgs e) => ThreadsList?.SelectAll();
+
+	// ---------------------------------------------------------------------
+	// Call Stack pane
+	// ---------------------------------------------------------------------
+
+	private void CallStackList_ContextRequested(object? sender, ContextRequestedEventArgs e)
+	{
+		if ((e.Source as Control)?.DataContext is StackFrameItemViewModel frame)
+			_contextFrame = frame;
+		else if (sender is Control { DataContext: StackFrameItemViewModel fromSender })
+			_contextFrame = fromSender;
+	}
+
+	private StackFrameItemViewModel? GetFrameFromControl(object? sender) =>
+		(sender as Control)?.DataContext as StackFrameItemViewModel ?? _contextFrame ?? ViewModel.SelectedFrame;
+
+	private void SwitchFrameMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetFrameFromControl(sender) is { } frame)
+			ViewModel.SwitchToFrame(frame);
+	}
+
+	private void GoToFrameSourceMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetFrameFromControl(sender) is { } frame)
+			ViewModel.GoToFrameSource(frame, newTab: false);
+	}
+
+	private void GoToFrameSourceNewTabMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetFrameFromControl(sender) is { } frame)
+			ViewModel.GoToFrameSource(frame, newTab: true);
+	}
+
+	private async void GoToFrameDisassemblyMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetFrameFromControl(sender) is { } frame)
+			await ViewModel.GoToFrameDisassemblyAsync(frame);
+	}
+
+	private async void RunToCursorFrameMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetFrameFromControl(sender) is { } frame)
+		{
+			var integration = ResolveIntegration();
+			if (integration is not null)
+				await integration.RunToCursorAtFrameAsync(frame);
+			else
+				ViewModel.SetStatusForUi("Run To Cursor requires an open main window integration.");
+		}
+	}
+
+	private async void ToggleFrameBreakpointMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetFrameFromControl(sender) is { } frame)
+			await ViewModel.ToggleBreakpointAtFrameAsync(frame);
+	}
+
+	private async void DeleteFrameBreakpointMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetFrameFromControl(sender) is { } frame)
+			await ViewModel.RemoveBreakpointAtFrameAsync(frame);
+	}
+
+	private async void FrameBreakpointSettingsMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		var frame = GetFrameFromControl(sender);
+		if (frame is null || string.IsNullOrWhiteSpace(frame.SourcePath))
+			return;
+		var existing = ViewModel.FindBreakpointForFrame(frame);
+		if (existing is not null)
+		{
+			await OpenBreakpointEditorAsync(existing);
+			return;
+		}
+		try
+		{
+			var vm = BreakpointSettingsViewModel.ForNew(frame.SourcePath, frame.Line);
+			var dialog = new BreakpointSettingsDialog(vm, _main.Dialogs);
+			ActiveBreakpointSettingsDialog = dialog;
+			try
+			{
+				bool accepted = await dialog.ShowDialog<bool>(this);
+				if (accepted && dialog.ResultSpec is { } spec)
+					await ViewModel.AddBreakpointAsync(dialog.ResultFilePath, dialog.ResultLine, spec);
+			}
+			finally
+			{
+				if (ReferenceEquals(ActiveBreakpointSettingsDialog, dialog))
+					ActiveBreakpointSettingsDialog = null;
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	private async void CopyFrameMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetFrameFromControl(sender) is { } frame)
+			await CopyToClipboardAsync(frame.DisplayText);
+	}
+
+	private async void CopyAllFramesMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		await CopyToClipboardAsync(string.Join(Environment.NewLine, ViewModel.StackFrames.Select(f => f.DisplayText)));
+	}
+
+	private void SelectAllFramesMenu_Click(object? sender, RoutedEventArgs e) => CallStackList?.SelectAll();
 
 	// ---------------------------------------------------------------------
 	// Evaluate / watch panel
@@ -542,10 +1074,44 @@ public partial class DebuggerWindow : Window
 			await EditWatchAsync(watch);
 	}
 
+	private async void EditWatchResultMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		var watch = GetWatchFromControl(sender);
+		if (watch is null)
+			return;
+		if (!ViewModel.CanEditWatchResult)
+		{
+			ViewModel.SetStatusForUi(ViewModel.EditWatchResultNote, isError: true);
+			return;
+		}
+		try
+		{
+			var dialog = new InputDialog("Edit Watch Result", $"New result for '{watch.Expression}':", watch.Result, "value");
+			var result = await dialog.ShowDialog<string?>(this);
+			if (result is not null)
+				await ViewModel.EditWatchResultAsync(watch, result);
+		}
+		catch
+		{
+		}
+	}
+
 	private void CopyWatchValueMenu_Click(object? sender, RoutedEventArgs e)
 	{
 		if (GetWatchFromControl(sender) is { } watch)
 			ViewModel.CopyWatchValue(watch);
+	}
+
+	private void CopyWatchExpressionMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetWatchFromControl(sender) is { } watch)
+			ViewModel.CopyWatchExpression(watch);
+	}
+
+	private void AddWatchExpressionMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		if (GetWatchFromControl(sender) is { } watch)
+			ViewModel.EvaluateExpression = watch.Expression;
 	}
 
 	private void RemoveWatchRow_Click(object? sender, RoutedEventArgs e)
@@ -573,6 +1139,14 @@ public partial class DebuggerWindow : Window
 		{
 			// Prompt failures leave the watch unchanged.
 		}
+	}
+
+	private void CopyEvaluateExpressionMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.CopyEvaluateExpression();
+
+	private async void PasteEvaluateExpressionMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		string? text = await PasteFromClipboardAsync();
+		ViewModel.PasteExpression(text);
 	}
 
 	// ---------------------------------------------------------------------
@@ -603,6 +1177,32 @@ public partial class DebuggerWindow : Window
 
 	private void CollapseVariableMenu_Click(object? sender, RoutedEventArgs e) =>
 		ViewModel.CollapseVariable(GetVariableFromMenu(sender));
+
+	private void ExpandAllVariablesMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.ExpandAllVariables();
+	private void CollapseAllVariablesMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.CollapseAllVariables();
+
+	private void ToggleShowOnlyPublicMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.ShowOnlyPublicMembers = !ViewModel.ShowOnlyPublicMembers;
+	private void ToggleShowRawLocalsMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.ShowRawLocals = !ViewModel.ShowRawLocals;
+	private void ToggleFullStringMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.FullString = !ViewModel.FullString;
+	private void ToggleRawStructureMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.ShowRawStructureOfObjects = !ViewModel.ShowRawStructureOfObjects;
+	private void ToggleHexDisplayMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.UseHexDisplay = !ViewModel.UseHexDisplay;
+	private void ToggleDigitSeparatorsMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.UseDigitSeparatorsDisplay = !ViewModel.UseDigitSeparatorsDisplay;
+
+	private async void SaveVariables_Click(object? sender, RoutedEventArgs e)
+	{
+		try
+		{
+			string? path = await _main.Dialogs.PickSaveFileAsync("Save Variables", "Variables.txt", ".txt");
+			if (string.IsNullOrWhiteSpace(path))
+				return;
+			await File.WriteAllTextAsync(path, ViewModel.BuildVariablesText());
+			ViewModel.SetStatusForUi($"Saved variables to {path}.");
+		}
+		catch (Exception ex)
+		{
+			ViewModel.SetStatusForUi($"Save variables failed: {ex.Message}", isError: true);
+		}
+	}
 
 	private async Task EditVariableAsync(VariableNodeViewModel? node)
 	{

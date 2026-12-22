@@ -51,7 +51,7 @@ public partial class SettingsDialog : Window
         ["textviewer.advanced"] = "text viewer advanced brace matching braces brackets parentheses mouse wheel zoom",
         ["output.general"] = "output window log timestamps timestamp format word wrap line numbers hh:mm:ss.fff source selector",
         ["assemblerexplorer.general"] = "assembly explorer tree metadata tokens assembly version public key token single click expands syntax highlight compiler generated member order methods properties events fields nested types dragged items filter all supported dotnet",
-        ["debugger.general"] = "debugger netcoredbg stop entry log session output hexadecimal digit separators syntax highlight full strings locals anti debug IsDebuggerPresent CheckRemoteDebuggerPresent NtRaiseHardError CloseHandle property evaluation function calls string conversion step over properties operators ignore break instructions process memory break all async focus foreground console output MDA Just My Code system modules primary module raw structure unhandled exceptions JIT optimization hide compiler generated respect hide member attributes deprecated sort parameters locals group variables return values highlight changed public members",
+        ["debugger.general"] = "debugger netcoredbg stop entry log session output stdout stderr debugger messages modules threads process exceptions categories hexadecimal digit separators syntax highlight full strings locals anti debug IsDebuggerPresent CheckRemoteDebuggerPresent NtRaiseHardError CloseHandle property evaluation function calls string conversion step over properties operators ignore break instructions process memory break all async focus foreground console output MDA Just My Code system modules primary module raw structure unhandled exceptions JIT optimization hide compiler generated respect hide member attributes deprecated sort parameters locals group variables return values highlight changed public members call stack module names parameter types names values declaring type namespace return type tokens intrinsic keywords panes",
         ["baml.general"] = "baml xaml wpf decompiler resources auto decompile one attribute per line use tabs disassemble errors comments",
         ["repl.general"] = "repl c# interactive scripting font family size word wrap line numbers highlight current line tab size",
         ["bookmarks.general"] = "bookmarks bookmark syntax highlight colorize names labels markers tool window",
@@ -367,7 +367,7 @@ public partial class SettingsDialog : Window
         var jmc = DebuggerJmcCheckBox.IsChecked == true;
         DebuggerStepOverSystemCheckBox.IsEnabled = jmc;
         DebuggerOnlyPrimaryCheckBox.IsEnabled = jmc;
-        DebuggerStringConversionCheckBox.IsEnabled = DebuggerPropertyEvalCheckBox.IsChecked == true;
+        DebuggerStringConversionCheckBox.IsEnabled = false;
     }
 
     private static int FindFontSizeIndex(double size)

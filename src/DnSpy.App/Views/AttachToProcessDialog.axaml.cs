@@ -35,16 +35,24 @@ public partial class AttachToProcessDialog : Window
 	public AttachToProcessDialogViewModel ViewModel { get; }
 	public bool Accepted { get; private set; }
 	public int ResultProcessId { get; private set; }
+	public IReadOnlyList<int> ResultProcessIds { get; private set; } = Array.Empty<int>();
 
-	/// <summary>Accepts the current selection and closes the dialog. Exposed for headless tests.</summary>
+	/// <summary>Accepts the current selection (including multi-select) and closes the dialog.</summary>
 	public bool TryAccept()
 	{
-		if (!ViewModel.TryAccept(out int processId))
+		if (!ViewModel.TryAcceptMany(out var processIds) || processIds.Count == 0)
 			return false;
-		ResultProcessId = processId;
+		ResultProcessIds = processIds;
+		ResultProcessId = processIds[0];
 		Accepted = true;
 		Close(true);
 		return true;
+	}
+
+	private void ProcessesList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+	{
+		if (ProcessesList?.SelectedItems is { } selected)
+			ViewModel.SetSelectedItems(selected.OfType<AttachProcessItemViewModel>());
 	}
 
 	public async Task ShowSearchHelpAsync()

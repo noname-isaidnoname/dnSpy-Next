@@ -21,8 +21,13 @@ public sealed record DebugStoredBreakpoint(
 	bool Verified,
 	bool Pending,
 	string? Message,
-	int Id)
+	int Id,
+	string? FunctionName = null,
+	bool IsTemporary = false)
 {
+	public bool IsFunctionBreakpoint => !string.IsNullOrWhiteSpace(FunctionName);
+	public bool IsTemporaryBreakpoint => IsTemporary || Spec.IsTemporary;
+	public string NameText => IsFunctionBreakpoint ? FunctionName! : $"{System.IO.Path.GetFileName(FilePath)}:{Line}";
 	public bool Enabled => Spec.Enabled;
 	public bool IsTracepoint => !string.IsNullOrWhiteSpace(Spec.LogMessage);
 	public bool HasCondition => !string.IsNullOrWhiteSpace(Spec.Condition);
@@ -100,6 +105,9 @@ public sealed class DebugCodeIntegrationService : IDisposable
 	private readonly Dictionary<string, (DebugStoredBreakpoint Breakpoint, DateTime RemovedUtc)> _recentlyRemoved = new();
 
 	private List<DebugStoredBreakpoint> _breakpoints = new();
+	private readonly Dictionary<string, TemporaryBreakpoint> _temporaryBreakpoints = new(StringComparerForPaths());
+	private bool _cleaningTemporaryBreakpoint;
+	private bool _syncingTemporaryBreakpoint;
 	private DebuggerWindow? _debuggerWindow;
 	private DebuggerWindowViewModel? _debuggerVm;
 	private DebugSourceLocation? _currentLocation;
@@ -110,6 +118,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 	{
 		_window = window ?? throw new ArgumentNullException(nameof(window));
 		_main = main ?? throw new ArgumentNullException(nameof(main));
+		LoadBreakpointsFromSettings();
 	}
 
 	public event EventHandler? BreakpointsChanged;
@@ -190,6 +199,8 @@ public sealed class DebugCodeIntegrationService : IDisposable
 			return;
 		if (_debuggerVm is not null)
 			RebuildStoreFromVm(notify: false);
+		if (_temporaryBreakpoints.Count > 0)
+			RestoreTemporaryBreakpointsInStore();
 		if (_debuggerWindow is not null)
 			_debuggerWindow.Closed -= OnDebuggerWindowClosed;
 		if (_debuggerVm is not null)
@@ -253,6 +264,15 @@ public sealed class DebugCodeIntegrationService : IDisposable
 			or nameof(DebuggerWindowViewModel.CanStop)
 			or nameof(DebuggerWindowViewModel.CanRestart))
 		{
+			if (e.PropertyName is nameof(DebuggerWindowViewModel.ViewState)
+				or nameof(DebuggerWindowViewModel.IsPaused)
+				or nameof(DebuggerWindowViewModel.IsRunning)
+				or nameof(DebuggerWindowViewModel.IsExited)
+				or nameof(DebuggerWindowViewModel.IsNotDebugging))
+			{
+				if (_temporaryBreakpoints.Count > 0 && _debuggerVm is { IsRunning: false })
+					_ = CleanupTemporaryBreakpointsAsync();
+			}
 			UpdateCurrentStatement();
 			RaiseDebuggerStateChanged();
 		}
@@ -283,7 +303,26 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		_syncingStoreToVm = true;
 		try
 		{
-			foreach (var group in store.GroupBy(b => DebugCodeMappingService.NormalizeComparablePath(b.FilePath), StringComparerForPaths()))
+			foreach (var functionBreakpoint in store.Where(b => b.IsFunctionBreakpoint && !b.IsTemporaryBreakpoint))
+			{
+				if (_disposed || !ReferenceEquals(_debuggerVm, vm) || !ReferenceEquals(_debuggerWindow, window))
+					return;
+				try
+				{
+					var spec = new DapFunctionBreakpointSpec(
+						functionBreakpoint.FunctionName ?? "",
+						functionBreakpoint.Enabled,
+						functionBreakpoint.Spec.Condition,
+						functionBreakpoint.Spec.HitCondition,
+						functionBreakpoint.Spec.Labels);
+					await vm.AddFunctionBreakpointAsync(spec).ConfigureAwait(true);
+				}
+				catch
+				{
+				}
+			}
+			foreach (var group in store.Where(b => !b.IsFunctionBreakpoint && !b.IsTemporaryBreakpoint)
+				.GroupBy(b => DebugCodeMappingService.NormalizeComparablePath(b.FilePath), StringComparerForPaths()))
 			{
 				if (_disposed || !ReferenceEquals(_debuggerVm, vm) || !ReferenceEquals(_debuggerWindow, window))
 					return;
@@ -319,6 +358,20 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		var list = new List<DebugStoredBreakpoint>(vm.Breakpoints.Count);
 		foreach (var bp in vm.Breakpoints)
 		{
+			if (bp.IsFunctionBreakpoint)
+			{
+				list.Add(new DebugStoredBreakpoint(
+					"",
+					0,
+					bp.ToSpec() with { Line = 0 },
+					bp.Verified,
+					bp.IsPending,
+					bp.Message,
+					bp.Id,
+					FunctionName: bp.FunctionName,
+					IsTemporary: bp.IsTemporary));
+				continue;
+			}
 			string path = DebugCodeMappingService.NormalizeComparablePath(bp.FilePath);
 			if (path.Length == 0)
 				path = bp.FilePath;
@@ -329,11 +382,14 @@ public sealed class DebugCodeIntegrationService : IDisposable
 				bp.Verified,
 				bp.IsPending,
 				bp.Message,
-				bp.Id));
+				bp.Id,
+				IsTemporary: bp.IsTemporary));
 		}
 		list.Sort(CompareBreakpoints);
 		bool changed = !BreakpointListsEqual(_breakpoints, list);
 		_breakpoints = list;
+		if (notify && !_syncingTemporaryBreakpoint)
+			SaveBreakpointsToSettings();
 		if (notify && changed)
 			BreakpointsChanged?.Invoke(this, EventArgs.Empty);
 		else if (notify && !changed)
@@ -343,12 +399,80 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		}
 	}
 
+	private void LoadBreakpointsFromSettings()
+	{
+		try
+		{
+			var saved = _main.SettingsService?.Current?.DebuggerBreakpoints;
+			if (saved is null || saved.Count == 0)
+				return;
+			var list = new List<DebugStoredBreakpoint>();
+			foreach (var entry in saved)
+			{
+				if (entry is null)
+					continue;
+				if (entry.IsFunctionBreakpoint)
+				{
+					var fspec = entry.ToFunctionSpec();
+					if (string.IsNullOrWhiteSpace(fspec.Name))
+						continue;
+					var spec = new DapBreakpointSpec(0, fspec.Condition, fspec.HitCondition, null, fspec.Enabled, null, DapBreakpointConditionKind.IsTrue, true, fspec.Labels);
+					list.Add(new DebugStoredBreakpoint("", 0, spec, Verified: false, Pending: true, Message: null, Id: 0, FunctionName: fspec.Name));
+				}
+				else
+				{
+					if (string.IsNullOrWhiteSpace(entry.FilePath))
+						continue;
+					string file = DebugCodeMappingService.NormalizeComparablePath(entry.FilePath);
+					int line = Math.Max(1, entry.Line);
+					var spec = entry.ToSpec() with { Line = line, IsTemporary = false };
+					list.Add(new DebugStoredBreakpoint(file, line, spec, Verified: false, Pending: true, Message: null, Id: 0));
+				}
+			}
+			list.Sort(CompareBreakpoints);
+			_breakpoints = list;
+		}
+		catch
+		{
+		}
+	}
+
+	private void SaveBreakpointsToSettings()
+	{
+		if (_disposed)
+			return;
+		try
+		{
+			var settings = _main.SettingsService?.Current;
+			if (settings is null)
+				return;
+			var list = new List<SavedDebugBreakpoint>();
+			foreach (var bp in _breakpoints)
+			{
+				if (bp.IsTemporaryBreakpoint)
+					continue;
+				if (bp.IsFunctionBreakpoint)
+					list.Add(SavedDebugBreakpoint.FromFunction(new DapFunctionBreakpointSpec(bp.FunctionName ?? "", bp.Enabled, bp.Spec.Condition, bp.Spec.HitCondition, bp.Spec.Labels)));
+				else
+					list.Add(SavedDebugBreakpoint.FromSpec(bp.FilePath, bp.Line, bp.Spec with { Line = bp.Line, IsTemporary = false }));
+			}
+			settings.DebuggerBreakpoints = list;
+			_main.SaveSettings();
+		}
+		catch
+		{
+		}
+	}
+
 	private static int CompareBreakpoints(DebugStoredBreakpoint a, DebugStoredBreakpoint b)
 	{
 		int c = string.Compare(a.FilePath, b.FilePath, StringComparison.Ordinal);
 		if (c != 0)
 			return c;
-		return a.Line.CompareTo(b.Line);
+		c = a.Line.CompareTo(b.Line);
+		if (c != 0)
+			return c;
+		return string.Compare(a.FunctionName ?? "", b.FunctionName ?? "", StringComparison.Ordinal);
 	}
 
 	private static bool BreakpointListsEqual(IReadOnlyList<DebugStoredBreakpoint> a, IReadOnlyList<DebugStoredBreakpoint> b)
@@ -377,7 +501,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		lock (_mapLock)
 		{
 			if (_mapCache.TryGetValue(document, out var cached) &&
-				string.Equals(cached.Text, document.Text, StringComparison.Ordinal))
+				string.Equals(cached.Text, document.IsEditableIl ? document.EditableText : document.Text, StringComparison.Ordinal))
 				return cached.Map;
 			return null;
 		}
@@ -386,7 +510,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 	public async Task<DebugDocumentMap> GetDocumentMapAsync(CodeDocumentViewModel document, bool force = false)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		string text = document.Text;
+		string text = document.IsEditableIl ? document.EditableText : document.Text;
 		Task<DebugDocumentMap> task;
 		bool created = false;
 		lock (_mapLock)
@@ -457,8 +581,11 @@ public sealed class DebugCodeIntegrationService : IDisposable
 
 	private void RaiseBreakpointsChanged()
 	{
-		if (!_disposed)
-			BreakpointsChanged?.Invoke(this, EventArgs.Empty);
+		if (_disposed)
+			return;
+		if (!_syncingTemporaryBreakpoint)
+			SaveBreakpointsToSettings();
+		BreakpointsChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	// ---------------------------------------------------------------------
@@ -472,6 +599,8 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		var hits = new List<DebugStoredBreakpoint>();
 		foreach (var bp in _breakpoints)
 		{
+			if (bp.IsFunctionBreakpoint)
+				continue;
 			if (line is int wanted && bp.Line != wanted)
 				continue;
 			if (DebugCodeMappingService.PathsEqual(bp.FilePath, filePath))
@@ -677,6 +806,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		if (_disposed)
 			return 0;
 		var changedFiles = _breakpoints
+			.Where(b => !b.IsFunctionBreakpoint)
 			.GroupBy(b => b.FilePath, StringComparerForPaths())
 			.Select(group =>
 			{
@@ -687,7 +817,11 @@ public sealed class DebugCodeIntegrationService : IDisposable
 				return (File: group.Key, Specs: specs);
 			})
 			.ToList();
-		if (changedFiles.Count == 0)
+		var functionSpecs = _breakpoints
+			.Where(b => b.IsFunctionBreakpoint)
+			.Select(b => new DapFunctionBreakpointSpec(b.FunctionName ?? "", enabled, b.Spec.Condition, b.Spec.HitCondition, b.Spec.Labels))
+			.ToList();
+		if (changedFiles.Count == 0 && functionSpecs.Count == 0)
 			return 0;
 		var vm = _debuggerVm;
 		if (vm is not null)
@@ -704,6 +838,12 @@ public sealed class DebugCodeIntegrationService : IDisposable
 				{
 					// Keep the remaining files going.
 				}
+			}
+			foreach (var spec in functionSpecs)
+			{
+				if (_disposed || !ReferenceEquals(_debuggerVm, vm))
+					break;
+				try { await vm.AddFunctionBreakpointAsync(spec).ConfigureAwait(true); } catch { }
 			}
 			if (!_disposed && ReferenceEquals(_debuggerVm, vm))
 				RebuildStoreFromVm(notify: true);
@@ -930,7 +1070,16 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		var entries = GetClassMethodEntryLocations(document, type);
 		if (entries.Count == 0)
 		{
-			_main.StatusMessage = $"No source-mapped methods found for {type.Name} (missing PDB or methods have no sequence points).";
+			// PDB-less assembly: fall back to real DAP function breakpoints at method entry
+			// (netcoredbg setFunctionBreakpoints, Type::Method) and mark the fallback honestly.
+			int addedFunctions = await AddFunctionBreakpointsForTypeAsync(type, template).ConfigureAwait(true);
+			if (addedFunctions > 0)
+			{
+				string kind = template?.IsTracepoint == true ? "tracepoint(s)" : "breakpoint(s)";
+				_main.StatusMessage = $"No PDB source mapping for {type.Name}; added {addedFunctions} method-entry function {kind} via DAP setFunctionBreakpoints (Type::Method).";
+				return addedFunctions;
+			}
+			_main.StatusMessage = $"No source-mapped methods or function breakpoints found for {type.Name} (missing PDB or methods have no sequence points).";
 			return 0;
 		}
 		var baseSpec = template ?? new DapBreakpointSpec(1);
@@ -941,11 +1090,80 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		if (added > 0)
 		{
 			string kind = template?.IsTracepoint == true ? "class tracepoint(s)" : "class breakpoint(s)";
-			_main.StatusMessage = $"Added {added} {kind} for {type.Name}.";
+			int missingSource = entries.Count(e => !System.IO.File.Exists(e.SourcePath));
+			string note = missingSource > 0
+				? $" ({missingSource} PDB source path(s) are absent on disk; sent as PDB-path breakpoints and netcoredbg may still bind via PDB)"
+				: "";
+			_main.StatusMessage = $"Added {added} {kind} for {type.Name}.{note}";
 		}
 		else
 		{
 			_main.StatusMessage = $"Class breakpoints for {type.Name} already exist.";
+		}
+		return added;
+	}
+
+	/// <summary>Adds DAP function breakpoints (&lt;Type&gt;::Method) for every concrete method of a type.</summary>
+	public async Task<int> AddFunctionBreakpointsForTypeAsync(TypeDef type, DapBreakpointSpec? template = null)
+	{
+		if (_disposed || type is null)
+			return 0;
+		string typeName = GetReflectionTypeName(type);
+		var specs = new List<DapFunctionBreakpointSpec>();
+		var settings = _main.SettingsService?.Current;
+		bool hideCompilerGenerated = settings?.DebuggerHideCompilerGeneratedMembers == true;
+		bool respectHideAttributes = settings?.DebuggerRespectHideMemberAttributes == true;
+		foreach (var method in type.Methods)
+		{
+			if (method.IsAbstract || method.Body is null)
+				continue;
+			string methodSimpleName = method.Name?.String ?? "";
+			if (hideCompilerGenerated &&
+				(methodSimpleName.Contains('<', StringComparison.Ordinal) || methodSimpleName.Contains('>', StringComparison.Ordinal) ||
+				 method.CustomAttributes.Any(a => string.Equals(a.TypeFullName, "System.Runtime.CompilerServices.CompilerGeneratedAttribute", StringComparison.Ordinal))))
+				continue;
+			if (respectHideAttributes && method.CustomAttributes.Any(a =>
+				a.TypeFullName is "System.Diagnostics.DebuggerHiddenAttribute" or "System.Diagnostics.DebuggerNonUserCodeAttribute" or "System.Diagnostics.DebuggerStepThroughAttribute"))
+				continue;
+			string name = $"{typeName}::{method.Name}";
+			specs.Add(new DapFunctionBreakpointSpec(
+				name,
+				template?.Enabled ?? true,
+				template?.Condition,
+				template?.HitCondition,
+				template?.Labels));
+		}
+		if (specs.Count == 0)
+			return 0;
+		int added = 0;
+		var vm = _debuggerVm;
+		if (vm is not null)
+		{
+			foreach (var spec in specs)
+			{
+				if (_disposed || !ReferenceEquals(_debuggerVm, vm))
+					break;
+				if (await vm.AddFunctionBreakpointAsync(spec).ConfigureAwait(true))
+					added++;
+			}
+			if (!_disposed && ReferenceEquals(_debuggerVm, vm))
+				RebuildStoreFromVm(notify: true);
+			return added;
+		}
+		var next = _breakpoints.ToList();
+		foreach (var spec in specs)
+		{
+			if (next.Any(b => b.IsFunctionBreakpoint && string.Equals(b.FunctionName, spec.Name, StringComparison.Ordinal)))
+				continue;
+			var storedSpec = new DapBreakpointSpec(0, spec.Condition, spec.HitCondition, null, spec.Enabled, null, DapBreakpointConditionKind.IsTrue, true, spec.Labels);
+			next.Add(new DebugStoredBreakpoint("", 0, storedSpec, Verified: false, Pending: true, Message: null, Id: 0, FunctionName: spec.Name));
+			added++;
+		}
+		if (added > 0)
+		{
+			next.Sort(CompareBreakpoints);
+			_breakpoints = next;
+			RaiseBreakpointsChanged();
 		}
 		return added;
 	}
@@ -1158,6 +1376,246 @@ public sealed class DebugCodeIntegrationService : IDisposable
 	}
 
 	// ---------------------------------------------------------------------
+	// Run To Cursor and navigation
+	// ---------------------------------------------------------------------
+
+	private sealed record TemporaryBreakpoint(
+		string FilePath,
+		int Line,
+		bool HadPrevious,
+		DapBreakpointSpec? PreviousSpec);
+
+	/// <summary>
+	/// Run To Cursor: sets a temporary breakpoint at the cursor's mapped source line, continues,
+	/// and removes the temporary breakpoint (restoring any prior breakpoint spec) when execution
+	/// stops or exits.
+	/// </summary>
+	public async Task<bool> RunToCursorAsync(CodeDocumentViewModel document, int displayLine, int? column = null)
+	{
+		if (_disposed || document is null)
+			return false;
+		var vm = _debuggerVm;
+		if (vm is null || !vm.IsPaused)
+		{
+			_main.StatusMessage = "Run To Cursor requires the debugger to be paused.";
+			return false;
+		}
+		var map = await GetDocumentMapAsync(document).ConfigureAwait(true);
+		var entry = map.FindByDocumentLine(displayLine, column);
+		if (entry is null)
+		{
+			ReportUnmapped(document, displayLine, map);
+			return false;
+		}
+		string fullPath = DebugCodeMappingService.NormalizeComparablePath(entry.SourcePath);
+		int line = entry.SourceLine;
+		var existing = FindBreakpointForSource(fullPath, line);
+		var key = fullPath + "|" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		if (!_temporaryBreakpoints.ContainsKey(key))
+		{
+			var previousSpec = existing?.Spec with { Line = line };
+			_temporaryBreakpoints[key] = new TemporaryBreakpoint(fullPath, line, existing is not null, previousSpec);
+		}
+		var tempSpec = (existing?.Spec ?? new DapBreakpointSpec(line)) with { Line = line, Enabled = true, IsTemporary = true };
+		bool added = await UpdateBreakpointAtSourceAsync(fullPath, line, tempSpec).ConfigureAwait(true);
+		if (!added)
+		{
+			_temporaryBreakpoints.Remove(key);
+			_main.StatusMessage = $"Could not set a temporary breakpoint at {System.IO.Path.GetFileName(fullPath)}:{line}.";
+			return false;
+		}
+		_main.StatusMessage = $"Running to cursor ({System.IO.Path.GetFileName(fullPath)}:{line})…";
+		bool continued = await vm.ContinueAsync().ConfigureAwait(true);
+		if (!continued)
+		{
+			await CleanupTemporaryBreakpointsAsync().ConfigureAwait(true);
+			return false;
+		}
+		return true;
+	}
+
+	private void RestoreTemporaryBreakpointsInStore()
+	{
+		if (_temporaryBreakpoints.Count == 0)
+			return;
+		var pending = _temporaryBreakpoints.ToList();
+		_temporaryBreakpoints.Clear();
+		var next = _breakpoints.Where(b => !b.IsTemporaryBreakpoint).ToList();
+		foreach (var pair in pending)
+		{
+			var temp = pair.Value;
+			if (temp.HadPrevious && temp.PreviousSpec is not null &&
+				!next.Any(b => !b.IsFunctionBreakpoint && b.Line == temp.Line && DebugCodeMappingService.PathsEqual(b.FilePath, temp.FilePath)))
+			{
+				next.Add(new DebugStoredBreakpoint(temp.FilePath, temp.Line, temp.PreviousSpec with { Line = temp.Line, IsTemporary = false }, Verified: false, Pending: true, Message: null, Id: 0));
+			}
+		}
+		next.Sort(CompareBreakpoints);
+		_breakpoints = next;
+	}
+
+	private async Task CleanupTemporaryBreakpointsAsync()
+	{
+		if (_disposed || _cleaningTemporaryBreakpoint || _temporaryBreakpoints.Count == 0)
+			return;
+		_cleaningTemporaryBreakpoint = true;
+		_syncingTemporaryBreakpoint = true;
+		try
+		{
+			var pending = _temporaryBreakpoints.ToList();
+			_temporaryBreakpoints.Clear();
+			var vm = _debuggerVm;
+			foreach (var pair in pending)
+			{
+				var temp = pair.Value;
+				if (_disposed)
+					break;
+				try
+				{
+					if (temp.HadPrevious && temp.PreviousSpec is not null)
+						await UpdateBreakpointAtSourceAsync(temp.FilePath, temp.Line, temp.PreviousSpec with { Line = temp.Line, IsTemporary = false }).ConfigureAwait(true);
+					else
+						await RemoveBreakpointAtSourceAsync(temp.FilePath, temp.Line).ConfigureAwait(true);
+				}
+				catch
+				{
+				}
+			}
+		}
+		finally
+		{
+			_syncingTemporaryBreakpoint = false;
+			_cleaningTemporaryBreakpoint = false;
+		}
+	}
+
+	/// <summary>Opens a source file location in the workspace (reusing a mapped decompiled document or opening the file text).</summary>
+	public async Task<bool> OpenSourceLocationAsync(string sourcePath, int line, bool newTab)
+	{
+		if (_disposed || string.IsNullOrWhiteSpace(sourcePath))
+			return false;
+		string normalized = DebugCodeMappingService.NormalizeComparablePath(sourcePath);
+		bool sourceFileExists = System.IO.File.Exists(normalized);
+		if (newTab && sourceFileExists)
+		{
+			try
+			{
+				var sourceDoc = await _main.OpenSourceFileAsync(normalized, line, forceNewTab: true).ConfigureAwait(true);
+				if (sourceDoc is not null)
+				{
+					NavigationRequested?.Invoke(this, new DebugNavigationRequest(sourceDoc, Math.Max(1, line)));
+					return true;
+				}
+			}
+			catch
+			{
+			}
+		}
+		foreach (var doc in _main.Documents.ToList())
+		{
+			if (doc.IsEditableIl || doc.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic))
+				continue;
+			var map = await GetDocumentMapAsync(doc).ConfigureAwait(true);
+			int? displayLine = map.FindDisplayLineForSource(normalized, line);
+			if (displayLine is null)
+				continue;
+			if (!newTab || !sourceFileExists)
+				_main.ActivateDocument(doc);
+			else
+				_main.ActivateDocument(doc);
+			NavigationRequested?.Invoke(this, new DebugNavigationRequest(doc, displayLine.Value));
+			return true;
+		}
+		if (!sourceFileExists)
+		{
+			_main.StatusMessage = $"Source file not found: {normalized}";
+			return false;
+		}
+		try
+		{
+			var doc = await _main.OpenSourceFileAsync(normalized, line, newTab).ConfigureAwait(true);
+			if (doc is null)
+				return false;
+			NavigationRequested?.Invoke(this, new DebugNavigationRequest(doc, Math.Max(1, line)));
+			return true;
+		}
+		catch (Exception ex)
+		{
+			_main.StatusMessage = $"Could not open source file: {ex.Message}";
+			return false;
+		}
+	}
+
+	/// <summary>Disassembly fallback for a frame: opens IL for the frame's mapped token/module.</summary>
+	public async Task<bool> GoToFrameDisassemblyAsync(StackFrameItemViewModel? frame)
+	{
+		if (_disposed || frame is null)
+			return false;
+		var assembly = _main.Workspace.Assemblies.FirstOrDefault(a =>
+			string.Equals(a.FileName, frame.ModuleName, StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(a.ModuleName, frame.ModuleName, StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(a.Name + ".dll", frame.ModuleName, StringComparison.OrdinalIgnoreCase));
+		if (assembly is null)
+		{
+			_main.StatusMessage = $"Disassembly (IL fallback) unavailable: module '{frame.ModuleName}' is not loaded in the workspace.";
+			return false;
+		}
+		CodeDocumentViewModel? doc = null;
+		if (frame.Token != 0)
+			doc = await _main.OpenTokenAsync(assembly, frame.Token, DecompilerLanguage.IL, recordHistory: true).ConfigureAwait(true);
+		if (doc is null)
+			doc = await _main.OpenModuleAsync(assembly, DecompilerLanguage.IL).ConfigureAwait(true);
+		if (doc is null)
+			return false;
+		_main.ActivateDocument(doc);
+		_main.StatusMessage = $"Opened IL disassembly (fallback for native disassembly; adapter has no DAP disassemble) for {frame.FunctionName}.";
+		return true;
+	}
+
+	/// <summary>Runs to the source location of a call-stack frame (uses an active document cursor when available).</summary>
+	public async Task<bool> RunToCursorAtFrameAsync(StackFrameItemViewModel? frame)
+	{
+		if (_disposed || frame is null || string.IsNullOrWhiteSpace(frame.SourcePath) || frame.Line <= 0)
+		{
+			_main.StatusMessage = "The selected frame has no source location for Run To Cursor.";
+			return false;
+		}
+		if (_debuggerVm is null || !_debuggerVm.IsPaused)
+		{
+			_main.StatusMessage = "Run To Cursor requires the debugger to be paused.";
+			return false;
+		}
+		foreach (var doc in _main.Documents.ToList())
+		{
+			if (doc.IsEditableIl || doc.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic))
+				continue;
+			var map = await GetDocumentMapAsync(doc).ConfigureAwait(true);
+			int? displayLine = map.FindDisplayLineForSource(frame.SourcePath!, frame.Line);
+			if (displayLine is null)
+				continue;
+			bool ok = await RunToCursorAsync(doc, displayLine.Value).ConfigureAwait(true);
+			if (ok)
+				return true;
+		}
+		// No open document maps the frame location: set a temporary source breakpoint there directly.
+		string fullPath = DebugCodeMappingService.NormalizeComparablePath(frame.SourcePath!);
+		int line = frame.Line;
+		var existing = FindBreakpointForSource(fullPath, line);
+		var key = fullPath + "|" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		_temporaryBreakpoints[key] = new TemporaryBreakpoint(fullPath, line, existing is not null, existing?.Spec with { Line = line });
+		var tempSpec = (existing?.Spec ?? new DapBreakpointSpec(line)) with { Line = line, Enabled = true, IsTemporary = true };
+		if (!await UpdateBreakpointAtSourceAsync(fullPath, line, tempSpec).ConfigureAwait(true))
+		{
+			_temporaryBreakpoints.Remove(key);
+			return false;
+		}
+		bool continued = await _debuggerVm.ContinueAsync().ConfigureAwait(true);
+		if (!continued)
+			await CleanupTemporaryBreakpointsAsync().ConfigureAwait(true);
+		return continued;
+	}
+
+	// ---------------------------------------------------------------------
 	// Dispose
 	// ---------------------------------------------------------------------
 
@@ -1165,6 +1623,10 @@ public sealed class DebugCodeIntegrationService : IDisposable
 	{
 		if (_disposed)
 			return;
+		if (_temporaryBreakpoints.Count > 0)
+		{
+			try { CleanupTemporaryBreakpointsAsync().GetAwaiter().GetResult(); } catch { }
+		}
 		DetachDebuggerWindow();
 		_disposed = true;
 	}

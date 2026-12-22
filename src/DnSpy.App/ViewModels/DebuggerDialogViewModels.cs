@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Input;
 using DnSpy.Extensions;
@@ -202,14 +204,22 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 	private bool _traceContinue = true;
 	private string _traceText = "";
 	private string? _errorText;
+	private bool _isFunctionBreakpoint;
+	private string _functionName = "";
+	private string _labelsText = "";
 
-	public BreakpointSettingsViewModel(DapBreakpointSpec spec, string filePath = "", bool isNew = false)
+	public BreakpointSettingsViewModel(DapBreakpointSpec spec, string filePath = "", bool isNew = false, bool isFunctionBreakpoint = false, string? functionName = null)
 	{
 		_isNew = isNew;
 		_filePath = filePath ?? "";
+		_isFunctionBreakpoint = isFunctionBreakpoint || spec.Line <= 0 && !string.IsNullOrWhiteSpace(functionName);
+		_functionName = functionName ?? (isFunctionBreakpoint ? filePath ?? "" : "");
+		if (isFunctionBreakpoint)
+			_filePath = "";
 		FixedLine = spec.Line;
 		_fixedLine = spec.Line;
 		_lineText = spec.Line > 0 ? spec.Line.ToString(CultureInfo.InvariantCulture) : "";
+		_labelsText = spec.Labels ?? "";
 		_enabled = spec.Enabled;
 		_conditionEnabled = !string.IsNullOrWhiteSpace(spec.Condition);
 		_conditionKindIndex = spec.ConditionKind == DapBreakpointConditionKind.WhenChanged ? 1 : 0;
@@ -240,11 +250,51 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 		return new BreakpointSettingsViewModel(spec, filePath ?? "", isNew: true);
 	}
 
+	public static BreakpointSettingsViewModel ForNewFunction(string? functionName = null)
+	{
+		var spec = new DapBreakpointSpec(0, Enabled: true);
+		return new BreakpointSettingsViewModel(spec, "", isNew: true, isFunctionBreakpoint: true, functionName: functionName);
+	}
+
 	public static BreakpointSettingsViewModel ForEdit(string filePath, int line, DapBreakpointSpec spec) =>
 		new(spec with { Line = line }, filePath, isNew: false);
 
+	public static BreakpointSettingsViewModel ForEditFunction(string functionName, DapBreakpointSpec spec) =>
+		new(spec with { Line = 0 }, "", isNew: false, isFunctionBreakpoint: true, functionName: functionName);
+
 	public bool IsNew => _isNew;
 	public bool IsEdit => !_isNew;
+	public bool IsFunctionBreakpoint
+	{
+		get => _isFunctionBreakpoint;
+		set
+		{
+			if (SetProperty(ref _isFunctionBreakpoint, value))
+			{
+				OnPropertyChanged(nameof(IsSourceBreakpoint));
+				OnPropertyChanged(nameof(LocationText));
+				Validate();
+			}
+		}
+	}
+	public bool IsSourceBreakpoint => !_isFunctionBreakpoint;
+	public bool IsNewSourceBreakpoint => _isNew && !_isFunctionBreakpoint;
+	public bool IsNewFunctionBreakpoint => _isNew && _isFunctionBreakpoint;
+	public string FunctionName
+	{
+		get => _functionName;
+		set
+		{
+			if (SetProperty(ref _functionName, value ?? ""))
+				Validate();
+		}
+	}
+	public string LabelsText
+	{
+		get => _labelsText;
+		set => SetProperty(ref _labelsText, value ?? "");
+	}
+	public string SourceFileLabel => "Break at function";
 	public int FixedLine { get; }
 
 	public string FilePath
@@ -271,6 +321,8 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 	{
 		get
 		{
+			if (_isFunctionBreakpoint)
+				return string.IsNullOrWhiteSpace(_functionName) ? "(no function)" : _functionName.Trim();
 			string name;
 			try
 			{
@@ -478,7 +530,7 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 				"$PNAME" + nl +
 				"$TID" + nl +
 				"$TNAME" + nl + nl +
-				"netcoredbg evaluates {expression} placeholders; the $KEYWORD placeholders are shown in the baseline help and are formatted best-effort client-side.";
+				"{expression} placeholders are evaluated in the current frame. $PID, $PNAME, $TID, $TNAME, $FUNCTION, $CALLER and $CALLSTACK are formatted client-side from the live debug session; $ADDRESS*, $ADID, $BPADDR and $MID have no DAP equivalent and emit empty.";
 		}
 	}
 
@@ -540,7 +592,15 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 	public bool Validate()
 	{
 		string? focusError = null;
-		if (_isNew)
+		if (_isFunctionBreakpoint)
+		{
+			string name = (_functionName ?? "").Trim();
+			if (name.Length == 0)
+				focusError = "Enter a function name (for example Namespace.Type::Method or Namespace.Type.Method).";
+			else if (name.Any(char.IsWhiteSpace))
+				focusError = "Function names cannot contain whitespace.";
+		}
+		else if (_isNew)
 		{
 			if (string.IsNullOrWhiteSpace(_filePath))
 				focusError = "Enter a source file path.";
@@ -552,8 +612,17 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 		if (focusError is null && _hitCountEnabled &&
 			(!int.TryParse((_hitCountText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int hitCount) || hitCount <= 0))
 			focusError = "Hit count must be a positive integer (for example 3).";
-		if (focusError is null && _traceEnabled && string.IsNullOrWhiteSpace(_traceText))
-			focusError = "Enter a log message or uncheck Log Message.";
+		if (focusError is null && _traceEnabled)
+		{
+			if (string.IsNullOrWhiteSpace(_traceText))
+				focusError = "Enter a log message or uncheck Log Message.";
+			else
+			{
+				string? traceError = TracepointMessageParser.Validate(_traceText);
+				if (traceError is not null)
+					focusError = "Log message: " + traceError;
+			}
+		}
 
 		string? filterError = null;
 		if (_filterEnabled)
@@ -574,7 +643,11 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 			error = ErrorText;
 			return false;
 		}
-		if (_isNew)
+		if (_isFunctionBreakpoint)
+		{
+			line = 0;
+		}
+		else if (_isNew)
 		{
 			if (!int.TryParse((_lineText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out line) || line <= 0)
 			{
@@ -604,7 +677,31 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 			_enabled,
 			filter,
 			ConditionKind,
-			continueOnHit);
+			continueOnHit,
+			string.IsNullOrWhiteSpace(_labelsText) ? null : _labelsText.Trim());
+		error = null;
+		return true;
+	}
+
+	/// <summary>Builds a DAP function breakpoint spec (used when <see cref="IsFunctionBreakpoint"/> is true).</summary>
+	public bool TryGetFunctionBreakpoint(out DapFunctionBreakpointSpec spec, out string? error)
+	{
+		spec = new DapFunctionBreakpointSpec(_functionName);
+		if (!Validate())
+		{
+			error = ErrorText;
+			return false;
+		}
+		string? condition = _conditionEnabled ? _conditionText.Trim() : null;
+		string? hitCondition = null;
+		if (_hitCountEnabled && int.TryParse((_hitCountText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int count) && count > 0)
+			hitCondition = DapHitCount.Format(HitCountKind, count);
+		spec = new DapFunctionBreakpointSpec(
+			_functionName.Trim(),
+			_enabled,
+			condition,
+			hitCondition,
+			string.IsNullOrWhiteSpace(_labelsText) ? null : _labelsText.Trim());
 		error = null;
 		return true;
 	}
@@ -650,11 +747,26 @@ public sealed class EnvironmentVariablesViewModel : ObservableObject
 		Items = _items;
 		_items.CollectionChanged += OnItemsChanged;
 		AddCommand = new RelayCommand(() => { Add(); });
-		RemoveSelectedCommand = new RelayCommand(() => { RemoveSelected(); }, () => SelectedItem is not null);
+		RemoveSelectedCommand = new RelayCommand(() => { RemoveSelected(); }, () => SelectedItem is not null || SelectedItems.Count > 0);
 		ClearCommand = new RelayCommand(() => { Clear(); }, () => _items.Count > 0);
 	}
 
 	public ObservableCollection<EnvironmentVariableItemViewModel> Items { get; }
+
+	/// <summary>All selected rows (multi-select remove in the Edit Environment dialog).</summary>
+	public List<EnvironmentVariableItemViewModel> SelectedItems { get; } = new();
+
+	public void SetSelectedItems(IEnumerable<EnvironmentVariableItemViewModel>? items)
+	{
+		SelectedItems.Clear();
+		if (items is not null)
+			SelectedItems.AddRange(items.Where(i => i is not null).Distinct());
+		RemoveSelectedCommand.RaiseCanExecuteChanged();
+		OnPropertyChanged(nameof(HasSelection));
+		OnPropertyChanged(nameof(SelectionCount));
+	}
+
+	public int SelectionCount => SelectedItems.Count > 0 ? SelectedItems.Count : (_selectedItem is not null ? 1 : 0);
 
 	public EnvironmentVariableItemViewModel? SelectedItem
 	{
@@ -665,11 +777,12 @@ public sealed class EnvironmentVariablesViewModel : ObservableObject
 			{
 				RemoveSelectedCommand.RaiseCanExecuteChanged();
 				OnPropertyChanged(nameof(HasSelection));
+				OnPropertyChanged(nameof(SelectionCount));
 			}
 		}
 	}
 
-	public bool HasSelection => _selectedItem is not null;
+	public bool HasSelection => _selectedItem is not null || SelectedItems.Count > 0;
 	public bool IsEmpty => _items.Count == 0;
 	public int Count => _items.Count;
 	public string SummaryText => _items.Count == 0
@@ -724,9 +837,48 @@ public sealed class EnvironmentVariablesViewModel : ObservableObject
 
 	public bool RemoveSelected()
 	{
+		if (SelectedItems.Count > 0)
+		{
+			bool any = false;
+			foreach (var item in SelectedItems.ToList())
+				any |= Remove(item);
+			SelectedItems.Clear();
+			RemoveSelectedCommand.RaiseCanExecuteChanged();
+			OnPropertyChanged(nameof(SelectionCount));
+			return any;
+		}
 		if (_selectedItem is null)
 			return false;
 		return Remove(_selectedItem);
+	}
+
+	/// <summary>Adds entries from a baseline environment string (quoted values, ';' separators).</summary>
+	public bool TryAddMany(string? text, out string? error)
+	{
+		var parsed = EnvironmentStringParser.Parse(text);
+		if (!parsed.Success)
+		{
+			error = parsed.Error ?? "Invalid environment string.";
+			ErrorText = error;
+			return false;
+		}
+		int added = 0;
+		foreach (var pair in parsed.Variables)
+		{
+			var existing = _items.FirstOrDefault(i => string.Equals((i.Key ?? "").Trim(), pair.Key, StringComparison.OrdinalIgnoreCase));
+			if (existing is not null)
+			{
+				existing.Value = pair.Value;
+				continue;
+			}
+			var item = new EnvironmentVariableItemViewModel(pair.Key, pair.Value);
+			_items.Add(item);
+			added++;
+		}
+		ErrorText = null;
+		Validate();
+		error = null;
+		return added >= 0;
 	}
 
 	public bool Remove(EnvironmentVariableItemViewModel item)
@@ -874,6 +1026,7 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 	private string? _programPathError;
 	private string? _hostPathError;
 	private string? _errorText;
+	private string? _machineWarningText;
 	private bool _suppressCacheApply;
 
 	public const string AutodetectRuntimeVersion = "Autodetect";
@@ -1038,8 +1191,8 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 	{
 		DapBreakAtKind.DontBreak => "Starts the program without stopping at entry.",
 		DapBreakAtKind.EntryPoint => "Stops at the program entry point (DAP stopAtEntry=true).",
-		DapBreakAtKind.CreateProcess => "netcoredbg only supports one early stop; CreateProcess maps to stopAtEntry=true.",
-		DapBreakAtKind.ModuleCctorOrEntryPoint => "netcoredbg has no separate module .cctor break; this maps to stopAtEntry=true.",
+		DapBreakAtKind.CreateProcess => "CreateProcess is disabled: the netcoredbg adapter has no create-process break event. Choose Don't Break, Entry Point or Module .cctor or Entry Point.",
+		DapBreakAtKind.ModuleCctorOrEntryPoint => "Stops at entry (stopAtEntry=true) and sets a real DAP function breakpoint on the program entry point / module .cctor derived from the workspace metadata.",
 		_ => "",
 	};
 
@@ -1281,6 +1434,19 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 
 	public bool HasHostPathError => !string.IsNullOrEmpty(_hostPathError);
 
+	/// <summary>Warning shown when the program PE machine does not match the host architecture.</summary>
+	public string? MachineWarningText
+	{
+		get => _machineWarningText;
+		private set
+		{
+			if (SetProperty(ref _machineWarningText, value))
+				OnPropertyChanged(nameof(HasMachineWarning));
+		}
+	}
+
+	public bool HasMachineWarning => !string.IsNullOrEmpty(_machineWarningText);
+
 	public string? ErrorText
 	{
 		get => _errorText;
@@ -1361,6 +1527,9 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 		if (!SelectedEngine.IsAvailable)
 			error = EngineNote;
 
+		if (error is null && BreakAtKind == DapBreakAtKind.CreateProcess)
+			error = "CreateProcess is not supported by the netcoredbg adapter (disabled). Choose another Break at option.";
+
 		if (string.IsNullOrWhiteSpace(_programPath))
 		{
 			programPathError = "Missing filename";
@@ -1389,6 +1558,21 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 				programPathError = "The file doesn't exist";
 		}
 		ProgramPathError = programPathError;
+
+		string? machineWarning = null;
+		if (!string.IsNullOrWhiteSpace(_programPath))
+		{
+			try
+			{
+				string candidate = Path.GetFullPath(_programPath.Trim());
+				if (File.Exists(candidate))
+					machineWarning = CheckMachineCompatibility(candidate);
+			}
+			catch
+			{
+			}
+		}
+		MachineWarningText = machineWarning;
 
 		if (_useHost && !string.IsNullOrWhiteSpace(_hostPath))
 		{
@@ -1437,6 +1621,47 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			error = envError;
 		ErrorText = error;
 		return error is null;
+	}
+
+	private static string? CheckMachineCompatibility(string path)
+	{
+		try
+		{
+			using var stream = File.OpenRead(path);
+			using var pe = new System.Reflection.PortableExecutable.PEReader(stream);
+			var headers = pe.PEHeaders;
+			if (headers.CoffHeader == null)
+				return null;
+			var machine = headers.CoffHeader.Machine;
+			bool is64 = machine is System.Reflection.PortableExecutable.Machine.Amd64 or
+				System.Reflection.PortableExecutable.Machine.IA64 or
+				System.Reflection.PortableExecutable.Machine.Arm64;
+			bool is32 = machine is System.Reflection.PortableExecutable.Machine.I386 or
+				System.Reflection.PortableExecutable.Machine.Arm or
+				System.Reflection.PortableExecutable.Machine.Thumb;
+			bool host64 = RuntimeInformation.ProcessArchitecture is Architecture.X64 or Architecture.Arm64;
+			if ((is64 && !host64) || (is32 && host64))
+			{
+				string peKind = $"{machine} ({(is64 ? "64-bit" : "32-bit")})";
+				string hostKind = $"{RuntimeInformation.ProcessArchitecture} ({(host64 ? "64-bit" : "32-bit")})";
+				return $"Architecture mismatch: the program is {peKind} but the debugger host is {hostKind}.";
+			}
+			if (headers.PEHeader == null)
+				return "The file is not a valid PE image.";
+			if (headers.CorHeader == null && (machine is System.Reflection.PortableExecutable.Machine.I386 or System.Reflection.PortableExecutable.Machine.Amd64))
+			{
+				// Native executable: netcoredbg only debugs managed .NET code.
+				return "The program does not contain a CLR header; netcoredbg only debugs managed .NET assemblies.";
+			}
+		}
+		catch (BadImageFormatException)
+		{
+			return "The file is not a valid PE image.";
+		}
+		catch
+		{
+		}
+		return null;
 	}
 
 	private int FindEngineIndex(string? engineId)
@@ -1668,9 +1893,9 @@ public sealed class ExceptionSettingItemViewModel : ObservableObject
 
 	public string ConditionsToolTip =>
 		_conditions.Count == 0
-			? "No conditions. Per-exception conditions (module name equals/not equals) are stored in the exception model. " +
-			  "netcoredbg DAP filters only support full exception type names, so conditions are not enforced by the adapter yet."
-			: ConditionsText + "\nPer-exception conditions are stored in the exception model; netcoredbg DAP filters only support full exception type names, so module conditions are informational.";
+			? "No conditions. Module name equals/not equals conditions are enforced client-side by dnSpy Next after an exception stop; " +
+			  "netcoredbg DAP filters only support full exception type names."
+			: ConditionsText + "\nModule conditions are enforced client-side by dnSpy Next (evaluating $exception after the stop and auto-continuing when a condition fails); netcoredbg DAP filters only support full exception type names.";
 }
 
 public sealed class ExceptionSettingsViewModel : ObservableObject
@@ -1688,6 +1913,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 	private string _selectedAddCategory = DotNetCategory;
 	private bool _showOnlyEnabled;
 	private bool _breakOnAllExceptions;
+	private bool _ignoreUnhandledExceptions;
 	private string _addNameText = "";
 	private string? _addErrorText;
 	private DebuggerAdapterCapabilities? _capabilities;
@@ -1820,6 +2046,20 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 		}
 	}
 
+	/// <summary>When true, unhandled exception stops are ignored (client-side, wired to the debugger setting).</summary>
+	public bool IgnoreUnhandledExceptions
+	{
+		get => _ignoreUnhandledExceptions;
+		set
+		{
+			if (SetProperty(ref _ignoreUnhandledExceptions, value))
+			{
+				OnPropertyChanged(nameof(AdapterNote));
+				RaiseSettingsChanged();
+			}
+		}
+	}
+
 	public string AddNameText
 	{
 		get => _addNameText;
@@ -1887,7 +2127,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 					? string.Join(", ", _capabilities.ExceptionFilters.Select(f => f.Filter))
 					: "all";
 				return $"Adapter: exception type filters are supported through filterOptions (filters: {labels}). " +
-					"Checked types stop when thrown (even if caught); unhandled exceptions always stop by default. Per-type conditions are not supported by netcoredbg.";
+					"Checked types stop when thrown (even if caught). Per-type module conditions are enforced client-side by dnSpy Next after the stop ($exception evaluation + auto-continue).";
 			}
 			if (_capabilities is { SupportsExceptionFilterOptions: false })
 				return "Adapter: filterOptions (per-type exception filters) are not supported by this adapter. Only the 'all' filter is available.";
@@ -1907,6 +2147,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 	{
 		var filters = _breakOnAllExceptions ? new List<string> { "all" } : new List<string>();
 		var options = new List<DapExceptionFilterOption>();
+		var conditions = new List<DapExceptionConditionSpec>();
 		var seen = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var item in _allItems)
 		{
@@ -1916,8 +2157,111 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 			if (string.IsNullOrWhiteSpace(condition) || !seen.Add(condition))
 				continue;
 			options.Add(new DapExceptionFilterOption("all", condition));
+			if (item.Conditions.Count > 0)
+				conditions.Add(new DapExceptionConditionSpec(item.DapCondition, true, item.Conditions.ToList()));
 		}
-		return new DapExceptionSettings(filters, options.Count == 0 ? null : options);
+		return new DapExceptionSettings(
+			filters,
+			options.Count == 0 ? null : options,
+			conditions.Count == 0 ? null : conditions,
+			_ignoreUnhandledExceptions);
+	}
+
+	/// <summary>Exports the entire exception list for persistence in AppSettings.</summary>
+	public (List<SavedDebuggerExceptionSetting> Items, bool BreakOnAll) ExportSavedSettings()
+	{
+		var list = new List<SavedDebuggerExceptionSetting>(_allItems.Count);
+		foreach (var item in _allItems)
+		{
+			list.Add(new SavedDebuggerExceptionSetting
+			{
+				Name = item.Name,
+				Category = item.Category,
+				IsDefault = item.IsDefault,
+				BreakWhenThrown = item.BreakWhenThrown,
+				Description = item.Description,
+				Code = item.Code,
+				DapCondition = item.DapCondition,
+				Conditions = item.Conditions.ToList(),
+			});
+		}
+		return (list, _breakOnAllExceptions);
+	}
+
+	/// <summary>Restores a persisted exception list (null/empty restores the default list).</summary>
+	public void LoadSavedSettings(IReadOnlyList<SavedDebuggerExceptionSetting>? items, bool breakOnAll)
+	{
+		if (items is null || items.Count == 0)
+		{
+			_suppressNotifications = true;
+			try
+			{
+				_breakOnAllExceptions = breakOnAll;
+				OnPropertyChanged(nameof(BreakOnAllExceptions));
+			}
+			finally
+			{
+				_suppressNotifications = false;
+			}
+			return;
+		}
+		_suppressNotifications = true;
+		try
+		{
+			_allItems.Clear();
+			_breakOnAllExceptions = breakOnAll;
+			OnPropertyChanged(nameof(BreakOnAllExceptions));
+			bool hasCustom = false;
+			var names = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var saved in items)
+			{
+				if (saved is null || string.IsNullOrWhiteSpace(saved.Name) || !names.Add(saved.Name))
+					continue;
+				bool isDefault = saved.IsDefault || DebuggerDefaultExceptionTypes.All.Contains(saved.Name, StringComparer.Ordinal);
+				string category = string.IsNullOrWhiteSpace(saved.Category)
+					? (isDefault ? DotNetCategory : CustomCategory)
+					: saved.Category;
+				if (!isDefault)
+					hasCustom = true;
+				var item = new ExceptionSettingItemViewModel(
+					saved.Name,
+					category,
+					isDefault,
+					saved.BreakWhenThrown,
+					changed: RaiseSettingsChanged,
+					description: saved.Description,
+					code: saved.Code,
+					dapCondition: saved.DapCondition);
+				item.SetConditions((saved.Conditions ?? new List<DebuggerExceptionCondition>()).ToList());
+				_allItems.Add(item);
+			}
+			// Ensure every built-in default remains available if an older profile stored a partial list.
+			if (!hasCustom)
+			{
+				var existing = new HashSet<string>(_allItems.Select(i => i.Name), StringComparer.Ordinal);
+				foreach (string typeName in DebuggerDefaultExceptionTypes.All)
+				{
+					if (existing.Contains(typeName))
+						continue;
+					_allItems.Add(new ExceptionSettingItemViewModel(
+						typeName,
+						DotNetCategory,
+						isDefault: true,
+						breakWhenThrown: false,
+						changed: RaiseSettingsChanged));
+				}
+			}
+			int enabledCustom = _allItems.Count(i => i.BreakWhenThrown);
+			var hasEnabled = _allItems.Where(i => i.BreakWhenThrown).ToList();
+			SelectedItem = null;
+			SelectedCategory = AllCategories;
+			ApplyFilter();
+		}
+		finally
+		{
+			_suppressNotifications = false;
+		}
+		RaiseSettingsChanged();
 	}
 
 	/// <summary>Legacy/API add: adds a custom exception type (checked) using the Custom category.</summary>
@@ -2031,6 +2375,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 			.Where(c => !string.IsNullOrWhiteSpace(c.ModuleName))
 			.ToList();
 		item.SetConditions(list);
+		RaiseSettingsChanged();
 	}
 
 	public void RestoreDefaults()
@@ -2183,6 +2528,10 @@ public sealed class AttachProcessItemViewModel
 	public string Name => Process.Name ?? "";
 	public string CommandLine => Process.CommandLine ?? "";
 	public bool IsDotNet => Process.IsDotNet;
+	public bool IsAttachable => Process.IsDotNet && Process.Id > 0;
+	public string DisabledReason => IsAttachable
+		? ""
+		: "Not a managed .NET process (detected via /proc/PID/maps and exe). netcoredbg can only attach to .NET processes.";
 	public string? RuntimeVersion => Process.RuntimeVersion;
 	public string IdText => Process.Id.ToString(CultureInfo.InvariantCulture);
 	public string TypeText => Process.IsDotNet ? "Managed (.NET)" : "Native";
@@ -2230,8 +2579,10 @@ public sealed class AttachToProcessDialogViewModel : ObservableObject
 	private readonly List<AttachProcessItemViewModel> _allItems = new();
 	private readonly ObservableCollection<AttachProcessItemViewModel> _items = new();
 	private AttachProcessItemViewModel? _selectedItem;
+	private readonly List<AttachProcessItemViewModel> _selectedItems = new();
 	private string _filterText = "";
 	private string? _errorText;
+	private bool _onlyManaged;
 	private int _refreshCount;
 
 	public AttachToProcessDialogViewModel(Func<IReadOnlyList<ProcessSummary>> processProvider, bool refreshOnConstruct = true)
@@ -2273,17 +2624,56 @@ public sealed class AttachToProcessDialogViewModel : ObservableObject
 		{
 			if (SetProperty(ref _selectedItem, value))
 			{
+				if (value is not null && _selectedItems.Count == 0)
+					_selectedItems.Add(value);
+				else if (value is not null && !_selectedItems.Contains(value))
+				{
+					_selectedItems.Clear();
+					_selectedItems.Add(value);
+				}
 				OnPropertyChanged(nameof(SelectedProcessId));
+				OnPropertyChanged(nameof(SelectedProcessIds));
 				OnPropertyChanged(nameof(CanAttach));
 				OnPropertyChanged(nameof(HasSelection));
+				OnPropertyChanged(nameof(SelectedCountText));
 				AttachCommand.RaiseCanExecuteChanged();
 			}
 		}
 	}
 
+	/// <summary>All selected rows (multi-select attach). Only managed rows are attachable.</summary>
+	public void SetSelectedItems(IEnumerable<AttachProcessItemViewModel>? items)
+	{
+		_selectedItems.Clear();
+		if (items is not null)
+			_selectedItems.AddRange(items.Where(i => i is not null).Distinct());
+		_selectedItem = _selectedItems.LastOrDefault();
+		OnPropertyChanged(nameof(SelectedItem));
+		OnPropertyChanged(nameof(SelectedProcessId));
+		OnPropertyChanged(nameof(SelectedProcessIds));
+		OnPropertyChanged(nameof(CanAttach));
+		OnPropertyChanged(nameof(HasSelection));
+		OnPropertyChanged(nameof(SelectedCountText));
+		AttachCommand.RaiseCanExecuteChanged();
+	}
+
+	public bool OnlyManaged
+	{
+		get => _onlyManaged;
+		set
+		{
+			if (SetProperty(ref _onlyManaged, value))
+				ApplyFilter();
+		}
+	}
+
+	public IReadOnlyList<AttachProcessItemViewModel> SelectedItems => _selectedItems;
+	public IReadOnlyList<int> SelectedProcessIds => (_selectedItems.Count > 0 ? _selectedItems : (_selectedItem is not null ? new List<AttachProcessItemViewModel> { _selectedItem } : new List<AttachProcessItemViewModel>()))
+		.Select(i => i.Id).Distinct().ToList();
+	public string SelectedCountText => _selectedItems.Count > 1 ? $"{_selectedItems.Count} selected" : "";
 	public int? SelectedProcessId => _selectedItem?.Id;
-	public bool CanAttach => _selectedItem is not null;
-	public bool HasSelection => _selectedItem is not null;
+	public bool CanAttach => SelectedProcessIds.Count > 0;
+	public bool HasSelection => _selectedItem is not null || _selectedItems.Count > 0;
 	public int RefreshCount => _refreshCount;
 	public int TotalCount => _allItems.Count;
 	public int VisibleCount => _items.Count;
@@ -2365,13 +2755,21 @@ public sealed class AttachToProcessDialogViewModel : ObservableObject
 
 	public bool TryAccept(out int processId)
 	{
-		if (_selectedItem is null)
+		var ids = SelectedProcessIds;
+		if (ids.Count == 0)
 		{
 			processId = 0;
 			return false;
 		}
-		processId = _selectedItem.Id;
+		processId = ids[0];
 		return true;
+	}
+
+	/// <summary>Returns every selected managed process id (multi-select attach).</summary>
+	public bool TryAcceptMany(out IReadOnlyList<int> processIds)
+	{
+		processIds = SelectedProcessIds;
+		return processIds.Count > 0;
 	}
 
 	private void ApplyFilter()
@@ -2380,17 +2778,22 @@ public sealed class AttachToProcessDialogViewModel : ObservableObject
 		_items.Clear();
 		foreach (var item in _allItems)
 		{
+			if (_onlyManaged && !item.IsAttachable)
+				continue;
 			if (item.Matches(_filterText))
 				_items.Add(item);
 		}
+		_selectedItems.RemoveAll(i => !_items.Contains(i));
 		if (previous is not null && _items.Contains(previous))
 			_selectedItem = previous;
 		else
-			_selectedItem = null;
+			_selectedItem = _selectedItems.LastOrDefault();
 		OnPropertyChanged(nameof(SelectedItem));
 		OnPropertyChanged(nameof(SelectedProcessId));
+		OnPropertyChanged(nameof(SelectedProcessIds));
 		OnPropertyChanged(nameof(CanAttach));
 		OnPropertyChanged(nameof(HasSelection));
+		OnPropertyChanged(nameof(SelectedCountText));
 		OnPropertyChanged(nameof(TotalCount));
 		OnPropertyChanged(nameof(VisibleCount));
 		OnPropertyChanged(nameof(HasItems));
@@ -2426,34 +2829,212 @@ public sealed class ModuleRowViewModel
 		DebuggerColumnSearch.Matches(filter, SearchValues, new[] { "n", "p", "s", "v" });
 }
 
+/// <summary>One editable module breakpoint row.</summary>
+public sealed class ModuleBreakpointRowViewModel : ObservableObject
+{
+	private string _namePattern = "";
+	private string _pathPattern = "";
+	private bool _enabled = true;
+	private int _order;
+	private int _kindIndex;
+	private string _functionName = "";
+	private readonly Action? _changed;
+
+	public ModuleBreakpointRowViewModel(Action? changed = null)
+	{
+		_changed = changed;
+	}
+
+	public ModuleBreakpointRowViewModel(DapModuleBreakpointSpec spec, Action? changed = null)
+	{
+		_changed = changed;
+		_namePattern = spec.NamePattern ?? "";
+		_pathPattern = spec.PathPattern ?? "";
+		_enabled = spec.Enabled;
+		_order = spec.Order;
+		_kindIndex = spec.Kind == DapModuleBreakpointKind.FunctionBreakpoint ? 1 : 0;
+		_functionName = spec.FunctionName ?? "";
+	}
+
+	public static IReadOnlyList<string> Kinds { get; } = new[]
+	{
+		"Pause when module loads",
+		"Function breakpoint (.cctor / entry)",
+	};
+
+	public IReadOnlyList<string> KindsList => Kinds;
+
+	public string NamePattern
+	{
+		get => _namePattern;
+		set { if (SetProperty(ref _namePattern, value ?? "")) _changed?.Invoke(); }
+	}
+
+	public string PathPattern
+	{
+		get => _pathPattern;
+		set { if (SetProperty(ref _pathPattern, value ?? "")) _changed?.Invoke(); }
+	}
+
+	public bool Enabled
+	{
+		get => _enabled;
+		set { if (SetProperty(ref _enabled, value)) _changed?.Invoke(); }
+	}
+
+	public int Order
+	{
+		get => _order;
+		set { if (SetProperty(ref _order, value)) _changed?.Invoke(); }
+	}
+
+	public int KindIndex
+	{
+		get => _kindIndex;
+		set { if (SetProperty(ref _kindIndex, Math.Clamp(value, 0, 1))) { OnPropertyChanged(nameof(IsFunctionKind)); _changed?.Invoke(); } }
+	}
+
+	public bool IsFunctionKind => _kindIndex == 1;
+
+	public string FunctionName
+	{
+		get => _functionName;
+		set { if (SetProperty(ref _functionName, value ?? "")) _changed?.Invoke(); }
+	}
+
+	public DapModuleBreakpointSpec ToSpec() => new(
+		NamePattern.Trim(),
+		string.IsNullOrWhiteSpace(PathPattern) ? null : PathPattern.Trim(),
+		Enabled,
+		Order,
+		_isFunctionKind() ? DapModuleBreakpointKind.FunctionBreakpoint : DapModuleBreakpointKind.PauseOnLoad,
+		string.IsNullOrWhiteSpace(_functionName) ? null : _functionName.Trim());
+
+	private bool _isFunctionKind() => _kindIndex == 1;
+}
+
+/// <summary>Editable module breakpoint list persisted in AppSettings.</summary>
+public sealed class ModuleBreakpointsViewModel : ObservableObject
+{
+	private readonly ObservableCollection<ModuleBreakpointRowViewModel> _items = new();
+	private bool _suppressChanged;
+
+	public ModuleBreakpointsViewModel()
+	{
+		Items = _items;
+		AddCommand = new RelayCommand(() => Add());
+		RemoveCommand = new RelayCommand(p => { if (p is ModuleBreakpointRowViewModel row) Remove(row); }, p => p is ModuleBreakpointRowViewModel);
+	}
+
+	public ObservableCollection<ModuleBreakpointRowViewModel> Items { get; }
+	public RelayCommand AddCommand { get; }
+	public RelayCommand RemoveCommand { get; }
+	public event EventHandler? Changed;
+	public bool IsEmpty => _items.Count == 0;
+
+	public ModuleBreakpointRowViewModel Add()
+	{
+		var row = new ModuleBreakpointRowViewModel(RaiseChanged) { NamePattern = "*.dll", Order = _items.Count };
+		_items.Add(row);
+		OnPropertyChanged(nameof(IsEmpty));
+		RaiseChanged();
+		return row;
+	}
+
+	public void Remove(ModuleBreakpointRowViewModel row)
+	{
+		if (_items.Remove(row))
+		{
+			OnPropertyChanged(nameof(IsEmpty));
+			RaiseChanged();
+		}
+	}
+
+	public IReadOnlyList<DapModuleBreakpointSpec> GetSpecs() =>
+		_items.OrderBy(i => i.Order).Select(i => i.ToSpec())
+			.Where(s => !string.IsNullOrWhiteSpace(s.NamePattern) || !string.IsNullOrWhiteSpace(s.PathPattern))
+			.ToList();
+
+	public List<SavedDebuggerModuleBreakpoint> ExportSaved() =>
+		GetSpecs().Select(SavedDebuggerModuleBreakpoint.FromSpec).ToList();
+
+	public void LoadSaved(IEnumerable<SavedDebuggerModuleBreakpoint>? saved)
+	{
+		_suppressChanged = true;
+		try
+		{
+			_items.Clear();
+			if (saved is not null)
+			{
+				foreach (var entry in saved)
+				{
+					if (entry is null)
+						continue;
+					var spec = entry.ToSpec();
+					if (string.IsNullOrWhiteSpace(spec.NamePattern) && string.IsNullOrWhiteSpace(spec.PathPattern))
+						continue;
+					_items.Add(new ModuleBreakpointRowViewModel(spec, RaiseChanged));
+				}
+			}
+		}
+		finally
+		{
+			_suppressChanged = false;
+		}
+		OnPropertyChanged(nameof(IsEmpty));
+	}
+
+	private void RaiseChanged()
+	{
+		if (!_suppressChanged)
+			Changed?.Invoke(this, EventArgs.Empty);
+	}
+}
+
 /// <summary>View model for the Modules window populated from DAP module events.</summary>
 public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 {
 	private readonly IDapModuleDebuggerService? _service;
+	private readonly MainWindowViewModel? _main;
 	private readonly List<ModuleRowViewModel> _allItems = new();
 	private readonly ObservableCollection<ModuleRowViewModel> _items = new();
 	private string _filterText = "";
+	private ModuleRowViewModel? _selectedItem;
+	private ModuleBreakpointRowViewModel? _selectedModuleBreakpoint;
+	private string _statusText = "";
+	private int _sortColumn;
+	private bool _sortAscending = true;
 	private bool _disposed;
 
-	public ModulesDialogViewModel(IDapModuleDebuggerService? service, bool subscribe = true)
+	public ModulesDialogViewModel(IDapModuleDebuggerService? service, bool subscribe = true, MainWindowViewModel? main = null, ModuleBreakpointsViewModel? moduleBreakpoints = null)
 	{
 		_service = service;
+		_main = main;
+		ModuleBreakpoints = moduleBreakpoints ?? new ModuleBreakpointsViewModel();
 		if (_service is not null && subscribe)
 			_service.ModulesChanged += OnModulesChanged;
 		Items = _items;
 		RefreshCommand = new RelayCommand(Refresh);
+		SortColumns = new[] { "Module", "Path", "Symbol Status", "Version" };
+		AddModuleBreakpointCommand = ModuleBreakpoints.AddCommand;
+		RemoveModuleBreakpointCommand = ModuleBreakpoints.RemoveCommand;
 		Refresh();
 	}
 
 	public ObservableCollection<ModuleRowViewModel> Items { get; }
 	public RelayCommand RefreshCommand { get; }
+	public ModuleBreakpointsViewModel ModuleBreakpoints { get; }
+	public RelayCommand AddModuleBreakpointCommand { get; }
+	public RelayCommand RemoveModuleBreakpointCommand { get; }
+	public IReadOnlyList<string> SortColumns { get; }
 	public bool HasService => _service is not null;
 	public string SourceNote => _service is null
 		? "Modules are collected from DAP module events while a debug session is active. Start or attach to a session, then click Refresh."
-		: "Modules are collected from DAP module events (netcoredbg does not implement the DAP 'modules' request: E_NOTIMPL 0x80004001).";
+		: "Modules are collected from DAP module events (netcoredbg does not implement the DAP 'modules' request: E_NOTIMPL 0x80004001). Missing fields are shown as —.";
 	public string SearchHelpText => DebuggerColumnSearch.GetHelpText(Columns);
 	public string SearchToolTip => "Search for a module";
 	public string SearchHelpToolTip => "Help";
+	public string ShowInMemoryNote => "Show in Memory is unavailable: the netcoredbg adapter does not support DAP readMemory (E_NOTIMPL) and no memory API is available.";
 	private static readonly (string Short, string Display)[] Columns =
 	{
 		("n", "Module"),
@@ -2468,6 +3049,54 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 		set
 		{
 			if (SetProperty(ref _filterText, value ?? ""))
+				ApplyFilter();
+		}
+	}
+
+	public ModuleRowViewModel? SelectedItem
+	{
+		get => _selectedItem;
+		set
+		{
+			if (SetProperty(ref _selectedItem, value))
+			{
+				OnPropertyChanged(nameof(HasSelectedItem));
+				OnPropertyChanged(nameof(SelectedModule));
+			}
+		}
+	}
+
+	public bool HasSelectedItem => _selectedItem is not null;
+	public ModuleRowViewModel? SelectedModule => _selectedItem;
+
+	public ModuleBreakpointRowViewModel? SelectedModuleBreakpoint
+	{
+		get => _selectedModuleBreakpoint;
+		set => SetProperty(ref _selectedModuleBreakpoint, value);
+	}
+
+	public string StatusText
+	{
+		get => _statusText;
+		set => SetProperty(ref _statusText, value ?? "");
+	}
+
+	public int SortColumn
+	{
+		get => _sortColumn;
+		set
+		{
+			if (SetProperty(ref _sortColumn, Math.Clamp(value, 0, 3)))
+				ApplyFilter();
+		}
+	}
+
+	public bool SortAscending
+	{
+		get => _sortAscending;
+		set
+		{
+			if (SetProperty(ref _sortAscending, value))
 				ApplyFilter();
 		}
 	}
@@ -2487,7 +3116,6 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 		{
 			foreach (var module in _service.Modules)
 				_allItems.Add(new ModuleRowViewModel(module));
-			_allItems.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
 		}
 		ApplyFilter();
 	}
@@ -2496,17 +3124,159 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 
 	private void ApplyFilter()
 	{
+		var previous = _selectedItem;
 		_items.Clear();
-		foreach (var item in _allItems)
+		var filtered = _allItems.Where(item => item.Matches(_filterText));
+		filtered = (_sortColumn, _sortAscending) switch
 		{
-			if (item.Matches(_filterText))
-				_items.Add(item);
-		}
+			(1, true) => filtered.OrderBy(i => i.Path, StringComparer.OrdinalIgnoreCase),
+			(1, false) => filtered.OrderByDescending(i => i.Path, StringComparer.OrdinalIgnoreCase),
+			(2, true) => filtered.OrderBy(i => i.SymbolStatusText, StringComparer.OrdinalIgnoreCase),
+			(2, false) => filtered.OrderByDescending(i => i.SymbolStatusText, StringComparer.OrdinalIgnoreCase),
+			(3, true) => filtered.OrderBy(i => i.VersionText, StringComparer.OrdinalIgnoreCase),
+			(3, false) => filtered.OrderByDescending(i => i.VersionText, StringComparer.OrdinalIgnoreCase),
+			(_, true) => filtered.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase),
+			_ => filtered.OrderByDescending(i => i.Name, StringComparer.OrdinalIgnoreCase),
+		};
+		foreach (var item in filtered)
+			_items.Add(item);
+		if (previous is not null && _items.Contains(previous))
+			_selectedItem = previous;
+		else
+			_selectedItem = null;
+		OnPropertyChanged(nameof(SelectedItem));
+		OnPropertyChanged(nameof(HasSelectedItem));
+		OnPropertyChanged(nameof(SelectedModule));
 		OnPropertyChanged(nameof(TotalCount));
 		OnPropertyChanged(nameof(VisibleCount));
 		OnPropertyChanged(nameof(IsEmpty));
 		OnPropertyChanged(nameof(HasItems));
 		OnPropertyChanged(nameof(CountText));
+	}
+
+	// ---- Context menu actions ----
+
+	public string GetCopyText(ModuleRowViewModel? row) => row is null
+		? ""
+		: $"{row.Name}\t{row.Path}\t{row.SymbolStatusText}\t{row.OptimizedText}\t{row.UserCodeText}\t{row.VersionText}";
+
+	public string GetAllText() => string.Join(Environment.NewLine, _items.Select(GetCopyText));
+
+	public string? GetCopyFilenameText(ModuleRowViewModel? row) =>
+		row is null ? null : (string.IsNullOrWhiteSpace(row.Module.Path) ? row.Name : Path.GetFileName(row.Module.Path));
+
+	public string OpenContainingFolder(ModuleRowViewModel? row)
+	{
+		if (row is null || string.IsNullOrWhiteSpace(row.Module.Path))
+			return "The module has no file path.";
+		string? directory;
+		try
+		{
+			directory = Path.GetDirectoryName(row.Module.Path);
+		}
+		catch
+		{
+			directory = null;
+		}
+		if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+			return $"Containing folder not found for {row.Name}.";
+		try
+		{
+			var psi = OperatingSystem.IsLinux()
+				? new System.Diagnostics.ProcessStartInfo("xdg-open", directory) { UseShellExecute = false }
+				: new System.Diagnostics.ProcessStartInfo(directory) { UseShellExecute = true };
+			System.Diagnostics.Process.Start(psi);
+			return $"Opened folder {directory}.";
+		}
+		catch (Exception ex)
+		{
+			return $"Could not open folder: {ex.Message}";
+		}
+	}
+
+	public async Task<string> GoToModuleAsync(ModuleRowViewModel? row)
+	{
+		if (row is null)
+			return "No module selected.";
+		if (_main is null)
+			return "Workspace navigation is not available in this window.";
+		string? path = string.IsNullOrWhiteSpace(row.Module.Path) ? null : row.Module.Path;
+		if (path is null)
+			return $"Module {row.Name} has no path to open.";
+		var existing = _main.Workspace.Assemblies.FirstOrDefault(a =>
+			string.Equals(a.Path, path, StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(a.FileName, row.Name, StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(a.ModuleName, row.Name, StringComparison.OrdinalIgnoreCase));
+		if (existing is null)
+		{
+			if (!File.Exists(path))
+				return $"Module file not found: {path}";
+			if (!await _main.OpenAssemblyAsync(path, showErrors: false).ConfigureAwait(true))
+				return $"Could not load module {path} into the workspace.";
+			existing = _main.Workspace.Assemblies.FirstOrDefault(a => string.Equals(a.Path, path, StringComparison.OrdinalIgnoreCase));
+		}
+		if (existing is null)
+			return $"Module {row.Name} is not loaded in the workspace.";
+		_main.Explorer.SelectNodeIfLoaded(existing.Tree);
+		return $"Selected module {row.Name} in Assembly Explorer.";
+	}
+
+	public async Task<string> LoadModuleAsync(ModuleRowViewModel? row)
+	{
+		if (row is null)
+			return "No module selected.";
+		if (_main is null)
+			return "Workspace loading is not available in this window.";
+		if (string.IsNullOrWhiteSpace(row.Module.Path) || !File.Exists(row.Module.Path))
+			return $"Module file not found: {row.Module.Path}";
+		bool ok = await _main.OpenAssemblyAsync(row.Module.Path, showErrors: false).ConfigureAwait(true);
+		return ok ? $"Loaded {row.Name} into the workspace." : $"Could not load {row.Name}.";
+	}
+
+	public async Task<int> LoadAllAsync()
+	{
+		if (_main is null)
+			return 0;
+		int loaded = 0;
+		var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var row in _items)
+		{
+			string path = row.Module.Path;
+			if (string.IsNullOrWhiteSpace(path) || !File.Exists(path) || !seen.Add(path))
+				continue;
+			try
+			{
+				if (await _main.OpenAssemblyAsync(path, showErrors: false).ConfigureAwait(true))
+					loaded++;
+			}
+			catch
+			{
+			}
+		}
+		return loaded;
+	}
+
+	public async Task<string> SaveModuleAsync(ModuleRowViewModel? row)
+	{
+		if (row is null)
+			return "No module selected.";
+		if (string.IsNullOrWhiteSpace(row.Module.Path) || !File.Exists(row.Module.Path))
+			return $"Module file not found: {row.Module.Path}";
+		if (_main is null)
+			return "Save is not available in this window.";
+		string ext = Path.GetExtension(row.Module.Path);
+		string? destination = await _main.Dialogs.PickSaveFileAsync("Save Module", row.Name, string.IsNullOrEmpty(ext) ? ".dll" : ext).ConfigureAwait(true);
+		if (string.IsNullOrWhiteSpace(destination))
+			return "Save cancelled.";
+		try
+		{
+			File.Copy(row.Module.Path, destination, overwrite: true);
+			return $"Saved {row.Name} to {destination}.";
+		}
+		catch (Exception ex)
+		{
+			return $"Save failed: {ex.Message}";
+		}
 	}
 
 	public void Dispose()

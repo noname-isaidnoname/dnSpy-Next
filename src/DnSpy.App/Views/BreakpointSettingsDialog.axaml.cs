@@ -48,6 +48,8 @@ public partial class BreakpointSettingsDialog : Window
 	public BreakpointSettingsViewModel ViewModel { get; }
 	public bool Accepted { get; private set; }
 	public DapBreakpointSpec? ResultSpec { get; private set; }
+	public DapFunctionBreakpointSpec? ResultFunctionSpec { get; private set; }
+	public string? ResultFunctionName { get; private set; }
 	public int ResultLine { get; private set; }
 	public string ResultFilePath { get; private set; } = "";
 
@@ -56,8 +58,23 @@ public partial class BreakpointSettingsDialog : Window
 	{
 		if (ViewModel is null)
 			return false;
+		if (ViewModel.IsFunctionBreakpoint)
+		{
+			if (!ViewModel.TryGetFunctionBreakpoint(out var functionSpec, out _))
+				return false;
+			ResultFunctionSpec = functionSpec;
+			ResultFunctionName = functionSpec.Name;
+			ResultSpec = new DapBreakpointSpec(0, functionSpec.Condition, functionSpec.HitCondition, null, functionSpec.Enabled, null, DapBreakpointConditionKind.IsTrue, true, functionSpec.Labels);
+			ResultLine = 0;
+			ResultFilePath = "";
+			Accepted = true;
+			Close(true);
+			return true;
+		}
 		if (!ViewModel.TryGetSpec(out var spec, out int line, out _))
 			return false;
+		ResultFunctionSpec = null;
+		ResultFunctionName = null;
 		ResultSpec = spec;
 		ResultLine = line;
 		ResultFilePath = ViewModel.FilePath;

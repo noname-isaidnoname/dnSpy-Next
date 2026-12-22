@@ -93,6 +93,8 @@
                               ToolTip.Tip="Start debugging the current program (F5)" />
                     <MenuItem x:Name="DebugToggleBreakpointItem" Header="Toggle Breakpoint" InputGesture="F9" Click="DebugToggleBreakpoint_Click"
                               ToolTip.Tip="Toggle a breakpoint at the current line (F9)" />
+                    <MenuItem x:Name="DebugRunToCursorItem" Header="Run To Cursor" InputGesture="Ctrl+F10" Click="DebugRunToCursor_Click"
+                              ToolTip.Tip="Set a temporary breakpoint at the current line, continue, and remove it when execution stops (Ctrl+F10)" />
                     <MenuItem x:Name="DebugAddTracepointItem" Header="Add Tracepoint…" Click="DebugAddTracepoint_Click"
                               ToolTip.Tip="Add a tracepoint with a log message at the current line" />
                     <MenuItem x:Name="DebugEnableDisableBreakpointItem" Header="Disable Breakpoint" InputGesture="Ctrl+F9" Click="DebugEnableDisableBreakpoint_Click"

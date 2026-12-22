@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DnSpy.Core;
+using DnSpy.Extensions;
 
 namespace DnSpy.App.Services;
 
@@ -376,6 +377,41 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool DebuggerHideCompilerGeneratedMembers { get; set; } = true;
     public bool DebuggerRespectHideMemberAttributes { get; set; } = true;
     public bool DebuggerHideDeprecatedError { get; set; }
+    // Persisted debugger tool state (breakpoints, exceptions, module breakpoints, watches, panes, output).
+    public List<SavedDebugBreakpoint> DebuggerBreakpoints { get; set; } = new();
+    public List<SavedDebuggerExceptionSetting> DebuggerExceptionSettings { get; set; } = new();
+    public bool DebuggerBreakOnAllExceptions { get; set; }
+    public List<SavedDebuggerModuleBreakpoint> DebuggerModuleBreakpoints { get; set; } = new();
+    public List<string> DebuggerWatch1 { get; set; } = new();
+    public List<string> DebuggerWatch2 { get; set; } = new();
+    public List<string> DebuggerWatch3 { get; set; } = new();
+    public List<string> DebuggerWatch4 { get; set; } = new();
+    public List<SavedDebugProgramOptions> DebuggerProgramOptions { get; set; } = new();
+    public bool DebuggerOutputShowProgramStdout { get; set; } = true;
+    public bool DebuggerOutputShowProgramStderr { get; set; } = true;
+    public bool DebuggerOutputShowDebuggerMessages { get; set; } = true;
+    public bool DebuggerOutputShowModuleEvents { get; set; } = true;
+    public bool DebuggerOutputShowThreadEvents { get; set; } = true;
+    public bool DebuggerOutputShowProcessEvents { get; set; } = true;
+    public bool DebuggerOutputShowExceptionEvents { get; set; } = true;
+    public bool DebuggerCallStackShowModuleNames { get; set; } = true;
+    public bool DebuggerCallStackShowParameterTypes { get; set; } = true;
+    public bool DebuggerCallStackShowParameterNames { get; set; } = true;
+    public bool DebuggerCallStackShowParameterValues { get; set; } = true;
+    public bool DebuggerCallStackShowDeclaringType { get; set; } = true;
+    public bool DebuggerCallStackShowNamespace { get; set; } = true;
+    public bool DebuggerCallStackShowReturnType { get; set; } = true;
+    public bool DebuggerCallStackShowTokens { get; set; } = true;
+    public bool DebuggerCallStackShowIntrinsicKeywords { get; set; } = true;
+    public bool DebuggerShowBreakpointsPane { get; set; } = true;
+    public bool DebuggerShowProcessesPane { get; set; } = true;
+    public bool DebuggerShowThreadsPane { get; set; } = true;
+    public bool DebuggerShowCallStackPane { get; set; } = true;
+    public bool DebuggerShowVariablesPane { get; set; } = true;
+    public bool DebuggerShowAutosPane { get; set; } = true;
+    public bool DebuggerShowStaticFieldsPane { get; set; } = true;
+    public bool DebuggerShowEvaluatePane { get; set; } = true;
+    public bool DebuggerShowOutputPane { get; set; } = true;
 
     // ---- BAML Decompiler ----
     public bool BamlAutoDecompileResources { get; set; } = true;
@@ -433,6 +469,66 @@ public sealed class AppSettings : INotifyPropertyChanged
                     DocumentKind = t.DocumentKind ?? "",
                     Language = t.Language ?? "",
                 }).ToList();
+            else if (value is List<SavedDebugBreakpoint> savedBreakpoints)
+            {
+                value = savedBreakpoints.Select(b => new SavedDebugBreakpoint
+                {
+                    FilePath = b.FilePath ?? "",
+                    Line = b.Line,
+                    FunctionName = b.FunctionName,
+                    Condition = b.Condition,
+                    HitCondition = b.HitCondition,
+                    LogMessage = b.LogMessage,
+                    Labels = b.Labels,
+                    Filter = b.Filter,
+                    Enabled = b.Enabled,
+                    ConditionKind = b.ConditionKind,
+                    ContinueOnHit = b.ContinueOnHit,
+                }).ToList();
+            }
+            else if (value is List<SavedDebuggerExceptionSetting> savedExceptions)
+            {
+                value = savedExceptions.Select(e => new SavedDebuggerExceptionSetting
+                {
+                    Name = e.Name ?? "",
+                    Category = e.Category ?? "",
+                    IsDefault = e.IsDefault,
+                    BreakWhenThrown = e.BreakWhenThrown,
+                    Description = e.Description,
+                    Code = e.Code,
+                    DapCondition = e.DapCondition,
+                    Conditions = (e.Conditions ?? new List<DebuggerExceptionCondition>()).ToList(),
+                }).ToList();
+            }
+            else if (value is List<SavedDebuggerModuleBreakpoint> savedModuleBreakpoints)
+            {
+                value = savedModuleBreakpoints.Select(m => new SavedDebuggerModuleBreakpoint
+                {
+                    NamePattern = m.NamePattern ?? "",
+                    PathPattern = m.PathPattern,
+                    Enabled = m.Enabled,
+                    Order = m.Order,
+                    Kind = m.Kind,
+                    FunctionName = m.FunctionName,
+                }).ToList();
+            }
+            else if (value is List<SavedDebugProgramOptions> savedProgramOptions)
+            {
+                value = savedProgramOptions.Select(o => new SavedDebugProgramOptions
+                {
+                    ProgramPath = o.ProgramPath ?? "",
+                    Arguments = o.Arguments,
+                    WorkingDirectory = o.WorkingDirectory,
+                    EnvironmentVariables = o.EnvironmentVariables,
+                    BreakAt = o.BreakAt,
+                    RuntimeVersion = o.RuntimeVersion,
+                    EngineId = o.EngineId,
+                    UseHost = o.UseHost,
+                    HostPath = o.HostPath,
+                    HostArguments = o.HostArguments,
+                    ConnectionTimeoutSeconds = o.ConnectionTimeoutSeconds,
+                }).ToList();
+            }
             else if (value is List<SavedBookmark> savedBookmarks)
                 value = savedBookmarks.Select(b => new SavedBookmark
                 {
@@ -480,6 +576,26 @@ public sealed class AppSettings : INotifyPropertyChanged
         }
         if (SavedTabs.Count > 250)
             SavedTabs = SavedTabs.Take(250).ToList();
+        DebuggerBreakpoints ??= new List<SavedDebugBreakpoint>();
+        DebuggerBreakpoints.RemoveAll(b => b is null || (string.IsNullOrWhiteSpace(b.FilePath) && string.IsNullOrWhiteSpace(b.FunctionName)));
+        foreach (var bp in DebuggerBreakpoints)
+        {
+            bp.FilePath ??= "";
+            if (string.IsNullOrWhiteSpace(bp.FunctionName))
+                bp.Line = Math.Max(1, bp.Line);
+        }
+        if (DebuggerBreakpoints.Count > 10000)
+            DebuggerBreakpoints = DebuggerBreakpoints.Take(10000).ToList();
+        DebuggerExceptionSettings ??= new List<SavedDebuggerExceptionSetting>();
+        DebuggerExceptionSettings.RemoveAll(e => e is null || string.IsNullOrWhiteSpace(e.Name));
+        DebuggerModuleBreakpoints ??= new List<SavedDebuggerModuleBreakpoint>();
+        DebuggerModuleBreakpoints.RemoveAll(m => m is null || (string.IsNullOrWhiteSpace(m.NamePattern) && string.IsNullOrWhiteSpace(m.PathPattern)));
+        DebuggerWatch1 ??= new List<string>();
+        DebuggerWatch2 ??= new List<string>();
+        DebuggerWatch3 ??= new List<string>();
+        DebuggerWatch4 ??= new List<string>();
+        DebuggerProgramOptions ??= new List<SavedDebugProgramOptions>();
+        DebuggerProgramOptions.RemoveAll(o => o is null || string.IsNullOrWhiteSpace(o.ProgramPath));
         Bookmarks ??= new List<SavedBookmark>();
         Bookmarks.RemoveAll(b => b is null || string.IsNullOrWhiteSpace(b.AssemblyPath));
         foreach (var bookmark in Bookmarks)

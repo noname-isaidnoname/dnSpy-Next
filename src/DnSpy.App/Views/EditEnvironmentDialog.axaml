@@ -17,8 +17,15 @@
 			</Grid>
 		</Border>
 
-		<Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="16,12" ColumnSpacing="10">
-			<Grid Grid.Column="0" RowDefinitions="Auto,*">
+		<Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="16,12" ColumnSpacing="10" RowDefinitions="Auto,*">
+			<Grid Grid.Row="0" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,8">
+				<TextBox Grid.Column="0" x:Name="AddManyBox"
+						 PlaceholderText="Add many: KEY1=value1;KEY2=&quot;quoted;value&quot;;" />
+				<Button Grid.Column="1" x:Name="AddManyButton" Classes="secondary" Content="Add Many"
+						Click="AddMany_Click" MinHeight="28" Padding="10,4"
+						ToolTip.Tip="Parse one or more KEY=value entries separated by ';' (quoted values may contain ';')" />
+			</Grid>
+			<Grid Grid.Row="1" Grid.Column="0" RowDefinitions="Auto,*">
 				<Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="8" Margin="8,0,8,4">
 					<TextBlock Grid.Column="0" Text="Key" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
 					<TextBlock Grid.Column="1" Text="Value" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -27,7 +34,9 @@
 						BorderThickness="1" CornerRadius="2">
 					<Grid>
 						<ListBox x:Name="EnvironmentList" Background="Transparent" BorderThickness="0"
-								 ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+								 SelectionMode="Multiple"
+								 ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+								 SelectionChanged="EnvironmentList_SelectionChanged">
 							<ListBox.ItemTemplate>
 								<DataTemplate x:DataType="vm:EnvironmentVariableItemViewModel">
 									<Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="2">
@@ -45,10 +54,11 @@
 				</Border>
 			</Grid>
 
-			<StackPanel Grid.Column="1" Width="112" Spacing="6">
+			<StackPanel Grid.Row="1" Grid.Column="1" Width="112" Spacing="6">
 				<Button x:Name="AddVariableButton" Classes="secondary" Content="Add" Command="{Binding AddCommand}" MinHeight="30" />
 				<Button x:Name="RemoveVariableButton" Classes="secondary" Content="Remove" Command="{Binding RemoveSelectedCommand}" MinHeight="30" />
 				<Button x:Name="ClearVariablesButton" Classes="secondary" Content="Clear All" Command="{Binding ClearCommand}" MinHeight="30" />
+				<Button x:Name="ResetVariablesButton" Classes="secondary" Content="Reset to original" Click="Reset_Click" MinHeight="30" />
 			</StackPanel>
 		</Grid>
 

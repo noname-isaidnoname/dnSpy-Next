@@ -2689,7 +2689,7 @@ public partial class MainWindow : Window
             var program = _vm.CurrentAssembly?.Path ?? "";
             var vm = new DebugProgramDialogViewModel(
                 program, null, null, _vm.DebuggerStopAtEntryDefault, null,
-                runtimeVersions: null);
+                runtimeVersions: null, optionsCache: _vm.DebuggerProgramOptionsCache);
             var dialog = new DebugProgramDialog(vm, _vm.Dialogs);
             ActiveDebugProgramDialog = dialog;
             bool accepted;

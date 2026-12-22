@@ -52,6 +52,11 @@ public partial class CodeDocumentView : UserControl
         Code.ZoomLevelChanged += (_, _) => UpdateZoomBoxText();
         Code.GlyphMarginClicked += OnGlyphMarginClicked;
         Code.GlyphMarginDoubleClicked += OnGlyphMarginDoubleClicked;
+        Code.GlyphActionRequested += OnGlyphActionRequested;
+        Editable.GlyphMarginClicked += OnEditableGlyphMarginClicked;
+        Editable.GlyphMarginDoubleClicked += OnEditableGlyphMarginDoubleClicked;
+        Editable.GlyphActionRequested += OnGlyphActionRequested;
+        Editable.TextModified += OnEditableTextModified;
         Code.AddHandler(PointerPressedEvent, OnCodePointerPressedTunnel, RoutingStrategies.Tunnel);
         if (Code.ContextMenu is { } menu)
             menu.Opening += (_, _) => UpdateContextMenuState();
@@ -369,6 +374,8 @@ public partial class CodeDocumentView : UserControl
         _currentStatementDisplayLine = null;
         Code.GlyphMarkers = null;
         Code.CurrentStatementLine = null;
+        Editable.GlyphMarkers = Array.Empty<CodeGlyphMarker>();
+        Editable.CurrentStatementLine = null;
         if (_vm is not null)
         {
             _vm.ActiveMatchChanged += OnActiveMatchChanged;
@@ -436,6 +443,12 @@ public partial class CodeDocumentView : UserControl
         bool ctrl = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
         bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
         bool alt = (e.KeyModifiers & KeyModifiers.Alt) != 0;
+        if (ctrl && !shift && !alt && e.Key == Key.F10)
+        {
+            _ = RunToCursorAtContextLineAsync();
+            e.Handled = true;
+            return;
+        }
         if (ctrl && !shift && !alt && e.Key == Key.G)
         {
             if (!_vm.IsEditableIl)
@@ -1029,6 +1042,7 @@ public partial class CodeDocumentView : UserControl
         var exceptionItem = FindContextItem(menu, "DebugBreakWhenExceptionThrownItem");
         var nextStatementItem = FindContextItem(menu, "DebugShowNextStatementItem");
         var disassemblyItem = FindContextItem(menu, "DebugGoToDisassemblyItem");
+        var runToCursorItem = FindContextItem(menu, "DebugRunToCursorItem");
         var startItem = FindContextItem(menu, "DebugStartItem");
 
         var integration = _debugIntegration;
@@ -1073,6 +1087,8 @@ public partial class CodeDocumentView : UserControl
             nextStatementItem.IsEnabled = integration?.CanShowNextStatement == true;
         if (disassemblyItem is not null)
             disassemblyItem.IsEnabled = supported && _vm is not null && integration?.CanGoToDisassembly(_vm) == true;
+        if (runToCursorItem is not null)
+            runToCursorItem.IsEnabled = supported && integration is not null && integration.IsPaused;
 
         var main = Main;
         var bookmarkToggleItem = FindContextItem(menu, "BookmarkToggleItem");
@@ -1144,7 +1160,7 @@ public partial class CodeDocumentView : UserControl
         int generation = ++_glyphRefreshGeneration;
         var vm = _vm;
         var integration = _debugIntegration;
-        if (vm is null || integration is null || vm.IsEditableIl ||
+        if (vm is null || integration is null ||
             vm.Kind is not (CodeDocumentKind.CSharp or CodeDocumentKind.IL))
         {
             _debugMap = null;
@@ -1169,9 +1185,14 @@ public partial class CodeDocumentView : UserControl
         }
         _debugMap = map;
 
-        var markerMap = new Dictionary<int, (CodeGlyphKind Kind, string ToolTip)>();
+        int maxDocumentLine = vm.IsEditableIl
+            ? vm.EditableText.Count(c => c == '\n') + 2
+            : vm.LineCount;
+        var markerMap = new Dictionary<int, (CodeGlyphKind Kind, string ToolTip, object? Tag)>();
         foreach (var bp in integration.Breakpoints)
         {
+            if (bp.IsFunctionBreakpoint)
+                continue;
             var entries = map.FindBySource(bp.FilePath, bp.Line);
             if (entries.Count == 0)
                 continue;
@@ -1181,7 +1202,7 @@ public partial class CodeDocumentView : UserControl
             foreach (var entry in entries)
             {
                 int line = entry.DocumentStartLine;
-                if (line < 1 || line > vm.LineCount || !seenLines.Add(line))
+                if (line < 1 || line > maxDocumentLine || !seenLines.Add(line))
                     continue;
                 if (markerMap.TryGetValue(line, out var existing))
                 {
@@ -1189,18 +1210,18 @@ public partial class CodeDocumentView : UserControl
                     string mergedTip = existing.ToolTip.Contains(tooltip, StringComparison.Ordinal)
                         ? existing.ToolTip
                         : existing.ToolTip + "\n" + tooltip;
-                    markerMap[line] = (chosenKind, mergedTip);
+                    markerMap[line] = (chosenKind, mergedTip, existing.Tag ?? bp);
                 }
                 else
                 {
-                    markerMap[line] = (kind, tooltip);
+                    markerMap[line] = (kind, tooltip, bp);
                 }
             }
         }
 
         var markers = markerMap
             .OrderBy(pair => pair.Key)
-            .Select(pair => new CodeGlyphMarker(pair.Key, pair.Value.Kind, pair.Value.ToolTip))
+            .Select(pair => new CodeGlyphMarker(pair.Key, pair.Value.Kind, pair.Value.ToolTip, pair.Value.Tag))
             .ToList();
 
         int? currentLine = null;
@@ -1210,7 +1231,7 @@ public partial class CodeDocumentView : UserControl
             if (entries.Count > 0)
             {
                 int line = entries.Min(e => e.DocumentStartLine);
-                if (line >= 1 && line <= vm.LineCount)
+                if (line >= 1 && line <= maxDocumentLine)
                     currentLine = line;
             }
         }
@@ -1232,6 +1253,7 @@ public partial class CodeDocumentView : UserControl
     {
         _glyphMarkers = markers;
         Code.CurrentStatementLine = currentStatementLine;
+        Editable.CurrentStatementLine = currentStatementLine;
         if (currentStatementLine is null)
             _currentStatementDisplayLine = null;
         PushGlyphMarkers(vm);
@@ -1255,12 +1277,14 @@ public partial class CodeDocumentView : UserControl
         if (_glyphMarkers.Count == 0 && bookmarkMarkers.Count == 0)
         {
             Code.GlyphMarkers = null;
+            Editable.GlyphMarkers = Array.Empty<CodeGlyphMarker>();
             return;
         }
         var combined = new List<CodeGlyphMarker>(_glyphMarkers.Count + bookmarkMarkers.Count);
         combined.AddRange(_glyphMarkers);
         combined.AddRange(bookmarkMarkers);
         Code.GlyphMarkers = combined;
+        Editable.GlyphMarkers = combined;
     }
 
     private static CodeGlyphKind GetGlyphKind(DebugStoredBreakpoint bp)
@@ -1319,11 +1343,68 @@ public partial class CodeDocumentView : UserControl
         _ = OpenBreakpointSettingsForLineAsync(e.Line, null, tracepointMode: false, restoreRecentlyRemoved: true);
     }
 
+    private void OnGlyphActionRequested(object? sender, CodeGlyphActionEventArgs e)
+    {
+        if (_vm is null || _debugIntegration is null)
+            return;
+        _ = HandleGlyphActionAsync(e.Line, e.Action);
+    }
+
+    private async Task HandleGlyphActionAsync(int line, CodeGlyphAction action)
+    {
+        var vm = _vm;
+        var integration = _debugIntegration;
+        if (vm is null || integration is null)
+            return;
+        switch (action)
+        {
+            case CodeGlyphAction.Delete:
+                await integration.ToggleBreakpointAtDocumentLineAsync(vm, line, null).ConfigureAwait(true);
+                break;
+            case CodeGlyphAction.Enable:
+                if (!await integration.SetBreakpointEnabledAtDocumentLineAsync(vm, line, true, null).ConfigureAwait(true))
+                    await integration.AddBreakpointAtDocumentLineAsync(vm, line, null).ConfigureAwait(true);
+                break;
+            case CodeGlyphAction.Disable:
+                await integration.SetBreakpointEnabledAtDocumentLineAsync(vm, line, false, null).ConfigureAwait(true);
+                break;
+            case CodeGlyphAction.EditSettings:
+                await OpenBreakpointSettingsForLineAsync(line, null, tracepointMode: false, restoreRecentlyRemoved: true).ConfigureAwait(true);
+                return;
+            case CodeGlyphAction.Tracepoint:
+                await OpenBreakpointSettingsForLineAsync(line, null, tracepointMode: true, restoreRecentlyRemoved: true).ConfigureAwait(true);
+                return;
+        }
+        if (ReferenceEquals(_vm, vm))
+        {
+            _debugMap = integration.TryGetCachedMap(vm);
+            _ = RefreshDebugMarkersAsync(allowCompute: true);
+            UpdateContextMenuState();
+        }
+    }
+
+    private void OnEditableGlyphMarginClicked(object? sender, CodeGlyphClickEventArgs e) =>
+        _ = HandleGlyphMarginClickAsync(e);
+
+    private void OnEditableGlyphMarginDoubleClicked(object? sender, CodeGlyphClickEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        bool hasDebugMarker = _glyphMarkers.Any(m => m.Line == e.Line);
+        if (!hasDebugMarker)
+            return;
+        _ = OpenBreakpointSettingsForLineAsync(e.Line, null, tracepointMode: false, restoreRecentlyRemoved: true);
+    }
+
+    private void OnEditableTextModified(object? sender, EventArgs e)
+    {
+        if (_vm is { IsEditableIl: true })
+            _ = RefreshDebugMarkersAsync(allowCompute: true);
+    }
+
     private async Task HandleGlyphMarginClickAsync(CodeGlyphClickEventArgs e)
     {
         if (_vm is null || e.IsDoubleClick)
-            return;
-        if (_vm.IsEditableIl)
             return;
         var main = Main;
         bool hasDebugMarker = _glyphMarkers.Any(m => m.Line == e.Line);
@@ -1591,7 +1672,26 @@ public partial class CodeDocumentView : UserControl
     private async void StartDebugging_Click(object? sender, RoutedEventArgs e) =>
         await StartDebuggingAsync();
 
-    private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
+        /// <summary>Run To Cursor via the active debug integration (temporary DAP breakpoint at the context line).</summary>
+    public async Task<bool> RunToCursorAtContextLineAsync()
+    {
+        if (_vm is null || _debugIntegration is null)
+            return false;
+        if (!_debugIntegration.IsPaused)
+        {
+            if (Main is { } main)
+                main.StatusMessage = "Run To Cursor requires the debugger to be paused.";
+            return false;
+        }
+        bool ok = await _debugIntegration.RunToCursorAsync(_vm, GetContextLine1Based(), GetContextColumn1Based()).ConfigureAwait(true);
+        UpdateContextMenuState();
+        return ok;
+    }
+
+    private async void DebugRunToCursor_Click(object? sender, RoutedEventArgs e) =>
+        await RunToCursorAtContextLineAsync();
+
+private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         _ = ToggleBreakpointAtContextLineAsync();
 
     private void DebugAddTracepoint_Click(object? sender, RoutedEventArgs e) =>
@@ -1726,6 +1826,8 @@ public partial class CodeDocumentView : UserControl
             FocusIncrementalBox();
         else if (e.PropertyName == nameof(CodeDocumentViewModel.IsFindVisible) && _vm.IsFindVisible && !_vm.IsIncrementalSearchActive)
             FocusFindBox();
+        else if (e.PropertyName == nameof(CodeDocumentViewModel.EditableText) && _vm.IsEditableIl)
+            _ = RefreshDebugMarkersAsync(allowCompute: true);
     }
 
     private void OnActiveMatchChanged(object? sender, int index)

@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -98,9 +99,18 @@ public sealed class EditableCodeView : UserControl
 	private readonly CompletionPopupView _completionPopup;
 	private readonly SignatureHelpPopupView _signatureHelpPopup;
 	private readonly QuickInfoPopupView _quickInfoPopup;
+	private readonly EditableGlyphMargin _glyphMargin;
+	private readonly Popup _glyphPopup;
+	private readonly TextBlock _glyphPopupText;
+	private readonly List<Button> _glyphPopupButtons = new();
 	private readonly DispatcherTimer _completionTimer;
 	private readonly DispatcherTimer _signatureHelpTimer;
 	private readonly DispatcherTimer _quickInfoTimer;
+	private readonly DispatcherTimer _glyphPopupHideTimer;
+	private bool _pointerInGlyphPopup;
+	private CodeGlyphMarker? _glyphHoverMarker;
+	private int? _currentStatementLine;
+	private IReadOnlyList<CodeGlyphMarker> _glyphMarkers = Array.Empty<CodeGlyphMarker>();
 
 	private IBrush[] _tokenBrushes = Array.Empty<IBrush>();
 	private IBrush _plainBrush = new ImmutableSolidColorBrush(Colors.White);
@@ -205,6 +215,67 @@ public sealed class EditableCodeView : UserControl
 		_editor.TextArea.TextEntering += OnTextEntering;
 		_editor.TextArea.TextView.PointerMoved += OnTextViewPointerMoved;
 		_editor.TextArea.TextView.PointerExited += OnTextViewPointerExited;
+
+		_glyphMargin = new EditableGlyphMargin();
+		_glyphMargin.GlyphClicked += (_, args) => GlyphMarginClicked?.Invoke(this, args);
+		_glyphMargin.GlyphDoubleClicked += (_, args) => GlyphMarginDoubleClicked?.Invoke(this, args);
+		_glyphMargin.HoverChanged += OnGlyphMarginHoverChanged;
+		try { _editor.TextArea.LeftMargins.Insert(0, _glyphMargin); } catch { }
+
+		_glyphPopupText = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 420 };
+		var glyphButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(0, 6, 0, 0) };
+		void AddGlyphButton(string header, CodeGlyphAction action)
+		{
+			var button = new Button { Content = header, FontSize = 11, Padding = new Thickness(6, 2), MinHeight = 22 };
+			button.Click += (_, _) => InvokeGlyphAction(action);
+			glyphButtons.Children.Add(button);
+			_glyphPopupButtons.Add(button);
+		}
+		AddGlyphButton("Delete", CodeGlyphAction.Delete);
+		AddGlyphButton("Enable", CodeGlyphAction.Enable);
+		AddGlyphButton("Disable", CodeGlyphAction.Disable);
+		AddGlyphButton("Edit Settings", CodeGlyphAction.EditSettings);
+		AddGlyphButton("Tracepoint", CodeGlyphAction.Tracepoint);
+		var glyphPanel = new StackPanel();
+		glyphPanel.Children.Add(_glyphPopupText);
+		glyphPanel.Children.Add(glyphButtons);
+		var glyphBorder = new Border
+		{
+			Background = new ImmutableSolidColorBrush(Color.FromRgb(0x2B, 0x2B, 0x2B)),
+			BorderBrush = new ImmutableSolidColorBrush(Color.FromRgb(0x55, 0x55, 0x55)),
+			BorderThickness = new Thickness(1),
+			CornerRadius = new CornerRadius(2),
+			Padding = new Thickness(8, 5),
+			Child = glyphPanel,
+			MaxWidth = 440,
+		};
+		glyphBorder.PointerEntered += (_, _) => { _pointerInGlyphPopup = true; _glyphPopupHideTimer.Stop(); };
+		glyphBorder.PointerExited += (_, _) =>
+		{
+			_pointerInGlyphPopup = false;
+			if (_glyphPopup is { IsOpen: true })
+				_glyphPopupHideTimer.Start();
+		};
+		_glyphPopup = new Popup
+		{
+			Child = glyphBorder,
+			PlacementTarget = _editor.TextArea.TextView,
+			Placement = PlacementMode.Pointer,
+			HorizontalOffset = 14,
+			VerticalOffset = 12,
+			IsLightDismissEnabled = false,
+			Focusable = false,
+			IsHitTestVisible = true,
+		};
+		((ISetLogicalParent)_glyphPopup).SetParent(this);
+		_glyphPopup.Closed += (_, _) => { _pointerInGlyphPopup = false; };
+		_glyphPopupHideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+		_glyphPopupHideTimer.Tick += (_, _) =>
+		{
+			_glyphPopupHideTimer.Stop();
+			if (!_pointerInGlyphPopup && _glyphHoverMarker is null)
+				_glyphPopup.IsOpen = false;
+		};
 
 		_editor.ContextMenu = BuildEditorContextMenu();
 		Content = _editor;
@@ -418,6 +489,79 @@ public sealed class EditableCodeView : UserControl
 
 	/// <summary>Text of the active quick info popup.</summary>
 	public string? QuickInfoText => _quickInfoPopup.Text;
+
+	/// <summary>Glyph margin markers (shared <see cref="CodeGlyphMarker"/> model with CodeView).</summary>
+	public IReadOnlyList<CodeGlyphMarker> GlyphMarkers
+	{
+		get => _glyphMarkers;
+		set
+		{
+			_glyphMarkers = value ?? Array.Empty<CodeGlyphMarker>();
+			if (_glyphMargin is not null)
+				_glyphMargin.Markers = _glyphMarkers;
+		}
+	}
+
+	/// <summary>1-based line of the current debugger statement (arrow marker).</summary>
+	public int? CurrentStatementLine
+	{
+		get => _currentStatementLine;
+		set
+		{
+			_currentStatementLine = value;
+			if (_glyphMargin is not null)
+				_glyphMargin.CurrentStatementLine = value;
+		}
+	}
+
+	/// <summary>The editable glyph margin control.</summary>
+	public EditableGlyphMargin GlyphMarginControl => _glyphMargin;
+
+	/// <summary>The glyph hover popup (tooltip + action buttons).</summary>
+	public Popup GlyphTooltipPopup => _glyphPopup;
+
+	/// <summary>Buttons in the glyph hover popup (Delete/Enable/Disable/Edit Settings/Tracepoint).</summary>
+	public IReadOnlyList<Button> GlyphPopupButtons => _glyphPopupButtons;
+
+	/// <summary>True while the glyph hover popup is open.</summary>
+	public bool IsGlyphTooltipOpen => _glyphPopup?.IsOpen == true;
+
+	/// <summary>Tooltip text currently shown in the glyph popup, or null.</summary>
+	public string? ActiveGlyphTooltipText => _glyphPopup?.IsOpen == true ? _glyphPopupText.Text : null;
+
+	/// <summary>Immediately shows the glyph popup for a 1-based line (hover and tests).</summary>
+	public bool TryShowGlyphTooltip(int line1Based)
+	{
+		var marker = _glyphMarkers.FirstOrDefault(m => m.Line == line1Based);
+		if (marker is null)
+			return false;
+		_glyphHoverMarker = marker;
+		_glyphPopupText.Text = marker.ToolTip + "\nClick toggles; double-click edits settings; Ctrl+F9 toggles enable/disable";
+		bool isBookmark = marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled;
+		foreach (var button in _glyphPopupButtons)
+			button.IsVisible = !isBookmark;
+		_glyphPopup.PlacementTarget = _editor.TextArea.TextView;
+		_glyphPopup.IsOpen = true;
+		return true;
+	}
+
+	/// <summary>Closes the glyph hover popup.</summary>
+	public void HideGlyphTooltip()
+	{
+		_glyphPopupHideTimer?.Stop();
+		if (_glyphPopup is { IsOpen: true })
+			_glyphPopup.IsOpen = false;
+		_glyphHoverMarker = null;
+	}
+
+	/// <summary>Raised when a glyph margin marker is clicked (single click).</summary>
+	public event EventHandler<CodeGlyphClickEventArgs>? GlyphMarginClicked;
+
+	/// <summary>Raised when a glyph margin marker is double-clicked.</summary>
+	public event EventHandler<CodeGlyphClickEventArgs>? GlyphMarginDoubleClicked;
+
+	/// <summary>Raised when a glyph hover popup action is chosen.</summary>
+	public event EventHandler<CodeGlyphActionEventArgs>? GlyphActionRequested;
 
 	// ---------------------------------------------------------------------
 	// Public events
@@ -1151,6 +1295,33 @@ public sealed class EditableCodeView : UserControl
 
 	private bool CanShowQuickInfo => QuickInfoProvider is not null && !IsReadOnly && !_editor.IsReadOnly;
 
+	private void OnGlyphMarginHoverChanged(object? sender, EditableGlyphHoverEventArgs e)
+	{
+		_glyphHoverMarker = e.Marker;
+		if (e.Marker is null)
+		{
+			_glyphPopupHideTimer.Stop();
+			if (!_pointerInGlyphPopup)
+				_glyphPopupHideTimer.Start();
+			return;
+		}
+		_glyphPopupHideTimer.Stop();
+		_glyphPopupText.Text = e.Marker.ToolTip + "\nClick toggles; double-click edits settings; Ctrl+F9 toggles enable/disable";
+		bool isBookmark = e.Marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled;
+		foreach (var button in _glyphPopupButtons)
+			button.IsVisible = !isBookmark;
+		_glyphPopup.IsOpen = true;
+	}
+
+	private void InvokeGlyphAction(CodeGlyphAction action)
+	{
+		var marker = _glyphHoverMarker;
+		int line = marker?.Line ?? _editor.TextArea.Caret.Line;
+		GlyphActionRequested?.Invoke(this, new CodeGlyphActionEventArgs(line, marker, action));
+		_glyphPopup.IsOpen = false;
+		_glyphHoverMarker = null;
+	}
+
 	private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
 	{
 		if (!_initialized)
@@ -1159,6 +1330,31 @@ public sealed class EditableCodeView : UserControl
 		var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
 		var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
 		var alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+
+		if (ctrl && !shift && !alt && e.Key == Key.F9)
+		{
+			int caretLine = _editor.TextArea.Caret.Line;
+			var marker = _glyphHoverMarker ?? _glyphMarkers.FirstOrDefault(m => m.Line == caretLine);
+			if (marker is not null)
+			{
+				bool? enabled = null;
+				try
+				{
+					var tag = marker.Tag;
+					var prop = tag?.GetType().GetProperty("Enabled");
+					if (prop is not null)
+						enabled = prop.GetValue(tag) as bool?;
+				}
+				catch
+				{
+				}
+				GlyphActionRequested?.Invoke(this, new CodeGlyphActionEventArgs(marker.Line, marker,
+					enabled == false ? CodeGlyphAction.Enable : CodeGlyphAction.Disable));
+				_glyphPopup.IsOpen = false;
+				e.Handled = true;
+				return;
+			}
+		}
 
 		// Ctrl+K, Ctrl+I quick info chord.
 		if (_ctrlKPending && ctrl && !alt && e.Key == Key.I)

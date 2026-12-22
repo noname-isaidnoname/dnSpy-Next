@@ -157,9 +157,13 @@ public sealed class CodeView : UserControl
 	private Popup? _glyphTooltipPopup;
 	private Border? _glyphTooltipBorder;
 	private TextBlock? _glyphTooltipText;
+	private readonly List<Button> _glyphPopupButtons = new();
+	private bool _pointerInGlyphPopup;
 	private DispatcherTimer? _glyphHoverTimer;
+	private DispatcherTimer? _glyphTooltipHideTimer;
 	private int? _pendingGlyphHoverLine;
 	private int? _hoveredGlyphLine;
+	private int? _activeGlyphPopupLine;
 	private string? _activeGlyphTooltipText;
 
 	// Font / layout metrics.
@@ -361,6 +365,13 @@ public sealed class CodeView : UserControl
 
 		_glyphHoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
 		_glyphHoverTimer.Tick += OnGlyphHoverTimerTick;
+		_glyphTooltipHideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+		_glyphTooltipHideTimer.Tick += (_, _) =>
+		{
+			_glyphTooltipHideTimer?.Stop();
+			if (!_pointerInGlyphPopup)
+				HideGlyphTooltip();
+		};
 		_glyphTooltipPopup = BuildGlyphTooltipPopup();
 
 		GotFocus += (_, _) => _surface.InvalidateVisual();
@@ -421,6 +432,33 @@ public sealed class CodeView : UserControl
 			TextWrapping = TextWrapping.Wrap,
 			MaxWidth = 420,
 		};
+		var buttons = new StackPanel
+		{
+			Orientation = Orientation.Horizontal,
+			Spacing = 4,
+			Margin = new Thickness(0, 6, 0, 0),
+		};
+		void AddButton(string header, CodeGlyphAction action)
+		{
+			var button = new Button
+			{
+				Content = header,
+				FontSize = 11,
+				Padding = new Thickness(6, 2),
+				MinHeight = 22,
+			};
+			button.Click += (_, _) => InvokeGlyphPopupAction(action);
+			buttons.Children.Add(button);
+			_glyphPopupButtons.Add(button);
+		}
+		AddButton("Delete", CodeGlyphAction.Delete);
+		AddButton("Enable", CodeGlyphAction.Enable);
+		AddButton("Disable", CodeGlyphAction.Disable);
+		AddButton("Edit Settings", CodeGlyphAction.EditSettings);
+		AddButton("Tracepoint", CodeGlyphAction.Tracepoint);
+		var content = new StackPanel();
+		content.Children.Add(_glyphTooltipText);
+		content.Children.Add(buttons);
 		_glyphTooltipBorder = new Border
 		{
 			Background = _tooltipBackgroundBrush,
@@ -428,8 +466,19 @@ public sealed class CodeView : UserControl
 			BorderThickness = new Thickness(1),
 			CornerRadius = new CornerRadius(2),
 			Padding = new Thickness(8, 5),
-			Child = _glyphTooltipText,
+			Child = content,
 			MaxWidth = 440,
+		};
+		_glyphTooltipBorder.PointerEntered += (_, _) =>
+		{
+			_pointerInGlyphPopup = true;
+			_glyphTooltipHideTimer?.Stop();
+		};
+		_glyphTooltipBorder.PointerExited += (_, _) =>
+		{
+			_pointerInGlyphPopup = false;
+			if (_glyphTooltipPopup is { IsOpen: true })
+				_glyphTooltipHideTimer?.Start();
 		};
 		var popup = new Popup
 		{
@@ -438,12 +487,40 @@ public sealed class CodeView : UserControl
 			Placement = PlacementMode.Pointer,
 			HorizontalOffset = 14,
 			VerticalOffset = 12,
-			IsLightDismissEnabled = true,
+			IsLightDismissEnabled = false,
 			Focusable = false,
-			IsHitTestVisible = false,
+			IsHitTestVisible = true,
 		};
-		popup.Closed += (_, _) => _activeGlyphTooltipText = null;
+		popup.Closed += (_, _) =>
+		{
+			_activeGlyphTooltipText = null;
+			_activeGlyphPopupLine = null;
+			_pointerInGlyphPopup = false;
+			_glyphTooltipHideTimer?.Stop();
+		};
 		return popup;
+	}
+
+	/// <summary>The glyph hover popup (tooltip + action buttons).</summary>
+	public Popup? GlyphTooltipPopup => _glyphTooltipPopup;
+
+	/// <summary>True while the glyph hover popup is open.</summary>
+	public bool IsGlyphTooltipOpen => _glyphTooltipPopup?.IsOpen == true;
+
+	/// <summary>Buttons shown in the glyph hover popup (Delete/Enable/Disable/Edit Settings/Tracepoint).</summary>
+	public IReadOnlyList<Button> GlyphPopupButtons => _glyphPopupButtons;
+
+	/// <summary>Raised when a glyph hover popup action button is clicked.</summary>
+	public event EventHandler<CodeGlyphActionEventArgs>? GlyphActionRequested;
+
+	private void InvokeGlyphPopupAction(CodeGlyphAction action)
+	{
+		int? line = _activeGlyphPopupLine ?? _hoveredGlyphLine;
+		if (line is null)
+			return;
+		var marker = GetGlyphMarkerAtLine(line.Value);
+		GlyphActionRequested?.Invoke(this, new CodeGlyphActionEventArgs(line.Value, marker, action));
+		HideGlyphTooltip();
 	}
 
 	// ---------------------------------------------------------------------
@@ -803,9 +880,11 @@ public sealed class CodeView : UserControl
 	public void HideGlyphTooltip()
 	{
 		CancelGlyphHover();
+		_glyphTooltipHideTimer?.Stop();
 		if (_glyphTooltipPopup is { IsOpen: true })
 			_glyphTooltipPopup.IsOpen = false;
 		_activeGlyphTooltipText = null;
+		_activeGlyphPopupLine = null;
 	}
 
 	/// <summary>Returns the glyph margin width in pixels for the current zoom/font.</summary>
@@ -2958,12 +3037,15 @@ public sealed class CodeView : UserControl
 			return;
 		}
 		CancelGlyphHover();
-		if (_glyphTooltipPopup is { IsOpen: true })
-			_glyphTooltipPopup.IsOpen = false;
-		if (_hoveredGlyphLine is not null) {
-			_hoveredGlyphLine = null;
-			_activeGlyphTooltipText = null;
+		if (_glyphTooltipPopup is { IsOpen: true } && !_pointerInGlyphPopup)
+		{
+			if (_pointerInGlyphPopup)
+				_glyphTooltipHideTimer?.Stop();
+			else
+				_glyphTooltipHideTimer?.Start();
 		}
+		if (_hoveredGlyphLine is not null && !_pointerInGlyphPopup)
+			_hoveredGlyphLine = null;
 		if (SymbolTooltipProvider is null || _dragMode != DragMode.None) {
 			CancelHover();
 			if (_activeTooltip is not null)
@@ -3503,9 +3585,13 @@ public sealed class CodeView : UserControl
 		string text = marker.ToolTip;
 		_glyphTooltipText.Text = text + (marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled
 			? "\nDouble-click to go to bookmark; right-click for bookmark actions"
-			: "\nDouble-click or right-click for breakpoint settings");
+			: "\nClick toggles; double-click edits settings; Ctrl+F9 toggles enable/disable");
+		foreach (var button in _glyphPopupButtons)
+			button.IsVisible = marker.Kind is not (CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled);
 		_hoveredGlyphLine = marker.Line;
+		_activeGlyphPopupLine = marker.Line;
 		_activeGlyphTooltipText = text;
+		_glyphTooltipHideTimer?.Stop();
 		_glyphTooltipPopup.PlacementTarget = _surface;
 		_glyphTooltipPopup.IsOpen = true;
 	}
