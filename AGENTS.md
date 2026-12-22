@@ -929,6 +929,37 @@ instead.
   adapter/ClrMD error text with `adapter error:` included. The UI Set Next Statement command
   prompts for a target source line and refreshes the stack/scopes after `SetIP` invalidates the
   thread's frames.
+### 37. dnlib v2 drops GenericParam.Kind and File rows (12/22/2026 06:44 PM)
+* In v2 metadata `GenericParam.Kind` is not serialized; `MetadataEditor.EnsureGenericParamKindConstraints`
+  emits an equivalent `GenericParamConstraint` before writes and sets
+  `NotNullableValueTypeConstraint` for `System.ValueType`. It runs in
+  `MetadataEditor.Serialize`/`SerializeClone`, `ModuleUtils.SerializeModule` and
+  `AssemblyEditor.WriteAssembly`; skipping any of these paths loses Kind on save.
+* dnlib's writer does not copy File table rows from a loaded module.
+  `ModuleUtils.AddManifestFileRows` adds netmodule rows through reflection to protected
+  `dnlib.DotNet.Writer.Metadata.AddFile` during `ModuleWriterEvent.MDMemberDefsInitialized`; the
+  manifest must also write sibling `.netmodule` files with matching names and hashes, and
+  `AssemblyWorkspace.LoadAssembly` autoloads only `FileDef` rows whose `ContainsNoMetadata` flag is
+  clear and whose file loads as a netmodule.
+
+### 38. C#/CLR custom attribute structs and enum serialization (12/22/2026 06:44 PM)
+* C# rejects struct custom-attribute arguments (`CS0181` constructor parameter, `CS0182` boxed
+  argument, `CS0655` named argument), and the CLR rejects handcrafted `0x11`/`0x51 0x11` blobs with
+  `CustomAttributeFormatException`; dnlib's CA parser supports only enum `0x55` for value types.
+  Non-enum struct support relies on byte-level encoding in `CustomAttributeBlob` and raw
+  preservation, not a csc-generated blob.
+* Real csc enum blobs store enum type names unqualified (`Namespace.Enum`, nested `Outer+Nested`)
+  after tag `0x55`; `System.Type` values are assembly-qualified except for types defined in the
+  current module, and named/object field/property types use tag `0x51` while plain `object`
+  signature serialization uses `0x1C`. `GetReflectionTypeName` and `WriteFieldOrPropType` in
+  `CustomAttributeBlob` encode these rules; mismatches show up as non-byte-identical blobs versus
+  csc.
+
+### 39. Multi-module node/token routing (12/22/2026 06:44 PM)
+* Each module has its own metadata token space, so `FindNodeByToken`, `DecompilerService.Decompile`
+  and `MetadataEditor` take an optional owning `ModuleDef`; `MetadataEditorViewModel.TargetModule`
+  carries the explorer node module through dialogs. `LoadedAssembly.ReplaceEditedModule` reloads
+  every module object, and `ActiveModule` resolves a stale `TargetModule` by module name.
 
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change

@@ -1,5 +1,7 @@
+using Avalonia;
 using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -26,20 +28,36 @@ public partial class IlInstructionsDialog : Window
 		InitializeComponent();
 	}
 
-	public IlInstructionsDialog(LoadedAssembly assembly, int methodToken, IlMethodEditor? editor = null)
+	public IlInstructionsDialog(LoadedAssembly assembly, int methodToken, IlMethodEditor? editor = null, int lineOffset = 0)
 		: this()
 	{
 		ViewModel = new IlInstructionsViewModel(assembly, methodToken, editor);
 		DataContext = ViewModel;
+		ViewModel.ClipboardWriter = async text =>
+		{
+			var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+			if (clipboard is not null)
+				await clipboard.SetTextAsync(text);
+		};
 		Title = $"Edit IL Instructions — {ViewModel.MethodSignature} @{ViewModel.MethodTokenText} — {assembly.DisplayName}";
 		WirePickers();
+		if (lineOffset > 0)
+			ViewModel.SelectInstructionForLineOffset(lineOffset);
 		ViewModel.PropertyChanged += OnViewModelPropertyChanged;
 	}
 
-	public IlInstructionsDialog(MainWindowViewModel? main, LoadedAssembly assembly, int methodToken, IlMethodEditor? editor = null)
-		: this(assembly, methodToken, editor)
+	public IlInstructionsDialog(MainWindowViewModel? main, LoadedAssembly assembly, int methodToken, IlMethodEditor? editor = null, int lineOffset = 0)
+		: this(assembly, methodToken, editor, lineOffset)
 	{
 		_main = main;
+		if (main is not null)
+			ViewModel.Workspace = main.Workspace;
+	}
+
+	public IlInstructionsDialog(AssemblyWorkspace workspace, LoadedAssembly assembly, int methodToken, IlMethodEditor? editor = null, int lineOffset = 0)
+		: this(assembly, methodToken, editor, lineOffset)
+	{
+		ViewModel.Workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
 	}
 
 	public IlInstructionsViewModel ViewModel { get; } = null!;
@@ -110,22 +128,22 @@ public partial class IlInstructionsDialog : Window
 
 	private void WirePickers()
 	{
-		ViewModel.TokenPicker = async (kind, candidates, current) =>
+		ViewModel.TokenCandidatePicker = async (kind, candidates, current) =>
 		{
 			var items = candidates.Select(c => new IlPickerItem(
 				c.Token.ToString("X8", CultureInfo.InvariantCulture),
 				c.TokenText,
 				c.Display,
-				c.Kind));
+				c.Kind,
+				c)).ToList();
 			var currentText = current is { } t ? t.ToString("X8", CultureInfo.InvariantCulture) : null;
-			var dialog = new IlTokenPickerDialog(
-				"Choose Metadata Token",
-				$"Select a {kind} operand token. Filter by 0xXXXXXXXX, kind or member name.",
-				items, currentText);
+			var title = ViewModel.Workspace is null ? "Choose Metadata Token" : "Choose Metadata Token (Workspace)";
+			var subtitle = ViewModel.Workspace is null
+				? $"Select a {kind} operand token. Filter by 0xXXXXXXXX, kind or member name."
+				: $"Select a {kind} operand token from any loaded assembly; cross-module tokens are imported automatically.";
+			var dialog = new IlTokenPickerDialog(title, subtitle, items, currentText);
 			var selected = await dialog.ShowDialog<IlPickerItem?>(this);
-			if (selected is not null && uint.TryParse(selected.Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var token))
-				return token;
-			return null;
+			return selected?.Tag as IlTokenCandidate;
 		};
 
 		ViewModel.UserStringPicker = async (candidates, current) =>
@@ -176,6 +194,152 @@ public partial class IlInstructionsDialog : Window
 	private async void Ok_Click(object? sender, RoutedEventArgs e) => await ApplyAsync();
 
 	private void Cancel_Click(object? sender, RoutedEventArgs e) => Close(false);
+
+	private async void EditSignature_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel?.SelectedInstruction is not { } row)
+			return;
+		var memberRef = ViewModel.SelectedMemberRef;
+		var methodSpec = ViewModel.SelectedMethodSpec;
+		if (memberRef is null && methodSpec is null)
+		{
+			ViewModel.SetStatusMessage("Select an instruction whose operand is a MemberRef or MethodSpec.");
+			return;
+		}
+		var result = memberRef is not null
+			? await EditMemberRefAsync(memberRef)
+			: await EditMethodSpecAsync(methodSpec!);
+		if (result is not null)
+			ViewModel.ApplySignatureEditResult(row, result);
+	}
+
+	private async Task<IlTokenImportResult?> EditMemberRefAsync(MemberRef mr)
+	{
+		var parent = new TextBox { Text = mr.Class is ITypeDefOrRef tdr ? TypeNameFormatter.FormatTypeDefOrRef(tdr) : "", MinHeight = 28 };
+		var name = new TextBox { Text = mr.Name?.String ?? "", MinHeight = 28 };
+		var isField = new CheckBox { Content = "Field", IsChecked = mr.FieldSig is not null };
+		var fieldType = new TextBox { Text = mr.FieldSig is not null ? TypeNameFormatter.FormatEditable(mr.FieldSig.Type) : "System.Object", MinHeight = 28 };
+		var returnType = new TextBox { Text = mr.MethodSig is not null ? TypeNameFormatter.FormatEditable(mr.MethodSig.RetType) : "System.Void", MinHeight = 28 };
+		var paramTypes = new TextBox { Text = mr.MethodSig is not null ? string.Join(", ", mr.MethodSig.Params.Select(TypeNameFormatter.FormatEditable)) : "", MinHeight = 28 };
+		var stack = new StackPanel { Spacing = 6, Margin = new Thickness(12) };
+		void AddField(string label, Control control)
+		{
+			stack.Children.Add(new TextBlock { Text = label, FontSize = 11.5, Opacity = 0.8 });
+			stack.Children.Add(control);
+		}
+		AddField("Parent type", parent);
+		AddField("Name", name);
+		stack.Children.Add(isField);
+		AddField("Field type", fieldType);
+		AddField("Method return type", returnType);
+		AddField("Method parameter types (comma separated)", paramTypes);
+		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+		buttons.Children.Add(cancel);
+		buttons.Children.Add(ok);
+		stack.Children.Add(buttons);
+		var win = new Window
+		{
+			Title = "Edit MemberRef Signature",
+			Width = 500,
+			SizeToContent = SizeToContent.Height,
+			CanResize = false,
+			WindowStartupLocation = WindowStartupLocation.CenterOwner,
+			Content = stack,
+		};
+		ok.Click += (_, _) => win.Close(true);
+		cancel.Click += (_, _) => win.Close(false);
+		var accepted = await win.ShowDialog<bool?>(this);
+		if (accepted != true)
+			return null;
+		var options = new MemberRefEditOptions
+		{
+			ExistingToken = mr.MDToken.Raw,
+			ParentType = parent.Text ?? "",
+			Name = name.Text ?? "",
+			IsField = isField.IsChecked == true,
+			FieldType = fieldType.Text ?? "System.Object",
+			ReturnType = returnType.Text ?? "System.Void",
+			ParameterTypes = (paramTypes.Text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(p => p.Length > 0).ToList(),
+		};
+		// Ensure the row exists in the live module after other edits.
+		return IlMethodEditor.EditMemberRef(ViewModel!.Assembly, options);
+	}
+
+	private async Task<IlTokenImportResult?> EditMethodSpecAsync(MethodSpec ms)
+	{
+		var methodToken = new TextBox { Text = ms.Method is IMDTokenProvider p ? $"0x{p.MDToken.Raw:X8}" : "", MinHeight = 28 };
+		var args = new TextBox { Text = ms.Instantiation is GenericInstMethodSig gis ? string.Join(", ", gis.GenericArguments.Select(TypeNameFormatter.FormatEditable)) : "", MinHeight = 28 };
+		var stack = new StackPanel { Spacing = 6, Margin = new Thickness(12) };
+		stack.Children.Add(new TextBlock { Text = "Method token (e.g. 0x06000001 or 0x0A000001)", FontSize = 11.5, Opacity = 0.8 });
+		stack.Children.Add(methodToken);
+		stack.Children.Add(new TextBlock { Text = "Generic arguments (comma separated)", FontSize = 11.5, Opacity = 0.8 });
+		stack.Children.Add(args);
+		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+		buttons.Children.Add(cancel);
+		buttons.Children.Add(ok);
+		stack.Children.Add(buttons);
+		var win = new Window
+		{
+			Title = "Edit MethodSpec Signature",
+			Width = 440,
+			SizeToContent = SizeToContent.Height,
+			CanResize = false,
+			WindowStartupLocation = WindowStartupLocation.CenterOwner,
+			Content = stack,
+		};
+		ok.Click += (_, _) => win.Close(true);
+		cancel.Click += (_, _) => win.Close(false);
+		var accepted = await win.ShowDialog<bool?>(this);
+		if (accepted != true)
+			return null;
+		var tokenText = (methodToken.Text ?? "").Trim();
+		uint methodTok = 0;
+		if (tokenText.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+			uint.TryParse(tokenText[2..], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out methodTok);
+		else
+			uint.TryParse(tokenText, out methodTok);
+		var options = new MethodSpecEditOptions
+		{
+			ExistingToken = ms.MDToken.Raw,
+			MethodToken = methodTok,
+			GenericArguments = (args.Text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(a => a.Length > 0).ToList(),
+		};
+		return IlMethodEditor.EditMethodSpec(ViewModel!.Assembly, options);
+	}
+
+	private void SimplifyAll_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel?.SimplifyAllCommand.CanExecute(null) == true)
+			ViewModel.SimplifyAllCommand.Execute(null);
+	}
+
+	private void OptimizeAll_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel?.OptimizeAllCommand.CanExecute(null) == true)
+			ViewModel.OptimizeAllCommand.Execute(null);
+	}
+
+	private async void CopyMetadataTokens_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is not null)
+			await ViewModel.CopyMetadataTokensAsync();
+	}
+
+	private async void CopyRvas_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is not null)
+			await ViewModel.CopyRvasAsync();
+	}
+
+	private async void CopyFileOffsets_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is not null)
+			await ViewModel.CopyFileOffsetsAsync();
+	}
 
 	private async void CopyILBytes_Click(object? sender, RoutedEventArgs e)
 	{

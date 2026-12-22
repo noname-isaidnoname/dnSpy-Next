@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DnSpy.App.Views.CreateAssemblyDialog"
         Title="Create Assembly"
-        Width="580" SizeToContent="Height" CanResize="False"
+        Width="660" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}">
@@ -10,26 +10,183 @@
         <TextBlock Grid.Row="0" x:Name="HeadingText" Text="Create Assembly"
                    FontSize="14" FontWeight="SemiBold" />
 
-        <StackPanel Grid.Row="1" Spacing="8" Margin="0,12,0,0">
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" VerticalAlignment="Center" />
-                <TextBox Grid.Row="0" Grid.Column="1" x:Name="NameBox" MinHeight="30"
-                         PlaceholderText="Simple name (no path)" />
+        <ScrollViewer Grid.Row="1" MaxHeight="560" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="8" Margin="0,12,0,0">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="NameBox" MinHeight="30"
+                             PlaceholderText="Simple name (no path)" />
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Output path" VerticalAlignment="Center" />
-                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                    <TextBox Grid.Column="0" x:Name="PathBox" MinHeight="30"
-                             PlaceholderText="Virtual file path" />
-                    <Button Grid.Column="1" x:Name="BrowseButton" Classes="secondary" Content="…" MinWidth="32"
-                            Padding="8,4" Click="Browse_Click" ToolTip.Tip="Select output file" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Output path" VerticalAlignment="Center" />
+                    <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox Grid.Column="0" x:Name="PathBox" MinHeight="30"
+                                 PlaceholderText="Virtual file path" />
+                        <Button Grid.Column="1" x:Name="BrowseButton" Classes="secondary" Content="…" MinWidth="32"
+                                Padding="8,4" Click="Browse_Click" ToolTip.Tip="Select output file" />
+                    </Grid>
                 </Grid>
-            </Grid>
 
-            <TextBlock x:Name="InfoText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
-                       TextWrapping="Wrap" />
-            <TextBlock x:Name="ErrorText" FontSize="11.5" Foreground="{DynamicResource ErrorBrush}"
-                       TextWrapping="Wrap" IsVisible="False" />
-        </StackPanel>
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="CLR version" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="ClrVersionBox" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding}" SelectedIndex="3" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Mvid" VerticalAlignment="Center" />
+                    <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox Grid.Column="0" x:Name="MvidBox" MinHeight="28" PlaceholderText="GUID" />
+                        <Button Grid.Column="1" x:Name="NewMvidButton" Classes="secondary" Content="New MVID" Click="NewMvid_Click" Padding="8,3" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Version" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="VersionBox" MinHeight="28" Text="1.0.0.0" PlaceholderText="1.0.0.0" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Culture" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="3" Grid.Column="1" x:Name="CultureBox" MinHeight="28" PlaceholderText="neutral" />
+                </Grid>
+
+                <StackPanel x:Name="AssemblyOptionsPanel" Spacing="8">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Public key (hex)" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="0" Grid.Column="1" x:Name="PublicKeyBox" MinHeight="28" PlaceholderText="Optional public key hex" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Hash algorithm" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="HashAlgorithmBox" HorizontalAlignment="Stretch" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Process arch" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" x:Name="ProcessArchitectureBox" HorizontalAlignment="Stretch" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Content type" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="3" Grid.Column="1" x:Name="ContentTypeBox" HorizontalAlignment="Stretch" />
+                    </Grid>
+
+                    <WrapPanel Orientation="Horizontal">
+                        <CheckBox x:Name="RetargetableBox" Content="Retargetable" Margin="0,0,12,0" />
+                        <CheckBox x:Name="PaSpecifiedBox" Content="PA_Specified" Margin="0,0,12,0" />
+                        <CheckBox x:Name="EnableJitTrackingBox" Content="EnableJITcompileTracking" Margin="0,0,12,0" />
+                        <CheckBox x:Name="DisableJitOptimizerBox" Content="DisableJITcompileOptimizer" />
+                    </WrapPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Assembly custom attributes" FontWeight="SemiBold" FontSize="12" />
+                        <Button x:Name="AddAttributeButton" Classes="secondary" Content="Add Assembly Attribute" Click="AddAttribute_Click" HorizontalAlignment="Left" Padding="8,2" />
+                        <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="CustomAttributesList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
+                                            <StackPanel Spacing="5">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                                    <TextBox Grid.Column="0" Text="{Binding ConstructorType, Mode=TwoWay}" PlaceholderText="System.ObsoleteAttribute" />
+                                                    <Button Grid.Column="1" Classes="secondary" Content="Pick Constructor…" Click="PickCustomAttributeConstructor_Click" MinHeight="26" Padding="8,2" />
+                                                    <Button Grid.Column="2" Classes="secondary" Content="Remove" Click="RemoveAttribute_Click" MinHeight="26" Padding="8,2" />
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <CheckBox Content="Raw data (hex)" IsChecked="{Binding IsRawData, Mode=TwoWay}" />
+                                                    <TextBox Width="240" Text="{Binding RawDataHex, Mode=TwoWay}" IsEnabled="{Binding IsRawData}" PlaceholderText="Raw attribute blob hex" />
+                                                </StackPanel>
+                                                <StackPanel Spacing="3" IsVisible="{Binding IsNotRawData}">
+                                                    <TextBlock Text="Constructor arguments" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <ItemsControl ItemsSource="{Binding ConstructorArguments}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid ColumnDefinitions="120,*,Auto,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                    <TextBox Grid.Column="0" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.String" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
+                                                                    <Button Grid.Column="2" Classes="secondary" Content="Enum…" Click="PickEnumValue_Click" MinHeight="24" Padding="6,1" ToolTip.Tip="Pick an enum member value" />
+                                                                    <Button Grid.Column="3" Classes="secondary" Content="✕" Click="RemoveAttributeArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Button Classes="secondary" Content="Add Argument" Click="AddAttributeArgument_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                    <TextBlock Text="Named arguments (fields / properties)" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                                                    <ItemsControl ItemsSource="{Binding NamedArguments}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid ColumnDefinitions="Auto,110,110,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                    <CheckBox Grid.Column="0" Content="Field" IsChecked="{Binding IsField, Mode=TwoWay}" VerticalAlignment="Center" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Name" />
+                                                                    <TextBox Grid.Column="2" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.String" />
+                                                                    <TextBox Grid.Column="3" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="Value" />
+                                                                    <Button Grid.Column="4" Classes="secondary" Content="✕" Click="RemoveAttributeNamedArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Button Classes="secondary" Content="Add Named Argument" Click="AddAttributeNamedArgument_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="Assembly security declarations" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" />
+                        <Button x:Name="AddDeclSecButton" Classes="secondary" Content="Add Security Declaration" Click="AddDeclSec_Click" HorizontalAlignment="Left" Padding="8,2" />
+                        <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="DeclSecuritiesList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="8,6" Margin="0,0,0,6">
+                                            <StackPanel Spacing="5">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                                    <TextBlock Grid.Column="0" Text="Action" VerticalAlignment="Center" />
+                                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ActionItems}" SelectedIndex="{Binding ActionIndex, Mode=TwoWay}" />
+                                                    <Button Grid.Column="2" Classes="secondary" Content="Remove" Click="RemoveDeclSec_Click" MinHeight="26" Padding="8,2" />
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                                    <RadioButton GroupName="CreateDeclSecMode" Content="Attributes" IsChecked="{Binding UseAttributes, Mode=TwoWay}" />
+                                                    <RadioButton GroupName="CreateDeclSecMode" Content="XML (v1)" IsChecked="{Binding UseXml, Mode=TwoWay}" />
+                                                </StackPanel>
+                                                <StackPanel IsVisible="{Binding UseXml}" Spacing="3">
+                                                    <TextBlock Text="Permission set XML" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <TextBox Text="{Binding Xml, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
+                                                </StackPanel>
+                                                <StackPanel IsVisible="{Binding UseAttributes}" Spacing="4">
+                                                    <ItemsControl ItemsSource="{Binding SecurityAttributes}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="3" Padding="6,4" Margin="0,2">
+                                                                    <StackPanel Spacing="4">
+                                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                                            <TextBox Grid.Column="0" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.Security.Permissions.SecurityPermissionAttribute" />
+                                                                            <Button Grid.Column="1" Classes="secondary" Content="Remove" Click="RemoveSecurityAttribute_Click" MinHeight="24" Padding="6,2" />
+                                                                        </Grid>
+                                                                        <ItemsControl ItemsSource="{Binding NamedArguments}">
+                                                                            <ItemsControl.ItemTemplate>
+                                                                                <DataTemplate>
+                                                                                    <Grid ColumnDefinitions="Auto,110,110,*,Auto" ColumnSpacing="4" Margin="0,1">
+                                                                                        <CheckBox Grid.Column="0" Content="Field" IsChecked="{Binding IsField, Mode=TwoWay}" VerticalAlignment="Center" />
+                                                                                        <TextBox Grid.Column="1" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Name" />
+                                                                                        <TextBox Grid.Column="2" Text="{Binding Type, Mode=TwoWay}" PlaceholderText="System.Boolean" />
+                                                                                        <TextBox Grid.Column="3" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="true" />
+                                                                                        <Button Grid.Column="4" Classes="secondary" Content="✕" Click="RemoveSecurityNamedArgument_Click" MinHeight="24" Padding="6,1" />
+                                                                                    </Grid>
+                                                                                </DataTemplate>
+                                                                            </ItemsControl.ItemTemplate>
+                                                                        </ItemsControl>
+                                                                        <Button Classes="secondary" Content="Add Named Argument" Click="AddSecurityNamedArgument_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                                    </StackPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Button Classes="secondary" Content="Add Security Attribute" Click="AddSecurityAttribute_Click" HorizontalAlignment="Left" MinHeight="24" Padding="8,2" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock x:Name="InfoText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                           TextWrapping="Wrap" />
+                <TextBlock x:Name="ErrorText" FontSize="11.5" Foreground="{DynamicResource ErrorBrush}"
+                           TextWrapping="Wrap" IsVisible="False" />
+            </StackPanel>
+        </ScrollViewer>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
             <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="84"

@@ -30,60 +30,75 @@ public sealed record MetadataSummary(
 /// <summary>Reads PE / metadata headers and embedded resources for display.</summary>
 public sealed class MetadataService
 {
-    public MetadataSummary GetSummary(LoadedAssembly assembly)
+    public MetadataSummary GetSummary(LoadedAssembly assembly) => GetSummary(assembly, null);
+
+    /// <summary>Returns a metadata summary for one module (manifest or additional netmodule).</summary>
+    public MetadataSummary GetSummary(LoadedAssembly assembly, ModuleDef? module)
     {
+        var target = module ?? assembly.Module;
         try
         {
-            using var stream = File.OpenRead(assembly.Path);
+            var image = ReadModuleImage(assembly, target);
+            using var stream = new MemoryStream(image, writable: false);
             using var pe = new PEReader(stream);
             var reader = pe.GetMetadataReader();
-            var module = reader.GetModuleDefinition();
-            var hasStrongName = reader.GetAssemblyDefinition().PublicKey.IsNil == false;
+            var moduleDefinition = reader.GetModuleDefinition();
+            var hasStrongName = false;
+            try { hasStrongName = reader.GetAssemblyDefinition().PublicKey.IsNil == false; } catch { }
             var debug = pe.ReadDebugDirectory();
             var tfm = ReadTargetFramework(reader);
+            var moduleName = target.Name?.String ?? assembly.ModuleName;
+            var isManifest = ReferenceEquals(target, assembly.Module);
             return new MetadataSummary(
-                assembly.Name,
-                assembly.Version,
-                assembly.RuntimeVersion,
-                assembly.Architecture,
-                assembly.ModuleKind.ToString(),
-                reader.GetGuid(module.Mvid).ToString(),
-                stream.Length,
+                isManifest ? assembly.Name : (target.Assembly?.Name?.String ?? moduleName),
+                isManifest ? assembly.Version : (target.Assembly?.Version?.ToString() ?? "0.0.0.0"),
+                (target as ModuleDefMD)?.Metadata?.VersionString ?? target.RuntimeVersion ?? "",
+                target.Machine.ToString(),
+                target.Kind.ToString(),
+                reader.GetGuid(moduleDefinition.Mvid).ToString(),
+                image.LongLength,
                 reader.TypeDefinitions.Count,
                 reader.MethodDefinitions.Count,
                 reader.FieldDefinitions.Count,
                 reader.PropertyDefinitions.Count,
                 reader.EventDefinitions.Count,
                 reader.AssemblyReferences.Count,
-                assembly.Module.Resources.Count,
+                target.Resources.Count,
                 hasStrongName,
                 debug.Length > 0,
                 tfm,
-                assembly.EntryPointDisplay);
+                target.EntryPoint is { } ep ? DisplayFormatter.FormatMethodSignature(ep) : null);
         }
         catch
         {
+            var image = ReadModuleImageSafe(assembly, target);
             return new MetadataSummary(
-                assembly.Name, assembly.Version, assembly.RuntimeVersion, assembly.Architecture,
-                assembly.ModuleKind.ToString(), assembly.Mvid.ToString(), new FileInfo(assembly.Path).Length,
-                assembly.Module.Types.Count, assembly.Module.GetTypes().Sum(t => t.Methods.Count),
-                assembly.Module.GetTypes().Sum(t => t.Fields.Count), assembly.Module.GetTypes().Sum(t => t.Properties.Count),
-                assembly.Module.GetTypes().Sum(t => t.Events.Count), assembly.Module.GetAssemblyRefs().Count(),
-                assembly.Module.Resources.Count, false, false, null, assembly.EntryPointDisplay);
+                assembly.Name, assembly.Version, target.RuntimeVersion ?? "", target.Machine.ToString(),
+                target.Kind.ToString(), target.Mvid?.ToString() ?? Guid.Empty.ToString(), image.LongLength,
+                target.Types.Count, target.GetTypes().Sum(t => t.Methods.Count),
+                target.GetTypes().Sum(t => t.Fields.Count), target.GetTypes().Sum(t => t.Properties.Count),
+                target.GetTypes().Sum(t => t.Events.Count), target.GetAssemblyRefs().Count(),
+                target.Resources.Count, false, false, null,
+                target.EntryPoint is { } ep2 ? DisplayFormatter.FormatMethodSignature(ep2) : null);
         }
     }
 
-    public string FormatAssembly(LoadedAssembly assembly)
+    public string FormatAssembly(LoadedAssembly assembly) => FormatAssembly(assembly, null);
+
+    /// <summary>Formats metadata for one module (manifest or additional netmodule).</summary>
+    public string FormatAssembly(LoadedAssembly assembly, ModuleDef? module)
     {
-        var summary = GetSummary(assembly);
+        var target = module ?? assembly.Module;
+        var summary = GetSummary(assembly, target);
+        var modulePath = assembly.GetModulePath(target);
         var sb = new StringBuilder();
-        sb.AppendLine($"// dnSpy Next metadata view — {assembly.FileName}");
+        sb.AppendLine($"// dnSpy Next metadata view — {Path.GetFileName(modulePath)}");
         sb.AppendLine($"// Generated {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine();
         sb.AppendLine("== Module ==================================================");
-        sb.AppendLine($"Name:             {assembly.ModuleName}");
-        sb.AppendLine($"Path:             {assembly.Path}");
-        sb.AppendLine($"Assembly:         {assembly.FullAssemblyName}");
+        sb.AppendLine($"Name:             {target.Name?.String ?? summary.Name}");
+        sb.AppendLine($"Path:             {modulePath}");
+        sb.AppendLine($"Assembly:         {target.Assembly?.FullName ?? "(none)"}");
         sb.AppendLine($"Version:          {summary.Version}");
         sb.AppendLine($"Runtime version:  {summary.RuntimeVersion}");
         sb.AppendLine($"MVID:             {summary.Mvid}");
@@ -94,7 +109,7 @@ public sealed class MetadataService
         sb.AppendLine($"Strong name:      {(summary.HasStrongName ? "yes" : "no")}");
         sb.AppendLine($"Debug directory:  {(summary.HasDebugDirectory ? "yes" : "no")}");
         sb.AppendLine($"File size:        {summary.FileSize:N0} bytes");
-        sb.AppendLine($"SHA-256:          {ComputeSha256(assembly.Path)}");
+        sb.AppendLine($"SHA-256:          {ComputeSha256(assembly, target)}");
         sb.AppendLine();
         sb.AppendLine("== Metadata tables =========================================");
         sb.AppendLine($"TypeDef:          {summary.TypeCount}");
@@ -107,30 +122,30 @@ public sealed class MetadataService
         sb.AppendLine();
 
         sb.AppendLine("== Assembly references =====================================");
-        foreach (var reference in assembly.Module.GetAssemblyRefs().OrderBy(r => r.Name?.String, StringComparer.OrdinalIgnoreCase))
+        foreach (var reference in target.GetAssemblyRefs().OrderBy(r => r.Name?.String, StringComparer.OrdinalIgnoreCase))
         {
             var culture = string.IsNullOrEmpty(reference.Culture?.String) ? "neutral" : reference.Culture.String;
             var tokenText = reference.PublicKeyOrToken?.ToString() ?? "null";
             sb.AppendLine($"{reference.Name}, Version={reference.Version}, Culture={culture}, PublicKeyToken={tokenText}");
         }
-        if (!assembly.Module.GetAssemblyRefs().Any())
+        if (!target.GetAssemblyRefs().Any())
             sb.AppendLine("(none)");
         sb.AppendLine();
 
         sb.AppendLine("== Resources ===============================================");
-        foreach (var resource in assembly.Module.Resources.OrderBy(r => r.Name?.String, StringComparer.OrdinalIgnoreCase))
+        foreach (var resource in target.Resources.OrderBy(r => r.Name?.String, StringComparer.OrdinalIgnoreCase))
         {
             var size = resource is EmbeddedResource embedded ? embedded.CreateReader().Length.ToString("N0") + " bytes" : resource.ResourceType.ToString();
             sb.AppendLine($"{resource.Name} — {resource.ResourceType}, {size}, token 0x{resource.MDToken.Raw:X8}");
         }
-        if (assembly.Module.Resources.Count == 0)
+        if (target.Resources.Count == 0)
             sb.AppendLine("(none)");
         sb.AppendLine();
 
         sb.AppendLine("== Custom attributes (assembly) ============================");
         try
         {
-            var attributes = assembly.Module.Assembly?.CustomAttributes;
+            var attributes = target.Assembly?.CustomAttributes;
             if (attributes is not null)
             {
                 foreach (var attribute in attributes)
@@ -148,9 +163,14 @@ public sealed class MetadataService
     }
 
     /// <summary>Returns a preview of a resource's contents, or null if it can't be read.</summary>
-    public string? ReadResource(LoadedAssembly assembly, string name, int maxBytes = 128 * 1024)
+    public string? ReadResource(LoadedAssembly assembly, string name, int maxBytes = 128 * 1024) =>
+        ReadResource(assembly, name, null, maxBytes);
+
+    /// <summary>Returns a preview of a resource's contents from one module.</summary>
+    public string? ReadResource(LoadedAssembly assembly, string name, ModuleDef? module, int maxBytes = 128 * 1024)
     {
-        var resource = assembly.Module.Resources.FirstOrDefault(r => r.Name?.String == name);
+        var target = module ?? assembly.Module;
+        var resource = target.Resources.FirstOrDefault(r => r.Name?.String == name);
         if (resource is null)
             return null;
         if (resource is EmbeddedResource embedded)
@@ -177,6 +197,15 @@ public sealed class MetadataService
             return sb.ToString().Replace("\r\n", "\n");
         }
         return $"// Resource: {name}\n// Type: {resource.ResourceType} (not embedded)\n";
+    }
+
+    private static byte[] ReadModuleImage(LoadedAssembly assembly, ModuleDef module) =>
+        assembly.GetInMemoryModuleBytes(module) ?? File.ReadAllBytes(assembly.GetModulePath(module));
+
+    private static byte[] ReadModuleImageSafe(LoadedAssembly assembly, ModuleDef module)
+    {
+        try { return ReadModuleImage(assembly, module); }
+        catch { return Array.Empty<byte>(); }
     }
 
     private static void AppendHexDump(StringBuilder sb, byte[] data, int count)
@@ -220,12 +249,12 @@ public sealed class MetadataService
         return suspicious < data.Length / 20;
     }
 
-    private static string ComputeSha256(string path)
+    private static string ComputeSha256(LoadedAssembly assembly, ModuleDef module)
     {
         try
         {
-            using var stream = File.OpenRead(path);
-            return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+            var bytes = ReadModuleImage(assembly, module);
+            return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         }
         catch
         {

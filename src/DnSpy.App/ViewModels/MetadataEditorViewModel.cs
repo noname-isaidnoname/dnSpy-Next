@@ -53,6 +53,17 @@ public sealed class ParameterRowViewModel : ObservableObject
 	private bool _isOptional;
 	private bool _hasDefault;
 	private string _defaultValue = "";
+	private string _sequenceText = "";
+	private bool _isRetval;
+	private bool _isLcid;
+	private bool _hasFieldMarshal;
+	private ParamAttributes _extraAttributes;
+	/// <summary>Full marshal descriptor editor shared with the field marshal tab.</summary>
+	public MarshalTypeEditorViewModel Marshal { get; } = new();
+	/// <summary>Original marshal native type text loaded from metadata (used to preserve complex descriptors).</summary>
+	public string? OriginalMarshalText { get; set; }
+	/// <summary>Original marshal descriptor options captured when the dialog loaded the parameter.</summary>
+	internal MarshalTypeOptions? OriginalMarshalOptions { get; set; }
 
 	public string Name { get => _name; set => SetProperty(ref _name, value ?? ""); }
 	public string Type { get => _type; set => SetProperty(ref _type, value ?? ""); }
@@ -61,24 +72,89 @@ public sealed class ParameterRowViewModel : ObservableObject
 	public bool IsOptional { get => _isOptional; set => SetProperty(ref _isOptional, value); }
 	public bool HasDefault { get => _hasDefault; set => SetProperty(ref _hasDefault, value); }
 	public string DefaultValue { get => _defaultValue; set => SetProperty(ref _defaultValue, value ?? ""); }
+	public string SequenceText { get => _sequenceText; set => SetProperty(ref _sequenceText, value ?? ""); }
+	public bool IsRetval { get => _isRetval; set => SetProperty(ref _isRetval, value); }
+	public bool IsLcid { get => _isLcid; set => SetProperty(ref _isLcid, value); }
+	public bool HasFieldMarshal { get => _hasFieldMarshal; set => SetProperty(ref _hasFieldMarshal, value); }
+	/// <summary>Compatibility shim for the old native-type-only marshal field.</summary>
+	public string MarshalNativeTypeText
+	{
+		get => Marshal.MarshalSelectedNativeType;
+		set
+		{
+			var text = (value ?? "").Trim();
+			if (text.Length == 0)
+				return;
+			for (var i = 0; i < Marshal.MarshalNativeTypeItems.Count; i++)
+			{
+				if (string.Equals(Marshal.MarshalNativeTypeItems[i], text, StringComparison.OrdinalIgnoreCase))
+				{
+					Marshal.MarshalNativeTypeIndex = i;
+					break;
+				}
+			}
+		}
+	}
+	public IReadOnlyList<string> MarshalNativeTypeItems => Marshal.MarshalNativeTypeItems;
+	public IReadOnlyList<string> MarshalVariantTypeItems => Marshal.MarshalVariantTypeItems;
+	public IReadOnlyList<string> MarshalElementTypeItems => Marshal.MarshalElementTypeItems;
+	public int MarshalNativeTypeIndex { get => Marshal.MarshalNativeTypeIndex; set => Marshal.MarshalNativeTypeIndex = value; }
+	public string MarshalSelectedNativeType => Marshal.MarshalSelectedNativeType;
+	public string MarshalRawDataHex { get => Marshal.MarshalRawDataHex; set => Marshal.MarshalRawDataHex = value; }
+	public string MarshalSizeText { get => Marshal.MarshalSizeText; set => Marshal.MarshalSizeText = value; }
+	public int MarshalElementTypeIndex { get => Marshal.MarshalElementTypeIndex; set => Marshal.MarshalElementTypeIndex = value; }
+	public string MarshalParamNumberText { get => Marshal.MarshalParamNumberText; set => Marshal.MarshalParamNumberText = value; }
+	public string MarshalNumElementsText { get => Marshal.MarshalNumElementsText; set => Marshal.MarshalNumElementsText = value; }
+	public string MarshalFlagsText { get => Marshal.MarshalFlagsText; set => Marshal.MarshalFlagsText = value; }
+	public int MarshalVariantTypeIndex { get => Marshal.MarshalVariantTypeIndex; set => Marshal.MarshalVariantTypeIndex = value; }
+	public string MarshalUserDefinedSubTypeText { get => Marshal.MarshalUserDefinedSubTypeText; set => Marshal.MarshalUserDefinedSubTypeText = value; }
+	public string MarshalGuidText { get => Marshal.MarshalGuidText; set => Marshal.MarshalGuidText = value; }
+	public string MarshalNativeTypeNameText { get => Marshal.MarshalNativeTypeNameText; set => Marshal.MarshalNativeTypeNameText = value; }
+	public string MarshalCustomMarshalerTypeText { get => Marshal.MarshalCustomMarshalerTypeText; set => Marshal.MarshalCustomMarshalerTypeText = value; }
+	public string MarshalCookieText { get => Marshal.MarshalCookieText; set => Marshal.MarshalCookieText = value; }
+	public string MarshalIidParamIndexText { get => Marshal.MarshalIidParamIndexText; set => Marshal.MarshalIidParamIndexText = value; }
+	public bool MarshalIsRaw => Marshal.MarshalIsRaw;
+	public bool MarshalIsFixedSysString => Marshal.MarshalIsFixedSysString;
+	public bool MarshalIsSafeArray => Marshal.MarshalIsSafeArray;
+	public bool MarshalIsFixedArray => Marshal.MarshalIsFixedArray;
+	public bool MarshalIsArray => Marshal.MarshalIsArray;
+	public bool MarshalIsCustom => Marshal.MarshalIsCustom;
+	public bool MarshalIsInterface => Marshal.MarshalIsInterface;
+	public bool MarshalIsSimple => Marshal.MarshalIsSimple;
+	public ObservableCollection<CustomAttributeRowViewModel> CustomAttributes { get; } = new();
+
+	public ushort? Sequence
+	{
+		get => ushort.TryParse((SequenceText ?? "").Trim(), out var value) ? value : null;
+		set => SequenceText = value?.ToString() ?? "";
+	}
 
 	public ParamAttributes Attributes
 	{
 		get
 		{
-			var a = (ParamAttributes)0;
+			var a = _extraAttributes;
 			if (IsIn) a |= ParamAttributes.In;
 			if (IsOut) a |= ParamAttributes.Out;
 			if (IsOptional) a |= ParamAttributes.Optional;
 			if (HasDefault) a |= ParamAttributes.HasDefault;
+			if (HasFieldMarshal) a |= ParamAttributes.HasFieldMarshal;
+			if (IsRetval) a |= ParamAttributes.Retval;
+			if (IsLcid) a |= ParamAttributes.Lcid;
 			return a;
 		}
 		set
 		{
+			const ParamAttributes known = ParamAttributes.In | ParamAttributes.Out | ParamAttributes.Optional |
+				ParamAttributes.HasDefault | ParamAttributes.HasFieldMarshal | ParamAttributes.Retval | ParamAttributes.Lcid;
+			_extraAttributes = value & ~known;
 			IsIn = (value & ParamAttributes.In) != 0;
 			IsOut = (value & ParamAttributes.Out) != 0;
 			IsOptional = (value & ParamAttributes.Optional) != 0;
 			HasDefault = (value & ParamAttributes.HasDefault) != 0;
+			HasFieldMarshal = (value & ParamAttributes.HasFieldMarshal) != 0;
+			IsRetval = (value & ParamAttributes.Retval) != 0;
+			IsLcid = (value & ParamAttributes.Lcid) != 0;
 		}
 	}
 }
@@ -92,6 +168,7 @@ public sealed class GenericParamRowViewModel : ObservableObject
 	private bool _notNullableValueTypeConstraint;
 	private bool _defaultConstructorConstraint;
 	private string _constraintsText = "";
+	private string _kindText = "";
 
 	public string Name { get => _name; set => SetProperty(ref _name, value ?? ""); }
 
@@ -125,6 +202,9 @@ public sealed class GenericParamRowViewModel : ObservableObject
 	public bool NotNullableValueTypeConstraint { get => _notNullableValueTypeConstraint; set => SetProperty(ref _notNullableValueTypeConstraint, value); }
 	public bool DefaultConstructorConstraint { get => _defaultConstructorConstraint; set => SetProperty(ref _defaultConstructorConstraint, value); }
 	public string ConstraintsText { get => _constraintsText; set => SetProperty(ref _constraintsText, value ?? ""); }
+	/// <summary>Optional GenericParam.Kind base type/constraint text.</summary>
+	public string KindText { get => _kindText; set => SetProperty(ref _kindText, value ?? ""); }
+	public ObservableCollection<CustomAttributeRowViewModel> CustomAttributes { get; } = new();
 
 	public GenericParamAttributes Flags
 	{
@@ -223,6 +303,23 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 	};
 
 	public LoadedAssembly Assembly { get; }
+	/// <summary>Module targeted by this edit (null selects the manifest/primary module).</summary>
+	public ModuleDef? TargetModule { get; set; }
+	public ModuleDef ActiveModule
+	{
+		get
+		{
+			if (TargetModule is not null)
+			{
+				if (Assembly.GetModuleIndex(TargetModule) >= 0)
+					return TargetModule;
+				var byName = Assembly.FindModule(TargetModule.Name?.String);
+				if (byName is not null)
+					return byName;
+			}
+			return Assembly.Module;
+		}
+	}
 	public MetadataDialogMode Mode { get; }
 	public int? DeclaringTypeToken { get; private set; }
 	public int? TargetToken { get; private set; }
@@ -709,122 +806,139 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 	// Factories
 	// ---------------------------------------------------------------------
 
-	public static MetadataEditorViewModel ForCreateType(LoadedAssembly assembly, string? ns = null)
+	public static MetadataEditorViewModel ForCreateType(LoadedAssembly assembly, string? ns = null, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.CreateType);
+		vm.TargetModule = module;
 		vm._duplicateSourceNamespace = ns ?? "";
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForCreateNestedType(LoadedAssembly assembly, int declaringTypeToken)
+	public static MetadataEditorViewModel ForCreateNestedType(LoadedAssembly assembly, int declaringTypeToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.CreateNestedType) { DeclaringTypeToken = declaringTypeToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForEditType(LoadedAssembly assembly, int typeToken)
+	public static MetadataEditorViewModel ForEditType(LoadedAssembly assembly, int typeToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.EditType) { TargetToken = typeToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForDuplicateType(LoadedAssembly assembly, int typeToken)
+	public static MetadataEditorViewModel ForDuplicateType(LoadedAssembly assembly, int typeToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.DuplicateType) { TargetToken = typeToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForCreateMethod(LoadedAssembly assembly, int declaringTypeToken)
+	public static MetadataEditorViewModel ForCreateMethod(LoadedAssembly assembly, int declaringTypeToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.CreateMethod) { DeclaringTypeToken = declaringTypeToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForEditMethod(LoadedAssembly assembly, int methodToken)
+	public static MetadataEditorViewModel ForEditMethod(LoadedAssembly assembly, int methodToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.EditMethod) { TargetToken = methodToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForDuplicateMethod(LoadedAssembly assembly, int methodToken)
+	public static MetadataEditorViewModel ForDuplicateMethod(LoadedAssembly assembly, int methodToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.DuplicateMethod) { TargetToken = methodToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForCreateField(LoadedAssembly assembly, int declaringTypeToken)
+	public static MetadataEditorViewModel ForCreateField(LoadedAssembly assembly, int declaringTypeToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.CreateField) { DeclaringTypeToken = declaringTypeToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForEditField(LoadedAssembly assembly, int fieldToken)
+	public static MetadataEditorViewModel ForEditField(LoadedAssembly assembly, int fieldToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.EditField) { TargetToken = fieldToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForDuplicateField(LoadedAssembly assembly, int fieldToken)
+	public static MetadataEditorViewModel ForDuplicateField(LoadedAssembly assembly, int fieldToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.DuplicateField) { TargetToken = fieldToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForCreateProperty(LoadedAssembly assembly, int declaringTypeToken)
+	public static MetadataEditorViewModel ForCreateProperty(LoadedAssembly assembly, int declaringTypeToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.CreateProperty) { DeclaringTypeToken = declaringTypeToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForEditProperty(LoadedAssembly assembly, int propertyToken)
+	public static MetadataEditorViewModel ForEditProperty(LoadedAssembly assembly, int propertyToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.EditProperty) { TargetToken = propertyToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForDuplicateProperty(LoadedAssembly assembly, int propertyToken)
+	public static MetadataEditorViewModel ForDuplicateProperty(LoadedAssembly assembly, int propertyToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.DuplicateProperty) { TargetToken = propertyToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForCreateEvent(LoadedAssembly assembly, int declaringTypeToken)
+	public static MetadataEditorViewModel ForCreateEvent(LoadedAssembly assembly, int declaringTypeToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.CreateEvent) { DeclaringTypeToken = declaringTypeToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForEditEvent(LoadedAssembly assembly, int eventToken)
+	public static MetadataEditorViewModel ForEditEvent(LoadedAssembly assembly, int eventToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.EditEvent) { TargetToken = eventToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForDuplicateEvent(LoadedAssembly assembly, int eventToken)
+	public static MetadataEditorViewModel ForDuplicateEvent(LoadedAssembly assembly, int eventToken, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.DuplicateEvent) { TargetToken = eventToken };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForEditAssembly(LoadedAssembly assembly)
+	public static MetadataEditorViewModel ForEditAssembly(LoadedAssembly assembly, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.EditAssembly);
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
@@ -1022,9 +1136,17 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 				Type = TypeNameFormatter.FormatEditable(sigParams[i]),
 				Attributes = p?.Attributes ?? (ParamAttributes)0,
 				HasDefault = p?.HasDefault == true,
+				Sequence = seq,
+				OriginalMarshalText = p is null
+					? null
+					: (p.HasFieldMarshal && p.MarshalType is not null ? p.MarshalType.NativeType.ToString() : ""),
 			};
+			row.Marshal.SetFromDnlib(p?.HasFieldMarshal == true ? p.MarshalType : null);
+			row.OriginalMarshalOptions = p?.HasFieldMarshal == true && p.MarshalType is not null ? row.Marshal.BuildOptions() : null;
 			if (p?.HasDefault == true && p.Constant is not null)
 				row.DefaultValue = ConstantValueParser.FormatConstant(p.Constant.Value);
+			if (p is not null)
+				LoadCustomAttributeRows(p.CustomAttributes, row.CustomAttributes);
 			Parameters.Add(row);
 		}
 		foreach (var gp in method.GenericParameters)
@@ -1194,7 +1316,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 
 	private void PopulateEditAssembly()
 	{
-		var asm = Assembly.Module.Assembly ?? throw new InvalidOperationException("The module has no assembly manifest.");
+		var asm = ActiveModule.Assembly ?? throw new InvalidOperationException("The module has no assembly manifest.");
 		Name = asm.Name?.String ?? "";
 		CultureText = asm.Culture?.String ?? "";
 		var version = asm.Version ?? new Version(0, 0, 0, 0);
@@ -1471,16 +1593,19 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			GenericParameters.Remove(row);
 	}
 
-	private static GenericParamRowViewModel GenericParamRowFrom(GenericParam gp)
+	private GenericParamRowViewModel GenericParamRowFrom(GenericParam gp)
 	{
-		return new GenericParamRowViewModel
+		var row = new GenericParamRowViewModel
 		{
 			Name = gp.Name?.String ?? "",
 			Flags = gp.Flags,
 			ConstraintsText = string.Join(", ", gp.GenericParamConstraints
 				.Where(c => c.Constraint is not null)
 				.Select(c => TypeNameFormatter.FormatTypeDefOrRef(c.Constraint))),
+			KindText = gp.Kind is null ? "" : TypeNameFormatter.FormatTypeDefOrRef(gp.Kind),
 		};
+		LoadCustomAttributeRows(gp.CustomAttributes, row.CustomAttributes);
+		return row;
 	}
 
 	private void BuildMethodChoices(TypeDef ownerType)
@@ -1535,27 +1660,27 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		{
 			return Mode switch
 			{
-				MetadataDialogMode.CreateType => editor.CreateType(Assembly, BuildTypeOptions(), null),
-				MetadataDialogMode.CreateNestedType => editor.CreateType(Assembly, BuildTypeOptions(), DeclaringTypeToken),
-				MetadataDialogMode.EditType => editor.EditType(Assembly, TargetToken ?? 0, BuildTypeOptions()),
-				MetadataDialogMode.DuplicateType => editor.DuplicateType(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim(), Namespace = Namespace }),
-				MetadataDialogMode.CreateMethod => editor.CreateMethod(Assembly, DeclaringTypeToken ?? 0, BuildMethodOptions()),
-				MetadataDialogMode.EditMethod => editor.EditMethod(Assembly, TargetToken ?? 0, BuildMethodOptions()),
-				MetadataDialogMode.DuplicateMethod => editor.DuplicateMethod(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim() }),
-				MetadataDialogMode.CreateField => editor.CreateField(Assembly, DeclaringTypeToken ?? 0, BuildFieldOptions()),
-				MetadataDialogMode.EditField => editor.EditField(Assembly, TargetToken ?? 0, BuildFieldOptions()),
-				MetadataDialogMode.DuplicateField => editor.DuplicateField(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim() }),
-				MetadataDialogMode.CreateProperty => editor.CreateProperty(Assembly, DeclaringTypeToken ?? 0, BuildPropertyOptions()),
-				MetadataDialogMode.EditProperty => editor.EditProperty(Assembly, TargetToken ?? 0, BuildPropertyOptions()),
-				MetadataDialogMode.DuplicateProperty => editor.DuplicateProperty(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim() }),
-				MetadataDialogMode.CreateEvent => editor.CreateEvent(Assembly, DeclaringTypeToken ?? 0, BuildEventOptions()),
-				MetadataDialogMode.EditEvent => editor.EditEvent(Assembly, TargetToken ?? 0, BuildEventOptions()),
-				MetadataDialogMode.DuplicateEvent => editor.DuplicateEvent(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim() }),
+				MetadataDialogMode.CreateType => editor.CreateType(Assembly, BuildTypeOptions(), null, ActiveModule),
+				MetadataDialogMode.CreateNestedType => editor.CreateType(Assembly, BuildTypeOptions(), DeclaringTypeToken, ActiveModule),
+				MetadataDialogMode.EditType => editor.EditType(Assembly, TargetToken ?? 0, BuildTypeOptions(), ActiveModule),
+				MetadataDialogMode.DuplicateType => editor.DuplicateType(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim(), Namespace = Namespace }, ActiveModule),
+				MetadataDialogMode.CreateMethod => editor.CreateMethod(Assembly, DeclaringTypeToken ?? 0, BuildMethodOptions(), ActiveModule),
+				MetadataDialogMode.EditMethod => editor.EditMethod(Assembly, TargetToken ?? 0, BuildMethodOptions(), ActiveModule),
+				MetadataDialogMode.DuplicateMethod => editor.DuplicateMethod(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim() }, ActiveModule),
+				MetadataDialogMode.CreateField => editor.CreateField(Assembly, DeclaringTypeToken ?? 0, BuildFieldOptions(), ActiveModule),
+				MetadataDialogMode.EditField => editor.EditField(Assembly, TargetToken ?? 0, BuildFieldOptions(), ActiveModule),
+				MetadataDialogMode.DuplicateField => editor.DuplicateField(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim() }, ActiveModule),
+				MetadataDialogMode.CreateProperty => editor.CreateProperty(Assembly, DeclaringTypeToken ?? 0, BuildPropertyOptions(), ActiveModule),
+				MetadataDialogMode.EditProperty => editor.EditProperty(Assembly, TargetToken ?? 0, BuildPropertyOptions(), ActiveModule),
+				MetadataDialogMode.DuplicateProperty => editor.DuplicateProperty(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim() }, ActiveModule),
+				MetadataDialogMode.CreateEvent => editor.CreateEvent(Assembly, DeclaringTypeToken ?? 0, BuildEventOptions(), ActiveModule),
+				MetadataDialogMode.EditEvent => editor.EditEvent(Assembly, TargetToken ?? 0, BuildEventOptions(), ActiveModule),
+				MetadataDialogMode.DuplicateEvent => editor.DuplicateEvent(Assembly, TargetToken ?? 0, new DuplicateOptions { Name = Name.Trim() }, ActiveModule),
 				MetadataDialogMode.EditAssembly => editor.EditAssembly(Assembly, BuildAssemblyOptions()),
-				MetadataDialogMode.EditModule => editor.EditModule(Assembly, BuildModuleOptions()),
-				MetadataDialogMode.CreateResource => editor.CreateResource(Assembly, BuildResourceOptions()),
-				MetadataDialogMode.EditResource => editor.EditResource(Assembly, ResourceOriginalName ?? "", BuildResourceOptions()),
-				MetadataDialogMode.EditNamespace => editor.RenameNamespace(Assembly, NamespaceOriginalName ?? "", Name.Trim()),
+				MetadataDialogMode.EditModule => editor.EditModule(Assembly, BuildModuleOptions(), ActiveModule),
+				MetadataDialogMode.CreateResource => editor.CreateResource(Assembly, BuildResourceOptions(), ActiveModule),
+				MetadataDialogMode.EditResource => editor.EditResource(Assembly, ResourceOriginalName ?? "", BuildResourceOptions(), ActiveModule),
+				MetadataDialogMode.EditNamespace => editor.RenameNamespace(Assembly, NamespaceOriginalName ?? "", Name.Trim(), ActiveModule),
 				_ => MetadataEditResult.Fail("Unknown metadata edit mode."),
 			};
 		}
@@ -1621,8 +1746,30 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 				Name = row.Name.Trim(),
 				Type = row.Type.Trim(),
 				Attributes = row.Attributes,
+				AttributesSpecified = true,
+				Sequence = row.Sequence,
 				HasDefault = row.HasDefault,
+				CustomAttributes = row.CustomAttributes.Select(c => c.BuildOptions()).ToList(),
 			};
+			if (!row.HasFieldMarshal)
+			{
+				p.MarshalType = null;
+				p.MarshalTypeSpecified = true;
+			}
+			else
+			{
+				var marshalOptions = row.Marshal.BuildOptions();
+				if (row.OriginalMarshalOptions is not null && MarshalTypeEditorViewModel.OptionsEqual(row.OriginalMarshalOptions, marshalOptions))
+				{
+					// Preserve the original (possibly complex) marshal descriptor when unchanged.
+					p.MarshalTypeSpecified = false;
+				}
+				else
+				{
+					p.MarshalType = marshalOptions;
+					p.MarshalTypeSpecified = true;
+				}
+			}
 			if (row.HasDefault)
 			{
 				var targetSig = TryParseType(row.Type, ownerType, allowVoid: false);
@@ -1714,7 +1861,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 	{
 		if (string.IsNullOrWhiteSpace(Name))
 			throw new MetadataValidationException("Assembly name cannot be empty.");
-		var asm = Assembly.Module.Assembly ?? throw new MetadataValidationException("The module has no assembly manifest.");
+		var asm = ActiveModule.Assembly ?? throw new MetadataValidationException("The module has no assembly manifest.");
 		var old = asm.Attributes;
 		var attrs = old & ~(AssemblyAttributes.PA_Mask | AssemblyAttributes.ContentType_Mask |
 			AssemblyAttributes.PublicKey | AssemblyAttributes.PA_Specified | AssemblyAttributes.Retargetable |
@@ -1755,7 +1902,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		};
 	}
 
-	private static List<GenericParamOptions> BuildGenericParamOptions(IEnumerable<GenericParamRowViewModel> rows)
+	private List<GenericParamOptions> BuildGenericParamOptions(IEnumerable<GenericParamRowViewModel> rows)
 	{
 		var list = new List<GenericParamOptions>();
 		foreach (var row in rows)
@@ -1764,6 +1911,8 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			{
 				Name = row.Name.Trim(),
 				Flags = row.Flags,
+				Kind = (row.KindText ?? "").Trim(),
+				CustomAttributes = row.CustomAttributes.Select(c => c.BuildOptions()).ToList(),
 			};
 			foreach (var c in SplitTopLevelComma(row.ConstraintsText))
 				option.Constraints.Add(c);
@@ -1809,7 +1958,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 	{
 		if (string.IsNullOrWhiteSpace(text))
 			return null;
-		return DnSpy.Core.TypeNameParser.TryParseTypeSig(text.Trim(), Assembly.Module, ownerType, null, allowVoid, out var sig, out _) ? sig : null;
+		return DnSpy.Core.TypeNameParser.TryParseTypeSig(text.Trim(), ActiveModule, ownerType, null, allowVoid, out var sig, out _) ? sig : null;
 	}
 
 	private ushort? ParseOptionalUShort(string? text, string label)
@@ -1850,7 +1999,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (token is null)
 			return null;
 		var raw = (uint)token.Value;
-		return Assembly.Module.GetTypes().FirstOrDefault(t => t.MDToken.Raw == raw);
+		return ActiveModule.GetTypes().FirstOrDefault(t => t.MDToken.Raw == raw);
 	}
 
 	private (TypeDef Type, MethodDef Method)? FindMethodByToken(int? token)
@@ -1858,7 +2007,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (token is null)
 			return null;
 		var raw = (uint)token.Value;
-		foreach (var type in Assembly.Module.GetTypes())
+		foreach (var type in ActiveModule.GetTypes())
 			foreach (var method in type.Methods)
 				if (method.MDToken.Raw == raw)
 					return (type, method);
@@ -1870,7 +2019,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (token is null)
 			return null;
 		var raw = (uint)token.Value;
-		foreach (var type in Assembly.Module.GetTypes())
+		foreach (var type in ActiveModule.GetTypes())
 			foreach (var field in type.Fields)
 				if (field.MDToken.Raw == raw)
 					return (type, field);
@@ -1882,7 +2031,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (token is null)
 			return null;
 		var raw = (uint)token.Value;
-		foreach (var type in Assembly.Module.GetTypes())
+		foreach (var type in ActiveModule.GetTypes())
 			foreach (var prop in type.Properties)
 				if (prop.MDToken.Raw == raw)
 					return (type, prop);
@@ -1894,7 +2043,7 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		if (token is null)
 			return null;
 		var raw = (uint)token.Value;
-		foreach (var type in Assembly.Module.GetTypes())
+		foreach (var type in ActiveModule.GetTypes())
 			foreach (var evt in type.Events)
 				if (evt.MDToken.Raw == raw)
 					return (type, evt);

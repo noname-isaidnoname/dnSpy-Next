@@ -58,8 +58,16 @@ public sealed record IlBytesResult(
 /// <summary>A metadata token candidate shown by the IL operand token picker.</summary>
 public sealed record IlTokenCandidate(uint Token, string Display, string Kind)
 {
+	/// <summary>When non-null, the candidate belongs to another loaded assembly and must be imported before use.</summary>
+	public LoadedAssembly? SourceAssembly { get; init; }
 	public string TokenText => $"0x{Token:X8}";
 	public override string ToString() => $"{TokenText}  {Display}";
+}
+
+/// <summary>Result of importing a token operand from another loaded module into the target module.</summary>
+public sealed record IlTokenImportResult(bool Success, string? Error, uint Token, string Display)
+{
+	public static IlTokenImportResult Fail(string error) => new(false, error, 0, "");
 }
 
 /// <summary>A user string (#US heap) candidate shown by the string token picker.</summary>
@@ -86,7 +94,7 @@ public enum IlStubKind
 /// and builds CIL, applies edits to a fresh clone of the module image, replaces stub bodies and
 /// copies raw IL instruction bytes. Failures never mutate the live <see cref="LoadedAssembly"/>.
 /// </summary>
-public sealed class IlMethodEditor
+public sealed partial class IlMethodEditor
 {
 	private static readonly Dictionary<Code, Code> ShortToLong = new()
 	{
@@ -162,7 +170,19 @@ public sealed class IlMethodEditor
 			Parameters = parameters,
 		};
 		if (body is null)
+		{
+			if (kind == IlBodyKind.None)
+				model.BodyKindExplicitlySet = false;
+			if (method.NativeBody is { } nativeBody)
+			{
+				model.NativeRva = (uint)nativeBody.RVA;
+				model.HeaderRva = (uint)method.RVA;
+				model.HeaderFileOffset = GetHeaderFileOffset(module, (uint)method.RVA);
+				model.Rva = (uint)nativeBody.RVA;
+				model.FileOffset = GetHeaderFileOffset(module, (uint)nativeBody.RVA);
+			}
 			return model;
+		}
 
 		model.KeepOldMaxStack = body.KeepOldMaxStack;
 		model.InitLocals = body.InitLocals;
@@ -348,8 +368,8 @@ public sealed class IlMethodEditor
 	{
 		if (method.Body is CilBody)
 			return (IlBodyKind.Cil, null);
-		if (method.Body is not null && method.Body.GetType().Name == "NativeMethodBody")
-			return (IlBodyKind.Native, "This method has a native method body and cannot be edited as CIL.");
+		if (method.NativeBody is not null || (method.Body is not null && method.Body.GetType().Name == "NativeMethodBody"))
+			return (IlBodyKind.Native, null);
 		var attrs = method.Attributes;
 		var impl = method.ImplAttributes;
 		if ((attrs & MethodAttributes.Abstract) != 0)
@@ -388,6 +408,15 @@ public sealed class IlMethodEditor
 		ArgumentNullException.ThrowIfNull(model);
 		if (!model.IsEditable)
 			return IlValidationResult.Empty;
+		if (model.BodyKind == IlBodyKind.Native)
+		{
+			if (model.NativeRva == 0)
+				return new IlValidationResult(new[]
+				{
+					new IlValidationIssue(IlIssueSeverity.Error, IlIssueKind.Syntax, "Native method body RVA must be non-zero."),
+				});
+			return IlValidationResult.Empty;
+		}
 		model.Renumber();
 		var issues = new List<IlValidationIssue>();
 		var module = model.SourceModule;
@@ -601,7 +630,8 @@ public sealed class IlMethodEditor
 						};
 						issues.Add(new IlValidationIssue(severity, kind, issue.Message, issue.InstructionIndex));
 					}
-					foreach (var issue in IlStackAnalyzer.CheckMaxStack(analysis, model.MaxStack))
+					var effectiveMaxStack = model.MaxStack == 0 && !model.KeepOldMaxStack ? analysis.MaxStack : model.MaxStack;
+					foreach (var issue in IlStackAnalyzer.CheckMaxStack(analysis, effectiveMaxStack))
 					{
 						issues.Add(new IlValidationIssue(IlIssueSeverity.Error, IlIssueKind.MaxStackTooSmall,
 							issue.Message, issue.InstructionIndex));
@@ -861,6 +891,7 @@ public sealed class IlMethodEditor
 			InitLocals = model.InitLocals,
 			MaxStack = model.MaxStack,
 			LocalVarSigTok = model.LocalVarSigTok,
+			HeaderSize = (byte)Math.Clamp((int)model.HeaderSize, 0, 255),
 		};
 		var ordered = new List<Instruction>(model.Instructions.Count);
 		foreach (var mi in model.Instructions)
@@ -1106,7 +1137,7 @@ public sealed class IlMethodEditor
 		var beforeHadEdits = assembly.HasInMemoryEdits;
 		var beforeDirty = assembly.IsDirty;
 		var methodFullName = model.MethodSignature;
-		if (!model.IsEditable)
+		if (!model.IsEditable && !(model.BodyKind == IlBodyKind.None && model.BodyKindExplicitlySet))
 		{
 			return IlEditResult.Fail(
 				model.NotEditableReason ?? "This method has no editable CIL body.",
@@ -1128,14 +1159,50 @@ public sealed class IlMethodEditor
 			using var clone = LoadClone(assembly, beforeBytes);
 			var method = FindMethodByToken(clone, model.MethodToken) ??
 				throw new InvalidOperationException($"Method token 0x{model.MethodToken:X8} was not found in the module.");
-			if (method.Body is not CilBody)
-				throw new InvalidOperationException("The method no longer has an editable CIL body.");
 			PreserveOtherMethodMaxStacks(clone, method);
-			var body = BuildBody(clone, method, model);
-			method.Body = body;
+			switch (model.BodyKind)
+			{
+			case IlBodyKind.Cil:
+			{
+				// Body-less methods (abstract/PInvoke/internal etc.) get a real CIL body; also
+				// allow replacing a native body with CIL.
+				if (method.Body is not CilBody)
+				{
+					method.NativeBody = null;
+					method.Body = null;
+				}
+				method.ImplAttributes = (method.ImplAttributes & ~MethodImplAttributes.CodeTypeMask) | MethodImplAttributes.IL;
+				if (model.MaxStack == 0 && !model.KeepOldMaxStack)
+				{
+					var needed = ComputeRequiredMaxStack(model);
+					model.MaxStack = (ushort)Math.Clamp(needed > 0 ? needed : 8, 0, ushort.MaxValue);
+				}
+				var body = BuildBody(clone, method, model);
+				method.Body = body;
+				break;
+			}
+			case IlBodyKind.Native:
+			{
+				if (model.NativeRva == 0)
+					throw new InvalidOperationException("Native method body RVA must be non-zero.");
+				method.Body = null;
+				method.NativeBody = new dnlib.DotNet.Emit.NativeMethodBody((dnlib.PE.RVA)model.NativeRva);
+				method.ImplAttributes = (method.ImplAttributes & ~MethodImplAttributes.CodeTypeMask) | MethodImplAttributes.Native;
+				break;
+			}
+			case IlBodyKind.None:
+				method.Body = null;
+				method.ImplAttributes = (method.ImplAttributes & ~MethodImplAttributes.CodeTypeMask) | MethodImplAttributes.IL;
+				break;
+			default:
+				throw new InvalidOperationException("Unknown method body kind.");
+			}
 			var bytes = SerializeModule(clone);
 			assembly.ReplaceEditedModule(bytes);
 			model.SourceModule = assembly.Module;
+			model.BodyKind = model.BodyKind;
+			if (model.BodyKind == IlBodyKind.Native)
+				model.NotEditableReason = null;
 			return IlEditResult.Ok(model.MethodToken, methodFullName, beforeBytes, bytes,
 				beforeHadEdits, beforeDirty, validation.Issues);
 		}

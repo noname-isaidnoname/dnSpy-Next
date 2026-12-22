@@ -68,6 +68,10 @@
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="Body" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ComboBox x:Name="BodyKindBox" Width="104" Classes="cell" ItemsSource="{Binding BodyKindItems}"
+                              SelectedIndex="{Binding BodyKindIndex, Mode=TwoWay}" IsEnabled="{Binding CanSwitchBodyType}"
+                              ToolTip.Tip="Method body kind (None / CIL / Native)" />
                     <TextBlock Text="MaxStack" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                     <TextBox x:Name="MaxStackBox" Width="64" Classes="cell" Text="{Binding MaxStackText, Mode=TwoWay}"
                              IsEnabled="{Binding IsEditable}" ToolTip.Tip="Maximum evaluation stack depth" />
@@ -109,24 +113,36 @@
                                   IsEnabled="{Binding IsEditable}"
                                   ToolTip.Tip="Automatically widen short branches when a target is out of range" />
                         <StackPanel Orientation="Horizontal" Margin="6,0,10,2">
-                            <TextBlock Text="Header RVA" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="HeaderSize" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBox Width="48" Classes="cell mono" Text="{Binding HeaderSizeText, Mode=TwoWay}" IsEnabled="{Binding IsCilBody}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
+                                    ToolTip.Tip="Computed from the loaded image; read-only">
+                            <TextBlock Text="Header RVA (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding HeaderRvaText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
-                            <TextBlock Text="Header Offset" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
+                                    ToolTip.Tip="Computed from the loaded image; read-only">
+                            <TextBlock Text="Header Offset (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding HeaderFileOffsetText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
-                            <TextBlock Text="RVA" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
+                                    ToolTip.Tip="Computed from the loaded image; read-only">
+                            <TextBlock Text="RVA (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding RvaText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
-                            <TextBlock Text="File Offset" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
+                                    ToolTip.Tip="Computed from the loaded image; read-only">
+                            <TextBlock Text="File Offset (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding FileOffsetText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,6,2">
                             <TextBlock Text="LocalVarSigTok" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
-                            <TextBlock Text="{Binding LocalVarSigTokText}" Classes="mono" VerticalAlignment="Center" />
+                            <TextBox Width="116" Classes="cell mono" Text="{Binding LocalVarSigTokText, Mode=TwoWay}" IsEnabled="{Binding IsCilBody}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2" IsVisible="{Binding IsNativeBody}">
+                            <TextBlock Text="Native RVA" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBox Width="116" Classes="cell mono" Text="{Binding NativeRvaText, Mode=TwoWay}" />
                         </StackPanel>
                     </WrapPanel>
 
@@ -147,6 +163,12 @@
                         <Button Classes="secondary cell" Content="Invert Branch" Command="{Binding InvertBranchCommand}" Margin="0,0,4,2" />
                         <Button Classes="secondary cell" Content="To Pop+Br" Command="{Binding ConvertBranchToUnconditionalCommand}" Margin="0,0,10,2"
                                 ToolTip.Tip="Convert a conditional branch to pop(s) plus unconditional branch" />
+                        <Button Classes="secondary cell" Content="Simplify All" Command="{Binding SimplifyAllCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="Expand short macros and branches" />
+                        <Button Classes="secondary cell" Content="Optimize All" Command="{Binding OptimizeAllCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="Contract macros and branches when legal" />
+                        <Button Classes="secondary cell" Content="Edit Signature…" Click="EditSignature_Click" Margin="0,0,4,2"
+                                ToolTip.Tip="Edit the selected MemberRef/MethodSpec signature" />
                         <Button Classes="secondary cell" Content="Find" Command="{Binding FindNextCommand}" Margin="0,0,4,2" />
                         <Button Classes="secondary cell" Content="Find Previous" Command="{Binding FindPreviousCommand}" Margin="0,0,4,2" />
                     </WrapPanel>
@@ -179,6 +201,18 @@
                              Background="Transparent" BorderThickness="0" Padding="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Simplify All" Click="SimplifyAll_Click" />
+                                <MenuItem Header="Optimize All" Click="OptimizeAll_Click" />
+                                <Separator />
+                                <MenuItem Header="Copy Metadata Token(s)" Click="CopyMetadataTokens_Click" />
+                                <MenuItem Header="Copy RVA(s)" Click="CopyRvas_Click" />
+                                <MenuItem Header="Copy File Offset(s)" Click="CopyFileOffsets_Click" />
+                                <Separator />
+                                <MenuItem Header="Edit MemberRef/MethodSpec Signature…" Click="EditSignature_Click" />
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid ColumnDefinitions="44,54,64,40,160,*" RowDefinitions="Auto,Auto" ColumnSpacing="4">

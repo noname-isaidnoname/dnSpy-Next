@@ -29,7 +29,7 @@ public sealed record MetadataEditResult(
 /// Existing tokens are preserved for create/edit/duplicate operations; delete operations use a
 /// compact writer so removed rows never leave synthetic dummy types behind.
 /// </summary>
-public sealed class MetadataEditor
+public sealed partial class MetadataEditor
 {
 	private sealed class MetadataEditException : Exception
 	{
@@ -43,13 +43,17 @@ public sealed class MetadataEditor
 	// ---------------------------------------------------------------------
 
 	/// <summary>Returns the current module image: the cached in-memory image or the on-disk bytes.</summary>
-	public static byte[] CaptureSnapshot(LoadedAssembly assembly)
+	public static byte[] CaptureSnapshot(LoadedAssembly assembly) => CaptureSnapshot(assembly, null);
+
+	/// <summary>Returns the current image of one module (manifest or additional netmodule).</summary>
+	public static byte[] CaptureSnapshot(LoadedAssembly assembly, ModuleDef? module)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
-		var inMemory = assembly.GetInMemoryModuleBytes();
+		var target = module ?? assembly.Module;
+		var inMemory = assembly.GetInMemoryModuleBytes(target);
 		if (inMemory is not null)
 			return inMemory;
-		return File.ReadAllBytes(assembly.Path);
+		return File.ReadAllBytes(assembly.GetModulePath(target));
 	}
 
 	/// <summary>Restores a previously captured image and its dirty/edited flags.</summary>
@@ -67,8 +71,8 @@ public sealed class MetadataEditor
 	// Types
 	// ---------------------------------------------------------------------
 
-	public MetadataEditResult CreateType(LoadedAssembly assembly, TypeDefOptions options, int? declaringTypeToken = null) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult CreateType(LoadedAssembly assembly, TypeDefOptions options, int? declaringTypeToken = null, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var name = NormalizeTypeName(options.Name, options.GenericParameters.Count);
@@ -99,10 +103,28 @@ public sealed class MetadataEditor
 				var found = FindTypeByPath(md, key);
 				return (found is null ? null : (int)found.MDToken.Raw, key);
 			};
-		});
+		}, targetModule ?? (assembly is not null && declaringTypeToken is int dtHint ? assembly.FindModuleForToken(dtHint) : null));
 
-	public MetadataEditResult EditType(LoadedAssembly assembly, int typeToken, TypeDefOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	/// <summary>Creates a top-level or nested type in a specific module (manifest or additional netmodule).</summary>
+	public MetadataEditResult CreateType(LoadedAssembly assembly, ModuleDef targetModule, TypeDefOptions options, int? declaringTypeToken = null) =>
+		CreateType(assembly, options, declaringTypeToken, targetModule);
+	public MetadataEditResult EditType(LoadedAssembly assembly, ModuleDef targetModule, int typeToken, TypeDefOptions options) =>
+		EditType(assembly, typeToken, options, targetModule);
+
+	public MetadataEditResult EditMethod(LoadedAssembly assembly, ModuleDef targetModule, int methodToken, MethodDefOptions options) =>
+		EditMethod(assembly, methodToken, options, targetModule);
+
+	public MetadataEditResult EditField(LoadedAssembly assembly, ModuleDef targetModule, int fieldToken, FieldDefOptions options) =>
+		EditField(assembly, fieldToken, options, targetModule);
+
+	public MetadataEditResult EditProperty(LoadedAssembly assembly, ModuleDef targetModule, int propertyToken, PropertyDefOptions options) =>
+		EditProperty(assembly, propertyToken, options, targetModule);
+
+	public MetadataEditResult EditEvent(LoadedAssembly assembly, ModuleDef targetModule, int eventToken, EventDefOptions options) =>
+		EditEvent(assembly, eventToken, options, targetModule);
+
+	public MetadataEditResult EditType(LoadedAssembly assembly, int typeToken, TypeDefOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var type = FindTypeByToken(module, typeToken) ?? throw new MetadataEditException($"Type token 0x{typeToken:X8} was not found.");
@@ -138,10 +160,26 @@ public sealed class MetadataEditor
 				var found = FindTypeByPath(md, newKey);
 				return (found is null ? null : (int)found.MDToken.Raw, newKey);
 			};
-		});
+		}, targetModule ?? ResolveTypeModuleOverride(assembly, typeToken, options));
 
-	public MetadataEditResult DeleteType(LoadedAssembly assembly, int typeToken) =>
-		Execute(assembly, preserveRids: false, (module, ctx) =>
+	private static ModuleDef? ResolveTypeModuleOverride(LoadedAssembly? assembly, int typeToken, TypeDefOptions? options)
+	{
+		if (assembly is null || options is null || assembly.Modules.Count <= 1)
+			return null;
+		var wantedName = NormalizeTypeName(options.Name, options.GenericParameters.Count);
+		var wantedNs = options.Namespace ?? "";
+		foreach (var module in assembly.Modules.Skip(1))
+		{
+			if (LoadedAssembly.ResolveToken(module, typeToken) is TypeDef td &&
+				string.Equals(td.Name?.String, wantedName, StringComparison.Ordinal) &&
+				string.Equals(td.Namespace?.String ?? "", wantedNs, StringComparison.Ordinal))
+				return module;
+		}
+		return null;
+	}
+
+	public MetadataEditResult DeleteType(LoadedAssembly assembly, int typeToken, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: false, (module, ctx) =>
 		{
 			var type = FindTypeByToken(module, typeToken) ?? throw new MetadataEditException($"Type token 0x{typeToken:X8} was not found.");
 			if (type.IsGlobalModuleType)
@@ -156,10 +194,10 @@ public sealed class MetadataEditor
 				var parent = parentKey is null ? null : FindTypeByPath(md, parentKey);
 				return (parent is null ? null : (int)parent.MDToken.Raw, parentKey);
 			};
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(typeToken) : null));
 
-	public MetadataEditResult DuplicateType(LoadedAssembly assembly, int typeToken, DuplicateOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult DuplicateType(LoadedAssembly assembly, int typeToken, DuplicateOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var source = FindTypeByToken(module, typeToken) ?? throw new MetadataEditException($"Type token 0x{typeToken:X8} was not found.");
@@ -190,14 +228,14 @@ public sealed class MetadataEditor
 				var found = FindTypeByPath(md, key);
 				return (found is null ? null : (int)found.MDToken.Raw, key);
 			};
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(typeToken) : null));
 
 	// ---------------------------------------------------------------------
 	// Methods
 	// ---------------------------------------------------------------------
 
-	public MetadataEditResult CreateMethod(LoadedAssembly assembly, int declaringTypeToken, MethodDefOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult CreateMethod(LoadedAssembly assembly, int declaringTypeToken, MethodDefOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var type = FindTypeByToken(module, declaringTypeToken) ?? throw new MetadataEditException($"Declaring type token 0x{declaringTypeToken:X8} was not found.");
@@ -209,10 +247,10 @@ public sealed class MetadataEditor
 			ApplyMethodOptions(module, ctx, type, method, options, isNew: true);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, name, oldTokens, classKind: 1);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(declaringTypeToken) : null));
 
-	public MetadataEditResult EditMethod(LoadedAssembly assembly, int methodToken, MethodDefOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult EditMethod(LoadedAssembly assembly, int methodToken, MethodDefOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var (type, method) = FindMethodByToken(module, methodToken) ?? throw new MetadataEditException($"Method token 0x{methodToken:X8} was not found.");
@@ -224,10 +262,10 @@ public sealed class MetadataEditor
 				UpdateMemberRefNames(module, type, oldName, newName, isField: false);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, newName, oldTokens, classKind: 1, preferToken: methodToken);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(methodToken) : null));
 
-	public MetadataEditResult DeleteMethod(LoadedAssembly assembly, int methodToken) =>
-		Execute(assembly, preserveRids: false, (module, ctx) =>
+	public MetadataEditResult DeleteMethod(LoadedAssembly assembly, int methodToken, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: false, (module, ctx) =>
 		{
 			var (type, method) = FindMethodByToken(module, methodToken) ?? throw new MetadataEditException($"Method token 0x{methodToken:X8} was not found.");
 			var typeKey = GetTypePathKey(type);
@@ -260,10 +298,10 @@ public sealed class MetadataEditor
 				var found = FindTypeByPath(md, typeKey);
 				return (found is null ? null : (int)found.MDToken.Raw, typeKey);
 			};
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(methodToken) : null));
 
-	public MetadataEditResult DuplicateMethod(LoadedAssembly assembly, int methodToken, DuplicateOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult DuplicateMethod(LoadedAssembly assembly, int methodToken, DuplicateOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var (type, method) = FindMethodByToken(module, methodToken) ?? throw new MetadataEditException($"Method token 0x{methodToken:X8} was not found.");
@@ -281,14 +319,14 @@ public sealed class MetadataEditor
 				if (gp.Rid == 0) module.UpdateRowId(gp);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, newName, oldTokens, classKind: 1);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(methodToken) : null));
 
 	// ---------------------------------------------------------------------
 	// Fields
 	// ---------------------------------------------------------------------
 
-	public MetadataEditResult CreateField(LoadedAssembly assembly, int declaringTypeToken, FieldDefOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult CreateField(LoadedAssembly assembly, int declaringTypeToken, FieldDefOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var type = FindTypeByToken(module, declaringTypeToken) ?? throw new MetadataEditException($"Declaring type token 0x{declaringTypeToken:X8} was not found.");
@@ -300,10 +338,10 @@ public sealed class MetadataEditor
 			ApplyFieldOptions(module, ctx, type, field, options);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, name, oldTokens, classKind: 2);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(declaringTypeToken) : null));
 
-	public MetadataEditResult EditField(LoadedAssembly assembly, int fieldToken, FieldDefOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult EditField(LoadedAssembly assembly, int fieldToken, FieldDefOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var (type, field) = FindFieldByToken(module, fieldToken) ?? throw new MetadataEditException($"Field token 0x{fieldToken:X8} was not found.");
@@ -314,10 +352,10 @@ public sealed class MetadataEditor
 				UpdateMemberRefNames(module, type, oldName, newName, isField: true);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, newName, new HashSet<int> { fieldToken }, classKind: 2, preferToken: fieldToken);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(fieldToken) : null));
 
-	public MetadataEditResult DeleteField(LoadedAssembly assembly, int fieldToken) =>
-		Execute(assembly, preserveRids: false, (module, ctx) =>
+	public MetadataEditResult DeleteField(LoadedAssembly assembly, int fieldToken, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: false, (module, ctx) =>
 		{
 			var (type, field) = FindFieldByToken(module, fieldToken) ?? throw new MetadataEditException($"Field token 0x{fieldToken:X8} was not found.");
 			type.Fields.Remove(field);
@@ -334,10 +372,10 @@ public sealed class MetadataEditor
 				var found = FindTypeByPath(md, typeKey);
 				return (found is null ? null : (int)found.MDToken.Raw, typeKey);
 			};
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(fieldToken) : null));
 
-	public MetadataEditResult DuplicateField(LoadedAssembly assembly, int fieldToken, DuplicateOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult DuplicateField(LoadedAssembly assembly, int fieldToken, DuplicateOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var (type, field) = FindFieldByToken(module, fieldToken) ?? throw new MetadataEditException($"Field token 0x{fieldToken:X8} was not found.");
@@ -354,14 +392,14 @@ public sealed class MetadataEditor
 				module.UpdateRowId(clone.Constant);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, newName, oldTokens, classKind: 2);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(fieldToken) : null));
 
 	// ---------------------------------------------------------------------
 	// Properties
 	// ---------------------------------------------------------------------
 
-	public MetadataEditResult CreateProperty(LoadedAssembly assembly, int declaringTypeToken, PropertyDefOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult CreateProperty(LoadedAssembly assembly, int declaringTypeToken, PropertyDefOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var type = FindTypeByToken(module, declaringTypeToken) ?? throw new MetadataEditException($"Declaring type token 0x{declaringTypeToken:X8} was not found.");
@@ -373,10 +411,10 @@ public sealed class MetadataEditor
 			ApplyPropertyOptions(module, ctx, type, prop, options, isNew: true);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, name, oldTokens, classKind: 3);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(declaringTypeToken) : null));
 
-	public MetadataEditResult EditProperty(LoadedAssembly assembly, int propertyToken, PropertyDefOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult EditProperty(LoadedAssembly assembly, int propertyToken, PropertyDefOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var (type, prop) = FindPropertyByToken(module, propertyToken) ?? throw new MetadataEditException($"Property token 0x{propertyToken:X8} was not found.");
@@ -384,10 +422,10 @@ public sealed class MetadataEditor
 			ApplyPropertyOptions(module, ctx, type, prop, options, isNew: false);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, name, new HashSet<int> { propertyToken }, classKind: 3, preferToken: propertyToken);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(propertyToken) : null));
 
-	public MetadataEditResult DeleteProperty(LoadedAssembly assembly, int propertyToken) =>
-		Execute(assembly, preserveRids: false, (module, ctx) =>
+	public MetadataEditResult DeleteProperty(LoadedAssembly assembly, int propertyToken, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: false, (module, ctx) =>
 		{
 			var (type, prop) = FindPropertyByToken(module, propertyToken) ?? throw new MetadataEditException($"Property token 0x{propertyToken:X8} was not found.");
 			foreach (var m in prop.GetMethods)
@@ -403,10 +441,10 @@ public sealed class MetadataEditor
 				var found = FindTypeByPath(md, typeKey);
 				return (found is null ? null : (int)found.MDToken.Raw, typeKey);
 			};
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(propertyToken) : null));
 
-	public MetadataEditResult DuplicateProperty(LoadedAssembly assembly, int propertyToken, DuplicateOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult DuplicateProperty(LoadedAssembly assembly, int propertyToken, DuplicateOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var (type, prop) = FindPropertyByToken(module, propertyToken) ?? throw new MetadataEditException($"Property token 0x{propertyToken:X8} was not found.");
@@ -448,14 +486,14 @@ public sealed class MetadataEditor
 				module.UpdateRowId(cloneProp.Constant);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, newName, oldTokens, classKind: 3);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(propertyToken) : null));
 
 	// ---------------------------------------------------------------------
 	// Events
 	// ---------------------------------------------------------------------
 
-	public MetadataEditResult CreateEvent(LoadedAssembly assembly, int declaringTypeToken, EventDefOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult CreateEvent(LoadedAssembly assembly, int declaringTypeToken, EventDefOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var type = FindTypeByToken(module, declaringTypeToken) ?? throw new MetadataEditException($"Declaring type token 0x{declaringTypeToken:X8} was not found.");
@@ -467,10 +505,10 @@ public sealed class MetadataEditor
 			ApplyEventOptions(module, ctx, type, evt, options, isNew: true);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, name, oldTokens, classKind: 4);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(declaringTypeToken) : null));
 
-	public MetadataEditResult EditEvent(LoadedAssembly assembly, int eventToken, EventDefOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult EditEvent(LoadedAssembly assembly, int eventToken, EventDefOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var (type, evt) = FindEventByToken(module, eventToken) ?? throw new MetadataEditException($"Event token 0x{eventToken:X8} was not found.");
@@ -478,10 +516,10 @@ public sealed class MetadataEditor
 			ApplyEventOptions(module, ctx, type, evt, options, isNew: false);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, name, new HashSet<int> { eventToken }, classKind: 4, preferToken: eventToken);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(eventToken) : null));
 
-	public MetadataEditResult DeleteEvent(LoadedAssembly assembly, int eventToken) =>
-		Execute(assembly, preserveRids: false, (module, ctx) =>
+	public MetadataEditResult DeleteEvent(LoadedAssembly assembly, int eventToken, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: false, (module, ctx) =>
 		{
 			var (type, evt) = FindEventByToken(module, eventToken) ?? throw new MetadataEditException($"Event token 0x{eventToken:X8} was not found.");
 			if (evt.AddMethod is not null)
@@ -499,10 +537,10 @@ public sealed class MetadataEditor
 				var found = FindTypeByPath(md, typeKey);
 				return (found is null ? null : (int)found.MDToken.Raw, typeKey);
 			};
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(eventToken) : null));
 
-	public MetadataEditResult DuplicateEvent(LoadedAssembly assembly, int eventToken, DuplicateOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult DuplicateEvent(LoadedAssembly assembly, int eventToken, DuplicateOptions options, ModuleDef? targetModule = null) =>
+		ExecuteCore(assembly, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var (type, evt) = FindEventByToken(module, eventToken) ?? throw new MetadataEditException($"Event token 0x{eventToken:X8} was not found.");
@@ -554,7 +592,7 @@ public sealed class MetadataEditor
 			module.UpdateRowId(cloneEvt);
 			var typeKey = GetTypePathKey(type);
 			return md => LocateMember(md, typeKey, newName, oldTokens, classKind: 4);
-		});
+		}, targetModule ?? (assembly is not null ? assembly.FindModuleForToken(eventToken) : null));
 
 	// ---------------------------------------------------------------------
 	// Assembly manifest
@@ -619,8 +657,8 @@ public sealed class MetadataEditor
 	// Module header / PE / metadata
 	// ---------------------------------------------------------------------
 
-	public MetadataEditResult EditModule(LoadedAssembly assembly, ModuleMetadataOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult EditModule(LoadedAssembly assembly, ModuleMetadataOptions options, ModuleDef? targetModule = null) =>
+		ExecuteForModule(assembly, targetModule, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var name = (options.Name ?? "").Trim();
@@ -680,8 +718,8 @@ public sealed class MetadataEditor
 	// Manifest resources
 	// ---------------------------------------------------------------------
 
-	public MetadataEditResult CreateResource(LoadedAssembly assembly, ResourceOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult CreateResource(LoadedAssembly assembly, ResourceOptions options, ModuleDef? targetModule = null) =>
+		ExecuteForModule(assembly, targetModule, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var name = (options.Name ?? "").Trim();
@@ -694,8 +732,8 @@ public sealed class MetadataEditor
 			return md => (null, resource.Name?.String);
 		});
 
-	public MetadataEditResult EditResource(LoadedAssembly assembly, string oldName, ResourceOptions options) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult EditResource(LoadedAssembly assembly, string oldName, ResourceOptions options, ModuleDef? targetModule = null) =>
+		ExecuteForModule(assembly, targetModule, preserveRids: true, (module, ctx) =>
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			var resource = module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, oldName, StringComparison.Ordinal)) ??
@@ -712,8 +750,8 @@ public sealed class MetadataEditor
 			return md => (null, replacement.Name?.String);
 		});
 
-	public MetadataEditResult DeleteResource(LoadedAssembly assembly, string name) =>
-		Execute(assembly, preserveRids: false, (module, ctx) =>
+	public MetadataEditResult DeleteResource(LoadedAssembly assembly, string name, ModuleDef? targetModule = null) =>
+		ExecuteForModule(assembly, targetModule, preserveRids: false, (module, ctx) =>
 		{
 			var resource = module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, name, StringComparison.Ordinal)) ??
 				throw new MetadataEditException($"Resource '{name}' was not found.");
@@ -811,8 +849,8 @@ public sealed class MetadataEditor
 	// Namespace operations
 	// ---------------------------------------------------------------------
 
-	public MetadataEditResult RenameNamespace(LoadedAssembly assembly, string oldNamespace, string newNamespace) =>
-		Execute(assembly, preserveRids: true, (module, ctx) =>
+	public MetadataEditResult RenameNamespace(LoadedAssembly assembly, string oldNamespace, string newNamespace, ModuleDef? targetModule = null) =>
+		ExecuteForModule(assembly, targetModule, preserveRids: true, (module, ctx) =>
 		{
 			oldNamespace ??= "";
 			newNamespace = (newNamespace ?? "").Trim();
@@ -838,11 +876,11 @@ public sealed class MetadataEditor
 			return md => (null, newNamespace);
 		});
 
-	public MetadataEditResult MoveTypesToEmptyNamespace(LoadedAssembly assembly, string oldNamespace) =>
-		RenameNamespace(assembly, oldNamespace, "");
+	public MetadataEditResult MoveTypesToEmptyNamespace(LoadedAssembly assembly, string oldNamespace, ModuleDef? targetModule = null) =>
+		RenameNamespace(assembly, oldNamespace, "", targetModule);
 
-	public MetadataEditResult DeleteNamespace(LoadedAssembly assembly, string ns) =>
-		Execute(assembly, preserveRids: false, (module, ctx) =>
+	public MetadataEditResult DeleteNamespace(LoadedAssembly assembly, string ns, ModuleDef? targetModule = null) =>
+		ExecuteForModule(assembly, targetModule, preserveRids: false, (module, ctx) =>
 		{
 			ns ??= "";
 			var types = module.Types.Where(t => t.DeclaringType is null && !t.IsGlobalModuleType &&
@@ -991,8 +1029,10 @@ public sealed class MetadataEditor
 			ApplyGenericParameters(module, ctx, method.GenericParameters, ownerType, method, options.GenericParameters);
 			var retSig = ParseTypeSig(ctx, options.ReturnType, "Return type", allowVoid: true);
 			var parameters = options.Parameters ?? new List<ParameterOptions>();
+			var returnOption = parameters.FirstOrDefault(p => p.Sequence == 0);
+			var signatureParameters = parameters.Where(p => p.Sequence != 0).ToList();
 			var paramSigTypeList = new List<TypeSig>();
-			foreach (var p in parameters)
+			foreach (var p in signatureParameters)
 				paramSigTypeList.Add(ParseTypeSig(ctx, p.Type, $"Parameter '{p.Name}' type", allowVoid: false));
 			var genericCount = (uint)method.GenericParameters.Count;
 			var conv = (options.CallingConvention ?? CallingConvention.Default) & CallingConvention.Mask;
@@ -1029,40 +1069,41 @@ public sealed class MetadataEditor
 			}
 			method.MethodSig = sig;
 
-			// Rebuild parameter rows, reusing existing rows by sequence number.
+			// Rebuild parameter rows, reusing existing rows by sequence number. The return
+			// parameter (sequence 0) is retained and updated only when explicitly supplied.
 			var existingBySeq = new Dictionary<ushort, ParamDef>();
-			foreach (var existing in method.ParamDefs)
+			var existingDefs = method.ParamDefs.ToList();
+			foreach (var existing in existingDefs)
 				if (!existingBySeq.ContainsKey(existing.Sequence))
 					existingBySeq[existing.Sequence] = existing;
-			var returnParam = existingBySeq.TryGetValue(0, out var rp) ? rp : null;
 			var newParams = new List<ParamDef>();
+			ParamDef? returnParam = existingBySeq.TryGetValue(0, out var rp) ? rp : null;
+			existingBySeq.Remove(0);
+			if (returnOption is not null)
+			{
+				if (returnParam is null)
+				{
+					returnParam = new ParamDefUser(returnOption.Name ?? "", 0, returnOption.Attributes);
+					module.UpdateRowId(returnParam);
+				}
+				ApplyParameterOptions(module, ctx, ownerType, method, returnParam, returnOption, isNew: false);
+			}
 			if (returnParam is not null)
 				newParams.Add(returnParam);
-			existingBySeq.Remove(0);
-			for (var i = 0; i < parameters.Count; i++)
+			var usedSequences = new HashSet<ushort> { 0 };
+			for (var i = 0; i < signatureParameters.Count; i++)
 			{
-				var opt = parameters[i];
-				var seq = (ushort)(i + 1);
-				if (!existingBySeq.Remove(seq, out var p))
+				var opt = signatureParameters[i];
+				var seq = opt.Sequence ?? (ushort)(i + 1);
+				if (seq == 0 || !usedSequences.Add(seq))
+					throw new MetadataEditException($"Duplicate parameter sequence {seq}.");
+				if (!existingBySeq.TryGetValue(seq, out var p))
 				{
 					p = new ParamDefUser(opt.Name ?? "", seq, opt.Attributes);
+					existingBySeq[seq] = p;
 					module.UpdateRowId(p);
 				}
-				p.Name = opt.Name ?? "";
-				p.Sequence = seq;
-				var pattrs = opt.Attributes;
-				p.Constant = null;
-				if (opt.HasDefault)
-				{
-					pattrs |= ParamAttributes.HasDefault;
-					var elemType = opt.DefaultValueType ?? ConstantValueParser.InferElementType(opt.DefaultValue);
-					p.Constant = module.UpdateRowId(new ConstantUser(opt.DefaultValue, elemType));
-				}
-				else
-				{
-					pattrs &= ~ParamAttributes.HasDefault;
-				}
-				p.Attributes = pattrs;
+				ApplyParameterOptions(module, ctx, ownerType, method, p, opt, isNew: false, sequence: seq);
 				newParams.Add(p);
 			}
 			method.ParamDefs.Clear();
@@ -1151,6 +1192,54 @@ public sealed class MetadataEditor
 		{
 			ctx.OwnerType = oldOwnerType;
 			ctx.OwnerMethod = oldOwnerMethod;
+		}
+	}
+
+	private static void ApplyParameterOptions(ModuleDef module, TypeNameParserContext ctx, TypeDef ownerType, MethodDef method,
+		ParamDef param, ParameterOptions options, bool isNew, ushort? sequence = null)
+	{
+		param.Name = options.Name ?? "";
+		param.Sequence = sequence ?? options.Sequence ?? param.Sequence;
+		var existingAttrs = isNew ? (ParamAttributes)0 : param.Attributes;
+		const ParamAttributes knownBits = ParamAttributes.In | ParamAttributes.Out | ParamAttributes.Optional |
+			ParamAttributes.HasDefault | ParamAttributes.HasFieldMarshal | ParamAttributes.Retval | ParamAttributes.Lcid;
+		var pattrs = (options.Attributes & knownBits) | (existingAttrs & ~knownBits);
+		if (!options.AttributesSpecified && !isNew)
+		{
+			// Preserve Retval/Lcid flags when callers edit parameters without specifying full attributes.
+			pattrs = (pattrs & ~(ParamAttributes.Retval | ParamAttributes.Lcid)) |
+				(existingAttrs & (ParamAttributes.Retval | ParamAttributes.Lcid));
+		}
+		param.Constant = null;
+		if (options.HasDefault)
+		{
+			pattrs |= ParamAttributes.HasDefault;
+			var elemType = options.DefaultValueType ?? ConstantValueParser.InferElementType(options.DefaultValue);
+			param.Constant = module.UpdateRowId(new ConstantUser(options.DefaultValue, elemType));
+		}
+		else
+		{
+			pattrs &= ~ParamAttributes.HasDefault;
+		}
+		if (options.MarshalTypeSpecified || options.MarshalType is not null)
+		{
+			var marshal = BuildMarshalType(ctx, options.MarshalType);
+			param.MarshalType = marshal;
+			if (marshal is not null)
+				pattrs |= ParamAttributes.HasFieldMarshal;
+			else
+				pattrs &= ~ParamAttributes.HasFieldMarshal;
+		}
+		else if (!isNew)
+		{
+			// Not explicitly changed: keep existing marshal info and HasFieldMarshal flag.
+			pattrs = (pattrs & ~ParamAttributes.HasFieldMarshal) | (existingAttrs & ParamAttributes.HasFieldMarshal);
+		}
+		param.Attributes = pattrs;
+		if (options.CustomAttributes is not null)
+		{
+			var oldCas = isNew ? new List<CustomAttribute>() : param.CustomAttributes.ToList();
+			ApplyCustomAttributes(module, ctx, param.CustomAttributes, oldCas, options.CustomAttributes, ownerType, method);
 		}
 	}
 
@@ -1450,7 +1539,7 @@ public sealed class MetadataEditor
 			if (!seen.Add(gp.Name?.String ?? ""))
 				throw new MetadataEditException($"Duplicate generic parameter name '{gp.Name}'.");
 		}
-		// Second pass: constraints.
+		// Second pass: Kind/base constraints, constraints and custom attributes.
 		var oldOwnerType = ctx.OwnerType;
 		var oldOwnerMethod = ctx.OwnerMethod;
 		ctx.OwnerType = ownerType;
@@ -1460,8 +1549,14 @@ public sealed class MetadataEditor
 			for (var i = 0; i < options.Count; i++)
 			{
 				var gp = target[i];
+				var opt = options[i];
+				if (opt.Kind is not null)
+				{
+					var kindText = opt.Kind.Trim();
+					gp.Kind = kindText.Length == 0 ? null : ParseTypeDefOrRef(ctx, kindText, $"Kind on '{gp.Name}'");
+				}
 				gp.GenericParamConstraints.Clear();
-				foreach (var constraintText in options[i].Constraints ?? new List<string>())
+				foreach (var constraintText in opt.Constraints ?? new List<string>())
 				{
 					if (string.IsNullOrWhiteSpace(constraintText))
 						continue;
@@ -1470,6 +1565,11 @@ public sealed class MetadataEditor
 					gp.GenericParamConstraints.Add(constraint);
 					if (constraint.Rid == 0)
 						module.UpdateRowId(constraint);
+				}
+				if (opt.CustomAttributes is not null)
+				{
+					var oldCas = gp.CustomAttributes.ToList();
+					ApplyCustomAttributes(module, ctx, gp.CustomAttributes, oldCas, opt.CustomAttributes, ownerType, ownerMethod);
 				}
 			}
 		}
@@ -1568,6 +1668,45 @@ public sealed class MetadataEditor
 		}
 		var ctorMethod = ResolveOrCreateAttributeConstructor(module, ctx, attrType, argumentSigs);
 		var ctorParams = ctorMethod.MethodSig?.Params ?? new List<TypeSig>();
+		if (argOptions.Count != ctorParams.Count)
+			throw new MetadataEditException($"Custom attribute constructor expects {ctorParams.Count} argument(s), but {argOptions.Count} were provided.");
+		if (opt.ConstructorParameterTypes is { Count: > 0 } expectedParams)
+		{
+			var comparer = new SigComparer();
+			for (var i = 0; i < argOptions.Count && i < expectedParams.Count && i < ctorParams.Count; i++)
+			{
+				TypeSig actualSig;
+				try { actualSig = ctx.ParseTypeSig(argOptions[i].Type, allowVoid: false); }
+				catch (TypeNameParseException ex)
+				{
+					throw new MetadataEditException($"Custom attribute argument #{i + 1} type '{argOptions[i].Type}': {ex.Message}");
+				}
+				if (!comparer.Equals(actualSig, ctorParams[i]) && !comparer.Equals(actualSig, argumentSigs[i]))
+					throw new MetadataEditException($"Custom attribute argument #{i + 1} type '{argOptions[i].Type}' does not match constructor parameter type '{TypeNameFormatter.FormatEditable(ctorParams[i])}'.");
+			}
+		}
+		var usesStructs = false;
+		for (var i = 0; i < argOptions.Count; i++)
+		{
+			if (OptionMentionsStruct(module, ctx, ctorParams[i], argOptions[i]))
+			{
+				usesStructs = true;
+				break;
+			}
+		}
+		if (!usesStructs && opt.NamedArguments is not null)
+		{
+			foreach (var na in opt.NamedArguments)
+			{
+				if (NamedMentionsStruct(module, ctx, na))
+				{
+					usesStructs = true;
+					break;
+				}
+			}
+		}
+		if (usesStructs)
+			return CreateCustomAttributeWithStructs(module, ctx, opt, ctorMethod, ctorParams.ToList());
 		var caArgs = new List<CAArgument>();
 		for (var i = 0; i < argOptions.Count; i++)
 		{
@@ -1714,7 +1853,7 @@ public sealed class MetadataEditor
 			if (td is { IsEnum: true })
 			{
 				var underlying = td.GetEnumUnderlyingType().RemovePinnedAndModifiers().GetElementType();
-				return ParsePrimitiveElement(underlying, value, what);
+				return ParseEnumValue(td, underlying, value, what);
 			}
 			if (td is not null && td.IsValueType)
 				throw new MetadataEditException($"{what}: unsupported custom attribute argument struct type '{fullName}'.");
@@ -1978,24 +2117,47 @@ public sealed class MetadataEditor
 	// Misc helpers
 	// ---------------------------------------------------------------------
 
-	private static MetadataEditResult Execute(LoadedAssembly? assembly, bool preserveRids, Mutation mutate)
+	private static MetadataEditResult Execute(LoadedAssembly? assembly, bool preserveRids, Mutation mutate) =>
+		ExecuteCore(assembly, preserveRids, mutate, targetModule: null);
+
+	private static MetadataEditResult ExecuteForToken(LoadedAssembly? assembly, int? tokenHint, bool preserveRids, Mutation mutate) =>
+		ExecuteCore(assembly, preserveRids, mutate, targetModule: tokenHint is int token && assembly is not null
+			? assembly.FindModuleForToken(token)
+			: null);
+
+	private static MetadataEditResult ExecuteForModule(LoadedAssembly? assembly, ModuleDef? module, bool preserveRids, Mutation mutate) =>
+		ExecuteCore(assembly, preserveRids, mutate, targetModule: module);
+
+	private static MetadataEditResult ExecuteCore(LoadedAssembly? assembly, bool preserveRids, Mutation mutate, ModuleDef? targetModule)
 	{
 		if (assembly is null)
 			return MetadataEditResult.Fail("No assembly is loaded.");
 		try
 		{
-			var currentBytes = CaptureSnapshot(assembly);
+			if (targetModule is not null && assembly.GetModuleIndex(targetModule) < 0)
+				targetModule = assembly.FindModule(targetModule.Name?.String) ?? targetModule;
+			var sourceModule = targetModule is not null && assembly.GetModuleIndex(targetModule) >= 0
+				? targetModule
+				: assembly.Module;
+			var moduleIndex = assembly.GetModuleIndex(sourceModule);
+			if (moduleIndex < 0)
+				moduleIndex = 0;
+			var currentBytes = CaptureSnapshot(assembly, sourceModule);
+			var resolver = sourceModule.Context?.AssemblyResolver ?? assembly.Module.Context.AssemblyResolver;
 			var creationOptions = new ModuleCreationOptions
 			{
-				Context = new ModuleContext(assembly.Module.Context.AssemblyResolver),
+				Context = new ModuleContext(resolver),
 				TryToLoadPdbFromDisk = false,
 			};
 			using var clone = ModuleDefMD.Load(currentBytes, creationOptions);
+			CopyGenericParamKinds(sourceModule, clone);
 			var ctx = new TypeNameParserContext(clone);
 			var locator = mutate(clone, ctx);
 			var bytes = Serialize(clone, preserveRids);
-			assembly.ReplaceEditedModule(bytes);
-			var (token, fullName) = locator(assembly.Module);
+			assembly.ReplaceEditedModule(sourceModule, bytes);
+			var updatedModule = moduleIndex < assembly.Modules.Count ? assembly.Modules[moduleIndex] : assembly.Module;
+			SyncGenericParamKindsAfterReload(clone, updatedModule);
+			var (token, fullName) = locator(updatedModule);
 			return MetadataEditResult.Ok(token, fullName, bytes);
 		}
 		catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
@@ -2032,6 +2194,7 @@ public sealed class MetadataEditor
 		options.MetadataOptions.Flags |= MetadataFlags.KeepOldMaxStack;
 		if (preserveRids)
 			options.MetadataOptions.Flags |= MetadataFlags.PreserveAll;
+		EnsureGenericParamKindConstraints(module);
 		module.Write(stream, options);
 		if (stream.Length == 0)
 			throw new MetadataEditException("Edited module serialized to zero bytes.");

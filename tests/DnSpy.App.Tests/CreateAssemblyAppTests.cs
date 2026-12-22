@@ -424,4 +424,58 @@ public sealed class CreateAssemblyAppTests
 			"CreateNetModuleCommand did not report cancellation.");
 		Assert.Single(vm.Workspace.Assemblies);
 	}
+	[AvaloniaFact]
+	public async Task CreateAssemblyDialog_UsesFullCustomAttributeAndDeclSecurityRows()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		vm.CreateAssemblyCommand.Execute(null);
+		Dispatcher.UIThread.RunJobs();
+		var dialog = session.Window.ActiveCreateAssemblyDialog;
+		Assert.NotNull(dialog);
+		dialog!.FindControl<Button>("AddAttributeButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+		Dispatcher.UIThread.RunJobs();
+		var caRow = Assert.Single(dialog.CustomAttributes);
+		Assert.NotNull(caRow.PickConstructorCommand);
+		Assert.True(caRow.PickConstructorCommand!.CanExecute(null));
+		caRow.ConstructorType = "System.ObsoleteAttribute";
+		caRow.AddArgument();
+		caRow.ConstructorArguments[0].Type = "System.String";
+		caRow.ConstructorArguments[0].Value = "from-create-dialog";
+		caRow.AddNamedArgument();
+		caRow.NamedArguments[0].IsField = false;
+		caRow.NamedArguments[0].Name = "DiagnosticId";
+		caRow.NamedArguments[0].Type = "System.String";
+		caRow.NamedArguments[0].Value = "SAMPLE001";
+		caRow.RefreshDisplayText();
+
+		dialog.FindControl<Button>("AddDeclSecButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+		Dispatcher.UIThread.RunJobs();
+		var secRow = Assert.Single(dialog.DeclSecurities);
+		Assert.Single(secRow.SecurityAttributes);
+		Assert.Equal("System.Security.Permissions.SecurityPermissionAttribute", secRow.SecurityAttributes[0].Type);
+		Assert.Contains(secRow.SecurityAttributes[0].NamedArguments, n => n.Name == "Unrestricted" && n.Value == "true");
+
+		var name = "RowsCreated" + Guid.NewGuid().ToString("N")[..6];
+		var path = Path.Combine(session.TempDir, name + ".dll");
+		dialog.NameText = name;
+		dialog.PathText = path;
+		var options = dialog.BuildAssemblyOptions(name, path);
+		Assert.Single(options.CustomAttributes!);
+		Assert.Single(options.CustomAttributes![0].ConstructorArguments);
+		Assert.Single(options.CustomAttributes![0].NamedArguments);
+		Assert.Single(options.DeclSecurities!);
+		Assert.True(await dialog.CreateAsync());
+		Dispatcher.UIThread.RunJobs();
+		Assert.Null(session.Window.ActiveCreateAssemblyDialog);
+		var created = vm.Workspace.Assemblies.Single();
+		var ca = Assert.Single(created.Assembly!.CustomAttributes);
+		Assert.Equal("System.ObsoleteAttribute", ca.TypeFullName);
+		Assert.Equal("from-create-dialog", ca.ConstructorArguments[0].Value?.ToString());
+		Assert.Contains(ca.NamedArguments, na => na.Name == "DiagnosticId" && na.Argument.Value?.ToString() == "SAMPLE001");
+		var ds = Assert.Single(created.Assembly.DeclSecurities);
+		Assert.Equal(SecurityAction.Demand, ds.Action);
+		Assert.NotEmpty(ds.SecurityAttributes);
+	}
+
 }

@@ -27,8 +27,14 @@ public sealed class CustomAttributeArgumentOptions
 {
 	/// <summary>Type of the argument (C#-style or full name, e.g. <c>string</c>, <c>int</c>, <c>System.Type</c>).</summary>
 	public string Type { get; set; } = "System.String";
-	/// <summary>Text representation of the value (string, number, bool, type name or enum value).</summary>
+	/// <summary>Text representation of the value (string, number, bool, type name, enum value or <c>{ F1=v1, ... }</c> struct literal).</summary>
 	public string Value { get; set; } = "";
+	/// <summary>Recursive struct field values (dnlib field declaration order) when this argument is a struct.</summary>
+	public List<CustomAttributeNamedArgumentOptions>? Fields { get; set; }
+	/// <summary>Recursive array/object-array elements when this argument is an array.</summary>
+	public List<CustomAttributeArgumentOptions>? Elements { get; set; }
+	/// <summary>True when this row is an unchanged copy of an existing argument (preserves original value).</summary>
+	public bool IsUnchanged { get; set; }
 }
 
 /// <summary>One named field/property argument of a custom attribute.</summary>
@@ -38,6 +44,10 @@ public sealed class CustomAttributeNamedArgumentOptions
 	public string Name { get; set; } = "";
 	public string Type { get; set; } = "System.String";
 	public string Value { get; set; } = "";
+	/// <summary>Recursive value model for struct/array/nested arguments (null falls back to <see cref="Value"/>).</summary>
+	public CustomAttributeArgumentOptions? Argument { get; set; }
+	public bool IsUnchanged { get; set; }
+	public int? ExistingIndex { get; set; }
 }
 
 /// <summary>Options for creating or editing a custom attribute.</summary>
@@ -177,6 +187,16 @@ public sealed class GenericParamOptions
 	public string Name { get; set; } = "";
 	public GenericParamAttributes Flags { get; set; }
 	public List<string> Constraints { get; set; } = new();
+	/// <summary>Optional <see cref="GenericParam.Kind"/> base type/constraint (for example <c>System.ValueType</c> or <c>System.Object</c>).</summary>
+	public string? Kind { get; set; }
+	/// <summary>Custom attributes. Null preserves existing attributes on edit; empty removes all.</summary>
+	public List<CustomAttributeOptions>? CustomAttributes { get; set; }
+
+	public bool AllowByRefLike
+	{
+		get => (Flags & GenericParamAttributes.AllowByRefLike) != 0;
+		set => Flags = value ? Flags | GenericParamAttributes.AllowByRefLike : Flags & ~GenericParamAttributes.AllowByRefLike;
+	}
 
 	public bool Covariant
 	{
@@ -233,9 +253,18 @@ public sealed class ParameterOptions
 	/// <summary>C#-style or full type name, including <c>ref</c>/<c>out</c>/<c>in</c> prefixes.</summary>
 	public string Type { get; set; } = "System.Int32";
 	public ParamAttributes Attributes { get; set; }
+	/// <summary>True when the caller explicitly specified <see cref="Attributes"/> (including clearing bits).</summary>
+	public bool AttributesSpecified { get; set; }
+	/// <summary>Explicit parameter row sequence (0 is the return parameter). Null uses the positional sequence.</summary>
+	public ushort? Sequence { get; set; }
 	public bool HasDefault { get; set; }
 	public object? DefaultValue { get; set; }
 	public ElementType? DefaultValueType { get; set; }
+	/// <summary>Marshal descriptor. Null preserves existing marshal info unless <see cref="MarshalTypeSpecified"/> is true.</summary>
+	public MarshalTypeOptions? MarshalType { get; set; }
+	public bool MarshalTypeSpecified { get; set; }
+	/// <summary>Custom attributes. Null preserves existing attributes on edit; empty removes all.</summary>
+	public List<CustomAttributeOptions>? CustomAttributes { get; set; }
 }
 
 /// <summary>Options for creating or editing a TypeDef.</summary>

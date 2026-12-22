@@ -740,7 +740,7 @@ public sealed partial class MainWindowViewModel
             {
                 var (result, highlighted) = await Task.Run(() =>
                 {
-                    var r = Workspace.Decompiler.Decompile(assembly, token, language);
+                    var r = Workspace.Decompiler.Decompile(assembly, token, language, doc.Node?.Module);
                     var h = HighlightedDocument.Create(r.Text, language.ToCodeLanguage());
                     return (r, h);
                 });
@@ -934,8 +934,23 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    public sealed record SaveMultiModuleRequest(IReadOnlyList<LoadedAssembly> Assemblies);
+    public event EventHandler<SaveMultiModuleRequest>? SaveMultiModuleDialogRequested;
+
+    public IReadOnlyList<LoadedAssembly> GetDirtyAssemblies() =>
+        Workspace.Assemblies.Where(a => a.IsDirty).ToList();
+
+    public string SaveModuleMenuHeader => GetDirtyAssemblies().Count > 1 ? "Save _Modules…" : "Save _Module…";
+    public AsyncRelayCommand SaveModulesCommand => SaveModuleCommand;
+
     private Task SaveModuleDialogAsync()
     {
+        var dirty = GetDirtyAssemblies();
+        if (dirty.Count > 1 && SaveMultiModuleDialogRequested is not null)
+        {
+            SaveMultiModuleDialogRequested.Invoke(this, new SaveMultiModuleRequest(dirty));
+            return Task.CompletedTask;
+        }
         if (CurrentAssembly is null)
             return Task.CompletedTask;
         if (SaveModuleDialogRequested is not null)
@@ -1100,7 +1115,7 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    public sealed record CodeEditRequest(LoadedAssembly Assembly, int TypeToken, int? MemberToken, bool IsAddType, string Namespace, string? SuggestedName, bool AddMembersOnly = false, NewTypeOptions? NewTypeOptions = null, int MemberLineOffset = 0);
+    public sealed record CodeEditRequest(LoadedAssembly Assembly, int TypeToken, int? MemberToken, bool IsAddType, string Namespace, string? SuggestedName, bool AddMembersOnly = false, NewTypeOptions? NewTypeOptions = null, int MemberLineOffset = 0, bool EditAssembly = false);
 
     public event EventHandler<CodeEditRequest>? CodeEditRequested;
 
@@ -1526,6 +1541,235 @@ public sealed partial class MainWindowViewModel
     }
 
     // ---------------------------------------------------------------------
+    // Module conversion, merge, multi-module and Edit Assembly Attributes (C#)
+    // ---------------------------------------------------------------------
+
+    private LoadedAssembly? ResolveConversionAssembly() =>
+        (Explorer.SelectedNode is { IsPlaceholder: false } vm ? vm.Node.Assembly : null)
+        ?? ActiveDocument?.Assembly ?? CurrentAssembly;
+
+    private bool CanConvertNetModuleToAssembly()
+    {
+        var assembly = ResolveConversionAssembly();
+        return assembly is not null && assembly.Assembly is null && assembly.Modules.Count == 1;
+    }
+
+    private bool CanConvertAssemblyToNetModule()
+    {
+        var assembly = ResolveConversionAssembly();
+        return assembly is not null && assembly.Assembly is not null && assembly.Modules.Count == 1;
+    }
+
+    public Task<MetadataEditResult> ConvertNetModuleToAssemblyAsync(LoadedAssembly? assembly = null)
+    {
+        assembly ??= ResolveConversionAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No module is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.ConvertNetModuleToAssembly(assembly);
+        if (!result.Success)
+        {
+            Output.Add($"Convert to assembly failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Convert to assembly failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Converted netmodule '{assembly.ModuleName}' to an assembly", selection);
+        return Task.FromResult(result);
+    }
+
+    private Task ConvertNetModuleToAssemblyAsync() => ConvertNetModuleToAssemblyAsync(null);
+
+    public Task<MetadataEditResult> ConvertAssemblyToNetModuleAsync(LoadedAssembly? assembly = null)
+    {
+        assembly ??= ResolveConversionAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.ConvertAssemblyToNetModule(assembly);
+        if (!result.Success)
+        {
+            Output.Add($"Convert to netmodule failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Convert to netmodule failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Converted assembly '{assembly.Assembly?.Name}' to a netmodule", selection);
+        return Task.FromResult(result);
+    }
+
+    private Task ConvertAssemblyToNetModuleAsync() => ConvertAssemblyToNetModuleAsync(null);
+
+    public async Task<MetadataEditResult> MergeWithAssemblyAsync(LoadedAssembly? targetAssembly, byte[] sourceModuleBytes)
+    {
+        targetAssembly ??= ResolveConversionAssembly();
+        if (targetAssembly is null)
+            return MetadataEditResult.Fail("No assembly is selected.");
+        var before = CaptureMetadataBefore(targetAssembly);
+        var selection = DescribeNode(targetAssembly.Tree);
+        var result = _metadataEditor.MergeWithAssembly(targetAssembly, sourceModuleBytes);
+        if (!result.Success)
+        {
+            Output.Add($"Merge failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Merge failed: {result.Error}";
+            return result;
+        }
+        CompleteMetadataEdit(targetAssembly, result, before, result.FullName ?? "Merged with assembly", selection);
+        return result;
+    }
+
+    public async Task<MetadataEditResult> MergeWithAssemblyAsync(LoadedAssembly? targetAssembly, string sourcePath)
+    {
+        if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
+            return MetadataEditResult.Fail($"Merge source file not found: {sourcePath}");
+        return await MergeWithAssemblyAsync(targetAssembly, await File.ReadAllBytesAsync(sourcePath));
+    }
+
+    private async Task MergeWithAssemblyAsync()
+    {
+        var target = ResolveConversionAssembly();
+        if (target is null)
+            return;
+        string[]? files;
+        try { files = await _dialogs.PickFilesAsync("Merge with Assembly"); }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Merge failed: {ex.Message}";
+            return;
+        }
+        if (files is null || files.Length == 0)
+            return;
+        var result = await MergeWithAssemblyAsync(target, files[0]);
+        if (!result.Success)
+            await _dialogs.ShowMessageAsync("Merge with Assembly", result.Error ?? "Merge failed.", isError: true);
+    }
+
+    private Task EditAssemblyAttributesCodeAsync()
+    {
+        var assembly = ResolveMetadataAssembly();
+        if (assembly is null)
+        {
+            StatusMessage = "Open an assembly before editing its assembly attributes.";
+            return Task.CompletedTask;
+        }
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(assembly, 0, null, false, "", null, EditAssembly: true));
+        return Task.CompletedTask;
+    }
+
+    public Task<MetadataEditResult> AddNewNetModuleToAssemblyAsync(LoadedAssembly? assembly, string name, Guid mvid, ClrVersion clrVersion = ClrVersion.DefaultVersion)
+    {
+        assembly ??= ResolveMetadataAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.AddNewNetModuleToAssembly(assembly, name, mvid, clrVersion);
+        if (!result.Success)
+        {
+            Output.Add($"Add netmodule failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Add netmodule failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Added netmodule '{name}' to assembly '{assembly.Name}'", selection);
+        return Task.FromResult(result);
+    }
+
+    private async Task AddNewNetModuleToAssemblyAsync()
+    {
+        var assembly = ResolveMetadataAssembly();
+        if (assembly?.Assembly is null)
+        {
+            StatusMessage = "Select an assembly before adding a netmodule.";
+            return;
+        }
+        var name = await _dialogs.PromptAsync("Add New NetModule", "NetModule name:", "NewModule.netmodule", "Simple name");
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+        if (!name!.EndsWith(".netmodule", StringComparison.OrdinalIgnoreCase))
+            name += ".netmodule";
+        await AddNewNetModuleToAssemblyAsync(assembly, name.Trim(), Guid.NewGuid());
+    }
+
+    public Task<MetadataEditResult> AddExistingNetModuleToAssemblyAsync(LoadedAssembly? assembly, string netModulePath)
+    {
+        assembly ??= ResolveMetadataAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.AddExistingNetModuleToAssembly(assembly, netModulePath);
+        if (!result.Success)
+        {
+            Output.Add($"Add existing netmodule failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Add existing netmodule failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Added netmodule '{Path.GetFileName(netModulePath)}' to assembly '{assembly.Name}'", selection);
+        return Task.FromResult(result);
+    }
+
+    private async Task AddExistingNetModuleToAssemblyAsync()
+    {
+        var assembly = ResolveMetadataAssembly();
+        if (assembly?.Assembly is null)
+        {
+            StatusMessage = "Select an assembly before adding a netmodule.";
+            return;
+        }
+        string[]? files;
+        try { files = await _dialogs.PickFilesAsync("Add Existing NetModule"); }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Add existing netmodule failed: {ex.Message}";
+            return;
+        }
+        if (files is null || files.Length == 0)
+            return;
+        var result = await AddExistingNetModuleToAssemblyAsync(assembly, files[0]);
+        if (!result.Success)
+            await _dialogs.ShowMessageAsync("Add Existing NetModule", result.Error ?? "Add netmodule failed.", isError: true);
+    }
+
+    private AssemblyTreeNode? ResolveRemovableNetModuleNode()
+    {
+        var node = ResolveMetadataNode();
+        if (node is not { Kind: AssemblyNodeKind.Folder, Category: AssemblyNodeCategory.Module })
+            return null;
+        if (node.MetadataObject is not ModuleDef module || ReferenceEquals(module, node.Assembly.Module))
+            return null;
+        return node;
+    }
+
+    public Task<MetadataEditResult> RemoveNetModuleFromAssemblyAsync(LoadedAssembly? assembly, string moduleName)
+    {
+        assembly ??= ResolveMetadataAssembly();
+        if (assembly is null)
+            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+        var before = CaptureMetadataBefore(assembly);
+        var selection = DescribeNode(assembly.Tree);
+        var result = _metadataEditor.RemoveNetModuleFromAssembly(assembly, moduleName);
+        if (!result.Success)
+        {
+            Output.Add($"Remove netmodule failed: {result.Error}", OutputLevel.Error);
+            StatusMessage = $"Remove netmodule failed: {result.Error}";
+            return Task.FromResult(result);
+        }
+        CompleteMetadataEdit(assembly, result, before, $"Removed netmodule '{moduleName}' from assembly '{assembly.Name}'", selection);
+        return Task.FromResult(result);
+    }
+
+    private async Task RemoveSelectedNetModuleFromAssemblyAsync()
+    {
+        var node = ResolveRemovableNetModuleNode();
+        if (node?.MetadataObject is not ModuleDef module)
+            return;
+        var assembly = node.Assembly;
+        if (!await _dialogs.ConfirmAsync("Remove NetModule", $"Remove netmodule '{module.Name}' from assembly '{assembly.Name}'?"))
+            return;
+        await RemoveNetModuleFromAssemblyAsync(assembly, module.Name?.String ?? node.Name);
+    }
+
+    // ---------------------------------------------------------------------
     // Metadata editing (AsmEditor dialogs, commands, undo/redo)
     // ---------------------------------------------------------------------
 
@@ -1538,6 +1782,8 @@ public sealed partial class MainWindowViewModel
         public required byte[] AfterBytes { get; init; }
         public required bool BeforeHadInMemoryEdits { get; init; }
         public required bool BeforeWasDirty { get; init; }
+        public MetadataEditor.AssemblySnapshot? BeforeSnapshot { get; init; }
+        public MetadataEditor.AssemblySnapshot? AfterSnapshot { get; init; }
         public required string Description { get; init; }
         public NodeSelection? BeforeSelection { get; init; }
         public NodeSelection? AfterSelection { get; init; }
@@ -1549,7 +1795,7 @@ public sealed partial class MainWindowViewModel
         public List<MetadataHistoryEntry> Redo { get; } = new();
     }
 
-    private sealed record MetadataBeforeState(byte[] Bytes, bool HadInMemoryEdits, bool WasDirty);
+    private sealed record MetadataBeforeState(byte[] Bytes, bool HadInMemoryEdits, bool WasDirty, MetadataEditor.AssemblySnapshot Snapshot);
 
     private sealed record NodeSelection(AssemblyNodeKind Kind, int Token, string? FullName, string? Name);
 
@@ -1611,6 +1857,13 @@ public sealed partial class MainWindowViewModel
     public AsyncRelayCommand DeleteNamespaceCommand { get; private set; } = null!;
     public RelayCommand UndoMetadataEditCommand { get; private set; } = null!;
     public RelayCommand RedoMetadataEditCommand { get; private set; } = null!;
+    public AsyncRelayCommand ConvertNetModuleToAssemblyCommand { get; private set; } = null!;
+    public AsyncRelayCommand ConvertAssemblyToNetModuleCommand { get; private set; } = null!;
+    public AsyncRelayCommand MergeWithAssemblyCommand { get; private set; } = null!;
+    public AsyncRelayCommand EditAssemblyAttributesCodeCommand { get; private set; } = null!;
+    public AsyncRelayCommand AddNewNetModuleToAssemblyCommand { get; private set; } = null!;
+    public AsyncRelayCommand AddExistingNetModuleToAssemblyCommand { get; private set; } = null!;
+    public AsyncRelayCommand RemoveNetModuleFromAssemblyCommand { get; private set; } = null!;
 
     public MetadataEditor MetadataEditor => _metadataEditor;
 
@@ -1650,6 +1903,13 @@ public sealed partial class MainWindowViewModel
         DeleteNamespaceCommand = new AsyncRelayCommand(DeleteNamespaceAsync, () => ResolveNamespaceNode() is not null);
         UndoMetadataEditCommand = new RelayCommand(UndoMetadataEdit, () => CanUndoMetadataEdit());
         RedoMetadataEditCommand = new RelayCommand(RedoMetadataEdit, () => CanRedoMetadataEdit());
+        ConvertNetModuleToAssemblyCommand = new AsyncRelayCommand(ConvertNetModuleToAssemblyAsync, () => CanConvertNetModuleToAssembly());
+        ConvertAssemblyToNetModuleCommand = new AsyncRelayCommand(ConvertAssemblyToNetModuleAsync, () => CanConvertAssemblyToNetModule());
+        MergeWithAssemblyCommand = new AsyncRelayCommand(MergeWithAssemblyAsync, () => ResolveMetadataAssembly() is not null);
+        EditAssemblyAttributesCodeCommand = new AsyncRelayCommand(EditAssemblyAttributesCodeAsync, () => ResolveMetadataAssembly() is not null);
+        AddNewNetModuleToAssemblyCommand = new AsyncRelayCommand(AddNewNetModuleToAssemblyAsync, () => ResolveMetadataAssembly() is { Assembly: not null });
+        AddExistingNetModuleToAssemblyCommand = new AsyncRelayCommand(AddExistingNetModuleToAssemblyAsync, () => ResolveMetadataAssembly() is { Assembly: not null });
+        RemoveNetModuleFromAssemblyCommand = new AsyncRelayCommand(RemoveSelectedNetModuleFromAssemblyAsync, () => ResolveRemovableNetModuleNode() is not null);
         InitializeIlEditingCommands();
     }
 
@@ -1668,7 +1928,9 @@ public sealed partial class MainWindowViewModel
         AssemblyNodeKind? SelectionKind,
         int SelectionToken,
         string? SelectionFullName,
-        string? SelectionName);
+        string? SelectionName,
+        int LineOffset = 0,
+        MetadataEditor.AssemblySnapshot? BeforeSnapshot = null);
 
     public event EventHandler<IlInstructionsDialogRequest>? IlInstructionsDialogRequested;
 
@@ -1695,7 +1957,7 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>Opens the IL Instructions dialog for a method node (used by context menus and automation).</summary>
-    public bool RequestIlInstructions(AssemblyTreeNode? node)
+    public bool RequestIlInstructions(AssemblyTreeNode? node, int lineOffset = 0)
     {
         if (node is null || node.Kind != AssemblyNodeKind.Method || node.MetadataObject is not MethodDef)
             return false;
@@ -1718,7 +1980,9 @@ public sealed partial class MainWindowViewModel
             selection?.Kind,
             selection?.Token ?? 0,
             selection?.FullName,
-            selection?.Name);
+            selection?.Name,
+            Math.Max(0, lineOffset),
+            before.Snapshot);
         IlInstructionsDialogRequested.Invoke(this, request);
         return true;
     }
@@ -1746,7 +2010,9 @@ public sealed partial class MainWindowViewModel
             return Task.CompletedTask;
         }
         var assembly = request.Assembly;
-        var before = new MetadataBeforeState(request.BeforeBytes, request.BeforeHadInMemoryEdits, request.BeforeWasDirty);
+        var beforeSnapshot = request.BeforeSnapshot ?? new MetadataEditor.AssemblySnapshot(
+            new[] { request.BeforeBytes }, new[] { assembly.Path }, request.BeforeHadInMemoryEdits, request.BeforeWasDirty);
+        var before = new MetadataBeforeState(request.BeforeBytes, request.BeforeHadInMemoryEdits, request.BeforeWasDirty, beforeSnapshot);
         NodeSelection? selection = request.SelectionKind is { } kind
             ? new NodeSelection(kind, request.SelectionToken, request.SelectionFullName, request.SelectionName)
             : null;
@@ -1894,19 +2160,19 @@ public sealed partial class MainWindowViewModel
         switch (node.Kind)
         {
         case AssemblyNodeKind.Type when node.MetadataObject is TypeDef td && !td.IsGlobalModuleType:
-            vm = MetadataEditorViewModel.ForEditType(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditType(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Method:
-            vm = MetadataEditorViewModel.ForEditMethod(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditMethod(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Field:
-            vm = MetadataEditorViewModel.ForEditField(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditField(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Property:
-            vm = MetadataEditorViewModel.ForEditProperty(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditProperty(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Event:
-            vm = MetadataEditorViewModel.ForEditEvent(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditEvent(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Assembly:
             if (assembly.Assembly is null)
@@ -1914,10 +2180,10 @@ public sealed partial class MainWindowViewModel
             vm = MetadataEditorViewModel.ForEditAssembly(assembly);
             break;
         case AssemblyNodeKind.Resource when node.MetadataObject is Resource resource:
-            vm = MetadataEditorViewModel.ForEditResource(assembly, resource.Name?.String ?? node.Name);
+            vm = MetadataEditorViewModel.ForEditResource(assembly, resource.Name?.String ?? node.Name, node.Module);
             break;
         case AssemblyNodeKind.Namespace:
-            vm = MetadataEditorViewModel.ForEditNamespace(assembly, node.FullName ?? node.Name);
+            vm = MetadataEditorViewModel.ForEditNamespace(assembly, node.FullName ?? node.Name, node.Module);
             break;
         }
         if (vm is null)
@@ -1993,7 +2259,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Open an assembly before editing its module metadata.";
             return Task.CompletedTask;
         }
-        RequestMetadataDialog(MetadataEditorViewModel.ForEditModule(assembly), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForEditModule(assembly, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2026,7 +2292,7 @@ public sealed partial class MainWindowViewModel
                 Name = name,
                 Attributes = ManifestResourceAttributes.Public,
                 Data = data,
-            });
+            }, ResolveMetadataNode()?.Module);
             if (!result.Success)
             {
                 var error = result.Error ?? "Create Resource failed.";
@@ -2044,7 +2310,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
             return Task.CompletedTask;
-        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.Embedded), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.Embedded, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2053,7 +2319,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
             return Task.CompletedTask;
-        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.AssemblyLinked), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.AssemblyLinked, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2062,7 +2328,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
             return Task.CompletedTask;
-        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.Linked), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.Linked, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2074,7 +2340,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a resource in Assembly Explorer to edit it.";
             return Task.CompletedTask;
         }
-        RequestMetadataDialog(MetadataEditorViewModel.ForEditResource(node.Assembly, resource.Name?.String ?? node.Name), node.Assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForEditResource(node.Assembly, resource.Name?.String ?? node.Name, node.Module), node.Assembly);
         return Task.CompletedTask;
     }
 
@@ -2086,7 +2352,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a namespace in Assembly Explorer to rename it.";
             return Task.CompletedTask;
         }
-        RequestMetadataDialog(MetadataEditorViewModel.ForEditNamespace(node.Assembly, node.FullName ?? node.Name), node.Assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForEditNamespace(node.Assembly, node.FullName ?? node.Name, node.Module), node.Assembly);
         return Task.CompletedTask;
     }
 
@@ -2101,7 +2367,7 @@ public sealed partial class MainWindowViewModel
             return;
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(node);
-        var result = _metadataEditor.MoveTypesToEmptyNamespace(assembly, ns);
+        var result = _metadataEditor.MoveTypesToEmptyNamespace(assembly, ns, node.Module);
         if (!result.Success)
         {
             var error = result.Error ?? "Move types failed.";
@@ -2127,7 +2393,7 @@ public sealed partial class MainWindowViewModel
         var ns = node.FullName ?? node.Name;
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(node);
-        var result = _metadataEditor.DeleteNamespace(assembly, ns);
+        var result = _metadataEditor.DeleteNamespace(assembly, ns, node.Module);
         if (!result.Success)
         {
             var error = result.Error ?? "Delete Namespace failed.";
@@ -2148,7 +2414,7 @@ public sealed partial class MainWindowViewModel
             return Task.CompletedTask;
         }
         var ns = ResolveNamespaceForCreate(ResolveMetadataNode());
-        RequestMetadataDialog(MetadataEditorViewModel.ForCreateType(assembly, ns), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForCreateType(assembly, ns, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2160,7 +2426,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a type (or one of its members) to create a nested type.";
             return Task.CompletedTask;
         }
-        var vm = MetadataEditorViewModel.ForCreateNestedType(owner.Assembly, owner.Token);
+        var vm = MetadataEditorViewModel.ForCreateNestedType(owner.Assembly, owner.Token, owner.Module);
         RequestMetadataDialog(vm, owner.Assembly);
         return Task.CompletedTask;
     }
@@ -2173,7 +2439,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a type in Assembly Explorer to edit its metadata.";
             return Task.CompletedTask;
         }
-        var vm = MetadataEditorViewModel.ForEditType(node.Assembly, node.Token);
+        var vm = MetadataEditorViewModel.ForEditType(node.Assembly, node.Token, node.Module);
         RequestMetadataDialog(vm, node.Assembly);
         return Task.CompletedTask;
     }
@@ -2186,7 +2452,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a type in Assembly Explorer to duplicate it.";
             return Task.CompletedTask;
         }
-        var vm = MetadataEditorViewModel.ForDuplicateType(node.Assembly, node.Token);
+        var vm = MetadataEditorViewModel.ForDuplicateType(node.Assembly, node.Token, node.Module);
         RequestMetadataDialog(vm, node.Assembly);
         return Task.CompletedTask;
     }
@@ -2201,10 +2467,10 @@ public sealed partial class MainWindowViewModel
         }
         var vm = kind switch
         {
-            MetadataMemberKind.Method => MetadataEditorViewModel.ForCreateMethod(owner.Assembly, owner.Token),
-            MetadataMemberKind.Field => MetadataEditorViewModel.ForCreateField(owner.Assembly, owner.Token),
-            MetadataMemberKind.Property => MetadataEditorViewModel.ForCreateProperty(owner.Assembly, owner.Token),
-            MetadataMemberKind.Event => MetadataEditorViewModel.ForCreateEvent(owner.Assembly, owner.Token),
+            MetadataMemberKind.Method => MetadataEditorViewModel.ForCreateMethod(owner.Assembly, owner.Token, owner.Module),
+            MetadataMemberKind.Field => MetadataEditorViewModel.ForCreateField(owner.Assembly, owner.Token, owner.Module),
+            MetadataMemberKind.Property => MetadataEditorViewModel.ForCreateProperty(owner.Assembly, owner.Token, owner.Module),
+            MetadataMemberKind.Event => MetadataEditorViewModel.ForCreateEvent(owner.Assembly, owner.Token, owner.Module),
             _ => throw new InvalidOperationException(),
         };
         RequestMetadataDialog(vm, owner.Assembly);
@@ -2221,10 +2487,10 @@ public sealed partial class MainWindowViewModel
         }
         var vm = kind switch
         {
-            MetadataMemberKind.Method => MetadataEditorViewModel.ForEditMethod(node.Assembly, node.Token),
-            MetadataMemberKind.Field => MetadataEditorViewModel.ForEditField(node.Assembly, node.Token),
-            MetadataMemberKind.Property => MetadataEditorViewModel.ForEditProperty(node.Assembly, node.Token),
-            MetadataMemberKind.Event => MetadataEditorViewModel.ForEditEvent(node.Assembly, node.Token),
+            MetadataMemberKind.Method => MetadataEditorViewModel.ForEditMethod(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Field => MetadataEditorViewModel.ForEditField(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Property => MetadataEditorViewModel.ForEditProperty(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Event => MetadataEditorViewModel.ForEditEvent(node.Assembly, node.Token, node.Module),
             _ => throw new InvalidOperationException(),
         };
         RequestMetadataDialog(vm, node.Assembly);
@@ -2241,10 +2507,10 @@ public sealed partial class MainWindowViewModel
         }
         var vm = kind switch
         {
-            MetadataMemberKind.Method => MetadataEditorViewModel.ForDuplicateMethod(node.Assembly, node.Token),
-            MetadataMemberKind.Field => MetadataEditorViewModel.ForDuplicateField(node.Assembly, node.Token),
-            MetadataMemberKind.Property => MetadataEditorViewModel.ForDuplicateProperty(node.Assembly, node.Token),
-            MetadataMemberKind.Event => MetadataEditorViewModel.ForDuplicateEvent(node.Assembly, node.Token),
+            MetadataMemberKind.Method => MetadataEditorViewModel.ForDuplicateMethod(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Field => MetadataEditorViewModel.ForDuplicateField(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Property => MetadataEditorViewModel.ForDuplicateProperty(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Event => MetadataEditorViewModel.ForDuplicateEvent(node.Assembly, node.Token, node.Module),
             _ => throw new InvalidOperationException(),
         };
         RequestMetadataDialog(vm, node.Assembly);
@@ -2327,13 +2593,13 @@ public sealed partial class MainWindowViewModel
         var oldName = node.DisplayName;
         var result = kind switch
         {
-            MetadataEntityKind.Type => _metadataEditor.DeleteType(assembly, node.Token),
-            MetadataEntityKind.Method => _metadataEditor.DeleteMethod(assembly, node.Token),
-            MetadataEntityKind.Field => _metadataEditor.DeleteField(assembly, node.Token),
-            MetadataEntityKind.Property => _metadataEditor.DeleteProperty(assembly, node.Token),
-            MetadataEntityKind.Event => _metadataEditor.DeleteEvent(assembly, node.Token),
+            MetadataEntityKind.Type => _metadataEditor.DeleteType(assembly, node.Token, node.Module),
+            MetadataEntityKind.Method => _metadataEditor.DeleteMethod(assembly, node.Token, node.Module),
+            MetadataEntityKind.Field => _metadataEditor.DeleteField(assembly, node.Token, node.Module),
+            MetadataEntityKind.Property => _metadataEditor.DeleteProperty(assembly, node.Token, node.Module),
+            MetadataEntityKind.Event => _metadataEditor.DeleteEvent(assembly, node.Token, node.Module),
             MetadataEntityKind.Resource when node.MetadataObject is Resource res =>
-                _metadataEditor.DeleteResource(assembly, res.Name?.String ?? node.Name),
+                _metadataEditor.DeleteResource(assembly, res.Name?.String ?? node.Name, node.Module),
             _ => MetadataEditResult.Fail("Unknown metadata entity."),
         };
         if (!result.Success)
@@ -2348,11 +2614,13 @@ public sealed partial class MainWindowViewModel
     }
 
     private MetadataBeforeState CaptureMetadataBefore(LoadedAssembly assembly) =>
-        new(MetadataEditor.CaptureSnapshot(assembly), assembly.HasInMemoryEdits, assembly.IsDirty);
+        new(MetadataEditor.CaptureSnapshot(assembly), assembly.HasInMemoryEdits, assembly.IsDirty,
+            MetadataEditor.CaptureAssemblySnapshot(assembly));
 
     private void CompleteMetadataEdit(LoadedAssembly assembly, MetadataEditResult result, MetadataBeforeState before, string description, NodeSelection? beforeSelection)
     {
         var afterBytes = assembly.GetInMemoryModuleBytes() ?? MetadataEditor.CaptureSnapshot(assembly);
+        var afterSnapshot = MetadataEditor.CaptureAssemblySnapshot(assembly);
         var resultNode = FindResultNode(assembly, result);
         CloseDocumentsForAssembly(assembly);
         ClearAllNavigationHistories();
@@ -2364,6 +2632,8 @@ public sealed partial class MainWindowViewModel
             AfterBytes = afterBytes,
             BeforeHadInMemoryEdits = before.HadInMemoryEdits,
             BeforeWasDirty = before.WasDirty,
+            BeforeSnapshot = before.Snapshot,
+            AfterSnapshot = afterSnapshot,
             Description = description,
             BeforeSelection = beforeSelection,
             AfterSelection = afterSelection,
@@ -2459,7 +2729,10 @@ public sealed partial class MainWindowViewModel
         var entry = history.Undo[^1];
         history.Undo.RemoveAt(history.Undo.Count - 1);
         history.Redo.Add(entry);
-        RestoreMetadataHistoryState(assembly, entry.BeforeBytes, entry.BeforeHadInMemoryEdits, entry.BeforeWasDirty, entry.BeforeSelection);
+        if (entry.BeforeSnapshot is not null)
+            RestoreMetadataHistoryState(assembly, entry.BeforeSnapshot, entry.BeforeSelection);
+        else
+            RestoreMetadataHistoryState(assembly, entry.BeforeBytes, entry.BeforeHadInMemoryEdits, entry.BeforeWasDirty, entry.BeforeSelection);
         var message = $"Undid: {entry.Description}";
         Output.Add(message, OutputLevel.Info);
         StatusMessage = message;
@@ -2474,10 +2747,25 @@ public sealed partial class MainWindowViewModel
         var entry = history.Redo[^1];
         history.Redo.RemoveAt(history.Redo.Count - 1);
         history.Undo.Add(entry);
-        RestoreMetadataHistoryState(assembly, entry.AfterBytes, hadInMemoryEdits: true, wasDirty: true, entry.AfterSelection);
+        if (entry.AfterSnapshot is not null)
+            RestoreMetadataHistoryState(assembly, entry.AfterSnapshot, entry.AfterSelection);
+        else
+            RestoreMetadataHistoryState(assembly, entry.AfterBytes, hadInMemoryEdits: true, wasDirty: true, entry.AfterSelection);
         var message = $"Redid: {entry.Description}";
         Output.Add(message, OutputLevel.Info);
         StatusMessage = message;
+        RaiseCommandStates();
+    }
+
+    private void RestoreMetadataHistoryState(LoadedAssembly assembly, MetadataEditor.AssemblySnapshot snapshot, NodeSelection? selection)
+    {
+        MetadataEditor.RestoreAssemblySnapshot(assembly, snapshot);
+        CloseDocumentsForAssembly(assembly);
+        ClearAllNavigationHistories();
+        var node = FindSelectionNode(assembly, selection);
+        Explorer.ReplaceAssembly(assembly, node);
+        OnPropertyChanged(nameof(CurrentAssembly));
+        UpdateWindowTitle();
         RaiseCommandStates();
     }
 

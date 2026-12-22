@@ -145,6 +145,34 @@ public sealed class AssemblyEditor
         var finalPdbPath = Path.ChangeExtension(fullPath, ".pdb");
         try
         {
+            // Multi-module assemblies list sibling netmodules in the manifest File table.
+            // Serialize them first so the manifest rows carry the exact file names and hashes.
+            var extraModules = new List<(string Path, byte[] Bytes)>();
+            var manifestFileDefs = new List<FileDef>();
+            var usedExtraNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (var i = 1; i < assembly.Modules.Count; i++)
+            {
+                var extra = assembly.Modules[i];
+                var extraName = extra.Name?.String ?? "";
+                if (string.IsNullOrWhiteSpace(extraName))
+                    extraName = $"{assembly.Name}_{i}.netmodule";
+                var fileName = Path.GetFileName(extraName);
+                if (string.IsNullOrWhiteSpace(fileName))
+                    fileName = $"{assembly.Name}_{i}.netmodule";
+                if (!usedExtraNames.Add(fileName))
+                {
+                    var stem = Path.GetFileNameWithoutExtension(fileName);
+                    var ext = Path.GetExtension(fileName);
+                    var suffix = 2;
+                    do { fileName = $"{stem}_{suffix++}{ext}"; } while (!usedExtraNames.Add(fileName));
+                }
+                var bytes = ModuleUtils.SerializeModule(extra, preserveAll: true, moduleKindOverride: ModuleKind.NetModule);
+                var hash = System.Security.Cryptography.SHA1.HashData(bytes);
+                manifestFileDefs.Add(new FileDefUser(fileName, dnlib.DotNet.FileAttributes.ContainsMetadata, hash));
+                extraModules.Add((Path.Combine(directory, fileName), bytes));
+            }
+
+            MetadataEditor.EnsureGenericParamKindConstraints(assembly.Module);
             if (options is null)
             {
                 var writerOptions = new ModuleWriterOptions(assembly.Module)
@@ -152,12 +180,14 @@ public sealed class AssemblyEditor
                     Logger = DummyLogger.ThrowModuleWriterExceptionOnErrorInstance,
                 };
                 writerOptions.MetadataOptions.Flags |= MetadataFlags.PreserveAll;
+                ModuleUtils.AddManifestFileRows(writerOptions, manifestFileDefs);
                 assembly.Module.Write(tempPath, writerOptions);
             }
             else
             {
                 var writerOptions = options.CreateWriterOptions(assembly.Module);
                 writerOptions.Logger = DummyLogger.ThrowModuleWriterExceptionOnErrorInstance;
+                ModuleUtils.AddManifestFileRows(writerOptions, manifestFileDefs);
                 if (writerOptions is NativeModuleWriterOptions nativeOptions && assembly.Module is ModuleDefMD moduleDefMd)
                 {
                     ((ModuleDefMD)assembly.Module).NativeWrite(tempPath, nativeOptions);
@@ -174,6 +204,39 @@ public sealed class AssemblyEditor
             File.Move(tempPath, fullPath, overwrite: true);
             if (options?.WritePdb == true && File.Exists(tempPdbPath))
                 File.Move(tempPdbPath, finalPdbPath, overwrite: true);
+
+            // Write each additional netmodule next to the manifest.
+            foreach (var extra in extraModules)
+            {
+                var extraTemp = Path.Combine(directory, $".{Path.GetFileName(extra.Path)}.{Guid.NewGuid():N}.tmp");
+                try
+                {
+                    File.WriteAllBytes(extraTemp, extra.Bytes);
+                    File.Move(extraTemp, extra.Path, overwrite: true);
+                }
+                catch
+                {
+                    TryDeleteFile(extraTemp);
+                    throw;
+                }
+            }
+
+            // Baseline SaveAppConfig: copy <orig>.config to <new>.config when saving to a new path.
+            try
+            {
+                var originalFullPath = Path.GetFullPath(assembly.Path);
+                if (!string.Equals(fullPath, originalFullPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    var origConfig = originalFullPath + ".config";
+                    var newConfig = fullPath + ".config";
+                    if (File.Exists(origConfig) && !string.Equals(origConfig, newConfig, StringComparison.OrdinalIgnoreCase))
+                        File.Copy(origConfig, newConfig, overwrite: true);
+                }
+            }
+            catch
+            {
+                // App config copying is best-effort (matches baseline ModuleSaver).
+            }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
         {

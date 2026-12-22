@@ -3,6 +3,7 @@ using dnlib.DotNet;
 using dnlib.DotNet.MD;
 using dnlib.DotNet.Writer;
 using dnlib.PE;
+using dnlib.W32Resources;
 
 namespace DnSpy.Core;
 
@@ -101,6 +102,8 @@ public sealed class ModuleSaveOptions
     public bool UseNativeModuleWriter { get; set; }
     public bool KeepExtraPEData { get; set; }
     public bool KeepWin32Resources { get; set; }
+    /// <summary>Replacement Win32 resources tree written to the output (null keeps the module's resources).</summary>
+    public Win32Resources? Win32Resources { get; set; }
 
     public ModuleSaveMetadataOptions MetadataOptions { get; } = new();
     public ModuleSaveCor20HeaderOptions Cor20HeaderOptions { get; } = new();
@@ -171,6 +174,7 @@ public sealed class ModuleSaveOptions
         ModuleKind = other.ModuleKind;
         KeepExtraPEData = other.KeepExtraPEData;
         KeepWin32Resources = other.KeepWin32Resources;
+        Win32Resources = other.Win32Resources;
 
         MetadataOptions.Flags = other.MetadataOptions.Flags;
         MetadataOptions.PreserveOtherMetadataStreams = other.MetadataOptions.PreserveOtherMetadataStreams;
@@ -236,6 +240,7 @@ public sealed class ModuleSaveOptions
         var mixedMode = CanUseMixedMode(module);
         UseMixedMode = mixedMode;
         UseNativeModuleWriter = false;
+        Win32Resources = null;
         ModuleWriterOptionsBase writerOptions = mixedMode
             ? new NativeModuleWriterOptions((ModuleDefMD)module, optimizeImageSize: true)
             : new ModuleWriterOptions(module);
@@ -409,9 +414,10 @@ public sealed class ModuleSaveOptions
         dstCor.Flags = cor.Flags;
         dstCor.EntryPoint = cor.EntryPoint;
 
+        options.Win32Resources = Win32Resources;
         var md = MetadataOptions;
         var dstMd = options.MetadataOptions;
-        dstMd.Flags = md.Flags;
+        dstMd.Flags = md.Flags | MetadataFlags.RoslynSortInterfaceImpl;
         var hdr = md.MetadataHeaderOptions;
         var dstHdr = dstMd.MetadataHeaderOptions;
         dstHdr.Signature = hdr.Signature;

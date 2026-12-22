@@ -271,6 +271,32 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         InitializationTask = InitializeCoreAsync();
     }
 
+    public EditCodeWindowViewModel(MainWindowViewModel main, LoadedAssembly assembly, CompilationKind kind)
+    {
+        _main = main;
+        _assembly = assembly;
+        _typeToken = null;
+        _memberToken = null;
+        _memberLineOffset = 0;
+        _namespace = "";
+        _suggestedName = null;
+        _newTypeOptions = null;
+        Mode = kind == CompilationKind.EditAssembly ? EditCodeMode.EditAssembly : EditCodeMode.EditType;
+        var assemblyName = assembly.Assembly?.Name?.String ?? Path.GetFileNameWithoutExtension(assembly.Path);
+        var assemblyVersion = assembly.Assembly?.Version;
+        var assemblyDisplay = assemblyVersion is null ? assemblyName : $"{assemblyName} ({assemblyVersion})";
+        TypeName = assemblyName;
+        MemberDisplay = null;
+        Title = $"Edit Assembly Attributes - {assemblyDisplay}";
+        ModeDescription = $"Edit Assembly Attributes — {assemblyDisplay} (C#)";
+        ModeShortText = "C# · Edit Assembly Attributes";
+        ModeLogText = "Edit Assembly Attributes";
+        _service = ResolveService(main);
+        _isLoading = _service is not null;
+        _main.PropertyChanged += OnMainPropertyChanged;
+        InitializationTask = InitializeCoreAsync();
+    }
+
     private static string FormatMemberNodeDisplay(AssemblyTreeNode? memberNode, int token)
     {
         if (memberNode?.MetadataObject is IMemberDef member)
@@ -319,6 +345,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     public int SourceLineOffset => _memberLineOffset;
     public bool IsAddType => Mode == EditCodeMode.AddType;
     public bool IsAddMembers => Mode == EditCodeMode.AddMembers;
+    public bool IsEditAssembly => Mode == EditCodeMode.EditAssembly;
 
     public Task InitializationTask { get; }
 
@@ -977,7 +1004,12 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             }
 
             CSharpSourceDocument doc;
-            if (Mode == EditCodeMode.EditType)
+            if (Mode == EditCodeMode.EditAssembly)
+            {
+                var service = _service;
+                doc = await Task.Run(() => service.CreateAssemblySource(_assembly)).ConfigureAwait(false);
+            }
+            else if (Mode == EditCodeMode.EditType)
             {
                 var token = _typeToken ?? 0;
                 var service = _service;
@@ -1013,7 +1045,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     private void StartBackgroundPrewarm(CSharpSourceDocument originalDocument)
     {
         var service = _service;
-        if (service is null)
+        if (service is null || Mode == EditCodeMode.EditAssembly)
             return;
         var assembly = _assembly;
         var token = _typeToken ?? 0;
@@ -1194,7 +1226,12 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             var service = start.service;
             var docs = start.docs;
             var options = start.options;
-            if (Mode != EditCodeMode.AddType)
+            if (Mode == EditCodeMode.EditAssembly)
+            {
+                result = await Task.Run(() => service.CompileAndApplyAssemblyAsync(_assembly, docs, ct, options), ct)
+                    .ConfigureAwait(false);
+            }
+            else if (Mode != EditCodeMode.AddType)
             {
                 var token = start.token;
                 result = await Task.Run(() => service.CompileAndApplyAsync(_assembly, token, docs, ct, options), ct)
@@ -1269,7 +1306,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         _main.Output.Add($"Compiled and applied C# ({ModeLogText}) in {elapsed.TotalMilliseconds:0} ms", OutputLevel.Success);
         try
         {
-            await _main.HandleCodeEditAppliedAsync(_assembly, Mode != EditCodeMode.AddType ? (int?)_typeToken : null);
+            await _main.HandleCodeEditAppliedAsync(_assembly, Mode is not (EditCodeMode.AddType or EditCodeMode.EditAssembly) ? (int?)_typeToken : null);
         }
         catch (Exception ex)
         {

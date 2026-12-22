@@ -47,11 +47,11 @@ public sealed partial class MetadataEditorViewModel
 		PInvokeAttributes.CallConvThiscall, PInvokeAttributes.CallConvFastcall,
 	};
 
-	private static readonly IReadOnlyList<string> MarshalNativeTypeItemsList = Enum.GetNames<NativeType>()
+	internal static readonly IReadOnlyList<string> MarshalNativeTypeItemsList = Enum.GetNames<NativeType>()
 		.Where(n => n is not (nameof(NativeType.End) or nameof(NativeType.Max) or nameof(NativeType.NotInitialized)))
 		.ToArray();
-	private static readonly IReadOnlyList<string> MarshalVariantTypeItemsList = Enum.GetNames<VariantType>();
-	private static readonly IReadOnlyList<string> MarshalElementTypeItemsList = new[] { nameof(NativeType.NotInitialized) }
+	internal static readonly IReadOnlyList<string> MarshalVariantTypeItemsList = Enum.GetNames<VariantType>();
+	internal static readonly IReadOnlyList<string> MarshalElementTypeItemsList = new[] { nameof(NativeType.NotInitialized) }
 		.Concat(Enum.GetNames<NativeType>().Where(n => n is not (nameof(NativeType.End) or nameof(NativeType.Max) or nameof(NativeType.NotInitialized) or nameof(NativeType.RawBlob))))
 		.ToArray();
 
@@ -90,6 +90,8 @@ public sealed partial class MetadataEditorViewModel
 	private MetadataResourceKind? _pendingResourceKind;
 
 	public ObservableCollection<CustomAttributeRowViewModel> CustomAttributes { get; } = new();
+	/// <summary>Set by the dialog view to open the constructor picker for a custom attribute row.</summary>
+	public Func<CustomAttributeRowViewModel, Task>? PickConstructorHandler { get; set; }
 	public ObservableCollection<DeclSecurityRowViewModel> DeclSecurities { get; } = new();
 	public ObservableCollection<InterfaceRowViewModel> Interfaces { get; } = new();
 	public ObservableCollection<MethodSelectionRowViewModel> PropertyAdditionalGetters { get; } = new();
@@ -555,36 +557,40 @@ public sealed partial class MetadataEditorViewModel
 	// Factories
 	// ---------------------------------------------------------------------
 
-	public static MetadataEditorViewModel ForEditModule(LoadedAssembly assembly)
+	public static MetadataEditorViewModel ForEditModule(LoadedAssembly assembly, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.EditModule);
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForCreateResource(LoadedAssembly assembly, MetadataResourceKind kind = MetadataResourceKind.Embedded)
+	public static MetadataEditorViewModel ForCreateResource(LoadedAssembly assembly, MetadataResourceKind kind = MetadataResourceKind.Embedded, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.CreateResource) { _pendingResourceKind = kind };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForCreateAssemblyLinkedResource(LoadedAssembly assembly) =>
-		ForCreateResource(assembly, MetadataResourceKind.AssemblyLinked);
+	public static MetadataEditorViewModel ForCreateAssemblyLinkedResource(LoadedAssembly assembly, ModuleDef? module = null) =>
+		ForCreateResource(assembly, MetadataResourceKind.AssemblyLinked, module);
 
-	public static MetadataEditorViewModel ForCreateFileLinkedResource(LoadedAssembly assembly) =>
-		ForCreateResource(assembly, MetadataResourceKind.Linked);
+	public static MetadataEditorViewModel ForCreateFileLinkedResource(LoadedAssembly assembly, ModuleDef? module = null) =>
+		ForCreateResource(assembly, MetadataResourceKind.Linked, module);
 
-	public static MetadataEditorViewModel ForEditResource(LoadedAssembly assembly, string resourceName)
+	public static MetadataEditorViewModel ForEditResource(LoadedAssembly assembly, string resourceName, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.EditResource) { ResourceOriginalName = resourceName };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
 
-	public static MetadataEditorViewModel ForEditNamespace(LoadedAssembly assembly, string ns)
+	public static MetadataEditorViewModel ForEditNamespace(LoadedAssembly assembly, string ns, ModuleDef? module = null)
 	{
 		var vm = new MetadataEditorViewModel(assembly, MetadataDialogMode.EditNamespace) { NamespaceOriginalName = ns };
+		vm.TargetModule = module;
 		vm.Restore();
 		return vm;
 	}
@@ -705,6 +711,13 @@ public sealed partial class MetadataEditorViewModel
 		}
 	}
 
+	/// <summary>Runs live validation immediately (used after row-internal collection edits).</summary>
+	public void RevalidateNow()
+	{
+		_validationError = null;
+		Revalidate();
+	}
+
 	private void Revalidate()
 	{
 		if (_suppressValidation || _validating)
@@ -743,10 +756,61 @@ public sealed partial class MetadataEditorViewModel
 	public void AddCustomAttribute()
 	{
 		var row = new CustomAttributeRowViewModel { ConstructorType = "System.ObsoleteAttribute" };
+		WireCustomAttributeRow(row);
 		CustomAttributes.Add(row);
 	}
 
+	private void WireCustomAttributeRow(CustomAttributeRowViewModel row)
+	{
+		row.PickConstructorCommand = new AsyncRelayCommand(async () =>
+		{
+			if (PickConstructorHandler is not null)
+				await PickConstructorHandler(row);
+		});
+	}
+
 	public void RemoveCustomAttribute(CustomAttributeRowViewModel row) => CustomAttributes.Remove(row);
+
+	/// <summary>
+	/// Picks a constructor signature for a custom attribute row and auto-populates typed
+	/// argument rows from the signature (preserving existing values positionally).
+	/// </summary>
+	public void ApplyCustomAttributeConstructor(CustomAttributeRowViewModel row, string typeFullName, IReadOnlyList<string> parameterTypes)
+	{
+		if (row is null)
+			return;
+		row.ConstructorType = typeFullName ?? "";
+		row.ConstructorParameterTypes.Clear();
+		if (parameterTypes is not null)
+			row.ConstructorParameterTypes.AddRange(parameterTypes);
+		var existing = row.ConstructorArguments.Select(a => (a.Type, a.Value)).ToList();
+		row.ConstructorArguments.Clear();
+		var count = parameterTypes?.Count ?? 0;
+		for (var i = 0; i < count; i++)
+		{
+			var ptype = parameterTypes![i];
+			var arg = new CustomAttributeArgumentRowViewModel { Type = ptype };
+			arg.Value = i < existing.Count ? existing[i].Value : DefaultCustomAttributeValue(ptype);
+			row.ConstructorArguments.Add(arg);
+		}
+		row.RefreshDisplayText();
+		Revalidate();
+	}
+
+	private static string DefaultCustomAttributeValue(string type)
+	{
+		var t = (type ?? "").Trim();
+		if (t is "bool" or "System.Boolean") return "false";
+		if (t is "char" or "System.Char") return "0";
+		if (t is "string" or "System.String") return "";
+		if (t is "sbyte" or "System.SByte" or "byte" or "System.Byte" or "short" or "System.Int16" or "ushort" or "System.UInt16" or
+			"int" or "System.Int32" or "uint" or "System.UInt32" or "long" or "System.Int64" or "ulong" or "System.UInt64" or
+			"float" or "System.Single" or "double" or "System.Double")
+			return "0";
+		if (t.EndsWith("[]", StringComparison.Ordinal)) return "[]";
+		if (t.Contains("System.Type", StringComparison.Ordinal)) return "System.Object";
+		return "0";
+	}
 	public void AddCustomAttributeArgument(CustomAttributeRowViewModel row) { row.AddArgument(); row.RefreshDisplayText(); }
 	public void RemoveCustomAttributeArgument(CustomAttributeRowViewModel row, CustomAttributeArgumentRowViewModel arg) { row.RemoveArgument(arg); row.RefreshDisplayText(); }
 	public void AddCustomAttributeNamedArgument(CustomAttributeRowViewModel row) { row.AddNamedArgument(); row.RefreshDisplayText(); }
@@ -773,7 +837,12 @@ public sealed partial class MetadataEditorViewModel
 
 	public void AddInterface() => Interfaces.Add(new InterfaceRowViewModel { TypeName = "System.IDisposable" });
 	public void RemoveInterface(InterfaceRowViewModel row) => Interfaces.Remove(row);
-	public void AddInterfaceCustomAttribute(InterfaceRowViewModel row) => row.AddCustomAttribute();
+	public void AddInterfaceCustomAttribute(InterfaceRowViewModel row)
+	{
+		row.AddCustomAttribute();
+		if (row.CustomAttributes.Count > 0)
+			WireCustomAttributeRow(row.CustomAttributes[^1]);
+	}
 	public void RemoveInterfaceCustomAttribute(InterfaceRowViewModel row, CustomAttributeRowViewModel ca) => row.CustomAttributes.Remove(ca);
 
 	public void AddPropertyAdditionalGetter() => PropertyAdditionalGetters.Add(NewMethodSelectionRow());
@@ -802,7 +871,7 @@ public sealed partial class MetadataEditorViewModel
 
 	private void PopulateEditModule()
 	{
-		var module = Assembly.Module;
+		var module = ActiveModule;
 		ModuleName = module.Name?.String ?? "";
 		ModuleKindIndex = Math.Max(0, Array.IndexOf(ModuleKindValues, module.Kind));
 		ModuleMachineIndex = Math.Max(0, Array.IndexOf(ModuleMachineValues, module.Machine));
@@ -870,7 +939,7 @@ public sealed partial class MetadataEditorViewModel
 
 	private void PopulateCreateResource()
 	{
-		var module = Assembly.Module;
+		var module = ActiveModule;
 		var kind = _pendingResourceKind ?? MetadataResourceKind.Embedded;
 		ResourceKindIndex = kind switch
 		{
@@ -909,7 +978,7 @@ public sealed partial class MetadataEditorViewModel
 
 	private void PopulateEditResource()
 	{
-		var resource = Assembly.Module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, ResourceOriginalName, StringComparison.Ordinal))
+		var resource = ActiveModule.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, ResourceOriginalName, StringComparison.Ordinal))
 			?? throw new InvalidOperationException($"Resource '{ResourceOriginalName}' was not found.");
 		ResourceOriginalName = resource.Name?.String ?? "";
 		ResourceName = ResourceOriginalName;
@@ -1083,7 +1152,7 @@ public sealed partial class MetadataEditorViewModel
 			}
 			case MetadataDialogMode.EditAssembly:
 			{
-				var asm = Assembly.Module.Assembly;
+				var asm = ActiveModule.Assembly;
 				if (asm is not null)
 				{
 					LoadCustomAttributeRows(asm.CustomAttributes, CustomAttributes);
@@ -1092,14 +1161,14 @@ public sealed partial class MetadataEditorViewModel
 				break;
 			}
 			case MetadataDialogMode.EditModule:
-				LoadCustomAttributeRows(Assembly.Module.CustomAttributes, CustomAttributes);
+				LoadCustomAttributeRows(ActiveModule.CustomAttributes, CustomAttributes);
 				break;
 			case MetadataDialogMode.CreateResource:
 			case MetadataDialogMode.EditResource:
 			{
 				var resource = ResourceOriginalName is null
 					? null
-					: Assembly.Module.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, ResourceOriginalName, StringComparison.Ordinal));
+					: ActiveModule.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, ResourceOriginalName, StringComparison.Ordinal));
 				if (resource is not null)
 					LoadCustomAttributeRows(resource.CustomAttributes, CustomAttributes);
 				break;
@@ -1122,7 +1191,7 @@ public sealed partial class MetadataEditorViewModel
 		BodyChoices.Clear();
 		DeclarationChoices.Add(new MethodChoice(null, "<None>"));
 		BodyChoices.Add(new MethodChoice(null, "(this method)"));
-		var module = Assembly.Module;
+		var module = ActiveModule;
 		var all = new List<MethodChoice>();
 		foreach (var m in module.GetTypes().SelectMany(t => t.Methods).OrderBy(m => m.MDToken.Raw))
 		{
@@ -1299,6 +1368,7 @@ public sealed partial class MetadataEditorViewModel
 		{
 			var ca = list[i];
 			var row = new CustomAttributeRowViewModel();
+			WireCustomAttributeRow(row);
 			row.LoadUnchangedValues(() =>
 			{
 				var ctorType = GetAttributeConstructorTypeName(ca);
@@ -1549,7 +1619,7 @@ public sealed partial class MetadataEditorViewModel
 			throw new MetadataValidationException("Module name cannot be empty.");
 		if (ModuleKindValues.Length == 0 || ModuleMachineValues.Length == 0)
 			throw new MetadataValidationException("Missing module kind/machine lists.");
-		var module = Assembly.Module;
+		var module = ActiveModule;
 		var mvid = ParseNullableGuid(ModuleMvidText, "Mvid");
 		var encId = ParseNullableGuid(ModuleEncIdText, "EncId");
 		var encBaseId = ParseNullableGuid(ModuleEncBaseIdText, "EncBaseId");
@@ -1828,7 +1898,7 @@ public sealed partial class MetadataEditorViewModel
 			else
 			{
 				var ns = Namespace ?? source.Namespace?.String ?? "";
-				var existing = Assembly.Module.Types.FirstOrDefault(t => t.DeclaringType is null &&
+				var existing = ActiveModule.Types.FirstOrDefault(t => t.DeclaringType is null &&
 					string.Equals(t.Namespace?.String ?? "", ns, StringComparison.Ordinal) &&
 					string.Equals(t.Name?.String, name, StringComparison.Ordinal));
 				if (existing is not null)
@@ -1897,7 +1967,7 @@ public sealed partial class MetadataEditorViewModel
 		MethodDef? ownerMethod = null;
 		if (IsMethodSection)
 		{
-			var temp = new MethodDefUser("TempMethod", MethodSig.CreateInstance(Assembly.Module.CorLibTypes.Void));
+			var temp = new MethodDefUser("TempMethod", MethodSig.CreateInstance(ActiveModule.CorLibTypes.Void));
 			for (var i = 0; i < GenericParameters.Count; i++)
 			{
 				var gp = GenericParameters[i];
@@ -1905,7 +1975,7 @@ public sealed partial class MetadataEditorViewModel
 			}
 			ownerMethod = temp;
 		}
-		return (new TypeNameParserContext(Assembly.Module, ownerType, ownerMethod), ownerMethod, ownerType);
+		return (new TypeNameParserContext(ActiveModule, ownerType, ownerMethod), ownerMethod, ownerType);
 	}
 
 	private string? ValidateTypeSection()
@@ -1987,7 +2057,7 @@ public sealed partial class MetadataEditorViewModel
 				if (_isNestedType && existingType.DeclaringType is not null &&
 					existingType.DeclaringType.NestedTypes.Any(t => !ReferenceEquals(t, existingType) && string.Equals(t.Name?.String, name, StringComparison.Ordinal)))
 					return $"Nested type '{name}' already exists in '{existingType.DeclaringType.FullName}'.";
-				if (!_isNestedType && Assembly.Module.Types.Any(t => t.DeclaringType is null && !ReferenceEquals(t, existingType) &&
+				if (!_isNestedType && ActiveModule.Types.Any(t => t.DeclaringType is null && !ReferenceEquals(t, existingType) &&
 					string.Equals(t.Namespace?.String ?? "", (Namespace ?? "").Trim(), StringComparison.Ordinal) &&
 					string.Equals(t.Name?.String, name, StringComparison.Ordinal)))
 					return $"Type '{fullName}' already exists in this module.";
@@ -2003,7 +2073,7 @@ public sealed partial class MetadataEditorViewModel
 				if (parent is not null && parent.NestedTypes.Any(t => string.Equals(t.Name?.String, name, StringComparison.Ordinal)))
 					return $"Nested type '{name}' already exists in '{parent.FullName}'.";
 			}
-			else if (Assembly.Module.Types.Any(t => t.DeclaringType is null &&
+			else if (ActiveModule.Types.Any(t => t.DeclaringType is null &&
 				string.Equals(t.Namespace?.String ?? "", ns, StringComparison.Ordinal) &&
 				string.Equals(t.Name?.String, name, StringComparison.Ordinal)))
 				return $"Type '{fullName}' already exists in this module.";
@@ -2022,10 +2092,23 @@ public sealed partial class MetadataEditorViewModel
 				return idErr;
 			if (!seen.Add(name))
 				return $"Duplicate generic parameter name '{name}'.";
+			if (!string.IsNullOrWhiteSpace(row.KindText))
+			{
+				try { ctx.ParseTypeDefOrRef(row.KindText.Trim()); }
+				catch (TypeNameParseException ex) { return $"Kind on '{name}': {ex.Message}"; }
+			}
 			foreach (var c in SplitTopLevelComma(row.ConstraintsText))
 			{
 				try { ctx.ParseTypeDefOrRef(c); }
 				catch (TypeNameParseException ex) { return $"Constraint '{c}' on '{name}': {ex.Message}"; }
+			}
+			foreach (var ca in row.CustomAttributes)
+			{
+				if (ca.IsUnchanged)
+					continue;
+				var err = ValidateCustomAttributeRow(ca, tempType, tempMethod);
+				if (err is not null)
+					return err;
 			}
 		}
 		return null;
@@ -2068,7 +2151,7 @@ public sealed partial class MetadataEditorViewModel
 		var opts = row.BuildOptions();
 		opts.IsUnchanged = false;
 		opts.ExistingIndex = null;
-		return MetadataEditor.ValidateCustomAttributeOptions(Assembly.Module, ownerType, ownerMethod, opts);
+		return MetadataEditor.ValidateCustomAttributeOptions(ActiveModule, ownerType, ownerMethod, opts);
 	}
 
 	private string? ValidateDeclSecurityRow(DeclSecurityRowViewModel row, TypeDef? ownerType, MethodDef? ownerMethod)
@@ -2076,7 +2159,7 @@ public sealed partial class MetadataEditorViewModel
 		var opts = row.BuildOptions();
 		opts.IsUnchanged = false;
 		opts.ExistingIndex = null;
-		return MetadataEditor.ValidateDeclSecurityOptions(Assembly.Module, ownerType, ownerMethod, opts);
+		return MetadataEditor.ValidateDeclSecurityOptions(ActiveModule, ownerType, ownerMethod, opts);
 	}
 
 	private string? ValidateMethodSection()
@@ -2106,6 +2189,31 @@ public sealed partial class MetadataEditorViewModel
 			TypeSig? sig;
 			try { sig = ctx.ParseTypeSig(row.Type.Trim(), allowVoid: false); }
 			catch (TypeNameParseException ex) { return $"Parameter '{row.Name}' type: {ex.Message}"; }
+			if (!string.IsNullOrWhiteSpace(row.SequenceText) &&
+				!ushort.TryParse(row.SequenceText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+				return $"Parameter '{row.Name}' sequence must be an unsigned 16-bit integer.";
+			if (row.HasFieldMarshal)
+			{
+				try
+				{
+					var marshalOptions = row.Marshal.BuildOptions();
+					var mErr = MetadataEditor.ValidateMarshalTypeOptions(ActiveModule, ctxInfo.OwnerType, ctxInfo.OwnerMethod, marshalOptions);
+					if (mErr is not null)
+						return $"Parameter '{row.Name}' marshal type: {mErr}";
+				}
+				catch (MetadataValidationException ex)
+				{
+					return $"Parameter '{row.Name}' marshal type: {ex.Message}";
+				}
+			}
+			foreach (var ca in row.CustomAttributes)
+			{
+				if (ca.IsUnchanged)
+					continue;
+				var caErr = ValidateCustomAttributeRow(ca, ctxInfo.OwnerType, ctxInfo.OwnerMethod);
+				if (caErr is not null)
+					return $"Parameter '{row.Name}': {caErr}";
+			}
 			if (row.HasDefault)
 			{
 				if (!ConstantValueParser.TryParse(row.DefaultValue, "Auto", sig, out _, out _, out var err))
@@ -2173,7 +2281,7 @@ public sealed partial class MetadataEditorViewModel
 				if (text.Length > 0 && !uint.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
 					return $"{label} must be an unsigned 32-bit integer.";
 			}
-			var marshalErr = MetadataEditor.ValidateMarshalTypeOptions(Assembly.Module, ctxInfo.OwnerType, null, BuildMarshalTypeOptions());
+			var marshalErr = MetadataEditor.ValidateMarshalTypeOptions(ActiveModule, ctxInfo.OwnerType, null, BuildMarshalTypeOptions());
 			if (marshalErr is not null)
 				return marshalErr;
 		}
@@ -2303,7 +2411,7 @@ public sealed partial class MetadataEditorViewModel
 		var name = (ResourceName ?? "").Trim();
 		if (name.Length == 0)
 			return "Resource name cannot be empty.";
-		var otherExists = Assembly.Module.Resources.Any(r =>
+		var otherExists = ActiveModule.Resources.Any(r =>
 			!string.Equals(r.Name?.String, ResourceOriginalName, StringComparison.Ordinal) &&
 			string.Equals(r.Name?.String, name, StringComparison.Ordinal));
 		if (otherExists)

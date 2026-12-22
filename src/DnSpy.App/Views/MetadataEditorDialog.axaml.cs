@@ -1,7 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Interactivity;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
+using dnlib.DotNet;
 
 namespace DnSpy.App.Views;
 
@@ -28,6 +31,12 @@ public partial class MetadataEditorDialog : Window
 		_assembly = assembly;
 		ViewModel = viewModel;
 		DataContext = viewModel;
+		viewModel.PickConstructorHandler = async row =>
+		{
+			var choice = await PickConstructorAsync(row);
+			if (choice is not null)
+				await ApplyConstructorChoiceAsync(row, choice);
+		};
 		ApplyLayoutForMode(viewModel);
 		Title = $"{viewModel.Title} — {assembly.DisplayName}";
 		Opened += (_, _) =>
@@ -119,6 +128,279 @@ public partial class MetadataEditorDialog : Window
 	{
 		if (ViewModel is not null && sender is Control { DataContext: ParameterRowViewModel row })
 			ViewModel.RemoveParameter(row);
+	}
+
+	private void AddParameterAttribute_Click(object? sender, RoutedEventArgs e)
+	{
+		var row = (sender as Control)?.DataContext as ParameterRowViewModel ?? FindParent<ParameterRowViewModel>(sender);
+		if (row is not null)
+			row.CustomAttributes.Add(new CustomAttributeRowViewModel { ConstructorType = "System.ObsoleteAttribute" });
+		ViewModel?.RevalidateNow();
+	}
+
+	private void RemoveParameterAttribute_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeRowViewModel ca } && FindParent<ParameterRowViewModel>(sender) is { } row)
+			row.CustomAttributes.Remove(ca);
+		ViewModel?.RevalidateNow();
+	}
+
+	private void AddParameterAttributeArgument_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeRowViewModel ca })
+		{
+			ca.AddArgument();
+			ca.RefreshDisplayText();
+			ViewModel?.RevalidateNow();
+		}
+	}
+
+	private void RemoveParameterAttributeArgument_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeArgumentRowViewModel arg } && arg.Owner is CustomAttributeRowViewModel ca)
+		{
+			ca.RemoveArgument(arg);
+			ca.RefreshDisplayText();
+			ViewModel?.RevalidateNow();
+		}
+	}
+
+	private void AddGenericParamAttribute_Click(object? sender, RoutedEventArgs e)
+	{
+		var row = (sender as Control)?.DataContext as GenericParamRowViewModel ?? FindParent<GenericParamRowViewModel>(sender);
+		if (row is not null)
+			row.CustomAttributes.Add(new CustomAttributeRowViewModel { ConstructorType = "System.ObsoleteAttribute" });
+		ViewModel?.RevalidateNow();
+	}
+
+	private void RemoveGenericParamAttribute_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeRowViewModel ca } && FindParent<GenericParamRowViewModel>(sender) is { } row)
+			row.CustomAttributes.Remove(ca);
+		ViewModel?.RevalidateNow();
+	}
+
+	private void AddGenericParamAttributeArgument_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeRowViewModel ca })
+		{
+			ca.AddArgument();
+			ca.RefreshDisplayText();
+			ViewModel?.RevalidateNow();
+		}
+	}
+
+	private void RemoveGenericParamAttributeArgument_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is Control { DataContext: CustomAttributeArgumentRowViewModel arg } && arg.Owner is CustomAttributeRowViewModel ca)
+		{
+			ca.RemoveArgument(arg);
+			ca.RefreshDisplayText();
+			ViewModel?.RevalidateNow();
+		}
+	}
+
+	private async void PickEnumValue_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null || _assembly is null || sender is not Control { DataContext: CustomAttributeArgumentRowViewModel arg })
+			return;
+		var typeName = (arg.Type ?? "").Trim();
+		if (typeName.Length == 0)
+			return;
+		var td = FindEnumType(typeName);
+		if (td is null || !td.IsEnum)
+		{
+			ViewModel.SetError($"Type '{typeName}' is not an enum.");
+			return;
+		}
+		var entries = new List<(string Name, string Display)>();
+		foreach (var f in td.Fields.Where(f => f.IsLiteral))
+			entries.Add((f.Name?.String ?? "", $"{f.Name} = {ConstantValueParser.FormatConstant(f.Constant?.Value)}"));
+		if (entries.Count == 0)
+		{
+			ViewModel.SetError($"Enum '{typeName}' has no members.");
+			return;
+		}
+		var list = new ListBox
+		{
+			ItemsSource = entries.Select(e => e.Display).ToList(),
+			Height = 220,
+			Margin = new Thickness(8),
+		};
+		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
+		buttons.Children.Add(cancel);
+		buttons.Children.Add(ok);
+		var stack = new StackPanel();
+		stack.Children.Add(list);
+		stack.Children.Add(buttons);
+		var win = new Window
+		{
+			Title = "Pick Enum Value",
+			Width = 340,
+			SizeToContent = SizeToContent.Height,
+			CanResize = false,
+			WindowStartupLocation = WindowStartupLocation.CenterOwner,
+			Content = stack,
+		};
+		ok.Click += (_, _) => win.Close(true);
+		cancel.Click += (_, _) => win.Close(false);
+		list.DoubleTapped += (_, _) => win.Close(true);
+		var accepted = await win.ShowDialog<bool?>(this);
+		if (accepted != true)
+			return;
+		var idx = list.SelectedIndex;
+		if (idx >= 0 && idx < entries.Count)
+		{
+			arg.Value = entries[idx].Name;
+			ViewModel.RevalidateNow();
+		}
+	}
+
+	private TypeDef? FindEnumType(string typeName)
+	{
+		if (_assembly is null)
+			return null;
+		TypeDef? Find(ModuleDef module)
+		{
+			var normalized = typeName.Trim();
+			return module.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, normalized, StringComparison.Ordinal))
+				?? module.GetTypes().FirstOrDefault(t => string.Equals(t.Name?.String, normalized, StringComparison.Ordinal));
+		}
+		var found = Find(ViewModel?.ActiveModule ?? _assembly.Module);
+		if (found is not null)
+			return found;
+		foreach (var loadedModule in _assembly.Modules)
+		{
+			found = Find(loadedModule);
+			if (found is not null)
+				return found;
+		}
+		if (_main is not null)
+		{
+			foreach (var asm in _main.Workspace.Assemblies)
+			{
+				foreach (var loadedModule in asm.Modules)
+				{
+					found = Find(loadedModule);
+					if (found is not null)
+						return found;
+				}
+			}
+		}
+		return null;
+	}
+
+	private async void PickCustomAttributeConstructor_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel is null || sender is not Control { DataContext: CustomAttributeRowViewModel row })
+			return;
+		var choice = await PickConstructorAsync(row);
+		if (choice is not null)
+			await ApplyConstructorChoiceAsync(row, choice);
+	}
+
+	private sealed record ConstructorChoice(string TypeFullName, string[] ParameterTypes, string Display)
+	{
+		public override string ToString() => Display;
+	}
+
+	private async Task<ConstructorChoice?> PickConstructorAsync(CustomAttributeRowViewModel row)
+	{
+		// Reuse the TypePickerDialog to choose the attribute type first, then choose one of its
+		// public instance constructors. Loaded workspace assemblies are searched.
+		var assembly = _assembly;
+		if (assembly is null)
+			return null;
+		var module = ViewModel?.ActiveModule ?? assembly.Module;
+		var current = (row.ConstructorType ?? "").Trim();
+		if (_main is not null)
+		{
+			var picker = new TypePickerDialog(module, current);
+			var pickedType = await picker.ShowDialog<string?>(this);
+			if (string.IsNullOrWhiteSpace(pickedType))
+				return null;
+			current = pickedType!.Trim();
+		}
+		var choices = FindConstructorChoices(module, current);
+		if (choices.Count == 0)
+			return null;
+		if (choices.Count == 1)
+			return choices[0];
+		// Prefer a constructor matching the current row argument count if possible.
+		var match = choices.FirstOrDefault(c => c.ParameterTypes.Length == row.ConstructorArguments.Count) ?? choices[0];
+		return match;
+	}
+
+	private List<ConstructorChoice> FindConstructorChoices(ModuleDef module, string typeName)
+	{
+		var list = new List<ConstructorChoice>();
+		var ctx = new TypeNameParserContext(module);
+		TypeDef? attrType = null;
+		try
+		{
+			attrType = module.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal));
+			if (attrType is null && _assembly is not null)
+			{
+				foreach (var loadedModule in _assembly.Modules)
+				{
+					attrType = loadedModule.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal));
+					if (attrType is not null)
+						break;
+				}
+			}
+			if (attrType is null && _main is not null)
+			{
+				foreach (var asm in _main.Workspace.Assemblies)
+				{
+					foreach (var loadedModule in asm.Modules)
+					{
+						attrType = loadedModule.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal));
+						if (attrType is not null)
+							break;
+					}
+					if (attrType is not null)
+						break;
+				}
+			}
+		}
+		catch { }
+		if (attrType is not null)
+		{
+			foreach (var m in attrType.Methods.Where(m => m.Name == ".ctor" && m.MethodSig is not null))
+			{
+				var ps = m.MethodSig!.Params.Select(p => TypeNameFormatter.FormatEditable(p)).ToArray();
+				list.Add(new ConstructorChoice(TypeNameFormatter.FormatTypeDefOrRef(attrType), ps,
+					$"{TypeNameFormatter.FormatTypeDefOrRef(attrType)}({string.Join(", ", ps)})"));
+			}
+			return list;
+		}
+		// Fall back to a single choice with no known parameter signature.
+		if (!string.IsNullOrWhiteSpace(typeName))
+			list.Add(new ConstructorChoice(typeName, Array.Empty<string>(), typeName + "()"));
+		return list;
+	}
+
+	private async Task ApplyConstructorChoiceAsync(CustomAttributeRowViewModel row, ConstructorChoice choice)
+	{
+		ViewModel?.ApplyCustomAttributeConstructor(row, choice.TypeFullName, choice.ParameterTypes);
+		await Task.CompletedTask;
+	}
+
+	private static string DefaultAttributeValue(string type)
+	{
+		var t = (type ?? "").Trim();
+		if (t is "bool" or "System.Boolean") return "false";
+		if (t is "char" or "System.Char") return "0";
+		if (t is "string" or "System.String") return "";
+		if (t is "sbyte" or "System.SByte" or "byte" or "System.Byte" or "short" or "System.Int16" or "ushort" or "System.UInt16" or
+			"int" or "System.Int32" or "uint" or "System.UInt32" or "long" or "System.Int64" or "ulong" or "System.UInt64" or
+			"float" or "System.Single" or "double" or "System.Double")
+			return "0";
+		if (t.EndsWith("[]", StringComparison.Ordinal)) return "[]";
+		if (t.Contains("System.Type", StringComparison.Ordinal)) return "System.Object";
+		return "0";
 	}
 
 	private void AddGenericParam_Click(object? sender, RoutedEventArgs e) => ViewModel?.AddGenericParam();

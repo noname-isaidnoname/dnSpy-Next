@@ -894,6 +894,11 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	private IlExceptionHandlerRowViewModel? _selectedExceptionHandler;
 	private string _maxStackText = "";
 	private string _maxStackError = "";
+	private string _headerSizeText = "";
+	private string _localVarSigTokText = "";
+	private string _nativeRvaText = "";
+	private string _headerFieldError = "";
+	private string _lastCopiedText = "";
 	private string _loadError = "";
 	private string _applyError = "";
 	private string _statusText = "";
@@ -924,6 +929,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			_body = CreateEmptyModel(assembly, methodToken, ex.Message);
 		}
 		_maxStackText = _body.MaxStack.ToString(CultureInfo.InvariantCulture);
+		SyncHeaderFieldsFromModel();
 
 		AddInstructionCommand = new RelayCommand(AddInstruction, () => IsEditable);
 		AddInstructionBeforeCommand = new RelayCommand(AddInstructionBefore, () => IsEditable);
@@ -945,6 +951,11 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		UndoCommand = new RelayCommand(Undo, () => CanUndo);
 		RedoCommand = new RelayCommand(Redo, () => CanRedo);
 		ResetCommand = new RelayCommand(Reset);
+		SimplifyAllCommand = new RelayCommand(SimplifyAll, () => IsEditable && _body.Instructions.Count > 0);
+		OptimizeAllCommand = new RelayCommand(OptimizeAll, () => IsEditable && _body.Instructions.Count > 0);
+		CopyMetadataTokensCommand = new RelayCommand(() => _ = CopyMetadataTokensAsync(), () => SelectedInstruction is not null && SelectedInstruction.IsTokenOperand);
+		CopyRvasCommand = new RelayCommand(() => _ = CopyRvasAsync(), () => SelectedInstruction is not null || _body.Instructions.Count > 0);
+		CopyFileOffsetsCommand = new RelayCommand(() => _ = CopyFileOffsetsAsync(), () => SelectedInstruction is not null || _body.Instructions.Count > 0);
 
 		RebuildRows();
 		RecomputeValidation(updateInstructionText: true);
@@ -969,11 +980,123 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		_ => "None",
 	};
 	public string CodeTypeText => _body.CodeTypeText;
+	/// <summary>Computed from the loaded image; read-only. Header size/body edits are applied by the writer.</summary>
 	public string HeaderRvaText => $"0x{_body.HeaderRva:X8}";
 	public string HeaderFileOffsetText => $"0x{_body.HeaderFileOffset:X}";
+	/// <summary>Computed body RVA; read-only.</summary>
 	public string RvaText => $"0x{_body.Rva:X8}";
+	/// <summary>Computed body file offset; read-only.</summary>
 	public string FileOffsetText => $"0x{_body.FileOffset:X}";
-	public string LocalVarSigTokText => $"0x{_body.LocalVarSigTok:X8}";
+	public string LocalVarSigTokText { get => _localVarSigTokText; set => SetHexUInt32Field(value, v => _body.LocalVarSigTok = v, ref _localVarSigTokText, nameof(LocalVarSigTokText)); }
+	public string HeaderSizeText
+	{
+		get => _headerSizeText;
+		set
+		{
+			var text = value ?? "";
+			if (_headerSizeText == text) return;
+			_headerSizeText = text;
+			OnPropertyChanged();
+			if (ushort.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) && v <= 255)
+			{
+				_headerFieldError = "";
+				if (_body.HeaderSize != v) { RecordUndo(); _body.HeaderSize = v; }
+			}
+			else _headerFieldError = "HeaderSize must be an integer between 0 and 255.";
+			RecomputeValidation();
+		}
+	}
+	public string NativeRvaText { get => _nativeRvaText; set => SetHexUInt32Field(value, v => _body.NativeRva = v, ref _nativeRvaText, nameof(NativeRvaText)); }
+	public string HeaderFieldError => _headerFieldError;
+	public bool HasHeaderFieldError => !string.IsNullOrEmpty(_headerFieldError);
+
+	private void SetHexUInt32Field(string? value, Action<uint> apply, ref string field, string propertyName)
+	{
+		var text = value ?? "";
+		if (field == text) return;
+		field = text;
+		OnPropertyChanged(propertyName);
+		if (TryParseHexUInt32(text, out var v))
+		{
+			_headerFieldError = "";
+			RecordUndo();
+			apply(v);
+		}
+		else
+			_headerFieldError = "Value must be a hexadecimal (0x...) or decimal unsigned 32-bit integer.";
+		RecomputeValidation();
+	}
+
+	private static bool TryParseHexUInt32(string? text, out uint value)
+	{
+		var t = (text ?? "").Trim();
+		if (t.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+			return uint.TryParse(t[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value);
+		return uint.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
+	}
+
+	private void SyncHeaderFieldsFromModel()
+	{
+		_headerSizeText = _body.HeaderSize.ToString(CultureInfo.InvariantCulture);
+		_localVarSigTokText = $"0x{_body.LocalVarSigTok:X8}";
+		_nativeRvaText = $"0x{_body.NativeRva:X8}";
+		_headerFieldError = "";
+	}
+
+	public IReadOnlyList<string> BodyKindItems { get; } = new[] { "None", "IL (CIL)", "Native" };
+	public bool IsNativeBody => _body.BodyKind == IlBodyKind.Native;
+	public bool IsCilBody => _body.BodyKind == IlBodyKind.Cil;
+	public bool IsNoneBody => _body.BodyKind == IlBodyKind.None;
+	public bool CanSwitchBodyType => !HasLoadError;
+	public int BodyKindIndex
+	{
+		get => (int)_body.BodyKind;
+		set
+		{
+			var idx = Math.Clamp(value, 0, 2);
+			if ((int)_body.BodyKind == idx)
+				return;
+			RecordUndo();
+			_body.BodyKind = (IlBodyKind)idx;
+			if (idx == 1 && _body.Instructions.Count == 0)
+			{
+				// Create a minimal valid CIL body for body-less methods.
+				var retType = (_body.ReturnTypeText ?? "").Trim();
+				if (retType is not ("void" or "System.Void"))
+				{
+					if (retType is "bool" or "System.Boolean" or "char" or "System.Char" or "sbyte" or "System.SByte" or
+						"byte" or "System.Byte" or "short" or "System.Int16" or "ushort" or "System.UInt16" or
+						"int" or "System.Int32" or "uint" or "System.UInt32" or "long" or "System.Int64" or
+						"ulong" or "System.UInt64" or "float" or "System.Single" or "double" or "System.Double")
+						_body.AddInstruction(OpCodes.Ldc_I4_0);
+					else
+						_body.AddInstruction(OpCodes.Ldnull);
+				}
+				_body.AddInstruction(OpCodes.Ret);
+				_body.Renumber();
+			}
+			if (_body.BodyKind == IlBodyKind.Native && _body.NativeRva == 0)
+				_body.NativeRva = 0;
+			SyncHeaderFieldsFromModel();
+			OnPropertyChanged(nameof(BodyKindIndex));
+			OnPropertyChanged(nameof(BodyKindText));
+			OnPropertyChanged(nameof(IsEditable));
+			OnPropertyChanged(nameof(IsNativeBody));
+			OnPropertyChanged(nameof(IsCilBody));
+			OnPropertyChanged(nameof(IsNoneBody));
+			OnPropertyChanged(nameof(HasNotEditableMessage));
+			OnPropertyChanged(nameof(NotEditableReason));
+			OnPropertyChanged(nameof(CanApply));
+			OnPropertyChanged(nameof(HeaderSizeText));
+			OnPropertyChanged(nameof(LocalVarSigTokText));
+			OnPropertyChanged(nameof(HeaderRvaText));
+			OnPropertyChanged(nameof(RvaText));
+			OnPropertyChanged(nameof(FileOffsetText));
+			OnPropertyChanged(nameof(NativeRvaText));
+			RebuildRows();
+			RecomputeValidation(updateInstructionText: true);
+		}
+	}
 	public string LoadError => _loadError;
 	public bool HasLoadError => !string.IsNullOrEmpty(_loadError);
 	public string ApplyError { get => _applyError; private set { if (SetProperty(ref _applyError, value ?? "")) OnPropertyChanged(nameof(HasApplyError)); } }
@@ -1011,6 +1134,9 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			if (SetProperty(ref _selectedInstruction, value))
 			{
 				OnPropertyChanged(nameof(SelectedInstructionText));
+				OnPropertyChanged(nameof(SelectedMemberRef));
+				OnPropertyChanged(nameof(SelectedMethodSpec));
+				OnPropertyChanged(nameof(CanEditSelectedSignature));
 				RaiseCommands();
 			}
 		}
@@ -1137,7 +1263,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 
 	public bool HasErrors { get; private set; }
 	public bool IsApplying => _isApplying;
-	public bool CanApply => IsEditable && !HasErrors && !_isApplying && !HasLoadError;
+	public bool CanApply => (IsEditable || (_body.BodyKind == IlBodyKind.None && _body.BodyKindExplicitlySet)) && !HasErrors && !_isApplying && !HasLoadError;
 	public string ErrorsSummary { get; private set; } = "";
 	public string ValidationSummary
 	{
@@ -1173,10 +1299,55 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	public RelayCommand UndoCommand { get; }
 	public RelayCommand RedoCommand { get; }
 	public RelayCommand ResetCommand { get; }
+	public RelayCommand SimplifyAllCommand { get; }
+	public RelayCommand OptimizeAllCommand { get; }
+	public RelayCommand CopyMetadataTokensCommand { get; }
+	public RelayCommand CopyRvasCommand { get; }
+	public RelayCommand CopyFileOffsetsCommand { get; }
+	public AssemblyWorkspace? Workspace { get; set; }
+	public Func<string, Task>? ClipboardWriter { get; set; }
+	public string LastCopiedText { get => _lastCopiedText; private set { if (SetProperty(ref _lastCopiedText, value ?? "")) OnPropertyChanged(nameof(HasLastCopiedText)); } }
+	public bool HasLastCopiedText => !string.IsNullOrEmpty(_lastCopiedText);
+
+	public MemberRef? SelectedMemberRef
+	{
+		get
+		{
+			if (SelectedInstruction is not { IsTokenOperand: true } row)
+				return null;
+			try { return _assembly.Module.ResolveToken((int)row.Model.MetadataToken) as MemberRef; }
+			catch { return null; }
+		}
+	}
+
+	public MethodSpec? SelectedMethodSpec
+	{
+		get
+		{
+			if (SelectedInstruction is not { IsTokenOperand: true } row)
+				return null;
+			try { return _assembly.Module.ResolveToken((int)row.Model.MetadataToken) as MethodSpec; }
+			catch { return null; }
+		}
+	}
+
+	public bool CanEditSelectedSignature => SelectedMemberRef is not null || SelectedMethodSpec is not null;
+
+	public void ApplySignatureEditResult(IlInstructionRowViewModel row, IlTokenImportResult result)
+	{
+		if (!result.Success)
+		{
+			SetApplyError(result.Error ?? "Signature edit failed.");
+			return;
+		}
+		row.SetToken(result.Token);
+		SetStatusMessage($"Updated signature: {result.Display}");
+	}
 
 	// Pickers (wired by the dialog view, overridable in tests) ----------
 
 	public Func<IlOperandKind, IReadOnlyList<IlTokenCandidate>, uint?, Task<uint?>>? TokenPicker { get; set; }
+	public Func<IlOperandKind, IReadOnlyList<IlTokenCandidate>, uint?, Task<IlTokenCandidate?>>? TokenCandidatePicker { get; set; }
 	public Func<IReadOnlyList<IlUserStringCandidate>, string, Task<string?>>? UserStringPicker { get; set; }
 	public Func<IReadOnlyList<IlInstructionChoice>, IReadOnlyList<int>, Task<IReadOnlyList<int>?>>? SwitchTargetPicker { get; set; }
 
@@ -1280,6 +1451,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 
 	public void RefreshFromModel()
 	{
+		SyncHeaderFieldsFromModel();
 		foreach (var row in Instructions)
 			row.RefreshFromModel(updateOperandText: false, clearErrors: false);
 		foreach (var row in ExceptionHandlers)
@@ -1292,7 +1464,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	{
 		_body.Renumber();
 		var issues = new List<IlValidationIssue>();
-		if (_body.IsEditable)
+		if (_body.IsEditable || _body.BodyKind == IlBodyKind.None)
 		{
 			var core = _editor.Validate(_body);
 			issues.AddRange(core.Issues);
@@ -1304,6 +1476,8 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			}
 			if (!string.IsNullOrEmpty(_maxStackError))
 				issues.Add(new IlValidationIssue(IlIssueSeverity.Error, IlIssueKind.MaxStackTooSmall, _maxStackError));
+			if (!string.IsNullOrEmpty(_headerFieldError))
+				issues.Add(new IlValidationIssue(IlIssueSeverity.Error, IlIssueKind.Syntax, _headerFieldError));
 		}
 		CurrentValidationIssues = issues;
 		ValidationIssues.Clear();
@@ -1360,6 +1534,11 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		RemoveExceptionHandlerCommand?.RaiseCanExecuteChanged();
 		UndoCommand?.RaiseCanExecuteChanged();
 		RedoCommand?.RaiseCanExecuteChanged();
+		SimplifyAllCommand?.RaiseCanExecuteChanged();
+		OptimizeAllCommand?.RaiseCanExecuteChanged();
+		CopyMetadataTokensCommand?.RaiseCanExecuteChanged();
+		CopyRvasCommand?.RaiseCanExecuteChanged();
+		CopyFileOffsetsCommand?.RaiseCanExecuteChanged();
 		OnPropertyChanged(nameof(CanUndo));
 		OnPropertyChanged(nameof(CanRedo));
 	}
@@ -1411,6 +1590,18 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			_body.SourceModule = _assembly.Module;
 			_maxStackText = _body.MaxStack.ToString(CultureInfo.InvariantCulture);
 			_maxStackError = "";
+			SyncHeaderFieldsFromModel();
+			OnPropertyChanged(nameof(BodyKindIndex));
+			OnPropertyChanged(nameof(IsNativeBody));
+			OnPropertyChanged(nameof(IsCilBody));
+			OnPropertyChanged(nameof(IsNoneBody));
+			OnPropertyChanged(nameof(HeaderSizeText));
+			OnPropertyChanged(nameof(LocalVarSigTokText));
+			OnPropertyChanged(nameof(HeaderRvaText));
+			OnPropertyChanged(nameof(RvaText));
+			OnPropertyChanged(nameof(FileOffsetText));
+			OnPropertyChanged(nameof(NativeRvaText));
+			OnPropertyChanged(nameof(CanApply));
 			OnPropertyChanged(nameof(KeepOldMaxStack));
 			OnPropertyChanged(nameof(InitLocals));
 			OnPropertyChanged(nameof(OptimizeMacros));
@@ -1444,6 +1635,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		_redoStack.Clear();
 		_maxStackText = _body.MaxStack.ToString(CultureInfo.InvariantCulture);
 		_maxStackError = "";
+		SyncHeaderFieldsFromModel();
 		ApplyError = "";
 		_statusText = "";
 		OnPropertyChanged(nameof(LoadError));
@@ -1460,7 +1652,14 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		OnPropertyChanged(nameof(MethodSignature));
 		OnPropertyChanged(nameof(DeclaringTypeName));
 		OnPropertyChanged(nameof(BodyKindText));
+		OnPropertyChanged(nameof(BodyKindIndex));
+		OnPropertyChanged(nameof(IsNativeBody));
+		OnPropertyChanged(nameof(IsCilBody));
+		OnPropertyChanged(nameof(IsNoneBody));
+		OnPropertyChanged(nameof(CanSwitchBodyType));
 		OnPropertyChanged(nameof(CodeTypeText));
+		OnPropertyChanged(nameof(HeaderSizeText));
+		OnPropertyChanged(nameof(NativeRvaText));
 		OnPropertyChanged(nameof(HeaderRvaText));
 		OnPropertyChanged(nameof(HeaderFileOffsetText));
 		OnPropertyChanged(nameof(RvaText));
@@ -1808,14 +2007,35 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	internal async Task EditTokenOperandAsync(IlInstructionRowViewModel row)
 	{
 		var kind = row.Model.OperandKind;
-		var candidates = IlMethodEditor.EnumerateTokenCandidates(_assembly, kind);
+		IReadOnlyList<IlTokenCandidate> candidates = Workspace is not null
+			? IlMethodEditor.EnumerateWorkspaceTokenCandidates(Workspace, _assembly, kind)
+			: IlMethodEditor.EnumerateTokenCandidates(_assembly, kind);
+		if (TokenCandidatePicker is not null)
+		{
+			var chosenCandidate = await TokenCandidatePicker(kind, candidates, row.Model.MetadataToken);
+			if (chosenCandidate is null)
+				return;
+			var token = chosenCandidate.Token;
+			if (chosenCandidate.SourceAssembly is { } sourceAssembly && !ReferenceEquals(sourceAssembly, _assembly))
+			{
+				var import = IlMethodEditor.ImportOperandToken(_assembly, kind, sourceAssembly, chosenCandidate.Token);
+				if (!import.Success)
+				{
+					SetStatusMessage(import.Error ?? "Token import failed.");
+					return;
+				}
+				token = import.Token;
+			}
+			row.SetToken(token);
+			return;
+		}
 		uint? chosen;
 		if (TokenPicker is not null)
 			chosen = await TokenPicker(kind, candidates, row.Model.MetadataToken);
 		else
 			chosen = row.Model.MetadataToken /* no picker attached: keep value */;
-		if (chosen is { } token)
-			row.SetToken(token);
+		if (chosen is { } selectedToken)
+			row.SetToken(selectedToken);
 	}
 
 	internal async Task EditUserStringOperandAsync(IlInstructionRowViewModel row)
@@ -1844,6 +2064,69 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		if (result is null)
 			return;
 		row.SetSwitchTargetIndices(result.Where(i => i >= 0 && i < _body.Instructions.Count).ToArray());
+	}
+
+	private void SimplifyAll()
+	{
+		if (!IsEditable || _body.Instructions.Count == 0) return;
+		RecordUndo();
+		_editor.SimplifyAll(_body);
+		RebuildRows(selectInstruction: SelectedInstruction?.Model);
+		RecomputeValidation(updateInstructionText: true);
+	}
+
+	private void OptimizeAll()
+	{
+		if (!IsEditable || _body.Instructions.Count == 0) return;
+		RecordUndo();
+		_editor.OptimizeAll(_body);
+		RebuildRows(selectInstruction: SelectedInstruction?.Model);
+		RecomputeValidation(updateInstructionText: true);
+	}
+
+	public string BuildMetadataTokensText(IEnumerable<int>? instructionIndices = null)
+	{
+		var indices = instructionIndices?.ToList() ?? (SelectedInstruction is { } sel ? new List<int> { sel.Index } : null);
+		var tokens = IlMethodEditor.GetMetadataTokens(_body, indices);
+		return string.Join(Environment.NewLine, tokens.Select(t => $"0x{t:X8}"));
+	}
+
+	public string BuildRvasText(IEnumerable<int>? instructionIndices = null)
+	{
+		var indices = instructionIndices?.ToList() ?? (SelectedInstruction is { } sel ? new List<int> { sel.Index } : null);
+		return string.Join(Environment.NewLine, IlMethodEditor.GetInstructionRvas(_body, indices).Select(r => $"0x{r:X8}"));
+	}
+
+	public string BuildFileOffsetsText(IEnumerable<int>? instructionIndices = null)
+	{
+		var indices = instructionIndices?.ToList() ?? (SelectedInstruction is { } sel ? new List<int> { sel.Index } : null);
+		return string.Join(Environment.NewLine, IlMethodEditor.GetInstructionFileOffsets(_body, indices).Select(o => $"0x{o:X8}"));
+	}
+
+	private async Task CopyTextAsync(string text, string what)
+	{
+		if (string.IsNullOrEmpty(text))
+		{
+			StatusText = $"Nothing to copy ({what}).";
+			return;
+		}
+		LastCopiedText = text;
+		if (ClipboardWriter is not null)
+			await ClipboardWriter(text);
+		StatusText = $"Copied {what}.";
+	}
+
+	public Task CopyMetadataTokensAsync(IEnumerable<int>? indices = null) => CopyTextAsync(BuildMetadataTokensText(indices), "metadata token(s)");
+	public Task CopyRvasAsync(IEnumerable<int>? indices = null) => CopyTextAsync(BuildRvasText(indices), "instruction RVA(s)");
+	public Task CopyFileOffsetsAsync(IEnumerable<int>? indices = null) => CopyTextAsync(BuildFileOffsetsText(indices), "instruction file offset(s)");
+
+	/// <summary>Selects the instruction nearest to a 1-based line offset from a method declaration.</summary>
+	public void SelectInstructionForLineOffset(int lineOffset)
+	{
+		if (_body.Instructions.Count == 0)
+			return;
+		var index = Math.Clamp(lineOffset, 0, _body.Instructions.Count - 1);
+		SelectInstructionIndex(index, switchToInstructionsTab: true);
 	}
 
 	// ---------------------------------------------------------------------
@@ -1944,7 +2227,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		if (_isApplying)
 			return IlEditResult.Fail("An apply operation is already running.");
 		RecomputeValidation(updateInstructionText: false);
-		if (!_body.IsEditable)
+		if (!_body.IsEditable && !(_body.BodyKind == IlBodyKind.None && _body.BodyKindExplicitlySet))
 		{
 			_isApplying = true;
 			OnPropertyChanged(nameof(IsApplying));

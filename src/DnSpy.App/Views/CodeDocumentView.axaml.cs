@@ -2407,8 +2407,40 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
     {
         var main = Main;
         var node = ResolveContextMethodNode();
-        if (main is not null && node is not null && !main.RequestIlInstructions(node))
-            main.StatusMessage = "Select a method with a CIL body in Assembly Explorer to edit its IL instructions.";
+        if (main is not null && node is not null)
+        {
+            var lineOffset = MainWindowViewModel.GetMemberSourceLineOffset(_vm, node.Token, GetContextLine1Based());
+            if (!main.RequestIlInstructions(node, lineOffset))
+                main.StatusMessage = "Select a method with a CIL body in Assembly Explorer to edit its IL instructions.";
+        }
+    }
+
+    private void EditAssemblyAttributesCode_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        if (main?.EditAssemblyAttributesCodeCommand.CanExecute(null) == true)
+            main.EditAssemblyAttributesCodeCommand.Execute(null);
+    }
+
+    private void MergeWithAssembly_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        if (main?.MergeWithAssemblyCommand.CanExecute(null) == true)
+            main.MergeWithAssemblyCommand.Execute(null);
+    }
+
+    private void ConvertNetModuleToAssembly_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        if (main?.ConvertNetModuleToAssemblyCommand.CanExecute(null) == true)
+            main.ConvertNetModuleToAssemblyCommand.Execute(null);
+    }
+
+    private void ConvertAssemblyToNetModule_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        if (main?.ConvertAssemblyToNetModuleCommand.CanExecute(null) == true)
+            main.ConvertAssemblyToNetModuleCommand.Execute(null);
     }
 
     private async void ReplaceStub_Click(object? sender, RoutedEventArgs e)

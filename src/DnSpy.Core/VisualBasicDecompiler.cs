@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using ICSharpCode.CodeConverter;
+using dnlib.DotNet;
 using Microsoft.CodeAnalysis;
 
 namespace DnSpy.Core;
@@ -31,12 +32,13 @@ public static class VisualBasicDecompiler
         string csharpText,
         IEnumerable<string>? additionalReferencePaths = null,
         CancellationToken cancellationToken = default,
-        bool wrapTopLevelMember = false)
+        bool wrapTopLevelMember = false,
+        ModuleDef? module = null)
     {
         try
         {
 #pragma warning disable VSTHRD002
-            return Task.Run(() => ConvertAsync(assembly, csharpText, additionalReferencePaths, cancellationToken, wrapTopLevelMember), cancellationToken)
+            return Task.Run(() => ConvertAsync(assembly, csharpText, additionalReferencePaths, cancellationToken, wrapTopLevelMember, module), cancellationToken)
                 .GetAwaiter()
                 .GetResult();
 #pragma warning restore VSTHRD002
@@ -57,14 +59,15 @@ public static class VisualBasicDecompiler
         string csharpText,
         IEnumerable<string>? additionalReferencePaths = null,
         CancellationToken cancellationToken = default,
-        bool wrapTopLevelMember = false)
+        bool wrapTopLevelMember = false,
+        ModuleDef? module = null)
     {
         if (string.IsNullOrWhiteSpace(csharpText))
             return new VisualBasicConversionResult("", null);
         var (convertibleCSharp, assemblyAttributes) = ExtractAssemblyLevelAttributes(csharpText);
         if (wrapTopLevelMember)
             convertibleCSharp = WrapTopLevelMember(convertibleCSharp);
-        var references = BuildMetadataReferences(assembly, additionalReferencePaths, cancellationToken);
+        var references = BuildMetadataReferences(assembly, additionalReferencePaths, cancellationToken, module);
         try
         {
             var options = new CodeWithOptions(convertibleCSharp)
@@ -116,8 +119,10 @@ public static class VisualBasicDecompiler
     public static IReadOnlyList<PortableExecutableReference> BuildMetadataReferences(
         LoadedAssembly assembly,
         IEnumerable<string>? additionalReferencePaths = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        ModuleDef? module = null)
     {
+        var targetModule = module ?? assembly.Module;
         var references = new List<PortableExecutableReference>();
         var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -152,7 +157,7 @@ public static class VisualBasicDecompiler
         // renamed/added members are visible to the converter's semantic model.
         try
         {
-            var bytes = assembly.GetInMemoryModuleBytes();
+            var bytes = assembly.GetInMemoryModuleBytes(targetModule);
             if (bytes is not null)
             {
                 try
@@ -169,7 +174,7 @@ public static class VisualBasicDecompiler
         {
             // Best effort; the on-disk path is added next.
         }
-        AddFile(assembly.Path);
+        AddFile(assembly.GetModulePath(targetModule));
 
         // Loaded workspace assemblies supplied by the host (if any).
         if (additionalReferencePaths is not null)
@@ -207,7 +212,7 @@ public static class VisualBasicDecompiler
 
         try
         {
-            foreach (var assemblyRef in assembly.Module.GetAssemblyRefs())
+            foreach (var assemblyRef in targetModule.GetAssemblyRefs())
             {
                 var name = assemblyRef.Name?.String;
                 if (string.IsNullOrWhiteSpace(name))

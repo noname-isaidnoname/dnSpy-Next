@@ -472,10 +472,35 @@ public sealed class IlMethodBodyModel
 	public string MethodName { get; init; } = "";
 	public string MethodSignature { get; init; } = "";
 	public string ReturnTypeText { get; init; } = "";
-	public string CodeTypeText { get; init; } = "IL";
-	public IlBodyKind BodyKind { get; init; } = IlBodyKind.Cil;
-	public string? NotEditableReason { get; init; }
-	public bool IsEditable => BodyKind == IlBodyKind.Cil && NotEditableReason is null;
+	public string CodeTypeText { get; set; } = "IL";
+	private IlBodyKind _bodyKind = IlBodyKind.Cil;
+	/// <summary>True when the user explicitly switched <see cref="BodyKind"/> (allows applying a
+	/// None body removal to a method that originally had a CIL/Native body).</summary>
+	public bool BodyKindExplicitlySet { get; set; }
+	/// <summary>Body kind. Changing it to CIL or Native makes a body-less method editable (clears the
+	/// original non-editable reason).</summary>
+	public IlBodyKind BodyKind
+	{
+		get => _bodyKind;
+		set
+		{
+			if (_bodyKind == value)
+				return;
+			_bodyKind = value;
+			BodyKindExplicitlySet = true;
+			if (value is IlBodyKind.Cil or IlBodyKind.Native)
+				NotEditableReason = null;
+		}
+	}
+	public string? NotEditableReason { get; set; }
+	public bool IsEditable => BodyKind switch
+	{
+		IlBodyKind.Cil => NotEditableReason is null,
+		IlBodyKind.Native => NotEditableReason is null,
+		_ => false,
+	};
+	/// <summary>True when the body kind is None or an empty CIL body can be attached.</summary>
+	public bool CanCreateCilBody => BodyKind == IlBodyKind.None;
 	public bool ReturnsValue { get; init; }
 
 	public IReadOnlyList<IlParameterInfo> Parameters { get; internal set; } = Array.Empty<IlParameterInfo>();
@@ -494,6 +519,8 @@ public sealed class IlMethodBodyModel
 	public ulong HeaderFileOffset { get; set; }
 	public uint Rva { get; set; }
 	public ulong FileOffset { get; set; }
+	/// <summary>RVA of an existing or newly created <see cref="dnlib.DotNet.Emit.NativeMethodBody"/>.</summary>
+	public uint NativeRva { get; set; }
 	public uint MethodBodySize { get; private set; }
 
 	public string HeaderDisplay
@@ -684,6 +711,203 @@ public sealed class IlMethodBodyModel
 		return true;
 	}
 
+	/// <summary>Expands short instruction/branch macros to their long forms (Simplify All).</summary>
+	public void SimplifyAll()
+	{
+		foreach (var instr in Instructions)
+		{
+			var code = instr.OpCode.Code;
+			OpCode? replacement = code switch
+			{
+				Code.Beq_S => OpCodes.Beq,
+				Code.Bge_S => OpCodes.Bge,
+				Code.Bge_Un_S => OpCodes.Bge_Un,
+				Code.Bgt_S => OpCodes.Bgt,
+				Code.Bgt_Un_S => OpCodes.Bgt_Un,
+				Code.Ble_S => OpCodes.Ble,
+				Code.Ble_Un_S => OpCodes.Ble_Un,
+				Code.Blt_S => OpCodes.Blt,
+				Code.Blt_Un_S => OpCodes.Blt_Un,
+				Code.Bne_Un_S => OpCodes.Bne_Un,
+				Code.Br_S => OpCodes.Br,
+				Code.Brfalse_S => OpCodes.Brfalse,
+				Code.Brtrue_S => OpCodes.Brtrue,
+				Code.Leave_S => OpCodes.Leave,
+				Code.Ldarg_S => OpCodes.Ldarg,
+				Code.Ldarga_S => OpCodes.Ldarga,
+				Code.Ldloc_S => OpCodes.Ldloc,
+				Code.Ldloca_S => OpCodes.Ldloca,
+				Code.Starg_S => OpCodes.Starg,
+				Code.Stloc_S => OpCodes.Stloc,
+				_ => null,
+			};
+			if (replacement is not null)
+			{
+				instr.SetOpCode(replacement);
+				continue;
+			}
+			switch (code)
+			{
+			case Code.Ldarg_0: case Code.Ldarg_1: case Code.Ldarg_2: case Code.Ldarg_3:
+				instr.SetOpCode(OpCodes.Ldarg);
+				instr.ParameterIndex = code - Code.Ldarg_0;
+				break;
+			case Code.Ldc_I4_0: case Code.Ldc_I4_1: case Code.Ldc_I4_2: case Code.Ldc_I4_3:
+			case Code.Ldc_I4_4: case Code.Ldc_I4_5: case Code.Ldc_I4_6: case Code.Ldc_I4_7:
+			case Code.Ldc_I4_8:
+				instr.SetOpCode(OpCodes.Ldc_I4);
+				instr.Int32Value = code - Code.Ldc_I4_0;
+				break;
+			case Code.Ldc_I4_M1:
+				instr.SetOpCode(OpCodes.Ldc_I4);
+				instr.Int32Value = -1;
+				break;
+			case Code.Ldc_I4_S:
+			{
+				var v = instr.SByteValue;
+				instr.SetOpCode(OpCodes.Ldc_I4);
+				instr.Int32Value = v;
+				break;
+			}
+			case Code.Ldloc_0: case Code.Ldloc_1: case Code.Ldloc_2: case Code.Ldloc_3:
+			{
+				var idx = code - Code.Ldloc_0;
+				instr.SetOpCode(OpCodes.Ldloc);
+				instr.Local = idx < Locals.Count ? Locals[idx] : null;
+				break;
+			}
+			case Code.Stloc_0: case Code.Stloc_1: case Code.Stloc_2: case Code.Stloc_3:
+			{
+				var idx = code - Code.Stloc_0;
+				instr.SetOpCode(OpCodes.Stloc);
+				instr.Local = idx < Locals.Count ? Locals[idx] : null;
+				break;
+			}
+			}
+		}
+		Renumber();
+	}
+
+	/// <summary>Contracts instructions/branches to their short macro forms when legal (Optimize All).</summary>
+	public void OptimizeAll()
+	{
+		foreach (var instr in Instructions)
+		{
+			switch (instr.OpCode.Code)
+			{
+			case Code.Ldarg:
+			case Code.Ldarg_S:
+			{
+				var idx = instr.ParameterIndex;
+				if (idx is >= 0 and <= 3)
+					instr.SetOpCode(idx switch { 0 => OpCodes.Ldarg_0, 1 => OpCodes.Ldarg_1, 2 => OpCodes.Ldarg_2, _ => OpCodes.Ldarg_3 });
+				else if (idx is >= byte.MinValue and <= byte.MaxValue)
+					instr.SetOpCode(OpCodes.Ldarg_S);
+				break;
+			}
+			case Code.Ldarga:
+				if (instr.ParameterIndex is >= byte.MinValue and <= byte.MaxValue)
+					instr.SetOpCode(OpCodes.Ldarga_S);
+				break;
+			case Code.Starg:
+				if (instr.ParameterIndex is >= byte.MinValue and <= byte.MaxValue)
+					instr.SetOpCode(OpCodes.Starg_S);
+				break;
+			case Code.Ldc_I4:
+			case Code.Ldc_I4_S:
+			{
+				var v = instr.OpCode.Code == Code.Ldc_I4 ? instr.Int32Value : instr.SByteValue;
+				if (v is >= -1 and <= 8)
+				{
+					instr.SetOpCode(v switch
+					{
+						-1 => OpCodes.Ldc_I4_M1,
+						0 => OpCodes.Ldc_I4_0,
+						1 => OpCodes.Ldc_I4_1,
+						2 => OpCodes.Ldc_I4_2,
+						3 => OpCodes.Ldc_I4_3,
+						4 => OpCodes.Ldc_I4_4,
+						5 => OpCodes.Ldc_I4_5,
+						6 => OpCodes.Ldc_I4_6,
+						7 => OpCodes.Ldc_I4_7,
+						_ => OpCodes.Ldc_I4_8,
+					});
+				}
+				else if (v is >= sbyte.MinValue and <= sbyte.MaxValue)
+				{
+					instr.SetOpCode(OpCodes.Ldc_I4_S);
+					instr.SByteValue = (sbyte)v;
+				}
+				break;
+			}
+			case Code.Ldloc:
+			case Code.Ldloc_S:
+			{
+				var idx = instr.Local?.Index ?? -1;
+				if (idx is >= 0 and <= 3 && instr.Local is not null)
+					instr.SetOpCode(idx switch { 0 => OpCodes.Ldloc_0, 1 => OpCodes.Ldloc_1, 2 => OpCodes.Ldloc_2, _ => OpCodes.Ldloc_3 });
+				else if (idx is >= byte.MinValue and <= byte.MaxValue && instr.Local is not null)
+					instr.SetOpCode(OpCodes.Ldloc_S);
+				break;
+			}
+			case Code.Ldloca:
+				if (instr.Local is not null && instr.Local.Index is >= byte.MinValue and <= byte.MaxValue)
+					instr.SetOpCode(OpCodes.Ldloca_S);
+				break;
+			case Code.Stloc:
+			case Code.Stloc_S:
+			{
+				var idx = instr.Local?.Index ?? -1;
+				if (idx is >= 0 and <= 3 && instr.Local is not null)
+					instr.SetOpCode(idx switch { 0 => OpCodes.Stloc_0, 1 => OpCodes.Stloc_1, 2 => OpCodes.Stloc_2, _ => OpCodes.Stloc_3 });
+				else if (idx is >= byte.MinValue and <= byte.MaxValue && instr.Local is not null)
+					instr.SetOpCode(OpCodes.Stloc_S);
+				break;
+			}
+			}
+		}
+		// Tighten long branches to short forms while targets stay in range; repeat because
+		// shrinking one branch can bring another target into range.
+		while (true)
+		{
+			Renumber();
+			var changed = false;
+			foreach (var instr in Instructions)
+			{
+				OpCode? shortCode = instr.OpCode.Code switch
+				{
+					Code.Beq => OpCodes.Beq_S,
+					Code.Bge => OpCodes.Bge_S,
+					Code.Bge_Un => OpCodes.Bge_Un_S,
+					Code.Bgt => OpCodes.Bgt_S,
+					Code.Bgt_Un => OpCodes.Bgt_Un_S,
+					Code.Ble => OpCodes.Ble_S,
+					Code.Ble_Un => OpCodes.Ble_Un_S,
+					Code.Blt => OpCodes.Blt_S,
+					Code.Blt_Un => OpCodes.Blt_Un_S,
+					Code.Bne_Un => OpCodes.Bne_Un_S,
+					Code.Br => OpCodes.Br_S,
+					Code.Brfalse => OpCodes.Brfalse_S,
+					Code.Brtrue => OpCodes.Brtrue_S,
+					Code.Leave => OpCodes.Leave_S,
+					_ => null,
+				};
+				if (shortCode is null || instr.BranchTarget is not { } target)
+					continue;
+				var afterShort = (long)instr.Offset + shortCode.Size + 1;
+				var displ = (long)target.Offset - afterShort;
+				if (displ >= sbyte.MinValue && displ <= sbyte.MaxValue)
+				{
+					instr.SetOpCode(shortCode);
+					changed = true;
+				}
+			}
+			if (!changed)
+				break;
+		}
+		Renumber();
+	}
+
 	public IlMethodBodyModel Clone()
 	{
 		var clone = new IlMethodBodyModel
@@ -696,6 +920,7 @@ public sealed class IlMethodBodyModel
 			ReturnTypeText = ReturnTypeText,
 			CodeTypeText = CodeTypeText,
 			BodyKind = BodyKind,
+			BodyKindExplicitlySet = BodyKindExplicitlySet,
 			NotEditableReason = NotEditableReason,
 			ReturnsValue = ReturnsValue,
 			Parameters = Parameters,
@@ -710,6 +935,7 @@ public sealed class IlMethodBodyModel
 			HeaderFileOffset = HeaderFileOffset,
 			Rva = Rva,
 			FileOffset = FileOffset,
+			NativeRva = NativeRva,
 		};
 		var localMap = new Dictionary<IlLocalModel, IlLocalModel>();
 		foreach (var local in Locals)

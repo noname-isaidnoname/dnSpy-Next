@@ -84,7 +84,57 @@ public sealed class AssemblyWorkspace : IDisposable
                 throw new InvalidDataException($"Could not load '{fullPath}' as a .NET module: {ex.Message}", ex);
             }
 
-            var assembly = new LoadedAssembly(fullPath, module, _resolver, searchDirectories);
+            var loadedModules = new List<ModuleDefMD> { module };
+            var loadedPaths = new List<string?> { fullPath };
+            // Multi-module assemblies list sibling netmodules in the manifest File table.
+            try
+            {
+                if (module is ModuleDefMD md && md.Metadata?.TablesStream is { } tables)
+                {
+                    var manifestAssembly = module.Assembly;
+                    var manifestDirectory = Path.GetDirectoryName(fullPath) ?? ".";
+                    for (uint rid = 1; rid <= tables.FileTable.Rows; rid++)
+                    {
+                        FileDef? fileDef = null;
+                        try { fileDef = md.ResolveFile(rid); }
+                        catch { fileDef = null; }
+                        var fileName = fileDef?.Name?.String;
+                        if (string.IsNullOrWhiteSpace(fileName))
+                            continue;
+                        if (fileDef is not null && fileDef.ContainsNoMetadata)
+                            continue;
+                        var normalized = fileName!.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+                        var extraPath = Path.IsPathRooted(normalized) ? normalized : Path.Combine(manifestDirectory, normalized);
+                        if (!File.Exists(extraPath))
+                            continue;
+                        if (string.Equals(Path.GetFullPath(extraPath), fullPath, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        try
+                        {
+                            var extra = ModuleDefMD.Load(extraPath, creationOptions);
+                            if (extra.Assembly is not null || extra.Kind != ModuleKind.NetModule)
+                            {
+                                extra.Dispose();
+                                continue;
+                            }
+                            if (manifestAssembly is not null && !manifestAssembly.Modules.Contains(extra))
+                                manifestAssembly.Modules.Add(extra);
+                            loadedModules.Add(extra);
+                            loadedPaths.Add(Path.GetFullPath(extraPath));
+                        }
+                        catch
+                        {
+                            // Ignore File table entries that are not loadable .NET modules (for
+                            // example native data files referenced by linked resources).
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Best-effort File table autoload; the manifest module is still usable.
+            }
+            var assembly = new LoadedAssembly(fullPath, loadedModules, loadedPaths, _resolver, searchDirectories);
             _assemblies.Add(assembly);
             _byPath[fullPath] = assembly;
             SearchDirectories = searchDirectories;
@@ -99,23 +149,44 @@ public sealed class AssemblyWorkspace : IDisposable
     /// supplied path or <c>&lt;name&gt;.dll</c> in the current directory), and added to the workspace.
     /// </summary>
     public LoadedAssembly CreateAssembly(string name, string? path = null) =>
-        CreateNewModule(name, path, netModule: false);
+        CreateAssembly(new CreateAssemblyOptions { Name = name, Path = path });
+
+    /// <summary>
+    /// Creates a new .NET assembly in memory with full baseline options (MVID, CLR version,
+    /// assembly identity, attributes and security declarations). No file is written until saved.
+    /// </summary>
+    public LoadedAssembly CreateAssembly(CreateAssemblyOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var simpleName = ValidateNewModuleName(options.Name);
+        var fullPath = ResolveNewModulePath(options.Path, simpleName + ".dll");
+        var bytes = CreateNewModuleImage(simpleName, options.Mvid, options.ClrVersion, netModule: false, options);
+        return FinishCreateModule(simpleName, fullPath, bytes, netModule: false);
+    }
 
     /// <summary>
     /// Creates a new empty .NET netmodule in memory (no AssemblyDef, no file written yet) with a
     /// virtual path (the supplied path or <c>&lt;name&gt;.netmodule</c> in the current directory).
     /// </summary>
     public LoadedAssembly CreateNetModule(string name, string? path = null) =>
-        CreateNewModule(name, path, netModule: true);
+        CreateNetModule(new CreateNetModuleOptions { Name = name, Path = path });
 
-    private LoadedAssembly CreateNewModule(string name, string? path, bool netModule)
+    /// <summary>Creates a new .NET netmodule in memory with full baseline options (MVID, CLR version).</summary>
+    public LoadedAssembly CreateNetModule(CreateNetModuleOptions options)
     {
-        var simpleName = ValidateNewModuleName(name);
-        var extension = netModule ? ".netmodule" : ".dll";
+        ArgumentNullException.ThrowIfNull(options);
+        var simpleName = ValidateNewModuleName(options.Name);
+        var fullPath = ResolveNewModulePath(options.Path, simpleName + ".netmodule");
+        var bytes = CreateNewModuleImage(simpleName, options.Mvid, options.ClrVersion, netModule: true, null);
+        return FinishCreateModule(simpleName, fullPath, bytes, netModule: true);
+    }
+
+    private static string ResolveNewModulePath(string? path, string defaultFileName)
+    {
         string fullPath;
         if (string.IsNullOrWhiteSpace(path))
         {
-            fullPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), simpleName + extension));
+            fullPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), defaultFileName));
         }
         else
         {
@@ -130,17 +201,11 @@ public sealed class AssemblyWorkspace : IDisposable
             if (Directory.Exists(fullPath))
                 throw new IOException($"Module path points to an existing directory: {fullPath}");
         }
+        return fullPath;
+    }
 
-        byte[] image;
-        try
-        {
-            image = CreateEmptyModuleImage(simpleName, netModule);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
-        {
-            throw new InvalidOperationException($"Could not create {simpleName}: {ex.Message}", ex);
-        }
-
+    private LoadedAssembly FinishCreateModule(string simpleName, string fullPath, byte[] image, bool netModule)
+    {
         ModuleDefMD module;
         try
         {
@@ -200,6 +265,35 @@ public sealed class AssemblyWorkspace : IDisposable
         }
     }
 
+    private static byte[] CreateNewModuleImage(string name, Guid mvid, ClrVersion clrVersion, bool netModule, CreateAssemblyOptions? assemblyOptions)
+    {
+        ModuleDef module;
+        try
+        {
+            module = ModuleUtils.CreateModule(name, mvid, clrVersion, netModule ? ModuleKind.NetModule : ModuleKind.Dll);
+            module.Types.Add(new TypeDefUser("<Module>"));
+            if (!netModule)
+            {
+                var opts = assemblyOptions ?? new CreateAssemblyOptions { Name = name };
+                var assembly = new AssemblyDefUser(name, opts.Version ?? new Version(1, 0, 0, 0));
+                assembly.Culture = opts.Culture ?? "";
+                assembly.HashAlgorithm = opts.HashAlgorithm;
+                assembly.Attributes = opts.Attributes;
+                assembly.PublicKey = new PublicKey(opts.PublicKey ?? Array.Empty<byte>());
+                assembly.Modules.Add(module);
+                MetadataEditor.ApplyAssemblyCreationMetadata(module, assembly, opts);
+            }
+            var bytes = ModuleUtils.SerializeModule(module, preserveAll: false);
+            if (bytes.Length == 0)
+                throw new InvalidOperationException("New module serialized to zero bytes.");
+            return bytes;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
+        {
+            throw new InvalidOperationException($"Could not create {name}: {ex.Message}", ex);
+        }
+    }
+
     /// <summary>Validates and returns a trimmed simple name for a newly created assembly or netmodule.</summary>
     public static string ValidateNewModuleName(string name)
     {
@@ -215,33 +309,6 @@ public sealed class AssemblyWorkspace : IDisposable
             throw new ArgumentException($"Assembly name '{trimmed}' must be a simple file name without directory separators or invalid characters.", nameof(name));
         }
         return trimmed;
-    }
-
-    private static byte[] CreateEmptyModuleImage(string name, bool netModule)
-    {
-        var module = new ModuleDefUser(name)
-        {
-            Mvid = Guid.NewGuid(),
-            Kind = netModule ? ModuleKind.NetModule : ModuleKind.Dll,
-            RuntimeVersion = "v4.0.30319",
-        };
-        module.Types.Add(new TypeDefUser("<Module>"));
-        if (!netModule)
-        {
-            var assembly = new AssemblyDefUser(name, new Version(1, 0, 0, 0));
-            assembly.Modules.Add(module);
-        }
-
-        using var stream = new MemoryStream();
-        var options = new ModuleWriterOptions(module)
-        {
-            Logger = DummyLogger.ThrowModuleWriterExceptionOnErrorInstance,
-        };
-        module.Write(stream, options);
-        var bytes = stream.ToArray();
-        if (bytes.Length == 0)
-            throw new InvalidOperationException("New module serialized to zero bytes.");
-        return bytes;
     }
 
     public bool UnloadAssembly(LoadedAssembly assembly)

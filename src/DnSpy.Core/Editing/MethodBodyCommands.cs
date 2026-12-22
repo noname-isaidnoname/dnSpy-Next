@@ -39,6 +39,6 @@ public static class MethodBodyCommands
 		if (assembly is null)
 			return false;
 		var method = IlMethodEditor.FindMethodByToken(assembly.Module, methodToken);
-		return method?.Body is dnlib.DotNet.Emit.CilBody;
+		return method is not null;
 	}
 }

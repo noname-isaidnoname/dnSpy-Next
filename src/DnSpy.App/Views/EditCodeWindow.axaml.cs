@@ -16,6 +16,7 @@ public enum EditCodeMode
     EditType,
     AddMembers,
     AddType,
+    EditAssembly,
 }
 
 /// <summary>
@@ -43,6 +44,11 @@ public partial class EditCodeWindow : Window
 
     public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, NewTypeOptions options)
         : this(new EditCodeWindowViewModel(main, assembly, options))
+    {
+    }
+
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, CompilationKind kind)
+        : this(new EditCodeWindowViewModel(main, assembly, kind))
     {
     }
 
