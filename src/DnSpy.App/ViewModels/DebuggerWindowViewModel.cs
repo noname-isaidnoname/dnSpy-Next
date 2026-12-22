@@ -529,6 +529,7 @@ public sealed class BreakpointItemViewModel : ObservableObject
 public sealed class ThreadItemViewModel : ObservableObject
 {
 	private string _alias = "";
+	private bool _isFrozen;
 
 	public ThreadItemViewModel(DebugThreadInfo info)
 	{
@@ -538,6 +539,18 @@ public sealed class ThreadItemViewModel : ObservableObject
 
 	public int Id { get; }
 	public string Name { get; }
+	public bool IsFrozen
+	{
+		get => _isFrozen;
+		set
+		{
+			if (SetProperty(ref _isFrozen, value))
+			{
+				OnPropertyChanged(nameof(DisplayText));
+				OnPropertyChanged(nameof(ToolTipText));
+			}
+		}
+	}
 	public string Alias
 	{
 		get => _alias;
@@ -556,15 +569,16 @@ public sealed class ThreadItemViewModel : ObservableObject
 	{
 		get
 		{
+			string frozen = _isFrozen ? "[frozen] " : "";
 			string name = EffectiveName;
 			if (string.IsNullOrWhiteSpace(name))
-				return string.IsNullOrWhiteSpace(_alias) ? $"Thread {Id}" : $"#{Id}  {_alias} ({Name})";
+				return string.IsNullOrWhiteSpace(_alias) ? $"{frozen}Thread {Id}" : $"{frozen}#{Id}  {_alias} ({Name})";
 			return string.IsNullOrWhiteSpace(_alias) || string.Equals(_alias, Name, StringComparison.Ordinal)
-				? $"#{Id}  {name}"
-				: $"#{Id}  {_alias} ({Name})";
+				? $"{frozen}#{Id}  {name}"
+				: $"{frozen}#{Id}  {_alias} ({Name})";
 		}
 	}
-	public string ToolTipText => $"Thread {Id}: {Name}" + (string.IsNullOrWhiteSpace(_alias) ? "" : $" (alias: {_alias})");
+	public string ToolTipText => $"Thread {Id}: {Name}" + (string.IsNullOrWhiteSpace(_alias) ? "" : $" (alias: {_alias})") + (_isFrozen ? " (frozen)" : "");
 	public string CopyText => DisplayText;
 }
 
@@ -603,6 +617,7 @@ public sealed class StackFrameItemViewModel : ObservableObject
 	public int Token => _token;
 	public string TokenText => _token != 0 ? $"0x{_token:X8}" : "—";
 	public string IntrinsicKeyword => _intrinsicKeyword;
+	public string IntrinsicKeywords => _intrinsicKeyword;
 	public IReadOnlyList<(string Type, string Name)> Parameters => _parameters;
 	public IReadOnlyDictionary<string, string> ParameterValues => _parameterValues;
 	public bool HasSource => !string.IsNullOrWhiteSpace(SourcePath) && Line > 0;
@@ -631,6 +646,7 @@ public sealed class StackFrameItemViewModel : ObservableObject
 		_token = token;
 		_intrinsicKeyword = intrinsicKeyword ?? "";
 		OnPropertyChanged(nameof(DeclaringType));
+		OnPropertyChanged(nameof(IntrinsicKeywords));
 		OnPropertyChanged(nameof(Namespace));
 		OnPropertyChanged(nameof(ReturnType));
 		OnPropertyChanged(nameof(Token));
@@ -767,6 +783,7 @@ public sealed class VariableNodeViewModel : ObservableObject
 	{
 		_value = variable.Value ?? "";
 		_type = variable.Type ?? "";
+		MemoryReference = string.IsNullOrWhiteSpace(variable.MemoryReference) ? null : variable.MemoryReference;
 		_valueFormatter = valueFormatter;
 		VariablesReference = variable.VariablesReference;
 		HasChildren = variable.HasChildren || variable.VariablesReference > 0;
@@ -780,6 +797,13 @@ public sealed class VariableNodeViewModel : ObservableObject
 	public string Name { get; }
 	public string Value => _value;
 	public string Type => _type;
+	public string? MemoryReference { get; private set; }
+	private bool _canShowInMemory;
+	public bool CanShowInMemory
+	{
+		get => _canShowInMemory;
+		private set => SetProperty(ref _canShowInMemory, value);
+	}
 	public string DisplayValue => _valueFormatter is null ? _value : _valueFormatter(_value, _type);
 	public bool IsChanged
 	{
@@ -867,6 +891,11 @@ public sealed class VariableNodeViewModel : ObservableObject
 		OnPropertyChanged(nameof(DisplayValue));
 		OnPropertyChanged(nameof(DisplayText));
 		OnPropertyChanged(nameof(ToolTipText));
+	}
+
+	internal void UpdateMemorySupport(bool capabilityPresent)
+	{
+		CanShowInMemory = capabilityPresent && !string.IsNullOrWhiteSpace(MemoryReference);
 	}
 
 	public void Expand() => IsExpanded = true;
@@ -1247,6 +1276,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	private string? _pendingModuleLoadMessage;
 	private DebugProcessSessionViewModel? _pendingModuleLoadProcess;
 	private readonly Dictionary<int, string> _threadAliases = new();
+	private readonly HashSet<int> _frozenThreadIds = new();
+	private DebugMemoryReadResult? _lastMemoryRead;
+	private string _lastMemoryText = "";
 	private string _breakpointSearchText = "";
 	private int _breakpointSortColumn;
 	private bool _breakpointSortAscending = true;
@@ -1644,6 +1676,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			OnPropertyChanged(nameof(Debugging));
 			OnPropertyChanged(nameof(AdvancedDebugging));
 			ExceptionSettings.ApplyCapabilities(_advancedService?.AdapterCapabilities);
+			RaiseAdapterCapabilityState();
 			RaiseProcessCommandStates();
 		}
 		finally
@@ -2175,8 +2208,15 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		get => _selectedEvaluatorLanguage;
 		set => SetProperty(ref _selectedEvaluatorLanguage, string.IsNullOrWhiteSpace(value) ? "C#" : value!);
 	}
-	public bool CanShowInMemory => false;
-	public string ShowInMemoryNote => "Object ID / Show in Memory is unavailable: the netcoredbg adapter does not support DAP readMemory (E_NOTIMPL) and this build has no memory reader API.";
+	public bool CanFreezeThreads => _advancedService?.AdapterCapabilities.SupportsFreezeThread == true;
+	public bool CanThawThreads => _advancedService?.AdapterCapabilities.SupportsThawThread == true;
+	public bool CanShowInMemory => _advancedService?.AdapterCapabilities.SupportsReadMemoryRequest == true && _service is IDapExtendedDebuggerService;
+	public bool CanShowInMemorySelected => CanShowInMemory && _selectedVariable?.CanShowInMemory == true;
+	public string ShowInMemoryNote => CanShowInMemory
+		? "Show in Memory reads process memory using DAP readMemory (adapter advertises supportsReadMemoryRequest)."
+		: "Show in Memory is unavailable: adapter does not advertise supportsReadMemoryRequest (netcoredbg returns E_NOTIMPL).";
+	public DebugMemoryReadResult? LastMemoryRead => _lastMemoryRead;
+	public string LastMemoryText => _lastMemoryText;
 	public bool CanEditWatchResult => _advancedService?.AdapterCapabilities.SupportsSetExpression == true;
 	public string EditWatchResultNote => CanEditWatchResult
 		? "Edit watch result via DAP setExpression (adapter advertises supportsSetExpression)."
@@ -2429,7 +2469,11 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public VariableNodeViewModel? SelectedVariable
 	{
 		get => _selectedVariable;
-		set => SetProperty(ref _selectedVariable, value);
+		set
+		{
+			if (SetProperty(ref _selectedVariable, value))
+				OnPropertyChanged(nameof(CanShowInMemorySelected));
+		}
 	}
 
 	// ---------------------------------------------------------------------
@@ -3146,6 +3190,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			if (_disposed)
 				return false;
 			ExceptionSettings.ApplyCapabilities(_advancedService?.AdapterCapabilities);
+			RaiseAdapterCapabilityState();
 			if (_applySettingsBehavior)
 			{
 				_showVariablesPane = _debuggerSettings.AutoOpenLocalsWindow;
@@ -3280,6 +3325,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			if (_disposed)
 				return false;
 			ExceptionSettings.ApplyCapabilities(_advancedService?.AdapterCapabilities);
+			RaiseAdapterCapabilityState();
 
 			string? state = service.CurrentSession?.State ?? info.State;
 			if (string.Equals(state, "Exited", StringComparison.OrdinalIgnoreCase))
@@ -5320,6 +5366,161 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 
 	public event EventHandler<(string SourcePath, int Line)>? RunToCursorRequested;
 
+	public async Task<bool> FreezeThreadAsync(ThreadItemViewModel? thread)
+	{
+		if (_disposed || thread is null)
+			return false;
+		if (!CanFreezeThreads)
+		{
+			ReportUiError("Thread freeze is not supported by this debug adapter (missing supportsFreezeThread capability).");
+			return false;
+		}
+		if (_service is not IDapThreadFreezeService freezeService)
+		{
+			ReportUiError("Thread freeze is not available: debugger service does not implement IDapThreadFreezeService.");
+			return false;
+		}
+		try
+		{
+			var result = await freezeService.FreezeThreadAsync(thread.Id, _lifetimeCts.Token).ConfigureAwait(true);
+			if (_disposed)
+				return false;
+			if (!result.Success)
+			{
+				ReportUiError(result.Error ?? "The adapter rejected the thread freeze request.");
+				return false;
+			}
+			thread.IsFrozen = true;
+			_frozenThreadIds.Add(thread.Id);
+			SetStatus($"Froze thread #{thread.Id}.");
+			AppendDebugLine($"Froze thread #{thread.Id}.");
+			return true;
+		}
+		catch (OperationCanceledException)
+		{
+			return false;
+		}
+		catch (Exception ex)
+		{
+			ReportUiError($"Freeze thread failed: {ex.Message}");
+			return false;
+		}
+	}
+
+	public async Task<bool> ThawThreadAsync(ThreadItemViewModel? thread)
+	{
+		if (_disposed || thread is null)
+			return false;
+		if (!CanThawThreads)
+		{
+			ReportUiError("Thread thaw is not supported by this debug adapter (missing supportsThawThread capability).");
+			return false;
+		}
+		if (_service is not IDapThreadFreezeService freezeService)
+		{
+			ReportUiError("Thread thaw is not available: debugger service does not implement IDapThreadFreezeService.");
+			return false;
+		}
+		try
+		{
+			var result = await freezeService.ThawThreadAsync(thread.Id, _lifetimeCts.Token).ConfigureAwait(true);
+			if (_disposed)
+				return false;
+			if (!result.Success)
+			{
+				ReportUiError(result.Error ?? "The adapter rejected the thread thaw request.");
+				return false;
+			}
+			thread.IsFrozen = false;
+			_frozenThreadIds.Remove(thread.Id);
+			SetStatus($"Thawed thread #{thread.Id}.");
+			AppendDebugLine($"Thawed thread #{thread.Id}.");
+			return true;
+		}
+		catch (OperationCanceledException)
+		{
+			return false;
+		}
+		catch (Exception ex)
+		{
+			ReportUiError($"Thaw thread failed: {ex.Message}");
+			return false;
+		}
+	}
+
+	public async Task<DebugMemoryReadResult?> ShowInMemoryAsync(VariableNodeViewModel? node)
+	{
+		if (_disposed || node is null)
+			return null;
+		if (!CanShowInMemory || _service is not IDapExtendedDebuggerService memoryService)
+		{
+			ReportUiError(ShowInMemoryNote);
+			return null;
+		}
+		if (string.IsNullOrWhiteSpace(node.MemoryReference))
+		{
+			ReportUiError($"'{node.Name}' has no DAP memoryReference.");
+			return null;
+		}
+		if (!TryParseMemoryReferenceAddress(node.MemoryReference!, out ulong address))
+		{
+			ReportUiError($"Unsupported memoryReference format: '{node.MemoryReference}'.");
+			return null;
+		}
+		try
+		{
+			var result = await memoryService.ReadMemoryAsync(address, 128, _lifetimeCts.Token).ConfigureAwait(true);
+			if (_disposed)
+				return result;
+			if (!result.Success)
+			{
+				ReportUiError(result.Error ?? "Memory read failed.");
+				return result;
+			}
+			_lastMemoryRead = result;
+			_lastMemoryText = FormatMemoryRead(result);
+			OnPropertyChanged(nameof(LastMemoryRead));
+			OnPropertyChanged(nameof(LastMemoryText));
+			SetStatus($"Read {result.Count} bytes at 0x{result.Address:X} for {node.Name}.");
+			AppendDebugLine($"Memory {node.Name} @ 0x{result.Address:X}: {_lastMemoryText}");
+			return result;
+		}
+		catch (OperationCanceledException)
+		{
+			return null;
+		}
+		catch (Exception ex)
+		{
+			ReportUiError($"Memory read failed: {ex.Message}");
+			return null;
+		}
+	}
+
+	public static bool TryParseMemoryReferenceAddress(string? text, out ulong address)
+	{
+		address = 0;
+		if (string.IsNullOrWhiteSpace(text))
+			return false;
+		string value = text!.Trim();
+		if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+			return ulong.TryParse(value[2..], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out address);
+		if (ulong.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out address))
+			return true;
+		return ulong.TryParse(value, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out address);
+	}
+
+	private static string FormatMemoryRead(DebugMemoryReadResult result)
+	{
+		var sb = new System.Text.StringBuilder(result.Bytes.Length * 3);
+		for (int i = 0; i < result.Bytes.Length; i++)
+		{
+			if (i > 0)
+				sb.Append(' ');
+			sb.Append(result.Bytes[i].ToString("X2", System.Globalization.CultureInfo.InvariantCulture));
+		}
+		return sb.ToString();
+	}
+
 	// ---------------------------------------------------------------------
 	// Exception settings
 	// ---------------------------------------------------------------------
@@ -5941,6 +6142,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				var item = new ThreadItemViewModel(thread);
 				if (_threadAliases.TryGetValue(thread.Id, out string? alias))
 					item.Alias = alias;
+				if (_frozenThreadIds.Contains(thread.Id))
+					item.IsFrozen = true;
 				Threads.Add(item);
 			}
 			SelectedThread = Threads.FirstOrDefault(t => t.Id == preferredThreadId) ?? Threads.FirstOrDefault();
@@ -6013,16 +6216,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 					string returnType = method.ReturnType?.FullName ?? "";
 					if (returnType.StartsWith("System.", StringComparison.Ordinal))
 						returnType = returnType["System.".Length..];
-					string intrinsic = "";
-					foreach (var attr in method.CustomAttributes)
-					{
-						string attrName = attr.TypeFullName ?? "";
-						if (attrName.Contains("Intrinsic", StringComparison.OrdinalIgnoreCase))
-						{
-							intrinsic = attr.ConstructorArguments.Count > 0 ? (attr.ConstructorArguments[0].Value?.ToString() ?? "") : attrName;
-							break;
-						}
-					}
+					string intrinsic = DebuggerIntrinsicMetadata.GetIntrinsicKeywords(method);
 					item.SetMetadata(declaring, ns, returnType, (int)method.MDToken.Raw, intrinsic);
 					return;
 				}
@@ -6197,6 +6391,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 					scopeNode.VariablesReference,
 					v.Name,
 					rootFormatter);
+				childNode.UpdateMemorySupport(CanShowInMemory);
 				childNode.IsChanged = UpdateVariableChanged(scopeNode.Name + "\0" + v.Name, v.Value);
 				rootNodes.Add(childNode);
 			}
@@ -6284,6 +6479,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 				node.VariablesReference,
 				path,
 				nestedFormatter);
+			childNode.UpdateMemorySupport(CanShowInMemory);
 			childNode.IsChanged = UpdateVariableChanged(path, v.Value);
 			nodes.Add(childNode);
 		}
@@ -6326,6 +6522,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		_pendingModuleLoadProcess = null;
 		_sessionFunctionBreakpoints.Clear();
 		_seenModuleIds.Clear();
+		_frozenThreadIds.Clear();
+		_lastMemoryRead = null;
+		_lastMemoryText = "";
 		ClearExceptionStopInfo();
 		_noDebugSessionId = null;
 		_previousVariableValues.Clear();
@@ -6642,6 +6841,17 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		OnPropertyChanged(nameof(SelectedFrameDisplay));
 		OnPropertyChanged(nameof(CanEvaluate));
 		RaiseCommandStates();
+	}
+
+	private void RaiseAdapterCapabilityState()
+	{
+		OnPropertyChanged(nameof(CanFreezeThreads));
+		OnPropertyChanged(nameof(CanThawThreads));
+		OnPropertyChanged(nameof(CanShowInMemory));
+		OnPropertyChanged(nameof(CanShowInMemorySelected));
+		OnPropertyChanged(nameof(ShowInMemoryNote));
+		foreach (var node in FlattenVariables(RootVariables))
+			node.UpdateMemorySupport(CanShowInMemory);
 	}
 
 	private void RaiseProcessCommandStates()

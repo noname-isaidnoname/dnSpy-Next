@@ -13,7 +13,8 @@ namespace DnSpy.Extension.Debugger;
 /// frames, scopes, variables, expression evaluation and variable modification.
 /// </summary>
 public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapModuleDebuggerService,
-	IDapFunctionBreakpointService, IDapHitCountResetService, IDapExpressionDebuggerService, IDapModuleLoadEventService
+	IDapFunctionBreakpointService, IDapHitCountResetService, IDapExpressionDebuggerService, IDapModuleLoadEventService,
+	IDapExtendedDebuggerService, IDapThreadFreezeService
 {
 	private static readonly Regex TraceExpressionRegex = new(@"\{([^{}]+)\}", RegexOptions.Compiled);
 	private const string StateRunning = "Running";
@@ -1589,7 +1590,10 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapModule
 				string value = GetString(variable, "value") ?? string.Empty;
 				string type = GetString(variable, "type") ?? string.Empty;
 				int reference = GetInt32(variable, "variablesReference", 0);
-				result.Add(new DebugVariableInfo(name, value, type, reference, reference > 0));
+				string? memoryReference = GetString(variable, "memoryReference");
+				if (string.IsNullOrWhiteSpace(memoryReference) && TryGetProperty(variable, "memoryAddress", out var memoryAddressElement))
+					memoryReference = memoryAddressElement.ValueKind == JsonValueKind.String ? memoryAddressElement.GetString() : memoryAddressElement.ToString();
+				result.Add(new DebugVariableInfo(name, value, type, reference, reference > 0, string.IsNullOrWhiteSpace(memoryReference) ? null : memoryReference));
 			}
 		}
 		return result;
@@ -1629,7 +1633,10 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapModule
 			string? resultText = GetString(response.Body, "result");
 			string? type = GetString(response.Body, "type");
 			int reference = GetInt32(response.Body, "variablesReference", 0);
-			return new DebugEvaluateResult(true, resultText, type, reference, null);
+			string? memoryReference = GetString(response.Body, "memoryReference");
+			if (string.IsNullOrWhiteSpace(memoryReference) && TryGetProperty(response.Body, "memoryAddress", out var memoryAddressElement))
+				memoryReference = memoryAddressElement.ValueKind == JsonValueKind.String ? memoryAddressElement.GetString() : memoryAddressElement.ToString();
+			return new DebugEvaluateResult(true, resultText, type, reference, null, string.IsNullOrWhiteSpace(memoryReference) ? null : memoryReference);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -1929,6 +1936,149 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapModule
 		catch
 		{
 		}
+	}
+
+	// ---------------------------------------------------------------------
+	// Thread freeze/thaw and memory read DAP extensions
+	// ---------------------------------------------------------------------
+
+	public async Task<DebugThreadFreezeResult> FreezeThreadAsync(int threadId, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (threadId <= 0)
+			return DebugThreadFreezeResult.Failed("A positive thread id is required.");
+		if (!_adapterCapabilities.SupportsFreezeThread)
+			return DebugThreadFreezeResult.Unsupported("Thread freeze is not supported by this debug adapter (missing supportsFreezeThread capability).");
+		return await SendThreadFreezeRequestAsync("freezeThread", threadId, cancellationToken).ConfigureAwait(false);
+	}
+
+	public async Task<DebugThreadFreezeResult> ThawThreadAsync(int threadId, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (threadId <= 0)
+			return DebugThreadFreezeResult.Failed("A positive thread id is required.");
+		if (!_adapterCapabilities.SupportsThawThread)
+			return DebugThreadFreezeResult.Unsupported("Thread thaw is not supported by this debug adapter (missing supportsThawThread capability).");
+		return await SendThreadFreezeRequestAsync("thawThread", threadId, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task<DebugThreadFreezeResult> SendThreadFreezeRequestAsync(string command, int threadId, CancellationToken cancellationToken)
+	{
+		DapClient? client;
+		lock (_gate)
+			client = _client;
+		if (client is null || client.HasExited)
+			return DebugThreadFreezeResult.Failed("No active debug session.");
+		try
+		{
+			var response = await client.SendRequestAsync(
+				command,
+				new Dictionary<string, object?> { ["threadId"] = threadId },
+				DefaultRequestTimeout,
+				cancellationToken).ConfigureAwait(false);
+			if (response.Success)
+				return DebugThreadFreezeResult.Ok();
+			string error = response.Message ?? "unknown error";
+			if (IsNotImplementedOrUnsupported(error))
+				return DebugThreadFreezeResult.Unsupported($"Adapter does not support '{command}': {error}");
+			return DebugThreadFreezeResult.Failed(error);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			string error = string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message;
+			if (IsNotImplementedOrUnsupported(error))
+				return DebugThreadFreezeResult.Unsupported($"Adapter does not support '{command}': {error}");
+			return DebugThreadFreezeResult.Failed(error);
+		}
+	}
+
+	public async Task<DebugMemoryReadResult> ReadMemoryAsync(ulong address, int count, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (count <= 0)
+			return new DebugMemoryReadResult(false, Array.Empty<byte>(), address, "The memory read size must be greater than zero.", Source: "DAP readMemory");
+		int capped = Math.Min(count, 1024 * 1024);
+		DapClient? client;
+		lock (_gate)
+			client = _client;
+		if (client is null || client.HasExited)
+			return new DebugMemoryReadResult(false, Array.Empty<byte>(), address, "No active debug session.", Source: "DAP readMemory");
+		if (!_adapterCapabilities.SupportsReadMemoryRequest)
+			return new DebugMemoryReadResult(false, Array.Empty<byte>(), address,
+				"Memory reads are not supported by this debug adapter (missing supportsReadMemoryRequest capability).",
+				Unsupported: true,
+				Source: "DAP readMemory");
+		try
+		{
+			var response = await client.SendRequestAsync(
+				"readMemory",
+				new Dictionary<string, object?>
+				{
+					["memoryReference"] = "0x" + address.ToString("X", System.Globalization.CultureInfo.InvariantCulture),
+					["count"] = capped,
+					["offset"] = 0,
+				},
+				DefaultRequestTimeout,
+				cancellationToken).ConfigureAwait(false);
+			if (!response.Success)
+			{
+				string error = ExtractErrorMessage(response, "readMemory failed.");
+				bool unsupported = IsNotImplementedOrUnsupported(error);
+				return new DebugMemoryReadResult(false, Array.Empty<byte>(), address, error, unsupported, "DAP readMemory", error);
+			}
+			string? base64 = GetString(response.Body, "data");
+			byte[] bytes;
+			try
+			{
+				bytes = string.IsNullOrWhiteSpace(base64) ? Array.Empty<byte>() : Convert.FromBase64String(base64!);
+			}
+			catch (FormatException ex)
+			{
+				return new DebugMemoryReadResult(false, Array.Empty<byte>(), address, "Invalid base64 memory data: " + ex.Message, Source: "DAP readMemory");
+			}
+			ulong returnedAddress = address;
+			string? addressText = GetString(response.Body, "address");
+			if (!string.IsNullOrWhiteSpace(addressText) &&
+				TryParseDapAddress(addressText, out ulong parsedAddress))
+				returnedAddress = parsedAddress;
+			if (bytes.Length == 0)
+				return new DebugMemoryReadResult(false, Array.Empty<byte>(), returnedAddress, "DAP readMemory returned no bytes.", Source: "DAP readMemory");
+			return new DebugMemoryReadResult(true, bytes, returnedAddress, null, false, "DAP readMemory");
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			string error = string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message;
+			return new DebugMemoryReadResult(false, Array.Empty<byte>(), address, error, IsNotImplementedOrUnsupported(error), "DAP readMemory", error);
+		}
+	}
+
+	private static bool IsNotImplementedOrUnsupported(string? message) =>
+		!string.IsNullOrWhiteSpace(message) &&
+		(message!.Contains("0x80004001", StringComparison.OrdinalIgnoreCase) ||
+		 message.Contains("E_NOTIMPL", StringComparison.OrdinalIgnoreCase) ||
+		 message.Contains("not implemented", StringComparison.OrdinalIgnoreCase) ||
+		 message.Contains("not supported", StringComparison.OrdinalIgnoreCase) ||
+		 message.Contains("unknown command", StringComparison.OrdinalIgnoreCase));
+
+	private static bool TryParseDapAddress(string? text, out ulong address)
+	{
+		address = 0;
+		if (string.IsNullOrWhiteSpace(text))
+			return false;
+		string value = text!.Trim();
+		if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+			return ulong.TryParse(value[2..], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out address);
+		if (ulong.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out address))
+			return true;
+		return ulong.TryParse(value, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out address);
 	}
 
 	public void Dispose()
@@ -2912,6 +3062,8 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapModule
 			SupportsExceptionInfoRequest = GetFlag("supportsExceptionInfoRequest"),
 			SupportsModulesRequest = GetFlag("supportsModulesRequest"),
 			SupportsReadMemoryRequest = GetFlag("supportsReadMemoryRequest"),
+			SupportsFreezeThread = GetFlag("supportsFreezeThread") || GetFlag("supportsFreezeThreads") || GetFlag("supportsThreadFreeze"),
+			SupportsThawThread = GetFlag("supportsThawThread") || GetFlag("supportsThawThreads") || GetFlag("supportsThreadThaw"),
 		};
 		lock (_gate)
 			_adapterCapabilities = capabilities;
@@ -3122,6 +3274,40 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapModule
 			return function + " [" + frame.ModuleName + "]";
 		}
 
+		Dictionary<string, string> modulePaths;
+		lock (_gate)
+		{
+			modulePaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			foreach (var module in _modules.Values)
+			{
+				if (string.IsNullOrWhiteSpace(module.Path) || string.IsNullOrWhiteSpace(module.Name))
+					continue;
+				modulePaths[module.Name] = module.Path;
+				string fileName = Path.GetFileName(module.Path);
+				if (!string.IsNullOrWhiteSpace(fileName))
+					modulePaths[fileName] = module.Path;
+			}
+		}
+
+		TracepointFrameInfo ToTraceFrame(DebugStackFrameInfo frame) =>
+			new(
+				frame.FunctionName ?? "",
+				frame.ModuleName,
+				!string.IsNullOrWhiteSpace(frame.ModuleName) && modulePaths.TryGetValue(frame.ModuleName, out string? path) ? path : null,
+				frame.SourcePath,
+				frame.Line);
+
+		TracepointCallerInfo ResolveCallerMetadata(TracepointFrameInfo frame)
+		{
+			string? modulePath = frame.ModulePath;
+			if (string.IsNullOrWhiteSpace(modulePath) && !string.IsNullOrWhiteSpace(frame.ModuleName))
+				modulePaths.TryGetValue(frame.ModuleName!, out modulePath);
+			if (!string.IsNullOrWhiteSpace(modulePath) &&
+				TracepointSymbolResolver.TryResolveFromSource(modulePath, frame.SourcePath, frame.Line, out int token, out int offset))
+				return new TracepointCallerInfo(frame.ModuleName, token, offset);
+			return new TracepointCallerInfo(frame.ModuleName, frame.MethodToken, frame.ILOffset);
+		}
+
 		builder = new StringBuilder(template.Length + 32);
 		foreach (var token in tokens)
 		{
@@ -3194,21 +3380,24 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapModule
 						var list = await GetFramesAsync().ConfigureAwait(false);
 						value = FrameName(list, 1);
 					}
+					else if (keyword.StartsWith("CALLERMODULE", StringComparison.Ordinal) ||
+						keyword.StartsWith("CALLEROFFSET", StringComparison.Ordinal) ||
+						keyword.StartsWith("CALLERTOKEN", StringComparison.Ordinal))
+					{
+						var list = await GetFramesAsync().ConfigureAwait(false);
+						var traceFrames = new List<TracepointFrameInfo>(list.Count);
+						foreach (var frame in list)
+						{
+							traceFrames.Add(ToTraceFrame(frame));
+						}
+						value = TracepointMessageFormatter.ResolveCallerKeyword(keyword, traceFrames, ResolveCallerMetadata);
+					}
 					else if (keyword.StartsWith("CALLER", StringComparison.Ordinal))
 					{
 						string suffix = keyword["CALLER".Length..];
-						if (suffix.StartsWith("MODULE", StringComparison.Ordinal) ||
-							suffix.StartsWith("OFFSET", StringComparison.Ordinal) ||
-							suffix.StartsWith("TOKEN", StringComparison.Ordinal))
-						{
-							value = "";
-						}
-						else
-						{
-							var list = await GetFramesAsync().ConfigureAwait(false);
-							int index = int.TryParse(suffix, out int callerIndex) ? callerIndex : 1;
-							value = FrameName(list, index);
-						}
+						var list = await GetFramesAsync().ConfigureAwait(false);
+						int index = int.TryParse(suffix, out int callerIndex) ? callerIndex : 1;
+						value = FrameName(list, index);
 					}
 					else if (keyword.StartsWith("CALLSTACK", StringComparison.Ordinal))
 					{

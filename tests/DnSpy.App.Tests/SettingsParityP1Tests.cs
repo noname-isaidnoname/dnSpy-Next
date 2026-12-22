@@ -742,10 +742,12 @@ public sealed class SettingsParityP1Tests
 			Assert.True(stepSystem.IsEnabled);
 			var propEval = FindNamed<CheckBox>(dialog, "DebuggerPropertyEvalCheckBox")!;
 			var stringConv = FindNamed<CheckBox>(dialog, "DebuggerStringConversionCheckBox")!;
-			Assert.True(stringConv.IsEnabled);
-			propEval.IsChecked = false;
-			Dispatcher.UIThread.RunJobs();
+			// Property evaluation/string-conversion toggles are adapter-dependent and disabled
+			// with an explanatory note because netcoredbg has no equivalent launch option.
+			Assert.False(propEval.IsEnabled);
 			Assert.False(stringConv.IsEnabled);
+			Assert.Contains(debuggerPage.GetVisualDescendants().OfType<TextBlock>(),
+				tb => (tb.Text ?? "").Contains("not supported by netcoredbg adapter", StringComparison.OrdinalIgnoreCase));
 			FindCheckBox(debuggerPage, "Show values in hexadecimal").IsChecked = false;
 			FindCheckBox(debuggerPage, "Use digit separators").IsChecked = true;
 			FindCheckBox(debuggerPage, "Sort locals").IsChecked = true;

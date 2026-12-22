@@ -492,10 +492,12 @@
 											<MenuItem Header="Copy All" Click="CopyAllThreadsMenu_Click" />
 											<MenuItem Header="Select All" Click="SelectAllThreadsMenu_Click" />
 											<Separator />
-											<MenuItem Header="Freeze Thread (not supported by netcoredbg adapter)" IsEnabled="False"
-													  ToolTip.Tip="netcoredbg has no DAP per-thread freeze request; Freeze/Thaw are unavailable." />
-											<MenuItem Header="Thaw Thread (not supported by netcoredbg adapter)" IsEnabled="False"
-													  ToolTip.Tip="netcoredbg has no DAP per-thread thaw request; Freeze/Thaw are unavailable." />
+											<MenuItem x:Name="FreezeThreadItem" Header="Freeze Thread"
+													  IsEnabled="{Binding CanFreezeThreads}" Click="FreezeThreadMenu_Click"
+													  ToolTip.Tip="Freeze this thread (requires adapter supportsFreezeThread capability; sends DAP request freezeThread with threadId)." />
+											<MenuItem x:Name="ThawThreadItem" Header="Thaw Thread"
+													  IsEnabled="{Binding CanThawThreads}" Click="ThawThreadMenu_Click"
+													  ToolTip.Tip="Thaw this thread (requires adapter supportsThawThread capability; sends DAP request thawThread with threadId)." />
 										</ContextMenu>
 									</ListBox.ContextMenu>
 									<ListBox.ItemTemplate>
@@ -622,7 +624,8 @@
 												<MenuItem Header="Hexadecimal Display" ToggleType="CheckBox" IsChecked="{Binding UseHexDisplay, Mode=TwoWay}" />
 												<MenuItem Header="Digit Separators" ToggleType="CheckBox" IsChecked="{Binding UseDigitSeparatorsDisplay, Mode=TwoWay}" />
 												<Separator />
-												<MenuItem Header="Object ID / Show in Memory (unsupported)" IsEnabled="False" ToolTip.Tip="{Binding ShowInMemoryNote}" />
+												<MenuItem x:Name="ShowInMemoryRootItem" Header="Show in Memory" Click="ShowInMemoryMenu_Click"
+														  IsEnabled="{Binding CanShowInMemorySelected}" ToolTip.Tip="{Binding ShowInMemoryNote}" />
 											</ContextMenu>
 										</TreeView.ContextMenu>
 										<TreeView.ItemTemplate>
@@ -648,7 +651,9 @@
 															<MenuItem Header="Toggle Hexadecimal Display" Click="ToggleHexDisplayMenu_Click" />
 															<MenuItem Header="Toggle Digit Separators" Click="ToggleDigitSeparatorsMenu_Click" />
 															<Separator />
-															<MenuItem Header="Object ID / Show in Memory (unsupported: no memory API)" IsEnabled="False" ToolTip.Tip="The netcoredbg adapter does not support DAP readMemory and this build has no memory reader API." />
+															<MenuItem Header="Show in Memory" Click="ShowInMemoryMenu_Click"
+																	  IsEnabled="{Binding CanShowInMemory}"
+																	  ToolTip.Tip="Read memory through DAP readMemory (requires a memoryReference and adapter supportsReadMemoryRequest capability)." />
 														</ContextMenu>
 													</StackPanel.ContextMenu>
 													<TextBlock Text="{Binding Name}" IsVisible="{Binding IsScope}"
@@ -802,7 +807,8 @@
 														<MenuItem Header="Toggle Hexadecimal Display" Click="ToggleHexDisplayMenu_Click" />
 														<MenuItem Header="Toggle Digit Separators" Click="ToggleDigitSeparatorsMenu_Click" />
 														<Separator />
-														<MenuItem Header="Object ID / Show in Memory (unsupported: no memory API)" IsEnabled="False" ToolTip.Tip="The netcoredbg adapter does not support DAP readMemory and this build has no memory reader API." />
+														<MenuItem Header="Show in Memory" Click="ShowInMemoryMenu_Click"
+															  IsEnabled="{Binding $parent[Window].DataContext.CanShowInMemory}" ToolTip.Tip="Read memory through DAP readMemory when adapter advertises supportsReadMemoryRequest." />
 														<Separator />
 														<MenuItem Header="Remove Watch" Click="RemoveWatchMenu_Click" />
 													</ContextMenu>
@@ -878,7 +884,7 @@
 		<!-- Bottom status hint for disabled engine-blocked operations -->
 		<Border Grid.Row="4" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
 				BorderThickness="0,1,0,0" Padding="8,3">
-			<TextBlock Text="Processes: one netcoredbg process per target. Freeze/Thaw and Unwind to Frame are disabled (no DAP equivalent); Show in Memory is unavailable (no memory API)."
+			<TextBlock Text="Processes: one netcoredbg process per target. Freeze/Thaw and Show in Memory are enabled only when the adapter advertises the matching capability; Unwind to Frame is disabled (no DAP equivalent)."
 					   FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
 		</Border>
 	</Grid>

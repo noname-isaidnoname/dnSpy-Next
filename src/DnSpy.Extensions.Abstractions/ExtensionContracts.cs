@@ -444,9 +444,9 @@ public sealed record DebugStackFrameInfo(int Id, string FunctionName, string? So
 
 public sealed record DebugScopeInfo(string Name, int VariablesReference, bool Expensive);
 
-public sealed record DebugVariableInfo(string Name, string Value, string Type, int VariablesReference, bool HasChildren);
+public sealed record DebugVariableInfo(string Name, string Value, string Type, int VariablesReference, bool HasChildren, string? MemoryReference = null);
 
-public sealed record DebugEvaluateResult(bool Success, string? Result, string? Type, int VariablesReference, string? Error);
+public sealed record DebugEvaluateResult(bool Success, string? Result, string? Type, int VariablesReference, string? Error, string? MemoryReference = null);
 
 public sealed record DebugStopEvent(
     string Reason,

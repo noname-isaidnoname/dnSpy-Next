@@ -919,6 +919,22 @@ public partial class DebuggerWindow : Window
 
 	private void SelectAllThreadsMenu_Click(object? sender, RoutedEventArgs e) => ThreadsList?.SelectAll();
 
+	private async void FreezeThreadMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		var thread = GetThreadFromControl(sender);
+		if (thread is null && ThreadsList?.SelectedItem is ThreadItemViewModel selected)
+			thread = selected;
+		await ViewModel.FreezeThreadAsync(thread);
+	}
+
+	private async void ThawThreadMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		var thread = GetThreadFromControl(sender);
+		if (thread is null && ThreadsList?.SelectedItem is ThreadItemViewModel selected)
+			thread = selected;
+		await ViewModel.ThawThreadAsync(thread);
+	}
+
 	// ---------------------------------------------------------------------
 	// Call Stack pane
 	// ---------------------------------------------------------------------
@@ -1180,6 +1196,12 @@ public partial class DebuggerWindow : Window
 
 	private void ExpandAllVariablesMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.ExpandAllVariables();
 	private void CollapseAllVariablesMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.CollapseAllVariables();
+
+	private async void ShowInMemoryMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		var node = GetVariableFromMenu(sender) ?? ViewModel.SelectedVariable;
+		await ViewModel.ShowInMemoryAsync(node);
+	}
 
 	private void ToggleShowOnlyPublicMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.ShowOnlyPublicMembers = !ViewModel.ShowOnlyPublicMembers;
 	private void ToggleShowRawLocalsMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.ShowRawLocals = !ViewModel.ShowRawLocals;
