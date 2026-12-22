@@ -39,6 +39,19 @@ public sealed class McpCliReplParityTests
     }
 
     [Fact]
+    public async Task Scripting_VbSharpRAndPrint_WorksLive()
+    {
+        var session = new ScriptingSession("VB");
+        var result = await session.ExecuteAsync("#r \"" + SampleAssemblyPath + "\"\nPrintLine(new DnSpy.SampleLibrary.WorkItem(7, \"vb\").ToString())");
+        Assert.True(result.Success, result.Error);
+        Assert.Contains("#7", result.Output);
+        Assert.Contains("vb", result.Output);
+        var print = await session.ExecuteAsync("Print(\"hello-vb\")");
+        Assert.True(print.Success, print.Error);
+        Assert.Contains("hello-vb", print.Output);
+    }
+
+    [Fact]
     public async Task Scripting_ResponseFile_LoadsContextAndReferences()
     {
         var dir = Path.Combine(Path.GetTempPath(), "dnspy-rsp-test-" + Guid.NewGuid().ToString("N"));
@@ -144,6 +157,68 @@ public sealed class McpCliReplParityTests
 
         using var unknown = await SendAsync(server, """{"jsonrpc":"2.0","id":6,"method":"no/such"}""");
         Assert.Equal(-32601, unknown.RootElement.GetProperty("error").GetProperty("code").GetInt32());
+    }
+
+    [Fact]
+    public void Analyzer_PdbSourceLinePresentAndNullWithoutPdb()
+    {
+        using var workspace = new AssemblyWorkspace();
+        var assembly = workspace.LoadAssembly(SampleAssemblyPath);
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+        var classify = typeNode.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "Classify");
+        var report = new AssemblyAnalyzer().AnalyzeReport(workspace, classify);
+        var callees = report.Sections.First(s => s.Category == AnalysisCategory.Callees).Items;
+        Assert.Contains(callees, i => i.ILOffset > 0 && i.SourceLine is > 0 &&
+            (i.SourcePath?.EndsWith("TaskBoard.cs", StringComparison.OrdinalIgnoreCase) ?? false));
+
+        var temp = Path.Combine(Path.GetTempPath(), "dnspy-analyzer-nopdb-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        try
+        {
+            var dll = Path.Combine(temp, "DnSpy.SampleLibrary.dll");
+            File.Copy(SampleAssemblyPath, dll);
+            using var noPdbWorkspace = new AssemblyWorkspace();
+            var noPdb = noPdbWorkspace.LoadAssembly(dll);
+            var noPdbType = noPdb.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+            var noPdbClassify = noPdbType.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "Classify");
+            var noPdbReport = new AssemblyAnalyzer().AnalyzeReport(noPdbWorkspace, noPdbClassify);
+            var noPdbCallees = noPdbReport.Sections.First(s => s.Category == AnalysisCategory.Callees).Items;
+            Assert.Contains(noPdbCallees, i => i.ILOffset > 0);
+            Assert.All(noPdbCallees, i =>
+            {
+                Assert.Null(i.SourceLine);
+                Assert.Null(i.SourcePath);
+            });
+        }
+        finally
+        {
+            try { Directory.Delete(temp, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void Example1_RegistersRealContextMenuContributions()
+    {
+        var host = new CollectingHost();
+        new DnSpy.Extension.Examples.Example1Extension().Initialize(host);
+        Assert.Contains(host.ContextMenuItems, c => c.Target == ExtensionContextMenuTarget.ExplorerTree &&
+            c.Path.Contains("Context Command", StringComparison.Ordinal) && c.CommandId == "DnSpy.Examples.Example1.ContextCommand");
+        Assert.Contains(host.ContextMenuItems, c => c.Target == ExtensionContextMenuTarget.CodeDocument &&
+            c.CommandId == "DnSpy.Examples.Example1.ContextCommand");
+    }
+
+    private sealed class CollectingHost : IExtensionHost
+    {
+        public string AppVersion => "1.0.0";
+        public List<ExtensionFeature> Features { get; } = new();
+        public List<ExtensionContextMenuEntry> ContextMenuItems { get; } = new();
+        public List<ExtensionToolBarItem> ToolBarItems { get; } = new();
+        public List<IAppSettingsPageProvider> SettingsPages { get; } = new();
+        public void RegisterFeature(ExtensionFeature feature) => Features.Add(feature);
+        public void RegisterContextMenuItem(ExtensionContextMenuEntry item) => ContextMenuItems.Add(item);
+        public void RegisterToolBarItem(ExtensionToolBarItem item) => ToolBarItems.Add(item);
+        public void RegisterSettingsPage(IAppSettingsPageProvider page) => SettingsPages.Add(page);
+        public void Log(string message, ExtensionLogLevel level = ExtensionLogLevel.Info) { }
     }
 
     [Fact]

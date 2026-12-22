@@ -756,6 +756,7 @@ public sealed class ExtensionRegistry
         public void RegisterToolWindow(ExtensionToolWindow window) => _inner.RegisterToolWindow(window);
         public void RegisterTreeColorizer(ExtensionTreeColorizer colorizer) => _inner.RegisterTreeColorizer(colorizer);
         public void RegisterToolBarItem(ExtensionToolBarItem item) => _inner.RegisterToolBarItem(item);
+        public void RegisterContextMenuItem(ExtensionContextMenuEntry item) => _inner.RegisterContextMenuItem(item);
         public void WriteOutput(string message, ExtensionLogLevel level = ExtensionLogLevel.Info, string source = "Extensions") => _inner.WriteOutput(message, level, source);
         public void RunOnUIThread(Action action) => _inner.RunOnUIThread(action);
         public T RunOnUIThread<T>(Func<T> func) => _inner.RunOnUIThread(func);

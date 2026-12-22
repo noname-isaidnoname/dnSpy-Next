@@ -355,7 +355,7 @@ public sealed partial class AssemblyAnalyzer
 					var token = unchecked((int)method.MDToken.Raw);
 					if (!seen.Add((assembly, token)))
 						continue;
-					results.Add(new AnalysisItem(
+					results.Add(AnalysisPdbSourceMap.WithSource(assembly, new AnalysisItem(
 						AnalysisItemKind.Caller,
 						assembly,
 						token,
@@ -363,7 +363,7 @@ public sealed partial class AssemblyAnalyzer
 						$"in {assembly.Name}",
 						true,
 						ILOffset: matchOffset,
-						ReferenceToken: matchToken));
+						ReferenceToken: matchToken), token, matchOffset));
 				}
 			}
 		}
@@ -434,7 +434,7 @@ public sealed partial class AssemblyAnalyzer
 					var token = unchecked((int)method.MDToken.Raw);
 					if (!seen.Add((assembly, token)))
 						continue;
-					results.Add(new AnalysisItem(
+					results.Add(AnalysisPdbSourceMap.WithSource(assembly, new AnalysisItem(
 						AnalysisItemKind.Caller,
 						assembly,
 						token,
@@ -442,7 +442,7 @@ public sealed partial class AssemblyAnalyzer
 						$"in {assembly.Name}",
 						true,
 						ILOffset: matchOffset,
-						ReferenceToken: matchToken));
+						ReferenceToken: matchToken), token, matchOffset));
 				}
 			}
 		}
@@ -520,7 +520,7 @@ public sealed partial class AssemblyAnalyzer
 					var token = unchecked((int)method.MDToken.Raw);
 					if (!seen.Add((assembly, token)))
 						continue;
-					results.Add(new AnalysisItem(
+					results.Add(AnalysisPdbSourceMap.WithSource(assembly, new AnalysisItem(
 						AnalysisItemKind.TypeReference,
 						assembly,
 						token,
@@ -528,7 +528,7 @@ public sealed partial class AssemblyAnalyzer
 						$"in {assembly.Name}",
 						true,
 						ILOffset: matchOffset,
-						ReferenceToken: unchecked((int)target.MDToken.Raw)));
+						ReferenceToken: unchecked((int)target.MDToken.Raw)), token, matchOffset));
 				}
 			}
 		}

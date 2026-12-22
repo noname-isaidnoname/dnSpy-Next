@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
@@ -183,4 +184,113 @@ public sealed class McpCliReplAppParityTests
         Assert.False(s.Vm.Settings.AnalyzerSingleClickExpands);
     }
 
+
+    [AvaloniaFact]
+    public async Task OutputHighlightCurrentLineAndVirtualSpaceRenderAndPersist()
+    {
+        using var s = new Session();
+        s.Vm.ShowBottomDock(BottomDockTab.Output);
+        s.Vm.Output.Add("out-one", OutputLevel.Info);
+        s.Vm.Output.Add("out-two", OutputLevel.Warning);
+        var window = new DnSpy.App.Views.MainWindow { DataContext = s.Vm, Width = 1200, Height = 800 };
+        window.Show();
+        try
+        {
+            DnSpy.App.Tests.McpCliReplAppParityTestsHelper.Render(window);
+            var view = window.GetVisualDescendants().OfType<DnSpy.App.Views.OutputPanelView>().First();
+            var current = s.Vm.Output.FilteredEntries.Last();
+            s.Vm.Output.CurrentEntry = current;
+            s.Vm.Output.HighlightCurrentLine = true;
+            Assert.True(current.IsCurrent);
+            var brush = Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(current.RowBackground);
+            Assert.NotEqual(Avalonia.Media.Colors.Transparent, brush.Color);
+            s.Vm.Output.HighlightCurrentLine = false;
+            Assert.Equal(Avalonia.Media.Colors.Transparent,
+                Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(current.RowBackground).Color);
+            Assert.False(s.Vm.Settings.OutputHighlightCurrentLine);
+
+            s.Vm.Output.ShowVirtualSpace = true;
+            DnSpy.App.Tests.McpCliReplAppParityTestsHelper.Render(window);
+            Assert.True(s.Vm.Settings.OutputShowVirtualSpace);
+            Assert.True(view.VirtualSpaceBottomPadding > 0, "virtual-space bottom padding was not applied");
+            Assert.NotNull(view.EntriesScrollViewer);
+            Assert.True(view.EntriesScrollViewer!.Padding.Bottom > 0);
+            s.Vm.Output.ShowVirtualSpace = false;
+            DnSpy.App.Tests.McpCliReplAppParityTestsHelper.Render(window);
+            Assert.Equal(0, view.VirtualSpaceBottomPadding);
+        }
+        finally
+        {
+            try { window.Close(); } catch { }
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Example1_ContextMenuAppearsAndRuns_AndToolWindowUsesSingleDockApi()
+    {
+        using var s = new Session();
+        Assert.True(await s.Vm.OpenAssemblyAsync(SampleAssemblyPath, showErrors: false));
+        var window = new DnSpy.App.Views.MainWindow { DataContext = s.Vm, Width = 1200, Height = 800 };
+        window.Show();
+        try
+        {
+            DnSpy.App.Tests.McpCliReplAppParityTestsHelper.Render(window);
+            var explorer = s.Vm.Explorer;
+            Assert.NotNull(explorer.Roots.FirstOrDefault());
+            var nodeVm = explorer.Roots[0];
+            var method = typeof(DnSpy.App.Views.MainWindow).GetMethod("BuildExplorerContextMenu",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var menu = Assert.IsType<Avalonia.Controls.ContextMenu>(method.Invoke(window, new object?[] { nodeVm }));
+            var exampleMenu = menu.Items.OfType<Avalonia.Controls.MenuItem>()
+                .FirstOrDefault(m => (m.Header?.ToString() ?? "") == "Example 1");
+            Assert.NotNull(exampleMenu);
+            var leaf = exampleMenu!.Items.OfType<Avalonia.Controls.MenuItem>()
+                .FirstOrDefault(m => (m.Header?.ToString() ?? "") == "Context Command");
+            Assert.NotNull(leaf);
+            leaf!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.MenuItem.ClickEvent));
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Contains(s.Dialogs.Messages, m => m.Message.Contains("Context Command from Example 1", StringComparison.Ordinal));
+
+            Assert.Contains(s.Vm.Extensions.Panels, p => p.Id == "DnSpy.Examples.Example2.ToolWindow");
+            string? openedId = null;
+            s.Vm.Extensions.ToolWindowOpenRequested += (_, id) => openedId = id;
+            Assert.True(s.Vm.Extensions.OpenToolWindow("DnSpy.Examples.Example2.ToolWindow"));
+            Assert.Equal("DnSpy.Examples.Example2.ToolWindow", openedId);
+            Assert.Equal("DnSpy.Examples.Example2.ToolWindow", s.Vm.Extensions.ActiveToolWindowId);
+            Assert.False(s.Vm.Extensions.OpenToolWindow("no.such.tool.window"));
+        }
+        finally
+        {
+            try { window.Close(); } catch { }
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task VbRepl_SharpRAndPrintWorkLive()
+    {
+        using var s = new Session();
+        s.Vm.SetReplLanguage("VB");
+        s.Vm.ScriptCode = "#r \"" + SampleAssemblyPath + "\"";
+        await s.Vm.RunScriptAsync();
+        s.Vm.ScriptCode = "PrintLine(new DnSpy.SampleLibrary.WorkItem(7, \"vb-live\").ToString())";
+        await s.Vm.RunScriptAsync();
+        Assert.Contains("#7", s.Vm.ScriptOutput);
+        Assert.Contains("vb-live", s.Vm.ScriptOutput);
+        s.Vm.ScriptCode = "Print(\"vb-print-live\")";
+        await s.Vm.RunScriptAsync();
+        Assert.Contains("vb-print-live", s.Vm.ScriptOutput);
+    }
+}
+
+
+internal static class McpCliReplAppParityTestsHelper
+{
+    public static void Render(Avalonia.Controls.Window window)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+    }
 }

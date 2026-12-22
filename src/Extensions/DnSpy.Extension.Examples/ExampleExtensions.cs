@@ -45,6 +45,7 @@ public sealed class Example1Extension : IDnSpyExtension
         AddShowCommand("DnSpy.Examples.Example1.Command4", "Command #4", "Command #4");
         AddShowCommand("DnSpy.Examples.Example1.Command5", "Command #5", "Command #5");
         AddShowCommand("DnSpy.Examples.Example1.ViewCommand1", "Command #1", "View Command #1", "Ctrl+Alt+2");
+        AddShowCommand("DnSpy.Examples.Example1.ContextCommand", "Example 1 Context Command", "Context Command from Example 1");
 
         host.RegisterMenuItem(new ExtensionMenuItem(Id, "Extension/Command #1", "DnSpy.Examples.Example1.Command1", "Ctrl+Alt+1", Order: 0));
         host.RegisterMenuItem(new ExtensionMenuItem(Id, "Extension/Command #2", "DnSpy.Examples.Example1.Command2", Order: 10));
@@ -54,6 +55,18 @@ public sealed class Example1Extension : IDnSpyExtension
         host.RegisterMenuItem(new ExtensionMenuItem(Id, "View/Command #1", "DnSpy.Examples.Example1.ViewCommand1", "Ctrl+Alt+2", Order: 1000));
 
         host.RegisterToolBarItem(new ExtensionToolBarItem(Id, "DnSpy.Examples.Example1.Toolbar", "Click Me", "DnSpy.Examples.Example1.Command1", "Assembly", "Example 1 toolbar command"));
+        host.RegisterContextMenuItem(new ExtensionContextMenuEntry(
+            Id,
+            ExtensionContextMenuTarget.ExplorerTree,
+            "Example 1/Context Command",
+            "DnSpy.Examples.Example1.ContextCommand",
+            ctx => ctx.Node is not null && ctx.Token != 0));
+        host.RegisterContextMenuItem(new ExtensionContextMenuEntry(
+            Id,
+            ExtensionContextMenuTarget.CodeDocument,
+            "Example 1/Context Command",
+            "DnSpy.Examples.Example1.ContextCommand",
+            ctx => ctx.Token != 0));
         host.RegisterSettingsPage(new ExampleSettingsPageProvider(host));
         host.Log("Hello from Example 1! Commands, shortcuts and settings page registered.", ExtensionLogLevel.Info);
         host.WriteOutput("Example 1 loaded: commands, shortcuts and settings page registered.", ExtensionLogLevel.Info, "Extensions");

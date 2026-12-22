@@ -181,7 +181,8 @@ public sealed partial class AssemblyAnalyzer
 						if (callees.Count > before)
 						{
 							var operandToken = GetOperandToken(instruction.Operand);
-							callees[^1] = callees[^1] with { ILOffset = unchecked((int)instruction.Offset), ReferenceToken = operandToken != 0 ? operandToken : callees[^1].Token };
+							var offset = unchecked((int)instruction.Offset);
+							callees[^1] = AnalysisPdbSourceMap.WithSource(assembly, callees[^1] with { ILOffset = offset, ReferenceToken = operandToken != 0 ? operandToken : callees[^1].Token }, unchecked((int)target.MDToken.Raw), offset);
 						}
 					}
 					if (IsFieldAccessCode(code))
@@ -191,7 +192,8 @@ public sealed partial class AssemblyAnalyzer
 						if (fields.Count > before)
 						{
 							var operandToken = GetOperandToken(instruction.Operand);
-							fields[^1] = fields[^1] with { ILOffset = unchecked((int)instruction.Offset), ReferenceToken = operandToken != 0 ? operandToken : fields[^1].Token };
+							var offset = unchecked((int)instruction.Offset);
+							fields[^1] = AnalysisPdbSourceMap.WithSource(assembly, fields[^1] with { ILOffset = offset, ReferenceToken = operandToken != 0 ? operandToken : fields[^1].Token }, unchecked((int)target.MDToken.Raw), offset);
 						}
 					}
 					CollectInstructionTypeReferences(instruction.Operand, assembly, index, types, seenTypes, MaxTypeReferences);
@@ -585,7 +587,7 @@ public sealed partial class AssemblyAnalyzer
 					var token = unchecked((int)method.MDToken.Raw);
 					if (!seen.Add((assembly, token)))
 						continue;
-					items.Add(ItemForMethod(assembly, method, AnalysisItemKind.Caller) with { ILOffset = matchOffset, ReferenceToken = unchecked((int)target.MDToken.Raw) });
+					items.Add(AnalysisPdbSourceMap.WithSource(assembly, ItemForMethod(assembly, method, AnalysisItemKind.Caller) with { ILOffset = matchOffset, ReferenceToken = unchecked((int)target.MDToken.Raw) }, token, matchOffset));
 				}
 			}
 		}
@@ -875,7 +877,7 @@ public sealed partial class AssemblyAnalyzer
 					var token = unchecked((int)method.MDToken.Raw);
 					if (!seen.Add((assembly, token)))
 						continue;
-					items.Add(ItemForMethod(assembly, method, AnalysisItemKind.Caller) with { ILOffset = matchOffset, ReferenceToken = unchecked((int)target.MDToken.Raw) });
+					items.Add(AnalysisPdbSourceMap.WithSource(assembly, ItemForMethod(assembly, method, AnalysisItemKind.Caller) with { ILOffset = matchOffset, ReferenceToken = unchecked((int)target.MDToken.Raw) }, token, matchOffset));
 				}
 			}
 		}

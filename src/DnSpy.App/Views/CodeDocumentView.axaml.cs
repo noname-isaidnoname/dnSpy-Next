@@ -41,6 +41,7 @@ public partial class CodeDocumentView : UserControl
     private bool _waitingForWordWrapChord;
     private Task<bool>? _lastGoToTokenTask;
     private Task<bool>? _lastGoToTableRowTask;
+    private readonly List<Control> _extensionContextMenuItems = new();
 
     public CodeDocumentView()
     {
@@ -1101,7 +1102,90 @@ public partial class CodeDocumentView : UserControl
             bookmarkClearDocumentItem.IsEnabled = bookmarkSupported && main!.Bookmarks.Items.Any(b => ReferenceEquals(b.Document, _vm));
         if (bookmarkShowPanelItem is not null)
             bookmarkShowPanelItem.IsEnabled = main is not null;
+
+        UpdateExtensionContextMenuItems(menu, main);
     }
+
+    private void UpdateExtensionContextMenuItems(ContextMenu menu, MainWindowViewModel? main)
+    {
+        foreach (var old in _extensionContextMenuItems)
+        {
+            try { menu.Items.Remove(old); } catch { }
+        }
+        _extensionContextMenuItems.Clear();
+        if (main is null || _vm is null)
+            return;
+        var token = TryGetContextToken(out int contextToken, out _) ? contextToken : _vm.EntityToken;
+        if (token == 0 && _vm.Node is { } node)
+            token = node.Token;
+        var context = new ExtensionContextMenuContext(
+            ExtensionContextMenuTarget.CodeDocument,
+            _vm.Assembly,
+            _vm.Node,
+            token,
+            _vm.Kind.ToString(),
+            _vm.IsModified,
+            _vm.IsEditableIl);
+        var commands = main.Extensions.Commands.ToDictionary(c => c.Id, StringComparer.Ordinal);
+        var entries = main.Extensions.ContextMenuItems
+            .Where(e => e.Target == ExtensionContextMenuTarget.CodeDocument)
+            .Where(e => e.Predicate?.Invoke(context) != false)
+            .OrderBy(e => e.Order)
+            .ToList();
+        if (entries.Count == 0)
+            return;
+        if (menu.Items.Count > 0 && menu.Items[^1] is not Separator)
+        {
+            var sep = new Separator();
+            menu.Items.Add(sep);
+            _extensionContextMenuItems.Add(sep);
+        }
+        foreach (var entry in entries)
+        {
+            if (!commands.TryGetValue(entry.CommandId, out var command))
+                continue;
+            var segments = entry.Path.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (segments.Length == 0)
+                segments = new[] { command.Title };
+            ItemsControl current = menu;
+            MenuItem? parent = null;
+            for (int i = 0; i < segments.Length - 1; i++)
+            {
+                var title = segments[i];
+                var next = current.Items.OfType<MenuItem>()
+                    .FirstOrDefault(m => string.Equals(MenuHeaderText(m.Header), title, StringComparison.OrdinalIgnoreCase));
+                if (next is null)
+                {
+                    next = new MenuItem { Header = title };
+                    current.Items.Add(next);
+                    _extensionContextMenuItems.Add(next);
+                }
+                current = next;
+                parent = next;
+            }
+            var leaf = new MenuItem { Header = segments[^1] };
+            var gesture = entry.KeyGesture ?? command.KeyGesture;
+            if (!string.IsNullOrWhiteSpace(gesture))
+            {
+                try { leaf.InputGesture = KeyGesture.Parse(gesture); } catch { }
+            }
+            var captured = command;
+            leaf.Click += (_, _) =>
+            {
+                try
+                {
+                    if (captured.CanExecute?.Invoke() != false)
+                        captured.Execute();
+                }
+                catch { }
+            };
+            current.Items.Add(leaf);
+            _extensionContextMenuItems.Add(leaf);
+        }
+    }
+
+    private static string MenuHeaderText(object? header) =>
+        (header?.ToString() ?? "").Replace("_", "").Trim();
 
     private static MenuItem? FindContextItem(ContextMenu menu, string name) =>
         menu.Items.OfType<MenuItem>().FirstOrDefault(m => m.Name == name);

@@ -25,6 +25,8 @@ public sealed class OutputEntry : ObservableObject
 {
 	private bool _showTimestamp = true;
 	private string _timestampFormat = AppSettings.DefaultOutputTimestampFormat;
+	private bool _highlightCurrentLine = true;
+	private bool _isCurrent;
 
 	public DateTime Timestamp { get; init; } = DateTime.Now;
 	public OutputLevel Level { get; init; }
@@ -38,6 +40,31 @@ public sealed class OutputEntry : ObservableObject
 		get => _showTimestamp;
 		set => SetProperty(ref _showTimestamp, value);
 	}
+
+	public bool HighlightCurrentLine
+	{
+		get => _highlightCurrentLine;
+		set
+		{
+			if (SetProperty(ref _highlightCurrentLine, value))
+				OnPropertyChanged(nameof(RowBackground));
+		}
+	}
+
+	public bool IsCurrent
+	{
+		get => _isCurrent;
+		set
+		{
+			if (SetProperty(ref _isCurrent, value))
+				OnPropertyChanged(nameof(RowBackground));
+		}
+	}
+
+	/// <summary>Current-row brush when highlight-current-line is enabled, otherwise transparent.</summary>
+	public IBrush RowBackground => _isCurrent && _highlightCurrentLine
+		? new ImmutableSolidColorBrush(ThemeManager.Current.CurrentLineBackground)
+		: Brushes.Transparent;
 
 	public string TimestampFormat
 	{
@@ -88,6 +115,7 @@ public sealed class OutputPanelViewModel : ObservableObject
 	private bool _highlightCurrentLine = true;
 	private bool _showVirtualSpace;
 	private bool _clearing;
+	private OutputEntry? _currentEntry;
 	private readonly Dictionary<string, int> _sourceLineNumbers = new(StringComparer.Ordinal);
 	private readonly ObservableCollection<OutputEntry> _filteredEntries = new();
 
@@ -174,8 +202,28 @@ public sealed class OutputPanelViewModel : ObservableObject
 		get => _highlightCurrentLine;
 		set
 		{
-			if (SetProperty(ref _highlightCurrentLine, value))
-				OptionsChanged?.Invoke(this, EventArgs.Empty);
+			if (!SetProperty(ref _highlightCurrentLine, value))
+				return;
+			foreach (var entry in Entries)
+				entry.HighlightCurrentLine = value;
+			OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	/// <summary>Row rendered with the theme's current-line background when HighlightCurrentLine is enabled.</summary>
+	public OutputEntry? CurrentEntry
+	{
+		get => _currentEntry;
+		set
+		{
+			if (ReferenceEquals(_currentEntry, value))
+				return;
+			if (_currentEntry is not null)
+				_currentEntry.IsCurrent = false;
+			_currentEntry = value;
+			if (_currentEntry is not null)
+				_currentEntry.IsCurrent = true;
+			OnPropertyChanged(nameof(CurrentEntry));
 		}
 	}
 
@@ -243,10 +291,15 @@ public sealed class OutputPanelViewModel : ObservableObject
 				LineNumber = ++sourceLineNumber,
 				ShowTimestamp = _showTimestamps,
 				TimestampFormat = _timestampFormat,
+				HighlightCurrentLine = _highlightCurrentLine,
 			};
 			Entries.Add(entry);
 			if (string.Equals(source, _selectedSource, StringComparison.Ordinal) && MatchesFilter(entry))
+			{
 				_filteredEntries.Add(entry);
+				if (_currentEntry is null)
+					CurrentEntry = entry;
+			}
 		}
 		_sourceLineNumbers[source] = sourceLineNumber;
 		OnPropertyChanged(nameof(HasEntries));
@@ -259,6 +312,7 @@ public sealed class OutputPanelViewModel : ObservableObject
 		_clearing = true;
 		try
 		{
+			CurrentEntry = null;
 			Entries.Clear();
 			_filteredEntries.Clear();
 			_sourceLineNumbers.Clear();
@@ -299,6 +353,8 @@ public sealed class OutputPanelViewModel : ObservableObject
 			if (string.Equals(entry.Source, _selectedSource, StringComparison.Ordinal) && MatchesFilter(entry))
 				_filteredEntries.Add(entry);
 		}
+		if (_currentEntry is not null && !_filteredEntries.Contains(_currentEntry))
+			CurrentEntry = _filteredEntries.LastOrDefault();
 	}
 
 	/// <summary>Plain-text lines for the selected source (or a specific entry), honoring timestamps.</summary>
@@ -935,7 +991,8 @@ public sealed class AnalysisItemViewModel : ObservableObject
 	public bool CanNavigate => Item.IsLocal && Item.Token != 0;
 	public int ILOffset => Item.ILOffset;
 	public int ReferenceToken => Item.ReferenceToken;
-	public int SourceLine => Item.SourceLine;
+	public int? SourceLine => Item.SourceLine;
+	public string? SourcePath => Item.SourcePath;
 	public ICommand NavigateCommand { get; }
 	public ICommand OpenCommand { get; }
 	public ICommand OpenInNewTabCommand { get; }

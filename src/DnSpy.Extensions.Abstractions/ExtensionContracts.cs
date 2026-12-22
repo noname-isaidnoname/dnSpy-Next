@@ -196,6 +196,33 @@ public sealed record ExtensionPanelContribution(
     Func<object?> CreateView,
     string? IconHint = null);
 
+/// <summary>Context menu surfaces that extensions can contribute to.</summary>
+public enum ExtensionContextMenuTarget
+{
+    ExplorerTree,
+    CodeDocument,
+}
+
+/// <summary>Context passed to extension context-menu predicates.</summary>
+public sealed record ExtensionContextMenuContext(
+    ExtensionContextMenuTarget Target,
+    LoadedAssembly? Assembly = null,
+    AssemblyTreeNode? Node = null,
+    int Token = 0,
+    string? DocumentKind = null,
+    bool IsDocumentModified = false,
+    bool IsEditable = false);
+
+/// <summary>Contributed context-menu item bound to a registered command id.</summary>
+public sealed record ExtensionContextMenuEntry(
+    string ExtensionId,
+    ExtensionContextMenuTarget Target,
+    string Path,
+    string CommandId,
+    Func<ExtensionContextMenuContext, bool>? Predicate = null,
+    string? KeyGesture = null,
+    double Order = 0);
+
 /// <summary>Toolbar button contribution bound to a registered command id.</summary>
 public sealed record ExtensionToolBarItem(
     string ExtensionId,
@@ -264,6 +291,9 @@ public interface IExtensionHost
     void RegisterToolWindow(ExtensionToolWindow window) { }
     void RegisterTreeColorizer(ExtensionTreeColorizer colorizer) { }
     void RegisterToolBarItem(ExtensionToolBarItem item) { }
+    void RegisterContextMenuItem(ExtensionContextMenuEntry item) { }
+    /// <summary>Opens the extension tool window with the given id in the host's dock.</summary>
+    void OpenToolWindow(string id) { }
 
     // ---- output / UI / service locator ----
     void WriteOutput(string message, ExtensionLogLevel level = ExtensionLogLevel.Info, string source = "Extensions") => Log(message, level);

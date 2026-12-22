@@ -46,7 +46,6 @@ public sealed class ScriptingSession : IScriptingSession
         "System.IO",
         "System.Text",
         "System.Text.RegularExpressions",
-        "Microsoft.VisualBasic",
     ];
 
     private readonly string _language;
@@ -69,6 +68,8 @@ public sealed class ScriptingSession : IScriptingSession
     private List<string> _vbSearchPaths = new();
     private static readonly MethodInfo s_createVbScriptCompilation =
         typeof(VisualBasicCompilation).GetMethod("CreateScriptCompilation", BindingFlags.NonPublic | BindingFlags.Static)!;
+    private static readonly Lazy<byte[]?> s_vbBridgeImage = new(BuildVbGlobalsBridge, isThreadSafe: true);
+    private const string VbGlobalsNamespace = "DnSpyVbGlobals";
     private CancellationTokenSource? _currentCts;
     private bool _initialized;
     private int _generation;
@@ -177,7 +178,22 @@ public sealed class ScriptingSession : IScriptingSession
             {
                 if (IsVisualBasic)
                 {
-                    var vbResult = await ExecuteVisualBasicCoreAsync(normalized, options, collector, linked.Token, generation).ConfigureAwait(false);
+                    var vbCode = ExtractVbReferences(normalized, options, out var vbExtraRefs);
+                    var vbOptions = options;
+                    if (vbExtraRefs.Count > 0)
+                    {
+                        vbOptions = new ScriptExecutionOptions
+                        {
+                            ReferencePaths = options.ReferencePaths.Concat(vbExtraRefs).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                            Imports = options.Imports,
+                            SearchDirectories = options.SearchDirectories,
+                            LoadConfig = options.LoadConfig,
+                            IncludeStateMachine = options.IncludeStateMachine,
+                            OnOutput = options.OnOutput,
+                            WorkingDirectory = options.WorkingDirectory,
+                        };
+                    }
+                    var vbResult = await ExecuteVisualBasicCoreAsync(vbCode, vbOptions, collector, linked.Token, generation).ConfigureAwait(false);
                     if (vbResult.Cancelled)
                         cancelled = true;
                     else if (vbResult.Error is not null)
@@ -374,6 +390,8 @@ public sealed class ScriptingSession : IScriptingSession
         if (IsVisualBasic)
         {
             var uniqueImports = imports.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (!uniqueImports.Contains(VbGlobalsNamespace, StringComparer.OrdinalIgnoreCase))
+                uniqueImports.Add(VbGlobalsNamespace);
             _vbBaseImports = uniqueImports;
             _vbSearchPaths = metadataSearchPaths.Concat(sourceSearchPaths).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             _vbBaseReferences = BuildVisualBasicReferences(references, uniqueImports, _vbSearchPaths, warnings);
@@ -522,6 +540,13 @@ public sealed class ScriptingSession : IScriptingSession
             }
         }
         AddPath(typeof(ScriptGlobals).Assembly.Location);
+        try
+        {
+            var bridgeImage = s_vbBridgeImage.Value;
+            if (bridgeImage is { Length: > 0 })
+                result.Add(MetadataReference.CreateFromImage(bridgeImage));
+        }
+        catch { }
         return result;
     }
 
@@ -533,6 +558,8 @@ public sealed class ScriptingSession : IScriptingSession
         {
             cancellationToken.ThrowIfCancellationRequested();
             var imports = _vbBaseImports.Concat(options.Imports).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (!imports.Contains(VbGlobalsNamespace, StringComparer.OrdinalIgnoreCase))
+                imports.Add(VbGlobalsNamespace);
             var extraRefs = new List<string>();
             var warnings = new List<string>();
             foreach (var path in options.ReferencePaths)
@@ -673,9 +700,141 @@ public sealed class ScriptingSession : IScriptingSession
         }
     }
 
-    private static readonly Regex s_vbGlobalPattern = new(
-        @"(?<![\w.])(?<name>PrintOptions|PrintLineError|PrintError|PrintLine|Print|ShowOKCancel|ShowYesNo|ShowYesNoCancel|ShowInput|Show|Ask|Resolve|TryResolve|CreateWriter|Break|UIDispatcher|Token)\b",
-        RegexOptions.Compiled);
+    private static byte[]? BuildVbGlobalsBridge()
+    {
+        try
+        {
+            const string source = """
+Namespace DnSpyVbGlobals
+Public Module ScriptGlobalsBridge
+    Public ReadOnly Property PrintOptions As DnSpy.Extension.Scripting.ScriptPrintOptions
+        Get
+            Return DnSpy.Extension.Scripting.VbScriptGlobals.PrintOptions
+        End Get
+    End Property
+    Public ReadOnly Property Token As System.Threading.CancellationToken
+        Get
+            Return DnSpy.Extension.Scripting.VbScriptGlobals.Token
+        End Get
+    End Property
+    Public ReadOnly Property UIDispatcher As System.Action(Of System.Action)
+        Get
+            Return DnSpy.Extension.Scripting.VbScriptGlobals.UIDispatcher
+        End Get
+    End Property
+    Public Sub Print(text As String)
+        DnSpy.Extension.Scripting.VbScriptGlobals.Print(text)
+    End Sub
+    Public Sub Print(value As Object)
+        DnSpy.Extension.Scripting.VbScriptGlobals.Print(value)
+    End Sub
+    Public Sub Print(fmt As String, ParamArray args As Object())
+        DnSpy.Extension.Scripting.VbScriptGlobals.Print(fmt, args)
+    End Sub
+    Public Sub PrintLine()
+        DnSpy.Extension.Scripting.VbScriptGlobals.PrintLine()
+    End Sub
+    Public Sub PrintLine(text As String)
+        DnSpy.Extension.Scripting.VbScriptGlobals.PrintLine(text)
+    End Sub
+    Public Sub PrintLine(value As Object)
+        DnSpy.Extension.Scripting.VbScriptGlobals.PrintLine(value)
+    End Sub
+    Public Sub PrintLine(fmt As String, ParamArray args As Object())
+        DnSpy.Extension.Scripting.VbScriptGlobals.PrintLine(fmt, args)
+    End Sub
+    Public Sub PrintError(text As String)
+        DnSpy.Extension.Scripting.VbScriptGlobals.PrintError(text)
+    End Sub
+    Public Sub PrintError(fmt As String, ParamArray args As Object())
+        DnSpy.Extension.Scripting.VbScriptGlobals.PrintError(fmt, args)
+    End Sub
+    Public Sub PrintLineError(text As String)
+        DnSpy.Extension.Scripting.VbScriptGlobals.PrintLineError(text)
+    End Sub
+    Public Sub PrintLineError(fmt As String, ParamArray args As Object())
+        DnSpy.Extension.Scripting.VbScriptGlobals.PrintLineError(fmt, args)
+    End Sub
+    Public Function Show(message As String, Optional title As String = "dnSpy Next") As String
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.Show(message, title)
+    End Function
+    Public Function ShowOKCancel(message As String, Optional title As String = "dnSpy Next") As Boolean
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.ShowOKCancel(message, title)
+    End Function
+    Public Function ShowYesNo(message As String, Optional title As String = "dnSpy Next") As Boolean
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.ShowYesNo(message, title)
+    End Function
+    Public Function ShowYesNoCancel(message As String, Optional title As String = "dnSpy Next") As Boolean
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.ShowYesNoCancel(message, title)
+    End Function
+    Public Function ShowInput(title As String, prompt As String, Optional defaultValue As String = Nothing) As String
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.ShowInput(title, prompt, defaultValue)
+    End Function
+    Public Function Ask(Of T)(labelMessage As String, Optional defaultText As String = Nothing, Optional title As String = Nothing) As T
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.Ask(Of T)(labelMessage, defaultText, title)
+    End Function
+    Public Function Resolve(Of T As Class)() As T
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.Resolve(Of T)()
+    End Function
+    Public Function TryResolve(Of T As Class)() As T
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.TryResolve(Of T)()
+    End Function
+    Public Sub UI(action As System.Action)
+        DnSpy.Extension.Scripting.VbScriptGlobals.UI(action)
+    End Sub
+    Public Function UI(Of T)(func As System.Func(Of T)) As T
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.UI(Of T)(func)
+    End Function
+    Public Sub Break()
+        DnSpy.Extension.Scripting.VbScriptGlobals.Break()
+    End Sub
+    Public Function CreateWriter() As DnSpy.Extension.Scripting.CachedScriptWriter
+        Return DnSpy.Extension.Scripting.VbScriptGlobals.CreateWriter()
+    End Function
+End Module
+End Namespace
+""";
+            var refs = new List<MetadataReference>();
+            var tpa = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
+            foreach (var path in (tpa ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                try
+                {
+                    if (File.Exists(path))
+                        refs.Add(MetadataReference.CreateFromFile(path));
+                }
+                catch { }
+            }
+            try
+            {
+                var own = typeof(VbScriptGlobals).Assembly.Location;
+                if (!string.IsNullOrEmpty(own) && File.Exists(own))
+                    refs.Add(MetadataReference.CreateFromFile(own));
+            }
+            catch { }
+            var tree = VisualBasicSyntaxTree.ParseText(source);
+            var compilation = VisualBasicCompilation.Create(
+                "DnSpy.Scripting.VbGlobalsBridge",
+                new[] { tree },
+                refs,
+                new VisualBasicCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
+            using var stream = new MemoryStream();
+            var result = compilation.Emit(stream);
+            if (!result.Success)
+                return null;
+            var bytes = stream.ToArray();
+            try
+            {
+                System.Runtime.Loader.AssemblyLoadContext.Default.LoadFromStream(new MemoryStream(bytes));
+            }
+            catch { }
+            return bytes;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     private static string PreprocessVisualBasic(string code)
     {
@@ -693,11 +852,7 @@ public sealed class ScriptingSession : IScriptingSession
                 lines[i] = indent + "System.Console.WriteLine(" + trimmed[1..].Trim() + ")";
             }
         }
-        var text = string.Join("\n", lines);
-        // Rewrite known globals to the static bridge class (VB script globals aren't exposed as
-        // implicit members by the compiler API).
-        text = s_vbGlobalPattern.Replace(text, m => "DnSpy.Extension.Scripting.VbScriptGlobals." + m.Groups["name"].Value);
-        return text;
+        return string.Join("\n", lines);
     }
 
     private void RememberStateOptions(ScriptExecutionOptions options, ScriptOptions scriptOptions)
@@ -826,6 +981,38 @@ public sealed class ScriptingSession : IScriptingSession
         }
         catch { }
         return null;
+    }
+
+    private string ExtractVbReferences(string code, ScriptExecutionOptions options, out List<string> references)
+    {
+        references = new List<string>();
+        if (string.IsNullOrEmpty(code) || !code.Contains("#r", StringComparison.Ordinal))
+            return code;
+        var searchDirs = BuildSearchDirectories(options);
+        var lines = code.Replace("\r\n", "\n").Split('\n');
+        var kept = new List<string>(lines.Length);
+        foreach (var line in lines)
+        {
+            var match = Regex.Match(line, @"^\s*#r\s+(.*)$");
+            if (!match.Success)
+            {
+                kept.Add(line);
+                continue;
+            }
+            var argument = match.Groups[1].Value.Trim();
+            var pieces = SplitDirectivePaths(argument);
+            if (pieces.Count == 0)
+                pieces.Add(RespFileUtils.RemoveQuotes(argument));
+            foreach (var raw in pieces)
+            {
+                var resolved = ResolveConfigPath(raw, searchDirs, Environment.CurrentDirectory);
+                if (resolved is not null)
+                    references.Add(resolved);
+                else if (!string.IsNullOrWhiteSpace(raw))
+                    references.Add(raw);
+            }
+        }
+        return string.Join("\n", kept);
     }
 
     private string NormalizeDirectives(string code, ScriptExecutionOptions options)

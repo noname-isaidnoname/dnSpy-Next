@@ -52,6 +52,7 @@
         <ListBox Grid.Row="1" x:Name="OutputList"
                  ItemsSource="{Binding Output.FilteredEntries}"
                  SelectionMode="Multiple"
+                 SelectionChanged="OutputList_SelectionChanged"
                  Background="{DynamicResource CodeBackgroundBrush}"
                  BorderThickness="0" Padding="0"
                  ScrollViewer.HorizontalScrollBarVisibility="{Binding Output.HorizontalScrollBarVisibility}"
@@ -66,6 +67,7 @@
             </ListBox.Styles>
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:OutputEntry">
+                    <Border Background="{Binding RowBackground}" Padding="0">
                     <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8" Margin="8,2">
                         <TextBlock Grid.Column="0" Text="{Binding LineNumber}" MinWidth="32" TextAlignment="Right"
                                    IsVisible="{Binding $parent[ListBox].DataContext.Output.ShowLineNumbers}"
@@ -83,6 +85,7 @@
                                    TextWrapping="{Binding $parent[ListBox].DataContext.Output.TextWrapping}"
                                    VerticalAlignment="Center" />
                     </Grid>
+                    </Border>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -16,12 +17,18 @@ public partial class OutputPanelView : UserControl
 	private readonly MenuItem _lineNumbersItem;
 	private readonly MenuItem _timestampsItem;
 	private readonly MenuItem _wordWrapItem;
+	private readonly MenuItem _highlightLineItem;
+	private readonly MenuItem _virtualSpaceItem;
+	private ScrollViewer? _listScrollViewer;
+	private OutputPanelViewModel? _subscribedOutput;
 
 	public OutputPanelView()
 	{
 		InitializeComponent();
 		AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
-		DataContextChanged += (_, _) => _vm = DataContext as MainWindowViewModel;
+		DataContextChanged += OnDataContextChanged;
+		AttachedToVisualTree += (_, _) => AttachScrollViewer();
+		LayoutUpdated += (_, _) => UpdateVirtualSpacePadding();
 
 		MenuItem Item(string header, Action action, KeyGesture? gesture = null)
 		{
@@ -63,6 +70,20 @@ public partial class OutputPanelView : UserControl
 		}, new KeyGesture(Key.W, KeyModifiers.Control));
 		_wordWrapItem.ToggleType = MenuItemToggleType.CheckBox;
 		menu.Items.Add(_wordWrapItem);
+		_highlightLineItem = Item("Highlight Current Line", () =>
+		{
+			if (_vm is not null)
+				_vm.Output.HighlightCurrentLine = !_vm.Output.HighlightCurrentLine;
+		});
+		_highlightLineItem.ToggleType = MenuItemToggleType.CheckBox;
+		menu.Items.Add(_highlightLineItem);
+		_virtualSpaceItem = Item("Show Virtual Space", () =>
+		{
+			if (_vm is not null)
+				_vm.Output.ShowVirtualSpace = !_vm.Output.ShowVirtualSpace;
+		});
+		_virtualSpaceItem.ToggleType = MenuItemToggleType.CheckBox;
+		menu.Items.Add(_virtualSpaceItem);
 		menu.Opening += (_, _) =>
 		{
 			if (_vm is null)
@@ -70,6 +91,8 @@ public partial class OutputPanelView : UserControl
 			_lineNumbersItem.IsChecked = _vm.Output.ShowLineNumbers;
 			_timestampsItem.IsChecked = _vm.Output.ShowTimestamps;
 			_wordWrapItem.IsChecked = _vm.Output.WordWrap;
+			_highlightLineItem.IsChecked = _vm.Output.HighlightCurrentLine;
+			_virtualSpaceItem.IsChecked = _vm.Output.ShowVirtualSpace;
 		};
 		_contextMenu = menu;
 		OutputList.ContextMenu = menu;
@@ -89,6 +112,69 @@ public partial class OutputPanelView : UserControl
 		if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused)
 			return ReferenceEquals(focused, this) || this.IsVisualAncestorOf(focused);
 		return false;
+	}
+
+	/// <summary>Internal row ScrollViewer, exposed for virtual-space state assertions.</summary>
+	public ScrollViewer? EntriesScrollViewer => _listScrollViewer;
+
+	/// <summary>Bottom padding applied to the output scroll extent when VirtualSpace is enabled.</summary>
+	public double VirtualSpaceBottomPadding { get; private set; }
+
+	private void OnDataContextChanged(object? sender, EventArgs e)
+	{
+		if (_subscribedOutput is not null)
+			_subscribedOutput.PropertyChanged -= Output_PropertyChanged;
+		_vm = DataContext as MainWindowViewModel;
+		_subscribedOutput = _vm?.Output;
+		if (_subscribedOutput is not null)
+			_subscribedOutput.PropertyChanged += Output_PropertyChanged;
+		AttachScrollViewer();
+	}
+
+	private void Output_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName == nameof(OutputPanelViewModel.ShowVirtualSpace))
+			UpdateVirtualSpacePadding();
+	}
+
+	private void AttachScrollViewer()
+	{
+		AttachScrollViewerOnly();
+		UpdateVirtualSpacePadding();
+	}
+
+	private void AttachScrollViewerOnly()
+	{
+		if (_listScrollViewer is not null || OutputList is null)
+			return;
+		_listScrollViewer = OutputList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+	}
+
+	private void UpdateVirtualSpacePadding()
+	{
+		if (_listScrollViewer is null)
+			AttachScrollViewerOnly();
+		if (_listScrollViewer is null || _vm is null)
+			return;
+		var viewport = _listScrollViewer.Viewport.Height > 0 ? _listScrollViewer.Viewport.Height : _listScrollViewer.Bounds.Height;
+		var bottom = _vm.Output.ShowVirtualSpace ? Math.Max(0, viewport) : 0;
+		VirtualSpaceBottomPadding = bottom;
+		var padding = _listScrollViewer.Padding;
+		if (!NearlyEqual(padding.Bottom, bottom))
+			_listScrollViewer.Padding = new Thickness(padding.Left, padding.Top, padding.Right, bottom);
+	}
+
+	private static bool NearlyEqual(double a, double b) => Math.Abs(a - b) < 0.5;
+
+	private void OutputList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+	{
+		if (_vm is null)
+			return;
+		var selected = OutputList.SelectedItems?.OfType<OutputEntry>().LastOrDefault();
+		if (selected is null && OutputList.SelectedItem is OutputEntry single)
+			selected = single;
+		if (selected is not null)
+			_vm.Output.CurrentEntry = selected;
 	}
 
 	private IReadOnlyList<OutputEntry> FilteredEntries() =>

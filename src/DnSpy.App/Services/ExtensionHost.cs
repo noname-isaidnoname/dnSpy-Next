@@ -53,12 +53,16 @@ public sealed class ExtensionHost : IExtensionHost
     public ObservableCollection<ExtensionToolWindow> ToolWindows { get; } = new();
     public ObservableCollection<ExtensionTreeColorizer> TreeColorizers { get; } = new();
     public ObservableCollection<ExtensionToolBarItem> ToolBarItems { get; } = new();
+    public ObservableCollection<ExtensionContextMenuEntry> ContextMenuItems { get; } = new();
     public static Func<AssemblyTreeNode, string?>? GlobalNodeColorizer { get; private set; }
     public static Func<AssemblyTreeNode, bool>? GlobalNodeUnderline { get; private set; }
     public string? ProfileDirectory { get; private set; }
     public string? ExtraExtensionDirectory { get; set; }
     public IExtensionWorkspace? Workspace => _workspace is null ? null : new HostWorkspace(_workspace, _activeAssembly, _selectedNode);
     public event EventHandler? ContributionsChanged;
+    /// <summary>Raised when an extension asks the shell to show a tool window id; the shell hosts it in its docking model.</summary>
+    public event EventHandler<string>? ToolWindowOpenRequested;
+    public string? ActiveToolWindowId { get; private set; }
 
     /// <summary>Sets the profile directory used for per-extension JSON settings.</summary>
     public void SetProfileDirectory(string directory)
@@ -198,9 +202,48 @@ public sealed class ExtensionHost : IExtensionHost
     public void RegisterCommand(ExtensionCommand command) => Commands.Add(command);
     public void RegisterMenuItem(ExtensionMenuItem item) => MenuItems.Add(item);
     public void RegisterToolBarItem(ExtensionToolBarItem item) => ToolBarItems.Add(item);
-    public void RegisterPanel(ExtensionPanelContribution panel) => Panels.Add(panel);
+    public void RegisterContextMenuItem(ExtensionContextMenuEntry item) => ContextMenuItems.Add(item);
+    public void RegisterPanel(ExtensionPanelContribution panel)
+    {
+        if (!Panels.Any(p => string.Equals(p.Id, panel.Id, StringComparison.OrdinalIgnoreCase)))
+            Panels.Add(panel);
+    }
     public void RegisterSettingsPage(IAppSettingsPageProvider page) => SettingsPages.Add(page);
-    public void RegisterToolWindow(ExtensionToolWindow window) => ToolWindows.Add(window);
+    public void RegisterToolWindow(ExtensionToolWindow window)
+    {
+        if (window is null)
+            return;
+        ToolWindows.Add(window);
+        // Also expose the tool window through the dock-panel registry so a docking shell can host
+        // extension tool windows through one contribution model.
+        if (!Panels.Any(p => string.Equals(p.Id, window.Id, StringComparison.OrdinalIgnoreCase)))
+        {
+            Panels.Add(new ExtensionPanelContribution(
+                window.ExtensionId,
+                window.Id,
+                window.Title,
+                "Right",
+                window.CreateContent));
+        }
+    }
+
+    /// <summary>
+    /// Opens an extension tool window by id through the host dock. This is the single public entry
+    /// point for extension tool windows; the shell may handle <see cref="ToolWindowOpenRequested"/>
+    /// with its docking model while this branch maps the id to the generic dock-panel tab.
+    /// </summary>
+    public bool OpenToolWindow(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return false;
+        var known = ToolWindows.Any(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase)) ||
+                    Panels.Any(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (!known)
+            return false;
+        ActiveToolWindowId = id;
+        ToolWindowOpenRequested?.Invoke(this, id);
+        return true;
+    }
     public void RegisterTreeColorizer(ExtensionTreeColorizer colorizer)
     {
         TreeColorizers.Add(colorizer);
@@ -338,6 +381,7 @@ public sealed class ExtensionHost : IExtensionHost
         ToolWindows.Clear();
         TreeColorizers.Clear();
         ToolBarItems.Clear();
+        ContextMenuItems.Clear();
         GlobalNodeColorizer = null;
         GlobalNodeUnderline = null;
         Extensions.Clear();
