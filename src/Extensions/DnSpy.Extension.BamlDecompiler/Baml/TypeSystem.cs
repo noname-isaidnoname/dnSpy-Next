@@ -156,6 +156,40 @@ sealed class BamlTypeSystem
 
 	public ModuleDef? Module => module;
 
+	public IEnumerable<string> GetReferencedAssemblyNames()
+	{
+		var own = module?.Assembly?.Name?.String;
+		var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var info in assemblyInfos.Values) {
+			var full = info.AssemblyFullName ?? "";
+			var comma = full.IndexOf(',');
+			var name = (comma >= 0 ? full[..comma] : full).Trim();
+			if (name.Length == 0)
+				continue;
+			if (!string.IsNullOrEmpty(own) && string.Equals(name, own, StringComparison.OrdinalIgnoreCase))
+				continue;
+			if (seen.Add(name))
+				yield return name;
+		}
+	}
+
+	public string? GetRootTypeName(BamlDocument document)
+	{
+		foreach (var rec in document) {
+			if (rec is not ElementStartRecord elem)
+				continue;
+			var info = ResolveType(elem.TypeId);
+			if (IsLocalType(info))
+				return info.FullReflectionName.Replace('/', '+');
+			if (FindLocalTypeDef(info.FullReflectionName) is { } local)
+				return local.ReflectionFullName.Replace('/', '+');
+			// The first element is the document root; if it is not a local type, this BAML
+			// has no x:Class.
+			return null;
+		}
+		return null;
+	}
+
 	public BamlTypeSystem(BamlDocument document, ModuleDef? module)
 	{
 		this.module = module;

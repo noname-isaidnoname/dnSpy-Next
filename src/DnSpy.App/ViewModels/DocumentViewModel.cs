@@ -218,6 +218,32 @@ public sealed class CodeDocumentViewModel : ObservableObject
 
     /// <summary>Binary payload for <see cref="CodeDocumentKind.Hex"/> documents (owned by the document).</summary>
     public HexDocument? HexDocument { get; init; }
+    /// <summary>PE/metadata structure map for hex documents (tooltips/references).</summary>
+    public HexStructureMap? StructureMap { get; set; }
+    /// <summary>Pending byte offset to reveal in a hex document when its view is attached.</summary>
+    public long? PendingHexOffset { get; set; }
+
+    /// <summary>BAML document metadata: container resource name, BAML entry name and raw bytes.</summary>
+    public string? BamlResourceName { get; init; }
+    public string? BamlEntryName { get; init; }
+    public byte[]? BamlRawBytes { get; init; }
+    public byte[]? BamlEntryBytes => BamlRawBytes;
+    public string? BamlTypeName { get; init; }
+    private bool _bamlDisassemble;
+    public bool BamlDisassemble
+    {
+        get => _bamlDisassemble;
+        set => SetProperty(ref _bamlDisassemble, value);
+    }
+    public bool DisassembleBaml
+    {
+        get => BamlDisassemble;
+        set => BamlDisassemble = value;
+    }
+
+    /// <summary>Optional reference spans for BAML hover tooltips (0-based line/column).</summary>
+    public IReadOnlyList<BamlTooltipSpan>? BamlTooltips { get; set; }
+    public IReadOnlyList<string>? BamlReferencedAssemblies { get; init; }
 
     public bool IsHex => Kind == CodeDocumentKind.Hex;
     public bool IsCodeViewVisible => !IsEditableIl && Kind != CodeDocumentKind.Hex;
@@ -1221,3 +1247,6 @@ public sealed class CodeDocumentViewModel : ObservableObject
 
     public override string ToString() => Title;
 }
+
+/// <summary>One hover reference span in a BAML document.</summary>
+public sealed record BamlTooltipSpan(int Line, int Column, int Length, string Kind, string Text);

@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Globalization;
 using System.IO.MemoryMappedFiles;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -27,18 +28,67 @@ public enum HexCopyFormat
 	CStyleBytes,
 	/// <summary>A C# byte array expression, e.g. <c>new byte[] { 0x48, 0x65 }</c>.</summary>
 	CSharpByteArray,
+	/// <summary>A VB byte array expression, e.g. <c>New Byte() { &amp;H48, &amp;H65 }</c>.</summary>
+	VbByteArray,
+	/// <summary>Current selection start offset (hex).</summary>
+	Offset,
+	/// <summary>RVA of the current selection start offset (hex).</summary>
+	Rva,
+	/// <summary>File offset of the current selection start offset (hex).</summary>
+	FileOffset,
+	/// <summary>Selected bytes interpreted as little-endian integer values.</summary>
+	Value,
+	/// <summary>Selected bytes decoded as UTF-8.</summary>
+	Utf8String,
+	/// <summary>Selected bytes decoded as UTF-16 (Unicode).</summary>
+	UnicodeString,
+	/// <summary>Offset, hex bytes, ASCII and values block.</summary>
+	CopySpecial,
+}
+
+/// <summary>How hex byte cells are rendered.</summary>
+public enum HexValueFormat
+{
+	Hex,
+	Decimal,
+}
+
+/// <summary>How row offsets are displayed.</summary>
+public enum HexOffsetFormat
+{
+	Hex,
+	Decimal,
+}
+
+/// <summary>Paste data interpretation format.</summary>
+public enum HexPasteFormat
+{
+	Auto,
+	Utf8,
+	Unicode,
+	HexBytes,
+	CSharpArray,
+	VbArray,
+	Utf8WithLength,
+	UnicodeWithLength,
+	MetadataBlob,
 }
 
 /// <summary>
-/// Lightweight document wrapper for <see cref="HexView"/>. A document can be created from an
-/// in-memory byte array or from a file. File-backed documents use a read-only memory map so large
-/// files are not copied into managed memory unless <see cref="Bytes"/> is explicitly requested.
+/// Editable document wrapper for <see cref="HexView"/>. A document can be created from an
+/// in-memory byte array or from a file. File-backed documents use a read-only memory map until
+/// the first edit materializes the bytes; edits support undo/redo and dirty tracking.
 /// </summary>
 public sealed class HexDocument : IDisposable
 {
 	private IHexByteSource _source;
 	private byte[]? _materializedBytes;
 	private bool _disposed;
+	private readonly Stack<HexEdit> _undo = new();
+	private readonly Stack<HexEdit> _redo = new();
+	private int _savedUndoDepth;
+
+	private sealed record HexEdit(long Offset, byte[] OldData, byte[] NewData);
 
 	/// <summary>Display title for the document (usually the file name).</summary>
 	public string Title { get; set; } = string.Empty;
@@ -46,10 +96,27 @@ public sealed class HexDocument : IDisposable
 	/// <summary>Optional source file path. Purely descriptive for byte-array documents.</summary>
 	public string? Path { get; set; }
 
+	/// <summary>When true, edits are permitted (default true).</summary>
+	public bool IsReadOnly { get; set; }
+
+	/// <summary>Raised after the document bytes change (edit, undo, redo, replace).</summary>
+	public event EventHandler? Changed;
+
+	/// <summary>Raised when the dirty/undo state changes.</summary>
+	public event EventHandler? DirtyChanged;
+
+	/// <summary>True when there are unsaved edits.</summary>
+	public bool IsDirty => _undo.Count != _savedUndoDepth;
+
+	public bool CanUndo => _undo.Count > 0;
+	public bool CanRedo => _redo.Count > 0;
+	public int UndoCount => _undo.Count;
+
 	/// <summary>Creates an empty document.</summary>
 	public HexDocument()
 	{
 		_source = new ArrayByteSource(Array.Empty<byte>());
+		_materializedBytes = Array.Empty<byte>();
 	}
 
 	/// <summary>Creates a document backed by the supplied bytes.</summary>
@@ -73,8 +140,8 @@ public sealed class HexDocument : IDisposable
 		=> new(title ?? "Bytes", bytes ?? Array.Empty<byte>(), path);
 
 	/// <summary>
-	/// Opens <paramref name="path"/> read-only. Non-empty files are memory mapped; empty files use
-	/// an empty in-memory source.
+	/// Opens <paramref name="path"/>. Non-empty files are memory mapped until the first edit;
+	/// empty files use an empty in-memory source.
 	/// </summary>
 	public static HexDocument FromFile(string path, string? title = null)
 	{
@@ -130,7 +197,30 @@ public sealed class HexDocument : IDisposable
 			_source.Dispose();
 			_source = new ArrayByteSource(bytes);
 			_materializedBytes = bytes;
+			_undo.Clear();
+			_redo.Clear();
+			_savedUndoDepth = 0;
+			Changed?.Invoke(this, EventArgs.Empty);
+			DirtyChanged?.Invoke(this, EventArgs.Empty);
 		}
+	}
+
+	private byte[] EnsureEditable()
+	{
+		ThrowIfDisposed();
+		var bytes = Bytes;
+		if (_source is not ArrayByteSource)
+		{
+			_source.Dispose();
+			_source = new ArrayByteSource(bytes);
+		}
+		return bytes;
+	}
+
+	private void ThrowIfEditable()
+	{
+		if (IsReadOnly)
+			throw new InvalidOperationException("The hex document is read-only.");
 	}
 
 	/// <summary>Reads the byte at <paramref name="offset"/>.</summary>
@@ -155,9 +245,229 @@ public sealed class HexDocument : IDisposable
 			_source.Read(offset, destination);
 	}
 
+	// ---------------------------------------------------------------------
+	// Editing
+	// ---------------------------------------------------------------------
+
+	/// <summary>Overwrites one byte at <paramref name="offset"/>.</summary>
+	public bool SetByte(long offset, byte value)
+	{
+		if (offset < 0 || offset >= Length)
+			return false;
+		if (ReadByte(offset) == value)
+			return false;
+		return ReplaceRange(offset, 1, new[] { value });
+	}
+
+	/// <summary>Inserts bytes at <paramref name="offset"/> (shifts following bytes).</summary>
+	public bool InsertBytes(long offset, byte[] data)
+	{
+		if (data is null || data.Length == 0)
+			return false;
+		if (offset < 0 || offset > Length)
+			return false;
+		return ReplaceRange(offset, 0, data);
+	}
+
+	/// <summary>Replaces the selected range bytes with <paramref name="data"/>.</summary>
+	public bool ReplaceBytes(long offset, long removeLength, byte[] data)
+	{
+		if (offset < 0 || removeLength < 0 || offset + removeLength > Length)
+			return false;
+		if (data is null)
+			data = Array.Empty<byte>();
+		if (removeLength == data.Length)
+		{
+			var same = true;
+			for (long i = 0; i < removeLength; i++)
+			{
+				if (ReadByte(offset + i) != data[i])
+				{
+					same = false;
+					break;
+				}
+			}
+			if (same)
+				return false;
+		}
+		return ReplaceRange(offset, (int)Math.Min(removeLength, int.MaxValue), data);
+	}
+
+	/// <summary>Deletes bytes starting at <paramref name="offset"/>.</summary>
+	public bool DeleteBytes(long offset, long count) => count > 0 && ReplaceBytes(offset, count, Array.Empty<byte>());
+
+	/// <summary>Fills <paramref name="count"/> bytes at <paramref name="offset"/> with <paramref name="value"/>.</summary>
+	public bool Fill(long offset, long count, byte value)
+	{
+		if (count <= 0 || offset < 0 || offset + count > Length)
+			return false;
+		var data = new byte[(int)Math.Min(count, int.MaxValue)];
+		Array.Fill(data, value);
+		return ReplaceRange(offset, data.Length, data);
+	}
+
+	private bool ReplaceRange(long offset, int removeCount, byte[] insertData)
+	{
+		ThrowIfEditable();
+		var bytes = EnsureEditable();
+		if (offset < 0 || removeCount < 0 || offset + removeCount > bytes.Length)
+			return false;
+		var oldData = new byte[removeCount];
+		if (removeCount > 0)
+			Buffer.BlockCopy(bytes, (int)offset, oldData, 0, removeCount);
+		var newData = (byte[])insertData.Clone();
+		var replacement = new byte[bytes.Length - removeCount + newData.Length];
+		if (offset > 0)
+			Buffer.BlockCopy(bytes, 0, replacement, 0, (int)offset);
+		if (newData.Length > 0)
+			Buffer.BlockCopy(newData, 0, replacement, (int)offset, newData.Length);
+		var tail = (int)offset + removeCount;
+		if (tail < bytes.Length)
+			Buffer.BlockCopy(bytes, tail, replacement, (int)offset + newData.Length, bytes.Length - tail);
+		_undo.Push(new HexEdit(offset, oldData, newData));
+		_redo.Clear();
+		ApplyBuffer(replacement);
+		return true;
+	}
+
+	private void ApplyBuffer(byte[] bytes)
+	{
+		_materializedBytes = bytes;
+		_source.Dispose();
+		_source = new ArrayByteSource(bytes);
+		Changed?.Invoke(this, EventArgs.Empty);
+		DirtyChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <summary>Undoes the most recent edit; returns false when nothing can be undone.</summary>
+	public bool Undo()
+	{
+		ThrowIfEditable();
+		if (_undo.Count == 0)
+			return false;
+		var edit = _undo.Pop();
+		var bytes = EnsureEditable();
+		var replacement = new byte[bytes.Length - edit.NewData.Length + edit.OldData.Length];
+		if (edit.Offset > 0)
+			Buffer.BlockCopy(bytes, 0, replacement, 0, (int)edit.Offset);
+		if (edit.OldData.Length > 0)
+			Buffer.BlockCopy(edit.OldData, 0, replacement, (int)edit.Offset, edit.OldData.Length);
+		var tail = (int)edit.Offset + edit.NewData.Length;
+		if (tail < bytes.Length)
+			Buffer.BlockCopy(bytes, tail, replacement, (int)edit.Offset + edit.OldData.Length, bytes.Length - tail);
+		_redo.Push(edit);
+		ApplyBuffer(replacement);
+		return true;
+	}
+
+	/// <summary>Redoes the most recently undone edit; returns false when nothing can be redone.</summary>
+	public bool Redo()
+	{
+		ThrowIfEditable();
+		if (_redo.Count == 0)
+			return false;
+		var edit = _redo.Pop();
+		var bytes = EnsureEditable();
+		var replacement = new byte[bytes.Length - edit.OldData.Length + edit.NewData.Length];
+		if (edit.Offset > 0)
+			Buffer.BlockCopy(bytes, 0, replacement, 0, (int)edit.Offset);
+		if (edit.NewData.Length > 0)
+			Buffer.BlockCopy(edit.NewData, 0, replacement, (int)edit.Offset, edit.NewData.Length);
+		var tail = (int)edit.Offset + edit.OldData.Length;
+		if (tail < bytes.Length)
+			Buffer.BlockCopy(bytes, tail, replacement, (int)edit.Offset + edit.NewData.Length, bytes.Length - tail);
+		_undo.Push(edit);
+		ApplyBuffer(replacement);
+		return true;
+	}
+
+	/// <summary>Marks the current state as saved (clears the dirty flag).</summary>
+	public void MarkSaved()
+	{
+		if (_savedUndoDepth == _undo.Count)
+			return;
+		_savedUndoDepth = _undo.Count;
+		DirtyChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	// ---------------------------------------------------------------------
+	// Search
+	// ---------------------------------------------------------------------
+
+	/// <summary>Finds the next occurrence of <paramref name="pattern"/>, wrapping when requested.</summary>
+	public long Find(byte[] pattern, long start, bool forward = true, bool wrap = true)
+	{
+		if (pattern is null || pattern.Length == 0)
+			return -1;
+		long length = Length;
+		if (pattern.Length > length)
+			return -1;
+		if (forward)
+		{
+			long from = Math.Clamp(start, 0, length);
+			for (long i = from; i <= length - pattern.Length; i++)
+			{
+				if (Matches(pattern, i))
+					return i;
+			}
+			if (wrap)
+			{
+				for (long i = 0; i < Math.Min(from, length - pattern.Length + 1); i++)
+				{
+					if (Matches(pattern, i))
+						return i;
+				}
+			}
+		}
+		else
+		{
+			long from = Math.Clamp(start, 0, Math.Max(0, length - pattern.Length));
+			for (long i = from; i >= 0; i--)
+			{
+				if (Matches(pattern, i))
+					return i;
+			}
+			if (wrap)
+			{
+				long last = length - pattern.Length;
+				for (long i = last; i > from; i--)
+				{
+					if (Matches(pattern, i))
+						return i;
+				}
+			}
+		}
+		return -1;
+	}
+
+	/// <summary>Returns all occurrences of <paramref name="pattern"/> (up to <paramref name="maxMatches"/>).</summary>
+	public IReadOnlyList<long> FindAll(byte[] pattern, int maxMatches = 10000)
+	{
+		var result = new List<long>();
+		if (pattern is null || pattern.Length == 0 || pattern.Length > Length)
+			return result;
+		long limit = Length - pattern.Length;
+		for (long i = 0; i <= limit && result.Count < maxMatches; i++)
+		{
+			if (Matches(pattern, i))
+				result.Add(i);
+		}
+		return result;
+	}
+
 	private void ThrowIfDisposed()
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
+	}
+
+	private bool Matches(byte[] pattern, long offset)
+	{
+		for (int i = 0; i < pattern.Length; i++)
+		{
+			if (ReadByte(offset + i) != pattern[i])
+				return false;
+		}
+		return true;
 	}
 
 	/// <summary>Releases the document's underlying source (including a memory-mapped file handle).</summary>
@@ -295,6 +605,17 @@ public sealed class HexView : UserControl
 
 	public static readonly StyledProperty<bool> LowerCaseHexProperty =
 		AvaloniaProperty.Register<HexView, bool>(nameof(LowerCaseHex), false);
+	public static readonly StyledProperty<int> GroupSizeProperty =
+		AvaloniaProperty.Register<HexView, int>(nameof(GroupSize), 4, coerce: (_, value) => value <= 0 ? 1 : Math.Min(value, 64));
+
+	public static readonly StyledProperty<HexOffsetFormat> OffsetFormatProperty =
+		AvaloniaProperty.Register<HexView, HexOffsetFormat>(nameof(OffsetFormat), HexOffsetFormat.Hex);
+
+	public static readonly StyledProperty<HexValueFormat> ValueFormatProperty =
+		AvaloniaProperty.Register<HexView, HexValueFormat>(nameof(ValueFormat), HexValueFormat.Hex);
+
+	public static readonly StyledProperty<bool> InsertModeProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(InsertMode), false, defaultBindingMode: BindingMode.TwoWay);
 
 	public static readonly StyledProperty<long> CaretOffsetProperty =
 		AvaloniaProperty.Register<HexView, long>(nameof(CaretOffset), 0L, defaultBindingMode: BindingMode.TwoWay, coerce: (_, value) => value < 0 ? 0 : value);
@@ -338,6 +659,7 @@ public sealed class HexView : UserControl
 	private ImmutableSolidColorBrush _asciiBrush = new(Color.Parse("#DCDCDC"));
 	private ImmutableSolidColorBrush _selectionBrush = new(Color.Parse("#3399FF"));
 	private ImmutableSolidColorBrush _currentRowBrush = new(Color.Parse("#464646"));
+	private ImmutableSolidColorBrush _searchMatchBrush = new(Color.Parse("#7A5C00"), 0.55);
 	private ImmutableSolidColorBrush _caretBrush = new(Color.Parse("#007ACC"));
 	private ImmutableSolidColorBrush _caretDimBrush = new(Color.Parse("#007ACC"), 0.45);
 	private ImmutablePen _borderPen = new(new ImmutableSolidColorBrush(Color.Parse("#333337")), 1);
@@ -359,6 +681,17 @@ public sealed class HexView : UserControl
 	private long _pendingScrollOffset = -1;
 	private bool _pendingScrollCenter;
 
+	private int _groupSize = 4;
+	private HexValueFormat _valueFormat = HexValueFormat.Hex;
+	private HexOffsetFormat _offsetFormat = HexOffsetFormat.Hex;
+	private bool _insertMode;
+	private bool _caretInAscii;
+	private int _pendingNibble = -1;
+	private byte[]? _searchPattern;
+	private readonly List<(long Start, int Length)> _searchMatches = new();
+	private int _activeSearchMatch = -1;
+	private long _pendingSelectionAnchor = -1;
+
 	/// <summary>Raised when the caret offset changes.</summary>
 	public event EventHandler? CaretOffsetChanged;
 
@@ -368,6 +701,12 @@ public sealed class HexView : UserControl
 	/// <summary>Raised when <see cref="FilePath"/> could not be opened.</summary>
 	public event EventHandler<string>? FileLoadFailed;
 
+	/// <summary>Raised when Ctrl+S is pressed in the hex viewer.</summary>
+	public event EventHandler? SaveRequested;
+
+	/// <summary>Raised when the document dirty flag changes.</summary>
+	public event EventHandler? DocumentDirtyChanged;
+
 	/// <summary>Last error from loading <see cref="FilePath"/>, or null when loading succeeded.</summary>
 	public string? LastLoadError { get; private set; }
 
@@ -376,6 +715,9 @@ public sealed class HexView : UserControl
 	/// this callback instead of the TopLevel clipboard.
 	/// </summary>
 	public Func<string, Task>? ClipboardWriter { get; set; }
+
+	/// <summary>Optional test/host clipboard read hook used by paste commands.</summary>
+	public Func<Task<string?>>? ClipboardReader { get; set; }
 
 	public HexView()
 	{
@@ -528,6 +870,75 @@ public sealed class HexView : UserControl
 		set => SetValue(EditorFontFamilyProperty, value);
 	}
 
+	/// <summary>Alias for <see cref="BytesPerRow"/> (baseline wording).</summary>
+	public int BytesPerLine
+	{
+		get => BytesPerRow;
+		set => BytesPerRow = value;
+	}
+
+	/// <summary>Resolves the structure description at <paramref name="offset"/> using the configured provider.</summary>
+	public string? GetStructureTooltip(long offset)
+	{
+		try { return StructureTooltipProvider?.Invoke(offset); }
+		catch { return null; }
+	}
+
+	/// <summary>Number of bytes between visual groups in the hex column (1 = no grouping).</summary>
+	public int GroupSize
+	{
+		get => GetValue(GroupSizeProperty);
+		set => SetValue(GroupSizeProperty, value);
+	}
+
+	/// <summary>Value format used for hex byte cells.</summary>
+	public HexValueFormat ValueFormat
+	{
+		get => GetValue(ValueFormatProperty);
+		set => SetValue(ValueFormatProperty, value);
+	}
+
+	/// <summary>Format used for row offset labels and copy-offset commands.</summary>
+	public HexOffsetFormat OffsetFormat
+	{
+		get => GetValue(OffsetFormatProperty);
+		set => SetValue(OffsetFormatProperty, value);
+	}
+
+	/// <summary>When true, typing inserts bytes instead of overwriting them.</summary>
+	public bool InsertMode
+	{
+		get => GetValue(InsertModeProperty);
+		set => SetValue(InsertModeProperty, value);
+	}
+
+	/// <summary>When false, edits through the viewer are disabled.</summary>
+	public bool IsEditable { get; set; } = true;
+
+	/// <summary>Optional tooltip provider describing the PE/metadata structure at an offset.</summary>
+	public Func<long, string?>? StructureTooltipProvider { get; set; }
+
+	/// <summary>Optional resolver returning a referenced offset (Ctrl+click/double-click navigation).</summary>
+	public Func<long, long?>? StructureReferenceResolver { get; set; }
+
+	/// <summary>Optional handler for structure ranges that navigate to metadata token or resource nodes.</summary>
+	public Func<long, bool>? StructureNavigationHandler { get; set; }
+
+	/// <summary>Last structure tooltip text resolved for the hovered byte.</summary>
+	public string? LastHoverTooltip { get; private set; }
+
+	/// <summary>Number of matches for the current search pattern.</summary>
+	public int SearchMatchCount => _searchMatches.Count;
+
+	/// <summary>Offset of the active search match, or -1.</summary>
+	public long ActiveSearchOffset => _activeSearchMatch >= 0 && _activeSearchMatch < _searchMatches.Count ? _searchMatches[_activeSearchMatch].Start : -1;
+
+	/// <summary>All current search match offsets.</summary>
+	public IReadOnlyList<long> SearchMatchOffsets => _searchMatches.Select(m => m.Start).ToList();
+
+	/// <summary>True when the document has unsaved edits.</summary>
+	public bool IsDirty => _document?.IsDirty == true;
+
 	private long DataLength => _document?.Length ?? 0;
 
 	private static ImmutableSolidColorBrush Brush(Color color) => new(color);
@@ -559,8 +970,28 @@ public sealed class HexView : UserControl
 	private void ApplyOwnedDocument(HexDocument document)
 	{
 		var oldOwned = _ownedDocument;
+		if (oldOwned is not null && !ReferenceEquals(oldOwned, document))
+		{
+			oldOwned.Changed -= OnDocumentBytesChanged;
+			oldOwned.DirtyChanged -= OnDocumentDirtyChanged;
+		}
+		if (!ReferenceEquals(_document, document))
+		{
+			if (_document is not null && !ReferenceEquals(_document, oldOwned))
+			{
+				_document.Changed -= OnDocumentBytesChanged;
+				_document.DirtyChanged -= OnDocumentDirtyChanged;
+			}
+		}
 		_ownedDocument = document;
 		_document = document;
+		if (document is not null)
+		{
+			document.Changed -= OnDocumentBytesChanged;
+			document.Changed += OnDocumentBytesChanged;
+			document.DirtyChanged -= OnDocumentDirtyChanged;
+			document.DirtyChanged += OnDocumentDirtyChanged;
+		}
 		_syncingDocument = true;
 		try {
 			SetCurrentValue(DocumentProperty, document);
@@ -576,11 +1007,58 @@ public sealed class HexView : UserControl
 	private void ApplyExternalDocument(HexDocument? document)
 	{
 		var oldOwned = _ownedDocument;
+		if (_document is not null && !ReferenceEquals(_document, oldOwned))
+		{
+			_document.Changed -= OnDocumentBytesChanged;
+			_document.DirtyChanged -= OnDocumentDirtyChanged;
+		}
 		_ownedDocument = null;
 		_document = document;
+		if (document is not null)
+		{
+			document.Changed -= OnDocumentBytesChanged;
+			document.Changed += OnDocumentBytesChanged;
+			document.DirtyChanged -= OnDocumentDirtyChanged;
+			document.DirtyChanged += OnDocumentDirtyChanged;
+		}
 		if (oldOwned is not null)
 			oldOwned.Dispose();
 		OnDocumentContentChanged();
+	}
+
+	private void OnDocumentBytesChanged(object? sender, EventArgs e)
+	{
+		if (!Dispatcher.UIThread.CheckAccess())
+		{
+			Dispatcher.UIThread.Post(() => OnDocumentBytesChanged(sender, e));
+			return;
+		}
+		_offsetTextCache.Clear();
+		RecomputeGeometry();
+		if (DataLength <= 0)
+		{
+			_selectionAnchor = 0;
+			_selectionFocus = 0;
+			_hasSelection = false;
+		}
+		else
+		{
+			_selectionAnchor = ClampOffset(_selectionAnchor);
+			_selectionFocus = ClampOffset(_selectionFocus);
+		}
+		RefreshSearchMatches();
+		_surface?.InvalidateMeasure();
+		_surface?.InvalidateVisual();
+	}
+
+	private void OnDocumentDirtyChanged(object? sender, EventArgs e)
+	{
+		if (!Dispatcher.UIThread.CheckAccess())
+		{
+			Dispatcher.UIThread.Post(() => OnDocumentDirtyChanged(sender, e));
+			return;
+		}
+		DocumentDirtyChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	private void OnDocumentContentChanged()
@@ -589,6 +1067,10 @@ public sealed class HexView : UserControl
 		_selectionFocus = 0;
 		_hasSelection = false;
 		_dragging = false;
+		_caretInAscii = false;
+		_pendingNibble = -1;
+		_searchMatches.Clear();
+		_activeSearchMatch = -1;
 		_pendingScrollOffset = -1;
 		_pendingScrollCenter = false;
 
@@ -661,6 +1143,29 @@ public sealed class HexView : UserControl
 			ClearTextCaches();
 			_surface.InvalidateVisual();
 		}
+		else if (property == GroupSizeProperty) {
+			_groupSize = GroupSize;
+			RecomputeGeometry();
+			ClearTextCaches();
+			_surface.InvalidateMeasure();
+			_surface.InvalidateVisual();
+		}
+		else if (property == OffsetFormatProperty) {
+			_offsetFormat = OffsetFormat;
+			RecomputeGeometry();
+			ClearTextCaches();
+			_surface.InvalidateMeasure();
+			_surface.InvalidateVisual();
+		}
+		else if (property == ValueFormatProperty) {
+			_valueFormat = ValueFormat;
+			ClearTextCaches();
+			_surface.InvalidateVisual();
+		}
+		else if (property == InsertModeProperty) {
+			_insertMode = InsertMode;
+			_pendingNibble = -1;
+		}
 		else if (property == FontSizeProperty || property == EditorFontFamilyProperty) {
 			if (property == EditorFontFamilyProperty) {
 				string family = change.GetNewValue<string>();
@@ -718,6 +1223,7 @@ public sealed class HexView : UserControl
 	{
 		ThemeManager.Changed -= OnThemeChanged;
 		_dragging = false;
+		LastHoverTooltip = null;
 		base.OnDetachedFromVisualTree(e);
 	}
 
@@ -793,17 +1299,27 @@ public sealed class HexView : UserControl
 		ClearTextCaches();
 	}
 
+	private double GroupGap => _groupSize > 0 && _groupSize < BytesPerRow ? _charWidth : 0;
+
+	private double GetHexColumnX(int column)
+	{
+		return _hexX + column * _hexCellWidth + (GroupGap > 0 ? (column / _groupSize) * GroupGap : 0);
+	}
+
 	private void RecomputeGeometry()
 	{
 		long length = DataLength;
 		long maxOffset = length > 0 ? length - 1 : 0;
-		_offsetDigits = Math.Max(8, maxOffset.ToString("X", CultureInfo.InvariantCulture).Length);
+		_offsetDigits = OffsetFormat == HexOffsetFormat.Decimal
+			? Math.Max(8, maxOffset.ToString(CultureInfo.InvariantCulture).Length)
+			: Math.Max(8, maxOffset.ToString("X", CultureInfo.InvariantCulture).Length);
 		int bytesPerRow = BytesPerRow;
 
 		_offsetX = LeftPadding;
 		_hexX = _offsetX + _offsetDigits * _charWidth + HexColumnGapChars * _charWidth;
 		_hexCellWidth = 3 * _charWidth;
-		_hexWidth = bytesPerRow * _hexCellWidth;
+		int groups = GroupGap > 0 ? (bytesPerRow + _groupSize - 1) / _groupSize : 1;
+		_hexWidth = bytesPerRow * _hexCellWidth + Math.Max(0, groups - 1) * GroupGap;
 		_asciiX = _hexX + _hexWidth + AsciiColumnGapChars * _charWidth;
 		_asciiCellWidth = _charWidth;
 		_hexDividerX = _hexX - 1.5 * _charWidth;
@@ -1065,11 +1581,554 @@ public sealed class HexView : UserControl
 		HexCopyFormat.Ascii => GetSelectedAscii(),
 		HexCopyFormat.CStyleBytes => GetSelectedCStyleBytes(),
 		HexCopyFormat.CSharpByteArray => GetSelectedCSharpByteArray(),
+		HexCopyFormat.VbByteArray => GetSelectedVbByteArray(),
+		HexCopyFormat.Offset => GetSelectedOffsetString(),
+		HexCopyFormat.Rva => GetSelectedRvaString(),
+		HexCopyFormat.FileOffset => GetSelectedFileOffsetString(),
+		HexCopyFormat.Value => GetSelectedValueString(),
+		HexCopyFormat.Utf8String => GetSelectedUtf8String(),
+		HexCopyFormat.UnicodeString => GetSelectedUnicodeString(),
+		HexCopyFormat.CopySpecial => GetSelectedCopySpecial(),
 		_ => GetSelectedHexBytes(),
 	};
 
 	/// <summary>Text that Ctrl+C copies (selected hex bytes, or empty when there is no selection).</summary>
 	public string GetCopyText() => GetSelectedHexBytes();
+
+	// ---------------------------------------------------------------------
+	// Editing / search / paste / fill / copy helpers
+	// ---------------------------------------------------------------------
+
+	/// <summary>Reads the currently selected bytes (empty without selection).</summary>
+	public byte[] GetSelectedBytes()
+	{
+		if (!HasSelection)
+			return Array.Empty<byte>();
+		GetSelectionRange(out long start, out long end);
+		long length = end - start;
+		if (length <= 0 || length > int.MaxValue)
+			return Array.Empty<byte>();
+		var data = new byte[(int)length];
+		ReadDocument(start, data);
+		return data;
+	}
+
+	public string GetSelectedOffsetString()
+	{
+		long offset = HasSelection ? SelectionStartOffset : CaretOffset;
+		return OffsetFormat == HexOffsetFormat.Decimal
+			? offset.ToString(CultureInfo.InvariantCulture)
+			: FormatAddress(offset, LowerCaseHex);
+	}
+
+	public string GetSelectedFileOffsetString() => GetSelectedOffsetString();
+
+	public long GetSelectedRva()
+	{
+		long offset = HasSelection ? SelectionStartOffset : CaretOffset;
+		try
+		{
+			return HexAddressing.FileOffsetToRva(_document?.Bytes ?? Array.Empty<byte>(), offset);
+		}
+		catch
+		{
+			return offset;
+		}
+	}
+
+	public string GetSelectedRvaString()
+	{
+		long rva = GetSelectedRva();
+		return OffsetFormat == HexOffsetFormat.Decimal
+			? rva.ToString(CultureInfo.InvariantCulture)
+			: FormatAddress(rva, LowerCaseHex);
+	}
+
+	public string GetSelectedValueString()
+	{
+		var bytes = GetSelectedBytes();
+		if (bytes.Length == 0)
+			return string.Empty;
+		if (bytes.Length > 8)
+			bytes = bytes[..8];
+		ulong value = 0;
+		for (int i = bytes.Length - 1; i >= 0; i--)
+			value = (value << 8) | bytes[i];
+		return ValueFormat == HexValueFormat.Decimal
+			? value.ToString(CultureInfo.InvariantCulture)
+			: "0x" + value.ToString(LowerCaseHex ? "x" : "X", CultureInfo.InvariantCulture);
+	}
+
+	public string GetSelectedUtf8String() => Encoding.UTF8.GetString(GetSelectedBytes());
+
+	public string GetSelectedUnicodeString() => Encoding.Unicode.GetString(GetSelectedBytes());
+
+	public string GetSelectedVbByteArray()
+	{
+		var bytes = GetSelectedBytes();
+		if (bytes.Length == 0)
+			return string.Empty;
+		var sb = new StringBuilder("New Byte() { ");
+		for (int i = 0; i < bytes.Length; i++)
+		{
+			if (i > 0)
+				sb.Append(", ");
+			sb.Append(LowerCaseHex ? "&h" : "&H");
+			sb.Append(bytes[i].ToString(LowerCaseHex ? "X2" : "X2", CultureInfo.InvariantCulture));
+		}
+		sb.Append(" }");
+		return sb.ToString();
+	}
+
+	public string GetSelectedCopySpecial()
+	{
+		if (!HasSelection)
+			return string.Empty;
+		var bytes = GetSelectedBytes();
+		long start = SelectionStartOffset;
+		var sb = new StringBuilder();
+		sb.AppendLine("Offset: " + FormatAddress(start, LowerCaseHex));
+		sb.AppendLine("RVA: " + FormatAddress(GetSelectedRva(), LowerCaseHex));
+		sb.AppendLine("File offset: " + FormatAddress(start, LowerCaseHex));
+		sb.AppendLine("Bytes: " + GetSelectedHexBytes());
+		sb.AppendLine("ASCII: " + GetSelectedAscii());
+		sb.AppendLine("UTF8: " + Encoding.UTF8.GetString(bytes));
+		sb.AppendLine("Value: " + GetSelectedValueString());
+		return sb.ToString();
+	}
+
+	/// <summary>Types one hex nibble in overwrite mode (two nibbles form one byte).</summary>
+	public bool TypeHexDigit(int digit)
+	{
+		if (!IsEditable || digit < 0 || digit > 15 || _document is null || DataLength <= 0)
+			return false;
+		if (_document.IsReadOnly)
+			return false;
+		long offset = ClampOffset(_selectionFocus);
+		if (_pendingNibble >= 0)
+		{
+			byte value = (byte)((_pendingNibble << 4) | digit);
+			_pendingNibble = -1;
+			_document.SetByte(offset, value);
+			MoveToOffset(ClampOffset(offset + 1), false);
+		}
+		else
+		{
+			if (InsertMode)
+			{
+				if (!_document.InsertBytes(offset, new byte[] { 0 }))
+					return false;
+			}
+			byte old = _document.ReadByte(offset);
+			_document.SetByte(offset, (byte)((old & 0x0F) | (digit << 4)));
+			_pendingNibble = digit;
+			_surface?.InvalidateVisual();
+		}
+		return true;
+	}
+
+	/// <summary>Types a string of hex digits at the caret (programmatic convenience).</summary>
+	public bool TypeHexString(string hex)
+	{
+		if (string.IsNullOrWhiteSpace(hex))
+			return false;
+		var digits = hex.Where(Uri.IsHexDigit).Select(c => Convert.ToInt32(c.ToString(), 16)).ToList();
+		if (digits.Count % 2 != 0)
+			digits.Add(0);
+		var bytes = new byte[digits.Count / 2];
+		for (int i = 0; i < bytes.Length; i++)
+			bytes[i] = (byte)((digits[i * 2] << 4) | digits[i * 2 + 1]);
+		return ApplyPastedBytes(bytes, insert: InsertMode);
+	}
+
+	/// <summary>Types one printable ASCII character into the ASCII pane.</summary>
+	public bool TypeAsciiChar(char ch)
+	{
+		if (!IsEditable || _document is null || _document.IsReadOnly)
+			return false;
+		if (DataLength <= 0)
+			return false;
+		long offset = ClampOffset(_selectionFocus);
+		byte[] data = { (byte)(ch & 0xFF) };
+		if (InsertMode)
+		{
+			if (!_document.InsertBytes(offset, data))
+				return false;
+			MoveToOffset(offset + 1, false);
+		}
+		else
+		{
+			_document.SetByte(offset, data[0]);
+			MoveToOffset(ClampOffset(offset + 1), false);
+		}
+		_pendingNibble = -1;
+		return true;
+	}
+
+	/// <summary>Deletes the selected range or one byte at the caret.</summary>
+	public bool DeleteSelection()
+	{
+		if (!IsEditable || _document is null || _document.IsReadOnly)
+			return false;
+		if (HasSelection)
+		{
+			GetSelectionRange(out long start, out long end);
+			if (!_document.DeleteBytes(start, end - start))
+				return false;
+			UpdateSelectionState(ClampOffset(start), ClampOffset(start), false, true, false);
+			return true;
+		}
+		if (DataLength <= 0)
+			return false;
+		long offset = ClampOffset(_selectionFocus);
+		if (!_document.DeleteBytes(offset, 1))
+			return false;
+		UpdateSelectionState(ClampOffset(offset), ClampOffset(offset), false, true, false);
+		return true;
+	}
+
+	/// <summary>Fills the selected range with <paramref name="value"/>.</summary>
+	public bool FillSelection(byte value)
+	{
+		if (!IsEditable || _document is null || _document.IsReadOnly || !HasSelection)
+			return false;
+		GetSelectionRange(out long start, out long end);
+		long length = end - start;
+		if (length <= 0)
+			return false;
+		if (!_document.Fill(start, length, value))
+			return false;
+		UpdateSelectionState(start, end - 1, true, true, false);
+		return true;
+	}
+
+	/// <summary>Replaces the selection or inserts/replaces at the caret with pasted bytes.</summary>
+	public bool ApplyPastedBytes(byte[] bytes, bool insert = false)
+	{
+		if (!IsEditable || _document is null || _document.IsReadOnly || bytes is null || bytes.Length == 0)
+			return false;
+		if (HasSelection && !insert)
+		{
+			GetSelectionRange(out long start, out long end);
+			if (!_document.ReplaceBytes(start, end - start, bytes))
+				return false;
+			long caret = ClampOffset(start + bytes.Length);
+			UpdateSelectionState(caret, caret, false, true, false);
+			_pendingNibble = -1;
+			return true;
+		}
+		long offset = ClampOffset(_selectionFocus);
+		if (insert || InsertMode)
+		{
+			if (!_document.InsertBytes(offset, bytes))
+				return false;
+		}
+		else
+		{
+			long tail = Math.Min(bytes.Length, Math.Max(0, DataLength - offset));
+			if (!_document.ReplaceBytes(offset, tail, bytes))
+				return false;
+		}
+		long newCaret = ClampOffset(offset + bytes.Length);
+		UpdateSelectionState(newCaret, newCaret, false, true, false);
+		_pendingNibble = -1;
+		return true;
+	}
+
+	/// <summary>Parses <paramref name="text"/> according to <paramref name="format"/> and pastes it.</summary>
+	public bool PasteText(string? text, bool insert = false, HexPasteFormat format = HexPasteFormat.Auto)
+	{
+		if (string.IsNullOrEmpty(text))
+			return false;
+		byte[]? bytes = format switch
+		{
+			HexPasteFormat.Utf8 => Encoding.UTF8.GetBytes(text),
+			HexPasteFormat.Unicode => Encoding.Unicode.GetBytes(text),
+			HexPasteFormat.HexBytes => ParseHexBytes(text),
+			HexPasteFormat.CSharpArray => ParseByteLiterals(text, "0x"),
+			HexPasteFormat.VbArray => ParseByteLiterals(text, "&H"),
+			HexPasteFormat.Utf8WithLength => PrefixLength(Encoding.UTF8.GetBytes(text)),
+			HexPasteFormat.UnicodeWithLength => PrefixLength(Encoding.Unicode.GetBytes(text)),
+			HexPasteFormat.MetadataBlob => ParseMetadataBlob(text),
+			_ => ParseAutoPaste(text),
+		};
+		return bytes is { Length: > 0 } && ApplyPastedBytes(bytes, insert);
+	}
+
+	private static byte[] PrefixLength(byte[] data)
+	{
+		var result = new byte[data.Length + 4];
+		BitConverter.GetBytes(data.Length).CopyTo(result, 0);
+		data.CopyTo(result, 4);
+		return result;
+	}
+
+	/// <summary>Parses a metadata #Blob style payload (compressed length prefix + bytes) or hex bytes.</summary>
+	public static byte[] ParseMetadataBlob(string text)
+	{
+		if (string.IsNullOrWhiteSpace(text))
+			return Array.Empty<byte>();
+		var bytes = ParseAutoPaste(text) ?? Array.Empty<byte>();
+		if (bytes.Length == 0)
+			return bytes;
+		// If the clipboard already contains a compressed-length blob, keep it as-is when the
+		// declared length matches; otherwise wrap the bytes with a 4-byte little-endian length.
+		if (TryReadCompressedLength(bytes, 0, out int declared, out int headerLength) &&
+			declared == bytes.Length - headerLength)
+			return bytes;
+		return PrefixLength(bytes);
+	}
+
+	private static bool TryReadCompressedLength(byte[] bytes, int offset, out int length, out int headerLength)
+	{
+		length = 0;
+		headerLength = 0;
+		if (offset >= bytes.Length)
+			return false;
+		byte b0 = bytes[offset];
+		if ((b0 & 0x80) == 0)
+		{
+			length = b0;
+			headerLength = 1;
+			return true;
+		}
+		if (offset + 1 < bytes.Length && (b0 & 0xC0) == 0x80)
+		{
+			length = ((b0 & 0x3F) << 8) | bytes[offset + 1];
+			headerLength = 2;
+			return true;
+		}
+		if (offset + 3 < bytes.Length && (b0 & 0xE0) == 0xC0)
+		{
+			length = ((b0 & 0x1F) << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3];
+			headerLength = 4;
+			return true;
+		}
+		return false;
+	}
+
+	public async Task<bool> PasteFromClipboardAsync(bool insert = false, HexPasteFormat format = HexPasteFormat.Auto)
+	{
+		var text = await ReadClipboardTextAsync().ConfigureAwait(true);
+		if (string.IsNullOrEmpty(text))
+			return false;
+		return PasteText(text, insert, format);
+	}
+
+	private async Task<string?> ReadClipboardTextAsync()
+	{
+		if (ClipboardReader is { } reader)
+		{
+			try { return await reader().ConfigureAwait(true); }
+			catch { return null; }
+		}
+		var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+		if (clipboard is null)
+			return null;
+		try
+		{
+			return await clipboard.TryGetTextAsync().ConfigureAwait(true);
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
+	private static byte[]? ParseAutoPaste(string text)
+	{
+		var trimmed = text.Trim();
+		if (trimmed.Contains("new byte[]", StringComparison.OrdinalIgnoreCase) ||
+			trimmed.Contains("New Byte()", StringComparison.OrdinalIgnoreCase))
+		{
+			if (trimmed.Contains("&H", StringComparison.OrdinalIgnoreCase))
+				return ParseByteLiterals(trimmed, "&H");
+			if (trimmed.Contains("0x", StringComparison.OrdinalIgnoreCase))
+				return ParseByteLiterals(trimmed, "0x");
+		}
+		var hex = ParseHexBytes(trimmed);
+		if (hex is { Length: > 0 } && LooksLikeHexBytes(trimmed))
+			return hex;
+		return Encoding.UTF8.GetBytes(text);
+	}
+
+	private static bool LooksLikeHexBytes(string text)
+	{
+		foreach (var ch in text)
+		{
+			if (!char.IsWhiteSpace(ch) && ch is not (',' or ';' or '-' or ':' or 'x' or 'X') && !Uri.IsHexDigit(ch))
+				return false;
+		}
+		return text.Any(Uri.IsHexDigit);
+	}
+
+	private static byte[]? ParseHexBytes(string text)
+	{
+		var digits = new StringBuilder();
+		for (int i = 0; i < text.Length; i++)
+		{
+			char ch = text[i];
+			if (ch == '0' && i + 1 < text.Length && (text[i + 1] == 'x' || text[i + 1] == 'X'))
+			{
+				i++;
+				continue;
+			}
+			if (Uri.IsHexDigit(ch))
+				digits.Append(ch);
+		}
+		if (digits.Length == 0)
+			return Array.Empty<byte>();
+		if (digits.Length % 2 != 0)
+			digits.Insert(0, '0');
+		var result = new byte[digits.Length / 2];
+		for (int i = 0; i < result.Length; i++)
+			result[i] = Convert.ToByte(digits.ToString(i * 2, 2), 16);
+		return result;
+	}
+
+	private static byte[]? ParseByteLiterals(string text, string prefix)
+	{
+		var result = new List<byte>();
+		int index = 0;
+		while (true)
+		{
+			int start = text.IndexOf(prefix, index, StringComparison.OrdinalIgnoreCase);
+			if (start < 0)
+				break;
+			start += prefix.Length;
+			int end = start;
+			while (end < text.Length && Uri.IsHexDigit(text[end]) && end - start < 2)
+				end++;
+			if (end > start)
+				result.Add(Convert.ToByte(text[start..end], 16));
+			index = Math.Max(end, start + 1);
+		}
+		return result.ToArray();
+	}
+
+	public bool UndoEdit()
+	{
+		if (_document is null || !_document.CanUndo)
+			return false;
+		_pendingNibble = -1;
+		return _document.Undo();
+	}
+
+	public bool RedoEdit()
+	{
+		if (_document is null || !_document.CanRedo)
+			return false;
+		_pendingNibble = -1;
+		return _document.Redo();
+	}
+
+	// ---------------------------------------------------------------------
+	// Search
+	// ---------------------------------------------------------------------
+
+	public void SetSearchPattern(byte[]? pattern)
+	{
+		_searchPattern = pattern is { Length: > 0 } ? (byte[])pattern.Clone() : null;
+		RefreshSearchMatches();
+		_surface?.InvalidateVisual();
+	}
+
+	private void RefreshSearchMatches()
+	{
+		_searchMatches.Clear();
+		_activeSearchMatch = -1;
+		if (_searchPattern is not { Length: > 0 } || _document is null || DataLength <= 0)
+			return;
+		foreach (var offset in _document.FindAll(_searchPattern, 10000))
+			_searchMatches.Add((offset, _searchPattern.Length));
+	}
+
+	/// <summary>Finds all occurrences of <paramref name="pattern"/> and highlights them.</summary>
+	public IReadOnlyList<long> SearchAll(byte[] pattern)
+	{
+		SetSearchPattern(pattern);
+		return SearchMatchOffsets;
+	}
+
+	/// <summary>Finds and selects the next/previous occurrence of the pattern.</summary>
+	public long FindNext(byte[] pattern, bool forward = true, bool wrap = true)
+	{
+		SetSearchPattern(pattern);
+		return FindNext(forward, wrap);
+	}
+
+	/// <summary>Finds and selects the next/previous occurrence of the active search pattern.</summary>
+	public long FindNext(bool forward = true, bool wrap = true)
+	{
+		if (_searchPattern is not { Length: > 0 } || _document is null || DataLength <= 0)
+			return -1;
+		if (_searchMatches.Count == 0)
+			RefreshSearchMatches();
+		if (_searchMatches.Count == 0)
+			return -1;
+		long reference = HasSelection ? SelectionStartOffset : CaretOffset;
+		int chosen = -1;
+		if (forward)
+		{
+			long min = HasSelection ? reference + 1 : reference;
+			for (int i = 0; i < _searchMatches.Count; i++)
+			{
+				if (_searchMatches[i].Start >= min)
+				{
+					chosen = i;
+					break;
+				}
+			}
+			if (chosen < 0 && wrap)
+				chosen = 0;
+		}
+		else
+		{
+			long max = HasSelection ? reference - 1 : reference;
+			for (int i = _searchMatches.Count - 1; i >= 0; i--)
+			{
+				if (_searchMatches[i].Start <= max)
+				{
+					chosen = i;
+					break;
+				}
+			}
+			if (chosen < 0 && wrap)
+				chosen = _searchMatches.Count - 1;
+		}
+		if (chosen < 0)
+			return -1;
+		_activeSearchMatch = chosen;
+		var match = _searchMatches[chosen];
+		SelectRange(match.Start, match.Length);
+		_surface?.InvalidateVisual();
+		return match.Start;
+	}
+
+	public void ClearSearch()
+	{
+		_searchPattern = null;
+		_searchMatches.Clear();
+		_activeSearchMatch = -1;
+		_surface?.InvalidateVisual();
+	}
+
+	private void UpdateHover(long offset)
+	{
+		string? tooltip = null;
+		try
+		{
+			tooltip = StructureTooltipProvider?.Invoke(offset);
+		}
+		catch
+		{
+			tooltip = null;
+		}
+		if (string.Equals(LastHoverTooltip, tooltip, StringComparison.Ordinal))
+			return;
+		LastHoverTooltip = tooltip;
+		ToolTip.SetTip(_surface, string.IsNullOrWhiteSpace(tooltip) ? null : tooltip);
+	}
 
 	private void AppendHexByte(StringBuilder sb, byte value)
 	{
@@ -1180,11 +2239,134 @@ public sealed class HexView : UserControl
 			base.OnKeyDown(e);
 	}
 
+	protected override void OnTextInput(TextInputEventArgs e)
+	{
+		if (_document is not null && IsEditable && !_document.IsReadOnly &&
+			!string.IsNullOrEmpty(e.Text) && !string.IsNullOrEmpty(e.Text) && DataLength > 0)
+		{
+			bool handled = true;
+			foreach (char ch in e.Text)
+			{
+				if (_caretInAscii && ShowAscii)
+				{
+					if (ch < 0x20 || ch == 0x7F)
+						handled = false;
+					else
+						handled &= TypeAsciiChar(ch);
+				}
+				else if (Uri.IsHexDigit(ch))
+				{
+					TypeHexDigit(Convert.ToInt32(ch.ToString(), 16));
+				}
+				else if (ch is >= ' ' and <= '~')
+				{
+					_caretInAscii = true;
+					handled &= TypeAsciiChar(ch);
+				}
+				else
+					handled = false;
+			}
+			if (handled)
+			{
+				e.Handled = true;
+				return;
+			}
+		}
+		base.OnTextInput(e);
+	}
+
+	private static bool TryGetTypedChar(KeyEventArgs e, out char ch)
+	{
+		ch = '\0';
+		bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+		if (e.Key is >= Key.A and <= Key.Z)
+		{
+			ch = (char)((shift ? 'A' : 'a') + (e.Key - Key.A));
+			return true;
+		}
+		if (e.Key is >= Key.D0 and <= Key.D9)
+		{
+			ch = (char)('0' + (e.Key - Key.D0));
+			return true;
+		}
+		if (e.Key is >= Key.NumPad0 and <= Key.NumPad9)
+		{
+			ch = (char)('0' + (e.Key - Key.NumPad0));
+			return true;
+		}
+		if (e.Key == Key.Space)
+		{
+			ch = ' ';
+			return true;
+		}
+		return false;
+	}
+
 	private bool HandleKey(KeyEventArgs e)
 	{
 		bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
 		bool ctrl = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
+		bool alt = (e.KeyModifiers & KeyModifiers.Alt) != 0;
 		long length = DataLength;
+
+		if (ctrl && e.Key == Key.S) {
+			SaveRequested?.Invoke(this, EventArgs.Empty);
+			return true;
+		}
+		if (ctrl && e.Key == Key.Z) {
+			if (shift)
+				RedoEdit();
+			else
+				UndoEdit();
+			return true;
+		}
+		if (ctrl && e.Key == Key.Y) {
+			RedoEdit();
+			return true;
+		}
+		if (ctrl && e.Key == Key.V) {
+			_ = PasteFromClipboardAsync(InsertMode);
+			return true;
+		}
+		if (ctrl && e.Key == Key.F) {
+			if (_searchMatches.Count > 0)
+				FindNext(true);
+			return true;
+		}
+		if (e.Key == Key.F3) {
+			FindNext(!shift, wrap: true);
+			return true;
+		}
+		if (e.Key == Key.Insert) {
+			InsertMode = !InsertMode;
+			return true;
+		}
+		if (!ctrl && !alt) {
+			if (e.Key == Key.Back) {
+				if (HasSelection)
+					return DeleteSelection();
+				if (length > 0 && IsEditable && _document is { IsReadOnly: false } && _selectionFocus > 0) {
+					long target = _selectionFocus >= length ? length - 1 : _selectionFocus - 1;
+					_document.DeleteBytes(ClampOffset(target), 1);
+					MoveToOffset(ClampOffset(target), false);
+				}
+				return true;
+			}
+			if (e.Key == Key.Delete) {
+				DeleteSelection();
+				return true;
+			}
+			if (TryGetTypedChar(e, out char typed) && IsEditable && _document is not null && !_document.IsReadOnly && length > 0) {
+				if ((_caretInAscii && ShowAscii) && typed >= 0x20 && typed <= 0x7E) {
+					TypeAsciiChar(typed);
+					return true;
+				}
+				if (!_caretInAscii && Uri.IsHexDigit(typed)) {
+					TypeHexDigit(Convert.ToInt32(typed.ToString(), 16));
+					return true;
+				}
+			}
+		}
 
 		switch (e.Key) {
 			case Key.Left:
@@ -1293,6 +2475,31 @@ public sealed class HexView : UserControl
 			return;
 		}
 		long hit = HitTestOffset(e.GetPosition(_surface));
+		if (e.ClickCount >= 2 && StructureNavigationHandler is not null && StructureNavigationHandler(hit)) {
+			e.Handled = true;
+			return;
+		}
+		if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0 && StructureNavigationHandler is not null && StructureNavigationHandler(hit)) {
+			e.Handled = true;
+			return;
+		}
+		if (e.ClickCount >= 2 && StructureReferenceResolver is not null) {
+			long? target = StructureReferenceResolver(hit);
+			if (target is { } t) {
+				GoToOffset(t);
+				e.Handled = true;
+				return;
+			}
+		}
+		if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0 && StructureReferenceResolver is not null) {
+			long? target = StructureReferenceResolver(hit);
+			if (target is { } t) {
+				GoToOffset(t);
+				e.Handled = true;
+				return;
+			}
+		}
+		_pendingNibble = -1;
 		bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
 		if (shift) {
 			long anchor = _hasSelection ? _selectionAnchor : ClampOffset(_selectionFocus);
@@ -1308,6 +2515,10 @@ public sealed class HexView : UserControl
 
 	private void OnSurfacePointerMoved(object? sender, PointerEventArgs e)
 	{
+		if (!_dragging && DataLength > 0) {
+			long hoverOffset = HitTestOffset(e.GetPosition(_surface));
+			UpdateHover(hoverOffset);
+		}
 		if (!_dragging)
 			return;
 		if (!e.GetCurrentPoint(_surface).Properties.IsLeftButtonPressed) {
@@ -1355,15 +2566,28 @@ public sealed class HexView : UserControl
 		long row = (long)Math.Min(rowValue, Math.Max(0, rows - 1));
 
 		int bytesPerRow = BytesPerRow;
-		double columnValue;
 		bool inAscii = ShowAscii && point.X >= _asciiX - _asciiCellWidth * 0.5;
-		if (inAscii)
-			columnValue = Math.Floor((point.X - _asciiX) / _asciiCellWidth);
-		else
-			columnValue = Math.Floor((point.X - _hexX) / _hexCellWidth);
-		if (!double.IsFinite(columnValue))
-			columnValue = 0;
-		int column = (int)Math.Clamp(columnValue, 0, bytesPerRow - 1);
+		_caretInAscii = inAscii;
+		int column;
+		if (inAscii) {
+			double columnValue = Math.Floor((point.X - _asciiX) / _asciiCellWidth);
+			if (!double.IsFinite(columnValue))
+				columnValue = 0;
+			column = (int)Math.Clamp(columnValue, 0, bytesPerRow - 1);
+		}
+		else {
+			column = 0;
+			double bestDistance = double.MaxValue;
+			for (int c = 0; c < bytesPerRow; c++) {
+				double cellLeft = GetHexColumnX(c);
+				double center = cellLeft + _charWidth;
+				double distance = Math.Abs(point.X - center);
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					column = c;
+				}
+			}
+		}
 
 		long offset = row * bytesPerRow + column;
 		return ClampOffset(offset);
@@ -1386,7 +2610,7 @@ public sealed class HexView : UserControl
 		if (asciiColumn && ShowAscii)
 			x = _asciiX + column * _asciiCellWidth + _asciiCellWidth / 2;
 		else
-			x = _hexX + column * _hexCellWidth + _charWidth;
+			x = GetHexColumnX(column) + _charWidth;
 		double y = TopPadding + row * _rowHeight + _rowHeight / 2;
 		var offsetScroll = _scrollViewer.Offset;
 		return new Point(x - offsetScroll.X, y - offsetScroll.Y);
@@ -1502,6 +2726,16 @@ public sealed class HexView : UserControl
 	// Rendering
 	// ---------------------------------------------------------------------
 
+	private string FormatOffset(long offset)
+	{
+		if (OffsetFormat == HexOffsetFormat.Decimal)
+			return offset.ToString("D" + _offsetDigits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+		return offset.ToString((LowerCaseHex ? "x" : "X") + _offsetDigits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+	}
+
+	private static string FormatAddress(long offset, bool lowerCase = false) =>
+		"0x" + offset.ToString(lowerCase ? "x" : "X", CultureInfo.InvariantCulture);
+
 	private FormattedText GetOffsetText(string text)
 	{
 		if (_offsetTextCache.TryGetValue(text, out var formatted))
@@ -1518,7 +2752,9 @@ public sealed class HexView : UserControl
 		var formatted = _hexTextCache[value];
 		if (formatted is not null)
 			return formatted;
-		string text = value.ToString(LowerCaseHex ? "x2" : "X2", CultureInfo.InvariantCulture);
+		string text = ValueFormat == HexValueFormat.Decimal
+			? value.ToString("D3", CultureInfo.InvariantCulture)
+			: value.ToString(LowerCaseHex ? "x2" : "X2", CultureInfo.InvariantCulture);
 		formatted = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, _typeface, _fontSize, _hexBrush);
 		_hexTextCache[value] = formatted;
 		return formatted;
@@ -1606,8 +2842,9 @@ public sealed class HexView : UserControl
 					int firstColumn = (int)(overlapStart - rowStart);
 					int lastColumn = (int)(overlapEnd - rowStart - 1);
 					int selectedColumns = lastColumn - firstColumn + 1;
-					double hexLeft = _hexX + firstColumn * _hexCellWidth;
-					context.FillRectangle(_selectionBrush, new Rect(hexLeft, rowTop, selectedColumns * _hexCellWidth, _rowHeight));
+					double hexLeft = GetHexColumnX(firstColumn);
+					double hexRight = GetHexColumnX(lastColumn) + 2 * _charWidth;
+					context.FillRectangle(_selectionBrush, new Rect(hexLeft, rowTop, Math.Max(1, hexRight - hexLeft), _rowHeight));
 					if (ShowAscii) {
 						double asciiLeft = _asciiX + firstColumn * _asciiCellWidth;
 						context.FillRectangle(_selectionBrush, new Rect(asciiLeft, rowTop, selectedColumns * _asciiCellWidth, _rowHeight));
@@ -1615,13 +2852,32 @@ public sealed class HexView : UserControl
 				}
 			}
 
+			// Search match highlight.
+			for (int mi = 0; mi < _searchMatches.Count; mi++) {
+				var match = _searchMatches[mi];
+				long matchEnd = match.Start + match.Length;
+				long overlapStart = Math.Max(rowStart, match.Start);
+				long overlapEnd = Math.Min(rowStart + count, matchEnd);
+				if (overlapEnd <= overlapStart)
+					continue;
+				int firstColumn = (int)(overlapStart - rowStart);
+				int lastColumn = (int)(overlapEnd - rowStart - 1);
+				double left = GetHexColumnX(firstColumn);
+				double right = GetHexColumnX(lastColumn) + 2 * _charWidth;
+				context.FillRectangle(_searchMatchBrush, new Rect(left, rowTop, Math.Max(1, right - left), _rowHeight));
+				if (ShowAscii) {
+					double aLeft = _asciiX + firstColumn * _asciiCellWidth;
+					context.FillRectangle(_searchMatchBrush, new Rect(aLeft, rowTop, (lastColumn - firstColumn + 1) * _asciiCellWidth, _rowHeight));
+				}
+			}
+
 			// Offset.
-			string offsetLabel = rowStart.ToString("X" + _offsetDigits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+			string offsetLabel = FormatOffset(rowStart);
 			context.DrawText(GetOffsetText(offsetLabel), new Point(_offsetX, textY));
 
 			// Hex bytes.
 			for (int column = 0; column < count; column++) {
-				double x = _hexX + column * _hexCellWidth;
+				double x = GetHexColumnX(column);
 				context.DrawText(GetHexText(_rowBuffer[column]), new Point(x, textY));
 			}
 
@@ -1637,13 +2893,15 @@ public sealed class HexView : UserControl
 			if (caret >= rowStart && caret < rowStart + count) {
 				int column = (int)(caret - rowStart);
 				IPen pen = focused ? _caretPen : _caretDimPen;
-				var hexRect = new Rect(
-					_hexX + column * _hexCellWidth + 0.5,
-					rowTop + 1.5,
-					Math.Max(0, 2 * _charWidth - 1),
-					Math.Max(0, _rowHeight - 3));
-				context.DrawRectangle(null, pen, hexRect);
-				if (ShowAscii) {
+				if (!_caretInAscii) {
+					var hexRect = new Rect(
+						GetHexColumnX(column) + 0.5,
+						rowTop + 1.5,
+						Math.Max(0, 2 * _charWidth - 1),
+						Math.Max(0, _rowHeight - 3));
+					context.DrawRectangle(null, pen, hexRect);
+				}
+				if (ShowAscii && _caretInAscii) {
 					var asciiRect = new Rect(
 						_asciiX + column * _asciiCellWidth + 0.5,
 						rowTop + 1.5,
@@ -1688,5 +2946,60 @@ public sealed class HexView : UserControl
 		{
 			_view.RenderSurface(context, this);
 		}
+	}
+}
+
+
+/// <summary>PE/RVA and metadata token address conversion helpers for the hex viewer.</summary>
+public static partial class HexAddressing
+{
+	public static long FileOffsetToRva(byte[] bytes, long fileOffset)
+	{
+		if (bytes is null || bytes.Length == 0 || fileOffset < 0)
+			return fileOffset;
+		try
+		{
+			using var pe = new PEReader(new MemoryStream(bytes, writable: false));
+			var headers = pe.PEHeaders;
+			foreach (var section in headers.SectionHeaders)
+			{
+				long start = section.PointerToRawData;
+				long end = start + section.SizeOfRawData;
+				if (fileOffset >= start && fileOffset < end)
+					return section.VirtualAddress + (fileOffset - start);
+			}
+			if (fileOffset < headers.PEHeader?.SizeOfHeaders)
+				return fileOffset;
+		}
+		catch
+		{
+			// non-PE data uses identity mapping
+		}
+		return fileOffset;
+	}
+
+	public static long RvaToFileOffset(byte[] bytes, long rva)
+	{
+		if (bytes is null || bytes.Length == 0 || rva < 0)
+			return rva;
+		try
+		{
+			using var pe = new PEReader(new MemoryStream(bytes, writable: false));
+			var headers = pe.PEHeaders;
+			foreach (var section in headers.SectionHeaders)
+			{
+				long start = section.VirtualAddress;
+				long end = start + Math.Max(section.VirtualSize, section.SizeOfRawData);
+				if (rva >= start && rva < end)
+					return section.PointerToRawData + (rva - start);
+			}
+			if (rva < (headers.PEHeader?.SizeOfHeaders ?? 0))
+				return rva;
+		}
+		catch
+		{
+			// non-PE data
+		}
+		return rva;
 	}
 }

@@ -8,6 +8,9 @@ using ICSharpCode.Decompiler.CSharp;
 using ICSharpCode.Decompiler.CSharp.ProjectDecompiler;
 using ICSharpCode.Decompiler.DebugInfo;
 using ICSharpCode.Decompiler.Metadata;
+using dnlib.DotNet;
+using DnResource = dnlib.DotNet.Resource;
+using System.Globalization;
 
 namespace DnSpy.Core;
 
@@ -210,9 +213,10 @@ public sealed class ProjectExporter
                 var classifier = new SharedFrameworkClassifier(resolver);
                 IProjectFileWriter writer = options.UseSdkStyleProjectFormat
                     ? ProjectFileWriterSdkStyle.Default
-                    : new LegacyProjectFileWriter(options.ProjectVersion, rootNamespace);
+                    : new LegacyProjectFileWriter(options.ProjectVersion, rootNamespace, dontReferenceStdLib: options.DontReferenceStdLib);
                 var moduleWarnings = new List<string>();
                 var extraReferences = new List<string>();
+                var resourceMetadata = new ProjectResourceMetadata();
                 var moduleProgressOffset = completedUnits;
                 var progressIndicator = new InlineProgress<DecompilationProgress>(p =>
                 {
@@ -231,8 +235,10 @@ public sealed class ProjectExporter
                     writer,
                     classifier,
                     projectGuid,
+                    rootNamespace,
                     moduleWarnings,
                     extraReferences,
+                    resourceMetadata,
                     progressIndicator,
                     cancellationToken);
 
@@ -243,6 +249,25 @@ public sealed class ProjectExporter
 
                 decompiler.DecompileProject(peFile, projectDirectory, cancellationToken);
 
+                ProjectExportPostProcessor.Apply(
+                    assembly,
+                    options,
+                    projectDirectory,
+                    projectFilePath,
+                    rootNamespace,
+                    resourceMetadata,
+                    moduleWarnings,
+                    cancellationToken);
+
+                if (options.Language == ProjectExportLanguage.VisualBasic)
+                    projectFilePath = Path.ChangeExtension(projectFilePath, ".vbproj");
+
+                foreach (var reference in resourceMetadata.BamlReferencedAssemblies)
+                {
+                    if (!string.IsNullOrWhiteSpace(reference))
+                        extraReferences.Add(reference);
+                }
+
                 var module = new ExportedModuleProject(
                     assembly,
                     assemblyName,
@@ -250,7 +275,8 @@ public sealed class ProjectExporter
                     projectFilePath,
                     projectGuid,
                     rootNamespace,
-                    platform);
+                    platform,
+                    options.Language);
                 exported.Add(module);
 
                 lock (warningLock)
@@ -266,7 +292,7 @@ public sealed class ProjectExporter
                     module,
                     exported, // references to modules exported so far; fixed up below for forward refs
                     extraReferences,
-                    addNullable: true);
+                    addNullable: options.Language == ProjectExportLanguage.CSharp);
 
                 // Advance progress by the number of top-level type files actually produced.
                 completedUnits = Math.Max(completedUnits + 1, completedUnits + CountSourceFiles(projectDirectory));
@@ -301,6 +327,8 @@ public sealed class ProjectExporter
                     ? Path.GetFullPath(solutionFilename)
                     : Path.Combine(rootDirectory, solutionFilename);
                 SolutionFileWriter.Write(solutionPath, options.ProjectVersion, exported);
+                if (options.Language == ProjectExportLanguage.VisualBasic)
+                    ProjectExportPostProcessor.UpdateSolutionForLanguage(solutionPath, exported);
             }
             catch (OperationCanceledException)
             {
@@ -595,7 +623,7 @@ public sealed class ProjectExporter
     {
         public ResourceSkippingProjectDecompiler(
             DecompilerSettings settings,
-            IAssemblyResolver assemblyResolver,
+            ICSharpCode.Decompiler.Metadata.IAssemblyResolver assemblyResolver,
             IProjectFileWriter? projectWriter,
             IAssemblyReferenceClassifier? assemblyReferenceClassifier,
             IDebugInfoProvider? debugInfoProvider)
@@ -617,32 +645,43 @@ public sealed class ProjectExporter
     /// WholeProjectDecompiler subclass exposing project GUID control, optional resource/BAML
     /// handling and warning collection.
     /// </summary>
+
+    /// <summary>
+    /// WholeProjectDecompiler subclass exposing project GUID control, optional resource/BAML
+    /// handling and warning collection.
+    /// </summary>
     private sealed class OptionsProjectDecompiler : WholeProjectDecompiler
     {
         private readonly LoadedAssembly _assembly;
         private readonly ProjectExportOptions _options;
+        private readonly string _rootNamespace;
         private readonly List<string> _warnings;
         private readonly List<string> _extraReferences;
+        private readonly ProjectResourceMetadata _resourceMetadata;
         private readonly CancellationToken _cancellationToken;
 
         public OptionsProjectDecompiler(
             LoadedAssembly assembly,
             ProjectExportOptions options,
             DecompilerSettings settings,
-            IAssemblyResolver assemblyResolver,
+            ICSharpCode.Decompiler.Metadata.IAssemblyResolver assemblyResolver,
             IProjectFileWriter projectWriter,
             IAssemblyReferenceClassifier assemblyReferenceClassifier,
             Guid projectGuid,
+            string rootNamespace,
             List<string> warnings,
             List<string> extraReferences,
+            ProjectResourceMetadata resourceMetadata,
             IProgress<DecompilationProgress>? progressIndicator,
             CancellationToken cancellationToken)
             : base(settings, projectGuid, assemblyResolver, projectWriter, assemblyReferenceClassifier, debugInfoProvider: null)
         {
             _assembly = assembly;
             _options = options;
+            _rootNamespace = rootNamespace;
             _warnings = warnings;
             _extraReferences = extraReferences;
+            _resourceMetadata = resourceMetadata;
             _cancellationToken = cancellationToken;
             ProgressIndicator = progressIndicator;
         }
@@ -651,119 +690,211 @@ public sealed class ProjectExporter
         {
             if (!_options.UnpackResources)
                 yield break;
-            foreach (var item in base.WriteResourceFilesInProject(module))
+
+            var srcModule = _assembly.Module;
+            var projectDir = Path.GetFullPath(TargetDirectory);
+            var filenameCreator = new ProjectFilenameCreator(projectDir, _rootNamespace);
+            var nameCreator = new ProjectResourceNameCreator(srcModule, filenameCreator);
+            var splashName = ProjectNetUtils.GetSplashScreenImageName(srcModule);
+            var satellites = FindSatelliteModules(_assembly);
+
+            try
             {
-                // Base writes standalone embedded .baml resources verbatim without calling the
-                // virtual WriteResourceToFile helper. Intercept that item and replace it with XAML.
-                if (_options.DecompileXaml &&
-                    item.FileName.EndsWith(".baml", StringComparison.OrdinalIgnoreCase) &&
-                    !item.FileName.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
+                foreach (var resource in srcModule.Resources.OrderBy(r => r.Name?.String, StringComparer.OrdinalIgnoreCase).ToList())
                 {
-                    var rawPath = Path.Combine(TargetDirectory, item.FileName);
-                    if (File.Exists(rawPath))
+                    _cancellationToken.ThrowIfCancellationRequested();
+                    if (resource is not EmbeddedResource embedded)
+                        continue;
+                    byte[] bytes;
+                    try
                     {
-                        byte[] bytes;
-                        try
+                        bytes = embedded.CreateReader().ToArray();
+                    }
+                    catch (Exception ex)
+                    {
+                        _warnings.Add($"Could not read resource '{resource.Name}': {ex.Message}");
+                        continue;
+                    }
+                    var name = resource.Name?.String ?? "resource";
+
+                    var isContainerName = name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase);
+                    var isContainer = ResourceElementCodec.IsResourcesContainer(bytes);
+                    if (isContainerName && !isContainer)
+                    {
+                        _warnings.Add($"Resource '{name}' is not a valid .resources container; raw bytes were exported.");
+                        foreach (var item in WriteRawEmbedded(nameCreator, name, bytes, resource))
+                            yield return item;
+                        continue;
+                    }
+                    if (isContainer)
+                    {
+                        var read = ResourceElementCodec.Read(srcModule, bytes, name);
+                        if (!read.Success || read.Set is null)
                         {
-                            bytes = File.ReadAllBytes(rawPath);
+                            _warnings.Add($"Resource '{name}' could not be parsed as .resources ({read.Error}); raw bytes were exported.");
+                            foreach (var item in WriteRawEmbedded(nameCreator, name, bytes, resource))
+                                yield return item;
+                            continue;
                         }
-                        catch
+
+                        if (IsXamlResource(srcModule, name))
                         {
-                            bytes = [];
+                            foreach (var item in WriteXamlResources(nameCreator, name, read, splashName, projectDir))
+                                yield return item;
+                            continue;
                         }
-                        if (bytes.Length > 0)
+
+                        if (_options.CreateResX)
                         {
-                            if (_options.BamlDecompiler is null)
+                            var resxPath = nameCreator.GetResxFilename(name, out var typeFullName);
+                            var writeResult = ResXResourceFileWriter.Write(resxPath, srcModule, read.Set);
+                            if (!writeResult.Success)
                             {
-                                _warnings.Add($"BAML decompiler is not available; resource '{GetOriginalResourceName(item)}' was written as raw BAML.");
-                            }
-                            else if (TryWriteXaml(item.FileName, GetOriginalResourceName(item), bytes, out var xamlItem))
-                            {
-                                TryDeleteFile(rawPath);
-                                yield return xamlItem;
+                                _warnings.Add($"Could not create .resx for '{name}': {writeResult.Error}; raw bytes were exported.");
+                                foreach (var item in WriteRawEmbedded(nameCreator, name, bytes, resource))
+                                    yield return item;
                                 continue;
                             }
+                            var rel = ToRelative(projectDir, resxPath);
+                            _resourceMetadata.ResxMappings.Add(new ResxExportMapping(rel, typeFullName, name, false));
+                            yield return new ProjectItemInfo("EmbeddedResource", rel)
+                                .With("LogicalName", name);
+
+                            foreach (var satItem in WriteSatelliteResources(satellites, srcModule, name, resxPath, resxPath, projectDir))
+                                yield return satItem;
+                            continue;
                         }
                     }
+
+                    if (_options.DecompileXaml && name.EndsWith(".baml", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (TryWriteStandaloneBaml(nameCreator, name, bytes, projectDir, out var bamlItems))
+                        {
+                            foreach (var item in bamlItems)
+                                yield return item;
+                            continue;
+                        }
+                    }
+
+                    foreach (var item in WriteRawEmbedded(nameCreator, name, bytes, resource))
+                        yield return item;
                 }
-                yield return item;
+            }
+            finally
+            {
+                foreach (var (_, satModule) in satellites)
+                    satModule.Dispose();
             }
         }
 
-        private static string GetOriginalResourceName(ProjectItemInfo item)
+        private IEnumerable<ProjectItemInfo> WriteRawEmbedded(ProjectResourceNameCreator nameCreator, string resourceName, byte[] bytes, DnResource resource)
         {
-            if (item.AdditionalProperties is not null &&
-                item.AdditionalProperties.TryGetValue("LogicalName", out var logicalName) &&
-                !string.IsNullOrEmpty(logicalName))
-                return logicalName;
-            return item.FileName;
+            var path = nameCreator.GetResourceFilename(resourceName);
+            WriteFile(path, bytes);
+            var rel = ToRelative(Path.GetFullPath(TargetDirectory), path);
+            yield return new ProjectItemInfo("EmbeddedResource", rel).With("LogicalName", resourceName);
         }
 
-        protected override IEnumerable<ProjectItemInfo> WriteResourceToFile(string fileName, string resourceName, Stream entryStream)
+        private bool IsXamlResource(ModuleDef module, string name)
         {
-            _cancellationToken.ThrowIfCancellationRequested();
+            var asm = module.Assembly;
+            if (asm is null || !module.IsManifestModule)
+                return false;
+            var culture = UTF8String.IsNullOrEmpty(asm.Culture) ? string.Empty : "." + asm.Culture;
+            if (!StringComparer.OrdinalIgnoreCase.Equals(asm.Name + ".g" + culture + ".resources", name))
+                return false;
+            return true;
+        }
 
-            if (_options.DecompileXaml && fileName.EndsWith(".baml", StringComparison.OrdinalIgnoreCase))
+        private IEnumerable<ProjectItemInfo> WriteXamlResources(ProjectResourceNameCreator nameCreator, string containerName,
+            ResourceElementReadResult read, string? splashName, string projectDir)
+        {
+            foreach (var element in read.Elements)
             {
-                byte[]? data = null;
-                try
-                {
-                    if (entryStream.CanSeek)
-                        entryStream.Position = 0;
-                    using (var ms = new MemoryStream())
-                    {
-                        entryStream.CopyTo(ms);
-                        data = ms.ToArray();
-                    }
-                }
-                catch
-                {
-                    data = null;
-                }
-                if (entryStream.CanSeek)
-                    entryStream.Position = 0;
+                _cancellationToken.ThrowIfCancellationRequested();
+                if (element.Type is not (ResourceElementType.ByteArray or ResourceElementType.Stream))
+                    continue;
+                var data = element.Data ?? Array.Empty<byte>();
+                var rsrcName = Uri.UnescapeDataString(element.Name ?? string.Empty);
 
-                if (data is { Length: > 0 })
+                if (_options.DecompileXaml && rsrcName.EndsWith(".baml", StringComparison.OrdinalIgnoreCase))
                 {
                     if (_options.BamlDecompiler is null)
                     {
-                        _warnings.Add($"BAML decompiler is not available; resource '{resourceName}' was written as raw BAML.");
+                        _warnings.Add($"BAML decompiler is not available; resource '{rsrcName}' was exported as raw BAML.");
                     }
-                    else if (TryWriteXaml(fileName, resourceName, data, out var xamlItem))
+                    else
                     {
-                        yield return xamlItem;
-                        yield break;
+                        ProjectExportBamlResult? result = null;
+                        try
+                        {
+                            result = _options.BamlDecompiler(_assembly, containerName, element.Name, data, _cancellationToken);
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex)
+                        {
+                            _warnings.Add($"Could not decompile BAML '{rsrcName}': {ex.Message}. The raw resource was kept.");
+                        }
+                        if (result is { Error: null, Xaml: { Length: > 0 } })
+                        {
+                            var xamlPath = nameCreator.GetBamlResourceName(rsrcName, result.TypeName, out var typeFullName);
+                            WriteFile(xamlPath, System.Text.Encoding.UTF8.GetBytes(result.Xaml!));
+                            var rel = ToRelative(projectDir, xamlPath);
+                            _resourceMetadata.XamlFiles.Add(rel);
+                            var isApp = LooksLikeApplicationXaml(result.Xaml!);
+                            if (!string.IsNullOrEmpty(typeFullName))
+                                _resourceMetadata.BamlMappings.Add(new BamlExportMapping(typeFullName, rel, isApp));
+                            if (result.ReferencedAssemblies is not null)
+                            {
+                                foreach (var reference in result.ReferencedAssemblies)
+                                {
+                                    if (!string.IsNullOrWhiteSpace(reference))
+                                        _resourceMetadata.BamlReferencedAssemblies.Add(reference);
+                                }
+                            }
+                            yield return new ProjectItemInfo(isApp ? "ApplicationDefinition" : "Page", rel)
+                                .With("SubType", "Designer")
+                                .With("Generator", "MSBuild:Compile");
+                            continue;
+                        }
+                        if (result?.Error is not null)
+                            _warnings.Add($"Could not decompile BAML '{rsrcName}': {result.Error}. The raw resource was kept.");
                     }
                 }
-            }
 
-            if (!_options.CreateResX && fileName.EndsWith(".resources", StringComparison.OrdinalIgnoreCase))
-            {
-                var destination = Path.Combine(TargetDirectory, fileName);
-                var directory = Path.GetDirectoryName(destination);
-                if (!string.IsNullOrEmpty(directory))
-                    Directory.CreateDirectory(directory);
-                if (entryStream.CanSeek)
-                    entryStream.Position = 0;
-                using (var file = File.Create(destination))
-                    entryStream.CopyTo(file);
-                yield return new ProjectItemInfo("EmbeddedResource", fileName).With("LogicalName", resourceName);
-                yield break;
+                if (splashName is not null && StringComparer.InvariantCultureIgnoreCase.Equals(splashName, element.Name))
+                {
+                    var splashPath = nameCreator.GetXamlResourceFilename(rsrcName);
+                    WriteFile(splashPath, data);
+                    var splashRel = ToRelative(projectDir, splashPath);
+                    _resourceMetadata.SplashFiles.Add(splashRel);
+                    yield return new ProjectItemInfo("SplashScreen", splashRel);
+                }
+                else
+                {
+                    var path = nameCreator.GetXamlResourceFilename(rsrcName);
+                    WriteFile(path, data);
+                    yield return new ProjectItemInfo("Resource", ToRelative(projectDir, path));
+                }
             }
-
-            foreach (var item in base.WriteResourceToFile(fileName, resourceName, entryStream))
-                yield return item;
         }
 
-        private bool TryWriteXaml(string fileName, string resourceName, byte[] data, out ProjectItemInfo item)
+        private bool TryWriteStandaloneBaml(ProjectResourceNameCreator nameCreator, string resourceName, byte[] bytes, string projectDir,
+            out List<ProjectItemInfo> items)
         {
-            item = default;
+            items = new List<ProjectItemInfo>();
             if (_options.BamlDecompiler is null)
+            {
+                _warnings.Add($"BAML decompiler is not available; resource '{resourceName}' was exported as raw BAML.");
                 return false;
+            }
             ProjectExportBamlResult? result;
             try
             {
-                result = _options.BamlDecompiler(_assembly, resourceName, Path.GetFileName(fileName), data, _cancellationToken);
+                result = _options.BamlDecompiler(_assembly, resourceName, Path.GetFileName(resourceName), bytes, _cancellationToken);
             }
             catch (OperationCanceledException)
             {
@@ -780,29 +911,148 @@ public sealed class ProjectExporter
                 _warnings.Add($"Could not decompile BAML '{resourceName}': {reason}. The raw resource was kept.");
                 return false;
             }
-
-            var xamlFileName = Path.ChangeExtension(fileName, ".xaml");
-            var destination = Path.Combine(TargetDirectory, xamlFileName);
-            var directory = Path.GetDirectoryName(destination);
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
-            File.WriteAllText(destination, result.Xaml);
-
+            var xamlPath = nameCreator.GetBamlResourceName(Path.GetFileName(resourceName), result.TypeName, out var typeFullName);
+            WriteFile(xamlPath, System.Text.Encoding.UTF8.GetBytes(result.Xaml!));
+            var rel = ToRelative(projectDir, xamlPath);
+            _resourceMetadata.XamlFiles.Add(rel);
+            var isApp = LooksLikeApplicationXaml(result.Xaml!);
+            if (!string.IsNullOrEmpty(typeFullName))
+                _resourceMetadata.BamlMappings.Add(new BamlExportMapping(typeFullName, rel, isApp));
             if (result.ReferencedAssemblies is not null)
             {
                 foreach (var reference in result.ReferencedAssemblies)
                 {
                     if (!string.IsNullOrWhiteSpace(reference))
-                        _extraReferences.Add(reference);
+                        _resourceMetadata.BamlReferencedAssemblies.Add(reference);
                 }
             }
-
-            var isApplication = LooksLikeApplicationXaml(result.Xaml);
-            var itemType = isApplication ? "ApplicationDefinition" : "Page";
-            item = new ProjectItemInfo(itemType, xamlFileName)
+            items.Add(new ProjectItemInfo(isApp ? "ApplicationDefinition" : "Page", rel)
                 .With("SubType", "Designer")
-                .With("Generator", "MSBuild:Compile");
+                .With("Generator", "MSBuild:Compile"));
             return true;
+        }
+
+        private IEnumerable<ProjectItemInfo> WriteSatelliteResources(
+            List<(string Culture, ModuleDefMD Module)> satellites,
+            ModuleDef mainModule,
+            string resourceName,
+            string mainResxPath,
+            string unused,
+            string projectDir)
+        {
+            if (satellites.Count == 0)
+                yield break;
+            var ext = Path.GetExtension(resourceName);
+            var baseName = string.IsNullOrEmpty(ext) ? resourceName : resourceName[..^ext.Length];
+            foreach (var (culture, satModule) in satellites)
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+                var satResourceName = baseName + "." + culture + ext;
+                var satResource = satModule.Resources.OfType<EmbeddedResource>()
+                    .FirstOrDefault(r => StringComparer.Ordinal.Equals(r.Name?.String, satResourceName)) ??
+                    satModule.Resources.OfType<EmbeddedResource>()
+                        .FirstOrDefault(r => StringComparer.OrdinalIgnoreCase.Equals(r.Name?.String, satResourceName));
+                if (satResource is null)
+                    continue;
+                byte[] satBytes;
+                try { satBytes = satResource.CreateReader().ToArray(); }
+                catch { continue; }
+                var read = ResourceElementCodec.Read(satModule, satBytes, satResourceName);
+                if (!read.Success || read.Set is null)
+                {
+                    _warnings.Add($"Satellite resource '{satResourceName}' is not a valid .resources container; skipped.");
+                    continue;
+                }
+                var dir = Path.GetDirectoryName(mainResxPath) ?? projectDir;
+                var resxBase = Path.GetFileNameWithoutExtension(mainResxPath);
+                var satPath = Path.Combine(dir, resxBase + "." + culture + ".resx");
+                var writeResult = ResXResourceFileWriter.Write(satPath, satModule, read.Set);
+                if (!writeResult.Success)
+                {
+                    _warnings.Add($"Could not write satellite .resx for '{satResourceName}': {writeResult.Error}");
+                    continue;
+                }
+                var rel = ToRelative(projectDir, satPath);
+                _resourceMetadata.ResxMappings.Add(new ResxExportMapping(rel, string.Empty, satResourceName, true));
+                yield return new ProjectItemInfo("EmbeddedResource", rel).With("LogicalName", satResourceName);
+            }
+        }
+
+        private static List<(string Culture, ModuleDefMD Module)> FindSatelliteModules(LoadedAssembly assembly)
+        {
+            var result = new List<(string Culture, ModuleDefMD Module)>();
+            var asm = assembly.Assembly;
+            if (asm?.Name is null)
+                return result;
+            var baseDir = Path.GetDirectoryName(assembly.Path);
+            if (string.IsNullOrEmpty(baseDir) || !Directory.Exists(baseDir))
+                return result;
+            var assemblyName = asm.Name.String;
+            var expectedName = assemblyName + ".resources";
+            HashSet<string>? cultures = null;
+            try
+            {
+                cultures = new HashSet<string>(CultureInfo.GetCultures(CultureTypes.AllCultures)
+                    .Where(c => !string.IsNullOrEmpty(c.Name)).Select(c => c.Name), StringComparer.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                // Fall back to per-directory CultureInfo parsing.
+            }
+            IEnumerable<string> dirs;
+            try { dirs = Directory.EnumerateDirectories(baseDir); }
+            catch { return result; }
+            foreach (var dir in dirs)
+            {
+                var culture = Path.GetFileName(dir);
+                if (string.IsNullOrEmpty(culture))
+                    continue;
+                if (cultures is not null && !cultures.Contains(culture))
+                    continue;
+                var candidates = new[]
+                {
+                    Path.Combine(dir, expectedName + ".dll"),
+                    Path.Combine(dir, assemblyName, expectedName + ".dll"),
+                };
+                foreach (var candidate in candidates)
+                {
+                    if (!File.Exists(candidate))
+                        continue;
+                    try
+                    {
+                        var mod = ModuleDefMD.Load(candidate, new ModuleCreationOptions { TryToLoadPdbFromDisk = false });
+                        if (mod.Assembly is not null &&
+                            string.Equals(mod.Assembly.Name?.String, expectedName, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(mod.Assembly.Culture?.String, culture, StringComparison.OrdinalIgnoreCase))
+                        {
+                            result.Add((culture, mod));
+                        }
+                        else
+                        {
+                            mod.Dispose();
+                        }
+                    }
+                    catch
+                    {
+                        // Ignore unreadable satellite assemblies.
+                    }
+                    break;
+                }
+            }
+            return result;
+        }
+
+        private static void WriteFile(string path, byte[] bytes)
+        {
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
+            File.WriteAllBytes(path, bytes);
+        }
+
+        private static string ToRelative(string baseDir, string path)
+        {
+            return Path.GetRelativePath(baseDir, path).Replace('\\', '/');
         }
 
         private static bool LooksLikeApplicationXaml(string xaml)
@@ -813,17 +1063,10 @@ public sealed class ProjectExporter
                    trimmed.Contains("<Application>", StringComparison.Ordinal);
         }
 
-        private static void TryDeleteFile(string path)
+        protected override IEnumerable<ProjectItemInfo> WriteResourceToFile(string fileName, string resourceName, Stream entryStream)
         {
-            try
-            {
-                if (File.Exists(path))
-                    File.Delete(path);
-            }
-            catch
-            {
-                // best effort
-            }
+            // Unused: WriteResourceFilesInProject handles every resource itself.
+            yield break;
         }
     }
 }

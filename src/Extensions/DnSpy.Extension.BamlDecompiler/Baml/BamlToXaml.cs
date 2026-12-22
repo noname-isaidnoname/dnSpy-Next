@@ -37,6 +37,8 @@ sealed class BamlToXaml
 	int recursionDepth;
 
 	public IReadOnlyList<string> Warnings => warnings;
+	public string? RootTypeName { get; private set; }
+	public IReadOnlyList<string> ReferencedAssemblies => types.GetReferencedAssemblyNames().ToList();
 	readonly List<string> warnings = new();
 
 	/// <summary>When false, diagnostics are kept in Warnings and no error comments are inserted into XAML.</summary>
@@ -864,6 +866,7 @@ sealed class BamlToXaml
 		var baseInfo = types.CreateTypeInfoFromTypeDef(baseRef);
 		root.Name = types.GetElementXName(baseInfo);
 
+		RootTypeName = typeDef.ReflectionFullName.Replace('/', '+');
 		var xClassAttr = XamlNs + "Class";
 		if (typeDef.IsNotPublic)
 			root.SetAttributeValue(XamlNs + "ClassModifier", "internal");

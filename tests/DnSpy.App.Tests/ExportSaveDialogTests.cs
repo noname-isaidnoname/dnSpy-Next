@@ -116,7 +116,7 @@ public sealed class ExportSaveDialogTests
             Assert.False(vm.CanDecompileXaml);
             Assert.False(vm.UseSdkStyleProjectFormat);
             Assert.Equal(ProjectVersion.VS2010, vm.ProjectVersion);
-            Assert.Equal(["C#"], vm.LanguageNames);
+            Assert.Equal(["C#", "VB"], vm.LanguageNames);
             Assert.Equal("One file will be decompiled. Select more than one assembly to decompile more than one file.", vm.FilesToExportMessage);
             Assert.True(vm.HasError);
             Assert.Contains("Missing destination folder", vm.ErrorMessage!);

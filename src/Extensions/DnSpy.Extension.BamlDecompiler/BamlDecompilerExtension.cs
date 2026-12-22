@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using dnlib.DotNet;
 using DnSpy.Core;
 using DnSpy.Extensions;
@@ -10,7 +11,7 @@ namespace DnSpy.Extension.BamlDecompiler;
 /// or .g.resources / .resources bundles and emits readable XAML, without depending on
 /// System.Xaml or WPF.
 /// </summary>
-public sealed class BamlDecompilerExtension : IBamlDecompilerExtension
+public sealed partial class BamlDecompilerExtension : IBamlDecompilerExtension
 {
 	public string Id => "DnSpy.BamlDecompiler";
 	public string Name => "BAML Decompiler";
@@ -192,6 +193,77 @@ public sealed class BamlDecompilerExtension : IBamlDecompilerExtension
 		}
 	}
 
+	/// <summary>Decompiles the root x:Class type name from BAML bytes, or null when unknown.</summary>
+	public string? DecompileTypeName(byte[] bamlBytes, LoadedAssembly? assembly = null, CancellationToken cancellationToken = default)
+	{
+		if (bamlBytes is null || bamlBytes.Length == 0)
+			return null;
+		try {
+			using var stream = new MemoryStream(bamlBytes, writable: false);
+			if (stream.Length < 28 || !BamlReader.IsBamlHeader(stream))
+				return null;
+			stream.Position = 0;
+			var document = BamlReader.ReadDocument(stream, cancellationToken);
+			var types = new BamlTypeSystem(document, assembly?.Module);
+			var root = types.GetRootTypeName(document);
+			if (!string.IsNullOrWhiteSpace(root))
+				return root;
+			var converter = new BamlToXaml(document, assembly?.Module, cancellationToken) { EmitErrorComments = false };
+			var xaml = XamlOutputFormatter.Serialize(converter.Convert(), new BamlDecompilationOptions());
+			return ExtractXClass(xaml);
+		}
+		catch {
+			return null;
+		}
+	}
+
+	/// <summary>Extracts an individual BAML entry from a .baml resource or .resources bundle.</summary>
+	public bool TryGetBamlEntryBytes(LoadedAssembly assembly, string resourceName, string? entryName, out byte[] bytes, out string? error)
+	{
+		bytes = Array.Empty<byte>();
+		error = null;
+		if (assembly is null || string.IsNullOrEmpty(resourceName)) {
+			error = "No assembly or resource name was provided.";
+			return false;
+		}
+		var resource = FindResource(assembly, resourceName);
+		if (resource is not EmbeddedResource embedded) {
+			error = $"Resource '{resourceName}' was not found or is not embedded.";
+			return false;
+		}
+		var data = embedded.CreateReader().ToArray();
+		var name = resource.Name?.String ?? resourceName;
+		if (name.EndsWith(".baml", StringComparison.OrdinalIgnoreCase)) {
+			bytes = data;
+			return true;
+		}
+		if (!name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase)) {
+			error = $"Resource '{name}' is not a BAML resource or .resources bundle.";
+			return false;
+		}
+		var entries = BamlResourceBundle.ListBamlEntries(data);
+		var actual = entryName is null ? entries.FirstOrDefault() :
+			entries.FirstOrDefault(e => string.Equals(e, entryName, StringComparison.Ordinal)) ??
+			entries.FirstOrDefault(e => string.Equals(e, entryName, StringComparison.OrdinalIgnoreCase));
+		if (string.IsNullOrEmpty(actual)) {
+			error = entryName is null ? $"Resource bundle '{name}' contains no .baml entries." : $"BAML entry '{entryName}' was not found in '{name}'.";
+			return false;
+		}
+		if (!BamlResourceBundle.TryGetEntry(data, actual, out bytes, out var extractError)) {
+			error = extractError ?? $"Could not extract BAML entry '{actual}'.";
+			return false;
+		}
+		return true;
+	}
+
+	static string? ExtractXClass(string? xaml)
+	{
+		if (string.IsNullOrEmpty(xaml))
+			return null;
+		var match = Regex.Match(xaml, @"x:Class\s*=\s*""([^""]+)""", RegexOptions.CultureInvariant);
+		return match.Success ? match.Groups[1].Value : null;
+	}
+
 	BamlDecompileResult DecompileBytesCore(byte[] bamlBytes, LoadedAssembly? assembly, string? entryName, BamlDecompilationOptions options, CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
@@ -210,12 +282,23 @@ public sealed class BamlDecompilerExtension : IBamlDecompilerExtension
 			var document = BamlReader.ReadDocument(stream, cancellationToken);
 			if (options.DisassembleBaml) {
 				var listing = BamlDisassembler.Disassemble(document);
-				return new BamlDecompileResult(true, listing, null, entryName, Array.Empty<string>());
+				var disasmTypeName = new BamlTypeSystem(document, module).GetRootTypeName(document);
+				return new BamlDecompileResult(true, listing, null, entryName, Array.Empty<string>()) {
+					TypeName = disasmTypeName,
+					ReferencedAssemblies = new BamlTypeSystem(document, module).GetReferencedAssemblyNames().ToArray(),
+				};
 			}
 			var converter = new BamlToXaml(document, module, cancellationToken) { EmitErrorComments = options.EmitErrorComments };
 			var root = converter.Convert();
 			var xaml = XamlOutputFormatter.Serialize(root, options);
-			return new BamlDecompileResult(true, xaml, null, entryName, converter.Warnings.ToArray());
+			var typeName = converter.RootTypeName ?? ExtractXClass(xaml);
+			if (string.IsNullOrEmpty(typeName))
+				typeName = new BamlTypeSystem(document, module).GetRootTypeName(document);
+			var refs = converter.ReferencedAssemblies.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+			return new BamlDecompileResult(true, xaml, null, entryName, converter.Warnings.ToArray()) {
+				TypeName = string.IsNullOrEmpty(typeName) ? null : typeName,
+				ReferencedAssemblies = refs,
+			};
 		}
 		catch (OperationCanceledException) {
 			throw;

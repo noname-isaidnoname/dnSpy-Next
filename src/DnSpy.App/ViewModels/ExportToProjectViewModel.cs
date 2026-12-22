@@ -38,6 +38,7 @@ public sealed class ExportToProjectViewModel : ObservableObject
     private bool _createResX = true;
     private bool _decompileXaml;
     private bool _useSdkStyleProjectFormat;
+    private bool _dontReferenceStdLib;
     private bool _openProjectOption;
     private string _filesToExportMessage;
     private ExportState _state = ExportState.Editing;
@@ -62,7 +63,7 @@ public sealed class ExportToProjectViewModel : ObservableObject
     {
         _assemblies = assemblies ?? throw new ArgumentNullException(nameof(assemblies));
         ProjectVersionNames = Enum.GetNames<ProjectVersion>();
-        LanguageNames = ["C#"];
+        LanguageNames = ["C#", "VB"];
         _dialogs = dialogs;
         _exportAsync = exportAsync;
         _openProject = openProject;
@@ -215,6 +216,12 @@ public sealed class ExportToProjectViewModel : ObservableObject
     {
         get => _useSdkStyleProjectFormat;
         set => SetProperty(ref _useSdkStyleProjectFormat, value);
+    }
+
+    public bool DontReferenceStdLib
+    {
+        get => _dontReferenceStdLib;
+        set => SetProperty(ref _dontReferenceStdLib, value);
     }
 
     public bool OpenProject
@@ -393,6 +400,8 @@ public sealed class ExportToProjectViewModel : ObservableObject
             DecompileXaml = UnpackResources && DecompileXaml && _canDecompileBaml,
             BamlDecompiler = _canDecompileBaml ? _bamlCallback : null,
             ProjectGuid = guid,
+            DontReferenceStdLib = DontReferenceStdLib,
+            Language = LanguageIndex == 1 ? ProjectExportLanguage.VisualBasic : ProjectExportLanguage.CSharp,
             OpenProject = OpenProject,
             IncludeDebugInfo = true,
         };
@@ -581,9 +590,11 @@ public sealed class ExportToProjectViewModel : ObservableObject
             return null;
         return (assembly, resourceName, entryName, bamlData, cancellationToken) =>
         {
-            var result = extension.DecompileBytes(bamlData, assembly, cancellationToken);
+            var result = extension is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension concrete
+                ? concrete.DecompileBytes(bamlData, assembly, concrete.Options, cancellationToken)
+                : extension.DecompileBytes(bamlData, assembly, cancellationToken);
             if (result.Success && !string.IsNullOrEmpty(result.Xaml))
-                return ProjectExportBamlResult.Ok(result.Xaml, result.Warnings);
+                return ProjectExportBamlResult.Ok(result.Xaml, result.ReferencedAssemblies, result.TypeName);
             return ProjectExportBamlResult.Fail(result.Error ?? "BAML decompilation failed.");
         };
     }
