@@ -109,7 +109,7 @@ public sealed class ExtendedDebuggerLiveTests
 	}
 
 	[Fact]
-	public async Task NetCoreDbg_SetNextStatementWorksLive_UnwindAndEnCReportUnsupported()
+	public async Task NetCoreDbg_SetNextStatementWorksLive_UnwindReportsUnsupported()
 	{
 		if (!OperatingSystem.IsLinux())
 			return;
@@ -156,18 +156,12 @@ public sealed class ExtendedDebuggerLiveTests
 			var moved = await service.GetStackTraceAsync(stop.ThreadId);
 			Assert.Equal(targetLine, moved[0].Line);
 
-			// Unwind to Frame and EnC remain engine/adapter-blocked with exact honest errors.
+			// Unwind to Frame remains engine-blocked with its exact honest error.
 			var unwind = await service.UnwindToFrameAsync(stop.ThreadId, moved[0].Id);
 			Assert.False(unwind.Success);
 			Assert.False(unwind.Supported);
 			Assert.Equal("Unwind to Frame is not supported by the netcoredbg adapter (DAP has no unwind-to-frame request)", unwind.Error);
 			Assert.Equal(DapDebuggerService.UnwindToFrameUnsupportedMessage, unwind.Error);
-
-			var enc = await service.ApplyEditAndContinueAsync(new[] { new DebugManagedEdit(0x06000001, new byte[] { 0x2A }) });
-			Assert.False(enc.Success);
-			Assert.False(enc.Supported);
-			Assert.Equal("Edit and Continue is not supported by the netcoredbg adapter (requires engine ApplyChanges; DAP has no edit-and-continue request)", enc.Error);
-			Assert.Equal(DapDebuggerService.EditAndContinueUnsupportedMessage, enc.Error);
 
 			// Continuing from line 13 skips "int sum = a + b;" (line 12), so sum is still 0.
 			await service.ContinueAsync();
@@ -175,6 +169,163 @@ public sealed class ExtendedDebuggerLiveTests
 			string allOutput = string.Join("\n", output);
 			Assert.Contains("sum=0", allOutput, StringComparison.Ordinal);
 			Assert.Contains("total=6", allOutput, StringComparison.Ordinal);
+		}
+		finally
+		{
+			try { await service.TerminateAsync(); } catch { }
+		}
+	}
+	[Fact]
+	public async Task NetCoreDbg_EditAndContinueWorksLive()
+	{
+		if (!OperatingSystem.IsLinux())
+			return;
+		string assembly = SampleAssemblyPath;
+		string source = FindSampleSource();
+		int startLine = FindSourceLine(source, "int sum = a + b;");
+		string original = File.ReadAllText(source);
+		string edited = original.Replace("\t\treturn sum;", "\t\treturn sum + 100;", StringComparison.Ordinal);
+		Assert.NotEqual(original, edited);
+
+		var delta = RoslynEnCDeltaBuilder.BuildDelta(new RoslynEncSourceEditRequest(
+			ModulePath: assembly,
+			OriginalSource: original,
+			EditedSource: edited,
+			SourcePath: source,
+			ModuleFileName: Path.GetFileName(assembly)));
+		Assert.True(delta.Success, delta.Error);
+		Assert.NotNull(delta.Edit);
+		Assert.NotNull(delta.Edit!.MetadataDelta);
+		Assert.NotNull(delta.Edit.IlDelta);
+		Assert.NotNull(delta.Edit.PdbDelta);
+		Assert.NotEmpty(delta.Edit.MetadataDelta!);
+		Assert.NotEmpty(delta.Edit.IlDelta!);
+		Assert.NotEmpty(delta.Edit.PdbDelta!);
+
+		using var service = new DapDebuggerService();
+		var stopped = new TaskCompletionSource<DebugStopEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var output = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		service.Stopped += (_, stop) => stopped.TrySetResult(stop);
+		service.Terminated += (_, _) => exited.TrySetResult();
+		service.OutputReceived += (_, text) => output.Enqueue(text);
+		try
+		{
+			await service.SetBreakpointsAsync(source, new[] { startLine });
+			await service.LaunchAsync(assembly, null, Path.GetDirectoryName(assembly), stopAtEntry: false);
+			var stop = await stopped.Task.WaitAsync(TimeSpan.FromSeconds(15));
+			Assert.Equal("breakpoint", stop.Reason);
+			Assert.True(service.AdapterCapabilities.SupportsEditAndContinue);
+			var frames = await service.GetStackTraceAsync(stop.ThreadId);
+			Assert.Equal(startLine, frames[0].Line);
+			Assert.Contains("Add", frames[0].FunctionName, StringComparison.Ordinal);
+
+			var applied = await service.ApplyEditAndContinueAsync(new[] { delta.Edit! });
+			Assert.True(applied.Success, applied.Error);
+			Assert.True(applied.Supported);
+
+			await service.ContinueAsync();
+			await exited.Task.WaitAsync(TimeSpan.FromSeconds(15));
+			string allOutput = string.Join("\n", output);
+			// Stopped in Add itself; FunctionRemapOpportunity remaps the active frame to the new
+			// method version, so the updated Add returns sum + 100 (2 + 3 + 100 = 105).
+			Assert.Contains("sum=105", allOutput, StringComparison.Ordinal);
+			Assert.Contains("total=6", allOutput, StringComparison.Ordinal);
+			Assert.Contains("Process exited with code 0", allOutput, StringComparison.Ordinal);
+		}
+		finally
+		{
+			try { await service.TerminateAsync(); } catch { }
+		}
+	}
+
+	private static async Task<DebugStopEvent> WaitForNextStopAsync(DapDebuggerService service, Func<Task> action, int timeoutSeconds = 15)
+	{
+		var tcs = new TaskCompletionSource<DebugStopEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+		EventHandler<DebugStopEvent> handler = (_, stop) => tcs.TrySetResult(stop);
+		service.Stopped += handler;
+		try
+		{
+			await action();
+			return await tcs.Task.WaitAsync(TimeSpan.FromSeconds(timeoutSeconds));
+		}
+		finally
+		{
+			service.Stopped -= handler;
+		}
+	}
+
+	[Fact]
+	public async Task NetCoreDbg_FreezeAndThawThreadWorksLive()
+	{
+		if (!OperatingSystem.IsLinux())
+			return;
+		string assembly = SampleAssemblyPath;
+		string source = FindSampleSource();
+		int beforeLine = FindSourceLine(source, "int before = System.Threading.Volatile.Read(ref freezeCounter);");
+		int printLine = FindSourceLine(source, "Console.WriteLine($\"freeze-before={before} after={after}\");");
+		using var service = new DapDebuggerService();
+		var output = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		service.OutputReceived += (_, text) => output.Enqueue(text);
+		service.Terminated += (_, _) => exited.TrySetResult();
+		try
+		{
+			await service.SetBreakpointsAsync(source, new[] { beforeLine });
+			var firstStop = await WaitForNextStopAsync(service, () => service.LaunchAsync(
+				assembly, arguments: "--freeze-test", workingDirectory: Path.GetDirectoryName(assembly), stopAtEntry: false));
+			Assert.Equal("breakpoint", firstStop.Reason);
+			Assert.Equal(beforeLine, (await service.GetStackTraceAsync(firstStop.ThreadId))[0].Line);
+			Assert.True(service.AdapterCapabilities.SupportsFreezeThread);
+			Assert.True(service.AdapterCapabilities.SupportsThawThread);
+
+			int workerThreadId = 0;
+			var threads = await service.GetThreadsAsync();
+			foreach (var thread in threads)
+			{
+				if (thread.Id == firstStop.ThreadId)
+					continue;
+				if (thread.Name.Contains("freeze-worker", StringComparison.OrdinalIgnoreCase))
+				{
+					workerThreadId = thread.Id;
+					break;
+				}
+				try
+				{
+					var workerFrames = await service.GetStackTraceAsync(thread.Id);
+					if (workerFrames.Any(f => f.FunctionName.Contains("FreezeWorker", StringComparison.OrdinalIgnoreCase)))
+					{
+						workerThreadId = thread.Id;
+						break;
+					}
+				}
+				catch
+				{
+					// Some runtime threads may not expose a managed stack; try the next thread.
+				}
+			}
+			Assert.True(workerThreadId > 0, "Could not find the FreezeWorker thread. Threads: " + string.Join(", ", threads.Select(t => $"{t.Id}:{t.Name}")));
+
+			var freeze = await service.FreezeThreadAsync(workerThreadId);
+			Assert.True(freeze.Success, freeze.Error);
+
+			// Let Main sleep 250ms and stop after computing 'after'; the frozen worker must not advance.
+			await service.SetBreakpointsAsync(source, new[] { printLine });
+			var secondStop = await WaitForNextStopAsync(service, () => service.ContinueAsync());
+			var secondFrames = await service.GetStackTraceAsync(secondStop.ThreadId);
+			Assert.Equal(printLine, secondFrames[0].Line);
+			var delta = await service.EvaluateAsync(secondFrames[0].Id, "after - before");
+			Assert.True(delta.Success, delta.Error);
+			Assert.Equal("0", (delta.Result ?? "").Trim());
+
+			var thaw = await service.ThawThreadAsync(workerThreadId);
+			Assert.True(thaw.Success, thaw.Error);
+			await service.ContinueAsync();
+			await exited.Task.WaitAsync(TimeSpan.FromSeconds(15));
+			string allOutput = string.Join("\n", output);
+			Assert.Contains("freeze-before=", allOutput, StringComparison.Ordinal);
+			Assert.Contains("freeze-resumed=True", allOutput, StringComparison.Ordinal);
+			Assert.Contains("Process exited with code 0", allOutput, StringComparison.Ordinal);
 		}
 		finally
 		{

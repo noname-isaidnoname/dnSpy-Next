@@ -429,6 +429,9 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 					["stopAtEntry"] = request.EffectiveStopAtEntry,
 					["justMyCode"] = request.JustMyCode,
 					["enableStepFiltering"] = true,
+					// Patched netcoredbg enables EnC/hot-reload and injects ncdbhook.dll into the
+					// debuggee's DOTNET_STARTUP_HOOKS; unpatched adapters ignore this extra field.
+					["hotReload"] = true,
 					// netcoredbg requires the "env" key to be present on launch; omitting it crashes the adapter.
 					// Non-empty user environment variables replace the default empty dictionary.
 					["env"] = launchEnvironment,
@@ -2926,6 +2929,8 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			SupportsRestartFrame = GetFlag("supportsRestartFrame"),
 			SupportsEditAndContinue = GetFlag("supportsEditAndContinue"),
 			SupportsUnwindToFrame = GetFlag("supportsUnwindToFrame"),
+			SupportsFreezeThread = GetFlag("supportsFreezeThread"),
+			SupportsThawThread = GetFlag("supportsThawThread"),
 		};
 		lock (_gate)
 			_adapterCapabilities = capabilities;
@@ -3296,7 +3301,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 	public const string GotoTargetsUnsupportedMessage =
 		"Set Next Statement is not supported by the netcoredbg adapter (gotoTargets E_NOTIMPL)";
 	public const string EditAndContinueUnsupportedMessage =
-		"Edit and Continue is not supported by the netcoredbg adapter (requires engine ApplyChanges; DAP has no edit-and-continue request)";
+		"Edit and Continue is not supported by the debug adapter (it does not advertise supportsEditAndContinue / applyDeltas)";
 	public const string UnwindToFrameUnsupportedMessage =
 		"Unwind to Frame is not supported by the netcoredbg adapter (DAP has no unwind-to-frame request)";
 
@@ -3763,6 +3768,56 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		}
 	}
 
+	/// <summary>Freezes a thread through the adapter's custom <c>freezeThread</c> request (ICorDebugThread::SetDebugState(THREAD_SUSPEND)).</summary>
+	public async Task<DebugEngineOperationResult> FreezeThreadAsync(int threadId, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (!AdapterCapabilities.SupportsFreezeThread)
+			return new DebugEngineOperationResult(false, false, "Thread freeze is not supported by the debug adapter (it does not advertise supportsFreezeThread).");
+		if (threadId <= 0)
+			return new DebugEngineOperationResult(false, true, "A valid thread id is required to freeze a thread.");
+		return await SendThreadStateRequestAsync("freezeThread", threadId, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>Thaws a thread through the adapter's custom <c>thawThread</c> request (ICorDebugThread::SetDebugState(THREAD_RUN)).</summary>
+	public async Task<DebugEngineOperationResult> ThawThreadAsync(int threadId, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (!AdapterCapabilities.SupportsThawThread)
+			return new DebugEngineOperationResult(false, false, "Thread thaw is not supported by the debug adapter (it does not advertise supportsThawThread).");
+		if (threadId <= 0)
+			return new DebugEngineOperationResult(false, true, "A valid thread id is required to thaw a thread.");
+		return await SendThreadStateRequestAsync("thawThread", threadId, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task<DebugEngineOperationResult> SendThreadStateRequestAsync(string command, int threadId, CancellationToken cancellationToken)
+	{
+		DapClient? client;
+		lock (_gate)
+			client = _client;
+		if (client is null || client.HasExited)
+			return new DebugEngineOperationResult(false, false, "No active debug session.");
+		try
+		{
+			var response = await client.SendRequestAsync(
+				command,
+				new Dictionary<string, object?> { ["threadId"] = threadId },
+				DefaultRequestTimeout,
+				cancellationToken).ConfigureAwait(false);
+			return response.Success
+				? new DebugEngineOperationResult(true, true, null)
+				: new DebugEngineOperationResult(false, true, ExtractErrorMessage(response, $"{command} failed."));
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			return new DebugEngineOperationResult(false, true, string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message);
+		}
+	}
+
 	public async Task<DebugEngineOperationResult> UnwindToFrameAsync(int threadId, int frameId, CancellationToken cancellationToken = default)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
@@ -3804,10 +3859,60 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			client = _client;
 		if (client is null || client.HasExited)
 			return new DebugEngineOperationResult(false, false, "No active debug session.");
+		var editList = edits ?? Array.Empty<DebugManagedEdit>();
+		var deltaEdit = editList.FirstOrDefault(e =>
+			e.MetadataDelta is { Length: > 0 } && e.IlDelta is { Length: > 0 });
+		string? tempDirectory = null;
 		try
 		{
+			if (deltaEdit is not null)
+			{
+				// PR #262 netcoredbg DAP shape: applyDeltas takes module file name plus real
+				// Roslyn metadata/IL/PDB delta files and the line-updates binary blob.
+				tempDirectory = Path.Combine(Path.GetTempPath(), "dnspy-enc-" + Guid.NewGuid().ToString("N"));
+				Directory.CreateDirectory(tempDirectory);
+				string metadataPath = Path.Combine(tempDirectory, "metadata.delta");
+				string ilPath = Path.Combine(tempDirectory, "il.delta");
+				string pdbPath = Path.Combine(tempDirectory, "pdb.delta");
+				string lineUpdatesPath = Path.Combine(tempDirectory, "lineupdates.bin");
+				await File.WriteAllBytesAsync(metadataPath, deltaEdit.MetadataDelta!, cancellationToken).ConfigureAwait(false);
+				await File.WriteAllBytesAsync(ilPath, deltaEdit.IlDelta!, cancellationToken).ConfigureAwait(false);
+				await File.WriteAllBytesAsync(pdbPath, deltaEdit.PdbDelta ?? Array.Empty<byte>(), cancellationToken).ConfigureAwait(false);
+				byte[] lineUpdates = deltaEdit.LineUpdates ?? new byte[4]; // uint32 source count = 0
+				await File.WriteAllBytesAsync(lineUpdatesPath, lineUpdates, cancellationToken).ConfigureAwait(false);
+				string moduleName = deltaEdit.Module ?? string.Empty;
+				if (string.IsNullOrWhiteSpace(moduleName))
+				{
+					string? sessionPath = CurrentSession?.FilePath;
+					if (!string.IsNullOrWhiteSpace(sessionPath))
+						moduleName = Path.GetFileName(sessionPath!);
+				}
+				if (string.IsNullOrWhiteSpace(moduleName))
+					return new DebugEngineOperationResult(false, true, "Edit and Continue requires the target module file name.");
+				var response = await client.SendRequestAsync(
+					"applyDeltas",
+					new Dictionary<string, object?>
+					{
+						["module"] = Path.GetFileName(moduleName),
+						["metadataDelta"] = metadataPath,
+						["ilDelta"] = ilPath,
+						["pdbDelta"] = pdbPath,
+						["lineUpdates"] = lineUpdatesPath,
+					},
+					DefaultRequestTimeout,
+					cancellationToken).ConfigureAwait(false);
+				return response.Success
+					? new DebugEngineOperationResult(true, true, null)
+					: new DebugEngineOperationResult(false, true, ExtractErrorMessage(response, "applyDeltas failed."));
+			}
+
+			if (!AdapterCapabilities.SupportsEditAndContinue)
+				return new DebugEngineOperationResult(false, false, EditAndContinueUnsupportedMessage);
+			if (editList.Count == 0)
+				return new DebugEngineOperationResult(false, true, "Edit and Continue requires at least one managed edit or Roslyn EnC delta.");
+
 			var payload = new List<Dictionary<string, object?>>();
-			foreach (var edit in edits ?? Array.Empty<DebugManagedEdit>())
+			foreach (var edit in editList)
 			{
 				var item = new Dictionary<string, object?> { ["methodToken"] = edit.MethodToken };
 				if (edit.IlBytes is not null)
@@ -3816,14 +3921,14 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 					item["sourceText"] = edit.SourceText;
 				payload.Add(item);
 			}
-			var response = await client.SendRequestAsync(
+			var legacyResponse = await client.SendRequestAsync(
 				"applyEditAndContinue",
 				new Dictionary<string, object?> { ["edits"] = payload },
 				DefaultRequestTimeout,
 				cancellationToken).ConfigureAwait(false);
-			return response.Success
+			return legacyResponse.Success
 				? new DebugEngineOperationResult(true, true, null)
-				: new DebugEngineOperationResult(false, true, ExtractErrorMessage(response, "applyEditAndContinue failed."));
+				: new DebugEngineOperationResult(false, true, ExtractErrorMessage(legacyResponse, "applyEditAndContinue failed."));
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -3832,6 +3937,13 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		catch (Exception ex)
 		{
 			return new DebugEngineOperationResult(false, true, string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message);
+		}
+		finally
+		{
+			if (tempDirectory is not null)
+			{
+				try { Directory.Delete(tempDirectory, recursive: true); } catch { }
+			}
 		}
 	}
 

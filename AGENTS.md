@@ -219,9 +219,12 @@ instead.
 * Natural exit reports exit code 0; explicit terminate while stopped reports 1 from netcoredbg.
 * `tools/netcoredbg` is vendored (MIT, LICENSE included) and copied to output/publish by the
   Debugger csproj and `build.sh`. It is a source build of upstream tag `3.2.0-1092` (latest
-  release, and upstream `master` is the same commit) plus the local `dap-goto.patch` adding
-  DAP `gotoTargets`/`goto` through real `ICorDebugILFrame::SetIP`; see
-  `tools/netcoredbg/README.md` for build and capability details.
+  release, and upstream `master` is the same commit) plus the local `dap-goto.patch`, which adds
+  real DAP `gotoTargets`/`goto` (`ICorDebugILFrame::SetIP`), PR #262-style EnC
+  (`launch.hotReload` + `applyDeltas` -> `ICorDebugModule2::ApplyChanges` with vendored
+  `ncdbhook.dll` startup hook), active-frame `RemapFunction`, and `freezeThread`/`thawThread`
+  (`ICorDebugThread::SetDebugState`); see `tools/netcoredbg/README.md` for build and capability
+  details.
 * netcoredbg accepts DAP `condition` natively (invalid expressions log an adapter error and still
   stop) but ignores `hitCondition` and `logMessage` (it stops every hit). `DapDebuggerService`
   enforces hit counts (`N`, `>= N`, `% N`) and tracepoints (`{expr}` interpolation, log to Debugger
@@ -861,27 +864,52 @@ instead.
   which advertises `supportsGotoTargetsRequest=true` and implements DAP `gotoTargets` (PDB/source
   resolution matching line breakpoints) and `goto` (real `ICorDebugILFrame::CanSetIP`/`SetIP`
   on the active IL frame, rejecting cross-method targets). Live proof:
-  `ExtendedDebuggerLiveTests.NetCoreDbg_SetNextStatementWorksLive_UnwindAndEnCReportUnsupported`
+  `ExtendedDebuggerLiveTests.NetCoreDbg_SetNextStatementWorksLive_UnwindReportsUnsupported`
   jumps from `int sum = a + b;` to `return sum;` and the program prints `sum=0` (assignment
   skipped), while a cross-method jump fails without moving the IP.
-* The adapter still advertises `supportsReadMemoryRequest=false` and
+* Edit and Continue is live through real Roslyn deltas and the patched adapter's PR #262-shape
+  DAP request (`launch.hotReload=true`, `applyDeltas` with module/metadataDelta/ilDelta/pdbDelta/
+  lineUpdates files -> `HotReloadApplyDeltas`/`ICorDebugModule2::ApplyChanges`, plus
+  `FunctionRemapOpportunity` calling `ICorDebugILFrame2::RemapFunction(oldILOffset)`).
+  `RoslynEnCDeltaBuilder` builds baseline/edited compilations with `Compilation.EmitDifference`
+  using the debuggee module's on-disk metadata for the baseline MVID; a delta with a different
+  MVID fails CoreCLR `ApplyChanges` with `0x80070057`. Live proof:
+  `ExtendedDebuggerLiveTests.NetCoreDbg_EditAndContinueWorksLive` stops in active
+  `Program.Add`, edits `return sum;` to `return sum + 100;`, applies the delta, continues, and
+  prints `sum=105` / `total=6` with exit code 0; `DebuggerWindow_EditAndContinue_AppliesWorkspaceEditedIlLive`
+  proves the UI command with a workspace IL edit (`IlMethodEditor` stub applied via
+  `MethodBodyCommands`) prints `sum=0` and exits 0. `NCDB_DOTNET_STARTUP_HOOK` is compiled into
+  `netcoredbg` and `ncdbhook.dll` is vendored; the hook path resolves next to the executable.
+  EnC scope: single-file method-body edits only; signature/type/member/usings/attribute/new-type
+  changes return real Roslyn diagnostics; no original source on disk falls back to decompiling
+  the original disk module whole for the baseline source.
+* The adapter advertises `supportsReadMemoryRequest=false` and
   `supportsDisassembleRequest=false`; real errors are
   `Failed command 'readMemory' : 0x80004001` and
   `Failed command 'disassemble' : 0x80004001` (E_NOTIMPL). ClrMD/Iced fallbacks supply real
-  bytes/disassembly. Unwind to Frame and Edit and Continue have no DAP request/capability and
-  stay capability-gated with exact honest error text; never simulate with temporary breakpoints
-  or fake state.
-* Unwind to Frame upstream blocker: `ICorDebug` exposes `ICorDebugStackWalk` and per-frame
-  `GetIP` but no API to pop frames or commit a caller frame as active execution state; ClrMD
-  (Microsoft.Diagnostics.Runtime 4.2) is read-only diagnostics with no thread/stack control API.
-* Edit and Continue upstream blocker: netcoredbg has no DAP EnC request (open
-  https://github.com/Samsung/netcoredbg/issues/214 and PR
-  https://github.com/Samsung/netcoredbg/pull/262). Linux amd64 CoreCLR ships `libmscordbi.so`,
-  defines `FEATURE_METADATA_UPDATER`/`FEATURE_REMAP_FUNCTION`, and netcoredbg exposes EnC only
-  through MI `gdb-set enable-hot-reload 1` + `apply-deltas` (`ICorDebugModule2::ApplyChanges`)
-  with externally generated Roslyn metadata/IL/PDB deltas and `NCDB_DOTNET_STARTUP_HOOK`; the
-  DAP contract carries no delta metadata or generator, so the EnC UI stays unsupported rather
-  than faked.
+  bytes/disassembly. Unwind to Frame has no DAP request/capability and stays capability-gated
+  with its exact honest error text; never simulate with temporary breakpoints or fake state.
+* Unwind to Frame engine blocker: `ICorDebugThread` has no `SetActiveFrame` member (trying
+  `pThread->SetActiveFrame(pFrame)` fails to compile with `no member named 'SetActiveFrame' in
+  'ICorDebugThread'`); `ICorDebugStackWalk::SetContext` only moves the walker and does not alter
+  the thread's context. Calling `ICorDebugILFrame::CanSetIP` on a caller/non-leaf frame returns
+  `HRESULT 0x80131311` (`CORDBG_E_SET_IP_NOT_ALLOWED_ON_NONLEAF_FRAME`) and leaves the stack/IP
+  unchanged. ClrMD (Microsoft.Diagnostics.Runtime 4.2) is read-only diagnostics with no
+  thread/stack control API.
+* Upstream references: netcoredbg DAP goto issue https://github.com/Samsung/netcoredbg/issues/84,
+  EnC issue https://github.com/Samsung/netcoredbg/issues/214 and PR
+  https://github.com/Samsung/netcoredbg/pull/262 (the local patch mirrors the PR's `applyDeltas`
+  request shape and startup hook handling).
+* Thread freeze/thaw uses the debugger-core client names `freezeThread`/`thawThread` with
+  `{ "threadId": int }` and advertises `supportsFreezeThread`/`supportsThawThread=true`. The real
+  CoreCLR API is `ICorDebugThread::SetDebugState(THREAD_SUSPEND/THREAD_RUN)` plus `GetDebugState`
+  verification (`ICorDebugThread` has no `Suspend`/`Resume` method in `cordebug.idl`; it is staged
+  only while the process is stopped and persists across continue). Live proof:
+  `ExtendedDebuggerLiveTests.NetCoreDbg_FreezeAndThawThreadWorksLive` launches SampleConsole
+  `--freeze-test`, stops in `RunFreezeTest`, freezes the `FreezeWorker` thread, asserts
+  `after - before == 0` after a 250ms sleep, thaws it, and asserts `freeze-resumed=True` and
+  process exit code 0. SampleConsole's normal no-argument path and line 13 `AddBreakpointLine`
+  stay unchanged.
 * netcoredbg stack frames omit `instructionPointerReference`; `ClrMdMemoryService` resolves the
   real native IP through ClrMD's managed stack walk keyed by netcoredbg's DAP thread id (OS thread
   id). When no native IP exists, the Disassembly pane decompiles the frame method to managed IL

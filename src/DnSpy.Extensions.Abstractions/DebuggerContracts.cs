@@ -993,6 +993,10 @@ public sealed record DebuggerAdapterCapabilities(
 	public bool SupportsEditAndContinue { get; init; }
 	/// <summary>True when the adapter advertises an engine-level unwind-to-frame operation.</summary>
 	public bool SupportsUnwindToFrame { get; init; }
+	/// <summary>True when the adapter advertises the custom <c>freezeThread</c> request.</summary>
+	public bool SupportsFreezeThread { get; init; }
+	/// <summary>True when the adapter advertises the custom <c>thawThread</c> request.</summary>
+	public bool SupportsThawThread { get; init; }
 }
 
 /// <summary>Result of editing a variable through DAP <c>setVariable</c>.</summary>
@@ -2695,10 +2699,20 @@ public sealed record DebugEngineOperationResult(
 	string? Error = null);
 
 /// <summary>One managed IL edit passed to an adapter that advertises edit-and-continue support.</summary>
+/// <remarks>
+/// When <see cref="MetadataDelta"/> and <see cref="IlDelta"/> are supplied, the edit is a real
+/// Roslyn Edit-and-Continue delta (metadata/IL/PDB/line-update blobs) for <see cref="Module"/>.
+/// Otherwise the legacy method-token/IL-bytes shape is sent for adapters that accept it.
+/// </remarks>
 public sealed record DebugManagedEdit(
 	int MethodToken,
 	byte[]? IlBytes = null,
-	string? SourceText = null);
+	string? SourceText = null,
+	string? Module = null,
+	byte[]? MetadataDelta = null,
+	byte[]? IlDelta = null,
+	byte[]? PdbDelta = null,
+	byte[]? LineUpdates = null);
 
 /// <summary>
 /// Extended DAP debugger surface for real process memory, native disassembly and native

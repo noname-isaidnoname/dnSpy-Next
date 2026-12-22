@@ -6,6 +6,7 @@ using System.Windows.Input;
 using Avalonia.Threading;
 using DnSpy.App.Controls;
 using DnSpy.Core;
+using DnSpy.Extension.Debugger;
 using DnSpy.Extensions;
 
 namespace DnSpy.App.ViewModels;
@@ -1063,8 +1064,8 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 		? "Unwind to Frame uses the adapter's unwindToFrame operation."
 		: "Unwind to Frame is not supported by the netcoredbg adapter (DAP has no unwind-to-frame request).";
 	public string EditAndContinueSupportText => SupportsEditAndContinue
-		? "Edit and Continue uses the adapter's applyEditAndContinue operation."
-		: "Edit and Continue is not supported by the netcoredbg adapter (requires engine ApplyChanges; DAP has no edit-and-continue request).";
+		? "Edit and Continue generates a real Roslyn metadata/IL/PDB delta and sends it through the patched netcoredbg applyDeltas request (ICorDebugModule2::ApplyChanges)."
+		: "Edit and Continue is not supported by the current debug adapter (it does not advertise supportsEditAndContinue / applyDeltas).";
 
 	public bool ShowMemoryPane
 	{
@@ -1836,9 +1837,57 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			ReportUiError("Edit and Continue is unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
 			return false;
 		}
+		IReadOnlyList<DebugManagedEdit>? effectiveEdits = edits;
+		if (effectiveEdits is null || effectiveEdits.Count == 0)
+		{
+			var built = await TryBuildEnCEditForCurrentStoppedMethodAsync().ConfigureAwait(true);
+			if (_disposed)
+				return false;
+			if (built.Edit is null)
+			{
+				string buildError = "Edit and Continue: " + (built.Error ?? "No edited method body is available for the current stopped method.");
+				SetStatus(buildError, isError: true);
+				AppendDebugLine(buildError);
+				return false;
+			}
+			effectiveEdits = new[] { built.Edit };
+		}
+		var result = await ApplyEditAndContinueWithEditsAsync(service, effectiveEdits).ConfigureAwait(true);
+		return result;
+	}
+
+	/// <summary>
+	/// Generates a real Roslyn EnC delta from original/edited source and sends it through the
+	/// active debugger's applyDeltas contract. Exposed for automation and tests; the UI button
+	/// uses the workspace-edited IL path in <see cref="ApplyEditAndContinueAsync"/>.
+	/// </summary>
+	public async Task<bool> ApplyEditAndContinueFromSourcesAsync(string modulePath, string originalSource, string editedSource, string sourcePath)
+	{
+		if (_disposed)
+			return false;
+		var service = _extendedService;
+		if (service is null)
+		{
+			ReportUiError("Edit and Continue is unavailable: the debugger service does not implement IDapExtendedDebuggerService.");
+			return false;
+		}
+		var built = RoslynEnCDeltaBuilder.BuildDelta(new RoslynEncSourceEditRequest(
+			modulePath, originalSource, editedSource, sourcePath, Path.GetFileName(modulePath)));
+		if (!built.Success || built.Edit is null)
+		{
+			string error = "Edit and Continue: " + (built.Error ?? "Roslyn EnC delta generation failed.");
+			SetStatus(error, isError: true);
+			AppendDebugLine(error);
+			return false;
+		}
+		return await ApplyEditAndContinueWithEditsAsync(service, new[] { built.Edit }).ConfigureAwait(true);
+	}
+
+	private async Task<bool> ApplyEditAndContinueWithEditsAsync(IDapExtendedDebuggerService service, IReadOnlyList<DebugManagedEdit> edits)
+	{
 		try
 		{
-			var result = await service.ApplyEditAndContinueAsync(edits ?? Array.Empty<DebugManagedEdit>(), _lifetimeCts.Token).ConfigureAwait(true);
+			var result = await service.ApplyEditAndContinueAsync(edits, _lifetimeCts.Token).ConfigureAwait(true);
 			if (_disposed)
 				return result.Success;
 			if (result.Success)
@@ -1869,6 +1918,123 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 			}
 			return false;
 		}
+	}
+
+	private async Task<(DebugManagedEdit? Edit, string? Error)> TryBuildEnCEditForCurrentStoppedMethodAsync()
+	{
+		if (_viewState != DebuggerViewState.Paused)
+			return (null, "Wait until the debuggee is paused in the method to edit.");
+		if (_selectedFrame is not { } frame)
+			return (null, "No stack frame is selected.");
+		string? moduleName = frame.ModuleName;
+		var assembly = _main.Workspace.Assemblies.FirstOrDefault(a =>
+			(!string.IsNullOrWhiteSpace(moduleName) &&
+				(string.Equals(a.ModuleName, moduleName, StringComparison.OrdinalIgnoreCase) ||
+				 string.Equals(a.FileName, moduleName, StringComparison.OrdinalIgnoreCase) ||
+				 string.Equals(Path.GetFileNameWithoutExtension(a.FileName), moduleName, StringComparison.OrdinalIgnoreCase))) ||
+			(!string.IsNullOrWhiteSpace(frame.SourcePath) &&
+				PathComparer.Equals(Path.GetDirectoryName(frame.SourcePath) ?? "", Path.GetFullPath(a.Directory))));
+		if (assembly is null)
+			return (null, $"The stopped frame's module '{moduleName}' is not loaded in the workspace.");
+		if (!assembly.HasInMemoryEdits)
+			return (null, $"No edited method body found for {frame.FunctionName}. Open the method's IL Instructions dialog and edit its body before invoking Edit and Continue.");
+
+		var (typeName, methodName) = ParseFrameMethodName(frame.Frame.FunctionName);
+		dnlib.DotNet.MethodDef? method = null;
+		foreach (var type in assembly.AllTypeDefs)
+		{
+			if (!string.IsNullOrEmpty(typeName))
+			{
+				string full = type.FullName.Replace('/', '.').Replace('+', '.');
+				string normalized = StripGenericArgs(typeName);
+				if (!StripGenericArgs(full).EndsWith(normalized, StringComparison.Ordinal) &&
+					!normalized.EndsWith(StripGenericArgs(full), StringComparison.Ordinal))
+					continue;
+			}
+			foreach (var candidate in type.Methods)
+			{
+				if (candidate.Body is null)
+					continue;
+				if (!string.Equals(candidate.Name?.String, methodName, StringComparison.Ordinal))
+					continue;
+				method = candidate;
+				break;
+			}
+			if (method is not null)
+				break;
+		}
+		if (method is null)
+			return (null, $"Could not find method '{frame.FunctionName}' in module '{assembly.ModuleName}'.");
+		int methodToken = unchecked((int)method.MDToken.Raw);
+
+		// Verify the workspace method body actually differs from the original disk module.
+		using var originalModule = dnlib.DotNet.ModuleDefMD.Load(assembly.Path, new dnlib.DotNet.ModuleCreationOptions { TryToLoadPdbFromDisk = false });
+		var originalMethod = IlMethodEditor.FindMethodByToken(originalModule, methodToken);
+		if (originalMethod is null)
+			return (null, $"Original method token 0x{methodToken:X8} was not found in '{assembly.Path}'.");
+		if (string.Equals(GetIlBodyFingerprint(method), GetIlBodyFingerprint(originalMethod), StringComparison.Ordinal))
+			return (null, $"The workspace body of {frame.FunctionName} matches the original module; edit its IL in IL Instructions before invoking Edit and Continue.");
+
+		var decompiled = await Task.Run(() => _main.Workspace.Decompiler.Decompile(
+			assembly, methodToken, DecompilerLanguage.CSharp, _lifetimeCts.Token), _lifetimeCts.Token).ConfigureAwait(true);
+		if (decompiled.Error is not null || string.IsNullOrWhiteSpace(decompiled.Text))
+			return (null, $"Decompiling the edited method {frame.FunctionName} failed: {decompiled.Error ?? "empty output"}");
+
+		string originalSource;
+		string sourcePath;
+		if (!string.IsNullOrWhiteSpace(frame.SourcePath) && File.Exists(frame.SourcePath))
+		{
+			sourcePath = frame.SourcePath!;
+			originalSource = await File.ReadAllTextAsync(sourcePath, _lifetimeCts.Token).ConfigureAwait(true);
+		}
+		else
+		{
+			// No original source on disk: decompile the original disk module whole as baseline source.
+			using var tempWorkspace = new AssemblyWorkspace();
+			var originalAssembly = tempWorkspace.LoadAssembly(assembly.Path);
+			var originalDecompile = await Task.Run(() => tempWorkspace.Decompiler.DecompileAssembly(
+				originalAssembly, DecompilerLanguage.CSharp, _lifetimeCts.Token), _lifetimeCts.Token).ConfigureAwait(true);
+			if (originalDecompile.Error is not null || string.IsNullOrWhiteSpace(originalDecompile.Text))
+				return (null, $"Original source '{frame.SourcePath}' is unavailable and decompiling the original module failed: {originalDecompile.Error ?? "empty output"}");
+			originalSource = originalDecompile.Text;
+			sourcePath = assembly.Path + ".cs";
+		}
+
+		int parameterCount = method.Parameters.Count(p => !p.IsHiddenThisParameter);
+		var splice = RoslynEnCDeltaBuilder.SpliceEditedMethodBody(
+			originalSource,
+			decompiled.Text,
+			sourcePath,
+			method.Name?.String ?? methodName,
+			parameterCount,
+			method.DeclaringType?.Name?.String);
+		if (!splice.Success || splice.EditedSource is null)
+			return (null, splice.Error ?? "Could not splice the edited method body into the source.");
+
+		var delta = await Task.Run(() => RoslynEnCDeltaBuilder.BuildDelta(new RoslynEncSourceEditRequest(
+			assembly.Path,
+			originalSource,
+			splice.EditedSource,
+			sourcePath,
+			Path.GetFileName(assembly.Path)), _lifetimeCts.Token), _lifetimeCts.Token).ConfigureAwait(true);
+		return delta.Success && delta.Edit is not null
+			? (delta.Edit, null)
+			: (null, delta.Error ?? "Roslyn EnC delta generation failed.");
+	}
+
+	private static string GetIlBodyFingerprint(dnlib.DotNet.MethodDef method)
+	{
+		if (method.Body is not dnlib.DotNet.Emit.CilBody body)
+			return "";
+		var builder = new System.Text.StringBuilder();
+		builder.Append(body.InitLocals).Append('|').Append(body.MaxStack).Append('|');
+		if (body.Variables.Count > 0)
+			builder.Append(string.Join(",", body.Variables.Select(v => v.Type?.FullName))).Append('|');
+		foreach (var instruction in body.Instructions)
+			builder.Append(instruction.OpCode.Code).Append(':').Append(instruction.Operand?.ToString() ?? "").Append(';');
+		foreach (var handler in body.ExceptionHandlers)
+			builder.Append($"[{handler.HandlerType}:{handler.TryStart?.Offset}:{handler.TryEnd?.Offset}:{handler.HandlerStart?.Offset}:{handler.HandlerEnd?.Offset}:{handler.CatchType?.FullName}]");
+		return builder.ToString();
 	}
 
 	public bool OpenToolWindow(string name)

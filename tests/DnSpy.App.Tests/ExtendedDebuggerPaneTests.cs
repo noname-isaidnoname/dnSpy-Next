@@ -61,6 +61,66 @@ public sealed class ExtendedDebuggerPaneTests
 	}
 
 	[AvaloniaFact]
+	public async Task DebuggerWindow_EditAndContinue_AppliesWorkspaceEditedIlLive()
+	{
+		string profile = Path.Combine(Path.GetTempPath(), "dnspy-next-ext-enc-" + Guid.NewGuid().ToString("N"));
+		DebuggerWindow? window = null;
+		try
+		{
+			string sample = EnsureSampleConsole(out string source);
+			int startLine = FindCodeLine(source, "int sum = a + b;");
+			var settings = new SettingsService(profile);
+			var dialogs = new HeadlessDialogService();
+			var main = new MainWindowViewModel(settings, dialogs);
+			var assembly = main.Workspace.LoadAssembly(sample);
+			var addMethod = assembly.AllTypeDefs
+				.FirstOrDefault(t => string.Equals(t.FullName, "DnSpy.SampleConsole.Program", StringComparison.Ordinal))
+				?.Methods.FirstOrDefault(m => string.Equals(m.Name?.String, "Add", StringComparison.Ordinal));
+			Assert.NotNull(addMethod);
+			int token = unchecked((int)addMethod!.MDToken.Raw);
+			// This is the same IL-editor mutation path used by the IL Instructions dialog.
+			var ilEdit = DnSpy.Core.MethodBodyCommands.ReplaceMethodBodyWithStub(assembly, token, DnSpy.Core.IlStubKind.ReturnDefault);
+			Assert.True(ilEdit.Success, ilEdit.Error);
+
+			window = new DebuggerWindow(main);
+			window.Show();
+			Dispatcher.UIThread.RunJobs();
+
+			Assert.True(await window.SetBreakpointsAsync(source, new[] { startLine }));
+			Assert.True(await window.LaunchAsync(sample, null, stopAtEntry: false));
+			Assert.True(await window.WaitForStoppedAsync(20_000),
+				$"Debugger did not stop. State={window.ViewModel.StateText}, Status={window.ViewModel.CurrentStatus}");
+			Assert.Equal(startLine, window.ViewModel.SelectedFrame?.Line);
+			Assert.True(window.ViewModel.SupportsEditAndContinue);
+
+			// Invoke the existing EnC UI command with no explicit edits: it must read the edited IL
+			// from the workspace, generate real Roslyn deltas, and send applyDeltas.
+			Assert.True(await window.ViewModel.ApplyEditAndContinueAsync(),
+				$"EnC failed: {window.ViewModel.CurrentStatus}");
+
+			Assert.True(await window.ViewModel.ContinueAsync());
+			Assert.True(await window.WaitForExitAsync(15_000));
+			Assert.Contains("sum=0", window.ViewModel.OutputText, StringComparison.Ordinal);
+			Assert.Contains("total=6", window.ViewModel.OutputText, StringComparison.Ordinal);
+			Assert.Equal("Exited (code 0)", window.ViewModel.StateText);
+		}
+		finally
+		{
+			try { window?.CloseWindow(); } catch { }
+			Dispatcher.UIThread.RunJobs();
+			try
+			{
+				if (Directory.Exists(profile))
+					Directory.Delete(profile, recursive: true);
+			}
+			catch
+			{
+				// best effort
+			}
+		}
+	}
+
+	[AvaloniaFact]
 	public async Task DebuggerWindow_SetNextStatement_MovesStoppedLineLive()
 	{
 		string profile = Path.Combine(Path.GetTempPath(), "dnspy-next-ext-goto-" + Guid.NewGuid().ToString("N"));
