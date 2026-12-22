@@ -1,3 +1,5 @@
+using dnlib.DotNet;
+using IAssemblyResolver = ICSharpCode.Decompiler.Metadata.IAssemblyResolver;
 using System.Diagnostics;
 using System.Text;
 using System.Xml.Linq;
@@ -16,10 +18,15 @@ public sealed class ProjectExporter
     // Legacy single-module flat export (CLI / MCP / existing tests)
     // ---------------------------------------------------------------------
 
-    public ExportResult Export(LoadedAssembly assembly, ExportOptions options, CancellationToken cancellationToken = default)
+    public ExportResult Export(LoadedAssembly assembly, ExportOptions options, CancellationToken cancellationToken = default) =>
+        Export(assembly, null, options, cancellationToken);
+
+    /// <summary>Exports one module (manifest or additional netmodule) using the legacy flat layout.</summary>
+    public ExportResult Export(LoadedAssembly assembly, ModuleDef? module, ExportOptions options, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(assembly);
         ArgumentNullException.ThrowIfNull(options);
+        var exportModule = module is not null && assembly.GetModuleIndex(module) >= 0 ? module : assembly.Module;
         if (string.IsNullOrWhiteSpace(options.TargetDirectory))
             throw new ArgumentException("Target directory is required.", nameof(options));
 
@@ -39,7 +46,7 @@ public sealed class ProjectExporter
             Directory.CreateDirectory(targetDirectory);
         }
 
-        var resolver = CreateResolver(assembly);
+        var resolver = CreateResolver(assembly, exportModule);
         var settings = CreateLegacySettings(options);
         var classifier = new SharedFrameworkClassifier(resolver);
         WholeProjectDecompiler decompiler = options.IncludeResources
@@ -48,10 +55,11 @@ public sealed class ProjectExporter
 
         try
         {
-            var inMemoryImage = assembly.GetInMemoryModuleBytes();
+            var modulePath = assembly.GetModulePath(exportModule);
+            var inMemoryImage = assembly.GetInMemoryModuleBytes(exportModule);
             using var peFile = inMemoryImage is null
-                ? new PEFile(assembly.Path)
-                : new PEFile(assembly.Path, new MemoryStream(inMemoryImage), System.Reflection.PortableExecutable.PEStreamOptions.PrefetchEntireImage);
+                ? new PEFile(modulePath)
+                : new PEFile(modulePath, new MemoryStream(inMemoryImage), System.Reflection.PortableExecutable.PEStreamOptions.PrefetchEntireImage);
             decompiler.DecompileProject(peFile, targetDirectory, cancellationToken);
         }
         catch (OperationCanceledException)
@@ -84,10 +92,19 @@ public sealed class ProjectExporter
         LoadedAssembly assembly,
         ProjectExportOptions options,
         IProgress<ProjectExportProgress>? progress = null,
+        CancellationToken cancellationToken = default) =>
+        Export(assembly, null, options, progress, cancellationToken);
+
+    /// <summary>Exports one specific module of an assembly using baseline-style dialog options.</summary>
+    public ProjectExportResult Export(
+        LoadedAssembly assembly,
+        ModuleDef? module,
+        ProjectExportOptions options,
+        IProgress<ProjectExportProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(assembly);
-        return Export([assembly], options, progress, cancellationToken);
+        return ExportModules([(assembly, module)], options, progress, cancellationToken);
     }
 
     /// <summary>Exports one or more assemblies using baseline-style dialog options.</summary>
@@ -98,9 +115,18 @@ public sealed class ProjectExporter
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(assemblies);
+        return ExportModules(assemblies.Select(a => (a, (ModuleDef?)null)).ToList(), options, progress, cancellationToken);
+    }
+
+    private ProjectExportResult ExportModules(
+        IReadOnlyList<(LoadedAssembly Assembly, ModuleDef? Module)> modulesToExport,
+        ProjectExportOptions options,
+        IProgress<ProjectExportProgress>? progress,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(options);
-        if (assemblies.Count == 0)
-            throw new ArgumentException("At least one assembly is required.", nameof(assemblies));
+        if (modulesToExport.Count == 0)
+            throw new ArgumentException("At least one assembly is required.", nameof(modulesToExport));
         if (options.TargetDirectory is null || string.IsNullOrWhiteSpace(options.TargetDirectory))
             throw new ArgumentException("Target directory is required.", nameof(options));
         if (options.CreateSolution && string.IsNullOrWhiteSpace(options.SolutionFilename))
@@ -118,12 +144,13 @@ public sealed class ProjectExporter
         var errorLock = new object();
         var warningLock = new object();
 
-        // Deduplicate by full path and order like baseline (exe modules first, by location).
-        var modules = assemblies
-            .Where(a => a is not null)
-            .GroupBy(a => Path.GetFullPath(a.Path), StringComparer.OrdinalIgnoreCase)
+        // Deduplicate by module path and order like baseline (exe modules first, by location).
+        var modules = modulesToExport
+            .Where(m => m.Assembly is not null)
+            .Select(m => (Assembly: m.Assembly, Module: m.Module is not null && m.Assembly.GetModuleIndex(m.Module) >= 0 ? m.Module : m.Assembly.Module))
+            .GroupBy(m => Path.GetFullPath(m.Assembly.GetModulePath(m.Module)), StringComparer.OrdinalIgnoreCase)
             .Select(g => g.First())
-            .OrderBy(a => a.Path, StringComparer.InvariantCultureIgnoreCase)
+            .OrderBy(m => m.Assembly.GetModulePath(m.Module), StringComparer.InvariantCultureIgnoreCase)
             .ToList();
 
         var exported = new List<ExportedModuleProject>();
@@ -144,15 +171,20 @@ public sealed class ProjectExporter
                 progress?.Report(new ProjectExportProgress(Math.Max(0, completed), Math.Max(1, reportedTotal), item));
             }
         }
-        ReportProgress(0, totalEstimate, modules[0].FileName);
+        ReportProgress(0, totalEstimate, modules[0].Assembly.FileName);
 
         for (var moduleIndex = 0; moduleIndex < modules.Count; moduleIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var assembly = modules[moduleIndex];
-            var assemblyName = assembly.Assembly?.Name?.String;
+            var assembly = modules[moduleIndex].Assembly;
+            var exportModule = modules[moduleIndex].Module;
+            var modulePath = assembly.GetModulePath(exportModule);
+            var moduleDisplayName = Path.GetFileName(modulePath);
+            var assemblyName = ReferenceEquals(exportModule, assembly.Module)
+                ? assembly.Assembly?.Name?.String
+                : (exportModule.Assembly?.Name?.String ?? Path.GetFileNameWithoutExtension(exportModule.Name?.String ?? moduleDisplayName));
             if (string.IsNullOrWhiteSpace(assemblyName))
-                assemblyName = Path.GetFileNameWithoutExtension(assembly.FileName);
+                assemblyName = Path.GetFileNameWithoutExtension(moduleDisplayName);
             if (string.IsNullOrWhiteSpace(assemblyName))
                 assemblyName = "project";
             var directoryName = MakeUniqueName(SanitizeFileName(assemblyName), usedDirectoryNames);
@@ -166,14 +198,14 @@ public sealed class ProjectExporter
             var projectGuid = guidUnchanged
                 ? IncrementGuid(baseGuid, moduleIndex)
                 : Guid.NewGuid();
-            var rootNamespace = ComputeRootNamespace(assembly);
-            var platform = ComputePlatform(assembly);
+            var rootNamespace = ComputeRootNamespace(assembly, exportModule);
+            var platform = ComputePlatform(assembly, exportModule);
 
-            ReportProgress(completedUnits, Math.Max(reportedTotal, completedUnits + Math.Max(1, assembly.Module.Types.Count)), assembly.FileName);
+            ReportProgress(completedUnits, Math.Max(reportedTotal, completedUnits + Math.Max(1, exportModule.Types.Count)), moduleDisplayName);
 
             try
             {
-                var resolver = CreateResolver(assembly);
+                var resolver = CreateResolver(assembly, exportModule);
                 var settings = CreateSettings(options);
                 var classifier = new SharedFrameworkClassifier(resolver);
                 IProjectFileWriter writer = options.UseSdkStyleProjectFormat
@@ -204,10 +236,10 @@ public sealed class ProjectExporter
                     progressIndicator,
                     cancellationToken);
 
-                var inMemoryImage = assembly.GetInMemoryModuleBytes();
+                var inMemoryImage = assembly.GetInMemoryModuleBytes(exportModule);
                 using var peFile = inMemoryImage is null
-                    ? new PEFile(assembly.Path)
-                    : new PEFile(assembly.Path, new MemoryStream(inMemoryImage), System.Reflection.PortableExecutable.PEStreamOptions.PrefetchEntireImage);
+                    ? new PEFile(modulePath)
+                    : new PEFile(modulePath, new MemoryStream(inMemoryImage), System.Reflection.PortableExecutable.PEStreamOptions.PrefetchEntireImage);
 
                 decompiler.DecompileProject(peFile, projectDirectory, cancellationToken);
 
@@ -238,7 +270,7 @@ public sealed class ProjectExporter
 
                 // Advance progress by the number of top-level type files actually produced.
                 completedUnits = Math.Max(completedUnits + 1, completedUnits + CountSourceFiles(projectDirectory));
-                ReportProgress(completedUnits, Math.Max(reportedTotal, completedUnits), assembly.FileName);
+                ReportProgress(completedUnits, Math.Max(reportedTotal, completedUnits), moduleDisplayName);
             }
             catch (OperationCanceledException)
             {
@@ -247,7 +279,7 @@ public sealed class ProjectExporter
             catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
             {
                 lock (errorLock)
-                    errors.Add($"Failed to export '{assembly.FileName}': {ex.Message}");
+                    errors.Add($"Failed to export '{moduleDisplayName}': {ex.Message}");
             }
         }
 
@@ -325,15 +357,18 @@ public sealed class ProjectExporter
         return ExportAsync([assembly], options, progress, cancellationToken);
     }
 
-    private static UniversalAssemblyResolver CreateResolver(LoadedAssembly assembly)
+    private static UniversalAssemblyResolver CreateResolver(LoadedAssembly assembly) => CreateResolver(assembly, null);
+
+    private static UniversalAssemblyResolver CreateResolver(LoadedAssembly assembly, ModuleDef? module)
     {
-        var resolver = new UniversalAssemblyResolver(assembly.Path, false, targetFramework: null, runtimePack: null);
+        var modulePath = module is not null && assembly.GetModuleIndex(module) >= 0 ? assembly.GetModulePath(module) : assembly.Path;
+        var resolver = new UniversalAssemblyResolver(modulePath, false, targetFramework: null, runtimePack: null);
         foreach (var dir in assembly.SearchDirectories)
         {
             if (Directory.Exists(dir))
                 resolver.AddSearchDirectory(dir);
         }
-        var assemblyDirectory = Path.GetDirectoryName(assembly.Path);
+        var assemblyDirectory = Path.GetDirectoryName(modulePath);
         if (!string.IsNullOrEmpty(assemblyDirectory))
             resolver.AddSearchDirectory(assemblyDirectory);
         return resolver;
@@ -351,14 +386,17 @@ public sealed class ProjectExporter
         }
     }
 
-    private static string ComputeRootNamespace(LoadedAssembly assembly)
+    private static string ComputeRootNamespace(LoadedAssembly assembly) => ComputeRootNamespace(assembly, null);
+
+    private static string ComputeRootNamespace(LoadedAssembly assembly, ModuleDef? module)
     {
-        var fallback = assembly.Assembly?.Name?.String ?? assembly.ModuleName;
+        var target = module ?? assembly.Module;
+        var fallback = target.Assembly?.Name?.String ?? target.Name?.String ?? assembly.ModuleName;
         if (string.IsNullOrWhiteSpace(fallback))
             fallback = "Project";
         try
         {
-            var namespaces = assembly.Module.Types
+            var namespaces = target.Types
                 .Where(t => t.DeclaringType is null && !string.IsNullOrEmpty(t.Namespace))
                 .Select(t => t.Namespace.String)
                 .Distinct(StringComparer.Ordinal)
@@ -386,18 +424,21 @@ public sealed class ProjectExporter
         }
     }
 
-    private static string ComputePlatform(LoadedAssembly assembly)
+    private static string ComputePlatform(LoadedAssembly assembly) => ComputePlatform(assembly, null);
+
+    private static string ComputePlatform(LoadedAssembly assembly, ModuleDef? module)
     {
         try
         {
-            var machine = assembly.Module.Machine;
+            var target = module ?? assembly.Module;
+            var machine = target.Machine;
             if (machine == dnlib.PE.Machine.AMD64)
                 return "x64";
             if (machine == dnlib.PE.Machine.ARM64)
                 return "ARM64";
             if (machine == dnlib.PE.Machine.ARMNT)
                 return "ARM";
-            if (assembly.Module.Is32BitRequired)
+            if (target.Is32BitRequired)
                 return "x86";
             return "AnyCPU";
         }

@@ -88,6 +88,79 @@ public sealed partial class MetadataEditor
 		}
 	}
 
+
+	/// <summary>
+	/// v2 metadata has no GenericParam.Kind column; dnlib drops it on write. Emit an equivalent
+	/// GenericParamConstraint when one is not already present so the kind survives save/reload.
+	/// </summary>
+	internal static void EnsureGenericParamKindConstraints(ModuleDef module)
+	{
+		if (module is null)
+			return;
+		var tablesVersion = module.TablesHeaderVersion ?? 0x0200;
+		if (tablesVersion < 0x0200)
+			return;
+		var comparer = new SigComparer();
+		void Apply(IList<GenericParam> genericParameters)
+		{
+			foreach (var gp in genericParameters)
+			{
+				if (gp.Kind is null)
+					continue;
+				var hasEquivalent = false;
+				foreach (var existing in gp.GenericParamConstraints)
+				{
+					var constraintType = existing.Constraint;
+					if (constraintType is null)
+						continue;
+					try
+					{
+						if (comparer.Equals(constraintType, gp.Kind))
+						{
+							hasEquivalent = true;
+							break;
+						}
+					}
+					catch
+					{
+					}
+					try
+					{
+						if (string.Equals(constraintType.FullName, gp.Kind.FullName, StringComparison.Ordinal))
+						{
+							hasEquivalent = true;
+							break;
+						}
+					}
+					catch
+					{
+					}
+				}
+				if (hasEquivalent)
+					continue;
+				try
+				{
+					if (string.Equals(gp.Kind.FullName, "System.ValueType", StringComparison.Ordinal))
+						gp.Flags |= GenericParamAttributes.NotNullableValueTypeConstraint;
+				}
+				catch
+				{
+				}
+				var constraint = new GenericParamConstraintUser(gp.Kind);
+				gp.GenericParamConstraints.Add(constraint);
+				if (constraint.Rid == 0)
+					module.UpdateRowId(constraint);
+			}
+		}
+
+		foreach (var type in module.GetTypes())
+		{
+			Apply(type.GenericParameters);
+			foreach (var method in type.Methods)
+				Apply(method.GenericParameters);
+		}
+	}
+
 	/// <summary>Serializes a clone module while preserving existing rows (used by merge validation).</summary>
 	internal static byte[] SerializeClone(ModuleDef module)
 	{
@@ -97,6 +170,7 @@ public sealed partial class MetadataEditor
 			Logger = DummyLogger.ThrowModuleWriterExceptionOnErrorInstance,
 		};
 		options.MetadataOptions.Flags |= MetadataFlags.PreserveAll | MetadataFlags.KeepOldMaxStack;
+		EnsureGenericParamKindConstraints(module);
 		module.Write(stream, options);
 		if (stream.Length == 0)
 			throw new MetadataEditException("Edited module serialized to zero bytes.");

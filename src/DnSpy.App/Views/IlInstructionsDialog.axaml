@@ -116,21 +116,25 @@
                             <TextBlock Text="HeaderSize" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBox Width="48" Classes="cell mono" Text="{Binding HeaderSizeText, Mode=TwoWay}" IsEnabled="{Binding IsCilBody}" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
-                            <TextBlock Text="Header RVA" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
-                            <TextBox Width="116" Classes="cell mono" Text="{Binding HeaderRvaText, Mode=TwoWay}" IsEnabled="{Binding IsCilBody}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
+                                    ToolTip.Tip="Computed from the loaded image; read-only">
+                            <TextBlock Text="Header RVA (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding HeaderRvaText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
-                            <TextBlock Text="Header Offset" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
+                                    ToolTip.Tip="Computed from the loaded image; read-only">
+                            <TextBlock Text="Header Offset (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding HeaderFileOffsetText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
-                            <TextBlock Text="RVA" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
-                            <TextBox Width="116" Classes="cell mono" Text="{Binding RvaText, Mode=TwoWay}" IsEnabled="{Binding IsCilBody}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
+                                    ToolTip.Tip="Computed from the loaded image; read-only">
+                            <TextBlock Text="RVA (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding RvaText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
-                            <TextBlock Text="File Offset" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
-                            <TextBox Width="132" Classes="cell mono" Text="{Binding FileOffsetText, Mode=TwoWay}" IsEnabled="{Binding IsCilBody}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
+                                    ToolTip.Tip="Computed from the loaded image; read-only">
+                            <TextBlock Text="File Offset (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding FileOffsetText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,6,2">
                             <TextBlock Text="LocalVarSigTok" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />

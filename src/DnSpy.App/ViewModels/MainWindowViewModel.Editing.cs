@@ -719,7 +719,7 @@ public sealed partial class MainWindowViewModel
             {
                 var (result, highlighted) = await Task.Run(() =>
                 {
-                    var r = Workspace.Decompiler.Decompile(assembly, token, language);
+                    var r = Workspace.Decompiler.Decompile(assembly, token, language, doc.Node?.Module);
                     var h = HighlightedDocument.Create(r.Text, language.ToCodeLanguage());
                     return (r, h);
                 });
@@ -2139,19 +2139,19 @@ public sealed partial class MainWindowViewModel
         switch (node.Kind)
         {
         case AssemblyNodeKind.Type when node.MetadataObject is TypeDef td && !td.IsGlobalModuleType:
-            vm = MetadataEditorViewModel.ForEditType(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditType(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Method:
-            vm = MetadataEditorViewModel.ForEditMethod(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditMethod(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Field:
-            vm = MetadataEditorViewModel.ForEditField(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditField(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Property:
-            vm = MetadataEditorViewModel.ForEditProperty(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditProperty(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Event:
-            vm = MetadataEditorViewModel.ForEditEvent(assembly, node.Token);
+            vm = MetadataEditorViewModel.ForEditEvent(assembly, node.Token, node.Module);
             break;
         case AssemblyNodeKind.Assembly:
             if (assembly.Assembly is null)
@@ -2159,10 +2159,10 @@ public sealed partial class MainWindowViewModel
             vm = MetadataEditorViewModel.ForEditAssembly(assembly);
             break;
         case AssemblyNodeKind.Resource when node.MetadataObject is Resource resource:
-            vm = MetadataEditorViewModel.ForEditResource(assembly, resource.Name?.String ?? node.Name);
+            vm = MetadataEditorViewModel.ForEditResource(assembly, resource.Name?.String ?? node.Name, node.Module);
             break;
         case AssemblyNodeKind.Namespace:
-            vm = MetadataEditorViewModel.ForEditNamespace(assembly, node.FullName ?? node.Name);
+            vm = MetadataEditorViewModel.ForEditNamespace(assembly, node.FullName ?? node.Name, node.Module);
             break;
         }
         if (vm is null)
@@ -2238,7 +2238,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Open an assembly before editing its module metadata.";
             return Task.CompletedTask;
         }
-        RequestMetadataDialog(MetadataEditorViewModel.ForEditModule(assembly), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForEditModule(assembly, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2271,7 +2271,7 @@ public sealed partial class MainWindowViewModel
                 Name = name,
                 Attributes = ManifestResourceAttributes.Public,
                 Data = data,
-            });
+            }, ResolveMetadataNode()?.Module);
             if (!result.Success)
             {
                 var error = result.Error ?? "Create Resource failed.";
@@ -2289,7 +2289,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
             return Task.CompletedTask;
-        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.Embedded), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.Embedded, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2298,7 +2298,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
             return Task.CompletedTask;
-        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.AssemblyLinked), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.AssemblyLinked, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2307,7 +2307,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
             return Task.CompletedTask;
-        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.Linked), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForCreateResource(assembly, MetadataResourceKind.Linked, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2319,7 +2319,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a resource in Assembly Explorer to edit it.";
             return Task.CompletedTask;
         }
-        RequestMetadataDialog(MetadataEditorViewModel.ForEditResource(node.Assembly, resource.Name?.String ?? node.Name), node.Assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForEditResource(node.Assembly, resource.Name?.String ?? node.Name, node.Module), node.Assembly);
         return Task.CompletedTask;
     }
 
@@ -2331,7 +2331,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a namespace in Assembly Explorer to rename it.";
             return Task.CompletedTask;
         }
-        RequestMetadataDialog(MetadataEditorViewModel.ForEditNamespace(node.Assembly, node.FullName ?? node.Name), node.Assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForEditNamespace(node.Assembly, node.FullName ?? node.Name, node.Module), node.Assembly);
         return Task.CompletedTask;
     }
 
@@ -2346,7 +2346,7 @@ public sealed partial class MainWindowViewModel
             return;
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(node);
-        var result = _metadataEditor.MoveTypesToEmptyNamespace(assembly, ns);
+        var result = _metadataEditor.MoveTypesToEmptyNamespace(assembly, ns, node.Module);
         if (!result.Success)
         {
             var error = result.Error ?? "Move types failed.";
@@ -2372,7 +2372,7 @@ public sealed partial class MainWindowViewModel
         var ns = node.FullName ?? node.Name;
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(node);
-        var result = _metadataEditor.DeleteNamespace(assembly, ns);
+        var result = _metadataEditor.DeleteNamespace(assembly, ns, node.Module);
         if (!result.Success)
         {
             var error = result.Error ?? "Delete Namespace failed.";
@@ -2393,7 +2393,7 @@ public sealed partial class MainWindowViewModel
             return Task.CompletedTask;
         }
         var ns = ResolveNamespaceForCreate(ResolveMetadataNode());
-        RequestMetadataDialog(MetadataEditorViewModel.ForCreateType(assembly, ns), assembly);
+        RequestMetadataDialog(MetadataEditorViewModel.ForCreateType(assembly, ns, ResolveMetadataNode()?.Module), assembly);
         return Task.CompletedTask;
     }
 
@@ -2405,7 +2405,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a type (or one of its members) to create a nested type.";
             return Task.CompletedTask;
         }
-        var vm = MetadataEditorViewModel.ForCreateNestedType(owner.Assembly, owner.Token);
+        var vm = MetadataEditorViewModel.ForCreateNestedType(owner.Assembly, owner.Token, owner.Module);
         RequestMetadataDialog(vm, owner.Assembly);
         return Task.CompletedTask;
     }
@@ -2418,7 +2418,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a type in Assembly Explorer to edit its metadata.";
             return Task.CompletedTask;
         }
-        var vm = MetadataEditorViewModel.ForEditType(node.Assembly, node.Token);
+        var vm = MetadataEditorViewModel.ForEditType(node.Assembly, node.Token, node.Module);
         RequestMetadataDialog(vm, node.Assembly);
         return Task.CompletedTask;
     }
@@ -2431,7 +2431,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a type in Assembly Explorer to duplicate it.";
             return Task.CompletedTask;
         }
-        var vm = MetadataEditorViewModel.ForDuplicateType(node.Assembly, node.Token);
+        var vm = MetadataEditorViewModel.ForDuplicateType(node.Assembly, node.Token, node.Module);
         RequestMetadataDialog(vm, node.Assembly);
         return Task.CompletedTask;
     }
@@ -2446,10 +2446,10 @@ public sealed partial class MainWindowViewModel
         }
         var vm = kind switch
         {
-            MetadataMemberKind.Method => MetadataEditorViewModel.ForCreateMethod(owner.Assembly, owner.Token),
-            MetadataMemberKind.Field => MetadataEditorViewModel.ForCreateField(owner.Assembly, owner.Token),
-            MetadataMemberKind.Property => MetadataEditorViewModel.ForCreateProperty(owner.Assembly, owner.Token),
-            MetadataMemberKind.Event => MetadataEditorViewModel.ForCreateEvent(owner.Assembly, owner.Token),
+            MetadataMemberKind.Method => MetadataEditorViewModel.ForCreateMethod(owner.Assembly, owner.Token, owner.Module),
+            MetadataMemberKind.Field => MetadataEditorViewModel.ForCreateField(owner.Assembly, owner.Token, owner.Module),
+            MetadataMemberKind.Property => MetadataEditorViewModel.ForCreateProperty(owner.Assembly, owner.Token, owner.Module),
+            MetadataMemberKind.Event => MetadataEditorViewModel.ForCreateEvent(owner.Assembly, owner.Token, owner.Module),
             _ => throw new InvalidOperationException(),
         };
         RequestMetadataDialog(vm, owner.Assembly);
@@ -2466,10 +2466,10 @@ public sealed partial class MainWindowViewModel
         }
         var vm = kind switch
         {
-            MetadataMemberKind.Method => MetadataEditorViewModel.ForEditMethod(node.Assembly, node.Token),
-            MetadataMemberKind.Field => MetadataEditorViewModel.ForEditField(node.Assembly, node.Token),
-            MetadataMemberKind.Property => MetadataEditorViewModel.ForEditProperty(node.Assembly, node.Token),
-            MetadataMemberKind.Event => MetadataEditorViewModel.ForEditEvent(node.Assembly, node.Token),
+            MetadataMemberKind.Method => MetadataEditorViewModel.ForEditMethod(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Field => MetadataEditorViewModel.ForEditField(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Property => MetadataEditorViewModel.ForEditProperty(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Event => MetadataEditorViewModel.ForEditEvent(node.Assembly, node.Token, node.Module),
             _ => throw new InvalidOperationException(),
         };
         RequestMetadataDialog(vm, node.Assembly);
@@ -2486,10 +2486,10 @@ public sealed partial class MainWindowViewModel
         }
         var vm = kind switch
         {
-            MetadataMemberKind.Method => MetadataEditorViewModel.ForDuplicateMethod(node.Assembly, node.Token),
-            MetadataMemberKind.Field => MetadataEditorViewModel.ForDuplicateField(node.Assembly, node.Token),
-            MetadataMemberKind.Property => MetadataEditorViewModel.ForDuplicateProperty(node.Assembly, node.Token),
-            MetadataMemberKind.Event => MetadataEditorViewModel.ForDuplicateEvent(node.Assembly, node.Token),
+            MetadataMemberKind.Method => MetadataEditorViewModel.ForDuplicateMethod(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Field => MetadataEditorViewModel.ForDuplicateField(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Property => MetadataEditorViewModel.ForDuplicateProperty(node.Assembly, node.Token, node.Module),
+            MetadataMemberKind.Event => MetadataEditorViewModel.ForDuplicateEvent(node.Assembly, node.Token, node.Module),
             _ => throw new InvalidOperationException(),
         };
         RequestMetadataDialog(vm, node.Assembly);
@@ -2572,13 +2572,13 @@ public sealed partial class MainWindowViewModel
         var oldName = node.DisplayName;
         var result = kind switch
         {
-            MetadataEntityKind.Type => _metadataEditor.DeleteType(assembly, node.Token),
-            MetadataEntityKind.Method => _metadataEditor.DeleteMethod(assembly, node.Token),
-            MetadataEntityKind.Field => _metadataEditor.DeleteField(assembly, node.Token),
-            MetadataEntityKind.Property => _metadataEditor.DeleteProperty(assembly, node.Token),
-            MetadataEntityKind.Event => _metadataEditor.DeleteEvent(assembly, node.Token),
+            MetadataEntityKind.Type => _metadataEditor.DeleteType(assembly, node.Token, node.Module),
+            MetadataEntityKind.Method => _metadataEditor.DeleteMethod(assembly, node.Token, node.Module),
+            MetadataEntityKind.Field => _metadataEditor.DeleteField(assembly, node.Token, node.Module),
+            MetadataEntityKind.Property => _metadataEditor.DeleteProperty(assembly, node.Token, node.Module),
+            MetadataEntityKind.Event => _metadataEditor.DeleteEvent(assembly, node.Token, node.Module),
             MetadataEntityKind.Resource when node.MetadataObject is Resource res =>
-                _metadataEditor.DeleteResource(assembly, res.Name?.String ?? node.Name),
+                _metadataEditor.DeleteResource(assembly, res.Name?.String ?? node.Name, node.Module),
             _ => MetadataEditResult.Fail("Unknown metadata entity."),
         };
         if (!result.Success)

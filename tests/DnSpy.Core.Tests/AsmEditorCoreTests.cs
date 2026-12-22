@@ -1,3 +1,9 @@
+using System.Collections.Immutable;
+using System.Reflection.Metadata;
+using PEReader = System.Reflection.PortableExecutable.PEReader;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
 using dnlib.DotNet;
 using dnlib.DotNet.Emit;
 using dnlib.DotNet.MD;
@@ -419,6 +425,20 @@ public sealed class AsmEditorCoreTests
 	}
 
 	[Fact]
+	public void IlBody_HeaderSizeAndLocalVarSigTok_FlowIntoBuiltBody()
+	{
+		using var s = new Session();
+		var describe = FindMethod(s.Assembly.Module, "TaskBoardExtensions", "Describe");
+		var editor = new IlMethodEditor();
+		var model = editor.Load(s.Assembly, (int)describe.MDToken.Raw);
+		model.HeaderSize = 12;
+		model.LocalVarSigTok = 0x11000007;
+		var body = editor.BuildBody(s.Assembly.Module, describe, model);
+		Assert.Equal((byte)12, body.HeaderSize);
+		Assert.Equal(0x11000007u, body.LocalVarSigTok);
+	}
+
+	[Fact]
 	public void IlSimplifyAll_And_OptimizeAll_PreserveBranchTargets()
 	{
 		using var s = new Session();
@@ -440,6 +460,24 @@ public sealed class AsmEditorCoreTests
 		}
 		var result = editor.Apply(s.Assembly, model);
 		Assert.True(result.Success, result.Error);
+	}
+
+	private static byte[] ReadTypeCustomAttributeBlob(byte[] image, string typeFullName)
+	{
+		using var pe = new PEReader(new MemoryStream(image, writable: false));
+		var reader = pe.GetMetadataReader();
+		foreach (var handle in reader.TypeDefinitions)
+		{
+			var def = reader.GetTypeDefinition(handle);
+			var ns = reader.GetString(def.Namespace);
+			var name = reader.GetString(def.Name);
+			var full = ns.Length == 0 ? name : ns + "." + name;
+			if (!string.Equals(full, typeFullName, StringComparison.Ordinal))
+				continue;
+			var caHandle = def.GetCustomAttributes().Single();
+			return reader.GetBlobBytes(reader.GetCustomAttribute(caHandle).Value);
+		}
+		throw new InvalidOperationException($"Type '{typeFullName}' or its custom attribute was not found.");
 	}
 
 	[Fact]
@@ -587,4 +625,284 @@ public sealed class AsmEditorCoreTests
 		Assert.NotEmpty(IlMethodEditor.GetInstructionRvas(model));
 		Assert.NotEmpty(IlMethodEditor.GetInstructionFileOffsets(model));
 	}
+	private static readonly Lazy<IReadOnlyList<MetadataReference>> TrustedPlatformReferences = new(() =>
+	{
+		var tpa = (string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "";
+		return tpa.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+			.Where(path => File.Exists(path))
+			.Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
+			.ToArray();
+	});
+
+	private static (EmitResult Result, byte[]? Bytes) CompileWithCsc(string assemblyName, string source)
+	{
+		var tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
+		var options = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Disable);
+		var compilation = CSharpCompilation.Create(assemblyName, [tree], TrustedPlatformReferences.Value, options);
+		using var peStream = new MemoryStream();
+		var result = compilation.Emit(peStream);
+		return (result, result.Success ? peStream.ToArray() : null);
+	}
+
+	private static string FormatDiagnostics(EmitResult result) =>
+		string.Join(Environment.NewLine, result.Diagnostics.Select(d => d.ToString()));
+
+	[Fact]
+	public void MultiModule_ManifestAndNetModule_DecompileEditSaveReload_RoutesOwningModule()
+	{
+		using var s = new Session();
+		var add = s.Editor.AddNewNetModuleToAssembly(s.Assembly, new CreateNetModuleOptions { Name = "Extra.netmodule", Mvid = Guid.NewGuid() });
+		Assert.True(add.Success, add.Error);
+		Assert.Equal(2, s.Assembly.Modules.Count);
+
+		var mainCreate = s.Editor.CreateType(s.Assembly, new TypeDefOptions { Namespace = "MainNs", Name = "MainType", BaseType = "System.Object" });
+		Assert.True(mainCreate.Success, mainCreate.Error);
+		var extraCreate = s.Editor.CreateType(s.Assembly, s.Assembly.Modules[1], new TypeDefOptions { Namespace = "ExtraNs", Name = "ExtraType", BaseType = "System.Object" });
+		Assert.True(extraCreate.Success, extraCreate.Error);
+
+		var extraModule = s.Assembly.Modules[1];
+		var extraType = extraModule.GetTypes().First(t => t.FullName == "ExtraNs.ExtraType");
+		var mainType = s.Assembly.Modules[0].GetTypes().First(t => t.FullName == "MainNs.MainType");
+		Assert.Equal(1, s.Assembly.GetModuleIndex(extraType.Module));
+		Assert.NotEqual(mainType.Module, extraType.Module);
+
+		// Decompilation selects the owning module's image, even when tokens collide.
+		var extraCode = s.Workspace.Decompiler.Decompile(s.Assembly, (int)extraType.MDToken.Raw, DecompilerLanguage.CSharp, extraModule);
+		Assert.Null(extraCode.Error);
+		Assert.Contains("class ExtraType", extraCode.Text);
+		var mainCode = s.Workspace.Decompiler.Decompile(s.Assembly, (int)mainType.MDToken.Raw, DecompilerLanguage.CSharp, s.Assembly.Modules[0]);
+		Assert.Null(mainCode.Error);
+		Assert.Contains("class MainType", mainCode.Text);
+
+		// Per-module in-memory images and metadata summaries use the owning module.
+		Assert.NotNull(s.Assembly.GetInMemoryModuleBytes(extraModule));
+		Assert.NotNull(s.Assembly.GetInMemoryModuleBytes(s.Assembly.Modules[0]));
+		var extraSummary = s.Workspace.Metadata.GetSummary(s.Assembly, extraModule);
+		Assert.Equal("NetModule", extraSummary.ModuleKind);
+		Assert.Contains("ExtraType", s.Workspace.Metadata.FormatAssembly(s.Assembly, extraModule) + string.Join(",", extraModule.GetTypes().Select(t => t.Name.String)));
+
+		// Explorer token lookup routes to the owning module and its node.
+		var extraNode = s.Assembly.FindNodeByToken((int)extraType.MDToken.Raw, extraModule);
+		Assert.NotNull(extraNode);
+		Assert.Equal("ExtraNs.ExtraType", extraNode!.FullName);
+		Assert.Same(extraModule, extraNode.Module);
+
+		// Editing the netmodule type updates that module, not the manifest module.
+		var edit = s.Editor.EditType(s.Assembly, extraModule, (int)extraType.MDToken.Raw, new TypeDefOptions
+		{
+			Namespace = "ExtraNs",
+			Name = "ExtraTypeEdited",
+			BaseType = "System.Object",
+		});
+		Assert.True(edit.Success, edit.Error);
+		Assert.Contains(s.Assembly.Modules[1].GetTypes(), t => t.FullName == "ExtraNs.ExtraTypeEdited");
+		Assert.DoesNotContain(s.Assembly.Modules[0].GetTypes(), t => t.FullName == "ExtraNs.ExtraTypeEdited");
+
+		// Project export can target the owning netmodule rather than the manifest module.
+		var exportDir = Path.Combine(s.Dir, "export-extra");
+		var exportResult = new ProjectExporter().Export(s.Assembly, s.Assembly.Modules[1], new ExportOptions(exportDir, IncludeResources: false));
+		Assert.True(exportResult.Success, string.Join("; ", exportResult.Errors));
+		var exportedSources = string.Join("\n", exportResult.Files.Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+			.Select(f => File.ReadAllText(Path.Combine(exportDir, f))));
+		Assert.Contains("ExtraTypeEdited", exportedSources);
+
+		// Save writes File rows for sibling netmodules; a fresh workspace auto-loads them.
+		var saveDir = Path.Combine(s.Dir, "savedmulti-fresh");
+		Directory.CreateDirectory(saveDir);
+		var outPath = Path.Combine(saveDir, "DnSpy.SampleLibrary.dll");
+		new AssemblyEditor().SaveAs(s.Assembly, outPath);
+		Assert.True(File.Exists(Path.Combine(saveDir, "Extra.netmodule")));
+		using (var savedManifest = ModuleDefMD.Load(outPath, new ModuleCreationOptions { TryToLoadPdbFromDisk = false }))
+		{
+			var fileTable = savedManifest.Metadata.TablesStream.FileTable;
+			Assert.Equal(1u, fileTable.Rows);
+			var fileDef = savedManifest.ResolveFile(1);
+			Assert.Equal("Extra.netmodule", fileDef.Name.String);
+			Assert.Equal(dnlib.DotNet.FileAttributes.ContainsMetadata, fileDef.Flags);
+			Assert.Equal(20, fileDef.HashValue.Length);
+		}
+
+		using var freshWorkspace = new AssemblyWorkspace();
+		var reloaded = freshWorkspace.LoadAssembly(outPath, new AssemblyLoadOptions { LoadSymbols = false });
+		Assert.Equal(2, reloaded.Modules.Count);
+		Assert.Contains(reloaded.Modules[0].GetTypes(), t => t.FullName == "MainNs.MainType");
+		Assert.Contains(reloaded.Modules[1].GetTypes(), t => t.FullName == "ExtraNs.ExtraTypeEdited");
+		var reloadedExtra = reloaded.Modules[1].GetTypes().First(t => t.FullName == "ExtraNs.ExtraTypeEdited");
+		Assert.NotNull(reloaded.FindNodeByToken((int)reloadedExtra.MDToken.Raw, reloaded.Modules[1]));
+		var reloadedCode = freshWorkspace.Decompiler.Decompile(reloaded, (int)reloadedExtra.MDToken.Raw, DecompilerLanguage.CSharp, reloaded.Modules[1]);
+		Assert.Null(reloadedCode.Error);
+		Assert.Contains("class ExtraTypeEdited", reloadedCode.Text);
+	}
+
+	[Fact]
+	public void GenericParamKind_V2Write_EmitsConstraint_Decompiles_AndAvoidsDuplicates()
+	{
+		using var s = new Session();
+		var created = s.Editor.CreateType(s.Assembly, new TypeDefOptions
+		{
+			Namespace = "GenV2",
+			Name = "Box`1",
+			BaseType = "System.Object",
+			GenericParameters = { new GenericParamOptions { Name = "T", Kind = "System.ValueType" } },
+		});
+		Assert.True(created.Success, created.Error);
+		var token = created.Token!.Value;
+
+		using (var saved = s.ReloadModule())
+		{
+			var savedType = saved.Types.First(t => t.Namespace == "GenV2" && t.Name == "Box`1");
+			var gp = savedType.GenericParameters[0];
+			Assert.Null(gp.Kind);
+			Assert.Single(gp.GenericParamConstraints);
+			Assert.Equal("System.ValueType", gp.GenericParamConstraints[0].Constraint.FullName);
+		}
+		var dec = s.Workspace.Decompiler.Decompile(s.Assembly, token, DecompilerLanguage.CSharp);
+		Assert.Null(dec.Error);
+		Assert.Contains("Box", dec.Text);
+		Assert.True(dec.Text.Contains("where T : struct", StringComparison.Ordinal) || dec.Text.Contains("ValueType", StringComparison.Ordinal),
+			dec.Text);
+
+		var editBoth = s.Editor.EditType(s.Assembly, token, new TypeDefOptions
+		{
+			Namespace = "GenV2",
+			Name = "Box`1",
+			BaseType = "System.Object",
+			GenericParameters = { new GenericParamOptions { Name = "T", Kind = "System.ValueType", Constraints = { "System.ValueType" } } },
+		});
+		Assert.True(editBoth.Success, editBoth.Error);
+		using (var saved = s.ReloadModule())
+		{
+			var gp = saved.Types.First(t => t.Namespace == "GenV2" && t.Name == "Box`1").GenericParameters[0];
+			Assert.Single(gp.GenericParamConstraints);
+			Assert.Equal("System.ValueType", gp.GenericParamConstraints[0].Constraint.FullName);
+		}
+
+		var editBothDifferent = s.Editor.EditType(s.Assembly, token, new TypeDefOptions
+		{
+			Namespace = "GenV2",
+			Name = "Box`1",
+			BaseType = "System.Object",
+			GenericParameters = { new GenericParamOptions { Name = "T", Kind = "System.ValueType", Constraints = { "System.IDisposable" } } },
+		});
+		Assert.True(editBothDifferent.Success, editBothDifferent.Error);
+		using (var saved = s.ReloadModule())
+		{
+			var gp = saved.Types.First(t => t.Namespace == "GenV2" && t.Name == "Box`1").GenericParameters[0];
+			Assert.Equal(2, gp.GenericParamConstraints.Count);
+			Assert.Contains(gp.GenericParamConstraints, c => c.Constraint.FullName == "System.ValueType");
+			Assert.Contains(gp.GenericParamConstraints, c => c.Constraint.FullName == "System.IDisposable");
+		}
+	}
+
+	[Fact]
+	public void CustomAttribute_Enum_BlobMatchesCsc_AndUnchangedRawIsPreserved()
+	{
+		const string source = """
+			using System;
+			namespace DnSpy.SampleLibrary
+			{
+				public enum Priority { Low = 0, Normal = 1, High = 2, Critical = 3 }
+				[AttributeUsage(AttributeTargets.All)]
+				public class PriorityAttribute : Attribute
+				{
+					public PriorityAttribute(Priority p) { }
+					public Priority Named;
+				}
+				[Priority(Priority.High, Named = Priority.Low)]
+				public class CaTarget { }
+			}
+			""";
+		var (result, bytes) = CompileWithCsc("DnSpy.SampleLibrary", source);
+		Assert.True(result.Success, FormatDiagnostics(result));
+		byte[] cscBlob;
+		using (var pe = new PEReader(new MemoryStream(bytes!)))
+		{
+			var reader = pe.GetMetadataReader();
+			var targetHandle = reader.TypeDefinitions.Select(h => (Handle: h, Def: reader.GetTypeDefinition(h)))
+				.First(x => reader.GetString(x.Def.Name) == "CaTarget").Handle;
+			var caHandle = reader.GetTypeDefinition(targetHandle).GetCustomAttributes().Single();
+			cscBlob = reader.GetBlobBytes(reader.GetCustomAttribute(caHandle).Value);
+		}
+
+		using var s = new Session();
+		var attrType = s.Editor.CreateType(s.Assembly, new TypeDefOptions
+		{
+			Namespace = "CaTest",
+			Name = "PriorityAttribute",
+			BaseType = "System.Attribute",
+		});
+		Assert.True(attrType.Success, attrType.Error);
+		var ctor = s.Editor.CreateMethod(s.Assembly, attrType.Token!.Value, new MethodDefOptions
+		{
+			Name = ".ctor",
+			Attributes = MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName,
+			ImplAttributes = MethodImplAttributes.IL | MethodImplAttributes.Managed,
+			ReturnType = "void",
+			Parameters = { new ParameterOptions { Name = "p", Type = "DnSpy.SampleLibrary.Priority" } },
+		});
+		Assert.True(ctor.Success, ctor.Error);
+		var namedField = s.Editor.CreateField(s.Assembly, attrType.Token!.Value, new FieldDefOptions
+		{
+			Name = "Named",
+			Attributes = FieldAttributes.Public,
+			FieldType = "DnSpy.SampleLibrary.Priority",
+		});
+		Assert.True(namedField.Success, namedField.Error);
+
+		var target = s.Editor.CreateType(s.Assembly, new TypeDefOptions
+		{
+			Namespace = "CaTest",
+			Name = "CaTarget",
+			BaseType = "System.Object",
+			CustomAttributes = new()
+			{
+				new CustomAttributeOptions
+				{
+					ConstructorType = "CaTest.PriorityAttribute",
+					ConstructorArguments = { new CustomAttributeArgumentOptions { Type = "DnSpy.SampleLibrary.Priority", Value = "High" } },
+					NamedArguments = { new CustomAttributeNamedArgumentOptions { IsField = true, Name = "Named", Type = "DnSpy.SampleLibrary.Priority", Value = "Low" } },
+				},
+			},
+		});
+		Assert.True(target.Success, target.Error);
+		var createdBlob = ReadTypeCustomAttributeBlob(MetadataEditor.CaptureSnapshot(s.Assembly), "CaTest.CaTarget");
+		Assert.Equal(cscBlob, createdBlob);
+
+		var before = createdBlob.ToArray();
+		var edit = s.Editor.EditType(s.Assembly, target.Token!.Value, new TypeDefOptions
+		{
+			Namespace = "CaTest",
+			Name = "CaTarget",
+			BaseType = "System.Object",
+			CustomAttributes = new() { new CustomAttributeOptions { IsUnchanged = true, ExistingIndex = 0 } },
+		});
+		Assert.True(edit.Success, edit.Error);
+		var unchangedBlob = ReadTypeCustomAttributeBlob(MetadataEditor.CaptureSnapshot(s.Assembly), "CaTest.CaTarget");
+		Assert.Equal(before, unchangedBlob);
+		using var savedModule = s.ReloadModule();
+		Assert.Contains(savedModule.Types.First(t => t.FullName == "CaTest.CaTarget").CustomAttributes,
+			ca => ca.TypeFullName == "CaTest.PriorityAttribute");
+	}
+
+	[Fact]
+	public void CustomAttribute_StructArgument_IsRejectedByCsc()
+	{
+		const string source = """
+			using System;
+			public struct Pair { public int A; public string B; }
+			[AttributeUsage(AttributeTargets.All)] public class StructParamAttr : Attribute { public StructParamAttr(Pair p) { } }
+			[AttributeUsage(AttributeTargets.All)] public class ObjectParamAttr : Attribute { public ObjectParamAttr(object p) { } }
+			[AttributeUsage(AttributeTargets.All)] public class NamedStructAttr : Attribute { public Pair P; }
+			[StructParamAttr(new Pair { A = 1 })] public class C1 { }
+			[ObjectParamAttr(new Pair { A = 1 })] public class C2 { }
+			[NamedStructAttr(P = new Pair { A = 1 })] public class C3 { }
+			""";
+		var (result, _) = CompileWithCsc("StructAttrProbe", source);
+		Assert.False(result.Success);
+		var ids = result.Diagnostics.Select(d => d.Id).ToHashSet();
+		Assert.Contains("CS0181", ids);
+		Assert.Contains("CS0655", ids);
+		Assert.Contains("CS0182", ids);
+	}
+
 }

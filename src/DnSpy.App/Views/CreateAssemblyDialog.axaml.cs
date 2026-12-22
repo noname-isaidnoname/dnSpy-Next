@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Interactivity;
+using System.Collections.ObjectModel;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using dnlib.DotNet;
@@ -65,34 +67,282 @@ public partial class CreateAssemblyDialog : Window
         DeclSecuritiesList.ItemsSource = DeclSecurities;
     }
 
+    private ModuleDef? _fallbackModule;
+
+    private ModuleDef PickerModule =>
+        _vm?.Workspace.Assemblies.FirstOrDefault()?.Module
+        ?? (_fallbackModule ??= new ModuleDefUser("CreateAssembly", Guid.NewGuid(), AssemblyRefUser.CreateMscorlibReferenceCLR40()));
+
     private void AddAttribute_Click(object? sender, RoutedEventArgs e)
     {
-        CustomAttributes.Add(new CustomAttributeOptions { ConstructorType = "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute" });
+        var row = new CustomAttributeRowViewModel { ConstructorType = "System.ObsoleteAttribute" };
+        WireCustomAttributeRow(row);
+        CustomAttributes.Add(row);
+    }
+
+    private void WireCustomAttributeRow(CustomAttributeRowViewModel row)
+    {
+        row.PickConstructorCommand = new AsyncRelayCommand(async () =>
+        {
+            var choice = await PickConstructorAsync(row);
+            if (choice is not null)
+                ApplyConstructorChoice(row, choice);
+        });
     }
 
     private void RemoveAttribute_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: CustomAttributeOptions row })
+        if (sender is Control { DataContext: CustomAttributeRowViewModel row })
             CustomAttributes.Remove(row);
+    }
+
+    private void PickCustomAttributeConstructor_Click(object? sender, RoutedEventArgs e) =>
+        _ = PickAndApplyConstructorAsync(sender);
+
+    private async Task PickAndApplyConstructorAsync(object? sender)
+    {
+        if (sender is not Control { DataContext: CustomAttributeRowViewModel row })
+            return;
+        var choice = await PickConstructorAsync(row);
+        if (choice is not null)
+            ApplyConstructorChoice(row, choice);
+    }
+
+    private sealed record ConstructorChoice(string TypeFullName, string[] ParameterTypes, string Display)
+    {
+        public override string ToString() => Display;
+    }
+
+    private async Task<ConstructorChoice?> PickConstructorAsync(CustomAttributeRowViewModel row)
+    {
+        var module = PickerModule;
+        var current = (row.ConstructorType ?? "").Trim();
+        var picker = new TypePickerDialog(module, current);
+        var pickedType = await picker.ShowDialog<string?>(this);
+        if (string.IsNullOrWhiteSpace(pickedType))
+            return null;
+        current = pickedType!.Trim();
+        var choices = FindConstructorChoices(module, current);
+        if (choices.Count == 0)
+            return null;
+        if (choices.Count == 1)
+            return choices[0];
+        return choices.FirstOrDefault(c => c.ParameterTypes.Length == row.ConstructorArguments.Count) ?? choices[0];
+    }
+
+    private List<ConstructorChoice> FindConstructorChoices(ModuleDef module, string typeName)
+    {
+        var list = new List<ConstructorChoice>();
+        TypeDef? attrType = null;
+        try
+        {
+            attrType = module.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal));
+            if (attrType is null && _vm is not null)
+            {
+                foreach (var asm in _vm.Workspace.Assemblies)
+                {
+                    attrType = asm.Modules.SelectMany(m => m.GetTypes()).FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal));
+                    if (attrType is not null)
+                        break;
+                }
+            }
+        }
+        catch { }
+        if (attrType is not null)
+        {
+            foreach (var m in attrType.Methods.Where(m => m.Name == ".ctor" && m.MethodSig is not null))
+            {
+                var ps = m.MethodSig!.Params.Select(p => TypeNameFormatter.FormatEditable(p)).ToArray();
+                list.Add(new ConstructorChoice(TypeNameFormatter.FormatTypeDefOrRef(attrType), ps,
+                    $"{TypeNameFormatter.FormatTypeDefOrRef(attrType)}({string.Join(", ", ps)})"));
+            }
+            return list;
+        }
+        if (!string.IsNullOrWhiteSpace(typeName))
+            list.Add(new ConstructorChoice(typeName, Array.Empty<string>(), typeName + "()"));
+        return list;
+    }
+
+    private void ApplyConstructorChoice(CustomAttributeRowViewModel row, ConstructorChoice choice)
+    {
+        row.ConstructorType = choice.TypeFullName ?? "";
+        row.ConstructorParameterTypes.Clear();
+        row.ConstructorParameterTypes.AddRange(choice.ParameterTypes);
+        var existing = row.ConstructorArguments.Select(a => (a.Type, a.Value)).ToList();
+        row.ConstructorArguments.Clear();
+        for (var i = 0; i < choice.ParameterTypes.Length; i++)
+        {
+            var ptype = choice.ParameterTypes[i];
+            var arg = new CustomAttributeArgumentRowViewModel { Type = ptype };
+            arg.Value = i < existing.Count ? existing[i].Value : DefaultAttributeValue(ptype);
+            row.ConstructorArguments.Add(arg);
+        }
+        row.RefreshDisplayText();
+    }
+
+    private static string DefaultAttributeValue(string type)
+    {
+        var t = (type ?? "").Trim();
+        if (t is "bool" or "System.Boolean") return "false";
+        if (t is "char" or "System.Char") return "0";
+        if (t is "string" or "System.String") return "";
+        if (t is "sbyte" or "System.SByte" or "byte" or "System.Byte" or "short" or "System.Int16" or "ushort" or "System.UInt16" or
+            "int" or "System.Int32" or "uint" or "System.UInt32" or "long" or "System.Int64" or "ulong" or "System.UInt64" or
+            "float" or "System.Single" or "double" or "System.Double")
+            return "0";
+        if (t.EndsWith("[]", StringComparison.Ordinal)) return "[]";
+        if (t.Contains("System.Type", StringComparison.Ordinal)) return "System.Object";
+        return "0";
+    }
+
+    private void AddAttributeArgument_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: CustomAttributeRowViewModel row })
+        {
+            row.AddArgument();
+            row.RefreshDisplayText();
+        }
+    }
+
+    private void RemoveAttributeArgument_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: CustomAttributeArgumentRowViewModel arg } && arg.Owner is CustomAttributeRowViewModel row)
+        {
+            row.RemoveArgument(arg);
+            row.RefreshDisplayText();
+        }
+    }
+
+    private void AddAttributeNamedArgument_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: CustomAttributeRowViewModel row })
+        {
+            row.AddNamedArgument();
+            row.RefreshDisplayText();
+        }
+    }
+
+    private void RemoveAttributeNamedArgument_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: CustomAttributeNamedArgumentRowViewModel arg } && arg.Owner is CustomAttributeRowViewModel row)
+        {
+            row.RemoveNamedArgument(arg);
+            row.RefreshDisplayText();
+        }
+    }
+
+    private async void PickEnumValue_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: CustomAttributeArgumentRowViewModel arg })
+            return;
+        var typeName = (arg.Type ?? "").Trim();
+        if (typeName.Length == 0)
+            return;
+        TypeDef? FindEnum(ModuleDef module) =>
+            module.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal))
+            ?? module.GetTypes().FirstOrDefault(t => string.Equals(t.Name?.String, typeName, StringComparison.Ordinal));
+        TypeDef? td = FindEnum(PickerModule);
+        if (td is null && _vm is not null)
+        {
+            foreach (var asm in _vm.Workspace.Assemblies)
+            {
+                td = FindEnum(asm.Module);
+                if (td is not null)
+                    break;
+            }
+        }
+        if (td is null || !td.IsEnum)
+            return;
+        var entries = td.Fields.Where(f => f.IsLiteral).Select(f => (f.Name?.String ?? "", $"{f.Name} = {ConstantValueParser.FormatConstant(f.Constant?.Value)}")).ToList();
+        if (entries.Count == 0)
+            return;
+        var list = new ListBox { ItemsSource = entries.Select(e => e.Item2).ToList(), Height = 220, Margin = new Avalonia.Thickness(8) };
+        var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+        var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Avalonia.Thickness(8) };
+        buttons.Children.Add(cancel);
+        buttons.Children.Add(ok);
+        var stack = new StackPanel();
+        stack.Children.Add(list);
+        stack.Children.Add(buttons);
+        var win = new Window
+        {
+            Title = "Pick Enum Value",
+            Width = 340,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = stack,
+        };
+        ok.Click += (_, _) => win.Close(true);
+        cancel.Click += (_, _) => win.Close(false);
+        list.DoubleTapped += (_, _) => win.Close(true);
+        var accepted = await win.ShowDialog<bool?>(this);
+        if (accepted != true)
+            return;
+        var idx = list.SelectedIndex;
+        if (idx >= 0 && idx < entries.Count)
+            arg.Value = entries[idx].Item1;
     }
 
     private void AddDeclSec_Click(object? sender, RoutedEventArgs e)
     {
-        DeclSecurities.Add(new DeclSecurityOptions
+        var row = new DeclSecurityRowViewModel { ActionIndex = Array.IndexOf(MetadataEditorViewModel.SecurityActionValues, SecurityAction.Demand) };
+        if (row.ActionIndex < 0)
+            row.ActionIndex = 0;
+        var attr = new SecurityAttributeRowViewModel { Type = "System.Security.Permissions.SecurityPermissionAttribute" };
+        attr.NamedArguments.Add(new CustomAttributeNamedArgumentRowViewModel { IsField = false, Name = "Unrestricted", Type = "System.Boolean", Value = "true" });
+        attr.UpdateDisplayText();
+        row.SecurityAttributes.Add(attr);
+        row.UpdateDisplayText();
+        DeclSecurities.Add(row);
+    }
+
+    private void RemoveDeclSec_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: DeclSecurityRowViewModel row })
+            DeclSecurities.Remove(row);
+    }
+
+    private void AddSecurityAttribute_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: DeclSecurityRowViewModel row })
+            row.AddSecurityAttribute();
+    }
+
+    private void RemoveSecurityAttribute_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SecurityAttributeRowViewModel attr } && FindParent<DeclSecurityRowViewModel>(sender) is { } row)
+            row.RemoveSecurityAttribute(attr);
+    }
+
+    private void AddSecurityNamedArgument_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SecurityAttributeRowViewModel attr })
         {
-            Action = SecurityAction.Demand,
-            SecurityAttributes =
-            {
-                new SecurityAttributeOptions
-                {
-                    Type = "System.Security.Permissions.SecurityPermissionAttribute",
-                    NamedArguments =
-                    {
-                        new CustomAttributeNamedArgumentOptions { IsField = false, Name = "Unrestricted", Type = "System.Boolean", Value = "true" },
-                    },
-                },
-            },
-        });
+            attr.AddNamedArgument();
+            attr.UpdateDisplayText();
+        }
+    }
+
+    private void RemoveSecurityNamedArgument_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: CustomAttributeNamedArgumentRowViewModel arg } && arg.Owner is SecurityAttributeRowViewModel attr)
+        {
+            attr.RemoveNamedArgument(arg);
+            attr.UpdateDisplayText();
+        }
+    }
+
+    private static T? FindParent<T>(object? sender) where T : class
+    {
+        if (sender is Avalonia.Visual visual)
+        {
+            foreach (var ancestor in Avalonia.VisualTree.VisualExtensions.GetVisualAncestors(visual))
+                if (ancestor.DataContext is T match)
+                    return match;
+        }
+        return null;
     }
 
     public CreateAssemblyDialog(MainWindowViewModel vm, bool netModule)
@@ -198,8 +448,8 @@ public partial class CreateAssemblyDialog : Window
     public bool AssemblyPaSpecified { get => PaSpecifiedBox.IsChecked == true; set => PaSpecifiedBox.IsChecked = value; }
     public bool AssemblyEnableJitTracking { get => EnableJitTrackingBox.IsChecked == true; set => EnableJitTrackingBox.IsChecked = value; }
     public bool AssemblyDisableJitOptimizer { get => DisableJitOptimizerBox.IsChecked == true; set => DisableJitOptimizerBox.IsChecked = value; }
-    public ObservableCollection<CustomAttributeOptions> CustomAttributes { get; } = new();
-    public ObservableCollection<DeclSecurityOptions> DeclSecurities { get; } = new();
+    public ObservableCollection<CustomAttributeRowViewModel> CustomAttributes { get; } = new();
+    public ObservableCollection<DeclSecurityRowViewModel> DeclSecurities { get; } = new();
 
     private void SetPathProgrammatically(string value)
     {
@@ -276,23 +526,11 @@ public partial class CreateAssemblyDialog : Window
             Attributes = attributes,
         };
         if (CustomAttributes.Count > 0)
-            options.CustomAttributes = CustomAttributes.Select(CloneCA).ToList();
+            options.CustomAttributes = CustomAttributes.Select(r => r.BuildOptions()).ToList();
         if (DeclSecurities.Count > 0)
-            options.DeclSecurities = DeclSecurities.ToList();
+            options.DeclSecurities = DeclSecurities.Select(r => r.BuildOptions()).ToList();
         return options;
     }
-
-    private static CustomAttributeOptions CloneCA(CustomAttributeOptions o) => new()
-    {
-        ConstructorType = o.ConstructorType,
-        RawData = o.RawData,
-        ConstructorParameterTypes = o.ConstructorParameterTypes.ToList(),
-        ConstructorArguments = o.ConstructorArguments.ToList(),
-        NamedArguments = o.NamedArguments.ToList(),
-        DisplayText = o.DisplayText,
-        ExistingIndex = o.ExistingIndex,
-        IsUnchanged = o.IsUnchanged,
-    };
 
     private static byte[] ParseHex(string? text)
     {

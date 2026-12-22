@@ -510,6 +510,19 @@ public sealed partial class MetadataEditor
 		}
 	}
 
+	private static string GetSerializationTypeName(TypeSig sig, ModuleDef module)
+	{
+		sig = sig.RemovePinnedAndModifiers();
+		if (sig is TypeDefOrRefSig tdr)
+		{
+			var full = tdr.TypeDefOrRef?.FullName?.Replace('/', '+') ?? tdr.FullName?.Replace('/', '+') ?? "";
+			return full;
+		}
+		if (sig is GenericInstSig gis)
+			return GetSerializationTypeName(gis.GenericType, module);
+		return sig.FullName?.Replace('/', '+') ?? "";
+	}
+
 	private static string GetReflectionTypeName(TypeSig sig, ModuleDef module)
 	{
 		sig = sig.RemovePinnedAndModifiers();
@@ -536,12 +549,14 @@ public sealed partial class MetadataEditor
 				ElementType.U => "System.UIntPtr",
 				_ => cor.TypeName ?? "System.Object",
 			};
-			return cor.TypeName == "System.Object" && cor.ElementType == ElementType.Object ? "System.Object" : name;
+			// csc qualifies framework type names with the corlib assembly reference.
+			var corlib = module.CorLibTypes.AssemblyRef?.FullName;
+			return string.IsNullOrWhiteSpace(corlib) ? name : name + ", " + corlib;
 		}
 		if (sig is GenericInstSig gis)
 		{
 			var baseName = GetReflectionTypeName(gis.GenericType, module);
-			var args = string.Join(",", gis.GenericArguments.Select(a => "[" + GetReflectionTypeName(a, module) + ", " + (a.RemovePinnedAndModifiers() is TypeDefOrRefSig t && t.DefinitionAssembly is { } asm ? asm.FullName : (module.CorLibTypes.AssemblyRef.FullName)) + "]"));
+			var args = string.Join(",", gis.GenericArguments.Select(a => "[" + GetReflectionTypeName(a, module) + "]"));
 			return baseName + "[" + args + "]";
 		}
 		if (sig is SZArraySig sz)
@@ -550,16 +565,15 @@ public sealed partial class MetadataEditor
 			return GetReflectionTypeName(arr.Next, module) + "[" + new string(',', Math.Max(0, (int)arr.Rank - 1)) + "]";
 		if (sig is TypeDefOrRefSig tdr)
 		{
-			var full = tdr.TypeDefOrRef?.FullName?.Replace('/', '+') ?? tdr.FullName;
-			string? asmName = null;
-			try { asmName = tdr.DefinitionAssembly?.FullName; } catch { }
-			if (string.IsNullOrWhiteSpace(asmName))
+			var full = tdr.TypeDefOrRef?.FullName?.Replace('/', '+') ?? tdr.FullName?.Replace('/', '+');
+			IAssembly? asm = null;
+			try { asm = tdr.DefinitionAssembly; } catch { }
+			if (asm is null)
 				return full;
-			// Core library types are serialized without an assembly qualification.
-			var asm = tdr.DefinitionAssembly;
-			if (asm is not null && asm.Name?.String is "mscorlib" or "System.Private.CoreLib" or "System.Runtime" or "netstandard")
+			var currentAssembly = module.Assembly;
+			if (currentAssembly is not null && string.Equals(asm.FullName, currentAssembly.FullName, StringComparison.Ordinal))
 				return full;
-			return full + ", " + asmName;
+			return full + ", " + asm.FullName;
 		}
 		return sig.FullName;
 	}
@@ -612,7 +626,7 @@ public sealed partial class MetadataEditor
 			case ElementType.R4: w.WriteByte(0x0C); return;
 			case ElementType.R8: w.WriteByte(0x0D); return;
 			case ElementType.String: w.WriteByte(0x0E); return;
-			case ElementType.Object: w.WriteByte(0x1C); return;
+			case ElementType.Object: w.WriteByte(0x51); return;
 			}
 		}
 		if (sig is TypeDefOrRefSig tdr)
@@ -627,17 +641,17 @@ public sealed partial class MetadataEditor
 			if (td is { IsEnum: true })
 			{
 				w.WriteByte(0x55);
-				w.WriteSerString(GetReflectionTypeName(sig, module));
+				w.WriteSerString(GetSerializationTypeName(sig, module));
 				return;
 			}
 			if (td is { IsValueType: true } || IsStructSig(module, sig, out _))
 			{
 				w.WriteByte(0x11);
-				w.WriteSerString(GetReflectionTypeName(sig, module));
+				w.WriteSerString(GetSerializationTypeName(sig, module));
 				return;
 			}
 			w.WriteByte(0x12);
-			w.WriteSerString(GetReflectionTypeName(sig, module));
+			w.WriteSerString(GetSerializationTypeName(sig, module));
 			return;
 		}
 		w.WriteByte(0x0E);

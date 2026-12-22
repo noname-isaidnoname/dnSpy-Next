@@ -881,7 +881,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // ---------------------------------------------------------------------
 
     private static string KeyForEntity(LoadedAssembly assembly, AssemblyTreeNode node, CodeDocumentKind kind) =>
-        $"{assembly.Id}|{node.Kind}|{node.Token}|{kind}";
+        $"{assembly.Id}|{node.Module?.Name}|{node.Kind}|{node.Token}|{kind}";
 
     public async Task OpenNodeAsync(AssemblyTreeNode node, DecompilerLanguage? language = null, bool recordHistory = true, bool newTab = false)
     {
@@ -964,7 +964,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             StatusMessage = $"Type reference: {node.FullName ?? node.DisplayName} (target assembly is not loaded)";
             return;
         }
-        var targetNode = targetAssembly.FindNodeByToken((int)definition.MDToken.Raw)
+        var targetNode = targetAssembly.FindNodeByToken((int)definition.MDToken.Raw, definition.Module)
             ?? AssemblyTreeLookup.FindNodeByToken(targetAssembly, (int)definition.MDToken.Raw);
         if (targetNode is null)
         {
@@ -992,7 +992,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var declaringType = (node.MetadataObject as IMemberDef)?.DeclaringType;
         if (declaringType is null)
             return node;
-        var typeNode = assembly.FindNodeByToken(unchecked((int)declaringType.MDToken.Raw))
+        var typeNode = assembly.FindNodeByToken(unchecked((int)declaringType.MDToken.Raw), declaringType.Module)
             ?? AssemblyTreeLookup.FindNodeByToken(assembly, unchecked((int)declaringType.MDToken.Raw));
         return typeNode ?? node;
     }
@@ -1117,7 +1117,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             var (result, highlighted) = await Task.Run(() =>
             {
                 token.ThrowIfCancellationRequested();
-                var r = Workspace.Decompiler.Decompile(assembly, typeToken, language, token);
+                var r = Workspace.Decompiler.Decompile(assembly, typeToken, language, targetNode.Module, token);
                 token.ThrowIfCancellationRequested();
                 var h = HighlightedDocument.Create(r.Text, language.ToCodeLanguage());
                 return (r, h);
@@ -1269,31 +1269,35 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (declaringType is null)
             return node;
         var typeToken = unchecked((int)declaringType.MDToken.Raw);
-        var typeNode = assembly.FindNodeByToken(typeToken) ?? AssemblyTreeLookup.FindNodeByToken(assembly, typeToken);
+        var typeNode = assembly.FindNodeByToken(typeToken, declaringType.Module) ?? AssemblyTreeLookup.FindNodeByToken(assembly, typeToken);
         return typeNode ?? node;
     }
 
-    public async Task<CodeDocumentViewModel> OpenMetadataAsync(LoadedAssembly assembly)
+    public Task<CodeDocumentViewModel> OpenMetadataAsync(LoadedAssembly assembly) => OpenMetadataAsync(assembly, null);
+
+    public async Task<CodeDocumentViewModel> OpenMetadataAsync(LoadedAssembly assembly, ModuleDef? module)
     {
-        var key = $"{assembly.Id}|metadata";
+        var targetModule = module is not null && assembly.GetModuleIndex(module) >= 0 ? module : assembly.Module;
+        var moduleKey = targetModule.Name?.String ?? assembly.ModuleName;
+        var key = $"{assembly.Id}|metadata|{moduleKey}";
         if (_documentKeys.TryGetValue(key, out var existing))
         {
             ActivateDocument(existing);
             return existing;
         }
 
-        SetBusy(true, $"Reading metadata for {assembly.Name}…");
+        SetBusy(true, $"Reading metadata for {moduleKey}…");
         try
         {
-            var text = await Task.Run(() => Workspace.Metadata.FormatAssembly(assembly));
+            var text = await Task.Run(() => Workspace.Metadata.FormatAssembly(assembly, targetModule));
             var highlighted = await Task.Run(() => HighlightedDocument.Create(text, CodeLanguage.Text));
             var doc = new CodeDocumentViewModel(
                 assembly, null, 0, CodeDocumentKind.Metadata,
-                $"{assembly.Name}.metadata", "ModuleFile", highlighted, TimeSpan.Zero,
-                toolTip: $"Metadata overview — {assembly.Path}");
+                $"{moduleKey}.metadata", "ModuleFile", highlighted, TimeSpan.Zero,
+                toolTip: $"Metadata overview — {assembly.GetModulePath(targetModule)}");
             AddDocument(doc, key);
             ActivateDocument(doc);
-            StatusMessage = $"Metadata for {assembly.DisplayName}";
+            StatusMessage = $"Metadata for {assembly.DisplayName} ({moduleKey})";
             return doc;
         }
         finally
@@ -1302,31 +1306,36 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    public async Task<CodeDocumentViewModel> OpenModuleAsync(LoadedAssembly assembly, DecompilerLanguage language)
+    public Task<CodeDocumentViewModel> OpenModuleAsync(LoadedAssembly assembly, DecompilerLanguage language) =>
+        OpenModuleAsync(assembly, null, language);
+
+    public async Task<CodeDocumentViewModel> OpenModuleAsync(LoadedAssembly assembly, ModuleDef? module, DecompilerLanguage language)
     {
+        var targetModule = module is not null && assembly.GetModuleIndex(module) >= 0 ? module : assembly.Module;
+        var moduleKey = targetModule.Name?.String ?? assembly.ModuleName;
         var kind = language.ToDocumentKind();
-        var key = $"{assembly.Id}|module|{kind}";
+        var key = $"{assembly.Id}|module|{moduleKey}|{kind}";
         if (_documentKeys.TryGetValue(key, out var existing))
         {
             ActivateDocument(existing);
             return existing;
         }
 
-        SetBusy(true, $"Decompiling {assembly.Name}…");
+        SetBusy(true, $"Decompiling {moduleKey}…");
         try
         {
             var (result, highlighted) = await Task.Run(() =>
             {
-                var r = Workspace.Decompiler.DecompileAssembly(assembly, language);
+                var r = Workspace.Decompiler.DecompileAssembly(assembly, targetModule, language);
                 var h = HighlightedDocument.Create(r.Text, language.ToCodeLanguage());
                 return (r, h);
             });
             var ext = language.ToFileExtension();
-            var title = $"{assembly.ModuleName}.{ext}";
+            var title = $"{moduleKey}.{ext}";
             var iconHint = language.ToIconHint();
             var doc = new CodeDocumentViewModel(
                 assembly, null, 0, kind, title, iconHint, highlighted, result.Elapsed, result.Error,
-                $"Whole module — {assembly.Path}");
+                $"Whole module — {assembly.GetModulePath(targetModule)}");
             AddDocument(doc, key);
             ActivateDocument(doc);
             if (result.Error is not null)
@@ -1348,7 +1357,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private async Task<CodeDocumentViewModel> OpenResourceAsync(LoadedAssembly assembly, AssemblyTreeNode node, bool recordHistory, bool forceNewTab = false)
     {
-        var key = $"{assembly.Id}|resource|{node.FullName}";
+        var resourceModule = assembly.GetModuleForNode(node);
+        var key = $"{assembly.Id}|resource|{resourceModule?.Name}|{node.FullName}";
         if (forceNewTab)
             key += $"|newtab|{Guid.NewGuid():N}";
         if (_documentKeys.TryGetValue(key, out var existing))
@@ -1398,7 +1408,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     Output.Add($"BAML decompile threw for {name}, showing raw resource preview: {ex.Message}", OutputLevel.Warning);
                 }
             }
-            var text = await Task.Run(() => Workspace.Metadata.ReadResource(assembly, name)) ?? $"// Resource not found: {name}";
+            var text = await Task.Run(() => Workspace.Metadata.ReadResource(assembly, name, resourceModule)) ?? $"// Resource not found: {name}";
             var highlighted = await Task.Run(() => HighlightedDocument.Create(text, CodeLanguage.Text));
             var doc = new CodeDocumentViewModel(
                 assembly, node, 0, CodeDocumentKind.Resource, name, "TextFile", highlighted,
@@ -2202,7 +2212,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(folder))
             return;
         var target = GetUniqueExportDirectory(folder, assembly.Name + "-decompiled");
-        await ExportAssemblyAsync(assembly, target);
+        await ExportAssemblyAsync(assembly, Explorer.SelectedNode?.Node.Module, target);
     }
 
     private static string GetUniqueExportDirectory(string parent, string baseName)
@@ -2221,17 +2231,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(directory) || CurrentAssembly is null)
             return false;
-        return await ExportAssemblyAsync(CurrentAssembly, Path.GetFullPath(directory), includeResources);
+        return await ExportAssemblyAsync(CurrentAssembly, Explorer.SelectedNode?.Node.Module, Path.GetFullPath(directory), includeResources);
     }
 
-    public async Task<bool> ExportAssemblyAsync(LoadedAssembly assembly, string targetDirectory, bool includeResources = true)
+    public Task<bool> ExportAssemblyAsync(LoadedAssembly assembly, string targetDirectory, bool includeResources = true) =>
+        ExportAssemblyAsync(assembly, null, targetDirectory, includeResources);
+
+    public async Task<bool> ExportAssemblyAsync(LoadedAssembly assembly, ModuleDef? module, string targetDirectory, bool includeResources = true)
     {
+        var targetModule = module is not null && assembly.GetModuleIndex(module) >= 0 ? module : assembly.Module;
+        var moduleLabel = targetModule.Name?.String ?? assembly.Name;
         ShowBottomDock(BottomDockTab.Output);
-        SetBusy(true, $"Exporting {assembly.Name}…");
-        StatusMessage = $"Exporting {assembly.Name} to {targetDirectory}…";
+        SetBusy(true, $"Exporting {moduleLabel}…");
+        StatusMessage = $"Exporting {moduleLabel} to {targetDirectory}…";
         try
         {
-            var result = await Task.Run(() => _exporter.Export(assembly, new ExportOptions(targetDirectory, includeResources)));
+            var result = await Task.Run(() => _exporter.Export(assembly, targetModule, new ExportOptions(targetDirectory, includeResources)));
             foreach (var error in result.Errors)
                 Output.Add($"Export: {error}", OutputLevel.Error);
             Output.Add($"Exported {assembly.Name} to {result.ProjectDirectory} — {result.Files.Count} file(s) in {result.Elapsed.TotalMilliseconds:0} ms" +

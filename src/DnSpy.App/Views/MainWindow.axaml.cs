@@ -1636,13 +1636,13 @@ public partial class MainWindow : Window
     private async void ContextMetadata_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
-            await _vm.OpenMetadataAsync(vm.Node.Assembly);
+            await _vm.OpenMetadataAsync(vm.Node.Assembly, vm.Node.Module);
     }
 
     private async void ContextDecompileModule_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
-            await _vm.OpenModuleAsync(vm.Node.Assembly, _vm.SelectedLanguage);
+            await _vm.OpenModuleAsync(vm.Node.Assembly, vm.Node.Module, _vm.SelectedLanguage);
     }
 
     private async void OpenHexEditor_Click(object? sender, RoutedEventArgs e)
@@ -1841,14 +1841,14 @@ public partial class MainWindow : Window
                 var parts = new List<string>();
                 foreach (var type in types)
                 {
-                    var r = await Task.Run(() => _vm.Workspace.Decompiler.Decompile(assembly, type.Token, DecompilerLanguage.CSharp));
+                    var r = await Task.Run(() => _vm.Workspace.Decompiler.Decompile(assembly, type.Token, DecompilerLanguage.CSharp, type.Module));
                     parts.Add(r.Text);
                 }
                 text = string.Join("\n\n", parts);
             }
             else if (token != 0)
             {
-                var r = await Task.Run(() => _vm.Workspace.Decompiler.Decompile(assembly, token, DecompilerLanguage.CSharp));
+                var r = await Task.Run(() => _vm.Workspace.Decompiler.Decompile(assembly, token, DecompilerLanguage.CSharp, node.Module));
                 text = r.Text;
             }
             else

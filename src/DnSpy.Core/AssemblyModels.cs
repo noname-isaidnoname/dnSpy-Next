@@ -37,7 +37,7 @@ public sealed class LoadedAssembly : IDisposable
     private readonly List<ModuleDefMD> _modules = new();
     private readonly Dictionary<ModuleDef, string> _modulePaths = new();
     private List<byte[]>? _moduleImages;
-    private readonly Dictionary<int, AssemblyTreeNode> _nodeByToken = new();
+    private readonly Dictionary<(int ModuleIndex, int Token), AssemblyTreeNode> _nodeByToken = new();
     private List<TypeDef>? _allTypeDefs;
     private Dictionary<string, TypeDef>? _typeDefsByFullName;
     private Dictionary<string, List<TypeDef>>? _typeDefsBySimpleName;
@@ -149,13 +149,26 @@ public sealed class LoadedAssembly : IDisposable
     {
         if (moduleBytes is null || moduleBytes.Length == 0)
             throw new ArgumentException("Edited module bytes are required.", nameof(moduleBytes));
+        ReplaceEditedModule(_modules[0], moduleBytes);
+    }
+
+    /// <summary>Replaces one module of the assembly (manifest or extra netmodule), preserving all others.</summary>
+    public void ReplaceEditedModule(ModuleDef module, byte[] moduleBytes)
+    {
+        if (module is null)
+            throw new ArgumentNullException(nameof(module));
+        if (moduleBytes is null || moduleBytes.Length == 0)
+            throw new ArgumentException("Edited module bytes are required.", nameof(moduleBytes));
+        var index = _modules.FindIndex(m => ReferenceEquals(m, module));
+        if (index < 0)
+            throw new InvalidOperationException("The module is not part of this loaded assembly.");
         if (_modules.Count == 1)
         {
             ReplaceModules(new[] { moduleBytes }, new[] { Path });
             return;
         }
         var images = GetCurrentModuleImages().Select(b => b.ToArray()).ToList();
-        images[0] = moduleBytes.ToArray();
+        images[index] = moduleBytes.ToArray();
         var paths = _modules.Select(GetModulePath).ToArray();
         ReplaceModules(images, paths);
     }
@@ -259,7 +272,7 @@ public sealed class LoadedAssembly : IDisposable
 
     private byte[] GetCurrentModuleBytes(int index)
     {
-        if (_moduleImages is not null && index >= 0 && index < _moduleImages.Count)
+        if (_moduleImages is not null && index >= 0 && index < _moduleImages.Count && _moduleImages[index] is { Length: > 0 })
             return _moduleImages[index];
         if (index == 0 && File.Exists(Path))
         {
@@ -288,23 +301,89 @@ public sealed class LoadedAssembly : IDisposable
     {
         if (!HasInMemoryEdits)
             return null;
-        if (_moduleImages is not null && _moduleImages.Count > 0 && _moduleImages[0] is not null)
+        if (_moduleImages is not null && _moduleImages.Count > 0 && _moduleImages[0] is not null && _moduleImages[0].Length > 0)
             return _moduleImages[0];
-        using var stream = new MemoryStream();
-        var options = new ModuleWriterOptions(Module)
-        {
-            Logger = DummyLogger.ThrowModuleWriterExceptionOnErrorInstance,
-        };
-        options.MetadataOptions.Flags |= MetadataFlags.PreserveAll;
-        Module.Write(stream, options);
-        var bytes = stream.ToArray();
+        return SerializeAndCacheModule(0);
+    }
+
+    /// <summary>
+    /// Returns the serialized in-memory snapshot for a specific module of this assembly, or null
+    /// when that module has not been edited (consumers should read its on-disk file path instead).
+    /// </summary>
+    public byte[]? GetInMemoryModuleBytes(ModuleDef? module)
+    {
+        if (module is null)
+            return GetInMemoryModuleBytes();
+        var index = _modules.FindIndex(m => ReferenceEquals(m, module));
+        if (index < 0)
+            return null;
+        if (index == 0)
+            return GetInMemoryModuleBytes();
+        if (_moduleImages is not null && index < _moduleImages.Count && index < _modules.Count &&
+            _moduleImages[index] is { Length: > 0 } cached)
+            return cached;
+        if (!HasInMemoryEdits)
+            return null;
+        return SerializeAndCacheModule(index);
+    }
+
+    private byte[] SerializeAndCacheModule(int index)
+    {
+        var module = _modules[index];
+        var bytes = ModuleUtils.SerializeModule(module, preserveAll: true, keepOldMaxStack: false,
+            moduleKindOverride: index == 0 ? null : ModuleKind.NetModule);
         if (_moduleImages is null)
             _moduleImages = new List<byte[]>();
         while (_moduleImages.Count < _modules.Count)
             _moduleImages.Add(Array.Empty<byte>());
-        _moduleImages[0] = bytes;
+        _moduleImages[index] = bytes;
         return bytes;
     }
+
+    /// <summary>Finds the loaded module that owns <paramref name="token"/>, optionally matching a predicate.</summary>
+    public ModuleDef? FindModuleForToken(int token, Func<IMDTokenProvider, bool>? predicate = null, ModuleDef? preferredModule = null)
+    {
+        if (token == 0)
+            return null;
+        if (preferredModule is not null && GetModuleIndex(preferredModule) >= 0)
+        {
+            var preferredResolved = ResolveToken(preferredModule, token);
+            if (preferredResolved is not null && (predicate is null || predicate(preferredResolved)))
+                return preferredModule;
+        }
+        var matches = new List<ModuleDef>();
+        foreach (var module in _modules)
+        {
+            var resolved = ResolveToken(module, token);
+            if (resolved is null)
+                continue;
+            if (predicate is not null && !predicate(resolved))
+                continue;
+            matches.Add(module);
+        }
+        if (matches.Count == 0)
+            return null;
+        if (matches.Count == 1)
+            return matches[0];
+        // Ambiguous tokens across modules: prefer the manifest/first module (legacy behavior).
+        return matches[0];
+    }
+
+    /// <summary>Returns the module that owns an explorer node or metadata object.</summary>
+    public ModuleDef? GetModuleForNode(AssemblyTreeNode? node) =>
+        node?.Module ?? GetOwningModuleFromNodeMetadata(node?.MetadataObject);
+
+    /// <summary>Module index in <see cref="Modules"/> or -1.</summary>
+    public int GetModuleIndex(ModuleDef? module) => module is null ? -1 : _modules.FindIndex(m => ReferenceEquals(m, module));
+
+    /// <summary>Returns the owning module for a target metadata object (type/member/resource).</summary>
+    public static ModuleDef? GetOwningModuleFromNodeMetadata(object? metadataObject) => metadataObject switch
+    {
+        ModuleDef module => module,
+        TypeDef type => type.Module,
+        IMemberDef member => member.Module,
+        _ => null,
+    };
 
     /// <summary>Simple assembly/module name, e.g. <c>System.Linq</c>.</summary>
     public string Name => Assembly?.Name?.String ?? Module.Name?.String ?? FileName;
@@ -541,7 +620,7 @@ public sealed class LoadedAssembly : IDisposable
         var type = FindTypeDefByFullName(fullName);
         if (type is not null)
         {
-            var byToken = FindNodeByToken(unchecked((int)type.MDToken.Raw));
+            var byToken = FindNodeByToken(unchecked((int)type.MDToken.Raw), type.Module);
             if (byToken is not null)
                 return byToken;
         }
@@ -553,22 +632,30 @@ public sealed class LoadedAssembly : IDisposable
     }
 
     /// <summary>Finds a visible explorer node by metadata token without materializing the whole tree.</summary>
-    public AssemblyTreeNode? FindNodeByToken(int token)
+    public AssemblyTreeNode? FindNodeByToken(int token) => FindNodeByToken(token, null);
+
+    /// <summary>Finds a visible explorer node by metadata token in a specific owning module.</summary>
+    public AssemblyTreeNode? FindNodeByToken(int token, ModuleDef? module)
     {
         if (token == 0)
             return null;
-        if (_nodeByToken.TryGetValue(token, out var cached))
+        var owning = FindModuleForToken(token, preferredModule: module);
+        var key = (GetModuleIndex(owning), token);
+        if (_nodeByToken.TryGetValue(key, out var cached))
             return cached;
-        var found = AssemblyTreeBuilder.FindNodeByToken(Tree, this, token);
+        var found = AssemblyTreeBuilder.FindNodeByToken(Tree, this, token, owning);
         if (found is not null)
-            _nodeByToken[token] = found;
+            _nodeByToken[key] = found;
         return found;
     }
 
-    /// <summary>Finds a node for any token, including compiler-generated nodes hidden by the C# tree filter.</summary>
-    public AssemblyTreeNode? FindNodeByTokenIncludingHidden(int token)
+    /// <summary>Finds a node for any token, including compiler-generated nodes hidden in the C# tree filter.</summary>
+    public AssemblyTreeNode? FindNodeByTokenIncludingHidden(int token) => FindNodeByTokenIncludingHidden(token, null);
+
+    /// <summary>Finds a node for a token in a specific owning module, including hidden compiler-generated nodes.</summary>
+    public AssemblyTreeNode? FindNodeByTokenIncludingHidden(int token, ModuleDef? module)
     {
-        var visible = FindNodeByToken(token);
+        var visible = FindNodeByToken(token, module);
         if (visible is not null)
             return visible;
         if (_lookupTree is null)
@@ -578,7 +665,8 @@ public sealed class LoadedAssembly : IDisposable
             options.IsIL = true;
             _lookupTree = AssemblyTreeBuilder.Build(this, options);
         }
-        return AssemblyTreeBuilder.FindNodeByToken(_lookupTree, this, token);
+        var owning = FindModuleForToken(token, preferredModule: module);
+        return AssemblyTreeBuilder.FindNodeByToken(_lookupTree, this, token, owning);
     }
 
     public static string NormalizeTypeName(string? name) => (name ?? "").Replace('+', '/').Trim();

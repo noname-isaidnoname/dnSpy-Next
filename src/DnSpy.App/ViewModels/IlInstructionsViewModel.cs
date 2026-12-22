@@ -896,9 +896,6 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	private string _maxStackError = "";
 	private string _headerSizeText = "";
 	private string _localVarSigTokText = "";
-	private string _headerRvaText = "";
-	private string _rvaText = "";
-	private string _fileOffsetText = "";
 	private string _nativeRvaText = "";
 	private string _headerFieldError = "";
 	private string _lastCopiedText = "";
@@ -983,10 +980,13 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		_ => "None",
 	};
 	public string CodeTypeText => _body.CodeTypeText;
-	public string HeaderRvaText { get => _headerRvaText; set => SetHexUInt32Field(value, v => _body.HeaderRva = v, ref _headerRvaText, nameof(HeaderRvaText)); }
+	/// <summary>Computed from the loaded image; read-only. Header size/body edits are applied by the writer.</summary>
+	public string HeaderRvaText => $"0x{_body.HeaderRva:X8}";
 	public string HeaderFileOffsetText => $"0x{_body.HeaderFileOffset:X}";
-	public string RvaText { get => _rvaText; set => SetHexUInt32Field(value, v => _body.Rva = v, ref _rvaText, nameof(RvaText)); }
-	public string FileOffsetText { get => _fileOffsetText; set => SetHexUInt64Field(value, v => _body.FileOffset = v, ref _fileOffsetText, nameof(FileOffsetText)); }
+	/// <summary>Computed body RVA; read-only.</summary>
+	public string RvaText => $"0x{_body.Rva:X8}";
+	/// <summary>Computed body file offset; read-only.</summary>
+	public string FileOffsetText => $"0x{_body.FileOffset:X}";
 	public string LocalVarSigTokText { get => _localVarSigTokText; set => SetHexUInt32Field(value, v => _body.LocalVarSigTok = v, ref _localVarSigTokText, nameof(LocalVarSigTokText)); }
 	public string HeaderSizeText
 	{
@@ -1027,23 +1027,6 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		RecomputeValidation();
 	}
 
-	private void SetHexUInt64Field(string? value, Action<ulong> apply, ref string field, string propertyName)
-	{
-		var text = value ?? "";
-		if (field == text) return;
-		field = text;
-		OnPropertyChanged(propertyName);
-		if (TryParseHexUInt64(text, out var v))
-		{
-			_headerFieldError = "";
-			RecordUndo();
-			apply(v);
-		}
-		else
-			_headerFieldError = "Value must be a hexadecimal (0x...) or decimal unsigned 64-bit integer.";
-		RecomputeValidation();
-	}
-
 	private static bool TryParseHexUInt32(string? text, out uint value)
 	{
 		var t = (text ?? "").Trim();
@@ -1052,21 +1035,10 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		return uint.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
 	}
 
-	private static bool TryParseHexUInt64(string? text, out ulong value)
-	{
-		var t = (text ?? "").Trim();
-		if (t.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
-			return ulong.TryParse(t[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value);
-		return ulong.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
-	}
-
 	private void SyncHeaderFieldsFromModel()
 	{
 		_headerSizeText = _body.HeaderSize.ToString(CultureInfo.InvariantCulture);
 		_localVarSigTokText = $"0x{_body.LocalVarSigTok:X8}";
-		_headerRvaText = $"0x{_body.HeaderRva:X8}";
-		_rvaText = $"0x{_body.Rva:X8}";
-		_fileOffsetText = $"0x{_body.FileOffset:X}";
 		_nativeRvaText = $"0x{_body.NativeRva:X8}";
 		_headerFieldError = "";
 	}

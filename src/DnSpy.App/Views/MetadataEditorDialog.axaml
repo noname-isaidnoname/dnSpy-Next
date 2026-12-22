@@ -606,10 +606,80 @@
                                                     <CheckBox Content="HasDefault" IsChecked="{Binding HasDefault, Mode=TwoWay}" />
                                                     <TextBox Width="180" Text="{Binding DefaultValue, Mode=TwoWay}" IsEnabled="{Binding HasDefault}" PlaceholderText="Default value" />
                                                 </StackPanel>
-                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <StackPanel Spacing="5">
                                                     <CheckBox Content="HasFieldMarshal" IsChecked="{Binding HasFieldMarshal, Mode=TwoWay}" />
-                                                    <TextBlock Text="Marshal native type" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                                    <TextBox Width="160" Text="{Binding MarshalNativeTypeText, Mode=TwoWay}" IsEnabled="{Binding HasFieldMarshal}" PlaceholderText="Boolean, LPStr, …" />
+                                                    <Border IsVisible="{Binding HasFieldMarshal}" IsEnabled="{Binding HasFieldMarshal}"
+                                                            Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
+                                                            BorderThickness="1" CornerRadius="3" Padding="6,4">
+                                                        <StackPanel Spacing="5">
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                                <TextBlock Grid.Column="0" Text="Marshal native type" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Marshal.MarshalNativeTypeItems}" SelectedIndex="{Binding Marshal.MarshalNativeTypeIndex, Mode=TwoWay}" />
+                                                            </Grid>
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Marshal.MarshalIsRaw}">
+                                                                <TextBlock Grid.Column="0" Text="Raw data (hex)" VerticalAlignment="Center" FontSize="11" />
+                                                                <TextBox Grid.Column="1" Text="{Binding Marshal.MarshalRawDataHex, Mode=TwoWay}" />
+                                                            </Grid>
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Marshal.MarshalIsFixedSysString}">
+                                                                <TextBlock Grid.Column="0" Text="Size" VerticalAlignment="Center" FontSize="11" />
+                                                                <TextBox Grid.Column="1" Text="{Binding Marshal.MarshalSizeText, Mode=TwoWay}" PlaceholderText="Optional size" />
+                                                            </Grid>
+                                                            <StackPanel Spacing="4" IsVisible="{Binding Marshal.MarshalIsSafeArray}">
+                                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="Variant type" VerticalAlignment="Center" FontSize="11" />
+                                                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Marshal.MarshalVariantTypeItems}" SelectedIndex="{Binding Marshal.MarshalVariantTypeIndex, Mode=TwoWay}" />
+                                                                </Grid>
+                                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="User-defined subtype" VerticalAlignment="Center" FontSize="11" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Marshal.MarshalUserDefinedSubTypeText, Mode=TwoWay}" PlaceholderText="Optional type" />
+                                                                </Grid>
+                                                            </StackPanel>
+                                                            <StackPanel Spacing="4" IsVisible="{Binding Marshal.MarshalIsFixedArray}">
+                                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="Size" VerticalAlignment="Center" FontSize="11" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Marshal.MarshalSizeText, Mode=TwoWay}" PlaceholderText="Optional size" />
+                                                                </Grid>
+                                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="Element type" VerticalAlignment="Center" FontSize="11" />
+                                                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Marshal.MarshalElementTypeItems}" SelectedIndex="{Binding Marshal.MarshalElementTypeIndex, Mode=TwoWay}" />
+                                                                </Grid>
+                                                            </StackPanel>
+                                                            <StackPanel Spacing="4" IsVisible="{Binding Marshal.MarshalIsArray}">
+                                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="Element type" VerticalAlignment="Center" FontSize="11" />
+                                                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Marshal.MarshalElementTypeItems}" SelectedIndex="{Binding Marshal.MarshalElementTypeIndex, Mode=TwoWay}" />
+                                                                </Grid>
+                                                                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="Param number" VerticalAlignment="Center" FontSize="11" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Marshal.MarshalParamNumberText, Mode=TwoWay}" />
+                                                                    <TextBlock Grid.Column="2" Text="Num elements" VerticalAlignment="Center" FontSize="11" />
+                                                                    <TextBox Grid.Column="3" Text="{Binding Marshal.MarshalNumElementsText, Mode=TwoWay}" />
+                                                                </Grid>
+                                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="Flags" VerticalAlignment="Center" FontSize="11" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Marshal.MarshalFlagsText, Mode=TwoWay}" />
+                                                                </Grid>
+                                                            </StackPanel>
+                                                            <StackPanel Spacing="4" IsVisible="{Binding Marshal.MarshalIsCustom}">
+                                                                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="GUID" VerticalAlignment="Center" FontSize="11" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Marshal.MarshalGuidText, Mode=TwoWay}" />
+                                                                    <TextBlock Grid.Column="2" Text="Native type name" VerticalAlignment="Center" FontSize="11" />
+                                                                    <TextBox Grid.Column="3" Text="{Binding Marshal.MarshalNativeTypeNameText, Mode=TwoWay}" />
+                                                                </Grid>
+                                                                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="Custom marshaler" VerticalAlignment="Center" FontSize="11" />
+                                                                    <TextBox Grid.Column="1" Text="{Binding Marshal.MarshalCustomMarshalerTypeText, Mode=TwoWay}" />
+                                                                    <TextBlock Grid.Column="2" Text="Cookie" VerticalAlignment="Center" FontSize="11" />
+                                                                    <TextBox Grid.Column="3" Text="{Binding Marshal.MarshalCookieText, Mode=TwoWay}" />
+                                                                </Grid>
+                                                            </StackPanel>
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding Marshal.MarshalIsInterface}">
+                                                                <TextBlock Grid.Column="0" Text="IID param index" VerticalAlignment="Center" FontSize="11" />
+                                                                <TextBox Grid.Column="1" Text="{Binding Marshal.MarshalIidParamIndexText, Mode=TwoWay}" />
+                                                            </Grid>
+                                                        </StackPanel>
+                                                    </Border>
                                                 </StackPanel>
                                                 <StackPanel Spacing="3">
                                                     <TextBlock Text="Parameter custom attributes" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />

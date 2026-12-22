@@ -399,7 +399,7 @@ public sealed class IlInstructionsDialogTests
 	public void Dialog_TokenInputLocalGlobal_ActionsValidate()
 	{
 		using var s = new Session();
-		var method = s.Method("TaskBoardExtensions", "Describe");
+		var method = s.Method("TaskBoardExtensions", "GroupByPriority");
 		var token = (int)method.MDToken.Raw;
 		var dialog = new IlInstructionsDialog(s.Assembly, token);
 		try
@@ -505,4 +505,64 @@ public sealed class IlInstructionsDialogTests
 			Dispatcher.UIThread.RunJobs();
 		}
 	}
+	[AvaloniaFact]
+	public async Task Dialog_ComputedHeaderFieldsAreReadOnly_WhileEditableFieldsApply()
+	{
+		using var s = new Session();
+		var method = s.Method("TaskBoardExtensions", "Describe");
+		var token = (int)method.MDToken.Raw;
+		var dialog = new IlInstructionsDialog(s.Assembly, token);
+		try
+		{
+			dialog.Show();
+			ForceRender(dialog);
+			var vm = dialog.ViewModel;
+			var model = vm.Model;
+			Assert.Equal($"0x{model.HeaderRva:X8}", vm.HeaderRvaText);
+			Assert.Equal($"0x{model.Rva:X8}", vm.RvaText);
+			Assert.Equal($"0x{model.FileOffset:X}", vm.FileOffsetText);
+			Assert.Equal($"0x{model.HeaderFileOffset:X}", vm.HeaderFileOffsetText);
+			Assert.False(typeof(IlInstructionsViewModel).GetProperty(nameof(vm.HeaderRvaText))!.CanWrite);
+			Assert.False(typeof(IlInstructionsViewModel).GetProperty(nameof(vm.RvaText))!.CanWrite);
+			Assert.False(typeof(IlInstructionsViewModel).GetProperty(nameof(vm.FileOffsetText))!.CanWrite);
+			Assert.True(typeof(IlInstructionsViewModel).GetProperty(nameof(vm.HeaderSizeText))!.CanWrite);
+			Assert.True(typeof(IlInstructionsViewModel).GetProperty(nameof(vm.LocalVarSigTokText))!.CanWrite);
+			Assert.True(typeof(IlInstructionsViewModel).GetProperty(nameof(vm.NativeRvaText))!.CanWrite);
+
+			// The computed fields are rendered as read-only labels with explicit labels.
+			var texts = dialog.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToList();
+			Assert.Contains("Header RVA (computed, read-only)", texts);
+			Assert.Contains("Header Offset (computed, read-only)", texts);
+			Assert.Contains("RVA (computed, read-only)", texts);
+			Assert.Contains("File Offset (computed, read-only)", texts);
+
+			// HeaderSize and LocalVarSigTok remain editable and are applied to the body.
+			vm.HeaderSizeText = "12";
+			vm.LocalVarSigTokText = "0x11000007";
+			Assert.Equal(0x11000007u, vm.Model.LocalVarSigTok);
+			Assert.False(vm.HasErrors, vm.ErrorsSummary);
+			Assert.True(await dialog.ApplyAsync(), vm.ApplyError);
+			var reloaded = s.Method("TaskBoardExtensions", "GroupByPriority");
+			var body = Assert.IsType<CilBody>(reloaded.Body);
+			Assert.Equal((byte)12, body.HeaderSize);
+
+			// Native RVA remains editable and is applied when switching to a native body.
+			var vm2 = new IlInstructionsViewModel(s.Assembly, (int)reloaded.MDToken.Raw);
+			vm2.BodyKindIndex = (int)IlBodyKind.Native;
+			vm2.NativeRvaText = "0x12340";
+			Assert.False(vm2.HasErrors, vm2.ErrorsSummary);
+			var result = vm2.Apply();
+			Assert.True(result.Success, result.Error);
+			var nativeMethod = s.Method("TaskBoardExtensions", "GroupByPriority");
+			Assert.NotNull(nativeMethod.NativeBody);
+			Assert.Equal((uint)0x12340, (uint)nativeMethod.NativeBody!.RVA);
+		}
+		finally
+		{
+			if (dialog.IsVisible)
+				dialog.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+	}
+
 }

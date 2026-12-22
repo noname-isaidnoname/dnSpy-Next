@@ -268,16 +268,25 @@ public partial class MetadataEditorDialog : Window
 			return module.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, normalized, StringComparison.Ordinal))
 				?? module.GetTypes().FirstOrDefault(t => string.Equals(t.Name?.String, normalized, StringComparison.Ordinal));
 		}
-		var found = Find(_assembly.Module);
+		var found = Find(ViewModel?.ActiveModule ?? _assembly.Module);
 		if (found is not null)
 			return found;
+		foreach (var loadedModule in _assembly.Modules)
+		{
+			found = Find(loadedModule);
+			if (found is not null)
+				return found;
+		}
 		if (_main is not null)
 		{
 			foreach (var asm in _main.Workspace.Assemblies)
 			{
-				found = Find(asm.Module);
-				if (found is not null)
-					return found;
+				foreach (var loadedModule in asm.Modules)
+				{
+					found = Find(loadedModule);
+					if (found is not null)
+						return found;
+				}
 			}
 		}
 		return null;
@@ -304,7 +313,7 @@ public partial class MetadataEditorDialog : Window
 		var assembly = _assembly;
 		if (assembly is null)
 			return null;
-		var module = assembly.Module;
+		var module = ViewModel?.ActiveModule ?? assembly.Module;
 		var current = (row.ConstructorType ?? "").Trim();
 		if (_main is not null)
 		{
@@ -332,11 +341,25 @@ public partial class MetadataEditorDialog : Window
 		try
 		{
 			attrType = module.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal));
+			if (attrType is null && _assembly is not null)
+			{
+				foreach (var loadedModule in _assembly.Modules)
+				{
+					attrType = loadedModule.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal));
+					if (attrType is not null)
+						break;
+				}
+			}
 			if (attrType is null && _main is not null)
 			{
 				foreach (var asm in _main.Workspace.Assemblies)
 				{
-					attrType = asm.Module.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal));
+					foreach (var loadedModule in asm.Modules)
+					{
+						attrType = loadedModule.GetTypes().FirstOrDefault(t => string.Equals(t.FullName, typeName, StringComparison.Ordinal));
+						if (attrType is not null)
+							break;
+					}
 					if (attrType is not null)
 						break;
 				}

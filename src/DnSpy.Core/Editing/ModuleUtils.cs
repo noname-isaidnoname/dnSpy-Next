@@ -166,6 +166,36 @@ public static class ModuleUtils
 	/// Serializes a module to PE bytes. Non-manifest modules of a multi-module assembly are
 	/// temporarily detached from the assembly so dnlib emits a real netmodule (no Assembly row).
 	/// </summary>
+	/// <summary>
+	/// Adds File table rows for sibling netmodules to a manifest module writer. dnlib has no
+	/// public API for File rows that aren't linked resources; this invokes its protected
+	/// Metadata.AddFile during the writer event before metadata tables are finalized.
+	/// </summary>
+	internal static void AddManifestFileRows(ModuleWriterOptionsBase options, IReadOnlyList<FileDef> files)
+	{
+		ArgumentNullException.ThrowIfNull(options);
+		if (files is null || files.Count == 0)
+			return;
+		options.WriterEvent += (_, e) =>
+		{
+			if (e.Event != ModuleWriterEvent.MDMemberDefsInitialized)
+				return;
+			var addFile = typeof(dnlib.DotNet.Writer.Metadata).GetMethod("AddFile", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)
+				?? throw new InvalidOperationException("dnlib Metadata.AddFile was not found.");
+			foreach (var file in files)
+			{
+				try
+				{
+					addFile.Invoke(e.Writer.Metadata, new object[] { file });
+				}
+				catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException is not null)
+				{
+					throw ex.InnerException;
+				}
+			}
+		};
+	}
+
 	public static byte[] SerializeModule(ModuleDef module, bool preserveAll = true, bool keepOldMaxStack = false, ModuleKind? moduleKindOverride = null, Action<ModuleWriterOptions>? configure = null)
 	{
 		ArgumentNullException.ThrowIfNull(module);
@@ -195,6 +225,7 @@ public static class ModuleUtils
 			if (moduleKindOverride is { } kind)
 				options.ModuleKind = kind;
 			configure?.Invoke(options);
+			MetadataEditor.EnsureGenericParamKindConstraints(module);
 			module.Write(stream, options);
 			if (stream.Length == 0)
 				throw new InvalidOperationException("Module serialized to zero bytes.");

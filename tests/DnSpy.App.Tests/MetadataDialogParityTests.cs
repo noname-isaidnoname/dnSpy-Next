@@ -987,4 +987,59 @@ public sealed class MetadataDialogParityTests
 		CapturePng(pickerDialog, "metadata-parity-type-picker");
 		pickerDialog.Close();
 	}
+	[AvaloniaFact]
+	public async Task MethodParameter_FullMarshalEditor_AppliesRawBlobDescriptor()
+	{
+		using var s = new Session();
+		var assembly = await s.LoadSampleAsync();
+		s.SelectType("DnSpy.SampleLibrary.TaskBoard");
+		var dialog = s.OpenDialog(() => s.Vm.CreateMethodCommand.Execute(null));
+		var vm = dialog.ViewModel;
+		vm.Name = "ParityParamMarshal";
+		vm.MethodStatic = true;
+		vm.ReturnTypeText = "void";
+		var row = new ParameterRowViewModel { Name = "p", Type = "int", HasFieldMarshal = true };
+		row.Marshal.MarshalNativeTypeIndex = row.Marshal.MarshalNativeTypeItems.ToList().IndexOf("FixedArray");
+		row.Marshal.MarshalSizeText = "4";
+		row.Marshal.MarshalElementTypeIndex = row.Marshal.MarshalElementTypeItems.ToList().IndexOf("I4");
+		Assert.Equal("FixedArray", row.Marshal.MarshalSelectedNativeType);
+		Assert.Equal("FixedArray", row.MarshalNativeTypeText);
+		row.CustomAttributes.Add(new CustomAttributeRowViewModel { ConstructorType = "System.ObsoleteAttribute" });
+		vm.Parameters.Add(row);
+		Assert.False(vm.HasError, vm.ErrorMessage);
+		Assert.True(await dialog.SaveAsync(), vm.ErrorMessage);
+		await WaitForDialogClose(s, dialog);
+		var board = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+		var createdNode = board.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "ParityParamMarshal");
+		var method = Assert.IsAssignableFrom<MethodDef>(createdNode.MetadataObject);
+		var param = method.ParamDefs.First(d => d.Sequence == 1);
+		Assert.True(param.HasFieldMarshal);
+		var fixedArray = Assert.IsType<FixedArrayMarshalType>(param.MarshalType);
+		Assert.Equal(4, fixedArray.Size);
+		Assert.Equal(NativeType.I4, fixedArray.ElementType);
+		Assert.Single(param.CustomAttributes);
+	}
+
+	[AvaloniaFact]
+	public async Task MetadataEditorViewModel_TargetsAdditionalNetModule()
+	{
+		using var s = new Session();
+		var assembly = await s.LoadSampleAsync();
+		var editor = new MetadataEditor();
+		var add = editor.AddNewNetModuleToAssembly(assembly, "UiExtra.netmodule", Guid.NewGuid());
+		Assert.True(add.Success, add.Error);
+		var extra = assembly.Modules[1];
+		var created = editor.CreateType(assembly, extra, new TypeDefOptions { Namespace = "UiExtra", Name = "Target", BaseType = "System.Object" });
+		Assert.True(created.Success, created.Error);
+		var vm = MetadataEditorViewModel.ForEditType(assembly, created.Token!.Value, extra);
+		Assert.Equal("UiExtra", vm.Namespace);
+		Assert.Equal("Target", vm.Name);
+		vm.Name = "Renamed";
+		Assert.False(vm.HasError, vm.ErrorMessage);
+		var result = vm.Apply(editor);
+		Assert.True(result.Success, result.Error);
+		Assert.Contains(assembly.Modules[1].GetTypes(), t => t.FullName == "UiExtra.Renamed");
+		Assert.DoesNotContain(assembly.Modules[0].GetTypes(), t => t.FullName == "UiExtra.Renamed");
+	}
+
 }

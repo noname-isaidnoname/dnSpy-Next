@@ -84,7 +84,57 @@ public sealed class AssemblyWorkspace : IDisposable
                 throw new InvalidDataException($"Could not load '{fullPath}' as a .NET module: {ex.Message}", ex);
             }
 
-            var assembly = new LoadedAssembly(fullPath, module, _resolver, searchDirectories);
+            var loadedModules = new List<ModuleDefMD> { module };
+            var loadedPaths = new List<string?> { fullPath };
+            // Multi-module assemblies list sibling netmodules in the manifest File table.
+            try
+            {
+                if (module is ModuleDefMD md && md.Metadata?.TablesStream is { } tables)
+                {
+                    var manifestAssembly = module.Assembly;
+                    var manifestDirectory = Path.GetDirectoryName(fullPath) ?? ".";
+                    for (uint rid = 1; rid <= tables.FileTable.Rows; rid++)
+                    {
+                        FileDef? fileDef = null;
+                        try { fileDef = md.ResolveFile(rid); }
+                        catch { fileDef = null; }
+                        var fileName = fileDef?.Name?.String;
+                        if (string.IsNullOrWhiteSpace(fileName))
+                            continue;
+                        if (fileDef is not null && fileDef.ContainsNoMetadata)
+                            continue;
+                        var normalized = fileName!.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+                        var extraPath = Path.IsPathRooted(normalized) ? normalized : Path.Combine(manifestDirectory, normalized);
+                        if (!File.Exists(extraPath))
+                            continue;
+                        if (string.Equals(Path.GetFullPath(extraPath), fullPath, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        try
+                        {
+                            var extra = ModuleDefMD.Load(extraPath, creationOptions);
+                            if (extra.Assembly is not null || extra.Kind != ModuleKind.NetModule)
+                            {
+                                extra.Dispose();
+                                continue;
+                            }
+                            if (manifestAssembly is not null && !manifestAssembly.Modules.Contains(extra))
+                                manifestAssembly.Modules.Add(extra);
+                            loadedModules.Add(extra);
+                            loadedPaths.Add(Path.GetFullPath(extraPath));
+                        }
+                        catch
+                        {
+                            // Ignore File table entries that are not loadable .NET modules (for
+                            // example native data files referenced by linked resources).
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Best-effort File table autoload; the manifest module is still usable.
+            }
+            var assembly = new LoadedAssembly(fullPath, loadedModules, loadedPaths, _resolver, searchDirectories);
             _assemblies.Add(assembly);
             _byPath[fullPath] = assembly;
             SearchDirectories = searchDirectories;

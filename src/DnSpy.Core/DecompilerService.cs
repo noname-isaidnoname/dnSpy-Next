@@ -182,15 +182,22 @@ public sealed class DecompilerService
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> DecompileLocks = new(StringComparer.Ordinal);
     private static PropertyInfo[]? _preferenceProperties;
 
-    public DecompileResult Decompile(LoadedAssembly assembly, int token, DecompilerLanguage language, CancellationToken cancellationToken = default)
+    public DecompileResult Decompile(LoadedAssembly assembly, int token, DecompilerLanguage language, CancellationToken cancellationToken = default) =>
+        Decompile(assembly, token, language, null, cancellationToken);
+
+    /// <summary>Decompiles a token from a specific module of a (possibly multi-module) assembly.</summary>
+    public DecompileResult Decompile(LoadedAssembly assembly, int token, DecompilerLanguage language, ModuleDef? module, CancellationToken cancellationToken = default)
     {
         var sw = Stopwatch.StartNew();
+        var owningModule = module is not null && assembly.GetModuleIndex(module) >= 0
+            ? module
+            : assembly.FindModuleForToken(token, preferredModule: module) ?? assembly.Module;
         try
         {
             string? cacheKey = null;
             if (!string.IsNullOrWhiteSpace(assembly.Path))
             {
-                cacheKey = TryBuildCacheKey(assembly, token, language);
+                cacheKey = TryBuildCacheKey(assembly, owningModule, token, language);
                 if (cacheKey is not null && DecompileCache.TryGetValue(cacheKey, out var cached))
                     return cached with { Elapsed = sw.Elapsed };
             }
@@ -207,9 +214,9 @@ public sealed class DecompilerService
                 }
                 var decompiled = language switch
                 {
-                    DecompilerLanguage.CSharp => DecompileCSharpToken(assembly, token, cancellationToken),
-                    DecompilerLanguage.VisualBasic => DecompileVisualBasicToken(assembly, token, cancellationToken),
-                    _ => DecompileILToken(assembly, token, cancellationToken),
+                    DecompilerLanguage.CSharp => DecompileCSharpToken(assembly, owningModule, token, cancellationToken),
+                    DecompilerLanguage.VisualBasic => DecompileVisualBasicToken(assembly, owningModule, token, cancellationToken),
+                    _ => DecompileILToken(assembly, owningModule, token, cancellationToken),
                 };
                 var result = new DecompileResult(decompiled.Text, decompiled.Error, language, sw.Elapsed, decompiled.TokenLines);
                 if (cacheKey is not null)
@@ -233,32 +240,34 @@ public sealed class DecompilerService
         catch (Exception ex)
         {
             var comment = language == DecompilerLanguage.VisualBasic ? "'" : "//";
-            var error = $"{comment} Failed to decompile 0x{token:X8} ({language}): {ex.Message}";
+            var error = $"{comment} Failed to decompile 0x{token:X8} ({language}) in {owningModule.Name}: {ex.Message}";
             return new DecompileResult(error, ex.Message, language, sw.Elapsed);
         }
     }
 
-    private string? TryBuildCacheKey(LoadedAssembly assembly, int token, DecompilerLanguage language) =>
-        TryBuildCacheKey(assembly, language, token.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    private string? TryBuildCacheKey(LoadedAssembly assembly, ModuleDef module, int token, DecompilerLanguage language) =>
+        TryBuildCacheKey(assembly, module, language, token.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
-    private string? TryBuildCacheKey(LoadedAssembly assembly, DecompilerLanguage language, string targetKey)
+    private string? TryBuildCacheKey(LoadedAssembly assembly, DecompilerLanguage language, string targetKey) =>
+        TryBuildCacheKey(assembly, assembly.Module, language, targetKey);
+
+    private string? TryBuildCacheKey(LoadedAssembly assembly, ModuleDef module, DecompilerLanguage language, string targetKey)
     {
         try
         {
+            var modulePath = assembly.GetModulePath(module);
+            var bytes = assembly.GetInMemoryModuleBytes(module);
             string prefix;
-            if (assembly.HasInMemoryEdits)
+            if (bytes is not null)
             {
-                var bytes = assembly.GetInMemoryModuleBytes();
-                if (bytes is null)
-                    return null;
-                prefix = $"{assembly.Id}|edited:{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(bytes)}:{bytes.Length}";
+                prefix = $"{assembly.Id}|{module.Name}|edited:{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(bytes)}:{bytes.Length}";
             }
             else
             {
-                var info = new FileInfo(assembly.Path);
+                var info = new FileInfo(modulePath);
                 if (!info.Exists)
                     return null;
-                prefix = $"{assembly.Path}|{info.LastWriteTimeUtc.Ticks}|{info.Length}";
+                prefix = $"{modulePath}|{info.LastWriteTimeUtc.Ticks}|{info.Length}";
             }
             var props = _preferenceProperties ??= typeof(DecompilerPreferences)
                 .GetProperties(BindingFlags.Public | BindingFlags.Instance)
@@ -291,13 +300,18 @@ public sealed class DecompilerService
         }
     }
 
-    public DecompileResult DecompileAssembly(LoadedAssembly assembly, DecompilerLanguage language, CancellationToken cancellationToken = default)
+    public DecompileResult DecompileAssembly(LoadedAssembly assembly, DecompilerLanguage language, CancellationToken cancellationToken = default) =>
+        DecompileAssembly(assembly, null, language, cancellationToken);
+
+    /// <summary>Decompiles one module of a (possibly multi-module) assembly as a single file.</summary>
+    public DecompileResult DecompileAssembly(LoadedAssembly assembly, ModuleDef? module, DecompilerLanguage language, CancellationToken cancellationToken = default)
     {
+        var owningModule = module is not null && assembly.GetModuleIndex(module) >= 0 ? module : assembly.Module;
         var sw = Stopwatch.StartNew();
         string? cacheKey = null;
         if (!assembly.HasInMemoryEdits && !string.IsNullOrWhiteSpace(assembly.Path))
         {
-            cacheKey = TryBuildCacheKey(assembly, language, "assembly");
+            cacheKey = TryBuildCacheKey(assembly, owningModule, language, "assembly");
             if (cacheKey is not null && DecompileCache.TryGetValue(cacheKey, out var cached))
                 return cached with { Elapsed = sw.Elapsed };
         }
@@ -307,19 +321,19 @@ public sealed class DecompilerService
             string? error = null;
             if (language == DecompilerLanguage.CSharp)
             {
-                text = NormalizeLineEndings(RunCSharpDecompile(assembly, decompiler => decompiler.DecompileWholeModuleAsSingleFile()));
+                text = NormalizeLineEndings(RunCSharpDecompile(assembly, owningModule, decompiler => decompiler.DecompileWholeModuleAsSingleFile()));
                 if (Preferences.ShowTokenAndRvaComments)
-                    text = DecompilerTokenComments.InjectCSharp(text, assembly.Module).Text;
+                    text = DecompilerTokenComments.InjectCSharp(text, owningModule).Text;
                 text = NormalizeOutputText(text);
             }
             else if (language == DecompilerLanguage.VisualBasic)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var csharp = NormalizeLineEndings(RunCSharpDecompile(assembly, decompiler => decompiler.DecompileWholeModuleAsSingleFile()));
+                var csharp = NormalizeLineEndings(RunCSharpDecompile(assembly, owningModule, decompiler => decompiler.DecompileWholeModuleAsSingleFile()));
                 if (Preferences.ShowTokenAndRvaComments)
-                    csharp = DecompilerTokenComments.InjectCSharp(csharp, assembly.Module).Text;
+                    csharp = DecompilerTokenComments.InjectCSharp(csharp, owningModule).Text;
                 cancellationToken.ThrowIfCancellationRequested();
-                var conversion = VisualBasicDecompiler.Convert(assembly, csharp, ReferenceAssemblyProvider?.Invoke(), cancellationToken);
+                var conversion = VisualBasicDecompiler.Convert(assembly, csharp, ReferenceAssemblyProvider?.Invoke(), cancellationToken, module: owningModule);
                 if (conversion.Success)
                 {
                     text = NormalizeOutputText(conversion.Text!);
@@ -332,14 +346,14 @@ public sealed class DecompilerService
             }
             else
             {
-                text = DecompileILAssembly(assembly, cancellationToken);
-                using var peFile = CreatePEImage(assembly);
+                text = DecompileILAssembly(assembly, owningModule, cancellationToken);
+                using var peFile = CreatePEImage(assembly, owningModule);
                 var xmlDocs = Preferences.ILShowXmlDocumentation ? CreateILXmlDocLookup(peFile) : null;
                 if (Preferences.ILShowTokenAndRvaComments || xmlDocs is not null)
                 {
                     text = DecompilerTokenComments.InjectIL(
                         text,
-                        assembly.Module,
+                        owningModule,
                         fallbackToken: null,
                         includeTokenComments: Preferences.ILShowTokenAndRvaComments,
                         extraComments: xmlDocs).Text;
@@ -468,28 +482,32 @@ public sealed class DecompilerService
 
     public static string DescribeSettings() => $"{Version} · C# {LanguageVersion.Latest}";
 
-    private CSharpDecompiler CreateCSharpDecompiler(LoadedAssembly assembly, DecompilerSettings settings)
+    private CSharpDecompiler CreateCSharpDecompiler(LoadedAssembly assembly, ModuleDef module, DecompilerSettings settings)
     {
-        var decompiler = new CSharpDecompiler(assembly.Path, CreateAssemblyResolver(assembly), settings);
+        var decompiler = new CSharpDecompiler(assembly.GetModulePath(module), CreateAssemblyResolver(assembly, module), settings);
         ConfigureDecompiler(decompiler, Preferences);
         return decompiler;
     }
 
-    private string RunCSharpDecompile(LoadedAssembly assembly, Func<CSharpDecompiler, ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree> decompile)
+    private string RunCSharpDecompile(LoadedAssembly assembly, Func<CSharpDecompiler, ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree> decompile) =>
+        RunCSharpDecompile(assembly, assembly.Module, decompile);
+
+    private string RunCSharpDecompile(LoadedAssembly assembly, ModuleDef module, Func<CSharpDecompiler, ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree> decompile)
     {
         // When the in-memory dnlib module has edits, decompile a serialized snapshot of it so
         // renames are reflected immediately, without forcing the user to save first.
-        var bytes = assembly.GetInMemoryModuleBytes();
+        var bytes = assembly.GetInMemoryModuleBytes(module);
+        var modulePath = assembly.GetModulePath(module);
         var settings = CreateSettings();
         ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree tree;
         if (bytes is null)
         {
-            tree = decompile(CreateCSharpDecompiler(assembly, settings));
+            tree = decompile(CreateCSharpDecompiler(assembly, module, settings));
         }
         else
         {
-            using var peFile = new PEFile(assembly.Path, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
-            var editedDecompiler = new CSharpDecompiler(peFile, CreateAssemblyResolver(assembly), settings);
+            using var peFile = new PEFile(modulePath, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
+            var editedDecompiler = new CSharpDecompiler(peFile, CreateAssemblyResolver(assembly, module), settings);
             ConfigureDecompiler(editedDecompiler, Preferences);
             tree = decompile(editedDecompiler);
         }
@@ -497,38 +515,40 @@ public sealed class DecompilerService
         return DecompilerAstPostProcessor.Render(tree, Preferences, settings);
     }
 
-    private static PEFile CreatePEImage(LoadedAssembly assembly)
+    private static PEFile CreatePEImage(LoadedAssembly assembly) => CreatePEImage(assembly, assembly.Module);
+
+    private static PEFile CreatePEImage(LoadedAssembly assembly, ModuleDef module)
     {
-        var bytes = assembly.GetInMemoryModuleBytes();
+        var modulePath = assembly.GetModulePath(module);
+        var bytes = assembly.GetInMemoryModuleBytes(module);
         return bytes is null
-            ? new PEFile(assembly.Path)
-            : new PEFile(assembly.Path, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
+            ? new PEFile(modulePath)
+            : new PEFile(modulePath, new MemoryStream(bytes), PEStreamOptions.PrefetchEntireImage);
     }
 
     private sealed record DecompiledTokenText(string Text, IReadOnlyDictionary<int, int>? TokenLines = null, string? Error = null);
 
-    private DecompiledTokenText DecompileCSharpToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
+    private DecompiledTokenText DecompileCSharpToken(LoadedAssembly assembly, ModuleDef module, int token, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var handle = MetadataTokens.EntityHandle(token);
-        var text = NormalizeLineEndings(RunCSharpDecompile(assembly, decompiler => decompiler.Decompile(handle)));
+        var text = NormalizeLineEndings(RunCSharpDecompile(assembly, module, decompiler => decompiler.Decompile(handle)));
         cancellationToken.ThrowIfCancellationRequested();
         IReadOnlyDictionary<int, int>? tokenLines = null;
         if (Preferences.ShowTokenAndRvaComments)
         {
-            IMDTokenProvider? fallback = null;
-            try { fallback = assembly.Module.ResolveToken(token); } catch { }
-            var application = DecompilerTokenComments.InjectCSharp(text, assembly.Module, fallback);
+            IMDTokenProvider? fallback = LoadedAssembly.ResolveToken(module, token);
+            var application = DecompilerTokenComments.InjectCSharp(text, module, fallback);
             text = application.Text;
-            tokenLines = AddAccessorTokenLines(assembly.Module, application.TokenLines);
+            tokenLines = AddAccessorTokenLines(module, application.TokenLines);
         }
         return new DecompiledTokenText(NormalizeOutputText(text), tokenLines);
     }
 
-    private DecompiledTokenText DecompileVisualBasicToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
+    private DecompiledTokenText DecompileVisualBasicToken(LoadedAssembly assembly, ModuleDef module, int token, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var csharp = DecompileCSharpToken(assembly, token, cancellationToken);
+        var csharp = DecompileCSharpToken(assembly, module, token, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         var table = MDToken.ToTable(token);
         var isMemberToken = table is Table.Method or Table.Field or Table.Property or Table.Event;
@@ -537,7 +557,8 @@ public sealed class DecompilerService
             csharp.Text,
             ReferenceAssemblyProvider?.Invoke(),
             cancellationToken,
-            wrapTopLevelMember: isMemberToken);
+            wrapTopLevelMember: isMemberToken,
+            module: module);
         if (!conversion.Success)
         {
             var error = conversion.Error ?? "unknown conversion error";
@@ -549,7 +570,7 @@ public sealed class DecompilerService
         {
             var parsed = VisualBasicDecompiler.ParseTokenLines(text);
             if (parsed.Count > 0 || csharp.TokenLines is not null)
-                tokenLines = AddAccessorTokenLines(assembly.Module, parsed);
+                tokenLines = AddAccessorTokenLines(module, parsed);
         }
         return new DecompiledTokenText(text, tokenLines);
     }
@@ -613,13 +634,13 @@ public sealed class DecompilerService
         return result;
     }
 
-    private ReflectionDisassembler CreateDisassembler(LoadedAssembly assembly, PlainTextOutput output, CancellationToken cancellationToken, ICSharpCode.Decompiler.DebugInfo.IDebugInfoProvider? debugInfo = null)
+    private ReflectionDisassembler CreateDisassembler(LoadedAssembly assembly, ModuleDef module, PlainTextOutput output, CancellationToken cancellationToken, ICSharpCode.Decompiler.DebugInfo.IDebugInfoProvider? debugInfo = null)
     {
         var p = Preferences;
         return new ReflectionDisassembler(output, cancellationToken)
         {
             DecodeCustomAttributeBlobs = p.ILDecodeCustomAttributeBlobs,
-            AssemblyResolver = CreateAssemblyResolver(assembly),
+            AssemblyResolver = CreateAssemblyResolver(assembly, module),
             DetectControlStructure = p.ILDetectControlStructure,
             ShowMetadataTokens = p.ILShowMetadataTokens,
             ShowMetadataTokensInBase10 = p.ILShowMetadataTokensInBase10,
@@ -633,13 +654,14 @@ public sealed class DecompilerService
         };
     }
 
-    private static PortablePdbDebugInfoProvider? TryCreateDebugInfoProvider(LoadedAssembly assembly, bool enabled)
+    private static PortablePdbDebugInfoProvider? TryCreateDebugInfoProvider(LoadedAssembly assembly, ModuleDef module, bool enabled)
     {
-        if (!enabled || string.IsNullOrWhiteSpace(assembly.Path))
+        var modulePath = assembly.GetModulePath(module);
+        if (!enabled || string.IsNullOrWhiteSpace(modulePath))
             return null;
         try
         {
-            var pdbPath = Path.ChangeExtension(assembly.Path, ".pdb");
+            var pdbPath = Path.ChangeExtension(modulePath, ".pdb");
             if (!File.Exists(pdbPath))
                 return null;
             return PortablePdbDebugInfoProvider.TryCreate(pdbPath);
@@ -953,13 +975,13 @@ public sealed class DecompilerService
         return changed ? string.Join('\n', lines) : text;
     }
 
-    private DecompiledTokenText DecompileILToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
+    private DecompiledTokenText DecompileILToken(LoadedAssembly assembly, ModuleDef module, int token, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        using var peFile = CreatePEImage(assembly);
+        using var peFile = CreatePEImage(assembly, module);
         var output = new PlainTextOutput();
-        using var debugInfo = TryCreateDebugInfoProvider(assembly, Preferences.ILShowLineNumbersAndFilenames || Preferences.ILShowSequencePoints);
-        var disassembler = CreateDisassembler(assembly, output, cancellationToken, debugInfo);
+        using var debugInfo = TryCreateDebugInfoProvider(assembly, module, Preferences.ILShowLineNumbersAndFilenames || Preferences.ILShowSequencePoints);
+        var disassembler = CreateDisassembler(assembly, module, output, cancellationToken, debugInfo);
         var table = MDToken.ToTable(token);
         var rid = token & 0x00FFFFFF;
         switch (table)
@@ -987,27 +1009,26 @@ public sealed class DecompilerService
         var xmlDocs = Preferences.ILShowXmlDocumentation ? CreateILXmlDocLookup(peFile) : null;
         if (Preferences.ILShowTokenAndRvaComments || xmlDocs is not null)
         {
-            IMDTokenProvider? fallback = null;
-            try { fallback = assembly.Module.ResolveToken(token); } catch { }
+            IMDTokenProvider? fallback = LoadedAssembly.ResolveToken(module, token);
             var application = DecompilerTokenComments.InjectIL(
                 text,
-                assembly.Module,
+                module,
                 fallback,
                 includeTokenComments: Preferences.ILShowTokenAndRvaComments,
                 extraComments: xmlDocs);
             text = application.Text;
-            tokenLines = AddAccessorTokenLines(assembly.Module, application.TokenLines);
+            tokenLines = AddAccessorTokenLines(module, application.TokenLines);
         }
         return new DecompiledTokenText(NormalizeOutputText(ApplyILPostProcessing(text, Preferences)), tokenLines);
     }
 
-    private string DecompileILAssembly(LoadedAssembly assembly, CancellationToken cancellationToken)
+    private string DecompileILAssembly(LoadedAssembly assembly, ModuleDef module, CancellationToken cancellationToken)
     {
-        using var peFile = CreatePEImage(assembly);
+        using var peFile = CreatePEImage(assembly, module);
         var sb = new StringBuilder();
         var output = new PlainTextOutput();
-        using var debugInfo = TryCreateDebugInfoProvider(assembly, Preferences.ILShowLineNumbersAndFilenames || Preferences.ILShowSequencePoints);
-        var disassembler = CreateDisassembler(assembly, output, cancellationToken, debugInfo);
+        using var debugInfo = TryCreateDebugInfoProvider(assembly, module, Preferences.ILShowLineNumbersAndFilenames || Preferences.ILShowSequencePoints);
+        var disassembler = CreateDisassembler(assembly, module, output, cancellationToken, debugInfo);
         disassembler.WriteAssemblyHeader(peFile);
         disassembler.WriteAssemblyReferences(peFile.Metadata);
         disassembler.WriteModuleHeader(peFile, false);
@@ -1016,15 +1037,19 @@ public sealed class DecompilerService
         return NormalizeLineEndings(sb.ToString());
     }
 
-    private static UniversalAssemblyResolver CreateAssemblyResolver(LoadedAssembly assembly)
+    private static UniversalAssemblyResolver CreateAssemblyResolver(LoadedAssembly assembly) =>
+        CreateAssemblyResolver(assembly, assembly.Module);
+
+    private static UniversalAssemblyResolver CreateAssemblyResolver(LoadedAssembly assembly, ModuleDef module)
     {
-        var resolver = new UniversalAssemblyResolver(assembly.Path, false, targetFramework: null, runtimePack: null);
+        var modulePath = assembly.GetModulePath(module);
+        var resolver = new UniversalAssemblyResolver(modulePath, false, targetFramework: null, runtimePack: null);
         foreach (var dir in assembly.SearchDirectories)
         {
             if (Directory.Exists(dir))
                 resolver.AddSearchDirectory(dir);
         }
-        var assemblyDirectory = Path.GetDirectoryName(assembly.Path);
+        var assemblyDirectory = Path.GetDirectoryName(modulePath);
         if (!string.IsNullOrEmpty(assemblyDirectory))
             resolver.AddSearchDirectory(assemblyDirectory);
         return resolver;
