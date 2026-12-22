@@ -544,6 +544,8 @@ public sealed partial class MainWindowViewModel
         p.ILSortMembers = s.ILSortMembers;
         p.ILShowLineNumbersAndFilenames = s.ILShowLineNumbersAndFilenames;
         p.ILHexadecimalNumbers = s.ILHexadecimalNumbers;
+        try { Analyzer.RefreshStartedRoots(); } catch { }
+        try { StringSearcher.RefreshIfStarted(); } catch { }
     }
 
     /// <summary>Builds the baseline DebuggerSettingsOptions model from persisted settings.</summary>
@@ -657,14 +659,15 @@ public sealed partial class MainWindowViewModel
 
             OutputFontFamily = current.OutputFontFamily;
             OutputFontSize = current.OutputFontSize;
-            Output.ApplyOptions(current.OutputShowTimestamps, current.OutputTimestampFormat, current.OutputWordWrap, current.OutputShowLineNumbers);
+            Output.ApplyOptions(current.OutputShowTimestamps, current.OutputTimestampFormat, current.OutputWordWrap, current.OutputShowLineNumbers,
+                current.OutputHighlightCurrentLine, current.OutputShowVirtualSpace, current.OutputFilterText);
+            Analyzer.ApplySettings(current.AnalyzerShowTokens, current.AnalyzerSyntaxHighlight, current.AnalyzerSingleClickExpands);
+            StringSearcher.ApplySettings();
 
-            ReplFontFamily = current.ReplFontFamily;
-            ReplFontSize = current.ReplFontSize;
-            ReplWordWrap = current.ReplWordWrap;
-            ReplLineNumbers = current.ReplLineNumbers;
-            ReplHighlightCurrentLine = current.ReplHighlightCurrentLine;
-            ReplTabSize = current.ReplTabSize;
+            ReplLanguage = string.Equals(current.ReplLanguage, "VB", StringComparison.OrdinalIgnoreCase) ? "VB" : "C#";
+            OnPropertyChanged(nameof(ReplLanguageIndex));
+            OnPropertyChanged(nameof(IsVisualBasicRepl));
+            ApplyReplLanguageSettings(ReplLanguage);
 
             ExplorerShowMetadataTokens = current.ExplorerShowMetadataTokens;
             ExplorerShowAssemblyVersion = current.ExplorerShowAssemblyVersion;
@@ -683,6 +686,7 @@ public sealed partial class MainWindowViewModel
             ShowXmlDocumentation = current.ShowXmlDocumentation;
             UseDebugSymbols = current.UseDebugSymbols;
             ApplyDecompilerPreferences(current);
+            ApplyMcpSettings();
             OnPropertyChanged(nameof(AutoCompileEnabled));
             OnPropertyChanged(nameof(AutoCompileDelayMilliseconds));
             OnPropertyChanged(nameof(RestoreLastAssemblyOnStartup));
@@ -2485,6 +2489,9 @@ public sealed partial class MainWindowViewModel
         settings.OutputTimestampFormat = Output.TimestampFormat;
         settings.OutputWordWrap = Output.WordWrap;
         settings.OutputShowLineNumbers = Output.ShowLineNumbers;
+        settings.OutputHighlightCurrentLine = Output.HighlightCurrentLine;
+        settings.OutputShowVirtualSpace = Output.ShowVirtualSpace;
+        settings.OutputFilterText = Output.FilterText;
     }
 
     public async Task SaveOutputAsync()
@@ -2520,15 +2527,85 @@ public sealed partial class MainWindowViewModel
     }
 
     // ---------------------------------------------------------------------
-    // C# scripting (DnSpy.Extension.Scripting) — REPL parity
+    // Interactive scripting (C# / VB REPL) — DnSpy.Extension.Scripting
     // ---------------------------------------------------------------------
 
     private readonly ReplHistory _replHistory = new();
     private readonly List<string> _replExtraReferences = new();
+    private readonly Dictionary<string, IScriptingSession> _replSessions = new(StringComparer.OrdinalIgnoreCase);
     private string? _replHistorySearchText;
+    private string _replLanguage = "C#";
+    private bool _replFirstRunAnnounced;
+    private CancellationTokenSource? _replRunCts;
 
     public ReplHistory ReplHistory => _replHistory;
     public ObservableCollection<ReplOutputLine> ScriptOutputLines { get; } = new();
+
+    public string ReplLanguage
+    {
+        get => _replLanguage;
+        set
+        {
+            var normalized = string.Equals(value, "VB", StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(value, "Visual Basic", StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(value, "VisualBasic", StringComparison.OrdinalIgnoreCase)
+                ? "VB"
+                : "C#";
+            if (!SetProperty(ref _replLanguage, normalized))
+                return;
+            OnPropertyChanged(nameof(ReplLanguageIndex));
+            OnPropertyChanged(nameof(IsVisualBasicRepl));
+            ApplyReplLanguageSettings(normalized);
+            ScriptStatus = normalized == "VB" ? "Visual Basic Interactive — type code and press Run (Ctrl+Enter)." : "C# Interactive — type code and press Run (Ctrl+Enter).";
+        }
+    }
+
+    public int ReplLanguageIndex
+    {
+        get => string.Equals(_replLanguage, "VB", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        set => SetReplLanguage(value == 1 ? "VB" : "C#");
+    }
+
+    public bool IsVisualBasicRepl => string.Equals(_replLanguage, "VB", StringComparison.OrdinalIgnoreCase);
+
+    public void SetReplLanguage(string? language)
+    {
+        var normalized = string.Equals(language, "VB", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(language, "Visual Basic", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(language, "VisualBasic", StringComparison.OrdinalIgnoreCase)
+            ? "VB"
+            : "C#";
+        var changed = !string.Equals(_replLanguage, normalized, StringComparison.Ordinal);
+        if (changed)
+            ReplLanguage = normalized;
+        _settingsService.Current.ReplLanguage = normalized;
+        ApplyReplLanguageSettings(normalized);
+        StatusMessage = $"{normalized} Interactive selected.";
+        SaveSettings();
+    }
+
+    private void ApplyReplLanguageSettings(string language)
+    {
+        var s = _settingsService.Current;
+        if (string.Equals(language, "VB", StringComparison.OrdinalIgnoreCase))
+        {
+            ReplFontFamily = s.ReplVbFontFamily;
+            ReplFontSize = s.ReplVbFontSize;
+            ReplWordWrap = s.ReplVbWordWrap;
+            ReplLineNumbers = s.ReplVbLineNumbers;
+            ReplHighlightCurrentLine = s.ReplVbHighlightCurrentLine;
+            ReplTabSize = s.ReplVbTabSize;
+        }
+        else
+        {
+            ReplFontFamily = s.ReplFontFamily;
+            ReplFontSize = s.ReplFontSize;
+            ReplWordWrap = s.ReplWordWrap;
+            ReplLineNumbers = s.ReplLineNumbers;
+            ReplHighlightCurrentLine = s.ReplHighlightCurrentLine;
+            ReplTabSize = s.ReplTabSize;
+        }
+    }
 
     public string ScriptCode
     {
@@ -2564,14 +2641,16 @@ public sealed partial class MainWindowViewModel
                 return;
             RunScriptCommand?.RaiseCanExecuteChanged();
             ResetScriptCommand?.RaiseCanExecuteChanged();
+            CancelScriptCommand?.RaiseCanExecuteChanged();
             OnPropertyChanged(nameof(CanRunScript));
         }
     }
 
     public bool CanRunScript => !IsScriptRunning && !string.IsNullOrWhiteSpace(ScriptCode);
     public string ScriptStatus { get => _scriptStatus; private set => SetProperty(ref _scriptStatus, value ?? ""); }
-    public bool IsScriptingAvailable => _extensionHost.Get<IScriptingExtension>() is not null;
-    public string ScriptingUnavailableMessage => IsScriptingAvailable ? "" : "The C# Scripting extension is not loaded.";
+
+    public bool IsScriptingAvailable => _extensionHost.GetAll<IScriptingExtension>().Any();
+    public string ScriptingUnavailableMessage => IsScriptingAvailable ? "" : "The Scripting extension is not loaded.";
 
     public bool ReplLineNumbers
     {
@@ -2595,6 +2674,7 @@ public sealed partial class MainWindowViewModel
     public RelayCommand ReplHistoryNextCommand { get; private set; } = null!;
     public RelayCommand ReplHistorySearchPreviousCommand { get; private set; } = null!;
     public RelayCommand ReplHistorySearchNextCommand { get; private set; } = null!;
+    public AsyncRelayCommand CancelScriptCommand { get; private set; } = null!;
 
     private void InitializeReplCommands()
     {
@@ -2602,6 +2682,7 @@ public sealed partial class MainWindowViewModel
         ReplHistoryNextCommand = new RelayCommand(() => { ReplHistoryNext(); }, () => _replHistory.CanSelectNext);
         ReplHistorySearchPreviousCommand = new RelayCommand(() => { ReplHistorySearchPrevious(); }, () => _replHistory.CanSelectPrevious);
         ReplHistorySearchNextCommand = new RelayCommand(() => { ReplHistorySearchNext(); }, () => _replHistory.CanSelectNext);
+        CancelScriptCommand = new AsyncRelayCommand(CancelScriptAsync, () => IsScriptRunning);
     }
 
     private void RaiseReplHistoryCommands()
@@ -2668,10 +2749,17 @@ public sealed partial class MainWindowViewModel
         RaiseReplHistoryCommands();
     }
 
+    private void PersistReplOption(Action<AppSettings> update)
+    {
+        var s = _settingsService.Current;
+        update(s);
+        SaveSettings();
+    }
+
     public void SetReplWordWrap(bool value)
     {
         ReplWordWrap = value;
-        _settingsService.Current.ReplWordWrap = value;
+        PersistReplOption(s => { if (IsVisualBasicRepl) s.ReplVbWordWrap = value; else s.ReplWordWrap = value; });
     }
 
     public void ToggleReplWordWrap() => SetReplWordWrap(!ReplWordWrap);
@@ -2679,7 +2767,7 @@ public sealed partial class MainWindowViewModel
     public void SetReplLineNumbers(bool value)
     {
         ReplLineNumbers = value;
-        _settingsService.Current.ReplLineNumbers = value;
+        PersistReplOption(s => { if (IsVisualBasicRepl) s.ReplVbLineNumbers = value; else s.ReplLineNumbers = value; });
     }
 
     public void ToggleReplLineNumbers() => SetReplLineNumbers(!ReplLineNumbers);
@@ -2687,52 +2775,161 @@ public sealed partial class MainWindowViewModel
     public void SetReplHighlightCurrentLine(bool value)
     {
         ReplHighlightCurrentLine = value;
-        _settingsService.Current.ReplHighlightCurrentLine = value;
+        PersistReplOption(s => { if (IsVisualBasicRepl) s.ReplVbHighlightCurrentLine = value; else s.ReplHighlightCurrentLine = value; });
     }
 
     public void ToggleReplHighlightCurrentLine() => SetReplHighlightCurrentLine(!ReplHighlightCurrentLine);
 
-    public void AppendScriptOutput(string text) => AppendScriptOutput(text, isError: false, isInput: false);
+    private IScriptingExtension? FindScriptingExtension(string language)
+    {
+        var all = _extensionHost.GetAll<IScriptingExtension>().ToList();
+        if (all.Count == 0)
+            return null;
+        if (string.Equals(language, "VB", StringComparison.OrdinalIgnoreCase))
+        {
+            return all.FirstOrDefault(e =>
+                       e.Language.Contains("VB", StringComparison.OrdinalIgnoreCase) ||
+                       e.Language.Contains("Visual Basic", StringComparison.OrdinalIgnoreCase) ||
+                       e.Name.Contains("Visual Basic", StringComparison.OrdinalIgnoreCase) ||
+                       e.Id.Contains("VisualBasic", StringComparison.OrdinalIgnoreCase))
+                   ?? all.FirstOrDefault(e => !e.Language.StartsWith("C#", StringComparison.OrdinalIgnoreCase));
+        }
+        return all.FirstOrDefault(e =>
+                   e.Language.StartsWith("C#", StringComparison.OrdinalIgnoreCase) ||
+                   e.Name.Contains("C#", StringComparison.OrdinalIgnoreCase) ||
+                   e.Id.Contains("Scripting.Roslyn", StringComparison.OrdinalIgnoreCase))
+               ?? all[0];
+    }
+
+    private IScriptingSession? GetReplSession(string? language = null)
+    {
+        language ??= _replLanguage;
+        if (_replSessions.TryGetValue(language, out var existing))
+            return existing;
+        var ext = FindScriptingExtension(language);
+        if (ext is null)
+            return null;
+        var session = ext.CreateSession();
+        _replSessions[language] = session;
+        return session;
+    }
+
+    public bool IsReplCompleteSubmission(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return true;
+        var trimmed = code.TrimStart();
+        if (trimmed.StartsWith("#", StringComparison.Ordinal))
+            return true;
+        var session = GetReplSession();
+        return session?.IsCompleteSubmission(code) ?? true;
+    }
+
+    public void EnsureReplFirstRun()
+    {
+        if (_replFirstRunAnnounced)
+            return;
+        _replFirstRunAnnounced = true;
+        var session = GetReplSession();
+        var logo = session is not null && !string.IsNullOrEmpty(session.Logo)
+            ? session.Logo
+            : (IsVisualBasicRepl
+                ? "Microsoft (R) Roslyn Visual Basic Compiler version " + Environment.Version
+                : "Microsoft (R) Roslyn C# Compiler version " + Environment.Version);
+        AppendScriptOutput(logo, ScriptColorKind.Muted);
+        AppendScriptOutput(ReplHelpText);
+    }
+
+    public void AppendScriptOutput(string text) => AppendScriptOutput(text, ScriptColorKind.Text);
+
+    private void AppendScriptOutput(string text, ScriptColorKind color)
+    {
+        if (string.IsNullOrEmpty(text))
+            return;
+        AppendScriptRuns(new[] { new ScriptTextRun(text, color) }, isError: false);
+    }
 
     private void AppendScriptOutput(string text, bool isError, bool isInput = false)
     {
         if (string.IsNullOrEmpty(text))
             return;
-        var normalized = text.Replace("\r\n", "\n");
-        foreach (var line in normalized.Split('\n'))
+        if (isInput)
         {
-            ScriptOutputLines.Add(new ReplOutputLine
+            var normalizedInput = text.Replace("\r\n", "\n");
+            var inputLines = normalizedInput.Split('\n');
+            for (int i = 0; i < inputLines.Length; i++)
             {
-                LineNumber = ScriptOutputLines.Count + 1,
-                Text = line,
-                IsError = isError,
-                IsInput = isInput,
-            });
+                var prefix = i == 0 ? "> " : "... ";
+                AddOutputLine(prefix + inputLines[i], new[] { new ScriptTextRun(prefix + inputLines[i], ScriptColorKind.Accent) }, isError: false, isInput: true);
+            }
+            return;
         }
-        ScriptOutput = ScriptOutput.Length == 0 ? normalized : ScriptOutput + "\n" + normalized;
+        AppendScriptRuns(new[] { new ScriptTextRun(text, isError ? ScriptColorKind.Error : ScriptColorKind.Text) }, isError);
     }
 
     private void AppendScriptErrorOutput(string text)
     {
         if (string.IsNullOrEmpty(text))
             return;
-        var normalized = text.Replace("\r\n", "\n");
-        foreach (var line in normalized.Split('\n'))
+        AppendScriptRuns(new[] { new ScriptTextRun(text, ScriptColorKind.Error) }, isError: true);
+    }
+
+    private void AppendScriptRuns(IReadOnlyList<ScriptTextRun> runs, bool isError)
+    {
+        if (runs is null || runs.Count == 0)
+            return;
+        var currentRuns = new List<ScriptTextRun>();
+        var currentText = new StringBuilder();
+        var lines = new List<(string Text, IReadOnlyList<ScriptTextRun> Runs)>();
+        void FlushLine()
         {
-            ScriptOutputLines.Add(new ReplOutputLine
-            {
-                LineNumber = ScriptOutputLines.Count + 1,
-                Text = line,
-                IsError = true,
-            });
+            lines.Add((currentText.ToString(), currentRuns.ToArray()));
+            currentRuns.Clear();
+            currentText.Clear();
         }
+        foreach (var run in runs)
+        {
+            if (string.IsNullOrEmpty(run.Text))
+                continue;
+            var parts = run.Text.Replace("\r\n", "\n").Split('\n');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (i > 0)
+                    FlushLine();
+                if (parts[i].Length == 0)
+                    continue;
+                currentText.Append(parts[i]);
+                currentRuns.Add(new ScriptTextRun(parts[i], run.Color));
+            }
+        }
+        if (currentText.Length > 0 || currentRuns.Count > 0)
+            FlushLine();
+        if (lines.Count == 0 && isError)
+            return;
+        foreach (var (text, lineRuns) in lines)
+            AddOutputLine(text, lineRuns, isError, isInput: false);
+    }
+
+    private void AddOutputLine(string text, IReadOnlyList<ScriptTextRun> runs, bool isError, bool isInput)
+    {
+        var safeRuns = runs.Count > 0 ? runs : new[] { new ScriptTextRun(text, isError ? ScriptColorKind.Error : ScriptColorKind.Text) };
+        ScriptOutputLines.Add(new ReplOutputLine
+        {
+            LineNumber = ScriptOutputLines.Count + 1,
+            Text = text,
+            IsError = isError,
+            IsInput = isInput,
+            ColorRuns = safeRuns,
+        });
+        var normalized = text.Replace("\r\n", "\n");
         ScriptOutput = ScriptOutput.Length == 0 ? normalized : ScriptOutput + "\n" + normalized;
     }
 
     public void ClearScriptScreen()
     {
         ScriptOutput = "";
-        StatusMessage = "C# Interactive screen cleared.";
+        ScriptOutputLines.Clear();
+        StatusMessage = "Interactive screen cleared.";
     }
 
     public string BuildReplTranscript()
@@ -2744,8 +2941,11 @@ public sealed partial class MainWindowViewModel
         {
             if (sb.Length > 0)
                 sb.Append('\n');
-            sb.Append("> ").Append(ScriptCode.Replace("\n", "\n  "));
-            sb.Append('\n');
+            var codeLines = ScriptCode.Replace("\r\n", "\n").Split('\n');
+            for (int i = 0; i < codeLines.Length; i++)
+            {
+                sb.Append(i == 0 ? "> " : "... ").Append(codeLines[i]).Append('\n');
+            }
         }
         return sb.ToString();
     }
@@ -2770,26 +2970,29 @@ public sealed partial class MainWindowViewModel
 
     public async Task SaveReplCodeAsync()
     {
-        var path = await _dialogs.PickSaveFileAsync("Save Code", "CSharpScript.csx", ".csx");
+        var isVb = IsVisualBasicRepl;
+        var defaultName = isVb ? "VisualBasicScript.vbx" : "CSharpScript.csx";
+        var extension = isVb ? ".vbx" : ".csx";
+        var path = await _dialogs.PickSaveFileAsync(isVb ? "Save Visual Basic Code" : "Save Code", defaultName, extension);
         if (string.IsNullOrWhiteSpace(path))
             return;
         try
         {
             await File.WriteAllTextAsync(path, ScriptCode);
-            Output.Add($"Saved C# Interactive code to {path}", OutputLevel.Success);
-            StatusMessage = $"Saved C# Interactive code to {path}";
+            Output.Add($"Saved Interactive code to {path}", OutputLevel.Success);
+            StatusMessage = $"Saved Interactive code to {path}";
         }
         catch (Exception ex)
         {
             await _dialogs.ShowMessageAsync("Save Code", $"Failed to save '{path}': {ex.Message}", isError: true);
-            StatusMessage = $"Save C# Interactive code failed: {ex.Message}";
+            StatusMessage = $"Save Interactive code failed: {ex.Message}";
         }
     }
 
     public async Task CopyReplCodeAsync()
     {
         await CopyTextToClipboardAsync(ScriptCode);
-        StatusMessage = "Copied C# Interactive code to the clipboard.";
+        StatusMessage = "Copied Interactive code to the clipboard.";
     }
 
     private List<string> BuildReplReferences()
@@ -2802,6 +3005,38 @@ public sealed partial class MainWindowViewModel
             if (!string.IsNullOrWhiteSpace(path) && File.Exists(path) && !refs.Contains(path, StringComparer.OrdinalIgnoreCase))
                 refs.Add(path);
         return refs;
+    }
+
+    private List<string> BuildReplSearchDirectories()
+    {
+        var dirs = new List<string>();
+        void Add(string? dir)
+        {
+            if (string.IsNullOrWhiteSpace(dir))
+                return;
+            try
+            {
+                var full = Path.GetFullPath(dir);
+                if (Directory.Exists(full) && !dirs.Contains(full, StringComparer.OrdinalIgnoreCase))
+                    dirs.Add(full);
+            }
+            catch { }
+        }
+        var profile = _settingsService.ProfileDirectory;
+        Add(Path.Combine(profile, "scripts"));
+        Add(profile);
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        Add(Path.Combine(appData, "scripts"));
+        Add(appData);
+        Add(Path.Combine(AppContext.BaseDirectory, "scripts"));
+        Add(AppContext.BaseDirectory);
+        foreach (var assembly in Workspace.Assemblies)
+        {
+            Add(assembly.Directory);
+            foreach (var d in assembly.SearchDirectories)
+                Add(d);
+        }
+        return dirs;
     }
 
     private static bool TryParseReplDirective(string code, out string name, out string argument)
@@ -2823,6 +3058,7 @@ public sealed partial class MainWindowViewModel
             !candidate.Equals("cls", StringComparison.OrdinalIgnoreCase) &&
             !candidate.Equals("reset", StringComparison.OrdinalIgnoreCase) &&
             !candidate.Equals("r", StringComparison.OrdinalIgnoreCase) &&
+            !candidate.Equals("reference", StringComparison.OrdinalIgnoreCase) &&
             !candidate.Equals("load", StringComparison.OrdinalIgnoreCase))
             return false;
         name = candidate;
@@ -2845,7 +3081,26 @@ public sealed partial class MainWindowViewModel
         return text;
     }
 
-    private string? ResolveReplFilePath(string argument)
+    private static List<string> SplitReplPaths(string argument)
+    {
+        var result = new List<string>();
+        var text = (argument ?? "").Trim();
+        if (text.Length == 0)
+            return result;
+        if (text[0] == '"')
+        {
+            var end = text.IndexOf('"', 1);
+            var first = end > 0 ? text.Substring(1, end - 1) : text.Trim('"');
+            foreach (var piece in first.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                result.Add(piece.Trim());
+            return result;
+        }
+        foreach (var piece in text.Split(';', StringSplitOptions.RemoveEmptyEntries))
+            result.Add(piece.Trim().Trim('"'));
+        return result;
+    }
+
+    private string? ResolveReplFilePath(string argument, bool isLoad = false)
     {
         var raw = ParseReplDirectiveArgument(argument);
         if (string.IsNullOrWhiteSpace(raw))
@@ -2855,7 +3110,16 @@ public sealed partial class MainWindowViewModel
             raw = Environment.ExpandEnvironmentVariables(raw);
             if (Path.IsPathRooted(raw))
                 return Path.GetFullPath(raw);
+            var searchDirs = BuildReplSearchDirectories();
             var baseDirectory = Workspace.Assemblies.FirstOrDefault()?.Directory ?? Environment.CurrentDirectory;
+            if (!string.IsNullOrWhiteSpace(baseDirectory))
+                searchDirs.Insert(0, baseDirectory);
+            foreach (var dir in searchDirs)
+            {
+                var candidate = Path.GetFullPath(Path.Combine(dir, raw));
+                if (File.Exists(candidate) || Directory.Exists(candidate))
+                    return candidate;
+            }
             return Path.GetFullPath(Path.Combine(baseDirectory, raw));
         }
         catch
@@ -2865,24 +3129,17 @@ public sealed partial class MainWindowViewModel
     }
 
     private string ReplHelpText =>
-        "C# Interactive commands:\n" +
+        "Interactive commands and directives:\n" +
         "  #help                 Show this help\n" +
         "  #clear, #cls          Clear the screen\n" +
-        "  #reset [noconfig]     Reset the script execution engine\n" +
-        "  #r \"path\"             Add a metadata reference\n" +
-        "  #load \"path\"          Load and execute a C# script file\n" +
+        "  #reset [noconfig]     Reset the script execution engine (skip response file with noconfig)\n" +
+        "  #r \"path\"             Add one or more metadata references (semicolon separated; quoted paths)\n" +
+        "  #load \"path\"          Load and execute a script file\n" +
         "Keyboard shortcuts:\n" +
-        "  Enter / Ctrl+Enter    Execute input\n" +
-        "  Shift+Enter           Insert newline\n" +
-        "  Esc                   Clear input\n" +
-        "  Alt+Up / Alt+Down     History previous/next\n" +
-        "  Ctrl+Alt+Up/Down      Search history for current text\n" +
-        "  Ctrl+L                Clear screen\n" +
-        "  Ctrl+Shift+C          Copy code\n" +
-        "  Ctrl+S                Save text\n" +
-        "  Ctrl+Shift+S          Save code\n" +
-        "  Ctrl+E, Ctrl+W        Toggle word wrap\n" +
-        "  #r, #load             Script directives";
+        "  Execution             Enter (complete submission) / Ctrl+Enter (force) / Shift+Enter (newline) / Esc (clear input)\n" +
+        "  History               Alt+Up / Alt+Down / Ctrl+Alt+Up / Ctrl+Alt+Down (search current text)\n" +
+        "  View                  Ctrl+E, Ctrl+W (word wrap) / Ctrl+L (clear screen)\n" +
+        "  Edit / File           Ctrl+Shift+C (copy code) / Ctrl+S (save text) / Ctrl+Shift+S (save code)";
 
     private async Task<bool> TryExecuteReplDirectiveAsync(IScriptingExtension ext, string code)
     {
@@ -2893,7 +3150,7 @@ public sealed partial class MainWindowViewModel
             case "help":
                 AppendScriptOutput(ReplHelpText);
                 ScriptStatus = "Help";
-                StatusMessage = "C# Interactive help shown.";
+                StatusMessage = "Interactive help shown.";
                 return true;
             case "clear":
             case "cls":
@@ -2901,57 +3158,76 @@ public sealed partial class MainWindowViewModel
                 ScriptStatus = "Cleared";
                 return true;
             case "reset":
-                ResetScript();
-                if (argument.Contains("noconfig", StringComparison.OrdinalIgnoreCase))
-                    ScriptStatus = "Session reset (noconfig) — variables cleared.";
-                return true;
-            case "r":
             {
-                var path = ResolveReplFilePath(argument);
-                if (string.IsNullOrWhiteSpace(path))
+                var noConfig = argument.Contains("noconfig", StringComparison.OrdinalIgnoreCase);
+                await ResetScriptAsync(loadConfig: !noConfig);
+                ScriptStatus = noConfig
+                    ? $"{_replLanguage} Interactive session reset (noconfig) — variables cleared."
+                    : $"{_replLanguage} Interactive session reset — variables cleared.";
+                return true;
+            }
+            case "r":
+            case "reference":
+            {
+                var rawPaths = SplitReplPaths(argument);
+                if (rawPaths.Count == 0)
                 {
                     AppendScriptErrorOutput("error: #r requires a reference path.");
                     ScriptStatus = "Error";
-                    StatusMessage = "C# Interactive: invalid #r reference path.";
+                    StatusMessage = "Interactive: invalid #r reference path.";
                     return true;
                 }
-                if (!File.Exists(path))
+                var added = 0;
+                foreach (var raw in rawPaths)
                 {
-                    AppendScriptErrorOutput($"error: reference not found: {ParseReplDirectiveArgument(argument)}");
-                    ScriptStatus = "Error";
-                    StatusMessage = "C# Interactive reference not found.";
-                    return true;
+                    var path = ResolveReplFilePath(raw);
+                    if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                    {
+                        AppendScriptErrorOutput($"error: reference not found: {raw}");
+                        continue;
+                    }
+                    if (!_replExtraReferences.Contains(path, StringComparer.OrdinalIgnoreCase))
+                        _replExtraReferences.Add(path);
+                    AppendScriptOutput($"Added reference: {path}");
+                    added++;
                 }
-                if (!_replExtraReferences.Contains(path, StringComparer.OrdinalIgnoreCase))
-                    _replExtraReferences.Add(path);
-                AppendScriptOutput($"Added reference: {path}");
-                ScriptStatus = "Reference added";
-                StatusMessage = $"Added reference {path}";
+                ScriptStatus = added > 0 ? "Reference added" : "Error";
+                StatusMessage = added > 0 ? $"Added {added} reference(s)" : "Interactive reference not found.";
                 return true;
             }
             case "load":
             {
-                var path = ResolveReplFilePath(argument);
-                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                var rawPaths = SplitReplPaths(argument);
+                if (rawPaths.Count == 0)
                 {
-                    AppendScriptErrorOutput($"error: script file not found: {ParseReplDirectiveArgument(argument)}");
+                    AppendScriptErrorOutput("error: #load requires a script path.");
                     ScriptStatus = "Error";
-                    StatusMessage = "C# Interactive script file not found.";
                     return true;
                 }
-                string fileText;
-                try
+                foreach (var raw in rawPaths)
                 {
-                    fileText = await File.ReadAllTextAsync(path);
+                    var path = ResolveReplFilePath(raw, isLoad: true);
+                    if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                    {
+                        AppendScriptErrorOutput($"error: script file not found: {raw}");
+                        ScriptStatus = "Error";
+                        StatusMessage = "Interactive script file not found.";
+                        continue;
+                    }
+                    string fileText;
+                    try
+                    {
+                        fileText = await File.ReadAllTextAsync(path);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppendScriptErrorOutput($"error: could not read script '{path}': {ex.Message}");
+                        ScriptStatus = "Error";
+                        StatusMessage = $"Interactive load failed: {ex.Message}";
+                        continue;
+                    }
+                    await ExecuteReplSubmissionAsync(ext, fileText);
                 }
-                catch (Exception ex)
-                {
-                    AppendScriptErrorOutput($"error: could not read script '{path}': {ex.Message}");
-                    ScriptStatus = "Error";
-                    StatusMessage = $"C# Interactive load failed: {ex.Message}";
-                    return true;
-                }
-                await ExecuteReplSubmissionAsync(ext, fileText);
                 return true;
             }
             default:
@@ -2959,20 +3235,56 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    private async Task ExecuteReplSubmissionAsync(IScriptingExtension ext, string code)
+    private async Task ExecuteReplSubmissionAsync(IScriptingExtension ext, string code, CancellationToken cancellationToken = default)
     {
         try
         {
+            var session = GetReplSession();
+            if (session is null)
+            {
+                AppendScriptErrorOutput("error: scripting session is unavailable.");
+                ScriptStatus = "Unavailable";
+                return;
+            }
             var refs = BuildReplReferences();
-            var result = await Task.Run(() => ext.ExecuteAsync(code, refs));
-            if (!string.IsNullOrWhiteSpace(result.Output))
+            var searchDirs = BuildReplSearchDirectories();
+            var options = new ScriptExecutionOptions
+            {
+                ReferencePaths = refs,
+                SearchDirectories = searchDirs,
+                LoadConfig = true,
+                OnOutput = null,
+            };
+            var result = await Task.Run(() => session.ExecuteAsync(code, options, cancellationToken), cancellationToken);
+            if (result.OutputRuns is { Count: > 0 })
+                AppendScriptRuns(result.OutputRuns, isError: false);
+            else if (!string.IsNullOrWhiteSpace(result.Output))
                 AppendScriptOutput(result.Output.TrimEnd());
             if (!result.Success)
-                AppendScriptErrorOutput("error: " + (result.Error ?? "Script failed."));
-            ScriptStatus = result.Success
-                ? $"OK · {result.Elapsed.TotalMilliseconds:0} ms"
-                : $"Error · {result.Elapsed.TotalMilliseconds:0} ms";
-            StatusMessage = result.Success ? "Script executed successfully." : "Script failed. See the C# Interactive panel.";
+            {
+                if (result.ErrorRuns is { Count: > 0 })
+                {
+                    var errorRuns = result.ErrorRuns.ToList();
+                    if (errorRuns.Count == 0 || !errorRuns[0].Text.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
+                        errorRuns.Insert(0, new ScriptTextRun("error: ", ScriptColorKind.Error));
+                    AppendScriptRuns(errorRuns, isError: true);
+                }
+                else if (!string.IsNullOrWhiteSpace(result.Error))
+                    AppendScriptErrorOutput(result.Error!.StartsWith("error:", StringComparison.OrdinalIgnoreCase) ? result.Error! : "error: " + result.Error);
+            }
+            ScriptStatus = result.Cancelled
+                ? "Cancelled"
+                : (result.Success
+                    ? $"OK · {result.Elapsed.TotalMilliseconds:0} ms"
+                    : $"Error · {result.Elapsed.TotalMilliseconds:0} ms");
+            StatusMessage = result.Cancelled
+                ? "Script cancelled."
+                : (result.Success ? "Script executed successfully." : "Script failed. See the Interactive panel.");
+        }
+        catch (OperationCanceledException)
+        {
+            ScriptStatus = "Cancelled";
+            StatusMessage = "Script cancelled.";
         }
         catch (Exception ex)
         {
@@ -2982,17 +3294,27 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    public async Task CancelScriptAsync()
+    {
+        try { _replRunCts?.Cancel(); } catch { }
+        var session = GetReplSession();
+        if (session is not null)
+            await session.CancelAsync();
+        ScriptStatus = "Cancelling…";
+    }
+
     public async Task RunScriptAsync()
     {
-        var ext = _extensionHost.Get<IScriptingExtension>();
+        var ext = FindScriptingExtension(_replLanguage);
         if (ext is null)
         {
-            AppendScriptErrorOutput("C# Scripting extension is not loaded.");
+            AppendScriptErrorOutput($"{_replLanguage} Scripting extension is not loaded.");
             ScriptStatus = "Unavailable";
             return;
         }
         if (string.IsNullOrWhiteSpace(ScriptCode))
             return;
+        EnsureReplFirstRun();
         IsScriptRunning = true;
         ScriptStatus = "Running…";
         var code = ScriptCode;
@@ -3000,27 +3322,38 @@ public sealed partial class MainWindowViewModel
         _replHistorySearchText = null;
         _replHistory.Add(code);
         RaiseReplHistoryCommands();
-        AppendScriptOutput($"> {code.Replace("\n", "\n  ")}", isError: false, isInput: true);
+        AppendScriptOutput(code, isError: false, isInput: true);
+        using var cts = new CancellationTokenSource();
+        _replRunCts = cts;
         try
         {
             if (await TryExecuteReplDirectiveAsync(ext, code))
                 return;
-            await ExecuteReplSubmissionAsync(ext, code);
+            await ExecuteReplSubmissionAsync(ext, code, cts.Token);
         }
         finally
         {
+            if (ReferenceEquals(_replRunCts, cts))
+                _replRunCts = null;
             IsScriptRunning = false;
         }
     }
 
-    private void ResetScript()
+    private void ResetScript() => _ = ResetScriptAsync(loadConfig: true);
+
+    private async Task ResetScriptAsync(bool loadConfig)
     {
-        _extensionHost.Get<IScriptingExtension>()?.Reset();
+        var session = GetReplSession();
+        if (session is not null)
+            await session.ResetAsync(loadConfig);
         _replExtraReferences.Clear();
         _replHistorySearchText = null;
         ScriptOutput = "";
-        ScriptStatus = "Session reset — variables cleared.";
-        StatusMessage = "C# Interactive session reset.";
+        ScriptOutputLines.Clear();
+        ScriptStatus = loadConfig
+            ? $"{_replLanguage} Interactive session reset — variables cleared."
+            : $"{_replLanguage} Interactive session reset (noconfig) — variables cleared.";
+        StatusMessage = $"{_replLanguage} Interactive session reset.";
     }
 
     // ---------------------------------------------------------------------

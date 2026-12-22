@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
+using DnSpy.Extensions;
 
 namespace DnSpy.App.Views;
 
@@ -56,6 +57,7 @@ public partial class SettingsDialog : Window
         ["repl.general"] = "repl c# interactive scripting font family size word wrap line numbers highlight current line tab size",
         ["bookmarks.general"] = "bookmarks bookmark syntax highlight colorize names labels markers tool window",
         ["extensions"] = "extensions loaded plugins features",
+        ["mcp.general"] = "mcp model context protocol server http sse streamable enable host port log loopback",
         ["about"] = "about version runtime framework decompiler metadata profile gpl license",
     };
 
@@ -106,6 +108,17 @@ public partial class SettingsDialog : Window
 
         ExtensionsList.ItemsSource = vm.Extensions.Extensions;
         ExtensionsSummaryText.Text = $"{vm.Extensions.Extensions.Count} extension(s) loaded from the built-in extension assemblies and the extensions folder.";
+        var extensionDir = Path.Combine(AppContext.BaseDirectory, "extensions");
+        ExtensionsDirectoryText.Text = $"Scan folders: {AppContext.BaseDirectory}, {extensionDir}, Extensions/*/ and DNSPY_EXTENSION_DIRECTORY.";
+        FailedExtensionsList.ItemsSource = vm.Extensions.FailedExtensions;
+        McpLogText.Text = vm.McpLogText;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainWindowViewModel.McpLogText))
+                McpLogText.Text = vm.McpLogText;
+        };
+        RefreshExtensionManagementRows();
+        AddExtensionSettingsPages();
         DecompilerInfoText.Text = DecompilerService.Version + " · " + DecompilerService.DescribeSettings();
         AboutDecompilerText.Text = DecompilerService.Version;
         RuntimeText.Text = $".NET {Environment.Version} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
@@ -244,6 +257,9 @@ public partial class SettingsDialog : Window
         _nodesByKey["extensions"] = _categoryRoots[^1];
         _pageKeys.Add("extensions");
         _pageControls["extensions"] = PageExtensions;
+
+        var mcp = Group("MCP Server");
+        RegisterPage(mcp, "General", "mcp.general", PageMcp);
 
         _categoryRoots.Add(new SettingsCategoryNode { Title = "About", PageKey = "about" });
         _nodesByKey["about"] = _categoryRoots[^1];
@@ -772,10 +788,22 @@ public partial class SettingsDialog : Window
         var working = _working.Clone();
         working.SettingsLastPageKey = _currentPageKey;
         working.Normalize();
+        var disabledChanged = !(working.DisabledExtensions ?? new List<string>())
+            .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
+            .SequenceEqual((_original?.DisabledExtensions ?? new List<string>())
+                .OrderBy(x => x, StringComparer.OrdinalIgnoreCase));
+        foreach (var provider in _vm.Extensions.SettingsPages)
+        {
+            try { provider.Save(); } catch { }
+        }
         _closedWithDecision = true;
         DecompilerLayoutSettingsSync.Apply(working, _vm.Workspace.Decompiler.Preferences);
         _vm.ApplySettings(working);
         _vm.SaveSettings();
+        if (disabledChanged)
+        {
+            try { _vm.Extensions.Discover(); } catch { }
+        }
         Close(true);
         return true;
     }
@@ -792,5 +820,202 @@ public partial class SettingsDialog : Window
             PersistLastPageKey();
         }
         Close(false);
+    }
+
+    private void RefreshExtensionManagementRows()
+    {
+        if (_vm is null || ExtensionRowsPanel is null)
+            return;
+        ExtensionRowsPanel.Children.Clear();
+        var disabled = _working.DisabledExtensions ?? new List<string>();
+        foreach (var info in _vm.Extensions.Extensions.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var id = info.Id;
+            var panel = new StackPanel { Spacing = 2 };
+            var check = new CheckBox
+            {
+                Content = $"{info.Name}  v{info.Version}  [{info.Id}]",
+                IsChecked = !disabled.Contains(id, StringComparer.OrdinalIgnoreCase),
+            };
+            check.IsCheckedChanged += (_, _) =>
+            {
+                var list = _working.DisabledExtensions ??= new List<string>();
+                list.RemoveAll(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase));
+                if (check.IsChecked != true)
+                    list.Add(id);
+            };
+            panel.Children.Add(check);
+            if (!string.IsNullOrEmpty(info.AssemblyPath))
+                panel.Children.Add(new TextBlock
+                {
+                    Text = info.AssemblyPath,
+                    FontSize = 10.5,
+                    Foreground = ResourceBrush("TextMutedBrush") ?? Brushes.Gray,
+                    TextWrapping = TextWrapping.Wrap,
+                });
+            if (!string.IsNullOrEmpty(info.Error))
+                panel.Children.Add(new TextBlock
+                {
+                    Text = info.Error,
+                    FontSize = 11,
+                    Foreground = ResourceBrush("ErrorBrush") ?? Brushes.Red,
+                    TextWrapping = TextWrapping.Wrap,
+                });
+            ExtensionRowsPanel.Children.Add(new Border
+            {
+                BorderBrush = ResourceBrush("BorderBrushX") ?? Brushes.DimGray,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(3),
+                Padding = new Thickness(8, 5),
+                Child = panel,
+            });
+        }
+        var failed = _vm.Extensions.FailedExtensions;
+        FailedExtensionsHeader.IsVisible = failed.Count > 0;
+        FailedExtensionsList.ItemsSource = failed.ToList();
+        ExtensionsSummaryText.Text = $"{_vm.Extensions.Extensions.Count} extension(s) ({_vm.Extensions.Extensions.Count(e => e.Enabled)} enabled, {_vm.Extensions.Extensions.Count(e => !e.Enabled)} disabled), {failed.Count} failed.";
+        ExtensionsList.ItemsSource = _vm.Extensions.Extensions;
+    }
+
+    private void ReloadExtensions_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        _vm.Settings.DisabledExtensions = (_working.DisabledExtensions ?? new List<string>()).ToList();
+        try { _vm.Extensions.Discover(); } catch { }
+        RefreshExtensionManagementRows();
+    }
+
+    private void OpenExtensionsFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        var dir = Path.Combine(AppContext.BaseDirectory, "extensions");
+        if (!Directory.Exists(dir))
+            Directory.CreateDirectory(dir);
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = dir,
+                UseShellExecute = true,
+            });
+        }
+        catch
+        {
+            // Headless environments have no shell; the path is displayed in the page.
+        }
+        ExtensionsDirectoryText.Text = $"Extension folder: {dir}";
+    }
+
+    private void CopyExtensionsLog_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        var text = _vm.Extensions.FormatSummary();
+        if (_vm.Extensions.FailedExtensions.Count > 0)
+        {
+            text += "\n\nFailed extensions:\n";
+            foreach (var failed in _vm.Extensions.FailedExtensions)
+                text += $"--- {failed.DisplayText}\n{failed.ExceptionText}\n";
+        }
+        _ = _vm.CopyTextToClipboardAsync(text);
+    }
+
+    private void AddExtensionSettingsPages()
+    {
+        if (_vm is null || _vm.Extensions.SettingsPages.Count == 0)
+            return;
+        SettingsCategoryNode? group = null;
+        foreach (var provider in _vm.Extensions.SettingsPages)
+        {
+            try
+            {
+                provider.Load();
+                object? viewObject = provider.CreateView();
+                Control view = BuildExtensionSettingsView(provider, viewObject);
+                var scroll = new ScrollViewer { IsVisible = false, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+                scroll.Content = view;
+                if (PageExtensions.Parent is Panel pagesPanel)
+                    pagesPanel.Children.Add(scroll);
+                string key = "extensionpage." + provider.Id;
+                if (group is null)
+                {
+                    group = new SettingsCategoryNode { Title = provider.Category.Length > 0 ? provider.Category : "Extension Settings" };
+                    _categoryRoots.Add(group);
+                }
+                var node = new SettingsCategoryNode { Title = provider.Title, PageKey = key };
+                group.Children.Add(node);
+                _nodesByKey[key] = node;
+                _pageKeys.Add(key);
+                _pageControls[key] = scroll;
+                _filteredPageKeys.Add(key);
+                _pageSearchText[key] = string.Join(" ", provider.Id, provider.Title, provider.Category, provider.Description, provider.SearchKeywords);
+            }
+            catch
+            {
+                // A broken extension settings page must not break the Options dialog.
+            }
+        }
+        if (group is not null)
+        {
+            CategoryTree.ItemsSource = null;
+            CategoryTree.ItemsSource = _categoryRoots;
+        }
+    }
+
+    private static Control BuildExtensionSettingsView(IAppSettingsPageProvider provider, object? viewObject)
+    {
+        if (viewObject is Control existingControl)
+            return existingControl;
+        var panel = new StackPanel { Spacing = 8, MaxWidth = 660, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
+        panel.Children.Add(new TextBlock { Text = provider.Title, FontSize = 18, FontWeight = FontWeight.SemiBold });
+        if (viewObject is null)
+        {
+            panel.Children.Add(new TextBlock { Text = "This extension settings page has no editable UI object.", Foreground = Brushes.Gray });
+            return panel;
+        }
+        foreach (var property in viewObject.GetType().GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+        {
+            if (!property.CanRead || property.CanWrite || property.GetIndexParameters().Length > 0)
+                continue;
+            if (property.PropertyType == typeof(bool))
+            {
+                var check = new CheckBox { Content = SplitWords(property.Name), IsChecked = property.GetValue(viewObject) is true };
+                var captured = property;
+                check.IsCheckedChanged += (_, _) => captured.SetValue(viewObject, check.IsChecked == true);
+                panel.Children.Add(check);
+            }
+            else if (property.PropertyType == typeof(string))
+            {
+                panel.Children.Add(new TextBlock { Text = SplitWords(property.Name), FontSize = 11.5 });
+                var textBox = new TextBox { Text = property.GetValue(viewObject) as string ?? "" };
+                var captured = property;
+                textBox.TextChanged += (_, _) => captured.SetValue(viewObject, textBox.Text ?? "");
+                panel.Children.Add(textBox);
+            }
+        }
+        return panel;
+    }
+
+    private static IBrush? ResourceBrush(string key)
+    {
+        try
+        {
+            if (Application.Current is not null && Application.Current.TryFindResource(key, out var value) && value is IBrush brush)
+                return brush;
+        }
+        catch { }
+        return null;
+    }
+
+    private static string SplitWords(string name)
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < name.Length; i++)
+        {
+            if (i > 0 && char.IsUpper(name[i]) && !char.IsUpper(name[i - 1]))
+                sb.Append(' ');
+            sb.Append(name[i]);
+        }
+        return sb.ToString();
     }
 }

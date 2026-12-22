@@ -140,6 +140,59 @@ internal static class TargetResolver
 		throw new CliOperationException(message);
 	}
 
+	public static ResolvedTarget ResolveField(LoadedAssembly assembly, string spec) =>
+		ResolveMember(assembly, spec, AssemblyNodeKind.Field);
+
+	public static ResolvedTarget ResolveProperty(LoadedAssembly assembly, string spec) =>
+		ResolveMember(assembly, spec, AssemblyNodeKind.Property);
+
+	public static ResolvedTarget ResolveEvent(LoadedAssembly assembly, string spec) =>
+		ResolveMember(assembly, spec, AssemblyNodeKind.Event);
+
+	public static ResolvedTarget ResolveMember(LoadedAssembly assembly, string spec, AssemblyNodeKind kind)
+	{
+		if (string.IsNullOrWhiteSpace(spec))
+			throw new CliOperationException($"{kind} target is empty.");
+		var separator = spec.IndexOf("::", StringComparison.Ordinal);
+		if (separator < 0)
+			throw new CliOperationException($"{kind} target '{spec}' must use the form 'Namespace.Type::Member'.");
+		var typePart = spec[..separator].Trim();
+		var memberPart = spec[(separator + 2)..].Trim();
+		if (typePart.Length == 0 || memberPart.Length == 0)
+			throw new CliOperationException($"{kind} target '{spec}' must use the form 'Namespace.Type::Member'.");
+		var type = ResolveTypeDef(assembly, typePart);
+		var typeName = DisplayFormatter.FormatTypeDefFullName(type);
+
+		if (memberPart.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+		{
+			var token = ParseToken(memberPart);
+			var node = assembly.FindNodeByToken(token);
+			if (node is null || node.Kind != kind)
+				throw new CliOperationException($"No {kind.ToString().ToLowerInvariant()} with token {FormatToken(token)} was found in '{typeName}'.");
+			return new ResolvedTarget(token, kind, node.DisplayName);
+		}
+
+		var members = kind switch
+		{
+			AssemblyNodeKind.Field => type.Fields.Select(f => (Token: unchecked((int)f.MDToken.Raw), Name: f.Name?.String ?? "", Display: DisplayFormatter.FormatField(f))).ToList(),
+			AssemblyNodeKind.Property => type.Properties.Select(p => (Token: unchecked((int)p.MDToken.Raw), Name: p.Name?.String ?? "", Display: DisplayFormatter.FormatProperty(p))).ToList(),
+			AssemblyNodeKind.Event => type.Events.Select(e => (Token: unchecked((int)e.MDToken.Raw), Name: e.Name?.String ?? "", Display: DisplayFormatter.FormatEvent(e))).ToList(),
+			_ => new List<(int Token, string Name, string Display)>(),
+		};
+		var exact = members.Where(m => string.Equals(m.Name, memberPart, StringComparison.Ordinal) ||
+			string.Equals(m.Display, memberPart, StringComparison.Ordinal) ||
+			string.Equals(Formatting.CleanSignature(m.Display), memberPart, StringComparison.Ordinal)).ToList();
+		if (exact.Count == 1)
+			return new ResolvedTarget(exact[0].Token, kind, exact[0].Display);
+		if (exact.Count > 1)
+			throw new CliOperationException($"{kind} '{memberPart}' is ambiguous in '{typeName}'. Candidates: {string.Join(", ", exact.Select(m => m.Display))}");
+		var ci = members.Where(m => string.Equals(m.Name, memberPart, StringComparison.OrdinalIgnoreCase)).ToList();
+		if (ci.Count == 1)
+			return new ResolvedTarget(ci[0].Token, kind, ci[0].Display);
+		var candidates = string.Join(", ", members.Select(m => m.Display));
+		throw new CliOperationException($"{kind} '{memberPart}' was not found in '{typeName}'." + (candidates.Length > 0 ? $" Candidates: {candidates}" : ""));
+	}
+
 	public static ResolvedTarget ResolveToken(LoadedAssembly assembly, string tokenText)
 	{
 		var token = ParseToken(tokenText);

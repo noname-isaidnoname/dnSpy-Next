@@ -1,0 +1,9 @@
+# Visual Basic Interactive response file
+/Imports:Microsoft.VisualBasic
+/Imports:System
+/Imports:System.Collections
+/Imports:System.Collections.Generic
+#/Imports:System.Console
+/Imports:System.Diagnostics
+/Imports:System.Linq
+/Imports:System.Xml.Linq

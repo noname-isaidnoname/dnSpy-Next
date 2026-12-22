@@ -17,6 +17,7 @@ public enum BottomDockTab
     Scripting,
     Debug,
     Bookmarks,
+    StringSearcher,
 }
 
 public sealed record NavigationEntry(
@@ -39,8 +40,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly SettingsService _settingsService;
     private IFileDialogService _dialogs;
-    private readonly AssemblySearchService _searchService = new();
-    private readonly AssemblyAnalyzer _analyzer = new();
     private readonly AssemblyEditor _assemblyEditor = new();
     private readonly ProjectExporter _exporter = new();
     private readonly ExtensionHost _extensionHost;
@@ -80,6 +79,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Analyzer = new AnalyzerPanelViewModel(this);
         Output = new OutputPanelViewModel();
         _extensionHost = new ExtensionHost((message, level) => Output.Add(message, level, "Extensions"));
+        _extensionHost.SetProfileDirectory(_settingsService.ProfileDirectory);
+        _extensionHost.Configure(
+            Workspace,
+            _dialogs,
+            () => CurrentAssembly,
+            () => Explorer.SelectedNode?.Node,
+            (message, level, source) => Output.Add(message, level, source),
+            text => CopyTextToClipboardAsync(text),
+            viewModel: this);
         Output.OptionsChanged += (_, _) => SyncOutputOptionsToSettings();
 
         OpenAssemblyCommand = new AsyncRelayCommand(OpenAssemblyFromDialogAsync);
@@ -104,6 +112,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ShowSearchDockCommand = new RelayCommand(() => RequestSearchFocus());
         ShowAnalyzerDockCommand = new RelayCommand(() => ShowBottomDock(BottomDockTab.Analyzer));
         ShowOutputDockCommand = new RelayCommand(() => ShowBottomDock(BottomDockTab.Output));
+        InitializePanelExtensions();
         CloseBottomDockCommand = new RelayCommand(() => IsBottomDockVisible = false);
         SelectDockTabCommand = new RelayCommand(p => SelectDockTab(p));
         ClearOutputCommand = new RelayCommand(() => Output.Clear(), () => Output.HasEntries);
@@ -199,6 +208,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Output.Add($"Decompiler engine: {DecompilerService.Version}", OutputLevel.Info);
         _extensionHost.Discover();
         StartupProfiler.Mark("vm: extensions discovered");
+        ApplyMcpSettings();
         ApplyOwnedDecompilerSettings(_settingsService.Current);
         OnPropertyChanged(nameof(Extensions));
         OnPropertyChanged(nameof(HasExtensions));
@@ -307,6 +317,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 OnPropertyChanged(nameof(IsScriptingTabActive));
                 OnPropertyChanged(nameof(IsDebugTabActive));
                 OnPropertyChanged(nameof(IsBookmarksTabActive));
+                OnPropertyChanged(nameof(IsStringSearcherTabActive));
                 OnPropertyChanged(nameof(DockHeaderTitle));
             }
         }
@@ -318,6 +329,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool IsScriptingTabActive => SelectedBottomTab == BottomDockTab.Scripting;
     public bool IsDebugTabActive => SelectedBottomTab == BottomDockTab.Debug;
     public bool IsBookmarksTabActive => SelectedBottomTab == BottomDockTab.Bookmarks;
+    public bool IsStringSearcherTabActive => SelectedBottomTab == BottomDockTab.StringSearcher;
     public string DockHeaderTitle => SelectedBottomTab switch
     {
         BottomDockTab.Search => "Search Results",
@@ -325,6 +337,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         BottomDockTab.Output => "Output",
         BottomDockTab.Scripting => "C# Interactive",
         BottomDockTab.Bookmarks => "Bookmarks",
+        BottomDockTab.StringSearcher => "String References",
         _ => "Debug & Diagnostics",
     };
     public string OutputBadge => Output.Entries.Count > 0 ? Output.Entries.Count.ToString() : "";
@@ -619,16 +632,27 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void ApplyBamlExtensionOptions(AppSettings settings)
     {
-        if (_extensionHost.Get<IBamlDecompilerExtension>() is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension extension)
+        var extension = _extensionHost.Get<IBamlDecompilerExtension>();
+        if (extension is null)
+            return;
+        var optionsProperty = extension.GetType().GetProperty("Options");
+        var options = optionsProperty?.GetValue(extension);
+        if (options is null)
+            return;
+        void Set(string name, object value)
         {
-            extension.Options = new DnSpy.Extension.BamlDecompiler.BamlDecompilationOptions
+            try
             {
-                DisassembleBaml = settings.BamlDisassembleBaml,
-                UseTabs = settings.BamlUseTabs,
-                NewLineOnAttributes = settings.BamlOneAttributePerLine,
-                EmitErrorComments = settings.BamlEmitErrorComments,
-            };
+                var prop = options.GetType().GetProperty(name);
+                if (prop is not null && prop.CanWrite)
+                    prop.SetValue(options, value);
+            }
+            catch { }
         }
+        Set("DisassembleBaml", settings.BamlDisassembleBaml);
+        Set("UseTabs", settings.BamlUseTabs);
+        Set("NewLineOnAttributes", settings.BamlOneAttributePerLine);
+        Set("EmitErrorComments", settings.BamlEmitErrorComments);
     }
 
     public void SaveSettings()
@@ -1933,7 +1957,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         };
         try
         {
-            var response = await Task.Run(() => _searchService.SearchAdvanced(Workspace, options));
+            var response = await Task.Run(() => CoreExtensionFallbacks.Search.SearchAdvanced(Workspace, options));
             Search.SetResults(response, options.Target);
             var message = response.Error is not null
                 ? $"Search \"{query}\": error — {response.Error}"
@@ -2096,6 +2120,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await AnalyzeSearchResultAsync(selectedSearchItem);
             return;
         }
+        var selectedNodes = Explorer.SelectedNodes
+            .Where(v => v is not null && !v.IsPlaceholder)
+            .Select(v => v.Node)
+            .Where(n => n is not null)
+            .Distinct()
+            .ToList();
+        if (selectedNodes.Count > 1)
+        {
+            await AnalyzeNodesAsync(selectedNodes);
+            return;
+        }
         var node = AnalyzeTargetNode;
         if (node is not null)
             await AnalyzeNodeAsync(node);
@@ -2111,10 +2146,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         StatusMessage = $"Analyzing {node.DisplayName}…";
         try
         {
-            var report = await Task.Run(() => _analyzer.AnalyzeReport(Workspace, node, ct), ct);
+            var report = await Task.Run(() => AnalyzeReport(node, ct), ct);
             if (ct.IsCancellationRequested)
                 return;
-            Analyzer.AddReport(report, BuildAnalysisKey(node));
+            Analyzer.AddReport(report, BuildAnalysisKey(node), node);
             var message = $"Analyzed {report.TargetTitle}: {report.Summary}";
             Output.Add(message, OutputLevel.Info);
             StatusMessage = report.Summary;
@@ -2297,6 +2332,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
         IsBottomDockVisible = true;
         if (tab == BottomDockTab.Debug && DebugProcesses.Count == 0)
             RefreshProcesses();
+        if (tab == BottomDockTab.Scripting)
+            EnsureReplFirstRun();
+        if (tab == BottomDockTab.StringSearcher)
+        {
+            StringSearcher.SetScopeFromSelection();
+            if (!StringSearcher.HasSearched)
+                _ = StringSearcher.StartSearchIfNotStartedAsync();
+        }
     }
 
     private void SelectDockTab(object? parameter)
@@ -2312,6 +2355,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
             SelectedBottomTab = parsed;
             if (parsed == BottomDockTab.Debug && DebugProcesses.Count == 0)
                 RefreshProcesses();
+            if (parsed == BottomDockTab.Scripting)
+                EnsureReplFirstRun();
+            if (parsed == BottomDockTab.StringSearcher)
+            {
+                StringSearcher.SetScopeFromSelection();
+                if (!StringSearcher.HasSearched)
+                    _ = StringSearcher.StartSearchIfNotStartedAsync();
+            }
         }
     }
 
@@ -2800,13 +2851,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private Task FindStringReferencesInModuleAsync()
     {
-        var assembly = Explorer.SelectedNode is { IsPlaceholder: false } n ? n.Node.Assembly : CurrentAssembly;
+        var selected = Explorer.SelectedNode is { IsPlaceholder: false } n ? n.Node : null;
+        var assembly = selected?.Assembly ?? CurrentAssembly;
         if (assembly is null)
             return Task.CompletedTask;
+        ShowBottomDock(BottomDockTab.StringSearcher);
+        StringSearcher.SetScopeFromNode(selected);
+        if (StringSearcher.ScopeAssemblies.Count == 0)
+            StringSearcher.SetScope(assembly);
+        _ = StringSearcher.StartSearchIfNotStartedAsync();
         if (StringReferencesDialogRequested is not null)
             StringReferencesDialogRequested.Invoke(this, assembly);
-        else
-            ShowBottomDock(BottomDockTab.Search);
         return Task.CompletedTask;
     }
 
@@ -2815,10 +2870,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var assembly = node?.Assembly ?? CurrentAssembly;
         if (assembly is null)
             return;
+        ShowBottomDock(BottomDockTab.StringSearcher);
+        StringSearcher.SetScopeFromNode(node);
+        if (StringSearcher.ScopeAssemblies.Count == 0)
+            StringSearcher.SetScope(assembly);
+        _ = StringSearcher.StartSearchIfNotStartedAsync();
         if (StringReferencesDialogRequested is not null)
             StringReferencesDialogRequested.Invoke(this, assembly);
-        else
-            _ = FindStringReferencesInModuleAsync();
     }
 
     private async Task ShowAboutAsync()

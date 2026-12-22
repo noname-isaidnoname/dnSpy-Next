@@ -31,6 +31,10 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <TextBox x:Name="OutputFilterBox" Width="180" MinHeight="24" Padding="6,2" FontSize="11.5"
+                             Text="{Binding Output.FilterText, Mode=TwoWay}" PlaceholderText="Filter output…" />
+                </StackPanel>
                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                     <CheckBox x:Name="WordWrapCheck" Content="Word Wrap" IsChecked="{Binding Output.WordWrap, Mode=TwoWay}"
                               ToolTip.Tip="Toggle word wrap (Ctrl+E, Ctrl+W)" FontSize="11.5" MinHeight="24" />

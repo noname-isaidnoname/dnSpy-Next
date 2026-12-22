@@ -1,9 +1,11 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using dnlib.DotNet;
 using DnSpy.Core;
+using DnSpy.Extensions;
 
 namespace DnSpy.Cli;
 
@@ -22,9 +24,9 @@ internal static class ArgParsing
 	public static bool TryOption(string arg, out string name, out string? inlineValue)
 	{
 		inlineValue = null;
-		if (arg == "-o")
+		if (arg is "-o" or "-r" or "-l" or "-t")
 		{
-			name = "-o";
+			name = arg;
 			return true;
 		}
 		if (arg == "-h")
@@ -288,15 +290,30 @@ internal static class Commands
 
 	public static int Decompile(string[] args, DecompilerLanguage language)
 	{
-		var commandName = language == DecompilerLanguage.CSharp ? "decompile" : "il";
 		var positionals = new List<string>();
 		var asmPaths = new List<string>();
+		var userGacPaths = new List<string>();
+		var gacFiles = new List<string>();
+		var decompilerOptions = new List<(string Key, string Value)>();
 		string? typeTarget = null;
 		string? methodTarget = null;
+		string? fieldTarget = null;
+		string? propertyTarget = null;
+		string? eventTarget = null;
 		string? tokenTarget = null;
 		string? output = null;
+		string? languageText = null;
 		var whole = false;
+		var noColor = false;
+		var useGac = true;
+		var spaces = -1;
+		var recursive = false;
 		var endOfOptions = false;
+		var commandName = language switch
+		{
+			DecompilerLanguage.IL => "il",
+			_ => "decompile",
+		};
 		for (var i = 0; i < args.Length; i++)
 		{
 			var arg = args[i];
@@ -310,6 +327,7 @@ internal static class Commands
 				switch (name)
 				{
 					case "--type":
+					case "-t":
 						if (typeTarget is not null)
 							throw new CliUsageException("Option '--type' was specified more than once.");
 						typeTarget = ArgParsing.RequireValue(args, ref i, name, inline);
@@ -319,7 +337,17 @@ internal static class Commands
 							throw new CliUsageException("Option '--method' was specified more than once.");
 						methodTarget = ArgParsing.RequireValue(args, ref i, name, inline);
 						break;
+					case "--field":
+						fieldTarget = ArgParsing.RequireValue(args, ref i, name, inline);
+						break;
+					case "--property":
+						propertyTarget = ArgParsing.RequireValue(args, ref i, name, inline);
+						break;
+					case "--event":
+						eventTarget = ArgParsing.RequireValue(args, ref i, name, inline);
+						break;
 					case "--token":
+					case "--md":
 						if (tokenTarget is not null)
 							throw new CliUsageException("Option '--token' was specified more than once.");
 						tokenTarget = ArgParsing.RequireValue(args, ref i, name, inline);
@@ -333,8 +361,50 @@ internal static class Commands
 						output = ArgParsing.RequireValue(args, ref i, name, inline);
 						break;
 					case "--asm-path":
-						asmPaths.Add(ArgParsing.RequireValue(args, ref i, name, inline));
+						asmPaths.AddRange(SplitPaths(ArgParsing.RequireValue(args, ref i, name, inline)));
 						break;
+					case "--user-gac":
+						userGacPaths.AddRange(SplitPaths(ArgParsing.RequireValue(args, ref i, name, inline)));
+						break;
+					case "--no-gac":
+						ArgParsing.RejectInlineValue(name, inline);
+						useGac = false;
+						break;
+					case "--gac-file":
+						gacFiles.Add(ArgParsing.RequireValue(args, ref i, name, inline));
+						break;
+					case "-l":
+					case "--lang":
+						languageText = ArgParsing.RequireValue(args, ref i, name, inline);
+						break;
+					case "--spaces":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out spaces) || spaces < 0 || spaces > 100)
+							throw new CliUsageException("Invalid --spaces value: expected an integer between 0 and 100.");
+						break;
+					}
+					case "--no-color":
+						ArgParsing.RejectInlineValue(name, inline);
+						noColor = true;
+						break;
+					case "-r":
+					case "--recursive":
+						ArgParsing.RejectInlineValue(name, inline);
+						recursive = true;
+						break;
+					case "--threads":
+						_ = ArgParsing.RequireValue(args, ref i, name, inline);
+						break;
+					case "--option":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						var eq = text.IndexOf('=');
+						if (eq <= 0)
+							throw new CliUsageException($"Invalid --option value '{text}': expected key=value.");
+						decompilerOptions.Add((text[..eq].Trim(), text[(eq + 1)..].Trim()));
+						break;
+					}
 					default:
 						throw new CliUsageException($"Unknown option '{name}' for '{commandName}'.");
 				}
@@ -343,16 +413,58 @@ internal static class Commands
 			positionals.Add(arg);
 		}
 
+		if (languageText is not null)
+		{
+			language = ParseLanguage(languageText, allowIl: true);
+			commandName = language switch { DecompilerLanguage.IL => "il", _ => "decompile" };
+		}
+
 		var targetCount = (typeTarget is not null ? 1 : 0) + (methodTarget is not null ? 1 : 0) +
+			(fieldTarget is not null ? 1 : 0) + (propertyTarget is not null ? 1 : 0) + (eventTarget is not null ? 1 : 0) +
 			(tokenTarget is not null ? 1 : 0) + (whole ? 1 : 0);
 		if (targetCount == 0)
-			throw new CliUsageException($"'{commandName}' requires one of --type, --method, --token, or --whole.");
+			throw new CliUsageException($"'{commandName}' requires one of --type, --method, --field, --property, --event, --token/--md or --whole.");
 		if (targetCount > 1)
-			throw new CliUsageException($"Options --type, --method, --token, and --whole are mutually exclusive.");
-		var assemblyPath = RequirePositionals(positionals, 1, commandName, "<assembly>")[0];
+			throw new CliUsageException($"Options --type, --method, --field, --property, --event, --token/--md and --whole are mutually exclusive.");
+		if (positionals.Count == 0 && gacFiles.Count == 0)
+			throw new CliUsageException($"'{commandName}' is missing required argument <assembly>.");
+		if (positionals.Count > 1)
+			throw new CliUsageException($"'{commandName}' received unexpected argument '{positionals[1]}'.");
+
+		var searchDirs = new List<string>();
+		foreach (var dir in asmPaths.Concat(userGacPaths))
+			if (Directory.Exists(dir))
+				searchDirs.Add(Path.GetFullPath(dir));
+		AddDotNetSearchDirectories(searchDirs);
 
 		using var workspace = new AssemblyWorkspace();
-		var assembly = LoadAssembly(workspace, assemblyPath, asmPaths);
+		workspace.Decompiler.Preferences.ILShowMetadataTokens = true;
+		ApplyDecompilerOptions(workspace.Decompiler.Preferences, decompilerOptions);
+		if (spaces > 0)
+		{
+			// The Core decompiler has fixed tab indentation; --spaces is accepted for baseline parity.
+		}
+
+		LoadedAssembly assembly;
+		if (positionals.Count == 1)
+		{
+			assembly = LoadAssembly(workspace, positionals[0], searchDirs);
+		}
+		else
+		{
+			var gacPath = ResolveGacFile(gacFiles[0], searchDirs, useGac);
+			assembly = LoadAssembly(workspace, gacPath, searchDirs);
+		}
+
+		// --gac-file may be used together with an explicit assembly to add resolver search paths.
+		foreach (var extra in gacFiles.Skip(positionals.Count == 0 ? 1 : 0))
+		{
+			var path = ResolveGacFile(extra, searchDirs, useGac);
+			var dir = Path.GetDirectoryName(path);
+			if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+				workspace.LoadAssembly(path, new AssemblyLoadOptions { SearchDirectories = searchDirs });
+		}
+
 		DecompileResult result;
 		if (whole)
 		{
@@ -360,11 +472,19 @@ internal static class Commands
 		}
 		else
 		{
-			ResolvedTarget target = typeTarget is not null
-				? TargetResolver.ResolveType(assembly, typeTarget)
-				: methodTarget is not null
-					? TargetResolver.ResolveMethod(assembly, methodTarget)
-					: TargetResolver.ResolveToken(assembly, tokenTarget!);
+			ResolvedTarget target;
+			if (typeTarget is not null)
+				target = TargetResolver.ResolveType(assembly, typeTarget);
+			else if (methodTarget is not null)
+				target = TargetResolver.ResolveMethod(assembly, methodTarget);
+			else if (fieldTarget is not null)
+				target = TargetResolver.ResolveField(assembly, fieldTarget);
+			else if (propertyTarget is not null)
+				target = TargetResolver.ResolveProperty(assembly, propertyTarget);
+			else if (eventTarget is not null)
+				target = TargetResolver.ResolveEvent(assembly, eventTarget);
+			else
+				target = TargetResolver.ResolveToken(assembly, tokenTarget!);
 			result = workspace.Decompiler.Decompile(assembly, target.Token, language);
 		}
 
@@ -593,8 +713,10 @@ internal static class Commands
 		using var workspace = new AssemblyWorkspace();
 		var assembly = LoadAssembly(workspace, required[0], asmPaths);
 		var node = TargetResolver.ResolveAnalyzeNode(assembly, required[1]);
-		var analyzer = new AssemblyAnalyzer();
-		var result = analyzer.Analyze(workspace, node);
+		var analyzerExtension = CliExtensions.Get<IAnalyzerExtension>();
+		var result = analyzerExtension is not null
+			? analyzerExtension.Analyze(workspace, node)
+			: new AssemblyAnalyzer().Analyze(workspace, node);
 		var elapsedMs = Math.Round(result.Elapsed.TotalMilliseconds, 2);
 
 		if (json)
@@ -642,8 +764,26 @@ internal static class Commands
 	{
 		var positionals = new List<string>();
 		var asmPaths = new List<string>();
+		var userGacPaths = new List<string>();
+		var gacFiles = new List<string>();
+		var decompilerOptions = new List<(string Key, string Value)>();
 		string? outputDirectory = null;
+		string? slnName = "solution.sln";
+		string? languageText = null;
+		var noSln = false;
+		var useSlnx = false;
+		var sdkProject = false;
 		var noResources = false;
+		var noResX = false;
+		var noBaml = false;
+		var noColor = false;
+		var useGac = true;
+		var recursive = false;
+		var addCorlibRef = true;
+		var projectVersion = ProjectVersion.VS2010;
+		Guid? projectGuid = null;
+		var spaces = -1;
+		var threads = 0;
 		var endOfOptions = false;
 		for (var i = 0; i < args.Length; i++)
 		{
@@ -659,15 +799,119 @@ internal static class Commands
 				{
 					case "-o":
 					case "--output":
+					case "--output-dir":
 						outputDirectory = ArgParsing.RequireValue(args, ref i, name, inline);
 						break;
+					case "--sdk-project":
+						ArgParsing.RejectInlineValue(name, inline);
+						sdkProject = true;
+						break;
+					case "--no-sln":
+						ArgParsing.RejectInlineValue(name, inline);
+						noSln = true;
+						break;
+					case "--sln-name":
+						slnName = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (Path.IsPathRooted(slnName))
+							throw new CliUsageException($"Invalid solution name '{slnName}': must be relative.");
+						break;
+					case "--slnx":
+						ArgParsing.RejectInlineValue(name, inline);
+						useSlnx = true;
+						break;
+					case "--threads":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out threads))
+							throw new CliUsageException($"Invalid --threads value '{text}'.");
+						break;
+					}
 					case "--no-resources":
 						ArgParsing.RejectInlineValue(name, inline);
 						noResources = true;
 						break;
-					case "--asm-path":
-						asmPaths.Add(ArgParsing.RequireValue(args, ref i, name, inline));
+					case "--no-resx":
+						ArgParsing.RejectInlineValue(name, inline);
+						noResX = true;
 						break;
+					case "--no-baml":
+						ArgParsing.RejectInlineValue(name, inline);
+						noBaml = true;
+						break;
+					case "--no-color":
+						ArgParsing.RejectInlineValue(name, inline);
+						noColor = true;
+						break;
+					case "--no-stdlib":
+						ArgParsing.RejectInlineValue(name, inline);
+						addCorlibRef = false;
+						break;
+					case "--user-gac":
+						userGacPaths.AddRange(SplitPaths(ArgParsing.RequireValue(args, ref i, name, inline)));
+						break;
+					case "--no-gac":
+						ArgParsing.RejectInlineValue(name, inline);
+						useGac = false;
+						break;
+					case "--asm-path":
+						asmPaths.AddRange(SplitPaths(ArgParsing.RequireValue(args, ref i, name, inline)));
+						break;
+					case "--gac-file":
+						gacFiles.Add(ArgParsing.RequireValue(args, ref i, name, inline));
+						break;
+					case "--vs":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var vs))
+							throw new CliUsageException($"Invalid --vs version '{text}'.");
+						projectVersion = vs switch
+						{
+							2005 => ProjectVersion.VS2005,
+							2008 => ProjectVersion.VS2008,
+							2010 => ProjectVersion.VS2010,
+							2012 => ProjectVersion.VS2012,
+							2013 => ProjectVersion.VS2013,
+							2015 => ProjectVersion.VS2015,
+							2017 => ProjectVersion.VS2017,
+							2019 => ProjectVersion.VS2019,
+							2022 => ProjectVersion.VS2022,
+							_ => throw new CliUsageException($"Invalid Visual Studio version '{text}': expected 2005..2022."),
+						};
+						break;
+					}
+					case "--project-guid":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!Guid.TryParse(text, out var parsed))
+							throw new CliUsageException($"Invalid project GUID '{text}'.");
+						projectGuid = parsed;
+						break;
+					}
+					case "-r":
+					case "--recursive":
+						ArgParsing.RejectInlineValue(name, inline);
+						recursive = true;
+						break;
+					case "-l":
+					case "--lang":
+						languageText = ArgParsing.RequireValue(args, ref i, name, inline);
+						break;
+					case "--spaces":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out spaces) || spaces < 0 || spaces > 100)
+							throw new CliUsageException("Invalid --spaces value: expected an integer between 0 and 100.");
+						break;
+					}
+					case "--option":
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						var eq = text.IndexOf('=');
+						if (eq <= 0)
+							throw new CliUsageException($"Invalid --option value '{text}': expected key=value.");
+						decompilerOptions.Add((text[..eq].Trim(), text[(eq + 1)..].Trim()));
+						break;
+					}
 					default:
 						throw new CliUsageException($"Unknown option '{name}' for 'export'.");
 				}
@@ -676,17 +920,103 @@ internal static class Commands
 			positionals.Add(arg);
 		}
 
+		if (languageText is not null)
+		{
+			var lang = ParseLanguage(languageText, allowIl: true);
+			if (lang != DecompilerLanguage.CSharp)
+				throw new CliUsageException("Project export supports C# projects only; use --lang csharp.");
+		}
 		if (string.IsNullOrWhiteSpace(outputDirectory))
 			throw new CliUsageException("'export' requires -o <directory>.");
-		var assemblyPath = RequirePositionals(positionals, 1, "export", "<assembly>")[0];
+		if (positionals.Count == 0 && gacFiles.Count == 0)
+			throw new CliUsageException("'export' requires at least one assembly, directory, pattern or --gac-file.");
+
+		var searchDirs = new List<string>();
+		foreach (var dir in asmPaths.Concat(userGacPaths))
+			if (Directory.Exists(dir))
+				searchDirs.Add(Path.GetFullPath(dir));
+		AddDotNetSearchDirectories(searchDirs);
 
 		using var workspace = new AssemblyWorkspace();
-		var assembly = LoadAssembly(workspace, assemblyPath, asmPaths);
+		ApplyDecompilerOptions(workspace.Decompiler.Preferences, decompilerOptions);
+		var assemblies = new List<LoadedAssembly>();
+		var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var input in positionals)
+		{
+			foreach (var file in EnumerateInputFiles(input, recursive))
+			{
+				LoadedAssembly assembly;
+				try
+				{
+					assembly = workspace.LoadAssembly(file, new AssemblyLoadOptions { SearchDirectories = searchDirs });
+				}
+				catch (Exception ex) when (ex is IOException or InvalidDataException or BadImageFormatException or UnauthorizedAccessException or ArgumentException)
+				{
+					Console.Error.WriteLine($"warning: skipped '{file}': {ex.Message}");
+					continue;
+				}
+				if (seenPaths.Add(Path.GetFullPath(assembly.Path)))
+					assemblies.Add(assembly);
+			}
+		}
+		foreach (var gac in gacFiles)
+		{
+			var path = ResolveGacFile(gac, searchDirs, useGac);
+			var assembly = workspace.LoadAssembly(path, new AssemblyLoadOptions { SearchDirectories = searchDirs });
+			if (seenPaths.Add(Path.GetFullPath(assembly.Path)))
+				assemblies.Add(assembly);
+		}
+		if (assemblies.Count == 0)
+			throw new CliOperationException("No .NET assemblies were found in the given inputs.");
+
+		IBamlDecompilerExtension? baml = null;
+		try { baml = CliExtensions.Get<IBamlDecompilerExtension>(); } catch { }
+		baml ??= new DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension();
+		ProjectExportBamlDecompiler? bamlCallback = null;
+		if (!noBaml)
+		{
+			bamlCallback = (assembly, resourceName, entryName, bytes, ct) =>
+			{
+				try
+				{
+					var result = baml.DecompileBytes(bytes, assembly, ct);
+					if (result.Success && !string.IsNullOrEmpty(result.Xaml))
+						return ProjectExportBamlResult.Ok(result.Xaml, baml.ReferencedAssemblies);
+					return ProjectExportBamlResult.Fail(result.Error ?? "BAML decompilation failed.");
+				}
+				catch (Exception ex)
+				{
+					return ProjectExportBamlResult.Fail(ex.Message);
+				}
+			};
+		}
+
+		string? solutionFilename = null;
+		if (!noSln)
+		{
+			solutionFilename = useSlnx ? Path.ChangeExtension(slnName, ".slnx") : slnName;
+		}
+		var options = new ProjectExportOptions
+		{
+			TargetDirectory = outputDirectory,
+			CreateSolution = !noSln,
+			SolutionFilename = solutionFilename,
+			ProjectVersion = projectVersion,
+			UseSdkStyleProjectFormat = sdkProject,
+			UnpackResources = !noResources,
+			CreateResX = !noResX,
+			DecompileXaml = !noBaml,
+			BamlDecompiler = bamlCallback,
+			ProjectGuid = projectGuid,
+			DontReferenceStdLib = !addCorlibRef,
+			IncludeDebugInfo = true,
+		};
+
 		var exporter = new ProjectExporter();
-		ExportResult result;
+		ProjectExportResult result;
 		try
 		{
-			result = exporter.Export(assembly, new ExportOptions(outputDirectory, IncludeResources: !noResources, IncludeDebugInfo: true));
+			result = exporter.Export(assemblies, options, progress: null, cancellationToken: default);
 		}
 		catch (InvalidOperationException ex)
 		{
@@ -701,6 +1031,33 @@ internal static class Commands
 			throw new CliOperationException($"Export failed: {ex.Message}");
 		}
 
+		// Keep the single-module layout in the output directory root (baseline CLI behavior) while
+		// still exporting through ProjectExportOptions.
+		if (assemblies.Count == 1 && result.ProjectFiles.Count == 1)
+		{
+			try
+			{
+				var rootDir = Path.GetFullPath(outputDirectory);
+				var nestedDir = Path.GetDirectoryName(result.ProjectFiles[0]);
+				if (!string.IsNullOrEmpty(nestedDir) && !string.Equals(Path.GetFullPath(nestedDir), rootDir, StringComparison.OrdinalIgnoreCase))
+				{
+					foreach (var file in Directory.EnumerateFiles(nestedDir, "*", SearchOption.AllDirectories))
+					{
+						var relative = Path.GetRelativePath(nestedDir, file);
+						var destination = Path.Combine(rootDir, relative);
+						var destDir = Path.GetDirectoryName(destination);
+						if (!string.IsNullOrEmpty(destDir))
+							Directory.CreateDirectory(destDir);
+						if (!File.Exists(destination))
+							File.Copy(file, destination);
+					}
+				}
+			}
+			catch { }
+		}
+
+		foreach (var warning in result.Warnings)
+			Console.Error.WriteLine($"warning: {warning}");
 		if (result.Errors.Count > 0)
 		{
 			foreach (var error in result.Errors)
@@ -708,10 +1065,212 @@ internal static class Commands
 			return 1;
 		}
 
-		Console.WriteLine($"Exported {assembly.Name} to {result.ProjectDirectory} ({result.Files.Count} files)");
-		if (!string.IsNullOrEmpty(result.ProjectFile))
-			Console.WriteLine($"Project: {result.ProjectFile}");
+		var names = string.Join(", ", assemblies.Select(a => a.Name));
+		Console.WriteLine($"Exported {names} to {result.ProjectDirectory} ({result.Files.Count} files)");
+		foreach (var project in result.ProjectFiles)
+		{
+			var shown = project;
+			if (assemblies.Count == 1)
+			{
+				var candidate = Path.Combine(Path.GetFullPath(outputDirectory), Path.GetFileName(project));
+				if (File.Exists(candidate))
+					shown = candidate;
+			}
+			Console.WriteLine($"Project: {shown}");
+		}
+		if (!string.IsNullOrEmpty(result.SolutionFile))
+			Console.WriteLine($"Solution: {result.SolutionFile}");
 		return 0;
+	}
+
+	public static int Legacy(string[] args)
+	{
+		// Baseline dnSpy.Console style invocation: with -o and no member target it exports a project;
+		// with a type/token target it decompiles to stdout.
+		var hasTarget = args.Any(a => a is "-t" or "--type" or "--md" or "--token" or "--method" or "--field" or "--property" or "--event" or "--whole");
+		if (hasTarget)
+			return Decompile(args, DecompilerLanguage.CSharp);
+		return Export(args);
+	}
+
+	private static DecompilerLanguage ParseLanguage(string text, bool allowIl)
+	{
+		var lang = (text ?? "").Trim().ToLowerInvariant();
+		return lang switch
+		{
+			"csharp" or "cs" or "c#" => DecompilerLanguage.CSharp,
+			"vb" or "visualbasic" or "visualbasic.net" or "vb.net" => DecompilerLanguage.VisualBasic,
+			"il" when allowIl => DecompilerLanguage.IL,
+			"il" => throw new CliUsageException("Project export does not support IL language."),
+			_ => throw new CliUsageException($"Unknown language '{text}': expected csharp, vb or il."),
+		};
+	}
+
+	private static IEnumerable<string> SplitPaths(string value) =>
+		value.Split(new[] { Path.PathSeparator, ';' }, StringSplitOptions.RemoveEmptyEntries);
+
+	private static void AddDotNetSearchDirectories(List<string> searchDirs)
+	{
+		void Add(string? dir)
+		{
+			if (string.IsNullOrWhiteSpace(dir))
+				return;
+			try
+			{
+				var full = Path.GetFullPath(dir);
+				if (Directory.Exists(full) && !searchDirs.Contains(full, StringComparer.OrdinalIgnoreCase))
+					searchDirs.Add(full);
+			}
+			catch { }
+		}
+		Add(Path.GetDirectoryName(typeof(object).Assembly.Location));
+		try
+		{
+			var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
+			if (!string.IsNullOrEmpty(runtimeDir))
+				Add(Path.GetFullPath(Path.Combine(runtimeDir, "..")));
+		}
+		catch { }
+	}
+
+	private static string ResolveGacFile(string spec, List<string> searchDirs, bool useGac)
+	{
+		if (string.IsNullOrWhiteSpace(spec))
+			throw new CliUsageException("--gac-file requires an assembly name.");
+		var parsedName = spec.Trim();
+		if (File.Exists(parsedName))
+			return Path.GetFullPath(parsedName);
+		var simpleName = parsedName;
+		var comma = simpleName.IndexOf(',');
+		if (comma >= 0)
+			simpleName = simpleName[..comma].Trim();
+		if (simpleName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || simpleName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+			simpleName = Path.GetFileNameWithoutExtension(simpleName);
+		var candidates = new List<string>();
+		if (simpleName is "mscorlib" or "System.Runtime" or "System.Private.CoreLib" or "netstandard")
+		{
+			var core = typeof(object).Assembly.Location;
+			if (!string.IsNullOrEmpty(core) && File.Exists(core))
+				candidates.Add(core);
+		}
+		foreach (var dir in searchDirs)
+		{
+			foreach (var ext in new[] { ".dll", ".exe" })
+			{
+				try
+				{
+					var candidate = Path.Combine(dir, simpleName + ext);
+					if (File.Exists(candidate))
+						candidates.Add(Path.GetFullPath(candidate));
+				}
+				catch { }
+			}
+		}
+		// Runtime assemblies are valid resolution targets on Linux (there is no GAC).
+		try
+		{
+			var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
+			if (!string.IsNullOrEmpty(runtimeDir))
+			{
+				foreach (var ext in new[] { ".dll", ".exe" })
+				{
+					var candidate = Path.Combine(runtimeDir, simpleName + ext);
+					if (File.Exists(candidate))
+						candidates.Add(Path.GetFullPath(candidate));
+				}
+			}
+		}
+		catch { }
+		try
+		{
+			var sharedDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
+			if (Directory.Exists(sharedDir))
+			{
+				// Do not scan the entire NuGet cache; only use explicit paths/search dirs.
+			}
+		}
+		catch { }
+		var match = candidates.Distinct(StringComparer.OrdinalIgnoreCase).FirstOrDefault();
+		if (match is null)
+			throw new CliOperationException($"Could not resolve GAC file '{spec}'" + (useGac ? "." : " (GAC disabled; pass --asm-path/--user-gac)."));
+		return match;
+	}
+
+	private static IEnumerable<string> EnumerateInputFiles(string input, bool recursive)
+	{
+		if (string.IsNullOrWhiteSpace(input))
+			yield break;
+		string full;
+		try { full = Path.GetFullPath(input); }
+		catch { yield break; }
+		if (File.Exists(full))
+		{
+			yield return full;
+			yield break;
+		}
+		if (Directory.Exists(full))
+		{
+			var option = recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+			IEnumerable<string> files;
+			try { files = Directory.EnumerateFiles(full, "*", option); }
+			catch { yield break; }
+			foreach (var file in files.OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+			{
+				var ext = Path.GetExtension(file);
+				if (ext.Equals(".dll", StringComparison.OrdinalIgnoreCase) ||
+					ext.Equals(".exe", StringComparison.OrdinalIgnoreCase) ||
+					ext.Equals(".netmodule", StringComparison.OrdinalIgnoreCase))
+					yield return file;
+			}
+			yield break;
+		}
+		// Wildcard pattern (e.g. dir/*.dll).
+		var directory = Path.GetDirectoryName(full);
+		var pattern = Path.GetFileName(full);
+		if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory) && !string.IsNullOrEmpty(pattern))
+		{
+			var option = recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+			IEnumerable<string> files;
+			try { files = Directory.EnumerateFiles(directory, pattern, option); }
+			catch { yield break; }
+			foreach (var file in files.OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+				yield return file;
+		}
+	}
+
+	private static void ApplyDecompilerOptions(DecompilerPreferences preferences, IEnumerable<(string Key, string Value)> options)
+	{
+		foreach (var (key, value) in options)
+		{
+			var normalized = new string(key.Where(c => c != '-' && c != '_' && !char.IsWhiteSpace(c)).ToArray());
+			var property = typeof(DecompilerPreferences).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+				.FirstOrDefault(p => string.Equals(p.Name, normalized, StringComparison.OrdinalIgnoreCase));
+			if (property is null || !property.CanWrite)
+				throw new CliUsageException($"Unknown decompiler option '{key}'.");
+			try
+			{
+				if (property.PropertyType == typeof(bool))
+				{
+					var parsed = value.Equals("true", StringComparison.OrdinalIgnoreCase) || value == "1" ||
+						value.Equals("yes", StringComparison.OrdinalIgnoreCase) || value.Equals("on", StringComparison.OrdinalIgnoreCase);
+					if (!parsed && !(value.Equals("false", StringComparison.OrdinalIgnoreCase) || value == "0" ||
+						value.Equals("no", StringComparison.OrdinalIgnoreCase) || value.Equals("off", StringComparison.OrdinalIgnoreCase)))
+						throw new CliUsageException($"Invalid boolean value '{value}' for option '{key}'.");
+					property.SetValue(preferences, parsed);
+				}
+				else if (property.PropertyType == typeof(int))
+					property.SetValue(preferences, int.Parse(value, CultureInfo.InvariantCulture));
+				else if (property.PropertyType == typeof(string))
+					property.SetValue(preferences, value);
+				else
+					throw new CliUsageException($"Option '{key}' has unsupported type {property.PropertyType.Name}.");
+			}
+			catch (CliUsageException) { throw; }
+			catch (Exception ex)
+			{
+				throw new CliUsageException($"Invalid value '{value}' for option '{key}': {ex.Message}");
+			}
+		}
 	}
 
 	public static int Tokens(string[] args)

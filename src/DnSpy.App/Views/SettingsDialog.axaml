@@ -515,6 +515,8 @@
                         <TextBlock Classes="hint" Text="Standard .NET date/time format string (baseline default HH:mm:ss.fff). Invalid or empty formats fall back to HH:mm:ss." />
                         <CheckBox Content="Word wrap" IsChecked="{Binding OutputWordWrap, Mode=TwoWay}" />
                         <CheckBox Content="Show line numbers" IsChecked="{Binding OutputShowLineNumbers, Mode=TwoWay}" />
+                        <CheckBox Content="Highlight current line" IsChecked="{Binding OutputHighlightCurrentLine, Mode=TwoWay}" />
+                        <CheckBox Content="Show virtual space" IsChecked="{Binding OutputShowVirtualSpace, Mode=TwoWay}" />
                         <TextBlock Classes="hint" Text="The Output panel also provides a source selector (Application/Extensions/etc.), Clear All (Ctrl+L), Save (Ctrl+S), Word Wrap (Ctrl+E, Ctrl+W), Copy and context-menu toggles." />
                     </StackPanel>
                 </ScrollViewer>
@@ -693,12 +695,53 @@
                     </StackPanel>
                 </ScrollViewer>
 
+                <!-- ===== MCP Server ===== -->
+                <ScrollViewer x:Name="PageMcp" IsVisible="False" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
+                        <TextBlock Classes="page-title" Text="MCP Server" />
+                        <TextBlock Classes="page-desc" Text="In-app Model Context Protocol server on loopback. Serves tools and BepInEx resources over Streamable HTTP (POST/GET /) and legacy SSE (GET /sse, POST /message?sessionId=)." />
+                        <CheckBox x:Name="McpEnabledCheck" Content="Enable in-app MCP HTTP server" IsChecked="{Binding McpEnabled, Mode=TwoWay}" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="field-label" Text="Host" VerticalAlignment="Center" />
+                            <TextBox x:Name="McpHostBox" Width="180" Text="{Binding McpHost, Mode=TwoWay}" />
+                            <TextBlock Classes="field-label" Text="Port" VerticalAlignment="Center" />
+                            <NumericUpDown x:Name="McpPortBox" Width="130" Minimum="1024" Maximum="65535" Increment="1" FormatString="0" Value="{Binding McpPort, Mode=TwoWay}" />
+                        </StackPanel>
+                        <TextBlock Classes="hint" Text="The server always binds to loopback (127.0.0.1 / ::1). If the configured port is busy the next free port in the range is used. Start/stop happens live when you press OK; /health returns status JSON." />
+                        <TextBlock Text="Live log" FontWeight="SemiBold" />
+                        <TextBox x:Name="McpLogText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxHeight="300"
+                                 FontFamily="DejaVu Sans Mono, monospace" FontSize="11.5" />
+                    </StackPanel>
+                </ScrollViewer>
+
                 <!-- ===== Extensions ===== -->
                 <ScrollViewer x:Name="PageExtensions" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12">
                         <StackPanel Spacing="4">
                             <TextBlock Classes="page-title" Text="Extensions" />
                             <TextBlock x:Name="ExtensionsSummaryText" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="ExtensionsDirectoryText" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Button x:Name="ReloadExtensionsButton" Classes="secondary" Content="Reload Extensions" Click="ReloadExtensions_Click" />
+                            <Button x:Name="OpenExtensionsFolderButton" Classes="secondary" Content="Open Extension Folder" Click="OpenExtensionsFolder_Click" />
+                            <Button x:Name="CopyExtensionsLogButton" Classes="secondary" Content="Copy Log" Click="CopyExtensionsLog_Click" />
+                        </StackPanel>
+                        <StackPanel x:Name="ExtensionRowsPanel" Spacing="6" />
+                        <StackPanel x:Name="FailedExtensionsPanel" Spacing="4">
+                            <TextBlock x:Name="FailedExtensionsHeader" Text="Failed extensions" FontWeight="SemiBold" IsVisible="False" />
+                            <ItemsControl x:Name="FailedExtensionsList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="ext:ExtensionLoadFailure">
+                                        <Border Classes="card" Margin="0,0,0,6">
+                                            <StackPanel Spacing="3">
+                                                <TextBlock Text="{Binding DisplayText}" FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding ExceptionText}" FontFamily="DejaVu Sans Mono, monospace" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                         <ItemsControl x:Name="ExtensionsList">
                             <ItemsControl.ItemTemplate>

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using dnlib.DotNet;
 using DnSpy.Core;
+using DnSpy.Extensions;
 using DnSpy.Extension.AsmEditor;
 
 namespace DnSpy.Extension.Mcp;
@@ -18,27 +19,51 @@ public sealed partial class McpToolService : IDisposable
 {
 	private const int DefaultDecompileAssemblyMaxChars = 200_000;
 
-	private readonly AssemblyWorkspace _workspace = new();
+	private readonly AssemblyWorkspace _workspace;
 	private readonly AssemblySearchService _search = new();
 	private readonly AssemblyAnalyzer _analyzer = new();
 	private readonly AssemblyEditor _editor = new();
 	private readonly ProjectExporter _exporter = new();
 	private readonly List<McpToolDefinition> _definitions;
+	private readonly IMcpApplicationHost? _appHost;
+	private readonly bool _ownsWorkspace;
 
-	public McpToolService()
+	public McpToolService() : this(null) { }
+
+	public McpToolService(IMcpApplicationHost? appHost)
 	{
+		_appHost = appHost;
+		_ownsWorkspace = appHost is null;
+		_workspace = appHost?.Workspace ?? new AssemblyWorkspace();
+		_appHost?.ConfigureDecompiler(_workspace.Decompiler);
 		_definitions = CreateDefinitions();
 		_definitions.AddRange(CreateAdditionalDefinitions());
 	}
 
 	public AssemblyWorkspace Workspace => _workspace;
+	public IMcpApplicationHost? ApplicationHost => _appHost;
 
 	public IReadOnlyList<McpToolDefinition> ToolDefinitions => _definitions;
 
 	public bool IsKnownTool(string name) =>
 		_definitions.Any(d => string.Equals(d.Name, name, StringComparison.Ordinal));
 
-	public async Task<string> InvokeAsync(string name, JsonObject? arguments, CancellationToken cancellationToken = default)
+	private static readonly HashSet<string> UiThreadTools = new(StringComparer.Ordinal)
+	{
+		"open_files", "open_assembly", "rename_symbol", "rename_symbol_by_token",
+		"patch_method_il", "force_return", "nop_method", "revert_method_il", "save_assembly",
+	};
+
+	public Task<string> InvokeAsync(string name, JsonObject? arguments, CancellationToken cancellationToken = default)
+	{
+		if (_appHost is not null && UiThreadTools.Contains(name))
+		{
+			return Task.FromResult(_appHost.InvokeOnUiThread(() => InvokeCoreAsync(name, arguments, cancellationToken).GetAwaiter().GetResult()));
+		}
+		return InvokeCoreAsync(name, arguments, cancellationToken);
+	}
+
+	private async Task<string> InvokeCoreAsync(string name, JsonObject? arguments, CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 		var args = arguments ?? new JsonObject();
@@ -107,7 +132,11 @@ public sealed partial class McpToolService : IDisposable
 		}
 	}
 
-	public void Dispose() => _workspace.Dispose();
+	public void Dispose()
+	{
+		if (_ownsWorkspace)
+			_workspace.Dispose();
+	}
 
 	// ---------------------------------------------------------------------
 	// Tool handlers
@@ -268,11 +297,10 @@ public sealed partial class McpToolService : IDisposable
 			? ResolveMethodForArgs(args, assembly, type)
 			: McpTargetResolver.FindMethod(type, GetRequiredString(args, "method"));
 		var language = ParseLanguage(GetOptionalString(args, "language"));
-		var result = _workspace.Decompiler.Decompile(assembly, unchecked((int)method.MDToken.Raw), language, cancellationToken);
-		if (result.Error is not null)
-			throw new McpToolException(result.Error);
+		var includeStateMachine = GetOptionalBool(args, "include_state_machine", true);
+		var text = DecompileMethodText(assembly, method, includeStateMachine, language, cancellationToken);
 		var matched = $"{DisplayFormatter.FormatTypeDefFullName(type)}::{DisplayFormatter.FormatMethodSignature(method)}";
-		return $"// Matched: {matched}\n{result.Text}";
+		return $"// Matched: {matched}\n{text}";
 	}
 
 	private string DisassembleMethod(JsonObject args, CancellationToken cancellationToken)
@@ -445,9 +473,19 @@ public sealed partial class McpToolService : IDisposable
 			throw new McpToolException("Argument 'save_as' cannot be empty.");
 
 		var node = McpTargetResolver.ResolveRenameNode(assembly, target);
-		var result = _editor.Rename(node, newName);
+		RenameResult? captured = null;
+		if (_appHost is not null)
+		{
+			_appHost.ApplyRename(assembly, node.Token, () => captured = _editor.Rename(node, newName), () => { }, "rename_symbol");
+		}
+		else
+		{
+			captured = _editor.Rename(node, newName);
+		}
+		var result = captured ?? RenameResult.Fail("Rename failed.");
 		if (!result.Success)
 			throw new McpToolException(result.Error ?? "Rename failed.");
+		_appHost?.RefreshDecompiledViews(assembly, "rename_symbol");
 
 		var kind = node.Kind.ToString().ToLowerInvariant();
 		var sb = new StringBuilder();
@@ -475,14 +513,49 @@ public sealed partial class McpToolService : IDisposable
 	{
 		var assembly = ResolveAssembly(args);
 		var directory = GetRequiredString(args, "directory");
-		var includeResources = GetOptionalBool(args, "includeResources", true);
-		ExportResult result;
+		var unpackResources = GetOptionalBool(args, "unpackResources",
+			GetOptionalBool(args, "includeResources", GetOptionalBool(args, "unpack_resources", true)));
+		var createResX = GetOptionalBool(args, "createResX", GetOptionalBool(args, "create_resx", true));
+		var decompileXaml = GetOptionalBool(args, "decompileXaml", GetOptionalBool(args, "decompile_xaml", true));
+		var createSolution = GetOptionalBool(args, "createSolution", GetOptionalBool(args, "create_solution", true));
+		var solutionFilename = GetOptionalString(args, "solutionFilename") ?? GetOptionalString(args, "sln_name") ?? "solution.sln";
+		var sdkProject = GetOptionalBool(args, "sdkProject", GetOptionalBool(args, "sdk_project", false));
+
+		var baml = new DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension();
+		ProjectExportBamlDecompiler? bamlCallback = null;
+		if (decompileXaml)
+		{
+			bamlCallback = (asm, resourceName, entryName, bytes, ct) =>
+			{
+				try
+				{
+					var result = baml.DecompileBytes(bytes, asm, ct);
+					if (result.Success && !string.IsNullOrEmpty(result.Xaml))
+						return ProjectExportBamlResult.Ok(result.Xaml, ((DnSpy.Extensions.IBamlDecompilerExtension)baml).ReferencedAssemblies);
+					return ProjectExportBamlResult.Fail(result.Error ?? "BAML decompilation failed.");
+				}
+				catch (Exception ex)
+				{
+					return ProjectExportBamlResult.Fail(ex.Message);
+				}
+			};
+		}
+
+		var options = new ProjectExportOptions
+		{
+			TargetDirectory = directory,
+			CreateSolution = createSolution,
+			SolutionFilename = createSolution ? solutionFilename : null,
+			UnpackResources = unpackResources,
+			CreateResX = createResX,
+			DecompileXaml = decompileXaml,
+			BamlDecompiler = bamlCallback,
+			UseSdkStyleProjectFormat = sdkProject,
+		};
+		ProjectExportResult result;
 		try
 		{
-			result = _exporter.Export(
-				assembly,
-				new ExportOptions(directory, IncludeResources: includeResources, IncludeDebugInfo: true),
-				cancellationToken);
+			result = _exporter.Export(assembly, options, null, cancellationToken);
 		}
 		catch (OperationCanceledException)
 		{
@@ -493,13 +566,53 @@ public sealed partial class McpToolService : IDisposable
 			throw new McpToolException($"Export failed: {ex.Message}");
 		}
 
+		// Preserve the single-module legacy layout (project directly in the target directory) while
+		// still exporting through the options-driven multi-module exporter.
+		try
+		{
+			directory = Path.GetFullPath(directory);
+			if (result.ProjectFiles.Count == 1)
+			{
+				var nestedDir = Path.GetDirectoryName(result.ProjectFiles[0]);
+				if (!string.IsNullOrEmpty(nestedDir) && !string.Equals(Path.GetFullPath(nestedDir), directory, StringComparison.OrdinalIgnoreCase))
+				{
+					foreach (var file in Directory.EnumerateFiles(nestedDir, "*", SearchOption.AllDirectories))
+					{
+						var relative = Path.GetRelativePath(nestedDir, file);
+						var destination = Path.Combine(directory, relative);
+						var destDir = Path.GetDirectoryName(destination);
+						if (!string.IsNullOrEmpty(destDir))
+							Directory.CreateDirectory(destDir);
+						if (!File.Exists(destination))
+							File.Copy(file, destination);
+					}
+				}
+			}
+		}
+		catch
+		{
+			// layout compatibility copy is best effort
+		}
+
+		var projectFile = result.ProjectFiles.FirstOrDefault() ?? "";
+		if (result.ProjectFiles.Count == 1)
+		{
+			var candidate = Path.Combine(Path.GetFullPath(directory), Path.GetFileName(result.ProjectFiles[0]));
+			if (File.Exists(candidate))
+				projectFile = candidate;
+		}
+
 		var sb = new StringBuilder();
 		sb.AppendLine($"Exported {assembly.Name} to {result.ProjectDirectory}");
 		sb.AppendLine($"Files: {result.Files.Count}");
-		sb.AppendLine($"Project file: {(string.IsNullOrEmpty(result.ProjectFile) ? "(none)" : result.ProjectFile)}");
+		sb.AppendLine($"Project file: {(string.IsNullOrEmpty(projectFile) ? "(none)" : projectFile)}");
+		if (!string.IsNullOrEmpty(result.SolutionFile))
+			sb.AppendLine($"Solution file: {result.SolutionFile}");
 		sb.AppendLine($"Errors: {result.Errors.Count}");
 		foreach (var error in result.Errors)
 			sb.AppendLine($"  {error}");
+		foreach (var warning in result.Warnings)
+			sb.AppendLine($"  warning: {warning}");
 		return sb.ToString().TrimEnd();
 	}
 
@@ -566,6 +679,12 @@ public sealed partial class McpToolService : IDisposable
 	{
 		try
 		{
+			if (_appHost is not null)
+			{
+				var opened = _appHost.OpenDocument(path);
+				if (opened is not null)
+					return opened;
+			}
 			return _workspace.LoadAssembly(path);
 		}
 		catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
@@ -769,7 +888,8 @@ public sealed partial class McpToolService : IDisposable
 				"assembly": { "type": "string", "description": "Loaded assembly name, file name or path." },
 				"type": { "type": "string", "description": "Declaring type full name, simple name or token." },
 				"method": { "type": "string", "description": "Method name, signature like 'Name(int, string)', Type::Method or metadata token." },
-				"language": { "type": "string", "enum": ["csharp", "il"], "description": "Output language; defaults to csharp." }
+				"language": { "type": "string", "enum": ["csharp", "il"], "description": "Output language; defaults to csharp." },
+				"include_state_machine": { "type": "boolean", "description": "Append raw state-machine MoveNext body for async/iterator methods when decompiler cannot inline it; defaults to true." }
 			  },
 			  "required": ["assembly", "type", "method"]
 			}
@@ -877,8 +997,11 @@ public sealed partial class McpToolService : IDisposable
 			  "type": "object",
 			  "properties": {
 				"assembly": { "type": "string", "description": "Loaded assembly name, file name or path." },
-				"directory": { "type": "string", "description": "Target directory (must not exist or be empty)." },
-				"includeResources": { "type": "boolean", "description": "Include embedded resources; defaults to true." }
+				"directory": { "type": "string", "description": "Target directory." },
+				"includeResources": { "type": "boolean", "description": "Legacy alias for unpackResources; defaults to true." },
+				"unpackResources": { "type": "boolean", "description": "Extract embedded resources to files; defaults to true." },
+				"createResX": { "type": "boolean", "description": "Convert .resources containers to .resx; defaults to true." },
+				"decompileXaml": { "type": "boolean", "description": "Decompile BAML resources to XAML; defaults to true." }
 			  },
 			  "required": ["assembly", "directory"]
 			}

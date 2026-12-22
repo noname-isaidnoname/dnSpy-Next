@@ -8,5 +8,6 @@
     <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
     <ProjectReference Include="..\DnSpy.Extension.AsmEditor\DnSpy.Extension.AsmEditor.csproj" />
+    <ProjectReference Include="..\DnSpy.Extension.BamlDecompiler\DnSpy.Extension.BamlDecompiler.csproj" />
   </ItemGroup>
 </Project>

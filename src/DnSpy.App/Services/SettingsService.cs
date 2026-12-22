@@ -272,6 +272,39 @@ public sealed class AppSettings : INotifyPropertyChanged
     public string OutputTimestampFormat { get; set; } = DefaultOutputTimestampFormat;
     public bool OutputWordWrap { get; set; } = true;
     public bool OutputShowLineNumbers { get; set; } = true;
+    public bool OutputHighlightCurrentLine { get; set; } = true;
+    public bool OutputShowVirtualSpace { get; set; }
+    public string OutputFilterText { get; set; } = "";
+
+    // ---- Analyzer ----
+    public bool AnalyzerShowTokens { get; set; } = true;
+    public bool AnalyzerSyntaxHighlight { get; set; } = true;
+    public bool AnalyzerSingleClickExpands { get; set; } = true;
+
+    // ---- String Searcher ----
+    public bool StringSearcherMatchCase { get; set; }
+    public bool StringSearcherWholeWord { get; set; }
+    public bool StringSearcherUseRegex { get; set; }
+    public bool StringSearcherMatchFormattedString { get; set; }
+    public bool StringSearcherShowCompilerGenerated { get; set; } = true;
+    public string StringSearcherFilterText { get; set; } = "";
+
+    // ---- Extension management ----
+    public List<string> DisabledExtensions { get; set; } = new();
+
+    // ---- MCP servers (JSON keys mcp.*) ----
+    [JsonPropertyName("mcp.enabled")]
+    public bool McpEnabled { get; set; }
+    [JsonPropertyName("mcp.host")]
+    public string McpHost { get; set; } = "localhost";
+    [JsonPropertyName("mcp.port")]
+    public int McpPort { get; set; } = 3000;
+    [JsonPropertyName("mcp.log")]
+    public List<string> McpLogMessages { get; set; } = new();
+
+    /// <summary>Baseline McpSettings.EnableServer alias for <see cref="McpEnabled"/>.</summary>
+    [JsonIgnore]
+    public bool McpEnableServer { get => McpEnabled; set => McpEnabled = value; }
 
     // ---- Assembly Explorer ----
     public bool ExplorerShowMetadataTokens { get; set; } = true;
@@ -392,6 +425,14 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool ReplLineNumbers { get; set; } = true;
     public bool ReplHighlightCurrentLine { get; set; } = true;
     public int ReplTabSize { get; set; } = 4;
+    /// <summary>Active REPL language: C# or VB.</summary>
+    public string ReplLanguage { get; set; } = "C#";
+    public string ReplVbFontFamily { get; set; } = DefaultReplFontFamily;
+    public double ReplVbFontSize { get; set; } = 12.5;
+    public bool ReplVbWordWrap { get; set; } = true;
+    public bool ReplVbLineNumbers { get; set; } = true;
+    public bool ReplVbHighlightCurrentLine { get; set; } = true;
+    public int ReplVbTabSize { get; set; } = 4;
 
     /// <summary>Raised after CopyFrom applies settings to this instance.</summary>
     public event EventHandler? Changed;
@@ -526,6 +567,30 @@ public sealed class AppSettings : INotifyPropertyChanged
         ReplFontFamily = ReplFontFamily.Trim();
         ReplFontSize = double.IsFinite(ReplFontSize) ? Math.Clamp(ReplFontSize, 1, 200) : 12.5;
         ReplTabSize = Math.Clamp(ReplTabSize, 1, 60);
+        if (string.IsNullOrWhiteSpace(ReplLanguage))
+            ReplLanguage = "C#";
+        ReplLanguage = ReplLanguage.Trim().ToLowerInvariant() switch
+        {
+            "vb" or "visualbasic" or "visual basic" => "VB",
+            _ => "C#",
+        };
+        if (string.IsNullOrWhiteSpace(ReplVbFontFamily))
+            ReplVbFontFamily = DefaultReplFontFamily;
+        ReplVbFontFamily = ReplVbFontFamily.Trim();
+        ReplVbFontSize = double.IsFinite(ReplVbFontSize) ? Math.Clamp(ReplVbFontSize, 1, 200) : 12.5;
+        ReplVbTabSize = Math.Clamp(ReplVbTabSize, 1, 60);
+        OutputFilterText ??= "";
+        StringSearcherFilterText ??= "";
+        DisabledExtensions ??= new List<string>();
+        DisabledExtensions.RemoveAll(string.IsNullOrWhiteSpace);
+        McpHost ??= "localhost";
+        McpHost = McpHost.Trim();
+        if (McpHost.Length == 0)
+            McpHost = "localhost";
+        McpPort = Math.Clamp(McpPort, 1024, 65535);
+        McpLogMessages ??= new List<string>();
+        if (McpLogMessages.Count > 200)
+            McpLogMessages = McpLogMessages.Skip(McpLogMessages.Count - 200).ToList();
 
         AutoCompileDelayMilliseconds = Math.Clamp(AutoCompileDelayMilliseconds, 50, 10000);
         ExplorerFilterDraggedItems = Math.Clamp(ExplorerFilterDraggedItems, 0, 2);

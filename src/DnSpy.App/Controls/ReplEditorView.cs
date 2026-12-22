@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Threading;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml.Styling;
@@ -12,6 +13,10 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using DnSpy.App.Services;
 using DnSpy.Core.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace DnSpy.App.Controls;
 
@@ -52,6 +57,13 @@ public sealed class ReplEditorView : UserControl
 	private bool _initialized;
 	private bool _syncingFromProperty;
 	private bool _syncingFromEditor;
+	private DispatcherTimer? _semanticTimer;
+	private IReadOnlyList<HighlightedSpan>[]? _semanticSpans;
+	private int _semanticGeneration;
+	private string? _pendingSemanticText;
+
+	public bool SemanticHighlightingEnabled { get; set; } = true;
+	public bool IsSemanticHighlightPending => _semanticTimer?.IsEnabled == true;
 
 	public ReplEditorView()
 	{
@@ -87,7 +99,6 @@ public sealed class ReplEditorView : UserControl
 		};
 		_editor.TextArea.TextView.LineTransformers.Add(_colorizer);
 		_editor.Document.TextChanged += OnDocumentTextChanged;
-		AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 		Content = _editor;
 		ApplyTheme();
 		_initialized = true;
@@ -187,17 +198,6 @@ public sealed class ReplEditorView : UserControl
 	{
 		_editor.CaretOffset = _editor.Document?.TextLength ?? 0;
 		_editor.ScrollToEnd();
-	}
-
-	private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
-	{
-		if (e.Key == Key.Enter && !e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-		{
-			// Enter/Ctrl+Enter are routed by the owning REPL panel; leaving the editor's newline
-			// insertion out of the way avoids a duplicate newline before the submit handler runs.
-			if (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers == KeyModifiers.None)
-				e.Handled = true;
-		}
 	}
 
 	protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -308,6 +308,170 @@ public sealed class ReplEditorView : UserControl
 	{
 		_highlighted = HighlightedDocument.Create(_editor.Document?.Text ?? string.Empty, CodeLanguage.CSharp);
 		_editor.TextArea?.TextView?.Redraw();
+		ScheduleSemanticHighlight();
+	}
+
+	private void ScheduleSemanticHighlight()
+	{
+		if (!SemanticHighlightingEnabled)
+		{
+			_semanticSpans = null;
+			return;
+		}
+		var text = _editor.Document?.Text ?? string.Empty;
+		_pendingSemanticText = text;
+		_semanticGeneration++;
+		var generation = _semanticGeneration;
+		if (_semanticTimer is null)
+		{
+			_semanticTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+			_semanticTimer.Tick += async (_, _) =>
+			{
+				_semanticTimer!.Stop();
+				var pending = _pendingSemanticText ?? "";
+				var gen = _semanticGeneration;
+				IReadOnlyList<HighlightedSpan>[]? spans = null;
+				try
+				{
+					spans = await Task.Run(() => ClassifySemantic(pending)).ConfigureAwait(true);
+				}
+				catch
+				{
+					spans = null;
+				}
+				if (gen != _semanticGeneration)
+					return;
+				_semanticSpans = spans;
+				_editor.TextArea?.TextView?.Redraw();
+			};
+		}
+		_semanticTimer.Stop();
+		_semanticTimer.Start();
+		_ = generation;
+	}
+
+	private static IReadOnlyList<HighlightedSpan>[] ClassifySemantic(string text)
+	{
+		var lineStarts = new List<int> { 0 };
+		for (int i = 0; i < text.Length; i++)
+			if (text[i] == '\n') lineStarts.Add(i + 1);
+		var lineCount = lineStarts.Count;
+		var spans = new List<HighlightedSpan>[lineCount];
+		for (int i = 0; i < lineCount; i++)
+			spans[i] = new List<HighlightedSpan>();
+		int LineOf(int pos)
+		{
+			int lo = 0, hi = lineStarts.Count - 1;
+			while (lo < hi)
+			{
+				int mid = (lo + hi + 1) / 2;
+				if (lineStarts[mid] <= pos) lo = mid;
+				else hi = mid - 1;
+			}
+			return lo;
+		}
+		void AddSpan(int start, int length, CodeTokenKind kind)
+		{
+			if (length <= 0)
+				return;
+			int pos = start;
+			int end = start + length;
+			while (pos < end)
+			{
+				int line = LineOf(pos);
+				int lineStart = lineStarts[line];
+				int lineEnd = line + 1 < lineStarts.Count ? lineStarts[line + 1] : text.Length;
+				int segmentEnd = Math.Min(end, lineEnd);
+				int col = pos - lineStart;
+				int len = segmentEnd - pos;
+				if (len > 0)
+				{
+					// lines include the trailing newline in lineStarts; strip CR/LF from column mask
+					var lineText = segmentEnd > lineStart ? text.Substring(lineStart, Math.Min(lineEnd - lineStart, text.Length - lineStart)) : "";
+					var trimmedLen = lineText.Length;
+					if (trimmedLen > 0 && lineText[^1] == '\n') trimmedLen--;
+					if (trimmedLen > 0 && trimmedLen - 1 >= 0 && lineText[trimmedLen - 1] == '\r' && trimmedLen > col) trimmedLen--;
+					if (col < trimmedLen)
+						spans[line].Add(new HighlightedSpan(kind, col, Math.Min(len, trimmedLen - col)));
+				}
+				pos = segmentEnd;
+			}
+		}
+		try
+		{
+			var tree = CSharpSyntaxTree.ParseText(text, new CSharpParseOptions(LanguageVersion.Latest, kind: SourceCodeKind.Script));
+			var root = tree.GetRoot();
+			foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: true))
+			{
+				var tk = trivia.Kind();
+				if (tk is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia or SyntaxKind.SingleLineDocumentationCommentTrivia or SyntaxKind.MultiLineDocumentationCommentTrivia)
+					AddSpan(trivia.SpanStart, trivia.Span.Length, CodeTokenKind.Comment);
+				else if (tk is SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia || tk == SyntaxKind.None)
+					continue;
+				else if (trivia.IsDirective)
+					AddSpan(trivia.SpanStart, trivia.Span.Length, CodeTokenKind.Preprocessor);
+			}
+			foreach (var token in root.DescendantTokens())
+			{
+				if (token.IsKind(SyntaxKind.EndOfFileToken))
+					continue;
+				CodeTokenKind? kind = null;
+				switch (token.Kind())
+				{
+					case SyntaxKind.StringLiteralToken:
+					case SyntaxKind.CharacterLiteralToken when false:
+					case SyntaxKind.InterpolatedStringTextToken:
+					case SyntaxKind.SingleLineRawStringLiteralToken:
+					case SyntaxKind.MultiLineRawStringLiteralToken:
+					case SyntaxKind.Utf8StringLiteralToken:
+						kind = CodeTokenKind.String;
+						break;
+					case SyntaxKind.CharacterLiteralToken:
+						kind = CodeTokenKind.Character;
+						break;
+					case SyntaxKind.NumericLiteralToken:
+						kind = CodeTokenKind.Number;
+						break;
+					case SyntaxKind.IdentifierToken:
+					{
+						var parent = token.Parent;
+						if (parent is InvocationExpressionSyntax inv && inv.Expression.Span == token.Span)
+							kind = CodeTokenKind.MethodName;
+						else if (parent is VariableDeclaratorSyntax vd && vd.Identifier.Span == token.Span)
+							kind = CodeTokenKind.Local;
+						else if (parent is ParameterSyntax ps && ps.Identifier.Span == token.Span)
+							kind = CodeTokenKind.Local;
+						else if (parent is TypeSyntax)
+							kind = CodeTokenKind.TypeName;
+						else if (parent is ObjectCreationExpressionSyntax oc && oc.Type.Span == token.Span)
+							kind = CodeTokenKind.TypeName;
+						else if (parent is MemberAccessExpressionSyntax ma && ma.Name.Span == token.Span)
+							kind = CodeTokenKind.PropertyName;
+						else if (token.ValueText.Length > 0 && char.IsUpper(token.ValueText[0]))
+							kind = CodeTokenKind.TypeName;
+						else
+							kind = CodeTokenKind.Plain;
+						break;
+					}
+					default:
+						if (token.IsKeyword())
+							kind = CodeTokenKind.Keyword;
+						else if (SyntaxFacts.IsAnyUnaryExpression(token.Kind()) || SyntaxFacts.IsBinaryExpression(token.Kind()) || token.IsKind(SyntaxKind.EqualsToken))
+							kind = CodeTokenKind.Operator;
+						else if (token.Span.Length == 1 && !char.IsLetterOrDigit(token.ValueText.Length > 0 ? token.ValueText[0] : ' '))
+							kind = CodeTokenKind.Punctuation;
+						break;
+				}
+				if (kind is { } k && k != CodeTokenKind.Plain)
+					AddSpan(token.SpanStart, token.Span.Length, k);
+			}
+		}
+		catch
+		{
+			// lexical fallback remains in use when semantic classification fails
+			return null!;
+		}
+		return spans.Select(l => (IReadOnlyList<HighlightedSpan>)l.OrderBy(s => s.Start).ToArray()).ToArray();
 	}
 
 	private void ApplyTheme()
@@ -350,15 +514,22 @@ public sealed class ReplEditorView : UserControl
 			if (lineLength <= 0)
 				return;
 			int index = line.LineNumber - 1;
-			var highlighted = _owner._highlighted;
-			if (index < 0 || index >= highlighted.HighlightedLines.Count)
-				return;
-			var highlightedLine = highlighted.HighlightedLines[index];
-			if (highlightedLine is null || highlightedLine.Text.Length != lineLength)
-				return;
-			var spans = highlightedLine.Spans;
+			IReadOnlyList<HighlightedSpan>? spans = null;
+			var semantic = _owner._semanticSpans;
+			if (semantic is not null && index >= 0 && index < semantic.Length)
+				spans = semantic[index];
 			if (spans is null || spans.Count == 0)
-				return;
+			{
+				var highlighted = _owner._highlighted;
+				if (index < 0 || index >= highlighted.HighlightedLines.Count)
+					return;
+				var highlightedLine = highlighted.HighlightedLines[index];
+				if (highlightedLine is null || highlightedLine.Text.Length != lineLength)
+					return;
+				spans = highlightedLine.Spans;
+				if (spans is null || spans.Count == 0)
+					return;
+			}
 
 			int lineStart = line.Offset;
 			int walked = 0;

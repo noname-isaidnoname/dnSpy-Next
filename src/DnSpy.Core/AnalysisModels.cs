@@ -23,7 +23,10 @@ public sealed record AnalysisItem(
     int Token,
     string Title,
     string Subtitle,
-    bool IsLocal = true);
+    bool IsLocal = true,
+    int ILOffset = 0,
+    int ReferenceToken = 0,
+    int SourceLine = 0);
 
 public sealed record AnalysisGroup(string Title, IReadOnlyList<AnalysisItem> Items);
 

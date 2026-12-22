@@ -11,4 +11,8 @@
     <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="CSharpInteractive.rsp" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="VisualBasicInteractive.rsp" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -1,12 +1,14 @@
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Text;
+using Avalonia.Threading;
 using DnSpy.App.ViewModels;
+using DnSpy.Core;
 using DnSpy.Extensions;
 
 namespace DnSpy.App.Services;
 
-/// <summary>Application-side host that discovers native extensions and forwards their features and logs to the UI.</summary>
+/// <summary>Application-side host that discovers native extensions and exposes host services and contribution registries.</summary>
 public sealed class ExtensionHost : IExtensionHost
 {
     private static readonly string[] KnownExtensionAssemblies =
@@ -23,21 +25,92 @@ public sealed class ExtensionHost : IExtensionHost
 
     private readonly Action<string, OutputLevel> _log;
     private readonly List<ExtensionFeature> _features = new();
+    private readonly Dictionary<string, JsonExtensionSettings> _settings = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<Type, object> _services = new();
+    private AssemblyWorkspace? _workspace;
+    private IFileDialogService? _dialogs;
+    private Func<LoadedAssembly?>? _activeAssembly;
+    private Func<AssemblyTreeNode?>? _selectedNode;
+    private Func<string, Task>? _setClipboard;
+    private Func<Task<string?>>? _getClipboard;
+    private Action<string, OutputLevel, string>? _outputSink;
+    private object? _viewModel;
 
     public ExtensionHost(Action<string, OutputLevel> log)
     {
-        _log = log;
+        _log = log ?? throw new ArgumentNullException(nameof(log));
     }
 
     public string AppVersion => "1.0.0";
-    public ExtensionRegistry Registry { get; } = new();
+    public ExtensionRegistry Registry { get; private set; } = new();
     public ObservableCollection<ExtensionInfo> Extensions { get; } = new();
+    public ObservableCollection<ExtensionLoadFailure> FailedExtensions { get; } = new();
     public IReadOnlyList<ExtensionFeature> Features => _features;
+    public ObservableCollection<ExtensionCommand> Commands { get; } = new();
+    public ObservableCollection<ExtensionMenuItem> MenuItems { get; } = new();
+    public ObservableCollection<ExtensionPanelContribution> Panels { get; } = new();
+    public ObservableCollection<IAppSettingsPageProvider> SettingsPages { get; } = new();
+    public ObservableCollection<ExtensionToolWindow> ToolWindows { get; } = new();
+    public ObservableCollection<ExtensionTreeColorizer> TreeColorizers { get; } = new();
+    public ObservableCollection<ExtensionToolBarItem> ToolBarItems { get; } = new();
+    public static Func<AssemblyTreeNode, string?>? GlobalNodeColorizer { get; private set; }
+    public static Func<AssemblyTreeNode, bool>? GlobalNodeUnderline { get; private set; }
+    public string? ProfileDirectory { get; private set; }
+    public string? ExtraExtensionDirectory { get; set; }
+    public IExtensionWorkspace? Workspace => _workspace is null ? null : new HostWorkspace(_workspace, _activeAssembly, _selectedNode);
+    public event EventHandler? ContributionsChanged;
 
-    public void RegisterFeature(ExtensionFeature feature)
+    /// <summary>Sets the profile directory used for per-extension JSON settings.</summary>
+    public void SetProfileDirectory(string directory)
     {
-        _features.Add(feature);
+        ProfileDirectory = directory;
     }
+
+    public void AttachOwner(MainWindowViewModel owner)
+    {
+        _viewModel = owner;
+    }
+
+    public IReadOnlyList<string> LoadErrors => FailedExtensions.Select(f => f.DisplayText + "\n" + f.ExceptionText).ToArray();
+
+    public void AddExtraDirectory(string directory)
+    {
+        if (string.IsNullOrWhiteSpace(directory))
+            return;
+        ExtraExtensionDirectory = directory;
+    }
+
+    /// <summary>Supplies app services used by extension host adapters.</summary>
+    public void Configure(
+        AssemblyWorkspace workspace,
+        IFileDialogService? dialogs = null,
+        Func<LoadedAssembly?>? activeAssembly = null,
+        Func<AssemblyTreeNode?>? selectedNode = null,
+        Action<string, OutputLevel, string>? outputSink = null,
+        Func<string, Task>? setClipboard = null,
+        Func<Task<string?>>? getClipboard = null,
+        object? viewModel = null)
+    {
+        _workspace = workspace;
+        _dialogs = dialogs;
+        _activeAssembly = activeAssembly;
+        _selectedNode = selectedNode;
+        _outputSink = outputSink;
+        _setClipboard = setClipboard;
+        _getClipboard = getClipboard;
+        _viewModel = viewModel;
+    }
+
+    public void RegisterService(object service)
+    {
+        if (service is null)
+            return;
+        _services[service.GetType()] = service;
+        foreach (var iface in service.GetType().GetInterfaces())
+            _services[iface] = service;
+    }
+
+    public void RegisterFeature(ExtensionFeature feature) => _features.Add(feature);
 
     public void Log(string message, ExtensionLogLevel level = ExtensionLogLevel.Info)
     {
@@ -51,9 +124,178 @@ public sealed class ExtensionHost : IExtensionHost
         _log(message, outputLevel);
     }
 
-    /// <summary>Loads built-in extension assemblies, scans for other extensions and initializes them.</summary>
-    public void Discover()
+    public void WriteOutput(string message, ExtensionLogLevel level = ExtensionLogLevel.Info, string source = "Extensions")
     {
+        if (_outputSink is not null)
+        {
+            var outputLevel = level switch
+            {
+                ExtensionLogLevel.Success => OutputLevel.Success,
+                ExtensionLogLevel.Warning => OutputLevel.Warning,
+                ExtensionLogLevel.Error => OutputLevel.Error,
+                _ => OutputLevel.Info,
+            };
+            _outputSink(message, outputLevel, source);
+            return;
+        }
+        Log(message, level);
+    }
+
+    private readonly HashSet<string> _localDisabled = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool SetExtensionEnabled(string extensionId, bool enabled)
+    {
+        if (string.IsNullOrWhiteSpace(extensionId))
+            return false;
+        if (enabled)
+            _localDisabled.Remove(extensionId);
+        else
+            _localDisabled.Add(extensionId);
+        if (_viewModel is MainWindowViewModel vm)
+        {
+            var list = vm.Settings.DisabledExtensions;
+            list.RemoveAll(x => string.Equals(x, extensionId, StringComparison.OrdinalIgnoreCase));
+            if (!enabled)
+                list.Add(extensionId);
+        }
+        return true;
+    }
+
+    public void Reload() => Discover();
+    public void NotifyAppLoaded() => Registry.NotifyAppLoaded(this);
+    public void Shutdown() => Registry.NotifyShutdown(this);
+
+    public bool IsExtensionEnabled(string extensionId)
+    {
+        if (string.IsNullOrWhiteSpace(extensionId))
+            return true;
+        if (_localDisabled.Contains(extensionId))
+            return false;
+        return !_disabledProvider().Contains(extensionId, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private IReadOnlyList<string> _disabledProvider()
+    {
+        if (_viewModel is MainWindowViewModel vm)
+            return vm.Settings.DisabledExtensions;
+        return Array.Empty<string>();
+    }
+
+    public IExtensionSettings GetSettings(string extensionId)
+    {
+        lock (_settings)
+        {
+            if (_settings.TryGetValue(extensionId, out var existing))
+                return existing;
+            var profile = ProfileDirectory ?? Path.Combine(Path.GetTempPath(), "dnspy-next-profile");
+            var safe = string.Concat((extensionId ?? "extension").Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
+            var settings = new JsonExtensionSettings(Path.Combine(profile, "extensions", safe + ".json"), extensionId);
+            _settings[extensionId] = settings;
+            return settings;
+        }
+    }
+
+    public void RegisterCommand(ExtensionCommand command) => Commands.Add(command);
+    public void RegisterMenuItem(ExtensionMenuItem item) => MenuItems.Add(item);
+    public void RegisterToolBarItem(ExtensionToolBarItem item) => ToolBarItems.Add(item);
+    public void RegisterPanel(ExtensionPanelContribution panel) => Panels.Add(panel);
+    public void RegisterSettingsPage(IAppSettingsPageProvider page) => SettingsPages.Add(page);
+    public void RegisterToolWindow(ExtensionToolWindow window) => ToolWindows.Add(window);
+    public void RegisterTreeColorizer(ExtensionTreeColorizer colorizer)
+    {
+        TreeColorizers.Add(colorizer);
+        var previous = GlobalNodeColorizer;
+        GlobalNodeColorizer = node => colorizer.ColorForNode(node) ?? previous?.Invoke(node);
+        var prevUnderline = GlobalNodeUnderline;
+        GlobalNodeUnderline = node => colorizer.Underline?.Invoke(node) == true || prevUnderline?.Invoke(node) == true;
+    }
+
+    public void RunOnUIThread(Action action)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            action();
+        else
+            Dispatcher.UIThread.Invoke(action);
+    }
+
+    public T RunOnUIThread<T>(Func<T> func) =>
+        Dispatcher.UIThread.CheckAccess() ? func() : Dispatcher.UIThread.Invoke(func);
+
+    public object? GetService(Type serviceType)
+    {
+        if (serviceType is null)
+            return null;
+        if (_services.TryGetValue(serviceType, out var service))
+            return service;
+        if (serviceType.IsInstanceOfType(this))
+            return this;
+        if (_workspace is not null && serviceType.IsInstanceOfType(_workspace))
+            return _workspace;
+        if (_workspace is not null && serviceType == typeof(DecompilerService))
+            return _workspace.Decompiler;
+        if (_dialogs is not null && serviceType.IsInstanceOfType(_dialogs))
+            return _dialogs;
+        if (_viewModel is not null && serviceType.IsInstanceOfType(_viewModel))
+            return _viewModel;
+        return null;
+    }
+
+    public async Task ShowMessageAsync(string message, string title = "dnSpy Next", bool isError = false)
+    {
+        if (_dialogs is not null)
+            await _dialogs.ShowMessageAsync(title, message, isError);
+        else
+            Log(message, isError ? ExtensionLogLevel.Error : ExtensionLogLevel.Info);
+    }
+
+    public async Task<bool> ShowConfirmAsync(string message, string title = "dnSpy Next")
+    {
+        if (_dialogs is not null)
+            return await _dialogs.ConfirmAsync(title, message);
+        return false;
+    }
+
+    public async Task<string?> ShowInputAsync(string title, string prompt, string? defaultValue = null)
+    {
+        if (_dialogs is not null)
+            return await _dialogs.PromptAsync(title, prompt, defaultValue ?? "");
+        return null;
+    }
+
+    public async Task<string?> PickOpenFileAsync(string title, string? filter = null)
+    {
+        if (_dialogs is not null)
+        {
+            var files = await _dialogs.PickFilesAsync(title);
+            return files is { Length: > 0 } ? files[0] : null;
+        }
+        return null;
+    }
+
+    public async Task<string?> PickSaveFileAsync(string title, string defaultFileName, string extension)
+    {
+        if (_dialogs is not null)
+            return await _dialogs.PickSaveFileAsync(title, defaultFileName, extension);
+        return null;
+    }
+
+    public Task SetClipboardTextAsync(string text)
+    {
+        if (_setClipboard is not null)
+            return _setClipboard(text);
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> GetClipboardTextAsync() =>
+        _getClipboard is not null ? _getClipboard() : Task.FromResult<string?>(null);
+
+    /// <summary>Re-runs extension discovery (Reload button / startup).</summary>
+    public void Discover() => Discover(null);
+
+    public void Discover(string? extraDirectory)
+    {
+        if (!string.IsNullOrWhiteSpace(extraDirectory))
+            ExtraExtensionDirectory = extraDirectory;
         var assemblies = new List<Assembly> { typeof(ExtensionHost).Assembly };
         foreach (var name in KnownExtensionAssemblies)
         {
@@ -69,7 +311,6 @@ public sealed class ExtensionHost : IExtensionHost
             }
         }
 
-        // Also pick up extension DLLs copied alongside the app if they weren't loaded by name.
         var baseDir = AppContext.BaseDirectory;
         foreach (var file in Directory.EnumerateFiles(baseDir, "DnSpy.Extension.*.dll", SearchOption.TopDirectoryOnly))
         {
@@ -86,11 +327,36 @@ public sealed class ExtensionHost : IExtensionHost
             }
         }
 
-        var externalDirectory = Path.Combine(baseDir, "extensions");
-        Registry.Discover(this, assemblies, externalDirectory);
+        var previous = Registry;
+        var registry = new ExtensionRegistry();
+        // Clear contribution registries; re-discover publishes them freshly.
+        _features.Clear();
+        Commands.Clear();
+        MenuItems.Clear();
+        Panels.Clear();
+        SettingsPages.Clear();
+        ToolWindows.Clear();
+        TreeColorizers.Clear();
+        ToolBarItems.Clear();
+        GlobalNodeColorizer = null;
+        GlobalNodeUnderline = null;
         Extensions.Clear();
-        foreach (var info in Registry.Extensions.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
+        FailedExtensions.Clear();
+
+        var scanDirs = new List<string> { baseDir };
+        var envDir = Environment.GetEnvironmentVariable("DNSPY_EXTENSION_DIRECTORY");
+        if (!string.IsNullOrWhiteSpace(envDir))
+            scanDirs.Add(envDir);
+        if (!string.IsNullOrWhiteSpace(ExtraExtensionDirectory))
+            scanDirs.Add(ExtraExtensionDirectory);
+        registry.Discover(this, assemblies, baseDir, scanDirs.Skip(1).ToArray());
+        Registry = registry;
+
+        foreach (var info in registry.Extensions.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
             Extensions.Add(info);
+        foreach (var failure in registry.Failures)
+            FailedExtensions.Add(failure);
+        ContributionsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public T? Get<T>() where T : class, IDnSpyExtension => Registry.Get<T>();
@@ -101,14 +367,43 @@ public sealed class ExtensionHost : IExtensionHost
     {
         var sb = new StringBuilder();
         sb.AppendLine($"Loaded extensions: {Extensions.Count}");
+        if (FailedExtensions.Count > 0)
+            sb.AppendLine($"Failed extensions: {FailedExtensions.Count}");
         foreach (var extension in Extensions)
         {
             sb.AppendLine();
-            sb.AppendLine($"{extension.Name}  v{extension.Version}  [{extension.Id}]");
+            sb.AppendLine($"{extension.Name}  v{extension.Version}  [{extension.Id}]" + (extension.Enabled ? "" : " (disabled)"));
             sb.AppendLine($"  {extension.Description}");
+            if (!string.IsNullOrEmpty(extension.AssemblyPath))
+                sb.AppendLine($"  Path: {extension.AssemblyPath}");
             foreach (var feature in extension.Features)
                 sb.AppendLine($"  • {feature.Title} — {feature.Description}");
         }
+        if (FailedExtensions.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine("Failed extensions:");
+            foreach (var failure in FailedExtensions)
+                sb.AppendLine($"  {failure.DisplayText}");
+        }
         return sb.ToString();
+    }
+
+    private sealed class HostWorkspace : IExtensionWorkspace
+    {
+        private readonly AssemblyWorkspace _workspace;
+        private readonly Func<LoadedAssembly?>? _active;
+        private readonly Func<AssemblyTreeNode?>? _selected;
+
+        public HostWorkspace(AssemblyWorkspace workspace, Func<LoadedAssembly?>? active, Func<AssemblyTreeNode?>? selected)
+        {
+            _workspace = workspace;
+            _active = active;
+            _selected = selected;
+        }
+
+        public IReadOnlyList<LoadedAssembly> Assemblies => _workspace.Assemblies;
+        public LoadedAssembly? ActiveAssembly => _active?.Invoke();
+        public AssemblyTreeNode? SelectedNode => _selected?.Invoke();
     }
 }

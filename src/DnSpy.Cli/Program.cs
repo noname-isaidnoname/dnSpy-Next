@@ -48,8 +48,37 @@ internal static class Program
 			return 0;
 		}
 
+		// Global --extension-directory option may appear before or after the command.
+		var filtered = new List<string>(args.Length);
+		for (var i = 0; i < args.Length; i++)
+		{
+			var a = args[i];
+			if (a == "--extension-directory")
+			{
+				if (i + 1 >= args.Length)
+					throw new CliUsageException("Option '--extension-directory' requires a directory path.");
+				CliExtensions.ExtraDirectory = args[++i];
+				continue;
+			}
+			if (a.StartsWith("--extension-directory=", StringComparison.Ordinal))
+			{
+				CliExtensions.ExtraDirectory = a["--extension-directory=".Length..];
+				continue;
+			}
+			filtered.Add(a);
+		}
+		args = filtered.ToArray();
+		if (args.Length == 0)
+		{
+			WriteHelp();
+			return 0;
+		}
+
 		var command = args[0];
 		var rest = args.Skip(1).ToArray();
+		if (command == "mcp")
+			return McpCommand.Run(rest);
+		try { CliExtensions.GetHost(); } catch { }
 		if (rest.Any(a => a is "--help" or "-h"))
 		{
 			WriteHelp();
@@ -68,6 +97,12 @@ internal static class Program
 			"export" => Commands.Export(rest),
 			"tokens" => Commands.Tokens(rest),
 			"mcp" => McpCommand.Run(rest),
+			_ when command.StartsWith("-", StringComparison.Ordinal) ||
+				   File.Exists(command) || Directory.Exists(command) ||
+				   command.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
+				   command.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
+				   command.EndsWith(".netmodule", StringComparison.OrdinalIgnoreCase) ||
+				   command.Contains('*') || command.Contains('?') => Commands.Legacy(args),
 			_ => throw new CliUsageException($"Unknown command '{command}'."),
 		};
 	}

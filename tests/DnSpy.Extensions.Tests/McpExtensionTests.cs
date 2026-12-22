@@ -135,7 +135,7 @@ public sealed class McpExtensionTests
 			"""{"jsonrpc":"2.0","id":"init","method":"initialize","params":{}}""");
 		var root = document.RootElement;
 		Assert.Equal("init", root.GetProperty("id").GetString());
-		Assert.Equal("2024-11-05", root.GetProperty("result").GetProperty("protocolVersion").GetString());
+		Assert.Equal("2025-06-18", root.GetProperty("result").GetProperty("protocolVersion").GetString());
 	}
 
 	[Fact]
