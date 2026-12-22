@@ -5,6 +5,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using dnlib.DotNet;
+using dnlib.DotNet.Writer;
+using System.Text;
 using DnSpy.App.Controls;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
@@ -469,6 +472,85 @@ public sealed class ExplorerInteractionParityTests
         var second = await session.Vm.OpenHexAsync(assembly, forceNewTab: true);
         Assert.NotNull(second);
         Assert.Equal(2, session.Vm.Documents.Count);
+    }
+
+    [AvaloniaFact]
+    public async Task HexStructureRanges_MethodAndResource_NavigateToTokenAndResourceNodes()
+    {
+        using var session = new Session();
+        var tempDir = Path.Combine(Path.GetTempPath(), "dnspy-hex-nav-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            var path = Path.Combine(tempDir, "ResSample.dll");
+            using (var module = ModuleDefMD.Load(SampleAssemblyPath, new ModuleCreationOptions { TryToLoadPdbFromDisk = false }))
+            {
+                module.Resources.Add(new EmbeddedResource("TestNote.txt", Encoding.UTF8.GetBytes("hello resource"), ManifestResourceAttributes.Public));
+                using var stream = File.Create(path);
+                var options = new ModuleWriterOptions(module) { Logger = DummyLogger.ThrowModuleWriterExceptionOnErrorInstance };
+                options.MetadataOptions.Flags |= MetadataFlags.PreserveAll;
+                module.Write(stream, options);
+            }
+            Assert.True(await session.Vm.OpenAssemblyAsync(path, showErrors: false));
+            var assembly = session.Vm.Workspace.Assemblies.Single();
+            var bytes = File.ReadAllBytes(path);
+            var hexDoc = await session.Vm.OpenHexAsync(assembly);
+            Assert.NotNull(hexDoc);
+            ForceRender(session.Window);
+            var hex = session.Window.GetVisualDescendants().OfType<HexView>()
+                .FirstOrDefault(v => v.IsVisible && ReferenceEquals(v.Document, hexDoc!.HexDocument));
+            Assert.NotNull(hex);
+            Assert.NotNull(hex!.StructureNavigationHandler);
+            var map = hexDoc!.StructureMap;
+            Assert.NotNull(map);
+            var method = assembly.Module.Types.First(t => t.FullName == "DnSpy.SampleLibrary.TaskBoard")
+                .Methods.First(m => m.RVA != 0 && m.Name == "BuildReportAsync");
+            long methodOffset = HexAddressing.RvaToFileOffset(bytes, (long)method.RVA);
+            var methodRange = map!.Find(methodOffset);
+            Assert.NotNull(methodRange);
+            Assert.Equal(method.MDToken.Raw, methodRange!.Token);
+            var methodTooltip = hex.GetStructureTooltip(methodOffset);
+            Assert.NotNull(methodTooltip);
+            Assert.Contains("Method", methodTooltip);
+            Assert.Contains("Double-click or Ctrl+click", methodTooltip);
+
+            Assert.True(hex.StructureNavigationHandler!(methodOffset));
+            await WaitUntilAsync(() =>
+                session.Vm.ActiveDocument?.Kind == CodeDocumentKind.CSharp &&
+                session.Vm.Explorer.SelectedNode?.Node.Token == (int)method.MDToken.Raw, 10000);
+            Assert.Equal(CodeDocumentKind.CSharp, session.Vm.ActiveDocument!.Kind);
+            Assert.Equal(method.MDToken.Raw, (uint)session.Vm.Explorer.SelectedNode!.Node.Token);
+            Assert.Contains(method.Name, session.Vm.ActiveDocument.Text);
+
+            var resourceRange = map.Ranges.FirstOrDefault(r => string.Equals(r.ResourceName, "TestNote.txt", StringComparison.Ordinal));
+            Assert.NotNull(resourceRange);
+            var resourceTooltip = hex.GetStructureTooltip(resourceRange!.Start);
+            Assert.NotNull(resourceTooltip);
+            Assert.Contains("Double-click or Ctrl+click", resourceTooltip);
+
+            // Reactivate the hex document (the navigation above replaced its active view) and invoke
+            // the structure navigation handler again for the resource range.
+            var hexAgain = await session.Vm.OpenHexAsync(assembly);
+            Assert.NotNull(hexAgain);
+            ForceRender(session.Window);
+            var hex2 = session.Window.GetVisualDescendants().OfType<HexView>()
+                .FirstOrDefault(v => v.IsVisible && ReferenceEquals(v.Document, hexAgain!.HexDocument));
+            Assert.NotNull(hex2);
+            Assert.True(hex2!.StructureNavigationHandler!(resourceRange.Start));
+            await WaitUntilAsync(() =>
+                session.Vm.ActiveDocument?.Kind == CodeDocumentKind.Resource &&
+                session.Vm.Explorer.SelectedNode?.Node.Kind == AssemblyNodeKind.Resource, 10000);
+            Assert.Equal(CodeDocumentKind.Resource, session.Vm.ActiveDocument!.Kind);
+            Assert.Equal("TestNote.txt", session.Vm.ActiveDocument.Title);
+            var selectedResource = session.Vm.Explorer.SelectedNode!.Node;
+            Assert.Equal(AssemblyNodeKind.Resource, selectedResource.Kind);
+            Assert.Equal("TestNote.txt", selectedResource.Name);
+            Assert.Equal("TestNote.txt", (selectedResource.MetadataObject as Resource)?.Name?.String);
+        }
+        finally
+        {
+            try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
+        }
     }
 
     [AvaloniaFact]

@@ -41,22 +41,19 @@ internal static class ProjectExportPostProcessor
 		CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
-		if (options.Language == ProjectExportLanguage.VisualBasic)
-		{
-			ConvertProjectToVisualBasic(assembly, projectDirectory, projectFile, options, warnings, cancellationToken);
-			projectFile = Path.ChangeExtension(projectFile, ".vbproj");
-		}
-
 		var module = assembly.Module;
 		var xml = LoadProject(projectFile);
 		if (xml?.Root is { } root)
 		{
 			var ns = root.Name.Namespace;
 			var language = options.Language;
-			var fileExt = language == ProjectExportLanguage.VisualBasic ? ".vb" : ".cs";
+			// Designer splitting and resource metadata are computed on C# sources first; the VB
+			// conversion pass below converts every generated .cs file (including .Designer.cs) and
+			// rewrites project includes/metadata extensions accordingly.
+			var fileExt = ".cs";
 
 			AddCoreProperties(root, ns, options, assembly, projectDirectory);
-			EnsureExplicitCompileItems(root, ns, projectDirectory, options, language);
+			EnsureExplicitCompileItems(root, ns, projectDirectory, options, ProjectExportLanguage.CSharp);
 			if (options.DontReferenceStdLib)
 				AddNoStdLib(root, ns);
 
@@ -90,6 +87,49 @@ internal static class ProjectExportPostProcessor
 				var sourceItem = FindTypeSourceItem(root, ns, module, projectDirectory, baml.TypeFullName, fileExt);
 				if (sourceItem is not null)
 				{
+					var type = FindType(module, baml.TypeFullName);
+					if (type is not null)
+					{
+						var include = sourceItem.Attribute("Include")?.Value.Replace('\\', '/') ?? string.Empty;
+						var oldPath = Path.Combine(projectDirectory, include.Replace('/', Path.DirectorySeparatorChar));
+						var dir = Path.GetDirectoryName(include)?.Replace('\\', '/') ?? string.Empty;
+						var baseName = Path.GetFileName(include);
+						if (baseName.EndsWith(".xaml" + fileExt, StringComparison.OrdinalIgnoreCase))
+							baseName = baseName[..^fileExt.Length];
+						else if (baseName.EndsWith(fileExt, StringComparison.OrdinalIgnoreCase))
+							baseName = baseName[..^fileExt.Length] + ".xaml" + fileExt;
+						else
+							baseName += ".xaml" + fileExt;
+						var xamlSourceRelative = string.IsNullOrEmpty(dir) ? baseName : dir + "/" + baseName;
+						var newPath = Path.Combine(projectDirectory, xamlSourceRelative.Replace('/', Path.DirectorySeparatorChar));
+						string? mainText = null;
+						if (File.Exists(oldPath))
+						{
+							var text = File.ReadAllText(oldPath);
+							if (DesignerFileSplitter.TrySplitXaml(text, type, out var splitMain, out var splitError))
+								mainText = splitMain;
+							else if (splitError is not null)
+								warnings.Add($"Could not split XAML designer source '{Path.GetFileName(oldPath)}': {splitError}");
+							else
+								mainText = text;
+						}
+						if (mainText is not null)
+						{
+							if (!string.Equals(oldPath, newPath, StringComparison.OrdinalIgnoreCase))
+							{
+								Directory.CreateDirectory(Path.GetDirectoryName(newPath)!);
+								if (File.Exists(newPath))
+									File.Delete(newPath);
+								File.WriteAllText(newPath, mainText, new UTF8Encoding(false));
+								File.Delete(oldPath);
+							}
+							else
+							{
+								File.WriteAllText(newPath, mainText, new UTF8Encoding(false));
+							}
+							sourceItem.SetAttributeValue("Include", xamlSourceRelative.Replace('/', '\\'));
+						}
+					}
 					SetMeta(sourceItem, ns, "DependentUpon", Path.GetFileName(baml.XamlRelativePath));
 					SetMeta(sourceItem, ns, "SubType", "Code");
 				}
@@ -150,13 +190,71 @@ internal static class ProjectExportPostProcessor
 				}
 			}
 
-			// Settings.settings + designer for ApplicationSettingsBase types.
+			// WinForms types: main file keeps non-generated members; InitializeComponent/Dispose and
+			// fields they reference move to <Name>.Designer.cs (baseline WinFormsProjectFile split).
+			var bamlTypes = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var baml in metadata.BamlMappings)
+			{
+				var bt = FindType(module, baml.TypeFullName);
+				if (bt is not null)
+					bamlTypes.Add(GetReflectionFullName(bt));
+			}
+			var resxTypes = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var resx in metadata.ResxMappings)
+			{
+				if (resx.IsSatellite || string.IsNullOrEmpty(resx.TypeFullName))
+					continue;
+				var rt = FindType(module, resx.TypeFullName);
+				if (rt is not null)
+					resxTypes.Add(GetReflectionFullName(rt));
+			}
+
+			foreach (var type in module.Types.ToList())
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				if (!ProjectResourceNameCreator.IsWinForm(type))
+					continue;
+				var fullName = GetReflectionFullName(type);
+				if (bamlTypes.Contains(fullName))
+					continue;
+				var sourceItem = FindTypeSourceItem(root, ns, module, projectDirectory, fullName, fileExt);
+				if (sourceItem is null)
+					continue;
+				SetMeta(sourceItem, ns, "SubType", "Form");
+				var include = sourceItem.Attribute("Include")?.Value.Replace('\\', '/') ?? string.Empty;
+				var oldPath = Path.Combine(projectDirectory, include.Replace('/', Path.DirectorySeparatorChar));
+				if (!File.Exists(oldPath))
+					continue;
+				string text;
+				try { text = File.ReadAllText(oldPath); }
+				catch (Exception ex) { warnings.Add($"Could not read WinForms source '{Path.GetFileName(oldPath)}': {ex.Message}"); continue; }
+				if (!DesignerFileSplitter.TrySplitWinForms(text, type, out var mainText, out var designerText, out var splitError))
+				{
+					if (splitError is not null)
+						warnings.Add($"Could not split WinForms designer source '{Path.GetFileName(oldPath)}': {splitError}");
+					continue;
+				}
+				File.WriteAllText(oldPath, mainText, new UTF8Encoding(false));
+				var dir = Path.GetDirectoryName(include)?.Replace('\\', '/') ?? string.Empty;
+				var baseName = Path.GetFileNameWithoutExtension(include);
+				var designerRelative = (string.IsNullOrEmpty(dir) ? baseName : dir + "/" + baseName) + ".Designer" + fileExt;
+				var designerPath = Path.Combine(projectDirectory, designerRelative.Replace('/', Path.DirectorySeparatorChar));
+				Directory.CreateDirectory(Path.GetDirectoryName(designerPath)!);
+				File.WriteAllText(designerPath, designerText, new UTF8Encoding(false));
+				var designerItem = FindOrAddItem(root, ns, "Compile", designerRelative);
+				SetMeta(designerItem, ns, "DependentUpon", Path.GetFileName(include));
+			}
+
+			// Settings.settings + main/designer split for ApplicationSettingsBase types.
 			foreach (var type in module.Types.ToList())
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 				if (type.BaseType?.FullName != "System.Configuration.ApplicationSettingsBase")
 					continue;
-				var sourceItem = FindTypeSourceItem(root, ns, module, projectDirectory, GetReflectionFullName(type), fileExt);
+				var fullName = GetReflectionFullName(type);
+				if (bamlTypes.Contains(fullName) || resxTypes.Contains(fullName) || ProjectResourceNameCreator.IsWinForm(type))
+					continue;
+				var sourceItem = FindTypeSourceItem(root, ns, module, projectDirectory, fullName, fileExt);
 				if (sourceItem is null)
 					continue;
 				var include = sourceItem.Attribute("Include")?.Value.Replace('\\', '/') ?? string.Empty;
@@ -165,16 +263,28 @@ internal static class ProjectExportPostProcessor
 				var settingsRelative = (string.IsNullOrEmpty(dir) ? baseName : dir + "/" + baseName) + ".settings";
 				var designerRelative = (string.IsNullOrEmpty(dir) ? baseName : dir + "/" + baseName) + ".Designer" + fileExt;
 				var oldPath = Path.Combine(projectDirectory, include.Replace('/', Path.DirectorySeparatorChar));
-				var newPath = Path.Combine(projectDirectory, designerRelative.Replace('/', Path.DirectorySeparatorChar));
-				if (!string.Equals(oldPath, newPath, StringComparison.OrdinalIgnoreCase) && File.Exists(oldPath))
+				string? splitError = null;
+				if (File.Exists(oldPath))
 				{
-					Directory.CreateDirectory(Path.GetDirectoryName(newPath)!);
-					File.Move(oldPath, newPath, overwrite: true);
+					string text;
+					try { text = File.ReadAllText(oldPath); }
+					catch (Exception ex) { warnings.Add($"Could not read settings source '{Path.GetFileName(oldPath)}': {ex.Message}"); text = string.Empty; }
+					if (text.Length > 0 && DesignerFileSplitter.TrySplitSettings(text, type, out var mainText, out var designerText, out splitError))
+					{
+						File.WriteAllText(oldPath, mainText, new UTF8Encoding(false));
+						var designerPath = Path.Combine(projectDirectory, designerRelative.Replace('/', Path.DirectorySeparatorChar));
+						Directory.CreateDirectory(Path.GetDirectoryName(designerPath)!);
+						File.WriteAllText(designerPath, designerText, new UTF8Encoding(false));
+						var designerItem = FindOrAddItem(root, ns, "Compile", designerRelative);
+						SetMeta(designerItem, ns, "DependentUpon", Path.GetFileName(settingsRelative));
+						SetMeta(designerItem, ns, "AutoGen", "True");
+						SetMeta(designerItem, ns, "DesignTimeSharedInput", "True");
+					}
+					else if (!string.IsNullOrEmpty(splitError))
+					{
+						warnings.Add($"Could not split settings designer source '{Path.GetFileName(oldPath)}': {splitError}");
+					}
 				}
-				sourceItem.SetAttributeValue("Include", designerRelative.Replace('/', '\\'));
-				SetMeta(sourceItem, ns, "DependentUpon", Path.GetFileName(settingsRelative));
-				SetMeta(sourceItem, ns, "AutoGen", "True");
-				SetMeta(sourceItem, ns, "DesignTimeSharedInput", "True");
 				var settingsPath = Path.Combine(projectDirectory, settingsRelative.Replace('/', Path.DirectorySeparatorChar));
 				WriteSettingsFile(settingsPath, type, warnings);
 				var settingsItem = FindOrAddItem(root, ns, "None", settingsRelative);
@@ -183,6 +293,10 @@ internal static class ProjectExportPostProcessor
 			}
 
 			SaveProject(xml, projectFile);
+		}
+		if (options.Language == ProjectExportLanguage.VisualBasic)
+		{
+			ConvertProjectToVisualBasic(assembly, projectDirectory, projectFile, options, warnings, cancellationToken);
 		}
 	}
 
@@ -377,6 +491,7 @@ internal static class ProjectExportPostProcessor
 			var fileName = Path.GetFileNameWithoutExtension(include);
 			if (string.Equals(fileName, simple, StringComparison.OrdinalIgnoreCase) ||
 				string.Equals(fileName, simple + ".Designer", StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(fileName, simple + ".xaml", StringComparison.OrdinalIgnoreCase) ||
 				string.Equals(fileName, simple + ".g", StringComparison.OrdinalIgnoreCase))
 				candidates.Add((item, include));
 		}
@@ -454,9 +569,9 @@ internal static class ProjectExportPostProcessor
 			var version = TryExtractWin32(resources, 16, 1);
 			if (version is { Length: > 0 })
 			{
-				var path = Path.Combine(projectDirectory, "version.txt");
-				File.WriteAllText(path, DescribeVersionResource(version), new UTF8Encoding(false));
-				FindOrAddItem(root, ns, "None", "version.txt");
+				var path = Path.Combine(projectDirectory, "version.res");
+				File.WriteAllBytes(path, BuildVersionRes(version));
+				FindOrAddItem(root, ns, "None", "version.res");
 			}
 		}
 		if (options.DontReferenceStdLib)
@@ -560,25 +675,31 @@ internal static class ProjectExportPostProcessor
 		}
 	}
 
-	private static string DescribeVersionResource(byte[] data)
+	private static byte[] BuildVersionRes(byte[] versionData)
 	{
-		var sb = new StringBuilder();
-		sb.AppendLine("Win32 version resource");
-		sb.AppendLine("Length: " + data.Length);
-		if (data.Length >= 16)
+		// Win32 .res RESOURCEHEADER for ordinal type RT_VERSION (16), ordinal name 1, language 0,
+		// followed by the raw VS_VERSIONINFO bytes and DWORD padding.
+		const uint HeaderSize = 32;
+		const ushort MoveablePreload = 0x0030;
+		using var output = new MemoryStream();
+		using (var writer = new BinaryWriter(output, Encoding.UTF8, leaveOpen: true))
 		{
-			// VS_VERSIONINFO starts with wLength, wValueLength, wType, then "VS_VERSION_INFO".
-			try
-			{
-				var key = Encoding.Unicode.GetString(data, 6, Math.Min(data.Length - 6, 32)).TrimEnd('\0');
-				var nul = key.IndexOf('\0');
-				if (nul >= 0)
-					key = key[..nul];
-				sb.AppendLine("Key: " + key);
-			}
-			catch { }
+			writer.Write((uint)versionData.Length);
+			writer.Write(HeaderSize);
+			writer.Write((ushort)0xFFFF);
+			writer.Write((ushort)16);
+			writer.Write((ushort)0xFFFF);
+			writer.Write((ushort)1);
+			writer.Write((uint)0);
+			writer.Write(MoveablePreload);
+			writer.Write((ushort)0);
+			writer.Write((uint)0);
+			writer.Write((uint)0);
+			writer.Write(versionData);
+			while (output.Position % 4 != 0)
+				writer.Write((byte)0);
 		}
-		return sb.ToString();
+		return output.ToArray();
 	}
 
 	private static void SetProjectProperty(XElement root, XNamespace ns, string name, string value)
@@ -744,6 +865,12 @@ internal static class ProjectExportPostProcessor
 					continue;
 				if (include.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
 					item.SetAttributeValue("Include", Path.ChangeExtension(include, ".vb"));
+				foreach (var meta in item.Elements())
+				{
+					var value = meta.Value;
+					if (!string.IsNullOrEmpty(value) && value.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+						meta.Value = Path.ChangeExtension(value, ".vb");
+				}
 			}
 			foreach (var import in root.Elements(ns + "Import"))
 			{

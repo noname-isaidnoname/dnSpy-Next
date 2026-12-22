@@ -921,6 +921,9 @@ public sealed class HexView : UserControl
 	/// <summary>Optional resolver returning a referenced offset (Ctrl+click/double-click navigation).</summary>
 	public Func<long, long?>? StructureReferenceResolver { get; set; }
 
+	/// <summary>Optional handler for structure ranges that navigate to metadata token or resource nodes.</summary>
+	public Func<long, bool>? StructureNavigationHandler { get; set; }
+
 	/// <summary>Last structure tooltip text resolved for the hovered byte.</summary>
 	public string? LastHoverTooltip { get; private set; }
 
@@ -2472,6 +2475,14 @@ public sealed class HexView : UserControl
 			return;
 		}
 		long hit = HitTestOffset(e.GetPosition(_surface));
+		if (e.ClickCount >= 2 && StructureNavigationHandler is not null && StructureNavigationHandler(hit)) {
+			e.Handled = true;
+			return;
+		}
+		if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0 && StructureNavigationHandler is not null && StructureNavigationHandler(hit)) {
+			e.Handled = true;
+			return;
+		}
 		if (e.ClickCount >= 2 && StructureReferenceResolver is not null) {
 			long? target = StructureReferenceResolver(hit);
 			if (target is { } t) {

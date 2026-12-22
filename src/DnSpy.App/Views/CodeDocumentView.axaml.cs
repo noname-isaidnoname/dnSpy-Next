@@ -305,6 +305,20 @@ public partial class CodeDocumentView : UserControl
             await main.ShowInHexEditorAsync(node);
     }
 
+    /// <summary>Navigates a hex structure range to its metadata token or resource node.</summary>
+    public async Task<bool> NavigateToStructureRangeAsync(HexStructureRange range)
+    {
+        var main = Main;
+        var vm = _vm;
+        if (main is null || vm is null || range is null)
+            return false;
+        if (range.Token is { } token)
+            return await main.NavigateToTokenAsync(vm.Assembly, token);
+        if (!string.IsNullOrEmpty(range.ResourceName))
+            return await main.NavigateToResourceAsync(vm.Assembly, range.ResourceName!);
+        return false;
+    }
+
     private async Task OpenHexGoToOffsetAsync()
     {
         if (_vm is not { IsHex: true } || Main is not { } main)
@@ -576,8 +590,22 @@ public partial class CodeDocumentView : UserControl
             Code.GlyphMarkers = null;
             Code.CurrentStatementLine = null;
             var vm = _vm;
-            Hex.StructureTooltipProvider = offset => vm.StructureMap?.Find(offset)?.Description;
+            Hex.StructureTooltipProvider = offset => {
+                var range = vm.StructureMap?.Find(offset);
+                if (range is null)
+                    return null;
+                return range.HasNavigationTarget
+                    ? range.Description + "\nDouble-click or Ctrl+click to open"
+                    : range.Description;
+            };
             Hex.StructureReferenceResolver = offset => vm.StructureMap?.Find(offset)?.ReferenceOffset;
+            Hex.StructureNavigationHandler = offset => {
+                var range = vm.StructureMap?.Find(offset);
+                if (range is null || !range.HasNavigationTarget)
+                    return false;
+                _ = NavigateToStructureRangeAsync(range);
+                return true;
+            };
             if (_vm.PendingHexOffset is { } pendingOffset)
             {
                 _vm.PendingHexOffset = null;

@@ -2860,14 +2860,52 @@ public sealed partial class MainWindowViewModel : ObservableObject
             StatusMessage = $"Token {info.TokenText} resolves to {info.Description} (no loaded definition).";
             return false;
         }
+        Explorer.SelectNode(info.Node);
         var opened = await OpenEntityAsync(info.Assembly, info.Node, SelectedLanguage);
         if (opened is not null)
         {
+            Explorer.SelectNodeIfLoaded(info.Node);
             StatusMessage = $"Opened {info.Description}";
             return true;
         }
         StatusMessage = $"Token {info.TokenText} resolves to {info.Description}, but it could not be opened.";
         return false;
+    }
+
+    /// <summary>Selects and opens the explorer node for a manifest resource.</summary>
+    public async Task<bool> NavigateToResourceAsync(LoadedAssembly assembly, string resourceName, bool recordHistory = true)
+    {
+        var node = FindResourceTreeNode(assembly, resourceName);
+        if (node is null)
+        {
+            StatusMessage = $"Resource '{resourceName}' was not found in {assembly.Name}.";
+            return false;
+        }
+        Explorer.SelectNode(node);
+        var opened = await OpenResourceAsync(assembly, node, recordHistory);
+        if (opened is not null)
+        {
+            Explorer.SelectNodeIfLoaded(node);
+            StatusMessage = $"Opened resource {resourceName}";
+            return true;
+        }
+        return false;
+    }
+
+    public static AssemblyTreeNode? FindResourceTreeNode(LoadedAssembly assembly, string resourceName)
+    {
+        if (assembly is null || string.IsNullOrEmpty(resourceName))
+            return null;
+        var moduleNode = assembly.Tree.GetChildren().FirstOrDefault(c => c.Category == AssemblyNodeCategory.Module);
+        if (moduleNode is null)
+            return null;
+        var resourcesFolder = moduleNode.GetChildren().FirstOrDefault(c => string.Equals(c.FullName, "Resources", StringComparison.Ordinal));
+        if (resourcesFolder is null)
+            return null;
+        return resourcesFolder.GetChildren().FirstOrDefault(n =>
+            n.Kind == AssemblyNodeKind.Resource &&
+            n.MetadataObject is Resource r &&
+            string.Equals(r.Name?.String, resourceName, StringComparison.Ordinal));
     }
 
     public async Task<int> LoadDependenciesAsync(bool recursive)

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -11,7 +12,7 @@ namespace DnSpy.App.Views;
 /// <summary>
 /// Dialog for editing .resources elements: element list, type-specific value editors (string,
 /// primitives, byte array/stream hex, serialized type) plus image preview and ImageListStreamer
-/// raw-preserving read-only notice.
+/// frame editing (replace/add/remove frame from image files).
 /// </summary>
 public sealed class ResourceElementEditorDialog : Window
 {
@@ -25,6 +26,9 @@ public sealed class ResourceElementEditorDialog : Window
 	private readonly TextBox _serializedTypeBox;
 	private readonly ComboBox _formatCombo;
 	private readonly Image _imagePreview;
+	private readonly StackPanel _imageListPanel;
+	private readonly ListBox _imageListFrameList;
+	private readonly Image _imageListFramePreview;
 	private readonly TextBlock _readOnlyText;
 	private readonly TextBlock _errorText;
 	private readonly Button _saveButton;
@@ -37,8 +41,8 @@ public sealed class ResourceElementEditorDialog : Window
 		_vm = viewModel;
 		_apply = apply;
 		Title = string.IsNullOrEmpty(_vm.ExistingResourceName) ? "Create Resource Elements" : "Edit Resource Elements";
-		Width = 820;
-		Height = 540;
+		Width = 860;
+		Height = 620;
 		MinWidth = 640;
 		MinHeight = 420;
 
@@ -71,10 +75,43 @@ public sealed class ResourceElementEditorDialog : Window
 		_nameBox = new TextBox { PlaceholderText = "Element name" };
 		_typeCombo = new ComboBox { ItemsSource = _vm.TypeNames, HorizontalAlignment = HorizontalAlignment.Stretch };
 		_valueBox = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 80 };
-		_dataBox = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 100, PlaceholderText = "Hex bytes (e.g. 89 50 4E 47...)" };
+		_dataBox = new TextBox
+		{
+			AcceptsReturn = true,
+			TextWrapping = TextWrapping.Wrap,
+			Height = 90,
+			PlaceholderText = "Hex bytes (e.g. 89 50 4E 47...)",
+		};
+		ScrollViewer.SetVerticalScrollBarVisibility(_dataBox, ScrollBarVisibility.Auto);
+		ScrollViewer.SetHorizontalScrollBarVisibility(_dataBox, ScrollBarVisibility.Disabled);
 		_serializedTypeBox = new TextBox { PlaceholderText = "Assembly-qualified serialized type name" };
 		_formatCombo = new ComboBox { ItemsSource = _vm.SerializationFormatNames, HorizontalAlignment = HorizontalAlignment.Stretch };
 		_imagePreview = new Image { Height = 120, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
+		_imageListFrameList = new ListBox { Height = 60, MinWidth = 180 };
+		_imageListFrameList.SelectionChanged += (_, _) => RefreshImageListFramePreview();
+		_imageListFramePreview = new Image { Height = 60, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
+		var replaceFrameButton = new Button { Content = "Replace Frame…" };
+		replaceFrameButton.Click += async (_, _) => await PickImageListFrameAsync(replace: true, add: false);
+		var addFrameButton = new Button { Content = "Add Frame…" };
+		addFrameButton.Click += async (_, _) => await PickImageListFrameAsync(replace: false, add: true);
+		var removeFrameButton = new Button { Content = "Remove Frame" };
+		removeFrameButton.Click += (_, _) => {
+			if (_vm.SelectedElement is null || _imageListFrameList.SelectedIndex < 0)
+				return;
+			_vm.RemoveSelectedImageListFrame(_imageListFrameList.SelectedIndex);
+			RefreshImageList();
+		};
+		var imageListButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+		imageListButtons.Children.Add(replaceFrameButton);
+		imageListButtons.Children.Add(addFrameButton);
+		imageListButtons.Children.Add(removeFrameButton);
+		var imageListPreviewRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+		imageListPreviewRow.Children.Add(_imageListFrameList);
+		imageListPreviewRow.Children.Add(_imageListFramePreview);
+		_imageListPanel = new StackPanel { Spacing = 4, IsVisible = false };
+		_imageListPanel.Children.Add(new TextBlock { Text = "ImageList frames" });
+		_imageListPanel.Children.Add(imageListButtons);
+		_imageListPanel.Children.Add(imageListPreviewRow);
 		_readOnlyText = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange, IsVisible = false };
 		_errorText = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.OrangeRed };
 		_resourceNameText = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
@@ -87,8 +124,8 @@ public sealed class ResourceElementEditorDialog : Window
 		_nameBox.TextChanged += (_, _) => UpdateSelected(r => r.Name = _nameBox.Text ?? string.Empty);
 		_typeCombo.SelectionChanged += (_, _) => { if (!_syncing) UpdateSelected(r => r.TypeIndex = _typeCombo.SelectedIndex); SyncEditorFromSelection(); };
 		_valueBox.TextChanged += (_, _) => UpdateSelected(r => r.ValueText = _valueBox.Text ?? string.Empty);
-		_dataBox.TextChanged += (_, _) => { UpdateSelected(r => r.DataHex = _dataBox.Text ?? string.Empty); RefreshImagePreview(); };
-		_serializedTypeBox.TextChanged += (_, _) => { UpdateSelected(r => r.SerializedTypeName = _serializedTypeBox.Text ?? string.Empty); SyncEditorFromSelection(); };
+		_dataBox.TextChanged += (_, _) => { UpdateSelected(r => r.DataHex = _dataBox.Text ?? string.Empty); RefreshImagePreview(); RefreshImageList(); };
+		_serializedTypeBox.TextChanged += (_, _) => { UpdateSelected(r => r.SerializedTypeName = _serializedTypeBox.Text ?? string.Empty); SyncEditorFromSelection(); RefreshImageList(); };
 		_formatCombo.SelectionChanged += (_, _) => { if (!_syncing) UpdateSelected(r => r.FormatIndex = _formatCombo.SelectedIndex); };
 
 		var addRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
@@ -109,6 +146,10 @@ public sealed class ResourceElementEditorDialog : Window
 		form.Children.Add(_typeCombo);
 		form.Children.Add(new TextBlock { Text = "Value / String" });
 		form.Children.Add(_valueBox);
+		form.Children.Add(new TextBlock { Text = "Serialized type name" });
+		form.Children.Add(_serializedTypeBox);
+		form.Children.Add(new TextBlock { Text = "Serialization format" });
+		form.Children.Add(_formatCombo);
 		form.Children.Add(new TextBlock { Text = "Data (hex)" });
 		form.Children.Add(_dataBox);
 		var pickRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
@@ -116,17 +157,20 @@ public sealed class ResourceElementEditorDialog : Window
 		pickRow.Children.Add(pickDataButton);
 		form.Children.Add(pickRow);
 		form.Children.Add(_imagePreview);
-		form.Children.Add(new TextBlock { Text = "Serialized type name" });
-		form.Children.Add(_serializedTypeBox);
-		form.Children.Add(new TextBlock { Text = "Serialization format" });
-		form.Children.Add(_formatCombo);
+		form.Children.Add(_imageListPanel);
 		form.Children.Add(_readOnlyText);
 		form.Children.Add(_errorText);
 
+		var formScroll = new ScrollViewer
+		{
+			Content = form,
+			VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+			HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+		};
 		var content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(12) };
 		content.Children.Add(left);
-		Grid.SetColumn(form, 1);
-		content.Children.Add(form);
+		Grid.SetColumn(formScroll, 1);
+		content.Children.Add(formScroll);
 
 		_saveButton = new Button { Content = "Save", IsDefault = true, MinWidth = 84, IsEnabled = !_vm.IsRawFallback };
 		_saveButton.Click += async (_, _) => await ApplyAsync();
@@ -247,6 +291,7 @@ public sealed class ResourceElementEditorDialog : Window
 			_formatCombo.IsEnabled = !row.IsReadOnlyElement;
 			_readOnlyText.Text = row.ReadOnlyReason;
 			_readOnlyText.IsVisible = !string.IsNullOrEmpty(row.ReadOnlyReason);
+			_imageListPanel.IsVisible = row.IsImageListStreamer;
 			_saveButton.IsEnabled = !_vm.IsRawFallback;
 		}
 		finally
@@ -254,6 +299,70 @@ public sealed class ResourceElementEditorDialog : Window
 			_syncing = false;
 		}
 		RefreshImagePreview();
+		RefreshImageList();
+	}
+
+	private void RefreshImageList()
+	{
+		_syncing = true;
+		try
+		{
+			var row = _vm.SelectedElement;
+			if (row is null || !row.IsImageListStreamer)
+			{
+				_imageListFrameList.ItemsSource = null;
+				_imageListFramePreview.Source = null;
+				return;
+			}
+			int selected = _imageListFrameList.SelectedIndex;
+			var frames = row.ImageListFrames;
+			var labels = new List<string>(frames.Count);
+			for (int i = 0; i < frames.Count; i++)
+				labels.Add($"Frame {i} ({frames[i].Width}×{frames[i].Height})");
+			_imageListFrameList.ItemsSource = labels;
+			if (labels.Count > 0)
+				_imageListFrameList.SelectedIndex = Math.Clamp(selected < 0 ? 0 : selected, 0, labels.Count - 1);
+			else
+				_imageListFramePreview.Source = null;
+		}
+		finally
+		{
+			_syncing = false;
+		}
+		RefreshImageListFramePreview();
+	}
+
+	private void RefreshImageListFramePreview()
+	{
+		if (_syncing)
+			return;
+		var index = _imageListFrameList.SelectedIndex;
+		_imageListFramePreview.Source = index >= 0 ? _vm.GetSelectedImageListFramePreview(index) : null;
+	}
+
+	private async Task PickImageListFrameAsync(bool replace, bool add)
+	{
+		var row = _vm.SelectedElement;
+		if (row is null || !row.IsImageListStreamer)
+			return;
+		int index = _imageListFrameList.SelectedIndex;
+		if (replace && index < 0)
+			return;
+		var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+		{
+			AllowMultiple = false,
+			Title = replace ? "Replace ImageList Frame" : "Add ImageList Frame",
+			FileTypeFilter = new[] { FilePickerFileTypes.ImageAll },
+		});
+		var path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+		if (string.IsNullOrWhiteSpace(path))
+			return;
+		if (replace)
+			await _vm.ReplaceSelectedImageListFrameAsync(index, path);
+		else
+			await _vm.AddSelectedImageListFrameAsync(path);
+		_errorText.Text = _vm.Error ?? string.Empty;
+		RefreshImageList();
 	}
 
 	private void RefreshImagePreview()

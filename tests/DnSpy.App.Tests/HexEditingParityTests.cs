@@ -1,5 +1,8 @@
 using System.Text;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using dnlib.DotNet;
 using DnSpy.App.Controls;
 using DnSpy.App.Services;
@@ -261,12 +264,41 @@ public sealed class HexEditingParityTests
 
 		var streamer = vm.AddElement(ResourceElementType.SerializedType);
 		streamer.SerializedTypeName = "System.Windows.Forms.ImageListStreamer, System.Windows.Forms";
-		streamer.DataHex = "0102";
+		var initialFrame = new byte[16 * 16 * 4];
+		for (int i = 0; i < initialFrame.Length; i += 4) { initialFrame[i + 3] = 255; initialFrame[i + 2] = 200; }
+		var payload = ImageListStreamerCodec.CreateSerializedPayload(16, 16, hasMask: true, new[] { initialFrame }, compressed: true);
+		streamer.DataHex = Convert.ToHexString(payload);
 		Assert.True(streamer.IsImageListStreamer);
-		Assert.True(streamer.IsReadOnlyElement);
-		Assert.Contains("WinForms", streamer.ReadOnlyReason);
-		Assert.False(vm.SetSelectedData(new byte[] { 1, 2, 3 }));
+		Assert.False(streamer.IsReadOnlyElement);
+		Assert.Equal(string.Empty, streamer.ReadOnlyReason);
+		Assert.Single(streamer.ImageListFrames);
+		Assert.NotNull(vm.GetSelectedImageListFramePreview(0));
+		Assert.True(vm.AddSelectedImageListFrame(png));
+		Assert.Equal(2, streamer.ImageListFrames.Count);
+		var bmp = MakeTinyBmp(16, 16, 9, 8, 7);
+		Assert.True(vm.ReplaceSelectedImageListFrame(1, bmp));
+		Assert.Equal(2, streamer.ImageListFrames.Count);
+		Assert.True(vm.RemoveSelectedImageListFrame(0));
+		Assert.Single(streamer.ImageListFrames);
+		var imageListBytes = Convert.FromHexString(streamer.DataHex);
+		Assert.True(ImageListStreamerCodec.TryParse(imageListBytes, out var parsedStreamer, out var streamerError), streamerError);
+		Assert.Equal(1, parsedStreamer!.FrameCount);
 
+		var serializedImage = vm.AddElement(ResourceElementType.SerializedType);
+		serializedImage.SerializedTypeName = "System.Drawing.Bitmap, System.Drawing";
+		var originalPngWrapper = SerializedImageUtilities.SerializeBitmap(png);
+		serializedImage.DataHex = Convert.ToHexString(originalPngWrapper);
+		Assert.False(serializedImage.IsReadOnlyElement);
+		Assert.Equal("PNG", serializedImage.SerializedImage!.ImageFormat);
+		Assert.True(vm.ReplaceSelectedSerializedImage(bmp));
+		var replacedWrapper = Convert.FromHexString(serializedImage.DataHex);
+		Assert.True(SerializedImageUtilities.TryParse(replacedWrapper, serializedImage.SerializedTypeName, out var replacedInfo, out var imageError), imageError);
+		Assert.Equal("BMP", replacedInfo!.ImageFormat);
+		Assert.Equal(bmp, replacedInfo.GetImageBytes());
+		// The serialized wrapper prefix/suffix bytes are identical; only the inner image changed.
+		Assert.Equal(originalPngWrapper.AsSpan(0, 40).ToArray(), replacedWrapper.AsSpan(0, 40).ToArray());
+
+		vm.SelectedElement = vm.Elements.First(e => e.Name == "Text");
 		Assert.True(vm.CommitSelected(), vm.Error);
 		var result = vm.Save();
 		Assert.True(result.Success, result.Error);
@@ -275,7 +307,76 @@ public sealed class HexEditingParityTests
 		Assert.Equal("changed", read.Elements.First(e => e.Name == "Text").StringValue);
 		Assert.Contains(read.Elements, e => e.Name == "image.png" && e.Type == ResourceElementType.Stream);
 		Assert.Contains(read.Elements, e => e.Name.StartsWith("SerializedType", StringComparison.Ordinal) && e.TypeName!.Contains("ImageListStreamer"));
+		Assert.Contains(read.Elements, e => e.Name.StartsWith("SerializedType", StringComparison.Ordinal) && e.TypeName!.Contains("System.Drawing.Bitmap"));
 		await Task.CompletedTask;
+	}
+
+	[AvaloniaFact]
+	public void ResourceElementEditorDialog_RendersImageListAndSerializedImageEditors()
+	{
+		ThemeManager.Apply(ThemeKind.Dark);
+		using var workspace = new AssemblyWorkspace();
+		var assembly = workspace.LoadAssembly(SamplePath);
+		var editor = new MetadataEditor();
+		var create = editor.CreateResource(assembly, new ResourceOptions
+		{
+			Kind = MetadataResourceKind.Embedded,
+			Name = "ui.resources",
+			Elements = new List<ResourceElementOptions>(),
+		});
+		Assert.True(create.Success, create.Error);
+		var vm = new ResourceElementEditorViewModel(assembly, "ui.resources");
+		var streamer = vm.AddElement(ResourceElementType.SerializedType);
+		streamer.SerializedTypeName = "System.Windows.Forms.ImageListStreamer, System.Windows.Forms";
+		var frame = new byte[16 * 16 * 4];
+		for (int i = 0; i < frame.Length; i += 4) { frame[i + 3] = 255; frame[i + 2] = 180; }
+		streamer.DataHex = Convert.ToHexString(ImageListStreamerCodec.CreateSerializedPayload(16, 16, true, new[] { frame }, true));
+		var dialog = new ResourceElementEditorDialog(vm) { Width = 860, Height = 620 };
+		try
+		{
+			dialog.Show();
+			Dispatcher.UIThread.RunJobs();
+			AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+			Dispatcher.UIThread.RunJobs();
+			var bitmap = dialog.CaptureRenderedFrame();
+			Assert.NotNull(bitmap);
+			var dir = Path.Combine(Path.GetTempPath(), "dnspy-next-headless-tests");
+			Directory.CreateDirectory(dir);
+			var path = Path.Combine(dir, "resource-element-editor-imagelist.png");
+			bitmap!.Save(path, PngBitmapEncoderOptions.Default);
+			Assert.True(new FileInfo(path).Length > 5_000);
+		}
+		finally
+		{
+			dialog.Close();
+			Dispatcher.UIThread.RunJobs();
+			ThemeManager.Apply(ThemeKind.Dark);
+		}
+	}
+
+	private static byte[] MakeTinyBmp(int w, int h, byte b, byte g, byte r)
+	{
+		int stride = ((w * 24 + 31) / 32) * 4;
+		int size = 54 + stride * h;
+		var data = new byte[size];
+		data[0] = (byte)'B'; data[1] = (byte)'M';
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(2), size);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(10), 54);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(14), 40);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(18), w);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(22), h);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(data.AsSpan(26), 1);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(data.AsSpan(28), 24);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(34), stride * h);
+		for (int y = 0; y < h; y++)
+		{
+			int row = 54 + (h - 1 - y) * stride;
+			for (int x = 0; x < w; x++)
+			{
+				data[row + x * 3] = b; data[row + x * 3 + 1] = g; data[row + x * 3 + 2] = r;
+			}
+		}
+		return data;
 	}
 
 	private sealed class FakeBamlExtension : DnSpy.Extensions.IBamlDecompilerExtension

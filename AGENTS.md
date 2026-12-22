@@ -241,6 +241,9 @@ instead.
   non-modally in automation; modal `ShowDialog` blocks the automation flow. `SettingsDialog`,
   `EditCodeWindow`, and `SaveAssemblyDialog` all expose enough public state for tests and
   `screenshot-dialog`.
+* Headless dialog frame captures need `ThemeManager.Apply(...)` before showing the window; without
+  an applied theme `Button` controls render with no template (invisible text/background), so a
+  capture can hide buttons and footer even though the controls exist and respond to tests.
 * The App's `AutomationRunner` creates a temp profile only for `--automation` and `--screenshot`
   runs and deletes it on exit; unit tests should pass their own temp `SettingsService` directory.
 

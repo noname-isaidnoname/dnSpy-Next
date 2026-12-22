@@ -9,10 +9,12 @@ using DnSpy.Core;
 namespace DnSpy.App.Controls;
 
 /// <summary>One PE/metadata structure range shown in hex tooltips.</summary>
-public sealed record HexStructureRange(long Start, long Length, string Description, long? ReferenceOffset = null)
+public sealed record HexStructureRange(long Start, long Length, string Description, long? ReferenceOffset = null,
+	uint? Token = null, string? ResourceName = null)
 {
 	public long End => Start + Length;
 	public bool Contains(long offset) => offset >= Start && offset < End;
+	public bool HasNavigationTarget => Token is not null || !string.IsNullOrEmpty(ResourceName);
 	public override string ToString() => Description;
 }
 
@@ -179,7 +181,7 @@ public sealed class HexStructureMap
 					if (offset >= 0 && offset < bytes.Length && length > 0)
 					{
 						ranges.Add(new HexStructureRange(offset, Math.Min(length, bytes.Length - offset),
-							$"Resource {resource.Name} ({length} bytes)"));
+							$"Resource {resource.Name} ({length} bytes)", ResourceName: resource.Name?.String));
 					}
 				}
 				catch { }
@@ -205,7 +207,7 @@ public sealed class HexStructureMap
 					catch { }
 					var display = DisplayFormatter.FormatMethodSignature(method);
 					ranges.Add(new HexStructureRange(offset, Math.Max(1, Math.Min(length, bytes.Length - offset)),
-						$"Method {type.FullName}::{display} (token 0x{method.MDToken.Raw:X8})"));
+						$"Method {type.FullName}::{display} (token 0x{method.MDToken.Raw:X8})", Token: method.MDToken.Raw));
 				}
 				foreach (var field in type.Fields)
 				{
@@ -215,7 +217,7 @@ public sealed class HexStructureMap
 					if (offset < 0 || offset >= bytes.Length)
 						continue;
 					ranges.Add(new HexStructureRange(offset, Math.Min(64, bytes.Length - offset),
-						$"Field initial value {type.FullName}::{field.Name} (token 0x{field.MDToken.Raw:X8})"));
+						$"Field initial value {type.FullName}::{field.Name} (token 0x{field.MDToken.Raw:X8})", Token: field.MDToken.Raw));
 				}
 			}
 		}
