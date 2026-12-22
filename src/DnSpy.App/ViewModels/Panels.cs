@@ -25,6 +25,8 @@ public sealed class OutputEntry : ObservableObject
 {
 	private bool _showTimestamp = true;
 	private string _timestampFormat = AppSettings.DefaultOutputTimestampFormat;
+	private bool _highlightCurrentLine = true;
+	private bool _isCurrent;
 
 	public DateTime Timestamp { get; init; } = DateTime.Now;
 	public OutputLevel Level { get; init; }
@@ -38,6 +40,31 @@ public sealed class OutputEntry : ObservableObject
 		get => _showTimestamp;
 		set => SetProperty(ref _showTimestamp, value);
 	}
+
+	public bool HighlightCurrentLine
+	{
+		get => _highlightCurrentLine;
+		set
+		{
+			if (SetProperty(ref _highlightCurrentLine, value))
+				OnPropertyChanged(nameof(RowBackground));
+		}
+	}
+
+	public bool IsCurrent
+	{
+		get => _isCurrent;
+		set
+		{
+			if (SetProperty(ref _isCurrent, value))
+				OnPropertyChanged(nameof(RowBackground));
+		}
+	}
+
+	/// <summary>Current-row brush when highlight-current-line is enabled, otherwise transparent.</summary>
+	public IBrush RowBackground => _isCurrent && _highlightCurrentLine
+		? new ImmutableSolidColorBrush(ThemeManager.Current.CurrentLineBackground)
+		: Brushes.Transparent;
 
 	public string TimestampFormat
 	{
@@ -84,7 +111,11 @@ public sealed class OutputPanelViewModel : ObservableObject
 	private bool _wordWrap = true;
 	private bool _showLineNumbers = true;
 	private string _selectedSource = DefaultSource;
+	private string _filterText = "";
+	private bool _highlightCurrentLine = true;
+	private bool _showVirtualSpace;
 	private bool _clearing;
+	private OutputEntry? _currentEntry;
 	private readonly Dictionary<string, int> _sourceLineNumbers = new(StringComparer.Ordinal);
 	private readonly ObservableCollection<OutputEntry> _filteredEntries = new();
 
@@ -155,6 +186,57 @@ public sealed class OutputPanelViewModel : ObservableObject
 		}
 	}
 
+	/// <summary>Client-side substring filter applied to the currently selected source.</summary>
+	public string FilterText
+	{
+		get => _filterText;
+		set
+		{
+			if (SetProperty(ref _filterText, value ?? ""))
+				RefreshFilter();
+		}
+	}
+
+	public bool HighlightCurrentLine
+	{
+		get => _highlightCurrentLine;
+		set
+		{
+			if (!SetProperty(ref _highlightCurrentLine, value))
+				return;
+			foreach (var entry in Entries)
+				entry.HighlightCurrentLine = value;
+			OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	/// <summary>Row rendered with the theme's current-line background when HighlightCurrentLine is enabled.</summary>
+	public OutputEntry? CurrentEntry
+	{
+		get => _currentEntry;
+		set
+		{
+			if (ReferenceEquals(_currentEntry, value))
+				return;
+			if (_currentEntry is not null)
+				_currentEntry.IsCurrent = false;
+			_currentEntry = value;
+			if (_currentEntry is not null)
+				_currentEntry.IsCurrent = true;
+			OnPropertyChanged(nameof(CurrentEntry));
+		}
+	}
+
+	public bool ShowVirtualSpace
+	{
+		get => _showVirtualSpace;
+		set
+		{
+			if (SetProperty(ref _showVirtualSpace, value))
+				OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
 	public TextWrapping TextWrapping => _wordWrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
 
 	public string SelectedSource
@@ -173,12 +255,18 @@ public sealed class OutputPanelViewModel : ObservableObject
 		}
 	}
 
-	public void ApplyOptions(bool showTimestamps, string timestampFormat, bool wordWrap, bool showLineNumbers = true)
+	public void ApplyOptions(bool showTimestamps, string timestampFormat, bool wordWrap, bool showLineNumbers = true,
+		bool highlightCurrentLine = true, bool showVirtualSpace = false, string? filterText = null)
 	{
 		ShowTimestamps = showTimestamps;
 		TimestampFormat = timestampFormat;
 		WordWrap = wordWrap;
 		ShowLineNumbers = showLineNumbers;
+		HighlightCurrentLine = highlightCurrentLine;
+		ShowVirtualSpace = showVirtualSpace;
+		if (filterText is not null)
+			FilterText = filterText;
+		RefreshFilter();
 	}
 
 	public void Add(string message, OutputLevel level = OutputLevel.Info) => Add(message, level, DefaultSource);
@@ -203,10 +291,15 @@ public sealed class OutputPanelViewModel : ObservableObject
 				LineNumber = ++sourceLineNumber,
 				ShowTimestamp = _showTimestamps,
 				TimestampFormat = _timestampFormat,
+				HighlightCurrentLine = _highlightCurrentLine,
 			};
 			Entries.Add(entry);
-			if (string.Equals(source, _selectedSource, StringComparison.Ordinal))
+			if (string.Equals(source, _selectedSource, StringComparison.Ordinal) && MatchesFilter(entry))
+			{
 				_filteredEntries.Add(entry);
+				if (_currentEntry is null)
+					CurrentEntry = entry;
+			}
 		}
 		_sourceLineNumbers[source] = sourceLineNumber;
 		OnPropertyChanged(nameof(HasEntries));
@@ -219,6 +312,7 @@ public sealed class OutputPanelViewModel : ObservableObject
 		_clearing = true;
 		try
 		{
+			CurrentEntry = null;
 			Entries.Clear();
 			_filteredEntries.Clear();
 			_sourceLineNumbers.Clear();
@@ -239,14 +333,28 @@ public sealed class OutputPanelViewModel : ObservableObject
 		OnPropertyChanged(nameof(CountText));
 	}
 
+	private bool MatchesFilter(OutputEntry entry)
+	{
+		if (string.IsNullOrEmpty(_filterText))
+			return true;
+		var filter = _filterText.Trim();
+		if (filter.Length == 0)
+			return true;
+		return (entry.Message?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+			entry.LevelLabel.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+			entry.TimeText.Contains(filter, StringComparison.OrdinalIgnoreCase);
+	}
+
 	private void RefreshFilter()
 	{
 		_filteredEntries.Clear();
 		foreach (var entry in Entries)
 		{
-			if (string.Equals(entry.Source, _selectedSource, StringComparison.Ordinal))
+			if (string.Equals(entry.Source, _selectedSource, StringComparison.Ordinal) && MatchesFilter(entry))
 				_filteredEntries.Add(entry);
 		}
+		if (_currentEntry is not null && !_filteredEntries.Contains(_currentEntry))
+			CurrentEntry = _filteredEntries.LastOrDefault();
 	}
 
 	/// <summary>Plain-text lines for the selected source (or a specific entry), honoring timestamps.</summary>
@@ -849,20 +957,29 @@ public sealed class SearchPanelViewModel : ObservableObject
 
 public sealed class AnalysisItemViewModel : ObservableObject
 {
+	private readonly MainWindowViewModel _main;
 	private bool _showTokens = true;
 	private bool _syntaxHighlight = true;
 	private IBrush _titleBrush = new ImmutableSolidColorBrush(ThemeManager.Current.TextPrimary);
+	private bool _isExpanded;
+	private bool _childrenLoaded;
+	private bool _isLoadingChildren;
+	private CancellationTokenSource? _childrenCts;
 
 	public AnalysisItemViewModel(AnalysisItem item, MainWindowViewModel main)
 	{
 		Item = item;
+		_main = main;
 		IconHint = IconProvider.AnalysisItemIconHint(item.Kind);
 		Icon = IconProvider.Get(IconHint);
 		NavigateCommand = new RelayCommand(() => _ = main.OpenAnalysisItemAsync(Item), () => CanNavigate);
 		OpenCommand = new RelayCommand(() => _ = main.OpenAnalysisItemAsync(Item), () => CanNavigate);
 		OpenInNewTabCommand = new RelayCommand(() => _ = main.OpenAnalysisItemAsync(Item, newTab: true), () => CanNavigate);
+		GoToReferenceInCodeCommand = new RelayCommand(() => _ = main.GoToAnalysisReferenceAsync(Item), () => CanNavigate);
+		GoToReferenceInCodeNewTabCommand = new RelayCommand(() => _ = main.GoToAnalysisReferenceAsync(Item, newTab: true), () => CanNavigate);
 		AnalyzeCommand = new RelayCommand(() => _ = main.AnalyzeAnalysisItemAsync(this), () => CanNavigate);
 		CopyCommand = new RelayCommand(() => _ = main.CopyAnalysisItemAsTextAsync(this));
+		ToggleExpandCommand = new AsyncRelayCommand(ToggleExpandAsync, () => IsExpandable && !IsLoadingChildren);
 		ApplyAppearance();
 	}
 
@@ -872,13 +989,107 @@ public sealed class AnalysisItemViewModel : ObservableObject
 	public string IconHint { get; }
 	public Bitmap? Icon { get; }
 	public bool CanNavigate => Item.IsLocal && Item.Token != 0;
+	public int ILOffset => Item.ILOffset;
+	public int ReferenceToken => Item.ReferenceToken;
+	public int? SourceLine => Item.SourceLine;
+	public string? SourcePath => Item.SourcePath;
 	public ICommand NavigateCommand { get; }
 	public ICommand OpenCommand { get; }
 	public ICommand OpenInNewTabCommand { get; }
+	public ICommand GoToReferenceInCodeCommand { get; }
+	public ICommand GoToReferenceInCodeNewTabCommand { get; }
 	public ICommand AnalyzeCommand { get; }
 	public ICommand CopyCommand { get; }
+	public AsyncRelayCommand ToggleExpandCommand { get; }
 	public AnalysisGroupViewModel? Group { get; internal set; }
 	public AnalysisRootViewModel? Root { get; internal set; }
+	public AnalysisItemViewModel? ParentItem { get; internal set; }
+	public ObservableCollection<AnalysisGroupViewModel> ChildGroups { get; } = new();
+	public bool IsExpandable => CanNavigate;
+	public bool HasChildGroups => ChildGroups.Count > 0;
+	public bool IsLoadingChildren
+	{
+		get => _isLoadingChildren;
+		private set
+		{
+			if (SetProperty(ref _isLoadingChildren, value))
+			{
+				OnPropertyChanged(nameof(ExpandGlyph));
+				ToggleExpandCommand.RaiseCanExecuteChanged();
+			}
+		}
+	}
+	public bool IsExpanded
+	{
+		get => _isExpanded;
+		set
+		{
+			if (!SetProperty(ref _isExpanded, value))
+				return;
+			OnPropertyChanged(nameof(ExpandGlyph));
+			if (!value)
+			{
+				try { _childrenCts?.Cancel(); } catch { }
+				IsLoadingChildren = false;
+			}
+		}
+	}
+	public string ExpandGlyph => IsLoadingChildren ? "…" : (IsExpandable ? (IsExpanded ? "▾" : "▸") : "");
+	public string ExpansionKey => $"{Root?.Key}|{Group?.Category}|{Item.Token:X8}|{Item.Title}";
+
+	public async Task ToggleExpandAsync()
+	{
+		if (!IsExpandable)
+			return;
+		if (IsExpanded)
+		{
+			IsExpanded = false;
+			return;
+		}
+		IsExpanded = true;
+		await LoadChildrenAsync();
+	}
+
+	public async Task LoadChildrenAsync()
+	{
+		if (!IsExpandable || _childrenLoaded || IsLoadingChildren)
+			return;
+		_childrenCts?.Cancel();
+		var cts = new CancellationTokenSource();
+		_childrenCts = cts;
+		IsLoadingChildren = true;
+		try
+		{
+			var report = await _main.AnalyzeReportForItemAsync(Item, cts.Token).ConfigureAwait(true);
+			if (cts.IsCancellationRequested || !IsExpanded)
+				return;
+			ChildGroups.Clear();
+			if (report is not null && Root is not null)
+			{
+				foreach (var group in _main.Analyzer.CreateGroups(report, Root, this))
+					ChildGroups.Add(group);
+				_childrenLoaded = true;
+			}
+			OnPropertyChanged(nameof(HasChildGroups));
+		}
+		catch (OperationCanceledException)
+		{
+		}
+		catch
+		{
+			// Child expansion failures are non-fatal; collapse the node.
+			IsExpanded = false;
+		}
+		finally
+		{
+			if (ReferenceEquals(_childrenCts, cts))
+			{
+				_childrenCts = null;
+				IsLoadingChildren = false;
+			}
+			cts.Dispose();
+		}
+	}
 
 	public bool ShowTokens
 	{
@@ -946,6 +1157,7 @@ public sealed class AnalysisGroupViewModel : ObservableObject
 	public AnalysisRootViewModel? Root { get; internal set; }
 	public bool IsEmpty => Items.Count == 0;
 	public string Header => Title.Contains('(') ? Title : $"{Title} ({Items.Count})";
+	public string ExpansionKey => $"{Root?.Key}|{Title}";
 
 	public bool IsExpanded
 	{
@@ -967,6 +1179,9 @@ public sealed class AnalysisRootViewModel : ObservableObject
 	private bool _isExpanded = true;
 
 	public string Key { get; init; } = "";
+	public string AssemblyId { get; internal set; } = "";
+	public int Token { get; internal set; }
+	public AssemblyNodeKind NodeKind { get; internal set; }
 	public string TargetTitle { get; internal set; } = "";
 	public string Summary { get; internal set; } = "";
 	public string ElapsedText { get; internal set; } = "";
@@ -1011,6 +1226,10 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 	private bool _showTokens = true;
 	private bool _syntaxHighlight = true;
 	private bool _singleClickExpands = true;
+	private bool _suppressSettingsSave;
+	private readonly Dictionary<string, bool> _expandedItemKeys = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, bool> _expandedGroupKeys = new(StringComparer.Ordinal);
+	private readonly HashSet<LoadedAssembly> _subscribedAssemblies = new();
 
 	public AnalyzerPanelViewModel(MainWindowViewModel main)
 	{
@@ -1019,6 +1238,59 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		RemoveActiveRootCommand = new RelayCommand(() => { if (ActiveRoot is { } root) RemoveRoot(root); }, () => ActiveRoot is not null);
 		CopySelectedCommand = new RelayCommand(() => _ = _main.CopyAnalysisItemAsTextAsync(SelectedItem), () => SelectedItem is not null || SelectedGroup is not null || SelectedRoot is not null);
 		ThemeManager.Changed += (_, _) => RefreshAppearance();
+		_main.Workspace.AssemblyLoaded += OnWorkspaceAssemblyLoaded;
+		_main.Workspace.AssemblyUnloaded += OnWorkspaceAssemblyUnloaded;
+		foreach (var assembly in _main.Workspace.Assemblies)
+			SubscribeAssembly(assembly);
+		ApplySettingsFromModel();
+	}
+
+	internal bool SuppressSettingsSave
+	{
+		get => _suppressSettingsSave;
+		set => _suppressSettingsSave = value;
+	}
+
+	public void ApplySettingsFromModel()
+	{
+		var s = _main.Settings;
+		_suppressSettingsSave = true;
+		try
+		{
+			ShowTokens = s.AnalyzerShowTokens;
+			SyntaxHighlight = s.AnalyzerSyntaxHighlight;
+			SingleClickExpands = s.AnalyzerSingleClickExpands;
+		}
+		finally
+		{
+			_suppressSettingsSave = false;
+		}
+	}
+
+	public void ApplySettings(bool showTokens, bool syntaxHighlight, bool singleClickExpands)
+	{
+		_suppressSettingsSave = true;
+		try
+		{
+			ShowTokens = showTokens;
+			SyntaxHighlight = syntaxHighlight;
+			SingleClickExpands = singleClickExpands;
+		}
+		finally
+		{
+			_suppressSettingsSave = false;
+		}
+	}
+
+	private void PersistSettings()
+	{
+		if (_suppressSettingsSave)
+			return;
+		var s = _main.Settings;
+		s.AnalyzerShowTokens = _showTokens;
+		s.AnalyzerSyntaxHighlight = _syntaxHighlight;
+		s.AnalyzerSingleClickExpands = _singleClickExpands;
+		_main.SaveSettings();
 	}
 
 	public ObservableCollection<AnalysisRootViewModel> Roots { get; } = new();
@@ -1101,10 +1373,8 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		{
 			if (!SetProperty(ref _showTokens, value))
 				return;
-			foreach (var root in Roots)
-				foreach (var group in root.Groups)
-					foreach (var item in group.Items)
-						item.ShowTokens = value;
+			RefreshAppearance();
+			PersistSettings();
 		}
 	}
 
@@ -1116,13 +1386,18 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 			if (!SetProperty(ref _syntaxHighlight, value))
 				return;
 			RefreshAppearance();
+			PersistSettings();
 		}
 	}
 
 	public bool SingleClickExpands
 	{
 		get => _singleClickExpands;
-		set => SetProperty(ref _singleClickExpands, value);
+		set
+		{
+			if (SetProperty(ref _singleClickExpands, value))
+				PersistSettings();
+		}
 	}
 
 	public void SetAnalyzing(string targetTitle)
@@ -1148,12 +1423,15 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		AddReport(report);
 	}
 
-	public AnalysisRootViewModel AddReport(AnalysisReport report, string? key = null)
+	public AnalysisRootViewModel AddReport(AnalysisReport report, string? key = null, AssemblyTreeNode? node = null)
 	{
 		IsAnalyzing = false;
 		_errorSummary = "";
 		var rootKey = string.IsNullOrWhiteSpace(key) ? report.TargetTitle : key;
-		var root = Roots.FirstOrDefault(r => string.Equals(r.Key, rootKey, StringComparison.Ordinal));
+		var root = Roots.FirstOrDefault(r => string.Equals(r.Key, rootKey, StringComparison.Ordinal))
+			?? (node is not null
+				? Roots.FirstOrDefault(r => r.AssemblyId == node.Assembly.Id && r.Token == node.Token && r.NodeKind == node.Kind)
+				: null);
 		if (root is null)
 		{
 			root = new AnalysisRootViewModel { Key = rootKey };
@@ -1161,12 +1439,55 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		}
 		else
 		{
+			foreach (var oldGroup in root.Groups)
+			{
+				_expandedGroupKeys[oldGroup.ExpansionKey] = oldGroup.IsExpanded;
+				foreach (var oldItem in oldGroup.Items)
+					_expandedItemKeys[oldItem.ExpansionKey] = oldItem.IsExpanded;
+			}
 			root.Groups.Clear();
+		}
+		if (node is not null)
+		{
+			root.AssemblyId = node.Assembly.Id;
+			root.Token = node.Token;
+			root.NodeKind = node.Kind;
+		}
+		else if (!string.IsNullOrEmpty(rootKey))
+		{
+			var parts = rootKey.Split('|');
+			if (parts.Length >= 2) root.AssemblyId = parts[0];
 		}
 		root.TargetTitle = report.TargetTitle;
 		root.Summary = report.Summary;
 		root.ElapsedText = $"{report.Elapsed.TotalMilliseconds:0} ms";
 		root.IsExpanded = true;
+		foreach (var group in CreateGroups(report, root, null))
+		{
+			root.Groups.Add(group);
+			foreach (var itemVm in group.Items)
+			{
+				if (_expandedItemKeys.TryGetValue(itemVm.ExpansionKey, out var expanded) && expanded)
+				{
+					itemVm.IsExpanded = true;
+					_ = itemVm.LoadChildrenAsync();
+				}
+			}
+		}
+		ActiveRoot = root;
+		SelectedRoot = root;
+		SelectedGroup = null;
+		SelectedItem = null;
+		NotifyActiveRootChanged();
+		OnPropertyChanged(nameof(HasResult));
+		OnPropertyChanged(nameof(ActiveRoot));
+		RaiseSelectionCommands();
+		return root;
+	}
+
+	internal List<AnalysisGroupViewModel> CreateGroups(AnalysisReport report, AnalysisRootViewModel root, AnalysisItemViewModel? parent)
+	{
+		var result = new List<AnalysisGroupViewModel>();
 		foreach (var section in report.Sections)
 		{
 			var title = section.Title is "Base Type" or "Interfaces"
@@ -1181,28 +1502,83 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 				CanAnalyzeFurther = section.CanAnalyzeFurther,
 				Root = root,
 			};
+			var groupKey = parent is null
+				? $"{root.Key}|{title}"
+				: $"{root.Key}|{parent.ExpansionKey}|{section.Category}";
+			if (_expandedGroupKeys.TryGetValue(groupKey, out var expandedGroup))
+				group.IsExpanded = expandedGroup;
+			group.PropertyChanged += (_, e) =>
+			{
+				if (e.PropertyName == nameof(AnalysisGroupViewModel.IsExpanded))
+					_expandedGroupKeys[groupKey] = group.IsExpanded;
+			};
 			foreach (var item in section.Items)
 			{
 				var itemVm = new AnalysisItemViewModel(item, _main)
 				{
 					Group = group,
 					Root = root,
+					ParentItem = parent,
 					ShowTokens = _showTokens,
 					SyntaxHighlight = _syntaxHighlight,
 				};
+				itemVm.PropertyChanged += (_, e) =>
+				{
+					if (e.PropertyName == nameof(AnalysisItemViewModel.IsExpanded))
+						_expandedItemKeys[itemVm.ExpansionKey] = itemVm.IsExpanded;
+				};
 				group.Items.Add(itemVm);
 			}
-			root.Groups.Add(group);
+			result.Add(group);
 		}
-		ActiveRoot = root;
-		SelectedRoot = root;
-		SelectedGroup = null;
-		SelectedItem = null;
-		NotifyActiveRootChanged();
-		OnPropertyChanged(nameof(HasResult));
-		OnPropertyChanged(nameof(ActiveRoot));
-		RaiseSelectionCommands();
-		return root;
+		return result;
+	}
+
+	private void SubscribeAssembly(LoadedAssembly assembly)
+	{
+		if (_subscribedAssemblies.Add(assembly))
+			assembly.TreeChanged += OnAssemblyTreeChanged;
+	}
+
+	private void OnWorkspaceAssemblyLoaded(object? sender, LoadedAssembly assembly)
+	{
+		SubscribeAssembly(assembly);
+		Dispatcher.UIThread.Post(RefreshStartedRoots);
+	}
+
+	private void OnWorkspaceAssemblyUnloaded(object? sender, LoadedAssembly assembly)
+	{
+		assembly.TreeChanged -= OnAssemblyTreeChanged;
+		_subscribedAssemblies.Remove(assembly);
+		Dispatcher.UIThread.Post(() =>
+		{
+			foreach (var root in Roots.Where(r => r.AssemblyId == assembly.Id).ToList())
+				RemoveRoot(root);
+		});
+	}
+
+	private void OnAssemblyTreeChanged(object? sender, EventArgs e)
+	{
+		if (sender is not LoadedAssembly assembly)
+			return;
+		Dispatcher.UIThread.Post(() =>
+		{
+			foreach (var root in Roots.Where(r => r.AssemblyId == assembly.Id).ToList())
+				_ = _main.RerunAnalysisRootAsync(root);
+		});
+	}
+
+	/// <summary>Re-runs every analyzed root (for example after decompiler settings change).</summary>
+	public void RefreshStartedRoots()
+	{
+		foreach (var root in Roots.ToList())
+			_ = _main.RerunAnalysisRootAsync(root);
+	}
+
+	public void ClearExpandedState()
+	{
+		_expandedItemKeys.Clear();
+		_expandedGroupKeys.Clear();
 	}
 
 	public void SetError(string message)

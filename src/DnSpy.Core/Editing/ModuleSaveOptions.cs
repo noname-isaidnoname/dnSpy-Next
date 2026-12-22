@@ -97,6 +97,8 @@ public sealed class ModuleSaveOptions
     public ModuleKind ModuleKind { get; set; } = ModuleKind.Dll;
 
     // Mixed-mode native writer options
+    /// <summary>Force dnlib NativeModuleWriterOptions even for IL-only ModuleDefMD (keeps original PE layout).</summary>
+    public bool UseNativeModuleWriter { get; set; }
     public bool KeepExtraPEData { get; set; }
     public bool KeepWin32Resources { get; set; }
 
@@ -162,6 +164,7 @@ public sealed class ModuleSaveOptions
         OriginalFileName = other.OriginalFileName;
         WritePdb = other.WritePdb;
         UseMixedMode = other.UseMixedMode;
+        UseNativeModuleWriter = other.UseNativeModuleWriter;
         ShareMethodBodies = other.ShareMethodBodies;
         AddCheckSum = other.AddCheckSum;
         AddMvidSection = other.AddMvidSection;
@@ -232,6 +235,7 @@ public sealed class ModuleSaveOptions
     {
         var mixedMode = CanUseMixedMode(module);
         UseMixedMode = mixedMode;
+        UseNativeModuleWriter = false;
         ModuleWriterOptionsBase writerOptions = mixedMode
             ? new NativeModuleWriterOptions((ModuleDefMD)module, optimizeImageSize: true)
             : new ModuleWriterOptions(module);
@@ -329,6 +333,8 @@ public sealed class ModuleSaveOptions
             return "Mixed-mode saving requires a module loaded from disk (ModuleDefMD).";
         if (UseMixedMode && module is ModuleDefMD md && md.IsILOnly)
             return "Mixed-mode saving is only supported for mixed-mode (non-IL-only) modules.";
+        if (UseNativeModuleWriter && module is not ModuleDefMD)
+            return "Native module writing requires a module loaded from disk (ModuleDefMD).";
         if (MetadataOptions.MetadataHeaderOptions.VersionString is { } versionString)
         {
             var length = Encoding.UTF8.GetByteCount(versionString) + 1;
@@ -353,7 +359,7 @@ public sealed class ModuleSaveOptions
             throw new InvalidOperationException(error);
 
         ModuleWriterOptionsBase options;
-        bool native = UseMixedMode && module is ModuleDefMD;
+        bool native = (UseMixedMode || UseNativeModuleWriter) && module is ModuleDefMD;
         if (native)
         {
             var nativeOptions = new NativeModuleWriterOptions((ModuleDefMD)module, optimizeImageSize: true)

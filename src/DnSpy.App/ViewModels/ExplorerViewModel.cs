@@ -64,6 +64,20 @@ public sealed class TreeNodeViewModel : ObservableObject
         private set => SetProperty(ref _labelBrush, value);
     }
 
+    public Avalonia.Media.TextDecorationCollection? LabelDecorations
+    {
+        get
+        {
+            try
+            {
+                return ExtensionHost.GlobalNodeUnderline?.Invoke(Node) == true
+                    ? Avalonia.Media.TextDecorations.Underline
+                    : null;
+            }
+            catch { return null; }
+        }
+    }
+
     internal void ApplyAppearance(bool syntaxHighlight, ThemePalette palette)
     {
         _syntaxHighlight = syntaxHighlight;
@@ -79,6 +93,13 @@ public sealed class TreeNodeViewModel : ObservableObject
     // Colors mirror baseline dnSpy's MetadataTextColorProvider + .dntheme palettes.
     private Color ColorForNode(ThemePalette palette)
     {
+        try
+        {
+            var custom = ExtensionHost.GlobalNodeColorizer?.Invoke(Node);
+            if (!string.IsNullOrWhiteSpace(custom) && Color.TryParse(custom, out var customColor))
+                return customColor;
+        }
+        catch { }
         if (Node.Category == AssemblyNodeCategory.Module)
             return palette.SyntaxModule;
         if (Node.Category == AssemblyNodeCategory.PeField)
@@ -483,6 +504,16 @@ public sealed class ExplorerViewModel : ObservableObject
     }
 
     public event EventHandler<TreeNodeViewModel?>? SelectionChanged;
+    /// <summary>Additional selected nodes for multi-selection analyze actions (explorer multi-select).</summary>
+    public ObservableCollection<TreeNodeViewModel> SelectedNodes { get; } = new();
+
+    public void SetSelectedNodes(IEnumerable<TreeNodeViewModel> nodes)
+    {
+        SelectedNodes.Clear();
+        foreach (var node in nodes)
+            if (node is not null)
+                SelectedNodes.Add(node);
+    }
 
     public TreeNodeViewModel AddAssembly(LoadedAssembly assembly, bool expandRoot = true)
     {

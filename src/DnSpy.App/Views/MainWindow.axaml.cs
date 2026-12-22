@@ -37,6 +37,10 @@ public partial class MainWindow : Window
     private int _tabDragTargetIndex = -1;
     private bool _tabDragArmed;
     private bool _tabDragInProgress;
+    private readonly List<MenuItem> _extensionMenuItems = new();
+    private readonly List<Control> _extensionPanelControls = new();
+    private readonly List<Button> _extensionPanelButtons = new();
+    private readonly List<Button> _extensionToolBarButtons = new();
 
     private enum WordWrapChordTarget
     {
@@ -114,13 +118,30 @@ public partial class MainWindow : Window
         // it bubbles to the TreeView; tunnel through so selection/expansion happen on press.
         ExplorerTree.AddHandler(PointerPressedEvent, ExplorerTree_PointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         Closing += OnWindowClosing;
+        Opened += (_, _) =>
+        {
+            try { _vm?.NotifyAppLoadedExtensions(); } catch { }
+        };
         Closed += (_, _) =>
         {
+            try { _vm?.ShutdownExtensions(); } catch { }
             try { DebugIntegration?.Dispose(); } catch { }
             DebugIntegration = null;
             _vm?.Workspace.Dispose();
         };
         PropertyChanged += OnWindowPropertyChanged;
+    }
+
+    private void ExplorerTree_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        try
+        {
+            var selected = ExplorerTree.SelectedItems?.OfType<TreeNodeViewModel>().ToList() ?? new List<TreeNodeViewModel>();
+            _vm.Explorer.SetSelectedNodes(selected);
+        }
+        catch { }
     }
 
     private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
@@ -210,7 +231,10 @@ public partial class MainWindow : Window
             _vm.ExplorerFocusRequested += OnExplorerFocusRequested;
             _vm.FullScreenChanged += OnFullScreenChanged;
             _vm.PropertyChanged += OnViewModelPropertyChanged;
+            _vm.Extensions.ContributionsChanged += OnExtensionContributionsChanged;
+            _vm.Extensions.ToolWindowOpenRequested += OnExtensionToolWindowOpenRequested;
         }
+        SyncExtensionContributions();
         UpdateTabGroupLayout();
     }
 
@@ -223,6 +247,11 @@ public partial class MainWindow : Window
             or nameof(MainWindowViewModel.TabGroups))
         {
             UpdateTabGroupLayout();
+        }
+        if (e.PropertyName == nameof(MainWindowViewModel.SelectedBottomTab))
+        {
+            foreach (var panel in _extensionPanelControls)
+                panel.IsVisible = false;
         }
     }
 
@@ -2165,7 +2194,70 @@ public partial class MainWindow : Window
         // Trim trailing separators.
         while (menu.Items.Count > 0 && menu.Items[^1] is Separator)
             menu.Items.RemoveAt(menu.Items.Count - 1);
+        var ctx = new ExtensionContextMenuContext(
+            ExtensionContextMenuTarget.ExplorerTree,
+            assembly,
+            node,
+            unchecked((int)effectiveToken),
+            DocumentKind: null,
+            IsDocumentModified: false,
+            IsEditable: false);
+        AppendExtensionContextMenuItems(menu, ctx);
         return menu;
+    }
+
+    private void AppendExtensionContextMenuItems(ContextMenu menu, ExtensionContextMenuContext context)
+    {
+        if (_vm is null)
+            return;
+        var commands = _vm.Extensions.Commands.ToDictionary(c => c.Id, StringComparer.Ordinal);
+        var entries = _vm.Extensions.ContextMenuItems
+            .Where(e => e.Target == context.Target)
+            .Where(e => e.Predicate?.Invoke(context) != false)
+            .OrderBy(e => e.Order)
+            .ToList();
+        if (entries.Count == 0)
+            return;
+        if (menu.Items.Count > 0 && menu.Items[^1] is not Separator)
+            menu.Items.Add(new Separator());
+        foreach (var entry in entries)
+        {
+            if (!commands.TryGetValue(entry.CommandId, out var command))
+                continue;
+            var segments = entry.Path.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (segments.Length == 0)
+                segments = new[] { command.Title };
+            ItemsControl current = menu;
+            for (int i = 0; i < segments.Length - 1; i++)
+            {
+                var title = segments[i];
+                var next = current.Items.OfType<MenuItem>()
+                    .FirstOrDefault(m => string.Equals(MenuHeaderText(m.Header), title, StringComparison.OrdinalIgnoreCase));
+                if (next is null)
+                {
+                    next = new MenuItem { Header = title };
+                    current.Items.Add(next);
+                }
+                current = next;
+            }
+            var leaf = new MenuItem { Header = segments[^1] };
+            var gesture = entry.KeyGesture ?? command.KeyGesture;
+            if (!string.IsNullOrWhiteSpace(gesture))
+            {
+                try { leaf.InputGesture = KeyGesture.Parse(gesture); } catch { }
+            }
+            var captured = command;
+            leaf.Click += (_, _) =>
+            {
+                try
+                {
+                    if (captured.CanExecute?.Invoke() != false)
+                        captured.Execute();
+                }
+                catch { }
+            };
+            current.Items.Add(leaf);
+        }
     }
 
     private async Task CopyTextAsync(string text)
@@ -2924,4 +3016,282 @@ public partial class MainWindow : Window
     private void HelpWiki_Click(object? sender, RoutedEventArgs e) => _ = OpenUrlAsync("https://github.com/0xd4d/dnSpy/wiki");
     private void HelpSourceCode_Click(object? sender, RoutedEventArgs e) => _ = OpenUrlAsync("https://github.com/0xd4d/dnSpy");
 
+
+    private void OnExtensionContributionsChanged(object? sender, EventArgs e) => SyncExtensionContributions();
+
+    private void SyncExtensionContributions()
+    {
+        if (MainMenu is null || DockTabButtons is null || DockContentGrid is null)
+            return;
+        foreach (var item in _extensionMenuItems)
+        {
+            if (item.Parent is ItemsControl owner && owner.Items is System.Collections.IList list)
+            {
+                try { list.Remove(item); } catch { }
+            }
+            else if (item.Parent is MenuItem parentMenu)
+            {
+                try { parentMenu.Items.Remove(item); } catch { }
+            }
+        }
+        _extensionMenuItems.Clear();
+        foreach (var button in _extensionPanelButtons)
+        {
+            try { DockTabButtons.Children.Remove(button); } catch { }
+        }
+        _extensionPanelButtons.Clear();
+        foreach (var control in _extensionPanelControls)
+        {
+            try { DockContentGrid.Children.Remove(control); } catch { }
+        }
+        _extensionPanelControls.Clear();
+        foreach (var button in _extensionToolBarButtons)
+        {
+            try { MainToolBarPanel.Children.Remove(button); } catch { }
+        }
+        _extensionToolBarButtons.Clear();
+        if (_vm is null)
+            return;
+        try
+        {
+            BuildExtensionMenuItems();
+            BuildExtensionPanels();
+            BuildExtensionToolWindows();
+            BuildExtensionToolBarItems();
+        }
+        catch
+        {
+            // Extension contribution rendering must never break the shell.
+        }
+    }
+
+    private static string MenuHeaderText(object? header) =>
+        (header?.ToString() ?? "").Replace("_", "").Trim();
+
+    private void BuildExtensionMenuItems()
+    {
+        if (_vm is null || MainMenu is null)
+            return;
+        var commands = _vm.Extensions.Commands.ToDictionary(c => c.Id, StringComparer.Ordinal);
+        foreach (var contribution in _vm.Extensions.MenuItems.OrderBy(m => m.Order))
+        {
+            if (!commands.TryGetValue(contribution.CommandId, out var command))
+                continue;
+            var segments = contribution.Path.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (segments.Length == 0)
+                segments = new[] { "Extensions", command.Title };
+            var rootTitle = segments[0];
+            MenuItem? root = MainMenu.Items.OfType<MenuItem>()
+                .FirstOrDefault(m => string.Equals(MenuHeaderText(m.Header), rootTitle, StringComparison.OrdinalIgnoreCase));
+            if (root is null)
+            {
+                root = new MenuItem { Header = "_" + rootTitle };
+                MainMenu.Items.Add(root);
+                _extensionMenuItems.Add(root);
+            }
+            var current = root;
+            for (int i = 1; i < segments.Length - 1; i++)
+            {
+                var title = segments[i];
+                var next = current.Items.OfType<MenuItem>()
+                    .FirstOrDefault(m => string.Equals(MenuHeaderText(m.Header), title, StringComparison.OrdinalIgnoreCase));
+                if (next is null)
+                {
+                    next = new MenuItem { Header = title };
+                    current.Items.Add(next);
+                    _extensionMenuItems.Add(next);
+                }
+                current = next;
+            }
+            var leafTitle = segments.Length == 1 ? command.Title : segments[^1];
+            var leaf = new MenuItem { Header = leafTitle };
+            var gesture = contribution.KeyGesture ?? command.KeyGesture;
+            if (!string.IsNullOrWhiteSpace(gesture))
+            {
+                try { leaf.InputGesture = KeyGesture.Parse(gesture); } catch { }
+            }
+            leaf.Click += (_, _) =>
+            {
+                try
+                {
+                    if (command.CanExecute?.Invoke() != false)
+                        command.Execute();
+                }
+                catch { }
+            };
+            current.Items.Add(leaf);
+            _extensionMenuItems.Add(leaf);
+        }
+    }
+
+    private void OnExtensionToolWindowOpenRequested(object? sender, string id) => ShowExtensionPanelById(id);
+
+    /// <summary>Shows an extension dock-panel/tool-window contribution by id.</summary>
+    public bool ShowExtensionPanelById(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return false;
+        var index = -1;
+        for (int i = 0; i < _extensionPanelButtons.Count; i++)
+        {
+            if (string.Equals(_extensionPanelButtons[i].Tag as string, id, StringComparison.OrdinalIgnoreCase))
+            {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0 || index >= _extensionPanelControls.Count)
+            return false;
+        if (_vm is not null)
+            _vm.IsBottomDockVisible = true;
+        foreach (var child in DockContentGrid.Children.OfType<Control>())
+            child.IsVisible = false;
+        for (int i = 0; i < _extensionPanelControls.Count; i++)
+            _extensionPanelControls[i].IsVisible = i == index;
+        for (int i = 0; i < _extensionPanelButtons.Count; i++)
+        {
+            _extensionPanelButtons[i].Classes.Set("active", i == index);
+        }
+        return true;
+    }
+
+    private void BuildExtensionToolBarItems()
+    {
+        if (_vm is null || MainToolBarPanel is null)
+            return;
+        var commands = _vm.Extensions.Commands.ToDictionary(c => c.Id, StringComparer.Ordinal);
+        foreach (var item in _vm.Extensions.ToolBarItems.OrderBy(t => t.Order))
+        {
+            if (!commands.TryGetValue(item.CommandId, out var command))
+                continue;
+            var button = new Button { Content = item.Title };
+            button.Classes.Add("toolbar");
+            ToolTip.SetTip(button, item.ToolTip ?? command.Title);
+            button.Click += (_, _) =>
+            {
+                try
+                {
+                    if (command.CanExecute?.Invoke() != false)
+                        command.Execute();
+                }
+                catch { }
+            };
+            MainToolBarPanel.Children.Add(button);
+            _extensionToolBarButtons.Add(button);
+        }
+    }
+
+    private void BuildExtensionToolWindows()
+    {
+        if (_vm is null || MainMenu is null)
+            return;
+        var viewRoot = MainMenu.Items.OfType<MenuItem>()
+            .FirstOrDefault(m => string.Equals(MenuHeaderText(m.Header), "View", StringComparison.OrdinalIgnoreCase));
+        if (viewRoot is null)
+            return;
+        foreach (var toolWindow in _vm.Extensions.ToolWindows)
+        {
+            var tw = toolWindow;
+            var item = new MenuItem { Header = tw.Title };
+            item.Click += (_, _) =>
+            {
+                try { _vm?.Extensions.OpenToolWindow(tw.Id); }
+                catch { }
+            };
+            viewRoot.Items.Add(item);
+            _extensionMenuItems.Add(item);
+        }
+    }
+
+    private void BuildExtensionPanels()
+    {
+        if (_vm is null || DockTabButtons is null || DockContentGrid is null)
+            return;
+        var host = _vm;
+        foreach (var contribution in host.Extensions.Panels)
+        {
+            Control? view = null;
+            try
+            {
+                view = CreateExtensionPanelView(contribution);
+            }
+            catch { }
+            if (view is null)
+                continue;
+            view.IsVisible = false;
+            if (view is Control c)
+                Grid.SetRow(c, 0);
+            DockContentGrid.Children.Add(view);
+            _extensionPanelControls.Add(view);
+            var button = new Button { Content = contribution.Title, Tag = contribution.Id };
+            button.Classes.Add("dock-tab");
+            button.Click += (_, _) =>
+            {
+                host.IsBottomDockVisible = true;
+                foreach (var child in DockContentGrid.Children.OfType<Control>())
+                {
+                    if (child == view)
+                        continue;
+                    child.IsVisible = false;
+                }
+                foreach (var panel in _extensionPanelControls)
+                    panel.IsVisible = ReferenceEquals(panel, view);
+            };
+            DockTabButtons.Children.Add(button);
+            _extensionPanelButtons.Add(button);
+        }
+    }
+
+    private static Control? CreateExtensionPanelView(ExtensionPanelContribution contribution)
+    {
+        var obj = contribution.CreateView();
+        if (obj is Control control)
+            return control;
+        var panel = new StackPanel { Margin = new Avalonia.Thickness(12), Spacing = 8 };
+        panel.Children.Add(new TextBlock { Text = contribution.Title, FontSize = 15, FontWeight = FontWeight.SemiBold });
+        if (obj is null)
+        {
+            panel.Children.Add(new TextBlock { Text = "Extension panel has no view.", Foreground = Brushes.Gray });
+            return panel;
+        }
+        var textBlocks = new List<(System.Reflection.PropertyInfo Property, TextBlock Text)>();
+        foreach (var property in obj.GetType().GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+        {
+            if (property.GetIndexParameters().Length > 0)
+                continue;
+            if (property.PropertyType == typeof(string) && property.CanRead)
+            {
+                var tb = new TextBlock { Text = property.GetValue(obj) as string ?? "" };
+                panel.Children.Add(tb);
+                textBlocks.Add((property, tb));
+            }
+            else if (typeof(System.Windows.Input.ICommand).IsAssignableFrom(property.PropertyType) && property.CanRead)
+            {
+                if (property.GetValue(obj) is System.Windows.Input.ICommand command)
+                {
+                    var button = new Button { Content = SplitWords(property.Name.Replace("Command", "")) };
+                    button.Click += (_, _) =>
+                    {
+                        try { if (command.CanExecute(null)) command.Execute(null); } catch { }
+                        foreach (var (p, tb) in textBlocks)
+                            tb.Text = p.GetValue(obj) as string ?? "";
+                    };
+                    panel.Children.Add(button);
+                }
+            }
+        }
+        return panel;
+    }
+
+    private static string SplitWords(string name)
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < name.Length; i++)
+        {
+            if (i > 0 && char.IsUpper(name[i]) && !char.IsUpper(name[i - 1]))
+                sb.Append(' ');
+            sb.Append(name[i]);
+        }
+        return sb.ToString();
+    }
 }

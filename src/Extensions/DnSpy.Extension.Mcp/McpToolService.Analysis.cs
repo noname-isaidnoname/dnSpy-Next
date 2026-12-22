@@ -77,7 +77,9 @@ public sealed partial class McpToolService
 			var wasLoaded = _workspace.FindByPath(file) is not null;
 			try
 			{
-				var assembly = _workspace.LoadAssembly(file);
+				var assembly = wasLoaded
+					? _workspace.FindByPath(file)!
+					: (_appHost?.OpenDocument(file) ?? _workspace.LoadAssembly(file));
 				if (wasLoaded)
 					alreadyCount++;
 				else

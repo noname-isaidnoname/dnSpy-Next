@@ -175,9 +175,27 @@ public sealed partial class AssemblyAnalyzer
 						cancellationToken.ThrowIfCancellationRequested();
 					var code = instruction.OpCode.Code;
 					if (IsMethodCallCode(code))
+					{
+						var before = callees.Count;
 						AddCallee(instruction.Operand, assembly, index, callees, seenCallees);
+						if (callees.Count > before)
+						{
+							var operandToken = GetOperandToken(instruction.Operand);
+							var offset = unchecked((int)instruction.Offset);
+							callees[^1] = AnalysisPdbSourceMap.WithSource(assembly, callees[^1] with { ILOffset = offset, ReferenceToken = operandToken != 0 ? operandToken : callees[^1].Token }, unchecked((int)target.MDToken.Raw), offset);
+						}
+					}
 					if (IsFieldAccessCode(code))
+					{
+						var before = fields.Count;
 						AddFieldAccess(instruction.Operand, assembly, index, fields, seenFields);
+						if (fields.Count > before)
+						{
+							var operandToken = GetOperandToken(instruction.Operand);
+							var offset = unchecked((int)instruction.Offset);
+							fields[^1] = AnalysisPdbSourceMap.WithSource(assembly, fields[^1] with { ILOffset = offset, ReferenceToken = operandToken != 0 ? operandToken : fields[^1].Token }, unchecked((int)target.MDToken.Raw), offset);
+						}
+					}
 					CollectInstructionTypeReferences(instruction.Operand, assembly, index, types, seenTypes, MaxTypeReferences);
 				}
 			}
@@ -531,6 +549,7 @@ public sealed partial class AssemblyAnalyzer
 					if (body is null)
 						continue;
 					var found = false;
+					var matchOffset = 0;
 					try {
 						var counter = 0;
 						foreach (var instruction in body.Instructions) {
@@ -546,11 +565,13 @@ public sealed partial class AssemblyAnalyzer
 							if (code is Code.Callvirt or Code.Ldvirtftn) {
 								if (OperandMatchesAnyMethod(instruction.Operand, expandedTargets, index)) {
 									found = true;
+									matchOffset = unchecked((int)instruction.Offset);
 									break;
 								}
 							}
 							else if (OperandMatchesMethodTarget(instruction.Operand, target, index)) {
 								found = true;
+								matchOffset = unchecked((int)instruction.Offset);
 								break;
 							}
 						}
@@ -566,7 +587,7 @@ public sealed partial class AssemblyAnalyzer
 					var token = unchecked((int)method.MDToken.Raw);
 					if (!seen.Add((assembly, token)))
 						continue;
-					items.Add(ItemForMethod(assembly, method, AnalysisItemKind.Caller));
+					items.Add(AnalysisPdbSourceMap.WithSource(assembly, ItemForMethod(assembly, method, AnalysisItemKind.Caller) with { ILOffset = matchOffset, ReferenceToken = unchecked((int)target.MDToken.Raw) }, token, matchOffset));
 				}
 			}
 		}
@@ -830,6 +851,7 @@ public sealed partial class AssemblyAnalyzer
 					if (body is null)
 						continue;
 					var found = false;
+					var matchOffset = 0;
 					try {
 						var counter = 0;
 						foreach (var instruction in body.Instructions) {
@@ -839,6 +861,7 @@ public sealed partial class AssemblyAnalyzer
 								continue;
 							if (OperandMatchesField(instruction.Operand, target, index)) {
 								found = true;
+								matchOffset = unchecked((int)instruction.Offset);
 								break;
 							}
 						}
@@ -854,7 +877,7 @@ public sealed partial class AssemblyAnalyzer
 					var token = unchecked((int)method.MDToken.Raw);
 					if (!seen.Add((assembly, token)))
 						continue;
-					items.Add(ItemForMethod(assembly, method, AnalysisItemKind.Caller));
+					items.Add(AnalysisPdbSourceMap.WithSource(assembly, ItemForMethod(assembly, method, AnalysisItemKind.Caller) with { ILOffset = matchOffset, ReferenceToken = unchecked((int)target.MDToken.Raw) }, token, matchOffset));
 				}
 			}
 		}

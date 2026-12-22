@@ -165,6 +165,8 @@ public partial class AnalyzerPanelView : UserControl
 
 		var menu = new ContextMenu();
 		menu.Items.Add(Item("Go to Reference", item.OpenCommand, new KeyGesture(Key.Enter)));
+		menu.Items.Add(Item("Go to Reference in Code", item.GoToReferenceInCodeCommand));
+		menu.Items.Add(Item("Go to Reference in Code (New Tab)", item.GoToReferenceInCodeNewTabCommand));
 		menu.Items.Add(Item("Open in New Tab", item.OpenInNewTabCommand));
 		menu.Items.Add(Item("Analyze", item.AnalyzeCommand, new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift)));
 		menu.Items.Add(new Separator());

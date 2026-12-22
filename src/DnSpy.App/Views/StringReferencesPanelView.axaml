@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DnSpy.App.ViewModels"
+             x:Class="DnSpy.App.Views.StringReferencesPanelView"
+             x:DataType="vm:StringSearcherPanelViewModel"
+             Background="{DynamicResource PanelBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="8,4">
+            <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBox x:Name="QueryBox" Width="300" MinHeight="26" Padding="7,3" FontSize="12"
+                             Text="{Binding Query, Mode=TwoWay}" PlaceholderText="Search string literals, constants or attribute arguments…"
+                             KeyDown="QueryBox_KeyDown" />
+                    <Button x:Name="SearchButton" Classes="accent" Content="Search" MinWidth="72" MinHeight="26" FontSize="11.5"
+                            Command="{Binding SearchCommand}" IsDefault="True" />
+                    <Button x:Name="RefreshButton" Classes="secondary" Content="Refresh" MinWidth="72" MinHeight="26" FontSize="11.5"
+                            Command="{Binding RefreshCommand}" ToolTip.Tip="Re-scan the workspace (F5)" />
+                    <CheckBox Content="Match case" IsChecked="{Binding MatchCase, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <CheckBox Content="Whole word" IsChecked="{Binding WholeWord, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <CheckBox Content="Regular expression" IsChecked="{Binding UseRegex, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <CheckBox Content="Match formatted string" IsChecked="{Binding MatchFormattedString, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <CheckBox Content="Compiler-generated" IsChecked="{Binding ShowCompilerGenerated, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <TextBlock Text="{Binding ScopeLabel}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="Filter:" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox x:Name="FilterBox" Width="240" MinHeight="24" Padding="6,2" FontSize="11.5"
+                             Text="{Binding FilterText, Mode=TwoWay}" PlaceholderText="Filter current results…" />
+                    <TextBlock x:Name="SummaryText" Text="{Binding Summary}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding RegexError}" Foreground="{DynamicResource ErrorBrush}" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="8,4"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="70,*,220,140" ColumnSpacing="8">
+                <Button Grid.Column="0" Classes="link" Content="{Binding KindSortGlyph, StringFormat=Kind{0}}" Click="SortKind_Click" FontSize="11.5" />
+                <Button Grid.Column="1" Classes="link" Content="{Binding LiteralSortGlyph, StringFormat=Literal{0}}" Click="SortLiteral_Click" FontSize="11.5" />
+                <Button Grid.Column="2" Classes="link" Content="{Binding ReferrerSortGlyph, StringFormat=Referrer{0}}" Click="SortReferrer_Click" FontSize="11.5" />
+                <Button Grid.Column="3" Classes="link" Content="{Binding ModuleSortGlyph, StringFormat=Module{0}}" Click="SortModule_Click" FontSize="11.5" />
+            </Grid>
+        </Border>
+        <ListBox Grid.Row="2" x:Name="ResultsList" ItemsSource="{Binding Results}"
+                 SelectedItem="{Binding SelectedResult, Mode=TwoWay}"
+                 Background="Transparent" BorderThickness="0" Padding="0"
+                 DoubleTapped="ResultsList_DoubleTapped" KeyDown="ResultsList_KeyDown">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="70,*,220,140" ColumnSpacing="8" Margin="2,1">
+                        <TextBlock Grid.Column="0" Text="{Binding KindLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding LiteralRuns}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text}" Foreground="{Binding Foreground}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl Grid.Column="2" ItemsSource="{Binding ReferrerRuns}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text}" Foreground="{Binding Foreground}" FontSize="12" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Grid.Column="3" Text="{Binding ModuleName}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="8,4">
+            <Button x:Name="OpenButton" Classes="accent" Content="Go to Reference" MinWidth="110" Command="{Binding FollowReferenceCommand}" />
+            <Button x:Name="OpenNewTabButton" Classes="secondary" Content="New Tab" MinWidth="80" Command="{Binding FollowReferenceNewTabCommand}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

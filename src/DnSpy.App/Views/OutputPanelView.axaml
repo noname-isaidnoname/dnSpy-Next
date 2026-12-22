@@ -31,6 +31,10 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <TextBox x:Name="OutputFilterBox" Width="180" MinHeight="24" Padding="6,2" FontSize="11.5"
+                             Text="{Binding Output.FilterText, Mode=TwoWay}" PlaceholderText="Filter output…" />
+                </StackPanel>
                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                     <CheckBox x:Name="WordWrapCheck" Content="Word Wrap" IsChecked="{Binding Output.WordWrap, Mode=TwoWay}"
                               ToolTip.Tip="Toggle word wrap (Ctrl+E, Ctrl+W)" FontSize="11.5" MinHeight="24" />
@@ -48,6 +52,7 @@
         <ListBox Grid.Row="1" x:Name="OutputList"
                  ItemsSource="{Binding Output.FilteredEntries}"
                  SelectionMode="Multiple"
+                 SelectionChanged="OutputList_SelectionChanged"
                  Background="{DynamicResource CodeBackgroundBrush}"
                  BorderThickness="0" Padding="0"
                  ScrollViewer.HorizontalScrollBarVisibility="{Binding Output.HorizontalScrollBarVisibility}"
@@ -62,6 +67,7 @@
             </ListBox.Styles>
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:OutputEntry">
+                    <Border Background="{Binding RowBackground}" Padding="0">
                     <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8" Margin="8,2">
                         <TextBlock Grid.Column="0" Text="{Binding LineNumber}" MinWidth="32" TextAlignment="Right"
                                    IsVisible="{Binding $parent[ListBox].DataContext.Output.ShowLineNumbers}"
@@ -79,6 +85,7 @@
                                    TextWrapping="{Binding $parent[ListBox].DataContext.Output.TextWrapping}"
                                    VerticalAlignment="Center" />
                     </Grid>
+                    </Border>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>

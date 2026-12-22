@@ -1,10 +1,18 @@
 using System.Collections.ObjectModel;
+using System.Windows.Input;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
+using DnSpy.App.Services;
+using DnSpy.Extensions;
 
 namespace DnSpy.App.ViewModels;
 
+/// <summary>One colored segment shown in the REPL transcript view.</summary>
+public sealed record ReplColorRun(string Text, IBrush? Foreground);
+
 /// <summary>
-/// One rendered line of C# Interactive output (keeps line numbers/error styling without
-/// changing the plain <c>ScriptOutput</c> text automation and tests rely on).
+/// One rendered line of the interactive REPL transcript. Keeps plain text for automation/tests
+/// and carries colored runs for semantic/REPL output colors.
 /// </summary>
 public sealed class ReplOutputLine
 {
@@ -13,6 +21,40 @@ public sealed class ReplOutputLine
 	public bool IsError { get; init; }
 	public bool IsInput { get; init; }
 	public bool IsPrompt => IsInput;
+	public IReadOnlyList<ScriptTextRun> ColorRuns { get; init; } = Array.Empty<ScriptTextRun>();
+	public IReadOnlyList<ReplColorRun> Runs
+	{
+		get
+		{
+			if (ColorRuns.Count == 0)
+				return new[] { new ReplColorRun(Text, BrushFor(IsError ? ScriptColorKind.Error : ScriptColorKind.Text)) };
+			return ColorRuns.Select(r => new ReplColorRun(r.Text, BrushFor(r.Color))).ToArray();
+		}
+	}
+
+	private static IBrush BrushFor(ScriptColorKind color)
+	{
+		var p = ThemeManager.Current;
+		var c = color switch
+		{
+			ScriptColorKind.Error => p.Error,
+			ScriptColorKind.Warning => Color.Parse("#D7BA7D"),
+			ScriptColorKind.Success => Color.Parse("#6A9955"),
+			ScriptColorKind.Console => p.TextPrimary,
+			ScriptColorKind.Keyword => p.SyntaxKeyword,
+			ScriptColorKind.String => p.SyntaxString,
+			ScriptColorKind.Number => p.SyntaxNumber,
+			ScriptColorKind.Comment => p.SyntaxComment,
+			ScriptColorKind.TypeName => p.SyntaxTypeName,
+			ScriptColorKind.MethodName => p.SyntaxMethodName,
+			ScriptColorKind.Local => p.SyntaxLocal,
+			ScriptColorKind.Preprocessor => p.SyntaxPreprocessor,
+			ScriptColorKind.Accent => p.Accent,
+			ScriptColorKind.Muted => p.TextSecondary,
+			_ => p.TextPrimary,
+		};
+		return new ImmutableSolidColorBrush(c);
+	}
 }
 
 /// <summary>

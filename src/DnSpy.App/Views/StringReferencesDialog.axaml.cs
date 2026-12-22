@@ -4,15 +4,20 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 
 namespace DnSpy.App.Views;
 
-/// <summary>One row in the String References results dialog.</summary>
+/// <summary>One styled run in a String References result cell.</summary>
+public sealed record StringReferenceTextRun(string Text, Avalonia.Media.IBrush? Foreground);
+
+/// <summary>One row in the String References results panel/dialog.</summary>
 public sealed class StringReferenceResultEntry
 {
 	public required StringReferenceInfo Info { get; init; }
+	public string Query { get; init; } = "";
 	public string KindLabel => Info.KindLabel;
 	public string LiteralDisplay => Info.FormattedLiteral;
 	public string FormattedLiteral => Info.FormattedLiteral;
@@ -21,18 +26,42 @@ public sealed class StringReferenceResultEntry
 		? (string.IsNullOrEmpty(Info.TypeFullName) ? Info.MemberName : $"{Info.TypeFullName}.{Info.MemberName}")
 		: Info.DisplayText;
 	public string ModuleName => Info.ModuleName;
+	public IReadOnlyList<StringMatchSpan> MatchSpans => Info.MatchSpans;
+	public IReadOnlyList<StringReferenceTextRun> LiteralRuns => BuildRuns(LiteralDisplay, Info.MatchSpans, ThemeManager.Current.SyntaxString);
+	public IReadOnlyList<StringReferenceTextRun> ReferrerRuns => BuildRuns(Referrer, Array.Empty<StringMatchSpan>(), ThemeManager.Current.SyntaxTypeName);
+
+	private static IReadOnlyList<StringReferenceTextRun> BuildRuns(string text, IReadOnlyList<StringMatchSpan> spans, Avalonia.Media.Color baseColor)
+	{
+		var normal = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(baseColor);
+		var match = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(ThemeManager.Current.Accent);
+		if (spans.Count == 0 || string.IsNullOrEmpty(text))
+			return new[] { new StringReferenceTextRun(text, normal) };
+		var runs = new List<StringReferenceTextRun>();
+		int pos = 0;
+		foreach (var span in spans.OrderBy(s => s.Start))
+		{
+			int start = Math.Clamp(span.Start, 0, text.Length);
+			int len = Math.Clamp(span.Length, 0, text.Length - start);
+			if (start > pos) runs.Add(new StringReferenceTextRun(text[pos..start], normal));
+			if (len > 0) runs.Add(new StringReferenceTextRun(text.Substring(start, len), match));
+			pos = Math.Max(pos, start + len);
+		}
+		if (pos < text.Length) runs.Add(new StringReferenceTextRun(text[pos..], normal));
+		return runs;
+	}
 }
 
-/// <summary>Find String References in Module tool window (baseline String Searcher UI over the
-/// rich Core StringReferenceSearchService API: IL/constant/attribute results and options).</summary>
+/// <summary>Thin dialog host for the String Searcher bottom-dock panel view model. The panel
+/// itself is hosted in MainWindow's bottom dock; keep this dialog for callers/tests that open it
+/// directly.</summary>
 public partial class StringReferencesDialog : Window
 {
 	private readonly MainWindowViewModel _vm = null!;
 	private readonly LoadedAssembly _assembly = null!;
-	private readonly AssemblySearchService _search = new();
+	private readonly StringSearcherPanelViewModel _panel;
 	private StringReferenceResultEntry? _selectedResult;
-	private int _searchGeneration;
 	private ContextMenu? _contextMenu;
+	private bool _suppressSync;
 
 	public StringReferencesDialog()
 	{
@@ -40,12 +69,15 @@ public partial class StringReferencesDialog : Window
 		DataContext = this;
 		BuildContextMenu();
 		ResultsList.ContextMenu = _contextMenu;
+		_panel = null!;
 	}
 
 	public StringReferencesDialog(MainWindowViewModel vm, LoadedAssembly assembly) : this()
 	{
 		_vm = vm ?? throw new ArgumentNullException(nameof(vm));
 		_assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
+		_panel = new StringSearcherPanelViewModel(_vm);
+		_panel.SetScope(assembly);
 		Title = $"Find String References in Module — {assembly.Name}";
 		HeaderText.Text = $"Find String References in Module — {assembly.Name}";
 		Opened += async (_, _) =>
@@ -56,8 +88,7 @@ public partial class StringReferencesDialog : Window
 	}
 
 	public ObservableCollection<StringReferenceResultEntry> Results { get; } = new();
-
-	/// <summary>The list context menu (tests/automation).</summary>
+	public StringSearcherPanelViewModel? PanelViewModel => _panel;
 	public ContextMenu? ResultsContextMenu => _contextMenu;
 
 	public StringReferenceResultEntry? SelectedResult
@@ -68,6 +99,11 @@ public partial class StringReferencesDialog : Window
 			if (ReferenceEquals(_selectedResult, value))
 				return;
 			_selectedResult = value;
+			if (_panel is not null)
+			{
+				_suppressSync = true;
+				try { _panel.SelectedResult = value; } finally { _suppressSync = false; }
+			}
 			if (ResultsList is not null && !ReferenceEquals(ResultsList.SelectedItem, value))
 				ResultsList.SelectedItem = value;
 			if (OpenButton is not null)
@@ -81,6 +117,21 @@ public partial class StringReferencesDialog : Window
 	public bool UseRegex { get => RegexBox.IsChecked == true; set => RegexBox.IsChecked = value; }
 	public bool MatchFormattedString { get => FormattedBox.IsChecked == true; set => FormattedBox.IsChecked = value; }
 	public string Summary => SummaryText.Text ?? "";
+
+	private void SyncSelectedFromPanel()
+	{
+		if (_panel is null) return;
+		_suppressSync = true;
+		try
+		{
+			_selectedResult = _panel.SelectedResult;
+			if (ResultsList is not null && !ReferenceEquals(ResultsList.SelectedItem, _selectedResult))
+				ResultsList.SelectedItem = _selectedResult;
+			if (OpenButton is not null)
+				OpenButton.IsEnabled = _selectedResult is not null;
+		}
+		finally { _suppressSync = false; }
+	}
 
 	private void BuildContextMenu()
 	{
@@ -102,55 +153,61 @@ public partial class StringReferencesDialog : Window
 		_contextMenu = menu;
 	}
 
-	public async Task<int> RunSearchAsync()
+	private void SyncPanelOptions()
 	{
-		var generation = ++_searchGeneration;
-		var query = QueryBox.Text ?? "";
-		var options = new StringReferenceSearchOptions
-		{
-			Query = query,
-			MatchCase = MatchCaseBox.IsChecked == true,
-			WholeWord = WholeWordBox.IsChecked == true,
-			UseRegex = RegexBox.IsChecked == true,
-			MatchFormattedString = FormattedBox.IsChecked == true,
-			Kinds = StringReferenceKinds.All,
-			Assembly = _assembly,
-			MaxResults = 2000,
-		};
-		SummaryText.Text = "Searching…";
-		if (SearchButton is not null)
-			SearchButton.IsEnabled = false;
-		StringReferenceSearchResponse response;
-		try
-		{
-			response = await Task.Run(() => _search.SearchStringReferences(_vm.Workspace, options));
-		}
-		catch (Exception ex)
-		{
-			if (generation == _searchGeneration)
-			{
-				Results.Clear();
-				SummaryText.Text = $"Search failed: {ex.Message}";
-				SearchButton!.IsEnabled = true;
-			}
-			return 0;
-		}
-		if (generation != _searchGeneration)
-			return 0;
-		Results.Clear();
-		foreach (var reference in response.References)
-			Results.Add(new StringReferenceResultEntry { Info = reference });
-		SelectedResult = Results.FirstOrDefault();
-		SummaryText.Text = response.Error is not null
-			? $"Error: {response.Error}"
-			: $"{response.TotalCount} reference(s) in {response.Elapsed.TotalMilliseconds:0} ms" + (response.Truncated ? " (truncated)" : "");
-		if (SearchButton is not null)
-			SearchButton.IsEnabled = true;
-		OpenButton.IsEnabled = SelectedResult is not null;
-		return Results.Count;
+		if (_panel is null) return;
+		_panel.Query = Query;
+		_panel.FilterText = Query;
+		_panel.MatchCase = MatchCase;
+		_panel.WholeWord = WholeWord;
+		_panel.UseRegex = UseRegex;
+		_panel.MatchFormattedString = MatchFormattedString;
 	}
 
-	public Task<int> RefreshAsync() => RunSearchAsync();
+	public async Task<int> RunSearchAsync()
+	{
+		if (_panel is null)
+			return 0;
+		SyncPanelOptions();
+		var count = await _panel.RunSearchAsync();
+		PublishPanelResults();
+		return count;
+	}
+
+	public Task<int> RefreshAsync()
+	{
+		if (_panel is null)
+			return Task.FromResult(0);
+		return RefreshCoreAsync();
+	}
+
+	private async Task<int> RefreshCoreAsync()
+	{
+		SyncPanelOptions();
+		var count = await _panel.RefreshAsync();
+		PublishPanelResults();
+		return count;
+	}
+
+	private void PublishPanelResults()
+	{
+		var selected = _panel.SelectedResult;
+		_suppressSync = true;
+		try
+		{
+			Results.Clear();
+			foreach (var entry in _panel.Results)
+				Results.Add(entry);
+		}
+		finally { _suppressSync = false; }
+		_selectedResult = selected;
+		ResultsList.SelectedItem = selected;
+		if (OpenButton is not null)
+			OpenButton.IsEnabled = selected is not null;
+		SummaryText.Text = _panel.Summary;
+		if (SearchButton is not null)
+			SearchButton.IsEnabled = true;
+	}
 
 	public async Task<bool> OpenSelectedAsync() => await OpenSelectedAsync(false);
 
@@ -159,66 +216,32 @@ public partial class StringReferencesDialog : Window
 		if (SelectedResult is null)
 			return false;
 		var info = SelectedResult.Info;
-		var node = info.ContainerToken != 0
-			? AssemblyTreeLookup.FindNodeByToken(_assembly, info.ContainerToken)
-			: null;
-		if (node is null && info.ReferrerToken != 0)
-			node = AssemblyTreeLookup.FindNodeByToken(_assembly, info.ReferrerToken);
-		CodeDocumentViewModel? doc = null;
-		if (node is not null)
-		{
-			doc = await _vm.OpenEntityAsync(_assembly, node, DecompilerLanguage.IL, forceNewTab: newTab);
-		}
-		else if (info.Kind == StringReferenceKind.Attribute)
-		{
-			// Module/assembly-level custom attributes have no member token; open the module in IL.
-			try
-			{
-				doc = await _vm.OpenModuleAsync(_assembly, DecompilerLanguage.IL);
-			}
-			catch
-			{
-				doc = null;
-			}
-		}
-		if (doc is null)
-		{
+		var ok = await _panel.OpenReferenceAsync(info, newTab);
+		if (!ok)
 			_vm.StatusMessage = "The containing member for this string reference was not found.";
-			return false;
-		}
-		if (!string.IsNullOrEmpty(info.Literal))
-			doc.OpenFind(info.Literal);
-		_vm.StatusMessage = $"Opened {info.MemberName} for string reference {info.Literal}";
-		return true;
+		return ok;
 	}
 
 	public async Task<bool> CopyFormattedAsync()
 	{
 		if (SelectedResult is null)
 			return false;
-		await CopyTextAsync(SelectedResult.Info.FormattedLiteral);
-		_vm.StatusMessage = "Copied formatted string literal.";
-		return true;
+		_suppressSync = true;
+		try { _panel.SelectedResult = SelectedResult; } finally { _suppressSync = false; }
+		return await _panel.CopyFormattedAsync();
 	}
 
 	public async Task<bool> CopyRawAsync()
 	{
 		if (SelectedResult is null)
 			return false;
-		await CopyTextAsync(SelectedResult.Info.Literal);
-		_vm.StatusMessage = "Copied raw string literal.";
-		return true;
-	}
-
-	private async Task CopyTextAsync(string text)
-	{
-		var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-		if (clipboard is not null)
-			await clipboard.SetTextAsync(text ?? "");
+		_suppressSync = true;
+		try { _panel.SelectedResult = SelectedResult; } finally { _suppressSync = false; }
+		return await _panel.CopyRawAsync();
 	}
 
 	private async void Search_Click(object? sender, RoutedEventArgs e) => await RunSearchAsync();
-	private async void Refresh_Click(object? sender, RoutedEventArgs e) => await RunSearchAsync();
+	private async void Refresh_Click(object? sender, RoutedEventArgs e) => await RefreshAsync();
 	private async void Open_Click(object? sender, RoutedEventArgs e) => await OpenSelectedAsync();
 	private void Close_Click(object? sender, RoutedEventArgs e) => Close();
 
@@ -254,7 +277,7 @@ public partial class StringReferencesDialog : Window
 		else if (e.Key == Key.F5)
 		{
 			e.Handled = true;
-			await RunSearchAsync();
+			await RefreshAsync();
 		}
 	}
 }

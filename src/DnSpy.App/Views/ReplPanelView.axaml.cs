@@ -140,11 +140,14 @@ public partial class ReplPanelView : UserControl
 		{
 			if (shift)
 				return; // Shift+Enter inserts a newline in the editor.
-			if (!ctrl || !shift)
+			var text = ReplInput.Text ?? _vm.ScriptCode;
+			if (!ctrl && !_vm.IsReplCompleteSubmission(text))
 			{
-				e.Handled = true;
-				await SubmitInputAsync();
+				// Incomplete submission: let the editor insert a newline (continuation).
+				return;
 			}
+			e.Handled = true;
+			await SubmitInputAsync();
 			return;
 		}
 		if (e.Key == Key.Escape && !ctrl && !shift && !alt)

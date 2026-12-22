@@ -528,6 +528,15 @@ public sealed partial class McpToolService
 			throw new McpToolException($"Invalid output path '{outputSpec}': {ex.Message}");
 		}
 
+		if (IsGacPath(originalPath))
+			throw new McpToolException($"Refusing to save GAC assembly '{originalPath}' (GAC paths are read-only by policy).");
+		if (IsGacPath(outputPath))
+			throw new McpToolException($"Refusing to save to GAC path '{outputPath}' (GAC paths are read-only by policy).");
+		if (IsReadOnlyPath(originalPath))
+			throw new McpToolException($"Refusing to save read-only assembly '{originalPath}'.");
+		if (File.Exists(outputPath) && IsReadOnlyPath(outputPath))
+			throw new McpToolException($"Refusing to overwrite read-only file '{outputPath}'.");
+
 		string? backupPath = null;
 		var overwritingOriginal = string.Equals(outputPath, originalPath, StringComparison.OrdinalIgnoreCase);
 		if (overwritingOriginal && File.Exists(outputPath))
@@ -549,7 +558,10 @@ public sealed partial class McpToolService
 
 		try
 		{
-			_editor.SaveAs(assembly, outputPath);
+			var saveOptions = ModuleSaveOptions.CreateDefault(assembly);
+			if (assembly.Module is ModuleDefMD)
+				saveOptions.UseNativeModuleWriter = true;
+			_editor.SaveAs(assembly, outputPath, saveOptions);
 		}
 		catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
 		{
@@ -609,10 +621,48 @@ public sealed partial class McpToolService
 		return stream.ToArray();
 	}
 
-	private static void CommitModuleEdits(LoadedAssembly assembly)
+	private void CommitModuleEdits(LoadedAssembly assembly)
 	{
 		var bytes = SerializeModuleBytes(assembly.Module);
 		assembly.ReplaceEditedModule(bytes);
+		try { _appHost?.RefreshDecompiledViews(assembly, "MCP edit"); } catch { }
+	}
+
+	private static bool IsGacPath(string path)
+	{
+		if (string.IsNullOrWhiteSpace(path))
+			return false;
+		var normalized = path.Replace('\\', '/');
+		return normalized.Contains("/gac/", StringComparison.OrdinalIgnoreCase) ||
+			normalized.Contains("/mono/gac/", StringComparison.OrdinalIgnoreCase) ||
+			normalized.Contains("/microsoft.net/assembly/", StringComparison.OrdinalIgnoreCase) ||
+			normalized.Contains("/windows/assembly/", StringComparison.OrdinalIgnoreCase);
+	}
+
+	private static bool IsReadOnlyPath(string path)
+	{
+		try
+		{
+			if (!File.Exists(path))
+				return false;
+			var attributes = System.IO.File.GetAttributes(path);
+			if ((attributes & System.IO.FileAttributes.ReadOnly) != 0)
+				return true;
+			if (!OperatingSystem.IsWindows())
+			{
+				var mode = File.GetUnixFileMode(path);
+				const UnixFileMode writeBits = UnixFileMode.UserWrite | UnixFileMode.GroupWrite | UnixFileMode.OtherWrite;
+				if ((mode & writeBits) == 0)
+					return true;
+				if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
+					return true;
+			}
+			return false;
+		}
+		catch
+		{
+			return false;
+		}
 	}
 
 	private static MethodDef? FindMethodByToken(ModuleDef module, uint token)
