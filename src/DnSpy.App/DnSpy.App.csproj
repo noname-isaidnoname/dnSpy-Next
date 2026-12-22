@@ -29,6 +29,6 @@
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <EmbeddedResource Include="Resources\Locales\*.xml" LogicalName="Locales/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\Locales\*.xml" WithCulture="false" LogicalName="Locales/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

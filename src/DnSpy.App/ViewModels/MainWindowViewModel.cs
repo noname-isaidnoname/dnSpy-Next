@@ -218,6 +218,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         };
 
         LoadSettings();
+        StatusMessage = Localization.T("Ready");
         StartupProfiler.Mark("vm: settings loaded");
         Output.Add("dnSpy Next started. Open an assembly to begin.", OutputLevel.Info);
         Output.Add($"Decompiler engine: {DecompilerService.Version}", OutputLevel.Info);
@@ -294,7 +295,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     public string StatusRightText => ActiveDocument is null
-        ? "No document"
+        ? Localization.T("No document")
         : $"{ActiveDocument.DisplayLanguage}  ·  UTF-8  ·  {TextViewerZoom:0}%";
 
     public bool IsBusy
@@ -343,7 +344,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool IsScriptingTabActive => SelectedBottomTab == BottomDockTab.Scripting;
     public bool IsDebugTabActive => SelectedBottomTab == BottomDockTab.Debug;
     public bool IsBookmarksTabActive => SelectedBottomTab == BottomDockTab.Bookmarks;
-    public string DockHeaderTitle => SelectedBottomTab switch
+    public string DockHeaderTitle => Localization.T(SelectedBottomTab switch
     {
         BottomDockTab.Search => "Search Results",
         BottomDockTab.Analyzer => "Analyzer",
@@ -351,7 +352,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         BottomDockTab.Scripting => "C# Interactive",
         BottomDockTab.Bookmarks => "Bookmarks",
         _ => "Debug & Diagnostics",
-    };
+    });
     public string OutputBadge => Output.Entries.Count > 0 ? Output.Entries.Count.ToString() : "";
 
     public int SelectedLanguageIndex

@@ -535,6 +535,29 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    /// <summary>Builds the shared disassembler settings consumed by the disassembly pane and preview.</summary>
+    public DisassemblerSettings BuildDisassemblerSettings()
+    {
+        var s = _settingsService.Current;
+        var style = Enum.TryParse<DisassemblySyntaxStyle>(s.DisassemblerSyntax, true, out var parsed)
+            ? parsed
+            : DisassemblySyntaxStyle.Masm;
+        return new DisassemblerSettings
+        {
+            SyntaxStyle = style,
+            ShowInstructionAddress = s.DisassemblerShowInstructionAddress,
+            ShowInstructionBytes = s.DisassemblerShowInstructionBytes,
+            ShowILCode = s.DisassemblerShowILCode,
+            EmptyLineBetweenBasicBlocks = s.DisassemblerEmptyLineBetweenBasicBlocks,
+            AddLabels = s.DisassemblerAddLabels,
+        };
+    }
+
+    private void ApplyDisassemblerSettings()
+    {
+        DisassemblerSettingsStore.Update(BuildDisassemblerSettings());
+    }
+
     public CSharpCompileOptions CreateCSharpCompileOptions()
     {
         var s = _settingsService.Current;
@@ -793,6 +816,7 @@ public sealed partial class MainWindowViewModel
             ShowXmlDocumentation = current.ShowXmlDocumentation;
             UseDebugSymbols = current.UseDebugSymbols;
             ApplyDecompilerPreferences(current);
+            ApplyDisassemblerSettings();
             OnPropertyChanged(nameof(AutoCompileEnabled));
             OnPropertyChanged(nameof(AutoCompileDelayMilliseconds));
             OnPropertyChanged(nameof(RestoreLastAssemblyOnStartup));

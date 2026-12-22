@@ -121,6 +121,15 @@ public static class CultureService
 
     public static int KeyCount => Catalogs.TryGetValue("en", out var en) ? en.Count : 0;
 
+    /// <summary>Returns the English source catalog (used to map English strings to baseline keys).</summary>
+    public static IReadOnlyDictionary<string, string> GetEnglishCatalog()
+    {
+        EnsureLoaded();
+        return Catalogs.TryGetValue("en", out var en)
+            ? new Dictionary<string, string>(en, StringComparer.Ordinal)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+    }
+
     private static void EnsureLoaded()
     {
         if (_loaded)

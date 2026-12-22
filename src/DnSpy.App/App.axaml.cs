@@ -14,7 +14,11 @@ public partial class App : Application
 {
     private SingleInstanceService? _singleInstance;
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        Localization.EnsureResources();
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {

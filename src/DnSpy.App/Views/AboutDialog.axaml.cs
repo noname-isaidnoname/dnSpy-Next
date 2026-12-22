@@ -16,6 +16,7 @@ public partial class AboutDialog : Window
 
 	public AboutDialog()
 	{
+		Localization.EnsureResources();
 		InitializeComponent();
 	}
 

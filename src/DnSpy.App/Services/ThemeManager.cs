@@ -158,7 +158,7 @@ public static class ThemeManager
             foreach (var theme in AvailableThemes)
             {
                 if (!list.Any(t => ReferenceEquals(t, theme) ||
-                                   string.Equals(t.ThemeGuid, theme.ThemeGuid, StringComparison.OrdinalIgnoreCase) && theme.ThemeGuid.Length > 0))
+                                   (!string.IsNullOrEmpty(theme.ThemeGuid) && string.Equals(t.ThemeGuid, theme.ThemeGuid, StringComparison.OrdinalIgnoreCase))))
                     list.Add(theme);
             }
             return list.Where(t => !t.IsHighContrast || ShowAllThemes || IsHighContrast).ToList();
@@ -174,7 +174,7 @@ public static class ThemeManager
             foreach (var theme in AvailableThemes)
             {
                 if (!list.Any(t => ReferenceEquals(t, theme) ||
-                                   string.Equals(t.ThemeGuid, theme.ThemeGuid, StringComparison.OrdinalIgnoreCase) && theme.ThemeGuid.Length > 0))
+                                   (!string.IsNullOrEmpty(theme.ThemeGuid) && string.Equals(t.ThemeGuid, theme.ThemeGuid, StringComparison.OrdinalIgnoreCase))))
                     list.Add(theme);
             }
             return list;
@@ -586,7 +586,8 @@ public static class ThemeManager
         var palette = Palettes[kind];
         if (AvailableThemes.Count > 0)
         {
-            var match = AvailableThemes.FirstOrDefault(t => ReferenceEquals(t, palette) || string.Equals(t.ThemeGuid, palette.ThemeGuid, StringComparison.OrdinalIgnoreCase));
+            var match = AvailableThemes.FirstOrDefault(t => ReferenceEquals(t, palette) ||
+                (!string.IsNullOrEmpty(palette.ThemeGuid) && string.Equals(t.ThemeGuid, palette.ThemeGuid, StringComparison.OrdinalIgnoreCase)));
             if (match is not null)
                 palette = match;
         }

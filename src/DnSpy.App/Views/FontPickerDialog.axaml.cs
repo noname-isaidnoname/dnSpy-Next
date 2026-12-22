@@ -17,6 +17,7 @@ public partial class FontPickerDialog : Window
     public FontPickerDialog(string? currentFamily)
     {
         _preferred = currentFamily;
+        Localization.EnsureResources();
         InitializeComponent();
         SearchBox.TextChanged += (_, _) => RefreshFonts();
         MonospacedCheckBox.IsCheckedChanged += (_, _) => RefreshFonts();

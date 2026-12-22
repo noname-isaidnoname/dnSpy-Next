@@ -1,22 +1,22 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DnSpy.App.Views.WindowsDialog"
-        Title="Windows"
+        Title="{DynamicResource Loc_TabsDlg_Title}"
         Width="1000" Height="400" MinWidth="620" MinHeight="260"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}">
     <Grid RowDefinitions="Auto,*,Auto" Margin="14">
-        <TextBlock Grid.Row="0" Text="Windows" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <TextBlock Grid.Row="0" Text="{DynamicResource Loc_TabsDlg_Title}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
         <Border Grid.Row="1" Background="{DynamicResource InputBackgroundBrush}"
                 BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="3">
             <Grid RowDefinitions="Auto,*">
                 <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="8,5"
                         BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
                     <Grid ColumnDefinitions="200,220,*" ColumnSpacing="8">
-                        <TextBlock Grid.Column="0" Text="Name" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Grid.Column="1" Text="Module" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Grid.Column="2" Text="Path" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="0" Text="{DynamicResource Loc_OpenGAC_Name_Column}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Loc_TabsDlg_Module_Column}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="2" Text="{DynamicResource Loc_TabsDlg_Path_Column}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </Grid>
                 </Border>
                 <ListBox Grid.Row="1" x:Name="WindowsList" ItemsSource="{Binding Entries}"
@@ -38,10 +38,10 @@
             </Grid>
         </Border>
         <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button x:Name="ActivateButton" Classes="accent" Content="Activate" MinWidth="88" IsDefault="True" Click="Activate_Click" />
-            <Button x:Name="SaveButton" Classes="secondary" Content="Save" MinWidth="88" Click="Save_Click" />
-            <Button x:Name="CloseWindowButton" Classes="secondary" Content="Close Window" MinWidth="108" Click="CloseWindow_Click" />
-            <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
+            <Button x:Name="ActivateButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0850}" MinWidth="88" IsDefault="True" Click="Activate_Click" />
+            <Button x:Name="SaveButton" Classes="secondary" Content="{DynamicResource Loc_SaveResourceButton}" MinWidth="88" Click="Save_Click" />
+            <Button x:Name="CloseWindowButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0851}" MinWidth="108" Click="CloseWindow_Click" />
+            <Button x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
         </StackPanel>
     </Grid>
 </Window>

@@ -33,6 +33,19 @@ public sealed class BookmarkEntry : ObservableObject
     private CodeDocumentViewModel? _document;
     private bool _showTokens = true;
     private bool _showModuleNames;
+    private string _memberKind = "";
+    private string _memberName = "";
+    private string _declaringType = "";
+    private string _namespace = "";
+    private string _returnType = "";
+    private List<string> _parameterTypes = new();
+    private List<string> _parameterNames = new();
+    private bool _showParameterTypes = true;
+    private bool _showParameterNames = true;
+    private bool _showDeclaringTypes = true;
+    private bool _showReturnTypes = true;
+    private bool _showNamespaces;
+    private bool _showIntrinsicTypeKeywords = true;
 
     public BookmarkEntry()
     {
@@ -235,14 +248,198 @@ public sealed class BookmarkEntry : ObservableObject
             var text = $"{TitleText}:{Line}:{Column}";
             if (_showTokens && Token != 0)
                 text += $" @0x{Token:X8}";
+            var sig = FormattedSignature;
+            if (!string.IsNullOrEmpty(sig))
+                text += " — " + sig;
             return text;
         }
+    }
+
+    public string FormattedSignature
+    {
+        get
+        {
+            bool hasInfo = !string.IsNullOrEmpty(_declaringType) || !string.IsNullOrEmpty(_memberName) ||
+                           !string.IsNullOrEmpty(_returnType) || _parameterTypes.Count > 0 || _parameterNames.Count > 0;
+            if (!hasInfo)
+                return "";
+            var sb = new System.Text.StringBuilder();
+            var declaring = _declaringType;
+            if (!string.IsNullOrEmpty(declaring) && _showNamespaces && !string.IsNullOrEmpty(_namespace))
+                declaring = _namespace + "." + declaring;
+            if (_showDeclaringTypes && !string.IsNullOrEmpty(declaring))
+                sb.Append(declaring).Append('.');
+            else if (string.Equals(_memberKind, "Type", StringComparison.OrdinalIgnoreCase) &&
+                     _showNamespaces && !string.IsNullOrEmpty(_namespace))
+                sb.Append(_namespace).Append('.');
+            sb.Append(!string.IsNullOrEmpty(_memberName) ? _memberName : (TitleText ?? ""));
+            bool callable = string.Equals(_memberKind, "Method", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(_memberKind, "Property", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(_memberKind, "Delegate", StringComparison.OrdinalIgnoreCase);
+            if (callable || (_parameterTypes.Count > 0 || _parameterNames.Count > 0))
+            {
+                sb.Append('(');
+                int count = Math.Max(_parameterTypes.Count, _parameterNames.Count);
+                bool first = true;
+                for (int i = 0; i < count; i++)
+                {
+                    string? pType = i < _parameterTypes.Count && _showParameterTypes ? FormatTypeName(_parameterTypes[i]) : null;
+                    string? pName = i < _parameterNames.Count && _showParameterNames ? _parameterNames[i] : null;
+                    if (string.IsNullOrEmpty(pType) && string.IsNullOrEmpty(pName))
+                        continue;
+                    if (!first)
+                        sb.Append(", ");
+                    first = false;
+                    if (!string.IsNullOrEmpty(pType) && !string.IsNullOrEmpty(pName))
+                        sb.Append(pType).Append(' ').Append(pName);
+                    else if (!string.IsNullOrEmpty(pType))
+                        sb.Append(pType);
+                    else if (!string.IsNullOrEmpty(pName))
+                        sb.Append(pName);
+                }
+                sb.Append(')');
+            }
+            if (_showReturnTypes && !string.IsNullOrEmpty(_returnType) &&
+                !string.Equals(_returnType, "System.Void", StringComparison.OrdinalIgnoreCase))
+                sb.Append(" : ").Append(FormatTypeName(_returnType));
+            return sb.ToString();
+        }
+    }
+
+    private string FormatTypeName(string? typeName)
+    {
+        if (string.IsNullOrWhiteSpace(typeName))
+            return "";
+        var text = typeName!.Replace('/', '.').Trim();
+        return FormatTypeNameCore(text);
+
+        string FormatTypeNameCore(string raw)
+        {
+            raw = raw.Trim();
+            if (raw.Length == 0)
+                return "";
+            // Strip dnlib generic arity marker (`1) and recursively format generic arguments.
+            var genericStart = raw.IndexOf('<');
+            if (genericStart > 0 && raw.EndsWith('>'))
+            {
+                var baseName = raw[..genericStart];
+                var tick = baseName.IndexOf('`');
+                if (tick >= 0)
+                    baseName = baseName[..tick];
+                var argsText = raw[(genericStart + 1)..^1];
+                var args = new List<string>();
+                int depth = 0, start = 0;
+                for (int i = 0; i < argsText.Length; i++)
+                {
+                    if (argsText[i] == '<') depth++;
+                    else if (argsText[i] == '>') depth--;
+                    else if (argsText[i] == ',' && depth == 0)
+                    {
+                        args.Add(argsText[start..i].Trim());
+                        start = i + 1;
+                    }
+                }
+                if (start <= argsText.Length)
+                    args.Add(argsText[start..].Trim());
+                var formattedBase = FormatSimpleType(baseName);
+                return formattedBase + "<" + string.Join(", ", args.Select(FormatTypeNameCore)) + ">";
+            }
+            var tickIndex = raw.IndexOf('`');
+            if (tickIndex >= 0)
+                raw = raw[..tickIndex];
+            return FormatSimpleType(raw);
+        }
+
+        string FormatSimpleType(string raw)
+        {
+            raw = raw.Trim();
+            string full = raw;
+            if (_showIntrinsicTypeKeywords)
+            {
+                var kw = raw switch
+                {
+                    "System.Boolean" or "Boolean" => "bool",
+                    "System.Byte" or "Byte" => "byte",
+                    "System.SByte" or "SByte" => "sbyte",
+                    "System.Int16" or "Int16" => "short",
+                    "System.UInt16" or "UInt16" => "ushort",
+                    "System.Int32" or "Int32" => "int",
+                    "System.UInt32" or "UInt32" => "uint",
+                    "System.Int64" or "Int64" => "long",
+                    "System.UInt64" or "UInt64" => "ulong",
+                    "System.Single" or "Single" => "float",
+                    "System.Double" or "Double" => "double",
+                    "System.Decimal" or "Decimal" => "decimal",
+                    "System.Char" or "Char" => "char",
+                    "System.String" or "String" => "string",
+                    "System.Object" or "Object" => "object",
+                    "System.Void" or "Void" => "void",
+                    "System.IntPtr" or "IntPtr" => "nint",
+                    "System.UIntPtr" or "UIntPtr" => "nuint",
+                    _ => null,
+                };
+                if (kw is not null)
+                    return kw;
+            }
+            if (!_showNamespaces)
+            {
+                var dot = full.LastIndexOf('.');
+                return dot >= 0 ? full[(dot + 1)..] : full;
+            }
+            return full;
+        }
+    }
+
+    public string MemberKind { get => _memberKind; set { if (SetProperty(ref _memberKind, value ?? "")) NotifyFormattedChanged(); } }
+    public string MemberName { get => _memberName; set { if (SetProperty(ref _memberName, value ?? "")) NotifyFormattedChanged(); } }
+    public string DeclaringType { get => _declaringType; set { if (SetProperty(ref _declaringType, value ?? "")) NotifyFormattedChanged(); } }
+    public string Namespace { get => _namespace; set { if (SetProperty(ref _namespace, value ?? "")) NotifyFormattedChanged(); } }
+    public string ReturnType { get => _returnType; set { if (SetProperty(ref _returnType, value ?? "")) NotifyFormattedChanged(); } }
+    public List<string> ParameterTypes
+    {
+        get => _parameterTypes;
+        set { _parameterTypes = value ?? new List<string>(); NotifyFormattedChanged(); }
+    }
+    public List<string> ParameterNames
+    {
+        get => _parameterNames;
+        set { _parameterNames = value ?? new List<string>(); NotifyFormattedChanged(); }
+    }
+
+    internal void NotifyFormattedChanged()
+    {
+        OnPropertyChanged(nameof(FormattedSignature));
+        OnPropertyChanged(nameof(LocationText));
+        OnPropertyChanged(nameof(ToolTipText));
+        OnPropertyChanged(nameof(DisplayName));
+    }
+
+    internal void ApplyDisplayOptions(bool showTokens, bool showModuleNames, bool showParameterTypes, bool showParameterNames,
+        bool showDeclaringTypes, bool showReturnTypes, bool showNamespaces, bool showIntrinsicTypeKeywords)
+    {
+        _showTokens = showTokens;
+        _showModuleNames = showModuleNames;
+        _showParameterTypes = showParameterTypes;
+        _showParameterNames = showParameterNames;
+        _showDeclaringTypes = showDeclaringTypes;
+        _showReturnTypes = showReturnTypes;
+        _showNamespaces = showNamespaces;
+        _showIntrinsicTypeKeywords = showIntrinsicTypeKeywords;
+        OnPropertyChanged(nameof(ShowTokens));
+        OnPropertyChanged(nameof(ShowModuleNames));
+        OnPropertyChanged(nameof(ShowParameterTypes));
+        OnPropertyChanged(nameof(ShowParameterNames));
+        OnPropertyChanged(nameof(ShowDeclaringTypes));
+        OnPropertyChanged(nameof(ShowReturnTypes));
+        OnPropertyChanged(nameof(ShowNamespaces));
+        OnPropertyChanged(nameof(ShowIntrinsicTypeKeywords));
+        NotifyFormattedChanged();
     }
 
     public bool ShowTokens
     {
         get => _showTokens;
-        internal set
+        set
         {
             if (SetProperty(ref _showTokens, value))
             {
@@ -256,8 +453,15 @@ public sealed class BookmarkEntry : ObservableObject
     public bool ShowModuleNames
     {
         get => _showModuleNames;
-        internal set { if (SetProperty(ref _showModuleNames, value)) OnPropertyChanged(nameof(ToolTipText)); }
+        set { if (SetProperty(ref _showModuleNames, value)) OnPropertyChanged(nameof(ToolTipText)); }
     }
+
+    public bool ShowParameterTypes { get => _showParameterTypes; set { if (SetProperty(ref _showParameterTypes, value)) NotifyFormattedChanged(); } }
+    public bool ShowParameterNames { get => _showParameterNames; set { if (SetProperty(ref _showParameterNames, value)) NotifyFormattedChanged(); } }
+    public bool ShowDeclaringTypes { get => _showDeclaringTypes; set { if (SetProperty(ref _showDeclaringTypes, value)) NotifyFormattedChanged(); } }
+    public bool ShowReturnTypes { get => _showReturnTypes; set { if (SetProperty(ref _showReturnTypes, value)) NotifyFormattedChanged(); } }
+    public bool ShowNamespaces { get => _showNamespaces; set { if (SetProperty(ref _showNamespaces, value)) NotifyFormattedChanged(); } }
+    public bool ShowIntrinsicTypeKeywords { get => _showIntrinsicTypeKeywords; set { if (SetProperty(ref _showIntrinsicTypeKeywords, value)) NotifyFormattedChanged(); } }
 
     public string ModuleText
     {
@@ -279,7 +483,10 @@ public sealed class BookmarkEntry : ObservableObject
         get
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append(DisplayName).Append('\n').Append(LocationText);
+            sb.Append(DisplayName).Append('\n').Append(TitleText).Append(':').Append(Line).Append(':').Append(Column);
+            var sig = FormattedSignature;
+            if (!string.IsNullOrEmpty(sig))
+                sb.Append(" — ").Append(sig);
             if (Token != 0)
                 sb.Append("  ·  token 0x").Append(Token.ToString("X8"));
             if (_showModuleNames && !string.IsNullOrWhiteSpace(ModuleText))
@@ -339,6 +546,13 @@ public sealed class BookmarkEntry : ObservableObject
             Name = saved.Name ?? "",
             _labelsText = string.Join(", ", saved.Labels ?? new List<string>()),
             Enabled = saved.Enabled,
+            _memberKind = saved.MemberKind ?? "",
+            _memberName = saved.MemberName ?? "",
+            _declaringType = saved.DeclaringType ?? "",
+            _namespace = saved.Namespace ?? "",
+            _returnType = saved.ReturnType ?? "",
+            _parameterTypes = (saved.ParameterTypes ?? new List<string>()).ToList(),
+            _parameterNames = (saved.ParameterNames ?? new List<string>()).ToList(),
         };
         return entry;
     }
@@ -359,6 +573,13 @@ public sealed class BookmarkEntry : ObservableObject
         Name = Name,
         Labels = Labels.ToList(),
         Enabled = Enabled,
+        MemberKind = MemberKind,
+        MemberName = MemberName,
+        DeclaringType = DeclaringType,
+        Namespace = Namespace,
+        ReturnType = ReturnType,
+        ParameterTypes = ParameterTypes.ToList(),
+        ParameterNames = ParameterNames.ToList(),
     };
 }
 
@@ -512,8 +733,8 @@ public sealed class BookmarkPanelViewModel : ObservableObject
     {
         foreach (var item in Items)
         {
-            item.ShowTokens = _showTokens;
-            item.ShowModuleNames = _showModuleNames;
+            item.ApplyDisplayOptions(_showTokens, _showModuleNames, _showParameterTypes, _showParameterNames,
+                _showDeclaringTypes, _showReturnTypes, _showNamespaces, _showIntrinsicTypeKeywords);
         }
         if (_loaded)
         {
@@ -814,8 +1035,6 @@ public sealed class BookmarkPanelViewModel : ObservableObject
         foreach (var saved in settings.Bookmarks ?? new List<SavedBookmark>())
         {
             var entry = BookmarkEntry.FromSaved(saved);
-            entry.ShowTokens = _showTokens;
-            entry.ShowModuleNames = _showModuleNames;
             BindEntry(entry);
             Items.Add(entry);
         }
@@ -831,8 +1050,8 @@ public sealed class BookmarkPanelViewModel : ObservableObject
     {
         entry.Owner = this;
         entry.SyntaxHighlight = _syntaxHighlight;
-        entry.ShowTokens = _showTokens;
-        entry.ShowModuleNames = _showModuleNames;
+        entry.ApplyDisplayOptions(_showTokens, _showModuleNames, _showParameterTypes, _showParameterNames,
+            _showDeclaringTypes, _showReturnTypes, _showNamespaces, _showIntrinsicTypeKeywords);
         entry.PropertyChanged += OnEntryPropertyChanged;
     }
 

@@ -1,23 +1,23 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DnSpy.App.Views.RuntimeAssemblyPickerDialog"
-        Title="Open from GAC"
+        Title="{DynamicResource Loc_OpenGAC_Title}"
         Width="900" Height="540" MinWidth="620" MinHeight="380"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}">
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="14">
-        <TextBlock Grid.Row="0" Text="Select one or more runtime/framework assemblies to open:"
+        <TextBlock Grid.Row="0" Text="{DynamicResource Loc_Recreated_0556}"
                    Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,6">
             <TextBox Grid.Column="0" x:Name="SearchBox" MinHeight="28" Padding="8,4"
-                     PlaceholderText="Search assemblies (Ctrl+F)" TextChanged="SearchBox_TextChanged" />
-            <CheckBox Grid.Column="1" x:Name="ShowDuplicatesCheckBox" Content="Show duplicates" MinHeight="28" />
+                     PlaceholderText="{DynamicResource Loc_Recreated_0557}" TextChanged="SearchBox_TextChanged" />
+            <CheckBox Grid.Column="1" x:Name="ShowDuplicatesCheckBox" Content="{DynamicResource Loc_Recreated_0854}" MinHeight="28" />
         </Grid>
         <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,0,0,6">
             <ProgressBar Grid.Column="0" x:Name="LoadProgress" Width="90" Height="4" IsIndeterminate="True" IsVisible="False" />
             <TextBlock Grid.Column="1" x:Name="CountText" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Text="Details" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{DynamicResource Loc_Recreated_0559}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
         </Grid>
         <Grid Grid.Row="3" ColumnDefinitions="*,8,1.15*">
             <Border Grid.Column="0" Background="{DynamicResource InputBackgroundBrush}"
@@ -44,13 +44,13 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <SelectableTextBlock x:Name="DetailsText" FontSize="11.5" FontFamily="DejaVu Sans Mono, monospace"
                                          Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
-                                         Text="Select an assembly to see its version, company, file version and path." />
+                                         Text="{DynamicResource Loc_Recreated_0560}" />
                 </ScrollViewer>
             </Border>
         </Grid>
         <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button x:Name="OpenButton" Classes="accent" Content="Open" MinWidth="88" IsDefault="True" Click="Open_Click" />
-            <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
+            <Button x:Name="OpenButton" Classes="accent" Content="{DynamicResource Loc_OpenToolBarToolTip}" MinWidth="88" IsDefault="True" Click="Open_Click" />
+            <Button x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
         </StackPanel>
     </Grid>
 </Window>

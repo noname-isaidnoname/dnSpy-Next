@@ -38,6 +38,13 @@ public static class BookmarksSerializer
                 new XAttribute("name", b.Name ?? ""),
                 new XAttribute("enabled", b.Enabled));
             el.Add(new XElement("labels", string.Join(", ", b.Labels ?? new List<string>())));
+            el.Add(new XElement("parameterTypes", (b.ParameterTypes ?? new List<string>()).Select(x => new XElement("item", x))));
+            el.Add(new XElement("parameterNames", (b.ParameterNames ?? new List<string>()).Select(x => new XElement("item", x))));
+            el.Add(new XElement("declaringType", b.DeclaringType ?? ""));
+            el.Add(new XElement("namespace", b.Namespace ?? ""));
+            el.Add(new XElement("returnType", b.ReturnType ?? ""));
+            el.Add(new XElement("memberKind", b.MemberKind ?? ""));
+            el.Add(new XElement("memberName", b.MemberName ?? ""));
             root.Add(el);
         }
         return new XDocument(new XDeclaration("1.0", "utf-8", null), root).ToString();
@@ -80,6 +87,13 @@ public static class BookmarksSerializer
                     Name = (string?)el.Attribute("name") ?? "",
                     Labels = labels,
                     Enabled = (bool?)el.Attribute("enabled") ?? true,
+                    ParameterTypes = el.Element("parameterTypes")?.Elements("item").Select(x => x.Value).ToList() ?? new List<string>(),
+                    ParameterNames = el.Element("parameterNames")?.Elements("item").Select(x => x.Value).ToList() ?? new List<string>(),
+                    DeclaringType = el.Element("declaringType")?.Value ?? "",
+                    Namespace = el.Element("namespace")?.Value ?? "",
+                    ReturnType = el.Element("returnType")?.Value ?? "",
+                    MemberKind = el.Element("memberKind")?.Value ?? "",
+                    MemberName = el.Element("memberName")?.Value ?? "",
                 });
             }
         }

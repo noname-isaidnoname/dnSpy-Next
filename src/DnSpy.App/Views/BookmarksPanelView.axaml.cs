@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -167,7 +168,7 @@ public partial class BookmarksPanelView : UserControl
     {
         MenuItem Item(string header, System.Windows.Input.ICommand command)
         {
-            return new MenuItem { Header = header, Command = command };
+            return new MenuItem { Header = Localization.T(header), Command = command };
         }
 
         var menu = new ContextMenu();

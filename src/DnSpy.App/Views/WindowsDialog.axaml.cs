@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using DnSpy.App.ViewModels;
+using DnSpy.App.Services;
 
 namespace DnSpy.App.Views;
 
@@ -24,6 +25,7 @@ public partial class WindowsDialog : Window
 
 	public WindowsDialog()
 	{
+		Localization.EnsureResources();
 		InitializeComponent();
 		DataContext = this;
 	}

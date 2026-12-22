@@ -1,110 +1,51 @@
-<?xml version="1.0" encoding="utf-8"?>
-<root>
-  <!--
-    Microsoft ResX Schema
-
-    Version 2.0
-
-    The primary goals of this format is to allow a simple XML format
-    that is mostly human readable. The generation and parsing of the
-    various data types are done through the TypeConverter classes
-    associated with the data types.
-
-    Example:
-
-    ... ado.net/XML headers & schema ...
-    <resheader name="resmimetype">text/microsoft-resx</resheader>
-    <resheader name="version">2.0</resheader>
-    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
-    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
-    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
-    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
-    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
-        <value>[base64 mime encoded serialized .NET Framework object]</value>
-    </data>
-    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
-        <comment>This is a comment</comment>
-    </data>
-
-    There are any number of "resheader" rows that contain simple
-    name/value pairs.
-
-    Each data row contains a name, and value. The row also contains a
-    type or mimetype. Type corresponds to a .NET class that support
-    text/value conversion through the TypeConverter architecture.
-    Classes that don't support this are serialized and stored with the
-    mimetype set.
-
-    The mimetype is used for serialized objects, and tells the
-    ResXResourceReader how to depersist the object. This is currently not
-    extensible. For a given mimetype the value must be set accordingly:
-
-    Note - application/x-microsoft.net.object.binary.base64 is the format
-    that the ResXResourceWriter will generate, however the reader can
-    read any of the formats listed below.
-
-    mimetype: application/x-microsoft.net.object.binary.base64
-    value   : The object must be serialized with
-            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
-            : and then encoded with base64 encoding.
-
-    mimetype: application/x-microsoft.net.object.soap.base64
-    value   : The object must be serialized with
-            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
-            : and then encoded with base64 encoding.
-
-    mimetype: application/x-microsoft.net.object.bytearray.base64
-    value   : The object must be serialized into a byte array
-            : using a System.ComponentModel.TypeConverter
-            : and then encoded with base64 encoding.
-    -->
-  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
-    <xsd:element name="root" msdata:IsDataSet="true">
-      <xsd:complexType>
-        <xsd:choice maxOccurs="unbounded">
-          <xsd:element name="metadata">
-            <xsd:complexType>
-              <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
-              </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
-            </xsd:complexType>
-          </xsd:element>
-          <xsd:element name="assembly">
-            <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
-            </xsd:complexType>
-          </xsd:element>
-          <xsd:element name="data">
-            <xsd:complexType>
-              <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
-              </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
-            </xsd:complexType>
-          </xsd:element>
-          <xsd:element name="resheader">
-            <xsd:complexType>
-              <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-              </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
-            </xsd:complexType>
-          </xsd:element>
-        </xsd:choice>
-      </xsd:complexType>
-    </xsd:element>
-  </xsd:schema>
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>
@@ -2126,5 +2067,2432 @@ Filter can be changed in Assembly Explorer options.</value>
   </data>
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>OpCode</value>
+  </data>
+  <data name="Recreated_0005">
+    <value>Close All Tabs But This (Window)</value>
+  </data>
+  <data name="Recreated_0006">
+    <value>Close All Groups But This</value>
+  </data>
+  <data name="Recreated_0012">
+    <value>✕</value>
+  </data>
+  <data name="Recreated_0013">
+    <value>Close (Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0014">
+    <value>Close all documents</value>
+  </data>
+  <data name="Recreated_0015">
+    <value>_Open Assembly…</value>
+  </data>
+  <data name="Recreated_0018">
+    <value>Create _Assembly…</value>
+  </data>
+  <data name="Recreated_0019">
+    <value>Create _NetModule…</value>
+  </data>
+  <data name="Recreated_0022">
+    <value>Decompile _Module</value>
+  </data>
+  <data name="Recreated_0023">
+    <value>Open _Hex Editor</value>
+  </data>
+  <data name="Recreated_0025">
+    <value>Save _All</value>
+  </data>
+  <data name="Recreated_0026">
+    <value>Save Assembly _As…</value>
+  </data>
+  <data name="Recreated_0027">
+    <value>Save _Module…</value>
+  </data>
+  <data name="Recreated_0028">
+    <value>_Reload Assembly</value>
+  </data>
+  <data name="Recreated_0030">
+    <value>_Close Tab</value>
+  </data>
+  <data name="Recreated_0031">
+    <value>Close _All Documents</value>
+  </data>
+  <data name="Recreated_0032">
+    <value>Close All _Assemblies</value>
+  </data>
+  <data name="Recreated_0033">
+    <value>Close Old In-Memory Modules</value>
+  </data>
+  <data name="Recreated_0034">
+    <value>Close All Framework Assemblies</value>
+  </data>
+  <data name="Recreated_0035">
+    <value>Close All Missing Files</value>
+  </data>
+  <data name="Recreated_0038">
+    <value>_Find…</value>
+  </data>
+  <data name="Recreated_0039">
+    <value>_Replace…</value>
+  </data>
+  <data name="Recreated_0043">
+    <value>Search _Assemblies…</value>
+  </data>
+  <data name="Recreated_0044">
+    <value>Find _String References in Module</value>
+  </data>
+  <data name="Recreated_0045">
+    <value>Go _To</value>
+  </data>
+  <data name="Recreated_0047">
+    <value>Go to MD Table _Row…</value>
+  </data>
+  <data name="Recreated_0048">
+    <value>Go to _Line…</value>
+  </data>
+  <data name="Recreated_0051">
+    <value>Go to next bookmark (F2; Ctrl+K, Ctrl+N; Ctrl+B, Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0052">
+    <value>Go to previous bookmark (Shift+F2; Ctrl+K, Ctrl+P; Ctrl+B, Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0055">
+    <value>Remove Selected Bookmarks</value>
+  </data>
+  <data name="Recreated_0056">
+    <value>Remove Matching Bookmarks</value>
+  </data>
+  <data name="Recreated_0058">
+    <value>Clear All Bookmarks</value>
+  </data>
+  <data name="Recreated_0059">
+    <value>Enable/Disable Bookmark</value>
+  </data>
+  <data name="Recreated_0062">
+    <value>Toggle Matching Bookmarks</value>
+  </data>
+  <data name="Recreated_0063">
+    <value>Export Bookmarks…</value>
+  </data>
+  <data name="Recreated_0064">
+    <value>Import Bookmarks…</value>
+  </data>
+  <data name="Recreated_0065">
+    <value>Copy Formatted Bookmarks</value>
+  </data>
+  <data name="Recreated_0066">
+    <value>Show Bookmarks Window</value>
+  </data>
+  <data name="Recreated_0067">
+    <value>Show Bookmarks (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0068">
+    <value>_Rename…</value>
+  </data>
+  <data name="Recreated_0069">
+    <value>Move Types to Empty Namespace</value>
+  </data>
+  <data name="Recreated_0070">
+    <value>Rename Namespace…</value>
+  </data>
+  <data name="Recreated_0071">
+    <value>Edit _Method (C#)…</value>
+  </data>
+  <data name="Recreated_0072">
+    <value>Edit _Class (C#)…</value>
+  </data>
+  <data name="Recreated_0073">
+    <value>Add Class _Members (C#)…</value>
+  </data>
+  <data name="Recreated_0074">
+    <value>Add _Class (C#)…</value>
+  </data>
+  <data name="Recreated_0075">
+    <value>Load _Dependencies</value>
+  </data>
+  <data name="Recreated_0076">
+    <value>Load Dependencies _Recursively</value>
+  </data>
+  <data name="Recreated_0077">
+    <value>Undo Metadata Edit</value>
+  </data>
+  <data name="Recreated_0078">
+    <value>Redo Metadata Edit</value>
+  </data>
+  <data name="Recreated_0079">
+    <value>Create Type…</value>
+  </data>
+  <data name="Recreated_0080">
+    <value>Create Nested Type…</value>
+  </data>
+  <data name="Recreated_0081">
+    <value>Edit Type…</value>
+  </data>
+  <data name="Recreated_0082">
+    <value>Delete Type</value>
+  </data>
+  <data name="Recreated_0083">
+    <value>Duplicate Type…</value>
+  </data>
+  <data name="Recreated_0084">
+    <value>Create Method…</value>
+  </data>
+  <data name="Recreated_0085">
+    <value>Edit Method… (Metadata)</value>
+  </data>
+  <data name="Recreated_0086">
+    <value>Delete Method</value>
+  </data>
+  <data name="Recreated_0087">
+    <value>Duplicate Method…</value>
+  </data>
+  <data name="Recreated_0088">
+    <value>Create Field…</value>
+  </data>
+  <data name="Recreated_0089">
+    <value>Edit Field… (Metadata)</value>
+  </data>
+  <data name="Recreated_0090">
+    <value>Delete Field</value>
+  </data>
+  <data name="Recreated_0091">
+    <value>Duplicate Field…</value>
+  </data>
+  <data name="Recreated_0092">
+    <value>Create Property…</value>
+  </data>
+  <data name="Recreated_0093">
+    <value>Edit Property… (Metadata)</value>
+  </data>
+  <data name="Recreated_0094">
+    <value>Delete Property</value>
+  </data>
+  <data name="Recreated_0095">
+    <value>Duplicate Property…</value>
+  </data>
+  <data name="Recreated_0096">
+    <value>Create Event…</value>
+  </data>
+  <data name="Recreated_0097">
+    <value>Edit Event… (Metadata)</value>
+  </data>
+  <data name="Recreated_0098">
+    <value>Delete Event</value>
+  </data>
+  <data name="Recreated_0099">
+    <value>Duplicate Event…</value>
+  </data>
+  <data name="Recreated_0100">
+    <value>Create Resource…</value>
+  </data>
+  <data name="Recreated_0101">
+    <value>Create File Resource…</value>
+  </data>
+  <data name="Recreated_0102">
+    <value>Create Assembly Linked Resource…</value>
+  </data>
+  <data name="Recreated_0103">
+    <value>Create File Linked Resource…</value>
+  </data>
+  <data name="Recreated_0104">
+    <value>Edit Resource…</value>
+  </data>
+  <data name="Recreated_0105">
+    <value>Delete Resource</value>
+  </data>
+  <data name="Recreated_0106">
+    <value>Edit Assembly…</value>
+  </data>
+  <data name="Recreated_0107">
+    <value>Edit Module…</value>
+  </data>
+  <data name="Recreated_0108">
+    <value>Delete Namespace</value>
+  </data>
+  <data name="Recreated_0109">
+    <value>Edit IL Instructions…</value>
+  </data>
+  <data name="Recreated_0110">
+    <value>Replace Method Body with Stub</value>
+  </data>
+  <data name="Recreated_0111">
+    <value>Return Default Value</value>
+  </data>
+  <data name="Recreated_0112">
+    <value>Return True</value>
+  </data>
+  <data name="Recreated_0113">
+    <value>Return False</value>
+  </data>
+  <data name="Recreated_0114">
+    <value>Return Null</value>
+  </data>
+  <data name="Recreated_0115">
+    <value>Throw Null</value>
+  </data>
+  <data name="Recreated_0116">
+    <value>Copy IL Bytes</value>
+  </data>
+  <data name="Recreated_0118">
+    <value>Toggle word wrap (Ctrl+E, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0120">
+    <value>Brace Matching</value>
+  </data>
+  <data name="Recreated_0123">
+    <value>Zoom In</value>
+  </data>
+  <data name="Recreated_0124">
+    <value>Zoom Out</value>
+  </data>
+  <data name="Recreated_0125">
+    <value>Reset Zoom</value>
+  </data>
+  <data name="Recreated_0126">
+    <value>C#</value>
+  </data>
+  <data name="Recreated_0127">
+    <value>IL</value>
+  </data>
+  <data name="Recreated_0128">
+    <value>VB</value>
+  </data>
+  <data name="Recreated_0129">
+    <value>_UI Language</value>
+  </data>
+  <data name="Recreated_0131">
+    <value>Show or hide the Assembly Explorer tool window</value>
+  </data>
+  <data name="Recreated_0132">
+    <value>Show or hide the Output tool window</value>
+  </data>
+  <data name="Recreated_0133">
+    <value>_C# Interactive</value>
+  </data>
+  <data name="Recreated_0134">
+    <value>Show or hide the C# Interactive tool window</value>
+  </data>
+  <data name="Recreated_0135">
+    <value>Bookmarks tool window and navigation</value>
+  </data>
+  <data name="Recreated_0136">
+    <value>Bookmarks _Window</value>
+  </data>
+  <data name="Recreated_0137">
+    <value>Show or hide the Bookmarks tool window (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0138">
+    <value>Go to _Next Bookmark</value>
+  </data>
+  <data name="Recreated_0139">
+    <value>Go to _Previous Bookmark</value>
+  </data>
+  <data name="Recreated_0140">
+    <value>Search _Results</value>
+  </data>
+  <data name="Recreated_0141">
+    <value>_Analyzer</value>
+  </data>
+  <data name="Recreated_0142">
+    <value>_Debug &amp; Diagnostics</value>
+  </data>
+  <data name="Recreated_0143">
+    <value>_String References</value>
+  </data>
+  <data name="Recreated_0144">
+    <value>Hide _All Tool Windows</value>
+  </data>
+  <data name="Recreated_0145">
+    <value>Move Assembly Explorer</value>
+  </data>
+  <data name="Recreated_0146">
+    <value>Move Bookmarks Window</value>
+  </data>
+  <data name="Recreated_0147">
+    <value>View _IL</value>
+  </data>
+  <data name="Recreated_0148">
+    <value>View _C#</value>
+  </data>
+  <data name="Recreated_0149">
+    <value>View _VB</value>
+  </data>
+  <data name="Recreated_0150">
+    <value>_Metadata</value>
+  </data>
+  <data name="Recreated_0151">
+    <value>Process E_xplorer</value>
+  </data>
+  <data name="Recreated_0153">
+    <value>_AsmEditor</value>
+  </data>
+  <data name="Recreated_0154">
+    <value>_Rename Symbol…</value>
+  </data>
+  <data name="Recreated_0155">
+    <value>_Edit Whole-Module IL…</value>
+  </data>
+  <data name="Recreated_0156">
+    <value>_Assemble &amp; Apply IL Changes</value>
+  </data>
+  <data name="Recreated_0157">
+    <value>_Analyze</value>
+  </data>
+  <data name="Recreated_0158">
+    <value>_Analyze Selected</value>
+  </data>
+  <data name="Recreated_0159">
+    <value>Open _Metadata for Assembly</value>
+  </data>
+  <data name="Recreated_0160">
+    <value>Decompile Whole _Module</value>
+  </data>
+  <data name="Recreated_0161">
+    <value>_Debug</value>
+  </data>
+  <data name="Recreated_0163">
+    <value>_Breakpoints</value>
+  </data>
+  <data name="Recreated_0164">
+    <value>_Exception Settings</value>
+  </data>
+  <data name="Recreated_0165">
+    <value>_Modules</value>
+  </data>
+  <data name="Recreated_0166">
+    <value>_Start Debugging…</value>
+  </data>
+  <data name="Recreated_0167">
+    <value>Start _Without Debugging</value>
+  </data>
+  <data name="Recreated_0168">
+    <value>_Attach to Process…</value>
+  </data>
+  <data name="Recreated_0169">
+    <value>_Toggle Breakpoint</value>
+  </data>
+  <data name="Recreated_0170">
+    <value>Enable/Disable Breakpoint</value>
+  </data>
+  <data name="Recreated_0171">
+    <value>_Delete All Breakpoints</value>
+  </data>
+  <data name="Recreated_0172">
+    <value>_Enable All Breakpoints</value>
+  </data>
+  <data name="Recreated_0173">
+    <value>_Disable All Breakpoints</value>
+  </data>
+  <data name="Recreated_0174">
+    <value>_Continue</value>
+  </data>
+  <data name="Recreated_0175">
+    <value>_Break All</value>
+  </data>
+  <data name="Recreated_0176">
+    <value>_Stop</value>
+  </data>
+  <data name="Recreated_0177">
+    <value>_Restart</value>
+  </data>
+  <data name="Recreated_0178">
+    <value>Step _Into</value>
+  </data>
+  <data name="Recreated_0179">
+    <value>Step _Over</value>
+  </data>
+  <data name="Recreated_0180">
+    <value>Step _Out</value>
+  </data>
+  <data name="Recreated_0181">
+    <value>Show _Next Statement</value>
+  </data>
+  <data name="Recreated_0182">
+    <value>_Go To Disassembly</value>
+  </data>
+  <data name="Recreated_0183">
+    <value>_Open Debugger…</value>
+  </data>
+  <data name="Recreated_0184">
+    <value>_Launch Program…</value>
+  </data>
+  <data name="Recreated_0185">
+    <value>_Process Explorer</value>
+  </data>
+  <data name="Recreated_0186">
+    <value>Capture _Diagnostics Snapshot…</value>
+  </data>
+  <data name="Recreated_0187">
+    <value>_Refresh Processes &amp; Sessions</value>
+  </data>
+  <data name="Recreated_0188">
+    <value>Stop Selected Session</value>
+  </data>
+  <data name="Recreated_0192">
+    <value>Use _Horizontal Tab Groups in Window</value>
+  </data>
+  <data name="Recreated_0193">
+    <value>Use _Vertical Tab Groups in Window</value>
+  </data>
+  <data name="Recreated_0196">
+    <value>Move _All Tabs to Next Tab Group</value>
+  </data>
+  <data name="Recreated_0197">
+    <value>Move All Tabs to Previous Tab Group</value>
+  </data>
+  <data name="Recreated_0198">
+    <value>Move Group _After</value>
+  </data>
+  <data name="Recreated_0199">
+    <value>Move Group _Before</value>
+  </data>
+  <data name="Recreated_0203">
+    <value>Close All Tabs But This</value>
+  </data>
+  <data name="Recreated_0204">
+    <value>Open _Tabs</value>
+  </data>
+  <data name="Recreated_0207">
+    <value>_Extensions…</value>
+  </data>
+  <data name="Recreated_0208">
+    <value>_About dnSpy Next</value>
+  </data>
+  <data name="Recreated_0209">
+    <value>Open Assembly (Ctrl+O)</value>
+  </data>
+  <data name="Recreated_0210">
+    <value>Save All (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0211">
+    <value>Save Assembly As…</value>
+  </data>
+  <data name="Recreated_0212">
+    <value>Undo metadata edit (Ctrl+Z)</value>
+  </data>
+  <data name="Recreated_0213">
+    <value>Redo metadata edit (Ctrl+Y)</value>
+  </data>
+  <data name="Recreated_0214">
+    <value>Reload Assembly (Ctrl+R)</value>
+  </data>
+  <data name="Recreated_0215">
+    <value>Export to Project (Ctrl+E)</value>
+  </data>
+  <data name="Recreated_0216">
+    <value>Navigate Backward (Backspace)</value>
+  </data>
+  <data name="Recreated_0217">
+    <value>Navigate Forward (Alt+Right Arrow)</value>
+  </data>
+  <data name="Recreated_0218">
+    <value>Decompiler output language</value>
+  </data>
+  <data name="Recreated_0219">
+    <value>Analyze selected type or member (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Recreated_0220">
+    <value>Analyze</value>
+  </data>
+  <data name="Recreated_0221">
+    <value>View assembly metadata</value>
+  </data>
+  <data name="Recreated_0222">
+    <value>Metadata</value>
+  </data>
+  <data name="Recreated_0223">
+    <value>Edit the selected class in C# (Ctrl+Shift+E)</value>
+  </data>
+  <data name="Recreated_0224">
+    <value>Edit C#</value>
+  </data>
+  <data name="Recreated_0225">
+    <value>Edit whole-module IL in the Assembly Editor (F6)</value>
+  </data>
+  <data name="Recreated_0226">
+    <value>Edit IL</value>
+  </data>
+  <data name="Recreated_0227">
+    <value>Debug a Program (F5)</value>
+  </data>
+  <data name="Recreated_0228">
+    <value>Continue (F5)</value>
+  </data>
+  <data name="Recreated_0229">
+    <value>Break All (Ctrl+Alt+Break)</value>
+  </data>
+  <data name="Recreated_0230">
+    <value>Ⅱ</value>
+  </data>
+  <data name="Recreated_0231">
+    <value>Stop Debugging (Shift+F5)</value>
+  </data>
+  <data name="Recreated_0232">
+    <value>■</value>
+  </data>
+  <data name="Recreated_0233">
+    <value>Restart (Ctrl+Shift+F5)</value>
+  </data>
+  <data name="Recreated_0234">
+    <value>↻</value>
+  </data>
+  <data name="Recreated_0235">
+    <value>Step Over (F10)</value>
+  </data>
+  <data name="Recreated_0236">
+    <value>⤵</value>
+  </data>
+  <data name="Recreated_0237">
+    <value>Step Into (F11)</value>
+  </data>
+  <data name="Recreated_0238">
+    <value>⤓</value>
+  </data>
+  <data name="Recreated_0239">
+    <value>Step Out (Shift+F11)</value>
+  </data>
+  <data name="Recreated_0240">
+    <value>⤴</value>
+  </data>
+  <data name="Recreated_0241">
+    <value>⤢</value>
+  </data>
+  <data name="Recreated_0242">
+    <value>Search Assemblies (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0243">
+    <value>Search loaded assemblies (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0244">
+    <value>Run search</value>
+  </data>
+  <data name="Recreated_0245">
+    <value>↵</value>
+  </data>
+  <data name="Recreated_0247">
+    <value>Open Assembly…</value>
+  </data>
+  <data name="Recreated_0248">
+    <value>Collapse all</value>
+  </data>
+  <data name="Recreated_0249">
+    <value>Click to open  ·  Ctrl+click for new tab  ·  Right-click for actions</value>
+  </data>
+  <data name="Recreated_0250">
+    <value>Search Results</value>
+  </data>
+  <data name="Recreated_0251">
+    <value>Analyzer</value>
+  </data>
+  <data name="Recreated_0252">
+    <value>C# Interactive</value>
+  </data>
+  <data name="Recreated_0253">
+    <value>Debug &amp; Diagnostics</value>
+  </data>
+  <data name="Recreated_0254">
+    <value>Close tool window</value>
+  </data>
+  <data name="Recreated_0255">
+    <value>Launch Program…</value>
+  </data>
+  <data name="Recreated_0256">
+    <value>Capture Snapshot</value>
+  </data>
+  <data name="Recreated_0257">
+    <value>PROCESSES</value>
+  </data>
+  <data name="Recreated_0258">
+    <value>.NET</value>
+  </data>
+  <data name="Recreated_0259">
+    <value>SESSIONS</value>
+  </data>
+  <data name="Recreated_0260">
+    <value>Stop Selected</value>
+  </data>
+  <data name="Recreated_0261">
+    <value>Stop selected session</value>
+  </data>
+  <data name="Recreated_0263">
+    <value>Search options (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0264">
+    <value>No options match your search.</value>
+  </data>
+  <data name="Recreated_0265">
+    <value>Try another word or clear the search box.</value>
+  </data>
+  <data name="Recreated_0266">
+    <value>Theme, startup, recent files and reference decompilation. Theme changes are previewed immediately and reverted if you cancel.</value>
+  </data>
+  <data name="Recreated_0267">
+    <value>Preview</value>
+  </data>
+  <data name="Recreated_0268">
+    <value>// dnSpy Next — native assembly workbench</value>
+  </data>
+  <data name="Recreated_0269">
+    <value>public sealed class TaskBoard</value>
+  </data>
+  <data name="Recreated_0270">
+    <value>    var report = await BuildReportAsync(now, ct);</value>
+  </data>
+  <data name="Recreated_0271">
+    <value>}</value>
+  </data>
+  <data name="Recreated_0272">
+    <value>Startup</value>
+  </data>
+  <data name="Recreated_0273">
+    <value>Restores the documents that were open in the previous session after loading restored assemblies.</value>
+  </data>
+  <data name="Recreated_0274">
+    <value>When following member references (for example Go to Token), open the declaring class instead of the member.</value>
+  </data>
+  <data name="Recreated_0275">
+    <value>Behavior</value>
+  </data>
+  <data name="Recreated_0276">
+    <value>Recent files to remember</value>
+  </data>
+  <data name="Recreated_0277">
+    <value>Default decompiler language</value>
+  </data>
+  <data name="Recreated_0278">
+    <value>Used when opening a type or member that is not already open in the other language.</value>
+  </data>
+  <data name="Recreated_0279">
+    <value>Fonts</value>
+  </data>
+  <data name="Recreated_0280">
+    <value>Font family and size used by the decompiled text viewer, the editable C#/IL code editor and the Output window.</value>
+  </data>
+  <data name="Recreated_0281">
+    <value>Category</value>
+  </data>
+  <data name="Recreated_0282">
+    <value>Text editor (Text Viewer and Code Editor)</value>
+  </data>
+  <data name="Recreated_0283">
+    <value>Font family list, e.g. DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0284">
+    <value>Font size preset</value>
+  </data>
+  <data name="Recreated_0285">
+    <value>Custom</value>
+  </data>
+  <data name="Recreated_0286">
+    <value>Presets cover 6–24. The editable size accepts 1–200 (baseline default 13.5). The font family accepts a comma-separated fallback list; pick a preset above or type any installed font family.</value>
+  </data>
+  <data name="Recreated_0288">
+    <value>Output font family list</value>
+  </data>
+  <data name="Recreated_0289">
+    <value>Output font size preset</value>
+  </data>
+  <data name="Recreated_0290">
+    <value>The C# Interactive (REPL) font is configured on the REPL page.</value>
+  </data>
+  <data name="Recreated_0291">
+    <value>ICSharpCode.Decompiler C# output options. Changes apply when a document is (re)opened.</value>
+  </data>
+  <data name="Recreated_0292">
+    <value>Show XML documentation comments</value>
+  </data>
+  <data name="Recreated_0293">
+    <value>Show tokens, RVAs and file offsets</value>
+  </data>
+  <data name="Recreated_0294">
+    <value>Emit // Token/RID/RVA/File Offset comments before types and members</value>
+  </data>
+  <data name="Recreated_0295">
+    <value>Use debug symbols (PDB sequence points when available)</value>
+  </data>
+  <data name="Recreated_0296">
+    <value>Decompile member bodies</value>
+  </data>
+  <data name="Recreated_0297">
+    <value>Nullable reference types (annotations)</value>
+  </data>
+  <data name="Recreated_0298">
+    <value>File-scoped namespaces</value>
+  </data>
+  <data name="Recreated_0299">
+    <value>Deconstruction syntax</value>
+  </data>
+  <data name="Recreated_0300">
+    <value>Use tuple deconstruction syntax where supported</value>
+  </data>
+  <data name="Recreated_0301">
+    <value>Statements</value>
+  </data>
+  <data name="Recreated_0302">
+    <value>Using declarations (using var x = …;)</value>
+  </data>
+  <data name="Recreated_0303">
+    <value>Using statements (using (…) { })</value>
+  </data>
+  <data name="Recreated_0304">
+    <value>For-each statements</value>
+  </data>
+  <data name="Recreated_0305">
+    <value>Lock statements</value>
+  </data>
+  <data name="Recreated_0306">
+    <value>Switch statements on strings</value>
+  </data>
+  <data name="Recreated_0307">
+    <value>Query expressions (LINQ syntax)</value>
+  </data>
+  <data name="Recreated_0308">
+    <value>Automatic properties</value>
+  </data>
+  <data name="Recreated_0309">
+    <value>Automatic events</value>
+  </data>
+  <data name="Recreated_0310">
+    <value>Expressions and modern C#</value>
+  </data>
+  <data name="Recreated_0311">
+    <value>Anonymous methods</value>
+  </data>
+  <data name="Recreated_0312">
+    <value>Expression trees</value>
+  </data>
+  <data name="Recreated_0313">
+    <value>Yield return (iterators)</value>
+  </data>
+  <data name="Recreated_0314">
+    <value>Async / await</value>
+  </data>
+  <data name="Recreated_0315">
+    <value>Async enumerators and await foreach</value>
+  </data>
+  <data name="Recreated_0316">
+    <value>String interpolation</value>
+  </data>
+  <data name="Recreated_0317">
+    <value>Switch expressions</value>
+  </data>
+  <data name="Recreated_0318">
+    <value>Recursive pattern matching</value>
+  </data>
+  <data name="Recreated_0319">
+    <value>Ranges and indices</value>
+  </data>
+  <data name="Recreated_0320">
+    <value>Function pointers</value>
+  </data>
+  <data name="Recreated_0321">
+    <value>Emit calli as function pointer invocation expression</value>
+  </data>
+  <data name="Recreated_0322">
+    <value>When off, calli instructions use pseudo calli(...) syntax like baseline dnSpy; when on, they use delegate* invocation syntax</value>
+  </data>
+  <data name="Recreated_0323">
+    <value>Required members</value>
+  </data>
+  <data name="Recreated_0324">
+    <value>Init accessors</value>
+  </data>
+  <data name="Recreated_0325">
+    <value>Record classes</value>
+  </data>
+  <data name="Recreated_0326">
+    <value>Record structs</value>
+  </data>
+  <data name="Recreated_0327">
+    <value>Params collections</value>
+  </data>
+  <data name="Recreated_0328">
+    <value>Ref readonly parameters</value>
+  </data>
+  <data name="Recreated_0329">
+    <value>Scoped ref</value>
+  </data>
+  <data name="Recreated_0330">
+    <value>UTF-8 string literals</value>
+  </data>
+  <data name="Recreated_0331">
+    <value>First-class span types</value>
+  </data>
+  <data name="Recreated_0332">
+    <value>Primary constructor syntax for non-record types</value>
+  </data>
+  <data name="Recreated_0333">
+    <value>Fold braces</value>
+  </data>
+  <data name="Recreated_0334">
+    <value>Expand member definitions</value>
+  </data>
+  <data name="Recreated_0335">
+    <value>Expand using declarations</value>
+  </data>
+  <data name="Recreated_0336">
+    <value>Always use braces for embedded statements</value>
+  </data>
+  <data name="Recreated_0337">
+    <value>Sort custom attributes</value>
+  </data>
+  <data name="Recreated_0338">
+    <value>Layout and members</value>
+  </data>
+  <data name="Recreated_0339">
+    <value>Sort members (methods, properties, events, fields, nested types)</value>
+  </data>
+  <data name="Recreated_0340">
+    <value>Place 'System' directives first when sorting usings</value>
+  </data>
+  <data name="Recreated_0341">
+    <value>Allow field initializers</value>
+  </data>
+  <data name="Recreated_0342">
+    <value>Remove empty default constructors</value>
+  </data>
+  <data name="Recreated_0343">
+    <value>Add 'internal' modifier to types</value>
+  </data>
+  <data name="Recreated_0344">
+    <value>Add 'private' modifier to type members</value>
+  </data>
+  <data name="Recreated_0345">
+    <value>Type names, literals and attributes</value>
+  </data>
+  <data name="Recreated_0346">
+    <value>Add namespaces to all types</value>
+  </data>
+  <data name="Recreated_0347">
+    <value>Fully qualify every non-builtin type reference with its namespace.</value>
+  </data>
+  <data name="Recreated_0348">
+    <value>Add a namespace to types with the same name</value>
+  </data>
+  <data name="Recreated_0349">
+    <value>Qualify type references whose short name is ambiguous or hidden by a member or type parameter.</value>
+  </data>
+  <data name="Recreated_0350">
+    <value>Show hidden compiler generated types and methods</value>
+  </data>
+  <data name="Recreated_0351">
+    <value>Disables the decompiler transforms that hide compiler-generated state machines, display classes, backing fields and helper members.</value>
+  </data>
+  <data name="Recreated_0352">
+    <value>Show one custom attribute per line</value>
+  </data>
+  <data name="Recreated_0353">
+    <value>Hexadecimal numbers</value>
+  </data>
+  <data name="Recreated_0354">
+    <value>Format C# integer literals above 9 in hexadecimal.</value>
+  </data>
+  <data name="Recreated_0355">
+    <value>Insert parentheses for readability</value>
+  </data>
+  <data name="Recreated_0356">
+    <value>Add optional parentheses around expressions where precedence allows omitting them.</value>
+  </data>
+  <data name="Recreated_0357">
+    <value>Member order</value>
+  </data>
+  <data name="Recreated_0358">
+    <value>Order members in source code order</value>
+  </data>
+  <data name="Recreated_0359">
+    <value>Decompilation order (used when members are not ordered by source code):</value>
+  </data>
+  <data name="Recreated_0360">
+    <value>1.</value>
+  </data>
+  <data name="Recreated_0361">
+    <value>2.</value>
+  </data>
+  <data name="Recreated_0362">
+    <value>3.</value>
+  </data>
+  <data name="Recreated_0363">
+    <value>4.</value>
+  </data>
+  <data name="Recreated_0364">
+    <value>5.</value>
+  </data>
+  <data name="Recreated_0365">
+    <value>Engine</value>
+  </data>
+  <data name="Recreated_0366">
+    <value>Language version: Latest (C# 14) · Metadata reader: dnlib 4.5.0</value>
+  </data>
+  <data name="Recreated_0367">
+    <value>Bytecode calli uses baseline pseudo calli(...) syntax by default; enable 'Emit calli as function pointer invocation expression' for delegate* invocation output.</value>
+  </data>
+  <data name="Recreated_0368">
+    <value>ReflectionDisassembler IL output options. Changes apply when an IL document is (re)opened.</value>
+  </data>
+  <data name="Recreated_0369">
+    <value>Emit /// XML documentation comments before IL definitions when a sidecar .xml documentation file exists.</value>
+  </data>
+  <data name="Recreated_0370">
+    <value>Emit // Token/RID/RVA/File Offset comments before IL type and member definitions</value>
+  </data>
+  <data name="Recreated_0371">
+    <value>Show IL instruction bytes</value>
+  </data>
+  <data name="Recreated_0372">
+    <value>ICSharpCode.Decompiler 11.3 combines instruction bytes and raw RVA offsets in one disassembler option.</value>
+  </data>
+  <data name="Recreated_0373">
+    <value>Show IL opcode comments</value>
+  </data>
+  <data name="Recreated_0374">
+    <value>Append an opcode comment to each IL instruction line</value>
+  </data>
+  <data name="Recreated_0375">
+    <value>Sort methods, fields, properties, events and types</value>
+  </data>
+  <data name="Recreated_0376">
+    <value>Sort nested types, fields, methods, properties and events by name.</value>
+  </data>
+  <data name="Recreated_0377">
+    <value>Show line numbers and filenames if available</value>
+  </data>
+  <data name="Recreated_0378">
+    <value>Show PDB sequence points / source info when available</value>
+  </data>
+  <data name="Recreated_0379">
+    <value>Format IL integer operands and primitive constants in hexadecimal (values above 9).</value>
+  </data>
+  <data name="Recreated_0380">
+    <value>Additional ICSharpCode.Decompiler options</value>
+  </data>
+  <data name="Recreated_0381">
+    <value>Show metadata tokens in comments</value>
+  </data>
+  <data name="Recreated_0382">
+    <value>Format metadata tokens in base 10</value>
+  </data>
+  <data name="Recreated_0383">
+    <value>Show raw RVA offsets and instruction bytes</value>
+  </data>
+  <data name="Recreated_0384">
+    <value>Decode custom attribute blobs</value>
+  </data>
+  <data name="Recreated_0385">
+    <value>Detect control flow structure (labels/branches)</value>
+  </data>
+  <data name="Recreated_0386">
+    <value>Auto Compile</value>
+  </data>
+  <data name="Recreated_0387">
+    <value>Automatically compile the C# source in the Edit Code window after you stop typing. Diagnostics update live; the Compile button is still required to apply changes to the assembly.</value>
+  </data>
+  <data name="Recreated_0388">
+    <value>Automatically compile after editing</value>
+  </data>
+  <data name="Recreated_0389">
+    <value>Delay before compiling (ms)</value>
+  </data>
+  <data name="Recreated_0390">
+    <value>Delay is clamped to 50–10000 ms. Auto compile only reports diagnostics and never applies or closes the Edit Code window.</value>
+  </data>
+  <data name="Recreated_0391">
+    <value>Roslyn compiler options applied to C# compile and IntelliSense completion requests in the Assembly Editor.</value>
+  </data>
+  <data name="Recreated_0392">
+    <value>Language version</value>
+  </data>
+  <data name="Recreated_0393">
+    <value>Latest</value>
+  </data>
+  <data name="Recreated_0394">
+    <value>C# 15</value>
+  </data>
+  <data name="Recreated_0395">
+    <value>C# 14</value>
+  </data>
+  <data name="Recreated_0396">
+    <value>C# 13</value>
+  </data>
+  <data name="Recreated_0397">
+    <value>C# 12</value>
+  </data>
+  <data name="Recreated_0398">
+    <value>C# 11</value>
+  </data>
+  <data name="Recreated_0399">
+    <value>C# 10</value>
+  </data>
+  <data name="Recreated_0400">
+    <value>C# 9</value>
+  </data>
+  <data name="Recreated_0401">
+    <value>C# 8</value>
+  </data>
+  <data name="Recreated_0402">
+    <value>Preprocessor symbols</value>
+  </data>
+  <data name="Recreated_0403">
+    <value>TRACE;DEBUG</value>
+  </data>
+  <data name="Recreated_0404">
+    <value>Conditional compilation symbols separated by ';' or ','.</value>
+  </data>
+  <data name="Recreated_0405">
+    <value>Allow unsafe code</value>
+  </data>
+  <data name="Recreated_0406">
+    <value>Check for arithmetic overflow / underflow</value>
+  </data>
+  <data name="Recreated_0407">
+    <value>Optimize code (Release build)</value>
+  </data>
+  <data name="Recreated_0408">
+    <value>Nullable context</value>
+  </data>
+  <data name="Recreated_0409">
+    <value>Disable</value>
+  </data>
+  <data name="Recreated_0410">
+    <value>Warnings</value>
+  </data>
+  <data name="Recreated_0411">
+    <value>Annotations</value>
+  </data>
+  <data name="Recreated_0412">
+    <value>Enable</value>
+  </data>
+  <data name="Recreated_0413">
+    <value>Editable C# / IL editor behavior (Edit Code window and the whole-module IL editor).</value>
+  </data>
+  <data name="Recreated_0415">
+    <value>Allow scrolling past the end of the document</value>
+  </data>
+  <data name="Recreated_0416">
+    <value>Enable hyperlinks</value>
+  </data>
+  <data name="Recreated_0417">
+    <value>Font override</value>
+  </data>
+  <data name="Recreated_0418">
+    <value>Leave empty to use the Environment &gt; Fonts family</value>
+  </data>
+  <data name="Recreated_0419">
+    <value>Font size override</value>
+  </data>
+  <data name="Recreated_0420">
+    <value>An override of 0 or an empty family uses the value configured in Environment &gt; Fonts.</value>
+  </data>
+  <data name="Recreated_0421">
+    <value>Tab and indentation settings for the editable code editor.</value>
+  </data>
+  <data name="Recreated_0423">
+    <value>Indentation size</value>
+  </data>
+  <data name="Recreated_0425">
+    <value>Tab size accepts 1–60 (baseline range); indentation size accepts 1–16.</value>
+  </data>
+  <data name="Recreated_0426">
+    <value>Whitespace rendering in the editable code editor.</value>
+  </data>
+  <data name="Recreated_0427">
+    <value>Show spaces</value>
+  </data>
+  <data name="Recreated_0428">
+    <value>Show tabs</value>
+  </data>
+  <data name="Recreated_0429">
+    <value>Show end-of-line characters</value>
+  </data>
+  <data name="Recreated_0430">
+    <value>Read-only decompiled code viewer (C#, IL, VB, XAML and metadata documents).</value>
+  </data>
+  <data name="Recreated_0431">
+    <value>Zoom (%)</value>
+  </data>
+  <data name="Recreated_0432">
+    <value>Zoom is also available from the View menu and Ctrl+Plus / Ctrl+Minus / Ctrl+0.</value>
+  </data>
+  <data name="Recreated_0433">
+    <value>Tab width used when rendering read-only code documents.</value>
+  </data>
+  <data name="Recreated_0434">
+    <value>Tab size accepts 1–60 (baseline range).</value>
+  </data>
+  <data name="Recreated_0435">
+    <value>Reference highlighting, guides, brace matching and quick-info behavior in the read-only code viewer.</value>
+  </data>
+  <data name="Recreated_0436">
+    <value>Highlight and match braces, brackets and parentheses</value>
+  </data>
+  <data name="Recreated_0437">
+    <value>Highlight references to the symbol at the caret</value>
+  </data>
+  <data name="Recreated_0438">
+    <value>Show block structure lines</value>
+  </data>
+  <data name="Recreated_0439">
+    <value>Show XML documentation in quick info</value>
+  </data>
+  <data name="Recreated_0440">
+    <value>Cut/copy blank line when no selection</value>
+  </data>
+  <data name="Recreated_0441">
+    <value>Compress lines without alphanumeric characters</value>
+  </data>
+  <data name="Recreated_0442">
+    <value>Allow Ctrl+mouse wheel zoom in the code viewer</value>
+  </data>
+  <data name="Recreated_0443">
+    <value>Selection/glyph margins and scroll-bar toggles are not offered because the custom read-only viewer does not implement those surfaces.</value>
+  </data>
+  <data name="Recreated_0444">
+    <value>Application log rendering in the bottom Output tool window.</value>
+  </data>
+  <data name="Recreated_0445">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="Recreated_0446">
+    <value>Standard .NET date/time format string (baseline default HH:mm:ss.fff). Invalid or empty formats fall back to HH:mm:ss.</value>
+  </data>
+  <data name="Recreated_0447">
+    <value>The Output panel also provides a source selector (Application/Extensions/etc.), Clear All (Ctrl+L), Save (Ctrl+S), Word Wrap (Ctrl+E, Ctrl+W), Copy and context-menu toggles.</value>
+  </data>
+  <data name="Recreated_0448">
+    <value>Display options for the Assembly Explorer tree.</value>
+  </data>
+  <data name="Recreated_0449">
+    <value>Show metadata tokens next to types and members</value>
+  </data>
+  <data name="Recreated_0450">
+    <value>Show compiler-generated types and members</value>
+  </data>
+  <data name="Recreated_0451">
+    <value>Compiler-generated members are hidden in C# and VB views unless enabled; IL view always shows them.</value>
+  </data>
+  <data name="Recreated_0452">
+    <value>Member order changes refresh the loaded assembly trees.</value>
+  </data>
+  <data name="Recreated_0453">
+    <value>Specifies which files are accepted when dragging items into the Assembly Explorer.</value>
+  </data>
+  <data name="Recreated_0454">
+    <value>Debugger</value>
+  </data>
+  <data name="Recreated_0455">
+    <value>Defaults used when opening the interactive netcoredbg debugger. Value formatting, sorting, compiler-generated filtering, changed-variable highlighting, Just My Code, stop-at-entry and output logging are wired to the Debugger window; the remaining baseline options are persisted in the debugger settings model for engine parity.</value>
+  </data>
+  <data name="Recreated_0456">
+    <value>Stop at entry by default when launching</value>
+  </data>
+  <data name="Recreated_0457">
+    <value>Log debug session output to the Output window</value>
+  </data>
+  <data name="Recreated_0458">
+    <value>Show values in hexadecimal</value>
+  </data>
+  <data name="Recreated_0459">
+    <value>Use digit separators</value>
+  </data>
+  <data name="Recreated_0460">
+    <value>Enable syntax highlighting</value>
+  </data>
+  <data name="Recreated_0461">
+    <value>Display full strings (do not truncate)</value>
+  </data>
+  <data name="Recreated_0462">
+    <value>Show the Locals window when the debugger starts</value>
+  </data>
+  <data name="Recreated_0463">
+    <value>Disable debugger detection</value>
+  </data>
+  <data name="Recreated_0464">
+    <value>Persisted baseline anti-debug options; the netcoredbg DAP adapter does not install native Windows hooks.</value>
+  </data>
+  <data name="Recreated_0465">
+    <value>IsDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0466">
+    <value>CheckRemoteDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0467">
+    <value>System.Diagnostics.Debugger</value>
+  </data>
+  <data name="Recreated_0468">
+    <value>NtRaiseHardError</value>
+  </data>
+  <data name="Recreated_0469">
+    <value>CloseHandle</value>
+  </data>
+  <data name="Recreated_0470">
+    <value>Property evaluation and stepping</value>
+  </data>
+  <data name="Recreated_0471">
+    <value>Enable property evaluation and other implicit function calls</value>
+  </data>
+  <data name="Recreated_0472">
+    <value>Call string-conversion function on objects in variable windows</value>
+  </data>
+  <data name="Recreated_0473">
+    <value>Step over properties and operators</value>
+  </data>
+  <data name="Recreated_0474">
+    <value>Ignore Debugger.Break() and break instructions</value>
+  </data>
+  <data name="Recreated_0475">
+    <value>Windows, processes and exceptions</value>
+  </data>
+  <data name="Recreated_0476">
+    <value>Debug files loaded from process memory (don't use files on disk)</value>
+  </data>
+  <data name="Recreated_0477">
+    <value>Break all processes when one process breaks</value>
+  </data>
+  <data name="Recreated_0478">
+    <value>Enable async debugging</value>
+  </data>
+  <data name="Recreated_0479">
+    <value>Focus the debugged process</value>
+  </data>
+  <data name="Recreated_0480">
+    <value>Bring dnSpy to the foreground when the process breaks</value>
+  </data>
+  <data name="Recreated_0481">
+    <value>Redirect GUI console output to the Output window</value>
+  </data>
+  <data name="Recreated_0482">
+    <value>Enable Managed Debugging Assistants (MDA)</value>
+  </data>
+  <data name="Recreated_0483">
+    <value>Enable Just My Code</value>
+  </data>
+  <data name="Recreated_0484">
+    <value>Step over code in system modules</value>
+  </data>
+  <data name="Recreated_0485">
+    <value>Only step into code in the primary module</value>
+  </data>
+  <data name="Recreated_0486">
+    <value>Show raw structure of objects in variable windows</value>
+  </data>
+  <data name="Recreated_0487">
+    <value>Ignore unhandled exceptions</value>
+  </data>
+  <data name="Recreated_0488">
+    <value>Suppress JIT optimization on module load</value>
+  </data>
+  <data name="Recreated_0489">
+    <value>System modules</value>
+  </data>
+  <data name="Recreated_0490">
+    <value>Program modules</value>
+  </data>
+  <data name="Recreated_0491">
+    <value>Variables and member display</value>
+  </data>
+  <data name="Recreated_0492">
+    <value>Hide compiler-generated members</value>
+  </data>
+  <data name="Recreated_0493">
+    <value>Respect HideMember attributes</value>
+  </data>
+  <data name="Recreated_0494">
+    <value>Hide deprecated members in variable windows</value>
+  </data>
+  <data name="Recreated_0495">
+    <value>Sort parameters</value>
+  </data>
+  <data name="Recreated_0496">
+    <value>Sort locals</value>
+  </data>
+  <data name="Recreated_0497">
+    <value>Group parameters and locals together</value>
+  </data>
+  <data name="Recreated_0498">
+    <value>Show compiler-generated variables</value>
+  </data>
+  <data name="Recreated_0499">
+    <value>Show decompiler-generated variables</value>
+  </data>
+  <data name="Recreated_0500">
+    <value>Show raw locals</value>
+  </data>
+  <data name="Recreated_0501">
+    <value>Show return values</value>
+  </data>
+  <data name="Recreated_0502">
+    <value>Highlight changed variables</value>
+  </data>
+  <data name="Recreated_0503">
+    <value>Show only public members</value>
+  </data>
+  <data name="Recreated_0504">
+    <value>Debug engine: .NET (netcoredbg DAP, bundled)</value>
+  </data>
+  <data name="Recreated_0505">
+    <value>Language: C# / IL / VB</value>
+  </data>
+  <data name="Recreated_0506">
+    <value>The baseline .NET Framework/Unity runtime and language pickers are omitted because only the netcoredbg DAP engine is available on this platform; no non-functional engine combo is shown.</value>
+  </data>
+  <data name="Recreated_0507">
+    <value>BAML Decompiler</value>
+  </data>
+  <data name="Recreated_0508">
+    <value>Controls how WPF BAML resources are opened from Assembly Explorer and formatted when converted to XAML.</value>
+  </data>
+  <data name="Recreated_0509">
+    <value>Automatically decompile BAML resources to XAML</value>
+  </data>
+  <data name="Recreated_0510">
+    <value>When disabled, BAML resources open as a raw resource preview instead of decompiled XAML.</value>
+  </data>
+  <data name="Recreated_0511">
+    <value>Show one attribute per line</value>
+  </data>
+  <data name="Recreated_0512">
+    <value>Use tabs</value>
+  </data>
+  <data name="Recreated_0513">
+    <value>Disassemble BAML</value>
+  </data>
+  <data name="Recreated_0514">
+    <value>Emit a readable BAML record listing instead of XAML (baseline Disassemble BAML)</value>
+  </data>
+  <data name="Recreated_0515">
+    <value>Emit error comments in XAML</value>
+  </data>
+  <data name="Recreated_0516">
+    <value>Formatting options apply the next time a BAML resource is decompiled. The BAML document context-menu Disassemble toggle and Save XAML/BAML saver remain future work.</value>
+  </data>
+  <data name="Recreated_0517">
+    <value>C# Interactive input and output panel font and wrapping.</value>
+  </data>
+  <data name="Recreated_0518">
+    <value>Font family</value>
+  </data>
+  <data name="Recreated_0519">
+    <value>DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0520">
+    <value>Font size</value>
+  </data>
+  <data name="Recreated_0521">
+    <value>C# Interactive also supports history (100 entries, Alt+Up/Down), #help/#clear/#reset/#r/#load, Save text (Ctrl+S) and Save Code (Ctrl+Shift+S).</value>
+  </data>
+  <data name="Recreated_0522">
+    <value>Options for the Bookmarks tool window and bookmark markers.</value>
+  </data>
+  <data name="Recreated_0523">
+    <value>Syntax highlight bookmark names and labels</value>
+  </data>
+  <data name="Recreated_0524">
+    <value>Colorize bookmark names/labels in the Bookmarks tool window and markers</value>
+  </data>
+  <data name="Recreated_0525">
+    <value>Bookmarks are saved per profile in settings.json and are mapped back to documents through metadata tokens and line positions.</value>
+  </data>
+  <data name="Recreated_0526">
+    <value>Extensions</value>
+  </data>
+  <data name="Recreated_0527">
+    <value>•</value>
+  </data>
+  <data name="Recreated_0528">
+    <value> — </value>
+  </data>
+  <data name="Recreated_0529">
+    <value>About dnSpy Next</value>
+  </data>
+  <data name="Recreated_0530">
+    <value>A native Linux rebuild of dnSpy, built on .NET 11 and Avalonia 12.</value>
+  </data>
+  <data name="Recreated_0531">
+    <value>dnSpy Next 1.0.0</value>
+  </data>
+  <data name="Recreated_0532">
+    <value>Runtime</value>
+  </data>
+  <data name="Recreated_0533">
+    <value>UI framework</value>
+  </data>
+  <data name="Recreated_0534">
+    <value>Avalonia 12.2.2 (Fluent + custom dnSpy themes)</value>
+  </data>
+  <data name="Recreated_0535">
+    <value>dnlib 4.5.0 · System.Reflection.Metadata</value>
+  </data>
+  <data name="Recreated_0536">
+    <value>Profile folder</value>
+  </data>
+  <data name="Recreated_0537">
+    <value>Inspired by dnSpy / dnSpyEx (GPLv3). This is an independent native rebuild; the baseline repository was used as a behavioral and visual reference.</value>
+  </data>
+  <data name="Recreated_0538">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="Recreated_0542">
+    <value>Native cross-platform .NET assembly explorer, decompiler and debugger.</value>
+  </data>
+  <data name="Recreated_0543">
+    <value>dnSpy is licensed under the GNU General Public License v3 (GPLv3).</value>
+  </data>
+  <data name="Recreated_0544">
+    <value>Credits and third-party licenses</value>
+  </data>
+  <data name="Recreated_0546">
+    <value>Copy Info</value>
+  </data>
+  <data name="Recreated_0548">
+    <value>Default / framework lists</value>
+  </data>
+  <data name="Recreated_0549">
+    <value>List name</value>
+  </data>
+  <data name="Recreated_0551">
+    <value>Remove List</value>
+  </data>
+  <data name="Recreated_0552">
+    <value>Filter files</value>
+  </data>
+  <data name="Recreated_0553">
+    <value>Add Files…</value>
+  </data>
+  <data name="Recreated_0554">
+    <value>Remove Selected</value>
+  </data>
+  <data name="Recreated_0555">
+    <value>Load</value>
+  </data>
+  <data name="Recreated_0556">
+    <value>Select one or more runtime/framework assemblies to open:</value>
+  </data>
+  <data name="Recreated_0557">
+    <value>Search assemblies (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0559">
+    <value>Details</value>
+  </data>
+  <data name="Recreated_0560">
+    <value>Select an assembly to see its version, company, file version and path.</value>
+  </data>
+  <data name="Recreated_0561">
+    <value>Select Font</value>
+  </data>
+  <data name="Recreated_0562">
+    <value>System fonts</value>
+  </data>
+  <data name="Recreated_0563">
+    <value>Filter fonts</value>
+  </data>
+  <data name="Recreated_0564">
+    <value>Monospaced only</value>
+  </data>
+  <data name="Recreated_0565">
+    <value>dnSpy Next</value>
+  </data>
+  <data name="Recreated_0566">
+    <value>native linux</value>
+  </data>
+  <data name="Recreated_0567">
+    <value>Open, explore and decompile any .NET assembly — without Windows.</value>
+  </data>
+  <data name="Recreated_0568">
+    <value>A ground-up native rebuild of dnSpy on .NET 11, Avalonia 12 and the modern ILSpy decompiler engine.</value>
+  </data>
+  <data name="Recreated_0569">
+    <value>Search Loaded Assemblies</value>
+  </data>
+  <data name="Recreated_0570">
+    <value>Recent assemblies</value>
+  </data>
+  <data name="Recreated_0571">
+    <value>Open assembly</value>
+  </data>
+  <data name="Recreated_0572">
+    <value>No recent assemblies yet.</value>
+  </data>
+  <data name="Recreated_0573">
+    <value>Open a .dll, .exe or .winmd file, or drag and drop assemblies onto this window.</value>
+  </data>
+  <data name="Recreated_0574">
+    <value>Quick start</value>
+  </data>
+  <data name="Recreated_0575">
+    <value>Double-click</value>
+  </data>
+  <data name="Recreated_0576">
+    <value>a type or member in Assembly Explorer to decompile it</value>
+  </data>
+  <data name="Recreated_0577">
+    <value>Right-click</value>
+  </data>
+  <data name="Recreated_0578">
+    <value>a node to view IL, metadata or run call-graph analysis</value>
+  </data>
+  <data name="Recreated_0579">
+    <value>Ctrl+Shift+F</value>
+  </data>
+  <data name="Recreated_0580">
+    <value>search types, members and string literals across loaded assemblies</value>
+  </data>
+  <data name="Recreated_0581">
+    <value>find inside the current C#, IL or metadata document</value>
+  </data>
+  <data name="Recreated_0582">
+    <value>What's inside</value>
+  </data>
+  <data name="Recreated_0583">
+    <value>C# and IL decompiler</value>
+  </data>
+  <data name="Recreated_0584">
+    <value>Modern ICSharpCode.Decompiler 11.3 with C# 14 output, switch expressions, raw strings and nullable annotations.</value>
+  </data>
+  <data name="Recreated_0585">
+    <value>Deep workspace search</value>
+  </data>
+  <data name="Recreated_0586">
+    <value>Types, methods, fields, properties, events and ldstr string literals — substring, whole-word or regular expression.</value>
+  </data>
+  <data name="Recreated_0587">
+    <value>Call graph analyzer</value>
+  </data>
+  <data name="Recreated_0588">
+    <value>Clickable callers, callees, field accesses, base types, interfaces, derived types and type references.</value>
+  </data>
+  <data name="Recreated_0589">
+    <value>Export to a compilable project</value>
+  </data>
+  <data name="Recreated_0590">
+    <value>Turn any loaded assembly into an SDK-style C# project with sources and resources, ready for dotnet build.</value>
+  </data>
+  <data name="Recreated_0591">
+    <value>Themes, metadata &amp; more</value>
+  </data>
+  <data name="Recreated_0592">
+    <value>Dark, Light and Blue (Classic) themes, a full metadata overview, embedded resource previews and a headless CLI.</value>
+  </data>
+  <data name="Recreated_0593">
+    <value>DECOMPILER ENGINE</value>
+  </data>
+  <data name="Recreated_0594">
+    <value>RUNTIME &amp; UI</value>
+  </data>
+  <data name="Recreated_0595">
+    <value>METADATA READER</value>
+  </data>
+  <data name="Recreated_0596">
+    <value>Inspired by dnSpy / dnSpyEx · GPLv3 · Built from scratch for native Linux</value>
+  </data>
+  <data name="Recreated_0597">
+    <value>Toggle bookmark at the current line (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0598">
+    <value>Previous bookmark (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0599">
+    <value>Next bookmark (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0600">
+    <value>Remove selected bookmark (Del)</value>
+  </data>
+  <data name="Recreated_0601">
+    <value>Clear all bookmarks</value>
+  </data>
+  <data name="Recreated_0602">
+    <value>Remove matching bookmarks</value>
+  </data>
+  <data name="Recreated_0603">
+    <value>⌫</value>
+  </data>
+  <data name="Recreated_0604">
+    <value>Toggle matching bookmarks</value>
+  </data>
+  <data name="Recreated_0605">
+    <value>◐</value>
+  </data>
+  <data name="Recreated_0607">
+    <value>☑</value>
+  </data>
+  <data name="Recreated_0609">
+    <value>☐</value>
+  </data>
+  <data name="Recreated_0610">
+    <value>Export selected/matching bookmarks</value>
+  </data>
+  <data name="Recreated_0611">
+    <value>⇩</value>
+  </data>
+  <data name="Recreated_0612">
+    <value>Import bookmarks</value>
+  </data>
+  <data name="Recreated_0613">
+    <value>⇧</value>
+  </data>
+  <data name="Recreated_0614">
+    <value>Copy formatted bookmarks</value>
+  </data>
+  <data name="Recreated_0615">
+    <value>⧉</value>
+  </data>
+  <data name="Recreated_0616">
+    <value>Filter: -n name  -l labels  -o location  -m module</value>
+  </data>
+  <data name="Recreated_0617">
+    <value>Bookmark search syntax help</value>
+  </data>
+  <data name="Recreated_0618">
+    <value>?</value>
+  </data>
+  <data name="Recreated_0619">
+    <value>On</value>
+  </data>
+  <data name="Recreated_0620">
+    <value>Enable or disable this bookmark</value>
+  </data>
+  <data name="Recreated_0621">
+    <value>(no name)</value>
+  </data>
+  <data name="Recreated_0623">
+    <value>Comma-separated labels</value>
+  </data>
+  <data name="Recreated_0624">
+    <value>No bookmarks yet</value>
+  </data>
+  <data name="Recreated_0625">
+    <value>Press Ctrl+F2 in a document or select a type/member and press Ctrl+F2 to add one.</value>
+  </data>
+  <data name="Recreated_0626">
+    <value>Reset script engine and clear output</value>
+  </data>
+  <data name="Recreated_0627">
+    <value>Clear Screen (Ctrl+L)</value>
+  </data>
+  <data name="Recreated_0628">
+    <value>Clear Screen</value>
+  </data>
+  <data name="Recreated_0629">
+    <value>History Previous (Alt+Up)</value>
+  </data>
+  <data name="Recreated_0630">
+    <value>↑</value>
+  </data>
+  <data name="Recreated_0631">
+    <value>History Next (Alt+Down)</value>
+  </data>
+  <data name="Recreated_0632">
+    <value>↓</value>
+  </data>
+  <data name="Recreated_0633">
+    <value>Save text (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0634">
+    <value>Save code (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0635">
+    <value>Save Code</value>
+  </data>
+  <data name="Recreated_0637">
+    <value>Run</value>
+  </data>
+  <data name="Recreated_0638">
+    <value>Execute input (Enter / Ctrl+Enter)</value>
+  </data>
+  <data name="Recreated_0639">
+    <value>Assembly Editor</value>
+  </data>
+  <data name="Recreated_0640">
+    <value>— edit whole-module IL, then Assemble &amp; Apply (Ctrl+S). A .bak backup is written next to the assembly.</value>
+  </data>
+  <data name="Recreated_0641">
+    <value>Revert</value>
+  </data>
+  <data name="Recreated_0642">
+    <value>Discard edits and restore the disassembled IL</value>
+  </data>
+  <data name="Recreated_0643">
+    <value>Assemble &amp; Apply (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0644">
+    <value>Assemble the IL with Microsoft ILAsm 11, replace the assembly and reload it</value>
+  </data>
+  <data name="Recreated_0645">
+    <value>⇄</value>
+  </data>
+  <data name="Recreated_0646">
+    <value>Toggle Replace (Ctrl+H)</value>
+  </data>
+  <data name="Recreated_0647">
+    <value>Find in document</value>
+  </data>
+  <data name="Recreated_0648">
+    <value>Match case (Alt+C)</value>
+  </data>
+  <data name="Recreated_0649">
+    <value>Whole word</value>
+  </data>
+  <data name="Recreated_0650">
+    <value>Match only whole words (identifier boundaries) (Alt+W)</value>
+  </data>
+  <data name="Recreated_0651">
+    <value>Regex</value>
+  </data>
+  <data name="Recreated_0652">
+    <value>Interpret the query as a regular expression (Alt+E)</value>
+  </data>
+  <data name="Recreated_0653">
+    <value>Previous match (Shift+F3)</value>
+  </data>
+  <data name="Recreated_0654">
+    <value>Next match (F3)</value>
+  </data>
+  <data name="Recreated_0655">
+    <value>Close find (Esc)</value>
+  </data>
+  <data name="Recreated_0656">
+    <value>Replace</value>
+  </data>
+  <data name="Recreated_0657">
+    <value>Replace with</value>
+  </data>
+  <data name="Recreated_0659">
+    <value>Replace Next (Alt+R)</value>
+  </data>
+  <data name="Recreated_0661">
+    <value>Replace All (Alt+A)</value>
+  </data>
+  <data name="Recreated_0662">
+    <value>Start Debugging</value>
+  </data>
+  <data name="Recreated_0663">
+    <value>Start debugging the current program (F5)</value>
+  </data>
+  <data name="Recreated_0664">
+    <value>Toggle Breakpoint</value>
+  </data>
+  <data name="Recreated_0665">
+    <value>Toggle a breakpoint at the current line (F9)</value>
+  </data>
+  <data name="Recreated_0666">
+    <value>Add Tracepoint…</value>
+  </data>
+  <data name="Recreated_0667">
+    <value>Add a tracepoint with a log message at the current line</value>
+  </data>
+  <data name="Recreated_0668">
+    <value>Disable Breakpoint</value>
+  </data>
+  <data name="Recreated_0669">
+    <value>Enable or disable the breakpoint at the current line (Ctrl+F9)</value>
+  </data>
+  <data name="Recreated_0670">
+    <value>Breakpoint Settings…</value>
+  </data>
+  <data name="Recreated_0671">
+    <value>Edit the condition, hit count, filter and log message of the breakpoint at this line</value>
+  </data>
+  <data name="Recreated_0672">
+    <value>Add Class Breakpoint</value>
+  </data>
+  <data name="Recreated_0673">
+    <value>Break at every source-mapped method of the current type</value>
+  </data>
+  <data name="Recreated_0674">
+    <value>Add Class Tracepoint…</value>
+  </data>
+  <data name="Recreated_0675">
+    <value>Add tracepoints at every source-mapped method of the current type</value>
+  </data>
+  <data name="Recreated_0676">
+    <value>Break When Exception Thrown</value>
+  </data>
+  <data name="Recreated_0677">
+    <value>Open Exception Settings (and enable this exception type when the current type is an exception)</value>
+  </data>
+  <data name="Recreated_0678">
+    <value>Show Next Statement</value>
+  </data>
+  <data name="Recreated_0679">
+    <value>Jump to the current debugger statement</value>
+  </data>
+  <data name="Recreated_0680">
+    <value>Go To Disassembly</value>
+  </data>
+  <data name="Recreated_0681">
+    <value>Open the IL/disassembly view for the current document</value>
+  </data>
+  <data name="Recreated_0682">
+    <value>Add Bookmark</value>
+  </data>
+  <data name="Recreated_0683">
+    <value>Toggle a bookmark at the context line (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0684">
+    <value>Remove the bookmark at the context line</value>
+  </data>
+  <data name="Recreated_0686">
+    <value>Go to the previous bookmark (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0688">
+    <value>Go to the next bookmark (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0689">
+    <value>Remove All Bookmarks in Document</value>
+  </data>
+  <data name="Recreated_0690">
+    <value>Remove every bookmark in this document</value>
+  </data>
+  <data name="Recreated_0691">
+    <value>Show the Bookmarks tool window (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0692">
+    <value>Edit Method (C#)…</value>
+  </data>
+  <data name="Recreated_0693">
+    <value>Edit Class (C#)…</value>
+  </data>
+  <data name="Recreated_0694">
+    <value>Add Class Members (C#)…</value>
+  </data>
+  <data name="Recreated_0695">
+    <value>Add Class (C#)…</value>
+  </data>
+  <data name="Recreated_0697">
+    <value>Edit IL Instructions… (Method)</value>
+  </data>
+  <data name="Recreated_0698">
+    <value>Edit IL (Whole Module)…</value>
+  </data>
+  <data name="Recreated_0699">
+    <value>Go To Line…</value>
+  </data>
+  <data name="Recreated_0701">
+    <value>Go to MD Table Row…</value>
+  </data>
+  <data name="Recreated_0702">
+    <value>Go to MD Table Row (current token)</value>
+  </data>
+  <data name="Recreated_0704">
+    <value>Go to Global Cctor</value>
+  </data>
+  <data name="Recreated_0707">
+    <value>Find…</value>
+  </data>
+  <data name="Recreated_0708">
+    <value>Replace…</value>
+  </data>
+  <data name="Recreated_0714">
+    <value>Copy Hex Bytes</value>
+  </data>
+  <data name="Recreated_0715">
+    <value>Copy ASCII</value>
+  </data>
+  <data name="Recreated_0716">
+    <value>Copy C-style Bytes</value>
+  </data>
+  <data name="Recreated_0717">
+    <value>Incremental</value>
+  </data>
+  <data name="Recreated_0718">
+    <value>Type to search</value>
+  </data>
+  <data name="Recreated_0719">
+    <value>Zoom (Ctrl+mouse wheel; Ctrl+0 resets)</value>
+  </data>
+  <data name="Recreated_0720">
+    <value>Ready</value>
+  </data>
+  <data name="Recreated_0721">
+    <value>No document</value>
+  </data>
+  <data name="Recreated_0722">
+    <value>No files in this list.</value>
+  </data>
+  <data name="Recreated_0723">
+    <value>Read-only built-in list</value>
+  </data>
+  <data name="Recreated_0724">
+    <value>Saved list</value>
+  </data>
+  <data name="Recreated_0725">
+    <value>Display defaults for the Hex Editor (File ▸ Open Hex Editor and the explorer Open Hex Editor action).</value>
+  </data>
+  <data name="Recreated_0726">
+    <value>Bytes per row</value>
+  </data>
+  <data name="Recreated_0727">
+    <value>Pick Font…</value>
+  </data>
+  <data name="Recreated_0728">
+    <value>Hex Editor background images are not rendered by the hex viewer; the Background Image page applies to the read-only text viewer.</value>
+  </data>
+  <data name="Recreated_0729">
+    <value>Debugger Memory</value>
+  </data>
+  <data name="Recreated_0730">
+    <value>Display defaults for the Debugger Memory window. These options are persisted with the debugger settings model; the netcoredbg DAP engine on Linux does not expose readMemory so no live memory pane is shown in this build.</value>
+  </data>
+  <data name="Recreated_0731">
+    <value>Shows an image behind the read-only text viewer (decompiled C#/IL/VB documents).</value>
+  </data>
+  <data name="Recreated_0732">
+    <value>Image file</value>
+  </data>
+  <data name="Recreated_0733">
+    <value>Browse…</value>
+  </data>
+  <data name="Recreated_0734">
+    <value>Settings are applied live when you press OK; the text viewer repaints with the configured image, opacity and stretch mode.</value>
+  </data>
+  <data name="Recreated_0735">
+    <value>Code Editor — C# — General</value>
+  </data>
+  <data name="Recreated_0736">
+    <value>Live options for the editable C#/IL code editor (Edit Code windows and the inline IL editor share these controls).</value>
+  </data>
+  <data name="Recreated_0737">
+    <value>Code Editor — C# — Tabs</value>
+  </data>
+  <data name="Recreated_0738">
+    <value>Code Editor — C# — Advanced</value>
+  </data>
+  <data name="Recreated_0739">
+    <value>Not supported by AvaloniaEdit and intentionally omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles and zoom control toggles.</value>
+  </data>
+  <data name="Recreated_0740">
+    <value>REPL — C# Interactive</value>
+  </data>
+  <data name="Recreated_0741">
+    <value>Application</value>
+  </data>
+  <data name="Recreated_0742">
+    <value>Check for Updates</value>
+  </data>
+  <data name="Recreated_0743">
+    <value>Clear All Warnings</value>
+  </data>
+  <data name="Recreated_0744">
+    <value>Reset Ignored Updates</value>
+  </data>
+  <data name="Recreated_0745">
+    <value>Installed system fonts</value>
+  </data>
+  <data name="Recreated_0746">
+    <value>Picked fonts apply to the category selected above (Text Editor or Output Window). Hex Editor fonts are configured on the Hex Editor page.</value>
+  </data>
+  <data name="Recreated_0747">
+    <value>Display</value>
+  </data>
+  <data name="Recreated_0748">
+    <value>Token and module display options are applied to bookmark labels and tooltips. Parameter/declaring/return/namespace/keyword options are persisted and applied where bookmark titles include decompiled metadata signatures.</value>
+  </data>
+  <data name="Recreated_0749">
+    <value>Not supported by the read-only viewer and therefore omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles, scroll-bar visibility and URL hyperlink toggles.</value>
+  </data>
+  <data name="Recreated_0750">
+    <value>The viewer renders tabs using the tab size on the Tabs page and does not convert tabs (read-only text cannot be edited).</value>
+  </data>
+  <data name="Recreated_0751">
+    <value>(No other tab groups)</value>
+  </data>
+  <data name="Recreated_0752">
+    <value>(No recent files)</value>
+  </data>
+  <data name="Recreated_0753">
+    <value>(No open tabs)</value>
+  </data>
+  <data name="Recreated_0754">
+    <value>8 bytes</value>
+  </data>
+  <data name="Recreated_0755">
+    <value>16 bytes</value>
+  </data>
+  <data name="Recreated_0756">
+    <value>32 bytes</value>
+  </data>
+  <data name="Recreated_0757">
+    <value>Show ASCII column</value>
+  </data>
+  <data name="Recreated_0758">
+    <value>Use lower-case hexadecimal digits</value>
+  </data>
+  <data name="Recreated_0759">
+    <value>Enable background image</value>
+  </data>
+  <data name="Recreated_0760">
+    <value>Apply to text viewer</value>
+  </data>
+  <data name="Recreated_0761">
+    <value>Select Background Image</value>
+  </data>
+  <data name="Recreated_0762">
+    <value>Opacity (0–1)</value>
+  </data>
+  <data name="Recreated_0763">
+    <value>Uniform</value>
+  </data>
+  <data name="Recreated_0764">
+    <value>Uniform to fill</value>
+  </data>
+  <data name="Recreated_0765">
+    <value>Fill</value>
+  </data>
+  <data name="Recreated_0766">
+    <value>None (center)</value>
+  </data>
+  <data name="Recreated_0767">
+    <value>Word wrap</value>
+  </data>
+  <data name="Recreated_0768">
+    <value>Tab size (1–60)</value>
+  </data>
+  <data name="Recreated_0769">
+    <value>Indentation size (1–16)</value>
+  </data>
+  <data name="Recreated_0770">
+    <value>Convert tabs to spaces</value>
+  </data>
+  <data name="Recreated_0771">
+    <value>Allow scrolling below the document</value>
+  </data>
+  <data name="Recreated_0772">
+    <value>Show end of line</value>
+  </data>
+  <data name="Recreated_0773">
+    <value>Tab size</value>
+  </data>
+  <data name="Recreated_0774">
+    <value>Ctrl+mouse wheel zoom</value>
+  </data>
+  <data name="Recreated_0775">
+    <value>Allow more than one instance</value>
+  </data>
+  <data name="Recreated_0776">
+    <value>When disabled, launching dnSpy again forwards its arguments to the running instance over the single-instance socket. The --multiple flag always starts a new instance.</value>
+  </data>
+  <data name="Recreated_0777">
+    <value>Show startup time in Output</value>
+  </data>
+  <data name="Recreated_0778">
+    <value>Show all themes (including high contrast)</value>
+  </data>
+  <data name="Recreated_0779">
+    <value>ClearAllWarningsButton</value>
+  </data>
+  <data name="Recreated_0780">
+    <value>ResetIgnoredUpdatesButton</value>
+  </data>
+  <data name="Recreated_0781">
+    <value>Show decompiler-generated IL comments (tokens, RVAs, XML docs, opcode comments)</value>
+  </data>
+  <data name="Recreated_0782">
+    <value>Show module names</value>
+  </data>
+  <data name="Recreated_0783">
+    <value>Show parameter types</value>
+  </data>
+  <data name="Recreated_0784">
+    <value>Show parameter names</value>
+  </data>
+  <data name="Recreated_0785">
+    <value>Show declaring types</value>
+  </data>
+  <data name="Recreated_0786">
+    <value>Show return types</value>
+  </data>
+  <data name="Recreated_0787">
+    <value>Show namespaces</value>
+  </data>
+  <data name="Recreated_0788">
+    <value>Show intrinsic type keywords</value>
+  </data>
+  <data name="Recreated_0789">
+    <value>x86 disassembler syntax style and display options. These options are shared with the disassembly pane and drive the live preview below.</value>
+  </data>
+  <data name="Recreated_0790">
+    <value>Syntax style</value>
+  </data>
+  <data name="Recreated_0791">
+    <value>GAS (AT&amp;T)</value>
+  </data>
+  <data name="Recreated_0792">
+    <value>Empty line between basic blocks</value>
+  </data>
+  <data name="Recreated_0793">
+    <value>Font family list</value>
+  </data>
+  <data name="Recreated_0794">
+    <value>Path to an image file</value>
+  </data>
+  <data name="Recreated_0795">
+    <value>Code Editor — VB — Scroll Bars</value>
+  </data>
+  <data name="Recreated_0796">
+    <value>Visual Basic source editing is not available in this build.</value>
+  </data>
+  <data name="Recreated_0797">
+    <value>Code Editor — VB — Tabs</value>
+  </data>
+  <data name="Recreated_0798">
+    <value>Code Editor — VB — Advanced</value>
+  </data>
+  <data name="Recreated_0799">
+    <value>0.##</value>
+  </data>
+  <data name="Recreated_0800">
+    <value>0</value>
+  </data>
+  <data name="Recreated_0801">
+    <value>Start</value>
+  </data>
+  <data name="Recreated_0802">
+    <value>Save Code…</value>
+  </data>
+  <data name="Recreated_0803">
+    <value>Close All Tabs</value>
+  </data>
+  <data name="Recreated_0804">
+    <value>Close All But This</value>
+  </data>
+  <data name="Recreated_0805">
+    <value>New Tab</value>
+  </data>
+  <data name="Recreated_0806">
+    <value>New Horizontal Tab Group</value>
+  </data>
+  <data name="Recreated_0807">
+    <value>New Vertical Tab Group</value>
+  </data>
+  <data name="Recreated_0808">
+    <value>Move to Next Tab Group</value>
+  </data>
+  <data name="Recreated_0809">
+    <value>Move to Previous Tab Group</value>
+  </data>
+  <data name="Recreated_0810">
+    <value>Open from _GAC…</value>
+  </data>
+  <data name="Recreated_0811">
+    <value>Open _List…</value>
+  </data>
+  <data name="Recreated_0812">
+    <value>_Recent Files</value>
+  </data>
+  <data name="Recreated_0813">
+    <value>_Export to Project…</value>
+  </data>
+  <data name="Recreated_0814">
+    <value>_Save Code…</value>
+  </data>
+  <data name="Recreated_0815">
+    <value>Reload A_ll Assemblies</value>
+  </data>
+  <data name="Recreated_0816">
+    <value>Sort Assemblies</value>
+  </data>
+  <data name="Recreated_0817">
+    <value>_Settings…</value>
+  </data>
+  <data name="Recreated_0818">
+    <value>_Incremental Search</value>
+  </data>
+  <data name="Recreated_0819">
+    <value>Find _Next</value>
+  </data>
+  <data name="Recreated_0820">
+    <value>Find _Previous</value>
+  </data>
+  <data name="Recreated_0821">
+    <value>Go to MD _Token…</value>
+  </data>
+  <data name="Recreated_0822">
+    <value>_Bookmarks</value>
+  </data>
+  <data name="Recreated_0823">
+    <value>_Next Bookmark</value>
+  </data>
+  <data name="Recreated_0824">
+    <value>Next Bookmark in Document</value>
+  </data>
+  <data name="Recreated_0825">
+    <value>Previous Bookmark in Document</value>
+  </data>
+  <data name="Recreated_0826">
+    <value>Clear All Bookmarks in Document</value>
+  </data>
+  <data name="Recreated_0827">
+    <value>Enable All Bookmarks</value>
+  </data>
+  <data name="Recreated_0828">
+    <value>Disable All Bookmarks</value>
+  </data>
+  <data name="Recreated_0829">
+    <value>Word Wrap</value>
+  </data>
+  <data name="Recreated_0830">
+    <value>Highlight Current Line</value>
+  </data>
+  <data name="Recreated_0831">
+    <value>_Full Screen</value>
+  </data>
+  <data name="Recreated_0832">
+    <value>Collapse TreeView _Nodes</value>
+  </data>
+  <data name="Recreated_0833">
+    <value>_Assembly Explorer</value>
+  </data>
+  <data name="Recreated_0834">
+    <value>_Options…</value>
+  </data>
+  <data name="Recreated_0835">
+    <value>_Windows</value>
+  </data>
+  <data name="Recreated_0836">
+    <value>_New Tab</value>
+  </data>
+  <data name="Recreated_0837">
+    <value>_New Horizontal Tab Group</value>
+  </data>
+  <data name="Recreated_0838">
+    <value>_New Vertical Tab Group</value>
+  </data>
+  <data name="Recreated_0839">
+    <value>_Move to Next Tab Group</value>
+  </data>
+  <data name="Recreated_0840">
+    <value>_Move to Previous Tab Group</value>
+  </data>
+  <data name="Recreated_0841">
+    <value>_Close Tab Group</value>
+  </data>
+  <data name="Recreated_0842">
+    <value>_Merge All Tab Groups</value>
+  </data>
+  <data name="Recreated_0843">
+    <value>Close _All Tabs</value>
+  </data>
+  <data name="Recreated_0844">
+    <value>_Windows…</value>
+  </data>
+  <data name="Recreated_0845">
+    <value>Latest _Release</value>
+  </data>
+  <data name="Recreated_0846">
+    <value>ASSEMBLY EXPLORER</value>
+  </data>
+  <data name="Recreated_0847">
+    <value>OPTIONS</value>
+  </data>
+  <data name="Recreated_0848">
+    <value>Output window</value>
+  </data>
+  <data name="Recreated_0849">
+    <value>OK</value>
+  </data>
+  <data name="Recreated_0850">
+    <value>Activate</value>
+  </data>
+  <data name="Recreated_0851">
+    <value>Close Window</value>
+  </data>
+  <data name="Recreated_0852">
+    <value>SAVED LISTS</value>
+  </data>
+  <data name="Recreated_0853">
+    <value>New…</value>
+  </data>
+  <data name="Recreated_0854">
+    <value>Show duplicates</value>
+  </data>
+  <data name="Recreated_0855">
+    <value>Enable all bookmarks</value>
+  </data>
+  <data name="Recreated_0856">
+    <value>Disable all bookmarks</value>
+  </data>
+  <data name="Recreated_0857">
+    <value>labels</value>
+  </data>
+  <data name="Recreated_0858">
+    <value>Line Numbers</value>
+  </data>
+  <data name="Recreated_0859">
+    <value>Replace Next</value>
+  </data>
+  <data name="Recreated_0860">
+    <value>Replace All</value>
+  </data>
+  <data name="Recreated_0861">
+    <value>Previous Bookmark</value>
+  </data>
+  <data name="Recreated_0862">
+    <value>Next Bookmark</value>
+  </data>
+  <data name="Recreated_0863">
+    <value>Open in New Tab</value>
+  </data>
+  <data name="Recreated_0864">
+    <value>Go to MD Token…</value>
+  </data>
+  <data name="Recreated_0865">
+    <value>Go to Entry Point</value>
+  </data>
+  <data name="Recreated_0866">
+    <value>Copy MD Token</value>
+  </data>
+  <data name="Recreated_0867">
+    <value>Search MSDN</value>
+  </data>
+  <data name="Recreated_0868">
+    <value>Find Next</value>
+  </data>
+  <data name="Recreated_0869">
+    <value>Find Previous</value>
+  </data>
+  <data name="Recreated_0870">
+    <value>Copy</value>
+  </data>
+  <data name="Recreated_0871">
+    <value>Select All</value>
+  </data>
+  <data name="Recreated_0872">
+    <value>Go to Offset…</value>
+  </data>
+  <data name="Recreated_0873">
+    <value>No containing type is available for metadata editing.</value>
+  </data>
+  <data name="Recreated_0874">
+    <value>Edit Type is not available.</value>
+  </data>
+  <data name="Recreated_0875">
+    <value>No metadata token at the cursor.</value>
+  </data>
+  <data name="Recreated_0876">
+    <value>Go to MD Table Row ({0})</value>
+  </data>
+  <data name="Recreated_0877">
+    <value>Add Breakpoint</value>
+  </data>
+  <data name="Recreated_0878">
+    <value>Delete Breakpoint</value>
+  </data>
+  <data name="Recreated_0879">
+    <value>Enable Breakpoint</value>
+  </data>
+  <data name="Recreated_0880">
+    <value>No type is available at the current position for a class breakpoint.</value>
+  </data>
+  <data name="Recreated_0881">
+    <value>Select a method, property, field or event in the document or Assembly Explorer to use Edit Method (C#).</value>
+  </data>
+  <data name="Recreated_0882">
+    <value>Select a method with a CIL body in Assembly Explorer to edit its IL instructions.</value>
+  </data>
+  <data name="Recreated_0883">
+    <value>Select a method with a CIL body to replace its body with a stub.</value>
+  </data>
+  <data name="Recreated_0884">
+    <value>Select a method with a CIL body to copy its IL bytes.</value>
+  </data>
+  <data name="Recreated_0885">
+    <value>No symbol is available to analyze.</value>
   </data>
 </root>

@@ -111,6 +111,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         StartupProfiler.Mark("window: InitializeComponent started");
+        Localization.EnsureResources();
         InitializeComponent();
         StartupProfiler.Mark("window: InitializeComponent finished");
         DataContextChanged += OnDataContextChanged;
@@ -566,7 +567,7 @@ public partial class MainWindow : Window
         {
             var item = new MenuItem
             {
-                Header = string.IsNullOrWhiteSpace(theme.MenuName) ? theme.DisplayName : theme.MenuName,
+                Header = Localization.T(string.IsNullOrWhiteSpace(theme.MenuName) ? theme.DisplayName : theme.MenuName),
                 ToggleType = MenuItemToggleType.CheckBox,
                 IsChecked = ReferenceEquals(theme, current) ||
                             string.Equals(theme.ThemeId, ThemeManager.CurrentThemeId, StringComparison.OrdinalIgnoreCase),
@@ -618,7 +619,7 @@ public partial class MainWindow : Window
             menu.Items.Add(item);
         }
         if (menu.Items.Count == 0)
-            menu.Items.Add(new MenuItem { Header = "(No other tab groups)", IsEnabled = false });
+            menu.Items.Add(new MenuItem { Header = Localization.T("(No other tab groups)"), IsEnabled = false });
     }
 
     private void OnWindowOpened(object? sender, EventArgs e)
@@ -630,25 +631,29 @@ public partial class MainWindow : Window
         UpdateDynamicMenuHeaders();
     }
 
-    /// <summary>Applies localized strings (ported dnSpy resx catalogs) to the top-level shell chrome.</summary>
+    /// <summary>Keeps shell chrome resources synchronized; XAML binds via DynamicResource.</summary>
     private void ApplyLocalization()
     {
-        try
+        Localization.EnsureResources();
+        foreach (var button in this.GetVisualDescendants().OfType<Button>())
         {
-            var file = this.FindControl<MenuItem>("FileMenu");
-            var edit = this.FindControl<MenuItem>("EditMenu");
-            var view = this.FindControl<MenuItem>("ViewMenu");
-            var window = this.FindControl<MenuItem>("WindowMenu");
-            var help = this.FindControl<MenuItem>("HelpMenu");
-            if (file is not null) file.Header = CultureService.GetString("Menu_File", "_File");
-            if (edit is not null) edit.Header = CultureService.GetString("Menu_Edit", "_Edit");
-            if (view is not null) view.Header = CultureService.GetString("Menu_View", "_View");
-            if (window is not null) window.Header = CultureService.GetString("Menu_Windows", "_Window");
-            if (help is not null) help.Header = CultureService.GetString("Menu_Help", "_Help");
+            if (button.ContextMenu is { } menu)
+                LocalizeTabContextMenu(menu);
         }
-        catch
+    }
+
+    private void TabButton_Loaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { ContextMenu: { } menu })
+            LocalizeTabContextMenu(menu);
+    }
+
+    private static void LocalizeTabContextMenu(ContextMenu menu)
+    {
+        foreach (var item in menu.Items.OfType<MenuItem>())
         {
-            // localization chrome updates are best effort
+            if (item.Tag is string key && key.Length > 0)
+                item.Header = CultureService.GetString(key, Localization.KeyText(key, key));
         }
     }
 
@@ -2842,13 +2847,13 @@ public partial class MainWindow : Window
         var node = nodeVm?.Node;
         void Add(string header, Action action, bool enabled = true)
         {
-            var item = new MenuItem { Header = header, IsEnabled = enabled };
+            var item = new MenuItem { Header = Localization.T(header), IsEnabled = enabled };
             item.Click += (_, _) => action();
             menu.Items.Add(item);
         }
         void AddCommand(string header, System.Windows.Input.ICommand command, object? parameter = null)
         {
-            var item = new MenuItem { Header = header, Command = command, CommandParameter = parameter, IsEnabled = command.CanExecute(parameter) };
+            var item = new MenuItem { Header = Localization.T(header), Command = command, CommandParameter = parameter, IsEnabled = command.CanExecute(parameter) };
             menu.Items.Add(item);
         }
         void Sep()
@@ -3303,7 +3308,7 @@ public partial class MainWindow : Window
         menu.Items.Clear();
         if (_vm.RecentFiles.Count == 0)
         {
-            menu.Items.Add(new MenuItem { Header = "(No recent files)", IsEnabled = false });
+            menu.Items.Add(new MenuItem { Header = Localization.T("(No recent files)"), IsEnabled = false });
             return;
         }
         int index = 1;
@@ -3327,7 +3332,7 @@ public partial class MainWindow : Window
         var docs = _vm.AllDocuments.ToList();
         if (docs.Count == 0)
         {
-            menu.Items.Add(new MenuItem { Header = "(No open tabs)", IsEnabled = false });
+            menu.Items.Add(new MenuItem { Header = Localization.T("(No open tabs)"), IsEnabled = false });
             return;
         }
         var index = 1;

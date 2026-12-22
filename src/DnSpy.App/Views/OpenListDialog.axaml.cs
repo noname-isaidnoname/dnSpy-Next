@@ -22,6 +22,7 @@ public partial class OpenListDialog : Window
 
 	public OpenListDialog()
 	{
+		Localization.EnsureResources();
 		InitializeComponent();
 		DataContext = this;
 		Closed += (_, _) =>
@@ -475,10 +476,10 @@ public partial class OpenListDialog : Window
 			return;
 		var missing = Files.Count(f => !File.Exists(f));
 		SummaryText.Text = Files.Count == 0
-			? "No files in this list."
+			? Localization.T("No files in this list.")
 			: $"{Files.Count} file(s) shown: {FilteredFiles.Count}" + (missing > 0 ? $" · {missing} missing" : "");
 		if (ProtectionText is not null)
-			ProtectionText.Text = _selectedBuiltIn is not null ? "Read-only built-in list" : "Saved list";
+			ProtectionText.Text = _selectedBuiltIn is not null ? Localization.T("Read-only built-in list") : Localization.T("Saved list");
 	}
 
 	private async void AddFiles_Click(object? sender, RoutedEventArgs e)

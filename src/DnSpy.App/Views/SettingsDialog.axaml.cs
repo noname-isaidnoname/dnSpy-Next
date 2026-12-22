@@ -100,6 +100,8 @@ public partial class SettingsDialog : Window
     private readonly List<ExtensionPageBinding> _extensionPageBindings = new();
     private readonly Dictionary<TextBlock, string> _highlightedPageTextBlocks = new();
     private ComboBox? _systemFontCombo;
+    private TextBlock? _disassemblerPreviewText;
+    private ComboBox? _disassemblerSyntaxCombo;
     private CheckBox? _monospacedOnlyCheck;
     private bool _updatingSystemFonts;
 
@@ -111,6 +113,7 @@ public partial class SettingsDialog : Window
 
     public SettingsDialog()
     {
+        Localization.EnsureResources();
         InitializeComponent();
         ApplyLocalization();
         InitializeCombos();
@@ -158,20 +161,7 @@ public partial class SettingsDialog : Window
 
     private void ApplyLocalization()
     {
-        try
-        {
-            Title = CultureService.GetString("OptionsTitle", "Options");
-            if (SaveButton is not null)
-                SaveButton.Content = CultureService.GetString("Button_OK", "OK").Replace("_", "");
-            if (CancelButton is not null)
-                CancelButton.Content = CultureService.GetString("Button_Cancel", "Cancel").Replace("_", "");
-            if (SearchBox is not null)
-                SearchBox.PlaceholderText = CultureService.GetString("Options_Search", SearchBox.PlaceholderText ?? "Search options (Ctrl+F)");
-        }
-        catch
-        {
-            // Localization labels use English fallbacks.
-        }
+        Localization.EnsureResources();
     }
 
     /// <summary>The mutable working copy bound to the dialog controls.</summary>
@@ -372,7 +362,7 @@ public partial class SettingsDialog : Window
     {
         void RegisterPage(SettingsCategoryNode parent, string title, string key, Control control)
         {
-            var node = new SettingsCategoryNode { Title = title, PageKey = key, IconHint = IconForPageKey(key, title) };
+            var node = new SettingsCategoryNode { Title = Localization.T(title), PageKey = key, IconHint = IconForPageKey(key, title) };
             parent.Children.Add(node);
             _nodesByKey[key] = node;
             _pageKeys.Add(key);
@@ -381,7 +371,7 @@ public partial class SettingsDialog : Window
 
         SettingsCategoryNode Group(string title)
         {
-            var node = new SettingsCategoryNode { Title = title, IconHint = IconForPageKey("", title) };
+            var node = new SettingsCategoryNode { Title = Localization.T(title), IconHint = IconForPageKey("", title) };
             _categoryRoots.Add(node);
             return node;
         }
@@ -434,9 +424,7 @@ public partial class SettingsDialog : Window
         RegisterPage(background, "General", "backgroundimage.general", CreateBackgroundImagePage());
 
         var disassembler = Group("Disassembler");
-        RegisterPage(disassembler, "General", "disassembler.general",
-            CreateNotePage("Disassembler",
-                "The x86 disassembler syntax/style options (Masm/Nasm/Gas) require a live disassembly pane backed by an x86 disassembler engine. No disassembly pane is available in this build, so this page is disabled and no dead options are shown.", disabled: true));
+        RegisterPage(disassembler, "General", "disassembler.general", CreateDisassemblerPage());
 
         // Per-language Code Editor pages: C# pages bind the live C#/IL editor options; VB pages
         // document that VB source editing is unavailable instead of showing dead controls.
@@ -467,16 +455,26 @@ public partial class SettingsDialog : Window
 
         ExtendExistingPages();
 
-        _categoryRoots.Add(new SettingsCategoryNode { Title = "Extensions", PageKey = "extensions", IconHint = "Extensions" });
+        _categoryRoots.Add(new SettingsCategoryNode { Title = Localization.T("Extensions"), PageKey = "extensions", IconHint = "Extensions" });
         _nodesByKey["extensions"] = _categoryRoots[^1];
         _pageKeys.Add("extensions");
         _pageControls["extensions"] = PageExtensions;
 
-        _categoryRoots.Add(new SettingsCategoryNode { Title = "About", PageKey = "about" });
+        _categoryRoots.Add(new SettingsCategoryNode { Title = Localization.T("About"), PageKey = "about" });
         _nodesByKey["about"] = _categoryRoots[^1];
         _pageKeys.Add("about");
         _pageControls["about"] = PageAbout;
 
+        if (PageEnvironmentGeneral.Parent is Grid pagesHost)
+        {
+            foreach (var control in _pageControls.Values.Distinct())
+            {
+                if (pagesHost.Children.Contains(control))
+                    continue;
+                control.IsVisible = false;
+                pagesHost.Children.Add(control);
+            }
+        }
         CategoryTree.ItemsSource = _categoryRoots;
         _filteredPageKeys.AddRange(_pageKeys);
     }
@@ -518,7 +516,7 @@ public partial class SettingsDialog : Window
 
     private static CheckBox BoundCheckBox(string content, string property, string? tooltip = null)
     {
-        var cb = new CheckBox { Content = content, MinHeight = 24 };
+        var cb = new CheckBox { Content = Localization.T(content), MinHeight = 24 };
         if (tooltip is not null)
             ToolTip.SetTip(cb, tooltip);
         cb.Bind(ToggleButton.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay });
@@ -527,14 +525,14 @@ public partial class SettingsDialog : Window
 
     private static TextBox BoundTextBox(string property, string? placeholder = null, double width = 420)
     {
-        var box = new TextBox { Width = width, PlaceholderText = placeholder ?? "", MinHeight = 28 };
+        var box = new TextBox { Width = width, PlaceholderText = Localization.T(placeholder ?? ""), MinHeight = 28 };
         box.Bind(TextBox.TextProperty, new Binding(property) { Mode = BindingMode.TwoWay });
         return box;
     }
 
     private static ComboBox BoundCombo(string property, params string[] items)
     {
-        var combo = new ComboBox { Width = 220, ItemsSource = items };
+        var combo = new ComboBox { Width = 220, ItemsSource = items.Select(Localization.T).ToArray() };
         combo.Bind(ComboBox.SelectedIndexProperty, new Binding(property) { Mode = BindingMode.TwoWay });
         return combo;
     }
@@ -549,7 +547,7 @@ public partial class SettingsDialog : Window
     private static StackPanel Row(string label, params Control[] controls)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        row.Children.Add(new TextBlock { Text = label, Width = 190, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 });
+        row.Children.Add(new TextBlock { Text = Localization.T(label), Width = 190, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 });
         foreach (var control in controls)
             row.Children.Add(control);
         return row;
@@ -558,7 +556,7 @@ public partial class SettingsDialog : Window
     private static Control CreateNotePage(string title, string note, bool disabled = false)
     {
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(new TextBlock { Text = title, FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T(title), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(new Border
         {
             Background = new SolidColorBrush(ThemeManager.Current.CardBackground),
@@ -568,7 +566,7 @@ public partial class SettingsDialog : Window
             Padding = new Thickness(14, 10),
             Child = new TextBlock
             {
-                Text = note,
+                Text = Localization.T(note),
                 TextWrapping = TextWrapping.Wrap,
                 Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary),
                 FontSize = 12,
@@ -580,34 +578,129 @@ public partial class SettingsDialog : Window
         return WrapPage(panel);
     }
 
+    private Control CreateDisassemblerPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = Localization.T("Disassembler"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock
+        {
+            Text = Localization.T("x86 disassembler syntax style and display options. These options are shared with the disassembly pane and drive the live preview below."),
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary),
+            FontSize = 12,
+        });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Syntax style"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        var syntaxItems = new[] { "Masm", "Nasm", "GAS (AT&T)" };
+        var syntaxCombo = new ComboBox { Width = 220, ItemsSource = syntaxItems.Select(Localization.T).ToArray() };
+        syntaxCombo.Bind(ComboBox.SelectedIndexProperty, new Binding(nameof(AppSettings.DisassemblerSyntaxIndex)) { Mode = BindingMode.TwoWay });
+        syntaxCombo.SelectionChanged += (_, _) =>
+        {
+            if (_loading)
+                return;
+            if (DataContext is AppSettings ws)
+                ws.DisassemblerSyntaxIndex = Math.Clamp(syntaxCombo.SelectedIndex, 0, 2);
+            UpdateDisassemblerPreview();
+        };
+        _disassemblerSyntaxCombo = syntaxCombo;
+        panel.Children.Add(syntaxCombo);
+
+        CheckBox MakeOption(string content, string property)
+        {
+            var cb = BoundCheckBox(content, property);
+            cb.IsCheckedChanged += (_, _) =>
+            {
+                if (_loading)
+                    return;
+                if (DataContext is AppSettings ws)
+                    typeof(AppSettings).GetProperty(property)?.SetValue(ws, cb.IsChecked == true);
+                UpdateDisassemblerPreview();
+            };
+            return cb;
+        }
+        panel.Children.Add(new TextBlock { Text = Localization.T("Display"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(MakeOption("Show instruction address", nameof(AppSettings.DisassemblerShowInstructionAddress)));
+        panel.Children.Add(MakeOption("Show instruction bytes", nameof(AppSettings.DisassemblerShowInstructionBytes)));
+        panel.Children.Add(MakeOption("Show IL code", nameof(AppSettings.DisassemblerShowILCode)));
+        panel.Children.Add(MakeOption("Empty line between basic blocks", nameof(AppSettings.DisassemblerEmptyLineBetweenBasicBlocks)));
+        panel.Children.Add(MakeOption("Add labels", nameof(AppSettings.DisassemblerAddLabels)));
+        panel.Children.Add(new TextBlock { Text = Localization.T("Preview"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 10, 0, 2) });
+        var preview = new SelectableTextBlock
+        {
+            Name = "DisassemblerPreviewText",
+            FontFamily = new FontFamily("DejaVu Sans Mono, monospace"),
+            FontSize = 12,
+            TextWrapping = TextWrapping.NoWrap,
+            Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary),
+        };
+        _disassemblerPreviewText = preview;
+        panel.Children.Add(new Border
+        {
+            Background = new SolidColorBrush(ThemeManager.Current.CodeBackground),
+            BorderBrush = new SolidColorBrush(ThemeManager.Current.Border),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(10, 8),
+            Child = preview,
+        });
+        return WrapPage(panel);
+    }
+
+    private void UpdateDisassemblerPreview()
+    {
+        if (_disassemblerPreviewText is null)
+            return;
+        try
+        {
+            var settings = DataContext is AppSettings current ? current : _working;
+            var style = Enum.TryParse<DisassemblySyntaxStyle>(settings.DisassemblerSyntax, true, out var parsed)
+                ? parsed
+                : DisassemblySyntaxStyle.Masm;
+            var disassembler = new DisassemblerSettings
+            {
+                SyntaxStyle = style,
+                ShowInstructionAddress = settings.DisassemblerShowInstructionAddress,
+                ShowInstructionBytes = settings.DisassemblerShowInstructionBytes,
+                ShowILCode = settings.DisassemblerShowILCode,
+                EmptyLineBetweenBasicBlocks = settings.DisassemblerEmptyLineBetweenBasicBlocks,
+                AddLabels = settings.DisassemblerAddLabels,
+            };
+            DisassemblerSettingsStore.Update(disassembler);
+            _disassemblerPreviewText.Text = DisassemblyPreviewFormatter.FormatSample(disassembler);
+        }
+        catch
+        {
+            // preview rendering is best effort
+        }
+    }
+
     private Control CreateHexEditorPage()
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = "Hex Editor", FontSize = 20, FontWeight = FontWeight.SemiBold });
-        panel.Children.Add(new TextBlock { Text = "Display defaults for the Hex Editor (File ▸ Open Hex Editor and the explorer Open Hex Editor action).", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
-        panel.Children.Add(new TextBlock { Text = "Bytes per row", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Hex Editor"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Display defaults for the Hex Editor (File ▸ Open Hex Editor and the explorer Open Hex Editor action)."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Bytes per row"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
         panel.Children.Add(BoundCombo(nameof(AppSettings.HexBytesPerRowIndex), "8 bytes", "16 bytes", "32 bytes"));
         panel.Children.Add(BoundCheckBox("Show ASCII column", nameof(AppSettings.HexShowAscii)));
         panel.Children.Add(BoundCheckBox("Use lower-case hexadecimal digits", nameof(AppSettings.HexLowerCaseHex)));
-        panel.Children.Add(new TextBlock { Text = "Font", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Font"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
         var fontRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var fontBox = BoundTextBox(nameof(AppSettings.HexFontFamily), "Font family list", 380);
-        var pick = new Button { Content = "Pick Font…", Classes = { "secondary" } };
+        var pick = new Button { Content = Localization.T("Pick Font…"), Classes = { "secondary" } };
         pick.Click += async (_, _) => await PickFontIntoAsync(fontBox, family => ((AppSettings)DataContext!).HexFontFamily = family);
         fontRow.Children.Add(fontBox);
         fontRow.Children.Add(pick);
         panel.Children.Add(fontRow);
         panel.Children.Add(Row("Font size", BoundNumber(nameof(AppSettings.HexFontSize), 1, 200, 0.5m, "0.##")));
-        panel.Children.Add(new TextBlock { Text = "Hex Editor background images are not rendered by the hex viewer; the Background Image page applies to the read-only text viewer.", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Hex Editor background images are not rendered by the hex viewer; the Background Image page applies to the read-only text viewer."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
         return WrapPage(panel);
     }
 
     private Control CreateDebuggerMemoryPage()
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = "Debugger Memory", FontSize = 20, FontWeight = FontWeight.SemiBold });
-        panel.Children.Add(new TextBlock { Text = "Display defaults for the Debugger Memory window. These options are persisted with the debugger settings model; the netcoredbg DAP engine on Linux does not expose readMemory so no live memory pane is shown in this build.", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
-        panel.Children.Add(new TextBlock { Text = "Bytes per row", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Debugger Memory"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Display defaults for the Debugger Memory window. These options are persisted with the debugger settings model; the netcoredbg DAP engine on Linux does not expose readMemory so no live memory pane is shown in this build."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Bytes per row"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
         panel.Children.Add(BoundCombo(nameof(AppSettings.DebuggerMemoryBytesPerRowIndex), "8 bytes", "16 bytes", "32 bytes"));
         panel.Children.Add(BoundCheckBox("Show ASCII column", nameof(AppSettings.DebuggerMemoryShowAscii)));
         panel.Children.Add(BoundCheckBox("Use lower-case hexadecimal digits", nameof(AppSettings.DebuggerMemoryLowerCaseHex)));
@@ -617,14 +710,14 @@ public partial class SettingsDialog : Window
     private Control CreateBackgroundImagePage()
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = "Background Image", FontSize = 20, FontWeight = FontWeight.SemiBold });
-        panel.Children.Add(new TextBlock { Text = "Shows an image behind the read-only text viewer (decompiled C#/IL/VB documents).", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Background Image"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Shows an image behind the read-only text viewer (decompiled C#/IL/VB documents)."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
         panel.Children.Add(BoundCheckBox("Enable background image", nameof(AppSettings.BackgroundImageEnabled)));
         panel.Children.Add(BoundCheckBox("Apply to text viewer", nameof(AppSettings.BackgroundImageApplyToTextViewer)));
-        panel.Children.Add(new TextBlock { Text = "Image file", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Image file"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
         var pathRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var pathBox = BoundTextBox(nameof(AppSettings.BackgroundImagePath), "Path to an image file", 420);
-        var browse = new Button { Content = "Browse…", Classes = { "secondary" } };
+        var browse = new Button { Content = Localization.T("Browse…"), Classes = { "secondary" } };
         browse.Click += async (_, _) =>
         {
             try
@@ -651,17 +744,17 @@ public partial class SettingsDialog : Window
         pathRow.Children.Add(browse);
         panel.Children.Add(pathRow);
         panel.Children.Add(Row("Opacity (0–1)", BoundNumber(nameof(AppSettings.BackgroundImageOpacity), 0, 1, 0.05m, "0.##")));
-        panel.Children.Add(new TextBlock { Text = "Stretch", FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Stretch"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
         panel.Children.Add(BoundCombo(nameof(AppSettings.BackgroundImageStretchIndex), "Uniform", "Uniform to fill", "Fill", "None (center)"));
-        panel.Children.Add(new TextBlock { Text = "Settings are applied live when you press OK; the text viewer repaints with the configured image, opacity and stretch mode.", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Settings are applied live when you press OK; the text viewer repaints with the configured image, opacity and stretch mode."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
         return WrapPage(panel);
     }
 
     private Control CreateCodeEditorCSharpGeneralPage()
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = "Code Editor — C# — General", FontSize = 20, FontWeight = FontWeight.SemiBold });
-        panel.Children.Add(new TextBlock { Text = "Live options for the editable C#/IL code editor (Edit Code windows and the inline IL editor share these controls).", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Code Editor — C# — General"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Live options for the editable C#/IL code editor (Edit Code windows and the inline IL editor share these controls)."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
         panel.Children.Add(BoundCheckBox("Show line numbers", nameof(AppSettings.CodeEditorShowLineNumbers)));
         panel.Children.Add(BoundCheckBox("Word wrap", nameof(AppSettings.CodeEditorWordWrap)));
         panel.Children.Add(BoundCheckBox("Highlight current line", nameof(AppSettings.CodeEditorHighlightCurrentLine)));
@@ -672,7 +765,7 @@ public partial class SettingsDialog : Window
     private Control CreateCodeEditorCSharpTabsPage()
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = "Code Editor — C# — Tabs", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Code Editor — C# — Tabs"), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(Row("Tab size (1–60)", BoundNumber(nameof(AppSettings.CodeEditorTabSize), 1, 60, 1, "0")));
         panel.Children.Add(Row("Indentation size (1–16)", BoundNumber(nameof(AppSettings.CodeEditorIndentationSize), 1, 16, 1, "0")));
         panel.Children.Add(BoundCheckBox("Convert tabs to spaces", nameof(AppSettings.CodeEditorConvertTabsToSpaces)));
@@ -682,19 +775,19 @@ public partial class SettingsDialog : Window
     private Control CreateCodeEditorCSharpAdvancedPage()
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = "Code Editor — C# — Advanced", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Code Editor — C# — Advanced"), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(BoundCheckBox("Allow scrolling below the document", nameof(AppSettings.CodeEditorAllowScrollBelowDocument)));
         panel.Children.Add(BoundCheckBox("Show spaces", nameof(AppSettings.CodeEditorShowSpaces)));
         panel.Children.Add(BoundCheckBox("Show tabs", nameof(AppSettings.CodeEditorShowTabs)));
         panel.Children.Add(BoundCheckBox("Show end of line", nameof(AppSettings.CodeEditorShowEndOfLine)));
-        panel.Children.Add(new TextBlock { Text = "Not supported by AvaloniaEdit and intentionally omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles and zoom control toggles.", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Not supported by AvaloniaEdit and intentionally omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles and zoom control toggles."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
         return WrapPage(panel);
     }
 
     private Control CreateReplCSharpPage()
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = "REPL — C# Interactive", FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("REPL — C# Interactive"), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(Row("Font family", BoundTextBox(nameof(AppSettings.ReplFontFamily), "DejaVu Sans Mono, monospace", 360)));
         panel.Children.Add(Row("Font size", BoundNumber(nameof(AppSettings.ReplFontSize), 1, 200, 0.5m, "0.##")));
         panel.Children.Add(BoundCheckBox("Word wrap", nameof(AppSettings.ReplWordWrap)));
@@ -731,18 +824,18 @@ public partial class SettingsDialog : Window
         // Environment > General additions: single-instance, updates, startup time, all themes and warning controls.
         if (PageEnvironmentGeneral.Content is StackPanel envPanel)
         {
-            envPanel.Children.Add(new TextBlock { Classes = { "section" }, Text = "Application" });
+            envPanel.Children.Add(new TextBlock { Classes = { "section" }, Text = Localization.T("Application") });
             envPanel.Children.Add(BoundCheckBox("Allow more than one instance", nameof(AppSettings.AllowMoreThanOneInstance),
                 "When disabled, launching dnSpy again forwards its arguments to the running instance over the single-instance socket. The --multiple flag always starts a new instance."));
             envPanel.Children.Add(BoundCheckBox("Check for updates on startup", nameof(AppSettings.CheckForUpdatesOnStartup)));
             envPanel.Children.Add(BoundCheckBox("Show startup time in Output", nameof(AppSettings.ShowStartupTime)));
             envPanel.Children.Add(BoundCheckBox("Show all themes (including high contrast)", nameof(AppSettings.ShowAllThemes)));
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 6, 0, 0) };
-            var check = new Button { Content = "Check for Updates", Classes = { "secondary" }, MinHeight = 26 };
+            var check = new Button { Content = Localization.T("Check for Updates"), Classes = { "secondary" }, MinHeight = 26 };
             check.Click += async (_, _) => { if (_vm is not null) await _vm.CheckForUpdatesAsync(manual: true); };
-            var clear = new Button { Name = "ClearAllWarningsButton", Content = "Clear All Warnings", Classes = { "secondary" }, MinHeight = 26 };
+            var clear = new Button { Name = "ClearAllWarningsButton", Content = Localization.T("Clear All Warnings"), Classes = { "secondary" }, MinHeight = 26 };
             clear.Click += (_, _) => { _vm?.ClearAllWarnings(); };
-            var reset = new Button { Name = "ResetIgnoredUpdatesButton", Content = "Reset Ignored Updates", Classes = { "secondary" }, MinHeight = 26 };
+            var reset = new Button { Name = "ResetIgnoredUpdatesButton", Content = Localization.T("Reset Ignored Updates"), Classes = { "secondary" }, MinHeight = 26 };
             reset.Click += (_, _) => { _vm?.ResetIgnoredUpdates(); };
             buttons.Children.Add(check);
             buttons.Children.Add(clear);
@@ -753,9 +846,9 @@ public partial class SettingsDialog : Window
         // Environment > Fonts: installed system font picker with monospaced-only filter.
         if (PageEnvironmentFonts.Content is StackPanel fontsPanel)
         {
-            fontsPanel.Children.Add(new TextBlock { Classes = { "section" }, Text = "Installed system fonts" });
+            fontsPanel.Children.Add(new TextBlock { Classes = { "section" }, Text = Localization.T("Installed system fonts") });
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            _monospacedOnlyCheck = new CheckBox { Content = "Monospaced only", IsChecked = true, MinHeight = 24 };
+            _monospacedOnlyCheck = new CheckBox { Content = Localization.T("Monospaced only"), IsChecked = true, MinHeight = 24 };
             _monospacedOnlyCheck.IsCheckedChanged += (_, _) => RefreshSystemFonts();
             _systemFontCombo = new ComboBox { Width = 240 };
             _systemFontCombo.SelectionChanged += (_, _) => ApplySelectedSystemFont();
@@ -765,7 +858,7 @@ public partial class SettingsDialog : Window
             fontsPanel.Children.Add(new TextBlock
             {
                 Classes = { "hint" },
-                Text = "Picked fonts apply to the category selected above (Text Editor or Output Window). Hex Editor fonts are configured on the Hex Editor page.",
+                Text = Localization.T("Picked fonts apply to the category selected above (Text Editor or Output Window). Hex Editor fonts are configured on the Hex Editor page."),
             });
         }
 
@@ -774,7 +867,7 @@ public partial class SettingsDialog : Window
 
         if (PageBookmarks.Content is StackPanel bookmarksPanel)
         {
-            bookmarksPanel.Children.Add(new TextBlock { Classes = { "section" }, Text = "Display" });
+            bookmarksPanel.Children.Add(new TextBlock { Classes = { "section" }, Text = Localization.T("Display") });
             bookmarksPanel.Children.Add(BoundCheckBox("Show metadata tokens", nameof(AppSettings.BookmarksShowTokens)));
             bookmarksPanel.Children.Add(BoundCheckBox("Show module names", nameof(AppSettings.BookmarksShowModuleNames)));
             bookmarksPanel.Children.Add(BoundCheckBox("Show parameter types", nameof(AppSettings.BookmarksShowParameterTypes)));
@@ -786,7 +879,7 @@ public partial class SettingsDialog : Window
             bookmarksPanel.Children.Add(new TextBlock
             {
                 Classes = { "hint" },
-                Text = "Token and module display options are applied to bookmark labels and tooltips. Parameter/declaring/return/namespace/keyword options are persisted and applied where bookmark titles include decompiled metadata signatures.",
+                Text = Localization.T("Token and module display options are applied to bookmark labels and tooltips. Parameter/declaring/return/namespace/keyword options are persisted and applied where bookmark titles include decompiled metadata signatures."),
             });
         }
 
@@ -796,7 +889,7 @@ public partial class SettingsDialog : Window
             viewerPanel.Children.Add(new TextBlock
             {
                 Classes = { "hint" },
-                Text = "Not supported by the read-only viewer and therefore omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles, scroll-bar visibility and URL hyperlink toggles.",
+                Text = Localization.T("Not supported by the read-only viewer and therefore omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles, scroll-bar visibility and URL hyperlink toggles."),
             });
         }
         if (PageTextViewerGeneral.Content is StackPanel viewerGeneral)
@@ -804,7 +897,7 @@ public partial class SettingsDialog : Window
             viewerGeneral.Children.Add(new TextBlock
             {
                 Classes = { "hint" },
-                Text = "The viewer renders tabs using the tab size on the Tabs page and does not convert tabs (read-only text cannot be edited).",
+                Text = Localization.T("The viewer renders tabs using the tab size on the Tabs page and does not convert tabs (read-only text cannot be edited)."),
             });
         }
     }
@@ -917,6 +1010,7 @@ public partial class SettingsDialog : Window
         LoadControlsFromWorking();
         _loading = false;
         UpdateDependentStates();
+        UpdateDisassemblerPreview();
     }
 
     private void LoadControlsFromWorking()
@@ -1070,6 +1164,8 @@ public partial class SettingsDialog : Window
         foreach (var pair in _pageControls)
             pair.Value.IsVisible = pair.Key == key;
         _currentPageKey = key;
+        if (key == "disassembler.general")
+            UpdateDisassemblerPreview();
         HighlightPageControlText(SearchBox?.Text);
     }
 

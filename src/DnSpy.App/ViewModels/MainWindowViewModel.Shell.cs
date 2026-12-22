@@ -83,6 +83,19 @@ public sealed class ToolWindowItem : ObservableObject
     }
 }
 
+/// <summary>Stable window/tool-window ids for merge-time panel wiring (including feats adding panels).</summary>
+public static class WindowToolWindowIds
+{
+    public const string Explorer = "Explorer";
+    public const string Output = "Output";
+    public const string Search = "Search";
+    public const string Analyzer = "Analyzer";
+    public const string Repl = "Repl";
+    public const string Bookmarks = "Bookmarks";
+    public const string Debug = "Debug";
+    public const string StringReferences = "StringReferences";
+}
+
 public sealed partial class MainWindowViewModel
 {
     public static class ToolWindowIds
@@ -140,6 +153,14 @@ public sealed partial class MainWindowViewModel
     public RelayCommand SetCultureCommand { get; private set; } = null!;
 
     public event EventHandler<string>? RequestOpenUrl;
+    public event EventHandler<string>? ToolWindowShown;
+    public event EventHandler<string>? ToolWindowHidden;
+    /// <summary>
+    /// Optional merge-time content activator: return true when a registered panel handled showing
+    /// the tool window id (e.g. WindowToolWindowIds.StringReferences); otherwise the default
+    /// fallback runs (dialog for String References).
+    /// </summary>
+    public Func<string, bool>? ToolWindowContentActivator { get; set; }
     public event EventHandler<(int? Pid, string? ProcessName)>? DebugAttachRequested;
     public event EventHandler? ToolWindowLayoutChanged;
 
@@ -367,6 +388,12 @@ public sealed partial class MainWindowViewModel
         }
         item.IsVisible = true;
         ApplyToolWindowStatesFromItems();
+        ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
+        if (ToolWindowContentActivator?.Invoke(item.Id) == true)
+        {
+            ToolWindowShown?.Invoke(this, item.Id);
+            return;
+        }
         if (item.Id == ToolWindowIds.Explorer)
         {
             ExplorerVisible = true;
@@ -382,6 +409,7 @@ public sealed partial class MainWindowViewModel
         {
             ShowBottomDock(tab);
         }
+        ToolWindowShown?.Invoke(this, item.Id);
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -396,6 +424,7 @@ public sealed partial class MainWindowViewModel
             _explorerVisible = false;
         if (IsBottomDockVisible && !IsBottomTabVisible(SelectedBottomTab))
             SelectNextVisibleBottomTab();
+        ToolWindowHidden?.Invoke(this, item.Id);
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 

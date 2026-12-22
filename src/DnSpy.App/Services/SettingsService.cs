@@ -114,6 +114,13 @@ public sealed class SavedBookmark
     public string Name { get; set; } = "";
     public List<string> Labels { get; set; } = new();
     public bool Enabled { get; set; } = true;
+    public string MemberKind { get; set; } = "";
+    public string MemberName { get; set; } = "";
+    public string DeclaringType { get; set; } = "";
+    public string Namespace { get; set; } = "";
+    public string ReturnType { get; set; } = "";
+    public List<string> ParameterTypes { get; set; } = new();
+    public List<string> ParameterNames { get; set; } = new();
 }
 
 public sealed class AppSettings : INotifyPropertyChanged
@@ -168,6 +175,17 @@ public sealed class AppSettings : INotifyPropertyChanged
     public double LeftDockWidth { get; set; } = 300;
     public double RightDockWidth { get; set; } = 280;
     public string DisassemblerSyntax { get; set; } = "Masm";
+    [JsonIgnore]
+    public int DisassemblerSyntaxIndex
+    {
+        get => DisassemblerSyntax switch { "Nasm" => 1, "Gas" => 2, _ => 0 };
+        set => DisassemblerSyntax = value switch { 1 => "Nasm", 2 => "Gas", _ => "Masm" };
+    }
+    public bool DisassemblerShowInstructionAddress { get; set; } = true;
+    public bool DisassemblerShowInstructionBytes { get; set; } = true;
+    public bool DisassemblerShowILCode { get; set; } = true;
+    public bool DisassemblerEmptyLineBetweenBasicBlocks { get; set; } = true;
+    public bool DisassemblerAddLabels { get; set; } = true;
 
     // Window state
     public double WindowWidth { get; set; } = 1440;
@@ -569,6 +587,13 @@ public sealed class AppSettings : INotifyPropertyChanged
                     Name = b.Name ?? "",
                     Labels = (b.Labels ?? new List<string>()).ToList(),
                     Enabled = b.Enabled,
+                    MemberKind = b.MemberKind ?? "",
+                    MemberName = b.MemberName ?? "",
+                    DeclaringType = b.DeclaringType ?? "",
+                    Namespace = b.Namespace ?? "",
+                    ReturnType = b.ReturnType ?? "",
+                    ParameterTypes = (b.ParameterTypes ?? new List<string>()).ToList(),
+                    ParameterNames = (b.ParameterNames ?? new List<string>()).ToList(),
                 }).ToList();
             property.SetValue(this, value);
         }
@@ -700,6 +725,13 @@ public sealed class AppSettings : INotifyPropertyChanged
             bookmark.Line = Math.Max(1, bookmark.Line);
             bookmark.Column = Math.Max(1, bookmark.Column);
             bookmark.TokenLine = Math.Max(0, bookmark.TokenLine);
+            bookmark.MemberKind ??= "";
+            bookmark.MemberName ??= "";
+            bookmark.DeclaringType ??= "";
+            bookmark.Namespace ??= "";
+            bookmark.ReturnType ??= "";
+            bookmark.ParameterTypes ??= new List<string>();
+            bookmark.ParameterNames ??= new List<string>();
         }
         if (Bookmarks.Count > 10000)
             Bookmarks = Bookmarks.Take(10000).ToList();

@@ -378,7 +378,72 @@ public sealed partial class MainWindowViewModel
         return false;
     }
 
-    /// <summary>Toggles a bookmark for the selected explorer type/member, independent of the active document.</summary>
+    private static void PopulateBookmarkMetadata(BookmarkEntry entry, AssemblyTreeNode? node, LoadedAssembly? fallbackAssembly = null, int fallbackToken = 0)
+    {
+        object? metadata = node?.MetadataObject;
+        if (metadata is null && fallbackAssembly is not null && fallbackToken != 0)
+        {
+            try { metadata = fallbackAssembly.ResolveToken(fallbackToken); } catch { metadata = null; }
+        }
+        if (metadata is null)
+            return;
+        try
+        {
+            switch (metadata)
+            {
+                case dnlib.DotNet.MethodDef method:
+                    entry.MemberKind = "Method";
+                    entry.MemberName = method.Name ?? "";
+                    entry.DeclaringType = method.DeclaringType?.Name ?? "";
+                    entry.Namespace = method.DeclaringType?.Namespace ?? "";
+                    entry.ReturnType = method.ReturnType?.FullName ?? "";
+                    entry.ParameterTypes = method.Parameters.Where(p => !p.IsHiddenThisParameter)
+                        .Select(p => p.Type?.FullName ?? "").ToList();
+                    entry.ParameterNames = method.Parameters.Where(p => !p.IsHiddenThisParameter)
+                        .Select(p => p.Name ?? "").ToList();
+                    break;
+                case dnlib.DotNet.PropertyDef property:
+                    entry.MemberKind = "Property";
+                    entry.MemberName = property.Name ?? "";
+                    entry.DeclaringType = property.DeclaringType?.Name ?? "";
+                    entry.Namespace = property.DeclaringType?.Namespace ?? "";
+                    entry.ReturnType = property.PropertySig?.RetType?.FullName ?? "";
+                    try
+                    {
+                        entry.ParameterTypes = property.PropertySig?.Params?.Select(t => t.FullName ?? "").ToList() ?? new List<string>();
+                        entry.ParameterNames = property.PropertySig?.Params?.Select((t, i) => "p" + i).ToList() ?? new List<string>();
+                    }
+                    catch { }
+                    break;
+                case dnlib.DotNet.EventDef evt:
+                    entry.MemberKind = "Event";
+                    entry.MemberName = evt.Name ?? "";
+                    entry.DeclaringType = evt.DeclaringType?.Name ?? "";
+                    entry.Namespace = evt.DeclaringType?.Namespace ?? "";
+                    entry.ReturnType = evt.EventType?.FullName ?? "";
+                    break;
+                case dnlib.DotNet.FieldDef field:
+                    entry.MemberKind = "Field";
+                    entry.MemberName = field.Name ?? "";
+                    entry.DeclaringType = field.DeclaringType?.Name ?? "";
+                    entry.Namespace = field.DeclaringType?.Namespace ?? "";
+                    entry.ReturnType = field.FieldType?.FullName ?? "";
+                    break;
+                case dnlib.DotNet.TypeDef type:
+                    entry.MemberKind = "Type";
+                    entry.MemberName = type.Name ?? "";
+                    entry.DeclaringType = type.DeclaringType?.Name ?? "";
+                    entry.Namespace = type.Namespace ?? "";
+                    break;
+            }
+        }
+        catch
+        {
+            // Bookmark metadata enrichment is best effort.
+        }
+    }
+
+    /// <summary>Toggles a bookmark for the selected explorer type/member, independent of the active document.</summary>    /// <summary>Toggles a bookmark for the selected explorer type/member, independent of the active document.</summary>
     public bool ToggleBookmarkAtSelectedExplorerNode()
     {
         if (Explorer.SelectedNode is not { IsPlaceholder: false } vmNode || !IsEntityNode(vmNode.Node) || vmNode.Node.Token == 0)
@@ -411,6 +476,7 @@ public sealed partial class MainWindowViewModel
             Column = 1,
             Enabled = true,
         };
+        PopulateBookmarkMetadata(entry, node);
         Bookmarks.Add(entry);
         Bookmarks.SelectedItem = entry;
         StatusMessage = $"Added bookmark for {node.DisplayName}";
@@ -445,6 +511,9 @@ public sealed partial class MainWindowViewModel
             Column = column,
             Enabled = true,
         };
+        PopulateBookmarkMetadata(entry, token.Token != 0
+            ? (doc.Assembly.FindNodeByToken(token.Token) ?? AssemblyTreeLookup.FindNodeByToken(doc.Assembly, token.Token))
+            : null, doc.Assembly, token.Token);
         Bookmarks.Add(entry, doc);
         Bookmarks.SelectedItem = entry;
         StatusMessage = $"Added bookmark at {doc.Title}:{line}";

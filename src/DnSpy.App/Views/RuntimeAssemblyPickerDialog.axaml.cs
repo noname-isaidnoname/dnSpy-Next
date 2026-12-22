@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using DnSpy.App.Services;
 
 namespace DnSpy.App.Views;
 
@@ -17,6 +18,7 @@ public partial class RuntimeAssemblyPickerDialog : Window
 
 	public RuntimeAssemblyPickerDialog()
 	{
+		Localization.EnsureResources();
 		InitializeComponent();
 		_allEntries = LoadRuntimeAssemblies();
 		FilteredEntries = new ObservableCollection<GacAssemblyEntry>(_allEntries);
@@ -149,7 +151,7 @@ public partial class RuntimeAssemblyPickerDialog : Window
 			entries.Add(single);
 		if (entries.Count == 0)
 		{
-			DetailsText.Text = "Select an assembly to see its version, company, file version and path.";
+			DetailsText.Text = Localization.T("Select an assembly to see its version, company, file version and path.");
 			return;
 		}
 		var sb = new System.Text.StringBuilder();

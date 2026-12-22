@@ -863,3 +863,16 @@ instead.
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change
   touched: `git status` before staging, because other agents leave WIP in this tree.
+
+### 37. Localization catalog embedding and ContextMenu headers (12/22/2026 05:35 PM)
+* The XML files in `src/DnSpy.App/Resources/Locales/` need `WithCulture="false"` on the
+  `EmbeddedResource` item alongside `LogicalName="Locales/%(Filename)%(Extension)"`. Without it,
+  MSBuild applies satellite-resource naming to files such as `dnSpy.Resources.de.xml`, and
+  `CultureService.EnsureLoaded()` sees no catalog (`CultureService.KeyCount == 0`). Check
+  `Assembly.GetManifestResourceNames()` for `Locales/dnSpy.Resources.*.xml`.
+* `{DynamicResource Loc_*}` on `MenuItem.Header` inside a `ContextMenu` stays unresolved (`null`)
+  until the popup attaches to a resource host, which breaks headless header assertions and leaves
+  menu items blank. Store keys on `MenuItem.Tag` (`Key` or `Key|TipKey`) and populate
+  `Header`/tooltip from `CultureService.GetString` in a loaded/culture-change helper. In
+  `CodeDocumentView`, `Tag` carries localization keys and the stub-kind value lives in
+  `CommandParameter`.
