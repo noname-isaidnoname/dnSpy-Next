@@ -871,6 +871,17 @@ instead.
   `CompletionService.GetChangeAsync`. Add-using complex edits are skipped so the manual provider
   keeps the empty-prefix `ReplaceStart == caret` invariant.
 
+### 38. Native VB AST printer boundaries (12/22/2026 06:55 PM)
+* `DecompilerService` decompiles a VB token/module to the C# syntax tree once and prints VB directly
+  through `VisualBasicAstPrinter`; `VisualBasicDecompiler`/CodeConverter is only a per-member
+  fallback when the printer throws `VisualBasicPrinterUnsupportedException`. Do not reintroduce a
+  whole-document text-conversion fallback.
+* ICSharpCode.Decompiler 11.x AST declaration symbols expose metadata tokens through
+  `IEntity.MetadataToken`; `VisualBasicAstPrinter` maps those to dnlib `IMemberDef` for
+  `' Token:` comments. VB attributes must immediately precede the declaration, so emit token
+  comments before attribute blocks. VB generic constraints are inline in `(Of T As {Class, New})`,
+  not a `Where` clause, and a typed `Catch` with no variable needs a synthesized variable name.
+
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change
   touched: `git status` before staging, because other agents leave WIP in this tree.

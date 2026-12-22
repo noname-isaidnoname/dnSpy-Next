@@ -319,20 +319,11 @@ public sealed class DecompilerService
             else if (language == DecompilerLanguage.VisualBasic)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var csharp = NormalizeLineEndings(RunCSharpDecompile(assembly, decompiler => decompiler.DecompileWholeModuleAsSingleFile()));
-                if (Preferences.ShowTokenAndRvaComments)
-                    csharp = DecompilerTokenComments.InjectCSharp(csharp, assembly.Module).Text;
+                var tree = RunCSharpDecompileTree(assembly, decompiler => decompiler.DecompileWholeModuleAsSingleFile());
                 cancellationToken.ThrowIfCancellationRequested();
-                var conversion = VisualBasicDecompiler.Convert(assembly, csharp, ReferenceAssemblyProvider?.Invoke(), cancellationToken);
-                if (conversion.Success)
-                {
-                    text = NormalizeOutputText(conversion.Text!);
-                }
-                else
-                {
-                    error = conversion.Error ?? "unknown conversion error";
-                    text = BuildVisualBasicConversionFailure(csharp, error);
-                }
+                var native = PrintVisualBasicTree(assembly, tree, includeTokenComments: Preferences.ShowTokenAndRvaComments,
+                    wrapFallbackMembers: false, cancellationToken);
+                text = NormalizeOutputText(native);
             }
             else
             {
@@ -353,7 +344,14 @@ public sealed class DecompilerService
                     text = InjectMixedMethodBodies(assembly, text, null, cancellationToken);
                 text = NormalizeOutputText(text);
             }
-            var result = new DecompileResult(text, error, language, sw.Elapsed);
+            IReadOnlyDictionary<int, int>? assemblyTokenLines = null;
+            if (language == DecompilerLanguage.VisualBasic && error is null && Preferences.ShowTokenAndRvaComments)
+            {
+                var parsed = VisualBasicDecompiler.ParseTokenLines(text);
+                if (parsed.Count > 0)
+                    assemblyTokenLines = AddAccessorTokenLines(assembly.Module, parsed);
+            }
+            var result = new DecompileResult(text, error, language, sw.Elapsed, assemblyTokenLines);
             if (cacheKey is not null && error is null)
             {
                 if (DecompileCache.Count >= DecompileCacheLimit)
@@ -483,10 +481,20 @@ public sealed class DecompilerService
 
     private string RunCSharpDecompile(LoadedAssembly assembly, Func<CSharpDecompiler, ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree> decompile)
     {
+        var settings = CreateSettings();
+        var tree = RunCSharpDecompileTree(assembly, decompile, settings);
+        return DecompilerAstPostProcessor.Render(tree, Preferences, settings);
+    }
+
+    private ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree RunCSharpDecompileTree(
+        LoadedAssembly assembly,
+        Func<CSharpDecompiler, ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree> decompile,
+        DecompilerSettings? settingsOverride = null)
+    {
         // When the in-memory dnlib module has edits, decompile a serialized snapshot of it so
         // renames are reflected immediately, without forcing the user to save first.
         var bytes = assembly.GetInMemoryModuleBytes();
-        var settings = CreateSettings();
+        var settings = settingsOverride ?? CreateSettings();
         ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree tree;
         if (bytes is null)
         {
@@ -500,7 +508,7 @@ public sealed class DecompilerService
             tree = decompile(editedDecompiler);
         }
         DecompilerAstPostProcessor.Apply(tree, Preferences, settings);
-        return DecompilerAstPostProcessor.Render(tree, Preferences, settings);
+        return tree;
     }
 
     private static PEFile CreatePEImage(LoadedAssembly assembly)
@@ -691,30 +699,60 @@ public sealed class DecompilerService
     private DecompiledTokenText DecompileVisualBasicToken(LoadedAssembly assembly, int token, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var csharp = DecompileCSharpToken(assembly, token, cancellationToken);
-        cancellationToken.ThrowIfCancellationRequested();
         var table = MDToken.ToTable(token);
         var isMemberToken = table is Table.Method or Table.Field or Table.Property or Table.Event;
-        var conversion = VisualBasicDecompiler.Convert(
-            assembly,
-            csharp.Text,
-            ReferenceAssemblyProvider?.Invoke(),
-            cancellationToken,
-            wrapTopLevelMember: isMemberToken);
-        if (!conversion.Success)
+        try
         {
-            var error = conversion.Error ?? "unknown conversion error";
-            return new DecompiledTokenText(BuildVisualBasicConversionFailure(csharp.Text, error), null, error);
+            var handle = MetadataTokens.EntityHandle(token);
+            var tree = RunCSharpDecompileTree(assembly, decompiler => decompiler.Decompile(handle));
+            cancellationToken.ThrowIfCancellationRequested();
+            var text = NormalizeOutputText(PrintVisualBasicTree(assembly, tree, Preferences.ShowTokenAndRvaComments,
+                wrapFallbackMembers: isMemberToken, cancellationToken));
+            IReadOnlyDictionary<int, int>? tokenLines = null;
+            if (Preferences.ShowTokenAndRvaComments)
+            {
+                var parsed = VisualBasicDecompiler.ParseTokenLines(text);
+                if (parsed.Count > 0)
+                    tokenLines = AddAccessorTokenLines(assembly.Module, parsed);
+            }
+            return new DecompiledTokenText(text, tokenLines);
         }
-        var text = NormalizeOutputText(conversion.Text!);
-        IReadOnlyDictionary<int, int>? tokenLines = null;
-        if (Preferences.ShowTokenAndRvaComments)
+        catch (VisualBasicPrinterUnsupportedException ex)
         {
-            var parsed = VisualBasicDecompiler.ParseTokenLines(text);
-            if (parsed.Count > 0 || csharp.TokenLines is not null)
-                tokenLines = AddAccessorTokenLines(assembly.Module, parsed);
+            // Member-level fallback is handled inside the printer; reaching here means a root
+            // construct could not be printed natively. Do not replace the whole document with a
+            // text-converter result.
+            var error = ex.Message;
+            return new DecompiledTokenText($"' VB decompilation failed: {error}", null, error);
         }
-        return new DecompiledTokenText(text, tokenLines);
+    }
+
+    private string PrintVisualBasicTree(
+        LoadedAssembly assembly,
+        ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree tree,
+        bool includeTokenComments,
+        bool wrapFallbackMembers,
+        CancellationToken cancellationToken)
+    {
+        var references = ReferenceAssemblyProvider?.Invoke();
+        var result = VisualBasicAstPrinter.Print(
+            tree,
+            assembly.Module,
+            includeTokenComments,
+            member =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var csharp = member.ToString();
+                var conversion = VisualBasicDecompiler.Convert(
+                    assembly,
+                    csharp,
+                    references,
+                    cancellationToken,
+                    wrapTopLevelMember: true);
+                return conversion.Success ? conversion.Text : null;
+            },
+            cancellationToken);
+        return result.Text;
     }
 
     private static string BuildVisualBasicConversionFailure(string csharpText, string error)
