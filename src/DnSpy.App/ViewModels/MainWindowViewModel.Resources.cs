@@ -44,7 +44,7 @@ public sealed partial class MainWindowViewModel
         var beforeBytes = MetadataEditor.CaptureSnapshot(assembly);
         // CompleteMetadataEdit expects the pre-edit snapshot; capture before mutations in callers
         // would be ideal, but history still records the new state and clears stale docs/tree.
-        CompleteMetadataEdit(assembly, result, new MetadataBeforeState(beforeBytes, assembly.HasInMemoryEdits, assembly.IsDirty), description, DescribeNode(selectionNode));
+        CompleteMetadataEdit(assembly, result, new MetadataBeforeState(beforeBytes, assembly.HasInMemoryEdits, assembly.IsDirty, MetadataEditor.CaptureAssemblySnapshot(assembly)), description, DescribeNode(selectionNode));
     }
 
     /// <summary>Creates the view model for editing .resources elements of the selected resource.</summary>
@@ -74,7 +74,7 @@ public sealed partial class MainWindowViewModel
         ArgumentNullException.ThrowIfNull(viewModel);
         var assembly = viewModel.Assembly;
         var beforeBytes = MetadataEditor.CaptureSnapshot(assembly);
-        var before = new MetadataBeforeState(beforeBytes, assembly.HasInMemoryEdits, assembly.IsDirty);
+        var before = new MetadataBeforeState(beforeBytes, assembly.HasInMemoryEdits, assembly.IsDirty, MetadataEditor.CaptureAssemblySnapshot(assembly));
         var result = viewModel.Save();
         if (!result.Success)
         {
@@ -116,7 +116,7 @@ public sealed partial class MainWindowViewModel
             return Task.FromResult(false);
         }
         var assembly = node.Assembly;
-        var before = new MetadataBeforeState(MetadataEditor.CaptureSnapshot(assembly), assembly.HasInMemoryEdits, assembly.IsDirty);
+        var before = CaptureMetadataBefore(assembly);
         var result = _metadataEditor.DeleteResourceElement(assembly, element.ResourceName, element.ElementName);
         if (!result.Success)
         {
@@ -137,7 +137,7 @@ public sealed partial class MainWindowViewModel
         if (files is null || files.Length == 0)
             return false;
         var assembly = node.Assembly;
-        var before = new MetadataBeforeState(MetadataEditor.CaptureSnapshot(assembly), assembly.HasInMemoryEdits, assembly.IsDirty);
+        var before = CaptureMetadataBefore(assembly);
         var (_, existingResourceName) = ResolveResourceInfo(node);
         bool addToExisting = existingResourceName is not null &&
             MetadataEditor.ReadResourceElements(assembly, existingResourceName).Success;
@@ -183,7 +183,7 @@ public sealed partial class MainWindowViewModel
             StatusMessage = lastError ?? "No image resources were created.";
             return false;
         }
-        var beforeFinal = new MetadataBeforeState(before.Bytes, before.HadInMemoryEdits, before.WasDirty);
+        var beforeFinal = new MetadataBeforeState(before.Bytes, before.HadInMemoryEdits, before.WasDirty, before.Snapshot);
         var afterResult = MetadataEditResult.Ok(fullName: addToExisting ? existingResourceName : assembly.Module.Resources.LastOrDefault()?.Name?.String);
         CompleteMetadataEdit(assembly, afterResult, beforeFinal, $"Created {created} {(icon ? "icon" : "bitmap")} resource element(s)", DescribeNode(node));
         return true;
@@ -198,7 +198,7 @@ public sealed partial class MainWindowViewModel
         if (files is null || files.Length == 0)
             return false;
         var (assembly, resourceName) = ResolveResourceInfo(node);
-        var before = new MetadataBeforeState(MetadataEditor.CaptureSnapshot(assembly), assembly.HasInMemoryEdits, assembly.IsDirty);
+        var before = CaptureMetadataBefore(assembly);
         if (string.IsNullOrEmpty(resourceName))
         {
             var name = await _dialogs.PromptAsync("Create Resource", "Resource name:", "my.resources", "my.resources");
@@ -280,7 +280,7 @@ public sealed partial class MainWindowViewModel
         if (!name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase))
             name += ".resources";
         var assembly = node.Assembly;
-        var before = new MetadataBeforeState(MetadataEditor.CaptureSnapshot(assembly), assembly.HasInMemoryEdits, assembly.IsDirty);
+        var before = CaptureMetadataBefore(assembly);
         var result = ResourceOperations.CreateMultiFileResource(assembly, name, files);
         if (!result.Success)
         {
