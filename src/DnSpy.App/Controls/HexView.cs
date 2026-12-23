@@ -86,7 +86,8 @@ public sealed class HexDocument : IDisposable
 	private bool _disposed;
 	private readonly Stack<HexEdit> _undo = new();
 	private readonly Stack<HexEdit> _redo = new();
-	private int _savedUndoDepth;
+	private byte[]? _savedBytes;
+	private bool _dirty;
 
 	private sealed record HexEdit(long Offset, byte[] OldData, byte[] NewData);
 
@@ -106,7 +107,7 @@ public sealed class HexDocument : IDisposable
 	public event EventHandler? DirtyChanged;
 
 	/// <summary>True when there are unsaved edits.</summary>
-	public bool IsDirty => _undo.Count != _savedUndoDepth;
+	public bool IsDirty => _dirty;
 
 	public bool CanUndo => _undo.Count > 0;
 	public bool CanRedo => _redo.Count > 0;
@@ -199,7 +200,8 @@ public sealed class HexDocument : IDisposable
 			_materializedBytes = bytes;
 			_undo.Clear();
 			_redo.Clear();
-			_savedUndoDepth = 0;
+			_savedBytes = null;
+			_dirty = false;
 			Changed?.Invoke(this, EventArgs.Empty);
 			DirtyChanged?.Invoke(this, EventArgs.Empty);
 		}
@@ -312,6 +314,7 @@ public sealed class HexDocument : IDisposable
 		var bytes = EnsureEditable();
 		if (offset < 0 || removeCount < 0 || offset + removeCount > bytes.Length)
 			return false;
+		EnsureSavedBaseline(bytes);
 		var oldData = new byte[removeCount];
 		if (removeCount > 0)
 			Buffer.BlockCopy(bytes, (int)offset, oldData, 0, removeCount);
@@ -326,8 +329,14 @@ public sealed class HexDocument : IDisposable
 			Buffer.BlockCopy(bytes, tail, replacement, (int)offset + newData.Length, bytes.Length - tail);
 		_undo.Push(new HexEdit(offset, oldData, newData));
 		_redo.Clear();
+		_dirty = !replacement.AsSpan().SequenceEqual(_savedBytes);
 		ApplyBuffer(replacement);
 		return true;
+	}
+
+	private void EnsureSavedBaseline(byte[] currentBytes)
+	{
+		_savedBytes ??= (byte[])currentBytes.Clone();
 	}
 
 	private void ApplyBuffer(byte[] bytes)
@@ -356,6 +365,8 @@ public sealed class HexDocument : IDisposable
 		if (tail < bytes.Length)
 			Buffer.BlockCopy(bytes, tail, replacement, (int)edit.Offset + edit.OldData.Length, bytes.Length - tail);
 		_redo.Push(edit);
+		EnsureSavedBaseline(bytes);
+		_dirty = !replacement.AsSpan().SequenceEqual(_savedBytes);
 		ApplyBuffer(replacement);
 		return true;
 	}
@@ -377,6 +388,8 @@ public sealed class HexDocument : IDisposable
 		if (tail < bytes.Length)
 			Buffer.BlockCopy(bytes, tail, replacement, (int)edit.Offset + edit.NewData.Length, bytes.Length - tail);
 		_undo.Push(edit);
+		EnsureSavedBaseline(bytes);
+		_dirty = !replacement.AsSpan().SequenceEqual(_savedBytes);
 		ApplyBuffer(replacement);
 		return true;
 	}
@@ -384,9 +397,10 @@ public sealed class HexDocument : IDisposable
 	/// <summary>Marks the current state as saved (clears the dirty flag).</summary>
 	public void MarkSaved()
 	{
-		if (_savedUndoDepth == _undo.Count)
+		if (!_dirty)
 			return;
-		_savedUndoDepth = _undo.Count;
+		_savedBytes = (byte[])Bytes.Clone();
+		_dirty = false;
 		DirtyChanged?.Invoke(this, EventArgs.Empty);
 	}
 

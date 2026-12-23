@@ -18,6 +18,28 @@ public sealed class HexEditingParityTests
 	private static string SamplePath => typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location;
 
 	[Fact]
+	public void HexDocument_DirtyTracksSavedContent_AfterUndoAndDivergentEdit()
+	{
+		using var doc = HexDocument.FromBytes(new byte[] { 0x01, 0x02, 0x03, 0x04 });
+		Assert.True(doc.SetByte(0, 0x11));
+		doc.MarkSaved();
+		Assert.False(doc.IsDirty);
+		Assert.True(doc.Undo());
+		Assert.True(doc.IsDirty);
+		Assert.True(doc.SetByte(1, 0x22));
+		Assert.True(doc.IsDirty); // redo stack discarded; content differs from the saved bytes
+		Assert.Equal(new byte[] { 0x01, 0x22, 0x03, 0x04 }, doc.Bytes);
+
+		// Saving at an undone state stays clean after redo/undo round trips only when content matches.
+		doc.MarkSaved();
+		Assert.False(doc.IsDirty);
+		Assert.True(doc.Undo());
+		Assert.True(doc.IsDirty);
+		Assert.True(doc.Redo());
+		Assert.False(doc.IsDirty);
+	}
+
+	[Fact]
 	public void HexDocument_Edits_UndoRedo_Dirty_AndSearch()
 	{
 		var bytes = new byte[] { 0x10, 0x20, 0x30, 0xAA, 0xBB, 0xAA, 0xBB, 0x40 };

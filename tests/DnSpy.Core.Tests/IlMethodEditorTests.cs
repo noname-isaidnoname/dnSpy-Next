@@ -551,6 +551,21 @@ public sealed class IlMethodEditorTests
 	// ---------------------------------------------------------------------
 
 	[Fact]
+	public void Clone_PreservesOriginalLocalTypeSignatures()
+	{
+		using var s = new Session();
+		var method = s.Method("<BuildReportAsync>d__5", "MoveNext");
+		var model = s.Editor.Load(s.Assembly, (int)method.MDToken.Raw);
+		Assert.False(s.Editor.Validate(model).HasErrors);
+		Assert.Contains(model.Locals, l => l.TypeText.Contains('<'));
+		var clone = model.Clone();
+		var validation = s.Editor.Validate(clone);
+		Assert.False(validation.HasErrors, string.Join("\n", validation.Errors.Select(e => e.Message)));
+		var result = s.Editor.Apply(s.Assembly, clone);
+		Assert.True(result.Success, result.Error);
+	}
+
+	[Fact]
 	public void Invalid_Targets_Tokens_And_OperandKinds_ReportErrors_And_DoNotMutate()
 	{
 		using var s = new Session();

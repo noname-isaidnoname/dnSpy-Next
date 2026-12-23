@@ -948,6 +948,8 @@ public sealed class IlMethodBodyModel
 				Name = local.Name,
 				IsPinned = local.IsPinned,
 				DebuggerHidden = local.DebuggerHidden,
+				OriginalTypeSig = local.OriginalTypeSig,
+				OriginalTypeText = local.OriginalTypeText,
 			};
 			localMap[local] = l;
 			clone.Locals.Add(l);
