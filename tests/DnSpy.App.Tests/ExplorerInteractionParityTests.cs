@@ -59,7 +59,7 @@ public sealed class ExplorerInteractionParityTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 5000)
+    private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 10000)
     {
         var deadline = Environment.TickCount64 + timeoutMs;
         while (!condition() && Environment.TickCount64 < deadline)

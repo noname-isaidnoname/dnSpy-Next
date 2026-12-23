@@ -547,22 +547,30 @@ instead.
   in-memory `LoadedAssembly` at a virtual `<name>.dll`/`<name>.netmodule` path (or user path), and
   open the `CreateAssemblyDialog` with live name/path/duplicate validation. Netmodules have no
   assembly manifest, `IsNetModule` is true, and `CSharpEditorService` skips the target module as a
-  self metadata reference for netmodules; convert-module commands remain unimplemented. Resource
-  `.resources` element/image editors and struct-valued CA arguments are out of scope; CA editor
-  supports primitives/string/bool/type/enum/arrays. Module/Resource/Namespace automation commands
-  exist via MainWindowViewModel (`EditModuleCommand`, `Create*ResourceCommand`,
-  `DeleteResourceCommand`, `RenameNamespaceCommand`, `MoveNamespaceTypesToEmptyCommand`,
-  `DeleteNamespaceCommand`).
+  self metadata reference for netmodules. `MetadataEditor`/`ModuleUtils` implement Convert
+  NetModule to Assembly, Convert Assembly to NetModule (single manifest module required), Merge
+  with Assembly (`ModuleMerger` with token remapping, rejecting self/dependency merges), and
+  multi-module Add/Remove NetModule; Create Assembly/NetModule accept CLR version, MVID, identity,
+  culture/public key/hash/attributes and custom attributes/declsecs. Resource `.resources`
+  element/image editors and resource create/save variants live in the resources batch (see trap
+  45+ notes). CA editor supports primitives/string/bool/type/enum/arrays and byte-level struct
+  blobs (C#/CLR reject struct CA arguments at compile/runtime, see trap 37). Module/Resource/
+  Namespace automation commands exist via MainWindowViewModel (`EditModuleCommand`,
+  `Create*ResourceCommand`, `DeleteResourceCommand`, `RenameNamespaceCommand`,
+  `MoveNamespaceTypesToEmptyCommand`, `DeleteNamespaceCommand`).
 
 ### 25. Debugger P1: options model, filters, dialogs, Modules (12/20/2026 03:10 AM)
 * `DebuggerContracts.cs` defines `DebuggerSettingsOptions` (~42 baseline properties with baseline
   defaults), `DebuggerSettingsKeys` AppSettings property-name constants, extended
   `DebuggerWindowOptions`/`DebuggerWindow` constructor accepting settings, `DapBreakpointSpec`
   trailing fields `Filter`, `ConditionKind` (IsTrue/WhenChanged), `ContinueOnHit`, and DAP module
-  events via `IDapModuleDebuggerService`. Wired to real behavior when supplied: hex/digit
-  separator formatting (`X2/X4/X8/X16`, `_` groups), local/parameter sorting, compiler-generated
-  variable filtering, changed-variable highlighting, `justMyCode`, output categories and
-  stop-at-entry default. Other baseline debugger settings are modeled for the Settings page only.
+  events via `IDapModuleDebuggerService`. Wired to real behavior: hex/digit separator formatting
+  (`X2/X4/X8/X16`, `_` groups), local/parameter sorting, variable/member filtering and
+  formatting options, changed-variable highlighting, client-side step filters (`justMyCode`,
+  property/operator/system-module filters), output categories, exception conditions, and
+  stop-at-entry default. Adapter-dependent toggles (PropertyEval function calls, JIT
+  optimization suppression, MDAs, anti-anti-debug, async debugging, return values, CreateProcess)
+  are disabled in the Settings page with "not supported by netcoredbg adapter" notes.
 * Breakpoint Settings dialog evaluates `Conditional Expression` (`Is true` or `When changed`
   client-side comparing previous hit value), Hit Count (`=`, `Is a multiple of`, `>=`), `Filter`
   (client-side boolean expression over `MachineName`, `ProcessId`, `ProcessName`, `ThreadId`,
@@ -574,16 +582,18 @@ instead.
   (mapped to `stopAtEntry`; netcoredbg has only one early-stop mode), executor fields
   (`UseHost`/`Host`/`HostArguments`/`Timeout` persisted in `DapLaunchRequest`), environment
   `KEY=value;` preview, red field validation (`Missing filename`/`The file doesn't exist`),
-  auto-filled working dir, per-file options cache/last engine. Attach dialog has seven columns
-  (Process/ID/Title/Type/Architecture/Filename/Command Line; Title is `—` on Linux, architecture/
-  filename best-effort `/proc`/ELF via `IDebuggerProcessDetailsProvider`) and prefix filter syntax
-  `-p/-i/-t/-T/-a/-f/-c` with `!` negation. Exception Settings has categories, conditions
-  (module equals/not equals, stored/displayed though netcoredbg DAP cannot enforce per-exception
-  predicates), COM/HRESULT code lookup (`DebuggerComExceptionCodes`), add by int/`0x` code, and
-  search columns. `ModulesDialog` is fed from DAP `module` events because netcoredbg 3.2.0-1092
-  returns `E_NOTIMPL` for `modules`, `loadedSources`, `readMemory` and `disassemble`
-  (capabilities include function breakpoints/setExpression/setVariable/terminate but no log
-  points/memory/disassembly); Autos/Static Fields/Memory/Disassembly panes are not faked.
+  auto-filled working dir, host launch (`UseHost`/`Host`/`HostArguments`), runtime roll-forward,
+  per-file options persisted in AppSettings. Attach dialog is multi-select and has seven columns
+  (Process/ID/Title/Type/Architecture/Filename/Command Line; Title from `/proc` comm/status,
+  architecture/filename best-effort `/proc`/ELF via `IDebuggerProcessDetailsProvider`), managed
+  detection with non-managed rows disabled, and prefix filter syntax `-p/-i/-t/-T/-a/-f/-c` with
+  `!` negation. Exception Settings persists categories, conditions, custom COM/HRESULT codes,
+  break-all and ignore-unhandled; module equals/not-equals conditions are enforced client-side
+  after stop. `ModulesDialog` is fed from DAP `module` events and supports Go to Module/Load/Save/
+  open folder/copy/sort/search; Memory/Disassembly panes use ClrMD/Iced real fallbacks when the
+  adapter reports `readMemory`/`disassemble` E_NOTIMPL; Autos (derived) and Static Fields evaluate
+  real names in the selected frame; multi-process sessions provide a Processes pane and
+  Continue/Break/Detach/Terminate All and per-process step commands.
 
 ### 26. Assembly Explorer + main shell P0-B (12/20/2026 12:05 PM)
 * `AssemblyTree` builds Assembly → Module (`*.dll`/`*.exe`) → `PE` (real dnlib DOS/File/Optional/
@@ -615,8 +625,11 @@ instead.
   `ExplorerShowAssemblyPublicKeyToken`, `ExplorerSingleClickExpandNodes`, `ExplorerSyntaxHighlight`,
   `ExplorerShowCompilerGeneratedMembers`, `ExplorerMemberOrder`, `ExplorerFilterDraggedItems`) are
   persisted; member-order swaps update the live tree; refresh preserves expanded/selected state;
-  external `.dll/.exe/.winmd` file/directory drop loads assemblies recursively. Dragged-item
-  filtering itself is persisted-only (not yet applied to drop/reorder).
+  external `.dll/.exe/.winmd` file/directory drop loads assemblies recursively, top-level node
+  drag reorders roots, and `ExplorerFilterDraggedItems` applies the All/AllSupported/DotNetOnly
+  drop filter (showing an all-filtered message when nothing remains). Explorer supports
+  multi-selection with multi-node context actions, keyboard-selection debounced open, and
+  reference resolve-and-load from search paths.
 * Shell has File/Edit/View/AsmEditor/Analyze/Debug/Window/Help menus, tab context menu + middle-
   click close + Ctrl+F4/Ctrl+T, fullscreen (`WindowState.FullScreen`, Shift+Alt+Enter), baseline
   themes (`Blue`, `Dark`, `Light`; dark method `#FF8000`, namespace `#FFD700`, comment `#57A64A`,
@@ -631,9 +644,15 @@ instead.
   and tab context menus create/move/close/merge groups, and pointer dragging reorders tabs within
   a group or moves them to another group. Container nodes open lightweight summary documents
   (`MainWindowViewModel.Summaries.cs`), and Back/Forward history is per-group and covers summary,
-  resource, metadata and module documents. Unsupported baseline commands (Merge with Assembly,
-  Edit Assembly Attributes, Create/Convert NetModule, Hex viewer, Bookmarks) are omitted rather
-  than shown dead.
+  resource, metadata and module documents. Merge with Assembly, Edit Assembly Attributes (C#),
+  Create/Convert/Add/Remove NetModule, the editable Hex viewer, Bookmarks and the docked String
+  References panel are implemented; shell tool windows support hide/show, Explorer placement
+  (Left/Right/Bottom), persisted layout and splitter sizes, plus tool-window show/hide CLI flags.
+  Single-instance forwarding, window geometry/state persistence, full session restore (tab groups,
+  per-tab zoom, navigation state, dependency paths), `--settings`/`--culture`/`--new-tab`/search
+  CLI switches, `.dntheme`/high-contrast themes, 15 embedded baseline culture catalogs bound
+  through `CultureService` (chrome/menus/settings labels), and the GitHub-releases update checker
+  are wired.
 * `Documents`, `ActiveDocument`, `_backStack`, `_forwardStack` and `_tabHistories` resolve through
   `ActiveTabGroup`; do not add shadow copies. When a document is replaced in place, transfer its
   group history with `SeedHistoryForNewDocument`; tab activation saves/restores the per-tab stacks.
@@ -660,15 +679,22 @@ instead.
   ICSharpCode.Decompiler 11.3 does not expose. Output timestamp default format is `HH:mm:ss.fff`.
   Text Viewer/Code Editor tab sizes allow 1..60 (CodeView/EditableCodeView clamps use 60).
   `TextViewerMouseWheelZoom` binds `CodeView.MouseWheelZoomEnabled` in CodeDocumentView.
-* REPL settings (`ReplLineNumbers`, `ReplHighlightCurrentLine`, `ReplTabSize`, font/word wrap) exist
-  in `AppSettings` for the panels pass; only font/word-wrap controls are currently shown in the
-  dialog. Unsupported baseline pages/controls (Hex, Bookmarks, MCP in-app, Disassembler, VB,
-  background image, virtual space, scroll-bar margins) are omitted rather than faked.
-  Text Viewer Advanced wires reference/keyword highlighting, indent guides, block-structure
-  lines, XML documentation quick info, cut/copy-blank-line behavior and blank/non-alphanumeric
-  line compression. `CodeView` maps compressed visual rows back to logical caret/selection lines
-  through its unified cached layout; disable `CompressBlankLines`/`CompressLinesWithoutAlphanumeric`
-  in tests that assert raw wrapped-row counts.
+* REPL settings cover language (C#/VB), font, word wrap, line numbers, highlight current line,
+  tab/indent size, convert-tabs, mouse-wheel zoom and zoom in `AppSettings` and the Settings
+  dialog; per-language C#/VB pages exist. Settings pages cover Hex Editor Default/Debugger
+  Memory, Background Image, Disassembler (syntax selector + live preview wired to
+  `Core/DisassemblerSettings`), per-language Code Editor (default/C#/VB) with
+  General/ScrollBars/Tabs/Advanced, Text Viewer, Output, REPL, Debugger (incl. output logger),
+  MCP (in-app host enable/host/port/log), BAML, Bookmarks, Assembler Explorer, Extensions and
+  About. `compiler.visualbasic` and VB compilation remain omitted because VB compilation is not
+  a real path. Text Viewer Advanced wires reference/keyword highlighting, indent guides,
+  block-structure lines/kinds, XML documentation quick info, cut/copy-blank-line behavior,
+  line separators, margins, minimum spacing, word-wrap glyphs, URL hyperlinks, scrollbars and
+  blank/non-alphanumeric line compression. `CodeView` maps compressed visual rows back to
+  logical caret/selection lines through its unified cached layout; disable
+  `CompressBlankLines`/`CompressLinesWithoutAlphanumeric` in tests that assert raw wrapped-row
+  counts. Per-language/localization keys live in `Resources/` (15 baseline catalogs embedded;
+  visible chrome/menu/settings labels bound via `Localization.T`).
 * Decompiler option parity: `DecompilerLayoutTransform`, `DecompilerAstPostProcessor` and
   `DisassemblerEntityProcessors` implement C# member/system-using sorting, field initializer
   placement, empty default constructor insertion, internal/private modifier post-passes/default
@@ -679,14 +705,15 @@ instead.
   `ApplyOwnedDecompilerSettings` also map them for normal startup/settings apply. Calli output
   toggles between baseline pseudo `calli(...)` syntax and function-pointer invocation expressions
   through `EmitCalliAsInvocationExpression` (`CSharpEmitCalliAsInvocationExpression`).
-* Visual Basic decompilation uses `DecompilerLanguage.VisualBasic` and
-  `VisualBasicDecompiler` (Core): it decompiles C# first, converts with
-  ICSharpCode.CodeConverter against TPA/workspace metadata references, preserves `' Token: ...`
-  comments/token-line mapping and caches conversions. CodeConverter cannot convert complex
-  pattern-matching switches (they appear as commented unsupported blocks), emits generated
-  `CSharpImpl` helpers for throw/assignment expressions, and assembly/module attributes are
-  preserved as a VB comment header. `DecompilerLanguageUi`/`SelectedLanguageIndex` map C#=0,
-  IL=1, VB=2; Explorer context menu and View → Language expose VB, and
+* Visual Basic decompilation uses `DecompilerLanguage.VisualBasic` and the native AST printer
+  (`VisualBasicAstPrinter`, Core): it decompiles to the C# AST once and prints VB directly,
+  preserving `' Token: ...` comments/token-line mapping. Per-member fallback to
+  `VisualBasicDecompiler`/CodeConverter applies only for constructs the printer rejects
+  (custom events, operator overloads, unsafe/pointer/`stackalloc`/`sizeof`, `goto case/default`,
+  switch expressions in expression position, `await using`, iterator local functions, complex
+  throw expressions); failed member conversion emits an error comment rather than replacing the
+  whole document. `DecompilerLanguageUi`/`SelectedLanguageIndex` map C#=0, IL=1, VB=2, Mixed=3;
+  Explorer context menu, View → Language and View expose VB and Mixed `IL with C#`; and
   `VisualBasic`/`VB` profile language values normalize to the same language.
 
 ### 28. Debugger code-view integration: glyph margin, PDB mapping, breakpoint store (12/20/2026 12:05 PM)
@@ -695,9 +722,13 @@ instead.
   assembly's portable PDB via System.Reflection.Metadata, re-applies token comments and maps line
   numbers (matches PDB points by generated IL range and associates folded continuation points
   with the previous visible statement). Documents without PDB/source mapping report a status and
-  never create bogus breakpoints. netcoredbg rejects `setInstructionBreakpoints` and
-  `gotoTargets`/`goto` (`E_NOTIMPL`), so IL lines map to PDB source lines and Set Next Statement
-  is omitted rather than faked.
+  never create bogus breakpoints; PDB-less/IL lines fall back to real DAP function breakpoints
+  (`setFunctionBreakpoints`) labeled as method-entry. The vendored patched netcoredbg implements
+  DAP `gotoTargets`/`goto` via `ICorDebugILFrame::SetIP` (capability-gated Set Next Statement;
+  see trap 36); Unwind to Frame stays honestly capability-gated with engine evidence (trap 36).
+  Breakpoint store persists in AppSettings, supports labels, reset hit counts, temporary
+  breakpoints for Run To Cursor, module breakpoints, tracepoint caller keywords, and hover popup
+  buttons in CodeView and editable IL glyph margins.
 * `DebugCodeIntegrationService` (lives on `MainWindow.DebugIntegration`, auto-resolved by
   `CodeDocumentView`) owns a session-wide breakpoint store persisting across DebuggerWindow
   close/reopen, mirrors `DebuggerWindowViewModel.Breakpoints` changes, tracks current stopped
@@ -713,8 +744,9 @@ instead.
   Thrown, Show Next Statement, Go To Disassembly) and exposes `DebugGlyphMarkers`,
   `CurrentDebugMap`, `ResolveContextTarget`. MainWindow routes F9/Ctrl+F9/Ctrl+Shift+F9, F5/
   Ctrl+F5/F10/F11/Shift+F11/Shift+F5/Ctrl+Shift+F5/Ctrl+Alt+Break/Alt+Multiply to the active
-  debugger/store, and passes full `DebuggerWindowOptions` built from settings. Hover popup buttons
-  and editable-IL glyph margins are not implemented; only read-only CodeView has glyphs.
+  debugger/store, and passes full `DebuggerWindowOptions` built from settings. Hover popup
+  buttons (Delete/Enable/Disable/Edit Settings/Tracepoint) and editable-IL glyph margins
+  (`EditableGlyphMargin` in `EditableCodeView`) are implemented.
 
 ### 29. Panels parity, Export to Project and Save Module wiring (12/20/2026 03:40 AM)
 * Search uses `AssemblySearchService.SearchAdvanced` (`AdvancedSearchOptions`/`AdvancedSearchResult`):
@@ -729,14 +761,18 @@ instead.
   Single-click Expand) and Ctrl+Shift+R. Output has real sources (`Application`/`Extensions`/
   `Debugger`/dynamic), Clear All Ctrl+L, Save Ctrl+S, Word Wrap Ctrl+E,Ctrl+W, line numbers
   (`AppSettings.OutputShowLineNumbers`), timestamps (`HH:mm:ss.fff` default), context-menu copy.
-  String References is a non-modal dialog over `SearchStringReferences` (IL/constants/attributes)
-  with Copy Formatted/Raw and Go-to-Reference actions.
-* REPL is `ReplEditorView` (AvaloniaEdit syntax-highlighted input) + `ReplHistory` (max 100,
-  Alt+Up/Down, Ctrl+Alt+Up/Down same-text) supporting Enter/Ctrl+Enter execute, Shift+Enter newline,
-  Esc clear, Ctrl+L clear screen, Ctrl+Shift+C Copy Code, Ctrl+S Save, Ctrl+Shift+S Save Code,
-  `#help`/`#clear`/`#cls`/`#reset [noconfig]`/`#r`/`#load`. `ReplWordWrap` defaults true; REPL settings
-  (`ReplLineNumbers`/`ReplHighlightCurrentLine`/`ReplTabSize`/font) are persisted. There is no
-  combined prompt buffer or startup `.rsp` loading.
+  String References is a docked bottom panel (`StringSearcherPanelViewModel`/
+  `StringReferencesPanelView`, thin dialog host kept for compatibility) over
+  `SearchStringReferences` with multi-module explorer selection scope, live filtering, sortable
+  colored columns, filter syntax help, persisted options, exact-offset follow and refresh hooks.
+  Analyzer adds lazy expandable nested children, PDB-backed `SourceLine`/`SourcePath`, exact
+  "Go to Reference in Code" navigation, live refresh and persisted panel options.
+* REPL uses `ReplEditorView` (AvaloniaEdit semantic-highlighted input) + `ReplHistory` (max 100,
+  Alt+Up/Down, Ctrl+Alt+Up/Down same-text), combined transcript prompt/runs with continuation
+  mode, `IsCompleteSubmission` gating, streaming output with cancel/reset, first-run Roslyn logo
+  and help, `.rsp` config/`#r`/`#load` search paths, `#reset noconfig`, and both C# and Visual
+  Basic interactive sessions (`ReplLanguage`). `ReplWordWrap` defaults true; per-language REPL
+  settings are persisted.
 * Export uses `ProjectExporter.Export(..., ProjectExportOptions, IProgress, CancellationToken)`
   (multi-module overload preserved alongside the old flat API): solution creation, VS2005..VS2022
   versions, legacy csproj (SDK props/targets imports for modern targets so it builds) and SDK-style
@@ -760,14 +796,19 @@ instead.
   (`SavedBookmark`) per profile, resolves token→line through `TokenLines`/`DecompiledMemberLocator`,
   merges enabled/disabled glyphs with debug markers in `CodeDocumentView`, and exposes the
   Bookmarks bottom dock (`BookmarksPanelView`) plus Edit/View menus, Ctrl+F2 toggle, F2/Shift+F2
-  navigation and Ctrl+K chords. Bookmark import/export, label filtering and editable-IL glyph
-  margins remain absent.
-* Hex viewer: `Controls/HexView.cs` (`HexDocument`, virtualized rows, selection/copy/GoToOffset) is
-  hosted by `CodeDocumentView` for `CodeDocumentKind.Hex`; `MainWindowViewModel.OpenHexAsync`
-  opens the current in-memory module bytes or file bytes in a tab (File ▸ Open Hex Editor and
-  explorer context menu), uses the active tab unless new-tab is explicit, records Back/Forward
-  history and disposes the `HexDocument` when the tab closes. Hex documents bypass find, debug
-  mapping, bookmarks and viewer zoom state; Ctrl+G prompts for a byte offset.
+  navigation, Ctrl+K/Ctrl+B chords, same-label/in-document navigation, search filter syntax
+  (`-n/-l/-o/-m`), sortable multi-select columns, export/import JSON/XML, copy formatted,
+  enable/disable all/matching, and persisted display options (tokens/module/parameter/declaring/
+  return types/namespaces/intrinsic keywords).
+* Hex viewer: `Controls/HexView.cs` (`HexDocument`) is an editable hex/ASCII buffer (overwrite/
+  insert, undo/redo, paste/fill, dirty state, save with PE reload validation) hosted by
+  `CodeDocumentView` for `CodeDocumentKind.Hex`; `MainWindowViewModel.OpenHexAsync` opens module/
+  file/resource/method-body bytes and offsets in a tab, records Back/Forward history and disposes
+  the `HexDocument` on tab close. Hex search finds byte patterns/ASCII, GoTo supports
+  file/RVA/current/percentage/token/table-row/range, copy formats cover hex/ASCII/C-style/C#/VB
+  arrays/offset/RVA/value/UTF8/Unicode, paste/paste-special and metadata-blob paste, PE/metadata
+  structure tooltips and clickable references work, and metadata table sort covers the baseline's
+  19-table allowed set.
 
 ### 30. Test/automation speed: no fixed sleep-like delays (12/20/2026 03:50 AM)
 * `AutomationRunner.SettleAsync` no longer sleeps for the requested duration: commands already
@@ -1002,6 +1043,13 @@ instead.
   grouped by feature and never copy interleaved WIP from the shared tree when rebuilding a branch.
 
 ### 44. Localization catalog embedding and ContextMenu headers (12/22/2026 05:35 PM)
+* When merging branches into AXAML, re-run `LocalizationFollowupTests.OwnedAxaml_HasNoHardcodedLocalizableAttributes`:
+  merge-resolved literals reappear in owned views. Add a `Recreated_NNNN` entry to
+  `Resources/Locales/dnSpy.Resources.en.xml`, use `{DynamicResource Loc_<key>}` for normal
+  controls and `Tag="<key>"` (or `Tag="<headerKey>|<tooltipKey>"`) for popup ContextMenu
+  items localised by `LocalizeContextMenuItems`; command data that used `Tag` (hex paste
+  specials) moves to `CommandParameter`.
+
 * The XML files in `src/DnSpy.App/Resources/Locales/` need `WithCulture="false"` on the
   `EmbeddedResource` item alongside `LogicalName="Locales/%(Filename)%(Extension)"`. Without it,
   MSBuild applies satellite-resource naming to files such as `dnSpy.Resources.de.xml`, and
@@ -1013,6 +1061,18 @@ instead.
   `Header`/tooltip from `CultureService.GetString` in a loaded/culture-change helper. In
   `CodeDocumentView`, `Tag` carries localization keys and the stub-kind value lives in
   `CommandParameter`.
+
+### 45. ClrMD default DAC locator hangs on traced debuggee (12/23/2026 04:10 AM)
+* `ClrInfo.CreateRuntime()` with ClrMD's default DAC locator can block indefinitely on Linux when
+  the target process is already traced by netcoredbg (observed in the live Go To Disassembly
+  test: `ResolveInstructionPointerAsync` never returned and the App test suite stalled with a
+  live netcoredbg child). Always pass the runtime directory's explicit
+  `libmscordaccore.so` (`FindMatchingDacPath(info)` -> `info.CreateRuntime(dacPath,
+  ignoreMismatch: true)`); that returns immediately. `ClrMdMemoryService` does this.
+* `scripts/run-app-tests.sh` streams `[shard N]` prefixed output live, balances classes by a
+  heuristic weight, launches each shard in its own process group with `-longRunning`, and kills a
+  shard after `DNSPY_APP_TEST_SHARD_TIMEOUT` seconds (default 900) so a hung live-debugger test
+  cannot stall the whole run silently.
 
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change

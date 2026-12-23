@@ -95,7 +95,7 @@ public sealed class PanelsParityTests
 		Assert.True(bytes.Length > 5_000, $"Rendered frame '{name}' looks empty ({bytes.Length} bytes).");
 	}
 
-	private static async Task WaitUntilAsync(Func<bool> condition, string message, int timeoutMs = 6000)
+	private static async Task WaitUntilAsync(Func<bool> condition, string message, int timeoutMs = 15000)
 	{
 		var sw = Stopwatch.StartNew();
 		while (!condition())

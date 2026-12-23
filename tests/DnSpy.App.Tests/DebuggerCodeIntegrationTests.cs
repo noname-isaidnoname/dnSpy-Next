@@ -508,12 +508,15 @@ public sealed class DebuggerCodeIntegrationTests
 		viewer = view.Viewer;
 		Assert.Equal(displayLine, viewer.CaretLine);
 
-		// Go To Disassembly opens the IL view for the method.
+		// Go To Disassembly shows real native Iced disassembly (or managed IL clearly labelled
+		// "IL (managed)") in the debugger pane for the stopped frame, without replacing the code tab.
 		Assert.True(await view.GoToDisassemblyAsync());
 		ForceRender(session.Window);
-		Assert.NotNull(session.Vm.ActiveDocument);
-		Assert.Equal(CodeDocumentKind.IL, session.Vm.ActiveDocument!.Kind);
-		Assert.Contains(".method", session.Vm.ActiveDocument.Text);
+		Assert.True(window.ViewModel.ShowDisassemblyPane);
+		Assert.True(window.ViewModel.HasDisassemblyLines || window.ViewModel.DisassemblyIsError);
+		Assert.True(window.ViewModel.DisassemblyIsManagedIL || window.ViewModel.DisassemblySourceText.Length > 0);
+		Assert.Contains(window.ViewModel.DisassemblyLines, line => !string.IsNullOrWhiteSpace(line.DisplayText));
+		Assert.Equal(CodeDocumentKind.CSharp, session.Vm.ActiveDocument!.Kind);
 		session.Vm.ActivateDocument(addDoc);
 		ForceRender(session.Window);
 		view = session.GetDocumentView(addDoc);

@@ -108,6 +108,20 @@ public sealed class DebuggerFollowupTests
 			ThawedThreads.Add(threadId);
 			return Task.FromResult(DebugThreadFreezeResult.Ok());
 		}
+		public Task<DebugDisassemblyResult> DisassembleAsync(ulong address, int instructionCount = 32, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugDisassemblyResult(false, Array.Empty<DebugDisassemblyInstruction>(), "unsupported", true));
+		public Task<DebugInstructionPointerResult> ResolveInstructionPointerAsync(int threadId, int frameIndex, DebugStackFrameInfo frame, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugInstructionPointerResult(false, 0, null, "unsupported"));
+		public Task<DebugModuleRangesResult> GetModuleRangesAsync(CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugModuleRangesResult(false, Array.Empty<DebugModuleRangeInfo>(), "unsupported"));
+		public Task<DebugGotoTargetsResult> GotoTargetsAsync(string filePath, int line, int? column = null, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugGotoTargetsResult(false, Array.Empty<DebugGotoTargetInfo>(), "unsupported", true));
+		public Task<DebugSetNextStatementResult> SetNextStatementAsync(int threadId, string filePath, int line, int? column = null, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugSetNextStatementResult(false, null, "unsupported", true));
+		public Task<DebugEngineOperationResult> UnwindToFrameAsync(int threadId, int frameId, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugEngineOperationResult(false, true, "unsupported"));
+		public Task<DebugEngineOperationResult> ApplyEditAndContinueAsync(IReadOnlyList<DebugManagedEdit> edits, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new DebugEngineOperationResult(false, true, "unsupported"));
 		public Task TerminateAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 		public void Dispose() { }
 	}

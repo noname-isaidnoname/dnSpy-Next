@@ -118,13 +118,18 @@ public sealed class ClrMdMemoryService : IDisposable
 			}
 			else
 			{
+				// Pass the runtime directory's DAC explicitly. ClrMD's default DAC locator can
+				// block indefinitely on Linux when the target is already traced by netcoredbg;
+				// the matching libmscordaccore.so next to libcoreclr.so loads immediately.
+				string? dacPath = FindMatchingDacPath(info);
 				try
 				{
-					_runtime = info.CreateRuntime();
+					_runtime = dacPath is not null
+						? info.CreateRuntime(dacPath, ignoreMismatch: true)
+						: info.CreateRuntime();
 				}
 				catch (Exception first)
 				{
-					string? dacPath = FindMatchingDacPath(info);
 					if (dacPath is null)
 					{
 						_runtimeError = first.Message;

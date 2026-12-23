@@ -945,12 +945,16 @@ public sealed class ViewerParityP0Tests
 		Assert.True(code.ContextMenu.Items.Count >= 25);
 
 		// Number literal hover tooltip (hex/binary/decimal conversions).
-		var numPos = FindPosition(doc.Text, "0x06000021", 2, 0);
+		var tokenMatch = System.Text.RegularExpressions.Regex.Match(doc.Text, "0x06[0-9A-Fa-f]{6}");
+		Assert.True(tokenMatch.Success, "Expected a MethodDef token comment in decompiled output.");
+		var tokenLiteral = tokenMatch.Value;
+		var tokenValue = Convert.ToInt32(tokenLiteral, 16);
+		var numPos = FindPosition(doc.Text, tokenLiteral, 2, 0);
 		var numTip = documentView.GetTooltipForPosition(numPos.Line, numPos.Column);
 		Assert.NotNull(numTip);
 		Assert.Contains("number literal", numTip);
-		Assert.Contains("decimal 100663329", numTip);
-		Assert.Contains("hex 0x6000021", numTip);
+		Assert.Contains($"decimal {tokenValue}", numTip);
+		Assert.Contains($"hex 0x{tokenValue:X}", numTip);
 		Assert.Contains("binary 0b", numTip);
 
 		// Right-click on the Classify method name records the context position and resolves it.

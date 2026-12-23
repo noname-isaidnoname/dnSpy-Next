@@ -267,7 +267,7 @@
                     <MenuItem Header="{DynamicResource Loc_Recreated_0126}" Command="{Binding ViewCSharpCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0127}" Command="{Binding ViewILCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0128}" Command="{Binding ViewVisualBasicCommand}" />
-                    <MenuItem Header="IL with C#" Command="{Binding ViewMixedCommand}" />
+                    <MenuItem Tag="Recreated_0886" Command="{Binding ViewMixedCommand}" />
                     <Separator />
                     <MenuItem x:Name="UiLanguageMenu" Header="{DynamicResource Loc_Recreated_0129}" SubmenuOpened="UiLanguageMenu_SubmenuOpened" />
                 </MenuItem>
@@ -279,7 +279,7 @@
                           IsChecked="{Binding IsOutputTabVisible, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0132}" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0133}" InputGesture="Ctrl+Alt+N" ToggleType="CheckBox"
                           IsChecked="{Binding IsScriptingTabVisible, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0134}" />
-                <MenuItem Header="_Visual Basic Interactive" InputGesture="Ctrl+Alt+I" Command="{Binding ShowVisualBasicReplCommand}" />
+                <MenuItem Tag="Recreated_0887" InputGesture="Ctrl+Alt+I" Command="{Binding ShowVisualBasicReplCommand}" />
                 <Separator />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0066}" Command="{Binding ShowBookmarksDockCommand}"
                           ToolTip.Tip="{DynamicResource Loc_Recreated_0067}" />
@@ -340,12 +340,12 @@
                 <MenuItem Header="{DynamicResource Loc_Recreated_0073}" Command="{Binding AddClassMembersCSharpCommand}" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0074}" Command="{Binding AddClassCSharpCommand}" />
                 <Separator />
-                <MenuItem Header="Convert NetModule to _Assembly" Command="{Binding ConvertNetModuleToAssemblyCommand}" />
-                <MenuItem Header="Convert Assembly to Net_Module" Command="{Binding ConvertAssemblyToNetModuleCommand}" />
-                <MenuItem Header="_Merge with Assembly…" Command="{Binding MergeWithAssemblyCommand}" />
-                <MenuItem Header="Add _New NetModule to Assembly…" Command="{Binding AddNewNetModuleToAssemblyCommand}" />
-                <MenuItem Header="Add _Existing NetModule to Assembly…" Command="{Binding AddExistingNetModuleToAssemblyCommand}" />
-                <MenuItem Header="_Remove NetModule from Assembly" Command="{Binding RemoveNetModuleFromAssemblyCommand}" />
+                <MenuItem Tag="Recreated_0888" Command="{Binding ConvertNetModuleToAssemblyCommand}" />
+                <MenuItem Tag="Recreated_0889" Command="{Binding ConvertAssemblyToNetModuleCommand}" />
+                <MenuItem Tag="Recreated_0890" Command="{Binding MergeWithAssemblyCommand}" />
+                <MenuItem Tag="Recreated_0891" Command="{Binding AddNewNetModuleToAssemblyCommand}" />
+                <MenuItem Tag="Recreated_0892" Command="{Binding AddExistingNetModuleToAssemblyCommand}" />
+                <MenuItem Tag="Recreated_0893" Command="{Binding RemoveNetModuleFromAssemblyCommand}" />
                 <Separator />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0150}">
                     <MenuItem Header="{DynamicResource Loc_Recreated_0077}" InputGesture="Ctrl+Z" Command="{Binding UndoMetadataEditCommand}" />
@@ -373,7 +373,7 @@
                     <MenuItem Header="{DynamicResource Loc_Recreated_0098}" Command="{Binding DeleteEventCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0099}" Command="{Binding DuplicateEventCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0106}" Command="{Binding EditAssemblyCommand}" />
-                    <MenuItem Header="Edit Assembly Attributes (C#)…" Command="{Binding EditAssemblyAttributesCodeCommand}" />
+                    <MenuItem Tag="Recreated_0894" Command="{Binding EditAssemblyAttributesCodeCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0107}" Command="{Binding EditModuleCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0100}" Command="{Binding CreateEmbeddedResourceCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0101}" Command="{Binding CreateFileResourceCommand}" />
@@ -526,7 +526,7 @@
                         <ComboBoxItem Content="{DynamicResource Loc_Recreated_0126}" />
                         <ComboBoxItem Content="{DynamicResource Loc_Recreated_0127}" />
                         <ComboBoxItem Content="{DynamicResource Loc_Recreated_0128}" />
-                        <ComboBoxItem Content="IL with C#" />
+                        <ComboBoxItem Content="{DynamicResource Loc_Recreated_0886}" />
                     </ComboBox>
                     <Border Classes="toolbar-separator" />
                     <Button Classes="toolbar" Command="{Binding AnalyzeSelectedCommand}" ToolTip.Tip="{DynamicResource Loc_Recreated_0219}">
@@ -749,7 +749,7 @@
                                             Command="{Binding SelectDockTabCommand}" CommandParameter="StringSearcher">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Image Source="avares://dnSpy/Assets/Icons/Search.16.16.png" Width="14" Height="14" />
-                                            <TextBlock Text="String References" FontSize="12" />
+                                            <TextBlock Text="{DynamicResource Loc_Recreated_0895}" FontSize="12" />
                                         </StackPanel>
                                     </Button>
                                     <Button Classes="dock-tab" IsVisible="{Binding IsOutputTabVisible}" Classes.active="{Binding IsOutputTabActive}"

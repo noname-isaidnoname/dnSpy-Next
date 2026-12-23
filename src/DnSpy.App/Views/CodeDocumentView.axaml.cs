@@ -555,7 +555,7 @@ public partial class CodeDocumentView : UserControl
     {
         if (_vm is not { IsHex: true })
             return;
-        var format = (sender as MenuItem)?.Tag as string switch
+        var format = ((sender as MenuItem)?.CommandParameter as string ?? (sender as MenuItem)?.Tag as string) switch
         {
             "Utf8" => HexPasteFormat.Utf8,
             "Unicode" => HexPasteFormat.Unicode,

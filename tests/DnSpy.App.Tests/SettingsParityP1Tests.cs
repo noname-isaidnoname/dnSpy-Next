@@ -366,7 +366,7 @@ public sealed class SettingsParityP1Tests
 				.Where(f => f.FieldType == typeof(string))
 				.Select(f => (string)f.GetValue(null)!)
 				.ToArray();
-			Assert.Equal(40, keys.Length);
+			Assert.Equal(49, keys.Length);
 			foreach (var key in keys)
 				Assert.NotNull(typeof(AppSettings).GetProperty(key));
 			Assert.False(reloaded.DebuggerUseHexadecimal);

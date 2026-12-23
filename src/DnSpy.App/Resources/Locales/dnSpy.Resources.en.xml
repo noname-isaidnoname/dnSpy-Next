@@ -4495,4 +4495,346 @@ Filter can be changed in Assembly Explorer options.</value>
   <data name="Recreated_0885">
     <value>No symbol is available to analyze.</value>
   </data>
+  <data name="Recreated_0886">
+    <value>IL with C#</value>
+  </data>
+  <data name="Recreated_0887">
+    <value>_Visual Basic Interactive</value>
+  </data>
+  <data name="Recreated_0888">
+    <value>Convert NetModule to _Assembly</value>
+  </data>
+  <data name="Recreated_0889">
+    <value>Convert Assembly to Net_Module</value>
+  </data>
+  <data name="Recreated_0890">
+    <value>_Merge with Assembly…</value>
+  </data>
+  <data name="Recreated_0891">
+    <value>Add _New NetModule to Assembly…</value>
+  </data>
+  <data name="Recreated_0892">
+    <value>Add _Existing NetModule to Assembly…</value>
+  </data>
+  <data name="Recreated_0893">
+    <value>_Remove NetModule from Assembly</value>
+  </data>
+  <data name="Recreated_0894">
+    <value>Edit Assembly Attributes (C#)…</value>
+  </data>
+  <data name="Recreated_0895">
+    <value>String References</value>
+  </data>
+  <data name="Recreated_0896">
+    <value>Mouse wheel zoom (Ctrl+mouse wheel)</value>
+  </data>
+  <data name="Recreated_0897">
+    <value>Show zoom control</value>
+  </data>
+  <data name="Recreated_0898">
+    <value>Show line separators</value>
+  </data>
+  <data name="Recreated_0899">
+    <value>Use virtual space</value>
+  </data>
+  <data name="Recreated_0900">
+    <value>Horizontal scroll bar</value>
+  </data>
+  <data name="Recreated_0901">
+    <value>Auto</value>
+  </data>
+  <data name="Recreated_0902">
+    <value>Visible</value>
+  </data>
+  <data name="Recreated_0903">
+    <value>Hidden</value>
+  </data>
+  <data name="Recreated_0904">
+    <value>Disabled</value>
+  </data>
+  <data name="Recreated_0905">
+    <value>Vertical scroll bar</value>
+  </data>
+  <data name="Recreated_0906">
+    <value>AvaloniaEdit does not expose a selection-margin toggle or ClearType setting; those options are not offered for the code editor.</value>
+  </data>
+  <data name="Recreated_0907">
+    <value>Block structure lines</value>
+  </data>
+  <data name="Recreated_0908">
+    <value>Solid</value>
+  </data>
+  <data name="Recreated_0909">
+    <value>Dashed 1</value>
+  </data>
+  <data name="Recreated_0910">
+    <value>Dashed 2</value>
+  </data>
+  <data name="Recreated_0911">
+    <value>Dashed 3</value>
+  </data>
+  <data name="Recreated_0912">
+    <value>Dashed 4</value>
+  </data>
+  <data name="Recreated_0913">
+    <value>Show selection margin</value>
+  </data>
+  <data name="Recreated_0914">
+    <value>Show glyph margin</value>
+  </data>
+  <data name="Recreated_0915">
+    <value>Minimum line spacing (remove extra vertical pixels)</value>
+  </data>
+  <data name="Recreated_0916">
+    <value>Show word wrap visual glyphs</value>
+  </data>
+  <data name="Recreated_0917">
+    <value>Display URLs as hyperlinks (Ctrl+click to open)</value>
+  </data>
+  <data name="Recreated_0918">
+    <value>ClearType and virtual space are Windows/WPF-specific and are not applicable on Linux/Avalonia; virtual space is available for the editable code editor.</value>
+  </data>
+  <data name="Recreated_0919">
+    <value>Show virtual space</value>
+  </data>
+  <data name="Recreated_0920">
+    <value>Not supported by netcoredbg adapter (debugger panes are plain text).</value>
+  </data>
+  <data name="Recreated_0921">
+    <value>Not supported by netcoredbg adapter.</value>
+  </data>
+  <data name="Recreated_0922">
+    <value>Property evaluation, function calls and string conversion are not supported by netcoredbg adapter.</value>
+  </data>
+  <data name="Recreated_0923">
+    <value>Client-side step loop: steps out of property/operator methods.</value>
+  </data>
+  <data name="Recreated_0924">
+    <value>DAP console output capture: when off, program stdout/stderr is not shown or mirrored.</value>
+  </data>
+  <data name="Recreated_0925">
+    <value>Client-side step loop.</value>
+  </data>
+  <data name="Recreated_0926">
+    <value>Client-side stop filter (works when Break on all exceptions is off).</value>
+  </data>
+  <data name="Recreated_0927">
+    <value>Not supported by netcoredbg adapter (no obsolete metadata in DAP variables).</value>
+  </data>
+  <data name="Recreated_0928">
+    <value>netcoredbg DAP does not provide return values (shown if a future adapter supplies them).</value>
+  </data>
+  <data name="Recreated_0929">
+    <value>Debugger output logger categories</value>
+  </data>
+  <data name="Recreated_0930">
+    <value>Persisted category toggles for the Debugger window Output panel; enabled categories are also mirrored to the main Output window when 'Log debug session output' is checked.</value>
+  </data>
+  <data name="Recreated_0931">
+    <value>Program stdout</value>
+  </data>
+  <data name="Recreated_0932">
+    <value>Program stderr</value>
+  </data>
+  <data name="Recreated_0933">
+    <value>Debugger messages</value>
+  </data>
+  <data name="Recreated_0934">
+    <value>Module events</value>
+  </data>
+  <data name="Recreated_0935">
+    <value>Thread events</value>
+  </data>
+  <data name="Recreated_0936">
+    <value>Process events</value>
+  </data>
+  <data name="Recreated_0937">
+    <value>Exception events</value>
+  </data>
+  <data name="Recreated_0938">
+    <value>Call Stack window display</value>
+  </data>
+  <data name="Recreated_0939">
+    <value>Module names</value>
+  </data>
+  <data name="Recreated_0940">
+    <value>Parameter types</value>
+  </data>
+  <data name="Recreated_0941">
+    <value>Parameter names</value>
+  </data>
+  <data name="Recreated_0942">
+    <value>Parameter values</value>
+  </data>
+  <data name="Recreated_0943">
+    <value>Declaring type</value>
+  </data>
+  <data name="Recreated_0944">
+    <value>Return type</value>
+  </data>
+  <data name="Recreated_0945">
+    <value>Metadata tokens</value>
+  </data>
+  <data name="Recreated_0946">
+    <value>Intrinsic keywords</value>
+  </data>
+  <data name="Recreated_0947">
+    <value>MCP Server</value>
+  </data>
+  <data name="Recreated_0948">
+    <value>In-app Model Context Protocol server on loopback. Serves tools and BepInEx resources over Streamable HTTP (POST/GET /) and legacy SSE (GET /sse, POST /message?sessionId=).</value>
+  </data>
+  <data name="Recreated_0949">
+    <value>Enable in-app MCP HTTP server</value>
+  </data>
+  <data name="Recreated_0950">
+    <value>Host</value>
+  </data>
+  <data name="Recreated_0951">
+    <value>Port</value>
+  </data>
+  <data name="Recreated_0952">
+    <value>The server always binds to loopback (127.0.0.1 / ::1). If the configured port is busy the next free port in the range is used. Start/stop happens live when you press OK; /health returns status JSON.</value>
+  </data>
+  <data name="Recreated_0953">
+    <value>Live log</value>
+  </data>
+  <data name="Recreated_0954">
+    <value>Reload Extensions</value>
+  </data>
+  <data name="Recreated_0955">
+    <value>Open Extension Folder</value>
+  </data>
+  <data name="Recreated_0956">
+    <value>Copy Log</value>
+  </data>
+  <data name="Recreated_0957">
+    <value>Failed extensions</value>
+  </data>
+  <data name="Recreated_0958">
+    <value>Language:</value>
+  </data>
+  <data name="Recreated_0959">
+    <value>Switch REPL language (C# / VB)</value>
+  </data>
+  <data name="Recreated_0960">
+    <value>Cancel running script</value>
+  </data>
+  <data name="Recreated_0961">
+    <value>Save XAML…</value>
+  </data>
+  <data name="Recreated_0962">
+    <value>Run To Cursor</value>
+  </data>
+  <data name="Recreated_0963">
+    <value>Set a temporary breakpoint at the current line, continue, and remove it when execution stops (Ctrl+F10)</value>
+  </data>
+  <data name="Recreated_0964">
+    <value>Show in Hex Editor</value>
+  </data>
+  <data name="Recreated_0965">
+    <value>Merge with Assembly…</value>
+  </data>
+  <data name="Recreated_0966">
+    <value>Convert NetModule to Assembly</value>
+  </data>
+  <data name="Recreated_0967">
+    <value>Convert Assembly to NetModule</value>
+  </data>
+  <data name="Recreated_0968">
+    <value>Go to Address…</value>
+  </data>
+  <data name="Recreated_0969">
+    <value>Go to Metadata Token…</value>
+  </data>
+  <data name="Recreated_0970">
+    <value>Go to Metadata Table Row…</value>
+  </data>
+  <data name="Recreated_0971">
+    <value>Undo</value>
+  </data>
+  <data name="Recreated_0972">
+    <value>Redo</value>
+  </data>
+  <data name="Recreated_0973">
+    <value>Insert Mode</value>
+  </data>
+  <data name="Recreated_0974">
+    <value>Fill Selection…</value>
+  </data>
+  <data name="Recreated_0975">
+    <value>Sort Metadata Table</value>
+  </data>
+  <data name="Recreated_0976">
+    <value>Hex Bytes</value>
+  </data>
+  <data name="Recreated_0977">
+    <value>ASCII</value>
+  </data>
+  <data name="Recreated_0978">
+    <value>C-style Bytes</value>
+  </data>
+  <data name="Recreated_0979">
+    <value>C# byte array</value>
+  </data>
+  <data name="Recreated_0980">
+    <value>VB byte array</value>
+  </data>
+  <data name="Recreated_0981">
+    <value>RVA</value>
+  </data>
+  <data name="Recreated_0982">
+    <value>File Offset</value>
+  </data>
+  <data name="Recreated_0983">
+    <value>Value</value>
+  </data>
+  <data name="Recreated_0984">
+    <value>UTF-8 String</value>
+  </data>
+  <data name="Recreated_0985">
+    <value>Unicode String</value>
+  </data>
+  <data name="Recreated_0986">
+    <value>Paste</value>
+  </data>
+  <data name="Recreated_0987">
+    <value>UTF-8</value>
+  </data>
+  <data name="Recreated_0988">
+    <value>Unicode</value>
+  </data>
+  <data name="Recreated_0989">
+    <value>C# array</value>
+  </data>
+  <data name="Recreated_0990">
+    <value>VB array</value>
+  </data>
+  <data name="Recreated_0991">
+    <value>UTF-8 with length</value>
+  </data>
+  <data name="Recreated_0992">
+    <value>Unicode with length</value>
+  </data>
+  <data name="Recreated_0993">
+    <value>Metadata Blob</value>
+  </data>
+  <data name="Recreated_0994">
+    <value>Save Hex</value>
+  </data>
+  <data name="Recreated_0995">
+    <value>ASCII or hex bytes (e.g. 48 65 or 0x4865)</value>
+  </data>
+  <data name="Recreated_0996">
+    <value>Clear search</value>
+  </data>
+  <data name="Recreated_0997">
+    <value>Bytes/row</value>
+  </data>
+  <data name="Recreated_0998">
+    <value>lowercase</value>
+  </data>
+  <data name="Recreated_0999">
+    <value>Group</value>
+  </data>
 </root>
