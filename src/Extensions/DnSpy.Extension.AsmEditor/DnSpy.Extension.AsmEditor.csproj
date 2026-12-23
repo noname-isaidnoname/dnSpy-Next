@@ -3,22 +3,36 @@
     <AssemblyName>DnSpy.Extension.AsmEditor</AssemblyName>
     <RootNamespace>DnSpy.Extension.AsmEditor</RootNamespace>
     <Description>Assembly editor tooling: metadata rename, Save As and editable whole-module IL round-tripping via Microsoft ILAsm.</Description>
+    <!-- Keep target RID flowing through project references so cross-publishing picks win vs linux native tools. -->
+    <IsRidAgnostic>false</IsRidAgnostic>
+    <!-- Pick the ILAsm native package matching the target RID (or the build host when no RID is given). -->
+    <DnSpyILAsmRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</DnSpyILAsmRid>
+    <DnSpyILAsmRid Condition="'$(DnSpyILAsmRid)' == '' and '$(OS)' == 'Windows_NT'">win-x64</DnSpyILAsmRid>
+    <DnSpyILAsmRid Condition="'$(DnSpyILAsmRid)' == ''">linux-x64</DnSpyILAsmRid>
+    <DnSpyILAsmRid Condition="'$(DnSpyILAsmRid)' != 'linux-x64' and '$(DnSpyILAsmRid)' != 'linux-arm64' and '$(DnSpyILAsmRid)' != 'win-x64' and '$(DnSpyILAsmRid)' != 'win-arm64'">linux-x64</DnSpyILAsmRid>
+    <DnSpyILAsmPackageId Condition="$(DnSpyILAsmRid.StartsWith('win'))">runtime.win-$(DnSpyILAsmRid.Substring(4)).Microsoft.NETCore.ILAsm</DnSpyILAsmPackageId>
+    <DnSpyILAsmPackageId Condition="!$(DnSpyILAsmRid.StartsWith('win'))">runtime.linux-$(DnSpyILAsmRid.Substring(6)).Microsoft.NETCore.ILAsm</DnSpyILAsmPackageId>
+    <DnSpyILAsmPackageFolder Condition="$(DnSpyILAsmRid.StartsWith('win'))">runtime.win-$(DnSpyILAsmRid.Substring(4)).microsoft.netcore.ilasm</DnSpyILAsmPackageFolder>
+    <DnSpyILAsmPackageFolder Condition="!$(DnSpyILAsmRid.StartsWith('win'))">runtime.linux-$(DnSpyILAsmRid.Substring(6)).microsoft.netcore.ilasm</DnSpyILAsmPackageFolder>
+    <DnSpyILAsmFileName Condition="$(DnSpyILAsmRid.StartsWith('win'))">ilasm.exe</DnSpyILAsmFileName>
+    <DnSpyILAsmFileName Condition="!$(DnSpyILAsmRid.StartsWith('win'))">ilasm</DnSpyILAsmFileName>
+    <DnSpyILAsmPackagePath>$(NuGetPackageRoot)$(DnSpyILAsmPackageFolder)/11.0.1/runtimes/$(DnSpyILAsmRid)/native/$(DnSpyILAsmFileName)</DnSpyILAsmPackagePath>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="runtime.linux-x64.Microsoft.NETCore.ILAsm" />
+    <PackageReference Include="$(DnSpyILAsmPackageId)" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.Workspaces" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="$(NuGetPackageRoot)runtime.linux-x64.microsoft.netcore.ilasm/11.0.1/runtimes/linux-x64/native/ilasm"
-          Link="ilasm"
-          Condition="Exists('$(NuGetPackageRoot)runtime.linux-x64.microsoft.netcore.ilasm/11.0.1/runtimes/linux-x64/native/ilasm')">
+    <None Include="$(DnSpyILAsmPackagePath)"
+          Link="$(DnSpyILAsmFileName)"
+          Condition="Exists('$(DnSpyILAsmPackagePath)')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>

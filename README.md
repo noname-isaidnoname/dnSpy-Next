@@ -1,6 +1,6 @@
 # dnSpy Next
 
-A native Linux rebuild of [dnSpy](https://github.com/dnSpy/dnSpy) / [dnSpyEx](https://github.com/dnSpyEx/dnSpy) on **.NET 11** and **Avalonia 12**. Open, browse, decompile, search, analyze, edit, and debug .NET assemblies from a single desktop app — with no Wine or Windows-only dependencies.
+A native cross-platform rebuild of [dnSpy](https://github.com/dnSpy/dnSpy) / [dnSpyEx](https://github.com/dnSpyEx/dnSpy) on **.NET 11** and **Avalonia 12** for Linux and Windows. Open, browse, decompile, search, analyze, edit, and debug .NET assemblies from a single desktop app.
 
 ![dnSpy Next main window with a decompiled class](docs/screenshots/02-csharp-decompile.png)
 
@@ -54,23 +54,33 @@ Generate fresh screenshots from the real UI under Xvfb with `./scripts/render-sc
 
 ## Building and running
 
-Requirements: Linux x64, [.NET 11 SDK](https://dotnet.microsoft.com/) (project targets `net11.0`; packages are restored from NuGet).
+Requirements: Linux x64 or Windows x64, [.NET 11 SDK](https://dotnet.microsoft.com/) (project targets `net11.0`; packages are restored from NuGet). Building on Linux additionally needs bash; headless UI tests use Xvfb.
 
 ```bash
-# Build, run all test suites, and publish to artifacts/dnspy/
+# Build, run all test suites, and publish to artifacts/dnspy/ for the host platform
 ./build.sh
 
 # Faster local Debug build without tests or publish
 ./build.sh -c Debug --no-tests --no-publish
 
+# Cross-publish a self-contained Windows x64 build from Linux (or from Windows bash)
+./build.sh --runtime win-x64 --self-contained --no-tests
+
 # Run directly from source
 dotnet run --project src/DnSpy.App -- samples/DnSpy.SampleLibrary/bin/Debug/net11.0/DnSpy.SampleLibrary.dll
 
-# Or use the published binary
+# Or use the published binary (dnSpy.exe / dnspy-cli.exe on Windows)
 ./artifacts/dnspy/dnSpy
 ```
 
-`./build.sh` publishes the desktop app, the `dnspy-cli` CLI, the vendored `tools/netcoredbg` debug adapter, and the native `ilasm` binary to `artifacts/dnspy/`.
+`./build.sh` publishes the desktop app, the `dnspy-cli` CLI, the platform-matching vendored
+`tools/netcoredbg` debug adapter, and the platform-matching native `ilasm` (`ilasm` on Linux,
+`ilasm.exe` on Windows from `runtime.<rid>.Microsoft.NETCore.ILAsm`) to `artifacts/dnspy/`. On
+Linux the publish also includes a Linux apphost; use `--runtime win-x64` to emit `dnSpy.exe` and
+`dnspy-cli.exe`. Framework-dependent Windows output needs the .NET 11 runtime installed; pass
+`--self-contained` to bundle it; cross-publishing a different OS (for example `win-x64` on
+Linux) enables self-contained output automatically. The Windows publish vendors the upstream `netcoredbg.exe`
+(`tools/netcoredbg-win64/`) alongside `dbgshim.dll` and its managed dependencies.
 
 ### Command-line options (desktop app)
 
@@ -141,6 +151,8 @@ Editing works on real framework assemblies too: references are resolved from the
 Press **F5** to open the interactive **Debugger** window. Set breakpoints by source file and line (start with the sample console app and break at `Program.cs:13`), launch a `.dll`/apphost with optional arguments and stop-at-entry, then use Continue, Pause, Step Over/Into/Out, Stop, and inspect Threads, Call Stack, Locals, and the Evaluate/Watch box. Output from the debuggee appears in the window. The Debug & Diagnostics dock separately provides a process explorer, launched-session list, captured output, and diagnostics snapshot documents.
 
 > Linux note: netcoredbg on .NET 11 needs `libunwind-x86_64.so.8` preloaded; the extension sets `LD_PRELOAD` automatically. If the library is not installed on your distribution, install it (for example `libunwind8`).
+>
+> Windows note: the Windows publish uses the upstream `netcoredbg.exe` build (`tools/netcoredbg-win64/`), which supports launch/attach, breakpoints, stepping and inspection but not the Linux-build-only goto/Edit-and-Continue/thread-freeze patches; those commands remain capability-gated. Set `NETCOREDBG_PATH` to point at another compatible adapter build if needed.
 
 ### C# Interactive
 
@@ -148,7 +160,7 @@ Open the **C# Interactive** bottom dock, type C# statements or expressions, and 
 
 ### Settings and themes
 
-`File > Settings…` configures appearance (Dark / Light / Blue classic themes with live preview), editor font size and line numbers, default decompiler language, decompiler options (XML docs, debug symbols), and shows loaded extensions. Settings are stored in `~/.config/dnSpyNext` (or the profile passed with `--profile`).
+`File > Settings…` configures appearance (Dark / Light / Blue classic themes with live preview), editor font size and line numbers, default decompiler language, decompiler options (XML docs, debug symbols), and shows loaded extensions. Settings are stored in `~/.config/dnSpyNext` on Linux or `%APPDATA%\dnSpyNext` on Windows (or the profile passed with `--profile`).
 
 ### Resources and BAML
 

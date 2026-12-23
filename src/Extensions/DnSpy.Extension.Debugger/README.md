@@ -1,11 +1,12 @@
 # DnSpy.Extension.Debugger
 
 Native, cross-platform debugging and runtime diagnostics for dnSpy Next, replacing the WPF-only
-`dnSpy.Debugger` extension. It targets .NET 11 on Linux (with portable fallbacks) and implements
+`dnSpy.Debugger` extension. It targets .NET 11 on Linux and Windows (with portable fallbacks) and implements
 `IDebuggerExtension` plus `IFullDebuggerExtension` from `DnSpy.Extensions.Abstractions`.
 
 > **Scope note:** Interactive debugging uses Samsung netcoredbg over the Debug Adapter Protocol
-> (vendored Linux x64 build under `tools/netcoredbg/`, MIT licensed). It supports launch/attach
+> (vendored Linux x64 patched build in `tools/netcoredbg/` and Windows x64 upstream build in
+> `tools/netcoredbg-win64/`, MIT licensed). It supports launch/attach
 > (including arguments, working directory, environment variables and stop-at-entry), source
 > breakpoints with conditions/hit counts/tracepoints/enabled state, exception breakpoints,
 > stepping, threads, call stacks, scopes, variables, expression evaluation, variable assignment,
@@ -68,11 +69,12 @@ await dap.TerminateAsync();
 
 ### DAP debugger details
 
-- `DapDebuggerService.FindNetCoreDbgPath()` checks `NETCOREDBG_PATH`, then
-  `<AppContext.BaseDirectory>/tools/netcoredbg/netcoredbg` and walks up from both the assembly
-  directory and the current directory looking for `tools/netcoredbg/` (the Debugger project copies
-  `tools/netcoredbg/**` to its build/publish output). It ensures the executable bit is set and
-  returns `null` when no build is present.
+- `DapDebuggerService.FindNetCoreDbgPath()` checks `NETCOREDBG_PATH` (file or directory), then
+  `<AppContext.BaseDirectory>/tools/netcoredbg/netcoredbg` (`netcoredbg.exe` on Windows) and walks
+  up from both the assembly directory and the current directory looking for `tools/netcoredbg/`
+  (or `tools/netcoredbg-win64/` on Windows; the Debugger project copies the matching platform
+  build to `tools/netcoredbg/` in build/publish output). It ensures the executable bit is set on
+  Unix and returns `null` when no build is present.
 - `SetBreakpointsAsync` buffers breakpoints when no debuggee is running (so they can be set before
   `LaunchAsync`/`AttachAsync`) and reports plausible source lines as verified; when a session is
   live it sends `setBreakpoints` directly and returns the adapter's verified/line/id/message data.
@@ -209,8 +211,11 @@ These behaviors were verified empirically against the vendored netcoredbg 3.2.0-
 
 ## Limitations
 
-- The vendored netcoredbg binary is Linux x64 only; other platforms need `NETCOREDBG_PATH` pointing
-  at a compatible build.
+- The vendored Linux build in `tools/netcoredbg/` is patched with `dap-goto.patch`. The Windows
+  build in `tools/netcoredbg-win64/` is the unpatched upstream 3.2.0-1092 release, so Windows
+  advertises no `gotoTargets`/`goto`, Edit and Continue, `freezeThread`/`thawThread` or
+  `readMemory`/`disassemble`; those operations stay capability-gated and report unsupported.
+  Other platforms need `NETCOREDBG_PATH` pointing at a compatible build.
 - No edit-and-continue, function breakpoints or data breakpoints yet.
 - Netcoredbg's stopped events do not include `hitBreakpointIds`; the service derives matched hit
   breakpoints from the top stack frame (matching source path and line).

@@ -1,6 +1,6 @@
 # AGENTS.md — dnSpy Next
 
-Native Linux rebuild of dnSpy on .NET 11 and Avalonia 12. This file is the internal hand-off for
+Native cross-platform rebuild of dnSpy on .NET 11 and Avalonia 12 for Linux and Windows. This file is the internal hand-off for
 agents. Keep `README.md` user-facing (features, screenshots, install/use); put build internals,
 testing recipes, architecture notes and traps here.
 
@@ -24,7 +24,7 @@ license (keep attribution); do not copy Windows-only dependencies.
     `AsmEditor` (Microsoft ILAsm 11 wrapper, Roslyn C# compile/merge engine, rename/Save As),
     `Scripting` (stateful Roslyn C# Interactive), `BamlDecompiler` (ported BAML reader ->
     XAML writer), `Debugger` (process explorer/launch/diagnostics plus full DAP client backed by
-    vendored `tools/netcoredbg`), `Mcp` (stdio JSON-RPC MCP server), `Examples` (two SDK samples).
+    platform-matching vendored `tools/netcoredbg` / `tools/netcoredbg-win64`), `Mcp` (stdio JSON-RPC MCP server), `Examples` (two SDK samples).
 - `src/DnSpy.App/` — Avalonia desktop app: `ViewModels/`, `Views/`, `Controls/` (`CodeView` custom
   read-only renderer, `EditableCodeView` AvaloniaEdit wrapper), `Services/ThemeManager` +
   `ExtensionHost`, `Automation/AutomationRunner` (headless scripted UI automation), `Assets/Icons`.
@@ -35,14 +35,17 @@ license (keep attribution); do not copy Windows-only dependencies.
 - `samples/DnSpy.SampleLibrary` (rich C# sample), `samples/DnSpy.SampleConsole` (debuggee).
 - `automation/*.txt` scripts + `docs/screenshots/`; `scripts/smoke.sh`,
   `scripts/render-screenshots.sh`, `build.sh`.
-- `tools/netcoredbg/` vendored MIT netcoredbg 3.2.0-1092; NuGet package
-  `runtime.linux-x64.Microsoft.NETCore.ILAsm` supplies `ilasm`.
+- `tools/netcoredbg/` vendored Linux MIT netcoredbg 3.2.0-1092 and `tools/netcoredbg-win64/`
+  official Windows x64 netcoredbg 3.2.0-1092; NuGet packages
+  `runtime.linux-x64.Microsoft.NETCore.ILAsm` and `runtime.win-x64.Microsoft.NETCore.ILAsm`
+  (plus arm64 variants) supply `ilasm`/`ilasm.exe`.
 
 ## Commands
 
 ```bash
-./build.sh                                  # Release build, all test suites in parallel, publish artifacts/dnspy
+./build.sh                                  # Release build, all test suites in parallel, publish artifacts/dnspy for host RID
 ./build.sh -c Debug --no-publish            # faster local build + parallel test suites
+./build.sh --runtime win-x64 --self-contained --no-tests  # cross-publish self-contained Windows artifacts (dnSpy.exe, dnspy-cli.exe)
 dotnet test tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj
 dotnet test tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj
 dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj
@@ -75,8 +78,8 @@ Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net1
 - Whole-module IL editing flow: F6 opens editable IL from `DecompilerService.DecompileAssembly(IL)`;
   Ctrl+S runs `SaveAssemblyIlAsync`: AsmEditor `ILAssemblyService` invokes native Microsoft ILAsm,
   writes a `.bak` next to the assembly, atomically replaces the file and reloads the workspace.
-- DAP debugging: `DnSpy.Extension.Debugger.DapDebuggerService` spawns `tools/netcoredbg/netcoredbg
-  --interpreter=vscode`, speaks LSP-style `Content-Length` framed JSON DAP over stdio, and exposes
+- DAP debugging: `DnSpy.Extension.Debugger.DapDebuggerService` spawns
+  `tools/netcoredbg/netcoredbg` (`netcoredbg.exe` on Windows) `--interpreter=vscode`, speaks LSP-style `Content-Length` framed JSON DAP over stdio, and exposes
   launch/attach, breakpoints, stepping, threads, stack, scopes, variables, evaluate, set variable.
   `DebuggerWindow` (App) is the UI on top of `IDapDebuggerService`.
 - Extension discovery: `ExtensionHost.Discover()` loads known `DnSpy.Extension.*` assemblies,
@@ -206,12 +209,17 @@ instead.
 
 ### 5. IL editing and native ILAsm (12/19/2026 12:05 PM)
 * `runtime.linux-x64.Microsoft.NETCore.ILAsm` 11.0.1 contains the native `ilasm` at
-  `runtimes/linux-x64/native/ilasm`; NuGet does not copy it to the project output automatically.
-  `ILAssemblyService.FindILAsmPath()` searches env `ILASM_PATH`, app/assembly dirs, `ilasm`,
-  `tools/ilasm`, and the NuGet cache (honoring `NUGET_PACKAGES`), fixing the executable bit by
-  copying to temp if needed. `build.sh` also copies the binary next to the publish output.
-* On Linux ILAsm options must be passed with `-` (`-dll -quiet -output=<file> <source.il>`); using
-  `/dll` is interpreted as a source path by its Unix option parser. Netcoredbg uses `-` flags too.
+  `runtimes/linux-x64/native/ilasm`; `runtime.win-x64.Microsoft.NETCore.ILAsm` 11.0.1 contains
+  `ilasm.exe` at `runtimes/win-x64/native/ilasm.exe` (linux/win arm64 variants exist with the
+  same layout). NuGet does not copy the Linux binary to the project output automatically, so
+  the AsmEditor csproj adds a RID-matched `None` copy item and `build.sh` also copies the
+  matching binary (`ilasm` or `ilasm.exe`) next to the publish output.
+  `ILAssemblyService.FindILAsmPath()` searches env `ILASM_PATH`, app/assembly dirs,
+  `ilasm`/`ilasm.exe`, `tools/ilasm`, and the matching NuGet cache package (honoring
+  `NUGET_PACKAGES`), fixing the executable bit by copying to temp if needed on Unix.
+* ILAsm options use `-` on both platforms: `-dll -quiet -nologo -output=<file> <source.il>`
+  (verified with the Windows `ilasm.exe` under Wine). Using `/dll` is interpreted as a source
+  path by the Unix option parser. Netcoredbg uses `-` flags too.
 * ReflectionDisassembler whole-module IL round-trips through ILAsm cleanly (assembly refs, types,
   fields, methods, custom attributes). `ilasm` may print a warning about "undeclared extern assembly
   System.Runtime" when `.assembly extern` appears after `.assembly`; it still resolves and exits 0.
@@ -275,6 +283,15 @@ instead.
   stop) but ignores `hitCondition` and `logMessage` (it stops every hit). `DapDebuggerService`
   enforces hit counts (`N`, `>= N`, `% N`) and tracepoints (`{expr}` interpolation, log to Debugger
   output, auto-continue without raising `Stopped`) client-side.
+* `tools/netcoredbg-win64/` vendors the official upstream Windows x64 3.2.0-1092 release
+  (`netcoredbg.exe`, `dbgshim.dll`, `ManagedPart.dll`, `Microsoft.CodeAnalysis*.dll`, MIT
+  `LICENSE`); it lacks the local Linux `dap-goto.patch`, so goto/EnC/freeze/readMemory/disassemble
+  stay capability-gated as unsupported on Windows. The Debugger csproj copies the Linux or
+  Windows folder to `tools/netcoredbg/` based on target RID/OS, and
+  `DapDebuggerService.FindNetCoreDbgPath()` locates `netcoredbg`/`netcoredbg.exe` (also checking
+  `tools/netcoredbg-win64` on Windows and accepting a directory in `NETCOREDBG_PATH`). Under
+  Wine 11 the Windows app launches a self-contained win-x64 debuggee through the vendored
+  `netcoredbg.exe` and observes its clean exit.
 * `setExceptionBreakpoints`: netcoredbg supports filters `all` (caught + unhandled) and
   `user-unhandled` (unhandled), and `filterOptions` only when `filterId` is one of those filters
   and `condition` is the exact full exception type name; using an exception type as `filterId` or
@@ -623,7 +640,7 @@ instead.
   `ThreadName`, with comparison/arithmetic/string helpers; netcoredbg has no DAP filter field),
   and Log Message + Continue execution (checked = tracepoint logs and continues; unchecked = logs
   and stops). Validation is immediate; errors still stop like baseline.
-* Debug Program dialog has engine list (only `.NET` available on Linux; `.NET Framework`/Unity
+* Debug Program dialog has engine list (only `.NET` available on Linux and Windows; `.NET Framework`/Unity
   entries explain unavailability), Runtime Version (from `dotnet --list-runtimes`), Break at
   (mapped to `stopAtEntry`; netcoredbg has only one early-stop mode), executor fields
   (`UseHost`/`Host`/`HostArguments`/`Timeout` persisted in `DapLaunchRequest`), environment
@@ -1137,6 +1154,44 @@ instead.
   (only when that timer `IsEnabled`) and simulates the hide-timer tick, so model runs are
   deterministic and fast. Keep the real pointer events (`window.MouseMove`) for hover
   transitions; do not replace them with direct state mutation.
+
+### 47. Windows cross-publishing and platform tool/content selection (12/23/2026 07:00 AM)
+* `dotnet publish -r win-x64` does not flow `RuntimeIdentifier` to project references by
+  default (libraries are `IsRidAgnostic=true`), so project-reference content conditions see
+  an empty RID and select the Linux `ilasm`/`netcoredbg` while NuGet native assets select the
+  Windows ones. `DnSpy.Extension.AsmEditor`, `DnSpy.Extension.Debugger` and
+  `DnSpy.Extension.Mcp` set `<IsRidAgnostic>false</IsRidAgnostic>` so the target RID flows
+  through the project-reference graph; otherwise both Linux and Windows tools land in the
+  publish directory.
+* The tools/content copy conditions match `RuntimeIdentifier` starting with `win` (falling
+  back to `OS == Windows_NT` only when no RID is set); the AsmEditor package reference and
+  `None` copy item pick `runtime.linux-x64`/`runtime.win-x64` (and arm64) plus
+  `ilasm`/`ilasm.exe` and `runtimes/<rid>/native/...` accordingly. `build.sh` passes
+  `-r "$RUNTIME" --self-contained true|false` to both publishes and copies the matching
+  `tools/netcoredbg*` and `ilasm*` files.
+* Cross-platform app behavior: `SingleInstanceService` uses `NamedPipeServerStream` /
+  `NamedPipeClientStream` (with a `WaitNamedPipeW` existence probe so first launch is fast)
+  on Windows and Unix-domain sockets on Unix; `MainWindow` folder opening uses `xdg-open` only
+  on Linux and `UseShellExecute` elsewhere; CLI profile uses
+  `%APPDATA%\dnSpyNext\cli-profile` on Windows instead of `~/.config`.
+* Wine verification on this Linux disk: publish `-r win-x64 --self-contained true` and run
+  `WINEPREFIX=<tmp> WINEDEBUG=-all xvfb-run -a -s "-screen 0 1600x1000x24" wine dnSpy.exe
+  --automation Z:/tmp/.../script.txt --profile Z:/tmp/.../profile`. Windows .NET accepts
+  `Z:/...` paths and the app's C# edit, IL assemble/save, single-instance named pipe and
+  netcoredbg launch of a self-contained win-x64 debuggee work under Wine 11. `scripts/smoke.sh`
+  itself is Linux-specific (`/tmp/...`, `/usr/bin/dotnet`, Xvfb `dotnet` apphost); do not
+  assume its script paths work unchanged under Wine.
+
+### 48. Scripting console redirection and cancellation test (12/23/2026 07:45 AM)
+* `ScriptingSession.ExecuteCoreAsync` restores `Console.Out`/`Console.Error` unconditionally in its
+  finally blocks; guarding restoration with `ReferenceEquals(Console.Out, writer)` can skip it on
+  .NET 11, leaving `Console.Out` pointed at a stale collector. Automation logs then keep working
+  while stdout stops after the first `script` command, so `scripts/smoke.sh` cannot find
+  `RESULT: OK` in the piped UI output.
+* `McpCliReplParityTests.Scripting_CancelAndReset_PreservePriorState` runs a synchronous loop;
+  the script must call `Token.ThrowIfCancellationRequested()` inside the loop. Otherwise fast
+  warmed runs enter the synchronous loop on the caller thread before `CancelAsync` is reached
+  and hang the Extensions suite.
 
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change

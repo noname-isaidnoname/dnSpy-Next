@@ -127,22 +127,32 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 	// Path discovery
 	// ---------------------------------------------------------------------
 
+	private static string NetCoreDbgExecutableName => OperatingSystem.IsWindows() ? "netcoredbg.exe" : "netcoredbg";
+
 	public string? FindNetCoreDbgPath()
 	{
 		string? fromEnvironment = Environment.GetEnvironmentVariable("NETCOREDBG_PATH");
 		if (!string.IsNullOrWhiteSpace(fromEnvironment))
 		{
-			string? resolved = TryResolveExecutable(fromEnvironment);
+			string? resolved = TryResolveExecutable(fromEnvironment, NetCoreDbgExecutableName);
 			if (resolved is not null)
 				return resolved;
 		}
 
+		const string primaryFolder = "netcoredbg";
+		string? fallbackFolder = OperatingSystem.IsWindows() ? "netcoredbg-win64" : null;
 		foreach (var baseDirectory in EnumerateSearchRoots())
 		{
-			string? resolved = TryResolveExecutable(Path.Combine(baseDirectory, "tools", "netcoredbg", "netcoredbg"));
+			string? resolved = TryResolveExecutable(Path.Combine(baseDirectory, "tools", primaryFolder, NetCoreDbgExecutableName), NetCoreDbgExecutableName);
 			if (resolved is not null)
 				return resolved;
-			resolved = TryResolveExecutable(Path.Combine(baseDirectory, "tools", "netcoredbg"));
+			if (fallbackFolder is not null)
+			{
+				resolved = TryResolveExecutable(Path.Combine(baseDirectory, "tools", fallbackFolder, NetCoreDbgExecutableName), NetCoreDbgExecutableName);
+				if (resolved is not null)
+					return resolved;
+			}
+			resolved = TryResolveExecutable(Path.Combine(baseDirectory, "tools", primaryFolder), NetCoreDbgExecutableName);
 			if (resolved is not null)
 				return resolved;
 		}
@@ -152,7 +162,8 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 
 	private static IEnumerable<string> EnumerateSearchRoots()
 	{
-		var seen = new HashSet<string>(StringComparer.Ordinal);
+		var pathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+		var seen = new HashSet<string>(pathComparer);
 		var startingDirectories = new List<string>();
 		try
 		{
@@ -194,14 +205,14 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 				catch
 				{
 				}
-				if (string.IsNullOrEmpty(parent) || string.Equals(parent, directory, StringComparison.Ordinal))
+				if (string.IsNullOrEmpty(parent) || string.Equals(parent, directory, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
 					break;
 				directory = parent;
 			}
 		}
 	}
 
-	private static string? TryResolveExecutable(string? path)
+	private static string? TryResolveExecutable(string? path, string executableName)
 	{
 		if (string.IsNullOrWhiteSpace(path))
 			return null;
@@ -218,11 +229,18 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		try
 		{
 			if (Directory.Exists(fullPath))
-				fullPath = Path.Combine(fullPath, "netcoredbg");
+				fullPath = Path.Combine(fullPath, executableName);
 		}
 		catch
 		{
 			return null;
+		}
+
+		if (!File.Exists(fullPath) && OperatingSystem.IsWindows() && string.IsNullOrEmpty(Path.GetExtension(fullPath)))
+		{
+			var withExe = fullPath + ".exe";
+			if (File.Exists(withExe))
+				fullPath = withExe;
 		}
 
 		if (!File.Exists(fullPath))

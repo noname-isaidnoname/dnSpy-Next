@@ -85,7 +85,7 @@ public sealed class McpCliReplParityTests
         var declare = await session.ExecuteAsync("var keep = 41;", new ScriptExecutionOptions { LoadConfig = false });
         Assert.True(declare.Success, declare.Error);
         using var cts = new CancellationTokenSource(100);
-        var running = session.ExecuteAsync("while (true) { System.Threading.Thread.Sleep(10); }", new ScriptExecutionOptions { LoadConfig = false }, cts.Token);
+        var running = session.ExecuteAsync("while (true) { Token.ThrowIfCancellationRequested(); System.Threading.Thread.Sleep(10); }", new ScriptExecutionOptions { LoadConfig = false }, cts.Token);
         await Task.Delay(150);
         await session.CancelAsync();
         var cancelled = await running.WaitAsync(TimeSpan.FromSeconds(5));

@@ -41,6 +41,10 @@ then `make` (builds `netcoredbg` and `ncdbhook.dll`). A scratch-only empty
 `Directory.Packages.props` is needed to stop MSBuild from inheriting an unrelated central package
 management file in the scratch parent directory.
 
+The Windows x64 publish uses the official upstream release files in `tools/netcoredbg-win64/`
+(`netcoredbg.exe`, `dbgshim.dll`, `ManagedPart.dll`, `Microsoft.CodeAnalysis*.dll`); see the
+README there for the unpatched-adapter capability differences.
+
 Note: on .NET 11 targets the runtime's `libmscordaccore.so` needs the system
 `libunwind-x86_64.so.8` symbols in the global scope; `DapClient` preloads it into netcoredbg
 via `LD_PRELOAD` on Linux. See the extension README for details.

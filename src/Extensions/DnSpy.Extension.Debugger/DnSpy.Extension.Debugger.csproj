@@ -3,6 +3,9 @@
     <AssemblyName>DnSpy.Extension.Debugger</AssemblyName>
     <RootNamespace>DnSpy.Extension.Debugger</RootNamespace>
     <Description>Process explorer, process launch with console output capture, and .NET runtime diagnostics snapshots for dnSpy Next.</Description>
+    <!-- Keep target RID flowing through project references so cross-publishing picks win vs linux native tools. -->
+    <IsRidAgnostic>false</IsRidAgnostic>
+    <DnSpyTargetsWindows Condition="$(RuntimeIdentifier.StartsWith('win')) Or ('$(RuntimeIdentifier)' == '' And '$(OS)' == 'Windows_NT')">true</DnSpyTargetsWindows>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Diagnostics.NETCore.Client" />
@@ -14,7 +17,13 @@
     <ProjectReference Include="..\..\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(DnSpyTargetsWindows)' == 'true'">
+    <None Include="..\..\..\tools\netcoredbg-win64\**\*"
+          Link="tools\netcoredbg\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(DnSpyTargetsWindows)' != 'true'">
     <None Include="..\..\..\tools\netcoredbg\**\*"
           Link="tools\netcoredbg\%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest"

@@ -19,6 +19,9 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.VisualBasic" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.VisualBasic.Workspaces" Version="5.12.0" />
     <PackageVersion Include="runtime.linux-x64.Microsoft.NETCore.ILAsm" Version="11.0.1" />
+    <PackageVersion Include="runtime.linux-arm64.Microsoft.NETCore.ILAsm" Version="11.0.1" />
+    <PackageVersion Include="runtime.win-x64.Microsoft.NETCore.ILAsm" Version="11.0.1" />
+    <PackageVersion Include="runtime.win-arm64.Microsoft.NETCore.ILAsm" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Diagnostics.NETCore.Client" Version="0.2.750501" />
     <PackageVersion Include="Microsoft.Diagnostics.Runtime" Version="4.2.751201" />
     <PackageVersion Include="Iced" Version="1.22.0" />

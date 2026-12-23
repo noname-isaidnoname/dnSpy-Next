@@ -113,7 +113,7 @@ public sealed class DapDebuggerTests
 	[Fact]
 	public void FindNetCoreDbgPath_ReturnsExistingExecutable()
 	{
-		if (!OperatingSystem.IsLinux())
+		if (!OperatingSystem.IsLinux() && !OperatingSystem.IsWindows())
 			return;
 
 		using var service = new DapDebuggerService();

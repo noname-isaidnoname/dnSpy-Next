@@ -1995,7 +1995,7 @@ public static class DebugProgramEngines
 
 	public static IReadOnlyList<DebugProgramEngineDefinition> All { get; } = new[]
 	{
-		new DebugProgramEngineDefinition(DotNetFramework, DotNetFramework, IsAvailable: false, "The .NET Framework CLR debugger (CorDebug) is Windows-only. Use .NET (netcoredbg) on Linux."),
+		new DebugProgramEngineDefinition(DotNetFramework, DotNetFramework, IsAvailable: false, "The .NET Framework CLR debugger (CorDebug) is Windows-only and not bundled. Use .NET (netcoredbg) on Linux and Windows."),
 		new DebugProgramEngineDefinition(DotNet, DotNet, IsAvailable: true),
 		new DebugProgramEngineDefinition(Unity, Unity, IsAvailable: false, "The Unity/Mono debugger engine is not included in this build."),
 		new DebugProgramEngineDefinition(UnityConnect, UnityConnect, IsAvailable: false, "Unity Connect (Mono soft debugger) is not included in this build."),

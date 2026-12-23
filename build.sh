@@ -1,15 +1,30 @@
 #!/usr/bin/env bash
-# Builds, tests and publishes dnSpy Next for native Linux.
+# Builds, tests and publishes dnSpy Next (host RID by default; pass --runtime win-x64 to cross-publish for Windows).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
+detect_host_runtime() {
+	local os arch rid_arch
+	os="$(uname -s 2>/dev/null || echo Linux)"
+	arch="$(uname -m 2>/dev/null || echo x86_64)"
+	case "$arch" in
+		aarch64|arm64) rid_arch="arm64" ;;
+		*) rid_arch="x64" ;;
+	esac
+	case "$os" in
+		MINGW*|MSYS*|CYGWIN*|Windows_NT) echo "win-$rid_arch" ;;
+		*) echo "linux-$rid_arch" ;;
+	esac
+}
+
+HOST_RUNTIME="$(detect_host_runtime)"
 CONFIGURATION="Release"
 SELF_CONTAINED=0
 RUN_TESTS=1
 PUBLISH=1
-RUNTIME="linux-x64"
+RUNTIME="$HOST_RUNTIME"
 
 usage() {
 	cat <<'EOF'
@@ -17,10 +32,11 @@ Usage: ./build.sh [options]
 
 Options:
   -c, --configuration <Debug|Release>  Build configuration (default: Release)
-      --self-contained                 Publish self-contained binaries for linux-x64
+      --self-contained                 Publish self-contained binaries (automatic for cross-OS publish)
       --no-tests                       Skip the unit/headless UI test suites
       --no-publish                     Build and test, but skip publishing artifacts/dnspy
-      --runtime <rid>                  Runtime identifier for self-contained publish (default: linux-x64)
+      --runtime <rid>                  Target runtime identifier for publish (default: host RID,
+                                       e.g. linux-x64; use win-x64 to cross-publish for Windows)
   -h, --help                           Show this help
 EOF
 }
@@ -36,6 +52,11 @@ while [[ $# -gt 0 ]]; do
 		*) echo "error: unknown option '$1'" >&2; usage >&2; exit 2 ;;
 	esac
 done
+
+if [[ "$SELF_CONTAINED" == "0" && "$RUNTIME" != "$HOST_RUNTIME" ]]; then
+	SELF_CONTAINED=1
+	echo "==> Cross-publishing to $RUNTIME; enabling self-contained publish"
+fi
 
 echo "==> Restoring solution ($CONFIGURATION)"
 dotnet restore dnSpy.slnx -v:minimal
@@ -87,26 +108,44 @@ if [[ "$PUBLISH" == "1" ]]; then
 	OUT="$ROOT/artifacts/dnspy"
 	rm -rf "$OUT"
 	mkdir -p "$OUT"
-	PUBLISH_ARGS=(-c "$CONFIGURATION" -o "$OUT" -v:minimal --nologo)
+	echo "==> Publishing desktop app to artifacts/dnspy ($RUNTIME)"
+	PUBLISH_ARGS=(-c "$CONFIGURATION" -r "$RUNTIME" -o "$OUT" -v:minimal --nologo)
 	if [[ "$SELF_CONTAINED" == "1" ]]; then
-		PUBLISH_ARGS+=(-r "$RUNTIME" --self-contained true)
+		PUBLISH_ARGS+=(--self-contained true)
+	else
+		PUBLISH_ARGS+=(--self-contained false)
 	fi
-	echo "==> Publishing desktop app to artifacts/dnspy"
 	dotnet publish src/DnSpy.App/DnSpy.App.csproj "${PUBLISH_ARGS[@]}"
-	echo "==> Publishing CLI to artifacts/dnspy"
+	echo "==> Publishing CLI to artifacts/dnspy ($RUNTIME)"
 	dotnet publish src/DnSpy.Cli/DnSpy.Cli.csproj "${PUBLISH_ARGS[@]}"
-	# Make sure native helper tools are next to the published binaries even if MSBuild content items change.
-	if [[ -x "$ROOT/tools/netcoredbg/netcoredbg" ]]; then
-		mkdir -p "$OUT/tools/netcoredbg"
-		cp -a "$ROOT/tools/netcoredbg/." "$OUT/tools/netcoredbg/"
+
+	RUNTIME_LOWER="${RUNTIME,,}"
+	if [[ "$RUNTIME_LOWER" == win* ]]; then
+		# Make sure the Windows debug adapter and ILAsm next to the published binaries even if MSBuild content items change.
+		if [[ -d "$ROOT/tools/netcoredbg-win64" ]]; then
+			mkdir -p "$OUT/tools/netcoredbg"
+			cp -a "$ROOT/tools/netcoredbg-win64/." "$OUT/tools/netcoredbg/"
+		fi
+		ILASM_SRC="${NUGET_PACKAGES:-$HOME/.nuget/packages}/runtime.${RUNTIME_LOWER}.microsoft.netcore.ilasm/11.0.1/runtimes/${RUNTIME_LOWER}/native/ilasm.exe"
+		if [[ -f "$ILASM_SRC" ]]; then
+			cp -f "$ILASM_SRC" "$OUT/ilasm.exe"
+		fi
+		cp README.md LICENSE "$OUT/" 2>/dev/null || true
+		echo "==> Published: $OUT/dnSpy.exe and $OUT/dnspy-cli.exe"
+	else
+		# Make sure native helper tools are next to the published binaries even if MSBuild content items change.
+		if [[ -x "$ROOT/tools/netcoredbg/netcoredbg" ]]; then
+			mkdir -p "$OUT/tools/netcoredbg"
+			cp -a "$ROOT/tools/netcoredbg/." "$OUT/tools/netcoredbg/"
+		fi
+		ILASM_SRC="${NUGET_PACKAGES:-$HOME/.nuget/packages}/runtime.${RUNTIME_LOWER}.microsoft.netcore.ilasm/11.0.1/runtimes/${RUNTIME_LOWER}/native/ilasm"
+		if [[ -f "$ILASM_SRC" ]]; then
+			cp -f "$ILASM_SRC" "$OUT/ilasm"
+			chmod +x "$OUT/ilasm"
+		fi
+		cp README.md LICENSE "$OUT/" 2>/dev/null || true
+		echo "==> Published: $OUT/dnSpy and $OUT/dnspy-cli"
 	fi
-	ILASM_SRC="${NUGET_PACKAGES:-$HOME/.nuget/packages}/runtime.linux-x64.microsoft.netcore.ilasm/11.0.1/runtimes/linux-x64/native/ilasm"
-	if [[ -f "$ILASM_SRC" ]]; then
-		cp -f "$ILASM_SRC" "$OUT/ilasm"
-		chmod +x "$OUT/ilasm"
-	fi
-	cp README.md LICENSE "$OUT/" 2>/dev/null || true
-	echo "==> Published: $OUT/dnSpy and $OUT/dnspy-cli"
 fi
 
 echo "==> Done"

@@ -3429,7 +3429,10 @@ public partial class MainWindow : Window
             var directory = Path.GetDirectoryName(assembly.Path);
             if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("xdg-open", directory) { UseShellExecute = false });
+                var psi = OperatingSystem.IsLinux()
+                    ? new System.Diagnostics.ProcessStartInfo("xdg-open", directory) { UseShellExecute = false }
+                    : new System.Diagnostics.ProcessStartInfo(directory) { UseShellExecute = true };
+                System.Diagnostics.Process.Start(psi);
                 if (_vm is not null)
                     _vm.StatusMessage = $"Opened folder: {directory}";
             }

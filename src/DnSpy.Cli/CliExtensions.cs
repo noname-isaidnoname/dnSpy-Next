@@ -99,6 +99,9 @@ internal sealed class CliExtensionHost : IExtensionHost
         var env = Environment.GetEnvironmentVariable("DNSPY_PROFILE_DIR");
         if (!string.IsNullOrWhiteSpace(env))
             return env;
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        if (OperatingSystem.IsWindows() && !string.IsNullOrWhiteSpace(appData))
+            return Path.Combine(appData, "dnSpyNext", "cli-profile");
         var xdg = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
         if (!string.IsNullOrWhiteSpace(xdg))
             return Path.Combine(xdg, "dnspy-next", "cli-profile");

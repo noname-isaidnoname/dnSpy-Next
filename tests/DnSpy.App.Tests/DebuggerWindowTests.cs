@@ -24,7 +24,7 @@ public sealed class DebuggerWindowTests
 	{
 		try
 		{
-			var candidate = Path.Combine(FindRepoRoot(), "tools", "netcoredbg", "netcoredbg");
+			var candidate = Path.Combine(FindRepoRoot(), "tools", OperatingSystem.IsWindows() ? "netcoredbg-win64" : "netcoredbg", OperatingSystem.IsWindows() ? "netcoredbg.exe" : "netcoredbg");
 			if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NETCOREDBG_PATH")) && File.Exists(candidate))
 				Environment.SetEnvironmentVariable("NETCOREDBG_PATH", candidate);
 		}

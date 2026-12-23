@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 using DnSpy.Extensions;
 
@@ -6,20 +7,41 @@ namespace DnSpy.Extension.AsmEditor;
 
 /// <summary>
 /// Assembles textual IL into a PE assembly using the Microsoft ILAsm 11 native tool shipped in the
-/// runtime.linux-x64.Microsoft.NETCore.ILAsm package.
+/// platform-specific runtime.{rid}.Microsoft.NETCore.ILAsm package (ilasm on Linux, ilasm.exe on Windows).
 /// </summary>
 public sealed class ILAssemblyService : IILAssemblyService
 {
-	private const string ILAsmPackageId = "runtime.linux-x64.microsoft.netcore.ilasm";
 	private const string ILAsmPackageVersion = "11.0.1";
-	private const string ILAsmRelativePath = "runtimes/linux-x64/native/ilasm";
 
-	private static readonly string[] BaseDirectoryCandidates =
-	[
-		"ilasm",
-		ILAsmRelativePath,
-		"tools/ilasm",
-	];
+	private static string PlatformRid
+	{
+		get
+		{
+			string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+			return OperatingSystem.IsWindows() ? "win-" + arch : "linux-" + arch;
+		}
+	}
+
+	private static string ILAsmExecutableName => OperatingSystem.IsWindows() ? "ilasm.exe" : "ilasm";
+	private static string ILAsmPackageId => $"runtime.{PlatformRid}.microsoft.netcore.ilasm";
+	private static string ILAsmRelativePath => Path.Combine("runtimes", PlatformRid, "native", ILAsmExecutableName);
+
+	private static readonly string[] BaseDirectoryCandidates = BuildBaseDirectoryCandidates();
+
+	private static string[] BuildBaseDirectoryCandidates()
+	{
+		var candidates = new List<string>();
+		foreach (var name in new[] { ILAsmExecutableName, OperatingSystem.IsWindows() ? "ilasm" : "ilasm.exe" })
+		{
+			if (!candidates.Contains(name, StringComparer.OrdinalIgnoreCase))
+				candidates.Add(name);
+			var toolPath = Path.Combine("tools", name);
+			if (!candidates.Contains(toolPath, StringComparer.OrdinalIgnoreCase))
+				candidates.Add(toolPath);
+		}
+		candidates.Add(ILAsmRelativePath);
+		return candidates.ToArray();
+	}
 
 	public string? FindILAsmPath()
 	{
@@ -49,7 +71,12 @@ public sealed class ILAssemblyService : IILAssemblyService
 	{
 		var envPath = Environment.GetEnvironmentVariable("ILASM_PATH");
 		if (!string.IsNullOrWhiteSpace(envPath))
-			yield return envPath;
+		{
+			if (Directory.Exists(envPath))
+				yield return Path.Combine(envPath, ILAsmExecutableName);
+			else
+				yield return envPath;
+		}
 
 		var searchDirectories = new List<string>();
 		AddDirectory(searchDirectories, AppContext.BaseDirectory);
@@ -210,7 +237,7 @@ public sealed class ILAssemblyService : IILAssemblyService
 
 		var ilasmPath = FindILAsmPath();
 		if (ilasmPath is null)
-			return Failure("Microsoft ILAsm (ilasm) was not found. Ensure the runtime.linux-x64.Microsoft.NETCore.ILAsm package is restored or set ILASM_PATH.", sw, null);
+			return Failure($"Microsoft ILAsm (ilasm) was not found. Ensure the {ILAsmPackageId} package is restored or set ILASM_PATH.", sw, null);
 
 		string? tempDir = null;
 		try

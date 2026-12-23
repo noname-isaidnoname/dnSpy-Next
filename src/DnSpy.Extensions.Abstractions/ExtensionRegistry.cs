@@ -512,7 +512,10 @@ public sealed class ExtensionRegistry
         {
             foreach (var dir in _probeDirectories)
             {
-                foreach (var candidate in new[] { name, "lib" + name, name + ".so", "lib" + name + ".so" })
+                var nativeCandidates = OperatingSystem.IsWindows()
+                    ? new[] { name, name + ".dll", name + ".exe" }
+                    : new[] { name, "lib" + name, name + ".so", "lib" + name + ".so", name + ".dylib", "lib" + name + ".dylib" };
+                foreach (var candidate in nativeCandidates)
                 {
                     try
                     {

@@ -212,6 +212,7 @@ decompilation, IL disassembly, analysis and a fresh load of the saved file all o
 - `decompile_assembly` caps output at 200000 characters unless `maxChars` is raised.
 - `export_project` requires a non-existent or empty directory and will not overwrite an existing
   project.
-- `assemble_il` depends on the AsmEditor extension project and a restorable
-  `runtime.linux-x64.Microsoft.NETCore.ILAsm` package (or `ILASM_PATH`).
+- `assemble_il` depends on the AsmEditor extension project and the platform-matching
+  `runtime.<rid>.Microsoft.NETCore.ILAsm` package (`linux-x64`/`win-x64`, `linux-arm64`/`win-arm64`)
+  or `ILASM_PATH`.
 - No MCP resources, prompts or sampling are implemented; only the stdio tools surface is exposed.

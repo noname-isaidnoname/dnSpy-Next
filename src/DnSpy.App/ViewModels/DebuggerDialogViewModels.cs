@@ -2531,7 +2531,9 @@ public sealed class AttachProcessItemViewModel
 	public bool IsAttachable => Process.IsDotNet && Process.Id > 0;
 	public string DisabledReason => IsAttachable
 		? ""
-		: "Not a managed .NET process (detected via /proc/PID/maps and exe). netcoredbg can only attach to .NET processes.";
+		: OperatingSystem.IsWindows()
+			? "Not a managed .NET process (detected via process modules and executable). netcoredbg can only attach to .NET processes."
+			: "Not a managed .NET process (detected via /proc/PID/maps and exe). netcoredbg can only attach to .NET processes.";
 	public string? RuntimeVersion => Process.RuntimeVersion;
 	public string IdText => Process.Id.ToString(CultureInfo.InvariantCulture);
 	public string TypeText => Process.IsDotNet ? "Managed (.NET)" : "Native";

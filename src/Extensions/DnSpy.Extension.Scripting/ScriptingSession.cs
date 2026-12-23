@@ -242,10 +242,8 @@ public sealed class ScriptingSession : IScriptingSession
             }
             finally
             {
-                if (ReferenceEquals(Console.Out, stdoutWriter))
-                    Console.SetOut(originalOut);
-                if (ReferenceEquals(Console.Error, stderrWriter))
-                    Console.SetError(originalError);
+                Console.SetOut(originalOut);
+                Console.SetError(originalError);
             }
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
@@ -266,10 +264,8 @@ public sealed class ScriptingSession : IScriptingSession
         }
         finally
         {
-            if (ReferenceEquals(Console.Out, stdoutWriter))
-                Console.SetOut(originalOut);
-            if (ReferenceEquals(Console.Error, stderrWriter))
-                Console.SetError(originalError);
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
             if (ReferenceEquals(Interlocked.CompareExchange(ref _currentCts, null, linked), linked))
             {
                 // we cleared our own CTS
