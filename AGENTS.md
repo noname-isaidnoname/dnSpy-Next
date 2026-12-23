@@ -93,6 +93,50 @@ Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net1
   headless tests, or automation screenshots under Xvfb) and someone must actually look at the PNG.
 - `tests/DnSpy.App.Tests` renders real pixels: `TestAppBuilder` uses `UseHeadless` with
   `UseHeadlessDrawing=false` + `UseSkia()`. Artifacts land in `/tmp/dnspy-next-headless-tests/`.
+- **Use Tear for UI and stateful core/engine logic changes and for bugs that are hard to
+  reproduce.** Tear models live in `tests/tear/*.tear.ts` and drive the real app through hosts:
+  headless Avalonia controls via `tests/DnSpy.App.TearHost` (`tests/tear/harness.ts` is the local
+  host wrapper; the tooltip models are the reference examples), and core/engine behavior through
+  the CLI or another headless host process when no UI is involved. Install once with
+  `(cd tests/tear && bun install)`; Bun and the installed `./node_modules/.bin/tear` CLI are
+  required. Run `./scripts/run-tear-models.sh` (or
+  `cd tests/tear && ./node_modules/.bin/tear test --runs 80`).
+  - Use Tear for stateful or sequence-dependent behavior in UI **and** core/engine code:
+    workspace/explorer/tree/tab/document state, metadata editing and undo/save/reload sequences,
+    C#/IL edit-and-merge and object-model invariants, search/find/replace/incremental search
+    state, analyzer/string-searcher result refresh and navigation, debugger/session/breakpoint
+    state, settings/theme/session persistence, export lines, and parsers/transformers/state
+    machines with history. Pure one-input validation or simple single-call CRUD stays in ordinary
+    unit tests; Tear targets multi-step sequences, invariants, timing/order, concurrency and
+    intermittent failures.
+  - Any UI interaction/state change (hover/tooltip lifetimes, focus, menus, dialogs, panes/tabs,
+    keyboard shortcuts, debounced or timer-driven transitions) or stateful core/engine change
+    includes a Tear model addition or update covering the changed behavior. Rendered-frame and
+    unit checks complement it; they do not replace a multi-step model.
+  - Ordering: for a new feature or logic fix, make the focused unit/headless tests pass first
+    (they pin the expected behavior and localize import/compile/assertion errors), then
+    add/extend and run a quick Tear model after that baseline passes and before the full test
+    suites; keep both. For a bug whose reproduction needs many steps, specific event ordering,
+    timing, or intermittent sequences, start with a quick Tear model to reproduce and shrink it
+    before changing product code, then pin the minimal case as a fast unit/headless regression
+    test. A quick model has one target, 3-6 actions, named assertions, small `maxSteps` (around
+    10), and grows only when the small model finds nothing. Tear prints a `tpbt1_...` replay
+    token; include the replay command in the report and confirm it with `--twice`.
+  - Model tests talk to the real app through hosts and observe snapshots. Track optional
+    `test.state` only for the minimal oracle the snapshot cannot express (for example an
+    expected open/pending/hide-timer-armed flag); change state only in `act`/`reply` and keep
+    `choices`/`check` read-only. Never re-implement the feature or a shadow state machine in
+    the model.
+  - Keep models deterministic: no wall clock, sleeps, or randomness in assertions. Add an
+    explicit host action for timer advancement (`hoverTick`, `glyphTick`, `glyphHideTick`, ...)
+    and drive real pointer/keyboard events (`window.MouseMove`, `KeyPress`, ...) for the rest.
+    Extend `tests/DnSpy.App.TearHost` (or add another headless host process/CLI host for another
+    surface) when new actions are needed; see trap 46 for the headless `DispatcherTimer` quirk.
+  - Prove every model can fail before relying on it: plant the regression (temporarily break
+    the real code, or support `bug` variants in the host and run `--plant-bug`), observe the
+    shrunk failure and replay token, replay it, revert the plant, and confirm the model passes.
+    Wire the model's run command into `tests/tear/package.json` and
+    `scripts/run-tear-models.sh`; `.tear-failures/` and `node_modules/` stay ignored.
 - Every automation script uses a throwaway profile by default; pass `--profile <dir>` to persist.
 - Popups/context menus are separate top-level windows and are not in `RenderTargetBitmap` captures.
   Verify right-click menus via Xvfb + `xdotool` + `import -window root` (see `docs/AUTOMATION.md`).
