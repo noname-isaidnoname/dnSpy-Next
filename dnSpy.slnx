@@ -19,6 +19,7 @@
     <Project Path="tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj" />
     <Project Path="tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj" />
     <Project Path="tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj" />
+    <Project Path="tests/DnSpy.App.TearHost/DnSpy.App.TearHost.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/DnSpy.SampleConsole/DnSpy.SampleConsole.csproj" />

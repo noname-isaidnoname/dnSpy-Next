@@ -448,6 +448,87 @@ public sealed class ViewerParityTests
 		Assert.False(code.IsSymbolTooltipOpen);
 	}
 
+	[AvaloniaFact]
+	public async Task CodeView_HoverTooltip_StaysOpenWithinSameWord_AndSwitchesSymbolsCleanly()
+	{
+		using var session = new TestSession();
+		var doc = await session.OpenTaskBoardAsync();
+		var code = session.GetCodeView();
+		var window = session.Window;
+		var fieldPos = FindPosition(doc.Text, "_repository.AddAsync", 2, 0);
+		code.ScrollToLine(fieldPos.Line, center: true);
+		ForceRender(window);
+		var origin = code.TranslatePoint(new Point(0, 0), window) ?? throw new InvalidOperationException("CodeView not in visual tree.");
+		Point PointFor(int line, int column) => origin + code.GetPointForPosition(line, column);
+
+		Assert.True(code.TryShowSymbolTooltip(fieldPos.Line, fieldPos.Column));
+		ForceRender(window);
+		var fieldHeader = code.ActiveTooltip!.Header;
+		Assert.Contains("_repository", fieldHeader);
+
+		// Small pointer jitter within the same word must not dismiss the tooltip.
+		window.MouseMove(PointFor(fieldPos.Line, fieldPos.Column + 3), RawInputModifiers.None);
+		Dispatcher.UIThread.RunJobs();
+		Assert.True(code.IsSymbolTooltipOpen, "Tooltip closed while the pointer stayed on the same symbol.");
+		Assert.Equal(fieldHeader, code.ActiveTooltip?.Header);
+
+		// Moving to another symbol dismisses the old tooltip immediately.
+		var methodPos = FindPosition(doc.Text, "_repository.AddAsync", 13, 0);
+		window.MouseMove(PointFor(methodPos.Line, methodPos.Column), RawInputModifiers.None);
+		Dispatcher.UIThread.RunJobs();
+		Assert.False(code.IsSymbolTooltipOpen, "Old tooltip stayed open after moving to a different symbol.");
+
+		// The new symbol's tooltip can then be opened and has the new header.
+		Assert.True(code.TryShowSymbolTooltip(methodPos.Line, methodPos.Column));
+		ForceRender(window);
+		Assert.Contains("AddAsync", code.ActiveTooltip!.Header);
+		code.HideSymbolTooltip();
+	}
+
+	[AvaloniaFact]
+	public void CodeView_GlyphTooltip_SurvivesPointerExitAndReturnToGlyph()
+	{
+		ThemeManager.Apply(ThemeKind.Dark);
+		var view = new CodeView {
+			Document = HighlightedDocument.Create("    alpha beta\n    gamma delta\n", CodeLanguage.CSharp),
+			GlyphMarkers = new[] { new CodeGlyphMarker(1, CodeGlyphKind.BreakpointEnabled, "Breakpoint at line 1") },
+			FontSize = 13,
+		};
+		var window = new Window {
+			Content = new Border { Padding = new Thickness(24), Child = view },
+			Width = 560,
+			Height = 320,
+		};
+		window.Show();
+		ForceRender(window);
+		try {
+			var origin = view.TranslatePoint(new Point(0, 0), window) ?? throw new InvalidOperationException("CodeView not in visual tree.");
+			Assert.True(view.TryShowGlyphTooltip(1));
+			ForceRender(window);
+			Assert.True(view.IsGlyphTooltipOpen);
+
+			// Moving the pointer outside the view (toward the popup) must not close the glyph
+			// popup immediately; the hide timer owns the grace period.
+			window.MouseMove(new Point(2, 2), RawInputModifiers.None);
+			Dispatcher.UIThread.RunJobs();
+			Assert.True(view.IsGlyphTooltipOpen, "Glyph tooltip closed immediately when the pointer left the glyph view.");
+
+			// Returning to the same glyph while the popup is open keeps the popup instead of
+			// closing and restarting the hover delay.
+			var glyphPoint = origin + view.GetGlyphMarginPoint(1);
+			window.MouseMove(glyphPoint, RawInputModifiers.None);
+			Dispatcher.UIThread.RunJobs();
+			Assert.True(view.IsGlyphTooltipOpen, "Glyph tooltip closed when returning to the same glyph.");
+
+			view.HideGlyphTooltip();
+			Assert.False(view.IsGlyphTooltipOpen);
+		}
+		finally {
+			window.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+	}
+
 	// ---------------------------------------------------------------------
 	// Find bar options
 	// ---------------------------------------------------------------------

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>DnSpy.App.TearHost</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DnSpy.App\DnSpy.App.csproj" />
+    <ProjectReference Include="..\..\src\DnSpy.Core\DnSpy.Core.csproj" />
+  </ItemGroup>
+</Project>

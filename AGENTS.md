@@ -49,6 +49,8 @@ dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj
 dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj --filter FullyQualifiedName~EditCodeWindowTests
 ./scripts/smoke.sh                          # CLI + exported project build + Xvfb UI automation
 ./scripts/render-screenshots.sh             # regenerate docs/screenshots (Xvfb)
+./scripts/run-tear-models.sh                # Tear model tests (tests/tear) against headless CodeView
+# (one-time: (cd tests/tear && bun install); Tear CLI needs Bun on PATH)
 ```
 
 Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net11.0/dnSpy.dll
@@ -1073,6 +1075,24 @@ instead.
   heuristic weight, launches each shard in its own process group with `-longRunning`, and kills a
   shard after `DNSPY_APP_TEST_SHARD_TIMEOUT` seconds (default 900) so a hung live-debugger test
   cannot stall the whole run silently.
+
+### 46. Tear tooltip models and headless DispatcherTimer quirk (12/23/2026 05:05 AM)
+* `tests/tear/*.tear.ts` model the real `CodeView` symbol/glyph tooltip lifecycle through
+  `tests/DnSpy.App.TearHost` (a line-oriented headless Avalonia console) wrapped by a local
+  Tear host (`tests/tear/harness.ts`); run `./scripts/run-tear-models.sh` (or
+  `cd tests/tear && ./node_modules/.bin/tear test --runs 80`). The models assert:
+  moving within the same word/URL keeps the symbol tooltip open with the same header, moving
+  to another symbol closes it immediately and delays the next tooltip until the hover timer
+  fires, clicks/leave close it; glyph hover is delayed, same-glyph hover keeps the popup,
+  leaving the glyph view keeps the popup open until the hide timer tick (so the pointer can
+  reach the action buttons), returning to the same glyph stops the hide timer, and moving
+  over a glyph-less line closes it.
+* A headless standalone Avalonia process (and the Tear host) does not tick `DispatcherTimer`
+  via `Dispatcher.UIThread.RunJobs()` + `ForceRenderTimerTick`; the harness advances the
+  tooltip state machine by invoking `CodeView.OnHoverTimerTick` / `OnGlyphHoverTimerTick`
+  (only when that timer `IsEnabled`) and simulates the hide-timer tick, so model runs are
+  deterministic and fast. Keep the real pointer events (`window.MouseMove`) for hover
+  transitions; do not replace them with direct state mutation.
 
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change

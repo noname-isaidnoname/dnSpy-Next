@@ -10,3 +10,5 @@ TestResults/
 
 .netcoredbg_hist
 automation/fail-*.png
+tests/tear/node_modules/
+tests/tear/.tear-failures/

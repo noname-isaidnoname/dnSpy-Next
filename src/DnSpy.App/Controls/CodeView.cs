@@ -179,7 +179,10 @@ public sealed class CodeView : UserControl
 	private TextBlock? _tooltipDocumentationText;
 	private TextBlock? _tooltipHintText;
 	private SymbolTooltipInfo? _activeTooltip;
+	private HoverTarget? _activeTooltipTarget;
 	private (int Line, int Column, Point Position)? _pendingHover;
+
+	private readonly record struct HoverTarget(int Line, int Start, int End, bool IsUrl);
 	private BraceMatcher? _braceMatcher;
 	private IReadOnlyList<BracePairMatch>? _blockStructurePairs;
 	private readonly Dictionary<CodeGlyphKind, IImage?> _glyphImageCache = new();
@@ -483,11 +486,11 @@ public sealed class CodeView : UserControl
 			Placement = PlacementMode.Pointer,
 			HorizontalOffset = 12,
 			VerticalOffset = 18,
-			IsLightDismissEnabled = true,
+			IsLightDismissEnabled = false,
 			Focusable = false,
 			IsHitTestVisible = false,
 		};
-		popup.Closed += (_, _) => _activeTooltip = null;
+		popup.Closed += (_, _) => { _activeTooltip = null; _activeTooltipTarget = null; };
 		return popup;
 	}
 
@@ -1475,7 +1478,7 @@ public sealed class CodeView : UserControl
 		var info = GetTooltipForPosition(lineIndex, columnIndex);
 		if (info is null)
 			return false;
-		ShowSymbolTooltip(info);
+		ShowSymbolTooltip(info, ResolveHoverTarget(lineIndex, columnIndex));
 		return true;
 	}
 
@@ -1486,6 +1489,7 @@ public sealed class CodeView : UserControl
 		if (_tooltipPopup is { IsOpen: true })
 			_tooltipPopup.IsOpen = false;
 		_activeTooltip = null;
+		_activeTooltipTarget = null;
 	}
 
 	/// <summary>
@@ -3241,23 +3245,42 @@ public sealed class CodeView : UserControl
 	{
 		if (string.IsNullOrEmpty(text))
 			return null;
+		return TryGetWordSpan(text, column, out int start, out int end)
+			? text.Substring(start, end - start)
+			: null;
+	}
+
+	private static bool TryGetWordSpan(string text, int column, out int start, out int end)
+	{
+		start = end = 0;
+		if (string.IsNullOrEmpty(text))
+			return false;
 		int pos = Math.Clamp(column, 0, text.Length);
 		int probe = pos;
 		if (probe >= text.Length || !IsIdentifierChar(text[probe])) {
 			if (probe > 0 && IsIdentifierChar(text[probe - 1]))
 				probe--;
 			else
-				return null;
+				return false;
 		}
 		if (probe < 0 || probe >= text.Length || !IsIdentifierChar(text[probe]))
-			return null;
-		int start = probe;
+			return false;
+		start = probe;
 		while (start > 0 && IsIdentifierChar(text[start - 1]))
 			start--;
-		int end = probe;
+		end = probe;
 		while (end < text.Length && IsIdentifierChar(text[end]))
 			end++;
-		return text.Substring(start, end - start);
+		return true;
+	}
+
+	private HoverTarget? ResolveHoverTarget(int line, int column)
+	{
+		if (TryGetUriAt(line, column, out var uriSpan))
+			return new HoverTarget(line, uriSpan.Start, uriSpan.Start + uriSpan.Length, IsUrl: true);
+		if (TryGetWordSpan(GetLineText(line), column, out int start, out int end))
+			return new HoverTarget(line, start, end, IsUrl: false);
+		return null;
 	}
 
 	private Cursor? GetNavigationCursor(ref Cursor? cache, StandardCursorType type)
@@ -3307,12 +3330,7 @@ public sealed class CodeView : UserControl
 		}
 		CancelGlyphHover();
 		if (_glyphTooltipPopup is { IsOpen: true } && !_pointerInGlyphPopup)
-		{
-			if (_pointerInGlyphPopup)
-				_glyphTooltipHideTimer?.Stop();
-			else
-				_glyphTooltipHideTimer?.Start();
-		}
+			_glyphTooltipHideTimer?.Start();
 		if (_hoveredGlyphLine is not null && !_pointerInGlyphPopup)
 			_hoveredGlyphLine = null;
 		if ((e.KeyModifiers & KeyModifiers.Control) != 0 || _dragMode != DragMode.None) {
@@ -3322,21 +3340,21 @@ public sealed class CodeView : UserControl
 			return;
 		}
 		var hit = HitTestText(p);
-		string lineText = GetLineText(hit.Line);
-		string? word = GetWordAt(lineText, hit.Column);
-		bool overUrl = TryGetUriAt(hit.Line, hit.Column, out _);
-		if (!overUrl && (word is null || SymbolTooltipProvider is null)) {
+		HoverTarget? target = ResolveHoverTarget(hit.Line, hit.Column);
+		if (_activeTooltip is not null) {
+			// Keep the tooltip open while the pointer stays on the same word/URL (small
+			// movements change the column within the same symbol); moving to another symbol
+			// closes it and starts a new hover delay for that symbol.
+			if (target is { } active && _activeTooltipTarget == active)
+				return;
+			HideSymbolTooltip();
+		}
+		if (target is null || (target.Value.IsUrl == false && SymbolTooltipProvider is null)) {
 			CancelHover();
-			if (_activeTooltip is not null)
-				HideSymbolTooltip();
 			return;
 		}
 		if (_pendingHover is { } pending && pending.Line == hit.Line && pending.Column == hit.Column)
 			return;
-		if (_activeTooltip is not null) {
-			HideSymbolTooltip();
-			return;
-		}
 		_pendingHover = (hit.Line, hit.Column, p);
 		_hoverTimer.Stop();
 		_hoverTimer.Start();
@@ -3349,8 +3367,13 @@ public sealed class CodeView : UserControl
 			return;
 		if (_dragMode != DragMode.None)
 			return;
-		if (TryGetUriAt(pending.Line, pending.Column, out var uriSpan)) {
-			ShowSymbolTooltip(new SymbolTooltipInfo(uriSpan.Text, "URL", null, null, 0, null, 0, "Ctrl+Click to open"));
+		var target = ResolveHoverTarget(pending.Line, pending.Column);
+		if (target is null) {
+			_pendingHover = null;
+			return;
+		}
+		if (target.Value.IsUrl && TryGetUriAt(pending.Line, pending.Column, out var uriSpan)) {
+			ShowSymbolTooltip(new SymbolTooltipInfo(uriSpan.Text, "URL", null, null, 0, null, 0, "Ctrl+Click to open"), target);
 			return;
 		}
 		if (SymbolTooltipProvider is null)
@@ -3358,16 +3381,18 @@ public sealed class CodeView : UserControl
 		var info = GetTooltipForPosition(pending.Line, pending.Column);
 		if (info is null)
 			return;
-		ShowSymbolTooltip(info);
+		ShowSymbolTooltip(info, target);
 	}
 
-	private void ShowSymbolTooltip(SymbolTooltipInfo info)
+	private void ShowSymbolTooltip(SymbolTooltipInfo info, HoverTarget? target = null)
 	{
 		if (_tooltipPopup is null || _tooltipHeaderText is null || _tooltipKindText is null ||
 			_tooltipFullNameText is null || _tooltipTokenText is null ||
 			_tooltipDeclarationText is null || _tooltipDocumentationText is null || _tooltipHintText is null)
 			return;
 		_activeTooltip = info;
+		_activeTooltipTarget = target;
+		_pendingHover = null;
 		_tooltipHeaderText.Text = info.Header;
 		string kindLine = info.Kind;
 		if (!string.IsNullOrEmpty(info.ContainingType))
@@ -3406,10 +3431,11 @@ public sealed class CodeView : UserControl
 	private void OnSurfacePointerExited(object? sender, PointerEventArgs e)
 	{
 		CancelGlyphHover();
-		if (_glyphTooltipPopup is { IsOpen: true })
-			_glyphTooltipPopup.IsOpen = false;
+		// Keep the glyph tooltip open briefly so the pointer can cross into its action buttons.
+		// The hide timer is cancelled when the popup receives PointerEntered.
+		if (_glyphTooltipPopup is { IsOpen: true } && !_pointerInGlyphPopup)
+			_glyphTooltipHideTimer?.Start();
 		_hoveredGlyphLine = null;
-		_activeGlyphTooltipText = null;
 		if (_dragMode == DragMode.None) {
 			CancelHover();
 			if (_activeTooltip is not null)
@@ -4001,6 +4027,16 @@ public sealed class CodeView : UserControl
 		}
 		if (_hoveredGlyphLine == line1Based && _activeGlyphTooltipText == marker.ToolTip)
 			return;
+		if (_activeGlyphPopupLine == line1Based && _activeGlyphTooltipText == marker.ToolTip &&
+			_glyphTooltipPopup is { IsOpen: true }) {
+			// Pointer returned to the same marker while its popup is still open (for example
+			// after briefly leaving the glyph margin); keep the popup instead of closing and
+			// restarting the hover delay.
+			_glyphTooltipHideTimer?.Stop();
+			CancelGlyphHover();
+			_hoveredGlyphLine = line1Based;
+			return;
+		}
 		if (_pendingGlyphHoverLine == line1Based && _glyphHoverTimer?.IsEnabled == true)
 			return;
 		CancelHover();
