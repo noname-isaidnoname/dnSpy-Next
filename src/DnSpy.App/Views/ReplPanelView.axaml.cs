@@ -25,6 +25,7 @@ public partial class ReplPanelView : UserControl
 		AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 		BuildContextMenu();
 		ReplInput.EditorContextMenu = _contextMenu;
+		AddHandler(PointerWheelChangedEvent, OnReplPointerWheel, RoutingStrategies.Tunnel, handledEventsToo: true);
 		OutputHost.ContextMenu = _contextMenu;
 		DataContextChanged += OnDataContextChanged;
 	}
@@ -51,6 +52,17 @@ public partial class ReplPanelView : UserControl
 	}
 
 	/// <summary>The input editor control (tests/automation).</summary>
+	private void OnReplPointerWheel(object? sender, PointerWheelEventArgs e)
+	{
+		if (_vm is null || (e.KeyModifiers & KeyModifiers.Control) == 0 || !_vm.ReplMouseWheelZoom)
+			return;
+		if (e.Delta.Y > 0)
+			_vm.ReplZoom = DnSpy.App.Controls.CodeView.GetNextZoomInLevel(_vm.ReplZoom);
+		else if (e.Delta.Y < 0)
+			_vm.ReplZoom = DnSpy.App.Controls.CodeView.GetNextZoomOutLevel(_vm.ReplZoom);
+		e.Handled = true;
+	}
+
 	public DnSpy.App.Controls.ReplEditorView Editor => ReplInput;
 
 	/// <summary>The REPL context menu (tests/automation).</summary>

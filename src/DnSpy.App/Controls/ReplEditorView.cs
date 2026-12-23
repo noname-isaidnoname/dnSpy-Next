@@ -49,6 +49,12 @@ public sealed class ReplEditorView : UserControl
 	public static readonly StyledProperty<int> TabSizeProperty =
 		AvaloniaProperty.Register<ReplEditorView, int>(nameof(TabSize), 4, coerce: (_, v) => Math.Clamp(v, 1, 60));
 
+	public static readonly StyledProperty<int> IndentationSizeProperty =
+		AvaloniaProperty.Register<ReplEditorView, int>(nameof(IndentationSize), 0, coerce: (_, v) => v <= 0 ? 0 : Math.Clamp(v, 1, 60));
+
+	public static readonly StyledProperty<bool> ConvertTabsToSpacesProperty =
+		AvaloniaProperty.Register<ReplEditorView, bool>(nameof(ConvertTabsToSpaces), false);
+
 	private readonly TextEditor _editor;
 	private readonly ReplColorizer _colorizer;
 	private HighlightedDocument _highlighted;
@@ -87,8 +93,8 @@ public sealed class ReplEditorView : UserControl
 			Padding = new Thickness(6, 4, 6, 4),
 			Options = new TextEditorOptions
 			{
-				IndentationSize = TabSize,
-				ConvertTabsToSpaces = false,
+				IndentationSize = IndentationSize > 0 ? IndentationSize : TabSize,
+				ConvertTabsToSpaces = ConvertTabsToSpaces,
 				AllowScrollBelowDocument = true,
 				EnableHyperlinks = false,
 				HighlightCurrentLine = HighlightCurrentLine,
@@ -154,6 +160,18 @@ public sealed class ReplEditorView : UserControl
 	{
 		get => GetValue(TabSizeProperty);
 		set => SetValue(TabSizeProperty, value);
+	}
+
+	public int IndentationSize
+	{
+		get => GetValue(IndentationSizeProperty);
+		set => SetValue(IndentationSizeProperty, value);
+	}
+
+	public bool ConvertTabsToSpaces
+	{
+		get => GetValue(ConvertTabsToSpacesProperty);
+		set => SetValue(ConvertTabsToSpacesProperty, value);
 	}
 
 	public bool IsReadOnly
@@ -236,9 +254,20 @@ public sealed class ReplEditorView : UserControl
 		}
 		else if (change.Property == TabSizeProperty)
 		{
-			if (_editor.Options is { } options)
+			if (_editor.Options is { } options && IndentationSize <= 0)
 				options.IndentationSize = Math.Clamp(change.GetNewValue<int>(), 1, 60);
 			_editor.TextArea?.TextView?.Redraw();
+		}
+		else if (change.Property == IndentationSizeProperty)
+		{
+			if (_editor.Options is { } options)
+				options.IndentationSize = Math.Clamp(change.GetNewValue<int>() > 0 ? change.GetNewValue<int>() : TabSize, 1, 60);
+			_editor.TextArea?.TextView?.Redraw();
+		}
+		else if (change.Property == ConvertTabsToSpacesProperty)
+		{
+			if (_editor.Options is { } options)
+				options.ConvertTabsToSpaces = change.GetNewValue<bool>();
 		}
 	}
 

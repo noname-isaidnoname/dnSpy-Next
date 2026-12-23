@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DnSpy.App.Views.OpenListDialog"
-        Title="Open List"
-        Width="780" Height="500" MinWidth="520" MinHeight="320"
+        Title="{DynamicResource Loc_OpenList_Title}"
+        Width="900" Height="560" MinWidth="620" MinHeight="360"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}">
@@ -10,10 +10,19 @@
         <Grid Grid.Row="0" ColumnDefinitions="220,8,*">
             <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
                     BorderThickness="1" CornerRadius="3">
-                <Grid RowDefinitions="Auto,*">
-                    <TextBlock Grid.Row="0" Text="SAVED LISTS" FontSize="10.5" FontWeight="SemiBold"
+                <Grid RowDefinitions="Auto,Auto,Auto,*">
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Loc_Recreated_0852}" FontSize="10.5" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextSecondaryBrush}" Margin="10,8,8,4" />
-                    <ListBox Grid.Row="1" x:Name="ListsList" ItemsSource="{Binding SavedLists}"
+                    <ComboBox Grid.Row="1" x:Name="BuiltInListCombo" Margin="8,0,8,6"
+                              PlaceholderText="{DynamicResource Loc_Recreated_0548}"
+                              SelectionChanged="BuiltInList_SelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ListBox Grid.Row="3" x:Name="ListsList" ItemsSource="{Binding SavedLists}"
                              SelectedItem="{Binding SelectedList, Mode=TwoWay}"
                              Background="Transparent" BorderThickness="0"
                              SelectionChanged="ListsList_SelectionChanged">
@@ -25,29 +34,35 @@
                     </ListBox>
                 </Grid>
             </Border>
-            <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="6">
-                <TextBlock Grid.Row="0" Text="Open List" FontSize="18" FontWeight="SemiBold" />
+            <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="6">
+                <TextBlock Grid.Row="0" Text="{DynamicResource Loc_OpenList_Title}" FontSize="18" FontWeight="SemiBold" />
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="Name" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBox x:Name="NameBox" Width="340" Text="{Binding CurrentListName, Mode=TwoWay}" PlaceholderText="List name" />
-                    <Button Classes="secondary" Content="New" MinWidth="64" Click="New_Click" />
-                    <Button Classes="secondary" Content="Remove List" MinWidth="92" Click="RemoveList_Click" />
+                    <TextBlock Text="{DynamicResource Loc_OpenGAC_Name_Column}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox x:Name="NameBox" Width="340" Text="{Binding CurrentListName, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_0549}" />
+                    <Button Classes="secondary" Content="{DynamicResource Loc_Recreated_0853}" MinWidth="64" Click="New_Click" />
+                    <Button Classes="secondary" Content="{DynamicResource Loc_Recreated_0551}" MinWidth="92" Click="RemoveList_Click" />
                 </StackPanel>
-                <Border Grid.Row="2" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource InputBorderBrush}"
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox Grid.Column="0" x:Name="FilterBox" PlaceholderText="{DynamicResource Loc_Recreated_0552}" TextChanged="FilterBox_TextChanged" />
+                    <TextBlock Grid.Column="1" x:Name="ProtectionText" VerticalAlignment="Center" FontSize="11"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                </Grid>
+                <Border Grid.Row="3" Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource InputBorderBrush}"
                         BorderThickness="1" CornerRadius="3">
-                    <ListBox x:Name="FilesList" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile, Mode=TwoWay}"
-                             Background="Transparent" BorderThickness="0" />
+                    <ListBox x:Name="FilesList" ItemsSource="{Binding FilteredFiles}" SelectedItem="{Binding SelectedFile, Mode=TwoWay}"
+                             SelectionMode="Multiple" Background="Transparent" BorderThickness="0"
+                             SelectionChanged="FilesList_SelectionChanged" />
                 </Border>
-                <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
-                    <Button Classes="secondary" Content="Add Files…" MinWidth="96" Click="AddFiles_Click" />
-                    <Button Classes="secondary" Content="Remove File" MinWidth="96" Click="RemoveFile_Click" />
+                <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="AddFilesButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0553}" MinWidth="96" Click="AddFiles_Click" />
+                    <Button x:Name="RemoveFileButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0554}" MinWidth="112" Click="RemoveFile_Click" />
                     <TextBlock x:Name="SummaryText" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5" />
                 </StackPanel>
             </Grid>
         </Grid>
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button x:Name="OpenButton" Classes="accent" Content="Open" MinWidth="88" IsDefault="True" Click="Open_Click" />
-            <Button x:Name="CloseButton" Classes="secondary" Content="Close" MinWidth="88" IsCancel="True" Click="Close_Click" />
+            <Button x:Name="OpenButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0555}" MinWidth="88" IsDefault="True" Click="Open_Click" />
+            <Button x:Name="CloseButton" Classes="secondary" Content="{DynamicResource Loc_CloseTabButtonToolTip}" MinWidth="88" IsCancel="True" Click="Close_Click" />
         </StackPanel>
     </Grid>
 </Window>

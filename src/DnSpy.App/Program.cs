@@ -1,5 +1,6 @@
 using Avalonia;
 using DnSpy.App.Automation;
+using DnSpy.App.Services;
 using DnSpy.Core;
 
 namespace DnSpy.App;
@@ -36,6 +37,28 @@ internal static class Program
             Console.WriteLine("Avalonia 12.2.2");
             Console.WriteLine(DecompilerService.Version);
             return 0;
+        }
+
+        // Single-instance handling: forward raw arguments to the running instance when the profile
+        // disallows multiple instances. --multiple and automation runs bypass the IPC path.
+        if (!Options.Multiple && !Options.HasAutomation && Options.ScreenshotPath is null)
+        {
+            try
+            {
+                var (profileDirectory, _) = AutomationProfile.Resolve(Options);
+                var service = new SettingsService(profileDirectory, Options.SettingsFilePath);
+                var loaded = service.Load();
+                if (!loaded.AllowMoreThanOneInstance)
+                {
+                    using var probe = new SingleInstanceService();
+                    if (probe.TryForward(Options.RawArgs, TimeSpan.FromSeconds(3)))
+                        return 0;
+                }
+            }
+            catch
+            {
+                // Single-instance IPC is best effort; never block startup.
+            }
         }
 
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);

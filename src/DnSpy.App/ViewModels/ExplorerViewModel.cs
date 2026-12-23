@@ -357,6 +357,7 @@ public sealed class ExplorerViewModel : ObservableObject
 {
     private TreeNodeViewModel? _selectedNode;
     private bool _syntaxHighlight = true;
+    private bool _syncingSelectedNodes;
 
     public ExplorerViewModel()
     {
@@ -364,6 +365,47 @@ public sealed class ExplorerViewModel : ObservableObject
     }
 
     public ObservableCollection<TreeNodeViewModel> Roots { get; } = new();
+    /// <summary>Multi-selection snapshot for extended TreeView selection (contains SelectedNode as primary).</summary>
+    public ObservableCollection<TreeNodeViewModel> SelectedNodes { get; } = new();
+
+    public event EventHandler? SelectedNodesChanged;
+
+    /// <summary>Applies the TreeView selection collection to SelectedNodes/SelectedNode without feedback loops.</summary>
+    public void SetSelectedNodes(IEnumerable<TreeNodeViewModel?> nodes)
+    {
+        var list = nodes.Where(n => n is not null && !n.IsPlaceholder).Select(n => n!).Distinct().ToList();
+        if (list.Count == 0 && SelectedNode is not null && !SelectedNode.IsPlaceholder)
+            list.Add(SelectedNode);
+        _syncingSelectedNodes = true;
+        try
+        {
+            if (SelectedNodes.SequenceEqual(list))
+                return;
+            SelectedNodes.Clear();
+            foreach (var node in list)
+                SelectedNodes.Add(node);
+            if (list.Count > 0)
+            {
+                var primary = list.Contains(SelectedNode!) ? SelectedNode! : list[0];
+                _selectedNode = primary;
+                SelectionChanged?.Invoke(this, primary);
+            }
+        }
+        finally
+        {
+            _syncingSelectedNodes = false;
+        }
+        SelectedNodesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Non-placeholder selected nodes in tree order, falling back to SelectedNode.</summary>
+    public IReadOnlyList<TreeNodeViewModel> GetSelectedNodes()
+    {
+        var list = SelectedNodes.Where(n => !n.IsPlaceholder).ToList();
+        if (list.Count == 0 && SelectedNode is { IsPlaceholder: false } single)
+            list.Add(single);
+        return list;
+    }
 
     public bool SyntaxHighlight
     {
@@ -498,8 +540,24 @@ public sealed class ExplorerViewModel : ObservableObject
         get => _selectedNode;
         set
         {
-            if (SetProperty(ref _selectedNode, value))
-                SelectionChanged?.Invoke(this, value);
+            if (!SetProperty(ref _selectedNode, value))
+                return;
+            if (!_syncingSelectedNodes)
+            {
+                _syncingSelectedNodes = true;
+                try
+                {
+                    SelectedNodes.Clear();
+                    if (value is { IsPlaceholder: false })
+                        SelectedNodes.Add(value);
+                }
+                finally
+                {
+                    _syncingSelectedNodes = false;
+                }
+                SelectedNodesChanged?.Invoke(this, EventArgs.Empty);
+            }
+            SelectionChanged?.Invoke(this, value);
         }
     }
 

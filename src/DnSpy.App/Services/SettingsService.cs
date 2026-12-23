@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using DnSpy.Extensions;
 
@@ -32,6 +33,40 @@ public sealed class SavedAssemblyList : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
+public sealed class SavedTabGroup
+{
+    public string Orientation { get; set; } = "Horizontal";
+    public List<double> Sizes { get; set; } = new();
+    public int ActiveTabIndex { get; set; }
+}
+
+/// <summary>Persisted caret/scroll state for one navigation history entry.</summary>
+public sealed class SavedNavigationEntry
+{
+    public string AssemblyPath { get; set; } = "";
+    public int NodeToken { get; set; }
+    public int RevealToken { get; set; }
+    public int EntityToken { get; set; }
+    public string NodeFullName { get; set; } = "";
+    public string NodeKind { get; set; } = "";
+    public string Language { get; set; } = "";
+    public string DocumentKind { get; set; } = "";
+    public int CaretLine { get; set; } = 1;
+    public int CaretColumn { get; set; } = 1;
+    public double ScrollOffset { get; set; }
+}
+
+/// <summary>Persisted geometry/visibility of one docked tool window.</summary>
+public sealed class SavedToolWindowState
+{
+    public string Id { get; set; } = "";
+    public string Side { get; set; } = "Bottom";
+    public bool Visible { get; set; } = true;
+    public double Size { get; set; } = 0;
+    public int Order { get; set; }
+    public int GroupIndex { get; set; }
+}
+
 /// <summary>
 /// Persisted description of one open document tab used by Environment > General >
 /// Restore tabs at startup.
@@ -48,6 +83,14 @@ public sealed class SavedTab
     public int CaretColumn { get; set; } = 1;
     public double ScrollOffset { get; set; }
     public bool IsActive { get; set; }
+    public int GroupIndex { get; set; }
+    public double ZoomLevel { get; set; } = 100;
+    public int SelectionAnchorLine { get; set; }
+    public int SelectionAnchorColumn { get; set; }
+    public string EditText { get; set; } = "";
+    public long HexCaretOffset { get; set; }
+    public List<SavedNavigationEntry> BackHistory { get; set; } = new();
+    public List<SavedNavigationEntry> ForwardHistory { get; set; } = new();
 }
 
 /// <summary>
@@ -72,6 +115,13 @@ public sealed class SavedBookmark
     public string Name { get; set; } = "";
     public List<string> Labels { get; set; } = new();
     public bool Enabled { get; set; } = true;
+    public string MemberKind { get; set; } = "";
+    public string MemberName { get; set; } = "";
+    public string DeclaringType { get; set; } = "";
+    public string Namespace { get; set; } = "";
+    public string ReturnType { get; set; } = "";
+    public List<string> ParameterTypes { get; set; } = new();
+    public List<string> ParameterNames { get; set; } = new();
 }
 
 public sealed class AppSettings : INotifyPropertyChanged
@@ -84,27 +134,67 @@ public sealed class AppSettings : INotifyPropertyChanged
 
     // ---- Environment > General ----
     public string Theme { get; set; } = "Dark";
+    public bool ShowAllThemes { get; set; }
     public string Language { get; set; } = "CSharp";
     public List<string> RecentFiles { get; set; } = new();
     public List<SavedAssemblyList> SavedAssemblyLists { get; set; } = new();
+    public string OpenListSelectedName { get; set; } = "";
     /// <summary>Baseline RestoreAssemblies (kept under the historical property name).</summary>
     public bool RestoreLastAssemblyOnStartup { get; set; } = true;
     public bool RestoreTabsOnStartup { get; set; } = true;
     /// <summary>Baseline DecompileFullType: resolve member references to their enclosing class.</summary>
     public bool DecompileFullType { get; set; } = true;
-    public int MaxRecentFiles { get; set; } = 12;
+    public int MaxRecentFiles { get; set; } = 30;
+    public bool AllowMoreThanOneInstance { get; set; } = true;
+    public string UICulture { get; set; } = "";
+    public bool CheckForUpdatesOnStartup { get; set; }
+    public string IgnoredUpdateVersion { get; set; } = "";
+    public List<string> IgnoredUpdateWarnings { get; set; } = new();
+    public bool ShowStartupTime { get; set; }
     /// <summary>Last selected page key in the Options dialog (remembers the page between opens).</summary>
     public string SettingsLastPageKey { get; set; } = "";
     public List<string> SavedAssemblies { get; set; } = new();
     public List<SavedTab> SavedTabs { get; set; } = new();
+    public List<SavedTabGroup> SavedTabGroups { get; set; } = new();
+    public int SavedActiveTabGroupIndex { get; set; }
+    public List<string> AutoLoadedDependencyPaths { get; set; } = new();
     /// <summary>Persisted user bookmarks for this profile.</summary>
     public List<SavedBookmark> Bookmarks { get; set; } = new();
     /// <summary>Syntax highlight bookmark names/labels in the Bookmarks tool window and markers.</summary>
     public bool BookmarksSyntaxHighlight { get; set; } = true;
+    public string BookmarksSearchText { get; set; } = "";
+    public bool BookmarksShowTokens { get; set; } = true;
+    public bool BookmarksShowModuleNames { get; set; }
+    public bool BookmarksShowParameterTypes { get; set; } = true;
+    public bool BookmarksShowParameterNames { get; set; } = true;
+    public bool BookmarksShowDeclaringTypes { get; set; } = true;
+    public bool BookmarksShowReturnTypes { get; set; } = true;
+    public bool BookmarksShowNamespaces { get; set; }
+    public bool BookmarksShowIntrinsicTypeKeywords { get; set; } = true;
+    public List<SavedToolWindowState> ToolWindows { get; set; } = new();
+    public double BottomDockHeight { get; set; } = 300;
+    public double LeftDockWidth { get; set; } = 300;
+    public double RightDockWidth { get; set; } = 280;
+    public string DisassemblerSyntax { get; set; } = "Masm";
+    [JsonIgnore]
+    public int DisassemblerSyntaxIndex
+    {
+        get => DisassemblerSyntax switch { "Nasm" => 1, "Gas" => 2, _ => 0 };
+        set => DisassemblerSyntax = value switch { 1 => "Nasm", 2 => "Gas", _ => "Masm" };
+    }
+    public bool DisassemblerShowInstructionAddress { get; set; } = true;
+    public bool DisassemblerShowInstructionBytes { get; set; } = true;
+    public bool DisassemblerShowILCode { get; set; } = true;
+    public bool DisassemblerEmptyLineBetweenBasicBlocks { get; set; } = true;
+    public bool DisassemblerAddLabels { get; set; } = true;
 
     // Window state
     public double WindowWidth { get; set; } = 1440;
     public double WindowHeight { get; set; } = 900;
+    public double? WindowLeft { get; set; }
+    public double? WindowTop { get; set; }
+    public bool WindowMaximized { get; set; }
+    public bool WindowFullScreen { get; set; }
     public double ExplorerWidth { get; set; } = 280;
 
     // ---- Environment > Fonts / legacy editor preferences ----
@@ -113,6 +203,38 @@ public sealed class AppSettings : INotifyPropertyChanged
     public string EditorFontFamily { get; set; } = DefaultEditorFontFamily;
     public string OutputFontFamily { get; set; } = DefaultOutputFontFamily;
     public double OutputFontSize { get; set; } = 12.0;
+    public string HexFontFamily { get; set; } = "DejaVu Sans Mono, monospace";
+    public double HexFontSize { get; set; } = 12.5;
+
+    // ---- Hex Editor ----
+    public int HexBytesPerRow { get; set; } = 16;
+    public int HexBytesPerRowIndex
+    {
+        get => HexBytesPerRow switch { 8 => 0, 32 => 2, _ => 1 };
+        set => HexBytesPerRow = value switch { 0 => 8, 2 => 32, _ => 16 };
+    }
+    public bool HexShowAscii { get; set; } = true;
+    public bool HexLowerCaseHex { get; set; }
+    public int DebuggerMemoryBytesPerRow { get; set; } = 16;
+    public int DebuggerMemoryBytesPerRowIndex
+    {
+        get => DebuggerMemoryBytesPerRow switch { 8 => 0, 32 => 2, _ => 1 };
+        set => DebuggerMemoryBytesPerRow = value switch { 0 => 8, 2 => 32, _ => 16 };
+    }
+    public bool DebuggerMemoryShowAscii { get; set; } = true;
+    public bool DebuggerMemoryLowerCaseHex { get; set; }
+
+    // ---- Background Image ----
+    public bool BackgroundImageEnabled { get; set; }
+    public string BackgroundImagePath { get; set; } = "";
+    public double BackgroundImageOpacity { get; set; } = 0.25;
+    public string BackgroundImageStretch { get; set; } = "Uniform";
+    public int BackgroundImageStretchIndex
+    {
+        get => BackgroundImageStretch switch { "UniformToFill" => 1, "Fill" => 2, "None" => 3, _ => 0 };
+        set => BackgroundImageStretch = value switch { 1 => "UniformToFill", 2 => "Fill", 3 => "None", _ => "Uniform" };
+    }
+    public bool BackgroundImageApplyToTextViewer { get; set; } = true;
 
     // ---- Decompiler > C# ----
     public bool ShowXmlDocumentation { get; set; } = true;
@@ -223,6 +345,8 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool ILSortMembers { get; set; }
     public bool ILShowLineNumbersAndFilenames { get; set; } = true;
     public bool ILHexadecimalNumbers { get; set; }
+    public bool ILShowILComments { get; set; } = true;
+    public bool ILShowMetadataTokensInComments { get; set; } = true;
 
     // ---- Compiler > Auto Compile ----
     public bool AutoCompileEnabled { get; set; } = true;
@@ -508,6 +632,10 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool ReplVbLineNumbers { get; set; } = true;
     public bool ReplVbHighlightCurrentLine { get; set; } = true;
     public int ReplVbTabSize { get; set; } = 4;
+    public int ReplIndentationSize { get; set; } = 4;
+    public bool ReplConvertTabsToSpaces { get; set; }
+    public bool ReplMouseWheelZoom { get; set; } = true;
+    public double ReplZoom { get; set; } = 100;
 
     /// <summary>Raised after CopyFrom applies settings to this instance.</summary>
     public event EventHandler? Changed;
@@ -540,14 +668,23 @@ public sealed class AppSettings : INotifyPropertyChanged
             else if (value is List<SavedAssemblyList> savedLists)
                 value = savedLists.Select(l => new SavedAssemblyList { Name = l.Name, Files = l.Files?.ToList() ?? new List<string>() }).ToList();
             else if (value is List<SavedTab> savedTabs)
-                value = savedTabs.Select(t => new SavedTab
+                value = savedTabs.Select(CloneSavedTab).ToList();
+            else if (value is List<SavedTabGroup> savedGroups)
+                value = savedGroups.Select(g => new SavedTabGroup
                 {
-                    AssemblyPath = t.AssemblyPath ?? "",
-                    NodeToken = t.NodeToken,
-                    NodeFullName = t.NodeFullName ?? "",
-                    NodeKind = t.NodeKind ?? "",
-                    DocumentKind = t.DocumentKind ?? "",
-                    Language = t.Language ?? "",
+                    Orientation = g.Orientation ?? "Horizontal",
+                    Sizes = (g.Sizes ?? new List<double>()).ToList(),
+                    ActiveTabIndex = g.ActiveTabIndex,
+                }).ToList();
+            else if (value is List<SavedToolWindowState> toolWindows)
+                value = toolWindows.Select(w => new SavedToolWindowState
+                {
+                    Id = w.Id ?? "",
+                    Side = w.Side ?? "Bottom",
+                    Visible = w.Visible,
+                    Size = w.Size,
+                    Order = w.Order,
+                    GroupIndex = w.GroupIndex,
                 }).ToList();
             else if (value is List<SavedDebugBreakpoint> savedBreakpoints)
             {
@@ -626,6 +763,13 @@ public sealed class AppSettings : INotifyPropertyChanged
                     Name = b.Name ?? "",
                     Labels = (b.Labels ?? new List<string>()).ToList(),
                     Enabled = b.Enabled,
+                    MemberKind = b.MemberKind ?? "",
+                    MemberName = b.MemberName ?? "",
+                    DeclaringType = b.DeclaringType ?? "",
+                    Namespace = b.Namespace ?? "",
+                    ReturnType = b.ReturnType ?? "",
+                    ParameterTypes = (b.ParameterTypes ?? new List<string>()).ToList(),
+                    ParameterNames = (b.ParameterNames ?? new List<string>()).ToList(),
                 }).ToList();
             property.SetValue(this, value);
         }
@@ -634,16 +778,60 @@ public sealed class AppSettings : INotifyPropertyChanged
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    private static SavedTab CloneSavedTab(SavedTab t) => new()
+    {
+        AssemblyPath = t.AssemblyPath ?? "",
+        NodeToken = t.NodeToken,
+        NodeFullName = t.NodeFullName ?? "",
+        NodeKind = t.NodeKind ?? "",
+        DocumentKind = t.DocumentKind ?? "",
+        Language = t.Language ?? "",
+        CaretLine = t.CaretLine,
+        CaretColumn = t.CaretColumn,
+        ScrollOffset = t.ScrollOffset,
+        IsActive = t.IsActive,
+        GroupIndex = t.GroupIndex,
+        ZoomLevel = t.ZoomLevel,
+        SelectionAnchorLine = t.SelectionAnchorLine,
+        SelectionAnchorColumn = t.SelectionAnchorColumn,
+        EditText = t.EditText ?? "",
+        HexCaretOffset = t.HexCaretOffset,
+        BackHistory = (t.BackHistory ?? new List<SavedNavigationEntry>()).Select(CloneNav).ToList(),
+        ForwardHistory = (t.ForwardHistory ?? new List<SavedNavigationEntry>()).Select(CloneNav).ToList(),
+    };
+
+    private static SavedNavigationEntry CloneNav(SavedNavigationEntry n) => new()
+    {
+        AssemblyPath = n.AssemblyPath ?? "",
+        NodeToken = n.NodeToken,
+        RevealToken = n.RevealToken,
+        EntityToken = n.EntityToken,
+        NodeFullName = n.NodeFullName ?? "",
+        NodeKind = n.NodeKind ?? "",
+        Language = n.Language ?? "",
+        DocumentKind = n.DocumentKind ?? "",
+        CaretLine = n.CaretLine,
+        CaretColumn = n.CaretColumn,
+        ScrollOffset = n.ScrollOffset,
+    };
+
     /// <summary>Clamps numeric ranges and repairs invalid strings/format specifiers.</summary>
     public void Normalize()
     {
         if (string.IsNullOrWhiteSpace(Theme))
             Theme = "Dark";
         Language = NormalizeLanguage(Language);
+        UICulture ??= "";
+        UICulture = UICulture.Trim();
         RecentFiles ??= new List<string>();
         RecentFiles.RemoveAll(string.IsNullOrWhiteSpace);
         SavedAssemblies ??= new List<string>();
         SavedAssemblies.RemoveAll(string.IsNullOrWhiteSpace);
+        AutoLoadedDependencyPaths ??= new List<string>();
+        AutoLoadedDependencyPaths.RemoveAll(string.IsNullOrWhiteSpace);
+        IgnoredUpdateWarnings ??= new List<string>();
+        IgnoredUpdateWarnings.RemoveAll(string.IsNullOrWhiteSpace);
+        IgnoredUpdateVersion ??= "";
         SavedTabs ??= new List<SavedTab>();
         SavedTabs.RemoveAll(t => t is null || string.IsNullOrWhiteSpace(t.AssemblyPath));
         foreach (var tab in SavedTabs)
@@ -653,6 +841,16 @@ public sealed class AppSettings : INotifyPropertyChanged
             tab.NodeKind ??= "";
             tab.DocumentKind ??= "";
             tab.Language ??= "";
+            tab.EditText ??= "";
+            tab.GroupIndex = Math.Clamp(tab.GroupIndex, 0, 5);
+            tab.ZoomLevel = double.IsFinite(tab.ZoomLevel) ? Math.Clamp(tab.ZoomLevel, 20, 400) : 100;
+            tab.CaretLine = Math.Max(1, tab.CaretLine);
+            tab.CaretColumn = Math.Max(1, tab.CaretColumn);
+            tab.HexCaretOffset = Math.Max(0, tab.HexCaretOffset);
+            tab.BackHistory ??= new List<SavedNavigationEntry>();
+            tab.ForwardHistory ??= new List<SavedNavigationEntry>();
+            tab.BackHistory.RemoveAll(n => n is null);
+            tab.ForwardHistory.RemoveAll(n => n is null);
         }
         if (SavedTabs.Count > 250)
             SavedTabs = SavedTabs.Take(250).ToList();
@@ -676,6 +874,37 @@ public sealed class AppSettings : INotifyPropertyChanged
         DebuggerWatch4 ??= new List<string>();
         DebuggerProgramOptions ??= new List<SavedDebugProgramOptions>();
         DebuggerProgramOptions.RemoveAll(o => o is null || string.IsNullOrWhiteSpace(o.ProgramPath));
+        SavedTabGroups ??= new List<SavedTabGroup>();
+        foreach (var group in SavedTabGroups)
+        {
+            group.Orientation = string.Equals(group.Orientation, "Vertical", StringComparison.OrdinalIgnoreCase) ? "Vertical" : "Horizontal";
+            group.Sizes ??= new List<double>();
+            group.ActiveTabIndex = Math.Max(0, group.ActiveTabIndex);
+        }
+        SavedActiveTabGroupIndex = Math.Max(0, SavedActiveTabGroupIndex);
+        ToolWindows ??= new List<SavedToolWindowState>();
+        foreach (var state in ToolWindows)
+        {
+            state.Id ??= "";
+            state.Side = state.Side is "Left" or "Right" or "Bottom" or "Top" ? state.Side : "Bottom";
+            if (!double.IsFinite(state.Size) || state.Size <= 0)
+                state.Size = 0;
+        }
+        ToolWindows.RemoveAll(w => string.IsNullOrWhiteSpace(w.Id));
+        BookmarksSearchText ??= "";
+        DisassemblerSyntax = DisassemblerSyntax is "Masm" or "Nasm" or "Gas" ? DisassemblerSyntax : "Masm";
+        BackgroundImagePath ??= "";
+        if (string.IsNullOrWhiteSpace(BackgroundImageStretch))
+            BackgroundImageStretch = "Uniform";
+        BackgroundImageOpacity = double.IsFinite(BackgroundImageOpacity) ? Math.Clamp(BackgroundImageOpacity, 0, 1) : 0.25;
+        if (string.IsNullOrWhiteSpace(BackgroundImageStretch) || BackgroundImageStretch is not ("Uniform" or "UniformToFill" or "Fill" or "None"))
+            BackgroundImageStretch = "Uniform";
+        HexBytesPerRow = HexBytesPerRow == 8 || HexBytesPerRow == 32 ? HexBytesPerRow : 16;
+        DebuggerMemoryBytesPerRow = DebuggerMemoryBytesPerRow == 8 || DebuggerMemoryBytesPerRow == 32 ? DebuggerMemoryBytesPerRow : 16;
+        if (string.IsNullOrWhiteSpace(HexFontFamily))
+            HexFontFamily = "DejaVu Sans Mono, monospace";
+        HexFontFamily = HexFontFamily.Trim();
+        HexFontSize = double.IsFinite(HexFontSize) ? Math.Clamp(HexFontSize, 1, 200) : 12.5;
         Bookmarks ??= new List<SavedBookmark>();
         Bookmarks.RemoveAll(b => b is null || string.IsNullOrWhiteSpace(b.AssemblyPath));
         foreach (var bookmark in Bookmarks)
@@ -692,6 +921,13 @@ public sealed class AppSettings : INotifyPropertyChanged
             bookmark.Line = Math.Max(1, bookmark.Line);
             bookmark.Column = Math.Max(1, bookmark.Column);
             bookmark.TokenLine = Math.Max(0, bookmark.TokenLine);
+            bookmark.MemberKind ??= "";
+            bookmark.MemberName ??= "";
+            bookmark.DeclaringType ??= "";
+            bookmark.Namespace ??= "";
+            bookmark.ReturnType ??= "";
+            bookmark.ParameterTypes ??= new List<string>();
+            bookmark.ParameterNames ??= new List<string>();
         }
         if (Bookmarks.Count > 10000)
             Bookmarks = Bookmarks.Take(10000).ToList();
@@ -702,11 +938,19 @@ public sealed class AppSettings : INotifyPropertyChanged
             list.Name ??= "";
             list.Files ??= new List<string>();
         }
+        OpenListSelectedName ??= "";
         SettingsLastPageKey ??= "";
         SettingsLastPageKey = SettingsLastPageKey.Trim();
         WindowWidth = double.IsFinite(WindowWidth) && WindowWidth >= 400 ? WindowWidth : 1440;
         WindowHeight = double.IsFinite(WindowHeight) && WindowHeight >= 300 ? WindowHeight : 900;
+        if (WindowLeft is { } left && !double.IsFinite(left))
+            WindowLeft = null;
+        if (WindowTop is { } top && !double.IsFinite(top))
+            WindowTop = null;
         ExplorerWidth = double.IsFinite(ExplorerWidth) && ExplorerWidth >= 120 ? ExplorerWidth : 280;
+        BottomDockHeight = double.IsFinite(BottomDockHeight) && BottomDockHeight >= 80 ? BottomDockHeight : 300;
+        LeftDockWidth = double.IsFinite(LeftDockWidth) && LeftDockWidth >= 120 ? LeftDockWidth : 300;
+        RightDockWidth = double.IsFinite(RightDockWidth) && RightDockWidth >= 120 ? RightDockWidth : 280;
         MaxRecentFiles = Math.Clamp(MaxRecentFiles, 1, 30);
 
         if (string.IsNullOrWhiteSpace(EditorFontFamily))
@@ -746,6 +990,8 @@ public sealed class AppSettings : INotifyPropertyChanged
         McpLogMessages ??= new List<string>();
         if (McpLogMessages.Count > 200)
             McpLogMessages = McpLogMessages.Skip(McpLogMessages.Count - 200).ToList();
+        ReplIndentationSize = Math.Clamp(ReplIndentationSize, 1, 16);
+        ReplZoom = double.IsFinite(ReplZoom) ? Math.Clamp(ReplZoom, 20, 400) : 100;
 
         AutoCompileDelayMilliseconds = Math.Clamp(AutoCompileDelayMilliseconds, 50, 10000);
         ExplorerFilterDraggedItems = Math.Clamp(ExplorerFilterDraggedItems, 0, 2);
@@ -807,6 +1053,14 @@ public sealed class AppSettings : INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(value))
             return "CSharp";
+        if (DecompilerLanguageUi.TryParseLanguage(value, out var parsed))
+            return parsed switch
+            {
+                DecompilerLanguage.IL => "IL",
+                DecompilerLanguage.VisualBasic => "VisualBasic",
+                DecompilerLanguage.Mixed => "Mixed",
+                _ => "CSharp",
+            };
         return value.Trim().ToLowerInvariant() switch
         {
             "il" => "IL",
@@ -882,22 +1136,41 @@ public sealed class SettingsService
     private readonly string _settingsPath;
     private AppSettings _settings = new();
 
-    public SettingsService(string profileDirectory)
+    public SettingsService(string profileDirectory, string? settingsFilePath = null)
     {
         ProfileDirectory = profileDirectory;
-        _settingsPath = Path.Combine(profileDirectory, "settings.json");
+        if (!string.IsNullOrWhiteSpace(settingsFilePath))
+        {
+            SettingsFilePath = Path.GetFullPath(settingsFilePath);
+            _settingsPath = SettingsFilePath;
+        }
+        else
+        {
+            _settingsPath = Path.Combine(profileDirectory, "settings.json");
+            SettingsFilePath = _settingsPath;
+        }
     }
 
     public string ProfileDirectory { get; }
+    public string SettingsFilePath { get; }
+    public string SettingsPath => _settingsPath;
     public AppSettings Current => _settings;
+    public string? LastLoadError { get; private set; }
 
     public AppSettings Load()
     {
         try
         {
-            if (File.Exists(_settingsPath))
+            LastLoadError = null;
+            var jsonPath = _settingsPath;
+            if (jsonPath.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) && File.Exists(jsonPath))
             {
-                var json = File.ReadAllText(_settingsPath);
+                _settings = new AppSettings();
+                ImportLegacyXmlFile(jsonPath, _settings);
+            }
+            else if (File.Exists(jsonPath))
+            {
+                var json = File.ReadAllText(jsonPath);
                 _settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
                 // Migrate the pre-category single ShowLineNumbers setting to both editor surfaces.
                 if (!json.Contains("\"CodeEditorShowLineNumbers\"", StringComparison.Ordinal))
@@ -916,14 +1189,148 @@ public sealed class SettingsService
             else
             {
                 _settings = new AppSettings();
+                // Best-effort migration from the baseline dnSpy XML settings file if present.
+                var legacyXml = FindLegacyXml(ProfileDirectory);
+                if (legacyXml is not null)
+                    ImportLegacyXmlFile(legacyXml, _settings);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            LastLoadError = ex.Message;
             _settings = new AppSettings();
         }
         _settings.Normalize();
         return _settings;
+    }
+
+    private static string? FindLegacyXml(string profileDirectory)
+    {
+        foreach (var dir in new[] { profileDirectory, AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        {
+            if (string.IsNullOrWhiteSpace(dir))
+                continue;
+            try
+            {
+                var candidate = Path.Combine(dir, "dnSpy.xml");
+                if (File.Exists(candidate))
+                    return candidate;
+            }
+            catch
+            {
+                // ignore
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Imports a baseline dnSpy.xml settings file on a best-effort basis, mapping the most
+    /// common sections/attributes to <see cref="AppSettings"/>.
+    /// </summary>
+    public static void ImportLegacyXmlFile(string xmlPath, AppSettings settings)
+    {
+        try
+        {
+            var doc = System.Xml.Linq.XDocument.Load(xmlPath);
+            var root = doc.Root;
+            if (root is null)
+                return;
+            static bool TryBool(string? text, out bool value) =>
+                bool.TryParse(text, out value);
+            static double? TryDouble(string? text) =>
+                double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
+            static int? TryInt(string? text) =>
+                int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var i) ? i : null;
+
+            foreach (var section in root.Elements())
+            {
+                if (!string.Equals(section.Name.LocalName, "section", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var guid = section.Attribute("guid")?.Value ?? "";
+                var attrs = section.Elements("attribute").Select(a => new
+                {
+                    Name = a.Attribute("name")?.Value ?? "",
+                    Value = a.Value,
+                }).Where(a => a.Name.Length > 0).ToDictionary(a => a.Name, a => a.Value, StringComparer.OrdinalIgnoreCase);
+
+                string? Get(string name) => attrs.TryGetValue(name, out var v) ? v : null;
+                // AppSettings (AllowMoreThanOneInstance)
+                if (TryBool(Get("AllowMoreThanOneInstance"), out var allow))
+                    settings.AllowMoreThanOneInstance = allow;
+
+                // General / display settings: compare attribute names independent of section GUIDs.
+                if (TryBool(Get("RestoreAssemblies"), out var restoreAssemblies))
+                    settings.RestoreLastAssemblyOnStartup = restoreAssemblies;
+                if (TryBool(Get("RestoreTabs"), out var restoreTabs))
+                    settings.RestoreTabsOnStartup = restoreTabs;
+                if (TryBool(Get("DecompileFullType"), out var fullType))
+                    settings.DecompileFullType = fullType;
+                if (TryBool(Get("UseDebugSymbols"), out var usePdb))
+                    settings.UseDebugSymbols = usePdb;
+                if (TryBool(Get("ShowXmlDocumentation"), out var showXml))
+                    settings.ShowXmlDocumentation = showXml;
+                if (TryBool(Get("ShowTokenAndRvaComments"), out var tokenComments))
+                    settings.ShowTokenAndRvaComments = tokenComments;
+                if (TryBool(Get("CheckForUpdatesOnStartup"), out var checkUpdates))
+                    settings.CheckForUpdatesOnStartup = checkUpdates;
+                if (TryBool(Get("SyntaxHighlight"), out var syntax) && section.Parent?.Attribute("guid") is null)
+                    settings.BookmarksSyntaxHighlight = syntax;
+                if (TryBool(Get("ShowTokens"), out var showTokens))
+                    settings.BookmarksShowTokens = showTokens;
+                if (TryBool(Get("ShowModuleNames"), out var showModules))
+                    settings.BookmarksShowModuleNames = showModules;
+                if (TryBool(Get("ShowParameterTypes"), out var showParamTypes))
+                    settings.BookmarksShowParameterTypes = showParamTypes;
+                if (TryBool(Get("ShowParameterNames"), out var showParamNames))
+                    settings.BookmarksShowParameterNames = showParamNames;
+                if (TryBool(Get("ShowDeclaringTypes"), out var showDeclaring))
+                    settings.BookmarksShowDeclaringTypes = showDeclaring;
+                if (TryBool(Get("ShowReturnTypes"), out var showReturn))
+                    settings.BookmarksShowReturnTypes = showReturn;
+                if (TryBool(Get("ShowNamespaces"), out var showNs))
+                    settings.BookmarksShowNamespaces = showNs;
+                if (TryBool(Get("ShowIntrinsicTypeKeywords"), out var showKeywords))
+                    settings.BookmarksShowIntrinsicTypeKeywords = showKeywords;
+                if (TryDouble(Get("FontSize")) is { } fontSize && fontSize >= 1 && fontSize <= 200)
+                    settings.FontSize = fontSize;
+                if (!string.IsNullOrWhiteSpace(Get("FontFamily")))
+                    settings.EditorFontFamily = Get("FontFamily")!;
+                if (TryDouble(Get("TabSize")) is { } tabSize && tabSize >= 1 && tabSize <= 60)
+                {
+                    settings.CodeEditorTabSize = (int)tabSize;
+                    settings.TextViewerTabSize = (int)tabSize;
+                }
+                if (TryBool(Get("ShowLineNumbers"), out var lineNumbers))
+                {
+                    settings.CodeEditorShowLineNumbers = lineNumbers;
+                    settings.TextViewerShowLineNumbers = lineNumbers;
+                }
+                if (TryBool(Get("WordWrap"), out var wordWrap))
+                {
+                    settings.CodeEditorWordWrap = wordWrap;
+                    settings.TextViewerWordWrap = wordWrap;
+                    settings.OutputWordWrap = wordWrap;
+                }
+                if (TryBool(Get("HighlightCurrentLine"), out var highlightLine))
+                {
+                    settings.CodeEditorHighlightCurrentLine = highlightLine;
+                    settings.TextViewerHighlightCurrentLine = highlightLine;
+                }
+                if (!string.IsNullOrWhiteSpace(Get("Theme")))
+                    settings.Theme = Get("Theme")!;
+                if (!string.IsNullOrWhiteSpace(Get("Language")))
+                    settings.Language = AppSettings.NormalizeLanguage(Get("Language"));
+                if (!string.IsNullOrWhiteSpace(Get("UIName")))
+                    settings.UICulture = Get("UIName")!;
+                if (TryInt(Get("MaxRecentFiles")) is { } maxRecent && maxRecent >= 1)
+                    settings.MaxRecentFiles = Math.Clamp(maxRecent, 1, 30);
+            }
+        }
+        catch
+        {
+            // Best-effort importer; malformed XML is ignored.
+        }
     }
 
     public void Save()
@@ -931,6 +1338,9 @@ public sealed class SettingsService
         try
         {
             _settings.Normalize();
+            var dir = Path.GetDirectoryName(_settingsPath);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
             Directory.CreateDirectory(ProfileDirectory);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(_settings, JsonOptions));
         }

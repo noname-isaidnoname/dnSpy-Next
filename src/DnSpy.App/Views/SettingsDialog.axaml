@@ -5,7 +5,7 @@
         xmlns:ext="using:DnSpy.Extensions"
         x:Class="DnSpy.App.Views.SettingsDialog"
         x:DataType="services:AppSettings"
-        Title="Options"
+        Title="{DynamicResource Loc_OptionsTitle}"
         Width="960" Height="680" MinWidth="820" MinHeight="560"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
@@ -59,14 +59,14 @@
             <Border Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}"
                     BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,1,0">
                 <Grid RowDefinitions="Auto,Auto,*">
-                    <TextBlock Grid.Row="0" Text="OPTIONS" FontSize="10.5" FontWeight="SemiBold"
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Loc_Recreated_0847}" FontSize="10.5" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextSecondaryBrush}" Margin="16,12,12,6" />
                     <Border Grid.Row="1" Margin="10,0,10,8" CornerRadius="4"
                             Background="{DynamicResource InputBackgroundBrush}"
                             BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1">
                         <TextBox x:Name="SearchBox" BorderThickness="0" Background="Transparent"
                                  MinHeight="26" Padding="7,4" FontSize="11.5"
-                                 PlaceholderText="Search options (Ctrl+F)"
+                                 PlaceholderText="{DynamicResource Loc_Recreated_0263}"
                                  TextChanged="SearchBox_TextChanged" />
                     </Border>
                     <Grid Grid.Row="2">
@@ -84,19 +84,22 @@
                             </TreeView.Styles>
                             <TreeView.ItemTemplate>
                                 <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:SettingsCategoryNode">
-                                    <vm:SettingsHighlightTextBlock FullText="{Binding Title}"
-                                                                   Query="{Binding SearchQuery}"
-                                                                   IsMatched="{Binding IsSearchMatch}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Image Source="{Binding Icon}" Width="14" Height="14" VerticalAlignment="Center" />
+                                        <vm:SettingsHighlightTextBlock FullText="{Binding Title}"
+                                                                       Query="{Binding SearchQuery}"
+                                                                       IsMatched="{Binding IsSearchMatch}" />
+                                    </StackPanel>
                                 </TreeDataTemplate>
                             </TreeView.ItemTemplate>
                         </TreeView>
                         <StackPanel x:Name="SearchEmptyState" IsVisible="False"
                                     VerticalAlignment="Center" HorizontalAlignment="Center" Margin="18"
                                     Spacing="4">
-                            <TextBlock Text="No options match your search." FontSize="12"
+                            <TextBlock Text="{DynamicResource Loc_Recreated_0264}" FontSize="12"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                        TextAlignment="Center" TextWrapping="Wrap" />
-                            <TextBlock Text="Try another word or clear the search box." FontSize="11"
+                            <TextBlock Text="{DynamicResource Loc_Recreated_0265}" FontSize="11"
                                        Foreground="{DynamicResource TextMutedBrush}"
                                        TextAlignment="Center" TextWrapping="Wrap" />
                         </StackPanel>
@@ -110,105 +113,105 @@
                 <!-- ===== Environment > General ===== -->
                 <ScrollViewer x:Name="PageEnvironmentGeneral" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="General" />
-                        <TextBlock Classes="page-desc" Text="Theme, startup, recent files and reference decompilation. Theme changes are previewed immediately and reverted if you cancel." />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_GeneralSettings}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0266}" />
                         <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
-                            <TextBlock Classes="field-label" Text="Theme" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_GeneralSettings_Theme}" />
                             <ComboBox x:Name="ThemeCombo" Width="230" SelectionChanged="ThemeCombo_SelectionChanged" />
                         </StackPanel>
                         <Border Classes="card" Margin="0,6,0,0">
                             <StackPanel Spacing="5">
-                                <TextBlock Text="Preview" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_0267}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <Border Background="{DynamicResource CodeBackgroundBrush}" CornerRadius="3" Padding="12,8">
                                     <StackPanel>
-                                        <TextBlock Text="// dnSpy Next — native assembly workbench" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource SyntaxCommentBrush}" />
-                                        <TextBlock Text="public sealed class TaskBoard" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource SyntaxTypeNameBrush}" />
+                                        <TextBlock Text="{DynamicResource Loc_Recreated_0268}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource SyntaxCommentBrush}" />
+                                        <TextBlock Text="{DynamicResource Loc_Recreated_0269}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource SyntaxTypeNameBrush}" />
                                         <TextBlock Text="{}{{" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource SyntaxPlainBrush}" />
-                                        <TextBlock Text="    var report = await BuildReportAsync(now, ct);" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource SyntaxPlainBrush}" />
-                                        <TextBlock Text="}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource SyntaxPlainBrush}" />
+                                        <TextBlock Text="{DynamicResource Loc_Recreated_0270}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource SyntaxPlainBrush}" />
+                                        <TextBlock Text="{DynamicResource Loc_Recreated_0271}" FontFamily="DejaVu Sans Mono, monospace" FontSize="12" Foreground="{DynamicResource SyntaxPlainBrush}" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
                         </Border>
-                        <TextBlock Classes="section" Text="Startup" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0272}" />
                         <CheckBox x:Name="RestoreAssembliesCheckBox"
-                                  Content="Restore assemblies on startup"
+                                  Content="{DynamicResource Loc_DisplaySettings_RestoreAssemblies}"
                                   IsChecked="{Binding RestoreLastAssemblyOnStartup, Mode=TwoWay}"
                                   IsCheckedChanged="RestoreAssemblies_Changed" />
                         <CheckBox x:Name="RestoreTabsCheckBox"
-                                  Content="Restore tabs at startup"
+                                  Content="{DynamicResource Loc_DisplaySettings_RestoreTabs}"
                                   IsChecked="{Binding RestoreTabsOnStartup, Mode=TwoWay}"
-                                  ToolTip.Tip="Restores the documents that were open in the previous session after loading restored assemblies." />
-                        <CheckBox Content="Decompile a member's enclosing class instead of the class member"
+                                  ToolTip.Tip="{DynamicResource Loc_Recreated_0273}" />
+                        <CheckBox Content="{DynamicResource Loc_DisplaySettings_DecompileType}"
                                   IsChecked="{Binding DecompileFullType, Mode=TwoWay}"
-                                  ToolTip.Tip="When following member references (for example Go to Token), open the declaring class instead of the member." />
-                        <TextBlock Classes="section" Text="Behavior" />
+                                  ToolTip.Tip="{DynamicResource Loc_Recreated_0274}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0275}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Recent files to remember" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0276}" />
                             <NumericUpDown Width="130" Minimum="1" Maximum="30" Increment="1" FormatString="0"
                                            Value="{Binding MaxRecentFiles, Mode=TwoWay}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
-                            <TextBlock Classes="field-label" Text="Default decompiler language" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0277}" />
                             <ComboBox x:Name="LanguageCombo" Width="180" SelectionChanged="LanguageCombo_SelectionChanged">
-                                <ComboBoxItem Content="C#" />
-                                <ComboBoxItem Content="IL" />
-                                <ComboBoxItem Content="VB" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0126}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0127}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0128}" />
                                 <ComboBoxItem Content="IL with C#" />
                             </ComboBox>
                         </StackPanel>
-                        <TextBlock Classes="hint" Text="Used when opening a type or member that is not already open in the other language." />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0278}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Environment > Fonts ===== -->
                 <ScrollViewer x:Name="PageEnvironmentFonts" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Fonts" />
-                        <TextBlock Classes="page-desc" Text="Font family and size used by the decompiled text viewer, the editable C#/IL code editor and the Output window." />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0279}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0280}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Category" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0281}" />
                             <ComboBox x:Name="FontCategoryCombo" Width="220" SelectedIndex="0"
                                       SelectionChanged="FontCategoryCombo_SelectionChanged">
-                                <ComboBoxItem Content="Text Editor" />
-                                <ComboBoxItem Content="Output Window" />
+                                <ComboBoxItem Content="{DynamicResource Loc_TextEditor}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_OutputWindowSettings}" />
                             </ComboBox>
                         </StackPanel>
 
                         <StackPanel x:Name="TextEditorFontPanel" Spacing="8">
-                            <TextBlock Classes="section" Text="Text editor (Text Viewer and Code Editor)" />
+                            <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0282}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ComboBox x:Name="EditorFontFamilyPresetCombo" Width="170" SelectionChanged="EditorFontFamilyPreset_SelectionChanged" />
                                 <TextBox x:Name="EditorFontFamilyBox" Width="420"
                                          Text="{Binding EditorFontFamily, Mode=TwoWay}"
-                                         PlaceholderText="Font family list, e.g. DejaVu Sans Mono, monospace" />
+                                         PlaceholderText="{DynamicResource Loc_Recreated_0283}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <TextBlock Classes="field-label" Text="Font size preset" />
+                                <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0284}" />
                                 <ComboBox x:Name="FontSizeCombo" Width="130" SelectionChanged="FontSizeCombo_SelectionChanged" />
-                                <TextBlock Text="Custom" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_0285}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <NumericUpDown x:Name="FontSizeBox" Width="120" Minimum="1" Maximum="200" Increment="0.5" FormatString="0.##"
                                                Value="{Binding FontSize, Mode=TwoWay}" />
                             </StackPanel>
-                            <TextBlock Classes="hint" Text="Presets cover 6–24. The editable size accepts 1–200 (baseline default 13.5). The font family accepts a comma-separated fallback list; pick a preset above or type any installed font family." />
+                            <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0286}" />
                         </StackPanel>
 
                         <StackPanel x:Name="OutputFontPanel" Spacing="8" IsVisible="False">
-                            <TextBlock Classes="section" Text="Output window" />
+                            <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0848}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ComboBox x:Name="OutputFontFamilyPresetCombo" Width="170" SelectionChanged="OutputFontFamilyPreset_SelectionChanged" />
                                 <TextBox x:Name="OutputFontFamilyBox" Width="420"
                                          Text="{Binding OutputFontFamily, Mode=TwoWay}"
-                                         PlaceholderText="Output font family list" />
+                                         PlaceholderText="{DynamicResource Loc_Recreated_0288}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <TextBlock Classes="field-label" Text="Output font size preset" />
+                                <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0289}" />
                                 <ComboBox x:Name="OutputFontSizeCombo" Width="130" SelectionChanged="OutputFontSizeCombo_SelectionChanged" />
-                                <TextBlock Text="Custom" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_0285}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <NumericUpDown x:Name="OutputFontSizeBox" Width="120" Minimum="1" Maximum="200" Increment="0.5" FormatString="0.##"
                                                Value="{Binding OutputFontSize, Mode=TwoWay}" />
                             </StackPanel>
-                            <TextBlock Classes="hint" Text="The C# Interactive (REPL) font is configured on the REPL page." />
+                            <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0290}" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -216,104 +219,104 @@
                 <!-- ===== Decompiler > C# ===== -->
                 <ScrollViewer x:Name="PageDecompilerCSharp" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="4" MaxWidth="680" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="C#" />
-                        <TextBlock Classes="page-desc" Text="ICSharpCode.Decompiler C# output options. Changes apply when a document is (re)opened." />
-                        <TextBlock Classes="section" Text="General" />
-                        <CheckBox Content="Show XML documentation comments" IsChecked="{Binding ShowXmlDocumentation, Mode=TwoWay}" />
-                        <CheckBox Content="Show tokens, RVAs and file offsets" IsChecked="{Binding ShowTokenAndRvaComments, Mode=TwoWay}" ToolTip.Tip="Emit // Token/RID/RVA/File Offset comments before types and members" />
-                        <CheckBox Content="Use debug symbols (PDB sequence points when available)" IsChecked="{Binding UseDebugSymbols, Mode=TwoWay}" />
-                        <CheckBox Content="Decompile member bodies" IsChecked="{Binding CSharpDecompileMemberBodies, Mode=TwoWay}" />
-                        <CheckBox Content="Nullable reference types (annotations)" IsChecked="{Binding CSharpNullableReferenceTypes, Mode=TwoWay}" />
-                        <CheckBox Content="File-scoped namespaces" IsChecked="{Binding CSharpFileScopedNamespaces, Mode=TwoWay}" />
-                        <CheckBox Content="Deconstruction syntax" IsChecked="{Binding CSharpDeconstruction, Mode=TwoWay}" ToolTip.Tip="Use tuple deconstruction syntax where supported" />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0126}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0291}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_GeneralSettings}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0292}" IsChecked="{Binding ShowXmlDocumentation, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0293}" IsChecked="{Binding ShowTokenAndRvaComments, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0294}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0295}" IsChecked="{Binding UseDebugSymbols, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0296}" IsChecked="{Binding CSharpDecompileMemberBodies, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0297}" IsChecked="{Binding CSharpNullableReferenceTypes, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0298}" IsChecked="{Binding CSharpFileScopedNamespaces, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0299}" IsChecked="{Binding CSharpDeconstruction, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0300}" />
 
-                        <TextBlock Classes="section" Text="Statements" />
-                        <CheckBox Content="Using declarations (using var x = …;)" IsChecked="{Binding CSharpUsingDeclarations, Mode=TwoWay}" />
-                        <CheckBox Content="Using statements (using (…) { })" IsChecked="{Binding CSharpUsingStatement, Mode=TwoWay}" />
-                        <CheckBox Content="For-each statements" IsChecked="{Binding CSharpForEachStatement, Mode=TwoWay}" />
-                        <CheckBox Content="Lock statements" IsChecked="{Binding CSharpLockStatement, Mode=TwoWay}" />
-                        <CheckBox Content="Switch statements on strings" IsChecked="{Binding CSharpSwitchStatementOnString, Mode=TwoWay}" />
-                        <CheckBox Content="Query expressions (LINQ syntax)" IsChecked="{Binding CSharpQueryExpressions, Mode=TwoWay}" />
-                        <CheckBox Content="Automatic properties" IsChecked="{Binding CSharpAutomaticProperties, Mode=TwoWay}" />
-                        <CheckBox Content="Automatic events" IsChecked="{Binding CSharpAutomaticEvents, Mode=TwoWay}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0301}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0302}" IsChecked="{Binding CSharpUsingDeclarations, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0303}" IsChecked="{Binding CSharpUsingStatement, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0304}" IsChecked="{Binding CSharpForEachStatement, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0305}" IsChecked="{Binding CSharpLockStatement, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0306}" IsChecked="{Binding CSharpSwitchStatementOnString, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0307}" IsChecked="{Binding CSharpQueryExpressions, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0308}" IsChecked="{Binding CSharpAutomaticProperties, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0309}" IsChecked="{Binding CSharpAutomaticEvents, Mode=TwoWay}" />
 
-                        <TextBlock Classes="section" Text="Expressions and modern C#" />
-                        <CheckBox Content="Anonymous methods" IsChecked="{Binding CSharpAnonymousMethods, Mode=TwoWay}" />
-                        <CheckBox Content="Expression trees" IsChecked="{Binding CSharpExpressionTrees, Mode=TwoWay}" />
-                        <CheckBox Content="Yield return (iterators)" IsChecked="{Binding CSharpYieldReturn, Mode=TwoWay}" />
-                        <CheckBox Content="Async / await" IsChecked="{Binding CSharpAsyncAwait, Mode=TwoWay}" />
-                        <CheckBox Content="Async enumerators and await foreach" IsChecked="{Binding CSharpAsyncEnumerator, Mode=TwoWay}" />
-                        <CheckBox Content="String interpolation" IsChecked="{Binding CSharpStringInterpolation, Mode=TwoWay}" />
-                        <CheckBox Content="Switch expressions" IsChecked="{Binding CSharpSwitchExpressions, Mode=TwoWay}" />
-                        <CheckBox Content="Recursive pattern matching" IsChecked="{Binding CSharpRecursivePatternMatching, Mode=TwoWay}" />
-                        <CheckBox Content="Ranges and indices" IsChecked="{Binding CSharpRanges, Mode=TwoWay}" />
-                        <CheckBox Content="Function pointers" IsChecked="{Binding CSharpFunctionPointers, Mode=TwoWay}" />
-                        <CheckBox Content="Emit calli as function pointer invocation expression" IsChecked="{Binding CSharpEmitCalliAsInvocationExpression, Mode=TwoWay}" ToolTip.Tip="When off, calli instructions use pseudo calli(...) syntax like baseline dnSpy; when on, they use delegate* invocation syntax" />
-                        <CheckBox Content="Required members" IsChecked="{Binding CSharpRequiredMembers, Mode=TwoWay}" />
-                        <CheckBox Content="Init accessors" IsChecked="{Binding CSharpInitAccessors, Mode=TwoWay}" />
-                        <CheckBox Content="Record classes" IsChecked="{Binding CSharpRecordClasses, Mode=TwoWay}" />
-                        <CheckBox Content="Record structs" IsChecked="{Binding CSharpRecordStructs, Mode=TwoWay}" />
-                        <CheckBox Content="Params collections" IsChecked="{Binding CSharpParamsCollections, Mode=TwoWay}" />
-                        <CheckBox Content="Ref readonly parameters" IsChecked="{Binding CSharpRefReadOnlyParameters, Mode=TwoWay}" />
-                        <CheckBox Content="Scoped ref" IsChecked="{Binding CSharpScopedRef, Mode=TwoWay}" />
-                        <CheckBox Content="UTF-8 string literals" IsChecked="{Binding CSharpUtf8StringLiterals, Mode=TwoWay}" />
-                        <CheckBox Content="First-class span types" IsChecked="{Binding CSharpFirstClassSpanTypes, Mode=TwoWay}" />
-                        <CheckBox Content="Primary constructor syntax for non-record types" IsChecked="{Binding CSharpPrimaryConstructorSyntax, Mode=TwoWay}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0310}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0311}" IsChecked="{Binding CSharpAnonymousMethods, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0312}" IsChecked="{Binding CSharpExpressionTrees, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0313}" IsChecked="{Binding CSharpYieldReturn, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0314}" IsChecked="{Binding CSharpAsyncAwait, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0315}" IsChecked="{Binding CSharpAsyncEnumerator, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0316}" IsChecked="{Binding CSharpStringInterpolation, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0317}" IsChecked="{Binding CSharpSwitchExpressions, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0318}" IsChecked="{Binding CSharpRecursivePatternMatching, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0319}" IsChecked="{Binding CSharpRanges, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0320}" IsChecked="{Binding CSharpFunctionPointers, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0321}" IsChecked="{Binding CSharpEmitCalliAsInvocationExpression, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0322}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0323}" IsChecked="{Binding CSharpRequiredMembers, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0324}" IsChecked="{Binding CSharpInitAccessors, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0325}" IsChecked="{Binding CSharpRecordClasses, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0326}" IsChecked="{Binding CSharpRecordStructs, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0327}" IsChecked="{Binding CSharpParamsCollections, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0328}" IsChecked="{Binding CSharpRefReadOnlyParameters, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0329}" IsChecked="{Binding CSharpScopedRef, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0330}" IsChecked="{Binding CSharpUtf8StringLiterals, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0331}" IsChecked="{Binding CSharpFirstClassSpanTypes, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0332}" IsChecked="{Binding CSharpPrimaryConstructorSyntax, Mode=TwoWay}" />
 
-                        <TextBlock Classes="section" Text="Advanced" />
-                        <CheckBox Content="Fold braces" IsChecked="{Binding CSharpFoldBraces, Mode=TwoWay}" />
-                        <CheckBox Content="Expand member definitions" IsChecked="{Binding CSharpExpandMemberDefinitions, Mode=TwoWay}" />
-                        <CheckBox Content="Expand using declarations" IsChecked="{Binding CSharpExpandUsingDeclarations, Mode=TwoWay}" />
-                        <CheckBox Content="Always use braces for embedded statements" IsChecked="{Binding CSharpAlwaysUseBraces, Mode=TwoWay}" />
-                        <CheckBox Content="Sort custom attributes" IsChecked="{Binding CSharpSortCustomAttributes, Mode=TwoWay}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_AdvancedSettings}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0333}" IsChecked="{Binding CSharpFoldBraces, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0334}" IsChecked="{Binding CSharpExpandMemberDefinitions, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0335}" IsChecked="{Binding CSharpExpandUsingDeclarations, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0336}" IsChecked="{Binding CSharpAlwaysUseBraces, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0337}" IsChecked="{Binding CSharpSortCustomAttributes, Mode=TwoWay}" />
 
-                        <TextBlock Classes="section" Text="Layout and members" />
-                        <CheckBox Content="Sort members (methods, properties, events, fields, nested types)" IsChecked="{Binding CSharpSortMembers, Mode=TwoWay}" />
-                        <CheckBox Content="Place 'System' directives first when sorting usings" IsChecked="{Binding CSharpSortSystemUsingStatementsFirst, Mode=TwoWay}" />
-                        <CheckBox Content="Allow field initializers" IsChecked="{Binding CSharpAllowFieldInitializers, Mode=TwoWay}" />
-                        <CheckBox Content="Remove empty default constructors" IsChecked="{Binding CSharpRemoveEmptyDefaultConstructors, Mode=TwoWay}" />
-                        <CheckBox Content="Add 'internal' modifier to types" IsChecked="{Binding CSharpTypeAddInternalModifier, Mode=TwoWay}" />
-                        <CheckBox Content="Add 'private' modifier to type members" IsChecked="{Binding CSharpMemberAddPrivateModifier, Mode=TwoWay}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0338}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0339}" IsChecked="{Binding CSharpSortMembers, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0340}" IsChecked="{Binding CSharpSortSystemUsingStatementsFirst, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0341}" IsChecked="{Binding CSharpAllowFieldInitializers, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0342}" IsChecked="{Binding CSharpRemoveEmptyDefaultConstructors, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0343}" IsChecked="{Binding CSharpTypeAddInternalModifier, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0344}" IsChecked="{Binding CSharpMemberAddPrivateModifier, Mode=TwoWay}" />
 
-                        <TextBlock Classes="section" Text="Type names, literals and attributes" />
-                        <CheckBox Content="Add namespaces to all types" IsChecked="{Binding CSharpFullyQualifyAllTypes, Mode=TwoWay}" ToolTip.Tip="Fully qualify every non-builtin type reference with its namespace." />
-                        <CheckBox Content="Add a namespace to types with the same name" IsChecked="{Binding CSharpFullyQualifyAmbiguousTypeNames, Mode=TwoWay}" ToolTip.Tip="Qualify type references whose short name is ambiguous or hidden by a member or type parameter." />
-                        <CheckBox Content="Show hidden compiler generated types and methods" IsChecked="{Binding CSharpForceShowAllMembers, Mode=TwoWay}" ToolTip.Tip="Disables the decompiler transforms that hide compiler-generated state machines, display classes, backing fields and helper members." />
-                        <CheckBox Content="Show one custom attribute per line" IsChecked="{Binding CSharpOneCustomAttributePerLine, Mode=TwoWay}" />
-                        <CheckBox Content="Hexadecimal numbers" IsChecked="{Binding CSharpHexadecimalNumbers, Mode=TwoWay}" ToolTip.Tip="Format C# integer literals above 9 in hexadecimal." />
-                        <CheckBox Content="Insert parentheses for readability" IsChecked="{Binding CSharpInsertParenthesesForReadability, Mode=TwoWay}" ToolTip.Tip="Add optional parentheses around expressions where precedence allows omitting them." />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0345}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0346}" IsChecked="{Binding CSharpFullyQualifyAllTypes, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0347}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0348}" IsChecked="{Binding CSharpFullyQualifyAmbiguousTypeNames, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0349}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0350}" IsChecked="{Binding CSharpForceShowAllMembers, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0351}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0352}" IsChecked="{Binding CSharpOneCustomAttributePerLine, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0353}" IsChecked="{Binding CSharpHexadecimalNumbers, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0354}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0355}" IsChecked="{Binding CSharpInsertParenthesesForReadability, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0356}" />
 
-                        <TextBlock Classes="section" Text="Member order" />
-                        <CheckBox Content="Order members in source code order" IsChecked="{Binding CSharpUseSourceCodeOrder, Mode=TwoWay}" />
-                        <TextBlock Classes="hint" Text="Decompilation order (used when members are not ordered by source code):" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0357}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0358}" IsChecked="{Binding CSharpUseSourceCodeOrder, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0359}" />
                         <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="1." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0360}" Width="28" VerticalAlignment="Center" />
                             <ComboBox x:Name="CSharpDecompilationOrderCombo0" Grid.Row="0" Grid.Column="1" Width="180" SelectedIndex="{Binding CSharpDecompilationOrder0, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="2." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0361}" Width="28" VerticalAlignment="Center" />
                             <ComboBox x:Name="CSharpDecompilationOrderCombo1" Grid.Row="1" Grid.Column="1" Width="180" SelectedIndex="{Binding CSharpDecompilationOrder1, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="3." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0362}" Width="28" VerticalAlignment="Center" />
                             <ComboBox x:Name="CSharpDecompilationOrderCombo2" Grid.Row="2" Grid.Column="1" Width="180" SelectedIndex="{Binding CSharpDecompilationOrder2, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="4." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0363}" Width="28" VerticalAlignment="Center" />
                             <ComboBox x:Name="CSharpDecompilationOrderCombo3" Grid.Row="3" Grid.Column="1" Width="180" SelectedIndex="{Binding CSharpDecompilationOrder3, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="5." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0364}" Width="28" VerticalAlignment="Center" />
                             <ComboBox x:Name="CSharpDecompilationOrderCombo4" Grid.Row="4" Grid.Column="1" Width="180" SelectedIndex="{Binding CSharpDecompilationOrder4, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
                         </Grid>
                         <Border Classes="card" Margin="0,10,0,0">
                             <StackPanel Spacing="3">
-                                <TextBlock Text="Engine" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_0365}" FontWeight="SemiBold" />
                                 <TextBlock x:Name="DecompilerInfoText" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
-                                <TextBlock Text="Language version: Latest (C# 14) · Metadata reader: dnlib 4.5.0" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
-                                <TextBlock Text="Bytecode calli uses baseline pseudo calli(...) syntax by default; enable 'Emit calli as function pointer invocation expression' for delegate* invocation output."
+                                <TextBlock Text="{DynamicResource Loc_Recreated_0366}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_0367}"
                                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
@@ -323,77 +326,77 @@
                 <!-- ===== Decompiler > IL ===== -->
                 <ScrollViewer x:Name="PageDecompilerIL" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="4" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="IL" />
-                        <TextBlock Classes="page-desc" Text="ReflectionDisassembler IL output options. Changes apply when an IL document is (re)opened." />
-                        <TextBlock Classes="section" Text="Disassembler" />
-                        <CheckBox Content="Show XML documentation comments" IsChecked="{Binding ILShowXmlDocumentation, Mode=TwoWay}" ToolTip.Tip="Emit /// XML documentation comments before IL definitions when a sidecar .xml documentation file exists." />
-                        <CheckBox Content="Show tokens, RVAs and file offsets" IsChecked="{Binding ILShowTokenAndRvaComments, Mode=TwoWay}" ToolTip.Tip="Emit // Token/RID/RVA/File Offset comments before IL type and member definitions" />
-                        <CheckBox Content="Show IL instruction bytes" IsChecked="{Binding ILShowInstructionBytes, Mode=TwoWay}" ToolTip.Tip="ICSharpCode.Decompiler 11.3 combines instruction bytes and raw RVA offsets in one disassembler option." />
-                        <CheckBox Content="Show IL opcode comments" IsChecked="{Binding ILShowOpCodeComments, Mode=TwoWay}" ToolTip.Tip="Append an opcode comment to each IL instruction line" />
-                        <CheckBox Content="Sort methods, fields, properties, events and types" IsChecked="{Binding ILSortMembers, Mode=TwoWay}" ToolTip.Tip="Sort nested types, fields, methods, properties and events by name." />
-                        <CheckBox Content="Show line numbers and filenames if available" IsChecked="{Binding ILShowLineNumbersAndFilenames, Mode=TwoWay}" ToolTip.Tip="Show PDB sequence points / source info when available" />
-                        <CheckBox Content="Hexadecimal numbers" IsChecked="{Binding ILHexadecimalNumbers, Mode=TwoWay}" ToolTip.Tip="Format IL integer operands and primitive constants in hexadecimal (values above 9)." />
-                        <TextBlock Classes="section" Text="Additional ICSharpCode.Decompiler options" />
-                        <CheckBox Content="Show metadata tokens in comments" IsChecked="{Binding ILShowMetadataTokens, Mode=TwoWay}" />
-                        <CheckBox Content="Format metadata tokens in base 10" IsChecked="{Binding ILShowMetadataTokensInBase10, Mode=TwoWay}" />
-                        <CheckBox Content="Show raw RVA offsets and instruction bytes" IsChecked="{Binding ILShowRawRVAOffsetAndBytes, Mode=TwoWay}" />
-                        <CheckBox Content="Expand member definitions" IsChecked="{Binding ILExpandMemberDefinitions, Mode=TwoWay}" />
-                        <CheckBox Content="Decode custom attribute blobs" IsChecked="{Binding ILDecodeCustomAttributeBlobs, Mode=TwoWay}" />
-                        <CheckBox Content="Detect control flow structure (labels/branches)" IsChecked="{Binding ILDetectControlStructure, Mode=TwoWay}" />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0127}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0368}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_DisassemblerDlgTabTitle}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0292}" IsChecked="{Binding ILShowXmlDocumentation, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0369}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0293}" IsChecked="{Binding ILShowTokenAndRvaComments, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0370}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0371}" IsChecked="{Binding ILShowInstructionBytes, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0372}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0373}" IsChecked="{Binding ILShowOpCodeComments, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0374}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0375}" IsChecked="{Binding ILSortMembers, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0376}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0377}" IsChecked="{Binding ILShowLineNumbersAndFilenames, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0378}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0353}" IsChecked="{Binding ILHexadecimalNumbers, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0379}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0380}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0381}" IsChecked="{Binding ILShowMetadataTokens, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0382}" IsChecked="{Binding ILShowMetadataTokensInBase10, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0383}" IsChecked="{Binding ILShowRawRVAOffsetAndBytes, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0334}" IsChecked="{Binding ILExpandMemberDefinitions, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0384}" IsChecked="{Binding ILDecodeCustomAttributeBlobs, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0385}" IsChecked="{Binding ILDetectControlStructure, Mode=TwoWay}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Compiler > Auto Compile ===== -->
                 <ScrollViewer x:Name="PageCompilerAutoCompile" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Auto Compile" />
-                        <TextBlock Classes="page-desc" Text="Automatically compile the C# source in the Edit Code window after you stop typing. Diagnostics update live; the Compile button is still required to apply changes to the assembly." />
-                        <CheckBox Content="Automatically compile after editing" IsChecked="{Binding AutoCompileEnabled, Mode=TwoWay}" />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0386}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0387}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0388}" IsChecked="{Binding AutoCompileEnabled, Mode=TwoWay}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Delay before compiling (ms)" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0389}" />
                             <NumericUpDown Width="150" Minimum="50" Maximum="10000" Increment="50" FormatString="0"
                                            Value="{Binding AutoCompileDelayMilliseconds, Mode=TwoWay}" />
                         </StackPanel>
-                        <TextBlock Classes="hint" Text="Delay is clamped to 50–10000 ms. Auto compile only reports diagnostics and never applies or closes the Edit Code window." />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0390}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Compiler > C# ===== -->
                 <ScrollViewer x:Name="PageCompilerCSharp" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="C#" />
-                        <TextBlock Classes="page-desc" Text="Roslyn compiler options applied to C# compile and IntelliSense completion requests in the Assembly Editor." />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0126}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0391}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Language version" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0392}" />
                             <ComboBox x:Name="CompilerLanguageCombo" Width="220" SelectionChanged="CompilerLanguageCombo_SelectionChanged">
-                                <ComboBoxItem Content="Latest" />
-                                <ComboBoxItem Content="Preview" />
-                                <ComboBoxItem Content="C# 15" />
-                                <ComboBoxItem Content="C# 14" />
-                                <ComboBoxItem Content="C# 13" />
-                                <ComboBoxItem Content="C# 12" />
-                                <ComboBoxItem Content="C# 11" />
-                                <ComboBoxItem Content="C# 10" />
-                                <ComboBoxItem Content="C# 9" />
-                                <ComboBoxItem Content="C# 8" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0393}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0267}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0394}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0395}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0396}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0397}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0398}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0399}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0400}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0401}" />
                             </ComboBox>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Preprocessor symbols" VerticalAlignment="Top" Margin="0,5,0,0" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0402}" VerticalAlignment="Top" Margin="0,5,0,0" />
                             <TextBox Width="380" Text="{Binding CSharpCompilerPreprocessorSymbols, Mode=TwoWay}"
-                                     PlaceholderText="TRACE;DEBUG" />
+                                     PlaceholderText="{DynamicResource Loc_Recreated_0403}" />
                         </StackPanel>
-                        <TextBlock Classes="hint" Text="Conditional compilation symbols separated by ';' or ','." />
-                        <CheckBox Content="Allow unsafe code" IsChecked="{Binding CSharpCompilerAllowUnsafe, Mode=TwoWay}" />
-                        <CheckBox Content="Check for arithmetic overflow / underflow" IsChecked="{Binding CSharpCompilerCheckOverflow, Mode=TwoWay}" />
-                        <CheckBox Content="Optimize code (Release build)" IsChecked="{Binding CSharpCompilerOptimize, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0404}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0405}" IsChecked="{Binding CSharpCompilerAllowUnsafe, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0406}" IsChecked="{Binding CSharpCompilerCheckOverflow, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0407}" IsChecked="{Binding CSharpCompilerOptimize, Mode=TwoWay}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Nullable context" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0408}" />
                             <ComboBox x:Name="CompilerNullableCombo" Width="180" SelectionChanged="CompilerNullableCombo_SelectionChanged">
-                                <ComboBoxItem Content="Disable" />
-                                <ComboBoxItem Content="Warnings" />
-                                <ComboBoxItem Content="Annotations" />
-                                <ComboBoxItem Content="Enable" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0409}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0410}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0411}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_0412}" />
                             </ComboBox>
                         </StackPanel>
                     </StackPanel>
@@ -402,13 +405,13 @@
                 <!-- ===== Code Editor > General ===== -->
                 <ScrollViewer x:Name="PageCodeEditorGeneral" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="General" />
-                        <TextBlock Classes="page-desc" Text="Editable C# / IL editor behavior (Edit Code window and the whole-module IL editor)." />
-                        <CheckBox Content="Show line numbers" IsChecked="{Binding CodeEditorShowLineNumbers, Mode=TwoWay}" />
-                        <CheckBox Content="Word wrap" IsChecked="{Binding CodeEditorWordWrap, Mode=TwoWay}" />
-                        <CheckBox Content="Highlight current line" IsChecked="{Binding CodeEditorHighlightCurrentLine, Mode=TwoWay}" />
-                        <CheckBox Content="Allow scrolling past the end of the document" IsChecked="{Binding CodeEditorAllowScrollBelowDocument, Mode=TwoWay}" />
-                        <CheckBox Content="Enable hyperlinks" IsChecked="{Binding CodeEditorEnableHyperlinks, Mode=TwoWay}" />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_GeneralSettings}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0413}" />
+                        <CheckBox Content="{DynamicResource Loc_DisplaySettings_ShowLineNumbers}" IsChecked="{Binding CodeEditorShowLineNumbers, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0767}" IsChecked="{Binding CodeEditorWordWrap, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_TextEditorHighlightCurrentLine}" IsChecked="{Binding CodeEditorHighlightCurrentLine, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0415}" IsChecked="{Binding CodeEditorAllowScrollBelowDocument, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0416}" IsChecked="{Binding CodeEditorEnableHyperlinks, Mode=TwoWay}" />
                         <CheckBox Content="Mouse wheel zoom (Ctrl+mouse wheel)" IsChecked="{Binding CodeEditorMouseWheelZoom, Mode=TwoWay}" />
                         <CheckBox Content="Show zoom control" IsChecked="{Binding CodeEditorShowZoomControl, Mode=TwoWay}" />
                         <CheckBox Content="Show line separators" IsChecked="{Binding CodeEditorLineSeparators, Mode=TwoWay}" />
@@ -426,96 +429,96 @@
                             </ComboBox>
                         </StackPanel>
                         <TextBlock Classes="hint" Text="AvaloniaEdit does not expose a selection-margin toggle or ClearType setting; those options are not offered for the code editor." />
-                        <TextBlock Classes="section" Text="Font override" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0417}" />
                         <TextBox Width="430" HorizontalAlignment="Left"
                                  Text="{Binding CodeEditorFontFamily, Mode=TwoWay}"
-                                 PlaceholderText="Leave empty to use the Environment > Fonts family" />
+                                 PlaceholderText="{DynamicResource Loc_Recreated_0418}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Font size override" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0419}" />
                             <NumericUpDown Width="140" Minimum="0" Maximum="200" Increment="0.5" FormatString="0.#"
                                            Value="{Binding CodeEditorFontSize, Mode=TwoWay}" />
                         </StackPanel>
-                        <TextBlock Classes="hint" Text="An override of 0 or an empty family uses the value configured in Environment > Fonts." />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0420}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Code Editor > Tabs ===== -->
                 <ScrollViewer x:Name="PageCodeEditorTabs" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Tabs" />
-                        <TextBlock Classes="page-desc" Text="Tab and indentation settings for the editable code editor." />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_TabsSettings}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0421}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Tab size" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0773}" />
                             <NumericUpDown Width="120" Minimum="1" Maximum="60" Increment="1" FormatString="0"
                                            Value="{Binding CodeEditorTabSize, Mode=TwoWay}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Indentation size" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0423}" />
                             <NumericUpDown Width="120" Minimum="1" Maximum="16" Increment="1" FormatString="0"
                                            Value="{Binding CodeEditorIndentationSize, Mode=TwoWay}" />
                         </StackPanel>
-                        <CheckBox Content="Convert tabs to spaces" IsChecked="{Binding CodeEditorConvertTabsToSpaces, Mode=TwoWay}" />
-                        <TextBlock Classes="hint" Text="Tab size accepts 1–60 (baseline range); indentation size accepts 1–16." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0770}" IsChecked="{Binding CodeEditorConvertTabsToSpaces, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0425}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Code Editor > Advanced ===== -->
                 <ScrollViewer x:Name="PageCodeEditorAdvanced" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Advanced" />
-                        <TextBlock Classes="page-desc" Text="Whitespace rendering in the editable code editor." />
-                        <CheckBox Content="Show spaces" IsChecked="{Binding CodeEditorShowSpaces, Mode=TwoWay}" />
-                        <CheckBox Content="Show tabs" IsChecked="{Binding CodeEditorShowTabs, Mode=TwoWay}" />
-                        <CheckBox Content="Show end-of-line characters" IsChecked="{Binding CodeEditorShowEndOfLine, Mode=TwoWay}" />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_AdvancedSettings}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0426}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0427}" IsChecked="{Binding CodeEditorShowSpaces, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0428}" IsChecked="{Binding CodeEditorShowTabs, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0429}" IsChecked="{Binding CodeEditorShowEndOfLine, Mode=TwoWay}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Text Viewer > General ===== -->
                 <ScrollViewer x:Name="PageTextViewerGeneral" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="General" />
-                        <TextBlock Classes="page-desc" Text="Read-only decompiled code viewer (C#, IL, VB, XAML and metadata documents)." />
-                        <CheckBox Content="Show line numbers" IsChecked="{Binding TextViewerShowLineNumbers, Mode=TwoWay}" />
-                        <CheckBox Content="Highlight current line" IsChecked="{Binding TextViewerHighlightCurrentLine, Mode=TwoWay}" />
-                        <CheckBox Content="Word wrap" IsChecked="{Binding TextViewerWordWrap, Mode=TwoWay}" />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_GeneralSettings}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0430}" />
+                        <CheckBox Content="{DynamicResource Loc_DisplaySettings_ShowLineNumbers}" IsChecked="{Binding TextViewerShowLineNumbers, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_TextEditorHighlightCurrentLine}" IsChecked="{Binding TextViewerHighlightCurrentLine, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0767}" IsChecked="{Binding TextViewerWordWrap, Mode=TwoWay}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Zoom (%)" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0431}" />
                             <NumericUpDown Width="130" Minimum="20" Maximum="400" Increment="5" FormatString="0.#"
                                            Value="{Binding TextViewerZoom, Mode=TwoWay}" />
                         </StackPanel>
-                        <TextBlock Classes="hint" Text="Zoom is also available from the View menu and Ctrl+Plus / Ctrl+Minus / Ctrl+0." />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0432}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Text Viewer > Tabs ===== -->
                 <ScrollViewer x:Name="PageTextViewerTabs" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Tabs" />
-                        <TextBlock Classes="page-desc" Text="Tab width used when rendering read-only code documents." />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_TabsSettings}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0433}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Tab size" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0773}" />
                             <NumericUpDown Width="120" Minimum="1" Maximum="60" Increment="1" FormatString="0"
                                            Value="{Binding TextViewerTabSize, Mode=TwoWay}" />
                         </StackPanel>
-                        <TextBlock Classes="hint" Text="Tab size accepts 1–60 (baseline range)." />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0434}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Text Viewer > Advanced ===== -->
                 <ScrollViewer x:Name="PageTextViewerAdvanced" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Advanced" />
-                        <TextBlock Classes="page-desc" Text="Reference highlighting, guides, brace matching and quick-info behavior in the read-only code viewer." />
-                        <CheckBox Content="Highlight and match braces, brackets and parentheses" IsChecked="{Binding TextViewerBraceMatching, Mode=TwoWay}" />
-                        <CheckBox Content="Highlight references to the symbol at the caret" IsChecked="{Binding TextViewerHighlightReferences, Mode=TwoWay}" />
-                        <CheckBox Content="Highlight related keywords" IsChecked="{Binding TextViewerHighlightRelatedKeywords, Mode=TwoWay}" />
-                        <CheckBox Content="Show indent guides" IsChecked="{Binding TextViewerShowIndentGuides, Mode=TwoWay}" />
-                        <CheckBox Content="Show block structure lines" IsChecked="{Binding TextViewerShowBlockStructureLines, Mode=TwoWay}" />
-                        <CheckBox Content="Show XML documentation in quick info" IsChecked="{Binding TextViewerShowXmlDocumentation, Mode=TwoWay}" />
-                        <CheckBox Content="Cut/copy blank line when no selection" IsChecked="{Binding TextViewerCutOrCopyBlankLineIfNoSelection, Mode=TwoWay}" />
-                        <CheckBox Content="Compress blank lines" IsChecked="{Binding TextViewerCompressBlankLines, Mode=TwoWay}" />
-                        <CheckBox Content="Compress lines without alphanumeric characters" IsChecked="{Binding TextViewerCompressLinesWithoutAlphanumeric, Mode=TwoWay}" />
-                        <CheckBox Content="Mouse wheel zoom" IsChecked="{Binding TextViewerMouseWheelZoom, Mode=TwoWay}" ToolTip.Tip="Allow Ctrl+mouse wheel zoom in the code viewer" />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_AdvancedSettings}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0435}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0436}" IsChecked="{Binding TextViewerBraceMatching, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0437}" IsChecked="{Binding TextViewerHighlightReferences, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_TextEditorHighlightRelatedKeywords}" IsChecked="{Binding TextViewerHighlightRelatedKeywords, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_TextEditorShowStructureLines}" IsChecked="{Binding TextViewerShowIndentGuides, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0438}" IsChecked="{Binding TextViewerShowBlockStructureLines, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0439}" IsChecked="{Binding TextViewerShowXmlDocumentation, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0440}" IsChecked="{Binding TextViewerCutOrCopyBlankLineIfNoSelection, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_TextEditorCompressEmptyOrWhitespaceLines}" IsChecked="{Binding TextViewerCompressBlankLines, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0441}" IsChecked="{Binding TextViewerCompressLinesWithoutAlphanumeric, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_TextEditorMouseWheelZoom}" IsChecked="{Binding TextViewerMouseWheelZoom, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0442}" />
                         <CheckBox Content="Show zoom control" IsChecked="{Binding TextViewerShowZoomControl, Mode=TwoWay}" />
                         <CheckBox Content="Show line separators" IsChecked="{Binding TextViewerLineSeparators, Mode=TwoWay}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -548,129 +551,129 @@
                 <!-- ===== Output Window ===== -->
                 <ScrollViewer x:Name="PageOutputWindow" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Output Window" />
-                        <TextBlock Classes="page-desc" Text="Application log rendering in the bottom Output tool window." />
-                        <CheckBox Content="Show timestamps" IsChecked="{Binding OutputShowTimestamps, Mode=TwoWay}" />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_OutputWindowSettings}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0444}" />
+                        <CheckBox Content="{DynamicResource Loc_TextEditorShowTimestamps}" IsChecked="{Binding OutputShowTimestamps, Mode=TwoWay}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Timestamp format" />
-                            <TextBox Width="200" Text="{Binding OutputTimestampFormat, Mode=TwoWay}" PlaceholderText="HH:mm:ss.fff" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_TimestampDateTimeFormat}" />
+                            <TextBox Width="200" Text="{Binding OutputTimestampFormat, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_0445}" />
                         </StackPanel>
-                        <TextBlock Classes="hint" Text="Standard .NET date/time format string (baseline default HH:mm:ss.fff). Invalid or empty formats fall back to HH:mm:ss." />
-                        <CheckBox Content="Word wrap" IsChecked="{Binding OutputWordWrap, Mode=TwoWay}" />
-                        <CheckBox Content="Show line numbers" IsChecked="{Binding OutputShowLineNumbers, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0446}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0767}" IsChecked="{Binding OutputWordWrap, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_DisplaySettings_ShowLineNumbers}" IsChecked="{Binding OutputShowLineNumbers, Mode=TwoWay}" />
                         <CheckBox Content="Highlight current line" IsChecked="{Binding OutputHighlightCurrentLine, Mode=TwoWay}" />
                         <CheckBox Content="Show virtual space" IsChecked="{Binding OutputShowVirtualSpace, Mode=TwoWay}" />
-                        <TextBlock Classes="hint" Text="The Output panel also provides a source selector (Application/Extensions/etc.), Clear All (Ctrl+L), Save (Ctrl+S), Word Wrap (Ctrl+E, Ctrl+W), Copy and context-menu toggles." />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0447}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Assembly Explorer ===== -->
                 <ScrollViewer x:Name="PageAssemblyExplorer" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Assembly Explorer" />
-                        <TextBlock Classes="page-desc" Text="Display options for the Assembly Explorer tree." />
-                        <CheckBox Content="Show metadata tokens next to types and members" IsChecked="{Binding ExplorerShowMetadataTokens, Mode=TwoWay}" />
-                        <CheckBox Content="Show assembly version" IsChecked="{Binding ExplorerShowAssemblyVersion, Mode=TwoWay}" />
-                        <CheckBox Content="Show assembly public key token" IsChecked="{Binding ExplorerShowAssemblyPublicKeyToken, Mode=TwoWay}" />
-                        <CheckBox Content="Single-click expands nodes" IsChecked="{Binding ExplorerSingleClickExpand, Mode=TwoWay}" />
-                        <CheckBox Content="Syntax highlight" IsChecked="{Binding ExplorerSyntaxHighlight, Mode=TwoWay}" />
-                        <CheckBox Content="Show compiler-generated types and members" IsChecked="{Binding ExplorerShowCompilerGeneratedMembers, Mode=TwoWay}" />
-                        <TextBlock Classes="hint" Text="Compiler-generated members are hidden in C# and VB views unless enabled; IL view always shows them." />
-                        <TextBlock Classes="section" Text="Member order" />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_AssemblyExplorerTitle}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0448}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0449}" IsChecked="{Binding ExplorerShowMetadataTokens, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_DisplaySettings_ShowAssemblyVersion}" IsChecked="{Binding ExplorerShowAssemblyVersion, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_DisplaySettings_ShowAssemblyPublicKeyToken}" IsChecked="{Binding ExplorerShowAssemblyPublicKeyToken, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_AssemblyExplorerSettings_SingleClickExpandNodes}" IsChecked="{Binding ExplorerSingleClickExpand, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_AssemblyExplorerSettings_SyntaxHighlight}" IsChecked="{Binding ExplorerSyntaxHighlight, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0450}" IsChecked="{Binding ExplorerShowCompilerGeneratedMembers, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0451}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0357}" />
                         <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="1." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0360}" Width="28" VerticalAlignment="Center" />
                             <ComboBox Grid.Row="0" Grid.Column="1" Width="180" SelectedIndex="{Binding ExplorerMemberOrder0, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="2." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0361}" Width="28" VerticalAlignment="Center" />
                             <ComboBox Grid.Row="1" Grid.Column="1" Width="180" SelectedIndex="{Binding ExplorerMemberOrder1, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="3." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0362}" Width="28" VerticalAlignment="Center" />
                             <ComboBox Grid.Row="2" Grid.Column="1" Width="180" SelectedIndex="{Binding ExplorerMemberOrder2, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="4." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0363}" Width="28" VerticalAlignment="Center" />
                             <ComboBox Grid.Row="3" Grid.Column="1" Width="180" SelectedIndex="{Binding ExplorerMemberOrder3, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="5." Width="28" VerticalAlignment="Center" />
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0364}" Width="28" VerticalAlignment="Center" />
                             <ComboBox Grid.Row="4" Grid.Column="1" Width="180" SelectedIndex="{Binding ExplorerMemberOrder4, Mode=TwoWay}">
-                                <ComboBoxItem Content="Nested Types" /><ComboBoxItem Content="Fields" /><ComboBoxItem Content="Events" /><ComboBoxItem Content="Properties" /><ComboBoxItem Content="Methods" />
+                                <ComboBoxItem Content="{DynamicResource Loc_MemberKind_NestedTypes}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Fields}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Events}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Properties}" /><ComboBoxItem Content="{DynamicResource Loc_MemberKind_Methods}" />
                             </ComboBox>
                         </Grid>
-                        <TextBlock Classes="hint" Text="Member order changes refresh the loaded assembly trees." />
-                        <TextBlock Classes="section" Text="Dragged items filter" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0452}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_AssemblyExplorerSettings_Filter}" />
                         <ComboBox Width="200" HorizontalAlignment="Left" SelectedIndex="{Binding ExplorerFilterDraggedItems, Mode=TwoWay}">
-                            <ComboBoxItem Content="All" /><ComboBoxItem Content="All supported" /><ComboBoxItem Content=".NET only" />
+                            <ComboBoxItem Content="{DynamicResource Loc_DocumentFilterType_All}" /><ComboBoxItem Content="{DynamicResource Loc_DocumentFilterType_AllSupported}" /><ComboBoxItem Content="{DynamicResource Loc_DocumentFilterType_DotNetOnly}" />
                         </ComboBox>
-                        <TextBlock Classes="hint" Text="Specifies which files are accepted when dragging items into the Assembly Explorer." />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0453}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Debugger ===== -->
                 <ScrollViewer x:Name="PageDebugger" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="4" MaxWidth="700" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Debugger" />
-                        <TextBlock Classes="page-desc" Text="Defaults used when opening the interactive netcoredbg debugger. Value formatting, sorting, variable filtering, compiler-generated filtering, changed-variable highlighting, Just My Code, step filters, stop-at-entry, call stack display, output categories, output logging and tool state are wired to the Debugger window. Disabled controls are not supported by netcoredbg adapter (property evaluation/function calls, string conversion, Ignore Debugger.Break(), process-memory modules, async debugging, MDA, anti-debug hooks, JIT-optimization suppression, debugger syntax highlighting, deprecated-member hiding, return values); their values are persisted for profile compatibility only." />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0454}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0455}" />
 
-                        <TextBlock Classes="section" Text="General" />
-                        <CheckBox Content="Stop at entry by default when launching" IsChecked="{Binding DebuggerStopAtEntryDefault, Mode=TwoWay}" />
-                        <CheckBox Content="Log debug session output to the Output window" IsChecked="{Binding DebuggerLogSessionOutput, Mode=TwoWay}" />
-                        <CheckBox Content="Show values in hexadecimal" IsChecked="{Binding DebuggerUseHexadecimal, Mode=TwoWay}" />
-                        <CheckBox Content="Use digit separators" IsChecked="{Binding DebuggerUseDigitSeparators, Mode=TwoWay}" />
-                        <CheckBox Content="Enable syntax highlighting" IsChecked="{Binding DebuggerSyntaxHighlight, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter (debugger panes are plain text)." />
-                        <CheckBox Content="Display full strings (do not truncate)" IsChecked="{Binding DebuggerFullString, Mode=TwoWay}" />
-                        <CheckBox Content="Show the Locals window when the debugger starts" IsChecked="{Binding DebuggerAutoOpenLocalsWindow, Mode=TwoWay}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_GeneralSettings}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0456}" IsChecked="{Binding DebuggerStopAtEntryDefault, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0457}" IsChecked="{Binding DebuggerLogSessionOutput, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0458}" IsChecked="{Binding DebuggerUseHexadecimal, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0459}" IsChecked="{Binding DebuggerUseDigitSeparators, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0460}" IsChecked="{Binding DebuggerSyntaxHighlight, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter (debugger panes are plain text)." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0461}" IsChecked="{Binding DebuggerFullString, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0462}" IsChecked="{Binding DebuggerAutoOpenLocalsWindow, Mode=TwoWay}" />
 
-                        <TextBlock Classes="section" Text="Disable debugger detection" />
-                        <TextBlock Classes="hint" Text="Not supported by netcoredbg adapter (no native Windows hooks or anti-debug launch options). Controls are disabled; values are persisted for profile compatibility." />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0463}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0464}" />
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="0" IsEnabled="False">
-                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="IsDebuggerPresent" IsChecked="{Binding DebuggerAntiIsDebuggerPresent, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="CheckRemoteDebuggerPresent" IsChecked="{Binding DebuggerAntiCheckRemoteDebuggerPresent, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                            <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="System.Diagnostics.Debugger" IsChecked="{Binding DebuggerPreventManagedDebuggerDetection, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="NtRaiseHardError" IsChecked="{Binding DebuggerAntiNtRaiseHardError, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="CloseHandle" IsChecked="{Binding DebuggerAntiCloseHandle, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Grid.Row="0" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0465}" IsChecked="{Binding DebuggerAntiIsDebuggerPresent, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Grid.Row="0" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0466}" IsChecked="{Binding DebuggerAntiCheckRemoteDebuggerPresent, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Grid.Row="1" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0467}" IsChecked="{Binding DebuggerPreventManagedDebuggerDetection, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Grid.Row="1" Grid.Column="1" Classes="compact" Content="{DynamicResource Loc_Recreated_0468}" IsChecked="{Binding DebuggerAntiNtRaiseHardError, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Grid.Row="2" Grid.Column="0" Classes="compact" Content="{DynamicResource Loc_Recreated_0469}" IsChecked="{Binding DebuggerAntiCloseHandle, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
                         </Grid>
 
-                        <TextBlock Classes="section" Text="Property evaluation and stepping" />
-                        <CheckBox x:Name="DebuggerPropertyEvalCheckBox" Content="Enable property evaluation and other implicit function calls" IsChecked="{Binding DebuggerPropertyEvalAndFunctionCalls, Mode=TwoWay}" IsEnabled="False" IsCheckedChanged="DebuggerPropertyEval_Changed" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                        <CheckBox x:Name="DebuggerStringConversionCheckBox" Content="Call string-conversion function on objects in variable windows" IsChecked="{Binding DebuggerUseStringConversionFunction, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                        <CheckBox Content="Step over properties and operators" IsChecked="{Binding DebuggerStepOverPropertiesAndOperators, Mode=TwoWay}" ToolTip.Tip="Client-side step loop: steps out of property/operator methods." />
-                        <CheckBox Content="Ignore Debugger.Break() and break instructions" IsChecked="{Binding DebuggerIgnoreBreakInstructions, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0470}" />
+                        <CheckBox x:Name="DebuggerPropertyEvalCheckBox" Content="{DynamicResource Loc_Recreated_0471}" IsChecked="{Binding DebuggerPropertyEvalAndFunctionCalls, Mode=TwoWay}" IsEnabled="False" IsCheckedChanged="DebuggerPropertyEval_Changed" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                        <CheckBox x:Name="DebuggerStringConversionCheckBox" Content="{DynamicResource Loc_Recreated_0472}" IsChecked="{Binding DebuggerUseStringConversionFunction, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0473}" IsChecked="{Binding DebuggerStepOverPropertiesAndOperators, Mode=TwoWay}" ToolTip.Tip="Client-side step loop: steps out of property/operator methods." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0474}" IsChecked="{Binding DebuggerIgnoreBreakInstructions, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
 
-                        <TextBlock Classes="section" Text="Windows, processes and exceptions" />
-                        <CheckBox Content="Debug files loaded from process memory (don't use files on disk)" IsChecked="{Binding DebuggerUseMemoryModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                        <CheckBox Content="Break all processes when one process breaks" IsChecked="{Binding DebuggerBreakAllProcesses, Mode=TwoWay}" />
-                        <CheckBox Content="Enable async debugging" IsChecked="{Binding DebuggerAsyncDebugging, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                        <CheckBox Content="Focus the debugged process" IsChecked="{Binding DebuggerFocusActiveProcess, Mode=TwoWay}" />
-                        <CheckBox Content="Bring dnSpy to the foreground when the process breaks" IsChecked="{Binding DebuggerFocusDebuggerWhenProcessBreaks, Mode=TwoWay}" />
-                        <CheckBox Content="Redirect GUI console output to the Output window" IsChecked="{Binding DebuggerRedirectGuiConsoleOutput, Mode=TwoWay}" ToolTip.Tip="DAP console output capture: when off, program stdout/stderr is not shown or mirrored." />
-                        <CheckBox Content="Enable Managed Debugging Assistants (MDA)" IsChecked="{Binding DebuggerEnableManagedDebuggingAssistants, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                        <CheckBox x:Name="DebuggerJmcCheckBox" Content="Enable Just My Code" IsChecked="{Binding DebuggerEnableJustMyCodeDebugging, Mode=TwoWay}" IsCheckedChanged="DebuggerJmc_Changed" />
-                        <CheckBox x:Name="DebuggerStepOverSystemCheckBox" Content="Step over code in system modules" IsChecked="{Binding DebuggerStepOverCodeInSystemModules, Mode=TwoWay}" ToolTip.Tip="Client-side step loop." />
-                        <CheckBox x:Name="DebuggerOnlyPrimaryCheckBox" Content="Only step into code in the primary module" IsChecked="{Binding DebuggerOnlyStepIntoCodeInPrimaryModule, Mode=TwoWay}" ToolTip.Tip="Client-side step loop." />
-                        <CheckBox Content="Show raw structure of objects in variable windows" IsChecked="{Binding DebuggerShowRawStructureOfObjects, Mode=TwoWay}" />
-                        <CheckBox Content="Ignore unhandled exceptions" IsChecked="{Binding DebuggerIgnoreUnhandledExceptions, Mode=TwoWay}" ToolTip.Tip="Client-side stop filter (works when Break on all exceptions is off)." />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0475}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0476}" IsChecked="{Binding DebuggerUseMemoryModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0477}" IsChecked="{Binding DebuggerBreakAllProcesses, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0478}" IsChecked="{Binding DebuggerAsyncDebugging, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0479}" IsChecked="{Binding DebuggerFocusActiveProcess, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0480}" IsChecked="{Binding DebuggerFocusDebuggerWhenProcessBreaks, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0481}" IsChecked="{Binding DebuggerRedirectGuiConsoleOutput, Mode=TwoWay}" ToolTip.Tip="DAP console output capture: when off, program stdout/stderr is not shown or mirrored." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0482}" IsChecked="{Binding DebuggerEnableManagedDebuggingAssistants, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                        <CheckBox x:Name="DebuggerJmcCheckBox" Content="{DynamicResource Loc_Recreated_0483}" IsChecked="{Binding DebuggerEnableJustMyCodeDebugging, Mode=TwoWay}" IsCheckedChanged="DebuggerJmc_Changed" />
+                        <CheckBox x:Name="DebuggerStepOverSystemCheckBox" Content="{DynamicResource Loc_Recreated_0484}" IsChecked="{Binding DebuggerStepOverCodeInSystemModules, Mode=TwoWay}" ToolTip.Tip="Client-side step loop." />
+                        <CheckBox x:Name="DebuggerOnlyPrimaryCheckBox" Content="{DynamicResource Loc_Recreated_0485}" IsChecked="{Binding DebuggerOnlyStepIntoCodeInPrimaryModule, Mode=TwoWay}" ToolTip.Tip="Client-side step loop." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0486}" IsChecked="{Binding DebuggerShowRawStructureOfObjects, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0487}" IsChecked="{Binding DebuggerIgnoreUnhandledExceptions, Mode=TwoWay}" ToolTip.Tip="Client-side stop filter (works when Break on all exceptions is off)." />
                         <StackPanel Spacing="2" IsEnabled="False">
-                            <TextBlock Classes="section" Text="Suppress JIT optimization on module load" />
-                            <CheckBox Content="System modules" IsChecked="{Binding DebuggerSuppressJITOptimizationSystemModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
-                            <CheckBox Content="Program modules" IsChecked="{Binding DebuggerSuppressJITOptimizationProgramModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0488}" />
+                            <CheckBox Content="{DynamicResource Loc_Recreated_0489}" IsChecked="{Binding DebuggerSuppressJITOptimizationSystemModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
+                            <CheckBox Content="{DynamicResource Loc_Recreated_0490}" IsChecked="{Binding DebuggerSuppressJITOptimizationProgramModules, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter." />
                         </StackPanel>
 
-                        <TextBlock Classes="section" Text="Variables and member display" />
-                        <CheckBox Content="Hide compiler-generated members" IsChecked="{Binding DebuggerHideCompilerGeneratedMembers, Mode=TwoWay}" />
-                        <CheckBox Content="Respect HideMember attributes" IsChecked="{Binding DebuggerRespectHideMemberAttributes, Mode=TwoWay}" />
-                        <CheckBox Content="Hide deprecated members in variable windows" IsChecked="{Binding DebuggerHideDeprecatedError, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter (no obsolete metadata in DAP variables)." />
-                        <CheckBox Content="Sort parameters" IsChecked="{Binding DebuggerSortParameters, Mode=TwoWay}" />
-                        <CheckBox Content="Sort locals" IsChecked="{Binding DebuggerSortLocals, Mode=TwoWay}" />
-                        <CheckBox Content="Group parameters and locals together" IsChecked="{Binding DebuggerGroupParametersAndLocalsTogether, Mode=TwoWay}" />
-                        <CheckBox Content="Show compiler-generated variables" IsChecked="{Binding DebuggerShowCompilerGeneratedVariables, Mode=TwoWay}" />
-                        <CheckBox Content="Show decompiler-generated variables" IsChecked="{Binding DebuggerShowDecompilerGeneratedVariables, Mode=TwoWay}" />
-                        <CheckBox Content="Show raw locals" IsChecked="{Binding DebuggerShowRawLocals, Mode=TwoWay}" />
-                        <CheckBox Content="Show return values" IsChecked="{Binding DebuggerShowReturnValues, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="netcoredbg DAP does not provide return values (shown if a future adapter supplies them)." />
-                        <CheckBox Content="Highlight changed variables" IsChecked="{Binding DebuggerHighlightChangedVariables, Mode=TwoWay}" />
-                        <CheckBox Content="Show only public members" IsChecked="{Binding DebuggerShowOnlyPublicMembers, Mode=TwoWay}" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_0491}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0492}" IsChecked="{Binding DebuggerHideCompilerGeneratedMembers, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0493}" IsChecked="{Binding DebuggerRespectHideMemberAttributes, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0494}" IsChecked="{Binding DebuggerHideDeprecatedError, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="Not supported by netcoredbg adapter (no obsolete metadata in DAP variables)." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0495}" IsChecked="{Binding DebuggerSortParameters, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0496}" IsChecked="{Binding DebuggerSortLocals, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0497}" IsChecked="{Binding DebuggerGroupParametersAndLocalsTogether, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0498}" IsChecked="{Binding DebuggerShowCompilerGeneratedVariables, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0499}" IsChecked="{Binding DebuggerShowDecompilerGeneratedVariables, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0500}" IsChecked="{Binding DebuggerShowRawLocals, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0501}" IsChecked="{Binding DebuggerShowReturnValues, Mode=TwoWay}" IsEnabled="False" ToolTip.Tip="netcoredbg DAP does not provide return values (shown if a future adapter supplies them)." />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0502}" IsChecked="{Binding DebuggerHighlightChangedVariables, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0503}" IsChecked="{Binding DebuggerShowOnlyPublicMembers, Mode=TwoWay}" />
 
                         <TextBlock Classes="section" Text="Debugger output logger categories" />
                         <TextBlock Classes="hint" Text="Persisted category toggles for the Debugger window Output panel; enabled categories are also mirrored to the main Output window when 'Log debug session output' is checked." />
@@ -697,12 +700,12 @@
                             <CheckBox Grid.Row="4" Grid.Column="0" Classes="compact" Content="Intrinsic keywords" IsChecked="{Binding DebuggerCallStackShowIntrinsicKeywords, Mode=TwoWay}" />
                         </Grid>
 
-                        <TextBlock Classes="section" Text="Language" />
+                        <TextBlock Classes="section" Text="{DynamicResource Loc_LanguageCommand}" />
                         <Border Classes="card">
                             <StackPanel Spacing="3">
-                                <TextBlock Text="Debug engine: .NET (netcoredbg DAP, bundled)" FontSize="12" />
-                                <TextBlock Text="Language: C# / IL / VB" FontSize="12" />
-                                <TextBlock Text="The baseline .NET Framework/Unity runtime and language pickers are omitted because only the netcoredbg DAP engine is available on this platform; no non-functional engine combo is shown."
+                                <TextBlock Text="{DynamicResource Loc_Recreated_0504}" FontSize="12" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_0505}" FontSize="12" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_0506}"
                                            FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
@@ -712,54 +715,54 @@
                 <!-- ===== BAML Decompiler ===== -->
                 <ScrollViewer x:Name="PageBamlDecompiler" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="BAML Decompiler" />
-                        <TextBlock Classes="page-desc" Text="Controls how WPF BAML resources are opened from Assembly Explorer and formatted when converted to XAML." />
-                        <CheckBox Content="Automatically decompile BAML resources to XAML" IsChecked="{Binding BamlAutoDecompileResources, Mode=TwoWay}" />
-                        <TextBlock Classes="hint" Text="When disabled, BAML resources open as a raw resource preview instead of decompiled XAML." />
-                        <CheckBox Content="Show one attribute per line" IsChecked="{Binding BamlOneAttributePerLine, Mode=TwoWay}" />
-                        <CheckBox Content="Use tabs" IsChecked="{Binding BamlUseTabs, Mode=TwoWay}" />
-                        <CheckBox Content="Disassemble BAML" IsChecked="{Binding BamlDisassembleBaml, Mode=TwoWay}" ToolTip.Tip="Emit a readable BAML record listing instead of XAML (baseline Disassemble BAML)" />
-                        <CheckBox Content="Emit error comments in XAML" IsChecked="{Binding BamlEmitErrorComments, Mode=TwoWay}" />
-                        <TextBlock Classes="hint" Text="Formatting options apply the next time a BAML resource is decompiled. The BAML document context-menu Disassemble toggle and Save XAML/BAML saver remain future work." />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0507}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0508}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0509}" IsChecked="{Binding BamlAutoDecompileResources, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0510}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0511}" IsChecked="{Binding BamlOneAttributePerLine, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0512}" IsChecked="{Binding BamlUseTabs, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0513}" IsChecked="{Binding BamlDisassembleBaml, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0514}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0515}" IsChecked="{Binding BamlEmitErrorComments, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0516}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== REPL / C# Interactive ===== -->
                 <ScrollViewer x:Name="PageRepl" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="REPL" />
-                        <TextBlock Classes="page-desc" Text="C# Interactive input and output panel font and wrapping." />
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_ReplSettings}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0517}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Font family" />
-                            <TextBox Width="380" Text="{Binding ReplFontFamily, Mode=TwoWay}" PlaceholderText="DejaVu Sans Mono, monospace" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0518}" />
+                            <TextBox Width="380" Text="{Binding ReplFontFamily, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_0519}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Font size" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0520}" />
                             <ComboBox x:Name="ReplFontSizeCombo" Width="130" SelectionChanged="ReplFontSizeCombo_SelectionChanged" />
                             <NumericUpDown x:Name="ReplFontSizeBox" Width="120" Minimum="1" Maximum="200" Increment="0.5" FormatString="0.##"
                                            Value="{Binding ReplFontSize, Mode=TwoWay}" />
                         </StackPanel>
-                        <CheckBox Content="Word wrap" IsChecked="{Binding ReplWordWrap, Mode=TwoWay}" />
-                        <CheckBox Content="Show line numbers" IsChecked="{Binding ReplLineNumbers, Mode=TwoWay}" />
-                        <CheckBox Content="Highlight current line" IsChecked="{Binding ReplHighlightCurrentLine, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0767}" IsChecked="{Binding ReplWordWrap, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_DisplaySettings_ShowLineNumbers}" IsChecked="{Binding ReplLineNumbers, Mode=TwoWay}" />
+                        <CheckBox Content="{DynamicResource Loc_TextEditorHighlightCurrentLine}" IsChecked="{Binding ReplHighlightCurrentLine, Mode=TwoWay}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Classes="field-label" Text="Tab size" />
+                            <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_0773}" />
                             <NumericUpDown Width="120" Minimum="1" Maximum="60" Increment="1" FormatString="0"
                                            Value="{Binding ReplTabSize, Mode=TwoWay}" />
                         </StackPanel>
-                        <TextBlock Classes="hint" Text="C# Interactive also supports history (100 entries, Alt+Up/Down), #help/#clear/#reset/#r/#load, Save text (Ctrl+S) and Save Code (Ctrl+Shift+S)." />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0521}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ===== Bookmarks ===== -->
                 <ScrollViewer x:Name="PageBookmarks" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="8" MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Classes="page-title" Text="Bookmarks" />
-                        <TextBlock Classes="page-desc" Text="Options for the Bookmarks tool window and bookmark markers." />
-                        <CheckBox Content="Syntax highlight bookmark names and labels"
+                        <TextBlock Classes="page-title" Text="{DynamicResource Loc_Window_Bookmarks}" />
+                        <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0522}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_0523}"
                                   IsChecked="{Binding BookmarksSyntaxHighlight, Mode=TwoWay}"
-                                  ToolTip.Tip="Colorize bookmark names/labels in the Bookmarks tool window and markers" />
-                        <TextBlock Classes="hint" Text="Bookmarks are saved per profile in settings.json and are mapped back to documents through metadata tokens and line positions." />
+                                  ToolTip.Tip="{DynamicResource Loc_Recreated_0524}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0525}" />
                     </StackPanel>
                 </ScrollViewer>
 
@@ -786,7 +789,7 @@
                 <ScrollViewer x:Name="PageExtensions" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12">
                         <StackPanel Spacing="4">
-                            <TextBlock Classes="page-title" Text="Extensions" />
+                            <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0526}" />
                             <TextBlock x:Name="ExtensionsSummaryText" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                             <TextBlock x:Name="ExtensionsDirectoryText" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" TextWrapping="Wrap" />
                         </StackPanel>
@@ -830,10 +833,10 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="ext:ExtensionFeature">
                                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0,3,0,0">
-                                                            <TextBlock Text="•" Foreground="{DynamicResource AccentTextBrush}" />
+                                                            <TextBlock Text="{DynamicResource Loc_Recreated_0527}" Foreground="{DynamicResource AccentTextBrush}" />
                                                             <TextBlock Grid.Column="1" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap">
                                                                 <Run Text="{Binding Title}" FontWeight="SemiBold" />
-                                                                <Run Text=" — " />
+                                                                <Run Text="{DynamicResource Loc_Recreated_0528}" />
                                                                 <Run Text="{Binding Description}" />
                                                             </TextBlock>
                                                         </Grid>
@@ -852,26 +855,26 @@
                 <ScrollViewer x:Name="PageAbout" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="14" MaxWidth="600" HorizontalAlignment="Left">
                         <StackPanel Spacing="4">
-                            <TextBlock Classes="page-title" Text="About dnSpy Next" />
-                            <TextBlock Classes="page-desc" Text="A native Linux rebuild of dnSpy, built on .NET 11 and Avalonia 12." />
+                            <TextBlock Classes="page-title" Text="{DynamicResource Loc_Recreated_0529}" />
+                            <TextBlock Classes="page-desc" Text="{DynamicResource Loc_Recreated_0530}" />
                         </StackPanel>
                         <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="4" Padding="14,12">
                             <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="7">
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Version" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="dnSpy Next 1.0.0" />
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Runtime" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_OpenGAC_Version_Column}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0531}" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0532}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RuntimeText" />
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="UI framework" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="Avalonia 12.2.2 (Fluent + custom dnSpy themes)" />
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Decompiler" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0533}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0534}" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource Loc_DecompilerDlgTabTitle}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBlock Grid.Row="3" Grid.Column="1" x:Name="AboutDecompilerText" />
-                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Metadata" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <TextBlock Grid.Row="4" Grid.Column="1" Text="dnlib 4.5.0 · System.Reflection.Metadata" />
-                                <TextBlock Grid.Row="5" Grid.Column="0" Text="Profile folder" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0222}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0535}" />
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0536}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBlock Grid.Row="5" Grid.Column="1" x:Name="ProfileText" TextWrapping="Wrap" FontSize="11.5" />
                             </Grid>
                         </Border>
-                        <TextBlock Text="Inspired by dnSpy / dnSpyEx (GPLv3). This is an independent native rebuild; the baseline repository was used as a behavioral and visual reference."
+                        <TextBlock Text="{DynamicResource Loc_Recreated_0537}"
                                    FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                 </ScrollViewer>
@@ -882,10 +885,10 @@
         <Border Grid.Row="1" Background="{DynamicResource PanelBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" Padding="16,10">
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <Button Grid.Column="0" Classes="link" Content="Reset to defaults" Click="ResetDefaults_Click" />
+                <Button Grid.Column="0" Classes="link" Content="{DynamicResource Loc_Recreated_0538}" Click="ResetDefaults_Click" />
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
-                    <Button x:Name="SaveButton" Classes="accent" Content="OK" MinWidth="88" IsDefault="True" Click="Save_Click" />
+                    <Button x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" MinWidth="88" IsCancel="True" Click="Cancel_Click" />
+                    <Button x:Name="SaveButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0849}" MinWidth="88" IsDefault="True" Click="Save_Click" />
                 </StackPanel>
             </Grid>
         </Border>

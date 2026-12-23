@@ -27,6 +27,18 @@ public sealed partial class MainWindowViewModel
     public RelayCommand RemoveAllBookmarksCommand { get; private set; } = null!;
     public RelayCommand ToggleEnableBookmarkCommand { get; private set; } = null!;
     public RelayCommand ShowBookmarksDockCommand { get; private set; } = null!;
+    public RelayCommand NextBookmarkInDocumentCommand { get; private set; } = null!;
+    public RelayCommand PreviousBookmarkInDocumentCommand { get; private set; } = null!;
+    public RelayCommand NextBookmarkWithSameLabelCommand { get; private set; } = null!;
+    public RelayCommand PreviousBookmarkWithSameLabelCommand { get; private set; } = null!;
+    public RelayCommand EnableAllBookmarksCommand { get; private set; } = null!;
+    public RelayCommand DisableAllBookmarksCommand { get; private set; } = null!;
+    public RelayCommand RemoveSelectedBookmarksCommand { get; private set; } = null!;
+    public RelayCommand RemoveMatchingBookmarksCommand { get; private set; } = null!;
+    public RelayCommand ToggleMatchingBookmarksCommand { get; private set; } = null!;
+    public AsyncRelayCommand ExportBookmarksCommand { get; private set; } = null!;
+    public AsyncRelayCommand ImportBookmarksCommand { get; private set; } = null!;
+    public AsyncRelayCommand CopyFormattedBookmarksCommand { get; private set; } = null!;
 
     private void InitializeBookmarks()
     {
@@ -46,6 +58,18 @@ public sealed partial class MainWindowViewModel
         RemoveAllBookmarksCommand = new RelayCommand(() => Bookmarks.Clear(), () => Bookmarks.HasBookmarks);
         ToggleEnableBookmarkCommand = new RelayCommand(() => ToggleEnableBookmarkAtActiveContext(), CanToggleEnableBookmark);
         ShowBookmarksDockCommand = new RelayCommand(() => ShowBottomDock(BottomDockTab.Bookmarks));
+        NextBookmarkInDocumentCommand = new RelayCommand(() => _ = GoToNextBookmarkInDocumentAsync(), CanNavigateBookmarks);
+        PreviousBookmarkInDocumentCommand = new RelayCommand(() => _ = GoToPreviousBookmarkInDocumentAsync(), CanNavigateBookmarks);
+        NextBookmarkWithSameLabelCommand = new RelayCommand(() => _ = GoToNextBookmarkWithSameLabelAsync(), () => Bookmarks.Items.Any(b => b.Enabled && b.Labels.Count > 0));
+        PreviousBookmarkWithSameLabelCommand = new RelayCommand(() => _ = GoToPreviousBookmarkWithSameLabelAsync(), () => Bookmarks.Items.Any(b => b.Enabled && b.Labels.Count > 0));
+        EnableAllBookmarksCommand = new RelayCommand(() => { Bookmarks.SetAllEnabled(true); StatusMessage = "Enabled all bookmarks."; }, () => Bookmarks.Items.Any(b => !b.Enabled));
+        DisableAllBookmarksCommand = new RelayCommand(() => { Bookmarks.SetAllEnabled(false); StatusMessage = "Disabled all bookmarks."; }, () => Bookmarks.Items.Any(b => b.Enabled));
+        RemoveSelectedBookmarksCommand = new RelayCommand(RemoveSelectedBookmarks, () => Bookmarks.SelectedItem is not null || Bookmarks.SelectedItems.Count > 0);
+        RemoveMatchingBookmarksCommand = new RelayCommand(RemoveMatchingBookmarks, () => Bookmarks.FilteredItems.Count > 0 && Bookmarks.HasBookmarks);
+        ToggleMatchingBookmarksCommand = new RelayCommand(ToggleMatchingBookmarks, () => Bookmarks.HasBookmarks && Bookmarks.FilteredItems.Count > 0);
+        ExportBookmarksCommand = new AsyncRelayCommand(ExportBookmarksAsync, () => Bookmarks.HasBookmarks);
+        ImportBookmarksCommand = new AsyncRelayCommand(ImportBookmarksAsync);
+        CopyFormattedBookmarksCommand = new AsyncRelayCommand(CopyFormattedBookmarksAsync, () => Bookmarks.HasBookmarks);
     }
 
     private void OnBookmarksChanged()
@@ -66,6 +90,17 @@ public sealed partial class MainWindowViewModel
         ClearDocumentBookmarksCommand?.RaiseCanExecuteChanged();
         RemoveAllBookmarksCommand?.RaiseCanExecuteChanged();
         ToggleEnableBookmarkCommand?.RaiseCanExecuteChanged();
+        NextBookmarkInDocumentCommand?.RaiseCanExecuteChanged();
+        PreviousBookmarkInDocumentCommand?.RaiseCanExecuteChanged();
+        NextBookmarkWithSameLabelCommand?.RaiseCanExecuteChanged();
+        PreviousBookmarkWithSameLabelCommand?.RaiseCanExecuteChanged();
+        EnableAllBookmarksCommand?.RaiseCanExecuteChanged();
+        DisableAllBookmarksCommand?.RaiseCanExecuteChanged();
+        RemoveSelectedBookmarksCommand?.RaiseCanExecuteChanged();
+        RemoveMatchingBookmarksCommand?.RaiseCanExecuteChanged();
+        ToggleMatchingBookmarksCommand?.RaiseCanExecuteChanged();
+        ExportBookmarksCommand?.RaiseCanExecuteChanged();
+        CopyFormattedBookmarksCommand?.RaiseCanExecuteChanged();
     }
 
     private bool CanToggleBookmark() =>
@@ -87,6 +122,7 @@ public sealed partial class MainWindowViewModel
     {
         Bookmarks.Initialize(settings);
         Bookmarks.SyntaxHighlight = settings.BookmarksSyntaxHighlight;
+        Bookmarks.ApplyDisplaySettings(settings);
     }
 
     private static bool PathsEqual(string? a, string? b)
@@ -342,7 +378,72 @@ public sealed partial class MainWindowViewModel
         return false;
     }
 
-    /// <summary>Toggles a bookmark for the selected explorer type/member, independent of the active document.</summary>
+    private static void PopulateBookmarkMetadata(BookmarkEntry entry, AssemblyTreeNode? node, LoadedAssembly? fallbackAssembly = null, int fallbackToken = 0)
+    {
+        object? metadata = node?.MetadataObject;
+        if (metadata is null && fallbackAssembly is not null && fallbackToken != 0)
+        {
+            try { metadata = fallbackAssembly.ResolveToken(fallbackToken); } catch { metadata = null; }
+        }
+        if (metadata is null)
+            return;
+        try
+        {
+            switch (metadata)
+            {
+                case dnlib.DotNet.MethodDef method:
+                    entry.MemberKind = "Method";
+                    entry.MemberName = method.Name ?? "";
+                    entry.DeclaringType = method.DeclaringType?.Name ?? "";
+                    entry.Namespace = method.DeclaringType?.Namespace ?? "";
+                    entry.ReturnType = method.ReturnType?.FullName ?? "";
+                    entry.ParameterTypes = method.Parameters.Where(p => !p.IsHiddenThisParameter)
+                        .Select(p => p.Type?.FullName ?? "").ToList();
+                    entry.ParameterNames = method.Parameters.Where(p => !p.IsHiddenThisParameter)
+                        .Select(p => p.Name ?? "").ToList();
+                    break;
+                case dnlib.DotNet.PropertyDef property:
+                    entry.MemberKind = "Property";
+                    entry.MemberName = property.Name ?? "";
+                    entry.DeclaringType = property.DeclaringType?.Name ?? "";
+                    entry.Namespace = property.DeclaringType?.Namespace ?? "";
+                    entry.ReturnType = property.PropertySig?.RetType?.FullName ?? "";
+                    try
+                    {
+                        entry.ParameterTypes = property.PropertySig?.Params?.Select(t => t.FullName ?? "").ToList() ?? new List<string>();
+                        entry.ParameterNames = property.PropertySig?.Params?.Select((t, i) => "p" + i).ToList() ?? new List<string>();
+                    }
+                    catch { }
+                    break;
+                case dnlib.DotNet.EventDef evt:
+                    entry.MemberKind = "Event";
+                    entry.MemberName = evt.Name ?? "";
+                    entry.DeclaringType = evt.DeclaringType?.Name ?? "";
+                    entry.Namespace = evt.DeclaringType?.Namespace ?? "";
+                    entry.ReturnType = evt.EventType?.FullName ?? "";
+                    break;
+                case dnlib.DotNet.FieldDef field:
+                    entry.MemberKind = "Field";
+                    entry.MemberName = field.Name ?? "";
+                    entry.DeclaringType = field.DeclaringType?.Name ?? "";
+                    entry.Namespace = field.DeclaringType?.Namespace ?? "";
+                    entry.ReturnType = field.FieldType?.FullName ?? "";
+                    break;
+                case dnlib.DotNet.TypeDef type:
+                    entry.MemberKind = "Type";
+                    entry.MemberName = type.Name ?? "";
+                    entry.DeclaringType = type.DeclaringType?.Name ?? "";
+                    entry.Namespace = type.Namespace ?? "";
+                    break;
+            }
+        }
+        catch
+        {
+            // Bookmark metadata enrichment is best effort.
+        }
+    }
+
+    /// <summary>Toggles a bookmark for the selected explorer type/member, independent of the active document.</summary>    /// <summary>Toggles a bookmark for the selected explorer type/member, independent of the active document.</summary>
     public bool ToggleBookmarkAtSelectedExplorerNode()
     {
         if (Explorer.SelectedNode is not { IsPlaceholder: false } vmNode || !IsEntityNode(vmNode.Node) || vmNode.Node.Token == 0)
@@ -375,6 +476,7 @@ public sealed partial class MainWindowViewModel
             Column = 1,
             Enabled = true,
         };
+        PopulateBookmarkMetadata(entry, node);
         Bookmarks.Add(entry);
         Bookmarks.SelectedItem = entry;
         StatusMessage = $"Added bookmark for {node.DisplayName}";
@@ -409,6 +511,9 @@ public sealed partial class MainWindowViewModel
             Column = column,
             Enabled = true,
         };
+        PopulateBookmarkMetadata(entry, token.Token != 0
+            ? (doc.Assembly.FindNodeByToken(token.Token) ?? AssemblyTreeLookup.FindNodeByToken(doc.Assembly, token.Token))
+            : null, doc.Assembly, token.Token);
         Bookmarks.Add(entry, doc);
         Bookmarks.SelectedItem = entry;
         StatusMessage = $"Added bookmark at {doc.Title}:{line}";
@@ -610,6 +715,188 @@ public sealed partial class MainWindowViewModel
                 return i;
         }
         return ordered.Count - 1;
+    }
+
+    public Task<bool> GoToNextBookmarkInDocumentAsync() => NavigateBookmarkInDocumentAsync(forward: true);
+
+    public Task<bool> GoToPreviousBookmarkInDocumentAsync() => NavigateBookmarkInDocumentAsync(forward: false);
+
+    private Task<bool> NavigateBookmarkInDocumentAsync(bool forward)
+    {
+        var doc = ActiveDocument;
+        if (doc is null)
+        {
+            StatusMessage = "Open a document to navigate bookmarks in the document.";
+            return Task.FromResult(false);
+        }
+        SyncDocumentBookmarks(doc);
+        var items = Bookmarks.GetForDocument(doc).Where(b => b.Enabled).ToList();
+        if (items.Count == 0)
+        {
+            StatusMessage = "No enabled bookmarks in the active document.";
+            return Task.FromResult(false);
+        }
+        int caretLine = doc.CaretLine;
+        int caretColumn = doc.CaretColumn;
+        BookmarkEntry? target;
+        if (forward)
+        {
+            target = items.FirstOrDefault(b => b.Line > caretLine || (b.Line == caretLine && b.Column > caretColumn)) ?? items[0];
+        }
+        else
+        {
+            target = items.LastOrDefault(b => b.Line < caretLine || (b.Line == caretLine && b.Column < caretColumn)) ?? items[^1];
+        }
+        return GoToBookmarkAsync(target);
+    }
+
+    public Task<bool> GoToNextBookmarkWithSameLabelAsync() => NavigateBookmarkWithSameLabelAsync(forward: true);
+
+    public Task<bool> GoToPreviousBookmarkWithSameLabelAsync() => NavigateBookmarkWithSameLabelAsync(forward: false);
+
+    private IReadOnlyList<string> ResolveReferenceLabels()
+    {
+        if (Bookmarks.SelectedItem is { Labels.Count: > 0 } selected)
+            return selected.Labels;
+        if (ActiveDocument is { } doc)
+        {
+            SyncDocumentBookmarks(doc);
+            var atCaret = Bookmarks.FindAtDocumentLine(doc, doc.CaretLine);
+            if (atCaret is { Labels.Count: > 0 })
+                return atCaret.Labels;
+        }
+        if (ExploreBookmarkTarget() is { } entry && entry.Labels.Count > 0)
+            return entry.Labels;
+        return Array.Empty<string>();
+    }
+
+    private BookmarkEntry? ExploreBookmarkTarget()
+    {
+        if (Explorer.SelectedNode is not { IsPlaceholder: false } vmNode || !IsEntityNode(vmNode.Node) || vmNode.Node.Token == 0)
+            return null;
+        var node = vmNode.Node;
+        var assembly = node.Assembly;
+        var targetNode = ResolveBookmarkTargetNode(assembly, node);
+        var kind = SelectedLanguage == DecompilerLanguage.IL ? CodeDocumentKind.IL : CodeDocumentKind.CSharp;
+        string key = $"entity|{kind}|{targetNode.Token}";
+        return Bookmarks.Items.FirstOrDefault(b =>
+            PathsEqual(b.AssemblyPath, assembly.Path) &&
+            string.Equals(b.DocumentKey, key, StringComparison.Ordinal) &&
+            b.Token == node.Token);
+    }
+
+    private Task<bool> NavigateBookmarkWithSameLabelAsync(bool forward)
+    {
+        var labels = ResolveReferenceLabels();
+        if (labels.Count == 0)
+        {
+            StatusMessage = "No bookmark labels selected for same-label navigation.";
+            return Task.FromResult(false);
+        }
+        if (ActiveDocument is { } activeDoc)
+            SyncDocumentBookmarks(activeDoc);
+        var labelSet = new HashSet<string>(labels, StringComparer.OrdinalIgnoreCase);
+        var ordered = GetOrderedEnabledBookmarks()
+            .Where(b => b.Labels.Any(l => labelSet.Contains(l)))
+            .ToList();
+        if (ordered.Count == 0)
+        {
+            StatusMessage = "No enabled bookmarks share the selected label.";
+            return Task.FromResult(false);
+        }
+        int index = FindBookmarkNavigationStart(ordered, forward);
+        return GoToBookmarkAsync(ordered[index]);
+    }
+
+    private IEnumerable<BookmarkEntry> SelectedOrMatchingBookmarks()
+    {
+        if (Bookmarks.SelectedItems.Count > 0)
+            return Bookmarks.SelectedItems.ToList();
+        if (Bookmarks.SelectedItem is { } selected)
+            return new[] { selected };
+        return Bookmarks.FilteredItems.ToList();
+    }
+
+    private void RemoveSelectedBookmarks()
+    {
+        var targets = Bookmarks.SelectedItems.Count > 0
+            ? Bookmarks.SelectedItems.ToList()
+            : Bookmarks.SelectedItem is { } selected ? new List<BookmarkEntry> { selected } : new List<BookmarkEntry>();
+        if (targets.Count == 0)
+            return;
+        foreach (var entry in targets)
+            Bookmarks.Remove(entry);
+        StatusMessage = targets.Count == 1 ? "Removed bookmark." : $"Removed {targets.Count} bookmarks.";
+    }
+
+    private void RemoveMatchingBookmarks()
+    {
+        int removed = Bookmarks.RemoveMatching();
+        StatusMessage = removed > 0 ? $"Removed {removed} matching bookmark(s)." : "No matching bookmarks to remove.";
+    }
+
+    private void ToggleMatchingBookmarks()
+    {
+        var matching = Bookmarks.FilteredItems.ToList();
+        if (matching.Count == 0)
+            return;
+        bool enable = matching.Any(b => !b.Enabled);
+        Bookmarks.SetMatchingEnabled(enable);
+        StatusMessage = enable ? $"Enabled {matching.Count} matching bookmark(s)." : $"Disabled {matching.Count} matching bookmark(s).";
+    }
+
+    private async Task ExportBookmarksAsync()
+    {
+        var entries = SelectedOrMatchingBookmarks().ToList();
+        if (entries.Count == 0)
+        {
+            StatusMessage = "No bookmarks to export.";
+            return;
+        }
+        var path = await _dialogs.PickSaveFileAsync("Export Bookmarks", "bookmarks.json", ".json");
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+        try
+        {
+            int count = Bookmarks.ExportToFile(entries, path);
+            StatusMessage = $"Exported {count} bookmark(s) to {path}.";
+            Output.Add(StatusMessage, OutputLevel.Success, "Application");
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Bookmark export failed: {ex.Message}";
+            await _dialogs.ShowMessageAsync("Export Bookmarks", $"Failed to export bookmarks: {ex.Message}", isError: true);
+        }
+    }
+
+    private async Task ImportBookmarksAsync()
+    {
+        var files = await _dialogs.PickFilesAsync("Import Bookmarks");
+        if (files is null || files.Length == 0)
+            return;
+        int total = 0;
+        foreach (var path in files)
+        {
+            try
+            {
+                total += Bookmarks.ImportFromFile(path);
+            }
+            catch (Exception ex)
+            {
+                Output.Add($"Bookmark import failed for {path}: {ex.Message}", OutputLevel.Warning, "Application");
+            }
+        }
+        StatusMessage = total > 0 ? $"Imported {total} bookmark(s)." : "No bookmarks were imported.";
+    }
+
+    private async Task CopyFormattedBookmarksAsync()
+    {
+        var entries = SelectedOrMatchingBookmarks().ToList();
+        if (entries.Count == 0)
+            return;
+        var text = BookmarkPanelViewModel.FormatEntries(entries);
+        await CopyTextToClipboardAsync(text);
+        StatusMessage = $"Copied {entries.Count} formatted bookmark(s).";
     }
 
     public async Task<bool> GoToBookmarkAsync(BookmarkEntry entry)

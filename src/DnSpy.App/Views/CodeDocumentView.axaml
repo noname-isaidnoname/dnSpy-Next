@@ -15,12 +15,12 @@
             <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
                 <Image Grid.Column="0" Source="avares://dnSpy/Assets/Icons/DisassemblyWindow.16.16.png" Width="16" Height="16" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <TextBlock Text="Assembly Editor" FontWeight="SemiBold" FontSize="12" />
-                    <TextBlock Text="— edit whole-module IL, then Assemble &amp; Apply (Ctrl+S). A .bak backup is written next to the assembly." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Loc_Recreated_0639}" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{DynamicResource Loc_Recreated_0640}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                 </StackPanel>
-                <Button Grid.Column="2" Classes="secondary" Content="Revert" MinHeight="26" Padding="10,2" FontSize="11.5" Click="Revert_Click" ToolTip.Tip="Discard edits and restore the disassembled IL" />
-                <Button Grid.Column="3" Classes="accent" Content="Assemble &amp; Apply (Ctrl+S)" MinHeight="26" Padding="12,2" FontSize="11.5"
-                        Command="{Binding $parent[Window].DataContext.SaveAssemblyIlCommand}" ToolTip.Tip="Assemble the IL with Microsoft ILAsm 11, replace the assembly and reload it" />
+                <Button Grid.Column="2" Classes="secondary" Content="{DynamicResource Loc_Recreated_0641}" MinHeight="26" Padding="10,2" FontSize="11.5" Click="Revert_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_0642}" />
+                <Button Grid.Column="3" Classes="accent" Content="{DynamicResource Loc_Recreated_0643}" MinHeight="26" Padding="12,2" FontSize="11.5"
+                        Command="{Binding $parent[Window].DataContext.SaveAssemblyIlCommand}" ToolTip.Tip="{DynamicResource Loc_Recreated_0644}" />
             </Grid>
         </Border>
 
@@ -62,38 +62,38 @@
                 Padding="8,5">
             <StackPanel Orientation="Vertical" Spacing="4">
                 <Grid ColumnDefinitions="Auto,Auto,240,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
-                    <Button Grid.Column="0" Classes="toolbar icon-only" Content="⇄" Click="ToggleReplace_Click"
-                            ToolTip.Tip="Toggle Replace (Ctrl+H)" />
-                    <TextBlock Grid.Column="1" Text="Find" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Button Grid.Column="0" Classes="toolbar icon-only" Content="{DynamicResource Loc_Recreated_0645}" Click="ToggleReplace_Click"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0646}" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource Loc_FindCommand2}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     <TextBox Grid.Column="2" x:Name="FindBox"
                              Text="{Binding FindQuery, Mode=TwoWay}"
-                             PlaceholderText="Find in document"
+                             PlaceholderText="{DynamicResource Loc_Recreated_0647}"
                              MinHeight="26" Padding="6,2"
                              KeyDown="FindBox_KeyDown" />
                     <TextBlock Grid.Column="3" Text="{Binding FindStatus}" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextSecondaryBrush}" MinWidth="64" />
-                    <CheckBox Grid.Column="4" Content="Match case" IsChecked="{Binding FindMatchCase, Mode=TwoWay}"
-                              ToolTip.Tip="Match case (Alt+C)" />
-                    <CheckBox Grid.Column="5" Content="Whole word" IsChecked="{Binding FindWholeWord, Mode=TwoWay}"
-                              ToolTip.Tip="Match only whole words (identifier boundaries) (Alt+W)" />
-                    <CheckBox Grid.Column="6" Content="Regex" IsChecked="{Binding FindUseRegex, Mode=TwoWay}"
-                              ToolTip.Tip="Interpret the query as a regular expression (Alt+E)" />
-                    <Button Grid.Column="7" Classes="toolbar icon-only" Content="↑" ToolTip.Tip="Previous match (Shift+F3)" Click="Previous_Click" />
-                    <Button Grid.Column="8" Classes="toolbar icon-only" Content="↓" ToolTip.Tip="Next match (F3)" Click="Next_Click" />
-                    <Button Grid.Column="9" Classes="toolbar icon-only" Content="✕" ToolTip.Tip="Close find (Esc)" Click="Close_Click" />
+                    <CheckBox Grid.Column="4" Content="{DynamicResource Loc_Search_MatchCaseToolTip}" IsChecked="{Binding FindMatchCase, Mode=TwoWay}"
+                              ToolTip.Tip="{DynamicResource Loc_Recreated_0648}" />
+                    <CheckBox Grid.Column="5" Content="{DynamicResource Loc_Recreated_0649}" IsChecked="{Binding FindWholeWord, Mode=TwoWay}"
+                              ToolTip.Tip="{DynamicResource Loc_Recreated_0650}" />
+                    <CheckBox Grid.Column="6" Content="{DynamicResource Loc_Recreated_0651}" IsChecked="{Binding FindUseRegex, Mode=TwoWay}"
+                              ToolTip.Tip="{DynamicResource Loc_Recreated_0652}" />
+                    <Button Grid.Column="7" Classes="toolbar icon-only" Content="{DynamicResource Loc_Recreated_0630}" ToolTip.Tip="{DynamicResource Loc_Recreated_0653}" Click="Previous_Click" />
+                    <Button Grid.Column="8" Classes="toolbar icon-only" Content="{DynamicResource Loc_Recreated_0632}" ToolTip.Tip="{DynamicResource Loc_Recreated_0654}" Click="Next_Click" />
+                    <Button Grid.Column="9" Classes="toolbar icon-only" Content="{DynamicResource Loc_Recreated_0012}" ToolTip.Tip="{DynamicResource Loc_Recreated_0655}" Click="Close_Click" />
                 </Grid>
                 <Grid ColumnDefinitions="Auto,240,*,Auto,Auto" ColumnSpacing="6"
                       IsVisible="{Binding IsReplaceRowVisible}">
-                    <TextBlock Grid.Column="0" Text="Replace" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_0656}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     <TextBox Grid.Column="1" x:Name="ReplaceBox"
                              Text="{Binding ReplaceText, Mode=TwoWay}"
-                             PlaceholderText="Replace with"
+                             PlaceholderText="{DynamicResource Loc_Recreated_0657}"
                              MinHeight="26" Padding="6,2"
                              KeyDown="ReplaceBox_KeyDown" />
-                    <Button Grid.Column="3" x:Name="ReplaceNextButton" Classes="toolbar" Content="Replace Next"
-                            ToolTip.Tip="Replace Next (Alt+R)" Click="ReplaceNext_Click" />
-                    <Button Grid.Column="4" x:Name="ReplaceAllButton" Classes="toolbar" Content="Replace All"
-                            ToolTip.Tip="Replace All (Alt+A)" Click="ReplaceAll_Click" />
+                    <Button Grid.Column="3" x:Name="ReplaceNextButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0859}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0659}" Click="ReplaceNext_Click" />
+                    <Button Grid.Column="4" x:Name="ReplaceAllButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0860}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0661}" Click="ReplaceAll_Click" />
                 </Grid>
             </StackPanel>
         </Border>
@@ -131,89 +131,73 @@
                     <MenuItem x:Name="BamlDisassembleItem" Header="Disassemble BAML" IsVisible="False" Click="BamlDisassemble_Click" />
                     <MenuItem x:Name="BamlSaveItem" Header="Save XAML…" IsVisible="False" Click="BamlSave_Click" />
                     <Separator x:Name="BamlSeparator" IsVisible="False" />
-                    <MenuItem x:Name="DebugStartItem" Header="Start Debugging" InputGesture="F5" Click="StartDebugging_Click"
-                              ToolTip.Tip="Start debugging the current program (F5)" />
-                    <MenuItem x:Name="DebugToggleBreakpointItem" Header="Toggle Breakpoint" InputGesture="F9" Click="DebugToggleBreakpoint_Click"
-                              ToolTip.Tip="Toggle a breakpoint at the current line (F9)" />
+                    <MenuItem x:Name="DebugStartItem" InputGesture="F5" Click="StartDebugging_Click" Tag="Recreated_0662|Recreated_0663" />
+                    <MenuItem x:Name="DebugToggleBreakpointItem" InputGesture="F9" Click="DebugToggleBreakpoint_Click" Tag="Recreated_0664|Recreated_0665" />
                     <MenuItem x:Name="DebugRunToCursorItem" Header="Run To Cursor" InputGesture="Ctrl+F10" Click="DebugRunToCursor_Click"
                               ToolTip.Tip="Set a temporary breakpoint at the current line, continue, and remove it when execution stops (Ctrl+F10)" />
-                    <MenuItem x:Name="DebugAddTracepointItem" Header="Add Tracepoint…" Click="DebugAddTracepoint_Click"
-                              ToolTip.Tip="Add a tracepoint with a log message at the current line" />
-                    <MenuItem x:Name="DebugEnableDisableBreakpointItem" Header="Disable Breakpoint" InputGesture="Ctrl+F9" Click="DebugEnableDisableBreakpoint_Click"
-                              ToolTip.Tip="Enable or disable the breakpoint at the current line (Ctrl+F9)" />
-                    <MenuItem x:Name="DebugBreakpointSettingsItem" Header="Breakpoint Settings…" Click="DebugBreakpointSettings_Click"
-                              ToolTip.Tip="Edit the condition, hit count, filter and log message of the breakpoint at this line" />
+                    <MenuItem x:Name="DebugAddTracepointItem" Click="DebugAddTracepoint_Click" Tag="Recreated_0666|Recreated_0667" />
+                    <MenuItem x:Name="DebugEnableDisableBreakpointItem" InputGesture="Ctrl+F9" Click="DebugEnableDisableBreakpoint_Click" Tag="Recreated_0668|Recreated_0669" />
+                    <MenuItem x:Name="DebugBreakpointSettingsItem" Click="DebugBreakpointSettings_Click" Tag="Recreated_0670|Recreated_0671" />
                     <Separator />
-                    <MenuItem x:Name="DebugAddClassBreakpointItem" Header="Add Class Breakpoint" Click="DebugAddClassBreakpoint_Click"
-                              ToolTip.Tip="Break at every source-mapped method of the current type" />
-                    <MenuItem x:Name="DebugAddClassTracepointItem" Header="Add Class Tracepoint…" Click="DebugAddClassTracepoint_Click"
-                              ToolTip.Tip="Add tracepoints at every source-mapped method of the current type" />
-                    <MenuItem x:Name="DebugBreakWhenExceptionThrownItem" Header="Break When Exception Thrown" Click="DebugBreakWhenExceptionThrown_Click"
-                              ToolTip.Tip="Open Exception Settings (and enable this exception type when the current type is an exception)" />
+                    <MenuItem x:Name="DebugAddClassBreakpointItem" Click="DebugAddClassBreakpoint_Click" Tag="Recreated_0672|Recreated_0673" />
+                    <MenuItem x:Name="DebugAddClassTracepointItem" Click="DebugAddClassTracepoint_Click" Tag="Recreated_0674|Recreated_0675" />
+                    <MenuItem x:Name="DebugBreakWhenExceptionThrownItem" Click="DebugBreakWhenExceptionThrown_Click" Tag="Recreated_0676|Recreated_0677" />
                     <Separator />
-                    <MenuItem x:Name="DebugShowNextStatementItem" Header="Show Next Statement" InputGesture="Alt+Multiply" Click="DebugShowNextStatement_Click"
-                              ToolTip.Tip="Jump to the current debugger statement" />
-                    <MenuItem x:Name="DebugGoToDisassemblyItem" Header="Go To Disassembly" Click="DebugGoToDisassembly_Click"
-                              ToolTip.Tip="Open the IL/disassembly view for the current document" />
+                    <MenuItem x:Name="DebugShowNextStatementItem" InputGesture="Alt+Multiply" Click="DebugShowNextStatement_Click" Tag="Recreated_0678|Recreated_0679" />
+                    <MenuItem x:Name="DebugGoToDisassemblyItem" Click="DebugGoToDisassembly_Click" Tag="Recreated_0680|Recreated_0681" />
                     <Separator />
-                    <MenuItem x:Name="BookmarkToggleItem" Header="Add Bookmark" InputGesture="Ctrl+F2" Click="BookmarkToggle_Click"
-                              ToolTip.Tip="Toggle a bookmark at the context line (Ctrl+F2)" />
-                    <MenuItem x:Name="BookmarkRemoveItem" Header="Remove Bookmark" Click="BookmarkRemove_Click"
-                              ToolTip.Tip="Remove the bookmark at the context line" />
-                    <MenuItem x:Name="BookmarkPreviousItem" Header="Previous Bookmark" InputGesture="Shift+F2" Click="BookmarkPrevious_Click"
-                              ToolTip.Tip="Go to the previous bookmark (Shift+F2, Ctrl+K Ctrl+P)" />
-                    <MenuItem x:Name="BookmarkNextItem" Header="Next Bookmark" InputGesture="F2" Click="BookmarkNext_Click"
-                              ToolTip.Tip="Go to the next bookmark (F2, Ctrl+K Ctrl+N)" />
-                    <MenuItem x:Name="BookmarkClearDocumentItem" Header="Remove All Bookmarks in Document" Click="BookmarkClearDocument_Click"
-                              ToolTip.Tip="Remove every bookmark in this document" />
-                    <MenuItem x:Name="BookmarkShowPanelItem" Header="Bookmarks" Click="BookmarkShowPanel_Click"
-                              ToolTip.Tip="Show the Bookmarks tool window (Ctrl+K, Ctrl+W)" />
+                    <MenuItem x:Name="BookmarkToggleItem" InputGesture="Ctrl+F2" Click="BookmarkToggle_Click" Tag="Recreated_0682|Recreated_0683" />
+                    <MenuItem x:Name="BookmarkRemoveItem" Click="BookmarkRemove_Click" Tag="RemoveBookmarkCommand|Recreated_0684" />
+                    <MenuItem x:Name="BookmarkPreviousItem" InputGesture="Shift+F2" Click="BookmarkPrevious_Click" Tag="Recreated_0861|Recreated_0686" />
+                    <MenuItem x:Name="BookmarkNextItem" InputGesture="F2" Click="BookmarkNext_Click" Tag="Recreated_0862|Recreated_0688" />
+                    <MenuItem x:Name="BookmarkClearDocumentItem" Click="BookmarkClearDocument_Click" Tag="Recreated_0689|Recreated_0690" />
+                    <MenuItem x:Name="BookmarkShowPanelItem" Click="BookmarkShowPanel_Click" Tag="Window_Bookmarks|Recreated_0691" />
                     <Separator />
-                    <MenuItem Header="Edit Method (C#)…" InputGesture="Ctrl+Shift+E" Click="EditMethodCSharp_Click" />
-                    <MenuItem Header="Edit Class (C#)…" Click="EditClassCSharp_Click" />
-                    <MenuItem Header="Add Class Members (C#)…" Click="AddClassMembersCSharp_Click" />
-                    <MenuItem Header="Add Class (C#)…" Click="AddClassCSharp_Click" />
+                    <MenuItem InputGesture="Ctrl+Shift+E" Click="EditMethodCSharp_Click" Tag="Recreated_0692" />
+                    <MenuItem Click="EditClassCSharp_Click" Tag="Recreated_0693" />
+                    <MenuItem Click="AddClassMembersCSharp_Click" Tag="Recreated_0694" />
+                    <MenuItem Click="AddClassCSharp_Click" Tag="Recreated_0695" />
                     <Separator />
-                    <MenuItem Header="Open in New Tab" Click="OpenInNewTab_Click" />
+                    <MenuItem Click="OpenInNewTab_Click" Tag="Recreated_0863" />
                     <MenuItem Header="Show in Hex Editor" Click="ShowInHex_Click" />
-                    <MenuItem Header="Edit Type…" InputGesture="Alt+Enter" Click="EditType_Click" />
+                    <MenuItem InputGesture="Alt+Enter" Click="EditType_Click" Tag="Recreated_0081" />
                     <Separator />
-                    <MenuItem Header="Edit IL Instructions… (Method)" Click="EditIlInstructions_Click" />
-                    <MenuItem Header="Replace Method Body with Stub">
-                        <MenuItem Header="Replace Method Body with Stub" Click="ReplaceStub_Click" Tag="Default" />
-                        <MenuItem Header="Return Default Value" Click="ReplaceStub_Click" Tag="ReturnDefault" />
-                        <MenuItem Header="Return True" Click="ReplaceStub_Click" Tag="ReturnTrue" />
-                        <MenuItem Header="Return False" Click="ReplaceStub_Click" Tag="ReturnFalse" />
-                        <MenuItem Header="Return Null" Click="ReplaceStub_Click" Tag="ReturnNull" />
-                        <MenuItem Header="Throw Null" Click="ReplaceStub_Click" Tag="ThrowNull" />
+                    <MenuItem Click="EditIlInstructions_Click" Tag="Recreated_0697" />
+                    <MenuItem Tag="Recreated_0110">
+                        <MenuItem Click="ReplaceStub_Click" CommandParameter="Default" Tag="Recreated_0110" />
+                        <MenuItem Click="ReplaceStub_Click" CommandParameter="ReturnDefault" Tag="Recreated_0111" />
+                        <MenuItem Click="ReplaceStub_Click" CommandParameter="ReturnTrue" Tag="Recreated_0112" />
+                        <MenuItem Click="ReplaceStub_Click" CommandParameter="ReturnFalse" Tag="Recreated_0113" />
+                        <MenuItem Click="ReplaceStub_Click" CommandParameter="ReturnNull" Tag="Recreated_0114" />
+                        <MenuItem Click="ReplaceStub_Click" CommandParameter="ThrowNull" Tag="Recreated_0115" />
                     </MenuItem>
-                    <MenuItem Header="Copy IL Bytes" Click="CopyIlBytes_Click" />
-                    <MenuItem Header="Edit IL (Whole Module)…" InputGesture="F6" Click="EditIl_Click" />
+                    <MenuItem Click="CopyIlBytes_Click" Tag="Recreated_0116" />
+                    <MenuItem InputGesture="F6" Click="EditIl_Click" Tag="Recreated_0698" />
                     <MenuItem Header="Edit Assembly Attributes (C#)…" Click="EditAssemblyAttributesCode_Click" />
                     <MenuItem Header="Merge with Assembly…" Click="MergeWithAssembly_Click" />
                     <MenuItem Header="Convert NetModule to Assembly" Click="ConvertNetModuleToAssembly_Click" />
                     <MenuItem Header="Convert Assembly to NetModule" Click="ConvertAssemblyToNetModule_Click" />
                     <Separator />
-                    <MenuItem Header="Go To Line…" InputGesture="Ctrl+G" Click="GoToLine_Click" />
-                    <MenuItem Header="Go to MD Token…" InputGesture="Ctrl+D" Click="GoToMetadataToken_Click" />
-                    <MenuItem Header="Go to MD Table Row…" InputGesture="Ctrl+Shift+D" Click="GoToMetadataTableRow_Click" />
-                    <MenuItem x:Name="GoToTableRowCurrentItem" Header="Go to MD Table Row (current token)" Click="GoToTableRowCurrent_Click" />
-                    <MenuItem Header="Go to Entry Point" Click="GoToEntryPoint_Click" />
-                    <MenuItem Header="Go to Global Cctor" Click="GoToGlobalCctor_Click" />
+                    <MenuItem InputGesture="Ctrl+G" Click="GoToLine_Click" Tag="Recreated_0699" />
+                    <MenuItem InputGesture="Ctrl+D" Click="GoToMetadataToken_Click" Tag="Recreated_0864" />
+                    <MenuItem InputGesture="Ctrl+Shift+D" Click="GoToMetadataTableRow_Click" Tag="Recreated_0701" />
+                    <MenuItem x:Name="GoToTableRowCurrentItem" Click="GoToTableRowCurrent_Click" Tag="Recreated_0702" />
+                    <MenuItem Click="GoToEntryPoint_Click" Tag="Recreated_0865" />
+                    <MenuItem Click="GoToGlobalCctor_Click" Tag="Recreated_0704" />
                     <Separator />
-                    <MenuItem Header="Copy MD Token" Click="CopyMdToken_Click" />
-                    <MenuItem Header="Copy Full Name" Click="CopyFullName_Click" />
-                    <MenuItem Header="Analyze" InputGesture="Ctrl+Shift+R" Click="AnalyzeContext_Click" />
-                    <MenuItem Header="Search MSDN" Click="SearchMsdn_Click" />
+                    <MenuItem Click="CopyMdToken_Click" Tag="Recreated_0866" />
+                    <MenuItem Click="CopyFullName_Click" Tag="CopyFullNameCommand" />
+                    <MenuItem InputGesture="Ctrl+Shift+R" Click="AnalyzeContext_Click" Tag="Recreated_0220" />
+                    <MenuItem Click="SearchMsdn_Click" Tag="Recreated_0867" />
                     <Separator />
-                    <MenuItem Header="Find…" InputGesture="Ctrl+F" Click="Find_Click" />
-                    <MenuItem Header="Replace…" InputGesture="Ctrl+H" Click="Replace_Click" />
-                    <MenuItem Header="Incremental Search" InputGesture="Ctrl+I" Click="IncrementalSearch_Click" />
-                    <MenuItem Header="Find Next" InputGesture="F3" Click="FindNext_Click" />
-                    <MenuItem Header="Find Previous" InputGesture="Shift+F3" Click="FindPrevious_Click" />
+                    <MenuItem InputGesture="Ctrl+F" Click="Find_Click" Tag="Recreated_0707" />
+                    <MenuItem InputGesture="Ctrl+H" Click="Replace_Click" Tag="Recreated_0708" />
+                    <MenuItem InputGesture="Ctrl+I" Click="IncrementalSearch_Click" Tag="IncrementalSearchCommand" />
+                    <MenuItem InputGesture="F3" Click="FindNext_Click" Tag="Recreated_0868" />
+                    <MenuItem InputGesture="Shift+F3" Click="FindPrevious_Click" Tag="Recreated_0869" />
                     <Separator />
-                    <MenuItem Header="Copy" InputGesture="Ctrl+C" Click="CopySelection_Click" />
-                    <MenuItem Header="Select All" InputGesture="Ctrl+A" Click="SelectAll_Click" />
+                    <MenuItem InputGesture="Ctrl+C" Click="CopySelection_Click" Tag="Recreated_0870" />
+                    <MenuItem InputGesture="Ctrl+A" Click="SelectAll_Click" Tag="Recreated_0871" />
                 </ContextMenu>
             </controls:CodeView.ContextMenu>
         </controls:CodeView>
@@ -229,11 +213,11 @@
                           OffsetFormat="{Binding $parent[Window].DataContext.HexOffsetFormat}"
                           ValueFormat="{Binding $parent[Window].DataContext.HexValueFormat}"
                           InsertMode="{Binding $parent[Window].DataContext.HexInsertMode, Mode=TwoWay}"
-                          FontSize="{Binding $parent[Window].DataContext.EditorFontSize}"
-                          EditorFontFamily="{Binding $parent[Window].DataContext.EditorFontFamily}">
+                          FontSize="{Binding $parent[Window].DataContext.HexFontSize}"
+                          EditorFontFamily="{Binding $parent[Window].DataContext.HexFontFamily}">
             <controls:HexView.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="Go to Address…" InputGesture="Ctrl+G" Click="HexGoToOffset_Click" />
+                    <MenuItem Header="Go to Address…" InputGesture="Ctrl+G" Click="HexGoToOffset_Click" Tag="Recreated_0872" />
                     <MenuItem Header="Go to Metadata Token…" Click="HexGoToToken_Click" />
                     <MenuItem Header="Go to Metadata Table Row…" Click="HexGoToTableRow_Click" />
                     <Separator />
@@ -244,9 +228,9 @@
                     <MenuItem Header="Sort Metadata Table" InputGesture="Ctrl+Shift+T" Click="HexSortMetadataTable_Click" />
                     <Separator />
                     <MenuItem Header="Copy">
-                        <MenuItem Header="Hex Bytes" InputGesture="Ctrl+C" Click="HexCopyHex_Click" />
-                        <MenuItem Header="ASCII" Click="HexCopyAscii_Click" />
-                        <MenuItem Header="C-style Bytes" Click="HexCopyCStyle_Click" />
+                        <MenuItem Header="Hex Bytes" InputGesture="Ctrl+C" Click="HexCopyHex_Click" Tag="Recreated_0714" />
+                        <MenuItem Header="ASCII" Click="HexCopyAscii_Click" Tag="Recreated_0715" />
+                        <MenuItem Header="C-style Bytes" Click="HexCopyCStyle_Click" Tag="Recreated_0716" />
                         <MenuItem Header="C# byte array" Click="HexCopyCSharp_Click" />
                         <MenuItem Header="VB byte array" Click="HexCopyVb_Click" />
                         <MenuItem Header="Offset" Click="HexCopyOffset_Click" />
@@ -269,7 +253,7 @@
                         <MenuItem Header="Metadata Blob" Click="HexPasteSpecial_Click" Tag="MetadataBlob" />
                     </MenuItem>
                     <Separator />
-                    <MenuItem Header="Select All" InputGesture="Ctrl+A" Click="HexSelectAll_Click" />
+                    <MenuItem Header="Select All" InputGesture="Ctrl+A" Click="HexSelectAll_Click" Tag="Recreated_0871" />
                     <MenuItem Header="Save Hex" InputGesture="Ctrl+S" Click="HexSave_Click" />
                 </ContextMenu>
             </controls:HexView.ContextMenu>
@@ -306,11 +290,11 @@
                 Padding="8,5"
                 ZIndex="20">
             <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Text="Incremental" VerticalAlignment="Center" FontSize="11.5"
+                <TextBlock Text="{DynamicResource Loc_Recreated_0717}" VerticalAlignment="Center" FontSize="11.5"
                            Foreground="{DynamicResource TextSecondaryBrush}" />
                 <TextBox x:Name="IncrementalSearchBox"
                          Text="{Binding FindQuery, Mode=TwoWay}"
-                         PlaceholderText="Type to search"
+                         PlaceholderText="{DynamicResource Loc_Recreated_0718}"
                          MinHeight="26" Width="200" Padding="6,2"
                          KeyDown="IncrementalBox_KeyDown" />
                 <TextBlock Text="{Binding FindStatus}" VerticalAlignment="Center"
@@ -331,7 +315,7 @@
                           HorizontalAlignment="Left" VerticalAlignment="Center"
                           IsEditable="True"
                           IsVisible="{Binding $parent[Window].DataContext.TextViewerShowZoomControl}"
-                          ToolTip.Tip="Zoom (Ctrl+mouse wheel; Ctrl+0 resets)" />
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_0719}" />
                 <TextBlock Grid.Column="2" Text="{Binding DisplayLanguage}" VerticalAlignment="Center"
                            FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
             </Grid>

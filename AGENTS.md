@@ -993,6 +993,27 @@ instead.
   comments before attribute blocks. VB generic constraints are inline in `(Of T As {Class, New})`,
   not a `Where` clause, and a typed `Catch` with no variable needs a synthesized variable name.
 
+### 43. Avalonia InputGesture and XAML shell quirks (12/22/2026 12:00 PM)
+* `MenuItem.InputGesture` / `KeyGesture.Parse` accepts a single gesture only; chord strings such as
+  `Ctrl+K, Ctrl+L` or `Shift+Esc` throw `ArgumentException` while loading `MainWindow.axaml`. Put
+  chord descriptions in `ToolTip.Tip` and handle them in `OnPreviewKeyDown`; use `Escape` (not `Esc`)
+  for the key name.
+* `SettingsService` / `MainWindowViewModel` are shared by several feature batches; keep additions
+  grouped by feature and never copy interleaved WIP from the shared tree when rebuilding a branch.
+
+### 44. Localization catalog embedding and ContextMenu headers (12/22/2026 05:35 PM)
+* The XML files in `src/DnSpy.App/Resources/Locales/` need `WithCulture="false"` on the
+  `EmbeddedResource` item alongside `LogicalName="Locales/%(Filename)%(Extension)"`. Without it,
+  MSBuild applies satellite-resource naming to files such as `dnSpy.Resources.de.xml`, and
+  `CultureService.EnsureLoaded()` sees no catalog (`CultureService.KeyCount == 0`). Check
+  `Assembly.GetManifestResourceNames()` for `Locales/dnSpy.Resources.*.xml`.
+* `{DynamicResource Loc_*}` on `MenuItem.Header` inside a `ContextMenu` stays unresolved (`null`)
+  until the popup attaches to a resource host, which breaks headless header assertions and leaves
+  menu items blank. Store keys on `MenuItem.Tag` (`Key` or `Key|TipKey`) and populate
+  `Header`/tooltip from `CultureService.GetString` in a loaded/culture-change helper. In
+  `CodeDocumentView`, `Tag` carries localization keys and the stub-kind value lives in
+  `CommandParameter`.
+
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change
   touched: `git status` before staging, because other agents leave WIP in this tree.

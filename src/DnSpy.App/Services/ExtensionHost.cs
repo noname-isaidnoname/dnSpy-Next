@@ -27,6 +27,8 @@ public sealed class ExtensionHost : IExtensionHost
     private readonly List<ExtensionFeature> _features = new();
     private readonly Dictionary<string, JsonExtensionSettings> _settings = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<Type, object> _services = new();
+    private readonly List<string> _loadErrors = new();
+    private readonly List<string> _extraDirectories = new();
     private AssemblyWorkspace? _workspace;
     private IFileDialogService? _dialogs;
     private Func<LoadedAssembly?>? _activeAssembly;
@@ -35,10 +37,19 @@ public sealed class ExtensionHost : IExtensionHost
     private Func<Task<string?>>? _getClipboard;
     private Action<string, OutputLevel, string>? _outputSink;
     private object? _viewModel;
+    private MainWindowViewModel? _owner;
 
-    public ExtensionHost(Action<string, OutputLevel> log)
+    public ExtensionHost(Action<string, OutputLevel> log, string? profileDirectory = null)
     {
         _log = log ?? throw new ArgumentNullException(nameof(log));
+        ProfileDirectory = profileDirectory;
+    }
+
+    /// <summary>Called by the main view model once constructed so extension host callbacks reach the workspace.</summary>
+    public void AttachOwner(MainWindowViewModel owner)
+    {
+        _viewModel = owner;
+        _owner = owner;
     }
 
     public string AppVersion => "1.0.0";
@@ -70,18 +81,19 @@ public sealed class ExtensionHost : IExtensionHost
         ProfileDirectory = directory;
     }
 
-    public void AttachOwner(MainWindowViewModel owner)
-    {
-        _viewModel = owner;
-    }
-
-    public IReadOnlyList<string> LoadErrors => FailedExtensions.Select(f => f.DisplayText + "\n" + f.ExceptionText).ToArray();
+    public IReadOnlyList<string> LoadErrors =>
+        _loadErrors
+            .Concat(FailedExtensions.Select(f => f.DisplayText + "\n" + f.ExceptionText))
+            .Distinct()
+            .ToArray();
 
     public void AddExtraDirectory(string directory)
     {
         if (string.IsNullOrWhiteSpace(directory))
             return;
         ExtraExtensionDirectory = directory;
+        if (!_extraDirectories.Contains(directory, StringComparer.OrdinalIgnoreCase))
+            _extraDirectories.Add(directory);
     }
 
     /// <summary>Supplies app services used by extension host adapters.</summary>
@@ -103,6 +115,8 @@ public sealed class ExtensionHost : IExtensionHost
         _setClipboard = setClipboard;
         _getClipboard = getClipboard;
         _viewModel = viewModel;
+        if (viewModel is MainWindowViewModel owner)
+            _owner = owner;
     }
 
     public void RegisterService(object service)
@@ -208,7 +222,11 @@ public sealed class ExtensionHost : IExtensionHost
         if (!Panels.Any(p => string.Equals(p.Id, panel.Id, StringComparison.OrdinalIgnoreCase)))
             Panels.Add(panel);
     }
-    public void RegisterSettingsPage(IAppSettingsPageProvider page) => SettingsPages.Add(page);
+    public void RegisterSettingsPage(IAppSettingsPageProvider page)
+    {
+        if (page is not null && !SettingsPages.Contains(page))
+            SettingsPages.Add(page);
+    }
     public void RegisterToolWindow(ExtensionToolWindow window)
     {
         if (window is null)
@@ -339,6 +357,7 @@ public sealed class ExtensionHost : IExtensionHost
     {
         if (!string.IsNullOrWhiteSpace(extraDirectory))
             ExtraExtensionDirectory = extraDirectory;
+        _loadErrors.Clear();
         var assemblies = new List<Assembly> { typeof(ExtensionHost).Assembly };
         foreach (var name in KnownExtensionAssemblies)
         {
@@ -350,7 +369,9 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                Log($"Extension assembly '{name}' is not available: {ex.Message}", ExtensionLogLevel.Warning);
+                var message = $"Extension assembly '{name}' is not available: {ex.Message}";
+                _loadErrors.Add(message);
+                Log(message, ExtensionLogLevel.Warning);
             }
         }
 
@@ -366,7 +387,9 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                Log($"Could not load extension '{Path.GetFileName(file)}': {ex.Message}", ExtensionLogLevel.Warning);
+                var message = $"Could not load extension '{Path.GetFileName(file)}': {ex.Message}";
+                _loadErrors.Add(message);
+                Log(message, ExtensionLogLevel.Warning);
             }
         }
 
@@ -388,11 +411,35 @@ public sealed class ExtensionHost : IExtensionHost
         FailedExtensions.Clear();
 
         var scanDirs = new List<string> { baseDir };
+        var externalDirectory = Path.Combine(baseDir, "extensions");
+        if (Directory.Exists(externalDirectory))
+            scanDirs.Add(externalDirectory);
         var envDir = Environment.GetEnvironmentVariable("DNSPY_EXTENSION_DIRECTORY");
         if (!string.IsNullOrWhiteSpace(envDir))
             scanDirs.Add(envDir);
         if (!string.IsNullOrWhiteSpace(ExtraExtensionDirectory))
             scanDirs.Add(ExtraExtensionDirectory);
+        foreach (var extra in _extraDirectories)
+        {
+            try
+            {
+                if (!Directory.Exists(extra))
+                {
+                    var message = $"Extra extension directory not found: {extra}";
+                    _loadErrors.Add(message);
+                    Log(message, ExtensionLogLevel.Warning);
+                    continue;
+                }
+                if (!scanDirs.Contains(extra, StringComparer.OrdinalIgnoreCase))
+                    scanDirs.Add(extra);
+            }
+            catch (Exception ex)
+            {
+                var message = $"Failed to scan extension directory '{extra}': {ex.Message}";
+                _loadErrors.Add(message);
+                Log(message, ExtensionLogLevel.Warning);
+            }
+        }
         registry.Discover(this, assemblies, baseDir, scanDirs.Skip(1).ToArray());
         Registry = registry;
 

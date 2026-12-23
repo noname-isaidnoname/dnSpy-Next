@@ -19,61 +19,113 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
     </UserControl.Styles>
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
         <!-- Toolbar -->
         <Border Grid.Row="0" Padding="8,4" Background="{DynamicResource PanelBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
                     <Button x:Name="ToggleBookmarkButton" Classes="toolbar icon-only" Command="{Binding ToggleBookmarkCommand}"
-                            ToolTip.Tip="Toggle bookmark at the current line (Ctrl+F2)" Padding="3" MinWidth="24" MinHeight="24">
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0597}" Padding="3" MinWidth="24" MinHeight="24">
                         <Image Source="avares://dnSpy/Assets/Icons/Bookmark.16.16.png" Width="15" Height="15" />
                     </Button>
                     <Border Width="1" Height="16" Background="{DynamicResource BorderBrushX}" Margin="2,0" />
                     <Button x:Name="PreviousBookmarkButton" Classes="toolbar icon-only" Command="{Binding PreviousBookmarkCommand}"
-                            ToolTip.Tip="Previous bookmark (Shift+F2, Ctrl+K Ctrl+P)" Padding="3" MinWidth="24" MinHeight="24">
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0598}" Padding="3" MinWidth="24" MinHeight="24">
                         <Image Source="avares://dnSpy/Assets/Icons/PreviousBookmark.16.16.png" Width="15" Height="15" />
                     </Button>
                     <Button x:Name="NextBookmarkButton" Classes="toolbar icon-only" Command="{Binding NextBookmarkCommand}"
-                            ToolTip.Tip="Next bookmark (F2, Ctrl+K Ctrl+N)" Padding="3" MinWidth="24" MinHeight="24">
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0599}" Padding="3" MinWidth="24" MinHeight="24">
                         <Image Source="avares://dnSpy/Assets/Icons/NextBookmark.16.16.png" Width="15" Height="15" />
                     </Button>
                     <Border Width="1" Height="16" Background="{DynamicResource BorderBrushX}" Margin="2,0" />
                     <Button x:Name="RemoveBookmarkButton" Classes="toolbar icon-only" Command="{Binding RemoveSelectedBookmarkCommand}"
-                            ToolTip.Tip="Remove selected bookmark (Del)" Padding="3" MinWidth="24" MinHeight="24">
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0600}" Padding="3" MinWidth="24" MinHeight="24">
                         <Image Source="avares://dnSpy/Assets/Icons/DeleteBreakpoint.16.16.png" Width="15" Height="15" />
                     </Button>
                     <Button x:Name="ClearBookmarksButton" Classes="toolbar icon-only" Command="{Binding RemoveAllBookmarksCommand}"
-                            ToolTip.Tip="Clear all bookmarks" Padding="3" MinWidth="24" MinHeight="24">
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0601}" Padding="3" MinWidth="24" MinHeight="24">
                         <Image Source="avares://dnSpy/Assets/Icons/ClearBookmark.16.16.png" Width="15" Height="15" />
                     </Button>
+                    <Button x:Name="RemoveMatchingButton" Classes="toolbar icon-only" Command="{Binding RemoveMatchingBookmarksCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0602}" Padding="3" MinWidth="24" MinHeight="24">
+                        <TextBlock Text="{DynamicResource Loc_Recreated_0603}" FontSize="12" VerticalAlignment="Center" />
+                    </Button>
+                    <Button x:Name="ToggleMatchingButton" Classes="toolbar icon-only" Command="{Binding ToggleMatchingBookmarksCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0604}" Padding="3" MinWidth="24" MinHeight="24">
+                        <TextBlock Text="{DynamicResource Loc_Recreated_0605}" FontSize="12" VerticalAlignment="Center" />
+                    </Button>
+                    <Button x:Name="EnableAllButton" Classes="toolbar icon-only" Command="{Binding EnableAllBookmarksCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0855}" Padding="3" MinWidth="24" MinHeight="24">
+                        <TextBlock Text="{DynamicResource Loc_Recreated_0607}" FontSize="12" VerticalAlignment="Center" />
+                    </Button>
+                    <Button x:Name="DisableAllButton" Classes="toolbar icon-only" Command="{Binding DisableAllBookmarksCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0856}" Padding="3" MinWidth="24" MinHeight="24">
+                        <TextBlock Text="{DynamicResource Loc_Recreated_0609}" FontSize="12" VerticalAlignment="Center" />
+                    </Button>
+                    <Button x:Name="ExportBookmarksButton" Classes="toolbar icon-only" Command="{Binding ExportBookmarksCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0610}" Padding="3" MinWidth="24" MinHeight="24" Content="{DynamicResource Loc_Recreated_0611}" />
+                    <Button x:Name="ImportBookmarksButton" Classes="toolbar icon-only" Command="{Binding ImportBookmarksCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0612}" Padding="3" MinWidth="24" MinHeight="24" Content="{DynamicResource Loc_Recreated_0613}" />
+                    <Button x:Name="CopyFormattedButton" Classes="toolbar icon-only" Command="{Binding CopyFormattedBookmarksCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_0614}" Padding="3" MinWidth="24" MinHeight="24" Content="{DynamicResource Loc_Recreated_0615}" />
                 </StackPanel>
                 <TextBlock Grid.Column="2" Text="{Binding Bookmarks.CountText}" FontSize="11"
                            Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             </Grid>
         </Border>
 
+        <!-- Search / filter bar -->
+        <Border Grid.Row="1" Padding="8,4" Background="{DynamicResource PanelBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+                <TextBlock Grid.Column="0" Text="{DynamicResource Loc_SearchWindow_Title}" VerticalAlignment="Center" FontSize="11.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBox Grid.Column="1" x:Name="FilterBox" Text="{Binding Bookmarks.FilterText, Mode=TwoWay}"
+                         PlaceholderText="{DynamicResource Loc_Recreated_0616}"
+                         ToolTip.Tip="{Binding Bookmarks.FilterHelpText}" MinHeight="26" Padding="6,2" />
+                <TextBlock Grid.Column="2" Text="{Binding Bookmarks.FilterStatusText}" FontSize="11"
+                           Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                <Button Grid.Column="3" x:Name="SearchHelpButton" Click="SearchHelp_Click" Classes="toolbar icon-only"
+                        ToolTip.Tip="{DynamicResource Loc_Recreated_0617}" Content="{DynamicResource Loc_Recreated_0618}" Padding="3" MinWidth="24" MinHeight="24" />
+            </Grid>
+        </Border>
+
         <!-- Column headers -->
-        <Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}"
+        <Border Grid.Row="2" Background="{DynamicResource PanelAltBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="8,3">
             <Grid ColumnDefinitions="26,1.2*,1*,1.4*,1*" ColumnSpacing="6">
-                <TextBlock Grid.Column="0" Text="On" Classes="bookmark-header" />
-                <TextBlock Grid.Column="1" Text="Name" Classes="bookmark-header" />
-                <TextBlock Grid.Column="2" Text="Labels" Classes="bookmark-header" />
-                <TextBlock Grid.Column="3" Text="Location" Classes="bookmark-header" />
-                <TextBlock Grid.Column="4" Text="Module" Classes="bookmark-header" />
+                <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_0619}" Classes="bookmark-header" />
+                <Button Grid.Column="1" Classes="bookmark-header" Background="Transparent" BorderThickness="0" Padding="0"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="SortName_Click">
+                    <TextBlock Text="{Binding Bookmarks.NameSortGlyph, StringFormat='Name {0}'}" Classes="bookmark-header" />
+                </Button>
+                <Button Grid.Column="2" Classes="bookmark-header" Background="Transparent" BorderThickness="0" Padding="0"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="SortLabels_Click">
+                    <TextBlock Text="{Binding Bookmarks.LabelsSortGlyph, StringFormat='Labels {0}'}" Classes="bookmark-header" />
+                </Button>
+                <Button Grid.Column="3" Classes="bookmark-header" Background="Transparent" BorderThickness="0" Padding="0"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="SortLocation_Click">
+                    <TextBlock Text="{Binding Bookmarks.LocationSortGlyph, StringFormat='Location {0}'}" Classes="bookmark-header" />
+                </Button>
+                <Button Grid.Column="4" Classes="bookmark-header" Background="Transparent" BorderThickness="0" Padding="0"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="SortModule_Click">
+                    <TextBlock Text="{Binding Bookmarks.ModuleSortGlyph, StringFormat='Module {0}'}" Classes="bookmark-header" />
+                </Button>
             </Grid>
         </Border>
 
         <!-- Bookmark rows -->
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="3">
             <ListBox x:Name="BookmarkList"
                      Focusable="True"
-                     ItemsSource="{Binding Bookmarks.Items}"
+                     SelectionMode="Multiple"
+                     ItemsSource="{Binding Bookmarks.FilteredItems}"
                      SelectedItem="{Binding Bookmarks.SelectedItem, Mode=TwoWay}"
                      Background="Transparent" BorderThickness="0" Padding="0,2"
                      DoubleTapped="BookmarkList_DoubleTapped"
                      PointerPressed="BookmarkList_PointerPressed"
+                     SelectionChanged="BookmarkList_SelectionChanged"
                      ContextRequested="BookmarkList_ContextRequested">
                 <ListBox.Styles>
                     <Style Selector="ListBoxItem">
@@ -86,13 +138,13 @@
                     <DataTemplate x:DataType="vm:BookmarkEntry">
                         <Grid ColumnDefinitions="26,1.2*,1*,1.4*,1*" ColumnSpacing="6" Margin="8,1,8,1">
                             <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" MinWidth="20"
-                                      VerticalAlignment="Center" ToolTip.Tip="Enable or disable this bookmark" />
+                                      VerticalAlignment="Center" ToolTip.Tip="{DynamicResource Loc_Recreated_0620}" />
                             <TextBox Grid.Column="1" Classes="bookmark-cell" Text="{Binding Name, Mode=TwoWay}"
-                                     PlaceholderText="(no name)" Foreground="{Binding NameBrush}"
+                                     PlaceholderText="{DynamicResource Loc_Recreated_0621}" Foreground="{Binding NameBrush}"
                                      ToolTip.Tip="{Binding ToolTipText}" VerticalAlignment="Center" />
                             <TextBox Grid.Column="2" Classes="bookmark-cell" Text="{Binding LabelsText, Mode=TwoWay}"
-                                     PlaceholderText="labels" Foreground="{Binding LabelsBrush}"
-                                     ToolTip.Tip="Comma-separated labels" VerticalAlignment="Center" />
+                                     PlaceholderText="{DynamicResource Loc_Recreated_0857}" Foreground="{Binding LabelsBrush}"
+                                     ToolTip.Tip="{DynamicResource Loc_Recreated_0623}" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                 <Image Source="{Binding Icon}" Width="14" Height="14" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding LocationText}" FontSize="11.5" TextTrimming="CharacterEllipsis"
@@ -107,8 +159,8 @@
             </ListBox>
             <StackPanel IsVisible="{Binding Bookmarks.IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
                 <Image Source="avares://dnSpy/Assets/Icons/Bookmark.16.16.png" Width="24" Height="24" Opacity="0.6" HorizontalAlignment="Center" />
-                <TextBlock Text="No bookmarks yet" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" />
-                <TextBlock Text="Press Ctrl+F2 in a document or select a type/member and press Ctrl+F2 to add one."
+                <TextBlock Text="{DynamicResource Loc_Recreated_0624}" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" />
+                <TextBlock Text="{DynamicResource Loc_Recreated_0625}"
                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
             </StackPanel>
         </Grid>

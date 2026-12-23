@@ -46,6 +46,16 @@ public sealed partial class MainWindowViewModel
     private int _textViewerTabSize = 4;
     private double _textViewerZoom = 100;
     private bool _textViewerMouseWheelZoom = true;
+    private bool _textViewerLineSeparators = true;
+    private int _textViewerBlockStructureLineKind = 3;
+    private bool _textViewerSelectionMargin = true;
+    private bool _textViewerGlyphMargin = true;
+    private bool _textViewerShowZoomControl = true;
+    private bool _textViewerMinimumLineSpacing;
+    private int _textViewerHorizontalScrollBarVisibility;
+    private int _textViewerVerticalScrollBarVisibility;
+    private bool _textViewerWordWrapVisualGlyphs = true;
+    private bool _textViewerDisplayUrlsAsHyperlinks = true;
     private string _outputFontFamily = AppSettings.DefaultOutputFontFamily;
     private double _outputFontSize = 12;
     private string _replFontFamily = AppSettings.DefaultReplFontFamily;
@@ -54,6 +64,15 @@ public sealed partial class MainWindowViewModel
     private bool _replLineNumbers = true;
     private bool _replHighlightCurrentLine = true;
     private int _replTabSize = 4;
+    private int _replIndentationSize = 4;
+    private bool _replConvertTabsToSpaces;
+    private bool _replMouseWheelZoom = true;
+    private double _replZoom = 100;
+    private string _hexFontFamily = "DejaVu Sans Mono, monospace";
+    private double _hexFontSize = 12.5;
+    private int _debuggerMemoryBytesPerRow = 16;
+    private bool _debuggerMemoryShowAscii = true;
+    private bool _debuggerMemoryLowerCaseHex;
     private bool _explorerShowMetadataTokens = true;
     private bool _explorerShowAssemblyVersion = true;
     private bool _explorerShowAssemblyPublicKeyToken;
@@ -330,6 +349,129 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    public bool TextViewerLineSeparators
+    {
+        get => _textViewerLineSeparators;
+        set
+        {
+            if (!SetProperty(ref _textViewerLineSeparators, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerLineSeparators = value;
+        }
+    }
+
+    public int TextViewerBlockStructureLineKind
+    {
+        get => _textViewerBlockStructureLineKind;
+        set
+        {
+            value = Math.Clamp(value, 0, 4);
+            if (!SetProperty(ref _textViewerBlockStructureLineKind, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerBlockStructureLineKind = value;
+        }
+    }
+
+    public bool TextViewerSelectionMargin
+    {
+        get => _textViewerSelectionMargin;
+        set
+        {
+            if (!SetProperty(ref _textViewerSelectionMargin, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerSelectionMargin = value;
+        }
+    }
+
+    public bool TextViewerGlyphMargin
+    {
+        get => _textViewerGlyphMargin;
+        set
+        {
+            if (!SetProperty(ref _textViewerGlyphMargin, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerGlyphMargin = value;
+        }
+    }
+
+    public bool TextViewerShowZoomControl
+    {
+        get => _textViewerShowZoomControl;
+        set
+        {
+            if (!SetProperty(ref _textViewerShowZoomControl, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerShowZoomControl = value;
+        }
+    }
+
+    public bool TextViewerMinimumLineSpacing
+    {
+        get => _textViewerMinimumLineSpacing;
+        set
+        {
+            if (!SetProperty(ref _textViewerMinimumLineSpacing, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerMinimumLineSpacing = value;
+        }
+    }
+
+    public int TextViewerHorizontalScrollBarVisibility
+    {
+        get => _textViewerHorizontalScrollBarVisibility;
+        set
+        {
+            value = Math.Clamp(value, 0, 3);
+            if (!SetProperty(ref _textViewerHorizontalScrollBarVisibility, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerHorizontalScrollBarVisibility = value;
+        }
+    }
+
+    public int TextViewerVerticalScrollBarVisibility
+    {
+        get => _textViewerVerticalScrollBarVisibility;
+        set
+        {
+            value = Math.Clamp(value, 0, 3);
+            if (!SetProperty(ref _textViewerVerticalScrollBarVisibility, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerVerticalScrollBarVisibility = value;
+        }
+    }
+
+    public bool TextViewerWordWrapVisualGlyphs
+    {
+        get => _textViewerWordWrapVisualGlyphs;
+        set
+        {
+            if (!SetProperty(ref _textViewerWordWrapVisualGlyphs, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerWordWrapVisualGlyphs = value;
+        }
+    }
+
+    public bool TextViewerDisplayUrlsAsHyperlinks
+    {
+        get => _textViewerDisplayUrlsAsHyperlinks;
+        set
+        {
+            if (!SetProperty(ref _textViewerDisplayUrlsAsHyperlinks, value))
+                return;
+            if (!_applyingSettings)
+                _settingsService.Current.TextViewerDisplayUrlsAsHyperlinks = value;
+        }
+    }
+
     public double TextViewerZoom
     {
         get => _textViewerZoom;
@@ -338,10 +480,28 @@ public sealed partial class MainWindowViewModel
             var clamped = double.IsFinite(value) ? Math.Clamp(value, CodeView.MinZoomLevel, CodeView.MaxZoomLevel) : 100;
             if (!SetProperty(ref _textViewerZoom, clamped))
                 return;
-            if (!_applyingSettings)
+            if (ActiveDocument is { } doc)
+                doc.ZoomLevel = clamped;
+            else if (!_applyingSettings)
                 _settingsService.Current.TextViewerZoom = clamped;
             OnPropertyChanged(nameof(StatusRightText));
         }
+    }
+
+    /// <summary>Applies the active tab's per-tab zoom (or the global default) to the viewer binding.</summary>
+    public void SyncZoomToActiveDocument()
+    {
+        double zoom;
+        if (ActiveDocument is { } doc && doc.ZoomLevel > 0)
+            zoom = doc.ZoomLevel;
+        else
+            zoom = _settingsService.Current.TextViewerZoom;
+        zoom = double.IsFinite(zoom) ? Math.Clamp(zoom, CodeView.MinZoomLevel, CodeView.MaxZoomLevel) : 100;
+        if (Math.Abs(_textViewerZoom - zoom) < 0.001)
+            return;
+        _textViewerZoom = zoom;
+        OnPropertyChanged(nameof(TextViewerZoom));
+        OnPropertyChanged(nameof(StatusRightText));
     }
 
     public string OutputFontFamily
@@ -391,6 +551,36 @@ public sealed partial class MainWindowViewModel
     }
 
     public TextWrapping ReplTextWrapping => ReplWordWrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
+
+    public string HexFontFamily
+    {
+        get => _hexFontFamily;
+        private set => SetProperty(ref _hexFontFamily, string.IsNullOrWhiteSpace(value) ? "DejaVu Sans Mono, monospace" : value);
+    }
+
+    public double HexFontSize
+    {
+        get => _hexFontSize;
+        private set => SetProperty(ref _hexFontSize, double.IsFinite(value) ? Math.Clamp(value, 1, 200) : 12.5);
+    }
+
+    public int DebuggerMemoryBytesPerRow
+    {
+        get => _debuggerMemoryBytesPerRow;
+        private set => SetProperty(ref _debuggerMemoryBytesPerRow, value is 8 or 32 ? value : 16);
+    }
+
+    public bool DebuggerMemoryShowAscii
+    {
+        get => _debuggerMemoryShowAscii;
+        private set => SetProperty(ref _debuggerMemoryShowAscii, value);
+    }
+
+    public bool DebuggerMemoryLowerCaseHex
+    {
+        get => _debuggerMemoryLowerCaseHex;
+        private set => SetProperty(ref _debuggerMemoryLowerCaseHex, value);
+    }
 
     public bool ExplorerShowMetadataTokens
     {
@@ -459,6 +649,8 @@ public sealed partial class MainWindowViewModel
     public bool RestoreLastAssemblyOnStartup => _settingsService.Current.RestoreLastAssemblyOnStartup;
     public bool RestoreTabsOnStartup => _settingsService.Current.RestoreTabsOnStartup;
     public bool DecompileFullType => _settingsService.Current.DecompileFullType;
+    public string CurrentCultureCode => CultureService.CurrentCode;
+    public IReadOnlyList<CultureOption> AvailableCultures => CultureService.AvailableCultures;
 
     public RelayCommand ToggleHighlightCurrentLineCommand { get; private set; } = null!;
     public RelayCommand ToggleBraceMatchingCommand { get; private set; } = null!;
@@ -495,6 +687,29 @@ public sealed partial class MainWindowViewModel
                 return FontFamily.Default;
             }
         }
+    }
+
+    /// <summary>Builds the shared disassembler settings consumed by the disassembly pane and preview.</summary>
+    public DisassemblerSettings BuildDisassemblerSettings()
+    {
+        var s = _settingsService.Current;
+        var style = Enum.TryParse<DisassemblySyntaxStyle>(s.DisassemblerSyntax, true, out var parsed)
+            ? parsed
+            : DisassemblySyntaxStyle.Masm;
+        return new DisassemblerSettings
+        {
+            SyntaxStyle = style,
+            ShowInstructionAddress = s.DisassemblerShowInstructionAddress,
+            ShowInstructionBytes = s.DisassemblerShowInstructionBytes,
+            ShowILCode = s.DisassemblerShowILCode,
+            EmptyLineBetweenBasicBlocks = s.DisassemblerEmptyLineBetweenBasicBlocks,
+            AddLabels = s.DisassemblerAddLabels,
+        };
+    }
+
+    private void ApplyDisassemblerSettings()
+    {
+        DisassemblerSettingsStore.Update(BuildDisassemblerSettings());
     }
 
     public CSharpCompileOptions CreateCSharpCompileOptions()
@@ -586,6 +801,7 @@ public sealed partial class MainWindowViewModel
         p.ILSortMembers = s.ILSortMembers;
         p.ILShowLineNumbersAndFilenames = s.ILShowLineNumbersAndFilenames;
         p.ILHexadecimalNumbers = s.ILHexadecimalNumbers;
+        p.ILShowILComments = s.ILShowILComments;
         try { Analyzer.RefreshStartedRoots(); } catch { }
         try { StringSearcher.RefreshIfStarted(); } catch { }
     }
@@ -672,11 +888,14 @@ public sealed partial class MainWindowViewModel
         var normalized = settings.Clone();
         normalized.Normalize();
         var current = _settingsService.Current;
+        var previousSettings = current.Clone();
         var bamlOptionsChanged =
             current.BamlOneAttributePerLine != normalized.BamlOneAttributePerLine ||
             current.BamlUseTabs != normalized.BamlUseTabs ||
             current.BamlDisassembleBaml != normalized.BamlDisassembleBaml ||
             current.BamlEmitErrorComments != normalized.BamlEmitErrorComments;
+        bool decompilerChanged = HasDecompilerRelevantChanges(previousSettings, normalized);
+        bool cultureChanged = !string.Equals(current.UICulture, normalized.UICulture, StringComparison.OrdinalIgnoreCase);
         current.CopyFrom(normalized);
         CodeDocumentViewModel.ConfigureSharedSearchState(current.FindText, current.ReplaceText, current.FindMatchCase, current.FindWholeWord, current.FindUseRegex);
         try { Search.LoadFromSettings(current); } catch { }
@@ -684,8 +903,14 @@ public sealed partial class MainWindowViewModel
         _applyingSettings = true;
         try
         {
-            if (Enum.TryParse<ThemeKind>(current.Theme, ignoreCase: true, out var theme))
+            if (!ThemeManager.Apply(current.Theme) &&
+                Enum.TryParse<ThemeKind>(current.Theme, ignoreCase: true, out var theme))
                 ApplyTheme(theme);
+            SyncSelectedThemeIndex();
+            ThemeManager.ShowAllThemes = current.ShowAllThemes;
+            ThemeManager.RefreshHighContrastDecision(current.ShowAllThemes.ToString());
+            if (cultureChanged && CultureService.Apply(current.UICulture))
+                OnPropertyChanged(nameof(CurrentCultureCode));
             var languageIndex = AppSettings.LanguageIndexFromSetting(current.Language);
             if (_selectedLanguageIndex != languageIndex)
             {
@@ -723,6 +948,16 @@ public sealed partial class MainWindowViewModel
             TextViewerTabSize = current.TextViewerTabSize;
             TextViewerZoom = current.TextViewerZoom;
             TextViewerMouseWheelZoom = current.TextViewerMouseWheelZoom;
+            TextViewerLineSeparators = current.TextViewerLineSeparators;
+            TextViewerBlockStructureLineKind = current.TextViewerBlockStructureLineKind;
+            TextViewerSelectionMargin = current.TextViewerSelectionMargin;
+            TextViewerGlyphMargin = current.TextViewerGlyphMargin;
+            TextViewerShowZoomControl = current.TextViewerShowZoomControl;
+            TextViewerMinimumLineSpacing = current.TextViewerMinimumLineSpacing;
+            TextViewerHorizontalScrollBarVisibility = current.TextViewerHorizontalScrollBarVisibility;
+            TextViewerVerticalScrollBarVisibility = current.TextViewerVerticalScrollBarVisibility;
+            TextViewerWordWrapVisualGlyphs = current.TextViewerWordWrapVisualGlyphs;
+            TextViewerDisplayUrlsAsHyperlinks = current.TextViewerDisplayUrlsAsHyperlinks;
 
             OutputFontFamily = current.OutputFontFamily;
             OutputFontSize = current.OutputFontSize;
@@ -735,6 +970,32 @@ public sealed partial class MainWindowViewModel
             OnPropertyChanged(nameof(ReplLanguageIndex));
             OnPropertyChanged(nameof(IsVisualBasicRepl));
             ApplyReplLanguageSettings(ReplLanguage);
+            ReplFontFamily = current.ReplFontFamily;
+            ReplFontSize = current.ReplFontSize;
+            ReplWordWrap = current.ReplWordWrap;
+            ReplLineNumbers = current.ReplLineNumbers;
+            ReplHighlightCurrentLine = current.ReplHighlightCurrentLine;
+            ReplTabSize = current.ReplTabSize;
+            ReplIndentationSize = current.ReplIndentationSize;
+            ReplConvertTabsToSpaces = current.ReplConvertTabsToSpaces;
+            ReplMouseWheelZoom = current.ReplMouseWheelZoom;
+            _replZoom = current.ReplZoom;
+            OnPropertyChanged(nameof(ReplZoom));
+            OnPropertyChanged(nameof(ReplEffectiveFontSize));
+
+            HexFontFamily = current.HexFontFamily;
+            HexFontSize = current.HexFontSize;
+            HexBytesPerRow = current.HexBytesPerRow;
+            HexShowAscii = current.HexShowAscii;
+            HexLowerCaseHex = current.HexLowerCaseHex;
+            DebuggerMemoryBytesPerRow = current.DebuggerMemoryBytesPerRow;
+            DebuggerMemoryShowAscii = current.DebuggerMemoryShowAscii;
+            DebuggerMemoryLowerCaseHex = current.DebuggerMemoryLowerCaseHex;
+            BackgroundImageService.Configure(
+                current.BackgroundImageEnabled && current.BackgroundImageApplyToTextViewer,
+                current.BackgroundImagePath,
+                current.BackgroundImageOpacity,
+                current.BackgroundImageStretch);
 
             ExplorerShowMetadataTokens = current.ExplorerShowMetadataTokens;
             ExplorerShowAssemblyVersion = current.ExplorerShowAssemblyVersion;
@@ -754,6 +1015,7 @@ public sealed partial class MainWindowViewModel
             UseDebugSymbols = current.UseDebugSymbols;
             ApplyDecompilerPreferences(current);
             ApplyMcpSettings();
+            ApplyDisassemblerSettings();
             OnPropertyChanged(nameof(AutoCompileEnabled));
             OnPropertyChanged(nameof(AutoCompileDelayMilliseconds));
             OnPropertyChanged(nameof(RestoreLastAssemblyOnStartup));
@@ -767,9 +1029,44 @@ public sealed partial class MainWindowViewModel
         }
         if (bamlOptionsChanged)
             _ = RefreshOpenBamlDocumentsAsync();
-        if (AllDocuments.Any(d => d.Node is not null && d.EntityToken != 0 && !d.IsEditableIl &&
+        if (decompilerChanged && AllDocuments.Any(d => d.Node is not null && d.EntityToken != 0 && !d.IsEditableIl &&
                                   d.Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed))
             _ = RefreshOpenDecompilerDocumentsAsync();
+    }
+
+    /// <summary>True when any AppSettings property consumed by the decompiler pipeline changed.</summary>
+    public static bool HasDecompilerRelevantChanges(AppSettings before, AppSettings after)
+    {
+        if (before is null || after is null)
+            return true;
+        foreach (var property in typeof(AppSettings).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+        {
+            if (!property.CanRead || property.GetIndexParameters().Length > 0)
+                continue;
+            var name = property.Name;
+            bool relevant =
+                name.StartsWith("CSharp", StringComparison.Ordinal) ||
+                name.StartsWith("IL", StringComparison.Ordinal) ||
+                name.StartsWith("ShowXml", StringComparison.Ordinal) ||
+                name.StartsWith("ShowToken", StringComparison.Ordinal) ||
+                name.StartsWith("UseDebug", StringComparison.Ordinal) ||
+                name.StartsWith("DecompileFullType", StringComparison.Ordinal) ||
+                name.StartsWith("Language", StringComparison.Ordinal);
+            if (!relevant)
+                continue;
+            var a = property.GetValue(before);
+            var b = property.GetValue(after);
+            if (a is int[] arrayA && b is int[] arrayB)
+            {
+                if (!arrayA.SequenceEqual(arrayB))
+                    return true;
+            }
+            else if (!Equals(a, b))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private async Task RefreshOpenDecompilerDocumentsAsync()
@@ -3024,6 +3321,40 @@ public sealed partial class MainWindowViewModel
         get => _replTabSize;
         private set => SetProperty(ref _replTabSize, value);
     }
+
+    public int ReplIndentationSize
+    {
+        get => _replIndentationSize;
+        private set => SetProperty(ref _replIndentationSize, Math.Clamp(value, 1, 16));
+    }
+
+    public bool ReplConvertTabsToSpaces
+    {
+        get => _replConvertTabsToSpaces;
+        private set => SetProperty(ref _replConvertTabsToSpaces, value);
+    }
+
+    public bool ReplMouseWheelZoom
+    {
+        get => _replMouseWheelZoom;
+        private set => SetProperty(ref _replMouseWheelZoom, value);
+    }
+
+    public double ReplZoom
+    {
+        get => _replZoom;
+        set
+        {
+            var clamped = double.IsFinite(value) ? Math.Clamp(value, 20, 400) : 100;
+            if (!SetProperty(ref _replZoom, clamped))
+                return;
+            OnPropertyChanged(nameof(ReplEffectiveFontSize));
+            if (!_applyingSettings)
+                _settingsService.Current.ReplZoom = clamped;
+        }
+    }
+
+    public double ReplEffectiveFontSize => Math.Round(ReplFontSize * ReplZoom / 100.0, 2);
 
     public RelayCommand ReplHistoryPreviousCommand { get; private set; } = null!;
     public RelayCommand ReplHistoryNextCommand { get; private set; } = null!;

@@ -269,6 +269,26 @@ public interface IExtensionSettingsPageProvider : IAppSettingsPageProvider
 {
 }
 
+/// <summary>Settings page contract shared with the shell's Settings dialog (extensions may also implement
+/// <see cref="IExtensionSettingsPageProvider"/>). Returning an Avalonia Control is supported; any other
+/// object exposes its public read/write properties to the host's generated editors.</summary>
+public interface IAppSettingsPageProvider
+{
+    string Id { get; }
+    string Title { get; }
+    string Category { get; }
+    string Description => "";
+    string SearchKeywords => "";
+    object? CreateView();
+    void Load();
+    void Save();
+}
+
+/// <summary>Alias of <see cref="IAppSettingsPageProvider"/>.</summary>
+public interface IExtensionSettingsPageProvider : IAppSettingsPageProvider
+{
+}
+
 /// <summary>Services offered by the application host to extensions during initialization.</summary>
 public interface IExtensionHost
 {

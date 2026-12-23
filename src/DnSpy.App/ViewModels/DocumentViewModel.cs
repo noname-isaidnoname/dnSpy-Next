@@ -105,20 +105,47 @@ public static class DecompilerLanguageUi
             language = DecompilerLanguage.CSharp;
             return false;
         }
-        switch (value.Trim().ToLowerInvariant())
+        var text = value.Trim().ToLowerInvariant();
+        if (Guid.TryParse(text, out var guid))
+        {
+            if (GuidMatches(guid, "9EF276FD-3293-42A4-B48A-1D6A69086B3D", "A4F35508-691F-4BD0-B74D-D5D5D1D0E8E6", "CA52A515-12AE-4182-BC88-81ED037C3D32"))
+            {
+                language = DecompilerLanguage.IL;
+                return true;
+            }
+            if (GuidMatches(guid, "B6849618-8239-4FBB-8DFF-D45EB023C193", "BBA40092-76B2-4184-8E81-0F1E3ED14E72"))
+            {
+                language = DecompilerLanguage.VisualBasic;
+                return true;
+            }
+            if (GuidMatches(guid, "F5A318D4-4B2A-48D2-AE33-F4D2B1EFF4B0", "4162DADA-67C3-4DE4-A5F3-6552C8353ECE"))
+            {
+                language = DecompilerLanguage.CSharp;
+                return true;
+            }
+            language = DecompilerLanguage.CSharp;
+            return false;
+        }
+        switch (text)
         {
             case "csharp":
             case "c#":
             case "cs":
+            case "csharp_ilspy":
+            case "c# (ilspy)":
                 language = DecompilerLanguage.CSharp;
                 return true;
             case "il":
+            case "ilspy":
+            case "il (ilspy)":
                 language = DecompilerLanguage.IL;
                 return true;
             case "vb":
             case "vb.net":
             case "visualbasic":
             case "visual basic":
+            case "vb_ilspy":
+            case "visual basic (ilspy)":
                 language = DecompilerLanguage.VisualBasic;
                 return true;
             case "mixed":
@@ -130,6 +157,14 @@ public static class DecompilerLanguageUi
             default:
                 language = DecompilerLanguage.CSharp;
                 return false;
+        }
+
+        static bool GuidMatches(Guid candidate, params string[] values)
+        {
+            foreach (var value in values)
+                if (Guid.TryParse(value, out var expected) && expected == candidate)
+                    return true;
+            return false;
         }
     }
 }
@@ -247,6 +282,11 @@ public sealed class CodeDocumentViewModel : ObservableObject
 
     /// <summary>True for whole-module IL documents opened in the editable editor (AsmEditor).</summary>
     public bool IsEditableIl { get; init; }
+
+    /// <summary>Per-tab viewer zoom percentage (0 = inherit the global default TextViewerZoom).</summary>
+    public double ZoomLevel { get; set; }
+    public int SelectionAnchorLine { get; set; }
+    public int SelectionAnchorColumn { get; set; }
 
     /// <summary>Binary payload for <see cref="CodeDocumentKind.Hex"/> documents (owned by the document).</summary>
     public HexDocument? HexDocument { get; init; }

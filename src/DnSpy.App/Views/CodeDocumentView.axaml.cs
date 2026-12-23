@@ -48,7 +48,9 @@ public partial class CodeDocumentView : UserControl
 
     public CodeDocumentView()
     {
+        Localization.EnsureResources();
         InitializeComponent();
+        LocalizeContextMenus();
         DataContextChanged += OnDataContextChanged;
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         Code.SymbolTooltipProvider = BuildSymbolTooltipForView;
@@ -85,6 +87,8 @@ public partial class CodeDocumentView : UserControl
     protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        CultureService.Changed += OnCultureChanged;
+        LocalizeContextMenus();
         ResolveDebugIntegrationFromWindow();
         ResolveBookmarkPanelFromWindow();
         ResolveViewerSettingsFromWindow();
@@ -95,6 +99,7 @@ public partial class CodeDocumentView : UserControl
 
     protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
     {
+        CultureService.Changed -= OnCultureChanged;
         if (_autoResolvedDebugIntegration)
         {
             DebugIntegration = null;
@@ -1353,12 +1358,12 @@ public partial class CodeDocumentView : UserControl
         var typeNode = GetContainingTypeNode();
         if (main is null || typeNode is null) {
             if (main is not null)
-                main.StatusMessage = "No containing type is available for metadata editing.";
+                main.StatusMessage = Localization.T("No containing type is available for metadata editing.");
             return false;
         }
         main.Explorer.SelectNode(typeNode);
         if (!main.EditTypeCommand.CanExecute(null)) {
-            main.StatusMessage = "Edit Type is not available.";
+            main.StatusMessage = Localization.T("Edit Type is not available.");
             return false;
         }
         main.EditTypeCommand.Execute(null);
@@ -1371,7 +1376,7 @@ public partial class CodeDocumentView : UserControl
     {
         if (!TryGetContextToken(out int token, out _)) {
             if (Main is { } noMain)
-                noMain.StatusMessage = "No metadata token at the cursor.";
+                noMain.StatusMessage = Localization.T("No metadata token at the cursor.");
             return null;
         }
         string text = $"0x{token:X8}";
@@ -1472,6 +1477,32 @@ public partial class CodeDocumentView : UserControl
     /// <summary>Recomputes context-menu item headers/enablement for the current right-click/caret.</summary>
     public void RefreshContextMenuState() => UpdateContextMenuState();
 
+    private void OnCultureChanged(object? sender, EventArgs e) => LocalizeContextMenus();
+
+    private void LocalizeContextMenus()
+    {
+        if (Code.ContextMenu is { } codeMenu)
+            LocalizeContextMenuItems(codeMenu.Items);
+        if (Hex.ContextMenu is { } hexMenu)
+            LocalizeContextMenuItems(hexMenu.Items);
+    }
+
+    private static void LocalizeContextMenuItems(Avalonia.Controls.ItemCollection items)
+    {
+        foreach (var item in items.OfType<MenuItem>())
+        {
+            if (item.Tag is string spec && spec.Length > 0)
+            {
+                var parts = spec.Split('|');
+                item.Header = Localization.KeyText(parts[0], parts[0]);
+                if (parts.Length > 1)
+                    ToolTip.SetTip(item, Localization.KeyText(parts[1], parts[1]));
+            }
+            if (item.Items.Count > 0)
+                LocalizeContextMenuItems(item.Items);
+        }
+    }
+
     private void UpdateContextMenuState()
     {
         if (Code.ContextMenu is not { } menu)
@@ -1481,12 +1512,12 @@ public partial class CodeDocumentView : UserControl
         {
             if (TryGetContextToken(out int token, out _))
             {
-                tableRowItem.Header = $"Go to MD Table Row ({token:X8})";
+                tableRowItem.Header = string.Format(CultureInfo.CurrentCulture, Localization.T("Go to MD Table Row ({0})"), token.ToString("X8", CultureInfo.InvariantCulture));
                 tableRowItem.IsEnabled = true;
             }
             else
             {
-                tableRowItem.Header = "Go to MD Table Row (current token)";
+                tableRowItem.Header = Localization.T("Go to MD Table Row (current token)");
                 tableRowItem.IsEnabled = false;
             }
         }
@@ -1528,10 +1559,10 @@ public partial class CodeDocumentView : UserControl
             _ = RefreshDebugMarkersAsync(allowCompute: true);
 
         if (toggleItem is not null)
-            toggleItem.Header = existing is null ? "Add Breakpoint" : "Delete Breakpoint";
+            toggleItem.Header = existing is null ? Localization.T("Add Breakpoint") : Localization.T("Delete Breakpoint");
         if (enableItem is not null)
         {
-            enableItem.Header = existing is { Enabled: true } ? "Disable Breakpoint" : "Enable Breakpoint";
+            enableItem.Header = existing is { Enabled: true } ? Localization.T("Disable Breakpoint") : Localization.T("Enable Breakpoint");
             enableItem.IsEnabled = supported && existing is not null;
             enableItem.IsVisible = true;
         }
@@ -1559,7 +1590,7 @@ public partial class CodeDocumentView : UserControl
         BookmarkEntry? contextBookmark = bookmarkSupported ? main!.Bookmarks.FindAtDocumentLine(_vm!, line) : null;
         if (bookmarkToggleItem is not null)
         {
-            bookmarkToggleItem.Header = contextBookmark is null ? "Add Bookmark" : "Remove Bookmark";
+            bookmarkToggleItem.Header = contextBookmark is null ? Localization.T("Add Bookmark") : Localization.T("Remove Bookmark");
             bookmarkToggleItem.IsEnabled = bookmarkSupported;
         }
         if (bookmarkRemoveItem is not null)
@@ -2181,7 +2212,7 @@ public partial class CodeDocumentView : UserControl
         if (type is null)
         {
             if (Main is { } main)
-                main.StatusMessage = "No type is available at the current position for a class breakpoint.";
+                main.StatusMessage = Localization.T("No type is available at the current position for a class breakpoint.");
             return 0;
         }
         if (!tracepoint)
@@ -2959,7 +2990,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         if (main is null || node is null)
         {
             if (main is not null)
-                main.StatusMessage = "Select a method, property, field or event in the document or Assembly Explorer to use Edit Method (C#).";
+                main.StatusMessage = Localization.T("Select a method, property, field or event in the document or Assembly Explorer to use Edit Method (C#).");
             return;
         }
         var lineOffset = MainWindowViewModel.GetMemberSourceLineOffset(_vm, node.Token, GetContextLine1Based());
@@ -3023,7 +3054,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         {
             var lineOffset = MainWindowViewModel.GetMemberSourceLineOffset(_vm, node.Token, GetContextLine1Based());
             if (!main.RequestIlInstructions(node, lineOffset))
-                main.StatusMessage = "Select a method with a CIL body in Assembly Explorer to edit its IL instructions.";
+                main.StatusMessage = Localization.T("Select a method with a CIL body in Assembly Explorer to edit its IL instructions.");
         }
     }
 
@@ -3054,6 +3085,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         if (main?.ConvertAssemblyToNetModuleCommand.CanExecute(null) == true)
             main.ConvertAssemblyToNetModuleCommand.Execute(null);
     }
+    }
 
     private async void ReplaceStub_Click(object? sender, RoutedEventArgs e)
     {
@@ -3062,16 +3094,16 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         if (main is null || node is null)
         {
             if (main is not null)
-                main.StatusMessage = "Select a method with a CIL body to replace its body with a stub.";
+                main.StatusMessage = Localization.T("Select a method with a CIL body to replace its body with a stub.");
             return;
         }
         var kind = DnSpy.Core.IlStubKind.Default;
-        var tag = (sender as MenuItem)?.Tag as string;
+        var tag = (sender as MenuItem)?.CommandParameter as string;
         if (!string.IsNullOrEmpty(tag) && Enum.TryParse<DnSpy.Core.IlStubKind>(tag, out var parsed))
             kind = parsed;
         if (!DnSpy.Core.MethodBodyCommands.CanEditMethodBody(node.Assembly, node.Token))
         {
-            main.StatusMessage = "Select a method with a CIL body to replace its body with a stub.";
+            main.StatusMessage = Localization.T("Select a method with a CIL body to replace its body with a stub.");
             return;
         }
         await main.ReplaceMethodBodyWithStubAsync(node, kind);
@@ -3086,7 +3118,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         var hex = main.TryGetIlBytesHex(node);
         if (hex is null)
         {
-            main.StatusMessage = "Select a method with a CIL body to copy its IL bytes.";
+            main.StatusMessage = Localization.T("Select a method with a CIL body to copy its IL bytes.");
             return;
         }
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
@@ -3101,7 +3133,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
     {
         if (!TryGetContextToken(out int token, out _)) {
             if (Main is { } main)
-                main.StatusMessage = "No metadata token at the cursor.";
+                main.StatusMessage = Localization.T("No metadata token at the cursor.");
             return;
         }
         _lastGoToTableRowTask = NavigateToMetadataTokenAsync((uint)token);
@@ -3119,7 +3151,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         var node = GetContextAnalysisNode();
         if (main is null || node is null) {
             if (main is not null)
-                main.StatusMessage = "No symbol is available to analyze.";
+                main.StatusMessage = Localization.T("No symbol is available to analyze.");
             return false;
         }
         await main.AnalyzeNodeAsync(node);

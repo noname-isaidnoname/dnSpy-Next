@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using DnSpy.App.Services;
 using DnSpy.Core;
 
 namespace DnSpy.App.ViewModels;
@@ -79,6 +80,11 @@ public sealed partial class MainWindowViewModel
     public RelayCommand UseHorizontalTabGroupsCommand { get; private set; } = null!;
     public RelayCommand UseVerticalTabGroupsCommand { get; private set; } = null!;
     public RelayCommand CloseAllTabsCommand { get; private set; } = null!;
+    public RelayCommand MoveAllTabsToPreviousTabGroupCommand { get; private set; } = null!;
+    public RelayCommand CloseAllGroupsButThisCommand { get; private set; } = null!;
+    public RelayCommand MoveGroupAfterCommand { get; private set; } = null!;
+    public RelayCommand MoveGroupBeforeCommand { get; private set; } = null!;
+    public RelayCommand CloseAllTabsButThisCommand { get; private set; } = null!;
 
     private List<NavigationEntry> _backStack => ActiveTabGroup.BackStack;
     private List<NavigationEntry> _forwardStack => ActiveTabGroup.ForwardStack;
@@ -106,6 +112,91 @@ public sealed partial class MainWindowViewModel
         UseVerticalTabGroupsCommand = new RelayCommand(() => SetTabGroupOrientation(TabGroupOrientation.Vertical),
             () => HasSecondaryTabGroup && _tabGroupOrientation == TabGroupOrientation.Horizontal);
         CloseAllTabsCommand = new RelayCommand(CloseAllDocuments, () => AllDocuments.Any());
+        MoveAllTabsToPreviousTabGroupCommand = new RelayCommand(MoveAllTabsToPreviousTabGroup, CanMoveAllToPreviousTabGroup);
+        CloseAllGroupsButThisCommand = new RelayCommand(CloseAllTabGroupsButThis, () => TabGroups.Count > 1);
+        MoveGroupAfterCommand = new RelayCommand(p => MoveActiveGroup(p as TabGroupViewModel, after: true), _ => TabGroups.Count > 1);
+        MoveGroupBeforeCommand = new RelayCommand(p => MoveActiveGroup(p as TabGroupViewModel, after: false), _ => TabGroups.Count > 1);
+        CloseAllTabsButThisCommand = new RelayCommand(p => CloseAllTabsButThis(p as CodeDocumentViewModel), _ => ActiveTabGroup.Documents.Count > 1);
+    }
+
+    private List<SavedTabGroup> CaptureTabGroups()
+    {
+        var list = new List<SavedTabGroup>();
+        var sizes = TabGroupSizes;
+        for (int i = 0; i < TabGroups.Count; i++)
+        {
+            var group = TabGroups[i];
+            double size = i < sizes.Count && sizes[i] > 0 ? sizes[i] : 1;
+            list.Add(new SavedTabGroup
+            {
+                Orientation = _tabGroupOrientation.ToString(),
+                Sizes = new List<double> { size },
+                ActiveTabIndex = group.ActiveDocument is null ? 0 : Math.Max(0, group.Documents.IndexOf(group.ActiveDocument)),
+            });
+        }
+        return list;
+    }
+
+    /// <summary>Per-group splitter sizes captured by the window layout (persisted with the session).</summary>
+    public List<double> TabGroupSizes { get; } = new();
+
+    private bool CanMoveAllToPreviousTabGroup()
+    {
+        int index = ActiveTabGroupIndex;
+        return index > 0 && ActiveTabGroup.Documents.Count > 0;
+    }
+
+    public void MoveAllTabsToPreviousTabGroup()
+    {
+        if (!CanMoveAllToPreviousTabGroup())
+            return;
+        var source = ActiveTabGroup;
+        var target = TabGroups[ActiveTabGroupIndex - 1];
+        var docs = source.Documents.ToList();
+        foreach (var doc in docs)
+            MoveDocumentToTabGroup(doc, target, insertIndex: -1, activate: ReferenceEquals(doc, source.ActiveDocument), removeEmptySource: false);
+        if (source.Documents.Count == 0 && TabGroups.Count > 1)
+            RemoveTabGroupCore(source);
+        StatusMessage = "Moved all tabs to the previous tab group.";
+        RaiseTabGroupCommandStates();
+    }
+
+    public void CloseAllTabGroupsButThis()
+    {
+        foreach (var group in TabGroups.Where(g => !ReferenceEquals(g, ActiveTabGroup)).ToList())
+            CloseTabGroup(group);
+        StatusMessage = "Closed all tab groups except the active group.";
+    }
+
+    public void MoveActiveGroup(TabGroupViewModel? target, bool after)
+    {
+        if (target is null || ReferenceEquals(target, ActiveTabGroup) || !TabGroups.Contains(target))
+            return;
+        var moving = ActiveTabGroup;
+        int oldIndex = TabGroups.IndexOf(moving);
+        TabGroups.RemoveAt(oldIndex);
+        int targetIndex = TabGroups.IndexOf(target);
+        if (targetIndex < 0)
+            targetIndex = TabGroups.Count - 1;
+        int newIndex = after ? targetIndex + 1 : targetIndex;
+        newIndex = Math.Clamp(newIndex, 0, TabGroups.Count);
+        TabGroups.Insert(newIndex, moving);
+        NotifyTabGroupLayoutChanged();
+        StatusMessage = after ? "Moved tab group after target group." : "Moved tab group before target group.";
+    }
+
+    public void CloseAllTabsButThis(CodeDocumentViewModel? keep)
+    {
+        var group = keep is not null ? FindTabGroupForDocument(keep) ?? ActiveTabGroup : ActiveTabGroup;
+        foreach (var doc in group.Documents.Where(d => !ReferenceEquals(d, keep)).ToList())
+            CloseDocument(doc);
+        StatusMessage = "Closed all tabs except the active tab.";
+    }
+
+    public void CloseAllTabsEverywhereButThis(CodeDocumentViewModel? keep)
+    {
+        foreach (var doc in AllDocuments.Where(d => !ReferenceEquals(d, keep)).ToList())
+            CloseDocument(doc);
     }
 
     private void OnTabGroupsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
@@ -244,6 +335,8 @@ public sealed partial class MainWindowViewModel
         UpdateDocumentInfo();
         UpdateCaretText();
         RaiseCommandStates();
+        if (ReferenceEquals(group, _activeTabGroup))
+            SyncZoomToActiveDocument();
         if (syncExplorer && group.ActiveDocument is { } doc)
             SyncExplorerToDocument(doc);
     }
