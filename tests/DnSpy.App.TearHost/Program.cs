@@ -9,6 +9,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using DnSpy.App.Controls;
 using DnSpy.App.Services;
+using DnSpy.App.ViewModels;
+using DnSpy.Core;
 using DnSpy.Core.Text;
 
 namespace DnSpy.App.TearHost;
@@ -28,6 +30,12 @@ internal static class Program
 	private static Window? _window;
 	private static CodeView? _code;
 	private static HighlightedDocument? _document;
+	private static HexDocument? _hex;
+	private static AssemblyWorkspace? _ilWorkspace;
+	private static LoadedAssembly? _ilAssembly;
+	private static IlInstructionsViewModel? _ilVm;
+	private static string? _ilCachedPath;
+	private static int _ilCachedToken;
 
 	private static int Main()
 	{
@@ -110,6 +118,89 @@ internal static class Program
 				EnsureOpen();
 				return Snapshot();
 			}
+			case "hexReset": {
+				_hex?.Dispose();
+				string hex = request["hex"]?.GetValue<string>() ?? "";
+				_hex = HexDocument.FromBytes(Convert.FromHexString(hex), "tear.bin");
+				return new JsonObject { ["ok"] = true };
+			}
+			case "hexSet": {
+				EnsureHex();
+				bool changed = _hex!.SetByte(request["offset"]!.GetValue<long>(), (byte)request["value"]!.GetValue<int>());
+				return new JsonObject { ["ok"] = true, ["changed"] = changed };
+			}
+			case "hexInsert": {
+				EnsureHex();
+				var data = Convert.FromHexString(request["hex"]!.GetValue<string>());
+				bool changed = _hex!.InsertBytes(request["offset"]!.GetValue<long>(), data);
+				return new JsonObject { ["ok"] = true, ["changed"] = changed };
+			}
+			case "hexReplace": {
+				EnsureHex();
+				var data = Convert.FromHexString(request["hex"]?.GetValue<string>() ?? "");
+				bool changed = _hex!.ReplaceBytes(
+					request["offset"]!.GetValue<long>(),
+					request["remove"]!.GetValue<long>(),
+					data);
+				return new JsonObject { ["ok"] = true, ["changed"] = changed };
+			}
+			case "hexDelete": {
+				EnsureHex();
+				bool changed = _hex!.DeleteBytes(request["offset"]!.GetValue<long>(), request["count"]!.GetValue<long>());
+				return new JsonObject { ["ok"] = true, ["changed"] = changed };
+			}
+			case "hexUndo": {
+				EnsureHex();
+				return new JsonObject { ["ok"] = true, ["changed"] = _hex!.Undo() };
+			}
+			case "hexRedo": {
+				EnsureHex();
+				return new JsonObject { ["ok"] = true, ["changed"] = _hex!.Redo() };
+			}
+			case "hexSave": {
+				EnsureHex();
+				_hex!.MarkSaved();
+				return new JsonObject { ["ok"] = true };
+			}
+			case "hexSnapshot": {
+				EnsureHex();
+				return new JsonObject {
+					["ok"] = true,
+					["bytes"] = Convert.ToHexString(_hex!.Bytes),
+					["dirty"] = _hex.IsDirty,
+					["canUndo"] = _hex.CanUndo,
+					["canRedo"] = _hex.CanRedo,
+					["undoCount"] = _hex.UndoCount,
+				};
+			}
+			case "ilReset": {
+				ResetIl(request["assembly"]?.GetValue<string>());
+				return IlSnapshot();
+			}
+			case "ilAddNop": {
+				EnsureIl();
+				_ilVm!.AddInstructionCommand.Execute(null);
+				return IlSnapshot();
+			}
+			case "ilUndo": {
+				EnsureIl();
+				_ilVm!.UndoCommand.Execute(null);
+				return IlSnapshot();
+			}
+			case "ilRedo": {
+				EnsureIl();
+				_ilVm!.RedoCommand.Execute(null);
+				return IlSnapshot();
+			}
+			case "ilApply": {
+				EnsureIl(afterUndo: true);
+				_ilVm!.Apply();
+				return IlSnapshot();
+			}
+			case "ilSnapshot": {
+				EnsureIl();
+				return IlSnapshot();
+			}
 			default:
 				return new JsonObject { ["ok"] = false, ["error"] = "unknown op " + op };
 		}
@@ -119,6 +210,76 @@ internal static class Program
 	{
 		if (_window is null || _code is null)
 			throw new InvalidOperationException("open first");
+	}
+
+	private static void EnsureHex()
+	{
+		if (_hex is null)
+			throw new InvalidOperationException("hexReset first");
+	}
+
+	private static void EnsureIl(bool afterUndo = false)
+	{
+		if (_ilVm is null)
+			throw new InvalidOperationException("ilReset first");
+		if (afterUndo && _ilVm!.HasErrors)
+			throw new InvalidOperationException("IL view model has validation errors before Apply: " + _ilVm.ErrorSummary);
+	}
+
+	private static void ResetIl(string? assemblyPath)
+	{
+		string path = Path.GetFullPath(assemblyPath ?? Path.Combine(AppContext.BaseDirectory, "DnSpy.SampleLibrary.dll"));
+		if (_ilVm is not null && _ilAssembly is not null &&
+			string.Equals(_ilCachedPath, path, StringComparison.OrdinalIgnoreCase))
+		{
+			_ilVm = new IlInstructionsViewModel(_ilAssembly, _ilCachedToken, new IlMethodEditor());
+			return;
+		}
+		_ilVm = null;
+		_ilAssembly = null;
+		_ilCachedPath = null;
+		_ilWorkspace?.Dispose();
+		_ilWorkspace = new AssemblyWorkspace();
+		_ilAssembly = _ilWorkspace.LoadAssembly(path);
+		var editor = new IlMethodEditor();
+		foreach (var type in _ilAssembly.Module.GetTypes()) {
+			foreach (var method in type.Methods) {
+				if (method.Body is not dnlib.DotNet.Emit.CilBody)
+					continue;
+				IlMethodBodyModel model;
+				try {
+					model = editor.Load(_ilAssembly, (int)method.MDToken.Raw);
+				}
+				catch {
+					continue;
+				}
+				if (!model.Locals.Any(l => l.TypeText.Contains('<')))
+					continue;
+				_ilCachedPath = path;
+				_ilCachedToken = (int)method.MDToken.Raw;
+				_ilVm = new IlInstructionsViewModel(_ilAssembly, _ilCachedToken, editor);
+				return;
+			}
+		}
+		throw new InvalidOperationException("No method with a compiler-generated local type was found in " + path);
+	}
+
+	private static JsonObject IlSnapshot()
+	{
+		var vm = _ilVm!;
+		return new JsonObject {
+			["ok"] = true,
+			["methodToken"] = vm.MethodToken,
+			["methodSignature"] = vm.MethodSignature,
+			["hasErrors"] = vm.HasErrors,
+			["errorSummary"] = vm.ErrorSummary,
+			["canUndo"] = vm.CanUndo,
+			["canRedo"] = vm.CanRedo,
+			["canApply"] = vm.CanApply,
+			["instructionCount"] = vm.Instructions.Count,
+			["localTypes"] = new JsonArray(vm.Locals.Select(l => (JsonNode?)JsonValue.Create(l.Model.TypeText)).ToArray()),
+			["issues"] = new JsonArray(vm.CurrentValidationIssues.Select(i => (JsonNode?)JsonValue.Create(i.IsError + ": " + i.Message)).ToArray()),
+		};
 	}
 
 	private static void Reset(int hoverDelayMs)
@@ -250,6 +411,11 @@ internal static class Program
 		_window = null;
 		_code = null;
 		_document = null;
+		_ilVm = null;
+		_ilAssembly = null;
+		_ilWorkspace?.Dispose();
+		_ilWorkspace = null;
+		_ilCachedPath = null;
 		Dispatcher.UIThread.RunJobs();
 	}
 }

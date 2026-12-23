@@ -10,5 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\DnSpy.App\DnSpy.App.csproj" />
     <ProjectReference Include="..\..\src\DnSpy.Core\DnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\samples\DnSpy.SampleLibrary\DnSpy.SampleLibrary.csproj" />
   </ItemGroup>
 </Project>
