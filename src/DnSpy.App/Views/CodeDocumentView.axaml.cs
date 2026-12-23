@@ -3085,7 +3085,6 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         if (main?.ConvertAssemblyToNetModuleCommand.CanExecute(null) == true)
             main.ConvertAssemblyToNetModuleCommand.Execute(null);
     }
-    }
 
     private async void ReplaceStub_Click(object? sender, RoutedEventArgs e)
     {

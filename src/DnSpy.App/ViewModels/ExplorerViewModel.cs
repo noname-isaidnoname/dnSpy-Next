@@ -562,16 +562,6 @@ public sealed class ExplorerViewModel : ObservableObject
     }
 
     public event EventHandler<TreeNodeViewModel?>? SelectionChanged;
-    /// <summary>Additional selected nodes for multi-selection analyze actions (explorer multi-select).</summary>
-    public ObservableCollection<TreeNodeViewModel> SelectedNodes { get; } = new();
-
-    public void SetSelectedNodes(IEnumerable<TreeNodeViewModel> nodes)
-    {
-        SelectedNodes.Clear();
-        foreach (var node in nodes)
-            if (node is not null)
-                SelectedNodes.Add(node);
-    }
 
     public TreeNodeViewModel AddAssembly(LoadedAssembly assembly, bool expandRoot = true)
     {
