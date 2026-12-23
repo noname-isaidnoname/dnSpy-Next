@@ -20,5 +20,6 @@ Components used by this rebuild:
 | [xUnit.net](https://xunit.net/) | Test framework | Apache-2.0 |
 | [Inter](https://rsms.me/inter/) font via Avalonia.Fonts.Inter | UI typeface | SIL Open Font License 1.1 |
 
-The baseline repository at `../dnSpyEx-reference/dnSpy` was used only as a reference; dnSpy Next lives in
-this directory and targets native Linux on .NET 11.
+The upstream dnSpy/dnSpyEx repositories are used only as a reference; dnSpy Next is an independent
+rebuild that targets native Linux and Windows on .NET 11 and adds features and behavior changes
+beyond upstream dnSpy/dnSpyEx.

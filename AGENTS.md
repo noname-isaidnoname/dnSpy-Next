@@ -4,9 +4,11 @@ Native cross-platform rebuild of dnSpy on .NET 11 and Avalonia 12 for Linux and 
 agents. Keep `README.md` user-facing (features, screenshots, install/use); put build internals,
 testing recipes, architecture notes and traps here.
 
-The baseline dnSpyEx repository at `../dnSpyEx-reference/dnSpy` is reference material only. Treat it as
-read-only. Its GPLv3 code and assets may be adapted when compatible with this project's GPLv3
-license (keep attribution); do not copy Windows-only dependencies.
+A baseline dnSpyEx build (not included in this repository) is reference material only for parity
+comparisons. Treat it as read-only; point `DNSPY_BASELINE_DIR` in the gitignored `.env` file (copy
+`.env.example`) at its published dnSpy binaries to run the baseline parity tests. Its GPLv3 code and
+assets may be adapted when compatible with this project's GPLv3 license (keep attribution); do not
+copy Windows-only dependencies.
 
 ## Repository layout
 
@@ -150,7 +152,9 @@ Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net1
   save -> load into collectible `AssemblyLoadContext` and invoke via reflection
   (`CSharpEditorTests`), IL round-trip through ILAsm (`AsmEditorExtensionTests`), AddTypes in-memory
   decompilation (same file), MCP round-trip (`McpExtensionTests`), DAP launch/breakpoint/locals/
-  stepping (`DapDebuggerTests`).
+  stepping (`DapDebuggerTests`). Baseline parity tests read `DNSPY_BASELINE_DIR` from the
+  environment or gitignored `.env` (see `.env.example`) and are skipped when it is unset or points
+  at a directory missing the required assemblies.
 
 ## Traps this codebase has already paid for
 
@@ -537,18 +541,18 @@ instead.
   Settings, Save Assembly, Debugger, Edit Code, Metadata, IL Instructions or Add Type dialogs.
 
 ### 22. Original-vs-rebuild comparison setup and example extensions (12/20/2026 02:35 AM)
-* Baseline dnSpy runs under Wine/Xvfb from a temp symlink copy of
-  `../dnSpyEx-reference/dnSpy/.build/raw/win-x64/publish/`; remove `Example1.Extension.x.*` and
-  `Example2.Extension.x.*` from that copy before capturing screenshots. Likewise remove
-  `DnSpy.Extension.Examples.*` from any rebuild output copy used for UI captures. Leaving the
-  example extensions loaded adds the Extension menu, toolbar `Item #2` combo, and green tree
-  colorizer, which contaminates visual comparisons.
+* Baseline dnSpy runs under Wine/Xvfb from a temp symlink copy of the baseline checkout's Windows
+  publish directory (the directory pointed at by `DNSPY_BASELINE_DIR` in `.env`); remove
+  `Example1.Extension.x.*` and `Example2.Extension.x.*` from that copy before capturing screenshots.
+  Likewise remove `DnSpy.Extension.Examples.*` from any rebuild output copy used for UI captures.
+  Leaving the example extensions loaded adds the Extension menu, toolbar `Item #2` combo, and green
+  tree colorizer, which contaminates visual comparisons.
 * Baseline's green `Types:` document appears when double-clicking the assembly root and is the
   baseline's normal assembly-summary document (also in clean reference screenshots), not example
   output; open a type for normal C# decompilation.
-* Comparison scripts/screenshots/report live in `/tmp/dnspy-compare/` (`REPORT.md`,
-  `original/`, `recreate/`, `scripts/`); baseline automation syntax is in
-  `../dnSpyEx-reference/dnSpy/dnSpy/Automation/README.md`. Rebuild automation lacks window-management
+* Comparison scripts/screenshots/report live in a temporary comparison workspace (`REPORT.md`,
+  `original/`, `recreate/`, `scripts/`); baseline automation syntax is in the baseline checkout's
+  `dnSpy/Automation/README.md`. Rebuild automation lacks window-management
   probes for Wine dialogs; use `xwininfo -root -tree` plus `xdotool windowmove/windowfocus/...`
   under bare Xvfb for real keyboard/pointer tests (Avalonia top-level windows do not appear in
   `xdotool search --name`).

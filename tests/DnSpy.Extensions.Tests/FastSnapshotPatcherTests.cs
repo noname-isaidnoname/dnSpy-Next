@@ -41,26 +41,11 @@ public sealed class FastSnapshotPatcherTests
 			.ToArray();
 	});
 
-	private static string FindBaselinePublishDir()
-	{
-		var dir = new DirectoryInfo(AppContext.BaseDirectory);
-		while (dir is not null)
-		{
-			if (File.Exists(Path.Combine(dir.FullName, "dnSpy.slnx")))
-			{
-				var candidate = Path.GetFullPath(Path.Combine(dir.FullName, "..", "..", "dnSpyEx-reference", "dnSpy", ".build", "raw", "win-x64", "publish"));
-				if (File.Exists(Path.Combine(candidate, "dnSpy.Decompiler.dll")))
-					return candidate;
-			}
-			dir = dir.Parent;
-		}
-		throw new InvalidOperationException("Could not locate baseline dnSpy publish directory relative to the repository root.");
-	}
+	private static string FindBaselinePublishDir() =>
+		BaselineTestPaths.RequireBaselineDir("dnSpy.Decompiler.dll", "dnSpy.dll", "dnSpy.Contracts.DnSpy.dll");
 
 	private static string BaselineAssembly(string fileName) =>
-		File.ReadAllBytes(Path.Combine(BaselinePublishDir.Value, fileName)).Length > 0
-			? Path.Combine(BaselinePublishDir.Value, fileName)
-			: throw new InvalidOperationException("Missing baseline assembly " + fileName);
+		Path.Combine(BaselinePublishDir.Value, fileName);
 
 	private static byte[] ReadBaseline(string fileName) => File.ReadAllBytes(BaselineAssembly(fileName));
 
@@ -209,7 +194,7 @@ public sealed class FastSnapshotPatcherTests
 		return false;
 	}
 
-	[Fact]
+	[BaselineFact("dnSpy.Decompiler.dll", "dnSpy.dll", "dnSpy.Contracts.DnSpy.dll")]
 	public void AddInternalsVisibleTo_RealAssembly_AttributeExactAndRoslynGrantsInternalAccess()
 	{
 		var original = ReadBaseline("dnSpy.Decompiler.dll");
@@ -252,7 +237,7 @@ public sealed class FastSnapshotPatcherTests
 		Assert.NotNull(patchedResult.Bytes);
 	}
 
-	[Fact]
+	[BaselineFact("dnSpy.Decompiler.dll", "dnSpy.dll", "dnSpy.Contracts.DnSpy.dll")]
 	public void PrepareTargetReference_RealAssembly_HidesEditedTypeAndCompilesRedeclaration()
 	{
 		var original = ReadBaseline("dnSpy.Decompiler.dll");
@@ -405,7 +390,7 @@ public sealed class FastSnapshotPatcherTests
 		Assert.DoesNotContain(patchedResult.Result.Diagnostics, d => d.Id == "CS0436");
 	}
 
-	[Fact]
+	[BaselineFact("dnSpy.Decompiler.dll", "dnSpy.dll", "dnSpy.Contracts.DnSpy.dll")]
 	public void PrepareTargetReference_LargeRealAssembly_IsFast()
 	{
 		var decompilerBytes = ReadBaseline("dnSpy.Decompiler.dll");
@@ -465,7 +450,11 @@ public sealed class FastSnapshotPatcherTests
 
 		var zeroes = new byte[512];
 		Assert.Throws<InvalidDataException>(() => FastModuleSnapshotPatcher.PrepareTargetReference(zeroes, "Friend", "A.B", "DnSpyEdit_Invalid", null));
+	}
 
+	[BaselineFact("dnSpy.Decompiler.dll", "dnSpy.dll", "dnSpy.Contracts.DnSpy.dll")]
+	public void AddInternalsVisibleTo_EmptyName_ThrowsArgumentException()
+	{
 		Assert.Throws<ArgumentException>(() => FastModuleSnapshotPatcher.AddInternalsVisibleTo(ReadBaseline("dnSpy.Decompiler.dll"), ""));
 	}
 }

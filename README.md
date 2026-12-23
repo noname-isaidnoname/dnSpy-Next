@@ -1,6 +1,6 @@
 # dnSpy Next
 
-A native cross-platform rebuild of [dnSpy](https://github.com/dnSpy/dnSpy) / [dnSpyEx](https://github.com/dnSpyEx/dnSpy) on **.NET 11** and **Avalonia 12** for Linux and Windows. Open, browse, decompile, search, analyze, edit, and debug .NET assemblies from a single desktop app.
+A native cross-platform rebuild of [dnSpy](https://github.com/dnSpy/dnSpy) / [dnSpyEx](https://github.com/dnSpyEx/dnSpy) on **.NET 11** and **Avalonia 12** for Linux and Windows. Open, browse, decompile, search, analyze, edit, and debug .NET assemblies from a single desktop app. On top of the upstream dnSpyEx behavior, this rebuild adds features and behavior changes of its own (listed in Highlights below) — it is an independent reimplementation, not a byte-for-byte clone of upstream dnSpyEx.
 
 ![dnSpy Next main window with a decompiled class](docs/screenshots/02-csharp-decompile.png)
 
@@ -231,7 +231,7 @@ dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj   # real pixel renderin
 ./scripts/render-screenshots.sh                             # regenerate docs/screenshots
 ```
 
-The test suites cover metadata round-trips, decompilation, search/analysis/export, every extension, Roslyn compilation and merge round-trips through reflection, BAML decompilation, scripting, MCP JSON-RPC, DAP debugging, and Avalonia headless UI tests that render real pixels and exercise mouse/keyboard interaction. `docs/AUTOMATION.md` documents the scripted UI automation runner used for the smoke test and screenshots.
+The test suites cover metadata round-trips, decompilation, search/analysis/export, every extension, Roslyn compilation and merge round-trips through reflection, BAML decompilation, scripting, MCP JSON-RPC, DAP debugging, and Avalonia headless UI tests that render real pixels and exercise mouse/keyboard interaction. `docs/AUTOMATION.md` documents the scripted UI automation runner used for the smoke test and screenshots. Baseline parity tests compare against a dnSpyEx build specified by `DNSPY_BASELINE_DIR` in the environment or a gitignored `.env` file (copy `.env.example`) and are skipped when it is unset or invalid.
 
 ## Known limitations
 
@@ -246,4 +246,4 @@ The test suites cover metadata round-trips, decompilation, search/analysis/expor
 
 ## Credits and license
 
-dnSpy Next is licensed under the **GNU General Public License v3.0** (see `LICENSE`). It is an independent native rebuild inspired by dnSpy and dnSpyEx (GPLv3), reusing UI concepts, icons and BAML/AsmEditor logic where compatible. Third-party components and their licenses are listed in `CREDITS.md`.
+dnSpy Next is licensed under the **GNU General Public License v3.0** (see `LICENSE`). It is an independent native rebuild inspired by dnSpy and dnSpyEx (GPLv3), reusing UI concepts, icons and BAML/AsmEditor logic where compatible. It includes additional features and behavior changes beyond upstream dnSpy and dnSpyEx and is not intended to mirror their exact feature set or UI. Third-party components and their licenses are listed in `CREDITS.md`.

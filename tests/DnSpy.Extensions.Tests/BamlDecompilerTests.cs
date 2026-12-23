@@ -23,43 +23,13 @@ public sealed class BamlDecompilerTests
 			Logs.Add((message, level));
 	}
 
-	private static string? FindBaselineDir()
-	{
-		var candidates = new List<string>();
-		var env = Environment.GetEnvironmentVariable("DNSPY_BASELINE_DIR");
-		if (!string.IsNullOrWhiteSpace(env))
-			candidates.Add(env);
-
-		foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory }) {
-			var dir = new DirectoryInfo(start);
-			while (dir is not null) {
-				if (File.Exists(Path.Combine(dir.FullName, "dnSpy.slnx"))) {
-					var parent = dir.Parent?.FullName;
-					if (parent is not null) {
-						candidates.Add(Path.Combine(parent, "dnSpyEx-reference", "dnSpy", "dnSpy", "dnSpy", "bin", "Release", "net11.0-windows", "win-x64"));
-					}
-					break;
-				}
-				dir = dir.Parent;
-			}
-		}
-		candidates.Add("/path/to/dnSpyEx/publish");
-
-		foreach (var candidate in candidates) {
-			if (Directory.Exists(candidate) &&
-				File.Exists(Path.Combine(candidate, "dnSpy.dll")) &&
-				File.Exists(Path.Combine(candidate, "dnSpy.AsmEditor.x.dll")) &&
-				File.Exists(Path.Combine(candidate, "dnSpy.BamlDecompiler.x.dll")))
-				return Path.GetFullPath(candidate);
-		}
-		return null;
-	}
+	private static string RequireBaselineDir() =>
+		BaselineTestPaths.RequireBaselineDir("dnSpy.dll", "dnSpy.AsmEditor.x.dll", "dnSpy.BamlDecompiler.x.dll");
 
 	private static AssemblyWorkspace LoadBaselineAssembly(string fileName, out LoadedAssembly assembly)
 	{
-		var dir = FindBaselineDir();
-		Assert.NotNull(dir);
-		var path = Path.Combine(dir!, fileName);
+		var dir = RequireBaselineDir();
+		var path = Path.Combine(dir, fileName);
 		Assert.True(File.Exists(path), $"Baseline assembly not found: {path}");
 		var workspace = new AssemblyWorkspace();
 		assembly = workspace.LoadAssembly(path);
@@ -154,7 +124,7 @@ public sealed class BamlDecompilerTests
 		Assert.False(string.IsNullOrWhiteSpace(truncated.Error));
 	}
 
-	[Fact]
+	[BaselineFact("dnSpy.dll", "dnSpy.AsmEditor.x.dll", "dnSpy.BamlDecompiler.x.dll")]
 	public void Baseline_ResourceBundle_IsBamlResourceAndListsEntries()
 	{
 		using var workspace = LoadBaselineAssembly("dnSpy.dll", out var assembly);
@@ -188,7 +158,7 @@ public sealed class BamlDecompilerTests
 		Assert.False(string.IsNullOrWhiteSpace(missing.Error));
 	}
 
-	[Fact]
+	[BaselineFact("dnSpy.dll", "dnSpy.AsmEditor.x.dll", "dnSpy.BamlDecompiler.x.dll")]
 	public void Decompile_RealBaselineEntries_ProduceStructuredXaml()
 	{
 		using var workspace = LoadBaselineAssembly("dnSpy.dll", out var dnspy);
@@ -218,7 +188,7 @@ public sealed class BamlDecompilerTests
 		Assert.Contains("{DynamicResource", styles.Xaml);
 		Assert.Contains("<DataTemplate", styles.Xaml);
 
-		var asmEditor = workspace.LoadAssembly(Path.Combine(FindBaselineDir()!, "dnSpy.AsmEditor.x.dll"));
+		var asmEditor = workspace.LoadAssembly(Path.Combine(RequireBaselineDir(), "dnSpy.AsmEditor.x.dll"));
 		var declSecurity = extension.Decompile(asmEditor, "dnSpy.AsmEditor.x.g.resources", "dnlibdialogs/declsecuritycontrol.baml");
 		Assert.True(declSecurity.Success, declSecurity.Error);
 		Assert.Contains("<UserControl", declSecurity.Xaml);
@@ -227,7 +197,7 @@ public sealed class BamlDecompilerTests
 		Assert.Contains("<TabItem", declSecurity.Xaml);
 		Assert.Contains("<Grid", declSecurity.Xaml);
 
-		var bamlExt = workspace.LoadAssembly(Path.Combine(FindBaselineDir()!, "dnSpy.BamlDecompiler.x.dll"));
+		var bamlExt = workspace.LoadAssembly(Path.Combine(RequireBaselineDir(), "dnSpy.BamlDecompiler.x.dll"));
 		var bamlSettings = extension.Decompile(bamlExt, "dnSpy.BamlDecompiler.x.g.resources", "bamlsettings.baml");
 		Assert.True(bamlSettings.Success, bamlSettings.Error);
 		Assert.Contains("<ResourceDictionary", bamlSettings.Xaml);
@@ -243,7 +213,7 @@ public sealed class BamlDecompilerTests
 		Assert.Contains("<ResourceDictionary", defaultsToFirst.Xaml);
 	}
 
-	[Fact]
+	[BaselineFact("dnSpy.dll", "dnSpy.AsmEditor.x.dll", "dnSpy.BamlDecompiler.x.dll")]
 	public void DecompileBytes_RealBaml_WithAndWithoutAssemblyContext()
 	{
 		using var workspace = LoadBaselineAssembly("dnSpy.AsmEditor.x.dll", out var assembly);
@@ -272,7 +242,7 @@ public sealed class BamlDecompilerTests
 		Assert.False(string.IsNullOrWhiteSpace(truncated.Error));
 	}
 
-	[Fact]
+	[BaselineFact("dnSpy.dll", "dnSpy.AsmEditor.x.dll", "dnSpy.BamlDecompiler.x.dll")]
 	public void StandaloneBamlResource_IsDetectedAndDecompiled()
 	{
 		using var workspace = LoadBaselineAssembly("dnSpy.AsmEditor.x.dll", out var sourceAssembly);

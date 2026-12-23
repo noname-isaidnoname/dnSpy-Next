@@ -289,26 +289,13 @@ public sealed class BamlParityTests
 		Assert.True(original.Clone().UseTabs);
 	}
 
-	private static string? FindBaselineDir()
-	{
-		var candidates = new List<string>();
-		var env = Environment.GetEnvironmentVariable("DNSPY_BASELINE_DIR");
-		if (!string.IsNullOrWhiteSpace(env))
-			candidates.Add(env);
-		candidates.Add("/path/to/dnSpyEx/publish");
-		foreach (var candidate in candidates) {
-			if (Directory.Exists(candidate) && File.Exists(Path.Combine(candidate, "dnSpy.dll")) &&
-				File.Exists(Path.Combine(candidate, "dnSpy.BamlDecompiler.x.dll")))
-				return candidate;
-		}
-		return null;
-	}
+	private static string RequireBaselineDir() =>
+		BaselineTestPaths.RequireBaselineDir("dnSpy.dll", "dnSpy.BamlDecompiler.x.dll");
 
-	[Fact]
+	[BaselineFact("dnSpy.dll", "dnSpy.BamlDecompiler.x.dll")]
 	public void Corpus_AllBaselineResourceBundles_DecompileWithoutCrashing()
 	{
-		var dir = FindBaselineDir();
-		Assert.NotNull(dir);
+		var dir = RequireBaselineDir();
 		var extension = new BamlDecompilerExtension();
 		using var workspace = new AssemblyWorkspace();
 		int bundles = 0;
@@ -316,7 +303,7 @@ public sealed class BamlParityTests
 		int successes = 0;
 		var failures = new List<string>();
 
-		foreach (var file in Directory.EnumerateFiles(dir!, "*.dll").OrderBy(f => f, StringComparer.OrdinalIgnoreCase)) {
+		foreach (var file in Directory.EnumerateFiles(dir, "*.dll").OrderBy(f => f, StringComparer.OrdinalIgnoreCase)) {
 			LoadedAssembly assembly;
 			try {
 				assembly = workspace.LoadAssembly(file);

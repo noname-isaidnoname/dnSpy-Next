@@ -9,20 +9,8 @@ public sealed class AnalyzerParityTests
 {
 	private static string SamplePath => typeof(SampleTaskBoard).Assembly.Location;
 
-	private static string? FindBaselineDir()
-	{
-		var candidates = new List<string>();
-		var env = Environment.GetEnvironmentVariable("DNSPY_BASELINE_DIR");
-		if (!string.IsNullOrWhiteSpace(env))
-			candidates.Add(env);
-		candidates.Add("/path/to/dnSpyEx/publish");
-		foreach (var candidate in candidates) {
-			if (Directory.Exists(candidate) &&
-				File.Exists(Path.Combine(candidate, "dnSpy.Analyzer.x.dll")))
-				return candidate;
-		}
-		return null;
-	}
+	private static string RequireBaselineDir() =>
+		BaselineTestPaths.RequireBaselineDir("dnSpy.Analyzer.x.dll");
 
 	private static AnalysisGroup Group(AnalysisResult result, string titlePrefix)
 	{
@@ -72,13 +60,12 @@ public sealed class AnalyzerParityTests
 		Assert.Contains(typeReport.Sections, s => s.Category == AnalysisCategory.TypeUsedBy);
 	}
 
-	[Fact]
+	[BaselineFact("dnSpy.Analyzer.x.dll")]
 	public void BaselineAssembly_AnalyzerParity_OverridesAndSubtypes()
 	{
-		var dir = FindBaselineDir();
-		Assert.NotNull(dir);
+		var dir = RequireBaselineDir();
 		using var workspace = new AssemblyWorkspace();
-		var assembly = workspace.LoadAssembly(Path.Combine(dir!, "dnSpy.Analyzer.x.dll"));
+		var assembly = workspace.LoadAssembly(Path.Combine(dir, "dnSpy.Analyzer.x.dll"));
 		var analyzer = new AssemblyAnalyzer();
 
 		var methodNode = assembly.FindTypeNode("dnSpy.Analyzer.TreeNodes.MethodNode");

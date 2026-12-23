@@ -6,6 +6,7 @@ artifacts/
 *.user
 *.suo
 *.log
+.env
 TestResults/
 
 .netcoredbg_hist
