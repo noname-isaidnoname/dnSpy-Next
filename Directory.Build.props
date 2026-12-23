@@ -12,7 +12,10 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591;NU1701;AVLN3001</NoWarn>
+    <!-- Microsoft.VisualStudio.Threading.Analyzers is pulled in transitively by ICSharpCode.CodeConverter
+         and targets Visual Studio's threading model. Avalonia event handlers use async void by design and
+         CLI/scripting entry points intentionally block on async work, so suppress its diagnostics here. -->
+    <NoWarn>$(NoWarn);CS1591;NU1701;AVLN3001;VSTHRD100;VSTHRD101;VSTHRD103;VSTHRD002;VSTHRD200;VSTHRD003;VSTHRD105;VSTHRD110</NoWarn>
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
   </PropertyGroup>
 </Project>

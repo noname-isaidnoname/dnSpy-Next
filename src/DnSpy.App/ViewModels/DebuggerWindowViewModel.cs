@@ -2208,7 +2208,7 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 					env,
 					Enum.IsDefined(typeof(DapBreakAtKind), saved.BreakAt) ? (DapBreakAtKind)saved.BreakAt : DapBreakAtKind.DontBreak,
 					saved.RuntimeVersion,
-					saved.EngineId,
+					saved.EngineId ?? DebugProgramEngines.DotNet,
 					saved.UseHost,
 					saved.HostPath,
 					saved.HostArguments,
@@ -2294,7 +2294,6 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public event EventHandler? FocusRequested;
 	public event EventHandler<string>? SaveTextFileRequested;
 	public event EventHandler<(string FilePath, int Line, bool NewTab)>? GoToSourceRequested;
-	public event EventHandler? BreakpointSettingsRequested;
 	public event EventHandler? SaveVariablesRequested;
 
 	public ICommand ContinueAllCommand => _continueAllCommand;

@@ -443,9 +443,6 @@ public sealed class ResourceElementEditorViewModel : ObservableObject
 	private ResourceElementRowViewModel? _selected;
 	private string _resourceName;
 	private string? _error;
-	private SerializedImageInfo? _serializedImageInfo;
-	private ImageListStreamerDocument? _imageListDocument;
-	private string? _serializedParseError;
 	private bool _rawFallback;
 	private byte[]? _rawFallbackData;
 	private string? _rawFallbackReason;

@@ -304,10 +304,8 @@ internal static class Commands
 		string? output = null;
 		string? languageText = null;
 		var whole = false;
-		var noColor = false;
 		var useGac = true;
 		var spaces = -1;
-		var recursive = false;
 		var endOfOptions = false;
 		var commandName = language switch
 		{
@@ -385,13 +383,9 @@ internal static class Commands
 						break;
 					}
 					case "--no-color":
-						ArgParsing.RejectInlineValue(name, inline);
-						noColor = true;
-						break;
 					case "-r":
 					case "--recursive":
 						ArgParsing.RejectInlineValue(name, inline);
-						recursive = true;
 						break;
 					case "--threads":
 						_ = ArgParsing.RequireValue(args, ref i, name, inline);
@@ -776,7 +770,6 @@ internal static class Commands
 		var noResources = false;
 		var noResX = false;
 		var noBaml = false;
-		var noColor = false;
 		var useGac = true;
 		var recursive = false;
 		var addCorlibRef = true;
@@ -840,7 +833,6 @@ internal static class Commands
 						break;
 					case "--no-color":
 						ArgParsing.RejectInlineValue(name, inline);
-						noColor = true;
 						break;
 					case "--no-stdlib":
 						ArgParsing.RejectInlineValue(name, inline);

@@ -253,11 +253,9 @@ public sealed class CodeView : UserControl
 	private bool _pointerDownMoved;
 	private int _pointerClickCount;
 	private double _selectionMarginWidth;
-	private bool _selectedMarginWidthDirty;
 	private readonly Dictionary<int, IReadOnlyList<UriSpan>> _uriCache = new();
 	private readonly Dictionary<int, IReadOnlyList<HighlightedSpan>> _semanticLineCache = new();
 	private Dictionary<int, List<SemanticTokenSpan>>? _semanticByLine;
-	private bool _semanticTokensDirty = true;
 	private IReadOnlyList<(int Line, int Start, int Length, bool Related)>? _semanticReferenceCache;
 	private string? _semanticReferenceKey;
 
@@ -1672,7 +1670,6 @@ public sealed class CodeView : UserControl
 		else if (property == SemanticTokensProperty) {
 			_semanticLineCache.Clear();
 			_semanticByLine = null;
-			_semanticTokensDirty = true;
 			_lineCache.Clear();
 			_textCache.Clear();
 			_surface.InvalidateVisual();

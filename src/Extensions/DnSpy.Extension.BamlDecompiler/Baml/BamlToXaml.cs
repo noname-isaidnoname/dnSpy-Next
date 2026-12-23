@@ -499,13 +499,9 @@ sealed class BamlToXaml
 		if (value is null)
 			return;
 		var prop = types.ResolveProperty(attributeId);
-		for (int attempt = 0; attempt < 8; attempt++) {
-			var elementType = elemTypes.TryGetValue(target, out var t) ? t : null;
-			var name = types.GetPropertyAttributeXName(prop, elementType, target);
-			target.SetAttributeValue(name, escape ? XamlValueUtils.Escape(value) : value);
-			return;
-		}
-		AddWarning($"Could not add attribute for property '{prop.Name}'.");
+		var elementType = elemTypes.TryGetValue(target, out var t) ? t : null;
+		var name = types.GetPropertyAttributeXName(prop, elementType, target);
+		target.SetAttributeValue(name, escape ? XamlValueUtils.Escape(value) : value);
 	}
 
 	void ApplyPropertyWithExtension(XElement target, PropertyWithExtensionRecord record)

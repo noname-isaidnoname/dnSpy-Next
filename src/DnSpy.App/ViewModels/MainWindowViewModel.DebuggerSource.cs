@@ -41,7 +41,7 @@ public sealed partial class MainWindowViewModel
                         env,
                         Enum.IsDefined(typeof(DapBreakAtKind), saved.BreakAt) ? (DapBreakAtKind)saved.BreakAt : DapBreakAtKind.DontBreak,
                         saved.RuntimeVersion,
-                        saved.EngineId,
+                        saved.EngineId ?? DebugProgramEngines.DotNet,
                         saved.UseHost,
                         saved.HostPath,
                         saved.HostArguments,

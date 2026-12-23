@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
@@ -876,7 +877,7 @@ internal static class ImageListDataCodec
 		}
 	}
 
-	private static bool TryParseDib(byte[] raw, ref int pos, out ParsedDib? dib, out string? error)
+	private static bool TryParseDib(byte[] raw, ref int pos, [NotNullWhen(true)] out ParsedDib? dib, out string? error)
 	{
 		dib = null;
 		error = null;

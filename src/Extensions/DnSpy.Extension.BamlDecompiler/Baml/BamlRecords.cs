@@ -138,9 +138,9 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 	sealed class XmlnsPropertyRecord : SizedBamlRecord {
 		public override BamlRecordType Type => BamlRecordType.XmlnsProperty;
 
-		public string Prefix { get; set; }
-		public string XmlNamespace { get; set; }
-		public ushort[] AssemblyIds { get; set; }
+		public string Prefix { get; set; } = null!;
+		public string XmlNamespace { get; set; } = null!;
+		public ushort[] AssemblyIds { get; set; } = null!;
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
 			Prefix = reader.ReadString();
@@ -162,7 +162,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 	sealed class PresentationOptionsAttributeRecord : SizedBamlRecord {
 		public override BamlRecordType Type => BamlRecordType.PresentationOptionsAttribute;
 
-		public string Value { get; set; }
+		public string Value { get; set; } = null!;
 		public ushort NameId { get; set; }
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
@@ -179,8 +179,8 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 	sealed class PIMappingRecord : SizedBamlRecord {
 		public override BamlRecordType Type => BamlRecordType.PIMapping;
 
-		public string XmlNamespace { get; set; }
-		public string ClrNamespace { get; set; }
+		public string XmlNamespace { get; set; } = null!;
+		public string ClrNamespace { get; set; } = null!;
 		public ushort AssemblyId { get; set; }
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
@@ -200,7 +200,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 		public override BamlRecordType Type => BamlRecordType.AssemblyInfo;
 
 		public ushort AssemblyId { get; set; }
-		public string AssemblyFullName { get; set; }
+		public string AssemblyFullName { get; set; } = null!;
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
 			AssemblyId = reader.ReadUInt16();
@@ -217,7 +217,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 		public override BamlRecordType Type => BamlRecordType.Property;
 
 		public ushort AttributeId { get; set; }
-		public string Value { get; set; }
+		public string Value { get; set; } = null!;
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
 			AttributeId = reader.ReadUInt16();
@@ -251,7 +251,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 
 		public ushort AttributeId { get; set; }
 		public ushort RawSerializerTypeId { get; set; }
-		public byte[] Data { get; set; }
+		public byte[] Data { get; set; } = null!;
 
 		public short SerializerTypeId {
 			get => (short)(RawSerializerTypeId & 0xFFF);
@@ -287,7 +287,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 	sealed class DefAttributeRecord : SizedBamlRecord {
 		public override BamlRecordType Type => BamlRecordType.DefAttribute;
 
-		public string Value { get; set; }
+		public string Value { get; set; } = null!;
 		public ushort NameId { get; set; }
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
@@ -310,7 +310,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 		public bool Shared { get; set; }
 		public bool SharedSet { get; set; }
 
-		public BamlRecord Record { get; set; }
+		public BamlRecord Record { get; set; } = null!;
 
 		public void ReadDefer(BamlDocument doc, int index, Func<long, BamlRecord> resolve) {
 			bool keys = true;
@@ -400,7 +400,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 
 		public ushort TypeId { get; set; }
 		public ushort AssemblyId { get; set; }
-		public string TypeFullName { get; set; }
+		public string TypeFullName { get; set; } = null!;
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
 			TypeId = reader.ReadUInt16();
@@ -444,7 +444,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 		public ushort AttributeId { get; set; }
 		public ushort OwnerTypeId { get; set; }
 		public BamlAttributeUsage AttributeUsage { get; set; }
-		public string Name { get; set; }
+		public string Name { get; set; } = null!;
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
 			AttributeId = reader.ReadUInt16();
@@ -465,7 +465,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 		public override BamlRecordType Type => BamlRecordType.StringInfo;
 
 		public ushort StringId { get; set; }
-		public string Value { get; set; }
+		public string Value { get; set; } = null!;
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
 			StringId = reader.ReadUInt16();
@@ -481,7 +481,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 	class TextRecord : SizedBamlRecord {
 		public override BamlRecordType Type => BamlRecordType.Text;
 
-		public string Value { get; set; }
+		public string Value { get; set; } = null!;
 
 		protected override void ReadData(BamlBinaryReader reader, int size) => Value = reader.ReadString();
 
@@ -517,7 +517,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 	sealed class LiteralContentRecord : SizedBamlRecord {
 		public override BamlRecordType Type => BamlRecordType.LiteralContent;
 
-		public string Value { get; set; }
+		public string Value { get; set; } = null!;
 		public uint Reserved0 { get; set; }
 		public uint Reserved1 { get; set; }
 
@@ -537,7 +537,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 	sealed class RoutedEventRecord : SizedBamlRecord {
 		public override BamlRecordType Type => BamlRecordType.RoutedEvent;
 
-		public string Value { get; set; }
+		public string Value { get; set; } = null!;
 		public ushort AttributeId { get; set; }
 
 		protected override void ReadData(BamlBinaryReader reader, int size) {
@@ -763,7 +763,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 		public bool Shared { get; set; }
 		public bool SharedSet { get; set; }
 
-		public BamlRecord Record { get; set; }
+		public BamlRecord Record { get; set; } = null!;
 
 		public void ReadDefer(BamlDocument doc, int index, Func<long, BamlRecord> resolve) {
 			bool keys = true;
@@ -945,7 +945,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 
 		public override BamlRecordType Type => BamlRecordType.DeferableContentStart;
 
-		public BamlRecord Record { get; set; }
+		public BamlRecord Record { get; set; } = null!;
 
 		public void ReadDefer(BamlDocument doc, int index, Func<long, BamlRecord> resolve) => Record = resolve(pos + size);
 
@@ -1053,7 +1053,7 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 	sealed class NamedElementStartRecord : ElementStartRecord {
 		public override BamlRecordType Type => BamlRecordType.NamedElementStart;
 
-		public string RuntimeName { get; set; }
+		public string RuntimeName { get; set; } = null!;
 
 		public override void Read(BamlBinaryReader reader) {
 			TypeId = reader.ReadUInt16();

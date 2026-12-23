@@ -85,7 +85,7 @@ public sealed class AssemblyWorkspace : IDisposable
             }
 
             var loadedModules = new List<ModuleDefMD> { module };
-            var loadedPaths = new List<string?> { fullPath };
+            var loadedPaths = new List<string> { fullPath };
             // Multi-module assemblies list sibling netmodules in the manifest File table.
             try
             {

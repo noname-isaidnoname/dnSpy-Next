@@ -704,7 +704,6 @@ public sealed class HexView : UserControl
 	private byte[]? _searchPattern;
 	private readonly List<(long Start, int Length)> _searchMatches = new();
 	private int _activeSearchMatch = -1;
-	private long _pendingSelectionAnchor = -1;
 
 	/// <summary>Raised when the caret offset changes.</summary>
 	public event EventHandler? CaretOffsetChanged;

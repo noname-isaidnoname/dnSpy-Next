@@ -271,7 +271,7 @@ public sealed class AsmEditorCoreTests
 			},
 		});
 		Assert.True(edit.Success, edit.Error);
-		var ca = ((TypeDef)s.Assembly.FindNodeByToken(targetType)!.MetadataObject).CustomAttributes[0];
+		var ca = ((TypeDef)s.Assembly.FindNodeByToken(targetType)!.MetadataObject!).CustomAttributes[0];
 		// prolog 01 00, int32 7, string "hi", named count 0
 		Assert.Equal(new byte[] { 1, 0, 7, 0, 0, 0, 2, (byte)'h', (byte)'i', 0, 0 }, ca.RawData);
 		using var saved = s.ReloadModule();
@@ -320,7 +320,7 @@ public sealed class AsmEditorCoreTests
 			Parameters = { new ParameterOptions { Name = "value2", Type = "int" } },
 		});
 		Assert.True(edit.Success, edit.Error);
-		var method = (MethodDef)s.Assembly.FindNodeByToken(token)!.MetadataObject;
+		var method = (MethodDef)s.Assembly.FindNodeByToken(token)!.MetadataObject!;
 		var p = method.ParamDefs.First(d => d.Sequence == 1);
 		Assert.Equal("value2", p.Name.String);
 		Assert.True(p.Attributes.HasFlag(ParamAttributes.Retval));
@@ -363,7 +363,7 @@ public sealed class AsmEditorCoreTests
 			},
 		});
 		Assert.True(created.Success, created.Error);
-		var type = (TypeDef)s.Assembly.FindNodeByToken(created.Token!.Value)!.MetadataObject;
+		var type = (TypeDef)s.Assembly.FindNodeByToken(created.Token!.Value)!.MetadataObject!;
 		var gp = type.GenericParameters[0];
 		Assert.Equal("System.ValueType", gp.Kind?.FullName);
 		Assert.Single(gp.CustomAttributes);
@@ -376,7 +376,7 @@ public sealed class AsmEditorCoreTests
 			GenericParameters = { new GenericParamOptions { Name = "T" } },
 		});
 		Assert.True(edit.Success, edit.Error);
-		var type2 = (TypeDef)s.Assembly.FindNodeByToken(created.Token!.Value)!.MetadataObject;
+		var type2 = (TypeDef)s.Assembly.FindNodeByToken(created.Token!.Value)!.MetadataObject!;
 		Assert.Equal("System.ValueType", type2.GenericParameters[0].Kind?.FullName);
 		Assert.Single(type2.GenericParameters[0].CustomAttributes);
 	}

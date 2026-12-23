@@ -565,7 +565,7 @@ public sealed partial class MetadataEditor
 			return GetReflectionTypeName(arr.Next, module) + "[" + new string(',', Math.Max(0, (int)arr.Rank - 1)) + "]";
 		if (sig is TypeDefOrRefSig tdr)
 		{
-			var full = tdr.TypeDefOrRef?.FullName?.Replace('/', '+') ?? tdr.FullName?.Replace('/', '+');
+			var full = tdr.TypeDefOrRef?.FullName?.Replace('/', '+') ?? tdr.FullName?.Replace('/', '+') ?? "";
 			IAssembly? asm = null;
 			try { asm = tdr.DefinitionAssembly; } catch { }
 			if (asm is null)

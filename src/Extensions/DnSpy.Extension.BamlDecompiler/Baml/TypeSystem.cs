@@ -218,12 +218,13 @@ sealed class BamlTypeSystem
 		}
 
 		foreach (var xmlns in xmlnsRecords) {
+			string prefix = xmlns.Prefix ?? "";
 			if (!prefixByXmlns.TryGetValue(xmlns.XmlNamespace, out var existing) ||
-				(existing.Length != 0 && xmlns.Prefix.Length == 0)) {
-				prefixByXmlns[xmlns.XmlNamespace] = xmlns.Prefix ?? "";
+				(existing.Length != 0 && prefix.Length == 0)) {
+				prefixByXmlns[xmlns.XmlNamespace] = prefix;
 			}
-			if (!string.IsNullOrEmpty(xmlns.Prefix) && !xmlnsByPrefix.ContainsKey(xmlns.Prefix))
-				xmlnsByPrefix[xmlns.Prefix] = xmlns.XmlNamespace;
+			if (!string.IsNullOrEmpty(prefix) && !xmlnsByPrefix.ContainsKey(prefix))
+				xmlnsByPrefix[prefix] = xmlns.XmlNamespace;
 		}
 		foreach (var kv in prefixByXmlns) {
 			if (kv.Value.Length == 0) {
@@ -252,7 +253,7 @@ sealed class BamlTypeSystem
 		return ("", "");
 	}
 
-	public string? GetAssemblyShortName(ushort id) => ResolveAssembly(id).ShortName;
+	public string GetAssemblyShortName(ushort id) => ResolveAssembly(id).ShortName;
 
 	public XamlTypeInfo ResolveType(ushort id)
 	{

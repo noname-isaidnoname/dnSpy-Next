@@ -8,7 +8,6 @@ using ICSharpCode.Decompiler.CSharp;
 using ICSharpCode.Decompiler.CSharp.ProjectDecompiler;
 using ICSharpCode.Decompiler.DebugInfo;
 using ICSharpCode.Decompiler.Metadata;
-using dnlib.DotNet;
 using DnResource = dnlib.DotNet.Resource;
 using System.Globalization;
 

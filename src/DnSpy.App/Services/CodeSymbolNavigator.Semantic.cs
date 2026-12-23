@@ -608,8 +608,10 @@ public sealed partial class CodeSymbolNavigator
 		return symbol;
 	}
 
-	private static ISymbol? NormalizeSemanticSymbol(ISymbol symbol)
+	private static ISymbol? NormalizeSemanticSymbol(ISymbol? symbol)
 	{
+		if (symbol is null)
+			return null;
 		int guard = 0;
 		while (symbol is IAliasSymbol alias && guard++ < 8)
 			symbol = alias.Target;

@@ -16,11 +16,15 @@ public sealed class DebuggerFollowupTests
 	private sealed class FollowupFakeService : IAdvancedDapDebuggerService, IDapExtendedDebuggerService, IDapThreadFreezeService
 	{
 		public event EventHandler<DebugStopEvent>? Stopped;
+#pragma warning disable CS0067 // Events required by the debugger contracts; this fake does not raise them.
 		public event EventHandler? Continued;
 		public event EventHandler<string>? OutputReceived;
 		public event EventHandler<DebugOutputEvent>? OutputEntryReceived;
+#pragma warning restore CS0067
 		public event EventHandler<DebugSessionInfo>? SessionChanged;
+#pragma warning disable CS0067 // Events required by the debugger contracts; this fake does not raise them.
 		public event EventHandler? Terminated;
+#pragma warning restore CS0067
 
 		public DebugSessionInfo? CurrentSession { get; private set; }
 		public bool IsStopped { get; private set; }

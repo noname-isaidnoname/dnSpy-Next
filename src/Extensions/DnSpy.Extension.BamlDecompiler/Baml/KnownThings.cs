@@ -100,9 +100,9 @@ sealed partial class KnownThings
 
 	public KnownAssembly PresentationFrameworkAssembly => assemblies[4];
 
-	public KnownType GetType(KnownTypes id) => types.TryGetValue(id, out var type) ? type : null;
-	public KnownMember GetMember(KnownMembers id) => members.TryGetValue(id, out var member) ? member : null;
-	public string GetString(short id) => strings.TryGetValue(id, out var value) ? value : null;
+	public KnownType? GetType(KnownTypes id) => types.TryGetValue(id, out var type) ? type : null;
+	public KnownMember? GetMember(KnownMembers id) => members.TryGetValue(id, out var member) ? member : null;
+	public string? GetString(short id) => strings.TryGetValue(id, out var value) ? value : null;
 	public (string TypeName, string KeyName, string PropertyName) GetResource(int id) =>
 		resources.TryGetValue(id, out var value) ? value : default;
 }

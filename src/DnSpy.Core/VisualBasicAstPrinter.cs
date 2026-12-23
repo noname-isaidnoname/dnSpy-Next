@@ -352,7 +352,7 @@ public sealed class VisualBasicAstPrinter
         {
             var name = FormatType(astBase);
             if (interfaceNames.Contains(name) || interfaceNames.Contains(StripGenericArity(name)) ||
-                (symbol is null && astBase is SimpleType st && st.Identifier.StartsWith("I", StringComparison.Ordinal) && st.Identifier.Length > 1 && char.IsUpper(st.Identifier[1])))
+                (symbol is null && astBase is SimpleType st && st.Identifier is { } stIdentifier && stIdentifier.StartsWith("I", StringComparison.Ordinal) && stIdentifier.Length > 1 && char.IsUpper(stIdentifier[1])))
             {
                 if (!interfaceList.Contains(name))
                     interfaceList.Add(name);
@@ -934,7 +934,7 @@ public sealed class VisualBasicAstPrinter
                 foreach (var baseType in constraint.BaseTypes)
                     parts.Add(FormatConstraintType(baseType));
                 if (parts.Count > 0)
-                    constraintMap[constraint.TypeParameter.Identifier] = parts;
+                    constraintMap[constraint.TypeParameter?.Identifier ?? ""] = parts;
             }
         }
         return "(Of " + string.Join(", ", list.Select(tp =>
@@ -953,9 +953,9 @@ public sealed class VisualBasicAstPrinter
     {
         string raw = baseType switch
         {
-            SimpleType st => st.Identifier,
-            PrimitiveType pt => pt.Keyword,
-            _ => baseType.ToString(),
+            SimpleType st => st.Identifier ?? "",
+            PrimitiveType pt => pt.Keyword ?? "",
+            _ => baseType.ToString() ?? "",
         };
         return raw.ToLowerInvariant() switch
         {
@@ -1409,7 +1409,7 @@ public sealed class VisualBasicAstPrinter
 
     private static string StripMe(string name) => name.StartsWith("Me.", StringComparison.Ordinal) ? name[3..] : name;
 
-    private static bool IsZeroOrOne(Expression expr) => expr is PrimitiveExpression p && p.Value is int i && (i == 0 || i == 1);
+    private static bool IsZeroOrOne(Expression? expr) => expr is PrimitiveExpression p && p.Value is int i && (i == 0 || i == 1);
     private static bool IsLiteralOne(Expression expr) => expr is PrimitiveExpression p && p.Value is int i && i == 1;
 
     private void PrintForeachStatement(ForeachStatement foreachStatement)
@@ -1654,8 +1654,10 @@ public sealed class VisualBasicAstPrinter
     // Conditions and patterns
     // ---------------------------------------------------------------------
 
-    private string FormatCondition(Expression condition, List<string>? bindings)
+    private string FormatCondition(Expression? condition, List<string>? bindings)
     {
+        if (condition is null)
+            return "Nothing";
         if (condition is ParenthesizedExpression p)
             return "(" + FormatCondition(p.Expression, bindings) + ")";
         if (condition is BinaryOperatorExpression bin && bin.Operator == BinaryOperatorType.IsPattern)
@@ -1679,7 +1681,7 @@ public sealed class VisualBasicAstPrinter
         return FormatExpression(condition);
     }
 
-    private string FormatIsPatternCondition(Expression left, Expression pattern, List<string>? bindings)
+    private string FormatIsPatternCondition(Expression? left, Expression? pattern, List<string>? bindings)
     {
         var leftText = FormatExpression(left);
         if (pattern is DeclarationExpression decl)
@@ -1729,7 +1731,7 @@ public sealed class VisualBasicAstPrinter
         return $"(TypeOf {leftText} Is {FormatExpression(pattern)})";
     }
 
-    private string FormatPatternConstraint(string cast, AstNode pattern)
+    private string FormatPatternConstraint(string cast, AstNode? pattern)
     {
         if (pattern is UnaryOperatorExpression u)
         {
@@ -1751,9 +1753,11 @@ public sealed class VisualBasicAstPrinter
     // Expressions
     // ---------------------------------------------------------------------
 
-    private string FormatExpression(Expression expression)
+    private string FormatExpression(Expression? expression)
     {
         _cancellationToken.ThrowIfCancellationRequested();
+        if (expression is null)
+            return "Nothing";
         switch (expression)
         {
             case ParenthesizedExpression p:
@@ -1991,7 +1995,7 @@ public sealed class VisualBasicAstPrinter
         return $"({FormatExpression(bin.Left)} {op} {FormatExpression(bin.Right)})";
     }
 
-    private static bool IsStringLike(Expression expr) => expr switch
+    private static bool IsStringLike(Expression? expr) => expr switch
     {
         PrimitiveExpression { Value: string or char } => true,
         InterpolatedStringExpression => true,
@@ -2001,7 +2005,7 @@ public sealed class VisualBasicAstPrinter
         _ => false,
     };
 
-    private static bool IsFloatingExpression(Expression expr) => expr switch
+    private static bool IsFloatingExpression(Expression? expr) => expr switch
     {
         PrimitiveExpression p => p.Value is double or float or decimal,
         CastExpression c => IsFloatingType(c.Type),
@@ -2463,7 +2467,7 @@ public sealed class VisualBasicAstPrinter
         _ => keyword,
     };
 
-    private static string MapSimpleTypeName(string name) => name switch
+    private static string MapSimpleTypeName(string? name) => name switch
     {
         "Boolean" => "Boolean",
         "Object" => "Object",
@@ -2482,7 +2486,7 @@ public sealed class VisualBasicAstPrinter
         "Decimal" => "Decimal",
         "DateTime" => "Date",
         "Void" => "Object",
-        _ => name,
+        _ => name ?? "",
     };
 
     private static string MapSystemTypeName(string name) => name switch
@@ -2532,7 +2536,7 @@ public sealed class VisualBasicAstPrinter
         return string.Join(".", parts);
     }
 
-    public static string EscapeIdentifier(string identifier)
+    public static string EscapeIdentifier(string? identifier)
     {
         if (string.IsNullOrEmpty(identifier))
             return identifier ?? "";

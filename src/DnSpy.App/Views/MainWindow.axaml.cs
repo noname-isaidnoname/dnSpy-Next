@@ -554,13 +554,13 @@ public partial class MainWindow : Window
         {
             var vm = ActiveDebuggerWindow?.ViewModel;
             bool active = vm is not null && vm.IsActive;
-            DebugContinueButton.IsEnabled = active && vm!.CanContinue;
-            DebugPauseButton.IsEnabled = active && vm.CanPause;
-            DebugStopButton.IsEnabled = active && vm.CanStop;
+            DebugContinueButton.IsEnabled = active && vm is not null && vm.CanContinue;
+            DebugPauseButton.IsEnabled = active && vm is not null && vm.CanPause;
+            DebugStopButton.IsEnabled = active && vm is not null && vm.CanStop;
             DebugRestartButton.IsEnabled = vm is not null && vm.CanRestart;
-            DebugStepOverButton.IsEnabled = active && vm.CanStep;
-            DebugStepIntoButton.IsEnabled = active && vm.CanStep;
-            DebugStepOutButton.IsEnabled = active && vm.CanStep;
+            DebugStepOverButton.IsEnabled = active && vm is not null && vm.CanStep;
+            DebugStepIntoButton.IsEnabled = active && vm is not null && vm.CanStep;
+            DebugStepOutButton.IsEnabled = active && vm is not null && vm.CanStep;
         }
         finally
         {
@@ -1144,7 +1144,7 @@ public partial class MainWindow : Window
             : request.EditAssembly
                 ? new EditCodeWindow(_vm, request.Assembly, CompilationKind.EditAssembly)
                 : request.IsAddType
-                    ? new EditCodeWindow(_vm, request.Assembly, request.Namespace, request.SuggestedName)
+                    ? new EditCodeWindow(_vm, request.Assembly, request.Namespace ?? "", request.SuggestedName)
                     : new EditCodeWindow(_vm, request.Assembly, request.TypeToken, request.MemberToken, request.AddMembersOnly, request.MemberLineOffset);
         ActiveEditCodeWindow = window;
         window.Closed += (_, _) =>

@@ -208,7 +208,7 @@ public sealed class ExtensionHost : IExtensionHost
             var profile = ProfileDirectory ?? Path.Combine(Path.GetTempPath(), "dnspy-next-profile");
             var safe = string.Concat((extensionId ?? "extension").Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
             var settings = new JsonExtensionSettings(Path.Combine(profile, "extensions", safe + ".json"), extensionId);
-            _settings[extensionId] = settings;
+            _settings[extensionId ?? ""] = settings;
             return settings;
         }
     }

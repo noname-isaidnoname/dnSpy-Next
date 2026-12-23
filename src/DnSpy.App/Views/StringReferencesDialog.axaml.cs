@@ -61,7 +61,6 @@ public partial class StringReferencesDialog : Window
 	private readonly StringSearcherPanelViewModel _panel;
 	private StringReferenceResultEntry? _selectedResult;
 	private ContextMenu? _contextMenu;
-	private bool _suppressSync;
 
 	public StringReferencesDialog()
 	{
@@ -100,10 +99,7 @@ public partial class StringReferencesDialog : Window
 				return;
 			_selectedResult = value;
 			if (_panel is not null)
-			{
-				_suppressSync = true;
-				try { _panel.SelectedResult = value; } finally { _suppressSync = false; }
-			}
+				_panel.SelectedResult = value;
 			if (ResultsList is not null && !ReferenceEquals(ResultsList.SelectedItem, value))
 				ResultsList.SelectedItem = value;
 			if (OpenButton is not null)
@@ -121,16 +117,11 @@ public partial class StringReferencesDialog : Window
 	private void SyncSelectedFromPanel()
 	{
 		if (_panel is null) return;
-		_suppressSync = true;
-		try
-		{
-			_selectedResult = _panel.SelectedResult;
-			if (ResultsList is not null && !ReferenceEquals(ResultsList.SelectedItem, _selectedResult))
-				ResultsList.SelectedItem = _selectedResult;
-			if (OpenButton is not null)
-				OpenButton.IsEnabled = _selectedResult is not null;
-		}
-		finally { _suppressSync = false; }
+		_selectedResult = _panel.SelectedResult;
+		if (ResultsList is not null && !ReferenceEquals(ResultsList.SelectedItem, _selectedResult))
+			ResultsList.SelectedItem = _selectedResult;
+		if (OpenButton is not null)
+			OpenButton.IsEnabled = _selectedResult is not null;
 	}
 
 	private void BuildContextMenu()
@@ -192,14 +183,9 @@ public partial class StringReferencesDialog : Window
 	private void PublishPanelResults()
 	{
 		var selected = _panel.SelectedResult;
-		_suppressSync = true;
-		try
-		{
-			Results.Clear();
-			foreach (var entry in _panel.Results)
-				Results.Add(entry);
-		}
-		finally { _suppressSync = false; }
+		Results.Clear();
+		foreach (var entry in _panel.Results)
+			Results.Add(entry);
 		_selectedResult = selected;
 		ResultsList.SelectedItem = selected;
 		if (OpenButton is not null)
@@ -226,8 +212,7 @@ public partial class StringReferencesDialog : Window
 	{
 		if (SelectedResult is null)
 			return false;
-		_suppressSync = true;
-		try { _panel.SelectedResult = SelectedResult; } finally { _suppressSync = false; }
+		_panel.SelectedResult = SelectedResult;
 		return await _panel.CopyFormattedAsync();
 	}
 
@@ -235,8 +220,7 @@ public partial class StringReferencesDialog : Window
 	{
 		if (SelectedResult is null)
 			return false;
-		_suppressSync = true;
-		try { _panel.SelectedResult = SelectedResult; } finally { _suppressSync = false; }
+		_panel.SelectedResult = SelectedResult;
 		return await _panel.CopyRawAsync();
 	}
 

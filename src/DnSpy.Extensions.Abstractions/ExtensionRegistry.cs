@@ -126,7 +126,7 @@ public sealed class ExtensionRegistry
             }
             catch (ReflectionTypeLoadException ex)
             {
-                var loaded = ex.Types.Where(t => t is not null).ToArray()!;
+                var loaded = ex.Types.OfType<Type>().ToArray();
                 candidateTypes[assembly] = loaded;
                 CollectAutoLoaded(loaded);
                 host.Log($"Some types in '{assembly.GetName().Name}' could not be inspected: {ex.Message}", ExtensionLogLevel.Warning);
@@ -197,7 +197,7 @@ public sealed class ExtensionRegistry
                 {
                     duplicateIds.Add(extensionId);
                     _infos.Add(new ExtensionInfo(
-                        extension.Id,
+                        extensionId,
                         extension.Name,
                         extension.Version,
                         extension.Description,
@@ -224,7 +224,7 @@ public sealed class ExtensionRegistry
                     _loaded.Add(extension);
                     duplicateIds.Add(extensionId);
                     var info = new ExtensionInfo(
-                        extension.Id,
+                        extensionId,
                         extension.Name,
                         extension.Version,
                         extension.Description,

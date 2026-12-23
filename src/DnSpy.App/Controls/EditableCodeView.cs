@@ -278,13 +278,6 @@ public sealed class EditableCodeView : UserControl
 			Child = glyphPanel,
 			MaxWidth = 440,
 		};
-		glyphBorder.PointerEntered += (_, _) => { _pointerInGlyphPopup = true; _glyphPopupHideTimer.Stop(); };
-		glyphBorder.PointerExited += (_, _) =>
-		{
-			_pointerInGlyphPopup = false;
-			if (_glyphPopup is { IsOpen: true })
-				_glyphPopupHideTimer.Start();
-		};
 		_glyphPopup = new Popup
 		{
 			Child = glyphBorder,
@@ -296,8 +289,6 @@ public sealed class EditableCodeView : UserControl
 			Focusable = false,
 			IsHitTestVisible = true,
 		};
-		((ISetLogicalParent)_glyphPopup).SetParent(this);
-		_glyphPopup.Closed += (_, _) => { _pointerInGlyphPopup = false; };
 		_glyphPopupHideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
 		_glyphPopupHideTimer.Tick += (_, _) =>
 		{
@@ -305,6 +296,15 @@ public sealed class EditableCodeView : UserControl
 			if (!_pointerInGlyphPopup && _glyphHoverMarker is null)
 				_glyphPopup.IsOpen = false;
 		};
+		glyphBorder.PointerEntered += (_, _) => { _pointerInGlyphPopup = true; _glyphPopupHideTimer.Stop(); };
+		glyphBorder.PointerExited += (_, _) =>
+		{
+			_pointerInGlyphPopup = false;
+			if (_glyphPopup is { IsOpen: true })
+				_glyphPopupHideTimer.Start();
+		};
+		((ISetLogicalParent)_glyphPopup).SetParent(this);
+		_glyphPopup.Closed += (_, _) => { _pointerInGlyphPopup = false; };
 
 		_editor.ContextMenu = BuildEditorContextMenu();
 		Content = _editor;

@@ -16,7 +16,7 @@ internal static class AnalysisPdbSourceMap
     public static AnalysisItem WithSource(LoadedAssembly assembly, AnalysisItem item, int methodToken, int ilOffset)
     {
         if (assembly is null || item is null || ilOffset < 0)
-            return item;
+            return item!;
         if (TryLookup(assembly, methodToken, ilOffset, out var path, out var line))
             return item with { SourcePath = path, SourceLine = line };
         return item;

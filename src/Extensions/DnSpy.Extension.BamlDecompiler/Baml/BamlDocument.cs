@@ -24,7 +24,7 @@ using System.Collections.Generic;
 
 namespace DnSpy.Extension.BamlDecompiler.Baml {
 	sealed class BamlDocument : List<BamlRecord> {
-		public string Signature { get; set; }
+		public string Signature { get; set; } = null!;
 		public BamlVersion ReaderVersion { get; set; }
 		public BamlVersion UpdaterVersion { get; set; }
 		public BamlVersion WriterVersion { get; set; }

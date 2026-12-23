@@ -1456,7 +1456,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		var key = fullPath + "|" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
 		if (!_temporaryBreakpoints.ContainsKey(key))
 		{
-			var previousSpec = existing?.Spec with { Line = line };
+			var previousSpec = existing is null ? null : existing.Spec with { Line = line };
 			_temporaryBreakpoints[key] = new TemporaryBreakpoint(fullPath, line, existing is not null, previousSpec);
 		}
 		var tempSpec = (existing?.Spec ?? new DapBreakpointSpec(line)) with { Line = line, Enabled = true, IsTemporary = true };
@@ -1645,7 +1645,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		int line = frame.Line;
 		var existing = FindBreakpointForSource(fullPath, line);
 		var key = fullPath + "|" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
-		_temporaryBreakpoints[key] = new TemporaryBreakpoint(fullPath, line, existing is not null, existing?.Spec with { Line = line });
+		_temporaryBreakpoints[key] = new TemporaryBreakpoint(fullPath, line, existing is not null, existing is null ? null : existing.Spec with { Line = line });
 		var tempSpec = (existing?.Spec ?? new DapBreakpointSpec(line)) with { Line = line, Enabled = true, IsTemporary = true };
 		if (!await UpdateBreakpointAtSourceAsync(fullPath, line, tempSpec).ConfigureAwait(true))
 		{

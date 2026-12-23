@@ -143,7 +143,7 @@ public partial class DebuggerWindow : Window
 				break;
 			case "memory":
 			case "disassembly":
-				return FocusDebuggerPane(paneName);
+				return FocusDebuggerPane(paneName ?? "");
 			default:
 				return false;
 		}

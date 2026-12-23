@@ -341,7 +341,7 @@ public static class DecompilerAstPostProcessor
 
         public override bool VisitBinaryOperatorExpression(BinaryOperatorExpression expression)
         {
-            if (expression.Left.AcceptVisitor(this))
+            if (expression.Left?.AcceptVisitor(this) == true)
                 return true;
             switch (expression.Operator)
             {
@@ -369,7 +369,7 @@ public static class DecompilerAstPostProcessor
                 _ambiguityFound = expression.Right is ParenthesizedExpression;
                 return true;
             }
-            return expression.Right.AcceptVisitor(this);
+            return expression.Right?.AcceptVisitor(this) == true;
         }
 
         public override bool VisitIdentifierExpression(IdentifierExpression expression) => false;

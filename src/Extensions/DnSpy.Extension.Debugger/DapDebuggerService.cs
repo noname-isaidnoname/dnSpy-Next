@@ -2724,7 +2724,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			return;
 		}
 
-		string enriched = BuildExceptionDisplay(exceptionType, exceptionMessage, exceptionText, stopEvent.Text);
+		string? enriched = BuildExceptionDisplay(exceptionType, exceptionMessage, exceptionText, stopEvent.Text);
 		if (!string.IsNullOrWhiteSpace(exceptionText) || !string.IsNullOrWhiteSpace(exceptionType))
 		{
 			if (!string.IsNullOrWhiteSpace(enriched) && !string.Equals(enriched, stopEvent.Text, StringComparison.Ordinal))
@@ -3227,7 +3227,6 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		string? threadName = null;
 		bool threadNameResolved = false;
 		string? processName = null;
-		string? processNameResolved = null;
 		StringBuilder? builder = null;
 
 		async Task<IReadOnlyList<DebugStackFrameInfo>> GetFramesAsync()

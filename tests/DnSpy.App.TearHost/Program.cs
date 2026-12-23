@@ -87,8 +87,8 @@ internal static class Program
 				EnsureOpen();
 				var p = PointFor(request["line"]!.GetValue<int>(), request["column"]!.GetValue<int>());
 				_window!.MouseMove(p, RawInputModifiers.None);
-				_window.MouseDown(p, MouseButton.Left, RawInputModifiers.None);
-				_window.MouseUp(p, MouseButton.Left, RawInputModifiers.None);
+				_window!.MouseDown(p, MouseButton.Left, RawInputModifiers.None);
+				_window!.MouseUp(p, MouseButton.Left, RawInputModifiers.None);
 				Pump(0);
 				return new JsonObject { ["ok"] = true };
 			}
@@ -337,13 +337,13 @@ internal static class Program
 	private static Point PointFor(int line, int column)
 	{
 		var origin = _code!.TranslatePoint(new Point(0, 0), _window!) ?? new Point(0, 0);
-		return origin + _code.GetPointForPosition(line, column);
+		return origin + _code!.GetPointForPosition(line, column);
 	}
 
 	private static Point GlyphPointFor(int line)
 	{
 		var origin = _code!.TranslatePoint(new Point(0, 0), _window!) ?? new Point(0, 0);
-		return origin + _code.GetGlyphMarginPoint(line);
+		return origin + _code!.GetGlyphMarginPoint(line);
 	}
 
 	private static void Pump(int waitMs)

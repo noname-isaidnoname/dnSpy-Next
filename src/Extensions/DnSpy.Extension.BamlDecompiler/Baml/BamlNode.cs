@@ -27,9 +27,9 @@ using System.Threading;
 
 namespace DnSpy.Extension.BamlDecompiler.Baml {
 	abstract class BamlNode {
-		public BamlBlockNode Parent { get; set; }
+		public BamlBlockNode Parent { get; set; } = null!;
 		public abstract BamlRecordType Type { get; }
-		public object Annotation { get; set; }
+		public object Annotation { get; set; } = null!;
 
 		public abstract BamlRecord Record { get; }
 
@@ -103,8 +103,8 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 			if (document.Count == 0)
 				throw new InvalidDataException("BAML document is empty.");
 
-			BamlBlockNode root = null;
-			BamlBlockNode current = null;
+			BamlBlockNode? root = null;
+			BamlBlockNode? current = null;
 			var stack = new Stack<BamlBlockNode>();
 
 			for (int i = 0; i < document.Count; i++) {
@@ -161,9 +161,9 @@ namespace DnSpy.Extension.BamlDecompiler.Baml {
 	}
 
 	sealed class BamlBlockNode : BamlNode {
-		public BamlRecord Header { get; set; }
+		public BamlRecord Header { get; set; } = null!;
 		public IList<BamlNode> Children { get; }
-		public BamlRecord Footer { get; set; }
+		public BamlRecord Footer { get; set; } = null!;
 
 		public override BamlRecord Record => Header;
 		public override BamlRecordType Type => Header.Type;

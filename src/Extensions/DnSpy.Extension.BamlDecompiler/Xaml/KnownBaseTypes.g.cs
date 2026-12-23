@@ -1,3 +1,4 @@
+#nullable enable
 // Auto-generated from WPF type metadata (base type relationships) for attached-property resolution.
 namespace DnSpy.Extension.BamlDecompiler.Xaml;
 

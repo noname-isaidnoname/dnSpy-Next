@@ -62,7 +62,7 @@ public sealed class ExportResourceParityTests
 		module.UpdateRowId(type);
 	}
 
-	private static string WriteModifiedSample(string dir, Action<ModuleDefMD> modify, string fileName = null)
+	private static string WriteModifiedSample(string dir, Action<ModuleDefMD> modify, string? fileName = null)
 	{
 		var path = Path.Combine(dir, fileName ?? "DnSpy.SampleLibrary.dll");
 		using var module = ModuleDefMD.Load(SamplePath, new ModuleCreationOptions { TryToLoadPdbFromDisk = false });

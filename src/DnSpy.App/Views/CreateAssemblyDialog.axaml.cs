@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Interactivity;
-using System.Collections.ObjectModel;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using dnlib.DotNet;
