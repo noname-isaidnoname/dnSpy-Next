@@ -16,9 +16,10 @@ Release tags and GitHub releases follow dnSpyEx's versioning: `vX.Y.Z` for stabl
 
 Two workflows produce builds:
 
-- `.github/workflows/ci.yml` builds and tests pushes and pull requests, and uploads Debug artifacts
-  for `linux-x64` and `win-x64`, each as a `self-contained` and a `framework-dependent`
-  archive.
+- `.github/workflows/ci.yml` builds and tests pushes and pull requests, and uploads Debug build
+  artifacts named `dnspy-debug-<rid>-<variant>` for `linux-x64` and `win-x64`, each as a
+  `self-contained` and a `framework-dependent` build (containing the `artifacts/dnspy`
+  apphost-plus-`bin/` layout).
 - `.github/workflows/release.yml` builds Release archives for `linux-x64` and `win-x64`, each as
   `self-contained` and `framework-dependent`, generates `SHA256SUMS`, and publishes a GitHub
   release.
@@ -39,7 +40,8 @@ Release asset names:
 The local equivalent is `scripts/package-release.sh`:
 
 ```bash
-./build.sh --configuration Release --no-publish   # build, all test suites and smoke check
+./build.sh --configuration Release --no-publish   # build and all test suites
+./scripts/smoke.sh                                # end-to-end smoke test (Xvfb UI + CLI)
 ./scripts/package-release.sh --skip-tests         # build all four archives + SHA256SUMS
 ./scripts/package-release.sh                      # runs the test gate first, then packages
 ```

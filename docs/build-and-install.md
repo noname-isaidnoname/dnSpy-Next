@@ -7,6 +7,9 @@
 ./build.sh -c Debug --no-publish            # faster local build + parallel test suites
 dotnet build dnSpy.slnx                     # app/CLI/extensions only; tests, TearHost and samples are excluded from the default solution build
 ./build.sh --runtime win-x64 --self-contained --no-tests  # cross-publish self-contained Windows artifacts (dnSpy.exe, dnspy-cli.exe)
+./build.sh --runtime win-x64 --no-self-contained --no-tests # cross-publish framework-dependent Windows artifacts
+./scripts/package-release.sh              # test gate + all 4 Release archives (Linux/Windows x64, self-contained/framework-dependent) + SHA256SUMS
+./scripts/package-release.sh --skip-tests # build/package archives without rerunning tests
 dotnet test tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj
 dotnet test tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj
 dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj

@@ -22,6 +22,7 @@ detect_host_runtime() {
 HOST_RUNTIME="$(detect_host_runtime)"
 CONFIGURATION="Release"
 SELF_CONTAINED=0
+SELF_CONTAINED_EXPLICIT=0
 RUN_TESTS=1
 PUBLISH=1
 RUNTIME="$HOST_RUNTIME"
@@ -33,6 +34,8 @@ Usage: ./build.sh [options]
 Options:
   -c, --configuration <Debug|Release>  Build configuration (default: Release)
       --self-contained                 Publish self-contained binaries (automatic for cross-OS publish)
+      --no-self-contained              Publish framework-dependent binaries (requires .NET 11 runtime)
+      --framework-dependent            Alias for --no-self-contained
       --no-tests                       Skip the unit/headless UI test suites
       --no-publish                     Build and test, but skip publishing artifacts/dnspy
       --runtime <rid>                  Target runtime identifier for publish (default: host RID,
@@ -44,7 +47,8 @@ EOF
 while [[ $# -gt 0 ]]; do
 	case "$1" in
 		-c|--configuration) CONFIGURATION="$2"; shift 2 ;;
-		--self-contained) SELF_CONTAINED=1; shift ;;
+		--self-contained) SELF_CONTAINED=1; SELF_CONTAINED_EXPLICIT=1; shift ;;
+		--no-self-contained|--framework-dependent) SELF_CONTAINED=0; SELF_CONTAINED_EXPLICIT=1; shift ;;
 		--no-tests) RUN_TESTS=0; shift ;;
 		--no-publish) PUBLISH=0; shift ;;
 		--runtime) RUNTIME="$2"; shift 2 ;;
@@ -53,9 +57,9 @@ while [[ $# -gt 0 ]]; do
 	esac
 done
 
-if [[ "$SELF_CONTAINED" == "0" && "$RUNTIME" != "$HOST_RUNTIME" ]]; then
+if [[ "$SELF_CONTAINED_EXPLICIT" == "0" && "$RUNTIME" != "$HOST_RUNTIME" ]]; then
 	SELF_CONTAINED=1
-	echo "==> Cross-publishing to $RUNTIME; enabling self-contained publish"
+	echo "==> Cross-publishing to $RUNTIME; enabling self-contained publish (pass --no-self-contained for framework-dependent output)"
 fi
 
 echo "==> Restoring solution ($CONFIGURATION)"
