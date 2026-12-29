@@ -260,6 +260,14 @@ public sealed partial class CSharpEditorService
 				insertion.Contains('\n') &&
 				replaceStart < prefix.Start)
 				return null;
+			if (replaceStart != prefix.Start || replaceLength != prefix.Length)
+			{
+				// Roslyn can report a stale mid-file span for complex unimported-type edits; keep
+				// Roslyn's replacement text but map the span back to the typed prefix.
+				replaceStart = prefix.Start;
+				replaceLength = prefix.Length;
+				caretOffset = 0;
+			}
 		}
 		else
 		{
