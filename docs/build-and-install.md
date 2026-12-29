@@ -1,0 +1,26 @@
+# Build and install
+
+## Commands
+
+```bash
+./build.sh                                  # Release build, all test suites in parallel, publish artifacts/dnspy for host RID
+./build.sh -c Debug --no-publish            # faster local build + parallel test suites
+dotnet build dnSpy.slnx                     # app/CLI/extensions only; tests, TearHost and samples are excluded from the default solution build
+./build.sh --runtime win-x64 --self-contained --no-tests  # cross-publish self-contained Windows artifacts (dnSpy.exe, dnspy-cli.exe)
+dotnet test tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj
+dotnet test tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj
+dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj
+dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj --filter FullyQualifiedName~EditCodeWindowTests
+./scripts/smoke.sh                          # CLI + exported project build + Xvfb UI automation
+./scripts/render-screenshots.sh             # regenerate docs/screenshots (Xvfb)
+./scripts/run-tear-models.sh                # Tear model tests (tests/tear) against headless CodeView
+# (one-time: (cd tests/tear && bun install); Tear CLI needs Bun on PATH)
+```
+
+`dnSpy.slnx` marks the test projects, `DnSpy.App.TearHost` and both sample projects with `<Build Solution="*|*" Project="false" />`, so `dotnet build dnSpy.slnx` and solution restore skip them. `./build.sh` explicitly restores/builds the sample fixtures and test projects when tests run (samples first, then test projects with `--no-dependencies` so shared sample outputs are not built concurrently); `scripts/run-tear-models.sh`, `scripts/smoke.sh` and `scripts/render-screenshots.sh` build their own fixtures. Build tests/samples explicitly when verifying warnings: a clean solution build alone covers only src projects.
+
+Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net11.0/dnSpy.dll
+--automation automation/smoke.txt` (the apphost binary works as well once built). See
+`docs/AUTOMATION.md` for the full command reference. The CLI lives at
+`src/DnSpy.Cli/bin/Debug/net11.0/dnspy-cli` (`dnspy-cli mcp` starts the stdio MCP server).
+
