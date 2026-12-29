@@ -19,6 +19,20 @@ dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj --filter FullyQualified
 
 `dnSpy.slnx` marks the test projects, `DnSpy.App.TearHost` and both sample projects with `<Build Solution="*|*" Project="false" />`, so `dotnet build dnSpy.slnx` and solution restore skip them. `./build.sh` explicitly restores/builds the sample fixtures and test projects when tests run (samples first, then test projects with `--no-dependencies` so shared sample outputs are not built concurrently); `scripts/run-tear-models.sh`, `scripts/smoke.sh` and `scripts/render-screenshots.sh` build their own fixtures. Build tests/samples explicitly when verifying warnings: a clean solution build alone covers only src projects.
 
+## Published layout
+
+`./build.sh` publishes into `artifacts/dnspy/` with the apphost launchers at the top level and
+everything else under `bin/`:
+
+- Linux publish: `artifacts/dnspy/dnSpy`, `artifacts/dnspy/dnspy-cli` and `artifacts/dnspy/bin/`.
+- Windows publish: `artifacts/dnspy/dnSpy.exe`, `artifacts/dnspy/dnspy-cli.exe` and
+  `artifacts/dnspy/bin/`.
+- `bin/` contains the managed DLLs, `*.deps.json`, `*.runtimeconfig.json`, `tools/netcoredbg/`,
+  `ilasm`/`ilasm.exe`, `README.md` and `LICENSE`.
+- The build tool `Build/AppHostPatcher` (built as part of `dnSpy.slnx`) patches each apphost's
+  embedded DLL path to `bin/<assembly>.dll` (`bin\<assembly>.dll` on Windows), so the launchers
+  can be launched from the top level while the dependencies stay in `bin/`.
+
 Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net11.0/dnSpy.dll
 --automation automation/smoke.txt` (the apphost binary works as well once built). See
 `docs/AUTOMATION.md` for the full command reference. The CLI lives at

@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Build/">
+    <Project Path="Build/AppHostPatcher/AppHostPatcher.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/DnSpy.Core/DnSpy.Core.csproj" />
     <Project Path="src/DnSpy.Cli/DnSpy.Cli.csproj" />

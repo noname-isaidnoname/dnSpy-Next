@@ -136,46 +136,65 @@ fi
 
 if [[ "$PUBLISH" == "1" ]]; then
 	OUT="$ROOT/artifacts/dnspy"
+	BIN="$OUT/bin"
 	rm -rf "$OUT"
-	mkdir -p "$OUT"
-	echo "==> Publishing desktop app to artifacts/dnspy ($RUNTIME)"
-	PUBLISH_ARGS=(-c "$CONFIGURATION" -r "$RUNTIME" -o "$OUT" -v:minimal --nologo)
+	mkdir -p "$BIN"
+	RUNTIME_LOWER="${RUNTIME,,}"
+	if [[ "$RUNTIME_LOWER" == win* ]]; then
+		APP_EXE="dnSpy.exe"
+		CLI_EXE="dnspy-cli.exe"
+	else
+		APP_EXE="dnSpy"
+		CLI_EXE="dnspy-cli"
+	fi
+
+	echo "==> Publishing desktop app and CLI to artifacts/dnspy/bin ($RUNTIME)"
+	PUBLISH_ARGS=(-c "$CONFIGURATION" -r "$RUNTIME" -o "$BIN" -v:minimal --nologo)
 	if [[ "$SELF_CONTAINED" == "1" ]]; then
 		PUBLISH_ARGS+=(--self-contained true)
 	else
 		PUBLISH_ARGS+=(--self-contained false)
 	fi
 	dotnet publish src/DnSpy.App/DnSpy.App.csproj "${PUBLISH_ARGS[@]}"
-	echo "==> Publishing CLI to artifacts/dnspy ($RUNTIME)"
 	dotnet publish src/DnSpy.Cli/DnSpy.Cli.csproj "${PUBLISH_ARGS[@]}"
 
-	RUNTIME_LOWER="${RUNTIME,,}"
+	# Make sure the platform-matching helper tools and docs land in bin/ even if MSBuild content items change.
 	if [[ "$RUNTIME_LOWER" == win* ]]; then
-		# Make sure the Windows debug adapter and ILAsm next to the published binaries even if MSBuild content items change.
 		if [[ -d "$ROOT/tools/netcoredbg-win64" ]]; then
-			mkdir -p "$OUT/tools/netcoredbg"
-			cp -a "$ROOT/tools/netcoredbg-win64/." "$OUT/tools/netcoredbg/"
+			mkdir -p "$BIN/tools/netcoredbg"
+			cp -a "$ROOT/tools/netcoredbg-win64/." "$BIN/tools/netcoredbg/"
 		fi
 		ILASM_SRC="${NUGET_PACKAGES:-$HOME/.nuget/packages}/runtime.${RUNTIME_LOWER}.microsoft.netcore.ilasm/11.0.1/runtimes/${RUNTIME_LOWER}/native/ilasm.exe"
 		if [[ -f "$ILASM_SRC" ]]; then
-			cp -f "$ILASM_SRC" "$OUT/ilasm.exe"
+			cp -f "$ILASM_SRC" "$BIN/ilasm.exe"
 		fi
-		cp README.md LICENSE "$OUT/" 2>/dev/null || true
-		echo "==> Published: $OUT/dnSpy.exe and $OUT/dnspy-cli.exe"
 	else
-		# Make sure native helper tools are next to the published binaries even if MSBuild content items change.
 		if [[ -x "$ROOT/tools/netcoredbg/netcoredbg" ]]; then
-			mkdir -p "$OUT/tools/netcoredbg"
-			cp -a "$ROOT/tools/netcoredbg/." "$OUT/tools/netcoredbg/"
+			mkdir -p "$BIN/tools/netcoredbg"
+			cp -a "$ROOT/tools/netcoredbg/." "$BIN/tools/netcoredbg/"
 		fi
 		ILASM_SRC="${NUGET_PACKAGES:-$HOME/.nuget/packages}/runtime.${RUNTIME_LOWER}.microsoft.netcore.ilasm/11.0.1/runtimes/${RUNTIME_LOWER}/native/ilasm"
 		if [[ -f "$ILASM_SRC" ]]; then
-			cp -f "$ILASM_SRC" "$OUT/ilasm"
-			chmod +x "$OUT/ilasm"
+			cp -f "$ILASM_SRC" "$BIN/ilasm"
+			chmod +x "$BIN/ilasm"
 		fi
-		cp README.md LICENSE "$OUT/" 2>/dev/null || true
-		echo "==> Published: $OUT/dnSpy and $OUT/dnspy-cli"
 	fi
+	cp README.md LICENSE "$BIN/" 2>/dev/null || true
+
+	PATCHER_DLL="$ROOT/Build/AppHostPatcher/bin/$CONFIGURATION/net11.0/AppHostPatcher.dll"
+	if [[ ! -f "$PATCHER_DLL" ]]; then
+		echo "==> Building AppHostPatcher"
+		dotnet build "$ROOT/Build/AppHostPatcher/AppHostPatcher.csproj" -c "$CONFIGURATION" -v:minimal --nologo
+	fi
+	for exe in "$APP_EXE" "$CLI_EXE"; do
+		if [[ ! -f "$BIN/$exe" ]]; then
+			echo "error: published apphost not found: $BIN/$exe" >&2
+			exit 1
+		fi
+		mv "$BIN/$exe" "$OUT/$exe"
+		dotnet "$PATCHER_DLL" "$OUT/$exe" -d bin
+	done
+	echo "==> Published: $OUT/$APP_EXE and $OUT/$CLI_EXE (dependencies in bin/)"
 fi
 
 echo "==> Done"

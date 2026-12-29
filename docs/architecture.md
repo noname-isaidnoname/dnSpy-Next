@@ -27,6 +27,8 @@
 - `samples/DnSpy.SampleLibrary` (rich C# sample), `samples/DnSpy.SampleConsole` (debuggee).
 - `automation/*.txt` scripts + `docs/screenshots/`; `scripts/smoke.sh`,
   `scripts/render-screenshots.sh`, `build.sh`.
+- `Build/AppHostPatcher/` — build tool that rewrites published apphosts (`dnSpy`,
+  `dnSpy.exe`, `dnspy-cli`, `dnspy-cli.exe`) to load their DLLs from the `bin/` subdirectory.
 - `tools/netcoredbg/` vendored Linux MIT netcoredbg 3.2.0-1092 and `tools/netcoredbg-win64/`
   official Windows x64 netcoredbg 3.2.0-1092; NuGet packages
   `runtime.linux-x64.Microsoft.NETCore.ILAsm` and `runtime.win-x64.Microsoft.NETCore.ILAsm`

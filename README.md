@@ -78,9 +78,12 @@ dotnet run --project src/DnSpy.App -- samples/DnSpy.SampleLibrary/bin/Debug/net1
 
 `./build.sh` publishes the desktop app, the `dnspy-cli` CLI, the platform-matching vendored
 `tools/netcoredbg` debug adapter, and the platform-matching native `ilasm` (`ilasm` on Linux,
-`ilasm.exe` on Windows from `runtime.<rid>.Microsoft.NETCore.ILAsm`) to `artifacts/dnspy/`. On
-Linux the publish also includes a Linux apphost; use `--runtime win-x64` to emit `dnSpy.exe` and
-`dnspy-cli.exe`. Framework-dependent Windows output needs the .NET 11 runtime installed; pass
+`ilasm.exe` on Windows from `runtime.<rid>.Microsoft.NETCore.ILAsm`) to `artifacts/dnspy/`.
+The published layout keeps only the apphost launchers at the top level (`dnSpy` and `dnspy-cli`
+on Linux, `dnSpy.exe` and `dnspy-cli.exe` on Windows); all assemblies, runtime config files,
+tools and docs live under `artifacts/dnspy/bin/`. `Build/AppHostPatcher` rewrites each apphost
+so it loads its DLL from `bin/`. Use `--runtime win-x64` to emit the Windows apphosts.
+Framework-dependent Windows output needs the .NET 11 runtime installed; pass
 `--self-contained` to bundle it; cross-publishing a different OS (for example `win-x64` on
 Linux) enables self-contained output automatically. The Windows publish vendors the upstream `netcoredbg.exe`
 (`tools/netcoredbg-win64/`) alongside `dbgshim.dll` and its managed dependencies.
