@@ -1080,9 +1080,10 @@ instead.
   (with `CaretOffset = 0`); add-using edits are still skipped as in trap 41. This keeps the
   empty-prefix `ReplaceStart == caret` invariant used by `CSharpCompletionTests`.
 
-### 53. Tracepoint test must wait for program stdout events (12/29/2026 06:39 PM)
-* `DapDebuggerParityTests.Tracepoint_LogsInterpolatedMessageAndContinues` sees the debugger
-  tracepoint message before the debuggee's stdout (`sum=5`, `total=6`) has been delivered to
-  `OutputEntryReceived`. Wait until both the tracepoint message and program stdout substrings are
-  present before asserting; checking stdout immediately after the tracepoint wait is a race under
-  loaded CI runners.
+### 53. Debugger tests must wait for program output events (12/29/2026 07:04 PM)
+* netcoredbg can deliver the `exited`/`terminated` event and raise `DapDebuggerService.Terminated`
+  before the debuggee's stdout/stderr `output` events reach `OutputReceived`/`OutputEntryReceived`.
+  Tests must wait until the expected tracepoint or program output substrings are present before
+  asserting; checking immediately after the terminated wait is a race under loaded CI runners.
+  `DapDebuggerParityTests`, `DapDebuggerTests` and `ExtendedDebuggerLiveTests` use
+  `WaitUntilAsync`/`WaitForOutputAsync` helpers for this.

@@ -166,6 +166,7 @@ public sealed class ExtendedDebuggerLiveTests
 			// Continuing from line 13 skips "int sum = a + b;" (line 12), so sum is still 0.
 			await service.ContinueAsync();
 			await exited.Task.WaitAsync(TimeSpan.FromSeconds(15));
+			await WaitForOutputAsync(output, "sum=0", "total=6");
 			string allOutput = string.Join("\n", output);
 			Assert.Contains("sum=0", allOutput, StringComparison.Ordinal);
 			Assert.Contains("total=6", allOutput, StringComparison.Ordinal);
@@ -226,9 +227,10 @@ public sealed class ExtendedDebuggerLiveTests
 
 			await service.ContinueAsync();
 			await exited.Task.WaitAsync(TimeSpan.FromSeconds(15));
-			string allOutput = string.Join("\n", output);
 			// Stopped in Add itself; FunctionRemapOpportunity remaps the active frame to the new
 			// method version, so the updated Add returns sum + 100 (2 + 3 + 100 = 105).
+			await WaitForOutputAsync(output, "sum=105", "total=6", "Process exited with code 0");
+			string allOutput = string.Join("\n", output);
 			Assert.Contains("sum=105", allOutput, StringComparison.Ordinal);
 			Assert.Contains("total=6", allOutput, StringComparison.Ordinal);
 			Assert.Contains("Process exited with code 0", allOutput, StringComparison.Ordinal);
@@ -237,6 +239,21 @@ public sealed class ExtendedDebuggerLiveTests
 		{
 			try { await service.TerminateAsync(); } catch { }
 		}
+	}
+
+	private static async Task WaitForOutputAsync(
+		System.Collections.Concurrent.ConcurrentQueue<string> output,
+		params string[] expected)
+	{
+		var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+		while (DateTime.UtcNow < deadline)
+		{
+			var text = string.Join("\n", output);
+			if (expected.All(e => text.Contains(e, StringComparison.Ordinal)))
+				return;
+			await Task.Delay(10);
+		}
+		Assert.Fail("Timed out waiting for debuggee output: " + string.Join("\n", output));
 	}
 
 	private static async Task<DebugStopEvent> WaitForNextStopAsync(DapDebuggerService service, Func<Task> action, int timeoutSeconds = 15)
@@ -322,6 +339,7 @@ public sealed class ExtendedDebuggerLiveTests
 			Assert.True(thaw.Success, thaw.Error);
 			await service.ContinueAsync();
 			await exited.Task.WaitAsync(TimeSpan.FromSeconds(15));
+			await WaitForOutputAsync(output, "freeze-before=", "freeze-resumed=True", "Process exited with code 0");
 			string allOutput = string.Join("\n", output);
 			Assert.Contains("freeze-before=", allOutput, StringComparison.Ordinal);
 			Assert.Contains("freeze-resumed=True", allOutput, StringComparison.Ordinal);

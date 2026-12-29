@@ -45,6 +45,19 @@ public sealed class DapDebuggerTests
 		throw new InvalidOperationException($"Marker '{marker}' was not found in '{sourcePath}'.");
 	}
 
+	private static async Task WaitForOutputAsync(ConcurrentQueue<string> output, params string[] expected)
+	{
+		var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+		while (DateTime.UtcNow < deadline)
+		{
+			var text = string.Concat(output);
+			if (expected.All(e => text.Contains(e, StringComparison.Ordinal)))
+				return;
+			await Task.Delay(10);
+		}
+		Assert.Fail("Timed out waiting for debuggee output: " + string.Concat(output));
+	}
+
 	private static async Task<DebugStopEvent> WaitForStoppedAsync(
 		IDapDebuggerService service,
 		Func<Task> action,
@@ -239,6 +252,7 @@ public sealed class DapDebuggerTests
 			await terminated.Task.WaitAsync(TimeSpan.FromSeconds(15));
 			var exited = await WaitForSessionStateAsync(service, s => s.State == "Exited" && s.ExitCode is not null);
 			Assert.Equal(0, exited.ExitCode);
+			await WaitForOutputAsync(output, "sum=5", "total=6");
 			Assert.Contains("sum=5", string.Concat(output));
 			Assert.Contains("total=6", string.Concat(output));
 		}

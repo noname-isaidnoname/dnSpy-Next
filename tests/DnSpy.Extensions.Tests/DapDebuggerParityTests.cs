@@ -478,6 +478,12 @@ public sealed class DapDebuggerParityTests
 			await WaitForTerminatedAsync(service, () => service.ContinueAsync());
 			var exited = await WaitForSessionStateAsync(service, s => s.State == "Exited" && s.ExitCode is not null);
 			Assert.Equal(0, exited.ExitCode);
+			Assert.True(await WaitUntilAsync(() =>
+				entries.Any(e => e.Category == DebugOutputCategory.Exception &&
+					e.Text.Contains("ArgumentOutOfRangeException", StringComparison.Ordinal)) &&
+				entries.Any(e => e.Category == DebugOutputCategory.ProgramStdout &&
+					e.Text.Contains("caught argument", StringComparison.Ordinal))),
+				"Missing exception/stdout output: " + string.Join(" | ", entries.Select(e => $"{e.Category}:{e.Text.Trim()}")));
 			Assert.Contains(entries, e => e.Category == DebugOutputCategory.Exception &&
 				e.Text.Contains("ArgumentOutOfRangeException", StringComparison.Ordinal));
 			Assert.Contains(entries, e => e.Category == DebugOutputCategory.ProgramStdout &&
@@ -577,9 +583,14 @@ public sealed class DapDebuggerParityTests
 			await WaitForTerminatedAsync(service, () => service.LaunchAsync(new DapLaunchRequest(
 				probeAssembly, Arguments: "stderr", WorkingDirectory: probeDirectory)));
 			Assert.True(await WaitUntilAsync(() =>
-				entries.Any(e => e.Category == DebugOutputCategory.Process) &&
-				entries.Any(e => e.Category == DebugOutputCategory.ProgramStdout) &&
-				entries.Any(e => e.Category == DebugOutputCategory.ProgramStderr)),
+				entries.Any(e => e.Category == DebugOutputCategory.Process &&
+					e.Text.Contains("Process exited with code 0", StringComparison.Ordinal)) &&
+				entries.Any(e => e.Category == DebugOutputCategory.ProgramStdout &&
+					e.Text.Contains("parity-stdout", StringComparison.Ordinal)) &&
+				entries.Any(e => e.Category == DebugOutputCategory.ProgramStderr &&
+					e.Text.Contains("[stderr] parity-stderr", StringComparison.Ordinal)) &&
+				entries.Any(e => e.Category == DebugOutputCategory.Module &&
+					e.Text.Contains("Module loaded:", StringComparison.Ordinal))),
 				"Missing categorized output: " + string.Join(" | ", entries.Select(e => $"{e.Category}:{e.Text.Trim()}")));
 			Assert.Contains(entries, e => e.Category == DebugOutputCategory.ProgramStdout &&
 				e.Text.Contains("parity-stdout", StringComparison.Ordinal));
