@@ -47,6 +47,7 @@ copy Windows-only dependencies.
 ```bash
 ./build.sh                                  # Release build, all test suites in parallel, publish artifacts/dnspy for host RID
 ./build.sh -c Debug --no-publish            # faster local build + parallel test suites
+dotnet build dnSpy.slnx                     # app/CLI/extensions only; tests, TearHost and samples are excluded from the default solution build
 ./build.sh --runtime win-x64 --self-contained --no-tests  # cross-publish self-contained Windows artifacts (dnSpy.exe, dnspy-cli.exe)
 dotnet test tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj
 dotnet test tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj
@@ -57,6 +58,8 @@ dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj --filter FullyQualified
 ./scripts/run-tear-models.sh                # Tear model tests (tests/tear) against headless CodeView
 # (one-time: (cd tests/tear && bun install); Tear CLI needs Bun on PATH)
 ```
+
+`dnSpy.slnx` marks the test projects, `DnSpy.App.TearHost` and both sample projects with `<Build Solution="*|*" Project="false" />`, so `dotnet build dnSpy.slnx` and solution restore skip them. `./build.sh` explicitly restores/builds the sample fixtures and test projects when tests run (samples first, then test projects with `--no-dependencies` so shared sample outputs are not built concurrently); `scripts/run-tear-models.sh`, `scripts/smoke.sh` and `scripts/render-screenshots.sh` build their own fixtures. Build tests/samples explicitly when verifying warnings: a clean solution build alone covers only src projects.
 
 Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net11.0/dnSpy.dll
 --automation automation/smoke.txt` (the apphost binary works as well once built). See
@@ -90,6 +93,11 @@ Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net1
 - BAML: `IBamlDecompilerExtension` detects `.baml` / `.g.resources` bundles on dnlib resources and
   converts real BAML records to XAML; `MainWindowViewModel.OpenResourceAsync` opens a XAML document
   when decompilation succeeds and falls back to the raw resource preview with a warning otherwise.
+- UI copy describes the app as an independent cross-platform rebuild (Welcome, About dialog,
+  Settings > About), not Linux-only or built from scratch. Settings notes and debugger
+  memory/disassembly hints describe the ClrMD/Iced fallbacks instead of claiming memory reads are
+  unavailable; the Visual Basic Interactive settings page binds `ReplVb*`. Owned AXAML labels stay
+  localized through `Recreated_NNNN` keys in `Resources/Locales/dnSpy.Resources.en.xml`.
 
 ## Testing and verification rules
 
@@ -532,7 +540,7 @@ instead.
   dialogs, toggle breakpoints by file/line, detach/restart/start-without-debugging. MainWindow
   passes `DebuggerWindowOptions(DebuggerStopAtEntryDefault)` and sets Breakpoint/Code view wiring
   still reports via `Breakpoint` APIs on `DebuggerWindowViewModel`.
-* Automation additions: `add-class` now stops at the Add Type dialog (`add-type-set`,
+* Automation additions: `add-class` stops at the Add Type dialog (`add-type-set`,
   `add-type-accept`, `add-type-cancel`); `edit-il-instructions`, `il-instructions-apply`/
   `il-instructions-close`, `replace-method-body-stub [kind]`, `copy-il-bytes`,
   `select-settings-page <key>`, `edit-code-caret <line> <col>`, `edit-code-complete`,
@@ -601,7 +609,7 @@ instead.
 * `MetadataEditorViewModel` validates live and exposes `HasError`/`ValidationError`/`CanSave`; the
   dialog binds OK `IsEnabled` to `CanSave` and shows footer errors before clicking. Duplicate uses
   a compact 450×170 dialog with live duplicate/invalid-name validation and red border.
-* Unified dialog tabs/editors now cover Type (Main/Base Type/Interfaces/Generic Params/Custom
+* Unified dialog tabs/editors cover Type (Main/Base Type/Interfaces/Generic Params/Custom
   Attrs/Sec Decls), Method (Main/Signature/Params/Generic Params/ImplMap/Overrides/Custom
   Attrs/Sec Decls), Field (Main/Field Type/Marshal/ImplMap/Custom Attrs/constant/offset/initial
   value), Property (Main/Signature/Getters/Setters/Other Methods/Custom Attrs), Event
@@ -735,7 +743,7 @@ instead.
   `DecompileFullType` applies to explorer member opening, Ctrl+click/reference navigation and
   token navigation. Applying settings refreshes open BAML tabs and re-decompiles open C#/IL
   documents in place through `ReplaceDecompiledContent` (preserving caret/scroll).
-* `AppSettings` now carries full baseline debugger options whose property names match
+* `AppSettings` carries full baseline debugger options whose property names match
   `DebuggerSettingsKeys` (all ~40 `DebuggerUseHexadecimal`, `DebuggerSortLocals`, … keys);
   `MainWindowViewModel.BuildDebuggerSettingsOptions()` produces `DebuggerSettingsOptions` and
   `MainWindow` passes it to `DebuggerWindowOptions` (wired by the debugger code integration).
@@ -748,7 +756,8 @@ instead.
   `TextViewerMouseWheelZoom` binds `CodeView.MouseWheelZoomEnabled` in CodeDocumentView.
 * REPL settings cover language (C#/VB), font, word wrap, line numbers, highlight current line,
   tab/indent size, convert-tabs, mouse-wheel zoom and zoom in `AppSettings` and the Settings
-  dialog; per-language C#/VB pages exist. Settings pages cover Hex Editor Default/Debugger
+  dialog; the C# Interactive and Visual Basic Interactive pages bind `Repl*` and `ReplVb*` fields,
+  and `MainWindowViewModel.ApplySettings` reapplies the selected language's values. Settings pages cover Hex Editor Default/Debugger
   Memory, Background Image, Disassembler (syntax selector + live preview wired to
   `Core/DisassemblerSettings`), per-language Code Editor (default/C#/VB) with
   General/ScrollBars/Tabs/Advanced, Text Viewer, Output, REPL, Debugger (incl. output logger),
@@ -878,12 +887,11 @@ instead.
   19-table allowed set.
 
 ### 30. Test/automation speed: no fixed sleep-like delays (12/20/2026 03:50 AM)
-* `AutomationRunner.SettleAsync` no longer sleeps for the requested duration: commands already
-  await their real work, so settle only yields one short (≤16 ms) delay between two render-priority
-  dispatcher passes. Polling loops in tests use 5–10 ms intervals (condition-checked, exit early);
-  fixed waits were replaced with event-driven waits (`WaitUntilAsync`, `WaitForAutoCompileAsync`,
-  breakpoint-count waits) or an intervening click at a different position instead of waiting out
-  the double-click interval. Showcase `wait` steps were removed except around the debugger stops.
+* `AutomationRunner.SettleAsync` yields only one short (≤16 ms) delay between two render-priority
+  dispatcher passes; commands already await their real work. Polling loops in tests use 5–10 ms
+  intervals (condition-checked, exit early); fixed waits use event-driven waits (`WaitUntilAsync`,
+  `WaitForAutoCompileAsync`, breakpoint-count waits) or an intervening click at a different
+  position instead of waiting out the double-click interval. Showcase `wait` steps exist only around the debugger stops.
 * Remaining `Task.Delay(250)` calls in `CSharpCompletionUiTests` are negative assertions that must
   outlast the 150 ms completion debounce timer before asserting no popup/provider call; do not
   shorten them below the debounce. DAP tests still launch netcoredbg per test (the dominant cost);
@@ -1178,13 +1186,13 @@ instead.
   on Windows and Unix-domain sockets on Unix; `MainWindow` folder opening uses `xdg-open` only
   on Linux and `UseShellExecute` elsewhere; CLI profile uses
   `%APPDATA%\dnSpyNext\cli-profile` on Windows instead of `~/.config`.
-* Wine verification on this Linux disk: publish `-r win-x64 --self-contained true` and run
-  `WINEPREFIX=<tmp> WINEDEBUG=-all xvfb-run -a -s "-screen 0 1600x1000x24" wine dnSpy.exe
-  --automation Z:/tmp/.../script.txt --profile Z:/tmp/.../profile`. Windows .NET accepts
-  `Z:/...` paths and the app's C# edit, IL assemble/save, single-instance named pipe and
-  netcoredbg launch of a self-contained win-x64 debuggee work under Wine 11. `scripts/smoke.sh`
-  itself is Linux-specific (`/tmp/...`, `/usr/bin/dotnet`, Xvfb `dotnet` apphost); do not
-  assume its script paths work unchanged under Wine.
+* Wine verification on Linux hosts with Wine installed: publish `-r win-x64 --self-contained true`
+  and run `WINEPREFIX=<tmp> WINEDEBUG=-all xvfb-run -a -s "-screen 0 1600x1000x24" wine dnSpy.exe
+  --automation Z:/tmp/.../script.txt --profile Z:/tmp/.../profile`. Windows .NET accepts `Z:/...`
+  paths and the app's C# edit, IL assemble/save, single-instance named pipe and netcoredbg launch
+  of a self-contained win-x64 debuggee work under Wine. `scripts/smoke.sh` assumes Linux tools,
+  absolute `/tmp` paths and an Xvfb `dotnet` apphost; do not assume its script paths work
+  unchanged under Wine.
 
 ### 48. Scripting console redirection and cancellation test (12/23/2026 07:45 AM)
 * `ScriptingSession.ExecuteCoreAsync` restores `Console.Out`/`Console.Error` unconditionally in its
@@ -1196,6 +1204,15 @@ instead.
   the script must call `Token.ThrowIfCancellationRequested()` inside the loop. Otherwise fast
   warmed runs enter the synchronous loop on the caller thread before `CancelAsync` is reached
   and hang the Extensions suite.
+
+### 49. Solution build rules exclude tests and samples (12/29/2026 08:49 AM)
+* `dnSpy.slnx` sets `<Build Solution="*|*" Project="false" />` on the test projects,
+  `DnSpy.App.TearHost` and both sample projects. `dotnet build dnSpy.slnx` and solution restore
+  skip them, and solution graph builds do not pull them in through project references.
+* Scripts/tests that need samples must build them explicitly: building a test project directly pulls
+  samples via ProjectReference; `build.sh` builds sample fixtures first then test projects with
+  `--no-dependencies` so parallel test builds do not race on shared sample outputs. A clean
+  solution build does not verify test/sample warnings.
 
 ## Committing
 * Commit verified work instead of leaving it in the tree. Stage only the files your change
