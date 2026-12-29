@@ -289,7 +289,7 @@ public sealed class MetadataTableSorterParityTests
 				Assert.Equal(probe, assembly.Module.ResolveToken(probe.MDToken.Raw));
 				Assert.Equal(field, assembly.Module.ResolveToken(field.MDToken.Raw));
 				Assert.Equal(seedType, assembly.Module.ResolveToken(seedType.MDToken.Raw));
-				var decompiled = new DecompilerService().Decompile(assembly, (int)probe.MDToken.Raw, DecompilerLanguage.CSharp);
+				var decompiled = new DecompilerService().Decompile(assembly, (int)probe.MDToken.Raw, DecompilerLanguage.CSharp, TestContext.Current.CancellationToken);
 				Assert.True(decompiled.Success, $"{tableName}: {decompiled.Error}");
 				Assert.Contains("SeedMethod", decompiled.Text);
 				Assert.Contains("42", decompiled.Text);

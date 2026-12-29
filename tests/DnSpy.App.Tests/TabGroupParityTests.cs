@@ -233,7 +233,7 @@ public sealed class TabGroupParityTests
         var grid = s.Window.GetVisualDescendants().OfType<Grid>().First(g => g.Name == "TabGroupGrid");
         Assert.Equal(3, grid.RowDefinitions.Count);
         Assert.Single(grid.ColumnDefinitions);
-        Assert.True(s.Window.GetVisualDescendants().OfType<GridSplitter>().Any(sp => sp.Name == "TabGroupSplitter" && sp.IsVisible));
+        Assert.Contains(s.Window.GetVisualDescendants().OfType<GridSplitter>(), sp => sp.Name == "TabGroupSplitter" && sp.IsVisible);
 
         var visibleTabButtons = s.Window.GetVisualDescendants().OfType<Button>()
             .Where(b => b.IsVisible && b.Classes.Contains("tab") && b.DataContext is CodeDocumentViewModel)

@@ -391,7 +391,7 @@ public sealed class ExplorerInteractionParityTests
         await session.Vm.OpenNodeAsync(module);
         var moduleDoc = session.Vm.ActiveDocument;
         Assert.NotNull(moduleDoc);
-        Assert.Equal(1, session.Vm.Documents.Count);
+        Assert.Single(session.Vm.Documents);
         Assert.Contains("Module:", moduleDoc!.Text);
         Assert.DoesNotContain(".assembly", moduleDoc.Text);
 

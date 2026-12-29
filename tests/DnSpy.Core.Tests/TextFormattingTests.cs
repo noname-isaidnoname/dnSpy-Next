@@ -421,7 +421,7 @@ public sealed class TextFormattingTests
 
 		// Regex queries also honor whole-word matching using Unicode identifier boundaries.
 		var regexMatches = TextSearch.FindAll("foobar foo", "foo", wholeWord: true, useRegex: true);
-		Assert.Equal(1, regexMatches.Count);
+		Assert.Single(regexMatches);
 		Assert.Equal(7, regexMatches[0].Start);
 	}
 

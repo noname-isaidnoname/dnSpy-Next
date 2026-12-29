@@ -184,7 +184,7 @@ public sealed class SymbolNavigationSemanticTests
 		var assembly = workspace.LoadAssembly(ProbeAssemblyPath.Value);
 		var typeNode = assembly.FindTypeNode("NavProbe.Derived");
 		Assert.NotNull(typeNode);
-		var result = workspace.Decompiler.Decompile(assembly, typeNode!.Token, DecompilerLanguage.CSharp);
+		var result = workspace.Decompiler.Decompile(assembly, typeNode!.Token, DecompilerLanguage.CSharp, TestContext.Current.CancellationToken);
 		Assert.True(result.Success, result.Error);
 		var navigator = new CodeSymbolNavigator();
 
@@ -440,7 +440,7 @@ public sealed class SymbolNavigationSemanticTests
 			Assert.NotNull(active);
 			Assert.NotSame(doc, active);
 			Assert.Contains("Console", active!.Title, StringComparison.Ordinal);
-			Assert.True(vm.Workspace.Assemblies.Any(a => a.Name == "System.Console"));
+			Assert.Contains(vm.Workspace.Assemblies, a => a.Name == "System.Console");
 			Assert.DoesNotContain(vm.Workspace.Assemblies, a => a.Name == "System.Private.CoreLib");
 			Assert.Equal(target.TargetToken, active.RevealToken);
 			Assert.NotNull(active.TokenLines);
