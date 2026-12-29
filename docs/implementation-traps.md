@@ -1070,3 +1070,19 @@ instead.
   `DeferredStartupRestore_DoesNotResetSelectionAfterAssemblyOpened` invokes the private restore
   path directly to pin the guard. Pass `suppressStartupRestore: true` to test VMs when startup
   restore is not under test.
+
+### 52. Roslyn unimported-type complex edits report stale spans (12/29/2026 06:39 PM)
+* Roslyn's import completion can return unimported types (for example
+  `System.Buffers.Text.Utf8Formatter`) whose `CompletionService.GetChangeAsync` text change points
+  at a stale mid-file span (observed as `ReplaceStart=62` instead of the caret at 282) once the
+  import-completion cache is warm. `MapRoslynCompletionItemAsync` keeps Roslyn's replacement text but
+  maps any complex edit span that does not match the typed prefix back to `prefix.Start/Length`
+  (with `CaretOffset = 0`); add-using edits are still skipped as in trap 41. This keeps the
+  empty-prefix `ReplaceStart == caret` invariant used by `CSharpCompletionTests`.
+
+### 53. Tracepoint test must wait for program stdout events (12/29/2026 06:39 PM)
+* `DapDebuggerParityTests.Tracepoint_LogsInterpolatedMessageAndContinues` sees the debugger
+  tracepoint message before the debuggee's stdout (`sum=5`, `total=6`) has been delivered to
+  `OutputEntryReceived`. Wait until both the tracepoint message and program stdout substrings are
+  present before asserting; checking stdout immediately after the tracepoint wait is a race under
+  loaded CI runners.

@@ -433,6 +433,12 @@ public sealed class DapDebuggerParityTests
 				e.Category == DebugOutputCategory.Debugger &&
 				e.Text.Contains("trace a=2 b=3", StringComparison.Ordinal))),
 				"Tracepoint message was not emitted: " + string.Join("", entries.Select(e => e.Text)));
+			Assert.True(await WaitUntilAsync(() =>
+			{
+				var text = string.Concat(entries.Select(e => e.Text));
+				return text.Contains("sum=5", StringComparison.Ordinal) &&
+					text.Contains("total=6", StringComparison.Ordinal);
+			}), "Program output was not emitted: " + string.Join("", entries.Select(e => e.Text)));
 			var concatenated = string.Concat(entries.Select(e => e.Text));
 			Assert.Contains("sum=5", concatenated);
 			Assert.Contains("total=6", concatenated);
