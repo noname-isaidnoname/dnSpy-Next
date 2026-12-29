@@ -1058,3 +1058,15 @@ instead.
   execution; keep it that way rather than adding per-run `Console.SetOut` calls.
 * `ConcurrentSessions_CaptureOwnConsoleOutput` guards this by running two sessions synchronized
   through ready files and asserting each result contains only its own marker.
+
+### 51. Deferred startup restore clobbers a newly opened workspace (12/29/2026 05:26 PM)
+* `MainWindowViewModel` posts `RestoreSessionOnStartupAsync` at `DispatcherPriority.Background`
+  from its constructor when `RestoreLastAssemblyOnStartup` is enabled. Tests that construct the VM
+  with default settings, open a sample, and then pump the dispatcher let the deferred restore run
+  after the user work, which can re-select the assembly root and reset explorer selection (this
+  made `NavigationAndEditCommandsTests.EditMethodCommand_DoesNotUseCaretMemberFromDifferentType`
+  fail intermittently on CI). `RestoreSessionOnStartupAsync` returns when
+  `Workspace.Assemblies` or `AllDocuments` already has work, and
+  `DeferredStartupRestore_DoesNotResetSelectionAfterAssemblyOpened` invokes the private restore
+  path directly to pin the guard. Pass `suppressStartupRestore: true` to test VMs when startup
+  restore is not under test.

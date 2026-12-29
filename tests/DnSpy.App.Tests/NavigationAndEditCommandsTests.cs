@@ -143,6 +143,35 @@ public sealed class NavigationAndEditCommandsTests
 	}
 
 	[AvaloniaFact]
+	public async Task DeferredStartupRestore_DoesNotResetSelectionAfterAssemblyOpened()
+	{
+		var profile = Path.Combine(Path.GetTempPath(), "dnspy-next-test-profile-" + Guid.NewGuid().ToString("N"));
+		var settings = new SettingsService(profile);
+		settings.Current.SavedAssemblies.Add(SampleAssemblyPath);
+		var vm = new MainWindowViewModel(settings, new HeadlessDialogService());
+		try
+		{
+			var opened = await vm.OpenAssemblyAsync(SampleAssemblyPath, showErrors: false);
+			Assert.True(opened);
+			var assembly = vm.Workspace.Assemblies.Single();
+			var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+			Assert.NotNull(vm.Explorer.SelectNode(taskBoard));
+
+			var restore = typeof(MainWindowViewModel).GetMethod(
+				"RestoreSessionOnStartupAsync",
+				System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+			await (Task)restore.Invoke(vm, null)!;
+
+			Assert.Equal(taskBoard.Token, vm.Explorer.SelectedNode?.Node.Token);
+			Assert.Single(vm.Workspace.Assemblies);
+		}
+		finally
+		{
+			vm.Workspace.Dispose();
+		}
+	}
+
+	[AvaloniaFact]
 	public async Task RequestCodeEdit_DistinguishesClassMethodAndAddMembers()
 	{
 		var vm = await CreateVmWithSampleAsync();

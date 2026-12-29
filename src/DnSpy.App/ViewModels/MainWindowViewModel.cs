@@ -859,6 +859,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private async Task RestoreSessionOnStartupAsync()
     {
+        // The restore is posted at Background priority. If the user (or a test/automation)
+        // already opened an assembly or document before it runs, do not reset that workspace
+        // or its explorer selection with stale startup state.
+        if (Workspace.Assemblies.Count > 0 || AllDocuments.Any())
+            return;
         var settings = _settingsService.Current;
         var assemblyPaths = settings.SavedAssemblies
             .Where(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p))
