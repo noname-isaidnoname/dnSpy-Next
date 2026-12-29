@@ -18,7 +18,7 @@ public sealed class GacAssemblyEntry
 }
 
 /// <summary>
-/// Linux equivalent of the baseline Add Assembly Reference (GAC) dialog: lists runtime / TPA
+/// Runtime/TPA/shared-framework equivalent of the baseline Add Assembly Reference (GAC) dialog: lists runtime / TPA
 /// assemblies with a substring filter and lets the user add one or more as extra references.
 /// </summary>
 public partial class AddGacReferenceDialog : Window

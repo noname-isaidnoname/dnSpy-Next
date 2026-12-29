@@ -61,7 +61,7 @@
                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
                                             <Image Source="avares://dnSpy/Assets/Icons/Assembly.16.16.png" Width="16" Height="16" VerticalAlignment="Center" />
                                             <StackPanel Grid.Column="1">
-                                                <TextBlock Text="{Binding}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding}" FontSize="12.5" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" />
                                                 <TextBlock Text="{DynamicResource Loc_Recreated_0571}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                                             </StackPanel>
                                         </Grid>

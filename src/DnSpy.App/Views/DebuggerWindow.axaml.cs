@@ -396,7 +396,7 @@ public partial class DebuggerWindow : Window
 				bool canShow = ViewModel.CanShowInMemory(variable);
 				item.IsEnabled = canShow;
 				ToolTip.SetTip(item, canShow
-					? "Open the Memory pane at this variable's DAP memory address"
+					? "Open the Memory pane at this address (DAP readMemory when supported, otherwise ClrMD fallback)."
 					: "Show in Memory is unavailable: this variable has no memory address (DAP memoryReference).");
 			}
 		}

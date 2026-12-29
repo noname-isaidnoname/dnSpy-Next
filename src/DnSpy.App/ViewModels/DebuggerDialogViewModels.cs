@@ -3036,7 +3036,7 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 	public string SearchHelpText => DebuggerColumnSearch.GetHelpText(Columns);
 	public string SearchToolTip => "Search for a module";
 	public string SearchHelpToolTip => "Help";
-	public string ShowInMemoryNote => "Show in Memory is unavailable: the netcoredbg adapter does not support DAP readMemory (E_NOTIMPL) and no memory API is available.";
+	public string ShowInMemoryNote => "Open the Debugger Variables pane and use Show in Memory; memory reads use DAP readMemory when supported, otherwise the ClrMD fallback. The Modules window lists modules only.";
 	private static readonly (string Short, string Display)[] Columns =
 	{
 		("n", "Module"),

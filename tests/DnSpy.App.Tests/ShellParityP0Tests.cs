@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -129,6 +130,16 @@ public sealed class ShellParityP0Tests
 		Dispatcher.UIThread.RunJobs();
 		AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
 		Dispatcher.UIThread.RunJobs();
+	}
+
+	private static void CapturePng(Window window, string name)
+	{
+		ForceRender(window);
+		var frame = window.CaptureRenderedFrame();
+		Assert.NotNull(frame);
+		var dir = Path.Combine(Path.GetTempPath(), "dnspy-next-headless-tests");
+		Directory.CreateDirectory(dir);
+		frame!.Save(Path.Combine(dir, name + ".png"), PngBitmapEncoderOptions.Default);
 	}
 
 	[AvaloniaFact]
@@ -483,6 +494,7 @@ public sealed class ShellParityP0Tests
 			var files = dialog.FindControl<StackPanel>("LoadedFilesPanel")!;
 			Assert.True(files.Children.Count >= 2, "About dialog should list the app and loaded extensions.");
 			Assert.Contains(s.Vm.Extensions.Extensions, e => files.Children.OfType<StackPanel>().Any(p => p.Children.OfType<TextBlock>().Any(t => (t.Text ?? "").StartsWith(e.Name, StringComparison.Ordinal))));
+			CapturePng(dialog, "about-dialog");
 		}
 		finally
 		{

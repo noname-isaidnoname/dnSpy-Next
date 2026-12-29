@@ -3364,13 +3364,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         var message =
             "dnSpy Next 1.0.0\n" +
-            "Native cross-platform .NET assembly explorer, decompiler and workspace.\n\n" +
+            "Cross-platform .NET assembly explorer, decompiler and workspace.\n\n" +
             $"Runtime: .NET {Environment.Version}\n" +
             $"UI: Avalonia 12.2.2\n" +
             $"Decompiler: {DecompilerService.Version}\n" +
             "Metadata reader: dnlib 4.5.0\n" +
             $"Extensions: {_extensionHost.Extensions.Count} loaded\n\n" +
-            "Inspired by dnSpy / dnSpyEx (GPLv3). This is an independent native rebuild.";
+            "Inspired by dnSpy / dnSpyEx (GPLv3). This is an independent cross-platform rebuild.";
         await _dialogs.ShowMessageAsync("About dnSpy Next", message);
     }
 }

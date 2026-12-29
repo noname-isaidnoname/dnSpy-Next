@@ -2316,7 +2316,9 @@ public sealed class DebuggerWindowViewModel : ObservableObject, IDisposable
 	public bool CanShowInMemorySelected => CanShowInMemory(_selectedVariable) && (CanShowInMemoryCore || _extendedService is not null);
 	public string ShowInMemoryNote => CanShowInMemoryCore
 		? "Show in Memory reads process memory using DAP readMemory (adapter advertises supportsReadMemoryRequest)."
-		: "Show in Memory is unavailable: adapter does not advertise supportsReadMemoryRequest (netcoredbg returns E_NOTIMPL).";
+		: _extendedService is not null
+			? "Show in Memory reads process memory through the ClrMD fallback (adapter does not advertise supportsReadMemoryRequest)."
+			: "Show in Memory is unavailable: the debugger service does not expose memory reads.";
 	public DebugMemoryReadResult? LastMemoryRead => _lastMemoryRead;
 	public string LastMemoryText => _lastMemoryText;
 	public bool CanEditWatchResult => _advancedService?.AdapterCapabilities.SupportsSetExpression == true;

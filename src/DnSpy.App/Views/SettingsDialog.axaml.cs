@@ -160,7 +160,7 @@ public partial class SettingsDialog : Window
         DecompilerInfoText.Text = DecompilerService.Version + " · " + DecompilerService.DescribeSettings();
         AboutDecompilerText.Text = DecompilerService.Version;
         RuntimeText.Text = $".NET {Environment.Version} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
-        ProfileText.Text = vm.Dialogs is HeadlessDialogService ? "(isolated automation profile)" : "";
+        ProfileText.Text = vm.SettingsService.ProfileDirectory;
 
         var initialPage = vm.SettingsRequestedPageKey;
         if (string.IsNullOrWhiteSpace(initialPage))
@@ -443,27 +443,25 @@ public partial class SettingsDialog : Window
         RegisterPage(editor, "C# — General", "codeeditor.csharp.general", CreateCodeEditorCSharpGeneralPage());
         RegisterPage(editor, "C# — Scroll Bars", "codeeditor.csharp.scrollbars",
             CreateNotePage("Code Editor — C# — Scroll Bars",
-                "AvaloniaEdit manages editor scroll bars automatically; there are no independent scroll bar visibility options for the C# code editor."));
+                "Horizontal and vertical scroll bar visibility for the C# code editor are configured on the C# — General page."));
         RegisterPage(editor, "C# — Tabs", "codeeditor.csharp.tabs", CreateCodeEditorCSharpTabsPage());
         RegisterPage(editor, "C# — Advanced", "codeeditor.csharp.advanced", CreateCodeEditorCSharpAdvancedPage());
+        const string vbEditorNote = "Visual Basic source editing is not available; Visual Basic documents are decompiled as read-only text and use the Text Viewer pages.";
         RegisterPage(editor, "VB — General", "codeeditor.visualbasic.general",
-            CreateNotePage("Code Editor — VB — General",
-                "Visual Basic source editing is not available in this build. Visual Basic documents are decompiled as read-only text and use the Text Viewer pages (decompiler output formatting is under Decompiler > C# / IL / Visual Basic)."));
+            CreateNotePage("Code Editor — VB — General", vbEditorNote));
         RegisterPage(editor, "VB — Scroll Bars", "codeeditor.visualbasic.scrollbars",
-            CreateNotePage("Code Editor — VB — Scroll Bars", "Visual Basic source editing is not available in this build."));
+            CreateNotePage("Code Editor — VB — Scroll Bars", vbEditorNote));
         RegisterPage(editor, "VB — Tabs", "codeeditor.visualbasic.tabs",
-            CreateNotePage("Code Editor — VB — Tabs", "Visual Basic source editing is not available in this build."));
+            CreateNotePage("Code Editor — VB — Tabs", vbEditorNote));
         RegisterPage(editor, "VB — Advanced", "codeeditor.visualbasic.advanced",
-            CreateNotePage("Code Editor — VB — Advanced", "Visual Basic source editing is not available in this build."));
+            CreateNotePage("Code Editor — VB — Advanced", vbEditorNote));
 
         RegisterPage(viewer, "Scroll Bars", "textviewer.scrollbars",
             CreateNotePage("Text Viewer — Scroll Bars",
-                "The read-only text viewer displays scroll bars automatically (horizontal scrolling is disabled while word wrap is on). Independent scroll bar visibility options are not supported by the viewer control; use Word Wrap on the General page."));
+                "Horizontal and vertical scroll bar visibility for the read-only text viewer are configured on the Text Viewer — Advanced page."));
 
         RegisterPage(repl, "C# Interactive", "repl.csharp", CreateReplCSharpPage());
-        RegisterPage(repl, "Visual Basic Interactive", "repl.visualbasic",
-            CreateNotePage("REPL — Visual Basic",
-                "Visual Basic Interactive is not available in this build; only the C# Interactive (Roslyn) scripting engine is configured on the C# Interactive page."));
+        RegisterPage(repl, "Visual Basic Interactive", "repl.visualbasic", CreateReplVisualBasicPage());
 
         ExtendExistingPages();
 
@@ -714,7 +712,7 @@ public partial class SettingsDialog : Window
     {
         var panel = new StackPanel();
         panel.Children.Add(new TextBlock { Text = Localization.T("Debugger Memory"), FontSize = 20, FontWeight = FontWeight.SemiBold });
-        panel.Children.Add(new TextBlock { Text = Localization.T("Display defaults for the Debugger Memory window. These options are persisted with the debugger settings model; the netcoredbg DAP engine on Linux does not expose readMemory so no live memory pane is shown in this build."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Display defaults for the Debugger Memory window. Live memory reads use DAP readMemory when the adapter supports it, otherwise the ClrMD fallback reads real process memory."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
         panel.Children.Add(new TextBlock { Text = Localization.T("Bytes per row"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
         panel.Children.Add(BoundCombo(nameof(AppSettings.DebuggerMemoryBytesPerRowIndex), "8 bytes", "16 bytes", "32 bytes"));
         panel.Children.Add(BoundCheckBox("Show ASCII column", nameof(AppSettings.DebuggerMemoryShowAscii)));
@@ -795,7 +793,7 @@ public partial class SettingsDialog : Window
         panel.Children.Add(BoundCheckBox("Show spaces", nameof(AppSettings.CodeEditorShowSpaces)));
         panel.Children.Add(BoundCheckBox("Show tabs", nameof(AppSettings.CodeEditorShowTabs)));
         panel.Children.Add(BoundCheckBox("Show end of line", nameof(AppSettings.CodeEditorShowEndOfLine)));
-        panel.Children.Add(new TextBlock { Text = Localization.T("Not supported by AvaloniaEdit and intentionally omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles and zoom control toggles."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("The C# — General page configures virtual space, line separators, scroll bars and zoom; word-wrap visual glyphs, block-structure line kinds, minimum line spacing and selection-margin toggles are not offered by the editable editor."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
         return WrapPage(panel);
     }
 
@@ -813,6 +811,21 @@ public partial class SettingsDialog : Window
         panel.Children.Add(BoundCheckBox("Convert tabs to spaces", nameof(AppSettings.ReplConvertTabsToSpaces)));
         panel.Children.Add(BoundCheckBox("Ctrl+mouse wheel zoom", nameof(AppSettings.ReplMouseWheelZoom)));
         panel.Children.Add(Row("Zoom (%)", BoundNumber(nameof(AppSettings.ReplZoom), 20, 400, 10, "0")));
+        return WrapPage(panel);
+    }
+
+    private Control CreateReplVisualBasicPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = Localization.T("REPL — Visual Basic Interactive"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Options for the Visual Basic Interactive REPL. The C# / VB selector in the REPL toolbar switches languages."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(Row("Font family", BoundTextBox(nameof(AppSettings.ReplVbFontFamily), "DejaVu Sans Mono, monospace", 360)));
+        panel.Children.Add(Row("Font size", BoundNumber(nameof(AppSettings.ReplVbFontSize), 1, 200, 0.5m, "0.##")));
+        panel.Children.Add(BoundCheckBox("Word wrap", nameof(AppSettings.ReplVbWordWrap)));
+        panel.Children.Add(BoundCheckBox("Show line numbers", nameof(AppSettings.ReplVbLineNumbers)));
+        panel.Children.Add(BoundCheckBox("Highlight current line", nameof(AppSettings.ReplVbHighlightCurrentLine)));
+        panel.Children.Add(Row("Tab size", BoundNumber(nameof(AppSettings.ReplVbTabSize), 1, 60, 1, "0")));
+        panel.Children.Add(new TextBlock { Text = Localization.T("Indentation size, tab conversion, mouse-wheel zoom and zoom apply to both REPL languages and are configured on the C# Interactive page."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
         return WrapPage(panel);
     }
 
@@ -898,15 +911,7 @@ public partial class SettingsDialog : Window
             });
         }
 
-        // Text Viewer notes for unsupported options.
-        if (PageTextViewerAdvanced.Content is StackPanel viewerPanel)
-        {
-            viewerPanel.Children.Add(new TextBlock
-            {
-                Classes = { "hint" },
-                Text = Localization.T("Not supported by the read-only viewer and therefore omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles, scroll-bar visibility and URL hyperlink toggles."),
-            });
-        }
+        // Text Viewer notes for read-only behavior.
         if (PageTextViewerGeneral.Content is StackPanel viewerGeneral)
         {
             viewerGeneral.Children.Add(new TextBlock

@@ -9,7 +9,7 @@ using DnSpy.App.Services;
 
 namespace DnSpy.App.Views;
 
-/// <summary>File ▸ Open from GAC: Linux runtime/TPA/shared-framework assembly picker with search, details pane and multi-select.</summary>
+/// <summary>File ▸ Open from GAC: runtime/TPA/shared-framework assembly picker with search, details pane and multi-select.</summary>
 public partial class RuntimeAssemblyPickerDialog : Window
 {
 	private readonly List<GacAssemblyEntry> _allEntries;

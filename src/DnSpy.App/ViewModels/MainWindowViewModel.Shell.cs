@@ -606,7 +606,7 @@ public sealed partial class MainWindowViewModel
         }
         if (options.HasWindowsJitArguments)
         {
-            var message = "Windows JIT debugging flags (-e/--jdinfo) are only supported on Windows and are ignored on Linux.";
+            var message = "Windows JIT debugger flags (-e/--jdinfo) are not implemented by dnSpy Next and are ignored.";
             StatusMessage = message;
             Output.Add(message, OutputLevel.Warning, "Application");
         }

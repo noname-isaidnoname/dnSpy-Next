@@ -1,6 +1,6 @@
 # dnSpy Next
 
-A native cross-platform rebuild of [dnSpy](https://github.com/dnSpy/dnSpy) / [dnSpyEx](https://github.com/dnSpyEx/dnSpy) on **.NET 11** and **Avalonia 12** for Linux and Windows. Open, browse, decompile, search, analyze, edit, and debug .NET assemblies from a single desktop app. On top of the upstream dnSpyEx behavior, this rebuild adds features and behavior changes of its own (listed in Highlights below) — it is an independent reimplementation, not a byte-for-byte clone of upstream dnSpyEx.
+An independent cross-platform rebuild of [dnSpy](https://github.com/dnSpy/dnSpy) / [dnSpyEx](https://github.com/dnSpyEx/dnSpy) on **.NET 11** and **Avalonia 12** for Linux and Windows. Open, browse, decompile, search, analyze, edit, and debug .NET assemblies from a single desktop app. On top of the upstream dnSpyEx behavior, this rebuild adds features and behavior changes of its own (listed in Highlights below) — it is an independent reimplementation, not a byte-for-byte clone of upstream dnSpyEx.
 
 ![dnSpy Next main window with a decompiled class](docs/screenshots/02-csharp-decompile.png)
 
@@ -91,7 +91,7 @@ Linux) enables self-contained output automatically. The Windows publish vendors 
 dnSpy [assemblies...] [options]
 
   --theme <dark|light|blue>     Start with a specific visual theme
-  --language <csharp|il>        Default decompiler output language
+  --language <csharp|il|vb>     Default decompiler output language
   --select <type-or-member>     Open a type or member immediately
   --analyze <type-or-member>    Run call-graph analysis for a type or member
   --search <query>              Search types, members and strings in loaded assemblies
@@ -239,14 +239,13 @@ The test suites cover metadata round-trips, decompilation, search/analysis/expor
 ## Known limitations
 
 - C# edits are applied in memory and saved with the assembly writer; no PDB is regenerated. Deleting a member sanitizes in-module references (direct IL calls become `nop`, dangling member refs remain metadata-valid); cross-module references to deleted members are not rewritten. Compiler-generated nested types are reused by family/renamed or removed when unreachable, and metadata row holes are compacted after deletions (so remaining tokens can shift after delete; undo restores exact bytes).
-- Metadata editing preserves existing custom attributes/security/impl-map/marshal values on edit but the dialogs do not expose editors for all of them; deleting entities still referenced by remaining metadata/IL is rejected without mutating. Creating standalone assemblies/netmodules is not implemented.
-- MCP is stdio-only (`dnspy-cli mcp`); the baseline in-app TCP server/settings page is not present.
+- Metadata editing preserves existing custom attributes/security/impl-map/marshal values on edit but the dialogs do not expose editors for all of them; deleting entities still referenced by remaining metadata/IL is rejected without mutating.
+- MCP is exposed over stdio (`dnspy-cli mcp`) and through the optional loopback-only HTTP/SSE host in Settings > MCP Server.
 - BAML decompilation covers common WPF records; rare record kinds fall back to warnings.
-- Visual Basic decompilation is not available (the modern ICSharpCode.Decompiler package ships C# and IL output).
 - Ctrl+click resolves symbols defined in loaded assemblies; BCL types that are not loaded from a workspace assembly are not navigable. Type inference for `var` and LINQ query ranges is limited.
-- Word wrap is available in both the read-only viewer (default on) and editable code views. Visual Basic output is converted from the C# decompiler through ICSharpCode.CodeConverter; complex C# pattern-matching switches may be left as commented unsupported blocks, assembly/module-level attributes are emitted as a commented header, and throw/assignment expressions can generate helper members. Tab groups support up to six horizontal or vertical groups with drag reorder inside a group and cross-group tab dragging. Newly created assemblies/netmodules stay in memory with a virtual path until Save As/Save Module/Save All; bookmark import/export and label filtering are not implemented.
-- netcoredbg ignores DAP `hitCondition`/`logMessage`, so the debugger enforces hit-count and tracepoint behavior client-side; per-type exception breakpoints use netcoredbg's `filterOptions` (exact full type names, predicates unsupported by the adapter); the baseline in-app MCP server, edit-and-continue and function/data breakpoints are not implemented.
+- Word wrap is available in both the read-only viewer (default on) and editable code views. Visual Basic output is printed from the decompiled C# AST with a per-member CodeConverter fallback; complex C# pattern-matching switches may be left as commented unsupported blocks, assembly/module-level attributes are emitted as a commented header, and throw/assignment expressions can generate helper members. Tab groups support up to six horizontal or vertical groups with drag reorder inside a group and cross-group tab dragging. Newly created assemblies/netmodules stay in memory with a virtual path until Save As/Save Module/Save All; bookmarks support JSON/XML import and export, label filtering and clipboard export.
+- netcoredbg ignores DAP `hitCondition`/`logMessage`, so the debugger enforces hit-count and tracepoint behavior client-side; per-type exception breakpoints use netcoredbg's `filterOptions` (exact full type names, predicates unsupported by the adapter); `dnspy-cli mcp` and the in-app MCP server are available, Edit and Continue and Set Next Statement are capability-gated (the patched Linux netcoredbg build supports them, the upstream Windows build does not), and data breakpoints and unwind-to-frame are not implemented.
 
 ## Credits and license
 
-dnSpy Next is licensed under the **GNU General Public License v3.0** (see `LICENSE`). It is an independent native rebuild inspired by dnSpy and dnSpyEx (GPLv3), reusing UI concepts, icons and BAML/AsmEditor logic where compatible. It includes additional features and behavior changes beyond upstream dnSpy and dnSpyEx and is not intended to mirror their exact feature set or UI. Third-party components and their licenses are listed in `CREDITS.md`.
+dnSpy Next is licensed under the **GNU General Public License v3.0** (see `LICENSE`). It is an independent cross-platform rebuild inspired by dnSpy and dnSpyEx (GPLv3), reusing UI concepts, icons and BAML/AsmEditor logic where compatible. It includes additional features and behavior changes beyond upstream dnSpy and dnSpyEx and is not intended to mirror their exact feature set or UI. Third-party components and their licenses are listed in `CREDITS.md`.

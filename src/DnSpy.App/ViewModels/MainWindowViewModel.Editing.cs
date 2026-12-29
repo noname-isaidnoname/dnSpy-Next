@@ -969,7 +969,6 @@ public sealed partial class MainWindowViewModel
             ReplLanguage = string.Equals(current.ReplLanguage, "VB", StringComparison.OrdinalIgnoreCase) ? "VB" : "C#";
             OnPropertyChanged(nameof(ReplLanguageIndex));
             OnPropertyChanged(nameof(IsVisualBasicRepl));
-            ApplyReplLanguageSettings(ReplLanguage);
             ReplFontFamily = current.ReplFontFamily;
             ReplFontSize = current.ReplFontSize;
             ReplWordWrap = current.ReplWordWrap;
@@ -979,6 +978,7 @@ public sealed partial class MainWindowViewModel
             ReplIndentationSize = current.ReplIndentationSize;
             ReplConvertTabsToSpaces = current.ReplConvertTabsToSpaces;
             ReplMouseWheelZoom = current.ReplMouseWheelZoom;
+            ApplyReplLanguageSettings(ReplLanguage);
             _replZoom = current.ReplZoom;
             OnPropertyChanged(nameof(ReplZoom));
             OnPropertyChanged(nameof(ReplEffectiveFontSize));

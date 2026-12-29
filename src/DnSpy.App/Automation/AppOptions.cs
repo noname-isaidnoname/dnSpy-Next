@@ -326,7 +326,7 @@ public sealed class AppOptions
           --extension-directory <dir>     Load extra extension assemblies from a directory
           -p, --pid <pid>                 Attach the debugger to the process id
           -pn, --process-name <name>      Attach the debugger to the first matching process
-          -e <event> / --jdinfo <info>    Windows JIT debugger flags (parsed; unsupported on Linux)
+          -e <event> / --jdinfo <info>    Windows JIT debugger flags (parsed; ignored)
           --screenshot <file.png>         Save a window screenshot and exit
           --width <px> --height <px>      Window size
           --profile <directory>           Use an isolated settings/recent-files profile

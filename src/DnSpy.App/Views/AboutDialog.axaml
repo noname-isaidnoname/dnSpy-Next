@@ -7,7 +7,7 @@
         ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}">
     <Grid RowDefinitions="*,Auto">
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="20,18">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="20,18">
             <StackPanel Spacing="12" MaxWidth="620" HorizontalAlignment="Left">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <Image Source="avares://dnSpy/Assets/dnspy-logo.png" Width="48" Height="48" />
@@ -25,11 +25,11 @@
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_OpenGAC_Version_Column}" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Grid.Row="0" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0531}" />
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0532}" Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RuntimeText" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RuntimeText" TextWrapping="Wrap" />
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0533}" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Grid.Row="2" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0534}" />
                         <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource Loc_DecompilerDlgTabTitle}" Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="DecompilerText" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="DecompilerText" TextWrapping="Wrap" />
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0222}" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Grid.Row="4" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0535}" />
                         <TextBlock Grid.Row="5" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0536}" Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -53,8 +53,10 @@
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" Padding="16,10">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="CheckUpdatesButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0742}" Click="CheckUpdates_Click" />
-                    <Button x:Name="CopyInfoButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0546}" Click="CopyInfo_Click" />
+                    <Button x:Name="CheckUpdatesButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0742}" Click="CheckUpdates_Click"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_1005}" />
+                    <Button x:Name="CopyInfoButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0546}" Click="CopyInfo_Click"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_1006}" />
                 </StackPanel>
                 <TextBlock Grid.Column="1" x:Name="UpdateStatusText" VerticalAlignment="Center" Margin="12,0"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextTrimming="CharacterEllipsis" />

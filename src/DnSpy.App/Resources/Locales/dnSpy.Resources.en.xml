@@ -3242,7 +3242,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Allow Ctrl+mouse wheel zoom in the code viewer</value>
   </data>
   <data name="Recreated_0443">
-    <value>Selection/glyph margins and scroll-bar toggles are not offered because the custom read-only viewer does not implement those surfaces.</value>
+    <value>Brace matching, reference highlighting, structure lines, margins, scroll bars and URL hyperlinks are configurable on the Text Viewer Advanced page.</value>
   </data>
   <data name="Recreated_0444">
     <value>Application log rendering in the bottom Output tool window.</value>
@@ -3431,7 +3431,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Language: C# / IL / VB</value>
   </data>
   <data name="Recreated_0506">
-    <value>The baseline .NET Framework/Unity runtime and language pickers are omitted because only the netcoredbg DAP engine is available on this platform; no non-functional engine combo is shown.</value>
+    <value>Only the bundled .NET (netcoredbg DAP) engine is available; other baseline debug engines are listed as unavailable in the Debug Program dialog.</value>
   </data>
   <data name="Recreated_0507">
     <value>BAML Decompiler</value>
@@ -3503,7 +3503,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>About dnSpy Next</value>
   </data>
   <data name="Recreated_0530">
-    <value>A native Linux rebuild of dnSpy, built on .NET 11 and Avalonia 12.</value>
+    <value>An independent cross-platform rebuild of dnSpy on .NET 11 and Avalonia 12 for Linux and Windows.</value>
   </data>
   <data name="Recreated_0531">
     <value>dnSpy Next 1.0.0</value>
@@ -3524,13 +3524,13 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Profile folder</value>
   </data>
   <data name="Recreated_0537">
-    <value>Inspired by dnSpy / dnSpyEx (GPLv3). This is an independent native rebuild; the baseline repository was used as a behavioral and visual reference.</value>
+    <value>Inspired by dnSpy / dnSpyEx (GPLv3). This is an independent cross-platform rebuild; the baseline repository was used as a behavioral and visual reference.</value>
   </data>
   <data name="Recreated_0538">
     <value>Reset to defaults</value>
   </data>
   <data name="Recreated_0542">
-    <value>Native cross-platform .NET assembly explorer, decompiler and debugger.</value>
+    <value>Cross-platform .NET assembly explorer, decompiler and debugger.</value>
   </data>
   <data name="Recreated_0543">
     <value>dnSpy is licensed under the GNU General Public License v3 (GPLv3).</value>
@@ -3590,13 +3590,13 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>dnSpy Next</value>
   </data>
   <data name="Recreated_0566">
-    <value>native linux</value>
+    <value>cross-platform</value>
   </data>
   <data name="Recreated_0567">
-    <value>Open, explore and decompile any .NET assembly — without Windows.</value>
+    <value>Open, explore and decompile any .NET assembly.</value>
   </data>
   <data name="Recreated_0568">
-    <value>A ground-up native rebuild of dnSpy on .NET 11, Avalonia 12 and the modern ILSpy decompiler engine.</value>
+    <value>An independent cross-platform rebuild of dnSpy on .NET 11, Avalonia 12 and the modern ILSpy decompiler engine.</value>
   </data>
   <data name="Recreated_0569">
     <value>Search Loaded Assemblies</value>
@@ -3605,7 +3605,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Recent assemblies</value>
   </data>
   <data name="Recreated_0571">
-    <value>Open assembly</value>
+    <value>Click to open</value>
   </data>
   <data name="Recreated_0572">
     <value>No recent assemblies yet.</value>
@@ -3680,7 +3680,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>METADATA READER</value>
   </data>
   <data name="Recreated_0596">
-    <value>Inspired by dnSpy / dnSpyEx · GPLv3 · Built from scratch for native Linux</value>
+    <value>Inspired by dnSpy / dnSpyEx · GPLv3 · Independent cross-platform rebuild</value>
   </data>
   <data name="Recreated_0597">
     <value>Toggle bookmark at the current line (Ctrl+F2)</value>
@@ -4028,7 +4028,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Debugger Memory</value>
   </data>
   <data name="Recreated_0730">
-    <value>Display defaults for the Debugger Memory window. These options are persisted with the debugger settings model; the netcoredbg DAP engine on Linux does not expose readMemory so no live memory pane is shown in this build.</value>
+    <value>Display defaults for the Debugger Memory window. Live memory reads use DAP readMemory when the adapter supports it, otherwise the ClrMD fallback reads real process memory.</value>
   </data>
   <data name="Recreated_0731">
     <value>Shows an image behind the read-only text viewer (decompiled C#/IL/VB documents).</value>
@@ -4055,7 +4055,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Code Editor — C# — Advanced</value>
   </data>
   <data name="Recreated_0739">
-    <value>Not supported by AvaloniaEdit and intentionally omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles and zoom control toggles.</value>
+    <value>The C# — General page configures virtual space, line separators, scroll bars and zoom; word-wrap visual glyphs, block-structure line kinds, minimum line spacing and selection-margin toggles are not offered by the editable editor.</value>
   </data>
   <data name="Recreated_0740">
     <value>REPL — C# Interactive</value>
@@ -4085,7 +4085,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Token and module display options are applied to bookmark labels and tooltips. Parameter/declaring/return/namespace/keyword options are persisted and applied where bookmark titles include decompiled metadata signatures.</value>
   </data>
   <data name="Recreated_0749">
-    <value>Not supported by the read-only viewer and therefore omitted: virtual space, word-wrap visual glyphs, line separators, block-structure line kind, minimum line spacing, selection/glyph margin toggles, scroll-bar visibility and URL hyperlink toggles.</value>
+    <value>The read-only viewer supports line separators, block-structure line kinds, minimum line spacing, margins, word-wrap glyphs, URL hyperlinks and scroll-bar visibility; ClearType and independent virtual-space toggles are not offered.</value>
   </data>
   <data name="Recreated_0750">
     <value>The viewer renders tabs using the tab size on the Tabs page and does not convert tabs (read-only text cannot be edited).</value>
@@ -4226,7 +4226,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Code Editor — VB — Scroll Bars</value>
   </data>
   <data name="Recreated_0796">
-    <value>Visual Basic source editing is not available in this build.</value>
+    <value>Visual Basic source editing is not available; Visual Basic documents are decompiled as read-only text and use the Text Viewer pages.</value>
   </data>
   <data name="Recreated_0797">
     <value>Code Editor — VB — Tabs</value>
@@ -4592,7 +4592,7 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Display URLs as hyperlinks (Ctrl+click to open)</value>
   </data>
   <data name="Recreated_0918">
-    <value>ClearType and virtual space are Windows/WPF-specific and are not applicable on Linux/Avalonia; virtual space is available for the editable code editor.</value>
+    <value>ClearType is a WPF-only text-rendering setting and is not offered by this Avalonia viewer; virtual space is available in the editable code editor and Output window.</value>
   </data>
   <data name="Recreated_0919">
     <value>Show virtual space</value>
@@ -4836,5 +4836,26 @@ Filter can be changed in Assembly Explorer options.</value>
   </data>
   <data name="Recreated_0999">
     <value>Group</value>
+  </data>
+  <data name="Recreated_1000">
+    <value>Horizontal and vertical scroll bar visibility for the C# code editor are configured on the C# — General page.</value>
+  </data>
+  <data name="Recreated_1001">
+    <value>Horizontal and vertical scroll bar visibility for the read-only text viewer are configured on the Text Viewer — Advanced page.</value>
+  </data>
+  <data name="Recreated_1002">
+    <value>REPL — Visual Basic Interactive</value>
+  </data>
+  <data name="Recreated_1003">
+    <value>Options for the Visual Basic Interactive REPL. The C# / VB selector in the REPL toolbar switches languages.</value>
+  </data>
+  <data name="Recreated_1004">
+    <value>Indentation size, tab conversion, mouse-wheel zoom and zoom apply to both REPL languages and are configured on the C# Interactive page.</value>
+  </data>
+  <data name="Recreated_1005">
+    <value>Check the dnSpyEx GitHub releases feed for a newer version.</value>
+  </data>
+  <data name="Recreated_1006">
+    <value>Copy version, runtime, profile and extension info to the clipboard.</value>
   </data>
 </root>

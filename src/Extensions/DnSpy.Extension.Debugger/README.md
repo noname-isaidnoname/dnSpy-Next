@@ -10,7 +10,7 @@ Native, cross-platform debugging and runtime diagnostics for dnSpy Next, replaci
 > (including arguments, working directory, environment variables and stop-at-entry), source
 > breakpoints with conditions/hit counts/tracepoints/enabled state, exception breakpoints,
 > stepping, threads, call stacks, scopes, variables, expression evaluation, variable assignment,
-> detach and categorized output. Edit-and-continue is not implemented.
+> detach and categorized output. The patched Linux build also supports goto/Set Next Statement, Edit and Continue, thread freeze/thaw and memory/disassembly fallbacks; see Limitations.
 
 ## Features
 
@@ -216,7 +216,7 @@ These behaviors were verified empirically against the vendored netcoredbg 3.2.0-
   advertises no `gotoTargets`/`goto`, Edit and Continue, `freezeThread`/`thawThread` or
   `readMemory`/`disassemble`; those operations stay capability-gated and report unsupported.
   Other platforms need `NETCOREDBG_PATH` pointing at a compatible build.
-- No edit-and-continue, function breakpoints or data breakpoints yet.
+- Edit and Continue is available through the patched Linux netcoredbg build for single-file method-body edits; data breakpoints and unwind-to-frame are not available.
 - Netcoredbg's stopped events do not include `hitBreakpointIds`; the service derives matched hit
   breakpoints from the top stack frame (matching source path and line).
 - Tracepoint and hit-count fallbacks rely on the client-side stop resolution path; when an adapter
@@ -237,8 +237,7 @@ These behaviors were verified empirically against the vendored netcoredbg 3.2.0-
 
 ## Roadmap
 
-- Exception breakpoints/configuration, function breakpoints and data breakpoints over DAP.
-- Edit-and-continue and hot reload.
+- Data breakpoints over DAP and unwind-to-frame support when an adapter provides it.
 - Optional EventPipe runtime events (`Microsoft.Diagnostics.Tracing.TraceEvent`).
 - Session removal and output buffer caps for the process-launcher sessions.
 

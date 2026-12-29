@@ -913,7 +913,7 @@ public static class DapHitCount
 /// <param name="WorkingDirectory">Working directory (null = program folder).</param>
 /// <param name="EnvironmentVariables">Environment variables merged into the debuggee environment.</param>
 /// <param name="StopAtEntry">DAP <c>stopAtEntry</c>.</param>
-/// <param name="DebugEngine">Selected baseline Debug engine display name (informational on Linux; netcoredbg handles .NET).</param>
+/// <param name="DebugEngine">Selected baseline Debug engine display name (informational; netcoredbg handles .NET).</param>
 /// <param name="RuntimeVersion">Selected Runtime Version (null/Autodetect or an installed runtime version).</param>
 /// <param name="BreakAt">Break-at choice; <see cref="DapBreakAtKind.DontBreak"/> keeps <paramref name="StopAtEntry"/> false.</param>
 /// <param name="UseHost">Baseline .NET page "Use host executable".</param>

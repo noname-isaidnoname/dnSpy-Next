@@ -1,6 +1,6 @@
 // Adapted from dnSpy AsmEditor Duplication/TypeDefCloner.cs and TypeSigRemapper.cs
 // Copyright (C) 2014-2019 de4dot@gmail.com — GPLv3 (see LICENSE).
-// Modified for the native Linux rebuild: copies generic parameter constraints, property/event
+// Modified for dnSpy Next: copies generic parameter constraints, property/event
 // accessors and custom attributes consistently; row IDs are assigned by MetadataEditor.
 
 using dnlib.DotNet;

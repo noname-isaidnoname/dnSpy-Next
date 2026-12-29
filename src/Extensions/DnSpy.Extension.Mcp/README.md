@@ -195,8 +195,9 @@ decompilation, IL disassembly, analysis and a fresh load of the saved file all o
 
 - One workspace per `dnspy-cli mcp` process; without saving, edits live only in memory. Multiple
   clients share the same workspace state.
-- The server is stdio JSON-RPC only. The baseline dnSpy in-process TCP/HTTP server, its settings
-  page and in-app MCP host are not implemented in this native rebuild.
+- The CLI starts a stdio JSON-RPC server; the desktop app also provides an optional loopback-only
+  HTTP/SSE host configured under Settings > MCP Server. No MCP resources, prompts or sampling are
+  implemented.
 - Method IL snapshots are kept for the lifetime of the server process (one snapshot per method per
   loaded assembly). Reverting restores the last pre-first-patch body; there is no per-edit redo stack.
 - `rename_symbol_by_token` has no revert (rename back to undo) and only rewrites references inside

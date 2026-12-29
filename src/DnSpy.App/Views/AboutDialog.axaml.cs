@@ -35,8 +35,8 @@ public partial class AboutDialog : Window
 
 	private void BuildLoadedFiles(MainWindowViewModel main)
 	{
-		LoadedFilesPanel.Children.Add(FileCard("dnSpy Next", "1.0.0 · " + typeof(AboutDialog).Assembly.Location,
-			"Native cross-platform .NET assembly explorer, decompiler and debugger.", "dnSpy Next"));
+		LoadedFilesPanel.Children.Add(FileCard("dnSpy Next", "1.0.0", "Cross-platform .NET assembly explorer, decompiler and debugger.",
+			"dnSpy Next", typeof(AboutDialog).Assembly.Location));
 		foreach (var extension in main.Extensions.Extensions.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
 		{
 			var description = extension.Description ?? "";
@@ -57,7 +57,7 @@ public partial class AboutDialog : Window
 			}
 			catch { }
 			var details = string.IsNullOrWhiteSpace(path) ? extension.AssemblyName : $"{extension.AssemblyName} · {path}";
-			LoadedFilesPanel.Children.Add(FileCard(extension.Name, $"{extension.Version} · {details}", description, extension.Id));
+			LoadedFilesPanel.Children.Add(FileCard(extension.Name, extension.Version, description, extension.Id, details));
 		}
 	}
 
@@ -127,7 +127,7 @@ public partial class AboutDialog : Window
 		}
 	}
 
-	private static Control FileCard(string name, string version, string description, string? id = null)
+	private static Control FileCard(string name, string version, string description, string? id = null, string? details = null)
 	{
 		var panel = new StackPanel { Spacing = 1 };
 		panel.Children.Add(new TextBlock
@@ -136,6 +136,19 @@ public partial class AboutDialog : Window
 			FontWeight = FontWeight.SemiBold,
 			FontSize = 12.5,
 		});
+		if (!string.IsNullOrWhiteSpace(details))
+		{
+			var detailsBlock = new TextBlock
+			{
+				Text = details,
+				FontFamily = new FontFamily("DejaVu Sans Mono, monospace"),
+				FontSize = 10.5,
+				Foreground = new ImmutableSolidColorBrush(ThemeManager.Current.TextMuted),
+				TextTrimming = TextTrimming.CharacterEllipsis,
+			};
+			ToolTip.SetTip(detailsBlock, details);
+			panel.Children.Add(detailsBlock);
+		}
 		panel.Children.Add(new TextBlock
 		{
 			Text = description,
@@ -169,7 +182,7 @@ public partial class AboutDialog : Window
 		{
 			// fall through to embedded credits
 		}
-		return "dnSpy Next is an independent native rebuild inspired by dnSpy / dnSpyEx (GPLv3).\n" +
+		return "dnSpy Next is an independent cross-platform rebuild inspired by dnSpy / dnSpyEx (GPLv3).\n" +
 		       "ICSharpCode.Decompiler 11.3 (MIT) · dnlib 4.5.0 (MIT) · Avalonia 12.2.2 (MIT) · AvaloniaEdit 12.0.0 (MIT)\n" +
 		       "Roslyn 5.13.0 (MIT) · Microsoft.NETCore.ILAsm 11.0.1 (MIT) · netcoredbg 3.2.0 (MIT)\n" +
 		       "Microsoft.Diagnostics.NETCore.Client (MIT) · xUnit.net (Apache-2.0) · Inter font (SIL OFL 1.1)";

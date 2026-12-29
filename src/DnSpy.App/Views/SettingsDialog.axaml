@@ -864,11 +864,11 @@
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_OpenGAC_Version_Column}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBlock Grid.Row="0" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0531}" />
                                 <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0532}" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RuntimeText" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RuntimeText" TextWrapping="Wrap" />
                                 <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0533}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBlock Grid.Row="2" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0534}" />
                                 <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource Loc_DecompilerDlgTabTitle}" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="AboutDecompilerText" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="AboutDecompilerText" TextWrapping="Wrap" />
                                 <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0222}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBlock Grid.Row="4" Grid.Column="1" Text="{DynamicResource Loc_Recreated_0535}" />
                                 <TextBlock Grid.Row="5" Grid.Column="0" Text="{DynamicResource Loc_Recreated_0536}" Foreground="{DynamicResource TextSecondaryBrush}" />

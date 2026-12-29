@@ -75,7 +75,7 @@
 						<MenuItem Header="Load Module" Click="LoadModule_Click" />
 						<MenuItem Header="Load All" Click="LoadAllModules_Click" />
 						<MenuItem Header="Save Module…" Click="SaveModule_Click" />
-						<MenuItem Header="Show in Memory (unsupported)" IsEnabled="False"
+						<MenuItem Header="Show in Memory (Debugger Variables pane)" IsEnabled="False"
 								  ToolTip.Tip="{Binding ShowInMemoryNote}" />
 					</ContextMenu>
 				</ListBox.ContextMenu>

@@ -671,7 +671,7 @@
 															<Separator />
 															<MenuItem x:Name="VariableShowInMemoryMenuItem" Header="Show in Memory" Click="ShowInMemoryMenu_Click"
 																	  IsEnabled="{Binding CanShowInMemory}"
-																	  ToolTip.Tip="Read memory through DAP readMemory (requires a memoryReference and adapter supportsReadMemoryRequest capability)." />
+																	  ToolTip.Tip="Read memory at the variable's address (DAP readMemory when supported, otherwise ClrMD fallback)." />
 														</ContextMenu>
 													</StackPanel.ContextMenu>
 													<TextBlock Text="{Binding Name}" IsVisible="{Binding IsScope}"
@@ -1045,7 +1045,7 @@
 		<!-- Bottom status hint for disabled engine-blocked operations -->
 		<Border Grid.Row="4" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
 				BorderThickness="0,1,0,0" Padding="8,3">
-			<TextBlock Text="Processes: one netcoredbg process per target. Freeze/Thaw and Show in Memory are enabled only when the adapter advertises the matching capability; Unwind to Frame is disabled (no DAP equivalent)."
+			<TextBlock Text="Processes: one netcoredbg process per target. Freeze/Thaw follow the adapter capabilities; Show in Memory uses DAP readMemory with a ClrMD fallback; Unwind to Frame is disabled (no DAP equivalent)."
 					   FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
 		</Border>
 	</Grid>

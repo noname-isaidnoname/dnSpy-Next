@@ -964,6 +964,23 @@ public sealed class PanelsParityTests
 			Assert.Contains("Word wrap", replChecks);
 			Assert.True(dialog.WorkingSettings.OutputShowLineNumbers);
 			Assert.True(dialog.WorkingSettings.ReplWordWrap);
+
+			// Visual Basic REPL settings page binds the per-language ReplVb fields.
+			Assert.True(dialog.SelectCategoryByKey("repl.visualbasic"));
+			ForceRender(dialog);
+			var vbWrap = dialog.GetVisualDescendants().OfType<CheckBox>()
+				.First(c => c.IsEffectivelyVisible && string.Equals(c.Content as string, "Word wrap", StringComparison.Ordinal));
+			vbWrap.IsChecked = false;
+			Dispatcher.UIThread.RunJobs();
+			Assert.False(dialog.WorkingSettings.ReplVbWordWrap);
+			Assert.True(dialog.WorkingSettings.ReplWordWrap);
+
+			// About page shows the profile folder.
+			Assert.True(dialog.SelectCategoryByKey("about"));
+			ForceRender(dialog);
+			var profile = dialog.GetVisualDescendants().OfType<TextBlock>()
+				.First(t => string.Equals(t.Name, "ProfileText", StringComparison.Ordinal));
+			Assert.Equal(s.ProfileDirectory, profile.Text);
 		}
 		finally
 		{

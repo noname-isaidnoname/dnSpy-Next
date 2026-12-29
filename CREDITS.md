@@ -1,6 +1,6 @@
 # Credits and third-party licenses
 
-dnSpy Next is an independent native rebuild inspired by [dnSpy](https://github.com/dnSpy/dnSpy)
+dnSpy Next is an independent cross-platform rebuild inspired by [dnSpy](https://github.com/dnSpy/dnSpy)
 and [dnSpyEx](https://github.com/dnSpyEx/dnSpy), which are licensed under the GNU General Public
 License v3. dnSpy Next itself is distributed under the GPLv3 (see `LICENSE`).
 
@@ -21,5 +21,5 @@ Components used by this rebuild:
 | [Inter](https://rsms.me/inter/) font via Avalonia.Fonts.Inter | UI typeface | SIL Open Font License 1.1 |
 
 The upstream dnSpy/dnSpyEx repositories are used only as a reference; dnSpy Next is an independent
-rebuild that targets native Linux and Windows on .NET 11 and adds features and behavior changes
+rebuild that targets Linux and Windows on .NET 11 and adds features and behavior changes
 beyond upstream dnSpy/dnSpyEx.
