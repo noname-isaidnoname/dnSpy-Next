@@ -52,6 +52,41 @@ public class ScriptingExtensionTests
     }
 
     [Fact]
+    public async Task ConcurrentSessions_CaptureOwnConsoleOutput()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dnspy-script-console-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var readyA = Path.Combine(dir, "a.ready");
+            var readyB = Path.Combine(dir, "b.ready");
+            static string MakeScript(string own, string other, string marker) =>
+                $"System.IO.File.WriteAllText(@\"{own}\", \"ready\"); " +
+                $"var deadline = System.DateTime.UtcNow.AddSeconds(15); " +
+                $"while (!System.IO.File.Exists(@\"{other}\") && System.DateTime.UtcNow < deadline) System.Threading.Thread.Sleep(5); " +
+                $"Console.WriteLine(\"{marker}\");";
+
+            using var sessionA = new ScriptingSession("C#");
+            using var sessionB = new ScriptingSession("C#");
+            var options = new ScriptExecutionOptions { LoadConfig = false };
+            var taskA = sessionA.ExecuteAsync(MakeScript(readyA, readyB, "alpha-console"), options);
+            var taskB = sessionB.ExecuteAsync(MakeScript(readyB, readyA, "beta-console"), options);
+            var results = await Task.WhenAll(taskA, taskB).WaitAsync(TimeSpan.FromSeconds(60));
+
+            Assert.True(results[0].Success, results[0].Error);
+            Assert.True(results[1].Success, results[1].Error);
+            Assert.Contains("alpha-console", results[0].Output);
+            Assert.DoesNotContain("beta-console", results[0].Output);
+            Assert.Contains("beta-console", results[1].Output);
+            Assert.DoesNotContain("alpha-console", results[1].Output);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
     public async Task Execute_CompileError_FailsAndPreservesState()
     {
         var extension = new ScriptingExtension();

@@ -157,11 +157,6 @@ public sealed class ScriptingSession : IScriptingSession
         var returnValues = new List<string>();
         string? error = null;
         var cancelled = false;
-        var originalOut = Console.Out;
-        var originalError = Console.Error;
-        var stdoutWriter = new ChunkTextWriter(collector, ScriptColorKind.Text, isError: false);
-        var stderrWriter = new ChunkTextWriter(collector, ScriptColorKind.Error, isError: true);
-
         try
         {
             collector.Reset();
@@ -172,9 +167,7 @@ public sealed class ScriptingSession : IScriptingSession
                 throw new OperationCanceledException(linked.Token);
 
             var normalized = NormalizeDirectives(code, options);
-            Console.SetOut(stdoutWriter);
-            Console.SetError(stderrWriter);
-            try
+            using var consoleCapture = EnterConsoleCapture(collector);
             {
                 if (IsVisualBasic)
                 {
@@ -240,11 +233,6 @@ public sealed class ScriptingSession : IScriptingSession
                     }
                 }
             }
-            finally
-            {
-                Console.SetOut(originalOut);
-                Console.SetError(originalError);
-            }
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
         {
@@ -264,8 +252,6 @@ public sealed class ScriptingSession : IScriptingSession
         }
         finally
         {
-            Console.SetOut(originalOut);
-            Console.SetError(originalError);
             if (ReferenceEquals(Interlocked.CompareExchange(ref _currentCts, null, linked), linked))
             {
                 // we cleared our own CTS
@@ -1343,23 +1329,149 @@ End Namespace
         }
     }
 
-    private sealed class ChunkTextWriter : TextWriter
+    // Console.Out/Console.Error are process-global, so concurrent scripting sessions must not call
+    // Console.SetOut per run (the last setter would steal the other sessions' output). Install one
+    // shared dispatcher while any session is executing and route each write through an AsyncLocal
+    // capture; writes outside a script execution fall back to the original console writers.
+    private static readonly AsyncLocal<ConsoleCapture?> s_consoleCapture = new();
+    private static readonly object s_consoleLock = new();
+    private static int s_consoleCaptureCount;
+    private static TextWriter? s_originalConsoleOut;
+    private static TextWriter? s_originalConsoleError;
+
+    private static ConsoleCaptureLease EnterConsoleCapture(OutputCollector collector)
     {
-        private readonly OutputCollector _collector;
-        private readonly ScriptColorKind _color;
+        var capture = new ConsoleCapture(collector);
+        var previous = s_consoleCapture.Value;
+        lock (s_consoleLock)
+        {
+            if (s_consoleCaptureCount++ == 0)
+            {
+                s_originalConsoleOut = Console.Out;
+                s_originalConsoleError = Console.Error;
+                Console.SetOut(new ConsoleCaptureWriter(s_originalConsoleOut, isError: false));
+                Console.SetError(new ConsoleCaptureWriter(s_originalConsoleError, isError: true));
+            }
+        }
+        s_consoleCapture.Value = capture;
+        return new ConsoleCaptureLease(capture, previous);
+    }
+
+    private static void ReleaseConsoleCapture()
+    {
+        lock (s_consoleLock)
+        {
+            if (s_consoleCaptureCount > 0 && --s_consoleCaptureCount == 0)
+            {
+                if (s_originalConsoleOut is not null)
+                    Console.SetOut(s_originalConsoleOut);
+                if (s_originalConsoleError is not null)
+                    Console.SetError(s_originalConsoleError);
+                s_originalConsoleOut = null;
+                s_originalConsoleError = null;
+            }
+        }
+    }
+
+    private sealed class ConsoleCapture
+    {
+        private int _active = 1;
+        public ConsoleCapture(OutputCollector collector) => Collector = collector;
+        public OutputCollector Collector { get; }
+        public bool IsActive => Volatile.Read(ref _active) != 0;
+        public void Deactivate() => Interlocked.Exchange(ref _active, 0);
+    }
+
+    private sealed class ConsoleCaptureLease : IDisposable
+    {
+        private readonly ConsoleCapture _capture;
+        private readonly ConsoleCapture? _previous;
+        private int _disposed;
+
+        public ConsoleCaptureLease(ConsoleCapture capture, ConsoleCapture? previous)
+        {
+            _capture = capture;
+            _previous = previous;
+        }
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
+                return;
+            s_consoleCapture.Value = _previous;
+            _capture.Deactivate();
+            ReleaseConsoleCapture();
+        }
+    }
+
+    private sealed class ConsoleCaptureWriter : TextWriter
+    {
+        private readonly TextWriter _fallback;
         private readonly bool _isError;
 
-        public ChunkTextWriter(OutputCollector collector, ScriptColorKind color, bool isError)
+        public ConsoleCaptureWriter(TextWriter fallback, bool isError)
         {
-            _collector = collector;
-            _color = color;
+            _fallback = fallback;
             _isError = isError;
         }
 
-        public override Encoding Encoding => Encoding.UTF8;
-        public override void Write(char value) => _collector.Append(value.ToString(), _color, _isError);
-        public override void Write(string? value) { if (value is not null) _collector.Append(value, _color, _isError); }
-        public override void WriteLine(string? value) { if (value is not null) _collector.Append(value, _color, _isError); _collector.Append("\n", _color, _isError); }
-        public override void WriteLine() => _collector.Append("\n", _color, _isError);
+        public override Encoding Encoding => _fallback.Encoding;
+
+        private void Append(string? text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return;
+            var capture = s_consoleCapture.Value;
+            if (capture is { IsActive: true })
+                capture.Collector.Append(text, _isError ? ScriptColorKind.Error : ScriptColorKind.Text, _isError);
+            else
+                _fallback.Write(text);
+        }
+
+        public override void Write(char value)
+        {
+            var capture = s_consoleCapture.Value;
+            if (capture is { IsActive: true })
+                capture.Collector.Append(value.ToString(), _isError ? ScriptColorKind.Error : ScriptColorKind.Text, _isError);
+            else
+                _fallback.Write(value);
+        }
+
+        public override void Write(string? value) => Append(value);
+
+        public override void Write(char[] buffer, int index, int count)
+        {
+            var capture = s_consoleCapture.Value;
+            if (capture is { IsActive: true })
+                capture.Collector.Append(new string(buffer, index, count), _isError ? ScriptColorKind.Error : ScriptColorKind.Text, _isError);
+            else
+                _fallback.Write(buffer, index, count);
+        }
+
+        public override void WriteLine()
+        {
+            var capture = s_consoleCapture.Value;
+            if (capture is { IsActive: true })
+                capture.Collector.Append("\n", _isError ? ScriptColorKind.Error : ScriptColorKind.Text, _isError);
+            else
+                _fallback.WriteLine();
+        }
+
+        public override void WriteLine(string? value)
+        {
+            var capture = s_consoleCapture.Value;
+            if (capture is { IsActive: true })
+            {
+                if (value is not null)
+                    capture.Collector.Append(value, _isError ? ScriptColorKind.Error : ScriptColorKind.Text, _isError);
+                capture.Collector.Append("\n", _isError ? ScriptColorKind.Error : ScriptColorKind.Text, _isError);
+            }
+            else
+            {
+                _fallback.WriteLine(value);
+            }
+        }
+
+        public override void Flush() { }
     }
 }

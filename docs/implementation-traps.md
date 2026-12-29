@@ -1047,3 +1047,14 @@ instead.
   samples via ProjectReference; `build.sh` builds sample fixtures first then test projects with
   `--no-dependencies` so parallel test builds do not race on shared sample outputs. A clean
   solution build does not verify test/sample warnings.
+
+### 50. Concurrent scripting sessions steal console output (12/29/2026 01:29 PM)
+* `Console.Out`/`Console.Error` are process-global. Calling `Console.SetOut` per
+  `ScriptingSession.ExecuteCoreAsync` run makes concurrent sessions (for example
+  `ScriptingExtensionTests` and `McpCliReplParityTests` running in parallel collections)
+  overwrite each other's writers, losing `Console.WriteLine` output and mixing it across results.
+  `ScriptingSession` installs one shared dispatcher writer while any session executes and routes
+  writes through an `AsyncLocal` capture, falling back to the original writers outside script
+  execution; keep it that way rather than adding per-run `Console.SetOut` calls.
+* `ConcurrentSessions_CaptureOwnConsoleOutput` guards this by running two sessions synchronized
+  through ready files and asserting each result contains only its own marker.
