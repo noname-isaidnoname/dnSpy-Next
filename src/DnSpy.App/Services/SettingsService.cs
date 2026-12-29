@@ -875,6 +875,7 @@ public sealed class AppSettings : INotifyPropertyChanged
         DebuggerProgramOptions ??= new List<SavedDebugProgramOptions>();
         DebuggerProgramOptions.RemoveAll(o => o is null || string.IsNullOrWhiteSpace(o.ProgramPath));
         SavedTabGroups ??= new List<SavedTabGroup>();
+        SavedTabGroups.RemoveAll(g => g is null);
         foreach (var group in SavedTabGroups)
         {
             group.Orientation = string.Equals(group.Orientation, "Vertical", StringComparison.OrdinalIgnoreCase) ? "Vertical" : "Horizontal";
@@ -883,6 +884,7 @@ public sealed class AppSettings : INotifyPropertyChanged
         }
         SavedActiveTabGroupIndex = Math.Max(0, SavedActiveTabGroupIndex);
         ToolWindows ??= new List<SavedToolWindowState>();
+        ToolWindows.RemoveAll(w => w is null);
         foreach (var state in ToolWindows)
         {
             state.Id ??= "";

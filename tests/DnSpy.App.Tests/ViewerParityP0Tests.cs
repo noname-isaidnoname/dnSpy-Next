@@ -633,6 +633,32 @@ public sealed class ViewerParityP0Tests
 		Assert.Equal("XX\n", doc3.Text);
 	}
 
+	[Fact]
+	public void IncrementalSearch_RepeatedBackwardAdvances_AndPreviousSelectedSkipsCurrentMatch()
+	{
+		using var workspace = new AssemblyWorkspace();
+		var assembly = workspace.LoadAssembly(SampleAssemblyPath);
+		var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+		var doc = CreateSyntheticDocument("alpha beta alpha gamma\nalpha beta alpha\n", assembly, typeNode);
+
+		doc.CaretLine = 1;
+		doc.CaretColumn = 1;
+		doc.OpenIncrementalSearchBackward("alpha");
+		Assert.Equal(3, doc.ActiveMatchIndex);
+		var active = doc.Matches[doc.ActiveMatchIndex];
+		var (endLine, endColumn) = TextSearch.GetLineColumn(doc.Text, active.Start + active.Length);
+		doc.CaretLine = endLine + 1;
+		doc.CaretColumn = endColumn + 1;
+		doc.OpenIncrementalSearchBackward();
+		Assert.Equal(2, doc.ActiveMatchIndex);
+		doc.CancelIncrementalSearch(restoreCaret: false);
+
+		doc.CaretLine = 1;
+		doc.CaretColumn = 6;
+		Assert.True(doc.FindNextSelected("alpha", forward: false, 1, 1, 1, 6));
+		Assert.Equal(3, doc.ActiveMatchIndex);
+	}
+
 	[AvaloniaFact]
 	public async Task FindBar_ReplaceShortcutsAndIncrementalSearchUiAndBehavior()
 	{

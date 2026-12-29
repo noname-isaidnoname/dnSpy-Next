@@ -818,7 +818,15 @@ public partial class CodeDocumentView : UserControl
             string? query = Code.SelectedText;
             if (string.IsNullOrWhiteSpace(query))
                 query = Code.WordAtCaret;
-            bool moved = _vm.FindNextSelected(query, forward: !shift);
+            int? selStartLine = null, selStartColumn = null, selEndLine = null, selEndColumn = null;
+            if (Code.TryGetSelectionRange(out int sl, out int sc, out int el, out int ec))
+            {
+                selStartLine = sl + 1;
+                selStartColumn = sc + 1;
+                selEndLine = el + 1;
+                selEndColumn = ec + 1;
+            }
+            bool moved = _vm.FindNextSelected(query, forward: !shift, selStartLine, selStartColumn, selEndLine, selEndColumn);
             if (!moved && Main is { } main && !string.IsNullOrWhiteSpace(query))
                 main.StatusMessage = $"No occurrence of '{query.Trim()}' found.";
             e.Handled = true;

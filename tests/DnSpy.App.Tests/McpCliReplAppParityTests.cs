@@ -161,6 +161,42 @@ public sealed class McpCliReplAppParityTests
     }
 
     [AvaloniaFact]
+    public async Task StringSearcher_PersistsQuery_AndDoesNotRestoreStaleResultFilter()
+    {
+        string profile = Path.Combine(Path.GetTempPath(), "dnspy-next-ss-persist-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(profile);
+        MainWindowViewModel? vm = null;
+        MainWindowViewModel? reloaded = null;
+        try
+        {
+            vm = new MainWindowViewModel(new SettingsService(profile), new HeadlessDialogService(), suppressStartupRestore: true);
+            Assert.True(await vm.OpenAssemblyAsync(SampleAssemblyPath, showErrors: false));
+            var assembly = vm.Workspace.FindByPath(SampleAssemblyPath)!;
+            vm.StringSearcher.SetScope(assembly);
+            vm.StringSearcher.Query = "critical:";
+            await vm.StringSearcher.RunSearchAsync();
+            Assert.Equal("critical:", vm.Settings.StringSearcherFilterText);
+            Assert.Equal("critical:", new SettingsService(profile).Load().StringSearcherFilterText);
+
+            reloaded = new MainWindowViewModel(new SettingsService(profile), new HeadlessDialogService(), suppressStartupRestore: true);
+            Assert.Equal("critical:", reloaded.StringSearcher.Query);
+            Assert.Equal("", reloaded.StringSearcher.FilterText);
+            Assert.True(await reloaded.OpenAssemblyAsync(SampleAssemblyPath, showErrors: false));
+            reloaded.StringSearcher.SetScope(reloaded.Workspace.FindByPath(SampleAssemblyPath)!);
+            reloaded.StringSearcher.Query = "definitely-no-such-string";
+            await reloaded.StringSearcher.RunSearchAsync();
+            Assert.Equal("definitely-no-such-string", reloaded.Settings.StringSearcherFilterText);
+            Assert.Empty(reloaded.StringSearcher.Results);
+        }
+        finally
+        {
+            try { vm?.ShutdownExtensions(); } catch { }
+            try { reloaded?.ShutdownExtensions(); } catch { }
+            try { if (Directory.Exists(profile)) Directory.Delete(profile, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
     public async Task Analyzer_LazyChildrenAndOptionsPersist()
     {
         using var s = new Session();

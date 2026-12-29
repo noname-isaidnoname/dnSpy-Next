@@ -76,6 +76,8 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
         {
             if (!SetProperty(ref _query, value ?? ""))
                 return;
+            if (!_suppressOptionPersist)
+                _main.Settings.StringSearcherFilterText = _query;
             OnPropertyChanged(nameof(CanSearch));
             ValidateRegex();
             if (_scanned)
@@ -219,7 +221,6 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
             _matchFormattedString = s.StringSearcherMatchFormattedString;
             _showCompilerGenerated = s.StringSearcherShowCompilerGenerated;
             _query = s.StringSearcherFilterText ?? "";
-            _filterText = _query;
         }
         finally
         {
@@ -345,6 +346,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
 
     public Task<int> RunSearchAsync()
     {
+        PersistOption();
         if (_scanned)
         {
             ApplyFilterAndNotify();
@@ -353,7 +355,11 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
         return ScanAndFilterAsync(force: false);
     }
 
-    public Task<int> RefreshAsync() => ScanAndFilterAsync(force: true);
+    public Task<int> RefreshAsync()
+    {
+        PersistOption();
+        return ScanAndFilterAsync(force: true);
+    }
 
     public void RefreshIfStarted()
     {

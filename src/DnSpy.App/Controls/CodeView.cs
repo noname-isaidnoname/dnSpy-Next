@@ -1069,6 +1069,16 @@ public sealed class CodeView : UserControl
 
 	public string SelectedText => GetSelectedText();
 
+	/// <summary>Returns the normalized selection span when there is an active selection (0-based line/column).</summary>
+	public bool TryGetSelectionRange(out int startLine, out int startColumn, out int endLine, out int endColumn)
+	{
+		startLine = startColumn = endLine = endColumn = 0;
+		if (!HasSelection)
+			return false;
+		GetSelectionNormalized(out startLine, out startColumn, out endLine, out endColumn);
+		return true;
+	}
+
 	/// <summary>Raised on Ctrl+left click with the logical position and identifier under the pointer.</summary>
 	public event EventHandler<CodeNavigationRequest>? NavigationRequested;
 

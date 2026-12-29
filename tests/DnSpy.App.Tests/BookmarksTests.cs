@@ -12,6 +12,7 @@ using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.App.Views;
 using DnSpy.Core;
+using DnSpy.Core.Text;
 using Xunit;
 
 namespace DnSpy.App.Tests;
@@ -548,4 +549,71 @@ public sealed class BookmarksTests
 		Assert.NotNull(doc);
 		ForceRender(s.Window);
 	}
+
+	[Fact]
+	public void BookmarkPanel_AddAppliesDisplayOptions_QuotedFiltersAndRemoveForDocumentSelection()
+	{
+		string profile = Path.Combine(Path.GetTempPath(), "dnspy-next-bookmarks-unit-" + Guid.NewGuid().ToString("N"));
+		try
+		{
+			var settings = new SettingsService(profile);
+			settings.Load();
+			var panel = new BookmarkPanelViewModel(settings);
+			panel.Initialize(settings.Current);
+			using var workspace = new AssemblyWorkspace();
+			var assembly = workspace.LoadAssembly(SampleAssemblyPath);
+			var node = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+			var doc = new CodeDocumentViewModel(
+				assembly,
+				node,
+				node.Token,
+				CodeDocumentKind.CSharp,
+				"synthetic.cs",
+				"Class",
+				HighlightedDocument.Create("class C {}", CodeLanguage.CSharp),
+				TimeSpan.Zero);
+
+			BookmarkEntry Make(string name, string labels, int token) => new()
+			{
+				Id = Guid.NewGuid().ToString("N"),
+				AssemblyPath = "/tmp/tear/Alpha.dll",
+				ModuleName = "Alpha.dll",
+				Token = token,
+				DocumentKey = "alpha",
+				DocumentTitle = "Alpha.cs",
+				Line = 1,
+				Column = 1,
+				Name = name,
+				LabelsText = labels,
+			};
+
+			panel.ShowTokens = false;
+			var a = Make("Alpha report", "hot fix, review", 0x06000001);
+			panel.Add(a, doc);
+			Assert.False(a.ShowTokens);
+			Assert.DoesNotContain("@0x", a.LocationText);
+			var b = Make("Beta", "backend", 0x06000002);
+			var c = Make("hot fix notes", "misc", 0x06000003);
+			panel.Add(b, doc);
+			panel.Add(c, doc);
+
+			panel.FilterText = "-l \"hot fix\"";
+			Assert.Equal(new[] { "Alpha report" }, panel.FilteredItems.Select(e => e.Name).ToArray());
+			panel.FilterText = "-n! \"Beta\"";
+			Assert.Equal(new[] { "Alpha report", "hot fix notes" }, panel.FilteredItems.Select(e => e.Name).ToArray());
+
+			panel.FilterText = "";
+			panel.SetFilteredSelection(new[] { a, c });
+			Assert.Equal(2, panel.SelectedItems.Count);
+			panel.RemoveForDocument(doc);
+			Assert.Empty(panel.Items);
+			Assert.Empty(panel.SelectedItems);
+			Assert.Null(panel.SelectedItem);
+		}
+		finally
+		{
+			try { if (Directory.Exists(profile)) Directory.Delete(profile, recursive: true); } catch { }
+		}
+	}
 }
+

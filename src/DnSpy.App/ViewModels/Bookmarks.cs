@@ -777,8 +777,9 @@ public sealed class BookmarkPanelViewModel : ObservableObject
         if (query.Length == 0)
             return true;
         var tokens = TokenizeFilter(query);
-        foreach (var term in tokens)
+        for (int tokenIndex = 0; tokenIndex < tokens.Count; tokenIndex++)
         {
+            string term = tokens[tokenIndex];
             string? column = null;
             bool negate = false;
             string text = term;
@@ -792,11 +793,20 @@ public sealed class BookmarkPanelViewModel : ObservableObject
                     idx++;
                 }
                 text = term[idx..];
+                if (text.Length == 0 && tokenIndex + 1 < tokens.Count)
+                    text = tokens[++tokenIndex];
             }
             else if (term.Length >= 2 && "nlomNLOM".Contains(term[0]) && term[1] == ':')
             {
                 column = char.ToLowerInvariant(term[0]).ToString();
                 text = term[2..];
+                if (text.Length > 0 && text[0] == '!')
+                {
+                    negate = true;
+                    text = text[1..];
+                }
+                if (text.Length == 0 && tokenIndex + 1 < tokens.Count)
+                    text = tokens[++tokenIndex];
             }
             if (text.Length == 0)
                 continue;
@@ -1069,9 +1079,7 @@ public sealed class BookmarkPanelViewModel : ObservableObject
     public BookmarkEntry Add(BookmarkEntry entry, CodeDocumentViewModel? document = null)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        entry.Owner = this;
-        entry.SyntaxHighlight = _syntaxHighlight;
-        entry.PropertyChanged += OnEntryPropertyChanged;
+        BindEntry(entry);
         entry.SetDocument(document);
         Items.Add(entry);
         NotifyCounts();
@@ -1112,6 +1120,7 @@ public sealed class BookmarkPanelViewModel : ObservableObject
                 Items.Remove(entry);
                 if (ReferenceEquals(SelectedItem, entry))
                     SelectedItem = null;
+                SelectedItems.Remove(entry);
                 _resolutionChanged = true;
             }
         }

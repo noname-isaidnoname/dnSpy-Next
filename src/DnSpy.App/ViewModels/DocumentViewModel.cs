@@ -775,8 +775,19 @@ public sealed class CodeDocumentViewModel : ObservableObject
 
         if (_isIncrementalSearchActive && string.IsNullOrEmpty(initialQuery)) {
             // Pressing Ctrl+I again with an active selection advances from the current match.
-            int currentLine = Math.Clamp(CaretLine, 1, Math.Max(1, LineCount));
-            int currentColumn = Math.Clamp(CaretColumn, 1, Math.Max(1, GetLineLength(currentLine)));
+            int currentLine;
+            int currentColumn;
+            if (ActiveMatchIndex >= 0 && ActiveMatchIndex < Matches.Count) {
+                var active = Matches[ActiveMatchIndex];
+                int offset = forward ? active.Start + active.Length : active.Start;
+                var (line, column) = TextSearch.GetLineColumn(Text, offset);
+                currentLine = line + 1;
+                currentColumn = column + 1;
+            }
+            else {
+                currentLine = Math.Clamp(CaretLine, 1, Math.Max(1, LineCount));
+                currentColumn = Math.Clamp(CaretColumn, 1, Math.Max(1, GetLineLength(currentLine)));
+            }
             _incrementalStartLine = currentLine;
             _incrementalStartColumn = currentColumn;
             IsFindVisible = true;
@@ -1013,7 +1024,9 @@ public sealed class CodeDocumentViewModel : ObservableObject
     /// Ctrl+F3 / Ctrl+Shift+F3: searches (case-sensitively) for the selected text or word at the
     /// caret and selects the next/previous occurrence.
     /// </summary>
-    public bool FindNextSelected(string? query, bool forward = true)
+    public bool FindNextSelected(string? query, bool forward = true,
+        int? selectionStartLine = null, int? selectionStartColumn = null,
+        int? selectionEndLine = null, int? selectionEndColumn = null)
     {
         if (IsEditableIl || string.IsNullOrWhiteSpace(query))
             return false;
@@ -1042,10 +1055,16 @@ public sealed class CodeDocumentViewModel : ObservableObject
         }
 
         int caretOffset = LineColumnToOffset(CaretLine, CaretColumn);
+        int searchStartOffset = selectionStartLine.HasValue && selectionStartColumn.HasValue
+            ? LineColumnToOffset(selectionStartLine.Value, selectionStartColumn.Value)
+            : caretOffset;
+        int searchEndOffset = selectionEndLine.HasValue && selectionEndColumn.HasValue
+            ? LineColumnToOffset(selectionEndLine.Value, selectionEndColumn.Value)
+            : caretOffset;
         int chosen = -1;
         if (forward) {
             for (int i = 0; i < matches.Count; i++) {
-                if (matches[i].Start >= caretOffset) {
+                if (matches[i].Start >= searchEndOffset) {
                     chosen = i;
                     break;
                 }
@@ -1055,7 +1074,7 @@ public sealed class CodeDocumentViewModel : ObservableObject
         }
         else {
             for (int i = matches.Count - 1; i >= 0; i--) {
-                if (matches[i].Start < caretOffset) {
+                if (matches[i].Start < searchStartOffset) {
                     chosen = i;
                     break;
                 }

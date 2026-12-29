@@ -391,6 +391,8 @@ public sealed class SettingsParityP1Tests
 				OutputTimestampFormat = "",
 				SettingsLastPageKey = "  baml.general  ",
 				SavedTabs = new List<SavedTab> { null!, new SavedTab { AssemblyPath = " " }, new SavedTab { AssemblyPath = SampleAssemblyPath } },
+				SavedTabGroups = new List<SavedTabGroup> { null!, new SavedTabGroup { Orientation = "Vertical", Sizes = new List<double> { 1, 2 } } },
+				ToolWindows = new List<SavedToolWindowState> { null!, new SavedToolWindowState { Id = "output", Side = "Bottom", Visible = true, Size = 180 } },
 			};
 			invalid.Normalize();
 			Assert.Equal(200, invalid.FontSize);
@@ -405,6 +407,10 @@ public sealed class SettingsParityP1Tests
 			Assert.Equal("HH:mm:ss", invalid.OutputTimestampFormat);
 			Assert.Equal("baml.general", invalid.SettingsLastPageKey);
 			Assert.Single(invalid.SavedTabs);
+			Assert.Single(invalid.SavedTabGroups);
+			Assert.Equal("Vertical", invalid.SavedTabGroups[0].Orientation);
+			Assert.Single(invalid.ToolWindows);
+			Assert.Equal("output", invalid.ToolWindows[0].Id);
 
 			// CopyFrom deep-copies lists.
 			var copySource = new AppSettings
