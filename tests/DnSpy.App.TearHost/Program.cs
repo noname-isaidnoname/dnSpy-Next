@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using DnSpy.App.Controls;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
+using DnSpy.App.Views;
 using DnSpy.Core;
 using DnSpy.Core.Text;
 
@@ -36,6 +37,24 @@ internal static class Program
 	private static IlInstructionsViewModel? _ilVm;
 	private static string? _ilCachedPath;
 	private static int _ilCachedToken;
+	private static ReplHistory? _repl;
+	private static int _replAutoId;
+	private static MainWindowViewModel? _ssVm;
+	private static string? _ssProfile;
+	private static BookmarkPanelViewModel? _bookmarkPanel;
+	private static SettingsService? _bookmarkSettings;
+	private static string? _bookmarkProfile;
+	private static CodeDocumentViewModel? _bookmarkDocument;
+	private static CodeDocumentViewModel? _docVm;
+	private static CodeDocumentView? _docView;
+	private static Window? _docWindow;
+	private static AssemblyWorkspace? _sampleWorkspace;
+	private static LoadedAssembly? _sampleAssembly;
+	private static SettingsService? _settings;
+	private static string? _settingsProfile;
+	private static string DocSampleText =>
+		"alpha beta alpha gamma\n" +
+		"alpha beta alpha\n";
 
 	private static int Main()
 	{
@@ -201,6 +220,363 @@ internal static class Program
 				EnsureIl();
 				return IlSnapshot();
 			}
+			case "replReset": {
+				_repl = new ReplHistory();
+				_replAutoId = 0;
+				if (request["commands"] is JsonArray commands) {
+					foreach (var command in commands)
+						_repl.Add(command?.GetValue<string>() ?? "");
+				}
+				return ReplSnapshot();
+			}
+			case "replAdd": {
+				EnsureRepl();
+				string command = request["command"]?.GetValue<string>() ?? "";
+				if (command.Length == 0)
+					command = "new-" + _replAutoId++;
+				_repl!.Add(command);
+				var snap = ReplSnapshot();
+				snap["added"] = command;
+				return snap;
+			}
+			case "replPrev": {
+				EnsureRepl();
+				bool moved = _repl!.SelectPrevious(request["text"]?.GetValue<string>());
+				var snap = ReplSnapshot();
+				snap["moved"] = moved;
+				return snap;
+			}
+			case "replNext": {
+				EnsureRepl();
+				bool moved = _repl!.SelectNext(request["text"]?.GetValue<string>());
+				var snap = ReplSnapshot();
+				snap["moved"] = moved;
+				return snap;
+			}
+			case "replResetSelection": {
+				EnsureRepl();
+				_repl!.ResetSelection();
+				return ReplSnapshot();
+			}
+			case "replClear": {
+				EnsureRepl();
+				_repl!.Clear();
+				return ReplSnapshot();
+			}
+			case "replSnapshot": {
+				EnsureRepl();
+				return ReplSnapshot();
+			}
+			case "ssReset": {
+				_ssVm?.Workspace.Dispose();
+				_ssProfile ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-ss-{Environment.ProcessId}");
+				try { if (Directory.Exists(_ssProfile)) Directory.Delete(_ssProfile, true); } catch { }
+				Directory.CreateDirectory(_ssProfile);
+				var settings = new SettingsService(_ssProfile);
+				settings.Load();
+				settings.Current.StringSearcherFilterText = "critical:";
+				settings.Save();
+				_ssVm = new MainWindowViewModel(settings, new HeadlessDialogService(), suppressStartupRestore: true);
+				WaitTask(_ssVm.OpenAssemblyAsync(Path.Combine(AppContext.BaseDirectory, "DnSpy.SampleLibrary.dll"), showErrors: false));
+				return StringSearcherSnapshot();
+			}
+			case "ssSetQuery": {
+				EnsureSs();
+				_ssVm!.StringSearcher.Query = request["query"]?.GetValue<string>() ?? "";
+				WaitTask(_ssVm.StringSearcher.RunSearchAsync());
+				return StringSearcherSnapshot();
+			}
+			case "ssSetFilter": {
+				EnsureSs();
+				_ssVm!.StringSearcher.FilterText = request["filter"]?.GetValue<string>() ?? "";
+				Pump(0);
+				return StringSearcherSnapshot();
+			}
+			case "ssSetOption": {
+				EnsureSs();
+				var ss = _ssVm!.StringSearcher;
+				bool value = request["value"]?.GetValue<bool>() ?? false;
+				switch (request["name"]?.GetValue<string>() ?? "") {
+					case "matchCase": ss.MatchCase = value; break;
+					case "wholeWord": ss.WholeWord = value; break;
+					case "useRegex": ss.UseRegex = value; break;
+					case "matchFormattedString": ss.MatchFormattedString = value; break;
+					case "showCompilerGenerated": ss.ShowCompilerGenerated = value; break;
+					default: throw new InvalidOperationException("unknown string searcher option");
+				}
+				Pump(0);
+				return StringSearcherSnapshot();
+			}
+			case "ssSort": {
+				EnsureSs();
+				_ssVm!.StringSearcher.SortBy(request["column"]?.GetValue<string>() ?? "");
+				Pump(0);
+				return StringSearcherSnapshot();
+			}
+			case "ssReload": {
+				if (_ssProfile is null)
+					throw new InvalidOperationException("ssReset first");
+				_ssVm?.Workspace.Dispose();
+				var settings = new SettingsService(_ssProfile);
+				_ssVm = new MainWindowViewModel(settings, new HeadlessDialogService(), suppressStartupRestore: true);
+				WaitTask(_ssVm.OpenAssemblyAsync(Path.Combine(AppContext.BaseDirectory, "DnSpy.SampleLibrary.dll"), showErrors: false));
+				return StringSearcherSnapshot();
+			}
+			case "ssSnapshot": {
+				EnsureSs();
+				return StringSearcherSnapshot();
+			}
+			case "bmReset": {
+				_bookmarkProfile ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-bookmarks-{Environment.ProcessId}");
+				try { if (Directory.Exists(_bookmarkProfile)) Directory.Delete(_bookmarkProfile, true); } catch { }
+				Directory.CreateDirectory(_bookmarkProfile);
+				_bookmarkSettings = new SettingsService(_bookmarkProfile);
+				_bookmarkSettings.Load();
+				_bookmarkPanel = new BookmarkPanelViewModel(_bookmarkSettings);
+				_bookmarkPanel.Initialize(_bookmarkSettings.Current);
+				_bookmarkDocument = CreateSyntheticDocument();
+				_bookmarkPanel.Add(MakeBookmark("Alpha report", "hot fix, review", 0x06000001, 10, 2, "/tmp/tear/Alpha.dll", "Alpha.dll", "Alpha.cs"), _bookmarkDocument);
+				_bookmarkPanel.Add(MakeBookmark("Beta", "backend", 0x06000002, 20, 1, "/tmp/tear/Beta.dll", "Beta.dll", "Beta.cs"), _bookmarkDocument);
+				_bookmarkPanel.Add(MakeBookmark("hot fix notes", "misc", 0x06000003, 30, 1, "/tmp/tear/Notes.dll", "Notes.dll", "Notes.cs"), _bookmarkDocument);
+				return BookmarkSnapshot();
+			}
+			case "bmAdd": {
+				EnsureBookmarks();
+				var entry = MakeBookmark(
+					request["name"]?.GetValue<string>() ?? "Gamma added",
+					request["labels"]?.GetValue<string>() ?? "new",
+					request["token"]?.GetValue<int>() ?? 0x06000009,
+					request["line"]?.GetValue<int>() ?? 40,
+					request["column"]?.GetValue<int>() ?? 1,
+					"/tmp/tear/Gamma.dll", "Gamma.dll", "Gamma.cs");
+				_bookmarkPanel!.Add(entry, _bookmarkDocument);
+				return BookmarkSnapshot();
+			}
+			case "bmSetFilter": {
+				EnsureBookmarks();
+				_bookmarkPanel!.FilterText = request["filter"]?.GetValue<string>() ?? "";
+				return BookmarkSnapshot();
+			}
+			case "bmSort": {
+				EnsureBookmarks();
+				_bookmarkPanel!.SortBy(request["column"]?.GetValue<string>() ?? "Name");
+				return BookmarkSnapshot();
+			}
+			case "bmSetOption": {
+				EnsureBookmarks();
+				bool value = request["value"]?.GetValue<bool>() ?? false;
+				switch (request["name"]?.GetValue<string>() ?? "") {
+					case "showTokens": _bookmarkPanel!.ShowTokens = value; break;
+					case "showModuleNames": _bookmarkPanel!.ShowModuleNames = value; break;
+					case "showParameterTypes": _bookmarkPanel!.ShowParameterTypes = value; break;
+					case "showParameterNames": _bookmarkPanel!.ShowParameterNames = value; break;
+					case "showDeclaringTypes": _bookmarkPanel!.ShowDeclaringTypes = value; break;
+					case "showReturnTypes": _bookmarkPanel!.ShowReturnTypes = value; break;
+					case "showNamespaces": _bookmarkPanel!.ShowNamespaces = value; break;
+					case "showIntrinsicTypeKeywords": _bookmarkPanel!.ShowIntrinsicTypeKeywords = value; break;
+					case "syntaxHighlight": _bookmarkPanel!.SyntaxHighlight = value; break;
+					default: throw new InvalidOperationException("unknown bookmark option");
+				}
+				return BookmarkSnapshot();
+			}
+			case "bmSelectFiltered": {
+				EnsureBookmarks();
+				_bookmarkPanel!.SetFilteredSelection(_bookmarkPanel.FilteredItems.Take(1));
+				return BookmarkSnapshot();
+			}
+			case "bmRemoveForDocument": {
+				EnsureBookmarks();
+				_bookmarkPanel!.RemoveForDocument(_bookmarkDocument!);
+				return BookmarkSnapshot();
+			}
+			case "bmRemoveMatching": {
+				EnsureBookmarks();
+				int removed = _bookmarkPanel!.RemoveMatching();
+				var snap = BookmarkSnapshot();
+				snap["removed"] = removed;
+				return snap;
+			}
+			case "bmSetMatchingEnabled": {
+				EnsureBookmarks();
+				_bookmarkPanel!.SetMatchingEnabled(request["enabled"]?.GetValue<bool>() ?? true);
+				return BookmarkSnapshot();
+			}
+			case "bmSetAllEnabled": {
+				EnsureBookmarks();
+				_bookmarkPanel!.SetAllEnabled(request["enabled"]?.GetValue<bool>() ?? true);
+				return BookmarkSnapshot();
+			}
+			case "bmClear": {
+				EnsureBookmarks();
+				_bookmarkPanel!.Clear();
+				return BookmarkSnapshot();
+			}
+			case "bmSnapshot": {
+				EnsureBookmarks();
+				return BookmarkSnapshot();
+			}
+			case "docReset": {
+				ResetDoc();
+				return DocSnapshot();
+			}
+			case "docSetCaret": {
+				EnsureDoc();
+				_docView!.Viewer.SetCaret(request["line"]!.GetValue<int>() - 1, request["column"]!.GetValue<int>() - 1);
+				Pump(0);
+				return DocSnapshot();
+			}
+			case "docSelectRange": {
+				EnsureDoc();
+				_docView!.Viewer.SelectRange(
+					request["startLine"]!.GetValue<int>() - 1, request["startColumn"]!.GetValue<int>() - 1,
+					request["endLine"]!.GetValue<int>() - 1, request["endColumn"]!.GetValue<int>() - 1);
+				Pump(0);
+				return DocSnapshot();
+			}
+			case "docSetFind": {
+				EnsureDoc();
+				if (request["query"] is { } q) _docVm!.FindQuery = q.GetValue<string>() ?? "";
+				if (request["replace"] is { } rep) _docVm!.ReplaceText = rep.GetValue<string>() ?? "";
+				if (request["matchCase"] is { } mc) _docVm!.FindMatchCase = mc.GetValue<bool>();
+				if (request["wholeWord"] is { } ww) _docVm!.FindWholeWord = ww.GetValue<bool>();
+				if (request["useRegex"] is { } rx) _docVm!.FindUseRegex = rx.GetValue<bool>();
+				Pump(0);
+				return DocSnapshot();
+			}
+			case "docOpenFind": {
+				EnsureDoc();
+				_docVm!.OpenFind(request["query"]?.GetValue<string>());
+				Pump(0);
+				return DocSnapshot();
+			}
+			case "docReplaceNext": {
+				EnsureDoc();
+				_docVm!.ReplaceNext();
+				Pump(0);
+				return DocSnapshot();
+			}
+			case "docReplaceAll": {
+				EnsureDoc();
+				int count = _docVm!.ReplaceAll();
+				Pump(0);
+				var snap = DocSnapshot();
+				snap["replaced"] = count;
+				return snap;
+			}
+			case "docUndo": {
+				EnsureDoc();
+				bool moved = _docVm!.UndoTextEdit();
+				Pump(0);
+				var snap = DocSnapshot();
+				snap["moved"] = moved;
+				return snap;
+			}
+			case "docRedo": {
+				EnsureDoc();
+				bool moved = _docVm!.RedoTextEdit();
+				Pump(0);
+				var snap = DocSnapshot();
+				snap["moved"] = moved;
+				return snap;
+			}
+			case "docRevert": {
+				EnsureDoc();
+				_docVm!.RevertText();
+				Pump(0);
+				return DocSnapshot();
+			}
+			case "docOpenIncremental": {
+				EnsureDoc();
+				bool forward = request["forward"]?.GetValue<bool>() ?? true;
+				string? query = request["query"]?.GetValue<string>();
+				if (forward)
+					_docVm!.OpenIncrementalSearch(query);
+				else
+					_docVm!.OpenIncrementalSearchBackward(query);
+				Pump(0);
+				return DocSnapshot();
+			}
+			case "docAcceptIncremental": {
+				EnsureDoc();
+				bool forward = request["forward"]?.GetValue<bool>() ?? true;
+				bool accepted = _docVm!.AcceptIncrementalSearch(forward);
+				Pump(0);
+				var snap = DocSnapshot();
+				snap["accepted"] = accepted;
+				return snap;
+			}
+			case "docCancelIncremental": {
+				EnsureDoc();
+				_docVm!.CancelIncrementalSearch(restoreCaret: true);
+				Pump(0);
+				return DocSnapshot();
+			}
+			case "docFindSelected": {
+				EnsureDoc();
+				bool forward = request["forward"]?.GetValue<bool>() ?? true;
+				_docView!.Viewer.Focus();
+				Pump(0);
+				_docWindow!.KeyPress(Key.F3,
+					forward ? RawInputModifiers.Control : RawInputModifiers.Control | RawInputModifiers.Shift,
+					PhysicalKey.F3, null);
+				Pump(0);
+				return DocSnapshot();
+			}
+			case "docSnapshot": {
+				EnsureDoc();
+				return DocSnapshot();
+			}
+			case "settingsReset": {
+				_settingsProfile ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-settings-{Environment.ProcessId}");
+				try { if (Directory.Exists(_settingsProfile)) Directory.Delete(_settingsProfile, true); } catch { }
+				Directory.CreateDirectory(_settingsProfile);
+				_settings = new SettingsService(_settingsProfile);
+				_settings.Load();
+				return SettingsSnapshot(_settings.Current);
+			}
+			case "settingsSet": {
+				EnsureSettings();
+				var s = _settings!.Current;
+				switch (request["field"]?.GetValue<string>() ?? "") {
+					case "theme": s.Theme = request["value"]?.GetValue<string>() ?? ""; break;
+					case "fontSize": s.FontSize = request["value"]?.GetValue<double>() ?? 0; break;
+					case "outputTimestampFormat": s.OutputTimestampFormat = request["value"]?.GetValue<string>() ?? ""; break;
+					case "maxRecentFiles": s.MaxRecentFiles = request["value"]?.GetValue<int>() ?? 0; break;
+					case "language": s.Language = request["value"]?.GetValue<string>() ?? ""; break;
+					default: throw new InvalidOperationException("unknown settings field");
+				}
+				return SettingsSnapshot(s);
+			}
+			case "settingsAddNullEntries": {
+				EnsureSettings();
+				var s = _settings!.Current;
+				s.SavedTabGroups = new List<SavedTabGroup> { new() { Orientation = "Vertical", Sizes = new List<double> { 1, 2 } }, null! };
+				s.ToolWindows = new List<SavedToolWindowState> { new() { Id = "output", Side = "Bottom", Visible = true, Size = 180 }, null! };
+				return SettingsSnapshot(s);
+			}
+			case "settingsNormalize": {
+				EnsureSettings();
+				_settings!.Current.Normalize();
+				return SettingsSnapshot(_settings.Current);
+			}
+			case "settingsSave": {
+				EnsureSettings();
+				_settings!.Save();
+				return SettingsSnapshot(_settings.Current);
+			}
+			case "settingsReload": {
+				if (_settingsProfile is null)
+					throw new InvalidOperationException("settingsReset first");
+				_settings = new SettingsService(_settingsProfile);
+				var loaded = _settings.Load();
+				var snap = SettingsSnapshot(loaded);
+				snap["lastLoadError"] = _settings.LastLoadError;
+				return snap;
+			}
+			case "settingsSnapshot": {
+				EnsureSettings();
+				return SettingsSnapshot(_settings!.Current);
+			}
 			default:
 				return new JsonObject { ["ok"] = false, ["error"] = "unknown op " + op };
 		}
@@ -279,6 +655,265 @@ internal static class Program
 			["instructionCount"] = vm.Instructions.Count,
 			["localTypes"] = new JsonArray(vm.Locals.Select(l => (JsonNode?)JsonValue.Create(l.Model.TypeText)).ToArray()),
 			["issues"] = new JsonArray(vm.CurrentValidationIssues.Select(i => (JsonNode?)JsonValue.Create(i.IsError + ": " + i.Message)).ToArray()),
+		};
+	}
+
+
+	private static void EnsureRepl()
+	{
+		if (_repl is null)
+			throw new InvalidOperationException("replReset first");
+	}
+
+	private static JsonObject ReplSnapshot()
+	{
+		var r = _repl!;
+		return new JsonObject {
+			["ok"] = true,
+			["count"] = r.Count,
+			["canSelectPrevious"] = r.CanSelectPrevious,
+			["canSelectNext"] = r.CanSelectNext,
+			["selectedCommand"] = r.SelectedCommand,
+			["items"] = new JsonArray(r.Items.Select(i => (JsonNode?)JsonValue.Create(i)).ToArray()),
+		};
+	}
+
+	private static void EnsureSs()
+	{
+		if (_ssVm is null)
+			throw new InvalidOperationException("ssReset first");
+	}
+
+	private static JsonObject StringSearcherSnapshot()
+	{
+		var ss = _ssVm!.StringSearcher;
+		return new JsonObject {
+			["ok"] = true,
+			["query"] = ss.Query,
+			["filterText"] = ss.FilterText,
+			["resultCount"] = ss.Results.Count,
+			["literals"] = new JsonArray(ss.Results.Take(100).Select(r => (JsonNode?)JsonValue.Create(r.RawLiteral)).ToArray()),
+			["hasSearched"] = ss.HasSearched,
+			["isScanning"] = ss.IsScanning,
+			["regexError"] = ss.RegexError,
+			["matchCase"] = ss.MatchCase,
+			["wholeWord"] = ss.WholeWord,
+			["useRegex"] = ss.UseRegex,
+			["matchFormattedString"] = ss.MatchFormattedString,
+			["showCompilerGenerated"] = ss.ShowCompilerGenerated,
+			["sortColumn"] = ss.SortColumn,
+			["sortAscending"] = ss.SortAscending,
+			["settingsQuery"] = _ssVm.Settings.StringSearcherFilterText,
+		};
+	}
+
+	private static T WaitTask<T>(Task<T> task, int timeoutMs = 60000)
+	{
+		var sw = Stopwatch.StartNew();
+		while (!task.IsCompleted) {
+			Dispatcher.UIThread.RunJobs();
+			if (sw.ElapsedMilliseconds > timeoutMs)
+				throw new TimeoutException("background task timed out");
+			Thread.Sleep(2);
+		}
+		return task.GetAwaiter().GetResult();
+	}
+
+	private static void WaitTask(Task task, int timeoutMs = 60000)
+	{
+		var sw = Stopwatch.StartNew();
+		while (!task.IsCompleted) {
+			Dispatcher.UIThread.RunJobs();
+			if (sw.ElapsedMilliseconds > timeoutMs)
+				throw new TimeoutException("background task timed out");
+			Thread.Sleep(2);
+		}
+		task.GetAwaiter().GetResult();
+	}
+
+	private static LoadedAssembly GetSampleAssembly()
+	{
+		if (_sampleAssembly is not null)
+			return _sampleAssembly;
+		_sampleWorkspace = new AssemblyWorkspace();
+		string path = Path.Combine(AppContext.BaseDirectory, "DnSpy.SampleLibrary.dll");
+		_sampleAssembly = _sampleWorkspace.LoadAssembly(path);
+		return _sampleAssembly;
+	}
+
+	private static CodeDocumentViewModel CreateSyntheticDocument()
+	{
+		CodeDocumentViewModel.ResetSharedSearchState();
+		var assembly = GetSampleAssembly();
+		var node = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")
+			?? assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")
+			?? throw new InvalidOperationException("sample type node not found");
+		var highlighted = HighlightedDocument.Create(DocSampleText, CodeLanguage.CSharp);
+		return new CodeDocumentViewModel(
+			assembly,
+			node,
+			node.Token,
+			CodeDocumentKind.CSharp,
+			"tear.cs",
+			"Class",
+			highlighted,
+			TimeSpan.Zero);
+	}
+
+	private static void EnsureBookmarks()
+	{
+		if (_bookmarkPanel is null || _bookmarkSettings is null || _bookmarkDocument is null)
+			throw new InvalidOperationException("bmReset first");
+	}
+
+	private static BookmarkEntry MakeBookmark(string name, string labels, int token, int line, int column,
+		string assemblyPath, string moduleName, string documentTitle)
+	{
+		return new BookmarkEntry {
+			Id = "tear-" + name.Replace(' ', '-'),
+			AssemblyPath = assemblyPath,
+			ModuleName = moduleName,
+			Token = token,
+			DocumentKey = assemblyPath + "::" + documentTitle,
+			DocumentTitle = documentTitle,
+			DocumentKind = "CSharp",
+			Line = line,
+			Column = column,
+			Name = name,
+			LabelsText = labels,
+			MemberKind = "Method",
+			MemberName = "Run",
+			DeclaringType = "Demo",
+			Namespace = "Demo",
+			ReturnType = "System.Int32",
+			ParameterTypes = new List<string> { "System.String" },
+			ParameterNames = new List<string> { "name" },
+		};
+	}
+
+	private static JsonObject BookmarkSnapshot()
+	{
+		var p = _bookmarkPanel!;
+		var items = new JsonArray(p.Items.Select(e => (JsonNode?)new JsonObject {
+			["name"] = e.Name,
+			["labels"] = e.LabelsDisplay,
+			["location"] = e.LocationText,
+			["displayName"] = e.DisplayName,
+			["module"] = e.ModuleText,
+			["enabled"] = e.Enabled,
+			["glyph"] = e.GlyphKind.ToString(),
+			["showTokens"] = e.ShowTokens,
+			["showModuleNames"] = e.ShowModuleNames,
+			["showParameterTypes"] = e.ShowParameterTypes,
+			["showParameterNames"] = e.ShowParameterNames,
+			["showDeclaringTypes"] = e.ShowDeclaringTypes,
+			["showReturnTypes"] = e.ShowReturnTypes,
+			["showNamespaces"] = e.ShowNamespaces,
+			["showIntrinsicTypeKeywords"] = e.ShowIntrinsicTypeKeywords,
+		}).ToArray());
+		return new JsonObject {
+			["ok"] = true,
+			["count"] = p.Count,
+			["filterText"] = p.FilterText,
+			["filteredCount"] = p.FilteredItems.Count,
+			["filteredNames"] = new JsonArray(p.FilteredItems.Select(e => (JsonNode?)JsonValue.Create(e.Name)).ToArray()),
+			["filterStatusText"] = p.FilterStatusText,
+			["selectedName"] = p.SelectedItem?.Name,
+			["selectedCount"] = p.SelectedItems.Count,
+			["sortColumn"] = p.SortColumn,
+			["sortAscending"] = p.SortAscending,
+			["syntaxHighlight"] = p.SyntaxHighlight,
+			["showTokens"] = p.ShowTokens,
+			["showModuleNames"] = p.ShowModuleNames,
+			["showParameterTypes"] = p.ShowParameterTypes,
+			["showParameterNames"] = p.ShowParameterNames,
+			["showDeclaringTypes"] = p.ShowDeclaringTypes,
+			["showReturnTypes"] = p.ShowReturnTypes,
+			["showNamespaces"] = p.ShowNamespaces,
+			["showIntrinsicTypeKeywords"] = p.ShowIntrinsicTypeKeywords,
+			["settingsBookmarkCount"] = _bookmarkSettings!.Current.Bookmarks.Count,
+			["items"] = items,
+		};
+	}
+
+	private static void ResetDoc()
+	{
+		try { _docWindow?.Close(); } catch { }
+		_docWindow = null;
+		_docView = null;
+		_docVm = null;
+		Dispatcher.UIThread.RunJobs();
+		var doc = CreateSyntheticDocument();
+		_docVm = doc;
+		_docView = new CodeDocumentView { DataContext = doc };
+		_docWindow = new Window {
+			Content = _docView,
+			Width = 900,
+			Height = 600,
+		};
+		_docWindow.Show();
+		Pump(0);
+	}
+
+	private static void EnsureDoc()
+	{
+		if (_docVm is null || _docView is null || _docWindow is null)
+			throw new InvalidOperationException("docReset first");
+	}
+
+	private static JsonObject DocSnapshot()
+	{
+		var vm = _docVm!;
+		var viewer = _docView!.Viewer;
+		return new JsonObject {
+			["ok"] = true,
+			["text"] = vm.Text,
+			["originalText"] = vm.OriginalText,
+			["modified"] = vm.IsModified,
+			["tabTitle"] = vm.TabTitle,
+			["lineCount"] = vm.LineCount,
+			["findQuery"] = vm.FindQuery,
+			["replaceText"] = vm.ReplaceText,
+			["findMatchCase"] = vm.FindMatchCase,
+			["findWholeWord"] = vm.FindWholeWord,
+			["findUseRegex"] = vm.FindUseRegex,
+			["matches"] = vm.Matches.Count,
+			["activeIndex"] = vm.ActiveMatchIndex,
+			["findStatus"] = vm.FindStatus,
+			["isFindVisible"] = vm.IsFindVisible,
+			["isIncrementalSearchActive"] = vm.IsIncrementalSearchActive,
+			["incrementalForward"] = vm.IncrementalSearchForward,
+			["canUndo"] = vm.CanUndoTextEdit,
+			["canRedo"] = vm.CanRedoTextEdit,
+			["caretLine"] = vm.CaretLine,
+			["caretColumn"] = vm.CaretColumn,
+			["viewerCaretLine"] = viewer.CaretLine,
+			["viewerCaretColumn"] = viewer.CaretColumn,
+			["selectedText"] = viewer.SelectedText,
+			["hasSelection"] = viewer.HasSelection,
+		};
+	}
+
+	private static void EnsureSettings()
+	{
+		if (_settings is null)
+			throw new InvalidOperationException("settingsReset first");
+	}
+
+	private static JsonObject SettingsSnapshot(AppSettings s)
+	{
+		return new JsonObject {
+			["ok"] = true,
+			["theme"] = s.Theme,
+			["fontSize"] = s.FontSize,
+			["outputTimestampFormat"] = s.OutputTimestampFormat,
+			["maxRecentFiles"] = s.MaxRecentFiles,
+			["language"] = s.Language,
+			["tabGroupCount"] = s.SavedTabGroups.Count,
+			["tabGroupOrientations"] = new JsonArray(s.SavedTabGroups.Where(g => g is not null).Select(g => (JsonNode?)JsonValue.Create(g.Orientation)).ToArray()),
+			["toolWindowCount"] = s.ToolWindows.Count,
+			["toolWindowIds"] = new JsonArray(s.ToolWindows.Where(w => w is not null).Select(w => (JsonNode?)JsonValue.Create(w.Id)).ToArray()),
+			["recentFiles"] = new JsonArray(s.RecentFiles.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray()),
 		};
 	}
 
@@ -408,14 +1043,28 @@ internal static class Program
 	private static void Close()
 	{
 		try { _window?.Close(); } catch { }
+		try { _docWindow?.Close(); } catch { }
 		_window = null;
 		_code = null;
 		_document = null;
+		_docWindow = null;
+		_docView = null;
+		_docVm = null;
 		_ilVm = null;
 		_ilAssembly = null;
 		_ilWorkspace?.Dispose();
 		_ilWorkspace = null;
 		_ilCachedPath = null;
+		_sampleWorkspace?.Dispose();
+		_sampleWorkspace = null;
+		_sampleAssembly = null;
+		try { _ssVm?.Workspace.Dispose(); } catch { }
+		_ssVm = null;
+		_repl = null;
+		_bookmarkPanel = null;
+		_bookmarkSettings = null;
+		_bookmarkDocument = null;
+		_settings = null;
 		Dispatcher.UIThread.RunJobs();
 	}
 }
