@@ -16,13 +16,25 @@
     <Project Path="src/Extensions/DnSpy.Extension.StringSearcher/DnSpy.Extension.StringSearcher.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj" />
-    <Project Path="tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj" />
-    <Project Path="tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj" />
-    <Project Path="tests/DnSpy.App.TearHost/DnSpy.App.TearHost.csproj" />
+    <Project Path="tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj">
+      <Build Solution="*|*" Project="false" />
+    </Project>
+    <Project Path="tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj">
+      <Build Solution="*|*" Project="false" />
+    </Project>
+    <Project Path="tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj">
+      <Build Solution="*|*" Project="false" />
+    </Project>
+    <Project Path="tests/DnSpy.App.TearHost/DnSpy.App.TearHost.csproj">
+      <Build Solution="*|*" Project="false" />
+    </Project>
   </Folder>
   <Folder Name="/samples/">
-    <Project Path="samples/DnSpy.SampleConsole/DnSpy.SampleConsole.csproj" />
-    <Project Path="samples/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj" />
+    <Project Path="samples/DnSpy.SampleConsole/DnSpy.SampleConsole.csproj">
+      <Build Solution="*|*" Project="false" />
+    </Project>
+    <Project Path="samples/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj">
+      <Build Solution="*|*" Project="false" />
+    </Project>
   </Folder>
 </Solution>

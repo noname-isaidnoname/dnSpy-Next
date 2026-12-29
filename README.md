@@ -66,12 +66,15 @@ Requirements: Linux x64 or Windows x64, [.NET 11 SDK](https://dotnet.microsoft.c
 # Cross-publish a self-contained Windows x64 build from Linux (or from Windows bash)
 ./build.sh --runtime win-x64 --self-contained --no-tests
 
-# Run directly from source
+# Run directly from source (build the sample fixture first)
+dotnet build samples/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj
 dotnet run --project src/DnSpy.App -- samples/DnSpy.SampleLibrary/bin/Debug/net11.0/DnSpy.SampleLibrary.dll
 
 # Or use the published binary (dnSpy.exe / dnspy-cli.exe on Windows)
 ./artifacts/dnspy/dnSpy
 ```
+
+`dotnet build dnSpy.slnx` builds the desktop app, CLI and extensions only; the test projects, TearHost and sample fixtures are excluded from the default solution build (use `./build.sh` or build those projects directly when needed).
 
 `./build.sh` publishes the desktop app, the `dnspy-cli` CLI, the platform-matching vendored
 `tools/netcoredbg` debug adapter, and the platform-matching native `ilasm` (`ilasm` on Linux,

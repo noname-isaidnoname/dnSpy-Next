@@ -65,6 +65,36 @@ echo "==> Building solution"
 dotnet build dnSpy.slnx -c "$CONFIGURATION" --no-restore -v:minimal --nologo
 
 if [[ "$RUN_TESTS" == "1" ]]; then
+	# Tests, TearHost and samples are excluded from the default solution build (see dnSpy.slnx),
+	# so build the test projects and their sample fixtures explicitly here.
+	TEST_PROJECTS=(
+		tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj
+		tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj
+		tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj
+	)
+	echo "==> Restoring test projects and sample fixtures"
+	for project in "${TEST_PROJECTS[@]}"; do
+		dotnet restore "$project" -v:minimal
+	done
+	echo "==> Building sample fixtures and test projects"
+	for sample in samples/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj samples/DnSpy.SampleConsole/DnSpy.SampleConsole.csproj; do
+		dotnet build "$sample" -c "$CONFIGURATION" --no-restore -v:minimal --nologo
+	done
+	TEST_BUILD_PIDS=()
+	for project in "${TEST_PROJECTS[@]}"; do
+		dotnet build "$project" -c "$CONFIGURATION" --no-restore --no-dependencies -v:minimal --nologo &
+		TEST_BUILD_PIDS+=("$!")
+	done
+	TEST_BUILD_FAILED=0
+	for pid in "${TEST_BUILD_PIDS[@]}"; do
+		if ! wait "$pid"; then
+			TEST_BUILD_FAILED=1
+		fi
+	done
+	if [[ "$TEST_BUILD_FAILED" != "0" ]]; then
+		echo "error: test project build failed" >&2
+		exit 1
+	fi
 	echo "==> Running test suites in parallel (core, extensions, headless UI)"
 	TEST_LOGS="$(mktemp -d "${TMPDIR:-/tmp}/dnspy-next-test-logs.XXXXXX")"
 	run_suite() {
