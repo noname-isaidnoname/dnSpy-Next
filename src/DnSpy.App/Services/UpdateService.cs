@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Text.Json;
+using DnSpy.Core;
 
 namespace DnSpy.App.Services;
 
@@ -17,22 +18,22 @@ public sealed record UpdateCheckResult(
     bool IsNewer,
     string? Error);
 
-/// <summary>Checks the dnSpyEx GitHub releases feed for newer versions.</summary>
+/// <summary>Checks the dnSpy Next GitHub releases feed for newer versions.</summary>
 public sealed class UpdateService
 {
-    public const string LatestReleaseUrl = "https://github.com/dnSpyEx/dnSpy/releases/latest";
-    private const string ReleasesApiUrl = "https://api.github.com/repos/dnSpyEx/dnSpy/releases/latest";
+    public const string LatestReleaseUrl = ProductInfo.LatestReleaseUrl;
+    private const string ReleasesApiUrl = "https://api.github.com/repos/noname-isaidnoname/dnSpy-Next/releases/latest";
     private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("dnSpyNext/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"dnSpyNext/{ProductInfo.Version}");
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return client;
     }
 
-    public static string CurrentVersion => "1.0.0";
+    public static string CurrentVersion => ProductInfo.Version;
 
     public async Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken cancellationToken = default)
     {

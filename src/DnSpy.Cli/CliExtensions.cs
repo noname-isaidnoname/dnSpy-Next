@@ -16,7 +16,7 @@ internal sealed class CliExtensionHost : IExtensionHost
         ProfileDirectory = _profileDirectory;
     }
 
-    public string AppVersion => "1.0.0";
+    public string AppVersion => Program.AppVersion;
     public ExtensionRegistry Registry { get; } = new();
     public IReadOnlyList<ExtensionFeature> Features => _features;
     public bool Quiet { get; set; }

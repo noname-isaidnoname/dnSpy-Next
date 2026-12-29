@@ -32,7 +32,7 @@ internal static class Program
 
         if (Options.ShowVersion)
         {
-            Console.WriteLine("dnSpy Next 1.0.0");
+            Console.WriteLine($"dnSpy Next {ProductInfo.Version}");
             Console.WriteLine($".NET {Environment.Version}");
             Console.WriteLine("Avalonia 12.2.2");
             Console.WriteLine(DecompilerService.Version);

@@ -52,7 +52,7 @@ public sealed class ExtensionHost : IExtensionHost
         _owner = owner;
     }
 
-    public string AppVersion => "1.0.0";
+    public string AppVersion => ProductInfo.Version;
     public ExtensionRegistry Registry { get; private set; } = new();
     public ObservableCollection<ExtensionInfo> Extensions { get; } = new();
     public ObservableCollection<ExtensionLoadFailure> FailedExtensions { get; } = new();

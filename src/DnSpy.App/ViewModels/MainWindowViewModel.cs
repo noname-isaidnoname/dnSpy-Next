@@ -3363,7 +3363,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
         var message =
-            "dnSpy Next 1.0.0\n" +
+            $"dnSpy Next {ProductInfo.Version}\n" +
             "Cross-platform .NET assembly explorer, decompiler and workspace.\n\n" +
             $"Runtime: .NET {Environment.Version}\n" +
             $"UI: Avalonia 12.2.2\n" +

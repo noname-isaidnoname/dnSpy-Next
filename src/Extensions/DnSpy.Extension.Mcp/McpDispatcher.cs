@@ -19,9 +19,21 @@ public sealed class McpDispatcher
         "2024-11-05",
     ];
 
-    public static readonly string ServerVersion =
-        typeof(McpDispatcher).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-        ?? "1.0.0";
+    public static readonly string ServerVersion = NormalizeVersion(
+        typeof(McpDispatcher).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
+
+    private static string NormalizeVersion(string? version)
+    {
+        if (string.IsNullOrWhiteSpace(version))
+            return "1.0.0";
+        var value = version.Trim();
+        if (value[0] is 'v' or 'V')
+            value = value[1..];
+        var plus = value.IndexOf('+');
+        if (plus > 0)
+            value = value[..plus];
+        return string.IsNullOrWhiteSpace(value) ? "1.0.0" : value;
+    }
 
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
