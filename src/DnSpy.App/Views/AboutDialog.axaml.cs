@@ -35,7 +35,7 @@ public partial class AboutDialog : Window
 
 	private void BuildLoadedFiles(MainWindowViewModel main)
 	{
-		LoadedFilesPanel.Children.Add(FileCard("dnSpy Next", "1.0.0", "Cross-platform .NET assembly explorer, decompiler and debugger.",
+		LoadedFilesPanel.Children.Add(FileCard(ProductInfo.Name, ProductInfo.Version, "Cross-platform .NET assembly explorer, decompiler and debugger.",
 			"dnSpy Next", typeof(AboutDialog).Assembly.Location));
 		foreach (var extension in main.Extensions.Extensions.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
 		{
@@ -64,7 +64,7 @@ public partial class AboutDialog : Window
 	public string BuildInfoText()
 	{
 		var sb = new System.Text.StringBuilder();
-		sb.AppendLine("dnSpy Next 1.0.0");
+		sb.AppendLine($"dnSpy Next {ProductInfo.Version}");
 		sb.AppendLine(RuntimeText.Text ?? "");
 		sb.AppendLine(DecompilerText.Text ?? "");
 		sb.AppendLine("Profile: " + (ProfileText.Text ?? ""));
@@ -77,7 +77,7 @@ public partial class AboutDialog : Window
 			}
 		}
 		sb.AppendLine();
-		sb.AppendLine("https://github.com/dnSpyEx/dnSpy");
+		sb.AppendLine(ProductInfo.RepositoryUrl);
 		return sb.ToString();
 	}
 

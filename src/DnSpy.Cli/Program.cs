@@ -107,9 +107,11 @@ internal static class Program
 		};
 	}
 
+	internal static string AppVersion => ProductInfo.Version;
+
 	private static void WriteVersion()
 	{
-		Console.WriteLine($"dnspy-cli 1.0.0 (dnSpy Next) · .NET {Environment.Version.Major} · {DecompilerService.Version}");
+		Console.WriteLine($"dnspy-cli {AppVersion} (dnSpy Next) · .NET {Environment.Version.Major} · {DecompilerService.Version}");
 	}
 
 	private static void WriteHelp()
@@ -201,7 +203,7 @@ JSON OUTPUT
                     token, title, subtitle, detail }] }
   analyze --json  { target, summary, elapsedMs, groups: [{ title, count, items: [{ kind,
                     title, subtitle, token, assembly, isLocal }] }] }
-""");
+""".Replace("dnspy-cli 1.0.0", $"dnspy-cli {AppVersion}"));
 	}
 
 	private static void DumpDebug(Exception ex)

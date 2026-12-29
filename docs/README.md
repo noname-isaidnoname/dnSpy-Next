@@ -20,8 +20,9 @@ User-facing documentation lives outside this folder:
 | [architecture.md](architecture.md) | Repository layout, workspace/editing flows, DAP debugging, extension discovery, BAML, UI copy/localization |
 | [build-and-install.md](build-and-install.md) | Build script, solution build rules, test/publish commands, smoke/screenshot/Tear scripts, automation and CLI paths |
 | [testing.md](testing.md) | Test suites, Tear model rules and workflow, rendered-frame checks, Xvfb automation checks, round-trip and baseline parity tests |
+| [releases.md](releases.md) | Release artifacts, CI/release workflows, versioning, publishing and verifying releases |
 | [implementation-traps.md](implementation-traps.md) | Numbered hard-won traps across Avalonia, dnlib/ILAsm, netcoredbg, editing, viewer, debugger, localization and builds |
-| [contributing.md](contributing.md) | Repository rules, docs-sync rules, trap-entry rules, committing |
+| [contributing.md](contributing.md) | Repository rules, docs-sync rules, trap-entry rules, versioning, branch workflow, committing |
 | [AUTOMATION.md](AUTOMATION.md) | Full `--automation` script command reference |
 
 ## Conventions

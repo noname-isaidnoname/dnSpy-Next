@@ -66,6 +66,9 @@ Requirements: Linux x64 or Windows x64, [.NET 11 SDK](https://dotnet.microsoft.c
 # Cross-publish a self-contained Windows x64 build from Linux (or from Windows bash)
 ./build.sh --runtime win-x64 --self-contained --no-tests
 
+# Build all four release archives (Linux/Windows x64, self-contained and framework-dependent) + SHA256SUMS
+./scripts/package-release.sh
+
 # Run directly from source (build the sample fixture first)
 dotnet build samples/DnSpy.SampleLibrary/DnSpy.SampleLibrary.csproj
 dotnet run --project src/DnSpy.App -- samples/DnSpy.SampleLibrary/bin/Debug/net11.0/DnSpy.SampleLibrary.dll
@@ -78,11 +81,16 @@ dotnet run --project src/DnSpy.App -- samples/DnSpy.SampleLibrary/bin/Debug/net1
 
 `./build.sh` publishes the desktop app, the `dnspy-cli` CLI, the platform-matching vendored
 `tools/netcoredbg` debug adapter, and the platform-matching native `ilasm` (`ilasm` on Linux,
-`ilasm.exe` on Windows from `runtime.<rid>.Microsoft.NETCore.ILAsm`) to `artifacts/dnspy/`. On
-Linux the publish also includes a Linux apphost; use `--runtime win-x64` to emit `dnSpy.exe` and
-`dnspy-cli.exe`. Framework-dependent Windows output needs the .NET 11 runtime installed; pass
-`--self-contained` to bundle it; cross-publishing a different OS (for example `win-x64` on
-Linux) enables self-contained output automatically. The Windows publish vendors the upstream `netcoredbg.exe`
+`ilasm.exe` on Windows from `runtime.<rid>.Microsoft.NETCore.ILAsm`) to `artifacts/dnspy/`.
+The published layout keeps only the apphost launchers at the top level (`dnSpy` and `dnspy-cli`
+on Linux, `dnSpy.exe` and `dnspy-cli.exe` on Windows); all assemblies, runtime config files,
+tools and docs live under `artifacts/dnspy/bin/`. `Build/AppHostPatcher` rewrites each apphost
+so it loads its DLL from `bin/`. Use `--runtime win-x64` to emit the Windows apphosts.
+Framework-dependent Windows output needs the .NET 11 runtime installed; pass
+`--self-contained` to bundle it or `--no-self-contained` to force framework-dependent output;
+cross-publishing a different OS (for example `win-x64` on Linux) enables self-contained output
+automatically. `./scripts/package-release.sh` builds Linux and Windows x64 archives in both variants
+under `artifacts/release/` with `SHA256SUMS`. The Windows publish vendors the upstream `netcoredbg.exe`
 (`tools/netcoredbg-win64/`) alongside `dbgshim.dll` and its managed dependencies.
 
 ### Command-line options (desktop app)

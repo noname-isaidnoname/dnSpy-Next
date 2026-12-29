@@ -7,6 +7,9 @@
 ./build.sh -c Debug --no-publish            # faster local build + parallel test suites
 dotnet build dnSpy.slnx                     # app/CLI/extensions only; tests, TearHost and samples are excluded from the default solution build
 ./build.sh --runtime win-x64 --self-contained --no-tests  # cross-publish self-contained Windows artifacts (dnSpy.exe, dnspy-cli.exe)
+./build.sh --runtime win-x64 --no-self-contained --no-tests # cross-publish framework-dependent Windows artifacts
+./scripts/package-release.sh              # test gate + all 4 Release archives (Linux/Windows x64, self-contained/framework-dependent) + SHA256SUMS
+./scripts/package-release.sh --skip-tests # build/package archives without rerunning tests
 dotnet test tests/DnSpy.Core.Tests/DnSpy.Core.Tests.csproj
 dotnet test tests/DnSpy.Extensions.Tests/DnSpy.Extensions.Tests.csproj
 dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj
@@ -18,6 +21,20 @@ dotnet test tests/DnSpy.App.Tests/DnSpy.App.Tests.csproj --filter FullyQualified
 ```
 
 `dnSpy.slnx` marks the test projects, `DnSpy.App.TearHost` and both sample projects with `<Build Solution="*|*" Project="false" />`, so `dotnet build dnSpy.slnx` and solution restore skip them. `./build.sh` explicitly restores/builds the sample fixtures and test projects when tests run (samples first, then test projects with `--no-dependencies` so shared sample outputs are not built concurrently); `scripts/run-tear-models.sh`, `scripts/smoke.sh` and `scripts/render-screenshots.sh` build their own fixtures. Build tests/samples explicitly when verifying warnings: a clean solution build alone covers only src projects.
+
+## Published layout
+
+`./build.sh` publishes into `artifacts/dnspy/` with the apphost launchers at the top level and
+everything else under `bin/`:
+
+- Linux publish: `artifacts/dnspy/dnSpy`, `artifacts/dnspy/dnspy-cli` and `artifacts/dnspy/bin/`.
+- Windows publish: `artifacts/dnspy/dnSpy.exe`, `artifacts/dnspy/dnspy-cli.exe` and
+  `artifacts/dnspy/bin/`.
+- `bin/` contains the managed DLLs, `*.deps.json`, `*.runtimeconfig.json`, `tools/netcoredbg/`,
+  `ilasm`/`ilasm.exe`, `README.md` and `LICENSE`.
+- The build tool `Build/AppHostPatcher` (built as part of `dnSpy.slnx`) patches each apphost's
+  embedded DLL path to `bin/<assembly>.dll` (`bin\<assembly>.dll` on Windows), so the launchers
+  can be launched from the top level while the dependencies stay in `bin/`.
 
 Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net11.0/dnSpy.dll
 --automation automation/smoke.txt` (the apphost binary works as well once built). See

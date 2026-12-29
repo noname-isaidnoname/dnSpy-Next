@@ -4,6 +4,13 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
@@ -18,3 +25,35 @@ jobs:
         run: ./build.sh --configuration Release --no-publish
       - name: Run end-to-end smoke test (CLI, export build, headless desktop automation)
         run: ./scripts/smoke.sh
+
+  build-artifacts:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            variant: self-contained
+            flag: --self-contained
+          - rid: linux-x64
+            variant: framework-dependent
+            flag: --no-self-contained
+          - rid: win-x64
+            variant: self-contained
+            flag: --self-contained
+          - rid: win-x64
+            variant: framework-dependent
+            flag: --no-self-contained
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Build Debug ${{ matrix.variant }} (${{ matrix.rid }})
+        run: ./build.sh --configuration Debug --runtime ${{ matrix.rid }} ${{ matrix.flag }} --no-tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dnspy-debug-${{ matrix.rid }}-${{ matrix.variant }}
+          path: artifacts/dnspy
+          if-no-files-found: error
+          retention-days: 7
