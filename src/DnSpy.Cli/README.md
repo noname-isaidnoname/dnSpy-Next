@@ -7,12 +7,15 @@ IL disassembly, search, analysis and project export).
 dnspy-cli [--help] [--version]
 dnspy-cli info <assembly> [--json]
 dnspy-cli list <assembly> [--types | --members] [--namespace <ns>] [--search <substr>]
-dnspy-cli decompile <assembly> (--type <T> | --method <T::M> | --token <0x...> | --whole) [-o <file>]
-dnspy-cli il <assembly> (--type <T> | --method <T::M> | --token <0x...> | --whole) [-o <file>]
+dnspy-cli decompile <assembly> (--type <T> | --method <T::M> | --token <0x...> | --whole)
+    [-l csharp|vb|il] [--spaces N] [--option key=value] [legacy flags] [-o <file>]
+dnspy-cli il <assembly> (--type <T> | --method <T::M> | --token <0x...> | --whole)
+    [--spaces N] [--option key=value] [legacy flags] [-o <file>]
 dnspy-cli metadata <assembly> [-o <file>]
 dnspy-cli search <assembly> <query> [--kind all|types|members|strings] [--case] [--regex] [--whole] [--limit N] [--json]
 dnspy-cli analyze <assembly> <target> [--json]
-dnspy-cli export <assembly> -o <directory> [--no-resources]
+dnspy-cli export <assembly> -o <directory> [--lang csharp|vb] [--sdk-project] [--no-sln]
+    [--spaces N] [--threads N] [--option key=value] [legacy flags] [--no-resources]
 dnspy-cli tokens <assembly> [--type <Namespace.Type>]
 dnspy-cli mcp
 ```
@@ -25,6 +28,40 @@ dnspy-cli mcp
 - `-o`, `--output <path>`: write command output to a file (creates parent directories and
   prints `Wrote <full path>` on stdout).
 - `-h`, `--help`: print usage. `--version`: print version.
+
+## Decompiler options
+
+- `-l`, `--lang <name>`: output language for `decompile` (and `--lang` for `export`).
+  Accepts `csharp`/`cs`/`c#`, `vb`/`visual basic`/`visualbasic`/`vb.net`, `il`
+  (decompile only), or the baseline dnSpy decompiler GUIDs for C#, Visual Basic or IL.
+  Project export supports C# and Visual Basic; `-l il` is rejected.
+- `--spaces N` (0-100): indent width in spaces for C#/Visual Basic output and exported
+  project sources. `0` or the default uses tab indentation.
+- `--threads N`: number of parallel worker threads for `export`; `<= 0` uses
+  `Environment.ProcessorCount`.
+- `--option key=value`: set any writable `DnSpy.Core.DecompilerPreferences` property.
+  Key matching ignores case, hyphens and underscores (for example
+  `--option SortMembers=true`, `--option HexadecimalNumbers=1`,
+  `--option IndentationString="    "`). Invalid names/values are usage errors (exit 2).
+- Legacy `dnSpy.Console` generated decompiler flags are accepted alongside `--option`
+  for `decompile`, `il`, `export` and baseline-style invocations:
+  - C#/VB: `--member-order <t/f/e/p/m order>` (for example `mpeft`),
+    `--max-array-elems N`, `--max-string-length N`, and boolean flags
+    `--anon-methods`, `--expr-trees`, `--yield`, `--async`, `--auto-props`,
+    `--auto-events`, `--using-stmt`, `--foreach-stmt`, `--lock-stmt`,
+    `--switch-string`, `--using-decl`, `--query-expr`, `--ambig-full-names`,
+    `--full-names`, `--use-debug-syms`, `--obj-inits`, `--xml-doc`,
+    `--remove-emtpy-ctors` (and `--remove-empty-ctors`), `--inc-dec`,
+    `--make-assign-expr`, `--always-create-ex-var`, `--tokens`, `--sort-members`,
+    `--show-all`, `--system-first`, `--sort-custom-attrs`, `--src-order`,
+    `--field-initializers`, `--one-ca-per-line`, `--internal-modifier-type`,
+    `--private-modifier-member`, `--remove-new-delegate-class`, `--hex`,
+    `--emit-calli-as-invoke`, `--insert-parentheses-for-readability`.
+    Every boolean also accepts `--no-<flag>` and `--dont-<flag>` to disable it.
+  - IL: `--comments`, `--xml-doc`, `--tokens`, `--bytes`, `--sort-members`,
+    `--pdb-info`, `--max-string-length N`, `--hex` (with `--no-`/`--dont-`).
+  - Export applies the same preferences to C#/VB project sources; `--no-tokens` omits
+    token/RVA comments from generated projects too.
 
 ## Exit codes and errors
 
@@ -141,8 +178,8 @@ Core loading/analysis/editing tools:
 - `list_assemblies` `{ name_filter? }` — list loaded assemblies and counts.
 - `list_types` `{ assembly, namespace?, search?, kind?, include_nested?, base_type?, names_only?, page_size?, cursor? }` — list/filter/paginate types.
 - `list_members` `{ assembly, type }` — list fields, properties, events and methods with tokens.
-- `decompile_type` `{ assembly, type, language? }` — decompile a type to C# or IL.
-- `decompile_method` `{ assembly, type, method, language? }` — decompile a method overload.
+- `decompile_type` `{ assembly, type, language? }` — decompile a type to C#, Visual Basic or IL.
+- `decompile_method` `{ assembly, type, method, language? }` — decompile a method overload to C#, Visual Basic or IL.
 - `disassemble_method` `{ assembly, type, method }` — disassemble method IL.
 - `decompile_assembly` `{ assembly, language?, maxChars? }` — decompile the module (capped at 200000 chars by default).
 - `metadata` `{ assembly }` — metadata overview.
@@ -209,10 +246,12 @@ In-memory IL/rename editing tools:
 {"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"rename_symbol_by_token","arguments":{"target_kind":"method","token":"0x06000012","new_name":"ClassifyRenamed","assembly_name":"DnSpy.SampleLibrary"}}}
 ```
 
-### MCP limitations
+### MCP transports and limitations
 
-- Stdio transport only; the baseline dnSpy in-process TCP/HTTP server and settings UI are not
-  implemented.
+- `dnspy-cli mcp` uses the stdio transport (newline-delimited JSON-RPC 2.0) and does not open
+  network listeners. The desktop app additionally hosts an in-app Streamable HTTP/SSE MCP server
+  (with `/health`, session and SSE endpoints), controlled from Settings > Extensions > MCP; that
+  host serves the live app workspace and is separate from the `dnspy-cli mcp` process.
 - Edits live in the process workspace until `save_assembly`; method snapshots last for the process
   lifetime (one pre-first-patch snapshot per method).
 - Renames only update references inside the target module and cannot be reverted (rename back).

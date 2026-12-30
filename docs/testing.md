@@ -56,6 +56,10 @@
   search commit/cancel). `HexCommandParityTests` also renders and saves `hexview-*.png`,
   `hex-metadata-table-window.png`, `settings-hexeditor-*.png` and `hex-command-surface.png`
   under `/tmp/dnspy-next-headless-tests/`.
+- CLI Tear models use `tests/DnSpy.Cli.TearHost` (wrapped by `tests/tear/cli-harness.ts`) so
+  repeated trials invoke the real `DnSpy.Cli.Program.Main` in one persistent process instead of
+  spawning `dnspy-cli` per action; `scripts/run-tear-models.sh` and `tests/tear/package.json`
+  build both Tear hosts and the CLI before running `tear test`.
 - Every automation script uses a throwaway profile by default; pass `--profile <dir>` to persist.
 - Popups/context menus are separate top-level windows and are not in `RenderTargetBitmap` captures.
   Verify right-click menus via Xvfb + `xdotool` + `import -window root` (see `docs/AUTOMATION.md`).

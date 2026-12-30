@@ -302,6 +302,56 @@ public sealed class ExportResourceParityTests
 	}
 
 	[Fact]
+	public async Task Export_WinForms_VisualBasic_SplitsMainAndDesigner_AndBuilds()
+	{
+		var root = CreateTempDir("dnspy-export-winforms-vb");
+		var srcDir = CreateTempDir("dnspy-export-winforms-vb-src");
+		try
+		{
+			var path = WriteModifiedSample(srcDir, AddFakeWinFormsTypes);
+			using var workspace = new AssemblyWorkspace();
+			var assembly = workspace.LoadAssembly(path);
+			var result = new ProjectExporter().Export(assembly, new ProjectExportOptions
+			{
+				TargetDirectory = root,
+				CreateSolution = true,
+				SolutionFilename = "WinFormsVb.sln",
+				UseSdkStyleProjectFormat = true,
+				Language = ProjectExportLanguage.VisualBasic,
+				UnpackResources = false,
+				CreateResX = false,
+				DecompileXaml = false,
+			});
+			Assert.True(result.Success, string.Join(Environment.NewLine, result.Errors));
+			var mainRel = result.Files.FirstOrDefault(f => f.EndsWith("Form1.vb", StringComparison.OrdinalIgnoreCase) && !f.EndsWith("Designer.vb", StringComparison.OrdinalIgnoreCase));
+			var designerRel = result.Files.FirstOrDefault(f => f.EndsWith("Form1.Designer.vb", StringComparison.OrdinalIgnoreCase));
+			Assert.NotNull(mainRel);
+			Assert.NotNull(designerRel);
+			var mainText = File.ReadAllText(Path.Combine(root, mainRel!));
+			var designerText = File.ReadAllText(Path.Combine(root, designerRel!));
+			Assert.Contains("Partial Class Form1", mainText);
+			Assert.Contains("Business", mainText);
+			Assert.DoesNotContain("InitializeComponent", mainText);
+			Assert.DoesNotContain("Dispose", mainText);
+			Assert.DoesNotContain("label1", mainText);
+			Assert.DoesNotContain("components", mainText);
+			Assert.Contains("Partial Class Form1", designerText);
+			Assert.Contains("InitializeComponent", designerText);
+			Assert.Contains("Dispose", designerText);
+			Assert.Contains("label1", designerText);
+			Assert.Contains("components", designerText);
+
+			var build = await RunProcessAsync("dotnet", "build", result.SolutionFile!, "--nologo", "-v:q");
+			Assert.True(build.ExitCode == 0, build.Output);
+		}
+		finally
+		{
+			TryDelete(root);
+			TryDelete(srcDir);
+		}
+	}
+
+	[Fact]
 	public void Export_Settings_SplitsMainAndDesigner_AndWritesSettingsMetadata()
 	{
 		var root = CreateTempDir("dnspy-export-settings");

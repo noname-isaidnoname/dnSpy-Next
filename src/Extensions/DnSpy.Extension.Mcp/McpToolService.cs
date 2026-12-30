@@ -520,6 +520,15 @@ public sealed partial class McpToolService : IDisposable
 		var createSolution = GetOptionalBool(args, "createSolution", GetOptionalBool(args, "create_solution", true));
 		var solutionFilename = GetOptionalString(args, "solutionFilename") ?? GetOptionalString(args, "sln_name") ?? "solution.sln";
 		var sdkProject = GetOptionalBool(args, "sdkProject", GetOptionalBool(args, "sdk_project", false));
+		var exportLanguageText = GetOptionalString(args, "language") ?? GetOptionalString(args, "lang");
+		var exportLanguage = ProjectExportLanguage.CSharp;
+		if (!string.IsNullOrWhiteSpace(exportLanguageText))
+		{
+			var parsedLanguage = ParseLanguage(exportLanguageText);
+			if (parsedLanguage == DecompilerLanguage.IL)
+				throw new McpToolException("Project export does not support IL language.");
+			exportLanguage = parsedLanguage == DecompilerLanguage.VisualBasic ? ProjectExportLanguage.VisualBasic : ProjectExportLanguage.CSharp;
+		}
 
 		var baml = new DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension();
 		ProjectExportBamlDecompiler? bamlCallback = null;
@@ -551,6 +560,7 @@ public sealed partial class McpToolService : IDisposable
 			DecompileXaml = decompileXaml,
 			BamlDecompiler = bamlCallback,
 			UseSdkStyleProjectFormat = sdkProject,
+			Language = exportLanguage,
 		};
 		ProjectExportResult result;
 		try
@@ -748,8 +758,9 @@ public sealed partial class McpToolService : IDisposable
 		return languageText.Trim().ToLowerInvariant() switch
 		{
 			"csharp" or "cs" or "c#" => DecompilerLanguage.CSharp,
+			"vb" or "visual basic" or "visualbasic" or "visualbasic.net" or "vb.net" => DecompilerLanguage.VisualBasic,
 			"il" => DecompilerLanguage.IL,
-			_ => throw new McpToolException($"Invalid language '{languageText}': expected 'csharp' or 'il'."),
+			_ => throw new McpToolException($"Invalid language '{languageText}': expected 'csharp', 'vb' or 'il'."),
 		};
 	}
 
@@ -874,7 +885,7 @@ public sealed partial class McpToolService : IDisposable
 			  "properties": {
 				"assembly": { "type": "string", "description": "Loaded assembly name, file name or path." },
 				"type": { "type": "string", "description": "Type full name, simple unique name or metadata token." },
-				"language": { "type": "string", "enum": ["csharp", "il"], "description": "Output language; defaults to csharp." }
+				"language": { "type": "string", "enum": ["csharp", "vb", "il"], "description": "Output language; defaults to csharp." }
 			  },
 			  "required": ["assembly", "type"]
 			}
@@ -888,7 +899,7 @@ public sealed partial class McpToolService : IDisposable
 				"assembly": { "type": "string", "description": "Loaded assembly name, file name or path." },
 				"type": { "type": "string", "description": "Declaring type full name, simple name or token." },
 				"method": { "type": "string", "description": "Method name, signature like 'Name(int, string)', Type::Method or metadata token." },
-				"language": { "type": "string", "enum": ["csharp", "il"], "description": "Output language; defaults to csharp." },
+				"language": { "type": "string", "enum": ["csharp", "vb", "il"], "description": "Output language; defaults to csharp." },
 				"include_state_machine": { "type": "boolean", "description": "Append raw state-machine MoveNext body for async/iterator methods when decompiler cannot inline it; defaults to true." }
 			  },
 			  "required": ["assembly", "type", "method"]
@@ -914,7 +925,7 @@ public sealed partial class McpToolService : IDisposable
 			  "type": "object",
 			  "properties": {
 				"assembly": { "type": "string", "description": "Loaded assembly name, file name or path." },
-				"language": { "type": "string", "enum": ["csharp", "il"], "description": "Output language; defaults to csharp." },
+				"language": { "type": "string", "enum": ["csharp", "vb", "il"], "description": "Output language; defaults to csharp." },
 				"maxChars": { "type": "integer", "minimum": 1, "description": "Optional maximum characters to return; defaults to 200000." }
 			  },
 			  "required": ["assembly"]
@@ -1001,7 +1012,8 @@ public sealed partial class McpToolService : IDisposable
 				"includeResources": { "type": "boolean", "description": "Legacy alias for unpackResources; defaults to true." },
 				"unpackResources": { "type": "boolean", "description": "Extract embedded resources to files; defaults to true." },
 				"createResX": { "type": "boolean", "description": "Convert .resources containers to .resx; defaults to true." },
-				"decompileXaml": { "type": "boolean", "description": "Decompile BAML resources to XAML; defaults to true." }
+				"decompileXaml": { "type": "boolean", "description": "Decompile BAML resources to XAML; defaults to true." },
+				"language": { "type": "string", "enum": ["csharp", "vb"], "description": "Project language; defaults to csharp." }
 			  },
 			  "required": ["assembly", "directory"]
 			}

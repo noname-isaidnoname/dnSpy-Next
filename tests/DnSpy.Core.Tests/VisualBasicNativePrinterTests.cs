@@ -78,9 +78,9 @@ public sealed class VisualBasicNativePrinterTests
             var extensions = workspace.Decompiler.Decompile(assembly, assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoardExtensions")!.Token, DecompilerLanguage.VisualBasic).Text;
             Assert.Contains("Public Module TaskBoardExtensions", extensions);
             Assert.Contains("<Extension>", extensions);
-            Assert.Contains("From i In items", extensions);
-            Assert.Contains("Group i By i.Priority", extensions);
-            Assert.Contains("Order By g.Key Descending", extensions);
+            Assert.Contains("System.Linq.Enumerable.GroupBy(items, Function(i) i.Priority)", extensions);
+            Assert.Contains("System.Linq.Enumerable.OrderByDescending", extensions);
+            Assert.Contains("Function(g) g.Key", extensions);
 
             var priority = workspace.Decompiler.Decompile(assembly, assembly.FindTypeNode("DnSpy.SampleLibrary.Priority")!.Token, DecompilerLanguage.VisualBasic).Text;
             Assert.Contains("Public Enum Priority", priority);
@@ -380,7 +380,7 @@ public sealed class VisualBasicNativePrinterTests
     }
 
     [Fact]
-    public void NativeVb_UnsupportedConstruct_FallsBackPerMethodOnly()
+    public void NativeVb_UnsupportedConstruct_IsPrintedNativelyWithoutFallback()
     {
         var tree = new ICSharpCode.Decompiler.CSharp.Syntax.SyntaxTree();
         var type = new ICSharpCode.Decompiler.CSharp.Syntax.TypeDeclaration
@@ -404,7 +404,7 @@ public sealed class VisualBasicNativePrinterTests
         {
             Modifiers = ICSharpCode.Decompiler.CSharp.Syntax.Modifiers.Public,
             ReturnType = new ICSharpCode.Decompiler.CSharp.Syntax.PrimitiveType("int"),
-            Name = "Bad",
+            Name = "StackAllocProbe",
             Body = new ICSharpCode.Decompiler.CSharp.Syntax.BlockStatement(),
         };
         bad.Body.Statements.Add(new ICSharpCode.Decompiler.CSharp.Syntax.ExpressionStatement
@@ -412,6 +412,7 @@ public sealed class VisualBasicNativePrinterTests
             Expression = new ICSharpCode.Decompiler.CSharp.Syntax.StackAllocExpression
             {
                 Type = new ICSharpCode.Decompiler.CSharp.Syntax.PrimitiveType("int"),
+                CountExpression = new ICSharpCode.Decompiler.CSharp.Syntax.PrimitiveExpression(3),
             },
         });
         type.Members.Add(good);
@@ -423,11 +424,112 @@ public sealed class VisualBasicNativePrinterTests
             fallbackCalls.Add(((ICSharpCode.Decompiler.CSharp.Syntax.EntityDeclaration)member).Name);
             return "' FALLBACK " + ((ICSharpCode.Decompiler.CSharp.Syntax.EntityDeclaration)member).Name + "\n";
         });
-        Assert.Equal(new[] { "Bad" }, fallbackCalls);
+        Assert.Empty(fallbackCalls);
         Assert.Contains("Public Function Good() As Integer", result.Text);
         Assert.Contains("Return 1", result.Text);
-        Assert.Contains("' FALLBACK Bad", result.Text);
-        Assert.DoesNotContain("FALLBACK Good", result.Text);
+        Assert.Contains("New Integer(2) {}", result.Text);
+        Assert.DoesNotContain("FALLBACK", result.Text);
+        AssertParsesAsVb(result.Text, "native stackalloc");
+    }
+
+    [Fact]
+    public void NativeVb_ModernConstructs_PrintNativelyAndParse()
+    {
+        const string source = """
+            using System;
+            using System.Collections.Generic;
+            using System.IO;
+            using System.Threading.Tasks;
+
+            namespace ModernVb;
+
+            public class Shape
+            {
+                public int Value;
+
+                public static Shape operator +(Shape a, Shape b) => a;
+                public static implicit operator int(Shape a) => a.Value;
+                public static Shape operator ++(Shape a) => a;
+                public static bool operator true(Shape a) => true;
+                public static bool operator false(Shape a) => false;
+
+                public event EventHandler? Changed
+                {
+                    add { }
+                    remove { }
+                }
+
+                public event EventHandler? ChangedSimple;
+
+                public IEnumerable<int> LocalIterator()
+                {
+                    IEnumerable<int> Inner() { yield return 1; }
+                    return Inner();
+                }
+
+                public async Task AwaitUsingAsync(Stream stream)
+                {
+                    await using (var copy = stream)
+                    {
+                        await Task.Delay(1);
+                    }
+                }
+
+                public int ThrowExpressions(string? text)
+                {
+                    var value = text ?? throw new ArgumentNullException(nameof(text));
+                    return value.Length;
+                }
+
+                public string SwitchExpression(int value) => value switch
+                {
+                    1 => "one",
+                    > 5 => "large",
+                    _ => "other",
+                };
+
+                public string Pattern(object value) => value is Shape { Value: 1 } shape ? shape.ToString() : "no";
+
+                public void CollectionMemberInitializer()
+                {
+                    var dictionary = new Dictionary<string, List<int>>
+                    {
+                        { "a", new List<int> { 1 } }
+                    };
+                    Console.WriteLine(dictionary.Count);
+                }
+
+                public void Raise() => ChangedSimple?.Invoke(this, EventArgs.Empty);
+            }
+            """;
+        var (workspace, assembly, tempDir) = CompileAndLoad(source);
+        try
+        {
+            var node = assembly.FindTypeNode("ModernVb.Shape");
+            Assert.NotNull(node);
+            var result = workspace.Decompiler.Decompile(assembly, node!.Token, DecompilerLanguage.VisualBasic);
+            Assert.True(result.Success, result.Error);
+            AssertNoConverterArtifacts(result.Text, "modern constructs");
+            AssertParsesAsVb(result.Text, "modern constructs");
+            var text = result.Text;
+            Assert.Contains("Operator +", text);
+            Assert.Contains("Widening Operator CType", text);
+            Assert.Contains("op_Increment", text);
+            Assert.Contains("Custom Event Changed", text);
+            Assert.Contains("AddHandler(value As EventHandler)", text);
+            Assert.Contains("RemoveHandler(value As EventHandler)", text);
+            Assert.Contains("Iterator Function", text);
+            Assert.Contains("Try", text);
+            Assert.Contains("Finally", text);
+            Assert.Contains("Throw ", text);
+            Assert.Contains("DirectCast(value, Shape)", text);
+            Assert.Contains("RaiseEvent ChangedSimple", text);
+        }
+        finally
+        {
+            workspace.Dispose();
+            try { Directory.Delete(tempDir, recursive: true); } catch { }
+        }
     }
 
     private static (AssemblyWorkspace Workspace, LoadedAssembly Assembly, string TempDir) CompileAndLoad(string source)

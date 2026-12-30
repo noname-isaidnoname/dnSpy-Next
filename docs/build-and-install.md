@@ -39,7 +39,7 @@ everything else under `bin/`:
 Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net11.0/dnSpy.dll
 --automation automation/smoke.txt` (the apphost binary works as well once built). See
 `docs/AUTOMATION.md` for the full command reference. The CLI lives at
-`src/DnSpy.Cli/bin/Debug/net11.0/dnspy-cli` (`dnspy-cli mcp` starts the stdio MCP server).
+`src/DnSpy.Cli/bin/Debug/net11.0/dnspy-cli` (`dnspy-cli mcp` starts the stdio MCP server; decompile/export support C#/VB/IL, indent/thread options and legacy decompiler flags; see `src/DnSpy.Cli/README.md`).
 
 The classic extension compatibility contract shims under `src/LegacyCompat/` are project
 references of `DnSpy.App` and appear in `dnSpy.slnx`; they are copied next to the app as

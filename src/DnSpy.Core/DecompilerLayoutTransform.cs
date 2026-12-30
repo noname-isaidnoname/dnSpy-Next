@@ -25,13 +25,15 @@ internal sealed class DecompilerLayoutTransform : IAstTransform
     private readonly bool _useSourceCodeOrder;
     private readonly int[] _decompilationOrder;
 
-    public DecompilerLayoutTransform(DecompilerPreferences preferences)
+    public DecompilerLayoutTransform(DecompilerPreferences preferences, bool visualBasic = false)
     {
         ArgumentNullException.ThrowIfNull(preferences);
         _allowFieldInitializers = preferences.AllowFieldInitializers;
         _removeEmptyDefaultConstructors = preferences.RemoveEmptyDefaultConstructors;
-        _typeAddInternalModifier = preferences.TypeAddInternalModifier;
-        _memberAddPrivateModifier = preferences.MemberAddPrivateModifier;
+        // dnSpy's Visual Basic decompiler forces these two modifiers regardless of the shared
+        // C#/VB accessibility options.
+        _typeAddInternalModifier = visualBasic || preferences.TypeAddInternalModifier;
+        _memberAddPrivateModifier = visualBasic || preferences.MemberAddPrivateModifier;
         _sortMembers = preferences.SortMembers;
         _sortSystemUsingStatementsFirst = preferences.SortSystemUsingStatementsFirst;
         _forceShowAllMembers = preferences.ForceShowAllMembers;

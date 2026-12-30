@@ -36,6 +36,9 @@
     <Project Path="tests/DnSpy.App.TearHost/DnSpy.App.TearHost.csproj">
       <Build Solution="*|*" Project="false" />
     </Project>
+    <Project Path="tests/DnSpy.Cli.TearHost/DnSpy.Cli.TearHost.csproj">
+      <Build Solution="*|*" Project="false" />
+    </Project>
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/DnSpy.SampleConsole/DnSpy.SampleConsole.csproj">

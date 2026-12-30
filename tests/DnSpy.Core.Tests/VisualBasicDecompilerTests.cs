@@ -140,6 +140,35 @@ public sealed class VisualBasicDecompilerTests
     }
 
     [Fact]
+    public void VisualBasic_Options_HexadecimalAndIndentationApply()
+    {
+        var (workspace, assembly) = LoadSample();
+        try
+        {
+            var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+            workspace.Decompiler.Preferences.ShowTokenAndRvaComments = false;
+            var defaults = workspace.Decompiler.Decompile(assembly, typeNode.Token, DecompilerLanguage.VisualBasic);
+            Assert.True(defaults.Success, defaults.Error);
+            Assert.Contains("\tPublic NotInheritable Class TaskBoard", defaults.Text);
+            Assert.Contains("\t\tPublic Sub New", defaults.Text);
+            Assert.DoesNotContain("&H64", defaults.Text);
+
+            workspace.Decompiler.Preferences.HexadecimalNumbers = true;
+            workspace.Decompiler.Preferences.IndentationString = "  ";
+            var changed = workspace.Decompiler.Decompile(assembly, typeNode.Token, DecompilerLanguage.VisualBasic);
+            Assert.True(changed.Success, changed.Error);
+            Assert.Contains("\n  Public NotInheritable Class TaskBoard", changed.Text);
+            Assert.Contains("\n    Public Sub New", changed.Text);
+            Assert.DoesNotContain("\tPublic Sub New", changed.Text);
+            Assert.Contains("&H64", changed.Text);
+        }
+        finally
+        {
+            workspace.Dispose();
+        }
+    }
+
+    [Fact]
     public void VisualBasic_TokenCommentsCanBeDisabled()
     {
         var (workspace, assembly) = LoadSample();

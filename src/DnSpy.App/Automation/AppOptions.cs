@@ -82,9 +82,21 @@ public sealed class AppOptions
                         canParseCommands = false;
                         break;
                     case "--automation":
-                        o.AutomationScript = NextValue(arg);
+                    case "--automate":
+                        if (arg == "--automate")
+                        {
+                            var script = i + 1 < args.Length && !args[i + 1].StartsWith("-", StringComparison.Ordinal)
+                                ? args[++i]
+                                : Path.Combine(AppContext.BaseDirectory, "automate.txt");
+                            o.AutomationScript = script;
+                        }
+                        else
+                        {
+                            o.AutomationScript = NextValue(arg);
+                        }
                         break;
                     case "--automation-noexit":
+                    case "--automate-noexit":
                         o.AutomationNoExit = true;
                         break;
                     case "--profile":
@@ -218,6 +230,18 @@ public sealed class AppOptions
                         o.ShowVersion = true;
                         break;
                     default:
+                        if (arg.StartsWith("--automate:", StringComparison.Ordinal))
+                        {
+                            var value = arg["--automate:".Length..];
+                            o.AutomationScript = string.IsNullOrEmpty(value) ? Path.Combine(AppContext.BaseDirectory, "automate.txt") : value;
+                            break;
+                        }
+                        if (arg.StartsWith("--automation:", StringComparison.Ordinal))
+                        {
+                            var value = arg["--automation:".Length..];
+                            o.AutomationScript = string.IsNullOrEmpty(value) ? Path.Combine(AppContext.BaseDirectory, "automate.txt") : value;
+                            break;
+                        }
                         if (arg.StartsWith("--", StringComparison.Ordinal))
                         {
                             var sep = arg.IndexOf('=');
@@ -355,7 +379,9 @@ public sealed class AppOptions
           --width <px> --height <px>      Window size
           --profile <directory>           Use an isolated settings/recent-files profile
           --automation <script.txt>       Run a UI automation script (see docs/AUTOMATION.md)
+          --automate <script.txt>         Baseline alias for --automation (also --automate:<script>)
           --automation-noexit             Keep the window open after the automation script
+          --automate-noexit               Baseline alias for --automation-noexit
           --                              Treat remaining arguments as file names
           --version                       Print version and exit
           --help                          Show this help
