@@ -4987,54 +4987,853 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
   </data>
 
 <data name="Recreated_2000">
-    <value>Show module-load messages</value>
+    <value>Hiển thị thông báo tải mô-đun</value>
   </data>
 <data name="Recreated_2001">
-    <value>Show module-unload messages</value>
+    <value>Hiển thị thông báo gỡ mô-đun</value>
   </data>
 <data name="Recreated_2002">
-    <value>Show step-filtering messages</value>
+    <value>Hiển thị thông báo lọc bước</value>
   </data>
 <data name="Recreated_2003">
-    <value>Show Managed Debugging Assistant (MDA) messages</value>
+    <value>Hiển thị thông báo của Trợ lý Gỡ lỗi được Quản lý (MDA)</value>
   </data>
 <data name="Recreated_2004">
-    <value>Show process exit messages</value>
+    <value>Hiển thị thông báo thoát tiến trình</value>
   </data>
 <data name="Recreated_2005">
-    <value>Show thread exit messages</value>
+    <value>Hiển thị thông báo thoát luồng</value>
   </data>
 <data name="Recreated_2006">
-    <value>Show instruction pointer offset</value>
+    <value>Hiển thị độ lệch con trỏ lệnh</value>
   </data>
 <data name="Recreated_2007">
-    <value>Debug engine</value>
+    <value>Công cụ gỡ lỗi</value>
   </data>
 <data name="Recreated_2008">
-    <value>Language</value>
+    <value>Ngôn ngữ</value>
   </data>
 <data name="Recreated_2009">
-    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+    <value>Sử dụng đánh giá biểu thức C# hoặc Visual Basic cho công cụ gỡ lỗi đã chọn.</value>
   </data>
 <data name="Recreated_2010">
-    <value>Continue All</value>
+    <value>Tiếp tục tất cả</value>
   </data>
 <data name="Recreated_2011">
-    <value>Break All Processes</value>
+    <value>Ngắt tất cả tiến trình</value>
   </data>
 <data name="Recreated_2012">
-    <value>Detach All</value>
+    <value>Tách tất cả</value>
   </data>
 <data name="Recreated_2013">
-    <value>Terminate All</value>
+    <value>Chấm dứt tất cả</value>
   </data>
 <data name="Recreated_2014">
-    <value>Step Into Current Process</value>
+    <value>Bước vào tiến trình hiện tại</value>
   </data>
 <data name="Recreated_2015">
-    <value>Step Over Current Process</value>
+    <value>Bước qua tiến trình hiện tại</value>
   </data>
 <data name="Recreated_2016">
-    <value>Step Out Current Process</value>
+    <value>Bước ra tiến trình hiện tại</value>
+  </data>
+<data name="Recreated_5000">
+    <value>Tìm kiếm kiểu, thành viên, chuỗi, tài nguyên…</value>
+  </data>
+<data name="Recreated_5001">
+    <value>Tìm kiếm</value>
+  </data>
+<data name="Recreated_5002">
+    <value>Nội dung cần tìm</value>
+  </data>
+<data name="Recreated_5003">
+    <value>Thành viên</value>
+  </data>
+<data name="Recreated_5004">
+    <value>Chuỗi</value>
+  </data>
+<data name="Recreated_5005">
+    <value>Kiểu generic</value>
+  </data>
+<data name="Recreated_5006">
+    <value>Kiểu không generic</value>
+  </data>
+<data name="Recreated_5007">
+    <value>Hằng</value>
+  </data>
+<data name="Recreated_5008">
+    <value>Tham số hoặc biến cục bộ</value>
+  </data>
+<data name="Recreated_5009">
+    <value>Nơi tìm kiếm</value>
+  </data>
+<data name="Recreated_5010">
+    <value>Tất cả tệp</value>
+  </data>
+<data name="Recreated_5011">
+    <value>Tệp đã chọn</value>
+  </data>
+<data name="Recreated_5012">
+    <value>Các tệp trong cùng thư mục</value>
+  </data>
+<data name="Recreated_5013">
+    <value>Kiểu đã chọn</value>
+  </data>
+<data name="Recreated_5014">
+    <value>Khớp toàn bộ từ</value>
+  </data>
+<data name="Recreated_5015">
+    <value>Phân biệt chữ hoa chữ thường</value>
+  </data>
+<data name="Recreated_5016">
+    <value>Tìm kiếm phân biệt chữ hoa chữ thường</value>
+  </data>
+<data name="Recreated_5017">
+    <value>Khớp bất kỳ cụm từ nào</value>
+  </data>
+<data name="Recreated_5018">
+    <value>Khớp các mục chứa bất kỳ cụm từ nào phân tách bằng khoảng trắng (nếu không, tất cả cụm từ phải khớp)</value>
+  </data>
+<data name="Recreated_5019">
+    <value>Dịch ngược tài nguyên</value>
+  </data>
+<data name="Recreated_5020">
+    <value>Tìm kiếm trong văn bản/dữ liệu tài nguyên cũng như tên tài nguyên</value>
+  </data>
+<data name="Recreated_5021">
+    <value>Tìm kiếm trong assembly khung</value>
+  </data>
+<data name="Recreated_5022">
+    <value>Bao gồm các assembly khung đã tải trong không gian làm việc</value>
+  </data>
+<data name="Recreated_5023">
+    <value>Bao gồm kiểu và thành viên do trình biên dịch tạo</value>
+  </data>
+<data name="Recreated_5024">
+    <value>Biểu thức chính quy</value>
+  </data>
+<data name="Recreated_5025">
+    <value>Diễn giải truy vấn là biểu thức chính quy (cũng hỗ trợ cú pháp /regex/)</value>
+  </data>
+<data name="Recreated_5026">
+    <value>Tìm kiếm trực tiếp (500 ms)</value>
+  </data>
+<data name="Recreated_5027">
+    <value>Tự động tìm kiếm 500 ms sau khi nhập hoặc thay đổi tùy chọn</value>
+  </data>
+<data name="Recreated_5028">
+    <value>Tô sáng cú pháp kết quả</value>
+  </data>
+<data name="Recreated_5029">
+    <value>Tô màu tiêu đề kết quả theo loại ký hiệu</value>
+  </data>
+<data name="Recreated_5030">
+    <value>Thử tên kiểu như TaskBoard, thành viên như StreamAsync, tên tài nguyên hoặc hằng chuỗi.</value>
+  </data>
+<data name="Recreated_5031">
+    <value>Hiển thị đầu ra từ:</value>
+  </data>
+<data name="Recreated_5032">
+    <value>Chọn nguồn đầu ra</value>
+  </data>
+<data name="Recreated_5033">
+    <value>Xóa tất cả (Ctrl+L)</value>
+  </data>
+<data name="Recreated_5034">
+    <value>Lưu (Ctrl+S)</value>
+  </data>
+<data name="Recreated_5035">
+    <value>Lọc đầu ra…</value>
+  </data>
+<data name="Recreated_5036">
+    <value>Dấu thời gian</value>
+  </data>
+<data name="Recreated_5037">
+    <value>Thu phóng đầu ra (%)</value>
+  </data>
+<data name="Recreated_5038">
+    <value>Token</value>
+  </data>
+<data name="Recreated_5039">
+    <value>Hiển thị mã thông báo siêu dữ liệu (@XXXXXXXX) trên kết quả phân tích</value>
+  </data>
+<data name="Recreated_5040">
+    <value>Tô sáng</value>
+  </data>
+<data name="Recreated_5041">
+    <value>Tô sáng cú pháp nhãn kết quả</value>
+  </data>
+<data name="Recreated_5042">
+    <value>Sao chép (các) kết quả đã chọn dưới dạng văn bản thụt lề bằng tab</value>
+  </data>
+<data name="Recreated_5043">
+    <value>Xóa</value>
+  </data>
+<data name="Recreated_5044">
+    <value>Xóa mục tiêu phân tích đã chọn (Del)</value>
+  </data>
+<data name="Recreated_5045">
+    <value>Xóa tất cả mục tiêu đã phân tích</value>
+  </data>
+<data name="Recreated_5046">
+    <value>Mở rộng/thu gọn mục tiêu phân tích này</value>
+  </data>
+<data name="Recreated_5047">
+    <value>Xóa mục tiêu phân tích (Del)</value>
+  </data>
+<data name="Recreated_5048">
+    <value>Mở rộng tham chiếu</value>
+  </data>
+<data name="Recreated_5049">
+    <value>Mở ›</value>
+  </data>
+<data name="Recreated_5050">
+    <value>Đang tải…</value>
+  </data>
+<data name="Recreated_5051">
+    <value>Khớp bất kỳ</value>
+  </data>
+<data name="Recreated_5052">
+    <value>Dịch ngược tài nguyên</value>
+  </data>
+<data name="Recreated_5053">
+    <value>Tìm kiếm assembly khung</value>
+  </data>
+<data name="Recreated_5054">
+    <value>Tìm kiếm thành viên do trình biên dịch tạo</value>
+  </data>
+<data name="Recreated_5055">
+    <value>Đi tới tham chiếu trong mã</value>
+  </data>
+<data name="Recreated_5056">
+    <value>Đi tới tham chiếu trong mã (Tab mới)</value>
+  </data>
+<data name="Recreated_5057">
+    <value>Hiển thị mã thông báo siêu dữ liệu</value>
+  </data>
+<data name="Recreated_5058">
+    <value>Nhấp một lần để mở rộng</value>
+  </data>
+<data name="Recreated_5059">
+    <value>Tìm kiếm hằng chuỗi, hằng số hoặc đối số thuộc tính…</value>
+  </data>
+<data name="Recreated_5060">
+    <value>Quét lại không gian làm việc (F5)</value>
+  </data>
+<data name="Recreated_5061">
+    <value>Chạy lại quét tham chiếu chuỗi</value>
+  </data>
+<data name="Recreated_5062">
+    <value>Loại</value>
+  </data>
+<data name="Recreated_5063">
+    <value>Nơi tham chiếu</value>
+  </data>
+<data name="Recreated_5064">
+    <value>Mở tham chiếu</value>
+  </data>
+<data name="Recreated_5065">
+    <value>Khớp chuỗi đã định dạng</value>
+  </data>
+<data name="Recreated_5066">
+    <value>Do trình biên dịch tạo</value>
+  </data>
+<data name="Recreated_5067">
+    <value>Bộ lọc:</value>
+  </data>
+<data name="Recreated_5068">
+    <value>Lọc kết quả hiện tại…</value>
+  </data>
+<data name="Recreated_5069">
+    <value>Sao chép dạng định dạng</value>
+  </data>
+<data name="Recreated_5070">
+    <value>Sao chép dạng thô</value>
+  </data>
+<data name="Recreated_5071">
+    <value>Đi tới tham chiếu trong mã (Nhấp đúp)</value>
+  </data>
+<data name="Recreated_5072">
+    <value>Đi tới tham chiếu trong mã (Tab mới)</value>
+  </data>
+<data name="Recreated_5073">
+    <value>Không tìm thấy thành viên chứa tham chiếu chuỗi này.</value>
+  </data>
+<data name="Recreated_5074">
+    <value>Tìm tham chiếu chuỗi trong mô-đun</value>
+  </data>
+<data name="Recreated_5075">
+    <value>Sao chép tất cả</value>
+  </data>
+<data name="Recreated_5076">
+    <value>Hiển thị không gian ảo</value>
+  </data>
+<data name="Recreated_5077">
+    <value>Đi tới</value>
+  </data>
+<data name="Recreated_5078">
+    <value>Nhãn (phân tách bằng dấu phẩy):</value>
+  </data>
+<data name="Recreated_5079">
+    <value>nhãn1, nhãn2</value>
+  </data>
+<data name="Recreated_5080">
+    <value>Trợ giúp tìm kiếm dấu trang</value>
+  </data>
+<data name="Recreated_5081">
+    <value>Xóa (các) dấu trang đã chọn</value>
+  </data>
+<data name="Recreated_5082">
+    <value>Xuất mục đã chọn…</value>
+  </data>
+<data name="Recreated_5083">
+    <value>Hiển thị tên mô-đun</value>
+  </data>
+<data name="Recreated_5084">
+    <value>Hiển thị tên tham số</value>
+  </data>
+<data name="Recreated_5085">
+    <value>Cắt</value>
+  </data>
+<data name="Recreated_5086">
+    <value>Sao chép mã</value>
+  </data>
+<data name="Recreated_5087">
+    <value>Đang kiểm tra cập nhật…</value>
+  </data>
+<data name="Recreated_5088">
+    <value>Có bản cập nhật</value>
+  </data>
+<data name="Recreated_5089">
+    <value>Đã sao chép thông tin phiên bản và tiện ích mở rộng.</value>
+  </data>
+<data name="Recreated_5090">
+    <value>dnSpy Next là bản dựng lại đa nền tảng độc lập lấy cảm hứng từ dnSpy / dnSpyEx (GPLv3).</value>
+  </data>
+<data name="Recreated_5091">
+    <value>Danh sách mới</value>
+  </data>
+<data name="Recreated_5092">
+    <value>Danh sách assembly mới</value>
+  </data>
+<data name="Recreated_5093">
+    <value>Tên danh sách:</value>
+  </data>
+<data name="Recreated_5094">
+    <value>Thêm tệp vào danh sách</value>
+  </data>
+<data name="Recreated_5095">
+    <value>Biến cục bộ &amp; Tham số</value>
+  </data>
+<data name="Recreated_5096">
+    <value>Hằng số</value>
+  </data>
+<data name="Recreated_5097">
+    <value>Phương thức mở rộng</value>
+  </data>
+<data name="Recreated_5098">
+    <value>Giao diện</value>
+  </data>
+<data name="Recreated_5099">
+    <value>Lớp</value>
+  </data>
+<data name="Recreated_5100">
+    <value>Mô-đun</value>
+  </data>
+<data name="Recreated_5101">
+    <value>Cấu trúc</value>
+  </data>
+<data name="Recreated_5102">
+    <value>Kiểu liệt kê</value>
+  </data>
+<data name="Recreated_5103">
+    <value>Ủy quyền</value>
+  </data>
+<data name="Recreated_5104">
+    <value>Không gian tên</value>
+  </data>
+<data name="Recreated_5105">
+    <value>Từ khóa</value>
+  </data>
+<data name="Recreated_5106">
+    <value>Đoạn mã mẫu</value>
+  </data>
+<data name="Recreated_5107">
+    <value>Xóa</value>
+  </data>
+<data name="Recreated_5108">
+    <value>Chỉnh sửa cài đặt</value>
+  </data>
+<data name="Recreated_5109">
+    <value>Điểm theo dõi</value>
+  </data>
+<data name="Recreated_5110">
+    <value>Ctrl+Nhấp để mở</value>
+  </data>
+<data name="Recreated_5111">
+    <value>Chọn từ hiện tại</value>
+  </data>
+<data name="Recreated_5112">
+    <value>Cắt dòng</value>
+  </data>
+<data name="Recreated_5113">
+    <value>Xóa dòng</value>
+  </data>
+<data name="Recreated_5114">
+    <value>Mở dòng phía trên</value>
+  </data>
+<data name="Recreated_5115">
+    <value>Mở dòng phía dưới</value>
+  </data>
+<data name="Recreated_5116">
+    <value>Đảo vị trí ký tự</value>
+  </data>
+<data name="Recreated_5117">
+    <value>Đảo vị trí từ</value>
+  </data>
+<data name="Recreated_5118">
+    <value>Đảo vị trí dòng</value>
+  </data>
+<data name="Recreated_5119">
+    <value>Xóa từ bên trái</value>
+  </data>
+<data name="Recreated_5120">
+    <value>Xóa từ bên phải</value>
+  </data>
+<data name="Recreated_5121">
+    <value>Di chuyển dòng lên</value>
+  </data>
+<data name="Recreated_5122">
+    <value>Di chuyển dòng xuống</value>
+  </data>
+<data name="Recreated_5123">
+    <value>Thụt lề vùng chọn</value>
+  </data>
+<data name="Recreated_5124">
+    <value>Bỏ thụt lề vùng chọn</value>
+  </data>
+<data name="Recreated_5125">
+    <value>Chữ hoa</value>
+  </data>
+<data name="Recreated_5126">
+    <value>Chữ thường</value>
+  </data>
+<data name="Recreated_5127">
+    <value>Chữ hoa đầu từ</value>
+  </data>
+<data name="Recreated_5128">
+    <value>Đảo chữ hoa/thường</value>
+  </data>
+<data name="Recreated_5129">
+    <value>Chuyển tab thành dấu cách</value>
+  </data>
+<data name="Recreated_5130">
+    <value>Chuyển dấu cách thành tab</value>
+  </data>
+<data name="Recreated_5131">
+    <value>Tìm kiếm tăng dần lùi</value>
+  </data>
+<data name="Recreated_5132">
+    <value>Biên dịch</value>
+  </data>
+<data name="Recreated_5133">
+    <value>Nhấp đúp để tới dấu trang; nhấp chuột phải để thực hiện hành động dấu trang</value>
+  </data>
+<data name="Recreated_5134">
+    <value>Nhấp để bật/tắt; nhấp đúp để chỉnh sửa cài đặt; Ctrl+F9 bật/tắt trạng thái</value>
+  </data>
+<data name="Recreated_5135">
+    <value>Cần có đường dẫn tệp.</value>
+  </data>
+<data name="Recreated_5136">
+    <value>Không tìm thấy tệp tài liệu hex.</value>
+  </data>
+<data name="Recreated_5137">
+    <value>Tài liệu quá lớn để tạo thành mảng byte.</value>
+  </data>
+<data name="Recreated_5138">
+    <value>Tài liệu hex ở chế độ chỉ đọc.</value>
+  </data>
+<data name="Recreated_5139">
+    <value>Dữ liệu quá lớn đối với khối siêu dữ liệu.</value>
+  </data>
+<data name="Recreated_5140">
+    <value>Byte</value>
+  </data>
+<data name="Recreated_5141">
+    <value>Chọn các byte cần hiển thị.</value>
+  </data>
+<data name="Recreated_5142">
+    <value>Không có tệp lồng nhau tại con trỏ.</value>
+  </data>
+<data name="Recreated_5143">
+    <value>Không có tham chiếu giá trị trường tại con trỏ.</value>
+  </data>
+<data name="Recreated_5144">
+    <value>Không có mã hoặc cấu trúc tại con trỏ.</value>
+  </data>
+<data name="Recreated_5145" xml:space="preserve">
+    <value>Độ lệch: </value>
+  </data>
+<data name="Recreated_5146" xml:space="preserve">
+    <value>RVA: </value>
+  </data>
+<data name="Recreated_5147" xml:space="preserve">
+    <value>Độ lệch tệp: </value>
+  </data>
+<data name="Recreated_5148" xml:space="preserve">
+    <value>Byte: </value>
+  </data>
+<data name="Recreated_5149" xml:space="preserve">
+    <value>ASCII: </value>
+  </data>
+<data name="Recreated_5150" xml:space="preserve">
+    <value>UTF-8: </value>
+  </data>
+<data name="Recreated_5151" xml:space="preserve">
+    <value>Giá trị: </value>
+  </data>
+<data name="Recreated_5152">
+    <value>Đã làm mới từ tệp</value>
+  </data>
+<data name="Recreated_5153">
+    <value>Đã làm mới</value>
+  </data>
+<data name="Recreated_5154">
+    <value>Đang chờ</value>
+  </data>
+<data name="Recreated_5155">
+    <value>Đã xác minh</value>
+  </data>
+<data name="Recreated_5156">
+    <value>Chưa xác minh</value>
+  </data>
+<data name="Recreated_5157">
+    <value>không có ánh xạ nguồn PDB</value>
+  </data>
+<data name="Recreated_5158">
+    <value>Không thể mở bản tháo rời (IL) cho tài liệu hiện tại.</value>
+  </data>
+<data name="Recreated_5159">
+    <value>Chạy tới con trỏ yêu cầu trình gỡ lỗi phải đang tạm dừng.</value>
+  </data>
+<data name="Recreated_5160">
+    <value>Trình gỡ lỗi không ở trạng thái tạm dừng.</value>
+  </data>
+<data name="Recreated_5161">
+    <value>Khung ngăn xếp hiện tại không có vị trí nguồn.</value>
+  </data>
+<data name="Recreated_5162">
+    <value>Khung đã chọn không có vị trí nguồn cho Chạy tới con trỏ.</value>
+  </data>
+<data name="Recreated_5163">
+    <value>Không có cửa sổ trình gỡ lỗi đang hoạt động.</value>
+  </data>
+<data name="Recreated_5164">
+    <value>Cần có vị trí nguồn đang dừng để Đặt câu lệnh tiếp theo.</value>
+  </data>
+<data name="Recreated_5165">
+    <value>Đã mở bản tháo rời IL được quản lý (có nhãn IL (managed)) cho khung hiện tại.</value>
+  </data>
+<data name="Recreated_5166">
+    <value>Đã mở bản tháo rời gốc cho khung hiện tại.</value>
+  </data>
+<data name="Recreated_5167">
+    <value>Tất cả assembly đã tải</value>
+  </data>
+<data name="Recreated_5168">
+    <value>Đang quét các assembly đã tải…</value>
+  </data>
+<data name="Recreated_5169">
+    <value>Đã sao chép hằng chuỗi đã định dạng.</value>
+  </data>
+<data name="Recreated_5170">
+    <value>Đã sao chép hằng chuỗi thô.</value>
+  </data>
+<data name="Recreated_5171">
+    <value>Tìm kiếm các assembly đã tải theo kiểu, thành viên hoặc hằng chuỗi.</value>
+  </data>
+<data name="Recreated_5172">
+    <value>Chưa phân tích gì</value>
+  </data>
+<data name="Recreated_5173">
+    <value>Chọn một kiểu hoặc thành viên trong Assembly Explorer, sau đó chọn Phân tích (hoặc nhấn Ctrl+Shift+R).</value>
+  </data>
+<data name="Recreated_5174">
+    <value>Đang phân tích siêu dữ liệu IL và đồ thị gọi…</value>
+  </data>
+<data name="Recreated_5175">
+    <value>Hằng chuỗi</value>
+  </data>
+<data name="Recreated_5176">
+    <value>Tham chiếu assembly</value>
+  </data>
+<data name="Recreated_5177">
+    <value>Tham chiếu mô-đun</value>
+  </data>
+<data name="Recreated_5178">
+    <value>Kết quả</value>
+  </data>
+<data name="Recreated_5179">
+    <value>Tham số</value>
+  </data>
+<data name="Recreated_5180">
+    <value>Biến cục bộ</value>
+  </data>
+<data name="Recreated_5181">
+    <value>Assembly</value>
+  </data>
+<data name="Recreated_5182">
+    <value>Hằng</value>
+  </data>
+<data name="Recreated_5183">
+    <value>mục</value>
+  </data>
+<data name="Recreated_5184">
+    <value>Kiểu cơ sở</value>
+  </data>
+<data name="Recreated_5185">
+    <value>(tài liệu)</value>
+  </data>
+<data name="Recreated_5186">
+    <value>1 mục</value>
+  </data>
+<data name="Recreated_5187">
+    <value>{0:N0} mục</value>
+  </data>
+<data name="Recreated_5188">
+    <value>1 dấu trang</value>
+  </data>
+<data name="Recreated_5189">
+    <value>{0:N0} dấu trang</value>
+  </data>
+<data name="Recreated_5190">
+    <value>Dấu trang — {0}:{1}</value>
+  </data>
+<data name="Recreated_5191">
+    <value>Mô-đun: {0}</value>
+  </data>
+<data name="Recreated_5192">
+    <value>Nhãn: {0}</value>
+  </data>
+<data name="Recreated_5193" xml:space="preserve">
+    <value>Bộ lọc cột (thêm tiền tố cột và dấu cách trước cụm từ; thêm ! để đảo ngược):
+-n &lt;text&gt;  Tên
+-l &lt;text&gt;  Nhãn
+-o &lt;text&gt;  Vị trí
+-m &lt;text&gt;  Mô-đun
+
+Cũng chấp nhận: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;. Cụm từ không có cột sẽ khớp mọi cột. Tất cả cụm từ được kết hợp bằng AND.</value>
+  </data>
+<data name="Recreated_5194">
+    <value>{0} trên {1} dấu trang</value>
+  </data>
+<data name="Recreated_5195">
+    <value>{0} assembly</value>
+  </data>
+<data name="Recreated_5196">
+    <value>Đang tìm kiếm "{0}"…</value>
+  </data>
+<data name="Recreated_5197">
+    <value>Lỗi tìm kiếm: {0}</value>
+  </data>
+<data name="Recreated_5198">
+    <value>Tìm kiếm thất bại: {0}</value>
+  </data>
+<data name="Recreated_5199">
+    <value>Biểu thức chính quy không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_5200">
+    <value>Quá nhiều kết quả: đã đạt giới hạn kết quả tại {0:N0} kết quả khớp (đang hiển thị {1:N0}). Hãy thu hẹp tìm kiếm.</value>
+  </data>
+<data name="Recreated_5201">
+    <value>Không có kết quả khớp cho "{0}"</value>
+  </data>
+<data name="Recreated_5202">
+    <value>1 kết quả khớp cho "{0}"</value>
+  </data>
+<data name="Recreated_5203">
+    <value>{0:N0} kết quả khớp cho "{1}"</value>
+  </data>
+<data name="Recreated_5204">
+    <value>{0} — {1} nhóm, {2} mục</value>
+  </data>
+<data name="Recreated_5205">
+    <value>Tìm tham chiếu chuỗi trong mô-đun — {0}</value>
+  </data>
+<data name="Recreated_5206">
+    <value>.NET {0} · {1}</value>
+  </data>
+<data name="Recreated_5207">
+    <value>Hồ sơ: {0}</value>
+  </data>
+<data name="Recreated_5208">
+    <value>Kiểm tra cập nhật thất bại: {0}</value>
+  </data>
+<data name="Recreated_5209">
+    <value>Đang chạy phiên bản mới nhất (v{0}).</value>
+  </data>
+<data name="Recreated_5210">
+    <value>Đã có phiên bản mới v{0}.</value>
+  </data>
+<data name="Recreated_5211" xml:space="preserve">
+    <value>Đã có phiên bản mới hơn v{0}.
+{1}</value>
+  </data>
+<data name="Recreated_5212">
+    <value>{0} tệp trong danh sách '{1}' không còn tồn tại.</value>
+  </data>
+<data name="Recreated_5213">
+    <value>Đang hiển thị {0} tệp: {1}</value>
+  </data>
+<data name="Recreated_5214">
+    <value>Đang hiển thị {0} tệp: {1} · thiếu {2}</value>
+  </data>
+<data name="Recreated_5215">
+    <value>{0} trong {1}</value>
+  </data>
+<data name="Recreated_5216">
+    <value>Mã thông báo: 0x{0:X8}</value>
+  </data>
+<data name="Recreated_5217">
+    <value>Dòng {0}</value>
+  </data>
+<data name="Recreated_5218">
+    <value>Dòng {0}: {1}</value>
+  </data>
+<data name="Recreated_5219">
+    <value>Điều kiện (khi thay đổi): {0}</value>
+  </data>
+<data name="Recreated_5220">
+    <value>Điều kiện: {0}</value>
+  </data>
+<data name="Recreated_5221">
+    <value>Số lần trúng: {0}</value>
+  </data>
+<data name="Recreated_5222">
+    <value>Bộ lọc: {0}</value>
+  </data>
+<data name="Recreated_5223">
+    <value>Nhật ký: {0}</value>
+  </data>
+<data name="Recreated_5224">
+    <value>Nhật ký (ngắt): {0}</value>
+  </data>
+<data name="Recreated_5225">
+    <value>Không thể đặt điểm dừng tại {0}:{1} — {2}</value>
+  </data>
+<data name="Recreated_5226">
+    <value>Không có ánh xạ nguồn PDB cho {0}; đã thêm {1} hàm điểm vào phương thức {2} qua DAP setFunctionBreakpoints (Type::Method).</value>
+  </data>
+<data name="Recreated_5227">
+    <value>Không tìm thấy phương thức có ánh xạ nguồn hoặc điểm dừng hàm cho {0} (thiếu PDB hoặc phương thức không có điểm tuần tự).</value>
+  </data>
+<data name="Recreated_5228">
+    <value>({0} đường dẫn nguồn PDB không có trên đĩa; đã gửi dưới dạng điểm dừng đường dẫn PDB và netcoredbg vẫn có thể liên kết qua PDB)</value>
+  </data>
+<data name="Recreated_5229">
+    <value>Đã thêm {0} {1} cho {2}.{3}</value>
+  </data>
+<data name="Recreated_5230">
+    <value>Điểm dừng lớp cho {0} đã tồn tại.</value>
+  </data>
+<data name="Recreated_5231">
+    <value>Ngắt khi {0} được ném.</value>
+  </data>
+<data name="Recreated_5232">
+    <value>Không có tài liệu đang mở nào ánh xạ {0}:{1}.</value>
+  </data>
+<data name="Recreated_5233">
+    <value>Không thể đặt điểm dừng tạm tại {0}:{1}.</value>
+  </data>
+<data name="Recreated_5234">
+    <value>Đang chạy tới con trỏ ({0}:{1})…</value>
+  </data>
+<data name="Recreated_5235">
+    <value>Không tìm thấy tệp nguồn: {0}</value>
+  </data>
+<data name="Recreated_5236">
+    <value>Không thể mở tệp nguồn: {0}</value>
+  </data>
+<data name="Recreated_5237">
+    <value>Bản tháo rời (dự phòng IL) không khả dụng: mô-đun '{0}' chưa được tải trong không gian làm việc.</value>
+  </data>
+<data name="Recreated_5238">
+    <value>Đã mở bản tháo rời IL (dự phòng cho bản tháo rời gốc; bộ điều hợp không có DAP disassemble) cho {0}.</value>
+  </data>
+<data name="Recreated_5239">
+    <value>Đã mở {0} cho tham chiếu chuỗi {1}</value>
+  </data>
+<data name="Recreated_5240">
+    <value>Không có tham chiếu nào khớp với "{0}"</value>
+  </data>
+<data name="Recreated_5241">
+    <value>{0:N0} tham chiếu trong {1:0} ms</value>
+  </data>
+<data name="Recreated_5242">
+    <value>{0:N0} tham chiếu trong {1:0} ms (đã cắt bớt)</value>
+  </data>
+<data name="Recreated_5243">
+    <value>Đang hiển thị các byte 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5244">
+    <value>Đang hiển thị tất cả {0:N0} byte</value>
+  </data>
+<data name="Recreated_5245">
+    <value>Tệp đã chọn ({0:N0} byte)</value>
+  </data>
+<data name="Recreated_5246">
+    <value>Tệp lồng nhau đã chọn 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5247">
+    <value>Trường đã chọn 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5248">
+    <value>Đã chọn {0}</value>
+  </data>
+<data name="Recreated_5249">
+    <value>Đã theo dõi tham chiếu tới 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5250">
+    <value>Đã theo dõi tham chiếu tới 0x{0:X}</value>
+  </data>
+<data name="Recreated_5251">
+    <value>Đã điều hướng tới 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5252">
+    <value>Đã điều hướng tới mã thông báo siêu dữ liệu 0x{0:X8} ({1})</value>
+  </data>
+<data name="Recreated_5253">
+    <value>Đã xóa {0} byte tại 0x{1:X}</value>
+  </data>
+<data name="Recreated_5254">
+    <value>Đã dán ({0})</value>
+  </data>
+<data name="Recreated_5255">
+    <value>Dán ({0}) thất bại</value>
+  </data>
+<data name="Recreated_5257">
+    <value>Đã bật vị trí tương đối</value>
+  </data>
+<data name="Recreated_5258">
+    <value>Đã tắt vị trí tương đối</value>
+  </data>
+<data name="Recreated_5259">
+    <value>(các) điểm theo dõi</value>
+  </data>
+<data name="Recreated_5260">
+    <value>(các) điểm dừng</value>
+  </data>
+<data name="Recreated_5261">
+    <value>(các) điểm theo dõi lớp</value>
+  </data>
+<data name="Recreated_5262">
+    <value>(các) điểm dừng lớp</value>
+  </data>
+<data name="Recreated_5263">
+    <value>{0:N0} kết quả</value>
+  </data>
+<data name="Recreated_5264">
+    <value>Không có điểm dừng tại dòng này để bật hoặc tắt.</value>
   </data>
 </root>

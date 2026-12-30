@@ -4986,54 +4986,853 @@
   </data>
 
 <data name="Recreated_2000">
-    <value>Show module-load messages</value>
+    <value>显示模块加载消息</value>
   </data>
 <data name="Recreated_2001">
-    <value>Show module-unload messages</value>
+    <value>显示模块卸载消息</value>
   </data>
 <data name="Recreated_2002">
-    <value>Show step-filtering messages</value>
+    <value>显示单步筛选消息</value>
   </data>
 <data name="Recreated_2003">
-    <value>Show Managed Debugging Assistant (MDA) messages</value>
+    <value>显示托管调试助手 (MDA) 消息</value>
   </data>
 <data name="Recreated_2004">
-    <value>Show process exit messages</value>
+    <value>显示进程退出消息</value>
   </data>
 <data name="Recreated_2005">
-    <value>Show thread exit messages</value>
+    <value>显示线程退出消息</value>
   </data>
 <data name="Recreated_2006">
-    <value>Show instruction pointer offset</value>
+    <value>显示指令指针偏移</value>
   </data>
 <data name="Recreated_2007">
-    <value>Debug engine</value>
+    <value>调试引擎</value>
   </data>
 <data name="Recreated_2008">
-    <value>Language</value>
+    <value>语言</value>
   </data>
 <data name="Recreated_2009">
-    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+    <value>使用 C# 或 Visual Basic 表达式求值作为所选调试引擎。</value>
   </data>
 <data name="Recreated_2010">
-    <value>Continue All</value>
+    <value>全部继续</value>
   </data>
 <data name="Recreated_2011">
-    <value>Break All Processes</value>
+    <value>中断所有进程</value>
   </data>
 <data name="Recreated_2012">
-    <value>Detach All</value>
+    <value>全部分离</value>
   </data>
 <data name="Recreated_2013">
-    <value>Terminate All</value>
+    <value>全部终止</value>
   </data>
 <data name="Recreated_2014">
-    <value>Step Into Current Process</value>
+    <value>单步进入当前进程</value>
   </data>
 <data name="Recreated_2015">
-    <value>Step Over Current Process</value>
+    <value>单步跳过当前进程</value>
   </data>
 <data name="Recreated_2016">
-    <value>Step Out Current Process</value>
+    <value>单步跳出当前进程</value>
+  </data>
+<data name="Recreated_5000">
+    <value>搜索类型、成员、字符串、资源…</value>
+  </data>
+<data name="Recreated_5001">
+    <value>搜索</value>
+  </data>
+<data name="Recreated_5002">
+    <value>要搜索的内容</value>
+  </data>
+<data name="Recreated_5003">
+    <value>成员</value>
+  </data>
+<data name="Recreated_5004">
+    <value>字符串</value>
+  </data>
+<data name="Recreated_5005">
+    <value>泛型类型</value>
+  </data>
+<data name="Recreated_5006">
+    <value>非泛型类型</value>
+  </data>
+<data name="Recreated_5007">
+    <value>字面量</value>
+  </data>
+<data name="Recreated_5008">
+    <value>参数或局部变量</value>
+  </data>
+<data name="Recreated_5009">
+    <value>搜索范围</value>
+  </data>
+<data name="Recreated_5010">
+    <value>所有文件</value>
+  </data>
+<data name="Recreated_5011">
+    <value>所选文件</value>
+  </data>
+<data name="Recreated_5012">
+    <value>同一文件夹中的文件</value>
+  </data>
+<data name="Recreated_5013">
+    <value>所选类型</value>
+  </data>
+<data name="Recreated_5014">
+    <value>全词匹配</value>
+  </data>
+<data name="Recreated_5015">
+    <value>区分大小写</value>
+  </data>
+<data name="Recreated_5016">
+    <value>区分大小写的搜索</value>
+  </data>
+<data name="Recreated_5017">
+    <value>匹配任意词项</value>
+  </data>
+<data name="Recreated_5018">
+    <value>匹配包含任意以空白分隔的词项的项（否则必须匹配所有词项）</value>
+  </data>
+<data name="Recreated_5019">
+    <value>反编译资源</value>
+  </data>
+<data name="Recreated_5020">
+    <value>同时搜索资源文本/数据以及资源名称</value>
+  </data>
+<data name="Recreated_5021">
+    <value>搜索框架程序集</value>
+  </data>
+<data name="Recreated_5022">
+    <value>包含工作区中已加载的框架程序集</value>
+  </data>
+<data name="Recreated_5023">
+    <value>包含编译器生成的类型和成员</value>
+  </data>
+<data name="Recreated_5024">
+    <value>正则表达式</value>
+  </data>
+<data name="Recreated_5025">
+    <value>将查询解释为正则表达式（也支持 /regex/ 语法）</value>
+  </data>
+<data name="Recreated_5026">
+    <value>实时搜索 (500 ms)</value>
+  </data>
+<data name="Recreated_5027">
+    <value>输入或更改选项后 500 ms 自动搜索</value>
+  </data>
+<data name="Recreated_5028">
+    <value>语法高亮结果</value>
+  </data>
+<data name="Recreated_5029">
+    <value>按符号种类为结果标题着色</value>
+  </data>
+<data name="Recreated_5030">
+    <value>试一试类型名（如 TaskBoard）、成员名（如 StreamAsync）、资源名或字符串字面量。</value>
+  </data>
+<data name="Recreated_5031">
+    <value>显示输出来源：</value>
+  </data>
+<data name="Recreated_5032">
+    <value>选择输出来源</value>
+  </data>
+<data name="Recreated_5033">
+    <value>全部清除 (Ctrl+L)</value>
+  </data>
+<data name="Recreated_5034">
+    <value>保存 (Ctrl+S)</value>
+  </data>
+<data name="Recreated_5035">
+    <value>筛选输出…</value>
+  </data>
+<data name="Recreated_5036">
+    <value>时间戳</value>
+  </data>
+<data name="Recreated_5037">
+    <value>输出缩放 (%)</value>
+  </data>
+<data name="Recreated_5038">
+    <value>标记</value>
+  </data>
+<data name="Recreated_5039">
+    <value>在分析结果上显示元数据标记 (@XXXXXXXX)</value>
+  </data>
+<data name="Recreated_5040">
+    <value>高亮</value>
+  </data>
+<data name="Recreated_5041">
+    <value>语法高亮结果标签</value>
+  </data>
+<data name="Recreated_5042">
+    <value>将所选结果复制为制表符缩进的文本</value>
+  </data>
+<data name="Recreated_5043">
+    <value>移除</value>
+  </data>
+<data name="Recreated_5044">
+    <value>移除所选的分析目标 (Del)</value>
+  </data>
+<data name="Recreated_5045">
+    <value>移除所有已分析的目标</value>
+  </data>
+<data name="Recreated_5046">
+    <value>展开/折叠此分析目标</value>
+  </data>
+<data name="Recreated_5047">
+    <value>移除分析目标 (Del)</value>
+  </data>
+<data name="Recreated_5048">
+    <value>展开引用</value>
+  </data>
+<data name="Recreated_5049">
+    <value>打开 ›</value>
+  </data>
+<data name="Recreated_5050">
+    <value>加载中…</value>
+  </data>
+<data name="Recreated_5051">
+    <value>匹配任意</value>
+  </data>
+<data name="Recreated_5052">
+    <value>反编译资源</value>
+  </data>
+<data name="Recreated_5053">
+    <value>搜索框架程序集</value>
+  </data>
+<data name="Recreated_5054">
+    <value>搜索编译器生成的成员</value>
+  </data>
+<data name="Recreated_5055">
+    <value>转到代码中的引用</value>
+  </data>
+<data name="Recreated_5056">
+    <value>转到代码中的引用（新标签页）</value>
+  </data>
+<data name="Recreated_5057">
+    <value>显示元数据标记</value>
+  </data>
+<data name="Recreated_5058">
+    <value>单击展开</value>
+  </data>
+<data name="Recreated_5059">
+    <value>搜索字符串字面量、常量或特性参数…</value>
+  </data>
+<data name="Recreated_5060">
+    <value>重新扫描工作区 (F5)</value>
+  </data>
+<data name="Recreated_5061">
+    <value>重新运行字符串引用扫描</value>
+  </data>
+<data name="Recreated_5062">
+    <value>种类</value>
+  </data>
+<data name="Recreated_5063">
+    <value>引用方</value>
+  </data>
+<data name="Recreated_5064">
+    <value>打开引用</value>
+  </data>
+<data name="Recreated_5065">
+    <value>匹配格式化字符串</value>
+  </data>
+<data name="Recreated_5066">
+    <value>编译器生成</value>
+  </data>
+<data name="Recreated_5067">
+    <value>筛选：</value>
+  </data>
+<data name="Recreated_5068">
+    <value>筛选当前结果…</value>
+  </data>
+<data name="Recreated_5069">
+    <value>复制格式化内容</value>
+  </data>
+<data name="Recreated_5070">
+    <value>复制原始内容</value>
+  </data>
+<data name="Recreated_5071">
+    <value>转到代码中的引用（双击）</value>
+  </data>
+<data name="Recreated_5072">
+    <value>转到代码中的引用（新标签页）</value>
+  </data>
+<data name="Recreated_5073">
+    <value>未找到此字符串引用所在的成员。</value>
+  </data>
+<data name="Recreated_5074">
+    <value>在模块中查找字符串引用</value>
+  </data>
+<data name="Recreated_5075">
+    <value>全部复制</value>
+  </data>
+<data name="Recreated_5076">
+    <value>显示虚拟空间</value>
+  </data>
+<data name="Recreated_5077">
+    <value>转到</value>
+  </data>
+<data name="Recreated_5078">
+    <value>标签（用逗号分隔）：</value>
+  </data>
+<data name="Recreated_5079">
+    <value>标签1, 标签2</value>
+  </data>
+<data name="Recreated_5080">
+    <value>书签搜索帮助</value>
+  </data>
+<data name="Recreated_5081">
+    <value>移除所选书签</value>
+  </data>
+<data name="Recreated_5082">
+    <value>导出所选…</value>
+  </data>
+<data name="Recreated_5083">
+    <value>显示模块名称</value>
+  </data>
+<data name="Recreated_5084">
+    <value>显示参数名称</value>
+  </data>
+<data name="Recreated_5085">
+    <value>剪切</value>
+  </data>
+<data name="Recreated_5086">
+    <value>复制代码</value>
+  </data>
+<data name="Recreated_5087">
+    <value>正在检查更新…</value>
+  </data>
+<data name="Recreated_5088">
+    <value>有可用更新</value>
+  </data>
+<data name="Recreated_5089">
+    <value>已复制版本和扩展信息。</value>
+  </data>
+<data name="Recreated_5090">
+    <value>dnSpy Next 是受 dnSpy / dnSpyEx 启发的独立跨平台重建版本（GPLv3）。</value>
+  </data>
+<data name="Recreated_5091">
+    <value>新建列表</value>
+  </data>
+<data name="Recreated_5092">
+    <value>新建程序集列表</value>
+  </data>
+<data name="Recreated_5093">
+    <value>列表名称：</value>
+  </data>
+<data name="Recreated_5094">
+    <value>将文件添加到列表</value>
+  </data>
+<data name="Recreated_5095">
+    <value>局部变量和参数</value>
+  </data>
+<data name="Recreated_5096">
+    <value>常量</value>
+  </data>
+<data name="Recreated_5097">
+    <value>扩展方法</value>
+  </data>
+<data name="Recreated_5098">
+    <value>接口</value>
+  </data>
+<data name="Recreated_5099">
+    <value>类</value>
+  </data>
+<data name="Recreated_5100">
+    <value>模块</value>
+  </data>
+<data name="Recreated_5101">
+    <value>结构</value>
+  </data>
+<data name="Recreated_5102">
+    <value>枚举</value>
+  </data>
+<data name="Recreated_5103">
+    <value>委托</value>
+  </data>
+<data name="Recreated_5104">
+    <value>命名空间</value>
+  </data>
+<data name="Recreated_5105">
+    <value>关键字</value>
+  </data>
+<data name="Recreated_5106">
+    <value>代码片段</value>
+  </data>
+<data name="Recreated_5107">
+    <value>删除</value>
+  </data>
+<data name="Recreated_5108">
+    <value>编辑设置</value>
+  </data>
+<data name="Recreated_5109">
+    <value>跟踪点</value>
+  </data>
+<data name="Recreated_5110">
+    <value>Ctrl+单击打开</value>
+  </data>
+<data name="Recreated_5111">
+    <value>选择当前单词</value>
+  </data>
+<data name="Recreated_5112">
+    <value>剪切行</value>
+  </data>
+<data name="Recreated_5113">
+    <value>删除行</value>
+  </data>
+<data name="Recreated_5114">
+    <value>在上方打开行</value>
+  </data>
+<data name="Recreated_5115">
+    <value>在下方打开行</value>
+  </data>
+<data name="Recreated_5116">
+    <value>交换字符</value>
+  </data>
+<data name="Recreated_5117">
+    <value>交换单词</value>
+  </data>
+<data name="Recreated_5118">
+    <value>交换行</value>
+  </data>
+<data name="Recreated_5119">
+    <value>删除左侧单词</value>
+  </data>
+<data name="Recreated_5120">
+    <value>删除右侧单词</value>
+  </data>
+<data name="Recreated_5121">
+    <value>上移行</value>
+  </data>
+<data name="Recreated_5122">
+    <value>下移行</value>
+  </data>
+<data name="Recreated_5123">
+    <value>缩进所选内容</value>
+  </data>
+<data name="Recreated_5124">
+    <value>取消缩进所选内容</value>
+  </data>
+<data name="Recreated_5125">
+    <value>大写</value>
+  </data>
+<data name="Recreated_5126">
+    <value>小写</value>
+  </data>
+<data name="Recreated_5127">
+    <value>词首字母大写</value>
+  </data>
+<data name="Recreated_5128">
+    <value>切换大小写</value>
+  </data>
+<data name="Recreated_5129">
+    <value>将制表符转换为空格</value>
+  </data>
+<data name="Recreated_5130">
+    <value>将空格转换为制表符</value>
+  </data>
+<data name="Recreated_5131">
+    <value>向后增量搜索</value>
+  </data>
+<data name="Recreated_5132">
+    <value>编译</value>
+  </data>
+<data name="Recreated_5133">
+    <value>双击转到书签；右键单击进行书签操作</value>
+  </data>
+<data name="Recreated_5134">
+    <value>单击切换；双击编辑设置；Ctrl+F9 切换启用/禁用</value>
+  </data>
+<data name="Recreated_5135">
+    <value>需要文件路径。</value>
+  </data>
+<data name="Recreated_5136">
+    <value>未找到十六进制文档文件。</value>
+  </data>
+<data name="Recreated_5137">
+    <value>文档过大，无法实体化为字节数组。</value>
+  </data>
+<data name="Recreated_5138">
+    <value>十六进制文档为只读。</value>
+  </data>
+<data name="Recreated_5139">
+    <value>数据过大，无法作为元数据 Blob。</value>
+  </data>
+<data name="Recreated_5140">
+    <value>字节</value>
+  </data>
+<data name="Recreated_5141">
+    <value>选择要显示的字节。</value>
+  </data>
+<data name="Recreated_5142">
+    <value>插入符处没有嵌套文件。</value>
+  </data>
+<data name="Recreated_5143">
+    <value>插入符处没有字段值引用。</value>
+  </data>
+<data name="Recreated_5144">
+    <value>插入符处没有代码或结构。</value>
+  </data>
+<data name="Recreated_5145" xml:space="preserve">
+    <value>偏移量: </value>
+  </data>
+<data name="Recreated_5146" xml:space="preserve">
+    <value>RVA: </value>
+  </data>
+<data name="Recreated_5147" xml:space="preserve">
+    <value>文件偏移: </value>
+  </data>
+<data name="Recreated_5148" xml:space="preserve">
+    <value>字节: </value>
+  </data>
+<data name="Recreated_5149" xml:space="preserve">
+    <value>ASCII: </value>
+  </data>
+<data name="Recreated_5150" xml:space="preserve">
+    <value>UTF-8: </value>
+  </data>
+<data name="Recreated_5151" xml:space="preserve">
+    <value>值: </value>
+  </data>
+<data name="Recreated_5152">
+    <value>已从文件刷新</value>
+  </data>
+<data name="Recreated_5153">
+    <value>已刷新</value>
+  </data>
+<data name="Recreated_5154">
+    <value>待处理</value>
+  </data>
+<data name="Recreated_5155">
+    <value>已验证</value>
+  </data>
+<data name="Recreated_5156">
+    <value>未验证</value>
+  </data>
+<data name="Recreated_5157">
+    <value>无 PDB 源映射</value>
+  </data>
+<data name="Recreated_5158">
+    <value>无法打开当前文档的反汇编 (IL)。</value>
+  </data>
+<data name="Recreated_5159">
+    <value>运行到光标处需要调试器处于暂停状态。</value>
+  </data>
+<data name="Recreated_5160">
+    <value>调试器未暂停。</value>
+  </data>
+<data name="Recreated_5161">
+    <value>当前堆栈帧没有源位置。</value>
+  </data>
+<data name="Recreated_5162">
+    <value>所选帧没有可用于运行到光标处的源位置。</value>
+  </data>
+<data name="Recreated_5163">
+    <value>没有活动的调试器窗口。</value>
+  </data>
+<data name="Recreated_5164">
+    <value>设置下一条语句需要有已停止的源位置。</value>
+  </data>
+<data name="Recreated_5165">
+    <value>已为当前帧打开托管 IL 反汇编（标记为 IL (managed)）。</value>
+  </data>
+<data name="Recreated_5166">
+    <value>已为当前帧打开本机反汇编。</value>
+  </data>
+<data name="Recreated_5167">
+    <value>所有已加载的程序集</value>
+  </data>
+<data name="Recreated_5168">
+    <value>正在扫描已加载的程序集…</value>
+  </data>
+<data name="Recreated_5169">
+    <value>已复制格式化字符串字面量。</value>
+  </data>
+<data name="Recreated_5170">
+    <value>已复制原始字符串字面量。</value>
+  </data>
+<data name="Recreated_5171">
+    <value>按类型、成员或字符串字面量搜索已加载的程序集。</value>
+  </data>
+<data name="Recreated_5172">
+    <value>尚未分析任何内容</value>
+  </data>
+<data name="Recreated_5173">
+    <value>在程序集资源管理器中选择类型或成员，然后选择“分析”（或按 Ctrl+Shift+R）。</value>
+  </data>
+<data name="Recreated_5174">
+    <value>正在分析 IL 元数据和调用图…</value>
+  </data>
+<data name="Recreated_5175">
+    <value>字符串字面量</value>
+  </data>
+<data name="Recreated_5176">
+    <value>程序集引用</value>
+  </data>
+<data name="Recreated_5177">
+    <value>模块引用</value>
+  </data>
+<data name="Recreated_5178">
+    <value>结果</value>
+  </data>
+<data name="Recreated_5179">
+    <value>参数</value>
+  </data>
+<data name="Recreated_5180">
+    <value>局部变量</value>
+  </data>
+<data name="Recreated_5181">
+    <value>程序集</value>
+  </data>
+<data name="Recreated_5182">
+    <value>字面量</value>
+  </data>
+<data name="Recreated_5183">
+    <value>项</value>
+  </data>
+<data name="Recreated_5184">
+    <value>基类型</value>
+  </data>
+<data name="Recreated_5185">
+    <value>(文档)</value>
+  </data>
+<data name="Recreated_5186">
+    <value>1 项</value>
+  </data>
+<data name="Recreated_5187">
+    <value>{0:N0} 项</value>
+  </data>
+<data name="Recreated_5188">
+    <value>1 个书签</value>
+  </data>
+<data name="Recreated_5189">
+    <value>{0:N0} 个书签</value>
+  </data>
+<data name="Recreated_5190">
+    <value>书签 — {0}:{1}</value>
+  </data>
+<data name="Recreated_5191">
+    <value>模块: {0}</value>
+  </data>
+<data name="Recreated_5192">
+    <value>标签: {0}</value>
+  </data>
+<data name="Recreated_5193" xml:space="preserve">
+    <value>列筛选（在词项前加上列名和一个空格；添加 ! 以反转）：
+-n &lt;text&gt;  名称
+-l &lt;text&gt;  标签
+-o &lt;text&gt;  位置
+-m &lt;text&gt;  模块
+
+也接受：n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;。不带列名的词项匹配所有列。所有词项按 AND 组合。</value>
+  </data>
+<data name="Recreated_5194">
+    <value>{1} 个书签中的 {0} 个</value>
+  </data>
+<data name="Recreated_5195">
+    <value>{0} 个程序集</value>
+  </data>
+<data name="Recreated_5196">
+    <value>正在搜索“{0}”…</value>
+  </data>
+<data name="Recreated_5197">
+    <value>搜索错误: {0}</value>
+  </data>
+<data name="Recreated_5198">
+    <value>搜索失败: {0}</value>
+  </data>
+<data name="Recreated_5199">
+    <value>正则表达式无效: {0}</value>
+  </data>
+<data name="Recreated_5200">
+    <value>结果过多：已达到结果上限 {0:N0} 个匹配项（显示 {1:N0} 个）。请细化搜索条件。</value>
+  </data>
+<data name="Recreated_5201">
+    <value>没有与“{0}”匹配的结果</value>
+  </data>
+<data name="Recreated_5202">
+    <value>与“{0}”匹配的 1 个结果</value>
+  </data>
+<data name="Recreated_5203">
+    <value>与“{1}”匹配的 {0:N0} 个结果</value>
+  </data>
+<data name="Recreated_5204">
+    <value>{0} — {1} 个组，{2} 项</value>
+  </data>
+<data name="Recreated_5205">
+    <value>在模块中查找字符串引用 — {0}</value>
+  </data>
+<data name="Recreated_5206">
+    <value>.NET {0} · {1}</value>
+  </data>
+<data name="Recreated_5207">
+    <value>配置文件: {0}</value>
+  </data>
+<data name="Recreated_5208">
+    <value>更新检查失败: {0}</value>
+  </data>
+<data name="Recreated_5209">
+    <value>正在运行最新版本 (v{0})。</value>
+  </data>
+<data name="Recreated_5210">
+    <value>新版本 v{0} 可用。</value>
+  </data>
+<data name="Recreated_5211" xml:space="preserve">
+    <value>有较新版本 v{0} 可用。
+{1}</value>
+  </data>
+<data name="Recreated_5212">
+    <value>列表“{1}”中有 {0} 个文件已不存在。</value>
+  </data>
+<data name="Recreated_5213">
+    <value>显示 {0} 个文件：{1}</value>
+  </data>
+<data name="Recreated_5214">
+    <value>显示 {0} 个文件：{1} · 缺失 {2}</value>
+  </data>
+<data name="Recreated_5215">
+    <value>{0}，位于 {1}</value>
+  </data>
+<data name="Recreated_5216">
+    <value>标记: 0x{0:X8}</value>
+  </data>
+<data name="Recreated_5217">
+    <value>第 {0} 行</value>
+  </data>
+<data name="Recreated_5218">
+    <value>第 {0} 行: {1}</value>
+  </data>
+<data name="Recreated_5219">
+    <value>条件（更改时）：{0}</value>
+  </data>
+<data name="Recreated_5220">
+    <value>条件: {0}</value>
+  </data>
+<data name="Recreated_5221">
+    <value>命中次数: {0}</value>
+  </data>
+<data name="Recreated_5222">
+    <value>筛选: {0}</value>
+  </data>
+<data name="Recreated_5223">
+    <value>日志: {0}</value>
+  </data>
+<data name="Recreated_5224">
+    <value>日志（中断）：{0}</value>
+  </data>
+<data name="Recreated_5225">
+    <value>无法在 {0}:{1} 设置断点 — {2}</value>
+  </data>
+<data name="Recreated_5226">
+    <value>没有 {0} 的 PDB 源映射；已通过 DAP setFunctionBreakpoints 添加 {1} 个方法入口函数 {2}（Type::Method）。</value>
+  </data>
+<data name="Recreated_5227">
+    <value>未找到 {0} 的源映射方法或函数断点（缺少 PDB 或方法没有序列点）。</value>
+  </data>
+<data name="Recreated_5228">
+    <value>（磁盘上缺少 {0} 个 PDB 源路径；已作为 PDB 路径断点发送，netcoredbg 仍可能通过 PDB 绑定）</value>
+  </data>
+<data name="Recreated_5229">
+    <value>已为 {2}.{3} 添加 {0} 个{1}</value>
+  </data>
+<data name="Recreated_5230">
+    <value>{0} 的类断点已存在。</value>
+  </data>
+<data name="Recreated_5231">
+    <value>在引发 {0} 时中断。</value>
+  </data>
+<data name="Recreated_5232">
+    <value>没有已打开的文档映射到 {0}:{1}。</value>
+  </data>
+<data name="Recreated_5233">
+    <value>无法在 {0}:{1} 设置临时断点。</value>
+  </data>
+<data name="Recreated_5234">
+    <value>正在运行到光标处 ({0}:{1})…</value>
+  </data>
+<data name="Recreated_5235">
+    <value>未找到源文件: {0}</value>
+  </data>
+<data name="Recreated_5236">
+    <value>无法打开源文件: {0}</value>
+  </data>
+<data name="Recreated_5237">
+    <value>反汇编（IL 回退）不可用：工作区中未加载模块“{0}”。</value>
+  </data>
+<data name="Recreated_5238">
+    <value>已为 {0} 打开 IL 反汇编（本机反汇编的回退；适配器没有 DAP disassemble）。</value>
+  </data>
+<data name="Recreated_5239">
+    <value>已为字符串引用 {1} 打开 {0}</value>
+  </data>
+<data name="Recreated_5240">
+    <value>没有与“{0}”匹配的引用</value>
+  </data>
+<data name="Recreated_5241">
+    <value>{0:N0} 个引用，用时 {1:0} ms</value>
+  </data>
+<data name="Recreated_5242">
+    <value>{0:N0} 个引用，用时 {1:0} ms（已截断）</value>
+  </data>
+<data name="Recreated_5243">
+    <value>显示字节 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5244">
+    <value>显示全部 {0:N0} 个字节</value>
+  </data>
+<data name="Recreated_5245">
+    <value>所选文件（{0:N0} 字节）</value>
+  </data>
+<data name="Recreated_5246">
+    <value>所选嵌套文件 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5247">
+    <value>所选字段 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5248">
+    <value>所选 {0}</value>
+  </data>
+<data name="Recreated_5249">
+    <value>已跟随引用到 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5250">
+    <value>已跟随引用到 0x{0:X}</value>
+  </data>
+<data name="Recreated_5251">
+    <value>已导航到 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5252">
+    <value>已导航到元数据标记 0x{0:X8} ({1})</value>
+  </data>
+<data name="Recreated_5253">
+    <value>已清除 0x{1:X} 处的 {0} 个字节</value>
+  </data>
+<data name="Recreated_5254">
+    <value>已粘贴 ({0})</value>
+  </data>
+<data name="Recreated_5255">
+    <value>粘贴 ({0}) 失败</value>
+  </data>
+<data name="Recreated_5257">
+    <value>已启用相对位置</value>
+  </data>
+<data name="Recreated_5258">
+    <value>已禁用相对位置</value>
+  </data>
+<data name="Recreated_5259">
+    <value>跟踪点</value>
+  </data>
+<data name="Recreated_5260">
+    <value>断点</value>
+  </data>
+<data name="Recreated_5261">
+    <value>类跟踪点</value>
+  </data>
+<data name="Recreated_5262">
+    <value>类断点</value>
+  </data>
+<data name="Recreated_5263">
+    <value>{0:N0} 个结果</value>
+  </data>
+<data name="Recreated_5264">
+    <value>此行没有可启用或禁用的断点。</value>
   </data>
 </root>
