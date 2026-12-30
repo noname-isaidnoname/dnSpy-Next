@@ -20,7 +20,9 @@ An independent cross-platform rebuild of [dnSpy](https://github.com/dnSpy/dnSpy)
 - **Tabs, history and summaries**: single-click opens in the active tab, Ctrl+click opens a new tab, opening a member shows its whole declaring type and jumps to the member, Back/Forward history is per tab, container nodes open summary documents, Ctrl+T clones the active tab, and horizontal/vertical tab groups split the document area (move/merge/close via Window and tab context menus).
 - **Rich settings**: baseline-style settings tree (Environment General/Fonts, Decompiler C#/IL, Compiler Auto Compile/C#, Code Editor, Text Viewer, Output Window, Assembly Explorer, Debugger, BAML Decompiler, REPL, Extensions, About) whose options are wired to real behavior: ICSharpCode.Decompiler C#/IL settings, Roslyn language version/symbols/unsafe/overflow/optimize/nullable context, auto-compile delay, editor tabs/indentation/word wrap/whitespace/line numbers/fonts, viewer highlight/brace/zoom, output timestamps/word wrap, explorer token display, BAML auto-decompile, REPL fonts, and debugger stop-at-entry default.
 - **C# Interactive**: stateful Roslyn scripting REPL with variables persisting across submissions.
-- **Extensions**: MEF-style native extension host with rebuilt Analyzer, String Searcher, AsmEditor, Scripting, BAML Decompiler, Debugger, MCP, and Example extensions.
+- **Extensions**: MEF-style native extension host with rebuilt Analyzer, String Searcher, AsmEditor, Scripting, BAML Decompiler, Debugger, MCP, and Example extensions, plus a classic dnSpy `.x.dll` compatibility host (menus, toolbars, tool windows, tree nodes, document factories, decompilers, settings pages, command-line handlers and old `.dntheme` files).
+- **Old settings import**: first-run migration of classic `dnSpy.xml` (themes, fonts, language, layout, file lists, bookmarks, debugger settings/breakpoints/exceptions/watches and decompiler options) plus `--import-settings <path>`.
+- **Windows parity**: JIT-debug launch/attach (`-e`/`--jdinfo`), File ▸ Restart as Administrator, classic .NET Framework GAC/reference-assembly/FileLists scanning, and Environment ▸ General Windows Explorer integration.
 - **CLI, MCP and automation**: headless `dnspy-cli` for info, listing, decompilation, IL, metadata, search, analysis, export, and token trees; `dnspy-cli mcp` exposes a 44-tool MCP stdio server (inspection, xrefs, constants, attributes, IL patching, renaming, templates, saving); scripted headless UI automation for testing.
 
 ## Screenshots
@@ -171,7 +173,7 @@ Open the **C# Interactive** bottom dock, type C# statements or expressions, and 
 
 ### Settings and themes
 
-`File > Settings…` configures appearance (Dark / Light / Blue classic themes with live preview), editor font size and line numbers, default decompiler language, decompiler options (XML docs, debug symbols), and shows loaded extensions. Settings are stored in `~/.config/dnSpyNext` on Linux or `%APPDATA%\dnSpyNext` on Windows (or the profile passed with `--profile`).
+`File > Settings…` configures appearance (Dark / Light / Blue classic themes with live preview), editor font size and line numbers, default decompiler language, decompiler options (XML docs, debug symbols), Windows Explorer integration (Windows), and shows loaded extensions. Settings are stored in `~/.config/dnSpyNext` on Linux or `%APPDATA%\dnSpyNext` on Windows (or the profile passed with `--profile`).
 
 ### Resources and BAML
 

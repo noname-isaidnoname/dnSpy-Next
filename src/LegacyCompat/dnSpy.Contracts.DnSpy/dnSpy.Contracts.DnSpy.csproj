@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>dnSpy.Contracts.DnSpy</AssemblyName>
+    <RootNamespace>dnSpy.Contracts</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../System.ComponentModel.Composition/System.ComponentModel.Composition.csproj" />
+    <ProjectReference Include="../dnSpy.Contracts.Logic/dnSpy.Contracts.Logic.csproj" />
+    <PackageReference Include="dnlib" />
+  </ItemGroup>
+</Project>

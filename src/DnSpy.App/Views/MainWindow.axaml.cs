@@ -223,6 +223,7 @@ public partial class MainWindow : Window
             _vm.ToolWindowLayoutChanged -= OnToolWindowLayoutChanged;
             _vm.RequestOpenUrl -= OnRequestOpenUrl;
             _vm.DebugAttachRequested -= OnDebugAttachRequested;
+            _vm.RestartAsAdministratorStarted -= OnRestartAsAdministratorStarted;
             _vm.PropertyChanged -= OnViewModelPropertyChanged;
         }
         _vm = DataContext as MainWindowViewModel;
@@ -264,6 +265,7 @@ public partial class MainWindow : Window
             _vm.ToolWindowLayoutChanged += OnToolWindowLayoutChanged;
             _vm.RequestOpenUrl += OnRequestOpenUrl;
             _vm.DebugAttachRequested += OnDebugAttachRequested;
+            _vm.RestartAsAdministratorStarted += OnRestartAsAdministratorStarted;
             _vm.PropertyChanged += OnViewModelPropertyChanged;
             _vm.Extensions.ContributionsChanged += OnExtensionContributionsChanged;
             _vm.Extensions.ToolWindowOpenRequested += OnExtensionToolWindowOpenRequested;
@@ -641,6 +643,8 @@ public partial class MainWindow : Window
     }
 
     private void OnRequestOpenUrl(object? sender, string url) => _ = OpenUrlAsync(url);
+
+    private void OnRestartAsAdministratorStarted(object? sender, EventArgs e) => Close();
 
     private async void OnDebugAttachRequested(object? sender, (int? Pid, string? ProcessName) request)
     {

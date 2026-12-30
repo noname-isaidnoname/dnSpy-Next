@@ -163,6 +163,9 @@ public sealed partial class MainWindowViewModel
     public Func<string, bool>? ToolWindowContentActivator { get; set; }
     public event EventHandler<(int? Pid, string? ProcessName)>? DebugAttachRequested;
     public event EventHandler? ToolWindowLayoutChanged;
+    public event EventHandler? RestartAsAdministratorStarted;
+    public RelayCommand RestartAsAdministratorCommand { get; private set; } = null!;
+    public bool IsRestartAsAdministratorVisible => WindowsElevationService.IsCommandVisible;
 
     public bool ExplorerVisible
     {
@@ -276,6 +279,28 @@ public sealed partial class MainWindowViewModel
         ClearAllWarningsCommand = new RelayCommand(ClearAllWarnings);
         ResetIgnoredUpdatesCommand = new RelayCommand(ResetIgnoredUpdates);
         SetCultureCommand = new RelayCommand(p => SetCulture(p as string));
+        RestartAsAdministratorCommand = new RelayCommand(() =>
+        {
+            var result = WindowsElevationService.RestartElevated();
+            if (!result.Success)
+            {
+                if (!result.Canceled)
+                {
+                    StatusMessage = result.Message;
+                    Output.Add(result.Message, OutputLevel.Warning, "Application");
+                }
+                else
+                {
+                    StatusMessage = result.Message;
+                }
+                return;
+            }
+            if (result.Started)
+            {
+                StatusMessage = result.Message;
+                RestartAsAdministratorStarted?.Invoke(this, EventArgs.Empty);
+            }
+        });
 
         InfoBars.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasInfoBars));
     }
@@ -606,9 +631,15 @@ public sealed partial class MainWindowViewModel
         }
         if (options.HasWindowsJitArguments)
         {
-            var message = "Windows JIT debugger flags (-e/--jdinfo) are not implemented by dnSpy Next and are ignored.";
-            StatusMessage = message;
-            Output.Add(message, OutputLevel.Warning, "Application");
+            var jitResult = JitDebugService.Process(options);
+            foreach (var jitWarning in jitResult.Warnings)
+                Output.Add(jitWarning, OutputLevel.Warning, "Application");
+            foreach (var jitMessage in jitResult.Messages)
+                Output.Add(jitMessage, OutputLevel.Info, "Application");
+            if (jitResult.Warnings.Count > 0)
+                StatusMessage = jitResult.Warnings[0];
+            else if (jitResult.Messages.Count > 0)
+                StatusMessage = jitResult.Messages[^1];
         }
         if (options.DebugAttachPid is { } pid || !string.IsNullOrWhiteSpace(options.DebugAttachProcess))
         {

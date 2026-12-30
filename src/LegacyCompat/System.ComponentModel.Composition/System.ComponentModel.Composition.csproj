@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>System.ComponentModel.Composition</AssemblyName>
+    <RootNamespace>System.ComponentModel.Composition</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -151,7 +151,7 @@ public sealed partial class MainWindowViewModel
 
     public void NotifyAppLoadedExtensions()
     {
-        try { _extensionHost.Registry.NotifyAppLoaded(_extensionHost); } catch { }
+        try { _extensionHost.NotifyAppLoaded(); } catch { }
         ApplyMcpSettings();
     }
 
@@ -159,7 +159,7 @@ public sealed partial class MainWindowViewModel
     {
         try { SaveSettings(); } catch { }
         try { StopMcpHostAsync().GetAwaiter().GetResult(); } catch { }
-        try { _extensionHost.Registry.NotifyShutdown(_extensionHost); } catch { }
+        try { _extensionHost.Shutdown(); } catch { }
     }
 
     /// <summary>Synchronous open used by MCP open_files on the UI thread (no async-over-sync deadlock).</summary>

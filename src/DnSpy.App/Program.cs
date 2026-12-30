@@ -41,7 +41,7 @@ internal static class Program
 
         // Single-instance handling: forward raw arguments to the running instance when the profile
         // disallows multiple instances. --multiple and automation runs bypass the IPC path.
-        if (!Options.Multiple && !Options.HasAutomation && Options.ScreenshotPath is null)
+        if (!Options.Multiple && !Options.HasAutomation && Options.ScreenshotPath is null && Options.ImportSettingsPath is null)
         {
             try
             {

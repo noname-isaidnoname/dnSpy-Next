@@ -146,6 +146,7 @@
                 <MenuItem Header="{DynamicResource Loc_Recreated_0816}" Command="{Binding SortAssembliesCommand}" />
                 <Separator />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0817}" Command="{Binding SettingsCommand}" />
+                <MenuItem x:Name="FileRestartAsAdministratorMenuItem" Header="{DynamicResource Loc_RestartAsAdministratorCommand}" Command="{Binding RestartAsAdministratorCommand}" IsVisible="{Binding IsRestartAsAdministratorVisible}" />
                 <MenuItem Header="{DynamicResource Loc_ExitAppCommand}" Click="Exit_Click" />
             </MenuItem>
             <MenuItem x:Name="EditMenu" Header="{DynamicResource Loc_Menu_Edit}">

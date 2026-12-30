@@ -37,6 +37,7 @@ public sealed class AppOptions
     public string? SettingsPageKey { get; set; }
     public bool ShowStartupTime { get; set; }
     public string? ExtensionDirectory { get; set; }
+    public string? ImportSettingsPath { get; set; }
     public int? DebugAttachPid { get; set; }
     public string? DebugAttachProcess { get; set; }
     public uint? DebugEvent { get; set; }
@@ -178,6 +179,9 @@ public sealed class AppOptions
                     case "--extension-directory":
                         o.ExtensionDirectory = FullPath(NextValue(arg));
                         break;
+                    case "--import-settings":
+                        o.ImportSettingsPath = FullPath(NextValue(arg));
+                        break;
                     case "-p":
                     case "--pid":
                     {
@@ -195,8 +199,9 @@ public sealed class AppOptions
                     }
                     case "--jdinfo":
                     {
+                        // Windows passes --jdinfo as bare hexadecimal address (baseline prepends "0x").
                         var value = NextValue(arg);
-                        if (TryParseUInt64(value, out var info))
+                        if (TryParseHexUInt64(value, out var info))
                             o.JitDebugInfo = info;
                         break;
                     }
@@ -268,6 +273,24 @@ public sealed class AppOptions
         return value.Contains('.', StringComparison.Ordinal);
     }
 
+    private static bool TryParseHexUInt64(string? s, out ulong value)
+    {
+        value = 0;
+        if (string.IsNullOrWhiteSpace(s))
+            return false;
+        s = s.Trim();
+        if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase) || s.StartsWith("&H", StringComparison.OrdinalIgnoreCase))
+            s = s[2..];
+        if (ulong.TryParse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value))
+            return true;
+        if (long.TryParse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var signed))
+        {
+            value = unchecked((ulong)signed);
+            return true;
+        }
+        return false;
+    }
+
     private static bool TryParseUInt64(string? s, out ulong value)
     {
         value = 0;
@@ -324,9 +347,10 @@ public sealed class AppOptions
           --hide-tool-window <spec>       Hide a tool window (name or GUID)
           --show-startup-time             Report startup time in the Output window
           --extension-directory <dir>     Load extra extension assemblies from a directory
+          --import-settings <dnSpy.xml>  Import old dnSpy XML settings into this profile
           -p, --pid <pid>                 Attach the debugger to the process id
           -pn, --process-name <name>      Attach the debugger to the first matching process
-          -e <event> / --jdinfo <info>    Windows JIT debugger flags (parsed; ignored)
+          -e <event> / --jdinfo <addr>    Windows JIT-debug invocation flags (AeDebug; hex --jdinfo)
           --screenshot <file.png>         Save a window screenshot and exit
           --width <px> --height <px>      Window size
           --profile <directory>           Use an isolated settings/recent-files profile

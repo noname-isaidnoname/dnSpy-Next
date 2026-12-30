@@ -1103,3 +1103,21 @@ instead.
   request deadlocks because the async continuation posts to the Avalonia dispatcher captured on the
   host thread. Use a `Wait(Task)` helper that loops `Dispatcher.UIThread.RunJobs()` + short sleep
   before `GetAwaiter().GetResult()`; direct `Task.Wait`/blocking getters hang the host request.
+
+### 56. Classic dnSpy XML schema and .x.dll extension contracts (12/30/2026 04:29 PM)
+* The real `dnSpy.xml` schema is `<settings><section _="GUID" Attr="value"><section _="Name">`,
+  not `<section guid="..."><attribute ...>`; values escape control characters as `©XXXX`, old
+  `File` entries store document types as GUIDs (`file`, `gac`, `refasm`; omitted means file),
+  and old settings pages call `RecreateSection`, which replaces every attribute in that GUID section.
+* Classic `.x.dll` extensions reference `dnSpy.Contracts.*` plus `System.ComponentModel.Composition`
+  and are loaded by `LegacyExtensionHost` in an isolated `AssemblyLoadContext` sharing the
+  `src/LegacyCompat` contract shims from the default context. `ExtensionRegistry` checks metadata
+  assembly references and skips `*.x.dll` files that reference `dnSpy.Contracts*`; otherwise the
+  native loader logs partial type-load failures for files the compatibility host handles. Old
+  extensions also keep `.dntheme` files in `<app>/Themes` and `%APPDATA%/dnSpy/Themes`, and
+  `MergedResourceDictionaries`/WPF visuals are not portable to Avalonia.
+* Windows JIT `--jdinfo` is a bare hexadecimal address (the baseline prepends `0x`), while
+  classic GAC directory versions/public-key tokens come from the directory name
+  (`Name/Version_Culture_PublicKeyToken`) rather than the file's assembly metadata; use
+  `GacCatalog` for GAC/FileLists lookups and inject a registry store (`WindowsShellIntegrationService`)
+  for cross-platform tests.

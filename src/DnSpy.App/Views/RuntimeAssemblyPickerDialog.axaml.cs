@@ -206,85 +206,18 @@ public partial class RuntimeAssemblyPickerDialog : Window
 
 	private static List<GacAssemblyEntry> LoadRuntimeAssemblies()
 	{
-		var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-		if (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is string tpa && tpa.Length > 0)
-		{
-			foreach (var path in tpa.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-				paths.Add(path);
-		}
-		try
-		{
-			foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+		// Runtime/TPA/shared frameworks on all platforms plus classic .NET Framework GAC,
+		// reference assemblies and FileLists on Windows.
+		return GacCatalog.GetAssemblies()
+			.Select(e => new GacAssemblyEntry
 			{
-				var location = assembly.Location;
-				if (!string.IsNullOrEmpty(location))
-					paths.Add(location);
-			}
-		}
-		catch
-		{
-			// best effort
-		}
-		// Scan dotnet shared framework directories (Microsoft.NETCore.App, ASP.NETCore.App, WindowsDesktop.App).
-		try
-		{
-			var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
-			if (!string.IsNullOrEmpty(runtimeDir))
-			{
-				var versionDir = Path.GetDirectoryName(runtimeDir);
-				var frameworkDir = Path.GetDirectoryName(versionDir);
-				var sharedRoot = Path.GetDirectoryName(frameworkDir);
-				if (!string.IsNullOrEmpty(sharedRoot) && Directory.Exists(sharedRoot))
-				{
-					foreach (var framework in Directory.EnumerateDirectories(sharedRoot))
-					foreach (var version in Directory.EnumerateDirectories(framework))
-					foreach (var dll in Directory.EnumerateFiles(version, "*.dll", SearchOption.TopDirectoryOnly))
-						paths.Add(dll);
-				}
-			}
-			var dotnetRoot = Environment.GetEnvironmentVariable("DOTNET_ROOT");
-			if (!string.IsNullOrWhiteSpace(dotnetRoot))
-			{
-				var shared = Path.Combine(dotnetRoot, "shared");
-				if (Directory.Exists(shared))
-				{
-					foreach (var framework in Directory.EnumerateDirectories(shared))
-					foreach (var version in Directory.EnumerateDirectories(framework))
-					foreach (var dll in Directory.EnumerateFiles(version, "*.dll", SearchOption.TopDirectoryOnly))
-						paths.Add(dll);
-				}
-			}
-		}
-		catch
-		{
-			// shared framework scan is best effort
-		}
-		var entries = new List<GacAssemblyEntry>();
-		foreach (var path in paths)
-		{
-			if (!File.Exists(path))
-				continue;
-			var name = Path.GetFileNameWithoutExtension(path);
-			var version = "";
-			var company = "";
-			var fileVersion = "";
-			try
-			{
-				var assemblyName = AssemblyName.GetAssemblyName(path);
-				if (!string.IsNullOrWhiteSpace(assemblyName.Name))
-					name = assemblyName.Name!;
-				if (assemblyName.Version is not null)
-					version = assemblyName.Version.ToString();
-				company = assemblyName.GetPublicKeyToken() is { Length: > 0 } ? "Public key token " + Convert.ToHexString(assemblyName.GetPublicKeyToken()!).ToLowerInvariant() : "";
-				fileVersion = FileVersionInfo.GetVersionInfo(path).FileVersion ?? "";
-			}
-			catch
-			{
-				// keep filename-based name
-			}
-			entries.Add(new GacAssemblyEntry { Name = name, Version = version, Path = path, Company = company, FileVersion = fileVersion });
-		}
-		return entries.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ThenBy(e => e.Path, StringComparer.OrdinalIgnoreCase).ToList();
+				Name = e.Name,
+				Version = e.Version,
+				Path = e.Path,
+				Company = e.Company,
+				FileVersion = e.FileVersion,
+			})
+			.ToList();
 	}
 
 	private void Open_Click(object? sender, RoutedEventArgs e)

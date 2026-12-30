@@ -17,6 +17,9 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\LegacyCompat\System.ComponentModel.Composition\System.ComponentModel.Composition.csproj" />
+    <ProjectReference Include="..\LegacyCompat\dnSpy.Contracts.Logic\dnSpy.Contracts.Logic.csproj" />
+    <ProjectReference Include="..\LegacyCompat\dnSpy.Contracts.DnSpy\dnSpy.Contracts.DnSpy.csproj" />
     <ProjectReference Include="..\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.Analyzer\DnSpy.Extension.Analyzer.csproj" />

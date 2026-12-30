@@ -897,6 +897,16 @@ public sealed partial class MainWindowViewModel
         bool decompilerChanged = HasDecompilerRelevantChanges(previousSettings, normalized);
         bool cultureChanged = !string.Equals(current.UICulture, normalized.UICulture, StringComparison.OrdinalIgnoreCase);
         current.CopyFrom(normalized);
+        if (WindowsShellIntegrationService.Default.IsSupported &&
+            (current.WindowsExplorerIntegration || previousSettings.WindowsExplorerIntegration != current.WindowsExplorerIntegration))
+        {
+            var shellResult = WindowsShellIntegrationService.Default.SetEnabled(current.WindowsExplorerIntegration);
+            if (!shellResult.Success)
+            {
+                Output.Add(shellResult.Message, OutputLevel.Warning, "Application");
+                StatusMessage = shellResult.Message;
+            }
+        }
         CodeDocumentViewModel.ConfigureSharedSearchState(current.FindText, current.ReplaceText, current.FindMatchCase, current.FindWholeWord, current.FindUseRegex);
         try { Search.LoadFromSettings(current); } catch { }
 

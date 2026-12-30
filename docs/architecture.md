@@ -11,6 +11,10 @@
 - `src/DnSpy.Extensions.Abstractions/` — extension contracts (`IDnSpyExtension`, capability
   interfaces for analyzer, string searcher, IL assembly, C# editor, scripting, BAML, debugger, MCP)
   and `ExtensionRegistry`.
+- `src/LegacyCompat/` — classic dnSpy extension compatibility contracts: `System.ComponentModel.Composition`
+  MEF attribute shim, `dnSpy.Contracts.Logic` and `dnSpy.Contracts.DnSpy` subsets (extension lifecycle,
+  menus, toolbars, tool windows, tree nodes, document factories, settings pages, decompilers,
+  command-line handlers, output/settings services).
 - `src/Extensions/DnSpy.Extension.*/` — one project per rebuilt extension:
   - `Analyzer` (wraps Core analyzer), `StringSearcher` (IL string literals via Core search),
     `AsmEditor` (Microsoft ILAsm 11 wrapper, Roslyn C# compile/merge engine, rename/Save As),
@@ -59,6 +63,34 @@
 - Extension discovery: `ExtensionHost.Discover()` loads known `DnSpy.Extension.*` assemblies,
   scans `DnSpy.Extension.*.dll` next to the app and `extensions/*.dll`, and initializes every
   `IDnSpyExtension` through `ExtensionRegistry`. Features appear in Settings/Extensions and Output.
+  Classic dnSpy extensions (`*.x.dll` in the app directory, `Extensions/`, `Extensions/*/` and
+  extra directories; gated by `*.x.dll.xml`) are routed to `LegacyExtensionHost`: it loads each
+  assembly in an isolated `AssemblyLoadContext` sharing the contract shims, reads MEF-style
+  `[Export]`/`[Import]`/`[ImportingConstructor]` metadata and adapts `IExtension`, `IAutoLoaded`,
+  `IMenuItem`/`IMenu`, toolbar buttons/objects, `IToolWindowContentProvider`, `IAppSettingsPageProvider`,
+  `ITreeNodeDataProvider`, `IDocumentTabContentFactory`, `IDecompilerProvider` and
+  `IAppCommandLineArgsHandler` exports into real commands, menus, panels, explorer nodes,
+  documents, decompilers and legacy per-extension settings. Old `.dntheme` files are loaded from the
+  app `Themes` folder and classic `%APPDATA%/dnSpy/Themes`.
+- Legacy XML migration: `LegacySettingsImporter` reads the real classic `dnSpy.xml` schema
+  (`<settings><section _="GUID" ...>`, `©XXXX` escapes) and maps themes, fonts, language,
+  explorer/search/analyzer/string-searcher/UI/window/tool-window layout, saved file lists/tabs,
+  bookmarks, debugger settings/breakpoints/module breakpoints/exceptions/watches/call stack/output
+  logger, and old C#/IL decompiler options. `SettingsService.Load` auto-imports the legacy XML
+  once for the default first-run profile (and a `dnSpy.xml` placed in the active profile), then
+  persists `settings.json`; `--import-settings <path>`, `--settings-file <dnSpy.xml>` and
+  `SettingsService.ImportLegacySettings` provide explicit imports. Classic exported bookmark XML
+  (`<settings><section _="EAA1BE38-...">`) is accepted by bookmark import.
+- Windows parity: `JitDebugService` implements the AeDebug `-p/-e/--jdinfo` contract (bare-hex
+  `--jdinfo` address, Windows `ReadProcessMemory` of `JIT_DEBUG_INFO` and event signaling, graceful
+  warnings elsewhere) and still attaches through the DAP debugger. File ▸ Restart as Administrator
+  uses `WindowsElevationService` (ShellExecute `runas`, hidden when elevated on Windows, graceful
+  unsupported message elsewhere). `GacCatalog` scans runtime/TPA/shared frameworks on all platforms
+  plus classic .NET Framework/Mono GAC roots, reference assemblies and `FileLists` on Windows; it
+  backs Open from GAC, Add Assembly Reference (GAC) and Open List built-in lists.
+  `WindowsShellIntegrationService` registers/removes `HKCU\Software\Classes\.{exe,dll,netmodule,winmd}\shell\Open with dnSpy\command`
+  (recording/restoring ProgIds it creates) and is exposed by the Environment ▸ General
+  "Windows Explorer integration" checkbox.
 - BAML: `IBamlDecompilerExtension` detects `.baml` / `.g.resources` bundles on dnlib resources and
   converts real BAML records to XAML; `MainWindowViewModel.OpenResourceAsync` opens a XAML document
   when decompilation succeeds and falls back to the raw resource preview with a warning otherwise.
