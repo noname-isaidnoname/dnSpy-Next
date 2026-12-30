@@ -168,7 +168,7 @@ public sealed partial class MainWindowViewModel
         var existing = Workspace.FindByPath(path);
         if (existing is not null)
             return existing;
-        var assembly = Workspace.LoadAssembly(path);
+        var assembly = Workspace.LoadAssembly(path, CreateAssemblyLoadOptions());
         try
         {
             Explorer.RefreshFromWorkspace(Workspace.Assemblies);

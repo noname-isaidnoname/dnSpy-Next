@@ -1087,3 +1087,24 @@ instead.
   asserting; checking immediately after the terminated wait is a race under loaded CI runners.
   `DapDebuggerParityTests`, `DapDebuggerTests` and `ExtendedDebuggerLiveTests` use
   `WaitUntilAsync`/`WaitForOutputAsync` helpers for this.
+
+### 54. Background image top-left hidden behind CodeView gutter (12/30/2026 03:57 PM)
+* `CodeView` paints its gutter/left margin over the left edge of the code surface and `HexView`
+  paints rows over the surface. A tiny top-left background image (for example 16x16) can be completely
+  covered, making a rendered-frame test look identical to the no-background baseline even though
+  `BackgroundImageService.Draw` works. Render tests should use a Fill profile or a visible placement
+  or sample pixels beyond the gutter; reset `BackgroundImageService` before capturing a baseline so a
+  previous profile does not leak into it.
+* `BackgroundImageService.TryLoadPreviewImage` and `Draw` share the same loader; use a real PNG
+  (not a transparent window capture) when checking rendered background pixels.
+
+### 55. AvaloniaEdit/XAML bindings need StyledProperty; Controls.axaml overrides window fonts (12/30/2026 03:57 PM)
+* Avalonia XAML compiled bindings reject plain CLR properties (`AVLN3000`); add
+  `AvaloniaProperty.Register`/`StyledProperty` on controls such as `ReplEditorView` and handle changes
+  in `OnPropertyChanged` rather than binding auto-properties.
+* `Styles/Controls.axaml` is included after the app styles and sets `Window` `FontFamily`/`FontSize`.
+  If those setters use literal values, `ThemeManager.ApplyUiFont` resources never reach windows; keep
+  the `Window` style on `{DynamicResource UiFontFamily}`/`{DynamicResource UiFontSize}`.
+* AvaloniaEdit has no public `TextView.LineHeightFactor` to map the baseline minimum-line-spacing
+  option; apply visible padding/row metrics instead of trying to set that internal property.
+

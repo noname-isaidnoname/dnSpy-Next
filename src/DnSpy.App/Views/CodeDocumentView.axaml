@@ -206,6 +206,7 @@
         <controls:HexView Grid.Row="2" x:Name="Hex"
                           IsVisible="{Binding IsHex}"
                           Document="{Binding HexDocument}"
+                          UseMemoryMappedIO="{Binding $parent[Window].DataContext.UseMemoryMappedIO}"
                           BytesPerRow="{Binding $parent[Window].DataContext.HexBytesPerRow}"
                           ShowAscii="{Binding $parent[Window].DataContext.HexShowAscii}"
                           LowerCaseHex="{Binding $parent[Window].DataContext.HexLowerCaseHex}"

@@ -4847,7 +4847,7 @@ public sealed class CodeView : UserControl
 			return;
 
 		context.FillRectangle(_codeBgBrush, new Rect(0, 0, bw, bh));
-		try { DnSpy.App.Services.BackgroundImageService.Draw(context, new Rect(0, 0, bw, bh)); } catch { }
+		try { DnSpy.App.Services.BackgroundImageService.Draw(context, new Rect(0, 0, bw, bh), DnSpy.App.Services.BackgroundImageTarget.DocumentViewer); } catch { }
 
 		var doc = Document;
 		var lines = doc?.Lines;

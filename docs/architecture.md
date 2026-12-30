@@ -67,4 +67,32 @@
   memory/disassembly hints describe the ClrMD/Iced fallbacks instead of claiming memory reads are
   unavailable; the Visual Basic Interactive settings page binds `ReplVb*`. Owned AXAML labels stay
   localized through `Recreated_NNNN` keys in `Resources/Locales/dnSpy.Resources.en.xml`.
+- Settings: `SettingsService` persists the flat `AppSettings` model plus nested per-target
+  `BackgroundImageProfiles` and Masm/Nasm/Gas `DisassemblyCodeStyleSettings`. `ThemeManager`
+  provides built-in Dark/Light/Blue/HighContrast palettes; High Contrast is hidden from menus and
+  the Options theme combo unless `ShowAllThemes` is set (or the OS requests high contrast) and is
+  selectable by `HighContrast`, `hc` or its baseline GUID. `ThemeManager.ApplyUiFont` drives the
+  `UiFontFamily`/`UiFontSize` resources consumed by `Styles/Controls.axaml` so the UI font category
+  applies app-wide, while Output and Hex fonts have their own persisted families and sizes.
+- Background images: `BackgroundImageService` holds one profile per target (`DocumentViewer`,
+  `REPL`, `CodeEditor`, `Logger`, `Hex Editor`, `Default`), resolves files/folders and theme
+  filters (`d|path`, `l|path`, `theme=Name|path`), rotates on a DispatcherTimer when configured,
+  and renders via `Draw(context, bounds, target)` from `CodeView`, `EditableCodeView`,
+  `ReplEditorView`, `BackgroundImageHost` (Output/REPL) and `HexView`. The Options page previews
+  the selected profile through the same renderer.
+- Disassembler: `DisassemblerSettings` carries the active syntax plus full Masm/Nasm/Gas style
+  objects, content flags (`ShowCode`, `ShowILCode`, address/bytes/labels/blank-line) and
+  `OpenNewTab`. `X86DisassemblyFormatter` maps them to Iced `MasmFormatter`/`NasmFormatter`/
+  `GasFormatter`; `NativeDisassembler` (Debugger disassembly pane) formats decoded instructions
+  through `DisassemblerSettingsStore.Current`, and `DebugCodeIntegrationService.GoToDisassemblyAsync`
+  consumes `ShowCode`/`ShowILCode`/`OpenNewTab` when falling back to a managed code/IL document.
+- File loading: `AssemblyLoadOptions.UseMemoryMappedIO` selects memory-mapped vs in-memory
+  `ModuleDefMD` loading in `AssemblyWorkspace` (exposed as `LoadedAssembly.LoadedWithMemoryMappedIO`);
+  `HexDocument.FromFile(path, useMemoryMappedIO)` mirrors the same choice for hex views
+  (`HexDocument.IsMemoryMapped`, bound through `HexView.UseMemoryMappedIO`). Both read the
+  Environment > General setting.
+- Compiler: C# options come from `MainWindowViewModel.CreateCSharpCompileOptions()`; Visual Basic
+  options use `VisualBasicCompileOptions` (Abstractions) from
+  `MainWindowViewModel.CreateVisualBasicCompileOptions()`, backed by the persisted
+  `VisualBasicCompiler*` settings page for the VB edit/compile path.
 

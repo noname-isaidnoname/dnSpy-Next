@@ -38,9 +38,25 @@ public partial class ReplPanelView : UserControl
 		if (_vm is not null)
 		{
 			_vm.ScriptOutputLines.CollectionChanged += OnOutputLinesChanged;
+			_vm.PropertyChanged += OnVmPropertyChanged;
 			_lineNumbersItem!.IsChecked = _vm.ReplLineNumbers;
 			_wordWrapItem!.IsChecked = _vm.ReplWordWrap;
+			ApplyOutputScrollBars();
 		}
+	}
+
+	private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName is nameof(MainWindowViewModel.ReplHorizontalScrollBar) or nameof(MainWindowViewModel.ReplVerticalScrollBar))
+			ApplyOutputScrollBars();
+	}
+
+	private void ApplyOutputScrollBars()
+	{
+		if (_vm is null || OutputScroll is null)
+			return;
+		OutputScroll.HorizontalScrollBarVisibility = _vm.ReplHorizontalScrollBar ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto : Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
+		OutputScroll.VerticalScrollBarVisibility = _vm.ReplVerticalScrollBar ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto : Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
 	}
 
 	private void OnOutputLinesChanged(object? sender, NotifyCollectionChangedEventArgs e)

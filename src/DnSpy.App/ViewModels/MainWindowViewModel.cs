@@ -1136,7 +1136,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         StatusMessage = $"Loading {Path.GetFileName(path)}…";
         try
         {
-            var assembly = await Task.Run(() => Workspace.LoadAssembly(path));
+            var loadOptions = CreateAssemblyLoadOptions();
+            var assembly = await Task.Run(() => Workspace.LoadAssembly(path, loadOptions));
             Explorer.AddAssembly(assembly);
             RestoreBookmarksForAssembly(assembly);
             AddRecentFile(path);

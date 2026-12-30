@@ -544,6 +544,29 @@ public sealed record CSharpCompileOptions
     public static CSharpCompileOptions Default { get; } = new();
 }
 
+/// <summary>
+/// Roslyn Visual Basic compiler options applied to VB compiles (baseline Visual Basic compiler
+/// settings page). Consumed by the VB edit/compile workstream via
+/// MainWindowViewModel.CreateVisualBasicCompileOptions().
+/// </summary>
+public sealed record VisualBasicCompileOptions
+{
+    /// <summary>Conditional compilation symbols separated by ';' or ','; Key=Value pairs are allowed.</summary>
+    public string PreprocessorSymbols { get; init; } = "";
+
+    public bool Optimize { get; init; }
+    public bool OptionExplicit { get; init; } = true;
+    public bool OptionInfer { get; init; } = true;
+    public bool OptionStrict { get; init; }
+    public bool OptionCompareBinary { get; init; } = true;
+    public bool EmbedVBRuntime { get; init; }
+
+    /// <summary>Optional extra metadata reference file paths (added assembly references).</summary>
+    public IReadOnlyList<string>? AdditionalReferencePaths { get; init; }
+
+    public static VisualBasicCompileOptions Default { get; } = new();
+}
+
 /// <summary>Cursor kinds / compilation modes used by the Edit Code window (fmr. dnSpy.AsmEditor CompilationKind).</summary>
 public enum CompilationKind
 {

@@ -371,7 +371,7 @@ public sealed class ShellParityP0Tests
 	{
 		Assert.Contains(ThemeManager.All, t => t.Kind == ThemeKind.Blue && t.DisplayName == "Blue");
 		Assert.DoesNotContain(ThemeManager.All, t => t.DisplayName.Contains("Classic", StringComparison.Ordinal));
-		Assert.Equal(new[] { "Dark", "Light", "Blue" }, ThemeManager.All.Select(t => t.DisplayName).ToArray());
+		Assert.Equal(new[] { "Dark", "Light", "Blue", "High Contrast" }, ThemeManager.All.Select(t => t.DisplayName).ToArray());
 
 		var dark = ThemeManager.Get(ThemeKind.Dark);
 		Assert.Equal(Color.Parse("#2D2D30"), dark.WindowBackground);

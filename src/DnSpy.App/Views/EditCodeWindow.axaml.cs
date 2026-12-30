@@ -301,6 +301,20 @@ public partial class EditCodeWindow : Window
         target.UseVirtualSpace = source.UseVirtualSpace;
         target.HorizontalScrollBarVisibility = source.HorizontalScrollBarVisibility;
         target.VerticalScrollBarVisibility = source.VerticalScrollBarVisibility;
+        target.BlockStructureLineKind = source.BlockStructureLineKind;
+        target.SelectionMargin = source.SelectionMargin;
+        target.HighlightReferences = source.HighlightReferences;
+        target.DisplayUrlsAsHyperlinks = source.DisplayUrlsAsHyperlinks;
+        target.WordWrapVisualGlyphs = source.WordWrapVisualGlyphs;
+        target.HighlightRelatedKeywords = source.HighlightRelatedKeywords;
+        target.BraceMatching = source.BraceMatching;
+        target.ShowBlockStructure = source.ShowBlockStructure;
+        target.CompressEmptyOrWhitespaceLines = source.CompressEmptyOrWhitespaceLines;
+        target.CompressNonLetterLines = source.CompressNonLetterLines;
+        target.MinimumLineSpacing = source.MinimumLineSpacing;
+        target.GlyphMargin = source.GlyphMargin;
+        target.CutOrCopyBlankLineIfNoSelection = source.CutOrCopyBlankLineIfNoSelection;
+        target.ForceClearTypeIfNeeded = source.ForceClearTypeIfNeeded;
         target.IsReadOnly = source.IsReadOnly;
     }
 
@@ -360,6 +374,20 @@ public partial class EditCodeWindow : Window
         view.UseVirtualSpace = ViewModel.UseVirtualSpace;
         view.HorizontalScrollBarVisibility = ViewModel.HorizontalScrollBarVisibility;
         view.VerticalScrollBarVisibility = ViewModel.VerticalScrollBarVisibility;
+        view.BlockStructureLineKind = ViewModel.BlockStructureLineKind;
+        view.SelectionMargin = ViewModel.SelectionMargin;
+        view.HighlightReferences = ViewModel.HighlightReferences;
+        view.DisplayUrlsAsHyperlinks = ViewModel.DisplayUrlsAsHyperlinks;
+        view.WordWrapVisualGlyphs = ViewModel.WordWrapVisualGlyphs;
+        view.HighlightRelatedKeywords = ViewModel.HighlightRelatedKeywords;
+        view.BraceMatching = ViewModel.BraceMatching;
+        view.ShowBlockStructure = ViewModel.ShowBlockStructure;
+        view.CompressEmptyOrWhitespaceLines = ViewModel.CompressEmptyOrWhitespaceLines;
+        view.CompressNonLetterLines = ViewModel.CompressNonLetterLines;
+        view.MinimumLineSpacing = ViewModel.MinimumLineSpacing;
+        view.GlyphMargin = ViewModel.GlyphMargin;
+        view.CutOrCopyBlankLineIfNoSelection = ViewModel.CutOrCopyBlankLineIfNoSelection;
+        view.ForceClearTypeIfNeeded = ViewModel.ForceClearTypeIfNeeded;
         view.IsReadOnly = ViewModel.IsCompiling;
     }
 
@@ -485,7 +513,14 @@ public partial class EditCodeWindow : Window
             nameof(EditCodeWindowViewModel.EnableHyperlinks) or nameof(EditCodeWindowViewModel.MouseWheelZoomEnabled) or
             nameof(EditCodeWindowViewModel.ShowZoomControl) or nameof(EditCodeWindowViewModel.LineSeparators) or
             nameof(EditCodeWindowViewModel.UseVirtualSpace) or nameof(EditCodeWindowViewModel.HorizontalScrollBarVisibility) or
-            nameof(EditCodeWindowViewModel.VerticalScrollBarVisibility) or nameof(EditCodeWindowViewModel.IsCompiling))
+            nameof(EditCodeWindowViewModel.VerticalScrollBarVisibility) or nameof(EditCodeWindowViewModel.BlockStructureLineKind) or
+            nameof(EditCodeWindowViewModel.SelectionMargin) or nameof(EditCodeWindowViewModel.HighlightReferences) or
+            nameof(EditCodeWindowViewModel.DisplayUrlsAsHyperlinks) or nameof(EditCodeWindowViewModel.WordWrapVisualGlyphs) or
+            nameof(EditCodeWindowViewModel.HighlightRelatedKeywords) or nameof(EditCodeWindowViewModel.BraceMatching) or
+            nameof(EditCodeWindowViewModel.ShowBlockStructure) or nameof(EditCodeWindowViewModel.CompressEmptyOrWhitespaceLines) or
+            nameof(EditCodeWindowViewModel.CompressNonLetterLines) or nameof(EditCodeWindowViewModel.MinimumLineSpacing) or
+            nameof(EditCodeWindowViewModel.GlyphMargin) or nameof(EditCodeWindowViewModel.CutOrCopyBlankLineIfNoSelection) or
+            nameof(EditCodeWindowViewModel.ForceClearTypeIfNeeded) or nameof(EditCodeWindowViewModel.IsCompiling))
         {
             if (_uiReady && !_isClosed)
                 ApplyViewBindingOverrides(ActiveEditor);

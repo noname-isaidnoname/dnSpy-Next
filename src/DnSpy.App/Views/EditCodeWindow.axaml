@@ -123,6 +123,20 @@
                                                UseVirtualSpace="{Binding UseVirtualSpace}"
                                                HorizontalScrollBarVisibility="{Binding HorizontalScrollBarVisibility}"
                                                VerticalScrollBarVisibility="{Binding VerticalScrollBarVisibility}"
+                                               BlockStructureLineKind="{Binding BlockStructureLineKind}"
+                                               SelectionMargin="{Binding SelectionMargin}"
+                                               HighlightReferences="{Binding HighlightReferences}"
+                                               DisplayUrlsAsHyperlinks="{Binding DisplayUrlsAsHyperlinks}"
+                                               WordWrapVisualGlyphs="{Binding WordWrapVisualGlyphs}"
+                                               HighlightRelatedKeywords="{Binding HighlightRelatedKeywords}"
+                                               BraceMatching="{Binding BraceMatching}"
+                                               ShowBlockStructure="{Binding ShowBlockStructure}"
+                                               CompressEmptyOrWhitespaceLines="{Binding CompressEmptyOrWhitespaceLines}"
+                                               CompressNonLetterLines="{Binding CompressNonLetterLines}"
+                                               MinimumLineSpacing="{Binding MinimumLineSpacing}"
+                                               GlyphMargin="{Binding GlyphMargin}"
+                                               CutOrCopyBlankLineIfNoSelection="{Binding CutOrCopyBlankLineIfNoSelection}"
+                                               ForceClearTypeIfNeeded="{Binding ForceClearTypeIfNeeded}"
                                                IsReadOnly="{Binding IsCompiling}" />
                     </Grid>
                     <!-- Incremental search overlay -->

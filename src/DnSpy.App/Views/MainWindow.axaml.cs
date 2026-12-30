@@ -600,7 +600,7 @@ public partial class MainWindow : Window
             return;
         menu.Items.Clear();
         var themes = ThemeManager.AllSelectableThemes
-            .Where(t => !t.IsHighContrast || ThemeManager.ShowAllThemes || ThemeManager.IsHighContrast)
+            .Where(t => !t.IsHighContrast || ThemeManager.ShowAllThemes || ThemeManager.IsHighContrast || ReferenceEquals(t, ThemeManager.Current))
             .ToList();
         if (themes.Count == 0)
             themes = ThemeManager.All.ToList();

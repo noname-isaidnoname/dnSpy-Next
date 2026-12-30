@@ -630,7 +630,7 @@ public sealed class SettingsParityP1Tests
 			Assert.True(dialog.SelectCategoryByKey("environment.fonts"));
 			ForceRender(dialog);
 			var fontCategory = FindNamed<ComboBox>(dialog, "FontCategoryCombo")!;
-			Assert.Equal(2, fontCategory.ItemCount);
+			Assert.Equal(4, fontCategory.ItemCount);
 			var fontSizeCombo = FindNamed<ComboBox>(dialog, "FontSizeCombo")!;
 			var presetTexts = fontSizeCombo.Items.OfType<string>().ToList();
 			Assert.Contains("6", presetTexts);

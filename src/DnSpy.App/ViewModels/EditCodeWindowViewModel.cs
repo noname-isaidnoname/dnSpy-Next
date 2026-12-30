@@ -410,6 +410,20 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     public bool UseVirtualSpace => _main.CodeEditorUseVirtualSpace;
     public int HorizontalScrollBarVisibility => _main.CodeEditorHorizontalScrollBarVisibility;
     public int VerticalScrollBarVisibility => _main.CodeEditorVerticalScrollBarVisibility;
+    public int BlockStructureLineKind => _main.CodeEditorBlockStructureLineKind;
+    public bool SelectionMargin => _main.CodeEditorSelectionMargin;
+    public bool HighlightReferences => _main.CodeEditorHighlightReferences;
+    public bool DisplayUrlsAsHyperlinks => _main.CodeEditorDisplayUrlsAsHyperlinks;
+    public bool WordWrapVisualGlyphs => _main.CodeEditorWordWrapVisualGlyphs;
+    public bool HighlightRelatedKeywords => _main.CodeEditorHighlightRelatedKeywords;
+    public bool BraceMatching => _main.CodeEditorBraceMatching;
+    public bool ShowBlockStructure => _main.CodeEditorShowBlockStructure;
+    public bool CompressEmptyOrWhitespaceLines => _main.CodeEditorCompressEmptyOrWhitespaceLines;
+    public bool CompressNonLetterLines => _main.CodeEditorCompressNonLetterLines;
+    public bool MinimumLineSpacing => _main.CodeEditorMinimumLineSpacing;
+    public bool GlyphMargin => _main.CodeEditorGlyphMargin;
+    public bool CutOrCopyBlankLineIfNoSelection => _main.CodeEditorCutOrCopyBlankLineIfNoSelection;
+    public bool ForceClearTypeIfNeeded => _main.CodeEditorForceClearTypeIfNeeded;
     public CSharpCompileOptions CompileOptions => CreateCompileOptionsWithReferences();
     public bool AutoCompileEnabled => _main.AutoCompileEnabled;
     public int AutoCompileDelayMilliseconds => _main.AutoCompileDelayMilliseconds;
@@ -1580,6 +1594,34 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(HorizontalScrollBarVisibility));
         else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorVerticalScrollBarVisibility))
             OnPropertyChanged(nameof(VerticalScrollBarVisibility));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorBlockStructureLineKind))
+            OnPropertyChanged(nameof(BlockStructureLineKind));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorSelectionMargin))
+            OnPropertyChanged(nameof(SelectionMargin));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorHighlightReferences))
+            OnPropertyChanged(nameof(HighlightReferences));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorDisplayUrlsAsHyperlinks))
+            OnPropertyChanged(nameof(DisplayUrlsAsHyperlinks));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorWordWrapVisualGlyphs))
+            OnPropertyChanged(nameof(WordWrapVisualGlyphs));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorHighlightRelatedKeywords))
+            OnPropertyChanged(nameof(HighlightRelatedKeywords));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorBraceMatching))
+            OnPropertyChanged(nameof(BraceMatching));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorShowBlockStructure))
+            OnPropertyChanged(nameof(ShowBlockStructure));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorCompressEmptyOrWhitespaceLines))
+            OnPropertyChanged(nameof(CompressEmptyOrWhitespaceLines));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorCompressNonLetterLines))
+            OnPropertyChanged(nameof(CompressNonLetterLines));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorMinimumLineSpacing))
+            OnPropertyChanged(nameof(MinimumLineSpacing));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorGlyphMargin))
+            OnPropertyChanged(nameof(GlyphMargin));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorCutOrCopyBlankLineIfNoSelection))
+            OnPropertyChanged(nameof(CutOrCopyBlankLineIfNoSelection));
+        else if (e.PropertyName == nameof(MainWindowViewModel.CodeEditorForceClearTypeIfNeeded))
+            OnPropertyChanged(nameof(ForceClearTypeIfNeeded));
         else if (e.PropertyName is nameof(MainWindowViewModel.AutoCompileEnabled) or nameof(MainWindowViewModel.AutoCompileDelayMilliseconds))
         {
             OnPropertyChanged(nameof(AutoCompileEnabled));

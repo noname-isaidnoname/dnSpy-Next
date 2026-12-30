@@ -1,3 +1,4 @@
+using DnSpy.Core;
 using DnSpy.Extensions;
 using Iced.Intel;
 
@@ -39,6 +40,7 @@ public static class NativeDisassembler
 			instructionCount = 32;
 		try
 		{
+			var settings = DisassemblerSettingsStore.Current;
 			var codeReader = new ByteArrayCodeReader(bytes);
 			Decoder decoder = Decoder.Create(is64Bit ? 64 : 32, codeReader, address);
 			var instructions = new List<DebugDisassemblyInstruction>(Math.Min(instructionCount, 256));
@@ -56,7 +58,7 @@ public static class NativeDisassembler
 				Buffer.BlockCopy(bytes, offset, instructionBytes, 0, length);
 				instructions.Add(new DebugDisassemblyInstruction(
 					instruction.IP,
-					instruction.ToString(),
+					X86DisassemblyFormatter.FormatInstruction(instruction, settings),
 					instructionBytes));
 				consumed = offset + length;
 				if (instruction.IsInvalid)

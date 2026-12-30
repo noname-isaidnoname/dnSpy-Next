@@ -14,6 +14,9 @@ public sealed class AssemblyLoadOptions
 
     /// <summary>Automatically open assemblies from <see cref="SearchDirectories"/>? Kept for API parity; not used by default.</summary>
     public bool AutoLoadReferences { get; init; }
+
+    /// <summary>Memory-map the assembly file instead of reading it into memory (baseline UseMemoryMappedIO).</summary>
+    public bool UseMemoryMappedIO { get; init; }
 }
 
 public enum AssemblyNodeKind
@@ -80,6 +83,8 @@ public sealed class LoadedAssembly : IDisposable
 
     public string Id { get; }
     public string Path { get; }
+    /// <summary>True when the assembly module was opened with memory-mapped IO.</summary>
+    public bool LoadedWithMemoryMappedIO { get; internal set; }
     public string FileName => System.IO.Path.GetFileName(Path);
     public string Directory => System.IO.Path.GetDirectoryName(Path) ?? ".";
     public ModuleDefMD Module => _modules[0];

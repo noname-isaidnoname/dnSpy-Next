@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
@@ -27,6 +28,13 @@ public sealed class OutputEntry : ObservableObject
 	private string _timestampFormat = AppSettings.DefaultOutputTimestampFormat;
 	private bool _highlightCurrentLine = true;
 	private bool _isCurrent;
+	private int _tabSize = 4;
+	private bool _convertTabsToSpaces;
+	private bool _lineSeparators = true;
+	private bool _compressed;
+	private bool _minimumLineSpacing;
+	private bool _selectionMargin = true;
+	private bool _glyphMargin = true;
 
 	public DateTime Timestamp { get; init; } = DateTime.Now;
 	public OutputLevel Level { get; init; }
@@ -91,6 +99,124 @@ public sealed class OutputEntry : ObservableObject
 		}
 	}
 
+	public int TabSize
+	{
+		get => _tabSize;
+		set
+		{
+			if (SetProperty(ref _tabSize, Math.Clamp(value, 1, 60)))
+				OnPropertyChanged(nameof(DisplayMessage));
+		}
+	}
+
+	public bool ConvertTabsToSpaces
+	{
+		get => _convertTabsToSpaces;
+		set
+		{
+			if (SetProperty(ref _convertTabsToSpaces, value))
+				OnPropertyChanged(nameof(DisplayMessage));
+		}
+	}
+
+	/// <summary>Message text with tabs expanded according to the Output Tabs options.</summary>
+	public string DisplayMessage
+	{
+		get
+		{
+			if (string.IsNullOrEmpty(Message) || !_convertTabsToSpaces || !Message.Contains('\t', StringComparison.Ordinal))
+				return Message;
+			var sb = new StringBuilder(Message.Length + 8);
+			int column = 0;
+			foreach (char c in Message)
+			{
+				if (c == '\t')
+				{
+					int spaces = _tabSize - (column % _tabSize);
+					if (spaces <= 0)
+						spaces = _tabSize;
+					sb.Append(' ', spaces);
+					column += spaces;
+				}
+				else
+				{
+					sb.Append(c);
+					column++;
+				}
+			}
+			return sb.ToString();
+		}
+	}
+
+	public bool LineSeparators
+	{
+		get => _lineSeparators;
+		set
+		{
+			if (SetProperty(ref _lineSeparators, value))
+			{
+				OnPropertyChanged(nameof(RowBorderThickness));
+				OnPropertyChanged(nameof(RowBorderBrush));
+			}
+		}
+	}
+
+	public bool Compressed
+	{
+		get => _compressed;
+		set
+		{
+			if (SetProperty(ref _compressed, value))
+				OnPropertyChanged(nameof(RowPadding));
+		}
+	}
+
+	public bool MinimumLineSpacing
+	{
+		get => _minimumLineSpacing;
+		set
+		{
+			if (SetProperty(ref _minimumLineSpacing, value))
+				OnPropertyChanged(nameof(RowPadding));
+		}
+	}
+
+	public bool SelectionMargin
+	{
+		get => _selectionMargin;
+		set
+		{
+			if (SetProperty(ref _selectionMargin, value))
+				OnPropertyChanged(nameof(RowPadding));
+		}
+	}
+
+	public bool GlyphMargin
+	{
+		get => _glyphMargin;
+		set
+		{
+			if (SetProperty(ref _glyphMargin, value))
+				OnPropertyChanged(nameof(RowPadding));
+		}
+	}
+
+	public Thickness RowPadding
+	{
+		get
+		{
+			double horizontal = _selectionMargin ? 8 : 2;
+			double vertical = _compressed || _minimumLineSpacing ? 0 : 2;
+			return new Thickness(horizontal, vertical, 8, vertical);
+		}
+	}
+
+	public Thickness RowBorderThickness => _lineSeparators ? new Thickness(0, 0, 0, 1) : new Thickness(0);
+
+	public IBrush RowBorderBrush => _lineSeparators
+		? new ImmutableSolidColorBrush(ThemeManager.Current.BorderLight)
+		: Brushes.Transparent;
+
 	public string IconHint => Level switch
 	{
 		OutputLevel.Error => "StatusError",
@@ -114,6 +240,29 @@ public sealed class OutputPanelViewModel : ObservableObject
 	private string _filterText = "";
 	private bool _highlightCurrentLine = true;
 	private bool _showVirtualSpace;
+	private int _tabSize = 4;
+	private int _indentationSize = 4;
+	private bool _convertTabsToSpaces;
+	private bool _horizontalScrollBar = true;
+	private bool _verticalScrollBar = true;
+	private bool _highlightReferences = true;
+	private bool _highlightRelatedKeywords = true;
+	private bool _braceMatching = true;
+	private bool _lineSeparators = true;
+	private bool _showBlockStructure = true;
+	private int _blockStructureLineKind = 3;
+	private bool _compressEmptyOrWhitespaceLines;
+	private bool _compressNonLetterLines;
+	private bool _minimumLineSpacing;
+	private bool _selectionMargin = true;
+	private bool _glyphMargin = true;
+	private bool _mouseWheelZoom = true;
+	private bool _showZoomControl = true;
+	private bool _wordWrapVisualGlyphs = true;
+	private bool _displayUrlsAsHyperlinks = true;
+	private bool _cutOrCopyBlankLineIfNoSelection = true;
+	private bool _forceClearTypeIfNeeded;
+	private double _zoom = 100;
 	private bool _clearing;
 	private OutputEntry? _currentEntry;
 	private readonly Dictionary<string, int> _sourceLineNumbers = new(StringComparer.Ordinal);
@@ -172,9 +321,124 @@ public sealed class OutputPanelViewModel : ObservableObject
 		}
 	}
 
-	/// <summary>Disables horizontal scrolling while wrapping so long output lines wrap at the viewport edge.</summary>
+	/// <summary>Disables horizontal scrolling while wrapping or when the horizontal scroll bar is disabled.</summary>
 	public ScrollBarVisibility HorizontalScrollBarVisibility =>
-		_wordWrap ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+		_wordWrap || !_horizontalScrollBar ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+
+	public ScrollBarVisibility VerticalScrollBarVisibility =>
+		_verticalScrollBar ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+
+	public int TabSize
+	{
+		get => _tabSize;
+		set
+		{
+			if (!SetProperty(ref _tabSize, Math.Clamp(value, 1, 60)))
+				return;
+			foreach (var entry in Entries)
+				entry.TabSize = value;
+			OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	public int IndentationSize
+	{
+		get => _indentationSize;
+		set
+		{
+			if (SetProperty(ref _indentationSize, Math.Clamp(value, 1, 16)))
+				OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	public bool ConvertTabsToSpaces
+	{
+		get => _convertTabsToSpaces;
+		set
+		{
+			if (!SetProperty(ref _convertTabsToSpaces, value))
+				return;
+			foreach (var entry in Entries)
+				entry.ConvertTabsToSpaces = value;
+			OptionsChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	public bool HorizontalScrollBar
+	{
+		get => _horizontalScrollBar;
+		set
+		{
+			if (SetProperty(ref _horizontalScrollBar, value))
+				OnPropertyChanged(nameof(HorizontalScrollBarVisibility));
+		}
+	}
+
+	public bool VerticalScrollBar
+	{
+		get => _verticalScrollBar;
+		set
+		{
+			if (SetProperty(ref _verticalScrollBar, value))
+				OnPropertyChanged(nameof(VerticalScrollBarVisibility));
+		}
+	}
+
+	public bool HighlightReferences { get => _highlightReferences; set { if (SetProperty(ref _highlightReferences, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool HighlightRelatedKeywords { get => _highlightRelatedKeywords; set { if (SetProperty(ref _highlightRelatedKeywords, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool BraceMatching { get => _braceMatching; set { if (SetProperty(ref _braceMatching, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool ShowBlockStructure
+	{
+		get => _showBlockStructure;
+		set { if (SetProperty(ref _showBlockStructure, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public int BlockStructureLineKind { get => _blockStructureLineKind; set { if (SetProperty(ref _blockStructureLineKind, Math.Clamp(value, 0, 4))) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool CompressEmptyOrWhitespaceLines
+	{
+		get => _compressEmptyOrWhitespaceLines;
+		set { if (SetProperty(ref _compressEmptyOrWhitespaceLines, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool CompressNonLetterLines
+	{
+		get => _compressNonLetterLines;
+		set { if (SetProperty(ref _compressNonLetterLines, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool MinimumLineSpacing
+	{
+		get => _minimumLineSpacing;
+		set { if (SetProperty(ref _minimumLineSpacing, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool SelectionMargin
+	{
+		get => _selectionMargin;
+		set { if (SetProperty(ref _selectionMargin, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool GlyphMargin { get => _glyphMargin; set { if (SetProperty(ref _glyphMargin, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } } }
+	public bool LineSeparators
+	{
+		get => _lineSeparators;
+		set { if (SetProperty(ref _lineSeparators, value)) { UpdateEntryRowStyle(); OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	}
+	public bool MouseWheelZoom { get => _mouseWheelZoom; set { if (SetProperty(ref _mouseWheelZoom, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool ShowZoomControl { get => _showZoomControl; set { if (SetProperty(ref _showZoomControl, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool WordWrapVisualGlyphs { get => _wordWrapVisualGlyphs; set { if (SetProperty(ref _wordWrapVisualGlyphs, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool DisplayUrlsAsHyperlinks { get => _displayUrlsAsHyperlinks; set { if (SetProperty(ref _displayUrlsAsHyperlinks, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool CutOrCopyBlankLineIfNoSelection { get => _cutOrCopyBlankLineIfNoSelection; set { if (SetProperty(ref _cutOrCopyBlankLineIfNoSelection, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public bool ForceClearTypeIfNeeded { get => _forceClearTypeIfNeeded; set { if (SetProperty(ref _forceClearTypeIfNeeded, value)) OptionsChanged?.Invoke(this, EventArgs.Empty); } }
+	public double Zoom
+	{
+		get => _zoom;
+		set
+		{
+			var clamped = double.IsFinite(value) ? Math.Clamp(value, 20, 400) : 100;
+			if (SetProperty(ref _zoom, clamped))
+			{
+				OnPropertyChanged(nameof(EffectiveFontScale));
+				OptionsChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+	}
+	public double EffectiveFontScale => _zoom / 100.0;
 
 	public bool ShowLineNumbers
 	{
@@ -269,6 +533,44 @@ public sealed class OutputPanelViewModel : ObservableObject
 		RefreshFilter();
 	}
 
+	/// <summary>Applies every persisted Output Window option.</summary>
+	public void ApplyOptions(AppSettings s)
+	{
+		if (s is null)
+			return;
+		ShowTimestamps = s.OutputShowTimestamps;
+		TimestampFormat = s.OutputTimestampFormat;
+		WordWrap = s.OutputWordWrap;
+		ShowLineNumbers = s.OutputShowLineNumbers;
+		HighlightCurrentLine = s.OutputHighlightCurrentLine;
+		ShowVirtualSpace = s.OutputShowVirtualSpace;
+		FilterText = s.OutputFilterText;
+		TabSize = s.OutputTabSize;
+		IndentationSize = s.OutputIndentationSize;
+		ConvertTabsToSpaces = s.OutputConvertTabsToSpaces;
+		HorizontalScrollBar = s.OutputHorizontalScrollBar;
+		VerticalScrollBar = s.OutputVerticalScrollBar;
+		HighlightReferences = s.OutputHighlightReferences;
+		HighlightRelatedKeywords = s.OutputHighlightRelatedKeywords;
+		BraceMatching = s.OutputBraceMatching;
+		LineSeparators = s.OutputLineSeparators;
+		ShowBlockStructure = s.OutputShowBlockStructure;
+		BlockStructureLineKind = s.OutputBlockStructureLineKind;
+		CompressEmptyOrWhitespaceLines = s.OutputCompressEmptyOrWhitespaceLines;
+		CompressNonLetterLines = s.OutputCompressNonLetterLines;
+		MinimumLineSpacing = s.OutputMinimumLineSpacing;
+		SelectionMargin = s.OutputSelectionMargin;
+		GlyphMargin = s.OutputGlyphMargin;
+		MouseWheelZoom = s.OutputMouseWheelZoom;
+		ShowZoomControl = s.OutputShowZoomControl;
+		WordWrapVisualGlyphs = s.OutputWordWrapVisualGlyphs;
+		DisplayUrlsAsHyperlinks = s.OutputDisplayUrlsAsHyperlinks;
+		CutOrCopyBlankLineIfNoSelection = s.OutputCutOrCopyBlankLineIfNoSelection;
+		ForceClearTypeIfNeeded = s.OutputForceClearTypeIfNeeded;
+		Zoom = s.OutputZoom;
+		RefreshFilter();
+	}
+
 	public void Add(string message, OutputLevel level = OutputLevel.Info) => Add(message, level, DefaultSource);
 
 	public void Add(string message, OutputLevel level, string source)
@@ -292,7 +594,10 @@ public sealed class OutputPanelViewModel : ObservableObject
 				ShowTimestamp = _showTimestamps,
 				TimestampFormat = _timestampFormat,
 				HighlightCurrentLine = _highlightCurrentLine,
+				TabSize = _tabSize,
+				ConvertTabsToSpaces = _convertTabsToSpaces,
 			};
+			ApplyRowStyleToEntry(entry);
 			Entries.Add(entry);
 			if (string.Equals(source, _selectedSource, StringComparison.Ordinal) && MatchesFilter(entry))
 			{
@@ -331,6 +636,25 @@ public sealed class OutputPanelViewModel : ObservableObject
 		OnPropertyChanged(nameof(HasEntries));
 		OnPropertyChanged(nameof(EntryCount));
 		OnPropertyChanged(nameof(CountText));
+	}
+
+	private void ApplyRowStyleToEntry(OutputEntry entry)
+	{
+		if (entry is null)
+			return;
+		bool isBlank = string.IsNullOrWhiteSpace(entry.Message);
+		bool nonLetter = entry.Message is { Length: > 0 } && !entry.Message.Any(char.IsLetterOrDigit);
+		entry.LineSeparators = _lineSeparators;
+		entry.Compressed = (_compressEmptyOrWhitespaceLines && isBlank) || (_compressNonLetterLines && nonLetter);
+		entry.MinimumLineSpacing = _minimumLineSpacing;
+		entry.SelectionMargin = _selectionMargin;
+		entry.GlyphMargin = _glyphMargin;
+	}
+
+	private void UpdateEntryRowStyle()
+	{
+		foreach (var entry in Entries)
+			ApplyRowStyleToEntry(entry);
 	}
 
 	private bool MatchesFilter(OutputEntry entry)
