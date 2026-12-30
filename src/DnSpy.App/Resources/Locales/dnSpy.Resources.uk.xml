@@ -811,7 +811,7 @@
     <value>_Версія</value>
   </data>
   <data name="ExportToProject_SolutionFilename" xml:space="preserve">
-    <value>_Solution</value>
+    <value>_Рішення</value>
   </data>
   <data name="ExportToProject_UnpackResources" xml:space="preserve">
     <value>_Розпакувати ресурси</value>
@@ -906,7 +906,7 @@
     <value>Ctrl+Shift+P</value>
   </data>
   <data name="About_Wiki" xml:space="preserve">
-    <value>_Wiki</value>
+    <value>_Вікі</value>
   </data>
   <data name="Window_Output" xml:space="preserve">
     <value>Вивід</value>
@@ -1531,7 +1531,7 @@
     <value>Текстовий редактор</value>
   </data>
   <data name="Search_BigEndianToolTip" xml:space="preserve">
-    <value>Big endian</value>
+    <value>Великий порядок байтів</value>
   </data>
   <data name="ShortCutKeyAlt8" xml:space="preserve">
     <value>Alt+8</value>
@@ -1573,7 +1573,7 @@
     <value>зміщення</value>
   </data>
   <data name="BigEndian" xml:space="preserve">
-    <value>Big Endian</value>
+    <value>Великий порядок байтів</value>
   </data>
   <data name="CopyDataCommand" xml:space="preserve">
     <value>Копіювати {0}</value>
@@ -2923,7 +2923,7 @@
     <value>yield return (ітератори)</value>
   </data>
   <data name="Recreated_0314" xml:space="preserve">
-    <value>Async / await</value>
+    <value>Асинхронний / await</value>
   </data>
   <data name="Recreated_0315" xml:space="preserve">
     <value>Асинхронні перелічувачі та await foreach</value>
@@ -2968,7 +2968,7 @@
     <value>Параметри ref readonly</value>
   </data>
   <data name="Recreated_0329" xml:space="preserve">
-    <value>Scoped ref</value>
+    <value>Реф із областю дії</value>
   </data>
   <data name="Recreated_0330" xml:space="preserve">
     <value>Рядкові літерали UTF-8</value>
@@ -4444,7 +4444,7 @@
     <value>Вікно виводу</value>
   </data>
   <data name="Recreated_0849" xml:space="preserve">
-    <value>OK</value>
+    <value>добре</value>
   </data>
   <data name="Recreated_0850" xml:space="preserve">
     <value>Активувати</value>
@@ -4919,70 +4919,70 @@
   </data>
 
 <data name="Recreated_1900">
-    <value>Edit _Method (VB)…</value>
+    <value>Редагувати _метод (VB)…</value>
   </data>
 <data name="Recreated_1901">
-    <value>Edit _Class (VB)…</value>
+    <value>Редагувати _клас (VB)…</value>
   </data>
 <data name="Recreated_1902">
-    <value>Add Class _Members (VB)…</value>
+    <value>Додати _члени класу (VB)…</value>
   </data>
 <data name="Recreated_1903">
-    <value>Add _Class (VB)…</value>
+    <value>Додати _клас (VB)…</value>
   </data>
 <data name="Recreated_1904">
-    <value>Edit Assembly Attributes (VB)…</value>
+    <value>Редагувати атрибути збірки (VB)…</value>
   </data>
 <data name="Recreated_1905">
-    <value>Edit Method (VB)…</value>
+    <value>Редагувати метод (VB)…</value>
   </data>
 <data name="Recreated_1906">
-    <value>Edit Class (VB)…</value>
+    <value>Редагувати клас (VB)…</value>
   </data>
 <data name="Recreated_1907">
-    <value>Add Class Members (VB)…</value>
+    <value>Додати члени класу (VB)…</value>
   </data>
 <data name="Recreated_1908">
-    <value>Add Class (VB)…</value>
+    <value>Додати клас (VB)…</value>
   </data>
 
 <data name="Recreated_1007">
-    <value>Hex Editor</value>
+    <value>Шістнадцятковий редактор</value>
   </data>
 <data name="Recreated_1008">
-    <value>User Interface</value>
+    <value>Інтерфейс користувача</value>
   </data>
 <data name="Recreated_1009">
-    <value>Hex Editor font</value>
+    <value>Шрифт шістнадцяткового редактора</value>
   </data>
 <data name="Recreated_1010">
-    <value>Font family list</value>
+    <value>Список сімейств шрифтів</value>
   </data>
 <data name="Recreated_1011">
-    <value>Font size</value>
+    <value>Розмір шрифту</value>
   </data>
 <data name="Recreated_1012">
-    <value>UI font family list</value>
+    <value>Список сімейств шрифтів інтерфейсу</value>
   </data>
 <data name="Recreated_1013">
-    <value>User interface font</value>
+    <value>Шрифт інтерфейсу користувача</value>
   </data>
 <data name="Recreated_1014">
     <value>px</value>
   </data>
 <data name="Recreated_1015">
-    <value>Used by the Hex Editor and Debugger Memory hex views.</value>
+    <value>Використовується в шістнадцяткових поданнях редактора та пам’яті зневаджувача.</value>
   </data>
 <data name="Recreated_1016">
-    <value>Applied to the application chrome and dialogs.</value>
+    <value>Застосовується до оформлення програми та діалогових вікон.</value>
   </data>
 <data name="Recreated_1017">
-    <value>Copy All Logs to Clipboard</value>
+    <value>Копіювати всі журнали в буфер обміну</value>
   </data>
 <data name="Recreated_1018">
-    <value>Copy every MCP host log line to the clipboard</value>
+    <value>Скопіювати кожен рядок журналу хосту MCP у буфер обміну</value>
   </data>
 <data name="Recreated_1019">
-    <value>Zoom (%)</value>
+    <value>Масштаб (%)</value>
   </data>
 </root>

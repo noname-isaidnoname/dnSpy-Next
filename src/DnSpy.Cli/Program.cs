@@ -157,14 +157,18 @@ COMMANDS
   tokens <assembly> [--type <Namespace.Type>]
       List metadata tokens for all types, or the members of one type.
 
-  mcp
+  mcp [--quiet] [--preload <path>]... [--env NAME=VALUE]... [--profile <dir>] [assembly-or-directory ...]
       Run the Model Context Protocol (MCP) server over stdio. Reads newline-delimited
       JSON-RPC 2.0 requests on stdin and writes single-line responses on stdout; no
-      banners or status lines are printed to stdout. The desktop app also exposes an
-      in-app Streamable HTTP/SSE MCP server (Settings > Extensions > MCP).
+      banners or status lines are printed to stdout. Positional paths and --preload
+      paths are preloaded into the workspace; --env sets an environment variable;
+      --profile selects the CLI profile directory. See 'dnspy-cli mcp --help'. The
+      desktop app also exposes an in-app Streamable HTTP/SSE MCP server
+      (Settings > Extensions > MCP).
 
 GLOBAL OPTIONS
-  --asm-path <directory>   Extra directory used to resolve referenced assemblies (repeatable).
+  --asm-path <directory>   Extra directory used to resolve referenced assemblies (repeatable;
+                           all commands except mcp).
   -h, --help               Show help.
   --version                Show version.
   -o, --output <path>      Write output to a file (where supported).

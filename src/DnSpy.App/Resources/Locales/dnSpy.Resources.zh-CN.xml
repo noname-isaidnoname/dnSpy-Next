@@ -858,7 +858,7 @@
     <value>获取更新信息失败！</value>
   </data>
   <data name="AboutScreen_LicenseInfo" xml:space="preserve">
-    <value>dnSpy is licensed under GPLv3.</value>
+    <value>dnSpy 采用 GPLv3 许可。</value>
   </data>
   <data name="AboutScreen_LoadedFiles" xml:space="preserve">
     <value>已加载的文件: </value>
@@ -906,7 +906,7 @@
     <value>Ctrl+Shift+P</value>
   </data>
   <data name="About_Wiki" xml:space="preserve">
-    <value>_Wiki</value>
+    <value>_维基</value>
   </data>
   <data name="Window_Output" xml:space="preserve">
     <value>输出</value>
@@ -2922,7 +2922,7 @@
     <value>Yield return（迭代器）</value>
   </data>
   <data name="Recreated_0314" xml:space="preserve">
-    <value>Async / await</value>
+    <value>异步 / await</value>
   </data>
   <data name="Recreated_0315" xml:space="preserve">
     <value>异步枚举器和 await foreach</value>
@@ -2967,7 +2967,7 @@
     <value>Ref readonly 参数</value>
   </data>
   <data name="Recreated_0329" xml:space="preserve">
-    <value>Scoped ref</value>
+    <value>作用域引用</value>
   </data>
   <data name="Recreated_0330" xml:space="preserve">
     <value>UTF-8 字符串字面量</value>
@@ -4918,70 +4918,70 @@
   </data>
 
 <data name="Recreated_1900">
-    <value>Edit _Method (VB)…</value>
+    <value>编辑方法 (VB)…(_M)</value>
   </data>
 <data name="Recreated_1901">
-    <value>Edit _Class (VB)…</value>
+    <value>编辑类 (VB)…(_C)</value>
   </data>
 <data name="Recreated_1902">
-    <value>Add Class _Members (VB)…</value>
+    <value>添加类成员 (VB)…(_M)</value>
   </data>
 <data name="Recreated_1903">
-    <value>Add _Class (VB)…</value>
+    <value>添加类 (VB)…(_C)</value>
   </data>
 <data name="Recreated_1904">
-    <value>Edit Assembly Attributes (VB)…</value>
+    <value>编辑程序集特性 (VB)…</value>
   </data>
 <data name="Recreated_1905">
-    <value>Edit Method (VB)…</value>
+    <value>编辑方法 (VB)…</value>
   </data>
 <data name="Recreated_1906">
-    <value>Edit Class (VB)…</value>
+    <value>编辑类 (VB)…</value>
   </data>
 <data name="Recreated_1907">
-    <value>Add Class Members (VB)…</value>
+    <value>添加类成员 (VB)…</value>
   </data>
 <data name="Recreated_1908">
-    <value>Add Class (VB)…</value>
+    <value>添加类 (VB)…</value>
   </data>
 
 <data name="Recreated_1007">
-    <value>Hex Editor</value>
+    <value>十六进制编辑器</value>
   </data>
 <data name="Recreated_1008">
-    <value>User Interface</value>
+    <value>用户界面</value>
   </data>
 <data name="Recreated_1009">
-    <value>Hex Editor font</value>
+    <value>十六进制编辑器字体</value>
   </data>
 <data name="Recreated_1010">
-    <value>Font family list</value>
+    <value>字体族列表</value>
   </data>
 <data name="Recreated_1011">
-    <value>Font size</value>
+    <value>字体大小</value>
   </data>
 <data name="Recreated_1012">
-    <value>UI font family list</value>
+    <value>界面字体族列表</value>
   </data>
 <data name="Recreated_1013">
-    <value>User interface font</value>
+    <value>用户界面字体</value>
   </data>
 <data name="Recreated_1014">
     <value>px</value>
   </data>
 <data name="Recreated_1015">
-    <value>Used by the Hex Editor and Debugger Memory hex views.</value>
+    <value>用于十六进制编辑器和调试器内存的十六进制视图。</value>
   </data>
 <data name="Recreated_1016">
-    <value>Applied to the application chrome and dialogs.</value>
+    <value>应用于应用程序窗口框架和对话框。</value>
   </data>
 <data name="Recreated_1017">
-    <value>Copy All Logs to Clipboard</value>
+    <value>将所有日志复制到剪贴板</value>
   </data>
 <data name="Recreated_1018">
-    <value>Copy every MCP host log line to the clipboard</value>
+    <value>将每条 MCP 主机日志行复制到剪贴板</value>
   </data>
 <data name="Recreated_1019">
-    <value>Zoom (%)</value>
+    <value>缩放 (%)</value>
   </data>
 </root>

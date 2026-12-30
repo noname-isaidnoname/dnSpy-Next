@@ -134,4 +134,34 @@ public sealed class CliParityTests
         Assert.Equal(0, byGuid.ExitCode);
         Assert.Contains("Public Enum Priority", byGuid.StdOut);
     }
+
+    [Fact]
+    public void Cli_McpHelpAndOptionsMatchDocumentedSurface()
+    {
+        var help = RunCli("mcp", "--help");
+        Assert.Equal(0, help.ExitCode);
+        Assert.Contains("dnspy-cli mcp [options] [assembly-or-directory ...]", help.StdOut);
+        Assert.Contains("-q, --quiet", help.StdOut);
+        Assert.Contains("--preload <path>", help.StdOut);
+        Assert.Contains("--env NAME=VALUE", help.StdOut);
+        Assert.Contains("--profile <dir>", help.StdOut);
+        Assert.Contains("<path>", help.StdOut);
+        Assert.DoesNotContain("--asm-path", help.StdOut);
+
+        var version = RunCli("mcp", "--version");
+        Assert.Equal(0, version.ExitCode);
+        Assert.Contains("dnspy-cli mcp", version.StdOut);
+
+        var asmPath = RunCli("mcp", "--asm-path", Path.GetTempPath());
+        Assert.Equal(2, asmPath.ExitCode);
+        Assert.Contains("Unknown option '--asm-path'", asmPath.StdErr);
+        Assert.Equal(2, RunCli("mcp", "--preload").ExitCode);
+        Assert.Equal(2, RunCli("mcp", "--env").ExitCode);
+        Assert.Equal(2, RunCli("mcp", "--env", "NOT_ASSIGNMENT", "--version").ExitCode);
+        Assert.Equal(2, RunCli("mcp", "--profile").ExitCode);
+
+        var rootHelp = RunCli("--help");
+        Assert.Equal(0, rootHelp.ExitCode);
+        Assert.Contains("mcp [--quiet] [--preload <path>]", rootHelp.StdOut);
+    }
 }

@@ -1483,7 +1483,7 @@
     <value>ویرایشگر متن</value>
   </data>
   <data name="Search_BigEndianToolTip" xml:space="preserve">
-    <value>Big endian</value>
+    <value>اندین بزرگ</value>
   </data>
   <data name="ShortCutKeyAlt8" xml:space="preserve">
     <value>Alt+8</value>
@@ -1525,7 +1525,7 @@
     <value>تنظیم</value>
   </data>
   <data name="BigEndian" xml:space="preserve">
-    <value>Big Endian</value>
+    <value>اندین بزرگ</value>
   </data>
   <data name="CopyDataCommand" xml:space="preserve">
     <value>کپی {0}</value>
@@ -1705,7 +1705,7 @@
     <value>مکان</value>
   </data>
   <data name="Column_Module" xml:space="preserve">
-    <value>Module</value>
+    <value>ماژول</value>
   </data>
   <data name="Column_Name" xml:space="preserve">
     <value>نام</value>
@@ -2923,7 +2923,7 @@
     <value>yield return (تکرارگرها)</value>
   </data>
   <data name="Recreated_0314" xml:space="preserve">
-    <value>Async / await</value>
+    <value>ناهمگام / await</value>
   </data>
   <data name="Recreated_0315" xml:space="preserve">
     <value>شمارشگرهای async و await foreach</value>
@@ -4919,70 +4919,70 @@
   </data>
 
 <data name="Recreated_1900">
-    <value>Edit _Method (VB)…</value>
+    <value>ویرایش _رویه (VB)…</value>
   </data>
 <data name="Recreated_1901">
-    <value>Edit _Class (VB)…</value>
+    <value>ویرایش _کلاس (VB)…</value>
   </data>
 <data name="Recreated_1902">
-    <value>Add Class _Members (VB)…</value>
+    <value>افزودن _اعضای کلاس (VB)…</value>
   </data>
 <data name="Recreated_1903">
-    <value>Add _Class (VB)…</value>
+    <value>افزودن _کلاس (VB)…</value>
   </data>
 <data name="Recreated_1904">
-    <value>Edit Assembly Attributes (VB)…</value>
+    <value>ویرایش صفت‌های اسمبلی (VB)…</value>
   </data>
 <data name="Recreated_1905">
-    <value>Edit Method (VB)…</value>
+    <value>ویرایش رویه (VB)…</value>
   </data>
 <data name="Recreated_1906">
-    <value>Edit Class (VB)…</value>
+    <value>ویرایش کلاس (VB)…</value>
   </data>
 <data name="Recreated_1907">
-    <value>Add Class Members (VB)…</value>
+    <value>افزودن اعضای کلاس (VB)…</value>
   </data>
 <data name="Recreated_1908">
-    <value>Add Class (VB)…</value>
+    <value>افزودن کلاس (VB)…</value>
   </data>
 
 <data name="Recreated_1007">
-    <value>Hex Editor</value>
+    <value>ویرایشگر هگز</value>
   </data>
 <data name="Recreated_1008">
-    <value>User Interface</value>
+    <value>رابط کاربری</value>
   </data>
 <data name="Recreated_1009">
-    <value>Hex Editor font</value>
+    <value>فونت ویرایشگر هگز</value>
   </data>
 <data name="Recreated_1010">
-    <value>Font family list</value>
+    <value>لیست خانواده فونت</value>
   </data>
 <data name="Recreated_1011">
-    <value>Font size</value>
+    <value>اندازه فونت</value>
   </data>
 <data name="Recreated_1012">
-    <value>UI font family list</value>
+    <value>لیست خانواده فونت رابط کاربری</value>
   </data>
 <data name="Recreated_1013">
-    <value>User interface font</value>
+    <value>فونت رابط کاربری</value>
   </data>
 <data name="Recreated_1014">
     <value>px</value>
   </data>
 <data name="Recreated_1015">
-    <value>Used by the Hex Editor and Debugger Memory hex views.</value>
+    <value>توسط ویرایشگر هگز و نماهای هگز حافظه اشکال‌زدا استفاده می‌شود.</value>
   </data>
 <data name="Recreated_1016">
-    <value>Applied to the application chrome and dialogs.</value>
+    <value>برای قاب پنجره‌ها و دیالوگ‌های برنامه اعمال می‌شود.</value>
   </data>
 <data name="Recreated_1017">
-    <value>Copy All Logs to Clipboard</value>
+    <value>کپی همه گزارش‌ها در کلیپ‌بورد</value>
   </data>
 <data name="Recreated_1018">
-    <value>Copy every MCP host log line to the clipboard</value>
+    <value>کپی هر خط گزارش میزبان MCP در کلیپ‌بورد</value>
   </data>
 <data name="Recreated_1019">
-    <value>Zoom (%)</value>
+    <value>بزرگ‌نمایی (%)</value>
   </data>
 </root>

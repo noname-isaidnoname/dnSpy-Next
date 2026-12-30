@@ -238,13 +238,13 @@
     <value>Ctrl + F</value>
   </data>
   <data name="FullScreenCommand" xml:space="preserve">
-    <value>F_ull Screen</value>
+    <value>_Celá obrazovka</value>
   </data>
   <data name="FullScreenKey" xml:space="preserve">
     <value>Shift + Alt + Enter</value>
   </data>
   <data name="FullScreenToolBarCommand" xml:space="preserve">
-    <value>Full Screen</value>
+    <value>Celá obrazovka</value>
   </data>
   <data name="GoToEntryPointCommand" xml:space="preserve">
     <value>Přejít na _entry point</value>
@@ -283,7 +283,7 @@
     <value>Neplatný metadata token: 0x{0:X8}</value>
   </data>
   <data name="GoToToken_Label" xml:space="preserve">
-    <value>_Metadata token</value>
+    <value>_Token metadat</value>
   </data>
   <data name="GoToToken_Title" xml:space="preserve">
     <value>Jít na MD Token</value>
@@ -834,7 +834,7 @@
     <value>Načtené soubory:</value>
   </data>
   <data name="SearchWindow_SearchFrameworkAssemblies" xml:space="preserve">
-    <value>Search in framework assemblies</value>
+    <value>Vyhledávání v rámových sestavách</value>
   </data>
   <data name="SearchWindow_Where_AllFiles" xml:space="preserve">
     <value>Všechny soubory</value>
@@ -957,7 +957,7 @@
     <value>Přidání cest k obrázkům a složkám obrázků, jedna cesta na řádek:</value>
   </data>
   <data name="BgImgSettings_Interval" xml:space="preserve">
-    <value>Interval</value>
+    <value>Rozestup</value>
   </data>
   <data name="BgImgSettings_MaxHeight" xml:space="preserve">
     <value>Maximální výška</value>
@@ -1146,7 +1146,7 @@
     <value>Stlačit řádky které nemají žádné alfanumerické znaky</value>
   </data>
   <data name="TextEditorGlyphMargin" xml:space="preserve">
-    <value>Indicator margin</value>
+    <value>Okraj indikátoru</value>
   </data>
   <data name="TextEditorHighlightCurrentLine" xml:space="preserve">
     <value>Zvýraznit aktuální řádek</value>
@@ -1155,61 +1155,61 @@
     <value>Zvýraznit závorky</value>
   </data>
   <data name="TextEditorHighlightRelatedKeywords" xml:space="preserve">
-    <value>Highlight related keywords</value>
+    <value>Zvýraznit související klíčová slova</value>
   </data>
   <data name="TextEditorHorizontalScrollBar" xml:space="preserve">
-    <value>Show _horizontal scroll bar</value>
+    <value>_Zobrazit vodorovný posuvník</value>
   </data>
   <data name="TextEditorLineHeight" xml:space="preserve">
     <value>Výška řádku</value>
   </data>
   <data name="TextEditorLineSeparators" xml:space="preserve">
-    <value>Show procedure line separators</value>
+    <value>Zobrazit oddělovače řádků procedur</value>
   </data>
   <data name="TextEditorMargins" xml:space="preserve">
-    <value>Margins</value>
+    <value>Okraje</value>
   </data>
   <data name="TextEditorMinimumLineSpacing" xml:space="preserve">
-    <value>Don't add extra line spacing</value>
+    <value>Nepřidávat další řádkování</value>
   </data>
   <data name="TextEditorMouseWheelZoom" xml:space="preserve">
-    <value>Mouse wheel zoom</value>
+    <value>Zoom kolečkem myši</value>
   </data>
   <data name="TextEditorReferenceHighlighting" xml:space="preserve">
     <value>Zvýraznit odkazy</value>
   </data>
   <data name="TextEditorSelectionMargin" xml:space="preserve">
-    <value>Selection margin</value>
+    <value>Okraj výběru</value>
   </data>
   <data name="TextEditorShowStructureLines" xml:space="preserve">
-    <value>Show indent guides</value>
+    <value>Zobrazit vodítka odsazení</value>
   </data>
   <data name="TextEditorVerticalScrollBar" xml:space="preserve">
-    <value>Show _vertical scroll bar</value>
+    <value>_Zobrazit svislý posuvník</value>
   </data>
   <data name="TextEditorZoom" xml:space="preserve">
-    <value>Zoom</value>
+    <value>Přiblížení</value>
   </data>
   <data name="TextEditorZoomControl" xml:space="preserve">
-    <value>Zoom control</value>
+    <value>Ovládání přiblížení</value>
   </data>
   <data name="OutputWindowSettings" xml:space="preserve">
-    <value>Output Window</value>
+    <value>Výstupní okno</value>
   </data>
   <data name="TextEditorShowTimestamps" xml:space="preserve">
-    <value>Show timestamps</value>
+    <value>Zobrazit časová razítka</value>
   </data>
   <data name="ReplSettings" xml:space="preserve">
     <value>REPL</value>
   </data>
   <data name="AssemblyExplorerSettings_Filter" xml:space="preserve">
-    <value>Dragged items filter</value>
+    <value>Filtr přetažených položek</value>
   </data>
   <data name="DocumentFilterType_All" xml:space="preserve">
-    <value>All</value>
+    <value>Vše</value>
   </data>
   <data name="DocumentFilterType_AllSupported" xml:space="preserve">
-    <value>All supported</value>
+    <value>Všechny podporovány</value>
   </data>
   <data name="DocumentFilterType_DotNetOnly" xml:space="preserve">
     <value>Pouze .NET</value>
@@ -1219,67 +1219,67 @@
 Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
   </data>
   <data name="BlockStructureLineKind_DashedLines" xml:space="preserve">
-    <value>Dashed lines</value>
+    <value>Přerušované čáry</value>
   </data>
   <data name="BlockStructureLineKind_SolidLines" xml:space="preserve">
-    <value>Solid lines</value>
+    <value>Plné čáry</value>
   </data>
   <data name="ShortCutKeyCtrlShiftK" xml:space="preserve">
     <value>Ctrl+Shift+K</value>
   </data>
   <data name="BgImgDisplayName_HexEditor" xml:space="preserve">
-    <value>Hex Editor</value>
+    <value>Hexadecimální editor</value>
   </data>
   <data name="HexEditorGroup_Default" xml:space="preserve">
-    <value>Default</value>
+    <value>Výchozí</value>
   </data>
   <data name="HexEditorSettings" xml:space="preserve">
-    <value>Hex Editor</value>
+    <value>Hexadecimální editor</value>
   </data>
   <data name="HexEditorEncoding" xml:space="preserve">
-    <value>Encoding</value>
+    <value>Kódování</value>
   </data>
   <data name="HexEditorGroupSizeInBytes" xml:space="preserve">
-    <value>Group size</value>
+    <value>Velikost skupiny</value>
   </data>
   <data name="HexEditorHighlightCurrentValue" xml:space="preserve">
-    <value>Highlight current value</value>
+    <value>Zvýraznit aktuální hodnotu</value>
   </data>
   <data name="HexEditorOffsetFormat" xml:space="preserve">
     <value>Ofset</value>
   </data>
   <data name="HexEditorOffsetLowerCaseHex" xml:space="preserve">
-    <value>Lower case hex (offset)</value>
+    <value>Malá hexadecimální písmena (posun)</value>
   </data>
   <data name="HexEditorValuesLowerCaseHex" xml:space="preserve">
-    <value>Lower case hex (values)</value>
+    <value>Malá hexadecimální písmena (hodnoty)</value>
   </data>
   <data name="BlockStructureLineKind_None" xml:space="preserve">
     <value>Žádný</value>
   </data>
   <data name="HexEditorShowColumnLineSeparators" xml:space="preserve">
-    <value>Show column line separators</value>
+    <value>Zobrazit oddělovače řádků sloupců</value>
   </data>
   <data name="GoToOffset_Offset_Label" xml:space="preserve">
     <value>Ofset</value>
   </data>
   <data name="GoToOffset_Title" xml:space="preserve">
-    <value>Go to Offset</value>
+    <value>Přejít na posun</value>
   </data>
   <data name="HexEditorSelect_End" xml:space="preserve">
-    <value>_End</value>
+    <value>_Konec</value>
   </data>
   <data name="HexEditorSelect_Start" xml:space="preserve">
-    <value>_Start</value>
+    <value>_Začátek</value>
   </data>
   <data name="HexEditorSelect_Title" xml:space="preserve">
-    <value>Select</value>
+    <value>Vybrat</value>
   </data>
   <data name="InvalidValue" xml:space="preserve">
-    <value>Invalid value</value>
+    <value>Neplatná hodnota</value>
   </data>
   <data name="ValueMustBeWithinRange" xml:space="preserve">
-    <value>Value must be between {0} and {1}</value>
+    <value>Hodnota musí být mezi {0} a {1}</value>
   </data>
   <data name="AnErrorOccurred" xml:space="preserve">
     <value>Došlo k chybě:
@@ -1287,19 +1287,19 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
 {0}</value>
   </data>
   <data name="HexEditorSaveSelection_Title" xml:space="preserve">
-    <value>Save Selection 0x{0:X}-0x{1:X}</value>
+    <value>Uložit výběr 0x{0:X}-0x{1:X}</value>
   </data>
   <data name="Button_DefaultSettings" xml:space="preserve">
-    <value>_Default Settings</value>
+    <value>_Výchozí nastavení</value>
   </data>
   <data name="Button_RestoreSettings" xml:space="preserve">
     <value>Resetovat</value>
   </data>
   <data name="BytesPerLineCommand" xml:space="preserve">
-    <value>Bytes per Line</value>
+    <value>Bajtů na řádek</value>
   </data>
   <data name="ClearByteCommand" xml:space="preserve">
-    <value>Clear Byte</value>
+    <value>Vymazat Byte</value>
   </data>
   <data name="ClearSelectedBytesCommand" xml:space="preserve">
     <value>Vymazat vybrané bajty</value>
@@ -1338,85 +1338,85 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Přejděte na ofset...</value>
   </data>
   <data name="HexEditorSaveSelectionCommand" xml:space="preserve">
-    <value>Save Se_lection...</value>
+    <value>_Uložit výběr...</value>
   </data>
   <data name="HexEditorSelectCommand" xml:space="preserve">
-    <value>Select...</value>
+    <value>Vybrat...</value>
   </data>
   <data name="HexEditorSettingsCommand" xml:space="preserve">
-    <value>Settings...</value>
+    <value>Nastavení...</value>
   </data>
   <data name="HexEditor_BytesPerLine_16" xml:space="preserve">
-    <value>_16 Bytes</value>
+    <value>_16 bajtů</value>
   </data>
   <data name="HexEditor_BytesPerLine_32" xml:space="preserve">
-    <value>_32 Bytes</value>
+    <value>_32 bajtů</value>
   </data>
   <data name="HexEditor_BytesPerLine_48" xml:space="preserve">
-    <value>_48 Bytes</value>
+    <value>_48 bajtů</value>
   </data>
   <data name="HexEditor_BytesPerLine_64" xml:space="preserve">
-    <value>_64 Bytes</value>
+    <value>_64 bajtů</value>
   </data>
   <data name="HexEditor_BytesPerLine_8" xml:space="preserve">
-    <value>_8 Bytes</value>
+    <value>_8 bajtů</value>
   </data>
   <data name="HexEditor_BytesPerLine_FitToWidth" xml:space="preserve">
-    <value>_Fit to Width</value>
+    <value>_Přizpůsobit šířce</value>
   </data>
   <data name="LocalHexSettings_BaseOffset" xml:space="preserve">
-    <value>_Base Offset</value>
+    <value>_Počáteční odsazení</value>
   </data>
   <data name="LocalHexSettings_BaseOffset_ToolTip" xml:space="preserve">
-    <value>This value is added to start offset before it's shown on the screen</value>
+    <value>Tato hodnota je přidána k odsazení začátku před tím, než se zobrazí na obrazovce</value>
   </data>
   <data name="LocalHexSettings_BytesPerLine" xml:space="preserve">
-    <value>B_ytes per Line</value>
+    <value>_Bajtů na řádek</value>
   </data>
   <data name="LocalHexSettings_EndOffset" xml:space="preserve">
-    <value>_End Offset</value>
+    <value>_Koncové odsazení</value>
   </data>
   <data name="LocalHexSettings_OffsetBitSize" xml:space="preserve">
-    <value>Offset Bi_t Size</value>
+    <value>_Velikost posunu v bitech</value>
   </data>
   <data name="LocalHexSettings_ShowASCII" xml:space="preserve">
-    <value>Sho_w ASCII</value>
+    <value>_Zobrazit ASCII</value>
   </data>
   <data name="LocalHexSettings_ShowOffset" xml:space="preserve">
-    <value>S_how Offset</value>
+    <value>_Zobrazit posun</value>
   </data>
   <data name="LocalHexSettings_ShowValues" xml:space="preserve">
-    <value>Show _Values</value>
+    <value>_Zobrazit hodnoty</value>
   </data>
   <data name="LocalHexSettings_StartOffset" xml:space="preserve">
-    <value>_Start Offset</value>
+    <value>_Počáteční odsazení</value>
   </data>
   <data name="LocalHexSettings_Title" xml:space="preserve">
-    <value>Local Hex Editor Settings</value>
+    <value>Nastavení místního hex editoru</value>
   </data>
   <data name="LocalHexSettings_UseRelOffsets" xml:space="preserve">
-    <value>Use _Relative Offsets</value>
+    <value>_Použít relativní odsazení</value>
   </data>
   <data name="LocalHexSettings_UseRelOffsets_ToolTip" xml:space="preserve">
-    <value>All offsets are relative to the start offset</value>
+    <value>Všechny offsety jsou relativní k počátečnímu offsetu</value>
   </data>
   <data name="LocalHexSettings_ValueFormat" xml:space="preserve">
-    <value>Value _Format</value>
+    <value>_Formát hodnoty</value>
   </data>
   <data name="PasteCommand" xml:space="preserve">
     <value>_Vložit</value>
   </data>
   <data name="PasteDotNetMetaDataBlobCommand" xml:space="preserve">
-    <value>Paste (#Blob Data)</value>
+    <value>Vložit (#Blob Data)</value>
   </data>
   <data name="PasteSpecialCommand" xml:space="preserve">
-    <value>Paste Special</value>
+    <value>Vložit speciální</value>
   </data>
   <data name="PasteUnicodeCommand" xml:space="preserve">
-    <value>Paste (Unicode)</value>
+    <value>Vložit (Unicode)</value>
   </data>
   <data name="PasteUTF8Command" xml:space="preserve">
-    <value>Paste (UTF-8)</value>
+    <value>Vložit (UTF-8)</value>
   </data>
   <data name="ShortCutKeyCtrl8" xml:space="preserve">
     <value>Ctrl+8</value>
@@ -1465,25 +1465,25 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <comment>the delete key</comment>
   </data>
   <data name="ShowAllBytesCommand" xml:space="preserve">
-    <value>Show All Bytes</value>
+    <value>Zobrazit všechny bajty</value>
   </data>
   <data name="ShowOnlySelectedBytesCommand" xml:space="preserve">
-    <value>Show Only Selected Bytes</value>
+    <value>Zobrazit pouze vybrané bajty</value>
   </data>
   <data name="ValueFormatCommand" xml:space="preserve">
-    <value>Value Format</value>
+    <value>Formát hodnoty</value>
   </data>
   <data name="ShortCutKeyF5" xml:space="preserve">
     <value>F5</value>
   </data>
   <data name="Refresh" xml:space="preserve">
-    <value>Refresh</value>
+    <value>Obnovit</value>
   </data>
   <data name="TextEditor" xml:space="preserve">
-    <value>Text Editor</value>
+    <value>Textový editor</value>
   </data>
   <data name="Search_BigEndianToolTip" xml:space="preserve">
-    <value>Big endian</value>
+    <value>Velký endian</value>
   </data>
   <data name="ShortCutKeyAlt8" xml:space="preserve">
     <value>Alt+8</value>
@@ -1498,10 +1498,10 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Ctrl+F</value>
   </data>
   <data name="PasteUnicodeAndLength7Command" xml:space="preserve">
-    <value>Paste (Unicode and Length)</value>
+    <value>Vložit (Unicode a délka)</value>
   </data>
   <data name="PasteUTF8AndLength7Command" xml:space="preserve">
-    <value>Paste (UTF-8 and Length)</value>
+    <value>Vložit (UTF-8 a délka)</value>
   </data>
   <data name="ShortCutKeyCtrlKCtrl8" xml:space="preserve">
     <value>Ctrl+K, Ctrl+8</value>
@@ -1510,13 +1510,13 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Ctrl+K, Ctrl+U</value>
   </data>
   <data name="HexGoToCodeOrStructure" xml:space="preserve">
-    <value>Go to Code or Structure</value>
+    <value>Přejít na kód nebo strukturu</value>
   </data>
   <data name="ShortCutKeyF12" xml:space="preserve">
     <value>F12</value>
   </data>
   <data name="HexEditorHighlightStructureUnderMouseCursor" xml:space="preserve">
-    <value>Highlight structure under mouse cursor</value>
+    <value>Zvýraznit strukturu pod kurzorem myši</value>
   </data>
   <data name="HexToolTipIndex" xml:space="preserve">
     <value>index</value>
@@ -1525,22 +1525,22 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>offset</value>
   </data>
   <data name="BigEndian" xml:space="preserve">
-    <value>Big Endian</value>
+    <value>Velký Endian</value>
   </data>
   <data name="CopyDataCommand" xml:space="preserve">
-    <value>Copy {0}</value>
+    <value>Kopírovat {0}</value>
   </data>
   <data name="CopyAbsoluteFileOffsetCommand" xml:space="preserve">
-    <value>Copy Absolute Offset</value>
+    <value>Kopírovat absolutní posun</value>
   </data>
   <data name="CopyFileOffsetCommand" xml:space="preserve">
     <value>Kopírovat offset souboru</value>
   </data>
   <data name="CopyRVACommand" xml:space="preserve">
-    <value>Copy RVA</value>
+    <value>Kopírovat RVA</value>
   </data>
   <data name="CopyValueCommand" xml:space="preserve">
-    <value>Copy Value</value>
+    <value>Kopírovat hodnotu</value>
   </data>
   <data name="ShortCutKeyCtrlShiftQ" xml:space="preserve">
     <value>Ctrl+Shift+Q</value>
@@ -1555,10 +1555,10 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Ctrl+Shift+V</value>
   </data>
   <data name="GoToAbsolutePosition" xml:space="preserve">
-    <value>Position</value>
+    <value>Pozice</value>
   </data>
   <data name="GoToCurrentPosition" xml:space="preserve">
-    <value>Current Position</value>
+    <value>Aktuální pozice</value>
   </data>
   <data name="GoToFilePosition" xml:space="preserve">
     <value>Soubor</value>
@@ -1576,16 +1576,16 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Ctrl+4</value>
   </data>
   <data name="SelectToNewPosition" xml:space="preserve">
-    <value>_Select to new position</value>
+    <value>_Vyberte na novou pozici</value>
   </data>
   <data name="ShortCutKeyCtrlO" xml:space="preserve">
     <value>Ctrl+O</value>
   </data>
   <data name="SelectLength" xml:space="preserve">
-    <value>Length</value>
+    <value>Délka</value>
   </data>
   <data name="GoToMetadata_Title" xml:space="preserve">
-    <value>Go to Metadata</value>
+    <value>Přejít na metadata</value>
   </data>
   <data name="GoToMetadata_Token_Label" xml:space="preserve">
     <value>_Token</value>
@@ -1597,37 +1597,37 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Ctrl+6</value>
   </data>
   <data name="GoToMetadataCommand" xml:space="preserve">
-    <value>Go to Metadata...</value>
+    <value>Přejít na metadata...</value>
   </data>
   <data name="ShortCutKeyCtrlM" xml:space="preserve">
     <value>Ctrl+M</value>
   </data>
   <data name="GoToMetadataInvalidOffsetOrToken" xml:space="preserve">
-    <value>Invalid offset or metadata token</value>
+    <value>Neplatný posun nebo token metadat</value>
   </data>
   <data name="GoToMetadataMethodBody" xml:space="preserve">
-    <value>Method Body</value>
+    <value>Tělo metody</value>
   </data>
   <data name="GoToMetadataToken" xml:space="preserve">
-    <value>Metadata Token</value>
+    <value>Token metadat</value>
   </data>
   <data name="GoToMetadata_Index_Label" xml:space="preserve">
     <value>_Index</value>
   </data>
   <data name="HexFollowFieldValueReference" xml:space="preserve">
-    <value>Follow Reference</value>
+    <value>Postupujte podle reference</value>
   </data>
   <data name="ShortCutKeyCtrlF12" xml:space="preserve">
     <value>Ctrl + F12</value>
   </data>
   <data name="HexEditorSelectFileCommand" xml:space="preserve">
-    <value>Select File</value>
+    <value>Vyberte Soubor</value>
   </data>
   <data name="HexEditorSelectNestedFileCommand" xml:space="preserve">
-    <value>Select Nested File</value>
+    <value>Vyberte vnořený soubor</value>
   </data>
   <data name="SelectSpecialCommand" xml:space="preserve">
-    <value>Select Special</value>
+    <value>Vybrat speciální</value>
   </data>
   <data name="ShortCutKeyCtrlECtrlF" xml:space="preserve">
     <value>Ctrl+E, Ctrl+F</value>
@@ -1636,7 +1636,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Ctrl+E, Ctrl+N</value>
   </data>
   <data name="HexEditorSelectStructureCommand" xml:space="preserve">
-    <value>Select Structure</value>
+    <value>Vyberte Struktura</value>
   </data>
   <data name="ShortCutKeyCtrlECtrlS" xml:space="preserve">
     <value>Ctrl+E, Ctrl+S</value>
@@ -1645,7 +1645,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Upravit pole</value>
   </data>
   <data name="OptionColorizeText" xml:space="preserve">
-    <value>Colorize the text</value>
+    <value>Obarvit text</value>
   </data>
   <data name="ShortCutKeyAltRightArrow" xml:space="preserve">
     <value>Alt+Right Arrow</value>
@@ -1684,13 +1684,13 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Alt+R</value>
   </data>
   <data name="TimestampDateTimeFormat" xml:space="preserve">
-    <value>Timestamp format</value>
+    <value>Formát časového razítka</value>
   </data>
   <data name="Window_Bookmarks" xml:space="preserve">
-    <value>Bookmarks</value>
+    <value>Záložky</value>
   </data>
   <data name="BookmarksOptDlgTab" xml:space="preserve">
-    <value>Bookmarks</value>
+    <value>Záložky</value>
   </data>
   <data name="BookmarksSettings_SyntaxHighlight" xml:space="preserve">
     <value>Zvýraznění syntaxe</value>
@@ -1711,91 +1711,91 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Název</value>
   </data>
   <data name="Bookmarks_NoMatch" xml:space="preserve">
-    <value>No bookmarks match your search filter.</value>
+    <value>Filtru vyhledávání neodpovídají žádné záložky.</value>
   </data>
   <data name="Bookmarks_Search" xml:space="preserve">
     <value>Hledat</value>
   </data>
   <data name="BookmarksCommand" xml:space="preserve">
-    <value>Boo_kmarks</value>
+    <value>_Záložky</value>
   </data>
   <data name="BookmarksWindowCommand" xml:space="preserve">
-    <value>_Bookmark Window</value>
+    <value>_Okno záložek</value>
   </data>
   <data name="Bookmarks_ExportMatchingBookmarks_ToolTip" xml:space="preserve">
-    <value>Export all bookmarks matching the current search criteria</value>
+    <value>Exportovat všechny záložky odpovídající aktuálním kritériím vyhledávání</value>
   </data>
   <data name="Bookmarks_GoToLocation_ToolTip" xml:space="preserve">
-    <value>Move the caret to the selected bookmark.</value>
+    <value>Přesuňte stříšku na vybranou záložku.</value>
   </data>
   <data name="Bookmarks_GoToNextBookmarkInFile_ToolTip" xml:space="preserve">
-    <value>Move the caret to the next bookmark in the current file.</value>
+    <value>Přesunout stříšku na další záložku v aktuálním souboru.</value>
   </data>
   <data name="Bookmarks_GoToNextBookmarkSameLabel_ToolTip" xml:space="preserve">
-    <value>Move the caret to the next bookmark with the same label.</value>
+    <value>Přesuňte stříšku na další záložku se stejným štítkem.</value>
   </data>
   <data name="Bookmarks_GoToNextBookmark_ToolTip" xml:space="preserve">
-    <value>Move the caret to the next bookmark.</value>
+    <value>Přesunout stříšku na další záložku.</value>
   </data>
   <data name="Bookmarks_GoToPreviousBookmarkInFile_ToolTip" xml:space="preserve">
-    <value>Move the caret to the previous bookmark in the current file.</value>
+    <value>Přesunout stříšku na předchozí záložku v aktuálním souboru.</value>
   </data>
   <data name="Bookmarks_GoToPreviousBookmarkSameLabel_ToolTip" xml:space="preserve">
-    <value>Move the caret to the previous bookmark with the same label.</value>
+    <value>Přesuňte stříšku na předchozí záložku se stejným štítkem.</value>
   </data>
   <data name="Bookmarks_GoToPreviousBookmark_ToolTip" xml:space="preserve">
-    <value>Move the caret to the previous bookmark.</value>
+    <value>Přesunout stříšku na předchozí záložku.</value>
   </data>
   <data name="Bookmarks_ImportBookmarks_ToolTip" xml:space="preserve">
-    <value>Import bookmarks from a file</value>
+    <value>Importujte záložky ze souboru</value>
   </data>
   <data name="Bookmarks_RemoveBookmark_ToolTip" xml:space="preserve">
-    <value>Remove bookmark</value>
+    <value>Odebrat záložku</value>
   </data>
   <data name="Bookmarks_RemoveMatchingBookmarks_ToolTip" xml:space="preserve">
-    <value>Remove all bookmarks matching the current search criteria</value>
+    <value>Odstraňte všechny záložky odpovídající aktuálním kritériím vyhledávání</value>
   </data>
   <data name="Bookmarks_ResetSearchSettings_ToolTip" xml:space="preserve">
-    <value>Reset all search criteria so that all bookmarks are shown</value>
+    <value>Obnovte všechna kritéria vyhledávání, aby se zobrazily všechny záložky</value>
   </data>
   <data name="Bookmarks_Search_ToolTip" xml:space="preserve">
-    <value>Search for a bookmark</value>
+    <value>Vyhledejte záložku</value>
   </data>
   <data name="Bookmarks_ToggleCreateBookmark_ToolTip" xml:space="preserve">
-    <value>Toggle a bookmark on the current line.</value>
+    <value>Přepnout záložku na aktuálním řádku.</value>
   </data>
   <data name="Bookmarks_ToggleMatchingBookmarks_ToolTip" xml:space="preserve">
-    <value>Enable or disable all bookmarks matching the current search criteria</value>
+    <value>Povolit nebo zakázat všechny záložky odpovídající aktuálním kritériím vyhledávání</value>
   </data>
   <data name="BookmarkDefaultName" xml:space="preserve">
-    <value>Bookmark{0}</value>
+    <value>Záložka{0}</value>
   </data>
   <data name="RenameCommand" xml:space="preserve">
     <value>Přejmenovat</value>
   </data>
   <data name="GoToBookmarkCommand" xml:space="preserve">
-    <value>Go To Bookmark</value>
+    <value>Přejít na záložku</value>
   </data>
   <data name="ShortCutKeyCtrl_DIGIT" xml:space="preserve">
     <value>Ctrl+{0}</value>
   </data>
   <data name="DisableBookmarkCommand3" xml:space="preserve">
-    <value>Disable Bookmark</value>
+    <value>Zakázat záložku</value>
   </data>
   <data name="EditLabelsCommand" xml:space="preserve">
     <value>Upravit popisky</value>
   </data>
   <data name="EnableBookmarkCommand3" xml:space="preserve">
-    <value>Enable Bookmark</value>
+    <value>Povolit záložku</value>
   </data>
   <data name="ExportSelectedCommand" xml:space="preserve">
     <value>Exportovat vybrané...</value>
   </data>
   <data name="RemoveAllBookmarksCommand" xml:space="preserve">
-    <value>Remove All Bookmarks</value>
+    <value>Odebrat všechny záložky</value>
   </data>
   <data name="RemoveBookmarkCommand" xml:space="preserve">
-    <value>Remove Bookmark</value>
+    <value>Odebrat záložku</value>
   </data>
   <data name="SelectAllCommand" xml:space="preserve">
     <value>Vybrat vše</value>
@@ -1840,37 +1840,37 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Ctrl+K, Ctrl+W</value>
   </data>
   <data name="ClearAllBookmarksInDocumentCommand" xml:space="preserve">
-    <value>Clear All Bookmarks In Document</value>
+    <value>Vymazat všechny záložky v dokumentu</value>
   </data>
   <data name="ClearBookmarksCommand" xml:space="preserve">
-    <value>_Clear Bookmarks</value>
+    <value>_Vymazat záložky</value>
   </data>
   <data name="DisableAllBookmarksCommand" xml:space="preserve">
-    <value>Disable _All Bookmarks</value>
+    <value>_Zakázat všechny záložky</value>
   </data>
   <data name="EnableAllBookmarksCommand" xml:space="preserve">
-    <value>Enable _All Bookmarks</value>
+    <value>_Povolit všechny záložky</value>
   </data>
   <data name="EnableBookmarkCommand" xml:space="preserve">
-    <value>Enable Bookmark</value>
+    <value>Povolit záložku</value>
   </data>
   <data name="GoToNextBookmarkCommand" xml:space="preserve">
-    <value>Next _Bookmark</value>
+    <value>_Další záložka</value>
   </data>
   <data name="GoToNextBookmarkInDocumentCommand" xml:space="preserve">
-    <value>N_ext Bookmark In Document</value>
+    <value>_Další záložka v dokumentu</value>
   </data>
   <data name="GoToNextBookmarkWithSameLabelCommand" xml:space="preserve">
-    <value>Next Bookmark With Same Label</value>
+    <value>Další Záložka Se stejným štítkem</value>
   </data>
   <data name="GoToPreviousBookmarkCommand" xml:space="preserve">
-    <value>_Previous Bookmark</value>
+    <value>_Předchozí záložka</value>
   </data>
   <data name="GoToPreviousBookmarkInDocumentCommand" xml:space="preserve">
-    <value>P_revious Bookmark In Document</value>
+    <value>_Předchozí záložka v dokumentu</value>
   </data>
   <data name="GoToPreviousBookmarkWithSameLabelCommand" xml:space="preserve">
-    <value>Previous Bookmark With Same Label</value>
+    <value>Předchozí Záložka Se stejným štítkem</value>
   </data>
   <data name="ShortCutKeyCtrlK_CtrlK" xml:space="preserve">
     <value>Ctrl+K, Ctrl+K</value>
@@ -1885,7 +1885,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Ctrl+K, Ctrl+P</value>
   </data>
   <data name="ToggleBookmarkCommand" xml:space="preserve">
-    <value>_Toggle Bookmark</value>
+    <value>_Přepnout záložku</value>
   </data>
   <data name="EditLabelsMsgBoxLabel" xml:space="preserve">
     <value>Popisky</value>
@@ -1894,145 +1894,145 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Upravit popisky</value>
   </data>
   <data name="User_Administrator" xml:space="preserve">
-    <value>Administrator</value>
+    <value>Správce</value>
   </data>
   <data name="AllowMoreThanOneInstance" xml:space="preserve">
-    <value>Allow more than one instance (restart required)</value>
+    <value>Povolit více než jednu instanci (vyžaduje restart)</value>
   </data>
   <data name="DisassemblerDlgTabTitle" xml:space="preserve">
     <value>Disassembler</value>
   </data>
   <data name="CodeStyleDlgTabTitle" xml:space="preserve">
-    <value>Code Style</value>
+    <value>Styl kódu</value>
   </data>
   <data name="DisassemblySettings_AddLabels" xml:space="preserve">
-    <value>Add labels</value>
+    <value>Přidat popisky</value>
   </data>
   <data name="DisassemblySettings_AddLeadingZeroToHexNumbers" xml:space="preserve">
-    <value>Add leading '0' to hex numbers if needed</value>
+    <value>V případě potřeby přidejte k hexadecimálním číslům úvodní '0'</value>
   </data>
   <data name="DisassemblySettings_AlwaysShowMemorySize" xml:space="preserve">
-    <value>Always show size of memory operands</value>
+    <value>Vždy zobrazovat velikost paměťových operandů</value>
   </data>
   <data name="DisassemblySettings_AlwaysShowScale" xml:space="preserve">
-    <value>Always show the scale value</value>
+    <value>Vždy zobrazovat hodnotu měřítka</value>
   </data>
   <data name="DisassemblySettings_AlwaysShowSegmentRegister" xml:space="preserve">
-    <value>Always show segment registers</value>
+    <value>Vždy zobrazit registry segmentů</value>
   </data>
   <data name="DisassemblySettings_DigitSeparator" xml:space="preserve">
-    <value>Digit separator</value>
+    <value>Oddělovač číslic</value>
   </data>
   <data name="DisassemblySettings_EmptyLineBetweenBasicBlocks" xml:space="preserve">
-    <value>Add an empty line between blocks</value>
+    <value>Přidat prázdný řádek mezi bloky</value>
   </data>
   <data name="DisassemblySettings_HexPrefix" xml:space="preserve">
-    <value>Hex prefix</value>
+    <value>Hexadecimální předpona</value>
   </data>
   <data name="DisassemblySettings_HexSuffix" xml:space="preserve">
-    <value>Hex suffix</value>
+    <value>Hexadecimální přípona</value>
   </data>
   <data name="DisassemblySettings_NewTab" xml:space="preserve">
-    <value>Show disassembly in a new tab</value>
+    <value>Zobrazit disasemblování v nové kartě</value>
   </data>
   <data name="DisassemblySettings_OperandColumn" xml:space="preserve">
-    <value>Operand column</value>
+    <value>Sloupec operand</value>
   </data>
   <data name="DisassemblySettings_RipRelativeAddresses" xml:space="preserve">
-    <value>RIP-relative addresses</value>
+    <value>Adresy relativní k RIP</value>
   </data>
   <data name="DisassemblySettings_ScaleBeforeIndex" xml:space="preserve">
-    <value>Show scale before index register</value>
+    <value>Zobrazit měřítko před indexovým registrem</value>
   </data>
   <data name="DisassemblySettings_BranchLeadingZeroes" xml:space="preserve">
-    <value>Add leading zeroes (branches)</value>
+    <value>Přidat úvodní nuly (větve)</value>
   </data>
   <data name="DisassemblySettings_LeadingZeroes" xml:space="preserve">
-    <value>Add leading zeroes</value>
+    <value>Přidejte úvodní nuly</value>
   </data>
   <data name="DisassemblySettings_ShowBranchSize" xml:space="preserve">
-    <value>Show branch size</value>
+    <value>Zobrazit velikost větve</value>
   </data>
   <data name="DisassemblySettings_ShowInstructionAddress" xml:space="preserve">
-    <value>Show instruction address</value>
+    <value>Zobrazit adresu instrukce</value>
   </data>
   <data name="DisassemblySettings_ShowInstructionBytes" xml:space="preserve">
-    <value>Show instruction bytes</value>
+    <value>Zobrazit bajty instrukce</value>
   </data>
   <data name="DisassemblySettings_ShowZeroDisplacements" xml:space="preserve">
-    <value>Show zero displacements</value>
+    <value>Zobrazit nulové posuny</value>
   </data>
   <data name="DisassemblySettings_SignedImmediateOperands" xml:space="preserve">
-    <value>Signed numbers</value>
+    <value>Podepsané čísla</value>
   </data>
   <data name="DisassemblySettings_SignedMemoryDisplacements" xml:space="preserve">
-    <value>Signed displacements</value>
+    <value>Podepsané posuny</value>
   </data>
   <data name="DisassemblySettings_SmallHexNumbersInDecimal" xml:space="preserve">
-    <value>Show small numbers in decimal</value>
+    <value>Zobrazte malá čísla v desítkové soustavě</value>
   </data>
   <data name="DisassemblySettings_SpaceAfterMemoryBracket" xml:space="preserve">
-    <value>Space after memory operand brackets</value>
+    <value>Mezera za závorkami operandu paměti</value>
   </data>
   <data name="DisassemblySettings_SpaceAfterOperandSeparator" xml:space="preserve">
-    <value>Space after operand separator</value>
+    <value>Mezera za oddělovačem operandů</value>
   </data>
   <data name="DisassemblySettings_SpacesBetweenMemoryAddOperators" xml:space="preserve">
-    <value>Space between '+'</value>
+    <value>mezera mezi '+'</value>
   </data>
   <data name="DisassemblySettings_SpacesBetweenMemoryMulOperators" xml:space="preserve">
-    <value>Space between '*'</value>
+    <value>Mezera mezi '*'</value>
   </data>
   <data name="DisassemblySettings_UpperCaseAll" xml:space="preserve">
-    <value>Upper case everything</value>
+    <value>Vše velkými písmeny</value>
   </data>
   <data name="DisassemblySettings_UpperCaseHex" xml:space="preserve">
-    <value>Upper case hex numbers</value>
+    <value>Hexadecimální čísla velkými písmeny</value>
   </data>
   <data name="DisassemblySettings_UpperCaseKeywords" xml:space="preserve">
-    <value>Upper case keywords</value>
+    <value>Klíčová slova velkými písmeny</value>
   </data>
   <data name="DisassemblySettings_UpperCaseMnemonics" xml:space="preserve">
-    <value>Upper case mnemonics</value>
+    <value>Mnemotechnické zkratky velkými písmeny</value>
   </data>
   <data name="DisassemblySettings_UpperCasePrefixes" xml:space="preserve">
-    <value>Upper case prefixes</value>
+    <value>Předpony velkými písmeny</value>
   </data>
   <data name="DisassemblySettings_UpperCaseRegisters" xml:space="preserve">
-    <value>Upper case registers</value>
+    <value>Registry velkými písmeny</value>
   </data>
   <data name="DisassemblySettings_UsePseudoOps" xml:space="preserve">
-    <value>Pseudo instructions</value>
+    <value>Pseudo instrukce</value>
   </data>
   <data name="DisassemblySettings_X86AssemblerSyntax" xml:space="preserve">
-    <value>Syntax</value>
+    <value>Syntaxe</value>
   </data>
   <data name="DisassemblySettings_NakedRegisters" xml:space="preserve">
-    <value>Naked registers</value>
+    <value>Nahé registry</value>
   </data>
   <data name="DisassemblySettings_ShowMnemonicSizeSuffix" xml:space="preserve">
-    <value>Always show mnemonic size suffix</value>
+    <value>Vždy uvádějte mnemotechnickou příponu velikosti</value>
   </data>
   <data name="DisassemblySettings_SpaceAfterMemoryOperandComma" xml:space="preserve">
-    <value>Space after memory operand comma</value>
+    <value>Mezera za čárkou paměťového operandu</value>
   </data>
   <data name="DisassemblySettings_UseHexNumbers" xml:space="preserve">
-    <value>Hex numbers</value>
+    <value>Hexadecimální čísla</value>
   </data>
   <data name="Disassembly_TabTitle" xml:space="preserve">
-    <value>Disassembly</value>
+    <value>Disasemblování</value>
   </data>
   <data name="DisassemblySettings_ShowCode" xml:space="preserve">
-    <value>Show decompiled code</value>
+    <value>Zobrazit dekompilovaný kód</value>
   </data>
   <data name="DisassemblySettings_ShowILCode" xml:space="preserve">
-    <value>Show IL code</value>
+    <value>Zobrazit IL kód</value>
   </data>
   <data name="Disassembly_MethodIsNotOptimized" xml:space="preserve">
-    <value>The method is not optimized</value>
+    <value>Metoda není optimalizována</value>
   </data>
   <data name="DisassemblySettings_ShowSymbolAddress" xml:space="preserve">
-    <value>Show symbol address</value>
+    <value>Zobrazit adresu symbolu</value>
   </data>
   <data name="Decompile_Timestamp" xml:space="preserve">
     <value>Časové razítko:</value>
@@ -2041,7 +2041,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>&lt;Neznámá&gt;</value>
   </data>
   <data name="TypeReferencesFolder" xml:space="preserve">
-    <value>Type References</value>
+    <value>Reference typů</value>
   </data>
   <data name="TreeViewEventsFolder" xml:space="preserve">
     <value>Události</value>
@@ -2056,19 +2056,19 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Vlastnosti</value>
   </data>
   <data name="TreeViewTypesFolder" xml:space="preserve">
-    <value>Types</value>
+    <value>Typy</value>
   </data>
   <data name="NumberBaseFormatString" xml:space="preserve">
     <value>Base {0}:</value>
   </data>
   <data name="RawValue" xml:space="preserve">
-    <value>Raw:</value>
+    <value>Syrový:</value>
   </data>
   <data name="RecentFilesCommand" xml:space="preserve">
-    <value>Recent _Files</value>
+    <value>_Nedávné soubory</value>
   </data>
   <data name="ToolTip_Instruction" xml:space="preserve">
-    <value>Instruction</value>
+    <value>Instrukce</value>
   </data>
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>Kód operace</value>
@@ -2425,7 +2425,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Zobrazit nebo skrýt okno nástroje Výstup</value>
   </data>
   <data name="Recreated_0133" xml:space="preserve">
-    <value>_C# Interactive</value>
+    <value>_Interaktivní C#</value>
   </data>
   <data name="Recreated_0134" xml:space="preserve">
     <value>Zobrazit nebo skrýt okno nástroje C# Interactive</value>
@@ -2743,7 +2743,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Analyzátor</value>
   </data>
   <data name="Recreated_0252" xml:space="preserve">
-    <value>C# Interactive</value>
+    <value>Interaktivní C#</value>
   </data>
   <data name="Recreated_0253" xml:space="preserve">
     <value>Ladění a diagnostika</value>
@@ -2923,7 +2923,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Yield return (iterátory)</value>
   </data>
   <data name="Recreated_0314" xml:space="preserve">
-    <value>Async / await</value>
+    <value>Asynchronní / await</value>
   </data>
   <data name="Recreated_0315" xml:space="preserve">
     <value>Asynchronní enumerátory a await foreach</value>
@@ -2968,7 +2968,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Parametry ref readonly</value>
   </data>
   <data name="Recreated_0329" xml:space="preserve">
-    <value>Scoped ref</value>
+    <value>Omezený ref</value>
   </data>
   <data name="Recreated_0330" xml:space="preserve">
     <value>Literály řetězců UTF-8</value>
@@ -3568,7 +3568,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>dnSpy Next 1.0.0</value>
   </data>
   <data name="Recreated_0532" xml:space="preserve">
-    <value>Runtime</value>
+    <value>Doba běhu</value>
   </data>
   <data name="Recreated_0533" xml:space="preserve">
     <value>UI rámec</value>
@@ -4117,7 +4117,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Stránka C# — Obecné konfiguruje virtuální prostor, oddělovače řádků, posuvníky a přiblížení; vizuální glyph znaky zalamování řádků, typy čar struktury bloků, minimální řádkování a přepínače okraje výběru nejsou upravitelným editorem nabízeny.</value>
   </data>
   <data name="Recreated_0740" xml:space="preserve">
-    <value>REPL — C# Interactive</value>
+    <value>REPL — interaktivní C#</value>
   </data>
   <data name="Recreated_0741" xml:space="preserve">
     <value>Aplikace</value>
@@ -4558,7 +4558,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>IL s C#</value>
   </data>
   <data name="Recreated_0887" xml:space="preserve">
-    <value>_Visual Basic Interactive</value>
+    <value>_Interaktivní Visual Basic</value>
   </data>
   <data name="Recreated_0888" xml:space="preserve">
     <value>Převést NetModule na _assembly</value>
@@ -4690,10 +4690,10 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Uložené přepínače kategorií pro panel Výstup okna Ladicí program; povolené kategorie se také zrcadlí do hlavního okna Výstup, když je zaškrtnuto „Protokolovat výstup ladicí relace“.</value>
   </data>
   <data name="Recreated_0931" xml:space="preserve">
-    <value>Program stdout</value>
+    <value>Standardní výstup programu</value>
   </data>
   <data name="Recreated_0932" xml:space="preserve">
-    <value>Program stderr</value>
+    <value>Standardní chybový výstup programu</value>
   </data>
   <data name="Recreated_0933" xml:space="preserve">
     <value>Zprávy ladicího programu</value>
@@ -4903,7 +4903,7 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
     <value>Viditelnost vodorovného a svislého posuvníku prohlížeče textu jen pro čtení se konfiguruje na stránce Prohlížeč textu — Upřesnit.</value>
   </data>
   <data name="Recreated_1002" xml:space="preserve">
-    <value>REPL — Visual Basic Interactive</value>
+    <value>REPL — interaktivní Visual Basic</value>
   </data>
   <data name="Recreated_1003" xml:space="preserve">
     <value>Možnosti pro REPL Visual Basic Interactive. Přepínač C# / VB na panelu nástrojů REPL přepíná jazyky.</value>
@@ -4919,70 +4919,70 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
   </data>
 
 <data name="Recreated_1900">
-    <value>Edit _Method (VB)…</value>
+    <value>Upravit _metodu (VB)…</value>
   </data>
 <data name="Recreated_1901">
-    <value>Edit _Class (VB)…</value>
+    <value>Upravit _třídu (VB)…</value>
   </data>
 <data name="Recreated_1902">
-    <value>Add Class _Members (VB)…</value>
+    <value>Přidat _členy třídy (VB)…</value>
   </data>
 <data name="Recreated_1903">
-    <value>Add _Class (VB)…</value>
+    <value>Přidat _třídu (VB)…</value>
   </data>
 <data name="Recreated_1904">
-    <value>Edit Assembly Attributes (VB)…</value>
+    <value>Upravit atributy sestavení (VB)…</value>
   </data>
 <data name="Recreated_1905">
-    <value>Edit Method (VB)…</value>
+    <value>Upravit metodu (VB)…</value>
   </data>
 <data name="Recreated_1906">
-    <value>Edit Class (VB)…</value>
+    <value>Upravit třídu (VB)…</value>
   </data>
 <data name="Recreated_1907">
-    <value>Add Class Members (VB)…</value>
+    <value>Přidat členy třídy (VB)…</value>
   </data>
 <data name="Recreated_1908">
-    <value>Add Class (VB)…</value>
+    <value>Přidat třídu (VB)…</value>
   </data>
 
 <data name="Recreated_1007">
-    <value>Hex Editor</value>
+    <value>Hexadecimální editor</value>
   </data>
 <data name="Recreated_1008">
-    <value>User Interface</value>
+    <value>Uživatelské rozhraní</value>
   </data>
 <data name="Recreated_1009">
-    <value>Hex Editor font</value>
+    <value>Písmo hexadecimálního editoru</value>
   </data>
 <data name="Recreated_1010">
-    <value>Font family list</value>
+    <value>Seznam rodin písem</value>
   </data>
 <data name="Recreated_1011">
-    <value>Font size</value>
+    <value>Velikost písma</value>
   </data>
 <data name="Recreated_1012">
-    <value>UI font family list</value>
+    <value>Seznam rodin písem uživatelského rozhraní</value>
   </data>
 <data name="Recreated_1013">
-    <value>User interface font</value>
+    <value>Písmo uživatelského rozhraní</value>
   </data>
 <data name="Recreated_1014">
     <value>px</value>
   </data>
 <data name="Recreated_1015">
-    <value>Used by the Hex Editor and Debugger Memory hex views.</value>
+    <value>Používá se v hexadecimálních zobrazeních hex editoru a paměti ladicího programu.</value>
   </data>
 <data name="Recreated_1016">
-    <value>Applied to the application chrome and dialogs.</value>
+    <value>Použito na rámech oken a dialogových oknech aplikace.</value>
   </data>
 <data name="Recreated_1017">
-    <value>Copy All Logs to Clipboard</value>
+    <value>Kopírovat všechny protokoly do schránky</value>
   </data>
 <data name="Recreated_1018">
-    <value>Copy every MCP host log line to the clipboard</value>
+    <value>Kopírovat každý řádek protokolu hostitele MCP do schránky</value>
   </data>
 <data name="Recreated_1019">
-    <value>Zoom (%)</value>
+    <value>Přiblížení (%)</value>
   </data>
 </root>
