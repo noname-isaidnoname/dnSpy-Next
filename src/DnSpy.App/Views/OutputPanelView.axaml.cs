@@ -25,6 +25,7 @@ public partial class OutputPanelView : UserControl
 	{
 		InitializeComponent();
 		AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+		AddHandler(PointerWheelChangedEvent, OnOutputPointerWheel, RoutingStrategies.Tunnel);
 		DataContextChanged += OnDataContextChanged;
 		AttachedToVisualTree += (_, _) => AttachScrollViewer();
 		LayoutUpdated += (_, _) => UpdateVirtualSpacePadding();
@@ -135,6 +136,17 @@ public partial class OutputPanelView : UserControl
 	{
 		if (e.PropertyName == nameof(OutputPanelViewModel.ShowVirtualSpace))
 			UpdateVirtualSpacePadding();
+	}
+
+	private void OnOutputPointerWheel(object? sender, PointerWheelEventArgs e)
+	{
+		if (_vm is null || (e.KeyModifiers & KeyModifiers.Control) == 0 || !_vm.Output.MouseWheelZoom)
+			return;
+		double next = e.Delta.Y > 0
+			? DnSpy.App.Controls.CodeView.GetNextZoomInLevel(_vm.Output.Zoom)
+			: DnSpy.App.Controls.CodeView.GetNextZoomOutLevel(_vm.Output.Zoom);
+		_vm.Output.Zoom = next;
+		e.Handled = true;
 	}
 
 	private void AttachScrollViewer()

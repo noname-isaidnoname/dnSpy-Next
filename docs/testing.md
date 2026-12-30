@@ -25,7 +25,10 @@
     keyboard shortcuts, debounced or timer-driven transitions) or stateful core/engine change
     includes a Tear model addition or update covering the changed behavior. Rendered-frame and
     unit checks complement it; they do not replace a multi-step model.
-  - Ordering: for a new feature or logic fix, make the focused unit/headless tests pass first
+  - Settings/theme/background Tear model: `tests/tear/settings-theme-background.tear.ts` drives
+  TearHost's `settings*`, `theme*` and `background*` operations through multi-step persistence,
+  High Contrast visibility/selection and per-target background profile invariants.
+- Ordering: for a new feature or logic fix, make the focused unit/headless tests pass first
     (they pin the expected behavior and localize import/compile/assertion errors), then
     add/extend and run a quick Tear model after that baseline passes and before the full test
     suites; keep both. For a bug whose reproduction needs many steps, specific event ordering,

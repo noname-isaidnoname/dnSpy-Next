@@ -12,6 +12,7 @@ public enum ThemeKind
     Dark,
     Light,
     Blue,
+    HighContrast,
 }
 
 /// <summary>All colors used by dnSpy Next for one visual theme.</summary>
@@ -156,6 +157,7 @@ public static class ThemeManager
         [ThemeKind.Dark] = CreateDark(),
         [ThemeKind.Light] = CreateLight(),
         [ThemeKind.Blue] = CreateBlue(),
+        [ThemeKind.HighContrast] = CreateHighContrast(),
     };
 
     public static ThemeKind CurrentKind { get; private set; } = ThemeKind.Dark;
@@ -167,7 +169,7 @@ public static class ThemeManager
     public static bool IsHighContrast { get; private set; }
 
     public static IReadOnlyList<ThemePalette> VisibleThemes =>
-        AvailableThemes.Where(t => !t.IsHighContrast || ShowAllThemes || IsHighContrast).OrderBy(t => t.Order).ToList();
+        AllSelectableThemes.Where(t => !t.IsHighContrast || ShowAllThemes || IsHighContrast || ReferenceEquals(t, Current) || t.Kind == ThemeKind.HighContrast && Current.IsHighContrast).ToList();
 
     /// <summary>Built-ins in stable Dark/Light/Blue order followed by discovered custom themes.</summary>
     public static IReadOnlyList<ThemePalette> SelectableThemes
@@ -181,7 +183,7 @@ public static class ThemeManager
                                    (!string.IsNullOrEmpty(theme.ThemeGuid) && string.Equals(t.ThemeGuid, theme.ThemeGuid, StringComparison.OrdinalIgnoreCase))))
                     list.Add(theme);
             }
-            return list.Where(t => !t.IsHighContrast || ShowAllThemes || IsHighContrast).ToList();
+            return list.Where(t => !t.IsHighContrast || ShowAllThemes || IsHighContrast || ReferenceEquals(t, Current) || t.Kind == ThemeKind.HighContrast && Current.IsHighContrast).ToList();
         }
     }
 
@@ -201,17 +203,23 @@ public static class ThemeManager
         }
     }
 
+    public static bool MatchesTheme(ThemePalette? palette, string? nameOrGuid)
+    {
+        if (palette is null || string.IsNullOrWhiteSpace(nameOrGuid))
+            return false;
+        var key = nameOrGuid.Trim();
+        return string.Equals(palette.ThemeId, key, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(palette.ThemeGuid, key, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(palette.Name, key, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(palette.DisplayName, key, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(palette.MenuName.Replace("_", ""), key, StringComparison.OrdinalIgnoreCase);
+    }
+
     public static ThemePalette? FindTheme(string? nameOrGuid)
     {
         if (string.IsNullOrWhiteSpace(nameOrGuid))
             return null;
-        var key = nameOrGuid.Trim();
-        return AllSelectableThemes.FirstOrDefault(t =>
-            string.Equals(t.ThemeId, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.ThemeGuid, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.Name, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.DisplayName, key, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(t.MenuName.Replace("_", ""), key, StringComparison.OrdinalIgnoreCase));
+        return AllSelectableThemes.FirstOrDefault(t => MatchesTheme(t, nameOrGuid));
     }
 
     public static event EventHandler? Changed;
@@ -235,6 +243,7 @@ public static class ThemeManager
             [ThemeKind.Dark] = ("64EFBB2C-0ACA-467C-8389-9FA350376F3F", "_Dark", "dark"),
             [ThemeKind.Light] = ("B3D71E74-C353-4206-9AD1-05847BE95CBE", "_Light", "light"),
             [ThemeKind.Blue] = ("61AA341E-281D-4154-985F-C81E9269034B", "_Blue", "blue"),
+            [ThemeKind.HighContrast] = ("D0EA082A-BF0D-439F-B396-547C29D97E37", "_High Contrast", "hc"),
         };
         foreach (var builtin in Palettes.Values)
         {
@@ -248,28 +257,15 @@ public static class ThemeManager
                 {
                     ThemeKind.Blue => 100,
                     ThemeKind.Dark => 200,
+                    ThemeKind.HighContrast => 400,
                     _ => 300,
                 };
             }
             loaded.Add(builtin);
         }
         var seenGuids = new HashSet<string>(loaded.Select(t => t.ThemeGuid), StringComparer.OrdinalIgnoreCase);
-        ThemePalette? hc = null;
-        try
-        {
-            using var stream = AssetLoader.Open(new Uri("avares://dnSpy/Assets/Themes/hc.dntheme"));
-            hc = TryParseTheme(XDocument.Load(stream), "avares://dnSpy/Assets/Themes/hc.dntheme", seenGuids);
-        }
-        catch
-        {
-            // embedded high contrast theme is best effort
-        }
-        if (hc is not null)
-        {
-            hc.Name = "hc";
-            hc.ThemeId = hc.ThemeGuid;
-            loaded.Add(hc);
-        }
+        // The embedded baseline hc.dntheme is represented by the built-in HighContrast palette
+        // (same GUID); skip a duplicate entry when a profile also ships an hc.dntheme file.
         var directories = new List<string>();
         try
         {
@@ -651,7 +647,7 @@ public static class ThemeManager
             HighContrastChanged?.Invoke(null, EventArgs.Empty);
             if (hc)
             {
-                var hcTheme = AvailableThemes.FirstOrDefault(t => t.IsHighContrast);
+                var hcTheme = AvailableThemes.FirstOrDefault(t => t.Kind == ThemeKind.HighContrast || t.IsHighContrast);
                 if (hcTheme is not null)
                     ApplyPalette(hcTheme);
             }
@@ -724,6 +720,8 @@ public static class ThemeManager
         SetBrush("BorderBrushX", new SolidColorBrush(p.Border));
         SetBrush("DividerBrush", new SolidColorBrush(p.BorderLight));
 
+        try { res["UiFontFamily"] = new FontFamily(UiFontFamily); } catch { res["UiFontFamily"] = FontFamily.Default; }
+        res["UiFontSize"] = UiFontSize;
         app.RequestedThemeVariant = p.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
     }
 
@@ -969,4 +967,121 @@ public static class ThemeManager
         SyntaxInstanceProperty = Color.Parse("#996633"),
         SyntaxStaticProperty = Color.Parse("#7A5229"),
     };
+
+    private static ThemePalette CreateHighContrast() => new()
+    {
+        Kind = ThemeKind.HighContrast,
+        DisplayName = "High Contrast",
+        IsDark = true,
+        IsHighContrast = true,
+        WindowBackground = Color.Parse("#000000"),
+        PanelBackground = Color.Parse("#000000"),
+        PanelAltBackground = Color.Parse("#000000"),
+        ToolbarBackground = Color.Parse("#000000"),
+        MenuBackground = Color.Parse("#000000"),
+        Border = Color.Parse("#FFFFFF"),
+        BorderLight = Color.Parse("#FFFFFF"),
+        Accent = Color.Parse("#FFFF00"),
+        AccentHover = Color.Parse("#FFFFFF"),
+        TextPrimary = Color.Parse("#FFFFFF"),
+        TextSecondary = Color.Parse("#FFFFFF"),
+        TextMuted = Color.Parse("#D0D0D0"),
+        HoverBackground = Color.Parse("#1A1A1A"),
+        SelectedBackground = Color.Parse("#0050A0"),
+        SelectedInactiveBackground = Color.Parse("#303030"),
+        InputBackground = Color.Parse("#000000"),
+        InputBorder = Color.Parse("#FFFFFF"),
+        CodeBackground = Color.Parse("#000000"),
+        GutterBackground = Color.Parse("#000000"),
+        GutterForeground = Color.Parse("#FFFF00"),
+        CurrentLineBackground = Color.Parse("#303000"),
+        SelectionBackground = Color.Parse("#0050A0"),
+        SearchMatchBackground = Color.Parse("#806000"),
+        ActiveSearchMatchBackground = Color.Parse("#B08000"),
+        TabBarBackground = Color.Parse("#000000"),
+        TabActiveBackground = Color.Parse("#000000"),
+        TabInactiveForeground = Color.Parse("#FFFF00"),
+        DockHeaderBackground = Color.Parse("#000000"),
+        ScrollbarThumb = Color.Parse("#FFFFFF"),
+        ScrollbarThumbHover = Color.Parse("#FFFF00"),
+        StatusBarBackground = Color.Parse("#000080"),
+        StatusBarForeground = Color.Parse("#FFFFFF"),
+        CardBackground = Color.Parse("#000000"),
+        BadgeBackground = Color.Parse("#1A1A1A"),
+        Warning = Color.Parse("#FFFF00"),
+        Error = Color.Parse("#FF4040"),
+        Success = Color.Parse("#00FF00"),
+
+        SyntaxPlain = Color.Parse("#FFFFFF"),
+        SyntaxKeyword = Color.Parse("#FFFF00"),
+        SyntaxTypeName = Color.Parse("#00FFFF"),
+        SyntaxMethodName = Color.Parse("#00FF00"),
+        SyntaxString = Color.Parse("#FF80FF"),
+        SyntaxComment = Color.Parse("#00FF00"),
+        SyntaxNumber = Color.Parse("#FFA500"),
+        SyntaxPreprocessor = Color.Parse("#C0C0C0"),
+        SyntaxOperator = Color.Parse("#FFFFFF"),
+        SyntaxPunctuation = Color.Parse("#FFFFFF"),
+        SyntaxLabel = Color.Parse("#FFFF00"),
+        SyntaxOpcode = Color.Parse("#FF80FF"),
+        SyntaxDirective = Color.Parse("#00FFFF"),
+        SyntaxMetadataToken = Color.Parse("#FFA500"),
+        SyntaxNamespace = Color.Parse("#FFFF00"),
+        SyntaxLocal = Color.Parse("#FFFFFF"),
+        SyntaxParameter = Color.Parse("#FFFFFF"),
+        SyntaxAssembly = Color.Parse("#FFFFFF"),
+        SyntaxAssemblyExe = Color.Parse("#FFFF00"),
+        SyntaxModule = Color.Parse("#00FFFF"),
+        SyntaxInterface = Color.Parse("#00FFFF"),
+        SyntaxEnum = Color.Parse("#00FF00"),
+        SyntaxValueType = Color.Parse("#00FF00"),
+        SyntaxDelegate = Color.Parse("#00FFFF"),
+        SyntaxStaticType = Color.Parse("#00FFFF"),
+        SyntaxSealedType = Color.Parse("#00FFFF"),
+        SyntaxStaticMethod = Color.Parse("#00FF00"),
+        SyntaxExtensionMethod = Color.Parse("#00FF00"),
+        SyntaxInstanceField = Color.Parse("#FFA500"),
+        SyntaxStaticField = Color.Parse("#FFA500"),
+        SyntaxLiteralField = Color.Parse("#FFA500"),
+        SyntaxEnumField = Color.Parse("#FFA500"),
+        SyntaxInstanceEvent = Color.Parse("#FF80FF"),
+        SyntaxStaticEvent = Color.Parse("#FF80FF"),
+        SyntaxInstanceProperty = Color.Parse("#00FFFF"),
+        SyntaxStaticProperty = Color.Parse("#00FFFF"),
+    };
+
+    public static string UiFontFamily { get; private set; } = "Inter, DejaVu Sans, Liberation Sans, sans-serif";
+    public static double UiFontSize { get; private set; } = 12.5;
+
+    /// <summary>Applies the UI font category app-wide (resources and open windows).</summary>
+    public static void ApplyUiFont(string? family, double size)
+    {
+        UiFontFamily = string.IsNullOrWhiteSpace(family)
+            ? "Inter, DejaVu Sans, Liberation Sans, sans-serif"
+            : family.Trim();
+        UiFontSize = double.IsFinite(size) ? Math.Clamp(size, 6, 72) : 12.5;
+        var app = Application.Current;
+        if (app is null)
+            return;
+        FontFamily fontFamily;
+        try { fontFamily = new FontFamily(UiFontFamily); }
+        catch { fontFamily = FontFamily.Default; }
+        app.Resources["UiFontFamily"] = fontFamily;
+        app.Resources["UiFontSize"] = UiFontSize;
+        try
+        {
+            if (app.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+            {
+                foreach (var window in desktop.Windows)
+                {
+                    window.FontFamily = fontFamily;
+                    window.FontSize = UiFontSize;
+                }
+            }
+        }
+        catch
+        {
+            // UI font update is best effort while no window exists yet.
+        }
+    }
 }

@@ -209,10 +209,10 @@ public sealed class HexDocument : IDisposable
 		=> new(title ?? "Bytes", bytes ?? Array.Empty<byte>(), path);
 
 	/// <summary>
-	/// Opens <paramref name="path"/>. Non-empty files are memory mapped until the first edit;
-	/// empty files use an empty in-memory source.
+	/// Opens <paramref name="path"/>. Non-empty files are memory mapped until the first edit when
+	/// <paramref name="useMemoryMappedIO"/> is true, otherwise the file is read into memory.
 	/// </summary>
-	public static HexDocument FromFile(string path, string? title = null)
+	public static HexDocument FromFile(string path, bool useMemoryMappedIO, string? title = null)
 	{
 		if (string.IsNullOrWhiteSpace(path))
 			throw new ArgumentException("A file path is required.", nameof(path));
@@ -224,9 +224,14 @@ public sealed class HexDocument : IDisposable
 		if (info.Length == 0)
 			return new HexDocument(title ?? System.IO.Path.GetFileName(fullPath), Array.Empty<byte>(), fullPath);
 
+		if (!useMemoryMappedIO)
+			return new HexDocument(title ?? System.IO.Path.GetFileName(fullPath), File.ReadAllBytes(fullPath), fullPath);
 		var source = new MemoryMappedByteSource(fullPath, info.Length);
 		return new HexDocument(source, title ?? System.IO.Path.GetFileName(fullPath), fullPath);
 	}
+
+	/// <summary>Opens <paramref name="path"/> using memory-mapped IO (compatibility overload).</summary>
+	public static HexDocument FromFile(string path, string? title = null) => FromFile(path, useMemoryMappedIO: true, title);
 
 	private HexDocument(IHexByteSource source, string title, string? path)
 	{
@@ -234,6 +239,9 @@ public sealed class HexDocument : IDisposable
 		Title = title;
 		Path = path;
 	}
+
+	/// <summary>True when the file was opened through a memory-mapped source.</summary>
+	public bool IsMemoryMapped => _source is MemoryMappedByteSource;
 
 	/// <summary>Number of bytes in the document.</summary>
 	public long Length => _source.Length;
@@ -720,6 +728,9 @@ public sealed class HexView : UserControl
 	public static readonly StyledProperty<byte[]?> DataProperty =
 		AvaloniaProperty.Register<HexView, byte[]?>(nameof(Data));
 
+	public static readonly StyledProperty<bool> UseMemoryMappedIOProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(UseMemoryMappedIO), false);
+
 	public static readonly StyledProperty<string?> FilePathProperty =
 		AvaloniaProperty.Register<HexView, string?>(nameof(FilePath));
 
@@ -1110,6 +1121,12 @@ public sealed class HexView : UserControl
 	/// Path of a file to display. Setting this loads the file through <see cref="HexDocument.FromFile"/>
 	/// (memory mapped for non-empty files). Use <see cref="LoadFile"/> to get exceptions on failure.
 	/// </summary>
+	public bool UseMemoryMappedIO
+	{
+		get => GetValue(UseMemoryMappedIOProperty);
+		set => SetValue(UseMemoryMappedIOProperty, value);
+	}
+
 	public string? FilePath
 	{
 		get => GetValue(FilePathProperty);
@@ -1437,7 +1454,7 @@ public sealed class HexView : UserControl
 	{
 		if (string.IsNullOrWhiteSpace(path))
 			throw new ArgumentException("A file path is required.", nameof(path));
-		var document = HexDocument.FromFile(path);
+		var document = HexDocument.FromFile(path, UseMemoryMappedIO);
 		LastLoadError = null;
 		_syncingFilePath = true;
 		try {
@@ -1868,7 +1885,7 @@ public sealed class HexView : UserControl
 			return;
 		}
 		try {
-			var document = HexDocument.FromFile(path);
+			var document = HexDocument.FromFile(path, UseMemoryMappedIO);
 			LastLoadError = null;
 			ApplyOwnedDocument(document);
 		}
@@ -1884,8 +1901,8 @@ public sealed class HexView : UserControl
 		base.OnAttachedToVisualTree(e);
 		ThemeManager.Changed -= OnThemeChanged;
 		ThemeManager.Changed += OnThemeChanged;
-		BackgroundImageService.Changed -= OnThemeChanged;
-		BackgroundImageService.Changed += OnThemeChanged;
+		BackgroundImageService.Changed -= OnBackgroundImageChanged;
+		BackgroundImageService.Changed += OnBackgroundImageChanged;
 		ApplyTheme();
 		SyncViewportConstraints();
 		ApplyPendingScroll();
@@ -1894,10 +1911,18 @@ public sealed class HexView : UserControl
 	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		ThemeManager.Changed -= OnThemeChanged;
-		BackgroundImageService.Changed -= OnThemeChanged;
+		BackgroundImageService.Changed -= OnBackgroundImageChanged;
 		_dragging = false;
 		LastHoverTooltip = null;
 		base.OnDetachedFromVisualTree(e);
+	}
+
+	private void OnBackgroundImageChanged(object? sender, EventArgs e)
+	{
+		if (Dispatcher.UIThread.CheckAccess())
+			_surface?.InvalidateVisual();
+		else
+			Dispatcher.UIThread.Post(() => _surface?.InvalidateVisual());
 	}
 
 	private void OnThemeChanged(object? sender, EventArgs e)
@@ -4394,6 +4419,7 @@ public sealed class HexView : UserControl
 			return;
 
 		context.FillRectangle(_backgroundBrush, new Rect(0, 0, width, height));
+		try { BackgroundImageService.Draw(context, new Rect(0, 0, width, height), BackgroundImageTarget.HexEditor); } catch { }
 
 		double offsetY = _scrollViewer.Offset.Y;
 		double offsetX = _scrollViewer.Offset.X;
@@ -4406,7 +4432,6 @@ public sealed class HexView : UserControl
 		if (!(viewportWidth > 0) || double.IsNaN(viewportWidth) || double.IsInfinity(viewportWidth))
 			viewportWidth = width;
 
-		try { BackgroundImageService.DrawForHexEditor(context, new Rect(offsetX, offsetY, viewportWidth, viewportHeight)); } catch { }
 
 		long length = DataLength;
 		long rowCount = ComputeRowCount();

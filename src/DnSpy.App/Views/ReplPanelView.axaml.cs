@@ -55,7 +55,10 @@ public partial class ReplPanelView : UserControl
     private void BindSession()
     {
         if (_session is not null)
+        {
             _session.ScriptOutputLines.CollectionChanged -= OnOutputLinesChanged;
+            _session.PropertyChanged -= OnSessionPropertyChanged;
+        }
         var vm = _vm ?? DataContext as MainWindowViewModel;
         if (vm is null)
         {
@@ -70,11 +73,31 @@ public partial class ReplPanelView : UserControl
         if (_session is not null)
         {
             _session.ScriptOutputLines.CollectionChanged += OnOutputLinesChanged;
+            _session.PropertyChanged += OnSessionPropertyChanged;
             if (_lineNumbersItem is not null)
                 _lineNumbersItem.IsChecked = _session.ReplLineNumbers;
             if (_wordWrapItem is not null)
                 _wordWrapItem.IsChecked = _session.ReplWordWrap;
         }
+        ApplyOutputScrollBars();
+    }
+
+    private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ReplSessionViewModel.ReplHorizontalScrollBar) or nameof(ReplSessionViewModel.ReplVerticalScrollBar))
+            ApplyOutputScrollBars();
+    }
+
+    private void ApplyOutputScrollBars()
+    {
+        if (_session is null || OutputScroll is null)
+            return;
+        OutputScroll.HorizontalScrollBarVisibility = _session.ReplHorizontalScrollBar
+            ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
+            : Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
+        OutputScroll.VerticalScrollBarVisibility = _session.ReplVerticalScrollBar
+            ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
+            : Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
     }
 
     private void OnOutputLinesChanged(object? sender, NotifyCollectionChangedEventArgs e)

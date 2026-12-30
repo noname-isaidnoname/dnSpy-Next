@@ -253,6 +253,7 @@
         <controls:HexView Grid.Row="2" x:Name="Hex"
                           IsVisible="{Binding IsHex}"
                           Document="{Binding HexDocument}"
+                          UseMemoryMappedIO="{Binding $parent[Window].DataContext.UseMemoryMappedIO}"
                           BytesPerRow="{Binding $parent[Window].DataContext.HexBytesPerRow}"
                           ShowOffset="{Binding $parent[Window].DataContext.HexShowOffset}"
                           ShowValues="{Binding $parent[Window].DataContext.HexShowValues}"

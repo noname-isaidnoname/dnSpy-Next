@@ -77,7 +77,7 @@ public sealed class AssemblyWorkspace : IDisposable
             ModuleDefMD module;
             try
             {
-                module = ModuleDefMD.Load(fullPath, creationOptions);
+                module = LoadModuleFromPath(fullPath, creationOptions, options.UseMemoryMappedIO);
             }
             catch (Exception ex)
             {
@@ -111,7 +111,7 @@ public sealed class AssemblyWorkspace : IDisposable
                             continue;
                         try
                         {
-                            var extra = ModuleDefMD.Load(extraPath, creationOptions);
+                            var extra = LoadModuleFromPath(extraPath, creationOptions, options.UseMemoryMappedIO);
                             if (extra.Assembly is not null || extra.Kind != ModuleKind.NetModule)
                             {
                                 extra.Dispose();
@@ -134,13 +134,27 @@ public sealed class AssemblyWorkspace : IDisposable
             {
                 // Best-effort File table autoload; the manifest module is still usable.
             }
-            var assembly = new LoadedAssembly(fullPath, loadedModules, loadedPaths, _resolver, searchDirectories);
+            var assembly = new LoadedAssembly(fullPath, loadedModules, loadedPaths, _resolver, searchDirectories)
+            {
+                LoadedWithMemoryMappedIO = options.UseMemoryMappedIO,
+            };
             _assemblies.Add(assembly);
             _byPath[fullPath] = assembly;
             SearchDirectories = searchDirectories;
             AssemblyLoaded?.Invoke(this, assembly);
             return assembly;
         }
+    }
+
+    private static ModuleDefMD LoadModuleFromPath(string path, ModuleCreationOptions creationOptions, bool useMemoryMappedIO)
+    {
+        if (useMemoryMappedIO)
+            return ModuleDefMD.Load(path, creationOptions);
+        var bytes = File.ReadAllBytes(path);
+        // Pass the original filename so module resolution and PDB lookup keep working when the
+        // file was loaded into memory instead of memory-mapped.
+        var peImage = new dnlib.PE.PEImage(bytes, path, dnlib.PE.ImageLayout.File, verify: true);
+        return ModuleDefMD.Load(peImage, creationOptions);
     }
 
     /// <summary>

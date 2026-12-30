@@ -125,6 +125,194 @@ public sealed class SavedBookmark
     public List<string> ParameterNames { get; set; } = new();
 }
 
+/// <summary>
+/// Per-target background image profile (baseline “Default”, “DocumentViewer”, “REPL”,
+/// “CodeEditor”, “Logger”, “Hex Editor”). Images may be files, folders (all images inside
+/// are cycled), or theme-filtered entries written as <c>options|path</c> (for example
+/// <c>d|/path/dark.png</c>, <c>l|/path/light.png</c>, <c>theme=Dark|/path/x.png</c>).
+/// </summary>
+public sealed class BackgroundImageProfileSettings
+{
+    public const string DefaultId = "Default";
+    public const string DocumentViewerId = "DocumentViewer";
+    public const string ReplId = "REPL";
+    public const string CodeEditorId = "CodeEditor";
+    public const string LoggerId = "Logger";
+    public const string HexEditorId = "Hex Editor";
+
+    public static readonly string[] AllIds =
+    [
+        DocumentViewerId, ReplId, CodeEditorId, LoggerId, HexEditorId, DefaultId,
+    ];
+
+    public static readonly IReadOnlyDictionary<string, string> DisplayNames = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [DocumentViewerId] = "Text Viewer (Document Viewer)",
+        [ReplId] = "REPL",
+        [CodeEditorId] = "Code Editor",
+        [LoggerId] = "Output Window (Logger)",
+        [HexEditorId] = "Hex Editor",
+        [DefaultId] = "Default",
+    };
+
+    public string Id { get; set; } = DefaultId;
+    public bool IsEnabled { get; set; } = true;
+    public List<string> Images { get; set; } = new();
+    public string Stretch { get; set; } = "None";
+    public string StretchDirection { get; set; } = "Both";
+    public double Opacity { get; set; } = 0.35;
+    public double HorizontalOffset { get; set; }
+    public double VerticalOffset { get; set; }
+    public double LeftMarginWidthPercent { get; set; }
+    public double RightMarginWidthPercent { get; set; }
+    public double TopMarginHeightPercent { get; set; }
+    public double BottomMarginHeightPercent { get; set; }
+    public double MaxHeight { get; set; }
+    public double MaxWidth { get; set; }
+    public double Zoom { get; set; } = 100;
+    public string ImagePlacement { get; set; } = "BottomRight";
+    public bool IsRandom { get; set; }
+    public TimeSpan Interval { get; set; } = TimeSpan.FromMinutes(5);
+
+    [JsonIgnore]
+    public double IntervalSeconds
+    {
+        get => Interval.TotalSeconds;
+        set => Interval = TimeSpan.FromSeconds(double.IsFinite(value) ? Math.Clamp(value, 0, 86400) : 300);
+    }
+
+    [JsonIgnore]
+    public int StretchIndex
+    {
+        get => Stretch switch { "Uniform" => 1, "UniformToFill" => 2, "Fill" => 3, _ => 0 };
+        set => Stretch = value switch { 1 => "Uniform", 2 => "UniformToFill", 3 => "Fill", _ => "None" };
+    }
+
+    [JsonIgnore]
+    public int StretchDirectionIndex
+    {
+        get => StretchDirection switch { "UpOnly" => 1, "DownOnly" => 2, _ => 0 };
+        set => StretchDirection = value switch { 1 => "UpOnly", 2 => "DownOnly", _ => "Both" };
+    }
+
+    [JsonIgnore]
+    public int ImagePlacementIndex
+    {
+        get => ImagePlacement switch
+        {
+            "TopLeft" => 0,
+            "TopRight" => 1,
+            "BottomLeft" => 2,
+            "Top" => 4,
+            "Left" => 5,
+            "Right" => 6,
+            "Bottom" => 7,
+            "Center" => 8,
+            _ => 3,
+        };
+        set => ImagePlacement = value switch
+        {
+            0 => "TopLeft",
+            1 => "TopRight",
+            2 => "BottomLeft",
+            4 => "Top",
+            5 => "Left",
+            6 => "Right",
+            7 => "Bottom",
+            8 => "Center",
+            _ => "BottomRight",
+        };
+    }
+
+    public BackgroundImageProfileSettings Clone()
+    {
+        var copy = new BackgroundImageProfileSettings();
+        copy.CopyFrom(this);
+        return copy;
+    }
+
+    public void CopyFrom(BackgroundImageProfileSettings? other)
+    {
+        if (other is null)
+            return;
+        Id = other.Id ?? DefaultId;
+        IsEnabled = other.IsEnabled;
+        Images = (other.Images ?? new List<string>()).ToList();
+        Stretch = other.Stretch ?? "None";
+        StretchDirection = other.StretchDirection ?? "Both";
+        Opacity = other.Opacity;
+        HorizontalOffset = other.HorizontalOffset;
+        VerticalOffset = other.VerticalOffset;
+        LeftMarginWidthPercent = other.LeftMarginWidthPercent;
+        RightMarginWidthPercent = other.RightMarginWidthPercent;
+        TopMarginHeightPercent = other.TopMarginHeightPercent;
+        BottomMarginHeightPercent = other.BottomMarginHeightPercent;
+        MaxHeight = other.MaxHeight;
+        MaxWidth = other.MaxWidth;
+        Zoom = other.Zoom;
+        ImagePlacement = other.ImagePlacement ?? "BottomRight";
+        IsRandom = other.IsRandom;
+        Interval = other.Interval;
+    }
+
+    public static void NormalizeProfile(BackgroundImageProfileSettings profile)
+    {
+        profile.Id ??= DefaultId;
+        if (string.IsNullOrWhiteSpace(profile.Id))
+            profile.Id = DefaultId;
+        profile.Images ??= new List<string>();
+        profile.Images = profile.Images
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(p => p.Trim())
+            .Where(p => !IsLegacyBetaImage(p))
+            .ToList();
+        profile.Stretch = profile.Stretch is "None" or "Uniform" or "UniformToFill" or "Fill" ? profile.Stretch : "None";
+        profile.StretchDirection = profile.StretchDirection is "Both" or "UpOnly" or "DownOnly" ? profile.StretchDirection : "Both";
+        profile.ImagePlacement = profile.ImagePlacement is "TopLeft" or "TopRight" or "BottomLeft" or "BottomRight" or "Top" or "Left" or "Right" or "Bottom" or "Center"
+            ? profile.ImagePlacement
+            : "BottomRight";
+        profile.Opacity = double.IsFinite(profile.Opacity) ? Math.Clamp(profile.Opacity, 0, 1) : 0.35;
+        profile.HorizontalOffset = double.IsFinite(profile.HorizontalOffset) ? profile.HorizontalOffset : 0;
+        profile.VerticalOffset = double.IsFinite(profile.VerticalOffset) ? profile.VerticalOffset : 0;
+        profile.LeftMarginWidthPercent = NormalizeMargin(profile.LeftMarginWidthPercent);
+        profile.RightMarginWidthPercent = NormalizeMargin(profile.RightMarginWidthPercent);
+        profile.TopMarginHeightPercent = NormalizeMargin(profile.TopMarginHeightPercent);
+        profile.BottomMarginHeightPercent = NormalizeMargin(profile.BottomMarginHeightPercent);
+        if (profile.LeftMarginWidthPercent + profile.RightMarginWidthPercent > 100)
+        {
+            profile.LeftMarginWidthPercent = 0;
+            profile.RightMarginWidthPercent = 0;
+        }
+        if (profile.TopMarginHeightPercent + profile.BottomMarginHeightPercent > 100)
+        {
+            profile.TopMarginHeightPercent = 0;
+            profile.BottomMarginHeightPercent = 0;
+        }
+        profile.MaxHeight = double.IsFinite(profile.MaxHeight) && profile.MaxHeight > 0 ? profile.MaxHeight : 0;
+        profile.MaxWidth = double.IsFinite(profile.MaxWidth) && profile.MaxWidth > 0 ? profile.MaxWidth : 0;
+        profile.Zoom = double.IsFinite(profile.Zoom) && profile.Zoom > 0 ? Math.Clamp(profile.Zoom, 1, 4000) : 100;
+        if (profile.Interval < TimeSpan.Zero || double.IsNaN(profile.Interval.TotalSeconds))
+            profile.Interval = TimeSpan.Zero;
+        if (profile.Interval > TimeSpan.FromDays(1))
+            profile.Interval = TimeSpan.FromDays(1);
+    }
+
+    private static double NormalizeMargin(double value) =>
+        double.IsFinite(value) ? Math.Clamp(value, 0, 100) : 0;
+
+    private static bool IsLegacyBetaImage(string image) =>
+        image.EndsWith("DefaultWatermarkLight.png", StringComparison.OrdinalIgnoreCase) ||
+        image.EndsWith("DefaultWatermarkDark.png", StringComparison.OrdinalIgnoreCase);
+
+    public static List<BackgroundImageProfileSettings> CreateDefaultProfiles()
+    {
+        var list = new List<BackgroundImageProfileSettings>(AllIds.Length);
+        foreach (var id in AllIds)
+            list.Add(new BackgroundImageProfileSettings { Id = id });
+        return list;
+    }
+}
+
 public sealed class AppSettings : INotifyPropertyChanged
 {
     public const string DefaultEditorFontFamily =
@@ -152,6 +340,8 @@ public sealed class AppSettings : INotifyPropertyChanged
     public string IgnoredUpdateVersion { get; set; } = "";
     public List<string> IgnoredUpdateWarnings { get; set; } = new();
     public bool ShowStartupTime { get; set; }
+    /// <summary>Memory-map assembly files when opening them; when false the file is read into memory.</summary>
+    public bool UseMemoryMappedIO { get; set; }
     /// <summary>Last selected page key in the Options dialog (remembers the page between opens).</summary>
     public string SettingsLastPageKey { get; set; } = "";
     public List<string> SavedAssemblies { get; set; } = new();
@@ -206,6 +396,8 @@ public sealed class AppSettings : INotifyPropertyChanged
     public double OutputFontSize { get; set; } = 12.0;
     public string HexFontFamily { get; set; } = "DejaVu Sans Mono, monospace";
     public double HexFontSize { get; set; } = 12.5;
+    public string UiFontFamily { get; set; } = "Inter, DejaVu Sans, Liberation Sans, sans-serif";
+    public double UiFontSize { get; set; } = 12.5;
 
     // ---- Hex Editor ----
     public int HexBytesPerRow { get; set; } = 16;
@@ -289,6 +481,8 @@ public sealed class AppSettings : INotifyPropertyChanged
     }
     public bool BackgroundImageApplyToTextViewer { get; set; } = true;
     public bool BackgroundImageApplyToHexEditor { get; set; }
+    /// <summary>Per-target background image profiles (DocumentViewer/REPL/CodeEditor/Logger/Hex Editor/Default).</summary>
+    public List<BackgroundImageProfileSettings> BackgroundImageProfiles { get; set; } = BackgroundImageProfileSettings.CreateDefaultProfiles();
 
     // ---- Decompiler > C# ----
     public bool ShowXmlDocumentation { get; set; } = true;
@@ -402,6 +596,13 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool ILShowILComments { get; set; } = true;
     public bool ILShowMetadataTokensInComments { get; set; } = true;
 
+    // ---- Disassembler code styles ----
+    public bool DisassemblerOpenNewTab { get; set; } = true;
+    public bool DisassemblerShowCode { get; set; } = true;
+    public DisassemblyCodeStyleSettings DisassemblerMasmSettings { get; set; } = DisassemblyCodeStyleSettings.CreateMasmDefaults();
+    public DisassemblyCodeStyleSettings DisassemblerNasmSettings { get; set; } = DisassemblyCodeStyleSettings.CreateNasmDefaults();
+    public DisassemblyCodeStyleSettings DisassemblerGasSettings { get; set; } = DisassemblyCodeStyleSettings.CreateGasDefaults();
+
     // ---- Compiler > Auto Compile ----
     public bool AutoCompileEnabled { get; set; } = true;
     public int AutoCompileDelayMilliseconds { get; set; } = 750;
@@ -413,6 +614,15 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool CSharpCompilerCheckOverflow { get; set; }
     public bool CSharpCompilerAllowUnsafe { get; set; } = true;
     public string CSharpCompilerNullableContext { get; set; } = "Enable";
+
+    // ---- Compiler > Visual Basic ----
+    public string VisualBasicCompilerPreprocessorSymbols { get; set; } = "TRACE";
+    public bool VisualBasicCompilerOptimize { get; set; } = true;
+    public bool VisualBasicCompilerOptionExplicit { get; set; } = true;
+    public bool VisualBasicCompilerOptionInfer { get; set; } = true;
+    public bool VisualBasicCompilerOptionStrict { get; set; }
+    public bool VisualBasicCompilerOptionCompareBinary { get; set; } = true;
+    public bool VisualBasicCompilerEmbedVbRuntime { get; set; }
 
     // ---- Code Editor ----
     public bool CodeEditorShowLineNumbers { get; set; } = true;
@@ -438,6 +648,76 @@ public sealed class AppSettings : INotifyPropertyChanged
     public int CodeEditorVerticalScrollBarVisibility { get; set; }
     public bool CodeEditorHighlightReferences { get; set; } = true;
     public bool CodeEditorDisplayUrlsAsHyperlinks { get; set; } = true;
+    public bool CodeEditorWordWrapVisualGlyphs { get; set; } = true;
+    public bool CodeEditorHighlightRelatedKeywords { get; set; } = true;
+    public bool CodeEditorBraceMatching { get; set; } = true;
+    public bool CodeEditorShowBlockStructure { get; set; } = true;
+    public bool CodeEditorCompressEmptyOrWhitespaceLines { get; set; }
+    public bool CodeEditorCompressNonLetterLines { get; set; }
+    public bool CodeEditorMinimumLineSpacing { get; set; }
+    public bool CodeEditorGlyphMargin { get; set; } = true;
+    public bool CodeEditorCutOrCopyBlankLineIfNoSelection { get; set; } = true;
+    public bool CodeEditorForceClearTypeIfNeeded { get; set; }
+    /// <summary>Baseline Code Editor C# scroll bar visibility aliases (true = Auto/Visible).</summary>
+    [JsonIgnore]
+    public bool CodeEditorHorizontalScrollBar
+    {
+        get => CodeEditorHorizontalScrollBarVisibility <= 1;
+        set => CodeEditorHorizontalScrollBarVisibility = value ? 0 : 3;
+    }
+    [JsonIgnore]
+    public bool CodeEditorVerticalScrollBar
+    {
+        get => CodeEditorVerticalScrollBarVisibility <= 1;
+        set => CodeEditorVerticalScrollBarVisibility = value ? 0 : 3;
+    }
+
+    // ---- Code Editor > Visual Basic (per-language baseline profile) ----
+    public bool CodeEditorVbShowLineNumbers { get; set; } = true;
+    public bool CodeEditorVbWordWrap { get; set; } = true;
+    public bool CodeEditorVbHighlightCurrentLine { get; set; } = true;
+    public int CodeEditorVbTabSize { get; set; } = 4;
+    public int CodeEditorVbIndentationSize { get; set; } = 4;
+    public bool CodeEditorVbConvertTabsToSpaces { get; set; }
+    public bool CodeEditorVbAllowScrollBelowDocument { get; set; } = true;
+    public bool CodeEditorVbShowSpaces { get; set; }
+    public bool CodeEditorVbShowTabs { get; set; }
+    public bool CodeEditorVbShowEndOfLine { get; set; }
+    public bool CodeEditorVbEnableHyperlinks { get; set; } = true;
+    public bool CodeEditorVbMouseWheelZoom { get; set; } = true;
+    public bool CodeEditorVbShowZoomControl { get; set; } = true;
+    public bool CodeEditorVbLineSeparators { get; set; } = true;
+    public int CodeEditorVbBlockStructureLineKind { get; set; } = 3;
+    public bool CodeEditorVbSelectionMargin { get; set; } = true;
+    public bool CodeEditorVbUseVirtualSpace { get; set; }
+    public int CodeEditorVbHorizontalScrollBarVisibility { get; set; }
+    public int CodeEditorVbVerticalScrollBarVisibility { get; set; }
+    public bool CodeEditorVbHighlightReferences { get; set; } = true;
+    public bool CodeEditorVbDisplayUrlsAsHyperlinks { get; set; } = true;
+    public bool CodeEditorVbWordWrapVisualGlyphs { get; set; } = true;
+    public bool CodeEditorVbHighlightRelatedKeywords { get; set; } = true;
+    public bool CodeEditorVbBraceMatching { get; set; } = true;
+    public bool CodeEditorVbShowBlockStructure { get; set; } = true;
+    public bool CodeEditorVbCompressEmptyOrWhitespaceLines { get; set; }
+    public bool CodeEditorVbCompressNonLetterLines { get; set; }
+    public bool CodeEditorVbMinimumLineSpacing { get; set; }
+    public bool CodeEditorVbGlyphMargin { get; set; } = true;
+    public bool CodeEditorVbCutOrCopyBlankLineIfNoSelection { get; set; } = true;
+    public bool CodeEditorVbForceClearTypeIfNeeded { get; set; }
+    public string CodeEditorVbFontFamily { get; set; } = "";
+    public double CodeEditorVbFontSize { get; set; }
+    [JsonIgnore]
+    public bool CodeEditorVbHorizontalScrollBar
+    {
+        get => CodeEditorVbHorizontalScrollBarVisibility <= 1;
+        set => CodeEditorVbHorizontalScrollBarVisibility = value ? 0 : 3;
+    }
+    [JsonIgnore]
+    public bool CodeEditorVbVerticalScrollBar
+    {
+        get => CodeEditorVbVerticalScrollBarVisibility <= 1;
+        set => CodeEditorVbVerticalScrollBarVisibility = value ? 0 : 3;
+    }
 
     // ---- Text Viewer ----
     public bool TextViewerShowLineNumbers { get; set; } = true;
@@ -465,6 +745,18 @@ public sealed class AppSettings : INotifyPropertyChanged
     public int TextViewerVerticalScrollBarVisibility { get; set; }
     public bool TextViewerWordWrapVisualGlyphs { get; set; } = true;
     public bool TextViewerDisplayUrlsAsHyperlinks { get; set; } = true;
+    [JsonIgnore]
+    public bool TextViewerHorizontalScrollBar
+    {
+        get => TextViewerHorizontalScrollBarVisibility <= 1;
+        set => TextViewerHorizontalScrollBarVisibility = value ? 0 : 3;
+    }
+    [JsonIgnore]
+    public bool TextViewerVerticalScrollBar
+    {
+        get => TextViewerVerticalScrollBarVisibility <= 1;
+        set => TextViewerVerticalScrollBarVisibility = value ? 0 : 3;
+    }
 
     // ---- Find / Replace (shared across documents) ----
     public bool FindMatchCase { get; set; }
@@ -493,6 +785,29 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool OutputHighlightCurrentLine { get; set; } = true;
     public bool OutputShowVirtualSpace { get; set; }
     public string OutputFilterText { get; set; } = "";
+    public int OutputTabSize { get; set; } = 4;
+    public int OutputIndentationSize { get; set; } = 4;
+    public bool OutputConvertTabsToSpaces { get; set; }
+    public bool OutputHorizontalScrollBar { get; set; } = true;
+    public bool OutputVerticalScrollBar { get; set; } = true;
+    public bool OutputHighlightReferences { get; set; } = true;
+    public bool OutputHighlightRelatedKeywords { get; set; } = true;
+    public bool OutputBraceMatching { get; set; } = true;
+    public bool OutputLineSeparators { get; set; } = true;
+    public bool OutputShowBlockStructure { get; set; } = true;
+    public int OutputBlockStructureLineKind { get; set; } = 3;
+    public bool OutputCompressEmptyOrWhitespaceLines { get; set; }
+    public bool OutputCompressNonLetterLines { get; set; }
+    public bool OutputMinimumLineSpacing { get; set; }
+    public bool OutputSelectionMargin { get; set; } = true;
+    public bool OutputGlyphMargin { get; set; } = true;
+    public bool OutputMouseWheelZoom { get; set; } = true;
+    public bool OutputShowZoomControl { get; set; } = true;
+    public bool OutputWordWrapVisualGlyphs { get; set; } = true;
+    public bool OutputDisplayUrlsAsHyperlinks { get; set; } = true;
+    public bool OutputCutOrCopyBlankLineIfNoSelection { get; set; } = true;
+    public bool OutputForceClearTypeIfNeeded { get; set; }
+    public double OutputZoom { get; set; } = 100;
 
     // ---- Analyzer ----
     public bool AnalyzerShowTokens { get; set; } = true;
@@ -693,6 +1008,49 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool ReplConvertTabsToSpaces { get; set; }
     public bool ReplMouseWheelZoom { get; set; } = true;
     public double ReplZoom { get; set; } = 100;
+    public bool ReplUseVirtualSpace { get; set; }
+    public bool ReplWordWrapVisualGlyphs { get; set; } = true;
+    public bool ReplCutOrCopyBlankLineIfNoSelection { get; set; } = true;
+    public bool ReplDisplayUrlsAsHyperlinks { get; set; } = true;
+    public bool ReplForceClearTypeIfNeeded { get; set; }
+    public bool ReplHorizontalScrollBar { get; set; } = true;
+    public bool ReplVerticalScrollBar { get; set; } = true;
+    public bool ReplHighlightReferences { get; set; } = true;
+    public bool ReplHighlightRelatedKeywords { get; set; } = true;
+    public bool ReplBraceMatching { get; set; } = true;
+    public bool ReplLineSeparators { get; set; } = true;
+    public bool ReplShowBlockStructure { get; set; } = true;
+    public int ReplBlockStructureLineKind { get; set; } = 3;
+    public bool ReplCompressEmptyOrWhitespaceLines { get; set; }
+    public bool ReplCompressNonLetterLines { get; set; }
+    public bool ReplMinimumLineSpacing { get; set; }
+    public bool ReplSelectionMargin { get; set; } = true;
+    public bool ReplGlyphMargin { get; set; } = true;
+    public bool ReplShowZoomControl { get; set; } = true;
+
+    public int ReplVbIndentationSize { get; set; } = 4;
+    public bool ReplVbConvertTabsToSpaces { get; set; }
+    public bool ReplVbMouseWheelZoom { get; set; } = true;
+    public double ReplVbZoom { get; set; } = 100;
+    public bool ReplVbUseVirtualSpace { get; set; }
+    public bool ReplVbWordWrapVisualGlyphs { get; set; } = true;
+    public bool ReplVbCutOrCopyBlankLineIfNoSelection { get; set; } = true;
+    public bool ReplVbDisplayUrlsAsHyperlinks { get; set; } = true;
+    public bool ReplVbForceClearTypeIfNeeded { get; set; }
+    public bool ReplVbHorizontalScrollBar { get; set; } = true;
+    public bool ReplVbVerticalScrollBar { get; set; } = true;
+    public bool ReplVbHighlightReferences { get; set; } = true;
+    public bool ReplVbHighlightRelatedKeywords { get; set; } = true;
+    public bool ReplVbBraceMatching { get; set; } = true;
+    public bool ReplVbLineSeparators { get; set; } = true;
+    public bool ReplVbShowBlockStructure { get; set; } = true;
+    public int ReplVbBlockStructureLineKind { get; set; } = 3;
+    public bool ReplVbCompressEmptyOrWhitespaceLines { get; set; }
+    public bool ReplVbCompressNonLetterLines { get; set; }
+    public bool ReplVbMinimumLineSpacing { get; set; }
+    public bool ReplVbSelectionMargin { get; set; } = true;
+    public bool ReplVbGlyphMargin { get; set; } = true;
+    public bool ReplVbShowZoomControl { get; set; } = true;
 
     /// <summary>Raised after CopyFrom applies settings to this instance.</summary>
     public event EventHandler? Changed;
@@ -803,6 +1161,10 @@ public sealed class AppSettings : INotifyPropertyChanged
                     ConnectionTimeoutSeconds = o.ConnectionTimeoutSeconds,
                 }).ToList();
             }
+            else if (value is List<BackgroundImageProfileSettings> backgroundProfiles)
+                value = backgroundProfiles.Select(p => p?.Clone() ?? new BackgroundImageProfileSettings()).ToList();
+            else if (value is DisassemblyCodeStyleSettings disassemblyStyle)
+                value = disassemblyStyle.Clone();
             else if (value is List<SavedBookmark> savedBookmarks)
                 value = savedBookmarks.Select(b => new SavedBookmark
                 {
@@ -952,6 +1314,10 @@ public sealed class AppSettings : INotifyPropertyChanged
         ToolWindows.RemoveAll(w => string.IsNullOrWhiteSpace(w.Id));
         BookmarksSearchText ??= "";
         DisassemblerSyntax = DisassemblerSyntax is "Masm" or "Nasm" or "Gas" ? DisassemblerSyntax : "Masm";
+        (DisassemblerMasmSettings = DisassemblerMasmSettings?.Clone() ?? DisassemblyCodeStyleSettings.CreateMasmDefaults()).Normalize();
+        (DisassemblerNasmSettings = DisassemblerNasmSettings?.Clone() ?? DisassemblyCodeStyleSettings.CreateNasmDefaults()).Normalize();
+        (DisassemblerGasSettings = DisassemblerGasSettings?.Clone() ?? DisassemblyCodeStyleSettings.CreateGasDefaults()).Normalize();
+        NormalizeBackgroundImageProfiles();
         BackgroundImagePath ??= "";
         if (string.IsNullOrWhiteSpace(BackgroundImageStretch))
             BackgroundImageStretch = "Uniform";
@@ -979,6 +1345,10 @@ public sealed class AppSettings : INotifyPropertyChanged
             HexFontFamily = "DejaVu Sans Mono, monospace";
         HexFontFamily = HexFontFamily.Trim();
         HexFontSize = double.IsFinite(HexFontSize) ? Math.Clamp(HexFontSize, 1, 200) : 12.5;
+        if (string.IsNullOrWhiteSpace(UiFontFamily))
+            UiFontFamily = "Inter, DejaVu Sans, Liberation Sans, sans-serif";
+        UiFontFamily = UiFontFamily.Trim();
+        UiFontSize = double.IsFinite(UiFontSize) ? Math.Clamp(UiFontSize, 6, 72) : 12.5;
         Bookmarks ??= new List<SavedBookmark>();
         Bookmarks.RemoveAll(b => b is null || string.IsNullOrWhiteSpace(b.AssemblyPath));
         foreach (var bookmark in Bookmarks)
@@ -1066,6 +1436,10 @@ public sealed class AppSettings : INotifyPropertyChanged
             McpLogMessages = McpLogMessages.Skip(McpLogMessages.Count - 200).ToList();
         ReplIndentationSize = Math.Clamp(ReplIndentationSize, 1, 16);
         ReplZoom = double.IsFinite(ReplZoom) ? Math.Clamp(ReplZoom, 20, 400) : 100;
+        ReplVbIndentationSize = Math.Clamp(ReplVbIndentationSize, 1, 16);
+        ReplVbZoom = double.IsFinite(ReplVbZoom) ? Math.Clamp(ReplVbZoom, 20, 400) : 100;
+        ReplBlockStructureLineKind = Math.Clamp(ReplBlockStructureLineKind, 0, 4);
+        ReplVbBlockStructureLineKind = Math.Clamp(ReplVbBlockStructureLineKind, 0, 4);
 
         AutoCompileDelayMilliseconds = Math.Clamp(AutoCompileDelayMilliseconds, 50, 10000);
         ExplorerFilterDraggedItems = Math.Clamp(ExplorerFilterDraggedItems, 0, 2);
@@ -1096,6 +1470,25 @@ public sealed class AppSettings : INotifyPropertyChanged
             CodeEditorFontSize = 0;
         else
             CodeEditorFontSize = Math.Clamp(CodeEditorFontSize, 1, 200);
+        CodeEditorVbTabSize = Math.Clamp(CodeEditorVbTabSize, 1, 60);
+        CodeEditorVbIndentationSize = Math.Clamp(CodeEditorVbIndentationSize, 1, 16);
+        CodeEditorVbBlockStructureLineKind = Math.Clamp(CodeEditorVbBlockStructureLineKind, 0, 4);
+        CodeEditorVbHorizontalScrollBarVisibility = Math.Clamp(CodeEditorVbHorizontalScrollBarVisibility, 0, 3);
+        CodeEditorVbVerticalScrollBarVisibility = Math.Clamp(CodeEditorVbVerticalScrollBarVisibility, 0, 3);
+        CodeEditorVbFontFamily ??= "";
+        CodeEditorVbFontFamily = CodeEditorVbFontFamily.Trim();
+        if (!double.IsFinite(CodeEditorVbFontSize) || CodeEditorVbFontSize <= 0)
+            CodeEditorVbFontSize = 0;
+        else
+            CodeEditorVbFontSize = Math.Clamp(CodeEditorVbFontSize, 1, 200);
+        OutputTabSize = Math.Clamp(OutputTabSize, 1, 60);
+        OutputIndentationSize = Math.Clamp(OutputIndentationSize, 1, 16);
+        OutputBlockStructureLineKind = Math.Clamp(OutputBlockStructureLineKind, 0, 4);
+        OutputZoom = double.IsFinite(OutputZoom) ? Math.Clamp(OutputZoom, 20, 400) : 100;
+        DisassemblerOpenNewTab = DisassemblerOpenNewTab;
+        DisassemblerShowCode = DisassemblerShowCode;
+        VisualBasicCompilerPreprocessorSymbols ??= "";
+        VisualBasicCompilerPreprocessorSymbols = VisualBasicCompilerPreprocessorSymbols.Trim();
 
         TextViewerTabSize = Math.Clamp(TextViewerTabSize, 1, 60);
         TextViewerZoom = double.IsFinite(TextViewerZoom) ? Math.Clamp(TextViewerZoom, 20, 400) : 100;
@@ -1120,6 +1513,59 @@ public sealed class AppSettings : INotifyPropertyChanged
         }
 
         ShowLineNumbers = CodeEditorShowLineNumbers;
+    }
+
+    private void NormalizeBackgroundImageProfiles()
+    {
+        BackgroundImageProfiles ??= new List<BackgroundImageProfileSettings>();
+        BackgroundImageProfiles.RemoveAll(p => p is null);
+        bool hadProfiles = BackgroundImageProfiles.Count > 0;
+        bool anyConfigured = BackgroundImageProfiles.Any(p => p.Images is { Count: > 0 });
+        // Ensure all baseline targets exist with the expected ids.
+        foreach (var id in BackgroundImageProfileSettings.AllIds)
+        {
+            if (!BackgroundImageProfiles.Any(p => string.Equals(p.Id, id, StringComparison.Ordinal)))
+                BackgroundImageProfiles.Add(new BackgroundImageProfileSettings { Id = id });
+        }
+        foreach (var profile in BackgroundImageProfiles)
+            BackgroundImageProfileSettings.NormalizeProfile(profile);
+        // De-duplicate ids.
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        BackgroundImageProfiles = BackgroundImageProfiles
+            .Where(p => seen.Add(p.Id))
+            .ToList();
+        // Migrate the pre-profile single image settings to the Document Viewer profile.
+        bool legacyConfigured = !string.IsNullOrWhiteSpace(BackgroundImagePath) ||
+            BackgroundImageEnabled ||
+            Math.Abs(BackgroundImageOpacity - 0.25) > 0.0001 ||
+            !string.Equals(BackgroundImageStretch, "Uniform", StringComparison.Ordinal);
+        if (!hadProfiles || (!anyConfigured && legacyConfigured))
+        {
+            var viewer = BackgroundImageProfiles.First(p => p.Id == BackgroundImageProfileSettings.DocumentViewerId);
+            if (!string.IsNullOrWhiteSpace(BackgroundImagePath) && !viewer.Images.Contains(BackgroundImagePath, StringComparer.OrdinalIgnoreCase))
+                viewer.Images.Add(BackgroundImagePath);
+            viewer.IsEnabled = BackgroundImageEnabled && BackgroundImageApplyToTextViewer;
+            viewer.Opacity = BackgroundImageOpacity;
+            viewer.Stretch = BackgroundImageStretch switch
+            {
+                "Uniform" => "Uniform",
+                "UniformToFill" => "UniformToFill",
+                "Fill" => "Fill",
+                _ => "None",
+            };
+            BackgroundImageProfileSettings.NormalizeProfile(viewer);
+        }
+        // Keep the compatibility flat properties in sync with the Document Viewer profile.
+        var docViewer = BackgroundImageProfiles.First(p => p.Id == BackgroundImageProfileSettings.DocumentViewerId);
+        BackgroundImageEnabled = docViewer.IsEnabled;
+        BackgroundImagePath = docViewer.Images.FirstOrDefault() ?? "";
+        BackgroundImageOpacity = docViewer.Opacity;
+        BackgroundImageStretch = docViewer.Stretch is "Uniform" or "UniformToFill" or "Fill" ? docViewer.Stretch : "None";
+        if (string.IsNullOrWhiteSpace(BackgroundImageStretch))
+            BackgroundImageStretch = "Uniform";
+        BackgroundImageOpacity = double.IsFinite(BackgroundImageOpacity) ? Math.Clamp(BackgroundImageOpacity, 0, 1) : 0.25;
+        if (string.IsNullOrWhiteSpace(BackgroundImageStretch) || BackgroundImageStretch is not ("Uniform" or "UniformToFill" or "Fill" or "None"))
+            BackgroundImageStretch = "Uniform";
     }
 
     /// <summary>Canonicalizes the default decompiler language setting to CSharp, IL or VisualBasic.</summary>

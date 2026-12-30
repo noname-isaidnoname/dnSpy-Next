@@ -37,6 +37,25 @@ public sealed class ReplSessionViewModel : ObservableObject
     private bool _replConvertTabsToSpaces;
     private bool _replMouseWheelZoom = true;
     private double _replZoom = 100;
+    private bool _replUseVirtualSpace;
+    private bool _replWordWrapVisualGlyphs = true;
+    private bool _replCutOrCopyBlankLineIfNoSelection = true;
+    private bool _replDisplayUrlsAsHyperlinks = true;
+    private bool _replForceClearTypeIfNeeded;
+    private bool _replHorizontalScrollBar = true;
+    private bool _replVerticalScrollBar = true;
+    private bool _replHighlightReferences = true;
+    private bool _replHighlightRelatedKeywords = true;
+    private bool _replBraceMatching = true;
+    private bool _replLineSeparators = true;
+    private bool _replShowBlockStructure = true;
+    private int _replBlockStructureLineKind = 3;
+    private bool _replCompressEmptyOrWhitespaceLines;
+    private bool _replCompressNonLetterLines;
+    private bool _replMinimumLineSpacing;
+    private bool _replSelectionMargin = true;
+    private bool _replGlyphMargin = true;
+    private bool _replShowZoomControl = true;
 
     public ReplSessionViewModel(MainWindowViewModel owner, string language)
     {
@@ -191,6 +210,120 @@ public sealed class ReplSessionViewModel : ObservableObject
         set => SetProperty(ref _replMouseWheelZoom, value);
     }
 
+    public bool ReplUseVirtualSpace
+    {
+        get => _replUseVirtualSpace;
+        set => SetProperty(ref _replUseVirtualSpace, value);
+    }
+
+    public bool ReplWordWrapVisualGlyphs
+    {
+        get => _replWordWrapVisualGlyphs;
+        set => SetProperty(ref _replWordWrapVisualGlyphs, value);
+    }
+
+    public bool ReplCutOrCopyBlankLineIfNoSelection
+    {
+        get => _replCutOrCopyBlankLineIfNoSelection;
+        set => SetProperty(ref _replCutOrCopyBlankLineIfNoSelection, value);
+    }
+
+    public bool ReplDisplayUrlsAsHyperlinks
+    {
+        get => _replDisplayUrlsAsHyperlinks;
+        set => SetProperty(ref _replDisplayUrlsAsHyperlinks, value);
+    }
+
+    public bool ReplForceClearTypeIfNeeded
+    {
+        get => _replForceClearTypeIfNeeded;
+        set => SetProperty(ref _replForceClearTypeIfNeeded, value);
+    }
+
+    public bool ReplHorizontalScrollBar
+    {
+        get => _replHorizontalScrollBar;
+        set => SetProperty(ref _replHorizontalScrollBar, value);
+    }
+
+    public bool ReplVerticalScrollBar
+    {
+        get => _replVerticalScrollBar;
+        set => SetProperty(ref _replVerticalScrollBar, value);
+    }
+
+    public bool ReplHighlightReferences
+    {
+        get => _replHighlightReferences;
+        set => SetProperty(ref _replHighlightReferences, value);
+    }
+
+    public bool ReplHighlightRelatedKeywords
+    {
+        get => _replHighlightRelatedKeywords;
+        set => SetProperty(ref _replHighlightRelatedKeywords, value);
+    }
+
+    public bool ReplBraceMatching
+    {
+        get => _replBraceMatching;
+        set => SetProperty(ref _replBraceMatching, value);
+    }
+
+    public bool ReplLineSeparators
+    {
+        get => _replLineSeparators;
+        set => SetProperty(ref _replLineSeparators, value);
+    }
+
+    public bool ReplShowBlockStructure
+    {
+        get => _replShowBlockStructure;
+        set => SetProperty(ref _replShowBlockStructure, value);
+    }
+
+    public int ReplBlockStructureLineKind
+    {
+        get => _replBlockStructureLineKind;
+        set => SetProperty(ref _replBlockStructureLineKind, Math.Clamp(value, 0, 4));
+    }
+
+    public bool ReplCompressEmptyOrWhitespaceLines
+    {
+        get => _replCompressEmptyOrWhitespaceLines;
+        set => SetProperty(ref _replCompressEmptyOrWhitespaceLines, value);
+    }
+
+    public bool ReplCompressNonLetterLines
+    {
+        get => _replCompressNonLetterLines;
+        set => SetProperty(ref _replCompressNonLetterLines, value);
+    }
+
+    public bool ReplMinimumLineSpacing
+    {
+        get => _replMinimumLineSpacing;
+        set => SetProperty(ref _replMinimumLineSpacing, value);
+    }
+
+    public bool ReplSelectionMargin
+    {
+        get => _replSelectionMargin;
+        set => SetProperty(ref _replSelectionMargin, value);
+    }
+
+    public bool ReplGlyphMargin
+    {
+        get => _replGlyphMargin;
+        set => SetProperty(ref _replGlyphMargin, value);
+    }
+
+    public bool ReplShowZoomControl
+    {
+        get => _replShowZoomControl;
+        set => SetProperty(ref _replShowZoomControl, value);
+    }
+
     public double ReplZoom
     {
         get => _replZoom;
@@ -202,7 +335,10 @@ public sealed class ReplSessionViewModel : ObservableObject
             OnPropertyChanged(nameof(ReplEffectiveFontSize));
             if (!_applyingSettings)
             {
-                _owner.Settings.ReplZoom = clamped;
+                if (IsVisualBasic)
+                    _owner.Settings.ReplVbZoom = clamped;
+                else
+                    _owner.Settings.ReplZoom = clamped;
                 _owner.SaveSettings();
             }
         }
@@ -233,6 +369,29 @@ public sealed class ReplSessionViewModel : ObservableObject
                 ReplLineNumbers = s.ReplVbLineNumbers;
                 ReplHighlightCurrentLine = s.ReplVbHighlightCurrentLine;
                 ReplTabSize = s.ReplVbTabSize;
+                ReplIndentationSize = s.ReplVbIndentationSize;
+                ReplConvertTabsToSpaces = s.ReplVbConvertTabsToSpaces;
+                ReplMouseWheelZoom = s.ReplVbMouseWheelZoom;
+                ReplZoom = s.ReplVbZoom;
+                ReplUseVirtualSpace = s.ReplVbUseVirtualSpace;
+                ReplWordWrapVisualGlyphs = s.ReplVbWordWrapVisualGlyphs;
+                ReplCutOrCopyBlankLineIfNoSelection = s.ReplVbCutOrCopyBlankLineIfNoSelection;
+                ReplDisplayUrlsAsHyperlinks = s.ReplVbDisplayUrlsAsHyperlinks;
+                ReplForceClearTypeIfNeeded = s.ReplVbForceClearTypeIfNeeded;
+                ReplHorizontalScrollBar = s.ReplVbHorizontalScrollBar;
+                ReplVerticalScrollBar = s.ReplVbVerticalScrollBar;
+                ReplHighlightReferences = s.ReplVbHighlightReferences;
+                ReplHighlightRelatedKeywords = s.ReplVbHighlightRelatedKeywords;
+                ReplBraceMatching = s.ReplVbBraceMatching;
+                ReplLineSeparators = s.ReplVbLineSeparators;
+                ReplShowBlockStructure = s.ReplVbShowBlockStructure;
+                ReplBlockStructureLineKind = s.ReplVbBlockStructureLineKind;
+                ReplCompressEmptyOrWhitespaceLines = s.ReplVbCompressEmptyOrWhitespaceLines;
+                ReplCompressNonLetterLines = s.ReplVbCompressNonLetterLines;
+                ReplMinimumLineSpacing = s.ReplVbMinimumLineSpacing;
+                ReplSelectionMargin = s.ReplVbSelectionMargin;
+                ReplGlyphMargin = s.ReplVbGlyphMargin;
+                ReplShowZoomControl = s.ReplVbShowZoomControl;
             }
             else
             {
@@ -242,11 +401,30 @@ public sealed class ReplSessionViewModel : ObservableObject
                 ReplLineNumbers = s.ReplLineNumbers;
                 ReplHighlightCurrentLine = s.ReplHighlightCurrentLine;
                 ReplTabSize = s.ReplTabSize;
+                ReplIndentationSize = s.ReplIndentationSize;
+                ReplConvertTabsToSpaces = s.ReplConvertTabsToSpaces;
+                ReplMouseWheelZoom = s.ReplMouseWheelZoom;
+                ReplZoom = s.ReplZoom;
+                ReplUseVirtualSpace = s.ReplUseVirtualSpace;
+                ReplWordWrapVisualGlyphs = s.ReplWordWrapVisualGlyphs;
+                ReplCutOrCopyBlankLineIfNoSelection = s.ReplCutOrCopyBlankLineIfNoSelection;
+                ReplDisplayUrlsAsHyperlinks = s.ReplDisplayUrlsAsHyperlinks;
+                ReplForceClearTypeIfNeeded = s.ReplForceClearTypeIfNeeded;
+                ReplHorizontalScrollBar = s.ReplHorizontalScrollBar;
+                ReplVerticalScrollBar = s.ReplVerticalScrollBar;
+                ReplHighlightReferences = s.ReplHighlightReferences;
+                ReplHighlightRelatedKeywords = s.ReplHighlightRelatedKeywords;
+                ReplBraceMatching = s.ReplBraceMatching;
+                ReplLineSeparators = s.ReplLineSeparators;
+                ReplShowBlockStructure = s.ReplShowBlockStructure;
+                ReplBlockStructureLineKind = s.ReplBlockStructureLineKind;
+                ReplCompressEmptyOrWhitespaceLines = s.ReplCompressEmptyOrWhitespaceLines;
+                ReplCompressNonLetterLines = s.ReplCompressNonLetterLines;
+                ReplMinimumLineSpacing = s.ReplMinimumLineSpacing;
+                ReplSelectionMargin = s.ReplSelectionMargin;
+                ReplGlyphMargin = s.ReplGlyphMargin;
+                ReplShowZoomControl = s.ReplShowZoomControl;
             }
-            ReplIndentationSize = s.ReplIndentationSize;
-            ReplConvertTabsToSpaces = s.ReplConvertTabsToSpaces;
-            ReplMouseWheelZoom = s.ReplMouseWheelZoom;
-            ReplZoom = s.ReplZoom;
         }
         finally
         {

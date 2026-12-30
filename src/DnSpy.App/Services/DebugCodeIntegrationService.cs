@@ -1361,16 +1361,22 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		}
 
 		CodeDocumentViewModel? ilDoc = null;
+		var disassemblerSettings = DnSpy.Core.DisassemblerSettingsStore.Current;
+		// Baseline disassembly viewer content settings: ShowCode selects decompiled code and
+		// ShowILCode selects IL comments; NewTab controls whether a fresh document tab is used.
+		var targetLanguage = disassemblerSettings.ShowCode && !disassemblerSettings.ShowILCode
+			? DecompilerLanguage.CSharp
+			: DecompilerLanguage.IL;
 		if (document.EntityToken != 0)
 		{
 			var node = _main.Workspace.FindNodeByToken(document.Assembly, document.EntityToken) ??
 				AssemblyTreeLookup.FindNodeByToken(document.Assembly, document.EntityToken);
 			if (node is not null)
-				ilDoc = await _main.OpenEntityAsync(document.Assembly, node, DecompilerLanguage.IL, forceNewTab: true).ConfigureAwait(true);
+				ilDoc = await _main.OpenEntityAsync(document.Assembly, node, targetLanguage, forceNewTab: disassemblerSettings.OpenNewTab).ConfigureAwait(true);
 		}
 		else
 		{
-			ilDoc = await _main.OpenModuleAsync(document.Assembly, DecompilerLanguage.IL).ConfigureAwait(true);
+			ilDoc = await _main.OpenModuleAsync(document.Assembly, targetLanguage).ConfigureAwait(true);
 		}
 		if (ilDoc is null)
 		{

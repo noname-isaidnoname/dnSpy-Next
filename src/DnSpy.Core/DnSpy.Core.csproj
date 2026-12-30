@@ -10,5 +10,6 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" />
     <PackageReference Include="dnlib" />
+    <PackageReference Include="Iced" />
   </ItemGroup>
 </Project>

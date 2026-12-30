@@ -44,7 +44,10 @@
                               Click="WordWrap_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_0118}" FontSize="11.5" MinHeight="24" />
                     <CheckBox x:Name="LineNumbersCheck" Content="{DynamicResource Loc_Recreated_0858}" IsChecked="{Binding ReplLineNumbers, Mode=OneWay}"
                               Click="LineNumbers_Click" ToolTip.Tip="{DynamicResource Loc_DisplaySettings_ShowLineNumbers}" FontSize="11.5" MinHeight="24" />
-
+                    <Border Classes="toolbar-separator" />
+                    <NumericUpDown x:Name="ReplZoomBox" Width="86" Minimum="20" Maximum="400" Increment="10" FormatString="0"
+                                   Value="{Binding ReplZoom, Mode=TwoWay}" IsVisible="{Binding ReplShowZoomControl}"
+                                   ToolTip.Tip="{DynamicResource Loc_Recreated_1019}" MinHeight="24" FontSize="11.5" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock Text="{Binding ScriptStatus}" VerticalAlignment="Center" FontSize="11.5"
@@ -58,8 +61,10 @@
         </Border>
 
         <!-- Output log -->
-        <Border Grid.Row="1" x:Name="OutputHost" Background="{DynamicResource CodeBackgroundBrush}">
-            <ScrollViewer x:Name="OutputScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="8,6">
+        <Border Grid.Row="1" Background="{DynamicResource CodeBackgroundBrush}">
+            <controls:BackgroundImageHost x:Name="OutputHost" Target="Repl" Background="Transparent">
+            <ScrollViewer x:Name="OutputScroll"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="8,6">
                 <ItemsControl ItemsSource="{Binding ScriptOutputLines}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:ReplOutputLine">
@@ -90,6 +95,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+            </controls:BackgroundImageHost>
         </Border>
 
         <!-- Input editor -->
@@ -104,7 +110,25 @@
                                      HighlightCurrentLine="{Binding ReplHighlightCurrentLine}"
                                      TabSize="{Binding ReplTabSize}"
                                      IndentationSize="{Binding ReplIndentationSize}"
-                                     ConvertTabsToSpaces="{Binding ReplConvertTabsToSpaces}" />
+                                     ConvertTabsToSpaces="{Binding ReplConvertTabsToSpaces}"
+                                     UseVirtualSpace="{Binding ReplUseVirtualSpace}"
+                                     HorizontalScrollBar="{Binding ReplHorizontalScrollBar}"
+                                     VerticalScrollBar="{Binding ReplVerticalScrollBar}"
+                                     DisplayUrlsAsHyperlinks="{Binding ReplDisplayUrlsAsHyperlinks}"
+                                     LineSeparators="{Binding ReplLineSeparators}"
+                                     ShowBlockStructure="{Binding ReplShowBlockStructure}"
+                                     BlockStructureLineKind="{Binding ReplBlockStructureLineKind}"
+                                     SelectionMargin="{Binding ReplSelectionMargin}"
+                                     GlyphMargin="{Binding ReplGlyphMargin}"
+                                     WordWrapVisualGlyphs="{Binding ReplWordWrapVisualGlyphs}"
+                                     HighlightReferences="{Binding ReplHighlightReferences}"
+                                     HighlightRelatedKeywords="{Binding ReplHighlightRelatedKeywords}"
+                                     BraceMatching="{Binding ReplBraceMatching}"
+                                     CompressEmptyOrWhitespaceLines="{Binding ReplCompressEmptyOrWhitespaceLines}"
+                                     CompressNonLetterLines="{Binding ReplCompressNonLetterLines}"
+                                     MinimumLineSpacing="{Binding ReplMinimumLineSpacing}"
+                                     CutOrCopyBlankLineIfNoSelection="{Binding ReplCutOrCopyBlankLineIfNoSelection}"
+                                     ForceClearTypeIfNeeded="{Binding ReplForceClearTypeIfNeeded}" />
         </Border>
     </Grid>
 </UserControl>

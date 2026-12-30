@@ -175,6 +175,8 @@
                                       SelectionChanged="FontCategoryCombo_SelectionChanged">
                                 <ComboBoxItem Content="{DynamicResource Loc_TextEditor}" />
                                 <ComboBoxItem Content="{DynamicResource Loc_OutputWindowSettings}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_1007}" />
+                                <ComboBoxItem Content="{DynamicResource Loc_Recreated_1008}" />
                             </ComboBox>
                         </StackPanel>
 
@@ -212,6 +214,42 @@
                                                Value="{Binding OutputFontSize, Mode=TwoWay}" />
                             </StackPanel>
                             <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0290}" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="HexFontPanel" Spacing="8" IsVisible="False">
+                            <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_1009}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ComboBox x:Name="HexFontFamilyPresetCombo" Width="170" SelectionChanged="HexFontFamilyPreset_SelectionChanged" />
+                                <TextBox x:Name="HexFontFamilyBox" Width="420"
+                                         Text="{Binding HexFontFamily, Mode=TwoWay}"
+                                         PlaceholderText="{DynamicResource Loc_Recreated_1010}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_1011}" />
+                                <ComboBox x:Name="HexFontSizeCombo" Width="130" SelectionChanged="HexFontSizeCombo_SelectionChanged" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_1014}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <NumericUpDown x:Name="HexFontSizeBox" Width="120" Minimum="1" Maximum="200" Increment="0.5" FormatString="0.##"
+                                               Value="{Binding HexFontSize, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_1015}" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="UiFontPanel" Spacing="8" IsVisible="False">
+                            <TextBlock Classes="section" Text="{DynamicResource Loc_Recreated_1013}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ComboBox x:Name="UiFontFamilyPresetCombo" Width="170" SelectionChanged="UiFontFamilyPreset_SelectionChanged" />
+                                <TextBox x:Name="UiFontFamilyBox" Width="420"
+                                         Text="{Binding UiFontFamily, Mode=TwoWay}"
+                                         PlaceholderText="{DynamicResource Loc_Recreated_1012}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_1011}" />
+                                <ComboBox x:Name="UiFontSizeCombo" Width="130" SelectionChanged="UiFontSizeCombo_SelectionChanged" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_1014}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <NumericUpDown x:Name="UiFontSizeBox" Width="120" Minimum="6" Maximum="72" Increment="0.5" FormatString="0.##"
+                                               Value="{Binding UiFontSize, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_1016}" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -780,7 +818,11 @@
                             <NumericUpDown x:Name="McpPortBox" Width="130" Minimum="1024" Maximum="65535" Increment="1" FormatString="0" Value="{Binding McpPort, Mode=TwoWay}" />
                         </StackPanel>
                         <TextBlock Classes="hint" Text="{DynamicResource Loc_Recreated_0952}" />
-                        <TextBlock Text="{DynamicResource Loc_Recreated_0953}" FontWeight="SemiBold" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_0953}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" x:Name="McpCopyLogsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_1017}"
+                                    Click="McpCopyLogs_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_1018}" MinHeight="26" />
+                        </Grid>
                         <TextBox x:Name="McpLogText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxHeight="300"
                                  FontFamily="DejaVu Sans Mono, monospace" FontSize="11.5" />
                     </StackPanel>

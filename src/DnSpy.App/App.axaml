@@ -4,6 +4,10 @@
              RequestedThemeVariant="Dark">
     <Application.Styles>
         <FluentTheme />
+        <Style Selector="Window">
+            <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize}" />
+        </Style>
         <StyleInclude Source="avares://dnSpy/Styles/Controls.axaml" />
     </Application.Styles>
 </Application>
