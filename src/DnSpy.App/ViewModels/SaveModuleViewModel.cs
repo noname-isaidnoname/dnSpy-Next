@@ -82,9 +82,9 @@ public static class NumericFieldParsers
         else
             ok = ulong.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
         if (!ok)
-            return (null, "Invalid value");
+            return (null, Localization.T("Invalid value"));
         if (value > max)
-            return (null, "Value out of range");
+            return (null, Localization.T("Value out of range"));
         return (value, null);
     }
 
@@ -198,8 +198,8 @@ public sealed class SaveModuleViewModel : ObservableObject
 
     public bool HasReplacementWin32Resources => _model.Win32Resources is not null;
     public string Win32ResourcesSummary => _model.Win32Resources is null
-        ? "Default (module's current Win32 resources)"
-        : "Replacement Win32 resources tree";
+        ? Localization.T("Default (module's current Win32 resources)")
+        : Localization.T("Replacement Win32 resources tree");
 
     public SaveMetadataOptionsViewModel MetadataOptions { get; }
     public SaveCor20HeaderOptionsViewModel Cor20HeaderOptions { get; }
@@ -208,7 +208,7 @@ public sealed class SaveModuleViewModel : ObservableObject
     // ----- Main tab -----
     public bool CanWritePdb => ModuleSaveOptions.CanWritePdb(_module);
     public bool IsPdbUnavailable => !CanWritePdb;
-    public string PdbUnavailableNote => CanWritePdb ? string.Empty : "No debug symbols (PDB) are loaded for this module.";
+    public string PdbUnavailableNote => CanWritePdb ? string.Empty : Localization.T("No debug symbols (PDB) are loaded for this module.");
     public bool CanSaveMixedModeModule => _module is ModuleDefMD;
     public bool CanPreserveOtherMetadataStreams => ModuleSaveOptions.CanPreserveOtherMetadataStreams(_module);
 
@@ -294,7 +294,7 @@ public sealed class SaveModuleViewModel : ObservableObject
         }
     }
 
-    public IReadOnlyList<string> ModuleKindItems { get; } = ["Console", "Windows", "Dll", "NetModule"];
+    public IReadOnlyList<string> ModuleKindItems { get; } = new[] { "Console", "Windows", "Dll", "NetModule" }.Select(Localization.T).ToArray();
 
     public ModuleKind ModuleKind => _model.ModuleKind;
 
@@ -352,16 +352,16 @@ public sealed class SaveModuleViewModel : ObservableObject
         get
         {
             if (string.IsNullOrWhiteSpace(_fileName))
-                return "Missing filename";
+                return Localization.T("Missing filename");
             try
             {
                 var full = Path.GetFullPath(_fileName.Trim());
                 if (Directory.Exists(full))
-                    return "Filename points to a directory.";
+                    return Localization.T("Filename points to a directory.");
             }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
             {
-                return "Invalid filename.";
+                return Localization.T("Invalid filename.");
             }
             return null;
         }
@@ -423,7 +423,7 @@ public sealed class SaveModuleViewModel : ObservableObject
             return;
         var extension = "." + Extension;
         var suggested = string.IsNullOrWhiteSpace(FileName) ? "module" + extension : Path.GetFileName(FileName);
-        var picked = await _dialogs.PickSaveFileAsync("Save Module", suggested, extension);
+        var picked = await _dialogs.PickSaveFileAsync(Localization.T("Save Module"), suggested, extension);
         if (!string.IsNullOrWhiteSpace(picked))
             FileName = picked;
     }
@@ -435,7 +435,7 @@ public sealed class SaveModuleViewModel : ObservableObject
         string[]? files;
         try
         {
-            files = await _dialogs.PickFilesAsync("Pick Win32 Resources Module");
+            files = await _dialogs.PickFilesAsync(Localization.T("Pick Win32 Resources Module"));
         }
         catch (Exception ex)
         {
@@ -450,7 +450,7 @@ public sealed class SaveModuleViewModel : ObservableObject
             if (picked.Win32Resources is null)
             {
                 picked.Dispose();
-                SetError("The selected module has no Win32 resources.");
+                SetError(Localization.T("The selected module has no Win32 resources."));
                 return;
             }
             DisposePickedWin32Module();
@@ -459,7 +459,7 @@ public sealed class SaveModuleViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            SetError($"Could not load Win32 resources: {ex.Message}");
+            SetError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Could not load Win32 resources: {0}"), ex.Message));
         }
     }
 
@@ -584,7 +584,7 @@ public sealed class SaveMetadataHeaderOptionsViewModel : ObservableObject
                 return;
             _model.MetadataOptions.MetadataHeaderOptions.VersionString = stored;
             _versionStringError = Encoding.UTF8.GetByteCount(next + "\0") > 256
-                ? "VersionString is too long"
+                ? Localization.T("VersionString is too long")
                 : null;
             OnPropertyChanged();
             OnPropertyChanged(nameof(VersionStringError));
@@ -615,7 +615,7 @@ public sealed class SaveMetadataHeaderOptionsViewModel : ObservableObject
         StorageFlags.SetValue(m.StorageFlags);
         Reserved2.SetValue(m.Reserved2);
         _versionStringError = Encoding.UTF8.GetByteCount((m.VersionString ?? string.Empty) + "\0") > 256
-            ? "VersionString is too long"
+            ? Localization.T("VersionString is too long")
             : null;
         OnPropertyChanged(nameof(VersionString));
         OnPropertyChanged(nameof(VersionStringError));

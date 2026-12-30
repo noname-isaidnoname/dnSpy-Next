@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
@@ -20,7 +21,7 @@ public partial class MessageDialog : Window
         HeadingText.Text = title;
         MessageText.Text = message;
         CancelButton.IsVisible = confirm;
-        OkButton.Content = confirm ? "Continue" : "OK";
+        OkButton.Content = confirm ? Localization.T("Continue") : Localization.T("OK");
         IconImage.Source = LoadIcon(isError ? "StatusError" : confirm ? "StatusWarning" : "StatusInformation");
         IconImage.IsVisible = IconImage.Source is not null;
     }

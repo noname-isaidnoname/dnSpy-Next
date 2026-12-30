@@ -30,7 +30,7 @@ public partial class SaveModuleDialog : Window
         SaveHandler = saveAsync;
         ViewModel = new SaveModuleViewModel(assembly, dialogs);
         DataContext = ViewModel;
-        Title = "Save Module";
+        Title = Localization.T("Save Module");
         Opened += (_, _) =>
         {
             FileNameBox?.Focus();
@@ -45,7 +45,7 @@ public partial class SaveModuleDialog : Window
         ViewModel = new SaveModuleViewModel(assembly, dialogs, options);
         DataContext = ViewModel;
         OptionsOnly = optionsOnly;
-        Title = optionsOnly ? "Save Module Options" : "Save Module";
+        Title = optionsOnly ? Localization.T("Save Module Options") : Localization.T("Save Module");
         Opened += (_, _) =>
         {
             FileNameBox?.Focus();
@@ -78,7 +78,7 @@ public partial class SaveModuleDialog : Window
         var text = (ViewModel.FileName ?? string.Empty).Trim();
         if (text.Length == 0)
         {
-            ViewModel.SetError("Missing filename");
+            ViewModel.SetError(Localization.T("Missing filename"));
             return false;
         }
         string fullPath;
@@ -88,12 +88,12 @@ public partial class SaveModuleDialog : Window
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            ViewModel.SetError($"Invalid filename: {ex.Message}");
+            ViewModel.SetError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Invalid filename: {0}"), ex.Message));
             return false;
         }
         if (Directory.Exists(fullPath))
         {
-            ViewModel.SetError("Filename points to a directory.");
+            ViewModel.SetError(Localization.T("Filename points to a directory."));
             return false;
         }
 
@@ -109,7 +109,7 @@ public partial class SaveModuleDialog : Window
                 }
                 catch (Exception ex)
                 {
-                    ViewModel.SetError($"Could not create backup: {ex.Message}");
+                    ViewModel.SetError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Could not create backup: {0}"), ex.Message));
                     return false;
                 }
             }
@@ -123,7 +123,7 @@ public partial class SaveModuleDialog : Window
             {
                 ok = await SaveHandler(_assembly, fullPath, options);
                 if (!ok && string.IsNullOrEmpty(ViewModel.DisplayError))
-                    ViewModel.SetError("Save failed.");
+                    ViewModel.SetError(Localization.T("Save failed."));
             }
             else
             {

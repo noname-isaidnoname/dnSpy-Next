@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:DnSpy.App.ViewModels"
         x:Class="DnSpy.App.Views.IlInstructionsDialog"
-        Title="Edit IL Instructions"
+        Title="{DynamicResource Loc_Recreated_3202}"
         Width="1220" Height="740"
         MinWidth="860" MinHeight="540"
         WindowStartupLocation="CenterOwner"
@@ -63,20 +63,20 @@
                         <TextBlock Text="{Binding DeclaringTypeName}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Text="{Binding MethodTokenText}" Classes="mono" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Text="{Binding BodyKindText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Text="Code type:" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{DynamicResource Loc_Recreated_3203}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
                         <TextBlock Text="{Binding CodeTypeText}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <TextBlock Text="Body" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{DynamicResource Loc_Recreated_3158}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                     <ComboBox x:Name="BodyKindBox" Width="104" Classes="cell" ItemsSource="{Binding BodyKindItems}"
                               SelectedIndex="{Binding BodyKindIndex, Mode=TwoWay}" IsEnabled="{Binding CanSwitchBodyType}"
-                              ToolTip.Tip="Method body kind (None / CIL / Native)" />
+                              ToolTip.Tip="{DynamicResource Loc_Recreated_3204}" />
                     <TextBlock Text="MaxStack" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                     <TextBox x:Name="MaxStackBox" Width="64" Classes="cell" Text="{Binding MaxStackText, Mode=TwoWay}"
-                             IsEnabled="{Binding IsEditable}" ToolTip.Tip="Maximum evaluation stack depth" />
-                    <Button Classes="secondary cell" Content="Recalculate" Command="{Binding RecalculateMaxStackCommand}"
-                            ToolTip.Tip="Calculates the number of values the stack needs and writes it to MaxStack" />
+                             IsEnabled="{Binding IsEditable}" ToolTip.Tip="{DynamicResource Loc_Recreated_3205}" />
+                    <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3206}" Command="{Binding RecalculateMaxStackCommand}"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_3207}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -87,7 +87,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Text="⚠" Foreground="{DynamicResource WarningBrush}" FontSize="14" VerticalAlignment="Center" />
                 <StackPanel>
-                    <TextBlock Text="This method body cannot be edited as CIL." FontWeight="SemiBold" />
+                    <TextBlock Text="{DynamicResource Loc_Recreated_3208}" FontWeight="SemiBold" />
                     <TextBlock x:Name="NotEditableReasonText" Text="{Binding NotEditableReason}" Foreground="{DynamicResource TextSecondaryBrush}"
                                TextWrapping="Wrap" />
                 </StackPanel>
@@ -97,43 +97,43 @@
         <!-- Tabs -->
         <TabControl Grid.Row="2" Margin="8,6,8,0" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
             <!-- ==================== Instructions ==================== -->
-            <TabItem Header="Instructions">
+            <TabItem Header="{DynamicResource Loc_Recreated_3209}">
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="4,4,4,4">
                     <!-- Options -->
                     <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,2,0,4">
-                        <CheckBox Content="Keep Old MaxStack" Margin="0,0,12,2" IsChecked="{Binding KeepOldMaxStack, Mode=TwoWay}"
+                        <CheckBox Content="{DynamicResource Loc_Recreated_3210}" Margin="0,0,12,2" IsChecked="{Binding KeepOldMaxStack, Mode=TwoWay}"
                                   IsEnabled="{Binding IsEditable}"
-                                  ToolTip.Tip="Don't recalculate the MaxStack value when saving the file" />
-                        <CheckBox Content="Init Locals" Margin="0,0,12,2" IsChecked="{Binding InitLocals, Mode=TwoWay}"
+                                  ToolTip.Tip="{DynamicResource Loc_Recreated_3211}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_3212}" Margin="0,0,12,2" IsChecked="{Binding InitLocals, Mode=TwoWay}"
                                   IsEnabled="{Binding IsEditable}" />
-                        <CheckBox Content="Optimize Macros" Margin="0,0,12,2" IsChecked="{Binding OptimizeMacros, Mode=TwoWay}"
+                        <CheckBox Content="{DynamicResource Loc_Recreated_3213}" Margin="0,0,12,2" IsChecked="{Binding OptimizeMacros, Mode=TwoWay}"
                                   IsEnabled="{Binding IsEditable}"
-                                  ToolTip.Tip="Compress instructions and branches to short forms when building the body" />
-                        <CheckBox Content="Relax Short Branches" Margin="0,0,12,2" IsChecked="{Binding AutoRelaxBranches, Mode=TwoWay}"
+                                  ToolTip.Tip="{DynamicResource Loc_Recreated_3214}" />
+                        <CheckBox Content="{DynamicResource Loc_Recreated_3215}" Margin="0,0,12,2" IsChecked="{Binding AutoRelaxBranches, Mode=TwoWay}"
                                   IsEnabled="{Binding IsEditable}"
-                                  ToolTip.Tip="Automatically widen short branches when a target is out of range" />
+                                  ToolTip.Tip="{DynamicResource Loc_Recreated_3216}" />
                         <StackPanel Orientation="Horizontal" Margin="6,0,10,2">
                             <TextBlock Text="HeaderSize" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBox Width="48" Classes="cell mono" Text="{Binding HeaderSizeText, Mode=TwoWay}" IsEnabled="{Binding IsCilBody}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
-                                    ToolTip.Tip="Computed from the loaded image; read-only">
-                            <TextBlock Text="Header RVA (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                                    ToolTip.Tip="{DynamicResource Loc_Recreated_3217}">
+                            <TextBlock Text="{DynamicResource Loc_Recreated_3218}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding HeaderRvaText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
-                                    ToolTip.Tip="Computed from the loaded image; read-only">
-                            <TextBlock Text="Header Offset (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                                    ToolTip.Tip="{DynamicResource Loc_Recreated_3217}">
+                            <TextBlock Text="{DynamicResource Loc_Recreated_3219}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding HeaderFileOffsetText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
-                                    ToolTip.Tip="Computed from the loaded image; read-only">
-                            <TextBlock Text="RVA (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                                    ToolTip.Tip="{DynamicResource Loc_Recreated_3217}">
+                            <TextBlock Text="{DynamicResource Loc_Recreated_3220}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding RvaText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,10,2"
-                                    ToolTip.Tip="Computed from the loaded image; read-only">
-                            <TextBlock Text="File Offset (computed, read-only)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                                    ToolTip.Tip="{DynamicResource Loc_Recreated_3217}">
+                            <TextBlock Text="{DynamicResource Loc_Recreated_3221}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBlock Text="{Binding FileOffsetText}" Classes="mono" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,6,2">
@@ -141,48 +141,48 @@
                             <TextBox Width="116" Classes="cell mono" Text="{Binding LocalVarSigTokText, Mode=TwoWay}" IsEnabled="{Binding IsCilBody}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,10,2" IsVisible="{Binding IsNativeBody}">
-                            <TextBlock Text="Native RVA" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
+                            <TextBlock Text="{DynamicResource Loc_Recreated_3058}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0" />
                             <TextBox Width="116" Classes="cell mono" Text="{Binding NativeRvaText, Mode=TwoWay}" />
                         </StackPanel>
                     </WrapPanel>
 
                     <!-- Toolbar -->
                     <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,2,0,4">
-                        <Button Classes="secondary cell" Content="Add" Command="{Binding AddInstructionCommand}" Margin="0,0,4,2"
-                                ToolTip.Tip="Append a new nop instruction after the selected instruction" />
-                        <Button Classes="secondary cell" Content="Insert Before" Command="{Binding AddInstructionBeforeCommand}" Margin="0,0,4,2"
-                                ToolTip.Tip="Add a new nop instruction before the selected instruction" />
-                        <Button Classes="secondary cell" Content="Remove" Command="{Binding RemoveInstructionCommand}" Margin="0,0,4,2" />
-                        <Button Classes="secondary cell" Content="Move Up" Command="{Binding MoveUpCommand}" Margin="0,0,4,2" />
-                        <Button Classes="secondary cell" Content="Move Down" Command="{Binding MoveDownCommand}" Margin="0,0,4,2" />
-                        <Button Classes="secondary cell" Content="Duplicate" Command="{Binding DuplicateInstructionCommand}" Margin="0,0,10,2" />
-                        <Button Classes="secondary cell" Content="Nop" Command="{Binding ReplaceWithNopCommand}" Margin="0,0,4,2"
-                                ToolTip.Tip="Replace instruction with nop" />
-                        <Button Classes="secondary cell" Content="Multi-Nop" Command="{Binding ReplaceWithMultipleNopsCommand}" Margin="0,0,4,2"
-                                ToolTip.Tip="Replace instruction with as many nops as its size" />
-                        <Button Classes="secondary cell" Content="Invert Branch" Command="{Binding InvertBranchCommand}" Margin="0,0,4,2" />
-                        <Button Classes="secondary cell" Content="To Pop+Br" Command="{Binding ConvertBranchToUnconditionalCommand}" Margin="0,0,4,2"
-                                ToolTip.Tip="Convert a conditional branch to pop(s) plus unconditional branch" />
-                        <Button Classes="secondary cell" Content="Remove+Pops" Command="{Binding RemoveInstructionAndAddPopsCommand}" Margin="0,0,10,2"
-                                ToolTip.Tip="Replace the selected instruction(s) with pop instructions (keeping the stack balanced) and push a default value if needed" />
-                        <Button Classes="secondary cell" Content="Simplify All" Command="{Binding SimplifyAllCommand}" Margin="0,0,4,2"
-                                ToolTip.Tip="Expand short macros and branches" />
-                        <Button Classes="secondary cell" Content="Optimize All" Command="{Binding OptimizeAllCommand}" Margin="0,0,4,2"
-                                ToolTip.Tip="Contract macros and branches when legal" />
-                        <Button Classes="secondary cell" Content="Edit Signature…" Click="EditSignature_Click" Margin="0,0,4,2"
-                                ToolTip.Tip="Edit the selected MemberRef/MethodSpec/TypeSpec/StandAloneSig signature (or create one)" />
-                        <Button Classes="secondary cell" Content="New Operand…" Click="NewOperandForSelected_Click" Margin="0,0,4,2"
-                                ToolTip.Tip="Create a new TypeSpec/MemberRef/MethodSpec/StandAloneSig or pick an existing token operand" />
-                        <Button Classes="secondary cell" Content="Find" Command="{Binding FindNextCommand}" Margin="0,0,4,2" />
-                        <Button Classes="secondary cell" Content="Find Previous" Command="{Binding FindPreviousCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3443}" Command="{Binding AddInstructionCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3222}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3223}" Command="{Binding AddInstructionBeforeCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3224}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3074}" Command="{Binding RemoveInstructionCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3225}" Command="{Binding MoveUpCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3226}" Command="{Binding MoveDownCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3227}" Command="{Binding DuplicateInstructionCommand}" Margin="0,0,10,2" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3439}" Command="{Binding ReplaceWithNopCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3228}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3440}" Command="{Binding ReplaceWithMultipleNopsCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3229}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3230}" Command="{Binding InvertBranchCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3441}" Command="{Binding ConvertBranchToUnconditionalCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3231}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3442}" Command="{Binding RemoveInstructionAndAddPopsCommand}" Margin="0,0,10,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3232}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3233}" Command="{Binding SimplifyAllCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3234}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3235}" Command="{Binding OptimizeAllCommand}" Margin="0,0,4,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3236}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3237}" Click="EditSignature_Click" Margin="0,0,4,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3238}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3239}" Click="NewOperandForSelected_Click" Margin="0,0,4,2"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3240}" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_FindCommand2}" Command="{Binding FindNextCommand}" Margin="0,0,4,2" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_0869}" Command="{Binding FindPreviousCommand}" Margin="0,0,4,2" />
                     </WrapPanel>
 
                     <!-- Find bar -->
                     <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,4">
-                        <TextBlock Grid.Column="0" Text="Find:" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_3241}" VerticalAlignment="Center" />
                         <TextBox Grid.Column="1" x:Name="FindBox" Classes="cell" Text="{Binding FindText, Mode=TwoWay}"
-                                 PlaceholderText="IL_0004, 0x0A, index, opcode or operand text" />
-                        <Button Grid.Column="2" Classes="secondary cell" Content="Find Next" Command="{Binding FindNextCommand}" />
+                                 PlaceholderText="{DynamicResource Loc_Recreated_3242}" />
+                        <Button Grid.Column="2" Classes="secondary cell" Content="{DynamicResource Loc_Recreated_0868}" Command="{Binding FindNextCommand}" />
                         <TextBlock Grid.Column="3" Text="{Binding FindStatus}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </Grid>
 
@@ -190,12 +190,12 @@
                     <Border Grid.Row="3" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
                             BorderThickness="0,1,0,1" Padding="4,4">
                         <Grid ColumnDefinitions="44,54,64,40,160,*" ColumnSpacing="4">
-                            <TextBlock Grid.Column="0" Classes="colhdr" Text="Index" />
-                            <TextBlock Grid.Column="1" Classes="colhdr" Text="Offset" />
-                            <TextBlock Grid.Column="2" Classes="colhdr" Text="Label" />
-                            <TextBlock Grid.Column="3" Classes="colhdr" Text="Stack" />
-                            <TextBlock Grid.Column="4" Classes="colhdr" Text="OpCode" />
-                            <TextBlock Grid.Column="5" Classes="colhdr" Text="Operand" />
+                            <TextBlock Grid.Column="0" Classes="colhdr" Text="{DynamicResource Loc_Recreated_3243}" />
+                            <TextBlock Grid.Column="1" Classes="colhdr" Text="{DynamicResource Loc_HexEditorOffsetFormat}" />
+                            <TextBlock Grid.Column="2" Classes="colhdr" Text="{DynamicResource Loc_Recreated_3244}" />
+                            <TextBlock Grid.Column="3" Classes="colhdr" Text="{DynamicResource Loc_Recreated_3245}" />
+                            <TextBlock Grid.Column="4" Classes="colhdr" Text="{DynamicResource Loc_ToolTip_OpCode}" />
+                            <TextBlock Grid.Column="5" Classes="colhdr" Text="{DynamicResource Loc_Recreated_3246}" />
                         </Grid>
                     </Border>
 
@@ -209,28 +209,28 @@
                              ScrollViewer.VerticalScrollBarVisibility="Auto">
                         <ListBox.ContextMenu>
                             <ContextMenu>
-                                <MenuItem Header="Add Instruction Before" Click="InsertBefore_Click" />
-                                <MenuItem Header="Add Instruction After" Click="InsertAfter_Click" />
-                                <MenuItem Header="Remove Instruction(s)" Click="RemoveInstructions_Click" />
-                                <MenuItem Header="Move Up" Click="MoveUp_Click" />
-                                <MenuItem Header="Move Down" Click="MoveDown_Click" />
+                                <MenuItem Tag="Recreated_3432" Click="InsertBefore_Click" />
+                                <MenuItem Tag="Recreated_3433" Click="InsertAfter_Click" />
+                                <MenuItem Tag="Recreated_3434" Click="RemoveInstructions_Click" />
+                                <MenuItem Tag="Recreated_3225" Click="MoveUp_Click" />
+                                <MenuItem Tag="Recreated_3226" Click="MoveDown_Click" />
                                 <Separator />
-                                <MenuItem Header="Nop" Click="Nop_Click" />
-                                <MenuItem Header="Multi-Nop" Click="MultiNop_Click" />
-                                <MenuItem Header="Invert Branch" Click="InvertBranch_Click" />
-                                <MenuItem Header="To Pop+Br" Click="ToPopBr_Click" />
-                                <MenuItem Header="Remove Instruction and Add Pops" Click="RemoveAddPops_Click" />
+                                <MenuItem Tag="Recreated_3439" Click="Nop_Click" />
+                                <MenuItem Tag="Recreated_3440" Click="MultiNop_Click" />
+                                <MenuItem Tag="Recreated_3230" Click="InvertBranch_Click" />
+                                <MenuItem Tag="Recreated_3441" Click="ToPopBr_Click" />
+                                <MenuItem Tag="Recreated_3435" Click="RemoveAddPops_Click" />
                                 <Separator />
-                                <MenuItem Header="Simplify All" Click="SimplifyAll_Click" />
-                                <MenuItem Header="Optimize All" Click="OptimizeAll_Click" />
+                                <MenuItem Tag="Recreated_3233" Click="SimplifyAll_Click" />
+                                <MenuItem Tag="Recreated_3235" Click="OptimizeAll_Click" />
                                 <Separator />
-                                <MenuItem Header="Copy Metadata Token(s)" Click="CopyMetadataTokens_Click" />
-                                <MenuItem Header="Copy RVA(s)" Click="CopyRvas_Click" />
-                                <MenuItem Header="Copy File Offset(s)" Click="CopyFileOffsets_Click" />
-                                <MenuItem Header="Copy IL Bytes" Click="CopyILBytes_Click" />
+                                <MenuItem Tag="Recreated_3436" Click="CopyMetadataTokens_Click" />
+                                <MenuItem Tag="Recreated_3437" Click="CopyRvas_Click" />
+                                <MenuItem Tag="Recreated_3438" Click="CopyFileOffsets_Click" />
+                                <MenuItem Tag="Recreated_0116" Click="CopyILBytes_Click" />
                                 <Separator />
-                                <MenuItem Header="Edit Signature…" Click="EditSignature_Click" />
-                                <MenuItem Header="New Operand…" Click="NewOperandForSelected_Click" />
+                                <MenuItem Tag="Recreated_3237" Click="EditSignature_Click" />
+                                <MenuItem Tag="Recreated_3239" Click="NewOperandForSelected_Click" />
                             </ContextMenu>
                         </ListBox.ContextMenu>
                         <ListBox.ItemTemplate>
@@ -251,18 +251,18 @@
                                         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsTextOperand}">
                                             <TextBox Grid.Column="0" Classes="cell mono" Text="{Binding OperandText, Mode=TwoWay}"
                                                      PlaceholderText="{Binding OperandHint}" />
-                                            <Button Grid.Column="1" Classes="secondary cell" Content="Pick…"
+                                            <Button Grid.Column="1" Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3063}"
                                                     IsVisible="{Binding IsStringOperand}" Command="{Binding EditOperandCommand}"
-                                                    ToolTip.Tip="Pick a user string from the module" Margin="4,0,0,0" />
+                                                    ToolTip.Tip="{DynamicResource Loc_Recreated_3247}" Margin="4,0,0,0" />
                                         </Grid>
                                         <!-- Metadata token operand -->
                                         <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="4" IsVisible="{Binding IsTokenOperand}">
                                             <TextBox Grid.Column="0" Classes="cell mono" Width="104" Text="{Binding TokenInput, Mode=TwoWay}"
-                                                     PlaceholderText="0x06000001" ToolTip.Tip="Metadata token (0x...) or member name" />
+                                                     PlaceholderText="0x06000001" ToolTip.Tip="{DynamicResource Loc_Recreated_3248}" />
                                             <Button Grid.Column="1" Classes="secondary cell" Content="…" Command="{Binding EditOperandCommand}"
-                                                    ToolTip.Tip="Choose an existing metadata token" />
-                                            <Button Grid.Column="2" Classes="secondary cell" Content="New…" Click="NewOperand_Click"
-                                                    ToolTip.Tip="Create a new TypeSpec, MemberRef, MethodSpec or StandAloneSig" />
+                                                    ToolTip.Tip="{DynamicResource Loc_Recreated_3249}" />
+                                            <Button Grid.Column="2" Classes="secondary cell" Content="{DynamicResource Loc_Recreated_0853}" Click="NewOperand_Click"
+                                                    ToolTip.Tip="{DynamicResource Loc_Recreated_3250}" />
                                             <TextBlock Grid.Column="3" Text="{Binding TokenDisplay}" Classes="mono" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TokenDisplay}" />
                                         </Grid>
@@ -293,24 +293,24 @@
             </TabItem>
 
             <!-- ==================== Locals ==================== -->
-            <TabItem Header="Locals">
+            <TabItem Header="{DynamicResource Loc_Recreated_3251}">
                 <Grid RowDefinitions="Auto,Auto,*" Margin="4,4,4,4" RowSpacing="4">
                     <WrapPanel Grid.Row="0" Orientation="Horizontal">
-                        <Button Classes="secondary cell" Content="Add Local" Command="{Binding AddLocalCommand}" Margin="0,0,4,0" />
-                        <Button Classes="secondary cell" Content="Remove Local" Command="{Binding RemoveLocalCommand}" Margin="0,0,4,0" />
-                        <Button Classes="secondary cell" Content="Edit Local Type…" Click="BrowseLocalType_Click" Margin="0,0,4,0"
-                                ToolTip.Tip="Open the full type signature editor for the selected local" />
-                        <TextBlock Text="Type uses C#-style type names (int, string, List&lt;int&gt;, ref int, byte*). Pinned wraps the type in a pinned modifier."
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3252}" Command="{Binding AddLocalCommand}" Margin="0,0,4,0" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3253}" Command="{Binding RemoveLocalCommand}" Margin="0,0,4,0" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3254}" Click="BrowseLocalType_Click" Margin="0,0,4,0"
+                                ToolTip.Tip="{DynamicResource Loc_Recreated_3255}" />
+                        <TextBlock Text="{DynamicResource Loc_Recreated_3256}"
                                    VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="6,0,0,0" />
                     </WrapPanel>
                     <Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
                             BorderThickness="0,1,0,1" Padding="4,4">
                         <Grid ColumnDefinitions="48,44,48,220,*" ColumnSpacing="4">
-                            <TextBlock Grid.Column="0" Classes="colhdr" Text="Index" />
-                            <TextBlock Grid.Column="1" Classes="colhdr" Text="Pinned" />
-                            <TextBlock Grid.Column="2" Classes="colhdr" Text="Hidden" />
-                            <TextBlock Grid.Column="3" Classes="colhdr" Text="Name" />
-                            <TextBlock Grid.Column="4" Classes="colhdr" Text="Type" />
+                            <TextBlock Grid.Column="0" Classes="colhdr" Text="{DynamicResource Loc_Recreated_3243}" />
+                            <TextBlock Grid.Column="1" Classes="colhdr" Text="{DynamicResource Loc_Recreated_3257}" />
+                            <TextBlock Grid.Column="2" Classes="colhdr" Text="{DynamicResource Loc_Recreated_0903}" />
+                            <TextBlock Grid.Column="3" Classes="colhdr" Text="{DynamicResource Loc_OpenGAC_Name_Column}" />
+                            <TextBlock Grid.Column="4" Classes="colhdr" Text="{DynamicResource Loc_SearchWindow_Type}" />
                         </Grid>
                     </Border>
                     <ListBox Grid.Row="2" x:Name="LocalsList" Classes="list" ItemsSource="{Binding Locals}"
@@ -321,9 +321,9 @@
                             <DataTemplate>
                                 <Grid ColumnDefinitions="48,44,48,220,*" ColumnSpacing="4">
                                     <TextBlock Grid.Column="0" Text="{Binding IndexText}" Classes="mono" VerticalAlignment="Center" />
-                                    <CheckBox Grid.Column="1" IsChecked="{Binding IsPinned, Mode=TwoWay}" ToolTip.Tip="Pinned local" />
-                                    <CheckBox Grid.Column="2" IsChecked="{Binding DebuggerHidden, Mode=TwoWay}" ToolTip.Tip="Compiler generated / debugger hidden" />
-                                    <TextBox Grid.Column="3" Classes="cell mono" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Name" />
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding IsPinned, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_3258}" />
+                                    <CheckBox Grid.Column="2" IsChecked="{Binding DebuggerHidden, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_3259}" />
+                                    <TextBox Grid.Column="3" Classes="cell mono" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_OpenGAC_Name_Column}" />
                                     <TextBox Grid.Column="4" Classes="cell mono" Text="{Binding TypeText, Mode=TwoWay}" PlaceholderText="int, string, List&lt;int&gt;" />
                                 </Grid>
                             </DataTemplate>
@@ -333,24 +333,24 @@
             </TabItem>
 
             <!-- ==================== Exception Handlers ==================== -->
-            <TabItem Header="Exception Handlers">
+            <TabItem Header="{DynamicResource Loc_Recreated_3260}">
                 <Grid RowDefinitions="Auto,Auto,*" Margin="4,4,4,4" RowSpacing="4">
                     <WrapPanel Grid.Row="0" Orientation="Horizontal">
-                        <Button Classes="secondary cell" Content="Add Handler" Command="{Binding AddExceptionHandlerCommand}" Margin="0,0,4,0" />
-                        <Button Classes="secondary cell" Content="Remove Handler" Command="{Binding RemoveExceptionHandlerCommand}" Margin="0,0,4,0" />
-                        <TextBlock Text="Endpoint indices are instruction indices; empty means end of method (TryEnd/HandlerEnd) or not used. Filter handlers require FilterStart and a Catch type is required for Catch handlers."
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3261}" Command="{Binding AddExceptionHandlerCommand}" Margin="0,0,4,0" />
+                        <Button Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3262}" Command="{Binding RemoveExceptionHandlerCommand}" Margin="0,0,4,0" />
+                        <TextBlock Text="{DynamicResource Loc_Recreated_3263}"
                                    VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="6,0,0,0" />
                     </WrapPanel>
                     <Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
                             BorderThickness="0,1,0,1" Padding="4,4">
                         <Grid ColumnDefinitions="40,125,125,125,125,125,96,*" ColumnSpacing="4">
-                            <TextBlock Grid.Column="0" Classes="colhdr" Text="Index" />
+                            <TextBlock Grid.Column="0" Classes="colhdr" Text="{DynamicResource Loc_Recreated_3243}" />
                             <TextBlock Grid.Column="1" Classes="colhdr" Text="TryStart" />
                             <TextBlock Grid.Column="2" Classes="colhdr" Text="TryEnd" />
                             <TextBlock Grid.Column="3" Classes="colhdr" Text="FilterStart" />
                             <TextBlock Grid.Column="4" Classes="colhdr" Text="HandlerStart" />
                             <TextBlock Grid.Column="5" Classes="colhdr" Text="HandlerEnd" />
-                            <TextBlock Grid.Column="6" Classes="colhdr" Text="Type" />
+                            <TextBlock Grid.Column="6" Classes="colhdr" Text="{DynamicResource Loc_SearchWindow_Type}" />
                             <TextBlock Grid.Column="7" Classes="colhdr" Text="CatchType" />
                         </Grid>
                     </Border>
@@ -384,16 +384,16 @@
             </TabItem>
 
             <!-- ==================== Validation ==================== -->
-            <TabItem Header="Validation">
+            <TabItem Header="{DynamicResource Loc_Recreated_3264}">
                 <Grid RowDefinitions="Auto,Auto,*" Margin="4,4,4,4" RowSpacing="4">
-                    <TextBlock Grid.Row="0" Text="Problems found in the method body. Apply is blocked while any error is present; warnings (such as unreachable instructions) do not block apply. Click Go to select the instruction."
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Loc_Recreated_3265}"
                                TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" />
                     <Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
                             BorderThickness="0,1,0,1" Padding="4,4">
                         <Grid ColumnDefinitions="80,70,*,Auto" ColumnSpacing="4">
-                            <TextBlock Grid.Column="0" Classes="colhdr" Text="Instruction" />
-                            <TextBlock Grid.Column="1" Classes="colhdr" Text="Severity" />
-                            <TextBlock Grid.Column="2" Classes="colhdr" Text="Problem" />
+                            <TextBlock Grid.Column="0" Classes="colhdr" Text="{DynamicResource Loc_ToolTip_Instruction}" />
+                            <TextBlock Grid.Column="1" Classes="colhdr" Text="{DynamicResource Loc_Recreated_3266}" />
+                            <TextBlock Grid.Column="2" Classes="colhdr" Text="{DynamicResource Loc_Recreated_3267}" />
                             <TextBlock Grid.Column="3" Classes="colhdr" Text="" Width="52" />
                         </Grid>
                     </Border>
@@ -408,7 +408,7 @@
                                     <TextBlock Grid.Column="1" Text="{Binding SeverityText}" VerticalAlignment="Center" FontWeight="SemiBold"
                                                Classes.err="{Binding IsError}" Classes.warn="{Binding IsWarning}" />
                                     <TextBlock Grid.Column="2" Text="{Binding Message}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                    <Button Grid.Column="3" Classes="secondary cell" Content="Go" Width="48" Command="{Binding GoToCommand}" />
+                                    <Button Grid.Column="3" Classes="secondary cell" Content="{DynamicResource Loc_Recreated_3268}" Width="48" Command="{Binding GoToCommand}" />
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -427,13 +427,13 @@
                                Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Button Classes="secondary" Content="Undo" Command="{Binding UndoCommand}" MinWidth="70" />
-                    <Button Classes="secondary" Content="Redo" Command="{Binding RedoCommand}" MinWidth="70" />
-                    <Button Classes="secondary" Content="Copy IL Bytes" Click="CopyILBytes_Click"
-                            ToolTip.Tip="Copy raw IL bytes of the selected instruction (or whole method) as hex" />
-                    <Button Classes="secondary" Content="Reset" Command="{Binding ResetCommand}" MinWidth="70" />
-                    <Button Classes="secondary" Content="Cancel" MinWidth="86" IsCancel="True" Click="Cancel_Click" />
-                    <Button x:Name="OkButton" Classes="accent" Content="OK" MinWidth="86" IsDefault="True"
+                    <Button Classes="secondary" Content="{DynamicResource Loc_Recreated_0971}" Command="{Binding UndoCommand}" MinWidth="70" />
+                    <Button Classes="secondary" Content="{DynamicResource Loc_Recreated_0972}" Command="{Binding RedoCommand}" MinWidth="70" />
+                    <Button Classes="secondary" Content="{DynamicResource Loc_Recreated_0116}" Click="CopyILBytes_Click"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_3269}" />
+                    <Button Classes="secondary" Content="{DynamicResource Loc_BgImgSettings_Reset}" Command="{Binding ResetCommand}" MinWidth="70" />
+                    <Button Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" MinWidth="86" IsCancel="True" Click="Cancel_Click" />
+                    <Button x:Name="OkButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0849}" MinWidth="86" IsDefault="True"
                             IsEnabled="{Binding CanApply}" Click="Ok_Click" />
                 </StackPanel>
             </Grid>

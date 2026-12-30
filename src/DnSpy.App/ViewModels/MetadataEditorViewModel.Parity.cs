@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using dnlib.DotNet;
 using dnlib.DotNet.MD;
@@ -140,7 +141,7 @@ public sealed partial class MetadataEditorViewModel
 	public IReadOnlyList<string> ModuleMachineItems => ModuleMachineItemsList;
 	public IReadOnlyList<string> ModuleClrVersionItems => ModuleClrVersionItemsList;
 	public IReadOnlyList<string> ResourceKindItems => ResourceKindItemsList;
-	public IReadOnlyList<string> ResourceVisibilityItems => ResourceVisibilityItemsList;
+	public IReadOnlyList<string> ResourceVisibilityItems => LocalizedItems(ResourceVisibilityItemsList);
 
 	// ---------------------------------------------------------------------
 	// Method extras
@@ -999,7 +1000,7 @@ public sealed partial class MetadataEditorViewModel
 	private void PopulateEditResource()
 	{
 		var resource = ActiveModule.Resources.FirstOrDefault(r => string.Equals(r.Name?.String, ResourceOriginalName, StringComparison.Ordinal))
-			?? throw new InvalidOperationException($"Resource '{ResourceOriginalName}' was not found.");
+			?? throw new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Resource '{0}' was not found."), ResourceOriginalName));
 		ResourceOriginalName = resource.Name?.String ?? "";
 		ResourceName = ResourceOriginalName;
 		ResourceKindIndex = resource.ResourceType switch
@@ -1247,8 +1248,8 @@ public sealed partial class MetadataEditorViewModel
 	{
 		DeclarationChoices.Clear();
 		BodyChoices.Clear();
-		DeclarationChoices.Add(new MethodChoice(null, "<None>"));
-		BodyChoices.Add(new MethodChoice(null, "(this method)"));
+		DeclarationChoices.Add(new MethodChoice(null, Localization.T("<None>")));
+		BodyChoices.Add(new MethodChoice(null, Localization.T("(this method)")));
 		var module = ActiveModule;
 		var all = new List<MethodChoice>();
 		foreach (var m in module.GetTypes().SelectMany(t => t.Methods).OrderBy(m => m.MDToken.Raw))
@@ -1372,7 +1373,7 @@ public sealed partial class MetadataEditorViewModel
 			var bodyChoice = bodyToken is not null ? BodyChoices.FirstOrDefault(c => c.Token == bodyToken) : BodyChoices.FirstOrDefault();
 			var row = new MethodOverrideRowViewModel(DeclarationChoices, BodyChoices);
 			var declText = ovr.MethodDeclaration?.FullName ?? "";
-			var bodyText = ovr.MethodBody?.FullName ?? "(this method)";
+			var bodyText = ovr.MethodBody?.FullName ?? Localization.T("(this method)");
 			row.LoadUnchangedValues(() =>
 			{
 				if (declChoice is null)
@@ -1633,13 +1634,13 @@ public sealed partial class MetadataEditorViewModel
 		{
 			NativeType = MarshalSelectedNativeType,
 			RawData = MetadataOptionParsing.TryParseHex(MarshalRawDataHex, out var raw, out _) ? raw : null,
-			Size = ParseOptionalUInt(MarshalSizeText, "Marshal size"),
+			Size = ParseOptionalUInt(MarshalSizeText, Localization.T("Marshal size")),
 			ElementType = MarshalElementTypeIndex >= 0 && MarshalElementTypeIndex < MarshalElementTypeItemsList.Count
 				? MarshalElementTypeItemsList[MarshalElementTypeIndex]
 				: notInitialized,
-			ParamNumber = ParseOptionalUInt(MarshalParamNumberText, "Marshal parameter number"),
-			NumElements = ParseOptionalUInt(MarshalNumElementsText, "Marshal element count"),
-			Flags = ParseOptionalUInt(MarshalFlagsText, "Marshal flags"),
+			ParamNumber = ParseOptionalUInt(MarshalParamNumberText, Localization.T("Marshal parameter number")),
+			NumElements = ParseOptionalUInt(MarshalNumElementsText, Localization.T("Marshal element count")),
+			Flags = ParseOptionalUInt(MarshalFlagsText, Localization.T("Marshal flags")),
 			VariantType = MarshalVariantTypeIndex >= 0 && MarshalVariantTypeIndex < MarshalVariantTypeItemsList.Count
 				? MarshalVariantTypeItemsList[MarshalVariantTypeIndex]
 				: nameof(VariantType.NotInitialized),
@@ -1648,7 +1649,7 @@ public sealed partial class MetadataEditorViewModel
 			NativeTypeName = string.IsNullOrWhiteSpace(MarshalNativeTypeNameText) ? null : MarshalNativeTypeNameText.Trim(),
 			CustomMarshalerType = string.IsNullOrWhiteSpace(MarshalCustomMarshalerTypeText) ? null : MarshalCustomMarshalerTypeText.Trim(),
 			Cookie = string.IsNullOrWhiteSpace(MarshalCookieText) ? null : MarshalCookieText.Trim(),
-			IidParamIndex = ParseOptionalUInt(MarshalIidParamIndexText, "Marshal IID parameter index"),
+			IidParamIndex = ParseOptionalUInt(MarshalIidParamIndexText, Localization.T("Marshal IID parameter index")),
 		};
 	}
 
@@ -1714,27 +1715,27 @@ public sealed partial class MetadataEditorViewModel
 	public ModuleMetadataOptions BuildModuleOptions()
 	{
 		if (string.IsNullOrWhiteSpace(ModuleName))
-			throw new MetadataValidationException("Module name cannot be empty.");
+			throw new MetadataValidationException(Localization.T("Module name cannot be empty."));
 		if (ModuleKindValues.Length == 0 || ModuleMachineValues.Length == 0)
-			throw new MetadataValidationException("Missing module kind/machine lists.");
+			throw new MetadataValidationException(Localization.T("Missing module kind/machine lists."));
 		var module = ActiveModule;
 		var mvid = ParseNullableGuid(ModuleMvidText, "Mvid");
 		var encId = ParseNullableGuid(ModuleEncIdText, "EncId");
 		var encBaseId = ParseNullableGuid(ModuleEncBaseIdText, "EncBaseId");
-		var cor20 = ParseOptionalHexOrUInt(ModuleCor20RuntimeVersionText, "Cor20 runtime version", uint.MaxValue);
-		var tables = ParseOptionalHexOrUShort(ModuleTablesHeaderVersionText, "Tables header version");
-		var nativeRva = ParseOptionalUInt(ModuleNativeEntryPointRvaText, "Native entry point RVA");
+		var cor20 = ParseOptionalHexOrUInt(ModuleCor20RuntimeVersionText, Localization.T("Cor20 runtime version"), uint.MaxValue);
+		var tables = ParseOptionalHexOrUShort(ModuleTablesHeaderVersionText, Localization.T("Tables header version"));
+		var nativeRva = ParseOptionalUInt(ModuleNativeEntryPointRvaText, Localization.T("Native entry point RVA"));
 		int? managedToken = null;
 		if (ModuleEntryPointKindIndex == 1)
 		{
 			if (ModuleMethodChoices.Count == 0 || ModuleManagedEntryPointIndex < 0 || ModuleManagedEntryPointIndex >= ModuleMethodChoices.Count)
-				throw new MetadataValidationException("Select a managed entry point method.");
+				throw new MetadataValidationException(Localization.T("Select a managed entry point method."));
 			managedToken = ModuleMethodChoices[ModuleManagedEntryPointIndex].Token;
 			if (managedToken is null)
-				throw new MetadataValidationException("Select a managed entry point method.");
+				throw new MetadataValidationException(Localization.T("Select a managed entry point method."));
 		}
 		if (ModuleEntryPointKindIndex == 2 && (nativeRva is null || nativeRva == 0))
-			throw new MetadataValidationException("Native entry point RVA must be non-zero.");
+			throw new MetadataValidationException(Localization.T("Native entry point RVA must be non-zero."));
 		return new ModuleMetadataOptions
 		{
 			Name = ModuleName.Trim(),
@@ -1765,9 +1766,9 @@ public sealed partial class MetadataEditorViewModel
 	{
 		var name = (ResourceName ?? "").Trim();
 		if (name.Length == 0)
-			throw new MetadataValidationException("Resource name cannot be empty.");
+			throw new MetadataValidationException(Localization.T("Resource name cannot be empty."));
 		if (!MetadataOptionParsing.TryParseHex(ResourceDataHex, out var data, out var dataErr))
-			throw new MetadataValidationException($"Resource data: {dataErr}");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Resource data: {0}"), dataErr));
 		var kind = ResourceKindIndex switch
 		{
 			1 => MetadataResourceKind.AssemblyLinked,
@@ -1776,17 +1777,17 @@ public sealed partial class MetadataEditorViewModel
 		};
 		byte[] hash = Array.Empty<byte>();
 		if (kind == MetadataResourceKind.Linked && !MetadataOptionParsing.TryParseHex(ResourceFileHashHex, out hash, out var hashErr))
-			throw new MetadataValidationException($"File hash: {hashErr}");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("File hash: {0}"), hashErr));
 		if (kind == MetadataResourceKind.Linked && string.IsNullOrWhiteSpace(ResourceFileName))
-			throw new MetadataValidationException("Linked resource file name cannot be empty.");
-		var version = ParseVersion4(ResourceAssemblyVersionText, "Assembly version", allowEmptyAsZero: true);
+			throw new MetadataValidationException(Localization.T("Linked resource file name cannot be empty."));
+		var version = ParseVersion4(ResourceAssemblyVersionText, Localization.T("Assembly version"), allowEmptyAsZero: true);
 		byte[]? token = null;
 		if (kind == MetadataResourceKind.AssemblyLinked)
 		{
 			if (string.IsNullOrWhiteSpace(ResourceAssemblyName))
-				throw new MetadataValidationException("Assembly linked resource requires an assembly name.");
+				throw new MetadataValidationException(Localization.T("Assembly linked resource requires an assembly name."));
 			if (!MetadataOptionParsing.TryParseHex(ResourceAssemblyTokenHex, out var tokenBytes, out var tokenErr))
-				throw new MetadataValidationException($"Assembly public key token: {tokenErr}");
+				throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Assembly public key token: {0}"), tokenErr));
 			token = tokenBytes;
 		}
 		return new ResourceOptions
@@ -1812,7 +1813,7 @@ public sealed partial class MetadataEditorViewModel
 		if (t.Length == 0)
 			return null;
 		if (!Guid.TryParse(t, out var g))
-			throw new MetadataValidationException($"{label} must be a valid GUID.");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be a valid GUID."), label));
 		return g;
 	}
 
@@ -1826,7 +1827,7 @@ public sealed partial class MetadataEditorViewModel
 			? uint.TryParse(t[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value)
 			: uint.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
 		if (!ok || value > max)
-			throw new MetadataValidationException($"{label} must be an unsigned 32-bit integer.");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be an unsigned 32-bit integer."), label));
 		return value;
 	}
 
@@ -1840,7 +1841,7 @@ public sealed partial class MetadataEditorViewModel
 			? ushort.TryParse(t[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value)
 			: ushort.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
 		if (!ok)
-			throw new MetadataValidationException($"{label} must be an unsigned 16-bit integer.");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be an unsigned 16-bit integer."), label));
 		return value;
 	}
 
@@ -1851,13 +1852,13 @@ public sealed partial class MetadataEditorViewModel
 			return new Version(0, 0, 0, 0);
 		var parts = t.Split('.');
 		if (parts.Length < 2 || parts.Length > 4)
-			throw new MetadataValidationException($"{label} must have 2 to 4 numeric parts.");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must have 2 to 4 numeric parts."), label));
 		var nums = new int[parts.Length];
 		for (var i = 0; i < parts.Length; i++)
 		{
 			if (!int.TryParse(parts[i].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out nums[i]) ||
 				nums[i] < 0 || nums[i] > ushort.MaxValue)
-				throw new MetadataValidationException($"{label} part '{parts[i]}' must be an integer between 0 and 65535.");
+				throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} part '{1}' must be an integer between 0 and 65535."), label, parts[i]));
 		}
 		return nums.Length switch
 		{
@@ -1902,25 +1903,25 @@ public sealed partial class MetadataEditorViewModel
 		if (ns.Length == 0)
 			return null;
 		if (ns.StartsWith('.') || ns.EndsWith('.'))
-			return "Namespace cannot start or end with '.'.";
+			return Localization.T("Namespace cannot start or end with '.'.");
 		foreach (var ch in ns)
 		{
 			if (char.IsControl(ch))
-				return "Namespace cannot contain control characters.";
+				return Localization.T("Namespace cannot contain control characters.");
 			if (char.IsWhiteSpace(ch))
-				return "Namespace cannot contain whitespace.";
+				return Localization.T("Namespace cannot contain whitespace.");
 		}
 		foreach (var seg in ns.Split('.'))
 		{
 			if (seg.Length == 0)
-				return "Namespace cannot contain empty segments.";
+				return Localization.T("Namespace cannot contain empty segments.");
 			if (!IsIdentifierStart(seg[0]))
-				return $"Namespace segment '{seg}' must start with a letter or underscore.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Namespace segment '{0}' must start with a letter or underscore."), seg);
 			for (var i = 1; i < seg.Length; i++)
 				if (!IsIdentifierPart(seg[i]))
-					return $"Namespace segment '{seg}' contains an invalid character '{seg[i]}'.";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Namespace segment '{0}' contains an invalid character '{1}'."), seg, seg[i]);
 			if (CSharpKeywords.Contains(seg))
-				return $"Namespace segment '{seg}' is a C# keyword.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Namespace segment '{0}' is a C# keyword."), seg);
 		}
 		return null;
 	}
@@ -1932,14 +1933,14 @@ public sealed partial class MetadataEditorViewModel
 	{
 		var name = (raw ?? "").Trim();
 		if (name.Length == 0)
-			return $"{what} name cannot be empty.";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name cannot be empty."), what);
 		if (!IsIdentifierStart(name[0]))
-			return $"{what} name '{name}' is not a valid C# identifier.";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name '{1}' is not a valid C# identifier."), what, name);
 		for (var i = 1; i < name.Length; i++)
 			if (!IsIdentifierPart(name[i]))
-				return $"{what} name '{name}' is not a valid C# identifier.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name '{1}' is not a valid C# identifier."), what, name);
 		if (CSharpKeywords.Contains(name))
-			return $"{what} name '{name}' is a C# keyword.";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name '{1}' is a C# keyword."), what, name);
 		return null;
 	}
 
@@ -1947,22 +1948,22 @@ public sealed partial class MetadataEditorViewModel
 	{
 		var name = (raw ?? "").Trim();
 		if (name.Length == 0)
-			return $"{what} name cannot be empty.";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name cannot be empty."), what);
 		foreach (var ch in name)
 		{
 			if (char.IsControl(ch))
-				return $"{what} name cannot contain control characters.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name cannot contain control characters."), what);
 			if (char.IsWhiteSpace(ch))
-				return $"{what} name cannot contain whitespace.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name cannot contain whitespace."), what);
 			if (ch is '/' or ':' or '<' or '>' or '(' or ')')
-				return $"{what} name '{name}' contains invalid character '{ch}'.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name '{1}' contains invalid character '{2}'."), what, name, ch);
 		}
 		if (char.IsDigit(name[0]))
-			return $"{what} name cannot start with a digit.";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name cannot start with a digit."), what);
 		if (!allowDotPrefix && name[0] == '.')
-			return $"{what} name cannot start with '.'.";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name cannot start with '.'."), what);
 		if (!allowDotPrefix && CSharpKeywords.Contains(name))
-			return $"{what} name '{name}' is a C# keyword.";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} name '{1}' is a C# keyword."), what, name);
 		return null;
 	}
 
@@ -1970,12 +1971,12 @@ public sealed partial class MetadataEditorViewModel
 	{
 		var what = Mode switch
 		{
-			MetadataDialogMode.DuplicateType => "Type",
-			MetadataDialogMode.DuplicateMethod => "Method",
-			MetadataDialogMode.DuplicateField => "Field",
-			MetadataDialogMode.DuplicateProperty => "Property",
-			MetadataDialogMode.DuplicateEvent => "Event",
-			_ => "Member",
+			MetadataDialogMode.DuplicateType => Localization.T("Type"),
+			MetadataDialogMode.DuplicateMethod => Localization.T("Method"),
+			MetadataDialogMode.DuplicateField => Localization.T("Field"),
+			MetadataDialogMode.DuplicateProperty => Localization.T("Property"),
+			MetadataDialogMode.DuplicateEvent => Localization.T("Event"),
+			_ => Localization.T("Member"),
 		};
 		var idError = ValidateCSharpIdentifier(Name, what);
 		if (idError is not null)
@@ -1987,11 +1988,11 @@ public sealed partial class MetadataEditorViewModel
 		{
 			var source = FindTypeByToken(TargetToken);
 			if (source is null)
-				return "Source type was not found.";
+				return Localization.T("Source type was not found.");
 			if (source.DeclaringType is not null)
 			{
 				if (source.DeclaringType.NestedTypes.Any(t => string.Equals(t.Name?.String, name, StringComparison.Ordinal)))
-					return $"Nested type '{name}' already exists in '{source.DeclaringType.FullName}'.";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Nested type '{0}' already exists in '{1}'."), name, source.DeclaringType.FullName);
 			}
 			else
 			{
@@ -2000,7 +2001,7 @@ public sealed partial class MetadataEditorViewModel
 					string.Equals(t.Namespace?.String ?? "", ns, StringComparison.Ordinal) &&
 					string.Equals(t.Name?.String, name, StringComparison.Ordinal));
 				if (existing is not null)
-					return $"Type '{(string.IsNullOrEmpty(ns) ? name : ns + "." + name)}' already exists in this module.";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Type '{0}' already exists in this module."), (string.IsNullOrEmpty(ns) ? name : ns + "." + name));
 			}
 			break;
 		}
@@ -2008,36 +2009,36 @@ public sealed partial class MetadataEditorViewModel
 		{
 			var found = FindMethodByToken(TargetToken);
 			if (found is null)
-				return "Source method was not found.";
+				return Localization.T("Source method was not found.");
 			if (found.Value.Type.Methods.Any(m => string.Equals(m.Name?.String, name, StringComparison.Ordinal)))
-				return $"A method named '{name}' already exists in '{found.Value.Type.FullName}'.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("A method named '{0}' already exists in '{1}'."), name, found.Value.Type.FullName);
 			break;
 		}
 		case MetadataDialogMode.DuplicateField:
 		{
 			var found = FindFieldByToken(TargetToken);
 			if (found is null)
-				return "Source field was not found.";
+				return Localization.T("Source field was not found.");
 			if (found.Value.Type.Fields.Any(f => string.Equals(f.Name?.String, name, StringComparison.Ordinal)))
-				return $"A field named '{name}' already exists in '{found.Value.Type.FullName}'.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("A field named '{0}' already exists in '{1}'."), name, found.Value.Type.FullName);
 			break;
 		}
 		case MetadataDialogMode.DuplicateProperty:
 		{
 			var found = FindPropertyByToken(TargetToken);
 			if (found is null)
-				return "Source property was not found.";
+				return Localization.T("Source property was not found.");
 			if (found.Value.Type.Properties.Any(p => string.Equals(p.Name?.String, name, StringComparison.Ordinal)))
-				return $"A property named '{name}' already exists in '{found.Value.Type.FullName}'.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("A property named '{0}' already exists in '{1}'."), name, found.Value.Type.FullName);
 			break;
 		}
 		case MetadataDialogMode.DuplicateEvent:
 		{
 			var found = FindEventByToken(TargetToken);
 			if (found is null)
-				return "Source event was not found.";
+				return Localization.T("Source event was not found.");
 			if (found.Value.Type.Events.Any(e => string.Equals(e.Name?.String, name, StringComparison.Ordinal)))
-				return $"An event named '{name}' already exists in '{found.Value.Type.FullName}'.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("An event named '{0}' already exists in '{1}'."), name, found.Value.Type.FullName);
 			break;
 		}
 		}
@@ -2086,30 +2087,30 @@ public sealed partial class MetadataEditorViewModel
 	{
 		var name = (Name ?? "").Trim();
 		if (name.Length == 0)
-			return "Type name cannot be empty.";
+			return Localization.T("Type name cannot be empty.");
 		foreach (var ch in name)
 		{
 			if (char.IsWhiteSpace(ch))
-				return "Type name cannot contain whitespace.";
+				return Localization.T("Type name cannot contain whitespace.");
 			if (char.IsControl(ch))
-				return "Type name cannot contain control characters.";
+				return Localization.T("Type name cannot contain control characters.");
 			if (ch is '.' or '/' or '+' or ':' or '<' or '>' or '(' or ')')
-				return $"Type name '{name}' contains invalid character '{ch}'.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Type name '{0}' contains invalid character '{1}'."), name, ch);
 		}
 		var tick = name.IndexOf('`');
 		if (tick >= 0)
 		{
 			if (tick == 0)
-				return "Type name before the generic arity suffix cannot be empty.";
+				return Localization.T("Type name before the generic arity suffix cannot be empty.");
 			var suffix = name[(tick + 1)..];
 			if (suffix.Length == 0 || !suffix.All(char.IsDigit))
-				return "Type generic arity suffix must be digits.";
+				return Localization.T("Type generic arity suffix must be digits.");
 			name = name[..tick];
 		}
 		if (char.IsDigit(name[0]))
-			return "Type name cannot start with a digit.";
+			return Localization.T("Type name cannot start with a digit.");
 		if (CSharpKeywords.Contains(name))
-			return $"Type name '{name}' is a C# keyword.";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Type name '{0}' is a C# keyword."), name);
 		if (!_isNestedType)
 		{
 			var nsErr = ValidateNamespaceText(Namespace);
@@ -2119,33 +2120,33 @@ public sealed partial class MetadataEditorViewModel
 		if (PackingSizeText.Length > 0)
 		{
 			if (!ushort.TryParse(PackingSizeText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
-				return "Packing size must be an unsigned 16-bit integer.";
+				return Localization.T("Packing size must be an unsigned 16-bit integer.");
 		}
 		if (ClassSizeText.Length > 0)
 		{
 			if (!uint.TryParse(ClassSizeText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
-				return "Class size must be an unsigned 32-bit integer.";
+				return Localization.T("Class size must be an unsigned 32-bit integer.");
 		}
 		var ctxInfo = CreateValidationContext();
 		var ctx = ctxInfo.Ctx;
 		if (!string.IsNullOrWhiteSpace(BaseTypeText))
 		{
 			try { ctx.ParseTypeDefOrRef(BaseTypeText.Trim()); }
-			catch (TypeNameParseException ex) { return $"Base type: {ex.Message}"; }
+			catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Base type: {0}"), ex.Message); }
 		}
 		foreach (var row in Interfaces)
 		{
 			if (string.IsNullOrWhiteSpace(row.TypeName))
-				return "Interface type name cannot be empty.";
+				return Localization.T("Interface type name cannot be empty.");
 			try { ctx.ParseTypeDefOrRef(row.TypeName.Trim()); }
-			catch (TypeNameParseException ex) { return $"Interface '{row.TypeName}': {ex.Message}"; }
+			catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Interface '{0}': {1}"), row.TypeName, ex.Message); }
 		}
 		if (Interfaces.Count == 0 && !string.IsNullOrWhiteSpace(InterfacesText))
 		{
 			foreach (var line in SplitLines(InterfacesText))
 			{
 				try { ctx.ParseTypeDefOrRef(line); }
-				catch (TypeNameParseException ex) { return $"Interface '{line}': {ex.Message}"; }
+				catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Interface '{0}': {1}"), line, ex.Message); }
 			}
 		}
 		var gpErr = ValidateGenericParams(TypeGenericParameters, ctx, ctxInfo.OwnerType, null);
@@ -2160,11 +2161,11 @@ public sealed partial class MetadataEditorViewModel
 			{
 				if (_isNestedType && existingType.DeclaringType is not null &&
 					existingType.DeclaringType.NestedTypes.Any(t => !ReferenceEquals(t, existingType) && string.Equals(t.Name?.String, name, StringComparison.Ordinal)))
-					return $"Nested type '{name}' already exists in '{existingType.DeclaringType.FullName}'.";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Nested type '{0}' already exists in '{1}'."), name, existingType.DeclaringType.FullName);
 				if (!_isNestedType && ActiveModule.Types.Any(t => t.DeclaringType is null && !ReferenceEquals(t, existingType) &&
 					string.Equals(t.Namespace?.String ?? "", (Namespace ?? "").Trim(), StringComparison.Ordinal) &&
 					string.Equals(t.Name?.String, name, StringComparison.Ordinal)))
-					return $"Type '{fullName}' already exists in this module.";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Type '{0}' already exists in this module."), fullName);
 			}
 		}
 		else
@@ -2175,12 +2176,12 @@ public sealed partial class MetadataEditorViewModel
 			{
 				var parent = FindTypeByToken(DeclaringTypeToken);
 				if (parent is not null && parent.NestedTypes.Any(t => string.Equals(t.Name?.String, name, StringComparison.Ordinal)))
-					return $"Nested type '{name}' already exists in '{parent.FullName}'.";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Nested type '{0}' already exists in '{1}'."), name, parent.FullName);
 			}
 			else if (ActiveModule.Types.Any(t => t.DeclaringType is null &&
 				string.Equals(t.Namespace?.String ?? "", ns, StringComparison.Ordinal) &&
 				string.Equals(t.Name?.String, name, StringComparison.Ordinal)))
-				return $"Type '{fullName}' already exists in this module.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Type '{0}' already exists in this module."), fullName);
 		}
 		return ValidateCustomAndSecurityRows(ctxInfo.OwnerType, ctxInfo.OwnerMethod);
 	}
@@ -2191,20 +2192,20 @@ public sealed partial class MetadataEditorViewModel
 		foreach (var row in rows)
 		{
 			var name = (row.Name ?? "").Trim();
-			var idErr = ValidateCSharpIdentifier(name, "Generic parameter");
+			var idErr = ValidateCSharpIdentifier(name, Localization.T("Generic parameter"));
 			if (idErr is not null)
 				return idErr;
 			if (!seen.Add(name))
-				return $"Duplicate generic parameter name '{name}'.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Duplicate generic parameter name '{0}'."), name);
 			if (!string.IsNullOrWhiteSpace(row.KindText))
 			{
 				try { ctx.ParseTypeDefOrRef(row.KindText.Trim()); }
-				catch (TypeNameParseException ex) { return $"Kind on '{name}': {ex.Message}"; }
+				catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Kind on '{0}': {1}"), name, ex.Message); }
 			}
 			foreach (var c in SplitTopLevelComma(row.ConstraintsText))
 			{
 				try { ctx.ParseTypeDefOrRef(c); }
-				catch (TypeNameParseException ex) { return $"Constraint '{c}' on '{name}': {ex.Message}"; }
+				catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Constraint '{0}' on '{1}': {2}"), c, name, ex.Message); }
 			}
 			foreach (var ca in row.CustomAttributes)
 			{
@@ -2244,13 +2245,13 @@ public sealed partial class MetadataEditorViewModel
 	private string? ValidateCustomAttributeRow(CustomAttributeRowViewModel row, TypeDef? ownerType, MethodDef? ownerMethod)
 	{
 		if (string.IsNullOrWhiteSpace(row.ConstructorType))
-			return "Custom attribute constructor type cannot be empty.";
+			return Localization.T("Custom attribute constructor type cannot be empty.");
 		if (row.IsRawData)
 		{
 			if (!MetadataOptionParsing.TryParseHex(row.RawDataHex, out _, out var hexErr))
-				return $"Custom attribute raw data: {hexErr}";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Custom attribute raw data: {0}"), hexErr);
 			if (string.IsNullOrWhiteSpace(row.RawDataHex))
-				return "Custom attribute raw data cannot be empty.";
+				return Localization.T("Custom attribute raw data cannot be empty.");
 		}
 		var opts = row.BuildOptions();
 		opts.IsUnchanged = false;
@@ -2268,34 +2269,34 @@ public sealed partial class MetadataEditorViewModel
 
 	private string? ValidateMethodSection()
 	{
-		var nameErr = ValidateMemberNameText(Name, "Method", allowDotPrefix: true);
+		var nameErr = ValidateMemberNameText(Name, Localization.T("Method"), allowDotPrefix: true);
 		if (nameErr is not null)
 			return nameErr;
 		if (MethodExplicitThis && MethodStatic)
-			return "ExplicitThis requires an instance method (uncheck Static).";
+			return Localization.T("ExplicitThis requires an instance method (uncheck Static).");
 		if (MethodPinvokeImpl)
 		{
 			if (string.IsNullOrWhiteSpace(ImplMapName))
-				return "ImplMap function name is required when PInvokeImpl is set.";
+				return Localization.T("ImplMap function name is required when PInvokeImpl is set.");
 			if (string.IsNullOrWhiteSpace(ImplMapModuleName))
-				return "ImplMap module name is required when PInvokeImpl is set.";
+				return Localization.T("ImplMap module name is required when PInvokeImpl is set.");
 		}
 		var ctxInfo = CreateValidationContext();
 		var ctx = ctxInfo.Ctx;
 		if (string.IsNullOrWhiteSpace(ReturnTypeText))
-			return "Return type is required.";
+			return Localization.T("Return type is required.");
 		try { ctx.ParseTypeSig(ReturnTypeText.Trim(), allowVoid: true); }
-		catch (TypeNameParseException ex) { return $"Return type: {ex.Message}"; }
+		catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Return type: {0}"), ex.Message); }
 		foreach (var row in Parameters)
 		{
 			if (string.IsNullOrWhiteSpace(row.Type))
-				return $"Parameter '{row.Name}' type is required.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Parameter '{0}' type is required."), row.Name);
 			TypeSig? sig;
 			try { sig = ctx.ParseTypeSig(row.Type.Trim(), allowVoid: false); }
-			catch (TypeNameParseException ex) { return $"Parameter '{row.Name}' type: {ex.Message}"; }
+			catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Parameter '{0}' type: {1}"), row.Name, ex.Message); }
 			if (!string.IsNullOrWhiteSpace(row.SequenceText) &&
 				!ushort.TryParse(row.SequenceText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
-				return $"Parameter '{row.Name}' sequence must be an unsigned 16-bit integer.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Parameter '{0}' sequence must be an unsigned 16-bit integer."), row.Name);
 			if (row.HasFieldMarshal)
 			{
 				try
@@ -2303,11 +2304,11 @@ public sealed partial class MetadataEditorViewModel
 					var marshalOptions = row.Marshal.BuildOptions();
 					var mErr = MetadataEditor.ValidateMarshalTypeOptions(ActiveModule, ctxInfo.OwnerType, ctxInfo.OwnerMethod, marshalOptions);
 					if (mErr is not null)
-						return $"Parameter '{row.Name}' marshal type: {mErr}";
+						return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Parameter '{0}' marshal type: {1}"), row.Name, mErr);
 				}
 				catch (MetadataValidationException ex)
 				{
-					return $"Parameter '{row.Name}' marshal type: {ex.Message}";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Parameter '{0}' marshal type: {1}"), row.Name, ex.Message);
 				}
 			}
 			foreach (var ca in row.CustomAttributes)
@@ -2316,12 +2317,12 @@ public sealed partial class MetadataEditorViewModel
 					continue;
 				var caErr = ValidateCustomAttributeRow(ca, ctxInfo.OwnerType, ctxInfo.OwnerMethod);
 				if (caErr is not null)
-					return $"Parameter '{row.Name}': {caErr}";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Parameter '{0}': {1}"), row.Name, caErr);
 			}
 			if (row.HasDefault)
 			{
 				if (!ConstantValueParser.TryParse(row.DefaultValue, "Auto", sig, out _, out _, out var err))
-					return $"Parameter '{row.Name}' default value: {err}";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Parameter '{0}' default value: {1}"), row.Name, err);
 			}
 		}
 		var gpErr = ValidateGenericParams(GenericParameters, ctx, ctxInfo.OwnerType, ctxInfo.OwnerMethod);
@@ -2330,14 +2331,14 @@ public sealed partial class MetadataEditorViewModel
 		if (!string.IsNullOrWhiteSpace(MethodGenericParameterCountText))
 		{
 			if (!uint.TryParse(MethodGenericParameterCountText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var genCount) || genCount > 0xFFFF)
-				return "Method generic parameter count must be an unsigned integer.";
+				return Localization.T("Method generic parameter count must be an unsigned integer.");
 		}
 		if (!string.IsNullOrWhiteSpace(SentinelParameterIndexText))
 		{
 			if (!int.TryParse(SentinelParameterIndexText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var sentinel))
-				return "Sentinel parameter index must be an integer.";
+				return Localization.T("Sentinel parameter index must be an integer.");
 			if (sentinel < 0 || sentinel >= Parameters.Count)
-				return $"Sentinel parameter index {sentinel} is outside the parameter list.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Sentinel parameter index {0} is outside the parameter list."), sentinel);
 		}
 		foreach (var row in MethodOverrides)
 		{
@@ -2345,12 +2346,12 @@ public sealed partial class MetadataEditorViewModel
 				continue;
 			var decl = row.Declaration;
 			if (decl is null)
-				return "Method override declaration method is required.";
+				return Localization.T("Method override declaration method is required.");
 			if (decl.IsExternal)
 			{
 				if (string.IsNullOrWhiteSpace(decl.ParentType) || string.IsNullOrWhiteSpace(decl.MemberName) ||
 					string.IsNullOrWhiteSpace(decl.ReturnType))
-					return "Method override external declaration is incomplete.";
+					return Localization.T("Method override external declaration is incomplete.");
 				try
 				{
 					var parentText = decl.ParentType!.Trim();
@@ -2363,55 +2364,55 @@ public sealed partial class MetadataEditorViewModel
 				}
 				catch (TypeNameParseException ex)
 				{
-					return $"Method override declaration: {ex.Message}";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Method override declaration: {0}"), ex.Message);
 				}
 			}
 			else if (decl.Token is null)
-				return "Method override declaration method is required.";
+				return Localization.T("Method override declaration method is required.");
 		}
 		return ValidateCustomAndSecurityRows(ctxInfo.OwnerType, ctxInfo.OwnerMethod);
 	}
 
 	private string? ValidateFieldSection()
 	{
-		var nameErr = ValidateMemberNameText(Name, "Field");
+		var nameErr = ValidateMemberNameText(Name, Localization.T("Field"));
 		if (nameErr is not null)
 			return nameErr;
 		var ctxInfo = CreateValidationContext();
 		var ctx = ctxInfo.Ctx;
 		if (string.IsNullOrWhiteSpace(FieldTypeText))
-			return "Field type is required.";
+			return Localization.T("Field type is required.");
 		TypeSig? fieldSig;
 		try { fieldSig = ctx.ParseTypeSig(FieldTypeText.Trim(), allowVoid: false); }
-		catch (TypeNameParseException ex) { return $"Field type: {ex.Message}"; }
+		catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Field type: {0}"), ex.Message); }
 		if (FieldOffsetText.Length > 0 && !uint.TryParse(FieldOffsetText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
-			return "Field offset must be an unsigned 32-bit integer.";
+			return Localization.T("Field offset must be an unsigned 32-bit integer.");
 		if (FieldHasConstant)
 		{
 			var kind = ConstantKindItems[Math.Clamp(ConstantKindIndex, 0, ConstantKindItems.Count - 1)];
 			if (!ConstantValueParser.TryParse(ConstantText, kind, fieldSig, out _, out _, out var err))
-				return err ?? "Invalid constant value.";
+				return err ?? Localization.T("Invalid constant value.");
 		}
 		if (FieldPinvokeImpl)
 		{
 			if (string.IsNullOrWhiteSpace(ImplMapName))
-				return "ImplMap function name is required when PinvokeImpl is set.";
+				return Localization.T("ImplMap function name is required when PinvokeImpl is set.");
 			if (string.IsNullOrWhiteSpace(ImplMapModuleName))
-				return "ImplMap module name is required when PinvokeImpl is set.";
+				return Localization.T("ImplMap module name is required when PinvokeImpl is set.");
 		}
 		if (FieldHasFieldMarshal)
 		{
 			if (!MetadataOptionParsing.TryParseHex(MarshalRawDataHex, out _, out var rawErr))
-				return $"Marshal raw data: {rawErr}";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Marshal raw data: {0}"), rawErr);
 			foreach (var (text, label) in new[]
 			{
-				(MarshalSizeText, "Marshal size"), (MarshalParamNumberText, "Marshal parameter number"),
-				(MarshalNumElementsText, "Marshal element count"), (MarshalFlagsText, "Marshal flags"),
-				(MarshalIidParamIndexText, "Marshal IID parameter index"),
+				(MarshalSizeText, Localization.T("Marshal size")), (MarshalParamNumberText, Localization.T("Marshal parameter number")),
+				(MarshalNumElementsText, Localization.T("Marshal element count")), (MarshalFlagsText, Localization.T("Marshal flags")),
+				(MarshalIidParamIndexText, Localization.T("Marshal IID parameter index")),
 			})
 			{
 				if (text.Length > 0 && !uint.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
-					return $"{label} must be an unsigned 32-bit integer.";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be an unsigned 32-bit integer."), label);
 			}
 			var marshalErr = MetadataEditor.ValidateMarshalTypeOptions(ActiveModule, ctxInfo.OwnerType, null, BuildMarshalTypeOptions());
 			if (marshalErr is not null)
@@ -2420,49 +2421,49 @@ public sealed partial class MetadataEditorViewModel
 		if (FieldHasFieldRVA)
 		{
 			if (!MetadataOptionParsing.TryParseHex(FieldInitialValueHex, out _, out var hexErr))
-				return $"Initial value: {hexErr}";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Initial value: {0}"), hexErr);
 			if (FieldRvaText.Length > 0 && !uint.TryParse(FieldRvaText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
-				return "Field RVA must be an unsigned 32-bit integer.";
+				return Localization.T("Field RVA must be an unsigned 32-bit integer.");
 		}
 		return ValidateCustomAndSecurityRows(ctxInfo.OwnerType, null);
 	}
 
 	private string? ValidatePropertySection()
 	{
-		var nameErr = ValidateMemberNameText(Name, "Property");
+		var nameErr = ValidateMemberNameText(Name, Localization.T("Property"));
 		if (nameErr is not null)
 			return nameErr;
 		var ctxInfo = CreateValidationContext();
 		var ctx = ctxInfo.Ctx;
 		if (string.IsNullOrWhiteSpace(PropertyTypeText))
-			return "Property type is required.";
+			return Localization.T("Property type is required.");
 		TypeSig? retSig;
 		try { retSig = ctx.ParseTypeSig(PropertyTypeText.Trim(), allowVoid: false); }
-		catch (TypeNameParseException ex) { return $"Property type: {ex.Message}"; }
+		catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Property type: {0}"), ex.Message); }
 		foreach (var part in SplitTopLevelComma(PropertyIndexParamsText))
 		{
 			try { ctx.ParseTypeSig(part, allowVoid: false); }
-			catch (TypeNameParseException ex) { return $"Index parameter type '{part}': {ex.Message}"; }
+			catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Index parameter type '{0}': {1}"), part, ex.Message); }
 		}
 		if (PropertyHasDefault)
 		{
 			var kind = ConstantKindItems[Math.Clamp(PropertyConstantKindIndex, 0, ConstantKindItems.Count - 1)];
 			if (!ConstantValueParser.TryParse(PropertyConstantText, kind, retSig, out _, out _, out var err))
-				return err ?? "Invalid property default value.";
+				return err ?? Localization.T("Invalid property default value.");
 		}
 		return ValidateCustomAndSecurityRows(ctxInfo.OwnerType, null);
 	}
 
 	private string? ValidateEventSection()
 	{
-		var nameErr = ValidateMemberNameText(Name, "Event");
+		var nameErr = ValidateMemberNameText(Name, Localization.T("Event"));
 		if (nameErr is not null)
 			return nameErr;
 		var ctxInfo = CreateValidationContext();
 		if (string.IsNullOrWhiteSpace(EventTypeText))
-			return "Event type is required.";
+			return Localization.T("Event type is required.");
 		try { ctxInfo.Ctx.ParseTypeDefOrRef(EventTypeText.Trim()); }
-		catch (TypeNameParseException ex) { return $"Event type: {ex.Message}"; }
+		catch (TypeNameParseException ex) { return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Event type: {0}"), ex.Message); }
 		return ValidateCustomAndSecurityRows(ctxInfo.OwnerType, null);
 	}
 
@@ -2470,22 +2471,22 @@ public sealed partial class MetadataEditorViewModel
 	{
 		var name = (Name ?? "").Trim();
 		if (name.Length == 0)
-			return "Assembly name cannot be empty.";
+			return Localization.T("Assembly name cannot be empty.");
 		if (name.IndexOfAny(new[] { '/', '\\', ',', '=', ' ' }) >= 0)
-			return "Assembly name contains invalid characters.";
+			return Localization.T("Assembly name contains invalid characters.");
 		foreach (var (text, label) in new[]
 		{
-			(VersionMajorText, "Version major"), (VersionMinorText, "Version minor"),
-			(VersionBuildText, "Version build"), (VersionRevisionText, "Version revision"),
+			(VersionMajorText, Localization.T("Version major")), (VersionMinorText, Localization.T("Version minor")),
+			(VersionBuildText, Localization.T("Version build")), (VersionRevisionText, Localization.T("Version revision")),
 		})
 		{
 			if (text.Trim().Length == 0)
 				continue;
 			if (!int.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) || v < 0 || v > ushort.MaxValue)
-				return $"{label} must be an integer between 0 and 65535.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be an integer between 0 and 65535."), label);
 		}
 		if (!MetadataOptionParsing.TryParseHex(PublicKeyText, out _, out var hexErr))
-			return $"Public key: {hexErr}";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Public key: {0}"), hexErr);
 		return ValidateCustomAndSecurityRows(null, null);
 	}
 
@@ -2493,17 +2494,17 @@ public sealed partial class MetadataEditorViewModel
 	{
 		var name = (ModuleName ?? "").Trim();
 		if (name.Length == 0)
-			return "Module name cannot be empty.";
+			return Localization.T("Module name cannot be empty.");
 		if (name.IndexOfAny(new[] { '/', '\\', ':', '*', '?', '"', '<', '>', '|' }) >= 0)
-			return "Module name contains invalid characters.";
+			return Localization.T("Module name contains invalid characters.");
 		foreach (var (text, label) in new[] { (ModuleMvidText, "Mvid"), (ModuleEncIdText, "EncId"), (ModuleEncBaseIdText, "EncBaseId") })
 		{
 			if (text.Trim().Length == 0)
 				continue;
 			if (!Guid.TryParse(text.Trim(), out _))
-				return $"{label} must be a valid GUID.";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be a valid GUID."), label);
 		}
-		foreach (var (text, label) in new[] { (ModuleCor20RuntimeVersionText, "Cor20 runtime version"), (ModuleNativeEntryPointRvaText, "Native entry point RVA") })
+		foreach (var (text, label) in new[] { (ModuleCor20RuntimeVersionText, Localization.T("Cor20 runtime version")), (ModuleNativeEntryPointRvaText, Localization.T("Native entry point RVA")) })
 		{
 			if (text.Trim().Length == 0)
 				continue;
@@ -2512,26 +2513,26 @@ public sealed partial class MetadataEditorViewModel
 		}
 		if (ModuleTablesHeaderVersionText.Trim().Length > 0)
 		{
-			try { ParseOptionalHexOrUShort(ModuleTablesHeaderVersionText, "Tables header version"); }
+			try { ParseOptionalHexOrUShort(ModuleTablesHeaderVersionText, Localization.T("Tables header version")); }
 			catch (MetadataValidationException ex) { return ex.Message; }
 		}
 		if (ModuleEntryPointKindIndex == 1)
 		{
 			if (ModuleMethodChoices.Count == 0)
-				return "No managed methods are available for the entry point.";
+				return Localization.T("No managed methods are available for the entry point.");
 			if (ModuleManagedEntryPointIndex < 0 || ModuleManagedEntryPointIndex >= ModuleMethodChoices.Count ||
 				ModuleMethodChoices[ModuleManagedEntryPointIndex].Token is null)
-				return "Select a managed entry point method.";
+				return Localization.T("Select a managed entry point method.");
 		}
 		else if (ModuleEntryPointKindIndex == 2)
 		{
 			if (ModuleNativeEntryPointRvaText.Trim().Length == 0)
-				return "Native entry point RVA is required.";
+				return Localization.T("Native entry point RVA is required.");
 			try
 			{
-				var rva = ParseOptionalHexOrUInt(ModuleNativeEntryPointRvaText, "Native entry point RVA", uint.MaxValue);
+				var rva = ParseOptionalHexOrUInt(ModuleNativeEntryPointRvaText, Localization.T("Native entry point RVA"), uint.MaxValue);
 				if (rva is null or 0)
-					return "Native entry point RVA must be non-zero.";
+					return Localization.T("Native entry point RVA must be non-zero.");
 			}
 			catch (MetadataValidationException ex) { return ex.Message; }
 		}
@@ -2542,32 +2543,32 @@ public sealed partial class MetadataEditorViewModel
 	{
 		var name = (ResourceName ?? "").Trim();
 		if (name.Length == 0)
-			return "Resource name cannot be empty.";
+			return Localization.T("Resource name cannot be empty.");
 		var otherExists = ActiveModule.Resources.Any(r =>
 			!string.Equals(r.Name?.String, ResourceOriginalName, StringComparison.Ordinal) &&
 			string.Equals(r.Name?.String, name, StringComparison.Ordinal));
 		if (otherExists)
-			return $"A resource named '{name}' already exists in this module.";
+			return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("A resource named '{0}' already exists in this module."), name);
 		if (IsResourceEmbedded)
 		{
 			if (!MetadataOptionParsing.TryParseHex(ResourceDataHex, out _, out var err))
-				return $"Resource data: {err}";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Resource data: {0}"), err);
 		}
 		else if (IsResourceAssemblyLinked)
 		{
 			if (string.IsNullOrWhiteSpace(ResourceAssemblyName))
-				return "Assembly linked resource requires an assembly name.";
+				return Localization.T("Assembly linked resource requires an assembly name.");
 			if (!MetadataOptionParsing.TryParseHex(ResourceAssemblyTokenHex, out _, out var err))
-				return $"Assembly public key token: {err}";
-			try { ParseVersion4(ResourceAssemblyVersionText, "Assembly version", allowEmptyAsZero: true); }
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Assembly public key token: {0}"), err);
+			try { ParseVersion4(ResourceAssemblyVersionText, Localization.T("Assembly version"), allowEmptyAsZero: true); }
 			catch (MetadataValidationException ex) { return ex.Message; }
 		}
 		else
 		{
 			if (string.IsNullOrWhiteSpace(ResourceFileName))
-				return "Linked resource file name cannot be empty.";
+				return Localization.T("Linked resource file name cannot be empty.");
 			if (!MetadataOptionParsing.TryParseHex(ResourceFileHashHex, out _, out var err))
-				return $"File hash: {err}";
+				return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("File hash: {0}"), err);
 		}
 		return ValidateCustomAndSecurityRows(null, null);
 	}
@@ -2577,7 +2578,7 @@ public sealed partial class MetadataEditorViewModel
 		if (string.IsNullOrWhiteSpace(text))
 			return 0;
 		if (!int.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v))
-			throw new MetadataValidationException($"{label} must be an integer.");
+			throw new MetadataValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} must be an integer."), label));
 		return v;
 	}
 }

@@ -17,7 +17,7 @@ public sealed class SaveHexOptionsDialog : Window
 	public SaveHexOptionsDialog(SaveHexOptionsViewModel vm)
 	{
 		_vm = vm;
-		Title = "Save Hex";
+		Title = Localization.T("Save Hex");
 		Width = 520;
 		SizeToContent = SizeToContent.Height;
 		CanResize = false;
@@ -27,7 +27,7 @@ public sealed class SaveHexOptionsDialog : Window
 
 		_fileNameBox = new TextBox { Text = _vm.FileName, HorizontalAlignment = HorizontalAlignment.Stretch };
 		_fileNameBox.TextChanged += (_, _) => _vm.FileName = _fileNameBox.Text ?? string.Empty;
-		var browse = new Button { Content = "Browse…", MinWidth = 84 };
+		var browse = new Button { Content = Localization.T("Browse…"), MinWidth = 84 };
 		browse.Click += async (_, _) =>
 		{
 			try { await _vm.PickFileNameAsync(); }
@@ -41,8 +41,8 @@ public sealed class SaveHexOptionsDialog : Window
 		row.Children.Add(browse);
 		_errorText = new TextBlock { Foreground = Brushes.OrangeRed, TextWrapping = TextWrapping.Wrap, IsVisible = false };
 
-		var saveButton = new Button { Content = "Save", IsDefault = true, MinWidth = 84 };
-		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 84 };
+		var saveButton = new Button { Content = Localization.T("Save"), IsDefault = true, MinWidth = 84 };
+		var cancelButton = new Button { Content = Localization.T("Cancel"), IsCancel = true, MinWidth = 84 };
 		saveButton.Click += async (_, _) => await SaveAsync();
 		cancelButton.Click += (_, _) => Close(false);
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
@@ -50,7 +50,7 @@ public sealed class SaveHexOptionsDialog : Window
 		buttons.Children.Add(cancelButton);
 
 		var panel = new StackPanel { Spacing = 8, Margin = new Thickness(12) };
-		panel.Children.Add(new TextBlock { Text = "File name" });
+		panel.Children.Add(new TextBlock { Text = Localization.T("File name") });
 		panel.Children.Add(row);
 		panel.Children.Add(_errorText);
 		panel.Children.Add(buttons);
@@ -70,7 +70,7 @@ public sealed class SaveHexOptionsDialog : Window
 		}
 		if (string.IsNullOrWhiteSpace(_vm.FileName))
 		{
-			_vm.SetError("Missing filename");
+			_vm.SetError(Localization.T("Missing filename"));
 			UpdateError();
 			return Task.FromResult(false);
 		}

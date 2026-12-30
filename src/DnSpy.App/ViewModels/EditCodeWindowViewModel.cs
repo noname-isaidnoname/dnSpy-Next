@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Diagnostics;
 using Avalonia.Threading;
 using DnSpy.App.Services;
@@ -38,20 +39,20 @@ public sealed class DiagnosticItemViewModel
             Severity.Equals("Err", StringComparison.OrdinalIgnoreCase))
         {
             IsError = true;
-            SeverityLabel = "Error";
+            SeverityLabel = Localization.T("Error");
             Glyph = "✕";
         }
         else if (Severity.Equals("Warning", StringComparison.OrdinalIgnoreCase) ||
                  Severity.Equals("Warn", StringComparison.OrdinalIgnoreCase))
         {
             IsWarning = true;
-            SeverityLabel = "Warning";
+            SeverityLabel = Localization.T("Warning");
             Glyph = "▲";
         }
         else
         {
             IsInfo = true;
-            SeverityLabel = string.IsNullOrWhiteSpace(Severity) ? "Info" : Capitalize(Severity);
+            SeverityLabel = string.IsNullOrWhiteSpace(Severity) ? Localization.T("Info") : Capitalize(Severity);
             Glyph = "ℹ";
         }
     }
@@ -114,7 +115,7 @@ public sealed class EditCodeDocumentViewModel : ObservableObject
     public string Name { get; }
     public bool IsMain { get; }
     public bool IsGenerated { get; }
-    public string DisplayName => IsGenerated ? $"{Name} (generated)" : Name;
+    public string DisplayName => IsGenerated ? string.Format(CultureInfo.CurrentCulture, Localization.T("{0} (generated)"), Name) : Name;
     public string OriginalText { get; }
 
     public string Text
@@ -177,11 +178,11 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     private bool _autoCompileRunning;
     private int _autoCompileRunningGeneration;
 
-    private string _statusText = "Loading…";
+    private string _statusText = Localization.T("Loading…");
     private string _elapsedText = "";
-    private string _summaryText = "0 error(s), 0 warning(s)";
-    private string _caretText = "Ln 1, Col 1";
-    private string _emptyStateText = "Compile to check for errors.";
+    private string _summaryText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} error(s), {1} warning(s)"), 0, 0);
+    private string _caretText = string.Format(CultureInfo.CurrentCulture, Localization.T("Ln {0}, Col {1}"), 1, 1);
+    private string _emptyStateText = Localization.T("Compile to check for errors.");
     private bool _isFindVisible;
     private bool _isReplaceMode;
     private bool _isIncrementalSearchActive;
@@ -214,10 +215,10 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         if (addMembersOnly)
         {
             TypeName = typeName;
-            Title = $"Add Class Members - {typeName} @{typeToken:X8}";
-            ModeDescription = $"Add Class Members — {typeName} ({langName})";
-            ModeShortText = $"{langName} · Add Class Members";
-            ModeLogText = "Add Class Members";
+            Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Add Class Members - {0} @{1:X8}"), typeName, typeToken);
+            ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Add Class Members — {0} ({1})"), typeName, langName);
+            ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Add Class Members"), langName);
+            ModeLogText = Localization.T("Add Class Members");
         }
         else if (memberToken is { } mt)
         {
@@ -225,18 +226,18 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             var memberDisplay = FormatMemberNodeDisplay(memberNode, mt);
             MemberDisplay = memberDisplay;
             TypeName = typeName;
-            Title = $"Edit Code - {memberDisplay} @{mt:X8}";
-            ModeDescription = $"Edit Method — {typeName}.{memberDisplay} ({langName})";
-            ModeShortText = $"{langName} · Edit Method";
-            ModeLogText = "Edit Method";
+            Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Code - {0} @{1:X8}"), memberDisplay, mt);
+            ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Method — {0}.{1} ({2})"), typeName, memberDisplay, langName);
+            ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Edit Method"), langName);
+            ModeLogText = Localization.T("Edit Method");
         }
         else
         {
             TypeName = typeName;
-            Title = $"Edit Class - {typeName} @{typeToken:X8}";
-            ModeDescription = $"Edit Class — {typeName} ({langName})";
-            ModeShortText = $"{langName} · Edit Class";
-            ModeLogText = "Edit Class";
+            Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Class - {0} @{1:X8}"), typeName, typeToken);
+            ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Class — {0} ({1})"), typeName, langName);
+            ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Edit Class"), langName);
+            ModeLogText = Localization.T("Edit Class");
         }
 
         _service = ResolveService(main, language);
@@ -276,10 +277,10 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         var assemblyName = assembly.Assembly?.Name?.String ?? Path.GetFileNameWithoutExtension(assembly.Path);
         var assemblyVersion = assembly.Assembly?.Version;
         var assemblyDisplay = assemblyVersion is null ? assemblyName : $"{assemblyName} ({assemblyVersion})";
-        Title = $"Add Class - {assemblyDisplay}";
-        ModeDescription = $"Add Class — {fullName} ({langName})";
-        ModeShortText = $"{langName} · Add Class";
-        ModeLogText = "Add Class";
+        Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Add Class - {0}"), assemblyDisplay);
+        ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Add Class — {0} ({1})"), fullName, langName);
+        ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Add Class"), langName);
+        ModeLogText = Localization.T("Add Class");
 
         _service = ResolveService(main, language);
         _isLoading = _service is not null;
@@ -306,10 +307,10 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         var assemblyDisplay = assemblyVersion is null ? assemblyName : $"{assemblyName} ({assemblyVersion})";
         TypeName = assemblyName;
         MemberDisplay = null;
-        Title = $"Edit Assembly Attributes - {assemblyDisplay}";
-        ModeDescription = $"Edit Assembly Attributes — {assemblyDisplay} ({langName})";
-        ModeShortText = $"{langName} · Edit Assembly Attributes";
-        ModeLogText = "Edit Assembly Attributes";
+        Title = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Assembly Attributes - {0}"), assemblyDisplay);
+        ModeDescription = string.Format(CultureInfo.CurrentCulture, Localization.T("Edit Assembly Attributes — {0} ({1})"), assemblyDisplay, langName);
+        ModeShortText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} · Edit Assembly Attributes"), langName);
+        ModeLogText = Localization.T("Edit Assembly Attributes");
         _service = ResolveService(main, language);
         _isLoading = _service is not null;
         _main.PropertyChanged += OnMainPropertyChanged;
@@ -646,9 +647,9 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     public int WarningCount => AllDiagnostics.Count(d => d.IsWarning);
     public int InfoCount => AllDiagnostics.Count(d => d.IsInfo);
 
-    public string AllFilterLabel => $"All ({ErrorCount + WarningCount})";
-    public string ErrorsFilterLabel => $"Errors ({ErrorCount})";
-    public string WarningsFilterLabel => $"Warnings ({WarningCount})";
+    public string AllFilterLabel => string.Format(CultureInfo.CurrentCulture, Localization.T("All ({0})"), ErrorCount + WarningCount);
+    public string ErrorsFilterLabel => string.Format(CultureInfo.CurrentCulture, Localization.T("Errors ({0})"), ErrorCount);
+    public string WarningsFilterLabel => string.Format(CultureInfo.CurrentCulture, Localization.T("Warnings ({0})"), WarningCount);
 
     public bool HasDiagnostics => Diagnostics.Count > 0;
     public bool IsEmptyVisible => Diagnostics.Count == 0;
@@ -730,15 +731,15 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
     public void UpdateCaret(int line, int column)
     {
-        CaretText = $"Ln {line}, Col {column}";
+        CaretText = string.Format(CultureInfo.CurrentCulture, Localization.T("Ln {0}, Col {1}"), line, column);
     }
 
     public void NotifyRestored()
     {
         if (!_hasSource)
             return;
-        StatusText = "Restored original code.";
-        _main.StatusMessage = $"Restored original {LanguageLongName} source.";
+        StatusText = Localization.T("Restored original code.");
+        _main.StatusMessage = string.Format(CultureInfo.CurrentCulture, Localization.T("Restored original {0} source."), LanguageLongName);
         OnPropertyChanged(nameof(IsModified));
     }
 
@@ -771,7 +772,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         var list = diagnostics.ToList();
         if (list.Count == 0)
             return "";
-        const string header = "Severity\tCode\tDescription\tFile\tLine";
+        var header = Localization.T("Severity\tCode\tDescription\tFile\tLine");
         return header + "\n" + string.Join("\n", list.Select(d => FormatDiagnosticTsv(d)));
     }
 
@@ -806,7 +807,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
     /// <summary>Shows the platform file picker and adds the selected source files as extra documents.</summary>
     public async Task<int> PickAndAddSourceDocumentsAsync()
     {
-        var files = await _main.Dialogs.PickFilesAsync("Add Source Code");
+        var files = await _main.Dialogs.PickFilesAsync(Localization.T("Add Source Code"));
         return files is null || files.Length == 0 ? 0 : AddSourceDocuments(files);
     }
 
@@ -829,7 +830,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             }
             if (!File.Exists(fullPath))
             {
-                _main.Output.Add($"Assembly reference not found: {fullPath}", OutputLevel.Warning);
+                _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Assembly reference not found: {0}"), fullPath), OutputLevel.Warning);
                 continue;
             }
             if (AdditionalReferences.Any(r => string.Equals(r, fullPath, StringComparison.OrdinalIgnoreCase)))
@@ -840,8 +841,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         if (added > 0)
         {
             OnPropertyChanged(nameof(HasAdditionalReferences));
-            _main.StatusMessage = $"Added {added} assembly reference(s).";
-            _main.Output.Add($"Added {added} assembly reference(s) to {LanguageDisplayName} editor.", OutputLevel.Info);
+            _main.StatusMessage = string.Format(CultureInfo.CurrentCulture, Localization.T("Added {0} assembly reference(s)."), added);
+            _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Added {0} assembly reference(s) to {1} editor."), added, LanguageDisplayName), OutputLevel.Info);
             ScheduleAutoCompile();
         }
         return added;
@@ -866,7 +867,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             }
             if (!File.Exists(fullPath))
             {
-                _main.Output.Add($"Source file not found: {fullPath}", OutputLevel.Warning);
+                _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Source file not found: {0}"), fullPath), OutputLevel.Warning);
                 continue;
             }
             string text;
@@ -876,7 +877,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             }
             catch (Exception ex)
             {
-                _main.Output.Add($"Failed to read source file '{fullPath}': {ex.Message}", OutputLevel.Error);
+                _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Failed to read source file '{0}': {1}"), fullPath, ex.Message), OutputLevel.Error);
                 continue;
             }
             var uniqueName = GetUniqueDocumentName(Path.GetFileName(fullPath));
@@ -886,8 +887,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         if (added > 0)
         {
             OnPropertyChanged(nameof(DocumentList));
-            _main.StatusMessage = $"Added {added} source document(s).";
-            _main.Output.Add($"Added {added} source document(s) to {LanguageDisplayName} editor.", OutputLevel.Info);
+            _main.StatusMessage = string.Format(CultureInfo.CurrentCulture, Localization.T("Added {0} source document(s)."), added);
+            _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Added {0} source document(s) to {1} editor."), added, LanguageDisplayName), OutputLevel.Info);
             ScheduleAutoCompile();
         }
         return added;
@@ -1110,8 +1111,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         {
             try
             {
-                StatusText = $"IntelliSense unavailable: {ex.Message}";
-                _main.Output.Add($"{LanguageDisplayName} IntelliSense failed: {ex.Message}", OutputLevel.Warning);
+                StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("IntelliSense unavailable: {0}"), ex.Message);
+                _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} IntelliSense failed: {1}"), LanguageDisplayName, ex.Message), OutputLevel.Warning);
             }
             catch
             {
@@ -1205,14 +1206,14 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
     private void ApplyMissingService()
     {
-        var message = $"{LanguageLongName} editing is unavailable: the Assembly Editor extension ({LanguageLongName} compiler) is not loaded.";
+        var message = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} editing is unavailable: the Assembly Editor extension ({1} compiler) is not loaded."), LanguageLongName, LanguageLongName);
         _isLoading = false;
         _hasCompiled = true;
         _lastCompileSucceeded = false;
         AllDiagnostics.Clear();
         AllDiagnostics.Add(CreateSyntheticError(message));
         RefreshAfterDiagnosticsChanged();
-        StatusText = $"{LanguageLongName} compiler unavailable — Compile is disabled.";
+        StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} compiler unavailable — Compile is disabled."), LanguageLongName);
         _main.StatusMessage = message;
         _main.Output.Add(message, OutputLevel.Error);
         OnPropertyChanged(nameof(IsLoading));
@@ -1222,7 +1223,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
     private void ApplyInitializationError(Exception ex)
     {
-        var message = $"Failed to prepare {LanguageLongName} source: {ex.Message}";
+        var message = string.Format(CultureInfo.CurrentCulture, Localization.T("Failed to prepare {0} source: {1}"), LanguageLongName, ex.Message);
         _isLoading = false;
         _hasCompiled = true;
         _lastCompileSucceeded = false;
@@ -1276,8 +1277,8 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(TargetColumn));
         RefreshAfterDiagnosticsChanged();
 
-        StatusText = "Ready";
-        _main.StatusMessage = $"{ModeDescription} — press Compile (Ctrl+Enter) to apply changes.";
+        StatusText = Localization.T("Ready");
+        _main.StatusMessage = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} — press Compile (Ctrl+Enter) to apply changes."), ModeDescription);
 
         // Baseline auto-compiles the decompiled code immediately so diagnostics are visible on open.
         if (AutoCompileEnabled)
@@ -1345,7 +1346,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
             IsCompiling = true;
             ElapsedText = "";
-            StatusText = "Compiling…";
+            StatusText = Localization.T("Compiling…");
 
             var docs = BuildCompileDocuments();
             return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)_service, options: (CSharpCompileOptions?)CreateCompileOptionsWithReferences());
@@ -1387,7 +1388,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
                 if (_disposed)
                     return;
                 IsCompiling = false;
-                StatusText = "Compile cancelled.";
+                StatusText = Localization.T("Compile cancelled.");
             });
             return false;
         }
@@ -1418,7 +1419,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
         var success = result.Success;
         if (!success && !AllDiagnostics.Any(d => d.IsError))
-            AllDiagnostics.Add(CreateSyntheticError("Compile failed"));
+            AllDiagnostics.Add(CreateSyntheticError(Localization.T("Compile failed")));
 
         _hasCompiled = true;
         _lastCompileSucceeded = success;
@@ -1426,28 +1427,28 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             _filter = DiagnosticFilter.Errors;
 
         RefreshAfterDiagnosticsChanged();
-        ElapsedText = $"Compiled in {elapsed.TotalMilliseconds:0} ms";
+        ElapsedText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compiled in {0:0} ms"), elapsed.TotalMilliseconds);
 
         if (!success)
         {
-            StatusText = $"Compile failed: {ErrorCount} error(s), {WarningCount} warning(s)";
+            StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compile failed: {0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
             _main.StatusMessage = StatusText;
             _main.Output.Add(
-                $"{LanguageLongName} compile failed: {ErrorCount} error(s), {WarningCount} warning(s) ({elapsed.TotalMilliseconds:0} ms)",
+                string.Format(CultureInfo.CurrentCulture, Localization.T("{0} compile failed: {1} error(s), {2} warning(s) ({3:0} ms)"), LanguageLongName, ErrorCount, WarningCount, elapsed.TotalMilliseconds),
                 OutputLevel.Warning);
             OnPropertyChanged(nameof(CanCompile));
             return false;
         }
 
-        StatusText = $"Compiled successfully in {elapsed.TotalMilliseconds:0} ms";
-        _main.Output.Add($"Compiled and applied {LanguageLongName} ({ModeLogText}) in {elapsed.TotalMilliseconds:0} ms", OutputLevel.Success);
+        StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compiled successfully in {0:0} ms"), elapsed.TotalMilliseconds);
+        _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("Compiled and applied {0} ({1}) in {2:0} ms"), LanguageLongName, ModeLogText, elapsed.TotalMilliseconds), OutputLevel.Success);
         try
         {
             await _main.HandleCodeEditAppliedAsync(_assembly, Mode is not (EditCodeMode.AddType or EditCodeMode.EditAssembly) ? (int?)_typeToken : null);
         }
         catch (Exception ex)
         {
-            _main.Output.Add($"{LanguageLongName} changes were applied, but refreshing the main window failed: {ex.Message}", OutputLevel.Error);
+            _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} changes were applied, but refreshing the main window failed: {1}"), LanguageLongName, ex.Message), OutputLevel.Error);
         }
         OnPropertyChanged(nameof(CanCompile));
         return true;
@@ -1459,15 +1460,15 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             return;
         IsCompiling = false;
         AllDiagnostics.Clear();
-        AllDiagnostics.Add(CreateSyntheticError($"Compile failed: {ex.Message}"));
+        AllDiagnostics.Add(CreateSyntheticError(string.Format(CultureInfo.CurrentCulture, Localization.T("Compile failed: {0}"), ex.Message)));
         _hasCompiled = true;
         _lastCompileSucceeded = false;
         _filter = DiagnosticFilter.Errors;
         RefreshAfterDiagnosticsChanged();
-        ElapsedText = $"Compiled in {elapsed.TotalMilliseconds:0} ms";
-        StatusText = $"Compile failed: {ErrorCount} error(s), {WarningCount} warning(s)";
+        ElapsedText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compiled in {0:0} ms"), elapsed.TotalMilliseconds);
+        StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Compile failed: {0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
         _main.StatusMessage = StatusText;
-        _main.Output.Add($"{LanguageLongName} compile failed: {ex.Message}", OutputLevel.Error);
+        _main.Output.Add(string.Format(CultureInfo.CurrentCulture, Localization.T("{0} compile failed: {1}"), LanguageLongName, ex.Message), OutputLevel.Error);
         OnPropertyChanged(nameof(CanCompile));
     }
 
@@ -1499,7 +1500,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             ElapsedText = "";
             RefreshAfterDiagnosticsChanged();
         }
-        StatusText = IsModified ? "Modified — compile to apply changes." : "Ready";
+        StatusText = IsModified ? Localization.T("Modified — compile to apply changes.") : Localization.T("Ready");
     }
 
     private void RefreshAfterDiagnosticsChanged()
@@ -1539,12 +1540,12 @@ public sealed class EditCodeWindowViewModel : ObservableObject
         if (AllDiagnostics.Count == 0)
         {
             EmptyStateText = _hasCompiled && _lastCompileSucceeded
-                ? "No diagnostics — code compiles cleanly."
-                : "Compile to check for errors.";
+                ? Localization.T("No diagnostics — code compiles cleanly.")
+                : Localization.T("Compile to check for errors.");
         }
         else
         {
-            EmptyStateText = "No diagnostics match the selected filter.";
+            EmptyStateText = Localization.T("No diagnostics match the selected filter.");
         }
 
         OnPropertyChanged(nameof(HasDiagnostics));
@@ -1555,7 +1556,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
 
     private void RaiseCountsAndLabels()
     {
-        SummaryText = $"{ErrorCount} error(s), {WarningCount} warning(s)";
+        SummaryText = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
         OnPropertyChanged(nameof(ErrorCount));
         OnPropertyChanged(nameof(WarningCount));
         OnPropertyChanged(nameof(InfoCount));
@@ -1766,7 +1767,7 @@ public sealed class EditCodeWindowViewModel : ObservableObject
                 _autoCompileRunning = true;
                 _autoCompileRunningGeneration = generation;
                 ElapsedText = "";
-                StatusText = "Auto compiling…";
+                StatusText = Localization.T("Auto compiling…");
 
                 var docs = BuildCompileDocuments();
                 return (ok: true, docs, token: _typeToken ?? 0, service: (ICSharpEditorService?)_service, options: (CSharpCompileOptions?)CreateCompileOptionsWithReferences());
@@ -1827,12 +1828,12 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             return;
         SelectedDiagnostic = null;
         AllDiagnostics.Clear();
-        AllDiagnostics.Add(CreateSyntheticError($"Compile failed: {ex.Message}"));
+        AllDiagnostics.Add(CreateSyntheticError(string.Format(CultureInfo.CurrentCulture, Localization.T("Compile failed: {0}"), ex.Message)));
         _hasCompiled = true;
         _lastCompileSucceeded = false;
         RefreshAfterDiagnosticsChanged();
-        ElapsedText = $"Auto compiled in {elapsed.TotalMilliseconds:0} ms";
-        StatusText = $"Auto compile failed: {ErrorCount} error(s), {WarningCount} warning(s)";
+        ElapsedText = string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compiled in {0:0} ms"), elapsed.TotalMilliseconds);
+        StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compile failed: {0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
     }
 
     private void EndAutoCompileWithResult(int generation, CSharpCompileResult result, TimeSpan elapsed)
@@ -1847,14 +1848,14 @@ public sealed class EditCodeWindowViewModel : ObservableObject
             AllDiagnostics.Add(new DiagnosticItemViewModel(diagnostic, SourceFileName));
         var success = result.Success;
         if (!success && !AllDiagnostics.Any(d => d.IsError))
-            AllDiagnostics.Add(CreateSyntheticError("Compile failed"));
+            AllDiagnostics.Add(CreateSyntheticError(Localization.T("Compile failed")));
         _hasCompiled = true;
         _lastCompileSucceeded = success;
         RefreshAfterDiagnosticsChanged();
-        ElapsedText = $"Auto compiled in {elapsed.TotalMilliseconds:0} ms";
+        ElapsedText = string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compiled in {0:0} ms"), elapsed.TotalMilliseconds);
         StatusText = success
-            ? $"Auto compile: no diagnostics ({elapsed.TotalMilliseconds:0} ms)"
-            : $"Auto compile: {ErrorCount} error(s), {WarningCount} warning(s)";
+            ? string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compile: no diagnostics ({0:0} ms)"), elapsed.TotalMilliseconds)
+            : string.Format(CultureInfo.CurrentCulture, Localization.T("Auto compile: {0} error(s), {1} warning(s)"), ErrorCount, WarningCount);
         _main.StatusMessage = StatusText;
     }
 

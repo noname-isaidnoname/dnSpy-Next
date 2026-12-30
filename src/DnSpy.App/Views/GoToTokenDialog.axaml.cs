@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -87,7 +88,7 @@ public partial class GoToTokenDialog : Window
 			error = MetadataTokenResolver.ValidateToken(_assembly, InputText, out token);
 			if (error is null) {
 				if (!MetadataTokenResolver.TryResolve(_assembly, token, _otherAssemblies, out var info, out error))
-					error ??= $"Invalid token: {MetadataTokenParser.FormatToken(token)}";
+					error ??= string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Invalid token: {0}"), MetadataTokenParser.FormatToken(token));
 				else {
 					ResultToken = token;
 					ResultInfo = info;
@@ -103,11 +104,11 @@ public partial class GoToTokenDialog : Window
 		ResultToken = token;
 		SetError(null);
 		if (ResultInfo is { } resolved) {
-			string suffix = resolved.IsDefinition ? "" : " (no definition loaded; shows metadata row)";
-			SetInfo($"Resolves to {resolved.Description}{suffix}");
+			string suffix = resolved.IsDefinition ? "" : Localization.T(" (no definition loaded; shows metadata row)");
+			SetInfo(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Resolves to {0}{1}"), resolved.Description, suffix));
 		}
 		else {
-			SetInfo($"Token {MetadataTokenParser.FormatToken(token)}");
+			SetInfo(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Token {0}"), MetadataTokenParser.FormatToken(token)));
 		}
 		UpdateOkEnabled(true);
 		return true;

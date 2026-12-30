@@ -29,16 +29,16 @@ public sealed class SaveHexOptionsViewModel : ObservableObject
 		get
 		{
 			if (string.IsNullOrWhiteSpace(_fileName))
-				return "Missing filename";
+				return Localization.T("Missing filename");
 			try
 			{
 				var full = Path.GetFullPath(_fileName.Trim());
 				if (Directory.Exists(full))
-					return "Filename points to a directory.";
+					return Localization.T("Filename points to a directory.");
 			}
 			catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 			{
-				return "Invalid filename.";
+				return Localization.T("Invalid filename.");
 			}
 			return null;
 		}
@@ -62,7 +62,7 @@ public sealed class SaveHexOptionsViewModel : ObservableObject
 			return;
 		var suggested = string.IsNullOrWhiteSpace(FileName) ? "module.bin" : Path.GetFileName(FileName);
 		var ext = Path.GetExtension(suggested);
-		var picked = await _dialogs.PickSaveFileAsync("Save Hex", suggested, string.IsNullOrEmpty(ext) ? ".bin" : ext);
+		var picked = await _dialogs.PickSaveFileAsync(Localization.T("Save Hex"), suggested, string.IsNullOrEmpty(ext) ? ".bin" : ext);
 		if (!string.IsNullOrWhiteSpace(picked))
 			FileName = picked;
 	}

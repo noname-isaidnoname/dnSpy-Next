@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using dnlib.DotNet;
@@ -99,7 +100,7 @@ public partial class MetadataEditorDialog : Window
 			var result = await _main.ApplyMetadataDialogAsync(_assembly, ViewModel);
 			if (!result.Success)
 			{
-				ViewModel.SetError(result.Error ?? "Metadata edit failed.");
+				ViewModel.SetError(result.Error ?? Localization.T("Metadata edit failed."));
 				return false;
 			}
 			Close(true);
@@ -154,7 +155,7 @@ public partial class MetadataEditorDialog : Window
 			return;
 		var owner = ViewModel.GetSignatureOwnerContext();
 		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, row.Type, owner.OwnerType, owner.OwnerMethod,
-			ViewModel.ActiveModule, allowVoid: false, title: "Pick Parameter Type");
+			ViewModel.ActiveModule, allowVoid: false, title: Localization.T("Pick Parameter Type"));
 		if (!string.IsNullOrWhiteSpace(result))
 		{
 			row.Type = result!;
@@ -190,7 +191,7 @@ public partial class MetadataEditorDialog : Window
 	{
 		if (ViewModel is null || _assembly is null || sender is not Control { DataContext: CustomAttributeArgumentRowViewModel arg })
 			return;
-		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, arg.Type, module: ViewModel.ActiveModule, allowVoid: false, title: "Pick Argument Type");
+		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, arg.Type, module: ViewModel.ActiveModule, allowVoid: false, title: Localization.T("Pick Argument Type"));
 		if (!string.IsNullOrWhiteSpace(result))
 		{
 			arg.Type = result!;
@@ -203,7 +204,7 @@ public partial class MetadataEditorDialog : Window
 	{
 		if (ViewModel is null || _assembly is null || sender is not Control { DataContext: CustomAttributeNamedArgumentRowViewModel arg })
 			return;
-		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, arg.Type, module: ViewModel.ActiveModule, allowVoid: false, title: "Pick Named Argument Type");
+		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, arg.Type, module: ViewModel.ActiveModule, allowVoid: false, title: Localization.T("Pick Named Argument Type"));
 		if (!string.IsNullOrWhiteSpace(result))
 		{
 			arg.Type = result!;
@@ -283,7 +284,7 @@ public partial class MetadataEditorDialog : Window
 			return;
 		var owner = ViewModel.GetSignatureOwnerContext();
 		var result = await SignatureEditorDialogs.PickTypeDefOrRefAsync(this, _assembly, row.KindText, owner.OwnerType, owner.OwnerMethod,
-			ViewModel.ActiveModule, "Pick Generic Parameter Kind");
+			ViewModel.ActiveModule, Localization.T("Pick Generic Parameter Kind"));
 		if (!string.IsNullOrWhiteSpace(result))
 		{
 			row.KindText = result!;
@@ -378,7 +379,7 @@ public partial class MetadataEditorDialog : Window
 		var td = FindEnumType(typeName);
 		if (td is null || !td.IsEnum)
 		{
-			ViewModel.SetError($"Type '{typeName}' is not an enum.");
+			ViewModel.SetError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Type '{0}' is not an enum."), typeName));
 			return;
 		}
 		var entries = new List<(string Name, string Display)>();
@@ -386,7 +387,7 @@ public partial class MetadataEditorDialog : Window
 			entries.Add((f.Name?.String ?? "", $"{f.Name} = {ConstantValueParser.FormatConstant(f.Constant?.Value)}"));
 		if (entries.Count == 0)
 		{
-			ViewModel.SetError($"Enum '{typeName}' has no members.");
+			ViewModel.SetError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Enum '{0}' has no members."), typeName));
 			return;
 		}
 		var list = new ListBox
@@ -395,8 +396,8 @@ public partial class MetadataEditorDialog : Window
 			Height = 220,
 			Margin = new Thickness(8),
 		};
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
 		buttons.Children.Add(cancel);
 		buttons.Children.Add(ok);
@@ -405,7 +406,7 @@ public partial class MetadataEditorDialog : Window
 		stack.Children.Add(buttons);
 		var win = new Window
 		{
-			Title = "Pick Enum Value",
+			Title = Localization.T("Pick Enum Value"),
 			Width = 340,
 			SizeToContent = SizeToContent.Height,
 			CanResize = false,
@@ -597,7 +598,7 @@ public partial class MetadataEditorDialog : Window
 			return;
 		var owner = ViewModel.GetSignatureOwnerContext();
 		var result = await SignatureEditorDialogs.PickTypeDefOrRefAsync(this, _assembly, row.TypeName, owner.OwnerType, owner.OwnerMethod,
-			ViewModel.ActiveModule, "Pick Interface Type");
+			ViewModel.ActiveModule, Localization.T("Pick Interface Type"));
 		if (!string.IsNullOrWhiteSpace(result))
 		{
 			row.TypeName = result!;
@@ -660,7 +661,7 @@ public partial class MetadataEditorDialog : Window
 		}
 		if (items.Count == 0)
 		{
-			ViewModel.SetError("No loaded assemblies or assembly references are available to pick from.");
+			ViewModel.SetError(Localization.T("No loaded assemblies or assembly references are available to pick from."));
 			return;
 		}
 		var list = new ListBox
@@ -669,8 +670,8 @@ public partial class MetadataEditorDialog : Window
 			Height = 240,
 			Margin = new Thickness(8),
 		};
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
 		buttons.Children.Add(cancel);
 		buttons.Children.Add(ok);
@@ -679,7 +680,7 @@ public partial class MetadataEditorDialog : Window
 		stack.Children.Add(buttons);
 		var win = new Window
 		{
-			Title = "Pick Assembly",
+			Title = Localization.T("Pick Assembly"),
 			Width = 520,
 			SizeToContent = SizeToContent.Height,
 			CanResize = false,
@@ -868,7 +869,7 @@ public partial class MetadataEditorDialog : Window
 	{
 		if (_main is null || ViewModel is null)
 			return;
-		var files = await _main.Dialogs.PickFilesAsync("Open Public Key File");
+		var files = await _main.Dialogs.PickFilesAsync(Localization.T("Open Public Key File"));
 		if (files is null || files.Length == 0)
 			return;
 		try
@@ -879,7 +880,7 @@ public partial class MetadataEditorDialog : Window
 		}
 		catch (Exception ex)
 		{
-			await _main.Dialogs.ShowMessageAsync("Open Public Key File", ex.Message, isError: true);
+			await _main.Dialogs.ShowMessageAsync(Localization.T("Open Public Key File"), ex.Message, isError: true);
 		}
 	}
 
@@ -912,16 +913,16 @@ public partial class MetadataEditorDialog : Window
 		if (tag == "Base" || tag == "Event")
 		{
 			result = await SignatureEditorDialogs.PickTypeDefOrRefAsync(this, _assembly, current, owner.OwnerType, owner.OwnerMethod,
-				ViewModel.ActiveModule, tag == "Base" ? "Pick Base Type" : "Pick Event Handler Type");
+				ViewModel.ActiveModule, tag == "Base" ? Localization.T("Pick Base Type") : Localization.T("Pick Event Handler Type"));
 		}
 		else
 		{
 			var title = tag switch
 			{
-				"Return" => "Pick Return Type",
-				"Field" => "Pick Field Type",
-				"Property" => "Pick Property Type",
-				_ => "Pick Type",
+				"Return" => Localization.T("Pick Return Type"),
+				"Field" => Localization.T("Pick Field Type"),
+				"Property" => Localization.T("Pick Property Type"),
+				_ => Localization.T("Pick Type"),
 			};
 			result = await SignatureEditorDialogs.PickTypeSigAsync(this, _assembly, current, owner.OwnerType, owner.OwnerMethod,
 				ViewModel.ActiveModule, allowVoid: tag == "Return", title: title);

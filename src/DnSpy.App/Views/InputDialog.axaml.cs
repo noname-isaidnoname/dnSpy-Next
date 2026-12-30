@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -30,9 +31,9 @@ public partial class InputDialog : Window
     private void Ok_Click(object? sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(ValueBox.Text) && !string.IsNullOrWhiteSpace(MessageText.Text) &&
-            MessageText.Text.Contains("New name", StringComparison.OrdinalIgnoreCase))
+            (MessageText.Text.Contains("New name", StringComparison.OrdinalIgnoreCase) || MessageText.Text.Contains(Localization.T("New name"), StringComparison.OrdinalIgnoreCase)))
         {
-            ErrorText.Text = "Please enter a value.";
+            ErrorText.Text = Localization.T("Please enter a value.");
             ErrorText.IsVisible = true;
             return;
         }

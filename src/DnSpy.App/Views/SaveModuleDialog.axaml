@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DnSpy.App.Views.SaveModuleDialog"
-        Title="Save Module"
+        Title="{DynamicResource Loc_Recreated_3325}"
         Width="620" Height="560" MinWidth="520" MinHeight="480"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
@@ -22,50 +22,50 @@
     <Grid RowDefinitions="*,Auto">
         <TabControl Grid.Row="0" x:Name="Tabs" Margin="8,8,8,0">
             <!-- ==================== Main ==================== -->
-            <TabItem Header="Main">
+            <TabItem Header="{DynamicResource Loc_Recreated_3000}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="8,8,8,8" Spacing="8">
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
                             <CheckBox Grid.Row="0" Grid.Column="0" x:Name="WritePdbCheck" IsChecked="{Binding WritePdb, Mode=TwoWay}"
-                                      IsEnabled="{Binding CanWritePdb}" Content="Save _PDB File" />
+                                      IsEnabled="{Binding CanWritePdb}" Content="{DynamicResource Loc_Recreated_3326}" />
                             <CheckBox Grid.Row="0" Grid.Column="1" x:Name="UseMixedModeCheck" IsChecked="{Binding UseMixedMode, Mode=TwoWay}"
-                                      IsEnabled="{Binding CanSaveMixedModeModule}" Content="_Mixed-Mode Module"
-                                      ToolTip.Tip="Should be checked if it's a mixed-mode module (e.g. C++/.NET). Most options are reinitialized when this checkbox is clicked." />
+                                      IsEnabled="{Binding CanSaveMixedModeModule}" Content="{DynamicResource Loc_Recreated_3327}"
+                                      ToolTip.Tip="{DynamicResource Loc_Recreated_3328}" />
                             <CheckBox Grid.Row="1" Grid.Column="0" x:Name="ShareMethodBodiesCheck" IsChecked="{Binding ShareMethodBodies, Mode=TwoWay}"
-                                      Content="Shared Method _Bodies"
-                                      ToolTip.Tip=".NET methods that have the exact same code share method bodies. The output file is slightly smaller." />
+                                      Content="{DynamicResource Loc_Recreated_3329}"
+                                      ToolTip.Tip="{DynamicResource Loc_Recreated_3330}" />
                         </Grid>
                         <TextBlock Text="{Binding PdbUnavailableNote}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                    TextWrapping="Wrap" IsVisible="{Binding IsPdbUnavailable}" />
 
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="Module _Type" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Loc_Recreated_3331}" VerticalAlignment="Center" />
                             <ComboBox x:Name="ModuleKindCombo" Width="120"
                                       ItemsSource="{Binding ModuleKindItems}" SelectedIndex="{Binding ModuleKindIndex, Mode=TwoWay}" />
                         </StackPanel>
 
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
-                            <TextBlock Grid.Column="0" Text="_Filename" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_3332}" VerticalAlignment="Center" />
                             <TextBox Grid.Column="1" x:Name="FileNameBox" Text="{Binding FileName, Mode=TwoWay}"
                                      Classes.invalid="{Binding HasFileNameError}" />
                             <Button Grid.Column="2" x:Name="BrowseButton" Classes="secondary" Content="…" MinWidth="32"
-                                    Padding="8,4" Click="Browse_Click" ToolTip.Tip="Select target file" />
+                                    Padding="8,4" Click="Browse_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_3333}" />
                         </Grid>
 
                         <CheckBox x:Name="CreateBackupCheck" IsChecked="{Binding CreateBackup, Mode=TwoWay}"
-                                  Content="Create a .bak backup if the target file already exists" />
+                                  Content="{DynamicResource Loc_Recreated_3334}" />
 
                         <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
                                 BorderThickness="1" CornerRadius="3" Padding="8,6">
                             <StackPanel Spacing="4">
-                                <TextBlock Text="Win32 Resources" FontWeight="SemiBold" FontSize="12" />
+                                <TextBlock Text="{DynamicResource Loc_Recreated_3335}" FontWeight="SemiBold" FontSize="12" />
                                 <TextBlock Text="{Binding Win32ResourcesSummary}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Button x:Name="PickWin32ResourcesButton" Classes="secondary" Content="Pick from module…"
+                                    <Button x:Name="PickWin32ResourcesButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_3336}"
                                             Command="{Binding PickWin32ResourcesCommand}" MinHeight="26" Padding="8,2" />
-                                    <Button x:Name="UseModuleWin32ResourcesButton" Classes="secondary" Content="Use Current Module"
+                                    <Button x:Name="UseModuleWin32ResourcesButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_3337}"
                                             Command="{Binding UseModuleWin32ResourcesCommand}" MinHeight="26" Padding="8,2" />
-                                    <Button x:Name="ClearWin32ResourcesButton" Classes="secondary" Content="Clear"
+                                    <Button x:Name="ClearWin32ResourcesButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_3093}"
                                             Command="{Binding ClearWin32ResourcesCommand}" MinHeight="26" Padding="8,2" />
                                 </StackPanel>
                             </StackPanel>
@@ -73,41 +73,41 @@
 
                         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
                             <Image Source="avares://dnSpy/Assets/Icons/StatusWarning.16.16.png" Width="16" Height="16" VerticalAlignment="Center" />
-                            <TextBlock Text="Run NGEN.exe if this assembly is installed in the GAC" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Text="{DynamicResource Loc_Recreated_3338}" VerticalAlignment="Center" TextWrapping="Wrap" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- ==================== MD Writer Options ==================== -->
-            <TabItem Header="MD Writer Options">
+            <TabItem Header="{DynamicResource Loc_Recreated_3339}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="8,8,8,8" Spacing="8">
                         <GroupBox>
                             <GroupBox.Header>
                                 <CheckBox x:Name="PreserveRidsCheck" IsThreeState="False" IsChecked="{Binding MetadataOptions.PreserveRids, Mode=TwoWay}"
-                                          Content="P_reserve All MD Tokens"
-                                          ToolTip.Tip="If the file is still obfuscated, RIDs might need to be preserved" />
+                                          Content="{DynamicResource Loc_Recreated_3340}"
+                                          ToolTip.Tip="{DynamicResource Loc_Recreated_3341}" />
                             </GroupBox.Header>
                             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
-                                <CheckBox Grid.Row="0" Grid.Column="0" Content="_TypeRef" IsChecked="{Binding MetadataOptions.PreserveTypeRefRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="0" Grid.Column="1" Content="T_ypeDef" IsChecked="{Binding MetadataOptions.PreserveTypeDefRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="1" Grid.Column="0" Content="_Field" IsChecked="{Binding MetadataOptions.PreserveFieldRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="1" Grid.Column="1" Content="Met_hod" IsChecked="{Binding MetadataOptions.PreserveMethodRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="2" Grid.Column="0" Content="P_aram" IsChecked="{Binding MetadataOptions.PreserveParamRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="2" Grid.Column="1" Content="_MemberRef" IsChecked="{Binding MetadataOptions.PreserveMemberRefRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="3" Grid.Column="0" Content="StandAloneS_ig" IsChecked="{Binding MetadataOptions.PreserveStandAloneSigRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="3" Grid.Column="1" Content="E_vent" IsChecked="{Binding MetadataOptions.PreserveEventRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="4" Grid.Column="0" Content="Prop_erty" IsChecked="{Binding MetadataOptions.PreservePropertyRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="4" Grid.Column="1" Content="Ty_peSpec" IsChecked="{Binding MetadataOptions.PreserveTypeSpecRids, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="5" Grid.Column="0" Content="Metho_dSpec" IsChecked="{Binding MetadataOptions.PreserveMethodSpecRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="0" Grid.Column="0" Content="{DynamicResource Loc_Recreated_3342}" IsChecked="{Binding MetadataOptions.PreserveTypeRefRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="0" Grid.Column="1" Content="{DynamicResource Loc_Recreated_3343}" IsChecked="{Binding MetadataOptions.PreserveTypeDefRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="0" Content="{DynamicResource Loc_Recreated_3344}" IsChecked="{Binding MetadataOptions.PreserveFieldRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="1" Content="{DynamicResource Loc_Recreated_3345}" IsChecked="{Binding MetadataOptions.PreserveMethodRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="0" Content="{DynamicResource Loc_Recreated_3346}" IsChecked="{Binding MetadataOptions.PreserveParamRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="1" Content="{DynamicResource Loc_Recreated_3347}" IsChecked="{Binding MetadataOptions.PreserveMemberRefRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="0" Content="{DynamicResource Loc_Recreated_3348}" IsChecked="{Binding MetadataOptions.PreserveStandAloneSigRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="1" Content="{DynamicResource Loc_Recreated_3349}" IsChecked="{Binding MetadataOptions.PreserveEventRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="0" Content="{DynamicResource Loc_Recreated_3350}" IsChecked="{Binding MetadataOptions.PreservePropertyRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="1" Content="{DynamicResource Loc_Recreated_3351}" IsChecked="{Binding MetadataOptions.PreserveTypeSpecRids, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="0" Content="{DynamicResource Loc_Recreated_3352}" IsChecked="{Binding MetadataOptions.PreserveMethodSpecRids, Mode=TwoWay}" />
                             </Grid>
                         </GroupBox>
 
                         <GroupBox>
                             <GroupBox.Header>
                                 <CheckBox x:Name="PreserveHeapOffsetsCheck" IsThreeState="False" IsChecked="{Binding MetadataOptions.PreserveAllHeapOffsets, Mode=TwoWay}"
-                                          Content="Preserve Heap Offsets" />
+                                          Content="{DynamicResource Loc_Recreated_3353}" />
                             </GroupBox.Header>
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <CheckBox Content="#Stri_ngs" IsChecked="{Binding MetadataOptions.PreserveStringsOffsets, Mode=TwoWay}" />
@@ -119,7 +119,7 @@
                         <GroupBox>
                             <GroupBox.Header>
                                 <CheckBox x:Name="CreateHeapsCheck" IsThreeState="False" IsChecked="{Binding MetadataOptions.AlwaysCreateAllHeaps, Mode=TwoWay}"
-                                          Content="Create Heap Even If Empty" />
+                                          Content="{DynamicResource Loc_Recreated_3354}" />
                             </GroupBox.Header>
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <CheckBox Content="#Strings" IsChecked="{Binding MetadataOptions.AlwaysCreateStringsHeap, Mode=TwoWay}" />
@@ -129,15 +129,15 @@
                             </StackPanel>
                         </GroupBox>
 
-                        <GroupBox Header="Misc Options">
+                        <GroupBox Header="{DynamicResource Loc_Recreated_3355}">
                             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2">
-                                <CheckBox Grid.Row="0" Grid.Column="0" Content="Preserve E_xtra Signature Data"
+                                <CheckBox Grid.Row="0" Grid.Column="0" Content="{DynamicResource Loc_Recreated_3356}"
                                           IsChecked="{Binding MetadataOptions.PreserveExtraSignatureData, Mode=TwoWay}"
-                                          ToolTip.Tip="Preserve any extra data after the signatures. Some obfuscators put data there." />
-                                <CheckBox Grid.Row="0" Grid.Column="1" Content="_Keep Old MaxStack Value"
+                                          ToolTip.Tip="{DynamicResource Loc_Recreated_3357}" />
+                                <CheckBox Grid.Row="0" Grid.Column="1" Content="{DynamicResource Loc_Recreated_3358}"
                                           IsChecked="{Binding MetadataOptions.KeepOldMaxStack, Mode=TwoWay}"
-                                          ToolTip.Tip="Use the MaxStack value from the method instead of calculating a new MaxStack value. Needed if the methods are still obfuscated." />
-                                <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Content="Copy Unkno_wn Metadata Streams"
+                                          ToolTip.Tip="{DynamicResource Loc_Recreated_3359}" />
+                                <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Content="{DynamicResource Loc_Recreated_3360}"
                                           IsChecked="{Binding MetadataOptions.PreserveOtherMetadataStreams, Mode=TwoWay}"
                                           IsEnabled="{Binding CanPreserveOtherMetadataStreams}" />
                             </Grid>
@@ -147,77 +147,77 @@
             </TabItem>
 
             <!-- ==================== Metadata ==================== -->
-            <TabItem Header="Metadata">
+            <TabItem Header="{DynamicResource Loc_Recreated_0222}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="8,8,8,8" Spacing="10">
-                        <GroupBox Header="Metadata Header Options">
+                        <GroupBox Header="{DynamicResource Loc_Recreated_3361}">
                             <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="_Signature" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3362}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="0" Grid.Column="1" x:Name="MetadataSignatureBox"
                                          Text="{Binding MetadataOptions.MetadataHeaderOptions.Signature.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.Signature.HasError}" />
-                                <TextBlock Grid.Row="0" Grid.Column="2" Text="_VersionString" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="{DynamicResource Loc_Recreated_3363}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="0" Grid.Column="3" x:Name="MetadataVersionStringBox"
                                          Text="{Binding MetadataOptions.MetadataHeaderOptions.VersionString, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.HasVersionStringError}" />
 
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="_MajorVersion" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3364}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="1" Grid.Column="1"
                                          Text="{Binding MetadataOptions.MetadataHeaderOptions.MajorVersion.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.MajorVersion.HasError}" />
-                                <TextBlock Grid.Row="1" Grid.Column="2" Text="MinorVe_rsion" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{DynamicResource Loc_Recreated_3365}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="1" Grid.Column="3"
                                          Text="{Binding MetadataOptions.MetadataHeaderOptions.MinorVersion.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.MinorVersion.HasError}" />
 
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Reserved_1" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3366}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="2" Grid.Column="1"
                                          Text="{Binding MetadataOptions.MetadataHeaderOptions.Reserved1.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.Reserved1.HasError}" />
-                                <TextBlock Grid.Row="2" Grid.Column="2" Text="Reserved_2" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="{DynamicResource Loc_Recreated_3367}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="2" Grid.Column="3"
                                          Text="{Binding MetadataOptions.MetadataHeaderOptions.Reserved2.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.Reserved2.HasError}" />
 
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="S_torageFlags" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3368}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="3" Grid.Column="1"
                                          Text="{Binding MetadataOptions.MetadataHeaderOptions.StorageFlags.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.MetadataHeaderOptions.StorageFlags.HasError}"
-                                         ToolTip.Tip="Leave this blank or set it only to 0. Any other value will crash the assembly." />
+                                         ToolTip.Tip="{DynamicResource Loc_Recreated_3369}" />
                             </Grid>
                         </GroupBox>
 
-                        <GroupBox Header="Tables Heap Options">
+                        <GroupBox Header="{DynamicResource Loc_Recreated_3370}">
                             <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="M_ajorVersion" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3371}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="0" Grid.Column="1"
                                          Text="{Binding MetadataOptions.TablesHeapOptions.MajorVersion.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.MajorVersion.HasError}" />
-                                <TextBlock Grid.Row="0" Grid.Column="2" Text="M_inorVersion" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="{DynamicResource Loc_Recreated_3372}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="0" Grid.Column="3"
                                          Text="{Binding MetadataOptions.TablesHeapOptions.MinorVersion.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.MinorVersion.HasError}" />
 
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Reserv_ed1" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3373}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="1" Grid.Column="1"
                                          Text="{Binding MetadataOptions.TablesHeapOptions.Reserved1.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.Reserved1.HasError}" />
-                                <TextBlock Grid.Row="1" Grid.Column="2" Text="Extra_Data" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{DynamicResource Loc_Recreated_3374}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="1" Grid.Column="3"
                                          Text="{Binding MetadataOptions.TablesHeapOptions.ExtraData.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.ExtraData.HasError}" />
 
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="_Log2Rid" Classes="fieldLabel" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3375}" Classes="fieldLabel" />
                                 <TextBox Grid.Row="2" Grid.Column="1"
                                          Text="{Binding MetadataOptions.TablesHeapOptions.Log2Rid.StringValue, Mode=TwoWay}"
                                          Classes.invalid="{Binding MetadataOptions.TablesHeapOptions.Log2Rid.HasError}" />
 
                                 <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" IsThreeState="True"
-                                          Content="_HasDeletedRows" IsChecked="{Binding MetadataOptions.TablesHeapOptions.HasDeletedRows, Mode=TwoWay}" />
+                                          Content="{DynamicResource Loc_Recreated_3376}" IsChecked="{Binding MetadataOptions.TablesHeapOptions.HasDeletedRows, Mode=TwoWay}" />
                                 <CheckBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" IsThreeState="True"
-                                          Content="_Use #- Table" IsChecked="{Binding MetadataOptions.TablesHeapOptions.UseENC, Mode=TwoWay}" />
+                                          Content="{DynamicResource Loc_Recreated_3377}" IsChecked="{Binding MetadataOptions.TablesHeapOptions.UseENC, Mode=TwoWay}" />
                                 <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" IsThreeState="True"
-                                          Content="_Force Big Columns" IsChecked="{Binding MetadataOptions.TablesHeapOptions.ForceBigColumns, Mode=TwoWay}" />
+                                          Content="{DynamicResource Loc_Recreated_3378}" IsChecked="{Binding MetadataOptions.TablesHeapOptions.ForceBigColumns, Mode=TwoWay}" />
                             </Grid>
                         </GroupBox>
                     </StackPanel>
@@ -229,21 +229,21 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="8,8,8,8" Spacing="10">
                         <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="5">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="_Major RT Ver" Classes="fieldLabel" />
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3379}" Classes="fieldLabel" />
                             <TextBox Grid.Row="0" Grid.Column="1"
                                      Text="{Binding Cor20HeaderOptions.MajorRuntimeVersion.StringValue, Mode=TwoWay}"
                                      Classes.invalid="{Binding Cor20HeaderOptions.MajorRuntimeVersion.HasError}" />
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Mino_r RT Ver" Classes="fieldLabel" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{DynamicResource Loc_Recreated_3380}" Classes="fieldLabel" />
                             <TextBox Grid.Row="0" Grid.Column="3"
                                      Text="{Binding Cor20HeaderOptions.MinorRuntimeVersion.StringValue, Mode=TwoWay}"
                                      Classes.invalid="{Binding Cor20HeaderOptions.MinorRuntimeVersion.HasError}" />
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="_Entry Point" Classes="fieldLabel" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3381}" Classes="fieldLabel" />
                             <TextBox Grid.Row="1" Grid.Column="1"
                                      Text="{Binding Cor20HeaderOptions.EntryPoint.StringValue, Mode=TwoWay}"
                                      Classes.invalid="{Binding Cor20HeaderOptions.EntryPoint.HasError}" />
                         </Grid>
 
-                        <GroupBox Header="Flags">
+                        <GroupBox Header="{DynamicResource Loc_Recreated_3013}">
                             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
                                 <CheckBox Grid.Row="0" Grid.Column="0" IsThreeState="True" Content="ILOnly" IsChecked="{Binding Cor20HeaderOptions.ILOnly, Mode=TwoWay}" />
                                 <CheckBox Grid.Row="0" Grid.Column="1" IsThreeState="True" Content="ILLibrary" IsChecked="{Binding Cor20HeaderOptions.ILLibrary, Mode=TwoWay}" />
@@ -262,37 +262,37 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="8,8,8,8" Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="16">
-                            <CheckBox x:Name="AddChecksumCheck" Content="_Add PE Checksum" IsChecked="{Binding AddCheckSum, Mode=TwoWay}" />
-                            <CheckBox x:Name="AddMvidSectionCheck" Content="_Add MVID Section" IsChecked="{Binding AddMvidSection, Mode=TwoWay}" />
+                            <CheckBox x:Name="AddChecksumCheck" Content="{DynamicResource Loc_Recreated_3382}" IsChecked="{Binding AddCheckSum, Mode=TwoWay}" />
+                            <CheckBox x:Name="AddMvidSectionCheck" Content="{DynamicResource Loc_Recreated_3383}" IsChecked="{Binding AddMvidSection, Mode=TwoWay}" />
                         </StackPanel>
 
                         <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
-                            <TextBlock Grid.Column="0" Text="_Machine" Classes="fieldLabel" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_3384}" Classes="fieldLabel" />
                             <ComboBox Grid.Column="1" x:Name="MachineCombo" HorizontalAlignment="Stretch"
                                       ItemsSource="{Binding PEHeadersOptions.MachineItems}" SelectedIndex="{Binding PEHeadersOptions.MachineIndex, Mode=TwoWay}" />
-                            <TextBlock Grid.Column="2" Text="_Subsystem" Classes="fieldLabel" />
+                            <TextBlock Grid.Column="2" Text="{DynamicResource Loc_Recreated_3385}" Classes="fieldLabel" />
                             <ComboBox Grid.Column="3" x:Name="SubsystemCombo" HorizontalAlignment="Stretch"
                                       ItemsSource="{Binding PEHeadersOptions.SubsystemItems}" SelectedIndex="{Binding PEHeadersOptions.SubsystemIndex, Mode=TwoWay}" />
                         </Grid>
 
-                        <GroupBox Header="Characteristics">
+                        <GroupBox Header="{DynamicResource Loc_Recreated_3173}">
                             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="0">
-                                <CheckBox Grid.Row="0" Grid.Column="0" IsThreeState="True" Content="Relocs Stripped" IsChecked="{Binding PEHeadersOptions.RelocsStripped, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="0" Grid.Column="1" IsThreeState="True" Content="_Executable Image" IsChecked="{Binding PEHeadersOptions.ExecutableImage, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="1" Grid.Column="0" IsThreeState="True" Content="Line Nums Stripped" IsChecked="{Binding PEHeadersOptions.LineNumsStripped, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="1" Grid.Column="1" IsThreeState="True" Content="Local Syms Stripped" IsChecked="{Binding PEHeadersOptions.LocalSymsStripped, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="2" Grid.Column="0" IsThreeState="True" Content="Aggressive WS Trim" IsChecked="{Binding PEHeadersOptions.AggressiveWsTrim, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="2" Grid.Column="1" IsThreeState="True" Content="_Large Address Aware" IsChecked="{Binding PEHeadersOptions.LargeAddressAware, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="3" Grid.Column="0" IsThreeState="True" Content="Reserved 0040h" IsChecked="{Binding PEHeadersOptions.CharacteristicsReserved1, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="3" Grid.Column="1" IsThreeState="True" Content="Bytes Reversed Lo" IsChecked="{Binding PEHeadersOptions.BytesReversedLo, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="4" Grid.Column="0" IsThreeState="True" Content="_32-Bit Machine" IsChecked="{Binding PEHeadersOptions.Bit32Machine, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="4" Grid.Column="1" IsThreeState="True" Content="Debug Stripped" IsChecked="{Binding PEHeadersOptions.DebugStripped, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="5" Grid.Column="0" IsThreeState="True" Content="Removable Run From Swap" IsChecked="{Binding PEHeadersOptions.RemovableRunFromSwap, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="5" Grid.Column="1" IsThreeState="True" Content="Net Run From Swap" IsChecked="{Binding PEHeadersOptions.NetRunFromSwap, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="0" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3174}" IsChecked="{Binding PEHeadersOptions.RelocsStripped, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="0" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3386}" IsChecked="{Binding PEHeadersOptions.ExecutableImage, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3176}" IsChecked="{Binding PEHeadersOptions.LineNumsStripped, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="1" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3177}" IsChecked="{Binding PEHeadersOptions.LocalSymsStripped, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3178}" IsChecked="{Binding PEHeadersOptions.AggressiveWsTrim, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3387}" IsChecked="{Binding PEHeadersOptions.LargeAddressAware, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3180}" IsChecked="{Binding PEHeadersOptions.CharacteristicsReserved1, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3181}" IsChecked="{Binding PEHeadersOptions.BytesReversedLo, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3388}" IsChecked="{Binding PEHeadersOptions.Bit32Machine, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3183}" IsChecked="{Binding PEHeadersOptions.DebugStripped, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3184}" IsChecked="{Binding PEHeadersOptions.RemovableRunFromSwap, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3185}" IsChecked="{Binding PEHeadersOptions.NetRunFromSwap, Mode=TwoWay}" />
                                 <CheckBox Grid.Row="6" Grid.Column="0" IsThreeState="True" Content="System" IsChecked="{Binding PEHeadersOptions.System, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="6" Grid.Column="1" IsThreeState="True" Content="_Dll" IsChecked="{Binding PEHeadersOptions.Dll, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="7" Grid.Column="0" IsThreeState="True" Content="Up System Only" IsChecked="{Binding PEHeadersOptions.UpSystemOnly, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="7" Grid.Column="1" IsThreeState="True" Content="Bytes Reversed Hi" IsChecked="{Binding PEHeadersOptions.BytesReversedHi, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="6" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3389}" IsChecked="{Binding PEHeadersOptions.Dll, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="7" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3187}" IsChecked="{Binding PEHeadersOptions.UpSystemOnly, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="7" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3188}" IsChecked="{Binding PEHeadersOptions.BytesReversedHi, Mode=TwoWay}" />
                             </Grid>
                         </GroupBox>
 
@@ -303,22 +303,22 @@
                                 <CheckBox Grid.Row="1" Grid.Column="0" IsThreeState="True" Content="Reserved3" IsChecked="{Binding PEHeadersOptions.DllCharacteristicsReserved3, Mode=TwoWay}" />
                                 <CheckBox Grid.Row="1" Grid.Column="1" IsThreeState="True" Content="Reserved4" IsChecked="{Binding PEHeadersOptions.DllCharacteristicsReserved4, Mode=TwoWay}" />
                                 <CheckBox Grid.Row="2" Grid.Column="0" IsThreeState="True" Content="Reserved5" IsChecked="{Binding PEHeadersOptions.DllCharacteristicsReserved5, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="2" Grid.Column="1" IsThreeState="True" Content="High Entropy VA" IsChecked="{Binding PEHeadersOptions.HighEntropyVA, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="3" Grid.Column="0" IsThreeState="True" Content="Dynamic Base" IsChecked="{Binding PEHeadersOptions.DynamicBase, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="3" Grid.Column="1" IsThreeState="True" Content="Force Integrity" IsChecked="{Binding PEHeadersOptions.ForceIntegrity, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="4" Grid.Column="0" IsThreeState="True" Content="NX Compat" IsChecked="{Binding PEHeadersOptions.NxCompat, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="4" Grid.Column="1" IsThreeState="True" Content="No Isolation" IsChecked="{Binding PEHeadersOptions.NoIsolation, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="5" Grid.Column="0" IsThreeState="True" Content="No SEH" IsChecked="{Binding PEHeadersOptions.NoSeh, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="5" Grid.Column="1" IsThreeState="True" Content="No Bind" IsChecked="{Binding PEHeadersOptions.NoBind, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="2" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3189}" IsChecked="{Binding PEHeadersOptions.HighEntropyVA, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3190}" IsChecked="{Binding PEHeadersOptions.DynamicBase, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="3" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3191}" IsChecked="{Binding PEHeadersOptions.ForceIntegrity, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3192}" IsChecked="{Binding PEHeadersOptions.NxCompat, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="4" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3193}" IsChecked="{Binding PEHeadersOptions.NoIsolation, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3194}" IsChecked="{Binding PEHeadersOptions.NoSeh, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="5" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3195}" IsChecked="{Binding PEHeadersOptions.NoBind, Mode=TwoWay}" />
                                 <CheckBox Grid.Row="6" Grid.Column="0" IsThreeState="True" Content="AppContainer" IsChecked="{Binding PEHeadersOptions.AppContainer, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="6" Grid.Column="1" IsThreeState="True" Content="WDM Driver" IsChecked="{Binding PEHeadersOptions.WdmDriver, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="7" Grid.Column="0" IsThreeState="True" Content="Guard CF" IsChecked="{Binding PEHeadersOptions.GuardCf, Mode=TwoWay}" />
-                                <CheckBox Grid.Row="7" Grid.Column="1" IsThreeState="True" Content="Terminal Server Aware" IsChecked="{Binding PEHeadersOptions.TerminalServerAware, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="6" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3196}" IsChecked="{Binding PEHeadersOptions.WdmDriver, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="7" Grid.Column="0" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3197}" IsChecked="{Binding PEHeadersOptions.GuardCf, Mode=TwoWay}" />
+                                <CheckBox Grid.Row="7" Grid.Column="1" IsThreeState="True" Content="{DynamicResource Loc_Recreated_3198}" IsChecked="{Binding PEHeadersOptions.TerminalServerAware, Mode=TwoWay}" />
                             </Grid>
                         </GroupBox>
 
                         <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="4">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="_TimeDateStamp" Classes="fieldLabel" />
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3390}" Classes="fieldLabel" />
                             <TextBox Grid.Row="0" Grid.Column="1" x:Name="TimeDateStampBox" Text="{Binding PEHeadersOptions.TimeDateStamp.StringValue, Mode=TwoWay}"
                                      Classes.invalid="{Binding PEHeadersOptions.TimeDateStamp.HasError}" />
                             <TextBlock Grid.Row="0" Grid.Column="2" Text="PointerToSymbolTable" Classes="fieldLabel" />
@@ -388,7 +388,7 @@
                             <TextBox Grid.Row="9" Grid.Column="3" Text="{Binding PEHeadersOptions.LoaderFlags.StringValue, Mode=TwoWay}"
                                      Classes.invalid="{Binding PEHeadersOptions.LoaderFlags.HasError}" />
 
-                            <TextBlock Grid.Row="10" Grid.Column="0" Text="_NumberOfRvaAndSizes" Classes="fieldLabel" />
+                            <TextBlock Grid.Row="10" Grid.Column="0" Text="{DynamicResource Loc_Recreated_3391}" Classes="fieldLabel" />
                             <TextBox Grid.Row="10" Grid.Column="1" x:Name="NumberOfRvaAndSizesBox" Text="{Binding PEHeadersOptions.NumberOfRvaAndSizes.StringValue, Mode=TwoWay}"
                                      Classes.invalid="{Binding PEHeadersOptions.NumberOfRvaAndSizes.HasError}" />
                         </Grid>
@@ -403,9 +403,9 @@
                 <TextBlock Grid.Column="0" x:Name="ErrorText" Text="{Binding DisplayError}"
                            Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap"
                            VerticalAlignment="Center" IsVisible="{Binding HasDisplayError}" />
-                <Button Grid.Column="1" x:Name="ResetButton" Classes="secondary" Content="Reset" MinWidth="82" Click="Reset_Click" />
-                <Button Grid.Column="2" x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="82" IsCancel="True" Click="Cancel_Click" />
-                <Button Grid.Column="3" x:Name="OkButton" Classes="accent" Content="OK" MinWidth="82" IsDefault="True"
+                <Button Grid.Column="1" x:Name="ResetButton" Classes="secondary" Content="{DynamicResource Loc_BgImgSettings_Reset}" MinWidth="82" Click="Reset_Click" />
+                <Button Grid.Column="2" x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" MinWidth="82" IsCancel="True" Click="Cancel_Click" />
+                <Button Grid.Column="3" x:Name="OkButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0849}" MinWidth="82" IsDefault="True"
                         IsEnabled="{Binding CanSave}" Click="Ok_Click" />
             </Grid>
         </Border>
