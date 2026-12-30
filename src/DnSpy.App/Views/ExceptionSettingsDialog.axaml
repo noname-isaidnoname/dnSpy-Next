@@ -4,14 +4,14 @@
 		x:Class="DnSpy.App.Views.ExceptionSettingsDialog"
 		Width="900" Height="620" MinWidth="720" MinHeight="460"
 		WindowStartupLocation="CenterOwner"
-		Title="Exception Settings"
+		Title="{DynamicResource Loc_Recreated_4302}"
 		Background="{DynamicResource WindowBackgroundBrush}"
 		ShowInTaskbar="False">
 	<Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
 		<Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-				<TextBlock Text="Exception Settings" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+				<TextBlock Text="{DynamicResource Loc_Recreated_4302}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
 				<TextBlock Grid.Column="1" x:Name="CountTextBlock" Text="{Binding CountText}" FontSize="11.5"
 						   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 			</Grid>
@@ -19,26 +19,26 @@
 
 		<StackPanel Grid.Row="1" Margin="14,10,14,6" Spacing="7">
 			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Search" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_SearchWindow_Title}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
 						   VerticalAlignment="Center" ToolTip.Tip="{Binding SearchToolTip}" />
 				<TextBox Grid.Column="1" x:Name="FilterBox" Text="{Binding FilterText, Mode=TwoWay}"
 						 ToolTip.Tip="{Binding SearchToolTip}"
-						 PlaceholderText="Search: plain text, or -n Name / -cat Category / -c Conditions" />
-				<CheckBox Grid.Column="2" x:Name="ShowOnlyEnabledCheck" Content="Show only enabled"
+						 PlaceholderText="{DynamicResource Loc_Recreated_4303}" />
+				<CheckBox Grid.Column="2" x:Name="ShowOnlyEnabledCheck" Content="{DynamicResource Loc_Recreated_4304}"
 						  IsChecked="{Binding ShowOnlyEnabled, Mode=TwoWay}" VerticalAlignment="Center"
-						  ToolTip.Tip="Show only enabled exceptions" />
-				<Button Grid.Column="3" x:Name="ResetSearchButton" Classes="secondary" Content="Reset Search"
+						  ToolTip.Tip="{DynamicResource Loc_Recreated_4305}" />
+				<Button Grid.Column="3" x:Name="ResetSearchButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4306}"
 						Command="{Binding ResetSearchCommand}" Padding="10,4" MinHeight="28"
-						ToolTip.Tip="Reset all search criteria so that all exceptions are shown" />
-				<Button Grid.Column="4" x:Name="SearchHelpButton" Classes="secondary" Content="?"
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4307}" />
+				<Button Grid.Column="4" x:Name="SearchHelpButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0618}"
 						Click="SearchHelp_Click" Padding="9,4" MinHeight="28" MinWidth="30"
-						ToolTip.Tip="Search syntax help" />
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4308}" />
 			</Grid>
 			<Grid ColumnDefinitions="Auto,180,Auto,*,Auto" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Category" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_0281}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<ComboBox Grid.Column="1" x:Name="CategoryCombo" HorizontalAlignment="Stretch"
 						  ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" />
-				<TextBlock Grid.Column="2" Text="Add category" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="2" Text="{DynamicResource Loc_Recreated_4309}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<ComboBox Grid.Column="3" x:Name="AddCategoryCombo" HorizontalAlignment="Stretch"
 						  ItemsSource="{Binding AddCategories}" SelectedItem="{Binding SelectedAddCategory, Mode=TwoWay}" />
 				<TextBlock Grid.Column="4" Text="{Binding MatchText}" FontSize="11"
@@ -47,36 +47,36 @@
 			<Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
 				<TextBox Grid.Column="0" x:Name="AddNameBox" Text="{Binding AddNameText, Mode=TwoWay}"
 						 PlaceholderText="{Binding AddNamePlaceholder}" KeyDown="AddNameBox_KeyDown"
-						 ToolTip.Tip="Enter an exception type name, or a decimal / 0x code for COM/HRESULT exceptions" />
-				<Button Grid.Column="1" x:Name="AddExceptionButton" Classes="accent" Content="Add"
+						 ToolTip.Tip="{DynamicResource Loc_Recreated_4310}" />
+				<Button Grid.Column="1" x:Name="AddExceptionButton" Classes="accent" Content="{DynamicResource Loc_Recreated_4311}"
 						Command="{Binding AddExceptionCommand}" Padding="12,4" MinHeight="28"
-						ToolTip.Tip="Add an exception to the list" />
-				<Button Grid.Column="2" x:Name="RemoveExceptionButton" Classes="secondary" Content="Remove"
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4312}" />
+				<Button Grid.Column="2" x:Name="RemoveExceptionButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4107}"
 						Command="{Binding RemoveSelectedCommand}" Padding="10,4" MinHeight="28"
-						ToolTip.Tip="Remove the selected exception from the list" />
-				<Button Grid.Column="3" x:Name="EditConditionsButton" Classes="secondary" Content="Edit Conditions…"
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4313}" />
+				<Button Grid.Column="3" x:Name="EditConditionsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4314}"
 						Command="{Binding EditConditionsCommand}" Padding="10,4" MinHeight="28"
-						ToolTip.Tip="Edit exception conditions" />
-				<Button Grid.Column="4" x:Name="EnableVisibleButton" Classes="secondary" Content="Enable Visible"
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4315}" />
+				<Button Grid.Column="4" x:Name="EnableVisibleButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4316}"
 						Click="EnableVisible_Click" Padding="10,4" MinHeight="28"
-						ToolTip.Tip="Enable all exceptions matching the current search criteria" />
-				<Button Grid.Column="5" x:Name="DisableVisibleButton" Classes="secondary" Content="Disable Visible"
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4317}" />
+				<Button Grid.Column="5" x:Name="DisableVisibleButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4318}"
 						Click="DisableVisible_Click" Padding="10,4" MinHeight="28"
-						ToolTip.Tip="Disable all exceptions matching the current search criteria" />
-				<Button Grid.Column="6" x:Name="ToggleMatchingButton" Classes="secondary" Content="Toggle Matching"
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4319}" />
+				<Button Grid.Column="6" x:Name="ToggleMatchingButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4082}"
 						Command="{Binding ToggleMatchingCommand}" Padding="10,4" MinHeight="28"
-						ToolTip.Tip="Enable or disable all exceptions matching the current search criteria" />
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4320}" />
 			</Grid>
 			<TextBlock x:Name="AddErrorText" Text="{Binding AddErrorText}" IsVisible="{Binding HasAddError}"
 					   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />
 			<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-				<CheckBox Grid.Column="0" x:Name="BreakOnAllCheck" Content="Break on all exceptions (including handled)"
+				<CheckBox Grid.Column="0" x:Name="BreakOnAllCheck" Content="{DynamicResource Loc_Recreated_4321}"
 						  IsChecked="{Binding BreakOnAllExceptions, Mode=TwoWay}" />
-				<TextBlock Grid.Column="1" Text="Search supports -n Name, -cat Category, -c Conditions and -option! negation."
+				<TextBlock Grid.Column="1" Text="{DynamicResource Loc_Recreated_4322}"
 						   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
 				<Button Grid.Column="2" x:Name="RestoreDefaultsButton" Classes="secondary"
-						Content="Restore Defaults" Command="{Binding RestoreDefaultsCommand}" Padding="10,4" MinHeight="28"
-						ToolTip.Tip="Restore the list to the default settings" />
+						Content="{DynamicResource Loc_Recreated_4323}" Command="{Binding RestoreDefaultsCommand}" Padding="10,4" MinHeight="28"
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4324}" />
 			</Grid>
 			<Border Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
 					BorderThickness="1" CornerRadius="2" Padding="9,6">
@@ -88,10 +88,10 @@
 		<Border Grid.Row="2" Background="{DynamicResource PanelAltBackgroundBrush}"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,1" Padding="12,6">
 			<Grid ColumnDefinitions="110,*,210,230" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Break When Thrown" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="1" Text="Exception Type" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="2" Text="Category" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="3" Text="Conditions" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4325}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="1" Text="{DynamicResource Loc_Recreated_4326}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="2" Text="{DynamicResource Loc_Recreated_0281}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="3" Text="{DynamicResource Loc_Recreated_4327}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
 			</Grid>
 		</Border>
 
@@ -104,7 +104,7 @@
 					<DataTemplate x:DataType="vm:ExceptionSettingItemViewModel">
 						<Grid ColumnDefinitions="110,*,210,230" ColumnSpacing="8" Margin="0,1">
 							<CheckBox Grid.Column="0" IsChecked="{Binding BreakWhenThrown, Mode=TwoWay}"
-									  ToolTip.Tip="Break when this exception is thrown (even if caught)" />
+									  ToolTip.Tip="{DynamicResource Loc_Recreated_4328}" />
 							<TextBlock Grid.Column="1" Text="{Binding Name}" FontFamily="DejaVu Sans Mono, monospace"
 									   FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
 									   ToolTip.Tip="{Binding Name}" />
@@ -119,17 +119,17 @@
 				</ListBox.ItemTemplate>
 			</ListBox>
 			<StackPanel IsVisible="{Binding NothingMatched}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
-				<TextBlock Text="No exception types match your search filter." Foreground="{DynamicResource TextMutedBrush}" />
-				<Button Classes="secondary" Content="Reset Search" Command="{Binding ResetSearchCommand}" HorizontalAlignment="Center" />
+				<TextBlock Text="{DynamicResource Loc_Recreated_4329}" Foreground="{DynamicResource TextMutedBrush}" />
+				<Button Classes="secondary" Content="{DynamicResource Loc_Recreated_4306}" Command="{Binding ResetSearchCommand}" HorizontalAlignment="Center" />
 			</StackPanel>
 		</Grid>
 
 		<Border Grid.Row="4" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
 			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Changes apply immediately to the active debug session and are reused for the next launch. Double-click an exception to edit conditions."
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4330}"
 						   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-				<Button Grid.Column="1" x:Name="CloseButton" Classes="accent" Content="Close" IsCancel="True"
+				<Button Grid.Column="1" x:Name="CloseButton" Classes="accent" Content="{DynamicResource Loc_CloseTabButtonToolTip}" IsCancel="True"
 						IsDefault="True" Click="Close_Click" MinWidth="90" />
 			</Grid>
 		</Border>

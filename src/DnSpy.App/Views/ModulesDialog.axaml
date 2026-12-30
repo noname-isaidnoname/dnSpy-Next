@@ -4,14 +4,14 @@
 		x:Class="DnSpy.App.Views.ModulesDialog"
 		Width="920" Height="480" MinWidth="680" MinHeight="360"
 		WindowStartupLocation="CenterOwner"
-		Title="Modules"
+		Title="{DynamicResource Loc_Recreated_4234}"
 		Background="{DynamicResource WindowBackgroundBrush}"
 		ShowInTaskbar="False">
 	<Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
 		<Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-				<TextBlock Text="Modules" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+				<TextBlock Text="{DynamicResource Loc_Recreated_4234}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
 				<TextBlock Grid.Column="1" x:Name="CountTextBlock" Text="{Binding CountText}" FontSize="11.5"
 						   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 			</Grid>
@@ -19,25 +19,25 @@
 
 		<StackPanel Grid.Row="1" Margin="14,10,14,6" Spacing="6">
 			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Search" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_SearchWindow_Title}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
 						   VerticalAlignment="Center" ToolTip.Tip="{Binding SearchToolTip}" />
 				<TextBox Grid.Column="1" x:Name="FilterBox" Text="{Binding FilterText, Mode=TwoWay}"
 						 ToolTip.Tip="{Binding SearchToolTip}"
-						 PlaceholderText="Search: plain text, or -n Name / -p Path / -s Symbol Status / -v Version" />
-				<Button Grid.Column="2" x:Name="SearchHelpButton" Classes="secondary" Content="?"
+						 PlaceholderText="{DynamicResource Loc_Recreated_4331}" />
+				<Button Grid.Column="2" x:Name="SearchHelpButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0618}"
 						Click="SearchHelp_Click" Padding="9,4" MinHeight="28" MinWidth="30"
 						ToolTip.Tip="{Binding SearchHelpToolTip}" />
-				<Button Grid.Column="3" x:Name="RefreshButton" Classes="secondary" Content="Refresh"
+				<Button Grid.Column="3" x:Name="RefreshButton" Classes="secondary" Content="{DynamicResource Loc_Refresh}"
 						Command="{Binding RefreshCommand}" Padding="12,4" MinHeight="28" />
-				<Button Grid.Column="4" x:Name="ShowInMemoryButton" Classes="secondary" Content="Show in Memory"
+				<Button Grid.Column="4" x:Name="ShowInMemoryButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4172}"
 						Click="ShowInMemory_Click" IsEnabled="{Binding CanShowInMemory}" Padding="10,4" MinHeight="28"
 						ToolTip.Tip="{Binding ShowInMemoryNote}" />
 			</Grid>
 			<Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Sort" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4075}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<ComboBox Grid.Column="1" x:Name="SortColumnCombo" Width="140" ItemsSource="{Binding SortColumns}"
 						  SelectedIndex="{Binding SortColumn, Mode=TwoWay}" />
-				<CheckBox Grid.Column="2" x:Name="SortAscendingCheck" Content="Ascending"
+				<CheckBox Grid.Column="2" x:Name="SortAscendingCheck" Content="{DynamicResource Loc_Recreated_4332}"
 						  IsChecked="{Binding SortAscending, Mode=TwoWay}" VerticalAlignment="Center" />
 				<TextBlock Grid.Column="3" Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
 						   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -52,15 +52,15 @@
 		<Border Grid.Row="2" Background="{DynamicResource PanelAltBackgroundBrush}"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,1" Padding="12,6">
 			<Grid ColumnDefinitions="1.1*,2.0*,120,56,56,86,105,75,85" ColumnSpacing="6">
-				<TextBlock Grid.Column="0" Text="Module" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="1" Text="Path" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="2" Text="Symbol Status" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="3" Text="Optimized" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="4" Text="User Code" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="5" Text="Version" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="6" Text="Address" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="7" Text="Size" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="8" Text="Load Order" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_TabsDlg_Module_Column}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="1" Text="{DynamicResource Loc_TabsDlg_Path_Column}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="2" Text="{DynamicResource Loc_Recreated_4333}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="3" Text="{DynamicResource Loc_Recreated_4334}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="4" Text="{DynamicResource Loc_Recreated_4335}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="5" Text="{DynamicResource Loc_OpenGAC_Version_Column}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="6" Text="{DynamicResource Loc_Recreated_4229}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="7" Text="{DynamicResource Loc_Recreated_4336}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="8" Text="{DynamicResource Loc_Recreated_4337}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
 			</Grid>
 		</Border>
 
@@ -71,22 +71,22 @@
 					 ContextRequested="ModulesList_ContextRequested">
 				<ListBox.ContextMenu>
 					<ContextMenu>
-						<MenuItem Header="Copy" Click="CopyModule_Click" />
-						<MenuItem Header="Copy All" Click="CopyAllModules_Click" />
-						<MenuItem Header="Copy Filename" Click="CopyFilename_Click" />
-						<MenuItem Header="Select All" Click="SelectAllModules_Click" />
+						<MenuItem Tag="Recreated_0870" Click="CopyModule_Click" />
+						<MenuItem Tag="Recreated_4132" Click="CopyAllModules_Click" />
+						<MenuItem Tag="Recreated_4338" Click="CopyFilename_Click" />
+						<MenuItem Tag="Recreated_0871" Click="SelectAllModules_Click" />
 						<Separator />
-						<MenuItem Header="Open Containing Folder" Click="OpenFolder_Click" />
-						<MenuItem Header="Go to Module" Click="GoToModule_Click" />
-						<MenuItem Header="Load Module" Click="LoadModule_Click" />
-						<MenuItem Header="Open Module from Memory" Click="OpenModuleFromMemory_Click" ToolTip.Tip="{Binding SelectedItem.LoadMemoryNote}" />
-						<MenuItem Header="Load All" Click="LoadAllModules_Click" />
-						<MenuItem Header="Save Module…" Click="SaveModule_Click" />
-						<MenuItem Header="Show in Memory" IsEnabled="{Binding CanShowInMemory}" ToolTip.Tip="{Binding ShowInMemoryNote}">
-							<MenuItem Header="Memory 1" Tag="0" Click="ShowInMemoryMenu_Click" />
-							<MenuItem Header="Memory 2" Tag="1" Click="ShowInMemoryMenu_Click" />
-							<MenuItem Header="Memory 3" Tag="2" Click="ShowInMemoryMenu_Click" />
-							<MenuItem Header="Memory 4" Tag="3" Click="ShowInMemoryMenu_Click" />
+						<MenuItem Tag="Recreated_4339" Click="OpenFolder_Click" />
+						<MenuItem Tag="Recreated_4340" Click="GoToModule_Click" />
+						<MenuItem Tag="Recreated_4341" Click="LoadModule_Click" />
+						<MenuItem Tag="Recreated_4342" Click="OpenModuleFromMemory_Click" ToolTip.Tip="{Binding SelectedItem.LoadMemoryNote}" />
+						<MenuItem Tag="Recreated_4343" Click="LoadAllModules_Click" />
+						<MenuItem Tag="Recreated_4344" Click="SaveModule_Click" />
+						<MenuItem Tag="Recreated_4172" IsEnabled="{Binding CanShowInMemory}" ToolTip.Tip="{Binding ShowInMemoryNote}">
+							<MenuItem Tag="Recreated_4345" CommandParameter="0" Click="ShowInMemoryMenu_Click" />
+							<MenuItem Tag="Recreated_4346" CommandParameter="1" Click="ShowInMemoryMenu_Click" />
+							<MenuItem Tag="Recreated_4347" CommandParameter="2" Click="ShowInMemoryMenu_Click" />
+							<MenuItem Tag="Recreated_4348" CommandParameter="3" Click="ShowInMemoryMenu_Click" />
 						</MenuItem>
 					</ContextMenu>
 				</ListBox.ContextMenu>
@@ -116,7 +116,7 @@
 					</DataTemplate>
 				</ListBox.ItemTemplate>
 			</ListBox>
-			<TextBlock IsVisible="{Binding IsEmpty}" Text="No modules loaded yet."
+			<TextBlock IsVisible="{Binding IsEmpty}" Text="{DynamicResource Loc_Recreated_4349}"
 					   Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
 					   HorizontalAlignment="Center" VerticalAlignment="Center" />
 		</Grid>
@@ -125,16 +125,16 @@
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" Padding="10,6" MaxHeight="200">
 			<Grid RowDefinitions="Auto,*">
 				<Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,4">
-					<TextBlock Grid.Column="0" Text="Module breakpoints (wildcards: NamePattern / PathPattern; persisted in AppSettings)"
+					<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4350}"
 							   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
-					<Button Grid.Column="1" x:Name="AddModuleBreakpointButton" Classes="secondary" Content="Add"
+					<Button Grid.Column="1" x:Name="AddModuleBreakpointButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4311}"
 							Command="{Binding AddModuleBreakpointCommand}" Padding="8,2" MinHeight="24" />
-					<Button Grid.Column="2" x:Name="RemoveModuleBreakpointButton" Classes="secondary" Content="Remove"
+					<Button Grid.Column="2" x:Name="RemoveModuleBreakpointButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4107}"
 							Command="{Binding RemoveModuleBreakpointCommand}" CommandParameter="{Binding SelectedModuleBreakpoint}"
 							Padding="8,2" MinHeight="24" />
-					<Button Grid.Column="3" x:Name="ImportModuleBreakpointsButton" Classes="secondary" Content="Import XML…"
+					<Button Grid.Column="3" x:Name="ImportModuleBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4351}"
 							Click="ImportModuleBreakpoints_Click" Padding="8,2" MinHeight="24" />
-					<Button Grid.Column="4" x:Name="ExportModuleBreakpointsButton" Classes="secondary" Content="Export XML…"
+					<Button Grid.Column="4" x:Name="ExportModuleBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4352}"
 							Click="ExportModuleBreakpoints_Click" Padding="8,2" MinHeight="24" />
 				</Grid>
 				<ListBox Grid.Row="1" x:Name="ModuleBreakpointsList" Background="{DynamicResource CodeBackgroundBrush}"
@@ -145,42 +145,42 @@
 							<Border BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="2,3">
 								<StackPanel Spacing="3">
 									<Grid ColumnDefinitions="Auto,*,*,Auto,Auto,1.2*" ColumnSpacing="6">
-										<CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" VerticalAlignment="Center" ToolTip.Tip="Enabled" />
-										<TextBox Grid.Column="1" Text="{Binding NamePattern, Mode=TwoWay}" PlaceholderText="Module wildcard (*.dll)" />
-										<TextBox Grid.Column="2" Text="{Binding PathPattern, Mode=TwoWay}" PlaceholderText="Path wildcard (optional)" />
-										<TextBlock Grid.Column="3" Text="Order" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-										<TextBox Grid.Column="4" Text="{Binding Order, Mode=TwoWay}" Width="46" ToolTip.Tip="Sort order" />
+										<CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}" VerticalAlignment="Center" ToolTip.Tip="{DynamicResource Loc_Recreated_4353}" />
+										<TextBox Grid.Column="1" Text="{Binding NamePattern, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_4354}" />
+										<TextBox Grid.Column="2" Text="{Binding PathPattern, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_4355}" />
+										<TextBlock Grid.Column="3" Text="{DynamicResource Loc_Recreated_4356}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+										<TextBox Grid.Column="4" Text="{Binding Order, Mode=TwoWay}" Width="46" ToolTip.Tip="{DynamicResource Loc_Recreated_4357}" />
 										<StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4">
 											<ComboBox ItemsSource="{Binding KindsList}"
 													  SelectedIndex="{Binding KindIndex, Mode=TwoWay}" MinWidth="150" />
 											<TextBox Text="{Binding FunctionName, Mode=TwoWay}" IsEnabled="{Binding IsFunctionKind}"
-													 PlaceholderText="Type::.cctor" MinWidth="110" />
+													 PlaceholderText="{DynamicResource Loc_Recreated_4358}" MinWidth="110" />
 										</StackPanel>
 									</Grid>
 									<Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
 										<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="3">
-											<TextBlock Text="Dynamic" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+											<TextBlock Text="{DynamicResource Loc_Recreated_4359}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
 											<ComboBox ItemsSource="{Binding TriStateList}" SelectedIndex="{Binding IsDynamicIndex, Mode=TwoWay}" Width="66" MinHeight="22" FontSize="10.5" />
 										</StackPanel>
 										<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3">
-											<TextBlock Text="In memory" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+											<TextBlock Text="{DynamicResource Loc_Recreated_4360}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
 											<ComboBox ItemsSource="{Binding TriStateList}" SelectedIndex="{Binding IsInMemoryIndex, Mode=TwoWay}" Width="66" MinHeight="22" FontSize="10.5" />
 										</StackPanel>
 										<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3">
-											<TextBlock Text="Loaded" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+											<TextBlock Text="{DynamicResource Loc_Recreated_4361}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
 											<ComboBox ItemsSource="{Binding TriStateList}" SelectedIndex="{Binding IsLoadedIndex, Mode=TwoWay}" Width="66" MinHeight="22" FontSize="10.5" />
 										</StackPanel>
 										<StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3">
-											<TextBlock Text="Load order" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+											<TextBlock Text="{DynamicResource Loc_Recreated_4362}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
 											<TextBox Text="{Binding ModuleLoadOrderText, Mode=TwoWay}" Width="48" MinHeight="22" FontSize="10.5" />
 										</StackPanel>
 										<StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="3">
-											<TextBlock Text="AppDomain" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-											<TextBox Text="{Binding AppDomainName, Mode=TwoWay}" Width="130" MinHeight="22" FontSize="10.5" PlaceholderText="wildcard" />
+											<TextBlock Text="{DynamicResource Loc_Recreated_4363}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+											<TextBox Text="{Binding AppDomainName, Mode=TwoWay}" Width="130" MinHeight="22" FontSize="10.5" PlaceholderText="{DynamicResource Loc_Recreated_4364}" />
 										</StackPanel>
 										<StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="3">
-											<TextBlock Text="Process" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-											<TextBox Text="{Binding ProcessName, Mode=TwoWay}" Width="130" MinHeight="22" FontSize="10.5" PlaceholderText="wildcard" />
+											<TextBlock Text="{DynamicResource Loc_Recreated_4129}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+											<TextBox Text="{Binding ProcessName, Mode=TwoWay}" Width="130" MinHeight="22" FontSize="10.5" PlaceholderText="{DynamicResource Loc_Recreated_4364}" />
 										</StackPanel>
 									</Grid>
 								</StackPanel>
@@ -194,7 +194,7 @@
 		<Border Grid.Row="5" Padding="16,10" Background="{DynamicResource PanelBackgroundBrush}"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0">
 			<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-				<Button x:Name="CloseButton" Classes="accent" Content="Close" IsCancel="True" IsDefault="True"
+				<Button x:Name="CloseButton" Classes="accent" Content="{DynamicResource Loc_CloseTabButtonToolTip}" IsCancel="True" IsDefault="True"
 						Click="Close_Click" MinWidth="90" />
 			</StackPanel>
 		</Border>

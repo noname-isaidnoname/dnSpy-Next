@@ -4,14 +4,14 @@
 		x:Class="DnSpy.App.Views.AttachToProcessDialog"
 		Width="1000" Height="500" MinWidth="720" MinHeight="380"
 		WindowStartupLocation="CenterOwner"
-		Title="Attach to Process"
+		Title="{DynamicResource Loc_Recreated_4365}"
 		Background="{DynamicResource WindowBackgroundBrush}"
 		ShowInTaskbar="False">
 	<Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
 		<Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-				<TextBlock Text="Attach to Process" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+				<TextBlock Text="{DynamicResource Loc_Recreated_4365}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
 				<TextBlock Grid.Column="1" x:Name="CountTextBlock" Text="{Binding CountText}" FontSize="11.5"
 						   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 			</Grid>
@@ -19,18 +19,18 @@
 
 		<StackPanel Grid.Row="1" Margin="14,10,14,6" Spacing="6">
 			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Search" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_SearchWindow_Title}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
 						   ToolTip.Tip="{Binding SearchToolTip}" />
 				<TextBox Grid.Column="1" x:Name="FilterBox" Text="{Binding FilterText, Mode=TwoWay}"
 						 ToolTip.Tip="{Binding SearchToolTip}"
-						 PlaceholderText="Search: plain text, or -p Process / -i ID / -t Title / -T Type / -a Architecture / -f Filename / -c Command Line" />
-				<CheckBox Grid.Column="2" x:Name="OnlyManagedCheck" Content="Managed only"
+						 PlaceholderText="{DynamicResource Loc_Recreated_4366}" />
+				<CheckBox Grid.Column="2" x:Name="OnlyManagedCheck" Content="{DynamicResource Loc_Recreated_4367}"
 						  IsChecked="{Binding OnlyManaged, Mode=TwoWay}"
-						  ToolTip.Tip="Show only managed .NET processes detected through /proc/PID/maps and exe" VerticalAlignment="Center" />
-				<Button Grid.Column="3" x:Name="SearchHelpButton" Classes="secondary" Content="?"
+						  ToolTip.Tip="{DynamicResource Loc_Recreated_4368}" VerticalAlignment="Center" />
+				<Button Grid.Column="3" x:Name="SearchHelpButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0618}"
 						Command="{Binding SearchHelpCommand}" Padding="9,4" MinHeight="28" MinWidth="30"
-						ToolTip.Tip="Search syntax help" />
-				<Button Grid.Column="4" x:Name="RefreshButton" Classes="secondary" Content="Refresh"
+						ToolTip.Tip="{DynamicResource Loc_Recreated_4308}" />
+				<Button Grid.Column="4" x:Name="RefreshButton" Classes="secondary" Content="{DynamicResource Loc_Refresh}"
 						Command="{Binding RefreshCommand}" Padding="12,4" MinHeight="28" />
 			</Grid>
 			<TextBlock x:Name="HelpTextBlock" Text="{Binding HelpText}" FontSize="11"
@@ -42,13 +42,13 @@
 		<Border Grid.Row="2" Background="{DynamicResource PanelAltBackgroundBrush}"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,1" Padding="12,6">
 			<Grid ColumnDefinitions="1.5*,58,1.3*,105,82,1.5*,2*" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Process" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="1" Text="ID" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="2" Text="Title" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="3" Text="Type" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="4" Text="Architecture" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="5" Text="Filename" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-				<TextBlock Grid.Column="6" Text="Command Line" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4129}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="1" Text="{DynamicResource Loc_Recreated_4126}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="2" Text="{DynamicResource Loc_Recreated_4369}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="3" Text="{DynamicResource Loc_SearchWindow_Type}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="4" Text="{DynamicResource Loc_Recreated_4370}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="5" Text="{DynamicResource Loc_Recreated_4371}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+				<TextBlock Grid.Column="6" Text="{DynamicResource Loc_Recreated_4372}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
 			</Grid>
 		</Border>
 
@@ -84,7 +84,7 @@
 					</DataTemplate>
 				</ListBox.ItemTemplate>
 			</ListBox>
-			<TextBlock IsVisible="{Binding IsEmpty}" Text="No running processes match the filter."
+			<TextBlock IsVisible="{Binding IsEmpty}" Text="{DynamicResource Loc_Recreated_4373}"
 					   Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
 					   HorizontalAlignment="Center" VerticalAlignment="Center" />
 		</Grid>
@@ -97,12 +97,12 @@
 				<TextBlock Grid.Column="1" Text="{Binding SelectedCountText}"
 						   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
 						   TextTrimming="CharacterEllipsis" />
-				<Button Grid.Column="2" x:Name="InfoLinkButton" Classes="secondary" Content="ℹ"
+				<Button Grid.Column="2" x:Name="InfoLinkButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4374}"
 						Command="{Binding InfoLinkCommand}" ToolTip.Tip="{Binding InfoLinkToolTip}"
 						Padding="9,4" MinHeight="28" MinWidth="30" />
-				<Button Grid.Column="3" x:Name="CancelButton" Classes="secondary" Content="Cancel" IsCancel="True"
+				<Button Grid.Column="3" x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" IsCancel="True"
 						Click="Cancel_Click" MinWidth="84" />
-				<Button Grid.Column="4" x:Name="AttachButton" Classes="accent" Content="Attach" IsDefault="True"
+				<Button Grid.Column="4" x:Name="AttachButton" Classes="accent" Content="{DynamicResource Loc_Recreated_4055}" IsDefault="True"
 						IsEnabled="{Binding CanAttach}" Click="Attach_Click" MinWidth="90" />
 			</Grid>
 		</Border>

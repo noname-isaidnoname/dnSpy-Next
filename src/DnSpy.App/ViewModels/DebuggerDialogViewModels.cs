@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Input;
+using DnSpy.App.Services;
 using DnSpy.Extensions;
 
 namespace DnSpy.App.ViewModels;
@@ -27,8 +28,8 @@ internal static class DebuggerColumnSearch
 		if (columns.Count > 0)
 		{
 			sb.AppendLine();
-			sb.AppendLine("Use -option! <text> to match everything that does NOT contain the text (for example -" + columns[0].Short + "! <text>).");
-			sb.AppendLine("Prefix tokens like p:<text> are accepted as aliases for -p <text>.");
+			sb.AppendLine(string.Format(CultureInfo.CurrentCulture, Localization.T("Use -option! <text> to match everything that does NOT contain the text (for example -{0}! <text>)."), columns[0].Short));
+			sb.AppendLine(Localization.T("Prefix tokens like p:<text> are accepted as aliases for -p <text>."));
 		}
 		return sb.ToString();
 	}
@@ -294,7 +295,7 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 		get => _labelsText;
 		set => SetProperty(ref _labelsText, value ?? "");
 	}
-	public string SourceFileLabel => "Break at function";
+	public string SourceFileLabel => Localization.T("Break at function");
 	public int FixedLine { get; }
 
 	public string FilePath
@@ -322,11 +323,11 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 		get
 		{
 			if (_isFunctionBreakpoint)
-				return string.IsNullOrWhiteSpace(_functionName) ? "(no function)" : _functionName.Trim();
+				return string.IsNullOrWhiteSpace(_functionName) ? Localization.T("(no function)") : _functionName.Trim();
 			string name;
 			try
 			{
-				name = string.IsNullOrWhiteSpace(_filePath) ? "(no file)" : (Path.GetFileName(_filePath) is { Length: > 0 } n ? n : _filePath);
+				name = string.IsNullOrWhiteSpace(_filePath) ? Localization.T("(no file)") : (Path.GetFileName(_filePath) is { Length: > 0 } n ? n : _filePath);
 			}
 			catch
 			{
@@ -344,7 +345,7 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 
 	// ---- Conditional expression ----
 
-	public static IReadOnlyList<string> ConditionKinds { get; } = new[] { "Is true", "When changed" };
+	public static IReadOnlyList<string> ConditionKinds => new[] { Localization.T("Is true"), Localization.T("When changed") };
 
 	public bool ConditionEnabled
 	{
@@ -401,7 +402,7 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 	}
 
 	/// <summary>Baseline hit count labels in baseline combo order: "=", "Is a multiple of", "&gt;=".</summary>
-	public static IReadOnlyList<string> HitCountKinds { get; } = new[] { "=", "Is a multiple of", ">=" };
+	public static IReadOnlyList<string> HitCountKinds => new[] { "=", Localization.T("Is a multiple of"), ">=" };
 
 	private static readonly DapHitCountKind[] HitCountOptionKinds =
 	{
@@ -512,10 +513,10 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 		get
 		{
 			const string nl = "\n";
-			return "Example: $CALLERTOKEN: string: {s}" + nl + nl +
-				"Use {xxx} to evaluate expression xxx" + nl + nl +
-				@"Escape sequences: \\ \$ \{ \} \a \b \f \n \r \t \v" + nl + nl +
-				"The following keywords can be used:" + nl + nl +
+			return Localization.T("Example: $CALLERTOKEN: string: {s}") + nl + nl +
+				Localization.T("Use {xxx} to evaluate expression xxx") + nl + nl +
+				Localization.T("Escape sequences: \\\\ \\$ \\{ \\} \\a \\b \\f \\n \\r \\t \\v") + nl + nl +
+				Localization.T("The following keywords can be used:") + nl + nl +
 				"$ADDRESS $ADDRESS1 $ADDRESS2 $ADDRESS3 $ADDRESS4 $ADDRESS5" + nl +
 				"$ADID" + nl +
 				"$BPADDR" + nl +
@@ -530,7 +531,7 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 				"$PNAME" + nl +
 				"$TID" + nl +
 				"$TNAME" + nl + nl +
-				"{expression} placeholders are evaluated in the current frame. $PID, $PNAME, $TID, $TNAME, $FUNCTION, $CALLER and $CALLSTACK are formatted client-side from the live debug session; $ADDRESS*, $ADID, $BPADDR and $MID have no DAP equivalent and emit empty.";
+				Localization.T("{expression} placeholders are evaluated in the current frame. $PID, $PNAME, $TID, $TNAME, $FUNCTION, $CALLER and $CALLSTACK are formatted client-side from the live debug session; $ADDRESS*, $ADID, $BPADDR and $MID have no DAP equivalent and emit empty.");
 		}
 	}
 
@@ -555,8 +556,8 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 	}
 
 	public string TracepointBehaviorText => _traceContinue
-		? "Writes the message (with {expression} values evaluated in the current frame) to the Output panel and continues execution."
-		: "Writes the message and stops at the breakpoint (Break and print message).";
+		? Localization.T("Writes the message (with {expression} values evaluated in the current frame) to the Output panel and continues execution.")
+		: Localization.T("Writes the message and stops at the breakpoint (Break and print message).");
 
 	public string TraceText
 	{
@@ -596,31 +597,31 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 		{
 			string name = (_functionName ?? "").Trim();
 			if (name.Length == 0)
-				focusError = "Enter a function name (for example Namespace.Type::Method or Namespace.Type.Method).";
+				focusError = Localization.T("Enter a function name (for example Namespace.Type::Method or Namespace.Type.Method).");
 			else if (name.Any(char.IsWhiteSpace))
-				focusError = "Function names cannot contain whitespace.";
+				focusError = Localization.T("Function names cannot contain whitespace.");
 		}
 		else if (_isNew)
 		{
 			if (string.IsNullOrWhiteSpace(_filePath))
-				focusError = "Enter a source file path.";
+				focusError = Localization.T("Enter a source file path.");
 			else if (!int.TryParse((_lineText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int line) || line <= 0)
-				focusError = "Line must be a positive number.";
+				focusError = Localization.T("Line must be a positive number.");
 		}
 		if (focusError is null && _conditionEnabled && string.IsNullOrWhiteSpace(_conditionText))
-			focusError = "Enter a condition expression or uncheck Conditional Expression.";
+			focusError = Localization.T("Enter a condition expression or uncheck Conditional Expression.");
 		if (focusError is null && _hitCountEnabled &&
 			(!int.TryParse((_hitCountText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int hitCount) || hitCount <= 0))
-			focusError = "Hit count must be a positive integer (for example 3).";
+			focusError = Localization.T("Hit count must be a positive integer (for example 3).");
 		if (focusError is null && _traceEnabled)
 		{
 			if (string.IsNullOrWhiteSpace(_traceText))
-				focusError = "Enter a log message or uncheck Log Message.";
+				focusError = Localization.T("Enter a log message or uncheck Log Message.");
 			else
 			{
 				string? traceError = TracepointMessageParser.Validate(_traceText);
 				if (traceError is not null)
-					focusError = "Log message: " + traceError;
+					focusError = string.Format(CultureInfo.CurrentCulture, Localization.T("Log message: {0}"), traceError);
 			}
 		}
 
@@ -651,7 +652,7 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 		{
 			if (!int.TryParse((_lineText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out line) || line <= 0)
 			{
-				error = "Line must be a positive number.";
+				error = Localization.T("Line must be a positive number.");
 				return false;
 			}
 		}
@@ -661,7 +662,7 @@ public sealed class BreakpointSettingsViewModel : ObservableObject
 		{
 			if (!int.TryParse((_hitCountText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int count) || count <= 0)
 			{
-				error = "Hit count must be a positive integer (for example 3).";
+				error = Localization.T("Hit count must be a positive integer (for example 3).");
 				return false;
 			}
 			hitCondition = DapHitCount.Format(HitCountKind, count);
@@ -786,8 +787,8 @@ public sealed class EnvironmentVariablesViewModel : ObservableObject
 	public bool IsEmpty => _items.Count == 0;
 	public int Count => _items.Count;
 	public string SummaryText => _items.Count == 0
-		? "No environment variables"
-		: _items.Count == 1 ? "1 environment variable" : $"{_items.Count} environment variables";
+		? Localization.T("No environment variables")
+		: _items.Count == 1 ? Localization.T("1 environment variable") : string.Format(CultureInfo.CurrentCulture, Localization.T("{0} environment variables"), _items.Count);
 
 	/// <summary>Baseline environment text preview: KEY=value;KEY2=value2;</summary>
 	public string EnvironmentString
@@ -858,7 +859,7 @@ public sealed class EnvironmentVariablesViewModel : ObservableObject
 		var parsed = EnvironmentStringParser.Parse(text);
 		if (!parsed.Success)
 		{
-			error = parsed.Error ?? "Invalid environment string.";
+			error = parsed.Error ?? Localization.T("Invalid environment string.");
 			ErrorText = error;
 			return false;
 		}
@@ -939,25 +940,25 @@ public sealed class EnvironmentVariablesViewModel : ObservableObject
 			string key = (item.Key ?? "").Trim();
 			if (key.Length == 0)
 			{
-				error = "Environment variable names cannot be empty.";
+				error = Localization.T("Environment variable names cannot be empty.");
 				ErrorText = error;
 				return false;
 			}
 			if (key.Contains('=', StringComparison.Ordinal))
 			{
-				error = $"Environment variable name '{key}' cannot contain '='.";
+				error = string.Format(CultureInfo.CurrentCulture, Localization.T("Environment variable name '{0}' cannot contain '='."), key);
 				ErrorText = error;
 				return false;
 			}
 			if (key.Any(char.IsWhiteSpace))
 			{
-				error = $"Environment variable name '{key}' cannot contain whitespace.";
+				error = string.Format(CultureInfo.CurrentCulture, Localization.T("Environment variable name '{0}' cannot contain whitespace."), key);
 				ErrorText = error;
 				return false;
 			}
 			if (!seen.Add(key))
 			{
-				error = $"Duplicate environment variable '{key}'.";
+				error = string.Format(CultureInfo.CurrentCulture, Localization.T("Duplicate environment variable '{0}'."), key);
 				ErrorText = error;
 				return false;
 			}
@@ -1035,12 +1036,12 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 
 	public const string AutodetectRuntimeVersion = "Autodetect";
 
-	public static IReadOnlyList<string> BreakAtKinds { get; } = new[]
+	public static IReadOnlyList<string> BreakAtKinds => new[]
 	{
-		"Don't Break",
-		"CreateProcess",
-		"Entry Point",
-		"Module .cctor or Entry Point",
+		Localization.T("Don't Break"),
+		Localization.T("CreateProcess"),
+		Localization.T("Entry Point"),
+		Localization.T("Module .cctor or Entry Point"),
 	};
 
 	public DebugProgramDialogViewModel(
@@ -1088,7 +1089,7 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 		_selectedEngineIndex = engineIndex < 0 ? 0 : engineIndex;
 
 		RuntimeVersions = new ObservableCollection<string>();
-		RuntimeVersions.Add(AutodetectRuntimeVersion);
+		RuntimeVersions.Add(Localization.T("Autodetect"));
 		IEnumerable<string> versions = runtimeVersions ?? DiscoveredRuntimeVersions.Value;
 		foreach (string version in versions)
 		{
@@ -1157,13 +1158,13 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 
 	public string EngineNote => SelectedEngine.Id switch
 	{
-		DebugProgramEngines.DotNet => "Debug engine: .NET programs are launched through the netcoredbg DAP adapter (dotnet host).",
+		DebugProgramEngines.DotNet => Localization.T("Debug engine: .NET programs are launched through the netcoredbg DAP adapter (dotnet host)."),
 		DebugProgramEngines.DotNetFramework => OperatingSystem.IsWindows()
-			? "Debug engine: .NET Framework programs are debugged through the Windows CLR CorDebug engine."
-			: "Debug engine: .NET Framework assemblies run on Mono and are debugged through Mono's soft debugger.",
-		DebugProgramEngines.Unity => "Debug engine: launches the Unity player with Mono debugger-agent environment variables (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) and connects to its soft debugger.",
-		DebugProgramEngines.UnityConnect => "Debug engine: connects to a running Unity/Mono debugger agent (default port 55555, the Unity patched mono.dll port).",
-		_ => SelectedEngine.UnavailableReason ?? "This debug engine is not available in this build.",
+			? Localization.T("Debug engine: .NET Framework programs are debugged through the Windows CLR CorDebug engine.")
+			: Localization.T("Debug engine: .NET Framework assemblies run on Mono and are debugged through Mono's soft debugger."),
+		DebugProgramEngines.Unity => Localization.T("Debug engine: launches the Unity player with Mono debugger-agent environment variables (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) and connects to its soft debugger."),
+		DebugProgramEngines.UnityConnect => Localization.T("Debug engine: connects to a running Unity/Mono debugger agent (default port 55555, the Unity patched mono.dll port)."),
+		_ => SelectedEngine.UnavailableReason ?? Localization.T("This debug engine is not available in this build."),
 	};
 
 	// ---- Runtime Version ----
@@ -1218,10 +1219,10 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 
 	public string BreakAtNote => BreakAtKind switch
 	{
-		DapBreakAtKind.DontBreak => "Starts the program without stopping at entry.",
-		DapBreakAtKind.EntryPoint => "Stops at the program entry point (stopAtEntry=true / VM start).",
-		DapBreakAtKind.CreateProcess => "Stops at process creation: the debug engine pauses as early as it can (process creation event for CorDebug/Mono, earliest launch stop for netcoredbg).",
-		DapBreakAtKind.ModuleCctorOrEntryPoint => "Stops at entry (stopAtEntry=true) and sets a real function breakpoint on the program entry point / module .cctor derived from the workspace metadata.",
+		DapBreakAtKind.DontBreak => Localization.T("Starts the program without stopping at entry."),
+		DapBreakAtKind.EntryPoint => Localization.T("Stops at the program entry point (stopAtEntry=true / VM start)."),
+		DapBreakAtKind.CreateProcess => Localization.T("Stops at process creation: the debug engine pauses as early as it can (process creation event for CorDebug/Mono, earliest launch stop for netcoredbg)."),
+		DapBreakAtKind.ModuleCctorOrEntryPoint => Localization.T("Stops at entry (stopAtEntry=true) and sets a real function breakpoint on the program entry point / module .cctor derived from the workspace metadata."),
 		_ => "",
 	};
 
@@ -1262,7 +1263,7 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 		get
 		{
 			if (string.IsNullOrWhiteSpace(_hostPath))
-				return "(not set)";
+				return Localization.T("(not set)");
 			try
 			{
 				return Path.GetFileName(_hostPath) is { Length: > 0 } name ? name : _hostPath;
@@ -1462,7 +1463,7 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 		get
 		{
 			if (string.IsNullOrWhiteSpace(_programPath))
-				return "(not set)";
+				return Localization.T("(not set)");
 			try
 			{
 				return Path.GetFileName(_programPath) is { Length: > 0 } name ? name : _programPath;
@@ -1621,9 +1622,9 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 
 		if (string.IsNullOrWhiteSpace(_programPath))
 		{
-			programPathError = "Missing filename";
+			programPathError = Localization.T("Missing filename");
 			if (error is null)
-				error = "Enter a program path (a .dll or executable).";
+				error = Localization.T("Enter a program path (a .dll or executable).");
 		}
 		else
 		{
@@ -1635,16 +1636,16 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 			{
 				fullPath = "";
-				programPathError = "The file doesn't exist";
+				programPathError = Localization.T("The file doesn't exist");
 				if (error is null)
-					error = $"Invalid program path: {ex.Message}";
+					error = string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid program path: {0}"), ex.Message);
 			}
 			if (error is null && Directory.Exists(fullPath))
-				error = "The program path is a directory, not a program.";
+				error = Localization.T("The program path is a directory, not a program.");
 			else if (error is null && !File.Exists(fullPath))
-				error = $"Program not found: {fullPath}";
+				error = string.Format(CultureInfo.CurrentCulture, Localization.T("Program not found: {0}"), fullPath);
 			if (programPathError is null && (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath)))
-				programPathError = "The file doesn't exist";
+				programPathError = Localization.T("The file doesn't exist");
 		}
 		ProgramPathError = programPathError;
 
@@ -1673,15 +1674,15 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 			{
 				fullHost = "";
-				hostPathError = "The file doesn't exist";
+				hostPathError = Localization.T("The file doesn't exist");
 				if (error is null)
-					error = $"Invalid host path: {ex.Message}";
+					error = string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid host path: {0}"), ex.Message);
 			}
 			if (hostPathError is null && !File.Exists(fullHost))
 			{
-				hostPathError = "The file doesn't exist";
+				hostPathError = Localization.T("The file doesn't exist");
 				if (error is null)
-					error = $"Host executable not found: {fullHost}";
+					error = string.Format(CultureInfo.CurrentCulture, Localization.T("Host executable not found: {0}"), fullHost);
 			}
 		}
 		HostPathError = hostPathError;
@@ -1692,39 +1693,39 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			{
 				string fullDir = Path.GetFullPath(_workingDirectory.Trim());
 				if (!Directory.Exists(fullDir))
-					error = $"Working directory not found: {fullDir}";
+					error = string.Format(CultureInfo.CurrentCulture, Localization.T("Working directory not found: {0}"), fullDir);
 			}
 			catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 			{
-				error = $"Invalid working directory: {ex.Message}";
+				error = string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid working directory: {0}"), ex.Message);
 			}
 		}
 
 		if (error is null && !string.IsNullOrWhiteSpace(_connectionTimeoutText))
 		{
 			if (!int.TryParse(_connectionTimeoutText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int timeout) || timeout < 0)
-				error = "Timeout must be a non-negative integer number of seconds.";
+				error = Localization.T("Timeout must be a non-negative integer number of seconds.");
 		}
 
 		if (error is null && IsMonoEnginePage)
 		{
 			if (!int.TryParse((_connectionPortText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int port) || port < 0 || port > 65535)
-				error = "Connection port must be between 0 (auto) and 65535.";
+				error = Localization.T("Connection port must be between 0 (auto) and 65535.");
 			if (error is null && IsUnityConnectEnginePage && port <= 0)
-				error = "Unity Connect requires a positive connection port (default 55555).";
+				error = Localization.T("Unity Connect requires a positive connection port (default 55555).");
 			if (error is null && IsConnectEnginePage && string.IsNullOrWhiteSpace(_connectionAddress))
-				error = "Enter the debugger agent address (for example 127.0.0.1).";
+				error = Localization.T("Enter the debugger agent address (for example 127.0.0.1).");
 			if (error is null && ShowMonoExecutableField && !string.IsNullOrWhiteSpace(_monoExecutablePath))
 			{
 				try
 				{
 					string fullMono = Path.GetFullPath(_monoExecutablePath.Trim());
 					if (!File.Exists(fullMono))
-						error = $"Mono executable not found: {fullMono}";
+						error = string.Format(CultureInfo.CurrentCulture, Localization.T("Mono executable not found: {0}"), fullMono);
 				}
 				catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 				{
-					error = $"Invalid mono executable path: {ex.Message}";
+					error = string.Format(CultureInfo.CurrentCulture, Localization.T("Invalid mono executable path: {0}"), ex.Message);
 				}
 			}
 		}
@@ -1754,21 +1755,21 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			bool host64 = RuntimeInformation.ProcessArchitecture is Architecture.X64 or Architecture.Arm64;
 			if ((is64 && !host64) || (is32 && host64))
 			{
-				string peKind = $"{machine} ({(is64 ? "64-bit" : "32-bit")})";
-				string hostKind = $"{RuntimeInformation.ProcessArchitecture} ({(host64 ? "64-bit" : "32-bit")})";
-				return $"Architecture mismatch: the program is {peKind} but the debugger host is {hostKind}.";
+				string peKind = $"{machine} ({(is64 ? Localization.T("64-bit") : Localization.T("32-bit"))})";
+				string hostKind = $"{RuntimeInformation.ProcessArchitecture} ({(host64 ? Localization.T("64-bit") : Localization.T("32-bit"))})";
+				return string.Format(CultureInfo.CurrentCulture, Localization.T("Architecture mismatch: the program is {0} but the debugger host is {1}."), peKind, hostKind);
 			}
 			if (headers.PEHeader == null)
-				return "The file is not a valid PE image.";
+				return Localization.T("The file is not a valid PE image.");
 			if (headers.CorHeader == null && (machine is System.Reflection.PortableExecutable.Machine.I386 or System.Reflection.PortableExecutable.Machine.Amd64))
 			{
 				// Native executable: netcoredbg only debugs managed .NET code.
-				return "The program does not contain a CLR header; netcoredbg only debugs managed .NET assemblies.";
+				return Localization.T("The program does not contain a CLR header; netcoredbg only debugs managed .NET assemblies.");
 			}
 		}
 		catch (BadImageFormatException)
 		{
-			return "The file is not a valid PE image.";
+			return Localization.T("The file is not a valid PE image.");
 		}
 		catch
 		{
@@ -1825,8 +1826,8 @@ public sealed class ExceptionConditionItemViewModel : ObservableObject
 
 	public static IReadOnlyList<ExceptionConditionTypeOption> ConditionTypes { get; } = new[]
 	{
-		new ExceptionConditionTypeOption(DebuggerExceptionConditionKind.ModuleNameEquals, "Module name equals"),
-		new ExceptionConditionTypeOption(DebuggerExceptionConditionKind.ModuleNameNotEquals, "Module name not equals"),
+		new ExceptionConditionTypeOption(DebuggerExceptionConditionKind.ModuleNameEquals, Localization.T("Module name equals")),
+		new ExceptionConditionTypeOption(DebuggerExceptionConditionKind.ModuleNameNotEquals, Localization.T("Module name not equals")),
 	};
 
 	public ExceptionConditionItemViewModel(EditExceptionConditionsViewModel owner, DebuggerExceptionCondition condition)
@@ -2001,13 +2002,12 @@ public sealed class ExceptionSettingItemViewModel : ObservableObject
 
 	public string ConditionsText => _conditions.Count == 0
 		? "—"
-		: string.Join(" And ", _conditions.Select(c => $"{c.KindDisplayName} '{c.ModuleName}'"));
+		: string.Join(Localization.T(" And "), _conditions.Select(c => $"{Localization.T(c.KindDisplayName)} '{c.ModuleName}'"));
 
 	public string ConditionsToolTip =>
 		_conditions.Count == 0
-			? "No conditions. Module name equals/not equals conditions are enforced client-side by dnSpy Next after an exception stop; " +
-			  "netcoredbg DAP filters only support full exception type names."
-			: ConditionsText + "\nModule conditions are enforced client-side by dnSpy Next (evaluating $exception after the stop and auto-continuing when a condition fails); netcoredbg DAP filters only support full exception type names.";
+			? Localization.T("No conditions. Module name equals/not equals conditions are enforced client-side by dnSpy Next after an exception stop; netcoredbg DAP filters only support full exception type names.")
+			: string.Format(CultureInfo.CurrentCulture, Localization.T("{0}\nModule conditions are enforced client-side by dnSpy Next (evaluating $exception after the stop and auto-continuing when a condition fails); netcoredbg DAP filters only support full exception type names."), ConditionsText);
 }
 
 public sealed class ExceptionSettingsViewModel : ObservableObject
@@ -2016,6 +2016,32 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 	public const string DotNetCategory = "Common Language Runtime Exceptions";
 	public const string CustomCategory = "Custom";
 	public const string ComHResultCategory = "COM / HRESULT Exceptions";
+
+	private static string DisplayCategory(string category)
+	{
+		return CanonicalCategory(category) switch
+		{
+			AllCategories => Localization.T("All"),
+			DotNetCategory => Localization.T("Common Language Runtime Exceptions"),
+			ComHResultCategory => Localization.T("COM / HRESULT Exceptions"),
+			CustomCategory => Localization.T("Custom"),
+			var other => other,
+		};
+	}
+
+	private static string CanonicalCategory(string? category)
+	{
+		string value = category ?? "";
+		if (value.Length == 0 || string.Equals(value, AllCategories, StringComparison.OrdinalIgnoreCase) || string.Equals(value, Localization.T("All"), StringComparison.OrdinalIgnoreCase))
+			return AllCategories;
+		if (string.Equals(value, DotNetCategory, StringComparison.OrdinalIgnoreCase) || string.Equals(value, Localization.T("Common Language Runtime Exceptions"), StringComparison.OrdinalIgnoreCase))
+			return DotNetCategory;
+		if (string.Equals(value, ComHResultCategory, StringComparison.OrdinalIgnoreCase) || string.Equals(value, Localization.T("COM / HRESULT Exceptions"), StringComparison.OrdinalIgnoreCase))
+			return ComHResultCategory;
+		if (string.Equals(value, CustomCategory, StringComparison.OrdinalIgnoreCase) || string.Equals(value, Localization.T("Custom"), StringComparison.OrdinalIgnoreCase))
+			return CustomCategory;
+		return value;
+	}
 
 	private readonly List<ExceptionSettingItemViewModel> _allItems = new();
 	private readonly ObservableCollection<ExceptionSettingItemViewModel> _items = new();
@@ -2036,17 +2062,19 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 		Items = _items;
 		Categories = new ObservableCollection<string>
 		{
-			AllCategories,
-			DotNetCategory,
-			ComHResultCategory,
-			CustomCategory,
+			DisplayCategory(AllCategories),
+			DisplayCategory(DotNetCategory),
+			DisplayCategory(ComHResultCategory),
+			DisplayCategory(CustomCategory),
 		};
 		AddCategories = new ObservableCollection<string>
 		{
-			DotNetCategory,
-			ComHResultCategory,
-			CustomCategory,
+			DisplayCategory(DotNetCategory),
+			DisplayCategory(ComHResultCategory),
+			DisplayCategory(CustomCategory),
 		};
+		_selectedCategory = DisplayCategory(AllCategories);
+		_selectedAddCategory = DisplayCategory(DotNetCategory);
 		AddExceptionCommand = new RelayCommand(() => { AddExceptionInCategory(AddNameText, SelectedAddCategory); });
 		RemoveSelectedCommand = new RelayCommand(() => { RemoveSelected(); }, () => SelectedItem is not null);
 		RestoreDefaultsCommand = new RelayCommand(() => { RestoreDefaults(); });
@@ -2106,7 +2134,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 		get => _selectedCategory;
 		set
 		{
-			string normalized = string.IsNullOrWhiteSpace(value) ? AllCategories : value!;
+			string normalized = DisplayCategory(string.IsNullOrWhiteSpace(value) ? AllCategories : value!);
 			if (SetProperty(ref _selectedCategory, normalized))
 				ApplyFilter();
 		}
@@ -2118,7 +2146,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 		get => _selectedAddCategory;
 		set
 		{
-			string normalized = string.IsNullOrWhiteSpace(value) ? DotNetCategory : value!;
+			string normalized = DisplayCategory(string.IsNullOrWhiteSpace(value) ? DotNetCategory : value!);
 			if (SetProperty(ref _selectedAddCategory, normalized))
 			{
 				OnPropertyChanged(nameof(AddCategoryAcceptsCode));
@@ -2129,11 +2157,11 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 	}
 
 	public bool AddCategoryAcceptsCode =>
-		DebuggerExceptionCategories.Find(_selectedAddCategory)?.AcceptsCode == true;
+		DebuggerExceptionCategories.Find(CanonicalCategory(_selectedAddCategory))?.AcceptsCode == true;
 
 	public string AddNamePlaceholder => AddCategoryAcceptsCode
-		? "Exception code (e.g. 0x80004005 or -2147467259)"
-		: "Exception type name (e.g. System.ArgumentException)";
+		? Localization.T("Exception code (e.g. 0x80004005 or -2147467259)")
+		: Localization.T("Exception type name (e.g. System.ArgumentException)");
 
 	public bool ShowOnlyEnabled
 	{
@@ -2212,13 +2240,13 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 	public int EnabledCount => _allItems.Count(item => item.BreakWhenThrown);
 	public bool SomethingMatched => _items.Count > 0;
 	public bool NothingMatched => _items.Count == 0;
-	public string CountText => $"{EnabledCount} enabled of {TotalCount} exception types";
-	public string MatchText => _items.Count == TotalCount ? $"{TotalCount} types" : $"{_items.Count} of {TotalCount} types";
+	public string CountText => string.Format(CultureInfo.CurrentCulture, Localization.T("{0} enabled of {1} exception types"), EnabledCount, TotalCount);
+	public string MatchText => _items.Count == TotalCount ? string.Format(CultureInfo.CurrentCulture, Localization.T("{0} types"), TotalCount) : string.Format(CultureInfo.CurrentCulture, Localization.T("{0} of {1} types"), _items.Count, TotalCount);
 	public int VisibleCount => _items.Count;
 
-	public string SearchToolTip => "Search for an exception";
-	public string SearchHelpToolTip => "Help";
-	public string SearchHelpText => DebuggerColumnSearch.GetHelpText(ExceptionSearchColumns);
+	public string SearchToolTip => Localization.T("Search for an exception");
+	public string SearchHelpToolTip => Localization.T("Help");
+	public string SearchHelpText => DebuggerColumnSearch.GetHelpText(ExceptionSearchColumns.Select(c => (c.Short, Localization.T(c.Display))).ToArray());
 
 	private static readonly (string Short, string Display)[] ExceptionSearchColumns =
 	{
@@ -2232,19 +2260,17 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 		get
 		{
 			if (_breakOnAllExceptions)
-				return "Adapter: the 'all' filter stops on every exception thrown (including caught exceptions). Per-exception conditions are stored in the model but are not supported by netcoredbg DAP.";
+				return Localization.T("Adapter: the 'all' filter stops on every exception thrown (including caught exceptions). Per-exception conditions are stored in the model but are not supported by netcoredbg DAP.");
 			if (_capabilities is { SupportsExceptionFilterOptions: true })
 			{
 				var labels = _capabilities.ExceptionFilters.Count > 0
 					? string.Join(", ", _capabilities.ExceptionFilters.Select(f => f.Filter))
 					: "all";
-				return $"Adapter: exception type filters are supported through filterOptions (filters: {labels}). " +
-					"Checked types stop when thrown (even if caught). Per-type module conditions are enforced client-side by dnSpy Next after the stop ($exception evaluation + auto-continue).";
+				return string.Format(CultureInfo.CurrentCulture, Localization.T("Adapter: exception type filters are supported through filterOptions (filters: {0}). Checked types stop when thrown (even if caught). Per-type module conditions are enforced client-side by dnSpy Next after the stop ($exception evaluation + auto-continue)."), labels);
 			}
 			if (_capabilities is { SupportsExceptionFilterOptions: false })
-				return "Adapter: filterOptions (per-type exception filters) are not supported by this adapter. Only the 'all' filter is available.";
-			return "Adapter capabilities are read when a debug session starts. netcoredbg supports per-type exception filters " +
-				"(filterId \"all\" + full type name) and the 'all' filter; fine-grained conditions are not supported.";
+				return Localization.T("Adapter: filterOptions (per-type exception filters) are not supported by this adapter. Only the 'all' filter is available.");
+			return Localization.T("Adapter capabilities are read when a debug session starts. netcoredbg supports per-type exception filters (filterId \"all\" + full type name) and the 'all' filter; fine-grained conditions are not supported.");
 		}
 	}
 
@@ -2331,8 +2357,8 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 					continue;
 				bool isDefault = saved.IsDefault || DebuggerDefaultExceptionTypes.All.Contains(saved.Name, StringComparer.Ordinal);
 				string category = string.IsNullOrWhiteSpace(saved.Category)
-					? (isDefault ? DotNetCategory : CustomCategory)
-					: saved.Category;
+					? DisplayCategory(isDefault ? DotNetCategory : CustomCategory)
+					: DisplayCategory(saved.Category);
 				if (!isDefault)
 					hasCustom = true;
 				var item = new ExceptionSettingItemViewModel(
@@ -2357,7 +2383,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 						continue;
 					_allItems.Add(new ExceptionSettingItemViewModel(
 						typeName,
-						DotNetCategory,
+						DisplayCategory(DotNetCategory),
 						isDefault: true,
 						breakWhenThrown: false,
 						changed: RaiseSettingsChanged));
@@ -2389,16 +2415,16 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 		string trimmed = (input ?? "").Trim();
 		if (trimmed.Length == 0)
 		{
-			string message = AddCategoryAcceptsCode || DebuggerExceptionCategories.Find(categoryDisplayName)?.AcceptsCode == true
-				? "Enter an exception code (for example 0x80004005)."
-				: "Enter an exception type name (for example System.ArgumentException).";
+			string message = AddCategoryAcceptsCode || DebuggerExceptionCategories.Find(CanonicalCategory(categoryDisplayName))?.AcceptsCode == true
+				? Localization.T("Enter an exception code (for example 0x80004005).")
+				: Localization.T("Enter an exception type name (for example System.ArgumentException).");
 			AddErrorText = message;
 			return false;
 		}
-		var categoryDefinition = DebuggerExceptionCategories.Find(categoryDisplayName);
+		var categoryDefinition = DebuggerExceptionCategories.Find(CanonicalCategory(categoryDisplayName));
 		string category = categoryDefinition is not null && categoryDefinition.Name != DebuggerExceptionCategories.DotNet
-			? categoryDefinition.DisplayName
-			: categoryDefinition?.Name == DebuggerExceptionCategories.DotNet ? DotNetCategory : CustomCategory;
+			? DisplayCategory(categoryDefinition.DisplayName)
+			: categoryDefinition?.Name == DebuggerExceptionCategories.DotNet ? DisplayCategory(DotNetCategory) : DisplayCategory(CustomCategory);
 
 		bool looksLikeCode = categoryDefinition?.AcceptsCode == true ||
 			trimmed.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ||
@@ -2414,7 +2440,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 			string canonical = $"0x{unchecked((uint)code):X8}";
 			if (_allItems.Any(item => string.Equals(item.Name, canonical, StringComparison.OrdinalIgnoreCase)))
 			{
-				AddErrorText = $"'{canonical}' is already in the exception list.";
+				AddErrorText = string.Format(CultureInfo.CurrentCulture, Localization.T("'{0}' is already in the exception list."), canonical);
 				return false;
 			}
 			DebuggerComExceptionCodes.TryDescribe(code, out string codeName, out string codeDescription);
@@ -2440,13 +2466,13 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 
 		if (trimmed.Any(char.IsWhiteSpace))
 		{
-			AddErrorText = "Exception type names cannot contain whitespace.";
+			AddErrorText = Localization.T("Exception type names cannot contain whitespace.");
 			return false;
 		}
 		if (_allItems.Any(item => string.Equals(item.Name, trimmed, StringComparison.Ordinal) ||
 			string.Equals(item.DapCondition, trimmed, StringComparison.Ordinal)))
 		{
-			AddErrorText = $"'{trimmed}' is already in the exception list.";
+			AddErrorText = string.Format(CultureInfo.CurrentCulture, Localization.T("'{0}' is already in the exception list."), trimmed);
 			return false;
 		}
 		var added = new ExceptionSettingItemViewModel(trimmed, category, isDefault: false, breakWhenThrown: true, RaiseSettingsChanged);
@@ -2540,7 +2566,7 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 		{
 			_allItems.Add(new ExceptionSettingItemViewModel(
 				typeName,
-				DotNetCategory,
+				DisplayCategory(DotNetCategory),
 				isDefault: true,
 				breakWhenThrown: false,
 				changed: RaiseSettingsChanged));
@@ -2555,8 +2581,8 @@ public sealed class ExceptionSettingsViewModel : ObservableObject
 		{
 			if (_showOnlyEnabled && !item.BreakWhenThrown)
 				continue;
-			if (!string.Equals(_selectedCategory, AllCategories, StringComparison.OrdinalIgnoreCase) &&
-				!string.Equals(item.Category, _selectedCategory, StringComparison.OrdinalIgnoreCase))
+			if (!string.Equals(CanonicalCategory(_selectedCategory), AllCategories, StringComparison.OrdinalIgnoreCase) &&
+				!string.Equals(CanonicalCategory(item.Category), CanonicalCategory(_selectedCategory), StringComparison.OrdinalIgnoreCase))
 				continue;
 			var values = new[] { item.Name, item.Category, item.ConditionsText, item.Description ?? "" };
 			if (!DebuggerColumnSearch.Matches(_filterText, values, new[] { "n", "cat", "c", "" }))
@@ -2657,12 +2683,12 @@ public sealed class AttachProcessItemViewModel
 	public bool IsAttachable => (Process.IsDotNet || _isMono || _isUnity) && Process.Id > 0;
 	public string DisabledReason => IsAttachable
 		? ""
-		: "Not a managed .NET, Mono, Unity or .NET Framework process. Supported attach targets are CoreCLR (.NET), Mono, Unity players/editors, and Windows .NET Framework CLR processes.";
+		: Localization.T("Not a managed .NET, Mono, Unity or .NET Framework process. Supported attach targets are CoreCLR (.NET), Mono, Unity players/editors, and Windows .NET Framework CLR processes.");
 	public string? RuntimeVersion => Process.RuntimeVersion;
 	public string IdText => Process.Id.ToString(CultureInfo.InvariantCulture);
-	public string TypeText => _isUnity ? "Unity (Mono)" : _isMono ? "Mono (.NET Framework)" : Process.IsDotNet ? "Managed (.NET)" : "Native";
+	public string TypeText => _isUnity ? Localization.T("Unity (Mono)") : _isMono ? Localization.T("Mono (.NET Framework)") : Process.IsDotNet ? Localization.T("Managed (.NET)") : Localization.T("Native");
 	public string RuntimeText => !string.IsNullOrWhiteSpace(_agentText)
-		? (_engineId ?? "Debugger agent") + " @ " + _agentText
+		? (_engineId ?? Localization.T("Debugger agent")) + " @ " + _agentText
 		: string.IsNullOrWhiteSpace(Process.RuntimeVersion)
 			? (Process.IsDotNet ? ".NET" : _isUnity ? DebugProgramEngines.UnityConnect : _isMono ? DebugProgramEngines.DotNetFramework : "—")
 			: Process.RuntimeVersion!;
@@ -2683,7 +2709,7 @@ public sealed class AttachProcessItemViewModel
 		CommandLine,
 	};
 
-	public static IReadOnlyList<(string Short, string Display)> SearchColumns => Columns;
+	public static IReadOnlyList<(string Short, string Display)> SearchColumns => Columns.Select(c => (c.Short, Localization.T(c.Display))).ToArray();
 
 	public bool Matches(string? filter) => DebuggerColumnSearch.Matches(filter, SearchValues, ColumnShortNames);
 
@@ -2798,7 +2824,7 @@ public sealed class AttachToProcessDialogViewModel : ObservableObject
 	public IReadOnlyList<AttachProcessItemViewModel> SelectedItems => _selectedItems;
 	public IReadOnlyList<int> SelectedProcessIds => (_selectedItems.Count > 0 ? _selectedItems : (_selectedItem is not null ? new List<AttachProcessItemViewModel> { _selectedItem } : new List<AttachProcessItemViewModel>()))
 		.Select(i => i.Id).Distinct().ToList();
-	public string SelectedCountText => _selectedItems.Count > 1 ? $"{_selectedItems.Count} selected" : "";
+	public string SelectedCountText => _selectedItems.Count > 1 ? string.Format(CultureInfo.CurrentCulture, Localization.T("{0} selected"), _selectedItems.Count) : "";
 	public int? SelectedProcessId => _selectedItem?.Id;
 	public bool CanAttach => SelectedProcessIds.Count > 0;
 	public bool HasSelection => _selectedItem is not null || _selectedItems.Count > 0;
@@ -2820,20 +2846,20 @@ public sealed class AttachToProcessDialogViewModel : ObservableObject
 	}
 
 	public string CountText => _items.Count == _allItems.Count
-		? _allItems.Count == 1 ? "1 process" : $"{_allItems.Count} processes"
-		: $"{_items.Count} of {_allItems.Count} processes";
+		? _allItems.Count == 1 ? Localization.T("1 process") : string.Format(CultureInfo.CurrentCulture, Localization.T("{0} processes"), _allItems.Count)
+		: string.Format(CultureInfo.CurrentCulture, Localization.T("{0} of {1} processes"), _items.Count, _allItems.Count);
 
-	public string Title => "Attach to Process";
+	public string Title => Localization.T("Attach to Process");
 
 	public string MessageText => IntPtr.Size == 4
-		? "Use 64-bit dnSpy to attach to 64-bit processes."
-		: "Use 32-bit dnSpy to attach to 32-bit processes.";
+		? Localization.T("Use 64-bit dnSpy to attach to 64-bit processes.")
+		: Localization.T("Use 32-bit dnSpy to attach to 32-bit processes.");
 
-	public string InfoLinkToolTip => "Making an Image Easier to Debug";
+	public string InfoLinkToolTip => Localization.T("Making an Image Easier to Debug");
 	public string InfoLinkUrl => "https://github.com/dnSpyEx/dnSpy/wiki/Making-an-Image-Easier-to-Debug";
 	public bool HasInfoLink => true;
-	public string SearchHelpToolTip => "Help";
-	public string SearchToolTip => "Search for a process";
+	public string SearchHelpToolTip => Localization.T("Help");
+	public string SearchToolTip => Localization.T("Search for a process");
 	public string GetSearchHelpText() => DebuggerColumnSearch.GetHelpText(AttachProcessItemViewModel.SearchColumns);
 	public string SearchHelpText => GetSearchHelpText();
 
@@ -2848,7 +2874,7 @@ public sealed class AttachToProcessDialogViewModel : ObservableObject
 	}
 
 	public string HelpText =>
-		"Filter matches columns with -p (process), -i (ID), -t (title), -T (type), -a (architecture), -f (filename), -c (command line) or plain text. Refresh re-enumerates running processes.";
+		Localization.T("Filter matches columns with -p (process), -i (ID), -t (title), -T (type), -a (architecture), -f (filename), -c (command line) or plain text. Refresh re-enumerates running processes.");
 
 	public void Refresh()
 	{
@@ -2963,15 +2989,15 @@ public sealed class ModuleRowViewModel : ObservableObject
 	}
 
 	public string Id => _module.Id;
-	public string Name => string.IsNullOrWhiteSpace(_module.Name) ? "(unnamed)" : _module.Name;
+	public string Name => string.IsNullOrWhiteSpace(_module.Name) ? Localization.T("(unnamed)") : _module.Name;
 	public string Path => string.IsNullOrWhiteSpace(_resolvedPath) ? "—" : _resolvedPath;
 	public string SymbolStatusText => string.IsNullOrWhiteSpace(_module.SymbolStatus) ? "—" : _module.SymbolStatus!;
-	public string OptimizedText => _module.IsOptimized switch { true => "Yes", false => "No", _ => "—" };
-	public string UserCodeText => _module.IsUserCode switch { true => "Yes", false => "No", _ => "—" };
+	public string OptimizedText => _module.IsOptimized switch { true => Localization.T("Yes"), false => Localization.T("No"), _ => "—" };
+	public string UserCodeText => _module.IsUserCode switch { true => Localization.T("Yes"), false => Localization.T("No"), _ => "—" };
 	public string VersionText => string.IsNullOrWhiteSpace(_module.Version) ? "—" : _module.Version!;
 	public string AddressText => _module.Address is { } address && address != 0 ? "0x" + address.ToString("X") : "—";
 	public string SizeText => _module.Size is { } size && size != 0 ? "0x" + size.ToString("X") : "—";
-	public string DynamicText => _module.IsDynamic switch { true => "Yes", false => "No", _ => "—" };
+	public string DynamicText => _module.IsDynamic switch { true => Localization.T("Yes"), false => Localization.T("No"), _ => "—" };
 	public string LoadOrderText => _module.LoadOrder is { } order ? order.ToString(CultureInfo.InvariantCulture) : "—";
 	public string AppDomainText => string.IsNullOrWhiteSpace(_module.AppDomainName) ? "—" : _module.AppDomainName!;
 	public string ProcessText => string.IsNullOrWhiteSpace(_module.ProcessName)
@@ -2980,8 +3006,8 @@ public sealed class ModuleRowViewModel : ObservableObject
 	public bool CanShowInMemory => _module.Address is { } address && address != 0;
 	public bool CanLoadFromMemory => CanShowInMemory && _module.Size is > 0;
 	public string LoadMemoryNote => CanShowInMemory
-		? $"Open {Name} from process memory at 0x{_module.Address:X}."
-		: "Open a debug session and refresh with module ranges to resolve a live module address.";
+		? string.Format(CultureInfo.CurrentCulture, Localization.T("Open {0} from process memory at 0x{1:X}."), Name, _module.Address)
+		: Localization.T("Open a debug session and refresh with module ranges to resolve a live module address.");
 
 	public string[] SearchValues => new[]
 	{
@@ -3032,12 +3058,12 @@ public sealed class ModuleBreakpointRowViewModel : ObservableObject
 		_processName = spec.ProcessName ?? "";
 	}
 
-	public static IReadOnlyList<string> Kinds { get; } = new[]
+	public static IReadOnlyList<string> Kinds => new[]
 	{
-		"Pause when module loads",
-		"Function breakpoint (.cctor / entry)",
+		Localization.T("Pause when module loads"),
+		Localization.T("Function breakpoint (.cctor / entry)"),
 	};
-	public static IReadOnlyList<string> TriStateOptions { get; } = new[] { "Any", "Yes", "No" };
+	public static IReadOnlyList<string> TriStateOptions => new[] { Localization.T("Any"), Localization.T("Yes"), Localization.T("No") };
 
 	public IReadOnlyList<string> KindsList => Kinds;
 	public IReadOnlyList<string> TriStateList => TriStateOptions;
@@ -3306,7 +3332,7 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 			_service.ModulesChanged += OnModulesChanged;
 		Items = _items;
 		RefreshCommand = new RelayCommand(() => _ = RefreshAsync());
-		SortColumns = new[] { "Module", "Path", "Symbol Status", "Version", "Address", "Load Order" };
+		SortColumns = new[] { Localization.T("Module"), Localization.T("Path"), Localization.T("Symbol Status"), Localization.T("Version"), Localization.T("Address"), Localization.T("Load Order") };
 		AddModuleBreakpointCommand = ModuleBreakpoints.AddCommand;
 		RemoveModuleBreakpointCommand = ModuleBreakpoints.RemoveCommand;
 		Refresh();
@@ -3324,14 +3350,14 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 	public bool HasService => _service is not null;
 	public bool SupportsModuleRanges => _extendedService is not null;
 	public string SourceNote => _service is null
-		? "Modules are collected from DAP module events while a debug session is active. Start or attach to a session, then click Refresh."
-		: "Modules are collected from DAP module events (netcoredbg does not implement the DAP 'modules' request: E_NOTIMPL 0x80004001). Module addresses/sizes are resolved from a live ClrMD/module range attach when available; missing fields are shown as —.";
-	public string SearchHelpText => DebuggerColumnSearch.GetHelpText(Columns);
-	public string SearchToolTip => "Search for a module";
-	public string SearchHelpToolTip => "Help";
+		? Localization.T("Modules are collected from DAP module events while a debug session is active. Start or attach to a session, then click Refresh.")
+		: Localization.T("Modules are collected from DAP module events (netcoredbg does not implement the DAP 'modules' request: E_NOTIMPL 0x80004001). Module addresses/sizes are resolved from a live ClrMD/module range attach when available; missing fields are shown as —.");
+	public string SearchHelpText => DebuggerColumnSearch.GetHelpText(Columns.Select(c => (c.Short, Localization.T(c.Display))).ToArray());
+	public string SearchToolTip => Localization.T("Search for a module");
+	public string SearchHelpToolTip => Localization.T("Help");
 	public string ShowInMemoryNote => _selectedItem?.CanShowInMemory == true
-		? $"Open {_selectedItem.Name} at 0x{_selectedItem.Module.Address:X} in a Memory window; editable buffers write back when the engine supports memory writes."
-		: "Show in Memory needs a loaded module address. Refresh module ranges while a debug session is active; then choose Memory 1-4.";
+		? string.Format(CultureInfo.CurrentCulture, Localization.T("Open {0} at 0x{1:X} in a Memory window; editable buffers write back when the engine supports memory writes."), _selectedItem.Name, _selectedItem.Module.Address)
+		: Localization.T("Show in Memory needs a loaded module address. Refresh module ranges while a debug session is active; then choose Memory 1-4.");
 	private static readonly (string Short, string Display)[] Columns =
 	{
 		("n", "Module"),
@@ -3413,8 +3439,8 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 	public bool IsEmpty => _items.Count == 0;
 	public bool HasItems => _items.Count > 0;
 	public string CountText => _items.Count == _allItems.Count
-		? _allItems.Count == 1 ? "1 module" : $"{_allItems.Count} modules"
-		: $"{_items.Count} of {_allItems.Count} modules";
+		? _allItems.Count == 1 ? Localization.T("1 module") : string.Format(CultureInfo.CurrentCulture, Localization.T("{0} modules"), _allItems.Count)
+		: string.Format(CultureInfo.CurrentCulture, Localization.T("{0} of {1} modules"), _items.Count, _allItems.Count);
 
 	public async Task RefreshAsync()
 	{
@@ -3434,7 +3460,7 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 				return;
 			if (!result.Success)
 			{
-				StatusText = result.Error ?? "Module ranges are unavailable.";
+				StatusText = result.Error ?? Localization.T("Module ranges are unavailable.");
 				return;
 			}
 			_rangesByPath.Clear();
@@ -3455,13 +3481,13 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 					row.UpdateModule(row.Module with { Address = range.BaseAddress, Size = range.Size });
 			}
 			if (_allItems.Count > 0 && _allItems.Any(r => r.Module.Address is not null))
-				StatusText = $"Resolved addresses for {_allItems.Count(r => r.Module.Address is not null)} of {_allItems.Count} module(s) from ClrMD.";
+				StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Resolved addresses for {0} of {1} module(s) from ClrMD."), _allItems.Count(r => r.Module.Address is not null), _allItems.Count);
 			ApplyFilter();
 		}
 		catch (Exception ex)
 		{
 			if (!_disposed)
-				StatusText = $"Module ranges failed: {ex.Message}";
+				StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Module ranges failed: {0}"), ex.Message);
 		}
 	}
 
@@ -3551,7 +3577,7 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 	public string OpenContainingFolder(ModuleRowViewModel? row)
 	{
 		if (row is null || string.IsNullOrWhiteSpace(row.Module.Path))
-			return "The module has no file path.";
+			return Localization.T("The module has no file path.");
 		string? directory;
 		try
 		{
@@ -3562,30 +3588,30 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 			directory = null;
 		}
 		if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
-			return $"Containing folder not found for {row.Name}.";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Containing folder not found for {0}."), row.Name);
 		try
 		{
 			var psi = OperatingSystem.IsLinux()
 				? new System.Diagnostics.ProcessStartInfo("xdg-open", directory) { UseShellExecute = false }
 				: new System.Diagnostics.ProcessStartInfo(directory) { UseShellExecute = true };
 			System.Diagnostics.Process.Start(psi);
-			return $"Opened folder {directory}.";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Opened folder {0}."), directory);
 		}
 		catch (Exception ex)
 		{
-			return $"Could not open folder: {ex.Message}";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Could not open folder: {0}"), ex.Message);
 		}
 	}
 
 	public async Task<string> GoToModuleAsync(ModuleRowViewModel? row)
 	{
 		if (row is null)
-			return "No module selected.";
+			return Localization.T("No module selected.");
 		if (_main is null)
-			return "Workspace navigation is not available in this window.";
+			return Localization.T("Workspace navigation is not available in this window.");
 		string? path = string.IsNullOrWhiteSpace(row.Module.Path) ? null : row.Module.Path;
 		if (path is null)
-			return $"Module {row.Name} has no path to open.";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Module {0} has no path to open."), row.Name);
 		var existing = _main.Workspace.Assemblies.FirstOrDefault(a =>
 			string.Equals(a.Path, path, StringComparison.OrdinalIgnoreCase) ||
 			string.Equals(a.FileName, row.Name, StringComparison.OrdinalIgnoreCase) ||
@@ -3593,60 +3619,60 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 		if (existing is null)
 		{
 			if (!File.Exists(path))
-				return $"Module file not found: {path}. Use 'Open Module from Memory' to load the live image.";
+				return string.Format(CultureInfo.CurrentCulture, Localization.T("Module file not found: {0}. Use 'Open Module from Memory' to load the live image."), path);
 			if (!await _main.OpenAssemblyAsync(path, showErrors: false).ConfigureAwait(true))
-				return $"Could not load module {path} into the workspace.";
+				return string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load module {0} into the workspace."), path);
 			existing = _main.Workspace.Assemblies.FirstOrDefault(a => string.Equals(a.Path, path, StringComparison.OrdinalIgnoreCase));
 		}
 		if (existing is null)
-			return $"Module {row.Name} is not loaded in the workspace.";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Module {0} is not loaded in the workspace."), row.Name);
 		_main.Explorer.SelectNodeIfLoaded(existing.Tree);
-		return $"Selected module {row.Name} in Assembly Explorer.";
+		return string.Format(CultureInfo.CurrentCulture, Localization.T("Selected module {0} in Assembly Explorer."), row.Name);
 	}
 
 	public async Task<string> LoadModuleAsync(ModuleRowViewModel? row)
 	{
 		if (row is null)
-			return "No module selected.";
+			return Localization.T("No module selected.");
 		if (_main is null)
-			return "Workspace loading is not available in this window.";
+			return Localization.T("Workspace loading is not available in this window.");
 		if (string.IsNullOrWhiteSpace(row.Module.Path) || !File.Exists(row.Module.Path))
 			return await OpenModuleFromMemoryAsync(row).ConfigureAwait(true);
 		bool ok = await _main.OpenAssemblyAsync(row.Module.Path, showErrors: false).ConfigureAwait(true);
-		return ok ? $"Loaded {row.Name} into the workspace." : $"Could not load {row.Name}.";
+		return ok ? string.Format(CultureInfo.CurrentCulture, Localization.T("Loaded {0} into the workspace."), row.Name) : string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load {0}."), row.Name);
 	}
 
 	/// <summary>Reads the loaded module's live image from process memory and opens it in Assembly Explorer.</summary>
 	public async Task<string> OpenModuleFromMemoryAsync(ModuleRowViewModel? row)
 	{
 		if (row is null)
-			return "No module selected.";
+			return Localization.T("No module selected.");
 		if (_main is null)
-			return "Workspace loading is not available in this window.";
+			return Localization.T("Workspace loading is not available in this window.");
 		if (!CanShowInMemory)
 			await RefreshModuleRangesAsync().ConfigureAwait(true);
 		var selected = row;
 		if (selected.Module.Address is not { } address || address == 0)
-			return $"{selected.Name} has no in-memory address. Refresh while a debug session is paused.";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("{0} has no in-memory address. Refresh while a debug session is paused."), selected.Name);
 		if (selected.Module.Size is not { } size || size == 0)
-			return $"{selected.Name} has no known in-memory image size. Refresh module ranges first.";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("{0} has no known in-memory image size. Refresh module ranges first."), selected.Name);
 		if (_extendedService is null)
-			return "Reading process memory requires a debug engine with extended memory support.";
+			return Localization.T("Reading process memory requires a debug engine with extended memory support.");
 		int capped = (int)Math.Min(size, 64UL * 1024 * 1024);
 		var read = await _extendedService.ReadMemoryAsync(address, capped).ConfigureAwait(true);
 		if (_disposed)
-			return "Cancelled.";
+			return Localization.T("Cancelled.");
 		if (!read.Success || read.Bytes.Length == 0)
-			return $"Could not read {selected.Name} from memory: {read.Error ?? "no bytes returned"}";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Could not read {0} from memory: {1}"), selected.Name, read.Error ?? Localization.T("no bytes returned"));
 		try
 		{
 			var assembly = _main.Workspace.LoadAssemblyFromMemory(read.Bytes, string.IsNullOrWhiteSpace(selected.Module.Path) ? selected.Name : selected.Module.Path);
 			_main.Explorer.SelectNodeIfLoaded(assembly.Tree);
-			return $"Loaded {selected.Name} from process memory ({read.Bytes.Length} bytes).";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Loaded {0} from process memory ({1} bytes)."), selected.Name, read.Bytes.Length);
 		}
 		catch (Exception ex)
 		{
-			return $"Could not load {selected.Name} from memory: {ex.Message}";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Could not load {0} from memory: {1}"), selected.Name, ex.Message);
 		}
 	}
 
@@ -3678,28 +3704,28 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 	{
 		row ??= _selectedItem;
 		if (row is null)
-			return "No module selected.";
+			return Localization.T("No module selected.");
 		if (row.Module.Address is not { } address || address == 0)
 		{
 			await RefreshModuleRangesAsync().ConfigureAwait(true);
 			if (row.Module.Address is { } refreshed && refreshed != 0)
 				address = refreshed;
 			else
-				return $"{row.Name} has no in-memory address. Refresh while a debug session is active.";
+				return string.Format(CultureInfo.CurrentCulture, Localization.T("{0} has no in-memory address. Refresh while a debug session is active."), row.Name);
 		}
 		if (_main is null)
-			return "The Debugger window is not available in this window.";
+			return Localization.T("The Debugger window is not available in this window.");
 		if (await _main.ShowModuleInMemoryAsync(address, row.Name, windowIndex).ConfigureAwait(true))
-			return $"Showing {row.Name} at 0x{address:X} in Memory {windowIndex + 1}.";
-		return $"Could not open Memory {windowIndex + 1} for {row.Name}.";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Showing {0} at 0x{1:X} in Memory {2}."), row.Name, address, windowIndex + 1);
+		return string.Format(CultureInfo.CurrentCulture, Localization.T("Could not open Memory {0} for {1}."), windowIndex + 1, row.Name);
 	}
 
 	public async Task<string> SaveModuleAsync(ModuleRowViewModel? row)
 	{
 		if (row is null)
-			return "No module selected.";
+			return Localization.T("No module selected.");
 		if (_main is null)
-			return "Save is not available in this window.";
+			return Localization.T("Save is not available in this window.");
 		string? path = row.Module.Path;
 		bool hasDiskFile = !string.IsNullOrWhiteSpace(path) && File.Exists(path);
 		bool useMemory = !hasDiskFile || row.Module.IsInMemory == true || (row.Module.Address is not null && row.Module.Size is > 0 && row.Module.IsDynamic == true);
@@ -3712,43 +3738,43 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 				if (hasDiskFile)
 					useMemory = false;
 				else
-					return $"{row.Name} has no disk path and no in-memory range to save from.";
+					return string.Format(CultureInfo.CurrentCulture, Localization.T("{0} has no disk path and no in-memory range to save from."), row.Name);
 			}
 			if (useMemory && _extendedService is not null)
 			{
 				string ext = !string.IsNullOrEmpty(path) ? Path.GetExtension(path) : Path.GetExtension(row.Name);
-				string? destination = await _main.Dialogs.PickSaveFileAsync("Save Module", Path.GetFileNameWithoutExtension(row.Name) + (string.IsNullOrEmpty(ext) ? ".dll" : ext), string.IsNullOrEmpty(ext) ? ".dll" : ext).ConfigureAwait(true);
+				string? destination = await _main.Dialogs.PickSaveFileAsync(Localization.T("Save Module"), Path.GetFileNameWithoutExtension(row.Name) + (string.IsNullOrEmpty(ext) ? ".dll" : ext), string.IsNullOrEmpty(ext) ? ".dll" : ext).ConfigureAwait(true);
 				if (string.IsNullOrWhiteSpace(destination))
-					return "Save cancelled.";
+					return Localization.T("Save cancelled.");
 				int capped = (int)Math.Min(size, 64UL * 1024 * 1024);
 				var read = await _extendedService.ReadMemoryAsync(address, capped).ConfigureAwait(true);
 				if (!read.Success || read.Bytes.Length == 0)
-					return $"Could not read {row.Name} from memory: {read.Error ?? "no bytes returned"}";
+					return string.Format(CultureInfo.CurrentCulture, Localization.T("Could not read {0} from memory: {1}"), row.Name, read.Error ?? Localization.T("no bytes returned"));
 				try
 				{
 					await File.WriteAllBytesAsync(destination, read.Bytes).ConfigureAwait(true);
-					return $"Saved {row.Name} from process memory ({read.Bytes.Length} bytes) to {destination}.";
+					return string.Format(CultureInfo.CurrentCulture, Localization.T("Saved {0} from process memory ({1} bytes) to {2}."), row.Name, read.Bytes.Length, destination);
 				}
 				catch (Exception ex)
 				{
-					return $"Save failed: {ex.Message}";
+					return string.Format(CultureInfo.CurrentCulture, Localization.T("Save failed: {0}"), ex.Message);
 				}
 			}
 		}
 		if (!hasDiskFile)
-			return $"Module file not found: {row.Module.Path}";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Module file not found: {0}"), row.Module.Path);
 		string extension = Path.GetExtension(row.Module.Path);
-		string? savePath = await _main.Dialogs.PickSaveFileAsync("Save Module", row.Name, string.IsNullOrEmpty(extension) ? ".dll" : extension).ConfigureAwait(true);
+		string? savePath = await _main.Dialogs.PickSaveFileAsync(Localization.T("Save Module"), row.Name, string.IsNullOrEmpty(extension) ? ".dll" : extension).ConfigureAwait(true);
 		if (string.IsNullOrWhiteSpace(savePath))
-			return "Save cancelled.";
+			return Localization.T("Save cancelled.");
 		try
 		{
 			File.Copy(row.Module.Path, savePath, overwrite: true);
-			return $"Saved {row.Name} to {savePath}.";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Saved {0} to {1}."), row.Name, savePath);
 		}
 		catch (Exception ex)
 		{
-			return $"Save failed: {ex.Message}";
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("Save failed: {0}"), ex.Message);
 		}
 	}
 

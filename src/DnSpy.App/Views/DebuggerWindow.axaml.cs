@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
@@ -47,8 +48,13 @@ public partial class DebuggerWindow : Window
 		_main = main ?? throw new ArgumentNullException(nameof(main));
 		ViewModel = new DebuggerWindowViewModel(main, selectedAssembly, options, debuggingService, debuggerExtension, settings);
 		_main.ActiveDebuggerWindowProvider = () => ViewModel;
+		Localization.EnsureResources();
 		InitializeComponent();
 		DataContext = ViewModel;
+		LocalizeStaticMenus();
+		Opened += (_, _) => LocalizeStaticMenus();
+		LayoutUpdated += (_, _) => LocalizeStaticMenus();
+		CultureService.Changed += OnCultureChanged;
 		_uiReady = true;
 
 		ViewModel.PropertyChanged += OnViewModelPropertyChanged;
@@ -65,6 +71,51 @@ public partial class DebuggerWindow : Window
 	}
 
 	public DebuggerWindowViewModel ViewModel { get; }
+
+	private void OnCultureChanged(object? sender, EventArgs e) => LocalizeStaticMenus();
+
+	private void LocalizeStaticMenus()
+	{
+		if (ThreadsList?.ContextMenu is { } threadsMenu)
+			LocalizeMenuItems(threadsMenu.Items);
+		if (CallStackList?.ContextMenu is { } callStackMenu)
+			LocalizeMenuItems(callStackMenu.Items);
+		if (VariablesTree?.ContextMenu is { } variablesMenu)
+			LocalizeMenuItems(variablesMenu.Items);
+		if (PanesButton?.Flyout is MenuFlyout panesFlyout)
+			LocalizeMenuItems(panesFlyout.Items);
+		if (CallStackOptionsButton?.Flyout is MenuFlyout callStackFlyout)
+			LocalizeMenuItems(callStackFlyout.Items);
+		foreach (var control in this.GetVisualDescendants().OfType<Control>())
+		{
+			if (control.ContextMenu is { } contextMenu)
+				LocalizeMenuItems(contextMenu.Items);
+			if (control is Button { Flyout: MenuFlyout flyout })
+				LocalizeMenuItems(flyout.Items);
+		}
+	}
+
+	private void LocalizeContextMenu_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
+	{
+		if (sender is ContextMenu menu)
+			LocalizeMenuItems(menu.Items);
+	}
+
+	private static void LocalizeMenuItems(Avalonia.Controls.ItemCollection items)
+	{
+		foreach (var item in items.OfType<MenuItem>())
+		{
+			if (item.Tag is string spec && spec.Length > 0)
+			{
+				var parts = spec.Split('|');
+				item.Header = Localization.KeyText(parts[0], parts[0]);
+				if (parts.Length > 1)
+					ToolTip.SetTip(item, Localization.KeyText(parts[1], parts[1]));
+			}
+			if (item.Items.Count > 0)
+				LocalizeMenuItems(item.Items);
+		}
+	}
 
 	/// <summary>The Start Debugging (Debug Program) dialog currently shown from this window, if any.</summary>
 	public DebugProgramDialog? ActiveStartDebuggingDialog { get; private set; }
@@ -317,18 +368,18 @@ public partial class DebuggerWindow : Window
 	{
 		if (ViewModel.MemoryDocument is null)
 		{
-			ViewModel.SetStatusForUi("No memory buffer to save.", isError: true);
+			ViewModel.SetStatusForUi(Localization.T("No memory buffer to save."), isError: true);
 			return;
 		}
 		try
 		{
-			string? path = await _main.Dialogs.PickSaveFileAsync("Save Memory", "Memory.bin", ".bin");
+			string? path = await _main.Dialogs.PickSaveFileAsync(Localization.T("Save Memory"), "Memory.bin", ".bin");
 			if (!string.IsNullOrWhiteSpace(path))
 				await ViewModel.SaveMemoryToFileAsync(path);
 		}
 		catch (Exception ex)
 		{
-			ViewModel.SetStatusForUi($"Save failed: {ex.Message}", isError: true);
+			ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Save failed: {0}"), ex.Message), isError: true);
 		}
 	}
 
@@ -360,26 +411,25 @@ public partial class DebuggerWindow : Window
 	{
 		if (sender is not ContextMenu menu)
 			return;
-		bool paused = ViewModel.IsPaused;
+		LocalizeMenuItems(menu.Items);
 		foreach (var item in menu.Items.OfType<MenuItem>())
 		{
-			if (ReferenceEquals(item, CallStackSetNextMenuItem) || string.Equals(item.Header as string, "Set Next Statement", StringComparison.Ordinal))
+			if (ReferenceEquals(item, CallStackSetNextMenuItem))
 			{
 				item.IsEnabled = ViewModel.CanSetNextStatement;
 				ToolTip.SetTip(item, ViewModel.SetNextStatementSupportText);
 			}
-			else if (ReferenceEquals(item, CallStackUnwindMenuItem) || string.Equals(item.Header as string, "Unwind to Frame", StringComparison.Ordinal))
+			else if (ReferenceEquals(item, CallStackUnwindMenuItem))
 			{
 				item.IsEnabled = ViewModel.CanUnwindToFrame;
 				ToolTip.SetTip(item, ViewModel.UnwindToFrameSupportText);
 			}
-			else if (ReferenceEquals(item, CallStackEditAndContinueMenuItem) || string.Equals(item.Header as string, "Edit and Continue", StringComparison.Ordinal))
+			else if (ReferenceEquals(item, CallStackEditAndContinueMenuItem))
 			{
 				item.IsEnabled = ViewModel.CanEditAndContinue;
 				ToolTip.SetTip(item, ViewModel.EditAndContinueSupportText);
 			}
 		}
-		_ = paused;
 	}
 
 	private void SetNextStatementButton_Click(object? sender, RoutedEventArgs e) =>
@@ -392,22 +442,22 @@ public partial class DebuggerWindow : Window
 	{
 		if (ViewModel.SelectedFrame is not { } frame || string.IsNullOrWhiteSpace(frame.SourcePath) || frame.Line <= 0)
 		{
-			ViewModel.SetStatusForUi("Set Next Statement requires a selected stack frame with a source location.", isError: true);
+			ViewModel.SetStatusForUi(Localization.T("Set Next Statement requires a selected stack frame with a source location."), isError: true);
 			return;
 		}
 		try
 		{
 			var dialog = new InputDialog(
-				"Set Next Statement",
-				$"Target source line in {Path.GetFileName(frame.SourcePath)} (currently stopped at line {frame.Line}):",
+				Localization.T("Set Next Statement"),
+				string.Format(CultureInfo.CurrentCulture, Localization.T("Target source line in {0} (currently stopped at line {1}):"), Path.GetFileName(frame.SourcePath), frame.Line),
 				frame.Line.ToString(CultureInfo.InvariantCulture),
-				"line");
+				Localization.T("line"));
 			var result = await dialog.ShowDialog<string?>(this);
 			if (string.IsNullOrWhiteSpace(result))
 				return;
 			if (!int.TryParse(result.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int line) || line <= 0)
 			{
-				ViewModel.SetStatusForUi("Enter a positive line number for Set Next Statement.", isError: true);
+				ViewModel.SetStatusForUi(Localization.T("Enter a positive line number for Set Next Statement."), isError: true);
 				return;
 			}
 			await ViewModel.SetNextStatementAsync(frame.SourcePath!, line, null);
@@ -428,16 +478,17 @@ public partial class DebuggerWindow : Window
 	{
 		if (sender is not ContextMenu menu)
 			return;
+		LocalizeMenuItems(menu.Items);
 		VariableNodeViewModel? variable = (menu.PlacementTarget as Control)?.DataContext as VariableNodeViewModel ?? ViewModel.SelectedVariable;
 		foreach (var item in menu.Items.OfType<MenuItem>())
 		{
-			if (string.Equals(item.Header as string, "Show in Memory", StringComparison.Ordinal))
+			if (string.Equals(item.Header as string, Localization.T("Show in Memory"), StringComparison.Ordinal))
 			{
 				bool canShow = ViewModel.CanShowInMemory(variable);
 				item.IsEnabled = canShow;
 				ToolTip.SetTip(item, canShow
-					? "Open the Memory pane at this address (DAP readMemory when supported, otherwise ClrMD fallback)."
-					: "Show in Memory is unavailable: this variable has no memory address (DAP memoryReference).");
+					? Localization.T("Open the Memory pane at this address (DAP readMemory when supported, otherwise ClrMD fallback).")
+					: Localization.T("Show in Memory is unavailable: this variable has no memory address (DAP memoryReference)."));
 			}
 		}
 	}
@@ -573,6 +624,7 @@ public partial class DebuggerWindow : Window
 			return;
 		_cleanedUp = true;
 		_isClosed = true;
+		CultureService.Changed -= OnCultureChanged;
 		ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
 		ViewModel.CopyTextRequested -= OnCopyTextRequested;
 		ViewModel.FocusRequested -= OnFocusRequested;
@@ -643,15 +695,15 @@ public partial class DebuggerWindow : Window
 	{
 		try
 		{
-			string? path = await _main.Dialogs.PickSaveFileAsync("Export Breakpoints", "Breakpoints.txt", ".txt");
+			string? path = await _main.Dialogs.PickSaveFileAsync(Localization.T("Export Breakpoints"), "Breakpoints.txt", ".txt");
 			if (string.IsNullOrWhiteSpace(path))
 				return;
 			await File.WriteAllTextAsync(path, text ?? "");
-			ViewModel.SetStatusForUi($"Exported to {path}.");
+			ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Exported to {0}."), path));
 		}
 		catch (Exception ex)
 		{
-			ViewModel.SetStatusForUi($"Export failed: {ex.Message}", isError: true);
+			ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Export failed: {0}"), ex.Message), isError: true);
 		}
 	}
 
@@ -669,12 +721,12 @@ public partial class DebuggerWindow : Window
 				ok = doc is not null;
 			}
 			ViewModel.SetStatusForUi(ok
-				? $"Opened source {Path.GetFileName(request.FilePath)}:{request.Line}."
-				: $"Could not open source {request.FilePath}:{request.Line}.");
+				? string.Format(CultureInfo.CurrentCulture, Localization.T("Opened source {0}:{1}."), Path.GetFileName(request.FilePath), request.Line)
+				: string.Format(CultureInfo.CurrentCulture, Localization.T("Could not open source {0}:{1}."), request.FilePath, request.Line));
 		}
 		catch (Exception ex)
 		{
-			ViewModel.SetStatusForUi($"Go to source failed: {ex.Message}", isError: true);
+			ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Go to source failed: {0}"), ex.Message), isError: true);
 		}
 	}
 
@@ -686,11 +738,11 @@ public partial class DebuggerWindow : Window
 			bool ok = integration is not null &&
 				await integration.RunToCursorAtFrameAsync(ViewModel.SelectedFrame).ConfigureAwait(true);
 			if (!ok)
-				ViewModel.SetStatusForUi("Run To Cursor requires an open document mapping the frame source line.");
+				ViewModel.SetStatusForUi(Localization.T("Run To Cursor requires an open document mapping the frame source line."));
 		}
 		catch (Exception ex)
 		{
-			ViewModel.SetStatusForUi($"Run To Cursor failed: {ex.Message}", isError: true);
+			ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Run To Cursor failed: {0}"), ex.Message), isError: true);
 		}
 	}
 
@@ -807,7 +859,7 @@ public partial class DebuggerWindow : Window
 			if (accepted && dialog.Result is not null)
 			{
 				ViewModel.LaunchEnvironment.CopyFrom(dialog.Result);
-				ViewModel.SetStatusForUi($"Environment updated ({ViewModel.EnvironmentSummaryText}).");
+				ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Environment updated ({0})."), ViewModel.EnvironmentSummaryText));
 			}
 		}
 		catch
@@ -998,13 +1050,13 @@ public partial class DebuggerWindow : Window
 	{
 		try
 		{
-			string? path = await _main.Dialogs.PickSaveFileAsync(selectedOnly ? "Export Selected Breakpoints" : "Export Matching Breakpoints", "Breakpoints.xml", ".xml");
+			string? path = await _main.Dialogs.PickSaveFileAsync(selectedOnly ? Localization.T("Export Selected Breakpoints") : Localization.T("Export Matching Breakpoints"), "Breakpoints.xml", ".xml");
 			if (!string.IsNullOrWhiteSpace(path))
 				await ViewModel.ExportBreakpointsXmlToAsync(path, selectedOnly, includeModuleBreakpoints: false);
 		}
 		catch (Exception ex)
 		{
-			ViewModel.SetStatusForUi($"Export failed: {ex.Message}", isError: true);
+			ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Export failed: {0}"), ex.Message), isError: true);
 		}
 	}
 
@@ -1018,7 +1070,7 @@ public partial class DebuggerWindow : Window
 	{
 		try
 		{
-			var files = await _main.Dialogs.PickFilesAsync("Import Breakpoints");
+			var files = await _main.Dialogs.PickFilesAsync(Localization.T("Import Breakpoints"));
 			if (files is null || files.Length == 0)
 				return;
 			foreach (string file in files)
@@ -1031,7 +1083,7 @@ public partial class DebuggerWindow : Window
 		}
 		catch (Exception ex)
 		{
-			ViewModel.SetStatusForUi($"Import failed: {ex.Message}", isError: true);
+			ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Import failed: {0}"), ex.Message), isError: true);
 		}
 	}
 
@@ -1234,7 +1286,7 @@ public partial class DebuggerWindow : Window
 			return;
 		try
 		{
-			string? alias = await _main.Dialogs.PromptAsync("Rename Thread", $"Display alias for thread #{thread.Id} ({thread.Name}):", thread.Alias, "alias (empty to clear)");
+			string? alias = await _main.Dialogs.PromptAsync(Localization.T("Rename Thread"), string.Format(CultureInfo.CurrentCulture, Localization.T("Display alias for thread #{0} ({1}):"), thread.Id, thread.Name), thread.Alias, Localization.T("alias (empty to clear)"));
 			if (alias is not null)
 				ViewModel.RenameThread(thread, alias);
 		}
@@ -1319,7 +1371,7 @@ public partial class DebuggerWindow : Window
 			if (integration is not null)
 				await integration.RunToCursorAtFrameAsync(frame);
 			else
-				ViewModel.SetStatusForUi("Run To Cursor requires an open main window integration.");
+				ViewModel.SetStatusForUi(Localization.T("Run To Cursor requires an open main window integration."));
 		}
 	}
 
@@ -1439,7 +1491,7 @@ public partial class DebuggerWindow : Window
 		}
 		try
 		{
-			var dialog = new InputDialog("Edit Watch Result", $"New result for '{watch.Expression}':", watch.Result, "value");
+			var dialog = new InputDialog(Localization.T("Edit Watch Result"), string.Format(CultureInfo.CurrentCulture, Localization.T("New result for '{0}':"), watch.Expression), watch.Result, Localization.T("value"));
 			var result = await dialog.ShowDialog<string?>(this);
 			if (result is not null)
 				await ViewModel.EditWatchResultAsync(watch, result);
@@ -1483,7 +1535,7 @@ public partial class DebuggerWindow : Window
 	{
 		try
 		{
-			var dialog = new InputDialog("Edit Watch Expression", $"Expression for watch '{watch.Expression}':", watch.Expression, "expression");
+			var dialog = new InputDialog(Localization.T("Edit Watch Expression"), string.Format(CultureInfo.CurrentCulture, Localization.T("Expression for watch '{0}':"), watch.Expression), watch.Expression, Localization.T("expression"));
 			var result = await dialog.ShowDialog<string?>(this);
 			if (result is not null)
 				await ViewModel.EditWatchAsync(watch, result);
@@ -1548,15 +1600,15 @@ public partial class DebuggerWindow : Window
 	{
 		try
 		{
-			string? path = await _main.Dialogs.PickSaveFileAsync("Save Variables", "Variables.txt", ".txt");
+			string? path = await _main.Dialogs.PickSaveFileAsync(Localization.T("Save Variables"), "Variables.txt", ".txt");
 			if (string.IsNullOrWhiteSpace(path))
 				return;
 			await File.WriteAllTextAsync(path, ViewModel.BuildVariablesText());
-			ViewModel.SetStatusForUi($"Saved variables to {path}.");
+			ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Saved variables to {0}."), path));
 		}
 		catch (Exception ex)
 		{
-			ViewModel.SetStatusForUi($"Save variables failed: {ex.Message}", isError: true);
+			ViewModel.SetStatusForUi(string.Format(CultureInfo.CurrentCulture, Localization.T("Save variables failed: {0}"), ex.Message), isError: true);
 		}
 	}
 
@@ -1567,10 +1619,10 @@ public partial class DebuggerWindow : Window
 		try
 		{
 			var dialog = new InputDialog(
-				"Edit Value",
-				$"New value for {node.Name} (current: {node.Value}):",
+				Localization.T("Edit Value"),
+				string.Format(CultureInfo.CurrentCulture, Localization.T("New value for {0} (current: {1}):"), node.Name, node.Value),
 				node.Value,
-				node.Type.Length > 0 ? node.Type : "value");
+				node.Type.Length > 0 ? node.Type : Localization.T("value"));
 			var result = await dialog.ShowDialog<string?>(this);
 			if (result is not null)
 				await ViewModel.EditVariableAsync(node, result);
