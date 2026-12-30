@@ -4987,54 +4987,853 @@
   </data>
 
 <data name="Recreated_2000">
-    <value>Show module-load messages</value>
+    <value>Показувати повідомлення про завантаження модулів</value>
   </data>
 <data name="Recreated_2001">
-    <value>Show module-unload messages</value>
+    <value>Показувати повідомлення про вивантаження модулів</value>
   </data>
 <data name="Recreated_2002">
-    <value>Show step-filtering messages</value>
+    <value>Показувати повідомлення про фільтрацію кроків</value>
   </data>
 <data name="Recreated_2003">
-    <value>Show Managed Debugging Assistant (MDA) messages</value>
+    <value>Показувати повідомлення керованого помічника відлагодження (MDA)</value>
   </data>
 <data name="Recreated_2004">
-    <value>Show process exit messages</value>
+    <value>Показувати повідомлення про завершення процесів</value>
   </data>
 <data name="Recreated_2005">
-    <value>Show thread exit messages</value>
+    <value>Показувати повідомлення про завершення потоків</value>
   </data>
 <data name="Recreated_2006">
-    <value>Show instruction pointer offset</value>
+    <value>Показувати зміщення вказівника інструкцій</value>
   </data>
 <data name="Recreated_2007">
-    <value>Debug engine</value>
+    <value>Рушій відлагодження</value>
   </data>
 <data name="Recreated_2008">
-    <value>Language</value>
+    <value>Мова</value>
   </data>
 <data name="Recreated_2009">
-    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+    <value>Використовувати обчислення виразів C# або Visual Basic для вибраного рушія відлагодження.</value>
   </data>
 <data name="Recreated_2010">
-    <value>Continue All</value>
+    <value>Продовжити все</value>
   </data>
 <data name="Recreated_2011">
-    <value>Break All Processes</value>
+    <value>Призупинити всі процеси</value>
   </data>
 <data name="Recreated_2012">
-    <value>Detach All</value>
+    <value>Від'єднати все</value>
   </data>
 <data name="Recreated_2013">
-    <value>Terminate All</value>
+    <value>Завершити все</value>
   </data>
 <data name="Recreated_2014">
-    <value>Step Into Current Process</value>
+    <value>Крок всередину в поточному процесі</value>
   </data>
 <data name="Recreated_2015">
-    <value>Step Over Current Process</value>
+    <value>Крок через у поточному процесі</value>
   </data>
 <data name="Recreated_2016">
-    <value>Step Out Current Process</value>
+    <value>Крок назовні в поточному процесі</value>
+  </data>
+<data name="Recreated_5000">
+    <value>Пошук типів, членів, рядків, ресурсів…</value>
+  </data>
+<data name="Recreated_5001">
+    <value>Шукати</value>
+  </data>
+<data name="Recreated_5002">
+    <value>Що шукати</value>
+  </data>
+<data name="Recreated_5003">
+    <value>Члени</value>
+  </data>
+<data name="Recreated_5004">
+    <value>Рядки</value>
+  </data>
+<data name="Recreated_5005">
+    <value>Загальний тип</value>
+  </data>
+<data name="Recreated_5006">
+    <value>Незагальний тип</value>
+  </data>
+<data name="Recreated_5007">
+    <value>Літерал</value>
+  </data>
+<data name="Recreated_5008">
+    <value>Параметр або локальна змінна</value>
+  </data>
+<data name="Recreated_5009">
+    <value>Де шукати</value>
+  </data>
+<data name="Recreated_5010">
+    <value>Всі файли</value>
+  </data>
+<data name="Recreated_5011">
+    <value>Вибрані файли</value>
+  </data>
+<data name="Recreated_5012">
+    <value>Файли в тій самій папці</value>
+  </data>
+<data name="Recreated_5013">
+    <value>Вибраний тип</value>
+  </data>
+<data name="Recreated_5014">
+    <value>Повний збіг слів</value>
+  </data>
+<data name="Recreated_5015">
+    <value>З урахуванням регістру</value>
+  </data>
+<data name="Recreated_5016">
+    <value>Пошук з урахуванням регістру</value>
+  </data>
+<data name="Recreated_5017">
+    <value>Збіг із будь-яким терміном</value>
+  </data>
+<data name="Recreated_5018">
+    <value>Знаходити елементи, що містять будь-який із розділених пробілами термінів (інакше мають збігтися всі терміни)</value>
+  </data>
+<data name="Recreated_5019">
+    <value>Декомпілювати ресурси</value>
+  </data>
+<data name="Recreated_5020">
+    <value>Шукати в тексті/даних ресурсів, а також у назвах ресурсів</value>
+  </data>
+<data name="Recreated_5021">
+    <value>Шукати в збірках фреймворку</value>
+  </data>
+<data name="Recreated_5022">
+    <value>Включати збірки фреймворку, завантажені в робочій області</value>
+  </data>
+<data name="Recreated_5023">
+    <value>Включати типи й члени, створені компілятором</value>
+  </data>
+<data name="Recreated_5024">
+    <value>Регулярний вираз</value>
+  </data>
+<data name="Recreated_5025">
+    <value>Інтерпретувати запит як регулярний вираз (також підтримується синтаксис /regex/)</value>
+  </data>
+<data name="Recreated_5026">
+    <value>Живий пошук (500 мс)</value>
+  </data>
+<data name="Recreated_5027">
+    <value>Автоматично шукати через 500 мс після введення або зміни параметрів</value>
+  </data>
+<data name="Recreated_5028">
+    <value>Підсвічувати результати</value>
+  </data>
+<data name="Recreated_5029">
+    <value>Розфарбовувати заголовки результатів за типом символу</value>
+  </data>
+<data name="Recreated_5030">
+    <value>Спробуйте назву типу, наприклад TaskBoard, назву члена, наприклад StreamAsync, назву ресурсу або рядковий літерал.</value>
+  </data>
+<data name="Recreated_5031">
+    <value>Показати вивід із:</value>
+  </data>
+<data name="Recreated_5032">
+    <value>Виберіть джерело виводу</value>
+  </data>
+<data name="Recreated_5033">
+    <value>Очистити все (Ctrl+L)</value>
+  </data>
+<data name="Recreated_5034">
+    <value>Зберегти (Ctrl+S)</value>
+  </data>
+<data name="Recreated_5035">
+    <value>Фільтр виводу…</value>
+  </data>
+<data name="Recreated_5036">
+    <value>Часові мітки</value>
+  </data>
+<data name="Recreated_5037">
+    <value>Масштаб виводу (%)</value>
+  </data>
+<data name="Recreated_5038">
+    <value>Токени</value>
+  </data>
+<data name="Recreated_5039">
+    <value>Показувати токени метаданих (@XXXXXXXX) у результатах аналізу</value>
+  </data>
+<data name="Recreated_5040">
+    <value>Підсвітка</value>
+  </data>
+<data name="Recreated_5041">
+    <value>Підсвічувати мітки результатів за синтаксисом</value>
+  </data>
+<data name="Recreated_5042">
+    <value>Копіювати вибрані результати як текст із відступами табуляції</value>
+  </data>
+<data name="Recreated_5043">
+    <value>Видалити</value>
+  </data>
+<data name="Recreated_5044">
+    <value>Видалити вибрану ціль аналізу (Del)</value>
+  </data>
+<data name="Recreated_5045">
+    <value>Видалити всі цілі аналізу</value>
+  </data>
+<data name="Recreated_5046">
+    <value>Розгорнути/згорнути цю ціль аналізу</value>
+  </data>
+<data name="Recreated_5047">
+    <value>Видалити ціль аналізу (Del)</value>
+  </data>
+<data name="Recreated_5048">
+    <value>Розгорнути посилання</value>
+  </data>
+<data name="Recreated_5049">
+    <value>Відкрити ›</value>
+  </data>
+<data name="Recreated_5050">
+    <value>Завантаження…</value>
+  </data>
+<data name="Recreated_5051">
+    <value>Будь-який</value>
+  </data>
+<data name="Recreated_5052">
+    <value>Декомпілювати ресурси</value>
+  </data>
+<data name="Recreated_5053">
+    <value>Шукати в збірках фреймворку</value>
+  </data>
+<data name="Recreated_5054">
+    <value>Шукати члени, створені компілятором</value>
+  </data>
+<data name="Recreated_5055">
+    <value>Перейти до посилання в коді</value>
+  </data>
+<data name="Recreated_5056">
+    <value>Перейти до посилання в коді (нова вкладка)</value>
+  </data>
+<data name="Recreated_5057">
+    <value>Показувати токени метаданих</value>
+  </data>
+<data name="Recreated_5058">
+    <value>Розгортати одним клацанням</value>
+  </data>
+<data name="Recreated_5059">
+    <value>Пошук рядкових літералів, констант або аргументів атрибутів…</value>
+  </data>
+<data name="Recreated_5060">
+    <value>Повторно просканувати робочу область (F5)</value>
+  </data>
+<data name="Recreated_5061">
+    <value>Повторно запустити сканування посилань на рядки</value>
+  </data>
+<data name="Recreated_5062">
+    <value>Вид</value>
+  </data>
+<data name="Recreated_5063">
+    <value>Елемент, що посилається</value>
+  </data>
+<data name="Recreated_5064">
+    <value>Відкрити посилання</value>
+  </data>
+<data name="Recreated_5065">
+    <value>Збіг із форматованим рядком</value>
+  </data>
+<data name="Recreated_5066">
+    <value>Створено компілятором</value>
+  </data>
+<data name="Recreated_5067">
+    <value>Фільтр:</value>
+  </data>
+<data name="Recreated_5068">
+    <value>Фільтр поточних результатів…</value>
+  </data>
+<data name="Recreated_5069">
+    <value>Копіювати форматоване</value>
+  </data>
+<data name="Recreated_5070">
+    <value>Копіювати необроблене</value>
+  </data>
+<data name="Recreated_5071">
+    <value>Перейти до посилання в коді (подвійне клацання)</value>
+  </data>
+<data name="Recreated_5072">
+    <value>Перейти до посилання в коді (нова вкладка)</value>
+  </data>
+<data name="Recreated_5073">
+    <value>Не знайдено члена, що містить це посилання на рядок.</value>
+  </data>
+<data name="Recreated_5074">
+    <value>Знайти посилання на рядки в модулі</value>
+  </data>
+<data name="Recreated_5075">
+    <value>Копіювати все</value>
+  </data>
+<data name="Recreated_5076">
+    <value>Показувати віртуальний простір</value>
+  </data>
+<data name="Recreated_5077">
+    <value>Перейти</value>
+  </data>
+<data name="Recreated_5078">
+    <value>Мітки (через кому):</value>
+  </data>
+<data name="Recreated_5079">
+    <value>мітка1, мітка2</value>
+  </data>
+<data name="Recreated_5080">
+    <value>Довідка з пошуку закладок</value>
+  </data>
+<data name="Recreated_5081">
+    <value>Видалити вибрані закладки</value>
+  </data>
+<data name="Recreated_5082">
+    <value>Експортувати вибрані…</value>
+  </data>
+<data name="Recreated_5083">
+    <value>Показувати назви модулів</value>
+  </data>
+<data name="Recreated_5084">
+    <value>Показувати імена параметрів</value>
+  </data>
+<data name="Recreated_5085">
+    <value>Вирізати</value>
+  </data>
+<data name="Recreated_5086">
+    <value>Копіювати код</value>
+  </data>
+<data name="Recreated_5087">
+    <value>Перевірка наявності оновлень…</value>
+  </data>
+<data name="Recreated_5088">
+    <value>Доступне оновлення</value>
+  </data>
+<data name="Recreated_5089">
+    <value>Скопійовано відомості про версію та розширення.</value>
+  </data>
+<data name="Recreated_5090">
+    <value>dnSpy Next — незалежна кросплатформна переробка, натхненна dnSpy / dnSpyEx (GPLv3).</value>
+  </data>
+<data name="Recreated_5091">
+    <value>Новий список</value>
+  </data>
+<data name="Recreated_5092">
+    <value>Новий список збірок</value>
+  </data>
+<data name="Recreated_5093">
+    <value>Назва списку:</value>
+  </data>
+<data name="Recreated_5094">
+    <value>Додати файли до списку</value>
+  </data>
+<data name="Recreated_5095">
+    <value>Локальні змінні та параметри</value>
+  </data>
+<data name="Recreated_5096">
+    <value>Константи</value>
+  </data>
+<data name="Recreated_5097">
+    <value>Методи розширення</value>
+  </data>
+<data name="Recreated_5098">
+    <value>Інтерфейси</value>
+  </data>
+<data name="Recreated_5099">
+    <value>Класи</value>
+  </data>
+<data name="Recreated_5100">
+    <value>Модулі</value>
+  </data>
+<data name="Recreated_5101">
+    <value>Структури</value>
+  </data>
+<data name="Recreated_5102">
+    <value>Перелічення</value>
+  </data>
+<data name="Recreated_5103">
+    <value>Делегати</value>
+  </data>
+<data name="Recreated_5104">
+    <value>Простори імен</value>
+  </data>
+<data name="Recreated_5105">
+    <value>Ключові слова</value>
+  </data>
+<data name="Recreated_5106">
+    <value>Фрагменти коду</value>
+  </data>
+<data name="Recreated_5107">
+    <value>Видалити</value>
+  </data>
+<data name="Recreated_5108">
+    <value>Змінити налаштування</value>
+  </data>
+<data name="Recreated_5109">
+    <value>Трасувальна точка</value>
+  </data>
+<data name="Recreated_5110">
+    <value>Ctrl+клацання, щоб відкрити</value>
+  </data>
+<data name="Recreated_5111">
+    <value>Вибрати поточне слово</value>
+  </data>
+<data name="Recreated_5112">
+    <value>Вирізати рядок</value>
+  </data>
+<data name="Recreated_5113">
+    <value>Видалити рядок</value>
+  </data>
+<data name="Recreated_5114">
+    <value>Відкрити рядок вище</value>
+  </data>
+<data name="Recreated_5115">
+    <value>Відкрити рядок нижче</value>
+  </data>
+<data name="Recreated_5116">
+    <value>Поміняти місцями символи</value>
+  </data>
+<data name="Recreated_5117">
+    <value>Поміняти місцями слова</value>
+  </data>
+<data name="Recreated_5118">
+    <value>Поміняти місцями рядки</value>
+  </data>
+<data name="Recreated_5119">
+    <value>Видалити слово ліворуч</value>
+  </data>
+<data name="Recreated_5120">
+    <value>Видалити слово праворуч</value>
+  </data>
+<data name="Recreated_5121">
+    <value>Перемістити рядки вгору</value>
+  </data>
+<data name="Recreated_5122">
+    <value>Перемістити рядки вниз</value>
+  </data>
+<data name="Recreated_5123">
+    <value>Збільшити відступ виділення</value>
+  </data>
+<data name="Recreated_5124">
+    <value>Зменшити відступ виділення</value>
+  </data>
+<data name="Recreated_5125">
+    <value>Верхній регістр</value>
+  </data>
+<data name="Recreated_5126">
+    <value>Нижній регістр</value>
+  </data>
+<data name="Recreated_5127">
+    <value>Регістр заголовка</value>
+  </data>
+<data name="Recreated_5128">
+    <value>Інвертувати регістр</value>
+  </data>
+<data name="Recreated_5129">
+    <value>Перетворити табуляції на пробіли</value>
+  </data>
+<data name="Recreated_5130">
+    <value>Перетворити пробіли на табуляції</value>
+  </data>
+<data name="Recreated_5131">
+    <value>Інкрементальний пошук назад</value>
+  </data>
+<data name="Recreated_5132">
+    <value>Компілювати</value>
+  </data>
+<data name="Recreated_5133">
+    <value>Подвійне клацання — перейти до закладки; праве клацання — дії із закладкою</value>
+  </data>
+<data name="Recreated_5134">
+    <value>Клацання перемикає; подвійне клацання змінює налаштування; Ctrl+F9 вмикає/вимикає</value>
+  </data>
+<data name="Recreated_5135">
+    <value>Потрібен шлях до файлу.</value>
+  </data>
+<data name="Recreated_5136">
+    <value>Файл Hex-документа не знайдено.</value>
+  </data>
+<data name="Recreated_5137">
+    <value>Документ занадто великий для подання у вигляді масиву байтів.</value>
+  </data>
+<data name="Recreated_5138">
+    <value>Hex-документ доступний лише для читання.</value>
+  </data>
+<data name="Recreated_5139">
+    <value>Дані занадто великі для блоба метаданих.</value>
+  </data>
+<data name="Recreated_5140">
+    <value>Байти</value>
+  </data>
+<data name="Recreated_5141">
+    <value>Виберіть байти для відображення.</value>
+  </data>
+<data name="Recreated_5142">
+    <value>У позиції курсора немає вкладеного файлу.</value>
+  </data>
+<data name="Recreated_5143">
+    <value>У позиції курсора немає посилання на значення поля.</value>
+  </data>
+<data name="Recreated_5144">
+    <value>У позиції курсора немає коду або структури.</value>
+  </data>
+<data name="Recreated_5145" xml:space="preserve">
+    <value>Зміщення: </value>
+  </data>
+<data name="Recreated_5146" xml:space="preserve">
+    <value>Адреса RVA: </value>
+  </data>
+<data name="Recreated_5147" xml:space="preserve">
+    <value>Зміщення у файлі: </value>
+  </data>
+<data name="Recreated_5148" xml:space="preserve">
+    <value>Байти: </value>
+  </data>
+<data name="Recreated_5149" xml:space="preserve">
+    <value>ASCII-текст: </value>
+  </data>
+<data name="Recreated_5150" xml:space="preserve">
+    <value>UTF-8: </value>
+  </data>
+<data name="Recreated_5151" xml:space="preserve">
+    <value>Значення: </value>
+  </data>
+<data name="Recreated_5152">
+    <value>Оновлено з файлу</value>
+  </data>
+<data name="Recreated_5153">
+    <value>Оновлено</value>
+  </data>
+<data name="Recreated_5154">
+    <value>Очікує</value>
+  </data>
+<data name="Recreated_5155">
+    <value>Перевірено</value>
+  </data>
+<data name="Recreated_5156">
+    <value>Не перевірено</value>
+  </data>
+<data name="Recreated_5157">
+    <value>немає зіставлення з вихідним кодом PDB</value>
+  </data>
+<data name="Recreated_5158">
+    <value>Не вдалося відкрити дизасемблювання (IL) для поточного документа.</value>
+  </data>
+<data name="Recreated_5159">
+    <value>Виконання до курсора потребує призупинення відлагодника.</value>
+  </data>
+<data name="Recreated_5160">
+    <value>Відлагодник не призупинено.</value>
+  </data>
+<data name="Recreated_5161">
+    <value>Поточний кадр стека не має позиції у вихідному коді.</value>
+  </data>
+<data name="Recreated_5162">
+    <value>Вибраний кадр не має позиції у вихідному коді для виконання до курсора.</value>
+  </data>
+<data name="Recreated_5163">
+    <value>Немає активного вікна відлагодника.</value>
+  </data>
+<data name="Recreated_5164">
+    <value>Для встановлення наступного оператора потрібна зупинена позиція у вихідному коді.</value>
+  </data>
+<data name="Recreated_5165">
+    <value>Для поточного кадра відкрито кероване IL-дизасемблювання (з міткою «IL (managed)»).</value>
+  </data>
+<data name="Recreated_5166">
+    <value>Для поточного кадра відкрито машинне дизасемблювання.</value>
+  </data>
+<data name="Recreated_5167">
+    <value>Усі завантажені збірки</value>
+  </data>
+<data name="Recreated_5168">
+    <value>Сканування завантажених збірок…</value>
+  </data>
+<data name="Recreated_5169">
+    <value>Скопійовано форматований рядковий літерал.</value>
+  </data>
+<data name="Recreated_5170">
+    <value>Скопійовано необроблений рядковий літерал.</value>
+  </data>
+<data name="Recreated_5171">
+    <value>Пошук завантажених збірок за типом, членом або рядковим літералом.</value>
+  </data>
+<data name="Recreated_5172">
+    <value>Аналіз ще не виконувався</value>
+  </data>
+<data name="Recreated_5173">
+    <value>Виберіть тип або член в оглядачі збірок, потім виберіть «Аналіз» (або натисніть Ctrl+Shift+R).</value>
+  </data>
+<data name="Recreated_5174">
+    <value>Аналіз метаданих IL і графа викликів…</value>
+  </data>
+<data name="Recreated_5175">
+    <value>Рядкові літерали</value>
+  </data>
+<data name="Recreated_5176">
+    <value>Посилання на збірки</value>
+  </data>
+<data name="Recreated_5177">
+    <value>Посилання на модулі</value>
+  </data>
+<data name="Recreated_5178">
+    <value>Результати</value>
+  </data>
+<data name="Recreated_5179">
+    <value>Параметри</value>
+  </data>
+<data name="Recreated_5180">
+    <value>Локальні змінні</value>
+  </data>
+<data name="Recreated_5181">
+    <value>Збірки</value>
+  </data>
+<data name="Recreated_5182">
+    <value>Літерали</value>
+  </data>
+<data name="Recreated_5183">
+    <value>елемент</value>
+  </data>
+<data name="Recreated_5184">
+    <value>Базовий тип</value>
+  </data>
+<data name="Recreated_5185">
+    <value>(документ)</value>
+  </data>
+<data name="Recreated_5186">
+    <value>1 запис</value>
+  </data>
+<data name="Recreated_5187">
+    <value>{0:N0} записів</value>
+  </data>
+<data name="Recreated_5188">
+    <value>1 закладка</value>
+  </data>
+<data name="Recreated_5189">
+    <value>{0:N0} закладок</value>
+  </data>
+<data name="Recreated_5190">
+    <value>Закладка — {0}:{1}</value>
+  </data>
+<data name="Recreated_5191">
+    <value>Модуль: {0}</value>
+  </data>
+<data name="Recreated_5192">
+    <value>Мітки: {0}</value>
+  </data>
+<data name="Recreated_5193" xml:space="preserve">
+    <value>Фільтри стовпців (перед терміном укажіть стовпець і пробіл; додайте ! для інверсії):
+-n &lt;text&gt;  Ім'я
+-l &lt;text&gt;  Мітки
+-o &lt;text&gt;  Розташування
+-m &lt;text&gt;  Модуль
+
+Також приймається: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;. Терміни без стовпця шукаються в усіх стовпцях. Усі терміни об'єднуються за І.</value>
+  </data>
+<data name="Recreated_5194">
+    <value>{0} з {1} закладок</value>
+  </data>
+<data name="Recreated_5195">
+    <value>{0} збірок</value>
+  </data>
+<data name="Recreated_5196">
+    <value>Пошук «{0}»…</value>
+  </data>
+<data name="Recreated_5197">
+    <value>Помилка пошуку: {0}</value>
+  </data>
+<data name="Recreated_5198">
+    <value>Пошук завершився помилкою: {0}</value>
+  </data>
+<data name="Recreated_5199">
+    <value>Недійсний регулярний вираз: {0}</value>
+  </data>
+<data name="Recreated_5200">
+    <value>Занадто багато результатів: досягнуто ліміту в {0:N0} збігів (показано {1:N0}). Уточніть запит.</value>
+  </data>
+<data name="Recreated_5201">
+    <value>Немає збігів для «{0}»</value>
+  </data>
+<data name="Recreated_5202">
+    <value>1 збіг для «{0}»</value>
+  </data>
+<data name="Recreated_5203">
+    <value>{0:N0} збігів для «{1}»</value>
+  </data>
+<data name="Recreated_5204">
+    <value>{0} — груп: {1}, елементів: {2}</value>
+  </data>
+<data name="Recreated_5205">
+    <value>Пошук посилань на рядки в модулі — {0}</value>
+  </data>
+<data name="Recreated_5206">
+    <value>Платформа .NET {0} · {1}</value>
+  </data>
+<data name="Recreated_5207">
+    <value>Профіль: {0}</value>
+  </data>
+<data name="Recreated_5208">
+    <value>Не вдалося перевірити оновлення: {0}</value>
+  </data>
+<data name="Recreated_5209">
+    <value>Запущено останню версію (v{0}).</value>
+  </data>
+<data name="Recreated_5210">
+    <value>Доступна нова версія v{0}.</value>
+  </data>
+<data name="Recreated_5211" xml:space="preserve">
+    <value>Доступна новіша версія v{0}.
+{1}</value>
+  </data>
+<data name="Recreated_5212">
+    <value>{0} файл(ів) у списку «{1}» більше не існує.</value>
+  </data>
+<data name="Recreated_5213">
+    <value>Показано файлів: {0}: {1}</value>
+  </data>
+<data name="Recreated_5214">
+    <value>Показано файлів: {0}: {1} · відсутні: {2}</value>
+  </data>
+<data name="Recreated_5215">
+    <value>{0} у {1}</value>
+  </data>
+<data name="Recreated_5216">
+    <value>Токен: 0x{0:X8}</value>
+  </data>
+<data name="Recreated_5217">
+    <value>Рядок {0}</value>
+  </data>
+<data name="Recreated_5218">
+    <value>Рядок {0}: {1}</value>
+  </data>
+<data name="Recreated_5219">
+    <value>Умова (при зміні): {0}</value>
+  </data>
+<data name="Recreated_5220">
+    <value>Умова: {0}</value>
+  </data>
+<data name="Recreated_5221">
+    <value>Лічильник влучань: {0}</value>
+  </data>
+<data name="Recreated_5222">
+    <value>Фільтр: {0}</value>
+  </data>
+<data name="Recreated_5223">
+    <value>Журнал: {0}</value>
+  </data>
+<data name="Recreated_5224">
+    <value>Журнал (зупинка): {0}</value>
+  </data>
+<data name="Recreated_5225">
+    <value>Не вдалося встановити точку зупинки в {0}:{1} — {2}</value>
+  </data>
+<data name="Recreated_5226">
+    <value>Немає зіставлення з вихідним кодом PDB для {0}; через DAP setFunctionBreakpoints (Type::Method) додано {1} {2} на вході методів.</value>
+  </data>
+<data name="Recreated_5227">
+    <value>Для {0} не знайдено методів, зіставлених із вихідним кодом, або функціональних точок зупинки (відсутній PDB або методи не мають точок послідовності).</value>
+  </data>
+<data name="Recreated_5228">
+    <value>({0} шляхів до вихідних файлів PDB відсутні на диску; надіслані як точки зупинки за шляхом PDB, і netcoredbg може все ще прив'язати їх через PDB)</value>
+  </data>
+<data name="Recreated_5229">
+    <value>Додано {0} {1} для {2}.{3}</value>
+  </data>
+<data name="Recreated_5230">
+    <value>Точки зупинки класу для {0} вже існують.</value>
+  </data>
+<data name="Recreated_5231">
+    <value>Зупинитися при викиданні {0}.</value>
+  </data>
+<data name="Recreated_5232">
+    <value>Жоден відкритий документ не зіставляється з {0}:{1}.</value>
+  </data>
+<data name="Recreated_5233">
+    <value>Не вдалося встановити тимчасову точку зупинки в {0}:{1}.</value>
+  </data>
+<data name="Recreated_5234">
+    <value>Виконання до курсора ({0}:{1})…</value>
+  </data>
+<data name="Recreated_5235">
+    <value>Вихідний файл не знайдено: {0}</value>
+  </data>
+<data name="Recreated_5236">
+    <value>Не вдалося відкрити вихідний файл: {0}</value>
+  </data>
+<data name="Recreated_5237">
+    <value>Дизасемблювання (резервний варіант IL) недоступне: модуль «{0}» не завантажено в робочій області.</value>
+  </data>
+<data name="Recreated_5238">
+    <value>Відкрито IL-дизасемблювання (заміна машинному дизасемблюванню; в адаптері немає DAP disassemble) для {0}.</value>
+  </data>
+<data name="Recreated_5239">
+    <value>Відкрито {0} для посилання на рядок {1}</value>
+  </data>
+<data name="Recreated_5240">
+    <value>Немає посилань, що відповідають «{0}»</value>
+  </data>
+<data name="Recreated_5241">
+    <value>Посилань: {0:N0} за {1:0} мс</value>
+  </data>
+<data name="Recreated_5242">
+    <value>Посилань: {0:N0} за {1:0} мс (усічено)</value>
+  </data>
+<data name="Recreated_5243">
+    <value>Показано байти 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5244">
+    <value>Показано всі байти ({0:N0})</value>
+  </data>
+<data name="Recreated_5245">
+    <value>Вибраний файл ({0:N0} байт)</value>
+  </data>
+<data name="Recreated_5246">
+    <value>Вибрано вкладений файл 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5247">
+    <value>Вибрано поле 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5248">
+    <value>Вибрано: {0}</value>
+  </data>
+<data name="Recreated_5249">
+    <value>Виконано перехід за посиланням на 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5250">
+    <value>Виконано перехід за посиланням на 0x{0:X}</value>
+  </data>
+<data name="Recreated_5251">
+    <value>Виконано перехід до 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5252">
+    <value>Виконано перехід до токена метаданих 0x{0:X8} ({1})</value>
+  </data>
+<data name="Recreated_5253">
+    <value>Очищено {0} байт(ів) за адресою 0x{1:X}</value>
+  </data>
+<data name="Recreated_5254">
+    <value>Вставлено ({0})</value>
+  </data>
+<data name="Recreated_5255">
+    <value>Не вдалося вставити ({0})</value>
+  </data>
+<data name="Recreated_5257">
+    <value>Відносні позиції увімкнено</value>
+  </data>
+<data name="Recreated_5258">
+    <value>Відносні позиції вимкнено</value>
+  </data>
+<data name="Recreated_5259">
+    <value>трасувальні точки</value>
+  </data>
+<data name="Recreated_5260">
+    <value>точки зупинки</value>
+  </data>
+<data name="Recreated_5261">
+    <value>трасувальні точки класу</value>
+  </data>
+<data name="Recreated_5262">
+    <value>точки зупинки класу</value>
+  </data>
+<data name="Recreated_5263">
+    <value>Результатів: {0:N0}</value>
+  </data>
+<data name="Recreated_5264">
+    <value>На цьому рядку немає точки зупинки для ввімкнення або вимкнення.</value>
   </data>
 </root>

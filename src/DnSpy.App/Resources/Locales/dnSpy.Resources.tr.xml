@@ -4983,54 +4983,853 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
   </data>
 
 <data name="Recreated_2000">
-    <value>Show module-load messages</value>
+    <value>Modül yükleme iletilerini göster</value>
   </data>
 <data name="Recreated_2001">
-    <value>Show module-unload messages</value>
+    <value>Modül kaldırma iletilerini göster</value>
   </data>
 <data name="Recreated_2002">
-    <value>Show step-filtering messages</value>
+    <value>Adım filtreleme iletilerini göster</value>
   </data>
 <data name="Recreated_2003">
-    <value>Show Managed Debugging Assistant (MDA) messages</value>
+    <value>Yönetilen Hata Ayıklama Yardımcısı (MDA) iletilerini göster</value>
   </data>
 <data name="Recreated_2004">
-    <value>Show process exit messages</value>
+    <value>İşlem çıkış iletilerini göster</value>
   </data>
 <data name="Recreated_2005">
-    <value>Show thread exit messages</value>
+    <value>İş parçacığı çıkış iletilerini göster</value>
   </data>
 <data name="Recreated_2006">
-    <value>Show instruction pointer offset</value>
+    <value>Komut işaretçisi ofsetini göster</value>
   </data>
 <data name="Recreated_2007">
-    <value>Debug engine</value>
+    <value>Hata ayıklama motoru</value>
   </data>
 <data name="Recreated_2008">
-    <value>Language</value>
+    <value>Dil</value>
   </data>
 <data name="Recreated_2009">
-    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+    <value>Seçili hata ayıklama motoru için C# veya Visual Basic ifade değerlendirmesini kullanın.</value>
   </data>
 <data name="Recreated_2010">
-    <value>Continue All</value>
+    <value>Tümünü Devam Ettir</value>
   </data>
 <data name="Recreated_2011">
-    <value>Break All Processes</value>
+    <value>Tüm İşlemleri Kes</value>
   </data>
 <data name="Recreated_2012">
-    <value>Detach All</value>
+    <value>Tümünü Ayır</value>
   </data>
 <data name="Recreated_2013">
-    <value>Terminate All</value>
+    <value>Tümünü Sonlandır</value>
   </data>
 <data name="Recreated_2014">
-    <value>Step Into Current Process</value>
+    <value>Geçerli İşlemin İçine Adımla</value>
   </data>
 <data name="Recreated_2015">
-    <value>Step Over Current Process</value>
+    <value>Geçerli İşlemin Üzerinden Adımla</value>
   </data>
 <data name="Recreated_2016">
-    <value>Step Out Current Process</value>
+    <value>Geçerli İşlemin Dışına Adımla</value>
+  </data>
+<data name="Recreated_5000">
+    <value>Tür, üye, dize ve kaynak ara…</value>
+  </data>
+<data name="Recreated_5001">
+    <value>Aranan</value>
+  </data>
+<data name="Recreated_5002">
+    <value>Ne aranacağı</value>
+  </data>
+<data name="Recreated_5003">
+    <value>Üyeler</value>
+  </data>
+<data name="Recreated_5004">
+    <value>Dizeler</value>
+  </data>
+<data name="Recreated_5005">
+    <value>Genel tür</value>
+  </data>
+<data name="Recreated_5006">
+    <value>Genel olmayan tür</value>
+  </data>
+<data name="Recreated_5007">
+    <value>Değişmez</value>
+  </data>
+<data name="Recreated_5008">
+    <value>Parametre veya yerel değişken</value>
+  </data>
+<data name="Recreated_5009">
+    <value>Nerede aranacağı</value>
+  </data>
+<data name="Recreated_5010">
+    <value>Tüm dosyalar</value>
+  </data>
+<data name="Recreated_5011">
+    <value>Seçili dosyalar</value>
+  </data>
+<data name="Recreated_5012">
+    <value>Aynı klasördeki dosyalar</value>
+  </data>
+<data name="Recreated_5013">
+    <value>Seçili tür</value>
+  </data>
+<data name="Recreated_5014">
+    <value>Tam sözcük eşleştir</value>
+  </data>
+<data name="Recreated_5015">
+    <value>Büyük/küçük harf duyarlı</value>
+  </data>
+<data name="Recreated_5016">
+    <value>Büyük/küçük harf duyarlı arama</value>
+  </data>
+<data name="Recreated_5017">
+    <value>Herhangi bir terimle eşleştir</value>
+  </data>
+<data name="Recreated_5018">
+    <value>Boşlukla ayrılmış herhangi bir terimi içeren öğelerle eşleştir (aksi halde tüm terimler eşleşmelidir)</value>
+  </data>
+<data name="Recreated_5019">
+    <value>Kaynakları geri derle</value>
+  </data>
+<data name="Recreated_5020">
+    <value>Kaynak adlarının yanı sıra kaynak metni/verileri içinde de ara</value>
+  </data>
+<data name="Recreated_5021">
+    <value>Çerçeve derlemelerinde ara</value>
+  </data>
+<data name="Recreated_5022">
+    <value>Çalışma alanında yüklü çerçeve derlemelerini dâhil et</value>
+  </data>
+<data name="Recreated_5023">
+    <value>Derleyici tarafından oluşturulan türleri ve üyeleri dâhil et</value>
+  </data>
+<data name="Recreated_5024">
+    <value>Düzenli ifade</value>
+  </data>
+<data name="Recreated_5025">
+    <value>Sorguyu düzenli ifade olarak yorumla (/regex/ sözdizimini de destekler)</value>
+  </data>
+<data name="Recreated_5026">
+    <value>Canlı arama (500 ms)</value>
+  </data>
+<data name="Recreated_5027">
+    <value>Yazdıktan veya seçenekleri değiştirdikten 500 ms sonra otomatik ara</value>
+  </data>
+<data name="Recreated_5028">
+    <value>Sonuçları sözdizimiyle renklendir</value>
+  </data>
+<data name="Recreated_5029">
+    <value>Sonuç başlıklarını simge türüne göre renklendir</value>
+  </data>
+<data name="Recreated_5030">
+    <value>TaskBoard gibi bir tür adı, StreamAsync gibi bir üye adı, bir kaynak adı veya bir dize değişmezi deneyin.</value>
+  </data>
+<data name="Recreated_5031">
+    <value>Çıktıyı buradan göster:</value>
+  </data>
+<data name="Recreated_5032">
+    <value>Çıktı kaynağını seçin</value>
+  </data>
+<data name="Recreated_5033">
+    <value>Tümünü Temizle (Ctrl+L)</value>
+  </data>
+<data name="Recreated_5034">
+    <value>Kaydet (Ctrl+S)</value>
+  </data>
+<data name="Recreated_5035">
+    <value>Çıktıyı filtrele…</value>
+  </data>
+<data name="Recreated_5036">
+    <value>Zaman damgaları</value>
+  </data>
+<data name="Recreated_5037">
+    <value>Çıktı yakınlaştırması (%)</value>
+  </data>
+<data name="Recreated_5038">
+    <value>Belirteçler</value>
+  </data>
+<data name="Recreated_5039">
+    <value>Analiz sonuçlarında meta veri belirteçlerini (@XXXXXXXX) göster</value>
+  </data>
+<data name="Recreated_5040">
+    <value>Vurgula</value>
+  </data>
+<data name="Recreated_5041">
+    <value>Sonuç etiketlerini sözdizimiyle renklendir</value>
+  </data>
+<data name="Recreated_5042">
+    <value>Seçili sonuçları sekme girintili metin olarak kopyala</value>
+  </data>
+<data name="Recreated_5043">
+    <value>Kaldır</value>
+  </data>
+<data name="Recreated_5044">
+    <value>Seçili çözümlenen hedefi kaldır (Del)</value>
+  </data>
+<data name="Recreated_5045">
+    <value>Tüm çözümlenen hedefleri kaldır</value>
+  </data>
+<data name="Recreated_5046">
+    <value>Bu çözümlenen hedefi genişlet/daralt</value>
+  </data>
+<data name="Recreated_5047">
+    <value>Çözümlenen hedefi kaldır (Del)</value>
+  </data>
+<data name="Recreated_5048">
+    <value>Başvuruları genişlet</value>
+  </data>
+<data name="Recreated_5049">
+    <value>Aç ›</value>
+  </data>
+<data name="Recreated_5050">
+    <value>Yükleniyor…</value>
+  </data>
+<data name="Recreated_5051">
+    <value>Herhangi biri</value>
+  </data>
+<data name="Recreated_5052">
+    <value>Kaynakları Geri Derle</value>
+  </data>
+<data name="Recreated_5053">
+    <value>Çerçeve Derlemelerinde Ara</value>
+  </data>
+<data name="Recreated_5054">
+    <value>Derleyici Tarafından Oluşturulan Üyeleri Ara</value>
+  </data>
+<data name="Recreated_5055">
+    <value>Koddaki Başvuruya Git</value>
+  </data>
+<data name="Recreated_5056">
+    <value>Koddaki Başvuruya Git (Yeni Sekme)</value>
+  </data>
+<data name="Recreated_5057">
+    <value>Meta Veri Belirteçlerini Göster</value>
+  </data>
+<data name="Recreated_5058">
+    <value>Tek Tıkla Genişlet</value>
+  </data>
+<data name="Recreated_5059">
+    <value>Dize değişmezleri, sabitler veya öznitelik bağımsız değişkenleri ara…</value>
+  </data>
+<data name="Recreated_5060">
+    <value>Çalışma alanını yeniden tara (F5)</value>
+  </data>
+<data name="Recreated_5061">
+    <value>Dize başvuru taramasını yeniden çalıştır</value>
+  </data>
+<data name="Recreated_5062">
+    <value>Tür</value>
+  </data>
+<data name="Recreated_5063">
+    <value>Başvuran</value>
+  </data>
+<data name="Recreated_5064">
+    <value>Başvuruyu Aç</value>
+  </data>
+<data name="Recreated_5065">
+    <value>Biçimlendirilmiş dizeyle eşleştir</value>
+  </data>
+<data name="Recreated_5066">
+    <value>Derleyici tarafından oluşturulmuş</value>
+  </data>
+<data name="Recreated_5067">
+    <value>Filtre:</value>
+  </data>
+<data name="Recreated_5068">
+    <value>Geçerli sonuçları filtrele…</value>
+  </data>
+<data name="Recreated_5069">
+    <value>Biçimlendirilmişi Kopyala</value>
+  </data>
+<data name="Recreated_5070">
+    <value>Ham Veriyi Kopyala</value>
+  </data>
+<data name="Recreated_5071">
+    <value>Koddaki Başvuruya Git (Çift Tıkla)</value>
+  </data>
+<data name="Recreated_5072">
+    <value>Koddaki Başvuruya Git (Yeni Sekme)</value>
+  </data>
+<data name="Recreated_5073">
+    <value>Bu dize başvurusunu içeren üye bulunamadı.</value>
+  </data>
+<data name="Recreated_5074">
+    <value>Modüldeki Dize Başvurularını Bul</value>
+  </data>
+<data name="Recreated_5075">
+    <value>Tümünü Kopyala</value>
+  </data>
+<data name="Recreated_5076">
+    <value>Sanal Alanı Göster</value>
+  </data>
+<data name="Recreated_5077">
+    <value>Git</value>
+  </data>
+<data name="Recreated_5078">
+    <value>Etiketler (virgülle ayrılmış):</value>
+  </data>
+<data name="Recreated_5079">
+    <value>etiket1, etiket2</value>
+  </data>
+<data name="Recreated_5080">
+    <value>Yer İmi Arama Yardımı</value>
+  </data>
+<data name="Recreated_5081">
+    <value>Seçili Yer İmlerini Kaldır</value>
+  </data>
+<data name="Recreated_5082">
+    <value>Seçilenleri Dışa Aktar…</value>
+  </data>
+<data name="Recreated_5083">
+    <value>Modül Adlarını Göster</value>
+  </data>
+<data name="Recreated_5084">
+    <value>Parametre Adlarını Göster</value>
+  </data>
+<data name="Recreated_5085">
+    <value>Kes</value>
+  </data>
+<data name="Recreated_5086">
+    <value>Kodu Kopyala</value>
+  </data>
+<data name="Recreated_5087">
+    <value>Güncellemeler denetleniyor…</value>
+  </data>
+<data name="Recreated_5088">
+    <value>Güncelleme Mevcut</value>
+  </data>
+<data name="Recreated_5089">
+    <value>Sürüm ve uzantı bilgileri kopyalandı.</value>
+  </data>
+<data name="Recreated_5090">
+    <value>dnSpy Next, dnSpy / dnSpyEx'ten (GPLv3) esinlenen bağımsız, platformlar arası bir yeniden yapılandırmadır.</value>
+  </data>
+<data name="Recreated_5091">
+    <value>Yeni Liste</value>
+  </data>
+<data name="Recreated_5092">
+    <value>Yeni Derleme Listesi</value>
+  </data>
+<data name="Recreated_5093">
+    <value>Liste adı:</value>
+  </data>
+<data name="Recreated_5094">
+    <value>Listeye Dosya Ekle</value>
+  </data>
+<data name="Recreated_5095">
+    <value>Yerel Değişkenler ve Parametreler</value>
+  </data>
+<data name="Recreated_5096">
+    <value>Sabitler</value>
+  </data>
+<data name="Recreated_5097">
+    <value>Uzantı Metotları</value>
+  </data>
+<data name="Recreated_5098">
+    <value>Arabirimler</value>
+  </data>
+<data name="Recreated_5099">
+    <value>Sınıflar</value>
+  </data>
+<data name="Recreated_5100">
+    <value>Modüller</value>
+  </data>
+<data name="Recreated_5101">
+    <value>Yapılar</value>
+  </data>
+<data name="Recreated_5102">
+    <value>Numaralandırmalar</value>
+  </data>
+<data name="Recreated_5103">
+    <value>Temsilciler</value>
+  </data>
+<data name="Recreated_5104">
+    <value>İsim Alanları</value>
+  </data>
+<data name="Recreated_5105">
+    <value>Anahtar Sözcükler</value>
+  </data>
+<data name="Recreated_5106">
+    <value>Kod Parçacıkları</value>
+  </data>
+<data name="Recreated_5107">
+    <value>Sil</value>
+  </data>
+<data name="Recreated_5108">
+    <value>Ayarları Düzenle</value>
+  </data>
+<data name="Recreated_5109">
+    <value>İzleme Noktası</value>
+  </data>
+<data name="Recreated_5110">
+    <value>Açmak için Ctrl+Tıkla</value>
+  </data>
+<data name="Recreated_5111">
+    <value>Geçerli Sözcüğü Seç</value>
+  </data>
+<data name="Recreated_5112">
+    <value>Satırı Kes</value>
+  </data>
+<data name="Recreated_5113">
+    <value>Satırı Sil</value>
+  </data>
+<data name="Recreated_5114">
+    <value>Üstteki Satırı Aç</value>
+  </data>
+<data name="Recreated_5115">
+    <value>Alttaki Satırı Aç</value>
+  </data>
+<data name="Recreated_5116">
+    <value>Karakterleri Yer Değiştir</value>
+  </data>
+<data name="Recreated_5117">
+    <value>Sözcükleri Yer Değiştir</value>
+  </data>
+<data name="Recreated_5118">
+    <value>Satırları Yer Değiştir</value>
+  </data>
+<data name="Recreated_5119">
+    <value>Soldaki Sözcüğü Sil</value>
+  </data>
+<data name="Recreated_5120">
+    <value>Sağdaki Sözcüğü Sil</value>
+  </data>
+<data name="Recreated_5121">
+    <value>Satırları Yukarı Taşı</value>
+  </data>
+<data name="Recreated_5122">
+    <value>Satırları Aşağı Taşı</value>
+  </data>
+<data name="Recreated_5123">
+    <value>Seçimi Girintile</value>
+  </data>
+<data name="Recreated_5124">
+    <value>Seçimin Girintisini Azalt</value>
+  </data>
+<data name="Recreated_5125">
+    <value>Büyük Harf</value>
+  </data>
+<data name="Recreated_5126">
+    <value>Küçük Harf</value>
+  </data>
+<data name="Recreated_5127">
+    <value>Başlık Biçimi</value>
+  </data>
+<data name="Recreated_5128">
+    <value>Harf Durumunu Değiştir</value>
+  </data>
+<data name="Recreated_5129">
+    <value>Sekmeleri Boşluklara Dönüştür</value>
+  </data>
+<data name="Recreated_5130">
+    <value>Boşlukları Sekmelere Dönüştür</value>
+  </data>
+<data name="Recreated_5131">
+    <value>Geriye Doğru Artımlı Arama</value>
+  </data>
+<data name="Recreated_5132">
+    <value>Derle</value>
+  </data>
+<data name="Recreated_5133">
+    <value>Yer imine gitmek için çift tıklayın; yer imi işlemleri için sağ tıklayın</value>
+  </data>
+<data name="Recreated_5134">
+    <value>Tıklama değiştirir; çift tıklama ayarları düzenler; Ctrl+F9 etkinleştirmeyi/devre dışı bırakmayı değiştirir</value>
+  </data>
+<data name="Recreated_5135">
+    <value>Bir dosya yolu gereklidir.</value>
+  </data>
+<data name="Recreated_5136">
+    <value>Hex belgesi dosyası bulunamadı.</value>
+  </data>
+<data name="Recreated_5137">
+    <value>Belge, bayt dizisi olarak somutlaştırılamayacak kadar büyük.</value>
+  </data>
+<data name="Recreated_5138">
+    <value>Hex belgesi salt okunurdur.</value>
+  </data>
+<data name="Recreated_5139">
+    <value>Veriler bir meta veri blobu için çok büyük.</value>
+  </data>
+<data name="Recreated_5140">
+    <value>Bayt</value>
+  </data>
+<data name="Recreated_5141">
+    <value>Gösterilecek baytları seçin.</value>
+  </data>
+<data name="Recreated_5142">
+    <value>Düzeltme iminde iç içe dosya yok.</value>
+  </data>
+<data name="Recreated_5143">
+    <value>Düzeltme iminde alan değeri başvurusu yok.</value>
+  </data>
+<data name="Recreated_5144">
+    <value>Düzeltme iminde kod veya yapı yok.</value>
+  </data>
+<data name="Recreated_5145" xml:space="preserve">
+    <value>Ofset: </value>
+  </data>
+<data name="Recreated_5146" xml:space="preserve">
+    <value>RVA adresi: </value>
+  </data>
+<data name="Recreated_5147" xml:space="preserve">
+    <value>Dosya ofseti: </value>
+  </data>
+<data name="Recreated_5148" xml:space="preserve">
+    <value>Baytlar: </value>
+  </data>
+<data name="Recreated_5149" xml:space="preserve">
+    <value>ASCII metni: </value>
+  </data>
+<data name="Recreated_5150" xml:space="preserve">
+    <value>UTF-8: </value>
+  </data>
+<data name="Recreated_5151" xml:space="preserve">
+    <value>Değer: </value>
+  </data>
+<data name="Recreated_5152">
+    <value>Dosyadan yenilendi</value>
+  </data>
+<data name="Recreated_5153">
+    <value>Yenilendi</value>
+  </data>
+<data name="Recreated_5154">
+    <value>Bekliyor</value>
+  </data>
+<data name="Recreated_5155">
+    <value>Doğrulandı</value>
+  </data>
+<data name="Recreated_5156">
+    <value>Doğrulanmadı</value>
+  </data>
+<data name="Recreated_5157">
+    <value>PDB kaynak eşlemesi yok</value>
+  </data>
+<data name="Recreated_5158">
+    <value>Geçerli belge için ayrıştırma (IL) açılamadı.</value>
+  </data>
+<data name="Recreated_5159">
+    <value>İmlece Kadar Çalıştırma, hata ayıklayıcının duraklatılmış olmasını gerektirir.</value>
+  </data>
+<data name="Recreated_5160">
+    <value>Hata ayıklayıcı duraklatılmadı.</value>
+  </data>
+<data name="Recreated_5161">
+    <value>Geçerli yığın çerçevesinin kaynak konumu yok.</value>
+  </data>
+<data name="Recreated_5162">
+    <value>Seçili çerçevenin İmlece Kadar Çalıştırma için kaynak konumu yok.</value>
+  </data>
+<data name="Recreated_5163">
+    <value>Etkin hata ayıklayıcı penceresi yok.</value>
+  </data>
+<data name="Recreated_5164">
+    <value>Sonraki Deyimi Ayarla için durdurulmuş bir kaynak konumu gerekir.</value>
+  </data>
+<data name="Recreated_5165">
+    <value>Geçerli çerçeve için yönetilen IL ayrıştırması açıldı (IL (managed) etiketli).</value>
+  </data>
+<data name="Recreated_5166">
+    <value>Geçerli çerçeve için yerel ayrıştırma açıldı.</value>
+  </data>
+<data name="Recreated_5167">
+    <value>Tüm yüklü derlemeler</value>
+  </data>
+<data name="Recreated_5168">
+    <value>Yüklü derlemeler taranıyor…</value>
+  </data>
+<data name="Recreated_5169">
+    <value>Biçimlendirilmiş dize değişmezi kopyalandı.</value>
+  </data>
+<data name="Recreated_5170">
+    <value>Ham dize değişmezi kopyalandı.</value>
+  </data>
+<data name="Recreated_5171">
+    <value>Yüklü derlemelerde tür, üye veya dize değişmeziyle arayın.</value>
+  </data>
+<data name="Recreated_5172">
+    <value>Henüz çözümlenmedi</value>
+  </data>
+<data name="Recreated_5173">
+    <value>Derleme Gezgininde bir tür veya üye seçin, ardından Çözümle'yi seçin (veya Ctrl+Shift+R tuşlarına basın).</value>
+  </data>
+<data name="Recreated_5174">
+    <value>IL meta verileri ve çağrı grafiği çözümleniyor…</value>
+  </data>
+<data name="Recreated_5175">
+    <value>Dize değişmezleri</value>
+  </data>
+<data name="Recreated_5176">
+    <value>Derleme başvuruları</value>
+  </data>
+<data name="Recreated_5177">
+    <value>Modül başvuruları</value>
+  </data>
+<data name="Recreated_5178">
+    <value>Sonuçlar</value>
+  </data>
+<data name="Recreated_5179">
+    <value>Parametreler</value>
+  </data>
+<data name="Recreated_5180">
+    <value>Yereller</value>
+  </data>
+<data name="Recreated_5181">
+    <value>Derlemeler</value>
+  </data>
+<data name="Recreated_5182">
+    <value>Değişmezler</value>
+  </data>
+<data name="Recreated_5183">
+    <value>öğe</value>
+  </data>
+<data name="Recreated_5184">
+    <value>Temel Tür</value>
+  </data>
+<data name="Recreated_5185">
+    <value>(belge)</value>
+  </data>
+<data name="Recreated_5186">
+    <value>1 giriş</value>
+  </data>
+<data name="Recreated_5187">
+    <value>{0:N0} giriş</value>
+  </data>
+<data name="Recreated_5188">
+    <value>1 yer imi</value>
+  </data>
+<data name="Recreated_5189">
+    <value>{0:N0} yer imi</value>
+  </data>
+<data name="Recreated_5190">
+    <value>Yer imi — {0}:{1}</value>
+  </data>
+<data name="Recreated_5191">
+    <value>Modül: {0}</value>
+  </data>
+<data name="Recreated_5192">
+    <value>Etiketler: {0}</value>
+  </data>
+<data name="Recreated_5193" xml:space="preserve">
+    <value>Sütun filtreleri (bir terimin başına sütun ve bir boşluk ekleyin; tersine çevirmek için ! ekleyin):
+-n &lt;text&gt;  Ad
+-l &lt;text&gt;  Etiketler
+-o &lt;text&gt;  Konum
+-m &lt;text&gt;  Modül
+
+Ayrıca kabul edilir: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;. Sütunsuz terimler tüm sütunlarla eşleşir. Tüm terimler VE ile birleştirilir.</value>
+  </data>
+<data name="Recreated_5194">
+    <value>{1} yer iminden {0}</value>
+  </data>
+<data name="Recreated_5195">
+    <value>{0} derleme</value>
+  </data>
+<data name="Recreated_5196">
+    <value>"{0}" aranıyor…</value>
+  </data>
+<data name="Recreated_5197">
+    <value>Arama hatası: {0}</value>
+  </data>
+<data name="Recreated_5198">
+    <value>Arama başarısız: {0}</value>
+  </data>
+<data name="Recreated_5199">
+    <value>Geçersiz düzenli ifade: {0}</value>
+  </data>
+<data name="Recreated_5200">
+    <value>Çok fazla sonuç: {0:N0} eşleşmede sonuç sınırına ulaşıldı ({1:N0} gösteriliyor). Aramayı daraltın.</value>
+  </data>
+<data name="Recreated_5201">
+    <value>"{0}" için eşleşme yok</value>
+  </data>
+<data name="Recreated_5202">
+    <value>"{0}" için 1 eşleşme</value>
+  </data>
+<data name="Recreated_5203">
+    <value>"{1}" için {0:N0} eşleşme</value>
+  </data>
+<data name="Recreated_5204">
+    <value>{0} — {1} grup, {2} öğe</value>
+  </data>
+<data name="Recreated_5205">
+    <value>Modüldeki Dize Başvurularını Bul — {0}</value>
+  </data>
+<data name="Recreated_5206">
+    <value>.NET {0} çalışma zamanı · {1}</value>
+  </data>
+<data name="Recreated_5207">
+    <value>Profil: {0}</value>
+  </data>
+<data name="Recreated_5208">
+    <value>Güncelleme denetimi başarısız: {0}</value>
+  </data>
+<data name="Recreated_5209">
+    <value>En son sürüm çalışıyor (v{0}).</value>
+  </data>
+<data name="Recreated_5210">
+    <value>Yeni sürüm v{0} mevcut.</value>
+  </data>
+<data name="Recreated_5211" xml:space="preserve">
+    <value>Daha yeni bir sürüm v{0} mevcut.
+{1}</value>
+  </data>
+<data name="Recreated_5212">
+    <value>'{1}' listesindeki {0} dosya artık mevcut değil.</value>
+  </data>
+<data name="Recreated_5213">
+    <value>{0} dosya gösteriliyor: {1}</value>
+  </data>
+<data name="Recreated_5214">
+    <value>{0} dosya gösteriliyor: {1} · {2} eksik</value>
+  </data>
+<data name="Recreated_5215">
+    <value>{1} içinde {0}</value>
+  </data>
+<data name="Recreated_5216">
+    <value>Belirteç: 0x{0:X8}</value>
+  </data>
+<data name="Recreated_5217">
+    <value>Satır {0}</value>
+  </data>
+<data name="Recreated_5218">
+    <value>Satır {0}: {1}</value>
+  </data>
+<data name="Recreated_5219">
+    <value>Koşul (değiştiğinde): {0}</value>
+  </data>
+<data name="Recreated_5220">
+    <value>Koşul: {0}</value>
+  </data>
+<data name="Recreated_5221">
+    <value>İsabet sayısı: {0}</value>
+  </data>
+<data name="Recreated_5222">
+    <value>Filtre: {0}</value>
+  </data>
+<data name="Recreated_5223">
+    <value>Günlük: {0}</value>
+  </data>
+<data name="Recreated_5224">
+    <value>Günlük (kesme): {0}</value>
+  </data>
+<data name="Recreated_5225">
+    <value>{0}:{1} konumuna kesme noktası ayarlanamaz — {2}</value>
+  </data>
+<data name="Recreated_5226">
+    <value>{0} için PDB kaynak eşlemesi yok; DAP setFunctionBreakpoints (Type::Method) aracılığıyla yöntem girişinde {1} {2} eklendi.</value>
+  </data>
+<data name="Recreated_5227">
+    <value>{0} için kaynakla eşlenmiş yöntem veya işlev kesme noktası bulunamadı (PDB eksik ya da yöntemlerin sıra noktası yok).</value>
+  </data>
+<data name="Recreated_5228">
+    <value>({0} PDB kaynak yolu diskte yok; PDB yolu kesme noktaları olarak gönderildi ve netcoredbg yine de PDB aracılığıyla bağlayabilir)</value>
+  </data>
+<data name="Recreated_5229">
+    <value>{2}.{3} için {0} {1} eklendi</value>
+  </data>
+<data name="Recreated_5230">
+    <value>{0} için sınıf kesme noktaları zaten var.</value>
+  </data>
+<data name="Recreated_5231">
+    <value>{0} fırlatıldığında kes.</value>
+  </data>
+<data name="Recreated_5232">
+    <value>Açık bir belge {0}:{1} konumunu eşlemez.</value>
+  </data>
+<data name="Recreated_5233">
+    <value>{0}:{1} konumuna geçici kesme noktası ayarlanamadı.</value>
+  </data>
+<data name="Recreated_5234">
+    <value>İmlece kadar çalıştırılıyor ({0}:{1})…</value>
+  </data>
+<data name="Recreated_5235">
+    <value>Kaynak dosya bulunamadı: {0}</value>
+  </data>
+<data name="Recreated_5236">
+    <value>Kaynak dosya açılamadı: {0}</value>
+  </data>
+<data name="Recreated_5237">
+    <value>Ayrıştırma (IL yedeği) kullanılamıyor: '{0}' modülü çalışma alanında yüklü değil.</value>
+  </data>
+<data name="Recreated_5238">
+    <value>{0} için IL ayrıştırması açıldı (yerel ayrıştırma yedeği; bağdaştırıcıda DAP disassemble yok).</value>
+  </data>
+<data name="Recreated_5239">
+    <value>{1} dize başvurusu için {0} açıldı</value>
+  </data>
+<data name="Recreated_5240">
+    <value>"{0}" ile eşleşen başvuru yok</value>
+  </data>
+<data name="Recreated_5241">
+    <value>{1:0} ms içinde {0:N0} başvuru</value>
+  </data>
+<data name="Recreated_5242">
+    <value>{1:0} ms içinde {0:N0} başvuru (kısaltıldı)</value>
+  </data>
+<data name="Recreated_5243">
+    <value>0x{0:X}..0x{1:X} baytları gösteriliyor</value>
+  </data>
+<data name="Recreated_5244">
+    <value>Tüm {0:N0} bayt gösteriliyor</value>
+  </data>
+<data name="Recreated_5245">
+    <value>Seçili dosya ({0:N0} bayt)</value>
+  </data>
+<data name="Recreated_5246">
+    <value>0x{0:X}..0x{1:X} iç içe dosyası seçildi</value>
+  </data>
+<data name="Recreated_5247">
+    <value>0x{0:X}..0x{1:X} alanı seçildi</value>
+  </data>
+<data name="Recreated_5248">
+    <value>{0} seçildi</value>
+  </data>
+<data name="Recreated_5249">
+    <value>0x{0:X} ({1}) başvurusu izlendi</value>
+  </data>
+<data name="Recreated_5250">
+    <value>0x{0:X} başvurusu izlendi</value>
+  </data>
+<data name="Recreated_5251">
+    <value>0x{0:X} ({1}) konumuna gidildi</value>
+  </data>
+<data name="Recreated_5252">
+    <value>0x{0:X8} ({1}) meta veri belirtecine gidildi</value>
+  </data>
+<data name="Recreated_5253">
+    <value>0x{1:X} adresinde {0} bayt temizlendi</value>
+  </data>
+<data name="Recreated_5254">
+    <value>Yapıştırıldı ({0})</value>
+  </data>
+<data name="Recreated_5255">
+    <value>Yapıştırma ({0}) başarısız</value>
+  </data>
+<data name="Recreated_5257">
+    <value>Göreli konumlar etkinleştirildi</value>
+  </data>
+<data name="Recreated_5258">
+    <value>Göreli konumlar devre dışı bırakıldı</value>
+  </data>
+<data name="Recreated_5259">
+    <value>izleme noktası</value>
+  </data>
+<data name="Recreated_5260">
+    <value>kesme noktası</value>
+  </data>
+<data name="Recreated_5261">
+    <value>sınıf izleme noktası</value>
+  </data>
+<data name="Recreated_5262">
+    <value>sınıf kesme noktası</value>
+  </data>
+<data name="Recreated_5263">
+    <value>{0:N0} sonuç</value>
+  </data>
+<data name="Recreated_5264">
+    <value>Bu satırda etkinleştirilecek veya devre dışı bırakılacak kesme noktası yok.</value>
   </data>
 </root>
