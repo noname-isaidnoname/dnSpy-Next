@@ -2073,4 +2073,2848 @@ A szűrő a Szerelvény Böngésző beállításainál módosítható.</value>
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>OpCode</value>
   </data>
+  <data name="Button_SaveCode" xml:space="preserve">
+    <value>_Kód mentése...</value>
+  </data>
+  <data name="CopyFullNameCommand" xml:space="preserve">
+    <value>Teljes név másolása</value>
+  </data>
+  <data name="Options_Misc_CheckForUpdatesOnStartup" xml:space="preserve">
+    <value>Frissítések keresése indításkor</value>
+  </data>
+  <data name="Options_Misc_Button_ResetIgnoredUpdates" xml:space="preserve">
+    <value>Figyelmen kívül hagyott frissítések visszaállítása</value>
+  </data>
+  <data name="RestartAsAdministratorCommand" xml:space="preserve">
+    <value>Újraindítás rendszergazdaként</value>
+  </data>
+  <data name="SavingCode" xml:space="preserve">
+    <value>Mentés...</value>
+  </data>
+  <data name="DisplaySettings_RestoreAssemblies" xml:space="preserve">
+    <value>Szerelvények visszaállítása indításkor</value>
+  </data>
+  <data name="ExportToProject_UseSDKStyleProjectFormat" xml:space="preserve">
+    <value>_SDK-stílusú projektformátum használata</value>
+  </data>
+  <data name="ExportToProject_WarningLogMsg" xml:space="preserve">
+    <value>Figyelmeztetési napló</value>
+  </data>
+  <data name="AboutScreen_CheckForUpdates" xml:space="preserve">
+    <value>Frissítések keresése</value>
+  </data>
+  <data name="AboutScreen_CheckingForUpdates" xml:space="preserve">
+    <value>Frissítések keresése...</value>
+  </data>
+  <data name="AboutScreen_FailedToRetrieveUpdateInfo" xml:space="preserve">
+    <value>Nem sikerült lekérni a frissítési információkat!</value>
+  </data>
+  <data name="AboutScreen_NewUpdateAvailable" xml:space="preserve">
+    <value>Elérhető a dnSpy új verziója: {0}. Megnyitja a letöltési oldalt?</value>
+  </data>
+  <data name="AboutScreen_RunningLatestVersion" xml:space="preserve">
+    <value>A dnSpy legújabb verzióját használja!</value>
+  </data>
+  <data name="SearchWindow_SearchCompilerGeneratedMembers" xml:space="preserve">
+    <value>Fordító által generált tagok keresése</value>
+  </data>
+  <data name="InfoBar_NewUpdateAvailable" xml:space="preserve">
+    <value>Elérhető a dnSpy új verziója: {0}</value>
+  </data>
+  <data name="InfoBar_OpenDownloadPage" xml:space="preserve">
+    <value>Letöltési oldal megnyitása</value>
+  </data>
+  <data name="InfoBar_IgnoreThisUpdate" xml:space="preserve">
+    <value>Frissítés figyelmen kívül hagyása</value>
+  </data>
+  <data name="Recreated_0005" xml:space="preserve">
+    <value>Minden fül bezárása kivéve ezt (Ablak)</value>
+  </data>
+  <data name="Recreated_0006" xml:space="preserve">
+    <value>Minden csoport bezárása kivéve ezt</value>
+  </data>
+  <data name="Recreated_0012" xml:space="preserve">
+    <value>✕</value>
+  </data>
+  <data name="Recreated_0013" xml:space="preserve">
+    <value>Bezárás (Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0014" xml:space="preserve">
+    <value>Minden dokumentum bezárása</value>
+  </data>
+  <data name="Recreated_0015" xml:space="preserve">
+    <value>_Szerelvény megnyitása…</value>
+  </data>
+  <data name="Recreated_0018" xml:space="preserve">
+    <value>_Szerelvény létrehozása…</value>
+  </data>
+  <data name="Recreated_0019" xml:space="preserve">
+    <value>_NetModule létrehozása…</value>
+  </data>
+  <data name="Recreated_0022" xml:space="preserve">
+    <value>_Modul visszafordítása</value>
+  </data>
+  <data name="Recreated_0023" xml:space="preserve">
+    <value>_Hexa szerkesztő megnyitása</value>
+  </data>
+  <data name="Recreated_0025" xml:space="preserve">
+    <value>_Összes mentése</value>
+  </data>
+  <data name="Recreated_0026" xml:space="preserve">
+    <value>Szerelvény mentése _másként…</value>
+  </data>
+  <data name="Recreated_0027" xml:space="preserve">
+    <value>_Modul mentése…</value>
+  </data>
+  <data name="Recreated_0028" xml:space="preserve">
+    <value>Szerelvény _újratöltése</value>
+  </data>
+  <data name="Recreated_0030" xml:space="preserve">
+    <value>Fül _bezárása</value>
+  </data>
+  <data name="Recreated_0031" xml:space="preserve">
+    <value>_Minden dokumentum bezárása</value>
+  </data>
+  <data name="Recreated_0032" xml:space="preserve">
+    <value>Minden _szerelvény bezárása</value>
+  </data>
+  <data name="Recreated_0033" xml:space="preserve">
+    <value>Régi memóriabeli modulok bezárása</value>
+  </data>
+  <data name="Recreated_0034" xml:space="preserve">
+    <value>Minden keretrendszer-szerelvény bezárása</value>
+  </data>
+  <data name="Recreated_0035" xml:space="preserve">
+    <value>Minden hiányzó fájl bezárása</value>
+  </data>
+  <data name="Recreated_0038" xml:space="preserve">
+    <value>_Keresés…</value>
+  </data>
+  <data name="Recreated_0039" xml:space="preserve">
+    <value>_Csere…</value>
+  </data>
+  <data name="Recreated_0043" xml:space="preserve">
+    <value>Szerelvények _keresése…</value>
+  </data>
+  <data name="Recreated_0044" xml:space="preserve">
+    <value>_Sztringhivatkozások keresése a modulban</value>
+  </data>
+  <data name="Recreated_0045" xml:space="preserve">
+    <value>Ugrás _ide</value>
+  </data>
+  <data name="Recreated_0047" xml:space="preserve">
+    <value>Ugrás MD-tábla _sorára…</value>
+  </data>
+  <data name="Recreated_0048" xml:space="preserve">
+    <value>Ugrás _sorra…</value>
+  </data>
+  <data name="Recreated_0051" xml:space="preserve">
+    <value>Ugrás a következő könyvjelzőre (F2; Ctrl+K, Ctrl+N; Ctrl+B, Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0052" xml:space="preserve">
+    <value>Ugrás az előző könyvjelzőre (Shift+F2; Ctrl+K, Ctrl+P; Ctrl+B, Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0055" xml:space="preserve">
+    <value>Kijelölt könyvjelzők eltávolítása</value>
+  </data>
+  <data name="Recreated_0056" xml:space="preserve">
+    <value>Egyező könyvjelzők eltávolítása</value>
+  </data>
+  <data name="Recreated_0058" xml:space="preserve">
+    <value>Minden könyvjelző törlése</value>
+  </data>
+  <data name="Recreated_0059" xml:space="preserve">
+    <value>Könyvjelző engedélyezése/letiltása</value>
+  </data>
+  <data name="Recreated_0062" xml:space="preserve">
+    <value>Egyező könyvjelzők váltása</value>
+  </data>
+  <data name="Recreated_0063" xml:space="preserve">
+    <value>Könyvjelzők exportálása…</value>
+  </data>
+  <data name="Recreated_0064" xml:space="preserve">
+    <value>Könyvjelzők importálása…</value>
+  </data>
+  <data name="Recreated_0065" xml:space="preserve">
+    <value>Formázott könyvjelzők másolása</value>
+  </data>
+  <data name="Recreated_0066" xml:space="preserve">
+    <value>Könyvjelzők ablak megjelenítése</value>
+  </data>
+  <data name="Recreated_0067" xml:space="preserve">
+    <value>Könyvjelzők megjelenítése (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0068" xml:space="preserve">
+    <value>_Átnevezés…</value>
+  </data>
+  <data name="Recreated_0069" xml:space="preserve">
+    <value>Típusok áthelyezése üres névtérbe</value>
+  </data>
+  <data name="Recreated_0070" xml:space="preserve">
+    <value>Névtér átnevezése…</value>
+  </data>
+  <data name="Recreated_0071" xml:space="preserve">
+    <value>_Metódus szerkesztése (C#)…</value>
+  </data>
+  <data name="Recreated_0072" xml:space="preserve">
+    <value>_Osztály szerkesztése (C#)…</value>
+  </data>
+  <data name="Recreated_0073" xml:space="preserve">
+    <value>Osztály_tagok hozzáadása (C#)…</value>
+  </data>
+  <data name="Recreated_0074" xml:space="preserve">
+    <value>_Osztály hozzáadása (C#)…</value>
+  </data>
+  <data name="Recreated_0075" xml:space="preserve">
+    <value>_Függőségek betöltése</value>
+  </data>
+  <data name="Recreated_0076" xml:space="preserve">
+    <value>Függőségek betöltése _rekurzívan</value>
+  </data>
+  <data name="Recreated_0077" xml:space="preserve">
+    <value>Metadata szerkesztés visszavonása</value>
+  </data>
+  <data name="Recreated_0078" xml:space="preserve">
+    <value>Metadata szerkesztés újra</value>
+  </data>
+  <data name="Recreated_0079" xml:space="preserve">
+    <value>Típus létrehozása…</value>
+  </data>
+  <data name="Recreated_0080" xml:space="preserve">
+    <value>Beágyazott típus létrehozása…</value>
+  </data>
+  <data name="Recreated_0081" xml:space="preserve">
+    <value>Típus szerkesztése…</value>
+  </data>
+  <data name="Recreated_0082" xml:space="preserve">
+    <value>Típus törlése</value>
+  </data>
+  <data name="Recreated_0083" xml:space="preserve">
+    <value>Típus duplikálása…</value>
+  </data>
+  <data name="Recreated_0084" xml:space="preserve">
+    <value>Metódus létrehozása…</value>
+  </data>
+  <data name="Recreated_0085" xml:space="preserve">
+    <value>Metódus szerkesztése… (Metadata)</value>
+  </data>
+  <data name="Recreated_0086" xml:space="preserve">
+    <value>Metódus törlése</value>
+  </data>
+  <data name="Recreated_0087" xml:space="preserve">
+    <value>Metódus duplikálása…</value>
+  </data>
+  <data name="Recreated_0088" xml:space="preserve">
+    <value>Mező létrehozása…</value>
+  </data>
+  <data name="Recreated_0089" xml:space="preserve">
+    <value>Mező szerkesztése… (Metadata)</value>
+  </data>
+  <data name="Recreated_0090" xml:space="preserve">
+    <value>Mező törlése</value>
+  </data>
+  <data name="Recreated_0091" xml:space="preserve">
+    <value>Mező duplikálása…</value>
+  </data>
+  <data name="Recreated_0092" xml:space="preserve">
+    <value>Tulajdonság létrehozása…</value>
+  </data>
+  <data name="Recreated_0093" xml:space="preserve">
+    <value>Tulajdonság szerkesztése… (Metadata)</value>
+  </data>
+  <data name="Recreated_0094" xml:space="preserve">
+    <value>Tulajdonság törlése</value>
+  </data>
+  <data name="Recreated_0095" xml:space="preserve">
+    <value>Tulajdonság duplikálása…</value>
+  </data>
+  <data name="Recreated_0096" xml:space="preserve">
+    <value>Esemény létrehozása…</value>
+  </data>
+  <data name="Recreated_0097" xml:space="preserve">
+    <value>Esemény szerkesztése… (Metadata)</value>
+  </data>
+  <data name="Recreated_0098" xml:space="preserve">
+    <value>Esemény törlése</value>
+  </data>
+  <data name="Recreated_0099" xml:space="preserve">
+    <value>Esemény duplikálása…</value>
+  </data>
+  <data name="Recreated_0100" xml:space="preserve">
+    <value>Erőforrás létrehozása…</value>
+  </data>
+  <data name="Recreated_0101" xml:space="preserve">
+    <value>Fájl erőforrás létrehozása…</value>
+  </data>
+  <data name="Recreated_0102" xml:space="preserve">
+    <value>Szerelvényhez kapcsolt erőforrás létrehozása…</value>
+  </data>
+  <data name="Recreated_0103" xml:space="preserve">
+    <value>Fájlhoz kapcsolt erőforrás létrehozása…</value>
+  </data>
+  <data name="Recreated_0104" xml:space="preserve">
+    <value>Erőforrás szerkesztése…</value>
+  </data>
+  <data name="Recreated_0105" xml:space="preserve">
+    <value>Erőforrás törlése</value>
+  </data>
+  <data name="Recreated_0106" xml:space="preserve">
+    <value>Szerelvény szerkesztése…</value>
+  </data>
+  <data name="Recreated_0107" xml:space="preserve">
+    <value>Modul szerkesztése…</value>
+  </data>
+  <data name="Recreated_0108" xml:space="preserve">
+    <value>Névtér törlése</value>
+  </data>
+  <data name="Recreated_0109" xml:space="preserve">
+    <value>IL utasítások szerkesztése…</value>
+  </data>
+  <data name="Recreated_0110" xml:space="preserve">
+    <value>Metódustörzs helyettesítése csonkkal</value>
+  </data>
+  <data name="Recreated_0111" xml:space="preserve">
+    <value>Alapértelmezett érték visszaadása</value>
+  </data>
+  <data name="Recreated_0112" xml:space="preserve">
+    <value>True visszaadása</value>
+  </data>
+  <data name="Recreated_0113" xml:space="preserve">
+    <value>False visszaadása</value>
+  </data>
+  <data name="Recreated_0114" xml:space="preserve">
+    <value>Null visszaadása</value>
+  </data>
+  <data name="Recreated_0115" xml:space="preserve">
+    <value>Null kiváltása</value>
+  </data>
+  <data name="Recreated_0116" xml:space="preserve">
+    <value>IL bájtok másolása</value>
+  </data>
+  <data name="Recreated_0118" xml:space="preserve">
+    <value>Sortörés váltása (Ctrl+E, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0120" xml:space="preserve">
+    <value>Zárójel párosítás</value>
+  </data>
+  <data name="Recreated_0123" xml:space="preserve">
+    <value>Nagyítás</value>
+  </data>
+  <data name="Recreated_0124" xml:space="preserve">
+    <value>Kicsinyítés</value>
+  </data>
+  <data name="Recreated_0125" xml:space="preserve">
+    <value>Nagyítás visszaállítása</value>
+  </data>
+  <data name="Recreated_0126" xml:space="preserve">
+    <value>C#</value>
+  </data>
+  <data name="Recreated_0127" xml:space="preserve">
+    <value>IL</value>
+  </data>
+  <data name="Recreated_0128" xml:space="preserve">
+    <value>VB</value>
+  </data>
+  <data name="Recreated_0129" xml:space="preserve">
+    <value>_Felhasználói felület nyelve</value>
+  </data>
+  <data name="Recreated_0131" xml:space="preserve">
+    <value>Szerelvény Böngésző eszközablak megjelenítése vagy elrejtése</value>
+  </data>
+  <data name="Recreated_0132" xml:space="preserve">
+    <value>Kimenet eszközablak megjelenítése vagy elrejtése</value>
+  </data>
+  <data name="Recreated_0133" xml:space="preserve">
+    <value>_C# interaktív</value>
+  </data>
+  <data name="Recreated_0134" xml:space="preserve">
+    <value>C# interaktív eszközablak megjelenítése vagy elrejtése</value>
+  </data>
+  <data name="Recreated_0135" xml:space="preserve">
+    <value>Könyvjelzők eszközablak és navigáció</value>
+  </data>
+  <data name="Recreated_0136" xml:space="preserve">
+    <value>Könyvjelzők _ablak</value>
+  </data>
+  <data name="Recreated_0137" xml:space="preserve">
+    <value>Könyvjelzők eszközablak megjelenítése vagy elrejtése (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0138" xml:space="preserve">
+    <value>Ugrás a _következő könyvjelzőre</value>
+  </data>
+  <data name="Recreated_0139" xml:space="preserve">
+    <value>Ugrás az _előző könyvjelzőre</value>
+  </data>
+  <data name="Recreated_0140" xml:space="preserve">
+    <value>Keresési _találatok</value>
+  </data>
+  <data name="Recreated_0141" xml:space="preserve">
+    <value>_Elemző</value>
+  </data>
+  <data name="Recreated_0142" xml:space="preserve">
+    <value>_Hibakeresés és diagnosztika</value>
+  </data>
+  <data name="Recreated_0143" xml:space="preserve">
+    <value>_Sztringhivatkozások</value>
+  </data>
+  <data name="Recreated_0144" xml:space="preserve">
+    <value>_Minden eszközablak elrejtése</value>
+  </data>
+  <data name="Recreated_0145" xml:space="preserve">
+    <value>Szerelvény Böngésző mozgatása</value>
+  </data>
+  <data name="Recreated_0146" xml:space="preserve">
+    <value>Könyvjelzők ablak mozgatása</value>
+  </data>
+  <data name="Recreated_0147" xml:space="preserve">
+    <value>_IL megjelenítése</value>
+  </data>
+  <data name="Recreated_0148" xml:space="preserve">
+    <value>_C# megjelenítése</value>
+  </data>
+  <data name="Recreated_0149" xml:space="preserve">
+    <value>_VB megjelenítése</value>
+  </data>
+  <data name="Recreated_0150" xml:space="preserve">
+    <value>_Metadata</value>
+  </data>
+  <data name="Recreated_0151" xml:space="preserve">
+    <value>Folyamat_e_xplorer</value>
+  </data>
+  <data name="Recreated_0153" xml:space="preserve">
+    <value>_AsmEditor</value>
+  </data>
+  <data name="Recreated_0154" xml:space="preserve">
+    <value>_Szimbólum átnevezése…</value>
+  </data>
+  <data name="Recreated_0155" xml:space="preserve">
+    <value>_Teljes modul IL szerkesztése…</value>
+  </data>
+  <data name="Recreated_0156" xml:space="preserve">
+    <value>IL módosítások _összeállítása és alkalmazása</value>
+  </data>
+  <data name="Recreated_0157" xml:space="preserve">
+    <value>_Elemzés</value>
+  </data>
+  <data name="Recreated_0158" xml:space="preserve">
+    <value>_Kijelölt elemzése</value>
+  </data>
+  <data name="Recreated_0159" xml:space="preserve">
+    <value>Szerelvény _metadata megnyitása</value>
+  </data>
+  <data name="Recreated_0160" xml:space="preserve">
+    <value>Teljes _modul visszafordítása</value>
+  </data>
+  <data name="Recreated_0161" xml:space="preserve">
+    <value>_Hibakeresés</value>
+  </data>
+  <data name="Recreated_0163" xml:space="preserve">
+    <value>_Töréspontok</value>
+  </data>
+  <data name="Recreated_0164" xml:space="preserve">
+    <value>_Kivételbeállítások</value>
+  </data>
+  <data name="Recreated_0165" xml:space="preserve">
+    <value>_Modulok</value>
+  </data>
+  <data name="Recreated_0166" xml:space="preserve">
+    <value>_Hibakeresés indítása…</value>
+  </data>
+  <data name="Recreated_0167" xml:space="preserve">
+    <value>Indítás _hibakeresés nélkül</value>
+  </data>
+  <data name="Recreated_0168" xml:space="preserve">
+    <value>_Csatlakozás folyamathoz…</value>
+  </data>
+  <data name="Recreated_0169" xml:space="preserve">
+    <value>_Töréspont váltása</value>
+  </data>
+  <data name="Recreated_0170" xml:space="preserve">
+    <value>Töréspont engedélyezése/letiltása</value>
+  </data>
+  <data name="Recreated_0171" xml:space="preserve">
+    <value>_Minden töréspont törlése</value>
+  </data>
+  <data name="Recreated_0172" xml:space="preserve">
+    <value>Minden töréspont _engedélyezése</value>
+  </data>
+  <data name="Recreated_0173" xml:space="preserve">
+    <value>Minden töréspont _letiltása</value>
+  </data>
+  <data name="Recreated_0174" xml:space="preserve">
+    <value>_Folytatás</value>
+  </data>
+  <data name="Recreated_0175" xml:space="preserve">
+    <value>_Összes megszakítása</value>
+  </data>
+  <data name="Recreated_0176" xml:space="preserve">
+    <value>_Leállítás</value>
+  </data>
+  <data name="Recreated_0177" xml:space="preserve">
+    <value>_Újraindítás</value>
+  </data>
+  <data name="Recreated_0178" xml:space="preserve">
+    <value>B_elépés</value>
+  </data>
+  <data name="Recreated_0179" xml:space="preserve">
+    <value>_Kilépés</value>
+  </data>
+  <data name="Recreated_0180" xml:space="preserve">
+    <value>Kilépés az eljárásból</value>
+  </data>
+  <data name="Recreated_0181" xml:space="preserve">
+    <value>_Következő utasítás megjelenítése</value>
+  </data>
+  <data name="Recreated_0182" xml:space="preserve">
+    <value>_Ugrás a disassembly megjelenítéséhez</value>
+  </data>
+  <data name="Recreated_0183" xml:space="preserve">
+    <value>_Hibakereső megnyitása…</value>
+  </data>
+  <data name="Recreated_0184" xml:space="preserve">
+    <value>_Program indítása…</value>
+  </data>
+  <data name="Recreated_0185" xml:space="preserve">
+    <value>_Folyamatkezelő</value>
+  </data>
+  <data name="Recreated_0186" xml:space="preserve">
+    <value>_Diagnosztikai pillanatkép készítése…</value>
+  </data>
+  <data name="Recreated_0187" xml:space="preserve">
+    <value>Folyamatok és munkamenetek _frissítése</value>
+  </data>
+  <data name="Recreated_0188" xml:space="preserve">
+    <value>Kijelölt munkamenet leállítása</value>
+  </data>
+  <data name="Recreated_0192" xml:space="preserve">
+    <value>_Vízszintes fülcsoportok használata az ablakban</value>
+  </data>
+  <data name="Recreated_0193" xml:space="preserve">
+    <value>_Függőleges fülcsoportok használata az ablakban</value>
+  </data>
+  <data name="Recreated_0196" xml:space="preserve">
+    <value>_Minden fül áthelyezése a következő fülcsoportba</value>
+  </data>
+  <data name="Recreated_0197" xml:space="preserve">
+    <value>Minden fül áthelyezése az előző fülcsoportba</value>
+  </data>
+  <data name="Recreated_0198" xml:space="preserve">
+    <value>Csoport mozgatása _utána</value>
+  </data>
+  <data name="Recreated_0199" xml:space="preserve">
+    <value>Csoport mozgatása _elé</value>
+  </data>
+  <data name="Recreated_0203" xml:space="preserve">
+    <value>Minden fül bezárása kivéve ezt</value>
+  </data>
+  <data name="Recreated_0204" xml:space="preserve">
+    <value>_Nyitott fülek</value>
+  </data>
+  <data name="Recreated_0207" xml:space="preserve">
+    <value>_Bővítmények…</value>
+  </data>
+  <data name="Recreated_0208" xml:space="preserve">
+    <value>_Névjegy: dnSpy Next</value>
+  </data>
+  <data name="Recreated_0209" xml:space="preserve">
+    <value>Szerelvény megnyitása (Ctrl+O)</value>
+  </data>
+  <data name="Recreated_0210" xml:space="preserve">
+    <value>Összes mentése (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0211" xml:space="preserve">
+    <value>Szerelvény mentése másként…</value>
+  </data>
+  <data name="Recreated_0212" xml:space="preserve">
+    <value>Metadata szerkesztés visszavonása (Ctrl+Z)</value>
+  </data>
+  <data name="Recreated_0213" xml:space="preserve">
+    <value>Metadata szerkesztés újra (Ctrl+Y)</value>
+  </data>
+  <data name="Recreated_0214" xml:space="preserve">
+    <value>Szerelvény újratöltése (Ctrl+R)</value>
+  </data>
+  <data name="Recreated_0215" xml:space="preserve">
+    <value>Exportálás projektbe (Ctrl+E)</value>
+  </data>
+  <data name="Recreated_0216" xml:space="preserve">
+    <value>Visszafelé navigálás (Backspace)</value>
+  </data>
+  <data name="Recreated_0217" xml:space="preserve">
+    <value>Előre navigálás (Alt+Jobb nyíl)</value>
+  </data>
+  <data name="Recreated_0218" xml:space="preserve">
+    <value>Visszafordító kimeneti nyelve</value>
+  </data>
+  <data name="Recreated_0219" xml:space="preserve">
+    <value>Kijelölt típus vagy tag elemzése (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Recreated_0220" xml:space="preserve">
+    <value>Elemzés</value>
+  </data>
+  <data name="Recreated_0221" xml:space="preserve">
+    <value>Szerelvény metaadatok megjelenítése</value>
+  </data>
+  <data name="Recreated_0222" xml:space="preserve">
+    <value>Metadata</value>
+  </data>
+  <data name="Recreated_0223" xml:space="preserve">
+    <value>Kijelölt osztály szerkesztése C#-ban (Ctrl+Shift+E)</value>
+  </data>
+  <data name="Recreated_0224" xml:space="preserve">
+    <value>C# szerkesztése</value>
+  </data>
+  <data name="Recreated_0225" xml:space="preserve">
+    <value>Teljes modul IL szerkesztése a Szerelvény szerkesztőben (F6)</value>
+  </data>
+  <data name="Recreated_0226" xml:space="preserve">
+    <value>IL szerkesztése</value>
+  </data>
+  <data name="Recreated_0227" xml:space="preserve">
+    <value>Program hibakeresése (F5)</value>
+  </data>
+  <data name="Recreated_0228" xml:space="preserve">
+    <value>Folytatás (F5)</value>
+  </data>
+  <data name="Recreated_0229" xml:space="preserve">
+    <value>Összes megszakítása (Ctrl+Alt+Break)</value>
+  </data>
+  <data name="Recreated_0230" xml:space="preserve">
+    <value>Ⅱ</value>
+  </data>
+  <data name="Recreated_0231" xml:space="preserve">
+    <value>Hibakeresés leállítása (Shift+F5)</value>
+  </data>
+  <data name="Recreated_0232" xml:space="preserve">
+    <value>■</value>
+  </data>
+  <data name="Recreated_0233" xml:space="preserve">
+    <value>Újraindítás (Ctrl+Shift+F5)</value>
+  </data>
+  <data name="Recreated_0234" xml:space="preserve">
+    <value>↻</value>
+  </data>
+  <data name="Recreated_0235" xml:space="preserve">
+    <value>Kilépés (F10)</value>
+  </data>
+  <data name="Recreated_0236" xml:space="preserve">
+    <value>⤵</value>
+  </data>
+  <data name="Recreated_0237" xml:space="preserve">
+    <value>Belépés (F11)</value>
+  </data>
+  <data name="Recreated_0238" xml:space="preserve">
+    <value>⤓</value>
+  </data>
+  <data name="Recreated_0239" xml:space="preserve">
+    <value>Kilépés az eljárásból (Shift+F11)</value>
+  </data>
+  <data name="Recreated_0240" xml:space="preserve">
+    <value>⤴</value>
+  </data>
+  <data name="Recreated_0241" xml:space="preserve">
+    <value>⤢</value>
+  </data>
+  <data name="Recreated_0242" xml:space="preserve">
+    <value>Szerelvények keresése (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0243" xml:space="preserve">
+    <value>Betöltött szerelvények keresése (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0244" xml:space="preserve">
+    <value>Keresés futtatása</value>
+  </data>
+  <data name="Recreated_0245" xml:space="preserve">
+    <value>↵</value>
+  </data>
+  <data name="Recreated_0247" xml:space="preserve">
+    <value>Szerelvény megnyitása…</value>
+  </data>
+  <data name="Recreated_0248" xml:space="preserve">
+    <value>Minden összecsukása</value>
+  </data>
+  <data name="Recreated_0249" xml:space="preserve">
+    <value>Kattintson a megnyitáshoz  ·  Ctrl+kattintás új fülhöz  ·  Jobb klikk a műveletekhez</value>
+  </data>
+  <data name="Recreated_0250" xml:space="preserve">
+    <value>Keresési találatok</value>
+  </data>
+  <data name="Recreated_0251" xml:space="preserve">
+    <value>Elemző</value>
+  </data>
+  <data name="Recreated_0252" xml:space="preserve">
+    <value>C# interaktív</value>
+  </data>
+  <data name="Recreated_0253" xml:space="preserve">
+    <value>Hibakeresés és diagnosztika</value>
+  </data>
+  <data name="Recreated_0254" xml:space="preserve">
+    <value>Eszközablak bezárása</value>
+  </data>
+  <data name="Recreated_0255" xml:space="preserve">
+    <value>Program indítása…</value>
+  </data>
+  <data name="Recreated_0256" xml:space="preserve">
+    <value>Pillanatkép készítése</value>
+  </data>
+  <data name="Recreated_0257" xml:space="preserve">
+    <value>FOLYAMATOK</value>
+  </data>
+  <data name="Recreated_0258" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="Recreated_0259" xml:space="preserve">
+    <value>MUNKAMENETEK</value>
+  </data>
+  <data name="Recreated_0260" xml:space="preserve">
+    <value>Kijelölt leállítása</value>
+  </data>
+  <data name="Recreated_0261" xml:space="preserve">
+    <value>Kijelölt munkamenet leállítása</value>
+  </data>
+  <data name="Recreated_0263" xml:space="preserve">
+    <value>Beállítások keresése (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0264" xml:space="preserve">
+    <value>Nincs a keresésnek megfelelő beállítás.</value>
+  </data>
+  <data name="Recreated_0265" xml:space="preserve">
+    <value>Próbáljon másik szót, vagy törölje a keresőmezőt.</value>
+  </data>
+  <data name="Recreated_0266" xml:space="preserve">
+    <value>Téma, indítás, legutóbbi fájlok és hivatkozások visszafordítása. A témamódosítások azonnal előnézetben láthatók, és megszakításkor visszavonódnak.</value>
+  </data>
+  <data name="Recreated_0267" xml:space="preserve">
+    <value>Előnézet</value>
+  </data>
+  <data name="Recreated_0268" xml:space="preserve">
+    <value>// dnSpy Next — native assembly workbench</value>
+  </data>
+  <data name="Recreated_0269" xml:space="preserve">
+    <value>public sealed class TaskBoard</value>
+  </data>
+  <data name="Recreated_0270" xml:space="preserve">
+    <value>    var report = await BuildReportAsync(now, ct);</value>
+  </data>
+  <data name="Recreated_0271" xml:space="preserve">
+    <value>}</value>
+  </data>
+  <data name="Recreated_0272" xml:space="preserve">
+    <value>Indítás</value>
+  </data>
+  <data name="Recreated_0273" xml:space="preserve">
+    <value>Visszaállítja az előző munkamenetben nyitott dokumentumokat a visszaállított szerelvények betöltése után.</value>
+  </data>
+  <data name="Recreated_0274" xml:space="preserve">
+    <value>Taghivatkozások követésekor (például Ugrás tokenre) a tag helyett a deklaráló osztályt nyitja meg.</value>
+  </data>
+  <data name="Recreated_0275" xml:space="preserve">
+    <value>Viselkedés</value>
+  </data>
+  <data name="Recreated_0276" xml:space="preserve">
+    <value>Megjegyzendő legutóbbi fájlok</value>
+  </data>
+  <data name="Recreated_0277" xml:space="preserve">
+    <value>Alapértelmezett visszafordító nyelv</value>
+  </data>
+  <data name="Recreated_0278" xml:space="preserve">
+    <value>Akkor használatos, amikor olyan típust vagy tagot nyit meg, amely még nincs megnyitva a másik nyelvben.</value>
+  </data>
+  <data name="Recreated_0279" xml:space="preserve">
+    <value>Betűtípusok</value>
+  </data>
+  <data name="Recreated_0280" xml:space="preserve">
+    <value>A visszafejtett szövegnéző, a szerkeszthető C#/IL kódszerkesztő és a Kimenet ablak által használt betűtípuscsalád és -méret.</value>
+  </data>
+  <data name="Recreated_0281" xml:space="preserve">
+    <value>Kategória</value>
+  </data>
+  <data name="Recreated_0282" xml:space="preserve">
+    <value>Szövegszerkesztő (Szövegnéző és Kódszerkesztő)</value>
+  </data>
+  <data name="Recreated_0283" xml:space="preserve">
+    <value>Betűtípuscsaládok listája, pl. DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0284" xml:space="preserve">
+    <value>Betűméret-előbeállítás</value>
+  </data>
+  <data name="Recreated_0285" xml:space="preserve">
+    <value>Egyéni</value>
+  </data>
+  <data name="Recreated_0286" xml:space="preserve">
+    <value>Az előbeállítások 6–24 tartományt fednek le. A szerkeszthető méret 1–200 (alapértelmezett 13,5). A betűtípuscsalád vesszővel elválasztott tartaléklistát fogad el; válasszon előbeállítást fent, vagy írjon be bármilyen telepített betűtípuscsaládot.</value>
+  </data>
+  <data name="Recreated_0288" xml:space="preserve">
+    <value>Kimenet betűtípuscsalád-lista</value>
+  </data>
+  <data name="Recreated_0289" xml:space="preserve">
+    <value>Kimenet betűméret-előbeállítás</value>
+  </data>
+  <data name="Recreated_0290" xml:space="preserve">
+    <value>A C# interaktív (REPL) betűtípusa a REPL oldalon konfigurálható.</value>
+  </data>
+  <data name="Recreated_0291" xml:space="preserve">
+    <value>ICSharpCode.Decompiler C# kimeneti beállítások. A módosítások dokumentum (újra)nyitásakor lépnek életbe.</value>
+  </data>
+  <data name="Recreated_0292" xml:space="preserve">
+    <value>XML dokumentációs megjegyzések megjelenítése</value>
+  </data>
+  <data name="Recreated_0293" xml:space="preserve">
+    <value>Tokenek, RVA-k és fájleltolódások megjelenítése</value>
+  </data>
+  <data name="Recreated_0294" xml:space="preserve">
+    <value>// Token/RID/RVA/File Offset megjegyzések kiírása típusok és tagok előtt</value>
+  </data>
+  <data name="Recreated_0295" xml:space="preserve">
+    <value>Hibakeresési szimbólumok használata (PDB szekvenciapontok, ha elérhetők)</value>
+  </data>
+  <data name="Recreated_0296" xml:space="preserve">
+    <value>Tagtestek visszafordítása</value>
+  </data>
+  <data name="Recreated_0297" xml:space="preserve">
+    <value>Nullable referenciatípusok (annotációk)</value>
+  </data>
+  <data name="Recreated_0298" xml:space="preserve">
+    <value>Fájlhatókörű névterek</value>
+  </data>
+  <data name="Recreated_0299" xml:space="preserve">
+    <value>Dekonstrukciós szintaxis</value>
+  </data>
+  <data name="Recreated_0300" xml:space="preserve">
+    <value>Tuple dekonstrukciós szintaxis használata, ahol támogatott</value>
+  </data>
+  <data name="Recreated_0301" xml:space="preserve">
+    <value>Utasítások</value>
+  </data>
+  <data name="Recreated_0302" xml:space="preserve">
+    <value>Using deklarációk (using var x = …;)</value>
+  </data>
+  <data name="Recreated_0303" xml:space="preserve">
+    <value>Using utasítások (using (…) { })</value>
+  </data>
+  <data name="Recreated_0304" xml:space="preserve">
+    <value>For-each utasítások</value>
+  </data>
+  <data name="Recreated_0305" xml:space="preserve">
+    <value>Lock utasítások</value>
+  </data>
+  <data name="Recreated_0306" xml:space="preserve">
+    <value>Switch utasítások sztringeken</value>
+  </data>
+  <data name="Recreated_0307" xml:space="preserve">
+    <value>Lekérdezési kifejezések (LINQ szintaxis)</value>
+  </data>
+  <data name="Recreated_0308" xml:space="preserve">
+    <value>Automatikus tulajdonságok</value>
+  </data>
+  <data name="Recreated_0309" xml:space="preserve">
+    <value>Automatikus események</value>
+  </data>
+  <data name="Recreated_0310" xml:space="preserve">
+    <value>Kifejezések és modern C#</value>
+  </data>
+  <data name="Recreated_0311" xml:space="preserve">
+    <value>Névtelen metódusok</value>
+  </data>
+  <data name="Recreated_0312" xml:space="preserve">
+    <value>Kifejezésfák</value>
+  </data>
+  <data name="Recreated_0313" xml:space="preserve">
+    <value>Yield return (iterátorok)</value>
+  </data>
+  <data name="Recreated_0314" xml:space="preserve">
+    <value>Async / await</value>
+  </data>
+  <data name="Recreated_0315" xml:space="preserve">
+    <value>Aszinkron enumerátorok és await foreach</value>
+  </data>
+  <data name="Recreated_0316" xml:space="preserve">
+    <value>Sztring-interpoláció</value>
+  </data>
+  <data name="Recreated_0317" xml:space="preserve">
+    <value>Switch kifejezések</value>
+  </data>
+  <data name="Recreated_0318" xml:space="preserve">
+    <value>Rekurzív mintaillesztés</value>
+  </data>
+  <data name="Recreated_0319" xml:space="preserve">
+    <value>Tartományok és indexek</value>
+  </data>
+  <data name="Recreated_0320" xml:space="preserve">
+    <value>Függvénymutatók</value>
+  </data>
+  <data name="Recreated_0321" xml:space="preserve">
+    <value>calli kiírása függvénymutató-hívási kifejezésként</value>
+  </data>
+  <data name="Recreated_0322" xml:space="preserve">
+    <value>Kikapcsolva a calli utasítások az alap dnSpy pszeudo calli(...) szintaxisát használják; bekapcsolva a delegate* hívási szintaxist</value>
+  </data>
+  <data name="Recreated_0323" xml:space="preserve">
+    <value>Kötelező tagok</value>
+  </data>
+  <data name="Recreated_0324" xml:space="preserve">
+    <value>Init elérők</value>
+  </data>
+  <data name="Recreated_0325" xml:space="preserve">
+    <value>Record osztályok</value>
+  </data>
+  <data name="Recreated_0326" xml:space="preserve">
+    <value>Record structok</value>
+  </data>
+  <data name="Recreated_0327" xml:space="preserve">
+    <value>Params gyűjtemények</value>
+  </data>
+  <data name="Recreated_0328" xml:space="preserve">
+    <value>Ref readonly paraméterek</value>
+  </data>
+  <data name="Recreated_0329" xml:space="preserve">
+    <value>Scoped ref</value>
+  </data>
+  <data name="Recreated_0330" xml:space="preserve">
+    <value>UTF-8 sztringliterálok</value>
+  </data>
+  <data name="Recreated_0331" xml:space="preserve">
+    <value>Első osztályú span típusok</value>
+  </data>
+  <data name="Recreated_0332" xml:space="preserve">
+    <value>Elsődleges konstruktor szintaxis nem record típusokhoz</value>
+  </data>
+  <data name="Recreated_0333" xml:space="preserve">
+    <value>Kapcsos zárójelek behajtása</value>
+  </data>
+  <data name="Recreated_0334" xml:space="preserve">
+    <value>Tagdefiníciók kibontása</value>
+  </data>
+  <data name="Recreated_0335" xml:space="preserve">
+    <value>Using deklarációk kibontása</value>
+  </data>
+  <data name="Recreated_0336" xml:space="preserve">
+    <value>Beágyazott utasításokhoz mindig kapcsos zárójelek használata</value>
+  </data>
+  <data name="Recreated_0337" xml:space="preserve">
+    <value>Egyéni attribútumok rendezése</value>
+  </data>
+  <data name="Recreated_0338" xml:space="preserve">
+    <value>Elrendezés és tagok</value>
+  </data>
+  <data name="Recreated_0339" xml:space="preserve">
+    <value>Tagok rendezése (metódusok, tulajdonságok, események, mezők, beágyazott típusok)</value>
+  </data>
+  <data name="Recreated_0340" xml:space="preserve">
+    <value>'System' direktívák elölre helyezése a usingok rendezésekor</value>
+  </data>
+  <data name="Recreated_0341" xml:space="preserve">
+    <value>Mezőinicializálók engedélyezése</value>
+  </data>
+  <data name="Recreated_0342" xml:space="preserve">
+    <value>Üres alapértelmezett konstruktorok eltávolítása</value>
+  </data>
+  <data name="Recreated_0343" xml:space="preserve">
+    <value>'internal' módosító hozzáadása típusokhoz</value>
+  </data>
+  <data name="Recreated_0344" xml:space="preserve">
+    <value>'private' módosító hozzáadása típustagokhoz</value>
+  </data>
+  <data name="Recreated_0345" xml:space="preserve">
+    <value>Típusnevek, literálok és attribútumok</value>
+  </data>
+  <data name="Recreated_0346" xml:space="preserve">
+    <value>Névterek hozzáadása minden típushoz</value>
+  </data>
+  <data name="Recreated_0347" xml:space="preserve">
+    <value>Minden nem beépített típushivatkozás teljes minősítése a névterével.</value>
+  </data>
+  <data name="Recreated_0348" xml:space="preserve">
+    <value>Névtér hozzáadása az azonos nevű típusokhoz</value>
+  </data>
+  <data name="Recreated_0349" xml:space="preserve">
+    <value>Azon típushivatkozások minősítése, amelyek rövid neve kétértelmű vagy tag vagy típusparaméter takarja.</value>
+  </data>
+  <data name="Recreated_0350" xml:space="preserve">
+    <value>Rejtett fordító által generált típusok és metódusok megjelenítése</value>
+  </data>
+  <data name="Recreated_0351" xml:space="preserve">
+    <value>Letiltja a visszafordító azon átalakításait, amelyek elrejtik a fordító által generált állapotgépeket, megjelenítő osztályokat, háttérmezőket és segédtagokat.</value>
+  </data>
+  <data name="Recreated_0352" xml:space="preserve">
+    <value>Egy egyéni attribútum megjelenítése soronként</value>
+  </data>
+  <data name="Recreated_0353" xml:space="preserve">
+    <value>Hexadecimális számok</value>
+  </data>
+  <data name="Recreated_0354" xml:space="preserve">
+    <value>A 9-nél nagyobb C# egész literálok hexadecimális formázása.</value>
+  </data>
+  <data name="Recreated_0355" xml:space="preserve">
+    <value>Zárójelek beszúrása az olvashatóság érdekében</value>
+  </data>
+  <data name="Recreated_0356" xml:space="preserve">
+    <value>Opcionális zárójelek hozzáadása kifejezések köré, ahol a precedencia megengedi az elhagyásukat.</value>
+  </data>
+  <data name="Recreated_0357" xml:space="preserve">
+    <value>Tagok sorrendje</value>
+  </data>
+  <data name="Recreated_0358" xml:space="preserve">
+    <value>Tagok rendezése forráskód szerinti sorrendben</value>
+  </data>
+  <data name="Recreated_0359" xml:space="preserve">
+    <value>Visszafordítási sorrend (akkor használatos, ha a tagok nincsenek forráskód szerint rendezve):</value>
+  </data>
+  <data name="Recreated_0360" xml:space="preserve">
+    <value>1.</value>
+  </data>
+  <data name="Recreated_0361" xml:space="preserve">
+    <value>2.</value>
+  </data>
+  <data name="Recreated_0362" xml:space="preserve">
+    <value>3.</value>
+  </data>
+  <data name="Recreated_0363" xml:space="preserve">
+    <value>4.</value>
+  </data>
+  <data name="Recreated_0364" xml:space="preserve">
+    <value>5.</value>
+  </data>
+  <data name="Recreated_0365" xml:space="preserve">
+    <value>Motor</value>
+  </data>
+  <data name="Recreated_0366" xml:space="preserve">
+    <value>Nyelvi verzió: Legújabb (C# 14) · Metadata olvasó: dnlib 4.5.0</value>
+  </data>
+  <data name="Recreated_0367" xml:space="preserve">
+    <value>A bytecode calli alapértelmezés szerint az alap dnSpy pszeudo calli(...) szintaxisát használja; kapcsolja be a „calli kiírása függvénymutató-hívási kifejezésként” opciót a delegate* hívás kimenethez.</value>
+  </data>
+  <data name="Recreated_0368" xml:space="preserve">
+    <value>ReflectionDisassembler IL kimeneti beállítások. A módosítások IL dokumentum (újra)nyitásakor lépnek életbe.</value>
+  </data>
+  <data name="Recreated_0369" xml:space="preserve">
+    <value>/// XML dokumentációs megjegyzések kiírása IL definíciók előtt, ha létezik mellékelt .xml dokumentációs fájl.</value>
+  </data>
+  <data name="Recreated_0370" xml:space="preserve">
+    <value>// Token/RID/RVA/File Offset megjegyzések kiírása IL típus- és tagdefiníciók előtt</value>
+  </data>
+  <data name="Recreated_0371" xml:space="preserve">
+    <value>IL utasításbájtok megjelenítése</value>
+  </data>
+  <data name="Recreated_0372" xml:space="preserve">
+    <value>Az ICSharpCode.Decompiler 11.3 egyetlen disassembler-opcióban egyesíti az utasításbájtokat és a nyers RVA eltolódásokat.</value>
+  </data>
+  <data name="Recreated_0373" xml:space="preserve">
+    <value>IL opkód-megjegyzések megjelenítése</value>
+  </data>
+  <data name="Recreated_0374" xml:space="preserve">
+    <value>Opkód-megjegyzés fűzése minden IL utasítássorhoz</value>
+  </data>
+  <data name="Recreated_0375" xml:space="preserve">
+    <value>Metódusok, mezők, tulajdonságok, események és típusok rendezése</value>
+  </data>
+  <data name="Recreated_0376" xml:space="preserve">
+    <value>Beágyazott típusok, mezők, metódusok, tulajdonságok és események név szerinti rendezése.</value>
+  </data>
+  <data name="Recreated_0377" xml:space="preserve">
+    <value>Sorszámok és fájlnevek megjelenítése, ha elérhetők</value>
+  </data>
+  <data name="Recreated_0378" xml:space="preserve">
+    <value>PDB szekvenciapontok / forrásinformációk megjelenítése, ha elérhetők</value>
+  </data>
+  <data name="Recreated_0379" xml:space="preserve">
+    <value>IL egész operandusok és primitív konstansok hexadecimális formázása (9-nél nagyobb értékek).</value>
+  </data>
+  <data name="Recreated_0380" xml:space="preserve">
+    <value>További ICSharpCode.Decompiler beállítások</value>
+  </data>
+  <data name="Recreated_0381" xml:space="preserve">
+    <value>Metadata tokenek megjelenítése a megjegyzésekben</value>
+  </data>
+  <data name="Recreated_0382" xml:space="preserve">
+    <value>Metadata tokenek 10-es alapú formázása</value>
+  </data>
+  <data name="Recreated_0383" xml:space="preserve">
+    <value>Nyers RVA eltolódások és utasításbájtok megjelenítése</value>
+  </data>
+  <data name="Recreated_0384" xml:space="preserve">
+    <value>Egyéni attribútum blobok dekódolása</value>
+  </data>
+  <data name="Recreated_0385" xml:space="preserve">
+    <value>Vezérlési folyam struktúra felismerése (címkék/elágazások)</value>
+  </data>
+  <data name="Recreated_0386" xml:space="preserve">
+    <value>Automatikus fordítás</value>
+  </data>
+  <data name="Recreated_0387" xml:space="preserve">
+    <value>Automatikusan lefordítja a C# forráskódot a Kód szerkesztése ablakban, miután abbahagyta a gépelést. A diagnosztika valós időben frissül; a módosítások szerelvényre alkalmazásához továbbra is a Fordítás gomb szükséges.</value>
+  </data>
+  <data name="Recreated_0388" xml:space="preserve">
+    <value>Automatikus fordítás szerkesztés után</value>
+  </data>
+  <data name="Recreated_0389" xml:space="preserve">
+    <value>Késleltetés fordítás előtt (ms)</value>
+  </data>
+  <data name="Recreated_0390" xml:space="preserve">
+    <value>A késleltetés 50–10000 ms között van korlátozva. Az automatikus fordítás csak diagnosztikát jelent, és soha nem alkalmaz módosításokat vagy zárja be a Kód szerkesztése ablakot.</value>
+  </data>
+  <data name="Recreated_0391" xml:space="preserve">
+    <value>A Szerelvény szerkesztőben a C# fordításhoz és IntelliSense kiegészítési kérésekhez alkalmazott Roslyn fordítóbeállítások.</value>
+  </data>
+  <data name="Recreated_0392" xml:space="preserve">
+    <value>Nyelvi verzió</value>
+  </data>
+  <data name="Recreated_0393" xml:space="preserve">
+    <value>Legújabb</value>
+  </data>
+  <data name="Recreated_0394" xml:space="preserve">
+    <value>C# 15</value>
+  </data>
+  <data name="Recreated_0395" xml:space="preserve">
+    <value>C# 14</value>
+  </data>
+  <data name="Recreated_0396" xml:space="preserve">
+    <value>C# 13</value>
+  </data>
+  <data name="Recreated_0397" xml:space="preserve">
+    <value>C# 12</value>
+  </data>
+  <data name="Recreated_0398" xml:space="preserve">
+    <value>C# 11</value>
+  </data>
+  <data name="Recreated_0399" xml:space="preserve">
+    <value>C# 10</value>
+  </data>
+  <data name="Recreated_0400" xml:space="preserve">
+    <value>C# 9</value>
+  </data>
+  <data name="Recreated_0401" xml:space="preserve">
+    <value>C# 8</value>
+  </data>
+  <data name="Recreated_0402" xml:space="preserve">
+    <value>Előfeldolgozó szimbólumok</value>
+  </data>
+  <data name="Recreated_0403" xml:space="preserve">
+    <value>TRACE;DEBUG</value>
+  </data>
+  <data name="Recreated_0404" xml:space="preserve">
+    <value>Feltételes fordítási szimbólumok ';' vagy ',' karakterrel elválasztva.</value>
+  </data>
+  <data name="Recreated_0405" xml:space="preserve">
+    <value>Nem biztonságos kód engedélyezése</value>
+  </data>
+  <data name="Recreated_0406" xml:space="preserve">
+    <value>Aritmetikai túlcsordulás/alulcsordulás ellenőrzése</value>
+  </data>
+  <data name="Recreated_0407" xml:space="preserve">
+    <value>Kód optimalizálása (Release build)</value>
+  </data>
+  <data name="Recreated_0408" xml:space="preserve">
+    <value>Nullable kontextus</value>
+  </data>
+  <data name="Recreated_0409" xml:space="preserve">
+    <value>Letiltás</value>
+  </data>
+  <data name="Recreated_0410" xml:space="preserve">
+    <value>Figyelmeztetések</value>
+  </data>
+  <data name="Recreated_0411" xml:space="preserve">
+    <value>Annotációk</value>
+  </data>
+  <data name="Recreated_0412" xml:space="preserve">
+    <value>Engedélyezés</value>
+  </data>
+  <data name="Recreated_0413" xml:space="preserve">
+    <value>Szerkeszthető C#/IL szerkesztő viselkedése (Kód szerkesztése ablak és a teljes modul IL szerkesztő).</value>
+  </data>
+  <data name="Recreated_0415" xml:space="preserve">
+    <value>Görgetés engedélyezése a dokumentum vége alá</value>
+  </data>
+  <data name="Recreated_0416" xml:space="preserve">
+    <value>Hiperhivatkozások engedélyezése</value>
+  </data>
+  <data name="Recreated_0417" xml:space="preserve">
+    <value>Betűtípus felülírása</value>
+  </data>
+  <data name="Recreated_0418" xml:space="preserve">
+    <value>Hagyja üresen a Környezet &gt; Betűtípusok család használatához</value>
+  </data>
+  <data name="Recreated_0419" xml:space="preserve">
+    <value>Betűméret felülírása</value>
+  </data>
+  <data name="Recreated_0420" xml:space="preserve">
+    <value>A 0 érték vagy üres család a Környezet &gt; Betűtípusok pontban beállított értéket használja.</value>
+  </data>
+  <data name="Recreated_0421" xml:space="preserve">
+    <value>Tabulátor- és behúzásbeállítások a szerkeszthető kódszerkesztőhöz.</value>
+  </data>
+  <data name="Recreated_0423" xml:space="preserve">
+    <value>Behúzás mérete</value>
+  </data>
+  <data name="Recreated_0425" xml:space="preserve">
+    <value>A tabulátorméret 1–60 (alaptartomány); a behúzásmérete 1–16 értéket fogad el.</value>
+  </data>
+  <data name="Recreated_0426" xml:space="preserve">
+    <value>Szóközök megjelenítése a szerkeszthető kódszerkesztőben.</value>
+  </data>
+  <data name="Recreated_0427" xml:space="preserve">
+    <value>Szóközök megjelenítése</value>
+  </data>
+  <data name="Recreated_0428" xml:space="preserve">
+    <value>Tabulátorok megjelenítése</value>
+  </data>
+  <data name="Recreated_0429" xml:space="preserve">
+    <value>Sorvégi karakterek megjelenítése</value>
+  </data>
+  <data name="Recreated_0430" xml:space="preserve">
+    <value>Írásvédett visszafejtett kódnéző (C#, IL, VB, XAML és metadata dokumentumok).</value>
+  </data>
+  <data name="Recreated_0431" xml:space="preserve">
+    <value>Nagyítás (%)</value>
+  </data>
+  <data name="Recreated_0432" xml:space="preserve">
+    <value>A nagyítás a Nézet menüből és a Ctrl+Plus / Ctrl+Mínusz / Ctrl+0 billentyűkkel is elérhető.</value>
+  </data>
+  <data name="Recreated_0433" xml:space="preserve">
+    <value>Írásvédett kóddokumentumok megjelenítésekor használt tabulátorszélesség.</value>
+  </data>
+  <data name="Recreated_0434" xml:space="preserve">
+    <value>A tabulátorméret 1–60 (alaptartomány).</value>
+  </data>
+  <data name="Recreated_0435" xml:space="preserve">
+    <value>Hivatkozás-kiemelés, segédvonalak, zárójelpárosítás és gyorsinformáció viselkedése az írásvédett kódnézőben.</value>
+  </data>
+  <data name="Recreated_0436" xml:space="preserve">
+    <value>Kapcsos, szögletes és kerek zárójelek kiemelése és párosítása</value>
+  </data>
+  <data name="Recreated_0437" xml:space="preserve">
+    <value>A kurzor alatti szimbólumra mutató hivatkozások kiemelése</value>
+  </data>
+  <data name="Recreated_0438" xml:space="preserve">
+    <value>Blokkstruktúra-vonalak megjelenítése</value>
+  </data>
+  <data name="Recreated_0439" xml:space="preserve">
+    <value>XML dokumentáció megjelenítése a gyorsinformációban</value>
+  </data>
+  <data name="Recreated_0440" xml:space="preserve">
+    <value>Üres sor kivágása/másolása, ha nincs kijelölés</value>
+  </data>
+  <data name="Recreated_0441" xml:space="preserve">
+    <value>Alfanumerikus karakter nélküli sorok tömörítése</value>
+  </data>
+  <data name="Recreated_0442" xml:space="preserve">
+    <value>Ctrl+egérgörgős nagyítás engedélyezése a kódnézőben</value>
+  </data>
+  <data name="Recreated_0443" xml:space="preserve">
+    <value>A zárójelpárosítás, hivatkozás-kiemelés, struktúravonalak, margók, görgetősávok és URL hiperhivatkozások a Szövegnéző Speciális oldalán konfigurálhatók.</value>
+  </data>
+  <data name="Recreated_0444" xml:space="preserve">
+    <value>Az alkalmazásnapló megjelenítése az alsó Kimenet eszközablakban.</value>
+  </data>
+  <data name="Recreated_0445" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="Recreated_0446" xml:space="preserve">
+    <value>Szabványos .NET dátum/idő formátumsztring (alapértelmezett HH:mm:ss.fff). Az érvénytelen vagy üres formátumok visszaállnak HH:mm:ss-ra.</value>
+  </data>
+  <data name="Recreated_0447" xml:space="preserve">
+    <value>A Kimenet panel forrásválasztót (Alkalmazás/Bővítmények/stb.), Összes törlése (Ctrl+L), Mentés (Ctrl+S), Sortörés (Ctrl+E, Ctrl+W), Másolás és helyi menü váltógombokat is kínál.</value>
+  </data>
+  <data name="Recreated_0448" xml:space="preserve">
+    <value>A Szerelvény Böngésző fa megjelenítési beállításai.</value>
+  </data>
+  <data name="Recreated_0449" xml:space="preserve">
+    <value>Metadata tokenek megjelenítése a típusok és tagok mellett</value>
+  </data>
+  <data name="Recreated_0450" xml:space="preserve">
+    <value>Fordító által generált típusok és tagok megjelenítése</value>
+  </data>
+  <data name="Recreated_0451" xml:space="preserve">
+    <value>A fordító által generált tagok rejtve vannak a C# és VB nézetekben, hacsak nincsenek engedélyezve; az IL nézet mindig megjeleníti őket.</value>
+  </data>
+  <data name="Recreated_0452" xml:space="preserve">
+    <value>A tagok sorrendjének módosítása frissíti a betöltött szerelvényfákat.</value>
+  </data>
+  <data name="Recreated_0453" xml:space="preserve">
+    <value>Megadja, mely fájlok fogadhatók el, amikor elemeket húz a Szerelvény Böngészőbe.</value>
+  </data>
+  <data name="Recreated_0454" xml:space="preserve">
+    <value>Hibakereső</value>
+  </data>
+  <data name="Recreated_0455" xml:space="preserve">
+    <value>Az interaktív netcoredbg hibakereső megnyitásakor használt alapértelmezések. Az értékformázás, rendezés, fordító által generált szűrés, megváltozott változók kiemelése, Just My Code, belépéskor megállás és kimeneti naplózás a Hibakereső ablakhoz van kötve; a fennmaradó alapbeállítások a hibakereső beállításmodelljében tárolódnak a motorparitás érdekében.</value>
+  </data>
+  <data name="Recreated_0456" xml:space="preserve">
+    <value>Indításkor alapértelmezés szerint megállás a belépésnél</value>
+  </data>
+  <data name="Recreated_0457" xml:space="preserve">
+    <value>Hibakeresési munkamenet kimenetének naplózása a Kimenet ablakba</value>
+  </data>
+  <data name="Recreated_0458" xml:space="preserve">
+    <value>Értékek hexadecimális megjelenítése</value>
+  </data>
+  <data name="Recreated_0459" xml:space="preserve">
+    <value>Számjegy-elválasztók használata</value>
+  </data>
+  <data name="Recreated_0460" xml:space="preserve">
+    <value>Szintaxiskiemelés engedélyezése</value>
+  </data>
+  <data name="Recreated_0461" xml:space="preserve">
+    <value>Teljes sztringek megjelenítése (ne legyen csonkítás)</value>
+  </data>
+  <data name="Recreated_0462" xml:space="preserve">
+    <value>A Helyi változók ablak megjelenítése a hibakereső indításakor</value>
+  </data>
+  <data name="Recreated_0463" xml:space="preserve">
+    <value>Hibakereső észlelésének letiltása</value>
+  </data>
+  <data name="Recreated_0464" xml:space="preserve">
+    <value>Mentett alap anti-debug beállítások; a netcoredbg DAP adapter nem telepít natív Windows hookokat.</value>
+  </data>
+  <data name="Recreated_0465" xml:space="preserve">
+    <value>IsDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0466" xml:space="preserve">
+    <value>CheckRemoteDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0467" xml:space="preserve">
+    <value>System.Diagnostics.Debugger</value>
+  </data>
+  <data name="Recreated_0468" xml:space="preserve">
+    <value>NtRaiseHardError</value>
+  </data>
+  <data name="Recreated_0469" xml:space="preserve">
+    <value>CloseHandle</value>
+  </data>
+  <data name="Recreated_0470" xml:space="preserve">
+    <value>Tulajdonságkiértékelés és léptetés</value>
+  </data>
+  <data name="Recreated_0471" xml:space="preserve">
+    <value>Tulajdonságkiértékelés és más implicit függvényhívások engedélyezése</value>
+  </data>
+  <data name="Recreated_0472" xml:space="preserve">
+    <value>Sztringkonverziós függvény hívása a változóablakokban lévő objektumokon</value>
+  </data>
+  <data name="Recreated_0473" xml:space="preserve">
+    <value>Tulajdonságok és operátorok átlépése</value>
+  </data>
+  <data name="Recreated_0474" xml:space="preserve">
+    <value>Debugger.Break() és break utasítások figyelmen kívül hagyása</value>
+  </data>
+  <data name="Recreated_0475" xml:space="preserve">
+    <value>Ablakok, folyamatok és kivételek</value>
+  </data>
+  <data name="Recreated_0476" xml:space="preserve">
+    <value>Folyamatmemóriából betöltött fájlok hibakeresése (ne használjon lemezen lévő fájlokat)</value>
+  </data>
+  <data name="Recreated_0477" xml:space="preserve">
+    <value>Minden folyamat megszakítása, amikor egy folyamat megszakad</value>
+  </data>
+  <data name="Recreated_0478" xml:space="preserve">
+    <value>Aszinkron hibakeresés engedélyezése</value>
+  </data>
+  <data name="Recreated_0479" xml:space="preserve">
+    <value>A hibakeresett folyamat fókuszálása</value>
+  </data>
+  <data name="Recreated_0480" xml:space="preserve">
+    <value>A dnSpy előtérbe hozása, amikor a folyamat megszakad</value>
+  </data>
+  <data name="Recreated_0481" xml:space="preserve">
+    <value>A GUI konzolkimenet átirányítása a Kimenet ablakba</value>
+  </data>
+  <data name="Recreated_0482" xml:space="preserve">
+    <value>Managed Debugging Assistants (MDA) engedélyezése</value>
+  </data>
+  <data name="Recreated_0483" xml:space="preserve">
+    <value>Just My Code engedélyezése</value>
+  </data>
+  <data name="Recreated_0484" xml:space="preserve">
+    <value>Rendszermodulok kódjának átlépése</value>
+  </data>
+  <data name="Recreated_0485" xml:space="preserve">
+    <value>Csak az elsődleges modul kódjába belépés</value>
+  </data>
+  <data name="Recreated_0486" xml:space="preserve">
+    <value>Objektumok nyers szerkezetének megjelenítése a változóablakokban</value>
+  </data>
+  <data name="Recreated_0487" xml:space="preserve">
+    <value>Kezelés nélküli kivételek figyelmen kívül hagyása</value>
+  </data>
+  <data name="Recreated_0488" xml:space="preserve">
+    <value>JIT optimalizálás tiltása modul betöltésekor</value>
+  </data>
+  <data name="Recreated_0489" xml:space="preserve">
+    <value>Rendszermodulok</value>
+  </data>
+  <data name="Recreated_0490" xml:space="preserve">
+    <value>Programmodulok</value>
+  </data>
+  <data name="Recreated_0491" xml:space="preserve">
+    <value>Változók és tagok megjelenítése</value>
+  </data>
+  <data name="Recreated_0492" xml:space="preserve">
+    <value>Fordító által generált tagok elrejtése</value>
+  </data>
+  <data name="Recreated_0493" xml:space="preserve">
+    <value>HideMember attribútumok tiszteletben tartása</value>
+  </data>
+  <data name="Recreated_0494" xml:space="preserve">
+    <value>Elavult tagok elrejtése a változóablakokban</value>
+  </data>
+  <data name="Recreated_0495" xml:space="preserve">
+    <value>Paraméterek rendezése</value>
+  </data>
+  <data name="Recreated_0496" xml:space="preserve">
+    <value>Helyi változók rendezése</value>
+  </data>
+  <data name="Recreated_0497" xml:space="preserve">
+    <value>Paraméterek és helyi változók csoportosítása</value>
+  </data>
+  <data name="Recreated_0498" xml:space="preserve">
+    <value>Fordító által generált változók megjelenítése</value>
+  </data>
+  <data name="Recreated_0499" xml:space="preserve">
+    <value>Visszafordító által generált változók megjelenítése</value>
+  </data>
+  <data name="Recreated_0500" xml:space="preserve">
+    <value>Nyers helyi változók megjelenítése</value>
+  </data>
+  <data name="Recreated_0501" xml:space="preserve">
+    <value>Visszatérési értékek megjelenítése</value>
+  </data>
+  <data name="Recreated_0502" xml:space="preserve">
+    <value>Megváltozott változók kiemelése</value>
+  </data>
+  <data name="Recreated_0503" xml:space="preserve">
+    <value>Csak nyilvános tagok megjelenítése</value>
+  </data>
+  <data name="Recreated_0504" xml:space="preserve">
+    <value>Hibakereső motor: .NET (netcoredbg DAP, beépített)</value>
+  </data>
+  <data name="Recreated_0505" xml:space="preserve">
+    <value>Nyelv: C# / IL / VB</value>
+  </data>
+  <data name="Recreated_0506" xml:space="preserve">
+    <value>Csak a beépített .NET (netcoredbg DAP) motor érhető el; a többi alap hibakereső motor nem elérhetőként jelenik meg a Program hibakeresése párbeszédablakban.</value>
+  </data>
+  <data name="Recreated_0507" xml:space="preserve">
+    <value>BAML visszafordító</value>
+  </data>
+  <data name="Recreated_0508" xml:space="preserve">
+    <value>Szabályozza, hogyan nyílnak meg a WPF BAML erőforrások a Szerelvény Böngészőből és hogyan formázódnak XAML-ra konvertáláskor.</value>
+  </data>
+  <data name="Recreated_0509" xml:space="preserve">
+    <value>BAML erőforrások automatikus visszafordítása XAML-re</value>
+  </data>
+  <data name="Recreated_0510" xml:space="preserve">
+    <value>Kikapcsolva a BAML erőforrások nyers erőforrás-előnézetként nyílnak meg visszafejtett XAML helyett.</value>
+  </data>
+  <data name="Recreated_0511" xml:space="preserve">
+    <value>Egy attribútum megjelenítése soronként</value>
+  </data>
+  <data name="Recreated_0512" xml:space="preserve">
+    <value>Tabulátorok használata</value>
+  </data>
+  <data name="Recreated_0513" xml:space="preserve">
+    <value>BAML disassemblálása</value>
+  </data>
+  <data name="Recreated_0514" xml:space="preserve">
+    <value>Olvasható BAML rekordlista kiírása XAML helyett (alap Disassemble BAML)</value>
+  </data>
+  <data name="Recreated_0515" xml:space="preserve">
+    <value>Hibamegjegyzések kiírása XAML-ban</value>
+  </data>
+  <data name="Recreated_0516" xml:space="preserve">
+    <value>A formázási beállítások a BAML erőforrás következő visszafejtésekor lépnek életbe. A BAML dokumentum helyi menüjének Disassemble váltógombja és a XAML/BAML mentő a jövőbeli munka része.</value>
+  </data>
+  <data name="Recreated_0517" xml:space="preserve">
+    <value>A C# interaktív bemeneti és kimeneti panel betűtípusa és sortörése.</value>
+  </data>
+  <data name="Recreated_0518" xml:space="preserve">
+    <value>Betűtípuscsalád</value>
+  </data>
+  <data name="Recreated_0519" xml:space="preserve">
+    <value>DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0520" xml:space="preserve">
+    <value>Betűméret</value>
+  </data>
+  <data name="Recreated_0521" xml:space="preserve">
+    <value>A C# interaktív előzményeket (100 bejegyzés, Alt+Fel/Le), #help/#clear/#reset/#r/#load, Szöveg mentése (Ctrl+S) és Kód mentése (Ctrl+Shift+S) is támogatja.</value>
+  </data>
+  <data name="Recreated_0522" xml:space="preserve">
+    <value>Beállítások a Könyvjelzők eszközablakhoz és a könyvjelzőjelölőkhöz.</value>
+  </data>
+  <data name="Recreated_0523" xml:space="preserve">
+    <value>Könyvjelzőnevek és -címkék szintaxiskiemelése</value>
+  </data>
+  <data name="Recreated_0524" xml:space="preserve">
+    <value>Könyvjelzőnevek/-címkék színezése a Könyvjelzők eszközablakban és a jelölőkben</value>
+  </data>
+  <data name="Recreated_0525" xml:space="preserve">
+    <value>A könyvjelzők profilokként a settings.json fájlban tárolódnak, és metadata tokenek és sorpozíciók révén kapcsolódnak vissza a dokumentumokhoz.</value>
+  </data>
+  <data name="Recreated_0526" xml:space="preserve">
+    <value>Bővítmények</value>
+  </data>
+  <data name="Recreated_0527" xml:space="preserve">
+    <value>•</value>
+  </data>
+  <data name="Recreated_0528" xml:space="preserve">
+    <value> — </value>
+  </data>
+  <data name="Recreated_0529" xml:space="preserve">
+    <value>Névjegy: dnSpy Next</value>
+  </data>
+  <data name="Recreated_0530" xml:space="preserve">
+    <value>A dnSpy független, többplatformos újjáépítése .NET 11 és Avalonia 12 alapon Linux és Windows rendszerre.</value>
+  </data>
+  <data name="Recreated_0531" xml:space="preserve">
+    <value>dnSpy Next 1.0.0</value>
+  </data>
+  <data name="Recreated_0532" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="Recreated_0533" xml:space="preserve">
+    <value>UI keretrendszer</value>
+  </data>
+  <data name="Recreated_0534" xml:space="preserve">
+    <value>Avalonia 12.2.2 (Fluent + egyéni dnSpy témák)</value>
+  </data>
+  <data name="Recreated_0535" xml:space="preserve">
+    <value>dnlib 4.5.0 · System.Reflection.Metadata</value>
+  </data>
+  <data name="Recreated_0536" xml:space="preserve">
+    <value>Profilmappa</value>
+  </data>
+  <data name="Recreated_0537" xml:space="preserve">
+    <value>A dnSpy / dnSpyEx (GPLv3) ihlette. Ez egy független, többplatformos újjáépítés; az alap tároló viselkedési és vizuális referenciaként szolgált.</value>
+  </data>
+  <data name="Recreated_0538" xml:space="preserve">
+    <value>Visszaállítás alapértelmezésekre</value>
+  </data>
+  <data name="Recreated_0542" xml:space="preserve">
+    <value>Többplatformos .NET szerelvényböngésző, visszafordító és hibakereső.</value>
+  </data>
+  <data name="Recreated_0543" xml:space="preserve">
+    <value>A dnSpy a GNU General Public License v3 (GPLv3) alatt licencelt.</value>
+  </data>
+  <data name="Recreated_0544" xml:space="preserve">
+    <value>Készítők és harmadik felek licenciái</value>
+  </data>
+  <data name="Recreated_0546" xml:space="preserve">
+    <value>Infó másolása</value>
+  </data>
+  <data name="Recreated_0548" xml:space="preserve">
+    <value>Alapértelmezett / keretrendszer listák</value>
+  </data>
+  <data name="Recreated_0549" xml:space="preserve">
+    <value>Lista neve</value>
+  </data>
+  <data name="Recreated_0551" xml:space="preserve">
+    <value>Lista eltávolítása</value>
+  </data>
+  <data name="Recreated_0552" xml:space="preserve">
+    <value>Fájlok szűrése</value>
+  </data>
+  <data name="Recreated_0553" xml:space="preserve">
+    <value>Fájlok hozzáadása…</value>
+  </data>
+  <data name="Recreated_0554" xml:space="preserve">
+    <value>Kijelöltek eltávolítása</value>
+  </data>
+  <data name="Recreated_0555" xml:space="preserve">
+    <value>Betöltés</value>
+  </data>
+  <data name="Recreated_0556" xml:space="preserve">
+    <value>Válasszon egy vagy több futtatókörnyezeti/keretrendszer-szerelvényt a megnyitáshoz:</value>
+  </data>
+  <data name="Recreated_0557" xml:space="preserve">
+    <value>Szerelvények keresése (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0559" xml:space="preserve">
+    <value>Részletek</value>
+  </data>
+  <data name="Recreated_0560" xml:space="preserve">
+    <value>Válasszon egy szerelvényt a verzió, cég, fájlverzió és útvonal megtekintéséhez.</value>
+  </data>
+  <data name="Recreated_0561" xml:space="preserve">
+    <value>Betűtípus kiválasztása</value>
+  </data>
+  <data name="Recreated_0562" xml:space="preserve">
+    <value>Rendszerbetűtípusok</value>
+  </data>
+  <data name="Recreated_0563" xml:space="preserve">
+    <value>Betűtípusok szűrése</value>
+  </data>
+  <data name="Recreated_0564" xml:space="preserve">
+    <value>Csak monospace</value>
+  </data>
+  <data name="Recreated_0565" xml:space="preserve">
+    <value>dnSpy Next</value>
+  </data>
+  <data name="Recreated_0566" xml:space="preserve">
+    <value>többplatformos</value>
+  </data>
+  <data name="Recreated_0567" xml:space="preserve">
+    <value>Nyisson meg, böngésszon és fordítson vissza bármilyen .NET szerelvényt.</value>
+  </data>
+  <data name="Recreated_0568" xml:space="preserve">
+    <value>A dnSpy független, többplatformos újjáépítése .NET 11, Avalonia 12 és a modern ILSpy visszafordító motor alapon.</value>
+  </data>
+  <data name="Recreated_0569" xml:space="preserve">
+    <value>Betöltött szerelvények keresése</value>
+  </data>
+  <data name="Recreated_0570" xml:space="preserve">
+    <value>Legutóbbi szerelvények</value>
+  </data>
+  <data name="Recreated_0571" xml:space="preserve">
+    <value>Kattintson a megnyitáshoz</value>
+  </data>
+  <data name="Recreated_0572" xml:space="preserve">
+    <value>Még nincsenek legutóbbi szerelvények.</value>
+  </data>
+  <data name="Recreated_0573" xml:space="preserve">
+    <value>Nyisson meg egy .dll, .exe vagy .winmd fájlt, vagy húzzon szerelvényeket erre az ablakra.</value>
+  </data>
+  <data name="Recreated_0574" xml:space="preserve">
+    <value>Gyorsindítás</value>
+  </data>
+  <data name="Recreated_0575" xml:space="preserve">
+    <value>Dupla kattintás</value>
+  </data>
+  <data name="Recreated_0576" xml:space="preserve">
+    <value>egy típusra vagy tagra a Szerelvény Böngészőben a visszafordításához</value>
+  </data>
+  <data name="Recreated_0577" xml:space="preserve">
+    <value>Jobb klikk</value>
+  </data>
+  <data name="Recreated_0578" xml:space="preserve">
+    <value>egy csomópontra az IL, metadata megtekintéséhez vagy hívásgráf-elemzés futtatásához</value>
+  </data>
+  <data name="Recreated_0579" xml:space="preserve">
+    <value>Ctrl+Shift+F</value>
+  </data>
+  <data name="Recreated_0580" xml:space="preserve">
+    <value>típusok, tagok és sztringliterálok keresése a betöltött szerelvényekben</value>
+  </data>
+  <data name="Recreated_0581" xml:space="preserve">
+    <value>keresés az aktuális C#, IL vagy metadata dokumentumban</value>
+  </data>
+  <data name="Recreated_0582" xml:space="preserve">
+    <value>Mi van benne</value>
+  </data>
+  <data name="Recreated_0583" xml:space="preserve">
+    <value>C# és IL visszafordító</value>
+  </data>
+  <data name="Recreated_0584" xml:space="preserve">
+    <value>Modern ICSharpCode.Decompiler 11.3 C# 14 kimenettel, switch kifejezésekkel, nyers sztringekkel és nullable annotációkkal.</value>
+  </data>
+  <data name="Recreated_0585" xml:space="preserve">
+    <value>Mély munkaterület-keresés</value>
+  </data>
+  <data name="Recreated_0586" xml:space="preserve">
+    <value>Típusok, metódusok, mezők, tulajdonságok, események és ldstr sztringliterálok – részstring, teljes szó vagy reguláris kifejezés.</value>
+  </data>
+  <data name="Recreated_0587" xml:space="preserve">
+    <value>Hívásgráf-elemző</value>
+  </data>
+  <data name="Recreated_0588" xml:space="preserve">
+    <value>Kattintható hívók, hívottak, mezőelérések, alaptípusok, interfészek, származtatott típusok és típushivatkozások.</value>
+  </data>
+  <data name="Recreated_0589" xml:space="preserve">
+    <value>Exportálás fordítható projektbe</value>
+  </data>
+  <data name="Recreated_0590" xml:space="preserve">
+    <value>Alakítson bármilyen betöltött szerelvényt SDK-stílusú C# projektté forrásokkal és erőforrásokkal, dotnet build készen.</value>
+  </data>
+  <data name="Recreated_0591" xml:space="preserve">
+    <value>Témák, metadata és egyebek</value>
+  </data>
+  <data name="Recreated_0592" xml:space="preserve">
+    <value>Sötét, világos és kék (klasszikus) témák, teljes metadata áttekintés, beágyazott erőforrás-előnézetek és headless CLI.</value>
+  </data>
+  <data name="Recreated_0593" xml:space="preserve">
+    <value>VISSZAFORDÍTÓ MOTOR</value>
+  </data>
+  <data name="Recreated_0594" xml:space="preserve">
+    <value>RUNTIME ÉS UI</value>
+  </data>
+  <data name="Recreated_0595" xml:space="preserve">
+    <value>METADATA OLVASÓ</value>
+  </data>
+  <data name="Recreated_0596" xml:space="preserve">
+    <value>A dnSpy / dnSpyEx ihlette · GPLv3 · Független, többplatformos újjáépítés</value>
+  </data>
+  <data name="Recreated_0597" xml:space="preserve">
+    <value>Könyvjelző váltása az aktuális sorban (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0598" xml:space="preserve">
+    <value>Előző könyvjelző (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0599" xml:space="preserve">
+    <value>Következő könyvjelző (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0600" xml:space="preserve">
+    <value>Kijelölt könyvjelző eltávolítása (Del)</value>
+  </data>
+  <data name="Recreated_0601" xml:space="preserve">
+    <value>Minden könyvjelző törlése</value>
+  </data>
+  <data name="Recreated_0602" xml:space="preserve">
+    <value>Egyező könyvjelzők eltávolítása</value>
+  </data>
+  <data name="Recreated_0603" xml:space="preserve">
+    <value>⌫</value>
+  </data>
+  <data name="Recreated_0604" xml:space="preserve">
+    <value>Egyező könyvjelzők váltása</value>
+  </data>
+  <data name="Recreated_0605" xml:space="preserve">
+    <value>◐</value>
+  </data>
+  <data name="Recreated_0607" xml:space="preserve">
+    <value>☑</value>
+  </data>
+  <data name="Recreated_0609" xml:space="preserve">
+    <value>☐</value>
+  </data>
+  <data name="Recreated_0610" xml:space="preserve">
+    <value>Kijelölt/egyező könyvjelzők exportálása</value>
+  </data>
+  <data name="Recreated_0611" xml:space="preserve">
+    <value>⇩</value>
+  </data>
+  <data name="Recreated_0612" xml:space="preserve">
+    <value>Könyvjelzők importálása</value>
+  </data>
+  <data name="Recreated_0613" xml:space="preserve">
+    <value>⇧</value>
+  </data>
+  <data name="Recreated_0614" xml:space="preserve">
+    <value>Formázott könyvjelzők másolása</value>
+  </data>
+  <data name="Recreated_0615" xml:space="preserve">
+    <value>⧉</value>
+  </data>
+  <data name="Recreated_0616" xml:space="preserve">
+    <value>Szűrő: -n név  -l címkék  -o hely  -m modul</value>
+  </data>
+  <data name="Recreated_0617" xml:space="preserve">
+    <value>Könyvjelzőkeresési szintaxis súgó</value>
+  </data>
+  <data name="Recreated_0618" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Recreated_0619" xml:space="preserve">
+    <value>Be</value>
+  </data>
+  <data name="Recreated_0620" xml:space="preserve">
+    <value>Könyvjelző engedélyezése vagy letiltása</value>
+  </data>
+  <data name="Recreated_0621" xml:space="preserve">
+    <value>(nincs név)</value>
+  </data>
+  <data name="Recreated_0623" xml:space="preserve">
+    <value>Vesszővel elválasztott címkék</value>
+  </data>
+  <data name="Recreated_0624" xml:space="preserve">
+    <value>Még nincsenek könyvjelzők</value>
+  </data>
+  <data name="Recreated_0625" xml:space="preserve">
+    <value>Nyomja meg a Ctrl+F2-t egy dokumentumban, vagy válasszon ki egy típust/tagot és nyomja meg a Ctrl+F2-t egy hozzáadásához.</value>
+  </data>
+  <data name="Recreated_0626" xml:space="preserve">
+    <value>Szkriptmotor visszaállítása és kimenet törlése</value>
+  </data>
+  <data name="Recreated_0627" xml:space="preserve">
+    <value>Képernyő törlése (Ctrl+L)</value>
+  </data>
+  <data name="Recreated_0628" xml:space="preserve">
+    <value>Képernyő törlése</value>
+  </data>
+  <data name="Recreated_0629" xml:space="preserve">
+    <value>Előző előzmény (Alt+Fel)</value>
+  </data>
+  <data name="Recreated_0630" xml:space="preserve">
+    <value>↑</value>
+  </data>
+  <data name="Recreated_0631" xml:space="preserve">
+    <value>Következő előzmény (Alt+Le)</value>
+  </data>
+  <data name="Recreated_0632" xml:space="preserve">
+    <value>↓</value>
+  </data>
+  <data name="Recreated_0633" xml:space="preserve">
+    <value>Szöveg mentése (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0634" xml:space="preserve">
+    <value>Kód mentése (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0635" xml:space="preserve">
+    <value>Kód mentése</value>
+  </data>
+  <data name="Recreated_0637" xml:space="preserve">
+    <value>Futtatás</value>
+  </data>
+  <data name="Recreated_0638" xml:space="preserve">
+    <value>Bemenet végrehajtása (Enter / Ctrl+Enter)</value>
+  </data>
+  <data name="Recreated_0639" xml:space="preserve">
+    <value>Szerelvény szerkesztő</value>
+  </data>
+  <data name="Recreated_0640" xml:space="preserve">
+    <value>— szerkessze a teljes modul IL-t, majd Összeállítás és alkalmazás (Ctrl+S). A szerelvény mellé .bak biztonsági mentés íródik.</value>
+  </data>
+  <data name="Recreated_0641" xml:space="preserve">
+    <value>Visszaállítás</value>
+  </data>
+  <data name="Recreated_0642" xml:space="preserve">
+    <value>Módosítások elvetése és a disassemblált IL visszaállítása</value>
+  </data>
+  <data name="Recreated_0643" xml:space="preserve">
+    <value>Összeállítás és alkalmazás (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0644" xml:space="preserve">
+    <value>Az IL összeállítása Microsoft ILAsm 11-gyel, a szerelvény cseréje és újratöltése</value>
+  </data>
+  <data name="Recreated_0645" xml:space="preserve">
+    <value>⇄</value>
+  </data>
+  <data name="Recreated_0646" xml:space="preserve">
+    <value>Csere váltása (Ctrl+H)</value>
+  </data>
+  <data name="Recreated_0647" xml:space="preserve">
+    <value>Keresés a dokumentumban</value>
+  </data>
+  <data name="Recreated_0648" xml:space="preserve">
+    <value>Kis- és nagybetű megkülönböztetése (Alt+C)</value>
+  </data>
+  <data name="Recreated_0649" xml:space="preserve">
+    <value>Teljes szó</value>
+  </data>
+  <data name="Recreated_0650" xml:space="preserve">
+    <value>Csak teljes szavak egyeztetése (azonosítóhatárok) (Alt+W)</value>
+  </data>
+  <data name="Recreated_0651" xml:space="preserve">
+    <value>Regex</value>
+  </data>
+  <data name="Recreated_0652" xml:space="preserve">
+    <value>A lekérdezés reguláris kifejezésként értelmezése (Alt+E)</value>
+  </data>
+  <data name="Recreated_0653" xml:space="preserve">
+    <value>Előző találat (Shift+F3)</value>
+  </data>
+  <data name="Recreated_0654" xml:space="preserve">
+    <value>Következő találat (F3)</value>
+  </data>
+  <data name="Recreated_0655" xml:space="preserve">
+    <value>Keresés bezárása (Esc)</value>
+  </data>
+  <data name="Recreated_0656" xml:space="preserve">
+    <value>Csere</value>
+  </data>
+  <data name="Recreated_0657" xml:space="preserve">
+    <value>Csere erre</value>
+  </data>
+  <data name="Recreated_0659" xml:space="preserve">
+    <value>Következő cseréje (Alt+R)</value>
+  </data>
+  <data name="Recreated_0661" xml:space="preserve">
+    <value>Összes cseréje (Alt+A)</value>
+  </data>
+  <data name="Recreated_0662" xml:space="preserve">
+    <value>Hibakeresés indítása</value>
+  </data>
+  <data name="Recreated_0663" xml:space="preserve">
+    <value>Az aktuális program hibakeresésének indítása (F5)</value>
+  </data>
+  <data name="Recreated_0664" xml:space="preserve">
+    <value>Töréspont váltása</value>
+  </data>
+  <data name="Recreated_0665" xml:space="preserve">
+    <value>Töréspont váltása az aktuális sorban (F9)</value>
+  </data>
+  <data name="Recreated_0666" xml:space="preserve">
+    <value>Tracepoint hozzáadása…</value>
+  </data>
+  <data name="Recreated_0667" xml:space="preserve">
+    <value>Tracepoint hozzáadása naplóüzenettel az aktuális sorban</value>
+  </data>
+  <data name="Recreated_0668" xml:space="preserve">
+    <value>Töréspont letiltása</value>
+  </data>
+  <data name="Recreated_0669" xml:space="preserve">
+    <value>Töréspont engedélyezése vagy letiltása az aktuális sorban (Ctrl+F9)</value>
+  </data>
+  <data name="Recreated_0670" xml:space="preserve">
+    <value>Töréspont beállításai…</value>
+  </data>
+  <data name="Recreated_0671" xml:space="preserve">
+    <value>A töréspont feltételének, találatszámának, szűrőjének és naplóüzenetének szerkesztése ebben a sorban</value>
+  </data>
+  <data name="Recreated_0672" xml:space="preserve">
+    <value>Osztály töréspont hozzáadása</value>
+  </data>
+  <data name="Recreated_0673" xml:space="preserve">
+    <value>Megállás az aktuális típus minden forráshoz rendelt metódusánál</value>
+  </data>
+  <data name="Recreated_0674" xml:space="preserve">
+    <value>Osztály tracepoint hozzáadása…</value>
+  </data>
+  <data name="Recreated_0675" xml:space="preserve">
+    <value>Tracepointok hozzáadása az aktuális típus minden forráshoz rendelt metódusához</value>
+  </data>
+  <data name="Recreated_0676" xml:space="preserve">
+    <value>Megállás kivétel kiváltásakor</value>
+  </data>
+  <data name="Recreated_0677" xml:space="preserve">
+    <value>Kivételbeállítások megnyitása (és a kivételtípus engedélyezése, ha az aktuális típus kivétel)</value>
+  </data>
+  <data name="Recreated_0678" xml:space="preserve">
+    <value>Következő utasítás megjelenítése</value>
+  </data>
+  <data name="Recreated_0679" xml:space="preserve">
+    <value>Ugrás az aktuális hibakereső utasításra</value>
+  </data>
+  <data name="Recreated_0680" xml:space="preserve">
+    <value>Ugrás a disassembly megjelenítéséhez</value>
+  </data>
+  <data name="Recreated_0681" xml:space="preserve">
+    <value>Az aktuális dokumentum IL/disassembly nézetének megnyitása</value>
+  </data>
+  <data name="Recreated_0682" xml:space="preserve">
+    <value>Könyvjelző hozzáadása</value>
+  </data>
+  <data name="Recreated_0683" xml:space="preserve">
+    <value>Könyvjelző váltása a kontextussorban (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0684" xml:space="preserve">
+    <value>A kontextussor könyvjelzőjének eltávolítása</value>
+  </data>
+  <data name="Recreated_0686" xml:space="preserve">
+    <value>Ugrás az előző könyvjelzőre (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0688" xml:space="preserve">
+    <value>Ugrás a következő könyvjelzőre (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0689" xml:space="preserve">
+    <value>Minden könyvjelző eltávolítása a dokumentumban</value>
+  </data>
+  <data name="Recreated_0690" xml:space="preserve">
+    <value>Minden könyvjelző eltávolítása ebből a dokumentumból</value>
+  </data>
+  <data name="Recreated_0691" xml:space="preserve">
+    <value>A Könyvjelzők eszközablak megjelenítése (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0692" xml:space="preserve">
+    <value>Metódus szerkesztése (C#)…</value>
+  </data>
+  <data name="Recreated_0693" xml:space="preserve">
+    <value>Osztály szerkesztése (C#)…</value>
+  </data>
+  <data name="Recreated_0694" xml:space="preserve">
+    <value>Osztálytagok hozzáadása (C#)…</value>
+  </data>
+  <data name="Recreated_0695" xml:space="preserve">
+    <value>Osztály hozzáadása (C#)…</value>
+  </data>
+  <data name="Recreated_0697" xml:space="preserve">
+    <value>IL utasítások szerkesztése… (Metódus)</value>
+  </data>
+  <data name="Recreated_0698" xml:space="preserve">
+    <value>IL szerkesztése (teljes modul)…</value>
+  </data>
+  <data name="Recreated_0699" xml:space="preserve">
+    <value>Ugrás sorra…</value>
+  </data>
+  <data name="Recreated_0701" xml:space="preserve">
+    <value>Ugrás MD-tábla sorára…</value>
+  </data>
+  <data name="Recreated_0702" xml:space="preserve">
+    <value>Ugrás MD-tábla sorára (aktuális token)</value>
+  </data>
+  <data name="Recreated_0704" xml:space="preserve">
+    <value>Ugrás a globális Cctor-ra</value>
+  </data>
+  <data name="Recreated_0707" xml:space="preserve">
+    <value>Keresés…</value>
+  </data>
+  <data name="Recreated_0708" xml:space="preserve">
+    <value>Csere…</value>
+  </data>
+  <data name="Recreated_0714" xml:space="preserve">
+    <value>Hex bájtok másolása</value>
+  </data>
+  <data name="Recreated_0715" xml:space="preserve">
+    <value>ASCII másolása</value>
+  </data>
+  <data name="Recreated_0716" xml:space="preserve">
+    <value>C-stílusú bájtok másolása</value>
+  </data>
+  <data name="Recreated_0717" xml:space="preserve">
+    <value>Inkrementális</value>
+  </data>
+  <data name="Recreated_0718" xml:space="preserve">
+    <value>Gépeljen a kereséshez</value>
+  </data>
+  <data name="Recreated_0719" xml:space="preserve">
+    <value>Nagyítás (Ctrl+egérgörgő; Ctrl+0 visszaállítja)</value>
+  </data>
+  <data name="Recreated_0720" xml:space="preserve">
+    <value>Kész</value>
+  </data>
+  <data name="Recreated_0721" xml:space="preserve">
+    <value>Nincs dokumentum</value>
+  </data>
+  <data name="Recreated_0722" xml:space="preserve">
+    <value>Ebben a listában nincsenek fájlok.</value>
+  </data>
+  <data name="Recreated_0723" xml:space="preserve">
+    <value>Írásvédett beépített lista</value>
+  </data>
+  <data name="Recreated_0724" xml:space="preserve">
+    <value>Mentett lista</value>
+  </data>
+  <data name="Recreated_0725" xml:space="preserve">
+    <value>A Hexa szerkesztő megjelenítési alapértelmezései (Fájl ▸ Hexa szerkesztő megnyitása és a böngésző Hexa szerkesztő megnyitása művelete).</value>
+  </data>
+  <data name="Recreated_0726" xml:space="preserve">
+    <value>Bájtok soronként</value>
+  </data>
+  <data name="Recreated_0727" xml:space="preserve">
+    <value>Betűtípus választása…</value>
+  </data>
+  <data name="Recreated_0728" xml:space="preserve">
+    <value>A Hexa szerkesztő háttérképeit a hexanéző nem jeleníti meg; a Háttérkép oldal az írásvédett szövegnézőre vonatkozik.</value>
+  </data>
+  <data name="Recreated_0729" xml:space="preserve">
+    <value>Hibakereső memória</value>
+  </data>
+  <data name="Recreated_0730" xml:space="preserve">
+    <value>A Hibakereső memória ablak megjelenítési alapértelmezései. Az élő memóriaolvasások DAP readMemory-t használnak, ha az adapter támogatja, különben a ClrMD tartalék a valódi folyamatmemóriát olvassa.</value>
+  </data>
+  <data name="Recreated_0731" xml:space="preserve">
+    <value>Képet jelenít meg az írásvédett szövegnéző mögött (visszafejtett C#/IL/VB dokumentumok).</value>
+  </data>
+  <data name="Recreated_0732" xml:space="preserve">
+    <value>Képfájl</value>
+  </data>
+  <data name="Recreated_0733" xml:space="preserve">
+    <value>Tallózás…</value>
+  </data>
+  <data name="Recreated_0734" xml:space="preserve">
+    <value>A beállítások élőben alkalmazódnak az OK megnyomásakor; a szövegnéző újrarajzolódik a beállított képpel, átlátszatlansággal és nyújtási móddal.</value>
+  </data>
+  <data name="Recreated_0735" xml:space="preserve">
+    <value>Kódszerkesztő — C# — Általános</value>
+  </data>
+  <data name="Recreated_0736" xml:space="preserve">
+    <value>Élő beállítások a szerkeszthető C#/IL kódszerkesztőhöz (a Kód szerkesztése ablakok és a beágyazott IL szerkesztő megosztják ezeket a vezérlőket).</value>
+  </data>
+  <data name="Recreated_0737" xml:space="preserve">
+    <value>Kódszerkesztő — C# — Tabulátorok</value>
+  </data>
+  <data name="Recreated_0738" xml:space="preserve">
+    <value>Kódszerkesztő — C# — Speciális</value>
+  </data>
+  <data name="Recreated_0739" xml:space="preserve">
+    <value>A C# — Általános oldal a virtuális teret, sorelválasztókat, görgetősávokat és nagyítást állítja be; a sortörés vizuális jelképei, a blokkstruktúra-vonal típusai, a minimális sorköz és a kijelölési margó váltógombjai nem érhetők el a szerkeszthető szerkesztőben.</value>
+  </data>
+  <data name="Recreated_0740" xml:space="preserve">
+    <value>REPL — C# interaktív</value>
+  </data>
+  <data name="Recreated_0741" xml:space="preserve">
+    <value>Alkalmazás</value>
+  </data>
+  <data name="Recreated_0742" xml:space="preserve">
+    <value>Frissítések keresése</value>
+  </data>
+  <data name="Recreated_0743" xml:space="preserve">
+    <value>Minden figyelmeztetés törlése</value>
+  </data>
+  <data name="Recreated_0744" xml:space="preserve">
+    <value>Figyelmen kívül hagyott frissítések visszaállítása</value>
+  </data>
+  <data name="Recreated_0745" xml:space="preserve">
+    <value>Telepített rendszerbetűtípusok</value>
+  </data>
+  <data name="Recreated_0746" xml:space="preserve">
+    <value>A választott betűtípusok a fent kiválasztott kategóriára (Szövegszerkesztő vagy Kimenet ablak) vonatkoznak. A Hexa szerkesztő betűtípusai a Hexa szerkesztő oldalon konfigurálhatók.</value>
+  </data>
+  <data name="Recreated_0747" xml:space="preserve">
+    <value>Megjelenítés</value>
+  </data>
+  <data name="Recreated_0748" xml:space="preserve">
+    <value>A token- és modulmegjelenítési beállítások a könyvjelzőcímkékre és tippekre vonatkoznak. A paraméter/deklaráló típus/visszatérési típus/névtér/kulcsszó beállítások tárolódnak és ott alkalmazódnak, ahol a könyvjelzőcímek visszafejtett metadata aláírásokat tartalmaznak.</value>
+  </data>
+  <data name="Recreated_0749" xml:space="preserve">
+    <value>Az írásvédett néző támogatja a sorelválasztókat, blokkstruktúra-vonal típusokat, minimális sorközt, margókat, sortörés jelképeket, URL hiperhivatkozásokat és a görgetősávok láthatóságát; a ClearType és a független virtuális tér váltógombok nem érhetők el.</value>
+  </data>
+  <data name="Recreated_0750" xml:space="preserve">
+    <value>A néző a Tabulátorok oldal tabulátorméretével jeleníti meg a tabulátorokat, és nem konvertálja őket (az írásvédett szöveg nem szerkeszthető).</value>
+  </data>
+  <data name="Recreated_0751" xml:space="preserve">
+    <value>(Nincsenek más fülcsoportok)</value>
+  </data>
+  <data name="Recreated_0752" xml:space="preserve">
+    <value>(Nincsenek legutóbbi fájlok)</value>
+  </data>
+  <data name="Recreated_0753" xml:space="preserve">
+    <value>(Nincsenek nyitott fülek)</value>
+  </data>
+  <data name="Recreated_0754" xml:space="preserve">
+    <value>8 bájt</value>
+  </data>
+  <data name="Recreated_0755" xml:space="preserve">
+    <value>16 bájt</value>
+  </data>
+  <data name="Recreated_0756" xml:space="preserve">
+    <value>32 bájt</value>
+  </data>
+  <data name="Recreated_0757" xml:space="preserve">
+    <value>ASCII oszlop megjelenítése</value>
+  </data>
+  <data name="Recreated_0758" xml:space="preserve">
+    <value>Kisbetűs hexadecimális számjegyek használata</value>
+  </data>
+  <data name="Recreated_0759" xml:space="preserve">
+    <value>Háttérkép engedélyezése</value>
+  </data>
+  <data name="Recreated_0760" xml:space="preserve">
+    <value>Alkalmazás a szövegnézőre</value>
+  </data>
+  <data name="Recreated_0761" xml:space="preserve">
+    <value>Háttérkép kiválasztása</value>
+  </data>
+  <data name="Recreated_0762" xml:space="preserve">
+    <value>Átlátszatlanság (0–1)</value>
+  </data>
+  <data name="Recreated_0763" xml:space="preserve">
+    <value>Egységes</value>
+  </data>
+  <data name="Recreated_0764" xml:space="preserve">
+    <value>Egységes kitöltés</value>
+  </data>
+  <data name="Recreated_0765" xml:space="preserve">
+    <value>Kitöltés</value>
+  </data>
+  <data name="Recreated_0766" xml:space="preserve">
+    <value>Nincs (középre)</value>
+  </data>
+  <data name="Recreated_0767" xml:space="preserve">
+    <value>Sortörés</value>
+  </data>
+  <data name="Recreated_0768" xml:space="preserve">
+    <value>Tabulátorméret (1–60)</value>
+  </data>
+  <data name="Recreated_0769" xml:space="preserve">
+    <value>Behúzásmérete (1–16)</value>
+  </data>
+  <data name="Recreated_0770" xml:space="preserve">
+    <value>Tabulátorok konvertálása szóközökre</value>
+  </data>
+  <data name="Recreated_0771" xml:space="preserve">
+    <value>Görgetés engedélyezése a dokumentum alá</value>
+  </data>
+  <data name="Recreated_0772" xml:space="preserve">
+    <value>Sorvég megjelenítése</value>
+  </data>
+  <data name="Recreated_0773" xml:space="preserve">
+    <value>Tabulátorméret</value>
+  </data>
+  <data name="Recreated_0774" xml:space="preserve">
+    <value>Ctrl+egérgörgős nagyítás</value>
+  </data>
+  <data name="Recreated_0775" xml:space="preserve">
+    <value>Több példány engedélyezése</value>
+  </data>
+  <data name="Recreated_0776" xml:space="preserve">
+    <value>Kikapcsolva a dnSpy újbóli indítása átadja az argumentumait a futó példánynak az egypéldányos socketen keresztül. A --multiple kapcsoló mindig új példányt indít.</value>
+  </data>
+  <data name="Recreated_0777" xml:space="preserve">
+    <value>Indítási idő megjelenítése a Kimenetben</value>
+  </data>
+  <data name="Recreated_0778" xml:space="preserve">
+    <value>Minden téma megjelenítése (beleértve a nagy kontrasztot)</value>
+  </data>
+  <data name="Recreated_0779" xml:space="preserve">
+    <value>ClearAllWarningsButton</value>
+  </data>
+  <data name="Recreated_0780" xml:space="preserve">
+    <value>ResetIgnoredUpdatesButton</value>
+  </data>
+  <data name="Recreated_0781" xml:space="preserve">
+    <value>Visszafordító által generált IL megjegyzések megjelenítése (tokenek, RVA-k, XML dokumentáció, opkód-megjegyzések)</value>
+  </data>
+  <data name="Recreated_0782" xml:space="preserve">
+    <value>Modulnevek megjelenítése</value>
+  </data>
+  <data name="Recreated_0783" xml:space="preserve">
+    <value>Paramétertípusok megjelenítése</value>
+  </data>
+  <data name="Recreated_0784" xml:space="preserve">
+    <value>Paraméternevek megjelenítése</value>
+  </data>
+  <data name="Recreated_0785" xml:space="preserve">
+    <value>Deklaráló típusok megjelenítése</value>
+  </data>
+  <data name="Recreated_0786" xml:space="preserve">
+    <value>Visszatérési típusok megjelenítése</value>
+  </data>
+  <data name="Recreated_0787" xml:space="preserve">
+    <value>Névterek megjelenítése</value>
+  </data>
+  <data name="Recreated_0788" xml:space="preserve">
+    <value>Beépített típus kulcsszavak megjelenítése</value>
+  </data>
+  <data name="Recreated_0789" xml:space="preserve">
+    <value>x86 disassembler szintaxisstílus és megjelenítési beállítások. Ezek a beállítások megoszthatók a Disassembly panellel, és az alábbi élő előnézetet vezérlik.</value>
+  </data>
+  <data name="Recreated_0790" xml:space="preserve">
+    <value>Szintaxisstílus</value>
+  </data>
+  <data name="Recreated_0791" xml:space="preserve">
+    <value>GAS (AT&amp;T)</value>
+  </data>
+  <data name="Recreated_0792" xml:space="preserve">
+    <value>Üres sor az alapblokkok között</value>
+  </data>
+  <data name="Recreated_0793" xml:space="preserve">
+    <value>Betűtípuscsalád-lista</value>
+  </data>
+  <data name="Recreated_0794" xml:space="preserve">
+    <value>Képfájl útvonala</value>
+  </data>
+  <data name="Recreated_0795" xml:space="preserve">
+    <value>Kódszerkesztő — VB — Görgetősávok</value>
+  </data>
+  <data name="Recreated_0796" xml:space="preserve">
+    <value>A Visual Basic forráskódszerkesztés nem érhető el; a Visual Basic dokumentumok írásvédett szövegként fordulnak vissza, és a Szövegnéző oldalakat használják.</value>
+  </data>
+  <data name="Recreated_0797" xml:space="preserve">
+    <value>Kódszerkesztő — VB — Tabulátorok</value>
+  </data>
+  <data name="Recreated_0798" xml:space="preserve">
+    <value>Kódszerkesztő — VB — Speciális</value>
+  </data>
+  <data name="Recreated_0799" xml:space="preserve">
+    <value>0.##</value>
+  </data>
+  <data name="Recreated_0800" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="Recreated_0801" xml:space="preserve">
+    <value>Indítás</value>
+  </data>
+  <data name="Recreated_0802" xml:space="preserve">
+    <value>Kód mentése…</value>
+  </data>
+  <data name="Recreated_0803" xml:space="preserve">
+    <value>Minden fül bezárása</value>
+  </data>
+  <data name="Recreated_0804" xml:space="preserve">
+    <value>Minden bezárása kivéve ezt</value>
+  </data>
+  <data name="Recreated_0805" xml:space="preserve">
+    <value>Új fül</value>
+  </data>
+  <data name="Recreated_0806" xml:space="preserve">
+    <value>Új vízszintes fülcsoport</value>
+  </data>
+  <data name="Recreated_0807" xml:space="preserve">
+    <value>Új függőleges fülcsoport</value>
+  </data>
+  <data name="Recreated_0808" xml:space="preserve">
+    <value>Áthelyezés a következő fülcsoportba</value>
+  </data>
+  <data name="Recreated_0809" xml:space="preserve">
+    <value>Áthelyezés az előző fülcsoportba</value>
+  </data>
+  <data name="Recreated_0810" xml:space="preserve">
+    <value>Megnyitás a _GAC-ból…</value>
+  </data>
+  <data name="Recreated_0811" xml:space="preserve">
+    <value>_Lista megnyitása…</value>
+  </data>
+  <data name="Recreated_0812" xml:space="preserve">
+    <value>_Legutóbbi fájlok</value>
+  </data>
+  <data name="Recreated_0813" xml:space="preserve">
+    <value>_Exportálás projektbe…</value>
+  </data>
+  <data name="Recreated_0814" xml:space="preserve">
+    <value>_Kód mentése…</value>
+  </data>
+  <data name="Recreated_0815" xml:space="preserve">
+    <value>_Minden szerelvény újratöltése</value>
+  </data>
+  <data name="Recreated_0816" xml:space="preserve">
+    <value>Szerelvények rendezése</value>
+  </data>
+  <data name="Recreated_0817" xml:space="preserve">
+    <value>_Beállítások…</value>
+  </data>
+  <data name="Recreated_0818" xml:space="preserve">
+    <value>_Inkrementális keresés</value>
+  </data>
+  <data name="Recreated_0819" xml:space="preserve">
+    <value>_Következő keresése</value>
+  </data>
+  <data name="Recreated_0820" xml:space="preserve">
+    <value>_Előző keresése</value>
+  </data>
+  <data name="Recreated_0821" xml:space="preserve">
+    <value>Ugrás MD _tokenre…</value>
+  </data>
+  <data name="Recreated_0822" xml:space="preserve">
+    <value>_Könyvjelzők</value>
+  </data>
+  <data name="Recreated_0823" xml:space="preserve">
+    <value>_Következő könyvjelző</value>
+  </data>
+  <data name="Recreated_0824" xml:space="preserve">
+    <value>Következő könyvjelző a dokumentumban</value>
+  </data>
+  <data name="Recreated_0825" xml:space="preserve">
+    <value>Előző könyvjelző a dokumentumban</value>
+  </data>
+  <data name="Recreated_0826" xml:space="preserve">
+    <value>Minden könyvjelző törlése a dokumentumban</value>
+  </data>
+  <data name="Recreated_0827" xml:space="preserve">
+    <value>Minden könyvjelző engedélyezése</value>
+  </data>
+  <data name="Recreated_0828" xml:space="preserve">
+    <value>Minden könyvjelző letiltása</value>
+  </data>
+  <data name="Recreated_0829" xml:space="preserve">
+    <value>Sortörés</value>
+  </data>
+  <data name="Recreated_0830" xml:space="preserve">
+    <value>Aktuális sor kiemelése</value>
+  </data>
+  <data name="Recreated_0831" xml:space="preserve">
+    <value>_Teljes képernyő</value>
+  </data>
+  <data name="Recreated_0832" xml:space="preserve">
+    <value>TreeView _csomópontok összecsukása</value>
+  </data>
+  <data name="Recreated_0833" xml:space="preserve">
+    <value>_Szerelvény Böngésző</value>
+  </data>
+  <data name="Recreated_0834" xml:space="preserve">
+    <value>_Beállítások…</value>
+  </data>
+  <data name="Recreated_0835" xml:space="preserve">
+    <value>_Ablakok</value>
+  </data>
+  <data name="Recreated_0836" xml:space="preserve">
+    <value>_Új fül</value>
+  </data>
+  <data name="Recreated_0837" xml:space="preserve">
+    <value>_Új vízszintes fülcsoport</value>
+  </data>
+  <data name="Recreated_0838" xml:space="preserve">
+    <value>_Új függőleges fülcsoport</value>
+  </data>
+  <data name="Recreated_0839" xml:space="preserve">
+    <value>_Áthelyezés a következő fülcsoportba</value>
+  </data>
+  <data name="Recreated_0840" xml:space="preserve">
+    <value>_Áthelyezés az előző fülcsoportba</value>
+  </data>
+  <data name="Recreated_0841" xml:space="preserve">
+    <value>_Fülcsoport bezárása</value>
+  </data>
+  <data name="Recreated_0842" xml:space="preserve">
+    <value>_Minden fülcsoport egyesítése</value>
+  </data>
+  <data name="Recreated_0843" xml:space="preserve">
+    <value>Minden fül _bezárása</value>
+  </data>
+  <data name="Recreated_0844" xml:space="preserve">
+    <value>_Ablakok…</value>
+  </data>
+  <data name="Recreated_0845" xml:space="preserve">
+    <value>Legújabb _kiadás</value>
+  </data>
+  <data name="Recreated_0846" xml:space="preserve">
+    <value>SZERELVÉNY BÖNGÉSZŐ</value>
+  </data>
+  <data name="Recreated_0847" xml:space="preserve">
+    <value>BEÁLLÍTÁSOK</value>
+  </data>
+  <data name="Recreated_0848" xml:space="preserve">
+    <value>Kimenet ablak</value>
+  </data>
+  <data name="Recreated_0849" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Recreated_0850" xml:space="preserve">
+    <value>Aktiválás</value>
+  </data>
+  <data name="Recreated_0851" xml:space="preserve">
+    <value>Ablak bezárása</value>
+  </data>
+  <data name="Recreated_0852" xml:space="preserve">
+    <value>MENTETT LISTÁK</value>
+  </data>
+  <data name="Recreated_0853" xml:space="preserve">
+    <value>Új…</value>
+  </data>
+  <data name="Recreated_0854" xml:space="preserve">
+    <value>Duplikátumok megjelenítése</value>
+  </data>
+  <data name="Recreated_0855" xml:space="preserve">
+    <value>Minden könyvjelző engedélyezése</value>
+  </data>
+  <data name="Recreated_0856" xml:space="preserve">
+    <value>Minden könyvjelző letiltása</value>
+  </data>
+  <data name="Recreated_0857" xml:space="preserve">
+    <value>címkék</value>
+  </data>
+  <data name="Recreated_0858" xml:space="preserve">
+    <value>Sorszámok</value>
+  </data>
+  <data name="Recreated_0859" xml:space="preserve">
+    <value>Következő cseréje</value>
+  </data>
+  <data name="Recreated_0860" xml:space="preserve">
+    <value>Összes cseréje</value>
+  </data>
+  <data name="Recreated_0861" xml:space="preserve">
+    <value>Előző könyvjelző</value>
+  </data>
+  <data name="Recreated_0862" xml:space="preserve">
+    <value>Következő könyvjelző</value>
+  </data>
+  <data name="Recreated_0863" xml:space="preserve">
+    <value>Megnyitás új fülön</value>
+  </data>
+  <data name="Recreated_0864" xml:space="preserve">
+    <value>Ugrás MD tokenre…</value>
+  </data>
+  <data name="Recreated_0865" xml:space="preserve">
+    <value>Ugrás belépési pontra</value>
+  </data>
+  <data name="Recreated_0866" xml:space="preserve">
+    <value>MD token másolása</value>
+  </data>
+  <data name="Recreated_0867" xml:space="preserve">
+    <value>Keresés az MSDN-en</value>
+  </data>
+  <data name="Recreated_0868" xml:space="preserve">
+    <value>Következő keresése</value>
+  </data>
+  <data name="Recreated_0869" xml:space="preserve">
+    <value>Előző keresése</value>
+  </data>
+  <data name="Recreated_0870" xml:space="preserve">
+    <value>Másolás</value>
+  </data>
+  <data name="Recreated_0871" xml:space="preserve">
+    <value>Összes kijelölése</value>
+  </data>
+  <data name="Recreated_0872" xml:space="preserve">
+    <value>Ugrás eltolódásra…</value>
+  </data>
+  <data name="Recreated_0873" xml:space="preserve">
+    <value>Nem áll rendelkezésre tartalmazó típus a metadata szerkesztéshez.</value>
+  </data>
+  <data name="Recreated_0874" xml:space="preserve">
+    <value>A Típus szerkesztése nem érhető el.</value>
+  </data>
+  <data name="Recreated_0875" xml:space="preserve">
+    <value>Nincs metadata token a kurzornál.</value>
+  </data>
+  <data name="Recreated_0876" xml:space="preserve">
+    <value>Ugrás MD-tábla sorára ({0})</value>
+  </data>
+  <data name="Recreated_0877" xml:space="preserve">
+    <value>Töréspont hozzáadása</value>
+  </data>
+  <data name="Recreated_0878" xml:space="preserve">
+    <value>Töréspont törlése</value>
+  </data>
+  <data name="Recreated_0879" xml:space="preserve">
+    <value>Töréspont engedélyezése</value>
+  </data>
+  <data name="Recreated_0880" xml:space="preserve">
+    <value>Nem áll rendelkezésre típus az aktuális pozícióban osztály törésponthoz.</value>
+  </data>
+  <data name="Recreated_0881" xml:space="preserve">
+    <value>Válasszon metódust, tulajdonságot, mezőt vagy eseményt a dokumentumban vagy a Szerelvény Böngészőben a Metódus szerkesztése (C#) használatához.</value>
+  </data>
+  <data name="Recreated_0882" xml:space="preserve">
+    <value>Válasszon CIL testtel rendelkező metódust a Szerelvény Böngészőben az IL utasítások szerkesztéséhez.</value>
+  </data>
+  <data name="Recreated_0883" xml:space="preserve">
+    <value>Válasszon CIL testtel rendelkező metódust a test csonkkal való helyettesítéséhez.</value>
+  </data>
+  <data name="Recreated_0884" xml:space="preserve">
+    <value>Válasszon CIL testtel rendelkező metódust az IL bájtok másolásához.</value>
+  </data>
+  <data name="Recreated_0885" xml:space="preserve">
+    <value>Nincs elemzésre elérhető szimbólum.</value>
+  </data>
+  <data name="Recreated_0886" xml:space="preserve">
+    <value>IL C#-szal</value>
+  </data>
+  <data name="Recreated_0887" xml:space="preserve">
+    <value>_Visual Basic interaktív</value>
+  </data>
+  <data name="Recreated_0888" xml:space="preserve">
+    <value>NetModule konvertálása _szerelvénnyé</value>
+  </data>
+  <data name="Recreated_0889" xml:space="preserve">
+    <value>Szerelvény konvertálása Net_Module-dá</value>
+  </data>
+  <data name="Recreated_0890" xml:space="preserve">
+    <value>_Egyesítés szerelvénnyel…</value>
+  </data>
+  <data name="Recreated_0891" xml:space="preserve">
+    <value>_Új NetModule hozzáadása a szerelvényhez…</value>
+  </data>
+  <data name="Recreated_0892" xml:space="preserve">
+    <value>_Meglévő NetModule hozzáadása a szerelvényhez…</value>
+  </data>
+  <data name="Recreated_0893" xml:space="preserve">
+    <value>NetModule _eltávolítása a szerelvényből</value>
+  </data>
+  <data name="Recreated_0894" xml:space="preserve">
+    <value>Szerelvény attribútumok szerkesztése (C#)…</value>
+  </data>
+  <data name="Recreated_0895" xml:space="preserve">
+    <value>Sztringhivatkozások</value>
+  </data>
+  <data name="Recreated_0896" xml:space="preserve">
+    <value>Egérgörgős nagyítás (Ctrl+egérgörgő)</value>
+  </data>
+  <data name="Recreated_0897" xml:space="preserve">
+    <value>Nagyításvezérlő megjelenítése</value>
+  </data>
+  <data name="Recreated_0898" xml:space="preserve">
+    <value>Sorelválasztók megjelenítése</value>
+  </data>
+  <data name="Recreated_0899" xml:space="preserve">
+    <value>Virtuális tér használata</value>
+  </data>
+  <data name="Recreated_0900" xml:space="preserve">
+    <value>Vízszintes görgetősáv</value>
+  </data>
+  <data name="Recreated_0901" xml:space="preserve">
+    <value>Automatikus</value>
+  </data>
+  <data name="Recreated_0902" xml:space="preserve">
+    <value>Látható</value>
+  </data>
+  <data name="Recreated_0903" xml:space="preserve">
+    <value>Rejtett</value>
+  </data>
+  <data name="Recreated_0904" xml:space="preserve">
+    <value>Letiltva</value>
+  </data>
+  <data name="Recreated_0905" xml:space="preserve">
+    <value>Függőleges görgetősáv</value>
+  </data>
+  <data name="Recreated_0906" xml:space="preserve">
+    <value>Az AvaloniaEdit nem tesz elérhetővé kijelölési margó váltógombot vagy ClearType beállítást; ezek a beállítások nem érhetők el a kódszerkesztőhöz.</value>
+  </data>
+  <data name="Recreated_0907" xml:space="preserve">
+    <value>Blokkstruktúra-vonalak</value>
+  </data>
+  <data name="Recreated_0908" xml:space="preserve">
+    <value>Folyamatos</value>
+  </data>
+  <data name="Recreated_0909" xml:space="preserve">
+    <value>Szaggatott 1</value>
+  </data>
+  <data name="Recreated_0910" xml:space="preserve">
+    <value>Szaggatott 2</value>
+  </data>
+  <data name="Recreated_0911" xml:space="preserve">
+    <value>Szaggatott 3</value>
+  </data>
+  <data name="Recreated_0912" xml:space="preserve">
+    <value>Szaggatott 4</value>
+  </data>
+  <data name="Recreated_0913" xml:space="preserve">
+    <value>Kijelölési margó megjelenítése</value>
+  </data>
+  <data name="Recreated_0914" xml:space="preserve">
+    <value>Jelképmargó megjelenítése</value>
+  </data>
+  <data name="Recreated_0915" xml:space="preserve">
+    <value>Minimális sorköz (extra függőleges pixelek eltávolítása)</value>
+  </data>
+  <data name="Recreated_0916" xml:space="preserve">
+    <value>Sortörés vizuális jelképeinek megjelenítése</value>
+  </data>
+  <data name="Recreated_0917" xml:space="preserve">
+    <value>URL-ek megjelenítése hiperhivatkozásként (Ctrl+kattintás a megnyitáshoz)</value>
+  </data>
+  <data name="Recreated_0918" xml:space="preserve">
+    <value>A ClearType csak WPF-es szövegmegjelenítési beállítás, és ebben az Avalonia nézőben nem érhető el; a virtuális tér a szerkeszthető kódszerkesztőben és a Kimenet ablakban érhető el.</value>
+  </data>
+  <data name="Recreated_0919" xml:space="preserve">
+    <value>Virtuális tér megjelenítése</value>
+  </data>
+  <data name="Recreated_0920" xml:space="preserve">
+    <value>A netcoredbg adapter nem támogatja (a hibakereső panelek egyszerű szövegek).</value>
+  </data>
+  <data name="Recreated_0921" xml:space="preserve">
+    <value>A netcoredbg adapter nem támogatja.</value>
+  </data>
+  <data name="Recreated_0922" xml:space="preserve">
+    <value>A tulajdonságkiértékelést, függvényhívásokat és sztringkonverziót a netcoredbg adapter nem támogatja.</value>
+  </data>
+  <data name="Recreated_0923" xml:space="preserve">
+    <value>Kliensoldali léptetési ciklus: kilép a tulajdonság-/operátormetódusokból.</value>
+  </data>
+  <data name="Recreated_0924" xml:space="preserve">
+    <value>DAP konzolkimenet rögzítése: kikapcsolva a program stdout/stderr kimenete nem jelenik meg és nem tükröződik.</value>
+  </data>
+  <data name="Recreated_0925" xml:space="preserve">
+    <value>Kliensoldali léptetési ciklus.</value>
+  </data>
+  <data name="Recreated_0926" xml:space="preserve">
+    <value>Kliensoldali megállási szűrő (akkor működik, ha a Minden kivételnél megállás ki van kapcsolva).</value>
+  </data>
+  <data name="Recreated_0927" xml:space="preserve">
+    <value>A netcoredbg adapter nem támogatja (nincs elavult metadata a DAP változókban).</value>
+  </data>
+  <data name="Recreated_0928" xml:space="preserve">
+    <value>A netcoredbg DAP nem biztosít visszatérési értékeket (megjelennek, ha egy jövőbeli adapter biztosítja őket).</value>
+  </data>
+  <data name="Recreated_0929" xml:space="preserve">
+    <value>Hibakereső kimeneti napló kategóriái</value>
+  </data>
+  <data name="Recreated_0930" xml:space="preserve">
+    <value>A Hibakereső ablak Kimenet paneljének mentett kategóriaváltógombjai; az engedélyezett kategóriák a fő Kimenet ablakba is tükröződnek, ha a „Hibakeresési munkamenet kimenetének naplózása” be van jelölve.</value>
+  </data>
+  <data name="Recreated_0931" xml:space="preserve">
+    <value>Program stdout</value>
+  </data>
+  <data name="Recreated_0932" xml:space="preserve">
+    <value>Program stderr</value>
+  </data>
+  <data name="Recreated_0933" xml:space="preserve">
+    <value>Hibakereső üzenetek</value>
+  </data>
+  <data name="Recreated_0934" xml:space="preserve">
+    <value>Modul események</value>
+  </data>
+  <data name="Recreated_0935" xml:space="preserve">
+    <value>Szál események</value>
+  </data>
+  <data name="Recreated_0936" xml:space="preserve">
+    <value>Folyamat események</value>
+  </data>
+  <data name="Recreated_0937" xml:space="preserve">
+    <value>Kivétel események</value>
+  </data>
+  <data name="Recreated_0938" xml:space="preserve">
+    <value>Hívásverem ablak megjelenítése</value>
+  </data>
+  <data name="Recreated_0939" xml:space="preserve">
+    <value>Modulnevek</value>
+  </data>
+  <data name="Recreated_0940" xml:space="preserve">
+    <value>Paramétertípusok</value>
+  </data>
+  <data name="Recreated_0941" xml:space="preserve">
+    <value>Paraméternevek</value>
+  </data>
+  <data name="Recreated_0942" xml:space="preserve">
+    <value>Paraméterértékek</value>
+  </data>
+  <data name="Recreated_0943" xml:space="preserve">
+    <value>Deklaráló típus</value>
+  </data>
+  <data name="Recreated_0944" xml:space="preserve">
+    <value>Visszatérési típus</value>
+  </data>
+  <data name="Recreated_0945" xml:space="preserve">
+    <value>Metadata tokenek</value>
+  </data>
+  <data name="Recreated_0946" xml:space="preserve">
+    <value>Beépített kulcsszavak</value>
+  </data>
+  <data name="Recreated_0947" xml:space="preserve">
+    <value>MCP szerver</value>
+  </data>
+  <data name="Recreated_0948" xml:space="preserve">
+    <value>Beépített Model Context Protocol szerver loopbacken. Eszközöket és BepInEx erőforrásokat szolgál ki Streamable HTTP (POST/GET /) és örökölt SSE (GET /sse, POST /message?sessionId=) protokollon.</value>
+  </data>
+  <data name="Recreated_0949" xml:space="preserve">
+    <value>Beépített MCP HTTP szerver engedélyezése</value>
+  </data>
+  <data name="Recreated_0950" xml:space="preserve">
+    <value>Gazdagép</value>
+  </data>
+  <data name="Recreated_0951" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="Recreated_0952" xml:space="preserve">
+    <value>A szerver mindig loopbackre köt (127.0.0.1 / ::1). Ha a beállított port foglalt, a tartomány következő szabad portja kerül használatba. Az indítás/leállítás élőben történik az OK megnyomásakor; a /health állapot JSON-t ad vissza.</value>
+  </data>
+  <data name="Recreated_0953" xml:space="preserve">
+    <value>Élő napló</value>
+  </data>
+  <data name="Recreated_0954" xml:space="preserve">
+    <value>Bővítmények újratöltése</value>
+  </data>
+  <data name="Recreated_0955" xml:space="preserve">
+    <value>Bővítmények mappájának megnyitása</value>
+  </data>
+  <data name="Recreated_0956" xml:space="preserve">
+    <value>Napló másolása</value>
+  </data>
+  <data name="Recreated_0957" xml:space="preserve">
+    <value>Sikertelen bővítmények</value>
+  </data>
+  <data name="Recreated_0958" xml:space="preserve">
+    <value>Nyelv:</value>
+  </data>
+  <data name="Recreated_0959" xml:space="preserve">
+    <value>REPL nyelv váltása (C# / VB)</value>
+  </data>
+  <data name="Recreated_0960" xml:space="preserve">
+    <value>Futó szkript megszakítása</value>
+  </data>
+  <data name="Recreated_0961" xml:space="preserve">
+    <value>XAML mentése…</value>
+  </data>
+  <data name="Recreated_0962" xml:space="preserve">
+    <value>Futtatás a kurzorig</value>
+  </data>
+  <data name="Recreated_0963" xml:space="preserve">
+    <value>Ideiglenes töréspont beállítása az aktuális sorban, folytatás, és eltávolítás a végrehajtás megállásakor (Ctrl+F10)</value>
+  </data>
+  <data name="Recreated_0964" xml:space="preserve">
+    <value>Megjelenítés a Hexa szerkesztőben</value>
+  </data>
+  <data name="Recreated_0965" xml:space="preserve">
+    <value>Egyesítés szerelvénnyel…</value>
+  </data>
+  <data name="Recreated_0966" xml:space="preserve">
+    <value>NetModule konvertálása szerelvénnyé</value>
+  </data>
+  <data name="Recreated_0967" xml:space="preserve">
+    <value>Szerelvény konvertálása NetModule-dá</value>
+  </data>
+  <data name="Recreated_0968" xml:space="preserve">
+    <value>Ugrás címre…</value>
+  </data>
+  <data name="Recreated_0969" xml:space="preserve">
+    <value>Ugrás metadata tokenre…</value>
+  </data>
+  <data name="Recreated_0970" xml:space="preserve">
+    <value>Ugrás metadata tábla sorára…</value>
+  </data>
+  <data name="Recreated_0971" xml:space="preserve">
+    <value>Visszavonás</value>
+  </data>
+  <data name="Recreated_0972" xml:space="preserve">
+    <value>Újra</value>
+  </data>
+  <data name="Recreated_0973" xml:space="preserve">
+    <value>Beszúrási mód</value>
+  </data>
+  <data name="Recreated_0974" xml:space="preserve">
+    <value>Kijelölés kitöltése…</value>
+  </data>
+  <data name="Recreated_0975" xml:space="preserve">
+    <value>Metadata tábla rendezése</value>
+  </data>
+  <data name="Recreated_0976" xml:space="preserve">
+    <value>Hex bájtok</value>
+  </data>
+  <data name="Recreated_0977" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Recreated_0978" xml:space="preserve">
+    <value>C-stílusú bájtok</value>
+  </data>
+  <data name="Recreated_0979" xml:space="preserve">
+    <value>C# bájttömb</value>
+  </data>
+  <data name="Recreated_0980" xml:space="preserve">
+    <value>VB bájttömb</value>
+  </data>
+  <data name="Recreated_0981" xml:space="preserve">
+    <value>RVA</value>
+  </data>
+  <data name="Recreated_0982" xml:space="preserve">
+    <value>Fájleltolódás</value>
+  </data>
+  <data name="Recreated_0983" xml:space="preserve">
+    <value>Érték</value>
+  </data>
+  <data name="Recreated_0984" xml:space="preserve">
+    <value>UTF-8 sztring</value>
+  </data>
+  <data name="Recreated_0985" xml:space="preserve">
+    <value>Unicode sztring</value>
+  </data>
+  <data name="Recreated_0986" xml:space="preserve">
+    <value>Beillesztés</value>
+  </data>
+  <data name="Recreated_0987" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Recreated_0988" xml:space="preserve">
+    <value>Unicode</value>
+  </data>
+  <data name="Recreated_0989" xml:space="preserve">
+    <value>C# tömb</value>
+  </data>
+  <data name="Recreated_0990" xml:space="preserve">
+    <value>VB tömb</value>
+  </data>
+  <data name="Recreated_0991" xml:space="preserve">
+    <value>UTF-8 hosszal</value>
+  </data>
+  <data name="Recreated_0992" xml:space="preserve">
+    <value>Unicode hosszal</value>
+  </data>
+  <data name="Recreated_0993" xml:space="preserve">
+    <value>Metadata blob</value>
+  </data>
+  <data name="Recreated_0994" xml:space="preserve">
+    <value>Hex mentése</value>
+  </data>
+  <data name="Recreated_0995" xml:space="preserve">
+    <value>ASCII vagy hex bájtok (pl. 48 65 vagy 0x4865)</value>
+  </data>
+  <data name="Recreated_0996" xml:space="preserve">
+    <value>Keresés törlése</value>
+  </data>
+  <data name="Recreated_0997" xml:space="preserve">
+    <value>Bájt/sor</value>
+  </data>
+  <data name="Recreated_0998" xml:space="preserve">
+    <value>kisbetű</value>
+  </data>
+  <data name="Recreated_0999" xml:space="preserve">
+    <value>Csoport</value>
+  </data>
+  <data name="Recreated_1000" xml:space="preserve">
+    <value>A C# kódszerkesztő vízszintes és függőleges görgetősávjainak láthatósága a C# — Általános oldalon konfigurálható.</value>
+  </data>
+  <data name="Recreated_1001" xml:space="preserve">
+    <value>Az írásvédett szövegnéző vízszintes és függőleges görgetősávjainak láthatósága a Szövegnéző — Speciális oldalon konfigurálható.</value>
+  </data>
+  <data name="Recreated_1002" xml:space="preserve">
+    <value>REPL — Visual Basic interaktív</value>
+  </data>
+  <data name="Recreated_1003" xml:space="preserve">
+    <value>A Visual Basic interaktív REPL beállításai. A REPL eszköztár C# / VB választója váltja a nyelveket.</value>
+  </data>
+  <data name="Recreated_1004" xml:space="preserve">
+    <value>A behúzásmérete, tabulátorkonverzió, egérgörgős nagyítás és nagyítás mindkét REPL nyelvre vonatkozik, és a C# interaktív oldalon konfigurálható.</value>
+  </data>
+  <data name="Recreated_1005" xml:space="preserve">
+    <value>Ellenőrzi a dnSpyEx GitHub kiadási csatornáját egy újabb verzióért.</value>
+  </data>
+  <data name="Recreated_1006" xml:space="preserve">
+    <value>Verzió, runtime, profil és bővítményinformációk másolása a vágólapra.</value>
+  </data>
 </root>

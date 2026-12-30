@@ -2120,4 +2120,2800 @@
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>操作码</value>
   </data>
+  <data name="DisplaySettings_RestoreAssemblies" xml:space="preserve">
+    <value>启动时还原程序集</value>
+  </data>
+  <data name="ExportToProject_WarningLogMsg" xml:space="preserve">
+    <value>警告日志</value>
+  </data>
+  <data name="Recreated_0005" xml:space="preserve">
+    <value>关闭除此以外的所有标签页（窗口）</value>
+  </data>
+  <data name="Recreated_0006" xml:space="preserve">
+    <value>关闭除此以外的所有组</value>
+  </data>
+  <data name="Recreated_0012" xml:space="preserve">
+    <value>✕</value>
+  </data>
+  <data name="Recreated_0013" xml:space="preserve">
+    <value>关闭 (Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0014" xml:space="preserve">
+    <value>关闭所有文档</value>
+  </data>
+  <data name="Recreated_0015" xml:space="preserve">
+    <value>打开程序集(_O)…</value>
+  </data>
+  <data name="Recreated_0018" xml:space="preserve">
+    <value>新建程序集(_A)…</value>
+  </data>
+  <data name="Recreated_0019" xml:space="preserve">
+    <value>新建 NetModule(_N)…</value>
+  </data>
+  <data name="Recreated_0022" xml:space="preserve">
+    <value>反编译模块(_M)</value>
+  </data>
+  <data name="Recreated_0023" xml:space="preserve">
+    <value>打开十六进制编辑器(_H)</value>
+  </data>
+  <data name="Recreated_0025" xml:space="preserve">
+    <value>全部保存(_A)</value>
+  </data>
+  <data name="Recreated_0026" xml:space="preserve">
+    <value>程序集另存为(_A)…</value>
+  </data>
+  <data name="Recreated_0027" xml:space="preserve">
+    <value>保存模块(_M)…</value>
+  </data>
+  <data name="Recreated_0028" xml:space="preserve">
+    <value>重新加载程序集(_R)</value>
+  </data>
+  <data name="Recreated_0030" xml:space="preserve">
+    <value>关闭标签页(_C)</value>
+  </data>
+  <data name="Recreated_0031" xml:space="preserve">
+    <value>关闭所有文档(_A)</value>
+  </data>
+  <data name="Recreated_0032" xml:space="preserve">
+    <value>关闭所有程序集(_A)</value>
+  </data>
+  <data name="Recreated_0033" xml:space="preserve">
+    <value>关闭旧的内存中模块</value>
+  </data>
+  <data name="Recreated_0034" xml:space="preserve">
+    <value>关闭所有框架程序集</value>
+  </data>
+  <data name="Recreated_0035" xml:space="preserve">
+    <value>关闭所有缺失的文件</value>
+  </data>
+  <data name="Recreated_0038" xml:space="preserve">
+    <value>查找(_F)…</value>
+  </data>
+  <data name="Recreated_0039" xml:space="preserve">
+    <value>替换(_R)…</value>
+  </data>
+  <data name="Recreated_0043" xml:space="preserve">
+    <value>搜索程序集(_A)…</value>
+  </data>
+  <data name="Recreated_0044" xml:space="preserve">
+    <value>在模块中查找字符串引用(_S)</value>
+  </data>
+  <data name="Recreated_0045" xml:space="preserve">
+    <value>转到(_T)</value>
+  </data>
+  <data name="Recreated_0047" xml:space="preserve">
+    <value>转到 MD 表行(_R)…</value>
+  </data>
+  <data name="Recreated_0048" xml:space="preserve">
+    <value>转到行(_L)…</value>
+  </data>
+  <data name="Recreated_0051" xml:space="preserve">
+    <value>转到下一个书签 (F2; Ctrl+K, Ctrl+N; Ctrl+B, Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0052" xml:space="preserve">
+    <value>转到上一个书签 (Shift+F2; Ctrl+K, Ctrl+P; Ctrl+B, Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0055" xml:space="preserve">
+    <value>移除所选书签</value>
+  </data>
+  <data name="Recreated_0056" xml:space="preserve">
+    <value>移除匹配的书签</value>
+  </data>
+  <data name="Recreated_0058" xml:space="preserve">
+    <value>清除所有书签</value>
+  </data>
+  <data name="Recreated_0059" xml:space="preserve">
+    <value>启用/禁用书签</value>
+  </data>
+  <data name="Recreated_0062" xml:space="preserve">
+    <value>切换匹配书签</value>
+  </data>
+  <data name="Recreated_0063" xml:space="preserve">
+    <value>导出书签…</value>
+  </data>
+  <data name="Recreated_0064" xml:space="preserve">
+    <value>导入书签…</value>
+  </data>
+  <data name="Recreated_0065" xml:space="preserve">
+    <value>复制带格式的书签</value>
+  </data>
+  <data name="Recreated_0066" xml:space="preserve">
+    <value>显示书签窗口</value>
+  </data>
+  <data name="Recreated_0067" xml:space="preserve">
+    <value>显示书签 (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0068" xml:space="preserve">
+    <value>重命名(_R)…</value>
+  </data>
+  <data name="Recreated_0069" xml:space="preserve">
+    <value>将类型移到空命名空间</value>
+  </data>
+  <data name="Recreated_0070" xml:space="preserve">
+    <value>重命名命名空间…</value>
+  </data>
+  <data name="Recreated_0071" xml:space="preserve">
+    <value>编辑方法 (C#)…(_M)</value>
+  </data>
+  <data name="Recreated_0072" xml:space="preserve">
+    <value>编辑类 (C#)…(_C)</value>
+  </data>
+  <data name="Recreated_0073" xml:space="preserve">
+    <value>添加类成员 (C#)…(_M)</value>
+  </data>
+  <data name="Recreated_0074" xml:space="preserve">
+    <value>添加类 (C#)…(_C)</value>
+  </data>
+  <data name="Recreated_0075" xml:space="preserve">
+    <value>加载依赖项(_D)</value>
+  </data>
+  <data name="Recreated_0076" xml:space="preserve">
+    <value>递归加载依赖项(_R)</value>
+  </data>
+  <data name="Recreated_0077" xml:space="preserve">
+    <value>撤销元数据编辑</value>
+  </data>
+  <data name="Recreated_0078" xml:space="preserve">
+    <value>重做元数据编辑</value>
+  </data>
+  <data name="Recreated_0079" xml:space="preserve">
+    <value>创建类型…</value>
+  </data>
+  <data name="Recreated_0080" xml:space="preserve">
+    <value>创建嵌套类型…</value>
+  </data>
+  <data name="Recreated_0081" xml:space="preserve">
+    <value>编辑类型…</value>
+  </data>
+  <data name="Recreated_0082" xml:space="preserve">
+    <value>删除类型</value>
+  </data>
+  <data name="Recreated_0083" xml:space="preserve">
+    <value>复制类型…</value>
+  </data>
+  <data name="Recreated_0084" xml:space="preserve">
+    <value>创建方法…</value>
+  </data>
+  <data name="Recreated_0085" xml:space="preserve">
+    <value>编辑方法…（元数据）</value>
+  </data>
+  <data name="Recreated_0086" xml:space="preserve">
+    <value>删除方法</value>
+  </data>
+  <data name="Recreated_0087" xml:space="preserve">
+    <value>复制方法…</value>
+  </data>
+  <data name="Recreated_0088" xml:space="preserve">
+    <value>创建字段…</value>
+  </data>
+  <data name="Recreated_0089" xml:space="preserve">
+    <value>编辑字段…（元数据）</value>
+  </data>
+  <data name="Recreated_0090" xml:space="preserve">
+    <value>删除字段</value>
+  </data>
+  <data name="Recreated_0091" xml:space="preserve">
+    <value>复制字段…</value>
+  </data>
+  <data name="Recreated_0092" xml:space="preserve">
+    <value>创建属性…</value>
+  </data>
+  <data name="Recreated_0093" xml:space="preserve">
+    <value>编辑属性…（元数据）</value>
+  </data>
+  <data name="Recreated_0094" xml:space="preserve">
+    <value>删除属性</value>
+  </data>
+  <data name="Recreated_0095" xml:space="preserve">
+    <value>复制属性…</value>
+  </data>
+  <data name="Recreated_0096" xml:space="preserve">
+    <value>创建事件…</value>
+  </data>
+  <data name="Recreated_0097" xml:space="preserve">
+    <value>编辑事件…（元数据）</value>
+  </data>
+  <data name="Recreated_0098" xml:space="preserve">
+    <value>删除事件</value>
+  </data>
+  <data name="Recreated_0099" xml:space="preserve">
+    <value>复制事件…</value>
+  </data>
+  <data name="Recreated_0100" xml:space="preserve">
+    <value>创建资源…</value>
+  </data>
+  <data name="Recreated_0101" xml:space="preserve">
+    <value>创建文件资源…</value>
+  </data>
+  <data name="Recreated_0102" xml:space="preserve">
+    <value>创建程序集链接资源…</value>
+  </data>
+  <data name="Recreated_0103" xml:space="preserve">
+    <value>创建文件链接资源…</value>
+  </data>
+  <data name="Recreated_0104" xml:space="preserve">
+    <value>编辑资源…</value>
+  </data>
+  <data name="Recreated_0105" xml:space="preserve">
+    <value>删除资源</value>
+  </data>
+  <data name="Recreated_0106" xml:space="preserve">
+    <value>编辑程序集…</value>
+  </data>
+  <data name="Recreated_0107" xml:space="preserve">
+    <value>编辑模块…</value>
+  </data>
+  <data name="Recreated_0108" xml:space="preserve">
+    <value>删除命名空间</value>
+  </data>
+  <data name="Recreated_0109" xml:space="preserve">
+    <value>编辑 IL 指令…</value>
+  </data>
+  <data name="Recreated_0110" xml:space="preserve">
+    <value>用存根替换方法体</value>
+  </data>
+  <data name="Recreated_0111" xml:space="preserve">
+    <value>返回默认值</value>
+  </data>
+  <data name="Recreated_0112" xml:space="preserve">
+    <value>返回 True</value>
+  </data>
+  <data name="Recreated_0113" xml:space="preserve">
+    <value>返回 False</value>
+  </data>
+  <data name="Recreated_0114" xml:space="preserve">
+    <value>返回 Null</value>
+  </data>
+  <data name="Recreated_0115" xml:space="preserve">
+    <value>引发 Null</value>
+  </data>
+  <data name="Recreated_0116" xml:space="preserve">
+    <value>复制 IL 字节</value>
+  </data>
+  <data name="Recreated_0118" xml:space="preserve">
+    <value>切换自动换行 (Ctrl+E, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0120" xml:space="preserve">
+    <value>括号匹配</value>
+  </data>
+  <data name="Recreated_0123" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="Recreated_0124" xml:space="preserve">
+    <value>缩小</value>
+  </data>
+  <data name="Recreated_0125" xml:space="preserve">
+    <value>重置缩放</value>
+  </data>
+  <data name="Recreated_0126" xml:space="preserve">
+    <value>C#</value>
+  </data>
+  <data name="Recreated_0127" xml:space="preserve">
+    <value>IL</value>
+  </data>
+  <data name="Recreated_0128" xml:space="preserve">
+    <value>VB</value>
+  </data>
+  <data name="Recreated_0129" xml:space="preserve">
+    <value>界面语言(_U)</value>
+  </data>
+  <data name="Recreated_0131" xml:space="preserve">
+    <value>显示或隐藏程序集资源管理器工具窗口</value>
+  </data>
+  <data name="Recreated_0132" xml:space="preserve">
+    <value>显示或隐藏输出工具窗口</value>
+  </data>
+  <data name="Recreated_0133" xml:space="preserve">
+    <value>C# 交互窗口(_C)</value>
+  </data>
+  <data name="Recreated_0134" xml:space="preserve">
+    <value>显示或隐藏 C# 交互工具窗口</value>
+  </data>
+  <data name="Recreated_0135" xml:space="preserve">
+    <value>书签工具窗口和导航</value>
+  </data>
+  <data name="Recreated_0136" xml:space="preserve">
+    <value>书签窗口(_W)</value>
+  </data>
+  <data name="Recreated_0137" xml:space="preserve">
+    <value>显示或隐藏书签工具窗口 (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0138" xml:space="preserve">
+    <value>转到下一个书签(_N)</value>
+  </data>
+  <data name="Recreated_0139" xml:space="preserve">
+    <value>转到上一个书签(_P)</value>
+  </data>
+  <data name="Recreated_0140" xml:space="preserve">
+    <value>搜索结果(_R)</value>
+  </data>
+  <data name="Recreated_0141" xml:space="preserve">
+    <value>分析器(_A)</value>
+  </data>
+  <data name="Recreated_0142" xml:space="preserve">
+    <value>调试和诊断(_D)</value>
+  </data>
+  <data name="Recreated_0143" xml:space="preserve">
+    <value>字符串引用(_S)</value>
+  </data>
+  <data name="Recreated_0144" xml:space="preserve">
+    <value>隐藏所有工具窗口(_A)</value>
+  </data>
+  <data name="Recreated_0145" xml:space="preserve">
+    <value>移动程序集资源管理器</value>
+  </data>
+  <data name="Recreated_0146" xml:space="preserve">
+    <value>移动书签窗口</value>
+  </data>
+  <data name="Recreated_0147" xml:space="preserve">
+    <value>查看 IL(_I)</value>
+  </data>
+  <data name="Recreated_0148" xml:space="preserve">
+    <value>查看 C#(_C)</value>
+  </data>
+  <data name="Recreated_0149" xml:space="preserve">
+    <value>查看 VB(_V)</value>
+  </data>
+  <data name="Recreated_0150" xml:space="preserve">
+    <value>元数据(_M)</value>
+  </data>
+  <data name="Recreated_0151" xml:space="preserve">
+    <value>进程资源管理器(_X)</value>
+  </data>
+  <data name="Recreated_0153" xml:space="preserve">
+    <value>程序集编辑器(_A)</value>
+  </data>
+  <data name="Recreated_0154" xml:space="preserve">
+    <value>重命名符号…(_R)</value>
+  </data>
+  <data name="Recreated_0155" xml:space="preserve">
+    <value>编辑整个模块 IL…(_E)</value>
+  </data>
+  <data name="Recreated_0156" xml:space="preserve">
+    <value>汇编并应用 IL 更改(_A)</value>
+  </data>
+  <data name="Recreated_0157" xml:space="preserve">
+    <value>分析(_A)</value>
+  </data>
+  <data name="Recreated_0158" xml:space="preserve">
+    <value>分析所选(_A)</value>
+  </data>
+  <data name="Recreated_0159" xml:space="preserve">
+    <value>打开程序集的元数据(_M)</value>
+  </data>
+  <data name="Recreated_0160" xml:space="preserve">
+    <value>反编译整个模块(_M)</value>
+  </data>
+  <data name="Recreated_0161" xml:space="preserve">
+    <value>调试(_D)</value>
+  </data>
+  <data name="Recreated_0163" xml:space="preserve">
+    <value>断点(_B)</value>
+  </data>
+  <data name="Recreated_0164" xml:space="preserve">
+    <value>异常设置(_E)</value>
+  </data>
+  <data name="Recreated_0165" xml:space="preserve">
+    <value>模块(_M)</value>
+  </data>
+  <data name="Recreated_0166" xml:space="preserve">
+    <value>开始调试…(_S)</value>
+  </data>
+  <data name="Recreated_0167" xml:space="preserve">
+    <value>不调试启动(_W)</value>
+  </data>
+  <data name="Recreated_0168" xml:space="preserve">
+    <value>附加到进程…(_A)</value>
+  </data>
+  <data name="Recreated_0169" xml:space="preserve">
+    <value>切换断点(_T)</value>
+  </data>
+  <data name="Recreated_0170" xml:space="preserve">
+    <value>启用/禁用断点</value>
+  </data>
+  <data name="Recreated_0171" xml:space="preserve">
+    <value>删除所有断点(_D)</value>
+  </data>
+  <data name="Recreated_0172" xml:space="preserve">
+    <value>启用所有断点(_E)</value>
+  </data>
+  <data name="Recreated_0173" xml:space="preserve">
+    <value>禁用所有断点(_D)</value>
+  </data>
+  <data name="Recreated_0174" xml:space="preserve">
+    <value>继续(_C)</value>
+  </data>
+  <data name="Recreated_0175" xml:space="preserve">
+    <value>全部中断(_B)</value>
+  </data>
+  <data name="Recreated_0176" xml:space="preserve">
+    <value>停止(_S)</value>
+  </data>
+  <data name="Recreated_0177" xml:space="preserve">
+    <value>重新启动(_R)</value>
+  </data>
+  <data name="Recreated_0178" xml:space="preserve">
+    <value>单步执行(_I)</value>
+  </data>
+  <data name="Recreated_0179" xml:space="preserve">
+    <value>逐步跳过(_O)</value>
+  </data>
+  <data name="Recreated_0180" xml:space="preserve">
+    <value>单步跳出(_O)</value>
+  </data>
+  <data name="Recreated_0181" xml:space="preserve">
+    <value>显示下一条语句(_N)</value>
+  </data>
+  <data name="Recreated_0182" xml:space="preserve">
+    <value>转到反汇编(_G)</value>
+  </data>
+  <data name="Recreated_0183" xml:space="preserve">
+    <value>打开调试器…(_O)</value>
+  </data>
+  <data name="Recreated_0184" xml:space="preserve">
+    <value>启动程序…(_L)</value>
+  </data>
+  <data name="Recreated_0185" xml:space="preserve">
+    <value>进程资源管理器(_P)</value>
+  </data>
+  <data name="Recreated_0186" xml:space="preserve">
+    <value>捕获诊断快照…(_D)</value>
+  </data>
+  <data name="Recreated_0187" xml:space="preserve">
+    <value>刷新进程和会话(_R)</value>
+  </data>
+  <data name="Recreated_0188" xml:space="preserve">
+    <value>停止所选会话</value>
+  </data>
+  <data name="Recreated_0192" xml:space="preserve">
+    <value>在窗口中使用水平标签组(_H)</value>
+  </data>
+  <data name="Recreated_0193" xml:space="preserve">
+    <value>在窗口中使用垂直标签组(_V)</value>
+  </data>
+  <data name="Recreated_0196" xml:space="preserve">
+    <value>将所有标签页移到下一个标签组(_A)</value>
+  </data>
+  <data name="Recreated_0197" xml:space="preserve">
+    <value>将所有标签页移到上一个标签组</value>
+  </data>
+  <data name="Recreated_0198" xml:space="preserve">
+    <value>将组移到后面(_A)</value>
+  </data>
+  <data name="Recreated_0199" xml:space="preserve">
+    <value>将组移到前面(_B)</value>
+  </data>
+  <data name="Recreated_0203" xml:space="preserve">
+    <value>关闭除此以外的所有标签页</value>
+  </data>
+  <data name="Recreated_0204" xml:space="preserve">
+    <value>打开的标签页(_T)</value>
+  </data>
+  <data name="Recreated_0207" xml:space="preserve">
+    <value>扩展…(_E)</value>
+  </data>
+  <data name="Recreated_0208" xml:space="preserve">
+    <value>关于 dnSpy Next(_A)</value>
+  </data>
+  <data name="Recreated_0209" xml:space="preserve">
+    <value>打开程序集 (Ctrl+O)</value>
+  </data>
+  <data name="Recreated_0210" xml:space="preserve">
+    <value>全部保存 (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0211" xml:space="preserve">
+    <value>程序集另存为…</value>
+  </data>
+  <data name="Recreated_0212" xml:space="preserve">
+    <value>撤销元数据编辑 (Ctrl+Z)</value>
+  </data>
+  <data name="Recreated_0213" xml:space="preserve">
+    <value>重做元数据编辑 (Ctrl+Y)</value>
+  </data>
+  <data name="Recreated_0214" xml:space="preserve">
+    <value>重新加载程序集 (Ctrl+R)</value>
+  </data>
+  <data name="Recreated_0215" xml:space="preserve">
+    <value>导出到项目 (Ctrl+E)</value>
+  </data>
+  <data name="Recreated_0216" xml:space="preserve">
+    <value>后退 (Backspace)</value>
+  </data>
+  <data name="Recreated_0217" xml:space="preserve">
+    <value>前进 (Alt+右箭头)</value>
+  </data>
+  <data name="Recreated_0218" xml:space="preserve">
+    <value>反编译器输出语言</value>
+  </data>
+  <data name="Recreated_0219" xml:space="preserve">
+    <value>分析所选类型或成员 (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Recreated_0220" xml:space="preserve">
+    <value>分析</value>
+  </data>
+  <data name="Recreated_0221" xml:space="preserve">
+    <value>查看程序集元数据</value>
+  </data>
+  <data name="Recreated_0222" xml:space="preserve">
+    <value>元数据</value>
+  </data>
+  <data name="Recreated_0223" xml:space="preserve">
+    <value>在 C# 中编辑所选类 (Ctrl+Shift+E)</value>
+  </data>
+  <data name="Recreated_0224" xml:space="preserve">
+    <value>编辑 C#</value>
+  </data>
+  <data name="Recreated_0225" xml:space="preserve">
+    <value>在程序集编辑器中编辑整个模块 IL (F6)</value>
+  </data>
+  <data name="Recreated_0226" xml:space="preserve">
+    <value>编辑 IL</value>
+  </data>
+  <data name="Recreated_0227" xml:space="preserve">
+    <value>调试程序 (F5)</value>
+  </data>
+  <data name="Recreated_0228" xml:space="preserve">
+    <value>继续 (F5)</value>
+  </data>
+  <data name="Recreated_0229" xml:space="preserve">
+    <value>全部中断 (Ctrl+Alt+Break)</value>
+  </data>
+  <data name="Recreated_0230" xml:space="preserve">
+    <value>Ⅱ</value>
+  </data>
+  <data name="Recreated_0231" xml:space="preserve">
+    <value>停止调试 (Shift+F5)</value>
+  </data>
+  <data name="Recreated_0232" xml:space="preserve">
+    <value>■</value>
+  </data>
+  <data name="Recreated_0233" xml:space="preserve">
+    <value>重新启动 (Ctrl+Shift+F5)</value>
+  </data>
+  <data name="Recreated_0234" xml:space="preserve">
+    <value>↻</value>
+  </data>
+  <data name="Recreated_0235" xml:space="preserve">
+    <value>逐步跳过 (F10)</value>
+  </data>
+  <data name="Recreated_0236" xml:space="preserve">
+    <value>⤵</value>
+  </data>
+  <data name="Recreated_0237" xml:space="preserve">
+    <value>单步执行 (F11)</value>
+  </data>
+  <data name="Recreated_0238" xml:space="preserve">
+    <value>⤓</value>
+  </data>
+  <data name="Recreated_0239" xml:space="preserve">
+    <value>单步跳出 (Shift+F11)</value>
+  </data>
+  <data name="Recreated_0240" xml:space="preserve">
+    <value>⤴</value>
+  </data>
+  <data name="Recreated_0241" xml:space="preserve">
+    <value>⤢</value>
+  </data>
+  <data name="Recreated_0242" xml:space="preserve">
+    <value>搜索程序集 (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0243" xml:space="preserve">
+    <value>搜索已加载的程序集 (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0244" xml:space="preserve">
+    <value>运行搜索</value>
+  </data>
+  <data name="Recreated_0245" xml:space="preserve">
+    <value>↵</value>
+  </data>
+  <data name="Recreated_0247" xml:space="preserve">
+    <value>打开程序集…</value>
+  </data>
+  <data name="Recreated_0248" xml:space="preserve">
+    <value>全部折叠</value>
+  </data>
+  <data name="Recreated_0249" xml:space="preserve">
+    <value>单击打开  ·  Ctrl+单击在新标签页中打开  ·  右键单击执行操作</value>
+  </data>
+  <data name="Recreated_0250" xml:space="preserve">
+    <value>搜索结果</value>
+  </data>
+  <data name="Recreated_0251" xml:space="preserve">
+    <value>分析器</value>
+  </data>
+  <data name="Recreated_0252" xml:space="preserve">
+    <value>C# 交互窗口</value>
+  </data>
+  <data name="Recreated_0253" xml:space="preserve">
+    <value>调试和诊断</value>
+  </data>
+  <data name="Recreated_0254" xml:space="preserve">
+    <value>关闭工具窗口</value>
+  </data>
+  <data name="Recreated_0255" xml:space="preserve">
+    <value>启动程序…</value>
+  </data>
+  <data name="Recreated_0256" xml:space="preserve">
+    <value>捕获快照</value>
+  </data>
+  <data name="Recreated_0257" xml:space="preserve">
+    <value>进程</value>
+  </data>
+  <data name="Recreated_0258" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="Recreated_0259" xml:space="preserve">
+    <value>会话</value>
+  </data>
+  <data name="Recreated_0260" xml:space="preserve">
+    <value>停止所选</value>
+  </data>
+  <data name="Recreated_0261" xml:space="preserve">
+    <value>停止所选会话</value>
+  </data>
+  <data name="Recreated_0263" xml:space="preserve">
+    <value>搜索选项 (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0264" xml:space="preserve">
+    <value>没有匹配的选项。</value>
+  </data>
+  <data name="Recreated_0265" xml:space="preserve">
+    <value>请尝试其他词语或清除搜索框。</value>
+  </data>
+  <data name="Recreated_0266" xml:space="preserve">
+    <value>主题、启动、最近文件和引用反编译。主题更改会立即预览，取消时会还原。</value>
+  </data>
+  <data name="Recreated_0267" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="Recreated_0268" xml:space="preserve">
+    <value>// dnSpy Next — native assembly workbench</value>
+  </data>
+  <data name="Recreated_0269" xml:space="preserve">
+    <value>public sealed class TaskBoard</value>
+  </data>
+  <data name="Recreated_0270" xml:space="preserve">
+    <value>    var report = await BuildReportAsync(now, ct);</value>
+  </data>
+  <data name="Recreated_0271" xml:space="preserve">
+    <value>}</value>
+  </data>
+  <data name="Recreated_0272" xml:space="preserve">
+    <value>启动</value>
+  </data>
+  <data name="Recreated_0273" xml:space="preserve">
+    <value>加载还原的程序集后，还原上次会话中打开的文档。</value>
+  </data>
+  <data name="Recreated_0274" xml:space="preserve">
+    <value>跟随成员引用（例如转到标记）时，打开声明类而不是成员。</value>
+  </data>
+  <data name="Recreated_0275" xml:space="preserve">
+    <value>行为</value>
+  </data>
+  <data name="Recreated_0276" xml:space="preserve">
+    <value>记住的最近文件数</value>
+  </data>
+  <data name="Recreated_0277" xml:space="preserve">
+    <value>默认反编译器语言</value>
+  </data>
+  <data name="Recreated_0278" xml:space="preserve">
+    <value>打开尚未以另一种语言打开的类型或成员时使用。</value>
+  </data>
+  <data name="Recreated_0279" xml:space="preserve">
+    <value>字体</value>
+  </data>
+  <data name="Recreated_0280" xml:space="preserve">
+    <value>反编译文本查看器、可编辑 C#/IL 代码编辑器和输出窗口使用的字体族和字号。</value>
+  </data>
+  <data name="Recreated_0281" xml:space="preserve">
+    <value>类别</value>
+  </data>
+  <data name="Recreated_0282" xml:space="preserve">
+    <value>文本编辑器（文本查看器和代码编辑器）</value>
+  </data>
+  <data name="Recreated_0283" xml:space="preserve">
+    <value>字体族列表，例如 DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0284" xml:space="preserve">
+    <value>字号预设</value>
+  </data>
+  <data name="Recreated_0285" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="Recreated_0286" xml:space="preserve">
+    <value>预设覆盖 6–24。可编辑字号接受 1–200（基线默认 13.5）。字体族接受逗号分隔的回退列表；请从上方选择预设或输入任何已安装的字体族。</value>
+  </data>
+  <data name="Recreated_0288" xml:space="preserve">
+    <value>输出字体族列表</value>
+  </data>
+  <data name="Recreated_0289" xml:space="preserve">
+    <value>输出字号预设</value>
+  </data>
+  <data name="Recreated_0290" xml:space="preserve">
+    <value>C# 交互窗口 (REPL) 字体在 REPL 页配置。</value>
+  </data>
+  <data name="Recreated_0291" xml:space="preserve">
+    <value>ICSharpCode.Decompiler C# 输出选项。更改在（重新）打开文档时应用。</value>
+  </data>
+  <data name="Recreated_0292" xml:space="preserve">
+    <value>显示 XML 文档注释</value>
+  </data>
+  <data name="Recreated_0293" xml:space="preserve">
+    <value>显示标记、RVA 和文件偏移</value>
+  </data>
+  <data name="Recreated_0294" xml:space="preserve">
+    <value>在类型和成员前输出 // Token/RID/RVA/File Offset 注释</value>
+  </data>
+  <data name="Recreated_0295" xml:space="preserve">
+    <value>使用调试符号（可用时使用 PDB 序列点）</value>
+  </data>
+  <data name="Recreated_0296" xml:space="preserve">
+    <value>反编译成员体</value>
+  </data>
+  <data name="Recreated_0297" xml:space="preserve">
+    <value>可空引用类型（注释）</value>
+  </data>
+  <data name="Recreated_0298" xml:space="preserve">
+    <value>文件范围命名空间</value>
+  </data>
+  <data name="Recreated_0299" xml:space="preserve">
+    <value>解构语法</value>
+  </data>
+  <data name="Recreated_0300" xml:space="preserve">
+    <value>在支持时使用元组解构语法</value>
+  </data>
+  <data name="Recreated_0301" xml:space="preserve">
+    <value>语句</value>
+  </data>
+  <data name="Recreated_0302" xml:space="preserve">
+    <value>using 声明 (using var x = …;)</value>
+  </data>
+  <data name="Recreated_0303" xml:space="preserve">
+    <value>using 语句 (using (…) { })</value>
+  </data>
+  <data name="Recreated_0304" xml:space="preserve">
+    <value>for-each 语句</value>
+  </data>
+  <data name="Recreated_0305" xml:space="preserve">
+    <value>lock 语句</value>
+  </data>
+  <data name="Recreated_0306" xml:space="preserve">
+    <value>字符串 switch 语句</value>
+  </data>
+  <data name="Recreated_0307" xml:space="preserve">
+    <value>查询表达式（LINQ 语法）</value>
+  </data>
+  <data name="Recreated_0308" xml:space="preserve">
+    <value>自动属性</value>
+  </data>
+  <data name="Recreated_0309" xml:space="preserve">
+    <value>自动事件</value>
+  </data>
+  <data name="Recreated_0310" xml:space="preserve">
+    <value>表达式和现代 C#</value>
+  </data>
+  <data name="Recreated_0311" xml:space="preserve">
+    <value>匿名方法</value>
+  </data>
+  <data name="Recreated_0312" xml:space="preserve">
+    <value>表达式树</value>
+  </data>
+  <data name="Recreated_0313" xml:space="preserve">
+    <value>Yield return（迭代器）</value>
+  </data>
+  <data name="Recreated_0314" xml:space="preserve">
+    <value>Async / await</value>
+  </data>
+  <data name="Recreated_0315" xml:space="preserve">
+    <value>异步枚举器和 await foreach</value>
+  </data>
+  <data name="Recreated_0316" xml:space="preserve">
+    <value>字符串插值</value>
+  </data>
+  <data name="Recreated_0317" xml:space="preserve">
+    <value>switch 表达式</value>
+  </data>
+  <data name="Recreated_0318" xml:space="preserve">
+    <value>递归模式匹配</value>
+  </data>
+  <data name="Recreated_0319" xml:space="preserve">
+    <value>范围和索引</value>
+  </data>
+  <data name="Recreated_0320" xml:space="preserve">
+    <value>函数指针</value>
+  </data>
+  <data name="Recreated_0321" xml:space="preserve">
+    <value>将 calli 输出为函数指针调用表达式</value>
+  </data>
+  <data name="Recreated_0322" xml:space="preserve">
+    <value>关闭时，calli 指令使用与基线 dnSpy 相同的伪 calli(...) 语法；开启时使用 delegate* 调用语法</value>
+  </data>
+  <data name="Recreated_0323" xml:space="preserve">
+    <value>必需成员</value>
+  </data>
+  <data name="Recreated_0324" xml:space="preserve">
+    <value>Init 访问器</value>
+  </data>
+  <data name="Recreated_0325" xml:space="preserve">
+    <value>Record 类</value>
+  </data>
+  <data name="Recreated_0326" xml:space="preserve">
+    <value>Record 结构</value>
+  </data>
+  <data name="Recreated_0327" xml:space="preserve">
+    <value>Params 集合</value>
+  </data>
+  <data name="Recreated_0328" xml:space="preserve">
+    <value>Ref readonly 参数</value>
+  </data>
+  <data name="Recreated_0329" xml:space="preserve">
+    <value>Scoped ref</value>
+  </data>
+  <data name="Recreated_0330" xml:space="preserve">
+    <value>UTF-8 字符串字面量</value>
+  </data>
+  <data name="Recreated_0331" xml:space="preserve">
+    <value>一等 span 类型</value>
+  </data>
+  <data name="Recreated_0332" xml:space="preserve">
+    <value>非 record 类型的主构造函数语法</value>
+  </data>
+  <data name="Recreated_0333" xml:space="preserve">
+    <value>折叠大括号</value>
+  </data>
+  <data name="Recreated_0334" xml:space="preserve">
+    <value>展开成员定义</value>
+  </data>
+  <data name="Recreated_0335" xml:space="preserve">
+    <value>展开 using 声明</value>
+  </data>
+  <data name="Recreated_0336" xml:space="preserve">
+    <value>嵌入语句始终使用大括号</value>
+  </data>
+  <data name="Recreated_0337" xml:space="preserve">
+    <value>排序自定义特性</value>
+  </data>
+  <data name="Recreated_0338" xml:space="preserve">
+    <value>布局和成员</value>
+  </data>
+  <data name="Recreated_0339" xml:space="preserve">
+    <value>排序成员（方法、属性、事件、字段、嵌套类型）</value>
+  </data>
+  <data name="Recreated_0340" xml:space="preserve">
+    <value>排序 using 时将 'System' 指令放在最前</value>
+  </data>
+  <data name="Recreated_0341" xml:space="preserve">
+    <value>允许字段初始值设定项</value>
+  </data>
+  <data name="Recreated_0342" xml:space="preserve">
+    <value>移除空的默认构造函数</value>
+  </data>
+  <data name="Recreated_0343" xml:space="preserve">
+    <value>为类型添加 'internal' 修饰符</value>
+  </data>
+  <data name="Recreated_0344" xml:space="preserve">
+    <value>为类型成员添加 'private' 修饰符</value>
+  </data>
+  <data name="Recreated_0345" xml:space="preserve">
+    <value>类型名称、字面量和特性</value>
+  </data>
+  <data name="Recreated_0346" xml:space="preserve">
+    <value>为所有类型添加命名空间</value>
+  </data>
+  <data name="Recreated_0347" xml:space="preserve">
+    <value>用其命名空间完全限定每个非内置类型引用。</value>
+  </data>
+  <data name="Recreated_0348" xml:space="preserve">
+    <value>为同名类型添加命名空间</value>
+  </data>
+  <data name="Recreated_0349" xml:space="preserve">
+    <value>限定短名称有歧义或被成员或类型参数隐藏的类型引用。</value>
+  </data>
+  <data name="Recreated_0350" xml:space="preserve">
+    <value>显示隐藏的编译器生成类型和方法</value>
+  </data>
+  <data name="Recreated_0351" xml:space="preserve">
+    <value>禁用隐藏编译器生成状态机、显示类、后备字段和辅助成员的反编译器转换。</value>
+  </data>
+  <data name="Recreated_0352" xml:space="preserve">
+    <value>每行显示一个自定义特性</value>
+  </data>
+  <data name="Recreated_0353" xml:space="preserve">
+    <value>十六进制数字</value>
+  </data>
+  <data name="Recreated_0354" xml:space="preserve">
+    <value>将大于 9 的 C# 整数字面量格式化为十六进制。</value>
+  </data>
+  <data name="Recreated_0355" xml:space="preserve">
+    <value>为可读性插入括号</value>
+  </data>
+  <data name="Recreated_0356" xml:space="preserve">
+    <value>在优先级允许省略时，为表达式添加可选括号。</value>
+  </data>
+  <data name="Recreated_0357" xml:space="preserve">
+    <value>成员顺序</value>
+  </data>
+  <data name="Recreated_0358" xml:space="preserve">
+    <value>按源代码顺序排列成员</value>
+  </data>
+  <data name="Recreated_0359" xml:space="preserve">
+    <value>反编译顺序（成员未按源代码顺序排列时使用）：</value>
+  </data>
+  <data name="Recreated_0360" xml:space="preserve">
+    <value>1.</value>
+  </data>
+  <data name="Recreated_0361" xml:space="preserve">
+    <value>2.</value>
+  </data>
+  <data name="Recreated_0362" xml:space="preserve">
+    <value>3.</value>
+  </data>
+  <data name="Recreated_0363" xml:space="preserve">
+    <value>4.</value>
+  </data>
+  <data name="Recreated_0364" xml:space="preserve">
+    <value>5.</value>
+  </data>
+  <data name="Recreated_0365" xml:space="preserve">
+    <value>引擎</value>
+  </data>
+  <data name="Recreated_0366" xml:space="preserve">
+    <value>语言版本：最新 (C# 14) · 元数据读取器：dnlib 4.5.0</value>
+  </data>
+  <data name="Recreated_0367" xml:space="preserve">
+    <value>字节码 calli 默认使用基线伪 calli(...) 语法；启用“将 calli 输出为函数指针调用表达式”以输出 delegate* 调用。</value>
+  </data>
+  <data name="Recreated_0368" xml:space="preserve">
+    <value>ReflectionDisassembler IL 输出选项。更改在（重新）打开 IL 文档时应用。</value>
+  </data>
+  <data name="Recreated_0369" xml:space="preserve">
+    <value>存在附属 .xml 文档文件时，在 IL 定义前输出 /// XML 文档注释。</value>
+  </data>
+  <data name="Recreated_0370" xml:space="preserve">
+    <value>在 IL 类型和成员定义前输出 // Token/RID/RVA/File Offset 注释</value>
+  </data>
+  <data name="Recreated_0371" xml:space="preserve">
+    <value>显示 IL 指令字节</value>
+  </data>
+  <data name="Recreated_0372" xml:space="preserve">
+    <value>ICSharpCode.Decompiler 11.3 在一个反汇编器选项中合并指令字节和原始 RVA 偏移。</value>
+  </data>
+  <data name="Recreated_0373" xml:space="preserve">
+    <value>显示 IL 操作码注释</value>
+  </data>
+  <data name="Recreated_0374" xml:space="preserve">
+    <value>在每条 IL 指令行后附加操作码注释</value>
+  </data>
+  <data name="Recreated_0375" xml:space="preserve">
+    <value>排序方法、字段、属性、事件和类型</value>
+  </data>
+  <data name="Recreated_0376" xml:space="preserve">
+    <value>按名称排序嵌套类型、字段、方法、属性和事件。</value>
+  </data>
+  <data name="Recreated_0377" xml:space="preserve">
+    <value>显示行号和文件名（如果可用）</value>
+  </data>
+  <data name="Recreated_0378" xml:space="preserve">
+    <value>显示 PDB 序列点/源信息（如果可用）</value>
+  </data>
+  <data name="Recreated_0379" xml:space="preserve">
+    <value>将 IL 整数操作数和基元常量格式化为十六进制（大于 9 的值）。</value>
+  </data>
+  <data name="Recreated_0380" xml:space="preserve">
+    <value>其他 ICSharpCode.Decompiler 选项</value>
+  </data>
+  <data name="Recreated_0381" xml:space="preserve">
+    <value>在注释中显示元数据标记</value>
+  </data>
+  <data name="Recreated_0382" xml:space="preserve">
+    <value>以十进制格式化元数据标记</value>
+  </data>
+  <data name="Recreated_0383" xml:space="preserve">
+    <value>显示原始 RVA 偏移和指令字节</value>
+  </data>
+  <data name="Recreated_0384" xml:space="preserve">
+    <value>解码自定义特性 blob</value>
+  </data>
+  <data name="Recreated_0385" xml:space="preserve">
+    <value>检测控制流结构（标签/分支）</value>
+  </data>
+  <data name="Recreated_0386" xml:space="preserve">
+    <value>自动编译</value>
+  </data>
+  <data name="Recreated_0387" xml:space="preserve">
+    <value>停止输入后自动编译“编辑代码”窗口中的 C# 源代码。诊断会实时更新；仍需单击“编译”按钮才能将更改应用到程序集。</value>
+  </data>
+  <data name="Recreated_0388" xml:space="preserve">
+    <value>编辑后自动编译</value>
+  </data>
+  <data name="Recreated_0389" xml:space="preserve">
+    <value>编译前延迟 (ms)</value>
+  </data>
+  <data name="Recreated_0390" xml:space="preserve">
+    <value>延迟限制为 50–10000 ms。自动编译仅报告诊断，绝不会应用更改或关闭“编辑代码”窗口。</value>
+  </data>
+  <data name="Recreated_0391" xml:space="preserve">
+    <value>应用于程序集编辑器中 C# 编译和 IntelliSense 完成请求的 Roslyn 编译器选项。</value>
+  </data>
+  <data name="Recreated_0392" xml:space="preserve">
+    <value>语言版本</value>
+  </data>
+  <data name="Recreated_0393" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="Recreated_0394" xml:space="preserve">
+    <value>C# 15</value>
+  </data>
+  <data name="Recreated_0395" xml:space="preserve">
+    <value>C# 14</value>
+  </data>
+  <data name="Recreated_0396" xml:space="preserve">
+    <value>C# 13</value>
+  </data>
+  <data name="Recreated_0397" xml:space="preserve">
+    <value>C# 12</value>
+  </data>
+  <data name="Recreated_0398" xml:space="preserve">
+    <value>C# 11</value>
+  </data>
+  <data name="Recreated_0399" xml:space="preserve">
+    <value>C# 10</value>
+  </data>
+  <data name="Recreated_0400" xml:space="preserve">
+    <value>C# 9</value>
+  </data>
+  <data name="Recreated_0401" xml:space="preserve">
+    <value>C# 8</value>
+  </data>
+  <data name="Recreated_0402" xml:space="preserve">
+    <value>预处理器符号</value>
+  </data>
+  <data name="Recreated_0403" xml:space="preserve">
+    <value>TRACE;DEBUG</value>
+  </data>
+  <data name="Recreated_0404" xml:space="preserve">
+    <value>以 ';' 或 ',' 分隔的条件编译符号。</value>
+  </data>
+  <data name="Recreated_0405" xml:space="preserve">
+    <value>允许不安全代码</value>
+  </data>
+  <data name="Recreated_0406" xml:space="preserve">
+    <value>检查算术溢出/下溢</value>
+  </data>
+  <data name="Recreated_0407" xml:space="preserve">
+    <value>优化代码（Release 生成）</value>
+  </data>
+  <data name="Recreated_0408" xml:space="preserve">
+    <value>可空上下文</value>
+  </data>
+  <data name="Recreated_0409" xml:space="preserve">
+    <value>禁用</value>
+  </data>
+  <data name="Recreated_0410" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="Recreated_0411" xml:space="preserve">
+    <value>注释</value>
+  </data>
+  <data name="Recreated_0412" xml:space="preserve">
+    <value>启用</value>
+  </data>
+  <data name="Recreated_0413" xml:space="preserve">
+    <value>可编辑 C#/IL 编辑器行为（“编辑代码”窗口和整个模块 IL 编辑器）。</value>
+  </data>
+  <data name="Recreated_0415" xml:space="preserve">
+    <value>允许滚动到文档末尾之后</value>
+  </data>
+  <data name="Recreated_0416" xml:space="preserve">
+    <value>启用超链接</value>
+  </data>
+  <data name="Recreated_0417" xml:space="preserve">
+    <value>字体替代</value>
+  </data>
+  <data name="Recreated_0418" xml:space="preserve">
+    <value>留空则使用“环境 &gt; 字体”中的字体族</value>
+  </data>
+  <data name="Recreated_0419" xml:space="preserve">
+    <value>字号替代</value>
+  </data>
+  <data name="Recreated_0420" xml:space="preserve">
+    <value>替代值为 0 或字体族为空时使用“环境 &gt; 字体”中配置的值。</value>
+  </data>
+  <data name="Recreated_0421" xml:space="preserve">
+    <value>可编辑代码编辑器的制表符和缩进设置。</value>
+  </data>
+  <data name="Recreated_0423" xml:space="preserve">
+    <value>缩进大小</value>
+  </data>
+  <data name="Recreated_0425" xml:space="preserve">
+    <value>制表符大小接受 1–60（基线范围）；缩进大小接受 1–16。</value>
+  </data>
+  <data name="Recreated_0426" xml:space="preserve">
+    <value>可编辑代码编辑器中的空白字符呈现。</value>
+  </data>
+  <data name="Recreated_0427" xml:space="preserve">
+    <value>显示空格</value>
+  </data>
+  <data name="Recreated_0428" xml:space="preserve">
+    <value>显示制表符</value>
+  </data>
+  <data name="Recreated_0429" xml:space="preserve">
+    <value>显示行尾字符</value>
+  </data>
+  <data name="Recreated_0430" xml:space="preserve">
+    <value>只读反编译代码查看器（C#、IL、VB、XAML 和元数据文档）。</value>
+  </data>
+  <data name="Recreated_0431" xml:space="preserve">
+    <value>缩放 (%)</value>
+  </data>
+  <data name="Recreated_0432" xml:space="preserve">
+    <value>也可从“视图”菜单和 Ctrl+加号 / Ctrl+减号 / Ctrl+0 进行缩放。</value>
+  </data>
+  <data name="Recreated_0433" xml:space="preserve">
+    <value>呈现只读代码文档时使用的制表符宽度。</value>
+  </data>
+  <data name="Recreated_0434" xml:space="preserve">
+    <value>制表符大小接受 1–60（基线范围）。</value>
+  </data>
+  <data name="Recreated_0435" xml:space="preserve">
+    <value>只读代码查看器中的引用高亮、参考线、括号匹配和快速信息行为。</value>
+  </data>
+  <data name="Recreated_0436" xml:space="preserve">
+    <value>高亮并匹配大括号、方括号和圆括号</value>
+  </data>
+  <data name="Recreated_0437" xml:space="preserve">
+    <value>高亮插入符处符号的引用</value>
+  </data>
+  <data name="Recreated_0438" xml:space="preserve">
+    <value>显示块结构线</value>
+  </data>
+  <data name="Recreated_0439" xml:space="preserve">
+    <value>在快速信息中显示 XML 文档</value>
+  </data>
+  <data name="Recreated_0440" xml:space="preserve">
+    <value>未选中任何内容时剪切/复制空行</value>
+  </data>
+  <data name="Recreated_0441" xml:space="preserve">
+    <value>压缩不含字母数字字符的行</value>
+  </data>
+  <data name="Recreated_0442" xml:space="preserve">
+    <value>允许在代码查看器中使用 Ctrl+鼠标滚轮缩放</value>
+  </data>
+  <data name="Recreated_0443" xml:space="preserve">
+    <value>括号匹配、引用高亮、结构线、边距、滚动条和 URL 超链接可在“文本查看器 - 高级”页配置。</value>
+  </data>
+  <data name="Recreated_0444" xml:space="preserve">
+    <value>底部输出工具窗口中的应用程序日志呈现。</value>
+  </data>
+  <data name="Recreated_0445" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="Recreated_0446" xml:space="preserve">
+    <value>标准 .NET 日期/时间格式字符串（基线默认 HH:mm:ss.fff）。无效或为空的格式回退为 HH:mm:ss。</value>
+  </data>
+  <data name="Recreated_0447" xml:space="preserve">
+    <value>输出面板还提供来源选择器（应用程序/扩展等）、全部清除 (Ctrl+L)、保存 (Ctrl+S)、自动换行 (Ctrl+E, Ctrl+W)、复制和上下文菜单切换项。</value>
+  </data>
+  <data name="Recreated_0448" xml:space="preserve">
+    <value>程序集资源管理器树的显示选项。</value>
+  </data>
+  <data name="Recreated_0449" xml:space="preserve">
+    <value>在类型和成员旁显示元数据标记</value>
+  </data>
+  <data name="Recreated_0450" xml:space="preserve">
+    <value>显示编译器生成的类型和成员</value>
+  </data>
+  <data name="Recreated_0451" xml:space="preserve">
+    <value>除非启用，否则 C# 和 VB 视图中隐藏编译器生成的成员；IL 视图始终显示它们。</value>
+  </data>
+  <data name="Recreated_0452" xml:space="preserve">
+    <value>成员顺序更改会刷新已加载的程序集树。</value>
+  </data>
+  <data name="Recreated_0453" xml:space="preserve">
+    <value>指定将项拖入程序集资源管理器时接受哪些文件。</value>
+  </data>
+  <data name="Recreated_0454" xml:space="preserve">
+    <value>调试器</value>
+  </data>
+  <data name="Recreated_0455" xml:space="preserve">
+    <value>打开交互式 netcoredbg 调试器时使用的默认值。值格式、排序、编译器生成项筛选、已更改变量高亮、Just My Code、入口处停止和输出日志记录已接入调试器窗口；其余基线选项保存在调试器设置模型中以确保引擎一致性。</value>
+  </data>
+  <data name="Recreated_0456" xml:space="preserve">
+    <value>启动时默认在入口处停止</value>
+  </data>
+  <data name="Recreated_0457" xml:space="preserve">
+    <value>将调试会话输出记录到输出窗口</value>
+  </data>
+  <data name="Recreated_0458" xml:space="preserve">
+    <value>以十六进制显示值</value>
+  </data>
+  <data name="Recreated_0459" xml:space="preserve">
+    <value>使用数字分隔符</value>
+  </data>
+  <data name="Recreated_0460" xml:space="preserve">
+    <value>启用语法高亮</value>
+  </data>
+  <data name="Recreated_0461" xml:space="preserve">
+    <value>显示完整字符串（不截断）</value>
+  </data>
+  <data name="Recreated_0462" xml:space="preserve">
+    <value>调试器启动时显示“局部变量”窗口</value>
+  </data>
+  <data name="Recreated_0463" xml:space="preserve">
+    <value>禁用调试器检测</value>
+  </data>
+  <data name="Recreated_0464" xml:space="preserve">
+    <value>持久化的基线反调试选项；netcoredbg DAP 适配器不会安装本机 Windows 钩子。</value>
+  </data>
+  <data name="Recreated_0465" xml:space="preserve">
+    <value>IsDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0466" xml:space="preserve">
+    <value>CheckRemoteDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0467" xml:space="preserve">
+    <value>System.Diagnostics.Debugger</value>
+  </data>
+  <data name="Recreated_0468" xml:space="preserve">
+    <value>NtRaiseHardError</value>
+  </data>
+  <data name="Recreated_0469" xml:space="preserve">
+    <value>CloseHandle</value>
+  </data>
+  <data name="Recreated_0470" xml:space="preserve">
+    <value>属性求值和单步执行</value>
+  </data>
+  <data name="Recreated_0471" xml:space="preserve">
+    <value>启用属性求值和其他隐式函数调用</value>
+  </data>
+  <data name="Recreated_0472" xml:space="preserve">
+    <value>对变量窗口中的对象调用字符串转换函数</value>
+  </data>
+  <data name="Recreated_0473" xml:space="preserve">
+    <value>单步跳过属性和运算符</value>
+  </data>
+  <data name="Recreated_0474" xml:space="preserve">
+    <value>忽略 Debugger.Break() 和 break 指令</value>
+  </data>
+  <data name="Recreated_0475" xml:space="preserve">
+    <value>窗口、进程和异常</value>
+  </data>
+  <data name="Recreated_0476" xml:space="preserve">
+    <value>调试从进程内存加载的文件（不使用磁盘上的文件）</value>
+  </data>
+  <data name="Recreated_0477" xml:space="preserve">
+    <value>一个进程中断时中断所有进程</value>
+  </data>
+  <data name="Recreated_0478" xml:space="preserve">
+    <value>启用异步调试</value>
+  </data>
+  <data name="Recreated_0479" xml:space="preserve">
+    <value>将焦点移到被调试进程</value>
+  </data>
+  <data name="Recreated_0480" xml:space="preserve">
+    <value>进程中断时将 dnSpy 带到前台</value>
+  </data>
+  <data name="Recreated_0481" xml:space="preserve">
+    <value>将 GUI 控制台输出重定向到输出窗口</value>
+  </data>
+  <data name="Recreated_0482" xml:space="preserve">
+    <value>启用托管调试助手 (MDA)</value>
+  </data>
+  <data name="Recreated_0483" xml:space="preserve">
+    <value>启用 Just My Code</value>
+  </data>
+  <data name="Recreated_0484" xml:space="preserve">
+    <value>单步跳过系统模块中的代码</value>
+  </data>
+  <data name="Recreated_0485" xml:space="preserve">
+    <value>仅单步进入主模块中的代码</value>
+  </data>
+  <data name="Recreated_0486" xml:space="preserve">
+    <value>在变量窗口中显示对象的原始结构</value>
+  </data>
+  <data name="Recreated_0487" xml:space="preserve">
+    <value>忽略未处理的异常</value>
+  </data>
+  <data name="Recreated_0488" xml:space="preserve">
+    <value>模块加载时禁止 JIT 优化</value>
+  </data>
+  <data name="Recreated_0489" xml:space="preserve">
+    <value>系统模块</value>
+  </data>
+  <data name="Recreated_0490" xml:space="preserve">
+    <value>程序模块</value>
+  </data>
+  <data name="Recreated_0491" xml:space="preserve">
+    <value>变量和成员显示</value>
+  </data>
+  <data name="Recreated_0492" xml:space="preserve">
+    <value>隐藏编译器生成的成员</value>
+  </data>
+  <data name="Recreated_0493" xml:space="preserve">
+    <value>遵循 HideMember 特性</value>
+  </data>
+  <data name="Recreated_0494" xml:space="preserve">
+    <value>在变量窗口中隐藏已弃用成员</value>
+  </data>
+  <data name="Recreated_0495" xml:space="preserve">
+    <value>排序参数</value>
+  </data>
+  <data name="Recreated_0496" xml:space="preserve">
+    <value>排序局部变量</value>
+  </data>
+  <data name="Recreated_0497" xml:space="preserve">
+    <value>将参数和局部变量分组</value>
+  </data>
+  <data name="Recreated_0498" xml:space="preserve">
+    <value>显示编译器生成的变量</value>
+  </data>
+  <data name="Recreated_0499" xml:space="preserve">
+    <value>显示反编译器生成的变量</value>
+  </data>
+  <data name="Recreated_0500" xml:space="preserve">
+    <value>显示原始局部变量</value>
+  </data>
+  <data name="Recreated_0501" xml:space="preserve">
+    <value>显示返回值</value>
+  </data>
+  <data name="Recreated_0502" xml:space="preserve">
+    <value>高亮已更改变量</value>
+  </data>
+  <data name="Recreated_0503" xml:space="preserve">
+    <value>仅显示公共成员</value>
+  </data>
+  <data name="Recreated_0504" xml:space="preserve">
+    <value>调试引擎：.NET（netcoredbg DAP，已捆绑）</value>
+  </data>
+  <data name="Recreated_0505" xml:space="preserve">
+    <value>语言：C# / IL / VB</value>
+  </data>
+  <data name="Recreated_0506" xml:space="preserve">
+    <value>仅捆绑的 .NET（netcoredbg DAP）引擎可用；其他基线调试引擎在“调试程序”对话框中列为不可用。</value>
+  </data>
+  <data name="Recreated_0507" xml:space="preserve">
+    <value>BAML 反编译器</value>
+  </data>
+  <data name="Recreated_0508" xml:space="preserve">
+    <value>控制如何从程序集资源管理器打开 WPF BAML 资源以及转换为 XAML 时的格式。</value>
+  </data>
+  <data name="Recreated_0509" xml:space="preserve">
+    <value>自动将 BAML 资源反编译为 XAML</value>
+  </data>
+  <data name="Recreated_0510" xml:space="preserve">
+    <value>禁用时，BAML 资源打开为原始资源预览，而不是反编译后的 XAML。</value>
+  </data>
+  <data name="Recreated_0511" xml:space="preserve">
+    <value>每行显示一个特性</value>
+  </data>
+  <data name="Recreated_0512" xml:space="preserve">
+    <value>使用制表符</value>
+  </data>
+  <data name="Recreated_0513" xml:space="preserve">
+    <value>反汇编 BAML</value>
+  </data>
+  <data name="Recreated_0514" xml:space="preserve">
+    <value>输出可读的 BAML 记录列表而不是 XAML（基线“反汇编 BAML”）</value>
+  </data>
+  <data name="Recreated_0515" xml:space="preserve">
+    <value>在 XAML 中输出错误注释</value>
+  </data>
+  <data name="Recreated_0516" xml:space="preserve">
+    <value>格式选项在下次反编译 BAML 资源时应用。BAML 文档上下文菜单的“反汇编”切换项以及 XAML/BAML 保存器仍为未来工作。</value>
+  </data>
+  <data name="Recreated_0517" xml:space="preserve">
+    <value>C# 交互窗口输入和输出面板的字体和换行。</value>
+  </data>
+  <data name="Recreated_0518" xml:space="preserve">
+    <value>字体族</value>
+  </data>
+  <data name="Recreated_0519" xml:space="preserve">
+    <value>DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0520" xml:space="preserve">
+    <value>字号</value>
+  </data>
+  <data name="Recreated_0521" xml:space="preserve">
+    <value>C# 交互窗口还支持历史记录（100 条，Alt+上/下）、#help/#clear/#reset/#r/#load、保存文本 (Ctrl+S) 和保存代码 (Ctrl+Shift+S)。</value>
+  </data>
+  <data name="Recreated_0522" xml:space="preserve">
+    <value>书签工具窗口和书签标记的选项。</value>
+  </data>
+  <data name="Recreated_0523" xml:space="preserve">
+    <value>语法高亮书签名称和标签</value>
+  </data>
+  <data name="Recreated_0524" xml:space="preserve">
+    <value>在书签工具窗口和标记中为书签名称/标签着色</value>
+  </data>
+  <data name="Recreated_0525" xml:space="preserve">
+    <value>书签按配置文件保存在 settings.json 中，并通过元数据标记和行位置映射回文档。</value>
+  </data>
+  <data name="Recreated_0526" xml:space="preserve">
+    <value>扩展</value>
+  </data>
+  <data name="Recreated_0527" xml:space="preserve">
+    <value>•</value>
+  </data>
+  <data name="Recreated_0528" xml:space="preserve">
+    <value> — </value>
+  </data>
+  <data name="Recreated_0529" xml:space="preserve">
+    <value>关于 dnSpy Next</value>
+  </data>
+  <data name="Recreated_0530" xml:space="preserve">
+    <value>基于 .NET 11 和 Avalonia 12 的独立跨平台 dnSpy 重建，支持 Linux 和 Windows。</value>
+  </data>
+  <data name="Recreated_0531" xml:space="preserve">
+    <value>dnSpy Next 1.0.0</value>
+  </data>
+  <data name="Recreated_0532" xml:space="preserve">
+    <value>运行时</value>
+  </data>
+  <data name="Recreated_0533" xml:space="preserve">
+    <value>UI 框架</value>
+  </data>
+  <data name="Recreated_0534" xml:space="preserve">
+    <value>Avalonia 12.2.2（Fluent + 自定义 dnSpy 主题）</value>
+  </data>
+  <data name="Recreated_0535" xml:space="preserve">
+    <value>dnlib 4.5.0 · System.Reflection.Metadata</value>
+  </data>
+  <data name="Recreated_0536" xml:space="preserve">
+    <value>配置文件文件夹</value>
+  </data>
+  <data name="Recreated_0537" xml:space="preserve">
+    <value>受 dnSpy / dnSpyEx (GPLv3) 启发。这是一个独立的跨平台重建；基线仓库用作行为和视觉参考。</value>
+  </data>
+  <data name="Recreated_0538" xml:space="preserve">
+    <value>恢复默认值</value>
+  </data>
+  <data name="Recreated_0542" xml:space="preserve">
+    <value>跨平台 .NET 程序集资源管理器、反编译器和调试器。</value>
+  </data>
+  <data name="Recreated_0543" xml:space="preserve">
+    <value>dnSpy 采用 GNU General Public License v3 (GPLv3) 许可。</value>
+  </data>
+  <data name="Recreated_0544" xml:space="preserve">
+    <value>鸣谢和第三方许可证</value>
+  </data>
+  <data name="Recreated_0546" xml:space="preserve">
+    <value>复制信息</value>
+  </data>
+  <data name="Recreated_0548" xml:space="preserve">
+    <value>默认/框架列表</value>
+  </data>
+  <data name="Recreated_0549" xml:space="preserve">
+    <value>列表名称</value>
+  </data>
+  <data name="Recreated_0551" xml:space="preserve">
+    <value>移除列表</value>
+  </data>
+  <data name="Recreated_0552" xml:space="preserve">
+    <value>筛选文件</value>
+  </data>
+  <data name="Recreated_0553" xml:space="preserve">
+    <value>添加文件…</value>
+  </data>
+  <data name="Recreated_0554" xml:space="preserve">
+    <value>移除所选</value>
+  </data>
+  <data name="Recreated_0555" xml:space="preserve">
+    <value>加载</value>
+  </data>
+  <data name="Recreated_0556" xml:space="preserve">
+    <value>选择一个或多个要打开的运行时/框架程序集：</value>
+  </data>
+  <data name="Recreated_0557" xml:space="preserve">
+    <value>搜索程序集 (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0559" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="Recreated_0560" xml:space="preserve">
+    <value>选择程序集以查看其版本、公司、文件版本和路径。</value>
+  </data>
+  <data name="Recreated_0561" xml:space="preserve">
+    <value>选择字体</value>
+  </data>
+  <data name="Recreated_0562" xml:space="preserve">
+    <value>系统字体</value>
+  </data>
+  <data name="Recreated_0563" xml:space="preserve">
+    <value>筛选字体</value>
+  </data>
+  <data name="Recreated_0564" xml:space="preserve">
+    <value>仅等宽字体</value>
+  </data>
+  <data name="Recreated_0565" xml:space="preserve">
+    <value>dnSpy Next</value>
+  </data>
+  <data name="Recreated_0566" xml:space="preserve">
+    <value>跨平台</value>
+  </data>
+  <data name="Recreated_0567" xml:space="preserve">
+    <value>打开、浏览并反编译任何 .NET 程序集。</value>
+  </data>
+  <data name="Recreated_0568" xml:space="preserve">
+    <value>基于 .NET 11、Avalonia 12 和现代 ILSpy 反编译引擎的独立跨平台 dnSpy 重建。</value>
+  </data>
+  <data name="Recreated_0569" xml:space="preserve">
+    <value>搜索已加载的程序集</value>
+  </data>
+  <data name="Recreated_0570" xml:space="preserve">
+    <value>最近程序集</value>
+  </data>
+  <data name="Recreated_0571" xml:space="preserve">
+    <value>单击打开</value>
+  </data>
+  <data name="Recreated_0572" xml:space="preserve">
+    <value>尚无最近程序集。</value>
+  </data>
+  <data name="Recreated_0573" xml:space="preserve">
+    <value>打开 .dll、.exe 或 .winmd 文件，或将程序集拖放到此窗口。</value>
+  </data>
+  <data name="Recreated_0574" xml:space="preserve">
+    <value>快速入门</value>
+  </data>
+  <data name="Recreated_0575" xml:space="preserve">
+    <value>双击</value>
+  </data>
+  <data name="Recreated_0576" xml:space="preserve">
+    <value>程序集资源管理器中的类型或成员以反编译</value>
+  </data>
+  <data name="Recreated_0577" xml:space="preserve">
+    <value>右键单击</value>
+  </data>
+  <data name="Recreated_0578" xml:space="preserve">
+    <value>节点以查看 IL、元数据或运行调用图分析</value>
+  </data>
+  <data name="Recreated_0579" xml:space="preserve">
+    <value>Ctrl+Shift+F</value>
+  </data>
+  <data name="Recreated_0580" xml:space="preserve">
+    <value>在已加载的程序集中搜索类型、成员和字符串字面量</value>
+  </data>
+  <data name="Recreated_0581" xml:space="preserve">
+    <value>在当前 C#、IL 或元数据文档中查找</value>
+  </data>
+  <data name="Recreated_0582" xml:space="preserve">
+    <value>包含内容</value>
+  </data>
+  <data name="Recreated_0583" xml:space="preserve">
+    <value>C# 和 IL 反编译器</value>
+  </data>
+  <data name="Recreated_0584" xml:space="preserve">
+    <value>现代 ICSharpCode.Decompiler 11.3，支持 C# 14 输出、switch 表达式、原始字符串和可空注释。</value>
+  </data>
+  <data name="Recreated_0585" xml:space="preserve">
+    <value>深度工作区搜索</value>
+  </data>
+  <data name="Recreated_0586" xml:space="preserve">
+    <value>类型、方法、字段、属性、事件和 ldstr 字符串字面量——子字符串、全词或正则表达式。</value>
+  </data>
+  <data name="Recreated_0587" xml:space="preserve">
+    <value>调用图分析器</value>
+  </data>
+  <data name="Recreated_0588" xml:space="preserve">
+    <value>可单击的调用方、被调用方、字段访问、基类型、接口、派生类型和类型引用。</value>
+  </data>
+  <data name="Recreated_0589" xml:space="preserve">
+    <value>导出为可编译项目</value>
+  </data>
+  <data name="Recreated_0590" xml:space="preserve">
+    <value>将任何已加载的程序集转换为带源代码和资源的 SDK 风格 C# 项目，可直接 dotnet build。</value>
+  </data>
+  <data name="Recreated_0591" xml:space="preserve">
+    <value>主题、元数据等</value>
+  </data>
+  <data name="Recreated_0592" xml:space="preserve">
+    <value>深色、浅色和蓝色（经典）主题、完整元数据概览、嵌入资源预览和无头 CLI。</value>
+  </data>
+  <data name="Recreated_0593" xml:space="preserve">
+    <value>反编译引擎</value>
+  </data>
+  <data name="Recreated_0594" xml:space="preserve">
+    <value>运行时和 UI</value>
+  </data>
+  <data name="Recreated_0595" xml:space="preserve">
+    <value>元数据读取器</value>
+  </data>
+  <data name="Recreated_0596" xml:space="preserve">
+    <value>受 dnSpy / dnSpyEx 启发 · GPLv3 · 独立跨平台重建</value>
+  </data>
+  <data name="Recreated_0597" xml:space="preserve">
+    <value>在当前行切换书签 (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0598" xml:space="preserve">
+    <value>上一个书签 (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0599" xml:space="preserve">
+    <value>下一个书签 (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0600" xml:space="preserve">
+    <value>移除所选书签 (Del)</value>
+  </data>
+  <data name="Recreated_0601" xml:space="preserve">
+    <value>清除所有书签</value>
+  </data>
+  <data name="Recreated_0602" xml:space="preserve">
+    <value>移除匹配的书签</value>
+  </data>
+  <data name="Recreated_0603" xml:space="preserve">
+    <value>⌫</value>
+  </data>
+  <data name="Recreated_0604" xml:space="preserve">
+    <value>切换匹配书签</value>
+  </data>
+  <data name="Recreated_0605" xml:space="preserve">
+    <value>◐</value>
+  </data>
+  <data name="Recreated_0607" xml:space="preserve">
+    <value>☑</value>
+  </data>
+  <data name="Recreated_0609" xml:space="preserve">
+    <value>☐</value>
+  </data>
+  <data name="Recreated_0610" xml:space="preserve">
+    <value>导出所选/匹配的书签</value>
+  </data>
+  <data name="Recreated_0611" xml:space="preserve">
+    <value>⇩</value>
+  </data>
+  <data name="Recreated_0612" xml:space="preserve">
+    <value>导入书签</value>
+  </data>
+  <data name="Recreated_0613" xml:space="preserve">
+    <value>⇧</value>
+  </data>
+  <data name="Recreated_0614" xml:space="preserve">
+    <value>复制带格式的书签</value>
+  </data>
+  <data name="Recreated_0615" xml:space="preserve">
+    <value>⧉</value>
+  </data>
+  <data name="Recreated_0616" xml:space="preserve">
+    <value>筛选：-n 名称  -l 标签  -o 位置  -m 模块</value>
+  </data>
+  <data name="Recreated_0617" xml:space="preserve">
+    <value>书签搜索语法帮助</value>
+  </data>
+  <data name="Recreated_0618" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Recreated_0619" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="Recreated_0620" xml:space="preserve">
+    <value>启用或禁用此书签</value>
+  </data>
+  <data name="Recreated_0621" xml:space="preserve">
+    <value>（无名称）</value>
+  </data>
+  <data name="Recreated_0623" xml:space="preserve">
+    <value>逗号分隔的标签</value>
+  </data>
+  <data name="Recreated_0624" xml:space="preserve">
+    <value>尚无书签</value>
+  </data>
+  <data name="Recreated_0625" xml:space="preserve">
+    <value>在文档中按 Ctrl+F2，或选择类型/成员后按 Ctrl+F2 添加书签。</value>
+  </data>
+  <data name="Recreated_0626" xml:space="preserve">
+    <value>重置脚本引擎并清除输出</value>
+  </data>
+  <data name="Recreated_0627" xml:space="preserve">
+    <value>清除屏幕 (Ctrl+L)</value>
+  </data>
+  <data name="Recreated_0628" xml:space="preserve">
+    <value>清除屏幕</value>
+  </data>
+  <data name="Recreated_0629" xml:space="preserve">
+    <value>上一条历史记录 (Alt+上)</value>
+  </data>
+  <data name="Recreated_0630" xml:space="preserve">
+    <value>↑</value>
+  </data>
+  <data name="Recreated_0631" xml:space="preserve">
+    <value>下一条历史记录 (Alt+下)</value>
+  </data>
+  <data name="Recreated_0632" xml:space="preserve">
+    <value>↓</value>
+  </data>
+  <data name="Recreated_0633" xml:space="preserve">
+    <value>保存文本 (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0634" xml:space="preserve">
+    <value>保存代码 (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0635" xml:space="preserve">
+    <value>保存代码</value>
+  </data>
+  <data name="Recreated_0637" xml:space="preserve">
+    <value>运行</value>
+  </data>
+  <data name="Recreated_0638" xml:space="preserve">
+    <value>执行输入 (Enter / Ctrl+Enter)</value>
+  </data>
+  <data name="Recreated_0639" xml:space="preserve">
+    <value>程序集编辑器</value>
+  </data>
+  <data name="Recreated_0640" xml:space="preserve">
+    <value>— 编辑整个模块 IL，然后“汇编并应用”(Ctrl+S)。将在程序集旁写入 .bak 备份。</value>
+  </data>
+  <data name="Recreated_0641" xml:space="preserve">
+    <value>还原</value>
+  </data>
+  <data name="Recreated_0642" xml:space="preserve">
+    <value>放弃编辑并还原反汇编的 IL</value>
+  </data>
+  <data name="Recreated_0643" xml:space="preserve">
+    <value>汇编并应用 (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0644" xml:space="preserve">
+    <value>使用 Microsoft ILAsm 11 汇编 IL，替换程序集并重新加载</value>
+  </data>
+  <data name="Recreated_0645" xml:space="preserve">
+    <value>⇄</value>
+  </data>
+  <data name="Recreated_0646" xml:space="preserve">
+    <value>切换替换 (Ctrl+H)</value>
+  </data>
+  <data name="Recreated_0647" xml:space="preserve">
+    <value>在文档中查找</value>
+  </data>
+  <data name="Recreated_0648" xml:space="preserve">
+    <value>区分大小写 (Alt+C)</value>
+  </data>
+  <data name="Recreated_0649" xml:space="preserve">
+    <value>全字匹配</value>
+  </data>
+  <data name="Recreated_0650" xml:space="preserve">
+    <value>仅匹配完整单词（标识符边界）(Alt+W)</value>
+  </data>
+  <data name="Recreated_0651" xml:space="preserve">
+    <value>正则表达式</value>
+  </data>
+  <data name="Recreated_0652" xml:space="preserve">
+    <value>将查询解释为正则表达式 (Alt+E)</value>
+  </data>
+  <data name="Recreated_0653" xml:space="preserve">
+    <value>上一个匹配项 (Shift+F3)</value>
+  </data>
+  <data name="Recreated_0654" xml:space="preserve">
+    <value>下一个匹配项 (F3)</value>
+  </data>
+  <data name="Recreated_0655" xml:space="preserve">
+    <value>关闭查找 (Esc)</value>
+  </data>
+  <data name="Recreated_0656" xml:space="preserve">
+    <value>替换</value>
+  </data>
+  <data name="Recreated_0657" xml:space="preserve">
+    <value>替换为</value>
+  </data>
+  <data name="Recreated_0659" xml:space="preserve">
+    <value>替换下一个 (Alt+R)</value>
+  </data>
+  <data name="Recreated_0661" xml:space="preserve">
+    <value>全部替换 (Alt+A)</value>
+  </data>
+  <data name="Recreated_0662" xml:space="preserve">
+    <value>开始调试</value>
+  </data>
+  <data name="Recreated_0663" xml:space="preserve">
+    <value>开始调试当前程序 (F5)</value>
+  </data>
+  <data name="Recreated_0664" xml:space="preserve">
+    <value>切换断点</value>
+  </data>
+  <data name="Recreated_0665" xml:space="preserve">
+    <value>在当前行切换断点 (F9)</value>
+  </data>
+  <data name="Recreated_0666" xml:space="preserve">
+    <value>添加跟踪点…</value>
+  </data>
+  <data name="Recreated_0667" xml:space="preserve">
+    <value>在当前行添加带日志消息的跟踪点</value>
+  </data>
+  <data name="Recreated_0668" xml:space="preserve">
+    <value>禁用断点</value>
+  </data>
+  <data name="Recreated_0669" xml:space="preserve">
+    <value>启用或禁用当前行的断点 (Ctrl+F9)</value>
+  </data>
+  <data name="Recreated_0670" xml:space="preserve">
+    <value>断点设置…</value>
+  </data>
+  <data name="Recreated_0671" xml:space="preserve">
+    <value>编辑此行的断点条件、命中次数、筛选器和日志消息</value>
+  </data>
+  <data name="Recreated_0672" xml:space="preserve">
+    <value>添加类断点</value>
+  </data>
+  <data name="Recreated_0673" xml:space="preserve">
+    <value>在当前类型的每个源映射方法处中断</value>
+  </data>
+  <data name="Recreated_0674" xml:space="preserve">
+    <value>添加类跟踪点…</value>
+  </data>
+  <data name="Recreated_0675" xml:space="preserve">
+    <value>在当前类型的每个源映射方法处添加跟踪点</value>
+  </data>
+  <data name="Recreated_0676" xml:space="preserve">
+    <value>引发异常时中断</value>
+  </data>
+  <data name="Recreated_0677" xml:space="preserve">
+    <value>打开异常设置（当前类型为异常时启用此异常类型）</value>
+  </data>
+  <data name="Recreated_0678" xml:space="preserve">
+    <value>显示下一条语句</value>
+  </data>
+  <data name="Recreated_0679" xml:space="preserve">
+    <value>跳转到当前调试器语句</value>
+  </data>
+  <data name="Recreated_0680" xml:space="preserve">
+    <value>转到反汇编</value>
+  </data>
+  <data name="Recreated_0681" xml:space="preserve">
+    <value>打开当前文档的 IL/反汇编视图</value>
+  </data>
+  <data name="Recreated_0682" xml:space="preserve">
+    <value>添加书签</value>
+  </data>
+  <data name="Recreated_0683" xml:space="preserve">
+    <value>在上下文行切换书签 (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0684" xml:space="preserve">
+    <value>移除上下文行中的书签</value>
+  </data>
+  <data name="Recreated_0686" xml:space="preserve">
+    <value>转到上一个书签 (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0688" xml:space="preserve">
+    <value>转到下一个书签 (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0689" xml:space="preserve">
+    <value>移除文档中的所有书签</value>
+  </data>
+  <data name="Recreated_0690" xml:space="preserve">
+    <value>移除此文档中的每个书签</value>
+  </data>
+  <data name="Recreated_0691" xml:space="preserve">
+    <value>显示书签工具窗口 (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0692" xml:space="preserve">
+    <value>编辑方法 (C#)…</value>
+  </data>
+  <data name="Recreated_0693" xml:space="preserve">
+    <value>编辑类 (C#)…</value>
+  </data>
+  <data name="Recreated_0694" xml:space="preserve">
+    <value>添加类成员 (C#)…</value>
+  </data>
+  <data name="Recreated_0695" xml:space="preserve">
+    <value>添加类 (C#)…</value>
+  </data>
+  <data name="Recreated_0697" xml:space="preserve">
+    <value>编辑 IL 指令…（方法）</value>
+  </data>
+  <data name="Recreated_0698" xml:space="preserve">
+    <value>编辑 IL（整个模块）…</value>
+  </data>
+  <data name="Recreated_0699" xml:space="preserve">
+    <value>转到行…</value>
+  </data>
+  <data name="Recreated_0701" xml:space="preserve">
+    <value>转到 MD 表行…</value>
+  </data>
+  <data name="Recreated_0702" xml:space="preserve">
+    <value>转到 MD 表行（当前标记）</value>
+  </data>
+  <data name="Recreated_0704" xml:space="preserve">
+    <value>转到全局 Cctor</value>
+  </data>
+  <data name="Recreated_0707" xml:space="preserve">
+    <value>查找…</value>
+  </data>
+  <data name="Recreated_0708" xml:space="preserve">
+    <value>替换…</value>
+  </data>
+  <data name="Recreated_0714" xml:space="preserve">
+    <value>复制十六进制字节</value>
+  </data>
+  <data name="Recreated_0715" xml:space="preserve">
+    <value>复制 ASCII</value>
+  </data>
+  <data name="Recreated_0716" xml:space="preserve">
+    <value>复制 C 风格字节</value>
+  </data>
+  <data name="Recreated_0717" xml:space="preserve">
+    <value>增量</value>
+  </data>
+  <data name="Recreated_0718" xml:space="preserve">
+    <value>输入以搜索</value>
+  </data>
+  <data name="Recreated_0719" xml:space="preserve">
+    <value>缩放（Ctrl+鼠标滚轮；Ctrl+0 重置）</value>
+  </data>
+  <data name="Recreated_0720" xml:space="preserve">
+    <value>就绪</value>
+  </data>
+  <data name="Recreated_0721" xml:space="preserve">
+    <value>无文档</value>
+  </data>
+  <data name="Recreated_0722" xml:space="preserve">
+    <value>此列表中没有文件。</value>
+  </data>
+  <data name="Recreated_0723" xml:space="preserve">
+    <value>只读内置列表</value>
+  </data>
+  <data name="Recreated_0724" xml:space="preserve">
+    <value>已保存的列表</value>
+  </data>
+  <data name="Recreated_0725" xml:space="preserve">
+    <value>十六进制编辑器的显示默认值（文件 ▸ 打开十六进制编辑器以及资源管理器中的“打开十六进制编辑器”操作）。</value>
+  </data>
+  <data name="Recreated_0726" xml:space="preserve">
+    <value>每行字节数</value>
+  </data>
+  <data name="Recreated_0727" xml:space="preserve">
+    <value>选择字体…</value>
+  </data>
+  <data name="Recreated_0728" xml:space="preserve">
+    <value>十六进制查看器不呈现十六进制编辑器的背景图像；“背景图像”页适用于只读文本查看器。</value>
+  </data>
+  <data name="Recreated_0729" xml:space="preserve">
+    <value>调试器内存</value>
+  </data>
+  <data name="Recreated_0730" xml:space="preserve">
+    <value>调试器内存窗口的显示默认值。适配器支持时实时内存读取使用 DAP readMemory，否则由 ClrMD 回退读取真实进程内存。</value>
+  </data>
+  <data name="Recreated_0731" xml:space="preserve">
+    <value>在只读文本查看器后显示图像（反编译的 C#/IL/VB 文档）。</value>
+  </data>
+  <data name="Recreated_0732" xml:space="preserve">
+    <value>图像文件</value>
+  </data>
+  <data name="Recreated_0733" xml:space="preserve">
+    <value>浏览…</value>
+  </data>
+  <data name="Recreated_0734" xml:space="preserve">
+    <value>按 OK 时设置立即应用；文本查看器使用配置的图像、不透明度和拉伸模式重绘。</value>
+  </data>
+  <data name="Recreated_0735" xml:space="preserve">
+    <value>代码编辑器 — C# — 常规</value>
+  </data>
+  <data name="Recreated_0736" xml:space="preserve">
+    <value>可编辑 C#/IL 代码编辑器的实时选项（“编辑代码”窗口和内联 IL 编辑器共享这些控件）。</value>
+  </data>
+  <data name="Recreated_0737" xml:space="preserve">
+    <value>代码编辑器 — C# — 制表符</value>
+  </data>
+  <data name="Recreated_0738" xml:space="preserve">
+    <value>代码编辑器 — C# — 高级</value>
+  </data>
+  <data name="Recreated_0739" xml:space="preserve">
+    <value>“C# — 常规”页配置虚拟空间、行分隔符、滚动条和缩放；可编辑编辑器不提供自动换行视觉字形、块结构线类型、最小行距和选择边距切换项。</value>
+  </data>
+  <data name="Recreated_0740" xml:space="preserve">
+    <value>REPL — C# 交互窗口</value>
+  </data>
+  <data name="Recreated_0741" xml:space="preserve">
+    <value>应用程序</value>
+  </data>
+  <data name="Recreated_0742" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="Recreated_0743" xml:space="preserve">
+    <value>清除所有警告</value>
+  </data>
+  <data name="Recreated_0744" xml:space="preserve">
+    <value>重置已忽略的更新</value>
+  </data>
+  <data name="Recreated_0745" xml:space="preserve">
+    <value>已安装的系统字体</value>
+  </data>
+  <data name="Recreated_0746" xml:space="preserve">
+    <value>所选字体应用于上方选择的类别（文本编辑器或输出窗口）。十六进制编辑器字体在“十六进制编辑器”页配置。</value>
+  </data>
+  <data name="Recreated_0747" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="Recreated_0748" xml:space="preserve">
+    <value>标记和模块显示选项应用于书签标签和工具提示。参数/声明类型/返回类型/命名空间/关键字选项会被保存，并在书签标题包含反编译元数据签名时应用。</value>
+  </data>
+  <data name="Recreated_0749" xml:space="preserve">
+    <value>只读查看器支持行分隔符、块结构线类型、最小行距、边距、自动换行字形、URL 超链接和滚动条可见性；不提供 ClearType 和独立的虚拟空间切换项。</value>
+  </data>
+  <data name="Recreated_0750" xml:space="preserve">
+    <value>查看器使用“制表符”页中的制表符大小呈现制表符，且不转换制表符（只读文本不可编辑）。</value>
+  </data>
+  <data name="Recreated_0751" xml:space="preserve">
+    <value>（无其他标签组）</value>
+  </data>
+  <data name="Recreated_0752" xml:space="preserve">
+    <value>（无最近文件）</value>
+  </data>
+  <data name="Recreated_0753" xml:space="preserve">
+    <value>（无打开的标签页）</value>
+  </data>
+  <data name="Recreated_0754" xml:space="preserve">
+    <value>8 字节</value>
+  </data>
+  <data name="Recreated_0755" xml:space="preserve">
+    <value>16 字节</value>
+  </data>
+  <data name="Recreated_0756" xml:space="preserve">
+    <value>32 字节</value>
+  </data>
+  <data name="Recreated_0757" xml:space="preserve">
+    <value>显示 ASCII 列</value>
+  </data>
+  <data name="Recreated_0758" xml:space="preserve">
+    <value>使用小写十六进制数字</value>
+  </data>
+  <data name="Recreated_0759" xml:space="preserve">
+    <value>启用背景图像</value>
+  </data>
+  <data name="Recreated_0760" xml:space="preserve">
+    <value>应用到文本查看器</value>
+  </data>
+  <data name="Recreated_0761" xml:space="preserve">
+    <value>选择背景图像</value>
+  </data>
+  <data name="Recreated_0762" xml:space="preserve">
+    <value>不透明度 (0–1)</value>
+  </data>
+  <data name="Recreated_0763" xml:space="preserve">
+    <value>均匀</value>
+  </data>
+  <data name="Recreated_0764" xml:space="preserve">
+    <value>均匀填充</value>
+  </data>
+  <data name="Recreated_0765" xml:space="preserve">
+    <value>填充</value>
+  </data>
+  <data name="Recreated_0766" xml:space="preserve">
+    <value>无（居中）</value>
+  </data>
+  <data name="Recreated_0767" xml:space="preserve">
+    <value>自动换行</value>
+  </data>
+  <data name="Recreated_0768" xml:space="preserve">
+    <value>制表符大小 (1–60)</value>
+  </data>
+  <data name="Recreated_0769" xml:space="preserve">
+    <value>缩进大小 (1–16)</value>
+  </data>
+  <data name="Recreated_0770" xml:space="preserve">
+    <value>将制表符转换为空格</value>
+  </data>
+  <data name="Recreated_0771" xml:space="preserve">
+    <value>允许滚动到文档下方</value>
+  </data>
+  <data name="Recreated_0772" xml:space="preserve">
+    <value>显示行尾</value>
+  </data>
+  <data name="Recreated_0773" xml:space="preserve">
+    <value>制表符大小</value>
+  </data>
+  <data name="Recreated_0774" xml:space="preserve">
+    <value>Ctrl+鼠标滚轮缩放</value>
+  </data>
+  <data name="Recreated_0775" xml:space="preserve">
+    <value>允许多个实例</value>
+  </data>
+  <data name="Recreated_0776" xml:space="preserve">
+    <value>禁用时，再次启动 dnSpy 会通过单实例套接字将其参数转发给正在运行的实例。--multiple 标志始终启动新实例。</value>
+  </data>
+  <data name="Recreated_0777" xml:space="preserve">
+    <value>在输出中显示启动时间</value>
+  </data>
+  <data name="Recreated_0778" xml:space="preserve">
+    <value>显示所有主题（包括高对比度）</value>
+  </data>
+  <data name="Recreated_0779" xml:space="preserve">
+    <value>ClearAllWarningsButton</value>
+  </data>
+  <data name="Recreated_0780" xml:space="preserve">
+    <value>ResetIgnoredUpdatesButton</value>
+  </data>
+  <data name="Recreated_0781" xml:space="preserve">
+    <value>显示反编译器生成的 IL 注释（标记、RVA、XML 文档、操作码注释）</value>
+  </data>
+  <data name="Recreated_0782" xml:space="preserve">
+    <value>显示模块名称</value>
+  </data>
+  <data name="Recreated_0783" xml:space="preserve">
+    <value>显示参数类型</value>
+  </data>
+  <data name="Recreated_0784" xml:space="preserve">
+    <value>显示参数名称</value>
+  </data>
+  <data name="Recreated_0785" xml:space="preserve">
+    <value>显示声明类型</value>
+  </data>
+  <data name="Recreated_0786" xml:space="preserve">
+    <value>显示返回类型</value>
+  </data>
+  <data name="Recreated_0787" xml:space="preserve">
+    <value>显示命名空间</value>
+  </data>
+  <data name="Recreated_0788" xml:space="preserve">
+    <value>显示基元类型关键字</value>
+  </data>
+  <data name="Recreated_0789" xml:space="preserve">
+    <value>x86 反汇编器语法风格和显示选项。这些选项与反汇编窗格共享，并驱动下方的实时预览。</value>
+  </data>
+  <data name="Recreated_0790" xml:space="preserve">
+    <value>语法风格</value>
+  </data>
+  <data name="Recreated_0791" xml:space="preserve">
+    <value>GAS (AT&amp;T)</value>
+  </data>
+  <data name="Recreated_0792" xml:space="preserve">
+    <value>基本块之间的空行</value>
+  </data>
+  <data name="Recreated_0793" xml:space="preserve">
+    <value>字体族列表</value>
+  </data>
+  <data name="Recreated_0794" xml:space="preserve">
+    <value>图像文件路径</value>
+  </data>
+  <data name="Recreated_0795" xml:space="preserve">
+    <value>代码编辑器 — VB — 滚动条</value>
+  </data>
+  <data name="Recreated_0796" xml:space="preserve">
+    <value>Visual Basic 源代码编辑不可用；Visual Basic 文档作为只读文本反编译，并使用“文本查看器”页。</value>
+  </data>
+  <data name="Recreated_0797" xml:space="preserve">
+    <value>代码编辑器 — VB — 制表符</value>
+  </data>
+  <data name="Recreated_0798" xml:space="preserve">
+    <value>代码编辑器 — VB — 高级</value>
+  </data>
+  <data name="Recreated_0799" xml:space="preserve">
+    <value>0.##</value>
+  </data>
+  <data name="Recreated_0800" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="Recreated_0801" xml:space="preserve">
+    <value>开始</value>
+  </data>
+  <data name="Recreated_0802" xml:space="preserve">
+    <value>保存代码…</value>
+  </data>
+  <data name="Recreated_0803" xml:space="preserve">
+    <value>关闭所有标签页</value>
+  </data>
+  <data name="Recreated_0804" xml:space="preserve">
+    <value>关闭除此以外的所有标签页</value>
+  </data>
+  <data name="Recreated_0805" xml:space="preserve">
+    <value>新建标签页</value>
+  </data>
+  <data name="Recreated_0806" xml:space="preserve">
+    <value>新建水平标签组</value>
+  </data>
+  <data name="Recreated_0807" xml:space="preserve">
+    <value>新建垂直标签组</value>
+  </data>
+  <data name="Recreated_0808" xml:space="preserve">
+    <value>移到下一个标签组</value>
+  </data>
+  <data name="Recreated_0809" xml:space="preserve">
+    <value>移到上一个标签组</value>
+  </data>
+  <data name="Recreated_0810" xml:space="preserve">
+    <value>从 _GAC 打开…(_G)</value>
+  </data>
+  <data name="Recreated_0811" xml:space="preserve">
+    <value>打开列表…(_L)</value>
+  </data>
+  <data name="Recreated_0812" xml:space="preserve">
+    <value>最近文件(_R)</value>
+  </data>
+  <data name="Recreated_0813" xml:space="preserve">
+    <value>导出到项目…(_E)</value>
+  </data>
+  <data name="Recreated_0814" xml:space="preserve">
+    <value>保存代码…(_S)</value>
+  </data>
+  <data name="Recreated_0815" xml:space="preserve">
+    <value>重新加载所有程序集(_L)</value>
+  </data>
+  <data name="Recreated_0816" xml:space="preserve">
+    <value>排序程序集</value>
+  </data>
+  <data name="Recreated_0817" xml:space="preserve">
+    <value>设置…(_S)</value>
+  </data>
+  <data name="Recreated_0818" xml:space="preserve">
+    <value>增量搜索(_I)</value>
+  </data>
+  <data name="Recreated_0819" xml:space="preserve">
+    <value>查找下一个(_N)</value>
+  </data>
+  <data name="Recreated_0820" xml:space="preserve">
+    <value>查找上一个(_P)</value>
+  </data>
+  <data name="Recreated_0821" xml:space="preserve">
+    <value>转到 MD 标记…(_T)</value>
+  </data>
+  <data name="Recreated_0822" xml:space="preserve">
+    <value>书签(_B)</value>
+  </data>
+  <data name="Recreated_0823" xml:space="preserve">
+    <value>下一个书签(_N)</value>
+  </data>
+  <data name="Recreated_0824" xml:space="preserve">
+    <value>文档中的下一个书签</value>
+  </data>
+  <data name="Recreated_0825" xml:space="preserve">
+    <value>文档中的上一个书签</value>
+  </data>
+  <data name="Recreated_0826" xml:space="preserve">
+    <value>清除文档中的所有书签</value>
+  </data>
+  <data name="Recreated_0827" xml:space="preserve">
+    <value>启用所有书签</value>
+  </data>
+  <data name="Recreated_0828" xml:space="preserve">
+    <value>禁用所有书签</value>
+  </data>
+  <data name="Recreated_0829" xml:space="preserve">
+    <value>自动换行</value>
+  </data>
+  <data name="Recreated_0830" xml:space="preserve">
+    <value>高亮当前行</value>
+  </data>
+  <data name="Recreated_0831" xml:space="preserve">
+    <value>全屏(_F)</value>
+  </data>
+  <data name="Recreated_0832" xml:space="preserve">
+    <value>折叠树视图节点(_N)</value>
+  </data>
+  <data name="Recreated_0833" xml:space="preserve">
+    <value>程序集资源管理器(_A)</value>
+  </data>
+  <data name="Recreated_0834" xml:space="preserve">
+    <value>选项…(_O)</value>
+  </data>
+  <data name="Recreated_0835" xml:space="preserve">
+    <value>窗口(_W)</value>
+  </data>
+  <data name="Recreated_0836" xml:space="preserve">
+    <value>新建标签页(_N)</value>
+  </data>
+  <data name="Recreated_0837" xml:space="preserve">
+    <value>新建水平标签组(_N)</value>
+  </data>
+  <data name="Recreated_0838" xml:space="preserve">
+    <value>新建垂直标签组(_V)</value>
+  </data>
+  <data name="Recreated_0839" xml:space="preserve">
+    <value>移到下一个标签组(_M)</value>
+  </data>
+  <data name="Recreated_0840" xml:space="preserve">
+    <value>移到上一个标签组(_P)</value>
+  </data>
+  <data name="Recreated_0841" xml:space="preserve">
+    <value>关闭标签组(_C)</value>
+  </data>
+  <data name="Recreated_0842" xml:space="preserve">
+    <value>合并所有标签组(_M)</value>
+  </data>
+  <data name="Recreated_0843" xml:space="preserve">
+    <value>关闭所有标签页(_A)</value>
+  </data>
+  <data name="Recreated_0844" xml:space="preserve">
+    <value>窗口…(_W)</value>
+  </data>
+  <data name="Recreated_0845" xml:space="preserve">
+    <value>最新发布(_R)</value>
+  </data>
+  <data name="Recreated_0846" xml:space="preserve">
+    <value>程序集资源管理器</value>
+  </data>
+  <data name="Recreated_0847" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="Recreated_0848" xml:space="preserve">
+    <value>输出窗口</value>
+  </data>
+  <data name="Recreated_0849" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Recreated_0850" xml:space="preserve">
+    <value>激活</value>
+  </data>
+  <data name="Recreated_0851" xml:space="preserve">
+    <value>关闭窗口</value>
+  </data>
+  <data name="Recreated_0852" xml:space="preserve">
+    <value>已保存的列表</value>
+  </data>
+  <data name="Recreated_0853" xml:space="preserve">
+    <value>新建…</value>
+  </data>
+  <data name="Recreated_0854" xml:space="preserve">
+    <value>显示重复项</value>
+  </data>
+  <data name="Recreated_0855" xml:space="preserve">
+    <value>启用所有书签</value>
+  </data>
+  <data name="Recreated_0856" xml:space="preserve">
+    <value>禁用所有书签</value>
+  </data>
+  <data name="Recreated_0857" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Recreated_0858" xml:space="preserve">
+    <value>行号</value>
+  </data>
+  <data name="Recreated_0859" xml:space="preserve">
+    <value>替换下一个</value>
+  </data>
+  <data name="Recreated_0860" xml:space="preserve">
+    <value>全部替换</value>
+  </data>
+  <data name="Recreated_0861" xml:space="preserve">
+    <value>上一个书签</value>
+  </data>
+  <data name="Recreated_0862" xml:space="preserve">
+    <value>下一个书签</value>
+  </data>
+  <data name="Recreated_0863" xml:space="preserve">
+    <value>在新标签页中打开</value>
+  </data>
+  <data name="Recreated_0864" xml:space="preserve">
+    <value>转到 MD 标记…</value>
+  </data>
+  <data name="Recreated_0865" xml:space="preserve">
+    <value>转到入口点</value>
+  </data>
+  <data name="Recreated_0866" xml:space="preserve">
+    <value>复制 MD 标记</value>
+  </data>
+  <data name="Recreated_0867" xml:space="preserve">
+    <value>搜索 MSDN</value>
+  </data>
+  <data name="Recreated_0868" xml:space="preserve">
+    <value>查找下一个</value>
+  </data>
+  <data name="Recreated_0869" xml:space="preserve">
+    <value>查找上一个</value>
+  </data>
+  <data name="Recreated_0870" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Recreated_0871" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="Recreated_0872" xml:space="preserve">
+    <value>转到偏移…</value>
+  </data>
+  <data name="Recreated_0873" xml:space="preserve">
+    <value>没有可用于元数据编辑的包含类型。</value>
+  </data>
+  <data name="Recreated_0874" xml:space="preserve">
+    <value>编辑类型不可用。</value>
+  </data>
+  <data name="Recreated_0875" xml:space="preserve">
+    <value>光标处没有元数据标记。</value>
+  </data>
+  <data name="Recreated_0876" xml:space="preserve">
+    <value>转到 MD 表行 ({0})</value>
+  </data>
+  <data name="Recreated_0877" xml:space="preserve">
+    <value>添加断点</value>
+  </data>
+  <data name="Recreated_0878" xml:space="preserve">
+    <value>删除断点</value>
+  </data>
+  <data name="Recreated_0879" xml:space="preserve">
+    <value>启用断点</value>
+  </data>
+  <data name="Recreated_0880" xml:space="preserve">
+    <value>当前位置没有可用于类断点的类型。</value>
+  </data>
+  <data name="Recreated_0881" xml:space="preserve">
+    <value>在文档或程序集资源管理器中选择方法、属性、字段或事件以使用“编辑方法 (C#)”。</value>
+  </data>
+  <data name="Recreated_0882" xml:space="preserve">
+    <value>在程序集资源管理器中选择具有 CIL 体的方法以编辑其 IL 指令。</value>
+  </data>
+  <data name="Recreated_0883" xml:space="preserve">
+    <value>选择具有 CIL 体的方法以用存根替换其方法体。</value>
+  </data>
+  <data name="Recreated_0884" xml:space="preserve">
+    <value>选择具有 CIL 体的方法以复制其 IL 字节。</value>
+  </data>
+  <data name="Recreated_0885" xml:space="preserve">
+    <value>没有可供分析的符号。</value>
+  </data>
+  <data name="Recreated_0886" xml:space="preserve">
+    <value>带 C# 的 IL</value>
+  </data>
+  <data name="Recreated_0887" xml:space="preserve">
+    <value>Visual Basic 交互窗口(_V)</value>
+  </data>
+  <data name="Recreated_0888" xml:space="preserve">
+    <value>将 NetModule 转换为程序集(_A)</value>
+  </data>
+  <data name="Recreated_0889" xml:space="preserve">
+    <value>将程序集转换为 NetModule(_M)</value>
+  </data>
+  <data name="Recreated_0890" xml:space="preserve">
+    <value>与程序集合并…(_M)</value>
+  </data>
+  <data name="Recreated_0891" xml:space="preserve">
+    <value>向程序集添加新 NetModule…(_N)</value>
+  </data>
+  <data name="Recreated_0892" xml:space="preserve">
+    <value>向程序集添加现有 NetModule…(_E)</value>
+  </data>
+  <data name="Recreated_0893" xml:space="preserve">
+    <value>从程序集中移除 NetModule(_R)</value>
+  </data>
+  <data name="Recreated_0894" xml:space="preserve">
+    <value>编辑程序集特性 (C#)…</value>
+  </data>
+  <data name="Recreated_0895" xml:space="preserve">
+    <value>字符串引用</value>
+  </data>
+  <data name="Recreated_0896" xml:space="preserve">
+    <value>鼠标滚轮缩放（Ctrl+鼠标滚轮）</value>
+  </data>
+  <data name="Recreated_0897" xml:space="preserve">
+    <value>显示缩放控件</value>
+  </data>
+  <data name="Recreated_0898" xml:space="preserve">
+    <value>显示行分隔符</value>
+  </data>
+  <data name="Recreated_0899" xml:space="preserve">
+    <value>使用虚拟空间</value>
+  </data>
+  <data name="Recreated_0900" xml:space="preserve">
+    <value>水平滚动条</value>
+  </data>
+  <data name="Recreated_0901" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="Recreated_0902" xml:space="preserve">
+    <value>可见</value>
+  </data>
+  <data name="Recreated_0903" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="Recreated_0904" xml:space="preserve">
+    <value>禁用</value>
+  </data>
+  <data name="Recreated_0905" xml:space="preserve">
+    <value>垂直滚动条</value>
+  </data>
+  <data name="Recreated_0906" xml:space="preserve">
+    <value>AvaloniaEdit 不提供选择边距切换项或 ClearType 设置；代码编辑器不提供这些选项。</value>
+  </data>
+  <data name="Recreated_0907" xml:space="preserve">
+    <value>块结构线</value>
+  </data>
+  <data name="Recreated_0908" xml:space="preserve">
+    <value>实线</value>
+  </data>
+  <data name="Recreated_0909" xml:space="preserve">
+    <value>虚线 1</value>
+  </data>
+  <data name="Recreated_0910" xml:space="preserve">
+    <value>虚线 2</value>
+  </data>
+  <data name="Recreated_0911" xml:space="preserve">
+    <value>虚线 3</value>
+  </data>
+  <data name="Recreated_0912" xml:space="preserve">
+    <value>虚线 4</value>
+  </data>
+  <data name="Recreated_0913" xml:space="preserve">
+    <value>显示选择边距</value>
+  </data>
+  <data name="Recreated_0914" xml:space="preserve">
+    <value>显示字形边距</value>
+  </data>
+  <data name="Recreated_0915" xml:space="preserve">
+    <value>最小行距（移除多余的垂直像素）</value>
+  </data>
+  <data name="Recreated_0916" xml:space="preserve">
+    <value>显示自动换行视觉字形</value>
+  </data>
+  <data name="Recreated_0917" xml:space="preserve">
+    <value>将 URL 显示为超链接（Ctrl+单击打开）</value>
+  </data>
+  <data name="Recreated_0918" xml:space="preserve">
+    <value>ClearType 是仅 WPF 的文本呈现设置，此 Avalonia 查看器不提供；可编辑代码编辑器和输出窗口提供虚拟空间。</value>
+  </data>
+  <data name="Recreated_0919" xml:space="preserve">
+    <value>显示虚拟空间</value>
+  </data>
+  <data name="Recreated_0920" xml:space="preserve">
+    <value>不支持 netcoredbg 适配器（调试器窗格为纯文本）。</value>
+  </data>
+  <data name="Recreated_0921" xml:space="preserve">
+    <value>不支持 netcoredbg 适配器。</value>
+  </data>
+  <data name="Recreated_0922" xml:space="preserve">
+    <value>不支持 netcoredbg 适配器的属性求值、函数调用和字符串转换。</value>
+  </data>
+  <data name="Recreated_0923" xml:space="preserve">
+    <value>客户端单步循环：跳出属性/运算符方法。</value>
+  </data>
+  <data name="Recreated_0924" xml:space="preserve">
+    <value>DAP 控制台输出捕获：关闭时，不显示也不镜像程序 stdout/stderr。</value>
+  </data>
+  <data name="Recreated_0925" xml:space="preserve">
+    <value>客户端单步循环。</value>
+  </data>
+  <data name="Recreated_0926" xml:space="preserve">
+    <value>客户端停止筛选器（关闭“在所有异常处中断”时有效）。</value>
+  </data>
+  <data name="Recreated_0927" xml:space="preserve">
+    <value>不支持 netcoredbg 适配器（DAP 变量中没有过时元数据）。</value>
+  </data>
+  <data name="Recreated_0928" xml:space="preserve">
+    <value>netcoredbg DAP 不提供返回值（如果将来的适配器提供则会显示）。</value>
+  </data>
+  <data name="Recreated_0929" xml:space="preserve">
+    <value>调试器输出记录器类别</value>
+  </data>
+  <data name="Recreated_0930" xml:space="preserve">
+    <value>调试器窗口输出面板的持久化类别切换项；勾选“记录调试会话输出”时，启用的类别也会镜像到主输出窗口。</value>
+  </data>
+  <data name="Recreated_0931" xml:space="preserve">
+    <value>程序 stdout</value>
+  </data>
+  <data name="Recreated_0932" xml:space="preserve">
+    <value>程序 stderr</value>
+  </data>
+  <data name="Recreated_0933" xml:space="preserve">
+    <value>调试器消息</value>
+  </data>
+  <data name="Recreated_0934" xml:space="preserve">
+    <value>模块事件</value>
+  </data>
+  <data name="Recreated_0935" xml:space="preserve">
+    <value>线程事件</value>
+  </data>
+  <data name="Recreated_0936" xml:space="preserve">
+    <value>进程事件</value>
+  </data>
+  <data name="Recreated_0937" xml:space="preserve">
+    <value>异常事件</value>
+  </data>
+  <data name="Recreated_0938" xml:space="preserve">
+    <value>调用堆栈窗口显示</value>
+  </data>
+  <data name="Recreated_0939" xml:space="preserve">
+    <value>模块名称</value>
+  </data>
+  <data name="Recreated_0940" xml:space="preserve">
+    <value>参数类型</value>
+  </data>
+  <data name="Recreated_0941" xml:space="preserve">
+    <value>参数名称</value>
+  </data>
+  <data name="Recreated_0942" xml:space="preserve">
+    <value>参数值</value>
+  </data>
+  <data name="Recreated_0943" xml:space="preserve">
+    <value>声明类型</value>
+  </data>
+  <data name="Recreated_0944" xml:space="preserve">
+    <value>返回类型</value>
+  </data>
+  <data name="Recreated_0945" xml:space="preserve">
+    <value>元数据标记</value>
+  </data>
+  <data name="Recreated_0946" xml:space="preserve">
+    <value>基元关键字</value>
+  </data>
+  <data name="Recreated_0947" xml:space="preserve">
+    <value>MCP 服务器</value>
+  </data>
+  <data name="Recreated_0948" xml:space="preserve">
+    <value>回环上的应用内 Model Context Protocol 服务器。通过 Streamable HTTP (POST/GET /) 和旧版 SSE (GET /sse, POST /message?sessionId=) 提供工具和 BepInEx 资源。</value>
+  </data>
+  <data name="Recreated_0949" xml:space="preserve">
+    <value>启用应用内 MCP HTTP 服务器</value>
+  </data>
+  <data name="Recreated_0950" xml:space="preserve">
+    <value>主机</value>
+  </data>
+  <data name="Recreated_0951" xml:space="preserve">
+    <value>端口</value>
+  </data>
+  <data name="Recreated_0952" xml:space="preserve">
+    <value>服务器始终绑定到回环 (127.0.0.1 / ::1)。如果配置的端口忙，则使用范围内的下一个空闲端口。按 OK 时实时启动/停止；/health 返回状态 JSON。</value>
+  </data>
+  <data name="Recreated_0953" xml:space="preserve">
+    <value>实时日志</value>
+  </data>
+  <data name="Recreated_0954" xml:space="preserve">
+    <value>重新加载扩展</value>
+  </data>
+  <data name="Recreated_0955" xml:space="preserve">
+    <value>打开扩展文件夹</value>
+  </data>
+  <data name="Recreated_0956" xml:space="preserve">
+    <value>复制日志</value>
+  </data>
+  <data name="Recreated_0957" xml:space="preserve">
+    <value>失败的扩展</value>
+  </data>
+  <data name="Recreated_0958" xml:space="preserve">
+    <value>语言：</value>
+  </data>
+  <data name="Recreated_0959" xml:space="preserve">
+    <value>切换 REPL 语言 (C# / VB)</value>
+  </data>
+  <data name="Recreated_0960" xml:space="preserve">
+    <value>取消正在运行的脚本</value>
+  </data>
+  <data name="Recreated_0961" xml:space="preserve">
+    <value>保存 XAML…</value>
+  </data>
+  <data name="Recreated_0962" xml:space="preserve">
+    <value>运行到光标处</value>
+  </data>
+  <data name="Recreated_0963" xml:space="preserve">
+    <value>在当前行设置临时断点，继续运行，并在执行停止时移除 (Ctrl+F10)</value>
+  </data>
+  <data name="Recreated_0964" xml:space="preserve">
+    <value>在十六进制编辑器中显示</value>
+  </data>
+  <data name="Recreated_0965" xml:space="preserve">
+    <value>与程序集合并…</value>
+  </data>
+  <data name="Recreated_0966" xml:space="preserve">
+    <value>将 NetModule 转换为程序集</value>
+  </data>
+  <data name="Recreated_0967" xml:space="preserve">
+    <value>将程序集转换为 NetModule</value>
+  </data>
+  <data name="Recreated_0968" xml:space="preserve">
+    <value>转到地址…</value>
+  </data>
+  <data name="Recreated_0969" xml:space="preserve">
+    <value>转到元数据标记…</value>
+  </data>
+  <data name="Recreated_0970" xml:space="preserve">
+    <value>转到元数据表行…</value>
+  </data>
+  <data name="Recreated_0971" xml:space="preserve">
+    <value>撤销</value>
+  </data>
+  <data name="Recreated_0972" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="Recreated_0973" xml:space="preserve">
+    <value>插入模式</value>
+  </data>
+  <data name="Recreated_0974" xml:space="preserve">
+    <value>填充所选…</value>
+  </data>
+  <data name="Recreated_0975" xml:space="preserve">
+    <value>排序元数据表</value>
+  </data>
+  <data name="Recreated_0976" xml:space="preserve">
+    <value>十六进制字节</value>
+  </data>
+  <data name="Recreated_0977" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Recreated_0978" xml:space="preserve">
+    <value>C 风格字节</value>
+  </data>
+  <data name="Recreated_0979" xml:space="preserve">
+    <value>C# 字节数组</value>
+  </data>
+  <data name="Recreated_0980" xml:space="preserve">
+    <value>VB 字节数组</value>
+  </data>
+  <data name="Recreated_0981" xml:space="preserve">
+    <value>RVA</value>
+  </data>
+  <data name="Recreated_0982" xml:space="preserve">
+    <value>文件偏移</value>
+  </data>
+  <data name="Recreated_0983" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="Recreated_0984" xml:space="preserve">
+    <value>UTF-8 字符串</value>
+  </data>
+  <data name="Recreated_0985" xml:space="preserve">
+    <value>Unicode 字符串</value>
+  </data>
+  <data name="Recreated_0986" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="Recreated_0987" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Recreated_0988" xml:space="preserve">
+    <value>Unicode</value>
+  </data>
+  <data name="Recreated_0989" xml:space="preserve">
+    <value>C# 数组</value>
+  </data>
+  <data name="Recreated_0990" xml:space="preserve">
+    <value>VB 数组</value>
+  </data>
+  <data name="Recreated_0991" xml:space="preserve">
+    <value>带长度的 UTF-8</value>
+  </data>
+  <data name="Recreated_0992" xml:space="preserve">
+    <value>带长度的 Unicode</value>
+  </data>
+  <data name="Recreated_0993" xml:space="preserve">
+    <value>元数据 Blob</value>
+  </data>
+  <data name="Recreated_0994" xml:space="preserve">
+    <value>保存十六进制</value>
+  </data>
+  <data name="Recreated_0995" xml:space="preserve">
+    <value>ASCII 或十六进制字节（例如 48 65 或 0x4865）</value>
+  </data>
+  <data name="Recreated_0996" xml:space="preserve">
+    <value>清除搜索</value>
+  </data>
+  <data name="Recreated_0997" xml:space="preserve">
+    <value>字节/行</value>
+  </data>
+  <data name="Recreated_0998" xml:space="preserve">
+    <value>小写</value>
+  </data>
+  <data name="Recreated_0999" xml:space="preserve">
+    <value>组</value>
+  </data>
+  <data name="Recreated_1000" xml:space="preserve">
+    <value>C# 代码编辑器的水平和垂直滚动条可见性在“C# — 常规”页配置。</value>
+  </data>
+  <data name="Recreated_1001" xml:space="preserve">
+    <value>只读文本查看器的水平和垂直滚动条可见性在“文本查看器 — 高级”页配置。</value>
+  </data>
+  <data name="Recreated_1002" xml:space="preserve">
+    <value>REPL — Visual Basic 交互窗口</value>
+  </data>
+  <data name="Recreated_1003" xml:space="preserve">
+    <value>Visual Basic 交互 REPL 的选项。REPL 工具栏中的 C# / VB 选择器切换语言。</value>
+  </data>
+  <data name="Recreated_1004" xml:space="preserve">
+    <value>缩进大小、制表符转换、鼠标滚轮缩放和缩放适用于两种 REPL 语言，并在“C# 交互窗口”页配置。</value>
+  </data>
+  <data name="Recreated_1005" xml:space="preserve">
+    <value>检查 dnSpyEx GitHub 发布源以获取较新版本。</value>
+  </data>
+  <data name="Recreated_1006" xml:space="preserve">
+    <value>将版本、运行时、配置文件和扩展信息复制到剪贴板。</value>
+  </data>
 </root>

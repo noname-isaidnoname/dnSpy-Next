@@ -2118,4 +2118,2803 @@
   <data name="InfoBar_IgnoreThisUpdate" xml:space="preserve">
     <value>Проигнорировать это обновление</value>
   </data>
+  <data name="RestartAsAdministratorCommand" xml:space="preserve">
+    <value>Перезапустить от имени администратора</value>
+  </data>
+  <data name="DisplaySettings_RestoreAssemblies" xml:space="preserve">
+    <value>Восстанавливать сборки при запуске</value>
+  </data>
+  <data name="ExportToProject_WarningLogMsg" xml:space="preserve">
+    <value>Журнал предупреждений</value>
+  </data>
+  <data name="Recreated_0005" xml:space="preserve">
+    <value>Закрыть все вкладки, кроме текущей (в окне)</value>
+  </data>
+  <data name="Recreated_0006" xml:space="preserve">
+    <value>Закрыть все группы, кроме этой</value>
+  </data>
+  <data name="Recreated_0012" xml:space="preserve">
+    <value>✕</value>
+  </data>
+  <data name="Recreated_0013" xml:space="preserve">
+    <value>Закрыть (Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0014" xml:space="preserve">
+    <value>Закрыть все документы</value>
+  </data>
+  <data name="Recreated_0015" xml:space="preserve">
+    <value>_Открыть сборку…</value>
+  </data>
+  <data name="Recreated_0018" xml:space="preserve">
+    <value>Создать _сборку…</value>
+  </data>
+  <data name="Recreated_0019" xml:space="preserve">
+    <value>Создать _NetModule…</value>
+  </data>
+  <data name="Recreated_0022" xml:space="preserve">
+    <value>Декомпилировать _модуль</value>
+  </data>
+  <data name="Recreated_0023" xml:space="preserve">
+    <value>Открыть _Hex-редактор</value>
+  </data>
+  <data name="Recreated_0025" xml:space="preserve">
+    <value>Сохранить _всё</value>
+  </data>
+  <data name="Recreated_0026" xml:space="preserve">
+    <value>Сохранить сборку _как…</value>
+  </data>
+  <data name="Recreated_0027" xml:space="preserve">
+    <value>Сохранить _модуль…</value>
+  </data>
+  <data name="Recreated_0028" xml:space="preserve">
+    <value>_Перезагрузить сборку</value>
+  </data>
+  <data name="Recreated_0030" xml:space="preserve">
+    <value>_Закрыть вкладку</value>
+  </data>
+  <data name="Recreated_0031" xml:space="preserve">
+    <value>Закрыть _все документы</value>
+  </data>
+  <data name="Recreated_0032" xml:space="preserve">
+    <value>Закрыть все _сборки</value>
+  </data>
+  <data name="Recreated_0033" xml:space="preserve">
+    <value>Закрыть старые модули в памяти</value>
+  </data>
+  <data name="Recreated_0034" xml:space="preserve">
+    <value>Закрыть все сборки фреймворка</value>
+  </data>
+  <data name="Recreated_0035" xml:space="preserve">
+    <value>Закрыть все отсутствующие файлы</value>
+  </data>
+  <data name="Recreated_0038" xml:space="preserve">
+    <value>_Найти…</value>
+  </data>
+  <data name="Recreated_0039" xml:space="preserve">
+    <value>_Заменить…</value>
+  </data>
+  <data name="Recreated_0043" xml:space="preserve">
+    <value>Искать в _сборках…</value>
+  </data>
+  <data name="Recreated_0044" xml:space="preserve">
+    <value>Найти _строковые ссылки в модуле</value>
+  </data>
+  <data name="Recreated_0045" xml:space="preserve">
+    <value>_Перейти</value>
+  </data>
+  <data name="Recreated_0047" xml:space="preserve">
+    <value>Перейти к _строке таблицы MD…</value>
+  </data>
+  <data name="Recreated_0048" xml:space="preserve">
+    <value>Перейти к _строке…</value>
+  </data>
+  <data name="Recreated_0051" xml:space="preserve">
+    <value>Перейти к следующей закладке (F2; Ctrl+K, Ctrl+N; Ctrl+B, Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0052" xml:space="preserve">
+    <value>Перейти к предыдущей закладке (Shift+F2; Ctrl+K, Ctrl+P; Ctrl+B, Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0055" xml:space="preserve">
+    <value>Удалить выбранные закладки</value>
+  </data>
+  <data name="Recreated_0056" xml:space="preserve">
+    <value>Удалить соответствующие закладки</value>
+  </data>
+  <data name="Recreated_0058" xml:space="preserve">
+    <value>Очистить все закладки</value>
+  </data>
+  <data name="Recreated_0059" xml:space="preserve">
+    <value>Включить/выключить закладку</value>
+  </data>
+  <data name="Recreated_0062" xml:space="preserve">
+    <value>Переключить соответствующие закладки</value>
+  </data>
+  <data name="Recreated_0063" xml:space="preserve">
+    <value>Экспортировать закладки…</value>
+  </data>
+  <data name="Recreated_0064" xml:space="preserve">
+    <value>Импортировать закладки…</value>
+  </data>
+  <data name="Recreated_0065" xml:space="preserve">
+    <value>Копировать отформатированные закладки</value>
+  </data>
+  <data name="Recreated_0066" xml:space="preserve">
+    <value>Показать окно закладок</value>
+  </data>
+  <data name="Recreated_0067" xml:space="preserve">
+    <value>Показать закладки (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0068" xml:space="preserve">
+    <value>_Переименовать…</value>
+  </data>
+  <data name="Recreated_0069" xml:space="preserve">
+    <value>Переместить типы в пустое пространство имен</value>
+  </data>
+  <data name="Recreated_0070" xml:space="preserve">
+    <value>Переименовать пространство имен…</value>
+  </data>
+  <data name="Recreated_0071" xml:space="preserve">
+    <value>Редактировать _метод (C#)…</value>
+  </data>
+  <data name="Recreated_0072" xml:space="preserve">
+    <value>Редактировать _класс (C#)…</value>
+  </data>
+  <data name="Recreated_0073" xml:space="preserve">
+    <value>Добавить _члены класса (C#)…</value>
+  </data>
+  <data name="Recreated_0074" xml:space="preserve">
+    <value>Добавить _класс (C#)…</value>
+  </data>
+  <data name="Recreated_0075" xml:space="preserve">
+    <value>Загрузить _зависимости</value>
+  </data>
+  <data name="Recreated_0076" xml:space="preserve">
+    <value>Загрузить зависимости _рекурсивно</value>
+  </data>
+  <data name="Recreated_0077" xml:space="preserve">
+    <value>Отменить изменение метаданных</value>
+  </data>
+  <data name="Recreated_0078" xml:space="preserve">
+    <value>Повторить изменение метаданных</value>
+  </data>
+  <data name="Recreated_0079" xml:space="preserve">
+    <value>Создать тип…</value>
+  </data>
+  <data name="Recreated_0080" xml:space="preserve">
+    <value>Создать вложенный тип…</value>
+  </data>
+  <data name="Recreated_0081" xml:space="preserve">
+    <value>Редактировать тип…</value>
+  </data>
+  <data name="Recreated_0082" xml:space="preserve">
+    <value>Удалить тип</value>
+  </data>
+  <data name="Recreated_0083" xml:space="preserve">
+    <value>Дублировать тип…</value>
+  </data>
+  <data name="Recreated_0084" xml:space="preserve">
+    <value>Создать метод…</value>
+  </data>
+  <data name="Recreated_0085" xml:space="preserve">
+    <value>Редактировать метод… (метаданные)</value>
+  </data>
+  <data name="Recreated_0086" xml:space="preserve">
+    <value>Удалить метод</value>
+  </data>
+  <data name="Recreated_0087" xml:space="preserve">
+    <value>Дублировать метод…</value>
+  </data>
+  <data name="Recreated_0088" xml:space="preserve">
+    <value>Создать поле…</value>
+  </data>
+  <data name="Recreated_0089" xml:space="preserve">
+    <value>Редактировать поле… (метаданные)</value>
+  </data>
+  <data name="Recreated_0090" xml:space="preserve">
+    <value>Удалить поле</value>
+  </data>
+  <data name="Recreated_0091" xml:space="preserve">
+    <value>Дублировать поле…</value>
+  </data>
+  <data name="Recreated_0092" xml:space="preserve">
+    <value>Создать свойство…</value>
+  </data>
+  <data name="Recreated_0093" xml:space="preserve">
+    <value>Редактировать свойство… (метаданные)</value>
+  </data>
+  <data name="Recreated_0094" xml:space="preserve">
+    <value>Удалить свойство</value>
+  </data>
+  <data name="Recreated_0095" xml:space="preserve">
+    <value>Дублировать свойство…</value>
+  </data>
+  <data name="Recreated_0096" xml:space="preserve">
+    <value>Создать событие…</value>
+  </data>
+  <data name="Recreated_0097" xml:space="preserve">
+    <value>Редактировать событие… (метаданные)</value>
+  </data>
+  <data name="Recreated_0098" xml:space="preserve">
+    <value>Удалить событие</value>
+  </data>
+  <data name="Recreated_0099" xml:space="preserve">
+    <value>Дублировать событие…</value>
+  </data>
+  <data name="Recreated_0100" xml:space="preserve">
+    <value>Создать ресурс…</value>
+  </data>
+  <data name="Recreated_0101" xml:space="preserve">
+    <value>Создать файловый ресурс…</value>
+  </data>
+  <data name="Recreated_0102" xml:space="preserve">
+    <value>Создать связанный ресурс сборки…</value>
+  </data>
+  <data name="Recreated_0103" xml:space="preserve">
+    <value>Создать связанный файловый ресурс…</value>
+  </data>
+  <data name="Recreated_0104" xml:space="preserve">
+    <value>Редактировать ресурс…</value>
+  </data>
+  <data name="Recreated_0105" xml:space="preserve">
+    <value>Удалить ресурс</value>
+  </data>
+  <data name="Recreated_0106" xml:space="preserve">
+    <value>Редактировать сборку…</value>
+  </data>
+  <data name="Recreated_0107" xml:space="preserve">
+    <value>Редактировать модуль…</value>
+  </data>
+  <data name="Recreated_0108" xml:space="preserve">
+    <value>Удалить пространство имен</value>
+  </data>
+  <data name="Recreated_0109" xml:space="preserve">
+    <value>Редактировать инструкции IL…</value>
+  </data>
+  <data name="Recreated_0110" xml:space="preserve">
+    <value>Заменить тело метода заглушкой</value>
+  </data>
+  <data name="Recreated_0111" xml:space="preserve">
+    <value>Вернуть значение по умолчанию</value>
+  </data>
+  <data name="Recreated_0112" xml:space="preserve">
+    <value>Вернуть True</value>
+  </data>
+  <data name="Recreated_0113" xml:space="preserve">
+    <value>Вернуть False</value>
+  </data>
+  <data name="Recreated_0114" xml:space="preserve">
+    <value>Вернуть Null</value>
+  </data>
+  <data name="Recreated_0115" xml:space="preserve">
+    <value>Вызвать исключение Null</value>
+  </data>
+  <data name="Recreated_0116" xml:space="preserve">
+    <value>Копировать байты IL</value>
+  </data>
+  <data name="Recreated_0118" xml:space="preserve">
+    <value>Переключить перенос слов (Ctrl+E, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0120" xml:space="preserve">
+    <value>Сопоставление скобок</value>
+  </data>
+  <data name="Recreated_0123" xml:space="preserve">
+    <value>Увеличить масштаб</value>
+  </data>
+  <data name="Recreated_0124" xml:space="preserve">
+    <value>Уменьшить масштаб</value>
+  </data>
+  <data name="Recreated_0125" xml:space="preserve">
+    <value>Сбросить масштаб</value>
+  </data>
+  <data name="Recreated_0126" xml:space="preserve">
+    <value>C#</value>
+  </data>
+  <data name="Recreated_0127" xml:space="preserve">
+    <value>IL</value>
+  </data>
+  <data name="Recreated_0128" xml:space="preserve">
+    <value>VB</value>
+  </data>
+  <data name="Recreated_0129" xml:space="preserve">
+    <value>_Язык интерфейса</value>
+  </data>
+  <data name="Recreated_0131" xml:space="preserve">
+    <value>Показать или скрыть окно обозревателя сборок</value>
+  </data>
+  <data name="Recreated_0132" xml:space="preserve">
+    <value>Показать или скрыть окно вывода</value>
+  </data>
+  <data name="Recreated_0133" xml:space="preserve">
+    <value>_Интерактивный C#</value>
+  </data>
+  <data name="Recreated_0134" xml:space="preserve">
+    <value>Показать или скрыть окно интерактивного C#</value>
+  </data>
+  <data name="Recreated_0135" xml:space="preserve">
+    <value>Окно закладок и навигация</value>
+  </data>
+  <data name="Recreated_0136" xml:space="preserve">
+    <value>_Окно закладок</value>
+  </data>
+  <data name="Recreated_0137" xml:space="preserve">
+    <value>Показать или скрыть окно закладок (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0138" xml:space="preserve">
+    <value>Перейти к _следующей закладке</value>
+  </data>
+  <data name="Recreated_0139" xml:space="preserve">
+    <value>Перейти к _предыдущей закладке</value>
+  </data>
+  <data name="Recreated_0140" xml:space="preserve">
+    <value>Результаты _поиска</value>
+  </data>
+  <data name="Recreated_0141" xml:space="preserve">
+    <value>_Анализатор</value>
+  </data>
+  <data name="Recreated_0142" xml:space="preserve">
+    <value>_Отладка и диагностика</value>
+  </data>
+  <data name="Recreated_0143" xml:space="preserve">
+    <value>_Строковые ссылки</value>
+  </data>
+  <data name="Recreated_0144" xml:space="preserve">
+    <value>Скрыть _все окна инструментов</value>
+  </data>
+  <data name="Recreated_0145" xml:space="preserve">
+    <value>Переместить обозреватель сборок</value>
+  </data>
+  <data name="Recreated_0146" xml:space="preserve">
+    <value>Переместить окно закладок</value>
+  </data>
+  <data name="Recreated_0147" xml:space="preserve">
+    <value>Просмотр _IL</value>
+  </data>
+  <data name="Recreated_0148" xml:space="preserve">
+    <value>Просмотр _C#</value>
+  </data>
+  <data name="Recreated_0149" xml:space="preserve">
+    <value>Просмотр _VB</value>
+  </data>
+  <data name="Recreated_0150" xml:space="preserve">
+    <value>_Метаданные</value>
+  </data>
+  <data name="Recreated_0151" xml:space="preserve">
+    <value>Обозреватель _процессов</value>
+  </data>
+  <data name="Recreated_0153" xml:space="preserve">
+    <value>_AsmEditor</value>
+  </data>
+  <data name="Recreated_0154" xml:space="preserve">
+    <value>_Переименовать символ…</value>
+  </data>
+  <data name="Recreated_0155" xml:space="preserve">
+    <value>Редактировать IL _всего модуля…</value>
+  </data>
+  <data name="Recreated_0156" xml:space="preserve">
+    <value>_Собрать и применить изменения IL</value>
+  </data>
+  <data name="Recreated_0157" xml:space="preserve">
+    <value>_Анализировать</value>
+  </data>
+  <data name="Recreated_0158" xml:space="preserve">
+    <value>_Анализировать выбранное</value>
+  </data>
+  <data name="Recreated_0159" xml:space="preserve">
+    <value>Открыть _метаданные сборки</value>
+  </data>
+  <data name="Recreated_0160" xml:space="preserve">
+    <value>Декомпилировать весь _модуль</value>
+  </data>
+  <data name="Recreated_0161" xml:space="preserve">
+    <value>_Отладка</value>
+  </data>
+  <data name="Recreated_0163" xml:space="preserve">
+    <value>_Точки останова</value>
+  </data>
+  <data name="Recreated_0164" xml:space="preserve">
+    <value>_Параметры исключений</value>
+  </data>
+  <data name="Recreated_0165" xml:space="preserve">
+    <value>_Модули</value>
+  </data>
+  <data name="Recreated_0166" xml:space="preserve">
+    <value>_Начать отладку…</value>
+  </data>
+  <data name="Recreated_0167" xml:space="preserve">
+    <value>Запуск _без отладки</value>
+  </data>
+  <data name="Recreated_0168" xml:space="preserve">
+    <value>_Присоединиться к процессу…</value>
+  </data>
+  <data name="Recreated_0169" xml:space="preserve">
+    <value>_Переключить точку останова</value>
+  </data>
+  <data name="Recreated_0170" xml:space="preserve">
+    <value>Включить/выключить точку останова</value>
+  </data>
+  <data name="Recreated_0171" xml:space="preserve">
+    <value>_Удалить все точки останова</value>
+  </data>
+  <data name="Recreated_0172" xml:space="preserve">
+    <value>_Включить все точки останова</value>
+  </data>
+  <data name="Recreated_0173" xml:space="preserve">
+    <value>_Выключить все точки останова</value>
+  </data>
+  <data name="Recreated_0174" xml:space="preserve">
+    <value>_Продолжить</value>
+  </data>
+  <data name="Recreated_0175" xml:space="preserve">
+    <value>_Прервать все</value>
+  </data>
+  <data name="Recreated_0176" xml:space="preserve">
+    <value>_Остановить</value>
+  </data>
+  <data name="Recreated_0177" xml:space="preserve">
+    <value>_Перезапустить</value>
+  </data>
+  <data name="Recreated_0178" xml:space="preserve">
+    <value>Шаг _внутрь</value>
+  </data>
+  <data name="Recreated_0179" xml:space="preserve">
+    <value>Шаг _через</value>
+  </data>
+  <data name="Recreated_0180" xml:space="preserve">
+    <value>Шаг _наружу</value>
+  </data>
+  <data name="Recreated_0181" xml:space="preserve">
+    <value>Показать _следующую инструкцию</value>
+  </data>
+  <data name="Recreated_0182" xml:space="preserve">
+    <value>_Перейти к дизассемблированному коду</value>
+  </data>
+  <data name="Recreated_0183" xml:space="preserve">
+    <value>_Открыть отладчик…</value>
+  </data>
+  <data name="Recreated_0184" xml:space="preserve">
+    <value>_Запустить программу…</value>
+  </data>
+  <data name="Recreated_0185" xml:space="preserve">
+    <value>_Обозреватель процессов</value>
+  </data>
+  <data name="Recreated_0186" xml:space="preserve">
+    <value>Захватить _снимок диагностики…</value>
+  </data>
+  <data name="Recreated_0187" xml:space="preserve">
+    <value>_Обновить процессы и сеансы</value>
+  </data>
+  <data name="Recreated_0188" xml:space="preserve">
+    <value>Остановить выбранный сеанс</value>
+  </data>
+  <data name="Recreated_0192" xml:space="preserve">
+    <value>Использовать _горизонтальные группы вкладок в окне</value>
+  </data>
+  <data name="Recreated_0193" xml:space="preserve">
+    <value>Использовать _вертикальные группы вкладок в окне</value>
+  </data>
+  <data name="Recreated_0196" xml:space="preserve">
+    <value>Переместить _все вкладки в следующую группу вкладок</value>
+  </data>
+  <data name="Recreated_0197" xml:space="preserve">
+    <value>Переместить все вкладки в предыдущую группу вкладок</value>
+  </data>
+  <data name="Recreated_0198" xml:space="preserve">
+    <value>Переместить группу _после</value>
+  </data>
+  <data name="Recreated_0199" xml:space="preserve">
+    <value>Переместить группу _перед</value>
+  </data>
+  <data name="Recreated_0203" xml:space="preserve">
+    <value>Закрыть все вкладки, кроме этой</value>
+  </data>
+  <data name="Recreated_0204" xml:space="preserve">
+    <value>Открыть _вкладки</value>
+  </data>
+  <data name="Recreated_0207" xml:space="preserve">
+    <value>_Расширения…</value>
+  </data>
+  <data name="Recreated_0208" xml:space="preserve">
+    <value>_О dnSpy Next</value>
+  </data>
+  <data name="Recreated_0209" xml:space="preserve">
+    <value>Открыть сборку (Ctrl+O)</value>
+  </data>
+  <data name="Recreated_0210" xml:space="preserve">
+    <value>Сохранить все (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0211" xml:space="preserve">
+    <value>Сохранить сборку как…</value>
+  </data>
+  <data name="Recreated_0212" xml:space="preserve">
+    <value>Отменить изменение метаданных (Ctrl+Z)</value>
+  </data>
+  <data name="Recreated_0213" xml:space="preserve">
+    <value>Повторить изменение метаданных (Ctrl+Y)</value>
+  </data>
+  <data name="Recreated_0214" xml:space="preserve">
+    <value>Перезагрузить сборку (Ctrl+R)</value>
+  </data>
+  <data name="Recreated_0215" xml:space="preserve">
+    <value>Экспортировать в проект (Ctrl+E)</value>
+  </data>
+  <data name="Recreated_0216" xml:space="preserve">
+    <value>Переход назад (Backspace)</value>
+  </data>
+  <data name="Recreated_0217" xml:space="preserve">
+    <value>Переход вперед (Alt+Стрелка вправо)</value>
+  </data>
+  <data name="Recreated_0218" xml:space="preserve">
+    <value>Язык вывода декомпилятора</value>
+  </data>
+  <data name="Recreated_0219" xml:space="preserve">
+    <value>Анализировать выбранный тип или член (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Recreated_0220" xml:space="preserve">
+    <value>Анализировать</value>
+  </data>
+  <data name="Recreated_0221" xml:space="preserve">
+    <value>Просмотреть метаданные сборки</value>
+  </data>
+  <data name="Recreated_0222" xml:space="preserve">
+    <value>Метаданные</value>
+  </data>
+  <data name="Recreated_0223" xml:space="preserve">
+    <value>Редактировать выбранный класс в C# (Ctrl+Shift+E)</value>
+  </data>
+  <data name="Recreated_0224" xml:space="preserve">
+    <value>Редактировать C#</value>
+  </data>
+  <data name="Recreated_0225" xml:space="preserve">
+    <value>Редактировать IL всего модуля в редакторе сборки (F6)</value>
+  </data>
+  <data name="Recreated_0226" xml:space="preserve">
+    <value>Редактировать IL</value>
+  </data>
+  <data name="Recreated_0227" xml:space="preserve">
+    <value>Отладить программу (F5)</value>
+  </data>
+  <data name="Recreated_0228" xml:space="preserve">
+    <value>Продолжить (F5)</value>
+  </data>
+  <data name="Recreated_0229" xml:space="preserve">
+    <value>Прервать все (Ctrl+Alt+Break)</value>
+  </data>
+  <data name="Recreated_0230" xml:space="preserve">
+    <value>Ⅱ</value>
+  </data>
+  <data name="Recreated_0231" xml:space="preserve">
+    <value>Остановить отладку (Shift+F5)</value>
+  </data>
+  <data name="Recreated_0232" xml:space="preserve">
+    <value>■</value>
+  </data>
+  <data name="Recreated_0233" xml:space="preserve">
+    <value>Перезапустить (Ctrl+Shift+F5)</value>
+  </data>
+  <data name="Recreated_0234" xml:space="preserve">
+    <value>↻</value>
+  </data>
+  <data name="Recreated_0235" xml:space="preserve">
+    <value>Шаг через (F10)</value>
+  </data>
+  <data name="Recreated_0236" xml:space="preserve">
+    <value>⤵</value>
+  </data>
+  <data name="Recreated_0237" xml:space="preserve">
+    <value>Шаг внутрь (F11)</value>
+  </data>
+  <data name="Recreated_0238" xml:space="preserve">
+    <value>⤓</value>
+  </data>
+  <data name="Recreated_0239" xml:space="preserve">
+    <value>Шаг наружу (Shift+F11)</value>
+  </data>
+  <data name="Recreated_0240" xml:space="preserve">
+    <value>⤴</value>
+  </data>
+  <data name="Recreated_0241" xml:space="preserve">
+    <value>⤢</value>
+  </data>
+  <data name="Recreated_0242" xml:space="preserve">
+    <value>Искать в сборках (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0243" xml:space="preserve">
+    <value>Искать в загруженных сборках (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0244" xml:space="preserve">
+    <value>Выполнить поиск</value>
+  </data>
+  <data name="Recreated_0245" xml:space="preserve">
+    <value>↵</value>
+  </data>
+  <data name="Recreated_0247" xml:space="preserve">
+    <value>Открыть сборку…</value>
+  </data>
+  <data name="Recreated_0248" xml:space="preserve">
+    <value>Свернуть все</value>
+  </data>
+  <data name="Recreated_0249" xml:space="preserve">
+    <value>Нажмите для открытия  ·  Ctrl+клик для новой вкладки  ·  Правый клик для действий</value>
+  </data>
+  <data name="Recreated_0250" xml:space="preserve">
+    <value>Результаты поиска</value>
+  </data>
+  <data name="Recreated_0251" xml:space="preserve">
+    <value>Анализатор</value>
+  </data>
+  <data name="Recreated_0252" xml:space="preserve">
+    <value>Интерактивный C#</value>
+  </data>
+  <data name="Recreated_0253" xml:space="preserve">
+    <value>Отладка и диагностика</value>
+  </data>
+  <data name="Recreated_0254" xml:space="preserve">
+    <value>Закрыть окно инструментов</value>
+  </data>
+  <data name="Recreated_0255" xml:space="preserve">
+    <value>Запустить программу…</value>
+  </data>
+  <data name="Recreated_0256" xml:space="preserve">
+    <value>Захватить снимок</value>
+  </data>
+  <data name="Recreated_0257" xml:space="preserve">
+    <value>ПРОЦЕССЫ</value>
+  </data>
+  <data name="Recreated_0258" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="Recreated_0259" xml:space="preserve">
+    <value>СЕАНСЫ</value>
+  </data>
+  <data name="Recreated_0260" xml:space="preserve">
+    <value>Остановить выбранное</value>
+  </data>
+  <data name="Recreated_0261" xml:space="preserve">
+    <value>Остановить выбранный сеанс</value>
+  </data>
+  <data name="Recreated_0263" xml:space="preserve">
+    <value>Параметры поиска (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0264" xml:space="preserve">
+    <value>Нет параметров, соответствующих вашему запросу.</value>
+  </data>
+  <data name="Recreated_0265" xml:space="preserve">
+    <value>Попробуйте другое слово или очистите поле поиска.</value>
+  </data>
+  <data name="Recreated_0266" xml:space="preserve">
+    <value>Тема, запуск, последние файлы и декомпиляция ссылок. Изменения темы предварительно просматриваются и отменяются при отмене.</value>
+  </data>
+  <data name="Recreated_0267" xml:space="preserve">
+    <value>Предварительный просмотр</value>
+  </data>
+  <data name="Recreated_0268" xml:space="preserve">
+    <value>// dnSpy Next — нативная рабочая среда для сборок</value>
+  </data>
+  <data name="Recreated_0269" xml:space="preserve">
+    <value>public sealed class TaskBoard</value>
+  </data>
+  <data name="Recreated_0270" xml:space="preserve">
+    <value>    var report = await BuildReportAsync(now, ct);</value>
+  </data>
+  <data name="Recreated_0271" xml:space="preserve">
+    <value>}</value>
+  </data>
+  <data name="Recreated_0272" xml:space="preserve">
+    <value>Запуск</value>
+  </data>
+  <data name="Recreated_0273" xml:space="preserve">
+    <value>Восстанавливает документы, открытые в предыдущем сеансе, после загрузки восстановленных сборок.</value>
+  </data>
+  <data name="Recreated_0274" xml:space="preserve">
+    <value>При переходе по ссылкам на элементы (например, «Перейти к токену») открывать объявляющий класс, а не сам элемент.</value>
+  </data>
+  <data name="Recreated_0275" xml:space="preserve">
+    <value>Поведение</value>
+  </data>
+  <data name="Recreated_0276" xml:space="preserve">
+    <value>Количество последних файлов для запоминания</value>
+  </data>
+  <data name="Recreated_0277" xml:space="preserve">
+    <value>Язык декомпилятора по умолчанию</value>
+  </data>
+  <data name="Recreated_0278" xml:space="preserve">
+    <value>Используется при открытии типа или элемента, который ещё не открыт на другом языке.</value>
+  </data>
+  <data name="Recreated_0279" xml:space="preserve">
+    <value>Шрифты</value>
+  </data>
+  <data name="Recreated_0280" xml:space="preserve">
+    <value>Семейство и размер шрифта для просмотрщика декомпилированного текста, редактируемого редактора кода C#/IL и окна вывода.</value>
+  </data>
+  <data name="Recreated_0281" xml:space="preserve">
+    <value>Категория</value>
+  </data>
+  <data name="Recreated_0282" xml:space="preserve">
+    <value>Текстовый редактор (просмотрщик текста и редактор кода)</value>
+  </data>
+  <data name="Recreated_0283" xml:space="preserve">
+    <value>Список семейств шрифтов, например: DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0284" xml:space="preserve">
+    <value>Предустановленный размер шрифта</value>
+  </data>
+  <data name="Recreated_0285" xml:space="preserve">
+    <value>Пользовательский</value>
+  </data>
+  <data name="Recreated_0286" xml:space="preserve">
+    <value>Предустановленные значения охватывают диапазон 6–24. В поле можно ввести размер от 1 до 200 (значение по умолчанию — 13.5). Семейство шрифтов задаётся списком резервных вариантов через запятую; выберите готовый вариант выше или введите любое установленное семейство шрифтов.</value>
+  </data>
+  <data name="Recreated_0288" xml:space="preserve">
+    <value>Список семейств шрифтов для вывода</value>
+  </data>
+  <data name="Recreated_0289" xml:space="preserve">
+    <value>Предустановленный размер шрифта для вывода</value>
+  </data>
+  <data name="Recreated_0290" xml:space="preserve">
+    <value>Шрифт интерактивного C# (REPL) настраивается на странице REPL.</value>
+  </data>
+  <data name="Recreated_0291" xml:space="preserve">
+    <value>Параметры вывода C# для ICSharpCode.Decompiler. Изменения применяются при (повторном) открытии документа.</value>
+  </data>
+  <data name="Recreated_0292" xml:space="preserve">
+    <value>Показывать комментарии XML-документации</value>
+  </data>
+  <data name="Recreated_0293" xml:space="preserve">
+    <value>Показывать токены, RVA и смещения в файле</value>
+  </data>
+  <data name="Recreated_0294" xml:space="preserve">
+    <value>Выводить комментарии вида // Token/RID/RVA/File Offset перед типами и элементами</value>
+  </data>
+  <data name="Recreated_0295" xml:space="preserve">
+    <value>Использовать отладочные символы (точки последовательности PDB, если доступны)</value>
+  </data>
+  <data name="Recreated_0296" xml:space="preserve">
+    <value>Декомпилировать тела элементов</value>
+  </data>
+  <data name="Recreated_0297" xml:space="preserve">
+    <value>Ссылочные типы, допускающие null (аннотации)</value>
+  </data>
+  <data name="Recreated_0298" xml:space="preserve">
+    <value>Пространства имен уровня файла</value>
+  </data>
+  <data name="Recreated_0299" xml:space="preserve">
+    <value>Синтаксис деконструкции</value>
+  </data>
+  <data name="Recreated_0300" xml:space="preserve">
+    <value>Использовать синтаксис деконструкции кортежей, где он поддерживается</value>
+  </data>
+  <data name="Recreated_0301" xml:space="preserve">
+    <value>Инструкции</value>
+  </data>
+  <data name="Recreated_0302" xml:space="preserve">
+    <value>Объявления using (using var x = …;)</value>
+  </data>
+  <data name="Recreated_0303" xml:space="preserve">
+    <value>Инструкции using (using (…) { })</value>
+  </data>
+  <data name="Recreated_0304" xml:space="preserve">
+    <value>Инструкции foreach</value>
+  </data>
+  <data name="Recreated_0305" xml:space="preserve">
+    <value>Инструкции lock</value>
+  </data>
+  <data name="Recreated_0306" xml:space="preserve">
+    <value>Инструкции switch по строкам</value>
+  </data>
+  <data name="Recreated_0307" xml:space="preserve">
+    <value>Выражения запросов (синтаксис LINQ)</value>
+  </data>
+  <data name="Recreated_0308" xml:space="preserve">
+    <value>Автоматические свойства</value>
+  </data>
+  <data name="Recreated_0309" xml:space="preserve">
+    <value>Автоматические события</value>
+  </data>
+  <data name="Recreated_0310" xml:space="preserve">
+    <value>Выражения и современный C#</value>
+  </data>
+  <data name="Recreated_0311" xml:space="preserve">
+    <value>Анонимные методы</value>
+  </data>
+  <data name="Recreated_0312" xml:space="preserve">
+    <value>Деревья выражений</value>
+  </data>
+  <data name="Recreated_0313" xml:space="preserve">
+    <value>Yield return (итераторы)</value>
+  </data>
+  <data name="Recreated_0314" xml:space="preserve">
+    <value>Async / await</value>
+  </data>
+  <data name="Recreated_0315" xml:space="preserve">
+    <value>Асинхронные перечислители и await foreach</value>
+  </data>
+  <data name="Recreated_0316" xml:space="preserve">
+    <value>Интерполяция строк</value>
+  </data>
+  <data name="Recreated_0317" xml:space="preserve">
+    <value>Выражения switch</value>
+  </data>
+  <data name="Recreated_0318" xml:space="preserve">
+    <value>Рекурсивное сопоставление с образцом</value>
+  </data>
+  <data name="Recreated_0319" xml:space="preserve">
+    <value>Диапазоны и индексы</value>
+  </data>
+  <data name="Recreated_0320" xml:space="preserve">
+    <value>Указатели на функции</value>
+  </data>
+  <data name="Recreated_0321" xml:space="preserve">
+    <value>Выводить calli как выражение вызова указателя на функцию</value>
+  </data>
+  <data name="Recreated_0322" xml:space="preserve">
+    <value>Если выключено, инструкции calli используют псевдосинтаксис calli(...), как в исходном dnSpy; если включено — синтаксис вызова delegate*.</value>
+  </data>
+  <data name="Recreated_0323" xml:space="preserve">
+    <value>Обязательные элементы</value>
+  </data>
+  <data name="Recreated_0324" xml:space="preserve">
+    <value>Аксессоры init</value>
+  </data>
+  <data name="Recreated_0325" xml:space="preserve">
+    <value>Классы record</value>
+  </data>
+  <data name="Recreated_0326" xml:space="preserve">
+    <value>Структуры record</value>
+  </data>
+  <data name="Recreated_0327" xml:space="preserve">
+    <value>Коллекции params</value>
+  </data>
+  <data name="Recreated_0328" xml:space="preserve">
+    <value>Параметры ref readonly</value>
+  </data>
+  <data name="Recreated_0329" xml:space="preserve">
+    <value>scoped ref</value>
+  </data>
+  <data name="Recreated_0330" xml:space="preserve">
+    <value>Строковые литералы UTF-8</value>
+  </data>
+  <data name="Recreated_0331" xml:space="preserve">
+    <value>Полноценные типы span</value>
+  </data>
+  <data name="Recreated_0332" xml:space="preserve">
+    <value>Синтаксис первичного конструктора для типов, не являющихся record</value>
+  </data>
+  <data name="Recreated_0333" xml:space="preserve">
+    <value>Сворачивать фигурные скобки</value>
+  </data>
+  <data name="Recreated_0334" xml:space="preserve">
+    <value>Разворачивать определения элементов</value>
+  </data>
+  <data name="Recreated_0335" xml:space="preserve">
+    <value>Разворачивать объявления using</value>
+  </data>
+  <data name="Recreated_0336" xml:space="preserve">
+    <value>Всегда использовать фигурные скобки для вложенных инструкций</value>
+  </data>
+  <data name="Recreated_0337" xml:space="preserve">
+    <value>Сортировать пользовательские атрибуты</value>
+  </data>
+  <data name="Recreated_0338" xml:space="preserve">
+    <value>Разметка и элементы</value>
+  </data>
+  <data name="Recreated_0339" xml:space="preserve">
+    <value>Сортировать элементы (методы, свойства, события, поля, вложенные типы)</value>
+  </data>
+  <data name="Recreated_0340" xml:space="preserve">
+    <value>Помещать директивы 'System' в начало при сортировке using</value>
+  </data>
+  <data name="Recreated_0341" xml:space="preserve">
+    <value>Разрешить инициализаторы полей</value>
+  </data>
+  <data name="Recreated_0342" xml:space="preserve">
+    <value>Удалять пустые конструкторы по умолчанию</value>
+  </data>
+  <data name="Recreated_0343" xml:space="preserve">
+    <value>Добавлять модификатор 'internal' к типам</value>
+  </data>
+  <data name="Recreated_0344" xml:space="preserve">
+    <value>Добавлять модификатор 'private' к элементам типов</value>
+  </data>
+  <data name="Recreated_0345" xml:space="preserve">
+    <value>Имена типов, литералы и атрибуты</value>
+  </data>
+  <data name="Recreated_0346" xml:space="preserve">
+    <value>Добавлять пространства имен ко всем типам</value>
+  </data>
+  <data name="Recreated_0347" xml:space="preserve">
+    <value>Полностью квалифицировать каждую ссылку на невстроенный тип, указывая ее пространство имен.</value>
+  </data>
+  <data name="Recreated_0348" xml:space="preserve">
+    <value>Добавлять пространство имен к типам с одинаковым именем</value>
+  </data>
+  <data name="Recreated_0349" xml:space="preserve">
+    <value>Квалифицировать ссылки на типы, краткое имя которых неоднозначно или скрыто элементом или параметром типа.</value>
+  </data>
+  <data name="Recreated_0350" xml:space="preserve">
+    <value>Показывать скрытые типы и методы, созданные компилятором</value>
+  </data>
+  <data name="Recreated_0351" xml:space="preserve">
+    <value>Отключает преобразования декомпилятора, скрывающие созданные компилятором конечные автоматы, классы отображения, резервные поля и вспомогательные элементы.</value>
+  </data>
+  <data name="Recreated_0352" xml:space="preserve">
+    <value>Показывать по одному пользовательскому атрибуту на строке</value>
+  </data>
+  <data name="Recreated_0353" xml:space="preserve">
+    <value>Шестнадцатеричные числа</value>
+  </data>
+  <data name="Recreated_0354" xml:space="preserve">
+    <value>Форматировать целочисленные литералы C# больше 9 в шестнадцатеричном виде.</value>
+  </data>
+  <data name="Recreated_0355" xml:space="preserve">
+    <value>Вставлять круглые скобки для удобства чтения</value>
+  </data>
+  <data name="Recreated_0356" xml:space="preserve">
+    <value>Добавлять необязательные круглые скобки вокруг выражений, где приоритет позволяет их опустить.</value>
+  </data>
+  <data name="Recreated_0357" xml:space="preserve">
+    <value>Порядок элементов</value>
+  </data>
+  <data name="Recreated_0358" xml:space="preserve">
+    <value>Упорядочивать элементы в порядке исходного кода</value>
+  </data>
+  <data name="Recreated_0359" xml:space="preserve">
+    <value>Порядок декомпиляции (используется, когда элементы не упорядочены по исходному коду):</value>
+  </data>
+  <data name="Recreated_0360" xml:space="preserve">
+    <value>1.</value>
+  </data>
+  <data name="Recreated_0361" xml:space="preserve">
+    <value>2.</value>
+  </data>
+  <data name="Recreated_0362" xml:space="preserve">
+    <value>3.</value>
+  </data>
+  <data name="Recreated_0363" xml:space="preserve">
+    <value>4.</value>
+  </data>
+  <data name="Recreated_0364" xml:space="preserve">
+    <value>5.</value>
+  </data>
+  <data name="Recreated_0365" xml:space="preserve">
+    <value>Движок</value>
+  </data>
+  <data name="Recreated_0366" xml:space="preserve">
+    <value>Версия языка: последняя (C# 14) · Средство чтения метаданных: dnlib 4.5.0</value>
+  </data>
+  <data name="Recreated_0367" xml:space="preserve">
+    <value>Байт-код calli по умолчанию использует исходный псевдосинтаксис calli(...); включите «Выводить calli как выражение вызова указателя на функцию», чтобы выводить вызовы delegate*.</value>
+  </data>
+  <data name="Recreated_0368" xml:space="preserve">
+    <value>Параметры вывода IL для ReflectionDisassembler. Изменения применяются при (повторном) открытии документа IL.</value>
+  </data>
+  <data name="Recreated_0369" xml:space="preserve">
+    <value>Выводить комментарии XML-документации /// перед определениями IL, если существует сопутствующий файл документации .xml.</value>
+  </data>
+  <data name="Recreated_0370" xml:space="preserve">
+    <value>Выводить комментарии вида // Token/RID/RVA/File Offset перед определениями типов и элементов IL</value>
+  </data>
+  <data name="Recreated_0371" xml:space="preserve">
+    <value>Показывать байты инструкций IL</value>
+  </data>
+  <data name="Recreated_0372" xml:space="preserve">
+    <value>ICSharpCode.Decompiler 11.3 объединяет байты инструкций и необработанные смещения RVA в одной опции дизассемблера.</value>
+  </data>
+  <data name="Recreated_0373" xml:space="preserve">
+    <value>Показывать комментарии к опкодам IL</value>
+  </data>
+  <data name="Recreated_0374" xml:space="preserve">
+    <value>Добавлять комментарий с опкодом к каждой строке инструкции IL</value>
+  </data>
+  <data name="Recreated_0375" xml:space="preserve">
+    <value>Сортировать методы, поля, свойства, события и типы</value>
+  </data>
+  <data name="Recreated_0376" xml:space="preserve">
+    <value>Сортировать вложенные типы, поля, методы, свойства и события по имени.</value>
+  </data>
+  <data name="Recreated_0377" xml:space="preserve">
+    <value>Показывать номера строк и имена файлов, если доступны</value>
+  </data>
+  <data name="Recreated_0378" xml:space="preserve">
+    <value>Показывать точки последовательности PDB / сведения об исходном коде, если доступны</value>
+  </data>
+  <data name="Recreated_0379" xml:space="preserve">
+    <value>Форматировать целочисленные операнды IL и примитивные константы в шестнадцатеричном виде (значения больше 9).</value>
+  </data>
+  <data name="Recreated_0380" xml:space="preserve">
+    <value>Дополнительные параметры ICSharpCode.Decompiler</value>
+  </data>
+  <data name="Recreated_0381" xml:space="preserve">
+    <value>Показывать токены метаданных в комментариях</value>
+  </data>
+  <data name="Recreated_0382" xml:space="preserve">
+    <value>Форматировать токены метаданных в десятичной системе</value>
+  </data>
+  <data name="Recreated_0383" xml:space="preserve">
+    <value>Показывать необработанные смещения RVA и байты инструкций</value>
+  </data>
+  <data name="Recreated_0384" xml:space="preserve">
+    <value>Декодировать большие двоичные объекты пользовательских атрибутов</value>
+  </data>
+  <data name="Recreated_0385" xml:space="preserve">
+    <value>Определять структуру потока управления (метки/переходы)</value>
+  </data>
+  <data name="Recreated_0386" xml:space="preserve">
+    <value>Автоматическая компиляция</value>
+  </data>
+  <data name="Recreated_0387" xml:space="preserve">
+    <value>Автоматически компилировать исходный код C# в окне редактирования кода после прекращения ввода. Диагностика обновляется в реальном времени; для применения изменений к сборке по-прежнему нужно нажать кнопку «Компилировать».</value>
+  </data>
+  <data name="Recreated_0388" xml:space="preserve">
+    <value>Автоматически компилировать после редактирования</value>
+  </data>
+  <data name="Recreated_0389" xml:space="preserve">
+    <value>Задержка перед компиляцией (мс)</value>
+  </data>
+  <data name="Recreated_0390" xml:space="preserve">
+    <value>Задержка ограничена диапазоном 50–10000 мс. Автоскомпиляция только сообщает диагностику и никогда не применяет изменения и не закрывает окно редактирования кода.</value>
+  </data>
+  <data name="Recreated_0391" xml:space="preserve">
+    <value>Параметры компилятора Roslyn, применяемые при компиляции C# и запросах автодополнения IntelliSense в редакторе сборки.</value>
+  </data>
+  <data name="Recreated_0392" xml:space="preserve">
+    <value>Версия языка</value>
+  </data>
+  <data name="Recreated_0393" xml:space="preserve">
+    <value>Последняя</value>
+  </data>
+  <data name="Recreated_0394" xml:space="preserve">
+    <value>C# 15</value>
+  </data>
+  <data name="Recreated_0395" xml:space="preserve">
+    <value>C# 14</value>
+  </data>
+  <data name="Recreated_0396" xml:space="preserve">
+    <value>C# 13</value>
+  </data>
+  <data name="Recreated_0397" xml:space="preserve">
+    <value>C# 12</value>
+  </data>
+  <data name="Recreated_0398" xml:space="preserve">
+    <value>C# 11</value>
+  </data>
+  <data name="Recreated_0399" xml:space="preserve">
+    <value>C# 10</value>
+  </data>
+  <data name="Recreated_0400" xml:space="preserve">
+    <value>C# 9</value>
+  </data>
+  <data name="Recreated_0401" xml:space="preserve">
+    <value>C# 8</value>
+  </data>
+  <data name="Recreated_0402" xml:space="preserve">
+    <value>Символы препроцессора</value>
+  </data>
+  <data name="Recreated_0403" xml:space="preserve">
+    <value>TRACE;DEBUG</value>
+  </data>
+  <data name="Recreated_0404" xml:space="preserve">
+    <value>Символы условной компиляции, разделенные ';' или ','.</value>
+  </data>
+  <data name="Recreated_0405" xml:space="preserve">
+    <value>Разрешить небезопасный код</value>
+  </data>
+  <data name="Recreated_0406" xml:space="preserve">
+    <value>Проверять арифметическое переполнение / антипереполнение</value>
+  </data>
+  <data name="Recreated_0407" xml:space="preserve">
+    <value>Оптимизировать код (сборка Release)</value>
+  </data>
+  <data name="Recreated_0408" xml:space="preserve">
+    <value>Контекст nullable</value>
+  </data>
+  <data name="Recreated_0409" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="Recreated_0410" xml:space="preserve">
+    <value>Предупреждения</value>
+  </data>
+  <data name="Recreated_0411" xml:space="preserve">
+    <value>Аннотации</value>
+  </data>
+  <data name="Recreated_0412" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="Recreated_0413" xml:space="preserve">
+    <value>Поведение редактируемого редактора C# / IL (окно редактирования кода и редактор IL всего модуля).</value>
+  </data>
+  <data name="Recreated_0415" xml:space="preserve">
+    <value>Разрешать прокрутку за конец документа</value>
+  </data>
+  <data name="Recreated_0416" xml:space="preserve">
+    <value>Включить гиперссылки</value>
+  </data>
+  <data name="Recreated_0417" xml:space="preserve">
+    <value>Переопределение шрифта</value>
+  </data>
+  <data name="Recreated_0418" xml:space="preserve">
+    <value>Оставьте пустым, чтобы использовать семейство шрифтов из раздела «Окружение &gt; Шрифты».</value>
+  </data>
+  <data name="Recreated_0419" xml:space="preserve">
+    <value>Переопределение размера шрифта</value>
+  </data>
+  <data name="Recreated_0420" xml:space="preserve">
+    <value>Переопределение со значением 0 или пустое семейство используют значение, настроенное в разделе «Окружение &gt; Шрифты».</value>
+  </data>
+  <data name="Recreated_0421" xml:space="preserve">
+    <value>Настройки табуляции и отступов для редактируемого редактора кода.</value>
+  </data>
+  <data name="Recreated_0423" xml:space="preserve">
+    <value>Размер отступа</value>
+  </data>
+  <data name="Recreated_0425" xml:space="preserve">
+    <value>Размер табуляции принимает значения 1–60 (исходный диапазон); размер отступа — 1–16.</value>
+  </data>
+  <data name="Recreated_0426" xml:space="preserve">
+    <value>Отображение пробельных символов в редактируемом редакторе кода.</value>
+  </data>
+  <data name="Recreated_0427" xml:space="preserve">
+    <value>Показывать пробелы</value>
+  </data>
+  <data name="Recreated_0428" xml:space="preserve">
+    <value>Показывать табуляцию</value>
+  </data>
+  <data name="Recreated_0429" xml:space="preserve">
+    <value>Показывать символы конца строки</value>
+  </data>
+  <data name="Recreated_0430" xml:space="preserve">
+    <value>Просмотрщик декомпилированного кода только для чтения (документы C#, IL, VB, XAML и метаданных).</value>
+  </data>
+  <data name="Recreated_0431" xml:space="preserve">
+    <value>Масштаб (%)</value>
+  </data>
+  <data name="Recreated_0432" xml:space="preserve">
+    <value>Масштаб также доступен в меню «Вид» и с помощью Ctrl+Plus / Ctrl+Minus / Ctrl+0.</value>
+  </data>
+  <data name="Recreated_0433" xml:space="preserve">
+    <value>Ширина табуляции, используемая при отображении документов кода только для чтения.</value>
+  </data>
+  <data name="Recreated_0434" xml:space="preserve">
+    <value>Размер табуляции принимает значения 1–60 (исходный диапазон).</value>
+  </data>
+  <data name="Recreated_0435" xml:space="preserve">
+    <value>Поведение выделения ссылок, направляющих, сопоставления скобок и быстрой информации в просмотрщике кода только для чтения.</value>
+  </data>
+  <data name="Recreated_0436" xml:space="preserve">
+    <value>Выделять и сопоставлять фигурные, квадратные и круглые скобки</value>
+  </data>
+  <data name="Recreated_0437" xml:space="preserve">
+    <value>Выделять ссылки на символ под курсором</value>
+  </data>
+  <data name="Recreated_0438" xml:space="preserve">
+    <value>Показывать линии структуры блоков</value>
+  </data>
+  <data name="Recreated_0439" xml:space="preserve">
+    <value>Показывать XML-документацию в быстрой информации</value>
+  </data>
+  <data name="Recreated_0440" xml:space="preserve">
+    <value>Вырезать/копировать пустую строку при отсутствии выделения</value>
+  </data>
+  <data name="Recreated_0441" xml:space="preserve">
+    <value>Сжимать строки без буквенно-цифровых символов</value>
+  </data>
+  <data name="Recreated_0442" xml:space="preserve">
+    <value>Разрешать масштабирование с помощью Ctrl+колеса мыши в просмотрщике кода</value>
+  </data>
+  <data name="Recreated_0443" xml:space="preserve">
+    <value>Сопоставление скобок, выделение ссылок, линии структуры, поля, полосы прокрутки и гиперссылки URL настраиваются на странице «Дополнительные» просмотрщика текста.</value>
+  </data>
+  <data name="Recreated_0444" xml:space="preserve">
+    <value>Отображение журнала приложения в нижнем окне инструментов «Вывод».</value>
+  </data>
+  <data name="Recreated_0445" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="Recreated_0446" xml:space="preserve">
+    <value>Стандартная строка формата даты и времени .NET (исходное значение по умолчанию — HH:mm:ss.fff). Недопустимые или пустые форматы заменяются на HH:mm:ss.</value>
+  </data>
+  <data name="Recreated_0447" xml:space="preserve">
+    <value>Панель вывода также предоставляет выбор источника (Приложение/Расширения и т. д.), «Очистить всё» (Ctrl+L), «Сохранить» (Ctrl+S), «Перенос слов» (Ctrl+E, Ctrl+W), «Копировать» и переключатели в контекстном меню.</value>
+  </data>
+  <data name="Recreated_0448" xml:space="preserve">
+    <value>Параметры отображения дерева обозревателя сборок.</value>
+  </data>
+  <data name="Recreated_0449" xml:space="preserve">
+    <value>Показывать токены метаданных рядом с типами и элементами</value>
+  </data>
+  <data name="Recreated_0450" xml:space="preserve">
+    <value>Показывать типы и элементы, созданные компилятором</value>
+  </data>
+  <data name="Recreated_0451" xml:space="preserve">
+    <value>Созданные компилятором элементы скрыты в представлениях C# и VB, если эта возможность не включена; представление IL всегда их показывает.</value>
+  </data>
+  <data name="Recreated_0452" xml:space="preserve">
+    <value>Изменение порядка элементов обновляет деревья загруженных сборок.</value>
+  </data>
+  <data name="Recreated_0453" xml:space="preserve">
+    <value>Указывает, какие файлы принимаются при перетаскивании элементов в обозреватель сборок.</value>
+  </data>
+  <data name="Recreated_0454" xml:space="preserve">
+    <value>Отладчик</value>
+  </data>
+  <data name="Recreated_0455" xml:space="preserve">
+    <value>Значения по умолчанию, используемые при открытии интерактивного отладчика netcoredbg. Форматирование значений, сортировка, фильтрация созданных компилятором элементов, выделение изменённых переменных, режим «Только мой код», остановка при входе и журналирование вывода подключены к окну отладчика; остальные исходные параметры сохраняются в модели настроек отладчика для совместимости с движком.</value>
+  </data>
+  <data name="Recreated_0456" xml:space="preserve">
+    <value>По умолчанию останавливаться при входе при запуске</value>
+  </data>
+  <data name="Recreated_0457" xml:space="preserve">
+    <value>Журналировать вывод сеанса отладки в окно вывода</value>
+  </data>
+  <data name="Recreated_0458" xml:space="preserve">
+    <value>Показывать значения в шестнадцатеричном виде</value>
+  </data>
+  <data name="Recreated_0459" xml:space="preserve">
+    <value>Использовать разделители разрядов</value>
+  </data>
+  <data name="Recreated_0460" xml:space="preserve">
+    <value>Включить подсветку синтаксиса</value>
+  </data>
+  <data name="Recreated_0461" xml:space="preserve">
+    <value>Отображать строки полностью (не усекать)</value>
+  </data>
+  <data name="Recreated_0462" xml:space="preserve">
+    <value>Показывать окно локальных переменных при запуске отладчика</value>
+  </data>
+  <data name="Recreated_0463" xml:space="preserve">
+    <value>Отключить обнаружение отладчика</value>
+  </data>
+  <data name="Recreated_0464" xml:space="preserve">
+    <value>Сохраняемые исходные параметры защиты от отладки; адаптер DAP netcoredbg не устанавливает нативные перехватчики Windows.</value>
+  </data>
+  <data name="Recreated_0465" xml:space="preserve">
+    <value>IsDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0466" xml:space="preserve">
+    <value>CheckRemoteDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0467" xml:space="preserve">
+    <value>System.Diagnostics.Debugger</value>
+  </data>
+  <data name="Recreated_0468" xml:space="preserve">
+    <value>NtRaiseHardError</value>
+  </data>
+  <data name="Recreated_0469" xml:space="preserve">
+    <value>CloseHandle</value>
+  </data>
+  <data name="Recreated_0470" xml:space="preserve">
+    <value>Вычисление свойств и пошаговое выполнение</value>
+  </data>
+  <data name="Recreated_0471" xml:space="preserve">
+    <value>Включить вычисление свойств и другие неявные вызовы функций</value>
+  </data>
+  <data name="Recreated_0472" xml:space="preserve">
+    <value>Вызывать функцию преобразования в строку для объектов в окнах переменных</value>
+  </data>
+  <data name="Recreated_0473" xml:space="preserve">
+    <value>Обходить свойства и операторы при пошаговом выполнении</value>
+  </data>
+  <data name="Recreated_0474" xml:space="preserve">
+    <value>Игнорировать Debugger.Break() и инструкции останова</value>
+  </data>
+  <data name="Recreated_0475" xml:space="preserve">
+    <value>Окна, процессы и исключения</value>
+  </data>
+  <data name="Recreated_0476" xml:space="preserve">
+    <value>Отлаживать файлы, загруженные из памяти процесса (не использовать файлы на диске)</value>
+  </data>
+  <data name="Recreated_0477" xml:space="preserve">
+    <value>Прерывать все процессы при прерывании одного</value>
+  </data>
+  <data name="Recreated_0478" xml:space="preserve">
+    <value>Включить асинхронную отладку</value>
+  </data>
+  <data name="Recreated_0479" xml:space="preserve">
+    <value>Переводить фокус на отлаживаемый процесс</value>
+  </data>
+  <data name="Recreated_0480" xml:space="preserve">
+    <value>Выводить dnSpy на передний план при прерывании процесса</value>
+  </data>
+  <data name="Recreated_0481" xml:space="preserve">
+    <value>Перенаправлять вывод консоли GUI в окно вывода</value>
+  </data>
+  <data name="Recreated_0482" xml:space="preserve">
+    <value>Включить помощники отладки управляемого кода (MDA)</value>
+  </data>
+  <data name="Recreated_0483" xml:space="preserve">
+    <value>Включить режим «Только мой код»</value>
+  </data>
+  <data name="Recreated_0484" xml:space="preserve">
+    <value>Обходить код в системных модулях при пошаговом выполнении</value>
+  </data>
+  <data name="Recreated_0485" xml:space="preserve">
+    <value>Выполнять шаг только в коде основного модуля</value>
+  </data>
+  <data name="Recreated_0486" xml:space="preserve">
+    <value>Показывать необработанную структуру объектов в окнах переменных</value>
+  </data>
+  <data name="Recreated_0487" xml:space="preserve">
+    <value>Игнорировать необработанные исключения</value>
+  </data>
+  <data name="Recreated_0488" xml:space="preserve">
+    <value>Отключить JIT-оптимизацию при загрузке модуля</value>
+  </data>
+  <data name="Recreated_0489" xml:space="preserve">
+    <value>Системные модули</value>
+  </data>
+  <data name="Recreated_0490" xml:space="preserve">
+    <value>Модули программы</value>
+  </data>
+  <data name="Recreated_0491" xml:space="preserve">
+    <value>Отображение переменных и элементов</value>
+  </data>
+  <data name="Recreated_0492" xml:space="preserve">
+    <value>Скрывать элементы, созданные компилятором</value>
+  </data>
+  <data name="Recreated_0493" xml:space="preserve">
+    <value>Учитывать атрибуты HideMember</value>
+  </data>
+  <data name="Recreated_0494" xml:space="preserve">
+    <value>Скрывать устаревшие элементы в окнах переменных</value>
+  </data>
+  <data name="Recreated_0495" xml:space="preserve">
+    <value>Сортировать параметры</value>
+  </data>
+  <data name="Recreated_0496" xml:space="preserve">
+    <value>Сортировать локальные переменные</value>
+  </data>
+  <data name="Recreated_0497" xml:space="preserve">
+    <value>Группировать параметры и локальные переменные вместе</value>
+  </data>
+  <data name="Recreated_0498" xml:space="preserve">
+    <value>Показывать переменные, созданные компилятором</value>
+  </data>
+  <data name="Recreated_0499" xml:space="preserve">
+    <value>Показывать переменные, созданные декомпилятором</value>
+  </data>
+  <data name="Recreated_0500" xml:space="preserve">
+    <value>Показывать необработанные локальные переменные</value>
+  </data>
+  <data name="Recreated_0501" xml:space="preserve">
+    <value>Показывать возвращаемые значения</value>
+  </data>
+  <data name="Recreated_0502" xml:space="preserve">
+    <value>Выделять изменённые переменные</value>
+  </data>
+  <data name="Recreated_0503" xml:space="preserve">
+    <value>Показывать только открытые элементы</value>
+  </data>
+  <data name="Recreated_0504" xml:space="preserve">
+    <value>Отладочный движок: .NET (netcoredbg DAP, встроенный)</value>
+  </data>
+  <data name="Recreated_0505" xml:space="preserve">
+    <value>Язык: C# / IL / VB</value>
+  </data>
+  <data name="Recreated_0506" xml:space="preserve">
+    <value>Доступен только встроенный движок .NET (netcoredbg DAP); другие исходные отладочные движки отображаются как недоступные в диалоге отладки программы.</value>
+  </data>
+  <data name="Recreated_0507" xml:space="preserve">
+    <value>Декомпилятор BAML</value>
+  </data>
+  <data name="Recreated_0508" xml:space="preserve">
+    <value>Управляет тем, как ресурсы WPF BAML открываются из обозревателя сборок и форматируются при преобразовании в XAML.</value>
+  </data>
+  <data name="Recreated_0509" xml:space="preserve">
+    <value>Автоматически декомпилировать ресурсы BAML в XAML</value>
+  </data>
+  <data name="Recreated_0510" xml:space="preserve">
+    <value>Если отключено, ресурсы BAML открываются как предварительный просмотр необработанного ресурса, а не декомпилированного XAML.</value>
+  </data>
+  <data name="Recreated_0511" xml:space="preserve">
+    <value>Показывать по одному атрибуту на строке</value>
+  </data>
+  <data name="Recreated_0512" xml:space="preserve">
+    <value>Использовать табуляцию</value>
+  </data>
+  <data name="Recreated_0513" xml:space="preserve">
+    <value>Дизассемблировать BAML</value>
+  </data>
+  <data name="Recreated_0514" xml:space="preserve">
+    <value>Выводить читаемый список записей BAML вместо XAML (исходный режим «Дизассемблировать BAML»)</value>
+  </data>
+  <data name="Recreated_0515" xml:space="preserve">
+    <value>Выводить комментарии об ошибках в XAML</value>
+  </data>
+  <data name="Recreated_0516" xml:space="preserve">
+    <value>Параметры форматирования применяются при следующей декомпиляции ресурса BAML. Переключатель «Дизассемблировать» в контекстном меню документа BAML и сохранение XAML/BAML пока не реализованы.</value>
+  </data>
+  <data name="Recreated_0517" xml:space="preserve">
+    <value>Шрифт и перенос строк на панели ввода и вывода интерактивного C#.</value>
+  </data>
+  <data name="Recreated_0518" xml:space="preserve">
+    <value>Семейство шрифтов</value>
+  </data>
+  <data name="Recreated_0519" xml:space="preserve">
+    <value>DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0520" xml:space="preserve">
+    <value>Размер шрифта</value>
+  </data>
+  <data name="Recreated_0521" xml:space="preserve">
+    <value>Интерактивный C# также поддерживает историю (100 записей, Alt+Up/Down), команды #help/#clear/#reset/#r/#load, сохранение текста (Ctrl+S) и сохранение кода (Ctrl+Shift+S).</value>
+  </data>
+  <data name="Recreated_0522" xml:space="preserve">
+    <value>Параметры окна инструментов «Закладки» и маркеров закладок.</value>
+  </data>
+  <data name="Recreated_0523" xml:space="preserve">
+    <value>Подсвечивать синтаксис имен и меток закладок</value>
+  </data>
+  <data name="Recreated_0524" xml:space="preserve">
+    <value>Раскрашивать имена/метки закладок в окне «Закладки» и на маркерах</value>
+  </data>
+  <data name="Recreated_0525" xml:space="preserve">
+    <value>Закладки сохраняются для каждого профиля в settings.json и сопоставляются с документами через токены метаданных и позиции строк.</value>
+  </data>
+  <data name="Recreated_0526" xml:space="preserve">
+    <value>Расширения</value>
+  </data>
+  <data name="Recreated_0527" xml:space="preserve">
+    <value>•</value>
+  </data>
+  <data name="Recreated_0528" xml:space="preserve">
+    <value> — </value>
+  </data>
+  <data name="Recreated_0529" xml:space="preserve">
+    <value>О dnSpy Next</value>
+  </data>
+  <data name="Recreated_0530" xml:space="preserve">
+    <value>Независимая кроссплатформенная переработка dnSpy на .NET 11 и Avalonia 12 для Linux и Windows.</value>
+  </data>
+  <data name="Recreated_0531" xml:space="preserve">
+    <value>dnSpy Next 1.0.0</value>
+  </data>
+  <data name="Recreated_0532" xml:space="preserve">
+    <value>Среда выполнения</value>
+  </data>
+  <data name="Recreated_0533" xml:space="preserve">
+    <value>Платформа интерфейса</value>
+  </data>
+  <data name="Recreated_0534" xml:space="preserve">
+    <value>Avalonia 12.2.2 (Fluent + пользовательские темы dnSpy)</value>
+  </data>
+  <data name="Recreated_0535" xml:space="preserve">
+    <value>dnlib 4.5.0 · System.Reflection.Metadata</value>
+  </data>
+  <data name="Recreated_0536" xml:space="preserve">
+    <value>Папка профиля</value>
+  </data>
+  <data name="Recreated_0537" xml:space="preserve">
+    <value>Вдохновлено dnSpy / dnSpyEx (GPLv3). Это независимая кроссплатформенная переработка; исходный репозиторий использовался как поведенческий и визуальный образец.</value>
+  </data>
+  <data name="Recreated_0538" xml:space="preserve">
+    <value>Сбросить к значениям по умолчанию</value>
+  </data>
+  <data name="Recreated_0542" xml:space="preserve">
+    <value>Кроссплатформенный обозреватель сборок .NET, декомпилятор и отладчик.</value>
+  </data>
+  <data name="Recreated_0543" xml:space="preserve">
+    <value>dnSpy распространяется под лицензией GNU General Public License v3 (GPLv3).</value>
+  </data>
+  <data name="Recreated_0544" xml:space="preserve">
+    <value>Благодарности и лицензии сторонних компонентов</value>
+  </data>
+  <data name="Recreated_0546" xml:space="preserve">
+    <value>Копировать сведения</value>
+  </data>
+  <data name="Recreated_0548" xml:space="preserve">
+    <value>Списки по умолчанию / фреймворка</value>
+  </data>
+  <data name="Recreated_0549" xml:space="preserve">
+    <value>Имя списка</value>
+  </data>
+  <data name="Recreated_0551" xml:space="preserve">
+    <value>Удалить список</value>
+  </data>
+  <data name="Recreated_0552" xml:space="preserve">
+    <value>Фильтровать файлы</value>
+  </data>
+  <data name="Recreated_0553" xml:space="preserve">
+    <value>Добавить файлы…</value>
+  </data>
+  <data name="Recreated_0554" xml:space="preserve">
+    <value>Удалить выбранные</value>
+  </data>
+  <data name="Recreated_0555" xml:space="preserve">
+    <value>Загрузить</value>
+  </data>
+  <data name="Recreated_0556" xml:space="preserve">
+    <value>Выберите одну или несколько сборок среды выполнения/фреймворка для открытия:</value>
+  </data>
+  <data name="Recreated_0557" xml:space="preserve">
+    <value>Искать сборки (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0559" xml:space="preserve">
+    <value>Сведения</value>
+  </data>
+  <data name="Recreated_0560" xml:space="preserve">
+    <value>Выберите сборку, чтобы увидеть ее версию, компанию, версию файла и путь.</value>
+  </data>
+  <data name="Recreated_0561" xml:space="preserve">
+    <value>Выбрать шрифт</value>
+  </data>
+  <data name="Recreated_0562" xml:space="preserve">
+    <value>Системные шрифты</value>
+  </data>
+  <data name="Recreated_0563" xml:space="preserve">
+    <value>Фильтровать шрифты</value>
+  </data>
+  <data name="Recreated_0564" xml:space="preserve">
+    <value>Только моноширинные</value>
+  </data>
+  <data name="Recreated_0565" xml:space="preserve">
+    <value>dnSpy Next</value>
+  </data>
+  <data name="Recreated_0566" xml:space="preserve">
+    <value>кроссплатформенный</value>
+  </data>
+  <data name="Recreated_0567" xml:space="preserve">
+    <value>Открывайте, изучайте и декомпилируйте любую сборку .NET.</value>
+  </data>
+  <data name="Recreated_0568" xml:space="preserve">
+    <value>Независимая кроссплатформенная переработка dnSpy на .NET 11, Avalonia 12 и современном движке декомпилятора ILSpy.</value>
+  </data>
+  <data name="Recreated_0569" xml:space="preserve">
+    <value>Поиск загруженных сборок</value>
+  </data>
+  <data name="Recreated_0570" xml:space="preserve">
+    <value>Последние сборки</value>
+  </data>
+  <data name="Recreated_0571" xml:space="preserve">
+    <value>Нажмите для открытия</value>
+  </data>
+  <data name="Recreated_0572" xml:space="preserve">
+    <value>Пока нет последних сборок.</value>
+  </data>
+  <data name="Recreated_0573" xml:space="preserve">
+    <value>Откройте файл .dll, .exe или .winmd либо перетащите сборки в это окно.</value>
+  </data>
+  <data name="Recreated_0574" xml:space="preserve">
+    <value>Быстрый старт</value>
+  </data>
+  <data name="Recreated_0575" xml:space="preserve">
+    <value>Двойной щелчок</value>
+  </data>
+  <data name="Recreated_0576" xml:space="preserve">
+    <value>по типу или элементу в обозревателе сборок, чтобы декомпилировать его</value>
+  </data>
+  <data name="Recreated_0577" xml:space="preserve">
+    <value>Правый щелчок</value>
+  </data>
+  <data name="Recreated_0578" xml:space="preserve">
+    <value>по узлу, чтобы просмотреть IL, метаданные или запустить анализ графа вызовов</value>
+  </data>
+  <data name="Recreated_0579" xml:space="preserve">
+    <value>Ctrl+Shift+F</value>
+  </data>
+  <data name="Recreated_0580" xml:space="preserve">
+    <value>искать типы, элементы и строковые литералы во всех загруженных сборках</value>
+  </data>
+  <data name="Recreated_0581" xml:space="preserve">
+    <value>искать в текущем документе C#, IL или метаданных</value>
+  </data>
+  <data name="Recreated_0582" xml:space="preserve">
+    <value>Что внутри</value>
+  </data>
+  <data name="Recreated_0583" xml:space="preserve">
+    <value>Декомпилятор C# и IL</value>
+  </data>
+  <data name="Recreated_0584" xml:space="preserve">
+    <value>Современный ICSharpCode.Decompiler 11.3 с выводом C# 14, выражениями switch, сырыми строками и аннотациями nullable.</value>
+  </data>
+  <data name="Recreated_0585" xml:space="preserve">
+    <value>Глубокий поиск по рабочей области</value>
+  </data>
+  <data name="Recreated_0586" xml:space="preserve">
+    <value>Типы, методы, поля, свойства, события и строковые литералы ldstr — по подстроке, целому слову или регулярному выражению.</value>
+  </data>
+  <data name="Recreated_0587" xml:space="preserve">
+    <value>Анализатор графа вызовов</value>
+  </data>
+  <data name="Recreated_0588" xml:space="preserve">
+    <value>Интерактивные списки вызывающих и вызываемых методов, обращений к полям, базовых типов, интерфейсов, производных типов и ссылок на типы.</value>
+  </data>
+  <data name="Recreated_0589" xml:space="preserve">
+    <value>Экспорт в компилируемый проект</value>
+  </data>
+  <data name="Recreated_0590" xml:space="preserve">
+    <value>Преобразуйте любую загруженную сборку в проект C# в стиле SDK с исходниками и ресурсами, готовый для dotnet build.</value>
+  </data>
+  <data name="Recreated_0591" xml:space="preserve">
+    <value>Темы, метаданные и другое</value>
+  </data>
+  <data name="Recreated_0592" xml:space="preserve">
+    <value>Темная, светлая и синяя (классическая) темы, полный обзор метаданных, предварительный просмотр встроенных ресурсов и CLI без графического интерфейса.</value>
+  </data>
+  <data name="Recreated_0593" xml:space="preserve">
+    <value>ДВИЖОК ДЕКОМПИЛЯТОРА</value>
+  </data>
+  <data name="Recreated_0594" xml:space="preserve">
+    <value>СРЕДА ВЫПОЛНЕНИЯ И ИНТЕРФЕЙС</value>
+  </data>
+  <data name="Recreated_0595" xml:space="preserve">
+    <value>СРЕДСТВО ЧТЕНИЯ МЕТАДАННЫХ</value>
+  </data>
+  <data name="Recreated_0596" xml:space="preserve">
+    <value>Вдохновлено dnSpy / dnSpyEx · GPLv3 · Независимая кроссплатформенная переработка</value>
+  </data>
+  <data name="Recreated_0597" xml:space="preserve">
+    <value>Переключить закладку на текущей строке (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0598" xml:space="preserve">
+    <value>Предыдущая закладка (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0599" xml:space="preserve">
+    <value>Следующая закладка (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0600" xml:space="preserve">
+    <value>Удалить выбранную закладку (Del)</value>
+  </data>
+  <data name="Recreated_0601" xml:space="preserve">
+    <value>Очистить все закладки</value>
+  </data>
+  <data name="Recreated_0602" xml:space="preserve">
+    <value>Удалить соответствующие закладки</value>
+  </data>
+  <data name="Recreated_0603" xml:space="preserve">
+    <value>⌫</value>
+  </data>
+  <data name="Recreated_0604" xml:space="preserve">
+    <value>Переключить соответствующие закладки</value>
+  </data>
+  <data name="Recreated_0605" xml:space="preserve">
+    <value>◐</value>
+  </data>
+  <data name="Recreated_0607" xml:space="preserve">
+    <value>☑</value>
+  </data>
+  <data name="Recreated_0609" xml:space="preserve">
+    <value>☐</value>
+  </data>
+  <data name="Recreated_0610" xml:space="preserve">
+    <value>Экспортировать выбранные/соответствующие закладки</value>
+  </data>
+  <data name="Recreated_0611" xml:space="preserve">
+    <value>⇩</value>
+  </data>
+  <data name="Recreated_0612" xml:space="preserve">
+    <value>Импортировать закладки</value>
+  </data>
+  <data name="Recreated_0613" xml:space="preserve">
+    <value>⇧</value>
+  </data>
+  <data name="Recreated_0614" xml:space="preserve">
+    <value>Копировать отформатированные закладки</value>
+  </data>
+  <data name="Recreated_0615" xml:space="preserve">
+    <value>⧉</value>
+  </data>
+  <data name="Recreated_0616" xml:space="preserve">
+    <value>Фильтр: -n имя  -l метки  -o расположение  -m модуль</value>
+  </data>
+  <data name="Recreated_0617" xml:space="preserve">
+    <value>Справка по синтаксису поиска закладок</value>
+  </data>
+  <data name="Recreated_0618" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Recreated_0619" xml:space="preserve">
+    <value>Вкл</value>
+  </data>
+  <data name="Recreated_0620" xml:space="preserve">
+    <value>Включить или отключить эту закладку</value>
+  </data>
+  <data name="Recreated_0621" xml:space="preserve">
+    <value>(без имени)</value>
+  </data>
+  <data name="Recreated_0623" xml:space="preserve">
+    <value>Метки через запятую</value>
+  </data>
+  <data name="Recreated_0624" xml:space="preserve">
+    <value>Закладок пока нет</value>
+  </data>
+  <data name="Recreated_0625" xml:space="preserve">
+    <value>Нажмите Ctrl+F2 в документе или выберите тип/элемент и нажмите Ctrl+F2, чтобы добавить закладку.</value>
+  </data>
+  <data name="Recreated_0626" xml:space="preserve">
+    <value>Сбросить движок скриптов и очистить вывод</value>
+  </data>
+  <data name="Recreated_0627" xml:space="preserve">
+    <value>Очистить экран (Ctrl+L)</value>
+  </data>
+  <data name="Recreated_0628" xml:space="preserve">
+    <value>Очистить экран</value>
+  </data>
+  <data name="Recreated_0629" xml:space="preserve">
+    <value>Предыдущая команда истории (Alt+Up)</value>
+  </data>
+  <data name="Recreated_0630" xml:space="preserve">
+    <value>↑</value>
+  </data>
+  <data name="Recreated_0631" xml:space="preserve">
+    <value>Следующая команда истории (Alt+Down)</value>
+  </data>
+  <data name="Recreated_0632" xml:space="preserve">
+    <value>↓</value>
+  </data>
+  <data name="Recreated_0633" xml:space="preserve">
+    <value>Сохранить текст (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0634" xml:space="preserve">
+    <value>Сохранить код (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0635" xml:space="preserve">
+    <value>Сохранить код</value>
+  </data>
+  <data name="Recreated_0637" xml:space="preserve">
+    <value>Запустить</value>
+  </data>
+  <data name="Recreated_0638" xml:space="preserve">
+    <value>Выполнить ввод (Enter / Ctrl+Enter)</value>
+  </data>
+  <data name="Recreated_0639" xml:space="preserve">
+    <value>Редактор сборки</value>
+  </data>
+  <data name="Recreated_0640" xml:space="preserve">
+    <value>— редактирование IL всего модуля, затем «Собрать и применить» (Ctrl+S). Резервная копия .bak сохраняется рядом со сборкой.</value>
+  </data>
+  <data name="Recreated_0641" xml:space="preserve">
+    <value>Вернуть</value>
+  </data>
+  <data name="Recreated_0642" xml:space="preserve">
+    <value>Отбросить изменения и восстановить дизассемблированный IL</value>
+  </data>
+  <data name="Recreated_0643" xml:space="preserve">
+    <value>Собрать и применить (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0644" xml:space="preserve">
+    <value>Собрать IL с помощью Microsoft ILAsm 11, заменить сборку и перезагрузить ее</value>
+  </data>
+  <data name="Recreated_0645" xml:space="preserve">
+    <value>⇄</value>
+  </data>
+  <data name="Recreated_0646" xml:space="preserve">
+    <value>Переключить замену (Ctrl+H)</value>
+  </data>
+  <data name="Recreated_0647" xml:space="preserve">
+    <value>Найти в документе</value>
+  </data>
+  <data name="Recreated_0648" xml:space="preserve">
+    <value>Учитывать регистр (Alt+C)</value>
+  </data>
+  <data name="Recreated_0649" xml:space="preserve">
+    <value>Слово целиком</value>
+  </data>
+  <data name="Recreated_0650" xml:space="preserve">
+    <value>Искать только целые слова (границы идентификаторов) (Alt+W)</value>
+  </data>
+  <data name="Recreated_0651" xml:space="preserve">
+    <value>Регулярное выражение</value>
+  </data>
+  <data name="Recreated_0652" xml:space="preserve">
+    <value>Интерпретировать запрос как регулярное выражение (Alt+E)</value>
+  </data>
+  <data name="Recreated_0653" xml:space="preserve">
+    <value>Предыдущее совпадение (Shift+F3)</value>
+  </data>
+  <data name="Recreated_0654" xml:space="preserve">
+    <value>Следующее совпадение (F3)</value>
+  </data>
+  <data name="Recreated_0655" xml:space="preserve">
+    <value>Закрыть поиск (Esc)</value>
+  </data>
+  <data name="Recreated_0656" xml:space="preserve">
+    <value>Заменить</value>
+  </data>
+  <data name="Recreated_0657" xml:space="preserve">
+    <value>Заменить на</value>
+  </data>
+  <data name="Recreated_0659" xml:space="preserve">
+    <value>Заменить следующее (Alt+R)</value>
+  </data>
+  <data name="Recreated_0661" xml:space="preserve">
+    <value>Заменить все (Alt+A)</value>
+  </data>
+  <data name="Recreated_0662" xml:space="preserve">
+    <value>Начать отладку</value>
+  </data>
+  <data name="Recreated_0663" xml:space="preserve">
+    <value>Начать отладку текущей программы (F5)</value>
+  </data>
+  <data name="Recreated_0664" xml:space="preserve">
+    <value>Переключить точку останова</value>
+  </data>
+  <data name="Recreated_0665" xml:space="preserve">
+    <value>Переключить точку останова на текущей строке (F9)</value>
+  </data>
+  <data name="Recreated_0666" xml:space="preserve">
+    <value>Добавить точку трассировки…</value>
+  </data>
+  <data name="Recreated_0667" xml:space="preserve">
+    <value>Добавить точку трассировки с сообщением журнала на текущей строке</value>
+  </data>
+  <data name="Recreated_0668" xml:space="preserve">
+    <value>Выключить точку останова</value>
+  </data>
+  <data name="Recreated_0669" xml:space="preserve">
+    <value>Включить или выключить точку останова на текущей строке (Ctrl+F9)</value>
+  </data>
+  <data name="Recreated_0670" xml:space="preserve">
+    <value>Параметры точки останова…</value>
+  </data>
+  <data name="Recreated_0671" xml:space="preserve">
+    <value>Изменить условие, счетчик срабатываний, фильтр и сообщение журнала точки останова на этой строке</value>
+  </data>
+  <data name="Recreated_0672" xml:space="preserve">
+    <value>Добавить точку останова класса</value>
+  </data>
+  <data name="Recreated_0673" xml:space="preserve">
+    <value>Останавливаться в каждом методе текущего типа, сопоставленном с исходным кодом</value>
+  </data>
+  <data name="Recreated_0674" xml:space="preserve">
+    <value>Добавить точку трассировки класса…</value>
+  </data>
+  <data name="Recreated_0675" xml:space="preserve">
+    <value>Добавить точки трассировки в каждый метод текущего типа, сопоставленный с исходным кодом</value>
+  </data>
+  <data name="Recreated_0676" xml:space="preserve">
+    <value>Останавливаться при возникновении исключения</value>
+  </data>
+  <data name="Recreated_0677" xml:space="preserve">
+    <value>Открыть параметры исключений (и включить этот тип исключения, если текущий тип является исключением)</value>
+  </data>
+  <data name="Recreated_0678" xml:space="preserve">
+    <value>Показать следующую инструкцию</value>
+  </data>
+  <data name="Recreated_0679" xml:space="preserve">
+    <value>Перейти к текущей инструкции отладчика</value>
+  </data>
+  <data name="Recreated_0680" xml:space="preserve">
+    <value>Перейти к дизассемблированному коду</value>
+  </data>
+  <data name="Recreated_0681" xml:space="preserve">
+    <value>Открыть представление IL/дизассемблированного кода для текущего документа</value>
+  </data>
+  <data name="Recreated_0682" xml:space="preserve">
+    <value>Добавить закладку</value>
+  </data>
+  <data name="Recreated_0683" xml:space="preserve">
+    <value>Переключить закладку на строке контекста (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0684" xml:space="preserve">
+    <value>Удалить закладку на строке контекста</value>
+  </data>
+  <data name="Recreated_0686" xml:space="preserve">
+    <value>Перейти к предыдущей закладке (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0688" xml:space="preserve">
+    <value>Перейти к следующей закладке (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0689" xml:space="preserve">
+    <value>Удалить все закладки в документе</value>
+  </data>
+  <data name="Recreated_0690" xml:space="preserve">
+    <value>Удалить все закладки в этом документе</value>
+  </data>
+  <data name="Recreated_0691" xml:space="preserve">
+    <value>Показать окно инструментов «Закладки» (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0692" xml:space="preserve">
+    <value>Редактировать метод (C#)…</value>
+  </data>
+  <data name="Recreated_0693" xml:space="preserve">
+    <value>Редактировать класс (C#)…</value>
+  </data>
+  <data name="Recreated_0694" xml:space="preserve">
+    <value>Добавить члены класса (C#)…</value>
+  </data>
+  <data name="Recreated_0695" xml:space="preserve">
+    <value>Добавить класс (C#)…</value>
+  </data>
+  <data name="Recreated_0697" xml:space="preserve">
+    <value>Редактировать инструкции IL… (метод)</value>
+  </data>
+  <data name="Recreated_0698" xml:space="preserve">
+    <value>Редактировать IL (весь модуль)…</value>
+  </data>
+  <data name="Recreated_0699" xml:space="preserve">
+    <value>Перейти к строке…</value>
+  </data>
+  <data name="Recreated_0701" xml:space="preserve">
+    <value>Перейти к строке таблицы MD…</value>
+  </data>
+  <data name="Recreated_0702" xml:space="preserve">
+    <value>Перейти к строке таблицы MD (текущий токен)</value>
+  </data>
+  <data name="Recreated_0704" xml:space="preserve">
+    <value>Перейти к глобальному .cctor</value>
+  </data>
+  <data name="Recreated_0707" xml:space="preserve">
+    <value>Найти…</value>
+  </data>
+  <data name="Recreated_0708" xml:space="preserve">
+    <value>Заменить…</value>
+  </data>
+  <data name="Recreated_0714" xml:space="preserve">
+    <value>Копировать hex-байты</value>
+  </data>
+  <data name="Recreated_0715" xml:space="preserve">
+    <value>Копировать ASCII</value>
+  </data>
+  <data name="Recreated_0716" xml:space="preserve">
+    <value>Копировать байты в стиле C</value>
+  </data>
+  <data name="Recreated_0717" xml:space="preserve">
+    <value>Инкрементальный</value>
+  </data>
+  <data name="Recreated_0718" xml:space="preserve">
+    <value>Введите текст для поиска</value>
+  </data>
+  <data name="Recreated_0719" xml:space="preserve">
+    <value>Масштаб (Ctrl+колесо мыши; Ctrl+0 сбрасывает)</value>
+  </data>
+  <data name="Recreated_0720" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Recreated_0721" xml:space="preserve">
+    <value>Нет документа</value>
+  </data>
+  <data name="Recreated_0722" xml:space="preserve">
+    <value>В этом списке нет файлов.</value>
+  </data>
+  <data name="Recreated_0723" xml:space="preserve">
+    <value>Встроенный список только для чтения</value>
+  </data>
+  <data name="Recreated_0724" xml:space="preserve">
+    <value>Сохраненный список</value>
+  </data>
+  <data name="Recreated_0725" xml:space="preserve">
+    <value>Параметры отображения по умолчанию для Hex-редактора (Файл ▸ Открыть Hex-редактор и действие «Открыть Hex-редактор» в обозревателе).</value>
+  </data>
+  <data name="Recreated_0726" xml:space="preserve">
+    <value>Байтов в строке</value>
+  </data>
+  <data name="Recreated_0727" xml:space="preserve">
+    <value>Выбрать шрифт…</value>
+  </data>
+  <data name="Recreated_0728" xml:space="preserve">
+    <value>Фоновые изображения Hex-редактора не отображаются просмотрщиком hex; страница «Фоновое изображение» относится к просмотрщику текста только для чтения.</value>
+  </data>
+  <data name="Recreated_0729" xml:space="preserve">
+    <value>Память отладчика</value>
+  </data>
+  <data name="Recreated_0730" xml:space="preserve">
+    <value>Параметры отображения по умолчанию для окна «Память отладчика». Чтение памяти в реальном времени использует DAP readMemory, если адаптер это поддерживает; в противном случае резервный механизм ClrMD читает реальную память процесса.</value>
+  </data>
+  <data name="Recreated_0731" xml:space="preserve">
+    <value>Показывает изображение за просмотрщиком текста только для чтения (декомпилированные документы C#/IL/VB).</value>
+  </data>
+  <data name="Recreated_0732" xml:space="preserve">
+    <value>Файл изображения</value>
+  </data>
+  <data name="Recreated_0733" xml:space="preserve">
+    <value>Обзор…</value>
+  </data>
+  <data name="Recreated_0734" xml:space="preserve">
+    <value>Настройки применяются сразу при нажатии «OK»; просмотрщик текста перерисовывается с заданными изображением, непрозрачностью и режимом растяжения.</value>
+  </data>
+  <data name="Recreated_0735" xml:space="preserve">
+    <value>Редактор кода — C# — Общие</value>
+  </data>
+  <data name="Recreated_0736" xml:space="preserve">
+    <value>Динамические параметры редактируемого редактора кода C#/IL (окна редактирования кода и встроенный редактор IL используют эти элементы управления).</value>
+  </data>
+  <data name="Recreated_0737" xml:space="preserve">
+    <value>Редактор кода — C# — Табуляция</value>
+  </data>
+  <data name="Recreated_0738" xml:space="preserve">
+    <value>Редактор кода — C# — Дополнительные</value>
+  </data>
+  <data name="Recreated_0739" xml:space="preserve">
+    <value>Страница «C# — Общие» настраивает виртуальное пространство, разделители строк, полосы прокрутки и масштаб; визуальные символы переноса слов, типы линий структуры блоков, минимальный межстрочный интервал и переключатели поля выделения не предоставляются редактируемым редактором.</value>
+  </data>
+  <data name="Recreated_0740" xml:space="preserve">
+    <value>REPL — Интерактивный C#</value>
+  </data>
+  <data name="Recreated_0741" xml:space="preserve">
+    <value>Приложение</value>
+  </data>
+  <data name="Recreated_0742" xml:space="preserve">
+    <value>Проверить наличие обновлений</value>
+  </data>
+  <data name="Recreated_0743" xml:space="preserve">
+    <value>Очистить все предупреждения</value>
+  </data>
+  <data name="Recreated_0744" xml:space="preserve">
+    <value>Сбросить проигнорированные обновления</value>
+  </data>
+  <data name="Recreated_0745" xml:space="preserve">
+    <value>Установленные системные шрифты</value>
+  </data>
+  <data name="Recreated_0746" xml:space="preserve">
+    <value>Выбранные шрифты применяются к категории, выбранной выше (текстовый редактор или окно вывода). Шрифты Hex-редактора настраиваются на странице Hex-редактора.</value>
+  </data>
+  <data name="Recreated_0747" xml:space="preserve">
+    <value>Отображение</value>
+  </data>
+  <data name="Recreated_0748" xml:space="preserve">
+    <value>Параметры отображения токенов и модулей применяются к меткам закладок и всплывающим подсказкам. Параметры параметров/объявляющих типов/возвращаемых типов/пространств имен/ключевых слов сохраняются и применяются там, где заголовки закладок содержат декомпилированные сигнатуры метаданных.</value>
+  </data>
+  <data name="Recreated_0749" xml:space="preserve">
+    <value>Просмотрщик только для чтения поддерживает разделители строк, типы линий структуры блоков, минимальный межстрочный интервал, поля, символы переноса слов, гиперссылки URL и видимость полос прокрутки; ClearType и независимые переключатели виртуального пространства не предоставляются.</value>
+  </data>
+  <data name="Recreated_0750" xml:space="preserve">
+    <value>Просмотрщик отображает табуляцию с размером, заданным на странице «Табуляция», и не преобразует табуляцию (текст только для чтения редактировать нельзя).</value>
+  </data>
+  <data name="Recreated_0751" xml:space="preserve">
+    <value>(Других групп вкладок нет)</value>
+  </data>
+  <data name="Recreated_0752" xml:space="preserve">
+    <value>(Нет последних файлов)</value>
+  </data>
+  <data name="Recreated_0753" xml:space="preserve">
+    <value>(Нет открытых вкладок)</value>
+  </data>
+  <data name="Recreated_0754" xml:space="preserve">
+    <value>8 байт</value>
+  </data>
+  <data name="Recreated_0755" xml:space="preserve">
+    <value>16 байт</value>
+  </data>
+  <data name="Recreated_0756" xml:space="preserve">
+    <value>32 байта</value>
+  </data>
+  <data name="Recreated_0757" xml:space="preserve">
+    <value>Показывать столбец ASCII</value>
+  </data>
+  <data name="Recreated_0758" xml:space="preserve">
+    <value>Использовать строчные шестнадцатеричные цифры</value>
+  </data>
+  <data name="Recreated_0759" xml:space="preserve">
+    <value>Включить фоновое изображение</value>
+  </data>
+  <data name="Recreated_0760" xml:space="preserve">
+    <value>Применить к просмотрщику текста</value>
+  </data>
+  <data name="Recreated_0761" xml:space="preserve">
+    <value>Выбрать фоновое изображение</value>
+  </data>
+  <data name="Recreated_0762" xml:space="preserve">
+    <value>Непрозрачность (0–1)</value>
+  </data>
+  <data name="Recreated_0763" xml:space="preserve">
+    <value>Равномерно</value>
+  </data>
+  <data name="Recreated_0764" xml:space="preserve">
+    <value>Равномерно с заполнением</value>
+  </data>
+  <data name="Recreated_0765" xml:space="preserve">
+    <value>Заполнение</value>
+  </data>
+  <data name="Recreated_0766" xml:space="preserve">
+    <value>Нет (по центру)</value>
+  </data>
+  <data name="Recreated_0767" xml:space="preserve">
+    <value>Перенос слов</value>
+  </data>
+  <data name="Recreated_0768" xml:space="preserve">
+    <value>Размер табуляции (1–60)</value>
+  </data>
+  <data name="Recreated_0769" xml:space="preserve">
+    <value>Размер отступа (1–16)</value>
+  </data>
+  <data name="Recreated_0770" xml:space="preserve">
+    <value>Преобразовывать табуляцию в пробелы</value>
+  </data>
+  <data name="Recreated_0771" xml:space="preserve">
+    <value>Разрешать прокрутку ниже документа</value>
+  </data>
+  <data name="Recreated_0772" xml:space="preserve">
+    <value>Показывать конец строки</value>
+  </data>
+  <data name="Recreated_0773" xml:space="preserve">
+    <value>Размер табуляции</value>
+  </data>
+  <data name="Recreated_0774" xml:space="preserve">
+    <value>Масштабирование Ctrl+колесом мыши</value>
+  </data>
+  <data name="Recreated_0775" xml:space="preserve">
+    <value>Разрешить более одного экземпляра</value>
+  </data>
+  <data name="Recreated_0776" xml:space="preserve">
+    <value>Если отключено, повторный запуск dnSpy передает свои аргументы уже запущенному экземпляру через сокет единственного экземпляра. Флаг --multiple всегда запускает новый экземпляр.</value>
+  </data>
+  <data name="Recreated_0777" xml:space="preserve">
+    <value>Показывать время запуска в окне вывода</value>
+  </data>
+  <data name="Recreated_0778" xml:space="preserve">
+    <value>Показывать все темы (включая высокую контрастность)</value>
+  </data>
+  <data name="Recreated_0779" xml:space="preserve">
+    <value>ClearAllWarningsButton</value>
+  </data>
+  <data name="Recreated_0780" xml:space="preserve">
+    <value>ResetIgnoredUpdatesButton</value>
+  </data>
+  <data name="Recreated_0781" xml:space="preserve">
+    <value>Показывать комментарии IL, созданные декомпилятором (токены, RVA, XML-документацию, комментарии к опкодам)</value>
+  </data>
+  <data name="Recreated_0782" xml:space="preserve">
+    <value>Показывать имена модулей</value>
+  </data>
+  <data name="Recreated_0783" xml:space="preserve">
+    <value>Показывать типы параметров</value>
+  </data>
+  <data name="Recreated_0784" xml:space="preserve">
+    <value>Показывать имена параметров</value>
+  </data>
+  <data name="Recreated_0785" xml:space="preserve">
+    <value>Показывать объявляющие типы</value>
+  </data>
+  <data name="Recreated_0786" xml:space="preserve">
+    <value>Показывать возвращаемые типы</value>
+  </data>
+  <data name="Recreated_0787" xml:space="preserve">
+    <value>Показывать пространства имен</value>
+  </data>
+  <data name="Recreated_0788" xml:space="preserve">
+    <value>Показывать ключевые слова встроенных типов</value>
+  </data>
+  <data name="Recreated_0789" xml:space="preserve">
+    <value>Синтаксический стиль и параметры отображения дизассемблера x86. Эти параметры общие с панелью дизассемблирования и управляют предварительным просмотром ниже.</value>
+  </data>
+  <data name="Recreated_0790" xml:space="preserve">
+    <value>Стиль синтаксиса</value>
+  </data>
+  <data name="Recreated_0791" xml:space="preserve">
+    <value>GAS (AT&amp;T)</value>
+  </data>
+  <data name="Recreated_0792" xml:space="preserve">
+    <value>Пустая строка между базовыми блоками</value>
+  </data>
+  <data name="Recreated_0793" xml:space="preserve">
+    <value>Список семейств шрифтов</value>
+  </data>
+  <data name="Recreated_0794" xml:space="preserve">
+    <value>Путь к файлу изображения</value>
+  </data>
+  <data name="Recreated_0795" xml:space="preserve">
+    <value>Редактор кода — VB — Полосы прокрутки</value>
+  </data>
+  <data name="Recreated_0796" xml:space="preserve">
+    <value>Редактирование исходного кода Visual Basic недоступно; документы Visual Basic декомпилируются как текст только для чтения и используют страницы просмотрщика текста.</value>
+  </data>
+  <data name="Recreated_0797" xml:space="preserve">
+    <value>Редактор кода — VB — Табуляция</value>
+  </data>
+  <data name="Recreated_0798" xml:space="preserve">
+    <value>Редактор кода — VB — Дополнительные</value>
+  </data>
+  <data name="Recreated_0799" xml:space="preserve">
+    <value>0.##</value>
+  </data>
+  <data name="Recreated_0800" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="Recreated_0801" xml:space="preserve">
+    <value>Старт</value>
+  </data>
+  <data name="Recreated_0802" xml:space="preserve">
+    <value>Сохранить код…</value>
+  </data>
+  <data name="Recreated_0803" xml:space="preserve">
+    <value>Закрыть все вкладки</value>
+  </data>
+  <data name="Recreated_0804" xml:space="preserve">
+    <value>Закрыть все, кроме текущей</value>
+  </data>
+  <data name="Recreated_0805" xml:space="preserve">
+    <value>Новая вкладка</value>
+  </data>
+  <data name="Recreated_0806" xml:space="preserve">
+    <value>Новая горизонтальная группа вкладок</value>
+  </data>
+  <data name="Recreated_0807" xml:space="preserve">
+    <value>Новая вертикальная группа вкладок</value>
+  </data>
+  <data name="Recreated_0808" xml:space="preserve">
+    <value>Переместить в следующую группу вкладок</value>
+  </data>
+  <data name="Recreated_0809" xml:space="preserve">
+    <value>Переместить в предыдущую группу вкладок</value>
+  </data>
+  <data name="Recreated_0810" xml:space="preserve">
+    <value>Открыть из _GAC…</value>
+  </data>
+  <data name="Recreated_0811" xml:space="preserve">
+    <value>Открыть _список…</value>
+  </data>
+  <data name="Recreated_0812" xml:space="preserve">
+    <value>_Последние файлы</value>
+  </data>
+  <data name="Recreated_0813" xml:space="preserve">
+    <value>_Экспорт в проект…</value>
+  </data>
+  <data name="Recreated_0814" xml:space="preserve">
+    <value>_Сохранить код…</value>
+  </data>
+  <data name="Recreated_0815" xml:space="preserve">
+    <value>_Перезагрузить все сборки</value>
+  </data>
+  <data name="Recreated_0816" xml:space="preserve">
+    <value>Сортировать сборки</value>
+  </data>
+  <data name="Recreated_0817" xml:space="preserve">
+    <value>_Настройки…</value>
+  </data>
+  <data name="Recreated_0818" xml:space="preserve">
+    <value>_Последовательный поиск</value>
+  </data>
+  <data name="Recreated_0819" xml:space="preserve">
+    <value>Найти _далее</value>
+  </data>
+  <data name="Recreated_0820" xml:space="preserve">
+    <value>Найти _предыдущее</value>
+  </data>
+  <data name="Recreated_0821" xml:space="preserve">
+    <value>Перейти к _токену метаданных…</value>
+  </data>
+  <data name="Recreated_0822" xml:space="preserve">
+    <value>_Закладки</value>
+  </data>
+  <data name="Recreated_0823" xml:space="preserve">
+    <value>_Следующая закладка</value>
+  </data>
+  <data name="Recreated_0824" xml:space="preserve">
+    <value>Следующая закладка в документе</value>
+  </data>
+  <data name="Recreated_0825" xml:space="preserve">
+    <value>Предыдущая закладка в документе</value>
+  </data>
+  <data name="Recreated_0826" xml:space="preserve">
+    <value>Очистить все закладки в документе</value>
+  </data>
+  <data name="Recreated_0827" xml:space="preserve">
+    <value>Включить все закладки</value>
+  </data>
+  <data name="Recreated_0828" xml:space="preserve">
+    <value>Выключить все закладки</value>
+  </data>
+  <data name="Recreated_0829" xml:space="preserve">
+    <value>Перенос слов</value>
+  </data>
+  <data name="Recreated_0830" xml:space="preserve">
+    <value>Выделить текущую строку</value>
+  </data>
+  <data name="Recreated_0831" xml:space="preserve">
+    <value>_Полный экран</value>
+  </data>
+  <data name="Recreated_0832" xml:space="preserve">
+    <value>Свернуть _узлы дерева</value>
+  </data>
+  <data name="Recreated_0833" xml:space="preserve">
+    <value>_Обозреватель сборок</value>
+  </data>
+  <data name="Recreated_0834" xml:space="preserve">
+    <value>_Параметры…</value>
+  </data>
+  <data name="Recreated_0835" xml:space="preserve">
+    <value>_Окна</value>
+  </data>
+  <data name="Recreated_0836" xml:space="preserve">
+    <value>_Новая вкладка</value>
+  </data>
+  <data name="Recreated_0837" xml:space="preserve">
+    <value>_Новая горизонтальная группа вкладок</value>
+  </data>
+  <data name="Recreated_0838" xml:space="preserve">
+    <value>_Новая вертикальная группа вкладок</value>
+  </data>
+  <data name="Recreated_0839" xml:space="preserve">
+    <value>_Переместить в следующую группу вкладок</value>
+  </data>
+  <data name="Recreated_0840" xml:space="preserve">
+    <value>_Переместить в предыдущую группу вкладок</value>
+  </data>
+  <data name="Recreated_0841" xml:space="preserve">
+    <value>_Закрыть группу вкладок</value>
+  </data>
+  <data name="Recreated_0842" xml:space="preserve">
+    <value>_Объединить все группы вкладок</value>
+  </data>
+  <data name="Recreated_0843" xml:space="preserve">
+    <value>Закрыть _все вкладки</value>
+  </data>
+  <data name="Recreated_0844" xml:space="preserve">
+    <value>_Окна…</value>
+  </data>
+  <data name="Recreated_0845" xml:space="preserve">
+    <value>_Последний релиз</value>
+  </data>
+  <data name="Recreated_0846" xml:space="preserve">
+    <value>ОБОЗРЕВАТЕЛЬ СБОРОК</value>
+  </data>
+  <data name="Recreated_0847" xml:space="preserve">
+    <value>ПАРАМЕТРЫ</value>
+  </data>
+  <data name="Recreated_0848" xml:space="preserve">
+    <value>Окно вывода</value>
+  </data>
+  <data name="Recreated_0849" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Recreated_0850" xml:space="preserve">
+    <value>Активировать</value>
+  </data>
+  <data name="Recreated_0851" xml:space="preserve">
+    <value>Закрыть окно</value>
+  </data>
+  <data name="Recreated_0852" xml:space="preserve">
+    <value>СОХРАНЕННЫЕ СПИСКИ</value>
+  </data>
+  <data name="Recreated_0853" xml:space="preserve">
+    <value>Новый…</value>
+  </data>
+  <data name="Recreated_0854" xml:space="preserve">
+    <value>Показывать дубликаты</value>
+  </data>
+  <data name="Recreated_0855" xml:space="preserve">
+    <value>Включить все закладки</value>
+  </data>
+  <data name="Recreated_0856" xml:space="preserve">
+    <value>Выключить все закладки</value>
+  </data>
+  <data name="Recreated_0857" xml:space="preserve">
+    <value>метки</value>
+  </data>
+  <data name="Recreated_0858" xml:space="preserve">
+    <value>Номера строк</value>
+  </data>
+  <data name="Recreated_0859" xml:space="preserve">
+    <value>Заменить следующее</value>
+  </data>
+  <data name="Recreated_0860" xml:space="preserve">
+    <value>Заменить все</value>
+  </data>
+  <data name="Recreated_0861" xml:space="preserve">
+    <value>Предыдущая закладка</value>
+  </data>
+  <data name="Recreated_0862" xml:space="preserve">
+    <value>Следующая закладка</value>
+  </data>
+  <data name="Recreated_0863" xml:space="preserve">
+    <value>Открыть в новой вкладке</value>
+  </data>
+  <data name="Recreated_0864" xml:space="preserve">
+    <value>Перейти к токену метаданных…</value>
+  </data>
+  <data name="Recreated_0865" xml:space="preserve">
+    <value>Перейти к точке входа</value>
+  </data>
+  <data name="Recreated_0866" xml:space="preserve">
+    <value>Копировать токен метаданных</value>
+  </data>
+  <data name="Recreated_0867" xml:space="preserve">
+    <value>Искать в MSDN</value>
+  </data>
+  <data name="Recreated_0868" xml:space="preserve">
+    <value>Найти далее</value>
+  </data>
+  <data name="Recreated_0869" xml:space="preserve">
+    <value>Найти предыдущее</value>
+  </data>
+  <data name="Recreated_0870" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Recreated_0871" xml:space="preserve">
+    <value>Выбрать все</value>
+  </data>
+  <data name="Recreated_0872" xml:space="preserve">
+    <value>Перейти по смещению…</value>
+  </data>
+  <data name="Recreated_0873" xml:space="preserve">
+    <value>Для редактирования метаданных недоступен содержащий тип.</value>
+  </data>
+  <data name="Recreated_0874" xml:space="preserve">
+    <value>Редактирование типа недоступно.</value>
+  </data>
+  <data name="Recreated_0875" xml:space="preserve">
+    <value>В позиции курсора нет токена метаданных.</value>
+  </data>
+  <data name="Recreated_0876" xml:space="preserve">
+    <value>Перейти к строке таблицы MD ({0})</value>
+  </data>
+  <data name="Recreated_0877" xml:space="preserve">
+    <value>Добавить точку останова</value>
+  </data>
+  <data name="Recreated_0878" xml:space="preserve">
+    <value>Удалить точку останова</value>
+  </data>
+  <data name="Recreated_0879" xml:space="preserve">
+    <value>Включить точку останова</value>
+  </data>
+  <data name="Recreated_0880" xml:space="preserve">
+    <value>В текущей позиции нет типа, доступного для точки останова класса.</value>
+  </data>
+  <data name="Recreated_0881" xml:space="preserve">
+    <value>Выберите метод, свойство, поле или событие в документе или обозревателе сборок, чтобы использовать «Редактировать метод (C#)».</value>
+  </data>
+  <data name="Recreated_0882" xml:space="preserve">
+    <value>Выберите метод с телом CIL в обозревателе сборок, чтобы редактировать его инструкции IL.</value>
+  </data>
+  <data name="Recreated_0883" xml:space="preserve">
+    <value>Выберите метод с телом CIL, чтобы заменить его тело заглушкой.</value>
+  </data>
+  <data name="Recreated_0884" xml:space="preserve">
+    <value>Выберите метод с телом CIL, чтобы скопировать его байты IL.</value>
+  </data>
+  <data name="Recreated_0885" xml:space="preserve">
+    <value>Нет символа, доступного для анализа.</value>
+  </data>
+  <data name="Recreated_0886" xml:space="preserve">
+    <value>IL с C#</value>
+  </data>
+  <data name="Recreated_0887" xml:space="preserve">
+    <value>_Интерактивный Visual Basic</value>
+  </data>
+  <data name="Recreated_0888" xml:space="preserve">
+    <value>Преобразовать NetModule в _сборку</value>
+  </data>
+  <data name="Recreated_0889" xml:space="preserve">
+    <value>Преобразовать сборку в Net_Module</value>
+  </data>
+  <data name="Recreated_0890" xml:space="preserve">
+    <value>_Объединить со сборкой…</value>
+  </data>
+  <data name="Recreated_0891" xml:space="preserve">
+    <value>Добавить _новый NetModule в сборку…</value>
+  </data>
+  <data name="Recreated_0892" xml:space="preserve">
+    <value>Добавить _существующий NetModule в сборку…</value>
+  </data>
+  <data name="Recreated_0893" xml:space="preserve">
+    <value>_Удалить NetModule из сборки</value>
+  </data>
+  <data name="Recreated_0894" xml:space="preserve">
+    <value>Редактировать атрибуты сборки (C#)…</value>
+  </data>
+  <data name="Recreated_0895" xml:space="preserve">
+    <value>Строковые ссылки</value>
+  </data>
+  <data name="Recreated_0896" xml:space="preserve">
+    <value>Масштабирование колесом мыши (Ctrl+колесо мыши)</value>
+  </data>
+  <data name="Recreated_0897" xml:space="preserve">
+    <value>Показывать элемент управления масштабом</value>
+  </data>
+  <data name="Recreated_0898" xml:space="preserve">
+    <value>Показывать разделители строк</value>
+  </data>
+  <data name="Recreated_0899" xml:space="preserve">
+    <value>Использовать виртуальное пространство</value>
+  </data>
+  <data name="Recreated_0900" xml:space="preserve">
+    <value>Горизонтальная полоса прокрутки</value>
+  </data>
+  <data name="Recreated_0901" xml:space="preserve">
+    <value>Авто</value>
+  </data>
+  <data name="Recreated_0902" xml:space="preserve">
+    <value>Видима</value>
+  </data>
+  <data name="Recreated_0903" xml:space="preserve">
+    <value>Скрыта</value>
+  </data>
+  <data name="Recreated_0904" xml:space="preserve">
+    <value>Отключена</value>
+  </data>
+  <data name="Recreated_0905" xml:space="preserve">
+    <value>Вертикальная полоса прокрутки</value>
+  </data>
+  <data name="Recreated_0906" xml:space="preserve">
+    <value>AvaloniaEdit не предоставляет переключатель поля выделения или параметр ClearType; эти параметры не предлагаются для редактора кода.</value>
+  </data>
+  <data name="Recreated_0907" xml:space="preserve">
+    <value>Линии структуры блоков</value>
+  </data>
+  <data name="Recreated_0908" xml:space="preserve">
+    <value>Сплошные</value>
+  </data>
+  <data name="Recreated_0909" xml:space="preserve">
+    <value>Штриховые 1</value>
+  </data>
+  <data name="Recreated_0910" xml:space="preserve">
+    <value>Штриховые 2</value>
+  </data>
+  <data name="Recreated_0911" xml:space="preserve">
+    <value>Штриховые 3</value>
+  </data>
+  <data name="Recreated_0912" xml:space="preserve">
+    <value>Штриховые 4</value>
+  </data>
+  <data name="Recreated_0913" xml:space="preserve">
+    <value>Показывать поле выделения</value>
+  </data>
+  <data name="Recreated_0914" xml:space="preserve">
+    <value>Показывать поле значков</value>
+  </data>
+  <data name="Recreated_0915" xml:space="preserve">
+    <value>Минимальный межстрочный интервал (убрать лишние вертикальные пиксели)</value>
+  </data>
+  <data name="Recreated_0916" xml:space="preserve">
+    <value>Показывать визуальные символы переноса слов</value>
+  </data>
+  <data name="Recreated_0917" xml:space="preserve">
+    <value>Отображать URL как гиперссылки (Ctrl+клик для открытия)</value>
+  </data>
+  <data name="Recreated_0918" xml:space="preserve">
+    <value>ClearType — это параметр отрисовки текста только для WPF, и данный просмотрщик Avalonia его не предлагает; виртуальное пространство доступно в редактируемом редакторе кода и окне вывода.</value>
+  </data>
+  <data name="Recreated_0919" xml:space="preserve">
+    <value>Показывать виртуальное пространство</value>
+  </data>
+  <data name="Recreated_0920" xml:space="preserve">
+    <value>Не поддерживается адаптером netcoredbg (панели отладчика представляют собой обычный текст).</value>
+  </data>
+  <data name="Recreated_0921" xml:space="preserve">
+    <value>Не поддерживается адаптером netcoredbg.</value>
+  </data>
+  <data name="Recreated_0922" xml:space="preserve">
+    <value>Вычисление свойств, вызовы функций и преобразование в строку не поддерживаются адаптером netcoredbg.</value>
+  </data>
+  <data name="Recreated_0923" xml:space="preserve">
+    <value>Клиентский цикл пошагового выполнения: выходит из методов свойств/операторов.</value>
+  </data>
+  <data name="Recreated_0924" xml:space="preserve">
+    <value>Захват вывода консоли DAP: если отключено, stdout/stderr программы не отображается и не дублируется.</value>
+  </data>
+  <data name="Recreated_0925" xml:space="preserve">
+    <value>Клиентский цикл пошагового выполнения.</value>
+  </data>
+  <data name="Recreated_0926" xml:space="preserve">
+    <value>Клиентский фильтр остановок (работает, когда параметр «Останавливаться на всех исключениях» отключен).</value>
+  </data>
+  <data name="Recreated_0927" xml:space="preserve">
+    <value>Не поддерживается адаптером netcoredbg (в переменных DAP нет метаданных об устаревании).</value>
+  </data>
+  <data name="Recreated_0928" xml:space="preserve">
+    <value>netcoredbg DAP не предоставляет возвращаемые значения (будут показаны, если будущий адаптер их предоставит).</value>
+  </data>
+  <data name="Recreated_0929" xml:space="preserve">
+    <value>Категории журнала вывода отладчика</value>
+  </data>
+  <data name="Recreated_0930" xml:space="preserve">
+    <value>Сохраняемые переключатели категорий для панели вывода окна отладчика; включенные категории также дублируются в основное окно вывода, когда установлен флажок «Журналировать вывод сеанса отладки».</value>
+  </data>
+  <data name="Recreated_0931" xml:space="preserve">
+    <value>Стандартный вывод программы</value>
+  </data>
+  <data name="Recreated_0932" xml:space="preserve">
+    <value>Стандартный поток ошибок программы</value>
+  </data>
+  <data name="Recreated_0933" xml:space="preserve">
+    <value>Сообщения отладчика</value>
+  </data>
+  <data name="Recreated_0934" xml:space="preserve">
+    <value>События модулей</value>
+  </data>
+  <data name="Recreated_0935" xml:space="preserve">
+    <value>События потоков</value>
+  </data>
+  <data name="Recreated_0936" xml:space="preserve">
+    <value>События процессов</value>
+  </data>
+  <data name="Recreated_0937" xml:space="preserve">
+    <value>События исключений</value>
+  </data>
+  <data name="Recreated_0938" xml:space="preserve">
+    <value>Отображение окна стека вызовов</value>
+  </data>
+  <data name="Recreated_0939" xml:space="preserve">
+    <value>Имена модулей</value>
+  </data>
+  <data name="Recreated_0940" xml:space="preserve">
+    <value>Типы параметров</value>
+  </data>
+  <data name="Recreated_0941" xml:space="preserve">
+    <value>Имена параметров</value>
+  </data>
+  <data name="Recreated_0942" xml:space="preserve">
+    <value>Значения параметров</value>
+  </data>
+  <data name="Recreated_0943" xml:space="preserve">
+    <value>Объявляющий тип</value>
+  </data>
+  <data name="Recreated_0944" xml:space="preserve">
+    <value>Возвращаемый тип</value>
+  </data>
+  <data name="Recreated_0945" xml:space="preserve">
+    <value>Токены метаданных</value>
+  </data>
+  <data name="Recreated_0946" xml:space="preserve">
+    <value>Встроенные ключевые слова</value>
+  </data>
+  <data name="Recreated_0947" xml:space="preserve">
+    <value>MCP-сервер</value>
+  </data>
+  <data name="Recreated_0948" xml:space="preserve">
+    <value>Встроенный сервер Model Context Protocol на loopback-интерфейсе. Предоставляет инструменты и ресурсы BepInEx через Streamable HTTP (POST/GET /) и устаревший SSE (GET /sse, POST /message?sessionId=).</value>
+  </data>
+  <data name="Recreated_0949" xml:space="preserve">
+    <value>Включить встроенный MCP HTTP-сервер</value>
+  </data>
+  <data name="Recreated_0950" xml:space="preserve">
+    <value>Узел</value>
+  </data>
+  <data name="Recreated_0951" xml:space="preserve">
+    <value>Порт</value>
+  </data>
+  <data name="Recreated_0952" xml:space="preserve">
+    <value>Сервер всегда привязывается к loopback (127.0.0.1 / ::1). Если заданный порт занят, используется следующий свободный порт в диапазоне. Запуск/остановка происходят сразу при нажатии «OK»; /health возвращает JSON со статусом.</value>
+  </data>
+  <data name="Recreated_0953" xml:space="preserve">
+    <value>Журнал в реальном времени</value>
+  </data>
+  <data name="Recreated_0954" xml:space="preserve">
+    <value>Перезагрузить расширения</value>
+  </data>
+  <data name="Recreated_0955" xml:space="preserve">
+    <value>Открыть папку расширений</value>
+  </data>
+  <data name="Recreated_0956" xml:space="preserve">
+    <value>Копировать журнал</value>
+  </data>
+  <data name="Recreated_0957" xml:space="preserve">
+    <value>Расширения с ошибками</value>
+  </data>
+  <data name="Recreated_0958" xml:space="preserve">
+    <value>Язык:</value>
+  </data>
+  <data name="Recreated_0959" xml:space="preserve">
+    <value>Переключить язык REPL (C# / VB)</value>
+  </data>
+  <data name="Recreated_0960" xml:space="preserve">
+    <value>Отменить выполняющийся скрипт</value>
+  </data>
+  <data name="Recreated_0961" xml:space="preserve">
+    <value>Сохранить XAML…</value>
+  </data>
+  <data name="Recreated_0962" xml:space="preserve">
+    <value>Выполнить до курсора</value>
+  </data>
+  <data name="Recreated_0963" xml:space="preserve">
+    <value>Установить временную точку останова на текущей строке, продолжить выполнение и удалить ее при остановке (Ctrl+F10)</value>
+  </data>
+  <data name="Recreated_0964" xml:space="preserve">
+    <value>Показать в Hex-редакторе</value>
+  </data>
+  <data name="Recreated_0965" xml:space="preserve">
+    <value>Объединить со сборкой…</value>
+  </data>
+  <data name="Recreated_0966" xml:space="preserve">
+    <value>Преобразовать NetModule в сборку</value>
+  </data>
+  <data name="Recreated_0967" xml:space="preserve">
+    <value>Преобразовать сборку в NetModule</value>
+  </data>
+  <data name="Recreated_0968" xml:space="preserve">
+    <value>Перейти по адресу…</value>
+  </data>
+  <data name="Recreated_0969" xml:space="preserve">
+    <value>Перейти к токену метаданных…</value>
+  </data>
+  <data name="Recreated_0970" xml:space="preserve">
+    <value>Перейти к строке таблицы метаданных…</value>
+  </data>
+  <data name="Recreated_0971" xml:space="preserve">
+    <value>Отменить</value>
+  </data>
+  <data name="Recreated_0972" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="Recreated_0973" xml:space="preserve">
+    <value>Режим вставки</value>
+  </data>
+  <data name="Recreated_0974" xml:space="preserve">
+    <value>Заполнить выделение…</value>
+  </data>
+  <data name="Recreated_0975" xml:space="preserve">
+    <value>Сортировать таблицу метаданных</value>
+  </data>
+  <data name="Recreated_0976" xml:space="preserve">
+    <value>Hex-байты</value>
+  </data>
+  <data name="Recreated_0977" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Recreated_0978" xml:space="preserve">
+    <value>Байты в стиле C</value>
+  </data>
+  <data name="Recreated_0979" xml:space="preserve">
+    <value>Массив байтов C#</value>
+  </data>
+  <data name="Recreated_0980" xml:space="preserve">
+    <value>Массив байтов VB</value>
+  </data>
+  <data name="Recreated_0981" xml:space="preserve">
+    <value>RVA</value>
+  </data>
+  <data name="Recreated_0982" xml:space="preserve">
+    <value>Смещение в файле</value>
+  </data>
+  <data name="Recreated_0983" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="Recreated_0984" xml:space="preserve">
+    <value>Строка UTF-8</value>
+  </data>
+  <data name="Recreated_0985" xml:space="preserve">
+    <value>Строка Unicode</value>
+  </data>
+  <data name="Recreated_0986" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="Recreated_0987" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Recreated_0988" xml:space="preserve">
+    <value>Unicode</value>
+  </data>
+  <data name="Recreated_0989" xml:space="preserve">
+    <value>Массив C#</value>
+  </data>
+  <data name="Recreated_0990" xml:space="preserve">
+    <value>Массив VB</value>
+  </data>
+  <data name="Recreated_0991" xml:space="preserve">
+    <value>UTF-8 с длиной</value>
+  </data>
+  <data name="Recreated_0992" xml:space="preserve">
+    <value>Unicode с длиной</value>
+  </data>
+  <data name="Recreated_0993" xml:space="preserve">
+    <value>Блоб метаданных</value>
+  </data>
+  <data name="Recreated_0994" xml:space="preserve">
+    <value>Сохранить hex</value>
+  </data>
+  <data name="Recreated_0995" xml:space="preserve">
+    <value>Байты ASCII или hex (например, 48 65 или 0x4865)</value>
+  </data>
+  <data name="Recreated_0996" xml:space="preserve">
+    <value>Очистить поиск</value>
+  </data>
+  <data name="Recreated_0997" xml:space="preserve">
+    <value>Байтов/строку</value>
+  </data>
+  <data name="Recreated_0998" xml:space="preserve">
+    <value>нижний регистр</value>
+  </data>
+  <data name="Recreated_0999" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="Recreated_1000" xml:space="preserve">
+    <value>Видимость горизонтальной и вертикальной полос прокрутки редактора кода C# настраивается на странице «C# — Общие».</value>
+  </data>
+  <data name="Recreated_1001" xml:space="preserve">
+    <value>Видимость горизонтальной и вертикальной полос прокрутки просмотрщика текста только для чтения настраивается на странице «Просмотрщик текста — Дополнительные».</value>
+  </data>
+  <data name="Recreated_1002" xml:space="preserve">
+    <value>REPL — Интерактивный Visual Basic</value>
+  </data>
+  <data name="Recreated_1003" xml:space="preserve">
+    <value>Параметры интерактивного REPL Visual Basic. Переключатель C# / VB на панели инструментов REPL переключает языки.</value>
+  </data>
+  <data name="Recreated_1004" xml:space="preserve">
+    <value>Размер отступа, преобразование табуляции, масштабирование колесом мыши и масштаб применяются к обоим языкам REPL и настраиваются на странице «Интерактивный C#».</value>
+  </data>
+  <data name="Recreated_1005" xml:space="preserve">
+    <value>Проверить наличие более новой версии в ленте релизов dnSpyEx на GitHub.</value>
+  </data>
+  <data name="Recreated_1006" xml:space="preserve">
+    <value>Копировать сведения о версии, среде выполнения, профиле и расширениях в буфер обмена.</value>
+  </data>
 </root>

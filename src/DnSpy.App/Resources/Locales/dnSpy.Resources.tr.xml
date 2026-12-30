@@ -277,7 +277,7 @@
     <value>Ctrl+D</value>
   </data>
   <data name="GoToToken_CouldNotResolve" xml:space="preserve">
-    <value>Üye referans belirteci çözümlenemedi: 0x {0: X8}</value>
+    <value>Üye başvuru belirteci çözümlenemedi: 0x{0:X8}</value>
   </data>
   <data name="GoToToken_InvalidToken" xml:space="preserve">
     <value>Geçersiz metadata simgesi: 0x{0:X8}</value>
@@ -412,7 +412,7 @@
     <value>_Yinelenenleri göster</value>
   </data>
   <data name="OpenGAC_ShowFiles" xml:space="preserve">
-    <value>Gösterilen: {0 n0} arasında: {n0 1} dosyalar</value>
+    <value>{1:n0} dosyadan {0:n0} tanesi gösteriliyor</value>
   </data>
   <data name="OpenGAC_Title" xml:space="preserve">
     <value>GAC'den aç</value>
@@ -2055,7 +2055,7 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>Türler</value>
   </data>
   <data name="NumberBaseFormatString" xml:space="preserve">
-    <value>Baz</value>
+    <value>Taban {0}:</value>
   </data>
   <data name="RawValue" xml:space="preserve">
     <value>Ham:</value>
@@ -2068,5 +2068,2849 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
   </data>
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>Op Kodu</value>
+  </data>
+  <data name="Button_SaveCode" xml:space="preserve">
+    <value>_Kodu Kaydet...</value>
+  </data>
+  <data name="CopyFullNameCommand" xml:space="preserve">
+    <value>Tam Adı Kopyala</value>
+  </data>
+  <data name="Options_Misc_CheckForUpdatesOnStartup" xml:space="preserve">
+    <value>Başlangıçta güncellemeleri denetle</value>
+  </data>
+  <data name="Options_Misc_Button_ResetIgnoredUpdates" xml:space="preserve">
+    <value>Yok sayılan güncellemeleri sıfırla</value>
+  </data>
+  <data name="RestartAsAdministratorCommand" xml:space="preserve">
+    <value>Yönetici olarak yeniden başlat</value>
+  </data>
+  <data name="SavingCode" xml:space="preserve">
+    <value>Kaydediliyor...</value>
+  </data>
+  <data name="DisplaySettings_RestoreAssemblies" xml:space="preserve">
+    <value>Başlangıçta derlemeleri geri yükle</value>
+  </data>
+  <data name="ExportToProject_UseSDKStyleProjectFormat" xml:space="preserve">
+    <value>_SDK tarzı proje biçimini kullan</value>
+  </data>
+  <data name="ExportToProject_WarningLogMsg" xml:space="preserve">
+    <value>Uyarı günlüğü</value>
+  </data>
+  <data name="AboutScreen_CheckForUpdates" xml:space="preserve">
+    <value>Güncellemeleri denetle</value>
+  </data>
+  <data name="AboutScreen_CheckingForUpdates" xml:space="preserve">
+    <value>Güncellemeler denetleniyor...</value>
+  </data>
+  <data name="AboutScreen_FailedToRetrieveUpdateInfo" xml:space="preserve">
+    <value>Güncelleme bilgileri alınamadı!</value>
+  </data>
+  <data name="AboutScreen_NewUpdateAvailable" xml:space="preserve">
+    <value>dnSpy'ın yeni bir sürümü mevcut: {0}. İndirme sayfasını açmak ister misiniz?</value>
+  </data>
+  <data name="AboutScreen_RunningLatestVersion" xml:space="preserve">
+    <value>dnSpy'ın en son sürümünü kullanıyorsunuz!</value>
+  </data>
+  <data name="SearchWindow_SearchCompilerGeneratedMembers" xml:space="preserve">
+    <value>Derleyici tarafından oluşturulan üyeleri ara</value>
+  </data>
+  <data name="InfoBar_NewUpdateAvailable" xml:space="preserve">
+    <value>dnSpy'ın yeni bir sürümü mevcut: {0}</value>
+  </data>
+  <data name="InfoBar_OpenDownloadPage" xml:space="preserve">
+    <value>İndirme sayfasını aç</value>
+  </data>
+  <data name="InfoBar_IgnoreThisUpdate" xml:space="preserve">
+    <value>Bu güncellemeyi yok say</value>
+  </data>
+  <data name="Recreated_0005" xml:space="preserve">
+    <value>Bunun Dışındaki Tüm Sekmeleri Kapat (Pencere)</value>
+  </data>
+  <data name="Recreated_0006" xml:space="preserve">
+    <value>Bunun Dışındaki Tüm Grupları Kapat</value>
+  </data>
+  <data name="Recreated_0012" xml:space="preserve">
+    <value>✕</value>
+  </data>
+  <data name="Recreated_0013" xml:space="preserve">
+    <value>Kapat (Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0014" xml:space="preserve">
+    <value>Tüm belgeleri kapat</value>
+  </data>
+  <data name="Recreated_0015" xml:space="preserve">
+    <value>_Derleme Aç…</value>
+  </data>
+  <data name="Recreated_0018" xml:space="preserve">
+    <value>_Derleme Oluştur…</value>
+  </data>
+  <data name="Recreated_0019" xml:space="preserve">
+    <value>_NetModule Oluştur…</value>
+  </data>
+  <data name="Recreated_0022" xml:space="preserve">
+    <value>_Modülü Geri Derle</value>
+  </data>
+  <data name="Recreated_0023" xml:space="preserve">
+    <value>_Hex Düzenleyicisini Aç</value>
+  </data>
+  <data name="Recreated_0025" xml:space="preserve">
+    <value>_Tümünü Kaydet</value>
+  </data>
+  <data name="Recreated_0026" xml:space="preserve">
+    <value>Derlemeyi _Farklı Kaydet…</value>
+  </data>
+  <data name="Recreated_0027" xml:space="preserve">
+    <value>_Modülü Kaydet…</value>
+  </data>
+  <data name="Recreated_0028" xml:space="preserve">
+    <value>Derlemeyi _Yeniden Yükle</value>
+  </data>
+  <data name="Recreated_0030" xml:space="preserve">
+    <value>Sekmeyi _Kapat</value>
+  </data>
+  <data name="Recreated_0031" xml:space="preserve">
+    <value>_Tüm Belgeleri Kapat</value>
+  </data>
+  <data name="Recreated_0032" xml:space="preserve">
+    <value>Tüm _Derlemeleri Kapat</value>
+  </data>
+  <data name="Recreated_0033" xml:space="preserve">
+    <value>Eski Bellek İçi Modülleri Kapat</value>
+  </data>
+  <data name="Recreated_0034" xml:space="preserve">
+    <value>Tüm Çerçeve Derlemelerini Kapat</value>
+  </data>
+  <data name="Recreated_0035" xml:space="preserve">
+    <value>Tüm Eksik Dosyaları Kapat</value>
+  </data>
+  <data name="Recreated_0038" xml:space="preserve">
+    <value>_Bul…</value>
+  </data>
+  <data name="Recreated_0039" xml:space="preserve">
+    <value>_Değiştir…</value>
+  </data>
+  <data name="Recreated_0043" xml:space="preserve">
+    <value>_Derlemeleri Ara…</value>
+  </data>
+  <data name="Recreated_0044" xml:space="preserve">
+    <value>Modülde _Dize Başvurularını Bul</value>
+  </data>
+  <data name="Recreated_0045" xml:space="preserve">
+    <value>_Git</value>
+  </data>
+  <data name="Recreated_0047" xml:space="preserve">
+    <value>MD Tablo _Satırına Git…</value>
+  </data>
+  <data name="Recreated_0048" xml:space="preserve">
+    <value>_Satıra Git…</value>
+  </data>
+  <data name="Recreated_0051" xml:space="preserve">
+    <value>Sonraki yer imine git (F2; Ctrl+K, Ctrl+N; Ctrl+B, Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0052" xml:space="preserve">
+    <value>Önceki yer imine git (Shift+F2; Ctrl+K, Ctrl+P; Ctrl+B, Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0055" xml:space="preserve">
+    <value>Seçili Yer İmlerini Kaldır</value>
+  </data>
+  <data name="Recreated_0056" xml:space="preserve">
+    <value>Eşleşen Yer İmlerini Kaldır</value>
+  </data>
+  <data name="Recreated_0058" xml:space="preserve">
+    <value>Tüm Yer İmlerini Temizle</value>
+  </data>
+  <data name="Recreated_0059" xml:space="preserve">
+    <value>Yer İmini Etkinleştir/Devre Dışı Bırak</value>
+  </data>
+  <data name="Recreated_0062" xml:space="preserve">
+    <value>Eşleşen Yer İmlerini Değiştir</value>
+  </data>
+  <data name="Recreated_0063" xml:space="preserve">
+    <value>Yer İmlerini Dışa Aktar…</value>
+  </data>
+  <data name="Recreated_0064" xml:space="preserve">
+    <value>Yer İmlerini İçe Aktar…</value>
+  </data>
+  <data name="Recreated_0065" xml:space="preserve">
+    <value>Biçimlendirilmiş Yer İmlerini Kopyala</value>
+  </data>
+  <data name="Recreated_0066" xml:space="preserve">
+    <value>Yer İmleri Penceresini Göster</value>
+  </data>
+  <data name="Recreated_0067" xml:space="preserve">
+    <value>Yer İmlerini Göster (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0068" xml:space="preserve">
+    <value>_Yeniden Adlandır…</value>
+  </data>
+  <data name="Recreated_0069" xml:space="preserve">
+    <value>Türleri Boş İsim Alanına Taşı</value>
+  </data>
+  <data name="Recreated_0070" xml:space="preserve">
+    <value>İsim Alanını Yeniden Adlandır…</value>
+  </data>
+  <data name="Recreated_0071" xml:space="preserve">
+    <value>_Metodu Düzenle (C#)…</value>
+  </data>
+  <data name="Recreated_0072" xml:space="preserve">
+    <value>_Sınıfı Düzenle (C#)…</value>
+  </data>
+  <data name="Recreated_0073" xml:space="preserve">
+    <value>Sınıf _Üyelerini Ekle (C#)…</value>
+  </data>
+  <data name="Recreated_0074" xml:space="preserve">
+    <value>_Sınıf Ekle (C#)…</value>
+  </data>
+  <data name="Recreated_0075" xml:space="preserve">
+    <value>_Bağımlılıkları Yükle</value>
+  </data>
+  <data name="Recreated_0076" xml:space="preserve">
+    <value>Bağımlılıkları _Özyinelemeli Yükle</value>
+  </data>
+  <data name="Recreated_0077" xml:space="preserve">
+    <value>Metaveri Düzenlemesini Geri Al</value>
+  </data>
+  <data name="Recreated_0078" xml:space="preserve">
+    <value>Metaveri Düzenlemesini Yinele</value>
+  </data>
+  <data name="Recreated_0079" xml:space="preserve">
+    <value>Tür Oluştur…</value>
+  </data>
+  <data name="Recreated_0080" xml:space="preserve">
+    <value>İç İçe Tür Oluştur…</value>
+  </data>
+  <data name="Recreated_0081" xml:space="preserve">
+    <value>Türü Düzenle…</value>
+  </data>
+  <data name="Recreated_0082" xml:space="preserve">
+    <value>Türü Sil</value>
+  </data>
+  <data name="Recreated_0083" xml:space="preserve">
+    <value>Türü Çoğalt…</value>
+  </data>
+  <data name="Recreated_0084" xml:space="preserve">
+    <value>Metot Oluştur…</value>
+  </data>
+  <data name="Recreated_0085" xml:space="preserve">
+    <value>Metodu Düzenle… (Metaveri)</value>
+  </data>
+  <data name="Recreated_0086" xml:space="preserve">
+    <value>Metodu Sil</value>
+  </data>
+  <data name="Recreated_0087" xml:space="preserve">
+    <value>Metodu Çoğalt…</value>
+  </data>
+  <data name="Recreated_0088" xml:space="preserve">
+    <value>Alan Oluştur…</value>
+  </data>
+  <data name="Recreated_0089" xml:space="preserve">
+    <value>Alanı Düzenle… (Metaveri)</value>
+  </data>
+  <data name="Recreated_0090" xml:space="preserve">
+    <value>Alanı Sil</value>
+  </data>
+  <data name="Recreated_0091" xml:space="preserve">
+    <value>Alanı Çoğalt…</value>
+  </data>
+  <data name="Recreated_0092" xml:space="preserve">
+    <value>Özellik Oluştur…</value>
+  </data>
+  <data name="Recreated_0093" xml:space="preserve">
+    <value>Özelliği Düzenle… (Metaveri)</value>
+  </data>
+  <data name="Recreated_0094" xml:space="preserve">
+    <value>Özelliği Sil</value>
+  </data>
+  <data name="Recreated_0095" xml:space="preserve">
+    <value>Özelliği Çoğalt…</value>
+  </data>
+  <data name="Recreated_0096" xml:space="preserve">
+    <value>Olay Oluştur…</value>
+  </data>
+  <data name="Recreated_0097" xml:space="preserve">
+    <value>Olayı Düzenle… (Metaveri)</value>
+  </data>
+  <data name="Recreated_0098" xml:space="preserve">
+    <value>Olayı Sil</value>
+  </data>
+  <data name="Recreated_0099" xml:space="preserve">
+    <value>Olayı Çoğalt…</value>
+  </data>
+  <data name="Recreated_0100" xml:space="preserve">
+    <value>Kaynak Oluştur…</value>
+  </data>
+  <data name="Recreated_0101" xml:space="preserve">
+    <value>Dosya Kaynağı Oluştur…</value>
+  </data>
+  <data name="Recreated_0102" xml:space="preserve">
+    <value>Derlemeye Bağlı Kaynak Oluştur…</value>
+  </data>
+  <data name="Recreated_0103" xml:space="preserve">
+    <value>Dosyaya Bağlı Kaynak Oluştur…</value>
+  </data>
+  <data name="Recreated_0104" xml:space="preserve">
+    <value>Kaynağı Düzenle…</value>
+  </data>
+  <data name="Recreated_0105" xml:space="preserve">
+    <value>Kaynağı Sil</value>
+  </data>
+  <data name="Recreated_0106" xml:space="preserve">
+    <value>Derlemeyi Düzenle…</value>
+  </data>
+  <data name="Recreated_0107" xml:space="preserve">
+    <value>Modülü Düzenle…</value>
+  </data>
+  <data name="Recreated_0108" xml:space="preserve">
+    <value>İsim Alanını Sil</value>
+  </data>
+  <data name="Recreated_0109" xml:space="preserve">
+    <value>IL Yönergelerini Düzenle…</value>
+  </data>
+  <data name="Recreated_0110" xml:space="preserve">
+    <value>Metot Gövdesini Stub ile Değiştir</value>
+  </data>
+  <data name="Recreated_0111" xml:space="preserve">
+    <value>Varsayılan Değeri Döndür</value>
+  </data>
+  <data name="Recreated_0112" xml:space="preserve">
+    <value>True Döndür</value>
+  </data>
+  <data name="Recreated_0113" xml:space="preserve">
+    <value>False Döndür</value>
+  </data>
+  <data name="Recreated_0114" xml:space="preserve">
+    <value>Null Döndür</value>
+  </data>
+  <data name="Recreated_0115" xml:space="preserve">
+    <value>Null Fırlat</value>
+  </data>
+  <data name="Recreated_0116" xml:space="preserve">
+    <value>IL Baytlarını Kopyala</value>
+  </data>
+  <data name="Recreated_0118" xml:space="preserve">
+    <value>Sözcük Kaydırmayı Değiştir (Ctrl+E, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0120" xml:space="preserve">
+    <value>Parantez Eşleştirme</value>
+  </data>
+  <data name="Recreated_0123" xml:space="preserve">
+    <value>Yakınlaştır</value>
+  </data>
+  <data name="Recreated_0124" xml:space="preserve">
+    <value>Uzaklaştır</value>
+  </data>
+  <data name="Recreated_0125" xml:space="preserve">
+    <value>Yakınlaştırmayı Sıfırla</value>
+  </data>
+  <data name="Recreated_0126" xml:space="preserve">
+    <value>C#</value>
+  </data>
+  <data name="Recreated_0127" xml:space="preserve">
+    <value>IL</value>
+  </data>
+  <data name="Recreated_0128" xml:space="preserve">
+    <value>VB</value>
+  </data>
+  <data name="Recreated_0129" xml:space="preserve">
+    <value>_Arayüz Dili</value>
+  </data>
+  <data name="Recreated_0131" xml:space="preserve">
+    <value>Derleme Gezgini araç penceresini göster veya gizle</value>
+  </data>
+  <data name="Recreated_0132" xml:space="preserve">
+    <value>Çıktı araç penceresini göster veya gizle</value>
+  </data>
+  <data name="Recreated_0133" xml:space="preserve">
+    <value>_C# Etkileşimi</value>
+  </data>
+  <data name="Recreated_0134" xml:space="preserve">
+    <value>C# Etkileşim araç penceresini göster veya gizle</value>
+  </data>
+  <data name="Recreated_0135" xml:space="preserve">
+    <value>Yer İmleri araç penceresi ve gezinme</value>
+  </data>
+  <data name="Recreated_0136" xml:space="preserve">
+    <value>Yer İmleri _Penceresi</value>
+  </data>
+  <data name="Recreated_0137" xml:space="preserve">
+    <value>Yer İmleri araç penceresini göster veya gizle (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0138" xml:space="preserve">
+    <value>_Sonraki Yer İmine Git</value>
+  </data>
+  <data name="Recreated_0139" xml:space="preserve">
+    <value>_Önceki Yer İmine Git</value>
+  </data>
+  <data name="Recreated_0140" xml:space="preserve">
+    <value>Arama _Sonuçları</value>
+  </data>
+  <data name="Recreated_0141" xml:space="preserve">
+    <value>_Çözümleyici</value>
+  </data>
+  <data name="Recreated_0142" xml:space="preserve">
+    <value>_Hata Ayıklama ve Tanılama</value>
+  </data>
+  <data name="Recreated_0143" xml:space="preserve">
+    <value>_Dize Başvuruları</value>
+  </data>
+  <data name="Recreated_0144" xml:space="preserve">
+    <value>_Tüm Araç Pencerelerini Gizle</value>
+  </data>
+  <data name="Recreated_0145" xml:space="preserve">
+    <value>Derleme Gezginini Taşı</value>
+  </data>
+  <data name="Recreated_0146" xml:space="preserve">
+    <value>Yer İmleri Penceresini Taşı</value>
+  </data>
+  <data name="Recreated_0147" xml:space="preserve">
+    <value>_IL Görüntüle</value>
+  </data>
+  <data name="Recreated_0148" xml:space="preserve">
+    <value>_C# Görüntüle</value>
+  </data>
+  <data name="Recreated_0149" xml:space="preserve">
+    <value>_VB Görüntüle</value>
+  </data>
+  <data name="Recreated_0150" xml:space="preserve">
+    <value>_Metaveri</value>
+  </data>
+  <data name="Recreated_0151" xml:space="preserve">
+    <value>İşlem Ge_zgini</value>
+  </data>
+  <data name="Recreated_0153" xml:space="preserve">
+    <value>_AsmEditor</value>
+  </data>
+  <data name="Recreated_0154" xml:space="preserve">
+    <value>_Sembolü Yeniden Adlandır…</value>
+  </data>
+  <data name="Recreated_0155" xml:space="preserve">
+    <value>_Tüm Modül IL'sini Düzenle…</value>
+  </data>
+  <data name="Recreated_0156" xml:space="preserve">
+    <value>IL Değişikliklerini _Birleştir ve Uygula</value>
+  </data>
+  <data name="Recreated_0157" xml:space="preserve">
+    <value>_Çözümle</value>
+  </data>
+  <data name="Recreated_0158" xml:space="preserve">
+    <value>_Seçileni Çözümle</value>
+  </data>
+  <data name="Recreated_0159" xml:space="preserve">
+    <value>Derlemenin _Metaverisini Aç</value>
+  </data>
+  <data name="Recreated_0160" xml:space="preserve">
+    <value>Tüm _Modülü Geri Derle</value>
+  </data>
+  <data name="Recreated_0161" xml:space="preserve">
+    <value>_Hata Ayıkla</value>
+  </data>
+  <data name="Recreated_0163" xml:space="preserve">
+    <value>_Kesme Noktaları</value>
+  </data>
+  <data name="Recreated_0164" xml:space="preserve">
+    <value>_Özel Durum Ayarları</value>
+  </data>
+  <data name="Recreated_0165" xml:space="preserve">
+    <value>_Modüller</value>
+  </data>
+  <data name="Recreated_0166" xml:space="preserve">
+    <value>_Hata Ayıklamayı Başlat…</value>
+  </data>
+  <data name="Recreated_0167" xml:space="preserve">
+    <value>_Hata Ayıklamadan Başlat</value>
+  </data>
+  <data name="Recreated_0168" xml:space="preserve">
+    <value>_İşleme Ekle…</value>
+  </data>
+  <data name="Recreated_0169" xml:space="preserve">
+    <value>_Kesme Noktasını Değiştir</value>
+  </data>
+  <data name="Recreated_0170" xml:space="preserve">
+    <value>Kesme Noktasını Etkinleştir/Devre Dışı Bırak</value>
+  </data>
+  <data name="Recreated_0171" xml:space="preserve">
+    <value>_Tüm Kesme Noktalarını Sil</value>
+  </data>
+  <data name="Recreated_0172" xml:space="preserve">
+    <value>Tüm Kesme Noktalarını _Etkinleştir</value>
+  </data>
+  <data name="Recreated_0173" xml:space="preserve">
+    <value>Tüm Kesme Noktalarını _Devre Dışı Bırak</value>
+  </data>
+  <data name="Recreated_0174" xml:space="preserve">
+    <value>_Devam</value>
+  </data>
+  <data name="Recreated_0175" xml:space="preserve">
+    <value>_Tümünü Kes</value>
+  </data>
+  <data name="Recreated_0176" xml:space="preserve">
+    <value>_Durdur</value>
+  </data>
+  <data name="Recreated_0177" xml:space="preserve">
+    <value>_Yeniden Başlat</value>
+  </data>
+  <data name="Recreated_0178" xml:space="preserve">
+    <value>İçine _Adımla</value>
+  </data>
+  <data name="Recreated_0179" xml:space="preserve">
+    <value>_Üzerinden Adımla</value>
+  </data>
+  <data name="Recreated_0180" xml:space="preserve">
+    <value>_Dışına Adımla</value>
+  </data>
+  <data name="Recreated_0181" xml:space="preserve">
+    <value>_Sonraki Deyimi Göster</value>
+  </data>
+  <data name="Recreated_0182" xml:space="preserve">
+    <value>_Disassembly'e Git</value>
+  </data>
+  <data name="Recreated_0183" xml:space="preserve">
+    <value>_Hata Ayıklayıcıyı Aç…</value>
+  </data>
+  <data name="Recreated_0184" xml:space="preserve">
+    <value>_Program Başlat…</value>
+  </data>
+  <data name="Recreated_0185" xml:space="preserve">
+    <value>_İşlem Gezgini</value>
+  </data>
+  <data name="Recreated_0186" xml:space="preserve">
+    <value>_Tanılama Anlık Görüntüsü Al…</value>
+  </data>
+  <data name="Recreated_0187" xml:space="preserve">
+    <value>İşlemleri ve Oturumları _Yenile</value>
+  </data>
+  <data name="Recreated_0188" xml:space="preserve">
+    <value>Seçili Oturumu Durdur</value>
+  </data>
+  <data name="Recreated_0192" xml:space="preserve">
+    <value>Pencerede _Yatay Sekme Gruplarını Kullan</value>
+  </data>
+  <data name="Recreated_0193" xml:space="preserve">
+    <value>Pencerede _Dikey Sekme Gruplarını Kullan</value>
+  </data>
+  <data name="Recreated_0196" xml:space="preserve">
+    <value>_Tüm Sekmeleri Sonraki Sekme Grubuna Taşı</value>
+  </data>
+  <data name="Recreated_0197" xml:space="preserve">
+    <value>Tüm Sekmeleri Önceki Sekme Grubuna Taşı</value>
+  </data>
+  <data name="Recreated_0198" xml:space="preserve">
+    <value>Grubu _Sonrasına Taşı</value>
+  </data>
+  <data name="Recreated_0199" xml:space="preserve">
+    <value>Grubu _Öncesine Taşı</value>
+  </data>
+  <data name="Recreated_0203" xml:space="preserve">
+    <value>Bunun Dışındaki Tüm Sekmeleri Kapat</value>
+  </data>
+  <data name="Recreated_0204" xml:space="preserve">
+    <value>Açık _Sekmeler</value>
+  </data>
+  <data name="Recreated_0207" xml:space="preserve">
+    <value>_Uzantılar…</value>
+  </data>
+  <data name="Recreated_0208" xml:space="preserve">
+    <value>dnSpy Next _Hakkında</value>
+  </data>
+  <data name="Recreated_0209" xml:space="preserve">
+    <value>Derleme Aç (Ctrl+O)</value>
+  </data>
+  <data name="Recreated_0210" xml:space="preserve">
+    <value>Tümünü Kaydet (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0211" xml:space="preserve">
+    <value>Derlemeyi Farklı Kaydet…</value>
+  </data>
+  <data name="Recreated_0212" xml:space="preserve">
+    <value>Metaveri düzenlemesini geri al (Ctrl+Z)</value>
+  </data>
+  <data name="Recreated_0213" xml:space="preserve">
+    <value>Metaveri düzenlemesini yinele (Ctrl+Y)</value>
+  </data>
+  <data name="Recreated_0214" xml:space="preserve">
+    <value>Derlemeyi yeniden yükle (Ctrl+R)</value>
+  </data>
+  <data name="Recreated_0215" xml:space="preserve">
+    <value>Projeye Aktar (Ctrl+E)</value>
+  </data>
+  <data name="Recreated_0216" xml:space="preserve">
+    <value>Geri Git (Backspace)</value>
+  </data>
+  <data name="Recreated_0217" xml:space="preserve">
+    <value>İleri Git (Alt+Sağ Ok)</value>
+  </data>
+  <data name="Recreated_0218" xml:space="preserve">
+    <value>Geri derleyici çıktı dili</value>
+  </data>
+  <data name="Recreated_0219" xml:space="preserve">
+    <value>Seçili türü veya üyeyi çözümle (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Recreated_0220" xml:space="preserve">
+    <value>Çözümle</value>
+  </data>
+  <data name="Recreated_0221" xml:space="preserve">
+    <value>Derleme metaverisini görüntüle</value>
+  </data>
+  <data name="Recreated_0222" xml:space="preserve">
+    <value>Metaveri</value>
+  </data>
+  <data name="Recreated_0223" xml:space="preserve">
+    <value>Seçili sınıfı C#'da düzenle (Ctrl+Shift+E)</value>
+  </data>
+  <data name="Recreated_0224" xml:space="preserve">
+    <value>C# Düzenle</value>
+  </data>
+  <data name="Recreated_0225" xml:space="preserve">
+    <value>Tüm modül IL'sini Derleme Düzenleyicisinde düzenle (F6)</value>
+  </data>
+  <data name="Recreated_0226" xml:space="preserve">
+    <value>IL Düzenle</value>
+  </data>
+  <data name="Recreated_0227" xml:space="preserve">
+    <value>Programda hata ayıkla (F5)</value>
+  </data>
+  <data name="Recreated_0228" xml:space="preserve">
+    <value>Devam (F5)</value>
+  </data>
+  <data name="Recreated_0229" xml:space="preserve">
+    <value>Tümünü Kes (Ctrl+Alt+Break)</value>
+  </data>
+  <data name="Recreated_0230" xml:space="preserve">
+    <value>Ⅱ</value>
+  </data>
+  <data name="Recreated_0231" xml:space="preserve">
+    <value>Hata Ayıklamayı Durdur (Shift+F5)</value>
+  </data>
+  <data name="Recreated_0232" xml:space="preserve">
+    <value>■</value>
+  </data>
+  <data name="Recreated_0233" xml:space="preserve">
+    <value>Yeniden Başlat (Ctrl+Shift+F5)</value>
+  </data>
+  <data name="Recreated_0234" xml:space="preserve">
+    <value>↻</value>
+  </data>
+  <data name="Recreated_0235" xml:space="preserve">
+    <value>Üzerinden Adımla (F10)</value>
+  </data>
+  <data name="Recreated_0236" xml:space="preserve">
+    <value>⤵</value>
+  </data>
+  <data name="Recreated_0237" xml:space="preserve">
+    <value>İçine Adımla (F11)</value>
+  </data>
+  <data name="Recreated_0238" xml:space="preserve">
+    <value>⤓</value>
+  </data>
+  <data name="Recreated_0239" xml:space="preserve">
+    <value>Dışına Adımla (Shift+F11)</value>
+  </data>
+  <data name="Recreated_0240" xml:space="preserve">
+    <value>⤴</value>
+  </data>
+  <data name="Recreated_0241" xml:space="preserve">
+    <value>⤢</value>
+  </data>
+  <data name="Recreated_0242" xml:space="preserve">
+    <value>Derlemeleri Ara (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0243" xml:space="preserve">
+    <value>Yüklü derlemeleri ara (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0244" xml:space="preserve">
+    <value>Aramayı çalıştır</value>
+  </data>
+  <data name="Recreated_0245" xml:space="preserve">
+    <value>↵</value>
+  </data>
+  <data name="Recreated_0247" xml:space="preserve">
+    <value>Derleme Aç…</value>
+  </data>
+  <data name="Recreated_0248" xml:space="preserve">
+    <value>Tümünü Daralt</value>
+  </data>
+  <data name="Recreated_0249" xml:space="preserve">
+    <value>Açmak için tıklayın  ·  Yeni sekme için Ctrl+tıklayın  ·  İşlemler için sağ tıklayın</value>
+  </data>
+  <data name="Recreated_0250" xml:space="preserve">
+    <value>Arama Sonuçları</value>
+  </data>
+  <data name="Recreated_0251" xml:space="preserve">
+    <value>Çözümleyici</value>
+  </data>
+  <data name="Recreated_0252" xml:space="preserve">
+    <value>C# Etkileşimi</value>
+  </data>
+  <data name="Recreated_0253" xml:space="preserve">
+    <value>Hata Ayıklama ve Tanılama</value>
+  </data>
+  <data name="Recreated_0254" xml:space="preserve">
+    <value>Araç penceresini kapat</value>
+  </data>
+  <data name="Recreated_0255" xml:space="preserve">
+    <value>Program Başlat…</value>
+  </data>
+  <data name="Recreated_0256" xml:space="preserve">
+    <value>Anlık Görüntü Al</value>
+  </data>
+  <data name="Recreated_0257" xml:space="preserve">
+    <value>İŞLEMLER</value>
+  </data>
+  <data name="Recreated_0258" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="Recreated_0259" xml:space="preserve">
+    <value>OTURUMLAR</value>
+  </data>
+  <data name="Recreated_0260" xml:space="preserve">
+    <value>Seçileni Durdur</value>
+  </data>
+  <data name="Recreated_0261" xml:space="preserve">
+    <value>Seçili oturumu durdur</value>
+  </data>
+  <data name="Recreated_0263" xml:space="preserve">
+    <value>Seçenekleri ara (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0264" xml:space="preserve">
+    <value>Aramanızla eşleşen seçenek yok.</value>
+  </data>
+  <data name="Recreated_0265" xml:space="preserve">
+    <value>Başka bir sözcük deneyin veya arama kutusunu temizleyin.</value>
+  </data>
+  <data name="Recreated_0266" xml:space="preserve">
+    <value>Tema, başlangıç, son dosyalar ve başvuru geri derleme. Tema değişiklikleri hemen önizlenir ve iptal ederseniz geri alınır.</value>
+  </data>
+  <data name="Recreated_0267" xml:space="preserve">
+    <value>Önizleme</value>
+  </data>
+  <data name="Recreated_0268" xml:space="preserve">
+    <value>// dnSpy Next — native assembly workbench</value>
+  </data>
+  <data name="Recreated_0269" xml:space="preserve">
+    <value>public sealed class TaskBoard</value>
+  </data>
+  <data name="Recreated_0270" xml:space="preserve">
+    <value>    var report = await BuildReportAsync(now, ct);</value>
+  </data>
+  <data name="Recreated_0271" xml:space="preserve">
+    <value>}</value>
+  </data>
+  <data name="Recreated_0272" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="Recreated_0273" xml:space="preserve">
+    <value>Geri yüklenen derlemeler yüklendikten sonra önceki oturumda açık olan belgeleri geri yükler.</value>
+  </data>
+  <data name="Recreated_0274" xml:space="preserve">
+    <value>Üye başvurularını izlerken (örneğin Simgeye Git), üye yerine bildiren sınıfı açar.</value>
+  </data>
+  <data name="Recreated_0275" xml:space="preserve">
+    <value>Davranış</value>
+  </data>
+  <data name="Recreated_0276" xml:space="preserve">
+    <value>Anımsanacak son dosyalar</value>
+  </data>
+  <data name="Recreated_0277" xml:space="preserve">
+    <value>Varsayılan geri derleyici dili</value>
+  </data>
+  <data name="Recreated_0278" xml:space="preserve">
+    <value>Diğer dilde zaten açık olmayan bir tür veya üye açılırken kullanılır.</value>
+  </data>
+  <data name="Recreated_0279" xml:space="preserve">
+    <value>Yazı Tipleri</value>
+  </data>
+  <data name="Recreated_0280" xml:space="preserve">
+    <value>Geri derlenmiş metin görüntüleyicisi, düzenlenebilir C#/IL kod düzenleyicisi ve Çıktı penceresi tarafından kullanılan yazı tipi ailesi ve boyutu.</value>
+  </data>
+  <data name="Recreated_0281" xml:space="preserve">
+    <value>Kategori</value>
+  </data>
+  <data name="Recreated_0282" xml:space="preserve">
+    <value>Metin düzenleyici (Metin Görüntüleyici ve Kod Düzenleyici)</value>
+  </data>
+  <data name="Recreated_0283" xml:space="preserve">
+    <value>Yazı tipi ailesi listesi, ör. DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0284" xml:space="preserve">
+    <value>Yazı tipi boyutu ön ayarı</value>
+  </data>
+  <data name="Recreated_0285" xml:space="preserve">
+    <value>Özel</value>
+  </data>
+  <data name="Recreated_0286" xml:space="preserve">
+    <value>Ön ayarlar 6–24 aralığını kapsar. Düzenlenebilir boyut 1–200 kabul eder (varsayılan 13,5). Yazı tipi ailesi virgülle ayrılmış yedek liste kabul eder; yukarıdan bir ön ayar seçin veya kurulu herhangi bir yazı tipi ailesini yazın.</value>
+  </data>
+  <data name="Recreated_0288" xml:space="preserve">
+    <value>Çıktı yazı tipi ailesi listesi</value>
+  </data>
+  <data name="Recreated_0289" xml:space="preserve">
+    <value>Çıktı yazı tipi boyutu ön ayarı</value>
+  </data>
+  <data name="Recreated_0290" xml:space="preserve">
+    <value>C# Etkileşimi (REPL) yazı tipi REPL sayfasında yapılandırılır.</value>
+  </data>
+  <data name="Recreated_0291" xml:space="preserve">
+    <value>ICSharpCode.Decompiler C# çıktı seçenekleri. Değişiklikler bir belge (yeniden) açıldığında uygulanır.</value>
+  </data>
+  <data name="Recreated_0292" xml:space="preserve">
+    <value>XML belge açıklamalarını göster</value>
+  </data>
+  <data name="Recreated_0293" xml:space="preserve">
+    <value>Simge, RVA ve dosya uzaklıklarını göster</value>
+  </data>
+  <data name="Recreated_0294" xml:space="preserve">
+    <value>Türler ve üyeler öncesinde // Token/RID/RVA/File Offset açıklamalarını yay</value>
+  </data>
+  <data name="Recreated_0295" xml:space="preserve">
+    <value>Hata ayıklama sembollerini kullan (kullanılabilirse PDB sıra noktaları)</value>
+  </data>
+  <data name="Recreated_0296" xml:space="preserve">
+    <value>Üye gövdelerini geri derle</value>
+  </data>
+  <data name="Recreated_0297" xml:space="preserve">
+    <value>Null olabilen başvuru türleri (ek açıklamalar)</value>
+  </data>
+  <data name="Recreated_0298" xml:space="preserve">
+    <value>Dosya kapsamlı isim alanları</value>
+  </data>
+  <data name="Recreated_0299" xml:space="preserve">
+    <value>Yapı çözümleme sözdizimi</value>
+  </data>
+  <data name="Recreated_0300" xml:space="preserve">
+    <value>Desteklendiğinde demet yapı çözümleme sözdizimini kullan</value>
+  </data>
+  <data name="Recreated_0301" xml:space="preserve">
+    <value>Deyimler</value>
+  </data>
+  <data name="Recreated_0302" xml:space="preserve">
+    <value>Using bildirimleri (using var x = …;)</value>
+  </data>
+  <data name="Recreated_0303" xml:space="preserve">
+    <value>Using deyimleri (using (…) { })</value>
+  </data>
+  <data name="Recreated_0304" xml:space="preserve">
+    <value>For-each deyimleri</value>
+  </data>
+  <data name="Recreated_0305" xml:space="preserve">
+    <value>Lock deyimleri</value>
+  </data>
+  <data name="Recreated_0306" xml:space="preserve">
+    <value>Dizeler üzerinde switch deyimleri</value>
+  </data>
+  <data name="Recreated_0307" xml:space="preserve">
+    <value>Sorgu ifadeleri (LINQ sözdizimi)</value>
+  </data>
+  <data name="Recreated_0308" xml:space="preserve">
+    <value>Otomatik özellikler</value>
+  </data>
+  <data name="Recreated_0309" xml:space="preserve">
+    <value>Otomatik olaylar</value>
+  </data>
+  <data name="Recreated_0310" xml:space="preserve">
+    <value>İfadeler ve modern C#</value>
+  </data>
+  <data name="Recreated_0311" xml:space="preserve">
+    <value>Anonim metotlar</value>
+  </data>
+  <data name="Recreated_0312" xml:space="preserve">
+    <value>İfade ağaçları</value>
+  </data>
+  <data name="Recreated_0313" xml:space="preserve">
+    <value>Yield return (yineleyiciler)</value>
+  </data>
+  <data name="Recreated_0314" xml:space="preserve">
+    <value>Async / await</value>
+  </data>
+  <data name="Recreated_0315" xml:space="preserve">
+    <value>Zaman uyumsuz numaralandırıcılar ve await foreach</value>
+  </data>
+  <data name="Recreated_0316" xml:space="preserve">
+    <value>Dize ilişkilendirme</value>
+  </data>
+  <data name="Recreated_0317" xml:space="preserve">
+    <value>Switch ifadeleri</value>
+  </data>
+  <data name="Recreated_0318" xml:space="preserve">
+    <value>Özyinelemeli desen eşleştirme</value>
+  </data>
+  <data name="Recreated_0319" xml:space="preserve">
+    <value>Aralıklar ve dizinler</value>
+  </data>
+  <data name="Recreated_0320" xml:space="preserve">
+    <value>İşlev işaretçileri</value>
+  </data>
+  <data name="Recreated_0321" xml:space="preserve">
+    <value>calli'yi işlev işaretçisi çağrı ifadesi olarak yay</value>
+  </data>
+  <data name="Recreated_0322" xml:space="preserve">
+    <value>Kapalıyken calli yönergeleri temel dnSpy'deki sahte calli(...) sözdizimini kullanır; açıkken delegate* çağrı sözdizimini kullanır</value>
+  </data>
+  <data name="Recreated_0323" xml:space="preserve">
+    <value>Gerekli üyeler</value>
+  </data>
+  <data name="Recreated_0324" xml:space="preserve">
+    <value>Init erişicileri</value>
+  </data>
+  <data name="Recreated_0325" xml:space="preserve">
+    <value>Record sınıfları</value>
+  </data>
+  <data name="Recreated_0326" xml:space="preserve">
+    <value>Record yapıları</value>
+  </data>
+  <data name="Recreated_0327" xml:space="preserve">
+    <value>Params koleksiyonları</value>
+  </data>
+  <data name="Recreated_0328" xml:space="preserve">
+    <value>Ref readonly parametreleri</value>
+  </data>
+  <data name="Recreated_0329" xml:space="preserve">
+    <value>Scoped ref</value>
+  </data>
+  <data name="Recreated_0330" xml:space="preserve">
+    <value>UTF-8 dize değişmezleri</value>
+  </data>
+  <data name="Recreated_0331" xml:space="preserve">
+    <value>Birinci sınıf span türleri</value>
+  </data>
+  <data name="Recreated_0332" xml:space="preserve">
+    <value>Record olmayan türler için birincil oluşturucu sözdizimi</value>
+  </data>
+  <data name="Recreated_0333" xml:space="preserve">
+    <value>Küme parantezlerini katla</value>
+  </data>
+  <data name="Recreated_0334" xml:space="preserve">
+    <value>Üye tanımlarını genişlet</value>
+  </data>
+  <data name="Recreated_0335" xml:space="preserve">
+    <value>Using bildirimlerini genişlet</value>
+  </data>
+  <data name="Recreated_0336" xml:space="preserve">
+    <value>Gömülü deyimler için her zaman küme parantezlerini kullan</value>
+  </data>
+  <data name="Recreated_0337" xml:space="preserve">
+    <value>Özel öznitelikleri sırala</value>
+  </data>
+  <data name="Recreated_0338" xml:space="preserve">
+    <value>Düzen ve üyeler</value>
+  </data>
+  <data name="Recreated_0339" xml:space="preserve">
+    <value>Üyeleri sırala (metotlar, özellikler, olaylar, alanlar, iç içe türler)</value>
+  </data>
+  <data name="Recreated_0340" xml:space="preserve">
+    <value>Using'leri sıralarken 'System' yönergelerini en başa koy</value>
+  </data>
+  <data name="Recreated_0341" xml:space="preserve">
+    <value>Alan başlatıcılarına izin ver</value>
+  </data>
+  <data name="Recreated_0342" xml:space="preserve">
+    <value>Boş varsayılan oluşturucuları kaldır</value>
+  </data>
+  <data name="Recreated_0343" xml:space="preserve">
+    <value>Türlere 'internal' değiştiricisini ekle</value>
+  </data>
+  <data name="Recreated_0344" xml:space="preserve">
+    <value>Tür üyelerine 'private' değiştiricisini ekle</value>
+  </data>
+  <data name="Recreated_0345" xml:space="preserve">
+    <value>Tür adları, değişmezler ve öznitelikler</value>
+  </data>
+  <data name="Recreated_0346" xml:space="preserve">
+    <value>Tüm türlere isim alanı ekle</value>
+  </data>
+  <data name="Recreated_0347" xml:space="preserve">
+    <value>Yerleşik olmayan her tür başvurusunu isim alanıyla tam nitelendir.</value>
+  </data>
+  <data name="Recreated_0348" xml:space="preserve">
+    <value>Aynı ada sahip türlere isim alanı ekle</value>
+  </data>
+  <data name="Recreated_0349" xml:space="preserve">
+    <value>Kısa adı belirsiz olan veya bir üye veya tür parametresi tarafından gizlenen tür başvurularını nitelendir.</value>
+  </data>
+  <data name="Recreated_0350" xml:space="preserve">
+    <value>Gizli derleyici tarafından oluşturulan türleri ve metotları göster</value>
+  </data>
+  <data name="Recreated_0351" xml:space="preserve">
+    <value>Derleyici tarafından oluşturulan durum makinelerini, görüntüleme sınıflarını, destek alanlarını ve yardımcı üyeleri gizleyen geri derleyici dönüşümlerini devre dışı bırakır.</value>
+  </data>
+  <data name="Recreated_0352" xml:space="preserve">
+    <value>Satır başına bir özel öznitelik göster</value>
+  </data>
+  <data name="Recreated_0353" xml:space="preserve">
+    <value>Onaltılık sayılar</value>
+  </data>
+  <data name="Recreated_0354" xml:space="preserve">
+    <value>9'dan büyük C# tamsayı değişmezlerini onaltılık biçimde biçimlendir.</value>
+  </data>
+  <data name="Recreated_0355" xml:space="preserve">
+    <value>Okunabilirlik için parantez ekle</value>
+  </data>
+  <data name="Recreated_0356" xml:space="preserve">
+    <value>Önceliğin atlanmasına izin verdiği yerlerde ifadelerin çevresine isteğe bağlı parantez ekle.</value>
+  </data>
+  <data name="Recreated_0357" xml:space="preserve">
+    <value>Üye sırası</value>
+  </data>
+  <data name="Recreated_0358" xml:space="preserve">
+    <value>Üyeleri kaynak kodu sırasına göre sırala</value>
+  </data>
+  <data name="Recreated_0359" xml:space="preserve">
+    <value>Geri derleme sırası (üyeler kaynak koda göre sıralanmadığında kullanılır):</value>
+  </data>
+  <data name="Recreated_0360" xml:space="preserve">
+    <value>1.</value>
+  </data>
+  <data name="Recreated_0361" xml:space="preserve">
+    <value>2.</value>
+  </data>
+  <data name="Recreated_0362" xml:space="preserve">
+    <value>3.</value>
+  </data>
+  <data name="Recreated_0363" xml:space="preserve">
+    <value>4.</value>
+  </data>
+  <data name="Recreated_0364" xml:space="preserve">
+    <value>5.</value>
+  </data>
+  <data name="Recreated_0365" xml:space="preserve">
+    <value>Motor</value>
+  </data>
+  <data name="Recreated_0366" xml:space="preserve">
+    <value>Dil sürümü: En son (C# 14) · Metaveri okuyucu: dnlib 4.5.0</value>
+  </data>
+  <data name="Recreated_0367" xml:space="preserve">
+    <value>Bayt kodu calli varsayılan olarak temel sahte calli(...) sözdizimini kullanır; delegate* çağrı çıktısı için 'calli'yi işlev işaretçisi çağrı ifadesi olarak yay' seçeneğini etkinleştirin.</value>
+  </data>
+  <data name="Recreated_0368" xml:space="preserve">
+    <value>ReflectionDisassembler IL çıktı seçenekleri. Değişiklikler bir IL belgesi (yeniden) açıldığında uygulanır.</value>
+  </data>
+  <data name="Recreated_0369" xml:space="preserve">
+    <value>Yan .xml belge dosyası varsa IL tanımlarından önce /// XML belge açıklamalarını yay.</value>
+  </data>
+  <data name="Recreated_0370" xml:space="preserve">
+    <value>IL tür ve üye tanımlarından önce // Token/RID/RVA/File Offset açıklamalarını yay</value>
+  </data>
+  <data name="Recreated_0371" xml:space="preserve">
+    <value>IL yönerge baytlarını göster</value>
+  </data>
+  <data name="Recreated_0372" xml:space="preserve">
+    <value>ICSharpCode.Decompiler 11.3 yönerge baytlarını ve ham RVA uzaklıklarını tek bir disassembler seçeneğinde birleştirir.</value>
+  </data>
+  <data name="Recreated_0373" xml:space="preserve">
+    <value>IL işlem kodu açıklamalarını göster</value>
+  </data>
+  <data name="Recreated_0374" xml:space="preserve">
+    <value>Her IL yönerge satırına bir işlem kodu açıklaması ekle</value>
+  </data>
+  <data name="Recreated_0375" xml:space="preserve">
+    <value>Metotları, alanları, özellikleri, olayları ve türleri sırala</value>
+  </data>
+  <data name="Recreated_0376" xml:space="preserve">
+    <value>İç içe türleri, alanları, metotları, özellikleri ve olayları ada göre sırala.</value>
+  </data>
+  <data name="Recreated_0377" xml:space="preserve">
+    <value>Varsa satır numaralarını ve dosya adlarını göster</value>
+  </data>
+  <data name="Recreated_0378" xml:space="preserve">
+    <value>Varsa PDB sıra noktalarını / kaynak bilgilerini göster</value>
+  </data>
+  <data name="Recreated_0379" xml:space="preserve">
+    <value>IL tamsayı işlenenlerini ve ilkel sabitlerini onaltılık biçimde biçimlendir (9'dan büyük değerler).</value>
+  </data>
+  <data name="Recreated_0380" xml:space="preserve">
+    <value>Ek ICSharpCode.Decompiler seçenekleri</value>
+  </data>
+  <data name="Recreated_0381" xml:space="preserve">
+    <value>Açıklamalarda metaveri simgelerini göster</value>
+  </data>
+  <data name="Recreated_0382" xml:space="preserve">
+    <value>Metaveri simgelerini 10 tabanında biçimlendir</value>
+  </data>
+  <data name="Recreated_0383" xml:space="preserve">
+    <value>Ham RVA uzaklıklarını ve yönerge baytlarını göster</value>
+  </data>
+  <data name="Recreated_0384" xml:space="preserve">
+    <value>Özel öznitelik bloblarını çöz</value>
+  </data>
+  <data name="Recreated_0385" xml:space="preserve">
+    <value>Denetim akışı yapısını algıla (etiketler/dallar)</value>
+  </data>
+  <data name="Recreated_0386" xml:space="preserve">
+    <value>Otomatik Derleme</value>
+  </data>
+  <data name="Recreated_0387" xml:space="preserve">
+    <value>Yazmayı bıraktıktan sonra Kodu Düzenle penceresindeki C# kaynak kodunu otomatik derler. Tanılamalar canlı güncellenir; değişiklikleri derlemeye uygulamak için yine de Derle düğmesi gerekir.</value>
+  </data>
+  <data name="Recreated_0388" xml:space="preserve">
+    <value>Düzenledikten sonra otomatik derle</value>
+  </data>
+  <data name="Recreated_0389" xml:space="preserve">
+    <value>Derlemeden önce gecikme (ms)</value>
+  </data>
+  <data name="Recreated_0390" xml:space="preserve">
+    <value>Gecikme 50–10000 ms ile sınırlıdır. Otomatik derleme yalnızca tanılama bildirir ve değişiklikleri asla uygulamaz veya Kodu Düzenle penceresini kapatmaz.</value>
+  </data>
+  <data name="Recreated_0391" xml:space="preserve">
+    <value>Derleme Düzenleyicisinde C# derleme ve IntelliSense tamamlama isteklerine uygulanan Roslyn derleyici seçenekleri.</value>
+  </data>
+  <data name="Recreated_0392" xml:space="preserve">
+    <value>Dil sürümü</value>
+  </data>
+  <data name="Recreated_0393" xml:space="preserve">
+    <value>En son</value>
+  </data>
+  <data name="Recreated_0394" xml:space="preserve">
+    <value>C# 15</value>
+  </data>
+  <data name="Recreated_0395" xml:space="preserve">
+    <value>C# 14</value>
+  </data>
+  <data name="Recreated_0396" xml:space="preserve">
+    <value>C# 13</value>
+  </data>
+  <data name="Recreated_0397" xml:space="preserve">
+    <value>C# 12</value>
+  </data>
+  <data name="Recreated_0398" xml:space="preserve">
+    <value>C# 11</value>
+  </data>
+  <data name="Recreated_0399" xml:space="preserve">
+    <value>C# 10</value>
+  </data>
+  <data name="Recreated_0400" xml:space="preserve">
+    <value>C# 9</value>
+  </data>
+  <data name="Recreated_0401" xml:space="preserve">
+    <value>C# 8</value>
+  </data>
+  <data name="Recreated_0402" xml:space="preserve">
+    <value>Ön işlemci simgeleri</value>
+  </data>
+  <data name="Recreated_0403" xml:space="preserve">
+    <value>TRACE;DEBUG</value>
+  </data>
+  <data name="Recreated_0404" xml:space="preserve">
+    <value>';' veya ',' ile ayrılmış koşullu derleme simgeleri.</value>
+  </data>
+  <data name="Recreated_0405" xml:space="preserve">
+    <value>Güvenli olmayan koda izin ver</value>
+  </data>
+  <data name="Recreated_0406" xml:space="preserve">
+    <value>Aritmetik taşma/alt taşma denetimi</value>
+  </data>
+  <data name="Recreated_0407" xml:space="preserve">
+    <value>Kodu iyileştir (Release derlemesi)</value>
+  </data>
+  <data name="Recreated_0408" xml:space="preserve">
+    <value>Null bağlamı</value>
+  </data>
+  <data name="Recreated_0409" xml:space="preserve">
+    <value>Devre dışı bırak</value>
+  </data>
+  <data name="Recreated_0410" xml:space="preserve">
+    <value>Uyarılar</value>
+  </data>
+  <data name="Recreated_0411" xml:space="preserve">
+    <value>Ek açıklamalar</value>
+  </data>
+  <data name="Recreated_0412" xml:space="preserve">
+    <value>Etkinleştir</value>
+  </data>
+  <data name="Recreated_0413" xml:space="preserve">
+    <value>Düzenlenebilir C#/IL düzenleyicisi davranışı (Kodu Düzenle penceresi ve tüm modül IL düzenleyicisi).</value>
+  </data>
+  <data name="Recreated_0415" xml:space="preserve">
+    <value>Belgenin sonunun ötesine kaydırmaya izin ver</value>
+  </data>
+  <data name="Recreated_0416" xml:space="preserve">
+    <value>Köprüleri etkinleştir</value>
+  </data>
+  <data name="Recreated_0417" xml:space="preserve">
+    <value>Yazı tipi geçersiz kılma</value>
+  </data>
+  <data name="Recreated_0418" xml:space="preserve">
+    <value>Ortam &gt; Yazı Tipleri ailesini kullanmak için boş bırakın</value>
+  </data>
+  <data name="Recreated_0419" xml:space="preserve">
+    <value>Yazı tipi boyutu geçersiz kılma</value>
+  </data>
+  <data name="Recreated_0420" xml:space="preserve">
+    <value>0 geçersiz kılması veya boş aile, Ortam &gt; Yazı Tipleri'nde yapılandırılan değeri kullanır.</value>
+  </data>
+  <data name="Recreated_0421" xml:space="preserve">
+    <value>Düzenlenebilir kod düzenleyicisi için sekme ve girinti ayarları.</value>
+  </data>
+  <data name="Recreated_0423" xml:space="preserve">
+    <value>Girinti boyutu</value>
+  </data>
+  <data name="Recreated_0425" xml:space="preserve">
+    <value>Sekme boyutu 1–60 (temel aralık); girinti boyutu 1–16 kabul eder.</value>
+  </data>
+  <data name="Recreated_0426" xml:space="preserve">
+    <value>Düzenlenebilir kod düzenleyicisinde boşluk görüntüleme.</value>
+  </data>
+  <data name="Recreated_0427" xml:space="preserve">
+    <value>Boşlukları göster</value>
+  </data>
+  <data name="Recreated_0428" xml:space="preserve">
+    <value>Sekmeleri göster</value>
+  </data>
+  <data name="Recreated_0429" xml:space="preserve">
+    <value>Satır sonu karakterlerini göster</value>
+  </data>
+  <data name="Recreated_0430" xml:space="preserve">
+    <value>Salt okunur geri derlenmiş kod görüntüleyicisi (C#, IL, VB, XAML ve metaveri belgeleri).</value>
+  </data>
+  <data name="Recreated_0431" xml:space="preserve">
+    <value>Yakınlaştırma (%)</value>
+  </data>
+  <data name="Recreated_0432" xml:space="preserve">
+    <value>Yakınlaştırma Görünüm menüsünden ve Ctrl+Artı / Ctrl+Eksi / Ctrl+0 ile de kullanılabilir.</value>
+  </data>
+  <data name="Recreated_0433" xml:space="preserve">
+    <value>Salt okunur kod belgelerini işlerken kullanılan sekme genişliği.</value>
+  </data>
+  <data name="Recreated_0434" xml:space="preserve">
+    <value>Sekme boyutu 1–60 (temel aralık) kabul eder.</value>
+  </data>
+  <data name="Recreated_0435" xml:space="preserve">
+    <value>Salt okunur kod görüntüleyicisinde başvuru vurgulama, kılavuzlar, parantez eşleştirme ve hızlı bilgi davranışı.</value>
+  </data>
+  <data name="Recreated_0436" xml:space="preserve">
+    <value>Küme parantezlerini, köşeli parantezleri ve normal parantezleri vurgula ve eşleştir</value>
+  </data>
+  <data name="Recreated_0437" xml:space="preserve">
+    <value>İmleçteki sembole başvuruları vurgula</value>
+  </data>
+  <data name="Recreated_0438" xml:space="preserve">
+    <value>Blok yapısı çizgilerini göster</value>
+  </data>
+  <data name="Recreated_0439" xml:space="preserve">
+    <value>Hızlı bilgide XML belgelerini göster</value>
+  </data>
+  <data name="Recreated_0440" xml:space="preserve">
+    <value>Seçim yokken boş satırı kes/kopyala</value>
+  </data>
+  <data name="Recreated_0441" xml:space="preserve">
+    <value>Alfanümerik karakter içermeyen satırları sıkıştır</value>
+  </data>
+  <data name="Recreated_0442" xml:space="preserve">
+    <value>Kod görüntüleyicide Ctrl+fare tekerleği yakınlaştırmasına izin ver</value>
+  </data>
+  <data name="Recreated_0443" xml:space="preserve">
+    <value>Parantez eşleştirme, başvuru vurgulama, yapı çizgileri, kenar boşlukları, kaydırma çubukları ve URL köprüleri Metin Görüntüleyici Gelişmiş sayfasında yapılandırılır.</value>
+  </data>
+  <data name="Recreated_0444" xml:space="preserve">
+    <value>Alt Çıktı araç penceresinde uygulama günlüğü işleme.</value>
+  </data>
+  <data name="Recreated_0445" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="Recreated_0446" xml:space="preserve">
+    <value>Standart .NET tarih/saat biçim dizesi (varsayılan HH:mm:ss.fff). Geçersiz veya boş biçimler HH:mm:ss'ye döner.</value>
+  </data>
+  <data name="Recreated_0447" xml:space="preserve">
+    <value>Çıktı paneli ayrıca kaynak seçici (Uygulama/Uzantılar/vb.), Tümünü Temizle (Ctrl+L), Kaydet (Ctrl+S), Sözcük Kaydırma (Ctrl+E, Ctrl+W), Kopyala ve bağlam menüsü geçişlerini sağlar.</value>
+  </data>
+  <data name="Recreated_0448" xml:space="preserve">
+    <value>Derleme Gezgini ağacı için görüntüleme seçenekleri.</value>
+  </data>
+  <data name="Recreated_0449" xml:space="preserve">
+    <value>Türlerin ve üyelerin yanında metaveri simgelerini göster</value>
+  </data>
+  <data name="Recreated_0450" xml:space="preserve">
+    <value>Derleyici tarafından oluşturulan türleri ve üyeleri göster</value>
+  </data>
+  <data name="Recreated_0451" xml:space="preserve">
+    <value>Derleyici tarafından oluşturulan üyeler etkinleştirilmedikçe C# ve VB görünümlerinde gizlenir; IL görünümü her zaman gösterir.</value>
+  </data>
+  <data name="Recreated_0452" xml:space="preserve">
+    <value>Üye sırası değişiklikleri yüklü derleme ağaçlarını yeniler.</value>
+  </data>
+  <data name="Recreated_0453" xml:space="preserve">
+    <value>Öğeleri Derleme Gezginine sürüklerken hangi dosyaların kabul edileceğini belirtir.</value>
+  </data>
+  <data name="Recreated_0454" xml:space="preserve">
+    <value>Hata Ayıklayıcı</value>
+  </data>
+  <data name="Recreated_0455" xml:space="preserve">
+    <value>Etkileşimli netcoredbg hata ayıklayıcısını açarken kullanılan varsayılanlar. Değer biçimlendirme, sıralama, derleyici tarafından oluşturulan öğeleri filtreleme, değişen değişkenleri vurgulama, Just My Code, girişte durma ve çıktı günlüğü Hata Ayıklayıcı penceresine bağlıdır; kalan temel seçenekler motor eşliği için hata ayıklayıcı ayarları modelinde kalıcıdır.</value>
+  </data>
+  <data name="Recreated_0456" xml:space="preserve">
+    <value>Başlatırken varsayılan olarak girişte dur</value>
+  </data>
+  <data name="Recreated_0457" xml:space="preserve">
+    <value>Hata ayıklama oturumu çıktısını Çıktı penceresine kaydet</value>
+  </data>
+  <data name="Recreated_0458" xml:space="preserve">
+    <value>Değerleri onaltılık göster</value>
+  </data>
+  <data name="Recreated_0459" xml:space="preserve">
+    <value>Rakam ayırıcı kullan</value>
+  </data>
+  <data name="Recreated_0460" xml:space="preserve">
+    <value>Sözdizimi vurgulamayı etkinleştir</value>
+  </data>
+  <data name="Recreated_0461" xml:space="preserve">
+    <value>Tam dizeleri göster (kısaltma)</value>
+  </data>
+  <data name="Recreated_0462" xml:space="preserve">
+    <value>Hata ayıklayıcı başladığında Yerel Değişkenler penceresini göster</value>
+  </data>
+  <data name="Recreated_0463" xml:space="preserve">
+    <value>Hata ayıklayıcı algılamayı devre dışı bırak</value>
+  </data>
+  <data name="Recreated_0464" xml:space="preserve">
+    <value>Kalıcı temel anti-debug seçenekleri; netcoredbg DAP bağdaştırıcısı yerel Windows kancaları yüklemez.</value>
+  </data>
+  <data name="Recreated_0465" xml:space="preserve">
+    <value>IsDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0466" xml:space="preserve">
+    <value>CheckRemoteDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0467" xml:space="preserve">
+    <value>System.Diagnostics.Debugger</value>
+  </data>
+  <data name="Recreated_0468" xml:space="preserve">
+    <value>NtRaiseHardError</value>
+  </data>
+  <data name="Recreated_0469" xml:space="preserve">
+    <value>CloseHandle</value>
+  </data>
+  <data name="Recreated_0470" xml:space="preserve">
+    <value>Özellik değerlendirme ve adımlama</value>
+  </data>
+  <data name="Recreated_0471" xml:space="preserve">
+    <value>Özellik değerlendirmeyi ve diğer örtük işlev çağrılarını etkinleştir</value>
+  </data>
+  <data name="Recreated_0472" xml:space="preserve">
+    <value>Değişken pencerelerindeki nesnelerde dize dönüştürme işlevini çağır</value>
+  </data>
+  <data name="Recreated_0473" xml:space="preserve">
+    <value>Özellikler ve işleçler üzerinden adımla</value>
+  </data>
+  <data name="Recreated_0474" xml:space="preserve">
+    <value>Debugger.Break() ve break yönergelerini yok say</value>
+  </data>
+  <data name="Recreated_0475" xml:space="preserve">
+    <value>Pencereler, işlemler ve özel durumlar</value>
+  </data>
+  <data name="Recreated_0476" xml:space="preserve">
+    <value>İşlem belleğinden yüklenen dosyalarda hata ayıkla (diskteki dosyaları kullanma)</value>
+  </data>
+  <data name="Recreated_0477" xml:space="preserve">
+    <value>Bir işlem kesildiğinde tüm işlemleri kes</value>
+  </data>
+  <data name="Recreated_0478" xml:space="preserve">
+    <value>Zaman uyumsuz hata ayıklamayı etkinleştir</value>
+  </data>
+  <data name="Recreated_0479" xml:space="preserve">
+    <value>Hata ayıklanan işleme odaklan</value>
+  </data>
+  <data name="Recreated_0480" xml:space="preserve">
+    <value>İşlem kesildiğinde dnSpy'ı ön plana getir</value>
+  </data>
+  <data name="Recreated_0481" xml:space="preserve">
+    <value>GUI konsol çıktısını Çıktı penceresine yönlendir</value>
+  </data>
+  <data name="Recreated_0482" xml:space="preserve">
+    <value>Yönetilen Hata Ayıklama Yardımcılarını (MDA) etkinleştir</value>
+  </data>
+  <data name="Recreated_0483" xml:space="preserve">
+    <value>Just My Code'u etkinleştir</value>
+  </data>
+  <data name="Recreated_0484" xml:space="preserve">
+    <value>Sistem modüllerindeki kodun üzerinden adımla</value>
+  </data>
+  <data name="Recreated_0485" xml:space="preserve">
+    <value>Yalnızca birincil modüldeki kodun içine adımla</value>
+  </data>
+  <data name="Recreated_0486" xml:space="preserve">
+    <value>Değişken pencerelerinde nesnelerin ham yapısını göster</value>
+  </data>
+  <data name="Recreated_0487" xml:space="preserve">
+    <value>İşlenmeyen özel durumları yok say</value>
+  </data>
+  <data name="Recreated_0488" xml:space="preserve">
+    <value>Modül yüklenirken JIT iyileştirmesini bastır</value>
+  </data>
+  <data name="Recreated_0489" xml:space="preserve">
+    <value>Sistem modülleri</value>
+  </data>
+  <data name="Recreated_0490" xml:space="preserve">
+    <value>Program modülleri</value>
+  </data>
+  <data name="Recreated_0491" xml:space="preserve">
+    <value>Değişkenler ve üye görüntüleme</value>
+  </data>
+  <data name="Recreated_0492" xml:space="preserve">
+    <value>Derleyici tarafından oluşturulan üyeleri gizle</value>
+  </data>
+  <data name="Recreated_0493" xml:space="preserve">
+    <value>HideMember özniteliklerine uy</value>
+  </data>
+  <data name="Recreated_0494" xml:space="preserve">
+    <value>Değişken pencerelerinde kullanımdan kaldırılmış üyeleri gizle</value>
+  </data>
+  <data name="Recreated_0495" xml:space="preserve">
+    <value>Parametreleri sırala</value>
+  </data>
+  <data name="Recreated_0496" xml:space="preserve">
+    <value>Yerel değişkenleri sırala</value>
+  </data>
+  <data name="Recreated_0497" xml:space="preserve">
+    <value>Parametreleri ve yerel değişkenleri birlikte grupla</value>
+  </data>
+  <data name="Recreated_0498" xml:space="preserve">
+    <value>Derleyici tarafından oluşturulan değişkenleri göster</value>
+  </data>
+  <data name="Recreated_0499" xml:space="preserve">
+    <value>Geri derleyici tarafından oluşturulan değişkenleri göster</value>
+  </data>
+  <data name="Recreated_0500" xml:space="preserve">
+    <value>Ham yerel değişkenleri göster</value>
+  </data>
+  <data name="Recreated_0501" xml:space="preserve">
+    <value>Dönüş değerlerini göster</value>
+  </data>
+  <data name="Recreated_0502" xml:space="preserve">
+    <value>Değişen değişkenleri vurgula</value>
+  </data>
+  <data name="Recreated_0503" xml:space="preserve">
+    <value>Yalnızca ortak üyeleri göster</value>
+  </data>
+  <data name="Recreated_0504" xml:space="preserve">
+    <value>Hata ayıklama motoru: .NET (netcoredbg DAP, paketlenmiş)</value>
+  </data>
+  <data name="Recreated_0505" xml:space="preserve">
+    <value>Dil: C# / IL / VB</value>
+  </data>
+  <data name="Recreated_0506" xml:space="preserve">
+    <value>Yalnızca paketlenmiş .NET (netcoredbg DAP) motoru kullanılabilir; diğer temel hata ayıklama motorları Programda Hata Ayıkla iletişim kutusunda kullanılamaz olarak listelenir.</value>
+  </data>
+  <data name="Recreated_0507" xml:space="preserve">
+    <value>BAML Geri Derleyicisi</value>
+  </data>
+  <data name="Recreated_0508" xml:space="preserve">
+    <value>WPF BAML kaynaklarının Derleme Gezgininden nasıl açılacağını ve XAML'ye dönüştürülürken nasıl biçimlendirileceğini denetler.</value>
+  </data>
+  <data name="Recreated_0509" xml:space="preserve">
+    <value>BAML kaynaklarını otomatik olarak XAML'ye geri derle</value>
+  </data>
+  <data name="Recreated_0510" xml:space="preserve">
+    <value>Devre dışı bırakıldığında BAML kaynakları geri derlenmiş XAML yerine ham kaynak önizlemesi olarak açılır.</value>
+  </data>
+  <data name="Recreated_0511" xml:space="preserve">
+    <value>Satır başına bir öznitelik göster</value>
+  </data>
+  <data name="Recreated_0512" xml:space="preserve">
+    <value>Sekmeleri kullan</value>
+  </data>
+  <data name="Recreated_0513" xml:space="preserve">
+    <value>BAML'yi disassemble et</value>
+  </data>
+  <data name="Recreated_0514" xml:space="preserve">
+    <value>XAML yerine okunabilir BAML kayıt listesi yay (temel Disassemble BAML)</value>
+  </data>
+  <data name="Recreated_0515" xml:space="preserve">
+    <value>XAML'de hata açıklamaları yay</value>
+  </data>
+  <data name="Recreated_0516" xml:space="preserve">
+    <value>Biçimlendirme seçenekleri bir BAML kaynağı sonraki geri derlemesinde uygulanır. BAML belgesi bağlam menüsü Disassemble geçişi ve XAML/BAML kaydedici gelecek çalışma olarak kalır.</value>
+  </data>
+  <data name="Recreated_0517" xml:space="preserve">
+    <value>C# Etkileşimi giriş ve çıktı paneli yazı tipi ve sözcük kaydırma.</value>
+  </data>
+  <data name="Recreated_0518" xml:space="preserve">
+    <value>Yazı tipi ailesi</value>
+  </data>
+  <data name="Recreated_0519" xml:space="preserve">
+    <value>DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0520" xml:space="preserve">
+    <value>Yazı tipi boyutu</value>
+  </data>
+  <data name="Recreated_0521" xml:space="preserve">
+    <value>C# Etkileşimi ayrıca geçmiş (100 giriş, Alt+Yukarı/Aşağı), #help/#clear/#reset/#r/#load, Metni Kaydet (Ctrl+S) ve Kodu Kaydet (Ctrl+Shift+S) destekler.</value>
+  </data>
+  <data name="Recreated_0522" xml:space="preserve">
+    <value>Yer İmleri araç penceresi ve yer imi işaretçileri için seçenekler.</value>
+  </data>
+  <data name="Recreated_0523" xml:space="preserve">
+    <value>Yer imi adlarını ve etiketlerini sözdizimi vurgula</value>
+  </data>
+  <data name="Recreated_0524" xml:space="preserve">
+    <value>Yer imi adlarını/etiketlerini Yer İmleri araç penceresinde ve işaretçilerde renklendir</value>
+  </data>
+  <data name="Recreated_0525" xml:space="preserve">
+    <value>Yer imleri profil başına settings.json içinde kaydedilir ve metaveri simgeleri ve satır konumları aracılığıyla belgelere eşlenir.</value>
+  </data>
+  <data name="Recreated_0526" xml:space="preserve">
+    <value>Uzantılar</value>
+  </data>
+  <data name="Recreated_0527" xml:space="preserve">
+    <value>•</value>
+  </data>
+  <data name="Recreated_0528" xml:space="preserve">
+    <value> — </value>
+  </data>
+  <data name="Recreated_0529" xml:space="preserve">
+    <value>dnSpy Next Hakkında</value>
+  </data>
+  <data name="Recreated_0530" xml:space="preserve">
+    <value>.NET 11 ve Avalonia 12 üzerinde Linux ve Windows için dnSpy'ın bağımsız, platformlar arası yeniden yapımı.</value>
+  </data>
+  <data name="Recreated_0531" xml:space="preserve">
+    <value>dnSpy Next 1.0.0</value>
+  </data>
+  <data name="Recreated_0532" xml:space="preserve">
+    <value>Çalışma Zamanı</value>
+  </data>
+  <data name="Recreated_0533" xml:space="preserve">
+    <value>UI Çerçevesi</value>
+  </data>
+  <data name="Recreated_0534" xml:space="preserve">
+    <value>Avalonia 12.2.2 (Fluent + özel dnSpy temaları)</value>
+  </data>
+  <data name="Recreated_0535" xml:space="preserve">
+    <value>dnlib 4.5.0 · System.Reflection.Metadata</value>
+  </data>
+  <data name="Recreated_0536" xml:space="preserve">
+    <value>Profil klasörü</value>
+  </data>
+  <data name="Recreated_0537" xml:space="preserve">
+    <value>dnSpy / dnSpyEx (GPLv3) tarafından esinlenilmiştir. Bu bağımsız bir platformlar arası yeniden yapımdır; temel deposu davranışsal ve görsel referans olarak kullanıldı.</value>
+  </data>
+  <data name="Recreated_0538" xml:space="preserve">
+    <value>Varsayılanlara sıfırla</value>
+  </data>
+  <data name="Recreated_0542" xml:space="preserve">
+    <value>Platformlar arası .NET derleme gezgini, geri derleyici ve hata ayıklayıcı.</value>
+  </data>
+  <data name="Recreated_0543" xml:space="preserve">
+    <value>dnSpy, GNU General Public License v3 (GPLv3) altında lisanslanmıştır.</value>
+  </data>
+  <data name="Recreated_0544" xml:space="preserve">
+    <value>Katkılar ve üçüncü taraf lisansları</value>
+  </data>
+  <data name="Recreated_0546" xml:space="preserve">
+    <value>Bilgiyi Kopyala</value>
+  </data>
+  <data name="Recreated_0548" xml:space="preserve">
+    <value>Varsayılan / çerçeve listeleri</value>
+  </data>
+  <data name="Recreated_0549" xml:space="preserve">
+    <value>Liste adı</value>
+  </data>
+  <data name="Recreated_0551" xml:space="preserve">
+    <value>Listeyi Kaldır</value>
+  </data>
+  <data name="Recreated_0552" xml:space="preserve">
+    <value>Dosyaları filtrele</value>
+  </data>
+  <data name="Recreated_0553" xml:space="preserve">
+    <value>Dosya Ekle…</value>
+  </data>
+  <data name="Recreated_0554" xml:space="preserve">
+    <value>Seçileni Kaldır</value>
+  </data>
+  <data name="Recreated_0555" xml:space="preserve">
+    <value>Yükle</value>
+  </data>
+  <data name="Recreated_0556" xml:space="preserve">
+    <value>Açmak için bir veya daha fazla çalışma zamanı/çerçeve derlemesi seçin:</value>
+  </data>
+  <data name="Recreated_0557" xml:space="preserve">
+    <value>Derlemeleri ara (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0559" xml:space="preserve">
+    <value>Ayrıntılar</value>
+  </data>
+  <data name="Recreated_0560" xml:space="preserve">
+    <value>Sürüm, şirket, dosya sürümü ve yolunu görmek için bir derleme seçin.</value>
+  </data>
+  <data name="Recreated_0561" xml:space="preserve">
+    <value>Yazı Tipi Seç</value>
+  </data>
+  <data name="Recreated_0562" xml:space="preserve">
+    <value>Sistem yazı tipleri</value>
+  </data>
+  <data name="Recreated_0563" xml:space="preserve">
+    <value>Yazı tiplerini filtrele</value>
+  </data>
+  <data name="Recreated_0564" xml:space="preserve">
+    <value>Yalnızca tek aralıklı</value>
+  </data>
+  <data name="Recreated_0565" xml:space="preserve">
+    <value>dnSpy Next</value>
+  </data>
+  <data name="Recreated_0566" xml:space="preserve">
+    <value>platformlar arası</value>
+  </data>
+  <data name="Recreated_0567" xml:space="preserve">
+    <value>Herhangi bir .NET derlemesini açın, keşfedin ve geri derleyin.</value>
+  </data>
+  <data name="Recreated_0568" xml:space="preserve">
+    <value>.NET 11, Avalonia 12 ve modern ILSpy geri derleme motoru üzerinde dnSpy'ın bağımsız, platformlar arası yeniden yapımı.</value>
+  </data>
+  <data name="Recreated_0569" xml:space="preserve">
+    <value>Yüklü Derlemeleri Ara</value>
+  </data>
+  <data name="Recreated_0570" xml:space="preserve">
+    <value>Son derlemeler</value>
+  </data>
+  <data name="Recreated_0571" xml:space="preserve">
+    <value>Açmak için tıklayın</value>
+  </data>
+  <data name="Recreated_0572" xml:space="preserve">
+    <value>Henüz son derleme yok.</value>
+  </data>
+  <data name="Recreated_0573" xml:space="preserve">
+    <value>Bir .dll, .exe veya .winmd dosyası açın veya derlemeleri bu pencereye sürükleyip bırakın.</value>
+  </data>
+  <data name="Recreated_0574" xml:space="preserve">
+    <value>Hızlı başlangıç</value>
+  </data>
+  <data name="Recreated_0575" xml:space="preserve">
+    <value>Çift tıklayın</value>
+  </data>
+  <data name="Recreated_0576" xml:space="preserve">
+    <value>Derleme Gezginindeki bir tür veya üyeyi geri derlemek için</value>
+  </data>
+  <data name="Recreated_0577" xml:space="preserve">
+    <value>Sağ tıklayın</value>
+  </data>
+  <data name="Recreated_0578" xml:space="preserve">
+    <value>IL, metaveri görüntülemek veya çağrı grafiği analizi çalıştırmak için bir düğüme</value>
+  </data>
+  <data name="Recreated_0579" xml:space="preserve">
+    <value>Ctrl+Shift+F</value>
+  </data>
+  <data name="Recreated_0580" xml:space="preserve">
+    <value>yüklü derlemelerde tür, üye ve dize değişmezlerini arayın</value>
+  </data>
+  <data name="Recreated_0581" xml:space="preserve">
+    <value>geçerli C#, IL veya metaveri belgesinde arayın</value>
+  </data>
+  <data name="Recreated_0582" xml:space="preserve">
+    <value>İçindekiler</value>
+  </data>
+  <data name="Recreated_0583" xml:space="preserve">
+    <value>C# ve IL geri derleyici</value>
+  </data>
+  <data name="Recreated_0584" xml:space="preserve">
+    <value>C# 14 çıktısı, switch ifadeleri, ham dizeler ve null olabilen ek açıklamalarla modern ICSharpCode.Decompiler 11.3.</value>
+  </data>
+  <data name="Recreated_0585" xml:space="preserve">
+    <value>Derin çalışma alanı araması</value>
+  </data>
+  <data name="Recreated_0586" xml:space="preserve">
+    <value>Türler, metotlar, alanlar, özellikler, olaylar ve ldstr dize değişmezleri — alt dize, tam sözcük veya normal ifade.</value>
+  </data>
+  <data name="Recreated_0587" xml:space="preserve">
+    <value>Çağrı grafiği çözümleyici</value>
+  </data>
+  <data name="Recreated_0588" xml:space="preserve">
+    <value>Tıklanabilir çağıranlar, çağrılanlar, alan erişimleri, temel türler, arabirimler, türetilmiş türler ve tür başvuruları.</value>
+  </data>
+  <data name="Recreated_0589" xml:space="preserve">
+    <value>Derlenebilir projeye aktar</value>
+  </data>
+  <data name="Recreated_0590" xml:space="preserve">
+    <value>Herhangi bir yüklü derlemeyi kaynak ve kaynaklarla SDK tarzı C# projesine dönüştürün, dotnet build için hazır.</value>
+  </data>
+  <data name="Recreated_0591" xml:space="preserve">
+    <value>Temalar, metaveri ve daha fazlası</value>
+  </data>
+  <data name="Recreated_0592" xml:space="preserve">
+    <value>Koyu, Açık ve Mavi (Klasik) temalar, tam metaveri genel bakışı, gömülü kaynak önizlemeleri ve başsız CLI.</value>
+  </data>
+  <data name="Recreated_0593" xml:space="preserve">
+    <value>GERİ DERLEYİCİ MOTORU</value>
+  </data>
+  <data name="Recreated_0594" xml:space="preserve">
+    <value>ÇALIŞMA ZAMANI VE ARAYÜZ</value>
+  </data>
+  <data name="Recreated_0595" xml:space="preserve">
+    <value>METAVERİ OKUYUCU</value>
+  </data>
+  <data name="Recreated_0596" xml:space="preserve">
+    <value>dnSpy / dnSpyEx tarafından esinlenilmiştir · GPLv3 · Bağımsız platformlar arası yeniden yapım</value>
+  </data>
+  <data name="Recreated_0597" xml:space="preserve">
+    <value>Geçerli satırda yer imini değiştir (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0598" xml:space="preserve">
+    <value>Önceki yer imi (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0599" xml:space="preserve">
+    <value>Sonraki yer imi (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0600" xml:space="preserve">
+    <value>Seçili yer imini kaldır (Del)</value>
+  </data>
+  <data name="Recreated_0601" xml:space="preserve">
+    <value>Tüm yer imlerini temizle</value>
+  </data>
+  <data name="Recreated_0602" xml:space="preserve">
+    <value>Eşleşen yer imlerini kaldır</value>
+  </data>
+  <data name="Recreated_0603" xml:space="preserve">
+    <value>⌫</value>
+  </data>
+  <data name="Recreated_0604" xml:space="preserve">
+    <value>Eşleşen yer imlerini değiştir</value>
+  </data>
+  <data name="Recreated_0605" xml:space="preserve">
+    <value>◐</value>
+  </data>
+  <data name="Recreated_0607" xml:space="preserve">
+    <value>☑</value>
+  </data>
+  <data name="Recreated_0609" xml:space="preserve">
+    <value>☐</value>
+  </data>
+  <data name="Recreated_0610" xml:space="preserve">
+    <value>Seçili/eşleşen yer imlerini dışa aktar</value>
+  </data>
+  <data name="Recreated_0611" xml:space="preserve">
+    <value>⇩</value>
+  </data>
+  <data name="Recreated_0612" xml:space="preserve">
+    <value>Yer imlerini içe aktar</value>
+  </data>
+  <data name="Recreated_0613" xml:space="preserve">
+    <value>⇧</value>
+  </data>
+  <data name="Recreated_0614" xml:space="preserve">
+    <value>Biçimlendirilmiş yer imlerini kopyala</value>
+  </data>
+  <data name="Recreated_0615" xml:space="preserve">
+    <value>⧉</value>
+  </data>
+  <data name="Recreated_0616" xml:space="preserve">
+    <value>Filtre: -n ad  -l etiketler  -o konum  -m modül</value>
+  </data>
+  <data name="Recreated_0617" xml:space="preserve">
+    <value>Yer imi arama sözdizimi yardımı</value>
+  </data>
+  <data name="Recreated_0618" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Recreated_0619" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="Recreated_0620" xml:space="preserve">
+    <value>Bu yer imini etkinleştir veya devre dışı bırak</value>
+  </data>
+  <data name="Recreated_0621" xml:space="preserve">
+    <value>(ad yok)</value>
+  </data>
+  <data name="Recreated_0623" xml:space="preserve">
+    <value>Virgülle ayrılmış etiketler</value>
+  </data>
+  <data name="Recreated_0624" xml:space="preserve">
+    <value>Henüz yer imi yok</value>
+  </data>
+  <data name="Recreated_0625" xml:space="preserve">
+    <value>Bir belgede Ctrl+F2'ye basın veya bir tür/üye seçip eklemek için Ctrl+F2'ye basın.</value>
+  </data>
+  <data name="Recreated_0626" xml:space="preserve">
+    <value>Betik motorunu sıfırla ve çıktıyı temizle</value>
+  </data>
+  <data name="Recreated_0627" xml:space="preserve">
+    <value>Ekranı Temizle (Ctrl+L)</value>
+  </data>
+  <data name="Recreated_0628" xml:space="preserve">
+    <value>Ekranı Temizle</value>
+  </data>
+  <data name="Recreated_0629" xml:space="preserve">
+    <value>Geçmiş Önceki (Alt+Yukarı)</value>
+  </data>
+  <data name="Recreated_0630" xml:space="preserve">
+    <value>↑</value>
+  </data>
+  <data name="Recreated_0631" xml:space="preserve">
+    <value>Geçmiş Sonraki (Alt+Aşağı)</value>
+  </data>
+  <data name="Recreated_0632" xml:space="preserve">
+    <value>↓</value>
+  </data>
+  <data name="Recreated_0633" xml:space="preserve">
+    <value>Metni kaydet (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0634" xml:space="preserve">
+    <value>Kodu kaydet (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0635" xml:space="preserve">
+    <value>Kodu Kaydet</value>
+  </data>
+  <data name="Recreated_0637" xml:space="preserve">
+    <value>Çalıştır</value>
+  </data>
+  <data name="Recreated_0638" xml:space="preserve">
+    <value>Girdiyi yürüt (Enter / Ctrl+Enter)</value>
+  </data>
+  <data name="Recreated_0639" xml:space="preserve">
+    <value>Derleme Düzenleyicisi</value>
+  </data>
+  <data name="Recreated_0640" xml:space="preserve">
+    <value>— tüm modül IL'sini düzenleyin, ardından Birleştir ve Uygula (Ctrl+S). Derlemenin yanına bir .bak yedeği yazılır.</value>
+  </data>
+  <data name="Recreated_0641" xml:space="preserve">
+    <value>Geri Al</value>
+  </data>
+  <data name="Recreated_0642" xml:space="preserve">
+    <value>Düzenlemeleri at ve disassemble edilmiş IL'yi geri yükle</value>
+  </data>
+  <data name="Recreated_0643" xml:space="preserve">
+    <value>Birleştir ve Uygula (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0644" xml:space="preserve">
+    <value>IL'yi Microsoft ILAsm 11 ile birleştir, derlemeyi değiştir ve yeniden yükle</value>
+  </data>
+  <data name="Recreated_0645" xml:space="preserve">
+    <value>⇄</value>
+  </data>
+  <data name="Recreated_0646" xml:space="preserve">
+    <value>Değiştirmeyi Değiştir (Ctrl+H)</value>
+  </data>
+  <data name="Recreated_0647" xml:space="preserve">
+    <value>Belgede bul</value>
+  </data>
+  <data name="Recreated_0648" xml:space="preserve">
+    <value>Büyük/küçük harf eşleştir (Alt+C)</value>
+  </data>
+  <data name="Recreated_0649" xml:space="preserve">
+    <value>Tam sözcük</value>
+  </data>
+  <data name="Recreated_0650" xml:space="preserve">
+    <value>Yalnızca tam sözcükleri eşleştir (tanımlayıcı sınırları) (Alt+W)</value>
+  </data>
+  <data name="Recreated_0651" xml:space="preserve">
+    <value>Regex</value>
+  </data>
+  <data name="Recreated_0652" xml:space="preserve">
+    <value>Sorguyu normal ifade olarak yorumla (Alt+E)</value>
+  </data>
+  <data name="Recreated_0653" xml:space="preserve">
+    <value>Önceki eşleşme (Shift+F3)</value>
+  </data>
+  <data name="Recreated_0654" xml:space="preserve">
+    <value>Sonraki eşleşme (F3)</value>
+  </data>
+  <data name="Recreated_0655" xml:space="preserve">
+    <value>Bulmayı kapat (Esc)</value>
+  </data>
+  <data name="Recreated_0656" xml:space="preserve">
+    <value>Değiştir</value>
+  </data>
+  <data name="Recreated_0657" xml:space="preserve">
+    <value>Şununla değiştir</value>
+  </data>
+  <data name="Recreated_0659" xml:space="preserve">
+    <value>Sonrakini değiştir (Alt+R)</value>
+  </data>
+  <data name="Recreated_0661" xml:space="preserve">
+    <value>Tümünü değiştir (Alt+A)</value>
+  </data>
+  <data name="Recreated_0662" xml:space="preserve">
+    <value>Hata Ayıklamayı Başlat</value>
+  </data>
+  <data name="Recreated_0663" xml:space="preserve">
+    <value>Geçerli programda hata ayıklamayı başlat (F5)</value>
+  </data>
+  <data name="Recreated_0664" xml:space="preserve">
+    <value>Kesme Noktasını Değiştir</value>
+  </data>
+  <data name="Recreated_0665" xml:space="preserve">
+    <value>Geçerli satırda kesme noktasını değiştir (F9)</value>
+  </data>
+  <data name="Recreated_0666" xml:space="preserve">
+    <value>İzleme Noktası Ekle…</value>
+  </data>
+  <data name="Recreated_0667" xml:space="preserve">
+    <value>Geçerli satıra günlük iletisiyle bir izleme noktası ekle</value>
+  </data>
+  <data name="Recreated_0668" xml:space="preserve">
+    <value>Kesme Noktasını Devre Dışı Bırak</value>
+  </data>
+  <data name="Recreated_0669" xml:space="preserve">
+    <value>Geçerli satırdaki kesme noktasını etkinleştir veya devre dışı bırak (Ctrl+F9)</value>
+  </data>
+  <data name="Recreated_0670" xml:space="preserve">
+    <value>Kesme Noktası Ayarları…</value>
+  </data>
+  <data name="Recreated_0671" xml:space="preserve">
+    <value>Bu satırdaki kesme noktasının koşulunu, isabet sayısını, filtresini ve günlük iletisini düzenle</value>
+  </data>
+  <data name="Recreated_0672" xml:space="preserve">
+    <value>Sınıf Kesme Noktası Ekle</value>
+  </data>
+  <data name="Recreated_0673" xml:space="preserve">
+    <value>Geçerli türün kaynağa eşlenmiş her metodunda kes</value>
+  </data>
+  <data name="Recreated_0674" xml:space="preserve">
+    <value>Sınıf İzleme Noktası Ekle…</value>
+  </data>
+  <data name="Recreated_0675" xml:space="preserve">
+    <value>Geçerli türün kaynağa eşlenmiş her metoduna izleme noktaları ekle</value>
+  </data>
+  <data name="Recreated_0676" xml:space="preserve">
+    <value>Özel Durum Fırlatıldığında Kes</value>
+  </data>
+  <data name="Recreated_0677" xml:space="preserve">
+    <value>Özel Durum Ayarlarını aç (ve geçerli tür bir özel durumsa bu özel durum türünü etkinleştir)</value>
+  </data>
+  <data name="Recreated_0678" xml:space="preserve">
+    <value>Sonraki Deyimi Göster</value>
+  </data>
+  <data name="Recreated_0679" xml:space="preserve">
+    <value>Geçerli hata ayıklayıcı deyimine atla</value>
+  </data>
+  <data name="Recreated_0680" xml:space="preserve">
+    <value>Disassembly'e Git</value>
+  </data>
+  <data name="Recreated_0681" xml:space="preserve">
+    <value>Geçerli belge için IL/disassembly görünümünü aç</value>
+  </data>
+  <data name="Recreated_0682" xml:space="preserve">
+    <value>Yer İmi Ekle</value>
+  </data>
+  <data name="Recreated_0683" xml:space="preserve">
+    <value>Bağlam satırında yer imini değiştir (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0684" xml:space="preserve">
+    <value>Bağlam satırındaki yer imini kaldır</value>
+  </data>
+  <data name="Recreated_0686" xml:space="preserve">
+    <value>Önceki yer imine git (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0688" xml:space="preserve">
+    <value>Sonraki yer imine git (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0689" xml:space="preserve">
+    <value>Belgedeki Tüm Yer İmlerini Kaldır</value>
+  </data>
+  <data name="Recreated_0690" xml:space="preserve">
+    <value>Bu belgedeki her yer imini kaldır</value>
+  </data>
+  <data name="Recreated_0691" xml:space="preserve">
+    <value>Yer İmleri araç penceresini göster (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0692" xml:space="preserve">
+    <value>Metodu Düzenle (C#)…</value>
+  </data>
+  <data name="Recreated_0693" xml:space="preserve">
+    <value>Sınıfı Düzenle (C#)…</value>
+  </data>
+  <data name="Recreated_0694" xml:space="preserve">
+    <value>Sınıf Üyelerini Ekle (C#)…</value>
+  </data>
+  <data name="Recreated_0695" xml:space="preserve">
+    <value>Sınıf Ekle (C#)…</value>
+  </data>
+  <data name="Recreated_0697" xml:space="preserve">
+    <value>IL Yönergelerini Düzenle… (Metot)</value>
+  </data>
+  <data name="Recreated_0698" xml:space="preserve">
+    <value>IL Düzenle (Tüm Modül)…</value>
+  </data>
+  <data name="Recreated_0699" xml:space="preserve">
+    <value>Satıra Git…</value>
+  </data>
+  <data name="Recreated_0701" xml:space="preserve">
+    <value>MD Tablo Satırına Git…</value>
+  </data>
+  <data name="Recreated_0702" xml:space="preserve">
+    <value>MD Tablo Satırına Git (geçerli simge)</value>
+  </data>
+  <data name="Recreated_0704" xml:space="preserve">
+    <value>Genel Cctor'a Git</value>
+  </data>
+  <data name="Recreated_0707" xml:space="preserve">
+    <value>Bul…</value>
+  </data>
+  <data name="Recreated_0708" xml:space="preserve">
+    <value>Değiştir…</value>
+  </data>
+  <data name="Recreated_0714" xml:space="preserve">
+    <value>Hex Baytlarını Kopyala</value>
+  </data>
+  <data name="Recreated_0715" xml:space="preserve">
+    <value>ASCII Kopyala</value>
+  </data>
+  <data name="Recreated_0716" xml:space="preserve">
+    <value>C Tarzı Baytları Kopyala</value>
+  </data>
+  <data name="Recreated_0717" xml:space="preserve">
+    <value>Artımlı</value>
+  </data>
+  <data name="Recreated_0718" xml:space="preserve">
+    <value>Aramak için yazın</value>
+  </data>
+  <data name="Recreated_0719" xml:space="preserve">
+    <value>Yakınlaştırma (Ctrl+fare tekerleği; Ctrl+0 sıfırlar)</value>
+  </data>
+  <data name="Recreated_0720" xml:space="preserve">
+    <value>Hazır</value>
+  </data>
+  <data name="Recreated_0721" xml:space="preserve">
+    <value>Belge yok</value>
+  </data>
+  <data name="Recreated_0722" xml:space="preserve">
+    <value>Bu listede dosya yok.</value>
+  </data>
+  <data name="Recreated_0723" xml:space="preserve">
+    <value>Salt okunur yerleşik liste</value>
+  </data>
+  <data name="Recreated_0724" xml:space="preserve">
+    <value>Kaydedilmiş liste</value>
+  </data>
+  <data name="Recreated_0725" xml:space="preserve">
+    <value>Hex Düzenleyicisi için görüntüleme varsayılanları (Dosya ▸ Hex Düzenleyicisini Aç ve gezginin Hex Düzenleyicisini Aç eylemi).</value>
+  </data>
+  <data name="Recreated_0726" xml:space="preserve">
+    <value>Satır başına bayt</value>
+  </data>
+  <data name="Recreated_0727" xml:space="preserve">
+    <value>Yazı Tipi Seç…</value>
+  </data>
+  <data name="Recreated_0728" xml:space="preserve">
+    <value>Hex Düzenleyicisi arka plan görüntüleri hex görüntüleyici tarafından işlenmez; Arka Plan Görüntüsü sayfası salt okunur metin görüntüleyicisine uygulanır.</value>
+  </data>
+  <data name="Recreated_0729" xml:space="preserve">
+    <value>Hata Ayıklayıcı Belleği</value>
+  </data>
+  <data name="Recreated_0730" xml:space="preserve">
+    <value>Hata Ayıklayıcı Bellek penceresi için görüntüleme varsayılanları. Canlı bellek okumaları bağdaştırıcı destekliyorsa DAP readMemory kullanır, aksi takdirde ClrMD yedeği gerçek işlem belleğini okur.</value>
+  </data>
+  <data name="Recreated_0731" xml:space="preserve">
+    <value>Salt okunur metin görüntüleyicisinin arkasında bir görüntü gösterir (geri derlenmiş C#/IL/VB belgeleri).</value>
+  </data>
+  <data name="Recreated_0732" xml:space="preserve">
+    <value>Görüntü dosyası</value>
+  </data>
+  <data name="Recreated_0733" xml:space="preserve">
+    <value>Gözat…</value>
+  </data>
+  <data name="Recreated_0734" xml:space="preserve">
+    <value>Ayarlar OK'e bastığınızda canlı uygulanır; metin görüntüleyici yapılandırılmış görüntü, saydamlık ve uzatma moduyla yeniden boyanır.</value>
+  </data>
+  <data name="Recreated_0735" xml:space="preserve">
+    <value>Kod Düzenleyici — C# — Genel</value>
+  </data>
+  <data name="Recreated_0736" xml:space="preserve">
+    <value>Düzenlenebilir C#/IL kod düzenleyicisi için canlı seçenekler (Kodu Düzenle pencereleri ve satır içi IL düzenleyicisi bu denetimleri paylaşır).</value>
+  </data>
+  <data name="Recreated_0737" xml:space="preserve">
+    <value>Kod Düzenleyici — C# — Sekmeler</value>
+  </data>
+  <data name="Recreated_0738" xml:space="preserve">
+    <value>Kod Düzenleyici — C# — Gelişmiş</value>
+  </data>
+  <data name="Recreated_0739" xml:space="preserve">
+    <value>C# — Genel sayfası sanal alanı, satır ayırıcıları, kaydırma çubuklarını ve yakınlaştırmayı yapılandırır; sözcük kaydırma görsel glifleri, blok yapısı çizgi türleri, minimum satır aralığı ve seçim kenar boşluğu geçişleri düzenlenebilir düzenleyici tarafından sunulmaz.</value>
+  </data>
+  <data name="Recreated_0740" xml:space="preserve">
+    <value>REPL — C# Etkileşimi</value>
+  </data>
+  <data name="Recreated_0741" xml:space="preserve">
+    <value>Uygulama</value>
+  </data>
+  <data name="Recreated_0742" xml:space="preserve">
+    <value>Güncellemeleri Denetle</value>
+  </data>
+  <data name="Recreated_0743" xml:space="preserve">
+    <value>Tüm Uyarıları Temizle</value>
+  </data>
+  <data name="Recreated_0744" xml:space="preserve">
+    <value>Yok Sayılan Güncellemeleri Sıfırla</value>
+  </data>
+  <data name="Recreated_0745" xml:space="preserve">
+    <value>Kurulu sistem yazı tipleri</value>
+  </data>
+  <data name="Recreated_0746" xml:space="preserve">
+    <value>Seçilen yazı tipleri yukarıda seçilen kategoriye (Metin Düzenleyici veya Çıktı Penceresi) uygulanır. Hex Düzenleyicisi yazı tipleri Hex Düzenleyicisi sayfasında yapılandırılır.</value>
+  </data>
+  <data name="Recreated_0747" xml:space="preserve">
+    <value>Görüntüleme</value>
+  </data>
+  <data name="Recreated_0748" xml:space="preserve">
+    <value>Simge ve modül görüntüleme seçenekleri yer imi etiketlerine ve araç ipuçlarına uygulanır. Parametre/bildiren tür/dönüş türü/isim alanı/anahtar sözcük seçenekleri kalıcıdır ve yer imi başlıkları geri derlenmiş metaveri imzaları içerdiğinde uygulanır.</value>
+  </data>
+  <data name="Recreated_0749" xml:space="preserve">
+    <value>Salt okunur görüntüleyici satır ayırıcılarını, blok yapısı çizgi türlerini, minimum satır aralığını, kenar boşluklarını, sözcük kaydırma gliflerini, URL köprülerini ve kaydırma çubuğu görünürlüğünü destekler; ClearType ve bağımsız sanal alan geçişleri sunulmaz.</value>
+  </data>
+  <data name="Recreated_0750" xml:space="preserve">
+    <value>Görüntüleyici sekmeleri Sekmeler sayfasındaki sekme boyutunu kullanarak işler ve sekmeleri dönüştürmez (salt okunur metin düzenlenemez).</value>
+  </data>
+  <data name="Recreated_0751" xml:space="preserve">
+    <value>(Başka sekme grubu yok)</value>
+  </data>
+  <data name="Recreated_0752" xml:space="preserve">
+    <value>(Son dosya yok)</value>
+  </data>
+  <data name="Recreated_0753" xml:space="preserve">
+    <value>(Açık sekme yok)</value>
+  </data>
+  <data name="Recreated_0754" xml:space="preserve">
+    <value>8 bayt</value>
+  </data>
+  <data name="Recreated_0755" xml:space="preserve">
+    <value>16 bayt</value>
+  </data>
+  <data name="Recreated_0756" xml:space="preserve">
+    <value>32 bayt</value>
+  </data>
+  <data name="Recreated_0757" xml:space="preserve">
+    <value>ASCII sütununu göster</value>
+  </data>
+  <data name="Recreated_0758" xml:space="preserve">
+    <value>Küçük harfli onaltılık rakamlar kullan</value>
+  </data>
+  <data name="Recreated_0759" xml:space="preserve">
+    <value>Arka plan görüntüsünü etkinleştir</value>
+  </data>
+  <data name="Recreated_0760" xml:space="preserve">
+    <value>Metin görüntüleyiciye uygula</value>
+  </data>
+  <data name="Recreated_0761" xml:space="preserve">
+    <value>Arka Plan Görüntüsü Seç</value>
+  </data>
+  <data name="Recreated_0762" xml:space="preserve">
+    <value>Saydamlık (0–1)</value>
+  </data>
+  <data name="Recreated_0763" xml:space="preserve">
+    <value>Tekdüze</value>
+  </data>
+  <data name="Recreated_0764" xml:space="preserve">
+    <value>Doldurmak için tekdüze</value>
+  </data>
+  <data name="Recreated_0765" xml:space="preserve">
+    <value>Doldur</value>
+  </data>
+  <data name="Recreated_0766" xml:space="preserve">
+    <value>Yok (ortala)</value>
+  </data>
+  <data name="Recreated_0767" xml:space="preserve">
+    <value>Sözcük kaydırma</value>
+  </data>
+  <data name="Recreated_0768" xml:space="preserve">
+    <value>Sekme boyutu (1–60)</value>
+  </data>
+  <data name="Recreated_0769" xml:space="preserve">
+    <value>Girinti boyutu (1–16)</value>
+  </data>
+  <data name="Recreated_0770" xml:space="preserve">
+    <value>Sekmeleri boşluklara dönüştür</value>
+  </data>
+  <data name="Recreated_0771" xml:space="preserve">
+    <value>Belgenin altına kaydırmaya izin ver</value>
+  </data>
+  <data name="Recreated_0772" xml:space="preserve">
+    <value>Satır sonunu göster</value>
+  </data>
+  <data name="Recreated_0773" xml:space="preserve">
+    <value>Sekme boyutu</value>
+  </data>
+  <data name="Recreated_0774" xml:space="preserve">
+    <value>Ctrl+fare tekerleği yakınlaştırma</value>
+  </data>
+  <data name="Recreated_0775" xml:space="preserve">
+    <value>Birden fazla örneğe izin ver</value>
+  </data>
+  <data name="Recreated_0776" xml:space="preserve">
+    <value>Devre dışı bırakıldığında dnSpy'ı yeniden başlatmak bağımsız değişkenlerini tek örnekli yuva üzerinden çalışan örneğe iletir. --multiple bayrağı her zaman yeni bir örnek başlatır.</value>
+  </data>
+  <data name="Recreated_0777" xml:space="preserve">
+    <value>Başlangıç süresini Çıktı'da göster</value>
+  </data>
+  <data name="Recreated_0778" xml:space="preserve">
+    <value>Tüm temaları göster (yüksek karşıtlık dahil)</value>
+  </data>
+  <data name="Recreated_0779" xml:space="preserve">
+    <value>ClearAllWarningsButton</value>
+  </data>
+  <data name="Recreated_0780" xml:space="preserve">
+    <value>ResetIgnoredUpdatesButton</value>
+  </data>
+  <data name="Recreated_0781" xml:space="preserve">
+    <value>Geri derleyici tarafından oluşturulan IL açıklamalarını göster (simgeler, RVA'lar, XML belgeleri, işlem kodu açıklamaları)</value>
+  </data>
+  <data name="Recreated_0782" xml:space="preserve">
+    <value>Modül adlarını göster</value>
+  </data>
+  <data name="Recreated_0783" xml:space="preserve">
+    <value>Parametre türlerini göster</value>
+  </data>
+  <data name="Recreated_0784" xml:space="preserve">
+    <value>Parametre adlarını göster</value>
+  </data>
+  <data name="Recreated_0785" xml:space="preserve">
+    <value>Bildiren türleri göster</value>
+  </data>
+  <data name="Recreated_0786" xml:space="preserve">
+    <value>Dönüş türlerini göster</value>
+  </data>
+  <data name="Recreated_0787" xml:space="preserve">
+    <value>İsim alanlarını göster</value>
+  </data>
+  <data name="Recreated_0788" xml:space="preserve">
+    <value>Yerleşik tür anahtar sözcüklerini göster</value>
+  </data>
+  <data name="Recreated_0789" xml:space="preserve">
+    <value>x86 disassembler sözdizimi stili ve görüntüleme seçenekleri. Bu seçenekler Disassembly bölmesiyle paylaşılır ve aşağıdaki canlı önizlemeyi yönlendirir.</value>
+  </data>
+  <data name="Recreated_0790" xml:space="preserve">
+    <value>Sözdizimi stili</value>
+  </data>
+  <data name="Recreated_0791" xml:space="preserve">
+    <value>GAS (AT&amp;T)</value>
+  </data>
+  <data name="Recreated_0792" xml:space="preserve">
+    <value>Temel bloklar arasında boş satır</value>
+  </data>
+  <data name="Recreated_0793" xml:space="preserve">
+    <value>Yazı tipi ailesi listesi</value>
+  </data>
+  <data name="Recreated_0794" xml:space="preserve">
+    <value>Görüntü dosyasının yolu</value>
+  </data>
+  <data name="Recreated_0795" xml:space="preserve">
+    <value>Kod Düzenleyici — VB — Kaydırma Çubukları</value>
+  </data>
+  <data name="Recreated_0796" xml:space="preserve">
+    <value>Visual Basic kaynak düzenlemesi kullanılamaz; Visual Basic belgeleri salt okunur metin olarak geri derlenir ve Metin Görüntüleyici sayfalarını kullanır.</value>
+  </data>
+  <data name="Recreated_0797" xml:space="preserve">
+    <value>Kod Düzenleyici — VB — Sekmeler</value>
+  </data>
+  <data name="Recreated_0798" xml:space="preserve">
+    <value>Kod Düzenleyici — VB — Gelişmiş</value>
+  </data>
+  <data name="Recreated_0799" xml:space="preserve">
+    <value>0.##</value>
+  </data>
+  <data name="Recreated_0800" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="Recreated_0801" xml:space="preserve">
+    <value>Başlat</value>
+  </data>
+  <data name="Recreated_0802" xml:space="preserve">
+    <value>Kodu Kaydet…</value>
+  </data>
+  <data name="Recreated_0803" xml:space="preserve">
+    <value>Tüm Sekmeleri Kapat</value>
+  </data>
+  <data name="Recreated_0804" xml:space="preserve">
+    <value>Bunun Dışındakileri Kapat</value>
+  </data>
+  <data name="Recreated_0805" xml:space="preserve">
+    <value>Yeni Sekme</value>
+  </data>
+  <data name="Recreated_0806" xml:space="preserve">
+    <value>Yeni Yatay Sekme Grubu</value>
+  </data>
+  <data name="Recreated_0807" xml:space="preserve">
+    <value>Yeni Dikey Sekme Grubu</value>
+  </data>
+  <data name="Recreated_0808" xml:space="preserve">
+    <value>Sonraki Sekme Grubuna Taşı</value>
+  </data>
+  <data name="Recreated_0809" xml:space="preserve">
+    <value>Önceki Sekme Grubuna Taşı</value>
+  </data>
+  <data name="Recreated_0810" xml:space="preserve">
+    <value>_GAC'den Aç…</value>
+  </data>
+  <data name="Recreated_0811" xml:space="preserve">
+    <value>_Listeden Aç…</value>
+  </data>
+  <data name="Recreated_0812" xml:space="preserve">
+    <value>_Son Dosyalar</value>
+  </data>
+  <data name="Recreated_0813" xml:space="preserve">
+    <value>_Projeye Aktar…</value>
+  </data>
+  <data name="Recreated_0814" xml:space="preserve">
+    <value>_Kodu Kaydet…</value>
+  </data>
+  <data name="Recreated_0815" xml:space="preserve">
+    <value>Tüm Derlemeleri _Yeniden Yükle</value>
+  </data>
+  <data name="Recreated_0816" xml:space="preserve">
+    <value>Derlemeleri Sırala</value>
+  </data>
+  <data name="Recreated_0817" xml:space="preserve">
+    <value>_Ayarlar…</value>
+  </data>
+  <data name="Recreated_0818" xml:space="preserve">
+    <value>_Artımlı Arama</value>
+  </data>
+  <data name="Recreated_0819" xml:space="preserve">
+    <value>_Sonrakini Bul</value>
+  </data>
+  <data name="Recreated_0820" xml:space="preserve">
+    <value>_Öncekini Bul</value>
+  </data>
+  <data name="Recreated_0821" xml:space="preserve">
+    <value>MD _Simgesine Git…</value>
+  </data>
+  <data name="Recreated_0822" xml:space="preserve">
+    <value>_Yer İmleri</value>
+  </data>
+  <data name="Recreated_0823" xml:space="preserve">
+    <value>_Sonraki Yer İmi</value>
+  </data>
+  <data name="Recreated_0824" xml:space="preserve">
+    <value>Belgedeki Sonraki Yer İmi</value>
+  </data>
+  <data name="Recreated_0825" xml:space="preserve">
+    <value>Belgedeki Önceki Yer İmi</value>
+  </data>
+  <data name="Recreated_0826" xml:space="preserve">
+    <value>Belgedeki Tüm Yer İmlerini Temizle</value>
+  </data>
+  <data name="Recreated_0827" xml:space="preserve">
+    <value>Tüm Yer İmlerini Etkinleştir</value>
+  </data>
+  <data name="Recreated_0828" xml:space="preserve">
+    <value>Tüm Yer İmlerini Devre Dışı Bırak</value>
+  </data>
+  <data name="Recreated_0829" xml:space="preserve">
+    <value>Sözcük Kaydırma</value>
+  </data>
+  <data name="Recreated_0830" xml:space="preserve">
+    <value>Geçerli Satırı Vurgula</value>
+  </data>
+  <data name="Recreated_0831" xml:space="preserve">
+    <value>_Tam Ekran</value>
+  </data>
+  <data name="Recreated_0832" xml:space="preserve">
+    <value>TreeView _Düğümlerini Daralt</value>
+  </data>
+  <data name="Recreated_0833" xml:space="preserve">
+    <value>_Derleme Gezgini</value>
+  </data>
+  <data name="Recreated_0834" xml:space="preserve">
+    <value>_Seçenekler…</value>
+  </data>
+  <data name="Recreated_0835" xml:space="preserve">
+    <value>_Pencereler</value>
+  </data>
+  <data name="Recreated_0836" xml:space="preserve">
+    <value>_Yeni Sekme</value>
+  </data>
+  <data name="Recreated_0837" xml:space="preserve">
+    <value>_Yeni Yatay Sekme Grubu</value>
+  </data>
+  <data name="Recreated_0838" xml:space="preserve">
+    <value>_Yeni Dikey Sekme Grubu</value>
+  </data>
+  <data name="Recreated_0839" xml:space="preserve">
+    <value>_Sonraki Sekme Grubuna Taşı</value>
+  </data>
+  <data name="Recreated_0840" xml:space="preserve">
+    <value>_Önceki Sekme Grubuna Taşı</value>
+  </data>
+  <data name="Recreated_0841" xml:space="preserve">
+    <value>_Sekme Grubunu Kapat</value>
+  </data>
+  <data name="Recreated_0842" xml:space="preserve">
+    <value>Tüm Sekme Gruplarını _Birleştir</value>
+  </data>
+  <data name="Recreated_0843" xml:space="preserve">
+    <value>Tüm Sekmeleri _Kapat</value>
+  </data>
+  <data name="Recreated_0844" xml:space="preserve">
+    <value>_Pencereler…</value>
+  </data>
+  <data name="Recreated_0845" xml:space="preserve">
+    <value>En Son _Sürüm</value>
+  </data>
+  <data name="Recreated_0846" xml:space="preserve">
+    <value>DERLEME GEZGİNİ</value>
+  </data>
+  <data name="Recreated_0847" xml:space="preserve">
+    <value>SEÇENEKLER</value>
+  </data>
+  <data name="Recreated_0848" xml:space="preserve">
+    <value>Çıktı penceresi</value>
+  </data>
+  <data name="Recreated_0849" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="Recreated_0850" xml:space="preserve">
+    <value>Etkinleştir</value>
+  </data>
+  <data name="Recreated_0851" xml:space="preserve">
+    <value>Pencereyi Kapat</value>
+  </data>
+  <data name="Recreated_0852" xml:space="preserve">
+    <value>KAYDEDİLMİŞ LİSTELER</value>
+  </data>
+  <data name="Recreated_0853" xml:space="preserve">
+    <value>Yeni…</value>
+  </data>
+  <data name="Recreated_0854" xml:space="preserve">
+    <value>Yinelenenleri göster</value>
+  </data>
+  <data name="Recreated_0855" xml:space="preserve">
+    <value>Tüm yer imlerini etkinleştir</value>
+  </data>
+  <data name="Recreated_0856" xml:space="preserve">
+    <value>Tüm yer imlerini devre dışı bırak</value>
+  </data>
+  <data name="Recreated_0857" xml:space="preserve">
+    <value>etiketler</value>
+  </data>
+  <data name="Recreated_0858" xml:space="preserve">
+    <value>Satır Numaraları</value>
+  </data>
+  <data name="Recreated_0859" xml:space="preserve">
+    <value>Sonrakini Değiştir</value>
+  </data>
+  <data name="Recreated_0860" xml:space="preserve">
+    <value>Tümünü Değiştir</value>
+  </data>
+  <data name="Recreated_0861" xml:space="preserve">
+    <value>Önceki Yer İmi</value>
+  </data>
+  <data name="Recreated_0862" xml:space="preserve">
+    <value>Sonraki Yer İmi</value>
+  </data>
+  <data name="Recreated_0863" xml:space="preserve">
+    <value>Yeni Sekmede Aç</value>
+  </data>
+  <data name="Recreated_0864" xml:space="preserve">
+    <value>MD Simgesine Git…</value>
+  </data>
+  <data name="Recreated_0865" xml:space="preserve">
+    <value>Giriş Noktasına Git</value>
+  </data>
+  <data name="Recreated_0866" xml:space="preserve">
+    <value>MD Simgesini Kopyala</value>
+  </data>
+  <data name="Recreated_0867" xml:space="preserve">
+    <value>MSDN'de Ara</value>
+  </data>
+  <data name="Recreated_0868" xml:space="preserve">
+    <value>Sonrakini Bul</value>
+  </data>
+  <data name="Recreated_0869" xml:space="preserve">
+    <value>Öncekini Bul</value>
+  </data>
+  <data name="Recreated_0870" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="Recreated_0871" xml:space="preserve">
+    <value>Tümünü Seç</value>
+  </data>
+  <data name="Recreated_0872" xml:space="preserve">
+    <value>Uzaklığa Git…</value>
+  </data>
+  <data name="Recreated_0873" xml:space="preserve">
+    <value>Metaveri düzenlemesi için içeren tür yok.</value>
+  </data>
+  <data name="Recreated_0874" xml:space="preserve">
+    <value>Türü Düzenle kullanılamıyor.</value>
+  </data>
+  <data name="Recreated_0875" xml:space="preserve">
+    <value>İmleçte metaveri simgesi yok.</value>
+  </data>
+  <data name="Recreated_0876" xml:space="preserve">
+    <value>MD Tablo Satırına Git ({0})</value>
+  </data>
+  <data name="Recreated_0877" xml:space="preserve">
+    <value>Kesme Noktası Ekle</value>
+  </data>
+  <data name="Recreated_0878" xml:space="preserve">
+    <value>Kesme Noktasını Sil</value>
+  </data>
+  <data name="Recreated_0879" xml:space="preserve">
+    <value>Kesme Noktasını Etkinleştir</value>
+  </data>
+  <data name="Recreated_0880" xml:space="preserve">
+    <value>Sınıf kesme noktası için geçerli konumda tür yok.</value>
+  </data>
+  <data name="Recreated_0881" xml:space="preserve">
+    <value>Metodu Düzenle (C#) kullanmak için belgede veya Derleme Gezgininde bir metot, özellik, alan veya olay seçin.</value>
+  </data>
+  <data name="Recreated_0882" xml:space="preserve">
+    <value>IL yönergelerini düzenlemek için Derleme Gezgininde CIL gövdeli bir metot seçin.</value>
+  </data>
+  <data name="Recreated_0883" xml:space="preserve">
+    <value>Gövdesini stub ile değiştirmek için CIL gövdeli bir metot seçin.</value>
+  </data>
+  <data name="Recreated_0884" xml:space="preserve">
+    <value>IL baytlarını kopyalamak için CIL gövdeli bir metot seçin.</value>
+  </data>
+  <data name="Recreated_0885" xml:space="preserve">
+    <value>Çözümlenecek sembol yok.</value>
+  </data>
+  <data name="Recreated_0886" xml:space="preserve">
+    <value>C# ile IL</value>
+  </data>
+  <data name="Recreated_0887" xml:space="preserve">
+    <value>_Visual Basic Etkileşimi</value>
+  </data>
+  <data name="Recreated_0888" xml:space="preserve">
+    <value>NetModule'ü _Derlemeye Dönüştür</value>
+  </data>
+  <data name="Recreated_0889" xml:space="preserve">
+    <value>Derlemeyi Net_Module'e Dönüştür</value>
+  </data>
+  <data name="Recreated_0890" xml:space="preserve">
+    <value>_Derlemeyle Birleştir…</value>
+  </data>
+  <data name="Recreated_0891" xml:space="preserve">
+    <value>Derlemeye _Yeni NetModule Ekle…</value>
+  </data>
+  <data name="Recreated_0892" xml:space="preserve">
+    <value>Derlemeye _Var Olan NetModule Ekle…</value>
+  </data>
+  <data name="Recreated_0893" xml:space="preserve">
+    <value>NetModule'ü Derlemeden _Kaldır</value>
+  </data>
+  <data name="Recreated_0894" xml:space="preserve">
+    <value>Derleme Özniteliklerini Düzenle (C#)…</value>
+  </data>
+  <data name="Recreated_0895" xml:space="preserve">
+    <value>Dize Başvuruları</value>
+  </data>
+  <data name="Recreated_0896" xml:space="preserve">
+    <value>Fare tekerleği yakınlaştırması (Ctrl+fare tekerleği)</value>
+  </data>
+  <data name="Recreated_0897" xml:space="preserve">
+    <value>Yakınlaştırma denetimini göster</value>
+  </data>
+  <data name="Recreated_0898" xml:space="preserve">
+    <value>Satır ayırıcılarını göster</value>
+  </data>
+  <data name="Recreated_0899" xml:space="preserve">
+    <value>Sanal alan kullan</value>
+  </data>
+  <data name="Recreated_0900" xml:space="preserve">
+    <value>Yatay kaydırma çubuğu</value>
+  </data>
+  <data name="Recreated_0901" xml:space="preserve">
+    <value>Otomatik</value>
+  </data>
+  <data name="Recreated_0902" xml:space="preserve">
+    <value>Görünür</value>
+  </data>
+  <data name="Recreated_0903" xml:space="preserve">
+    <value>Gizli</value>
+  </data>
+  <data name="Recreated_0904" xml:space="preserve">
+    <value>Devre dışı</value>
+  </data>
+  <data name="Recreated_0905" xml:space="preserve">
+    <value>Dikey kaydırma çubuğu</value>
+  </data>
+  <data name="Recreated_0906" xml:space="preserve">
+    <value>AvaloniaEdit seçim kenar boşluğu geçişi veya ClearType ayarı sunmaz; bu seçenekler kod düzenleyicisi için sunulmaz.</value>
+  </data>
+  <data name="Recreated_0907" xml:space="preserve">
+    <value>Blok yapısı çizgileri</value>
+  </data>
+  <data name="Recreated_0908" xml:space="preserve">
+    <value>Düz</value>
+  </data>
+  <data name="Recreated_0909" xml:space="preserve">
+    <value>Kesikli 1</value>
+  </data>
+  <data name="Recreated_0910" xml:space="preserve">
+    <value>Kesikli 2</value>
+  </data>
+  <data name="Recreated_0911" xml:space="preserve">
+    <value>Kesikli 3</value>
+  </data>
+  <data name="Recreated_0912" xml:space="preserve">
+    <value>Kesikli 4</value>
+  </data>
+  <data name="Recreated_0913" xml:space="preserve">
+    <value>Seçim kenar boşluğunu göster</value>
+  </data>
+  <data name="Recreated_0914" xml:space="preserve">
+    <value>Glif kenar boşluğunu göster</value>
+  </data>
+  <data name="Recreated_0915" xml:space="preserve">
+    <value>Minimum satır aralığı (fazla dikey pikselleri kaldır)</value>
+  </data>
+  <data name="Recreated_0916" xml:space="preserve">
+    <value>Sözcük kaydırma görsel gliflerini göster</value>
+  </data>
+  <data name="Recreated_0917" xml:space="preserve">
+    <value>URL'leri köprü olarak göster (açmak için Ctrl+tıklayın)</value>
+  </data>
+  <data name="Recreated_0918" xml:space="preserve">
+    <value>ClearType yalnızca WPF'ye özgü bir metin işleme ayarıdır ve bu Avalonia görüntüleyicisi tarafından sunulmaz; sanal alan düzenlenebilir kod düzenleyicisinde ve Çıktı penceresinde kullanılabilir.</value>
+  </data>
+  <data name="Recreated_0919" xml:space="preserve">
+    <value>Sanal alanı göster</value>
+  </data>
+  <data name="Recreated_0920" xml:space="preserve">
+    <value>netcoredbg bağdaştırıcısı tarafından desteklenmez (hata ayıklayıcı bölmeleri düz metindir).</value>
+  </data>
+  <data name="Recreated_0921" xml:space="preserve">
+    <value>netcoredbg bağdaştırıcısı tarafından desteklenmez.</value>
+  </data>
+  <data name="Recreated_0922" xml:space="preserve">
+    <value>Özellik değerlendirme, işlev çağrıları ve dize dönüştürme netcoredbg bağdaştırıcısı tarafından desteklenmez.</value>
+  </data>
+  <data name="Recreated_0923" xml:space="preserve">
+    <value>İstemci tarafı adım döngüsü: özellik/işleç metotlarından çıkar.</value>
+  </data>
+  <data name="Recreated_0924" xml:space="preserve">
+    <value>DAP konsol çıktısı yakalama: kapalıyken program stdout/stderr gösterilmez veya yansıtılmaz.</value>
+  </data>
+  <data name="Recreated_0925" xml:space="preserve">
+    <value>İstemci tarafı adım döngüsü.</value>
+  </data>
+  <data name="Recreated_0926" xml:space="preserve">
+    <value>İstemci tarafı durdurma filtresi (Tüm özel durumlarda kes kapalıyken çalışır).</value>
+  </data>
+  <data name="Recreated_0927" xml:space="preserve">
+    <value>netcoredbg bağdaştırıcısı tarafından desteklenmez (DAP değişkenlerinde eski metaveri yok).</value>
+  </data>
+  <data name="Recreated_0928" xml:space="preserve">
+    <value>netcoredbg DAP dönüş değerleri sağlamaz (gelecekteki bir bağdaştırıcı sağlarsa gösterilir).</value>
+  </data>
+  <data name="Recreated_0929" xml:space="preserve">
+    <value>Hata ayıklayıcı çıktı günlüğü kategorileri</value>
+  </data>
+  <data name="Recreated_0930" xml:space="preserve">
+    <value>Hata Ayıklayıcı penceresi Çıktı paneli için kalıcı kategori geçişleri; etkinleştirilen kategoriler 'Hata ayıklama oturumu çıktısını kaydet' işaretliyse ana Çıktı penceresine de yansıtılır.</value>
+  </data>
+  <data name="Recreated_0931" xml:space="preserve">
+    <value>Program stdout</value>
+  </data>
+  <data name="Recreated_0932" xml:space="preserve">
+    <value>Program stderr</value>
+  </data>
+  <data name="Recreated_0933" xml:space="preserve">
+    <value>Hata ayıklayıcı iletileri</value>
+  </data>
+  <data name="Recreated_0934" xml:space="preserve">
+    <value>Modül olayları</value>
+  </data>
+  <data name="Recreated_0935" xml:space="preserve">
+    <value>İş parçacığı olayları</value>
+  </data>
+  <data name="Recreated_0936" xml:space="preserve">
+    <value>İşlem olayları</value>
+  </data>
+  <data name="Recreated_0937" xml:space="preserve">
+    <value>Özel durum olayları</value>
+  </data>
+  <data name="Recreated_0938" xml:space="preserve">
+    <value>Çağrı Yığını penceresi görüntüleme</value>
+  </data>
+  <data name="Recreated_0939" xml:space="preserve">
+    <value>Modül adları</value>
+  </data>
+  <data name="Recreated_0940" xml:space="preserve">
+    <value>Parametre türleri</value>
+  </data>
+  <data name="Recreated_0941" xml:space="preserve">
+    <value>Parametre adları</value>
+  </data>
+  <data name="Recreated_0942" xml:space="preserve">
+    <value>Parametre değerleri</value>
+  </data>
+  <data name="Recreated_0943" xml:space="preserve">
+    <value>Bildiren tür</value>
+  </data>
+  <data name="Recreated_0944" xml:space="preserve">
+    <value>Dönüş türü</value>
+  </data>
+  <data name="Recreated_0945" xml:space="preserve">
+    <value>Metaveri simgeleri</value>
+  </data>
+  <data name="Recreated_0946" xml:space="preserve">
+    <value>Yerleşik anahtar sözcükler</value>
+  </data>
+  <data name="Recreated_0947" xml:space="preserve">
+    <value>MCP Sunucusu</value>
+  </data>
+  <data name="Recreated_0948" xml:space="preserve">
+    <value>Geri döngüde uygulama içi Model Context Protocol sunucusu. Streamable HTTP (POST/GET /) ve eski SSE (GET /sse, POST /message?sessionId=) üzerinden araçlar ve BepInEx kaynakları sunar.</value>
+  </data>
+  <data name="Recreated_0949" xml:space="preserve">
+    <value>Uygulama içi MCP HTTP sunucusunu etkinleştir</value>
+  </data>
+  <data name="Recreated_0950" xml:space="preserve">
+    <value>Ana makine</value>
+  </data>
+  <data name="Recreated_0951" xml:space="preserve">
+    <value>Bağlantı noktası</value>
+  </data>
+  <data name="Recreated_0952" xml:space="preserve">
+    <value>Sunucu her zaman geri döngüye bağlanır (127.0.0.1 / ::1). Yapılandırılan bağlantı noktası meşgulse aralıktaki sonraki boş bağlantı noktası kullanılır. Başlatma/durdurma Tamam'a bastığınızda canlı gerçekleşir; /health durum JSON'u döndürür.</value>
+  </data>
+  <data name="Recreated_0953" xml:space="preserve">
+    <value>Canlı günlük</value>
+  </data>
+  <data name="Recreated_0954" xml:space="preserve">
+    <value>Uzantıları Yeniden Yükle</value>
+  </data>
+  <data name="Recreated_0955" xml:space="preserve">
+    <value>Uzantı Klasörünü Aç</value>
+  </data>
+  <data name="Recreated_0956" xml:space="preserve">
+    <value>Günlüğü Kopyala</value>
+  </data>
+  <data name="Recreated_0957" xml:space="preserve">
+    <value>Başarısız uzantılar</value>
+  </data>
+  <data name="Recreated_0958" xml:space="preserve">
+    <value>Dil:</value>
+  </data>
+  <data name="Recreated_0959" xml:space="preserve">
+    <value>REPL dilini değiştir (C# / VB)</value>
+  </data>
+  <data name="Recreated_0960" xml:space="preserve">
+    <value>Çalışan betiği iptal et</value>
+  </data>
+  <data name="Recreated_0961" xml:space="preserve">
+    <value>XAML Kaydet…</value>
+  </data>
+  <data name="Recreated_0962" xml:space="preserve">
+    <value>İmlece Kadar Çalıştır</value>
+  </data>
+  <data name="Recreated_0963" xml:space="preserve">
+    <value>Geçerli satıra geçici bir kesme noktası koy, devam et ve yürütme durduğunda kaldır (Ctrl+F10)</value>
+  </data>
+  <data name="Recreated_0964" xml:space="preserve">
+    <value>Hex Düzenleyicisinde Göster</value>
+  </data>
+  <data name="Recreated_0965" xml:space="preserve">
+    <value>Derlemeyle Birleştir…</value>
+  </data>
+  <data name="Recreated_0966" xml:space="preserve">
+    <value>NetModule'ü Derlemeye Dönüştür</value>
+  </data>
+  <data name="Recreated_0967" xml:space="preserve">
+    <value>Derlemeyi NetModule'e Dönüştür</value>
+  </data>
+  <data name="Recreated_0968" xml:space="preserve">
+    <value>Adrese Git…</value>
+  </data>
+  <data name="Recreated_0969" xml:space="preserve">
+    <value>Metaveri Simgesine Git…</value>
+  </data>
+  <data name="Recreated_0970" xml:space="preserve">
+    <value>Metaveri Tablosu Satırına Git…</value>
+  </data>
+  <data name="Recreated_0971" xml:space="preserve">
+    <value>Geri Al</value>
+  </data>
+  <data name="Recreated_0972" xml:space="preserve">
+    <value>Yinele</value>
+  </data>
+  <data name="Recreated_0973" xml:space="preserve">
+    <value>Ekleme Modu</value>
+  </data>
+  <data name="Recreated_0974" xml:space="preserve">
+    <value>Seçimi Doldur…</value>
+  </data>
+  <data name="Recreated_0975" xml:space="preserve">
+    <value>Metaveri Tablosunu Sırala</value>
+  </data>
+  <data name="Recreated_0976" xml:space="preserve">
+    <value>Hex Baytları</value>
+  </data>
+  <data name="Recreated_0977" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Recreated_0978" xml:space="preserve">
+    <value>C Tarzı Baytlar</value>
+  </data>
+  <data name="Recreated_0979" xml:space="preserve">
+    <value>C# bayt dizisi</value>
+  </data>
+  <data name="Recreated_0980" xml:space="preserve">
+    <value>VB bayt dizisi</value>
+  </data>
+  <data name="Recreated_0981" xml:space="preserve">
+    <value>RVA</value>
+  </data>
+  <data name="Recreated_0982" xml:space="preserve">
+    <value>Dosya Uzaklığı</value>
+  </data>
+  <data name="Recreated_0983" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="Recreated_0984" xml:space="preserve">
+    <value>UTF-8 Dizesi</value>
+  </data>
+  <data name="Recreated_0985" xml:space="preserve">
+    <value>Unicode Dizesi</value>
+  </data>
+  <data name="Recreated_0986" xml:space="preserve">
+    <value>Yapıştır</value>
+  </data>
+  <data name="Recreated_0987" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Recreated_0988" xml:space="preserve">
+    <value>Unicode</value>
+  </data>
+  <data name="Recreated_0989" xml:space="preserve">
+    <value>C# dizisi</value>
+  </data>
+  <data name="Recreated_0990" xml:space="preserve">
+    <value>VB dizisi</value>
+  </data>
+  <data name="Recreated_0991" xml:space="preserve">
+    <value>Uzunluklu UTF-8</value>
+  </data>
+  <data name="Recreated_0992" xml:space="preserve">
+    <value>Uzunluklu Unicode</value>
+  </data>
+  <data name="Recreated_0993" xml:space="preserve">
+    <value>Metaveri Blobu</value>
+  </data>
+  <data name="Recreated_0994" xml:space="preserve">
+    <value>Hex Kaydet</value>
+  </data>
+  <data name="Recreated_0995" xml:space="preserve">
+    <value>ASCII veya hex baytları (ör. 48 65 veya 0x4865)</value>
+  </data>
+  <data name="Recreated_0996" xml:space="preserve">
+    <value>Aramayı temizle</value>
+  </data>
+  <data name="Recreated_0997" xml:space="preserve">
+    <value>Bayt/satır</value>
+  </data>
+  <data name="Recreated_0998" xml:space="preserve">
+    <value>küçük harf</value>
+  </data>
+  <data name="Recreated_0999" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="Recreated_1000" xml:space="preserve">
+    <value>C# kod düzenleyicisinin yatay ve dikey kaydırma çubuğu görünürlüğü C# — Genel sayfasında yapılandırılır.</value>
+  </data>
+  <data name="Recreated_1001" xml:space="preserve">
+    <value>Salt okunur metin görüntüleyicisinin yatay ve dikey kaydırma çubuğu görünürlüğü Metin Görüntüleyici — Gelişmiş sayfasında yapılandırılır.</value>
+  </data>
+  <data name="Recreated_1002" xml:space="preserve">
+    <value>REPL — Visual Basic Etkileşimi</value>
+  </data>
+  <data name="Recreated_1003" xml:space="preserve">
+    <value>Visual Basic Etkileşimi REPL seçenekleri. REPL araç çubuğundaki C# / VB seçicisi dilleri değiştirir.</value>
+  </data>
+  <data name="Recreated_1004" xml:space="preserve">
+    <value>Girinti boyutu, sekme dönüştürme, fare tekerleği yakınlaştırması ve yakınlaştırma her iki REPL dili için de geçerlidir ve C# Etkileşimi sayfasında yapılandırılır.</value>
+  </data>
+  <data name="Recreated_1005" xml:space="preserve">
+    <value>Daha yeni bir sürüm için dnSpyEx GitHub sürüm akışını denetler.</value>
+  </data>
+  <data name="Recreated_1006" xml:space="preserve">
+    <value>Sürüm, çalışma zamanı, profil ve uzantı bilgilerini panoya kopyalar.</value>
   </data>
 </root>
