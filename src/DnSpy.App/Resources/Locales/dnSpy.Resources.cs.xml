@@ -5836,4 +5836,5531 @@ Přijímány jsou také: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;t
 <data name="Recreated_5264">
     <value>Na tomto řádku není žádný bod přerušení, který by bylo možné povolit nebo zakázat.</value>
   </data>
+<data name="Recreated_4000">
+    <value>Ladicí program — dnSpy Next</value>
+  </data>
+<data name="Recreated_4001">
+    <value>▶ Pokračovat</value>
+  </data>
+<data name="Recreated_4002">
+    <value>Pokračovat v aktuálním procesu (F5)</value>
+  </data>
+<data name="Recreated_4003">
+    <value>Ⅱ Pozastavit</value>
+  </data>
+<data name="Recreated_4004">
+    <value>Přerušit / pozastavit aktuální proces (Ctrl+Alt+Break)</value>
+  </data>
+<data name="Recreated_4005">
+    <value>▶▶ Pokračovat ve všech</value>
+  </data>
+<data name="Recreated_4006">
+    <value>Pokračovat ve všech pozastavených procesech</value>
+  </data>
+<data name="Recreated_4007">
+    <value>Ⅱ Přerušit vše</value>
+  </data>
+<data name="Recreated_4008">
+    <value>Přerušit všechny běžící procesy</value>
+  </data>
+<data name="Recreated_4009">
+    <value>Překročit</value>
+  </data>
+<data name="Recreated_4010">
+    <value>Překročit aktuální proces (F10)</value>
+  </data>
+<data name="Recreated_4011">
+    <value>Vkročit</value>
+  </data>
+<data name="Recreated_4012">
+    <value>Vkročit do aktuálního procesu (F11)</value>
+  </data>
+<data name="Recreated_4013">
+    <value>Vykročit</value>
+  </data>
+<data name="Recreated_4014">
+    <value>Vykročit z aktuálního procesu (Shift+F11)</value>
+  </data>
+<data name="Recreated_4015">
+    <value>Nastavit další příkaz</value>
+  </data>
+<data name="Recreated_4016">
+    <value>Odvinout</value>
+  </data>
+<data name="Recreated_4017">
+    <value>EnC</value>
+  </data>
+<data name="Recreated_4018">
+    <value>■ Zastavit</value>
+  </data>
+<data name="Recreated_4019">
+    <value>Zastavit ladění (Shift+F5)</value>
+  </data>
+<data name="Recreated_4020">
+    <value>Odpojit</value>
+  </data>
+<data name="Recreated_4021">
+    <value>Odpojit od laděného procesu a nechat ho běžet (disconnect, terminateDebuggee=false)</value>
+  </data>
+<data name="Recreated_4022">
+    <value>Odpojit každý připojený/spuštěný proces</value>
+  </data>
+<data name="Recreated_4023">
+    <value>Ukončit všechny ladicí relace</value>
+  </data>
+<data name="Recreated_4024">
+    <value>⟲ Restartovat</value>
+  </data>
+<data name="Recreated_4025">
+    <value>Ukončit a znovu spustit naposledy spuštěný program se stejnými možnostmi</value>
+  </data>
+<data name="Recreated_4026">
+    <value>Výjimky…</value>
+  </data>
+<data name="Recreated_4027">
+    <value>Nakonfigurovat body přerušení výjimek (přerušit při vyvolání podle typu výjimky)</value>
+  </data>
+<data name="Recreated_4028">
+    <value>Moduly…</value>
+  </data>
+<data name="Recreated_4029">
+    <value>Zobrazit načtené moduly shromážděné z událostí modulů DAP, akcí pracovního prostoru a bodů přerušení modulů</value>
+  </data>
+<data name="Recreated_4030">
+    <value>Paměť</value>
+  </data>
+<data name="Recreated_4031">
+    <value>Zobrazit/skrýt panel Paměť (paměť procesu pouze pro čtení v HexView; readMemory DAP, pokud je podporováno, jinak připojení ClrMD pouze pro čtení)</value>
+  </data>
+<data name="Recreated_4032">
+    <value>Zobrazit/skrýt panel Disasemblování (disassemble DAP, pokud je podporováno, jinak ClrMD + Iced.Intel; pokud neexistuje ukazatel instrukce, vrátí se k označenému IL (spravovanému))</value>
+  </data>
+<data name="Recreated_4033">
+    <value>Panely ▾</value>
+  </data>
+<data name="Recreated_4034">
+    <value>Zobrazit/skrýt panely ladicího programu (ukládá se)</value>
+  </data>
+<data name="Recreated_4035">
+    <value>Body přerušení</value>
+  </data>
+<data name="Recreated_4036">
+    <value>Procesy</value>
+  </data>
+<data name="Recreated_4037">
+    <value>Vlákna</value>
+  </data>
+<data name="Recreated_4038">
+    <value>Zásobník volání</value>
+  </data>
+<data name="Recreated_4039">
+    <value>Proměnné / lokální proměnné</value>
+  </data>
+<data name="Recreated_4040">
+    <value>Automatické proměnné</value>
+  </data>
+<data name="Recreated_4041">
+    <value>Statická pole</value>
+  </data>
+<data name="Recreated_4042">
+    <value>Vyhodnotit / sledovat</value>
+  </data>
+<data name="Recreated_4043">
+    <value>Aktivní proces</value>
+  </data>
+<data name="Recreated_4044">
+    <value>Vyberte proces, který řídí panely Vlákna/Zásobník volání/Proměnné/Vyhodnotit. Každý proces vlastní jednu relaci netcoredbg.</value>
+  </data>
+<data name="Recreated_4045">
+    <value>Uplynulý čas</value>
+  </data>
+<data name="Recreated_4046">
+    <value>Program</value>
+  </data>
+<data name="Recreated_4047">
+    <value>Cesta k .dll nebo spustitelnému souboru, který se má ladit</value>
+  </data>
+<data name="Recreated_4048">
+    <value>Vybrat program k ladění</value>
+  </data>
+<data name="Recreated_4049">
+    <value>Spustit ladění…</value>
+  </data>
+<data name="Recreated_4050">
+    <value>Otevře dialog Ladit program (program, argumenty, pracovní adresář, prostředí, zastavení na vstupu)</value>
+  </data>
+<data name="Recreated_4051">
+    <value>▶ Spustit</value>
+  </data>
+<data name="Recreated_4052">
+    <value>Spustit ladicí program (F5, když se neladí). Více spuštění vytvoří nezávislé relace netcoredbg.</value>
+  </data>
+<data name="Recreated_4053">
+    <value>Připojit PID</value>
+  </data>
+<data name="Recreated_4054">
+    <value>1234</value>
+  </data>
+<data name="Recreated_4055">
+    <value>Připojit</value>
+  </data>
+<data name="Recreated_4056">
+    <value>Připojit ladicí program k ID procesu v poli PID</value>
+  </data>
+<data name="Recreated_4057">
+    <value>Připojit k procesu…</value>
+  </data>
+<data name="Recreated_4058">
+    <value>Procházet běžící procesy a připojit se k vybranému spravovanému procesu (procesům)</value>
+  </data>
+<data name="Recreated_4059">
+    <value>Argumenty</value>
+  </data>
+<data name="Recreated_4060">
+    <value>Argumenty příkazového řádku (volitelné)</value>
+  </data>
+<data name="Recreated_4061">
+    <value>Pracovní adresář</value>
+  </data>
+<data name="Recreated_4062">
+    <value>Výchozí je složka programu</value>
+  </data>
+<data name="Recreated_4063">
+    <value>Zastavit na vstupu</value>
+  </data>
+<data name="Recreated_4064">
+    <value>Pozastavit ve vstupním bodu programu před spuštěním uživatelského kódu</value>
+  </data>
+<data name="Recreated_4065">
+    <value>Prostředí…</value>
+  </data>
+<data name="Recreated_4066">
+    <value>Upravit proměnné prostředí předané spuštěnému programu</value>
+  </data>
+<data name="Recreated_4067">
+    <value>Spustit bez ladění</value>
+  </data>
+<data name="Recreated_4068">
+    <value>Spustit program normálně (bez připojeného ladicího programu) se stejnými argumenty, pracovním adresářem a prostředím</value>
+  </data>
+<data name="Recreated_4069">
+    <value>Zastaveno na výjimce:</value>
+  </data>
+<data name="Recreated_4070">
+    <value>Hledat body přerušení (název, popisky, podmínka, modul…)</value>
+  </data>
+<data name="Recreated_4071">
+    <value>Importovat…</value>
+  </data>
+<data name="Recreated_4072">
+    <value>Importovat body přerušení ze souboru XML baseline/dnSpy Next</value>
+  </data>
+<data name="Recreated_4073">
+    <value>Exportovat…</value>
+  </data>
+<data name="Recreated_4074">
+    <value>Exportovat vybrané (nebo odpovídající) body přerušení do souboru XML</value>
+  </data>
+<data name="Recreated_4075">
+    <value>Seřadit</value>
+  </data>
+<data name="Recreated_4076">
+    <value>Vzest.</value>
+  </data>
+<data name="Recreated_4077">
+    <value>Bod přerušení ve funkci…</value>
+  </data>
+<data name="Recreated_4078">
+    <value>Vytvořit funkční bod přerušení DAP (setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4079">
+    <value>Resetovat počty zásahů</value>
+  </data>
+<data name="Recreated_4080">
+    <value>Odebrat odpovídající</value>
+  </data>
+<data name="Recreated_4081">
+    <value>Odebrat všechny body přerušení odpovídající aktuálnímu filtru hledání</value>
+  </data>
+<data name="Recreated_4082">
+    <value>Přepnout odpovídající</value>
+  </data>
+<data name="Recreated_4083">
+    <value>Povolit/zakázat všechny body přerušení odpovídající aktuálnímu filtru hledání</value>
+  </data>
+<data name="Recreated_4084">
+    <value>Podmínka</value>
+  </data>
+<data name="Recreated_4085">
+    <value>Zásah</value>
+  </data>
+<data name="Recreated_4086">
+    <value>Filtr</value>
+  </data>
+<data name="Recreated_4087">
+    <value>Při zásahu</value>
+  </data>
+<data name="Recreated_4088">
+    <value>Přejít na zdroj</value>
+  </data>
+<data name="Recreated_4089">
+    <value>Povolit / zakázat</value>
+  </data>
+<data name="Recreated_4090">
+    <value>Povolit vybrané</value>
+  </data>
+<data name="Recreated_4091">
+    <value>Zakázat vybrané</value>
+  </data>
+<data name="Recreated_4092">
+    <value>Resetovat počet zásahů</value>
+  </data>
+<data name="Recreated_4093">
+    <value>Kopírovat řádek</value>
+  </data>
+<data name="Recreated_4094">
+    <value>Odebrat bod přerušení</value>
+  </data>
+<data name="Recreated_4095">
+    <value>Exportovat vybrané…</value>
+  </data>
+<data name="Recreated_4096">
+    <value>Exportovat odpovídající…</value>
+  </data>
+<data name="Recreated_4097">
+    <value>Importovat body přerušení…</value>
+  </data>
+<data name="Recreated_4098">
+    <value>Odebrat bod přerušení</value>
+  </data>
+<data name="Recreated_4099">
+    <value>Zatím žádné body přerušení.
+Přidejte níže řádky zdroje nebo použijte Bod přerušení ve funkci… k nastavení funkčního bodu přerušení DAP.</value>
+  </data>
+<data name="Recreated_4100">
+    <value>Zdrojový soubor</value>
+  </data>
+<data name="Recreated_4101">
+    <value>/cesta/k/Program.cs</value>
+  </data>
+<data name="Recreated_4102">
+    <value>Vybrat zdrojový soubor</value>
+  </data>
+<data name="Recreated_4103">
+    <value>Řádky: 13 nebo 13; 14</value>
+  </data>
+<data name="Recreated_4104">
+    <value>Nastavit</value>
+  </data>
+<data name="Recreated_4105">
+    <value>Nastavit body přerušení pro tento soubor na uvedených řádcích</value>
+  </data>
+<data name="Recreated_4106">
+    <value>Upravit…</value>
+  </data>
+<data name="Recreated_4107">
+    <value>Odebrat</value>
+  </data>
+<data name="Recreated_4108">
+    <value>Procesy (jedna relace netcoredbg na cíl)</value>
+  </data>
+<data name="Recreated_4109">
+    <value>Vybrat jako aktivní proces</value>
+  </data>
+<data name="Recreated_4110">
+    <value>Pokračovat</value>
+  </data>
+<data name="Recreated_4111">
+    <value>Přerušit</value>
+  </data>
+<data name="Recreated_4112">
+    <value>Ukončit</value>
+  </data>
+<data name="Recreated_4113">
+    <value>▶</value>
+  </data>
+<data name="Recreated_4114">
+    <value>Pokračovat v tomto procesu</value>
+  </data>
+<data name="Recreated_4115">
+    <value>Přerušit tento proces</value>
+  </data>
+<data name="Recreated_4116">
+    <value>↘</value>
+  </data>
+<data name="Recreated_4117">
+    <value>Překročit v tomto procesu (F10)</value>
+  </data>
+<data name="Recreated_4118">
+    <value>⇘</value>
+  </data>
+<data name="Recreated_4119">
+    <value>Vkročit do tohoto procesu (F11)</value>
+  </data>
+<data name="Recreated_4120">
+    <value>↗</value>
+  </data>
+<data name="Recreated_4121">
+    <value>Vykročit z tohoto procesu (Shift+F11)</value>
+  </data>
+<data name="Recreated_4122">
+    <value>Odpojit tento proces (nechá ho běžet)</value>
+  </data>
+<data name="Recreated_4123">
+    <value>Ukončit tento proces</value>
+  </data>
+<data name="Recreated_4124">
+    <value>Žádné procesy. Spuštěním nebo připojením zahájíte ladicí relaci.</value>
+  </data>
+<data name="Recreated_4125">
+    <value>Hledat vlákna (-i ID, -m Spravované, -cat Kategorie, -n Název, -o Umístění, -s Stav, -p Proces)</value>
+  </data>
+<data name="Recreated_4126">
+    <value>ID</value>
+  </data>
+<data name="Recreated_4127">
+    <value>Spravované</value>
+  </data>
+<data name="Recreated_4128">
+    <value>Stav</value>
+  </data>
+<data name="Recreated_4129">
+    <value>Proces</value>
+  </data>
+<data name="Recreated_4130">
+    <value>Přepnout na vlákno</value>
+  </data>
+<data name="Recreated_4131">
+    <value>Přejmenovat (zobrazovaný alias)…</value>
+  </data>
+<data name="Recreated_4132">
+    <value>Kopírovat vše</value>
+  </data>
+<data name="Recreated_4133">
+    <value>Zmrazit vlákno</value>
+  </data>
+<data name="Recreated_4134">
+    <value>Zmrazit toto vlákno (vyžaduje schopnost adaptéru supportsFreezeThread; odešle požadavek DAP freezeThread s threadId).</value>
+  </data>
+<data name="Recreated_4135">
+    <value>Rozmrazit vlákno</value>
+  </data>
+<data name="Recreated_4136">
+    <value>Rozmrazit toto vlákno (vyžaduje schopnost adaptéru supportsThawThread; odešle požadavek DAP thawThread s threadId).</value>
+  </data>
+<data name="Recreated_4137">
+    <value>Žádná vlákna. Vlákna se zobrazí, když se laděný proces pozastaví.</value>
+  </data>
+<data name="Recreated_4138">
+    <value>Zobrazení ▾</value>
+  </data>
+<data name="Recreated_4139">
+    <value>Možnosti zobrazení zásobníku volání (ukládá se)</value>
+  </data>
+<data name="Recreated_4140">
+    <value>Návratový typ (mapovaný na token)</value>
+  </data>
+<data name="Recreated_4141">
+    <value>Posun ukazatele instrukce</value>
+  </data>
+<data name="Recreated_4142">
+    <value>Hledat v zásobníku volání (funkce, soubor, modul)</value>
+  </data>
+<data name="Recreated_4143">
+    <value>Přepnout na rámec</value>
+  </data>
+<data name="Recreated_4144">
+    <value>Přejít na zdrojový kód</value>
+  </data>
+<data name="Recreated_4145">
+    <value>Přejít na zdrojový kód (nová karta)</value>
+  </data>
+<data name="Recreated_4146">
+    <value>Přejít na disasemblování (záložní IL)</value>
+  </data>
+<data name="Recreated_4147">
+    <value>Přidat / přepnout bod přerušení</value>
+  </data>
+<data name="Recreated_4148">
+    <value>Nastavit další příkaz</value>
+  </data>
+<data name="Recreated_4149">
+    <value>Odvinout do rámce</value>
+  </data>
+<data name="Recreated_4150">
+    <value>Upravit a pokračovat</value>
+  </data>
+<data name="Recreated_4151">
+    <value>Zobrazit posun ukazatele instrukce</value>
+  </data>
+<data name="Recreated_4152">
+    <value>Hexadecimální zobrazení</value>
+  </data>
+<data name="Recreated_4153">
+    <value>Oddělovače číslic</value>
+  </data>
+<data name="Recreated_4154">
+    <value>Visual Basic</value>
+  </data>
+<data name="Recreated_4155">
+    <value>Žádný zásobník volání. Pro zobrazení rámců se pozastavte na bodu přerušení nebo proveďte krok.</value>
+  </data>
+<data name="Recreated_4156">
+    <value>Proměnné</value>
+  </data>
+<data name="Recreated_4157">
+    <value>Aktualizovat lokální proměnné, sledování, automatické proměnné a statická pole</value>
+  </data>
+<data name="Recreated_4158">
+    <value>Uložit do souboru…</value>
+  </data>
+<data name="Recreated_4159">
+    <value>Uložit proměnné a sledování do textového souboru</value>
+  </data>
+<data name="Recreated_4160">
+    <value>Lokální proměnné</value>
+  </data>
+<data name="Recreated_4161">
+    <value>Kopírovat název</value>
+  </data>
+<data name="Recreated_4162">
+    <value>Přidat do sledování</value>
+  </data>
+<data name="Recreated_4163">
+    <value>Upravit hodnotu…</value>
+  </data>
+<data name="Recreated_4164">
+    <value>Rozbalit</value>
+  </data>
+<data name="Recreated_4165">
+    <value>Sbalit</value>
+  </data>
+<data name="Recreated_4166">
+    <value>Rozbalit vše</value>
+  </data>
+<data name="Recreated_4167">
+    <value>Sbalit vše</value>
+  </data>
+<data name="Recreated_4168">
+    <value>Zobrazit jen veřejné členy</value>
+  </data>
+<data name="Recreated_4169">
+    <value>Zobrazit surové lokální proměnné</value>
+  </data>
+<data name="Recreated_4170">
+    <value>Celý řetězec</value>
+  </data>
+<data name="Recreated_4171">
+    <value>Zobrazit surovou strukturu objektů</value>
+  </data>
+<data name="Recreated_4172">
+    <value>Zobrazit v paměti</value>
+  </data>
+<data name="Recreated_4173">
+    <value>Přepnout zobrazení jen veřejných členů</value>
+  </data>
+<data name="Recreated_4174">
+    <value>Přepnout zobrazení surových lokálních proměnných</value>
+  </data>
+<data name="Recreated_4175">
+    <value>Přepnout celý řetězec</value>
+  </data>
+<data name="Recreated_4176">
+    <value>Přepnout zobrazení surové struktury objektů</value>
+  </data>
+<data name="Recreated_4177">
+    <value>Přepnout hexadecimální zobrazení</value>
+  </data>
+<data name="Recreated_4178">
+    <value>Přepnout oddělovače číslic</value>
+  </data>
+<data name="Recreated_4179">
+    <value>Načíst paměť na adrese proměnné (readMemory DAP, pokud je podporováno, jinak záložní ClrMD).</value>
+  </data>
+<data name="Recreated_4180">
+    <value>Žádné proměnné. Pro zobrazení lokálních proměnných a argumentů se pozastavte na bodu přerušení nebo proveďte krok.</value>
+  </data>
+<data name="Recreated_4181">
+    <value>Automatické proměnné (odvozené)</value>
+  </data>
+<data name="Recreated_4182">
+    <value>Žádné odvozené automatické proměnné. Automatické proměnné vyhodnocují názvy z aktuálního příkazu a lokálních proměnných ve vybraném rámci (označeno jako odvozené).</value>
+  </data>
+<data name="Recreated_4183">
+    <value>Zatím nebyly vyhodnoceny žádné statické pole. Pozastavte se v rámci s načtenými sestaveními pracovního prostoru a poté proveďte aktualizaci.</value>
+  </data>
+<data name="Recreated_4184">
+    <value>Kliknutím pravým tlačítkem zobrazíte akce</value>
+  </data>
+<data name="Recreated_4185">
+    <value>Výraz (např. a + b)</value>
+  </data>
+<data name="Recreated_4186">
+    <value>Kopírovat výraz</value>
+  </data>
+<data name="Recreated_4187">
+    <value>Vložit výraz</value>
+  </data>
+<data name="Recreated_4188">
+    <value>Vyhodnotit</value>
+  </data>
+<data name="Recreated_4189">
+    <value>Vyhodnotit výraz ve vybraném rámci (Enter)</value>
+  </data>
+<data name="Recreated_4190">
+    <value>Výsledek vyhodnocení se zobrazí zde. Pro vyhodnocení stiskněte v poli Enter.</value>
+  </data>
+<data name="Recreated_4191">
+    <value>Sledování</value>
+  </data>
+<data name="Recreated_4192">
+    <value>Seznamy sledování 1–4 (uloženo v AppSettings)</value>
+  </data>
+<data name="Recreated_4193">
+    <value>Sledování 1</value>
+  </data>
+<data name="Recreated_4194">
+    <value>Sledování 2</value>
+  </data>
+<data name="Recreated_4195">
+    <value>Sledování 3</value>
+  </data>
+<data name="Recreated_4196">
+    <value>Sledování 4</value>
+  </data>
+<data name="Recreated_4197">
+    <value>Znovu vyhodnotit vše</value>
+  </data>
+<data name="Recreated_4198">
+    <value>Znovu vyhodnotit každé sledování ve všech seznamech Sledování 1–4</value>
+  </data>
+<data name="Recreated_4199">
+    <value>Vymazat</value>
+  </data>
+<data name="Recreated_4200">
+    <value>Vymazat aktivní seznam sledování</value>
+  </data>
+<data name="Recreated_4201">
+    <value>Znovu vyhodnotit</value>
+  </data>
+<data name="Recreated_4202">
+    <value>Upravit výraz…</value>
+  </data>
+<data name="Recreated_4203">
+    <value>Upravit výsledek…</value>
+  </data>
+<data name="Recreated_4204">
+    <value>Přidat sledování do aktivního seznamu</value>
+  </data>
+<data name="Recreated_4205">
+    <value>Číst paměť přes readMemory DAP, když adaptér inzeruje supportsReadMemoryRequest.</value>
+  </data>
+<data name="Recreated_4206">
+    <value>Odebrat sledování</value>
+  </data>
+<data name="Recreated_4207">
+    <value>✎</value>
+  </data>
+<data name="Recreated_4208">
+    <value>Upravit výraz sledování</value>
+  </data>
+<data name="Recreated_4209">
+    <value>Odebrat sledování</value>
+  </data>
+<data name="Recreated_4210">
+    <value>V tomto seznamu nejsou žádná sledování. Vyhodnoťte výraz nebo přidejte proměnnou do sledování (seznamy přetrvávají mezi okny).</value>
+  </data>
+<data name="Recreated_4211">
+    <value>Zkopírovat viditelný výstup do schránky</value>
+  </data>
+<data name="Recreated_4212">
+    <value>Vymazat protokol výstupu</value>
+  </data>
+<data name="Recreated_4213">
+    <value>stdout</value>
+  </data>
+<data name="Recreated_4214">
+    <value>stderr</value>
+  </data>
+<data name="Recreated_4215">
+    <value>ladicí program</value>
+  </data>
+<data name="Recreated_4216">
+    <value>moduly</value>
+  </data>
+<data name="Recreated_4217">
+    <value>vlákna</value>
+  </data>
+<data name="Recreated_4218">
+    <value>proces</value>
+  </data>
+<data name="Recreated_4219">
+    <value>výjimky</value>
+  </data>
+<data name="Recreated_4220">
+    <value>načtení modulu</value>
+  </data>
+<data name="Recreated_4221">
+    <value>uvolnění modulu</value>
+  </data>
+<data name="Recreated_4222">
+    <value>filtr kroků</value>
+  </data>
+<data name="Recreated_4223">
+    <value>MDA</value>
+  </data>
+<data name="Recreated_4224">
+    <value>ukončení procesu</value>
+  </data>
+<data name="Recreated_4225">
+    <value>ukončení vlákna</value>
+  </data>
+<data name="Recreated_4226">
+    <value>Zde se zobrazí výstup programu a zprávy ladicího programu.</value>
+  </data>
+<data name="Recreated_4227">
+    <value>Paměť 1–4 (každý proces si uchovává své vlastní čtyři vyrovnávací paměti)</value>
+  </data>
+<data name="Recreated_4228">
+    <value>místní vyrovnávací paměť</value>
+  </data>
+<data name="Recreated_4229">
+    <value>Adresa</value>
+  </data>
+<data name="Recreated_4230">
+    <value>0x7f...</value>
+  </data>
+<data name="Recreated_4231">
+    <value>Bajty</value>
+  </data>
+<data name="Recreated_4232">
+    <value>Přejít</value>
+  </data>
+<data name="Recreated_4233">
+    <value>Načíst živou paměť procesu na adrese (readMemory DAP, pokud je podporováno, jinak čtení paměti ClrMD/OS)</value>
+  </data>
+<data name="Recreated_4234">
+    <value>Moduly</value>
+  </data>
+<data name="Recreated_4235">
+    <value>Načíst rozsahy základní adresy/velikosti načtených modulů přes ClrMD</value>
+  </data>
+<data name="Recreated_4236">
+    <value>Rozsahy modulů (ClrMD)</value>
+  </data>
+<data name="Recreated_4237">
+    <value>Hexadecimální bajty (4D 5A) nebo text</value>
+  </data>
+<data name="Recreated_4238">
+    <value>◀</value>
+  </data>
+<data name="Recreated_4239">
+    <value>Najít předchozí výskyt</value>
+  </data>
+<data name="Recreated_4240">
+    <value>Najít další výskyt</value>
+  </data>
+<data name="Recreated_4241">
+    <value>Zkopírovat vybrané bajty paměti</value>
+  </data>
+<data name="Recreated_4242">
+    <value>Uložit…</value>
+  </data>
+<data name="Recreated_4243">
+    <value>Uložit vyrovnávací paměť do souboru</value>
+  </data>
+<data name="Recreated_4244">
+    <value>Zadejte adresu nahoře a klikněte na Přejít, nebo použijte Zobrazit v paměti z proměnné či modulu. Úpravy se zapíší zpět do laděného procesu, když engine podporuje zápisy do paměti, jinak zůstanou v této místní vyrovnávací paměti.</value>
+  </data>
+<data name="Recreated_4245">
+    <value>Disasemblování nativní paměti na adrese (disassemble DAP, pokud je podporováno, jinak ClrMD + Iced.Intel)</value>
+  </data>
+<data name="Recreated_4246">
+    <value>Aktuální rámec</value>
+  </data>
+<data name="Recreated_4247">
+    <value>Disasemblování na ukazateli instrukce vybraného rámce; když neexistuje nativní IP, zobrazí spravované IL označené IL (managed)</value>
+  </data>
+<data name="Recreated_4248">
+    <value>Kliknutím na Aktuální rámec (nebo zadáním adresy) spustíte disasemblování. Pokud neexistuje nativní ukazatel instrukce, spravované IL se zobrazí výslovně jako IL (managed).</value>
+  </data>
+<data name="Recreated_4249">
+    <value>Procesy: jeden proces netcoredbg na cíl. Zmrazit/Rozmrazit se řídí schopnostmi adaptéru; Zobrazit v paměti používá readMemory DAP se záložním ClrMD; Odvinout do rámce je zakázáno (v DAP není ekvivalent).</value>
+  </data>
+<data name="Recreated_4250">
+    <value>Ladit program</value>
+  </data>
+<data name="Recreated_4251">
+    <value>Nedávné</value>
+  </data>
+<data name="Recreated_4252">
+    <value>Přidat aktuální</value>
+  </data>
+<data name="Recreated_4253">
+    <value>Spustitelný soubor</value>
+  </data>
+<data name="Recreated_4254">
+    <value>Cesta k .dll nebo spustitelnému souboru</value>
+  </data>
+<data name="Recreated_4255">
+    <value>…</value>
+  </data>
+<data name="Recreated_4256">
+    <value>Procházet program</value>
+  </data>
+<data name="Recreated_4257">
+    <value>Pracovní adresář</value>
+  </data>
+<data name="Recreated_4258">
+    <value>Procházet pracovní adresář</value>
+  </data>
+<data name="Recreated_4259">
+    <value>Žádné proměnné prostředí</value>
+  </data>
+<data name="Recreated_4260">
+    <value>Upravit proměnné prostředí</value>
+  </data>
+<data name="Recreated_4261">
+    <value>Verze modulu runtime</value>
+  </data>
+<data name="Recreated_4262">
+    <value>Přerušit v</value>
+  </data>
+<data name="Recreated_4263">
+    <value>Použít hostitelský spustitelný soubor</value>
+  </data>
+<data name="Recreated_4264">
+    <value>hostitelský spustitelný soubor dotnet (volitelné)</value>
+  </data>
+<data name="Recreated_4265">
+    <value>Procházet hostitelský spustitelný soubor</value>
+  </data>
+<data name="Recreated_4266">
+    <value>Argumenty hostitele</value>
+  </data>
+<data name="Recreated_4267">
+    <value>exec</value>
+  </data>
+<data name="Recreated_4268">
+    <value>Časový limit</value>
+  </data>
+<data name="Recreated_4269">
+    <value>Agent ladicího programu</value>
+  </data>
+<data name="Recreated_4270">
+    <value>127.0.0.1</value>
+  </data>
+<data name="Recreated_4271">
+    <value>Port agenta</value>
+  </data>
+<data name="Recreated_4272">
+    <value>Port agenta ladicího programu (0 = vybrat volný port)</value>
+  </data>
+<data name="Recreated_4273">
+    <value>Proces je již pozastaven</value>
+  </data>
+<data name="Recreated_4274">
+    <value>Spustitelný soubor Mono</value>
+  </data>
+<data name="Recreated_4275">
+    <value>mono (PATH) nebo úplná cesta (volitelné)</value>
+  </data>
+<data name="Recreated_4276">
+    <value>Procházet spustitelný soubor mono</value>
+  </data>
+<data name="Recreated_4277">
+    <value>Časový limit připojení</value>
+  </data>
+<data name="Recreated_4278">
+    <value>0 (výchozí) sekund</value>
+  </data>
+<data name="Recreated_4279">
+    <value>.NET se spouští přes netcoredbg (Verze modulu runtime se mapuje na DOTNET_ROLL_FORWARD); Unity/Unity Connect/.NET Framework používají soft debugger Mono; Windows .NET Framework používá CLR CorDebug. CreateProcess se zastaví co nejdříve, jak vybraný engine podporuje.</value>
+  </data>
+<data name="Recreated_4280">
+    <value>Nastavení bodu přerušení</value>
+  </data>
+<data name="Recreated_4281">
+    <value>Přerušit ve funkci (DAP setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4282">
+    <value>Procházet zdrojový soubor</value>
+  </data>
+<data name="Recreated_4283">
+    <value>Řádek</value>
+  </data>
+<data name="Recreated_4284">
+    <value>13</value>
+  </data>
+<data name="Recreated_4285">
+    <value>Funkce</value>
+  </data>
+<data name="Recreated_4286">
+    <value>Namespace.Type::Method nebo Namespace.Type.Method</value>
+  </data>
+<data name="Recreated_4287">
+    <value>Popisky oddělené čárkami (volitelné)</value>
+  </data>
+<data name="Recreated_4288">
+    <value>Bod přerušení povolen</value>
+  </data>
+<data name="Recreated_4289">
+    <value>Podmíněný výraz</value>
+  </data>
+<data name="Recreated_4290">
+    <value>Výraz, např. a > 0</value>
+  </data>
+<data name="Recreated_4291">
+    <value>Je pravda zastaví, když je výraz pravdivý; Při změně uloží hodnotu při prvním zásahu a zastaví pouze tehdy, když se při dalším zásahu změní.</value>
+  </data>
+<data name="Recreated_4292">
+    <value>Počet zásahů</value>
+  </data>
+<data name="Recreated_4293">
+    <value>1</value>
+  </data>
+<data name="Recreated_4294">
+    <value>Přerušit při N-tém zásahu (=), při každém násobku N (Je násobek) nebo při každém zásahu od N včetně (>=). Minimální hodnota je 1.</value>
+  </data>
+<data name="Recreated_4295">
+    <value>např. ProcessId == 0x1234 &amp;&amp; ThreadName == "Main Thread"</value>
+  </data>
+<data name="Recreated_4296">
+    <value>Nápověda k výrazu filtru</value>
+  </data>
+<data name="Recreated_4297">
+    <value>Adaptér netcoredbg DAP nemá nativní pole filtru bodu přerušení. dnSpy Next vyhodnocuje tento výraz na straně klienta při každém zásahu pomocí MachineName, ProcessId, ProcessName, ThreadId a ThreadName.</value>
+  </data>
+<data name="Recreated_4298">
+    <value>Logovat zprávu</value>
+  </data>
+<data name="Recreated_4299">
+    <value>Pokračovat v provádění</value>
+  </data>
+<data name="Recreated_4300">
+    <value>Logovaná zpráva, např. a={a}, b={b}</value>
+  </data>
+<data name="Recreated_4301">
+    <value>Nápověda k logované zprávě / trasovacímu bodu</value>
+  </data>
+<data name="Recreated_4302">
+    <value>Nastavení výjimek</value>
+  </data>
+<data name="Recreated_4303">
+    <value>Hledat: prostý text nebo -n Název / -cat Kategorie / -c Podmínky</value>
+  </data>
+<data name="Recreated_4304">
+    <value>Zobrazit jen povolené</value>
+  </data>
+<data name="Recreated_4305">
+    <value>Zobrazit jen povolené výjimky</value>
+  </data>
+<data name="Recreated_4306">
+    <value>Resetovat hledání</value>
+  </data>
+<data name="Recreated_4307">
+    <value>Resetovat všechna kritéria hledání, aby se zobrazily všechny výjimky</value>
+  </data>
+<data name="Recreated_4308">
+    <value>Nápověda k syntaxi hledání</value>
+  </data>
+<data name="Recreated_4309">
+    <value>Přidat kategorii</value>
+  </data>
+<data name="Recreated_4310">
+    <value>Zadejte název typu výjimky nebo desítkový / 0x kód výjimek COM/HRESULT</value>
+  </data>
+<data name="Recreated_4311">
+    <value>Přidat</value>
+  </data>
+<data name="Recreated_4312">
+    <value>Přidat výjimku do seznamu</value>
+  </data>
+<data name="Recreated_4313">
+    <value>Odebrat vybranou výjimku ze seznamu</value>
+  </data>
+<data name="Recreated_4314">
+    <value>Upravit podmínky…</value>
+  </data>
+<data name="Recreated_4315">
+    <value>Upravit podmínky výjimky</value>
+  </data>
+<data name="Recreated_4316">
+    <value>Povolit viditelné</value>
+  </data>
+<data name="Recreated_4317">
+    <value>Povolit všechny výjimky odpovídající aktuálním kritériím hledání</value>
+  </data>
+<data name="Recreated_4318">
+    <value>Zakázat viditelné</value>
+  </data>
+<data name="Recreated_4319">
+    <value>Zakázat všechny výjimky odpovídající aktuálním kritériím hledání</value>
+  </data>
+<data name="Recreated_4320">
+    <value>Povolit nebo zakázat všechny výjimky odpovídající aktuálním kritériím hledání</value>
+  </data>
+<data name="Recreated_4321">
+    <value>Přerušit u všech výjimek (včetně ošetřených)</value>
+  </data>
+<data name="Recreated_4322">
+    <value>Hledání podporuje -n Název, -cat Kategorie, -c Podmínky a negaci -option!.</value>
+  </data>
+<data name="Recreated_4323">
+    <value>Obnovit výchozí</value>
+  </data>
+<data name="Recreated_4324">
+    <value>Obnovit seznam do výchozího nastavení</value>
+  </data>
+<data name="Recreated_4325">
+    <value>Přerušit při vyvolání</value>
+  </data>
+<data name="Recreated_4326">
+    <value>Typ výjimky</value>
+  </data>
+<data name="Recreated_4327">
+    <value>Podmínky</value>
+  </data>
+<data name="Recreated_4328">
+    <value>Přerušit, když je tato výjimka vyvolána (i když je zachycena)</value>
+  </data>
+<data name="Recreated_4329">
+    <value>Žádné typy výjimek neodpovídají filtru hledání.</value>
+  </data>
+<data name="Recreated_4330">
+    <value>Změny se okamžitě projeví v aktivní ladicí relaci a znovu se použijí při dalším spuštění. Dvojklikem na výjimku upravíte podmínky.</value>
+  </data>
+<data name="Recreated_4331">
+    <value>Hledat: prostý text nebo -n Název / -p Cesta / -s Stav symbolů / -v Verze</value>
+  </data>
+<data name="Recreated_4332">
+    <value>Vzestupně</value>
+  </data>
+<data name="Recreated_4333">
+    <value>Stav symbolů</value>
+  </data>
+<data name="Recreated_4334">
+    <value>Optimalizováno</value>
+  </data>
+<data name="Recreated_4335">
+    <value>Uživatelský kód</value>
+  </data>
+<data name="Recreated_4336">
+    <value>Velikost</value>
+  </data>
+<data name="Recreated_4337">
+    <value>Pořadí načtení</value>
+  </data>
+<data name="Recreated_4338">
+    <value>Kopírovat název souboru</value>
+  </data>
+<data name="Recreated_4339">
+    <value>Otevřít obsahující složku</value>
+  </data>
+<data name="Recreated_4340">
+    <value>Přejít na modul</value>
+  </data>
+<data name="Recreated_4341">
+    <value>Načíst modul</value>
+  </data>
+<data name="Recreated_4342">
+    <value>Otevřít modul z paměti</value>
+  </data>
+<data name="Recreated_4343">
+    <value>Načíst vše</value>
+  </data>
+<data name="Recreated_4344">
+    <value>Uložit modul…</value>
+  </data>
+<data name="Recreated_4345">
+    <value>Paměť 1</value>
+  </data>
+<data name="Recreated_4346">
+    <value>Paměť 2</value>
+  </data>
+<data name="Recreated_4347">
+    <value>Paměť 3</value>
+  </data>
+<data name="Recreated_4348">
+    <value>Paměť 4</value>
+  </data>
+<data name="Recreated_4349">
+    <value>Zatím nejsou načteny žádné moduly.</value>
+  </data>
+<data name="Recreated_4350">
+    <value>Body přerušení modulů (zástupné znaky: NamePattern / PathPattern; uloženo v AppSettings)</value>
+  </data>
+<data name="Recreated_4351">
+    <value>Importovat XML…</value>
+  </data>
+<data name="Recreated_4352">
+    <value>Exportovat XML…</value>
+  </data>
+<data name="Recreated_4353">
+    <value>Povoleno</value>
+  </data>
+<data name="Recreated_4354">
+    <value>Zástupný znak modulu (*.dll)</value>
+  </data>
+<data name="Recreated_4355">
+    <value>Zástupný znak cesty (volitelné)</value>
+  </data>
+<data name="Recreated_4356">
+    <value>Pořadí</value>
+  </data>
+<data name="Recreated_4357">
+    <value>Pořadí řazení</value>
+  </data>
+<data name="Recreated_4358">
+    <value>Type::.cctor</value>
+  </data>
+<data name="Recreated_4359">
+    <value>Dynamický</value>
+  </data>
+<data name="Recreated_4360">
+    <value>V paměti</value>
+  </data>
+<data name="Recreated_4361">
+    <value>Načteno</value>
+  </data>
+<data name="Recreated_4362">
+    <value>Pořadí načtení</value>
+  </data>
+<data name="Recreated_4363">
+    <value>Doména aplikace</value>
+  </data>
+<data name="Recreated_4364">
+    <value>zástupný znak</value>
+  </data>
+<data name="Recreated_4365">
+    <value>Připojit k procesu</value>
+  </data>
+<data name="Recreated_4366">
+    <value>Hledat: prostý text nebo -p Proces / -i ID / -t Nadpis / -T Typ / -a Architektura / -f Název souboru / -c Příkazový řádek</value>
+  </data>
+<data name="Recreated_4367">
+    <value>Jen spravované</value>
+  </data>
+<data name="Recreated_4368">
+    <value>Zobrazit jen spravované procesy .NET zjištěné přes /proc/PID/maps a exe</value>
+  </data>
+<data name="Recreated_4369">
+    <value>Nadpis</value>
+  </data>
+<data name="Recreated_4370">
+    <value>Architektura</value>
+  </data>
+<data name="Recreated_4371">
+    <value>Název souboru</value>
+  </data>
+<data name="Recreated_4372">
+    <value>Příkazový řádek</value>
+  </data>
+<data name="Recreated_4373">
+    <value>Filtru neodpovídají žádné běžící procesy.</value>
+  </data>
+<data name="Recreated_4374">
+    <value>ℹ</value>
+  </data>
+<data name="Recreated_4375">
+    <value>Upravit podmínky</value>
+  </data>
+<data name="Recreated_4376">
+    <value>A</value>
+  </data>
+<data name="Recreated_4377">
+    <value>Název modulu, např. MyAssembly.dll</value>
+  </data>
+<data name="Recreated_4378">
+    <value>Odebrat tuto podmínku</value>
+  </data>
+<data name="Recreated_4379">
+    <value>Žádné podmínky. Kliknutím na Přidat podmínku přidáte podmínku názvu modulu.</value>
+  </data>
+<data name="Recreated_4380">
+    <value>Podmínky modulů se na straně klienta vynucují v dnSpy Next po zastavení na výjimce (vyhodnotí $exception a automaticky pokračuje, když podmínka nevyhoví); filtry netcoredbg DAP podporují pouze přesné názvy typů výjimek.</value>
+  </data>
+<data name="Recreated_4381">
+    <value>Přidat podmínku</value>
+  </data>
+<data name="Recreated_4382">
+    <value>Proměnné prostředí</value>
+  </data>
+<data name="Recreated_4383">
+    <value>Přidat více: KEY1=value1;KEY2="quoted;value";</value>
+  </data>
+<data name="Recreated_4384">
+    <value>Přidat více</value>
+  </data>
+<data name="Recreated_4385">
+    <value>Analyzovat jednu nebo více položek KEY=value oddělených ';' (hodnoty v uvozovkách mohou obsahovat ';')</value>
+  </data>
+<data name="Recreated_4386">
+    <value>Klíč</value>
+  </data>
+<data name="Recreated_4387">
+    <value>NÁZEV</value>
+  </data>
+<data name="Recreated_4388">
+    <value>hodnota</value>
+  </data>
+<data name="Recreated_4389">
+    <value>Žádné proměnné prostředí. Kliknutím na Přidat vytvoříte novou.</value>
+  </data>
+<data name="Recreated_4390">
+    <value>Obnovit na původní</value>
+  </data>
+<data name="Recreated_4391">
+    <value>Nápověda k hledání</value>
+  </data>
+<data name="Recreated_4392">
+    <value>Nápověda k výrazu filtru</value>
+  </data>
+<data name="Recreated_4393">
+    <value>Nápověda k logované zprávě</value>
+  </data>
+<data name="Recreated_4394">
+    <value>Usnadnění ladění obrazu</value>
+  </data>
+<data name="Recreated_4395">
+    <value>Do pracovního prostoru bylo načteno {0} modulů.</value>
+  </data>
+<data name="Recreated_4396">
+    <value>Dialogová okna souborů pracovního prostoru nejsou v tomto okně k dispozici.</value>
+  </data>
+<data name="Recreated_4397">
+    <value>Importovat body přerušení modulů</value>
+  </data>
+<data name="Recreated_4398">
+    <value>Importováno {0} bodů přerušení modulů.</value>
+  </data>
+<data name="Recreated_4399">
+    <value>Import selhal: {0}</value>
+  </data>
+<data name="Recreated_4400">
+    <value>Exportovat body přerušení modulů</value>
+  </data>
+<data name="Recreated_4401">
+    <value>Exportováno {0} bodů přerušení modulů do {1}.</value>
+  </data>
+<data name="Recreated_4402">
+    <value>Export selhal: {0}</value>
+  </data>
+<data name="Recreated_4403">
+    <value>Otevřít panel Paměť na této adrese (readMemory DAP, pokud je podporováno, jinak záložní ClrMD).</value>
+  </data>
+<data name="Recreated_4404">
+    <value>Zobrazit v paměti není k dispozici: tato proměnná nemá adresu paměti (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4405">
+    <value>Žádná vyrovnávací paměť k uložení.</value>
+  </data>
+<data name="Recreated_4406">
+    <value>Uložit paměť</value>
+  </data>
+<data name="Recreated_4407">
+    <value>Uložení selhalo: {0}</value>
+  </data>
+<data name="Recreated_4408">
+    <value>Exportovat body přerušení</value>
+  </data>
+<data name="Recreated_4409">
+    <value>Exportováno do {0}.</value>
+  </data>
+<data name="Recreated_4410">
+    <value>Otevřen zdroj {0}:{1}.</value>
+  </data>
+<data name="Recreated_4411">
+    <value>Nelze otevřít zdroj {0}:{1}.</value>
+  </data>
+<data name="Recreated_4412">
+    <value>Přejít na zdroj selhalo: {0}</value>
+  </data>
+<data name="Recreated_4413">
+    <value>Spustit ke kurzoru vyžaduje otevřený dokument mapující zdrojový řádek rámce.</value>
+  </data>
+<data name="Recreated_4414">
+    <value>Spustit ke kurzoru selhalo: {0}</value>
+  </data>
+<data name="Recreated_4415">
+    <value>Prostředí aktualizováno ({0}).</value>
+  </data>
+<data name="Recreated_4416">
+    <value>Exportovat vybrané body přerušení</value>
+  </data>
+<data name="Recreated_4417">
+    <value>Exportovat odpovídající body přerušení</value>
+  </data>
+<data name="Recreated_4418">
+    <value>Importovat body přerušení</value>
+  </data>
+<data name="Recreated_4419">
+    <value>Nastavit další příkaz vyžaduje vybraný rámec zásobníku s umístěním ve zdroji.</value>
+  </data>
+<data name="Recreated_4420">
+    <value>Cílový řádek zdroje v {0} (aktuálně zastaveno na řádku {1}):</value>
+  </data>
+<data name="Recreated_4421">
+    <value>řádek</value>
+  </data>
+<data name="Recreated_4422">
+    <value>Zadejte kladné číslo řádku pro Nastavit další příkaz.</value>
+  </data>
+<data name="Recreated_4423">
+    <value>Přejmenovat vlákno</value>
+  </data>
+<data name="Recreated_4424">
+    <value>Zobrazovaný alias pro vlákno #{0} ({1}):</value>
+  </data>
+<data name="Recreated_4425">
+    <value>alias (prázdné pro vymazání)</value>
+  </data>
+<data name="Recreated_4426">
+    <value>Spustit ke kurzoru vyžaduje integraci otevřeného hlavního okna.</value>
+  </data>
+<data name="Recreated_4427">
+    <value>Upravit výsledek sledování</value>
+  </data>
+<data name="Recreated_4428">
+    <value>Nový výsledek pro '{0}':</value>
+  </data>
+<data name="Recreated_4429">
+    <value>Upravit výraz sledování</value>
+  </data>
+<data name="Recreated_4430">
+    <value>Výraz pro sledování '{0}':</value>
+  </data>
+<data name="Recreated_4431">
+    <value>výraz</value>
+  </data>
+<data name="Recreated_4432">
+    <value>Uložit proměnné</value>
+  </data>
+<data name="Recreated_4433">
+    <value>Proměnné uloženy do {0}.</value>
+  </data>
+<data name="Recreated_4434">
+    <value>Uložení proměnných selhalo: {0}</value>
+  </data>
+<data name="Recreated_4435">
+    <value>Upravit hodnotu</value>
+  </data>
+<data name="Recreated_4436">
+    <value>Nová hodnota pro {0} (aktuální: {1}):</value>
+  </data>
+<data name="Recreated_4437">
+    <value>Použijte -option! &lt;text> pro shodu se vším, co text NEOBSAHUJE (například -{0}! &lt;text>).</value>
+  </data>
+<data name="Recreated_4438">
+    <value>Tokeny s předponou jako p:&lt;text> jsou přijímány jako aliasy pro -p &lt;text>.</value>
+  </data>
+<data name="Recreated_4439">
+    <value>Přerušit ve funkci</value>
+  </data>
+<data name="Recreated_4440">
+    <value>(žádná funkce)</value>
+  </data>
+<data name="Recreated_4441">
+    <value>(žádný soubor)</value>
+  </data>
+<data name="Recreated_4442">
+    <value>Je pravda</value>
+  </data>
+<data name="Recreated_4443">
+    <value>Při změně</value>
+  </data>
+<data name="Recreated_4444">
+    <value>Je násobek</value>
+  </data>
+<data name="Recreated_4445">
+    <value>Příklad: $CALLERTOKEN: string: {s}</value>
+  </data>
+<data name="Recreated_4446">
+    <value>Použijte {xxx} k vyhodnocení výrazu xxx</value>
+  </data>
+<data name="Recreated_4447">
+    <value>Únikové sekvence: \\ \$ \{ \} \a \b \f \n \r \t \v</value>
+  </data>
+<data name="Recreated_4448">
+    <value>Lze použít následující klíčová slova:</value>
+  </data>
+<data name="Recreated_4449">
+    <value>Zástupné symboly {expression} se vyhodnocují v aktuálním rámci. $PID, $PNAME, $TID, $TNAME, $FUNCTION, $CALLER a $CALLSTACK se formátují na straně klienta z živé ladicí relace; $ADDRESS*, $ADID, $BPADDR a $MID nemají v DAP ekvivalent a vracejí prázdnou hodnotu.</value>
+  </data>
+<data name="Recreated_4450">
+    <value>Zapíše zprávu (s hodnotami {expression} vyhodnocenými v aktuálním rámci) do panelu Výstup a pokračuje v provádění.</value>
+  </data>
+<data name="Recreated_4451">
+    <value>Zapíše zprávu a zastaví se na bodu přerušení (Přerušit a vytisknout zprávu).</value>
+  </data>
+<data name="Recreated_4452">
+    <value>Zadejte název funkce (například Namespace.Type::Method nebo Namespace.Type.Method).</value>
+  </data>
+<data name="Recreated_4453">
+    <value>Názvy funkcí nesmí obsahovat bílé znaky.</value>
+  </data>
+<data name="Recreated_4454">
+    <value>Zadejte cestu ke zdrojovému souboru.</value>
+  </data>
+<data name="Recreated_4455">
+    <value>Řádek musí být kladné číslo.</value>
+  </data>
+<data name="Recreated_4456">
+    <value>Zadejte výraz podmínky nebo zrušte zaškrtnutí Podmíněný výraz.</value>
+  </data>
+<data name="Recreated_4457">
+    <value>Počet zásahů musí být kladné celé číslo (například 3).</value>
+  </data>
+<data name="Recreated_4458">
+    <value>Zadejte logovanou zprávu nebo zrušte zaškrtnutí Logovat zprávu.</value>
+  </data>
+<data name="Recreated_4459">
+    <value>Logovaná zpráva: {0}</value>
+  </data>
+<data name="Recreated_4460">
+    <value>1 proměnná prostředí</value>
+  </data>
+<data name="Recreated_4461">
+    <value>{0} proměnných prostředí</value>
+  </data>
+<data name="Recreated_4462">
+    <value>Neplatný řetězec prostředí.</value>
+  </data>
+<data name="Recreated_4463">
+    <value>Názvy proměnných prostředí nesmějí být prázdné.</value>
+  </data>
+<data name="Recreated_4464">
+    <value>Název proměnné prostředí '{0}' nesmí obsahovat '='.</value>
+  </data>
+<data name="Recreated_4465">
+    <value>Název proměnné prostředí '{0}' nesmí obsahovat bílé znaky.</value>
+  </data>
+<data name="Recreated_4466">
+    <value>Duplicitní proměnná prostředí '{0}'.</value>
+  </data>
+<data name="Recreated_4467">
+    <value>Nepřerušovat</value>
+  </data>
+<data name="Recreated_4468">
+    <value>CreateProcess</value>
+  </data>
+<data name="Recreated_4469">
+    <value>Vstupní bod</value>
+  </data>
+<data name="Recreated_4470">
+    <value>.cctor modulu nebo Vstupní bod</value>
+  </data>
+<data name="Recreated_4471">
+    <value>Automaticky zjistit</value>
+  </data>
+<data name="Recreated_4472">
+    <value>Ladicí engine: programy .NET se spouštějí přes adaptér netcoredbg DAP (hostitel dotnet).</value>
+  </data>
+<data name="Recreated_4473">
+    <value>Ladicí engine: programy .NET Framework se ladí přes engine Windows CLR CorDebug.</value>
+  </data>
+<data name="Recreated_4474">
+    <value>Ladicí engine: sestavení .NET Framework běží na Mono a ladí se přes soft debugger Mono.</value>
+  </data>
+<data name="Recreated_4475">
+    <value>Ladicí engine: spustí přehrávač Unity s proměnnými prostředí agenta ladicího programu Mono (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) a připojí se k jeho soft debuggeru.</value>
+  </data>
+<data name="Recreated_4476">
+    <value>Ladicí engine: připojí se k běžícímu agentovi ladicího programu Unity/Mono (výchozí port 55555, port patchovaného mono.dll Unity).</value>
+  </data>
+<data name="Recreated_4477">
+    <value>Tento ladicí engine není v tomto sestavení k dispozici.</value>
+  </data>
+<data name="Recreated_4478">
+    <value>Spustí program bez zastavení na vstupu.</value>
+  </data>
+<data name="Recreated_4479">
+    <value>Zastaví ve vstupním bodu programu (stopAtEntry=true / start VM).</value>
+  </data>
+<data name="Recreated_4480">
+    <value>Zastaví při vytvoření procesu: ladicí engine se pozastaví co nejdříve to jde (událost vytvoření procesu pro CorDebug/Mono, nejranější zastavení spuštění pro netcoredbg).</value>
+  </data>
+<data name="Recreated_4481">
+    <value>Zastaví na vstupu (stopAtEntry=true) a nastaví skutečný funkční bod přerušení na vstupním bodu programu / .cctor modulu odvozený z metadat pracovního prostoru.</value>
+  </data>
+<data name="Recreated_4482">
+    <value>(nenastaveno)</value>
+  </data>
+<data name="Recreated_4483">
+    <value>Zadejte cestu k programu (.dll nebo spustitelný soubor).</value>
+  </data>
+<data name="Recreated_4484">
+    <value>Soubor neexistuje</value>
+  </data>
+<data name="Recreated_4485">
+    <value>Neplatná cesta k programu: {0}</value>
+  </data>
+<data name="Recreated_4486">
+    <value>Cesta k programu je adresář, nikoli program.</value>
+  </data>
+<data name="Recreated_4487">
+    <value>Program nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_4488">
+    <value>Neplatná cesta k hostiteli: {0}</value>
+  </data>
+<data name="Recreated_4489">
+    <value>Hostitelský spustitelný soubor nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_4490">
+    <value>Pracovní adresář nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_4491">
+    <value>Neplatný pracovní adresář: {0}</value>
+  </data>
+<data name="Recreated_4492">
+    <value>Časový limit musí být nezáporné celé číslo sekund.</value>
+  </data>
+<data name="Recreated_4493">
+    <value>Port připojení musí být v rozsahu 0 (automaticky) až 65535.</value>
+  </data>
+<data name="Recreated_4494">
+    <value>Unity Connect vyžaduje kladný port připojení (výchozí 55555).</value>
+  </data>
+<data name="Recreated_4495">
+    <value>Zadejte adresu agenta ladicího programu (například 127.0.0.1).</value>
+  </data>
+<data name="Recreated_4496">
+    <value>Spustitelný soubor Mono nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_4497">
+    <value>Neplatná cesta ke spustitelnému souboru mono: {0}</value>
+  </data>
+<data name="Recreated_4498">
+    <value>64bitový</value>
+  </data>
+<data name="Recreated_4499">
+    <value>32bitový</value>
+  </data>
+<data name="Recreated_4500">
+    <value>Nesoulad architektury: program je {0}, ale hostitel ladicího programu je {1}.</value>
+  </data>
+<data name="Recreated_4501">
+    <value>Soubor není platný obraz PE.</value>
+  </data>
+<data name="Recreated_4502">
+    <value>Program neobsahuje hlavičku CLR; netcoredbg ladí pouze spravovaná sestavení .NET.</value>
+  </data>
+<data name="Recreated_4503">
+    <value>Název modulu se rovná</value>
+  </data>
+<data name="Recreated_4504">
+    <value>Název modulu se nerovná</value>
+  </data>
+<data name="Recreated_4505">
+    <value> A </value>
+  </data>
+<data name="Recreated_4506">
+    <value>Žádné podmínky. Podmínky Název modulu se rovná/nerovná se na straně klienta vynucují v dnSpy Next po zastavení na výjimce; filtry netcoredbg DAP podporují pouze úplné názvy typů výjimek.</value>
+  </data>
+<data name="Recreated_4507">
+    <value>{0}
+Podmínky modulů se na straně klienta vynucují v dnSpy Next (vyhodnocení $exception po zastavení a automatické pokračování, když podmínka nevyhoví); filtry netcoredbg DAP podporují pouze úplné názvy typů výjimek.</value>
+  </data>
+<data name="Recreated_4508">
+    <value>Kód výjimky (např. 0x80004005 nebo -2147467259)</value>
+  </data>
+<data name="Recreated_4509">
+    <value>Název typu výjimky (např. System.ArgumentException)</value>
+  </data>
+<data name="Recreated_4510">
+    <value>Povoleno {0} z {1} typů výjimek</value>
+  </data>
+<data name="Recreated_4511">
+    <value>{0} typů</value>
+  </data>
+<data name="Recreated_4512">
+    <value>{0} z {1} typů</value>
+  </data>
+<data name="Recreated_4513">
+    <value>Hledat výjimku</value>
+  </data>
+<data name="Recreated_4514">
+    <value>Adaptér: filtr 'all' se zastaví u každé vyvolané výjimky (včetně zachycených). Podmínky jednotlivých výjimek jsou uloženy v modelu, ale netcoredbg DAP je nepodporuje.</value>
+  </data>
+<data name="Recreated_4515">
+    <value>Adaptér: filtry typů výjimek jsou podporovány přes filterOptions (filtry: {0}). Zaškrtnuté typy se zastaví při vyvolání (i když jsou zachyceny). Podmínky modulů pro jednotlivé typy se na straně klienta vynucují v dnSpy Next po zastavení (vyhodnocení $exception + automatické pokračování).</value>
+  </data>
+<data name="Recreated_4516">
+    <value>Adaptér: filterOptions (filtry výjimek pro jednotlivé typy) tento adaptér nepodporuje. K dispozici je pouze filtr 'all'.</value>
+  </data>
+<data name="Recreated_4517">
+    <value>Schopnosti adaptéru se načítají při spuštění ladicí relace. netcoredbg podporuje filtry výjimek pro jednotlivé typy (filterId "all" + úplný název typu) a filtr 'all'; jemné podmínky nejsou podporovány.</value>
+  </data>
+<data name="Recreated_4518">
+    <value>Zadejte kód výjimky (například 0x80004005).</value>
+  </data>
+<data name="Recreated_4519">
+    <value>Zadejte název typu výjimky (například System.ArgumentException).</value>
+  </data>
+<data name="Recreated_4520">
+    <value>'{0}' je již v seznamu výjimek.</value>
+  </data>
+<data name="Recreated_4521">
+    <value>Názvy typů výjimek nesmějí obsahovat bílé znaky.</value>
+  </data>
+<data name="Recreated_4522">
+    <value>Není to spravovaný proces .NET, Mono, Unity ani .NET Framework. Podporované cíle připojení jsou CoreCLR (.NET), Mono, přehrávače/editory Unity a procesy Windows .NET Framework CLR.</value>
+  </data>
+<data name="Recreated_4523">
+    <value>Unity (Mono)</value>
+  </data>
+<data name="Recreated_4524">
+    <value>Mono (.NET Framework)</value>
+  </data>
+<data name="Recreated_4525">
+    <value>Spravované (.NET)</value>
+  </data>
+<data name="Recreated_4526">
+    <value>Nativní</value>
+  </data>
+<data name="Recreated_4527">
+    <value>Vybráno {0}</value>
+  </data>
+<data name="Recreated_4528">
+    <value>1 proces</value>
+  </data>
+<data name="Recreated_4529">
+    <value>{0} procesů</value>
+  </data>
+<data name="Recreated_4530">
+    <value>{0} z {1} procesů</value>
+  </data>
+<data name="Recreated_4531">
+    <value>K připojení k 64bitovým procesům použijte 64bitový dnSpy.</value>
+  </data>
+<data name="Recreated_4532">
+    <value>K připojení k 32bitovým procesům použijte 32bitový dnSpy.</value>
+  </data>
+<data name="Recreated_4533">
+    <value>Hledat proces</value>
+  </data>
+<data name="Recreated_4534">
+    <value>Filtr porovnává sloupce pomocí -p (proces), -i (ID), -t (nadpis), -T (typ), -a (architektura), -f (název souboru), -c (příkazový řádek) nebo prostého textu. Aktualizace znovu vyjmenuje běžící procesy.</value>
+  </data>
+<data name="Recreated_4535">
+    <value>(bez názvu)</value>
+  </data>
+<data name="Recreated_4536">
+    <value>Ano</value>
+  </data>
+<data name="Recreated_4537">
+    <value>Ne</value>
+  </data>
+<data name="Recreated_4538">
+    <value>Otevřít {0} z paměti procesu na 0x{1:X}.</value>
+  </data>
+<data name="Recreated_4539">
+    <value>Otevřete ladicí relaci a aktualizujte s rozsahy modulů pro vyřešení adresy živého modulu.</value>
+  </data>
+<data name="Recreated_4540">
+    <value>Pozastavit při načtení modulu</value>
+  </data>
+<data name="Recreated_4541">
+    <value>Funkční bod přerušení (.cctor / vstup)</value>
+  </data>
+<data name="Recreated_4542">
+    <value>Libovolné</value>
+  </data>
+<data name="Recreated_4543">
+    <value>Moduly se shromažďují z událostí modulů DAP, zatímco je aktivní ladicí relace. Spusťte relaci nebo se k ní připojte a poté klikněte na Aktualizovat.</value>
+  </data>
+<data name="Recreated_4544">
+    <value>Moduly se shromažďují z událostí modulů DAP (netcoredbg neimplementuje požadavek DAP 'modules': E_NOTIMPL 0x80004001). Adresy/velikosti modulů se překládají z živého připojení ClrMD/rozsahu modulů, pokud je k dispozici; chybějící pole jsou zobrazena jako —.</value>
+  </data>
+<data name="Recreated_4545">
+    <value>Hledat modul</value>
+  </data>
+<data name="Recreated_4546">
+    <value>Otevřít {0} na 0x{1:X} v okně Paměť; upravitelné vyrovnávací paměti se zapisují zpět, když engine podporuje zápisy do paměti.</value>
+  </data>
+<data name="Recreated_4547">
+    <value>Zobrazit v paměti vyžaduje načtenou adresu modulu. Aktualizujte rozsahy modulů, zatímco je aktivní ladicí relace; poté vyberte Paměť 1-4.</value>
+  </data>
+<data name="Recreated_4548">
+    <value>1 modul</value>
+  </data>
+<data name="Recreated_4549">
+    <value>{0} modulů</value>
+  </data>
+<data name="Recreated_4550">
+    <value>{0} z {1} modulů</value>
+  </data>
+<data name="Recreated_4551">
+    <value>Rozsahy modulů nejsou k dispozici.</value>
+  </data>
+<data name="Recreated_4552">
+    <value>Přeloženy adresy pro {0} z {1} modulů z ClrMD.</value>
+  </data>
+<data name="Recreated_4553">
+    <value>Rozsahy modulů selhaly: {0}</value>
+  </data>
+<data name="Recreated_4554">
+    <value>Modul nemá cestu k souboru.</value>
+  </data>
+<data name="Recreated_4555">
+    <value>Obsahující složka nebyla nalezena pro {0}.</value>
+  </data>
+<data name="Recreated_4556">
+    <value>Otevřena složka {0}.</value>
+  </data>
+<data name="Recreated_4557">
+    <value>Nelze otevřít složku: {0}</value>
+  </data>
+<data name="Recreated_4558">
+    <value>Není vybrán žádný modul.</value>
+  </data>
+<data name="Recreated_4559">
+    <value>Navigace pracovního prostoru není v tomto okně k dispozici.</value>
+  </data>
+<data name="Recreated_4560">
+    <value>Modul {0} nemá cestu k otevření.</value>
+  </data>
+<data name="Recreated_4561">
+    <value>Soubor modulu nebyl nalezen: {0}. Použijte 'Otevřít modul z paměti' k načtení živého obrazu.</value>
+  </data>
+<data name="Recreated_4562">
+    <value>Nelze načíst modul {0} do pracovního prostoru.</value>
+  </data>
+<data name="Recreated_4563">
+    <value>Modul {0} není načten v pracovním prostoru.</value>
+  </data>
+<data name="Recreated_4564">
+    <value>Vybrán modul {0} v Prohlížeči assembly.</value>
+  </data>
+<data name="Recreated_4565">
+    <value>Načítání pracovního prostoru není v tomto okně k dispozici.</value>
+  </data>
+<data name="Recreated_4566">
+    <value>Načteno {0} do pracovního prostoru.</value>
+  </data>
+<data name="Recreated_4567">
+    <value>Nelze načíst {0}.</value>
+  </data>
+<data name="Recreated_4568">
+    <value>{0} nemá adresu v paměti. Aktualizujte, když je ladicí relace pozastavena.</value>
+  </data>
+<data name="Recreated_4569">
+    <value>{0} nemá známou velikost obrazu v paměti. Nejprve aktualizujte rozsahy modulů.</value>
+  </data>
+<data name="Recreated_4570">
+    <value>Čtení paměti procesu vyžaduje ladicí engine s rozšířenou podporou paměti.</value>
+  </data>
+<data name="Recreated_4571">
+    <value>Zrušeno.</value>
+  </data>
+<data name="Recreated_4572">
+    <value>nebyly vráceny žádné bajty</value>
+  </data>
+<data name="Recreated_4573">
+    <value>Nelze přečíst {0} z paměti: {1}</value>
+  </data>
+<data name="Recreated_4574">
+    <value>Načteno {0} z paměti procesu ({1} bajtů).</value>
+  </data>
+<data name="Recreated_4575">
+    <value>Nelze načíst {0} z paměti: {1}</value>
+  </data>
+<data name="Recreated_4576">
+    <value>{0} nemá adresu v paměti. Aktualizujte, když je aktivní ladicí relace.</value>
+  </data>
+<data name="Recreated_4577">
+    <value>Okno Ladicí program není v tomto okně k dispozici.</value>
+  </data>
+<data name="Recreated_4578">
+    <value>Zobrazuje se {0} na 0x{1:X} v Paměť {2}.</value>
+  </data>
+<data name="Recreated_4579">
+    <value>Nelze otevřít Paměť {0} pro {1}.</value>
+  </data>
+<data name="Recreated_4580">
+    <value>Uložení není v tomto okně k dispozici.</value>
+  </data>
+<data name="Recreated_4581">
+    <value>{0} nemá cestu na disku ani rozsah v paměti pro uložení.</value>
+  </data>
+<data name="Recreated_4582">
+    <value>Uložit modul</value>
+  </data>
+<data name="Recreated_4583">
+    <value>Uložení zrušeno.</value>
+  </data>
+<data name="Recreated_4584">
+    <value>Uloženo {0} z paměti procesu ({1} bajtů) do {2}.</value>
+  </data>
+<data name="Recreated_4585">
+    <value>Uloženo {0} do {1}.</value>
+  </data>
+<data name="Recreated_4586">
+    <value>Soubor modulu nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_4587">
+    <value>Protokol: {0}</value>
+  </data>
+<data name="Recreated_4588">
+    <value>Protokol (přerušení): {0}</value>
+  </data>
+<data name="Recreated_4589">
+    <value>(funkce)</value>
+  </data>
+<data name="Recreated_4590">
+    <value>Čeká</value>
+  </data>
+<data name="Recreated_4591">
+    <value>Ověřeno</value>
+  </data>
+<data name="Recreated_4592">
+    <value>Neověřeno</value>
+  </data>
+<data name="Recreated_4593">
+    <value> (při změně)</value>
+  </data>
+<data name="Recreated_4594">
+    <value>Podmínka{0}: {1}</value>
+  </data>
+<data name="Recreated_4595">
+    <value>Počet zásahů: {0}</value>
+  </data>
+<data name="Recreated_4596">
+    <value>Filtr: {0}</value>
+  </data>
+<data name="Recreated_4597">
+    <value>Zakázáno — neodesílá se ladicímu programu</value>
+  </data>
+<data name="Recreated_4598">
+    <value>Čeká — naváže se po spuštění relace</value>
+  </data>
+<data name="Recreated_4599">
+    <value>Čeká — dosud nenavázáno</value>
+  </data>
+<data name="Recreated_4600">
+    <value>Navázáno</value>
+  </data>
+<data name="Recreated_4601">
+    <value>
+Dočasný (Spustit ke kurzoru); odebere se po zastavení provádění.</value>
+  </data>
+<data name="Recreated_4602">
+    <value>
+Popisky: </value>
+  </data>
+<data name="Recreated_4603">
+    <value>
+Zásahy: </value>
+  </data>
+<data name="Recreated_4604">
+    <value>(neznámé)</value>
+  </data>
+<data name="Recreated_4605">
+    <value>Neznámé</value>
+  </data>
+<data name="Recreated_4606">
+    <value>Nejnižší</value>
+  </data>
+<data name="Recreated_4607">
+    <value>Nižší než normální</value>
+  </data>
+<data name="Recreated_4608">
+    <value>Normální</value>
+  </data>
+<data name="Recreated_4609">
+    <value>Vyšší než normální</value>
+  </data>
+<data name="Recreated_4610">
+    <value>Nejvyšší</value>
+  </data>
+<data name="Recreated_4611">
+    <value>[zmrazeno] </value>
+  </data>
+<data name="Recreated_4612">
+    <value>{0}Vlákno {1}</value>
+  </data>
+<data name="Recreated_4613">
+    <value>{0}#{1}  {2} ({3})</value>
+  </data>
+<data name="Recreated_4614">
+    <value>{0}#{1}  {2}</value>
+  </data>
+<data name="Recreated_4615">
+    <value>Vlákno {0}: {1} (spravované {2}, {3})</value>
+  </data>
+<data name="Recreated_4616">
+    <value> (přezdívka: {0})</value>
+  </data>
+<data name="Recreated_4617">
+    <value>
+Stav: {0}</value>
+  </data>
+<data name="Recreated_4618">
+    <value>
+Umístění: {0}</value>
+  </data>
+<data name="Recreated_4619">
+    <value>
+Doména aplikace: {0}</value>
+  </data>
+<data name="Recreated_4620">
+    <value>
+Proces: {0}</value>
+  </data>
+<data name="Recreated_4621">
+    <value>
+(zmrazeno)</value>
+  </data>
+<data name="Recreated_4622">
+    <value>(žádný zdroj)</value>
+  </data>
+<data name="Recreated_4623">
+    <value>(neznámý modul)</value>
+  </data>
+<data name="Recreated_4624">
+    <value>Rozsah</value>
+  </data>
+<data name="Recreated_4625">
+    <value>(načítání…)</value>
+  </data>
+<data name="Recreated_4626">
+    <value>(rozbalením načíst)</value>
+  </data>
+<data name="Recreated_4627">
+    <value>(žádné podřízené hodnoty)</value>
+  </data>
+<data name="Recreated_4628">
+    <value>(nedostupné)</value>
+  </data>
+<data name="Recreated_4629">
+    <value>{0} (odvozené{1})</value>
+  </data>
+<data name="Recreated_4630">
+    <value>Vyhodnocení selhalo.</value>
+  </data>
+<data name="Recreated_4631">
+    <value>(modul bez názvu)</value>
+  </data>
+<data name="Recreated_4632">
+    <value>Spouštění</value>
+  </data>
+<data name="Recreated_4633">
+    <value>Běží</value>
+  </data>
+<data name="Recreated_4634">
+    <value>Pozastaveno</value>
+  </data>
+<data name="Recreated_4635">
+    <value>Pozastaveno ({0})</value>
+  </data>
+<data name="Recreated_4636">
+    <value>Ukončeno ({0})</value>
+  </data>
+<data name="Recreated_4637">
+    <value>Ukončeno</value>
+  </data>
+<data name="Recreated_4638">
+    <value>Neladí se</value>
+  </data>
+<data name="Recreated_4639">
+    <value>Služba ladicího programu není k dispozici. Ujistěte se, že je načteno rozšíření ladicího programu.</value>
+  </data>
+<data name="Recreated_4640">
+    <value>Připraveno. Nastavte body přerušení a spusťte program (nebo se připojte k procesu).</value>
+  </data>
+<data name="Recreated_4641">
+    <value>Rozšíření ladicího programu není k dispozici</value>
+  </data>
+<data name="Recreated_4642">
+    <value>Ladicí program DAP připraven</value>
+  </data>
+<data name="Recreated_4643">
+    <value>Zobrazit v paměti čte paměť procesu pomocí readMemory DAP (adaptér inzeruje supportsReadMemoryRequest).</value>
+  </data>
+<data name="Recreated_4644">
+    <value>Zobrazit v paměti čte paměť procesu přes záložní ClrMD (adaptér neinzeruje supportsReadMemoryRequest).</value>
+  </data>
+<data name="Recreated_4645">
+    <value>Zobrazit v paměti není k dispozici: služba ladicího programu neposkytuje čtení paměti.</value>
+  </data>
+<data name="Recreated_4646">
+    <value>Upravit výsledek sledování přes setExpression DAP (adaptér inzeruje supportsSetExpression).</value>
+  </data>
+<data name="Recreated_4647">
+    <value>Úprava výsledku sledování není k dispozici: adaptér neinzeruje DAP supportsSetExpression.</value>
+  </data>
+<data name="Recreated_4648">
+    <value>Nastavit další příkaz používá gotoTargets + goto DAP (adaptér inzeruje supportsGotoTargetsRequest).</value>
+  </data>
+<data name="Recreated_4649">
+    <value>Aktuální ladicí adaptér nepodporuje Nastavit další příkaz: DAP supportsGotoTargetsRequest je false; netcoredbg vrací E_NOTIMPL (0x80004001) pro gotoTargets/goto. Nepoužívá se simulace dočasným bodem přerušení.</value>
+  </data>
+<data name="Recreated_4650">
+    <value>Odvinout do rámce používá operaci unwindToFrame adaptéru.</value>
+  </data>
+<data name="Recreated_4651">
+    <value>Adaptér netcoredbg nepodporuje Odvinout do rámce (DAP nemá požadavek unwind-to-frame).</value>
+  </data>
+<data name="Recreated_4652">
+    <value>Upravit a pokračovat vygeneruje skutečnou rozdílovou sadu metadat/IL/PDB Roslyn a odešle ji přes patchovaný požadavek netcoredbg applyDeltas (ICorDebugModule2::ApplyChanges).</value>
+  </data>
+<data name="Recreated_4653">
+    <value>Aktuální ladicí adaptér nepodporuje Upravit a pokračovat (neinzeruje supportsEditAndContinue / applyDeltas).</value>
+  </data>
+<data name="Recreated_4654">
+    <value>Upravena pouze místní vyrovnávací paměť (žádná živá základní adresa).</value>
+  </data>
+<data name="Recreated_4655">
+    <value>Upravena místní vyrovnávací paměť (změněna délka; zápis naživo není možný).</value>
+  </data>
+<data name="Recreated_4656">
+    <value>Upravena místní vyrovnávací paměť; aktivní ladicí engine nepodporuje zápisy do paměti.</value>
+  </data>
+<data name="Recreated_4657">
+    <value>Zapsáno {0} bajtů na 0x{1:X} do laděného procesu ({2}).</value>
+  </data>
+<data name="Recreated_4658">
+    <value>Upravena místní vyrovnávací paměť; zápis do živé paměti selhal: {0}</value>
+  </data>
+<data name="Recreated_4659">
+    <value>IL (managed) — disasemblování spravovaného IL, nikoli nativní strojový kód.</value>
+  </data>
+<data name="Recreated_4660">
+    <value>1 řádek</value>
+  </data>
+<data name="Recreated_4661">
+    <value>{0} řádků</value>
+  </data>
+<data name="Recreated_4662">
+    <value>Zadejte platnou hexadecimální adresu paměti (například 0x7f... nebo 7ff...).</value>
+  </data>
+<data name="Recreated_4663">
+    <value>Zadejte kladný počet bajtů (desítkově nebo hexadecimálně s předponou 0x).</value>
+  </data>
+<data name="Recreated_4664">
+    <value>Čtení paměti není k dispozici: služba ladicího programu neimplementuje IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4665">
+    <value>Adresa 0x0 není čitelná.</value>
+  </data>
+<data name="Recreated_4666">
+    <value>Čtení {0} bajtů na 0x{1:X}…</value>
+  </data>
+<data name="Recreated_4667">
+    <value>Čtení paměti na 0x{0:X} selhalo.</value>
+  </data>
+<data name="Recreated_4668">
+    <value>Paměť procesu</value>
+  </data>
+<data name="Recreated_4669">
+    <value>{0} (záložní; chyba DAP readMemory: {1})</value>
+  </data>
+<data name="Recreated_4670">
+    <value>Paměť 0x{0:X}</value>
+  </data>
+<data name="Recreated_4671">
+    <value>Přečteno {0} bajtů na 0x{1:X} z {2}.</value>
+  </data>
+<data name="Recreated_4672">
+    <value>Paměť: přečteno {0} bajtů na 0x{1:X} přes {2}.</value>
+  </data>
+<data name="Recreated_4673">
+    <value>Čtení paměti na 0x{0:X} selhalo: {1}</value>
+  </data>
+<data name="Recreated_4674">
+    <value>Rozsahy modulů nejsou k dispozici: služba ladicího programu neimplementuje IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4675">
+    <value>Nelze přečíst rozsahy modulů.</value>
+  </data>
+<data name="Recreated_4676">
+    <value>Rozsahy modulů: {0}</value>
+  </data>
+<data name="Recreated_4677">
+    <value>1 rozsah modulu (připojení ClrMD pouze pro čtení)</value>
+  </data>
+<data name="Recreated_4678">
+    <value>{0} rozsahů modulů (připojení ClrMD pouze pro čtení)</value>
+  </data>
+<data name="Recreated_4679">
+    <value>Zobrazit v paměti není k dispozici pro '{0}': proměnná nemá adresu paměti (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4680">
+    <value>Modul {0}</value>
+  </data>
+<data name="Recreated_4681">
+    <value>Zadejte hexadecimální bajty (například 4D 5A) nebo text k nalezení.</value>
+  </data>
+<data name="Recreated_4682">
+    <value>Vzor nebyl nalezen v {0}.</value>
+  </data>
+<data name="Recreated_4683">
+    <value>Nalezeno na posunu 0x{0:X} (adresa 0x{1:X}).</value>
+  </data>
+<data name="Recreated_4684">
+    <value>Uloženo {0} bajtů do {1}.</value>
+  </data>
+<data name="Recreated_4685">
+    <value>Zadejte platnou hexadecimální adresu k disasemblování (například 0x7f... nebo 7ff...).</value>
+  </data>
+<data name="Recreated_4686">
+    <value>Disasemblování není k dispozici: služba ladicího programu neimplementuje IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4687">
+    <value>Adresu 0x0 nelze disasemblováním zpracovat.</value>
+  </data>
+<data name="Recreated_4688">
+    <value>Disasemblování na 0x{0:X}…</value>
+  </data>
+<data name="Recreated_4689">
+    <value>Disasemblování na 0x{0:X} selhalo.</value>
+  </data>
+<data name="Recreated_4690">
+    <value>Nativní disasemblování</value>
+  </data>
+<data name="Recreated_4691">
+    <value>{0} (záložní; chyba DAP disassemble: {1})</value>
+  </data>
+<data name="Recreated_4692">
+    <value> z {0}</value>
+  </data>
+<data name="Recreated_4693">
+    <value>Disasemblováno {0} instrukcí na 0x{1:X}{2} přes {3}.</value>
+  </data>
+<data name="Recreated_4694">
+    <value>Disasemblování: {0} instrukcí na 0x{1:X} přes {2}.</value>
+  </data>
+<data name="Recreated_4695">
+    <value>Disasemblování na 0x{0:X} selhalo: {1}</value>
+  </data>
+<data name="Recreated_4696">
+    <value>Pro disasemblování aktuálního rámce počkejte, až bude laděný proces pozastaven.</value>
+  </data>
+<data name="Recreated_4697">
+    <value>Není vybrán žádný rámec zásobníku aplikace.</value>
+  </data>
+<data name="Recreated_4698">
+    <value>Překládá se ukazatel instrukce pro {0}…</value>
+  </data>
+<data name="Recreated_4699">
+    <value>ukazatel instrukce</value>
+  </data>
+<data name="Recreated_4700">
+    <value>Nativní disasemblování na 0x{0:X} ({1}) pro {2}.</value>
+  </data>
+<data name="Recreated_4701">
+    <value>adaptér a procházení zásobníku nevrátily žádný ukazatel instrukce</value>
+  </data>
+<data name="Recreated_4702">
+    <value>nativní disasemblování selhalo</value>
+  </data>
+<data name="Recreated_4703">
+    <value>Nelze zobrazit disasemblování pro {0}: nativní ukazatel instrukce není dostupný ({1}); disasemblování spravovaného IL selhalo ({2}).</value>
+  </data>
+<data name="Recreated_4704">
+    <value>IL (managed)</value>
+  </data>
+<data name="Recreated_4705">
+    <value>Nativní ukazatel instrukce není dostupný ({0}); zobrazuje se disasemblování IL (managed) pro {1}.</value>
+  </data>
+<data name="Recreated_4706">
+    <value>Disasemblování: zobrazuje se IL (managed) pro {0} (nativní IP není dostupné: {1}).</value>
+  </data>
+<data name="Recreated_4707">
+    <value>modul rámce '{0}' není načten v pracovním prostoru</value>
+  </data>
+<data name="Recreated_4708">
+    <value>nelze analyzovat název metody z '{0}'</value>
+  </data>
+<data name="Recreated_4709">
+    <value>metoda '{0}' nebyla nalezena v '{1}'</value>
+  </data>
+<data name="Recreated_4710">
+    <value>dekompilátor IL nevrátil žádný text</value>
+  </data>
+<data name="Recreated_4711">
+    <value>zrušeno</value>
+  </data>
+<data name="Recreated_4712">
+    <value>Okno ladicího programu je zavřeno.</value>
+  </data>
+<data name="Recreated_4713">
+    <value>Nastavit další příkaz není k dispozici: služba ladicího programu neimplementuje IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4714">
+    <value>Nastavit další příkaz vyžaduje zastavené vlákno.</value>
+  </data>
+<data name="Recreated_4715">
+    <value>Nastavit další příkaz přesunul provádění na {0}:{1}</value>
+  </data>
+<data name="Recreated_4716">
+    <value> (cíl goto {0}).</value>
+  </data>
+<data name="Recreated_4717">
+    <value>Nastavit další příkaz selhal.</value>
+  </data>
+<data name="Recreated_4718">
+    <value>Nastavit další příkaz selhal: {0}</value>
+  </data>
+<data name="Recreated_4719">
+    <value>Nastavit další příkaz byl zrušen.</value>
+  </data>
+<data name="Recreated_4720">
+    <value>Odvinout do rámce vyžaduje vybraný rámec zásobníku.</value>
+  </data>
+<data name="Recreated_4721">
+    <value>Odvinout do rámce není k dispozici: služba ladicího programu neimplementuje IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4722">
+    <value>Provádění odvinuto do {0}.</value>
+  </data>
+<data name="Recreated_4723">
+    <value>Odvinout do rámce selhalo.</value>
+  </data>
+<data name="Recreated_4724">
+    <value>Odvinout do rámce selhalo: {0}</value>
+  </data>
+<data name="Recreated_4725">
+    <value>Upravit a pokračovat není k dispozici: služba ladicího programu neimplementuje IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4726">
+    <value>Pro aktuální zastavenou metodu není k dispozici žádné upravené tělo metody.</value>
+  </data>
+<data name="Recreated_4727">
+    <value>Upravit a pokračovat: {0}</value>
+  </data>
+<data name="Recreated_4728">
+    <value>Generování rozdílové sady Roslyn EnC selhalo.</value>
+  </data>
+<data name="Recreated_4729">
+    <value>Změny Upravit a pokračovat byly použity.</value>
+  </data>
+<data name="Recreated_4730">
+    <value>Upravit a pokračovat selhalo.</value>
+  </data>
+<data name="Recreated_4731">
+    <value>Upravit a pokračovat selhalo: {0}</value>
+  </data>
+<data name="Recreated_4732">
+    <value>Počkejte, až bude laděný proces pozastaven v metodě, kterou chcete upravit.</value>
+  </data>
+<data name="Recreated_4733">
+    <value>Není vybrán žádný rámec zásobníku.</value>
+  </data>
+<data name="Recreated_4734">
+    <value>Modul '{0}' zastaveného rámce není načten v pracovním prostoru.</value>
+  </data>
+<data name="Recreated_4735">
+    <value>Pro {0} nebylo nalezeno žádné upravené tělo metody. Před vyvoláním Upravit a pokračovat otevřete dialog Instrukce IL dané metody a upravte její tělo.</value>
+  </data>
+<data name="Recreated_4736">
+    <value>Nelze najít metodu '{0}' v modulu '{1}'.</value>
+  </data>
+<data name="Recreated_4737">
+    <value>Původní token metody 0x{0:X8} nebyl nalezen v '{1}'.</value>
+  </data>
+<data name="Recreated_4738">
+    <value>Tělo metody {0} v pracovním prostoru odpovídá původnímu modulu; před vyvoláním Upravit a pokračovat upravte její IL v Instrukcích IL.</value>
+  </data>
+<data name="Recreated_4739">
+    <value>prázdný výstup</value>
+  </data>
+<data name="Recreated_4740">
+    <value>Dekompilace upravené metody {0} selhala: {1}</value>
+  </data>
+<data name="Recreated_4741">
+    <value>Původní zdroj '{0}' není k dispozici a dekompilace původního modulu selhala: {1}</value>
+  </data>
+<data name="Recreated_4742">
+    <value>Nelze vložit upravené tělo metody do zdroje.</value>
+  </data>
+<data name="Recreated_4743">
+    <value>Spouštění…</value>
+  </data>
+<data name="Recreated_4744">
+    <value>Pozastaveno na bodu přerušení</value>
+  </data>
+<data name="Recreated_4745">
+    <value>Pozastaveno na vstupu</value>
+  </data>
+<data name="Recreated_4746">
+    <value>Pozastaveno (krok)</value>
+  </data>
+<data name="Recreated_4747">
+    <value>Pozastaveno (výjimka)</value>
+  </data>
+<data name="Recreated_4748">
+    <value>Pozastaveno (načtení modulu)</value>
+  </data>
+<data name="Recreated_4749">
+    <value>Ukončeno (kód {0})</value>
+  </data>
+<data name="Recreated_4750">
+    <value>Žádné proměnné prostředí</value>
+  </data>
+<data name="Recreated_4751">
+    <value>1 proměnná prostředí</value>
+  </data>
+<data name="Recreated_4752">
+    <value>{0} proměnných prostředí</value>
+  </data>
+<data name="Recreated_4753">
+    <value>Žádný proces</value>
+  </data>
+<data name="Recreated_4754">
+    <value>Výjimka</value>
+  </data>
+<data name="Recreated_4755">
+    <value> [{0}]</value>
+  </data>
+<data name="Recreated_4756">
+    <value>Stav</value>
+  </data>
+<data name="Recreated_4757">
+    <value>1 bod přerušení</value>
+  </data>
+<data name="Recreated_4758">
+    <value>{0} bodů přerušení</value>
+  </data>
+<data name="Recreated_4759">
+    <value>Spravované ID</value>
+  </data>
+<data name="Recreated_4760">
+    <value>Priorita</value>
+  </data>
+<data name="Recreated_4761">
+    <value>Maska spříznění</value>
+  </data>
+<data name="Recreated_4762">
+    <value>Počet pozastavení</value>
+  </data>
+<data name="Recreated_4763">
+    <value>Není vybrán žádný rámec</value>
+  </data>
+<data name="Recreated_4764">
+    <value>Neplatné proměnné prostředí.</value>
+  </data>
+<data name="Recreated_4765">
+    <value>Služba ladicího programu není k dispozici.</value>
+  </data>
+<data name="Recreated_4766">
+    <value>Zadejte cestu k programu ke spuštění (.dll nebo spustitelný soubor).</value>
+  </data>
+<data name="Recreated_4767">
+    <value>Ladicí operace již probíhá.</value>
+  </data>
+<data name="Recreated_4768">
+    <value>Proměnné prostředí vyžadují pokročilou službu DAP ladicího programu.</value>
+  </data>
+<data name="Recreated_4769">
+    <value>Spuštění selhalo</value>
+  </data>
+<data name="Recreated_4770">
+    <value>Zadejte platné kladné ID procesu k připojení.</value>
+  </data>
+<data name="Recreated_4771">
+    <value>Připojení selhalo</value>
+  </data>
+<data name="Recreated_4772">
+    <value>Bylo vyžádáno přerušení všeho.</value>
+  </data>
+<data name="Recreated_4773">
+    <value>Laděný proces neběží.</value>
+  </data>
+<data name="Recreated_4774">
+    <value>Pozastavování…</value>
+  </data>
+<data name="Recreated_4775">
+    <value>Laděný proces není pozastaven.</value>
+  </data>
+<data name="Recreated_4776">
+    <value>Zastavování procesu…</value>
+  </data>
+<data name="Recreated_4777">
+    <value>Proces zastaven.</value>
+  </data>
+<data name="Recreated_4778">
+    <value>Zastavování ladicí relace…</value>
+  </data>
+<data name="Recreated_4779">
+    <value>Odpojit je k dispozici pouze pro ladicí relaci.</value>
+  </data>
+<data name="Recreated_4780">
+    <value>Aktuální adaptér ladicího programu nepodporuje Odpojit.</value>
+  </data>
+<data name="Recreated_4781">
+    <value>Odpojování od laděného procesu…</value>
+  </data>
+<data name="Recreated_4782">
+    <value>Odpojeno — laděný proces pokračuje v běhu bez ladicího programu.</value>
+  </data>
+<data name="Recreated_4783">
+    <value>Restartovat je k dispozici pouze pro ladicí relaci.</value>
+  </data>
+<data name="Recreated_4784">
+    <value>Restartovat je k dispozici pouze po spuštění programu (nikoli po připojení).</value>
+  </data>
+<data name="Recreated_4785">
+    <value>Restartování ladicí relace…</value>
+  </data>
+<data name="Recreated_4786">
+    <value>Spustit bez ladění vyžaduje rozšíření ladicího programu.</value>
+  </data>
+<data name="Recreated_4787">
+    <value>Spustit bez ladění selhalo</value>
+  </data>
+<data name="Recreated_4788">
+    <value>Zadejte jedno nebo více kladných čísel řádků (například 13 nebo 13; 14).</value>
+  </data>
+<data name="Recreated_4789">
+    <value>Zadejte cestu ke zdrojovému souboru pro bod (body) přerušení.</value>
+  </data>
+<data name="Recreated_4790">
+    <value>Zadejte alespoň jedno číslo řádku pro bod (body) přerušení.</value>
+  </data>
+<data name="Recreated_4791">
+    <value>Pokračování…</value>
+  </data>
+<data name="Recreated_4792">
+    <value>Pokračování</value>
+  </data>
+<data name="Recreated_4793">
+    <value>Překračování…</value>
+  </data>
+<data name="Recreated_4794">
+    <value>Překročit</value>
+  </data>
+<data name="Recreated_4795">
+    <value>Vkračování…</value>
+  </data>
+<data name="Recreated_4796">
+    <value>Vkročit</value>
+  </data>
+<data name="Recreated_4797">
+    <value>Vykračování…</value>
+  </data>
+<data name="Recreated_4798">
+    <value>Vykročit</value>
+  </data>
+<data name="Recreated_4799">
+    <value>Cesta k programu je adresář, nikoli program: {0}</value>
+  </data>
+<data name="Recreated_4800">
+    <value>Běží — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4801">
+    <value>Připojování k procesu {0}…</value>
+  </data>
+<data name="Recreated_4802">
+    <value>Připojeno k procesu {0} — běží.</value>
+  </data>
+<data name="Recreated_4803">
+    <value>Pokračování selhalo pro {0}: {1}</value>
+  </data>
+<data name="Recreated_4804">
+    <value>Přerušení selhalo pro {0}: {1}</value>
+  </data>
+<data name="Recreated_4805">
+    <value>Proces {0} není pozastaven a nelze v něm provést krok.</value>
+  </data>
+<data name="Recreated_4806">
+    <value>překročení</value>
+  </data>
+<data name="Recreated_4807">
+    <value>vkročení</value>
+  </data>
+<data name="Recreated_4808">
+    <value>vykročení</value>
+  </data>
+<data name="Recreated_4809">
+    <value>Krokování: {0} ({1})…</value>
+  </data>
+<data name="Recreated_4810">
+    <value>Krok selhal pro {0}: {1}</value>
+  </data>
+<data name="Recreated_4811">
+    <value>Odpojeno</value>
+  </data>
+<data name="Recreated_4812">
+    <value>Odpojení selhalo pro {0}: {1}</value>
+  </data>
+<data name="Recreated_4813">
+    <value>Ukončení selhalo pro {0}: {1}</value>
+  </data>
+<data name="Recreated_4814">
+    <value>Nelze načíst inspekci pro {0}: {1}</value>
+  </data>
+<data name="Recreated_4815">
+    <value>{0} selhalo: {1}</value>
+  </data>
+<data name="Recreated_4816">
+    <value>Pozastavení selhalo: {0}</value>
+  </data>
+<data name="Recreated_4817">
+    <value>Zastavení selhalo: {0}</value>
+  </data>
+<data name="Recreated_4818">
+    <value>Odpojení selhalo: {0}</value>
+  </data>
+<data name="Recreated_4819">
+    <value>Spouštění {0} bez ladění…</value>
+  </data>
+<data name="Recreated_4820">
+    <value>Běží bez ladění — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4821">
+    <value>Neplatný řádek bodu přerušení '{0}'. Čísla řádků musí být kladná.</value>
+  </data>
+<data name="Recreated_4822">
+    <value>Neplatná cesta ke zdrojovému souboru: {0}</value>
+  </data>
+<data name="Recreated_4823">
+    <value>Počty zásahů bodů přerušení byly resetovány.</value>
+  </data>
+<data name="Recreated_4824">
+    <value>Žádné odpovídající body přerušení k odebrání.</value>
+  </data>
+<data name="Recreated_4825">
+    <value>Žádné odpovídající body přerušení k přepnutí.</value>
+  </data>
+<data name="Recreated_4826">
+    <value>Položky bodu přerušení nesmějí být prázdné.</value>
+  </data>
+<data name="Recreated_4827">
+    <value>Aktuální adaptér nepodporuje funkční body přerušení.</value>
+  </data>
+<data name="Recreated_4828">
+    <value>Čeká — adaptér nepodporuje setFunctionBreakpoints</value>
+  </data>
+<data name="Recreated_4829">
+    <value>Resetován počet zásahů pro {0}.</value>
+  </data>
+<data name="Recreated_4830">
+    <value>Název	Popisky	Podmínka	Počet zásahů	Filtr	Při zásahu	Modul	Stav</value>
+  </data>
+<data name="Recreated_4831">
+    <value>Exportováno {0} bodů přerušení kódu a {1} bodů přerušení modulů do {2}.</value>
+  </data>
+<data name="Recreated_4832">
+    <value>Nelze exportovat body přerušení: {0}</value>
+  </data>
+<data name="Recreated_4833">
+    <value>Import bodů přerušení selhal: {0}</value>
+  </data>
+<data name="Recreated_4834">
+    <value> ({0} přeskočeno)</value>
+  </data>
+<data name="Recreated_4835">
+    <value>Importováno {0} bodů přerušení kódu a {1} bodů přerušení modulů{2}.</value>
+  </data>
+<data name="Recreated_4836">
+    <value>Odebráno {0} odpovídajících bodů přerušení.</value>
+  </data>
+<data name="Recreated_4837">
+    <value>{0} {1} odpovídajících bodů přerušení.</value>
+  </data>
+<data name="Recreated_4838">
+    <value>{0} {1} bodů přerušení.</value>
+  </data>
+<data name="Recreated_4839">
+    <value>Duplicitní řádek bodu přerušení {0}.</value>
+  </data>
+<data name="Recreated_4840">
+    <value>Funkční body přerušení: ověřeno {0} z {1}.</value>
+  </data>
+<data name="Recreated_4841">
+    <value>Čeká — {0}</value>
+  </data>
+<data name="Recreated_4842">
+    <value>Nelze nastavit funkční body přerušení: {0}</value>
+  </data>
+<data name="Recreated_4843">
+    <value>Nelze nastavit body přerušení pro {0}: {1}</value>
+  </data>
+<data name="Recreated_4844">
+    <value>Body přerušení uloženy jako čekající pro {0} ({1}).</value>
+  </data>
+<data name="Recreated_4845">
+    <value>Body přerušení nastaveny pro {0}: ověřeno {1} z {2}.</value>
+  </data>
+<data name="Recreated_4846">
+    <value>Body přerušení zařazeny do fronty pro {0}: {1} řádků. Navážou se po spuštění relace.</value>
+  </data>
+<data name="Recreated_4847">
+    <value>Všechny body přerušení pro {0} jsou zakázány.</value>
+  </data>
+<data name="Recreated_4848">
+    <value>Zadejte výraz k vyhodnocení.</value>
+  </data>
+<data name="Recreated_4849">
+    <value>K vyhodnocení výrazu není k dispozici žádný pozastavený rámec zásobníku.</value>
+  </data>
+<data name="Recreated_4850">
+    <value>Aktuální služba ladicího programu nepodporuje vyhodnocování Visual Basic.</value>
+  </data>
+<data name="Recreated_4851">
+    <value>Zadejte výraz pro sledování.</value>
+  </data>
+<data name="Recreated_4852">
+    <value>Pro úpravu hodnot proměnných počkejte, až bude laděný proces pozastaven.</value>
+  </data>
+<data name="Recreated_4853">
+    <value>Ladicí program odmítl novou hodnotu.</value>
+  </data>
+<data name="Recreated_4854">
+    <value>Pro úpravu výsledku sledování počkejte, až bude laděný proces pozastaven.</value>
+  </data>
+<data name="Recreated_4855">
+    <value>Vybraný rámec nemá umístění ve zdrojovém kódu.</value>
+  </data>
+<data name="Recreated_4856">
+    <value>Vybraný rámec nemá umístění ve zdrojovém kódu pro Spustit ke kurzoru.</value>
+  </data>
+<data name="Recreated_4857">
+    <value>Spustit ke kurzoru vyžaduje pozastavenou ladicí relaci a otevřený dokument.</value>
+  </data>
+<data name="Recreated_4858">
+    <value>Tento ladicí adaptér nepodporuje zmrazení vláken (chybí schopnost supportsFreezeThread).</value>
+  </data>
+<data name="Recreated_4859">
+    <value>Zmrazení vláken není k dispozici: služba ladicího programu neimplementuje IDapThreadFreezeService.</value>
+  </data>
+<data name="Recreated_4860">
+    <value>Adaptér odmítl požadavek na zmrazení vlákna.</value>
+  </data>
+<data name="Recreated_4861">
+    <value>Tento ladicí adaptér nepodporuje rozmrazení vláken (chybí schopnost supportsThawThread).</value>
+  </data>
+<data name="Recreated_4862">
+    <value>Rozmrazení vláken není k dispozici: služba ladicího programu neimplementuje IDapThreadFreezeService.</value>
+  </data>
+<data name="Recreated_4863">
+    <value>Adaptér odmítl požadavek na rozmrazení vlákna.</value>
+  </data>
+<data name="Recreated_4864">
+    <value>Čtení paměti selhalo.</value>
+  </data>
+<data name="Recreated_4865">
+    <value>Vyhodnoceno '{0}'.</value>
+  </data>
+<data name="Recreated_4866">
+    <value>Vyhodnocení selhalo: {0}</value>
+  </data>
+<data name="Recreated_4867">
+    <value>'{0}' nelze upravit.</value>
+  </data>
+<data name="Recreated_4868">
+    <value>Nastaveno {0} = {1}.</value>
+  </data>
+<data name="Recreated_4869">
+    <value>Nelze nastavit {0}: {1}</value>
+  </data>
+<data name="Recreated_4870">
+    <value>Nelze nastavit '{0}': {1}</value>
+  </data>
+<data name="Recreated_4871">
+    <value>Disasemblování (záložní IL) není k dispozici: modul '{0}' není načten v pracovním prostoru.</value>
+  </data>
+<data name="Recreated_4872">
+    <value>Otevřeno disasemblování IL (záložní pro nativní disasemblování; netcoredbg nemá DAP disassemble) pro {0}.</value>
+  </data>
+<data name="Recreated_4873">
+    <value>Přejít na disasemblování selhalo: {0}</value>
+  </data>
+<data name="Recreated_4874">
+    <value>Vlákno #{0} zmrazeno.</value>
+  </data>
+<data name="Recreated_4875">
+    <value>Vlákno #{0} rozmrazeno.</value>
+  </data>
+<data name="Recreated_4876">
+    <value>Zmrazení vlákna selhalo: {0}</value>
+  </data>
+<data name="Recreated_4877">
+    <value>Rozmrazení vlákna selhalo: {0}</value>
+  </data>
+<data name="Recreated_4878">
+    <value>'{0}' nemá DAP memoryReference.</value>
+  </data>
+<data name="Recreated_4879">
+    <value>Nepodporovaný formát memoryReference: '{0}'.</value>
+  </data>
+<data name="Recreated_4880">
+    <value>Přečteno {0} bajtů na 0x{1:X} pro {2}.</value>
+  </data>
+<data name="Recreated_4881">
+    <value>Čtení paměti selhalo: {0}</value>
+  </data>
+<data name="Recreated_4882">
+    <value>Nelze použít nastavení výjimek: {0}</value>
+  </data>
+<data name="Recreated_4883">
+    <value>Nastavení výjimek selhalo: {0}</value>
+  </data>
+<data name="Recreated_4884">
+    <value>Proces ukončen (bez ladění).</value>
+  </data>
+<data name="Recreated_4885">
+    <value>Automatické proměnné se zobrazí po pozastavení v rámci.</value>
+  </data>
+<data name="Recreated_4886">
+    <value>Engine nevrátil žádné automatické proměnné pro aktuální rámec.</value>
+  </data>
+<data name="Recreated_4887">
+    <value>Statická pole se zobrazí po pozastavení v rámci s načtenými sestaveními pracovního prostoru.</value>
+  </data>
+<data name="Recreated_4888">
+    <value>Pro aktuální rámec nebyla nalezena žádná statická pole.</value>
+  </data>
+<data name="Recreated_4889">
+    <value>Proces ukončen s kódem {0} (bez ladění).</value>
+  </data>
+<data name="Recreated_4890">
+    <value>modul načten</value>
+  </data>
+<data name="Recreated_4891">
+    <value>Pozastaveno (načtení modulu) — {0}</value>
+  </data>
+<data name="Recreated_4892">
+    <value>Pozastaveno (výjimka) — {0}</value>
+  </data>
+<data name="Recreated_4893">
+    <value> — návratová hodnota: {0}</value>
+  </data>
+<data name="Recreated_4894">
+    <value>{0} — nelze načíst vlákna: {1}</value>
+  </data>
+<data name="Recreated_4895">
+    <value>Nelze načíst vlákna: {0}</value>
+  </data>
+<data name="Recreated_4896">
+    <value>Nelze načíst zásobník volání: {0}</value>
+  </data>
+<data name="Recreated_4897">
+    <value>{0} — nelze načíst zásobník volání: {1}</value>
+  </data>
+<data name="Recreated_4898">
+    <value>{0} — inspekce selhala: {1}</value>
+  </data>
+<data name="Recreated_4899">
+    <value>metoda vlastnosti/operátoru {0}</value>
+  </data>
+<data name="Recreated_4900">
+    <value>systémový modul Just My Code {0}</value>
+  </data>
+<data name="Recreated_4901">
+    <value>systémový modul {0}</value>
+  </data>
+<data name="Recreated_4902">
+    <value>nehlavní modul {0}</value>
+  </data>
+<data name="Recreated_4903">
+    <value>Krok filtrován: {0}; vykračování…</value>
+  </data>
+<data name="Recreated_4904">
+    <value>Krok filtrován ({0}) — vykračování…</value>
+  </data>
+<data name="Recreated_4905">
+    <value>Filtr kroků selhal: {0}</value>
+  </data>
+<data name="Recreated_4906">
+    <value>Pokračováno</value>
+  </data>
+<data name="Recreated_4907">
+    <value>Nelze načíst rozsahy: {0}</value>
+  </data>
+<data name="Recreated_4908">
+    <value>nedostupné</value>
+  </data>
+<data name="Recreated_4909">
+    <value>Nelze načíst proměnné pro {0}: {1}</value>
+  </data>
+<data name="Recreated_4910">
+    <value>Parametry a lokální proměnné</value>
+  </data>
+<data name="Recreated_4911">
+    <value>Ladicí relace ukončena s kódem {0}.</value>
+  </data>
+<data name="Recreated_4912">
+    <value>Ladicí relace ukončena.</value>
+  </data>
+<data name="Recreated_4913">
+    <value>{0}: {1}</value>
+  </data>
+<data name="Recreated_4914">
+    <value> ve vlákně {0}</value>
+  </data>
+<data name="Recreated_4915">
+    <value>pozastaveno</value>
+  </data>
+<data name="Recreated_4916">
+    <value>Pozastaveno ({0}){1}</value>
+  </data>
+<data name="Recreated_4917">
+    <value>neznámé</value>
+  </data>
+<data name="Recreated_4918">
+    <value> — zásah {0}:{1}</value>
+  </data>
+<data name="Recreated_4919">
+    <value> — {0}</value>
+  </data>
+<data name="Recreated_4920">
+    <value> · ukončeno</value>
+  </data>
+<data name="Recreated_4921">
+    <value>PID {0} · {1}{2}</value>
+  </data>
+<data name="Recreated_4922">
+    <value>Spouštění {0}…</value>
+  </data>
+<data name="Recreated_4923">
+    <value>Modul načten: {0}</value>
+  </data>
+<data name="Recreated_4924">
+    <value>Automatické proměnné selhaly: {0}</value>
+  </data>
+<data name="Recreated_4925">
+    <value>{0} automatických proměnných z rozsahů enginu (bez omezení)</value>
+  </data>
+<data name="Recreated_4926">
+    <value>modul</value>
+  </data>
+<data name="Recreated_4927">
+    <value>aktuální metoda + deklarující typ</value>
+  </data>
+<data name="Recreated_4928">
+    <value>{0} statických polí z vyhodnocení enginu (bez omezení, {1})</value>
+  </data>
+<data name="Recreated_4929">
+    <value>Výjimky Common Language Runtime</value>
+  </data>
+<data name="Recreated_4930">
+    <value>Výjimky COM / HRESULT</value>
+  </data>
+<data name="Recreated_4931">
+    <value> (chyba adaptéru: {0})</value>
+  </data>
+<data name="Recreated_3000">
+    <value>Hlavní</value>
+  </data>
+<data name="Recreated_3001">
+    <value>Jmenný prostor (prázdné = globální)</value>
+  </data>
+<data name="Recreated_3002">
+    <value>Název typu</value>
+  </data>
+<data name="Recreated_3003">
+    <value>Velikost balení</value>
+  </data>
+<data name="Recreated_3004">
+    <value>Volitelné (0-65535)</value>
+  </data>
+<data name="Recreated_3005">
+    <value>Velikost třídy</value>
+  </data>
+<data name="Recreated_3006">
+    <value>Volitelné bajty</value>
+  </data>
+<data name="Recreated_3007">
+    <value>Druh</value>
+  </data>
+<data name="Recreated_3008">
+    <value>Viditelnost</value>
+  </data>
+<data name="Recreated_3009">
+    <value>Rozvržení</value>
+  </data>
+<data name="Recreated_3010">
+    <value>Sémantika</value>
+  </data>
+<data name="Recreated_3011">
+    <value>Formát řetězce</value>
+  </data>
+<data name="Recreated_3012">
+    <value>Vlastní formát</value>
+  </data>
+<data name="Recreated_3013">
+    <value>Příznaky</value>
+  </data>
+<data name="Recreated_3014">
+    <value>Abstraktní</value>
+  </data>
+<data name="Recreated_3015">
+    <value>Zapečetěná</value>
+  </data>
+<data name="Recreated_3016">
+    <value>Serializovatelná</value>
+  </data>
+<data name="Recreated_3017">
+    <value>Import</value>
+  </data>
+<data name="Recreated_3018">
+    <value>Přesměrování</value>
+  </data>
+<data name="Recreated_3019">
+    <value>Název metody</value>
+  </data>
+<data name="Recreated_3020">
+    <value>Přístup</value>
+  </data>
+<data name="Recreated_3021">
+    <value>Rozvržení vtable</value>
+  </data>
+<data name="Recreated_3022">
+    <value>Typ kódu</value>
+  </data>
+<data name="Recreated_3023">
+    <value>Spravovaný</value>
+  </data>
+<data name="Recreated_3024">
+    <value>Atributy metody</value>
+  </data>
+<data name="Recreated_3025">
+    <value>Statická</value>
+  </data>
+<data name="Recreated_3026">
+    <value>Finální</value>
+  </data>
+<data name="Recreated_3027">
+    <value>Virtuální</value>
+  </data>
+<data name="Recreated_3028">
+    <value>Atributy implementace</value>
+  </data>
+<data name="Recreated_3029">
+    <value>Návratový typ, volací konvence a parametry se upravují na kartách Podpis a Parametry. Nové metody dostanou bezpečné výchozí tělo (ret pro void, jinak throw null). Při úpravě zůstane stávající tělo metody zachováno.</value>
+  </data>
+<data name="Recreated_3030">
+    <value>Název pole</value>
+  </data>
+<data name="Recreated_3031">
+    <value>Typ pole se vybírá na kartě Typ pole.</value>
+  </data>
+<data name="Recreated_3032">
+    <value>Literál</value>
+  </data>
+<data name="Recreated_3033">
+    <value>Má konstantní / výchozí hodnotu</value>
+  </data>
+<data name="Recreated_3034">
+    <value>Konstanta</value>
+  </data>
+<data name="Recreated_3035">
+    <value>Posun pole</value>
+  </data>
+<data name="Recreated_3036">
+    <value>Volitelný explicitní posun</value>
+  </data>
+<data name="Recreated_3037">
+    <value>Volitelná RVA pole</value>
+  </data>
+<data name="Recreated_3038">
+    <value>Počáteční hodnota (hex)</value>
+  </data>
+<data name="Recreated_3039">
+    <value>Název vlastnosti</value>
+  </data>
+<data name="Recreated_3040">
+    <value>Typ vlastnosti, podpis a indexové parametry se upravují na kartě Podpis; gettery, settery a další metody mají vlastní karty.</value>
+  </data>
+<data name="Recreated_3041">
+    <value>Výchozí hodnota</value>
+  </data>
+<data name="Recreated_3042">
+    <value>Název události</value>
+  </data>
+<data name="Recreated_3043">
+    <value>Typ události se upravuje na kartě Typ události; Add/Invoke/Remove a další metody jsou na kartě Metody.</value>
+  </data>
+<data name="Recreated_3044">
+    <value>Název sestavení</value>
+  </data>
+<data name="Recreated_3045">
+    <value>Kultura</value>
+  </data>
+<data name="Recreated_3046">
+    <value>Hashovací algoritmus</value>
+  </data>
+<data name="Recreated_3047">
+    <value>Architektura procesoru</value>
+  </data>
+<data name="Recreated_3048">
+    <value>Typ obsahu</value>
+  </data>
+<data name="Recreated_3049">
+    <value>Veřejný klíč (hex)</value>
+  </data>
+<data name="Recreated_3050">
+    <value>Volitelný hex veřejného klíče</value>
+  </data>
+<data name="Recreated_3051">
+    <value>Otevřít soubor…</value>
+  </data>
+<data name="Recreated_3052">
+    <value>Příznak PublicKey</value>
+  </data>
+<data name="Recreated_3053">
+    <value>Přecílitelný</value>
+  </data>
+<data name="Recreated_3054">
+    <value>Typ modulu</value>
+  </data>
+<data name="Recreated_3055">
+    <value>Verze .NET</value>
+  </data>
+<data name="Recreated_3056">
+    <value>Nový</value>
+  </data>
+<data name="Recreated_3057">
+    <value>Vstupní bod</value>
+  </data>
+<data name="Recreated_3058">
+    <value>Nativní RVA</value>
+  </data>
+<data name="Recreated_3059">
+    <value>Název prostředku</value>
+  </data>
+<data name="Recreated_3060">
+    <value>Typ prostředku</value>
+  </data>
+<data name="Recreated_3061">
+    <value>Vložená data (hex)</value>
+  </data>
+<data name="Recreated_3062">
+    <value>Bajty prostředku v hex</value>
+  </data>
+<data name="Recreated_3063">
+    <value>Vybrat…</value>
+  </data>
+<data name="Recreated_3064">
+    <value>Token veřejného klíče</value>
+  </data>
+<data name="Recreated_3065">
+    <value>Název souboru</value>
+  </data>
+<data name="Recreated_3066">
+    <value>Hash souboru (hex)</value>
+  </data>
+<data name="Recreated_3067">
+    <value>Soubor neobsahuje metadata</value>
+  </data>
+<data name="Recreated_3068">
+    <value>Základní typ</value>
+  </data>
+<data name="Recreated_3069">
+    <value>Základní typ (u rozhraní nebo bez základního typu ponechte prázdné)</value>
+  </data>
+<data name="Recreated_3070">
+    <value>Výběr typu podporuje typy modulů, odkazy na typy, systémové typy, vnořené typy, pole, obecné instance, ukazatele a byrefy.</value>
+  </data>
+<data name="Recreated_3071">
+    <value>Rozhraní</value>
+  </data>
+<data name="Recreated_3072">
+    <value>Přidat rozhraní</value>
+  </data>
+<data name="Recreated_3073">
+    <value>Každá implementace rozhraní může mít své vlastní atributy.</value>
+  </data>
+<data name="Recreated_3074">
+    <value>Odebrat</value>
+  </data>
+<data name="Recreated_3075">
+    <value>Přidat atribut</value>
+  </data>
+<data name="Recreated_3076">
+    <value>Přidat argument</value>
+  </data>
+<data name="Recreated_3077">
+    <value>Podpis</value>
+  </data>
+<data name="Recreated_3078">
+    <value>Volací konvence</value>
+  </data>
+<data name="Recreated_3079">
+    <value>HasThis (instance)</value>
+  </data>
+<data name="Recreated_3080">
+    <value>Index sentinelu (volitelné)</value>
+  </data>
+<data name="Recreated_3081">
+    <value>Obecná (volací konvence)</value>
+  </data>
+<data name="Recreated_3082">
+    <value>Počet obecných parametrů</value>
+  </data>
+<data name="Recreated_3083">
+    <value>Typ vlastnosti</value>
+  </data>
+<data name="Recreated_3084">
+    <value>Typy indexových parametrů (oddělené čárkami)</value>
+  </data>
+<data name="Recreated_3085">
+    <value>Volitelné typy indexových parametrů oddělené čárkami</value>
+  </data>
+<data name="Recreated_3086">
+    <value>Volací konvence HasThis se řídí zaškrtávacím polem Statická na kartě Hlavní.</value>
+  </data>
+<data name="Recreated_3087">
+    <value>Typ pole</value>
+  </data>
+<data name="Recreated_3088">
+    <value>Typ pole</value>
+  </data>
+<data name="Recreated_3089">
+    <value>Typ události</value>
+  </data>
+<data name="Recreated_3090">
+    <value>Typ obsluhy události</value>
+  </data>
+<data name="Recreated_3091">
+    <value>Gettery</value>
+  </data>
+<data name="Recreated_3092">
+    <value>Metoda get</value>
+  </data>
+<data name="Recreated_3093">
+    <value>Vymazat</value>
+  </data>
+<data name="Recreated_3094">
+    <value>Přidat další getter</value>
+  </data>
+<data name="Recreated_3095">
+    <value>Settery</value>
+  </data>
+<data name="Recreated_3096">
+    <value>Metoda set</value>
+  </data>
+<data name="Recreated_3097">
+    <value>Přidat další setter</value>
+  </data>
+<data name="Recreated_3098">
+    <value>Ostatní metody</value>
+  </data>
+<data name="Recreated_3099">
+    <value>Přidat metodu</value>
+  </data>
+<data name="Recreated_3100">
+    <value>Vyvolání</value>
+  </data>
+<data name="Recreated_3101">
+    <value>Ostatní metody</value>
+  </data>
+<data name="Recreated_3102">
+    <value>Parametry</value>
+  </data>
+<data name="Recreated_3103">
+    <value>Přidat parametr</value>
+  </data>
+<data name="Recreated_3104">
+    <value>Atributy In / Out / Optional a výchozí hodnoty se použijí na řádky metadat parametrů.</value>
+  </data>
+<data name="Recreated_3105">
+    <value>Typ (int, List&lt;string>, ref int)</value>
+  </data>
+<data name="Recreated_3106">
+    <value>Typ…</value>
+  </data>
+<data name="Recreated_3107">
+    <value>Nahoru</value>
+  </data>
+<data name="Recreated_3108">
+    <value>Dolů</value>
+  </data>
+<data name="Recreated_3109">
+    <value>Poř.</value>
+  </data>
+<data name="Recreated_3110">
+    <value>Vstupní</value>
+  </data>
+<data name="Recreated_3111">
+    <value>Výstupní</value>
+  </data>
+<data name="Recreated_3112">
+    <value>Volitelný</value>
+  </data>
+<data name="Recreated_3113">
+    <value>Návratová hodnota</value>
+  </data>
+<data name="Recreated_3114">
+    <value>Nativní typ marshalování</value>
+  </data>
+<data name="Recreated_3115">
+    <value>Surová data (hex)</value>
+  </data>
+<data name="Recreated_3116">
+    <value>Velikost</value>
+  </data>
+<data name="Recreated_3117">
+    <value>Volitelná velikost</value>
+  </data>
+<data name="Recreated_3118">
+    <value>Typ varianty</value>
+  </data>
+<data name="Recreated_3119">
+    <value>Uživatelem definovaný podtyp</value>
+  </data>
+<data name="Recreated_3120">
+    <value>Volitelný typ</value>
+  </data>
+<data name="Recreated_3121">
+    <value>Typ prvku</value>
+  </data>
+<data name="Recreated_3122">
+    <value>Číslo parametru</value>
+  </data>
+<data name="Recreated_3123">
+    <value>Počet prvků</value>
+  </data>
+<data name="Recreated_3124">
+    <value>Název nativního typu</value>
+  </data>
+<data name="Recreated_3125">
+    <value>Vlastní marshaler</value>
+  </data>
+<data name="Recreated_3126">
+    <value>Cookie</value>
+  </data>
+<data name="Recreated_3127">
+    <value>Index parametru IID</value>
+  </data>
+<data name="Recreated_3128">
+    <value>Vlastní atributy parametru</value>
+  </data>
+<data name="Recreated_3129">
+    <value>Vybrat konstruktor…</value>
+  </data>
+<data name="Recreated_3130">
+    <value>Hex surového blobu atributu</value>
+  </data>
+<data name="Recreated_3131">
+    <value>Argumenty konstruktoru</value>
+  </data>
+<data name="Recreated_3132">
+    <value>Výčet…</value>
+  </data>
+<data name="Recreated_3133">
+    <value>Vybrat hodnotu člena výčtu</value>
+  </data>
+<data name="Recreated_3134">
+    <value>Pojmenované argumenty (pole / vlastnosti)</value>
+  </data>
+<data name="Recreated_3135">
+    <value>Přidat pojmenovaný argument</value>
+  </data>
+<data name="Recreated_3136">
+    <value>Přidat atribut parametru</value>
+  </data>
+<data name="Recreated_3137">
+    <value>Obecné parametry</value>
+  </data>
+<data name="Recreated_3138">
+    <value>Přidat obecný parametr</value>
+  </data>
+<data name="Recreated_3139">
+    <value>Omezení jsou názvy typů oddělené čárkami; členové mohou odkazovat na názvy obecných parametrů.</value>
+  </data>
+<data name="Recreated_3140">
+    <value>Název obecného parametru</value>
+  </data>
+<data name="Recreated_3141">
+    <value>Omezení (oddělená čárkami, např. System.IDisposable)</value>
+  </data>
+<data name="Recreated_3142">
+    <value>Základní omezení druhu (např. System.ValueType) — volitelné</value>
+  </data>
+<data name="Recreated_3143">
+    <value>Vlastní atributy obecného parametru</value>
+  </data>
+<data name="Recreated_3144">
+    <value>Přidat atribut obecného parametru</value>
+  </data>
+<data name="Recreated_3145">
+    <value>Typ marshalování</value>
+  </data>
+<data name="Recreated_3146">
+    <value>Povolit deskriptor marshalování (HasFieldMarshal)</value>
+  </data>
+<data name="Recreated_3147">
+    <value>Nativní typ</value>
+  </data>
+<data name="Recreated_3148">
+    <value>Povolit mapování P/Invoke</value>
+  </data>
+<data name="Recreated_3149">
+    <value>Název funkce</value>
+  </data>
+<data name="Recreated_3150">
+    <value>Modul DLL</value>
+  </data>
+<data name="Recreated_3151">
+    <value>NoMangle</value>
+  </data>
+<data name="Recreated_3152">
+    <value>SupportsLastError</value>
+  </data>
+<data name="Recreated_3153">
+    <value>BestFit</value>
+  </data>
+<data name="Recreated_3154">
+    <value>ThrowOnUnmappableChar</value>
+  </data>
+<data name="Recreated_3155">
+    <value>Přepisy</value>
+  </data>
+<data name="Recreated_3156">
+    <value>Přidat přepis</value>
+  </data>
+<data name="Recreated_3157">
+    <value>Deklarace</value>
+  </data>
+<data name="Recreated_3158">
+    <value>Tělo</value>
+  </data>
+<data name="Recreated_3159">
+    <value>Vlastní atributy</value>
+  </data>
+<data name="Recreated_3160">
+    <value>Přidat vlastní atribut</value>
+  </data>
+<data name="Recreated_3161">
+    <value>Přidat argument</value>
+  </data>
+<data name="Recreated_3162">
+    <value>Přidat pojmenovaný argument</value>
+  </data>
+<data name="Recreated_3163">
+    <value>Deklarace zabezpečení</value>
+  </data>
+<data name="Recreated_3164">
+    <value>Přidat deklaraci zabezpečení</value>
+  </data>
+<data name="Recreated_3165">
+    <value>Akce</value>
+  </data>
+<data name="Recreated_3166">
+    <value>Atributy</value>
+  </data>
+<data name="Recreated_3167">
+    <value>XML (v1)</value>
+  </data>
+<data name="Recreated_3168">
+    <value>XML sady oprávnění</value>
+  </data>
+<data name="Recreated_3169">
+    <value>Přidat bezpečnostní atribut</value>
+  </data>
+<data name="Recreated_3170">
+    <value>Verze modulu runtime</value>
+  </data>
+<data name="Recreated_3171">
+    <value>Verze hlavičky</value>
+  </data>
+<data name="Recreated_3172">
+    <value>Stroj</value>
+  </data>
+<data name="Recreated_3173">
+    <value>Vlastnosti</value>
+  </data>
+<data name="Recreated_3174">
+    <value>Přemístění odstraněna</value>
+  </data>
+<data name="Recreated_3175">
+    <value>Obraz spustitelného souboru</value>
+  </data>
+<data name="Recreated_3176">
+    <value>Čísla řádků odstraněna</value>
+  </data>
+<data name="Recreated_3177">
+    <value>Místní symboly odstraněny</value>
+  </data>
+<data name="Recreated_3178">
+    <value>Agresivní ořez WS</value>
+  </data>
+<data name="Recreated_3179">
+    <value>Podpora velkých adres</value>
+  </data>
+<data name="Recreated_3180">
+    <value>Rezervováno 0040h</value>
+  </data>
+<data name="Recreated_3181">
+    <value>Bajty obrácené Lo</value>
+  </data>
+<data name="Recreated_3182">
+    <value>32bitový stroj</value>
+  </data>
+<data name="Recreated_3183">
+    <value>Ladicí informace odstraněny</value>
+  </data>
+<data name="Recreated_3184">
+    <value>Odnímatelné spuštění ze swapu</value>
+  </data>
+<data name="Recreated_3185">
+    <value>Síťové spuštění ze swapu</value>
+  </data>
+<data name="Recreated_3186">
+    <value>Knihovna DLL</value>
+  </data>
+<data name="Recreated_3187">
+    <value>Pouze UP systém</value>
+  </data>
+<data name="Recreated_3188">
+    <value>Bajty obrácené Hi</value>
+  </data>
+<data name="Recreated_3189">
+    <value>Vysoká entropie VA</value>
+  </data>
+<data name="Recreated_3190">
+    <value>Dynamická základní adresa</value>
+  </data>
+<data name="Recreated_3191">
+    <value>Vynutit integritu</value>
+  </data>
+<data name="Recreated_3192">
+    <value>Kompatibilita NX</value>
+  </data>
+<data name="Recreated_3193">
+    <value>Bez izolace</value>
+  </data>
+<data name="Recreated_3194">
+    <value>Bez SEH</value>
+  </data>
+<data name="Recreated_3195">
+    <value>Bez vazby</value>
+  </data>
+<data name="Recreated_3196">
+    <value>Ovladač WDM</value>
+  </data>
+<data name="Recreated_3197">
+    <value>Guard CF</value>
+  </data>
+<data name="Recreated_3198">
+    <value>Podpora terminálového serveru</value>
+  </data>
+<data name="Recreated_3199">
+    <value>Obnovit původní hodnoty možností</value>
+  </data>
+<data name="Recreated_3200">
+    <value>Nový název</value>
+  </data>
+<data name="Recreated_3201">
+    <value>Kopírovat název</value>
+  </data>
+<data name="Recreated_3202">
+    <value>Upravit instrukce IL</value>
+  </data>
+<data name="Recreated_3203">
+    <value>Typ kódu:</value>
+  </data>
+<data name="Recreated_3204">
+    <value>Druh těla metody (None / CIL / Native)</value>
+  </data>
+<data name="Recreated_3205">
+    <value>Maximální hloubka vyhodnocovacího zásobníku</value>
+  </data>
+<data name="Recreated_3206">
+    <value>Přepočítat</value>
+  </data>
+<data name="Recreated_3207">
+    <value>Vypočítá počet hodnot, které zásobník potřebuje, a zapíše jej do MaxStack</value>
+  </data>
+<data name="Recreated_3208">
+    <value>Toto tělo metody nelze upravovat jako CIL.</value>
+  </data>
+<data name="Recreated_3209">
+    <value>Instrukce</value>
+  </data>
+<data name="Recreated_3210">
+    <value>Zachovat starý MaxStack</value>
+  </data>
+<data name="Recreated_3211">
+    <value>Nepřepočítávat hodnotu MaxStack při ukládání souboru</value>
+  </data>
+<data name="Recreated_3212">
+    <value>Inicializovat lokální proměnné</value>
+  </data>
+<data name="Recreated_3213">
+    <value>Optimalizovat makra</value>
+  </data>
+<data name="Recreated_3214">
+    <value>Při sestavování těla komprimovat instrukce a větve do krátkých forem</value>
+  </data>
+<data name="Recreated_3215">
+    <value>Relaxovat krátké větve</value>
+  </data>
+<data name="Recreated_3216">
+    <value>Automaticky rozšířit krátké větve, když je cíl mimo rozsah</value>
+  </data>
+<data name="Recreated_3217">
+    <value>Vypočteno z načteného obrazu; jen pro čtení</value>
+  </data>
+<data name="Recreated_3218">
+    <value>RVA hlavičky (vypočteno, jen pro čtení)</value>
+  </data>
+<data name="Recreated_3219">
+    <value>Posun hlavičky (vypočteno, jen pro čtení)</value>
+  </data>
+<data name="Recreated_3220">
+    <value>RVA (vypočteno, jen pro čtení)</value>
+  </data>
+<data name="Recreated_3221">
+    <value>Posun v souboru (vypočteno, jen pro čtení)</value>
+  </data>
+<data name="Recreated_3222">
+    <value>Připojit novou instrukci nop za vybranou instrukci</value>
+  </data>
+<data name="Recreated_3223">
+    <value>Vložit před</value>
+  </data>
+<data name="Recreated_3224">
+    <value>Přidat novou instrukci nop před vybranou instrukci</value>
+  </data>
+<data name="Recreated_3225">
+    <value>Posunout nahoru</value>
+  </data>
+<data name="Recreated_3226">
+    <value>Posunout dolů</value>
+  </data>
+<data name="Recreated_3227">
+    <value>Duplikovat</value>
+  </data>
+<data name="Recreated_3228">
+    <value>Nahradit instrukci instrukcí nop</value>
+  </data>
+<data name="Recreated_3229">
+    <value>Nahradit instrukci tolika nopy, kolik je její velikost</value>
+  </data>
+<data name="Recreated_3230">
+    <value>Invertovat větev</value>
+  </data>
+<data name="Recreated_3231">
+    <value>Převést podmíněnou větev na pop(y) plus nepodmíněnou větev</value>
+  </data>
+<data name="Recreated_3232">
+    <value>Nahradit vybranou instrukci (instrukce) instrukcemi pop (zachovat vyvážený zásobník) a v případě potřeby pushnout výchozí hodnotu</value>
+  </data>
+<data name="Recreated_3233">
+    <value>Zjednodušit vše</value>
+  </data>
+<data name="Recreated_3234">
+    <value>Rozbalit krátká makra a větve</value>
+  </data>
+<data name="Recreated_3235">
+    <value>Optimalizovat vše</value>
+  </data>
+<data name="Recreated_3236">
+    <value>Zkrátit makra a větve, když je to možné</value>
+  </data>
+<data name="Recreated_3237">
+    <value>Upravit podpis…</value>
+  </data>
+<data name="Recreated_3238">
+    <value>Upravit podpis vybraného MemberRef/MethodSpec/TypeSpec/StandAloneSig (nebo jej vytvořit)</value>
+  </data>
+<data name="Recreated_3239">
+    <value>Nový operand…</value>
+  </data>
+<data name="Recreated_3240">
+    <value>Vytvořit nový TypeSpec/MemberRef/MethodSpec/StandAloneSig nebo vybrat existující tokenový operand</value>
+  </data>
+<data name="Recreated_3241">
+    <value>Najít:</value>
+  </data>
+<data name="Recreated_3242">
+    <value>IL_0004, 0x0A, index, operační kód nebo text operandu</value>
+  </data>
+<data name="Recreated_3243">
+    <value>Index</value>
+  </data>
+<data name="Recreated_3244">
+    <value>Popisek</value>
+  </data>
+<data name="Recreated_3245">
+    <value>Zásobník</value>
+  </data>
+<data name="Recreated_3246">
+    <value>Operand</value>
+  </data>
+<data name="Recreated_3247">
+    <value>Vybrat uživatelský řetězec z modulu</value>
+  </data>
+<data name="Recreated_3248">
+    <value>Token metadat (0x...) nebo název člena</value>
+  </data>
+<data name="Recreated_3249">
+    <value>Vybrat existující token metadat</value>
+  </data>
+<data name="Recreated_3250">
+    <value>Vytvořit nový TypeSpec, MemberRef, MethodSpec nebo StandAloneSig</value>
+  </data>
+<data name="Recreated_3251">
+    <value>Lokální proměnné</value>
+  </data>
+<data name="Recreated_3252">
+    <value>Přidat lokální proměnnou</value>
+  </data>
+<data name="Recreated_3253">
+    <value>Odebrat lokální proměnnou</value>
+  </data>
+<data name="Recreated_3254">
+    <value>Upravit typ lokální proměnné…</value>
+  </data>
+<data name="Recreated_3255">
+    <value>Otevřít úplný editor podpisu typu pro vybranou lokální proměnnou</value>
+  </data>
+<data name="Recreated_3256">
+    <value>Typ používá názvy typů ve stylu C# (int, string, List&lt;int>, ref int, byte*). Připnutý obalí typ modifikátorem pinned.</value>
+  </data>
+<data name="Recreated_3257">
+    <value>Připnutý</value>
+  </data>
+<data name="Recreated_3258">
+    <value>Připnutá lokální proměnná</value>
+  </data>
+<data name="Recreated_3259">
+    <value>Generováno kompilátorem / skryto ladicím programem</value>
+  </data>
+<data name="Recreated_3260">
+    <value>Obsluha výjimek</value>
+  </data>
+<data name="Recreated_3261">
+    <value>Přidat obsluhu</value>
+  </data>
+<data name="Recreated_3262">
+    <value>Odebrat obsluhu</value>
+  </data>
+<data name="Recreated_3263">
+    <value>Indexy koncových bodů jsou indexy instrukcí; prázdné znamená konec metody (TryEnd/HandlerEnd) nebo nepoužito. Filtrovací obsluhy vyžadují FilterStart a pro obsluhy Catch je vyžadován typ Catch.</value>
+  </data>
+<data name="Recreated_3264">
+    <value>Ověření</value>
+  </data>
+<data name="Recreated_3265">
+    <value>V těle metody byly nalezeny problémy. Použití je zablokováno, dokud existuje jakákoli chyba; varování (například nedosažitelné instrukce) použití neblokují. Kliknutím na Přejít vyberete instrukci.</value>
+  </data>
+<data name="Recreated_3266">
+    <value>Závažnost</value>
+  </data>
+<data name="Recreated_3267">
+    <value>Problém</value>
+  </data>
+<data name="Recreated_3268">
+    <value>Přejít</value>
+  </data>
+<data name="Recreated_3269">
+    <value>Zkopírovat surové bajty IL vybrané instrukce (nebo celé metody) jako hex</value>
+  </data>
+<data name="Recreated_3270">
+    <value>Upravit cíle přepínače</value>
+  </data>
+<data name="Recreated_3271">
+    <value>Cíle přepínače (jeden na případ, v pořadí):</value>
+  </data>
+<data name="Recreated_3272">
+    <value>Vybrat cílovou instrukci</value>
+  </data>
+<data name="Recreated_3273">
+    <value>Přidat cíl</value>
+  </data>
+<data name="Recreated_3274">
+    <value>Vybrat token metadat</value>
+  </data>
+<data name="Recreated_3275">
+    <value>Vybrat token metadat</value>
+  </data>
+<data name="Recreated_3276">
+    <value>Filtrovat podle tokenu, druhu nebo názvu člena.</value>
+  </data>
+<data name="Recreated_3277">
+    <value>Filtr (0x06000001, název, druh)…</value>
+  </data>
+<data name="Recreated_3278">
+    <value>Zpět (Ctrl+Z)</value>
+  </data>
+<data name="Recreated_3279">
+    <value>Znovu (Ctrl+Y)</value>
+  </data>
+<data name="Recreated_3280">
+    <value>Obnovit původní kód</value>
+  </data>
+<data name="Recreated_3281">
+    <value>Obnovit původní zdroj</value>
+  </data>
+<data name="Recreated_3282">
+    <value>Porovnávat jen celá slova (hranice identifikátorů Unicode)</value>
+  </data>
+<data name="Recreated_3283">
+    <value>Interpretovat dotaz jako regulární výraz</value>
+  </data>
+<data name="Recreated_3284">
+    <value>Předchozí shoda</value>
+  </data>
+<data name="Recreated_3285">
+    <value>Další shoda</value>
+  </data>
+<data name="Recreated_3286">
+    <value>Dekompilace</value>
+  </data>
+<data name="Recreated_3287">
+    <value>Filtrovat diagnostiku (kód, zpráva, soubor)</value>
+  </data>
+<data name="Recreated_3288">
+    <value>Filtrovat diagnostiku podle kódu, popisu nebo názvu souboru</value>
+  </data>
+<data name="Recreated_3289">
+    <value>Kopírovat vše</value>
+  </data>
+<data name="Recreated_3290">
+    <value>Zkopírovat veškerou diagnostiku do schránky</value>
+  </data>
+<data name="Recreated_3291">
+    <value>Kód</value>
+  </data>
+<data name="Recreated_3292">
+    <value>Popis</value>
+  </data>
+<data name="Recreated_3293">
+    <value>Řádek</value>
+  </data>
+<data name="Recreated_3294">
+    <value>Vybrat dokument k úpravě</value>
+  </data>
+<data name="Recreated_3295">
+    <value>Přidat odkaz na sestavení (Ctrl+O)</value>
+  </data>
+<data name="Recreated_3296">
+    <value>Přidat odkaz na sestavení (GAC) (Ctrl+Shift+O)</value>
+  </data>
+<data name="Recreated_3297">
+    <value>Přidat zdrojový kód (Ctrl+Shift+A)</value>
+  </data>
+<data name="Recreated_3298">
+    <value>Kompilace...</value>
+  </data>
+<data name="Recreated_3299">
+    <value>Ctrl+Enter / F6 kompilovat · F4 další chyba · Shift+F4 předchozí</value>
+  </data>
+<data name="Recreated_3300">
+    <value>Kompilovat</value>
+  </data>
+<data name="Recreated_3301">
+    <value>Vytvořit sestavení</value>
+  </data>
+<data name="Recreated_3302">
+    <value>Jednoduchý název (bez cesty)</value>
+  </data>
+<data name="Recreated_3303">
+    <value>Výstupní cesta</value>
+  </data>
+<data name="Recreated_3304">
+    <value>Virtuální cesta k souboru</value>
+  </data>
+<data name="Recreated_3305">
+    <value>Vybrat výstupní soubor</value>
+  </data>
+<data name="Recreated_3306">
+    <value>Verze CLR</value>
+  </data>
+<data name="Recreated_3307">
+    <value>Nové MVID</value>
+  </data>
+<data name="Recreated_3308">
+    <value>Architektura procesu</value>
+  </data>
+<data name="Recreated_3309">
+    <value>Vlastní atributy sestavení</value>
+  </data>
+<data name="Recreated_3310">
+    <value>Přidat atribut sestavení</value>
+  </data>
+<data name="Recreated_3311">
+    <value>Deklarace zabezpečení sestavení</value>
+  </data>
+<data name="Recreated_3312">
+    <value>Vytvořit</value>
+  </data>
+<data name="Recreated_3313">
+    <value>Přidat typ</value>
+  </data>
+<data name="Recreated_3314">
+    <value>Název nového typu</value>
+  </data>
+<data name="Recreated_3315">
+    <value>Jmenný prostor (prázdné pro globální)</value>
+  </data>
+<data name="Recreated_3316">
+    <value>Přístupnost</value>
+  </data>
+<data name="Recreated_3317">
+    <value>Veřejný</value>
+  </data>
+<data name="Recreated_3318">
+    <value>Interní</value>
+  </data>
+<data name="Recreated_3319">
+    <value>Chráněný</value>
+  </data>
+<data name="Recreated_3320">
+    <value>Chráněný interní</value>
+  </data>
+<data name="Recreated_3321">
+    <value>Privátní</value>
+  </data>
+<data name="Recreated_3322">
+    <value>Základní typ</value>
+  </data>
+<data name="Recreated_3323">
+    <value>Volitelný základní typ nebo rozhraní</value>
+  </data>
+<data name="Recreated_3324">
+    <value>Částečný</value>
+  </data>
+<data name="Recreated_3325">
+    <value>Uložit modul</value>
+  </data>
+<data name="Recreated_3326">
+    <value>Uložit _PDB soubor</value>
+  </data>
+<data name="Recreated_3327">
+    <value>_Modul smíšeného režimu</value>
+  </data>
+<data name="Recreated_3328">
+    <value>Mělo by být zaškrtnuto, pokud se jedná o modul smíšeného režimu (např. C++/.NET). Většina možností se po kliknutí na toto zaškrtávací pole znovu inicializuje.</value>
+  </data>
+<data name="Recreated_3329">
+    <value>Sdílená _těla metod</value>
+  </data>
+<data name="Recreated_3330">
+    <value>Metody .NET se stejným kódem sdílejí těla metod. Výstupní soubor je o něco menší.</value>
+  </data>
+<data name="Recreated_3331">
+    <value>_Typ modulu</value>
+  </data>
+<data name="Recreated_3332">
+    <value>_Název souboru</value>
+  </data>
+<data name="Recreated_3333">
+    <value>Vybrat cílový soubor</value>
+  </data>
+<data name="Recreated_3334">
+    <value>Vytvořit zálohu .bak, pokud cílový soubor již existuje</value>
+  </data>
+<data name="Recreated_3335">
+    <value>Prostředky Win32</value>
+  </data>
+<data name="Recreated_3336">
+    <value>Vybrat z modulu…</value>
+  </data>
+<data name="Recreated_3337">
+    <value>Použít aktuální modul</value>
+  </data>
+<data name="Recreated_3338">
+    <value>Spustit NGEN.exe, pokud je toto sestavení nainstalováno v GAC</value>
+  </data>
+<data name="Recreated_3339">
+    <value>Možnosti zapisovače MD</value>
+  </data>
+<data name="Recreated_3340">
+    <value>Z_achovat všechny tokeny MD</value>
+  </data>
+<data name="Recreated_3341">
+    <value>Pokud je soubor stále obfuskován, může být potřeba zachovat RID</value>
+  </data>
+<data name="Recreated_3342">
+    <value>_TypeRef</value>
+  </data>
+<data name="Recreated_3343">
+    <value>T_ypeDef</value>
+  </data>
+<data name="Recreated_3344">
+    <value>_Field</value>
+  </data>
+<data name="Recreated_3345">
+    <value>Met_hod</value>
+  </data>
+<data name="Recreated_3346">
+    <value>P_aram</value>
+  </data>
+<data name="Recreated_3347">
+    <value>_MemberRef</value>
+  </data>
+<data name="Recreated_3348">
+    <value>StandAloneS_ig</value>
+  </data>
+<data name="Recreated_3349">
+    <value>E_vent</value>
+  </data>
+<data name="Recreated_3350">
+    <value>Prop_erty</value>
+  </data>
+<data name="Recreated_3351">
+    <value>Ty_peSpec</value>
+  </data>
+<data name="Recreated_3352">
+    <value>Metho_dSpec</value>
+  </data>
+<data name="Recreated_3353">
+    <value>Zachovat posuny haldy</value>
+  </data>
+<data name="Recreated_3354">
+    <value>Vytvořit haldu, i když je prázdná</value>
+  </data>
+<data name="Recreated_3355">
+    <value>Různé možnosti</value>
+  </data>
+<data name="Recreated_3356">
+    <value>Zachovat e_xtra data podpisu</value>
+  </data>
+<data name="Recreated_3357">
+    <value>Zachovat jakákoli extra data za podpisy. Někteří obfuskátoři tam ukládají data.</value>
+  </data>
+<data name="Recreated_3358">
+    <value>_Zachovat starou hodnotu MaxStack</value>
+  </data>
+<data name="Recreated_3359">
+    <value>Použít hodnotu MaxStack z metody místo výpočtu nové hodnoty MaxStack. Potřebné, pokud jsou metody stále obfuskované.</value>
+  </data>
+<data name="Recreated_3360">
+    <value>Kopírovat nezná_mé proudy metadat</value>
+  </data>
+<data name="Recreated_3361">
+    <value>Možnosti hlavičky metadat</value>
+  </data>
+<data name="Recreated_3362">
+    <value>_Podpis</value>
+  </data>
+<data name="Recreated_3363">
+    <value>_Řetězec verze</value>
+  </data>
+<data name="Recreated_3364">
+    <value>_Hlavní verze</value>
+  </data>
+<data name="Recreated_3365">
+    <value>Vedlejší _verze</value>
+  </data>
+<data name="Recreated_3366">
+    <value>Rezervováno_1</value>
+  </data>
+<data name="Recreated_3367">
+    <value>Rezervováno_2</value>
+  </data>
+<data name="Recreated_3368">
+    <value>_Příznaky úložiště</value>
+  </data>
+<data name="Recreated_3369">
+    <value>Ponechte prázdné nebo nastavte pouze na 0. Jakákoli jiná hodnota způsobí pád sestavení.</value>
+  </data>
+<data name="Recreated_3370">
+    <value>Možnosti haldy tabulek</value>
+  </data>
+<data name="Recreated_3371">
+    <value>_Hlavní verze</value>
+  </data>
+<data name="Recreated_3372">
+    <value>_Vedlejší verze</value>
+  </data>
+<data name="Recreated_3373">
+    <value>Rezervováno _1</value>
+  </data>
+<data name="Recreated_3374">
+    <value>Extra_data</value>
+  </data>
+<data name="Recreated_3375">
+    <value>_Log2Rid</value>
+  </data>
+<data name="Recreated_3376">
+    <value>_Má smazané řádky</value>
+  </data>
+<data name="Recreated_3377">
+    <value>_Použít tabulku #-</value>
+  </data>
+<data name="Recreated_3378">
+    <value>_Vynutit velké sloupce</value>
+  </data>
+<data name="Recreated_3379">
+    <value>_Hlavní verze RT</value>
+  </data>
+<data name="Recreated_3380">
+    <value>_Vedlejší verze RT</value>
+  </data>
+<data name="Recreated_3381">
+    <value>_Vstupní bod</value>
+  </data>
+<data name="Recreated_3382">
+    <value>_Přidat kontrolní součet PE</value>
+  </data>
+<data name="Recreated_3383">
+    <value>_Přidat sekci MVID</value>
+  </data>
+<data name="Recreated_3384">
+    <value>_Stroj</value>
+  </data>
+<data name="Recreated_3385">
+    <value>_Podsystém</value>
+  </data>
+<data name="Recreated_3386">
+    <value>_Obraz spustitelného souboru</value>
+  </data>
+<data name="Recreated_3387">
+    <value>_Podpora velkých adres</value>
+  </data>
+<data name="Recreated_3388">
+    <value>_32bitový stroj</value>
+  </data>
+<data name="Recreated_3389">
+    <value>_DLL</value>
+  </data>
+<data name="Recreated_3390">
+    <value>_Časové razítko</value>
+  </data>
+<data name="Recreated_3391">
+    <value>_Počet RVA a velikostí</value>
+  </data>
+<data name="Recreated_3392">
+    <value>Uložit sestavení jako — dnSpy Next</value>
+  </data>
+<data name="Recreated_3393">
+    <value>Uložit sestavení jako</value>
+  </data>
+<data name="Recreated_3394">
+    <value>Cílový soubor</value>
+  </data>
+<data name="Recreated_3395">
+    <value>Všechny změny v paměti — přejmenovaná metadata, úpravy C# zkompilované Roslynem a sestavené IL — se zapíší do uložené kopie. Tabulky metadat jsou zachovány.</value>
+  </data>
+<data name="Recreated_3396">
+    <value>Použít původní cestu</value>
+  </data>
+<data name="Recreated_3397">
+    <value>Složka</value>
+  </data>
+<data name="Recreated_3398">
+    <value>Cílová složka</value>
+  </data>
+<data name="Recreated_3399">
+    <value>Vybrat cílovou složku</value>
+  </data>
+<data name="Recreated_3400">
+    <value>Řešení</value>
+  </data>
+<data name="Recreated_3401">
+    <value>Název souboru řešení</value>
+  </data>
+<data name="Recreated_3402">
+    <value>Vytvořit řešení</value>
+  </data>
+<data name="Recreated_3403">
+    <value>GUID projektu</value>
+  </data>
+<data name="Recreated_3404">
+    <value>Rozbalit prostředky</value>
+  </data>
+<data name="Recreated_3405">
+    <value>Vytvořit soubory .resx</value>
+  </data>
+<data name="Recreated_3406">
+    <value>Dekompilovat BAML na XAML</value>
+  </data>
+<data name="Recreated_3407">
+    <value>Použít formát projektu ve stylu SDK</value>
+  </data>
+<data name="Recreated_3408">
+    <value>Neodkazovat na standardní knihovnu</value>
+  </data>
+<data name="Recreated_3409">
+    <value>Otevřít projekt v Visual Studio</value>
+  </data>
+<data name="Recreated_3410">
+    <value>Otevře vygenerované řešení nebo projekt v systémové výchozí aplikaci.</value>
+  </data>
+<data name="Recreated_3411">
+    <value>Při exportu projektu došlo k chybě:</value>
+  </data>
+<data name="Recreated_3412">
+    <value>Export dokončen s varováními:</value>
+  </data>
+<data name="Recreated_3413">
+    <value>Exportovat</value>
+  </data>
+<data name="Recreated_3414">
+    <value>Vybrat typ</value>
+  </data>
+<data name="Recreated_3415">
+    <value>Filtrovat typy…</value>
+  </data>
+<data name="Recreated_3416">
+    <value>Podpis typu</value>
+  </data>
+<data name="Recreated_3417">
+    <value>Obecné argumenty (oddělené čárkami)</value>
+  </data>
+<data name="Recreated_3418">
+    <value>Pole</value>
+  </data>
+<data name="Recreated_3419">
+    <value>Ukazatel (*)</value>
+  </data>
+<data name="Recreated_3420">
+    <value>ByRef (ref)</value>
+  </data>
+<data name="Recreated_3421">
+    <value>Token metadat (hex nebo desítkově, např. 0x06000021):</value>
+  </data>
+<data name="Recreated_3422">
+    <value>Řádek [, sloupec] (od 1; např. 40 nebo 40,5):</value>
+  </data>
+<data name="Recreated_3423">
+    <value>Přejít na řádek tabulky MD</value>
+  </data>
+<data name="Recreated_3424">
+    <value>Řádek tabulky metadat nebo token (např. TypeDef 6, 0x02000006 nebo 02000006):</value>
+  </data>
+<data name="Recreated_3425">
+    <value>TypeDef 6 nebo 0x02000006</value>
+  </data>
+<data name="Recreated_3426">
+    <value>Ne</value>
+  </data>
+<data name="Recreated_3427">
+    <value>Ano</value>
+  </data>
+<data name="Recreated_3428">
+    <value>Přidat odkaz na sestavení (GAC)</value>
+  </data>
+<data name="Recreated_3429">
+    <value>Vyberte jedno nebo více sestavení modulu runtime k přidání jako odkazy:</value>
+  </data>
+<data name="Recreated_3430">
+    <value>Hledat sestavení</value>
+  </data>
+<data name="Recreated_3431">
+    <value>Filtrovat sestavení podle názvu nebo cesty</value>
+  </data>
+<data name="Recreated_3432">
+    <value>Přidat instrukci před</value>
+  </data>
+<data name="Recreated_3433">
+    <value>Přidat instrukci za</value>
+  </data>
+<data name="Recreated_3434">
+    <value>Odebrat instrukci (instrukce)</value>
+  </data>
+<data name="Recreated_3435">
+    <value>Odebrat instrukci a přidat popy</value>
+  </data>
+<data name="Recreated_3436">
+    <value>Kopírovat token(y) metadat</value>
+  </data>
+<data name="Recreated_3437">
+    <value>Kopírovat RVA</value>
+  </data>
+<data name="Recreated_3438">
+    <value>Kopírovat posun(y) v souboru</value>
+  </data>
+<data name="Recreated_3439">
+    <value>Nop</value>
+  </data>
+<data name="Recreated_3440">
+    <value>Více Nop</value>
+  </data>
+<data name="Recreated_3441">
+    <value>Na Pop+Br</value>
+  </data>
+<data name="Recreated_3442">
+    <value>Odebrat+popy</value>
+  </data>
+<data name="Recreated_3443">
+    <value>Přidat</value>
+  </data>
+<data name="Recreated_3444">
+    <value>Pokračovat</value>
+  </data>
+<data name="Recreated_3445">
+    <value>Zadejte hodnotu.</value>
+  </data>
+<data name="Recreated_3446">
+    <value>Vyberte instrukci k přidání.</value>
+  </data>
+<data name="Recreated_3447">
+    <value>Žádné odpovídající položky.</value>
+  </data>
+<data name="Recreated_3448">
+    <value>{0} položek</value>
+  </data>
+<data name="Recreated_3449">
+    <value> — vybráno {0}</value>
+  </data>
+<data name="Recreated_3450">
+    <value>{0} písem</value>
+  </data>
+<data name="Recreated_3451">
+    <value>Neplatný token: {0}</value>
+  </data>
+<data name="Recreated_3452">
+    <value> (není načtena definice; zobrazí řádek metadat)</value>
+  </data>
+<data name="Recreated_3453">
+    <value>Překládá se na {0}{1}</value>
+  </data>
+<data name="Recreated_3454">
+    <value>Token {0}</value>
+  </data>
+<data name="Recreated_3455">
+    <value>Token {0} nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3456">
+    <value>{0} řádek {1} → {2}{3}</value>
+  </data>
+<data name="Recreated_3457">
+    <value>Název je povinný.</value>
+  </data>
+<data name="Recreated_3458">
+    <value>Název musí být platný identifikátor C#.</value>
+  </data>
+<data name="Recreated_3459">
+    <value>Jmenný prostor musí být platný jmenný prostor C#.</value>
+  </data>
+<data name="Recreated_3460">
+    <value>Základní typ není platný název typu.</value>
+  </data>
+<data name="Recreated_3461">
+    <value>Vyberte nebo zadejte název typu.</value>
+  </data>
+<data name="Recreated_3462">
+    <value>System.Void je platný pouze jako návratový typ.</value>
+  </data>
+<data name="Recreated_3463">
+    <value>Přejít na adresu</value>
+  </data>
+<data name="Recreated_3464">
+    <value>Adresa / token / řádek tabulky</value>
+  </data>
+<data name="Recreated_3465">
+    <value>Vybrat rozsah</value>
+  </data>
+<data name="Recreated_3466">
+    <value>Režim</value>
+  </data>
+<data name="Recreated_3467">
+    <value>Adresa</value>
+  </data>
+<data name="Recreated_3468">
+    <value>Délka rozsahu musí být kladné číslo.</value>
+  </data>
+<data name="Recreated_3469">
+    <value>Posun 0x{0:X} je mimo vyrovnávací paměť (délka 0x{1:X}).</value>
+  </data>
+<data name="Recreated_3470">
+    <value>Posun: 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_3471">
+    <value>Posun: 0x{0:X} ({1}) — {2}</value>
+  </data>
+<data name="Recreated_3472">
+    <value>Zadejte adresu.</value>
+  </data>
+<data name="Recreated_3473">
+    <value>Zadejte desítkovou nebo hexadecimální adresu s předponou 0x.</value>
+  </data>
+<data name="Recreated_3474">
+    <value>Zadejte desítkovou nebo hexadecimální RVA s předponou 0x.</value>
+  </data>
+<data name="Recreated_3475">
+    <value>RVA 0x{0:X} -> posun v souboru 0x{1:X}</value>
+  </data>
+<data name="Recreated_3476">
+    <value>Zadejte platnou pozici nebo ponechte prázdné pro aktuální pozici kurzoru.</value>
+  </data>
+<data name="Recreated_3477">
+    <value>Aktuální pozice</value>
+  </data>
+<data name="Recreated_3478">
+    <value>Zadejte procentuální hodnotu mezi 0 a 100.</value>
+  </data>
+<data name="Recreated_3479">
+    <value>Procento musí být mezi 0 a 100.</value>
+  </data>
+<data name="Recreated_3480">
+    <value>Zadejte desítkový nebo hexadecimální token metadat s předponou 0x.</value>
+  </data>
+<data name="Recreated_3481">
+    <value>Token 0x{0:X8} nebyl v tomto obrazu nalezen.</value>
+  </data>
+<data name="Recreated_3482">
+    <value>Zadejte řádek tabulky (například TypeDef 6 nebo 0x02000006).</value>
+  </data>
+<data name="Recreated_3483">
+    <value>Řádek metadat '{0}' nebyl v tomto obrazu nalezen.</value>
+  </data>
+<data name="Recreated_3484">
+    <value>Nepodporovaný režim Přejít na.</value>
+  </data>
+<data name="Recreated_3485">
+    <value>Uložit sestavení jako — {0}</value>
+  </data>
+<data name="Recreated_3486">
+    <value>jsou přítomny úpravy v paměti</value>
+  </data>
+<data name="Recreated_3487">
+    <value>žádné čekající změny (uloží kopii načteného modulu)</value>
+  </data>
+<data name="Recreated_3488">
+    <value>Zadejte cestu k cílovému souboru.</value>
+  </data>
+<data name="Recreated_3489">
+    <value>Neplatná cesta: {0}</value>
+  </data>
+<data name="Recreated_3490">
+    <value>Cílová cesta je adresář. Zadejte název souboru.</value>
+  </data>
+<data name="Recreated_3491">
+    <value>Nelze vytvořit zálohu: {0}</value>
+  </data>
+<data name="Recreated_3492">
+    <value>Možnosti uložení modulu</value>
+  </data>
+<data name="Recreated_3493">
+    <value>Neplatný název souboru: {0}</value>
+  </data>
+<data name="Recreated_3494">
+    <value>Název souboru odkazuje na adresář.</value>
+  </data>
+<data name="Recreated_3495">
+    <value>Uložení selhalo.</value>
+  </data>
+<data name="Recreated_3496">
+    <value>Uložit moduly</value>
+  </data>
+<data name="Recreated_3497">
+    <value>Možnosti…</value>
+  </data>
+<data name="Recreated_3498">
+    <value>Uložit vše</value>
+  </data>
+<data name="Recreated_3499">
+    <value>Soubory, které budou uloženy:</value>
+  </data>
+<data name="Recreated_3500">
+    <value>Zápis {0}</value>
+  </data>
+<data name="Recreated_3501">
+    <value>Neplatný název souboru.</value>
+  </data>
+<data name="Recreated_3502">
+    <value>Chyba: {0}</value>
+  </data>
+<data name="Recreated_3503">
+    <value>Uloženo</value>
+  </data>
+<data name="Recreated_3504">
+    <value>Upraveno</value>
+  </data>
+<data name="Recreated_3505">
+    <value>Beze změny</value>
+  </data>
+<data name="Recreated_3506">
+    <value>Neplatný název souboru</value>
+  </data>
+<data name="Recreated_3507">
+    <value>Uložit lze jen načtený soubor</value>
+  </data>
+<data name="Recreated_3508">
+    <value>Soubor #{0} ({1}) obsahuje chyby</value>
+  </data>
+<data name="Recreated_3509">
+    <value>Prázdný název souboru</value>
+  </data>
+<data name="Recreated_3510">
+    <value> -- Opravte chyby úpravou možností.</value>
+  </data>
+<data name="Recreated_3511">
+    <value>Zápis {0}…</value>
+  </data>
+<data name="Recreated_3512">
+    <value>Chyba: nepodařilo se zapsat {0}</value>
+  </data>
+<data name="Recreated_3513">
+    <value>Uloženo {0}</value>
+  </data>
+<data name="Recreated_3514">
+    <value>Zrušeno</value>
+  </data>
+<data name="Recreated_3515">
+    <value>Uložení bylo zrušeno.</value>
+  </data>
+<data name="Recreated_3516">
+    <value>Všechny soubory zapsány.</value>
+  </data>
+<data name="Recreated_3517">
+    <value>Hodnota mimo rozsah</value>
+  </data>
+<data name="Recreated_3518">
+    <value>Výchozí (aktuální prostředky Win32 modulu)</value>
+  </data>
+<data name="Recreated_3519">
+    <value>Náhradní strom prostředků Win32</value>
+  </data>
+<data name="Recreated_3520">
+    <value>Pro tento modul nejsou načteny žádné ladicí symboly (PDB).</value>
+  </data>
+<data name="Recreated_3521">
+    <value>Vybrat modul prostředků Win32</value>
+  </data>
+<data name="Recreated_3522">
+    <value>Vybraný modul nemá prostředky Win32.</value>
+  </data>
+<data name="Recreated_3523">
+    <value>Nelze načíst prostředky Win32: {0}</value>
+  </data>
+<data name="Recreated_3524">
+    <value>VersionString je příliš dlouhý</value>
+  </data>
+<data name="Recreated_3525">
+    <value>Konzola</value>
+  </data>
+<data name="Recreated_3526">
+    <value>NetModule</value>
+  </data>
+<data name="Recreated_3527">
+    <value>Dekompilace BAML selhala.</value>
+  </data>
+<data name="Recreated_3528">
+    <value>Hledání filtruje podle názvu sestavení, verze, společnosti, verze souboru a cesty. Stisknutím Ctrl+F aktivujete pole hledání.</value>
+  </data>
+<data name="Recreated_3529">
+    <value>Vybráno {0} sestavení</value>
+  </data>
+<data name="Recreated_3530">
+    <value>Název: {0}</value>
+  </data>
+<data name="Recreated_3531">
+    <value>(neznámé)</value>
+  </data>
+<data name="Recreated_3532">
+    <value>Verze: {0}</value>
+  </data>
+<data name="Recreated_3533">
+    <value>Verze souboru: {0}</value>
+  </data>
+<data name="Recreated_3534">
+    <value>Společnost: {0}</value>
+  </data>
+<data name="Recreated_3535">
+    <value>Cesta: {0}</value>
+  </data>
+<data name="Recreated_3536">
+    <value>... a dalších {0}</value>
+  </data>
+<data name="Recreated_3537">
+    <value>1 sestavení · zobrazeno {0}</value>
+  </data>
+<data name="Recreated_3538">
+    <value>{0:N0} sestavení · zobrazeno {1:N0}</value>
+  </data>
+<data name="Recreated_3539">
+    <value>(žádné)</value>
+  </data>
+<data name="Recreated_3540">
+    <value>celé číslo</value>
+  </data>
+<data name="Recreated_3541">
+    <value>plovoucí číslo</value>
+  </data>
+<data name="Recreated_3542">
+    <value>řetězec</value>
+  </data>
+<data name="Recreated_3543">
+    <value>token pole</value>
+  </data>
+<data name="Recreated_3544">
+    <value>token metody</value>
+  </data>
+<data name="Recreated_3545">
+    <value>token metadat</value>
+  </data>
+<data name="Recreated_3546">
+    <value>token typu</value>
+  </data>
+<data name="Recreated_3547">
+    <value>token podpisu volání</value>
+  </data>
+<data name="Recreated_3548">
+    <value>cílová instrukce</value>
+  </data>
+<data name="Recreated_3549">
+    <value>cílové instrukce</value>
+  </data>
+<data name="Recreated_3550">
+    <value>lokální proměnná</value>
+  </data>
+<data name="Recreated_3551">
+    <value>parametr</value>
+  </data>
+<data name="Recreated_3552">
+    <value>Upravit ({0})</value>
+  </data>
+<data name="Recreated_3553">
+    <value>Řetězec…</value>
+  </data>
+<data name="Recreated_3554">
+    <value>odebráno</value>
+  </data>
+<data name="Recreated_3555">
+    <value>Očekává se 8bitové celé číslo se znaménkem (sbyte).</value>
+  </data>
+<data name="Recreated_3556">
+    <value>Očekává se 8bitové celé číslo bez znaménka (byte).</value>
+  </data>
+<data name="Recreated_3557">
+    <value>Očekává se 32bitové celé číslo (int32/uint32).</value>
+  </data>
+<data name="Recreated_3558">
+    <value>Očekává se 64bitové celé číslo (int64/uint64).</value>
+  </data>
+<data name="Recreated_3559">
+    <value>Očekává se 32bitové číslo s plovoucí řádovou čárkou.</value>
+  </data>
+<data name="Recreated_3560">
+    <value>Očekává se 64bitové číslo s plovoucí řádovou čárkou.</value>
+  </data>
+<data name="Recreated_3561">
+    <value>Tento typ operandu se upravuje pomocí výběru operandu.</value>
+  </data>
+<data name="Recreated_3562">
+    <value>Zadejte token metadat (0x...) nebo název člena.</value>
+  </data>
+<data name="Recreated_3563">
+    <value>'{0}' není platný token metadat ani název člena.</value>
+  </data>
+<data name="Recreated_3564">
+    <value>'{0}' odpovídá {1} členům; zadejte token nebo použijte výběr.</value>
+  </data>
+<data name="Recreated_3565">
+    <value>Chyba</value>
+  </data>
+<data name="Recreated_3566">
+    <value>Varování</value>
+  </data>
+<data name="Recreated_3567">
+    <value>IL (CIL)</value>
+  </data>
+<data name="Recreated_3568">
+    <value>Nativní</value>
+  </data>
+<data name="Recreated_3569">
+    <value>HeaderSize musí být celé číslo mezi 0 a 255.</value>
+  </data>
+<data name="Recreated_3570">
+    <value>Hodnota musí být hexadecimální (0x...) nebo desítkové celé číslo bez znaménka (32 bitů).</value>
+  </data>
+<data name="Recreated_3571">
+    <value>Není vybrána žádná instrukce</value>
+  </data>
+<data name="Recreated_3572">
+    <value>Instrukce #{0} na IL_{1:X4}</value>
+  </data>
+<data name="Recreated_3573">
+    <value>MaxStack musí být celé číslo mezi 0 a 65535.</value>
+  </data>
+<data name="Recreated_3574">
+    <value>Nebyly nalezeny žádné problémy.</value>
+  </data>
+<data name="Recreated_3575">
+    <value>{0} chyb, {1} varování</value>
+  </data>
+<data name="Recreated_3576">
+    <value>Úprava podpisu selhala.</value>
+  </data>
+<data name="Recreated_3577">
+    <value>Aktualizovaný podpis: {0}</value>
+  </data>
+<data name="Recreated_3578">
+    <value>Vytvoření {0} selhalo.</value>
+  </data>
+<data name="Recreated_3579">
+    <value>Vytvořeno {0}: {1}</value>
+  </data>
+<data name="Recreated_3580">
+    <value>Instrukce odebrána a přidány popy.</value>
+  </data>
+<data name="Recreated_3581">
+    <value>Odebráno {0} instrukcí a přidány popy.</value>
+  </data>
+<data name="Recreated_3582">
+    <value>Token metadat 0x{0:X8} nelze přeložit.</value>
+  </data>
+<data name="Recreated_3583">
+    <value>Operand musí být pole.</value>
+  </data>
+<data name="Recreated_3584">
+    <value>Operand musí být metoda.</value>
+  </data>
+<data name="Recreated_3585">
+    <value>Operand musí být typ, metoda nebo pole.</value>
+  </data>
+<data name="Recreated_3586">
+    <value>Operand musí být typ.</value>
+  </data>
+<data name="Recreated_3587">
+    <value>Operand musí být podpis metody (token StandAloneSig).</value>
+  </data>
+<data name="Recreated_3588">
+    <value>Operand musí být podpis metody.</value>
+  </data>
+<data name="Recreated_3589">
+    <value>Operand je neplatný.</value>
+  </data>
+<data name="Recreated_3590">
+    <value>Import tokenu selhal.</value>
+  </data>
+<data name="Recreated_3591">
+    <value>Nic ke zkopírování ({0}).</value>
+  </data>
+<data name="Recreated_3592">
+    <value>Zkopírováno {0}.</value>
+  </data>
+<data name="Recreated_3593">
+    <value>token(y) metadat</value>
+  </data>
+<data name="Recreated_3594">
+    <value>RVA instrukce (instrukcí)</value>
+  </data>
+<data name="Recreated_3595">
+    <value>posun(y) instrukce v souboru</value>
+  </data>
+<data name="Recreated_3596">
+    <value>Žádné shody</value>
+  </data>
+<data name="Recreated_3597">
+    <value>{0} shod</value>
+  </data>
+<data name="Recreated_3598">
+    <value>Operace použití již probíhá.</value>
+  </data>
+<data name="Recreated_3599">
+    <value>Tuto metodu nelze upravit.</value>
+  </data>
+<data name="Recreated_3600">
+    <value>Ověření těla metody selhalo.</value>
+  </data>
+<data name="Recreated_3601">
+    <value>Instrukce {0}: {1}</value>
+  </data>
+<data name="Recreated_3602">
+    <value>Ověření těla metody selhalo: {0}</value>
+  </data>
+<data name="Recreated_3603">
+    <value>Úprava těla metody selhala.</value>
+  </data>
+<data name="Recreated_3604">
+    <value>Změny IL použity na {0}.</value>
+  </data>
+<data name="Recreated_3605">
+    <value>Informace</value>
+  </data>
+<data name="Recreated_3606">
+    <value>{0} (generováno)</value>
+  </data>
+<data name="Recreated_3607">
+    <value>Načítání…</value>
+  </data>
+<data name="Recreated_3610">
+    <value>Zkompilujte pro kontrolu chyb.</value>
+  </data>
+<data name="Recreated_3611">
+    <value>Přidat členy třídy - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3612">
+    <value>Přidat členy třídy — {0} ({1})</value>
+  </data>
+<data name="Recreated_3613">
+    <value>{0} · Přidat členy třídy</value>
+  </data>
+<data name="Recreated_3614">
+    <value>Přidat členy třídy</value>
+  </data>
+<data name="Recreated_3615">
+    <value>Upravit kód - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3616">
+    <value>Upravit metodu — {0}.{1} ({2})</value>
+  </data>
+<data name="Recreated_3617">
+    <value>{0} · Upravit metodu</value>
+  </data>
+<data name="Recreated_3618">
+    <value>Upravit metodu</value>
+  </data>
+<data name="Recreated_3619">
+    <value>Upravit třídu - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3620">
+    <value>Upravit třídu — {0} ({1})</value>
+  </data>
+<data name="Recreated_3621">
+    <value>{0} · Upravit třídu</value>
+  </data>
+<data name="Recreated_3622">
+    <value>Upravit třídu</value>
+  </data>
+<data name="Recreated_3623">
+    <value>Přidat třídu - {0}</value>
+  </data>
+<data name="Recreated_3624">
+    <value>Přidat třídu — {0} ({1})</value>
+  </data>
+<data name="Recreated_3625">
+    <value>{0} · Přidat třídu</value>
+  </data>
+<data name="Recreated_3626">
+    <value>Přidat třídu</value>
+  </data>
+<data name="Recreated_3627">
+    <value>Upravit atributy sestavení - {0}</value>
+  </data>
+<data name="Recreated_3628">
+    <value>Upravit atributy sestavení — {0} ({1})</value>
+  </data>
+<data name="Recreated_3629">
+    <value>{0} · Upravit atributy sestavení</value>
+  </data>
+<data name="Recreated_3630">
+    <value>Upravit atributy sestavení</value>
+  </data>
+<data name="Recreated_3631">
+    <value>Vše ({0})</value>
+  </data>
+<data name="Recreated_3632">
+    <value>Chyby ({0})</value>
+  </data>
+<data name="Recreated_3633">
+    <value>Varování ({0})</value>
+  </data>
+<data name="Recreated_3634">
+    <value>Obnoven původní kód.</value>
+  </data>
+<data name="Recreated_3635">
+    <value>Obnoven původní zdroj {0}.</value>
+  </data>
+<data name="Recreated_3636">
+    <value>Závažnost	Kód	Popis	Soubor	Řádek</value>
+  </data>
+<data name="Recreated_3637">
+    <value>Přidat zdrojový kód</value>
+  </data>
+<data name="Recreated_3638">
+    <value>Odkaz na sestavení nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_3639">
+    <value>Přidáno {0} odkazů na sestavení.</value>
+  </data>
+<data name="Recreated_3640">
+    <value>Přidáno {0} odkazů na sestavení do editoru {1}.</value>
+  </data>
+<data name="Recreated_3641">
+    <value>Zdrojový soubor nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_3642">
+    <value>Nepodařilo se přečíst zdrojový soubor '{0}': {1}</value>
+  </data>
+<data name="Recreated_3643">
+    <value>Přidáno {0} zdrojových dokumentů.</value>
+  </data>
+<data name="Recreated_3644">
+    <value>Přidáno {0} zdrojových dokumentů do editoru {1}.</value>
+  </data>
+<data name="Recreated_3645">
+    <value>IntelliSense není k dispozici: {0}</value>
+  </data>
+<data name="Recreated_3646">
+    <value>IntelliSense {0} selhalo: {1}</value>
+  </data>
+<data name="Recreated_3647">
+    <value>Úprava {0} není k dispozici: rozšíření Editor sestavení (kompilátor {1}) není načteno.</value>
+  </data>
+<data name="Recreated_3648">
+    <value>Kompilátor {0} není k dispozici — Kompilovat je zakázáno.</value>
+  </data>
+<data name="Recreated_3649">
+    <value>Nepodařilo se připravit zdroj {0}: {1}</value>
+  </data>
+<data name="Recreated_3650">
+    <value>{0} — stisknutím Kompilovat (Ctrl+Enter) použijete změny.</value>
+  </data>
+<data name="Recreated_3651">
+    <value>Kompilace…</value>
+  </data>
+<data name="Recreated_3652">
+    <value>Kompilace zrušena.</value>
+  </data>
+<data name="Recreated_3653">
+    <value>Kompilace selhala</value>
+  </data>
+<data name="Recreated_3654">
+    <value>Zkompilováno za {0:0} ms</value>
+  </data>
+<data name="Recreated_3655">
+    <value>Kompilace selhala: {0} chyb, {1} varování</value>
+  </data>
+<data name="Recreated_3656">
+    <value>kompilace {0} selhala: {1} chyb, {2} varování ({3:0} ms)</value>
+  </data>
+<data name="Recreated_3657">
+    <value>Úspěšně zkompilováno za {0:0} ms</value>
+  </data>
+<data name="Recreated_3658">
+    <value>Zkompilováno a použito {0} ({1}) za {2:0} ms</value>
+  </data>
+<data name="Recreated_3659">
+    <value>Změny {0} byly použity, ale aktualizace hlavního okna selhala: {1}</value>
+  </data>
+<data name="Recreated_3660">
+    <value>Kompilace selhala: {0}</value>
+  </data>
+<data name="Recreated_3661">
+    <value>kompilace {0} selhala: {1}</value>
+  </data>
+<data name="Recreated_3662">
+    <value>Upraveno — zkompilujte pro použití změn.</value>
+  </data>
+<data name="Recreated_3663">
+    <value>Žádná diagnostika — kód se zkompiluje bez chyb.</value>
+  </data>
+<data name="Recreated_3664">
+    <value>Vybranému filtru neodpovídá žádná diagnostika.</value>
+  </data>
+<data name="Recreated_3665">
+    <value>Automatická kompilace…</value>
+  </data>
+<data name="Recreated_3666">
+    <value>Automaticky zkompilováno za {0:0} ms</value>
+  </data>
+<data name="Recreated_3667">
+    <value>Automatická kompilace selhala: {0} chyb, {1} varování</value>
+  </data>
+<data name="Recreated_3668">
+    <value>Automatická kompilace: žádná diagnostika ({0:0} ms)</value>
+  </data>
+<data name="Recreated_3669">
+    <value>Automatická kompilace: {0} chyb, {1} varování</value>
+  </data>
+<data name="Recreated_3670">
+    <value>(generováno)</value>
+  </data>
+<data name="Recreated_3672">
+    <value>Žádné výsledky</value>
+  </data>
+<data name="Recreated_3674">
+    <value> (přešlo na začátek)</value>
+  </data>
+<data name="Recreated_3675">
+    <value> (přešlo na konec)</value>
+  </data>
+<data name="Recreated_3676">
+    <value>Vybrat hodnotu výčtu</value>
+  </data>
+<data name="Recreated_3677">
+    <value>Vytvořit {0}</value>
+  </data>
+<data name="Recreated_3678">
+    <value>Vytvoření {0} selhalo.</value>
+  </data>
+<data name="Recreated_3679">
+    <value>{0} již existuje; uložením bude přepsán.</value>
+  </data>
+<data name="Recreated_3680">
+    <value>Virtuální cesta: {0} — modul zůstane v paměti, dokud jej neuložíte.</value>
+  </data>
+<data name="Recreated_3681">
+    <value>Mvid musí být platný GUID.</value>
+  </data>
+<data name="Recreated_3682">
+    <value>Verze sestavení musí být platná verze (například 1.0.0.0).</value>
+  </data>
+<data name="Recreated_3683">
+    <value>Veřejný klíč musí být platný hexadecimální řetězec se sudým počtem číslic.</value>
+  </data>
+<data name="Recreated_3684">
+    <value>Výstupní cesta je povinná.</value>
+  </data>
+<data name="Recreated_3685">
+    <value>Neplatná výstupní cesta: {0}</value>
+  </data>
+<data name="Recreated_3686">
+    <value>Výstupní cesta odkazuje na existující adresář.</value>
+  </data>
+<data name="Recreated_3687">
+    <value>Modul je již načten z '{0}'.</value>
+  </data>
+<data name="Recreated_3688">
+    <value>Vybrat typ parametru</value>
+  </data>
+<data name="Recreated_3689">
+    <value>Vybrat typ argumentu</value>
+  </data>
+<data name="Recreated_3690">
+    <value>Vybrat typ pojmenovaného argumentu</value>
+  </data>
+<data name="Recreated_3691">
+    <value>Vybrat druh obecného parametru</value>
+  </data>
+<data name="Recreated_3692">
+    <value>Vybrat typ rozhraní</value>
+  </data>
+<data name="Recreated_3693">
+    <value>Typ '{0}' není výčet.</value>
+  </data>
+<data name="Recreated_3694">
+    <value>Výčet '{0}' nemá žádné členy.</value>
+  </data>
+<data name="Recreated_3695">
+    <value>Nejsou k dispozici žádná načtená sestavení ani odkazy na sestavení pro výběr.</value>
+  </data>
+<data name="Recreated_3696">
+    <value>Vybrat sestavení</value>
+  </data>
+<data name="Recreated_3697">
+    <value>Otevřít soubor veřejného klíče</value>
+  </data>
+<data name="Recreated_3698">
+    <value>Vybrat základní typ</value>
+  </data>
+<data name="Recreated_3699">
+    <value>Vybrat typ obsluhy události</value>
+  </data>
+<data name="Recreated_3700">
+    <value>Vybrat návratový typ</value>
+  </data>
+<data name="Recreated_3701">
+    <value>Vybrat typ pole</value>
+  </data>
+<data name="Recreated_3702">
+    <value>Vybrat typ vlastnosti</value>
+  </data>
+<data name="Recreated_3703">
+    <value>Vybrat typ</value>
+  </data>
+<data name="Recreated_3704">
+    <value>Úprava metadat selhala.</value>
+  </data>
+<data name="Recreated_3705">
+    <value>Upravit instrukce IL — {0} @{1} — {2}</value>
+  </data>
+<data name="Recreated_3706">
+    <value>Tělo IL bylo použito, ale aktualizace pracovního prostoru selhala: {0}</value>
+  </data>
+<data name="Recreated_3707">
+    <value>Vybrat token metadat (pracovní prostor)</value>
+  </data>
+<data name="Recreated_3708">
+    <value>Vyberte token operandu {0}. Filtrujte podle 0xXXXXXXXX, druhu nebo názvu člena.</value>
+  </data>
+<data name="Recreated_3709">
+    <value>Vyberte token operandu {0} z libovolného načteného sestavení; tokeny mezi moduly se importují automaticky.</value>
+  </data>
+<data name="Recreated_3710">
+    <value>Vybrat uživatelský řetězec</value>
+  </data>
+<data name="Recreated_3711">
+    <value>Vyberte uživatelský řetězec z haldy #US nebo filtrujte podle jeho textu.</value>
+  </data>
+<data name="Recreated_3712">
+    <value>Upravit podpis StandAloneSig</value>
+  </data>
+<data name="Recreated_3713">
+    <value>Vyberte instrukci, jejíž operand je token, MemberRef, MethodSpec, TypeSpec nebo StandAloneSig.</value>
+  </data>
+<data name="Recreated_3714">
+    <value>Nový MemberRef pole…</value>
+  </data>
+<data name="Recreated_3715">
+    <value>Vybrat existující token pole…</value>
+  </data>
+<data name="Recreated_3716">
+    <value>Nový MemberRef metody…</value>
+  </data>
+<data name="Recreated_3717">
+    <value>Nový MethodSpec…</value>
+  </data>
+<data name="Recreated_3718">
+    <value>Vybrat existující token metody…</value>
+  </data>
+<data name="Recreated_3719">
+    <value>Nový TypeSpec…</value>
+  </data>
+<data name="Recreated_3720">
+    <value>Vybrat TypeDef / TypeRef…</value>
+  </data>
+<data name="Recreated_3721">
+    <value>Vybrat existující token…</value>
+  </data>
+<data name="Recreated_3722">
+    <value>Nový podpis metody (StandAloneSig)…</value>
+  </data>
+<data name="Recreated_3723">
+    <value>Tento operand nepoužívá token metadat.</value>
+  </data>
+<data name="Recreated_3724">
+    <value>Nový operand</value>
+  </data>
+<data name="Recreated_3725">
+    <value>Vyberte, jak operand vytvořit nebo vybrat:</value>
+  </data>
+<data name="Recreated_3726">
+    <value>MemberRef pole</value>
+  </data>
+<data name="Recreated_3727">
+    <value>MemberRef metody</value>
+  </data>
+<data name="Recreated_3728">
+    <value>Vytvořit podpis metody</value>
+  </data>
+<data name="Recreated_3729">
+    <value>Vybrat typ lokální proměnné</value>
+  </data>
+<data name="Recreated_3730">
+    <value>Nelze zkopírovat bajty IL.</value>
+  </data>
+<data name="Recreated_3731">
+    <value>tělo metody</value>
+  </data>
+<data name="Recreated_3732">
+    <value>instrukce #{0}</value>
+  </data>
+<data name="Recreated_3733">
+    <value>{0} instrukcí</value>
+  </data>
+<data name="Recreated_3734">
+    <value> (některé bajty neznámé)</value>
+  </data>
+<data name="Recreated_3735">
+    <value>Zkopírováno {0} bajtů z {1} jako hex{2}.</value>
+  </data>
+<data name="Recreated_3736">
+    <value>&lt;Žádné></value>
+  </data>
+<data name="Recreated_3737">
+    <value>(tato metoda)</value>
+  </data>
+<data name="Recreated_3738">
+    <value>Prostředek '{0}' nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3739">
+    <value>Typ konstruktoru vlastního atributu nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3740">
+    <value>Surová data vlastního atributu nesmějí být prázdná.</value>
+  </data>
+<data name="Recreated_3741">
+    <value>ExplicitThis vyžaduje instanční metodu (zrušte zaškrtnutí Statická).</value>
+  </data>
+<data name="Recreated_3742">
+    <value>Název funkce ImplMap je vyžadován, když je nastaveno PInvokeImpl.</value>
+  </data>
+<data name="Recreated_3743">
+    <value>Název modulu ImplMap je vyžadován, když je nastaveno PInvokeImpl.</value>
+  </data>
+<data name="Recreated_3744">
+    <value>Návratový typ je povinný.</value>
+  </data>
+<data name="Recreated_3745">
+    <value>Počet obecných parametrů metody musí být celé číslo bez znaménka.</value>
+  </data>
+<data name="Recreated_3746">
+    <value>Index sentinelového parametru musí být celé číslo.</value>
+  </data>
+<data name="Recreated_3747">
+    <value>Metoda deklarace přepisu metody je povinná.</value>
+  </data>
+<data name="Recreated_3748">
+    <value>Externí deklarace přepisu metody je neúplná.</value>
+  </data>
+<data name="Recreated_3749">
+    <value>Typ pole je povinný.</value>
+  </data>
+<data name="Recreated_3750">
+    <value>Posun pole musí být 32bitové celé číslo bez znaménka.</value>
+  </data>
+<data name="Recreated_3751">
+    <value>Neplatná hodnota konstanty.</value>
+  </data>
+<data name="Recreated_3752">
+    <value>Název funkce ImplMap je vyžadován, když je nastaveno PinvokeImpl.</value>
+  </data>
+<data name="Recreated_3753">
+    <value>Název modulu ImplMap je vyžadován, když je nastaveno PinvokeImpl.</value>
+  </data>
+<data name="Recreated_3754">
+    <value>RVA pole musí být 32bitové celé číslo bez znaménka.</value>
+  </data>
+<data name="Recreated_3755">
+    <value>Typ vlastnosti je povinný.</value>
+  </data>
+<data name="Recreated_3756">
+    <value>Neplatná výchozí hodnota vlastnosti.</value>
+  </data>
+<data name="Recreated_3757">
+    <value>Typ události je povinný.</value>
+  </data>
+<data name="Recreated_3758">
+    <value>Název sestavení nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3759">
+    <value>Název sestavení obsahuje neplatné znaky.</value>
+  </data>
+<data name="Recreated_3760">
+    <value>Název modulu nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3761">
+    <value>Název modulu obsahuje neplatné znaky.</value>
+  </data>
+<data name="Recreated_3762">
+    <value>Chybí seznamy druhu/stroje modulu.</value>
+  </data>
+<data name="Recreated_3763">
+    <value>Vyberte spravovanou metodu vstupního bodu.</value>
+  </data>
+<data name="Recreated_3764">
+    <value>RVA nativního vstupního bodu je povinná.</value>
+  </data>
+<data name="Recreated_3765">
+    <value>RVA nativního vstupního bodu musí být nenulová.</value>
+  </data>
+<data name="Recreated_3766">
+    <value>Název prostředku nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3767">
+    <value>Název souboru propojeného prostředku nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3768">
+    <value>Prostředek propojený se sestavením vyžaduje název sestavení.</value>
+  </data>
+<data name="Recreated_3769">
+    <value>Jmenný prostor nesmí začínat ani končit znakem '.'.</value>
+  </data>
+<data name="Recreated_3770">
+    <value>Jmenný prostor nesmí obsahovat řídicí znaky.</value>
+  </data>
+<data name="Recreated_3771">
+    <value>Jmenný prostor nesmí obsahovat bílé znaky.</value>
+  </data>
+<data name="Recreated_3772">
+    <value>Jmenný prostor nesmí obsahovat prázdné segmenty.</value>
+  </data>
+<data name="Recreated_3773">
+    <value>Zdrojový typ nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3774">
+    <value>Zdrojová metoda nebyla nalezena.</value>
+  </data>
+<data name="Recreated_3775">
+    <value>Zdrojové pole nebylo nalezeno.</value>
+  </data>
+<data name="Recreated_3776">
+    <value>Zdrojová vlastnost nebyla nalezena.</value>
+  </data>
+<data name="Recreated_3777">
+    <value>Zdrojová událost nebyla nalezena.</value>
+  </data>
+<data name="Recreated_3778">
+    <value>Název typu nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3779">
+    <value>Název typu nesmí obsahovat bílé znaky.</value>
+  </data>
+<data name="Recreated_3780">
+    <value>Název typu nesmí obsahovat řídicí znaky.</value>
+  </data>
+<data name="Recreated_3781">
+    <value>Název typu před příponou obecné arity nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3782">
+    <value>Přípona obecné arity typu musí být číslice.</value>
+  </data>
+<data name="Recreated_3783">
+    <value>Název typu nesmí začínat číslicí.</value>
+  </data>
+<data name="Recreated_3784">
+    <value>Velikost balení musí být 16bitové celé číslo bez znaménka.</value>
+  </data>
+<data name="Recreated_3785">
+    <value>Velikost třídy musí být 32bitové celé číslo bez znaménka.</value>
+  </data>
+<data name="Recreated_3786">
+    <value>Název typu rozhraní nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3787">
+    <value>Hlavní verze</value>
+  </data>
+<data name="Recreated_3788">
+    <value>Vedlejší verze</value>
+  </data>
+<data name="Recreated_3789">
+    <value>Verze buildu</value>
+  </data>
+<data name="Recreated_3790">
+    <value>Verze revize</value>
+  </data>
+<data name="Recreated_3791">
+    <value>Velikost marshalování</value>
+  </data>
+<data name="Recreated_3792">
+    <value>Číslo parametru marshalování</value>
+  </data>
+<data name="Recreated_3793">
+    <value>Počet prvků marshalování</value>
+  </data>
+<data name="Recreated_3794">
+    <value>Příznaky marshalování</value>
+  </data>
+<data name="Recreated_3795">
+    <value>Index parametru IID marshalování</value>
+  </data>
+<data name="Recreated_3796">
+    <value>Obecný parametr</value>
+  </data>
+<data name="Recreated_3797">
+    <value>Verze modulu runtime Cor20</value>
+  </data>
+<data name="Recreated_3798">
+    <value>Verze hlavičky tabulek</value>
+  </data>
+<data name="Recreated_3799">
+    <value>RVA nativního vstupního bodu</value>
+  </data>
+<data name="Recreated_3800">
+    <value>Verze sestavení</value>
+  </data>
+<data name="Recreated_3801">
+    <value>Segment jmenného prostoru '{0}' musí začínat písmenem nebo podtržítkem.</value>
+  </data>
+<data name="Recreated_3802">
+    <value>Segment jmenného prostoru '{0}' obsahuje neplatný znak '{1}'.</value>
+  </data>
+<data name="Recreated_3803">
+    <value>Segment jmenného prostoru '{0}' je klíčové slovo C#.</value>
+  </data>
+<data name="Recreated_3804">
+    <value>Název {0} nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3805">
+    <value>Název {0} '{1}' není platný identifikátor C#.</value>
+  </data>
+<data name="Recreated_3806">
+    <value>Název {0} '{1}' je klíčové slovo C#.</value>
+  </data>
+<data name="Recreated_3807">
+    <value>Název {0} nesmí obsahovat řídicí znaky.</value>
+  </data>
+<data name="Recreated_3808">
+    <value>Název {0} nesmí obsahovat bílé znaky.</value>
+  </data>
+<data name="Recreated_3809">
+    <value>Název {0} '{1}' obsahuje neplatný znak '{2}'.</value>
+  </data>
+<data name="Recreated_3810">
+    <value>Název {0} nesmí začínat číslicí.</value>
+  </data>
+<data name="Recreated_3811">
+    <value>Název {0} nesmí začínat znakem '.'.</value>
+  </data>
+<data name="Recreated_3812">
+    <value>Vnořený typ '{0}' již existuje v '{1}'.</value>
+  </data>
+<data name="Recreated_3813">
+    <value>Typ '{0}' již v tomto modulu existuje.</value>
+  </data>
+<data name="Recreated_3814">
+    <value>Metoda s názvem '{0}' již existuje v '{1}'.</value>
+  </data>
+<data name="Recreated_3815">
+    <value>Pole s názvem '{0}' již existuje v '{1}'.</value>
+  </data>
+<data name="Recreated_3816">
+    <value>Vlastnost s názvem '{0}' již existuje v '{1}'.</value>
+  </data>
+<data name="Recreated_3817">
+    <value>Událost s názvem '{0}' již existuje v '{1}'.</value>
+  </data>
+<data name="Recreated_3818">
+    <value>Název typu '{0}' obsahuje neplatný znak '{1}'.</value>
+  </data>
+<data name="Recreated_3819">
+    <value>Název typu '{0}' je klíčové slovo C#.</value>
+  </data>
+<data name="Recreated_3820">
+    <value>Základní typ: {0}</value>
+  </data>
+<data name="Recreated_3821">
+    <value>Rozhraní '{0}': {1}</value>
+  </data>
+<data name="Recreated_3822">
+    <value>Duplicitní název obecného parametru '{0}'.</value>
+  </data>
+<data name="Recreated_3823">
+    <value>Druh na '{0}': {1}</value>
+  </data>
+<data name="Recreated_3824">
+    <value>Omezení '{0}' na '{1}': {2}</value>
+  </data>
+<data name="Recreated_3825">
+    <value>Surová data vlastního atributu: {0}</value>
+  </data>
+<data name="Recreated_3826">
+    <value>Návratový typ: {0}</value>
+  </data>
+<data name="Recreated_3827">
+    <value>Typ parametru '{0}' je povinný.</value>
+  </data>
+<data name="Recreated_3828">
+    <value>Typ parametru '{0}': {1}</value>
+  </data>
+<data name="Recreated_3829">
+    <value>Sekvence parametru '{0}' musí být 16bitové celé číslo bez znaménka.</value>
+  </data>
+<data name="Recreated_3830">
+    <value>Typ marshalování parametru '{0}': {1}</value>
+  </data>
+<data name="Recreated_3831">
+    <value>Parametr '{0}': {1}</value>
+  </data>
+<data name="Recreated_3832">
+    <value>Výchozí hodnota parametru '{0}': {1}</value>
+  </data>
+<data name="Recreated_3833">
+    <value>Index sentinelového parametru {0} je mimo seznam parametrů.</value>
+  </data>
+<data name="Recreated_3834">
+    <value>Deklarace přepisu metody: {0}</value>
+  </data>
+<data name="Recreated_3835">
+    <value>Typ pole: {0}</value>
+  </data>
+<data name="Recreated_3836">
+    <value>Surová data marshalování: {0}</value>
+  </data>
+<data name="Recreated_3837">
+    <value>{0} musí být 32bitové celé číslo bez znaménka.</value>
+  </data>
+<data name="Recreated_3838">
+    <value>Počáteční hodnota: {0}</value>
+  </data>
+<data name="Recreated_3839">
+    <value>Typ vlastnosti: {0}</value>
+  </data>
+<data name="Recreated_3840">
+    <value>Typ indexového parametru '{0}': {1}</value>
+  </data>
+<data name="Recreated_3841">
+    <value>Typ události: {0}</value>
+  </data>
+<data name="Recreated_3842">
+    <value>{0} musí být celé číslo mezi 0 a 65535.</value>
+  </data>
+<data name="Recreated_3843">
+    <value>Veřejný klíč: {0}</value>
+  </data>
+<data name="Recreated_3844">
+    <value>{0} musí být platný GUID.</value>
+  </data>
+<data name="Recreated_3845">
+    <value>{0} musí být 16bitové celé číslo bez znaménka.</value>
+  </data>
+<data name="Recreated_3846">
+    <value>{0} musí mít 2 až 4 číselné části.</value>
+  </data>
+<data name="Recreated_3847">
+    <value>{0} část '{1}' musí být celé číslo mezi 0 a 65535.</value>
+  </data>
+<data name="Recreated_3848">
+    <value>Prostředek s názvem '{0}' již v tomto modulu existuje.</value>
+  </data>
+<data name="Recreated_3849">
+    <value>Data prostředku: {0}</value>
+  </data>
+<data name="Recreated_3850">
+    <value>Hash souboru: {0}</value>
+  </data>
+<data name="Recreated_3851">
+    <value>Token veřejného klíče sestavení: {0}</value>
+  </data>
+<data name="Recreated_3852">
+    <value>{0} musí být celé číslo.</value>
+  </data>
+<data name="Recreated_3853">
+    <value>Pro vstupní bod nejsou k dispozici žádné spravované metody.</value>
+  </data>
+<data name="Recreated_3854">
+    <value>Vytvořit typ</value>
+  </data>
+<data name="Recreated_3855">
+    <value>Vytvořit vnořený typ</value>
+  </data>
+<data name="Recreated_3856">
+    <value>Upravit typ</value>
+  </data>
+<data name="Recreated_3857">
+    <value>Duplikovat typ</value>
+  </data>
+<data name="Recreated_3858">
+    <value>Vytvořit metodu</value>
+  </data>
+<data name="Recreated_3859">
+    <value>Upravit metodu (Metadata)</value>
+  </data>
+<data name="Recreated_3860">
+    <value>Duplikovat metodu</value>
+  </data>
+<data name="Recreated_3861">
+    <value>Vytvořit pole</value>
+  </data>
+<data name="Recreated_3862">
+    <value>Upravit pole (Metadata)</value>
+  </data>
+<data name="Recreated_3863">
+    <value>Duplikovat pole</value>
+  </data>
+<data name="Recreated_3864">
+    <value>Vytvořit vlastnost</value>
+  </data>
+<data name="Recreated_3865">
+    <value>Upravit vlastnost (Metadata)</value>
+  </data>
+<data name="Recreated_3866">
+    <value>Duplikovat vlastnost</value>
+  </data>
+<data name="Recreated_3867">
+    <value>Vytvořit událost</value>
+  </data>
+<data name="Recreated_3868">
+    <value>Upravit událost (Metadata)</value>
+  </data>
+<data name="Recreated_3869">
+    <value>Duplikovat událost</value>
+  </data>
+<data name="Recreated_3870">
+    <value>Upravit sestavení</value>
+  </data>
+<data name="Recreated_3871">
+    <value>Upravit modul</value>
+  </data>
+<data name="Recreated_3872">
+    <value>Vytvořit prostředek</value>
+  </data>
+<data name="Recreated_3873">
+    <value>Upravit prostředek</value>
+  </data>
+<data name="Recreated_3874">
+    <value>Upravit jmenný prostor</value>
+  </data>
+<data name="Recreated_3875">
+    <value>Editor metadat</value>
+  </data>
+<data name="Recreated_3876">
+    <value>Statická třída</value>
+  </data>
+<data name="Recreated_3877">
+    <value>Neznámý</value>
+  </data>
+<data name="Recreated_3878">
+    <value>Sekvenční</value>
+  </data>
+<data name="Recreated_3879">
+    <value>Explicitní</value>
+  </data>
+<data name="Recreated_3880">
+    <value>Není veřejný</value>
+  </data>
+<data name="Recreated_3881">
+    <value>Nespravovaný</value>
+  </data>
+<data name="Recreated_3882">
+    <value>Vnořený veřejný (veřejný)</value>
+  </data>
+<data name="Recreated_3883">
+    <value>Vnořený privátní (privátní)</value>
+  </data>
+<data name="Recreated_3884">
+    <value>Vnořený chráněný (chráněný)</value>
+  </data>
+<data name="Recreated_3885">
+    <value>Vnořený interní (interní)</value>
+  </data>
+<data name="Recreated_3886">
+    <value>Vnořený chráněný a interní (chráněný a interní)</value>
+  </data>
+<data name="Recreated_3887">
+    <value>Vnořený chráněný nebo interní (chráněný nebo interní)</value>
+  </data>
+<data name="Recreated_3888">
+    <value>Token typu 0x{0:X8} nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3889">
+    <value>Token deklarujícího typu 0x{0:X8} nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3890">
+    <value>Token metody 0x{0:X8} nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3891">
+    <value>Token {0} 0x{1:X8} nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3892">
+    <value>Token pole 0x{0:X8} nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3893">
+    <value>Token vlastnosti 0x{0:X8} nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3894">
+    <value>Token události 0x{0:X8} nebyl nalezen.</value>
+  </data>
+<data name="Recreated_3895">
+    <value>Modul nemá manifest sestavení.</value>
+  </data>
+<data name="Recreated_3896">
+    <value>Název nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_3897">
+    <value>Neznámý režim úprav metadat.</value>
+  </data>
+<data name="Recreated_3898">
+    <value>Hex veřejného klíče musí mít sudý počet číslic.</value>
+  </data>
+<data name="Recreated_3899">
+    <value>Veřejný klíč musí být platný hexadecimální řetězec.</value>
+  </data>
+<data name="Recreated_3900">
+    <value>Počet obecných parametrů metody</value>
+  </data>
+<data name="Recreated_3901">
+    <value>Index sentinelového parametru</value>
+  </data>
+<data name="Recreated_3902">
+    <value>RVA pole</value>
+  </data>
+<data name="Recreated_3903">
+    <value>Hexadecimální data musí mít sudý počet číslic.</value>
+  </data>
+<data name="Recreated_3904">
+    <value>Neplatný hexadecimální znak '{0}'.</value>
+  </data>
+<data name="Recreated_3905">
+    <value>{0} (surové)</value>
+  </data>
+<data name="Recreated_3906">
+    <value>{0} (XML)</value>
+  </data>
+<data name="Recreated_3907">
+    <value>Absolutní</value>
+  </data>
+<data name="Recreated_3908">
+    <value>Procenta</value>
+  </data>
+<data name="Recreated_3909">
+    <value>Řádek tabulky metadat</value>
+  </data>
+<data name="Recreated_3910">
+    <value>Řádek {0}, sloupec {1}</value>
+  </data>
 </root>
