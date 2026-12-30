@@ -145,6 +145,31 @@ public sealed class SaveModuleViewModel : ObservableObject
         ClearWin32ResourcesCommand = new RelayCommand(ClearWin32Resources, () => HasReplacementWin32Resources);
     }
 
+    public SaveModuleViewModel(LoadedAssembly assembly, IFileDialogService? dialogs, ModuleSaveOptions options)
+        : this(assembly, dialogs)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        _model.CopyFrom(options);
+        _model.FileName = string.IsNullOrWhiteSpace(options.FileName) ? (assembly.Path ?? string.Empty) : options.FileName;
+        _model.OriginalFileName = string.IsNullOrWhiteSpace(options.OriginalFileName) ? (assembly.Path ?? string.Empty) : options.OriginalFileName;
+        _fileName = _model.FileName;
+        _originalFileName = _model.OriginalFileName;
+        MetadataOptions.ReloadFromModel();
+        Cor20HeaderOptions.ReloadFromModel();
+        PEHeadersOptions.ReloadFromModel();
+        OnPropertyChanged(nameof(FileName));
+        OnPropertyChanged(nameof(OriginalFileName));
+        OnPropertyChanged(nameof(WritePdb));
+        OnPropertyChanged(nameof(UseMixedMode));
+        OnPropertyChanged(nameof(ShareMethodBodies));
+        OnPropertyChanged(nameof(AddCheckSum));
+        OnPropertyChanged(nameof(AddMvidSection));
+        OnPropertyChanged(nameof(ModuleKindIndex));
+        OnPropertyChanged(nameof(ModuleKind));
+        OnPropertyChanged(nameof(Extension));
+        NotifyValidationChanged();
+    }
+
     public LoadedAssembly Assembly => _assembly;
     public ModuleDef Module => _module;
     public ModuleSaveOptions Model => _model;

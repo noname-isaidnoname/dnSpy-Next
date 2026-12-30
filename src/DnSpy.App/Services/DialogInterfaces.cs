@@ -1,6 +1,14 @@
 namespace DnSpy.App.Services;
 
 /// <summary>Platform dialogs used by the main view model. The window supplies the implementation.</summary>
+/// <summary>Result of the Save / Don't Save / Cancel prompt shown for modified documents.</summary>
+public enum UnsavedChangesAction
+{
+    Save,
+    DontSave,
+    Cancel,
+}
+
 public interface IFileDialogService
 {
     Task<string[]?> OpenAssembliesAsync();
@@ -10,6 +18,7 @@ public interface IFileDialogService
     Task<string?> PromptAsync(string title, string message, string initialValue = "", string? placeholder = null);
     Task ShowMessageAsync(string title, string message, bool isError = false);
     Task<bool> ConfirmAsync(string title, string message);
+    Task<UnsavedChangesAction> AskSaveChangesAsync(string title, string message);
 }
 
 /// <summary>Null implementation used by headless unit tests and automation runs.</summary>
@@ -24,6 +33,9 @@ public sealed class HeadlessDialogService : IFileDialogService
     public List<(string Title, string Message, bool IsError)> Messages { get; } = new();
     public List<(string Title, string Message)> ConfirmCalls { get; } = new();
     public bool ConfirmResult { get; set; } = true;
+    public List<(string Title, string Message)> SaveChangesCalls { get; } = new();
+    public Queue<UnsavedChangesAction> UnsavedChangesResponses { get; } = new();
+    public UnsavedChangesAction UnsavedChangesResult { get; set; } = UnsavedChangesAction.DontSave;
 
     public Task<string[]?> OpenAssembliesAsync() => Task.FromResult(NextOpenAssemblies);
     public Task<string[]?> PickFilesAsync(string title) => Task.FromResult(NextFiles);
@@ -48,5 +60,14 @@ public sealed class HeadlessDialogService : IFileDialogService
         ConfirmCalls.Add((title, message));
         Messages.Add((title, message, false));
         return Task.FromResult(ConfirmResult);
+    }
+
+    public Task<UnsavedChangesAction> AskSaveChangesAsync(string title, string message)
+    {
+        SaveChangesCalls.Add((title, message));
+        Messages.Add((title, message, false));
+        if (UnsavedChangesResponses.Count > 0)
+            return Task.FromResult(UnsavedChangesResponses.Dequeue());
+        return Task.FromResult(UnsavedChangesResult);
     }
 }

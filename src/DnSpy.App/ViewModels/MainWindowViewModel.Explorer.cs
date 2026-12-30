@@ -53,6 +53,30 @@ public sealed partial class MainWindowViewModel
         return deleted;
     }
 
+    public async Task<bool> CloseSelectedAssembliesAsync()
+    {
+        var assemblies = Explorer.GetSelectedNodes()
+            .Where(n => n.Node.Kind == AssemblyNodeKind.Assembly)
+            .Select(n => n.Node.Assembly)
+            .Distinct()
+            .ToList();
+        if (assemblies.Count == 0)
+        {
+            StatusMessage = "Select one or more assemblies to close.";
+            return false;
+        }
+        var docs = AllDocuments.Where(d => assemblies.Contains(d.Assembly)).ToList();
+        if (!await DocumentSaver.AskUserToSaveIfModifiedAsync(docs, assemblies))
+            return false;
+        foreach (var assembly in assemblies)
+        {
+            if (Workspace.Assemblies.Contains(assembly))
+                UnloadAssembly(assembly);
+        }
+        StatusMessage = $"Closed {assemblies.Count} selected assembly(s).";
+        return true;
+    }
+
     public void CloseSelectedAssemblies()
     {
         var assemblies = Explorer.GetSelectedNodes()
@@ -60,118 +84,46 @@ public sealed partial class MainWindowViewModel
             .Select(n => n.Node.Assembly)
             .Distinct()
             .ToList();
-        foreach (var assembly in assemblies)
-            CloseAssembly(assembly);
-        StatusMessage = assemblies.Count > 0 ? $"Closed {assemblies.Count} selected assembly(s)." : "Select one or more assemblies to close.";
+        if (assemblies.Count == 0)
+        {
+            StatusMessage = "Select one or more assemblies to close.";
+            return;
+        }
+        if (assemblies.Any(a => IsAssemblyModified(a) || AllDocuments.Any(d => ReferenceEquals(d.Assembly, a) && d.IsModified)))
+            _ = CloseSelectedAssembliesAsync();
+        else
+        {
+            foreach (var assembly in assemblies)
+                UnloadAssembly(assembly);
+            StatusMessage = $"Closed {assemblies.Count} selected assembly(s).";
+        }
     }
 
-    /// <summary>Opens/saves resources for selected nodes. Embedded resources are written as raw bytes.</summary>
+    /// <summary>Saves resource data for selected nodes (baseline deserialized/raw scope semantics).</summary>
     public async Task<int> SaveResourcesAsync(IEnumerable<AssemblyTreeNode> nodes)
     {
-        var resources = nodes.Where(n => n.Kind == AssemblyNodeKind.Resource).ToList();
-        if (resources.Count == 0)
+        var list = nodes.ToList();
+        if (list.Count == 0)
         {
             StatusMessage = "Select one or more resources to save.";
             return 0;
         }
-        int saved = 0;
-        if (resources.Count > 1)
-        {
-            var directory = await _dialogs.PickFolderAsync("Save Resources to Folder");
-            if (string.IsNullOrWhiteSpace(directory))
-                return 0;
-            saved = SaveResourcesToDirectory(resources, directory);
-        }
-        else
-        {
-            var node = resources[0];
-            var resource = node.MetadataObject as Resource;
-            var name = resource?.Name?.String ?? node.Name;
-            var path = await _dialogs.PickSaveFileAsync("Save Resource", Path.GetFileName(name), Path.GetExtension(name) is { Length: > 0 } ext ? ext : ".bin");
-            if (string.IsNullOrWhiteSpace(path))
-                return 0;
-            if (SaveResourceToPath(node, path))
-                saved = 1;
-        }
-        if (saved > 0)
-            StatusMessage = $"Saved {saved} resource(s).";
-        return saved;
+        var data = CollectResourceSaveData(list, raw: false);
+        return await SaveResourceDataInteractiveAsync(data, raw: false, useSubDirectories: false, null);
     }
 
     public int SaveResourcesToDirectory(IEnumerable<AssemblyTreeNode> nodes, string directory)
     {
         Directory.CreateDirectory(directory);
-        int saved = 0;
-        var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var node in nodes.Where(n => n.Kind == AssemblyNodeKind.Resource))
-        {
-            var resource = node.MetadataObject as Resource;
-            var name = resource?.Name?.String ?? node.Name;
-            var relative = name.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
-            if (string.IsNullOrWhiteSpace(relative))
-                relative = "resource.bin";
-            var candidate = relative;
-            int suffix = 1;
-            while (!usedNames.Add(candidate))
-            {
-                var ext = Path.GetExtension(relative);
-                var stem = relative[..^ext.Length];
-                candidate = stem + "." + suffix++ + ext;
-            }
-            var target = Path.Combine(directory, candidate);
-            var parent = Path.GetDirectoryName(target);
-            if (!string.IsNullOrEmpty(parent))
-                Directory.CreateDirectory(parent);
-            if (SaveResourceToPath(node, target))
-                saved++;
-        }
-        return saved;
+        var data = CollectResourceSaveData(nodes, raw: false);
+        return ResourceOperations.SaveResourceData(data, directory, useSubDirectories: false).Count;
     }
 
-    private bool SaveResourceToPath(AssemblyTreeNode node, string path)
+    public int SaveRawResourcesToDirectory(IEnumerable<AssemblyTreeNode> nodes, string directory)
     {
-        try
-        {
-            var resource = node.MetadataObject as Resource;
-            if (resource is null)
-                return false;
-            byte[]? bytes = resource switch
-            {
-                EmbeddedResource embedded => embedded.CreateReader().ToArray(),
-                _ => null,
-            };
-            if (bytes is null)
-            {
-                var linked = resource switch
-                {
-                    LinkedResource lr => lr.FileName?.String,
-                    AssemblyLinkedResource alr => alr.Name?.String,
-                    _ => null,
-                };
-                if (!string.IsNullOrWhiteSpace(linked) && File.Exists(linked))
-                {
-                    var dir = Path.GetDirectoryName(path);
-                    if (!string.IsNullOrEmpty(dir))
-                        Directory.CreateDirectory(dir);
-                    File.Copy(linked, path, overwrite: true);
-                    return true;
-                }
-                StatusMessage = $"Resource '{resource.Name}' is not embedded and has no readable linked file.";
-                return false;
-            }
-            var targetDir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(targetDir))
-                Directory.CreateDirectory(targetDir);
-            File.WriteAllBytes(path, bytes);
-            Output.Add($"Saved resource {resource.Name} to {path}", OutputLevel.Success, "Application");
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Output.Add($"Failed to save resource {node.DisplayName}: {ex.Message}", OutputLevel.Error, "Application");
-            StatusMessage = $"Save resource failed: {ex.Message}";
-            return false;
-        }
+        Directory.CreateDirectory(directory);
+        var data = CollectResourceSaveData(nodes, raw: true);
+        return ResourceOperations.SaveResourceData(data, directory, useSubDirectories: false).Count;
     }
 
     public async Task<bool> GoToEntryPointAsync(LoadedAssembly? assembly = null)

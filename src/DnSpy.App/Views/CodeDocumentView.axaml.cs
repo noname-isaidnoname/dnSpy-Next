@@ -447,6 +447,12 @@ public partial class CodeDocumentView : UserControl
             (Main)?.HexSearchStatus = string.Empty;
     }
 
+    private async void ResourceSave_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Main is { } main && _vm is not null)
+            await main.SaveResourceDocumentAsync(_vm);
+    }
+
     private void HexSave_Click(object? sender, RoutedEventArgs e)
     {
         if (Main is { } main && _vm is { IsHex: true })
