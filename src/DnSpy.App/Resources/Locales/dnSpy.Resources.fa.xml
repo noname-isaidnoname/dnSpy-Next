@@ -4987,54 +4987,853 @@
   </data>
 
 <data name="Recreated_2000">
-    <value>Show module-load messages</value>
+    <value>نمایش پیام‌های بارگذاری ماژول</value>
   </data>
 <data name="Recreated_2001">
-    <value>Show module-unload messages</value>
+    <value>نمایش پیام‌های تخلیه ماژول</value>
   </data>
 <data name="Recreated_2002">
-    <value>Show step-filtering messages</value>
+    <value>نمایش پیام‌های فیلتر گام‌ها</value>
   </data>
 <data name="Recreated_2003">
-    <value>Show Managed Debugging Assistant (MDA) messages</value>
+    <value>نمایش پیام‌های دستیار اشکال‌زدایی مدیریت‌شده (MDA)</value>
   </data>
 <data name="Recreated_2004">
-    <value>Show process exit messages</value>
+    <value>نمایش پیام‌های خروج فرایندها</value>
   </data>
 <data name="Recreated_2005">
-    <value>Show thread exit messages</value>
+    <value>نمایش پیام‌های خروج نخ‌ها</value>
   </data>
 <data name="Recreated_2006">
-    <value>Show instruction pointer offset</value>
+    <value>نمایش آفست اشاره‌گر دستور</value>
   </data>
 <data name="Recreated_2007">
-    <value>Debug engine</value>
+    <value>موتور اشکال‌زدایی</value>
   </data>
 <data name="Recreated_2008">
-    <value>Language</value>
+    <value>زبان</value>
   </data>
 <data name="Recreated_2009">
-    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+    <value>برای موتور اشکال‌زدایی انتخاب‌شده از ارزیابی عبارت‌های C# یا Visual Basic استفاده کن.</value>
   </data>
 <data name="Recreated_2010">
-    <value>Continue All</value>
+    <value>ادامه همه</value>
   </data>
 <data name="Recreated_2011">
-    <value>Break All Processes</value>
+    <value>توقف همه فرایندها</value>
   </data>
 <data name="Recreated_2012">
-    <value>Detach All</value>
+    <value>جدا کردن همه</value>
   </data>
 <data name="Recreated_2013">
-    <value>Terminate All</value>
+    <value>خاتمه همه</value>
   </data>
 <data name="Recreated_2014">
-    <value>Step Into Current Process</value>
+    <value>گام به داخل فرایند فعلی</value>
   </data>
 <data name="Recreated_2015">
-    <value>Step Over Current Process</value>
+    <value>گام از روی فرایند فعلی</value>
   </data>
 <data name="Recreated_2016">
-    <value>Step Out Current Process</value>
+    <value>گام به بیرون فرایند فعلی</value>
+  </data>
+<data name="Recreated_5000">
+    <value>جستجوی نوع‌ها، اعضا، رشته‌ها و منابع…</value>
+  </data>
+<data name="Recreated_5001">
+    <value>جستجو برای</value>
+  </data>
+<data name="Recreated_5002">
+    <value>مورد جستجو</value>
+  </data>
+<data name="Recreated_5003">
+    <value>اعضا</value>
+  </data>
+<data name="Recreated_5004">
+    <value>رشته‌ها</value>
+  </data>
+<data name="Recreated_5005">
+    <value>نوع عمومی</value>
+  </data>
+<data name="Recreated_5006">
+    <value>نوع غیرعمومی</value>
+  </data>
+<data name="Recreated_5007">
+    <value>لیترال</value>
+  </data>
+<data name="Recreated_5008">
+    <value>پارامتر یا متغیر محلی</value>
+  </data>
+<data name="Recreated_5009">
+    <value>محل جستجو</value>
+  </data>
+<data name="Recreated_5010">
+    <value>همه فایل‌ها</value>
+  </data>
+<data name="Recreated_5011">
+    <value>فایل‌های انتخاب‌شده</value>
+  </data>
+<data name="Recreated_5012">
+    <value>فایل‌های همان پوشه</value>
+  </data>
+<data name="Recreated_5013">
+    <value>نوع انتخاب‌شده</value>
+  </data>
+<data name="Recreated_5014">
+    <value>مطابقت کل کلمه</value>
+  </data>
+<data name="Recreated_5015">
+    <value>حساس به حروف کوچک و بزرگ</value>
+  </data>
+<data name="Recreated_5016">
+    <value>جستجوی حساس به حروف کوچک و بزرگ</value>
+  </data>
+<data name="Recreated_5017">
+    <value>مطابقت با هر عبارت</value>
+  </data>
+<data name="Recreated_5018">
+    <value>مواردی را پیدا کن که شامل هر عبارت جداشده با فاصله باشند (در غیر این صورت باید همه عبارت‌ها مطابقت کنند)</value>
+  </data>
+<data name="Recreated_5019">
+    <value>دیکامپایل منابع</value>
+  </data>
+<data name="Recreated_5020">
+    <value>جستجو در متن و داده منبع و همچنین نام منابع</value>
+  </data>
+<data name="Recreated_5021">
+    <value>جستجو در اسمبلی‌های فریمورک</value>
+  </data>
+<data name="Recreated_5022">
+    <value>شامل کردن اسمبلی‌های فریمورک بارگذاری‌شده در فضای کاری</value>
+  </data>
+<data name="Recreated_5023">
+    <value>شامل کردن نوع‌ها و اعضای تولیدشده توسط کامپایلر</value>
+  </data>
+<data name="Recreated_5024">
+    <value>عبارت با قاعده</value>
+  </data>
+<data name="Recreated_5025">
+    <value>تفسیر پرس‌وجو به‌عنوان عبارت با قاعده (نحو /regex/ را هم پشتیبانی می‌کند)</value>
+  </data>
+<data name="Recreated_5026">
+    <value>جستجوی زنده (500 میلی‌ثانیه)</value>
+  </data>
+<data name="Recreated_5027">
+    <value>500 میلی‌ثانیه پس از تایپ یا تغییر گزینه‌ها به‌طور خودکار جستجو کن</value>
+  </data>
+<data name="Recreated_5028">
+    <value>برجسته‌سازی نحوی نتایج</value>
+  </data>
+<data name="Recreated_5029">
+    <value>رنگ‌آمیزی عنوان نتایج بر اساس نوع نماد</value>
+  </data>
+<data name="Recreated_5030">
+    <value>نامی از نوع مثل TaskBoard، عضوی مثل StreamAsync، نام منبع یا لیترال رشته‌ای را امتحان کن.</value>
+  </data>
+<data name="Recreated_5031">
+    <value>نمایش خروجی از:</value>
+  </data>
+<data name="Recreated_5032">
+    <value>منبع خروجی را انتخاب کن</value>
+  </data>
+<data name="Recreated_5033">
+    <value>حذف همه (Ctrl+L)</value>
+  </data>
+<data name="Recreated_5034">
+    <value>ذخیره (Ctrl+S)</value>
+  </data>
+<data name="Recreated_5035">
+    <value>فیلتر خروجی…</value>
+  </data>
+<data name="Recreated_5036">
+    <value>برچسب‌های زمانی</value>
+  </data>
+<data name="Recreated_5037">
+    <value>بزرگ‌نمایی خروجی (%)</value>
+  </data>
+<data name="Recreated_5038">
+    <value>توکن‌ها</value>
+  </data>
+<data name="Recreated_5039">
+    <value>نمایش توکن‌های فراداده (@XXXXXXXX) روی نتایج تحلیل</value>
+  </data>
+<data name="Recreated_5040">
+    <value>برجسته‌سازی</value>
+  </data>
+<data name="Recreated_5041">
+    <value>برجسته‌سازی نحوی برچسب‌های نتایج</value>
+  </data>
+<data name="Recreated_5042">
+    <value>کپی نتیجه(های) انتخاب‌شده به‌صورت متن تورفته با تب</value>
+  </data>
+<data name="Recreated_5043">
+    <value>برداشتن</value>
+  </data>
+<data name="Recreated_5044">
+    <value>برداشتن هدف تحلیل‌شده انتخاب‌شده (Del)</value>
+  </data>
+<data name="Recreated_5045">
+    <value>برداشتن همه هدف‌های تحلیل‌شده</value>
+  </data>
+<data name="Recreated_5046">
+    <value>گسترش/جمع کردن این هدف تحلیل‌شده</value>
+  </data>
+<data name="Recreated_5047">
+    <value>برداشتن هدف تحلیل‌شده (Del)</value>
+  </data>
+<data name="Recreated_5048">
+    <value>گسترش ارجاعات</value>
+  </data>
+<data name="Recreated_5049">
+    <value>باز کردن ›</value>
+  </data>
+<data name="Recreated_5050">
+    <value>در حال بارگذاری…</value>
+  </data>
+<data name="Recreated_5051">
+    <value>هر عبارت</value>
+  </data>
+<data name="Recreated_5052">
+    <value>دیکامپایل منابع</value>
+  </data>
+<data name="Recreated_5053">
+    <value>جستجو در اسمبلی‌های فریمورک</value>
+  </data>
+<data name="Recreated_5054">
+    <value>جستجوی اعضای تولیدشده توسط کامپایلر</value>
+  </data>
+<data name="Recreated_5055">
+    <value>رفتن به ارجاع در کد</value>
+  </data>
+<data name="Recreated_5056">
+    <value>رفتن به ارجاع در کد (سربرگ جدید)</value>
+  </data>
+<data name="Recreated_5057">
+    <value>نمایش توکن‌های فراداده</value>
+  </data>
+<data name="Recreated_5058">
+    <value>گسترش با یک کلیک</value>
+  </data>
+<data name="Recreated_5059">
+    <value>جستجوی لیترال‌های رشته‌ای، ثابت‌ها یا آرگومان‌های صفت…</value>
+  </data>
+<data name="Recreated_5060">
+    <value>اسکن مجدد فضای کاری (F5)</value>
+  </data>
+<data name="Recreated_5061">
+    <value>اجرای مجدد اسکن ارجاعات رشته‌ای</value>
+  </data>
+<data name="Recreated_5062">
+    <value>نوع</value>
+  </data>
+<data name="Recreated_5063">
+    <value>ارجاع‌دهنده</value>
+  </data>
+<data name="Recreated_5064">
+    <value>باز کردن ارجاع</value>
+  </data>
+<data name="Recreated_5065">
+    <value>مطابقت رشته قالب‌بندی‌شده</value>
+  </data>
+<data name="Recreated_5066">
+    <value>تولیدشده توسط کامپایلر</value>
+  </data>
+<data name="Recreated_5067">
+    <value>فیلتر:</value>
+  </data>
+<data name="Recreated_5068">
+    <value>فیلتر نتایج فعلی…</value>
+  </data>
+<data name="Recreated_5069">
+    <value>کپی قالب‌بندی‌شده</value>
+  </data>
+<data name="Recreated_5070">
+    <value>کپی خام</value>
+  </data>
+<data name="Recreated_5071">
+    <value>رفتن به ارجاع در کد (دوبار کلیک)</value>
+  </data>
+<data name="Recreated_5072">
+    <value>رفتن به ارجاع در کد (سربرگ جدید)</value>
+  </data>
+<data name="Recreated_5073">
+    <value>عضو شامل این ارجاع رشته‌ای یافت نشد.</value>
+  </data>
+<data name="Recreated_5074">
+    <value>یافتن ارجاعات رشته‌ای در ماژول</value>
+  </data>
+<data name="Recreated_5075">
+    <value>کپی همه</value>
+  </data>
+<data name="Recreated_5076">
+    <value>نمایش فضای مجازی</value>
+  </data>
+<data name="Recreated_5077">
+    <value>رفتن به</value>
+  </data>
+<data name="Recreated_5078">
+    <value>برچسب‌ها (جداشده با ویرگول):</value>
+  </data>
+<data name="Recreated_5079">
+    <value>برچسب1، برچسب2</value>
+  </data>
+<data name="Recreated_5080">
+    <value>راهنمای جستجوی نشانک</value>
+  </data>
+<data name="Recreated_5081">
+    <value>برداشتن نشانک(های) انتخاب‌شده</value>
+  </data>
+<data name="Recreated_5082">
+    <value>خروجی گرفتن از انتخاب‌شده‌ها…</value>
+  </data>
+<data name="Recreated_5083">
+    <value>نمایش نام ماژول‌ها</value>
+  </data>
+<data name="Recreated_5084">
+    <value>نمایش نام پارامترها</value>
+  </data>
+<data name="Recreated_5085">
+    <value>برش</value>
+  </data>
+<data name="Recreated_5086">
+    <value>کپی کد</value>
+  </data>
+<data name="Recreated_5087">
+    <value>در حال بررسی به‌روزرسانی‌ها…</value>
+  </data>
+<data name="Recreated_5088">
+    <value>به‌روزرسانی موجود است</value>
+  </data>
+<data name="Recreated_5089">
+    <value>اطلاعات نسخه و افزونه کپی شد.</value>
+  </data>
+<data name="Recreated_5090">
+    <value>dnSpy Next یک بازسازی مستقل و چندسکویی الهام‌گرفته از dnSpy / dnSpyEx (GPLv3) است.</value>
+  </data>
+<data name="Recreated_5091">
+    <value>فهرست جدید</value>
+  </data>
+<data name="Recreated_5092">
+    <value>فهرست اسمبلی جدید</value>
+  </data>
+<data name="Recreated_5093">
+    <value>نام فهرست:</value>
+  </data>
+<data name="Recreated_5094">
+    <value>افزودن فایل‌ها به فهرست</value>
+  </data>
+<data name="Recreated_5095">
+    <value>متغیرهای محلی و پارامترها</value>
+  </data>
+<data name="Recreated_5096">
+    <value>ثابت‌ها</value>
+  </data>
+<data name="Recreated_5097">
+    <value>رویه‌های افزونه</value>
+  </data>
+<data name="Recreated_5098">
+    <value>واسط‌ها</value>
+  </data>
+<data name="Recreated_5099">
+    <value>کلاس‌ها</value>
+  </data>
+<data name="Recreated_5100">
+    <value>ماژول‌ها</value>
+  </data>
+<data name="Recreated_5101">
+    <value>ساختارها</value>
+  </data>
+<data name="Recreated_5102">
+    <value>داده‌های شمارشی</value>
+  </data>
+<data name="Recreated_5103">
+    <value>دلگیت‌ها</value>
+  </data>
+<data name="Recreated_5104">
+    <value>فضاهای نام</value>
+  </data>
+<data name="Recreated_5105">
+    <value>کلمات کلیدی</value>
+  </data>
+<data name="Recreated_5106">
+    <value>قطعه‌کدها</value>
+  </data>
+<data name="Recreated_5107">
+    <value>حذف</value>
+  </data>
+<data name="Recreated_5108">
+    <value>ویرایش تنظیمات</value>
+  </data>
+<data name="Recreated_5109">
+    <value>نقطه ردیابی</value>
+  </data>
+<data name="Recreated_5110">
+    <value>Ctrl+کلیک برای باز کردن</value>
+  </data>
+<data name="Recreated_5111">
+    <value>انتخاب کلمه فعلی</value>
+  </data>
+<data name="Recreated_5112">
+    <value>برش خط</value>
+  </data>
+<data name="Recreated_5113">
+    <value>حذف خط</value>
+  </data>
+<data name="Recreated_5114">
+    <value>باز کردن خط بالا</value>
+  </data>
+<data name="Recreated_5115">
+    <value>باز کردن خط پایین</value>
+  </data>
+<data name="Recreated_5116">
+    <value>جابه‌جایی کاراکتر</value>
+  </data>
+<data name="Recreated_5117">
+    <value>جابه‌جایی کلمه</value>
+  </data>
+<data name="Recreated_5118">
+    <value>جابه‌جایی خط</value>
+  </data>
+<data name="Recreated_5119">
+    <value>حذف کلمه سمت چپ</value>
+  </data>
+<data name="Recreated_5120">
+    <value>حذف کلمه سمت راست</value>
+  </data>
+<data name="Recreated_5121">
+    <value>انتقال خطوط به بالا</value>
+  </data>
+<data name="Recreated_5122">
+    <value>انتقال خطوط به پایین</value>
+  </data>
+<data name="Recreated_5123">
+    <value>افزایش تورفتگی انتخاب</value>
+  </data>
+<data name="Recreated_5124">
+    <value>کاهش تورفتگی انتخاب</value>
+  </data>
+<data name="Recreated_5125">
+    <value>حروف بزرگ</value>
+  </data>
+<data name="Recreated_5126">
+    <value>حروف کوچک</value>
+  </data>
+<data name="Recreated_5127">
+    <value>حروف اول هر کلمه بزرگ</value>
+  </data>
+<data name="Recreated_5128">
+    <value>تغییر وضعیت حروف کوچک/بزرگ</value>
+  </data>
+<data name="Recreated_5129">
+    <value>تبدیل تب‌ها به فاصله</value>
+  </data>
+<data name="Recreated_5130">
+    <value>تبدیل فاصله‌ها به تب</value>
+  </data>
+<data name="Recreated_5131">
+    <value>جستجوی افزایشی به عقب</value>
+  </data>
+<data name="Recreated_5132">
+    <value>کامپایل</value>
+  </data>
+<data name="Recreated_5133">
+    <value>دوبار کلیک برای رفتن به نشانک؛ کلیک راست برای اقدامات نشانک</value>
+  </data>
+<data name="Recreated_5134">
+    <value>کلیک تغییر وضعیت می‌دهد؛ دوبار کلیک تنظیمات را ویرایش می‌کند؛ Ctrl+F9 فعال/غیرفعال را تغییر می‌دهد</value>
+  </data>
+<data name="Recreated_5135">
+    <value>مسیر فایل لازم است.</value>
+  </data>
+<data name="Recreated_5136">
+    <value>فایل سند هگزادسیمال یافت نشد.</value>
+  </data>
+<data name="Recreated_5137">
+    <value>سند برای تبدیل به آرایه بایتی بیش از حد بزرگ است.</value>
+  </data>
+<data name="Recreated_5138">
+    <value>سند هگزادسیمال فقط‌خواندنی است.</value>
+  </data>
+<data name="Recreated_5139">
+    <value>داده‌ها برای یک بلاب فراداده بیش از حد بزرگ است.</value>
+  </data>
+<data name="Recreated_5140">
+    <value>بایت‌ها</value>
+  </data>
+<data name="Recreated_5141">
+    <value>بایت‌های قابل نمایش را انتخاب کن.</value>
+  </data>
+<data name="Recreated_5142">
+    <value>فایل تودرتو در محل مکان‌نما وجود ندارد.</value>
+  </data>
+<data name="Recreated_5143">
+    <value>ارجاع مقدار فیلد در محل مکان‌نما وجود ندارد.</value>
+  </data>
+<data name="Recreated_5144">
+    <value>کد یا ساختاری در محل مکان‌نما وجود ندارد.</value>
+  </data>
+<data name="Recreated_5145" xml:space="preserve">
+    <value>آفست: </value>
+  </data>
+<data name="Recreated_5146" xml:space="preserve">
+    <value>آدرس RVA: </value>
+  </data>
+<data name="Recreated_5147" xml:space="preserve">
+    <value>آفست فایل: </value>
+  </data>
+<data name="Recreated_5148" xml:space="preserve">
+    <value>بایت‌ها: </value>
+  </data>
+<data name="Recreated_5149" xml:space="preserve">
+    <value>متن ASCII: </value>
+  </data>
+<data name="Recreated_5150" xml:space="preserve">
+    <value>UTF-8: </value>
+  </data>
+<data name="Recreated_5151" xml:space="preserve">
+    <value>مقدار: </value>
+  </data>
+<data name="Recreated_5152">
+    <value>از فایل بازخوانی شد</value>
+  </data>
+<data name="Recreated_5153">
+    <value>بازخوانی شد</value>
+  </data>
+<data name="Recreated_5154">
+    <value>در انتظار</value>
+  </data>
+<data name="Recreated_5155">
+    <value>تأییدشده</value>
+  </data>
+<data name="Recreated_5156">
+    <value>تأییدنشده</value>
+  </data>
+<data name="Recreated_5157">
+    <value>بدون نگاشت منبع PDB</value>
+  </data>
+<data name="Recreated_5158">
+    <value>باز کردن دیس‌اسمبلی (IL) برای سند فعلی ممکن نبود.</value>
+  </data>
+<data name="Recreated_5159">
+    <value>اجرا تا مکان‌نما نیازمند توقف اشکال‌زدا است.</value>
+  </data>
+<data name="Recreated_5160">
+    <value>اشکال‌زدا متوقف نشده است.</value>
+  </data>
+<data name="Recreated_5161">
+    <value>قاب پشته فعلی مکان منبع ندارد.</value>
+  </data>
+<data name="Recreated_5162">
+    <value>قاب انتخاب‌شده برای اجرا تا مکان‌نما مکان منبع ندارد.</value>
+  </data>
+<data name="Recreated_5163">
+    <value>پنجره اشکال‌زدای فعالی وجود ندارد.</value>
+  </data>
+<data name="Recreated_5164">
+    <value>برای تنظیم دستور بعدی، مکان منبع متوقف‌شده لازم است.</value>
+  </data>
+<data name="Recreated_5165">
+    <value>دیس‌اسمبلی IL مدیریت‌شده (با برچسب IL (managed)) برای قاب فعلی باز شد.</value>
+  </data>
+<data name="Recreated_5166">
+    <value>دیس‌اسمبلی بومی برای قاب فعلی باز شد.</value>
+  </data>
+<data name="Recreated_5167">
+    <value>همه اسمبلی‌های بارگذاری‌شده</value>
+  </data>
+<data name="Recreated_5168">
+    <value>در حال اسکن اسمبلی‌های بارگذاری‌شده…</value>
+  </data>
+<data name="Recreated_5169">
+    <value>لیترال رشته‌ای قالب‌بندی‌شده کپی شد.</value>
+  </data>
+<data name="Recreated_5170">
+    <value>لیترال رشته‌ای خام کپی شد.</value>
+  </data>
+<data name="Recreated_5171">
+    <value>جستجوی اسمبلی‌های بارگذاری‌شده بر اساس نوع، عضو یا لیترال رشته‌ای.</value>
+  </data>
+<data name="Recreated_5172">
+    <value>هنوز چیزی تحلیل نشده است</value>
+  </data>
+<data name="Recreated_5173">
+    <value>در کاوشگر اسمبلی یک نوع یا عضو انتخاب کن، سپس تحلیل را برگزین (یا Ctrl+Shift+R را فشار بده).</value>
+  </data>
+<data name="Recreated_5174">
+    <value>در حال تحلیل فراداده IL و گراف فراخوانی…</value>
+  </data>
+<data name="Recreated_5175">
+    <value>لیترال‌های رشته‌ای</value>
+  </data>
+<data name="Recreated_5176">
+    <value>ارجاعات اسمبلی</value>
+  </data>
+<data name="Recreated_5177">
+    <value>ارجاعات ماژول</value>
+  </data>
+<data name="Recreated_5178">
+    <value>نتایج</value>
+  </data>
+<data name="Recreated_5179">
+    <value>پارامترها</value>
+  </data>
+<data name="Recreated_5180">
+    <value>متغیرهای محلی</value>
+  </data>
+<data name="Recreated_5181">
+    <value>اسمبلی‌ها</value>
+  </data>
+<data name="Recreated_5182">
+    <value>لیترال‌ها</value>
+  </data>
+<data name="Recreated_5183">
+    <value>مورد</value>
+  </data>
+<data name="Recreated_5184">
+    <value>نوع پایه</value>
+  </data>
+<data name="Recreated_5185">
+    <value>(سند)</value>
+  </data>
+<data name="Recreated_5186">
+    <value>1 ورودی</value>
+  </data>
+<data name="Recreated_5187">
+    <value>{0:N0} ورودی</value>
+  </data>
+<data name="Recreated_5188">
+    <value>1 نشانک</value>
+  </data>
+<data name="Recreated_5189">
+    <value>{0:N0} نشانک</value>
+  </data>
+<data name="Recreated_5190">
+    <value>نشانک — {0}:{1}</value>
+  </data>
+<data name="Recreated_5191">
+    <value>ماژول: {0}</value>
+  </data>
+<data name="Recreated_5192">
+    <value>برچسب‌ها: {0}</value>
+  </data>
+<data name="Recreated_5193" xml:space="preserve">
+    <value>فیلترهای ستون (یک عبارت را با یک ستون و یک فاصله پیشوند کن؛ برای وارونه کردن ! را اضافه کن):
+-n &lt;text&gt;  نام
+-l &lt;text&gt;  برچسب‌ها
+-o &lt;text&gt;  مکان
+-m &lt;text&gt;  ماژول
+
+همچنین پذیرفته می‌شود: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;. عبارت‌های بدون ستون با همه ستون‌ها مطابقت می‌کنند. همه عبارت‌ها با AND ترکیب می‌شوند.</value>
+  </data>
+<data name="Recreated_5194">
+    <value>{0} از {1} نشانک</value>
+  </data>
+<data name="Recreated_5195">
+    <value>{0} اسمبلی</value>
+  </data>
+<data name="Recreated_5196">
+    <value>در حال جستجوی «{0}»…</value>
+  </data>
+<data name="Recreated_5197">
+    <value>خطای جستجو: {0}</value>
+  </data>
+<data name="Recreated_5198">
+    <value>جستجو ناموفق بود: {0}</value>
+  </data>
+<data name="Recreated_5199">
+    <value>عبارت با قاعده نامعتبر: {0}</value>
+  </data>
+<data name="Recreated_5200">
+    <value>نتایج بیش از حد زیاد: محدودیت نتایج در {0:N0} مطابقت رسید (نمایش {1:N0}). جستجو را محدودتر کن.</value>
+  </data>
+<data name="Recreated_5201">
+    <value>مطابقتی برای «{0}» نیست</value>
+  </data>
+<data name="Recreated_5202">
+    <value>1 مطابقت برای «{0}»</value>
+  </data>
+<data name="Recreated_5203">
+    <value>{0:N0} مطابقت برای «{1}»</value>
+  </data>
+<data name="Recreated_5204">
+    <value>{0} — {1} گروه، {2} مورد</value>
+  </data>
+<data name="Recreated_5205">
+    <value>یافتن ارجاعات رشته‌ای در ماژول — {0}</value>
+  </data>
+<data name="Recreated_5206">
+    <value>.NET {0} · سیستم‌عامل {1}</value>
+  </data>
+<data name="Recreated_5207">
+    <value>پروفایل: {0}</value>
+  </data>
+<data name="Recreated_5208">
+    <value>بررسی به‌روزرسانی ناموفق بود: {0}</value>
+  </data>
+<data name="Recreated_5209">
+    <value>آخرین نسخه (v{0}) در حال اجراست.</value>
+  </data>
+<data name="Recreated_5210">
+    <value>نسخه جدید v{0} موجود است.</value>
+  </data>
+<data name="Recreated_5211" xml:space="preserve">
+    <value>نسخه جدیدتر v{0} موجود است.
+{1}</value>
+  </data>
+<data name="Recreated_5212">
+    <value>{0} فایل در فهرست '{1}' دیگر وجود ندارد.</value>
+  </data>
+<data name="Recreated_5213">
+    <value>{0} فایل نمایش داده شد: {1}</value>
+  </data>
+<data name="Recreated_5214">
+    <value>{0} فایل نمایش داده شد: {1} · {2} گمشده</value>
+  </data>
+<data name="Recreated_5215">
+    <value>{0} در {1}</value>
+  </data>
+<data name="Recreated_5216">
+    <value>توکن: 0x{0:X8}</value>
+  </data>
+<data name="Recreated_5217">
+    <value>خط {0}</value>
+  </data>
+<data name="Recreated_5218">
+    <value>خط {0}: {1}</value>
+  </data>
+<data name="Recreated_5219">
+    <value>شرط (هنگام تغییر): {0}</value>
+  </data>
+<data name="Recreated_5220">
+    <value>شرط: {0}</value>
+  </data>
+<data name="Recreated_5221">
+    <value>تعداد بازدید: {0}</value>
+  </data>
+<data name="Recreated_5222">
+    <value>فیلتر: {0}</value>
+  </data>
+<data name="Recreated_5223">
+    <value>گزارش: {0}</value>
+  </data>
+<data name="Recreated_5224">
+    <value>گزارش (توقف): {0}</value>
+  </data>
+<data name="Recreated_5225">
+    <value>نمی‌توان نقطه توقف را در {0}:{1} تنظیم کرد — {2}</value>
+  </data>
+<data name="Recreated_5226">
+    <value>نگاشت منبع PDB برای {0} وجود ندارد؛ {1} رویه ورودی تابع {2} از طریق DAP setFunctionBreakpoints (Type::Method) اضافه شد.</value>
+  </data>
+<data name="Recreated_5227">
+    <value>برای {0} رویه‌های نگاشت‌شده به منبع یا نقاط توقف تابعی یافت نشد (PDB گم شده یا رویه‌ها نقطه ترتیب ندارند).</value>
+  </data>
+<data name="Recreated_5228">
+    <value>({0} مسیر منبع PDB روی دیسک وجود ندارد؛ به‌صورت نقاط توقف مسیر PDB ارسال شد و netcoredbg ممکن است هنوز از طریق PDB متصل شود)</value>
+  </data>
+<data name="Recreated_5229">
+    <value>{0} {1} برای {2}.{3} اضافه شد</value>
+  </data>
+<data name="Recreated_5230">
+    <value>نقاط توقف کلاس برای {0} از قبل وجود دارند.</value>
+  </data>
+<data name="Recreated_5231">
+    <value>هنگام پرتاب {0} توقف کن.</value>
+  </data>
+<data name="Recreated_5232">
+    <value>سند بازشده‌ای {0}:{1} را نگاشت نمی‌کند.</value>
+  </data>
+<data name="Recreated_5233">
+    <value>تنظیم نقطه توقف موقت در {0}:{1} ممکن نبود.</value>
+  </data>
+<data name="Recreated_5234">
+    <value>در حال اجرا تا مکان‌نما ({0}:{1})…</value>
+  </data>
+<data name="Recreated_5235">
+    <value>فایل منبع یافت نشد: {0}</value>
+  </data>
+<data name="Recreated_5236">
+    <value>باز کردن فایل منبع ممکن نبود: {0}</value>
+  </data>
+<data name="Recreated_5237">
+    <value>دیس‌اسمبلی (جایگزین IL) در دسترس نیست: ماژول '{0}' در فضای کاری بارگذاری نشده است.</value>
+  </data>
+<data name="Recreated_5238">
+    <value>دیس‌اسمبلی IL (جایگزین دیس‌اسمبلی بومی؛ آداپتور DAP disassemble ندارد) برای {0} باز شد.</value>
+  </data>
+<data name="Recreated_5239">
+    <value>{0} برای ارجاع رشته‌ای {1} باز شد</value>
+  </data>
+<data name="Recreated_5240">
+    <value>ارجاعی با «{0}» مطابقت ندارد</value>
+  </data>
+<data name="Recreated_5241">
+    <value>{0:N0} ارجاع در {1:0} میلی‌ثانیه</value>
+  </data>
+<data name="Recreated_5242">
+    <value>{0:N0} ارجاع در {1:0} میلی‌ثانیه (کوتاه‌شده)</value>
+  </data>
+<data name="Recreated_5243">
+    <value>نمایش بایت‌های 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5244">
+    <value>نمایش همه {0:N0} بایت</value>
+  </data>
+<data name="Recreated_5245">
+    <value>فایل انتخاب‌شده ({0:N0} بایت)</value>
+  </data>
+<data name="Recreated_5246">
+    <value>فایل تودرتوی انتخاب‌شده 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5247">
+    <value>فیلد انتخاب‌شده 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5248">
+    <value>انتخاب‌شده: {0}</value>
+  </data>
+<data name="Recreated_5249">
+    <value>ارجاع تا 0x{0:X} دنبال شد ({1})</value>
+  </data>
+<data name="Recreated_5250">
+    <value>ارجاع تا 0x{0:X} دنبال شد</value>
+  </data>
+<data name="Recreated_5251">
+    <value>به 0x{0:X} پیمایش شد ({1})</value>
+  </data>
+<data name="Recreated_5252">
+    <value>به توکن فراداده 0x{0:X8} پیمایش شد ({1})</value>
+  </data>
+<data name="Recreated_5253">
+    <value>{0} بایت در 0x{1:X} پاک شد</value>
+  </data>
+<data name="Recreated_5254">
+    <value>جای گذاری شد ({0})</value>
+  </data>
+<data name="Recreated_5255">
+    <value>جای گذاری ({0}) ناموفق بود</value>
+  </data>
+<data name="Recreated_5257">
+    <value>موقعیت‌های نسبی فعال شد</value>
+  </data>
+<data name="Recreated_5258">
+    <value>موقعیت‌های نسبی غیرفعال شد</value>
+  </data>
+<data name="Recreated_5259">
+    <value>نقطه(های) ردیابی</value>
+  </data>
+<data name="Recreated_5260">
+    <value>نقطه(های) توقف</value>
+  </data>
+<data name="Recreated_5261">
+    <value>نقطه(های) ردیابی کلاس</value>
+  </data>
+<data name="Recreated_5262">
+    <value>نقطه(های) توقف کلاس</value>
+  </data>
+<data name="Recreated_5263">
+    <value>{0:N0} نتیجه</value>
+  </data>
+<data name="Recreated_5264">
+    <value>نقطه توقفی در این خط برای فعال یا غیرفعال کردن وجود ندارد.</value>
   </data>
 </root>

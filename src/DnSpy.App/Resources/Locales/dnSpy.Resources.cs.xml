@@ -4987,54 +4987,853 @@ Filtr lze změnit v možnostech Průzkumníka sestavení.</value>
   </data>
 
 <data name="Recreated_2000">
-    <value>Show module-load messages</value>
+    <value>Zobrazit zprávy načítání modulů</value>
   </data>
 <data name="Recreated_2001">
-    <value>Show module-unload messages</value>
+    <value>Zobrazit zprávy uvolňování modulů</value>
   </data>
 <data name="Recreated_2002">
-    <value>Show step-filtering messages</value>
+    <value>Zobrazit zprávy filtrování kroků</value>
   </data>
 <data name="Recreated_2003">
-    <value>Show Managed Debugging Assistant (MDA) messages</value>
+    <value>Zobrazit zprávy asistenta pro spravované ladění (MDA)</value>
   </data>
 <data name="Recreated_2004">
-    <value>Show process exit messages</value>
+    <value>Zobrazit zprávy ukončení procesů</value>
   </data>
 <data name="Recreated_2005">
-    <value>Show thread exit messages</value>
+    <value>Zobrazit zprávy ukončení vláken</value>
   </data>
 <data name="Recreated_2006">
-    <value>Show instruction pointer offset</value>
+    <value>Zobrazit posun ukazatele instrukce</value>
   </data>
 <data name="Recreated_2007">
-    <value>Debug engine</value>
+    <value>Ladicí engine</value>
   </data>
 <data name="Recreated_2008">
-    <value>Language</value>
+    <value>Jazyk</value>
   </data>
 <data name="Recreated_2009">
-    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+    <value>Pro vybraný ladicí engine používat vyhodnocování výrazů v jazyce C# nebo Visual Basic.</value>
   </data>
 <data name="Recreated_2010">
-    <value>Continue All</value>
+    <value>Pokračovat vše</value>
   </data>
 <data name="Recreated_2011">
-    <value>Break All Processes</value>
+    <value>Přerušit všechny procesy</value>
   </data>
 <data name="Recreated_2012">
-    <value>Detach All</value>
+    <value>Odpojit vše</value>
   </data>
 <data name="Recreated_2013">
-    <value>Terminate All</value>
+    <value>Ukončit vše</value>
   </data>
 <data name="Recreated_2014">
-    <value>Step Into Current Process</value>
+    <value>Krok do aktuálního procesu</value>
   </data>
 <data name="Recreated_2015">
-    <value>Step Over Current Process</value>
+    <value>Krok přes aktuální proces</value>
   </data>
 <data name="Recreated_2016">
-    <value>Step Out Current Process</value>
+    <value>Krok z aktuálního procesu</value>
+  </data>
+<data name="Recreated_5000">
+    <value>Hledat typy, členy, řetězce a zdroje…</value>
+  </data>
+<data name="Recreated_5001">
+    <value>Hledat</value>
+  </data>
+<data name="Recreated_5002">
+    <value>Co hledat</value>
+  </data>
+<data name="Recreated_5003">
+    <value>Členy</value>
+  </data>
+<data name="Recreated_5004">
+    <value>Řetězce</value>
+  </data>
+<data name="Recreated_5005">
+    <value>Obecný typ</value>
+  </data>
+<data name="Recreated_5006">
+    <value>Neobecný typ</value>
+  </data>
+<data name="Recreated_5007">
+    <value>Literál</value>
+  </data>
+<data name="Recreated_5008">
+    <value>Parametr nebo lokální proměnná</value>
+  </data>
+<data name="Recreated_5009">
+    <value>Kde hledat</value>
+  </data>
+<data name="Recreated_5010">
+    <value>Všechny soubory</value>
+  </data>
+<data name="Recreated_5011">
+    <value>Vybrané soubory</value>
+  </data>
+<data name="Recreated_5012">
+    <value>Soubory ve stejné složce</value>
+  </data>
+<data name="Recreated_5013">
+    <value>Vybraný typ</value>
+  </data>
+<data name="Recreated_5014">
+    <value>Porovnat celá slova</value>
+  </data>
+<data name="Recreated_5015">
+    <value>Rozlišovat malá a velká písmena</value>
+  </data>
+<data name="Recreated_5016">
+    <value>Hledání rozlišující malá a velká písmena</value>
+  </data>
+<data name="Recreated_5017">
+    <value>Porovnat jakýkoli výraz</value>
+  </data>
+<data name="Recreated_5018">
+    <value>Porovnat položky obsahující jakýkoli výraz oddělený mezerou (jinak se musí shodovat všechny výrazy)</value>
+  </data>
+<data name="Recreated_5019">
+    <value>Dekompilovat zdroje</value>
+  </data>
+<data name="Recreated_5020">
+    <value>Hledat také v textu a datech zdrojů a v názvech zdrojů</value>
+  </data>
+<data name="Recreated_5021">
+    <value>Hledat v rámových sestavách</value>
+  </data>
+<data name="Recreated_5022">
+    <value>Zahrnout rámcové sestavení načtená v pracovním prostoru</value>
+  </data>
+<data name="Recreated_5023">
+    <value>Zahrnout typy a členy generované kompilátorem</value>
+  </data>
+<data name="Recreated_5024">
+    <value>Regulární výraz</value>
+  </data>
+<data name="Recreated_5025">
+    <value>Interpretovat dotaz jako regulární výraz (podporuje také syntaxi /regex/)</value>
+  </data>
+<data name="Recreated_5026">
+    <value>Živé hledání (500 ms)</value>
+  </data>
+<data name="Recreated_5027">
+    <value>Automaticky hledat 500 ms po zadání textu nebo změně možností</value>
+  </data>
+<data name="Recreated_5028">
+    <value>Zvýraznit výsledky syntaxí</value>
+  </data>
+<data name="Recreated_5029">
+    <value>Obarvit názvy výsledků podle druhu symbolu</value>
+  </data>
+<data name="Recreated_5030">
+    <value>Zkuste název typu jako TaskBoard, člena jako StreamAsync, název zdroje nebo řetězcový literál.</value>
+  </data>
+<data name="Recreated_5031">
+    <value>Zobrazit výstup z:</value>
+  </data>
+<data name="Recreated_5032">
+    <value>Vyberte zdroj výstupu</value>
+  </data>
+<data name="Recreated_5033">
+    <value>Vymazat vše (Ctrl+L)</value>
+  </data>
+<data name="Recreated_5034">
+    <value>Uložit (Ctrl+S)</value>
+  </data>
+<data name="Recreated_5035">
+    <value>Filtrovat výstup…</value>
+  </data>
+<data name="Recreated_5036">
+    <value>Časová razítka</value>
+  </data>
+<data name="Recreated_5037">
+    <value>Přiblížení výstupu (%)</value>
+  </data>
+<data name="Recreated_5038">
+    <value>Tokeny</value>
+  </data>
+<data name="Recreated_5039">
+    <value>Zobrazit tokeny metadat (@XXXXXXXX) ve výsledcích analýzy</value>
+  </data>
+<data name="Recreated_5040">
+    <value>Zvýraznit</value>
+  </data>
+<data name="Recreated_5041">
+    <value>Zvýraznit popisky výsledků syntaxí</value>
+  </data>
+<data name="Recreated_5042">
+    <value>Kopírovat vybrané výsledky jako text odsazený tabulátory</value>
+  </data>
+<data name="Recreated_5043">
+    <value>Odebrat</value>
+  </data>
+<data name="Recreated_5044">
+    <value>Odebrat vybraný analyzovaný cíl (Del)</value>
+  </data>
+<data name="Recreated_5045">
+    <value>Odebrat všechny analyzované cíle</value>
+  </data>
+<data name="Recreated_5046">
+    <value>Rozbalit/sbalit tento analyzovaný cíl</value>
+  </data>
+<data name="Recreated_5047">
+    <value>Odebrat analyzovaný cíl (Del)</value>
+  </data>
+<data name="Recreated_5048">
+    <value>Rozbalit odkazy</value>
+  </data>
+<data name="Recreated_5049">
+    <value>Otevřít ›</value>
+  </data>
+<data name="Recreated_5050">
+    <value>Načítání…</value>
+  </data>
+<data name="Recreated_5051">
+    <value>Jakýkoli výraz</value>
+  </data>
+<data name="Recreated_5052">
+    <value>Dekompilovat zdroje</value>
+  </data>
+<data name="Recreated_5053">
+    <value>Hledat v rámových sestavách</value>
+  </data>
+<data name="Recreated_5054">
+    <value>Hledat členy generované kompilátorem</value>
+  </data>
+<data name="Recreated_5055">
+    <value>Přejít na odkaz v kódu</value>
+  </data>
+<data name="Recreated_5056">
+    <value>Přejít na odkaz v kódu (nová záložka)</value>
+  </data>
+<data name="Recreated_5057">
+    <value>Zobrazit tokeny metadat</value>
+  </data>
+<data name="Recreated_5058">
+    <value>Rozbalit jedním kliknutím</value>
+  </data>
+<data name="Recreated_5059">
+    <value>Hledat řetězcové literály, konstanty nebo argumenty atributů…</value>
+  </data>
+<data name="Recreated_5060">
+    <value>Znovu prohledat pracovní prostor (F5)</value>
+  </data>
+<data name="Recreated_5061">
+    <value>Znovu spustit skenování odkazů na řetězce</value>
+  </data>
+<data name="Recreated_5062">
+    <value>Druh</value>
+  </data>
+<data name="Recreated_5063">
+    <value>Odkazující</value>
+  </data>
+<data name="Recreated_5064">
+    <value>Otevřít odkaz</value>
+  </data>
+<data name="Recreated_5065">
+    <value>Porovnat formátovaný řetězec</value>
+  </data>
+<data name="Recreated_5066">
+    <value>Generováno kompilátorem</value>
+  </data>
+<data name="Recreated_5067">
+    <value>Filtr:</value>
+  </data>
+<data name="Recreated_5068">
+    <value>Filtrovat aktuální výsledky…</value>
+  </data>
+<data name="Recreated_5069">
+    <value>Kopírovat formátované</value>
+  </data>
+<data name="Recreated_5070">
+    <value>Kopírovat nezpracované</value>
+  </data>
+<data name="Recreated_5071">
+    <value>Přejít na odkaz v kódu (dvojklik)</value>
+  </data>
+<data name="Recreated_5072">
+    <value>Přejít na odkaz v kódu (nová záložka)</value>
+  </data>
+<data name="Recreated_5073">
+    <value>Obsahující člen pro tento odkaz na řetězec nebyl nalezen.</value>
+  </data>
+<data name="Recreated_5074">
+    <value>Najít odkazy na řetězce v modulu</value>
+  </data>
+<data name="Recreated_5075">
+    <value>Kopírovat vše</value>
+  </data>
+<data name="Recreated_5076">
+    <value>Zobrazit virtuální prostor</value>
+  </data>
+<data name="Recreated_5077">
+    <value>Přejít na</value>
+  </data>
+<data name="Recreated_5078">
+    <value>Popisky (oddělené čárkou):</value>
+  </data>
+<data name="Recreated_5079">
+    <value>popisek1, popisek2</value>
+  </data>
+<data name="Recreated_5080">
+    <value>Nápověda k hledání záložek</value>
+  </data>
+<data name="Recreated_5081">
+    <value>Odebrat vybrané záložky</value>
+  </data>
+<data name="Recreated_5082">
+    <value>Exportovat vybrané…</value>
+  </data>
+<data name="Recreated_5083">
+    <value>Zobrazit názvy modulů</value>
+  </data>
+<data name="Recreated_5084">
+    <value>Zobrazit názvy parametrů</value>
+  </data>
+<data name="Recreated_5085">
+    <value>Vyjmout</value>
+  </data>
+<data name="Recreated_5086">
+    <value>Kopírovat kód</value>
+  </data>
+<data name="Recreated_5087">
+    <value>Kontrola aktualizací…</value>
+  </data>
+<data name="Recreated_5088">
+    <value>K dispozici je aktualizace</value>
+  </data>
+<data name="Recreated_5089">
+    <value>Informace o verzi a rozšířeních byly zkopírovány.</value>
+  </data>
+<data name="Recreated_5090">
+    <value>dnSpy Next je nezávislá multiplatformní přestavba inspirovaná dnSpy / dnSpyEx (GPLv3).</value>
+  </data>
+<data name="Recreated_5091">
+    <value>Nový seznam</value>
+  </data>
+<data name="Recreated_5092">
+    <value>Nový seznam sestavení</value>
+  </data>
+<data name="Recreated_5093">
+    <value>Název seznamu:</value>
+  </data>
+<data name="Recreated_5094">
+    <value>Přidat soubory do seznamu</value>
+  </data>
+<data name="Recreated_5095">
+    <value>Lokální proměnné a parametry</value>
+  </data>
+<data name="Recreated_5096">
+    <value>Konstanty</value>
+  </data>
+<data name="Recreated_5097">
+    <value>Metody rozšíření</value>
+  </data>
+<data name="Recreated_5098">
+    <value>Rozhraní</value>
+  </data>
+<data name="Recreated_5099">
+    <value>Třídy</value>
+  </data>
+<data name="Recreated_5100">
+    <value>Moduly</value>
+  </data>
+<data name="Recreated_5101">
+    <value>Struktury</value>
+  </data>
+<data name="Recreated_5102">
+    <value>Enumerátory</value>
+  </data>
+<data name="Recreated_5103">
+    <value>Delegáti</value>
+  </data>
+<data name="Recreated_5104">
+    <value>Jmenné prostory</value>
+  </data>
+<data name="Recreated_5105">
+    <value>Klíčová slova</value>
+  </data>
+<data name="Recreated_5106">
+    <value>Úryvky</value>
+  </data>
+<data name="Recreated_5107">
+    <value>Smazat</value>
+  </data>
+<data name="Recreated_5108">
+    <value>Upravit nastavení</value>
+  </data>
+<data name="Recreated_5109">
+    <value>Trasovací bod</value>
+  </data>
+<data name="Recreated_5110">
+    <value>Ctrl+kliknutím otevřít</value>
+  </data>
+<data name="Recreated_5111">
+    <value>Vybrat aktuální slovo</value>
+  </data>
+<data name="Recreated_5112">
+    <value>Vyjmout řádek</value>
+  </data>
+<data name="Recreated_5113">
+    <value>Smazat řádek</value>
+  </data>
+<data name="Recreated_5114">
+    <value>Otevřít řádek nad</value>
+  </data>
+<data name="Recreated_5115">
+    <value>Otevřít řádek pod</value>
+  </data>
+<data name="Recreated_5116">
+    <value>Prohodit znaky</value>
+  </data>
+<data name="Recreated_5117">
+    <value>Prohodit slova</value>
+  </data>
+<data name="Recreated_5118">
+    <value>Prohodit řádky</value>
+  </data>
+<data name="Recreated_5119">
+    <value>Smazat slovo vlevo</value>
+  </data>
+<data name="Recreated_5120">
+    <value>Smazat slovo vpravo</value>
+  </data>
+<data name="Recreated_5121">
+    <value>Posunout řádky nahoru</value>
+  </data>
+<data name="Recreated_5122">
+    <value>Posunout řádky dolů</value>
+  </data>
+<data name="Recreated_5123">
+    <value>Odsadit výběr</value>
+  </data>
+<data name="Recreated_5124">
+    <value>Zrušit odsazení výběru</value>
+  </data>
+<data name="Recreated_5125">
+    <value>Velká písmena</value>
+  </data>
+<data name="Recreated_5126">
+    <value>Malá písmena</value>
+  </data>
+<data name="Recreated_5127">
+    <value>První písmena velká</value>
+  </data>
+<data name="Recreated_5128">
+    <value>Přepnout velikost písmen</value>
+  </data>
+<data name="Recreated_5129">
+    <value>Převést tabulátory na mezery</value>
+  </data>
+<data name="Recreated_5130">
+    <value>Převést mezery na tabulátory</value>
+  </data>
+<data name="Recreated_5131">
+    <value>Inkrementální hledání vzad</value>
+  </data>
+<data name="Recreated_5132">
+    <value>Kompilovat</value>
+  </data>
+<data name="Recreated_5133">
+    <value>Dvojklikem přejít na záložku; pravé tlačítko myši otevře akce záložky</value>
+  </data>
+<data name="Recreated_5134">
+    <value>Kliknutí přepíná; dvojklik upraví nastavení; Ctrl+F9 přepíná povolení/zakázání</value>
+  </data>
+<data name="Recreated_5135">
+    <value>Je vyžadována cesta k souboru.</value>
+  </data>
+<data name="Recreated_5136">
+    <value>Soubor hexadecimálního dokumentu nebyl nalezen.</value>
+  </data>
+<data name="Recreated_5137">
+    <value>Dokument je příliš velký na to, aby mohl být načten do pole bajtů.</value>
+  </data>
+<data name="Recreated_5138">
+    <value>Hexadecimální dokument je jen pro čtení.</value>
+  </data>
+<data name="Recreated_5139">
+    <value>Data jsou příliš velká pro metadata blob.</value>
+  </data>
+<data name="Recreated_5140">
+    <value>Bajty</value>
+  </data>
+<data name="Recreated_5141">
+    <value>Vyberte bajty k zobrazení.</value>
+  </data>
+<data name="Recreated_5142">
+    <value>Na pozici stříšky není žádný vnořený soubor.</value>
+  </data>
+<data name="Recreated_5143">
+    <value>Na pozici stříšky není žádný odkaz na hodnotu pole.</value>
+  </data>
+<data name="Recreated_5144">
+    <value>Na pozici stříšky není žádný kód ani struktura.</value>
+  </data>
+<data name="Recreated_5145" xml:space="preserve">
+    <value>Posun: </value>
+  </data>
+<data name="Recreated_5146" xml:space="preserve">
+    <value>Adresa RVA: </value>
+  </data>
+<data name="Recreated_5147" xml:space="preserve">
+    <value>Posun souboru: </value>
+  </data>
+<data name="Recreated_5148" xml:space="preserve">
+    <value>Bajty: </value>
+  </data>
+<data name="Recreated_5149" xml:space="preserve">
+    <value>Znaky ASCII: </value>
+  </data>
+<data name="Recreated_5150" xml:space="preserve">
+    <value>Kódování UTF-8: </value>
+  </data>
+<data name="Recreated_5151" xml:space="preserve">
+    <value>Hodnota: </value>
+  </data>
+<data name="Recreated_5152">
+    <value>Obnoveno ze souboru</value>
+  </data>
+<data name="Recreated_5153">
+    <value>Obnoveno</value>
+  </data>
+<data name="Recreated_5154">
+    <value>Čeká</value>
+  </data>
+<data name="Recreated_5155">
+    <value>Ověřeno</value>
+  </data>
+<data name="Recreated_5156">
+    <value>Neověřeno</value>
+  </data>
+<data name="Recreated_5157">
+    <value>žádné mapování zdrojů PDB</value>
+  </data>
+<data name="Recreated_5158">
+    <value>Pro aktuální dokument se nepodařilo otevřít disasemblování (IL).</value>
+  </data>
+<data name="Recreated_5159">
+    <value>Spuštění na pozici kurzoru vyžaduje pozastavený ladicí program.</value>
+  </data>
+<data name="Recreated_5160">
+    <value>Ladicí program není pozastaven.</value>
+  </data>
+<data name="Recreated_5161">
+    <value>Aktuální rámec zásobníku nemá umístění ve zdrojovém kódu.</value>
+  </data>
+<data name="Recreated_5162">
+    <value>Vybraný rámec nemá umístění ve zdrojovém kódu pro spuštění na pozici kurzoru.</value>
+  </data>
+<data name="Recreated_5163">
+    <value>Žádné aktivní okno ladicího programu.</value>
+  </data>
+<data name="Recreated_5164">
+    <value>Pro nastavení dalšího příkazu je vyžadováno zastavené umístění ve zdrojovém kódu.</value>
+  </data>
+<data name="Recreated_5165">
+    <value>Pro aktuální rámec bylo otevřeno spravované IL disasemblování (označené IL (managed)).</value>
+  </data>
+<data name="Recreated_5166">
+    <value>Pro aktuální rámec bylo otevřeno nativní disasemblování.</value>
+  </data>
+<data name="Recreated_5167">
+    <value>Všechna načtená sestavení</value>
+  </data>
+<data name="Recreated_5168">
+    <value>Prohledávání načtených sestavení…</value>
+  </data>
+<data name="Recreated_5169">
+    <value>Formátovaný řetězcový literál byl zkopírován.</value>
+  </data>
+<data name="Recreated_5170">
+    <value>Nezpracovaný řetězcový literál byl zkopírován.</value>
+  </data>
+<data name="Recreated_5171">
+    <value>Prohledat načtená sestavení podle typu, člena nebo řetězcového literálu.</value>
+  </data>
+<data name="Recreated_5172">
+    <value>Zatím nic neanalyzováno</value>
+  </data>
+<data name="Recreated_5173">
+    <value>Vyberte typ nebo člena v Prohlížeči assembly a poté zvolte Analyzovat (nebo stiskněte Ctrl+Shift+R).</value>
+  </data>
+<data name="Recreated_5174">
+    <value>Analyzování metadat IL a grafu volání…</value>
+  </data>
+<data name="Recreated_5175">
+    <value>Řetězcové literály</value>
+  </data>
+<data name="Recreated_5176">
+    <value>Odkazy na sestavení</value>
+  </data>
+<data name="Recreated_5177">
+    <value>Odkazy na moduly</value>
+  </data>
+<data name="Recreated_5178">
+    <value>Výsledky</value>
+  </data>
+<data name="Recreated_5179">
+    <value>Parametry</value>
+  </data>
+<data name="Recreated_5180">
+    <value>Lokální proměnné</value>
+  </data>
+<data name="Recreated_5181">
+    <value>Sestavení</value>
+  </data>
+<data name="Recreated_5182">
+    <value>Literály</value>
+  </data>
+<data name="Recreated_5183">
+    <value>položka</value>
+  </data>
+<data name="Recreated_5184">
+    <value>Základní typ</value>
+  </data>
+<data name="Recreated_5185">
+    <value>(dokument)</value>
+  </data>
+<data name="Recreated_5186">
+    <value>1 položka</value>
+  </data>
+<data name="Recreated_5187">
+    <value>{0:N0} položek</value>
+  </data>
+<data name="Recreated_5188">
+    <value>1 záložka</value>
+  </data>
+<data name="Recreated_5189">
+    <value>{0:N0} záložek</value>
+  </data>
+<data name="Recreated_5190">
+    <value>Záložka — {0}:{1}</value>
+  </data>
+<data name="Recreated_5191">
+    <value>Modul: {0}</value>
+  </data>
+<data name="Recreated_5192">
+    <value>Popisky: {0}</value>
+  </data>
+<data name="Recreated_5193" xml:space="preserve">
+    <value>Filtry sloupců (uvedením sloupce a mezery před výraz; pro inverzi přidejte !):
+-n &lt;text&gt;  Název
+-l &lt;text&gt;  Popisky
+-o &lt;text&gt;  Umístění
+-m &lt;text&gt;  Modul
+
+Přijímány jsou také: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;. Výrazy bez sloupce se porovnávají se všemi sloupci. Všechny výrazy se kombinují operátorem AND.</value>
+  </data>
+<data name="Recreated_5194">
+    <value>{0} z {1} záložek</value>
+  </data>
+<data name="Recreated_5195">
+    <value>{0} sestavení</value>
+  </data>
+<data name="Recreated_5196">
+    <value>Hledání „{0}“…</value>
+  </data>
+<data name="Recreated_5197">
+    <value>Chyba hledání: {0}</value>
+  </data>
+<data name="Recreated_5198">
+    <value>Hledání selhalo: {0}</value>
+  </data>
+<data name="Recreated_5199">
+    <value>Neplatný regulární výraz: {0}</value>
+  </data>
+<data name="Recreated_5200">
+    <value>Příliš mnoho výsledků: byl dosažen limit výsledků {0:N0} shod (zobrazeno {1:N0}). Zužte hledání.</value>
+  </data>
+<data name="Recreated_5201">
+    <value>Žádné shody pro „{0}“</value>
+  </data>
+<data name="Recreated_5202">
+    <value>1 shoda pro „{0}“</value>
+  </data>
+<data name="Recreated_5203">
+    <value>{0:N0} shod pro „{1}“</value>
+  </data>
+<data name="Recreated_5204">
+    <value>{0} — {1} skupin, {2} položek</value>
+  </data>
+<data name="Recreated_5205">
+    <value>Najít odkazy na řetězce v modulu — {0}</value>
+  </data>
+<data name="Recreated_5206">
+    <value>.NET {0} · operační systém {1}</value>
+  </data>
+<data name="Recreated_5207">
+    <value>Profil: {0}</value>
+  </data>
+<data name="Recreated_5208">
+    <value>Kontrola aktualizací selhala: {0}</value>
+  </data>
+<data name="Recreated_5209">
+    <value>Spuštěna nejnovější verze (v{0}).</value>
+  </data>
+<data name="Recreated_5210">
+    <value>Je k dispozici nová verze v{0}.</value>
+  </data>
+<data name="Recreated_5211" xml:space="preserve">
+    <value>K dispozici je novější verze v{0}.
+{1}</value>
+  </data>
+<data name="Recreated_5212">
+    <value>{0} souborů ze seznamu '{1}' již neexistuje.</value>
+  </data>
+<data name="Recreated_5213">
+    <value>Zobrazeno {0} souborů: {1}</value>
+  </data>
+<data name="Recreated_5214">
+    <value>Zobrazeno {0} souborů: {1} · chybí {2}</value>
+  </data>
+<data name="Recreated_5215">
+    <value>{0} v {1}</value>
+  </data>
+<data name="Recreated_5216">
+    <value>Token metadat: 0x{0:X8}</value>
+  </data>
+<data name="Recreated_5217">
+    <value>Řádek {0}</value>
+  </data>
+<data name="Recreated_5218">
+    <value>Řádek {0}: {1}</value>
+  </data>
+<data name="Recreated_5219">
+    <value>Podmínka (při změně): {0}</value>
+  </data>
+<data name="Recreated_5220">
+    <value>Podmínka: {0}</value>
+  </data>
+<data name="Recreated_5221">
+    <value>Počet zásahů: {0}</value>
+  </data>
+<data name="Recreated_5222">
+    <value>Filtr: {0}</value>
+  </data>
+<data name="Recreated_5223">
+    <value>Protokol: {0}</value>
+  </data>
+<data name="Recreated_5224">
+    <value>Protokol (přerušení): {0}</value>
+  </data>
+<data name="Recreated_5225">
+    <value>Nelze nastavit bod přerušení na {0}:{1} — {2}</value>
+  </data>
+<data name="Recreated_5226">
+    <value>Žádné mapování zdrojů PDB pro {0}; přidáno {1} funkcí vstupu metody {2} prostřednictvím DAP setFunctionBreakpoints (Type::Method).</value>
+  </data>
+<data name="Recreated_5227">
+    <value>Pro {0} nebyly nalezeny metody mapované na zdrojový kód ani funkční body přerušení (chybí PDB nebo metody nemají body sekvence).</value>
+  </data>
+<data name="Recreated_5228">
+    <value>({0} cest ke zdrojům PDB na disku neexistuje; odesláno jako body přerušení podle cesty PDB a netcoredbg se stále může navázat prostřednictvím PDB)</value>
+  </data>
+<data name="Recreated_5229">
+    <value>Přidáno {0} {1} pro {2}.{3}</value>
+  </data>
+<data name="Recreated_5230">
+    <value>Body přerušení třídy pro {0} již existují.</value>
+  </data>
+<data name="Recreated_5231">
+    <value>Přerušit, když je vyhozena {0}.</value>
+  </data>
+<data name="Recreated_5232">
+    <value>Žádný otevřený dokument nemapuje {0}:{1}.</value>
+  </data>
+<data name="Recreated_5233">
+    <value>Nepodařilo se nastavit dočasný bod přerušení na {0}:{1}.</value>
+  </data>
+<data name="Recreated_5234">
+    <value>Spouštění na pozici kurzoru ({0}:{1})…</value>
+  </data>
+<data name="Recreated_5235">
+    <value>Zdrojový soubor nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_5236">
+    <value>Zdrojový soubor se nepodařilo otevřít: {0}</value>
+  </data>
+<data name="Recreated_5237">
+    <value>Disasemblování (záložní IL) není k dispozici: modul '{0}' není načten v pracovním prostoru.</value>
+  </data>
+<data name="Recreated_5238">
+    <value>Otevřeno IL disasemblování (záložní pro nativní disasemblování; adaptér nemá DAP disassemble) pro {0}.</value>
+  </data>
+<data name="Recreated_5239">
+    <value>Otevřeno {0} pro odkaz na řetězec {1}</value>
+  </data>
+<data name="Recreated_5240">
+    <value>Žádné odkazy neodpovídají „{0}“</value>
+  </data>
+<data name="Recreated_5241">
+    <value>{0:N0} odkazů za {1:0} ms</value>
+  </data>
+<data name="Recreated_5242">
+    <value>{0:N0} odkazů za {1:0} ms (zkráceno)</value>
+  </data>
+<data name="Recreated_5243">
+    <value>Zobrazeny bajty 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5244">
+    <value>Zobrazeny všechny bajty ({0:N0})</value>
+  </data>
+<data name="Recreated_5245">
+    <value>Vybraný soubor ({0:N0} bajtů)</value>
+  </data>
+<data name="Recreated_5246">
+    <value>Vybraný vnořený soubor 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5247">
+    <value>Vybrané pole 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5248">
+    <value>Vybráno {0}</value>
+  </data>
+<data name="Recreated_5249">
+    <value>Následován odkaz na 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5250">
+    <value>Následován odkaz na 0x{0:X}</value>
+  </data>
+<data name="Recreated_5251">
+    <value>Přejito na 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5252">
+    <value>Přejito na token metadat 0x{0:X8} ({1})</value>
+  </data>
+<data name="Recreated_5253">
+    <value>Vymazáno {0} bajtů na 0x{1:X}</value>
+  </data>
+<data name="Recreated_5254">
+    <value>Vloženo ({0})</value>
+  </data>
+<data name="Recreated_5255">
+    <value>Vložení ({0}) selhalo</value>
+  </data>
+<data name="Recreated_5257">
+    <value>Relativní pozice povoleny</value>
+  </data>
+<data name="Recreated_5258">
+    <value>Relativní pozice zakázány</value>
+  </data>
+<data name="Recreated_5259">
+    <value>trasovacích bodů</value>
+  </data>
+<data name="Recreated_5260">
+    <value>bodů přerušení</value>
+  </data>
+<data name="Recreated_5261">
+    <value>trasovacích bodů třídy</value>
+  </data>
+<data name="Recreated_5262">
+    <value>bodů přerušení třídy</value>
+  </data>
+<data name="Recreated_5263">
+    <value>{0:N0} výsledků</value>
+  </data>
+<data name="Recreated_5264">
+    <value>Na tomto řádku není žádný bod přerušení, který by bylo možné povolit nebo zakázat.</value>
   </data>
 </root>
