@@ -139,13 +139,13 @@
     <value>Tutti i file</value>
   </data>
   <data name="AssemblyExplorerCommand" xml:space="preserve">
-    <value>Assembly Ex_plorer</value>
+    <value>_Esplora assembly</value>
   </data>
   <data name="AssemblyExplorerKey" xml:space="preserve">
     <value>Ctrl+Alt+L</value>
   </data>
   <data name="AssemblyExplorerTitle" xml:space="preserve">
-    <value>Assembly Explorer</value>
+    <value>Esplora assembly</value>
   </data>
   <data name="BaseTypeFolder" xml:space="preserve">
     <value>Tipo base e interfacce</value>
@@ -163,7 +163,7 @@
     <value>_Salva...</value>
   </data>
   <data name="Button_Yes" xml:space="preserve">
-    <value>_Yes</value>
+    <value>_SÌ</value>
   </data>
   <data name="CantConvertInputToType" xml:space="preserve">
     <value>Impossibile convertire l'input al tipo desiderato: {0}</value>
@@ -214,13 +214,13 @@
     <value>Eseguibili .NET</value>
   </data>
   <data name="EmptyTabTitle" xml:space="preserve">
-    <value>&lt;empty&gt;</value>
+    <value>&lt;vuoto&gt;</value>
   </data>
   <data name="ExceptionMessage" xml:space="preserve">
     <value>Si è verificata un'eccezione:</value>
   </data>
   <data name="ExitAppCommand" xml:space="preserve">
-    <value>E_xit</value>
+    <value>_Uscita</value>
   </data>
   <data name="ExitAppKey" xml:space="preserve">
     <value>Alt+F4</value>
@@ -307,7 +307,7 @@
     <value>_Modifica</value>
   </data>
   <data name="Menu_File" xml:space="preserve">
-    <value>_File</value>
+    <value>_Archivio</value>
   </data>
   <data name="Menu_Help" xml:space="preserve">
     <value>_Aiuto</value>
@@ -319,7 +319,7 @@
     <value>_Mostra</value>
   </data>
   <data name="Menu_Windows" xml:space="preserve">
-    <value>_Window</value>
+    <value>_Finestra</value>
   </data>
   <data name="MergeAllTabGroupsCommand" xml:space="preserve">
     <value>Unire tutti i gruppi di schede</value>
@@ -598,7 +598,7 @@
     <value>Ctrl + B</value>
   </data>
   <data name="SearchWindow_Assembly" xml:space="preserve">
-    <value>Assembly</value>
+    <value>Assembly .NET</value>
   </data>
   <data name="SearchWindow_AssemblyRef" xml:space="preserve">
     <value>Assemblyref</value>
@@ -607,7 +607,7 @@
     <value>Ricerca case sensitive</value>
   </data>
   <data name="SearchWindow_Class" xml:space="preserve">
-    <value>Class</value>
+    <value>Classe</value>
   </data>
   <data name="SearchWindow_DecompileResources" xml:space="preserve">
     <value>Decompila risorse (es. XAML)</value>
@@ -673,7 +673,7 @@
     <value>ModuleRef</value>
   </data>
   <data name="SearchWindow_Namespace" xml:space="preserve">
-    <value>Namespace</value>
+    <value>Spazio dei nomi</value>
   </data>
   <data name="SearchWindow_NonGeneric" xml:space="preserve">
     <value>Tipo non-generico</value>
@@ -868,7 +868,7 @@
     <value>_Wiki</value>
   </data>
   <data name="Window_Output" xml:space="preserve">
-    <value>Output</value>
+    <value>Uscita</value>
   </data>
   <data name="Output_ClearAll_ToolTip" xml:space="preserve">
     <value>Cancella tutto</value>
@@ -883,7 +883,7 @@
     <value>Alt+2</value>
   </data>
   <data name="Window_Output2" xml:space="preserve">
-    <value>_Output</value>
+    <value>_Uscita</value>
   </data>
   <data name="Output_Save_ToolTip" xml:space="preserve">
     <value>Salva</value>
@@ -973,7 +973,7 @@
     <value>Immagine casuale</value>
   </data>
   <data name="BgImgSettings_Reset" xml:space="preserve">
-    <value>Reset</value>
+    <value>Ripristina</value>
   </data>
   <data name="BgImgSettings_Zoom" xml:space="preserve">
     <value>% Zoom</value>
@@ -1186,7 +1186,7 @@
     <value>Mostra barra di scorrimento _verticale</value>
   </data>
   <data name="TextEditorZoom" xml:space="preserve">
-    <value>Zoom</value>
+    <value>Ingrandimento</value>
   </data>
   <data name="TextEditorZoomControl" xml:space="preserve">
     <value>Controllo zoom</value>
@@ -1243,7 +1243,7 @@
     <value>Evidenzia valore corrente</value>
   </data>
   <data name="HexEditorOffsetFormat" xml:space="preserve">
-    <value>Offset</value>
+    <value>Scostamento</value>
   </data>
   <data name="HexEditorOffsetLowerCaseHex" xml:space="preserve">
     <value>Lettere minuscole hex (offset)</value>
@@ -1258,7 +1258,7 @@
     <value>Mostra colonna separatori di riga</value>
   </data>
   <data name="GoToOffset_Offset_Label" xml:space="preserve">
-    <value>O_ffset</value>
+    <value>_Scostamento</value>
   </data>
   <data name="GoToOffset_Title" xml:space="preserve">
     <value>Vai all'offset</value>
@@ -1288,7 +1288,7 @@
     <value>Impostazioni di _default</value>
   </data>
   <data name="Button_RestoreSettings" xml:space="preserve">
-    <value>Reset</value>
+    <value>Ripristina</value>
   </data>
   <data name="BytesPerLineCommand" xml:space="preserve">
     <value>Byte per ogni riga</value>
@@ -1324,7 +1324,7 @@
     <value>Riempi la selezione con Byte...</value>
   </data>
   <data name="FillSelection_Label" xml:space="preserve">
-    <value>_Byte</value>
+    <value>_Valore byte</value>
   </data>
   <data name="FillSelection_Title" xml:space="preserve">
     <value>Inserire valore</value>
@@ -1342,19 +1342,19 @@
     <value>Impostazioni...</value>
   </data>
   <data name="HexEditor_BytesPerLine_16" xml:space="preserve">
-    <value>_16 Bytes</value>
+    <value>_16 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_32" xml:space="preserve">
-    <value>_32 Bytes</value>
+    <value>_32 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_48" xml:space="preserve">
-    <value>_48 Bytes</value>
+    <value>_48 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_64" xml:space="preserve">
-    <value>_64 Bytes</value>
+    <value>_64 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_8" xml:space="preserve">
-    <value>_8 Bytes</value>
+    <value>_8 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_FitToWidth" xml:space="preserve">
     <value>_Adatta alla larghezza</value>
@@ -1478,7 +1478,7 @@
     <value>Editor di testo</value>
   </data>
   <data name="Search_BigEndianToolTip" xml:space="preserve">
-    <value>Big endian</value>
+    <value>Grande-endian</value>
   </data>
   <data name="ShortCutKeyAlt8" xml:space="preserve">
     <value>Alt+8</value>
@@ -1517,10 +1517,10 @@
     <value>indice</value>
   </data>
   <data name="HexToolTipOffset" xml:space="preserve">
-    <value>offset</value>
+    <value>scostamento</value>
   </data>
   <data name="BigEndian" xml:space="preserve">
-    <value>Big Endian</value>
+    <value>Grande-endian</value>
   </data>
   <data name="CopyDataCommand" xml:space="preserve">
     <value>Copia {0}</value>
@@ -1556,7 +1556,7 @@
     <value>Posizione attuale</value>
   </data>
   <data name="GoToFilePosition" xml:space="preserve">
-    <value>File</value>
+    <value>Posizione file</value>
   </data>
   <data name="ShortCutKeyCtrl1" xml:space="preserve">
     <value>Ctrl+1</value>
@@ -2030,7 +2030,7 @@
     <value>Mostra l'indirizzo del simbolo</value>
   </data>
   <data name="Decompile_Timestamp" xml:space="preserve">
-    <value>Timestamp:</value>
+    <value>Marca temporale:</value>
   </data>
   <data name="UnknownValue" xml:space="preserve">
     <value>&lt;Sconosciuto&gt;</value>
@@ -2057,7 +2057,7 @@
     <value>Base {0}:</value>
   </data>
   <data name="RawValue" xml:space="preserve">
-    <value>Raw:</value>
+    <value>Crudo:</value>
   </data>
   <data name="RecentFilesCommand" xml:space="preserve">
     <value>_File recenti</value>
@@ -2420,7 +2420,7 @@
     <value>Mostra o nascondi la finestra degli strumenti Output</value>
   </data>
   <data name="Recreated_0133" xml:space="preserve">
-    <value>_C# Interactive</value>
+    <value>_C# interattivo</value>
   </data>
   <data name="Recreated_0134" xml:space="preserve">
     <value>Mostra o nascondi la finestra degli strumenti C# Interactive</value>
@@ -2501,7 +2501,7 @@
     <value>Decompila intero _modulo</value>
   </data>
   <data name="Recreated_0161" xml:space="preserve">
-    <value>_Debug</value>
+    <value>_Depurazione</value>
   </data>
   <data name="Recreated_0163" xml:space="preserve">
     <value>_Punti di interruzione</value>
@@ -2738,7 +2738,7 @@
     <value>Analizzatore</value>
   </data>
   <data name="Recreated_0252" xml:space="preserve">
-    <value>C# Interactive</value>
+    <value>C# interattivo</value>
   </data>
   <data name="Recreated_0253" xml:space="preserve">
     <value>Debug e diagnostica</value>
@@ -2918,7 +2918,7 @@
     <value>Yield return (iteratori)</value>
   </data>
   <data name="Recreated_0314" xml:space="preserve">
-    <value>Async / await</value>
+    <value>Asincrono / await</value>
   </data>
   <data name="Recreated_0315" xml:space="preserve">
     <value>Enumeratori asincroni e await foreach</value>
@@ -2963,7 +2963,7 @@
     <value>Parametri ref readonly</value>
   </data>
   <data name="Recreated_0329" xml:space="preserve">
-    <value>Scoped ref</value>
+    <value>Rif. con ambito</value>
   </data>
   <data name="Recreated_0330" xml:space="preserve">
     <value>Letterali stringa UTF-8</value>
@@ -3260,7 +3260,7 @@
     <value>Visualizzatore di codice decompilato in sola lettura (documenti C#, IL, VB, XAML e metadati).</value>
   </data>
   <data name="Recreated_0431" xml:space="preserve">
-    <value>Zoom (%)</value>
+    <value>Ingrandimento (%)</value>
   </data>
   <data name="Recreated_0432" xml:space="preserve">
     <value>Lo zoom è disponibile anche dal menu Visualizza e con Ctrl+Più / Ctrl+Meno / Ctrl+0.</value>
@@ -3329,7 +3329,7 @@
     <value>Specifica quali file sono accettati quando si trascinano elementi in Assembly Explorer.</value>
   </data>
   <data name="Recreated_0454" xml:space="preserve">
-    <value>Debugger</value>
+    <value>Depuratore</value>
   </data>
   <data name="Recreated_0455" xml:space="preserve">
     <value>Valori predefiniti usati all'apertura del debugger interattivo netcoredbg. Formattazione valori, ordinamento, filtro degli elementi generati dal compilatore, evidenziazione variabili modificate, Just My Code, arresto all'ingresso e registrazione output sono collegati alla finestra Debugger; le restanti opzioni di riferimento sono persistite nel modello impostazioni debugger per la parità del motore.</value>
@@ -3563,7 +3563,7 @@
     <value>dnSpy Next 1.0.0</value>
   </data>
   <data name="Recreated_0532" xml:space="preserve">
-    <value>Runtime</value>
+    <value>Tempo di esecuzione</value>
   </data>
   <data name="Recreated_0533" xml:space="preserve">
     <value>Framework UI</value>
@@ -4112,7 +4112,7 @@
     <value>La pagina C# — Generale configura spazio virtuale, separatori di riga, barre di scorrimento e zoom; glifi visivi di a capo automatico, tipi di linea di struttura del blocco, spaziatura minima tra righe e interruttori del margine di selezione non sono offerti dall'editor modificabile.</value>
   </data>
   <data name="Recreated_0740" xml:space="preserve">
-    <value>REPL — C# Interactive</value>
+    <value>REPL — C# interattivo</value>
   </data>
   <data name="Recreated_0741" xml:space="preserve">
     <value>Applicazione</value>
@@ -4391,7 +4391,7 @@
     <value>Comprimi _nodi TreeView</value>
   </data>
   <data name="Recreated_0833" xml:space="preserve">
-    <value>_Assembly Explorer</value>
+    <value>_Esplora assembly</value>
   </data>
   <data name="Recreated_0834" xml:space="preserve">
     <value>_Opzioni…</value>
@@ -4430,7 +4430,7 @@
     <value>Ultima _versione</value>
   </data>
   <data name="Recreated_0846" xml:space="preserve">
-    <value>ASSEMBLY EXPLORER</value>
+    <value>ESPLORA ASSEMBLY</value>
   </data>
   <data name="Recreated_0847" xml:space="preserve">
     <value>OPZIONI</value>
@@ -4553,7 +4553,7 @@
     <value>IL con C#</value>
   </data>
   <data name="Recreated_0887" xml:space="preserve">
-    <value>_Visual Basic Interactive</value>
+    <value>_Visual Basic interattivo</value>
   </data>
   <data name="Recreated_0888" xml:space="preserve">
     <value>Converti NetModule in _assembly</value>
@@ -4595,7 +4595,7 @@
     <value>Barra di scorrimento orizzontale</value>
   </data>
   <data name="Recreated_0901" xml:space="preserve">
-    <value>Auto</value>
+    <value>Automatico</value>
   </data>
   <data name="Recreated_0902" xml:space="preserve">
     <value>Visibile</value>
@@ -4742,7 +4742,7 @@
     <value>Abilita server HTTP MCP integrato</value>
   </data>
   <data name="Recreated_0950" xml:space="preserve">
-    <value>Host</value>
+    <value>Host di rete</value>
   </data>
   <data name="Recreated_0951" xml:space="preserve">
     <value>Porta</value>
@@ -4898,7 +4898,7 @@
     <value>La visibilità delle barre di scorrimento orizzontale e verticale per il visualizzatore di testo in sola lettura è configurata nella pagina Visualizzatore testo — Avanzate.</value>
   </data>
   <data name="Recreated_1002" xml:space="preserve">
-    <value>REPL — Visual Basic Interactive</value>
+    <value>REPL — Visual Basic interattivo</value>
   </data>
   <data name="Recreated_1003" xml:space="preserve">
     <value>Opzioni per il REPL Visual Basic Interactive. Il selettore C# / VB nella barra degli strumenti del REPL cambia lingua.</value>
@@ -4914,70 +4914,70 @@
   </data>
 
 <data name="Recreated_1900">
-    <value>Edit _Method (VB)…</value>
+    <value>Modifica _metodo (VB)…</value>
   </data>
 <data name="Recreated_1901">
-    <value>Edit _Class (VB)…</value>
+    <value>Modifica _classe (VB)…</value>
   </data>
 <data name="Recreated_1902">
-    <value>Add Class _Members (VB)…</value>
+    <value>Aggiungi _membri classe (VB)…</value>
   </data>
 <data name="Recreated_1903">
-    <value>Add _Class (VB)…</value>
+    <value>Aggiungi _classe (VB)…</value>
   </data>
 <data name="Recreated_1904">
-    <value>Edit Assembly Attributes (VB)…</value>
+    <value>Modifica attributi assembly (VB)…</value>
   </data>
 <data name="Recreated_1905">
-    <value>Edit Method (VB)…</value>
+    <value>Modifica metodo (VB)…</value>
   </data>
 <data name="Recreated_1906">
-    <value>Edit Class (VB)…</value>
+    <value>Modifica classe (VB)…</value>
   </data>
 <data name="Recreated_1907">
-    <value>Add Class Members (VB)…</value>
+    <value>Aggiungi membri classe (VB)…</value>
   </data>
 <data name="Recreated_1908">
-    <value>Add Class (VB)…</value>
+    <value>Aggiungi classe (VB)…</value>
   </data>
 
 <data name="Recreated_1007">
-    <value>Hex Editor</value>
+    <value>Editor esadecimale</value>
   </data>
 <data name="Recreated_1008">
-    <value>User Interface</value>
+    <value>Interfaccia utente</value>
   </data>
 <data name="Recreated_1009">
-    <value>Hex Editor font</value>
+    <value>Carattere dell'editor esadecimale</value>
   </data>
 <data name="Recreated_1010">
-    <value>Font family list</value>
+    <value>Elenco delle famiglie di caratteri</value>
   </data>
 <data name="Recreated_1011">
-    <value>Font size</value>
+    <value>Dimensione del carattere</value>
   </data>
 <data name="Recreated_1012">
-    <value>UI font family list</value>
+    <value>Elenco delle famiglie di caratteri dell'interfaccia</value>
   </data>
 <data name="Recreated_1013">
-    <value>User interface font</value>
+    <value>Carattere dell'interfaccia utente</value>
   </data>
 <data name="Recreated_1014">
     <value>px</value>
   </data>
 <data name="Recreated_1015">
-    <value>Used by the Hex Editor and Debugger Memory hex views.</value>
+    <value>Utilizzato dalle visualizzazioni esadecimali dell'editor esadecimale e della memoria del debugger.</value>
   </data>
 <data name="Recreated_1016">
-    <value>Applied to the application chrome and dialogs.</value>
+    <value>Applicato all'interfaccia dell'applicazione e alle finestre di dialogo.</value>
   </data>
 <data name="Recreated_1017">
-    <value>Copy All Logs to Clipboard</value>
+    <value>Copia tutti i registri negli Appunti</value>
   </data>
 <data name="Recreated_1018">
-    <value>Copy every MCP host log line to the clipboard</value>
+    <value>Copia ogni riga di registro dell'host MCP negli appunti</value>
   </data>
 <data name="Recreated_1019">
-    <value>Zoom (%)</value>
+    <value>Ingrandimento (%)</value>
   </data>
 </root>

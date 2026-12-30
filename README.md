@@ -205,7 +205,7 @@ dnspy-cli search <assembly> <query> [--kind all|types|members|strings] [--case] 
 dnspy-cli analyze <assembly> <target> [--json]
 dnspy-cli export <assembly> -o <directory> [--lang csharp|vb] [--sdk-project] [--threads N] [--spaces N] [--no-resources]
 dnspy-cli tokens <assembly> [--type <Namespace.Type>]
-dnspy-cli mcp [--asm-path <dir>]
+dnspy-cli mcp [--quiet] [--preload <path>]... [--env NAME=VALUE]... [--profile <dir>] [assembly-or-directory ...]
 ```
 
 See `src/DnSpy.Cli/README.md` for target syntax, JSON schemas, exit codes, decompiler `--option`/legacy dnSpy.Console flags, `--spaces`, `--threads`, Visual Basic export and MCP details. `dnspy-cli mcp` starts an MCP server over stdio; the desktop app also hosts the streamable HTTP/SSE MCP server configured in Settings > Extensions > MCP.

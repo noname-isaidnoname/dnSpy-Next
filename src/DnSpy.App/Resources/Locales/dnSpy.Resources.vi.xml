@@ -124,7 +124,7 @@
     <value>_Latest Release</value>
   </data>
   <data name="About_LatestRelease" xml:space="preserve">
-    <value>_Latest Release</value>
+    <value>_Bản phát hành mới nhất</value>
   </data>
   <data name="About_Menu" xml:space="preserve">
     <value>_Về dnSpy</value>
@@ -136,19 +136,19 @@
     <value>Về dnSpy</value>
   </data>
   <data name="AllFiles" xml:space="preserve">
-    <value>All Files</value>
+    <value>Tất cả các tệp</value>
   </data>
   <data name="AssemblyExplorerCommand" xml:space="preserve">
-    <value>Assembly Ex_plorer</value>
+    <value>_Trình khám phá Assembly</value>
   </data>
   <data name="AssemblyExplorerKey" xml:space="preserve">
     <value>Ctrl+Alt+L</value>
   </data>
   <data name="AssemblyExplorerTitle" xml:space="preserve">
-    <value>Assembly Explorer</value>
+    <value>Trình khám phá Assembly</value>
   </data>
   <data name="BaseTypeFolder" xml:space="preserve">
-    <value>Base Type and Interfaces</value>
+    <value>Loại cơ sở và giao diện</value>
   </data>
   <data name="Button_Cancel" xml:space="preserve">
     <value>_Hủy</value>
@@ -184,13 +184,13 @@
     <value>Đóng nhóm Tab</value>
   </data>
   <data name="CopyCommand" xml:space="preserve">
-    <value>Cop_y</value>
+    <value>_Sao chép</value>
   </data>
   <data name="CopyKey" xml:space="preserve">
     <value>Ctrl + C</value>
   </data>
   <data name="CopyMDTokenCommand" xml:space="preserve">
-    <value>_Copy MD Token</value>
+    <value>_Sao chép mã thông báo MD</value>
   </data>
   <data name="CouldNotStartBrowser" xml:space="preserve">
     <value>Không thể mở trình duyệt</value>
@@ -208,7 +208,7 @@
     <value>Đang dịch ngược...</value>
   </data>
   <data name="DerivedTypes" xml:space="preserve">
-    <value>Derived Types</value>
+    <value>Các loại dẫn xuất</value>
   </data>
   <data name="DotNetExes" xml:space="preserve">
     <value>Các tệp tin thực thi .NET</value>
@@ -277,25 +277,25 @@
     <value>Ctrl+D</value>
   </data>
   <data name="GoToToken_CouldNotResolve" xml:space="preserve">
-    <value>Could not resolve member reference token: 0x{0:X8}</value>
+    <value>Không thể giải quyết mã thông báo tham chiếu thành viên: 0x{0:X8}</value>
   </data>
   <data name="GoToToken_InvalidToken" xml:space="preserve">
     <value>Metadata token sai: 0x{0:X8}</value>
   </data>
   <data name="GoToToken_Label" xml:space="preserve">
-    <value>_Metadata token</value>
+    <value>_Mã thông báo siêu dữ liệu</value>
   </data>
   <data name="GoToToken_Title" xml:space="preserve">
     <value>Đi đến MD Token</value>
   </data>
   <data name="HideAllToolWindowsCommand" xml:space="preserve">
-    <value>H_ide All Tabs</value>
+    <value>_Ẩn tất cả các tab</value>
   </data>
   <data name="HideToolWindowCommand" xml:space="preserve">
-    <value>_Hide</value>
+    <value>_Ẩn</value>
   </data>
   <data name="HighlightLine" xml:space="preserve">
-    <value>_Highlight Current Line</value>
+    <value>_Đánh dấu dòng hiện tại</value>
   </data>
   <data name="InvalidInputTextMessageBox" xml:space="preserve">
     <value>Văn bản không hợp lệ</value>
@@ -307,7 +307,7 @@
     <value>_Chỉnh sửa</value>
   </data>
   <data name="Menu_File" xml:space="preserve">
-    <value>_File</value>
+    <value>_Tệp</value>
   </data>
   <data name="Menu_Help" xml:space="preserve">
     <value>_Trợ giúp</value>
@@ -319,7 +319,7 @@
     <value>_Xem</value>
   </data>
   <data name="Menu_Windows" xml:space="preserve">
-    <value>_Window</value>
+    <value>_Cửa sổ</value>
   </data>
   <data name="MergeAllTabGroupsCommand" xml:space="preserve">
     <value>Hợp nhất tất cả các nhóm Tab</value>
@@ -349,40 +349,40 @@
     <value>Di chuyển nhóm Tab trước nhóm Tab trước</value>
   </data>
   <data name="MoveToNextTabGroupCommand" xml:space="preserve">
-    <value>Move to Ne_xt Tab Group</value>
+    <value>_Di chuyển đến nhóm tab tiếp theo</value>
   </data>
   <data name="MoveToolWindowCommand" xml:space="preserve">
     <value>_Di chuyển</value>
   </data>
   <data name="MoveToolWindowGroupCommand" xml:space="preserve">
-    <value>Move _Group</value>
+    <value>_Di chuyển nhóm</value>
   </data>
   <data name="MoveTopCommand" xml:space="preserve">
     <value>_Trên</value>
   </data>
   <data name="MoveToPreviousTabGroupCommand" xml:space="preserve">
-    <value>Move to P_revious Tab Group</value>
+    <value>_Di chuyển đến nhóm tab trước</value>
   </data>
   <data name="NavigateBackCommand" xml:space="preserve">
-    <value>Navigate Backward</value>
+    <value>Điều hướng lùi</value>
   </data>
   <data name="NavigateForwardCommand" xml:space="preserve">
-    <value>Navigate Forward</value>
+    <value>Điều hướng về phía trước</value>
   </data>
   <data name="NewDataIsNotAnImage" xml:space="preserve">
     <value>Dữ liệu mới không phải là hình ảnh.</value>
   </data>
   <data name="NewHorizontalTabGroupCommand" xml:space="preserve">
-    <value>New Hori_zontal Tab Group</value>
+    <value>_Nhóm tab ngang mới</value>
   </data>
   <data name="NewTabCommand" xml:space="preserve">
-    <value>New _Tab</value>
+    <value>_Tab mới</value>
   </data>
   <data name="NewVerticalTabGroupCommand" xml:space="preserve">
-    <value>New _Vertical Tab Group</value>
+    <value>_Nhóm tab dọc mới</value>
   </data>
   <data name="NewWindowCommand" xml:space="preserve">
-    <value>_New Window</value>
+    <value>_Cửa sổ mới</value>
   </data>
   <data name="OpenCommand" xml:space="preserve">
     <value>_Mở...</value>
@@ -397,7 +397,7 @@
     <value>Tạo bởi:</value>
   </data>
   <data name="OpenGAC_FileVersion_Label" xml:space="preserve">
-    <value>File Version:</value>
+    <value>Phiên bản tệp:</value>
   </data>
   <data name="OpenGAC_Name_Column" xml:space="preserve">
     <value>Tên</value>
@@ -412,7 +412,7 @@
     <value>_Hiển thị các bản sao</value>
   </data>
   <data name="OpenGAC_ShowFiles" xml:space="preserve">
-    <value>Showing {0:n0} of {1:n0} files</value>
+    <value>Đang hiển thị {0:n0} trong số {1:n0} tệp</value>
   </data>
   <data name="OpenGAC_Title" xml:space="preserve">
     <value>Mở từ GAC</value>
@@ -439,13 +439,13 @@
     <value>Ctrl+O</value>
   </data>
   <data name="OpenListCommand" xml:space="preserve">
-    <value>Open L_ist...</value>
+    <value>Mở _danh sách...</value>
   </data>
   <data name="OpenList_AskForName" xml:space="preserve">
     <value>_Tên</value>
   </data>
   <data name="OpenList_Files_Column" xml:space="preserve">
-    <value>Files</value>
+    <value>Tập tin</value>
   </data>
   <data name="OpenList_MissingName" xml:space="preserve">
     <value>Thiếu tên</value>
@@ -463,7 +463,7 @@
     <value>_Loại bỏ</value>
   </data>
   <data name="OpenList_SavedLists_CheckBox" xml:space="preserve">
-    <value>S_aved lists</value>
+    <value>_Danh sách đã lưu</value>
   </data>
   <data name="OpenList_Search_Label" xml:space="preserve">
     <value>_Tìm kiếm</value>
@@ -481,16 +481,16 @@
     <value>Bật tất cả các thông báo cảnh báo</value>
   </data>
   <data name="Options_Misc_UseMmapdIO" xml:space="preserve">
-    <value>Use memory mapped I/O</value>
+    <value>Sử dụng I/O được ánh xạ bộ nhớ</value>
   </data>
   <data name="ReferencesFolder" xml:space="preserve">
-    <value>References</value>
+    <value>Tài liệu tham khảo</value>
   </data>
   <data name="ReloadAsmsCommand" xml:space="preserve">
-    <value>_Reload All Assemblies</value>
+    <value>_Tải lại tất cả assembly</value>
   </data>
   <data name="ResourcesFolder" xml:space="preserve">
-    <value>Resources</value>
+    <value>Tài nguyên</value>
   </data>
   <data name="SaveKey" xml:space="preserve">
     <value>Ctrl+S</value>
@@ -502,25 +502,25 @@
     <value>_Search aborted, more than {0:n0} results found.</value>
   </data>
   <data name="SearchAssembliesCommand" xml:space="preserve">
-    <value>_Search Assemblies</value>
+    <value>_Tìm kiếm assembly</value>
   </data>
   <data name="SearchAssembliesToolBarToolTip" xml:space="preserve">
-    <value>Search Assemblies</value>
+    <value>Tìm kiếm assembly</value>
   </data>
   <data name="Searching" xml:space="preserve">
     <value>Đang tìm kiếm...</value>
   </data>
   <data name="SearchMsdnCommand" xml:space="preserve">
-    <value>Search _MSDN</value>
+    <value>_Tìm kiếm MSDN</value>
   </data>
   <data name="SearchWindow_Options" xml:space="preserve">
     <value>Tùy chọn</value>
   </data>
   <data name="SearchWindow_SearchFor" xml:space="preserve">
-    <value>Search For:</value>
+    <value>Tìm kiếm:</value>
   </data>
   <data name="ShowCodeCommand" xml:space="preserve">
-    <value>_Code</value>
+    <value>_Mã số</value>
   </data>
   <data name="ShowCodeKey" xml:space="preserve">
     <value>Ctrl+Alt+0</value>
@@ -532,13 +532,13 @@
     <value>Làm rõ cú pháp (Syntax Highlight)</value>
   </data>
   <data name="TabsDlg_Activate_Button" xml:space="preserve">
-    <value>_Activate</value>
+    <value>_Kích hoạt</value>
   </data>
   <data name="TabsDlg_CloseWindow_Button" xml:space="preserve">
-    <value>_Close Window</value>
+    <value>_Đóng cửa sổ</value>
   </data>
   <data name="TabsDlg_Module_Column" xml:space="preserve">
-    <value>Module</value>
+    <value>mô-đun</value>
   </data>
   <data name="TabsDlg_Name_Column" xml:space="preserve">
     <value>Tên</value>
@@ -547,28 +547,28 @@
     <value>Đường dẫn</value>
   </data>
   <data name="TabsDlg_Title" xml:space="preserve">
-    <value>Windows</value>
+    <value>Cửa sổ</value>
   </data>
   <data name="UnknownError" xml:space="preserve">
     <value>Đã xảy ra lỗi không xác định</value>
   </data>
   <data name="UseHorizontalTabGroupsCommand" xml:space="preserve">
-    <value>Use Horizontal Tab Groups</value>
+    <value>Sử dụng nhóm tab ngang</value>
   </data>
   <data name="UseVerticalTabGroupsCommand" xml:space="preserve">
-    <value>Use Vertical Tab Groups</value>
+    <value>Sử dụng nhóm tab dọc</value>
   </data>
   <data name="WindowsCommand" xml:space="preserve">
-    <value>_Windows...</value>
+    <value>_Cửa sổ...</value>
   </data>
   <data name="WordWrapHeader" xml:space="preserve">
-    <value>_Word Wrap</value>
+    <value>_Gói từ</value>
   </data>
   <data name="CloseTabButtonToolTip" xml:space="preserve">
     <value>Đóng</value>
   </data>
   <data name="DisplaySettings_DecompileType" xml:space="preserve">
-    <value>Decompile a member's enclosing class instead of the class member</value>
+    <value>Dịch ngược lớp kèm theo của thành viên thay vì thành viên lớp</value>
   </data>
   <data name="DisplaySettings_HighlightReferences" xml:space="preserve">
     <value>Đánh dấu các References</value>
@@ -577,55 +577,55 @@
     <value>Khôi phục các Tab khi khởi động</value>
   </data>
   <data name="DisplaySettings_ShowAssemblyPublicKeyToken" xml:space="preserve">
-    <value>Show assembly public key token</value>
+    <value>Hiển thị mã thông báo khóa công khai của assembly</value>
   </data>
   <data name="DisplaySettings_ShowAssemblyVersion" xml:space="preserve">
-    <value>Show assembly version</value>
+    <value>Hiển thị phiên bản assembly</value>
   </data>
   <data name="DisplaySettings_ShowLineNumbers" xml:space="preserve">
-    <value>Show line numbers</value>
+    <value>Hiển thị số dòng</value>
   </data>
   <data name="DisplaySettings_ShowTokens" xml:space="preserve">
-    <value>Show metadata tokens</value>
+    <value>Hiển thị mã thông báo siêu dữ liệu</value>
   </data>
   <data name="OptionsCommand" xml:space="preserve">
     <value>_Cài đặt...</value>
   </data>
   <data name="SearchWindow_AllAbove" xml:space="preserve">
-    <value>All of the Above</value>
+    <value>Tất cả những điều trên</value>
   </data>
   <data name="SearchWindow_AllAbove_Key" xml:space="preserve">
     <value>Ctrl+B</value>
   </data>
   <data name="SearchWindow_Assembly" xml:space="preserve">
-    <value>Assembly</value>
+    <value>Assembly .NET</value>
   </data>
   <data name="SearchWindow_AssemblyRef" xml:space="preserve">
     <value>AssemblyRef</value>
   </data>
   <data name="SearchWindow_CaseSensitiveSearch" xml:space="preserve">
-    <value>Case Sensitive Search</value>
+    <value>Tìm kiếm phân biệt chữ hoa chữ thường</value>
   </data>
   <data name="SearchWindow_Class" xml:space="preserve">
     <value>Lớp</value>
   </data>
   <data name="SearchWindow_DecompileResources" xml:space="preserve">
-    <value>Decompile Resources (eg. XAML)</value>
+    <value>Dịch ngược tài nguyên (ví dụ: XAML)</value>
   </data>
   <data name="SearchWindow_Delegate" xml:space="preserve">
     <value>Ủy quyền</value>
   </data>
   <data name="SearchWindow_Enum" xml:space="preserve">
-    <value>Enum</value>
+    <value>Kiểu liệt kê</value>
   </data>
   <data name="SearchWindow_Event" xml:space="preserve">
-    <value>Event</value>
+    <value>Sự kiện</value>
   </data>
   <data name="SearchWindow_Event_Key" xml:space="preserve">
     <value>Ctrl+E</value>
   </data>
   <data name="SearchWindow_Field" xml:space="preserve">
-    <value>Field</value>
+    <value>Trường</value>
   </data>
   <data name="SearchWindow_Field_Key" xml:space="preserve">
     <value>Ctrl+F</value>
@@ -637,13 +637,13 @@
     <value>Giao diện</value>
   </data>
   <data name="SearchWindow_Literal" xml:space="preserve">
-    <value>Number/String</value>
+    <value>Số/Chuỗi</value>
   </data>
   <data name="SearchWindow_Literal_Key" xml:space="preserve">
     <value>Ctrl+L</value>
   </data>
   <data name="SearchWindow_Local" xml:space="preserve">
-    <value>Local</value>
+    <value>Cục bộ</value>
   </data>
   <data name="SearchWindow_Local_Key" xml:space="preserve">
     <value>Ctrl+I</value>
@@ -655,34 +655,34 @@
     <value>Khớp toàn bộ các từ</value>
   </data>
   <data name="SearchWindow_Member" xml:space="preserve">
-    <value>Member</value>
+    <value>Thành viên</value>
   </data>
   <data name="SearchWindow_Member_Key" xml:space="preserve">
     <value>Ctrl+U</value>
   </data>
   <data name="SearchWindow_Method" xml:space="preserve">
-    <value>Method</value>
+    <value>Phương thức</value>
   </data>
   <data name="SearchWindow_Method_Key" xml:space="preserve">
     <value>Ctrl+M</value>
   </data>
   <data name="SearchWindow_Module" xml:space="preserve">
-    <value>Module</value>
+    <value>Mô-đun</value>
   </data>
   <data name="SearchWindow_ModuleRef" xml:space="preserve">
     <value>ModuleRef</value>
   </data>
   <data name="SearchWindow_Namespace" xml:space="preserve">
-    <value>Namespace</value>
+    <value>Không gian tên</value>
   </data>
   <data name="SearchWindow_NonGeneric" xml:space="preserve">
-    <value>Non-Generic Type</value>
+    <value>Kiểu không generic</value>
   </data>
   <data name="SearchWindow_Parameter" xml:space="preserve">
-    <value>Parameter</value>
+    <value>tham số</value>
   </data>
   <data name="SearchWindow_ParameterLocal" xml:space="preserve">
-    <value>Parameter/Local</value>
+    <value>Tham số/Cục bộ</value>
   </data>
   <data name="SearchWindow_ParameterLocal_Key" xml:space="preserve">
     <value>Ctrl+N</value>
@@ -691,31 +691,31 @@
     <value>Ctrl+J</value>
   </data>
   <data name="SearchWindow_Property" xml:space="preserve">
-    <value>Property</value>
+    <value>Thuộc tính</value>
   </data>
   <data name="SearchWindow_Property_Key" xml:space="preserve">
     <value>Ctrl+P</value>
   </data>
   <data name="SearchWindow_Resource" xml:space="preserve">
-    <value>Resource</value>
+    <value>Tài nguyên</value>
   </data>
   <data name="SearchWindow_Resource_Key" xml:space="preserve">
     <value>Ctrl + R</value>
   </data>
   <data name="SearchWindow_Struct" xml:space="preserve">
-    <value>Struct</value>
+    <value>Cấu trúc</value>
   </data>
   <data name="SearchWindow_Title" xml:space="preserve">
     <value>Tìm kiếm</value>
   </data>
   <data name="SearchWindow_Type" xml:space="preserve">
-    <value>Type</value>
+    <value>Kiểu</value>
   </data>
   <data name="SearchWindow_Type_Key" xml:space="preserve">
     <value>Ctrl+Del</value>
   </data>
   <data name="ToolWindowWinPosButtonToolTip" xml:space="preserve">
-    <value>Window Position</value>
+    <value>Vị trí cửa sổ</value>
   </data>
   <data name="Theme_Blue" xml:space="preserve">
     <value>_Xanh biển</value>
@@ -736,7 +736,7 @@
     <value>Ngôn ngữ</value>
   </data>
   <data name="Language_OperatingSystemLanguage" xml:space="preserve">
-    <value>System</value>
+    <value>Hệ thống</value>
   </data>
   <data name="LanguageSwitchMessage" xml:space="preserve">
     <value>Bạn phải khởi động lại dnSpy để thay đổi Ngôn ngữ có hiệu lực.</value>
@@ -745,7 +745,7 @@
     <value>Ctrl+Shift+O</value>
   </data>
   <data name="SortAsmsCommand" xml:space="preserve">
-    <value>Sor_t Assemblies</value>
+    <value>_Sắp xếp assembly</value>
   </data>
   <data name="AskReadSettings" xml:space="preserve">
     <value>Bạn có muốn tải các cài đặt đã lưu không?</value>
@@ -790,10 +790,10 @@
     <value>_Phiên bản</value>
   </data>
   <data name="ExportToProject_SolutionFilename" xml:space="preserve">
-    <value>_Solution</value>
+    <value>_Giải pháp</value>
   </data>
   <data name="ExportToProject_UnpackResources" xml:space="preserve">
-    <value>_Unpack resources</value>
+    <value>_Giải nén tài nguyên</value>
   </data>
   <data name="Error_MissingFilename" xml:space="preserve">
     <value>Thiếu tên tệp</value>
@@ -802,42 +802,42 @@
     <value>_Đóng</value>
   </data>
   <data name="ErrorExceptionOccurred" xml:space="preserve">
-    <value>An exception occurred
+    <value>Đã xảy ra ngoại lệ
 
 {0}</value>
   </data>
   <data name="ExportToProject_ErrorLogMsg" xml:space="preserve">
-    <value>Error log</value>
+    <value>Nhật ký lỗi</value>
   </data>
   <data name="DecompilerDlgTabTitle" xml:space="preserve">
-    <value>Decompiler</value>
+    <value>Trình dịch ngược</value>
   </data>
   <data name="MemberKind_Events" xml:space="preserve">
-    <value>Events</value>
+    <value>Sự kiện</value>
   </data>
   <data name="MemberKind_Fields" xml:space="preserve">
-    <value>Fields</value>
+    <value>Trường</value>
   </data>
   <data name="MemberKind_Methods" xml:space="preserve">
     <value>Các Methods</value>
   </data>
   <data name="MemberKind_NestedTypes" xml:space="preserve">
-    <value>Nested Types</value>
+    <value>Các kiểu lồng nhau</value>
   </data>
   <data name="MemberKind_Properties" xml:space="preserve">
-    <value>Properties</value>
+    <value>Của cải</value>
   </data>
   <data name="AboutScreen_LicenseInfo" xml:space="preserve">
-    <value>dnSpy is licensed under GPLv3.</value>
+    <value>dnSpy được cấp phép theo GPLv3.</value>
   </data>
   <data name="AboutScreen_LoadedFiles" xml:space="preserve">
     <value>Loaded Files:</value>
   </data>
   <data name="SearchWindow_SearchFrameworkAssemblies" xml:space="preserve">
-    <value>Search in framework assemblies</value>
+    <value>Tìm kiếm trong assembly khung</value>
   </data>
   <data name="SearchWindow_Where_AllFiles" xml:space="preserve">
-    <value>All Files</value>
+    <value>Tất cả các tệp</value>
   </data>
   <data name="SearchWindow_Where_FilesInSameFolder" xml:space="preserve">
     <value>Các tệp trong cùng một thư mục</value>
@@ -852,7 +852,7 @@
     <value>Đi đến Re_source</value>
   </data>
   <data name="CollapseTreeViewNodesCommand" xml:space="preserve">
-    <value>Collapse Tree_View Nodes</value>
+    <value>_Thu gọn các nút TreeView</value>
   </data>
   <data name="CloseAllCommand" xml:space="preserve">
     <value>Đóng tất cả</value>
@@ -861,7 +861,7 @@
     <value>_Mới</value>
   </data>
   <data name="ExportToProject_ProjectGuid" xml:space="preserve">
-    <value>_Project GUID</value>
+    <value>_GUID dự án</value>
   </data>
   <data name="ShortCutKeyCtrlShiftP" xml:space="preserve">
     <value>Ctrl+Shift+P</value>
@@ -870,43 +870,43 @@
     <value>_Wiki</value>
   </data>
   <data name="Window_Output" xml:space="preserve">
-    <value>Output</value>
+    <value>đầu ra</value>
   </data>
   <data name="Output_ClearAll_ToolTip" xml:space="preserve">
     <value>Xóa tất cả</value>
   </data>
   <data name="Output_ShowOutputFrom" xml:space="preserve">
-    <value>_Show output from:</value>
+    <value>_Hiển thị đầu ra từ:</value>
   </data>
   <data name="Output_WordWrap_ToolTip" xml:space="preserve">
-    <value>Toggle Word Wrap</value>
+    <value>Chuyển đổi gói từ</value>
   </data>
   <data name="ShortCutKeyAlt2" xml:space="preserve">
     <value>Alt+2</value>
   </data>
   <data name="Window_Output2" xml:space="preserve">
-    <value>_Output</value>
+    <value>_đầu ra</value>
   </data>
   <data name="Output_Save_ToolTip" xml:space="preserve">
     <value>Lưu</value>
   </data>
   <data name="ClearAllCommand" xml:space="preserve">
-    <value>Clear Al_l</value>
+    <value>_Xóa tất cả</value>
   </data>
   <data name="ShortCutKeyCtrlL" xml:space="preserve">
     <value>Ctrl+L</value>
   </data>
   <data name="TextFiles" xml:space="preserve">
-    <value>Text Files</value>
+    <value>Tệp văn bản</value>
   </data>
   <data name="ShowLineNumbersCommand" xml:space="preserve">
-    <value>Show Line Numbers</value>
+    <value>Hiển thị số dòng</value>
   </data>
   <data name="ShortCutKeyCtrlDIGIT" xml:space="preserve">
     <value>Ctrl+{0}</value>
   </data>
   <data name="ShowTimestampsCommand" xml:space="preserve">
-    <value>Show Timestamps</value>
+    <value>Hiển thị dấu thời gian</value>
   </data>
   <data name="ShortCutKeyCtrlECtrlW" xml:space="preserve">
     <value>Ctrl+E, Ctrl+W</value>
@@ -921,37 +921,37 @@
     <value>Đóng</value>
   </data>
   <data name="Window_Maximize" xml:space="preserve">
-    <value>Maximize</value>
+    <value>Tối đa hóa</value>
   </data>
   <data name="Window_Minimize" xml:space="preserve">
-    <value>Minimize</value>
+    <value>Giảm thiểu</value>
   </data>
   <data name="Window_Restore" xml:space="preserve">
-    <value>Restore Down</value>
+    <value>Khôi phục cửa sổ</value>
   </data>
   <data name="BackgroundImageOptDlgTab" xml:space="preserve">
-    <value>Background Image</value>
+    <value>Hình nền</value>
   </data>
   <data name="BgImgDisplayName_CodeEditor" xml:space="preserve">
-    <value>Code editor</value>
+    <value>Trình chỉnh sửa mã</value>
   </data>
   <data name="BgImgDisplayName_Default" xml:space="preserve">
-    <value>Other text windows</value>
+    <value>Cửa sổ văn bản khác</value>
   </data>
   <data name="BgImgDisplayName_DocumentViewer" xml:space="preserve">
-    <value>Main text viewer</value>
+    <value>Trình xem văn bản chính</value>
   </data>
   <data name="BgImgDisplayName_Logger" xml:space="preserve">
-    <value>Log window</value>
+    <value>Cửa sổ nhật ký</value>
   </data>
   <data name="BgImgDisplayName_REPL" xml:space="preserve">
-    <value>REPL window</value>
+    <value>Cửa sổ REPL</value>
   </data>
   <data name="BgImgSettings_Direction" xml:space="preserve">
-    <value>Direction</value>
+    <value>Phương hướng</value>
   </data>
   <data name="BgImgSettings_HorizontalOffset" xml:space="preserve">
-    <value>Horizontal Offset</value>
+    <value>Bù ngang</value>
   </data>
   <data name="BgImgSettings_Images" xml:space="preserve">
     <value>Thêm đường dẫn vào hình ảnh và thư mục hình ảnh, mỗi đường dẫn một dòng:</value>
@@ -960,34 +960,34 @@
     <value>Khoảng thời gian</value>
   </data>
   <data name="BgImgSettings_MaxHeight" xml:space="preserve">
-    <value>Max Height</value>
+    <value>Chiều cao tối đa</value>
   </data>
   <data name="BgImgSettings_MaxWidth" xml:space="preserve">
-    <value>Max Width</value>
+    <value>Chiều rộng tối đa</value>
   </data>
   <data name="BgImgSettings_Opacity" xml:space="preserve">
-    <value>Opacity</value>
+    <value>Độ mờ</value>
   </data>
   <data name="BgImgSettings_Placement" xml:space="preserve">
-    <value>Placement</value>
+    <value>Vị trí</value>
   </data>
   <data name="BgImgSettings_RandomImage" xml:space="preserve">
-    <value>Random Image</value>
+    <value>Hình ảnh ngẫu nhiên</value>
   </data>
   <data name="BgImgSettings_Reset" xml:space="preserve">
-    <value>Reset</value>
+    <value>Đặt lại</value>
   </data>
   <data name="BgImgSettings_Zoom" xml:space="preserve">
-    <value>Zoom %</value>
+    <value>Thu phóng %</value>
   </data>
   <data name="BgImgSettings_ShowImages" xml:space="preserve">
-    <value>Show Images</value>
+    <value>Hiển thị hình ảnh</value>
   </data>
   <data name="BgImgSettings_Stretch" xml:space="preserve">
-    <value>Stretch</value>
+    <value>Kéo dài</value>
   </data>
   <data name="BgImgSettings_VerticalOffset" xml:space="preserve">
-    <value>Vertical Offset</value>
+    <value>Bù theo chiều dọc</value>
   </data>
   <data name="ImagePlacement_Bottom" xml:space="preserve">
     <value>Dưới</value>
@@ -1020,37 +1020,37 @@
     <value>Cả hai</value>
   </data>
   <data name="StretchDirection_DownOnly" xml:space="preserve">
-    <value>Down Only</value>
+    <value>Chỉ xuống</value>
   </data>
   <data name="StretchDirection_UpOnly" xml:space="preserve">
-    <value>Up Only</value>
+    <value>Chỉ lên</value>
   </data>
   <data name="Files_Images" xml:space="preserve">
-    <value>Images</value>
+    <value>Hình ảnh</value>
   </data>
   <data name="BgImgSettings_BottomMarginPercent" xml:space="preserve">
-    <value>Bottom Margin %</value>
+    <value>Lề dưới %</value>
   </data>
   <data name="BgImgSettings_LeftMarginPercent" xml:space="preserve">
-    <value>Left Margin %</value>
+    <value>Lề trái %</value>
   </data>
   <data name="BgImgSettings_RightMarginPercent" xml:space="preserve">
-    <value>Right Margin %</value>
+    <value>Lề phải %</value>
   </data>
   <data name="BgImgSettings_TopMarginPercent" xml:space="preserve">
-    <value>Top Margin %</value>
+    <value>Lề trên %</value>
   </data>
   <data name="Search_FindNextToolTip" xml:space="preserve">
-    <value>Find next</value>
+    <value>Tìm tiếp theo</value>
   </data>
   <data name="Search_FindPreviousToolTip" xml:space="preserve">
-    <value>Find previous</value>
+    <value>Tìm trước đó</value>
   </data>
   <data name="Search_MatchCaseToolTip" xml:space="preserve">
-    <value>Match case</value>
+    <value>Phân biệt chữ hoa chữ thường</value>
   </data>
   <data name="Search_MatchWholeWordToolTip" xml:space="preserve">
-    <value>Match whole word</value>
+    <value>Ghép toàn bộ từ</value>
   </data>
   <data name="Search_ReplaceAllToolTip" xml:space="preserve">
     <value>Thay thế tất cả</value>
@@ -1059,7 +1059,7 @@
     <value>Thay thế tiếp theo</value>
   </data>
   <data name="Search_UseRegularExpressionsToolTip" xml:space="preserve">
-    <value>Use Regular Expressions</value>
+    <value>Sử dụng biểu thức chính quy</value>
   </data>
   <data name="Search_ToggleReplaceModeToolTip" xml:space="preserve">
     <value>Chuyển đổi để chuyển đổi giữa các chế độ tìm và thay thế</value>
@@ -1068,7 +1068,7 @@
     <value>Đóng</value>
   </data>
   <data name="IncrementalSearchCommand" xml:space="preserve">
-    <value>Incremental Search</value>
+    <value>Tìm kiếm gia tăng</value>
   </data>
   <data name="ShortCutKeyCtrlI" xml:space="preserve">
     <value>Ctrl+I</value>
@@ -1077,13 +1077,13 @@
     <value>Alt+{0}</value>
   </data>
   <data name="SignatureHelp_Signature_N_of_TotalCount" xml:space="preserve">
-    <value>{0} of {1}</value>
+    <value>{0} của {1}</value>
   </data>
   <data name="UriFollowLinkMessage" xml:space="preserve">
     <value>CTRL + Click để đến liên kết</value>
   </data>
   <data name="EnvironmentSettings" xml:space="preserve">
-    <value>Environment</value>
+    <value>Môi trường</value>
   </data>
   <data name="GeneralSettings" xml:space="preserve">
     <value>Chung</value>
@@ -1098,7 +1098,7 @@
     <value>Order (Restart needed)</value>
   </data>
   <data name="AssemblyExplorerSettings_SingleClickExpandNodes" xml:space="preserve">
-    <value>Single-click expands nodes</value>
+    <value>Một cú nhấp chuột sẽ mở rộng các nút</value>
   </data>
   <data name="AssemblyExplorerSettings_SyntaxHighlight" xml:space="preserve">
     <value>Đánh dấu cú pháp</value>
@@ -1107,37 +1107,37 @@
     <value>Phông chữ</value>
   </data>
   <data name="CodeEditorSettings" xml:space="preserve">
-    <value>Code Editor</value>
+    <value>Trình chỉnh sửa mã</value>
   </data>
   <data name="TabsSettings" xml:space="preserve">
-    <value>Tabs</value>
+    <value>Tab</value>
   </data>
   <data name="TextEditorConvertTabsToSpaces" xml:space="preserve">
-    <value>Convert tabs to s_paces</value>
+    <value>_Chuyển đổi tab thành dấu cách</value>
   </data>
   <data name="TextEditorLineNumbers" xml:space="preserve">
-    <value>_Line numbers</value>
+    <value>_Số dòng</value>
   </data>
   <data name="TextEditorVirtualSpace" xml:space="preserve">
-    <value>_Virtual space</value>
+    <value>_Không gian ảo</value>
   </data>
   <data name="TextEditorWordWrap" xml:space="preserve">
-    <value>_Word wrap</value>
+    <value>_gói từ</value>
   </data>
   <data name="TextEditorIndentSize" xml:space="preserve">
-    <value>_Indent size</value>
+    <value>_Kích thước thụt lề</value>
   </data>
   <data name="TextEditorTabSize" xml:space="preserve">
-    <value>_Tab size</value>
+    <value>_Kích thước tab</value>
   </data>
   <data name="TextViewerSettings" xml:space="preserve">
-    <value>Text Viewer</value>
+    <value>Trình xem văn bản</value>
   </data>
   <data name="AdvancedSettings" xml:space="preserve">
     <value>Nâng cao</value>
   </data>
   <data name="ScrollBarsSettings" xml:space="preserve">
-    <value>Scroll Bars</value>
+    <value>Thanh cuộn</value>
   </data>
   <data name="TextEditorCompressEmptyOrWhitespaceLines" xml:space="preserve">
     <value>Nén các dòng trống</value>
@@ -1146,7 +1146,7 @@
     <value>Nén các dòng không có bất kỳ ký tự chữ và số nào</value>
   </data>
   <data name="TextEditorGlyphMargin" xml:space="preserve">
-    <value>Indicator margin</value>
+    <value>Lề chỉ báo</value>
   </data>
   <data name="TextEditorHighlightCurrentLine" xml:space="preserve">
     <value>Đánh dấu dòng hiện tại</value>
@@ -1158,52 +1158,52 @@
     <value>Đánh dấu các từ khóa có liên quan</value>
   </data>
   <data name="TextEditorHorizontalScrollBar" xml:space="preserve">
-    <value>Show _horizontal scroll bar</value>
+    <value>_Hiển thị thanh cuộn ngang</value>
   </data>
   <data name="TextEditorLineHeight" xml:space="preserve">
-    <value>Line height</value>
+    <value>Chiều cao dòng</value>
   </data>
   <data name="TextEditorLineSeparators" xml:space="preserve">
     <value>Hiển thị dấu phân cách dòng</value>
   </data>
   <data name="TextEditorMargins" xml:space="preserve">
-    <value>Margins</value>
+    <value>Lề</value>
   </data>
   <data name="TextEditorMinimumLineSpacing" xml:space="preserve">
     <value>Không thêm khoảng cách dòng thừa</value>
   </data>
   <data name="TextEditorMouseWheelZoom" xml:space="preserve">
-    <value>Mouse wheel zoom</value>
+    <value>Thu phóng bằng con lăn chuột</value>
   </data>
   <data name="TextEditorReferenceHighlighting" xml:space="preserve">
     <value>Đánh dấu các References</value>
   </data>
   <data name="TextEditorSelectionMargin" xml:space="preserve">
-    <value>Selection margin</value>
+    <value>Lề lựa chọn</value>
   </data>
   <data name="TextEditorShowStructureLines" xml:space="preserve">
-    <value>Show indent guides</value>
+    <value>Hiển thị hướng dẫn thụt lề</value>
   </data>
   <data name="TextEditorVerticalScrollBar" xml:space="preserve">
-    <value>Show _vertical scroll bar</value>
+    <value>_Hiển thị thanh cuộn dọc</value>
   </data>
   <data name="TextEditorZoom" xml:space="preserve">
-    <value>Zoom</value>
+    <value>Thu phóng</value>
   </data>
   <data name="TextEditorZoomControl" xml:space="preserve">
-    <value>Zoom control</value>
+    <value>Điều khiển thu phóng</value>
   </data>
   <data name="OutputWindowSettings" xml:space="preserve">
-    <value>Output Window</value>
+    <value>Cửa sổ đầu ra</value>
   </data>
   <data name="TextEditorShowTimestamps" xml:space="preserve">
-    <value>Show timestamps</value>
+    <value>Hiển thị dấu thời gian</value>
   </data>
   <data name="ReplSettings" xml:space="preserve">
     <value>REPL</value>
   </data>
   <data name="AssemblyExplorerSettings_Filter" xml:space="preserve">
-    <value>Dragged items filter</value>
+    <value>Bộ lọc các mục đã kéo</value>
   </data>
   <data name="DocumentFilterType_All" xml:space="preserve">
     <value>Tất cả</value>
@@ -1228,40 +1228,40 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Ctrl+Shift+K</value>
   </data>
   <data name="BgImgDisplayName_HexEditor" xml:space="preserve">
-    <value>Hex Editor</value>
+    <value>Trình soạn thảo hex</value>
   </data>
   <data name="HexEditorGroup_Default" xml:space="preserve">
     <value>Mặc định</value>
   </data>
   <data name="HexEditorSettings" xml:space="preserve">
-    <value>Hex Editor</value>
+    <value>Trình soạn thảo hex</value>
   </data>
   <data name="HexEditorEncoding" xml:space="preserve">
     <value>Mã hóa</value>
   </data>
   <data name="HexEditorGroupSizeInBytes" xml:space="preserve">
-    <value>Group size</value>
+    <value>Kích thước nhóm</value>
   </data>
   <data name="HexEditorHighlightCurrentValue" xml:space="preserve">
     <value>Đánh dấu giá trị hiện tại</value>
   </data>
   <data name="HexEditorOffsetFormat" xml:space="preserve">
-    <value>Offset</value>
+    <value>Độ lệch</value>
   </data>
   <data name="HexEditorOffsetLowerCaseHex" xml:space="preserve">
-    <value>Lower case hex (offset)</value>
+    <value>Chữ thường hex (độ lệch)</value>
   </data>
   <data name="HexEditorValuesLowerCaseHex" xml:space="preserve">
-    <value>Lower case hex (values)</value>
+    <value>Chữ thường hex (giá trị)</value>
   </data>
   <data name="BlockStructureLineKind_None" xml:space="preserve">
-    <value>None</value>
+    <value>Không có</value>
   </data>
   <data name="HexEditorShowColumnLineSeparators" xml:space="preserve">
     <value>Hiển thị dấu phân tách dòng cột</value>
   </data>
   <data name="GoToOffset_Offset_Label" xml:space="preserve">
-    <value>O_ffset</value>
+    <value>_Độ lệch</value>
   </data>
   <data name="GoToOffset_Title" xml:space="preserve">
     <value>Đi đến Offset</value>
@@ -1279,7 +1279,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Giá trị không hợp lệ</value>
   </data>
   <data name="ValueMustBeWithinRange" xml:space="preserve">
-    <value>Value must be between {0} and {1}</value>
+    <value>Giá trị phải nằm trong khoảng {0} và {1}</value>
   </data>
   <data name="AnErrorOccurred" xml:space="preserve">
     <value>Đã xảy ra lỗi:
@@ -1287,58 +1287,58 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
 {0}</value>
   </data>
   <data name="HexEditorSaveSelection_Title" xml:space="preserve">
-    <value>Save Selection 0x{0:X}-0x{1:X}</value>
+    <value>Lưu lựa chọn 0x{0:X}-0x{1:X}</value>
   </data>
   <data name="Button_DefaultSettings" xml:space="preserve">
     <value>_Cài đặt mặc định</value>
   </data>
   <data name="Button_RestoreSettings" xml:space="preserve">
-    <value>Reset</value>
+    <value>Đặt lại</value>
   </data>
   <data name="BytesPerLineCommand" xml:space="preserve">
-    <value>Bytes per Line</value>
+    <value>Byte trên mỗi dòng</value>
   </data>
   <data name="ClearByteCommand" xml:space="preserve">
-    <value>Clear Byte</value>
+    <value>Xóa byte</value>
   </data>
   <data name="ClearSelectedBytesCommand" xml:space="preserve">
-    <value>Clear Selected Bytes</value>
+    <value>Xóa byte đã chọn</value>
   </data>
   <data name="CopyCSharpArrayCommand" xml:space="preserve">
-    <value>Copy C# Array</value>
+    <value>Sao chép mảng C#</value>
   </data>
   <data name="CopyOffsetCommand" xml:space="preserve">
-    <value>Copy Offset</value>
+    <value>Sao chép độ lệch</value>
   </data>
   <data name="CopySpecialCommand" xml:space="preserve">
-    <value>Copy Special</value>
+    <value>Sao chép đặc biệt</value>
   </data>
   <data name="CopyTextCommand" xml:space="preserve">
-    <value>Copy Text</value>
+    <value>Sao chép văn bản</value>
   </data>
   <data name="CopyUnicodeStringCommand" xml:space="preserve">
-    <value>Copy Unicode String</value>
+    <value>Sao chép chuỗi Unicode</value>
   </data>
   <data name="CopyUTF8StringCommand" xml:space="preserve">
-    <value>Copy UTF-8 String</value>
+    <value>Sao chép chuỗi UTF-8</value>
   </data>
   <data name="CopyVisualBasicArrayCommand" xml:space="preserve">
-    <value>Copy Visual Basic Array</value>
+    <value>Sao chép mảng Visual Basic</value>
   </data>
   <data name="FillSelectionCommand" xml:space="preserve">
-    <value>Fill Selection with Byte...</value>
+    <value>Điền vào vùng chọn bằng Byte...</value>
   </data>
   <data name="FillSelection_Label" xml:space="preserve">
-    <value>_Byte</value>
+    <value>_Giá trị byte</value>
   </data>
   <data name="FillSelection_Title" xml:space="preserve">
-    <value>Enter Value</value>
+    <value>Nhập giá trị</value>
   </data>
   <data name="GoToOffsetCommand" xml:space="preserve">
     <value>Đi đến Offset...</value>
   </data>
   <data name="HexEditorSaveSelectionCommand" xml:space="preserve">
-    <value>Save Se_lection...</value>
+    <value>_Lưu lựa chọn...</value>
   </data>
   <data name="HexEditorSelectCommand" xml:space="preserve">
     <value>Chọn...</value>
@@ -1347,61 +1347,61 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Cài đặt...</value>
   </data>
   <data name="HexEditor_BytesPerLine_16" xml:space="preserve">
-    <value>_16 Bytes</value>
+    <value>_16 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_32" xml:space="preserve">
-    <value>_32 Bytes</value>
+    <value>_32 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_48" xml:space="preserve">
-    <value>_48 Bytes</value>
+    <value>_48 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_64" xml:space="preserve">
-    <value>_64 Bytes</value>
+    <value>_64 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_8" xml:space="preserve">
-    <value>_8 Bytes</value>
+    <value>_8 byte</value>
   </data>
   <data name="HexEditor_BytesPerLine_FitToWidth" xml:space="preserve">
-    <value>_Fit to Width</value>
+    <value>_Vừa với chiều rộng</value>
   </data>
   <data name="LocalHexSettings_BaseOffset" xml:space="preserve">
-    <value>_Base Offset</value>
+    <value>_Độ lệch cơ sở</value>
   </data>
   <data name="LocalHexSettings_BaseOffset_ToolTip" xml:space="preserve">
-    <value>This value is added to start offset before it's shown on the screen</value>
+    <value>Giá trị này được thêm vào để bắt đầu bù trừ trước khi nó hiển thị trên màn hình</value>
   </data>
   <data name="LocalHexSettings_BytesPerLine" xml:space="preserve">
-    <value>B_ytes per Line</value>
+    <value>_Byte trên mỗi dòng</value>
   </data>
   <data name="LocalHexSettings_EndOffset" xml:space="preserve">
-    <value>_End Offset</value>
+    <value>_Độ lệch cuối</value>
   </data>
   <data name="LocalHexSettings_OffsetBitSize" xml:space="preserve">
-    <value>Offset Bi_t Size</value>
+    <value>_Kích thước bit độ lệch</value>
   </data>
   <data name="LocalHexSettings_ShowASCII" xml:space="preserve">
-    <value>Sho_w ASCII</value>
+    <value>_Hiển thị ASCII</value>
   </data>
   <data name="LocalHexSettings_ShowOffset" xml:space="preserve">
-    <value>S_how Offset</value>
+    <value>_Hiển thị độ lệch</value>
   </data>
   <data name="LocalHexSettings_ShowValues" xml:space="preserve">
-    <value>Show _Values</value>
+    <value>_Hiển thị giá trị</value>
   </data>
   <data name="LocalHexSettings_StartOffset" xml:space="preserve">
-    <value>_Start Offset</value>
+    <value>_Độ lệch bắt đầu</value>
   </data>
   <data name="LocalHexSettings_Title" xml:space="preserve">
-    <value>Local Hex Editor Settings</value>
+    <value>Cài đặt trình soạn thảo Hex cục bộ</value>
   </data>
   <data name="LocalHexSettings_UseRelOffsets" xml:space="preserve">
-    <value>Use _Relative Offsets</value>
+    <value>_Dùng độ lệch tương đối</value>
   </data>
   <data name="LocalHexSettings_UseRelOffsets_ToolTip" xml:space="preserve">
-    <value>All offsets are relative to the start offset</value>
+    <value>Tất cả độ lệch đều tương đối so với độ lệch bắt đầu</value>
   </data>
   <data name="LocalHexSettings_ValueFormat" xml:space="preserve">
-    <value>Value _Format</value>
+    <value>_Định dạng giá trị</value>
   </data>
   <data name="PasteCommand" xml:space="preserve">
     <value>_Dán</value>
@@ -1465,13 +1465,13 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <comment>the delete key</comment>
   </data>
   <data name="ShowAllBytesCommand" xml:space="preserve">
-    <value>Show All Bytes</value>
+    <value>Hiển thị tất cả byte</value>
   </data>
   <data name="ShowOnlySelectedBytesCommand" xml:space="preserve">
-    <value>Show Only Selected Bytes</value>
+    <value>Chỉ hiển thị các byte đã chọn</value>
   </data>
   <data name="ValueFormatCommand" xml:space="preserve">
-    <value>Value Format</value>
+    <value>Định dạng giá trị</value>
   </data>
   <data name="ShortCutKeyF5" xml:space="preserve">
     <value>F5</value>
@@ -1480,10 +1480,10 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Làm mới</value>
   </data>
   <data name="TextEditor" xml:space="preserve">
-    <value>Text Editor</value>
+    <value>Trình soạn thảo văn bản</value>
   </data>
   <data name="Search_BigEndianToolTip" xml:space="preserve">
-    <value>Big endian</value>
+    <value>Big-endian</value>
   </data>
   <data name="ShortCutKeyAlt8" xml:space="preserve">
     <value>Alt+8</value>
@@ -1510,7 +1510,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Ctrl+K, Ctrl+U</value>
   </data>
   <data name="HexGoToCodeOrStructure" xml:space="preserve">
-    <value>Go to Code or Structure</value>
+    <value>Đi tới Mã hoặc Cấu trúc</value>
   </data>
   <data name="ShortCutKeyF12" xml:space="preserve">
     <value>F12</value>
@@ -1522,10 +1522,10 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>index</value>
   </data>
   <data name="HexToolTipOffset" xml:space="preserve">
-    <value>offset</value>
+    <value>độ lệch</value>
   </data>
   <data name="BigEndian" xml:space="preserve">
-    <value>Big Endian</value>
+    <value>Big-endian</value>
   </data>
   <data name="CopyDataCommand" xml:space="preserve">
     <value>Sao chép {0}</value>
@@ -1555,10 +1555,10 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Ctrl+Shift+V</value>
   </data>
   <data name="GoToAbsolutePosition" xml:space="preserve">
-    <value>Position</value>
+    <value>Vị trí</value>
   </data>
   <data name="GoToCurrentPosition" xml:space="preserve">
-    <value>Current Position</value>
+    <value>Vị trí hiện tại</value>
   </data>
   <data name="GoToFilePosition" xml:space="preserve">
     <value>Tập tin</value>
@@ -1576,13 +1576,13 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Ctrl+4</value>
   </data>
   <data name="SelectToNewPosition" xml:space="preserve">
-    <value>_Select to new position</value>
+    <value>_Chọn đến vị trí mới</value>
   </data>
   <data name="ShortCutKeyCtrlO" xml:space="preserve">
     <value>Ctrl+O</value>
   </data>
   <data name="SelectLength" xml:space="preserve">
-    <value>Length</value>
+    <value>Độ dài</value>
   </data>
   <data name="GoToMetadata_Title" xml:space="preserve">
     <value>Đi đến Metadata</value>
@@ -1603,19 +1603,19 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Ctrl+M</value>
   </data>
   <data name="GoToMetadataInvalidOffsetOrToken" xml:space="preserve">
-    <value>Invalid offset or metadata token</value>
+    <value>Mã thông báo siêu dữ liệu hoặc phần bù không hợp lệ</value>
   </data>
   <data name="GoToMetadataMethodBody" xml:space="preserve">
-    <value>Method Body</value>
+    <value>Nội dung phương thức</value>
   </data>
   <data name="GoToMetadataToken" xml:space="preserve">
-    <value>Metadata Token</value>
+    <value>Mã thông báo siêu dữ liệu</value>
   </data>
   <data name="GoToMetadata_Index_Label" xml:space="preserve">
     <value>_Index</value>
   </data>
   <data name="HexFollowFieldValueReference" xml:space="preserve">
-    <value>Follow Reference</value>
+    <value>Theo dõi tham khảo</value>
   </data>
   <data name="ShortCutKeyCtrlF12" xml:space="preserve">
     <value>Ctrl+F12</value>
@@ -1684,7 +1684,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Alt+R</value>
   </data>
   <data name="TimestampDateTimeFormat" xml:space="preserve">
-    <value>Timestamp format</value>
+    <value>Định dạng dấu thời gian</value>
   </data>
   <data name="Window_Bookmarks" xml:space="preserve">
     <value>Dấu trang</value>
@@ -1693,19 +1693,19 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Dấu trang</value>
   </data>
   <data name="BookmarksSettings_SyntaxHighlight" xml:space="preserve">
-    <value>Syntax highlight</value>
+    <value>Đánh dấu cú pháp</value>
   </data>
   <data name="SearchHelp_ToolTip" xml:space="preserve">
     <value>Trợ giúp</value>
   </data>
   <data name="Column_Labels" xml:space="preserve">
-    <value>Labels</value>
+    <value>Nhãn</value>
   </data>
   <data name="Column_Location" xml:space="preserve">
     <value>Vị trí</value>
   </data>
   <data name="Column_Module" xml:space="preserve">
-    <value>Module</value>
+    <value>mô-đun</value>
   </data>
   <data name="Column_Name" xml:space="preserve">
     <value>Tên</value>
@@ -1717,10 +1717,10 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Tìm kiếm</value>
   </data>
   <data name="BookmarksCommand" xml:space="preserve">
-    <value>Boo_kmarks</value>
+    <value>_Dấu trang</value>
   </data>
   <data name="BookmarksWindowCommand" xml:space="preserve">
-    <value>_Bookmark Window</value>
+    <value>_Cửa sổ đánh dấu</value>
   </data>
   <data name="Bookmarks_ExportMatchingBookmarks_ToolTip" xml:space="preserve">
     <value>Xuất tất cả các dấu trang phù hợp với cài đặt tìm kiếm hiện tại</value>
@@ -1789,7 +1789,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Bật dấu trang</value>
   </data>
   <data name="ExportSelectedCommand" xml:space="preserve">
-    <value>_Export Selected...</value>
+    <value>_Xuất đã chọn...</value>
   </data>
   <data name="RemoveAllBookmarksCommand" xml:space="preserve">
     <value>Xóa tất cả các dấu trang</value>
@@ -1819,7 +1819,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Hiển thị Intrinsic Type Keywords</value>
   </data>
   <data name="ShowModuleNamesCommand" xml:space="preserve">
-    <value>Show _Module Names</value>
+    <value>_Hiển thị tên mô-đun</value>
   </data>
   <data name="ShowNamespacesCommand" xml:space="preserve">
     <value>Hiển thị Namespace</value>
@@ -1843,31 +1843,31 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Xóa tất cả các dấu trang trong Document</value>
   </data>
   <data name="ClearBookmarksCommand" xml:space="preserve">
-    <value>_Clear Bookmarks</value>
+    <value>_Xóa dấu trang</value>
   </data>
   <data name="DisableAllBookmarksCommand" xml:space="preserve">
-    <value>Disable _All Bookmarks</value>
+    <value>_Tắt tất cả dấu trang</value>
   </data>
   <data name="EnableAllBookmarksCommand" xml:space="preserve">
-    <value>Enable _All Bookmarks</value>
+    <value>_Bật tất cả dấu trang</value>
   </data>
   <data name="EnableBookmarkCommand" xml:space="preserve">
     <value>Bật dấu trang</value>
   </data>
   <data name="GoToNextBookmarkCommand" xml:space="preserve">
-    <value>Next _Bookmark</value>
+    <value>_Dấu trang tiếp theo</value>
   </data>
   <data name="GoToNextBookmarkInDocumentCommand" xml:space="preserve">
-    <value>N_ext Bookmark In Document</value>
+    <value>_Tiếp theo Dấu trang trong tài liệu</value>
   </data>
   <data name="GoToNextBookmarkWithSameLabelCommand" xml:space="preserve">
     <value>Dấu trang tiếp theo có cùng nhãn</value>
   </data>
   <data name="GoToPreviousBookmarkCommand" xml:space="preserve">
-    <value>_Previous Bookmark</value>
+    <value>_Dấu trang trước đó</value>
   </data>
   <data name="GoToPreviousBookmarkInDocumentCommand" xml:space="preserve">
-    <value>P_revious Bookmark In Document</value>
+    <value>_Trước Dấu trang trong tài liệu</value>
   </data>
   <data name="GoToPreviousBookmarkWithSameLabelCommand" xml:space="preserve">
     <value>Dấu trang trước với cùng một Label</value>
@@ -1885,7 +1885,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Ctrl+K, Ctrl+P</value>
   </data>
   <data name="ToggleBookmarkCommand" xml:space="preserve">
-    <value>_Toggle Bookmark</value>
+    <value>_Chuyển đổi dấu trang</value>
   </data>
   <data name="EditLabelsMsgBoxLabel" xml:space="preserve">
     <value>Nhãn</value>
@@ -1894,22 +1894,22 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Chỉnh sửa nhãn</value>
   </data>
   <data name="User_Administrator" xml:space="preserve">
-    <value>Administrator</value>
+    <value>Quản trị viên</value>
   </data>
   <data name="AllowMoreThanOneInstance" xml:space="preserve">
     <value>Allow more than one instance (Restart required)</value>
   </data>
   <data name="DisassemblerDlgTabTitle" xml:space="preserve">
-    <value>Disassembler</value>
+    <value>Trình tháo rời</value>
   </data>
   <data name="CodeStyleDlgTabTitle" xml:space="preserve">
-    <value>Code Style</value>
+    <value>Kiểu mã</value>
   </data>
   <data name="DisassemblySettings_AddLabels" xml:space="preserve">
-    <value>Add labels</value>
+    <value>Thêm nhãn</value>
   </data>
   <data name="DisassemblySettings_AddLeadingZeroToHexNumbers" xml:space="preserve">
-    <value>Add leading '0' to hex numbers if needed</value>
+    <value>Thêm số '0' vào đầu số hex nếu cần</value>
   </data>
   <data name="DisassemblySettings_AlwaysShowMemorySize" xml:space="preserve">
     <value>Luôn hiển thị kích thước của toán hạng bộ nhớ</value>
@@ -1918,160 +1918,160 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Luôn hiển thị giá trị tỷ lệ</value>
   </data>
   <data name="DisassemblySettings_AlwaysShowSegmentRegister" xml:space="preserve">
-    <value>Always show segment registers</value>
+    <value>Luôn hiển thị các thanh ghi phân đoạn</value>
   </data>
   <data name="DisassemblySettings_DigitSeparator" xml:space="preserve">
-    <value>Digit separator</value>
+    <value>Dấu phân cách chữ số</value>
   </data>
   <data name="DisassemblySettings_EmptyLineBetweenBasicBlocks" xml:space="preserve">
     <value>Thêm một dòng trống giữa các khối</value>
   </data>
   <data name="DisassemblySettings_HexPrefix" xml:space="preserve">
-    <value>Hex prefix</value>
+    <value>Tiền tố thập lục phân</value>
   </data>
   <data name="DisassemblySettings_HexSuffix" xml:space="preserve">
-    <value>Hex suffix</value>
+    <value>Hậu tố thập lục phân</value>
   </data>
   <data name="DisassemblySettings_NewTab" xml:space="preserve">
-    <value>Show disassembly in a new tab</value>
+    <value>Hiển thị mã tháo rời trong tab mới</value>
   </data>
   <data name="DisassemblySettings_OperandColumn" xml:space="preserve">
-    <value>Operand column</value>
+    <value>Cột toán hạng</value>
   </data>
   <data name="DisassemblySettings_RipRelativeAddresses" xml:space="preserve">
-    <value>RIP-relative addresses</value>
+    <value>Địa chỉ tương đối RIP</value>
   </data>
   <data name="DisassemblySettings_ScaleBeforeIndex" xml:space="preserve">
     <value>Hiển thị scale trước khi đăng ký Index</value>
   </data>
   <data name="DisassemblySettings_BranchLeadingZeroes" xml:space="preserve">
-    <value>Add leading zeroes (branches)</value>
+    <value>Thêm số 0 đứng đầu (nhánh)</value>
   </data>
   <data name="DisassemblySettings_LeadingZeroes" xml:space="preserve">
-    <value>Add leading zeroes</value>
+    <value>Thêm số 0 đứng đầu</value>
   </data>
   <data name="DisassemblySettings_ShowBranchSize" xml:space="preserve">
-    <value>Show branch size</value>
+    <value>Hiển thị kích thước chi nhánh</value>
   </data>
   <data name="DisassemblySettings_ShowInstructionAddress" xml:space="preserve">
-    <value>Show instruction address</value>
+    <value>Hiển thị địa chỉ lệnh</value>
   </data>
   <data name="DisassemblySettings_ShowInstructionBytes" xml:space="preserve">
-    <value>Show instruction bytes</value>
+    <value>Hiển thị byte lệnh</value>
   </data>
   <data name="DisassemblySettings_ShowZeroDisplacements" xml:space="preserve">
-    <value>Show zero displacements</value>
+    <value>Hiển thị chuyển vị bằng không</value>
   </data>
   <data name="DisassemblySettings_SignedImmediateOperands" xml:space="preserve">
-    <value>Signed numbers</value>
+    <value>Số có dấu</value>
   </data>
   <data name="DisassemblySettings_SignedMemoryDisplacements" xml:space="preserve">
-    <value>Signed displacements</value>
+    <value>Chuyển vị có dấu</value>
   </data>
   <data name="DisassemblySettings_SmallHexNumbersInDecimal" xml:space="preserve">
     <value>Hiển thị các số nhỏ dưới dạng thập phân</value>
   </data>
   <data name="DisassemblySettings_SpaceAfterMemoryBracket" xml:space="preserve">
-    <value>Space after memory operand brackets</value>
+    <value>Dấu cách sau dấu ngoặc toán hạng bộ nhớ</value>
   </data>
   <data name="DisassemblySettings_SpaceAfterOperandSeparator" xml:space="preserve">
-    <value>Space after operand separator</value>
+    <value>Dấu cách sau dấu phân cách toán hạng</value>
   </data>
   <data name="DisassemblySettings_SpacesBetweenMemoryAddOperators" xml:space="preserve">
-    <value>Space between '+'</value>
+    <value>Khoảng cách giữa '+'</value>
   </data>
   <data name="DisassemblySettings_SpacesBetweenMemoryMulOperators" xml:space="preserve">
-    <value>Space between '*'</value>
+    <value>Khoảng cách giữa '*'</value>
   </data>
   <data name="DisassemblySettings_UpperCaseAll" xml:space="preserve">
-    <value>Upper case everything</value>
+    <value>Chữ hoa mọi thứ</value>
   </data>
   <data name="DisassemblySettings_UpperCaseHex" xml:space="preserve">
-    <value>Upper case hex numbers</value>
+    <value>Số hex chữ hoa</value>
   </data>
   <data name="DisassemblySettings_UpperCaseKeywords" xml:space="preserve">
-    <value>Upper case keywords</value>
+    <value>Từ khóa viết hoa</value>
   </data>
   <data name="DisassemblySettings_UpperCaseMnemonics" xml:space="preserve">
-    <value>Upper case mnemonics</value>
+    <value>Mnemonic chữ hoa</value>
   </data>
   <data name="DisassemblySettings_UpperCasePrefixes" xml:space="preserve">
-    <value>Upper case prefixes</value>
+    <value>Tiền tố chữ hoa</value>
   </data>
   <data name="DisassemblySettings_UpperCaseRegisters" xml:space="preserve">
-    <value>Upper case registers</value>
+    <value>Thanh ghi chữ hoa</value>
   </data>
   <data name="DisassemblySettings_UsePseudoOps" xml:space="preserve">
-    <value>Pseudo instructions</value>
+    <value>Lệnh giả</value>
   </data>
   <data name="DisassemblySettings_X86AssemblerSyntax" xml:space="preserve">
-    <value>Syntax</value>
+    <value>Cú pháp</value>
   </data>
   <data name="DisassemblySettings_NakedRegisters" xml:space="preserve">
-    <value>Naked registers</value>
+    <value>Thanh ghi trần</value>
   </data>
   <data name="DisassemblySettings_ShowMnemonicSizeSuffix" xml:space="preserve">
-    <value>Always show mnemonic size suffix</value>
+    <value>Luôn hiển thị hậu tố kích thước mnemonic</value>
   </data>
   <data name="DisassemblySettings_SpaceAfterMemoryOperandComma" xml:space="preserve">
-    <value>Space after memory operand comma</value>
+    <value>Dấu cách sau toán hạng bộ nhớ dấu phẩy</value>
   </data>
   <data name="DisassemblySettings_UseHexNumbers" xml:space="preserve">
-    <value>Hex numbers</value>
+    <value>Số thập lục phân</value>
   </data>
   <data name="Disassembly_TabTitle" xml:space="preserve">
-    <value>Disassembly</value>
+    <value>Tháo gỡ</value>
   </data>
   <data name="DisassemblySettings_ShowCode" xml:space="preserve">
-    <value>Show decompiled code</value>
+    <value>Hiển thị mã đã dịch ngược</value>
   </data>
   <data name="DisassemblySettings_ShowILCode" xml:space="preserve">
-    <value>Show IL code</value>
+    <value>Hiển thị mã IL</value>
   </data>
   <data name="Disassembly_MethodIsNotOptimized" xml:space="preserve">
     <value>Method chưa được tối ưu</value>
   </data>
   <data name="DisassemblySettings_ShowSymbolAddress" xml:space="preserve">
-    <value>Show symbol address</value>
+    <value>Hiển thị địa chỉ ký hiệu</value>
   </data>
   <data name="Decompile_Timestamp" xml:space="preserve">
-    <value>Timestamp:</value>
+    <value>Dấu thời gian:</value>
   </data>
   <data name="UnknownValue" xml:space="preserve">
-    <value>&lt;Unknown&gt;</value>
+    <value>&lt;Không xác định&gt;</value>
   </data>
   <data name="TypeReferencesFolder" xml:space="preserve">
-    <value>Type References</value>
+    <value>Tham chiếu kiểu</value>
   </data>
   <data name="TreeViewEventsFolder" xml:space="preserve">
-    <value>Events</value>
+    <value>Sự kiện</value>
   </data>
   <data name="TreeViewFieldsFolder" xml:space="preserve">
-    <value>Fields</value>
+    <value>Trường</value>
   </data>
   <data name="TreeViewMethodsFolder" xml:space="preserve">
     <value>Modules</value>
   </data>
   <data name="TreeViewPropertiesFolder" xml:space="preserve">
-    <value>Properties</value>
+    <value>Thuộc tính</value>
   </data>
   <data name="TreeViewTypesFolder" xml:space="preserve">
-    <value>Types</value>
+    <value>Các loại</value>
   </data>
   <data name="NumberBaseFormatString" xml:space="preserve">
-    <value>Base {0}:</value>
+    <value>Cơ số {0}:</value>
   </data>
   <data name="RawValue" xml:space="preserve">
-    <value>Raw:</value>
+    <value>Thô:</value>
   </data>
   <data name="RecentFilesCommand" xml:space="preserve">
-    <value>Recent _Files</value>
+    <value>_Tệp gần đây</value>
   </data>
   <data name="ToolTip_Instruction" xml:space="preserve">
-    <value>Instruction</value>
+    <value>Lệnh</value>
   </data>
   <data name="ToolTip_OpCode" xml:space="preserve">
-    <value>OpCode</value>
+    <value>Mã lệnh</value>
   </data>
   <data name="Button_SaveCode" xml:space="preserve">
     <value>_Lưu mã...</value>
@@ -2425,7 +2425,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Hiển thị hoặc ẩn cửa sổ công cụ Output</value>
   </data>
   <data name="Recreated_0133" xml:space="preserve">
-    <value>_C# Interactive</value>
+    <value>_C# tương tác</value>
   </data>
   <data name="Recreated_0134" xml:space="preserve">
     <value>Hiển thị hoặc ẩn cửa sổ công cụ C# Interactive</value>
@@ -2476,7 +2476,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Xem _VB</value>
   </data>
   <data name="Recreated_0150" xml:space="preserve">
-    <value>_Metadata</value>
+    <value>_Siêu dữ liệu</value>
   </data>
   <data name="Recreated_0151" xml:space="preserve">
     <value>Trình _Khám phá Tiến trình</value>
@@ -2656,7 +2656,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Xem metadata assembly</value>
   </data>
   <data name="Recreated_0222" xml:space="preserve">
-    <value>Metadata</value>
+    <value>Siêu dữ liệu</value>
   </data>
   <data name="Recreated_0223" xml:space="preserve">
     <value>Sửa lớp đã chọn trong C# (Ctrl+Shift+E)</value>
@@ -2743,7 +2743,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Trình phân tích</value>
   </data>
   <data name="Recreated_0252" xml:space="preserve">
-    <value>C# Interactive</value>
+    <value>C# tương tác</value>
   </data>
   <data name="Recreated_0253" xml:space="preserve">
     <value>Gỡ lỗi và Chẩn đoán</value>
@@ -2923,7 +2923,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Yield return (bộ lặp)</value>
   </data>
   <data name="Recreated_0314" xml:space="preserve">
-    <value>Async / await</value>
+    <value>Bất đồng bộ / await</value>
   </data>
   <data name="Recreated_0315" xml:space="preserve">
     <value>Bộ liệt kê bất đồng bộ và await foreach</value>
@@ -2968,7 +2968,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Tham số ref readonly</value>
   </data>
   <data name="Recreated_0329" xml:space="preserve">
-    <value>Scoped ref</value>
+    <value>Tham chiếu có phạm vi</value>
   </data>
   <data name="Recreated_0330" xml:space="preserve">
     <value>Hằng chuỗi UTF-8</value>
@@ -3511,7 +3511,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Dùng tab</value>
   </data>
   <data name="Recreated_0513" xml:space="preserve">
-    <value>Disassemble BAML</value>
+    <value>Tháo rời BAML</value>
   </data>
   <data name="Recreated_0514" xml:space="preserve">
     <value>Phát danh sách bản ghi BAML dễ đọc thay vì XAML (Disassemble BAML của bản gốc)</value>
@@ -4117,7 +4117,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Trang C# — Chung cấu hình không gian ảo, dấu phân cách dòng, thanh cuộn và thu phóng; glyph ngắt dòng, loại đường cấu trúc khối, khoảng cách dòng tối thiểu và nút bật/tắt lề chọn không được trình sửa có thể chỉnh sửa cung cấp.</value>
   </data>
   <data name="Recreated_0740" xml:space="preserve">
-    <value>REPL — C# Interactive</value>
+    <value>REPL — C# tương tác</value>
   </data>
   <data name="Recreated_0741" xml:space="preserve">
     <value>Ứng dụng</value>
@@ -4396,7 +4396,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Thu gọn _Nút TreeView</value>
   </data>
   <data name="Recreated_0833" xml:space="preserve">
-    <value>_Assembly Explorer</value>
+    <value>_Trình khám phá Assembly</value>
   </data>
   <data name="Recreated_0834" xml:space="preserve">
     <value>_Tùy chọn…</value>
@@ -4435,7 +4435,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Bản phát hành _Mới nhất</value>
   </data>
   <data name="Recreated_0846" xml:space="preserve">
-    <value>ASSEMBLY EXPLORER</value>
+    <value>TRÌNH KHÁM PHÁ ASSEMBLY</value>
   </data>
   <data name="Recreated_0847" xml:space="preserve">
     <value>TÙY CHỌN</value>
@@ -4444,7 +4444,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Cửa sổ Output</value>
   </data>
   <data name="Recreated_0849" xml:space="preserve">
-    <value>OK</value>
+    <value>ĐƯỢC RỒI</value>
   </data>
   <data name="Recreated_0850" xml:space="preserve">
     <value>Kích hoạt</value>
@@ -4558,7 +4558,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>IL với C#</value>
   </data>
   <data name="Recreated_0887" xml:space="preserve">
-    <value>_Visual Basic Interactive</value>
+    <value>_Visual Basic tương tác</value>
   </data>
   <data name="Recreated_0888" xml:space="preserve">
     <value>Chuyển NetModule thành _Assembly</value>
@@ -4876,7 +4876,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Unicode có độ dài</value>
   </data>
   <data name="Recreated_0993" xml:space="preserve">
-    <value>Metadata Blob</value>
+    <value>Khối siêu dữ liệu</value>
   </data>
   <data name="Recreated_0994" xml:space="preserve">
     <value>Lưu Hex</value>
@@ -4903,7 +4903,7 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
     <value>Khả năng hiển thị thanh cuộn ngang và dọc của trình xem văn bản chỉ đọc được cấu hình trên trang Trình xem văn bản — Nâng cao.</value>
   </data>
   <data name="Recreated_1002" xml:space="preserve">
-    <value>REPL — Visual Basic Interactive</value>
+    <value>REPL — Visual Basic tương tác</value>
   </data>
   <data name="Recreated_1003" xml:space="preserve">
     <value>Tùy chọn cho REPL Visual Basic Interactive. Bộ chọn C# / VB trên thanh công cụ REPL chuyển đổi ngôn ngữ.</value>
@@ -4919,70 +4919,70 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
   </data>
 
 <data name="Recreated_1900">
-    <value>Edit _Method (VB)…</value>
+    <value>Sửa _Phương thức (VB)…</value>
   </data>
 <data name="Recreated_1901">
-    <value>Edit _Class (VB)…</value>
+    <value>Sửa _Lớp (VB)…</value>
   </data>
 <data name="Recreated_1902">
-    <value>Add Class _Members (VB)…</value>
+    <value>Thêm _Thành viên Lớp (VB)…</value>
   </data>
 <data name="Recreated_1903">
-    <value>Add _Class (VB)…</value>
+    <value>Thêm _Lớp (VB)…</value>
   </data>
 <data name="Recreated_1904">
-    <value>Edit Assembly Attributes (VB)…</value>
+    <value>Sửa Thuộc tính Assembly (VB)…</value>
   </data>
 <data name="Recreated_1905">
-    <value>Edit Method (VB)…</value>
+    <value>Sửa Phương thức (VB)…</value>
   </data>
 <data name="Recreated_1906">
-    <value>Edit Class (VB)…</value>
+    <value>Sửa Lớp (VB)…</value>
   </data>
 <data name="Recreated_1907">
-    <value>Add Class Members (VB)…</value>
+    <value>Thêm Thành viên Lớp (VB)…</value>
   </data>
 <data name="Recreated_1908">
-    <value>Add Class (VB)…</value>
+    <value>Thêm Lớp (VB)…</value>
   </data>
 
 <data name="Recreated_1007">
-    <value>Hex Editor</value>
+    <value>Trình soạn thảo hex</value>
   </data>
 <data name="Recreated_1008">
-    <value>User Interface</value>
+    <value>Giao diện người dùng</value>
   </data>
 <data name="Recreated_1009">
-    <value>Hex Editor font</value>
+    <value>Phông chữ trình soạn thảo hex</value>
   </data>
 <data name="Recreated_1010">
-    <value>Font family list</value>
+    <value>Danh sách họ phông chữ</value>
   </data>
 <data name="Recreated_1011">
-    <value>Font size</value>
+    <value>Cỡ chữ</value>
   </data>
 <data name="Recreated_1012">
-    <value>UI font family list</value>
+    <value>Danh sách họ phông chữ giao diện</value>
   </data>
 <data name="Recreated_1013">
-    <value>User interface font</value>
+    <value>Phông chữ giao diện người dùng</value>
   </data>
 <data name="Recreated_1014">
     <value>px</value>
   </data>
 <data name="Recreated_1015">
-    <value>Used by the Hex Editor and Debugger Memory hex views.</value>
+    <value>Được dùng bởi các chế độ xem hex của trình soạn thảo hex và bộ nhớ trình gỡ lỗi.</value>
   </data>
 <data name="Recreated_1016">
-    <value>Applied to the application chrome and dialogs.</value>
+    <value>Áp dụng cho khung ứng dụng và các hộp thoại.</value>
   </data>
 <data name="Recreated_1017">
-    <value>Copy All Logs to Clipboard</value>
+    <value>Sao chép tất cả nhật ký vào bảng nhớ tạm</value>
   </data>
 <data name="Recreated_1018">
-    <value>Copy every MCP host log line to the clipboard</value>
+    <value>Sao chép mọi dòng nhật ký máy chủ MCP vào bảng nhớ tạm</value>
   </data>
 <data name="Recreated_1019">
-    <value>Zoom (%)</value>
+    <value>Thu phóng (%)</value>
   </data>
 </root>

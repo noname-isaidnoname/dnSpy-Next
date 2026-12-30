@@ -113,6 +113,7 @@ internal static class CliExtensions
 {
     private static CliExtensionHost? _host;
     private static string? _extraDirectory;
+    private static string? _profileDirectory;
 
     public static string? ExtraDirectory
     {
@@ -124,11 +125,21 @@ internal static class CliExtensions
         }
     }
 
+    public static string? ProfileDirectory
+    {
+        get => _profileDirectory;
+        set
+        {
+            _profileDirectory = value;
+            _host = null;
+        }
+    }
+
     public static CliExtensionHost GetHost()
     {
         if (_host is not null)
             return _host;
-        var host = new CliExtensionHost();
+        var host = new CliExtensionHost(_profileDirectory);
         host.Discover(_extraDirectory);
         _host = host;
         return host;

@@ -439,7 +439,7 @@
     <value>CTRL + O</value>
   </data>
   <data name="OpenListCommand" xml:space="preserve">
-    <value>Open L_ist...</value>
+    <value>_Abrir lista...</value>
   </data>
   <data name="OpenList_AskForName" xml:space="preserve">
     <value>Nome</value>
@@ -463,7 +463,7 @@
     <value>Remover</value>
   </data>
   <data name="OpenList_SavedLists_CheckBox" xml:space="preserve">
-    <value>S_aved lists</value>
+    <value>_Listas guardadas</value>
   </data>
   <data name="OpenList_Search_Label" xml:space="preserve">
     <value>Procurar</value>
@@ -520,7 +520,7 @@
     <value>Pesquisar por:</value>
   </data>
   <data name="ShowCodeCommand" xml:space="preserve">
-    <value>_Code</value>
+    <value>_Código</value>
   </data>
   <data name="ShowCodeKey" xml:space="preserve">
     <value>Ctrl + Alt + 0</value>
@@ -547,7 +547,7 @@
     <value>Caminho</value>
   </data>
   <data name="TabsDlg_Title" xml:space="preserve">
-    <value>Windows</value>
+    <value>Janelas</value>
   </data>
   <data name="UnknownError" xml:space="preserve">
     <value>Ocorreu um erro desconhecido</value>
@@ -598,7 +598,7 @@
     <value>CTRL + B</value>
   </data>
   <data name="SearchWindow_Assembly" xml:space="preserve">
-    <value>Assembly</value>
+    <value>Assembly .NET</value>
   </data>
   <data name="SearchWindow_AssemblyRef" xml:space="preserve">
     <value>AssemblyRef</value>
@@ -613,19 +613,19 @@
     <value>Decompilar recursos (por exemplo. XAML)</value>
   </data>
   <data name="SearchWindow_Delegate" xml:space="preserve">
-    <value>Delegate</value>
+    <value>Delegado</value>
   </data>
   <data name="SearchWindow_Enum" xml:space="preserve">
-    <value>Enum</value>
+    <value>Enumeração</value>
   </data>
   <data name="SearchWindow_Event" xml:space="preserve">
-    <value>Event</value>
+    <value>Evento</value>
   </data>
   <data name="SearchWindow_Event_Key" xml:space="preserve">
     <value>CTRL + E</value>
   </data>
   <data name="SearchWindow_Field" xml:space="preserve">
-    <value>Field</value>
+    <value>Campo</value>
   </data>
   <data name="SearchWindow_Field_Key" xml:space="preserve">
     <value>Ctrl + F</value>
@@ -634,16 +634,16 @@
     <value>Tipo genérico</value>
   </data>
   <data name="SearchWindow_Interface" xml:space="preserve">
-    <value>Interface</value>
+    <value>Interfaces</value>
   </data>
   <data name="SearchWindow_Literal" xml:space="preserve">
-    <value>Number/String</value>
+    <value>Número/Sequência</value>
   </data>
   <data name="SearchWindow_Literal_Key" xml:space="preserve">
     <value>CTRL + L</value>
   </data>
   <data name="SearchWindow_Local" xml:space="preserve">
-    <value>Local</value>
+    <value>Variável local</value>
   </data>
   <data name="SearchWindow_Local_Key" xml:space="preserve">
     <value>Ctrl + I</value>
@@ -673,7 +673,7 @@
     <value>ModuleRef</value>
   </data>
   <data name="SearchWindow_Namespace" xml:space="preserve">
-    <value>Namespace</value>
+    <value>Espaço de nomes</value>
   </data>
   <data name="SearchWindow_NonGeneric" xml:space="preserve">
     <value>Tipo Não-Genérico</value>
@@ -703,7 +703,7 @@
     <value>CTRL + R</value>
   </data>
   <data name="SearchWindow_Struct" xml:space="preserve">
-    <value>Struct</value>
+    <value>Estrutura</value>
   </data>
   <data name="SearchWindow_Title" xml:space="preserve">
     <value>Pesquisa</value>
@@ -745,7 +745,7 @@
     <value>Ctrl + Shift + O</value>
   </data>
   <data name="SortAsmsCommand" xml:space="preserve">
-    <value>Sor_t Assemblies</value>
+    <value>Ordenar _assemblies</value>
   </data>
   <data name="AskReadSettings" xml:space="preserve">
     <value>Você quer carregar as configurações salvas?</value>
@@ -832,7 +832,7 @@
     <value>Ficheiros carregados:</value>
   </data>
   <data name="SearchWindow_SearchFrameworkAssemblies" xml:space="preserve">
-    <value>Search in framework assemblies</value>
+    <value>Pesquisar em assemblies da estrutura</value>
   </data>
   <data name="SearchWindow_Where_AllFiles" xml:space="preserve">
     <value>Todos os Ficheiros</value>
@@ -850,7 +850,7 @@
     <value>Ir para Recurso</value>
   </data>
   <data name="CollapseTreeViewNodesCommand" xml:space="preserve">
-    <value>Collapse Tree_View Nodes</value>
+    <value>_Recolher nós da vista de árvore</value>
   </data>
   <data name="CloseAllCommand" xml:space="preserve">
     <value>Fechar Tudo</value>
@@ -868,7 +868,7 @@
     <value>Wiki</value>
   </data>
   <data name="Window_Output" xml:space="preserve">
-    <value>Output</value>
+    <value>Saída</value>
   </data>
   <data name="Output_ClearAll_ToolTip" xml:space="preserve">
     <value>Limpar Tudo</value>
@@ -973,10 +973,10 @@
     <value>Imagem Aleatória</value>
   </data>
   <data name="BgImgSettings_Reset" xml:space="preserve">
-    <value>Reset</value>
+    <value>Repor</value>
   </data>
   <data name="BgImgSettings_Zoom" xml:space="preserve">
-    <value>Zoom %</value>
+    <value>Ampliação %</value>
   </data>
   <data name="BgImgSettings_ShowImages" xml:space="preserve">
     <value>Mostrar Imagens</value>
@@ -1084,7 +1084,7 @@
     <value>Ambiente</value>
   </data>
   <data name="GeneralSettings" xml:space="preserve">
-    <value>General</value>
+    <value>Geral</value>
   </data>
   <data name="GeneralSettings_Theme" xml:space="preserve">
     <value>Tema</value>
@@ -1186,7 +1186,7 @@
     <value>Mostrar barra de deslocamento vertical</value>
   </data>
   <data name="TextEditorZoom" xml:space="preserve">
-    <value>Zoom</value>
+    <value>Ampliação</value>
   </data>
   <data name="TextEditorZoomControl" xml:space="preserve">
     <value>Controle de zoom</value>
@@ -1226,13 +1226,13 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>CTRL+Shift+K</value>
   </data>
   <data name="BgImgDisplayName_HexEditor" xml:space="preserve">
-    <value>Hex Editor</value>
+    <value>Editor hexadecimal</value>
   </data>
   <data name="HexEditorGroup_Default" xml:space="preserve">
     <value>Padrão</value>
   </data>
   <data name="HexEditorSettings" xml:space="preserve">
-    <value>Hex Editor</value>
+    <value>Editor hexadecimal</value>
   </data>
   <data name="HexEditorEncoding" xml:space="preserve">
     <value>Codificação</value>
@@ -1244,7 +1244,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Realçar linha atual</value>
   </data>
   <data name="HexEditorOffsetFormat" xml:space="preserve">
-    <value>Offset</value>
+    <value>Deslocamento</value>
   </data>
   <data name="HexEditorOffsetLowerCaseHex" xml:space="preserve">
     <value>Letra minúscula hex (offset)</value>
@@ -1253,13 +1253,13 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Letra minúscula hex (valores)</value>
   </data>
   <data name="BlockStructureLineKind_None" xml:space="preserve">
-    <value>None</value>
+    <value>Nenhum</value>
   </data>
   <data name="HexEditorShowColumnLineSeparators" xml:space="preserve">
     <value>Mostrar separador de linhas</value>
   </data>
   <data name="GoToOffset_Offset_Label" xml:space="preserve">
-    <value>O_ffset</value>
+    <value>_Deslocamento</value>
   </data>
   <data name="GoToOffset_Title" xml:space="preserve">
     <value>Ir para Offset</value>
@@ -1289,7 +1289,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Definições Padrão</value>
   </data>
   <data name="Button_RestoreSettings" xml:space="preserve">
-    <value>Reset</value>
+    <value>Repor</value>
   </data>
   <data name="BytesPerLineCommand" xml:space="preserve">
     <value>Bytes por Linha</value>
@@ -1373,7 +1373,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Offset Final</value>
   </data>
   <data name="LocalHexSettings_OffsetBitSize" xml:space="preserve">
-    <value>Offset Bi_t Size</value>
+    <value>_Tamanho do bit de deslocamento</value>
   </data>
   <data name="LocalHexSettings_ShowASCII" xml:space="preserve">
     <value>Mostrar ASCII</value>
@@ -1479,7 +1479,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Editor de texto</value>
   </data>
   <data name="Search_BigEndianToolTip" xml:space="preserve">
-    <value>Big endian</value>
+    <value>Grande endian</value>
   </data>
   <data name="ShortCutKeyAlt8" xml:space="preserve">
     <value>Alt + 8</value>
@@ -1518,10 +1518,10 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>índice</value>
   </data>
   <data name="HexToolTipOffset" xml:space="preserve">
-    <value>offset</value>
+    <value>deslocamento</value>
   </data>
   <data name="BigEndian" xml:space="preserve">
-    <value>Big Endian</value>
+    <value>Grande endian</value>
   </data>
   <data name="CopyDataCommand" xml:space="preserve">
     <value>Copiar {0}</value>
@@ -1794,7 +1794,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Remover Marcador</value>
   </data>
   <data name="SelectAllCommand" xml:space="preserve">
-    <value>Select _All</value>
+    <value>_Selecionar tudo</value>
   </data>
   <data name="ShortCutKeyCtrlA" xml:space="preserve">
     <value>CTRL + A</value>
@@ -1821,7 +1821,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Mostrar Namespaces</value>
   </data>
   <data name="ShowParameterNamesCommand" xml:space="preserve">
-    <value>Show _Parameter Names</value>
+    <value>_Mostrar nomes de parâmetros</value>
   </data>
   <data name="ShowParameterTypesCommand2" xml:space="preserve">
     <value>Mostrar Tipos de Parâmetro</value>
@@ -1896,7 +1896,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Permitir mais do que uma instância (necessário reiniciar)</value>
   </data>
   <data name="DisassemblerDlgTabTitle" xml:space="preserve">
-    <value>Disassembler</value>
+    <value>Desmontador</value>
   </data>
   <data name="CodeStyleDlgTabTitle" xml:space="preserve">
     <value>Estilo de Código</value>
@@ -1914,121 +1914,121 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Exibir sempre o valor da escala</value>
   </data>
   <data name="DisassemblySettings_AlwaysShowSegmentRegister" xml:space="preserve">
-    <value>Always show segment registers</value>
+    <value>Mostrar sempre registos de segmento</value>
   </data>
   <data name="DisassemblySettings_DigitSeparator" xml:space="preserve">
-    <value>Digit separator</value>
+    <value>Separador de dígitos</value>
   </data>
   <data name="DisassemblySettings_EmptyLineBetweenBasicBlocks" xml:space="preserve">
-    <value>Add an empty line between blocks</value>
+    <value>Adicione uma linha vazia entre os blocos</value>
   </data>
   <data name="DisassemblySettings_HexPrefix" xml:space="preserve">
-    <value>Hex prefix</value>
+    <value>Prefixo hexadecimal</value>
   </data>
   <data name="DisassemblySettings_HexSuffix" xml:space="preserve">
-    <value>Hex suffix</value>
+    <value>Sufixo hexadecimal</value>
   </data>
   <data name="DisassemblySettings_NewTab" xml:space="preserve">
-    <value>Show disassembly in a new tab</value>
+    <value>Mostrar desmontagem numa nova aba</value>
   </data>
   <data name="DisassemblySettings_OperandColumn" xml:space="preserve">
-    <value>Operand column</value>
+    <value>Coluna operando</value>
   </data>
   <data name="DisassemblySettings_RipRelativeAddresses" xml:space="preserve">
-    <value>RIP-relative addresses</value>
+    <value>Endereços relativos ao RIP</value>
   </data>
   <data name="DisassemblySettings_ScaleBeforeIndex" xml:space="preserve">
-    <value>Show scale before index register</value>
+    <value>Mostrar escala antes do registo do índice</value>
   </data>
   <data name="DisassemblySettings_BranchLeadingZeroes" xml:space="preserve">
-    <value>Add leading zeroes (branches)</value>
+    <value>Adicione zeros à esquerda (ramos)</value>
   </data>
   <data name="DisassemblySettings_LeadingZeroes" xml:space="preserve">
-    <value>Add leading zeroes</value>
+    <value>Adicione zeros à esquerda</value>
   </data>
   <data name="DisassemblySettings_ShowBranchSize" xml:space="preserve">
-    <value>Show branch size</value>
+    <value>Mostrar tamanho do ramo</value>
   </data>
   <data name="DisassemblySettings_ShowInstructionAddress" xml:space="preserve">
-    <value>Show instruction address</value>
+    <value>Mostrar endereço de instrução</value>
   </data>
   <data name="DisassemblySettings_ShowInstructionBytes" xml:space="preserve">
-    <value>Show instruction bytes</value>
+    <value>Mostrar bytes de instrução</value>
   </data>
   <data name="DisassemblySettings_ShowZeroDisplacements" xml:space="preserve">
-    <value>Show zero displacements</value>
+    <value>Mostrar deslocamentos zero</value>
   </data>
   <data name="DisassemblySettings_SignedImmediateOperands" xml:space="preserve">
-    <value>Signed numbers</value>
+    <value>Números assinados</value>
   </data>
   <data name="DisassemblySettings_SignedMemoryDisplacements" xml:space="preserve">
-    <value>Signed displacements</value>
+    <value>Deslocamentos assinados</value>
   </data>
   <data name="DisassemblySettings_SmallHexNumbersInDecimal" xml:space="preserve">
-    <value>Show small numbers in decimal</value>
+    <value>Mostrar números pequenos em decimal</value>
   </data>
   <data name="DisassemblySettings_SpaceAfterMemoryBracket" xml:space="preserve">
-    <value>Space after memory operand brackets</value>
+    <value>Espaço após os parêntesis rectos dos operandos de memória</value>
   </data>
   <data name="DisassemblySettings_SpaceAfterOperandSeparator" xml:space="preserve">
-    <value>Space after operand separator</value>
+    <value>Espaço após separador de operandos</value>
   </data>
   <data name="DisassemblySettings_SpacesBetweenMemoryAddOperators" xml:space="preserve">
-    <value>Space between '+'</value>
+    <value>Espaço entre '+'</value>
   </data>
   <data name="DisassemblySettings_SpacesBetweenMemoryMulOperators" xml:space="preserve">
-    <value>Space between '*'</value>
+    <value>Espaço entre '*'</value>
   </data>
   <data name="DisassemblySettings_UpperCaseAll" xml:space="preserve">
-    <value>Upper case everything</value>
+    <value>Maiúsculas tudo</value>
   </data>
   <data name="DisassemblySettings_UpperCaseHex" xml:space="preserve">
-    <value>Upper case hex numbers</value>
+    <value>Números hexadecimais maiúsculos</value>
   </data>
   <data name="DisassemblySettings_UpperCaseKeywords" xml:space="preserve">
-    <value>Upper case keywords</value>
+    <value>Palavras-chave em maiúsculas</value>
   </data>
   <data name="DisassemblySettings_UpperCaseMnemonics" xml:space="preserve">
-    <value>Upper case mnemonics</value>
+    <value>Mnemónicos em maiúsculas</value>
   </data>
   <data name="DisassemblySettings_UpperCasePrefixes" xml:space="preserve">
-    <value>Upper case prefixes</value>
+    <value>Prefixos maiúsculos</value>
   </data>
   <data name="DisassemblySettings_UpperCaseRegisters" xml:space="preserve">
-    <value>Upper case registers</value>
+    <value>Registos maiúsculos</value>
   </data>
   <data name="DisassemblySettings_UsePseudoOps" xml:space="preserve">
-    <value>Pseudo instructions</value>
+    <value>Pseudo-instruções</value>
   </data>
   <data name="DisassemblySettings_X86AssemblerSyntax" xml:space="preserve">
-    <value>Syntax</value>
+    <value>Sintaxe</value>
   </data>
   <data name="DisassemblySettings_NakedRegisters" xml:space="preserve">
-    <value>Naked registers</value>
+    <value>Registos nus</value>
   </data>
   <data name="DisassemblySettings_ShowMnemonicSizeSuffix" xml:space="preserve">
-    <value>Always show mnemonic size suffix</value>
+    <value>Mostrar sempre o sufixo de tamanho mnemónico</value>
   </data>
   <data name="DisassemblySettings_SpaceAfterMemoryOperandComma" xml:space="preserve">
-    <value>Space after memory operand comma</value>
+    <value>Espaço após vírgula do operando de memória</value>
   </data>
   <data name="DisassemblySettings_UseHexNumbers" xml:space="preserve">
-    <value>Hex numbers</value>
+    <value>Números hexadecimais</value>
   </data>
   <data name="Disassembly_TabTitle" xml:space="preserve">
-    <value>Disassembly</value>
+    <value>Desmontagem</value>
   </data>
   <data name="DisassemblySettings_ShowCode" xml:space="preserve">
-    <value>Show decompiled code</value>
+    <value>Mostrar código descompilado</value>
   </data>
   <data name="DisassemblySettings_ShowILCode" xml:space="preserve">
-    <value>Show IL code</value>
+    <value>Mostrar código IL</value>
   </data>
   <data name="Disassembly_MethodIsNotOptimized" xml:space="preserve">
-    <value>The method is not optimized</value>
+    <value>O método não está otimizado</value>
   </data>
   <data name="DisassemblySettings_ShowSymbolAddress" xml:space="preserve">
-    <value>Show symbol address</value>
+    <value>Mostrar endereço do símbolo</value>
   </data>
   <data name="Decompile_Timestamp" xml:space="preserve">
     <value>Data/Hora:</value>
@@ -2037,7 +2037,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>&lt;Desconhecido&gt;</value>
   </data>
   <data name="TypeReferencesFolder" xml:space="preserve">
-    <value>Type References</value>
+    <value>Referências de tipo</value>
   </data>
   <data name="TreeViewEventsFolder" xml:space="preserve">
     <value>Eventos</value>
@@ -2052,19 +2052,19 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Propriedades</value>
   </data>
   <data name="TreeViewTypesFolder" xml:space="preserve">
-    <value>Types</value>
+    <value>Tipos</value>
   </data>
   <data name="NumberBaseFormatString" xml:space="preserve">
     <value>Base {0}:</value>
   </data>
   <data name="RawValue" xml:space="preserve">
-    <value>Raw:</value>
+    <value>Cru:</value>
   </data>
   <data name="RecentFilesCommand" xml:space="preserve">
-    <value>Recent _Files</value>
+    <value>_Arquivos recentes</value>
   </data>
   <data name="ToolTip_Instruction" xml:space="preserve">
-    <value>Instruction</value>
+    <value>Instrução</value>
   </data>
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>OpCode</value>
@@ -2421,7 +2421,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Mostrar ou ocultar a janela de ferramentas Output</value>
   </data>
   <data name="Recreated_0133" xml:space="preserve">
-    <value>_C# Interactive</value>
+    <value>_C# interativo</value>
   </data>
   <data name="Recreated_0134" xml:space="preserve">
     <value>Mostrar ou ocultar a janela de ferramentas C# Interactive</value>
@@ -2739,7 +2739,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Analisador</value>
   </data>
   <data name="Recreated_0252" xml:space="preserve">
-    <value>C# Interactive</value>
+    <value>C# interativo</value>
   </data>
   <data name="Recreated_0253" xml:space="preserve">
     <value>Depuração e diagnósticos</value>
@@ -2919,7 +2919,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Yield return (iteradores)</value>
   </data>
   <data name="Recreated_0314" xml:space="preserve">
-    <value>Async / await</value>
+    <value>Assíncrono / await</value>
   </data>
   <data name="Recreated_0315" xml:space="preserve">
     <value>Enumeradores assíncronos e await foreach</value>
@@ -2964,7 +2964,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Parâmetros ref readonly</value>
   </data>
   <data name="Recreated_0329" xml:space="preserve">
-    <value>Scoped ref</value>
+    <value>Ref com âmbito</value>
   </data>
   <data name="Recreated_0330" xml:space="preserve">
     <value>Literais de cadeia UTF-8</value>
@@ -3261,7 +3261,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>Visualizador de código descompilado só de leitura (documentos C#, IL, VB, XAML e metadados).</value>
   </data>
   <data name="Recreated_0431" xml:space="preserve">
-    <value>Zoom (%)</value>
+    <value>Ampliação (%)</value>
   </data>
   <data name="Recreated_0432" xml:space="preserve">
     <value>O zoom também está disponível no menu Ver e em Ctrl+Mais / Ctrl+Menos / Ctrl+0.</value>
@@ -3564,7 +3564,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>dnSpy Next 1.0.0</value>
   </data>
   <data name="Recreated_0532" xml:space="preserve">
-    <value>Runtime</value>
+    <value>Tempo de execução</value>
   </data>
   <data name="Recreated_0533" xml:space="preserve">
     <value>Framework de IU</value>
@@ -4113,7 +4113,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>A página C# — Geral configura espaço virtual, separadores de linha, barras de deslocamento e zoom; glifos visuais de quebra de linha, tipos de linhas de estrutura de blocos, espaçamento mínimo entre linhas e alternadores da margem de seleção não são oferecidos pelo editor editável.</value>
   </data>
   <data name="Recreated_0740" xml:space="preserve">
-    <value>REPL — C# Interactive</value>
+    <value>REPL — C# interativo</value>
   </data>
   <data name="Recreated_0741" xml:space="preserve">
     <value>Aplicação</value>
@@ -4554,7 +4554,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>IL com C#</value>
   </data>
   <data name="Recreated_0887" xml:space="preserve">
-    <value>_Visual Basic Interactive</value>
+    <value>_Visual Basic interativo</value>
   </data>
   <data name="Recreated_0888" xml:space="preserve">
     <value>Converter NetModule em _assembly</value>
@@ -4899,7 +4899,7 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
     <value>A visibilidade das barras de deslocamento horizontal e vertical do visualizador de texto só de leitura é configurada na página Visualizador de texto — Avançadas.</value>
   </data>
   <data name="Recreated_1002" xml:space="preserve">
-    <value>REPL — Visual Basic Interactive</value>
+    <value>REPL — Visual Basic interativo</value>
   </data>
   <data name="Recreated_1003" xml:space="preserve">
     <value>Opções para a REPL Visual Basic Interactive. O seletor C# / VB na barra de ferramentas da REPL alterna os idiomas.</value>
@@ -4915,70 +4915,70 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
   </data>
 
 <data name="Recreated_1900">
-    <value>Edit _Method (VB)…</value>
+    <value>Editar _método (VB)…</value>
   </data>
 <data name="Recreated_1901">
-    <value>Edit _Class (VB)…</value>
+    <value>Editar _classe (VB)…</value>
   </data>
 <data name="Recreated_1902">
-    <value>Add Class _Members (VB)…</value>
+    <value>Adicionar _membros da classe (VB)…</value>
   </data>
 <data name="Recreated_1903">
-    <value>Add _Class (VB)…</value>
+    <value>Adicionar _classe (VB)…</value>
   </data>
 <data name="Recreated_1904">
-    <value>Edit Assembly Attributes (VB)…</value>
+    <value>Editar atributos do assembly (VB)…</value>
   </data>
 <data name="Recreated_1905">
-    <value>Edit Method (VB)…</value>
+    <value>Editar método (VB)…</value>
   </data>
 <data name="Recreated_1906">
-    <value>Edit Class (VB)…</value>
+    <value>Editar classe (VB)…</value>
   </data>
 <data name="Recreated_1907">
-    <value>Add Class Members (VB)…</value>
+    <value>Adicionar membros da classe (VB)…</value>
   </data>
 <data name="Recreated_1908">
-    <value>Add Class (VB)…</value>
+    <value>Adicionar classe (VB)…</value>
   </data>
 
 <data name="Recreated_1007">
-    <value>Hex Editor</value>
+    <value>Editor hexadecimal</value>
   </data>
 <data name="Recreated_1008">
-    <value>User Interface</value>
+    <value>Interface do utilizador</value>
   </data>
 <data name="Recreated_1009">
-    <value>Hex Editor font</value>
+    <value>Fonte do editor hexadecimal</value>
   </data>
 <data name="Recreated_1010">
-    <value>Font family list</value>
+    <value>Lista de famílias de letras</value>
   </data>
 <data name="Recreated_1011">
-    <value>Font size</value>
+    <value>Tamanho da letra</value>
   </data>
 <data name="Recreated_1012">
-    <value>UI font family list</value>
+    <value>Lista de famílias de letras da interface</value>
   </data>
 <data name="Recreated_1013">
-    <value>User interface font</value>
+    <value>Fonte da interface do utilizador</value>
   </data>
 <data name="Recreated_1014">
     <value>px</value>
   </data>
 <data name="Recreated_1015">
-    <value>Used by the Hex Editor and Debugger Memory hex views.</value>
+    <value>Utilizado pelas vistas hexadecimais do editor hexadecimal e da memória do depurador.</value>
   </data>
 <data name="Recreated_1016">
-    <value>Applied to the application chrome and dialogs.</value>
+    <value>Aplicado à moldura da aplicação e às caixas de diálogo.</value>
   </data>
 <data name="Recreated_1017">
-    <value>Copy All Logs to Clipboard</value>
+    <value>Copiar todos os registos para a área de transferência</value>
   </data>
 <data name="Recreated_1018">
-    <value>Copy every MCP host log line to the clipboard</value>
+    <value>Copiar cada linha de registo do host MCP para a área de transferência</value>
   </data>
 <data name="Recreated_1019">
-    <value>Zoom (%)</value>
+    <value>Ampliação (%)</value>
   </data>
 </root>

@@ -559,7 +559,7 @@
     <value>Dikey sekme grupları kullan</value>
   </data>
   <data name="WindowsCommand" xml:space="preserve">
-    <value>_Windows...</value>
+    <value>_Pencereler...</value>
   </data>
   <data name="WordWrapHeader" xml:space="preserve">
     <value>_Sözcükleri kaydır</value>
@@ -613,19 +613,19 @@
     <value>Geri derleme kaynakları (örn. XAML)</value>
   </data>
   <data name="SearchWindow_Delegate" xml:space="preserve">
-    <value>Delegate</value>
+    <value>Temsilci</value>
   </data>
   <data name="SearchWindow_Enum" xml:space="preserve">
-    <value>Enum</value>
+    <value>Numaralandırma</value>
   </data>
   <data name="SearchWindow_Event" xml:space="preserve">
-    <value>Event</value>
+    <value>Olay</value>
   </data>
   <data name="SearchWindow_Event_Key" xml:space="preserve">
     <value>Ctrl + E</value>
   </data>
   <data name="SearchWindow_Field" xml:space="preserve">
-    <value>Field</value>
+    <value>Alan</value>
   </data>
   <data name="SearchWindow_Field_Key" xml:space="preserve">
     <value>Ctrl+F</value>
@@ -2919,7 +2919,7 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>Yield return (yineleyiciler)</value>
   </data>
   <data name="Recreated_0314" xml:space="preserve">
-    <value>Async / await</value>
+    <value>Zaman uyumsuz / await</value>
   </data>
   <data name="Recreated_0315" xml:space="preserve">
     <value>Zaman uyumsuz numaralandırıcılar ve await foreach</value>
@@ -2964,7 +2964,7 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>Ref readonly parametreleri</value>
   </data>
   <data name="Recreated_0329" xml:space="preserve">
-    <value>Scoped ref</value>
+    <value>Kapsamlı referans</value>
   </data>
   <data name="Recreated_0330" xml:space="preserve">
     <value>UTF-8 dize değişmezleri</value>
@@ -4686,10 +4686,10 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
     <value>Hata Ayıklayıcı penceresi Çıktı paneli için kalıcı kategori geçişleri; etkinleştirilen kategoriler 'Hata ayıklama oturumu çıktısını kaydet' işaretliyse ana Çıktı penceresine de yansıtılır.</value>
   </data>
   <data name="Recreated_0931" xml:space="preserve">
-    <value>Program stdout</value>
+    <value>Program standart çıktısı</value>
   </data>
   <data name="Recreated_0932" xml:space="preserve">
-    <value>Program stderr</value>
+    <value>Program standart hata çıktısı</value>
   </data>
   <data name="Recreated_0933" xml:space="preserve">
     <value>Hata ayıklayıcı iletileri</value>
@@ -4915,70 +4915,70 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
   </data>
 
 <data name="Recreated_1900">
-    <value>Edit _Method (VB)…</value>
+    <value>_Metodu Düzenle (VB)…</value>
   </data>
 <data name="Recreated_1901">
-    <value>Edit _Class (VB)…</value>
+    <value>_Sınıfı Düzenle (VB)…</value>
   </data>
 <data name="Recreated_1902">
-    <value>Add Class _Members (VB)…</value>
+    <value>Sınıf _Üyelerini Ekle (VB)…</value>
   </data>
 <data name="Recreated_1903">
-    <value>Add _Class (VB)…</value>
+    <value>_Sınıf Ekle (VB)…</value>
   </data>
 <data name="Recreated_1904">
-    <value>Edit Assembly Attributes (VB)…</value>
+    <value>Derleme Özniteliklerini Düzenle (VB)…</value>
   </data>
 <data name="Recreated_1905">
-    <value>Edit Method (VB)…</value>
+    <value>Metodu Düzenle (VB)…</value>
   </data>
 <data name="Recreated_1906">
-    <value>Edit Class (VB)…</value>
+    <value>Sınıfı Düzenle (VB)…</value>
   </data>
 <data name="Recreated_1907">
-    <value>Add Class Members (VB)…</value>
+    <value>Sınıf Üyelerini Ekle (VB)…</value>
   </data>
 <data name="Recreated_1908">
-    <value>Add Class (VB)…</value>
+    <value>Sınıf Ekle (VB)…</value>
   </data>
 
 <data name="Recreated_1007">
-    <value>Hex Editor</value>
+    <value>Hex Düzenleyici</value>
   </data>
 <data name="Recreated_1008">
-    <value>User Interface</value>
+    <value>Kullanıcı Arayüzü</value>
   </data>
 <data name="Recreated_1009">
-    <value>Hex Editor font</value>
+    <value>Hex Düzenleyici yazı tipi</value>
   </data>
 <data name="Recreated_1010">
-    <value>Font family list</value>
+    <value>Yazı tipi ailesi listesi</value>
   </data>
 <data name="Recreated_1011">
-    <value>Font size</value>
+    <value>Yazı tipi boyutu</value>
   </data>
 <data name="Recreated_1012">
-    <value>UI font family list</value>
+    <value>Kullanıcı arayüzü yazı tipi ailesi listesi</value>
   </data>
 <data name="Recreated_1013">
-    <value>User interface font</value>
+    <value>Kullanıcı arayüzü yazı tipi</value>
   </data>
 <data name="Recreated_1014">
     <value>px</value>
   </data>
 <data name="Recreated_1015">
-    <value>Used by the Hex Editor and Debugger Memory hex views.</value>
+    <value>Hex Düzenleyici ve Hata Ayıklayıcı Bellek hex görünümleri tarafından kullanılır.</value>
   </data>
 <data name="Recreated_1016">
-    <value>Applied to the application chrome and dialogs.</value>
+    <value>Uygulama çerçevesine ve iletişim kutularına uygulanır.</value>
   </data>
 <data name="Recreated_1017">
-    <value>Copy All Logs to Clipboard</value>
+    <value>Tüm Günlükleri Panoya Kopyala</value>
   </data>
 <data name="Recreated_1018">
-    <value>Copy every MCP host log line to the clipboard</value>
+    <value>Her MCP ana bilgisayar günlük satırını panoya kopyala</value>
   </data>
 <data name="Recreated_1019">
-    <value>Zoom (%)</value>
+    <value>Yakınlaştırma (%)</value>
   </data>
 </root>

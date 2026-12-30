@@ -17,14 +17,14 @@ dnspy-cli analyze <assembly> <target> [--json]
 dnspy-cli export <assembly> -o <directory> [--lang csharp|vb] [--sdk-project] [--no-sln]
     [--spaces N] [--threads N] [--option key=value] [legacy flags] [--no-resources]
 dnspy-cli tokens <assembly> [--type <Namespace.Type>]
-dnspy-cli mcp
+dnspy-cli mcp [options] [assembly-or-directory ...]
 ```
 
 ## Global options
 
 - `--asm-path <directory>`: extra directory searched when resolving referenced assemblies
-  (repeatable; available on every command). The assembly's own directory and the runtime
-  directory are always searched.
+  (repeatable; available on all assembly commands except `mcp`). The assembly's own
+  directory and the runtime directory are always searched.
 - `-o`, `--output <path>`: write command output to a file (creates parent directories and
   prints `Wrote <full path>` on stdout).
 - `-h`, `--help`: print usage. `--version`: print version.
@@ -131,15 +131,33 @@ with `kind` camelCase (`caller`, `callee`, `fieldAccess`, `typeReference`, ...).
 
 ## MCP stdio server (`dnspy-cli mcp`)
 
+`dnspy-cli mcp` options:
+
+- `-q`, `--quiet`: suppress diagnostics on stderr (stdout always carries only JSON-RPC).
+- `-V`, `--version`: print the MCP server version and exit.
+- `-h`, `--help`: print MCP usage and exit.
+- `--preload <path>` (or `--preload=<path>`, repeatable): preload an assembly, directory
+  or glob into the workspace before serving.
+- `--env NAME=VALUE` (or `--env=NAME=VALUE`, repeatable): set an environment variable for
+  the server process.
+- `--profile <dir>` (or `--profile=<dir>`): use an alternate CLI profile directory for
+  extension settings.
+- `<path>` positional arguments: preload assemblies/directories before serving (same as
+  `--preload`).
+
 `dnspy-cli mcp` starts the `DnSpy.Extension.Mcp` server over stdin/stdout. It speaks
 newline-delimited JSON-RPC 2.0 (one JSON object per line, single-line responses); nothing except
-protocol responses is written to stdout, diagnostics go to stderr. `mcp` accepts no arguments and
-exits with code `0` on EOF or Ctrl+C.
+protocol responses is written to stdout, diagnostics go to stderr. It exits with code `0` on EOF
+or Ctrl+C. Usage is `dnspy-cli mcp [options] [assembly-or-directory ...]`; see the options list
+above. `--asm-path` is not accepted by `mcp` (tools load files into the workspace through
+`open_files` and do not use a resolver search-path flag).
 
-Example:
+Examples:
 
 ```sh
 dnspy-cli mcp
+dnspy-cli mcp --quiet --preload /tmp/DnSpy.SampleLibrary.dll
+dnspy-cli mcp --env DNSPY_DEBUG=1 --profile /tmp/dnspy-profile /tmp/DnSpy.SampleLibrary.dll
 ```
 
 Request lines:
