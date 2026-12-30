@@ -235,7 +235,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		}
 	}
 
-	private static void ApplyCompiledAssemblyInfo(LoadedAssembly assembly, byte[] compiledBytes)
+	internal static void ApplyCompiledAssemblyInfo(LoadedAssembly assembly, byte[] compiledBytes)
 	{
 		using var compiledModule = LoadCompiledModule(compiledBytes);
 		var compiledAssembly = compiledModule.Assembly;
@@ -1202,7 +1202,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		}
 	}
 
-	private static void ApplyCompiledModule(
+	internal static void ApplyCompiledModule(
 		LoadedAssembly assembly,
 		byte[] compiledBytes,
 		string? targetTypeFullName,
@@ -1238,7 +1238,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		assembly.ReplaceEditedModule(editedBytes);
 	}
 
-	private static ModuleDefMD LoadCompiledModule(byte[] bytes)
+	internal static ModuleDefMD LoadCompiledModule(byte[] bytes)
 	{
 		var options = new ModuleCreationOptions
 		{
@@ -1247,7 +1247,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		return ModuleDefMD.Load(bytes, options);
 	}
 
-	private static byte[] GetCurrentModuleBytes(LoadedAssembly assembly)
+	internal static byte[] GetCurrentModuleBytes(LoadedAssembly assembly)
 	{
 		var inMemory = assembly.GetInMemoryModuleBytes();
 		if (inMemory is not null)
@@ -1260,7 +1260,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		_ = SerializeModule(module);
 	}
 
-	private static byte[] SerializeModule(ModuleDef module)
+	internal static byte[] SerializeModule(ModuleDef module)
 	{
 		using var stream = new MemoryStream();
 		var options = new ModuleWriterOptions(module)
@@ -1462,7 +1462,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		}
 	}
 
-	private static List<CSharpDiagnosticInfo> CheckAddTypeConflicts(
+	internal static List<CSharpDiagnosticInfo> CheckAddTypeConflicts(
 		LoadedAssembly assembly,
 		byte[] compiledBytes,
 		IReadOnlyList<CSharpSourceDocument> documents)
@@ -1554,7 +1554,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		return SortDiagnostics(result);
 	}
 
-	private static List<CSharpDiagnosticInfo> SortDiagnostics(IEnumerable<CSharpDiagnosticInfo> diagnostics)
+	internal static List<CSharpDiagnosticInfo> SortDiagnostics(IEnumerable<CSharpDiagnosticInfo> diagnostics)
 	{
 		return diagnostics
 			.OrderBy(d => string.Equals(d.Severity, "Error", StringComparison.Ordinal) ? 0 : 1)
@@ -1565,7 +1565,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 			.ToList();
 	}
 
-	private static CSharpCompileResult CreateFailureResult(
+	internal static CSharpCompileResult CreateFailureResult(
 		string id,
 		string message,
 		IReadOnlyList<CSharpSourceDocument>? documents,
@@ -1593,7 +1593,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		0x5F, 0x28, 0x48, 0x34, 0x5A, 0x63, 0xD3, 0xB3, 0xF7, 0xEA, 0xDD, 0x01, 0xF4, 0x60, 0xF4, 0xBF,
 	];
 
-	private static string GetTargetAssemblySimpleName(LoadedAssembly assembly, byte[] targetBytes)
+	internal static string GetTargetAssemblySimpleName(LoadedAssembly assembly, byte[] targetBytes)
 	{
 		var name = GetAssemblySimpleName(assembly);
 		if (!string.IsNullOrWhiteSpace(name) && !string.Equals(name, Path.GetFileNameWithoutExtension(assembly.Path), StringComparison.OrdinalIgnoreCase))
@@ -1601,7 +1601,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		return TryReadAssemblyName(targetBytes) ?? name;
 	}
 
-	private static byte[]? GetTemporaryAssemblyPublicKey(byte[] targetBytes)
+	internal static byte[]? GetTemporaryAssemblyPublicKey(byte[] targetBytes)
 	{
 		try
 		{
@@ -1877,7 +1877,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		return Convert.ToHexString(hash.GetHashAndReset());
 	}
 
-	private static string CreateStableAssemblyId(string assemblyPath)
+	internal static string CreateStableAssemblyId(string assemblyPath)
 	{
 		var hash = SHA256.HashData(Encoding.UTF8.GetBytes("DnSpyEdit|" + Path.GetFullPath(assemblyPath)));
 		return new Guid(hash.AsSpan(0, 16)).ToString("N");
@@ -1887,7 +1887,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 	private static readonly ConcurrentDictionary<string, MetadataReference> ReferenceCache = new(StringComparer.Ordinal);
 	private static readonly ConcurrentDictionary<string, CSharpCompileResult> CompileResultCache = new(StringComparer.Ordinal);
 
-	private static byte[] ReadFileBytesUncachedOrCached(string path)
+	internal static byte[] ReadFileBytesUncachedOrCached(string path)
 	{
 		try
 		{
@@ -2044,7 +2044,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		}
 	}
 
-	private static IReadOnlyList<MetadataReference> CreateMetadataReferences(
+	internal static IReadOnlyList<MetadataReference> CreateMetadataReferences(
 		LoadedAssembly assembly,
 		byte[] targetBytes,
 		string targetAssemblyName,
@@ -2414,7 +2414,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		return decompiler.DecompileTypeAsString(fullTypeName);
 	}
 
-	private static TypeDef ResolveType(LoadedAssembly assembly, int typeToken, out IMDTokenProvider? tokenMember)
+	internal static TypeDef ResolveType(LoadedAssembly assembly, int typeToken, out IMDTokenProvider? tokenMember)
 	{
 		ArgumentNullException.ThrowIfNull(assembly);
 		tokenMember = null;
@@ -2443,7 +2443,7 @@ public sealed partial class CSharpEditorService : ICSharpEditorService
 		}
 	}
 
-	private static bool TryResolveToken(ModuleDef module, int token, out IMDTokenProvider provider)
+	internal static bool TryResolveToken(ModuleDef module, int token, out IMDTokenProvider provider)
 	{
 		provider = null!;
 		if (token == 0)

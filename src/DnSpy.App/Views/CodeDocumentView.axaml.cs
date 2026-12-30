@@ -3666,6 +3666,47 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
             main.AddClassCSharpCommand.Execute(null);
     }
 
+    private void EditMethodVB_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        var node = ResolveContextMemberNode();
+        if (main is null || node is null)
+            return;
+        var lineOffset = MainWindowViewModel.GetMemberSourceLineOffset(_vm, node.Token, GetContextLine1Based());
+        main.RequestCodeEdit(node, methodContext: true, memberLineOffset: lineOffset, language: DecompilerLanguage.VisualBasic);
+    }
+
+    private void EditClassVB_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        var node = GetContainingTypeNode() ?? ResolveContextMemberNode() ?? TargetNode;
+        if (main is null || node is null)
+            return;
+        main.RequestCodeEdit(node, methodContext: false, language: DecompilerLanguage.VisualBasic);
+    }
+
+    private void AddClassMembersVB_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        var node = GetContainingTypeNode() ?? ResolveContextMemberNode() ?? TargetNode;
+        if (main is not null && node is not null)
+            main.RequestAddClassMembers(node, DecompilerLanguage.VisualBasic);
+    }
+
+    private void AddClassVB_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        if (main?.AddClassVBCommand.CanExecute(null) == true)
+            main.AddClassVBCommand.Execute(null);
+    }
+
+    private void EditAssemblyAttributesVB_Click(object? sender, RoutedEventArgs e)
+    {
+        var main = Main;
+        if (main?.EditAssemblyAttributesVBCommand.CanExecute(null) == true)
+            main.EditAssemblyAttributesVBCommand.Execute(null);
+    }
+
     private void EditIl_Click(object? sender, RoutedEventArgs e)
     {
         if (Main is { } main && _vm is not null)

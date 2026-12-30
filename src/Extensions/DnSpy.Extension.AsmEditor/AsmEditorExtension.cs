@@ -11,6 +11,7 @@ public sealed class AsmEditorExtension : IAsmEditorExtension
 {
 	private readonly ILAssemblyService _ilAssembly = new();
 	private readonly CSharpEditorService _csharpEditor = new();
+	private readonly VisualBasicEditorService _visualBasicEditor = new();
 
 	public string Id => "DnSpy.AsmEditor";
 	public string Name => "Assembly Editor";
@@ -20,6 +21,7 @@ public sealed class AsmEditorExtension : IAsmEditorExtension
 
 	public IILAssemblyService ILAssembly => _ilAssembly;
 	public ICSharpEditorService CSharpEditor => _csharpEditor;
+	public IVisualBasicEditorService VisualBasicEditor => _visualBasicEditor;
 
 	public void Initialize(IExtensionHost host)
 	{
@@ -43,6 +45,11 @@ public sealed class AsmEditorExtension : IAsmEditorExtension
 			"Edit C# and apply",
 			"Edit classes and methods in C#, compile with Roslyn and merge the result into the loaded assembly (including adding new classes).",
 			"Editing"));
-		host.Log("Assembly Editor extension ready: rename, Save As, IL round-tripping and C# editing.", ExtensionLogLevel.Info);
+		host.RegisterFeature(new ExtensionFeature(
+			"asm-vb-edit",
+			"Edit Visual Basic and apply",
+			"Edit classes, methods and assembly attributes in Visual Basic, compile with Roslyn and merge the result into the loaded assembly (including adding new classes).",
+			"Editing"));
+		host.Log("Assembly Editor extension ready: rename, Save As, IL round-tripping and C#/Visual Basic editing.", ExtensionLogLevel.Info);
 	}
 }

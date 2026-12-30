@@ -226,6 +226,10 @@ sealed class BamlToXaml
 			case DeferableContentStartRecord:
 				break;
 
+			case PropertyWithConverterRecord converterProp:
+				AddPropertyAttribute(target, converterProp.AttributeId, XamlValueUtils.Escape(converterProp.Value ?? ""));
+				break;
+
 			case DefAttributeKeyStringRecord:
 			case DefAttributeKeyTypeRecord:
 				XamlResourceKey.Create(node);
@@ -319,6 +323,10 @@ sealed class BamlToXaml
 				target.Add(new XText(value));
 				break;
 			}
+
+			case TextWithConverterRecord textConv:
+				target.Add(new XText(textConv.Value ?? ""));
+				break;
 
 			case TextRecord text:
 				target.Add(new XText(text.Value ?? ""));

@@ -46,6 +46,11 @@ internal static class Program
 	private static SettingsService? _bookmarkSettings;
 	private static string? _bookmarkProfile;
 	private static CodeDocumentViewModel? _bookmarkDocument;
+	private static AssemblyWorkspace? _metaWorkspace;
+	private static LoadedAssembly? _metaAssembly;
+	private static MetadataEditorViewModel? _metaVm;
+	private static bool _metaLastApplySuccess;
+	private static string _metaLastApplyError = "";
 	private static CodeDocumentViewModel? _docVm;
 	private static CodeDocumentView? _docView;
 	private static Window? _docWindow;
@@ -230,6 +235,21 @@ internal static class Program
 				_ilVm!.AddInstructionCommand.Execute(null);
 				return IlSnapshot();
 			}
+			case "ilSelectCalls": {
+				EnsureIl();
+				int take = request["count"]?.GetValue<int>() ?? 2;
+				var rows = _ilVm!.Instructions
+					.Where(r => r.Model.OpCode.Code is dnlib.DotNet.Emit.Code.Call or dnlib.DotNet.Emit.Code.Callvirt)
+					.Take(take)
+					.ToList();
+				_ilVm.SetSelectedInstructions(rows);
+				return IlSnapshot();
+			}
+			case "ilRemoveAddPops": {
+				EnsureIl();
+				_ilVm!.RemoveInstructionAndAddPopsCommand.Execute(null);
+				return IlSnapshot();
+			}
 			case "ilUndo": {
 				EnsureIl();
 				_ilVm!.UndoCommand.Execute(null);
@@ -248,6 +268,80 @@ internal static class Program
 			case "ilSnapshot": {
 				EnsureIl();
 				return IlSnapshot();
+			}
+			case "metaReset": {
+				_metaWorkspace?.Dispose();
+				_metaWorkspace = new AssemblyWorkspace();
+				_metaAssembly = _metaWorkspace.LoadAssembly(Path.Combine(AppContext.BaseDirectory, "DnSpy.SampleLibrary.dll"));
+				var board = _metaAssembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")
+					?? throw new InvalidOperationException("TaskBoard not found");
+				_metaVm = MetadataEditorViewModel.ForCreateMethod(_metaAssembly, board.Token, _metaAssembly.Module);
+				_metaVm.Name = "TearP1Method";
+				_metaVm.MethodStatic = true;
+				_metaVm.ReturnTypeText = "void";
+				_metaVm.MethodGenericFlag = true;
+				_metaVm.MethodGenericParameterCountText = "1";
+				_metaVm.AddGenericParam();
+				_metaVm.GenericParameters[0].Name = "T";
+				_metaVm.AddParameter();
+				_metaVm.Parameters[0].Name = "first";
+				_metaVm.Parameters[0].Type = "int";
+				_metaVm.RevalidateNow();
+				_metaLastApplySuccess = false;
+				_metaLastApplyError = "";
+				return MetaSnapshot();
+			}
+			case "metaAddParam": {
+				EnsureMeta();
+				if (_metaVm!.Parameters.Count < 3) {
+					_metaVm.AddParameter();
+					var row = _metaVm.Parameters[^1];
+					row.Name = "arg" + (_metaVm.Parameters.Count - 1);
+					row.Type = "int";
+				}
+				_metaVm!.RevalidateNow();
+				return MetaSnapshot();
+			}
+			case "metaMoveSecondUp": {
+				EnsureMeta();
+				if (_metaVm!.Parameters.Count >= 2)
+					_metaVm.MoveParameterUp(_metaVm.Parameters[1]);
+				_metaVm.RevalidateNow();
+				return MetaSnapshot();
+			}
+			case "metaSetBadGenericCount": {
+				EnsureMeta();
+				_metaVm!.MethodGenericParameterCountText = "bad";
+				_metaVm.RevalidateNow();
+				return MetaSnapshot();
+			}
+			case "metaSetValidGenericCount": {
+				EnsureMeta();
+				_metaVm!.MethodGenericParameterCountText = "1";
+				_metaVm.RevalidateNow();
+				return MetaSnapshot();
+			}
+			case "metaApply": {
+				EnsureMeta();
+				var result = _metaVm!.Apply(new MetadataEditor());
+				_metaLastApplySuccess = result.Success;
+				_metaLastApplyError = result.Error ?? "";
+				if (result.Success)
+				{
+					_metaAssembly!.RefreshTree();
+					var saved = _metaAssembly.Module.GetTypes().FirstOrDefault(t => t.Name == "TaskBoard")?.Methods.FirstOrDefault(m => m.Name == "TearP1Method");
+					if (saved is not null)
+					{
+						_metaVm = MetadataEditorViewModel.ForEditMethod(_metaAssembly, (int)saved.MDToken.Raw, _metaAssembly.Module);
+						_metaVm.Workspace = _metaWorkspace;
+						_metaVm.RevalidateNow();
+					}
+				}
+				return MetaSnapshot();
+			}
+			case "metaSnapshot": {
+				EnsureMeta();
+				return MetaSnapshot();
 			}
 			case "replReset": {
 				_repl = new ReplHistory();
@@ -1549,8 +1643,42 @@ internal static class Program
 			["canRedo"] = vm.CanRedo,
 			["canApply"] = vm.CanApply,
 			["instructionCount"] = vm.Instructions.Count,
+			["selectedCount"] = vm.SelectedInstructions.Count,
+			["callCount"] = vm.Instructions.Count(r => r.Model.OpCode.Code is dnlib.DotNet.Emit.Code.Call or dnlib.DotNet.Emit.Code.Callvirt),
+			["canRemoveAddPops"] = vm.RemoveInstructionAndAddPopsCommand.CanExecute(null),
+			["statusText"] = vm.StatusText,
 			["localTypes"] = new JsonArray(vm.Locals.Select(l => (JsonNode?)JsonValue.Create(l.Model.TypeText)).ToArray()),
 			["issues"] = new JsonArray(vm.CurrentValidationIssues.Select(i => (JsonNode?)JsonValue.Create(i.IsError + ": " + i.Message)).ToArray()),
+		};
+	}
+
+	private static void EnsureMeta()
+	{
+		if (_metaVm is null || _metaAssembly is null)
+			throw new InvalidOperationException("metaReset first");
+	}
+
+	private static JsonObject MetaSnapshot()
+	{
+		var vm = _metaVm!;
+		var board = _metaAssembly!.FindTypeNode("DnSpy.SampleLibrary.TaskBoard");
+		var method = _metaAssembly.Module.GetTypes().FirstOrDefault(t => t.Name == "TaskBoard")?.Methods.FirstOrDefault(m => m.Name == "TearP1Method");
+		return new JsonObject {
+			["ok"] = true,
+			["name"] = vm.Name,
+			["mode"] = vm.Mode.ToString(),
+			["canSave"] = vm.CanSave,
+			["hasError"] = vm.HasError,
+			["error"] = vm.ErrorMessage,
+			["paramCount"] = vm.Parameters.Count,
+			["paramOrder"] = new JsonArray(vm.Parameters.Select(p => (JsonNode?)JsonValue.Create(p.Name)).ToArray()),
+			["genericParamCount"] = vm.GenericParameters.Count,
+			["genericCountText"] = vm.MethodGenericParameterCountText,
+			["lastApplySuccess"] = _metaLastApplySuccess,
+			["lastApplyError"] = _metaLastApplyError,
+			["methodExists"] = method is not null,
+			["methodGenericCount"] = method?.MethodSig?.GenParamCount ?? 0,
+			["hasBoardNode"] = board is not null,
 		};
 	}
 

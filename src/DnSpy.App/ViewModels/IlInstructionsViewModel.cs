@@ -933,14 +933,15 @@ public sealed class IlInstructionsViewModel : ObservableObject
 
 		AddInstructionCommand = new RelayCommand(AddInstruction, () => IsEditable);
 		AddInstructionBeforeCommand = new RelayCommand(AddInstructionBefore, () => IsEditable);
-		RemoveInstructionCommand = new RelayCommand(RemoveInstruction, () => IsEditable && SelectedInstruction is not null);
-		MoveUpCommand = new RelayCommand(() => MoveInstruction(-1), () => IsEditable && SelectedInstruction is { Index: > 0 });
-		MoveDownCommand = new RelayCommand(() => MoveInstruction(1), () => IsEditable && SelectedInstruction is not null && SelectedInstruction.Index < _body.Instructions.Count - 1);
-		DuplicateInstructionCommand = new RelayCommand(DuplicateInstruction, () => IsEditable && SelectedInstruction is not null);
-		ReplaceWithNopCommand = new RelayCommand(ReplaceWithNop, () => IsEditable && SelectedInstruction is not null && SelectedInstruction.Model.OpCode.Code != Code.Nop);
-		ReplaceWithMultipleNopsCommand = new RelayCommand(ReplaceWithMultipleNops, () => IsEditable && SelectedInstruction is not null && SelectedInstruction.Model.OpCode.Code != Code.Nop);
-		InvertBranchCommand = new RelayCommand(InvertBranch, () => IsEditable && SelectedInstruction is not null && InvertBcc(SelectedInstruction.Model.OpCode.Code) is not null);
-		ConvertBranchToUnconditionalCommand = new RelayCommand(ConvertBranchToUnconditional, () => IsEditable && SelectedInstruction is not null && GetBccPopCount(SelectedInstruction.Model.OpCode.Code) > 0);
+		RemoveInstructionCommand = new RelayCommand(RemoveInstruction, () => IsEditable && GetTargetRows().Count > 0);
+		MoveUpCommand = new RelayCommand(() => MoveInstruction(-1), () => IsEditable && GetTargetRows().Any(r => r.Index > 0));
+		MoveDownCommand = new RelayCommand(() => MoveInstruction(1), () => IsEditable && GetTargetRows().Any(r => r.Index < _body.Instructions.Count - 1));
+		DuplicateInstructionCommand = new RelayCommand(DuplicateInstruction, () => IsEditable && GetTargetRows().Count > 0);
+		ReplaceWithNopCommand = new RelayCommand(ReplaceWithNop, () => IsEditable && GetTargetRows().Any(r => r.Model.OpCode.Code != Code.Nop));
+		ReplaceWithMultipleNopsCommand = new RelayCommand(ReplaceWithMultipleNops, () => IsEditable && GetTargetRows().Any(r => r.Model.OpCode.Code != Code.Nop));
+		InvertBranchCommand = new RelayCommand(InvertBranch, () => IsEditable && GetTargetRows().Any(r => InvertBcc(r.Model.OpCode.Code) is not null));
+		ConvertBranchToUnconditionalCommand = new RelayCommand(ConvertBranchToUnconditional, () => IsEditable && GetTargetRows().Any(r => GetBccPopCount(r.Model.OpCode.Code) > 0));
+		RemoveInstructionAndAddPopsCommand = new RelayCommand(RemoveInstructionAndAddPops, () => IsEditable && GetTargetRows().Any(r => IlMethodEditor.CanRemoveInstructionAndAddPops(_body, r.Model)));
 		RecalculateMaxStackCommand = new RelayCommand(RecalculateMaxStack, () => IsEditable && _body.Instructions.Count > 0);
 		FindNextCommand = new RelayCommand(() => Find(1), () => _findMatches.Count > 0);
 		FindPreviousCommand = new RelayCommand(() => Find(-1), () => _findMatches.Count > 0);
@@ -953,9 +954,9 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		ResetCommand = new RelayCommand(Reset);
 		SimplifyAllCommand = new RelayCommand(SimplifyAll, () => IsEditable && _body.Instructions.Count > 0);
 		OptimizeAllCommand = new RelayCommand(OptimizeAll, () => IsEditable && _body.Instructions.Count > 0);
-		CopyMetadataTokensCommand = new RelayCommand(() => _ = CopyMetadataTokensAsync(), () => SelectedInstruction is not null && SelectedInstruction.IsTokenOperand);
-		CopyRvasCommand = new RelayCommand(() => _ = CopyRvasAsync(), () => SelectedInstruction is not null || _body.Instructions.Count > 0);
-		CopyFileOffsetsCommand = new RelayCommand(() => _ = CopyFileOffsetsAsync(), () => SelectedInstruction is not null || _body.Instructions.Count > 0);
+		CopyMetadataTokensCommand = new RelayCommand(() => _ = CopyMetadataTokensAsync(), () => GetTargetRows().Any(r => r.IsTokenOperand));
+		CopyRvasCommand = new RelayCommand(() => _ = CopyRvasAsync(), () => GetTargetRows().Count > 0 || _body.Instructions.Count > 0);
+		CopyFileOffsetsCommand = new RelayCommand(() => _ = CopyFileOffsetsAsync(), () => GetTargetRows().Count > 0 || _body.Instructions.Count > 0);
 
 		RebuildRows();
 		RecomputeValidation(updateInstructionText: true);
@@ -1126,6 +1127,38 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	public ObservableCollection<IlValidationIssueRowViewModel> ValidationIssues { get; } = new();
 	public ObservableCollection<IlInstructionChoice> InstructionChoices { get; } = new();
 
+	private readonly List<IlInstructionRowViewModel> _selectedInstructions = new();
+	public IReadOnlyList<IlInstructionRowViewModel> SelectedInstructions => _selectedInstructions;
+
+	/// <summary>Updates the multi-selection of instruction rows (used by the dialog ListBox).</summary>
+	public void SetSelectedInstructions(IEnumerable<IlInstructionRowViewModel> rows)
+	{
+		_selectedInstructions.Clear();
+		if (rows is not null)
+		{
+			foreach (var row in rows.Distinct())
+			{
+				if (Instructions.Contains(row))
+					_selectedInstructions.Add(row);
+			}
+		}
+		_selectedInstructions.Sort((a, b) => a.Index.CompareTo(b.Index));
+		OnPropertyChanged(nameof(SelectedInstructions));
+		RaiseCommands();
+	}
+
+	private List<IlInstructionRowViewModel> GetTargetRows()
+	{
+		var list = _selectedInstructions
+			.Where(r => Instructions.Contains(r) && r.Index >= 0)
+			.Distinct()
+			.ToList();
+		if (list.Count == 0 && SelectedInstruction is { } sel && Instructions.Contains(sel))
+			list.Add(sel);
+		list.Sort((a, b) => a.Index.CompareTo(b.Index));
+		return list;
+	}
+
 	public IlInstructionRowViewModel? SelectedInstruction
 	{
 		get => _selectedInstruction;
@@ -1287,6 +1320,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	public RelayCommand DuplicateInstructionCommand { get; }
 	public RelayCommand ReplaceWithNopCommand { get; }
 	public RelayCommand ReplaceWithMultipleNopsCommand { get; }
+	public RelayCommand RemoveInstructionAndAddPopsCommand { get; }
 	public RelayCommand InvertBranchCommand { get; }
 	public RelayCommand ConvertBranchToUnconditionalCommand { get; }
 	public RelayCommand RecalculateMaxStackCommand { get; }
@@ -1342,6 +1376,41 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		}
 		row.SetToken(result.Token);
 		SetStatusMessage($"Updated signature: {result.Display}");
+	}
+
+	/// <summary>Applies a newly created metadata token from the New Operand / signature editor flows.</summary>
+	public void ApplyCreatedTokenResult(IlInstructionRowViewModel row, IlTokenImportResult result, string what)
+	{
+		if (!result.Success)
+		{
+			SetApplyError(result.Error ?? $"Creating {what} failed.");
+			return;
+		}
+		RecordUndo();
+		row.SetToken(result.Token);
+		SetStatusMessage($"Created {what}: {result.Display}");
+	}
+
+	/// <summary>Refreshes rows/validation after a cloned-module swap (new MemberRef/MethodSpec/TypeSpec row).</summary>
+	public void RefreshAfterModuleTokenSwap()
+	{
+		// The edited method belongs to the live assembly module that was swapped by the core
+		// helper; reload the body so offsets/labels reflect the new module state.
+		try
+		{
+			var reloaded = _editor.Load(_assembly, _methodToken);
+			var selectedIndex = SelectedInstruction?.Index ?? -1;
+			_body = reloaded;
+			_maxStackText = _body.MaxStack.ToString(CultureInfo.InvariantCulture);
+			SyncHeaderFieldsFromModel();
+			RebuildRows(selectInstruction: selectedIndex >= 0 && selectedIndex < _body.Instructions.Count ? _body.Instructions[selectedIndex] : null);
+			RecomputeValidation(updateInstructionText: true);
+		}
+		catch
+		{
+			RefreshFromModel();
+			RecomputeValidation(updateInstructionText: true);
+		}
 	}
 
 	// Pickers (wired by the dialog view, overridable in tests) ----------
@@ -1440,6 +1509,10 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		SelectedInstruction = selectInstruction is not null
 			? Instructions.FirstOrDefault(r => ReferenceEquals(r.Model, selectInstruction))
 			: null;
+		_selectedInstructions.Clear();
+		if (SelectedInstruction is { } selectedRow)
+			_selectedInstructions.Add(selectedRow);
+		OnPropertyChanged(nameof(SelectedInstructions));
 		SelectedLocal = selectLocal is not null
 			? Locals.FirstOrDefault(r => ReferenceEquals(r.Model, selectLocal))
 			: null;
@@ -1448,6 +1521,9 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			: null;
 		UpdateFindMatches();
 	}
+
+	/// <summary>Re-runs validation after external row/local edits.</summary>
+	public void Revalidate() => RecomputeValidation(updateInstructionText: false);
 
 	public void RefreshFromModel()
 	{
@@ -1462,6 +1538,9 @@ public sealed class IlInstructionsViewModel : ObservableObject
 
 	private void RecomputeValidation(bool updateInstructionText = false, bool preserveApplyError = false)
 	{
+		// The live module object is replaced after signature/token creation swaps; keep the
+		// editable body pointed at the current module so its tokens resolve during validation.
+		_body.SourceModule = _assembly.Module;
 		_body.Renumber();
 		var issues = new List<IlValidationIssue>();
 		if (_body.IsEditable || _body.BodyKind == IlBodyKind.None)
@@ -1523,6 +1602,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		DuplicateInstructionCommand?.RaiseCanExecuteChanged();
 		ReplaceWithNopCommand?.RaiseCanExecuteChanged();
 		ReplaceWithMultipleNopsCommand?.RaiseCanExecuteChanged();
+		RemoveInstructionAndAddPopsCommand?.RaiseCanExecuteChanged();
 		InvertBranchCommand?.RaiseCanExecuteChanged();
 		ConvertBranchToUnconditionalCommand?.RaiseCanExecuteChanged();
 		RecalculateMaxStackCommand?.RaiseCanExecuteChanged();
@@ -1710,10 +1790,11 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	{
 		if (!IsEditable)
 			return;
+		var rows = GetTargetRows();
 		RecordUndo();
 		int index;
-		if (SelectedInstruction is { } sel)
-			index = before ? sel.Index : sel.Index + 1;
+		if (rows.Count > 0)
+			index = before ? rows[0].Index : rows[^1].Index + 1;
 		else
 			index = _body.Instructions.Count;
 		var instr = _body.InsertInstruction(index, OpCodes.Nop);
@@ -1723,61 +1804,115 @@ public sealed class IlInstructionsViewModel : ObservableObject
 
 	private void RemoveInstruction()
 	{
-		if (!IsEditable || SelectedInstruction is not { } sel)
+		if (!IsEditable)
 			return;
-		var index = sel.Index;
+		var rows = GetTargetRows();
+		if (rows.Count == 0)
+			return;
+		var firstIndex = rows[0].Index;
 		RecordUndo();
-		_body.RemoveInstruction(sel.Model);
-		var select = _body.GetInstruction(Math.Min(index, _body.Instructions.Count - 1));
+		foreach (var row in rows.OrderByDescending(r => r.Index))
+			_body.RemoveInstruction(row.Model);
+		var select = _body.GetInstruction(Math.Min(firstIndex, _body.Instructions.Count - 1));
 		RebuildRows(selectInstruction: select);
 		RecomputeValidation(updateInstructionText: true);
 	}
 
 	private void MoveInstruction(int delta)
 	{
-		if (!IsEditable || SelectedInstruction is not { } sel)
+		if (!IsEditable)
 			return;
-		var from = sel.Index;
-		var to = from + delta;
-		if (to < 0 || to >= _body.Instructions.Count)
+		var rows = GetTargetRows();
+		if (rows.Count == 0)
 			return;
+		var ordered = delta < 0 ? rows : rows.OrderByDescending(r => r.Index).ToList();
+		var moved = false;
+		var anchor = rows[0];
 		RecordUndo();
-		_body.MoveInstruction(from, to);
-		RebuildRows(selectInstruction: sel.Model);
+		foreach (var row in ordered)
+		{
+			var from = row.Model.Index;
+			var to = from + delta;
+			if (from < 0 || to < 0 || to >= _body.Instructions.Count)
+				continue;
+			_body.MoveInstruction(from, to);
+			moved = true;
+		}
+		if (!moved)
+			return;
+		RebuildRows(selectInstruction: anchor.Model);
 		RecomputeValidation(updateInstructionText: true);
 	}
 
 	private void DuplicateInstruction()
 	{
-		if (!IsEditable || SelectedInstruction is not { } sel)
+		if (!IsEditable)
+			return;
+		var rows = GetTargetRows();
+		if (rows.Count == 0)
 			return;
 		RecordUndo();
-		var copy = _body.DuplicateInstruction(sel.Index);
-		RebuildRows(selectInstruction: copy);
+		IlInstructionModel? lastCopy = null;
+		foreach (var row in rows.OrderBy(r => r.Index))
+		{
+			var copy = _body.DuplicateInstruction(row.Model.Index);
+			lastCopy = copy;
+		}
+		RebuildRows(selectInstruction: lastCopy);
 		RecomputeValidation(updateInstructionText: true);
 	}
 
 	private void ReplaceWithNop()
 	{
-		if (!IsEditable || SelectedInstruction is not { } sel)
+		if (!IsEditable)
+			return;
+		var rows = GetTargetRows();
+		if (rows.Count == 0)
 			return;
 		RecordUndo();
-		sel.Model.SetOpCode(OpCodes.Nop);
+		foreach (var row in rows)
+			row.Model.SetOpCode(OpCodes.Nop);
+		RebuildRows(selectInstruction: rows[0].Model);
 		RecomputeValidation(updateInstructionText: true);
 	}
 
 	private void ReplaceWithMultipleNops()
 	{
-		if (!IsEditable || SelectedInstruction is not { } sel)
+		if (!IsEditable)
+			return;
+		var rows = GetTargetRows();
+		if (rows.Count == 0)
 			return;
 		RecordUndo();
-		var size = (int)sel.Model.GetInstructionSize();
-		var index = sel.Index;
-		sel.Model.SetOpCode(OpCodes.Nop);
-		for (var i = 1; i < size; i++)
-			_body.InsertInstruction(index + i, OpCodes.Nop);
-		RebuildRows(selectInstruction: sel.Model);
+		foreach (var row in rows.OrderByDescending(r => r.Index))
+		{
+			if (row.Model.OpCode.Code == Code.Nop)
+				continue;
+			var size = (int)row.Model.GetInstructionSize();
+			var index = row.Model.Index;
+			row.Model.SetOpCode(OpCodes.Nop);
+			for (var i = 1; i < size; i++)
+				_body.InsertInstruction(index + i, OpCodes.Nop);
+		}
+		RebuildRows(selectInstruction: rows[0].Model);
 		RecomputeValidation(updateInstructionText: true);
+	}
+
+	private void RemoveInstructionAndAddPops()
+	{
+		if (!IsEditable)
+			return;
+		var rows = GetTargetRows();
+		if (rows.Count == 0)
+			return;
+		RecordUndo();
+		var anchor = rows[0].Model;
+		var changed = IlMethodEditor.RemoveInstructionsAndAddPops(_body, rows.Select(r => r.Model));
+		if (changed == 0)
+			return;
+		RebuildRows(selectInstruction: _body.Instructions.Contains(anchor) ? anchor : _body.Instructions.FirstOrDefault());
+		RecomputeValidation(updateInstructionText: true);
+		SetStatusMessage(changed == 1 ? "Removed instruction and added pops." : $"Removed {changed} instructions and added pops.");
 	}
 
 	private static Code? InvertBcc(Code code) => code switch
@@ -1811,13 +1946,19 @@ public sealed class IlInstructionsViewModel : ObservableObject
 
 	private void InvertBranch()
 	{
-		if (!IsEditable || SelectedInstruction is not { } sel)
+		if (!IsEditable)
 			return;
-		var code = InvertBcc(sel.Model.OpCode.Code);
-		if (code is null)
+		var rows = GetTargetRows().Where(r => InvertBcc(r.Model.OpCode.Code) is not null).ToList();
+		if (rows.Count == 0)
 			return;
 		RecordUndo();
-		sel.Model.SetOpCode(code.Value.ToOpCode());
+		foreach (var row in rows)
+		{
+			var code = InvertBcc(row.Model.OpCode.Code);
+			if (code is not null)
+				row.Model.SetOpCode(code.Value.ToOpCode());
+		}
+		RebuildRows(selectInstruction: rows[0].Model);
 		RecomputeValidation(updateInstructionText: true);
 	}
 
@@ -1833,21 +1974,29 @@ public sealed class IlInstructionsViewModel : ObservableObject
 
 	private void ConvertBranchToUnconditional()
 	{
-		if (!IsEditable || SelectedInstruction is not { } sel)
+		if (!IsEditable)
 			return;
-		var popCount = GetBccPopCount(sel.Model.OpCode.Code);
-		if (popCount <= 0)
+		var rows = GetTargetRows().Where(r => GetBccPopCount(r.Model.OpCode.Code) > 0).ToList();
+		if (rows.Count == 0)
 			return;
 		RecordUndo();
-		var target = sel.Model.BranchTarget;
-		var index = sel.Index;
-		sel.Model.SetOpCode(OpCodes.Pop);
-		for (var i = 1; i < popCount; i++)
-			_body.InsertInstruction(index + i, OpCodes.Pop);
-		var br = _body.InsertInstruction(index + popCount, OpCodes.Br);
-		br.BranchTarget = target;
+		IlInstructionModel? lastBr = null;
+		foreach (var row in rows.OrderByDescending(r => r.Index))
+		{
+			var popCount = GetBccPopCount(row.Model.OpCode.Code);
+			if (popCount <= 0)
+				continue;
+			var target = row.Model.BranchTarget;
+			var index = row.Model.Index;
+			row.Model.SetOpCode(OpCodes.Pop);
+			for (var i = 1; i < popCount; i++)
+				_body.InsertInstruction(index + i, OpCodes.Pop);
+			var br = _body.InsertInstruction(index + popCount, OpCodes.Br);
+			br.BranchTarget = target;
+			lastBr = br;
+		}
 		_body.Renumber();
-		RebuildRows(selectInstruction: br);
+		RebuildRows(selectInstruction: lastBr ?? rows[0].Model);
 		RecomputeValidation(updateInstructionText: true);
 	}
 
@@ -2086,20 +2235,20 @@ public sealed class IlInstructionsViewModel : ObservableObject
 
 	public string BuildMetadataTokensText(IEnumerable<int>? instructionIndices = null)
 	{
-		var indices = instructionIndices?.ToList() ?? (SelectedInstruction is { } sel ? new List<int> { sel.Index } : null);
+		var indices = instructionIndices?.ToList() ?? (GetTargetRows() is { Count: > 0 } rows ? rows.Select(r => r.Index).ToList() : null);
 		var tokens = IlMethodEditor.GetMetadataTokens(_body, indices);
 		return string.Join(Environment.NewLine, tokens.Select(t => $"0x{t:X8}"));
 	}
 
 	public string BuildRvasText(IEnumerable<int>? instructionIndices = null)
 	{
-		var indices = instructionIndices?.ToList() ?? (SelectedInstruction is { } sel ? new List<int> { sel.Index } : null);
+		var indices = instructionIndices?.ToList() ?? (GetTargetRows() is { Count: > 0 } rows ? rows.Select(r => r.Index).ToList() : null);
 		return string.Join(Environment.NewLine, IlMethodEditor.GetInstructionRvas(_body, indices).Select(r => $"0x{r:X8}"));
 	}
 
 	public string BuildFileOffsetsText(IEnumerable<int>? instructionIndices = null)
 	{
-		var indices = instructionIndices?.ToList() ?? (SelectedInstruction is { } sel ? new List<int> { sel.Index } : null);
+		var indices = instructionIndices?.ToList() ?? (GetTargetRows() is { Count: > 0 } rows ? rows.Select(r => r.Index).ToList() : null);
 		return string.Join(Environment.NewLine, IlMethodEditor.GetInstructionFileOffsets(_body, indices).Select(o => $"0x{o:X8}"));
 	}
 

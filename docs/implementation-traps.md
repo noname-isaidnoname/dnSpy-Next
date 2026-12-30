@@ -1213,3 +1213,45 @@ instead.
 * AvaloniaEdit has no public `TextView.LineHeightFactor` to map the baseline minimum-line-spacing
   option; apply visible padding/row metrics instead of trying to set that internal property.
 
+
+### 66. Signature conventions, function pointers and generic call pops (12/30/2026 07:43 PM)
+* dnlib `CallingConvention` low values are a nibble enum, not independent flags;
+  `StdCall | VarArg` evaluates to `LocalSig`. A vararg sentinel is carried by
+  `ParamsAfterSentinel`; only set `VarArg` when no other convention bits are set instead of OR-ing
+  it on top of `StdCall`/etc.
+* `TypeNameParserContext.SplitAssemblyQualifier` must track `( )` nesting as well as `< >` and
+  `[ ]`; otherwise explicit `fnptr[...](void, int, ...)` is truncated at the first parameter comma.
+  Array shapes with sizes but no explicit lower bounds leave `ArraySig.LowerBounds` empty.
+* `IlMethodEditor.EditTypeSpec` on a plain `TypeDef`/`TypeRef` signature must reuse the existing
+  clone row by full name/resolution scope. A freshly parsed corlib `TypeRefUser` added with
+  `UpdateRowId` gets an unreferenced token that dnlib drops on write, so validation fails unless the
+  row is parked or preferably resolved to the existing row.
+* `RemoveInstructionsAndAddPops` must resolve `TypeSpec` generic arguments and `MethodSpec` generic
+  method arguments before reading a call's return type. Otherwise a call to a generic method such
+  as `Interlocked.CompareExchange<T>` pushes a `!!0` default local into a non-generic method,
+  creating validation errors and an unresolvable `TypeSpec` token.
+* Signature/token editors swap `assembly.Module` to a newly loaded clone. An `IlMethodBodyModel`
+  loaded before the swap still points its `SourceModule` at the disposed old module, so
+  `IlMethodEditor.Validate` cannot resolve tokens created in the new module until
+  `IlInstructionsViewModel.RecomputeValidation` reattaches `_body.SourceModule = _assembly.Module`.
+* Debugger/App tests that resolve the repository root or source paths from `AppContext.BaseDirectory`
+  must run with the test output physically under the worktree: redirecting `bin` via symlink to a
+  shared build directory makes `FindRepoRoot`/PDB source-path lookups miss `samples/*/Program.cs`.
+  Also keep redirected `TMPDIR` paths short: Unix-domain socket paths are limited to 108 characters,
+  so `SingleInstanceServiceTests` fails if `TMPDIR` points to a long `/home/...` directory.
+
+### 67. Metadata editor view-model derived state order (12/30/2026 07:43 PM)
+* `MetadataEditorViewModel` runs `Restore`/method-choice population in its constructor before
+  `MainWindow` assigns `Workspace`; the `Workspace` setter must rebuild `DeclarationChoices` and
+  remap existing override rows, or external workspace override targets never appear in the
+  dialog's declaration list.
+* `ErrorMessage` prefers an operation error from a failed `Apply` over the live validation error;
+  `Revalidate` must clear that operation error whenever fields change, otherwise fixing an invalid
+  value leaves the stale `Apply` error and `CanSave=false`.
+* Moving/adding/removing metadata parameter rows must renumber `ParameterRowViewModel.Sequence` in
+  row order. Edit-method rows load explicit sequences, while new rows have no sequence; after a
+  move the core assigns the new row `i+1`, colliding with the loaded row's old sequence and
+  throwing `Duplicate parameter sequence 1`.
+* `tests/DnSpy.App.Tests`/Tear hosts write build artifacts under `/tmp`; when `/tmp` is a small
+  tmpfs shared with other worktrees, redirect `TMPDIR` (and bun caches) to a directory on the
+  large disk before building/testing.

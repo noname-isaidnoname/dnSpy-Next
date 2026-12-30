@@ -2,6 +2,7 @@ using Avalonia;
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -199,116 +200,409 @@ public partial class IlInstructionsDialog : Window
 	{
 		if (ViewModel?.SelectedInstruction is not { } row)
 			return;
-		var memberRef = ViewModel.SelectedMemberRef;
-		var methodSpec = ViewModel.SelectedMethodSpec;
-		if (memberRef is null && methodSpec is null)
-		{
-			ViewModel.SetStatusMessage("Select an instruction whose operand is a MemberRef or MethodSpec.");
-			return;
-		}
-		var result = memberRef is not null
-			? await EditMemberRefAsync(memberRef)
-			: await EditMethodSpecAsync(methodSpec!);
-		if (result is not null)
-			ViewModel.ApplySignatureEditResult(row, result);
+		await EditOrCreateSignatureForRowAsync(row);
 	}
 
-	private async Task<IlTokenImportResult?> EditMemberRefAsync(MemberRef mr)
+	private async void NewOperandForSelected_Click(object? sender, RoutedEventArgs e)
 	{
-		var parent = new TextBox { Text = mr.Class is ITypeDefOrRef tdr ? TypeNameFormatter.FormatTypeDefOrRef(tdr) : "", MinHeight = 28 };
-		var name = new TextBox { Text = mr.Name?.String ?? "", MinHeight = 28 };
-		var isField = new CheckBox { Content = "Field", IsChecked = mr.FieldSig is not null };
-		var fieldType = new TextBox { Text = mr.FieldSig is not null ? TypeNameFormatter.FormatEditable(mr.FieldSig.Type) : "System.Object", MinHeight = 28 };
-		var returnType = new TextBox { Text = mr.MethodSig is not null ? TypeNameFormatter.FormatEditable(mr.MethodSig.RetType) : "System.Void", MinHeight = 28 };
-		var paramTypes = new TextBox { Text = mr.MethodSig is not null ? string.Join(", ", mr.MethodSig.Params.Select(TypeNameFormatter.FormatEditable)) : "", MinHeight = 28 };
-		var stack = new StackPanel { Spacing = 6, Margin = new Thickness(12) };
-		void AddField(string label, Control control)
+		if (ViewModel?.SelectedInstruction is not { } row)
+			return;
+		await NewOperandForRowAsync(row);
+	}
+
+	private async Task EditOrCreateSignatureForRowAsync(IlInstructionRowViewModel row)
+	{
+		var assembly = ViewModel!.Assembly;
+		var kind = row.Model.OperandKind;
+		object? resolved = null;
+		if (row.Model.MetadataToken != 0)
 		{
-			stack.Children.Add(new TextBlock { Text = label, FontSize = 11.5, Opacity = 0.8 });
-			stack.Children.Add(control);
+			try { resolved = assembly.Module.ResolveToken((int)row.Model.MetadataToken); }
+			catch { resolved = null; }
 		}
-		AddField("Parent type", parent);
-		AddField("Name", name);
-		stack.Children.Add(isField);
-		AddField("Field type", fieldType);
-		AddField("Method return type", returnType);
-		AddField("Method parameter types (comma separated)", paramTypes);
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
-		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
-		buttons.Children.Add(cancel);
-		buttons.Children.Add(ok);
-		stack.Children.Add(buttons);
+		if (resolved is MemberRef mr)
+		{
+			var options = CreateMemberRefOptions(mr);
+			var edited = await SignatureEditorDialogs.EditMemberRefAsync(this, assembly, options, ViewModel.Assembly.Module);
+			if (edited is null)
+				return;
+			var result = IlMethodEditor.EditMemberRef(assembly, edited);
+			ViewModel.ApplySignatureEditResult(row, result);
+			return;
+		}
+		if (resolved is MethodSpec ms)
+		{
+			var options = CreateMethodSpecOptions(ms);
+			var edited = await SignatureEditorDialogs.EditMethodSpecAsync(this, assembly, options, ViewModel.Assembly.Module);
+			if (edited is null)
+				return;
+			var result = IlMethodEditor.EditMethodSpec(assembly, edited);
+			ViewModel.ApplySignatureEditResult(row, result);
+			return;
+		}
+		if (resolved is StandAloneSig sas && (sas.MethodSig ?? sas.Signature as MethodSig) is { } sig)
+		{
+			var edited = await SignatureEditorDialogs.PickMethodSigAsync(this, assembly, sig, isProperty: false, module: ViewModel.Assembly.Module, title: "Edit StandAloneSig Signature");
+			if (edited is null)
+				return;
+			var result = IlMethodEditor.EditStandAloneMethodSig(assembly, new MethodSigEditOptions
+			{
+				ExistingToken = sas.MDToken.Raw,
+				ReturnType = TypeNameFormatter.FormatEditable(edited.RetType),
+				ParameterTypes = edited.Params.Select(TypeNameFormatter.FormatEditable).ToList(),
+				ParameterTypesAfterSentinel = edited.ParamsAfterSentinel?.Select(TypeNameFormatter.FormatEditable).ToList() ?? new(),
+				CallingConvention = edited.CallingConvention & CallingConvention.Mask,
+				HasThis = edited.HasThis,
+				ExplicitThis = (edited.CallingConvention & CallingConvention.ExplicitThis) != 0,
+				GenericFlag = (edited.CallingConvention & CallingConvention.Generic) != 0 || edited.GenParamCount > 0,
+				GenericParameterCount = edited.GenParamCount,
+			});
+			ViewModel.ApplySignatureEditResult(row, result);
+			return;
+		}
+		if (resolved is TypeSpec ts)
+		{
+			var edited = await SignatureEditorDialogs.EditTypeSpecAsync(this, assembly, new TypeSpecEditOptions
+			{
+				ExistingToken = ts.MDToken.Raw,
+				Signature = TypeNameFormatter.FormatEditable(ts.TypeSig),
+			}, ViewModel.Assembly.Module);
+			if (edited is null)
+				return;
+			var result = IlMethodEditor.EditTypeSpec(assembly, edited);
+			ViewModel.ApplySignatureEditResult(row, result);
+			return;
+		}
+		if (kind == IlOperandKind.MethodSig)
+		{
+			await CreateMethodSigOperandAsync(row);
+			return;
+		}
+		if (kind is IlOperandKind.Field or IlOperandKind.Method or IlOperandKind.Token or IlOperandKind.Type)
+		{
+			await NewOperandForRowAsync(row);
+			return;
+		}
+		ViewModel.SetStatusMessage("Select an instruction whose operand is a token, MemberRef, MethodSpec, TypeSpec or StandAloneSig.");
+	}
+
+	private async void NewOperand_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel?.SelectedInstruction is not { } selected)
+			return;
+		var row = sender is Control { DataContext: IlInstructionRowViewModel direct } ? direct : selected;
+		await NewOperandForRowAsync(row);
+	}
+
+	private async Task NewOperandForRowAsync(IlInstructionRowViewModel row)
+	{
+		if (ViewModel is null)
+			return;
+		var kind = row.Model.OperandKind;
+		var choices = new List<(string Key, string Label)>();
+		switch (kind)
+		{
+		case IlOperandKind.Field:
+			choices.Add(("fieldref", "New Field MemberRef…"));
+			choices.Add(("pick", "Pick Existing Field Token…"));
+			break;
+		case IlOperandKind.Method:
+			choices.Add(("methodref", "New Method MemberRef…"));
+			choices.Add(("methodspec", "New MethodSpec…"));
+			choices.Add(("pick", "Pick Existing Method Token…"));
+			break;
+		case IlOperandKind.Token:
+			choices.Add(("typespec", "New TypeSpec…"));
+			choices.Add(("typeref", "Pick TypeDef / TypeRef…"));
+			choices.Add(("fieldref", "New Field MemberRef…"));
+			choices.Add(("methodref", "New Method MemberRef…"));
+			choices.Add(("methodspec", "New MethodSpec…"));
+			choices.Add(("pick", "Pick Existing Token…"));
+			break;
+		case IlOperandKind.Type:
+			choices.Add(("typespec", "New TypeSpec…"));
+			choices.Add(("typeref", "Pick TypeDef / TypeRef…"));
+			break;
+		case IlOperandKind.MethodSig:
+			choices.Add(("methodsig", "New Method Signature (StandAloneSig)…"));
+			break;
+		default:
+			ViewModel.SetStatusMessage("This operand does not use a metadata token.");
+			return;
+		}
+		string key;
+		if (choices.Count == 1)
+			key = choices[0].Key;
+		else
+		{
+			var picked = await PickChoiceAsync("New Operand", "Choose how to create or pick the operand:", choices);
+			if (picked is null)
+				return;
+			key = picked;
+		}
+		switch (key)
+		{
+		case "pick":
+		case "typeref":
+			await ViewModel.EditTokenOperandAsync(row);
+			return;
+		case "typespec":
+			await CreateTypeSpecOperandAsync(row);
+			return;
+		case "fieldref":
+			await CreateMemberRefOperandAsync(row, isField: true);
+			return;
+		case "methodref":
+			await CreateMemberRefOperandAsync(row, isField: false);
+			return;
+		case "methodspec":
+			await CreateMethodSpecOperandAsync(row);
+			return;
+		case "methodsig":
+			await CreateMethodSigOperandAsync(row);
+			return;
+		}
+	}
+
+	private async Task<string?> PickChoiceAsync(string title, string prompt, IReadOnlyList<(string Key, string Label)> choices)
+	{
+		var panel = new StackPanel { Margin = new Thickness(14), Spacing = 6 };
+		panel.Children.Add(new TextBlock { Text = prompt, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
 		var win = new Window
 		{
-			Title = "Edit MemberRef Signature",
-			Width = 500,
+			Title = title,
+			Width = 420,
 			SizeToContent = SizeToContent.Height,
 			CanResize = false,
 			WindowStartupLocation = WindowStartupLocation.CenterOwner,
-			Content = stack,
+			ShowInTaskbar = false,
+			Content = panel,
 		};
-		ok.Click += (_, _) => win.Close(true);
-		cancel.Click += (_, _) => win.Close(false);
-		var accepted = await win.ShowDialog<bool?>(this);
-		if (accepted != true)
-			return null;
+		string? result = null;
+		foreach (var (key, label) in choices)
+		{
+			var button = new Button { Content = label, HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 30 };
+			button.Click += (_, _) => { result = key; win.Close(key); };
+			panel.Children.Add(button);
+		}
+		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 0, 0) };
+		cancel.Click += (_, _) => win.Close(null);
+		panel.Children.Add(cancel);
+		await win.ShowDialog<string?>(this);
+		return result;
+	}
+
+	private async Task CreateTypeSpecOperandAsync(IlInstructionRowViewModel row)
+	{
+		if (ViewModel is null)
+			return;
+		var (ownerType, ownerMethod) = GetCurrentOwnerContext();
+		var options = await SignatureEditorDialogs.EditTypeSpecAsync(this, ViewModel.Assembly, null, ViewModel.Assembly.Module, ownerType, ownerMethod);
+		if (options is null)
+			return;
+		var result = IlMethodEditor.EditTypeSpec(ViewModel.Assembly, options);
+		ViewModel.ApplyCreatedTokenResult(row, result, "TypeSpec");
+	}
+
+	private async Task CreateMemberRefOperandAsync(IlInstructionRowViewModel row, bool isField)
+	{
+		if (ViewModel is null)
+			return;
+		var (ownerType, _) = GetCurrentOwnerContext();
+		var initial = new MemberRefEditOptions
+		{
+			ParentType = ownerType is not null ? TypeNameFormatter.FormatTypeDefOrRef(ownerType) : "System.Object",
+			Name = isField ? "Field" : "Method",
+			IsField = isField,
+		};
+		var options = await SignatureEditorDialogs.EditMemberRefAsync(this, ViewModel.Assembly, initial, ViewModel.Assembly.Module);
+		if (options is null)
+			return;
+		var result = IlMethodEditor.EditMemberRef(ViewModel.Assembly, options);
+		ViewModel.ApplyCreatedTokenResult(row, result, isField ? "field MemberRef" : "method MemberRef");
+	}
+
+	private async Task CreateMethodSpecOperandAsync(IlInstructionRowViewModel row)
+	{
+		if (ViewModel is null)
+			return;
+		var initial = new MethodSpecEditOptions();
+		if (row.Model.MetadataToken != 0)
+		{
+			try
+			{
+				var resolved = ViewModel.Assembly.Module.ResolveToken((int)row.Model.MetadataToken);
+				if (resolved is MethodDef md)
+					initial.MethodToken = md.MDToken.Raw;
+				else if (resolved is MemberRef mr)
+					initial.MethodToken = mr.MDToken.Raw;
+			}
+			catch
+			{
+			}
+		}
+		var options = await SignatureEditorDialogs.EditMethodSpecAsync(this, ViewModel.Assembly, initial, ViewModel.Assembly.Module);
+		if (options is null)
+			return;
+		var result = IlMethodEditor.EditMethodSpec(ViewModel.Assembly, options);
+		ViewModel.ApplyCreatedTokenResult(row, result, "MethodSpec");
+	}
+
+	private async Task CreateMethodSigOperandAsync(IlInstructionRowViewModel row)
+	{
+		if (ViewModel is null)
+			return;
+		MethodSig? current = null;
+		uint? existingToken = null;
+		if (row.Model.MetadataToken != 0)
+		{
+			try
+			{
+				if (ViewModel.Assembly.Module.ResolveToken((int)row.Model.MetadataToken) is StandAloneSig sas)
+				{
+					existingToken = sas.MDToken.Raw;
+					current = sas.MethodSig ?? sas.Signature as MethodSig;
+				}
+			}
+			catch
+			{
+			}
+		}
+		var sig = await SignatureEditorDialogs.PickMethodSigAsync(this, ViewModel.Assembly, current, isProperty: false, module: ViewModel.Assembly.Module, title: "Create Method Signature");
+		if (sig is null)
+			return;
+		var options = new MethodSigEditOptions
+		{
+			ExistingToken = existingToken,
+			ReturnType = TypeNameFormatter.FormatEditable(sig.RetType),
+			ParameterTypes = sig.Params.Select(TypeNameFormatter.FormatEditable).ToList(),
+			ParameterTypesAfterSentinel = sig.ParamsAfterSentinel?.Select(TypeNameFormatter.FormatEditable).ToList() ?? new(),
+			CallingConvention = sig.CallingConvention & CallingConvention.Mask,
+			HasThis = sig.HasThis,
+			ExplicitThis = (sig.CallingConvention & CallingConvention.ExplicitThis) != 0,
+			GenericFlag = (sig.CallingConvention & CallingConvention.Generic) != 0 || sig.GenParamCount > 0,
+			GenericParameterCount = sig.GenParamCount,
+		};
+		var result = IlMethodEditor.EditStandAloneMethodSig(ViewModel.Assembly, options);
+		ViewModel.ApplyCreatedTokenResult(row, result, "StandAloneSig");
+	}
+
+	private (TypeDef? OwnerType, MethodDef? OwnerMethod) GetCurrentOwnerContext()
+	{
+		if (ViewModel is null)
+			return (null, null);
+		try
+		{
+			var method = ViewModel.Assembly.Module.ResolveToken(ViewModel.MethodToken) as MethodDef;
+			return (method?.DeclaringType, method);
+		}
+		catch
+		{
+			return (null, null);
+		}
+	}
+
+	private static MemberRefEditOptions CreateMemberRefOptions(MemberRef mr)
+	{
 		var options = new MemberRefEditOptions
 		{
 			ExistingToken = mr.MDToken.Raw,
-			ParentType = parent.Text ?? "",
-			Name = name.Text ?? "",
-			IsField = isField.IsChecked == true,
-			FieldType = fieldType.Text ?? "System.Object",
-			ReturnType = returnType.Text ?? "System.Void",
-			ParameterTypes = (paramTypes.Text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(p => p.Length > 0).ToList(),
+			ParentType = mr.Class is ITypeDefOrRef tdr ? TypeNameFormatter.FormatTypeDefOrRef(tdr) : "",
+			Name = mr.Name?.String ?? "",
+			IsField = mr.FieldSig is not null,
+			FieldType = mr.FieldSig is not null ? TypeNameFormatter.FormatEditable(mr.FieldSig.Type) : "System.Object",
+			ReturnType = mr.MethodSig is not null ? TypeNameFormatter.FormatEditable(mr.MethodSig.RetType) : "System.Void",
 		};
-		// Ensure the row exists in the live module after other edits.
-		return IlMethodEditor.EditMemberRef(ViewModel!.Assembly, options);
+		if (mr.MethodSig is { } msig)
+		{
+			options.ParameterTypes = msig.Params.Select(TypeNameFormatter.FormatEditable).ToList();
+			options.ParameterTypesAfterSentinel = msig.ParamsAfterSentinel?.Select(TypeNameFormatter.FormatEditable).ToList() ?? new();
+			options.CallingConvention = msig.CallingConvention & CallingConvention.Mask;
+			options.HasThis = (msig.CallingConvention & CallingConvention.HasThis) != 0;
+			options.ExplicitThis = (msig.CallingConvention & CallingConvention.ExplicitThis) != 0;
+			options.GenericFlag = (msig.CallingConvention & CallingConvention.Generic) != 0 || msig.GenParamCount > 0;
+			options.GenericParameterCount = msig.GenParamCount;
+			if (msig.ParamsAfterSentinel is not null)
+				options.SentinelParameterIndex = msig.Params.Count;
+		}
+		return options;
 	}
 
-	private async Task<IlTokenImportResult?> EditMethodSpecAsync(MethodSpec ms)
+	private static MethodSpecEditOptions CreateMethodSpecOptions(MethodSpec ms)
 	{
-		var methodToken = new TextBox { Text = ms.Method is IMDTokenProvider p ? $"0x{p.MDToken.Raw:X8}" : "", MinHeight = 28 };
-		var args = new TextBox { Text = ms.Instantiation is GenericInstMethodSig gis ? string.Join(", ", gis.GenericArguments.Select(TypeNameFormatter.FormatEditable)) : "", MinHeight = 28 };
-		var stack = new StackPanel { Spacing = 6, Margin = new Thickness(12) };
-		stack.Children.Add(new TextBlock { Text = "Method token (e.g. 0x06000001 or 0x0A000001)", FontSize = 11.5, Opacity = 0.8 });
-		stack.Children.Add(methodToken);
-		stack.Children.Add(new TextBlock { Text = "Generic arguments (comma separated)", FontSize = 11.5, Opacity = 0.8 });
-		stack.Children.Add(args);
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
-		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
-		buttons.Children.Add(cancel);
-		buttons.Children.Add(ok);
-		stack.Children.Add(buttons);
-		var win = new Window
-		{
-			Title = "Edit MethodSpec Signature",
-			Width = 440,
-			SizeToContent = SizeToContent.Height,
-			CanResize = false,
-			WindowStartupLocation = WindowStartupLocation.CenterOwner,
-			Content = stack,
-		};
-		ok.Click += (_, _) => win.Close(true);
-		cancel.Click += (_, _) => win.Close(false);
-		var accepted = await win.ShowDialog<bool?>(this);
-		if (accepted != true)
-			return null;
-		var tokenText = (methodToken.Text ?? "").Trim();
-		uint methodTok = 0;
-		if (tokenText.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
-			uint.TryParse(tokenText[2..], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out methodTok);
-		else
-			uint.TryParse(tokenText, out methodTok);
 		var options = new MethodSpecEditOptions
 		{
 			ExistingToken = ms.MDToken.Raw,
-			MethodToken = methodTok,
-			GenericArguments = (args.Text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(a => a.Length > 0).ToList(),
+			MethodToken = ms.Method is IMDTokenProvider p ? p.MDToken.Raw : 0,
 		};
-		return IlMethodEditor.EditMethodSpec(ViewModel!.Assembly, options);
+		if (ms.Instantiation is GenericInstMethodSig gis)
+			options.GenericArguments = gis.GenericArguments.Select(TypeNameFormatter.FormatEditable).ToList();
+		return options;
+	}
+
+	private async void InstructionsList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+	{
+		if (ViewModel is null || InstructionsList is null)
+			return;
+		var rows = InstructionsList.SelectedItems?.OfType<IlInstructionRowViewModel>().ToList() ?? new List<IlInstructionRowViewModel>();
+		ViewModel.SetSelectedInstructions(rows);
+	}
+
+	private void RunCommand(RelayCommand? command)
+	{
+		if (command?.CanExecute(null) == true)
+			command.Execute(null);
+	}
+
+	private void InsertBefore_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.AddInstructionBeforeCommand);
+	private void InsertAfter_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.AddInstructionCommand);
+	private void RemoveInstructions_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.RemoveInstructionCommand);
+	private void MoveUp_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.MoveUpCommand);
+	private void MoveDown_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.MoveDownCommand);
+	private void Nop_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.ReplaceWithNopCommand);
+	private void MultiNop_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.ReplaceWithMultipleNopsCommand);
+	private void InvertBranch_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.InvertBranchCommand);
+	private void ToPopBr_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.ConvertBranchToUnconditionalCommand);
+	private void RemoveAddPops_Click(object? sender, RoutedEventArgs e) => RunCommand(ViewModel?.RemoveInstructionAndAddPopsCommand);
+
+	private async void BrowseLocalType_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel?.SelectedLocal is not { } local)
+			return;
+		var current = (local.TypeText ?? "").Trim();
+		var isPinned = local.IsPinned;
+		if (current.StartsWith("pinned ", StringComparison.Ordinal))
+		{
+			isPinned = true;
+			current = current["pinned ".Length..].TrimStart();
+		}
+		TypeDef? ownerType = null;
+		MethodDef? ownerMethod = null;
+		try
+		{
+			ownerMethod = ViewModel.Assembly.Module.ResolveToken(ViewModel.MethodToken) as MethodDef;
+			ownerType = ownerMethod?.DeclaringType;
+		}
+		catch
+		{
+		}
+		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, ViewModel.Assembly, current, ownerType, ownerMethod,
+			ViewModel.Assembly.Module, allowVoid: false, title: "Pick Local Type");
+		if (string.IsNullOrWhiteSpace(result))
+			return;
+		local.TypeText = result!;
+		if (result!.StartsWith("pinned ", StringComparison.Ordinal))
+		{
+			local.TypeText = result["pinned ".Length..].TrimStart();
+			local.IsPinned = true;
+		}
+		else if (isPinned && !result.Contains("pinned ", StringComparison.Ordinal))
+		{
+			// Preserve the separate Pinned checkbox unless the signature editor explicitly wrapped it.
+			local.IsPinned = isPinned;
+		}
+		ViewModel.RefreshFromModel();
+		ViewModel.Revalidate();
 	}
 
 	private void SimplifyAll_Click(object? sender, RoutedEventArgs e)
@@ -345,7 +639,10 @@ public partial class IlInstructionsDialog : Window
 	{
 		if (ViewModel is null)
 			return;
-		var indices = ViewModel.SelectedInstruction is { } sel ? new[] { sel.Index } : null;
+		var selected = ViewModel.SelectedInstructions.Count > 0
+			? ViewModel.SelectedInstructions.Select(r => r.Index).ToArray()
+			: (ViewModel.SelectedInstruction is { } sel ? new[] { sel.Index } : null);
+		int[]? indices = selected;
 		var result = IlMethodEditor.GetILBytes(ViewModel.Assembly, ViewModel.MethodToken, indices);
 		if (!result.Success)
 		{
@@ -355,7 +652,7 @@ public partial class IlInstructionsDialog : Window
 		var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
 		if (clipboard is not null)
 			await clipboard.SetTextAsync(result.Hex);
-		var what = indices is null ? "method body" : $"instruction #{indices[0]}";
+		var what = indices is null ? "method body" : indices.Length == 1 ? $"instruction #{indices[0]}" : $"{indices.Length} instructions";
 		ViewModel.SetStatusMessage($"Copied {result.Bytes.Length} byte(s) of {what} as hex{(result.HadUnknownBytes ? " (some bytes unknown)" : "")}.");
 	}
 

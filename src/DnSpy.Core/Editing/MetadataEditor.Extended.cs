@@ -178,8 +178,8 @@ public sealed partial class MetadataEditor
 	}
 
 	/// <summary>Merges a source module into a clone of the loaded assembly, validates and swaps it.</summary>
-	public MetadataEditResult MergeWithAssembly(LoadedAssembly assembly, byte[] sourceModuleBytes) =>
-		new ModuleMerger().Merge(assembly, sourceModuleBytes);
+	public MetadataEditResult MergeWithAssembly(LoadedAssembly assembly, byte[] sourceModuleBytes, byte[]? sourcePdbBytes = null) =>
+		new ModuleMerger().Merge(assembly, sourceModuleBytes, sourcePdbBytes);
 
 	/// <summary>Snapshot of all modules of a (possibly multi-module) assembly for undo/redo.</summary>
 	public sealed record AssemblySnapshot(

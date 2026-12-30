@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.IO.Compression;
+using System.Reflection.PortableExecutable;
 using dnlib.DotNet;
 using dnlib.DotNet.Emit;
 using dnlib.DotNet.MD;
@@ -7,10 +9,12 @@ using dnlib.DotNet.Writer;
 namespace DnSpy.Core;
 
 /// <summary>
-/// Simplified port of dnSpy.AsmEditor's ModuleImporter/Merge With Assembly: imports all
-/// non-conflicting types, members and resources from a source module into a target module,
-/// remapping tokens through a custom <see cref="ImportMapper"/>. Top-level type name conflicts
-/// are renamed using the baseline <c>Name__N</c> convention.
+/// Port of dnSpy.AsmEditor's ModuleImporter/Merge With Assembly: imports all non-conflicting
+/// types, members and resources from a source module into a target module, remapping tokens
+/// through a custom <see cref="ImportMapper"/>. Top-level type name conflicts are renamed using
+/// the baseline <c>Name__N</c> convention; embedded Microsoft.VisualBasic/Roslyn and COM TIA
+/// types are merged with matching target types. Complex marshal descriptors, declarative
+/// security attributes/custom attributes and PDB sequence points are copied from the source.
 /// </summary>
 public sealed class ModuleMerger
 {
@@ -25,6 +29,7 @@ public sealed class ModuleMerger
 		public Dictionary<PropertyDef, PropertyDef> PropertyMap { get; } = new();
 		public Dictionary<EventDef, EventDef> EventMap { get; } = new();
 		public Dictionary<GenericParam, GenericParam> GenericParamMap { get; } = new();
+		public HashSet<TypeDef> MergedExistingTypes { get; } = new();
 		public int ImportedTypes;
 		public int ImportedResources;
 	}
@@ -77,7 +82,7 @@ public sealed class ModuleMerger
 	}
 
 	/// <summary>Merges source module bytes into a clone of the target module, validates and swaps it.</summary>
-	public MetadataEditResult Merge(LoadedAssembly target, byte[] sourceModuleBytes)
+	public MetadataEditResult Merge(LoadedAssembly target, byte[] sourceModuleBytes, byte[]? sourcePdbBytes = null)
 	{
 		if (target is null)
 			return MetadataEditResult.Fail("No assembly is loaded.");
@@ -86,32 +91,145 @@ public sealed class ModuleMerger
 		try
 		{
 			var currentBytes = MetadataEditor.CaptureSnapshot(target);
-			using var targetClone = ModuleDefMD.Load(currentBytes, new ModuleCreationOptions
+			var targetPdbBytes = TryReadModulePdb(target, currentBytes);
+			var targetOptions = new ModuleCreationOptions
 			{
 				Context = new ModuleContext(target.Module.Context.AssemblyResolver),
 				TryToLoadPdbFromDisk = false,
-			});
-			using var sourceModule = ModuleDefMD.Load(sourceModuleBytes, new ModuleCreationOptions
+				PdbFileOrData = targetPdbBytes,
+			};
+			using var targetClone = ModuleDefMD.Load(currentBytes, targetOptions);
+			var sourcePdb = sourcePdbBytes ?? TryReadEmbeddedPdb(sourceModuleBytes);
+			var sourceOptions = new ModuleCreationOptions
 			{
 				Context = new ModuleContext(targetClone.Context.AssemblyResolver),
 				TryToLoadPdbFromDisk = false,
-			});
+				PdbFileOrData = sourcePdb,
+			};
+			using var sourceModule = ModuleDefMD.Load(sourceModuleBytes, sourceOptions);
 			if (IsNonSupportedMerge(target, sourceModule))
 				return MetadataEditResult.Fail($"Can't merge with {sourceModule.Assembly} because it's a dependency");
 			var summary = MergeInto(targetClone, sourceModule);
-			var bytes = MetadataEditor.SerializeClone(targetClone);
-			using (var check = ModuleDefMD.Load(bytes, new ModuleCreationOptions { TryToLoadPdbFromDisk = false }))
+			var (bytes, pdbBytes) = SerializeCloneWithPdb(targetClone);
+			var checkOptions = new ModuleCreationOptions { TryToLoadPdbFromDisk = false, PdbFileOrData = pdbBytes };
+			using (var check = ModuleDefMD.Load(bytes, checkOptions))
 			{
 				if (check is null)
 					return MetadataEditResult.Fail("Merged module failed validation.");
 			}
-			target.ReplaceEditedModule(bytes);
+			target.ReplaceEditedModule(bytes, pdbBytes);
 			return MetadataEditResult.Ok(null, $"Merged {summary.ImportedTypes} type(s), {summary.ImportedResources} resource(s)", bytes);
 		}
 		catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
 		{
 			return MetadataEditResult.Fail($"Merge failed: {ex.Message}");
 		}
+	}
+
+	/// <summary>Reads a portable PDB next to <paramref name="modulePath"/> or embedded in <paramref name="moduleBytes"/>.</summary>
+	public static byte[]? TryReadPdb(byte[] moduleBytes, string? modulePath = null)
+	{
+		if (!string.IsNullOrWhiteSpace(modulePath))
+		{
+			try
+			{
+				var pdbPath = Path.ChangeExtension(modulePath, ".pdb");
+				if (File.Exists(pdbPath))
+				{
+					var bytes = File.ReadAllBytes(pdbPath);
+					if (IsPortablePdb(bytes))
+						return bytes;
+				}
+			}
+			catch
+			{
+			}
+		}
+		return TryReadEmbeddedPdb(moduleBytes);
+	}
+
+	private static byte[]? TryReadModulePdb(LoadedAssembly assembly, byte[] moduleBytes)
+	{
+		try
+		{
+			var modulePath = assembly.GetModulePath(assembly.Module);
+			if (!string.IsNullOrWhiteSpace(modulePath))
+			{
+				var pdbPath = Path.ChangeExtension(modulePath, ".pdb");
+				if (File.Exists(pdbPath))
+				{
+					var bytes = File.ReadAllBytes(pdbPath);
+					if (IsPortablePdb(bytes))
+						return bytes;
+				}
+			}
+		}
+		catch
+		{
+		}
+		return TryReadEmbeddedPdb(moduleBytes);
+	}
+
+	private static bool IsPortablePdb(byte[] bytes) =>
+		bytes.Length >= 4 && BitConverter.ToUInt32(bytes, 0) == 0x424A5342;
+
+	private static byte[]? TryReadEmbeddedPdb(byte[] peBytes)
+	{
+		try
+		{
+			using var stream = new MemoryStream(peBytes, writable: false);
+			using var pe = new PEReader(stream, PEStreamOptions.LeaveOpen);
+			if (!pe.HasMetadata)
+				return null;
+			foreach (var entry in pe.ReadDebugDirectory())
+			{
+				if (entry.Type != DebugDirectoryEntryType.EmbeddedPortablePdb)
+					continue;
+				var offset = entry.DataPointer;
+				var size = entry.DataSize;
+				if (offset <= 0 || size <= 8 || offset + size > peBytes.Length)
+					continue;
+				using var image = new MemoryStream(peBytes, offset, size, writable: false, publiclyVisible: true);
+				var header = new byte[8];
+				if (image.Read(header, 0, header.Length) != header.Length)
+					continue;
+				if (header[0] != 'M' || header[1] != 'P' || header[2] != 'D' || header[3] != 'B')
+					continue;
+				using var deflate = new DeflateStream(image, CompressionMode.Decompress);
+				using var output = new MemoryStream();
+				deflate.CopyTo(output);
+				var pdb = output.ToArray();
+				if (IsPortablePdb(pdb))
+					return pdb;
+			}
+		}
+		catch
+		{
+		}
+		return null;
+	}
+
+	private static (byte[] ModuleBytes, byte[]? PdbBytes) SerializeCloneWithPdb(ModuleDef module)
+	{
+		using var stream = new MemoryStream();
+		var options = new ModuleWriterOptions(module)
+		{
+			Logger = DummyLogger.ThrowModuleWriterExceptionOnErrorInstance,
+		};
+		options.MetadataOptions.Flags |= MetadataFlags.PreserveAll | MetadataFlags.KeepOldMaxStack;
+		MetadataEditor.EnsureGenericParamKindConstraints(module);
+		MemoryStream? pdbStream = null;
+		if (module.PdbState is not null)
+		{
+			pdbStream = new MemoryStream();
+			options.WritePdb = true;
+			options.PdbStream = pdbStream;
+		}
+		module.Write(stream, options);
+		if (stream.Length == 0)
+			throw new InvalidOperationException("Merged module serialized to zero bytes.");
+		var pdbBytes = pdbStream is { Length: > 0 } ? pdbStream.ToArray() : null;
+		return (stream.ToArray(), pdbBytes);
 	}
 
 	public MergeSummary MergeInto(ModuleDef target, ModuleDef source)
@@ -122,13 +240,28 @@ public sealed class ModuleMerger
 		var mapper = new MergeImportMapper(ctx);
 		ctx.Importer = new Importer(target, ImporterOptions.TryToUseExistingAssemblyRefs, new GenericParamContext(), mapper);
 
-		// Phase 1: create all type shells (top-level conflicts renamed with __N).
-		var usedTopLevel = new HashSet<string>(target.Types.Select(t => (t.Namespace?.String ?? "") + "\0" + (t.Name?.String ?? "")), StringComparer.Ordinal);
+		// Phase 1: create all type shells (top-level conflicts renamed with __N), except
+		// embedded VB/Roslyn/COM TIA types that are merged with a matching target type.
+		var existingTopLevel = new Dictionary<string, TypeDef>(StringComparer.Ordinal);
+		foreach (var t in target.Types)
+		{
+			if (t.IsGlobalModuleType)
+				continue;
+			existingTopLevel.TryAdd((t.Namespace?.String ?? "") + "\0" + (t.Name?.String ?? ""), t);
+		}
+		var usedTopLevel = new HashSet<string>(existingTopLevel.Keys, StringComparer.Ordinal);
 		var shells = new List<(TypeDef Source, TypeDef Target)>();
 		foreach (var sourceType in source.Types)
 		{
 			if (sourceType.IsGlobalModuleType)
 				continue;
+			var key = (sourceType.Namespace?.String ?? "") + "\0" + (sourceType.Name?.String ?? "");
+			if (existingTopLevel.TryGetValue(key, out var existingType) && ShouldMergeExistingType(sourceType, existingType))
+			{
+				ctx.MergedExistingTypes.Add(existingType);
+				MergeExistingType(ctx, sourceType, existingType, shells);
+				continue;
+			}
 			var name = GetUniqueTopLevelName(sourceType, usedTopLevel);
 			var shell = new TypeDefUser(sourceType.Namespace, name) { Attributes = sourceType.Attributes };
 			target.Types.Add(shell);
@@ -155,9 +288,13 @@ public sealed class ModuleMerger
 				ctx.ImportedTypes++;
 			}
 		}
-		// Create field/method/property/event shells.
+		// Create field/method/property/event shells (merged existing types built their own shells).
 		foreach (var (sourceType, targetType) in shells)
+		{
+			if (ctx.MergedExistingTypes.Contains(targetType))
+				continue;
 			CreateMemberShells(ctx, sourceType, targetType);
+		}
 		// Global module members.
 		CreateMemberShells(ctx, source.GlobalType, target.GlobalType);
 
@@ -187,6 +324,250 @@ public sealed class ModuleMerger
 			var tick = original.LastIndexOf('`');
 			var cut = tick < 0 ? original.Length : tick;
 			candidate = original[..cut] + "__" + counter.ToString(CultureInfo.InvariantCulture) + original[cut..];
+		}
+	}
+
+	private static bool ShouldMergeExistingType(TypeDef source, TypeDef target)
+	{
+		if (HasEmbeddedAttribute(source, "Microsoft.VisualBasic.Embedded") && HasEmbeddedAttribute(target, "Microsoft.VisualBasic.Embedded"))
+			return true;
+		if (HasEmbeddedAttribute(source, "Microsoft.CodeAnalysis.EmbeddedAttribute") && HasEmbeddedAttribute(target, "Microsoft.CodeAnalysis.EmbeddedAttribute"))
+			return true;
+		if (IsTiaEquivalentType(source) && new SigComparer(SigComparerOptions.IgnoreModifiers | SigComparerOptions.DontCompareTypeScope).Equals(source, target))
+			return true;
+		return false;
+	}
+
+	private static bool HasEmbeddedAttribute(TypeDef type, string fullName)
+	{
+		var ca = type.CustomAttributes.Find(fullName);
+		return ca?.Constructor is MethodDef;
+	}
+
+	private static bool IsTiaEquivalentType(TypeDef type)
+	{
+		// Ported from dnSpy.AsmEditor's TIAHelper.IsTypeDefEquivalent: COM interop types
+		// embedding a TypeIdentifierAttribute or CompilerGenerated/InterfaceType attribute.
+		try
+		{
+			if (type.CustomAttributes.Find("System.Runtime.InteropServices.TypeIdentifierAttribute") is not null)
+				return true;
+			return false;
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private static readonly SigComparerOptions MergeSigOptions =
+		SigComparerOptions.IgnoreModifiers | SigComparerOptions.DontCompareTypeScope |
+		SigComparerOptions.TypeRefCanReferenceGlobalType | SigComparerOptions.PrivateScopeIsComparable;
+
+	private static string TypeKey(TypeDef type) => (type.Namespace?.String ?? "") + "\0" + (type.Name?.String ?? "");
+
+	private static bool FieldSigEquals(FieldDef a, FieldDef b)
+	{
+		if (!UTF8String.Equals(a.Name, b.Name))
+			return false;
+		var cmp = new SigComparer(MergeSigOptions);
+		try { return cmp.Equals(a.FieldSig, b.FieldSig); }
+		catch { return string.Equals(a.FieldSig?.Type?.FullName, b.FieldSig?.Type?.FullName, StringComparison.Ordinal); }
+	}
+
+	private static bool MethodSigEquals(MethodDef a, MethodDef b)
+	{
+		if (!UTF8String.Equals(a.Name, b.Name))
+			return false;
+		if (a.GenericParameters.Count != b.GenericParameters.Count)
+			return false;
+		var cmp = new SigComparer(MergeSigOptions);
+		try { return cmp.Equals(a.MethodSig, b.MethodSig); }
+		catch { return string.Equals(MethodSigFallback(a.MethodSig), MethodSigFallback(b.MethodSig), StringComparison.Ordinal); }
+	}
+
+	private static bool PropertySigEquals(PropertyDef a, PropertyDef b)
+	{
+		if (!UTF8String.Equals(a.Name, b.Name))
+			return false;
+		var cmp = new SigComparer(MergeSigOptions);
+		try { return cmp.Equals(a.PropertySig, b.PropertySig); }
+		catch { return string.Equals(PropertySigFallback(a.PropertySig), PropertySigFallback(b.PropertySig), StringComparison.Ordinal); }
+	}
+
+	private static string MethodSigFallback(MethodSig? sig) =>
+		sig is null ? "" : $"{sig.CallingConvention}|{sig.GenParamCount}|{sig.RetType?.FullName}({string.Join(",", sig.Params.Select(p => p.FullName))})";
+
+	private static string PropertySigFallback(PropertySig? sig) =>
+		sig is null ? "" : $"{sig.HasThis}|{sig.RetType?.FullName}({string.Join(",", sig.Params.Select(p => p.FullName))})";
+
+	private static bool EventSigEquals(EventDef a, EventDef b)
+	{
+		if (!UTF8String.Equals(a.Name, b.Name))
+			return false;
+		var cmp = new SigComparer(MergeSigOptions);
+		try { return cmp.Equals(a.EventType, b.EventType); }
+		catch { return string.Equals(a.EventType?.FullName, b.EventType?.FullName, StringComparison.Ordinal); }
+	}
+
+	private static void MergeExistingType(MergeContext ctx, TypeDef sourceType, TypeDef targetType, List<(TypeDef Source, TypeDef Target)> shells)
+	{
+		if (!ctx.TypeMap.ContainsKey(sourceType))
+		{
+			ctx.TypeMap[sourceType] = targetType;
+			shells.Add((sourceType, targetType));
+			ctx.MergedExistingTypes.Add(targetType);
+		}
+		// Generic parameters are rebuilt from the source type.
+		targetType.GenericParameters.Clear();
+		CreateGenericParamShells(ctx, sourceType.GenericParameters, targetType.GenericParameters);
+
+		// Match existing fields/methods/properties/events by signature; unmatched target members
+		// are deleted (baseline MergeEditedTypes semantics), unmatched source members are added.
+		var targetFields = targetType.Fields.ToList();
+		var matchedFields = new HashSet<FieldDef>();
+		foreach (var src in sourceType.Fields)
+		{
+			var match = targetFields.FirstOrDefault(t => !matchedFields.Contains(t) && FieldSigEquals(src, t));
+			if (match is not null)
+			{
+				matchedFields.Add(match);
+				ctx.FieldMap[src] = match;
+			}
+			else
+			{
+				var used = new HashSet<string>(targetType.Fields.Select(f => f.Name?.String ?? ""), StringComparer.Ordinal);
+				var shell = new FieldDefUser(MakeUnique(src.Name?.String ?? "", used), new FieldSig(ctx.Target.CorLibTypes.Object), src.Attributes);
+				targetType.Fields.Add(shell);
+				ctx.Target.UpdateRowId(shell);
+				ctx.FieldMap[src] = shell;
+			}
+		}
+		foreach (var field in targetFields)
+			if (!matchedFields.Contains(field))
+				targetType.Fields.Remove(field);
+
+		var targetMethods = targetType.Methods.ToList();
+		var matchedMethods = new HashSet<MethodDef>();
+		foreach (var src in sourceType.Methods)
+		{
+			var match = targetMethods.FirstOrDefault(t => !matchedMethods.Contains(t) && MethodSigEquals(src, t));
+			if (match is not null)
+			{
+				matchedMethods.Add(match);
+				ctx.MethodMap[src] = match;
+			}
+			else
+			{
+				var used = new HashSet<string>(targetType.Methods.Select(m => MethodKey(m)), StringComparer.Ordinal);
+				var name = src.Name?.String ?? "";
+				var key = MethodKey(src);
+				if (!used.Add(key))
+				{
+					var baseName = name;
+					var suffix = 0;
+					do
+					{
+						name = baseName + "__" + suffix.ToString(CultureInfo.InvariantCulture);
+						suffix++;
+						key = name + "(" + (src.MethodSig?.Params.Count ?? 0) + ")";
+					} while (!used.Add(key));
+				}
+				var shell = new MethodDefUser(name, null, src.ImplAttributes, src.Attributes);
+				targetType.Methods.Add(shell);
+				ctx.Target.UpdateRowId(shell);
+				ctx.MethodMap[src] = shell;
+			}
+		}
+		foreach (var method in targetMethods)
+			if (!matchedMethods.Contains(method))
+				targetType.Methods.Remove(method);
+
+		var targetProps = targetType.Properties.ToList();
+		var matchedProps = new HashSet<PropertyDef>();
+		foreach (var src in sourceType.Properties)
+		{
+			var match = targetProps.FirstOrDefault(t => !matchedProps.Contains(t) && PropertySigEquals(src, t));
+			if (match is not null)
+			{
+				matchedProps.Add(match);
+				ctx.PropertyMap[src] = match;
+			}
+			else
+			{
+				var used = new HashSet<string>(targetType.Properties.Select(p => p.Name?.String ?? ""), StringComparer.Ordinal);
+				var shell = new PropertyDefUser(MakeUnique(src.Name?.String ?? "", used));
+				targetType.Properties.Add(shell);
+				ctx.Target.UpdateRowId(shell);
+				ctx.PropertyMap[src] = shell;
+			}
+		}
+		foreach (var prop in targetProps)
+			if (!matchedProps.Contains(prop))
+				targetType.Properties.Remove(prop);
+
+		var targetEvents = targetType.Events.ToList();
+		var matchedEvents = new HashSet<EventDef>();
+		foreach (var src in sourceType.Events)
+		{
+			var match = targetEvents.FirstOrDefault(t => !matchedEvents.Contains(t) && EventSigEquals(src, t));
+			if (match is not null)
+			{
+				matchedEvents.Add(match);
+				ctx.EventMap[src] = match;
+			}
+			else
+			{
+				var used = new HashSet<string>(targetType.Events.Select(e => e.Name?.String ?? ""), StringComparer.Ordinal);
+				var shell = new EventDefUser(MakeUnique(src.Name?.String ?? "", used), ctx.Target.CorLibTypes.Object.TypeDefOrRef);
+				targetType.Events.Add(shell);
+				ctx.Target.UpdateRowId(shell);
+				ctx.EventMap[src] = shell;
+			}
+		}
+		foreach (var evt in targetEvents)
+			if (!matchedEvents.Contains(evt))
+				targetType.Events.Remove(evt);
+
+		// Generic parameter shells for newly added methods (matched methods keep target lists rebuilt below).
+		foreach (var method in sourceType.Methods)
+		{
+			if (method.GenericParameters.Count > 0 && ctx.MethodMap.TryGetValue(method, out var mapped))
+			{
+				mapped.GenericParameters.Clear();
+				CreateGenericParamShells(ctx, method.GenericParameters, mapped.GenericParameters);
+			}
+		}
+
+		// Nested types: merge matching nested types, add new ones, delete stale target nested types.
+		var targetNestedByName = new Dictionary<string, TypeDef>(StringComparer.Ordinal);
+		foreach (var nested in targetType.NestedTypes)
+			targetNestedByName[TypeKey(nested)] = nested;
+		var keptTargetNested = new HashSet<TypeDef>();
+		foreach (var srcNested in sourceType.NestedTypes)
+		{
+			var nestedKey = TypeKey(srcNested);
+			if (targetNestedByName.TryGetValue(nestedKey, out var targetNested))
+			{
+				keptTargetNested.Add(targetNested);
+				MergeExistingType(ctx, srcNested, targetNested, shells);
+			}
+			else
+			{
+				var used = new HashSet<string>(targetType.NestedTypes.Select(t => t.Name?.String ?? ""), StringComparer.Ordinal);
+				var shell = new TypeDefUser(srcNested.Namespace, MakeUnique(srcNested.Name?.String ?? "", used)) { Attributes = srcNested.Attributes };
+				targetType.NestedTypes.Add(shell);
+				ctx.Target.UpdateRowId(shell);
+				ctx.TypeMap[srcNested] = shell;
+				shells.Add((srcNested, shell));
+				ctx.ImportedTypes++;
+				CreateNestedTypeShells(ctx, srcNested, shell, shells);
+			}
+		}
+		foreach (var nested in targetType.NestedTypes.ToList())
+		{
+			if (!keptTargetNested.Contains(nested) && !ctx.TypeMap.Values.Contains(nested))
+				targetType.NestedTypes.Remove(nested);
 		}
 	}
 
@@ -238,16 +619,18 @@ public sealed class ModuleMerger
 			ctx.Target.UpdateRowId(shell);
 			ctx.MethodMap[method] = shell;
 		}
+		var usedPropNames = new HashSet<string>(targetType.Properties.Select(p => p.Name?.String ?? ""), StringComparer.Ordinal);
 		foreach (var prop in sourceType.Properties)
 		{
-			var shell = new PropertyDefUser(prop.Name);
+			var shell = new PropertyDefUser(MakeUnique(prop.Name?.String ?? "", usedPropNames));
 			targetType.Properties.Add(shell);
 			ctx.Target.UpdateRowId(shell);
 			ctx.PropertyMap[prop] = shell;
 		}
+		var usedEventNames = new HashSet<string>(targetType.Events.Select(e => e.Name?.String ?? ""), StringComparer.Ordinal);
 		foreach (var evt in sourceType.Events)
 		{
-			var shell = new EventDefUser(evt.Name, ctx.Target.CorLibTypes.Object.TypeDefOrRef);
+			var shell = new EventDefUser(MakeUnique(evt.Name?.String ?? "", usedEventNames), ctx.Target.CorLibTypes.Object.TypeDefOrRef);
 			targetType.Events.Add(shell);
 			ctx.Target.UpdateRowId(shell);
 			ctx.EventMap[evt] = shell;
@@ -296,9 +679,11 @@ public sealed class ModuleMerger
 	private static void FillType(MergeContext ctx, TypeDef source, TypeDef target)
 	{
 		var importer = ctx.Importer;
+		target.Attributes = source.Attributes;
 		target.BaseType = source.BaseType is null ? null : importer.Import(source.BaseType);
-		if (source.ClassLayout is { } cl)
-			target.ClassLayout = ctx.Target.UpdateRowId(new ClassLayoutUser(cl.PackingSize, cl.ClassSize));
+		target.ClassLayout = source.ClassLayout is { } cl
+			? ctx.Target.UpdateRowId(new ClassLayoutUser(cl.PackingSize, cl.ClassSize))
+			: null;
 		target.Interfaces.Clear();
 		foreach (var iface in source.Interfaces)
 		{
@@ -307,6 +692,8 @@ public sealed class ModuleMerger
 			target.Interfaces.Add(newIface);
 		}
 		FillGenericParams(ctx, source.GenericParameters, target.GenericParameters);
+		target.CustomAttributes.Clear();
+		target.DeclSecurities.Clear();
 		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
 		CopyDeclSecurities(ctx, source.DeclSecurities, target.DeclSecurities);
 		FillTypeMembers(ctx, source, target);
@@ -367,6 +754,7 @@ public sealed class ModuleMerger
 		var importer = ctx.Importer;
 		target.ImplAttributes = source.ImplAttributes;
 		target.Attributes = source.Attributes;
+		target.SemanticsAttributes = source.SemanticsAttributes;
 		target.MethodSig = source.MethodSig is null ? null : importer.Import(source.MethodSig);
 		target.ParamDefs.Clear();
 		foreach (var param in source.ParamDefs)
@@ -376,13 +764,18 @@ public sealed class ModuleMerger
 			if (param.HasConstant && param.Constant is not null)
 				p.Constant = ctx.Target.UpdateRowId(new ConstantUser(param.Constant.Value, param.Constant.Type));
 			if (param.HasFieldMarshal && param.MarshalType is not null)
-				p.MarshalType = CopyMarshalType(param.MarshalType);
+				p.MarshalType = CopyMarshalType(ctx, param.MarshalType);
 			CopyCustomAttributes(ctx, param.CustomAttributes, p.CustomAttributes);
 			target.ParamDefs.Add(p);
 		}
 		target.Parameters.UpdateParameterTypes();
+		FillGenericParams(ctx, source.GenericParameters, target.GenericParameters);
+		target.CustomAttributes.Clear();
+		target.DeclSecurities.Clear();
 		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
 		CopyDeclSecurities(ctx, source.DeclSecurities, target.DeclSecurities);
+		if (source.ExportInfo is not null)
+			target.ExportInfo = new MethodExportInfo(source.ExportInfo.Name, source.ExportInfo.Ordinal, source.ExportInfo.Options);
 		if (source.ImplMap is not null)
 		{
 			var modRef = FindOrCreateModuleRef(ctx.Target, source.ImplMap.Module?.Name?.String ?? "");
@@ -417,15 +810,23 @@ public sealed class ModuleMerger
 
 	private static void CopyFieldMetadata(MergeContext ctx, FieldDef source, FieldDef target)
 	{
-		if (source.HasConstant && source.Constant is not null)
-			target.Constant = ctx.Target.UpdateRowId(new ConstantUser(source.Constant.Value, source.Constant.Type));
-		if (source.HasFieldMarshal && source.MarshalType is not null)
-			target.MarshalType = CopyMarshalType(source.MarshalType);
+		target.Attributes = source.Attributes;
+		target.Constant = source.HasConstant && source.Constant is not null
+			? ctx.Target.UpdateRowId(new ConstantUser(source.Constant.Value, source.Constant.Type))
+			: null;
+		target.MarshalType = source.HasFieldMarshal && source.MarshalType is not null
+			? CopyMarshalType(ctx, source.MarshalType)
+			: null;
 		target.FieldOffset = source.FieldOffset;
 		if (source.HasFieldRVA)
 		{
 			target.InitialValue = source.InitialValue?.ToArray();
-			target.RVA = source.RVA;
+			target.RVA = 0;
+		}
+		else
+		{
+			target.InitialValue = null;
+			target.RVA = 0;
 		}
 		if (source.ImplMap is not null)
 		{
@@ -436,11 +837,39 @@ public sealed class ModuleMerger
 		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
 	}
 
-	private static MarshalType? CopyMarshalType(MarshalType src)
+	private static MarshalType? CopyMarshalType(MergeContext ctx, MarshalType src)
 	{
-		try { return new MarshalType(src.NativeType); }
-		catch { return null; }
+		try
+		{
+			switch (src)
+			{
+			case RawMarshalType raw:
+				return new RawMarshalType(raw.Data);
+			case FixedSysStringMarshalType fixedSysString:
+				return new FixedSysStringMarshalType(fixedSysString.Size);
+			case SafeArrayMarshalType safeArray:
+				return new SafeArrayMarshalType(safeArray.VariantType, ImportCaTypeOrNull(ctx, safeArray.UserDefinedSubType));
+			case FixedArrayMarshalType fixedArray:
+				return new FixedArrayMarshalType(fixedArray.Size, fixedArray.ElementType);
+			case ArrayMarshalType array:
+				return new ArrayMarshalType(array.ElementType, array.ParamNumber, array.Size, array.Flags);
+			case CustomMarshalType custom:
+				return new CustomMarshalType(custom.Guid, custom.NativeTypeName,
+					custom.CustomMarshaler is null ? null : ctx.Importer.Import(custom.CustomMarshaler), custom.Cookie);
+			case InterfaceMarshalType @interface:
+				return new InterfaceMarshalType(@interface.NativeType, @interface.IidParamIndex);
+			default:
+				return new MarshalType(src.NativeType);
+			}
+		}
+		catch
+		{
+			return null;
+		}
 	}
+
+	private static ITypeDefOrRef? ImportCaTypeOrNull(MergeContext ctx, ITypeDefOrRef? type) =>
+		type is null ? null : ctx.Importer.Import(type);
 
 	private static ModuleRef? FindOrCreateModuleRef(ModuleDef target, string name)
 	{
@@ -458,6 +887,8 @@ public sealed class ModuleMerger
 		target.PropertySig = source.PropertySig is null ? null : ctx.Importer.Import(source.PropertySig);
 		if (source.HasConstant && source.Constant is not null)
 			target.Constant = ctx.Target.UpdateRowId(new ConstantUser(source.Constant.Value, source.Constant.Type));
+		if (!(source.HasConstant && source.Constant is not null))
+			target.Constant = null;
 		target.GetMethods.Clear();
 		target.SetMethods.Clear();
 		target.OtherMethods.Clear();
@@ -467,6 +898,7 @@ public sealed class ModuleMerger
 			if (ctx.MethodMap.TryGetValue(m, out var mapped)) { target.SetMethods.Add(mapped); mapped.IsSetter = true; }
 		foreach (var m in source.OtherMethods)
 			if (ctx.MethodMap.TryGetValue(m, out var mapped)) { target.OtherMethods.Add(mapped); mapped.IsOther = true; }
+		target.CustomAttributes.Clear();
 		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
 	}
 
@@ -480,6 +912,7 @@ public sealed class ModuleMerger
 		target.OtherMethods.Clear();
 		foreach (var m in source.OtherMethods)
 			if (ctx.MethodMap.TryGetValue(m, out var mapped)) { target.OtherMethods.Add(mapped); mapped.IsOther = true; }
+		target.CustomAttributes.Clear();
 		CopyCustomAttributes(ctx, source.CustomAttributes, target.CustomAttributes);
 	}
 
@@ -514,6 +947,8 @@ public sealed class ModuleMerger
 			var copy = instrMap[instr];
 			copy.OpCode = instr.OpCode;
 			copy.Operand = MapOperand(ctx, instr.Operand, instrMap, localMap, targetParameters);
+			if (instr.SequencePoint is not null)
+				copy.SequencePoint = instr.SequencePoint.Clone();
 			body.Instructions.Add(copy);
 		}
 		void MapInstructionEndpoint(Instruction? i, Action<Instruction?> set) => set(i is not null && instrMap.TryGetValue(i, out var mapped) ? mapped : null);
@@ -586,15 +1021,19 @@ public sealed class ModuleMerger
 			{
 				ICustomAttributeType? ctor = null;
 				if (ca.Constructor is MethodDef md)
-					ctor = ctx.MethodMap.TryGetValue(md, out var mapped) ? mapped : ctx.Importer.Import(md) as ICustomAttributeType;
+					ctor = ctx.MethodMap.TryGetValue(md, out var mapped)
+						? mapped
+						: ctx.Target.UpdateRowId(ctx.Importer.Import(md)) as ICustomAttributeType;
 				else if (ca.Constructor is MemberRef mr)
 					ctor = ctx.Target.UpdateRowId(ctx.Importer.Import(mr)) as ICustomAttributeType;
+				else if (ca.Constructor is MethodSpec ms)
+					ctor = ctx.Target.UpdateRowId(ctx.Importer.Import(ms)) as ICustomAttributeType;
 				if (ctor is null)
 					continue;
 				var raw = ca.RawData;
-				if (raw is not null && raw.Length > 0)
+				if (ca.IsRawBlob || (raw is not null && raw.Length > 0))
 				{
-					target.Add(new CustomAttribute(ctor, raw));
+					target.Add(new CustomAttribute(ctor, raw ?? Array.Empty<byte>()));
 				}
 				else
 				{
@@ -608,7 +1047,8 @@ public sealed class ModuleMerger
 					foreach (var na in ca.NamedArguments)
 					{
 						var type = ctx.Importer.Import(na.Type);
-						named.Add(new CANamedArgument(na.IsField, type, na.Name, new CAArgument(type, ImportCaValue(ctx, na.Argument is { } caArg ? caArg.Value : na.Value))));
+						var value = na.Argument is { } caArg ? caArg.Value : na.Value;
+						named.Add(new CANamedArgument(na.IsField, type, na.Name, new CAArgument(type, ImportCaValue(ctx, value))));
 					}
 					target.Add(new CustomAttribute(ctor, args, named));
 				}
@@ -626,6 +1066,8 @@ public sealed class ModuleMerger
 		{
 		case null:
 			return null;
+		case CAArgument boxed:
+			return new CAArgument(ctx.Importer.Import(boxed.Type), ImportCaValue(ctx, boxed.Value));
 		case TypeSig ts:
 			return ctx.Importer.Import(ts);
 		case ITypeDefOrRef tdr:
@@ -658,14 +1100,14 @@ public sealed class ModuleMerger
 						var sig = na.Type is null ? null : ctx.Importer.Import(na.Type);
 						if (sig is null)
 							continue;
-						object? value = na.Value;
-						if (value is ITypeDefOrRef tdr)
-							value = ctx.Importer.Import(tdr);
-						newSa.NamedArguments.Add(new CANamedArgument(na.IsField, sig, na.Name, new CAArgument(sig, value)));
+						var value = na.Argument is { } caArg ? caArg.Value : na.Value;
+						newSa.NamedArguments.Add(new CANamedArgument(na.IsField, sig, na.Name, new CAArgument(sig, ImportCaValue(ctx, value))));
 					}
 					attrs.Add(newSa);
 				}
-				target.Add(ctx.Target.UpdateRowId(new DeclSecurityUser(ds.Action, attrs)));
+				var imported = ctx.Target.UpdateRowId(new DeclSecurityUser(ds.Action, attrs));
+				CopyCustomAttributes(ctx, ds.CustomAttributes, imported.CustomAttributes);
+				target.Add(imported);
 			}
 			catch
 			{
@@ -675,12 +1117,10 @@ public sealed class ModuleMerger
 
 	private static void ImportResources(MergeContext ctx)
 	{
-		var existingNames = new HashSet<string>(ctx.Target.Resources.Select(r => r.Name?.String ?? ""), StringComparer.Ordinal);
+		// Baseline ModuleImporter.ImportResources imports every source resource; duplicate names
+		// are preserved so metadata stays faithful to the merged source assembly.
 		foreach (var resource in ctx.Source.Resources)
 		{
-			var name = resource.Name?.String ?? "";
-			if (!existingNames.Add(name))
-				continue;
 			try
 			{
 				Resource? imported = resource switch

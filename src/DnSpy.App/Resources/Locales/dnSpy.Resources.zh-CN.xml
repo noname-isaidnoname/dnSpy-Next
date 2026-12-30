@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -4915,5 +4915,73 @@
   </data>
   <data name="Recreated_1006" xml:space="preserve">
     <value>将版本、运行时、配置文件和扩展信息复制到剪贴板。</value>
+  </data>
+
+<data name="Recreated_1900">
+    <value>Edit _Method (VB)…</value>
+  </data>
+<data name="Recreated_1901">
+    <value>Edit _Class (VB)…</value>
+  </data>
+<data name="Recreated_1902">
+    <value>Add Class _Members (VB)…</value>
+  </data>
+<data name="Recreated_1903">
+    <value>Add _Class (VB)…</value>
+  </data>
+<data name="Recreated_1904">
+    <value>Edit Assembly Attributes (VB)…</value>
+  </data>
+<data name="Recreated_1905">
+    <value>Edit Method (VB)…</value>
+  </data>
+<data name="Recreated_1906">
+    <value>Edit Class (VB)…</value>
+  </data>
+<data name="Recreated_1907">
+    <value>Add Class Members (VB)…</value>
+  </data>
+<data name="Recreated_1908">
+    <value>Add Class (VB)…</value>
+  </data>
+
+<data name="Recreated_1007">
+    <value>Hex Editor</value>
+  </data>
+<data name="Recreated_1008">
+    <value>User Interface</value>
+  </data>
+<data name="Recreated_1009">
+    <value>Hex Editor font</value>
+  </data>
+<data name="Recreated_1010">
+    <value>Font family list</value>
+  </data>
+<data name="Recreated_1011">
+    <value>Font size</value>
+  </data>
+<data name="Recreated_1012">
+    <value>UI font family list</value>
+  </data>
+<data name="Recreated_1013">
+    <value>User interface font</value>
+  </data>
+<data name="Recreated_1014">
+    <value>px</value>
+  </data>
+<data name="Recreated_1015">
+    <value>Used by the Hex Editor and Debugger Memory hex views.</value>
+  </data>
+<data name="Recreated_1016">
+    <value>Applied to the application chrome and dialogs.</value>
+  </data>
+<data name="Recreated_1017">
+    <value>Copy All Logs to Clipboard</value>
+  </data>
+<data name="Recreated_1018">
+    <value>Copy every MCP host log line to the clipboard</value>
+  </data>
+<data name="Recreated_1019">
+    <value>Zoom (%)</value>
   </data>
 </root>

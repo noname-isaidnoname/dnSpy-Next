@@ -565,4 +565,84 @@ public sealed class IlInstructionsDialogTests
 		}
 	}
 
+	[AvaloniaFact]
+	public async Task P1_MultiSelection_RemoveAndAddPops_TokenCreationFlow_AndRender()
+	{
+		using var s = new Session();
+		var method = s.Assembly.Module.GetTypes().SelectMany(t => t.Methods).First(m =>
+			m.Body is CilBody body && body.Instructions.Count(i => i.OpCode.Code is Code.Call or Code.Callvirt) >= 2);
+		var token = (int)method.MDToken.Raw;
+		var dialog = new IlInstructionsDialog(s.Assembly, token);
+		try
+		{
+			dialog.Show();
+			ForceRender(dialog);
+			var vm = dialog.ViewModel;
+			var callRows = vm.Instructions.Where(r => r.Model.OpCode.Code is Code.Call or Code.Callvirt).Take(2).ToList();
+			Assert.Equal(2, callRows.Count);
+			vm.SetSelectedInstructions(callRows);
+			Assert.Equal(2, vm.SelectedInstructions.Count);
+			Assert.True(vm.RemoveInstructionAndAddPopsCommand.CanExecute(null));
+			int beforeCount = vm.Instructions.Count;
+			int beforeCalls = vm.Instructions.Count(r => r.Model.OpCode.Code is Code.Call or Code.Callvirt);
+			vm.RemoveInstructionAndAddPopsCommand.Execute(null);
+			Assert.True(vm.CanUndo);
+			Assert.Contains("Removed", vm.StatusText);
+			Assert.True(vm.Instructions.Count != beforeCount || vm.Instructions.Count(r => r.Model.OpCode.Code == Code.Pop) > 0);
+			vm.UndoCommand.Execute(null);
+			Assert.Equal(beforeCount, vm.Instructions.Count);
+			Assert.Equal(beforeCalls, vm.Instructions.Count(r => r.Model.OpCode.Code is Code.Call or Code.Callvirt));
+
+			// Multi-select block operations: MoveUp, Duplicate, Nop, Invert branch.
+			var rowsAfterUndo = vm.Instructions.Skip(1).Take(2).ToList();
+			vm.SetSelectedInstructions(rowsAfterUndo);
+			int countBeforeDup = vm.Instructions.Count;
+			Assert.True(vm.DuplicateInstructionCommand.CanExecute(null));
+			vm.DuplicateInstructionCommand.Execute(null);
+			Assert.Equal(countBeforeDup + 2, vm.Instructions.Count);
+			vm.UndoCommand.Execute(null);
+			Assert.Equal(countBeforeDup, vm.Instructions.Count);
+			var freshRows = vm.Instructions.Where(r => r.Model.OpCode.Code != Code.Nop).Skip(1).Take(2).ToList();
+			vm.SetSelectedInstructions(freshRows);
+			Assert.True(vm.ReplaceWithNopCommand.CanExecute(null));
+			vm.ReplaceWithNopCommand.Execute(null);
+			vm.UndoCommand.Execute(null);
+
+			// New operand token creation flow applied to a call instruction row and undoable.
+			var targetRow = vm.Instructions.First(r => r.Model.OpCode.Code is Code.Call or Code.Callvirt &&
+				s.Assembly.Module.ResolveToken((int)r.Model.MetadataToken) is MethodDef or MemberRef);
+			var oldToken = targetRow.Model.MetadataToken;
+			var originalMethod = (IMethod)s.Assembly.Module.ResolveToken((int)oldToken);
+			var originalSig = originalMethod.MethodSig!;
+			var created = IlMethodEditor.EditMemberRef(s.Assembly, new MemberRefEditOptions
+			{
+				ParentType = TypeNameFormatter.FormatTypeDefOrRef(originalMethod.DeclaringType),
+				Name = "P1CreatedToken",
+				IsField = false,
+				ReturnType = TypeNameFormatter.FormatEditable(originalSig.RetType),
+				ParameterTypes = originalSig.Params.Select(p => TypeNameFormatter.FormatEditable(p)).ToList(),
+				CallingConvention = originalSig.CallingConvention & CallingConvention.Mask,
+				HasThis = originalSig.HasThis,
+				ExplicitThis = (originalSig.CallingConvention & CallingConvention.ExplicitThis) != 0,
+				GenericFlag = (originalSig.CallingConvention & CallingConvention.Generic) != 0 || originalSig.GenParamCount > 0,
+				GenericParameterCount = originalSig.GenParamCount,
+			});
+			Assert.True(created.Success, created.Error);
+			vm.ApplyCreatedTokenResult(targetRow, created, "method MemberRef");
+			Assert.Equal(created.Token, targetRow.Model.MetadataToken);
+			Assert.Contains("Created method MemberRef", vm.StatusText);
+			Assert.False(vm.HasErrors, vm.ErrorsSummary);
+			ForceRender(dialog);
+			CapturePng(dialog, "p1-il-multi-select-token-flow");
+			vm.UndoCommand.Execute(null);
+			Assert.Contains(vm.Instructions, r => r.Model.MetadataToken == oldToken);
+			Assert.False(vm.HasErrors, vm.ErrorsSummary);
+		}
+		finally
+		{
+			if (dialog.IsVisible) dialog.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+	}
+
 }

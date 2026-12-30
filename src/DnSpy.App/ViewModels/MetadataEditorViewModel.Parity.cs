@@ -148,6 +148,8 @@ public sealed partial class MetadataEditorViewModel
 
 	private int _callingConventionIndex;
 	private bool _methodExplicitThis;
+	private bool _methodGenericFlag;
+	private string _methodGenericParameterCountText = "";
 	private string _sentinelParameterIndexText = "";
 	private string _implMapModuleName = "";
 	private string _implMapName = "";
@@ -174,6 +176,8 @@ public sealed partial class MetadataEditorViewModel
 	}
 
 	public bool MethodExplicitThis { get => _methodExplicitThis; set => SetMethodExtra(ref _methodExplicitThis, value); }
+	public bool MethodGenericFlag { get => _methodGenericFlag; set => SetMethodExtra(ref _methodGenericFlag, value); }
+	public string MethodGenericParameterCountText { get => _methodGenericParameterCountText; set => SetMethodExtra(ref _methodGenericParameterCountText, value ?? ""); }
 	public int CallingConventionIndex { get => _callingConventionIndex; set => SetMethodExtra(ref _callingConventionIndex, Math.Clamp(value, 0, CallingConventionItemsList.Count - 1)); }
 	public string SentinelParameterIndexText { get => _sentinelParameterIndexText; set => SetMethodExtra(ref _sentinelParameterIndexText, value ?? ""); }
 
@@ -546,6 +550,20 @@ public sealed partial class MetadataEditorViewModel
 	public int ResourceVisibilityIndex { get => _resourceVisibilityIndex; set => SetProperty(ref _resourceVisibilityIndex, Math.Clamp(value, 0, 1)); }
 	public string ResourceDataHex { get => _resourceDataHex; set => SetProperty(ref _resourceDataHex, value ?? ""); }
 	public string ResourceAssemblyName { get => _resourceAssemblyName; set => SetProperty(ref _resourceAssemblyName, value ?? ""); }
+
+	/// <summary>Populates the assembly-linked resource fields from a loaded workspace assembly.</summary>
+	public void SelectResourceAssembly(LoadedAssembly assembly, bool includeToken = true)
+	{
+		if (assembly?.Assembly is not { } asm)
+			return;
+		ResourceAssemblyName = asm.Name?.String ?? "";
+		ResourceAssemblyVersionText = asm.Version?.ToString() ?? "0.0.0.0";
+		ResourceAssemblyCulture = asm.Culture?.String ?? "";
+		var token = asm.PublicKeyToken?.Data;
+		ResourceAssemblyTokenHex = includeToken && token is { Length: > 0 }
+			? MetadataOptionParsing.FormatHex(token)
+			: "";
+	}
 	public string ResourceAssemblyVersionText { get => _resourceAssemblyVersionText; set => SetProperty(ref _resourceAssemblyVersionText, value ?? ""); }
 	public string ResourceAssemblyCulture { get => _resourceAssemblyCulture; set => SetProperty(ref _resourceAssemblyCulture, value ?? ""); }
 	public string ResourceAssemblyTokenHex { get => _resourceAssemblyTokenHex; set => SetProperty(ref _resourceAssemblyTokenHex, value ?? ""); }
@@ -734,8 +752,10 @@ public sealed partial class MetadataEditorViewModel
 			{
 				error = ex.Message;
 			}
-			if (!string.Equals(_validationError, error, StringComparison.Ordinal))
+			var hadOperationError = _errorMessage is not null;
+			if (hadOperationError || !string.Equals(_validationError, error, StringComparison.Ordinal))
 			{
+				_errorMessage = null;
 				_validationError = error;
 				OnPropertyChanged(nameof(ValidationError));
 				OnPropertyChanged(nameof(ErrorMessage));
@@ -1039,8 +1059,12 @@ public sealed partial class MetadataEditorViewModel
 			{
 				_callingConventionIndex = 0;
 				_methodExplicitThis = false;
+				_methodGenericFlag = false;
+				_methodGenericParameterCountText = "";
 				_sentinelParameterIndexText = "";
 				ResetImplMapFields();
+				OnPropertyChanged(nameof(MethodGenericFlag));
+				OnPropertyChanged(nameof(MethodGenericParameterCountText));
 				break;
 			}
 			case MetadataDialogMode.EditMethod:
@@ -1054,6 +1078,10 @@ public sealed partial class MetadataEditorViewModel
 					var ccIdx = Array.IndexOf(CallingConventionValues, baseConv);
 					_callingConventionIndex = ccIdx >= 0 ? ccIdx : 0;
 					_methodExplicitThis = sig?.ExplicitThis == true;
+					_methodGenericFlag = sig is not null && ((sig.CallingConvention & CallingConvention.Generic) != 0 || sig.GenParamCount > 0);
+					_methodGenericParameterCountText = sig is not null && sig.GenParamCount != (uint)method.GenericParameters.Count
+						? sig.GenParamCount.ToString(CultureInfo.InvariantCulture)
+						: "";
 					_sentinelParameterIndexText = sig?.ParamsAfterSentinel is { } after && after.Count > 0
 						? (sig.Params.Count).ToString(CultureInfo.InvariantCulture)
 						: "";
@@ -1063,6 +1091,8 @@ public sealed partial class MetadataEditorViewModel
 					LoadDeclSecurityRows(method.DeclSecurities);
 					OnPropertyChanged(nameof(CallingConventionIndex));
 					OnPropertyChanged(nameof(MethodExplicitThis));
+					OnPropertyChanged(nameof(MethodGenericFlag));
+					OnPropertyChanged(nameof(MethodGenericParameterCountText));
 					OnPropertyChanged(nameof(SentinelParameterIndexText));
 					OnPropertyChanged(nameof(MethodHasThis));
 				}
@@ -1185,6 +1215,34 @@ public sealed partial class MetadataEditorViewModel
 
 	public bool HasSecurityRows => DeclSecurities.Count > 0 || CustomAttributes.Any(c => (c.ConstructorType ?? "").Contains("SuppressUnmanagedCodeSecurity", StringComparison.Ordinal));
 
+	private AssemblyWorkspace? _workspace;
+	/// <summary>Loaded workspace used by pickers; assigning it refreshes method override choices.</summary>
+	public AssemblyWorkspace? Workspace
+	{
+		get => _workspace;
+		set
+		{
+			if (ReferenceEquals(_workspace, value))
+				return;
+			_workspace = value;
+			OnPropertyChanged();
+			if (!IsMethodSection)
+				return;
+			var savedOverrides = MethodOverrides
+				.Select(r => (Row: r, Declaration: r.Declaration, Body: r.Body))
+				.ToList();
+			BuildMethodChoicesForParity();
+			foreach (var saved in savedOverrides)
+			{
+				if (saved.Declaration is { } decl)
+					saved.Row.Declaration = DeclarationChoices.FirstOrDefault(c => c.IsExternal == decl.IsExternal && c.Token == decl.Token &&
+						string.Equals(c.Display, decl.Display, StringComparison.Ordinal)) ?? decl;
+				if (saved.Body is { } body)
+					saved.Row.Body = BodyChoices.FirstOrDefault(c => c.Token == body.Token) ?? saved.Row.Body;
+			}
+		}
+	}
+
 	private void BuildMethodChoicesForParity()
 	{
 		DeclarationChoices.Clear();
@@ -1201,6 +1259,46 @@ public sealed partial class MetadataEditorViewModel
 			all.Add(choice);
 			DeclarationChoices.Add(choice);
 			BodyChoices.Add(choice);
+		}
+		// Method override targets can live in any loaded workspace assembly; the selected
+		// external method is imported as a MemberRef (MethodDeclaration can reference it).
+		if (Workspace is not null)
+		{
+			foreach (var asm in Workspace.Assemblies.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase))
+			{
+				try
+				{
+					if (asm.Modules.Any(m => ReferenceEquals(m, module)))
+						continue;
+					var asmName = asm.Assembly?.Name?.String ?? asm.Module.Name?.String ?? asm.Name;
+					foreach (var m in asm.Modules.SelectMany(mod => mod.GetTypes()).SelectMany(t => t.Methods).OrderBy(m => m.MDToken.Raw))
+					{
+						var token = (int)m.MDToken.Raw;
+						var sig = m.MethodSig;
+						if (sig is null)
+							continue;
+						var display = $"[{asmName}] {m.Name} ({DisplayFormatter.FormatMethodSignature(m)}) [{m.DeclaringType?.FullName}] [0x{token:X8}]";
+						var choice = new MethodChoice(token, display)
+						{
+							Assembly = asm,
+							IsExternal = true,
+							ParentType = m.DeclaringType is null ? "System.Object" : TypeNameFormatter.FormatTypeDefOrRef(m.DeclaringType),
+							ParentAssemblyName = asmName,
+							MemberName = m.Name?.String ?? "",
+							ReturnType = TypeNameFormatter.FormatEditable(sig.RetType),
+							ParameterTypes = sig.Params.Select(TypeNameFormatter.FormatEditable).ToArray(),
+							HasThis = (sig.CallingConvention & CallingConvention.HasThis) != 0,
+							CallingConvention = sig.CallingConvention & CallingConvention.Mask,
+							GenericParameterCount = sig.GenParamCount,
+						};
+						DeclarationChoices.Add(choice);
+					}
+				}
+				catch
+				{
+					// Ignore unreadable workspace assemblies in the picker.
+				}
+			}
 		}
 	}
 
@@ -1946,6 +2044,12 @@ public sealed partial class MetadataEditorViewModel
 		return null;
 	}
 
+	internal (TypeDef? OwnerType, MethodDef? OwnerMethod) GetSignatureOwnerContext()
+	{
+		var info = CreateValidationContext();
+		return (info.OwnerType, info.OwnerMethod);
+	}
+
 	private (TypeNameParserContext Ctx, MethodDef? OwnerMethod, TypeDef? OwnerType) CreateValidationContext()
 	{
 		TypeDef? ownerType = OwnerTypeToken is { } ot ? FindTypeByToken(ot) : DeclaringTypeToken is { } dt ? FindTypeByToken(dt) : null;
@@ -2223,6 +2327,11 @@ public sealed partial class MetadataEditorViewModel
 		var gpErr = ValidateGenericParams(GenericParameters, ctx, ctxInfo.OwnerType, ctxInfo.OwnerMethod);
 		if (gpErr is not null)
 			return gpErr;
+		if (!string.IsNullOrWhiteSpace(MethodGenericParameterCountText))
+		{
+			if (!uint.TryParse(MethodGenericParameterCountText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var genCount) || genCount > 0xFFFF)
+				return "Method generic parameter count must be an unsigned integer.";
+		}
 		if (!string.IsNullOrWhiteSpace(SentinelParameterIndexText))
 		{
 			if (!int.TryParse(SentinelParameterIndexText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var sentinel))
@@ -2234,7 +2343,30 @@ public sealed partial class MetadataEditorViewModel
 		{
 			if (row.IsUnchanged)
 				continue;
-			if (row.Declaration?.Token is null)
+			var decl = row.Declaration;
+			if (decl is null)
+				return "Method override declaration method is required.";
+			if (decl.IsExternal)
+			{
+				if (string.IsNullOrWhiteSpace(decl.ParentType) || string.IsNullOrWhiteSpace(decl.MemberName) ||
+					string.IsNullOrWhiteSpace(decl.ReturnType))
+					return "Method override external declaration is incomplete.";
+				try
+				{
+					var parentText = decl.ParentType!.Trim();
+					if (!string.IsNullOrWhiteSpace(decl.ParentAssemblyName) && !parentText.Contains(',', StringComparison.Ordinal))
+						parentText += ", " + decl.ParentAssemblyName;
+					ctx.ParseTypeDefOrRef(parentText);
+					ctx.ParseTypeSig(decl.ReturnType!, allowVoid: true);
+					foreach (var pt in decl.ParameterTypes)
+						ctx.ParseTypeSig(pt, allowVoid: false);
+				}
+				catch (TypeNameParseException ex)
+				{
+					return $"Method override declaration: {ex.Message}";
+				}
+			}
+			else if (decl.Token is null)
 				return "Method override declaration method is required.";
 		}
 		return ValidateCustomAndSecurityRows(ctxInfo.OwnerType, ctxInfo.OwnerMethod);

@@ -40,6 +40,17 @@ public sealed class MethodChoice
 {
 	public int? Token { get; }
 	public string Display { get; }
+	public LoadedAssembly? Assembly { get; init; }
+	public string? ParentType { get; init; }
+	public string? ParentAssemblyName { get; init; }
+	public string? MemberName { get; init; }
+	public string? ReturnType { get; init; }
+	public IReadOnlyList<string> ParameterTypes { get; init; } = Array.Empty<string>();
+	public bool HasThis { get; init; } = true;
+	public CallingConvention CallingConvention { get; init; } = CallingConvention.Default;
+	public uint GenericParameterCount { get; init; }
+	public bool IsExternal { get; init; }
+	public bool IsLocalToken => !IsExternal && Token is > 0;
 	public MethodChoice(int? token, string display) { Token = token; Display = display; }
 	public override string ToString() => Display;
 }
@@ -1121,6 +1132,11 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 		SetMethodAttributes(method.Attributes);
 		SetMethodImplAttributes(method.ImplAttributes);
 		ReturnTypeText = TypeNameFormatter.FormatEditable(method.MethodSig?.RetType);
+		MethodGenericFlag = method.MethodSig is not null &&
+			((method.MethodSig.CallingConvention & CallingConvention.Generic) != 0 || method.MethodSig.GenParamCount > 0);
+		MethodGenericParameterCountText = method.MethodSig is not null && method.MethodSig.GenParamCount != (uint)method.GenericParameters.Count
+			? method.MethodSig.GenParamCount.ToString(CultureInfo.InvariantCulture)
+			: "";
 		var sigParams = method.MethodSig?.Params ?? new List<TypeSig>();
 		var paramDefsBySeq = new Dictionary<ushort, ParamDef>();
 		foreach (var p in method.ParamDefs)
@@ -1573,9 +1589,43 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 	public void AddParameter()
 	{
 		Parameters.Add(new ParameterRowViewModel { Name = "arg" + Parameters.Count, Type = "int" });
+		RenumberParameterSequences();
 	}
 
-	public void RemoveParameter(ParameterRowViewModel row) => Parameters.Remove(row);
+	public void RemoveParameter(ParameterRowViewModel row)
+	{
+		if (Parameters.Remove(row))
+			RenumberParameterSequences();
+	}
+
+	public void MoveParameterUp(ParameterRowViewModel row)
+	{
+		MoveItem(Parameters, row, -1);
+		RenumberParameterSequences();
+	}
+
+	public void MoveParameterDown(ParameterRowViewModel row)
+	{
+		MoveItem(Parameters, row, 1);
+		RenumberParameterSequences();
+	}
+
+	private void RenumberParameterSequences()
+	{
+		for (var i = 0; i < Parameters.Count; i++)
+			Parameters[i].Sequence = (ushort)(i + 1);
+	}
+
+	private static void MoveItem<T>(ObservableCollection<T> list, T item, int delta)
+	{
+		var index = list.IndexOf(item);
+		if (index < 0)
+			return;
+		var target = index + delta;
+		if (target < 0 || target >= list.Count)
+			return;
+		list.Move(index, target);
+	}
 
 	public void AddGenericParam()
 	{
@@ -1591,6 +1641,22 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			TypeGenericParameters.Remove(row);
 		else
 			GenericParameters.Remove(row);
+	}
+
+	public void MoveGenericParamUp(GenericParamRowViewModel row)
+	{
+		if (IsTypeSection)
+			MoveItem(TypeGenericParameters, row, -1);
+		else
+			MoveItem(GenericParameters, row, -1);
+	}
+
+	public void MoveGenericParamDown(GenericParamRowViewModel row)
+	{
+		if (IsTypeSection)
+			MoveItem(TypeGenericParameters, row, 1);
+		else
+			MoveItem(GenericParameters, row, 1);
 	}
 
 	private GenericParamRowViewModel GenericParamRowFrom(GenericParam gp)
@@ -1731,6 +1797,8 @@ public sealed partial class MetadataEditorViewModel : ObservableObject
 			HasThis = MethodHasThis,
 			ExplicitThis = MethodExplicitThis,
 			CallingConvention = CallingConventionValues[Math.Clamp(CallingConventionIndex, 0, CallingConventionValues.Length - 1)],
+			GenericFlag = MethodGenericFlag || !string.IsNullOrWhiteSpace(MethodGenericParameterCountText),
+			GenericParameterCount = string.IsNullOrWhiteSpace(MethodGenericParameterCountText) ? null : ParseOptionalUInt(MethodGenericParameterCountText, "Method generic parameter count"),
 			SentinelParameterIndex = string.IsNullOrWhiteSpace(SentinelParameterIndexText) ? null : ParseOptionalInt(SentinelParameterIndexText, "Sentinel parameter index"),
 			ImplMap = MethodPinvokeImpl ? BuildImplMapOptions() : null,
 			ImplMapSpecified = true,
