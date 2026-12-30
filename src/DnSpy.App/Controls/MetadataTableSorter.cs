@@ -1,6 +1,5 @@
 using dnlib.DotNet;
 using dnlib.DotNet.MD;
-using dnlib.IO;
 
 namespace DnSpy.App.Controls;
 
@@ -38,7 +37,23 @@ public static class MetadataTableSorter
 
 	public static bool IsSortable(Table table) => SortColumns.ContainsKey(table);
 
-	public static bool TrySort(HexDocument hex, string? tableName, out string sortedTable, out string? error)
+	/// <summary>Sorts whichever sortable metadata table has more than one row (Ctrl+Shift+T).</summary>
+	public static bool TrySort(HexDocument hex, string? tableName, out string sortedTable, out string? error) =>
+		TrySortCore(hex, tableName, null, null, out sortedTable, out error);
+
+	/// <summary>Sorts a contiguous selection of rows (startRow is zero-based, count is row count).</summary>
+	public static bool TrySortSelection(HexDocument hex, string? tableName, int startRow, int count, out string sortedTable, out string? error)
+	{
+		if (count <= 0)
+		{
+			sortedTable = string.Empty;
+			error = "No rows selected.";
+			return false;
+		}
+		return TrySortCore(hex, tableName, startRow, count, out sortedTable, out error);
+	}
+
+	private static bool TrySortCore(HexDocument hex, string? tableName, int? startRow, int? count, out string sortedTable, out string? error)
 	{
 		sortedTable = string.Empty;
 		error = null;
@@ -108,14 +123,30 @@ public static class MetadataTableSorter
 				long totalLength = (long)rowSize * rowCount;
 				if (tableOffset < 0 || tableOffset + totalLength > bytes.Length)
 					continue;
-				var rows = new Row[rowCount];
-				var original = new byte[rowCount][];
-				for (int i = 0; i < rowCount; i++)
+				if (requested is null && startRow is not null)
+					continue;
+				int first = startRow ?? 0;
+				int countRows = count ?? (int)rowCount;
+				if (first < 0 || countRows < 0 || (long)first + countRows > rowCount)
+				{
+					error = "The row selection is outside the metadata table.";
+					return false;
+				}
+				if (countRows <= 1)
+				{
+					sortedTable = table.ToString();
+					return true;
+				}
+				long rangeOffset = tableOffset + (long)first * rowSize;
+				long rangeLength = (long)rowSize * countRows;
+				var rows = new Row[countRows];
+				var original = new byte[countRows][];
+				for (int i = 0; i < countRows; i++)
 				{
 					var data = new byte[rowSize];
-					Buffer.BlockCopy(bytes, (int)(tableOffset + i * (long)rowSize), data, 0, (int)rowSize);
+					Buffer.BlockCopy(bytes, (int)(rangeOffset + i * (long)rowSize), data, 0, (int)rowSize);
 					original[i] = data;
-					rows[i] = new Row(i, data);
+					rows[i] = new Row(first + i, data);
 				}
 				var columns = mdTable.Columns;
 				var sortCols = SortColumns[table];
@@ -141,7 +172,7 @@ public static class MetadataTableSorter
 					return a.OriginalIndex.CompareTo(b.OriginalIndex);
 				});
 				bool changed = false;
-				for (int i = 0; i < rowCount; i++)
+				for (int i = 0; i < countRows; i++)
 				{
 					if (!rows[i].Data.AsSpan().SequenceEqual(original[i]))
 					{
@@ -154,10 +185,10 @@ public static class MetadataTableSorter
 					sortedTable = table.ToString();
 					return true;
 				}
-				var output = new byte[totalLength];
-				for (int i = 0; i < rowCount; i++)
+				var output = new byte[rangeLength];
+				for (int i = 0; i < countRows; i++)
 					Buffer.BlockCopy(rows[i].Data, 0, output, (int)(i * (long)rowSize), (int)rowSize);
-				if (!hex.ReplaceBytes(tableOffset, totalLength, output))
+				if (!hex.ReplaceBytes(rangeOffset, rangeLength, output))
 				{
 					error = "Could not write sorted table bytes into the hex document.";
 					return false;

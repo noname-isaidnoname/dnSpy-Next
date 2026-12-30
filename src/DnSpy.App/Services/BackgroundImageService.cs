@@ -10,18 +10,24 @@ public static class BackgroundImageService
     private static Bitmap? _image;
     private static string _loadedPath = "";
     private static bool _enabled;
+    private static bool _applyTextViewer = true;
+    private static bool _applyHexEditor;
     private static double _opacity = 0.25;
     private static string _stretch = "Uniform";
 
     public static event EventHandler? Changed;
     public static bool HasImage => _enabled && _image is not null;
+    public static bool TextViewerEnabled => _enabled && _applyTextViewer;
+    public static bool HexEditorEnabled => _enabled && _applyHexEditor;
     public static Bitmap? Image => _image;
     public static double Opacity => _opacity;
     public static string Stretch => _stretch;
 
-    public static void Configure(bool enabled, string? path, double opacity, string? stretch)
+    public static void Configure(bool enabled, string? path, double opacity, string? stretch, bool applyToHexEditor = false, bool applyToTextViewer = true)
     {
         _enabled = enabled;
+        _applyTextViewer = applyToTextViewer;
+        _applyHexEditor = applyToHexEditor;
         _opacity = double.IsFinite(opacity) ? Math.Clamp(opacity, 0, 1) : 0.25;
         _stretch = string.IsNullOrWhiteSpace(stretch) ? "Uniform" : stretch;
         path ??= "";
@@ -60,9 +66,15 @@ public static class BackgroundImageService
         Changed?.Invoke(null, EventArgs.Empty);
     }
 
-    public static void Draw(DrawingContext context, Rect bounds)
+    public static void Draw(DrawingContext context, Rect bounds) => DrawCore(context, bounds, forHexEditor: false);
+
+    public static void DrawForHexEditor(DrawingContext context, Rect bounds) => DrawCore(context, bounds, forHexEditor: true);
+
+    private static void DrawCore(DrawingContext context, Rect bounds, bool forHexEditor)
     {
         if (!_enabled || _image is null || _opacity <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
+            return;
+        if (forHexEditor ? !_applyHexEditor : !_applyTextViewer)
             return;
         double iw = _image.PixelSize.Width;
         double ih = _image.PixelSize.Height;

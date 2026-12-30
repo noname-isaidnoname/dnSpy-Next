@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DnSpy.App.Controls;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using DnSpy.Extensions;
@@ -210,11 +211,63 @@ public sealed class AppSettings : INotifyPropertyChanged
     public int HexBytesPerRow { get; set; } = 16;
     public int HexBytesPerRowIndex
     {
-        get => HexBytesPerRow switch { 8 => 0, 32 => 2, _ => 1 };
-        set => HexBytesPerRow = value switch { 0 => 8, 2 => 32, _ => 16 };
+        get => HexFormatCatalog.IndexOfBytesPerLine(HexBytesPerRow);
+        set => HexBytesPerRow = HexFormatCatalog.BytesPerLineFromIndex(value);
     }
+    public bool HexShowOffset { get; set; } = true;
+    public bool HexShowValues { get; set; } = true;
     public bool HexShowAscii { get; set; } = true;
     public bool HexLowerCaseHex { get; set; }
+    public bool HexOffsetLowerCaseHex { get; set; }
+    public int HexGroupSize { get; set; } = 8;
+    public int HexValueFormatIndex
+    {
+        get => HexFormatCatalog.IndexOfValueFormat(HexValueFormatFromSettings());
+        set => HexValueFormat = HexFormatCatalog.ValueFormatFromIndex(value).ToString();
+    }
+    public string HexValueFormat { get; set; } = nameof(Controls.HexValueFormat.HexByte);
+    public int HexOffsetFormatIndex
+    {
+        get => HexFormatCatalog.IndexOfOffsetFormat(HexOffsetFormatFromSettings());
+        set => HexOffsetFormat = HexFormatCatalog.OffsetFormatFromIndex(value).ToString();
+    }
+    public string HexOffsetFormat { get; set; } = nameof(Controls.HexOffsetFormat.Hex);
+    public bool HexUseRelativePositions { get; set; }
+    public long HexBasePosition { get; set; }
+    public int HexOffsetBitSize { get; set; }
+    public bool HexEnableColorization { get; set; } = true;
+    public bool HexHighlightCurrentLine { get; set; } = true;
+    public bool HexHighlightCurrentValue { get; set; } = true;
+    public bool HexHighlightActiveColumn { get; set; }
+    public bool HexHighlightStructureUnderMouseCursor { get; set; } = true;
+    public bool HexShowColumnLines { get; set; } = true;
+    public int HexColumnLine0Index { get; set; } = (int)HexColumnLineKind.Solid;
+    public int HexColumnLine1Index { get; set; } = (int)HexColumnLineKind.Solid;
+    public int HexColumnGroupLine0Index { get; set; } = (int)HexColumnLineKind.Dashed_3_3;
+    public int HexColumnGroupLine1Index { get; set; } = (int)HexColumnLineKind.Dashed_3_3;
+    public bool HexHorizontalScrollBar { get; set; } = true;
+    public bool HexVerticalScrollBar { get; set; } = true;
+    public bool HexSelectionMargin { get; set; } = true;
+    public bool HexGlyphMargin { get; set; } = true;
+    public bool HexShowZoomControl { get; set; } = true;
+    public bool HexEnableMouseWheelZoom { get; set; } = true;
+    public bool HexRemoveExtraTextLineVerticalPixels { get; set; }
+    public int HexEncodingCodePage { get; set; } = 65001;
+    public int HexEncodingIndex
+    {
+        get => HexEncodingCatalog.IndexOfCodePage(HexEncodingCodePage);
+        set => HexEncodingCodePage = HexEncodingCatalog.CodePageAtIndex(value);
+    }
+
+    private Controls.HexValueFormat HexValueFormatFromSettings()
+    {
+        return Enum.TryParse<Controls.HexValueFormat>(HexValueFormat, true, out var parsed) ? parsed : Controls.HexValueFormat.HexByte;
+    }
+
+    private Controls.HexOffsetFormat HexOffsetFormatFromSettings()
+    {
+        return Enum.TryParse<Controls.HexOffsetFormat>(HexOffsetFormat, true, out var parsed) ? parsed : Controls.HexOffsetFormat.Hex;
+    }
     public int DebuggerMemoryBytesPerRow { get; set; } = 16;
     public int DebuggerMemoryBytesPerRowIndex
     {
@@ -235,6 +288,7 @@ public sealed class AppSettings : INotifyPropertyChanged
         set => BackgroundImageStretch = value switch { 1 => "UniformToFill", 2 => "Fill", 3 => "None", _ => "Uniform" };
     }
     public bool BackgroundImageApplyToTextViewer { get; set; } = true;
+    public bool BackgroundImageApplyToHexEditor { get; set; }
 
     // ---- Decompiler > C# ----
     public bool ShowXmlDocumentation { get; set; } = true;
@@ -904,7 +958,22 @@ public sealed class AppSettings : INotifyPropertyChanged
         BackgroundImageOpacity = double.IsFinite(BackgroundImageOpacity) ? Math.Clamp(BackgroundImageOpacity, 0, 1) : 0.25;
         if (string.IsNullOrWhiteSpace(BackgroundImageStretch) || BackgroundImageStretch is not ("Uniform" or "UniformToFill" or "Fill" or "None"))
             BackgroundImageStretch = "Uniform";
-        HexBytesPerRow = HexBytesPerRow == 8 || HexBytesPerRow == 32 ? HexBytesPerRow : 16;
+        HexBytesPerRow = HexFormatCatalog.IsSupportedBytesPerLine(HexBytesPerRow) ? HexBytesPerRow : 16;
+        if (HexGroupSize <= 0)
+            HexGroupSize = 8;
+        HexGroupSize = Math.Clamp(HexGroupSize, 1, 1024);
+        if (!Enum.TryParse<Controls.HexValueFormat>(HexValueFormat, true, out _))
+            HexValueFormat = nameof(Controls.HexValueFormat.HexByte);
+        if (!Enum.TryParse<Controls.HexOffsetFormat>(HexOffsetFormat, true, out _))
+            HexOffsetFormat = nameof(Controls.HexOffsetFormat.Hex);
+        HexBasePosition = Math.Max(0, HexBasePosition);
+        HexOffsetBitSize = HexOffsetBitSize <= 0 ? 0 : Math.Min(64, HexOffsetBitSize);
+        HexColumnLine0Index = Math.Clamp(HexColumnLine0Index, 0, 5);
+        HexColumnLine1Index = Math.Clamp(HexColumnLine1Index, 0, 5);
+        HexColumnGroupLine0Index = Math.Clamp(HexColumnGroupLine0Index, 0, 5);
+        HexColumnGroupLine1Index = Math.Clamp(HexColumnGroupLine1Index, 0, 5);
+        if (!HexEncodingCatalog.IsValidCodePage(HexEncodingCodePage))
+            HexEncodingCodePage = 65001;
         DebuggerMemoryBytesPerRow = DebuggerMemoryBytesPerRow == 8 || DebuggerMemoryBytesPerRow == 32 ? DebuggerMemoryBytesPerRow : 16;
         if (string.IsNullOrWhiteSpace(HexFontFamily))
             HexFontFamily = "DejaVu Sans Mono, monospace";

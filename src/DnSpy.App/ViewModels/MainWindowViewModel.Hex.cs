@@ -17,13 +17,37 @@ public sealed class HexSaveOptions
 public sealed partial class MainWindowViewModel
 {
     private int _hexBytesPerRow = 16;
+    private bool _hexShowOffset = true;
+    private bool _hexShowValues = true;
     private bool _hexShowAscii = true;
     private bool _hexLowerCaseHex;
-    private int _hexGroupSize = 4;
+    private bool _hexOffsetLowerCaseHex;
+    private int _hexGroupSize = 8;
     private HexOffsetFormat _hexOffsetFormat = HexOffsetFormat.Hex;
-    private HexValueFormat _hexValueFormat = HexValueFormat.Hex;
+    private HexValueFormat _hexValueFormat = HexValueFormat.HexByte;
     private bool _hexInsertMode;
     private string _hexSearchStatus = string.Empty;
+    private bool _hexUseRelativePositions;
+    private long _hexBasePosition;
+    private int _hexOffsetBitSize;
+    private bool _hexEnableColorization = true;
+    private bool _hexHighlightCurrentLine = true;
+    private bool _hexHighlightCurrentValue = true;
+    private bool _hexHighlightActiveColumn;
+    private bool _hexHighlightStructureUnderMouseCursor = true;
+    private bool _hexShowColumnLines = true;
+    private int _hexColumnLine0Index = 1;
+    private int _hexColumnLine1Index = 1;
+    private int _hexColumnGroupLine0Index = 4;
+    private int _hexColumnGroupLine1Index = 4;
+    private bool _hexHorizontalScrollBar = true;
+    private bool _hexVerticalScrollBar = true;
+    private bool _hexSelectionMargin = true;
+    private bool _hexGlyphMargin = true;
+    private bool _hexShowZoomControl = true;
+    private bool _hexEnableMouseWheelZoom = true;
+    private bool _hexRemoveExtraTextLineVerticalPixels;
+    private int _hexEncodingCodePage = 65001;
 
     public string HexSearchStatus
     {
@@ -34,7 +58,19 @@ public sealed partial class MainWindowViewModel
     public int HexBytesPerRow
     {
         get => _hexBytesPerRow;
-        set => SetProperty(ref _hexBytesPerRow, value is 8 or 32 ? value : 16);
+        set => SetProperty(ref _hexBytesPerRow, HexFormatCatalog.IsSupportedBytesPerLine(value) ? value : 16);
+    }
+
+    public bool HexShowOffset
+    {
+        get => _hexShowOffset;
+        set => SetProperty(ref _hexShowOffset, value);
+    }
+
+    public bool HexShowValues
+    {
+        get => _hexShowValues;
+        set => SetProperty(ref _hexShowValues, value);
     }
 
     public bool HexShowAscii
@@ -49,21 +85,27 @@ public sealed partial class MainWindowViewModel
         set => SetProperty(ref _hexLowerCaseHex, value);
     }
 
+    public bool HexOffsetLowerCaseHex
+    {
+        get => _hexOffsetLowerCaseHex;
+        set => SetProperty(ref _hexOffsetLowerCaseHex, value);
+    }
+
     public int HexGroupSize
     {
         get => _hexGroupSize;
-        set => SetProperty(ref _hexGroupSize, value <= 0 ? 1 : Math.Min(64, value));
+        set => SetProperty(ref _hexGroupSize, value <= 0 ? 8 : Math.Min(1024, value));
     }
 
     public int HexOffsetFormatIndex
     {
-        get => (int)_hexOffsetFormat;
+        get => HexFormatCatalog.IndexOfOffsetFormat(_hexOffsetFormat);
         set
         {
-            var clamped = Math.Clamp(value, 0, 1);
-            if ((int)_hexOffsetFormat == clamped)
+            var format = HexFormatCatalog.OffsetFormatFromIndex(value);
+            if (_hexOffsetFormat == format)
                 return;
-            _hexOffsetFormat = (HexOffsetFormat)clamped;
+            _hexOffsetFormat = format;
             OnPropertyChanged();
             OnPropertyChanged(nameof(HexOffsetFormat));
         }
@@ -72,18 +114,25 @@ public sealed partial class MainWindowViewModel
     public HexOffsetFormat HexOffsetFormat
     {
         get => _hexOffsetFormat;
-        set => HexOffsetFormatIndex = (int)value;
+        set
+        {
+            if (_hexOffsetFormat == value)
+                return;
+            _hexOffsetFormat = value;
+            OnPropertyChanged(nameof(HexOffsetFormatIndex));
+            OnPropertyChanged();
+        }
     }
 
     public int HexValueFormatIndex
     {
-        get => (int)_hexValueFormat;
+        get => HexFormatCatalog.IndexOfValueFormat(_hexValueFormat);
         set
         {
-            var clamped = Math.Clamp(value, 0, 1);
-            if ((int)_hexValueFormat == clamped)
+            var format = HexFormatCatalog.ValueFormatFromIndex(value);
+            if (_hexValueFormat == format)
                 return;
-            _hexValueFormat = (HexValueFormat)clamped;
+            _hexValueFormat = format;
             OnPropertyChanged();
             OnPropertyChanged(nameof(HexValueFormat));
         }
@@ -92,7 +141,14 @@ public sealed partial class MainWindowViewModel
     public HexValueFormat HexValueFormat
     {
         get => _hexValueFormat;
-        set => HexValueFormatIndex = (int)value;
+        set
+        {
+            if (_hexValueFormat == value)
+                return;
+            _hexValueFormat = value;
+            OnPropertyChanged(nameof(HexValueFormatIndex));
+            OnPropertyChanged();
+        }
     }
 
     public bool HexInsertMode
@@ -101,28 +157,54 @@ public sealed partial class MainWindowViewModel
         set => SetProperty(ref _hexInsertMode, value);
     }
 
-    public IReadOnlyList<string> HexBytesPerRowItems { get; } = new[] { "8", "16", "32" };
-    public IReadOnlyList<string> HexOffsetFormatItems { get; } = new[] { "Hex", "Decimal" };
-    public IReadOnlyList<string> HexValueFormatItems { get; } = new[] { "Hex", "Decimal" };
-    public IReadOnlyList<string> HexGroupSizeItems { get; } = new[] { "1", "2", "4", "8", "16" };
+    public bool HexUseRelativePositions { get => _hexUseRelativePositions; set => SetProperty(ref _hexUseRelativePositions, value); }
+    public long HexBasePosition { get => _hexBasePosition; set => SetProperty(ref _hexBasePosition, Math.Max(0, value)); }
+    public int HexOffsetBitSize { get => _hexOffsetBitSize; set => SetProperty(ref _hexOffsetBitSize, value <= 0 ? 0 : Math.Min(64, value)); }
+    public bool HexEnableColorization { get => _hexEnableColorization; set => SetProperty(ref _hexEnableColorization, value); }
+    public bool HexHighlightCurrentLine { get => _hexHighlightCurrentLine; set => SetProperty(ref _hexHighlightCurrentLine, value); }
+    public bool HexHighlightCurrentValue { get => _hexHighlightCurrentValue; set => SetProperty(ref _hexHighlightCurrentValue, value); }
+    public bool HexHighlightActiveColumn { get => _hexHighlightActiveColumn; set => SetProperty(ref _hexHighlightActiveColumn, value); }
+    public bool HexHighlightStructureUnderMouseCursor { get => _hexHighlightStructureUnderMouseCursor; set => SetProperty(ref _hexHighlightStructureUnderMouseCursor, value); }
+    public bool HexShowColumnLines { get => _hexShowColumnLines; set => SetProperty(ref _hexShowColumnLines, value); }
+    public int HexColumnLine0Index { get => _hexColumnLine0Index; set => SetProperty(ref _hexColumnLine0Index, Math.Clamp(value, 0, 5)); }
+    public int HexColumnLine1Index { get => _hexColumnLine1Index; set => SetProperty(ref _hexColumnLine1Index, Math.Clamp(value, 0, 5)); }
+    public int HexColumnGroupLine0Index { get => _hexColumnGroupLine0Index; set => SetProperty(ref _hexColumnGroupLine0Index, Math.Clamp(value, 0, 5)); }
+    public int HexColumnGroupLine1Index { get => _hexColumnGroupLine1Index; set => SetProperty(ref _hexColumnGroupLine1Index, Math.Clamp(value, 0, 5)); }
+    public bool HexHorizontalScrollBar { get => _hexHorizontalScrollBar; set => SetProperty(ref _hexHorizontalScrollBar, value); }
+    public bool HexVerticalScrollBar { get => _hexVerticalScrollBar; set => SetProperty(ref _hexVerticalScrollBar, value); }
+    public bool HexSelectionMargin { get => _hexSelectionMargin; set => SetProperty(ref _hexSelectionMargin, value); }
+    public bool HexGlyphMargin { get => _hexGlyphMargin; set => SetProperty(ref _hexGlyphMargin, value); }
+    public bool HexShowZoomControl { get => _hexShowZoomControl; set => SetProperty(ref _hexShowZoomControl, value); }
+    public bool HexEnableMouseWheelZoom { get => _hexEnableMouseWheelZoom; set => SetProperty(ref _hexEnableMouseWheelZoom, value); }
+    public bool HexRemoveExtraTextLineVerticalPixels { get => _hexRemoveExtraTextLineVerticalPixels; set => SetProperty(ref _hexRemoveExtraTextLineVerticalPixels, value); }
+    public int HexEncodingCodePage { get => _hexEncodingCodePage; set => SetProperty(ref _hexEncodingCodePage, value > 0 ? value : 65001); }
+    public HexColumnLineKind HexColumnLine0 { get => (HexColumnLineKind)_hexColumnLine0Index; set => HexColumnLine0Index = (int)value; }
+    public HexColumnLineKind HexColumnLine1 { get => (HexColumnLineKind)_hexColumnLine1Index; set => HexColumnLine1Index = (int)value; }
+    public HexColumnLineKind HexColumnGroupLine0 { get => (HexColumnLineKind)_hexColumnGroupLine0Index; set => HexColumnGroupLine0Index = (int)value; }
+    public HexColumnLineKind HexColumnGroupLine1 { get => (HexColumnLineKind)_hexColumnGroupLine1Index; set => HexColumnGroupLine1Index = (int)value; }
+
+    public IReadOnlyList<string> HexBytesPerRowItems { get; } = HexFormatCatalog.BytesPerLineChoices.Select(c => c.Text).ToArray();
+    public IReadOnlyList<string> HexOffsetFormatItems { get; } = HexFormatCatalog.OffsetFormatList.Select(c => c.Text).ToArray();
+    public IReadOnlyList<string> HexValueFormatItems { get; } = HexFormatCatalog.ValueFormatList.Select(c => c.Text).ToArray();
+    public IReadOnlyList<string> HexGroupSizeItems { get; } = new[] { "1", "2", "4", "8", "16", "32", "64" };
 
     public int HexBytesPerRowIndex
     {
-        get => HexBytesPerRow switch { 8 => 0, 32 => 2, _ => 1 };
-        set => HexBytesPerRow = value switch { 0 => 8, 2 => 32, _ => 16 };
+        get => HexFormatCatalog.IndexOfBytesPerLine(HexBytesPerRow);
+        set => HexBytesPerRow = HexFormatCatalog.BytesPerLineFromIndex(value);
     }
 
     public int HexGroupSizeIndex
     {
         get
         {
-            var values = new[] { 1, 2, 4, 8, 16 };
+            var values = new[] { 1, 2, 4, 8, 16, 32, 64 };
             var idx = Array.IndexOf(values, HexGroupSize);
-            return idx < 0 ? 2 : idx;
+            return idx < 0 ? 3 : idx;
         }
         set
         {
-            var values = new[] { 1, 2, 4, 8, 16 };
+            var values = new[] { 1, 2, 4, 8, 16, 32, 64 };
             HexGroupSize = values[Math.Clamp(value, 0, values.Length - 1)];
         }
     }
@@ -479,6 +561,78 @@ public sealed partial class MainWindowViewModel
         {
             StatusMessage = $"Hex save failed: {ex.Message}";
             Output.Add(StatusMessage, OutputLevel.Error);
+            return false;
+        }
+    }
+
+    /// <summary>Saves the selected hex bytes to a binary file (Ctrl+Alt+S).</summary>
+    public async Task<bool> SaveHexSelectionAsync(CodeDocumentViewModel? doc = null)
+    {
+        doc ??= ActiveDocument;
+        if (doc?.HexDocument is null)
+            return false;
+        var data = doc.HexSelectionBytes;
+        if (data is null || data.Length == 0)
+        {
+            StatusMessage = "Select bytes to save.";
+            return false;
+        }
+        long start = doc.HexSelectionStart;
+        long end = doc.HexSelectionEnd;
+        string? target = await _dialogs.PickSaveFileAsync($"Save Selection 0x{start:X}-0x{end:X}", $"0x{start:X}-0x{end:X}.bin", ".bin");
+        if (string.IsNullOrWhiteSpace(target))
+            return false;
+        try
+        {
+            var fullTarget = Path.GetFullPath(target);
+            var directory = Path.GetDirectoryName(fullTarget);
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
+            var temp = fullTarget + ".tmp-" + Guid.NewGuid().ToString("N");
+            await File.WriteAllBytesAsync(temp, data);
+            if (File.Exists(fullTarget))
+                File.Move(temp, fullTarget, overwrite: true);
+            else
+                File.Move(temp, fullTarget);
+            Output.Add($"Saved {data.Length:N0} hex selection byte(s) to {fullTarget}", OutputLevel.Success);
+            StatusMessage = $"Saved {data.Length:N0} byte(s) to {fullTarget}";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Save selection failed: {ex.Message}";
+            Output.Add(StatusMessage, OutputLevel.Error);
+            return false;
+        }
+    }
+
+    /// <summary>Refreshes a hex document from disk / the loaded assembly (F5) and rebuilds its structure map.</summary>
+    public async Task<bool> RefreshHexDocumentAsync(CodeDocumentViewModel? doc = null)
+    {
+        doc ??= ActiveDocument;
+        if (doc?.HexDocument is not { } hex)
+            return false;
+        try
+        {
+            if (!string.IsNullOrEmpty(hex.Path) && File.Exists(hex.Path) && !hex.IsDirty)
+            {
+                hex.Bytes = await Task.Run(() => File.ReadAllBytes(hex.Path!));
+            }
+            else if (doc.Assembly is { } assembly)
+            {
+                var bytes = assembly.GetInMemoryModuleBytes() ?? await Task.Run(() => File.ReadAllBytes(assembly.Path));
+                if (hex.IsDirty)
+                    hex.MarkSaved();
+                if (!bytes.AsSpan().SequenceEqual(hex.Bytes))
+                    hex.Bytes = bytes;
+                doc.StructureMap = await Task.Run(() => HexStructureMap.TryBuild(assembly, bytes));
+            }
+            StatusMessage = "Refreshed hex view";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Hex refresh failed: {ex.Message}";
             return false;
         }
     }

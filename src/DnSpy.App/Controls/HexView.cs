@@ -36,6 +36,8 @@ public enum HexCopyFormat
 	Rva,
 	/// <summary>File offset of the current selection start offset (hex).</summary>
 	FileOffset,
+	/// <summary>Absolute file offset of the current selection start offset (hex).</summary>
+	AbsoluteFileOffset,
 	/// <summary>Selected bytes interpreted as little-endian integer values.</summary>
 	Value,
 	/// <summary>Selected bytes decoded as UTF-8.</summary>
@@ -44,20 +46,81 @@ public enum HexCopyFormat
 	UnicodeString,
 	/// <summary>Offset, hex bytes, ASCII and values block.</summary>
 	CopySpecial,
+	/// <summary>Current selection start bytes read as a little-endian UInt16.</summary>
+	UInt16,
+	/// <summary>Current selection start bytes read as a big-endian UInt16.</summary>
+	UInt16BigEndian,
+	/// <summary>Current selection start bytes read as a little-endian UInt32.</summary>
+	UInt32,
+	/// <summary>Current selection start bytes read as a big-endian UInt32.</summary>
+	UInt32BigEndian,
+	/// <summary>Current selection start bytes read as a little-endian UInt64.</summary>
+	UInt64,
+	/// <summary>Current selection start bytes read as a big-endian UInt64.</summary>
+	UInt64BigEndian,
+	/// <summary>Selected bytes as visible text (same as the ASCII column).</summary>
+	Text,
 }
 
-/// <summary>How hex byte cells are rendered.</summary>
+/// <summary>How hex value cells are rendered (baseline HexValuesDisplayFormat).</summary>
 public enum HexValueFormat
 {
-	Hex,
-	Decimal,
+	HexByte = 0,
+	Hex = HexByte,
+	HexUInt16 = 1,
+	HexUInt32 = 2,
+	HexUInt64 = 3,
+	HexSByte = 4,
+	HexInt16 = 5,
+	HexInt32 = 6,
+	HexInt64 = 7,
+	DecimalByte = 8,
+	Decimal = DecimalByte,
+	DecimalUInt16 = 9,
+	DecimalUInt32 = 10,
+	DecimalUInt64 = 11,
+	DecimalSByte = 12,
+	DecimalInt16 = 13,
+	DecimalInt32 = 14,
+	DecimalInt64 = 15,
+	Single = 16,
+	Double = 17,
+	Bit8 = 18,
+	HexUInt16BigEndian = 19,
+	HexUInt32BigEndian = 20,
+	HexUInt64BigEndian = 21,
+	HexInt16BigEndian = 22,
+	HexInt32BigEndian = 23,
+	HexInt64BigEndian = 24,
+	DecimalUInt16BigEndian = 25,
+	DecimalUInt32BigEndian = 26,
+	DecimalUInt64BigEndian = 27,
+	DecimalInt16BigEndian = 28,
+	DecimalInt32BigEndian = 29,
+	DecimalInt64BigEndian = 30,
+	SingleBigEndian = 31,
+	DoubleBigEndian = 32,
 }
 
 /// <summary>How row offsets are displayed.</summary>
 public enum HexOffsetFormat
 {
-	Hex,
-	Decimal,
+	Hex = 0,
+	Decimal = 1,
+	HexCSharp = 2,
+	HexVisualBasic = 3,
+	HexAssembly = 4,
+}
+
+/// <summary>How hex column separator lines are drawn.</summary>
+public enum HexColumnLineKind
+{
+	None = 0,
+	Solid = 1,
+	Dashed_1_1 = 2,
+	Dashed_2_2 = 3,
+	Dashed_3_3 = 4,
+	Dashed_4_4 = 5,
 }
 
 /// <summary>Paste data interpretation format.</summary>
@@ -72,6 +135,11 @@ public enum HexPasteFormat
 	Utf8WithLength,
 	UnicodeWithLength,
 	MetadataBlob,
+	Utf8String,
+	Utf8String7BitEncodedLengthPrefix,
+	UnicodeString,
+	UnicodeString7BitEncodedLengthPrefix,
+	Blob,
 }
 
 /// <summary>
@@ -404,6 +472,34 @@ public sealed class HexDocument : IDisposable
 		DirtyChanged?.Invoke(this, EventArgs.Empty);
 	}
 
+	/// <summary>
+	/// Reloads the document from its backing file (F5 / Refresh). Returns false when the document
+	/// has no file path or the file could not be read. Unsaved edits are discarded.
+	/// </summary>
+	public bool ReloadFromFile()
+	{
+		ThrowIfDisposed();
+		if (string.IsNullOrWhiteSpace(Path))
+			return false;
+		var info = new FileInfo(Path);
+		if (!info.Exists)
+			return false;
+		byte[] bytes;
+		try
+		{
+			bytes = File.ReadAllBytes(Path);
+		}
+		catch
+		{
+			return false;
+		}
+		Bytes = bytes;
+		_savedBytes = null;
+		_dirty = false;
+		DirtyChanged?.Invoke(this, EventArgs.Empty);
+		return true;
+	}
+
 	// ---------------------------------------------------------------------
 	// Search
 	// ---------------------------------------------------------------------
@@ -483,6 +579,9 @@ public sealed class HexDocument : IDisposable
 		}
 		return true;
 	}
+
+	/// <summary>Returns true when <paramref name="pattern"/> matches at <paramref name="offset"/>.</summary>
+	public bool MatchesInRange(byte[] pattern, long offset) => Matches(pattern, offset);
 
 	/// <summary>Releases the document's underlying source (including a memory-mapped file handle).</summary>
 	public void Dispose()
@@ -577,18 +676,31 @@ public sealed class HexDocument : IDisposable
 	}
 }
 
+/// <summary>Host-level hex editor commands raised by keyboard shortcuts.</summary>
+public enum HexCommand
+{
+	GoToPosition,
+	GoToMetadata,
+	GoToCodeOrStructure,
+	FollowFieldValueReference,
+	SaveSelection,
+	Select,
+	SelectFile,
+	SelectNestedFile,
+	SelectStructure,
+	IncrementalSearchForward,
+	EditLocalSettings,
+	Refresh,
+	ShowOnlySelectedBytes,
+	ShowAllBytes,
+}
+
 /// <summary>
-/// Read-only monospace hex viewer. Shows file offsets, hex bytes in configurable rows
-/// (8/16/32 bytes) and an optional ASCII column. Rendering is virtualized: only rows in the
-/// current viewport are formatted and drawn, so large memory-mapped files scroll cheaply.
+/// Editable monospace hex viewer. Shows file offsets, hex values in configurable rows
+/// (fit to width, 8/16/32/48/64 bytes) and an optional ASCII column. Rendering is virtualized:
+/// only rows in the current viewport are formatted and drawn, so large memory-mapped files
+/// scroll cheaply.
 /// </summary>
-/// <remarks>
-/// Host integration is deliberately isolated from <c>MainWindow</c>/<c>DocumentViewModel</c>.
-/// Create a <see cref="HexDocument"/> from bytes or a file and assign it to <see cref="Document"/>
-/// (or use the <see cref="Bytes"/>/<see cref="Data"/>/<see cref="FilePath"/> convenience
-/// properties), then call <see cref="GoToOffset"/> and wire <see cref="CopySelectionToClipboard"/>
-/// into the host's Copy command. All offsets are zero-based byte offsets.
-/// </remarks>
 public sealed class HexView : UserControl
 {
 	private const double TopPadding = 6;
@@ -612,21 +724,31 @@ public sealed class HexView : UserControl
 		AvaloniaProperty.Register<HexView, string?>(nameof(FilePath));
 
 	public static readonly StyledProperty<int> BytesPerRowProperty =
-		AvaloniaProperty.Register<HexView, int>(nameof(BytesPerRow), 16, coerce: (_, value) => value is 8 or 16 or 32 ? value : 16);
+		AvaloniaProperty.Register<HexView, int>(nameof(BytesPerRow), 16, coerce: (_, value) => value is 0 or 8 or 16 or 32 or 48 or 64 ? value : 16);
+
+	public static readonly StyledProperty<bool> ShowOffsetProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(ShowOffset), true);
+
+	public static readonly StyledProperty<bool> ShowValuesProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(ShowValues), true);
 
 	public static readonly StyledProperty<bool> ShowAsciiProperty =
 		AvaloniaProperty.Register<HexView, bool>(nameof(ShowAscii), true);
 
 	public static readonly StyledProperty<bool> LowerCaseHexProperty =
 		AvaloniaProperty.Register<HexView, bool>(nameof(LowerCaseHex), false);
+
+	public static readonly StyledProperty<bool> OffsetLowerCaseHexProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(OffsetLowerCaseHex), false);
+
 	public static readonly StyledProperty<int> GroupSizeProperty =
-		AvaloniaProperty.Register<HexView, int>(nameof(GroupSize), 4, coerce: (_, value) => value <= 0 ? 1 : Math.Min(value, 64));
+		AvaloniaProperty.Register<HexView, int>(nameof(GroupSize), 8, coerce: (_, value) => value <= 0 ? 8 : Math.Min(value, 1024));
 
 	public static readonly StyledProperty<HexOffsetFormat> OffsetFormatProperty =
 		AvaloniaProperty.Register<HexView, HexOffsetFormat>(nameof(OffsetFormat), HexOffsetFormat.Hex);
 
 	public static readonly StyledProperty<HexValueFormat> ValueFormatProperty =
-		AvaloniaProperty.Register<HexView, HexValueFormat>(nameof(ValueFormat), HexValueFormat.Hex);
+		AvaloniaProperty.Register<HexView, HexValueFormat>(nameof(ValueFormat), HexValueFormat.HexByte);
 
 	public static readonly StyledProperty<bool> InsertModeProperty =
 		AvaloniaProperty.Register<HexView, bool>(nameof(InsertMode), false, defaultBindingMode: BindingMode.TwoWay);
@@ -640,8 +762,59 @@ public sealed class HexView : UserControl
 	public static readonly StyledProperty<string> EditorFontFamilyProperty =
 		AvaloniaProperty.Register<HexView, string>(nameof(EditorFontFamily), FontFamilyList);
 
+	public static readonly StyledProperty<double> ZoomLevelProperty =
+		AvaloniaProperty.Register<HexView, double>(nameof(ZoomLevel), 100.0, coerce: (_, value) => double.IsFinite(value) ? Math.Clamp(value, 20, 400) : 100.0);
+
+	public static readonly StyledProperty<bool> EnableColorizationProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(EnableColorization), true);
+	public static readonly StyledProperty<bool> EnableHighlightCurrentLineProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(EnableHighlightCurrentLine), true);
+	public static readonly StyledProperty<bool> HighlightCurrentValueProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(HighlightCurrentValue), true);
+	public static readonly StyledProperty<bool> HighlightActiveColumnProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(HighlightActiveColumn), false);
+	public static readonly StyledProperty<bool> HighlightStructureUnderMouseCursorProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(HighlightStructureUnderMouseCursor), true);
+	public static readonly StyledProperty<bool> ShowColumnLinesProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(ShowColumnLines), true);
+	public static readonly StyledProperty<HexColumnLineKind> ColumnLine0Property =
+		AvaloniaProperty.Register<HexView, HexColumnLineKind>(nameof(ColumnLine0), HexColumnLineKind.Solid);
+	public static readonly StyledProperty<HexColumnLineKind> ColumnLine1Property =
+		AvaloniaProperty.Register<HexView, HexColumnLineKind>(nameof(ColumnLine1), HexColumnLineKind.Solid);
+	public static readonly StyledProperty<HexColumnLineKind> ColumnGroupLine0Property =
+		AvaloniaProperty.Register<HexView, HexColumnLineKind>(nameof(ColumnGroupLine0), HexColumnLineKind.Dashed_3_3);
+	public static readonly StyledProperty<HexColumnLineKind> ColumnGroupLine1Property =
+		AvaloniaProperty.Register<HexView, HexColumnLineKind>(nameof(ColumnGroupLine1), HexColumnLineKind.Dashed_3_3);
+	public static readonly StyledProperty<bool> HorizontalScrollBarEnabledProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(HorizontalScrollBarEnabled), true);
+	public static readonly StyledProperty<bool> VerticalScrollBarEnabledProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(VerticalScrollBarEnabled), true);
+	public static readonly StyledProperty<bool> SelectionMarginProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(SelectionMargin), true);
+	public static readonly StyledProperty<bool> GlyphMarginProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(GlyphMargin), true);
+	public static readonly StyledProperty<bool> ShowZoomControlProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(ShowZoomControl), true);
+	public static readonly StyledProperty<bool> EnableMouseWheelZoomProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(EnableMouseWheelZoom), true);
+	public static readonly StyledProperty<bool> RemoveExtraTextLineVerticalPixelsProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(RemoveExtraTextLineVerticalPixels), false);
+	public static readonly StyledProperty<int> EncodingCodePageProperty =
+		AvaloniaProperty.Register<HexView, int>(nameof(EncodingCodePage), 65001, coerce: (_, value) => value > 0 ? value : 65001);
+	public static readonly StyledProperty<long> BasePositionProperty =
+		AvaloniaProperty.Register<HexView, long>(nameof(BasePosition), 0L);
+	public static readonly StyledProperty<bool> UseRelativePositionsProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(UseRelativePositions), false);
+	public static readonly StyledProperty<int> OffsetBitSizeProperty =
+		AvaloniaProperty.Register<HexView, int>(nameof(OffsetBitSize), 0, coerce: (_, value) => value <= 0 ? 0 : Math.Min(64, value));
+	public static readonly StyledProperty<bool> IsFilteredProperty =
+		AvaloniaProperty.Register<HexView, bool>(nameof(IsFiltered), false);
+
+	private readonly Grid _rootGrid;
 	private readonly ScrollViewer _scrollViewer;
 	private readonly HexSurface _surface;
+	private readonly ComboBox _zoomBox;
+	private readonly Border _zoomControlHost;
 
 	private HexDocument? _document;
 	private HexDocument? _ownedDocument;
@@ -649,6 +822,7 @@ public sealed class HexView : UserControl
 	private bool _syncingBytes;
 	private bool _syncingFilePath;
 	private bool _syncingCaret;
+	private bool _syncingZoom;
 
 	private FontFamily _fontFamily = new(FontFamilyList);
 	private Typeface _typeface;
@@ -658,13 +832,52 @@ public sealed class HexView : UserControl
 	private double _textTopOffset = 2;
 	private int _offsetDigits = 8;
 	private double _offsetX;
+	private double _glyphMarginWidth;
+	private double _selectionMarginWidth;
 	private double _hexX;
-	private double _hexCellWidth;
 	private double _hexWidth;
 	private double _asciiX;
 	private double _asciiCellWidth;
 	private double _hexDividerX;
 	private double _asciiDividerX;
+	private double _valueColumnWidth;
+	private double _asciiColumnWidth;
+	private int _layoutBytesPerRow = 16;
+
+	// View filter (Show Only Selected Bytes / Show All Bytes)
+	private long _filterStart;
+	private long _filterEnd = -1;
+	private bool _filtered;
+
+	// Options mirroring the styled properties for fast rendering
+	private bool _showOffset = true;
+	private bool _showValues = true;
+	private bool _showAscii = true;
+	private bool _offsetLowerCase;
+	private bool _enableColorization = true;
+	private bool _highlightCurrentLine = true;
+	private bool _highlightCurrentValue = true;
+	private bool _highlightActiveColumn;
+	private bool _highlightStructureUnderMouse;
+	private bool _showColumnLines = true;
+	private HexColumnLineKind _columnLine0 = HexColumnLineKind.Solid;
+	private HexColumnLineKind _columnLine1 = HexColumnLineKind.Solid;
+	private HexColumnLineKind _columnGroupLine0 = HexColumnLineKind.Dashed_3_3;
+	private HexColumnLineKind _columnGroupLine1 = HexColumnLineKind.Dashed_3_3;
+	private bool _selectionMargin = true;
+	private bool _glyphMargin = true;
+	private bool _removeExtraVerticalPixels;
+	private Encoding _encoding = Encoding.UTF8;
+	private long _basePosition;
+	private bool _useRelativePositions;
+	private int _offsetBitSize;
+	private long _hoverOffset = -1;
+
+	// Chord state for Ctrl+K (paste length-prefixed) and Ctrl+E (select special)
+	private int _chordState; // 0 = none, 1 = Ctrl+K, 2 = Ctrl+E
+	private string? _lastStatus;
+	private IEnumerable<HexStructureRange> _cachedHoverRanges = Array.Empty<HexStructureRange>();
+	private long _cachedHoverOffset = -2;
 
 	// Theme brushes and pens (fall back to dark colors if ThemeManager is unavailable).
 	private ImmutableSolidColorBrush _backgroundBrush = new(Color.Parse("#1E1E1E"));
@@ -679,11 +892,22 @@ public sealed class HexView : UserControl
 	private ImmutablePen _borderPen = new(new ImmutableSolidColorBrush(Color.Parse("#333337")), 1);
 	private ImmutablePen _caretPen = new(new ImmutableSolidColorBrush(Color.Parse("#007ACC")), 1.25);
 	private ImmutablePen _caretDimPen = new(new ImmutableSolidColorBrush(Color.Parse("#007ACC"), 0.45), 1);
+	private ImmutableSolidColorBrush _valueHighlightBrush = new(Color.Parse("#007ACC"), 0.22);
+	private ImmutableSolidColorBrush _activeColumnBrush = new(Color.Parse("#FFFFFF"), 0.05);
+	private ImmutableSolidColorBrush _hoverStructureBrush = new(Color.Parse("#007ACC"), 0.16);
+	private ImmutableSolidColorBrush _marginBackgroundBrush = new(Color.Parse("#252526"));
+	private ImmutableSolidColorBrush _selectionMarginMarkerBrush = new(Color.Parse("#007ACC"), 0.65);
+	private Color _accentColor = Color.Parse("#007ACC");
+	private Color _borderColor = Color.Parse("#333337");
+	private readonly Dictionary<HexColumnLineKind, IPen> _columnPens = new();
+	private readonly Dictionary<HexStructureCategory, Color> _structureColors = new();
+	private readonly Dictionary<string, FormattedText> _valueTextCache = new(StringComparer.Ordinal);
+	private readonly Dictionary<HexColumnLineKind, IPen> _asciiColumnPens = new();
 
 	private readonly FormattedText?[] _hexTextCache = new FormattedText?[256];
 	private readonly FormattedText?[] _asciiTextCache = new FormattedText?[256];
 	private readonly Dictionary<string, FormattedText> _offsetTextCache = new(StringComparer.Ordinal);
-	private readonly byte[] _rowBuffer = new byte[32];
+	private readonly byte[] _rowBuffer = new byte[1024];
 
 	// Selection state. The byte at the focus offset is included in the selection, so
 	// [SelectionStartOffset, SelectionEndOffset] is an inclusive byte range.
@@ -704,6 +928,56 @@ public sealed class HexView : UserControl
 	private byte[]? _searchPattern;
 	private readonly List<(long Start, int Length)> _searchMatches = new();
 	private int _activeSearchMatch = -1;
+
+	/// <summary>Optional host command handler for dialogs/navigation triggered by shortcuts or the menu.</summary>
+	public Func<HexCommand, bool>? CommandExecutor { get; set; }
+
+	private HexStructureMap? _structureMap;
+
+	/// <summary>Optional structure map used for colorization, hover highlight, references and field editing.</summary>
+	public HexStructureMap? StructureMap
+	{
+		get => _structureMap;
+		set
+		{
+			_structureMap = value;
+			_cachedHoverOffset = -2;
+			_surface?.InvalidateVisual();
+		}
+	}
+
+	/// <summary>Last status message produced by a built-in command (copy/paste/filter/etc.).</summary>
+	public string? LastCommandStatus => _lastStatus;
+
+	/// <summary>True while a Ctrl+K / Ctrl+E chord is waiting for its second key.</summary>
+	public bool IsWaitingForChord => _chordState != 0;
+
+	/// <summary>Raised when a built-in command updates <see cref="LastCommandStatus"/>.</summary>
+	public event EventHandler? CommandStatusChanged;
+
+	/// <summary>True when only a sub-range of the document is displayed.</summary>
+	public bool IsFiltered => _filtered && DataLength > 0;
+
+	/// <summary>First displayed physical byte offset.</summary>
+	public long FilterStartOffset => IsFiltered ? Math.Clamp(_filterStart, 0, Math.Max(0, DataLength - 1)) : 0;
+
+	/// <summary>Exclusive end physical byte offset of the displayed range.</summary>
+	public long FilterEndOffset => IsFiltered ? Math.Clamp(_filterEnd, FilterStartOffset + 1, DataLength) : DataLength;
+
+	/// <summary>Number of currently displayed bytes.</summary>
+	public long VisibleLength => IsFiltered ? FilterEndOffset - FilterStartOffset : DataLength;
+
+	/// <summary>The value format cell width in bytes.</summary>
+	public int ValueByteCount => ValueFormat.GetByteCount();
+
+	/// <summary>The current effective bytes per row (resolves Fit to width).</summary>
+	public int EffectiveBytesPerRow => _layoutBytesPerRow;
+
+	/// <summary>Encoding used for the ASCII column and ASCII typing.</summary>
+	public Encoding DisplayEncoding => _encoding;
+
+	/// <summary>Current zoom control overlay (baseline bottom-right zoom margin).</summary>
+	public Control ZoomControl => _zoomControlHost;
 
 	/// <summary>Raised when the caret offset changes.</summary>
 	public event EventHandler? CaretOffsetChanged;
@@ -761,18 +1035,50 @@ public sealed class HexView : UserControl
 		_surface.PointerMoved += OnSurfacePointerMoved;
 		_surface.PointerReleased += OnSurfacePointerReleased;
 		_surface.PointerCaptureLost += OnSurfacePointerCaptureLost;
+		_surface.PointerExited += (_, _) => { _hoverOffset = -1; _cachedHoverOffset = -2; _cachedHoverRanges = Array.Empty<HexStructureRange>(); _surface.InvalidateVisual(); };
+		_surface.PointerWheelChanged += OnSurfacePointerWheelChanged;
 
 		GotFocus += (_, _) => _surface.InvalidateVisual();
 		LostFocus += (_, _) => _surface.InvalidateVisual();
 
-		Content = _scrollViewer;
+		_zoomBox = new ComboBox
+		{
+			IsEditable = true,
+			Width = 92,
+			MinHeight = 22,
+			Padding = new Thickness(4, 0),
+			FontSize = 10,
+			HorizontalAlignment = HorizontalAlignment.Right,
+			VerticalAlignment = VerticalAlignment.Bottom,
+			Margin = new Thickness(0, 0, 18, 16),
+			ItemsSource = new[] { "100%", "125%", "150%", "200%", "300%" },
+			Text = "100%",
+		};
+		ToolTip.SetTip(_zoomBox, "Zoom");
+		_zoomBox.KeyDown += OnZoomBoxKeyDown;
+		_zoomBox.LostFocus += (_, _) => CommitZoomText();
+		_zoomBox.SelectionChanged += (_, _) => CommitZoomText();
+		_zoomControlHost = new Border
+		{
+			Background = null,
+			IsHitTestVisible = true,
+			HorizontalAlignment = HorizontalAlignment.Right,
+			VerticalAlignment = VerticalAlignment.Bottom,
+			Child = _zoomBox,
+		};
+		_rootGrid = new Grid();
+		_rootGrid.Children.Add(_scrollViewer);
+		_rootGrid.Children.Add(_zoomControlHost);
+		Content = _rootGrid;
 
 		_ownedDocument = new HexDocument("Bytes", Array.Empty<byte>());
 		_document = _ownedDocument;
 
 		ApplyTheme();
+		SyncOptionFields();
 		RecomputeFontMetrics();
 		RecomputeGeometry();
+		SyncZoomBox();
 	}
 
 	// ---------------------------------------------------------------------
@@ -817,6 +1123,20 @@ public sealed class HexView : UserControl
 		set => SetValue(BytesPerRowProperty, value);
 	}
 
+	/// <summary>Whether the offset column is displayed.</summary>
+	public bool ShowOffset
+	{
+		get => GetValue(ShowOffsetProperty);
+		set => SetValue(ShowOffsetProperty, value);
+	}
+
+	/// <summary>Whether the values (hex/decimal/typed) column is displayed.</summary>
+	public bool ShowValues
+	{
+		get => GetValue(ShowValuesProperty);
+		set => SetValue(ShowValuesProperty, value);
+	}
+
 	/// <summary>Whether the printable ASCII column is displayed.</summary>
 	public bool ShowAscii
 	{
@@ -824,11 +1144,160 @@ public sealed class HexView : UserControl
 		set => SetValue(ShowAsciiProperty, value);
 	}
 
-	/// <summary>Use lower-case hexadecimal digits instead of upper-case digits.</summary>
+	/// <summary>Use lower-case hexadecimal digits instead of upper-case digits for values.</summary>
 	public bool LowerCaseHex
 	{
 		get => GetValue(LowerCaseHexProperty);
 		set => SetValue(LowerCaseHexProperty, value);
+	}
+
+	/// <summary>Use lower-case hexadecimal digits for offsets.</summary>
+	public bool OffsetLowerCaseHex
+	{
+		get => GetValue(OffsetLowerCaseHexProperty);
+		set => SetValue(OffsetLowerCaseHexProperty, value);
+	}
+
+	/// <summary>When true, offsets are relative to the visible start position plus <see cref="BasePosition"/>.</summary>
+	public bool UseRelativePositions
+	{
+		get => GetValue(UseRelativePositionsProperty);
+		set => SetValue(UseRelativePositionsProperty, value);
+	}
+
+	/// <summary>Added to offsets before they are displayed.</summary>
+	public long BasePosition
+	{
+		get => GetValue(BasePositionProperty);
+		set => SetValue(BasePositionProperty, value);
+	}
+
+	/// <summary>Explicit offset bit width (4..64); 0 computes the width automatically.</summary>
+	public int OffsetBitSize
+	{
+		get => GetValue(OffsetBitSizeProperty);
+		set => SetValue(OffsetBitSizeProperty, value);
+	}
+
+	/// <summary>Optional explicit filter start (physical offset), used with <see cref="ShowOnlySelectedBytes"/>.</summary>
+	public long FilterStartSetting
+	{
+		get => _filterStart;
+		set { _filterStart = Math.Max(0, value); ApplyFilter(true); }
+	}
+
+	public bool EnableColorization
+	{
+		get => GetValue(EnableColorizationProperty);
+		set => SetValue(EnableColorizationProperty, value);
+	}
+
+	public bool EnableHighlightCurrentLine
+	{
+		get => GetValue(EnableHighlightCurrentLineProperty);
+		set => SetValue(EnableHighlightCurrentLineProperty, value);
+	}
+
+	public bool HighlightCurrentValue
+	{
+		get => GetValue(HighlightCurrentValueProperty);
+		set => SetValue(HighlightCurrentValueProperty, value);
+	}
+
+	public bool HighlightActiveColumn
+	{
+		get => GetValue(HighlightActiveColumnProperty);
+		set => SetValue(HighlightActiveColumnProperty, value);
+	}
+
+	public bool HighlightStructureUnderMouseCursor
+	{
+		get => GetValue(HighlightStructureUnderMouseCursorProperty);
+		set => SetValue(HighlightStructureUnderMouseCursorProperty, value);
+	}
+
+	public bool ShowColumnLines
+	{
+		get => GetValue(ShowColumnLinesProperty);
+		set => SetValue(ShowColumnLinesProperty, value);
+	}
+
+	public HexColumnLineKind ColumnLine0
+	{
+		get => GetValue(ColumnLine0Property);
+		set => SetValue(ColumnLine0Property, value);
+	}
+
+	public HexColumnLineKind ColumnLine1
+	{
+		get => GetValue(ColumnLine1Property);
+		set => SetValue(ColumnLine1Property, value);
+	}
+
+	public HexColumnLineKind ColumnGroupLine0
+	{
+		get => GetValue(ColumnGroupLine0Property);
+		set => SetValue(ColumnGroupLine0Property, value);
+	}
+
+	public HexColumnLineKind ColumnGroupLine1
+	{
+		get => GetValue(ColumnGroupLine1Property);
+		set => SetValue(ColumnGroupLine1Property, value);
+	}
+
+	public bool HorizontalScrollBarEnabled
+	{
+		get => GetValue(HorizontalScrollBarEnabledProperty);
+		set => SetValue(HorizontalScrollBarEnabledProperty, value);
+	}
+
+	public bool VerticalScrollBarEnabled
+	{
+		get => GetValue(VerticalScrollBarEnabledProperty);
+		set => SetValue(VerticalScrollBarEnabledProperty, value);
+	}
+
+	public bool SelectionMargin
+	{
+		get => GetValue(SelectionMarginProperty);
+		set => SetValue(SelectionMarginProperty, value);
+	}
+
+	public bool GlyphMargin
+	{
+		get => GetValue(GlyphMarginProperty);
+		set => SetValue(GlyphMarginProperty, value);
+	}
+
+	public bool ShowZoomControl
+	{
+		get => GetValue(ShowZoomControlProperty);
+		set => SetValue(ShowZoomControlProperty, value);
+	}
+
+	public bool EnableMouseWheelZoom
+	{
+		get => GetValue(EnableMouseWheelZoomProperty);
+		set => SetValue(EnableMouseWheelZoomProperty, value);
+	}
+
+	public bool RemoveExtraTextLineVerticalPixels
+	{
+		get => GetValue(RemoveExtraTextLineVerticalPixelsProperty);
+		set => SetValue(RemoveExtraTextLineVerticalPixelsProperty, value);
+	}
+
+	public int EncodingCodePage
+	{
+		get => GetValue(EncodingCodePageProperty);
+		set => SetValue(EncodingCodePageProperty, value);
+	}
+
+	public double ZoomLevel
+	{
+		get => GetValue(ZoomLevelProperty);
+		set => SetValue(ZoomLevelProperty, value);
 	}
 
 	/// <summary>Zero-based active byte/caret offset. Setting it moves the caret, clears selection and scrolls it into view.</summary>
@@ -1047,6 +1516,19 @@ public sealed class HexView : UserControl
 			return;
 		}
 		_offsetTextCache.Clear();
+		if (_filtered)
+		{
+			if (_filterEnd > DataLength)
+				_filterEnd = DataLength;
+			if (_filterStart >= DataLength)
+				_filterStart = Math.Max(0, DataLength - 1);
+			if (_filterEnd <= _filterStart)
+			{
+				_filtered = false;
+				_filterStart = 0;
+				_filterEnd = DataLength;
+			}
+		}
 		RecomputeGeometry();
 		if (DataLength <= 0)
 		{
@@ -1086,6 +1568,10 @@ public sealed class HexView : UserControl
 		_activeSearchMatch = -1;
 		_pendingScrollOffset = -1;
 		_pendingScrollCenter = false;
+		_filtered = false;
+		_filterStart = 0;
+		_filterEnd = DataLength;
+		SetCurrentValue(IsFilteredProperty, false);
 
 		_syncingCaret = true;
 		try {
@@ -1144,7 +1630,11 @@ public sealed class HexView : UserControl
 			if (!_syncingFilePath)
 				OnFilePathChanged(change.GetNewValue<string?>());
 		}
-		else if (property == BytesPerRowProperty || property == ShowAsciiProperty) {
+		else if (property == BytesPerRowProperty || property == ShowAsciiProperty || property == ShowOffsetProperty ||
+			property == ShowValuesProperty || property == ValueFormatProperty || property == OffsetFormatProperty ||
+			property == GroupSizeProperty || property == OffsetBitSizeProperty || property == SelectionMarginProperty ||
+			property == GlyphMarginProperty) {
+			SyncOptionFields();
 			RecomputeGeometry();
 			ClearTextCaches();
 			_surface.InvalidateMeasure();
@@ -1152,26 +1642,8 @@ public sealed class HexView : UserControl
 			if (DataLength > 0)
 				EnsureOffsetVisible(_selectionFocus, center: false);
 		}
-		else if (property == LowerCaseHexProperty) {
-			ClearTextCaches();
-			_surface.InvalidateVisual();
-		}
-		else if (property == GroupSizeProperty) {
-			_groupSize = GroupSize;
-			RecomputeGeometry();
-			ClearTextCaches();
-			_surface.InvalidateMeasure();
-			_surface.InvalidateVisual();
-		}
-		else if (property == OffsetFormatProperty) {
-			_offsetFormat = OffsetFormat;
-			RecomputeGeometry();
-			ClearTextCaches();
-			_surface.InvalidateMeasure();
-			_surface.InvalidateVisual();
-		}
-		else if (property == ValueFormatProperty) {
-			_valueFormat = ValueFormat;
+		else if (property == LowerCaseHexProperty || property == OffsetLowerCaseHexProperty) {
+			SyncOptionFields();
 			ClearTextCaches();
 			_surface.InvalidateVisual();
 		}
@@ -1179,7 +1651,8 @@ public sealed class HexView : UserControl
 			_insertMode = InsertMode;
 			_pendingNibble = -1;
 		}
-		else if (property == FontSizeProperty || property == EditorFontFamilyProperty) {
+		else if (property == FontSizeProperty || property == EditorFontFamilyProperty || property == ZoomLevelProperty ||
+			property == RemoveExtraTextLineVerticalPixelsProperty) {
 			if (property == EditorFontFamilyProperty) {
 				string family = change.GetNewValue<string>();
 				try {
@@ -1189,10 +1662,37 @@ public sealed class HexView : UserControl
 					_fontFamily = new FontFamily(FontFamilyList);
 				}
 			}
+			SyncOptionFields();
 			RecomputeFontMetrics();
 			RecomputeGeometry();
 			ClearTextCaches();
 			_surface.InvalidateMeasure();
+			_surface.InvalidateVisual();
+			SyncZoomBox();
+		}
+		else if (property == EncodingCodePageProperty) {
+			SyncOptionFields();
+			ClearTextCaches();
+			_surface.InvalidateVisual();
+		}
+		else if (property == HorizontalScrollBarEnabledProperty || property == VerticalScrollBarEnabledProperty ||
+			property == ShowZoomControlProperty) {
+			SyncOptionFields();
+			UpdateScrollBarVisibility();
+		}
+		else if (property == BasePositionProperty || property == UseRelativePositionsProperty) {
+			SyncOptionFields();
+			RecomputeGeometry();
+			ClearTextCaches();
+			_surface.InvalidateMeasure();
+			_surface.InvalidateVisual();
+		}
+		else if (property == EnableColorizationProperty || property == EnableHighlightCurrentLineProperty ||
+			property == HighlightCurrentValueProperty || property == HighlightActiveColumnProperty ||
+			property == HighlightStructureUnderMouseCursorProperty || property == ShowColumnLinesProperty ||
+			property == ColumnLine0Property || property == ColumnLine1Property ||
+			property == ColumnGroupLine0Property || property == ColumnGroupLine1Property) {
+			SyncOptionFields();
 			_surface.InvalidateVisual();
 		}
 		else if (property == CaretOffsetProperty) {
@@ -1201,6 +1701,163 @@ public sealed class HexView : UserControl
 				UpdateSelectionState(clamped, clamped, false, ensureVisible: true, center: false);
 			}
 		}
+	}
+
+	private void SyncOptionFields()
+	{
+		_showOffset = ShowOffset;
+		_showValues = ShowValues;
+		_showAscii = ShowAscii;
+		_offsetLowerCase = OffsetLowerCaseHex;
+		_groupSize = GroupSize;
+		_valueFormat = ValueFormat;
+		_offsetFormat = OffsetFormat;
+		_insertMode = InsertMode;
+		_enableColorization = EnableColorization;
+		_highlightCurrentLine = EnableHighlightCurrentLine;
+		_highlightCurrentValue = HighlightCurrentValue;
+		_highlightActiveColumn = HighlightActiveColumn;
+		_highlightStructureUnderMouse = HighlightStructureUnderMouseCursor;
+		_showColumnLines = ShowColumnLines;
+		_columnLine0 = ColumnLine0;
+		_columnLine1 = ColumnLine1;
+		_columnGroupLine0 = ColumnGroupLine0;
+		_columnGroupLine1 = ColumnGroupLine1;
+		_selectionMargin = SelectionMargin;
+		_glyphMargin = GlyphMargin;
+		_removeExtraVerticalPixels = RemoveExtraTextLineVerticalPixels;
+		_encoding = HexEncodingCatalog.GetEncoding(EncodingCodePage);
+		_basePosition = BasePosition;
+		_useRelativePositions = UseRelativePositions;
+		_offsetBitSize = OffsetBitSize;
+		UpdateScrollBarVisibility();
+	}
+
+	private void UpdateScrollBarVisibility()
+	{
+		if (_scrollViewer is null)
+			return;
+		_scrollViewer.HorizontalScrollBarVisibility = HorizontalScrollBarEnabled ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden;
+		_scrollViewer.VerticalScrollBarVisibility = VerticalScrollBarEnabled ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden;
+		if (_zoomControlHost is not null)
+			_zoomControlHost.IsVisible = ShowZoomControl;
+	}
+
+	private void OnSurfacePointerWheelChanged(object? sender, PointerWheelEventArgs e)
+	{
+		if (EnableMouseWheelZoom && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0)
+		{
+			if (e.Delta.Y > 0)
+				ZoomIn();
+			else if (e.Delta.Y < 0)
+				ZoomOut();
+			e.Handled = true;
+		}
+	}
+
+	private void OnZoomBoxKeyDown(object? sender, KeyEventArgs e)
+	{
+		if (e.Key == Key.Enter)
+		{
+			CommitZoomText();
+			Focus();
+			e.Handled = true;
+		}
+		else if (e.Key == Key.Escape)
+		{
+			SyncZoomBox();
+			Focus();
+			e.Handled = true;
+		}
+	}
+
+	private void SyncZoomBox()
+	{
+		if (_zoomBox is null)
+			return;
+		_syncingZoom = true;
+		try {
+			_zoomBox.Text = $"{Math.Round(ZoomLevel):0}%";
+		}
+		finally {
+			_syncingZoom = false;
+		}
+	}
+
+	private void CommitZoomText()
+	{
+		if (_syncingZoom || _zoomBox is null)
+			return;
+		var text = (_zoomBox.Text ?? string.Empty).Trim().TrimEnd('%');
+		if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+			ZoomLevel = value;
+		SyncZoomBox();
+	}
+
+	/// <summary>Zoom in by one baseline zoom step.</summary>
+	public void ZoomIn() => ZoomLevel = NextZoom(ZoomLevel, true);
+
+	/// <summary>Zoom out by one baseline zoom step.</summary>
+	public void ZoomOut() => ZoomLevel = NextZoom(ZoomLevel, false);
+
+	/// <summary>Reset zoom to 100%.</summary>
+	public void ResetZoom() => ZoomLevel = 100;
+
+	private static double NextZoom(double current, bool zoomIn)
+	{
+		double[] steps = { 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400 };
+		if (zoomIn)
+		{
+			foreach (var s in steps)
+				if (s > current + 0.01)
+					return s;
+			return 400;
+		}
+		for (int i = steps.Length - 1; i >= 0; i--)
+			if (steps[i] < current - 0.01)
+				return steps[i];
+		return 20;
+	}
+
+	/// <summary>Applies local per-view settings (baseline Edit Local Settings dialog).</summary>
+	public void ApplyLocalSettings(HexLocalSettings settings)
+	{
+		if (settings is null)
+			throw new ArgumentNullException(nameof(settings));
+		ShowOffset = settings.ShowOffsetColumn;
+		ShowValues = settings.ShowValuesColumn;
+		ShowAscii = settings.ShowAsciiColumn;
+		BasePosition = settings.BasePosition;
+		UseRelativePositions = settings.UseRelativePositions;
+		OffsetBitSize = settings.OffsetBitSize;
+		ValueFormat = settings.ValueFormat;
+		BytesPerRow = HexFormatCatalog.IsSupportedBytesPerLine(settings.BytesPerLine) ? settings.BytesPerLine : 16;
+		if (DataLength > 0)
+		{
+			long start = Math.Clamp(settings.StartPosition, 0, DataLength - 1);
+			long end = Math.Clamp(settings.EndPosition, start, DataLength - 1) + 1;
+			SetVisibleRange(start, end);
+		}
+	}
+
+	/// <summary>Captures the current local view settings.</summary>
+	public HexLocalSettings GetLocalSettings()
+	{
+		long start = FilterStartOffset;
+		long end = Math.Max(start, FilterEndOffset - 1);
+		return new HexLocalSettings
+		{
+			ShowOffsetColumn = ShowOffset,
+			ShowValuesColumn = ShowValues,
+			ShowAsciiColumn = ShowAscii,
+			StartPosition = start,
+			EndPosition = end,
+			BasePosition = BasePosition,
+			UseRelativePositions = UseRelativePositions,
+			OffsetBitSize = OffsetBitSize,
+			ValueFormat = ValueFormat,
+			BytesPerLine = BytesPerRow,
+		};
 	}
 
 	private void OnFilePathChanged(string? path)
@@ -1227,6 +1884,8 @@ public sealed class HexView : UserControl
 		base.OnAttachedToVisualTree(e);
 		ThemeManager.Changed -= OnThemeChanged;
 		ThemeManager.Changed += OnThemeChanged;
+		BackgroundImageService.Changed -= OnThemeChanged;
+		BackgroundImageService.Changed += OnThemeChanged;
 		ApplyTheme();
 		SyncViewportConstraints();
 		ApplyPendingScroll();
@@ -1235,6 +1894,7 @@ public sealed class HexView : UserControl
 	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		ThemeManager.Changed -= OnThemeChanged;
+		BackgroundImageService.Changed -= OnThemeChanged;
 		_dragging = false;
 		LastHoverTooltip = null;
 		base.OnDetachedFromVisualTree(e);
@@ -1277,10 +1937,19 @@ public sealed class HexView : UserControl
 		_borderPen = new ImmutablePen(Brush(border), 1);
 		_caretPen = new ImmutablePen(Brush(accent), 1.25);
 		_caretDimPen = new ImmutablePen(_caretDimBrush, 1);
+		_accentColor = accent;
+		_borderColor = border;
+		_valueHighlightBrush = new ImmutableSolidColorBrush(accent, 0.22);
+		_activeColumnBrush = new ImmutableSolidColorBrush(foreground, 0.055);
+		_hoverStructureBrush = new ImmutableSolidColorBrush(accent, 0.16);
+		_marginBackgroundBrush = new ImmutableSolidColorBrush(palette?.PanelAltBackground ?? Color.Parse("#252526"));
+		_selectionMarginMarkerBrush = new ImmutableSolidColorBrush(accent, 0.65);
+		_columnPens.Clear();
+		_asciiColumnPens.Clear();
+		_structureColors.Clear();
 
 		ClearTextCaches();
-		if (_scrollViewer is not null)
-			_scrollViewer.Background = _backgroundBrush;
+		_scrollViewer?.Background = _backgroundBrush;
 		_surface?.InvalidateVisual();
 	}
 
@@ -1289,11 +1958,59 @@ public sealed class HexView : UserControl
 		Array.Clear(_hexTextCache, 0, _hexTextCache.Length);
 		Array.Clear(_asciiTextCache, 0, _asciiTextCache.Length);
 		_offsetTextCache.Clear();
+		_valueTextCache.Clear();
+	}
+
+	private static ImmutableSolidColorBrush Tint(Color color, double alpha) =>
+		new(Color.FromArgb((byte)Math.Clamp(alpha * 255, 0, 255), color.R, color.G, color.B));
+
+	private IPen GetColumnPen(HexColumnLineKind kind, double alpha = 1.0)
+	{
+		if (kind == HexColumnLineKind.None)
+			return _borderPen;
+		var cache = alpha >= 1.0 ? _columnPens : _asciiColumnPens;
+		if (cache.TryGetValue(kind, out var pen))
+			return pen;
+		Color c = _borderColor;
+		var brush = new ImmutableSolidColorBrush(Color.FromArgb((byte)Math.Clamp(255 * alpha, 0, 255), c.R, c.G, c.B));
+		IDashStyle? dash = kind switch
+		{
+			HexColumnLineKind.Dashed_1_1 => new DashStyle(new double[] { 1, 1 }, 0),
+			HexColumnLineKind.Dashed_2_2 => new DashStyle(new double[] { 2, 2 }, 0),
+			HexColumnLineKind.Dashed_3_3 => new DashStyle(new double[] { 3, 3 }, 0),
+			HexColumnLineKind.Dashed_4_4 => new DashStyle(new double[] { 4, 4 }, 0),
+			_ => null,
+		};
+		pen = new Pen(brush, 1, dash, PenLineCap.Flat);
+		cache[kind] = pen;
+		return pen;
+	}
+
+	private Color GetStructureColor(HexStructureCategory category)
+	{
+		if (_structureColors.TryGetValue(category, out var c))
+			return c;
+		c = category switch
+		{
+			HexStructureCategory.DosHeader or HexStructureCategory.PeHeader or HexStructureCategory.OptionalHeader or
+				HexStructureCategory.SectionHeader or HexStructureCategory.CorHeader => Color.Parse("#4FC1FF"),
+			HexStructureCategory.Section => Color.Parse("#6A9955"),
+			HexStructureCategory.Metadata or HexStructureCategory.MetadataTable => Color.Parse("#C586C0"),
+			HexStructureCategory.MetadataHeap => Color.Parse("#DCDCAA"),
+			HexStructureCategory.Method => Color.Parse("#DCDCAA"),
+			HexStructureCategory.Field => Color.Parse("#CE9178"),
+			HexStructureCategory.Resource => Color.Parse("#B5CEA8"),
+			_ => Color.Parse("#9CDCFE"),
+		};
+		_structureColors[category] = c;
+		return c;
 	}
 
 	private void RecomputeFontMetrics()
 	{
-		double size = FontSize >= 4 && double.IsFinite(FontSize) ? FontSize : 13.5;
+		double baseSize = FontSize >= 4 && double.IsFinite(FontSize) ? FontSize : 13.5;
+		double zoom = ZoomLevel > 0 && double.IsFinite(ZoomLevel) ? ZoomLevel : 100;
+		double size = baseSize * zoom / 100.0;
 		_fontSize = size;
 		_typeface = new Typeface(_fontFamily, FontStyle.Normal, FontWeight.Normal);
 
@@ -1307,42 +2024,165 @@ public sealed class HexView : UserControl
 		double probeHeight = probe.Height;
 		if (double.IsNaN(probeHeight) || double.IsInfinity(probeHeight) || probeHeight <= 0)
 			probeHeight = _fontSize * 1.2;
-		_rowHeight = Math.Max(Math.Round(_fontSize * 1.55), Math.Ceiling(probeHeight + 4));
+		double padding = _removeExtraVerticalPixels ? 0 : 4;
+		_rowHeight = Math.Max(Math.Round(_fontSize * 1.55), Math.Ceiling(probeHeight + padding));
 		_textTopOffset = Math.Max(0, (_rowHeight - probeHeight) / 2.0);
 		ClearTextCaches();
 	}
 
-	private double GroupGap => _groupSize > 0 && _groupSize < BytesPerRow ? _charWidth : 0;
+	private int ValueByteCountForLayout => _valueFormat.GetByteCount();
+	private int ValueFormattedLengthForLayout => _valueFormat.GetFormattedLength();
+	private int ValueCellsPerRow => Math.Max(1, _layoutBytesPerRow / Math.Max(1, ValueByteCountForLayout));
+	private int ValueCellsPerGroup
+	{
+		get
+		{
+			int vb = Math.Max(1, ValueByteCountForLayout);
+			int groupBytes = _groupSize > 0 ? _groupSize : 8;
+			groupBytes = Math.Max(vb, (groupBytes + vb - 1) / vb * vb);
+			return Math.Max(1, groupBytes / vb);
+		}
+	}
+
+	private double GetValueCellX(int cellIndex)
+	{
+		int vl = ValueFormattedLengthForLayout;
+		double x = _hexX + cellIndex * (vl + 1) * _charWidth;
+		int cpg = ValueCellsPerGroup;
+		if (cellIndex >= cpg)
+			x += (cellIndex / cpg) * _charWidth;
+		return x;
+	}
 
 	private double GetHexColumnX(int column)
 	{
-		return _hexX + column * _hexCellWidth + (GroupGap > 0 ? (column / _groupSize) * GroupGap : 0);
+		int vb = Math.Max(1, ValueByteCountForLayout);
+		int cellIndex = column / vb;
+		int within = column % vb;
+		int vl = ValueFormattedLengthForLayout;
+		// Center the value cell text: byte columns inside a multi-byte cell map across formatted digits.
+		double baseX = GetValueCellX(cellIndex);
+		if (vb == 1)
+			return baseX;
+		return baseX + (within * vl / vb) * _charWidth;
 	}
+
+	private double GetValueCellWidthChars() => ValueFormattedLengthForLayout;
 
 	private void RecomputeGeometry()
 	{
 		long length = DataLength;
-		long maxOffset = length > 0 ? length - 1 : 0;
-		_offsetDigits = OffsetFormat == HexOffsetFormat.Decimal
-			? Math.Max(8, maxOffset.ToString(CultureInfo.InvariantCulture).Length)
-			: Math.Max(8, maxOffset.ToString("X", CultureInfo.InvariantCulture).Length);
-		int bytesPerRow = BytesPerRow;
+		int vb = Math.Max(1, _valueFormat.GetByteCount());
+		int vl = Math.Max(1, _valueFormat.GetFormattedLength());
+		_layoutBytesPerRow = ComputeBytesPerRow(vb, vl);
 
-		_offsetX = LeftPadding;
-		_hexX = _offsetX + _offsetDigits * _charWidth + HexColumnGapChars * _charWidth;
-		_hexCellWidth = 3 * _charWidth;
-		int groups = GroupGap > 0 ? (bytesPerRow + _groupSize - 1) / _groupSize : 1;
-		_hexWidth = bytesPerRow * _hexCellWidth + Math.Max(0, groups - 1) * GroupGap;
-		_asciiX = _hexX + _hexWidth + AsciiColumnGapChars * _charWidth;
+		long maxLogical = ComputeMaxLogicalOffset();
+		_offsetDigits = HexOffsetFormatting.AutoOffsetDigits(maxLogical, _offsetBitSize);
+		if (_offsetFormat == HexOffsetFormat.Decimal && _offsetBitSize == 0)
+			_offsetDigits = Math.Max(_offsetDigits, Math.Max(1, maxLogical.ToString(CultureInfo.InvariantCulture).Length));
+		int offsetWidthChars = HexOffsetFormatting.GetDisplayWidth(_offsetDigits, _offsetFormat);
+
+		_glyphMarginWidth = _glyphMargin ? _charWidth * 1.6 : 0;
+		_selectionMarginWidth = _selectionMargin ? _charWidth * 1.6 : 0;
+		_offsetX = LeftPadding + _glyphMarginWidth + _selectionMarginWidth;
+		double x = _offsetX;
+		if (_showOffset)
+			x += offsetWidthChars * _charWidth + HexColumnGapChars * _charWidth;
+		_hexDividerX = x - 1.5 * _charWidth;
+		_hexX = x;
+		int cells = Math.Max(1, _layoutBytesPerRow / vb);
 		_asciiCellWidth = _charWidth;
-		_hexDividerX = _hexX - 1.5 * _charWidth;
+		if (_showValues)
+		{
+			double valuesWidth = cells * vl * _charWidth + Math.Max(0, cells - 1) * _charWidth;
+			int cpg = ValueCellsPerGroup;
+			int groups = cells > 0 ? (cells - 1) / cpg : 0;
+			valuesWidth += groups * _charWidth;
+			_valueColumnWidth = valuesWidth;
+			_hexWidth = valuesWidth;
+			_hexX = x;
+		}
+		else
+		{
+			_valueColumnWidth = 0;
+			_hexWidth = 0;
+			_hexX = x;
+		}
+		double afterValues = _hexX + _hexWidth;
+		_asciiX = afterValues + AsciiColumnGapChars * _charWidth;
 		_asciiDividerX = _asciiX - 0.75 * _charWidth;
+		_asciiColumnWidth = _layoutBytesPerRow * _asciiCellWidth;
+	}
+
+	private int ComputeBytesPerRow(int valueByteCount, int valueFormattedLength)
+	{
+		int requested = BytesPerRow;
+		if (requested > 0)
+		{
+			int rounded = Math.Max(valueByteCount, requested / valueByteCount * valueByteCount);
+			if (rounded <= 0)
+				rounded = valueByteCount;
+			return rounded;
+		}
+		// Fit to width calculation (baseline HexBufferLineFormatterImpl.CalculateBytesPerLine).
+		double viewport = EffectiveViewportWidth();
+		if (viewport <= 0)
+			viewport = Bounds.Width > 0 ? Bounds.Width : 700;
+		int charsPerLine = Math.Max(1, (int)Math.Floor((viewport - LeftPadding - _glyphMarginWidth - _selectionMarginWidth - RightPadding) / Math.Max(1, _charWidth)));
+		int columnCount = (_showOffset ? 1 : 0) + (_showValues ? 1 : 0) + (_showAscii ? 1 : 0);
+		int fixedLength = Math.Max(0, columnCount - 1);
+		if (_showOffset)
+		{
+			long maxLogical = ComputeMaxLogicalOffset();
+			int digits = HexOffsetFormatting.AutoOffsetDigits(maxLogical, _offsetBitSize);
+			fixedLength += HexOffsetFormatting.GetDisplayWidth(digits, _offsetFormat);
+		}
+		if (fixedLength >= charsPerLine)
+			return valueByteCount;
+		int remaining = charsPerLine - fixedLength;
+		int vl = valueFormattedLength;
+		int vb = valueByteCount;
+		int vc;
+		if (_showValues && _showAscii)
+			vc = (remaining + 1) / (vl + 1 + vb);
+		else if (_showValues)
+			vc = (remaining + 1) / (vl + 1);
+		else if (_showAscii)
+			vc = remaining / vb;
+		else
+			vc = 1;
+		vc = Math.Max(1, vc);
+		int bytes = vc * vb;
+		return Math.Clamp(bytes, 1, 1024);
+	}
+
+	private long ComputeMaxLogicalOffset()
+	{
+		long length = DataLength;
+		long lastPhysical = length > 0 ? length - 1 : 0;
+		long logicalMax = ToLogicalOffset(lastPhysical);
+		return Math.Max(0, logicalMax);
+	}
+
+	/// <summary>Maps a physical byte offset to the displayed logical offset.</summary>
+	public long ToLogicalOffset(long physicalOffset)
+	{
+		long start = IsFiltered ? FilterStartOffset : 0;
+		long rel = physicalOffset - (_useRelativePositions ? start : 0);
+		return rel + _basePosition;
+	}
+
+	/// <summary>Maps a displayed logical offset back to a physical byte offset.</summary>
+	public long ToPhysicalOffset(long logicalOffset)
+	{
+		long start = IsFiltered ? FilterStartOffset : 0;
+		return logicalOffset - _basePosition + (_useRelativePositions ? start : 0);
 	}
 
 	private long ComputeRowCount()
 	{
-		long length = DataLength;
-		int bytesPerRow = BytesPerRow;
+		long length = VisibleLength;
+		int bytesPerRow = Math.Max(1, _layoutBytesPerRow);
 		if (length <= 0 || bytesPerRow <= 0)
 			return 0;
 		return (length + bytesPerRow - 1) / bytesPerRow;
@@ -1359,9 +2199,15 @@ public sealed class HexView : UserControl
 
 	private double ComputeContentWidth()
 	{
-		double contentRight = ShowAscii
-			? _asciiX + BytesPerRow * _asciiCellWidth
-			: _hexX + _hexWidth;
+		double contentRight;
+		if (_showAscii)
+			contentRight = _asciiX + _asciiColumnWidth;
+		else if (_showValues)
+			contentRight = _hexX + _hexWidth;
+		else if (_showOffset)
+			contentRight = _offsetX + HexOffsetFormatting.GetDisplayWidth(_offsetDigits, _offsetFormat) * _charWidth;
+		else
+			contentRight = _offsetX;
 		double width = contentRight + RightPadding;
 		return double.IsFinite(width) && width > 0 ? width : 0;
 	}
@@ -1375,10 +2221,12 @@ public sealed class HexView : UserControl
 		long length = DataLength;
 		if (length <= 0)
 			return 0;
-		if (offset < 0)
-			return 0;
-		if (offset >= length)
-			return length - 1;
+		long start = IsFiltered ? FilterStartOffset : 0;
+		long end = IsFiltered ? FilterEndOffset - 1 : length - 1;
+		if (offset < start)
+			return start;
+		if (offset > end)
+			return Math.Max(start, end);
 		return offset;
 	}
 
@@ -1464,21 +2312,304 @@ public sealed class HexView : UserControl
 		UpdateSelectionState(start, end, true, ensureVisible: true, center: false);
 	}
 
-	/// <summary>Selects every byte in the document.</summary>
+	/// <summary>Selects every visible byte (the whole document when no filter is active).</summary>
 	public void SelectAll()
 	{
-		long dataLength = DataLength;
-		if (dataLength <= 0) {
+		long length = VisibleLength;
+		if (length <= 0) {
 			ClearSelection();
 			return;
 		}
-		UpdateSelectionState(0, dataLength - 1, true, ensureVisible: false, center: false);
+		long start = IsFiltered ? FilterStartOffset : 0;
+		UpdateSelectionState(start, start + length - 1, true, ensureVisible: false, center: false);
+	}
+
+	/// <summary>Shows only the currently selected bytes (baseline Ctrl+D).</summary>
+	public bool ShowOnlySelectedBytes()
+	{
+		if (!HasSelection || DataLength <= 0)
+		{
+			SetCommandStatus("Select bytes to show.");
+			return false;
+		}
+		GetSelectionRange(out long start, out long end);
+		SetVisibleRange(start, end);
+		SetCommandStatus($"Showing bytes 0x{start:X}..0x{end - 1:X}");
+		return true;
+	}
+
+	/// <summary>Shows every byte of the document again (baseline Ctrl+Shift+D).</summary>
+	public bool ShowAllBytes()
+	{
+		if (!_filtered && _filterStart == 0 && _filterEnd < 0)
+			return false;
+		_filtered = false;
+		_filterStart = 0;
+		_filterEnd = -1;
+		_filterEnd = DataLength;
+		OnFilterChanged(DataLength > 0 ? FilterStartOffset : 0);
+		SetCommandStatus($"Showing all {DataLength:N0} bytes");
+		return true;
+	}
+
+	/// <summary>Filters the view to the physical range [start, endExclusive).</summary>
+	public void SetVisibleRange(long start, long endExclusive)
+	{
+		long length = DataLength;
+		if (length <= 0)
+		{
+			_filtered = false;
+			_filterStart = 0;
+			_filterEnd = 0;
+			return;
+		}
+		start = Math.Clamp(start, 0, length - 1);
+		endExclusive = Math.Clamp(endExclusive, start + 1, length);
+		if (start == 0 && endExclusive == length)
+		{
+			_filtered = false;
+			_filterStart = 0;
+			_filterEnd = length;
+			OnFilterChanged(0);
+			return;
+		}
+		_filtered = true;
+		_filterStart = start;
+		_filterEnd = endExclusive;
+		OnFilterChanged(start);
+	}
+
+	private void OnFilterChanged(long newVisibleStart)
+	{
+		_selectionAnchor = ClampOffset(_selectionAnchor);
+		_selectionFocus = ClampOffset(_selectionFocus);
+		SetCurrentValue(IsFilteredProperty, _filtered);
+		RecomputeGeometry();
+		ClearTextCaches();
+		RefreshSearchMatches();
+		if (_scrollViewer is not null)
+			_scrollViewer.Offset = default;
+		_pendingScrollOffset = -1;
+		_surface?.InvalidateMeasure();
+		_surface?.InvalidateVisual();
+		EnsureOffsetVisible(_selectionFocus, center: false);
+		SelectionChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	private void ApplyFilter(bool _) => OnFilterChanged(IsFiltered ? FilterStartOffset : 0);
+
+	/// <summary>Selects the outer file span (baseline Ctrl+E, Ctrl+F).</summary>
+	public bool SelectFile()
+	{
+		if (DataLength <= 0)
+			return false;
+		if (IsFiltered)
+			ShowAllBytes();
+		UpdateSelectionState(0, DataLength - 1, true, ensureVisible: true, center: false);
+		SetCommandStatus($"Selected file ({DataLength:N0} bytes)");
+		return true;
+	}
+
+	/// <summary>Selects the innermost nested file (resource) containing the caret (baseline Ctrl+E, Ctrl+N).</summary>
+	public bool SelectNestedFile()
+	{
+		if (DataLength <= 0)
+			return false;
+		if (StructureMap is { } map && map.TryGetContainingNestedFile(CaretOffset, out long start, out long end))
+		{
+			SelectRangeIncludingFilter(start, end);
+			SetCommandStatus($"Selected nested file 0x{start:X}..0x{end - 1:X}");
+			return true;
+		}
+		SetCommandStatus("No nested file at the caret.");
+		return false;
+	}
+
+	/// <summary>Selects the structure/field at the caret (baseline Ctrl+E, Ctrl+S).</summary>
+	public bool SelectStructure()
+	{
+		if (DataLength <= 0)
+			return false;
+		long caret = CaretOffset;
+		if (StructureMap is { } map)
+		{
+			if (map.TryGetMetadataFieldSpan(caret, out long fStart, out long fLength) && fLength > 0)
+			{
+				SelectRangeIncludingFilter(fStart, fStart + fLength);
+				SetCommandStatus($"Selected field 0x{fStart:X}..0x{fStart + fLength - 1:X}");
+				return true;
+			}
+			var range = map.Find(caret);
+			if (range is not null)
+			{
+				SelectRangeIncludingFilter(range.Start, range.End);
+				SetCommandStatus($"Selected {range.Description}");
+				return true;
+			}
+		}
+		SelectRangeIncludingFilter(caret, caret + 1);
+		return true;
+	}
+
+	private void SelectRangeIncludingFilter(long start, long endExclusive)
+	{
+		if (IsFiltered && (start < FilterStartOffset || endExclusive > FilterEndOffset))
+			ShowAllBytes();
+		SelectRange(start, Math.Max(1, endExclusive - start));
+	}
+
+	/// <summary>Follows the field value reference at the caret (baseline Ctrl+F12).</summary>
+	public bool FollowFieldValueReference()
+	{
+		if (DataLength <= 0)
+			return false;
+		var bytes = _document?.Bytes ?? Array.Empty<byte>();
+		if (StructureMap is { } map && map.TryResolveReference(bytes, CaretOffset, out var reference))
+		{
+			if (reference.TargetOffset >= 0 && reference.TargetOffset < DataLength)
+			{
+				if (IsFiltered && (reference.TargetOffset < FilterStartOffset || reference.TargetOffset >= FilterEndOffset))
+					ShowAllBytes();
+				GoToOffset(reference.TargetOffset);
+				SetCommandStatus($"Followed reference to 0x{reference.TargetOffset:X} ({reference.Description})");
+				return true;
+			}
+		}
+		if (StructureReferenceResolver?.Invoke(CaretOffset) is { } resolved && resolved >= 0 && resolved < DataLength)
+		{
+			GoToOffset(resolved);
+			SetCommandStatus($"Followed reference to 0x{resolved:X}");
+			return true;
+		}
+		SetCommandStatus("No field value reference at the caret.");
+		return false;
+	}
+
+	/// <summary>Navigates to the code or structure under the caret (baseline F12).</summary>
+	public bool GoToCodeOrStructure()
+	{
+		if (DataLength <= 0)
+			return false;
+		var bytes = _document?.Bytes ?? Array.Empty<byte>();
+		long caret = CaretOffset;
+		if (StructureMap is { } map)
+		{
+			if (map.TryResolveReference(bytes, caret, out var reference))
+			{
+				if (reference.Token is { } token && StructureNavigationHandler is not null)
+				{
+					var tokenRange = new HexStructureRange(caret, 1, reference.Description, Token: token);
+					if (StructureNavigationHandler(caret) || NavigateToken(token, reference.Description))
+						return true;
+				}
+				if (!string.IsNullOrEmpty(reference.ResourceName) && StructureNavigationHandler is not null)
+				{
+					if (StructureNavigationHandler(caret))
+						return true;
+				}
+				if (reference.TargetOffset >= 0 && reference.TargetOffset < DataLength)
+				{
+					if (IsFiltered && (reference.TargetOffset < FilterStartOffset || reference.TargetOffset >= FilterEndOffset))
+						ShowAllBytes();
+					GoToOffset(reference.TargetOffset);
+					SetCommandStatus($"Navigated to 0x{reference.TargetOffset:X} ({reference.Description})");
+					return true;
+				}
+			}
+			var range = map.Find(caret);
+			if (range is not null)
+			{
+				if (range.HasNavigationTarget && StructureNavigationHandler is not null && StructureNavigationHandler(caret))
+					return true;
+				if (range.ReferenceOffset is { } refOffset && refOffset >= 0 && refOffset < DataLength)
+				{
+					GoToOffset(refOffset);
+					SetCommandStatus($"Navigated to 0x{refOffset:X} ({range.Description})");
+					return true;
+				}
+			}
+		}
+		if (StructureNavigationHandler is not null && StructureNavigationHandler(caret))
+			return true;
+		SetCommandStatus("No code or structure at the caret.");
+		return false;
+	}
+
+	private bool NavigateToken(uint token, string description)
+	{
+		if (StructureMap is { } map && map.TryTokenRowOffset(token, out long rowOffset))
+		{
+			if (IsFiltered && (rowOffset < FilterStartOffset || rowOffset >= FilterEndOffset))
+				ShowAllBytes();
+			GoToOffset(rowOffset);
+			SetCommandStatus($"Navigated to metadata token 0x{token:X8} ({description})");
+			return true;
+		}
+		return false;
+	}
+
+	private void SetCommandStatus(string message)
+	{
+		_lastStatus = message;
+		CommandStatusChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	/// <summary>Clears the selection while keeping the caret at the focus byte.</summary>
 	public void ClearSelection()
 	{
 		UpdateSelectionState(_selectionFocus, _selectionFocus, false, ensureVisible: false, center: false);
+	}
+
+	/// <summary>Restores a saved anchor/focus selection state (used by incremental search cancel).</summary>
+	public void RestoreSelectionState(long anchor, long focus, bool hasSelection, bool ensureVisible = true)
+	{
+		UpdateSelectionState(anchor, focus, hasSelection, ensureVisible, center: false);
+	}
+
+	/// <summary>
+	/// Highlights and selects the next/previous match of <paramref name="pattern"/> starting at
+	/// <paramref name="startOffset"/> (used by incremental search to search from its origin).
+	/// </summary>
+	public long FindFrom(byte[] pattern, long startOffset, bool forward = true, bool wrap = true)
+	{
+		SetSearchPattern(pattern);
+		if (_searchPattern is not { Length: > 0 } || _searchMatches.Count == 0)
+			return -1;
+		int chosen = -1;
+		long clampedStart = ClampOffset(startOffset);
+		if (forward)
+		{
+			for (int i = 0; i < _searchMatches.Count; i++)
+			{
+				if (_searchMatches[i].Start >= clampedStart)
+				{
+					chosen = i;
+					break;
+				}
+			}
+			if (chosen < 0 && wrap)
+				chosen = 0;
+		}
+		else
+		{
+			for (int i = _searchMatches.Count - 1; i >= 0; i--)
+			{
+				if (_searchMatches[i].Start <= clampedStart)
+				{
+					chosen = i;
+					break;
+				}
+			}
+			if (chosen < 0 && wrap)
+				chosen = _searchMatches.Count - 1;
+		}
+		if (chosen < 0)
+			return -1;
+		_activeSearchMatch = chosen;
+		var match = _searchMatches[chosen];
+		SelectRange(match.Start, match.Length);
+		_surface?.InvalidateVisual();
+		return match.Start;
 	}
 
 	private void GetSelectionRange(out long start, out long endExclusive)
@@ -1549,6 +2680,16 @@ public sealed class HexView : UserControl
 		return sb.ToString();
 	}
 
+	/// <summary>Returns the selected bytes as text decoded with the selected encoding.</summary>
+	public string GetSelectedDecodedText()
+	{
+		if (!HasSelection)
+			return string.Empty;
+		var bytes = GetSelectedBytes();
+		try { return _encoding.GetString(bytes); }
+		catch { return Encoding.UTF8.GetString(bytes); }
+	}
+
 	/// <summary>Returns the selected bytes as comma-separated C-style literals, e.g. <c>0x48, 0x65</c>.</summary>
 	public string GetSelectedCStyleBytes()
 	{
@@ -1598,10 +2739,18 @@ public sealed class HexView : UserControl
 		HexCopyFormat.Offset => GetSelectedOffsetString(),
 		HexCopyFormat.Rva => GetSelectedRvaString(),
 		HexCopyFormat.FileOffset => GetSelectedFileOffsetString(),
+		HexCopyFormat.AbsoluteFileOffset => GetSelectedAbsoluteFileOffsetString(),
 		HexCopyFormat.Value => GetSelectedValueString(),
 		HexCopyFormat.Utf8String => GetSelectedUtf8String(),
 		HexCopyFormat.UnicodeString => GetSelectedUnicodeString(),
 		HexCopyFormat.CopySpecial => GetSelectedCopySpecial(),
+		HexCopyFormat.UInt16 => GetSelectedIntegerString(2, false),
+		HexCopyFormat.UInt16BigEndian => GetSelectedIntegerString(2, true),
+		HexCopyFormat.UInt32 => GetSelectedIntegerString(4, false),
+		HexCopyFormat.UInt32BigEndian => GetSelectedIntegerString(4, true),
+		HexCopyFormat.UInt64 => GetSelectedIntegerString(8, false),
+		HexCopyFormat.UInt64BigEndian => GetSelectedIntegerString(8, true),
+		HexCopyFormat.Text => GetSelectedAscii(),
 		_ => GetSelectedHexBytes(),
 	};
 
@@ -1629,12 +2778,26 @@ public sealed class HexView : UserControl
 	public string GetSelectedOffsetString()
 	{
 		long offset = HasSelection ? SelectionStartOffset : CaretOffset;
-		return OffsetFormat == HexOffsetFormat.Decimal
-			? offset.ToString(CultureInfo.InvariantCulture)
-			: FormatAddress(offset, LowerCaseHex);
+		int digits = _offsetDigits > 0 ? _offsetDigits : HexOffsetFormatting.AutoOffsetDigits(ComputeMaxLogicalOffset(), OffsetBitSize);
+		return HexOffsetFormatting.FormatCopy(ToLogicalOffset(offset), digits, OffsetFormat, OffsetLowerCaseHex);
 	}
 
-	public string GetSelectedFileOffsetString() => GetSelectedOffsetString();
+	/// <summary>Returns the selected start offset formatted as an absolute hex value (baseline Copy Absolute Offset).</summary>
+	public string GetSelectedAbsoluteFileOffsetString()
+	{
+		long offset = HasSelection ? SelectionStartOffset : CaretOffset;
+		return "0x" + offset.ToString("X", CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>Returns the selected start offset relative to its containing nested file (or absolute when none).</summary>
+	public string GetSelectedFileOffsetString()
+	{
+		long offset = HasSelection ? SelectionStartOffset : CaretOffset;
+		long value = offset;
+		if (StructureMap is { } map && map.TryGetContainingNestedFile(offset, out long start, out _))
+			value = offset - start;
+		return "0x" + value.ToString("X", CultureInfo.InvariantCulture);
+	}
 
 	public long GetSelectedRva()
 	{
@@ -1652,24 +2815,78 @@ public sealed class HexView : UserControl
 	public string GetSelectedRvaString()
 	{
 		long rva = GetSelectedRva();
-		return OffsetFormat == HexOffsetFormat.Decimal
-			? rva.ToString(CultureInfo.InvariantCulture)
-			: FormatAddress(rva, LowerCaseHex);
+		return "0x" + rva.ToString("X", CultureInfo.InvariantCulture);
+	}
+
+	/// <summary>Returns bytes at the caret interpreted as a little/big-endian unsigned integer as 0x-hex.</summary>
+	public string GetSelectedIntegerString(int byteCount, bool bigEndian)
+	{
+		long offset = CaretOffset;
+		var data = new byte[byteCount];
+		for (int i = 0; i < byteCount; i++)
+		{
+			long pos = offset + i;
+			if (pos >= 0 && pos < DataLength)
+				data[i] = _document!.ReadByte(pos);
+		}
+		ulong value = 0;
+		if (bigEndian)
+		{
+			for (int i = 0; i < byteCount; i++)
+				value = (value << 8) | data[i];
+		}
+		else
+		{
+			for (int i = byteCount - 1; i >= 0; i--)
+				value = (value << 8) | data[i];
+		}
+		return "0x" + value.ToString("X", CultureInfo.InvariantCulture);
 	}
 
 	public string GetSelectedValueString()
 	{
-		var bytes = GetSelectedBytes();
-		if (bytes.Length == 0)
-			return string.Empty;
-		if (bytes.Length > 8)
-			bytes = bytes[..8];
-		ulong value = 0;
-		for (int i = bytes.Length - 1; i >= 0; i--)
-			value = (value << 8) | bytes[i];
-		return ValueFormat == HexValueFormat.Decimal
-			? value.ToString(CultureInfo.InvariantCulture)
-			: "0x" + value.ToString(LowerCaseHex ? "x" : "X", CultureInfo.InvariantCulture);
+		long selectionStart = HasSelection ? SelectionStartOffset : CaretOffset;
+		var format = ValueFormat;
+		if (format == HexValueFormat.HexByte || format == HexValueFormat.DecimalByte)
+		{
+			var bytes = GetSelectedBytes();
+			if (bytes.Length == 0)
+			{
+				if (DataLength > 0)
+					bytes = new[] { _document!.ReadByte(ClampOffset(CaretOffset)) };
+				else
+					return string.Empty;
+			}
+			if (bytes.Length > 8)
+				bytes = bytes[..8];
+			ulong value = 0;
+			for (int i = bytes.Length - 1; i >= 0; i--)
+				value = (value << 8) | bytes[i];
+			return format == HexValueFormat.DecimalByte
+				? value.ToString(CultureInfo.InvariantCulture)
+				: "0x" + value.ToString(LowerCaseHex ? "x" : "X", CultureInfo.InvariantCulture);
+		}
+		int byteCount = format.GetByteCount();
+		var cell = new byte[byteCount];
+		for (int i = 0; i < byteCount; i++)
+		{
+			long pos = ClampValueCellStart(selectionStart) + i;
+			if (pos >= 0 && pos < DataLength)
+				cell[i] = _document!.ReadByte(pos);
+		}
+		return format.FormatValue(cell, LowerCaseHex).Trim();
+	}
+
+	private long ClampValueCellStart(long offset)
+	{
+		long visibleStart = IsFiltered ? FilterStartOffset : 0;
+		int bpr = Math.Max(1, _layoutBytesPerRow);
+		int vb = Math.Max(1, ValueByteCount);
+		long rel = Math.Max(0, offset - visibleStart);
+		long row = rel / bpr;
+		int col = (int)(rel % bpr);
+		col = col / vb * vb;
+		return Math.Min(DataLength >= vb ? DataLength - vb : 0, visibleStart + row * bpr + col);
 	}
 
 	public string GetSelectedUtf8String() => Encoding.UTF8.GetString(GetSelectedBytes());
@@ -1687,7 +2904,7 @@ public sealed class HexView : UserControl
 			if (i > 0)
 				sb.Append(", ");
 			sb.Append(LowerCaseHex ? "&h" : "&H");
-			sb.Append(bytes[i].ToString(LowerCaseHex ? "X2" : "X2", CultureInfo.InvariantCulture));
+			sb.Append(bytes[i].ToString(LowerCaseHex ? "x2" : "X2", CultureInfo.InvariantCulture));
 		}
 		sb.Append(" }");
 		return sb.ToString();
@@ -1700,9 +2917,9 @@ public sealed class HexView : UserControl
 		var bytes = GetSelectedBytes();
 		long start = SelectionStartOffset;
 		var sb = new StringBuilder();
-		sb.AppendLine("Offset: " + FormatAddress(start, LowerCaseHex));
+		sb.AppendLine("Offset: " + FormatAddress(ToLogicalOffset(start), LowerCaseHex));
 		sb.AppendLine("RVA: " + FormatAddress(GetSelectedRva(), LowerCaseHex));
-		sb.AppendLine("File offset: " + FormatAddress(start, LowerCaseHex));
+		sb.AppendLine("File offset: " + GetSelectedFileOffsetString());
 		sb.AppendLine("Bytes: " + GetSelectedHexBytes());
 		sb.AppendLine("ASCII: " + GetSelectedAscii());
 		sb.AppendLine("UTF8: " + Encoding.UTF8.GetString(bytes));
@@ -1761,24 +2978,29 @@ public sealed class HexView : UserControl
 			return false;
 		if (DataLength <= 0)
 			return false;
+		byte[] data;
+		try { data = _encoding.GetBytes(ch.ToString()); }
+		catch { data = new[] { (byte)(ch & 0xFF) }; }
+		if (data.Length == 0)
+			return false;
 		long offset = ClampOffset(_selectionFocus);
-		byte[] data = { (byte)(ch & 0xFF) };
 		if (InsertMode)
 		{
 			if (!_document.InsertBytes(offset, data))
 				return false;
-			MoveToOffset(offset + 1, false);
+			MoveToOffset(ClampOffset(offset + data.Length), false);
 		}
 		else
 		{
-			_document.SetByte(offset, data[0]);
-			MoveToOffset(ClampOffset(offset + 1), false);
+			if (!_document.ReplaceBytes(offset, Math.Min(data.Length, Math.Max(0, DataLength - offset)), data))
+				return false;
+			MoveToOffset(ClampOffset(offset + data.Length), false);
 		}
 		_pendingNibble = -1;
 		return true;
 	}
 
-	/// <summary>Deletes the selected range or one byte at the caret.</summary>
+	/// <summary>Deletes the selected range or one byte at the caret (shifting following bytes).</summary>
 	public bool DeleteSelection()
 	{
 		if (!IsEditable || _document is null || _document.IsReadOnly)
@@ -1797,6 +3019,49 @@ public sealed class HexView : UserControl
 		if (!_document.DeleteBytes(offset, 1))
 			return false;
 		UpdateSelectionState(ClampOffset(offset), ClampOffset(offset), false, true, false);
+		return true;
+	}
+
+	/// <summary>
+	/// Clears (zero-fills) the selected bytes, or the current value cell/byte when there is no
+	/// selection (baseline Delete / Clear Byte / Clear Selected Bytes commands).
+	/// </summary>
+	public bool ClearData()
+	{
+		if (!IsEditable || _document is null || _document.IsReadOnly || DataLength <= 0)
+			return false;
+		long start, length;
+		if (HasSelection)
+		{
+			GetSelectionRange(out start, out long end);
+			length = end - start;
+		}
+		else
+		{
+			// No selection: clear the whole value cell (or one byte in the ASCII column).
+			if (_caretInAscii && ShowAscii)
+			{
+				start = ClampOffset(CaretOffset);
+				length = 1;
+			}
+			else
+			{
+				int vb = Math.Max(1, ValueByteCount);
+				long cellStart = ClampValueCellStart(CaretOffset);
+				start = cellStart;
+				length = Math.Min(vb, DataLength - cellStart);
+			}
+		}
+		if (length <= 0)
+			return false;
+		var zeros = new byte[(int)Math.Min(length, int.MaxValue)];
+		if (!_document.ReplaceBytes(start, length, zeros))
+			return false;
+		if (HasSelection)
+			UpdateSelectionState(ClampOffset(start), ClampOffset(start), false, true, false);
+		else
+			UpdateSelectionState(ClampOffset(start + length), ClampOffset(start + length), false, true, false);
+		SetCommandStatus($"Cleared {length} byte(s) at 0x{start:X}");
 		return true;
 	}
 
@@ -1851,28 +3116,66 @@ public sealed class HexView : UserControl
 	/// <summary>Parses <paramref name="text"/> according to <paramref name="format"/> and pastes it.</summary>
 	public bool PasteText(string? text, bool insert = false, HexPasteFormat format = HexPasteFormat.Auto)
 	{
-		if (string.IsNullOrEmpty(text))
+		if (text is null)
+			return false;
+		bool allowEmpty = format is HexPasteFormat.Utf8WithLength or HexPasteFormat.UnicodeWithLength or
+			HexPasteFormat.Utf8String7BitEncodedLengthPrefix or HexPasteFormat.UnicodeString7BitEncodedLengthPrefix or
+			HexPasteFormat.MetadataBlob or HexPasteFormat.Blob;
+		if (text.Length == 0 && !allowEmpty)
 			return false;
 		byte[]? bytes = format switch
 		{
-			HexPasteFormat.Utf8 => Encoding.UTF8.GetBytes(text),
-			HexPasteFormat.Unicode => Encoding.Unicode.GetBytes(text),
+			HexPasteFormat.Utf8 or HexPasteFormat.Utf8String => Encoding.UTF8.GetBytes(text),
+			HexPasteFormat.Unicode or HexPasteFormat.UnicodeString => Encoding.Unicode.GetBytes(text),
 			HexPasteFormat.HexBytes => ParseHexBytes(text),
 			HexPasteFormat.CSharpArray => ParseByteLiterals(text, "0x"),
 			HexPasteFormat.VbArray => ParseByteLiterals(text, "&H"),
-			HexPasteFormat.Utf8WithLength => PrefixLength(Encoding.UTF8.GetBytes(text)),
-			HexPasteFormat.UnicodeWithLength => PrefixLength(Encoding.Unicode.GetBytes(text)),
-			HexPasteFormat.MetadataBlob => ParseMetadataBlob(text),
+			HexPasteFormat.Utf8WithLength or HexPasteFormat.Utf8String7BitEncodedLengthPrefix => Prefix7BitLength(Encoding.UTF8.GetBytes(text)),
+			HexPasteFormat.UnicodeWithLength or HexPasteFormat.UnicodeString7BitEncodedLengthPrefix => Prefix7BitLength(Encoding.Unicode.GetBytes(text)),
+			HexPasteFormat.MetadataBlob or HexPasteFormat.Blob => ParseMetadataBlob(text),
 			_ => ParseAutoPaste(text),
 		};
-		return bytes is { Length: > 0 } && ApplyPastedBytes(bytes, insert);
+		if (bytes is null)
+			return false;
+		if (bytes.Length == 0)
+			return true;
+		return ApplyPastedBytes(bytes, insert);
 	}
 
-	private static byte[] PrefixLength(byte[] data)
+	/// <summary>Prefixes <paramref name="data"/> with a 7-bit encoded length (baseline 7-bit length prefix).</summary>
+	public static byte[] Prefix7BitLength(byte[] data)
 	{
-		var result = new byte[data.Length + 4];
-		BitConverter.GetBytes(data.Length).CopyTo(result, 0);
-		data.CopyTo(result, 4);
+		uint len = (uint)data.Length;
+		var prefix = new List<byte>(5);
+		uint v = len;
+		while (v >= 0x80)
+		{
+			prefix.Add((byte)(v | 0x80));
+			v >>= 7;
+		}
+		prefix.Add((byte)v);
+		var result = new byte[prefix.Count + data.Length];
+		prefix.CopyTo(result, 0);
+		data.CopyTo(result, prefix.Count);
+		return result;
+	}
+
+	/// <summary>Prefixes <paramref name="data"/> with an ECMA-335 compressed unsigned length.</summary>
+	public static byte[] PrefixCompressedUInt32(byte[] data)
+	{
+		uint len = (uint)data.Length;
+		byte[] prefix;
+		if (len <= 0x7F)
+			prefix = new[] { (byte)len };
+		else if (len <= 0x3FFF)
+			prefix = new[] { (byte)((len >> 8) | 0x80), (byte)len };
+		else if (len <= 0x1FFFFFFF)
+			prefix = new[] { (byte)((len >> 24) | 0xC0), (byte)(len >> 16), (byte)(len >> 8), (byte)len };
+		else
+			throw new InvalidOperationException("Data is too large for a metadata blob.");
+		var result = new byte[prefix.Length + data.Length];
+		prefix.CopyTo(result, 0);
+		data.CopyTo(result, prefix.Length);
 		return result;
 	}
 
@@ -1885,11 +3188,11 @@ public sealed class HexView : UserControl
 		if (bytes.Length == 0)
 			return bytes;
 		// If the clipboard already contains a compressed-length blob, keep it as-is when the
-		// declared length matches; otherwise wrap the bytes with a 4-byte little-endian length.
+		// declared length matches; otherwise wrap the bytes with an ECMA-335 compressed length.
 		if (TryReadCompressedLength(bytes, 0, out int declared, out int headerLength) &&
 			declared == bytes.Length - headerLength)
 			return bytes;
-		return PrefixLength(bytes);
+		return PrefixCompressedUInt32(bytes);
 	}
 
 	private static bool TryReadCompressedLength(byte[] bytes, int offset, out int length, out int headerLength)
@@ -1923,10 +3226,24 @@ public sealed class HexView : UserControl
 	public async Task<bool> PasteFromClipboardAsync(bool insert = false, HexPasteFormat format = HexPasteFormat.Auto)
 	{
 		var text = await ReadClipboardTextAsync().ConfigureAwait(true);
-		if (string.IsNullOrEmpty(text))
+		if (text is null)
 			return false;
-		return PasteText(text, insert, format);
+		if (text.Length == 0)
+		{
+			bool allowEmpty = format is HexPasteFormat.Utf8WithLength or HexPasteFormat.UnicodeWithLength or
+				HexPasteFormat.Utf8String7BitEncodedLengthPrefix or HexPasteFormat.UnicodeString7BitEncodedLengthPrefix or
+				HexPasteFormat.MetadataBlob or HexPasteFormat.Blob;
+			if (!allowEmpty)
+				return false;
+		}
+		bool result = PasteText(text, insert, format);
+		SetCommandStatus(result ? $"Pasted ({format})" : $"Paste ({format}) failed");
+		return result;
 	}
+
+	/// <summary>Performs a special paste from the clipboard (Ctrl+8/Ctrl+U/Ctrl+K chords/Ctrl+B).</summary>
+	public Task<bool> PasteSpecialFromClipboardAsync(HexPasteFormat format) =>
+		PasteFromClipboardAsync(InsertMode, format);
 
 	private async Task<string?> ReadClipboardTextAsync()
 	{
@@ -2052,8 +3369,17 @@ public sealed class HexView : UserControl
 		_activeSearchMatch = -1;
 		if (_searchPattern is not { Length: > 0 } || _document is null || DataLength <= 0)
 			return;
-		foreach (var offset in _document.FindAll(_searchPattern, 10000))
-			_searchMatches.Add((offset, _searchPattern.Length));
+		long visibleStart = IsFiltered ? FilterStartOffset : 0;
+		long visibleEnd = IsFiltered ? FilterEndOffset : DataLength;
+		long limit = visibleEnd - _searchPattern.Length;
+		if (limit < visibleStart)
+			return;
+		// Search only within the currently visible byte range (baseline buffer span).
+		for (long i = visibleStart; i <= limit && _searchMatches.Count < 10000; i++)
+		{
+			if (_document.MatchesInRange(_searchPattern, i))
+				_searchMatches.Add((i, _searchPattern.Length));
+		}
 	}
 
 	/// <summary>Finds all occurrences of <paramref name="pattern"/> and highlights them.</summary>
@@ -2128,6 +3454,12 @@ public sealed class HexView : UserControl
 
 	private void UpdateHover(long offset)
 	{
+		if (_hoverOffset != offset)
+		{
+			_hoverOffset = offset;
+			_cachedHoverOffset = -2;
+			_surface?.InvalidateVisual();
+		}
 		string? tooltip = null;
 		try
 		{
@@ -2140,7 +3472,8 @@ public sealed class HexView : UserControl
 		if (string.Equals(LastHoverTooltip, tooltip, StringComparison.Ordinal))
 			return;
 		LastHoverTooltip = tooltip;
-		ToolTip.SetTip(_surface, string.IsNullOrWhiteSpace(tooltip) ? null : tooltip);
+		if (_surface is not null)
+			ToolTip.SetTip(_surface, string.IsNullOrWhiteSpace(tooltip) ? null : tooltip);
 	}
 
 	private void AppendHexByte(StringBuilder sb, byte value)
@@ -2160,8 +3493,21 @@ public sealed class HexView : UserControl
 		_document.Read(offset, destination);
 	}
 
-	private static char AsciiChar(byte value)
-		=> value >= 0x20 && value <= 0x7E ? (char)value : '.';
+	private char AsciiChar(byte value)
+	{
+		if (value >= 0x20 && value <= 0x7E)
+			return (char)value;
+		if (_encoding.CodePage == 65001 || _encoding.CodePage == 20127)
+			return '.';
+		try
+		{
+			string s = _encoding.GetString(new[] { value });
+			if (s.Length == 1 && s[0] >= 0x20 && s[0] != 0x7F && !char.IsControl(s[0]) && s[0] != '\uFFFD')
+				return s[0];
+		}
+		catch { }
+		return '.';
+	}
 
 	/// <summary>Copies the selected bytes as hex bytes. Returns the copied text.</summary>
 	public Task<string> CopySelectedHexBytesAsync() => CopySelectionAsync(HexCopyFormat.HexBytes);
@@ -2315,14 +3661,50 @@ public sealed class HexView : UserControl
 		return false;
 	}
 
+	/// <summary>Public entry point used by the hosting document view tunnel key handler.</summary>
+	public bool HandleCommandKey(KeyEventArgs e) => HandleKey(e);
+
 	private bool HandleKey(KeyEventArgs e)
 	{
 		bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
 		bool ctrl = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
 		bool alt = (e.KeyModifiers & KeyModifiers.Alt) != 0;
 		long length = DataLength;
+		long visibleStart = IsFiltered ? FilterStartOffset : 0;
+		long visibleEnd = IsFiltered ? FilterEndOffset : length;
+		int bpr = Math.Max(1, EffectiveBytesPerRow);
 
-		if (ctrl && e.Key == Key.S) {
+		// Chord completion for Ctrl+K (paste length) and Ctrl+E (select special).
+		if (_chordState != 0)
+		{
+			int chord = _chordState;
+			_chordState = 0;
+			if (chord == 1)
+			{
+				if (e.Key == Key.D8)
+				{
+					_ = PasteSpecialFromClipboardAsync(HexPasteFormat.Utf8String7BitEncodedLengthPrefix);
+					return true;
+				}
+				if (e.Key == Key.U)
+				{
+					_ = PasteSpecialFromClipboardAsync(HexPasteFormat.UnicodeString7BitEncodedLengthPrefix);
+					return true;
+				}
+			}
+			else if (chord == 2)
+			{
+				if (e.Key == Key.F)
+					return ExecuteHexCommand(HexCommand.SelectFile);
+				if (e.Key == Key.N)
+					return ExecuteHexCommand(HexCommand.SelectNestedFile);
+				if (e.Key == Key.S)
+					return ExecuteHexCommand(HexCommand.SelectStructure);
+			}
+		}
+
+		// Global baseline hex editor commands
+		if (ctrl && !alt && !shift && e.Key == Key.S) {
 			SaveRequested?.Invoke(this, EventArgs.Empty);
 			return true;
 		}
@@ -2337,19 +3719,118 @@ public sealed class HexView : UserControl
 			RedoEdit();
 			return true;
 		}
-		if (ctrl && e.Key == Key.V) {
-			_ = PasteFromClipboardAsync(InsertMode);
+		if (ctrl && !shift && !alt && e.Key == Key.G)
+			return ExecuteHexCommand(HexCommand.GoToPosition);
+		if (ctrl && !shift && !alt && e.Key == Key.M)
+			return ExecuteHexCommand(HexCommand.GoToMetadata);
+		if (ctrl && !shift && !alt && e.Key == Key.L)
+			return ExecuteHexCommand(HexCommand.Select);
+		if (ctrl && alt && !shift && e.Key == Key.S)
+			return ExecuteHexCommand(HexCommand.SaveSelection);
+		if (ctrl && !shift && !alt && e.Key == Key.R) {
+			UseRelativePositions = !UseRelativePositions;
+			SetCommandStatus($"Relative positions {(UseRelativePositions ? "enabled" : "disabled")}");
 			return true;
 		}
-		if (ctrl && e.Key == Key.F) {
+		if (ctrl && !alt && e.Key == Key.D) {
+			if (shift)
+				ShowAllBytes();
+			else
+				ShowOnlySelectedBytes();
+			return true;
+		}
+		if (ctrl && !shift && !alt && e.Key == Key.F) {
 			if (_searchMatches.Count > 0)
 				FindNext(true);
 			return true;
 		}
+		if (ctrl && !shift && !alt && e.Key == Key.I)
+			return ExecuteHexCommand(HexCommand.IncrementalSearchForward);
+		if (e.Key == Key.F5)
+			return ExecuteHexCommand(HexCommand.Refresh);
+		if (!ctrl && !alt && !shift && e.Key == Key.F12)
+			return ExecuteHexCommand(HexCommand.GoToCodeOrStructure);
+		if (ctrl && !alt && !shift && e.Key == Key.F12)
+			return ExecuteHexCommand(HexCommand.FollowFieldValueReference);
 		if (e.Key == Key.F3) {
 			FindNext(!shift, wrap: true);
 			return true;
 		}
+		if (ctrl && !alt && !shift && e.Key == Key.E) {
+			_chordState = 2;
+			return true;
+		}
+		if (ctrl && !alt && !shift && e.Key == Key.K) {
+			_chordState = 1;
+			return true;
+		}
+
+		// Copy Special shortcuts
+		if (ctrl && alt && !shift && e.Key == Key.O) {
+			CopySelectionToClipboard(HexCopyFormat.Offset);
+			return true;
+		}
+		if (ctrl && shift && !alt)
+		{
+			switch (e.Key)
+			{
+				case Key.D8:
+					CopySelectionToClipboard(HexCopyFormat.Utf8String); return true;
+				case Key.U:
+					CopySelectionToClipboard(HexCopyFormat.UnicodeString); return true;
+				case Key.H:
+					CopySelectionToClipboard(HexCopyFormat.CSharpByteArray); return true;
+				case Key.B:
+					CopySelectionToClipboard(HexCopyFormat.VbByteArray); return true;
+				case Key.C:
+					CopySelectionToClipboard(HexCopyFormat.Text); return true;
+				case Key.V:
+					CopySelectionToClipboard(HexCopyFormat.Value); return true;
+				case Key.Q:
+					CopySelectionToClipboard(HexCopyFormat.UInt32); return true;
+				case Key.O:
+					CopySelectionToClipboard(HexCopyFormat.FileOffset); return true;
+				case Key.A:
+					CopySelectionToClipboard(HexCopyFormat.AbsoluteFileOffset); return true;
+				case Key.R:
+					CopySelectionToClipboard(HexCopyFormat.Rva); return true;
+			}
+		}
+
+		// Paste Special shortcuts
+		if (ctrl && !alt && !shift)
+		{
+			switch (e.Key)
+			{
+				case Key.V:
+					_ = PasteFromClipboardAsync(InsertMode);
+					return true;
+				case Key.D8:
+					_ = PasteSpecialFromClipboardAsync(HexPasteFormat.Utf8String);
+					return true;
+				case Key.U:
+					_ = PasteSpecialFromClipboardAsync(HexPasteFormat.UnicodeString);
+					return true;
+				case Key.B:
+					_ = PasteSpecialFromClipboardAsync(HexPasteFormat.Blob);
+					return true;
+			}
+		}
+
+		// Zoom shortcuts
+		if (ctrl && !alt && (e.Key == Key.OemPlus || e.Key == Key.Add)) {
+			ZoomIn();
+			return true;
+		}
+		if (ctrl && !alt && (e.Key == Key.OemMinus || e.Key == Key.Subtract)) {
+			ZoomOut();
+			return true;
+		}
+		if (ctrl && !alt && (e.Key == Key.D0 || e.Key == Key.NumPad0)) {
+			ResetZoom();
+			return true;
+		}
+
 		if (e.Key == Key.Insert) {
 			InsertMode = !InsertMode;
 			return true;
@@ -2358,15 +3839,18 @@ public sealed class HexView : UserControl
 			if (e.Key == Key.Back) {
 				if (HasSelection)
 					return DeleteSelection();
-				if (length > 0 && IsEditable && _document is { IsReadOnly: false } && _selectionFocus > 0) {
-					long target = _selectionFocus >= length ? length - 1 : _selectionFocus - 1;
-					_document.DeleteBytes(ClampOffset(target), 1);
-					MoveToOffset(ClampOffset(target), false);
+				if (length > 0 && IsEditable && _document is { IsReadOnly: false } && _selectionFocus > visibleStart) {
+					long target = _selectionFocus - 1;
+					if (_document.DeleteBytes(target, 1))
+					{
+						MoveToOffset(ClampOffset(target), false);
+						return true;
+					}
 				}
 				return true;
 			}
 			if (e.Key == Key.Delete) {
-				DeleteSelection();
+				ClearData();
 				return true;
 			}
 			if (TryGetTypedChar(e, out char typed) && IsEditable && _document is not null && !_document.IsReadOnly && length > 0) {
@@ -2383,20 +3867,28 @@ public sealed class HexView : UserControl
 
 		switch (e.Key) {
 			case Key.Left:
-				if (length > 0)
-					MoveBy(-1, shift);
+				if (length > 0) {
+					if (ctrl)
+						MoveBy(-ValueByteCount, shift);
+					else
+						MoveBy(-1, shift);
+				}
 				return length > 0;
 			case Key.Right:
-				if (length > 0)
-					MoveBy(1, shift);
+				if (length > 0) {
+					if (ctrl)
+						MoveBy(ValueByteCount, shift);
+					else
+						MoveBy(1, shift);
+				}
 				return length > 0;
 			case Key.Up:
 				if (length > 0)
-					MoveBy(-BytesPerRow, shift);
+					MoveBy(-bpr, shift);
 				return length > 0;
 			case Key.Down:
 				if (length > 0)
-					MoveBy(BytesPerRow, shift);
+					MoveBy(bpr, shift);
 				return length > 0;
 			case Key.PageUp:
 				if (length > 0)
@@ -2408,7 +3900,13 @@ public sealed class HexView : UserControl
 				return length > 0;
 			case Key.Home:
 				if (length > 0) {
-					long target = ctrl ? 0 : (ClampOffset(_selectionFocus) / BytesPerRow) * BytesPerRow;
+					long target;
+					if (ctrl)
+						target = visibleStart;
+					else {
+						long rel = ClampOffset(_selectionFocus) - visibleStart;
+						target = visibleStart + (rel / bpr) * bpr;
+					}
 					MoveToOffset(target, shift);
 				}
 				return length > 0;
@@ -2416,27 +3914,38 @@ public sealed class HexView : UserControl
 				if (length > 0) {
 					long target;
 					if (ctrl)
-						target = length - 1;
+						target = Math.Max(visibleStart, visibleEnd - 1);
 					else {
-						long rowStart = (ClampOffset(_selectionFocus) / BytesPerRow) * BytesPerRow;
-						target = Math.Min(length - 1, rowStart + BytesPerRow - 1);
+						long rel = ClampOffset(_selectionFocus) - visibleStart;
+						long rowStart = visibleStart + (rel / bpr) * bpr;
+						target = Math.Min(visibleEnd - 1, rowStart + bpr - 1);
 					}
 					MoveToOffset(target, shift);
 				}
 				return length > 0;
 			case Key.C:
-				if (ctrl) {
+				if (ctrl && !shift && !alt) {
 					CopySelectionToClipboard(HexCopyFormat.HexBytes);
 					return true;
 				}
 				break;
 			case Key.A:
-				if (ctrl) {
+				if (ctrl && !shift && !alt) {
 					SelectAll();
 					return true;
 				}
 				break;
+			case Key.W:
+				if (ctrl) {
+					SelectCurrentValue();
+					return true;
+				}
+				break;
 			case Key.Escape:
+				if (_chordState != 0) {
+					_chordState = 0;
+					return true;
+				}
 				if (HasSelection) {
 					ClearSelection();
 					return true;
@@ -2446,11 +3955,65 @@ public sealed class HexView : UserControl
 		return false;
 	}
 
+	private bool ExecuteHexCommand(HexCommand command)
+	{
+		if (CommandExecutor is { } executor)
+			return executor(command);
+		switch (command)
+		{
+			case HexCommand.ShowOnlySelectedBytes:
+				return ShowOnlySelectedBytes();
+			case HexCommand.ShowAllBytes:
+				return ShowAllBytes();
+			case HexCommand.GoToCodeOrStructure:
+				return GoToCodeOrStructure();
+			case HexCommand.FollowFieldValueReference:
+				return FollowFieldValueReference();
+			case HexCommand.SelectFile:
+				return SelectFile();
+			case HexCommand.SelectNestedFile:
+				return SelectNestedFile();
+			case HexCommand.SelectStructure:
+				return SelectStructure();
+			case HexCommand.Refresh:
+				return RefreshView();
+			default:
+				return false;
+		}
+	}
+
+	/// <summary>Refreshes the viewer (reloads from the backing file when present, then redraws).</summary>
+	public bool RefreshView(bool reloadFromFile = true)
+	{
+		bool reloaded = reloadFromFile && _document?.ReloadFromFile() == true;
+		RecomputeGeometry();
+		ClearTextCaches();
+		_surface?.InvalidateMeasure();
+		_surface?.InvalidateVisual();
+		SetCommandStatus(reloaded ? "Refreshed from file" : "Refreshed");
+		return true;
+	}
+
+	/// <summary>Selects the active value cell or ASCII byte (baseline Ctrl+W).</summary>
+	public void SelectCurrentValue()
+	{
+		if (DataLength <= 0)
+			return;
+		if (_caretInAscii && ShowAscii)
+		{
+			SelectRange(CaretOffset, 1);
+			return;
+		}
+		int vb = Math.Max(1, ValueByteCount);
+		long start = ClampValueCellStart(CaretOffset);
+		SelectRange(start, Math.Min(vb, DataLength - start));
+	}
+
 	private long PageBytes()
 	{
 		double viewportHeight = EffectiveViewportHeight();
 		int rows = Math.Max(1, (int)Math.Floor(viewportHeight / _rowHeight) - 1);
-		return (long)rows * BytesPerRow;
+		return (long)rows * Math.Max(1, EffectiveBytesPerRow);
 	}
 
 	private void MoveBy(long delta, bool extend)
@@ -2487,7 +4050,23 @@ public sealed class HexView : UserControl
 			e.Handled = true;
 			return;
 		}
-		long hit = HitTestOffset(e.GetPosition(_surface));
+		var clickPoint = e.GetPosition(_surface);
+		double leftMargins = LeftPadding + _glyphMarginWidth + _selectionMarginWidth;
+		if ((_selectionMargin || _glyphMargin) && clickPoint.X < leftMargins)
+		{
+			// Selection/glyph margin: select the clicked row.
+			long rows = ComputeRowCount();
+			double rowValue = Math.Floor((clickPoint.Y - TopPadding) / _rowHeight);
+			if (!double.IsFinite(rowValue) || rowValue < 0)
+				rowValue = 0;
+			long row = (long)Math.Min(rowValue, Math.Max(0, rows - 1));
+			long rowStart = (IsFiltered ? FilterStartOffset : 0) + row * Math.Max(1, EffectiveBytesPerRow);
+			long rowCount = Math.Min(Math.Max(1, EffectiveBytesPerRow), DataLength - rowStart);
+			SelectRange(rowStart, rowCount);
+			e.Handled = true;
+			return;
+		}
+		long hit = HitTestOffset(clickPoint);
 		if (e.ClickCount >= 2 && StructureNavigationHandler is not null && StructureNavigationHandler(hit)) {
 			e.Handled = true;
 			return;
@@ -2577,8 +4156,8 @@ public sealed class HexView : UserControl
 		if (!double.IsFinite(rowValue) || rowValue < 0)
 			rowValue = 0;
 		long row = (long)Math.Min(rowValue, Math.Max(0, rows - 1));
-
-		int bytesPerRow = BytesPerRow;
+		long visibleStart = IsFiltered ? FilterStartOffset : 0;
+		int bytesPerRow = Math.Max(1, EffectiveBytesPerRow);
 		bool inAscii = ShowAscii && point.X >= _asciiX - _asciiCellWidth * 0.5;
 		_caretInAscii = inAscii;
 		int column;
@@ -2602,7 +4181,7 @@ public sealed class HexView : UserControl
 			}
 		}
 
-		long offset = row * bytesPerRow + column;
+		long offset = visibleStart + row * bytesPerRow + column;
 		return ClampOffset(offset);
 	}
 
@@ -2616,9 +4195,11 @@ public sealed class HexView : UserControl
 		if (DataLength <= 0)
 			return default;
 		offset = ClampOffset(offset);
-		int bytesPerRow = BytesPerRow;
-		long row = offset / bytesPerRow;
-		int column = (int)(offset % bytesPerRow);
+		long visibleStart = IsFiltered ? FilterStartOffset : 0;
+		int bytesPerRow = Math.Max(1, EffectiveBytesPerRow);
+		long rel = offset - visibleStart;
+		long row = rel / bytesPerRow;
+		int column = (int)(rel % bytesPerRow);
 		double x;
 		if (asciiColumn && ShowAscii)
 			x = _asciiX + column * _asciiCellWidth + _asciiCellWidth / 2;
@@ -2663,7 +4244,9 @@ public sealed class HexView : UserControl
 			return;
 		}
 
-		long row = ClampOffset(offset) / BytesPerRow;
+		long visibleStart = IsFiltered ? FilterStartOffset : 0;
+		int bpr = Math.Max(1, EffectiveBytesPerRow);
+		long row = Math.Max(0, ClampOffset(offset) - visibleStart) / bpr;
 		double rowTop = TopPadding + row * _rowHeight;
 		double rowBottom = rowTop + _rowHeight;
 		double maxY = Math.Max(0, ComputeContentHeight() - viewportHeight);
@@ -2719,6 +4302,16 @@ public sealed class HexView : UserControl
 	private void OnScrollViewerSizeChanged(object? sender, SizeChangedEventArgs e)
 	{
 		SyncViewportConstraints();
+		if (BytesPerRow == 0)
+		{
+			int old = _layoutBytesPerRow;
+			RecomputeGeometry();
+			if (old != _layoutBytesPerRow)
+			{
+				ClearTextCaches();
+				_surface.InvalidateMeasure();
+			}
+		}
 		ApplyPendingScroll();
 		_surface.InvalidateVisual();
 	}
@@ -2739,11 +4332,10 @@ public sealed class HexView : UserControl
 	// Rendering
 	// ---------------------------------------------------------------------
 
-	private string FormatOffset(long offset)
+	private string FormatOffset(long physicalOffset)
 	{
-		if (OffsetFormat == HexOffsetFormat.Decimal)
-			return offset.ToString("D" + _offsetDigits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-		return offset.ToString((LowerCaseHex ? "x" : "X") + _offsetDigits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+		long logical = ToLogicalOffset(physicalOffset);
+		return HexOffsetFormatting.FormatDisplay(logical, _offsetDigits, _offsetFormat, _offsetLowerCase);
 	}
 
 	private static string FormatAddress(long offset, bool lowerCase = false) =>
@@ -2760,16 +4352,14 @@ public sealed class HexView : UserControl
 		return formatted;
 	}
 
-	private FormattedText GetHexText(byte value)
+	private FormattedText GetValueText(string text)
 	{
-		var formatted = _hexTextCache[value];
-		if (formatted is not null)
+		if (_valueTextCache.TryGetValue(text, out var formatted))
 			return formatted;
-		string text = ValueFormat == HexValueFormat.Decimal
-			? value.ToString("D3", CultureInfo.InvariantCulture)
-			: value.ToString(LowerCaseHex ? "x2" : "X2", CultureInfo.InvariantCulture);
+		if (_valueTextCache.Count > 4096)
+			_valueTextCache.Clear();
 		formatted = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, _typeface, _fontSize, _hexBrush);
-		_hexTextCache[value] = formatted;
+		_valueTextCache[text] = formatted;
 		return formatted;
 	}
 
@@ -2784,6 +4374,17 @@ public sealed class HexView : UserControl
 		return formatted;
 	}
 
+	private (double Left, double Right) GetValueColumnsBounds(int firstColumn, int lastColumn)
+	{
+		int vb = Math.Max(1, ValueByteCount);
+		int vl = ValueFormattedLengthForLayout;
+		int firstCell = firstColumn / vb;
+		int lastCell = lastColumn / vb;
+		double left = GetValueCellX(firstCell);
+		double right = GetValueCellX(lastCell) + vl * _charWidth;
+		return (left, right);
+	}
+
 	private void RenderSurface(DrawingContext context, HexSurface surface)
 	{
 		var bounds = surface.Bounds;
@@ -2794,17 +4395,23 @@ public sealed class HexView : UserControl
 
 		context.FillRectangle(_backgroundBrush, new Rect(0, 0, width, height));
 
-		long length = DataLength;
-		long rowCount = ComputeRowCount();
-		if (_document is null || length <= 0 || rowCount <= 0)
-			return;
-
 		double offsetY = _scrollViewer.Offset.Y;
+		double offsetX = _scrollViewer.Offset.X;
 		double viewportHeight = EffectiveViewportHeight();
 		if (!(viewportHeight > 0) || double.IsNaN(viewportHeight) || double.IsInfinity(viewportHeight))
 			viewportHeight = height;
 		if (!(viewportHeight > 0))
 			viewportHeight = 200;
+		double viewportWidth = EffectiveViewportWidth();
+		if (!(viewportWidth > 0) || double.IsNaN(viewportWidth) || double.IsInfinity(viewportWidth))
+			viewportWidth = width;
+
+		try { BackgroundImageService.DrawForHexEditor(context, new Rect(offsetX, offsetY, viewportWidth, viewportHeight)); } catch { }
+
+		long length = DataLength;
+		long rowCount = ComputeRowCount();
+		if (_document is null || length <= 0 || rowCount <= 0)
+			return;
 
 		int firstRow = Math.Max(0, (int)Math.Floor((offsetY - TopPadding) / _rowHeight));
 		int lastRow = Math.Min((int)Math.Min(int.MaxValue, rowCount - 1),
@@ -2814,40 +4421,156 @@ public sealed class HexView : UserControl
 		firstRow = Math.Max(0, firstRow - 1);
 		lastRow = Math.Min((int)Math.Min(int.MaxValue, rowCount - 1), lastRow + 1);
 
-		int bytesPerRow = BytesPerRow;
+		int bytesPerRow = Math.Max(1, _layoutBytesPerRow);
+		int valueBytes = Math.Max(1, ValueByteCount);
+		int valueChars = Math.Max(1, ValueFormattedLengthForLayout);
+		long visibleStart = IsFiltered ? FilterStartOffset : 0;
+		long visibleEnd = IsFiltered ? FilterEndOffset : length;
 		long selectionStart = 0;
 		long selectionEnd = 0; // exclusive
 		bool hasSelection = HasSelection;
 		if (hasSelection) {
 			GetSelectionRange(out selectionStart, out selectionEnd);
+			selectionStart = Math.Max(selectionStart, visibleStart);
+			selectionEnd = Math.Min(selectionEnd, visibleEnd);
+			hasSelection = selectionEnd > selectionStart;
 		}
 		long caret = DataLength > 0 ? ClampOffset(_selectionFocus) : 0;
 		bool focused = IsKeyboardFocusWithin || IsFocused;
 
-		// Column dividers for the visible viewport only.
+		// Margins (glyph + selection margin).
+		double marginRight = LeftPadding + _glyphMarginWidth + _selectionMarginWidth;
+		if ((_glyphMargin || _selectionMargin) && offsetX < marginRight)
+		{
+			double mw = marginRight - offsetX;
+			context.FillRectangle(_marginBackgroundBrush, new Rect(offsetX, offsetY, mw, viewportHeight));
+		}
+
+		// Active column highlight.
 		double dividerTop = Math.Max(0, offsetY);
 		double dividerHeight = Math.Min(viewportHeight, Math.Max(0, height - dividerTop));
-		if (dividerHeight > 0) {
-			context.DrawLine(_borderPen, new Point(_hexDividerX, dividerTop), new Point(_hexDividerX, dividerTop + dividerHeight));
-			if (ShowAscii)
-				context.DrawLine(_borderPen, new Point(_asciiDividerX, dividerTop), new Point(_asciiDividerX, dividerTop + dividerHeight));
+		if (_highlightActiveColumn && dividerHeight > 0)
+		{
+			if (_caretInAscii && _showAscii)
+				context.FillRectangle(_activeColumnBrush, new Rect(_asciiX, dividerTop, _asciiColumnWidth, dividerHeight));
+			else if (!_caretInAscii && _showValues)
+				context.FillRectangle(_activeColumnBrush, new Rect(_hexX, dividerTop, _valueColumnWidth, dividerHeight));
+		}
+
+		// Column separator lines (offset/values/ascii and value groups).
+		if (_showColumnLines && dividerHeight > 0)
+		{
+			bool needSep = false;
+			bool prevColumn = false;
+			if (_showOffset)
+			{
+				needSep = true;
+				prevColumn = true;
+			}
+			if (_showValues)
+			{
+				if (needSep)
+					context.DrawLine(GetColumnPen(prevColumn ? _columnLine0 : _columnLine1), new Point(_hexDividerX, dividerTop), new Point(_hexDividerX, dividerTop + dividerHeight));
+				needSep = true;
+				prevColumn = true;
+				// Group separators between value groups (alternating group line kinds).
+				int cells = Math.Max(1, bytesPerRow / valueBytes);
+				int cpg = Math.Max(1, ValueCellsPerGroup);
+				for (int cell = cpg; cell < cells; cell += cpg)
+				{
+					int groupIndex = cell / cpg;
+					var kind = groupIndex % 2 == 1 ? _columnGroupLine0 : _columnGroupLine1;
+					if (kind == HexColumnLineKind.None)
+						continue;
+					double gx = GetValueCellX(cell) - 0.5 * _charWidth;
+					context.DrawLine(GetColumnPen(kind), new Point(Math.Round(gx) + 0.5, dividerTop), new Point(Math.Round(gx) + 0.5, dividerTop + dividerHeight));
+				}
+			}
+			if (_showAscii)
+			{
+				if (needSep)
+					context.DrawLine(GetColumnPen(prevColumn ? _columnLine1 : _columnLine0), new Point(_asciiDividerX, dividerTop), new Point(_asciiDividerX, dividerTop + dividerHeight));
+			}
+		}
+
+		HexStructureRange? hoverRange = null;
+		if (_highlightStructureUnderMouse && _hoverOffset >= 0 && StructureMap is { } smap)
+		{
+			if (_cachedHoverOffset != _hoverOffset)
+			{
+				hoverRange = smap.Find(_hoverOffset);
+				_cachedHoverOffset = _hoverOffset;
+			}
+			else
+				hoverRange = smap.Find(_hoverOffset);
 		}
 
 		for (int row = firstRow; row <= lastRow; row++) {
-			long rowStart = (long)row * bytesPerRow;
-			if (rowStart >= length)
+			long rowStart = visibleStart + (long)row * bytesPerRow;
+			if (rowStart >= visibleEnd)
 				break;
-			int count = (int)Math.Min(bytesPerRow, length - rowStart);
+			int count = (int)Math.Min(bytesPerRow, visibleEnd - rowStart);
 			_document.Read(rowStart, _rowBuffer.AsSpan(0, count));
 
 			double rowTop = TopPadding + row * _rowHeight;
 			double textY = rowTop + _textTopOffset;
 
+			// Colorization: category tint and marker for rows inside recognized structures.
+			if (_enableColorization && StructureMap is { } cmap)
+			{
+				var catRange = cmap.Find(rowStart);
+				if (catRange is not null)
+				{
+					var catColor = GetStructureColor(catRange.Category);
+					using (context.PushOpacity(0.07))
+						context.FillRectangle(new ImmutableSolidColorBrush(catColor), new Rect(_selectionMarginWidth + LeftPadding, rowTop, Math.Max(0, width - _selectionMarginWidth - LeftPadding), _rowHeight));
+				}
+			}
+
 			// Current caret row tint.
-			if (caret >= rowStart && caret < rowStart + count)
+			if (_highlightCurrentLine && caret >= rowStart && caret < rowStart + count)
 				context.FillRectangle(_currentRowBrush, new Rect(0, rowTop, width, _rowHeight));
 
-			// Selection highlight (hex bytes and ASCII cells).
+			// Hovered structure highlight.
+			if (hoverRange is not null && hoverRange.End > rowStart && hoverRange.Start < rowStart + count)
+			{
+				long overlapStart = Math.Max(rowStart, hoverRange.Start);
+				long overlapEnd = Math.Min(rowStart + count, hoverRange.End);
+				if (overlapEnd > overlapStart)
+				{
+					int firstColumn = (int)(overlapStart - rowStart);
+					int lastColumn = (int)(overlapEnd - rowStart - 1);
+					int selectedColumns = lastColumn - firstColumn + 1;
+					if (_showValues)
+					{
+						var vbounds = GetValueColumnsBounds(firstColumn, lastColumn);
+						context.FillRectangle(_hoverStructureBrush, new Rect(vbounds.Left, rowTop, Math.Max(1, vbounds.Right - vbounds.Left), _rowHeight));
+					}
+					if (_showAscii)
+					{
+						double aLeft = _asciiX + firstColumn * _asciiCellWidth;
+						context.FillRectangle(_hoverStructureBrush, new Rect(aLeft, rowTop, selectedColumns * _asciiCellWidth, _rowHeight));
+					}
+				}
+			}
+
+			// Current value highlight (whole value cell or ASCII byte).
+			if (_highlightCurrentValue && caret >= rowStart && caret < rowStart + count)
+			{
+				int caretColumn = (int)(caret - rowStart);
+				if (!_caretInAscii && _showValues)
+				{
+					int cellIndex = caretColumn / valueBytes;
+					double cellX = GetValueCellX(cellIndex);
+					context.FillRectangle(_valueHighlightBrush, new Rect(cellX, rowTop, valueChars * _charWidth + _charWidth, _rowHeight));
+				}
+				else if (_caretInAscii && _showAscii)
+				{
+					context.FillRectangle(_valueHighlightBrush, new Rect(_asciiX + caretColumn * _asciiCellWidth, rowTop, _asciiCellWidth, _rowHeight));
+				}
+			}
+
+			// Selection highlight (value cells and ASCII cells).
 			if (hasSelection) {
 				long overlapStart = Math.Max(rowStart, selectionStart);
 				long overlapEnd = Math.Min(rowStart + count, selectionEnd);
@@ -2855,10 +4578,12 @@ public sealed class HexView : UserControl
 					int firstColumn = (int)(overlapStart - rowStart);
 					int lastColumn = (int)(overlapEnd - rowStart - 1);
 					int selectedColumns = lastColumn - firstColumn + 1;
-					double hexLeft = GetHexColumnX(firstColumn);
-					double hexRight = GetHexColumnX(lastColumn) + 2 * _charWidth;
-					context.FillRectangle(_selectionBrush, new Rect(hexLeft, rowTop, Math.Max(1, hexRight - hexLeft), _rowHeight));
-					if (ShowAscii) {
+					if (_showValues)
+					{
+						var vbounds = GetValueColumnsBounds(firstColumn, lastColumn);
+						context.FillRectangle(_selectionBrush, new Rect(vbounds.Left, rowTop, Math.Max(1, vbounds.Right - vbounds.Left), _rowHeight));
+					}
+					if (_showAscii) {
 						double asciiLeft = _asciiX + firstColumn * _asciiCellWidth;
 						context.FillRectangle(_selectionBrush, new Rect(asciiLeft, rowTop, selectedColumns * _asciiCellWidth, _rowHeight));
 					}
@@ -2875,27 +4600,52 @@ public sealed class HexView : UserControl
 					continue;
 				int firstColumn = (int)(overlapStart - rowStart);
 				int lastColumn = (int)(overlapEnd - rowStart - 1);
-				double left = GetHexColumnX(firstColumn);
-				double right = GetHexColumnX(lastColumn) + 2 * _charWidth;
-				context.FillRectangle(_searchMatchBrush, new Rect(left, rowTop, Math.Max(1, right - left), _rowHeight));
-				if (ShowAscii) {
+				if (_showValues)
+				{
+					var mbounds = GetValueColumnsBounds(firstColumn, lastColumn);
+					context.FillRectangle(_searchMatchBrush, new Rect(mbounds.Left, rowTop, Math.Max(1, mbounds.Right - mbounds.Left), _rowHeight));
+				}
+				if (_showAscii) {
 					double aLeft = _asciiX + firstColumn * _asciiCellWidth;
 					context.FillRectangle(_searchMatchBrush, new Rect(aLeft, rowTop, (lastColumn - firstColumn + 1) * _asciiCellWidth, _rowHeight));
 				}
 			}
 
-			// Offset.
-			string offsetLabel = FormatOffset(rowStart);
-			context.DrawText(GetOffsetText(offsetLabel), new Point(_offsetX, textY));
+			// Glyph / selection margin markers.
+			if (_glyphMargin && StructureMap is { } gmap && gmap.RangeStartsInRange(rowStart, rowStart + count))
+			{
+				var catRange = gmap.Find(rowStart);
+				Color c = catRange is not null ? GetStructureColor(catRange.Category) : _accentColor;
+				context.FillRectangle(new ImmutableSolidColorBrush(c, 0.85), new Rect(LeftPadding + _glyphMarginWidth * 0.35, rowTop + _rowHeight * 0.3, Math.Max(3, _charWidth * 0.6), Math.Max(3, _rowHeight * 0.4)));
+			}
+			if (_selectionMargin && _highlightCurrentLine && caret >= rowStart && caret < rowStart + count)
+			{
+				context.FillRectangle(_selectionMarginMarkerBrush, new Rect(LeftPadding + _glyphMarginWidth + 1, rowTop + 1, Math.Max(2, _charWidth * 0.35), Math.Max(0, _rowHeight - 2)));
+			}
 
-			// Hex bytes.
-			for (int column = 0; column < count; column++) {
-				double x = GetHexColumnX(column);
-				context.DrawText(GetHexText(_rowBuffer[column]), new Point(x, textY));
+			// Offset.
+			if (_showOffset)
+			{
+				string offsetLabel = FormatOffset(rowStart);
+				context.DrawText(GetOffsetText(offsetLabel), new Point(_offsetX, textY));
+			}
+
+			// Value cells.
+			if (_showValues)
+			{
+				int cells = (count + valueBytes - 1) / valueBytes;
+				for (int cell = 0; cell < cells; cell++)
+				{
+					int col = cell * valueBytes;
+					int avail = Math.Min(valueBytes, count - col);
+					string valueText = _valueFormat.FormatValue(_rowBuffer.AsSpan(col, avail), LowerCaseHex);
+					double x = GetValueCellX(cell);
+					context.DrawText(GetValueText(valueText), new Point(x, textY));
+				}
 			}
 
 			// ASCII column.
-			if (ShowAscii) {
+			if (_showAscii) {
 				for (int column = 0; column < count; column++) {
 					double x = _asciiX + column * _asciiCellWidth;
 					context.DrawText(GetAsciiText(_rowBuffer[column]), new Point(x, textY));
@@ -2906,15 +4656,17 @@ public sealed class HexView : UserControl
 			if (caret >= rowStart && caret < rowStart + count) {
 				int column = (int)(caret - rowStart);
 				IPen pen = focused ? _caretPen : _caretDimPen;
-				if (!_caretInAscii) {
+				if (!_caretInAscii && _showValues) {
+					int cellIndex = column / valueBytes;
+					double cellX = GetValueCellX(cellIndex);
 					var hexRect = new Rect(
-						GetHexColumnX(column) + 0.5,
+						cellX + 0.5,
 						rowTop + 1.5,
-						Math.Max(0, 2 * _charWidth - 1),
+						Math.Max(0, valueChars * _charWidth - 1),
 						Math.Max(0, _rowHeight - 3));
 					context.DrawRectangle(null, pen, hexRect);
 				}
-				if (ShowAscii && _caretInAscii) {
+				if (_showAscii && _caretInAscii) {
 					var asciiRect = new Rect(
 						_asciiX + column * _asciiCellWidth + 0.5,
 						rowTop + 1.5,

@@ -49,6 +49,13 @@
     shrunk failure and replay token, replay it, revert the plant, and confirm the model passes.
     Wire the model's run command into `tests/tear/package.json` and
     `scripts/run-tear-models.sh`; `.tear-failures/` and `node_modules/` stay ignored.
+- Hex editor Tear models: `hex-editor-commands.tear.ts` (filters, clear-vs-delete, formats/options,
+  keyboard copy/paste chords), `hex-metadata-table.tear.ts` (table rows, sort table/selection,
+  copy/paste records, Go to RID), `hex-settings-persistence.tear.ts` (hex settings normalize/save/
+  reload) and `hex-save-incremental.tear.ts` (CodeDocumentView save-selection and incremental
+  search commit/cancel). `HexCommandParityTests` also renders and saves `hexview-*.png`,
+  `hex-metadata-table-window.png`, `settings-hexeditor-*.png` and `hex-command-surface.png`
+  under `/tmp/dnspy-next-headless-tests/`.
 - Every automation script uses a throwaway profile by default; pass `--profile <dir>` to persist.
 - Popups/context menus are separate top-level windows and are not in `RenderTargetBitmap` captures.
   Verify right-click menus via Xvfb + `xdotool` + `import -window root` (see `docs/AUTOMATION.md`).

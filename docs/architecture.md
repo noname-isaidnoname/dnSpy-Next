@@ -131,6 +131,24 @@
   analyzer source map, and the IL disassembler share it. Resource accessor navigation resolves
   generated `Properties.Resources` getters/properties to the target resource through
   `ResourceAccessorResolver`, including Assembly Explorer and code-document context menus.
+- Hex editor: `HexView` renders the full baseline value-format catalog (33 byte/uint/int/float/
+  bit formats), offset formats (Hex/0x/&H/h/Decimal), fit-to-width or 8/16/32/48/64 bytes per row,
+  local view settings (base/relative offsets, offset bit size, column visibility), show-only/
+  show-all byte filtering, column/group separator lines, selection/glyph margins, zoom control and
+  Ctrl+wheel zoom, colorization, current line/value/active column/hover-structure highlights,
+  encoding-aware ASCII, and optional background image. Keyboard commands cover Go To Position
+  (Ctrl+G), Go To Metadata (Ctrl+M), Select (Ctrl+L), Save Selection (Ctrl+Alt+S), Select File/
+  Nested File/Structure chords, relative positions (Ctrl+R), Show Only Selected/All Bytes, Refresh
+  (F5), Go To Code or Structure (F12), Follow Field Value Reference (Ctrl+F12), incremental search
+  (Ctrl+I), and full Copy/Paste Special formats and chords (including 7-bit length-prefixed strings
+  and ECMA-335 compressed metadata blobs). `HexStructureMap` builds PE headers, sections,
+  metadata streams/tables/heaps, resources and method/field ranges, resolves field references and
+  provides Editable flags/enum metadata/PE fields used by the context Edit Field submenu.
+  `HexMetadataTableWindow`/`HexMetadataTableView` expose metadata table rows with table selection,
+  selection-aware sort, copy/paste records, Go to RID and Show in Hex Editor. Hex Editor settings
+  live on General (`hexeditor.default`), Scroll Bars (`hexeditor.scrollbars`) and Advanced
+  (`hexeditor.advanced`) pages in `SettingsDialog`; `HexLocalSettingsDialog` edits per-view
+  options.
 - UI copy describes the app as an independent cross-platform rebuild (Welcome, About dialog,
   Settings > About), not Linux-only or built from scratch. Settings notes and debugger
   memory/disassembly hints describe the ClrMD/Iced fallbacks instead of claiming memory reads are

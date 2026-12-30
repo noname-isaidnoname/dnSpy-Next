@@ -133,7 +133,7 @@ public sealed class HexEditingParityTests
 			view.GoToOffset(0);
 			Assert.True(view.TypeAsciiChar('Z'));
 			Assert.Equal(0x5A, view.Document.Bytes[0]);
-			Assert.Equal(18, view.Document.Length);
+			Assert.Equal(17, view.Document.Length);
 		}
 		finally
 		{

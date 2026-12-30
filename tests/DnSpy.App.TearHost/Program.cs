@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DnSpy.App.Controls;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
@@ -62,6 +63,18 @@ internal static class Program
 	private static MainWindowViewModel? _shellVm;
 	private static MainWindow? _shellWindow;
 	private static string? _shellProfile;
+	private static HexView? _hexView;
+	private static Window? _hexViewWindow;
+	private static string? _hexClipboard;
+	private static readonly List<string> _hexCommands = new();
+	private static HexDocument? _hexMetaDoc;
+	private static HexMetadataTable? _hexMetaModel;
+	private static MainWindowViewModel? _heVm;
+	private static CodeDocumentViewModel? _heDoc;
+	private static CodeDocumentView? _heView;
+	private static Window? _heWindow;
+	private static HeadlessDialogService? _heDialogs;
+	private static string? _heSavePath;
 	private static string DocSampleText =>
 		"alpha beta alpha gamma\n" +
 		"alpha beta alpha\n";
@@ -717,6 +730,15 @@ internal static class Program
 					case "outputTimestampFormat": s.OutputTimestampFormat = request["value"]?.GetValue<string>() ?? ""; break;
 					case "maxRecentFiles": s.MaxRecentFiles = request["value"]?.GetValue<int>() ?? 0; break;
 					case "language": s.Language = request["value"]?.GetValue<string>() ?? ""; break;
+					case "hexBytesPerRow": s.HexBytesPerRow = request["value"]?.GetValue<int>() ?? 16; break;
+					case "hexValueFormat": s.HexValueFormat = request["value"]?.GetValue<string>() ?? "HexByte"; break;
+					case "hexOffsetFormat": s.HexOffsetFormat = request["value"]?.GetValue<string>() ?? "Hex"; break;
+					case "hexColorization": s.HexEnableColorization = request["value"]?.GetValue<bool>() ?? true; break;
+					case "hexColumnLines": s.HexShowColumnLines = request["value"]?.GetValue<bool>() ?? true; break;
+					case "hexEncoding": s.HexEncodingCodePage = request["value"]?.GetValue<int>() ?? 65001; break;
+					case "hexGroupSize": s.HexGroupSize = request["value"]?.GetValue<int>() ?? 8; break;
+					case "hexBytesPerRowIndex": s.HexBytesPerRowIndex = request["value"]?.GetValue<int>() ?? 2; break;
+					case "backgroundApplyHex": s.BackgroundImageApplyToHexEditor = request["value"]?.GetValue<bool>() ?? false; break;
 					default: throw new InvalidOperationException("unknown settings field");
 				}
 				return SettingsSnapshot(s);
@@ -853,6 +875,214 @@ internal static class Program
 				EnsureShell();
 				return ShellSnapshot();
 			}
+			case "hvReset": {
+				ResetHexView(request["hex"]?.GetValue<string>());
+				return HexViewSnapshot();
+			}
+			case "hvSelect": {
+				EnsureHexView();
+				long selOffset = request["offset"]!.GetValue<long>();
+				long selLength = request["length"]?.GetValue<long>() ?? 0;
+				if (selLength <= 0)
+					_hexView!.GoToOffset(selOffset);
+				else
+					_hexView!.SelectRange(selOffset, selLength);
+				Pump(0);
+				return HexViewSnapshot();
+			}
+			case "hvGoTo": {
+				EnsureHexView();
+				_hexView!.GoToOffset(request["offset"]!.GetValue<long>());
+				Pump(0);
+				return HexViewSnapshot();
+			}
+			case "hvKey": {
+				EnsureHexView();
+				_hexView!.Focus();
+				Pump(0);
+				Key key = Enum.Parse<Key>(request["key"]!.GetValue<string>(), ignoreCase: true);
+				RawInputModifiers mods = RawInputModifiers.None;
+				if (request["ctrl"]?.GetValue<bool>() == true) mods |= RawInputModifiers.Control;
+				if (request["shift"]?.GetValue<bool>() == true) mods |= RawInputModifiers.Shift;
+				if (request["alt"]?.GetValue<bool>() == true) mods |= RawInputModifiers.Alt;
+				_hexViewWindow!.KeyPress(key, mods, PhysicalKey.None, null);
+				Pump(0);
+				return HexViewSnapshot();
+			}
+			case "hvSetClipboard": {
+				_hexClipboard = request["text"]?.GetValue<string>() ?? "";
+				return HexViewSnapshot();
+			}
+			case "hvShowOnly": {
+				EnsureHexView();
+				_hexView!.ShowOnlySelectedBytes();
+				Pump(0);
+				return HexViewSnapshot();
+			}
+			case "hvShowAll": {
+				EnsureHexView();
+				_hexView!.ShowAllBytes();
+				Pump(0);
+				return HexViewSnapshot();
+			}
+			case "hvClear": {
+				EnsureHexView();
+				_hexView!.ClearData();
+				Pump(0);
+				return HexViewSnapshot();
+			}
+			case "hvPaste": {
+				EnsureHexView();
+				string formatName = request["format"]?.GetValue<string>() ?? "Auto";
+				var format = Enum.TryParse<HexPasteFormat>(formatName, ignoreCase: true, out var parsed) ? parsed : HexPasteFormat.Auto;
+				bool insert = request["insert"]?.GetValue<bool>() ?? false;
+				bool ok = WaitTask(_hexView!.PasteFromClipboardAsync(insert, format));
+				Pump(0);
+				var snap = HexViewSnapshot();
+				snap["pasted"] = ok;
+				return snap;
+			}
+			case "hvSet": {
+				EnsureHexView();
+				var view = _hexView!;
+				string name = request["name"]?.GetValue<string>() ?? "";
+				switch (name) {
+					case "valueFormat": view.ValueFormat = Enum.Parse<HexValueFormat>(request["value"]!.GetValue<string>(), ignoreCase: true); break;
+					case "offsetFormat": view.OffsetFormat = Enum.Parse<HexOffsetFormat>(request["value"]!.GetValue<string>(), ignoreCase: true); break;
+					case "bytesPerRow": view.BytesPerRow = request["value"]!.GetValue<int>(); break;
+					case "groupSize": view.GroupSize = request["value"]!.GetValue<int>(); break;
+					case "relative": view.UseRelativePositions = request["value"]!.GetValue<bool>(); break;
+					case "base": view.BasePosition = request["value"]!.GetValue<long>(); break;
+					case "lowerCase": view.LowerCaseHex = request["value"]!.GetValue<bool>(); break;
+					case "offsetLowerCase": view.OffsetLowerCaseHex = request["value"]!.GetValue<bool>(); break;
+					case "colorization": view.EnableColorization = request["value"]!.GetValue<bool>(); break;
+					case "showOffset": view.ShowOffset = request["value"]!.GetValue<bool>(); break;
+					case "showValues": view.ShowValues = request["value"]!.GetValue<bool>(); break;
+					case "showAscii": view.ShowAscii = request["value"]!.GetValue<bool>(); break;
+					case "columnLines": view.ShowColumnLines = request["value"]!.GetValue<bool>(); break;
+					case "encoding": view.EncodingCodePage = request["value"]!.GetValue<int>(); break;
+					default: throw new InvalidOperationException("unknown hex view option " + name);
+				}
+				Pump(0);
+				return HexViewSnapshot();
+			}
+			case "hvSnapshot":
+				EnsureHexView();
+				return HexViewSnapshot();
+			case "hmReset": {
+				_hexClipboard = "";
+				_hexMetaDoc?.Dispose();
+				var bytes = request["assemblyBytes"]?.GetValue<bool>() == true
+					? File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "DnSpy.SampleLibrary.dll"))
+					: Convert.FromHexString(request["hex"]?.GetValue<string>() ?? "01020304");
+				_hexMetaDoc = HexDocument.FromBytes(bytes, "tear.dll");
+				_hexMetaModel = new HexMetadataTable(_hexMetaDoc, request["table"]?.GetValue<string>());
+				return HexMetaSnapshot();
+			}
+			case "hmSelectTable": {
+				EnsureHexMeta();
+				bool ok = _hexMetaModel!.SelectTable(request["table"]?.GetValue<string>());
+				var snap = HexMetaSnapshot();
+				snap["selected"] = ok;
+				return snap;
+			}
+			case "hmSortTable": {
+				EnsureHexMeta();
+				bool ok = _hexMetaModel!.SortTable(out var err);
+				var snap = HexMetaSnapshot();
+				snap["sorted"] = ok;
+				snap["error"] = err;
+				return snap;
+			}
+			case "hmSortSelection": {
+				EnsureHexMeta();
+				var indices = request["rows"]?.AsArray().Select(n => n!.GetValue<int>()).ToList() ?? new List<int>();
+				var rows = indices.Where(i => i >= 0 && i < _hexMetaModel!.Rows.Count).Select(i => _hexMetaModel!.Rows[i]);
+				bool ok = _hexMetaModel!.SortSelection(rows, out var err);
+				var snap = HexMetaSnapshot();
+				snap["sorted"] = ok;
+				snap["error"] = err;
+				return snap;
+			}
+			case "hmCopy": {
+				EnsureHexMeta();
+				var indices = request["rows"]?.AsArray().Select(n => n!.GetValue<int>()).ToList() ?? new List<int>();
+				var rows = indices.Where(i => i >= 0 && i < _hexMetaModel!.Rows.Count).Select(i => _hexMetaModel!.Rows[i]);
+				_hexClipboard = _hexMetaModel!.CopyRecordsHex(rows);
+				return HexMetaSnapshot();
+			}
+			case "hmPaste": {
+				EnsureHexMeta();
+				int rowIndex = request["row"]?.GetValue<int>() ?? 0;
+				var startRow = rowIndex >= 0 && rowIndex < _hexMetaModel!.Rows.Count ? _hexMetaModel.Rows[rowIndex] : null;
+				bool ok = _hexMetaModel!.PasteRecordsHex(request["text"]?.GetValue<string>() ?? _hexClipboard, startRow, out int pasted, out var err);
+				var snap = HexMetaSnapshot();
+				snap["pasted"] = ok;
+				snap["pastedRows"] = pasted;
+				snap["error"] = err;
+				return snap;
+			}
+			case "hmGoToRid": {
+				EnsureHexMeta();
+				bool ok = _hexMetaModel!.TryGoToRid(request["rid"]!.GetValue<uint>(), out var row, out var err);
+				var snap = HexMetaSnapshot();
+				snap["found"] = ok;
+				snap["error"] = err;
+				snap["rid"] = row?.Rid ?? 0;
+				snap["token"] = row?.Token ?? 0;
+				snap["offset"] = row?.FileOffset ?? -1;
+				return snap;
+			}
+			case "hmSnapshot":
+				EnsureHexMeta();
+				return HexMetaSnapshot();
+			case "heReset": {
+				ResetHexEditor();
+				return HexEditorSnapshot();
+			}
+			case "heSelect": {
+				EnsureHexEditor();
+				GetHexView().SelectRange(request["offset"]!.GetValue<long>(), request["length"]!.GetValue<long>());
+				Pump(0);
+				return HexEditorSnapshot();
+			}
+			case "heSaveSelection": {
+				EnsureHexEditor();
+				_heDialogs!.NextSaveFile = _heSavePath;
+				bool ok = WaitTask(_heVm!.SaveHexSelectionAsync(_heDoc));
+				var snap = HexEditorSnapshot();
+				snap["saved"] = ok;
+				snap["savedHex"] = _heSavePath is not null && File.Exists(_heSavePath) ? Convert.ToHexString(File.ReadAllBytes(_heSavePath)) : "";
+				return snap;
+			}
+			case "heIncrementalBegin": {
+				EnsureHexEditor();
+				_heView!.BeginHexIncrementalSearch();
+				Pump(0);
+				return HexEditorSnapshot();
+			}
+			case "heIncrementalQuery": {
+				EnsureHexEditor();
+				var box = GetHexSearchBox();
+				box.Text = request["query"]?.GetValue<string>() ?? "";
+				Pump(0);
+				return HexEditorSnapshot();
+			}
+			case "heIncrementalCommit": {
+				EnsureHexEditor();
+				_heView!.CommitHexIncrementalSearch();
+				Pump(0);
+				return HexEditorSnapshot();
+			}
+			case "heIncrementalCancel": {
+				EnsureHexEditor();
+				_heView!.CancelHexIncrementalSearch();
+				Pump(0);
+				return HexEditorSnapshot();
+			}
+			case "heSnapshot":
+				EnsureHexEditor();
+				return HexEditorSnapshot();
 			default:
 				return new JsonObject { ["ok"] = false, ["error"] = "unknown op " + op };
 		}
@@ -980,6 +1210,170 @@ internal static class Program
 	{
 		if (_hex is null)
 			throw new InvalidOperationException("hexReset first");
+	}
+
+	private static void EnsureHexView()
+	{
+		if (_hexView is null || _hexViewWindow is null)
+			throw new InvalidOperationException("hvReset first");
+	}
+
+	private static void ResetHexView(string? hex)
+	{
+		try { _hexViewWindow?.Close(); } catch { }
+		_hexViewWindow = null;
+		_hexView = null;
+		_hexCommands.Clear();
+		_hexClipboard = "";
+		Dispatcher.UIThread.RunJobs();
+		byte[] data;
+		if (!string.IsNullOrEmpty(hex))
+			data = Convert.FromHexString(hex);
+		else
+		{
+			data = new byte[96];
+			for (int i = 0; i < data.Length; i++)
+				data[i] = (byte)(i + 1);
+		}
+		_hexView = new HexView { Width = 820, Height = 380, Bytes = data, BytesPerRow = 16 };
+		_hexView.ClipboardWriter = text => { _hexClipboard = text; return Task.CompletedTask; };
+		_hexView.ClipboardReader = () => Task.FromResult<string?>(_hexClipboard);
+		_hexView.CommandExecutor = cmd => { _hexCommands.Add(cmd.ToString()); return true; };
+		_hexViewWindow = new Window { Width = 840, Height = 420, Content = _hexView };
+		_hexViewWindow.Show();
+		Pump(0);
+		_hexView.Focus();
+		Pump(0);
+	}
+
+	private static JsonObject HexViewSnapshot()
+	{
+		var v = _hexView!;
+		string valueFormat = v.ValueFormat.ToString();
+		if (valueFormat == "Hex") valueFormat = "HexByte";
+		else if (valueFormat == "Decimal") valueFormat = "DecimalByte";
+		return new JsonObject {
+			["ok"] = true,
+			["bytes"] = Convert.ToHexString(v.Document?.Bytes ?? Array.Empty<byte>()),
+			["caret"] = v.CaretOffset,
+			["hasSelection"] = v.HasSelection,
+			["selectionStart"] = v.HasSelection ? v.SelectionStartOffset : v.CaretOffset,
+			["selectionEnd"] = v.HasSelection ? v.SelectionEndOffset : v.CaretOffset,
+			["selectionLength"] = v.SelectionLength,
+			["isFiltered"] = v.IsFiltered,
+			["filterStart"] = v.FilterStartOffset,
+			["filterEnd"] = v.FilterEndOffset,
+			["relative"] = v.UseRelativePositions,
+			["base"] = v.BasePosition,
+			["valueFormat"] = valueFormat,
+			["offsetFormat"] = v.OffsetFormat.ToString(),
+			["bytesPerRow"] = v.BytesPerRow,
+			["effectiveBytesPerRow"] = v.EffectiveBytesPerRow,
+			["groupSize"] = v.GroupSize,
+			["lowerCase"] = v.LowerCaseHex,
+			["offsetLowerCase"] = v.OffsetLowerCaseHex,
+			["colorization"] = v.EnableColorization,
+			["showOffset"] = v.ShowOffset,
+			["showValues"] = v.ShowValues,
+			["showAscii"] = v.ShowAscii,
+			["columnLines"] = v.ShowColumnLines,
+			["encoding"] = v.EncodingCodePage,
+			["dirty"] = v.IsDirty,
+			["clipboard"] = _hexClipboard ?? "",
+			["lastStatus"] = v.LastCommandStatus ?? "",
+			["commands"] = new JsonArray(_hexCommands.Select(c => (JsonNode?)JsonValue.Create(c)).ToArray()),
+		};
+	}
+
+	private static void EnsureHexMeta()
+	{
+		if (_hexMetaModel is null || _hexMetaDoc is null)
+			throw new InvalidOperationException("hmReset first");
+	}
+
+	private static JsonObject HexMetaSnapshot()
+	{
+		var doc = _hexMetaDoc!;
+		var model = _hexMetaModel!;
+		return new JsonObject {
+			["ok"] = true,
+			["table"] = model.TableName ?? "",
+			["tables"] = new JsonArray(model.TableNames.Select(t => (JsonNode?)JsonValue.Create(t)).ToArray()),
+			["rowCount"] = model.RowCount,
+			["rowSize"] = model.RowSize,
+			["canSort"] = model.CanSort,
+			["dirty"] = doc.IsDirty,
+			["bytes"] = Convert.ToHexString(doc.Bytes),
+			["firstRowOffset"] = model.Rows.Count > 0 ? model.Rows[0].FileOffset : -1,
+			["firstRowRid"] = model.Rows.Count > 0 ? model.Rows[0].Rid : 0,
+			["firstRowToken"] = model.Rows.Count > 0 ? model.Rows[0].Token : 0,
+			["firstRowHex"] = model.Rows.Count > 0 ? model.CopyRecordsHex(new[] { model.Rows[0] }) : "",
+			["secondRowHex"] = model.Rows.Count > 1 ? model.CopyRecordsHex(new[] { model.Rows[1] }) : "",
+			["thirdRowHex"] = model.Rows.Count > 2 ? model.CopyRecordsHex(new[] { model.Rows[2] }) : "",
+			["clipboard"] = _hexClipboard ?? "",
+		};
+	}
+
+	private static void ResetHexEditor()
+	{
+		try { _heWindow?.Close(); } catch { }
+		_heWindow = null;
+		_heView = null;
+		_heDoc = null;
+		_heVm?.Workspace.Dispose();
+		_heVm = null;
+		Dispatcher.UIThread.RunJobs();
+		string profile = Path.Combine(Path.GetTempPath(), $"dnspy-tear-he-{Environment.ProcessId}");
+		try { if (Directory.Exists(profile)) Directory.Delete(profile, true); } catch { }
+		Directory.CreateDirectory(profile);
+		_heDialogs = new HeadlessDialogService();
+		_heSavePath = Path.Combine(profile, "selection.bin");
+		var settings = new SettingsService(profile);
+		settings.Load();
+		_heVm = new MainWindowViewModel(settings, _heDialogs, suppressStartupRestore: true);
+		string sample = Path.Combine(AppContext.BaseDirectory, "DnSpy.SampleLibrary.dll");
+		WaitTask(_heVm.OpenAssemblyAsync(sample, showErrors: false));
+		var assembly = _heVm.Workspace.Assemblies.First();
+		var doc = WaitTask(_heVm.OpenHexAsync(assembly, offset: 0));
+		_heDoc = doc ?? throw new InvalidOperationException("could not open hex document");
+		var mainWindow = new MainWindow { DataContext = _heVm, Width = 1000, Height = 640 };
+		_heWindow = mainWindow;
+		mainWindow.Show();
+		Pump(0);
+		_heView = mainWindow.GetVisualDescendants().OfType<CodeDocumentView>().FirstOrDefault(v => ReferenceEquals(v.DataContext, _heDoc))
+			?? throw new InvalidOperationException("hex CodeDocumentView was not created");
+		Pump(0);
+	}
+
+	private static void EnsureHexEditor()
+	{
+		if (_heView is null || _heDoc is null || _heWindow is null || _heVm is null || _heDialogs is null)
+			throw new InvalidOperationException("heReset first");
+	}
+
+	private static HexView GetHexView() =>
+		_heView!.GetVisualDescendants().OfType<HexView>().First();
+
+	private static TextBox GetHexSearchBox() =>
+		_heView!.GetVisualDescendants().OfType<TextBox>().First(t => t.Name == "HexSearchBox");
+
+	private static JsonObject HexEditorSnapshot()
+	{
+		var hex = GetHexView();
+		return new JsonObject {
+			["ok"] = true,
+			["selectionBytes"] = _heDoc!.HexSelectionBytes is null ? "" : Convert.ToHexString(_heDoc.HexSelectionBytes),
+			["selectionStart"] = _heDoc.HexSelectionStart,
+			["selectionEnd"] = _heDoc.HexSelectionEnd,
+			["hexSelectionStart"] = hex.HasSelection ? hex.SelectionStartOffset : hex.CaretOffset,
+			["hexSelectionEnd"] = hex.HasSelection ? hex.SelectionEndOffset : hex.CaretOffset,
+			["hasSelection"] = hex.HasSelection,
+			["incremental"] = _heView!.IsHexIncrementalSearchActive,
+			["matches"] = hex.SearchMatchCount,
+			["activeSearchOffset"] = hex.ActiveSearchOffset,
+			["caret"] = hex.CaretOffset,
+			["searchStatus"] = _heVm!.HexSearchStatus,
+		};
 	}
 
 	private static void EnsureIl(bool afterUndo = false)
@@ -1302,6 +1696,17 @@ internal static class Program
 			["toolWindowCount"] = s.ToolWindows.Count,
 			["toolWindowIds"] = new JsonArray(s.ToolWindows.Where(w => w is not null).Select(w => (JsonNode?)JsonValue.Create(w.Id)).ToArray()),
 			["recentFiles"] = new JsonArray(s.RecentFiles.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray()),
+			["hexBytesPerRow"] = s.HexBytesPerRow,
+			["hexBytesPerRowIndex"] = s.HexBytesPerRowIndex,
+			["hexValueFormat"] = s.HexValueFormat,
+			["hexOffsetFormat"] = s.HexOffsetFormat,
+			["hexValueFormatIndex"] = s.HexValueFormatIndex,
+			["hexOffsetFormatIndex"] = s.HexOffsetFormatIndex,
+			["hexColorization"] = s.HexEnableColorization,
+			["hexColumnLines"] = s.HexShowColumnLines,
+			["hexEncoding"] = s.HexEncodingCodePage,
+			["hexGroupSize"] = s.HexGroupSize,
+			["backgroundApplyHex"] = s.BackgroundImageApplyToHexEditor,
 		};
 	}
 
@@ -1500,6 +1905,19 @@ internal static class Program
 		_bookmarkSettings = null;
 		_bookmarkDocument = null;
 		_settings = null;
+		try { _hexViewWindow?.Close(); } catch { }
+		_hexViewWindow = null;
+		_hexView = null;
+		try { _hexMetaDoc?.Dispose(); } catch { }
+		_hexMetaDoc = null;
+		_hexMetaModel = null;
+		try { _heWindow?.Close(); } catch { }
+		_heWindow = null;
+		_heView = null;
+		_heDoc = null;
+		try { _heVm?.Workspace.Dispose(); } catch { }
+		_heVm = null;
+		_heDialogs = null;
 		Dispatcher.UIThread.RunJobs();
 	}
 }
