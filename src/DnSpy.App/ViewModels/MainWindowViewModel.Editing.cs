@@ -2111,6 +2111,9 @@ public sealed partial class MainWindowViewModel
         if (node?.MetadataObject is not ModuleDef module)
             return;
         var assembly = node.Assembly;
+        if (!await DocumentSaver.AskUserToSaveIfModifiedAsync(
+                AllDocuments.Where(d => ReferenceEquals(d.Assembly, assembly)).ToList(), new[] { assembly }))
+            return;
         if (!await _dialogs.ConfirmAsync("Remove NetModule", $"Remove netmodule '{module.Name}' from assembly '{assembly.Name}'?"))
             return;
         await RemoveNetModuleFromAssemblyAsync(assembly, module.Name?.String ?? node.Name);
@@ -2199,6 +2202,9 @@ public sealed partial class MainWindowViewModel
     public AsyncRelayCommand CreateFileLinkedResourceCommand { get; private set; } = null!;
     public AsyncRelayCommand EditResourceCommand { get; private set; } = null!;
     public AsyncRelayCommand DeleteResourceCommand { get; private set; } = null!;
+    public AsyncRelayCommand CreateBitmapResourceCommand { get; private set; } = null!;
+    public AsyncRelayCommand CreateIconResourceCommand { get; private set; } = null!;
+    public AsyncRelayCommand CreateImageListStreamerResourceCommand { get; private set; } = null!;
     public AsyncRelayCommand RenameNamespaceCommand { get; private set; } = null!;
     public AsyncRelayCommand MoveNamespaceTypesToEmptyCommand { get; private set; } = null!;
     public AsyncRelayCommand DeleteNamespaceCommand { get; private set; } = null!;
@@ -2243,8 +2249,11 @@ public sealed partial class MainWindowViewModel
         CreateEmbeddedResourceCommand = new AsyncRelayCommand(CreateEmbeddedResourceAsync, () => ResolveMetadataAssembly() is not null);
         CreateAssemblyLinkedResourceCommand = new AsyncRelayCommand(CreateAssemblyLinkedResourceAsync, () => ResolveMetadataAssembly() is not null);
         CreateFileLinkedResourceCommand = new AsyncRelayCommand(CreateFileLinkedResourceAsync, () => ResolveMetadataAssembly() is not null);
-        EditResourceCommand = new AsyncRelayCommand(EditResourceAsync, () => ResolveResourceNode() is not null);
+        EditResourceCommand = new AsyncRelayCommand(EditResourceAsync, () => ResolveMetadataNode() is { } n && (n.MetadataObject is Resource or ResourceElementRef));
         DeleteResourceCommand = new AsyncRelayCommand(() => DeleteMetadataNodeAsync(MetadataEntityKind.Resource), () => ResolveResourceNode() is not null);
+        CreateBitmapResourceCommand = new AsyncRelayCommand(() => CreateBitmapResourceAsync(Explorer.SelectedNode?.Node), () => ResolveMetadataAssembly() is not null);
+        CreateIconResourceCommand = new AsyncRelayCommand(() => CreateIconResourceAsync(Explorer.SelectedNode?.Node), () => ResolveMetadataAssembly() is not null);
+        CreateImageListStreamerResourceCommand = new AsyncRelayCommand(() => CreateImageListStreamerResourceAsync(Explorer.SelectedNode?.Node), () => ResolveMetadataAssembly() is not null);
         RenameNamespaceCommand = new AsyncRelayCommand(RenameNamespaceAsync, () => ResolveNamespaceNode() is not null);
         MoveNamespaceTypesToEmptyCommand = new AsyncRelayCommand(MoveNamespaceTypesToEmptyAsync, () => CanMoveNamespaceTypesToEmpty());
         DeleteNamespaceCommand = new AsyncRelayCommand(DeleteNamespaceAsync, () => ResolveNamespaceNode() is not null);
@@ -2679,16 +2688,20 @@ public sealed partial class MainWindowViewModel
         return Task.CompletedTask;
     }
 
-    private Task EditResourceAsync()
+    private async Task EditResourceAsync()
     {
-        var node = ResolveResourceNode();
+        var node = ResolveMetadataNode();
+        if (node?.MetadataObject is ResourceElementRef)
+        {
+            await RequestEditResourceElementAsync(node);
+            return;
+        }
         if (node is null || node.MetadataObject is not Resource resource)
         {
             StatusMessage = "Select a resource in Assembly Explorer to edit it.";
-            return Task.CompletedTask;
+            return;
         }
         RequestMetadataDialog(MetadataEditorViewModel.ForEditResource(node.Assembly, resource.Name?.String ?? node.Name, node.Module), node.Assembly);
-        return Task.CompletedTask;
     }
 
     private Task RenameNamespaceAsync()

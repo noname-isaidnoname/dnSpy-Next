@@ -50,6 +50,13 @@ internal static class Program
 	private static Window? _docWindow;
 	private static AssemblyWorkspace? _sampleWorkspace;
 	private static LoadedAssembly? _sampleAssembly;
+	private static MainWindowViewModel? _srVm;
+	private static HeadlessDialogService? _srDialogs;
+	private static LoadedAssembly? _srAssembly;
+	private static SettingsService? _srSettings;
+	private static string? _srDir;
+	private static JsonObject _srLast = new();
+	private static int _srDirtySeq;
 	private static SettingsService? _settings;
 	private static string? _settingsProfile;
 	private static string DocSampleText =>
@@ -526,6 +533,170 @@ internal static class Program
 				EnsureDoc();
 				return DocSnapshot();
 			}
+			case "srReset": {
+				ResetSaveResources();
+				return SrSnapshot();
+			}
+			case "srMakeDirty": {
+				EnsureSr();
+				if (!_srVm!.Workspace.Assemblies.Contains(_srAssembly!))
+					return SrSnapshot();
+				_srDirtySeq++;
+				var created = new MetadataEditor().CreateType(_srAssembly!, new TypeDefOptions { Namespace = "TearNs", Name = "TearType" + _srDirtySeq });
+				if (!created.Success) throw new InvalidOperationException(created.Error ?? "create type failed");
+				return SrSnapshot();
+			}
+			case "srPrompt": {
+				EnsureSr();
+				string action = request["action"]?.GetValue<string>() ?? "Cancel";
+				var parsed = action.Equals("Save", StringComparison.OrdinalIgnoreCase) ? UnsavedChangesAction.Save
+					: action.Equals("DontSave", StringComparison.OrdinalIgnoreCase) ? UnsavedChangesAction.DontSave : UnsavedChangesAction.Cancel;
+				_srDialogs!.UnsavedChangesResponses.Enqueue(parsed);
+				return SrSnapshot();
+			}
+			case "srCloseAssembly": {
+				EnsureSr();
+				bool ok = Wait(_srVm!.CloseAssemblyAsync(_srAssembly!));
+				_srLast = new JsonObject { ["action"] = "closeAssembly", ["ok"] = ok };
+				return SrSnapshot();
+			}
+			case "srReloadAssembly": {
+				EnsureSr();
+				if (!_srVm!.Workspace.Assemblies.Contains(_srAssembly!))
+				{
+					_srLast = new JsonObject { ["action"] = "reloadAssembly", ["ok"] = false };
+					return SrSnapshot();
+				}
+				bool ok = Wait(_srVm!.ReloadAssemblyAsync(_srAssembly!));
+				_srAssembly = _srVm!.Workspace.Assemblies.FirstOrDefault();
+				_srLast = new JsonObject { ["action"] = "reloadAssembly", ["ok"] = ok };
+				return SrSnapshot();
+			}
+			case "srSaveElement": {
+				EnsureSr();
+				string elementName = request["element"]?.GetValue<string>() ?? "";
+				bool raw = request["raw"]?.GetValue<bool>() ?? false;
+				if (!_srVm!.Workspace.Assemblies.Contains(_srAssembly!))
+				{
+					_srLast = new JsonObject { ["action"] = "saveElement", ["ok"] = false };
+					return SrSnapshot();
+				}
+				var resNode = _srAssembly!.EnumerateAllNodes().FirstOrDefault(n => n.Name == "tear.resources");
+				var node = resNode?.GetChildren().FirstOrDefault(n => n.Name == elementName);
+				if (node is null)
+				{
+					_srLast = new JsonObject { ["action"] = "saveElement", ["ok"] = false };
+					return SrSnapshot();
+				}
+				string outPath = Path.Combine(_srDir!, raw ? "element-raw.bin" : "element-deser.bin");
+				_srDialogs!.NextSaveFile = outPath;
+				int count = Wait(_srVm!.SaveResourcesAsync(node, raw: raw, useSubDirectories: false));
+				byte[] bytes = File.Exists(outPath) ? File.ReadAllBytes(outPath) : Array.Empty<byte>();
+				_srLast = new JsonObject { ["action"] = "saveElement", ["ok"] = count > 0, ["count"] = count, ["path"] = outPath, ["hex"] = Convert.ToHexString(bytes) };
+				return SrSnapshot();
+			}
+			case "srSaveContainer": {
+				EnsureSr();
+				bool raw = request["raw"]?.GetValue<bool>() ?? false;
+				if (!_srVm!.Workspace.Assemblies.Contains(_srAssembly!))
+				{
+					_srLast = new JsonObject { ["action"] = "saveContainer", ["ok"] = false };
+					return SrSnapshot();
+				}
+				var resNode = _srAssembly!.EnumerateAllNodes().FirstOrDefault(n => n.Name == "tear.resources");
+				if (resNode is null)
+				{
+					_srLast = new JsonObject { ["action"] = "saveContainer", ["ok"] = false };
+					return SrSnapshot();
+				}
+				string outPath = Path.Combine(_srDir!, raw ? "container-raw.resources" : "container-out");
+				if (Directory.Exists(outPath)) Directory.Delete(outPath, true);
+				if (raw)
+				{
+					_srDialogs!.NextSaveFile = outPath;
+				}
+				else
+				{
+					Directory.CreateDirectory(outPath);
+					_srDialogs!.NextFolder = outPath;
+				}
+				int count = Wait(_srVm!.SaveResourcesAsync(resNode, raw: raw, useSubDirectories: false));
+				var files = new JsonArray();
+				if (raw)
+				{
+					if (File.Exists(outPath)) files.Add(new JsonObject { ["name"] = Path.GetFileName(outPath), ["size"] = new FileInfo(outPath).Length });
+				}
+				else if (Directory.Exists(outPath))
+				{
+					foreach (var f in Directory.GetFiles(outPath))
+						files.Add(new JsonObject { ["name"] = Path.GetFileName(f), ["size"] = new FileInfo(f).Length });
+				}
+				_srLast = new JsonObject { ["action"] = "saveContainer", ["ok"] = count > 0, ["count"] = count, ["files"] = files };
+				return SrSnapshot();
+			}
+			case "srCreateBitmap": {
+				EnsureSr();
+				if (!_srVm!.Workspace.Assemblies.Contains(_srAssembly!))
+				{
+					_srLast = new JsonObject { ["action"] = "createBitmap", ["ok"] = false };
+					return SrSnapshot();
+				}
+				string file = Path.Combine(_srDir!, "icon.bmp");
+				File.WriteAllBytes(file, TinyBmpBytes(16, 16, 40, 60, 80));
+				_srDialogs!.NextFiles = new[] { file };
+				var node = _srAssembly!.EnumerateAllNodes().FirstOrDefault(n => n.Name == "tear.resources");
+				if (node is null)
+				{
+					_srLast = new JsonObject { ["action"] = "createBitmap", ["ok"] = false };
+					return SrSnapshot();
+				}
+				bool ok = Wait(_srVm!.CreateBitmapResourceAsync(node));
+				_srLast = new JsonObject { ["action"] = "createBitmap", ["ok"] = ok };
+				return SrSnapshot();
+			}
+			case "srCreateImageList": {
+				EnsureSr();
+				if (!_srVm!.Workspace.Assemblies.Contains(_srAssembly!))
+				{
+					_srLast = new JsonObject { ["action"] = "createImageList", ["ok"] = false };
+					return SrSnapshot();
+				}
+				string file = Path.Combine(_srDir!, "frame.bmp");
+				File.WriteAllBytes(file, TinyBmpBytes(16, 16, 10, 20, 30));
+				var vm = new ImageListSettingsViewModel("tear.ImageList");
+				vm.AddImageFile(file);
+				var node = _srAssembly!.EnumerateAllNodes().FirstOrDefault(n => n.Name == "tear.resources");
+				if (node is null)
+				{
+					_srLast = new JsonObject { ["action"] = "createImageList", ["ok"] = false };
+					return SrSnapshot();
+				}
+				bool ok = _srVm!.ApplyImageListResource(vm, node);
+				_srLast = new JsonObject { ["action"] = "createImageList", ["ok"] = ok };
+				return SrSnapshot();
+			}
+			case "srEditImageListEmpty": {
+				EnsureSr();
+				var res = _srVm!.Workspace.Assemblies.Contains(_srAssembly!)
+					? MetadataEditor.ReadResourceElements(_srAssembly!, "tear.resources")
+					: new ResourceElementReadResult(false, null, Array.Empty<ResourceElementOptions>());
+				var elem = res.Elements.FirstOrDefault(e => ImageListStreamerCodec.IsImageListStreamerType(e.TypeName));
+				if (elem is null)
+				{
+					_srLast = new JsonObject { ["action"] = "editImageListEmpty", ["ok"] = false };
+					return SrSnapshot();
+				}
+				var vm = new ImageListSettingsViewModel(elem.Name, elem);
+				vm.RemoveImageAt(0);
+				bool canSave = vm.CanSave;
+				var opts = vm.BuildOptions(out _);
+				_srLast = new JsonObject { ["action"] = "editImageListEmpty", ["canSave"] = canSave, ["built"] = opts is not null, ["error"] = vm.Error ?? "" };
+				return SrSnapshot();
+			}
+			case "srSnapshot": {
+				EnsureSr();
+				return SrSnapshot();
+			}
 			case "settingsReset": {
 				_settingsProfile ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-settings-{Environment.ProcessId}");
 				try { if (Directory.Exists(_settingsProfile)) Directory.Delete(_settingsProfile, true); } catch { }
@@ -580,6 +751,118 @@ internal static class Program
 			default:
 				return new JsonObject { ["ok"] = false, ["error"] = "unknown op " + op };
 		}
+	}
+
+	private static void ResetSaveResources()
+	{
+		_srVm?.Workspace.Dispose();
+		_srDir = Path.Combine(Path.GetTempPath(), "dnspy-tear-sr");
+		try { if (Directory.Exists(_srDir)) Directory.Delete(_srDir, true); } catch { }
+		Directory.CreateDirectory(_srDir);
+		string profile = Path.Combine(_srDir, "profile");
+		Directory.CreateDirectory(profile);
+		string asmPath = Path.Combine(_srDir, "TearSample.dll");
+		File.Copy(typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location, asmPath, overwrite: true);
+		_srSettings = new SettingsService(profile);
+		_srDialogs = new HeadlessDialogService();
+		_srVm = new MainWindowViewModel(_srSettings, _srDialogs, suppressStartupRestore: true);
+		Wait(_srVm.OpenAssemblyAsync(asmPath, showErrors: false));
+		_srAssembly = _srVm.Workspace.Assemblies.Single();
+		var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+		var elements = new List<ResourceElementOptions>
+		{
+			new() { Name = "Greeting", Type = ResourceElementType.String, StringValue = "hello" },
+			new() { Name = "data.json", Type = ResourceElementType.ByteArray, Data = System.Text.Encoding.UTF8.GetBytes("{\"a\":1}") },
+			SerializedImageUtilities.CreateSerializedImage(png, "logo.png"),
+		};
+		var create = new MetadataEditor().CreateResource(_srAssembly, new ResourceOptions
+		{
+			Kind = MetadataResourceKind.Embedded,
+			Name = "tear.resources",
+			Elements = elements,
+		});
+		if (!create.Success) throw new InvalidOperationException(create.Error ?? "create resource failed");
+		_srLast = new JsonObject();
+		_srDirtySeq = 0;
+	}
+
+	private static void EnsureSr()
+	{
+		if (_srVm is null || _srAssembly is null || _srDialogs is null || _srDir is null)
+			throw new InvalidOperationException("srReset first");
+	}
+
+	private static JsonObject SrSnapshot()
+	{
+		var vm = _srVm!;
+		var elements = new JsonArray();
+		var assembly = vm.Workspace.Assemblies.FirstOrDefault();
+		if (assembly is not null)
+		{
+			var read = MetadataEditor.ReadResourceElements(assembly, "tear.resources");
+			if (read.Success)
+			{
+				foreach (var e in read.Elements)
+					elements.Add(new JsonObject { ["name"] = e.Name, ["type"] = e.Type.ToString(), ["typeName"] = e.TypeName ?? "" });
+			}
+		}
+		return new JsonObject
+		{
+			["ok"] = true,
+			["assemblyCount"] = vm.Workspace.Assemblies.Count,
+			["dirty"] = assembly?.IsDirty ?? false,
+			["types"] = assembly?.Module.Types.Count ?? 0,
+			["resourceElements"] = elements,
+			["prompts"] = _srDialogs!.SaveChangesCalls.Count,
+			["lastPrompt"] = _srDialogs.SaveChangesCalls.Count > 0 ? _srDialogs.SaveChangesCalls[^1].Message : "",
+			["status"] = vm.StatusMessage,
+			["last"] = _srLast.DeepClone(),
+		};
+	}
+
+	private static byte[] TinyBmpBytes(int w, int h, byte b, byte g, byte r)
+	{
+		int stride = ((w * 24 + 31) / 32) * 4;
+		int size = 54 + stride * h;
+		var data = new byte[size];
+		data[0] = (byte)'B'; data[1] = (byte)'M';
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(2), size);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(10), 54);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(14), 40);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(18), w);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(22), h);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(data.AsSpan(26), 1);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(data.AsSpan(28), 24);
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(34), stride * h);
+		for (int y = 0; y < h; y++)
+		{
+			int row = 54 + (h - 1 - y) * stride;
+			for (int x = 0; x < w; x++)
+			{
+				data[row + x * 3] = b; data[row + x * 3 + 1] = g; data[row + x * 3 + 2] = r;
+			}
+		}
+		return data;
+	}
+
+	private static T Wait<T>(Task<T> task)
+	{
+		while (!task.IsCompleted)
+		{
+			Dispatcher.UIThread.RunJobs();
+			Thread.Sleep(2);
+		}
+		return task.GetAwaiter().GetResult();
+	}
+
+	private static void Wait(Task task)
+	{
+		while (!task.IsCompleted)
+		{
+			Dispatcher.UIThread.RunJobs();
+			Thread.Sleep(2);
+		}
+		task.GetAwaiter().GetResult();
 	}
 
 	private static void EnsureOpen()

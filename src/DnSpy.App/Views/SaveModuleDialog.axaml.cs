@@ -38,9 +38,26 @@ public partial class SaveModuleDialog : Window
         };
     }
 
+    public SaveModuleDialog(LoadedAssembly assembly, ModuleSaveOptions options, IFileDialogService? dialogs = null, bool optionsOnly = true)
+        : this()
+    {
+        _assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
+        ViewModel = new SaveModuleViewModel(assembly, dialogs, options);
+        DataContext = ViewModel;
+        OptionsOnly = optionsOnly;
+        Title = optionsOnly ? "Save Module Options" : "Save Module";
+        Opened += (_, _) =>
+        {
+            FileNameBox?.Focus();
+            FileNameBox?.SelectAll();
+        };
+    }
+
     public SaveModuleViewModel? ViewModel { get; }
     public LoadedAssembly? Assembly => _assembly;
     public bool Saved { get; private set; }
+    public bool OptionsOnly { get; private set; }
+    public ModuleSaveOptions? ResultOptions { get; private set; }
 
     /// <summary>
     /// Optional save callback supplied by the main window. When null the dialog falls back to
@@ -53,6 +70,8 @@ public partial class SaveModuleDialog : Window
     {
         if (_saving || ViewModel is null || _assembly is null)
             return false;
+        if (OptionsOnly)
+            return await CommitOptionsAsync();
         if (ViewModel.HasError)
             return false;
 
@@ -133,6 +152,21 @@ public partial class SaveModuleDialog : Window
         {
             _saving = false;
         }
+    }
+
+    /// <summary>Validates and returns the edited options without writing the module (Options... button).</summary>
+    public Task<bool> CommitOptionsAsync()
+    {
+        if (ViewModel is null || _assembly is null || ViewModel.HasError)
+            return Task.FromResult(false);
+        var options = ViewModel.CreateOptions();
+        options.FileName = ViewModel.FileName.Trim();
+        options.OriginalFileName = ViewModel.OriginalFileName;
+        ResultOptions = options;
+        Saved = true;
+        if (IsVisible)
+            Close(true);
+        return Task.FromResult(true);
     }
 
     /// <summary>Sets the target file name and saves (test/automation convenience).</summary>

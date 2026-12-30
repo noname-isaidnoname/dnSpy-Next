@@ -9,33 +9,57 @@ public sealed class SaveMultiModuleItemViewModel : ObservableObject
 {
 	private bool _saved;
 	private string? _error;
+	private string _fileName;
+	private ModuleSaveOptions _options;
+	private string? _validationError;
 
 	public SaveMultiModuleItemViewModel(LoadedAssembly assembly, ModuleSaveOptions? options = null)
 	{
 		Assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
-		FileName = assembly.Path;
-		Options = options?.Clone() ?? ModuleSaveOptions.CreateDefault(assembly);
-		Options.FileName = FileName;
-		Options.OriginalFileName = FileName;
+		OriginalFileName = assembly.Path;
+		_fileName = assembly.Path;
+		_options = options?.Clone() ?? ModuleSaveOptions.CreateDefault(assembly);
+		_options.FileName = _fileName;
+		_options.OriginalFileName = OriginalFileName;
+		Validate();
 	}
 
 	public LoadedAssembly Assembly { get; }
-	public string FileName { get; set; }
-	public ModuleSaveOptions Options { get; set; }
+	public string OriginalFileName { get; }
+	public string FileName
+	{
+		get => _fileName;
+		set
+		{
+			if (SetProperty(ref _fileName, value ?? string.Empty))
+			{
+				_options.FileName = _fileName;
+				Validate();
+				OnPropertyChanged(nameof(DisplayName));
+				OnPropertyChanged(nameof(StatusText));
+			}
+		}
+	}
+	public ModuleSaveOptions Options
+	{
+		get => _options;
+		set
+		{
+			if (ReferenceEquals(_options, value))
+				return;
+			_options = value ?? throw new ArgumentNullException(nameof(value));
+			_options.FileName = _fileName;
+			_options.OriginalFileName = OriginalFileName;
+			OnPropertyChanged();
+			Validate();
+			OnPropertyChanged(nameof(StatusText));
+		}
+	}
 	public string AssemblyName => Assembly.Name;
 	public string DisplayName => $"{Assembly.Name} — {FileName}";
 	public bool IsDirty => Assembly.IsDirty;
-
-	public bool Saved
-	{
-		get => _saved;
-		set
-		{
-			if (SetProperty(ref _saved, value))
-				OnPropertyChanged(nameof(StatusText));
-		}
-	}
-
+	public string? ValidationError { get => _validationError; private set { if (SetProperty(ref _validationError, value)) OnPropertyChanged(nameof(HasValidationError)); } }
+	public bool HasValidationError => !string.IsNullOrEmpty(_validationError);
 	public string? Error
 	{
 		get => _error;
@@ -45,15 +69,46 @@ public sealed class SaveMultiModuleItemViewModel : ObservableObject
 				OnPropertyChanged(nameof(StatusText));
 		}
 	}
-
-	public string StatusText => Error is not null ? $"Error: {Error}" : Saved ? "Saved" : IsDirty ? "Modified" : "Unchanged";
+	public bool Saved
+	{
+		get => _saved;
+		set
+		{
+			if (SetProperty(ref _saved, value))
+				OnPropertyChanged(nameof(StatusText));
+		}
+	}
+	public string StatusText => HasValidationError ? $"Error: {ValidationError}" : Error is not null ? $"Error: {Error}" : Saved ? "Saved" : IsDirty ? "Modified" : "Unchanged";
 	public override string ToString() => DisplayName;
+
+	public void Validate()
+	{
+		var name = (_fileName ?? string.Empty).Trim();
+		if (name.Length == 0)
+		{
+			ValidationError = "Missing filename";
+			return;
+		}
+		string full;
+		try { full = Path.GetFullPath(name); }
+		catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+		{
+			ValidationError = "Invalid filename";
+			return;
+		}
+		if (Directory.Exists(full))
+		{
+			ValidationError = "Filename points to a directory.";
+			return;
+		}
+		ValidationError = _options.GetValidationError(Assembly.Module);
+	}
 }
 
 /// <summary>
 /// View model for saving multiple dirty loaded assemblies/modules. Each item carries a cloned
-/// <see cref="ModuleSaveOptions"/>; progress, cancellation and a log are exposed. An assembly is
-/// marked saved only after its write succeeds.
+/// <see cref="ModuleSaveOptions"/>; validation and per-item options editing mirror baseline
+/// SaveMultiModuleVM (CanExecuteSaveError / FixErrorsByEditingSettings).
 /// </summary>
 public sealed class SaveMultiModuleViewModel : ObservableObject
 {
@@ -65,6 +120,7 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 	private double _totalProgress;
 	private double _currentFileProgress;
 	private int _errorCount;
+	private bool _isSavedState;
 
 	public SaveMultiModuleViewModel(IEnumerable<LoadedAssembly> assemblies, Func<LoadedAssembly, string, ModuleSaveOptions, Task<bool>>? saveHandler = null)
 	{
@@ -73,6 +129,7 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 		foreach (var assembly in assemblies)
 		{
 			var item = new SaveMultiModuleItemViewModel(assembly);
+			item.PropertyChanged += (_, _) => OnModuleSettingsSaved();
 			Modules.Add(item);
 		}
 	}
@@ -88,9 +145,11 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 		{
 			if (SetProperty(ref _isSaving, value))
 			{
+				OnPropertyChanged(nameof(IsLoaded));
 				OnPropertyChanged(nameof(CanSave));
 				OnPropertyChanged(nameof(CanClose));
 				OnPropertyChanged(nameof(IsSavingOrCanceling));
+				OnModuleSettingsSaved();
 			}
 		}
 	}
@@ -102,28 +161,62 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 		{
 			if (SetProperty(ref _isCanceling, value))
 			{
+				OnPropertyChanged(nameof(IsLoaded));
 				OnPropertyChanged(nameof(CanClose));
 				OnPropertyChanged(nameof(IsSavingOrCanceling));
+				OnModuleSettingsSaved();
 			}
 		}
 	}
 
 	public bool IsSavingOrCanceling => IsSaving || IsCanceling;
-	public bool CanSave => !IsSaving && !IsCanceling && Modules.Count > 0;
+	public bool IsLoaded => !IsSaving && !IsCanceling && !_isSavedState;
+	public bool CanSave => IsLoaded && Modules.Count > 0;
 	public bool CanClose => !IsSaving && !IsCanceling;
 	public bool CanCancelSave => IsSaving;
 	public string CurrentFileName { get => _currentFileName; private set => SetProperty(ref _currentFileName, value ?? ""); }
 	public double TotalProgress { get => _totalProgress; private set => SetProperty(ref _totalProgress, Math.Clamp(value, 0, 100)); }
 	public double CurrentFileProgress { get => _currentFileProgress; private set => SetProperty(ref _currentFileProgress, Math.Clamp(value, 0, 100)); }
 	public string LogText => _log.ToString();
-	public int ErrorCount { get => _errorCount; private set { if (SetProperty(ref _errorCount, value)) OnPropertyChanged(nameof(HasError)); } }
+	public string LogMessage => LogText;
+	public int ErrorCount { get => _errorCount; private set { if (SetProperty(ref _errorCount, value)) { OnPropertyChanged(nameof(HasError)); OnPropertyChanged(nameof(HasNoError)); } } }
 	public bool HasError => _errorCount > 0;
 	public bool HasNoError => !HasError;
+
+	public string? CanExecuteSaveError
+	{
+		get
+		{
+			if (!IsLoaded)
+				return "It's only possible to save when loaded";
+			for (int i = 0; i < Modules.Count; i++)
+			{
+				var module = Modules[i];
+				if (module.HasValidationError)
+					return $"File #{i + 1} ({(string.IsNullOrWhiteSpace(module.FileName) ? "Empty filename" : module.FileName)}) has errors";
+			}
+			return null;
+		}
+	}
+	public bool CanExecuteSave => string.IsNullOrEmpty(CanExecuteSaveError) && Modules.Count > 0;
+	public bool CanShowModuleErrors => IsLoaded && !CanExecuteSave;
+	public string? FixErrorsText => CanShowModuleErrors ? " -- Fix the errors by editing the options." : null;
+
+	public void OnModuleSettingsSaved()
+	{
+		foreach (var module in Modules)
+			module.Validate();
+		OnPropertyChanged(nameof(CanExecuteSaveError));
+		OnPropertyChanged(nameof(CanExecuteSave));
+		OnPropertyChanged(nameof(CanShowModuleErrors));
+		OnPropertyChanged(nameof(FixErrorsText));
+	}
 
 	private void AddLog(string message)
 	{
 		_log.AppendLine(message);
 		OnPropertyChanged(nameof(LogText));
+		OnPropertyChanged(nameof(LogMessage));
 	}
 
 	public void CancelSave()
@@ -137,9 +230,11 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 	/// <summary>Saves all listed modules, marking each saved only after a successful write.</summary>
 	public async Task<bool> SaveAllAsync()
 	{
-		if (!CanSave)
+		OnModuleSettingsSaved();
+		if (!CanExecuteSave)
 			return false;
 		IsSaving = true;
+		_isSavedState = false;
 		IsCanceling = false;
 		ErrorCount = 0;
 		TotalProgress = 0;
@@ -163,7 +258,7 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 					var path = Path.GetFullPath(item.FileName);
 					Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ".");
 					item.Options.FileName = path;
-					item.Options.OriginalFileName = item.Assembly.Path;
+					item.Options.OriginalFileName = item.OriginalFileName;
 					bool ok;
 					if (SaveHandler is not null)
 						ok = await SaveHandler(item.Assembly, path, item.Options);
@@ -207,7 +302,8 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 			if (allOk)
 				AddLog("All files written.");
 			OnPropertyChanged(nameof(HasNoError));
-			Saved?.Invoke(this, EventArgs.Empty);
+			if (allOk)
+				Saved?.Invoke(this, EventArgs.Empty);
 			return allOk;
 		}
 		finally
@@ -215,9 +311,14 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 			IsSaving = false;
 			IsCanceling = false;
 			CurrentFileName = "";
+			_isSavedState = allOk;
+			OnPropertyChanged(nameof(IsLoaded));
+			OnPropertyChanged(nameof(CanSave));
+			OnPropertyChanged(nameof(CanExecuteSave));
+			OnPropertyChanged(nameof(CanShowModuleErrors));
+			OnPropertyChanged(nameof(HasNoError));
 			_cts?.Dispose();
 			_cts = null;
-			OnPropertyChanged(nameof(HasNoError));
 		}
 	}
 }

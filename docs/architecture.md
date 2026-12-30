@@ -62,6 +62,21 @@
 - BAML: `IBamlDecompilerExtension` detects `.baml` / `.g.resources` bundles on dnlib resources and
   converts real BAML records to XAML; `MainWindowViewModel.OpenResourceAsync` opens a XAML document
   when decompilation succeeds and falls back to the raw resource preview with a warning otherwise.
+- Save/close safety: `Services/DocumentSaver` (port of AsmEditor's `DocumentSaver`) asks
+  Save / Don't Save / Cancel for modified documents and assemblies and routes saves through
+  `SaveModuleDialog`, the modal Save Multi-Module dialog (per-item `ModuleSaveOptions` editor and
+  validation), the Save Hex options dialog, or Save Code. Tab/group close, close/remove
+  assembly/netmodule, reload, close all documents/assemblies and window close all go through it;
+  `SaveAllAsync` saves modified documents then routes dirty assemblies through the same options
+  dialogs.
+- Resources: the explorer tree enumerates `.resources` children as `ResourceElementRef` nodes.
+  Saving follows baseline node accessors: selected elements save only their own payload (raw =
+  BinaryWriter-style serialized bytes, deserialized = extracted serialized-image/ImageListStreamer
+  data, BAML -> XAML, or text/primitive bytes), while container deserialized saves enumerate child
+  elements and raw saves the `.resources` bytes. Serialized images (`SerializedImageUtilities`)
+  and ImageListStreamer payloads (`ImageListStreamerCodec`) are created/validated cross-platform;
+  resource previews decode images/ImageList frames and JSON/text/XML into the document viewer with
+  an inline Save button.
 - UI copy describes the app as an independent cross-platform rebuild (Welcome, About dialog,
   Settings > About), not Linux-only or built from scratch. Settings notes and debugger
   memory/disassembly hints describe the ClrMD/Iced fallbacks instead of claiming memory reads are

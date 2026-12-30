@@ -376,12 +376,60 @@ public sealed partial class MainWindowViewModel
         doc ??= ActiveDocument;
         if (doc?.HexDocument is not { } hex)
             return false;
+        string? target = null;
+        if (!string.IsNullOrWhiteSpace(HexSaveOptions.Directory) || !string.IsNullOrWhiteSpace(HexSaveOptions.FileName))
+        {
+            var dir = string.IsNullOrWhiteSpace(HexSaveOptions.Directory)
+                ? (string.IsNullOrEmpty(hex.Path) ? Environment.CurrentDirectory : Path.GetDirectoryName(hex.Path) ?? Environment.CurrentDirectory)
+                : HexSaveOptions.Directory!;
+            var name = string.IsNullOrWhiteSpace(HexSaveOptions.FileName)
+                ? (string.IsNullOrEmpty(hex.Path) ? hex.Title : Path.GetFileName(hex.Path))
+                : HexSaveOptions.FileName!;
+            target = Path.Combine(dir, name);
+        }
+        else if (!string.IsNullOrEmpty(hex.Path))
+        {
+            target = hex.Path;
+        }
+        else
+        {
+            target = await _dialogs.PickSaveFileAsync("Save Hex", hex.Title, ".bin");
+            if (string.IsNullOrWhiteSpace(target))
+                return false;
+        }
+        return await SaveHexDocumentToPathAsync(doc, target);
+    }
+
+    /// <summary>Opens the baseline Save Hex options dialog (set by MainWindow). Used by Save All and close prompts.</summary>
+    public Func<CodeDocumentViewModel, Task<bool>>? SaveHexDialogAsyncHandler { get; set; }
+
+    public async Task<bool> SaveHexDocumentInteractiveAsync(CodeDocumentViewModel? doc)
+    {
+        doc ??= ActiveDocument;
+        if (doc?.HexDocument is null)
+            return false;
+        if (SaveHexDialogAsyncHandler is not null)
+            return await SaveHexDialogAsyncHandler(doc);
+        var suggested = string.IsNullOrEmpty(doc.HexDocument.Path) ? doc.Title : Path.GetFileName(doc.HexDocument.Path);
+        var ext = Path.GetExtension(suggested);
+        var path = await _dialogs.PickSaveFileAsync("Save Hex", suggested, string.IsNullOrEmpty(ext) ? ".bin" : ext);
+        if (string.IsNullOrWhiteSpace(path))
+            return false;
+        return await SaveHexDocumentToPathAsync(doc, path);
+    }
+
+    /// <summary>Writes hex document bytes to a specific path and reloads the owning assembly.</summary>
+    public async Task<bool> SaveHexDocumentToPathAsync(CodeDocumentViewModel? doc, string? targetPath)
+    {
+        if (doc?.HexDocument is not { } hex || string.IsNullOrWhiteSpace(targetPath))
+            return false;
         try
         {
             var bytes = hex.Bytes;
             bool isAssembly = !string.IsNullOrEmpty(hex.Path) &&
                 Path.GetExtension(hex.Path).ToLowerInvariant() is ".dll" or ".exe" or ".netmodule";
-            if (isAssembly && doc.Assembly is not null)
+            bool targetIsAssembly = Path.GetExtension(targetPath).ToLowerInvariant() is ".dll" or ".exe" or ".netmodule";
+            if ((isAssembly || targetIsAssembly) && doc.Assembly is not null)
             {
                 ModuleDefMD? validated = null;
                 try
@@ -399,28 +447,7 @@ public sealed partial class MainWindowViewModel
                     validated?.Dispose();
                 }
             }
-            string? target = null;
-            if (!string.IsNullOrWhiteSpace(HexSaveOptions.Directory) || !string.IsNullOrWhiteSpace(HexSaveOptions.FileName))
-            {
-                var dir = string.IsNullOrWhiteSpace(HexSaveOptions.Directory)
-                    ? (string.IsNullOrEmpty(hex.Path) ? Environment.CurrentDirectory : Path.GetDirectoryName(hex.Path) ?? Environment.CurrentDirectory)
-                    : HexSaveOptions.Directory!;
-                var name = string.IsNullOrWhiteSpace(HexSaveOptions.FileName)
-                    ? (string.IsNullOrEmpty(hex.Path) ? hex.Title : Path.GetFileName(hex.Path))
-                    : HexSaveOptions.FileName!;
-                target = Path.Combine(dir, name);
-            }
-            else if (!string.IsNullOrEmpty(hex.Path))
-            {
-                target = hex.Path;
-            }
-            else
-            {
-                target = await _dialogs.PickSaveFileAsync("Save Hex", hex.Title, ".bin");
-                if (string.IsNullOrWhiteSpace(target))
-                    return false;
-            }
-            var fullTarget = Path.GetFullPath(target);
+            var fullTarget = Path.GetFullPath(targetPath);
             var directory = Path.GetDirectoryName(fullTarget);
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
@@ -433,7 +460,7 @@ public sealed partial class MainWindowViewModel
             hex.Path = fullTarget;
             hex.MarkSaved();
             doc.MarkCodeSaved();
-            if (isAssembly && doc.Assembly is not null)
+            if ((isAssembly || targetIsAssembly) && doc.Assembly is not null)
             {
                 try
                 {

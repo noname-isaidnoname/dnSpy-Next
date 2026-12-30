@@ -1087,3 +1087,19 @@ instead.
   asserting; checking immediately after the terminated wait is a race under loaded CI runners.
   `DapDebuggerParityTests`, `DapDebuggerTests` and `ExtendedDebuggerLiveTests` use
   `WaitUntilAsync`/`WaitForOutputAsync` helpers for this.
+
+### 54. Resource saves are node-scoped, not container-scoped (12/30/2026 02:21 PM)
+* Baseline dnSpy never maps a selected `.resources` element save to its parent resource: element
+  `GetSerializedData`/deserialized data is the element payload (serialized image extracts image
+  bytes, ImageListStreamer extracts wrapper `Data`, BAML decompiles to XAML), sorted through
+  `ResourceOperations`; only raw container saves write the full `.resources` bytes and only
+  deserialized container saves enumerate child elements. Keep that split in both Core and the
+  explorer commands to avoid silently saving the wrong scope.
+* `CodeDocumentViewModel.IsModified` follows `HexDocument.DirtyChanged`; without that hook a hex
+  edit is dirty in `HexDocument` but `SaveAll`/DocumentSaver never see it.
+
+### 55. TearHost synchronous VM setup must pump the dispatcher (12/30/2026 02:21 PM)
+* Calling `MainWindowViewModel.OpenAssemblyAsync(...).GetAwaiter().GetResult()` inside a TearHost
+  request deadlocks because the async continuation posts to the Avalonia dispatcher captured on the
+  host thread. Use a `Wait(Task)` helper that loops `Dispatcher.UIThread.RunJobs()` + short sleep
+  before `GetAwaiter().GetResult()`; direct `Task.Wait`/blocking getters hang the host request.

@@ -118,4 +118,13 @@ public sealed class AvaloniaFileDialogService : IFileDialogService
         dialog.Show();
         return false;
     }
+
+    public async Task<UnsavedChangesAction> AskSaveChangesAsync(string title, string message)
+    {
+        var dialog = new UnsavedChangesDialog(title, message);
+        if (_owner.IsVisible)
+            return await dialog.ShowDialog<UnsavedChangesAction>(_owner);
+        dialog.Show();
+        return UnsavedChangesAction.Cancel;
+    }
 }

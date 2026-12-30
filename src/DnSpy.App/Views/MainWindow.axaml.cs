@@ -81,6 +81,9 @@ public partial class MainWindow : Window
     /// <summary>The most recently opened Save Multi-Module dialog (used by automation and tests).</summary>
     public SaveMultiModuleDialog? ActiveSaveMultiModuleDialog { get; private set; }
 
+    /// <summary>The most recently opened Save Hex Options dialog (used by automation and tests).</summary>
+    public SaveHexOptionsDialog? ActiveSaveHexOptionsDialog { get; private set; }
+
     /// <summary>The most recently opened interactive Debugger window (used by automation and tests).</summary>
     public DebuggerWindow? ActiveDebuggerWindow { get; private set; }
 
@@ -166,9 +169,9 @@ public partial class MainWindow : Window
             _confirmingClose = true;
             try
             {
-                bool close = await _vm.Dialogs.ConfirmAsync(
-                    "Close dnSpy",
-                    "There are unsaved changes. Close anyway?");
+                bool close = await _vm.DocumentSaver.AskUserToSaveIfModifiedAsync(
+                    _vm.AllDocuments.ToList(),
+                    _vm.Workspace.Assemblies.ToList());
                 if (close)
                 {
                     SaveWindowGeometry();
@@ -202,6 +205,11 @@ public partial class MainWindow : Window
             _vm.ExportToProjectDialogRequested -= OnExportToProjectDialogRequested;
             _vm.SaveModuleDialogRequested -= OnSaveModuleDialogRequested;
             _vm.SaveMultiModuleDialogRequested -= OnSaveMultiModuleDialogRequested;
+            _vm.EditResourceElementDialogHandler = null;
+            _vm.CreateImageListResourceDialogHandler = null;
+            _vm.SaveModuleDialogAsyncHandler = null;
+            _vm.SaveMultiModuleDialogAsyncHandler = null;
+            _vm.SaveHexDialogAsyncHandler = null;
             _vm.WindowsDialogRequested -= OnWindowsDialogRequested;
             _vm.AboutDialogRequested -= OnAboutDialogRequested;
             _vm.OpenRuntimeDialogRequested -= OnOpenRuntimeDialogRequested;
@@ -237,6 +245,11 @@ public partial class MainWindow : Window
             _vm.ExportToProjectDialogRequested += OnExportToProjectDialogRequested;
             _vm.SaveModuleDialogRequested += OnSaveModuleDialogRequested;
             _vm.SaveMultiModuleDialogRequested += OnSaveMultiModuleDialogRequested;
+            _vm.EditResourceElementDialogHandler = OnEditResourceElementRequestedAsync;
+            _vm.CreateImageListResourceDialogHandler = OnCreateImageListResourceRequestedAsync;
+            _vm.SaveModuleDialogAsyncHandler = ShowSaveModuleDialogAsync;
+            _vm.SaveMultiModuleDialogAsyncHandler = ShowSaveMultiModuleDialogAsync;
+            _vm.SaveHexDialogAsyncHandler = ShowSaveHexOptionsDialogAsync;
             _vm.WindowsDialogRequested += OnWindowsDialogRequested;
             _vm.AboutDialogRequested += OnAboutDialogRequested;
             _vm.OpenRuntimeDialogRequested += OnOpenRuntimeDialogRequested;
@@ -474,6 +487,126 @@ public partial class MainWindow : Window
         dialog.Show(this);
     }
 
+    private async Task<bool> OnEditResourceElementRequestedAsync(AssemblyTreeNode node)
+    {
+        if (_vm is null || node.MetadataObject is not ResourceElementRef element)
+            return false;
+        var options = element.Options;
+        if (ResourceOperations.IsImageListStreamerElement(options))
+        {
+            var vm = new ImageListSettingsViewModel(options.Name, options);
+            var dialog = new ImageListDialog(vm, v => v.BuildOptions(out _), "Edit Resource");
+            if (!await dialog.ShowDialog<bool>(this))
+                return false;
+            return _vm.ApplyImageListResourceEdit(node, vm);
+        }
+        if (ResourceOperations.IsSerializedImageElement(options) || ResourceOperations.IsRawImageElement(options))
+        {
+            var vm = new ImageResourceElementSettingsViewModel(options);
+            var dialog = new ImageResourceElementSettingsDialog(vm, v => v.BuildOptions(out _));
+            if (!await dialog.ShowDialog<bool>(this))
+                return false;
+            var updated = vm.BuildOptions(out var error);
+            if (updated is not null)
+                return _vm.ApplyResourceElementSettings(node, updated);
+            if (error is not null)
+                _vm.StatusMessage = error;
+            return false;
+        }
+        {
+            var vm = new ResourceElementSettingsViewModel(options);
+            var dialog = new ResourceElementSettingsDialog(vm, v => v.BuildOptions(out _));
+            if (!await dialog.ShowDialog<bool>(this))
+                return false;
+            var updated = vm.BuildOptions(out var error);
+            if (updated is not null)
+                return _vm.ApplyResourceElementSettings(node, updated);
+            if (error is not null)
+                _vm.StatusMessage = error;
+            return false;
+        }
+    }
+
+    private async Task<bool> OnCreateImageListResourceRequestedAsync(AssemblyTreeNode? node)
+    {
+        if (_vm is null)
+            return false;
+        var target = node ?? _vm.Explorer.SelectedNode?.Node ?? _vm.CurrentAssembly?.Tree;
+        if (target is null)
+            return false;
+        var vm = new ImageListSettingsViewModel("my.ImageStream");
+        var dialog = new ImageListDialog(vm, v => v.BuildOptions(out _), "Create System.Windows.Forms.ImageListStreamer Resource");
+        if (!await dialog.ShowDialog<bool>(this))
+            return false;
+        var options = vm.BuildOptions(out var error);
+        if (options is not null)
+            return _vm.ApplyImageListResource(vm, target);
+        if (error is not null)
+        {
+            _vm.StatusMessage = error;
+            await _vm.Dialogs.ShowMessageAsync("Create ImageListStreamer Resource", error, isError: true);
+        }
+        return false;
+    }
+
+    private async Task<bool> ShowSaveModuleDialogAsync(LoadedAssembly assembly)
+    {
+        if (_vm is null)
+            return false;
+        var dialog = new SaveModuleDialog(assembly, _vm.Dialogs,
+            saveAsync: (asm, path, options) => _vm.SaveAssemblyWithOptionsAsync(asm, path, options));
+        ActiveSaveModuleDialog = dialog;
+        try
+        {
+            return await dialog.ShowDialog<bool>(this);
+        }
+        finally
+        {
+            if (ReferenceEquals(ActiveSaveModuleDialog, dialog))
+                ActiveSaveModuleDialog = null;
+        }
+    }
+
+    private async Task<bool> ShowSaveMultiModuleDialogAsync(IReadOnlyList<LoadedAssembly> assemblies)
+    {
+        if (_vm is null || assemblies.Count == 0)
+            return false;
+        var dialog = new SaveMultiModuleDialog(assemblies,
+            saveAsync: (asm, path, options) => _vm.SaveAssemblyWithOptionsAsync(asm, path, options),
+            dialogs: _vm.Dialogs);
+        ActiveSaveMultiModuleDialog = dialog;
+        try
+        {
+            return await dialog.ShowDialog<bool>(this);
+        }
+        finally
+        {
+            if (ReferenceEquals(ActiveSaveMultiModuleDialog, dialog))
+                ActiveSaveMultiModuleDialog = null;
+        }
+    }
+
+    private async Task<bool> ShowSaveHexOptionsDialogAsync(CodeDocumentViewModel doc)
+    {
+        if (_vm is null)
+            return false;
+        var model = new SaveHexOptionsViewModel(doc, _vm.Dialogs);
+        var dialog = new SaveHexOptionsDialog(model);
+        ActiveSaveHexOptionsDialog = dialog;
+        try
+        {
+            var ok = await dialog.ShowDialog<bool>(this);
+            if (!ok)
+                return false;
+            return await _vm.SaveHexDocumentToPathAsync(doc, model.FileName);
+        }
+        finally
+        {
+            if (ReferenceEquals(ActiveSaveHexOptionsDialog, dialog))
+                ActiveSaveHexOptionsDialog = null;
+        }
+    }
+
     private void OnSaveMultiModuleDialogRequested(object? sender, MainWindowViewModel.SaveMultiModuleRequest request)
     {
         if (_vm is null || request.Assemblies.Count == 0)
@@ -484,7 +617,8 @@ public partial class MainWindow : Window
             return;
         }
         var dialog = new SaveMultiModuleDialog(request.Assemblies,
-            saveAsync: (asm, path, options) => _vm.SaveAssemblyWithOptionsAsync(asm, path, options));
+            saveAsync: (asm, path, options) => _vm.SaveAssemblyWithOptionsAsync(asm, path, options),
+            dialogs: _vm.Dialogs);
         ActiveSaveMultiModuleDialog = dialog;
         dialog.Closed += (_, _) =>
         {
@@ -2758,12 +2892,8 @@ public partial class MainWindow : Window
     {
         if (_vm is null || doc is null)
             return false;
-        if (doc.IsModified)
-        {
-            bool close = await _vm.Dialogs.ConfirmAsync("Close document", $"'{doc.Title}' has unsaved changes. Close anyway?");
-            if (!close)
-                return false;
-        }
+        if (!await _vm.DocumentSaver.AskUserToSaveIfModifiedAsync(new[] { doc }, Array.Empty<LoadedAssembly>()))
+            return false;
         _vm.CloseDocument(doc);
         return true;
     }
@@ -2772,16 +2902,10 @@ public partial class MainWindow : Window
     {
         if (_vm is null)
             return false;
-        var modified = documents.Where(d => d.IsModified).ToList();
-        if (modified.Count > 0)
-        {
-            string message = modified.Count == 1
-                ? $"'{modified[0].Title}' has unsaved changes. Close anyway?"
-                : $"{modified.Count} documents have unsaved changes. Close anyway?";
-            if (!await _vm.Dialogs.ConfirmAsync("Close documents", message))
-                return false;
-        }
-        foreach (var doc in documents.ToList())
+        var list = documents.ToList();
+        if (!await _vm.DocumentSaver.AskUserToSaveIfModifiedAsync(list, Array.Empty<LoadedAssembly>()))
+            return false;
+        foreach (var doc in list)
             _vm.CloseDocument(doc);
         return true;
     }
@@ -2962,6 +3086,7 @@ public partial class MainWindow : Window
         {
             AddMenuItem(parent, "Create Bitmap Resource…", () => _ = vm.CreateBitmapResourceAsync(target));
             AddMenuItem(parent, "Create Icon Resource…", () => _ = vm.CreateIconResourceAsync(target));
+            AddMenuItem(parent, "Create System.Windows.Forms.ImageListStreamer Resource…", () => _ = vm.CreateImageListStreamerResourceAsync(target));
             AddMenuItem(parent, "Create ByteArray Element…", () => _ = vm.CreateByteArrayResourceElementAsync(target));
             AddMenuItem(parent, "Create Stream Element…", () => _ = vm.CreateStreamResourceElementAsync(target));
             AddMenuItem(parent, "Create Multi-File Resource…", () => _ = vm.CreateMultiFileResourceAsync(target));
@@ -2987,7 +3112,7 @@ public partial class MainWindow : Window
             if (selectedNodes.Any(n => n.Kind is AssemblyNodeKind.Type or AssemblyNodeKind.Method or AssemblyNodeKind.Field or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Resource))
                 Add($"Delete Selected ({selectedNodes.Count})", () => _ = vm.DeleteSelectedNodesAsync());
             if (selectedNodes.Any(n => n.Kind == AssemblyNodeKind.Assembly))
-                Add("Close Selected Assemblies", () => vm.CloseSelectedAssemblies());
+                Add("Close Selected Assemblies", () => _ = vm.CloseSelectedAssembliesAsync());
             Sep();
         }
 
@@ -3150,7 +3275,7 @@ public partial class MainWindow : Window
             AddCommand("Load Dependencies", vm.LoadDependenciesCommand);
             AddCommand("Load Dependencies Recursively", vm.LoadDependenciesRecursiveCommand);
             if (node.Kind == AssemblyNodeKind.Assembly)
-                Add("Remove Assembly", () => vm.CloseAssembly(assembly), true);
+                Add("Remove Assembly", () => _ = vm.CloseAssemblyAsync(assembly), true);
             Add("Reload Assembly", () => _ = vm.ReloadAssemblyAsync(assembly), File.Exists(assembly.Path));
             Add("Reload All Method Bodies", () => vm.StatusMessage = "Reload All Method Bodies requires a running debugger session and is not supported by the netcoredbg DAP adapter.", DebugIntegration is not null);
             Sep();
@@ -3169,13 +3294,23 @@ public partial class MainWindow : Window
             if (node.MetadataObject is ResourceElementRef)
                 Add("Delete Resource Element", () => _ = vm.DeleteResourceElementAsync(node));
             Add("Edit Resource Elements…", () => OpenResourceElementEditor(node));
+            if (node.MetadataObject is ResourceElementRef or Resource)
+            {
+                var elementMenu = new MenuItem { Header = "Create Resource Element" };
+                AddMenuItem(elementMenu, "Create Bitmap Resource…", () => _ = vm.CreateBitmapResourceAsync(node));
+                AddMenuItem(elementMenu, "Create Icon Resource…", () => _ = vm.CreateIconResourceAsync(node));
+                AddMenuItem(elementMenu, "Create System.Windows.Forms.ImageListStreamer Resource…", () => _ = vm.CreateImageListStreamerResourceAsync(node));
+                AddMenuItem(elementMenu, "Create ByteArray Element…", () => _ = vm.CreateByteArrayResourceElementAsync(node));
+                AddMenuItem(elementMenu, "Create Stream Element…", () => _ = vm.CreateStreamResourceElementAsync(node));
+                menu.Items.Add(elementMenu);
+            }
             var saveMenu = new MenuItem { Header = "Save" };
             AddMenuItem(saveMenu, "Save Resource…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: false));
             AddMenuItem(saveMenu, "Save Resources (subdirectories)…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: true));
             AddMenuItem(saveMenu, "Save Raw…", () => _ = vm.SaveResourcesAsync(node, raw: true, useSubDirectories: false));
             AddMenuItem(saveMenu, "Save Raw (subdirectories)…", () => _ = vm.SaveResourcesAsync(node, raw: true, useSubDirectories: true));
             menu.Items.Add(saveMenu);
-            Add("Save All Resources in Module to Folder…", () => _ = vm.SaveResourcesAsync(assembly.EnumerateAllNodes().Where(n => n.Kind == AssemblyNodeKind.Resource)));
+            Add("Save All Resources in Module to Folder…", () => _ = vm.SaveResourcesAsync(assembly.EnumerateAllNodes().Where(n => n.Kind == AssemblyNodeKind.Resource && n.MetadataObject is Resource)));
             if (node.Parent is { Kind: AssemblyNodeKind.Folder } || node.Kind == AssemblyNodeKind.Folder)
             {
                 Add("Create Resource Elements…", () => OpenNewResourceElementEditor(node));
@@ -3887,16 +4022,7 @@ public partial class MainWindow : Window
         if (_vm is null)
             return;
         var group = ActivateGroupForMenuDocument(sender) ?? _vm.ActiveTabGroup;
-        var modified = group.Documents.Where(d => d.IsModified).ToList();
-        if (modified.Count > 0)
-        {
-            string message = modified.Count == 1
-                ? $"'{modified[0].Title}' has unsaved changes. Close anyway?"
-                : $"{modified.Count} documents have unsaved changes. Close anyway?";
-            if (!await _vm.Dialogs.ConfirmAsync("Close tab group", message))
-                return;
-        }
-        _vm.CloseTabGroup(group);
+        await _vm.CloseTabGroupAsync(group);
     }
 
     private void TabContextMergeAllGroups_Click(object? sender, RoutedEventArgs e)

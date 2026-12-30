@@ -454,8 +454,8 @@ public partial class OpenListDialog : Window
 		_syncOnClose = false;
 		try
 		{
-			_vm.CloseAllDocuments();
-			_vm.CloseAllAssembliesCommand.Execute(null);
+			if (!await _vm.CloseAllAssembliesAsync())
+				return 0;
 			var opened = await _vm.OpenAssemblyPathsAsync(paths);
 			if (opened > 0)
 			{

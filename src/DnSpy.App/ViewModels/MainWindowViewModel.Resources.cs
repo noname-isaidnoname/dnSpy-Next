@@ -1,10 +1,17 @@
+using System.Text;
 using dnlib.DotNet;
 using DnSpy.Core;
+using DnSpy.Extensions;
 
 namespace DnSpy.App.ViewModels;
 
 public sealed partial class MainWindowViewModel
 {
+    /// <summary>Opens the specialized edit dialog for a resource element node (set by MainWindow).</summary>
+    public Func<AssemblyTreeNode, Task<bool>>? EditResourceElementDialogHandler { get; set; }
+    /// <summary>Opens the Create ImageListStreamer dialog for a target node (set by MainWindow).</summary>
+    public Func<AssemblyTreeNode?, Task<bool>>? CreateImageListResourceDialogHandler { get; set; }
+
     private AssemblyTreeNode? ResolveResourceTargetNode(AssemblyTreeNode? node = null)
     {
         node ??= Explorer.SelectedNode?.Node;
@@ -42,8 +49,6 @@ public sealed partial class MainWindowViewModel
             return;
         }
         var beforeBytes = MetadataEditor.CaptureSnapshot(assembly);
-        // CompleteMetadataEdit expects the pre-edit snapshot; capture before mutations in callers
-        // would be ideal, but history still records the new state and clears stale docs/tree.
         CompleteMetadataEdit(assembly, result, new MetadataBeforeState(beforeBytes, assembly.HasInMemoryEdits, assembly.IsDirty, MetadataEditor.CaptureAssemblySnapshot(assembly)), description, DescribeNode(selectionNode));
     }
 
@@ -128,6 +133,7 @@ public sealed partial class MainWindowViewModel
         return Task.FromResult(true);
     }
 
+    /// <summary>Ports baseline SerializedImageUtilities.CreateSerializedImage creation for bitmap/icon elements.</summary>
     public async Task<bool> CreateImageResourceVariantAsync(bool icon, bool stream, AssemblyTreeNode? node = null)
     {
         node ??= Explorer.SelectedNode?.Node ?? CurrentAssembly?.Tree;
@@ -136,57 +142,210 @@ public sealed partial class MainWindowViewModel
         var files = await _dialogs.PickFilesAsync(icon ? "Create Icon Resource" : "Create Bitmap Resource");
         if (files is null || files.Length == 0)
             return false;
+        var options = new List<ResourceElementOptions>();
+        string? error = null;
+        foreach (var file in files)
+        {
+            if (!File.Exists(file))
+                continue;
+            try
+            {
+                var element = SerializedImageUtilities.CreateSerializedImage(file);
+                options.Add(element);
+            }
+            catch (Exception ex)
+            {
+                error ??= $"Error reading files: {ex.Message}";
+            }
+        }
+        if (error is not null)
+            await _dialogs.ShowMessageAsync(icon ? "Create Icon Resource" : "Create Bitmap Resource", error, isError: true);
+        if (options.Count == 0)
+            return false;
+        return CreateResourceElementsFromOptions(node, options, icon ? "Created icon resource element(s)" : "Created bitmap resource element(s)");
+    }
+
+    public Task<bool> CreateBitmapResourceAsync(AssemblyTreeNode? node = null) => CreateImageResourceVariantAsync(icon: false, stream: false, node);
+    public Task<bool> CreateIconResourceAsync(AssemblyTreeNode? node = null) => CreateImageResourceVariantAsync(icon: true, stream: false, node);
+
+    /// <summary>Opens the Create ImageListStreamer dialog for the target node.</summary>
+    public async Task<bool> CreateImageListStreamerResourceAsync(AssemblyTreeNode? node = null)
+    {
+        node ??= Explorer.SelectedNode?.Node ?? CurrentAssembly?.Tree;
+        if (node is null)
+            return false;
+        if (CreateImageListResourceDialogHandler is null)
+        {
+            StatusMessage = "ImageListStreamer creation requires the UI dialog host.";
+            return false;
+        }
+        return await CreateImageListResourceDialogHandler(node);
+    }
+
+    /// <summary>Creates an ImageListStreamer element from dialog/VM options.</summary>
+    public bool ApplyImageListResource(ImageListSettingsViewModel settings, AssemblyTreeNode? node = null, string? description = null)
+    {
+        node ??= Explorer.SelectedNode?.Node ?? CurrentAssembly?.Tree;
+        if (node is null)
+            return false;
+        var options = settings.BuildOptions(out var error);
+        if (options is null)
+        {
+            var message = error ?? "Invalid image list.";
+            Output.Add(message, OutputLevel.Error);
+            StatusMessage = message;
+            return false;
+        }
+        return CreateResourceElementsFromOptions(node, new[] { options }, description ?? "Created ImageListStreamer resource element");
+    }
+
+    /// <summary>Applies specialized element settings (with baseline CheckCanUpdateData validation).</summary>
+    public bool ApplyResourceElementSettings(AssemblyTreeNode node, ResourceElementOptions updated, string? description = null)
+    {
+        if (node.MetadataObject is not ResourceElementRef element)
+        {
+            StatusMessage = "Select a resource element first.";
+            return false;
+        }
+        var validation = ResourceOperations.ValidateElementUpdate(element.Options, updated);
+        if (!string.IsNullOrEmpty(validation))
+        {
+            Output.Add(validation, OutputLevel.Error);
+            StatusMessage = validation;
+            return false;
+        }
+        var assembly = node.Assembly;
+        var before = CaptureMetadataBefore(assembly);
+        var result = _metadataEditor.EditResourceElement(assembly, element.ResourceName, element.ElementName, updated);
+        if (!result.Success)
+        {
+            var error = result.Error ?? "Resource element edit failed.";
+            Output.Add(error, OutputLevel.Error);
+            StatusMessage = error;
+            return false;
+        }
+        CompleteMetadataEdit(assembly, result, before, description ?? $"Edited resource element '{element.ElementName}'", DescribeNode(node));
+        return true;
+    }
+
+    /// <summary>Edits an ImageListStreamer element using dialog/VM options.</summary>
+    public bool ApplyImageListResourceEdit(AssemblyTreeNode node, ImageListSettingsViewModel settings, string? description = null)
+    {
+        if (node.MetadataObject is not ResourceElementRef element)
+        {
+            StatusMessage = "Select a resource element first.";
+            return false;
+        }
+        var options = settings.BuildOptions(out var error);
+        if (options is null)
+        {
+            var message = error ?? "Invalid image list.";
+            Output.Add(message, OutputLevel.Error);
+            StatusMessage = message;
+            return false;
+        }
+        options.Name = element.ElementName;
+        return ApplyResourceElementSettings(node, options, description ?? $"Edited ImageListStreamer element '{element.ElementName}'");
+    }
+
+    private bool CreateResourceElementsFromOptions(AssemblyTreeNode node, IReadOnlyList<ResourceElementOptions> elements, string description)
+    {
+        if (elements.Count == 0)
+            return false;
         var assembly = node.Assembly;
         var before = CaptureMetadataBefore(assembly);
         var (_, existingResourceName) = ResolveResourceInfo(node);
         bool addToExisting = existingResourceName is not null &&
             MetadataEditor.ReadResourceElements(assembly, existingResourceName).Success;
-        string? lastError = null;
-        int created = 0;
-        foreach (var file in files)
+        MetadataEditResult result;
+        string? targetFullName = existingResourceName;
+        if (addToExisting)
         {
-            if (!File.Exists(file))
-                continue;
-            var data = await File.ReadAllBytesAsync(file);
-            MetadataEditResult result;
-            if (addToExisting)
+            var read = MetadataEditor.ReadResourceElements(assembly, existingResourceName!);
+            var names = new HashSet<string>(read.Elements.Select(e => e.Name), StringComparer.Ordinal);
+            MetadataEditResult? last = null;
+            foreach (var rawElement in elements)
             {
-                var elementName = Path.GetFileName(file);
-                var read = MetadataEditor.ReadResourceElements(assembly, existingResourceName!);
-                if (read.Success && read.Elements.Any(e => string.Equals(e.Name, elementName, StringComparison.Ordinal)))
-                    elementName = Path.GetFileNameWithoutExtension(file) + "_" + Guid.NewGuid().ToString("N")[..4] + Path.GetExtension(file);
-                result = await Task.Run(() => _metadataEditor.CreateResourceElement(assembly, existingResourceName!, new ResourceElementOptions
+                var element = rawElement.Clone();
+                if (string.IsNullOrWhiteSpace(element.Name))
+                    element.Name = "element";
+                if (!names.Add(element.Name))
                 {
-                    Name = elementName,
-                    Type = stream ? ResourceElementType.Stream : ResourceElementType.ByteArray,
-                    Data = data,
-                }));
+                    var stem = Path.GetFileNameWithoutExtension(element.Name);
+                    var ext = Path.GetExtension(element.Name);
+                    string candidate;
+                    int n = 1;
+                    do
+                    {
+                        candidate = stem + "_" + n.ToString(System.Globalization.CultureInfo.InvariantCulture) + ext;
+                        n++;
+                    } while (!names.Add(candidate));
+                    element.Name = candidate;
+                }
+                last = _metadataEditor.CreateResourceElement(assembly, existingResourceName!, element);
+                if (!last.Success)
+                {
+                    var error = last.Error ?? "Resource element creation failed.";
+                    Output.Add(error, OutputLevel.Error);
+                    StatusMessage = error;
+                    return false;
+                }
             }
-            else
-            {
-                var baseName = Path.GetFileNameWithoutExtension(file);
-                var resourceName = baseName + ".resources";
-                var existingNames = assembly.Module.Resources.Select(r => r.Name?.String ?? "").ToHashSet(StringComparer.Ordinal);
-                if (existingNames.Contains(resourceName))
-                    resourceName = baseName + "." + Guid.NewGuid().ToString("N")[..6] + ".resources";
-                result = await Task.Run(() => ResourceOperations.CreateImageResource(assembly, resourceName, Path.GetFileName(file), data, stream));
-            }
-            if (!result.Success)
-            {
-                lastError = result.Error;
-                break;
-            }
-            created++;
+            result = last ?? MetadataEditResult.Ok(fullName: existingResourceName);
         }
-        if (created == 0)
+        else
         {
-            StatusMessage = lastError ?? "No image resources were created.";
+            var baseName = elements[0].Name ?? "my.resources";
+            if (node.MetadataObject is Resource r)
+                baseName = r.Name?.String ?? baseName;
+            var resourceName = Path.GetFileNameWithoutExtension(baseName);
+            if (string.IsNullOrWhiteSpace(resourceName))
+                resourceName = "my";
+            var candidate = resourceName + ".resources";
+            var existingNames = assembly.Module.Resources.Select(r => r.Name?.String ?? "").ToHashSet(StringComparer.Ordinal);
+            if (existingNames.Contains(candidate))
+            {
+                int n = 1;
+                string stem = resourceName;
+                do { candidate = stem + "." + n.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".resources"; n++; }
+                while (existingNames.Contains(candidate));
+            }
+            var request = MetadataEditor.ReadResourceElements(assembly, candidate);
+            result = _metadataEditor.CreateResource(assembly, new ResourceOptions
+            {
+                Kind = MetadataResourceKind.Embedded,
+                Name = candidate,
+                Attributes = ManifestResourceAttributes.Public,
+                Elements = elements.Select(e => e.Clone()).ToList(),
+            });
+            targetFullName = candidate;
+        }
+        if (!result.Success)
+        {
+            var error = result.Error ?? "Resource creation failed.";
+            Output.Add(error, OutputLevel.Error);
+            StatusMessage = error;
             return false;
         }
-        var beforeFinal = new MetadataBeforeState(before.Bytes, before.HadInMemoryEdits, before.WasDirty, before.Snapshot);
-        var afterResult = MetadataEditResult.Ok(fullName: addToExisting ? existingResourceName : assembly.Module.Resources.LastOrDefault()?.Name?.String);
-        CompleteMetadataEdit(assembly, afterResult, beforeFinal, $"Created {created} {(icon ? "icon" : "bitmap")} resource element(s)", DescribeNode(node));
+        CompleteMetadataEdit(assembly, result, before, description, DescribeNode(node));
+        var message = $"{description} in {assembly.Name}. Save the assembly to persist the change.";
+        Output.Add(message, OutputLevel.Success);
+        StatusMessage = message;
         return true;
+    }
+
+    /// <summary>Opens the edit-resource-element dialog for a node.</summary>
+    public async Task<bool> RequestEditResourceElementAsync(AssemblyTreeNode? node = null)
+    {
+        node ??= Explorer.SelectedNode?.Node;
+        if (node?.MetadataObject is not ResourceElementRef)
+            return false;
+        if (EditResourceElementDialogHandler is null)
+        {
+            StatusMessage = "Resource element editing requires the UI dialog host.";
+            return false;
+        }
+        return await EditResourceElementDialogHandler(node);
     }
 
     public async Task<bool> CreateByteArrayOrStreamElementAsync(bool stream, AssemblyTreeNode? node = null)
@@ -197,77 +356,29 @@ public sealed partial class MainWindowViewModel
         var files = await _dialogs.PickFilesAsync(stream ? "Create Stream Resource Element" : "Create ByteArray Resource Element");
         if (files is null || files.Length == 0)
             return false;
-        var (assembly, resourceName) = ResolveResourceInfo(node);
-        var before = CaptureMetadataBefore(assembly);
-        if (string.IsNullOrEmpty(resourceName))
-        {
-            var name = await _dialogs.PromptAsync("Create Resource", "Resource name:", "my.resources", "my.resources");
-            resourceName = string.IsNullOrWhiteSpace(name) ? "my.resources" : name!.Trim();
-            if (!resourceName.EndsWith(".resources", StringComparison.OrdinalIgnoreCase))
-                resourceName += ".resources";
-            var elements = new List<ResourceElementOptions>();
-            foreach (var file in files)
-            {
-                if (!File.Exists(file))
-                    continue;
-                elements.Add(new ResourceElementOptions
-                {
-                    Name = Path.GetFileName(file),
-                    Type = stream ? ResourceElementType.Stream : ResourceElementType.ByteArray,
-                    Data = await File.ReadAllBytesAsync(file),
-                });
-            }
-            var create = _metadataEditor.CreateResource(assembly, new ResourceOptions
-            {
-                Kind = MetadataResourceKind.Embedded,
-                Name = resourceName,
-                Attributes = ManifestResourceAttributes.Public,
-                Elements = elements,
-            });
-            if (!create.Success)
-            {
-                StatusMessage = $"Create resource failed: {create.Error}";
-                return false;
-            }
-            CompleteMetadataEdit(assembly, create, before, $"Created resource '{resourceName}'", DescribeNode(node));
-            return true;
-        }
-        MetadataEditResult? last = null;
+        var options = new List<ResourceElementOptions>();
         foreach (var file in files)
         {
             if (!File.Exists(file))
                 continue;
-            var data = await File.ReadAllBytesAsync(file);
-            var elementName = Path.GetFileName(file);
-            var read = MetadataEditor.ReadResourceElements(assembly, resourceName);
-            if (read.Success && read.Elements.Any(e => string.Equals(e.Name, elementName, StringComparison.Ordinal)))
-                elementName = Path.GetFileNameWithoutExtension(file) + "_" + Guid.NewGuid().ToString("N")[..4] + Path.GetExtension(file);
-            last = _metadataEditor.CreateResourceElement(assembly, resourceName, new ResourceElementOptions
+            options.Add(new ResourceElementOptions
             {
-                Name = elementName,
+                Name = Path.GetFileName(file),
                 Type = stream ? ResourceElementType.Stream : ResourceElementType.ByteArray,
-                Data = data,
+                Data = await File.ReadAllBytesAsync(file),
             });
-            if (!last.Success)
-                break;
         }
-        if (last is null || !last.Success)
-        {
-            StatusMessage = $"Create resource element failed: {last?.Error ?? "no files"}";
+        if (options.Count == 0)
             return false;
-        }
-        CompleteMetadataEdit(assembly, last, before, $"Added element(s) to resource '{resourceName}'", DescribeNode(node));
-        return true;
+        return CreateResourceElementsFromOptions(node, options, stream ? "Created stream resource element(s)" : "Created ByteArray resource element(s)");
     }
 
-    public Task<bool> CreateBitmapResourceAsync(AssemblyTreeNode? node = null) => CreateImageResourceVariantAsync(icon: false, stream: false, node);
-    public Task<bool> CreateIconResourceAsync(AssemblyTreeNode? node = null) => CreateImageResourceVariantAsync(icon: true, stream: false, node);
     public Task<bool> CreateByteArrayResourceElementAsync(AssemblyTreeNode? node = null) => CreateByteArrayOrStreamElementAsync(stream: false, node);
     public Task<bool> CreateStreamResourceElementAsync(AssemblyTreeNode? node = null) => CreateByteArrayOrStreamElementAsync(stream: true, node);
 
     public async Task<bool> CreateMultiFileResourceAsync(AssemblyTreeNode? node = null)
     {
-        node ??= Explorer.SelectedNode?.Node ?? CurrentAssembly?.Tree;
+        node ??= Explorer.SelectedNode?.Node;
         if (node is null)
             return false;
         var files = await _dialogs.PickFilesAsync("Create Multi-File Resource");
@@ -275,7 +386,7 @@ public sealed partial class MainWindowViewModel
             return false;
         var name = await _dialogs.PromptAsync("Create Multi-File Resource", "Resource name:", "my.resources", "my.resources");
         if (string.IsNullOrWhiteSpace(name))
-            return false;
+            name = "my.resources";
         name = name!.Trim();
         if (!name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase))
             name += ".resources";
@@ -292,41 +403,124 @@ public sealed partial class MainWindowViewModel
         return true;
     }
 
-    public async Task<int> SaveResourcesAsync(AssemblyTreeNode? node = null, bool raw = false, bool useSubDirectories = false)
+    private ResourceBamlDecompiler BamlSaveDecompiler => TryDecompileBamlForSave;
+
+    private bool TryDecompileBamlForSave(LoadedAssembly assembly, string resourceName, string elementName, byte[] bamlBytes, out string? xaml, out string? outputName)
     {
-        node ??= Explorer.SelectedNode?.Node;
-        if (node is null)
-            return 0;
-        var assembly = node.Assembly;
-        var names = new List<string>();
-        switch (node.MetadataObject)
+        xaml = null;
+        outputName = null;
+        var ext = _extensionHost.Get<IBamlDecompilerExtension>();
+        if (ext is null)
+            return false;
+        ApplyBamlExtensionOptions(_settingsService.Current);
+        try
         {
-            case ResourceElementRef element:
-                names.Add(element.ResourceName);
-                break;
-            case Resource resource:
-                if (resource.Name?.String is { } n)
-                    names.Add(n);
-                break;
-            default:
-                if (node.Kind == AssemblyNodeKind.Resource && !string.IsNullOrEmpty(node.Name))
-                    names.Add(node.Name);
-                else if (node.FullName == "Resources" || node.Kind == AssemblyNodeKind.Assembly || node.Kind == AssemblyNodeKind.Folder)
-                    names.AddRange(assembly.Module.Resources.Select(r => r.Name?.String ?? "").Where(n => n.Length > 0));
-                break;
+            var result = ext.DecompileBytes(bamlBytes, assembly);
+            if (!result.Success || string.IsNullOrWhiteSpace(result.Xaml))
+                return false;
+            xaml = result.Xaml;
+            outputName = ConvertBamlSaveName(elementName, _settingsService.Current.BamlDisassembleBaml);
+            return true;
         }
-        names = names.Distinct(StringComparer.Ordinal).ToList();
-        if (names.Count == 0)
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static string ConvertBamlSaveName(string elementName, bool disassemble)
+    {
+        var name = string.IsNullOrEmpty(elementName) ? "resource.baml" : elementName;
+        string otherExt = disassemble ? ".xaml" : ".baml";
+        string targetExt = disassemble ? ".baml" : ".xaml";
+        if (name.EndsWith(otherExt, StringComparison.OrdinalIgnoreCase))
+            return name[..^otherExt.Length] + targetExt;
+        if (name.EndsWith(targetExt, StringComparison.OrdinalIgnoreCase))
+            return name;
+        return name + targetExt;
+    }
+
+    private IReadOnlyList<ResourceSaveData> CollectResourceSaveData(AssemblyTreeNode node, bool raw)
+    {
+        var assembly = node.Assembly;
+        var data = new List<ResourceSaveData>();
+        if (node.MetadataObject is ResourceElementRef element)
+        {
+            var saved = ResourceOperations.GetElementSaveData(assembly, element.ResourceName, element.Options, raw, BamlSaveDecompiler);
+            data.Add(new ResourceSaveData(saved.OutputName, saved.Data));
+            return data;
+        }
+        if (node.MetadataObject is Resource resource)
+        {
+            if (resource.Name?.String is { } name)
+                data.AddRange(ResourceOperations.GetResourceSaveData(assembly, name, raw, BamlSaveDecompiler));
+            return data;
+        }
+        if (node.FullName == "Resources" || node.Kind is AssemblyNodeKind.Assembly or AssemblyNodeKind.Folder)
+        {
+            foreach (var r in assembly.Module.Resources)
+            {
+                if (r.Name?.String is { } name)
+                    data.AddRange(ResourceOperations.GetResourceSaveData(assembly, name, raw, BamlSaveDecompiler));
+            }
+        }
+        return data;
+    }
+
+    private IReadOnlyList<ResourceSaveData> CollectResourceSaveData(IEnumerable<AssemblyTreeNode> nodes, bool raw)
+    {
+        var data = new List<ResourceSaveData>();
+        foreach (var node in nodes.Distinct())
+        {
+            if (node.Kind == AssemblyNodeKind.Resource || node.FullName == "Resources" || node.Kind == AssemblyNodeKind.Assembly)
+                data.AddRange(CollectResourceSaveData(node, raw));
+        }
+        return data;
+    }
+
+    private async Task<int> SaveResourceDataInteractiveAsync(IReadOnlyList<ResourceSaveData> data, bool raw, bool useSubDirectories, string? nodeName)
+    {
+        if (data.Count == 0)
         {
             StatusMessage = "No resources to save.";
             return 0;
+        }
+        if (data.Count == 1)
+        {
+            var item = data[0];
+            var suggested = ResourceOperations.GetSuggestedFileName(item.Name);
+            if (string.IsNullOrWhiteSpace(suggested))
+                suggested = "resource.bin";
+            var ext = Path.GetExtension(suggested);
+            if (string.IsNullOrEmpty(ext))
+                ext = ".bin";
+            var path = await _dialogs.PickSaveFileAsync(raw ? "Save Raw Resource" : "Save Resource", suggested, ext);
+            if (string.IsNullOrWhiteSpace(path))
+                return 0;
+            try
+            {
+                var full = Path.GetFullPath(path);
+                var dir = Path.GetDirectoryName(full);
+                if (!string.IsNullOrEmpty(dir))
+                    Directory.CreateDirectory(dir);
+                await File.WriteAllBytesAsync(full, item.Data);
+                Output.Add($"Saved resource {item.Name} to {full}", OutputLevel.Success);
+                StatusMessage = $"Saved {item.Name} to {full}";
+                return 1;
+            }
+            catch (Exception ex)
+            {
+                Output.Add($"Save resource failed: {ex.Message}", OutputLevel.Error);
+                StatusMessage = $"Save resource failed: {ex.Message}";
+                return 0;
+            }
         }
         var folder = await _dialogs.PickFolderAsync(useSubDirectories ? "Save Resources (subdirectories)" : "Save Resources");
         if (string.IsNullOrWhiteSpace(folder))
             return 0;
         try
         {
-            var files = await Task.Run(() => ResourceOperations.SaveResources(assembly, names, folder!, raw, useSubDirectories));
+            var files = await Task.Run(() => ResourceOperations.SaveResourceData(data, folder!, useSubDirectories));
             Output.Add($"Saved {files.Count} resource file(s) to {folder}", OutputLevel.Success);
             StatusMessage = $"Saved {files.Count} resource file(s) to {folder}";
             return files.Count;
@@ -339,9 +533,49 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    public async Task<int> SaveResourcesAsync(AssemblyTreeNode? node = null, bool raw = false, bool useSubDirectories = false)
+    {
+        node ??= Explorer.SelectedNode?.Node;
+        if (node is null)
+            return 0;
+        var data = CollectResourceSaveData(node, raw);
+        return await SaveResourceDataInteractiveAsync(data, raw, useSubDirectories, node.Name);
+    }
+
     public Task<int> SaveResourceAsync(AssemblyTreeNode? node = null) => SaveResourcesAsync(node, raw: false, useSubDirectories: false);
     public Task<int> SaveResourcesWithSubdirectoriesAsync(AssemblyTreeNode? node = null) => SaveResourcesAsync(node, raw: false, useSubDirectories: true);
     public Task<int> SaveRawResourceAsync(AssemblyTreeNode? node = null) => SaveResourcesAsync(node, raw: true, useSubDirectories: false);
     public Task<int> SaveRawResourcesAsync(AssemblyTreeNode? node = null) => SaveResourcesAsync(node, raw: true, useSubDirectories: false);
     public Task<int> SaveRawResourcesWithSubdirectoriesAsync(AssemblyTreeNode? node = null) => SaveResourcesAsync(node, raw: true, useSubDirectories: true);
+
+    /// <summary>Saves a resource/BAML preview document using the node's deserialized resource data.</summary>
+    public async Task<int> SaveResourceDocumentAsync(CodeDocumentViewModel? doc)
+    {
+        doc ??= ActiveDocument;
+        if (doc?.Node is null)
+            return 0;
+        if (doc.Kind == CodeDocumentKind.Baml)
+        {
+            var suggested = GetBamlSaveFilename(doc);
+            var ext = Path.GetExtension(suggested);
+            var path = await _dialogs.PickSaveFileAsync(doc.BamlDisassemble ? "Save BAML" : "Save XAML",
+                suggested, string.IsNullOrEmpty(ext) ? (doc.BamlDisassemble ? ".baml" : ".xaml") : ext);
+            if (string.IsNullOrWhiteSpace(path))
+                return 0;
+            try
+            {
+                await File.WriteAllTextAsync(path, doc.Text);
+                Output.Add($"Saved BAML preview to {path}", OutputLevel.Success);
+                StatusMessage = $"Saved {suggested} to {path}";
+                return 1;
+            }
+            catch (Exception ex)
+            {
+                Output.Add($"Save BAML failed: {ex.Message}", OutputLevel.Error);
+                StatusMessage = $"Save BAML failed: {ex.Message}";
+                return 0;
+            }
+        }
+        return await SaveResourcesAsync(doc.Node, raw: false, useSubDirectories: false);
+    }
 }

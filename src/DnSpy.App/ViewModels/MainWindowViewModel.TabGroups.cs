@@ -75,11 +75,11 @@ public sealed partial class MainWindowViewModel
     public RelayCommand MoveToNextTabGroupCommand { get; private set; } = null!;
     public RelayCommand MoveToPreviousTabGroupCommand { get; private set; } = null!;
     public RelayCommand MoveAllTabsToNextTabGroupCommand { get; private set; } = null!;
-    public RelayCommand CloseTabGroupCommand { get; private set; } = null!;
+    public AsyncRelayCommand CloseTabGroupCommand { get; private set; } = null!;
     public RelayCommand MergeAllTabGroupsCommand { get; private set; } = null!;
     public RelayCommand UseHorizontalTabGroupsCommand { get; private set; } = null!;
     public RelayCommand UseVerticalTabGroupsCommand { get; private set; } = null!;
-    public RelayCommand CloseAllTabsCommand { get; private set; } = null!;
+    public AsyncRelayCommand CloseAllTabsCommand { get; private set; } = null!;
     public RelayCommand MoveAllTabsToPreviousTabGroupCommand { get; private set; } = null!;
     public RelayCommand CloseAllGroupsButThisCommand { get; private set; } = null!;
     public RelayCommand MoveGroupAfterCommand { get; private set; } = null!;
@@ -105,13 +105,13 @@ public sealed partial class MainWindowViewModel
         MoveToNextTabGroupCommand = new RelayCommand(MoveToNextTabGroup, CanMoveToNextTabGroup);
         MoveToPreviousTabGroupCommand = new RelayCommand(MoveToPreviousTabGroup, CanMoveToPreviousTabGroup);
         MoveAllTabsToNextTabGroupCommand = new RelayCommand(MoveAllTabsToNextTabGroup, CanMoveAllToNextTabGroup);
-        CloseTabGroupCommand = new RelayCommand(() => CloseTabGroup(ActiveTabGroup), () => TabGroups.Count > 1);
+        CloseTabGroupCommand = new AsyncRelayCommand(async () => await CloseTabGroupAsync(ActiveTabGroup), () => TabGroups.Count > 1);
         MergeAllTabGroupsCommand = new RelayCommand(MergeAllTabGroups, () => TabGroups.Count > 1);
         UseHorizontalTabGroupsCommand = new RelayCommand(() => SetTabGroupOrientation(TabGroupOrientation.Horizontal),
             () => HasSecondaryTabGroup && _tabGroupOrientation == TabGroupOrientation.Vertical);
         UseVerticalTabGroupsCommand = new RelayCommand(() => SetTabGroupOrientation(TabGroupOrientation.Vertical),
             () => HasSecondaryTabGroup && _tabGroupOrientation == TabGroupOrientation.Horizontal);
-        CloseAllTabsCommand = new RelayCommand(CloseAllDocuments, () => AllDocuments.Any());
+        CloseAllTabsCommand = new AsyncRelayCommand(async () => await CloseAllDocumentsAsync(), () => AllDocuments.Any());
         MoveAllTabsToPreviousTabGroupCommand = new RelayCommand(MoveAllTabsToPreviousTabGroup, CanMoveAllToPreviousTabGroup);
         CloseAllGroupsButThisCommand = new RelayCommand(CloseAllTabGroupsButThis, () => TabGroups.Count > 1);
         MoveGroupAfterCommand = new RelayCommand(p => MoveActiveGroup(p as TabGroupViewModel, after: true), _ => TabGroups.Count > 1);
@@ -576,6 +576,17 @@ public sealed partial class MainWindowViewModel
             NotifyActiveTabGroupChanged(destination, syncExplorer: false);
         StatusMessage = "Merged all tab groups.";
         RaiseCommandStates();
+    }
+
+    public async Task<bool> CloseTabGroupAsync(TabGroupViewModel? group = null)
+    {
+        group ??= ActiveTabGroup;
+        if (!TabGroups.Contains(group))
+            return true;
+        if (!await DocumentSaver.AskUserToSaveIfModifiedAsync(group.Documents.ToList(), Array.Empty<LoadedAssembly>()))
+            return false;
+        CloseTabGroup(group);
+        return true;
     }
 
     public void CloseTabGroup(TabGroupViewModel? group = null)

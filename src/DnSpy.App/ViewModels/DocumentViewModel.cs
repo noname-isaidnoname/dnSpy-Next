@@ -289,7 +289,17 @@ public sealed class CodeDocumentViewModel : ObservableObject
     public int SelectionAnchorColumn { get; set; }
 
     /// <summary>Binary payload for <see cref="CodeDocumentKind.Hex"/> documents (owned by the document).</summary>
-    public HexDocument? HexDocument { get; init; }
+    private HexDocument? _hexDocument;
+    public HexDocument? HexDocument
+    {
+        get => _hexDocument;
+        init
+        {
+            _hexDocument = value;
+            if (value is not null)
+                value.DirtyChanged += (_, _) => IsModified = value.IsDirty;
+        }
+    }
     /// <summary>PE/metadata structure map for hex documents (tooltips/references).</summary>
     public HexStructureMap? StructureMap { get; set; }
     /// <summary>Pending byte offset to reveal in a hex document when its view is attached.</summary>
@@ -318,7 +328,13 @@ public sealed class CodeDocumentViewModel : ObservableObject
     public IReadOnlyList<string>? BamlReferencedAssemblies { get; init; }
 
     public bool IsHex => Kind == CodeDocumentKind.Hex;
-    public bool IsCodeViewVisible => !IsEditableIl && Kind != CodeDocumentKind.Hex;
+    public bool IsCodeViewVisible => !IsEditableIl && Kind != CodeDocumentKind.Hex && !HasResourcePreviewImages;
+    /// <summary>Decoded images shown in the resource preview (raw images, serialized images or ImageListStreamer frames).</summary>
+    public IReadOnlyList<Bitmap> ResourcePreviewImages { get; init; } = Array.Empty<Bitmap>();
+    public bool HasResourcePreviewImages => Kind == CodeDocumentKind.Resource && ResourcePreviewImages.Count > 0;
+    public bool CanInlineSaveResource => Kind is CodeDocumentKind.Resource or CodeDocumentKind.Baml && Node is not null;
+    public string ResourcePreviewSummary { get; init; } = string.Empty;
+    public bool HasResourcePreviewSummary => !string.IsNullOrEmpty(ResourcePreviewSummary);
 
     /// <summary>
     /// Word wrap setting for the read-only viewer (default on, baseline behavior). Bound two-way to
