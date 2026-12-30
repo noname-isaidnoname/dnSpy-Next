@@ -38,6 +38,10 @@ public sealed class ExtensionHost : IExtensionHost
     private Action<string, OutputLevel, string>? _outputSink;
     private object? _viewModel;
     private MainWindowViewModel? _owner;
+    private LegacyExtensionHost? _legacyHost;
+    private readonly List<LegacyDecompilerDescriptor> _legacyDecompilers = new();
+    internal MainWindowViewModel? OwnerViewModel => _owner;
+    public IReadOnlyList<LegacyDecompilerDescriptor> LegacyDecompilers => _legacyDecompilers;
 
     public ExtensionHost(Action<string, OutputLevel> log, string? profileDirectory = null)
     {
@@ -180,8 +184,42 @@ public sealed class ExtensionHost : IExtensionHost
     }
 
     public void Reload() => Discover();
-    public void NotifyAppLoaded() => Registry.NotifyAppLoaded(this);
-    public void Shutdown() => Registry.NotifyShutdown(this);
+    public void NotifyAppLoaded()
+    {
+        Registry.NotifyAppLoaded(this);
+        try { _legacyHost?.NotifyAppLoaded(); } catch { }
+    }
+    public void Shutdown()
+    {
+        Registry.NotifyShutdown(this);
+        try { _legacyHost?.NotifyShutdown(); } catch { }
+    }
+    public void SaveLegacySettings()
+    {
+        try { _legacyHost?.SaveSettings(); } catch { }
+    }
+    internal void RegisterLegacyDecompiler(LegacyDecompilerDescriptor descriptor)
+    {
+        _legacyDecompilers.Add(descriptor);
+        var commandId = "legacy-decompiler:" + descriptor.UniqueGuid.ToString("D") + ":" + descriptor.ExtensionId;
+        var title = "Decompile with " + descriptor.Name;
+        RegisterCommand(new ExtensionCommand(commandId, title, () =>
+        {
+            var vm = _owner;
+            if (vm is null)
+                return;
+            var node = vm.Explorer?.SelectedNode is { IsPlaceholder: false } selected ? selected.Node : null;
+            var assembly = node?.Assembly ?? vm.CurrentAssembly;
+            if (assembly is null)
+            {
+                Log("Select an assembly before using the classic decompiler '" + descriptor.Name + "'.", ExtensionLogLevel.Warning);
+                return;
+            }
+            _ = vm.OpenLegacyDecompiledAsync(descriptor, assembly, node);
+        }, () => _owner?.CurrentAssembly is not null || (_owner?.Explorer?.SelectedNode is { IsPlaceholder: false }),
+            null, descriptor.ExtensionId));
+        RegisterMenuItem(new ExtensionMenuItem(descriptor.ExtensionId, "View/Legacy Decompilers/" + descriptor.Name, commandId, null, null, 0));
+    }
 
     public bool IsExtensionEnabled(string extensionId)
     {
@@ -393,6 +431,7 @@ public sealed class ExtensionHost : IExtensionHost
             }
         }
 
+        var legacyAssemblyPaths = new List<string>();
         var previous = Registry;
         var registry = new ExtensionRegistry();
         // Clear contribution registries; re-discover publishes them freshly.
@@ -440,6 +479,7 @@ public sealed class ExtensionHost : IExtensionHost
                 Log(message, ExtensionLogLevel.Warning);
             }
         }
+        var legacyFiles = CollectClassicExtensionFiles(baseDir, scanDirs);
         registry.Discover(this, assemblies, baseDir, scanDirs.Skip(1).ToArray());
         Registry = registry;
 
@@ -447,7 +487,76 @@ public sealed class ExtensionHost : IExtensionHost
             Extensions.Add(info);
         foreach (var failure in registry.Failures)
             FailedExtensions.Add(failure);
+
+        // Classic dnSpy extensions (.x.dll + dnSpy.Contracts.* + MEF) load through the compatibility host.
+        try { _legacyHost?.NotifyShutdown(); } catch { }
+        _legacyDecompilers.Clear();
+        _legacyHost = new LegacyExtensionHost(this);
+        try
+        {
+            _legacyHost.Discover(legacyFiles, scanDirs);
+            // Remove failures recorded by the native registry for files that were loaded as classic extensions.
+            foreach (var info in _legacyHost.Extensions)
+            {
+                if (string.IsNullOrEmpty(info.AssemblyPath))
+                    continue;
+                for (int i = FailedExtensions.Count - 1; i >= 0; i--)
+                {
+                    if (string.Equals(FailedExtensions[i].AssemblyPath, info.AssemblyPath, StringComparison.OrdinalIgnoreCase))
+                        FailedExtensions.RemoveAt(i);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _loadErrors.Add("Classic extension host failed: " + ex.Message);
+            Log("Classic extension host failed: " + ex, ExtensionLogLevel.Warning);
+        }
         ContributionsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static List<string> CollectClassicExtensionFiles(string baseDir, IReadOnlyList<string> scanDirs)
+    {
+        var files = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void AddDir(string? dir, bool includeSubdirs)
+        {
+            if (string.IsNullOrWhiteSpace(dir))
+                return;
+            try
+            {
+                if (!Directory.Exists(dir))
+                    return;
+                foreach (var file in Directory.EnumerateFiles(dir, "*.x.dll", SearchOption.TopDirectoryOnly))
+                {
+                    var full = Path.GetFullPath(file);
+                    if (seen.Add(full))
+                        files.Add(full);
+                }
+                if (includeSubdirs)
+                {
+                    foreach (var sub in Directory.EnumerateDirectories(dir))
+                    {
+                        foreach (var file in Directory.EnumerateFiles(sub, "*.x.dll", SearchOption.TopDirectoryOnly))
+                        {
+                            var full = Path.GetFullPath(file);
+                            if (seen.Add(full))
+                                files.Add(full);
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+        // Classic dnSpy layout: <bin>/*.x.dll, <bin>/Extensions/*.x.dll and <bin>/Extensions/<sub>/*.x.dll.
+        AddDir(baseDir, includeSubdirs: false);
+        AddDir(Path.Combine(baseDir, "Extensions"), includeSubdirs: true);
+        foreach (var dir in scanDirs)
+        {
+            AddDir(dir, includeSubdirs: false);
+            AddDir(Path.Combine(dir, "Extensions"), includeSubdirs: true);
+        }
+        return files;
     }
 
     public T? Get<T>() where T : class, IDnSpyExtension => Registry.Get<T>();

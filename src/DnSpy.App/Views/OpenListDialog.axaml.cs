@@ -177,59 +177,11 @@ public partial class OpenListDialog : Window
 
 	private static IEnumerable<SavedAssemblyList> BuildBuiltInLists()
 	{
-		var lists = new List<SavedAssemblyList>();
-		var defaultFiles = new List<string>();
-		try
-		{
-			if (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is string tpa)
-			{
-				foreach (var path in tpa.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-					if (File.Exists(path))
-						defaultFiles.Add(path);
-			}
-			var core = typeof(object).Assembly.Location;
-			if (!string.IsNullOrEmpty(core) && File.Exists(core) && !defaultFiles.Contains(core, StringComparer.OrdinalIgnoreCase))
-				defaultFiles.Insert(0, core);
-		}
-		catch { }
-		defaultFiles = defaultFiles.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
-		lists.Add(new SavedAssemblyList { Name = "Default (Core / Runtime)", Files = defaultFiles });
-
-		try
-		{
-			var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
-			var versionDir = !string.IsNullOrEmpty(runtimeDir) ? Path.GetDirectoryName(runtimeDir) : null;
-			var frameworkDir = !string.IsNullOrEmpty(versionDir) ? Path.GetDirectoryName(versionDir) : null;
-			var sharedRoot = !string.IsNullOrEmpty(frameworkDir) ? Path.GetDirectoryName(frameworkDir) : null;
-			var roots = new List<string>();
-			if (!string.IsNullOrEmpty(sharedRoot) && Directory.Exists(sharedRoot))
-				roots.Add(sharedRoot);
-			var dotnetRoot = Environment.GetEnvironmentVariable("DOTNET_ROOT");
-			if (!string.IsNullOrWhiteSpace(dotnetRoot))
-			{
-				var shared = Path.Combine(dotnetRoot, "shared");
-				if (Directory.Exists(shared) && !roots.Contains(shared, StringComparer.OrdinalIgnoreCase))
-					roots.Add(shared);
-			}
-			foreach (var root in roots)
-			{
-				foreach (var framework in Directory.EnumerateDirectories(root).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
-				{
-					foreach (var version in Directory.EnumerateDirectories(framework).OrderByDescending(d => d, StringComparer.OrdinalIgnoreCase))
-					{
-						var files = Directory.EnumerateFiles(version, "*.dll", SearchOption.TopDirectoryOnly)
-							.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
-						if (files.Count == 0)
-							continue;
-						var fwName = Path.GetFileName(framework);
-						var verName = Path.GetFileName(version);
-						lists.Add(new SavedAssemblyList { Name = $"{fwName} {verName}", Files = files });
-					}
-				}
-			}
-		}
-		catch { }
-		return lists;
+		// Port of the baseline DefaultDocumentListFinder: runtime/TPA + shared frameworks,
+		// classic .NET Framework GAC lists and user/reference FileLists.
+		return GacCatalog.GetFileLists()
+			.Select(list => new SavedAssemblyList { Name = list.Name, Files = list.Files.ToList() })
+			.ToList();
 	}
 
 	private void LoadFilesFromSelected()

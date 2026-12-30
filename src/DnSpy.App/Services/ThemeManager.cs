@@ -280,10 +280,10 @@ public static class ThemeManager
                 directories.Add(Path.Combine(profileDirectory, "Themes"));
                 directories.Add(profileDirectory);
             }
-            var homeConfig = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "dnSpyNext", "Themes");
-            directories.Add(homeConfig);
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            directories.Add(Path.Combine(appData, "dnSpyNext", "Themes"));
+            // Classic dnSpy theme directories (old app's bin/Themes is covered by AppContext.BaseDirectory/Themes).
+            directories.Add(Path.Combine(appData, "dnSpy", "Themes"));
         }
         catch
         {

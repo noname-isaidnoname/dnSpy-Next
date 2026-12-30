@@ -858,6 +858,13 @@ public partial class SettingsDialog : Window
             envPanel.Children.Add(BoundCheckBox("Check for updates on startup", nameof(AppSettings.CheckForUpdatesOnStartup)));
             envPanel.Children.Add(BoundCheckBox("Show startup time in Output", nameof(AppSettings.ShowStartupTime)));
             envPanel.Children.Add(BoundCheckBox("Show all themes (including high contrast)", nameof(AppSettings.ShowAllThemes)));
+            var explorerIntegration = BoundCheckBox("Windows Explorer integration (context menu \"Open with dnSpy\")", nameof(AppSettings.WindowsExplorerIntegration),
+                OperatingSystem.IsWindows()
+                    ? "Adds \"Open with dnSpy\" to the Explorer context menu for .exe, .dll, .netmodule and .winmd files (HKCU registry). Unchecking removes the entries."
+                    : "Windows Explorer integration is only supported on Windows.");
+            explorerIntegration.Name = "WindowsExplorerIntegrationCheckBox";
+            explorerIntegration.IsEnabled = WindowsShellIntegrationService.Default.IsSupported;
+            envPanel.Children.Add(explorerIntegration);
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 6, 0, 0) };
             var check = new Button { Content = Localization.T("Check for Updates"), Classes = { "secondary" }, MinHeight = 26 };
             check.Click += async (_, _) => { if (_vm is not null) await _vm.CheckForUpdatesAsync(manual: true); };

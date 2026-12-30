@@ -8,6 +8,11 @@
     <Project Path="src/DnSpy.App/DnSpy.App.csproj" />
     <Project Path="src/DnSpy.Extensions.Abstractions/DnSpy.Extensions.Abstractions.csproj" />
   </Folder>
+  <Folder Name="/src/LegacyCompat/">
+    <Project Path="src/LegacyCompat/System.ComponentModel.Composition/System.ComponentModel.Composition.csproj" />
+    <Project Path="src/LegacyCompat/dnSpy.Contracts.Logic/dnSpy.Contracts.Logic.csproj" />
+    <Project Path="src/LegacyCompat/dnSpy.Contracts.DnSpy/dnSpy.Contracts.DnSpy.csproj" />
+  </Folder>
   <Folder Name="/src/Extensions/">
     <Project Path="src/Extensions/DnSpy.Extension.Analyzer/DnSpy.Extension.Analyzer.csproj" />
     <Project Path="src/Extensions/DnSpy.Extension.AsmEditor/DnSpy.Extension.AsmEditor.csproj" />

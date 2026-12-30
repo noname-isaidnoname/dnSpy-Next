@@ -115,7 +115,17 @@ public static class BookmarksSerializer
     public static List<SavedBookmark> Import(string path)
     {
         var text = File.ReadAllText(path);
-        var xml = IsXmlPath(path) || text.TrimStart().StartsWith("<", StringComparison.Ordinal);
+        // Classic dnSpy exported bookmarks are dnSpy.xml settings documents (<settings><section _="...">).
+        var trimmed = text.TrimStart();
+        if (trimmed.StartsWith("<", StringComparison.Ordinal) &&
+            trimmed.Contains("<settings", StringComparison.Ordinal) &&
+            trimmed.Contains("EAA1BE38-7A55-44AF-AD93-5B7EE2327EDD", StringComparison.OrdinalIgnoreCase))
+        {
+            var settings = new AppSettings();
+            LegacySettingsImporter.ImportFile(path, settings);
+            return settings.Bookmarks;
+        }
+        var xml = IsXmlPath(path) || trimmed.StartsWith("<", StringComparison.Ordinal);
         return Deserialize(text, xml);
     }
 }

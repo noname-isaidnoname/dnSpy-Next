@@ -1172,6 +1172,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public async Task OpenNodeAsync(AssemblyTreeNode node, DecompilerLanguage? language = null, bool recordHistory = true, bool newTab = false)
     {
+        if (node.MetadataObject is IExtensionTreeNodeContent legacyNodeContent)
+        {
+            await OpenLegacyTreeNodeAsync(node, legacyNodeContent, newTab);
+            return;
+        }
         switch (node.Kind)
         {
             case AssemblyNodeKind.Type:

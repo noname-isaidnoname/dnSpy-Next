@@ -453,6 +453,9 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool StringSearcherShowCompilerGenerated { get; set; } = true;
     public string StringSearcherFilterText { get; set; } = "";
 
+    // ---- Windows Explorer integration (old General settings page) ----
+    public bool WindowsExplorerIntegration { get; set; }
+
     // ---- Extension management ----
     public List<string> DisabledExtensions { get; set; } = new();
 
@@ -1159,8 +1162,13 @@ public sealed class SettingsService
     public AppSettings Current => _settings;
     public string? LastLoadError { get; private set; }
 
+    /// <summary>Result of the last automatic/explicit legacy settings import, if any.</summary>
+    public LegacySettingsImportResult? LastLegacyImport { get; private set; }
+
     public AppSettings Load()
     {
+        LastLegacyImport = null;
+        var autoImportedLegacy = false;
         try
         {
             LastLoadError = null;
@@ -1168,7 +1176,7 @@ public sealed class SettingsService
             if (jsonPath.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) && File.Exists(jsonPath))
             {
                 _settings = new AppSettings();
-                ImportLegacyXmlFile(jsonPath, _settings);
+                LastLegacyImport = LegacySettingsImporter.ImportFile(jsonPath, _settings);
             }
             else if (File.Exists(jsonPath))
             {
@@ -1191,10 +1199,13 @@ public sealed class SettingsService
             else
             {
                 _settings = new AppSettings();
-                // Best-effort migration from the baseline dnSpy XML settings file if present.
-                var legacyXml = FindLegacyXml(ProfileDirectory);
+                // First-run automatic migration from the baseline dnSpy XML settings file.
+                var legacyXml = FindLegacyXmlForProfile(ProfileDirectory);
                 if (legacyXml is not null)
-                    ImportLegacyXmlFile(legacyXml, _settings);
+                {
+                    LastLegacyImport = LegacySettingsImporter.ImportFile(legacyXml, _settings);
+                    autoImportedLegacy = LastLegacyImport.Imported;
+                }
             }
         }
         catch (Exception ex)
@@ -1203,136 +1214,63 @@ public sealed class SettingsService
             _settings = new AppSettings();
         }
         _settings.Normalize();
+        if (autoImportedLegacy && !_settingsPath.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
+        {
+            // Persist the imported profile so the old XML is only imported once.
+            Save();
+        }
         return _settings;
     }
 
-    private static string? FindLegacyXml(string profileDirectory)
+    /// <summary>Explicitly imports a legacy dnSpy.xml settings file and saves the resulting profile JSON.</summary>
+    public LegacySettingsImportResult ImportLegacySettings(string xmlPath)
     {
-        foreach (var dir in new[] { profileDirectory, AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        ArgumentException.ThrowIfNullOrWhiteSpace(xmlPath);
+        var imported = new AppSettings();
+        var result = LegacySettingsImporter.ImportFile(xmlPath, imported);
+        if (!result.Imported)
         {
-            if (string.IsNullOrWhiteSpace(dir))
-                continue;
-            try
-            {
-                var candidate = Path.Combine(dir, "dnSpy.xml");
-                if (File.Exists(candidate))
-                    return candidate;
-            }
-            catch
-            {
-                // ignore
-            }
+            LastLegacyImport = result;
+            return result;
         }
-        return null;
+        imported.Normalize();
+        _settings.CopyFrom(imported);
+        LastLegacyImport = result;
+        Save();
+        return result;
+    }
+
+    private static string? FindLegacyXmlForProfile(string profileDirectory)
+    {
+        var env = Environment.GetEnvironmentVariable("DNSPY_LEGACY_SETTINGS_FILE");
+        if (!string.IsNullOrWhiteSpace(env) && File.Exists(env))
+            return Path.GetFullPath(env);
+        // Always check the active profile directory for a placed dnSpy.xml.
+        if (!string.IsNullOrWhiteSpace(profileDirectory))
+        {
+            var inProfile = Path.Combine(profileDirectory, "dnSpy.xml");
+            if (File.Exists(inProfile))
+                return Path.GetFullPath(inProfile);
+        }
+        // Only scan user/system locations for the default profile so automation/test profiles
+        // never inherit the developer's personal dnSpy.xml.
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var defaultProfile = Path.Combine(appData, "dnSpyNext");
+        bool isDefault;
+        try { isDefault = string.Equals(Path.GetFullPath(profileDirectory), Path.GetFullPath(defaultProfile), StringComparison.OrdinalIgnoreCase); }
+        catch { isDefault = false; }
+        if (!isDefault)
+            return null;
+        return LegacySettingsImporter.FindLegacySettingsFile(profileDirectory);
     }
 
     /// <summary>
-    /// Imports a baseline dnSpy.xml settings file on a best-effort basis, mapping the most
-    /// common sections/attributes to <see cref="AppSettings"/>.
+    /// Imports a baseline dnSpy.xml settings file, mapping old sections/attributes (including the
+    /// real dnSpy XML schema with <c>&lt;section _="GUID" ...&gt;</c>) to <see cref="AppSettings"/>.
     /// </summary>
     public static void ImportLegacyXmlFile(string xmlPath, AppSettings settings)
     {
-        try
-        {
-            var doc = System.Xml.Linq.XDocument.Load(xmlPath);
-            var root = doc.Root;
-            if (root is null)
-                return;
-            static bool TryBool(string? text, out bool value) =>
-                bool.TryParse(text, out value);
-            static double? TryDouble(string? text) =>
-                double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
-            static int? TryInt(string? text) =>
-                int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var i) ? i : null;
-
-            foreach (var section in root.Elements())
-            {
-                if (!string.Equals(section.Name.LocalName, "section", StringComparison.OrdinalIgnoreCase))
-                    continue;
-                var guid = section.Attribute("guid")?.Value ?? "";
-                var attrs = section.Elements("attribute").Select(a => new
-                {
-                    Name = a.Attribute("name")?.Value ?? "",
-                    Value = a.Value,
-                }).Where(a => a.Name.Length > 0).ToDictionary(a => a.Name, a => a.Value, StringComparer.OrdinalIgnoreCase);
-
-                string? Get(string name) => attrs.TryGetValue(name, out var v) ? v : null;
-                // AppSettings (AllowMoreThanOneInstance)
-                if (TryBool(Get("AllowMoreThanOneInstance"), out var allow))
-                    settings.AllowMoreThanOneInstance = allow;
-
-                // General / display settings: compare attribute names independent of section GUIDs.
-                if (TryBool(Get("RestoreAssemblies"), out var restoreAssemblies))
-                    settings.RestoreLastAssemblyOnStartup = restoreAssemblies;
-                if (TryBool(Get("RestoreTabs"), out var restoreTabs))
-                    settings.RestoreTabsOnStartup = restoreTabs;
-                if (TryBool(Get("DecompileFullType"), out var fullType))
-                    settings.DecompileFullType = fullType;
-                if (TryBool(Get("UseDebugSymbols"), out var usePdb))
-                    settings.UseDebugSymbols = usePdb;
-                if (TryBool(Get("ShowXmlDocumentation"), out var showXml))
-                    settings.ShowXmlDocumentation = showXml;
-                if (TryBool(Get("ShowTokenAndRvaComments"), out var tokenComments))
-                    settings.ShowTokenAndRvaComments = tokenComments;
-                if (TryBool(Get("CheckForUpdatesOnStartup"), out var checkUpdates))
-                    settings.CheckForUpdatesOnStartup = checkUpdates;
-                if (TryBool(Get("SyntaxHighlight"), out var syntax) && section.Parent?.Attribute("guid") is null)
-                    settings.BookmarksSyntaxHighlight = syntax;
-                if (TryBool(Get("ShowTokens"), out var showTokens))
-                    settings.BookmarksShowTokens = showTokens;
-                if (TryBool(Get("ShowModuleNames"), out var showModules))
-                    settings.BookmarksShowModuleNames = showModules;
-                if (TryBool(Get("ShowParameterTypes"), out var showParamTypes))
-                    settings.BookmarksShowParameterTypes = showParamTypes;
-                if (TryBool(Get("ShowParameterNames"), out var showParamNames))
-                    settings.BookmarksShowParameterNames = showParamNames;
-                if (TryBool(Get("ShowDeclaringTypes"), out var showDeclaring))
-                    settings.BookmarksShowDeclaringTypes = showDeclaring;
-                if (TryBool(Get("ShowReturnTypes"), out var showReturn))
-                    settings.BookmarksShowReturnTypes = showReturn;
-                if (TryBool(Get("ShowNamespaces"), out var showNs))
-                    settings.BookmarksShowNamespaces = showNs;
-                if (TryBool(Get("ShowIntrinsicTypeKeywords"), out var showKeywords))
-                    settings.BookmarksShowIntrinsicTypeKeywords = showKeywords;
-                if (TryDouble(Get("FontSize")) is { } fontSize && fontSize >= 1 && fontSize <= 200)
-                    settings.FontSize = fontSize;
-                if (!string.IsNullOrWhiteSpace(Get("FontFamily")))
-                    settings.EditorFontFamily = Get("FontFamily")!;
-                if (TryDouble(Get("TabSize")) is { } tabSize && tabSize >= 1 && tabSize <= 60)
-                {
-                    settings.CodeEditorTabSize = (int)tabSize;
-                    settings.TextViewerTabSize = (int)tabSize;
-                }
-                if (TryBool(Get("ShowLineNumbers"), out var lineNumbers))
-                {
-                    settings.CodeEditorShowLineNumbers = lineNumbers;
-                    settings.TextViewerShowLineNumbers = lineNumbers;
-                }
-                if (TryBool(Get("WordWrap"), out var wordWrap))
-                {
-                    settings.CodeEditorWordWrap = wordWrap;
-                    settings.TextViewerWordWrap = wordWrap;
-                    settings.OutputWordWrap = wordWrap;
-                }
-                if (TryBool(Get("HighlightCurrentLine"), out var highlightLine))
-                {
-                    settings.CodeEditorHighlightCurrentLine = highlightLine;
-                    settings.TextViewerHighlightCurrentLine = highlightLine;
-                }
-                if (!string.IsNullOrWhiteSpace(Get("Theme")))
-                    settings.Theme = Get("Theme")!;
-                if (!string.IsNullOrWhiteSpace(Get("Language")))
-                    settings.Language = AppSettings.NormalizeLanguage(Get("Language"));
-                if (!string.IsNullOrWhiteSpace(Get("UIName")))
-                    settings.UICulture = Get("UIName")!;
-                if (TryInt(Get("MaxRecentFiles")) is { } maxRecent && maxRecent >= 1)
-                    settings.MaxRecentFiles = Math.Clamp(maxRecent, 1, 30);
-            }
-        }
-        catch
-        {
-            // Best-effort importer; malformed XML is ignored.
-        }
+        LegacySettingsImporter.ImportFile(xmlPath, settings);
     }
 
     public void Save()

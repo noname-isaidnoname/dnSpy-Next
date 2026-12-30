@@ -13,9 +13,13 @@
     <PackageReference Include="xunit.runner.visualstudio" VersionOverride="4.0.2" />
     <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\DnSpy.App\DnSpy.App.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\System.ComponentModel.Composition\System.ComponentModel.Composition.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\dnSpy.Contracts.Logic\dnSpy.Contracts.Logic.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\dnSpy.Contracts.DnSpy\dnSpy.Contracts.DnSpy.csproj" />
     <ProjectReference Include="..\..\src\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\..\samples\DnSpy.SampleLibrary\DnSpy.SampleLibrary.csproj" />
   </ItemGroup>

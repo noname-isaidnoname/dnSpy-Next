@@ -577,6 +577,24 @@ internal static class Program
 				EnsureSettings();
 				return SettingsSnapshot(_settings!.Current);
 			}
+			case "legacyMigrationReset":
+				return LegacyTearSupport.MigrationReset();
+			case "legacyMigrationModifyOld":
+				return LegacyTearSupport.MigrationModifyOld();
+			case "legacyExtensionReset":
+				return LegacyTearSupport.ExtensionReset();
+			case "legacyExtensionCommand":
+				return LegacyTearSupport.ExtensionCommand();
+			case "legacyExtensionAppLoaded":
+				return LegacyTearSupport.ExtensionAppLoaded();
+			case "legacyExtensionSaveSettings":
+				return LegacyTearSupport.ExtensionSaveSettings();
+			case "legacyExtensionShutdown":
+				return LegacyTearSupport.ExtensionShutdown();
+			case "legacyExtensionRediscover":
+				return LegacyTearSupport.ExtensionRediscover();
+			case "legacySnapshot":
+				return LegacyTearSupport.CurrentSnapshot();
 			default:
 				return new JsonObject { ["ok"] = false, ["error"] = "unknown op " + op };
 		}
