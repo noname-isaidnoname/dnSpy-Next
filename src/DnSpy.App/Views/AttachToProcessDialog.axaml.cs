@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -16,6 +17,7 @@ public partial class AttachToProcessDialog : Window
 	public AttachToProcessDialog(AttachToProcessDialogViewModel viewModel)
 	{
 		ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+		Localization.EnsureResources();
 		InitializeComponent();
 		DataContext = ViewModel;
 		ViewModel.SearchHelpRequested += OnSearchHelpRequested;
@@ -59,7 +61,7 @@ public partial class AttachToProcessDialog : Window
 	{
 		try
 		{
-			var dialog = new MessageDialog("Search Help", ViewModel.GetSearchHelpText());
+			var dialog = new MessageDialog(Localization.T("Search Help"), ViewModel.GetSearchHelpText());
 			await dialog.ShowDialog(this);
 		}
 		catch
@@ -83,7 +85,7 @@ public partial class AttachToProcessDialog : Window
 		}
 		try
 		{
-			var dialog = new MessageDialog("Making an Image Easier to Debug",
+			var dialog = new MessageDialog(Localization.T("Making an Image Easier to Debug"),
 				ViewModel.InfoLinkToolTip + "\n\n" + ViewModel.InfoLinkUrl);
 			await dialog.ShowDialog(this);
 		}

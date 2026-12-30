@@ -24,10 +24,11 @@ public partial class BreakpointSettingsDialog : Window
 	{
 		_viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
 		_dialogs = dialogs;
+		Localization.EnsureResources();
 		InitializeComponent();
 		ViewModel = _viewModel;
 		DataContext = ViewModel;
-		Title = "Breakpoint Settings";
+		Title = Localization.T("Breakpoint Settings");
 		HeadingText.Text = Title;
 		HitCountKindCombo.ItemsSource = BreakpointSettingsViewModel.HitCountKinds;
 		ConditionKindCombo.ItemsSource = BreakpointSettingsViewModel.ConditionKinds;
@@ -106,10 +107,10 @@ public partial class BreakpointSettingsDialog : Window
 	private async void TraceHelp_Click(object? sender, RoutedEventArgs e) => await ShowTracepointHelpAsync();
 
 	/// <summary>Shows the baseline filter expression help text. Exposed for tests.</summary>
-	public Task ShowFilterHelpAsync() => ShowHelpAsync("Filter Expression Help", BreakpointSettingsViewModel.FilterHelpText);
+	public Task ShowFilterHelpAsync() => ShowHelpAsync(Localization.T("Filter Expression Help"), BreakpointSettingsViewModel.FilterHelpText);
 
 	/// <summary>Shows the baseline tracepoint/log message help text. Exposed for tests.</summary>
-	public Task ShowTracepointHelpAsync() => ShowHelpAsync("Log Message Help", BreakpointSettingsViewModel.TracepointHelpText);
+	public Task ShowTracepointHelpAsync() => ShowHelpAsync(Localization.T("Log Message Help"), BreakpointSettingsViewModel.TracepointHelpText);
 
 	private async Task ShowHelpAsync(string title, string message)
 	{

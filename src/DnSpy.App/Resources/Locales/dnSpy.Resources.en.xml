@@ -5777,4 +5777,2811 @@ Also accepted: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;. T
 <data name="Recreated_5264">
     <value>No breakpoint at this line to enable or disable.</value>
   </data>
+
+<data name="Recreated_4000">
+    <value>Debugger — dnSpy Next</value>
+  </data>
+<data name="Recreated_4001">
+    <value>▶ Continue</value>
+  </data>
+<data name="Recreated_4002">
+    <value>Continue current process (F5)</value>
+  </data>
+<data name="Recreated_4003">
+    <value>Ⅱ Pause</value>
+  </data>
+<data name="Recreated_4004">
+    <value>Break / Pause current process (Ctrl+Alt+Break)</value>
+  </data>
+<data name="Recreated_4005">
+    <value>▶▶ Continue All</value>
+  </data>
+<data name="Recreated_4006">
+    <value>Continue every paused process</value>
+  </data>
+<data name="Recreated_4007">
+    <value>Ⅱ Break All</value>
+  </data>
+<data name="Recreated_4008">
+    <value>Break every running process</value>
+  </data>
+<data name="Recreated_4009">
+    <value>Step Over</value>
+  </data>
+<data name="Recreated_4010">
+    <value>Step Over current process (F10)</value>
+  </data>
+<data name="Recreated_4011">
+    <value>Step Into</value>
+  </data>
+<data name="Recreated_4012">
+    <value>Step Into current process (F11)</value>
+  </data>
+<data name="Recreated_4013">
+    <value>Step Out</value>
+  </data>
+<data name="Recreated_4014">
+    <value>Step Out current process (Shift+F11)</value>
+  </data>
+<data name="Recreated_4015">
+    <value>Set Next Stmt</value>
+  </data>
+<data name="Recreated_4016">
+    <value>Unwind</value>
+  </data>
+<data name="Recreated_4017">
+    <value>EnC</value>
+  </data>
+<data name="Recreated_4018">
+    <value>■ Stop</value>
+  </data>
+<data name="Recreated_4019">
+    <value>Stop debugging (Shift+F5)</value>
+  </data>
+<data name="Recreated_4020">
+    <value>Detach</value>
+  </data>
+<data name="Recreated_4021">
+    <value>Detach from the debuggee and leave it running (disconnect, terminateDebuggee=false)</value>
+  </data>
+<data name="Recreated_4022">
+    <value>Detach every attached/launched process</value>
+  </data>
+<data name="Recreated_4023">
+    <value>Terminate every debug session</value>
+  </data>
+<data name="Recreated_4024">
+    <value>⟲ Restart</value>
+  </data>
+<data name="Recreated_4025">
+    <value>Terminate and relaunch the last launched program with the same options</value>
+  </data>
+<data name="Recreated_4026">
+    <value>Exceptions…</value>
+  </data>
+<data name="Recreated_4027">
+    <value>Configure exception breakpoints (break when thrown per exception type)</value>
+  </data>
+<data name="Recreated_4028">
+    <value>Modules…</value>
+  </data>
+<data name="Recreated_4029">
+    <value>Show loaded modules collected from DAP module events, workspace actions and module breakpoints</value>
+  </data>
+<data name="Recreated_4030">
+    <value>Memory</value>
+  </data>
+<data name="Recreated_4031">
+    <value>Show/hide the Memory pane (read-only process memory in HexView; DAP readMemory when supported, otherwise ClrMD read-only attach)</value>
+  </data>
+<data name="Recreated_4032">
+    <value>Show/hide the Disassembly pane (DAP disassemble when supported, otherwise ClrMD + Iced.Intel; falls back to labelled IL (managed) when no instruction pointer exists)</value>
+  </data>
+<data name="Recreated_4033">
+    <value>Panes ▾</value>
+  </data>
+<data name="Recreated_4034">
+    <value>Show/hide debugger panes (persisted)</value>
+  </data>
+<data name="Recreated_4035">
+    <value>Breakpoints</value>
+  </data>
+<data name="Recreated_4036">
+    <value>Processes</value>
+  </data>
+<data name="Recreated_4037">
+    <value>Threads</value>
+  </data>
+<data name="Recreated_4038">
+    <value>Call Stack</value>
+  </data>
+<data name="Recreated_4039">
+    <value>Variables / Locals</value>
+  </data>
+<data name="Recreated_4040">
+    <value>Autos</value>
+  </data>
+<data name="Recreated_4041">
+    <value>Static Fields</value>
+  </data>
+<data name="Recreated_4042">
+    <value>Evaluate / Watch</value>
+  </data>
+<data name="Recreated_4043">
+    <value>Active process</value>
+  </data>
+<data name="Recreated_4044">
+    <value>Select the process that drives the Threads/Call Stack/Variables/Evaluate panes. Each process owns one netcoredbg session.</value>
+  </data>
+<data name="Recreated_4045">
+    <value>Elapsed</value>
+  </data>
+<data name="Recreated_4046">
+    <value>Program</value>
+  </data>
+<data name="Recreated_4047">
+    <value>Path to a .dll or executable to debug</value>
+  </data>
+<data name="Recreated_4048">
+    <value>Choose the program to debug</value>
+  </data>
+<data name="Recreated_4049">
+    <value>Start Debugging…</value>
+  </data>
+<data name="Recreated_4050">
+    <value>Open the Debug Program dialog (program, arguments, working dir, environment, stop at entry)</value>
+  </data>
+<data name="Recreated_4051">
+    <value>▶ Launch</value>
+  </data>
+<data name="Recreated_4052">
+    <value>Launch the debugger (F5 when not debugging). Multiple launches create independent netcoredbg sessions.</value>
+  </data>
+<data name="Recreated_4053">
+    <value>Attach PID</value>
+  </data>
+<data name="Recreated_4054">
+    <value>1234</value>
+  </data>
+<data name="Recreated_4055">
+    <value>Attach</value>
+  </data>
+<data name="Recreated_4056">
+    <value>Attach the debugger to the process id in the PID box</value>
+  </data>
+<data name="Recreated_4057">
+    <value>Attach to Process…</value>
+  </data>
+<data name="Recreated_4058">
+    <value>Browse running processes and attach to the selected managed process(es)</value>
+  </data>
+<data name="Recreated_4059">
+    <value>Arguments</value>
+  </data>
+<data name="Recreated_4060">
+    <value>Command-line arguments (optional)</value>
+  </data>
+<data name="Recreated_4061">
+    <value>Working dir</value>
+  </data>
+<data name="Recreated_4062">
+    <value>Defaults to the program folder</value>
+  </data>
+<data name="Recreated_4063">
+    <value>Stop at entry</value>
+  </data>
+<data name="Recreated_4064">
+    <value>Pause at the program entry point before running user code</value>
+  </data>
+<data name="Recreated_4065">
+    <value>Environment…</value>
+  </data>
+<data name="Recreated_4066">
+    <value>Edit environment variables passed to the launched program</value>
+  </data>
+<data name="Recreated_4067">
+    <value>Start Without Debugging</value>
+  </data>
+<data name="Recreated_4068">
+    <value>Start the program normally (no debugger attached) with the same arguments, working directory and environment</value>
+  </data>
+<data name="Recreated_4069">
+    <value>Exception stopped:</value>
+  </data>
+<data name="Recreated_4070">
+    <value>Search breakpoints (name, labels, condition, module…)</value>
+  </data>
+<data name="Recreated_4071">
+    <value>Import…</value>
+  </data>
+<data name="Recreated_4072">
+    <value>Import breakpoints from a baseline/dnSpy Next XML file</value>
+  </data>
+<data name="Recreated_4073">
+    <value>Export…</value>
+  </data>
+<data name="Recreated_4074">
+    <value>Export selected (or matching) breakpoints to an XML file</value>
+  </data>
+<data name="Recreated_4075">
+    <value>Sort</value>
+  </data>
+<data name="Recreated_4076">
+    <value>Asc</value>
+  </data>
+<data name="Recreated_4077">
+    <value>Break at Function…</value>
+  </data>
+<data name="Recreated_4078">
+    <value>Create a DAP function breakpoint (setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4079">
+    <value>Reset Hit Counts</value>
+  </data>
+<data name="Recreated_4080">
+    <value>Remove Matching</value>
+  </data>
+<data name="Recreated_4081">
+    <value>Remove all breakpoints matching the current search filter</value>
+  </data>
+<data name="Recreated_4082">
+    <value>Toggle Matching</value>
+  </data>
+<data name="Recreated_4083">
+    <value>Enable/disable all breakpoints matching the current search filter</value>
+  </data>
+<data name="Recreated_4084">
+    <value>Condition</value>
+  </data>
+<data name="Recreated_4085">
+    <value>Hit</value>
+  </data>
+<data name="Recreated_4086">
+    <value>Filter</value>
+  </data>
+<data name="Recreated_4087">
+    <value>When Hit</value>
+  </data>
+<data name="Recreated_4088">
+    <value>Go to Source</value>
+  </data>
+<data name="Recreated_4089">
+    <value>Enable / Disable</value>
+  </data>
+<data name="Recreated_4090">
+    <value>Enable Selected</value>
+  </data>
+<data name="Recreated_4091">
+    <value>Disable Selected</value>
+  </data>
+<data name="Recreated_4092">
+    <value>Reset Hit Count</value>
+  </data>
+<data name="Recreated_4093">
+    <value>Copy Row</value>
+  </data>
+<data name="Recreated_4094">
+    <value>Remove Breakpoint</value>
+  </data>
+<data name="Recreated_4095">
+    <value>Export Selected…</value>
+  </data>
+<data name="Recreated_4096">
+    <value>Export Matching…</value>
+  </data>
+<data name="Recreated_4097">
+    <value>Import Breakpoints…</value>
+  </data>
+<data name="Recreated_4098">
+    <value>Remove breakpoint</value>
+  </data>
+<data name="Recreated_4099">
+    <value>No breakpoints yet.
+Add source lines below, or use Break at Function… to set a DAP function breakpoint.</value>
+  </data>
+<data name="Recreated_4100">
+    <value>Source file</value>
+  </data>
+<data name="Recreated_4101">
+    <value>/path/to/Program.cs</value>
+  </data>
+<data name="Recreated_4102">
+    <value>Choose a source file</value>
+  </data>
+<data name="Recreated_4103">
+    <value>Lines: 13 or 13; 14</value>
+  </data>
+<data name="Recreated_4104">
+    <value>Set</value>
+  </data>
+<data name="Recreated_4105">
+    <value>Set breakpoints for this file at the listed lines</value>
+  </data>
+<data name="Recreated_4106">
+    <value>Edit…</value>
+  </data>
+<data name="Recreated_4107">
+    <value>Remove</value>
+  </data>
+<data name="Recreated_4108">
+    <value>Processes (one netcoredbg session per target)</value>
+  </data>
+<data name="Recreated_4109">
+    <value>Select as Active Process</value>
+  </data>
+<data name="Recreated_4110">
+    <value>Continue</value>
+  </data>
+<data name="Recreated_4111">
+    <value>Break</value>
+  </data>
+<data name="Recreated_4112">
+    <value>Terminate</value>
+  </data>
+<data name="Recreated_4113">
+    <value>▶</value>
+  </data>
+<data name="Recreated_4114">
+    <value>Continue this process</value>
+  </data>
+<data name="Recreated_4115">
+    <value>Break this process</value>
+  </data>
+<data name="Recreated_4116">
+    <value>↘</value>
+  </data>
+<data name="Recreated_4117">
+    <value>Step Over this process (F10)</value>
+  </data>
+<data name="Recreated_4118">
+    <value>⇘</value>
+  </data>
+<data name="Recreated_4119">
+    <value>Step Into this process (F11)</value>
+  </data>
+<data name="Recreated_4120">
+    <value>↗</value>
+  </data>
+<data name="Recreated_4121">
+    <value>Step Out this process (Shift+F11)</value>
+  </data>
+<data name="Recreated_4122">
+    <value>Detach this process (leaves it running)</value>
+  </data>
+<data name="Recreated_4123">
+    <value>Terminate this process</value>
+  </data>
+<data name="Recreated_4124">
+    <value>No processes. Launch or attach to start a debug session.</value>
+  </data>
+<data name="Recreated_4125">
+    <value>Search threads (-i ID, -m Managed, -cat Category, -n Name, -o Location, -s State, -p Process)</value>
+  </data>
+<data name="Recreated_4126">
+    <value>ID</value>
+  </data>
+<data name="Recreated_4127">
+    <value>Managed</value>
+  </data>
+<data name="Recreated_4128">
+    <value>State</value>
+  </data>
+<data name="Recreated_4129">
+    <value>Process</value>
+  </data>
+<data name="Recreated_4130">
+    <value>Switch to Thread</value>
+  </data>
+<data name="Recreated_4131">
+    <value>Rename (display alias)…</value>
+  </data>
+<data name="Recreated_4132">
+    <value>Copy All</value>
+  </data>
+<data name="Recreated_4133">
+    <value>Freeze Thread</value>
+  </data>
+<data name="Recreated_4134">
+    <value>Freeze this thread (requires adapter supportsFreezeThread capability; sends DAP request freezeThread with threadId).</value>
+  </data>
+<data name="Recreated_4135">
+    <value>Thaw Thread</value>
+  </data>
+<data name="Recreated_4136">
+    <value>Thaw this thread (requires adapter supportsThawThread capability; sends DAP request thawThread with threadId).</value>
+  </data>
+<data name="Recreated_4137">
+    <value>No threads. Threads appear when the debuggee pauses.</value>
+  </data>
+<data name="Recreated_4138">
+    <value>Display ▾</value>
+  </data>
+<data name="Recreated_4139">
+    <value>Call Stack display options (persisted)</value>
+  </data>
+<data name="Recreated_4140">
+    <value>Return type (token-mapped)</value>
+  </data>
+<data name="Recreated_4141">
+    <value>Instruction pointer offset</value>
+  </data>
+<data name="Recreated_4142">
+    <value>Search call stack (function, file, module)</value>
+  </data>
+<data name="Recreated_4143">
+    <value>Switch to Frame</value>
+  </data>
+<data name="Recreated_4144">
+    <value>Go to Source Code</value>
+  </data>
+<data name="Recreated_4145">
+    <value>Go to Source Code (New Tab)</value>
+  </data>
+<data name="Recreated_4146">
+    <value>Go to Disassembly (IL fallback)</value>
+  </data>
+<data name="Recreated_4147">
+    <value>Add / Toggle Breakpoint</value>
+  </data>
+<data name="Recreated_4148">
+    <value>Set Next Statement</value>
+  </data>
+<data name="Recreated_4149">
+    <value>Unwind to Frame</value>
+  </data>
+<data name="Recreated_4150">
+    <value>Edit and Continue</value>
+  </data>
+<data name="Recreated_4151">
+    <value>Show Instruction Pointer Offset</value>
+  </data>
+<data name="Recreated_4152">
+    <value>Hexadecimal Display</value>
+  </data>
+<data name="Recreated_4153">
+    <value>Digit Separators</value>
+  </data>
+<data name="Recreated_4154">
+    <value>Visual Basic</value>
+  </data>
+<data name="Recreated_4155">
+    <value>No call stack. Pause at a breakpoint or step to see frames.</value>
+  </data>
+<data name="Recreated_4156">
+    <value>Variables</value>
+  </data>
+<data name="Recreated_4157">
+    <value>Refresh locals, watches, Autos and Static Fields</value>
+  </data>
+<data name="Recreated_4158">
+    <value>Save to file…</value>
+  </data>
+<data name="Recreated_4159">
+    <value>Save variables and watches to a text file</value>
+  </data>
+<data name="Recreated_4160">
+    <value>Locals</value>
+  </data>
+<data name="Recreated_4161">
+    <value>Copy Name</value>
+  </data>
+<data name="Recreated_4162">
+    <value>Add to Watch</value>
+  </data>
+<data name="Recreated_4163">
+    <value>Edit Value…</value>
+  </data>
+<data name="Recreated_4164">
+    <value>Expand</value>
+  </data>
+<data name="Recreated_4165">
+    <value>Collapse</value>
+  </data>
+<data name="Recreated_4166">
+    <value>Expand All</value>
+  </data>
+<data name="Recreated_4167">
+    <value>Collapse All</value>
+  </data>
+<data name="Recreated_4168">
+    <value>Show Only Public Members</value>
+  </data>
+<data name="Recreated_4169">
+    <value>Show Raw Locals</value>
+  </data>
+<data name="Recreated_4170">
+    <value>Full String</value>
+  </data>
+<data name="Recreated_4171">
+    <value>Show Raw Structure of Objects</value>
+  </data>
+<data name="Recreated_4172">
+    <value>Show in Memory</value>
+  </data>
+<data name="Recreated_4173">
+    <value>Toggle Show Only Public Members</value>
+  </data>
+<data name="Recreated_4174">
+    <value>Toggle Show Raw Locals</value>
+  </data>
+<data name="Recreated_4175">
+    <value>Toggle Full String</value>
+  </data>
+<data name="Recreated_4176">
+    <value>Toggle Show Raw Structure of Objects</value>
+  </data>
+<data name="Recreated_4177">
+    <value>Toggle Hexadecimal Display</value>
+  </data>
+<data name="Recreated_4178">
+    <value>Toggle Digit Separators</value>
+  </data>
+<data name="Recreated_4179">
+    <value>Read memory at the variable's address (DAP readMemory when supported, otherwise ClrMD fallback).</value>
+  </data>
+<data name="Recreated_4180">
+    <value>No variables. Pause at a breakpoint or step to inspect locals and arguments.</value>
+  </data>
+<data name="Recreated_4181">
+    <value>Autos (derived)</value>
+  </data>
+<data name="Recreated_4182">
+    <value>No derived autos. Autos evaluate names from the current statement and locals in the selected frame (labelled derived).</value>
+  </data>
+<data name="Recreated_4183">
+    <value>No static fields evaluated yet. Pause in a frame with workspace assemblies loaded, then Refresh.</value>
+  </data>
+<data name="Recreated_4184">
+    <value>Right-click for actions</value>
+  </data>
+<data name="Recreated_4185">
+    <value>Expression (e.g. a + b)</value>
+  </data>
+<data name="Recreated_4186">
+    <value>Copy Expression</value>
+  </data>
+<data name="Recreated_4187">
+    <value>Paste Expression</value>
+  </data>
+<data name="Recreated_4188">
+    <value>Evaluate</value>
+  </data>
+<data name="Recreated_4189">
+    <value>Evaluate the expression in the selected frame (Enter)</value>
+  </data>
+<data name="Recreated_4190">
+    <value>Evaluation result appears here. Press Enter in the box to evaluate.</value>
+  </data>
+<data name="Recreated_4191">
+    <value>Watches</value>
+  </data>
+<data name="Recreated_4192">
+    <value>Watch 1–4 lists (persisted in AppSettings)</value>
+  </data>
+<data name="Recreated_4193">
+    <value>Watch 1</value>
+  </data>
+<data name="Recreated_4194">
+    <value>Watch 2</value>
+  </data>
+<data name="Recreated_4195">
+    <value>Watch 3</value>
+  </data>
+<data name="Recreated_4196">
+    <value>Watch 4</value>
+  </data>
+<data name="Recreated_4197">
+    <value>Re-evaluate All</value>
+  </data>
+<data name="Recreated_4198">
+    <value>Re-evaluate every watch in all Watch 1–4 lists</value>
+  </data>
+<data name="Recreated_4199">
+    <value>Clear</value>
+  </data>
+<data name="Recreated_4200">
+    <value>Clear the active watch list</value>
+  </data>
+<data name="Recreated_4201">
+    <value>Re-evaluate</value>
+  </data>
+<data name="Recreated_4202">
+    <value>Edit Expression…</value>
+  </data>
+<data name="Recreated_4203">
+    <value>Edit Result…</value>
+  </data>
+<data name="Recreated_4204">
+    <value>Add Watch to Active List</value>
+  </data>
+<data name="Recreated_4205">
+    <value>Read memory through DAP readMemory when adapter advertises supportsReadMemoryRequest.</value>
+  </data>
+<data name="Recreated_4206">
+    <value>Remove Watch</value>
+  </data>
+<data name="Recreated_4207">
+    <value>✎</value>
+  </data>
+<data name="Recreated_4208">
+    <value>Edit watch expression</value>
+  </data>
+<data name="Recreated_4209">
+    <value>Remove watch</value>
+  </data>
+<data name="Recreated_4210">
+    <value>No watches in this list. Evaluate an expression or add a variable to Watch (lists persist across windows).</value>
+  </data>
+<data name="Recreated_4211">
+    <value>Copy the visible output to the clipboard</value>
+  </data>
+<data name="Recreated_4212">
+    <value>Clear the output log</value>
+  </data>
+<data name="Recreated_4213">
+    <value>stdout</value>
+  </data>
+<data name="Recreated_4214">
+    <value>stderr</value>
+  </data>
+<data name="Recreated_4215">
+    <value>debugger</value>
+  </data>
+<data name="Recreated_4216">
+    <value>modules</value>
+  </data>
+<data name="Recreated_4217">
+    <value>threads</value>
+  </data>
+<data name="Recreated_4218">
+    <value>process</value>
+  </data>
+<data name="Recreated_4219">
+    <value>exceptions</value>
+  </data>
+<data name="Recreated_4220">
+    <value>module load</value>
+  </data>
+<data name="Recreated_4221">
+    <value>module unload</value>
+  </data>
+<data name="Recreated_4222">
+    <value>step filter</value>
+  </data>
+<data name="Recreated_4223">
+    <value>MDA</value>
+  </data>
+<data name="Recreated_4224">
+    <value>process exit</value>
+  </data>
+<data name="Recreated_4225">
+    <value>thread exit</value>
+  </data>
+<data name="Recreated_4226">
+    <value>Program output and debugger messages appear here.</value>
+  </data>
+<data name="Recreated_4227">
+    <value>Memory 1–4 (each process keeps its own four buffers)</value>
+  </data>
+<data name="Recreated_4228">
+    <value>local buffer</value>
+  </data>
+<data name="Recreated_4229">
+    <value>Address</value>
+  </data>
+<data name="Recreated_4230">
+    <value>0x7f...</value>
+  </data>
+<data name="Recreated_4231">
+    <value>Bytes</value>
+  </data>
+<data name="Recreated_4232">
+    <value>Go</value>
+  </data>
+<data name="Recreated_4233">
+    <value>Read live process memory at the address (DAP readMemory when supported, otherwise ClrMD/OS memory read)</value>
+  </data>
+<data name="Recreated_4234">
+    <value>Modules</value>
+  </data>
+<data name="Recreated_4235">
+    <value>Load loaded-module base/size ranges through ClrMD</value>
+  </data>
+<data name="Recreated_4236">
+    <value>Module ranges (ClrMD)</value>
+  </data>
+<data name="Recreated_4237">
+    <value>Hex bytes (4D 5A) or text</value>
+  </data>
+<data name="Recreated_4238">
+    <value>◀</value>
+  </data>
+<data name="Recreated_4239">
+    <value>Find previous occurrence</value>
+  </data>
+<data name="Recreated_4240">
+    <value>Find next occurrence</value>
+  </data>
+<data name="Recreated_4241">
+    <value>Copy selected memory bytes</value>
+  </data>
+<data name="Recreated_4242">
+    <value>Save…</value>
+  </data>
+<data name="Recreated_4243">
+    <value>Save the memory buffer to a file</value>
+  </data>
+<data name="Recreated_4244">
+    <value>Enter an address above and click Go, or use Show in Memory from a variable or a module. Edits are written back to the debuggee when the engine supports memory writes and otherwise stay in this local buffer.</value>
+  </data>
+<data name="Recreated_4245">
+    <value>Disassemble native memory at the address (DAP disassemble when supported, otherwise ClrMD + Iced.Intel)</value>
+  </data>
+<data name="Recreated_4246">
+    <value>Current Frame</value>
+  </data>
+<data name="Recreated_4247">
+    <value>Disassemble at the selected frame's instruction pointer; when no native IP exists, shows managed IL labelled IL (managed)</value>
+  </data>
+<data name="Recreated_4248">
+    <value>Click Current Frame (or enter an address) to disassemble. If no native instruction pointer exists, managed IL is shown explicitly as IL (managed).</value>
+  </data>
+<data name="Recreated_4249">
+    <value>Processes: one netcoredbg process per target. Freeze/Thaw follow the adapter capabilities; Show in Memory uses DAP readMemory with a ClrMD fallback; Unwind to Frame is disabled (no DAP equivalent).</value>
+  </data>
+<data name="Recreated_4250">
+    <value>Debug Program</value>
+  </data>
+<data name="Recreated_4251">
+    <value>Recent</value>
+  </data>
+<data name="Recreated_4252">
+    <value>Add current</value>
+  </data>
+<data name="Recreated_4253">
+    <value>Executable</value>
+  </data>
+<data name="Recreated_4254">
+    <value>Path to a .dll or executable</value>
+  </data>
+<data name="Recreated_4255">
+    <value>…</value>
+  </data>
+<data name="Recreated_4256">
+    <value>Browse for a program</value>
+  </data>
+<data name="Recreated_4257">
+    <value>Working Directory</value>
+  </data>
+<data name="Recreated_4258">
+    <value>Browse for a working directory</value>
+  </data>
+<data name="Recreated_4259">
+    <value>No environment variables</value>
+  </data>
+<data name="Recreated_4260">
+    <value>Edit environment variables</value>
+  </data>
+<data name="Recreated_4261">
+    <value>Runtime Version</value>
+  </data>
+<data name="Recreated_4262">
+    <value>Break at</value>
+  </data>
+<data name="Recreated_4263">
+    <value>Use host executable</value>
+  </data>
+<data name="Recreated_4264">
+    <value>dotnet host executable (optional)</value>
+  </data>
+<data name="Recreated_4265">
+    <value>Browse for a host executable</value>
+  </data>
+<data name="Recreated_4266">
+    <value>Host Arguments</value>
+  </data>
+<data name="Recreated_4267">
+    <value>exec</value>
+  </data>
+<data name="Recreated_4268">
+    <value>Timeout</value>
+  </data>
+<data name="Recreated_4269">
+    <value>Debugger agent</value>
+  </data>
+<data name="Recreated_4270">
+    <value>127.0.0.1</value>
+  </data>
+<data name="Recreated_4271">
+    <value>Agent port</value>
+  </data>
+<data name="Recreated_4272">
+    <value>Debugger agent port (0 = pick a free port)</value>
+  </data>
+<data name="Recreated_4273">
+    <value>Process is already suspended</value>
+  </data>
+<data name="Recreated_4274">
+    <value>Mono executable</value>
+  </data>
+<data name="Recreated_4275">
+    <value>mono (PATH) or full path (optional)</value>
+  </data>
+<data name="Recreated_4276">
+    <value>Browse for a mono executable</value>
+  </data>
+<data name="Recreated_4277">
+    <value>Connection timeout</value>
+  </data>
+<data name="Recreated_4278">
+    <value>0 (default) seconds</value>
+  </data>
+<data name="Recreated_4279">
+    <value>.NET launches through netcoredbg (Runtime Version maps to DOTNET_ROLL_FORWARD); Unity/Unity Connect/.NET Framework use the Mono soft debugger; Windows .NET Framework uses CLR CorDebug. CreateProcess stops as early as the selected engine supports.</value>
+  </data>
+<data name="Recreated_4280">
+    <value>Breakpoint Settings</value>
+  </data>
+<data name="Recreated_4281">
+    <value>Break at function (DAP setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4282">
+    <value>Browse for a source file</value>
+  </data>
+<data name="Recreated_4283">
+    <value>Line</value>
+  </data>
+<data name="Recreated_4284">
+    <value>13</value>
+  </data>
+<data name="Recreated_4285">
+    <value>Function</value>
+  </data>
+<data name="Recreated_4286">
+    <value>Namespace.Type::Method or Namespace.Type.Method</value>
+  </data>
+<data name="Recreated_4287">
+    <value>Comma-separated labels (optional)</value>
+  </data>
+<data name="Recreated_4288">
+    <value>Breakpoint enabled</value>
+  </data>
+<data name="Recreated_4289">
+    <value>Conditional Expression</value>
+  </data>
+<data name="Recreated_4290">
+    <value>Expression, e.g. a &gt; 0</value>
+  </data>
+<data name="Recreated_4291">
+    <value>Is true stops when the expression is true; When changed stores the value on first hit and stops only when it changes on a later hit.</value>
+  </data>
+<data name="Recreated_4292">
+    <value>Hit Count</value>
+  </data>
+<data name="Recreated_4293">
+    <value>1</value>
+  </data>
+<data name="Recreated_4294">
+    <value>Break on the Nth hit (=), every multiple of N (Is a multiple of), or every hit at or after N (&gt;=). Minimum value is 1.</value>
+  </data>
+<data name="Recreated_4295">
+    <value>e.g. ProcessId == 0x1234 &amp;&amp; ThreadName == "Main Thread"</value>
+  </data>
+<data name="Recreated_4296">
+    <value>Filter expression help</value>
+  </data>
+<data name="Recreated_4297">
+    <value>The netcoredbg DAP adapter has no native breakpoint filter field. dnSpy Next evaluates this expression client-side on each hit using MachineName, ProcessId, ProcessName, ThreadId and ThreadName.</value>
+  </data>
+<data name="Recreated_4298">
+    <value>Log Message</value>
+  </data>
+<data name="Recreated_4299">
+    <value>Continue execution</value>
+  </data>
+<data name="Recreated_4300">
+    <value>Log message, e.g. a={a}, b={b}</value>
+  </data>
+<data name="Recreated_4301">
+    <value>Log message / tracepoint help</value>
+  </data>
+<data name="Recreated_4302">
+    <value>Exception Settings</value>
+  </data>
+<data name="Recreated_4303">
+    <value>Search: plain text, or -n Name / -cat Category / -c Conditions</value>
+  </data>
+<data name="Recreated_4304">
+    <value>Show only enabled</value>
+  </data>
+<data name="Recreated_4305">
+    <value>Show only enabled exceptions</value>
+  </data>
+<data name="Recreated_4306">
+    <value>Reset Search</value>
+  </data>
+<data name="Recreated_4307">
+    <value>Reset all search criteria so that all exceptions are shown</value>
+  </data>
+<data name="Recreated_4308">
+    <value>Search syntax help</value>
+  </data>
+<data name="Recreated_4309">
+    <value>Add category</value>
+  </data>
+<data name="Recreated_4310">
+    <value>Enter an exception type name, or a decimal / 0x code for COM/HRESULT exceptions</value>
+  </data>
+<data name="Recreated_4311">
+    <value>Add</value>
+  </data>
+<data name="Recreated_4312">
+    <value>Add an exception to the list</value>
+  </data>
+<data name="Recreated_4313">
+    <value>Remove the selected exception from the list</value>
+  </data>
+<data name="Recreated_4314">
+    <value>Edit Conditions…</value>
+  </data>
+<data name="Recreated_4315">
+    <value>Edit exception conditions</value>
+  </data>
+<data name="Recreated_4316">
+    <value>Enable Visible</value>
+  </data>
+<data name="Recreated_4317">
+    <value>Enable all exceptions matching the current search criteria</value>
+  </data>
+<data name="Recreated_4318">
+    <value>Disable Visible</value>
+  </data>
+<data name="Recreated_4319">
+    <value>Disable all exceptions matching the current search criteria</value>
+  </data>
+<data name="Recreated_4320">
+    <value>Enable or disable all exceptions matching the current search criteria</value>
+  </data>
+<data name="Recreated_4321">
+    <value>Break on all exceptions (including handled)</value>
+  </data>
+<data name="Recreated_4322">
+    <value>Search supports -n Name, -cat Category, -c Conditions and -option! negation.</value>
+  </data>
+<data name="Recreated_4323">
+    <value>Restore Defaults</value>
+  </data>
+<data name="Recreated_4324">
+    <value>Restore the list to the default settings</value>
+  </data>
+<data name="Recreated_4325">
+    <value>Break When Thrown</value>
+  </data>
+<data name="Recreated_4326">
+    <value>Exception Type</value>
+  </data>
+<data name="Recreated_4327">
+    <value>Conditions</value>
+  </data>
+<data name="Recreated_4328">
+    <value>Break when this exception is thrown (even if caught)</value>
+  </data>
+<data name="Recreated_4329">
+    <value>No exception types match your search filter.</value>
+  </data>
+<data name="Recreated_4330">
+    <value>Changes apply immediately to the active debug session and are reused for the next launch. Double-click an exception to edit conditions.</value>
+  </data>
+<data name="Recreated_4331">
+    <value>Search: plain text, or -n Name / -p Path / -s Symbol Status / -v Version</value>
+  </data>
+<data name="Recreated_4332">
+    <value>Ascending</value>
+  </data>
+<data name="Recreated_4333">
+    <value>Symbol Status</value>
+  </data>
+<data name="Recreated_4334">
+    <value>Optimized</value>
+  </data>
+<data name="Recreated_4335">
+    <value>User Code</value>
+  </data>
+<data name="Recreated_4336">
+    <value>Size</value>
+  </data>
+<data name="Recreated_4337">
+    <value>Load Order</value>
+  </data>
+<data name="Recreated_4338">
+    <value>Copy Filename</value>
+  </data>
+<data name="Recreated_4339">
+    <value>Open Containing Folder</value>
+  </data>
+<data name="Recreated_4340">
+    <value>Go to Module</value>
+  </data>
+<data name="Recreated_4341">
+    <value>Load Module</value>
+  </data>
+<data name="Recreated_4342">
+    <value>Open Module from Memory</value>
+  </data>
+<data name="Recreated_4343">
+    <value>Load All</value>
+  </data>
+<data name="Recreated_4344">
+    <value>Save Module…</value>
+  </data>
+<data name="Recreated_4345">
+    <value>Memory 1</value>
+  </data>
+<data name="Recreated_4346">
+    <value>Memory 2</value>
+  </data>
+<data name="Recreated_4347">
+    <value>Memory 3</value>
+  </data>
+<data name="Recreated_4348">
+    <value>Memory 4</value>
+  </data>
+<data name="Recreated_4349">
+    <value>No modules loaded yet.</value>
+  </data>
+<data name="Recreated_4350">
+    <value>Module breakpoints (wildcards: NamePattern / PathPattern; persisted in AppSettings)</value>
+  </data>
+<data name="Recreated_4351">
+    <value>Import XML…</value>
+  </data>
+<data name="Recreated_4352">
+    <value>Export XML…</value>
+  </data>
+<data name="Recreated_4353">
+    <value>Enabled</value>
+  </data>
+<data name="Recreated_4354">
+    <value>Module wildcard (*.dll)</value>
+  </data>
+<data name="Recreated_4355">
+    <value>Path wildcard (optional)</value>
+  </data>
+<data name="Recreated_4356">
+    <value>Order</value>
+  </data>
+<data name="Recreated_4357">
+    <value>Sort order</value>
+  </data>
+<data name="Recreated_4358">
+    <value>Type::.cctor</value>
+  </data>
+<data name="Recreated_4359">
+    <value>Dynamic</value>
+  </data>
+<data name="Recreated_4360">
+    <value>In memory</value>
+  </data>
+<data name="Recreated_4361">
+    <value>Loaded</value>
+  </data>
+<data name="Recreated_4362">
+    <value>Load order</value>
+  </data>
+<data name="Recreated_4363">
+    <value>AppDomain</value>
+  </data>
+<data name="Recreated_4364">
+    <value>wildcard</value>
+  </data>
+<data name="Recreated_4365">
+    <value>Attach to Process</value>
+  </data>
+<data name="Recreated_4366">
+    <value>Search: plain text, or -p Process / -i ID / -t Title / -T Type / -a Architecture / -f Filename / -c Command Line</value>
+  </data>
+<data name="Recreated_4367">
+    <value>Managed only</value>
+  </data>
+<data name="Recreated_4368">
+    <value>Show only managed .NET processes detected through /proc/PID/maps and exe</value>
+  </data>
+<data name="Recreated_4369">
+    <value>Title</value>
+  </data>
+<data name="Recreated_4370">
+    <value>Architecture</value>
+  </data>
+<data name="Recreated_4371">
+    <value>Filename</value>
+  </data>
+<data name="Recreated_4372">
+    <value>Command Line</value>
+  </data>
+<data name="Recreated_4373">
+    <value>No running processes match the filter.</value>
+  </data>
+<data name="Recreated_4374">
+    <value>ℹ</value>
+  </data>
+<data name="Recreated_4375">
+    <value>Edit Conditions</value>
+  </data>
+<data name="Recreated_4376">
+    <value>And</value>
+  </data>
+<data name="Recreated_4377">
+    <value>Module name, e.g. MyAssembly.dll</value>
+  </data>
+<data name="Recreated_4378">
+    <value>Remove this condition</value>
+  </data>
+<data name="Recreated_4379">
+    <value>No conditions. Click Add Condition to add a module name condition.</value>
+  </data>
+<data name="Recreated_4380">
+    <value>Module conditions are enforced client-side by dnSpy Next after the exception stop (evaluates $exception and auto-continues when a condition fails); netcoredbg DAP filters only support exact exception type names.</value>
+  </data>
+<data name="Recreated_4381">
+    <value>Add Condition</value>
+  </data>
+<data name="Recreated_4382">
+    <value>Environment Variables</value>
+  </data>
+<data name="Recreated_4383">
+    <value>Add many: KEY1=value1;KEY2="quoted;value";</value>
+  </data>
+<data name="Recreated_4384">
+    <value>Add Many</value>
+  </data>
+<data name="Recreated_4385">
+    <value>Parse one or more KEY=value entries separated by ';' (quoted values may contain ';')</value>
+  </data>
+<data name="Recreated_4386">
+    <value>Key</value>
+  </data>
+<data name="Recreated_4387">
+    <value>NAME</value>
+  </data>
+<data name="Recreated_4388">
+    <value>value</value>
+  </data>
+<data name="Recreated_4389">
+    <value>No environment variables. Click Add to create one.</value>
+  </data>
+<data name="Recreated_4390">
+    <value>Reset to original</value>
+  </data>
+<data name="Recreated_4391">
+    <value>Search Help</value>
+  </data>
+<data name="Recreated_4392">
+    <value>Filter Expression Help</value>
+  </data>
+<data name="Recreated_4393">
+    <value>Log Message Help</value>
+  </data>
+<data name="Recreated_4394">
+    <value>Making an Image Easier to Debug</value>
+  </data>
+<data name="Recreated_4395">
+    <value>Loaded {0} module(s) into the workspace.</value>
+  </data>
+<data name="Recreated_4396">
+    <value>Workspace file dialogs are not available in this window.</value>
+  </data>
+<data name="Recreated_4397">
+    <value>Import Module Breakpoints</value>
+  </data>
+<data name="Recreated_4398">
+    <value>Imported {0} module breakpoint(s).</value>
+  </data>
+<data name="Recreated_4399">
+    <value>Import failed: {0}</value>
+  </data>
+<data name="Recreated_4400">
+    <value>Export Module Breakpoints</value>
+  </data>
+<data name="Recreated_4401">
+    <value>Exported {0} module breakpoint(s) to {1}.</value>
+  </data>
+<data name="Recreated_4402">
+    <value>Export failed: {0}</value>
+  </data>
+<data name="Recreated_4403">
+    <value>Open the Memory pane at this address (DAP readMemory when supported, otherwise ClrMD fallback).</value>
+  </data>
+<data name="Recreated_4404">
+    <value>Show in Memory is unavailable: this variable has no memory address (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4405">
+    <value>No memory buffer to save.</value>
+  </data>
+<data name="Recreated_4406">
+    <value>Save Memory</value>
+  </data>
+<data name="Recreated_4407">
+    <value>Save failed: {0}</value>
+  </data>
+<data name="Recreated_4408">
+    <value>Export Breakpoints</value>
+  </data>
+<data name="Recreated_4409">
+    <value>Exported to {0}.</value>
+  </data>
+<data name="Recreated_4410">
+    <value>Opened source {0}:{1}.</value>
+  </data>
+<data name="Recreated_4411">
+    <value>Could not open source {0}:{1}.</value>
+  </data>
+<data name="Recreated_4412">
+    <value>Go to source failed: {0}</value>
+  </data>
+<data name="Recreated_4413">
+    <value>Run To Cursor requires an open document mapping the frame source line.</value>
+  </data>
+<data name="Recreated_4414">
+    <value>Run To Cursor failed: {0}</value>
+  </data>
+<data name="Recreated_4415">
+    <value>Environment updated ({0}).</value>
+  </data>
+<data name="Recreated_4416">
+    <value>Export Selected Breakpoints</value>
+  </data>
+<data name="Recreated_4417">
+    <value>Export Matching Breakpoints</value>
+  </data>
+<data name="Recreated_4418">
+    <value>Import Breakpoints</value>
+  </data>
+<data name="Recreated_4419">
+    <value>Set Next Statement requires a selected stack frame with a source location.</value>
+  </data>
+<data name="Recreated_4420">
+    <value>Target source line in {0} (currently stopped at line {1}):</value>
+  </data>
+<data name="Recreated_4421">
+    <value>line</value>
+  </data>
+<data name="Recreated_4422">
+    <value>Enter a positive line number for Set Next Statement.</value>
+  </data>
+<data name="Recreated_4423">
+    <value>Rename Thread</value>
+  </data>
+<data name="Recreated_4424">
+    <value>Display alias for thread #{0} ({1}):</value>
+  </data>
+<data name="Recreated_4425">
+    <value>alias (empty to clear)</value>
+  </data>
+<data name="Recreated_4426">
+    <value>Run To Cursor requires an open main window integration.</value>
+  </data>
+<data name="Recreated_4427">
+    <value>Edit Watch Result</value>
+  </data>
+<data name="Recreated_4428">
+    <value>New result for '{0}':</value>
+  </data>
+<data name="Recreated_4429">
+    <value>Edit Watch Expression</value>
+  </data>
+<data name="Recreated_4430">
+    <value>Expression for watch '{0}':</value>
+  </data>
+<data name="Recreated_4431">
+    <value>expression</value>
+  </data>
+<data name="Recreated_4432">
+    <value>Save Variables</value>
+  </data>
+<data name="Recreated_4433">
+    <value>Saved variables to {0}.</value>
+  </data>
+<data name="Recreated_4434">
+    <value>Save variables failed: {0}</value>
+  </data>
+<data name="Recreated_4435">
+    <value>Edit Value</value>
+  </data>
+<data name="Recreated_4436">
+    <value>New value for {0} (current: {1}):</value>
+  </data>
+<data name="Recreated_4437">
+    <value>Use -option! &lt;text&gt; to match everything that does NOT contain the text (for example -{0}! &lt;text&gt;).</value>
+  </data>
+<data name="Recreated_4438">
+    <value>Prefix tokens like p:&lt;text&gt; are accepted as aliases for -p &lt;text&gt;.</value>
+  </data>
+<data name="Recreated_4439">
+    <value>Break at function</value>
+  </data>
+<data name="Recreated_4440">
+    <value>(no function)</value>
+  </data>
+<data name="Recreated_4441">
+    <value>(no file)</value>
+  </data>
+<data name="Recreated_4442">
+    <value>Is true</value>
+  </data>
+<data name="Recreated_4443">
+    <value>When changed</value>
+  </data>
+<data name="Recreated_4444">
+    <value>Is a multiple of</value>
+  </data>
+<data name="Recreated_4445">
+    <value>Example: $CALLERTOKEN: string: {s}</value>
+  </data>
+<data name="Recreated_4446">
+    <value>Use {xxx} to evaluate expression xxx</value>
+  </data>
+<data name="Recreated_4447">
+    <value>Escape sequences: \\ \$ \{ \} \a \b \f \n \r \t \v</value>
+  </data>
+<data name="Recreated_4448">
+    <value>The following keywords can be used:</value>
+  </data>
+<data name="Recreated_4449">
+    <value>{expression} placeholders are evaluated in the current frame. $PID, $PNAME, $TID, $TNAME, $FUNCTION, $CALLER and $CALLSTACK are formatted client-side from the live debug session; $ADDRESS*, $ADID, $BPADDR and $MID have no DAP equivalent and emit empty.</value>
+  </data>
+<data name="Recreated_4450">
+    <value>Writes the message (with {expression} values evaluated in the current frame) to the Output panel and continues execution.</value>
+  </data>
+<data name="Recreated_4451">
+    <value>Writes the message and stops at the breakpoint (Break and print message).</value>
+  </data>
+<data name="Recreated_4452">
+    <value>Enter a function name (for example Namespace.Type::Method or Namespace.Type.Method).</value>
+  </data>
+<data name="Recreated_4453">
+    <value>Function names cannot contain whitespace.</value>
+  </data>
+<data name="Recreated_4454">
+    <value>Enter a source file path.</value>
+  </data>
+<data name="Recreated_4455">
+    <value>Line must be a positive number.</value>
+  </data>
+<data name="Recreated_4456">
+    <value>Enter a condition expression or uncheck Conditional Expression.</value>
+  </data>
+<data name="Recreated_4457">
+    <value>Hit count must be a positive integer (for example 3).</value>
+  </data>
+<data name="Recreated_4458">
+    <value>Enter a log message or uncheck Log Message.</value>
+  </data>
+<data name="Recreated_4459">
+    <value>Log message: {0}</value>
+  </data>
+<data name="Recreated_4460">
+    <value>1 environment variable</value>
+  </data>
+<data name="Recreated_4461">
+    <value>{0} environment variables</value>
+  </data>
+<data name="Recreated_4462">
+    <value>Invalid environment string.</value>
+  </data>
+<data name="Recreated_4463">
+    <value>Environment variable names cannot be empty.</value>
+  </data>
+<data name="Recreated_4464">
+    <value>Environment variable name '{0}' cannot contain '='.</value>
+  </data>
+<data name="Recreated_4465">
+    <value>Environment variable name '{0}' cannot contain whitespace.</value>
+  </data>
+<data name="Recreated_4466">
+    <value>Duplicate environment variable '{0}'.</value>
+  </data>
+<data name="Recreated_4467">
+    <value>Don't Break</value>
+  </data>
+<data name="Recreated_4468">
+    <value>CreateProcess</value>
+  </data>
+<data name="Recreated_4469">
+    <value>Entry Point</value>
+  </data>
+<data name="Recreated_4470">
+    <value>Module .cctor or Entry Point</value>
+  </data>
+<data name="Recreated_4471">
+    <value>Autodetect</value>
+  </data>
+<data name="Recreated_4472">
+    <value>Debug engine: .NET programs are launched through the netcoredbg DAP adapter (dotnet host).</value>
+  </data>
+<data name="Recreated_4473">
+    <value>Debug engine: .NET Framework programs are debugged through the Windows CLR CorDebug engine.</value>
+  </data>
+<data name="Recreated_4474">
+    <value>Debug engine: .NET Framework assemblies run on Mono and are debugged through Mono's soft debugger.</value>
+  </data>
+<data name="Recreated_4475">
+    <value>Debug engine: launches the Unity player with Mono debugger-agent environment variables (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) and connects to its soft debugger.</value>
+  </data>
+<data name="Recreated_4476">
+    <value>Debug engine: connects to a running Unity/Mono debugger agent (default port 55555, the Unity patched mono.dll port).</value>
+  </data>
+<data name="Recreated_4477">
+    <value>This debug engine is not available in this build.</value>
+  </data>
+<data name="Recreated_4478">
+    <value>Starts the program without stopping at entry.</value>
+  </data>
+<data name="Recreated_4479">
+    <value>Stops at the program entry point (stopAtEntry=true / VM start).</value>
+  </data>
+<data name="Recreated_4480">
+    <value>Stops at process creation: the debug engine pauses as early as it can (process creation event for CorDebug/Mono, earliest launch stop for netcoredbg).</value>
+  </data>
+<data name="Recreated_4481">
+    <value>Stops at entry (stopAtEntry=true) and sets a real function breakpoint on the program entry point / module .cctor derived from the workspace metadata.</value>
+  </data>
+<data name="Recreated_4482">
+    <value>(not set)</value>
+  </data>
+<data name="Recreated_4483">
+    <value>Enter a program path (a .dll or executable).</value>
+  </data>
+<data name="Recreated_4484">
+    <value>The file doesn't exist</value>
+  </data>
+<data name="Recreated_4485">
+    <value>Invalid program path: {0}</value>
+  </data>
+<data name="Recreated_4486">
+    <value>The program path is a directory, not a program.</value>
+  </data>
+<data name="Recreated_4487">
+    <value>Program not found: {0}</value>
+  </data>
+<data name="Recreated_4488">
+    <value>Invalid host path: {0}</value>
+  </data>
+<data name="Recreated_4489">
+    <value>Host executable not found: {0}</value>
+  </data>
+<data name="Recreated_4490">
+    <value>Working directory not found: {0}</value>
+  </data>
+<data name="Recreated_4491">
+    <value>Invalid working directory: {0}</value>
+  </data>
+<data name="Recreated_4492">
+    <value>Timeout must be a non-negative integer number of seconds.</value>
+  </data>
+<data name="Recreated_4493">
+    <value>Connection port must be between 0 (auto) and 65535.</value>
+  </data>
+<data name="Recreated_4494">
+    <value>Unity Connect requires a positive connection port (default 55555).</value>
+  </data>
+<data name="Recreated_4495">
+    <value>Enter the debugger agent address (for example 127.0.0.1).</value>
+  </data>
+<data name="Recreated_4496">
+    <value>Mono executable not found: {0}</value>
+  </data>
+<data name="Recreated_4497">
+    <value>Invalid mono executable path: {0}</value>
+  </data>
+<data name="Recreated_4498">
+    <value>64-bit</value>
+  </data>
+<data name="Recreated_4499">
+    <value>32-bit</value>
+  </data>
+<data name="Recreated_4500">
+    <value>Architecture mismatch: the program is {0} but the debugger host is {1}.</value>
+  </data>
+<data name="Recreated_4501">
+    <value>The file is not a valid PE image.</value>
+  </data>
+<data name="Recreated_4502">
+    <value>The program does not contain a CLR header; netcoredbg only debugs managed .NET assemblies.</value>
+  </data>
+<data name="Recreated_4503">
+    <value>Module name equals</value>
+  </data>
+<data name="Recreated_4504">
+    <value>Module name not equals</value>
+  </data>
+<data name="Recreated_4505">
+    <value> And </value>
+  </data>
+<data name="Recreated_4506">
+    <value>No conditions. Module name equals/not equals conditions are enforced client-side by dnSpy Next after an exception stop; netcoredbg DAP filters only support full exception type names.</value>
+  </data>
+<data name="Recreated_4507">
+    <value>{0}
+Module conditions are enforced client-side by dnSpy Next (evaluating $exception after the stop and auto-continuing when a condition fails); netcoredbg DAP filters only support full exception type names.</value>
+  </data>
+<data name="Recreated_4508">
+    <value>Exception code (e.g. 0x80004005 or -2147467259)</value>
+  </data>
+<data name="Recreated_4509">
+    <value>Exception type name (e.g. System.ArgumentException)</value>
+  </data>
+<data name="Recreated_4510">
+    <value>{0} enabled of {1} exception types</value>
+  </data>
+<data name="Recreated_4511">
+    <value>{0} types</value>
+  </data>
+<data name="Recreated_4512">
+    <value>{0} of {1} types</value>
+  </data>
+<data name="Recreated_4513">
+    <value>Search for an exception</value>
+  </data>
+<data name="Recreated_4514">
+    <value>Adapter: the 'all' filter stops on every exception thrown (including caught exceptions). Per-exception conditions are stored in the model but are not supported by netcoredbg DAP.</value>
+  </data>
+<data name="Recreated_4515">
+    <value>Adapter: exception type filters are supported through filterOptions (filters: {0}). Checked types stop when thrown (even if caught). Per-type module conditions are enforced client-side by dnSpy Next after the stop ($exception evaluation + auto-continue).</value>
+  </data>
+<data name="Recreated_4516">
+    <value>Adapter: filterOptions (per-type exception filters) are not supported by this adapter. Only the 'all' filter is available.</value>
+  </data>
+<data name="Recreated_4517">
+    <value>Adapter capabilities are read when a debug session starts. netcoredbg supports per-type exception filters (filterId "all" + full type name) and the 'all' filter; fine-grained conditions are not supported.</value>
+  </data>
+<data name="Recreated_4518">
+    <value>Enter an exception code (for example 0x80004005).</value>
+  </data>
+<data name="Recreated_4519">
+    <value>Enter an exception type name (for example System.ArgumentException).</value>
+  </data>
+<data name="Recreated_4520">
+    <value>'{0}' is already in the exception list.</value>
+  </data>
+<data name="Recreated_4521">
+    <value>Exception type names cannot contain whitespace.</value>
+  </data>
+<data name="Recreated_4522">
+    <value>Not a managed .NET, Mono, Unity or .NET Framework process. Supported attach targets are CoreCLR (.NET), Mono, Unity players/editors, and Windows .NET Framework CLR processes.</value>
+  </data>
+<data name="Recreated_4523">
+    <value>Unity (Mono)</value>
+  </data>
+<data name="Recreated_4524">
+    <value>Mono (.NET Framework)</value>
+  </data>
+<data name="Recreated_4525">
+    <value>Managed (.NET)</value>
+  </data>
+<data name="Recreated_4526">
+    <value>Native</value>
+  </data>
+<data name="Recreated_4527">
+    <value>{0} selected</value>
+  </data>
+<data name="Recreated_4528">
+    <value>1 process</value>
+  </data>
+<data name="Recreated_4529">
+    <value>{0} processes</value>
+  </data>
+<data name="Recreated_4530">
+    <value>{0} of {1} processes</value>
+  </data>
+<data name="Recreated_4531">
+    <value>Use 64-bit dnSpy to attach to 64-bit processes.</value>
+  </data>
+<data name="Recreated_4532">
+    <value>Use 32-bit dnSpy to attach to 32-bit processes.</value>
+  </data>
+<data name="Recreated_4533">
+    <value>Search for a process</value>
+  </data>
+<data name="Recreated_4534">
+    <value>Filter matches columns with -p (process), -i (ID), -t (title), -T (type), -a (architecture), -f (filename), -c (command line) or plain text. Refresh re-enumerates running processes.</value>
+  </data>
+<data name="Recreated_4535">
+    <value>(unnamed)</value>
+  </data>
+<data name="Recreated_4536">
+    <value>Yes</value>
+  </data>
+<data name="Recreated_4537">
+    <value>No</value>
+  </data>
+<data name="Recreated_4538">
+    <value>Open {0} from process memory at 0x{1:X}.</value>
+  </data>
+<data name="Recreated_4539">
+    <value>Open a debug session and refresh with module ranges to resolve a live module address.</value>
+  </data>
+<data name="Recreated_4540">
+    <value>Pause when module loads</value>
+  </data>
+<data name="Recreated_4541">
+    <value>Function breakpoint (.cctor / entry)</value>
+  </data>
+<data name="Recreated_4542">
+    <value>Any</value>
+  </data>
+<data name="Recreated_4543">
+    <value>Modules are collected from DAP module events while a debug session is active. Start or attach to a session, then click Refresh.</value>
+  </data>
+<data name="Recreated_4544">
+    <value>Modules are collected from DAP module events (netcoredbg does not implement the DAP 'modules' request: E_NOTIMPL 0x80004001). Module addresses/sizes are resolved from a live ClrMD/module range attach when available; missing fields are shown as —.</value>
+  </data>
+<data name="Recreated_4545">
+    <value>Search for a module</value>
+  </data>
+<data name="Recreated_4546">
+    <value>Open {0} at 0x{1:X} in a Memory window; editable buffers write back when the engine supports memory writes.</value>
+  </data>
+<data name="Recreated_4547">
+    <value>Show in Memory needs a loaded module address. Refresh module ranges while a debug session is active; then choose Memory 1-4.</value>
+  </data>
+<data name="Recreated_4548">
+    <value>1 module</value>
+  </data>
+<data name="Recreated_4549">
+    <value>{0} modules</value>
+  </data>
+<data name="Recreated_4550">
+    <value>{0} of {1} modules</value>
+  </data>
+<data name="Recreated_4551">
+    <value>Module ranges are unavailable.</value>
+  </data>
+<data name="Recreated_4552">
+    <value>Resolved addresses for {0} of {1} module(s) from ClrMD.</value>
+  </data>
+<data name="Recreated_4553">
+    <value>Module ranges failed: {0}</value>
+  </data>
+<data name="Recreated_4554">
+    <value>The module has no file path.</value>
+  </data>
+<data name="Recreated_4555">
+    <value>Containing folder not found for {0}.</value>
+  </data>
+<data name="Recreated_4556">
+    <value>Opened folder {0}.</value>
+  </data>
+<data name="Recreated_4557">
+    <value>Could not open folder: {0}</value>
+  </data>
+<data name="Recreated_4558">
+    <value>No module selected.</value>
+  </data>
+<data name="Recreated_4559">
+    <value>Workspace navigation is not available in this window.</value>
+  </data>
+<data name="Recreated_4560">
+    <value>Module {0} has no path to open.</value>
+  </data>
+<data name="Recreated_4561">
+    <value>Module file not found: {0}. Use 'Open Module from Memory' to load the live image.</value>
+  </data>
+<data name="Recreated_4562">
+    <value>Could not load module {0} into the workspace.</value>
+  </data>
+<data name="Recreated_4563">
+    <value>Module {0} is not loaded in the workspace.</value>
+  </data>
+<data name="Recreated_4564">
+    <value>Selected module {0} in Assembly Explorer.</value>
+  </data>
+<data name="Recreated_4565">
+    <value>Workspace loading is not available in this window.</value>
+  </data>
+<data name="Recreated_4566">
+    <value>Loaded {0} into the workspace.</value>
+  </data>
+<data name="Recreated_4567">
+    <value>Could not load {0}.</value>
+  </data>
+<data name="Recreated_4568">
+    <value>{0} has no in-memory address. Refresh while a debug session is paused.</value>
+  </data>
+<data name="Recreated_4569">
+    <value>{0} has no known in-memory image size. Refresh module ranges first.</value>
+  </data>
+<data name="Recreated_4570">
+    <value>Reading process memory requires a debug engine with extended memory support.</value>
+  </data>
+<data name="Recreated_4571">
+    <value>Cancelled.</value>
+  </data>
+<data name="Recreated_4572">
+    <value>no bytes returned</value>
+  </data>
+<data name="Recreated_4573">
+    <value>Could not read {0} from memory: {1}</value>
+  </data>
+<data name="Recreated_4574">
+    <value>Loaded {0} from process memory ({1} bytes).</value>
+  </data>
+<data name="Recreated_4575">
+    <value>Could not load {0} from memory: {1}</value>
+  </data>
+<data name="Recreated_4576">
+    <value>{0} has no in-memory address. Refresh while a debug session is active.</value>
+  </data>
+<data name="Recreated_4577">
+    <value>The Debugger window is not available in this window.</value>
+  </data>
+<data name="Recreated_4578">
+    <value>Showing {0} at 0x{1:X} in Memory {2}.</value>
+  </data>
+<data name="Recreated_4579">
+    <value>Could not open Memory {0} for {1}.</value>
+  </data>
+<data name="Recreated_4580">
+    <value>Save is not available in this window.</value>
+  </data>
+<data name="Recreated_4581">
+    <value>{0} has no disk path and no in-memory range to save from.</value>
+  </data>
+<data name="Recreated_4582">
+    <value>Save Module</value>
+  </data>
+<data name="Recreated_4583">
+    <value>Save cancelled.</value>
+  </data>
+<data name="Recreated_4584">
+    <value>Saved {0} from process memory ({1} bytes) to {2}.</value>
+  </data>
+<data name="Recreated_4585">
+    <value>Saved {0} to {1}.</value>
+  </data>
+<data name="Recreated_4586">
+    <value>Module file not found: {0}</value>
+  </data>
+<data name="Recreated_4587">
+    <value>Log: {0}</value>
+  </data>
+<data name="Recreated_4588">
+    <value>Log (break): {0}</value>
+  </data>
+<data name="Recreated_4589">
+    <value>(function)</value>
+  </data>
+<data name="Recreated_4590">
+    <value>Pending</value>
+  </data>
+<data name="Recreated_4591">
+    <value>Verified</value>
+  </data>
+<data name="Recreated_4592">
+    <value>Unverified</value>
+  </data>
+<data name="Recreated_4593">
+    <value> (when changed)</value>
+  </data>
+<data name="Recreated_4594">
+    <value>Condition{0}: {1}</value>
+  </data>
+<data name="Recreated_4595">
+    <value>Hit count: {0}</value>
+  </data>
+<data name="Recreated_4596">
+    <value>Filter: {0}</value>
+  </data>
+<data name="Recreated_4597">
+    <value>Disabled — not sent to the debugger</value>
+  </data>
+<data name="Recreated_4598">
+    <value>Pending — binds when the session starts</value>
+  </data>
+<data name="Recreated_4599">
+    <value>Pending — not yet bound</value>
+  </data>
+<data name="Recreated_4600">
+    <value>Bound</value>
+  </data>
+<data name="Recreated_4601">
+    <value>
+Temporary (Run To Cursor); removed when execution stops.</value>
+  </data>
+<data name="Recreated_4602">
+    <value>
+Labels: </value>
+  </data>
+<data name="Recreated_4603">
+    <value>
+Hits: </value>
+  </data>
+<data name="Recreated_4604">
+    <value>(unknown)</value>
+  </data>
+<data name="Recreated_4605">
+    <value>Unknown</value>
+  </data>
+<data name="Recreated_4606">
+    <value>Lowest</value>
+  </data>
+<data name="Recreated_4607">
+    <value>BelowNormal</value>
+  </data>
+<data name="Recreated_4608">
+    <value>Normal</value>
+  </data>
+<data name="Recreated_4609">
+    <value>AboveNormal</value>
+  </data>
+<data name="Recreated_4610">
+    <value>Highest</value>
+  </data>
+<data name="Recreated_4611">
+    <value>[frozen] </value>
+  </data>
+<data name="Recreated_4612">
+    <value>{0}Thread {1}</value>
+  </data>
+<data name="Recreated_4613">
+    <value>{0}#{1}  {2} ({3})</value>
+  </data>
+<data name="Recreated_4614">
+    <value>{0}#{1}  {2}</value>
+  </data>
+<data name="Recreated_4615">
+    <value>Thread {0}: {1} (managed {2}, {3})</value>
+  </data>
+<data name="Recreated_4616">
+    <value> (alias: {0})</value>
+  </data>
+<data name="Recreated_4617">
+    <value>
+State: {0}</value>
+  </data>
+<data name="Recreated_4618">
+    <value>
+Location: {0}</value>
+  </data>
+<data name="Recreated_4619">
+    <value>
+AppDomain: {0}</value>
+  </data>
+<data name="Recreated_4620">
+    <value>
+Process: {0}</value>
+  </data>
+<data name="Recreated_4621">
+    <value>
+(frozen)</value>
+  </data>
+<data name="Recreated_4622">
+    <value>(no source)</value>
+  </data>
+<data name="Recreated_4623">
+    <value>(unknown module)</value>
+  </data>
+<data name="Recreated_4624">
+    <value>Scope</value>
+  </data>
+<data name="Recreated_4625">
+    <value>(loading…)</value>
+  </data>
+<data name="Recreated_4626">
+    <value>(expand to load)</value>
+  </data>
+<data name="Recreated_4627">
+    <value>(no child values)</value>
+  </data>
+<data name="Recreated_4628">
+    <value>(unavailable)</value>
+  </data>
+<data name="Recreated_4629">
+    <value>{0} (derived{1})</value>
+  </data>
+<data name="Recreated_4630">
+    <value>Evaluation failed.</value>
+  </data>
+<data name="Recreated_4631">
+    <value>(unnamed module)</value>
+  </data>
+<data name="Recreated_4632">
+    <value>Launching</value>
+  </data>
+<data name="Recreated_4633">
+    <value>Running</value>
+  </data>
+<data name="Recreated_4634">
+    <value>Paused</value>
+  </data>
+<data name="Recreated_4635">
+    <value>Paused ({0})</value>
+  </data>
+<data name="Recreated_4636">
+    <value>Exited ({0})</value>
+  </data>
+<data name="Recreated_4637">
+    <value>Exited</value>
+  </data>
+<data name="Recreated_4638">
+    <value>Not debugging</value>
+  </data>
+<data name="Recreated_4639">
+    <value>Debugger service is not available. Ensure the debugger extension is loaded.</value>
+  </data>
+<data name="Recreated_4640">
+    <value>Ready. Set breakpoints and launch a program (or attach to a process).</value>
+  </data>
+<data name="Recreated_4641">
+    <value>Debugger extension unavailable</value>
+  </data>
+<data name="Recreated_4642">
+    <value>DAP debugger ready</value>
+  </data>
+<data name="Recreated_4643">
+    <value>Show in Memory reads process memory using DAP readMemory (adapter advertises supportsReadMemoryRequest).</value>
+  </data>
+<data name="Recreated_4644">
+    <value>Show in Memory reads process memory through the ClrMD fallback (adapter does not advertise supportsReadMemoryRequest).</value>
+  </data>
+<data name="Recreated_4645">
+    <value>Show in Memory is unavailable: the debugger service does not expose memory reads.</value>
+  </data>
+<data name="Recreated_4646">
+    <value>Edit watch result via DAP setExpression (adapter advertises supportsSetExpression).</value>
+  </data>
+<data name="Recreated_4647">
+    <value>Editing a watch result is unavailable: the adapter does not advertise DAP supportsSetExpression.</value>
+  </data>
+<data name="Recreated_4648">
+    <value>Set Next Statement uses DAP gotoTargets + goto (adapter advertises supportsGotoTargetsRequest).</value>
+  </data>
+<data name="Recreated_4649">
+    <value>Set Next Statement is not supported by the current debug adapter: DAP supportsGotoTargetsRequest is false; netcoredbg returns E_NOTIMPL (0x80004001) for gotoTargets/goto. No temporary-breakpoint simulation is used.</value>
+  </data>
+<data name="Recreated_4650">
+    <value>Unwind to Frame uses the adapter's unwindToFrame operation.</value>
+  </data>
+<data name="Recreated_4651">
+    <value>Unwind to Frame is not supported by the netcoredbg adapter (DAP has no unwind-to-frame request).</value>
+  </data>
+<data name="Recreated_4652">
+    <value>Edit and Continue generates a real Roslyn metadata/IL/PDB delta and sends it through the patched netcoredbg applyDeltas request (ICorDebugModule2::ApplyChanges).</value>
+  </data>
+<data name="Recreated_4653">
+    <value>Edit and Continue is not supported by the current debug adapter (it does not advertise supportsEditAndContinue / applyDeltas).</value>
+  </data>
+<data name="Recreated_4654">
+    <value>Edited local buffer only (no live base address).</value>
+  </data>
+<data name="Recreated_4655">
+    <value>Edited local buffer (length changed; live write not possible).</value>
+  </data>
+<data name="Recreated_4656">
+    <value>Edited local memory buffer; the active debug engine has no memory write support.</value>
+  </data>
+<data name="Recreated_4657">
+    <value>Wrote {0} byte(s) at 0x{1:X} to the debuggee ({2}).</value>
+  </data>
+<data name="Recreated_4658">
+    <value>Edited local buffer; live memory write failed: {0}</value>
+  </data>
+<data name="Recreated_4659">
+    <value>IL (managed) — managed IL disassembly, not native machine code.</value>
+  </data>
+<data name="Recreated_4660">
+    <value>1 line</value>
+  </data>
+<data name="Recreated_4661">
+    <value>{0} lines</value>
+  </data>
+<data name="Recreated_4662">
+    <value>Enter a valid hexadecimal memory address (for example 0x7f... or 7ff...).</value>
+  </data>
+<data name="Recreated_4663">
+    <value>Enter a positive byte count (decimal, or 0x-prefixed hex).</value>
+  </data>
+<data name="Recreated_4664">
+    <value>Memory reading is unavailable: the debugger service does not implement IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4665">
+    <value>Address 0x0 is not readable.</value>
+  </data>
+<data name="Recreated_4666">
+    <value>Reading {0} byte(s) at 0x{1:X}…</value>
+  </data>
+<data name="Recreated_4667">
+    <value>Reading memory at 0x{0:X} failed.</value>
+  </data>
+<data name="Recreated_4668">
+    <value>Process memory</value>
+  </data>
+<data name="Recreated_4669">
+    <value>{0} (fallback; DAP readMemory error: {1})</value>
+  </data>
+<data name="Recreated_4670">
+    <value>Memory 0x{0:X}</value>
+  </data>
+<data name="Recreated_4671">
+    <value>Read {0} byte(s) at 0x{1:X} from {2}.</value>
+  </data>
+<data name="Recreated_4672">
+    <value>Memory: read {0} byte(s) at 0x{1:X} via {2}.</value>
+  </data>
+<data name="Recreated_4673">
+    <value>Reading memory at 0x{0:X} failed: {1}</value>
+  </data>
+<data name="Recreated_4674">
+    <value>Module ranges are unavailable: the debugger service does not implement IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4675">
+    <value>Could not read module ranges.</value>
+  </data>
+<data name="Recreated_4676">
+    <value>Module ranges: {0}</value>
+  </data>
+<data name="Recreated_4677">
+    <value>1 module range (ClrMD read-only attach)</value>
+  </data>
+<data name="Recreated_4678">
+    <value>{0} module ranges (ClrMD read-only attach)</value>
+  </data>
+<data name="Recreated_4679">
+    <value>Show in Memory is unavailable for '{0}': the variable has no memory address (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4680">
+    <value>Module {0}</value>
+  </data>
+<data name="Recreated_4681">
+    <value>Enter hexadecimal bytes (for example 4D 5A) or text to find.</value>
+  </data>
+<data name="Recreated_4682">
+    <value>Pattern not found in {0}.</value>
+  </data>
+<data name="Recreated_4683">
+    <value>Found at offset 0x{0:X} (address 0x{1:X}).</value>
+  </data>
+<data name="Recreated_4684">
+    <value>Saved {0} byte(s) to {1}.</value>
+  </data>
+<data name="Recreated_4685">
+    <value>Enter a valid hexadecimal address to disassemble (for example 0x7f... or 7ff...).</value>
+  </data>
+<data name="Recreated_4686">
+    <value>Disassembly is unavailable: the debugger service does not implement IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4687">
+    <value>Address 0x0 cannot be disassembled.</value>
+  </data>
+<data name="Recreated_4688">
+    <value>Disassembling at 0x{0:X}…</value>
+  </data>
+<data name="Recreated_4689">
+    <value>Disassembling at 0x{0:X} failed.</value>
+  </data>
+<data name="Recreated_4690">
+    <value>Native disassembly</value>
+  </data>
+<data name="Recreated_4691">
+    <value>{0} (fallback; DAP disassemble error: {1})</value>
+  </data>
+<data name="Recreated_4692">
+    <value> from {0}</value>
+  </data>
+<data name="Recreated_4693">
+    <value>Disassembled {0} instruction(s) at 0x{1:X}{2} via {3}.</value>
+  </data>
+<data name="Recreated_4694">
+    <value>Disassembly: {0} instruction(s) at 0x{1:X} via {2}.</value>
+  </data>
+<data name="Recreated_4695">
+    <value>Disassembling at 0x{0:X} failed: {1}</value>
+  </data>
+<data name="Recreated_4696">
+    <value>Wait until the debuggee is paused to disassemble the current frame.</value>
+  </data>
+<data name="Recreated_4697">
+    <value>No application stack frame is selected.</value>
+  </data>
+<data name="Recreated_4698">
+    <value>Resolving instruction pointer for {0}…</value>
+  </data>
+<data name="Recreated_4699">
+    <value>instruction pointer</value>
+  </data>
+<data name="Recreated_4700">
+    <value>Native disassembly at 0x{0:X} ({1}) for {2}.</value>
+  </data>
+<data name="Recreated_4701">
+    <value>the adapter and stack walk returned no instruction pointer</value>
+  </data>
+<data name="Recreated_4702">
+    <value>native disassembly failed</value>
+  </data>
+<data name="Recreated_4703">
+    <value>Could not show disassembly for {0}: native instruction pointer unavailable ({1}); managed IL disassembly failed ({2}).</value>
+  </data>
+<data name="Recreated_4704">
+    <value>IL (managed)</value>
+  </data>
+<data name="Recreated_4705">
+    <value>Native instruction pointer unavailable ({0}); showing IL (managed) disassembly for {1}.</value>
+  </data>
+<data name="Recreated_4706">
+    <value>Disassembly: showing IL (managed) for {0} (native IP unavailable: {1}).</value>
+  </data>
+<data name="Recreated_4707">
+    <value>the frame module '{0}' is not loaded in the workspace</value>
+  </data>
+<data name="Recreated_4708">
+    <value>could not parse method name from '{0}'</value>
+  </data>
+<data name="Recreated_4709">
+    <value>method '{0}' was not found in '{1}'</value>
+  </data>
+<data name="Recreated_4710">
+    <value>the IL decompiler returned no text</value>
+  </data>
+<data name="Recreated_4711">
+    <value>cancelled</value>
+  </data>
+<data name="Recreated_4712">
+    <value>The debugger window is closed.</value>
+  </data>
+<data name="Recreated_4713">
+    <value>Set Next Statement is unavailable: the debugger service does not implement IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4714">
+    <value>Set Next Statement requires a stopped thread.</value>
+  </data>
+<data name="Recreated_4715">
+    <value>Set Next Statement moved execution to {0}:{1}</value>
+  </data>
+<data name="Recreated_4716">
+    <value> (goto target {0}).</value>
+  </data>
+<data name="Recreated_4717">
+    <value>Set Next Statement failed.</value>
+  </data>
+<data name="Recreated_4718">
+    <value>Set Next Statement failed: {0}</value>
+  </data>
+<data name="Recreated_4719">
+    <value>Set Next Statement was cancelled.</value>
+  </data>
+<data name="Recreated_4720">
+    <value>Unwind to Frame requires a selected stack frame.</value>
+  </data>
+<data name="Recreated_4721">
+    <value>Unwind to Frame is unavailable: the debugger service does not implement IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4722">
+    <value>Unwound execution to {0}.</value>
+  </data>
+<data name="Recreated_4723">
+    <value>Unwind to Frame failed.</value>
+  </data>
+<data name="Recreated_4724">
+    <value>Unwind to Frame failed: {0}</value>
+  </data>
+<data name="Recreated_4725">
+    <value>Edit and Continue is unavailable: the debugger service does not implement IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4726">
+    <value>No edited method body is available for the current stopped method.</value>
+  </data>
+<data name="Recreated_4727">
+    <value>Edit and Continue: {0}</value>
+  </data>
+<data name="Recreated_4728">
+    <value>Roslyn EnC delta generation failed.</value>
+  </data>
+<data name="Recreated_4729">
+    <value>Edit and Continue changes applied.</value>
+  </data>
+<data name="Recreated_4730">
+    <value>Edit and Continue failed.</value>
+  </data>
+<data name="Recreated_4731">
+    <value>Edit and Continue failed: {0}</value>
+  </data>
+<data name="Recreated_4732">
+    <value>Wait until the debuggee is paused in the method to edit.</value>
+  </data>
+<data name="Recreated_4733">
+    <value>No stack frame is selected.</value>
+  </data>
+<data name="Recreated_4734">
+    <value>The stopped frame's module '{0}' is not loaded in the workspace.</value>
+  </data>
+<data name="Recreated_4735">
+    <value>No edited method body found for {0}. Open the method's IL Instructions dialog and edit its body before invoking Edit and Continue.</value>
+  </data>
+<data name="Recreated_4736">
+    <value>Could not find method '{0}' in module '{1}'.</value>
+  </data>
+<data name="Recreated_4737">
+    <value>Original method token 0x{0:X8} was not found in '{1}'.</value>
+  </data>
+<data name="Recreated_4738">
+    <value>The workspace body of {0} matches the original module; edit its IL in IL Instructions before invoking Edit and Continue.</value>
+  </data>
+<data name="Recreated_4739">
+    <value>empty output</value>
+  </data>
+<data name="Recreated_4740">
+    <value>Decompiling the edited method {0} failed: {1}</value>
+  </data>
+<data name="Recreated_4741">
+    <value>Original source '{0}' is unavailable and decompiling the original module failed: {1}</value>
+  </data>
+<data name="Recreated_4742">
+    <value>Could not splice the edited method body into the source.</value>
+  </data>
+<data name="Recreated_4743">
+    <value>Launching…</value>
+  </data>
+<data name="Recreated_4744">
+    <value>Paused at breakpoint</value>
+  </data>
+<data name="Recreated_4745">
+    <value>Paused at entry</value>
+  </data>
+<data name="Recreated_4746">
+    <value>Paused (step)</value>
+  </data>
+<data name="Recreated_4747">
+    <value>Paused (exception)</value>
+  </data>
+<data name="Recreated_4748">
+    <value>Paused (module load)</value>
+  </data>
+<data name="Recreated_4749">
+    <value>Exited (code {0})</value>
+  </data>
+<data name="Recreated_4750">
+    <value>No env vars</value>
+  </data>
+<data name="Recreated_4751">
+    <value>1 env var</value>
+  </data>
+<data name="Recreated_4752">
+    <value>{0} env vars</value>
+  </data>
+<data name="Recreated_4753">
+    <value>No process</value>
+  </data>
+<data name="Recreated_4754">
+    <value>Exception</value>
+  </data>
+<data name="Recreated_4755">
+    <value> [{0}]</value>
+  </data>
+<data name="Recreated_4756">
+    <value>Status</value>
+  </data>
+<data name="Recreated_4757">
+    <value>1 breakpoint</value>
+  </data>
+<data name="Recreated_4758">
+    <value>{0} breakpoints</value>
+  </data>
+<data name="Recreated_4759">
+    <value>Managed ID</value>
+  </data>
+<data name="Recreated_4760">
+    <value>Priority</value>
+  </data>
+<data name="Recreated_4761">
+    <value>Affinity mask</value>
+  </data>
+<data name="Recreated_4762">
+    <value>Suspended count</value>
+  </data>
+<data name="Recreated_4763">
+    <value>No frame selected</value>
+  </data>
+<data name="Recreated_4764">
+    <value>Invalid environment variables.</value>
+  </data>
+<data name="Recreated_4765">
+    <value>Debugger service is not available.</value>
+  </data>
+<data name="Recreated_4766">
+    <value>Enter a program path to launch (a .dll or executable).</value>
+  </data>
+<data name="Recreated_4767">
+    <value>A debug operation is already in progress.</value>
+  </data>
+<data name="Recreated_4768">
+    <value>Environment variables require an advanced DAP debugger service.</value>
+  </data>
+<data name="Recreated_4769">
+    <value>Launch failed</value>
+  </data>
+<data name="Recreated_4770">
+    <value>Enter a valid positive process id to attach.</value>
+  </data>
+<data name="Recreated_4771">
+    <value>Attach failed</value>
+  </data>
+<data name="Recreated_4772">
+    <value>Break all requested.</value>
+  </data>
+<data name="Recreated_4773">
+    <value>The debuggee is not running.</value>
+  </data>
+<data name="Recreated_4774">
+    <value>Pausing…</value>
+  </data>
+<data name="Recreated_4775">
+    <value>The debuggee is not paused.</value>
+  </data>
+<data name="Recreated_4776">
+    <value>Stopping process…</value>
+  </data>
+<data name="Recreated_4777">
+    <value>Process stopped.</value>
+  </data>
+<data name="Recreated_4778">
+    <value>Stopping debug session…</value>
+  </data>
+<data name="Recreated_4779">
+    <value>Detach is only available for a debug session.</value>
+  </data>
+<data name="Recreated_4780">
+    <value>Detach is not supported by the current debugger adapter.</value>
+  </data>
+<data name="Recreated_4781">
+    <value>Detaching from debuggee…</value>
+  </data>
+<data name="Recreated_4782">
+    <value>Detached — the debuggee continues running without the debugger.</value>
+  </data>
+<data name="Recreated_4783">
+    <value>Restart is only available for a debug session.</value>
+  </data>
+<data name="Recreated_4784">
+    <value>Restart is only available after launching a program (not after attaching).</value>
+  </data>
+<data name="Recreated_4785">
+    <value>Restarting debug session…</value>
+  </data>
+<data name="Recreated_4786">
+    <value>Start Without Debugging requires the debugger extension.</value>
+  </data>
+<data name="Recreated_4787">
+    <value>Start without debugging failed</value>
+  </data>
+<data name="Recreated_4788">
+    <value>Enter one or more positive line numbers (for example 13 or 13; 14).</value>
+  </data>
+<data name="Recreated_4789">
+    <value>Enter a source file path for the breakpoint(s).</value>
+  </data>
+<data name="Recreated_4790">
+    <value>Enter at least one line number for the breakpoint(s).</value>
+  </data>
+<data name="Recreated_4791">
+    <value>Continuing…</value>
+  </data>
+<data name="Recreated_4792">
+    <value>Continuing</value>
+  </data>
+<data name="Recreated_4793">
+    <value>Stepping over…</value>
+  </data>
+<data name="Recreated_4794">
+    <value>Step over</value>
+  </data>
+<data name="Recreated_4795">
+    <value>Stepping into…</value>
+  </data>
+<data name="Recreated_4796">
+    <value>Step into</value>
+  </data>
+<data name="Recreated_4797">
+    <value>Stepping out…</value>
+  </data>
+<data name="Recreated_4798">
+    <value>Step out</value>
+  </data>
+<data name="Recreated_4799">
+    <value>The program path is a directory, not a program: {0}</value>
+  </data>
+<data name="Recreated_4800">
+    <value>Running — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4801">
+    <value>Attaching to process {0}…</value>
+  </data>
+<data name="Recreated_4802">
+    <value>Attached to process {0} — running.</value>
+  </data>
+<data name="Recreated_4803">
+    <value>Continue failed for {0}: {1}</value>
+  </data>
+<data name="Recreated_4804">
+    <value>Break failed for {0}: {1}</value>
+  </data>
+<data name="Recreated_4805">
+    <value>Process {0} is not paused and cannot be stepped.</value>
+  </data>
+<data name="Recreated_4806">
+    <value>over</value>
+  </data>
+<data name="Recreated_4807">
+    <value>into</value>
+  </data>
+<data name="Recreated_4808">
+    <value>out</value>
+  </data>
+<data name="Recreated_4809">
+    <value>Stepping {0} ({1})…</value>
+  </data>
+<data name="Recreated_4810">
+    <value>Step failed for {0}: {1}</value>
+  </data>
+<data name="Recreated_4811">
+    <value>Detached</value>
+  </data>
+<data name="Recreated_4812">
+    <value>Detach failed for {0}: {1}</value>
+  </data>
+<data name="Recreated_4813">
+    <value>Terminate failed for {0}: {1}</value>
+  </data>
+<data name="Recreated_4814">
+    <value>Could not load inspection for {0}: {1}</value>
+  </data>
+<data name="Recreated_4815">
+    <value>{0} failed: {1}</value>
+  </data>
+<data name="Recreated_4816">
+    <value>Pause failed: {0}</value>
+  </data>
+<data name="Recreated_4817">
+    <value>Stop failed: {0}</value>
+  </data>
+<data name="Recreated_4818">
+    <value>Detach failed: {0}</value>
+  </data>
+<data name="Recreated_4819">
+    <value>Starting {0} without debugging…</value>
+  </data>
+<data name="Recreated_4820">
+    <value>Running without debugging — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4821">
+    <value>Invalid breakpoint line '{0}'. Line numbers must be positive.</value>
+  </data>
+<data name="Recreated_4822">
+    <value>Invalid source file path: {0}</value>
+  </data>
+<data name="Recreated_4823">
+    <value>Breakpoint hit counts reset.</value>
+  </data>
+<data name="Recreated_4824">
+    <value>No matching breakpoints to remove.</value>
+  </data>
+<data name="Recreated_4825">
+    <value>No matching breakpoints to toggle.</value>
+  </data>
+<data name="Recreated_4826">
+    <value>Breakpoint entries cannot be empty.</value>
+  </data>
+<data name="Recreated_4827">
+    <value>Function breakpoints are unsupported by the current adapter.</value>
+  </data>
+<data name="Recreated_4828">
+    <value>Pending — adapter does not support setFunctionBreakpoints</value>
+  </data>
+<data name="Recreated_4829">
+    <value>Reset hit count for {0}.</value>
+  </data>
+<data name="Recreated_4830">
+    <value>Name	Labels	Condition	Hit Count	Filter	When Hit	Module	Status</value>
+  </data>
+<data name="Recreated_4831">
+    <value>Exported {0} code and {1} module breakpoint(s) to {2}.</value>
+  </data>
+<data name="Recreated_4832">
+    <value>Could not export breakpoints: {0}</value>
+  </data>
+<data name="Recreated_4833">
+    <value>Breakpoint import failed: {0}</value>
+  </data>
+<data name="Recreated_4834">
+    <value> ({0} skipped)</value>
+  </data>
+<data name="Recreated_4835">
+    <value>Imported {0} code and {1} module breakpoint(s){2}.</value>
+  </data>
+<data name="Recreated_4836">
+    <value>Removed {0} matching breakpoint(s).</value>
+  </data>
+<data name="Recreated_4837">
+    <value>{0} {1} matching breakpoint(s).</value>
+  </data>
+<data name="Recreated_4838">
+    <value>{0} {1} breakpoint(s).</value>
+  </data>
+<data name="Recreated_4839">
+    <value>Duplicate breakpoint line {0}.</value>
+  </data>
+<data name="Recreated_4840">
+    <value>Function breakpoints: {0} of {1} verified.</value>
+  </data>
+<data name="Recreated_4841">
+    <value>Pending — {0}</value>
+  </data>
+<data name="Recreated_4842">
+    <value>Could not set function breakpoints: {0}</value>
+  </data>
+<data name="Recreated_4843">
+    <value>Could not set breakpoints for {0}: {1}</value>
+  </data>
+<data name="Recreated_4844">
+    <value>Breakpoints stored as pending for {0} ({1}).</value>
+  </data>
+<data name="Recreated_4845">
+    <value>Breakpoints set for {0}: {1} of {2} verified.</value>
+  </data>
+<data name="Recreated_4846">
+    <value>Breakpoints queued for {0}: {1} line(s). They bind when a session starts.</value>
+  </data>
+<data name="Recreated_4847">
+    <value>All breakpoints for {0} are disabled.</value>
+  </data>
+<data name="Recreated_4848">
+    <value>Enter an expression to evaluate.</value>
+  </data>
+<data name="Recreated_4849">
+    <value>No paused stack frame is available to evaluate the expression.</value>
+  </data>
+<data name="Recreated_4850">
+    <value>Visual Basic evaluation is not supported by the current debugger service.</value>
+  </data>
+<data name="Recreated_4851">
+    <value>Enter an expression for the watch.</value>
+  </data>
+<data name="Recreated_4852">
+    <value>Wait until the debuggee is paused to edit variable values.</value>
+  </data>
+<data name="Recreated_4853">
+    <value>The debugger rejected the new value.</value>
+  </data>
+<data name="Recreated_4854">
+    <value>Wait until the debuggee is paused to edit a watch result.</value>
+  </data>
+<data name="Recreated_4855">
+    <value>The selected frame has no source location.</value>
+  </data>
+<data name="Recreated_4856">
+    <value>The selected frame has no source location for Run To Cursor.</value>
+  </data>
+<data name="Recreated_4857">
+    <value>Run To Cursor requires a paused debug session and an open document.</value>
+  </data>
+<data name="Recreated_4858">
+    <value>Thread freeze is not supported by this debug adapter (missing supportsFreezeThread capability).</value>
+  </data>
+<data name="Recreated_4859">
+    <value>Thread freeze is not available: debugger service does not implement IDapThreadFreezeService.</value>
+  </data>
+<data name="Recreated_4860">
+    <value>The adapter rejected the thread freeze request.</value>
+  </data>
+<data name="Recreated_4861">
+    <value>Thread thaw is not supported by this debug adapter (missing supportsThawThread capability).</value>
+  </data>
+<data name="Recreated_4862">
+    <value>Thread thaw is not available: debugger service does not implement IDapThreadFreezeService.</value>
+  </data>
+<data name="Recreated_4863">
+    <value>The adapter rejected the thread thaw request.</value>
+  </data>
+<data name="Recreated_4864">
+    <value>Memory read failed.</value>
+  </data>
+<data name="Recreated_4865">
+    <value>Evaluated '{0}'.</value>
+  </data>
+<data name="Recreated_4866">
+    <value>Evaluation failed: {0}</value>
+  </data>
+<data name="Recreated_4867">
+    <value>'{0}' cannot be edited.</value>
+  </data>
+<data name="Recreated_4868">
+    <value>Set {0} = {1}.</value>
+  </data>
+<data name="Recreated_4869">
+    <value>Could not set {0}: {1}</value>
+  </data>
+<data name="Recreated_4870">
+    <value>Could not set '{0}': {1}</value>
+  </data>
+<data name="Recreated_4871">
+    <value>Disassembly (IL fallback) unavailable: module '{0}' is not loaded in the workspace.</value>
+  </data>
+<data name="Recreated_4872">
+    <value>Opened IL disassembly (fallback for native disassembly; netcoredbg has no DAP disassemble) for {0}.</value>
+  </data>
+<data name="Recreated_4873">
+    <value>Go to disassembly failed: {0}</value>
+  </data>
+<data name="Recreated_4874">
+    <value>Froze thread #{0}.</value>
+  </data>
+<data name="Recreated_4875">
+    <value>Thawed thread #{0}.</value>
+  </data>
+<data name="Recreated_4876">
+    <value>Freeze thread failed: {0}</value>
+  </data>
+<data name="Recreated_4877">
+    <value>Thaw thread failed: {0}</value>
+  </data>
+<data name="Recreated_4878">
+    <value>'{0}' has no DAP memoryReference.</value>
+  </data>
+<data name="Recreated_4879">
+    <value>Unsupported memoryReference format: '{0}'.</value>
+  </data>
+<data name="Recreated_4880">
+    <value>Read {0} bytes at 0x{1:X} for {2}.</value>
+  </data>
+<data name="Recreated_4881">
+    <value>Memory read failed: {0}</value>
+  </data>
+<data name="Recreated_4882">
+    <value>Could not apply exception settings: {0}</value>
+  </data>
+<data name="Recreated_4883">
+    <value>Exception settings failed: {0}</value>
+  </data>
+<data name="Recreated_4884">
+    <value>Process exited (no debugging).</value>
+  </data>
+<data name="Recreated_4885">
+    <value>Autos appear when paused in a frame.</value>
+  </data>
+<data name="Recreated_4886">
+    <value>The engine returned no auto variables for the current frame.</value>
+  </data>
+<data name="Recreated_4887">
+    <value>Static fields appear when paused in a frame with loaded workspace assemblies.</value>
+  </data>
+<data name="Recreated_4888">
+    <value>No static fields found for the current frame.</value>
+  </data>
+<data name="Recreated_4889">
+    <value>Process exited with code {0} (no debugging).</value>
+  </data>
+<data name="Recreated_4890">
+    <value>module loaded</value>
+  </data>
+<data name="Recreated_4891">
+    <value>Paused (module load) — {0}</value>
+  </data>
+<data name="Recreated_4892">
+    <value>Paused (exception) — {0}</value>
+  </data>
+<data name="Recreated_4893">
+    <value> — return value: {0}</value>
+  </data>
+<data name="Recreated_4894">
+    <value>{0} — could not load threads: {1}</value>
+  </data>
+<data name="Recreated_4895">
+    <value>Could not load threads: {0}</value>
+  </data>
+<data name="Recreated_4896">
+    <value>Could not load call stack: {0}</value>
+  </data>
+<data name="Recreated_4897">
+    <value>{0} — could not load call stack: {1}</value>
+  </data>
+<data name="Recreated_4898">
+    <value>{0} — inspection failed: {1}</value>
+  </data>
+<data name="Recreated_4899">
+    <value>property/operator method {0}</value>
+  </data>
+<data name="Recreated_4900">
+    <value>Just My Code system module {0}</value>
+  </data>
+<data name="Recreated_4901">
+    <value>system module {0}</value>
+  </data>
+<data name="Recreated_4902">
+    <value>non-primary module {0}</value>
+  </data>
+<data name="Recreated_4903">
+    <value>Step filtered: {0}; stepping out…</value>
+  </data>
+<data name="Recreated_4904">
+    <value>Step filtered ({0}) — stepping out…</value>
+  </data>
+<data name="Recreated_4905">
+    <value>Step filter failed: {0}</value>
+  </data>
+<data name="Recreated_4906">
+    <value>Continued</value>
+  </data>
+<data name="Recreated_4907">
+    <value>Could not load scopes: {0}</value>
+  </data>
+<data name="Recreated_4908">
+    <value>unavailable</value>
+  </data>
+<data name="Recreated_4909">
+    <value>Could not load variables for {0}: {1}</value>
+  </data>
+<data name="Recreated_4910">
+    <value>Parameters &amp; Locals</value>
+  </data>
+<data name="Recreated_4911">
+    <value>Debug session exited with code {0}.</value>
+  </data>
+<data name="Recreated_4912">
+    <value>Debug session terminated.</value>
+  </data>
+<data name="Recreated_4913">
+    <value>{0}: {1}</value>
+  </data>
+<data name="Recreated_4914">
+    <value> at thread {0}</value>
+  </data>
+<data name="Recreated_4915">
+    <value>paused</value>
+  </data>
+<data name="Recreated_4916">
+    <value>Paused ({0}){1}</value>
+  </data>
+<data name="Recreated_4917">
+    <value>unknown</value>
+  </data>
+<data name="Recreated_4918">
+    <value> — hit {0}:{1}</value>
+  </data>
+<data name="Recreated_4919">
+    <value> — {0}</value>
+  </data>
+<data name="Recreated_4920">
+    <value> · exited</value>
+  </data>
+<data name="Recreated_4921">
+    <value>PID {0} · {1}{2}</value>
+  </data>
+<data name="Recreated_4922">
+    <value>Launching {0}…</value>
+  </data>
+<data name="Recreated_4923">
+    <value>Module loaded: {0}</value>
+  </data>
+<data name="Recreated_4924">
+    <value>Autos failed: {0}</value>
+  </data>
+<data name="Recreated_4925">
+    <value>{0} auto variables from engine scopes (uncapped)</value>
+  </data>
+<data name="Recreated_4926">
+    <value>module</value>
+  </data>
+<data name="Recreated_4927">
+    <value>current method + declaring type</value>
+  </data>
+<data name="Recreated_4928">
+    <value>{0} static fields from engine evaluation (uncapped, {1})</value>
+  </data>
+<data name="Recreated_4929">
+    <value>Common Language Runtime Exceptions</value>
+  </data>
+<data name="Recreated_4930">
+    <value>COM / HRESULT Exceptions</value>
+  </data>
+<data name="Recreated_4931">
+    <value> (adapter error: {0})</value>
+  </data>
 </root>

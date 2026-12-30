@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Extensions;
 
@@ -15,6 +16,7 @@ public partial class EditExceptionConditionsDialog : Window
 
 	public EditExceptionConditionsDialog(IEnumerable<DebuggerExceptionCondition>? conditions)
 	{
+		Localization.EnsureResources();
 		ViewModel = new EditExceptionConditionsViewModel(conditions);
 		InitializeComponent();
 		DataContext = ViewModel;

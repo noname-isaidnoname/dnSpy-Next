@@ -4,7 +4,7 @@
 		xmlns:controls="using:DnSpy.App.Controls"
 		x:Class="DnSpy.App.Views.DebuggerWindow"
 		x:DataType="vm:DebuggerWindowViewModel"
-		Title="Debugger — dnSpy Next"
+		Title="{DynamicResource Loc_Recreated_4000}"
 		Width="1280" Height="820"
 		MinWidth="920" MinHeight="600"
 		WindowStartupLocation="CenterOwner"
@@ -130,63 +130,63 @@
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 			<Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" Margin="6,0">
 				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-					<Button x:Name="ContinueButton" Classes="toolbar" Content="▶ Continue" Command="{Binding ContinueCommand}"
-							ToolTip.Tip="Continue current process (F5)" />
-					<Button x:Name="PauseButton" Classes="toolbar" Content="Ⅱ Pause" Command="{Binding PauseCommand}"
-							ToolTip.Tip="Break / Pause current process (Ctrl+Alt+Break)" />
-					<Button x:Name="ContinueAllButton" Classes="toolbar" Content="▶▶ Continue All" Command="{Binding ContinueAllCommand}"
-							ToolTip.Tip="Continue every paused process" />
-					<Button x:Name="BreakAllButton" Classes="toolbar" Content="Ⅱ Break All" Command="{Binding BreakAllCommand}"
-							ToolTip.Tip="Break every running process" />
+					<Button x:Name="ContinueButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4001}" Command="{Binding ContinueCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4002}" />
+					<Button x:Name="PauseButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4003}" Command="{Binding PauseCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4004}" />
+					<Button x:Name="ContinueAllButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4005}" Command="{Binding ContinueAllCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4006}" />
+					<Button x:Name="BreakAllButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4007}" Command="{Binding BreakAllCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4008}" />
 					<Border Classes="toolbar-separator" />
-					<Button x:Name="StepOverButton" Classes="toolbar" Content="Step Over" Command="{Binding StepOverCommand}"
-							ToolTip.Tip="Step Over current process (F10)" />
-					<Button x:Name="StepIntoButton" Classes="toolbar" Content="Step Into" Command="{Binding StepIntoCommand}"
-							ToolTip.Tip="Step Into current process (F11)" />
-					<Button x:Name="StepOutButton" Classes="toolbar" Content="Step Out" Command="{Binding StepOutCommand}"
-							ToolTip.Tip="Step Out current process (Shift+F11)" />
-					<Button x:Name="SetNextStatementButton" Classes="toolbar" Content="Set Next Stmt" IsEnabled="{Binding CanSetNextStatement}"
+					<Button x:Name="StepOverButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4009}" Command="{Binding StepOverCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4010}" />
+					<Button x:Name="StepIntoButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4011}" Command="{Binding StepIntoCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4012}" />
+					<Button x:Name="StepOutButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4013}" Command="{Binding StepOutCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4014}" />
+					<Button x:Name="SetNextStatementButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4015}" IsEnabled="{Binding CanSetNextStatement}"
 							Click="SetNextStatementButton_Click" ToolTip.Tip="{Binding SetNextStatementSupportText}" />
-					<Button x:Name="UnwindToFrameButton" Classes="toolbar" Content="Unwind" Command="{Binding UnwindToFrameCommand}"
+					<Button x:Name="UnwindToFrameButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4016}" Command="{Binding UnwindToFrameCommand}"
 							ToolTip.Tip="{Binding UnwindToFrameSupportText}" />
-					<Button x:Name="EditAndContinueButton" Classes="toolbar" Content="EnC" Command="{Binding EditAndContinueCommand}"
+					<Button x:Name="EditAndContinueButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4017}" Command="{Binding EditAndContinueCommand}"
 							ToolTip.Tip="{Binding EditAndContinueSupportText}" />
 					<Border Classes="toolbar-separator" />
-					<Button x:Name="StopButton" Classes="toolbar" Content="■ Stop" Command="{Binding StopCommand}"
-							ToolTip.Tip="Stop debugging (Shift+F5)" />
-					<Button x:Name="DetachButton" Classes="toolbar" Content="Detach" Command="{Binding DetachCommand}"
-							ToolTip.Tip="Detach from the debuggee and leave it running (disconnect, terminateDebuggee=false)" />
-					<Button x:Name="DetachAllButton" Classes="toolbar" Content="Detach All" Command="{Binding DetachAllCommand}"
-							ToolTip.Tip="Detach every attached/launched process" />
-					<Button x:Name="TerminateAllButton" Classes="toolbar" Content="Terminate All" Command="{Binding TerminateAllCommand}"
-							ToolTip.Tip="Terminate every debug session" />
-					<Button x:Name="RestartButton" Classes="toolbar" Content="⟲ Restart" Command="{Binding RestartCommand}"
-							ToolTip.Tip="Terminate and relaunch the last launched program with the same options" />
+					<Button x:Name="StopButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4018}" Command="{Binding StopCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4019}" />
+					<Button x:Name="DetachButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4020}" Command="{Binding DetachCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4021}" />
+					<Button x:Name="DetachAllButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_2012}" Command="{Binding DetachAllCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4022}" />
+					<Button x:Name="TerminateAllButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_2013}" Command="{Binding TerminateAllCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4023}" />
+					<Button x:Name="RestartButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4024}" Command="{Binding RestartCommand}"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4025}" />
 					<Border Classes="toolbar-separator" />
-					<Button x:Name="ExceptionSettingsButton" Classes="toolbar" Content="Exceptions…" Click="ExceptionSettings_Click"
-							ToolTip.Tip="Configure exception breakpoints (break when thrown per exception type)" />
-					<Button x:Name="ModulesButton" Classes="toolbar" Content="Modules…" Click="Modules_Click"
-							ToolTip.Tip="Show loaded modules collected from DAP module events, workspace actions and module breakpoints" />
+					<Button x:Name="ExceptionSettingsButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4026}" Click="ExceptionSettings_Click"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4027}" />
+					<Button x:Name="ModulesButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4028}" Click="Modules_Click"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4029}" />
 					<Border Classes="toolbar-separator" />
-					<Button x:Name="MemoryPaneButton" Classes="toolbar" Content="Memory" Click="ToggleMemoryPane_Click"
-							ToolTip.Tip="Show/hide the Memory pane (read-only process memory in HexView; DAP readMemory when supported, otherwise ClrMD read-only attach)" />
-					<Button x:Name="DisassemblyPaneButton" Classes="toolbar" Content="Disassembly" Click="ToggleDisassemblyPane_Click"
-							ToolTip.Tip="Show/hide the Disassembly pane (DAP disassemble when supported, otherwise ClrMD + Iced.Intel; falls back to labelled IL (managed) when no instruction pointer exists)" />
+					<Button x:Name="MemoryPaneButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4030}" Click="ToggleMemoryPane_Click"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4031}" />
+					<Button x:Name="DisassemblyPaneButton" Classes="toolbar" Content="{DynamicResource Loc_Disassembly_TabTitle}" Click="ToggleDisassemblyPane_Click"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4032}" />
 
-					<Button x:Name="PanesButton" Classes="toolbar" Content="Panes ▾" ToolTip.Tip="Show/hide debugger panes (persisted)">
+					<Button x:Name="PanesButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_4033}" ToolTip.Tip="{DynamicResource Loc_Recreated_4034}">
 						<Button.Flyout>
 							<MenuFlyout>
-								<MenuItem x:Name="ToggleBreakpointsPaneItem" Header="Breakpoints" ToggleType="CheckBox" IsChecked="{Binding ShowBreakpointsPane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleProcessesPaneItem" Header="Processes" ToggleType="CheckBox" IsChecked="{Binding ShowProcessesPane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleThreadsPaneItem" Header="Threads" ToggleType="CheckBox" IsChecked="{Binding ShowThreadsPane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleCallStackPaneItem" Header="Call Stack" ToggleType="CheckBox" IsChecked="{Binding ShowCallStackPane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleVariablesPaneItem" Header="Variables / Locals" ToggleType="CheckBox" IsChecked="{Binding ShowVariablesPane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleAutosPaneItem" Header="Autos" ToggleType="CheckBox" IsChecked="{Binding ShowAutosPane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleStaticFieldsPaneItem" Header="Static Fields" ToggleType="CheckBox" IsChecked="{Binding ShowStaticFieldsPane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleEvaluatePaneItem" Header="Evaluate / Watch" ToggleType="CheckBox" IsChecked="{Binding ShowEvaluatePane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleOutputPaneItem" Header="Output" ToggleType="CheckBox" IsChecked="{Binding ShowOutputPane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleMemoryPaneItem" Header="Memory" ToggleType="CheckBox" IsChecked="{Binding ShowMemoryPane, Mode=TwoWay}" />
-								<MenuItem x:Name="ToggleDisassemblyPaneItem" Header="Disassembly" ToggleType="CheckBox" IsChecked="{Binding ShowDisassemblyPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleBreakpointsPaneItem" Tag="Recreated_4035" ToggleType="CheckBox" IsChecked="{Binding ShowBreakpointsPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleProcessesPaneItem" Tag="Recreated_4036" ToggleType="CheckBox" IsChecked="{Binding ShowProcessesPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleThreadsPaneItem" Tag="Recreated_4037" ToggleType="CheckBox" IsChecked="{Binding ShowThreadsPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleCallStackPaneItem" Tag="Recreated_4038" ToggleType="CheckBox" IsChecked="{Binding ShowCallStackPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleVariablesPaneItem" Tag="Recreated_4039" ToggleType="CheckBox" IsChecked="{Binding ShowVariablesPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleAutosPaneItem" Tag="Recreated_4040" ToggleType="CheckBox" IsChecked="{Binding ShowAutosPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleStaticFieldsPaneItem" Tag="Recreated_4041" ToggleType="CheckBox" IsChecked="{Binding ShowStaticFieldsPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleEvaluatePaneItem" Tag="Recreated_4042" ToggleType="CheckBox" IsChecked="{Binding ShowEvaluatePane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleOutputPaneItem" Tag="Window_Output" ToggleType="CheckBox" IsChecked="{Binding ShowOutputPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleMemoryPaneItem" Tag="Recreated_4030" ToggleType="CheckBox" IsChecked="{Binding ShowMemoryPane, Mode=TwoWay}" />
+								<MenuItem x:Name="ToggleDisassemblyPaneItem" Tag="Disassembly_TabTitle" ToggleType="CheckBox" IsChecked="{Binding ShowDisassemblyPane, Mode=TwoWay}" />
 							</MenuFlyout>
 						</Button.Flyout>
 					</Button>
@@ -203,10 +203,10 @@
 							   VerticalAlignment="Center" />
 				</StackPanel>
 				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-					<TextBlock Classes="field-label" Text="Active process" />
+					<TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_4043}" />
 					<ComboBox x:Name="ActiveProcessCombo" Width="230" ItemsSource="{Binding Processes}"
 							  SelectedItem="{Binding ActiveProcess, Mode=TwoWay}"
-							  ToolTip.Tip="Select the process that drives the Threads/Call Stack/Variables/Evaluate panes. Each process owns one netcoredbg session.">
+							  ToolTip.Tip="{DynamicResource Loc_Recreated_4044}">
 						<ComboBox.ItemTemplate>
 							<DataTemplate x:DataType="vm:DebugProcessSessionViewModel">
 								<TextBlock Text="{Binding DisplayText}" />
@@ -224,7 +224,7 @@
 							   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
 							   TextTrimming="CharacterEllipsis" MaxWidth="240" ToolTip.Tip="{Binding ProcessInfoText}" />
 					<Border Classes="toolbar-separator" />
-					<TextBlock Text="Elapsed" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+					<TextBlock Text="{DynamicResource Loc_Recreated_4045}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
 					<TextBlock x:Name="ElapsedTextBlock" Text="{Binding ElapsedText}" FontFamily="DejaVu Sans Mono, monospace"
 							   FontSize="12" VerticalAlignment="Center" MinWidth="42" TextAlignment="Right" />
 				</StackPanel>
@@ -236,46 +236,46 @@
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="8,6">
 			<StackPanel Spacing="5">
 				<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
-					<TextBlock Grid.Column="0" Classes="field-label" Text="Program" />
+					<TextBlock Grid.Column="0" Classes="field-label" Text="{DynamicResource Loc_Recreated_4046}" />
 					<TextBox Grid.Column="1" x:Name="ProgramPathBox" Text="{Binding ProgramPath, Mode=TwoWay}"
-							 PlaceholderText="Path to a .dll or executable to debug" />
-					<Button Grid.Column="2" x:Name="BrowseProgramButton" Classes="secondary" Content="Browse…"
+							 PlaceholderText="{DynamicResource Loc_Recreated_4047}" />
+					<Button Grid.Column="2" x:Name="BrowseProgramButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0733}"
 							Click="BrowseProgram_Click" Padding="10,4" MinHeight="28"
-							ToolTip.Tip="Choose the program to debug" />
-					<Button Grid.Column="3" x:Name="StartDebuggingDialogButton" Classes="secondary" Content="Start Debugging…"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4048}" />
+					<Button Grid.Column="3" x:Name="StartDebuggingDialogButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4049}"
 							Click="StartDebuggingDialog_Click" Padding="10,4" MinHeight="28"
-							ToolTip.Tip="Open the Debug Program dialog (program, arguments, working dir, environment, stop at entry)" />
-					<Button Grid.Column="4" x:Name="LaunchButton" Classes="accent" Content="▶ Launch"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4050}" />
+					<Button Grid.Column="4" x:Name="LaunchButton" Classes="accent" Content="{DynamicResource Loc_Recreated_4051}"
 							Command="{Binding LaunchCommand}" Padding="12,4" MinHeight="28"
-							ToolTip.Tip="Launch the debugger (F5 when not debugging). Multiple launches create independent netcoredbg sessions." />
-					<TextBlock Grid.Column="5" Classes="field-label" Text="Attach PID" />
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4052}" />
+					<TextBlock Grid.Column="5" Classes="field-label" Text="{DynamicResource Loc_Recreated_4053}" />
 					<TextBox Grid.Column="6" x:Name="AttachPidBox" Text="{Binding AttachPidText, Mode=TwoWay}"
-							 Width="78" PlaceholderText="1234" />
-					<Button Grid.Column="7" x:Name="AttachButton" Classes="secondary" Content="Attach"
+							 Width="78" PlaceholderText="{DynamicResource Loc_Recreated_4054}" />
+					<Button Grid.Column="7" x:Name="AttachButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4055}"
 							Command="{Binding AttachCommand}" Padding="10,4" MinHeight="28"
-							ToolTip.Tip="Attach the debugger to the process id in the PID box" />
-					<Button Grid.Column="8" x:Name="AttachToProcessButton" Classes="secondary" Content="Attach to Process…"
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4056}" />
+					<Button Grid.Column="8" x:Name="AttachToProcessButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4057}"
 							Click="AttachToProcess_Click" Padding="10,4" MinHeight="28"
-							ToolTip.Tip="Browse running processes and attach to the selected managed process(es)" />
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4058}" />
 				</Grid>
 				<Grid ColumnDefinitions="Auto,*,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
-					<TextBlock Grid.Column="0" Classes="field-label" Text="Arguments" />
+					<TextBlock Grid.Column="0" Classes="field-label" Text="{DynamicResource Loc_Recreated_4059}" />
 					<TextBox Grid.Column="1" x:Name="ArgumentsBox" Text="{Binding Arguments, Mode=TwoWay}"
-							 PlaceholderText="Command-line arguments (optional)" />
-					<TextBlock Grid.Column="2" Classes="field-label" Text="Working dir" />
+							 PlaceholderText="{DynamicResource Loc_Recreated_4060}" />
+					<TextBlock Grid.Column="2" Classes="field-label" Text="{DynamicResource Loc_Recreated_4061}" />
 					<TextBox Grid.Column="3" x:Name="WorkingDirectoryBox" Text="{Binding WorkingDirectory, Mode=TwoWay}"
-							 PlaceholderText="Defaults to the program folder" />
-					<CheckBox Grid.Column="4" x:Name="StopAtEntryCheck" Content="Stop at entry"
+							 PlaceholderText="{DynamicResource Loc_Recreated_4062}" />
+					<CheckBox Grid.Column="4" x:Name="StopAtEntryCheck" Content="{DynamicResource Loc_Recreated_4063}"
 							  IsChecked="{Binding StopAtEntry, Mode=TwoWay}" VerticalAlignment="Center"
-							  ToolTip.Tip="Pause at the program entry point before running user code" />
-					<Button Grid.Column="5" x:Name="EnvironmentButton" Classes="secondary" Content="Environment…"
+							  ToolTip.Tip="{DynamicResource Loc_Recreated_4064}" />
+					<Button Grid.Column="5" x:Name="EnvironmentButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4065}"
 							Click="EditEnvironment_Click" Padding="10,4" MinHeight="28"
-							ToolTip.Tip="Edit environment variables passed to the launched program" />
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4066}" />
 					<TextBlock Grid.Column="6" x:Name="EnvironmentSummaryText" Text="{Binding EnvironmentSummaryText}"
 							   Classes="field-label" MaxWidth="100" ToolTip.Tip="{Binding EnvironmentSummaryText}" />
-					<Button Grid.Column="7" x:Name="StartWithoutDebuggingButton" Classes="secondary" Content="Start Without Debugging"
+					<Button Grid.Column="7" x:Name="StartWithoutDebuggingButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4067}"
 							Command="{Binding StartWithoutDebuggingCommand}" Padding="10,4" MinHeight="28"
-							ToolTip.Tip="Start the program normally (no debugger attached) with the same arguments, working directory and environment" />
+							ToolTip.Tip="{DynamicResource Loc_Recreated_4068}" />
 				</Grid>
 			</StackPanel>
 		</Border>
@@ -284,7 +284,7 @@
 		<Border Grid.Row="2" IsVisible="{Binding HasExceptionStop}" Background="{DynamicResource PanelAltBackgroundBrush}"
 				BorderBrush="{DynamicResource WarningBrush}" BorderThickness="0,0,0,1" Padding="8,5">
 			<StackPanel Orientation="Horizontal" Spacing="8">
-				<TextBlock Text="Exception stopped:" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+				<TextBlock Text="{DynamicResource Loc_Recreated_4069}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
 				<TextBlock x:Name="ExceptionStopTextBlock" Text="{Binding ExceptionStopText}" FontFamily="DejaVu Sans Mono, monospace"
 						   FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
 			</StackPanel>
@@ -299,7 +299,7 @@
 					<Border Grid.Row="0" Height="30" Background="{DynamicResource PanelAltBackgroundBrush}"
 							BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="10,0">
 						<Grid ColumnDefinitions="*,Auto">
-							<TextBlock Grid.Column="0" Classes="panel-title" Text="Breakpoints" />
+							<TextBlock Grid.Column="0" Classes="panel-title" Text="{DynamicResource Loc_Recreated_4035}" />
 							<TextBlock Grid.Column="1" Classes="panel-meta" Text="{Binding BreakpointCountText}" />
 						</Grid>
 					</Border>
@@ -308,30 +308,30 @@
 						<StackPanel Spacing="4">
 							<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
 								<TextBox Grid.Column="0" x:Name="BreakpointSearchBox" Text="{Binding BreakpointSearchText, Mode=TwoWay}"
-										 PlaceholderText="Search breakpoints (name, labels, condition, module…)" />
-								<Button Grid.Column="1" x:Name="ImportBreakpointsButton" Classes="secondary" Content="Import…"
-										Click="ImportBreakpoints_Click" Padding="8,4" MinHeight="28" ToolTip.Tip="Import breakpoints from a baseline/dnSpy Next XML file" />
-								<Button Grid.Column="2" x:Name="ExportBreakpointsButton" Classes="secondary" Content="Export…"
-										Click="ExportBreakpoints_Click" Padding="8,4" MinHeight="28" ToolTip.Tip="Export selected (or matching) breakpoints to an XML file" />
+										 PlaceholderText="{DynamicResource Loc_Recreated_4070}" />
+								<Button Grid.Column="1" x:Name="ImportBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4071}"
+										Click="ImportBreakpoints_Click" Padding="8,4" MinHeight="28" ToolTip.Tip="{DynamicResource Loc_Recreated_4072}" />
+								<Button Grid.Column="2" x:Name="ExportBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4073}"
+										Click="ExportBreakpoints_Click" Padding="8,4" MinHeight="28" ToolTip.Tip="{DynamicResource Loc_Recreated_4074}" />
 							</Grid>
 							<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="5">
-								<TextBlock Grid.Column="0" Classes="field-label" Text="Sort" />
+								<TextBlock Grid.Column="0" Classes="field-label" Text="{DynamicResource Loc_Recreated_4075}" />
 								<ComboBox Grid.Column="1" x:Name="BreakpointSortCombo" ItemsSource="{Binding BreakpointSortColumns}"
 										  SelectedIndex="{Binding BreakpointSortColumn, Mode=TwoWay}" />
-								<CheckBox Grid.Column="2" Content="Asc" IsChecked="{Binding BreakpointSortAscending, Mode=TwoWay}" VerticalAlignment="Center" />
+								<CheckBox Grid.Column="2" Content="{DynamicResource Loc_Recreated_4076}" IsChecked="{Binding BreakpointSortAscending, Mode=TwoWay}" VerticalAlignment="Center" />
 							</Grid>
 							<StackPanel Orientation="Horizontal" Spacing="5">
-								<Button x:Name="AddFunctionBreakpointButton" Classes="secondary" Content="Break at Function…"
+								<Button x:Name="AddFunctionBreakpointButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4077}"
 										Click="NewFunctionBreakpoint_Click" Padding="8,4" MinHeight="26" FontSize="11.5"
-										ToolTip.Tip="Create a DAP function breakpoint (setFunctionBreakpoints, Type::Method)" />
-								<Button x:Name="ResetHitCountsButton" Classes="secondary" Content="Reset Hit Counts"
+										ToolTip.Tip="{DynamicResource Loc_Recreated_4078}" />
+								<Button x:Name="ResetHitCountsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4079}"
 										Click="ResetHitCounts_Click" Padding="8,4" MinHeight="26" FontSize="11.5" />
-								<Button x:Name="CopyBreakpointsButton" Classes="secondary" Content="Copy"
+								<Button x:Name="CopyBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0870}"
 										Click="CopyBreakpoints_Click" Padding="8,4" MinHeight="26" FontSize="11.5" />
-								<Button x:Name="RemoveMatchingBreakpointsButton" Classes="secondary" Content="Remove Matching"
-										Click="RemoveMatchingBreakpoints_Click" Padding="8,4" MinHeight="26" FontSize="11.5" ToolTip.Tip="Remove all breakpoints matching the current search filter" />
-								<Button x:Name="ToggleMatchingBreakpointsButton" Classes="secondary" Content="Toggle Matching"
-										Click="ToggleMatchingBreakpoints_Click" Padding="8,4" MinHeight="26" FontSize="11.5" ToolTip.Tip="Enable/disable all breakpoints matching the current search filter" />
+								<Button x:Name="RemoveMatchingBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4080}"
+										Click="RemoveMatchingBreakpoints_Click" Padding="8,4" MinHeight="26" FontSize="11.5" ToolTip.Tip="{DynamicResource Loc_Recreated_4081}" />
+								<Button x:Name="ToggleMatchingBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4082}"
+										Click="ToggleMatchingBreakpoints_Click" Padding="8,4" MinHeight="26" FontSize="11.5" ToolTip.Tip="{DynamicResource Loc_Recreated_4083}" />
 							</StackPanel>
 						</StackPanel>
 					</Border>
@@ -340,13 +340,13 @@
 					<Border Grid.Row="2" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
 							BorderThickness="0,0,0,1" Padding="6,3">
 						<Grid ColumnDefinitions="1.4*,0.9*,1.2*,0.8*,1.2*,1.2*,1.0*" ColumnSpacing="4">
-							<TextBlock Grid.Column="0" Classes="bp-column" Text="Name" />
-							<TextBlock Grid.Column="1" Classes="bp-column" Text="Labels" />
-							<TextBlock Grid.Column="2" Classes="bp-column" Text="Condition" />
-							<TextBlock Grid.Column="3" Classes="bp-column" Text="Hit" />
-							<TextBlock Grid.Column="4" Classes="bp-column" Text="Filter" />
-							<TextBlock Grid.Column="5" Classes="bp-column" Text="When Hit" />
-							<TextBlock Grid.Column="6" Classes="bp-column" Text="Module" />
+							<TextBlock Grid.Column="0" Classes="bp-column" Text="{DynamicResource Loc_OpenGAC_Name_Column}" />
+							<TextBlock Grid.Column="1" Classes="bp-column" Text="{DynamicResource Loc_Column_Labels}" />
+							<TextBlock Grid.Column="2" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4084}" />
+							<TextBlock Grid.Column="3" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4085}" />
+							<TextBlock Grid.Column="4" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4086}" />
+							<TextBlock Grid.Column="5" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4087}" />
+							<TextBlock Grid.Column="6" Classes="bp-column" Text="{DynamicResource Loc_TabsDlg_Module_Column}" />
 						</Grid>
 					</Border>
 
@@ -361,23 +361,23 @@
 									<Grid ColumnDefinitions="Auto,1.4*,0.9*,1.2*,0.8*,1.2*,1.2*,1.0*,Auto" ColumnSpacing="4"
 										  ToolTip.Tip="{Binding ToolTipText}" ContextRequested="BreakpointItem_ContextRequested">
 										<Grid.ContextMenu>
-											<ContextMenu>
-												<MenuItem Header="Go to Source" Click="GoToBreakpointSourceMenu_Click" />
-												<MenuItem Header="Breakpoint Settings…" Click="EditBreakpointMenu_Click" />
-												<MenuItem Header="Enable / Disable" Click="ToggleBreakpointMenu_Click" />
-												<MenuItem Header="Enable Selected" Click="EnableSelectedBreakpointsMenu_Click" />
-												<MenuItem Header="Disable Selected" Click="DisableSelectedBreakpointsMenu_Click" />
-												<MenuItem Header="Reset Hit Count" Click="ResetBreakpointHitCountMenu_Click" />
+											<ContextMenu Opening="LocalizeContextMenu_Opening">
+												<MenuItem Tag="Recreated_4088" Click="GoToBreakpointSourceMenu_Click" />
+												<MenuItem Tag="Recreated_0670" Click="EditBreakpointMenu_Click" />
+												<MenuItem Tag="Recreated_4089" Click="ToggleBreakpointMenu_Click" />
+												<MenuItem Tag="Recreated_4090" Click="EnableSelectedBreakpointsMenu_Click" />
+												<MenuItem Tag="Recreated_4091" Click="DisableSelectedBreakpointsMenu_Click" />
+												<MenuItem Tag="Recreated_4092" Click="ResetBreakpointHitCountMenu_Click" />
 												<Separator />
-												<MenuItem Header="Copy Row" Click="CopyBreakpointRowMenu_Click" />
-												<MenuItem Header="Remove Breakpoint" Click="RemoveBreakpointMenu_Click" />
-												<MenuItem Header="Remove Selected" Click="RemoveSelectedBreakpointsMenu_Click" />
-												<MenuItem Header="Remove Matching" Click="RemoveMatchingBreakpointsMenu_Click" />
-												<MenuItem Header="Toggle Matching" Click="ToggleMatchingBreakpointsMenu_Click" />
+												<MenuItem Tag="Recreated_4093" Click="CopyBreakpointRowMenu_Click" />
+												<MenuItem Tag="Recreated_4094" Click="RemoveBreakpointMenu_Click" />
+												<MenuItem Tag="Recreated_0554" Click="RemoveSelectedBreakpointsMenu_Click" />
+												<MenuItem Tag="Recreated_4080" Click="RemoveMatchingBreakpointsMenu_Click" />
+												<MenuItem Tag="Recreated_4082" Click="ToggleMatchingBreakpointsMenu_Click" />
 												<Separator />
-												<MenuItem Header="Export Selected…" Click="ExportSelectedBreakpointsMenu_Click" />
-												<MenuItem Header="Export Matching…" Click="ExportMatchingBreakpointsMenu_Click" />
-												<MenuItem Header="Import Breakpoints…" Click="ImportBreakpointsMenu_Click" />
+												<MenuItem Tag="Recreated_4095" Click="ExportSelectedBreakpointsMenu_Click" />
+												<MenuItem Tag="Recreated_4096" Click="ExportMatchingBreakpointsMenu_Click" />
+												<MenuItem Tag="Recreated_4097" Click="ImportBreakpointsMenu_Click" />
 											</ContextMenu>
 										</Grid.ContextMenu>
 										<Panel Grid.Column="0" Width="9" Height="9" VerticalAlignment="Center">
@@ -393,41 +393,41 @@
 										<TextBlock Grid.Column="5" Text="{Binding FilterText}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 										<TextBlock Grid.Column="6" Text="{Binding WhenHitText}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 										<TextBlock Grid.Column="7" Text="{Binding ModuleText}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-										<Button Grid.Column="8" Classes="toolbar icon-only" Content="✕" Click="RemoveBreakpoint_Click" ToolTip.Tip="Remove breakpoint" VerticalAlignment="Center" />
+										<Button Grid.Column="8" Classes="toolbar icon-only" Content="{DynamicResource Loc_Recreated_0012}" Click="RemoveBreakpoint_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4098}" VerticalAlignment="Center" />
 									</Grid>
 								</DataTemplate>
 							</ListBox.ItemTemplate>
 						</ListBox>
 						<TextBlock Classes="empty-hint" IsVisible="{Binding IsBreakpointsEmpty}"
-								   Text="No breakpoints yet.&#10;Add source lines below, or use Break at Function… to set a DAP function breakpoint." />
+								   Text="{DynamicResource Loc_Recreated_4099}" />
 					</Grid>
 
 					<Border Grid.Row="4" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,1,0,0" Padding="8,6"
 							Background="{DynamicResource PanelAltBackgroundBrush}">
 						<StackPanel Spacing="5">
-							<TextBlock Classes="field-label" Text="Source file" />
+							<TextBlock Classes="field-label" Text="{DynamicResource Loc_Recreated_4100}" />
 							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
 								<TextBox Grid.Column="0" x:Name="SourceFilePathBox" Text="{Binding SourceFilePath, Mode=TwoWay}"
-										 PlaceholderText="/path/to/Program.cs" />
-								<Button Grid.Column="1" x:Name="BrowseSourceButton" Classes="secondary" Content="Browse…"
+										 PlaceholderText="{DynamicResource Loc_Recreated_4101}" />
+								<Button Grid.Column="1" x:Name="BrowseSourceButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0733}"
 										Click="BrowseSource_Click" Padding="8,4" MinHeight="26"
-										ToolTip.Tip="Choose a source file" />
+										ToolTip.Tip="{DynamicResource Loc_Recreated_4102}" />
 							</Grid>
 							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
 								<TextBox Grid.Column="0" x:Name="BreakpointLinesBox" Text="{Binding BreakpointLinesText, Mode=TwoWay}"
-										 PlaceholderText="Lines: 13 or 13; 14" />
-								<Button Grid.Column="1" x:Name="AddBreakpointButton" Classes="accent" Content="Set"
+										 PlaceholderText="{DynamicResource Loc_Recreated_4103}" />
+								<Button Grid.Column="1" x:Name="AddBreakpointButton" Classes="accent" Content="{DynamicResource Loc_Recreated_4104}"
 										Command="{Binding ApplyBreakpointInputCommand}" Padding="12,4" MinHeight="26"
-										ToolTip.Tip="Set breakpoints for this file at the listed lines" />
+										ToolTip.Tip="{DynamicResource Loc_Recreated_4105}" />
 							</Grid>
 							<StackPanel Orientation="Horizontal" Spacing="5">
-								<Button x:Name="NewBreakpointButton" Classes="secondary" Content="New…" Click="NewBreakpoint_Click"
+								<Button x:Name="NewBreakpointButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0853}" Click="NewBreakpoint_Click"
 										Padding="8,4" MinHeight="26" FontSize="11.5" />
-								<Button x:Name="EditBreakpointButton" Classes="secondary" Content="Edit…" Click="EditSelectedBreakpoint_Click"
+								<Button x:Name="EditBreakpointButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4106}" Click="EditSelectedBreakpoint_Click"
 										Padding="8,4" MinHeight="26" FontSize="11.5" />
-								<Button x:Name="RemoveSelectedBreakpointButton" Classes="secondary" Content="Remove"
+								<Button x:Name="RemoveSelectedBreakpointButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4107}"
 										Command="{Binding RemoveSelectedBreakpointCommand}" Padding="8,4" MinHeight="26" FontSize="11.5" />
-								<Button x:Name="ClearBreakpointsButton" Classes="secondary" Content="Clear All"
+								<Button x:Name="ClearBreakpointsButton" Classes="secondary" Content="{DynamicResource Loc_Output_ClearAll_ToolTip}"
 										Command="{Binding ClearBreakpointsCommand}" Padding="8,4" MinHeight="26" FontSize="11.5" />
 							</StackPanel>
 						</StackPanel>
@@ -455,7 +455,7 @@
 					<Grid RowDefinitions="Auto,*">
 						<Border Grid.Row="0" Classes="panel-header">
 							<Grid ColumnDefinitions="*,Auto">
-								<TextBlock Grid.Column="0" Classes="panel-title" Text="Processes (one netcoredbg session per target)" />
+								<TextBlock Grid.Column="0" Classes="panel-title" Text="{DynamicResource Loc_Recreated_4108}" />
 								<TextBlock Grid.Column="1" Classes="panel-meta" Text="{Binding ProcessCountText}" />
 							</Grid>
 						</Border>
@@ -466,34 +466,34 @@
 									<DataTemplate x:DataType="vm:DebugProcessSessionViewModel">
 										<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" ContextRequested="ProcessItem_ContextRequested">
 											<Grid.ContextMenu>
-												<ContextMenu>
-													<MenuItem Header="Select as Active Process" Click="ActivateProcessMenu_Click" />
-													<MenuItem Header="Continue" Click="ContinueProcessMenu_Click" />
-													<MenuItem Header="Break" Click="BreakProcessMenu_Click" />
-													<MenuItem Header="Step Into" Click="StepIntoProcessMenu_Click" />
-													<MenuItem Header="Step Over" Click="StepOverProcessMenu_Click" />
-													<MenuItem Header="Step Out" Click="StepOutProcessMenu_Click" />
-													<MenuItem Header="Detach" Click="DetachProcessMenu_Click" />
-													<MenuItem Header="Terminate" Click="TerminateProcessMenu_Click" />
+												<ContextMenu Opening="LocalizeContextMenu_Opening">
+													<MenuItem Tag="Recreated_4109" Click="ActivateProcessMenu_Click" />
+													<MenuItem Tag="Recreated_4110" Click="ContinueProcessMenu_Click" />
+													<MenuItem Tag="Recreated_4111" Click="BreakProcessMenu_Click" />
+													<MenuItem Tag="Recreated_4011" Click="StepIntoProcessMenu_Click" />
+													<MenuItem Tag="Recreated_4009" Click="StepOverProcessMenu_Click" />
+													<MenuItem Tag="Recreated_4013" Click="StepOutProcessMenu_Click" />
+													<MenuItem Tag="Recreated_4020" Click="DetachProcessMenu_Click" />
+													<MenuItem Tag="Recreated_4112" Click="TerminateProcessMenu_Click" />
 												</ContextMenu>
 											</Grid.ContextMenu>
 											<TextBlock Grid.Column="0" Text="{Binding DisplayText}" FontFamily="DejaVu Sans Mono, monospace"
 													   FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
 													   ToolTip.Tip="{Binding ProcessInfo}" />
 											<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
-												<Button Classes="panel-action" Content="▶" Click="ContinueProcessRow_Click" ToolTip.Tip="Continue this process" />
-												<Button Classes="panel-action" Content="Ⅱ" Click="BreakProcessRow_Click" ToolTip.Tip="Break this process" />
-												<Button Classes="panel-action" Content="↘" Click="StepOverProcessRow_Click" ToolTip.Tip="Step Over this process (F10)" />
-												<Button Classes="panel-action" Content="⇘" Click="StepIntoProcessRow_Click" ToolTip.Tip="Step Into this process (F11)" />
-												<Button Classes="panel-action" Content="↗" Click="StepOutProcessRow_Click" ToolTip.Tip="Step Out this process (Shift+F11)" />
-												<Button Classes="panel-action" Content="Detach" Click="DetachProcessRow_Click" ToolTip.Tip="Detach this process (leaves it running)" />
-												<Button Classes="panel-action" Content="Terminate" Click="TerminateProcessRow_Click" ToolTip.Tip="Terminate this process" />
+												<Button Classes="panel-action" Content="{DynamicResource Loc_Recreated_4113}" Click="ContinueProcessRow_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4114}" />
+												<Button Classes="panel-action" Content="{DynamicResource Loc_Recreated_0230}" Click="BreakProcessRow_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4115}" />
+												<Button Classes="panel-action" Content="{DynamicResource Loc_Recreated_4116}" Click="StepOverProcessRow_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4117}" />
+												<Button Classes="panel-action" Content="{DynamicResource Loc_Recreated_4118}" Click="StepIntoProcessRow_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4119}" />
+												<Button Classes="panel-action" Content="{DynamicResource Loc_Recreated_4120}" Click="StepOutProcessRow_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4121}" />
+												<Button Classes="panel-action" Content="{DynamicResource Loc_Recreated_4020}" Click="DetachProcessRow_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4122}" />
+												<Button Classes="panel-action" Content="{DynamicResource Loc_Recreated_4112}" Click="TerminateProcessRow_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4123}" />
 											</StackPanel>
 										</Grid>
 									</DataTemplate>
 								</ListBox.ItemTemplate>
 							</ListBox>
-							<TextBlock Classes="empty-hint" IsVisible="{Binding IsProcessesEmpty}" Text="No processes. Launch or attach to start a debug session." />
+							<TextBlock Classes="empty-hint" IsVisible="{Binding IsProcessesEmpty}" Text="{DynamicResource Loc_Recreated_4124}" />
 						</Grid>
 					</Grid>
 				</Border>
@@ -510,24 +510,24 @@
 						<Grid RowDefinitions="Auto,Auto,Auto,*">
 							<Border Grid.Row="0" Classes="panel-header">
 								<Grid ColumnDefinitions="*,Auto">
-									<TextBlock Grid.Column="0" Classes="panel-title" Text="Threads" />
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="{DynamicResource Loc_Recreated_4037}" />
 									<TextBlock Grid.Column="1" Classes="panel-meta" Text="{Binding ThreadCount}" />
 								</Grid>
 							</Border>
 							<Border Grid.Row="1" Padding="5,3" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 								<TextBox x:Name="ThreadSearchBox" Text="{Binding ThreadSearchText, Mode=TwoWay}" FontSize="11"
-										 PlaceholderText="Search threads (-i ID, -m Managed, -cat Category, -n Name, -o Location, -s State, -p Process)"
+										 PlaceholderText="{DynamicResource Loc_Recreated_4125}"
 										 ToolTip.Tip="{Binding ThreadSearchHelpText}" />
 							</Border>
 							<Border Grid.Row="2" Padding="6,2" Background="{DynamicResource PanelAltBackgroundBrush}"
 									BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 								<Grid ColumnDefinitions="0.5*,0.6*,0.7*,0.7*,1.3*,1.1*" ColumnSpacing="4">
-									<TextBlock Grid.Column="0" Classes="bp-column" Text="ID" />
-									<TextBlock Grid.Column="1" Classes="bp-column" Text="Managed" />
-									<TextBlock Grid.Column="2" Classes="bp-column" Text="Category" />
-									<TextBlock Grid.Column="3" Classes="bp-column" Text="State" />
-									<TextBlock Grid.Column="4" Classes="bp-column" Text="Location" />
-									<TextBlock Grid.Column="5" Classes="bp-column" Text="Process" />
+									<TextBlock Grid.Column="0" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4126}" />
+									<TextBlock Grid.Column="1" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4127}" />
+									<TextBlock Grid.Column="2" Classes="bp-column" Text="{DynamicResource Loc_Recreated_0281}" />
+									<TextBlock Grid.Column="3" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4128}" />
+									<TextBlock Grid.Column="4" Classes="bp-column" Text="{DynamicResource Loc_Column_Location}" />
+									<TextBlock Grid.Column="5" Classes="bp-column" Text="{DynamicResource Loc_Recreated_4129}" />
 								</Grid>
 							</Border>
 							<Grid Grid.Row="3">
@@ -536,19 +536,17 @@
 										 SelectedItem="{Binding SelectedThread, Mode=TwoWay}"
 										 ContextRequested="ThreadsList_ContextRequested">
 									<ListBox.ContextMenu>
-										<ContextMenu>
-											<MenuItem Header="Switch to Thread" Click="SwitchThreadMenu_Click" />
-											<MenuItem Header="Rename (display alias)…" Click="RenameThreadMenu_Click" />
-											<MenuItem Header="Copy" Click="CopyThreadMenu_Click" />
-											<MenuItem Header="Copy All" Click="CopyAllThreadsMenu_Click" />
-											<MenuItem Header="Select All" Click="SelectAllThreadsMenu_Click" />
+										<ContextMenu Opening="LocalizeContextMenu_Opening">
+											<MenuItem Tag="Recreated_4130" Click="SwitchThreadMenu_Click" />
+											<MenuItem Tag="Recreated_4131" Click="RenameThreadMenu_Click" />
+											<MenuItem Tag="Recreated_0870" Click="CopyThreadMenu_Click" />
+											<MenuItem Tag="Recreated_4132" Click="CopyAllThreadsMenu_Click" />
+											<MenuItem Tag="Recreated_0871" Click="SelectAllThreadsMenu_Click" />
 											<Separator />
-											<MenuItem x:Name="FreezeThreadItem" Header="Freeze Thread"
-													  IsEnabled="{Binding CanFreezeThreads}" Click="FreezeThreadMenu_Click"
-													  ToolTip.Tip="Freeze this thread (requires adapter supportsFreezeThread capability; sends DAP request freezeThread with threadId)." />
-											<MenuItem x:Name="ThawThreadItem" Header="Thaw Thread"
-													  IsEnabled="{Binding CanThawThreads}" Click="ThawThreadMenu_Click"
-													  ToolTip.Tip="Thaw this thread (requires adapter supportsThawThread capability; sends DAP request thawThread with threadId)." />
+											<MenuItem x:Name="FreezeThreadItem" Tag="Recreated_4133|Recreated_4134"
+													  IsEnabled="{Binding CanFreezeThreads}" Click="FreezeThreadMenu_Click" />
+											<MenuItem x:Name="ThawThreadItem" Tag="Recreated_4135|Recreated_4136"
+													  IsEnabled="{Binding CanThawThreads}" Click="ThawThreadMenu_Click" />
 										</ContextMenu>
 									</ListBox.ContextMenu>
 									<ListBox.ItemTemplate>
@@ -565,7 +563,7 @@
 										</DataTemplate>
 									</ListBox.ItemTemplate>
 								</ListBox>
-								<TextBlock Classes="empty-hint" IsVisible="{Binding IsThreadsEmpty}" Text="No threads. Threads appear when the debuggee pauses." />
+								<TextBlock Classes="empty-hint" IsVisible="{Binding IsThreadsEmpty}" Text="{DynamicResource Loc_Recreated_4137}" />
 							</Grid>
 						</Grid>
 					</Border>
@@ -576,21 +574,21 @@
 						<Grid RowDefinitions="Auto,Auto,Auto,*">
 							<Border Grid.Row="0" Classes="panel-header">
 								<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-									<TextBlock Grid.Column="0" Classes="panel-title" Text="Call Stack" />
-									<Button Grid.Column="1" x:Name="CallStackOptionsButton" Classes="link panel-action" Content="Display ▾"
-											ToolTip.Tip="Call Stack display options (persisted)">
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="{DynamicResource Loc_Recreated_4038}" />
+									<Button Grid.Column="1" x:Name="CallStackOptionsButton" Classes="link panel-action" Content="{DynamicResource Loc_Recreated_4138}"
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4139}">
 										<Button.Flyout>
 											<MenuFlyout>
-												<MenuItem Header="Module names" ToggleType="CheckBox" IsChecked="{Binding CallStackShowModuleNames, Mode=TwoWay}" />
-												<MenuItem Header="Parameter types" ToggleType="CheckBox" IsChecked="{Binding CallStackShowParameterTypes, Mode=TwoWay}" />
-												<MenuItem Header="Parameter names" ToggleType="CheckBox" IsChecked="{Binding CallStackShowParameterNames, Mode=TwoWay}" />
-												<MenuItem Header="Parameter values" ToggleType="CheckBox" IsChecked="{Binding CallStackShowParameterValues, Mode=TwoWay}" />
-												<MenuItem Header="Declaring type" ToggleType="CheckBox" IsChecked="{Binding CallStackShowDeclaringType, Mode=TwoWay}" />
-												<MenuItem Header="Namespace" ToggleType="CheckBox" IsChecked="{Binding CallStackShowNamespace, Mode=TwoWay}" />
-												<MenuItem Header="Return type (token-mapped)" ToggleType="CheckBox" IsChecked="{Binding CallStackShowReturnType, Mode=TwoWay}" />
-												<MenuItem Header="Metadata tokens" ToggleType="CheckBox" IsChecked="{Binding CallStackShowTokens, Mode=TwoWay}" />
-												<MenuItem Header="Intrinsic keywords" ToggleType="CheckBox" IsChecked="{Binding CallStackShowIntrinsicKeywords, Mode=TwoWay}" />
-												<MenuItem Header="Instruction pointer offset" ToggleType="CheckBox" IsChecked="{Binding CallStackShowFunctionOffset, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_0939" ToggleType="CheckBox" IsChecked="{Binding CallStackShowModuleNames, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_0940" ToggleType="CheckBox" IsChecked="{Binding CallStackShowParameterTypes, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_0941" ToggleType="CheckBox" IsChecked="{Binding CallStackShowParameterNames, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_0942" ToggleType="CheckBox" IsChecked="{Binding CallStackShowParameterValues, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_0943" ToggleType="CheckBox" IsChecked="{Binding CallStackShowDeclaringType, Mode=TwoWay}" />
+												<MenuItem Tag="SearchWindow_Namespace" ToggleType="CheckBox" IsChecked="{Binding CallStackShowNamespace, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_4140" ToggleType="CheckBox" IsChecked="{Binding CallStackShowReturnType, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_0945" ToggleType="CheckBox" IsChecked="{Binding CallStackShowTokens, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_0946" ToggleType="CheckBox" IsChecked="{Binding CallStackShowIntrinsicKeywords, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_4141" ToggleType="CheckBox" IsChecked="{Binding CallStackShowFunctionOffset, Mode=TwoWay}" />
 											</MenuFlyout>
 										</Button.Flyout>
 									</Button>
@@ -599,7 +597,7 @@
 							</Border>
 							<Border Grid.Row="1" Padding="5,3" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 								<TextBox x:Name="CallStackSearchBox" Text="{Binding CallStackSearchText, Mode=TwoWay}" FontSize="11"
-										 PlaceholderText="Search call stack (function, file, module)" />
+										 PlaceholderText="{DynamicResource Loc_Recreated_4142}" />
 							</Border>
 							<Grid Grid.Row="3">
 								<ListBox x:Name="CallStackList" Classes="debug-list"
@@ -608,31 +606,31 @@
 										 ContextRequested="CallStackList_ContextRequested">
 									<ListBox.ContextMenu>
 										<ContextMenu Opening="CallStackContextMenu_Opening">
-											<MenuItem Header="Switch to Frame" Click="SwitchFrameMenu_Click" />
-											<MenuItem Header="Go to Source Code" Click="GoToFrameSourceMenu_Click" />
-											<MenuItem Header="Go to Source Code (New Tab)" Click="GoToFrameSourceNewTabMenu_Click" />
-											<MenuItem Header="Go to Disassembly (IL fallback)" Click="GoToFrameDisassemblyMenu_Click" />
-											<MenuItem Header="Run To Cursor" Click="RunToCursorFrameMenu_Click" />
+											<MenuItem Tag="Recreated_4143" Click="SwitchFrameMenu_Click" />
+											<MenuItem Tag="Recreated_4144" Click="GoToFrameSourceMenu_Click" />
+											<MenuItem Tag="Recreated_4145" Click="GoToFrameSourceNewTabMenu_Click" />
+											<MenuItem Tag="Recreated_4146" Click="GoToFrameDisassemblyMenu_Click" />
+											<MenuItem Tag="Recreated_0962" Click="RunToCursorFrameMenu_Click" />
 											<Separator />
-											<MenuItem Header="Add / Toggle Breakpoint" Click="ToggleFrameBreakpointMenu_Click" />
-											<MenuItem Header="Delete Breakpoint" Click="DeleteFrameBreakpointMenu_Click" />
-											<MenuItem Header="Breakpoint Settings…" Click="FrameBreakpointSettingsMenu_Click" />
+											<MenuItem Tag="Recreated_4147" Click="ToggleFrameBreakpointMenu_Click" />
+											<MenuItem Tag="Recreated_0878" Click="DeleteFrameBreakpointMenu_Click" />
+											<MenuItem Tag="Recreated_0670" Click="FrameBreakpointSettingsMenu_Click" />
 											<Separator />
-											<MenuItem Header="Copy" Click="CopyFrameMenu_Click" />
-											<MenuItem Header="Copy All" Click="CopyAllFramesMenu_Click" />
-											<MenuItem Header="Select All" Click="SelectAllFramesMenu_Click" />
+											<MenuItem Tag="Recreated_0870" Click="CopyFrameMenu_Click" />
+											<MenuItem Tag="Recreated_4132" Click="CopyAllFramesMenu_Click" />
+											<MenuItem Tag="Recreated_0871" Click="SelectAllFramesMenu_Click" />
 											<Separator />
-											<MenuItem x:Name="CallStackSetNextMenuItem" Header="Set Next Statement" Click="SetNextStatementMenu_Click" />
-											<MenuItem x:Name="CallStackUnwindMenuItem" Header="Unwind to Frame" Click="UnwindToFrameMenu_Click" />
-											<MenuItem x:Name="CallStackEditAndContinueMenuItem" Header="Edit and Continue" Click="EditAndContinueMenu_Click" />
+											<MenuItem x:Name="CallStackSetNextMenuItem" Tag="Recreated_4148" Click="SetNextStatementMenu_Click" />
+											<MenuItem x:Name="CallStackUnwindMenuItem" Tag="Recreated_4149" Click="UnwindToFrameMenu_Click" />
+											<MenuItem x:Name="CallStackEditAndContinueMenuItem" Tag="Recreated_4150" Click="EditAndContinueMenu_Click" />
 											<Separator />
-											<MenuItem x:Name="CallStackShowOffsetMenuItem" Header="Show Instruction Pointer Offset" ToggleType="CheckBox" IsChecked="{Binding CallStackShowFunctionOffset, Mode=TwoWay}" />
-											<MenuItem x:Name="CallStackHexMenuItem" Header="Hexadecimal Display" ToggleType="CheckBox" IsChecked="{Binding UseHexDisplay, Mode=TwoWay}" />
-											<MenuItem x:Name="CallStackDigitSeparatorsMenuItem" Header="Digit Separators" ToggleType="CheckBox" IsChecked="{Binding UseDigitSeparatorsDisplay, Mode=TwoWay}" />
-											<MenuItem Header="Language">
-												<MenuItem Header="C#" ToggleType="CheckBox" IsChecked="{Binding CallStackLanguageIsCSharp}" Click="CallStackLanguageCs_Click" />
-												<MenuItem Header="Visual Basic" ToggleType="CheckBox" IsChecked="{Binding CallStackLanguageIsVisualBasic}" Click="CallStackLanguageVb_Click" />
-												<MenuItem Header="IL" ToggleType="CheckBox" IsChecked="{Binding CallStackLanguageIsIL}" Click="CallStackLanguageIl_Click" />
+											<MenuItem x:Name="CallStackShowOffsetMenuItem" Tag="Recreated_4151" ToggleType="CheckBox" IsChecked="{Binding CallStackShowFunctionOffset, Mode=TwoWay}" />
+											<MenuItem x:Name="CallStackHexMenuItem" Tag="Recreated_4152" ToggleType="CheckBox" IsChecked="{Binding UseHexDisplay, Mode=TwoWay}" />
+											<MenuItem x:Name="CallStackDigitSeparatorsMenuItem" Tag="Recreated_4153" ToggleType="CheckBox" IsChecked="{Binding UseDigitSeparatorsDisplay, Mode=TwoWay}" />
+											<MenuItem Tag="LanguageCommand">
+												<MenuItem Tag="Recreated_0126" ToggleType="CheckBox" IsChecked="{Binding CallStackLanguageIsCSharp}" Click="CallStackLanguageCs_Click" />
+												<MenuItem Tag="Recreated_4154" ToggleType="CheckBox" IsChecked="{Binding CallStackLanguageIsVisualBasic}" Click="CallStackLanguageVb_Click" />
+												<MenuItem Tag="Recreated_0127" ToggleType="CheckBox" IsChecked="{Binding CallStackLanguageIsIL}" Click="CallStackLanguageIl_Click" />
 											</MenuItem>
 										</ContextMenu>
 									</ListBox.ContextMenu>
@@ -645,7 +643,7 @@
 									</ListBox.ItemTemplate>
 								</ListBox>
 								<TextBlock Classes="empty-hint" IsVisible="{Binding IsCallStackEmpty}"
-										   Text="No call stack. Pause at a breakpoint or step to see frames." />
+										   Text="{DynamicResource Loc_Recreated_4155}" />
 							</Grid>
 						</Grid>
 					</Border>
@@ -658,45 +656,45 @@
 					<Grid RowDefinitions="Auto,*">
 						<Border Grid.Row="0" Classes="panel-header">
 							<Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="4">
-								<TextBlock Grid.Column="0" Classes="panel-title" Text="Variables" />
-								<Button Grid.Column="1" x:Name="RefreshVariablesButton" Classes="link panel-action" Content="Refresh"
-										Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh locals, watches, Autos and Static Fields" />
+								<TextBlock Grid.Column="0" Classes="panel-title" Text="{DynamicResource Loc_Recreated_4156}" />
+								<Button Grid.Column="1" x:Name="RefreshVariablesButton" Classes="link panel-action" Content="{DynamicResource Loc_Refresh}"
+										Command="{Binding RefreshCommand}" ToolTip.Tip="{DynamicResource Loc_Recreated_4157}" />
 								<TextBlock Grid.Column="2" />
-								<Button Grid.Column="3" x:Name="SaveVariablesButton" Classes="link panel-action" Content="Save to file…"
-										Click="SaveVariables_Click" ToolTip.Tip="Save variables and watches to a text file" />
+								<Button Grid.Column="3" x:Name="SaveVariablesButton" Classes="link panel-action" Content="{DynamicResource Loc_Recreated_4158}"
+										Click="SaveVariables_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4159}" />
 								<TextBlock Grid.Column="4" Classes="panel-meta" Text="{Binding SelectedFrameDisplay}" MaxWidth="360" />
 							</Grid>
 						</Border>
 						<TabControl Grid.Row="1" x:Name="VariablesTabs">
-							<TabItem Header="Locals" IsVisible="{Binding ShowVariablesPane}">
+							<TabItem Tag="Recreated_4160" IsVisible="{Binding ShowVariablesPane}">
 								<Grid>
 									<TreeView x:Name="VariablesTree" Classes="debug-tree"
 											  ItemsSource="{Binding RootVariables}"
 											  SelectedItem="{Binding SelectedVariable, Mode=TwoWay}">
 										<TreeView.ContextMenu>
-											<ContextMenu>
-												<MenuItem Header="Copy Value" Click="CopyVariableValueMenu_Click" />
-												<MenuItem Header="Copy Name" Click="CopyVariableNameMenu_Click" />
-												<MenuItem Header="Add to Watch" Click="AddVariableWatchMenu_Click" />
-												<MenuItem Header="Edit Value…" Click="EditVariableValueMenu_Click" />
+											<ContextMenu Opening="LocalizeContextMenu_Opening">
+												<MenuItem Tag="CopyValueCommand" Click="CopyVariableValueMenu_Click" />
+												<MenuItem Tag="Recreated_4161" Click="CopyVariableNameMenu_Click" />
+												<MenuItem Tag="Recreated_4162" Click="AddVariableWatchMenu_Click" />
+												<MenuItem Tag="Recreated_4163" Click="EditVariableValueMenu_Click" />
 												<Separator />
-												<MenuItem Header="Expand" Click="ExpandVariableMenu_Click" />
-												<MenuItem Header="Collapse" Click="CollapseVariableMenu_Click" />
-												<MenuItem Header="Expand All" Click="ExpandAllVariablesMenu_Click" />
-												<MenuItem Header="Collapse All" Click="CollapseAllVariablesMenu_Click" />
+												<MenuItem Tag="Recreated_4164" Click="ExpandVariableMenu_Click" />
+												<MenuItem Tag="Recreated_4165" Click="CollapseVariableMenu_Click" />
+												<MenuItem Tag="Recreated_4166" Click="ExpandAllVariablesMenu_Click" />
+												<MenuItem Tag="Recreated_4167" Click="CollapseAllVariablesMenu_Click" />
 												<Separator />
-												<MenuItem Header="Show Only Public Members" ToggleType="CheckBox" IsChecked="{Binding ShowOnlyPublicMembers, Mode=TwoWay}" />
-												<MenuItem Header="Show Raw Locals" ToggleType="CheckBox" IsChecked="{Binding ShowRawLocals, Mode=TwoWay}" />
-												<MenuItem Header="Full String" ToggleType="CheckBox" IsChecked="{Binding FullString, Mode=TwoWay}" />
-												<MenuItem Header="Show Raw Structure of Objects" ToggleType="CheckBox" IsChecked="{Binding ShowRawStructureOfObjects, Mode=TwoWay}" />
-												<MenuItem Header="Hexadecimal Display" ToggleType="CheckBox" IsChecked="{Binding UseHexDisplay, Mode=TwoWay}" />
-												<MenuItem Header="Digit Separators" ToggleType="CheckBox" IsChecked="{Binding UseDigitSeparatorsDisplay, Mode=TwoWay}" />
-												<MenuItem Header="Language">
-													<MenuItem Header="C#" ToggleType="CheckBox" IsChecked="{Binding EvaluatorLanguageIsCSharp}" Click="EvaluatorLanguageCs_Click" />
-													<MenuItem Header="Visual Basic" ToggleType="CheckBox" IsChecked="{Binding EvaluatorLanguageIsVisualBasic}" Click="EvaluatorLanguageVb_Click" />
+												<MenuItem Tag="Recreated_4168" ToggleType="CheckBox" IsChecked="{Binding ShowOnlyPublicMembers, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_4169" ToggleType="CheckBox" IsChecked="{Binding ShowRawLocals, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_4170" ToggleType="CheckBox" IsChecked="{Binding FullString, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_4171" ToggleType="CheckBox" IsChecked="{Binding ShowRawStructureOfObjects, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_4152" ToggleType="CheckBox" IsChecked="{Binding UseHexDisplay, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_4153" ToggleType="CheckBox" IsChecked="{Binding UseDigitSeparatorsDisplay, Mode=TwoWay}" />
+												<MenuItem Tag="LanguageCommand">
+													<MenuItem Tag="Recreated_0126" ToggleType="CheckBox" IsChecked="{Binding EvaluatorLanguageIsCSharp}" Click="EvaluatorLanguageCs_Click" />
+													<MenuItem Tag="Recreated_4154" ToggleType="CheckBox" IsChecked="{Binding EvaluatorLanguageIsVisualBasic}" Click="EvaluatorLanguageVb_Click" />
 												</MenuItem>
 												<Separator />
-												<MenuItem x:Name="ShowInMemoryRootItem" Header="Show in Memory" Click="ShowInMemoryMenu_Click"
+												<MenuItem x:Name="ShowInMemoryRootItem" Tag="Recreated_4172" Click="ShowInMemoryMenu_Click"
 														  IsEnabled="{Binding CanShowInMemorySelected}" ToolTip.Tip="{Binding ShowInMemoryNote}" />
 											</ContextMenu>
 										</TreeView.ContextMenu>
@@ -706,30 +704,29 @@
 															  ContextRequested="VariableItem_ContextRequested">
 													<StackPanel.ContextMenu>
 														<ContextMenu Opening="VariableContextMenu_Opening">
-															<MenuItem Header="Copy Value" Click="CopyVariableValueMenu_Click" />
-															<MenuItem Header="Copy Name" Click="CopyVariableNameMenu_Click" />
-															<MenuItem Header="Add to Watch" Click="AddVariableWatchMenu_Click" />
-															<MenuItem Header="Edit Value…" Click="EditVariableValueMenu_Click" />
+															<MenuItem Tag="CopyValueCommand" Click="CopyVariableValueMenu_Click" />
+															<MenuItem Tag="Recreated_4161" Click="CopyVariableNameMenu_Click" />
+															<MenuItem Tag="Recreated_4162" Click="AddVariableWatchMenu_Click" />
+															<MenuItem Tag="Recreated_4163" Click="EditVariableValueMenu_Click" />
 															<Separator />
-															<MenuItem Header="Expand" Click="ExpandVariableMenu_Click" />
-															<MenuItem Header="Collapse" Click="CollapseVariableMenu_Click" />
-															<MenuItem Header="Expand All" Click="ExpandAllVariablesMenu_Click" />
-															<MenuItem Header="Collapse All" Click="CollapseAllVariablesMenu_Click" />
+															<MenuItem Tag="Recreated_4164" Click="ExpandVariableMenu_Click" />
+															<MenuItem Tag="Recreated_4165" Click="CollapseVariableMenu_Click" />
+															<MenuItem Tag="Recreated_4166" Click="ExpandAllVariablesMenu_Click" />
+															<MenuItem Tag="Recreated_4167" Click="CollapseAllVariablesMenu_Click" />
 															<Separator />
-															<MenuItem Header="Toggle Show Only Public Members" Click="ToggleShowOnlyPublicMenu_Click" />
-															<MenuItem Header="Toggle Show Raw Locals" Click="ToggleShowRawLocalsMenu_Click" />
-															<MenuItem Header="Toggle Full String" Click="ToggleFullStringMenu_Click" />
-															<MenuItem Header="Toggle Show Raw Structure of Objects" Click="ToggleRawStructureMenu_Click" />
-															<MenuItem Header="Toggle Hexadecimal Display" Click="ToggleHexDisplayMenu_Click" />
-															<MenuItem Header="Toggle Digit Separators" Click="ToggleDigitSeparatorsMenu_Click" />
-															<MenuItem Header="Language">
-																<MenuItem Header="C#" ToggleType="CheckBox" IsChecked="{Binding $parent[Window].DataContext.EvaluatorLanguageIsCSharp}" Click="EvaluatorLanguageCs_Click" />
-																<MenuItem Header="Visual Basic" ToggleType="CheckBox" IsChecked="{Binding $parent[Window].DataContext.EvaluatorLanguageIsVisualBasic}" Click="EvaluatorLanguageVb_Click" />
+															<MenuItem Tag="Recreated_4173" Click="ToggleShowOnlyPublicMenu_Click" />
+															<MenuItem Tag="Recreated_4174" Click="ToggleShowRawLocalsMenu_Click" />
+															<MenuItem Tag="Recreated_4175" Click="ToggleFullStringMenu_Click" />
+															<MenuItem Tag="Recreated_4176" Click="ToggleRawStructureMenu_Click" />
+															<MenuItem Tag="Recreated_4177" Click="ToggleHexDisplayMenu_Click" />
+															<MenuItem Tag="Recreated_4178" Click="ToggleDigitSeparatorsMenu_Click" />
+															<MenuItem Tag="LanguageCommand">
+																<MenuItem Tag="Recreated_0126" ToggleType="CheckBox" IsChecked="{Binding $parent[Window].DataContext.EvaluatorLanguageIsCSharp}" Click="EvaluatorLanguageCs_Click" />
+																<MenuItem Tag="Recreated_4154" ToggleType="CheckBox" IsChecked="{Binding $parent[Window].DataContext.EvaluatorLanguageIsVisualBasic}" Click="EvaluatorLanguageVb_Click" />
 															</MenuItem>
 															<Separator />
-															<MenuItem x:Name="VariableShowInMemoryMenuItem" Header="Show in Memory" Click="ShowInMemoryMenu_Click"
-																	  IsEnabled="{Binding CanShowInMemory}"
-																	  ToolTip.Tip="Read memory at the variable's address (DAP readMemory when supported, otherwise ClrMD fallback)." />
+															<MenuItem x:Name="VariableShowInMemoryMenuItem" Tag="Recreated_4172|Recreated_4179" Click="ShowInMemoryMenu_Click"
+																	  IsEnabled="{Binding CanShowInMemory}" />
 														</ContextMenu>
 													</StackPanel.ContextMenu>
 													<TextBlock Text="{Binding Name}" IsVisible="{Binding IsScope}"
@@ -743,15 +740,15 @@
 										</TreeView.ItemTemplate>
 									</TreeView>
 									<TextBlock Classes="empty-hint" IsVisible="{Binding IsVariablesEmpty}"
-											   Text="No variables. Pause at a breakpoint or step to inspect locals and arguments." />
+											   Text="{DynamicResource Loc_Recreated_4180}" />
 								</Grid>
 							</TabItem>
-							<TabItem x:Name="AutosTab" Header="Autos (derived)" IsVisible="{Binding ShowAutosPane}">
+							<TabItem x:Name="AutosTab" Tag="Recreated_4181" IsVisible="{Binding ShowAutosPane}">
 								<Grid RowDefinitions="Auto,*">
 									<Border Padding="6,3" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 										<Grid ColumnDefinitions="*,Auto">
 											<TextBlock Text="{Binding AutosStatus}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-											<Button Grid.Column="1" Classes="link panel-action" Content="Refresh" Command="{Binding RefreshAutosCommand}" />
+											<Button Grid.Column="1" Classes="link panel-action" Content="{DynamicResource Loc_Refresh}" Command="{Binding RefreshAutosCommand}" />
 										</Grid>
 									</Border>
 									<Grid Grid.Row="1">
@@ -765,16 +762,16 @@
 												</DataTemplate>
 											</ListBox.ItemTemplate>
 										</ListBox>
-										<TextBlock Classes="empty-hint" IsVisible="{Binding IsAutosEmpty}" Text="No derived autos. Autos evaluate names from the current statement and locals in the selected frame (labelled derived)." />
+										<TextBlock Classes="empty-hint" IsVisible="{Binding IsAutosEmpty}" Text="{DynamicResource Loc_Recreated_4182}" />
 									</Grid>
 								</Grid>
 							</TabItem>
-							<TabItem x:Name="StaticFieldsTab" Header="Static Fields" IsVisible="{Binding ShowStaticFieldsPane}">
+							<TabItem x:Name="StaticFieldsTab" Tag="Recreated_4041" IsVisible="{Binding ShowStaticFieldsPane}">
 								<Grid RowDefinitions="Auto,*">
 									<Border Padding="6,3" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 										<Grid ColumnDefinitions="*,Auto">
 											<TextBlock Text="{Binding StaticFieldsStatus}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-											<Button Grid.Column="1" Classes="link panel-action" Content="Refresh" Command="{Binding RefreshStaticFieldsCommand}" />
+											<Button Grid.Column="1" Classes="link panel-action" Content="{DynamicResource Loc_Refresh}" Command="{Binding RefreshStaticFieldsCommand}" />
 										</Grid>
 									</Border>
 									<Grid Grid.Row="1">
@@ -788,7 +785,7 @@
 												</DataTemplate>
 											</ListBox.ItemTemplate>
 										</ListBox>
-										<TextBlock Classes="empty-hint" IsVisible="{Binding IsStaticFieldsEmpty}" Text="No static fields evaluated yet. Pause in a frame with workspace assemblies loaded, then Refresh." />
+										<TextBlock Classes="empty-hint" IsVisible="{Binding IsStaticFieldsEmpty}" Text="{DynamicResource Loc_Recreated_4183}" />
 									</Grid>
 								</Grid>
 							</TabItem>
@@ -809,31 +806,31 @@
 						<Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
 							<Border Grid.Row="0" Classes="panel-header">
 								<Grid ColumnDefinitions="*,Auto">
-									<TextBlock Grid.Column="0" Classes="panel-title" Text="Evaluate / Watch" />
-									<TextBlock Grid.Column="1" Classes="panel-meta" ToolTip.Tip="{Binding EditWatchResultNote}" Text="Right-click for actions" />
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="{DynamicResource Loc_Recreated_4042}" />
+									<TextBlock Grid.Column="1" Classes="panel-meta" ToolTip.Tip="{Binding EditWatchResultNote}" Text="{DynamicResource Loc_Recreated_4184}" />
 								</Grid>
 							</Border>
 							<Border Grid.Row="1" Padding="8,6" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
 									<TextBox Grid.Column="0" x:Name="EvaluateBox" Text="{Binding EvaluateExpression, Mode=TwoWay}"
-											 PlaceholderText="Expression (e.g. a + b)" KeyDown="EvaluateBox_KeyDown">
+											 PlaceholderText="{DynamicResource Loc_Recreated_4185}" KeyDown="EvaluateBox_KeyDown">
 										<TextBox.ContextMenu>
-											<ContextMenu>
-												<MenuItem Header="Copy Expression" Click="CopyEvaluateExpressionMenu_Click" />
-												<MenuItem Header="Paste Expression" Click="PasteEvaluateExpressionMenu_Click" />
+											<ContextMenu Opening="LocalizeContextMenu_Opening">
+												<MenuItem Tag="Recreated_4186" Click="CopyEvaluateExpressionMenu_Click" />
+												<MenuItem Tag="Recreated_4187" Click="PasteEvaluateExpressionMenu_Click" />
 												<Separator />
-												<MenuItem Header="Language" IsVisible="{Binding ShowLanguageMenu}">
-													<MenuItem Header="C#" ToggleType="CheckBox" IsChecked="{Binding EvaluatorLanguageIsCSharp}" Click="EvaluatorLanguageCs_Click" />
-													<MenuItem Header="Visual Basic" ToggleType="CheckBox" IsChecked="{Binding EvaluatorLanguageIsVisualBasic}" Click="EvaluatorLanguageVb_Click" />
+												<MenuItem Tag="LanguageCommand" IsVisible="{Binding ShowLanguageMenu}">
+													<MenuItem Tag="Recreated_0126" ToggleType="CheckBox" IsChecked="{Binding EvaluatorLanguageIsCSharp}" Click="EvaluatorLanguageCs_Click" />
+													<MenuItem Tag="Recreated_4154" ToggleType="CheckBox" IsChecked="{Binding EvaluatorLanguageIsVisualBasic}" Click="EvaluatorLanguageVb_Click" />
 												</MenuItem>
-												<MenuItem Header="Hexadecimal Display" ToggleType="CheckBox" IsChecked="{Binding UseHexDisplay, Mode=TwoWay}" />
-												<MenuItem Header="Digit Separators" ToggleType="CheckBox" IsChecked="{Binding UseDigitSeparatorsDisplay, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_4152" ToggleType="CheckBox" IsChecked="{Binding UseHexDisplay, Mode=TwoWay}" />
+												<MenuItem Tag="Recreated_4153" ToggleType="CheckBox" IsChecked="{Binding UseDigitSeparatorsDisplay, Mode=TwoWay}" />
 											</ContextMenu>
 										</TextBox.ContextMenu>
 									</TextBox>
-									<Button Grid.Column="1" x:Name="EvaluateButton" Classes="accent" Content="Evaluate"
+									<Button Grid.Column="1" x:Name="EvaluateButton" Classes="accent" Content="{DynamicResource Loc_Recreated_4188}"
 											Command="{Binding EvaluateCommand}" Padding="12,4" MinHeight="26"
-											ToolTip.Tip="Evaluate the expression in the selected frame (Enter)" />
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4189}" />
 								</Grid>
 							</Border>
 							<Border Grid.Row="2" Padding="9,5" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1"
@@ -842,26 +839,26 @@
 									<TextBlock x:Name="EvaluateResultText" Text="{Binding EvaluateResultText}" IsVisible="{Binding HasEvaluateResult}"
 											   FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextWrapping="Wrap"
 											   Classes.status-error="{Binding IsEvaluateError}" />
-									<TextBlock Text="Evaluation result appears here. Press Enter in the box to evaluate."
+									<TextBlock Text="{DynamicResource Loc_Recreated_4190}"
 											   IsVisible="{Binding IsEvaluateResultEmpty}"
 											   Foreground="{DynamicResource TextMutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
 								</Grid>
 							</Border>
 							<Border Grid.Row="3" Padding="8,4" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 								<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
-									<TextBlock Grid.Column="0" Text="Watches" FontSize="11" FontWeight="SemiBold"
+									<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4191}" FontSize="11" FontWeight="SemiBold"
 											   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 									<ComboBox Grid.Column="1" x:Name="WatchTabCombo" SelectedIndex="{Binding ActiveWatchIndex, Mode=TwoWay}"
-											  MinWidth="90" HorizontalAlignment="Left" ToolTip.Tip="Watch 1–4 lists (persisted in AppSettings)">
-										<ComboBoxItem Content="Watch 1" />
-										<ComboBoxItem Content="Watch 2" />
-										<ComboBoxItem Content="Watch 3" />
-										<ComboBoxItem Content="Watch 4" />
+											  MinWidth="90" HorizontalAlignment="Left" ToolTip.Tip="{DynamicResource Loc_Recreated_4192}">
+										<ComboBoxItem Content="{DynamicResource Loc_Recreated_4193}" />
+										<ComboBoxItem Content="{DynamicResource Loc_Recreated_4194}" />
+										<ComboBoxItem Content="{DynamicResource Loc_Recreated_4195}" />
+										<ComboBoxItem Content="{DynamicResource Loc_Recreated_4196}" />
 									</ComboBox>
-									<Button Grid.Column="2" x:Name="ReevaluateWatchesButton" Classes="link" Content="Re-evaluate All"
-											Click="ReevaluateWatches_Click" FontSize="11" ToolTip.Tip="Re-evaluate every watch in all Watch 1–4 lists" />
-									<Button Grid.Column="3" x:Name="ClearWatchesButton" Classes="link" Content="Clear"
-											Command="{Binding ClearWatchesCommand}" FontSize="11" ToolTip.Tip="Clear the active watch list" />
+									<Button Grid.Column="2" x:Name="ReevaluateWatchesButton" Classes="link" Content="{DynamicResource Loc_Recreated_4197}"
+											Click="ReevaluateWatches_Click" FontSize="11" ToolTip.Tip="{DynamicResource Loc_Recreated_4198}" />
+									<Button Grid.Column="3" x:Name="ClearWatchesButton" Classes="link" Content="{DynamicResource Loc_Recreated_4199}"
+											Command="{Binding ClearWatchesCommand}" FontSize="11" ToolTip.Tip="{DynamicResource Loc_Recreated_4200}" />
 								</Grid>
 							</Border>
 							<Grid Grid.Row="4">
@@ -873,21 +870,21 @@
 											<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8"
 												  ContextRequested="WatchItem_ContextRequested">
 												<Grid.ContextMenu>
-													<ContextMenu>
-														<MenuItem Header="Re-evaluate" Click="ReevaluateWatchMenu_Click" />
-														<MenuItem Header="Edit Expression…" Click="EditWatchMenu_Click" />
-														<MenuItem Header="Edit Result…" Click="EditWatchResultMenu_Click" ToolTip.Tip="{Binding DataContext.EditWatchResultNote}" />
-														<MenuItem Header="Copy Value" Click="CopyWatchValueMenu_Click" />
-														<MenuItem Header="Copy Expression" Click="CopyWatchExpressionMenu_Click" />
-														<MenuItem Header="Add Watch to Active List" Click="AddWatchExpressionMenu_Click" />
+													<ContextMenu Opening="LocalizeContextMenu_Opening">
+														<MenuItem Tag="Recreated_4201" Click="ReevaluateWatchMenu_Click" />
+														<MenuItem Tag="Recreated_4202" Click="EditWatchMenu_Click" />
+														<MenuItem Tag="Recreated_4203" Click="EditWatchResultMenu_Click" ToolTip.Tip="{Binding DataContext.EditWatchResultNote}" />
+														<MenuItem Tag="CopyValueCommand" Click="CopyWatchValueMenu_Click" />
+														<MenuItem Tag="Recreated_4186" Click="CopyWatchExpressionMenu_Click" />
+														<MenuItem Tag="Recreated_4204" Click="AddWatchExpressionMenu_Click" />
 														<Separator />
-														<MenuItem Header="Toggle Hexadecimal Display" Click="ToggleHexDisplayMenu_Click" />
-														<MenuItem Header="Toggle Digit Separators" Click="ToggleDigitSeparatorsMenu_Click" />
+														<MenuItem Tag="Recreated_4177" Click="ToggleHexDisplayMenu_Click" />
+														<MenuItem Tag="Recreated_4178" Click="ToggleDigitSeparatorsMenu_Click" />
 														<Separator />
-														<MenuItem Header="Show in Memory" Click="ShowInMemoryMenu_Click"
-															  IsEnabled="{Binding $parent[Window].DataContext.CanShowInMemoryCore}" ToolTip.Tip="Read memory through DAP readMemory when adapter advertises supportsReadMemoryRequest." />
+														<MenuItem Tag="Recreated_4172|Recreated_4205" Click="ShowInMemoryMenu_Click"
+															  IsEnabled="{Binding $parent[Window].DataContext.CanShowInMemoryCore}" />
 														<Separator />
-														<MenuItem Header="Remove Watch" Click="RemoveWatchMenu_Click" />
+														<MenuItem Tag="Recreated_4206" Click="RemoveWatchMenu_Click" />
 													</ContextMenu>
 												</Grid.ContextMenu>
 												<TextBlock Grid.Column="0" Text="{Binding Expression}"
@@ -897,15 +894,15 @@
 														   Classes.status-error="{Binding IsError}"
 														   FontFamily="DejaVu Sans Mono, monospace" FontSize="12" TextWrapping="Wrap" />
 												<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1" VerticalAlignment="Top">
-													<Button Classes="toolbar icon-only" Content="✎" Click="EditWatchRow_Click" ToolTip.Tip="Edit watch expression" />
-													<Button Classes="toolbar icon-only" Content="✕" Click="RemoveWatchRow_Click" ToolTip.Tip="Remove watch" />
+													<Button Classes="toolbar icon-only" Content="{DynamicResource Loc_Recreated_4207}" Click="EditWatchRow_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4208}" />
+													<Button Classes="toolbar icon-only" Content="{DynamicResource Loc_Recreated_0012}" Click="RemoveWatchRow_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_4209}" />
 												</StackPanel>
 											</Grid>
 										</DataTemplate>
 									</ListBox.ItemTemplate>
 								</ListBox>
 								<TextBlock Classes="empty-hint" IsVisible="{Binding IsWatchesEmpty}"
-										   Text="No watches in this list. Evaluate an expression or add a variable to Watch (lists persist across windows)." />
+										   Text="{DynamicResource Loc_Recreated_4210}" />
 							</Grid>
 						</Grid>
 					</Border>
@@ -916,41 +913,41 @@
 						<Grid RowDefinitions="Auto,Auto,*">
 							<Border Grid.Row="0" Classes="panel-header">
 								<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-									<TextBlock Grid.Column="0" Classes="panel-title" Text="Output" />
-									<Button Grid.Column="1" x:Name="CopyOutputButton" Classes="link panel-action" Content="Copy"
-											Command="{Binding CopyOutputCommand}" ToolTip.Tip="Copy the visible output to the clipboard" />
-									<Button Grid.Column="2" x:Name="ClearOutputButton" Classes="link panel-action" Content="Clear"
-											Command="{Binding ClearOutputCommand}" ToolTip.Tip="Clear the output log" />
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="{DynamicResource Loc_Window_Output}" />
+									<Button Grid.Column="1" x:Name="CopyOutputButton" Classes="link panel-action" Content="{DynamicResource Loc_Recreated_0870}"
+											Command="{Binding CopyOutputCommand}" ToolTip.Tip="{DynamicResource Loc_Recreated_4211}" />
+									<Button Grid.Column="2" x:Name="ClearOutputButton" Classes="link panel-action" Content="{DynamicResource Loc_Recreated_4199}"
+											Command="{Binding ClearOutputCommand}" ToolTip.Tip="{DynamicResource Loc_Recreated_4212}" />
 								</Grid>
 							</Border>
 							<Border Grid.Row="1" Padding="8,3" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1"
 									Background="{DynamicResource PanelAltBackgroundBrush}">
 								<WrapPanel Orientation="Horizontal">
-									<CheckBox x:Name="ShowStdoutCheck" Classes="output-toggle" Content="stdout"
+									<CheckBox x:Name="ShowStdoutCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4213}"
 											  IsChecked="{Binding ShowProgramStdout, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowStderrCheck" Classes="output-toggle" Content="stderr"
+									<CheckBox x:Name="ShowStderrCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4214}"
 											  IsChecked="{Binding ShowProgramStderr, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowDebuggerCheck" Classes="output-toggle" Content="debugger"
+									<CheckBox x:Name="ShowDebuggerCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4215}"
 											  IsChecked="{Binding ShowDebuggerMessages, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowModulesCheck" Classes="output-toggle" Content="modules"
+									<CheckBox x:Name="ShowModulesCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4216}"
 											  IsChecked="{Binding ShowModuleEvents, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowThreadsCheck" Classes="output-toggle" Content="threads"
+									<CheckBox x:Name="ShowThreadsCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4217}"
 											  IsChecked="{Binding ShowThreadEvents, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowProcessCheck" Classes="output-toggle" Content="process"
+									<CheckBox x:Name="ShowProcessCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4218}"
 											  IsChecked="{Binding ShowProcessEvents, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowExceptionsCheck" Classes="output-toggle" Content="exceptions"
+									<CheckBox x:Name="ShowExceptionsCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4219}"
 											  IsChecked="{Binding ShowExceptionEvents, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowModuleLoadCheck" Classes="output-toggle" Content="module load"
+									<CheckBox x:Name="ShowModuleLoadCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4220}"
 											  IsChecked="{Binding ShowModuleLoadEvents, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowModuleUnloadCheck" Classes="output-toggle" Content="module unload"
+									<CheckBox x:Name="ShowModuleUnloadCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4221}"
 											  IsChecked="{Binding ShowModuleUnloadEvents, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowStepFilterCheck" Classes="output-toggle" Content="step filter"
+									<CheckBox x:Name="ShowStepFilterCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4222}"
 											  IsChecked="{Binding ShowStepFilteringMessages, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowMdaCheck" Classes="output-toggle" Content="MDA"
+									<CheckBox x:Name="ShowMdaCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4223}"
 											  IsChecked="{Binding ShowMdaMessages, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowProcessExitCheck" Classes="output-toggle" Content="process exit"
+									<CheckBox x:Name="ShowProcessExitCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4224}"
 											  IsChecked="{Binding ShowProcessExitEvents, Mode=TwoWay}" />
-									<CheckBox x:Name="ShowThreadExitCheck" Classes="output-toggle" Content="thread exit"
+									<CheckBox x:Name="ShowThreadExitCheck" Classes="output-toggle" Content="{DynamicResource Loc_Recreated_4225}"
 											  IsChecked="{Binding ShowThreadExitEvents, Mode=TwoWay}" />
 								</WrapPanel>
 							</Border>
@@ -962,7 +959,7 @@
 														 TextWrapping="NoWrap" Foreground="{DynamicResource TextPrimaryBrush}" />
 								</ScrollViewer>
 								<TextBlock Classes="empty-hint" IsVisible="{Binding IsOutputEmpty}"
-										   Text="Program output and debugger messages appear here." />
+										   Text="{DynamicResource Loc_Recreated_4226}" />
 							</Grid>
 						</Grid>
 					</Border>
@@ -983,7 +980,7 @@
 									<ComboBox Grid.Column="1" x:Name="MemoryWindowSelector" Width="110" MinHeight="22"
 											  FontSize="11" ItemsSource="{Binding MemoryWindows}"
 											  SelectedIndex="{Binding ActiveMemoryIndex, Mode=TwoWay}"
-											  ToolTip.Tip="Memory 1–4 (each process keeps its own four buffers)">
+											  ToolTip.Tip="{DynamicResource Loc_Recreated_4227}">
 										<ComboBox.ItemTemplate>
 											<DataTemplate x:DataType="vm:MemoryBufferViewModel">
 												<TextBlock Text="{Binding Title}" FontSize="11" />
@@ -993,23 +990,23 @@
 									<TextBlock Grid.Column="2" Classes="panel-meta" Text="{Binding MemorySourceText}"
 											   ToolTip.Tip="{Binding MemorySourceText}" />
 									<TextBlock Grid.Column="3" Classes="panel-meta" IsVisible="{Binding MemoryIsLocalOnly}"
-											   Text="local buffer" Foreground="{DynamicResource WarningBrush}" />
+											   Text="{DynamicResource Loc_Recreated_4228}" Foreground="{DynamicResource WarningBrush}" />
 								</Grid>
 							</Border>
 							<Border Grid.Row="1" Padding="8,6" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 								<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
-									<TextBlock Grid.Column="0" Classes="field-label" Text="Address" />
+									<TextBlock Grid.Column="0" Classes="field-label" Text="{DynamicResource Loc_Recreated_4229}" />
 									<TextBox Grid.Column="1" x:Name="MemoryAddressBox" Text="{Binding MemoryAddressText, Mode=TwoWay}"
-											 PlaceholderText="0x7f..." FontFamily="DejaVu Sans Mono, monospace" />
-									<TextBlock Grid.Column="2" Classes="field-label" Text="Bytes" />
+											 PlaceholderText="{DynamicResource Loc_Recreated_4230}" FontFamily="DejaVu Sans Mono, monospace" />
+									<TextBlock Grid.Column="2" Classes="field-label" Text="{DynamicResource Loc_Recreated_4231}" />
 									<TextBox Grid.Column="3" x:Name="MemoryByteCountBox" Text="{Binding MemoryReadCountText, Mode=TwoWay}"
 											 Width="64" FontFamily="DejaVu Sans Mono, monospace" />
-									<Button Grid.Column="4" x:Name="MemoryGoButton" Classes="accent" Content="Go"
+									<Button Grid.Column="4" x:Name="MemoryGoButton" Classes="accent" Content="{DynamicResource Loc_Recreated_4232}"
 											Command="{Binding MemoryGoCommand}" Padding="10,2" MinHeight="24"
-											ToolTip.Tip="Read live process memory at the address (DAP readMemory when supported, otherwise ClrMD/OS memory read)" />
-									<Button Grid.Column="5" x:Name="MemoryModulesButton" Classes="secondary" Content="Modules"
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4233}" />
+									<Button Grid.Column="5" x:Name="MemoryModulesButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4234}"
 											Command="{Binding MemoryRefreshModulesCommand}" Padding="10,2" MinHeight="24"
-											ToolTip.Tip="Load loaded-module base/size ranges through ClrMD" />
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4235}" />
 								</Grid>
 							</Border>
 							<Border Grid.Row="2" Padding="8,4" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
@@ -1017,7 +1014,7 @@
 									<ComboBox Grid.Column="0" x:Name="MemoryModulesCombo" HorizontalAlignment="Stretch"
 											  ItemsSource="{Binding MemoryModules}"
 											  SelectedItem="{Binding SelectedMemoryModule, Mode=TwoWay}"
-											  PlaceholderText="Module ranges (ClrMD)"
+											  PlaceholderText="{DynamicResource Loc_Recreated_4236}"
 											  ToolTip.Tip="{Binding MemoryModulesStatusText}" FontSize="11">
 										<ComboBox.ItemTemplate>
 											<DataTemplate x:DataType="vm:MemoryModuleItemViewModel">
@@ -1036,22 +1033,22 @@
 							<Border Grid.Row="3" Padding="8,4" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1"
 									Background="{DynamicResource PanelAltBackgroundBrush}">
 								<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
-									<TextBlock Grid.Column="0" Classes="field-label" Text="Find" />
+									<TextBlock Grid.Column="0" Classes="field-label" Text="{DynamicResource Loc_FindCommand2}" />
 									<TextBox Grid.Column="1" x:Name="MemoryFindBox" Text="{Binding MemoryFindText, Mode=TwoWay}"
 											 FontFamily="DejaVu Sans Mono, monospace" FontSize="11"
-											 PlaceholderText="Hex bytes (4D 5A) or text" />
-									<Button Grid.Column="2" x:Name="MemoryFindPreviousButton" Classes="secondary" Content="◀"
+											 PlaceholderText="{DynamicResource Loc_Recreated_4237}" />
+									<Button Grid.Column="2" x:Name="MemoryFindPreviousButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4238}"
 											Command="{Binding MemoryFindPreviousCommand}" Padding="6,2" MinHeight="24"
-											ToolTip.Tip="Find previous occurrence" />
-									<Button Grid.Column="3" x:Name="MemoryFindNextButton" Classes="secondary" Content="▶"
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4239}" />
+									<Button Grid.Column="3" x:Name="MemoryFindNextButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4113}"
 											Command="{Binding MemoryFindNextCommand}" Padding="6,2" MinHeight="24"
-											ToolTip.Tip="Find next occurrence" />
-									<Button Grid.Column="4" x:Name="MemoryCopyButton" Classes="secondary" Content="Copy"
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4240}" />
+									<Button Grid.Column="4" x:Name="MemoryCopyButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0870}"
 											Click="MemoryCopy_Click" Padding="8,2" MinHeight="24"
-											ToolTip.Tip="Copy selected memory bytes" />
-									<Button Grid.Column="5" x:Name="MemorySaveButton" Classes="secondary" Content="Save…"
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4241}" />
+									<Button Grid.Column="5" x:Name="MemorySaveButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4242}"
 											Click="MemorySave_Click" Padding="8,2" MinHeight="24"
-											ToolTip.Tip="Save the memory buffer to a file" />
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4243}" />
 									<TextBlock Grid.Column="6" x:Name="MemorySearchStatusText" Text="{Binding MemorySearchStatus}"
 											   FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
 											   TextTrimming="CharacterEllipsis" MaxWidth="180" ToolTip.Tip="{Binding MemorySearchStatus}" />
@@ -1068,7 +1065,7 @@
 												  EditorFontFamily="{Binding MemoryFontFamily}"
 												  IsEditable="True" />
 								<TextBlock Classes="empty-hint" IsVisible="{Binding IsMemoryEmpty}"
-										   Text="Enter an address above and click Go, or use Show in Memory from a variable or a module. Edits are written back to the debuggee when the engine supports memory writes and otherwise stay in this local buffer." />
+										   Text="{DynamicResource Loc_Recreated_4244}" />
 							</Grid>
 						</Grid>
 					</Border>
@@ -1082,7 +1079,7 @@
 						<Grid RowDefinitions="Auto,Auto,Auto,*">
 							<Border Grid.Row="0" Classes="panel-header">
 								<Grid ColumnDefinitions="*,Auto">
-									<TextBlock Grid.Column="0" Classes="panel-title" Text="Disassembly" />
+									<TextBlock Grid.Column="0" Classes="panel-title" Text="{DynamicResource Loc_Disassembly_TabTitle}" />
 									<TextBlock Grid.Column="1" x:Name="DisassemblySourceTextBlock" Classes="panel-meta"
 											   Text="{Binding DisassemblySourceText}" MaxWidth="280"
 											   ToolTip.Tip="{Binding DisassemblySourceText}" />
@@ -1090,15 +1087,15 @@
 							</Border>
 							<Border Grid.Row="1" Padding="8,6" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 								<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
-									<TextBlock Grid.Column="0" Classes="field-label" Text="Address" />
+									<TextBlock Grid.Column="0" Classes="field-label" Text="{DynamicResource Loc_Recreated_4229}" />
 									<TextBox Grid.Column="1" x:Name="DisassemblyAddressBox" Text="{Binding DisassemblyAddressText, Mode=TwoWay}"
-											 PlaceholderText="0x7f..." FontFamily="DejaVu Sans Mono, monospace" />
-									<Button Grid.Column="2" x:Name="DisassembleGoButton" Classes="accent" Content="Go"
+											 PlaceholderText="{DynamicResource Loc_Recreated_4230}" FontFamily="DejaVu Sans Mono, monospace" />
+									<Button Grid.Column="2" x:Name="DisassembleGoButton" Classes="accent" Content="{DynamicResource Loc_Recreated_4232}"
 											Command="{Binding DisassemblyGoCommand}" Padding="10,2" MinHeight="24"
-											ToolTip.Tip="Disassemble native memory at the address (DAP disassemble when supported, otherwise ClrMD + Iced.Intel)" />
-									<Button Grid.Column="3" x:Name="DisassemblyFrameButton" Classes="secondary" Content="Current Frame"
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4245}" />
+									<Button Grid.Column="3" x:Name="DisassemblyFrameButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4246}"
 											Command="{Binding DisassemblyFrameCommand}" Padding="10,2" MinHeight="24"
-											ToolTip.Tip="Disassemble at the selected frame's instruction pointer; when no native IP exists, shows managed IL labelled IL (managed)" />
+											ToolTip.Tip="{DynamicResource Loc_Recreated_4247}" />
 								</Grid>
 							</Border>
 							<Border Grid.Row="2" Padding="8,4" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1"
@@ -1118,9 +1115,9 @@
 									<Border Grid.Row="0" Padding="8,2" BorderBrush="{DynamicResource BorderBrushX}"
 											BorderThickness="0,0,0,1" Background="{DynamicResource PanelAltBackgroundBrush}">
 										<Grid ColumnDefinitions="100,190,*" ColumnSpacing="4">
-											<TextBlock Grid.Column="0" Text="Address" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
-											<TextBlock Grid.Column="1" Text="Bytes" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
-											<TextBlock Grid.Column="2" Text="Instruction" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+											<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4229}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+											<TextBlock Grid.Column="1" Text="{DynamicResource Loc_Recreated_4231}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+											<TextBlock Grid.Column="2" Text="{DynamicResource Loc_ToolTip_Instruction}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
 										</Grid>
 									</Border>
 									<ListBox Grid.Row="1" x:Name="DisassemblyList" Classes="debug-list"
@@ -1147,7 +1144,7 @@
 									</ListBox>
 								</Grid>
 								<TextBlock Classes="empty-hint" IsVisible="{Binding IsDisassemblyEmpty}"
-										   Text="Click Current Frame (or enter an address) to disassemble. If no native instruction pointer exists, managed IL is shown explicitly as IL (managed)." />
+										   Text="{DynamicResource Loc_Recreated_4248}" />
 							</Grid>
 						</Grid>
 					</Border>
@@ -1158,7 +1155,7 @@
 		<!-- Bottom status hint for disabled engine-blocked operations -->
 		<Border Grid.Row="4" Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
 				BorderThickness="0,1,0,0" Padding="8,3">
-			<TextBlock Text="Processes: one netcoredbg process per target. Freeze/Thaw follow the adapter capabilities; Show in Memory uses DAP readMemory with a ClrMD fallback; Unwind to Frame is disabled (no DAP equivalent)."
+			<TextBlock Text="{DynamicResource Loc_Recreated_4249}"
 					   FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
 		</Border>
 	</Grid>

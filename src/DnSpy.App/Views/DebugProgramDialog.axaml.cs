@@ -18,6 +18,7 @@ public partial class DebugProgramDialog : Window
 
 	public DebugProgramDialog(DebugProgramDialogViewModel viewModel, IFileDialogService? dialogs = null)
 	{
+		Localization.EnsureResources();
 		InitializeComponent();
 		ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
 		_dialogs = dialogs;
@@ -64,7 +65,7 @@ public partial class DebugProgramDialog : Window
 		try
 		{
 			string? suggested = Directory.Exists(ViewModel.WorkingDirectory) ? ViewModel.WorkingDirectory : null;
-			var folder = await _dialogs.PickFolderAsync("Working Directory", suggested);
+			var folder = await _dialogs.PickFolderAsync(Localization.T("Working Directory"), suggested);
 			if (!string.IsNullOrWhiteSpace(folder))
 				ViewModel.WorkingDirectory = folder!;
 		}

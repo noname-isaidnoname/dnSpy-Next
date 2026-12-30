@@ -4,14 +4,14 @@
 		x:Class="DnSpy.App.Views.BreakpointSettingsDialog"
 		Width="700" SizeToContent="Height" CanResize="False"
 		WindowStartupLocation="CenterOwner"
-		Title="Breakpoint Settings"
+		Title="{DynamicResource Loc_Recreated_4280}"
 		Background="{DynamicResource WindowBackgroundBrush}"
 		ShowInTaskbar="False">
 	<Grid RowDefinitions="Auto,Auto,Auto">
 		<Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="16,12"
 				BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
 			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-				<TextBlock x:Name="HeadingText" Text="Breakpoint Settings" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+				<TextBlock x:Name="HeadingText" Text="{DynamicResource Loc_Recreated_4280}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
 				<TextBlock Grid.Column="1" x:Name="LocationText" Text="{Binding LocationText}" IsVisible="{Binding IsEdit}"
 						   FontFamily="DejaVu Sans Mono, monospace" FontSize="12"
 						   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
@@ -20,91 +20,91 @@
 
 		<StackPanel Grid.Row="1" Margin="18,14" Spacing="10">
 			<!-- Location mode: source line or function breakpoint (new breakpoints only) -->
-			<CheckBox x:Name="FunctionModeCheckBox" Content="Break at function (DAP setFunctionBreakpoints, Type::Method)"
+			<CheckBox x:Name="FunctionModeCheckBox" Content="{DynamicResource Loc_Recreated_4281}"
 					  IsChecked="{Binding IsFunctionBreakpoint, Mode=TwoWay}" IsVisible="{Binding IsNew}" />
 			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding IsNewSourceBreakpoint}">
-				<TextBlock Grid.Column="0" Text="Source file" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4100}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<TextBox Grid.Column="1" x:Name="FilePathBox" Text="{Binding FilePath, Mode=TwoWay}"
-						 PlaceholderText="/path/to/Program.cs" />
-				<Button Grid.Column="2" x:Name="BrowseFileButton" Classes="secondary" Content="…" Click="BrowseFile_Click"
-						Padding="10,4" MinHeight="28" ToolTip.Tip="Browse for a source file" />
-				<TextBlock Grid.Column="3" Text="Line" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
-				<TextBox Grid.Column="4" x:Name="LineNumberBox" Text="{Binding LineText, Mode=TwoWay}" Width="70" PlaceholderText="13" />
+						 PlaceholderText="{DynamicResource Loc_Recreated_4101}" />
+				<Button Grid.Column="2" x:Name="BrowseFileButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_4255}" Click="BrowseFile_Click"
+						Padding="10,4" MinHeight="28" ToolTip.Tip="{DynamicResource Loc_Recreated_4282}" />
+				<TextBlock Grid.Column="3" Text="{DynamicResource Loc_Recreated_4283}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBox Grid.Column="4" x:Name="LineNumberBox" Text="{Binding LineText, Mode=TwoWay}" Width="70" PlaceholderText="{DynamicResource Loc_Recreated_4284}" />
 			</Grid>
 			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding IsFunctionBreakpoint}">
-				<TextBlock Grid.Column="0" Text="Function" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_4285}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<TextBox Grid.Column="1" x:Name="FunctionNameBox" Text="{Binding FunctionName, Mode=TwoWay}"
-						 PlaceholderText="Namespace.Type::Method or Namespace.Type.Method" />
+						 PlaceholderText="{DynamicResource Loc_Recreated_4286}" />
 			</Grid>
 			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-				<TextBlock Grid.Column="0" Text="Labels" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+				<TextBlock Grid.Column="0" Text="{DynamicResource Loc_Column_Labels}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
 				<TextBox Grid.Column="1" x:Name="LabelsBox" Text="{Binding LabelsText, Mode=TwoWay}"
-						 PlaceholderText="Comma-separated labels (optional)" />
+						 PlaceholderText="{DynamicResource Loc_Recreated_4287}" />
 			</Grid>
 
-			<CheckBox x:Name="EnabledCheckBox" Content="Breakpoint enabled" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+			<CheckBox x:Name="EnabledCheckBox" Content="{DynamicResource Loc_Recreated_4288}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
 
 			<Border Background="{DynamicResource PanelAltBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushX}"
 					BorderThickness="1" CornerRadius="2" Padding="12,10">
 				<StackPanel Spacing="9">
 					<!-- Conditional Expression -->
 					<Grid ColumnDefinitions="160,170,*" ColumnSpacing="8">
-						<CheckBox Grid.Column="0" x:Name="ConditionCheckBox" Content="Conditional Expression"
+						<CheckBox Grid.Column="0" x:Name="ConditionCheckBox" Content="{DynamicResource Loc_Recreated_4289}"
 								  IsChecked="{Binding ConditionEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
 						<ComboBox Grid.Column="1" x:Name="ConditionKindCombo" HorizontalAlignment="Stretch"
 								  IsEnabled="{Binding ConditionEnabled}"
 								  SelectedIndex="{Binding ConditionKindIndex, Mode=TwoWay}" />
 						<TextBox Grid.Column="2" x:Name="ConditionTextBox" Text="{Binding ConditionText, Mode=TwoWay}"
-								 IsEnabled="{Binding ConditionEnabled}" PlaceholderText="Expression, e.g. a &gt; 0" />
+								 IsEnabled="{Binding ConditionEnabled}" PlaceholderText="{DynamicResource Loc_Recreated_4290}" />
 					</Grid>
-					<TextBlock Text="Is true stops when the expression is true; When changed stores the value on first hit and stops only when it changes on a later hit." FontSize="11"
+					<TextBlock Text="{DynamicResource Loc_Recreated_4291}" FontSize="11"
 							   Foreground="{DynamicResource TextMutedBrush}" Margin="0,-4,0,0" TextWrapping="Wrap" />
 
 					<!-- Hit Count -->
 					<Grid ColumnDefinitions="160,170,*" ColumnSpacing="8">
-						<CheckBox Grid.Column="0" x:Name="HitCountCheckBox" Content="Hit Count"
+						<CheckBox Grid.Column="0" x:Name="HitCountCheckBox" Content="{DynamicResource Loc_Recreated_4292}"
 								  IsChecked="{Binding HitCountEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
 						<ComboBox Grid.Column="1" x:Name="HitCountKindCombo" HorizontalAlignment="Stretch"
 								  IsEnabled="{Binding HitCountEnabled}"
 								  SelectedIndex="{Binding HitCountKindOptionIndex, Mode=TwoWay}" />
 						<TextBox Grid.Column="2" x:Name="HitCountTextBox" Text="{Binding HitCountText, Mode=TwoWay}"
-								 IsEnabled="{Binding HitCountEnabled}" PlaceholderText="1" />
+								 IsEnabled="{Binding HitCountEnabled}" PlaceholderText="{DynamicResource Loc_Recreated_4293}" />
 					</Grid>
-					<TextBlock Text="Break on the Nth hit (=), every multiple of N (Is a multiple of), or every hit at or after N (&gt;=). Minimum value is 1." FontSize="11"
+					<TextBlock Text="{DynamicResource Loc_Recreated_4294}" FontSize="11"
 							   Foreground="{DynamicResource TextMutedBrush}" Margin="0,-4,0,0" TextWrapping="Wrap" />
 
 					<!-- Filter -->
 					<Grid ColumnDefinitions="160,*,Auto" ColumnSpacing="8">
-						<CheckBox Grid.Column="0" x:Name="FilterCheckBox" Content="Filter"
+						<CheckBox Grid.Column="0" x:Name="FilterCheckBox" Content="{DynamicResource Loc_Recreated_4086}"
 								  IsChecked="{Binding FilterEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
 						<TextBox Grid.Column="1" x:Name="FilterTextBox" Text="{Binding FilterText, Mode=TwoWay}"
 								 IsEnabled="{Binding FilterEnabled}"
-								 PlaceholderText="e.g. ProcessId == 0x1234 &amp;&amp; ThreadName == &quot;Main Thread&quot;" />
-						<Button Grid.Column="2" x:Name="FilterHelpButton" Classes="secondary" Content="?"
+								 PlaceholderText="{DynamicResource Loc_Recreated_4295}" />
+						<Button Grid.Column="2" x:Name="FilterHelpButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0618}"
 								Click="FilterHelp_Click" Padding="9,4" MinHeight="28" MinWidth="30"
-								ToolTip.Tip="Filter expression help" />
+								ToolTip.Tip="{DynamicResource Loc_Recreated_4296}" />
 					</Grid>
-					<TextBlock Text="The netcoredbg DAP adapter has no native breakpoint filter field. dnSpy Next evaluates this expression client-side on each hit using MachineName, ProcessId, ProcessName, ThreadId and ThreadName."
+					<TextBlock Text="{DynamicResource Loc_Recreated_4297}"
 							   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,-4,0,0" TextWrapping="Wrap" />
 					<TextBlock x:Name="FilterErrorText" Text="{Binding FilterExpressionError}" IsVisible="{Binding HasFilterExpressionError}"
 							   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,-4,0,0" />
 
 					<!-- Log Message + Continue execution -->
 					<Grid ColumnDefinitions="160,160,*" ColumnSpacing="8">
-						<CheckBox Grid.Column="0" x:Name="TraceCheckBox" Content="Log Message"
+						<CheckBox Grid.Column="0" x:Name="TraceCheckBox" Content="{DynamicResource Loc_Recreated_4298}"
 								  IsChecked="{Binding TraceEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
-						<CheckBox Grid.Column="1" x:Name="TraceContinueCheckBox" Content="Continue execution"
+						<CheckBox Grid.Column="1" x:Name="TraceContinueCheckBox" Content="{DynamicResource Loc_Recreated_4299}"
 								  IsEnabled="{Binding TraceEnabled}" IsChecked="{Binding TraceContinue, Mode=TwoWay}"
 								  VerticalAlignment="Center" />
 						<TextBox Grid.Column="2" x:Name="TraceTextBox" Text="{Binding TraceText, Mode=TwoWay}"
-								 IsEnabled="{Binding TraceEnabled}" PlaceholderText="Log message, e.g. a={a}, b={b}" />
+								 IsEnabled="{Binding TraceEnabled}" PlaceholderText="{DynamicResource Loc_Recreated_4300}" />
 					</Grid>
 					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
 						<TextBlock Text="{Binding TracepointBehaviorText}" FontSize="11"
 								   Foreground="{DynamicResource TextMutedBrush}" Margin="0,-4,0,0" TextWrapping="Wrap" />
-						<Button Grid.Column="1" x:Name="TraceHelpButton" Classes="secondary" Content="?"
+						<Button Grid.Column="1" x:Name="TraceHelpButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0618}"
 								Click="TraceHelp_Click" Padding="9,4" MinHeight="28" MinWidth="30"
-								ToolTip.Tip="Log message / tracepoint help" />
+								ToolTip.Tip="{DynamicResource Loc_Recreated_4301}" />
 					</Grid>
 				</StackPanel>
 			</Border>
@@ -115,8 +115,8 @@
 			<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
 				<TextBlock Grid.Column="0" x:Name="ErrorText" Text="{Binding FooterErrorText}" IsVisible="{Binding HasFooterError}"
 						   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" />
-				<Button Grid.Column="1" x:Name="CancelButton" Classes="secondary" Content="Cancel" IsCancel="True" Click="Cancel_Click" MinWidth="84" />
-				<Button Grid.Column="2" x:Name="OkButton" Classes="accent" Content="OK" IsDefault="True" IsEnabled="{Binding CanAccept}"
+				<Button Grid.Column="1" x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" IsCancel="True" Click="Cancel_Click" MinWidth="84" />
+				<Button Grid.Column="2" x:Name="OkButton" Classes="accent" Content="{DynamicResource Loc_Recreated_0849}" IsDefault="True" IsEnabled="{Binding CanAccept}"
 						Click="Ok_Click" MinWidth="84" />
 			</Grid>
 		</Border>
