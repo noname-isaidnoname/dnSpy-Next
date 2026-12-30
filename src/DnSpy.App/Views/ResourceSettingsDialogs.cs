@@ -73,19 +73,20 @@ public sealed class ResourceElementSettingsDialog : Window
 		}
 		Sync();
 
-		var resetButton = new Button { Content = "Reset" };
+		var resetButton = new Button { Name = "ResetButton", Content = "Reset" };
 		var okButton = new Button { Content = "OK", IsDefault = true, MinWidth = 84 };
 		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 84 };
 		resetButton.Click += (_, _) =>
 		{
-			var fresh = new ResourceElementSettingsViewModel(_vm.Row.Options);
-			nameBox.Text = fresh.Name;
-			valueBox.Text = fresh.ValueText;
-			dataBox.Text = fresh.DataHex;
-			serializedTypeBox.Text = fresh.SerializedTypeName;
-			formatCombo.SelectedIndex = fresh.FormatIndex;
-			_vm.Name = fresh.Name; _vm.ValueText = fresh.ValueText; _vm.DataHex = fresh.DataHex; _vm.SerializedTypeName = fresh.SerializedTypeName; _vm.FormatIndex = fresh.FormatIndex;
+			_vm.Reset();
+			nameBox.Text = _vm.Name;
+			typeCombo.SelectedIndex = _vm.TypeIndex;
+			valueBox.Text = _vm.ValueText;
+			dataBox.Text = _vm.DataHex;
+			serializedTypeBox.Text = _vm.SerializedTypeName;
+			formatCombo.SelectedIndex = _vm.FormatIndex;
 			_error.Text = string.Empty;
+			Sync();
 		};
 		okButton.Click += (_, _) =>
 		{
@@ -164,7 +165,7 @@ public sealed class ImageResourceElementSettingsDialog : Window
 			_preview.Source = _vm.Preview;
 			_error.Text = _vm.DisplayError ?? string.Empty;
 		}
-		var resetButton = new Button { Content = "Reset" };
+		var resetButton = new Button { Name = "ResetButton", Content = "Reset" };
 		var okButton = new Button { Content = "OK", IsDefault = true, MinWidth = 84 };
 		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 84 };
 		okButton.Click += (_, _) =>
@@ -180,10 +181,8 @@ public sealed class ImageResourceElementSettingsDialog : Window
 		cancelButton.Click += (_, _) => Close(false);
 		resetButton.Click += (_, _) =>
 		{
-			var fresh = new ImageResourceElementSettingsViewModel(_vm.BuildOptions(out _) ?? new ResourceElementOptions());
-			nameBox.Text = fresh.Name;
-			_vm.Name = fresh.Name;
-			_vm.Data = fresh.Data;
+			_vm.Reset();
+			nameBox.Text = _vm.Name;
 			Refresh();
 		};
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };

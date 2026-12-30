@@ -113,10 +113,11 @@
 - Save/close safety: `Services/DocumentSaver` (port of AsmEditor's `DocumentSaver`) asks
   Save / Don't Save / Cancel for modified documents and assemblies and routes saves through
   `SaveModuleDialog`, the modal Save Multi-Module dialog (per-item `ModuleSaveOptions` editor and
-  validation), the Save Hex options dialog, or Save Code. Tab/group close, close/remove
-  assembly/netmodule, reload, close all documents/assemblies and window close all go through it;
-  `SaveAllAsync` saves modified documents then routes dirty assemblies through the same options
-  dialogs.
+  validation), the Save Hex options dialog, or Save Code. File/Window menu Close and Close Tab
+  (`CloseDocumentCommand`), tab context close / close-others / close-all-tabs / close-all-groups,
+  tab group close, `WindowsDialog` Close Window, close/remove assembly/netmodule, reload, close all
+  documents/assemblies and window close all go through it; `SaveAllAsync` saves modified documents
+  then routes dirty assemblies through the same options dialogs.
 - Resources: the explorer tree enumerates `.resources` children as `ResourceElementRef` nodes.
   Saving follows baseline node accessors: selected elements save only their own payload (raw =
   BinaryWriter-style serialized bytes, deserialized = extracted serialized-image/ImageListStreamer
@@ -124,15 +125,17 @@
   elements and raw saves the `.resources` bytes. Serialized images (`SerializedImageUtilities`)
   and ImageListStreamer payloads (`ImageListStreamerCodec`) are created/validated cross-platform;
   resource previews decode images/ImageList frames and JSON/text/XML into the document viewer with
-  an inline Save button.
+  an inline Save button. Resource element/image settings dialogs keep the opening element snapshot
+  in their view models; Reset restores those original values instead of the current edits.
 - Advanced search parses `.resources` containers through `ResourceElementCodec` (strings, byte/stream
   text, serialized payload text, DateTime/TimeSpan ticks, element/container names) and uses an
   injected `AdvancedSearchOptions.ResourceDecompiler` delegate so Core stays independent of the BAML
   extension while App supplies real BAML decompilation.
 - Shell tool windows: `MainWindowViewModel.ToolWindows` is a generic dock model
   (`ToolWindowItem` + `ToolWindowGroupViewModel`) with four sides (Left/Right/Top/Bottom), arbitrary
-  groups per side, per-side orientation, group movement/splitting/merging, persisted `GroupIndex`,
-  and `MainWindow.ToolWindows.cs` rendering tab strips, splitters, and context menus dynamically.
+  groups per side, per-side orientation, group movement/splitting/merging, persisted `GroupIndex`
+  plus explicit `GroupOrder` with renumbered item `Order` values, and `MainWindow.ToolWindows.cs`
+  rendering tab strips, splitters, and context menus dynamically.
   Inactive views stay attached in the hidden `ToolWindowPool` so control state survives side/group
   changes and automation can still query them. Legacy `Is*TabVisible`/`SelectedBottomTab` members
   route through the same model.
@@ -157,7 +160,9 @@
   Nested File/Structure chords, relative positions (Ctrl+R), Show Only Selected/All Bytes, Refresh
   (F5), Go To Code or Structure (F12), Follow Field Value Reference (Ctrl+F12), incremental search
   (Ctrl+I), and full Copy/Paste Special formats and chords (including 7-bit length-prefixed strings
-  and ECMA-335 compressed metadata blobs). `HexStructureMap` builds PE headers, sections,
+  and ECMA-335 compressed metadata blobs). Multi-key chords expire after two seconds, clear on
+  focus loss/document switch, and only complete with compatible second-key modifiers; expired
+  keys pass through normally. `HexStructureMap` builds PE headers, sections,
   metadata streams/tables/heaps, resources and method/field ranges, resolves field references and
   provides Editable flags/enum metadata/PE fields used by the context Edit Field submenu.
   `HexMetadataTableWindow`/`HexMetadataTableView` expose metadata table rows with table selection,

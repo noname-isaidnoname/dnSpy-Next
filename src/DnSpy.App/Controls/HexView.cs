@@ -894,7 +894,15 @@ public sealed class HexView : UserControl
 	private long _hoverOffset = -1;
 
 	// Chord state for Ctrl+K (paste length-prefixed) and Ctrl+E (select special)
+	private const double ChordTimeoutSeconds = 2;
 	private int _chordState; // 0 = none, 1 = Ctrl+K, 2 = Ctrl+E
+	private DateTime _chordUtc;
+
+	/// <summary>Clock source for multi-key chord expiry; tests may replace it to advance time deterministically.</summary>
+	public Func<DateTime> UtcNowProvider { get; set; } = () => DateTime.UtcNow;
+
+	/// <summary>Drops any pending multi-key chord state (focus loss, document switch, Escape).</summary>
+	public void CancelPendingChord() => _chordState = 0;
 	private string? _lastStatus;
 	private IEnumerable<HexStructureRange> _cachedHoverRanges = Array.Empty<HexStructureRange>();
 	private long _cachedHoverOffset = -2;
@@ -1059,7 +1067,7 @@ public sealed class HexView : UserControl
 		_surface.PointerWheelChanged += OnSurfacePointerWheelChanged;
 
 		GotFocus += (_, _) => _surface.InvalidateVisual();
-		LostFocus += (_, _) => _surface.InvalidateVisual();
+		LostFocus += (_, _) => { CancelPendingChord(); _surface.InvalidateVisual(); };
 
 		_zoomBox = new ComboBox
 		{
@@ -1477,6 +1485,7 @@ public sealed class HexView : UserControl
 
 	private void ApplyOwnedDocument(HexDocument document)
 	{
+		CancelPendingChord();
 		var oldOwned = _ownedDocument;
 		if (oldOwned is not null && !ReferenceEquals(oldOwned, document))
 		{
@@ -1514,6 +1523,7 @@ public sealed class HexView : UserControl
 
 	private void ApplyExternalDocument(HexDocument? document)
 	{
+		CancelPendingChord();
 		var oldOwned = _ownedDocument;
 		if (_document is not null && !ReferenceEquals(_document, oldOwned))
 		{
@@ -3712,28 +3722,32 @@ public sealed class HexView : UserControl
 		if (_chordState != 0)
 		{
 			int chord = _chordState;
+			bool expired = (UtcNowProvider() - _chordUtc).TotalSeconds > ChordTimeoutSeconds;
 			_chordState = 0;
-			if (chord == 1)
+			if (!expired && !alt && !shift)
 			{
-				if (e.Key == Key.D8)
+				if (chord == 1)
 				{
-					_ = PasteSpecialFromClipboardAsync(HexPasteFormat.Utf8String7BitEncodedLengthPrefix);
-					return true;
+					if (e.Key == Key.D8)
+					{
+						_ = PasteSpecialFromClipboardAsync(HexPasteFormat.Utf8String7BitEncodedLengthPrefix);
+						return true;
+					}
+					if (e.Key == Key.U)
+					{
+						_ = PasteSpecialFromClipboardAsync(HexPasteFormat.UnicodeString7BitEncodedLengthPrefix);
+						return true;
+					}
 				}
-				if (e.Key == Key.U)
+				else if (chord == 2)
 				{
-					_ = PasteSpecialFromClipboardAsync(HexPasteFormat.UnicodeString7BitEncodedLengthPrefix);
-					return true;
+					if (e.Key == Key.F)
+						return ExecuteHexCommand(HexCommand.SelectFile);
+					if (e.Key == Key.N)
+						return ExecuteHexCommand(HexCommand.SelectNestedFile);
+					if (e.Key == Key.S)
+						return ExecuteHexCommand(HexCommand.SelectStructure);
 				}
-			}
-			else if (chord == 2)
-			{
-				if (e.Key == Key.F)
-					return ExecuteHexCommand(HexCommand.SelectFile);
-				if (e.Key == Key.N)
-					return ExecuteHexCommand(HexCommand.SelectNestedFile);
-				if (e.Key == Key.S)
-					return ExecuteHexCommand(HexCommand.SelectStructure);
 			}
 		}
 
@@ -3792,10 +3806,12 @@ public sealed class HexView : UserControl
 		}
 		if (ctrl && !alt && !shift && e.Key == Key.E) {
 			_chordState = 2;
+			_chordUtc = UtcNowProvider();
 			return true;
 		}
 		if (ctrl && !alt && !shift && e.Key == Key.K) {
 			_chordState = 1;
+			_chordUtc = UtcNowProvider();
 			return true;
 		}
 
@@ -3977,7 +3993,7 @@ public sealed class HexView : UserControl
 				break;
 			case Key.Escape:
 				if (_chordState != 0) {
-					_chordState = 0;
+					CancelPendingChord();
 					return true;
 				}
 				if (HasSelection) {

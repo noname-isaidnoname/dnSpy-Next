@@ -2946,10 +2946,7 @@ public partial class MainWindow : Window
     {
         if (_vm is null || doc is null)
             return false;
-        if (!await _vm.DocumentSaver.AskUserToSaveIfModifiedAsync(new[] { doc }, Array.Empty<LoadedAssembly>()))
-            return false;
-        _vm.CloseDocument(doc);
-        return true;
+        return await _vm.CloseDocumentWithPromptAsync(doc);
     }
 
     private async Task<bool> ConfirmCloseManyAsync(IEnumerable<CodeDocumentViewModel> documents)
@@ -4016,14 +4013,14 @@ public partial class MainWindow : Window
         _ = ConfirmCloseManyAsync(group.Documents.Where(d => !ReferenceEquals(d, keep)));
     }
 
-    private void TabContextCloseAllTabsButThis_Click(object? sender, RoutedEventArgs e)
+    private async void TabContextCloseAllTabsButThis_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm is null)
             return;
-        _vm.CloseAllTabsEverywhereButThis(GetTabMenuDocument(sender));
+        await _vm.CloseAllTabsEverywhereButThisAsync(GetTabMenuDocument(sender));
     }
 
-    private void TabContextCloseAllGroupsButThis_Click(object? sender, RoutedEventArgs e)
+    private async void TabContextCloseAllGroupsButThis_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm is null)
             return;
@@ -4031,7 +4028,7 @@ public partial class MainWindow : Window
         var group = _vm.FindTabGroupForDocument(doc);
         if (group is not null)
             _vm.ActivateTabGroup(group);
-        _vm.CloseAllTabGroupsButThis();
+        await _vm.CloseAllTabGroupsButThisAsync();
     }
 
     private void TabContextNewTab_Click(object? sender, RoutedEventArgs e)

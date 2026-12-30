@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using DnSpy.App.ViewModels;
 using DnSpy.App.Services;
+using DnSpy.Core;
 
 namespace DnSpy.App.Views;
 
@@ -106,12 +107,37 @@ public partial class WindowsDialog : Window
 		return true;
 	}
 
-	public bool TryCloseSelected()
+	private List<CodeDocumentViewModel> GetSelectedDocuments() =>
+		SelectedEntries.Count > 0
+			? SelectedEntries.Select(e => e.Document).Where(d => _vm.AllDocuments.Contains(d)).Distinct().ToList()
+			: SelectedEntry is not null && _vm.AllDocuments.Contains(SelectedEntry.Document)
+				? new List<CodeDocumentViewModel> { SelectedEntry.Document }
+				: new List<CodeDocumentViewModel>();
+
+	/// <summary>Prompts through DocumentSaver before closing the selected windows; Cancel aborts.</summary>
+	public async Task<bool> TryCloseSelectedAsync()
 	{
-		var docs = SelectedEntries.Count > 0 ? SelectedEntries.Select(e => e.Document).ToList()
-			: SelectedEntry is not null ? new List<CodeDocumentViewModel> { SelectedEntry.Document } : new List<CodeDocumentViewModel>();
+		var docs = GetSelectedDocuments();
 		if (docs.Count == 0)
 			return false;
+		if (!await _vm.DocumentSaver.AskUserToSaveIfModifiedAsync(docs, Array.Empty<LoadedAssembly>()))
+			return false;
+		foreach (var doc in docs)
+			_vm.CloseDocument(doc);
+		RefreshEntries();
+		return true;
+	}
+
+	public bool TryCloseSelected()
+	{
+		var docs = GetSelectedDocuments();
+		if (docs.Count == 0)
+			return false;
+		if (docs.Any(d => d.IsModified))
+		{
+			_ = TryCloseSelectedAsync();
+			return true;
+		}
 		foreach (var doc in docs)
 			_vm.CloseDocument(doc);
 		RefreshEntries();
@@ -150,6 +176,6 @@ public partial class WindowsDialog : Window
 
 	private void Activate_Click(object? sender, RoutedEventArgs e) => TryActivateSelected();
 	private async void Save_Click(object? sender, RoutedEventArgs e) => await TrySaveSelectedAsync();
-	private void CloseWindow_Click(object? sender, RoutedEventArgs e) => TryCloseSelected();
+	private async void CloseWindow_Click(object? sender, RoutedEventArgs e) => await TryCloseSelectedAsync();
 	private void Cancel_Click(object? sender, RoutedEventArgs e) => Close();
 }

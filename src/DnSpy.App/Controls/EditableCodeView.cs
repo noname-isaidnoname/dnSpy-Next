@@ -38,6 +38,7 @@ public sealed class EditableCodeView : UserControl
 	private const int SignatureHelpDebounceMilliseconds = 80;
 	private const int QuickInfoHoverDelayMilliseconds = 450;
 	private const int MaxMruItems = 10;
+	private const double ChordTimeoutSeconds = 2;
 
 	private static readonly char[] DefaultCommitCharacters =
 	[
@@ -53,6 +54,20 @@ public sealed class EditableCodeView : UserControl
 	private bool _ctrlKPendingChord;
 	private DateTime _ctrlKChordUtc;
 	private char _pendingChordKey;
+	private DateTime _pendingChordUtc;
+
+	/// <summary>Clock source for multi-key chord expiry; tests may replace it to advance time deterministically.</summary>
+	public Func<DateTime> UtcNowProvider { get; set; } = () => DateTime.UtcNow;
+
+	/// <summary>True while a two-key chord prefix (Ctrl+K, Ctrl+R or Ctrl+E) is waiting for its second key.</summary>
+	public bool IsWaitingForChord => _ctrlKPendingChord || _pendingChordKey != '\0';
+
+	/// <summary>Drops any pending multi-key chord state (focus loss, document switch, Escape).</summary>
+	public void CancelPendingChords()
+	{
+		_ctrlKPendingChord = false;
+		_pendingChordKey = '\0';
+	}
 
 	public static readonly StyledProperty<string?> TextProperty =
 		AvaloniaProperty.Register<EditableCodeView, string?>(nameof(Text), string.Empty, defaultBindingMode: BindingMode.TwoWay);
@@ -1291,10 +1306,12 @@ public sealed class EditableCodeView : UserControl
 			return;
 
 		if (change.Property == TextProperty) {
+			CancelPendingChords();
 			if (!_syncingFromEditor)
 				ApplyPropertyText(change.GetNewValue<string?>());
 		}
 		else if (change.Property == LanguageProperty) {
+			CancelPendingChords();
 			RefreshHighlightNow();
 			CloseCompletion();
 			DismissSignatureHelp();
@@ -1680,6 +1697,7 @@ public sealed class EditableCodeView : UserControl
 		}
 		ThemeManager.Changed -= OnThemeManagerChanged;
 		BackgroundImageService.Changed -= OnBackgroundImageChanged;
+		CancelPendingChords();
 		CloseCompletion();
 		DismissSignatureHelp();
 		DismissQuickInfo();
@@ -1943,9 +1961,9 @@ public sealed class EditableCodeView : UserControl
 		// and Ctrl+E W (word wrap).
 		if (_ctrlKPendingChord)
 		{
-			var elapsed = (DateTime.UtcNow - _ctrlKChordUtc).TotalSeconds;
+			var elapsed = (UtcNowProvider() - _ctrlKChordUtc).TotalSeconds;
 			_ctrlKPendingChord = false;
-			if (elapsed <= 2 && !alt && !shift && (e.KeyModifiers == KeyModifiers.None || e.KeyModifiers == KeyModifiers.Control))
+			if (elapsed <= ChordTimeoutSeconds && !alt && !shift && (e.KeyModifiers == KeyModifiers.None || e.KeyModifiers == KeyModifiers.Control))
 			{
 				if (e.Key == Key.I)
 				{
@@ -1964,9 +1982,10 @@ public sealed class EditableCodeView : UserControl
 		if (_pendingChordKey != '\0')
 		{
 			char chord = _pendingChordKey;
+			var elapsed = (UtcNowProvider() - _pendingChordUtc).TotalSeconds;
 			_pendingChordKey = '\0';
 			bool secondModsOk = e.KeyModifiers == KeyModifiers.None || e.KeyModifiers == KeyModifiers.Control;
-			if (secondModsOk && !alt && !shift)
+			if (elapsed <= ChordTimeoutSeconds && secondModsOk && !alt && !shift)
 			{
 				if (chord == 'R' && e.Key == Key.W)
 				{
@@ -1991,20 +2010,23 @@ public sealed class EditableCodeView : UserControl
 		if (ctrl && !alt && !shift && e.Key == Key.K)
 		{
 			_ctrlKPendingChord = true;
-			_ctrlKChordUtc = DateTime.UtcNow;
+			_ctrlKChordUtc = UtcNowProvider();
 			e.Handled = true;
 			return;
 		}
 		if (ctrl && !alt && !shift && e.Key == Key.R)
 		{
+			// Leave the prefix key unhandled so a bare Ctrl+R still reaches window-level
+			// shortcuts when the user does not complete Ctrl+R, Ctrl+W.
 			_pendingChordKey = 'R';
-			e.Handled = true;
+			_pendingChordUtc = UtcNowProvider();
 			return;
 		}
 		if (ctrl && !alt && !shift && e.Key == Key.E)
 		{
+			// Leave bare Ctrl+E unhandled (window Export fallback) unless Ctrl+E, Ctrl+W/S completes.
 			_pendingChordKey = 'E';
-			e.Handled = true;
+			_pendingChordUtc = UtcNowProvider();
 			return;
 		}
 		if (ctrl && shift && !alt && e.Key == Key.D8)
@@ -3322,6 +3344,7 @@ public sealed class EditableCodeView : UserControl
 
 	private void OnEditorLostFocus(object? sender, RoutedEventArgs e)
 	{
+		CancelPendingChords();
 		Dispatcher.UIThread.Post(() =>
 		{
 			if (!_initialized)

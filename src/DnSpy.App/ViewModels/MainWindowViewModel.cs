@@ -122,7 +122,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OpenRecentCommand = new AsyncRelayCommand(p => OpenRecentAsync(p as string), p => p is string s && !string.IsNullOrWhiteSpace(s));
         ExportCommand = new AsyncRelayCommand(ExportWithDialogAsync, _ => CurrentAssembly is not null);
         ReloadCommand = new AsyncRelayCommand(ReloadCurrentAssemblyAsync, _ => CurrentAssembly is not null);
-        CloseDocumentCommand = new RelayCommand(p => CloseDocument(p as CodeDocumentViewModel), p => p is CodeDocumentViewModel);
+        CloseDocumentCommand = new AsyncRelayCommand(p => CloseDocumentWithPromptAsync(p as CodeDocumentViewModel), p => p is CodeDocumentViewModel);
         CloseAllDocumentsCommand = new AsyncRelayCommand(async () => await CloseAllDocumentsAsync(), () => AllDocuments.Any());
         CloseOtherDocumentsCommand = new AsyncRelayCommand(async p => await CloseOtherDocumentsAsync(p as CodeDocumentViewModel), p => p is CodeDocumentViewModel);
         ActivateDocumentCommand = new RelayCommand(p => ActivateDocument(p as CodeDocumentViewModel), p => p is CodeDocumentViewModel);
@@ -460,7 +460,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public AsyncRelayCommand SaveModuleCommand { get; private set; } = null!;
     public AsyncRelayCommand ExportToDirectoryCommand { get; }
     public AsyncRelayCommand ReloadCommand { get; }
-    public RelayCommand CloseDocumentCommand { get; }
+    public AsyncRelayCommand CloseDocumentCommand { get; }
     public AsyncRelayCommand CloseAllDocumentsCommand { get; }
     public AsyncRelayCommand CloseOtherDocumentsCommand { get; }
     public DocumentSaver DocumentSaver { get; }
@@ -910,7 +910,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _activeTabGroup = TabGroups[0];
         _activeTabGroup.IsActive = true;
         int groupCount = Math.Max(1, Math.Max(savedGroups.Count, savedTabs.Count == 0 ? 1 : savedTabs.Max(t => t.GroupIndex) + 1));
-        groupCount = Math.Min(groupCount, 6);
         while (TabGroups.Count < groupCount)
             TabGroups.Add(new TabGroupViewModel());
         if (savedGroups.Count > 0 && Enum.TryParse<TabGroupOrientation>(savedGroups[0].Orientation, true, out var restoredOrientation))
@@ -2064,6 +2063,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     public void CloseDocument(CodeDocumentViewModel? doc) => CloseDocumentInternal(doc, removeEmptyGroup: true);
+
+    /// <summary>Prompts through DocumentSaver before closing a document; Cancel or a failed save aborts the close.</summary>
+    public async Task<bool> CloseDocumentWithPromptAsync(CodeDocumentViewModel? doc)
+    {
+        if (doc is null)
+            return false;
+        if (!await DocumentSaver.AskUserToSaveIfModifiedAsync(new[] { doc }, Array.Empty<LoadedAssembly>()))
+            return false;
+        CloseDocumentInternal(doc, removeEmptyGroup: true);
+        return true;
+    }
 
     private void CloseDocumentInternal(CodeDocumentViewModel? doc, bool removeEmptyGroup)
     {

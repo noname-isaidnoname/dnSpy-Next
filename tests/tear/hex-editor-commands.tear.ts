@@ -13,7 +13,9 @@ type Act =
   | { op: "key"; key: string; ctrl?: boolean; shift?: boolean; alt?: boolean }
   | { op: "set"; name: string; value: string | number | boolean }
   | { op: "setClipboard"; text: string }
-  | { op: "paste"; format: string };
+  | { op: "paste"; format: string }
+  | { op: "chordExpire" }
+  | { op: "expiredChord"; chord: "K" | "E"; key: string };
 
 type Snap = {
   ok: boolean;
@@ -42,6 +44,7 @@ type Snap = {
   columnLines: boolean;
   encoding: number;
   dirty: boolean;
+  isWaitingForChord: boolean;
   clipboard: string;
   lastStatus: string;
   commands: string[];
@@ -62,6 +65,10 @@ interface State {
   offsetLowerCase: boolean;
   valueFormat: string;
   groupSize: number;
+  waiting: boolean;
+  expired: boolean;
+  byteLen: number;
+  commandsCount: number;
 }
 
 const hex = host<{ harness: Harness }, Act, Snap, Snap>({
@@ -80,6 +87,13 @@ const hex = host<{ harness: Harness }, Act, Snap, Snap>({
     else if (action.op === "key") reply = await app.harness.request({ op: "hvKey", key: action.key, ctrl: action.ctrl ?? false, shift: action.shift ?? false, alt: action.alt ?? false });
     else if (action.op === "set") reply = await app.harness.request({ op: "hvSet", name: action.name, value: action.value });
     else if (action.op === "setClipboard") reply = await app.harness.request({ op: "hvSetClipboard", text: action.text });
+    else if (action.op === "chordExpire") reply = await app.harness.request({ op: "hvChordExpire" });
+    else if (action.op === "expiredChord") {
+      await app.harness.request({ op: "hvSetClipboard", text: "Hi" });
+      await app.harness.request({ op: "hvKey", key: action.chord, ctrl: true, shift: false, alt: false });
+      await app.harness.request({ op: "hvChordExpire" });
+      reply = await app.harness.request({ op: "hvKey", key: action.key, ctrl: false, shift: false, alt: false });
+    }
     else reply = await app.harness.request({ op: "hvPaste", format: action.format });
     if (!reply.ok) throw new Error("hex view action failed: " + JSON.stringify(reply));
     return reply as Snap;
@@ -105,6 +119,10 @@ export default test<Act, State, { hex: typeof hex }>({
     offsetLowerCase: false,
     valueFormat: "HexByte",
     groupSize: 8,
+    waiting: false,
+    expired: false,
+    byteLen: INITIAL_HEX.length / 2,
+    commandsCount: 0,
   }),
   choices(): Choice<Act>[] {
     return [
@@ -125,6 +143,19 @@ export default test<Act, State, { hex: typeof hex }>({
       choice<Act>({ op: "key", key: "C", ctrl: true, shift: true }, 1),
       choice<Act>({ op: "key", key: "O", ctrl: true, alt: true }, 1),
       choice<Act>({ op: "key", key: "Delete" }, 2),
+      choice<Act>({ op: "key", key: "K", ctrl: true }, 3),
+      choice<Act>({ op: "key", key: "E", ctrl: true }, 3),
+      choice<Act>({ op: "chordExpire" }, 4),
+      choice<Act>({ op: "key", key: "8" }, 2),
+      choice<Act>({ op: "key", key: "U" }, 2),
+      choice<Act>({ op: "key", key: "F" }, 2),
+      choice<Act>({ op: "key", key: "N" }, 2),
+      choice<Act>({ op: "key", key: "S" }, 2),
+      choice<Act>({ op: "expiredChord", chord: "K", key: "8" }, 3),
+      choice<Act>({ op: "expiredChord", chord: "K", key: "U" }, 3),
+      choice<Act>({ op: "expiredChord", chord: "E", key: "F" }, 3),
+      choice<Act>({ op: "expiredChord", chord: "E", key: "N" }, 3),
+      choice<Act>({ op: "expiredChord", chord: "E", key: "S" }, 3),
       choice<Act>({ op: "set", name: "valueFormat", value: "HexUInt32" }, 1),
       choice<Act>({ op: "set", name: "bytesPerRow", value: 48 }, 1),
       choice<Act>({ op: "set", name: "bytesPerRow", value: 64 }, 1),
@@ -160,6 +191,40 @@ export default test<Act, State, { hex: typeof hex }>({
   reply(w, sent, reply) {
     const snap = reply as Snap;
     const action = sent.action as Act;
+    const prevWaiting = w.state.waiting;
+    const prevExpired = w.state.expired;
+    const prevByteLen = w.state.byteLen;
+    const prevCommands = w.state.commandsCount;
+    const isPrefix = action.op === "key" && action.ctrl && !action.shift && !action.alt && (action.key.toUpperCase() === "K" || action.key.toUpperCase() === "E");
+    if (action.op === "chordExpire") {
+      if (prevWaiting) assert(snap.isWaitingForChord === true, "chord-expire-keeps-pending-until-next-key", "waiting=" + snap.isWaitingForChord);
+      w.state.expired = true;
+      return;
+    }
+    if (action.op === "expiredChord") {
+      assert(snap.isWaitingForChord === false, "expired-chord-cleared", "waiting=" + snap.isWaitingForChord);
+      const k = action.key.toUpperCase();
+      if (k === "8" || k === "U") assert(snap.bytes.length === prevByteLen * 2, "expired-chord-no-paste", "len=" + snap.bytes.length + " was=" + prevByteLen * 2);
+      if (k === "F" || k === "N" || k === "S") assert(snap.commands.length === prevCommands, "expired-chord-no-select", JSON.stringify(snap.commands));
+      w.state.clipboard = snap.clipboard;
+      w.state.waiting = false;
+      w.state.expired = false;
+      w.state.byteLen = snap.bytes.length / 2;
+      w.state.commandsCount = snap.commands.length;
+      return;
+    }
+    if (isPrefix) {
+      assert(snap.isWaitingForChord === true, "chord-prefix-arms", "waiting=" + snap.isWaitingForChord);
+      w.state.expired = false;
+    }
+    if (action.op === "key" && prevWaiting && prevExpired && !isPrefix) {
+      assert(snap.isWaitingForChord === false, "expired-chord-cleared-on-next-key", "waiting=" + snap.isWaitingForChord);
+      const k = action.key.toUpperCase();
+      if (!action.ctrl && !action.shift && !action.alt) {
+        if (k === "8" || k === "U") assert(snap.bytes.length === prevByteLen * 2, "expired-paste-chord-no-paste", "len=" + snap.bytes.length + " was=" + prevByteLen * 2);
+        if (k === "F" || k === "N" || k === "S") assert(snap.commands.length === prevCommands, "expired-select-chord-no-command", JSON.stringify(snap.commands));
+      }
+    }
     if (action.op === "showOnly") {
       assert(snap.isFiltered === snap.hasSelection, "show-only-filters-selection", `filtered=${snap.isFiltered} hasSelection=${snap.hasSelection}`);
       if (snap.hasSelection) {
@@ -269,6 +334,10 @@ export default test<Act, State, { hex: typeof hex }>({
       if (action.length > 0)
         assert(snap.hasSelection && snap.selectionLength === action.length, "select-range", `has=${snap.hasSelection} len=${snap.selectionLength}`);
     }
+    w.state.waiting = snap.isWaitingForChord;
+    if (!snap.isWaitingForChord) w.state.expired = false;
+    w.state.byteLen = snap.bytes.length / 2;
+    w.state.commandsCount = snap.commands.length;
   },
   check(w) {
     const snap = w.snapshots.hex;

@@ -11,7 +11,7 @@ namespace DnSpy.App.ViewModels;
 public sealed class ResourceElementSettingsViewModel : ObservableObject
 {
 	private readonly ResourceElementOptions _original;
-	private readonly ResourceElementRowViewModel _row;
+	private ResourceElementRowViewModel _row;
 
 	public ResourceElementSettingsViewModel(ResourceElementOptions original)
 	{
@@ -37,6 +37,26 @@ public sealed class ResourceElementSettingsViewModel : ObservableObject
 	public bool IsSerialized => _row.IsSerialized;
 	public bool IsPrimitive => _row.IsPrimitive;
 	public string DataString => $"{_row.Options.Data?.Length ?? 0} bytes";
+
+	/// <summary>Restores the dialog fields to the element snapshot captured when the dialog opened.</summary>
+	public void Reset()
+	{
+		_row = new ResourceElementRowViewModel(_original);
+		OnPropertyChanged(nameof(Row));
+		OnPropertyChanged(nameof(Name));
+		OnPropertyChanged(nameof(TypeIndex));
+		OnPropertyChanged(nameof(Type));
+		OnPropertyChanged(nameof(ValueText));
+		OnPropertyChanged(nameof(DataHex));
+		OnPropertyChanged(nameof(SerializedTypeName));
+		OnPropertyChanged(nameof(FormatIndex));
+		OnPropertyChanged(nameof(IsString));
+		OnPropertyChanged(nameof(IsRawBytes));
+		OnPropertyChanged(nameof(IsSerialized));
+		OnPropertyChanged(nameof(IsPrimitive));
+		OnPropertyChanged(nameof(DataString));
+		OnPropertyChanged(nameof(ValidationError));
+	}
 
 	public ResourceElementOptions? BuildOptions(out string? error)
 	{
@@ -74,14 +94,21 @@ public sealed class ImageResourceElementSettingsViewModel : ObservableObject
 	private readonly ResourceElementOptions _original;
 	private bool _isSerialized;
 	private byte[]? _data;
-	private string _name;
+	private string _name = string.Empty;
 	private string? _error;
 	private Bitmap? _preview;
 
 	public ImageResourceElementSettingsViewModel(ResourceElementOptions original)
 	{
 		_original = original.Clone();
+		LoadOriginal();
+	}
+
+	private void LoadOriginal()
+	{
 		_name = _original.Name ?? string.Empty;
+		_error = null;
+		_data = null;
 		if (ResourceOperations.IsSerializedImageElement(_original))
 		{
 			_isSerialized = true;
@@ -96,6 +123,19 @@ public sealed class ImageResourceElementSettingsViewModel : ObservableObject
 			_data = _original.Data is null ? Array.Empty<byte>() : (byte[])_original.Data.Clone();
 		}
 		RefreshPreview();
+	}
+
+	/// <summary>Restores the dialog fields to the image snapshot captured when the dialog opened.</summary>
+	public void Reset()
+	{
+		LoadOriginal();
+		OnPropertyChanged(nameof(Name));
+		OnPropertyChanged(nameof(Data));
+		OnPropertyChanged(nameof(DataString));
+		OnPropertyChanged(nameof(DataHex));
+		OnPropertyChanged(nameof(IsIcon));
+		OnPropertyChanged(nameof(DisplayError));
+		OnPropertyChanged(nameof(Error));
 	}
 
 	public bool IsSerializedImage => _isSerialized;

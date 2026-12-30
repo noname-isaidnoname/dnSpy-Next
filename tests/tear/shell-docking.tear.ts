@@ -13,6 +13,8 @@ type Act =
   | { op: "moveAllNext" }
   | { op: "closeGroup" }
   | { op: "mergeGroups" }
+  | { op: "moveGroupBefore"; targetId: string }
+  | { op: "saveReload" }
   | { op: "setRepl"; language: "C#" | "VB"; code: string };
 type SnapItem = { id: string; side: string; visible: boolean; active: boolean; groupIndex: number };
 type SnapGroup = { side: string; order: number; active: boolean; activeId: string | null; items: string[] };
@@ -32,6 +34,15 @@ type Snap = {
 interface State {
   csCode: string;
   vbCode: string;
+  layoutSig: string;
+}
+
+function layoutSignature(snap: Snap): string {
+  const groups = [...snap.groups]
+    .sort((a, b) => (a.side + ":" + a.order).localeCompare(b.side + ":" + b.order))
+    .map(g => `${g.side}:${g.order}:${g.items.join(",")}`);
+  const hidden = snap.items.filter(i => !i.visible).map(i => `${i.id}:${i.side}`).sort();
+  return groups.join("|") + "||" + hidden.join(",");
 }
 
 const shell = host<{ harness: Harness }, Act, Snap, Snap>({
@@ -51,6 +62,8 @@ const shell = host<{ harness: Harness }, Act, Snap, Snap>({
     else if (action.op === "moveAllNext") reply = await app.harness.request({ op: "shellMoveAllNext" });
     else if (action.op === "closeGroup") reply = await app.harness.request({ op: "shellCloseGroup" });
     else if (action.op === "mergeGroups") reply = await app.harness.request({ op: "shellMergeGroups" });
+    else if (action.op === "moveGroupBefore") reply = await app.harness.request({ op: "shellMoveGroupBefore", targetId: action.targetId });
+    else if (action.op === "saveReload") reply = await app.harness.request({ op: "shellSaveReload" });
     else reply = await app.harness.request({ op: "shellSetRepl", language: action.language, code: action.code });
     if (!reply.ok) throw new Error("shell action failed: " + JSON.stringify(reply));
     return reply as Snap;
@@ -92,19 +105,23 @@ export default test<Act, State, { shell: typeof shell }>({
   id: "shell-toolwindow-docking-and-separate-repl",
   maxSteps: 12,
   hosts: { shell },
-  state: () => ({ csCode: "1 + 2", vbCode: "" }),
+  state: () => ({ csCode: "1 + 2", vbCode: "", layoutSig: "" }),
   choices(): Choice<Act>[] {
     return [
-      choice<Act>({ op: "show", id: "Bookmarks" }, 2),
+      choice<Act>({ op: "show", id: "Bookmarks" }, 3),
       choice<Act>({ op: "move", id: "Bookmarks", side: "Right" }, 2),
       choice<Act>({ op: "move", id: "Bookmarks", side: "Top" }, 2),
       choice<Act>({ op: "move", id: "Explorer", side: "Top" }, 2),
       choice<Act>({ op: "move", id: "Explorer", side: "Left" }, 1),
-      choice<Act>({ op: "hide", id: "Bookmarks" }, 1),
-      choice<Act>({ op: "newGroup", orientation: "Vertical" }, 2),
+      choice<Act>({ op: "hide", id: "Bookmarks" }, 2),
+      choice<Act>({ op: "newGroup", orientation: "Vertical" }, 3),
       choice<Act>({ op: "newGroup", orientation: "Horizontal" }, 1),
       choice<Act>({ op: "moveAllNext" }, 2),
       choice<Act>({ op: "mergeGroups" }, 1),
+      choice<Act>({ op: "moveGroupBefore", targetId: "Bookmarks" }, 4),
+      choice<Act>({ op: "moveGroupBefore", targetId: "Search" }, 4),
+      choice<Act>({ op: "moveGroupBefore", targetId: "Output" }, 2),
+      choice<Act>({ op: "saveReload" }, 6),
       choice<Act>({ op: "closeGroup" }, 1),
       choice<Act>({ op: "hideAll" }, 1),
       choice<Act>({ op: "show", id: "ReplVb" }, 1),
@@ -119,7 +136,24 @@ export default test<Act, State, { shell: typeof shell }>({
   reply(w, sent, reply) {
     const snap = reply as Snap;
     const action = sent.action as Act;
+    const previousSig = w.state.layoutSig;
     assertInvariants(snap, action.op);
+    if (action.op === "saveReload" && previousSig.length > 0) {
+      assert(layoutSignature(snap) === previousSig, "save-reload-preserves-toolwindow-order", `before=${previousSig} after=${layoutSignature(snap)}`);
+      w.state.csCode = snap.csharpCode;
+      w.state.vbCode = snap.vbCode;
+    }
+    if (action.op === "moveGroupBefore") {
+      const targetItem = snap.items.find(i => i.id === action.targetId);
+      const activeItem = snap.activeId ? snap.items.find(i => i.id === snap.activeId) : undefined;
+      if (targetItem && activeItem && targetItem.groupIndex >= 0 && activeItem.groupIndex >= 0 && targetItem.groupIndex !== activeItem.groupIndex) {
+        const activeGroup = snap.groups[activeItem.groupIndex];
+        const targetGroup = snap.groups[targetItem.groupIndex];
+        if (activeGroup && targetGroup && activeGroup.side === targetGroup.side)
+          assert(activeGroup.order < targetGroup.order, "move-group-before-reorders", `active=${activeGroup.order} target=${targetGroup.order}`);
+      }
+    }
+    w.state.layoutSig = layoutSignature(snap);
     if (action.op === "move") {
       const item = snap.items.find(i => i.id === action.id);
       assert(item !== undefined && item.side === action.side, "move-sets-side", JSON.stringify(item));
