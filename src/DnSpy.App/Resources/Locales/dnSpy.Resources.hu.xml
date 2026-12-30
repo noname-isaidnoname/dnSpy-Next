@@ -4987,54 +4987,854 @@ A szűrő a Szerelvény Böngésző beállításainál módosítható.</value>
   </data>
 
 <data name="Recreated_2000">
-    <value>Show module-load messages</value>
+    <value>Modulbetöltési üzenetek megjelenítése</value>
   </data>
 <data name="Recreated_2001">
-    <value>Show module-unload messages</value>
+    <value>Modulkirakodási üzenetek megjelenítése</value>
   </data>
 <data name="Recreated_2002">
-    <value>Show step-filtering messages</value>
+    <value>Léptetésszűrési üzenetek megjelenítése</value>
   </data>
 <data name="Recreated_2003">
-    <value>Show Managed Debugging Assistant (MDA) messages</value>
+    <value>Felügyelt hibakeresési segéd (MDA) üzenetek megjelenítése</value>
   </data>
 <data name="Recreated_2004">
-    <value>Show process exit messages</value>
+    <value>Folyamatkilépési üzenetek megjelenítése</value>
   </data>
 <data name="Recreated_2005">
-    <value>Show thread exit messages</value>
+    <value>Szálkilépési üzenetek megjelenítése</value>
   </data>
 <data name="Recreated_2006">
-    <value>Show instruction pointer offset</value>
+    <value>Utasításmutató-eltolás megjelenítése</value>
   </data>
 <data name="Recreated_2007">
-    <value>Debug engine</value>
+    <value>Hibakereső motor</value>
   </data>
 <data name="Recreated_2008">
-    <value>Language</value>
+    <value>Nyelv</value>
   </data>
 <data name="Recreated_2009">
-    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+    <value>A kiválasztott hibakereső motorhoz használjon C# vagy Visual Basic kifejezéskiértékelést.</value>
   </data>
 <data name="Recreated_2010">
-    <value>Continue All</value>
+    <value>Minden folytatása</value>
   </data>
 <data name="Recreated_2011">
-    <value>Break All Processes</value>
+    <value>Minden folyamat megszakítása</value>
   </data>
 <data name="Recreated_2012">
-    <value>Detach All</value>
+    <value>Minden leválasztása</value>
   </data>
 <data name="Recreated_2013">
-    <value>Terminate All</value>
+    <value>Minden leállítása</value>
   </data>
 <data name="Recreated_2014">
-    <value>Step Into Current Process</value>
+    <value>Belépés az aktuális folyamatba</value>
   </data>
 <data name="Recreated_2015">
-    <value>Step Over Current Process</value>
+    <value>Átlépés az aktuális folyamaton</value>
   </data>
 <data name="Recreated_2016">
-    <value>Step Out Current Process</value>
+    <value>Kilépés az aktuális folyamatból</value>
+  </data>
+
+<data name="Recreated_5000">
+    <value>Típusok, tagok, karakterláncok, erőforrások keresése…</value>
+  </data>
+<data name="Recreated_5001">
+    <value>Keresés</value>
+  </data>
+<data name="Recreated_5002">
+    <value>Mit keresünk</value>
+  </data>
+<data name="Recreated_5003">
+    <value>Tagok</value>
+  </data>
+<data name="Recreated_5004">
+    <value>Karakterláncok</value>
+  </data>
+<data name="Recreated_5005">
+    <value>Általános típus</value>
+  </data>
+<data name="Recreated_5006">
+    <value>Nem általános típus</value>
+  </data>
+<data name="Recreated_5007">
+    <value>Literál</value>
+  </data>
+<data name="Recreated_5008">
+    <value>Paraméter vagy helyi változó</value>
+  </data>
+<data name="Recreated_5009">
+    <value>Hol keressünk</value>
+  </data>
+<data name="Recreated_5010">
+    <value>Minden fájl</value>
+  </data>
+<data name="Recreated_5011">
+    <value>Kiválasztott fájlok</value>
+  </data>
+<data name="Recreated_5012">
+    <value>Ugyanabban a mappában lévő fájlok</value>
+  </data>
+<data name="Recreated_5013">
+    <value>Kiválasztott típus</value>
+  </data>
+<data name="Recreated_5014">
+    <value>Teljes szavak egyezése</value>
+  </data>
+<data name="Recreated_5015">
+    <value>Kis- és nagybetűérzékeny</value>
+  </data>
+<data name="Recreated_5016">
+    <value>Kis- és nagybetűk megkülönböztetése</value>
+  </data>
+<data name="Recreated_5017">
+    <value>Bármelyik kifejezéssel egyezés</value>
+  </data>
+<data name="Recreated_5018">
+    <value>Olyan elemek egyezése, amelyek tartalmazzák bármelyik szóközzel elválasztott kifejezést (különben minden kifejezésnek egyeznie kell)</value>
+  </data>
+<data name="Recreated_5019">
+    <value>Erőforrások visszafordítása</value>
+  </data>
+<data name="Recreated_5020">
+    <value>Keresés az erőforrások szövegében/adatában és nevében is</value>
+  </data>
+<data name="Recreated_5021">
+    <value>Keretrendszer-szerelvények keresése</value>
+  </data>
+<data name="Recreated_5022">
+    <value>A munkaterületen betöltött keretrendszer-szerelvények belefoglalása</value>
+  </data>
+<data name="Recreated_5023">
+    <value>Fordító által generált típusok és tagok belefoglalása</value>
+  </data>
+<data name="Recreated_5024">
+    <value>Reguláris kifejezés</value>
+  </data>
+<data name="Recreated_5025">
+    <value>A lekérdezés reguláris kifejezésként értelmezése (a /regex/ szintaxis is támogatott)</value>
+  </data>
+<data name="Recreated_5026">
+    <value>Élő keresés (500 ms)</value>
+  </data>
+<data name="Recreated_5027">
+    <value>Automatikus keresés gépelés vagy a beállítások módosítása után 500 ms-mal</value>
+  </data>
+<data name="Recreated_5028">
+    <value>Találatok szintaxiskiemelése</value>
+  </data>
+<data name="Recreated_5029">
+    <value>Találatcímek színezése szimbólumfajta szerint</value>
+  </data>
+<data name="Recreated_5030">
+    <value>Próbáljon meg egy típusnevet, például TaskBoard, egy tagot, például StreamAsync, egy erőforrásnevet vagy egy karakterlánc-literált.</value>
+  </data>
+<data name="Recreated_5031">
+    <value>Kimenet megjelenítése innen:</value>
+  </data>
+<data name="Recreated_5032">
+    <value>Válassza ki a kimenet forrását</value>
+  </data>
+<data name="Recreated_5033">
+    <value>Minden törlése (Ctrl+L)</value>
+  </data>
+<data name="Recreated_5034">
+    <value>Mentés (Ctrl+S)</value>
+  </data>
+<data name="Recreated_5035">
+    <value>Kimenet szűrése…</value>
+  </data>
+<data name="Recreated_5036">
+    <value>Időbélyegek</value>
+  </data>
+<data name="Recreated_5037">
+    <value>Kimenet nagyítása (%)</value>
+  </data>
+<data name="Recreated_5038">
+    <value>Tokenek</value>
+  </data>
+<data name="Recreated_5039">
+    <value>Metadata tokenek (@XXXXXXXX) megjelenítése az elemzési eredményeken</value>
+  </data>
+<data name="Recreated_5040">
+    <value>Kiemelés</value>
+  </data>
+<data name="Recreated_5041">
+    <value>Találatcímkék szintaxiskiemelése</value>
+  </data>
+<data name="Recreated_5042">
+    <value>Kijelölt találatok másolása tabulátorral behúzott szövegként</value>
+  </data>
+<data name="Recreated_5043">
+    <value>Eltávolítás</value>
+  </data>
+<data name="Recreated_5044">
+    <value>A kijelölt elemzett cél eltávolítása (Del)</value>
+  </data>
+<data name="Recreated_5045">
+    <value>Az összes elemzett cél eltávolítása</value>
+  </data>
+<data name="Recreated_5046">
+    <value>Elemzett cél kibontása/összecsukása</value>
+  </data>
+<data name="Recreated_5047">
+    <value>Elemzett cél eltávolítása (Del)</value>
+  </data>
+<data name="Recreated_5048">
+    <value>Hivatkozások kibontása</value>
+  </data>
+<data name="Recreated_5049">
+    <value>Megnyitás ›</value>
+  </data>
+<data name="Recreated_5050">
+    <value>Betöltés…</value>
+  </data>
+<data name="Recreated_5051">
+    <value>Bármelyik egyezése</value>
+  </data>
+<data name="Recreated_5052">
+    <value>Erőforrások visszafordítása</value>
+  </data>
+<data name="Recreated_5053">
+    <value>Keretrendszer-szerelvények keresése</value>
+  </data>
+<data name="Recreated_5054">
+    <value>Fordító által generált tagok keresése</value>
+  </data>
+<data name="Recreated_5055">
+    <value>Ugrás a hivatkozásra a kódban</value>
+  </data>
+<data name="Recreated_5056">
+    <value>Ugrás a hivatkozásra a kódban (új lap)</value>
+  </data>
+<data name="Recreated_5057">
+    <value>Metadata tokenek megjelenítése</value>
+  </data>
+<data name="Recreated_5058">
+    <value>Egykattintásos kibontás</value>
+  </data>
+<data name="Recreated_5059">
+    <value>Karakterlánc-literálok, konstansok vagy attribútumargumentumok keresése…</value>
+  </data>
+<data name="Recreated_5060">
+    <value>Munkaterület újraszkennelése (F5)</value>
+  </data>
+<data name="Recreated_5061">
+    <value>A karakterlánc-hivatkozások vizsgálatának újrafuttatása</value>
+  </data>
+<data name="Recreated_5062">
+    <value>Fajta</value>
+  </data>
+<data name="Recreated_5063">
+    <value>Hivatkozó</value>
+  </data>
+<data name="Recreated_5064">
+    <value>Hivatkozás megnyitása</value>
+  </data>
+<data name="Recreated_5065">
+    <value>Formázott karakterlánc egyeztetése</value>
+  </data>
+<data name="Recreated_5066">
+    <value>Fordító által generált</value>
+  </data>
+<data name="Recreated_5067">
+    <value>Szűrő:</value>
+  </data>
+<data name="Recreated_5068">
+    <value>Aktuális találatok szűrése…</value>
+  </data>
+<data name="Recreated_5069">
+    <value>Formázott másolása</value>
+  </data>
+<data name="Recreated_5070">
+    <value>Nyers másolása</value>
+  </data>
+<data name="Recreated_5071">
+    <value>Ugrás a hivatkozásra a kódban (dupla kattintás)</value>
+  </data>
+<data name="Recreated_5072">
+    <value>Ugrás a hivatkozásra a kódban (új lap)</value>
+  </data>
+<data name="Recreated_5073">
+    <value>A karakterlánc-hivatkozást tartalmazó tag nem található.</value>
+  </data>
+<data name="Recreated_5074">
+    <value>Karakterlánc-hivatkozások keresése a modulban</value>
+  </data>
+<data name="Recreated_5075">
+    <value>Minden másolása</value>
+  </data>
+<data name="Recreated_5076">
+    <value>Virtuális tér megjelenítése</value>
+  </data>
+<data name="Recreated_5077">
+    <value>Ugrás</value>
+  </data>
+<data name="Recreated_5078">
+    <value>Címkék (vesszővel elválasztva):</value>
+  </data>
+<data name="Recreated_5079">
+    <value>címke1, címke2</value>
+  </data>
+<data name="Recreated_5080">
+    <value>Könyvjelzőkeresés súgója</value>
+  </data>
+<data name="Recreated_5081">
+    <value>Kijelölt könyvjelző(k) eltávolítása</value>
+  </data>
+<data name="Recreated_5082">
+    <value>Kijelöltek exportálása…</value>
+  </data>
+<data name="Recreated_5083">
+    <value>Modulnevek megjelenítése</value>
+  </data>
+<data name="Recreated_5084">
+    <value>Paraméternevek megjelenítése</value>
+  </data>
+<data name="Recreated_5085">
+    <value>Kivágás</value>
+  </data>
+<data name="Recreated_5086">
+    <value>Kód másolása</value>
+  </data>
+<data name="Recreated_5087">
+    <value>Frissítések keresése…</value>
+  </data>
+<data name="Recreated_5088">
+    <value>Frissítés elérhető</value>
+  </data>
+<data name="Recreated_5089">
+    <value>Verzió- és bővítményinformációk másolva.</value>
+  </data>
+<data name="Recreated_5090">
+    <value>A dnSpy Next független, többplatformos újjáépítés, amelyet a dnSpy / dnSpyEx (GPLv3) ihletett.</value>
+  </data>
+<data name="Recreated_5091">
+    <value>Új lista</value>
+  </data>
+<data name="Recreated_5092">
+    <value>Új szerelvénylista</value>
+  </data>
+<data name="Recreated_5093">
+    <value>Lista neve:</value>
+  </data>
+<data name="Recreated_5094">
+    <value>Fájlok hozzáadása a listához</value>
+  </data>
+<data name="Recreated_5095">
+    <value>Helyi változók és paraméterek</value>
+  </data>
+<data name="Recreated_5096">
+    <value>Konstansok</value>
+  </data>
+<data name="Recreated_5097">
+    <value>Bővítőmetódusok</value>
+  </data>
+<data name="Recreated_5098">
+    <value>Interfészek</value>
+  </data>
+<data name="Recreated_5099">
+    <value>Osztályok</value>
+  </data>
+<data name="Recreated_5100">
+    <value>Modulok</value>
+  </data>
+<data name="Recreated_5101">
+    <value>Struktúrák</value>
+  </data>
+<data name="Recreated_5102">
+    <value>Felsorolások</value>
+  </data>
+<data name="Recreated_5103">
+    <value>Delegáltak</value>
+  </data>
+<data name="Recreated_5104">
+    <value>Névterek</value>
+  </data>
+<data name="Recreated_5105">
+    <value>Kulcsszavak</value>
+  </data>
+<data name="Recreated_5106">
+    <value>Kódrészletek</value>
+  </data>
+<data name="Recreated_5107">
+    <value>Törlés</value>
+  </data>
+<data name="Recreated_5108">
+    <value>Beállítások szerkesztése</value>
+  </data>
+<data name="Recreated_5109">
+    <value>Nyomkövetési pont</value>
+  </data>
+<data name="Recreated_5110">
+    <value>Ctrl+kattintás a megnyitáshoz</value>
+  </data>
+<data name="Recreated_5111">
+    <value>Aktuális szó kijelölése</value>
+  </data>
+<data name="Recreated_5112">
+    <value>Sor kivágása</value>
+  </data>
+<data name="Recreated_5113">
+    <value>Sor törlése</value>
+  </data>
+<data name="Recreated_5114">
+    <value>Sor megnyitása fent</value>
+  </data>
+<data name="Recreated_5115">
+    <value>Sor megnyitása lent</value>
+  </data>
+<data name="Recreated_5116">
+    <value>Karakterek felcserélése</value>
+  </data>
+<data name="Recreated_5117">
+    <value>Szavak felcserélése</value>
+  </data>
+<data name="Recreated_5118">
+    <value>Sorok felcserélése</value>
+  </data>
+<data name="Recreated_5119">
+    <value>Szó törlése balra</value>
+  </data>
+<data name="Recreated_5120">
+    <value>Szó törlése jobbra</value>
+  </data>
+<data name="Recreated_5121">
+    <value>Sorok mozgatása fel</value>
+  </data>
+<data name="Recreated_5122">
+    <value>Sorok mozgatása le</value>
+  </data>
+<data name="Recreated_5123">
+    <value>Kijelölés behúzása</value>
+  </data>
+<data name="Recreated_5124">
+    <value>Kijelölés behúzásának megszüntetése</value>
+  </data>
+<data name="Recreated_5125">
+    <value>Nagybetűs</value>
+  </data>
+<data name="Recreated_5126">
+    <value>Kisbetűs</value>
+  </data>
+<data name="Recreated_5127">
+    <value>Minden szó nagybetűs</value>
+  </data>
+<data name="Recreated_5128">
+    <value>Kis- és nagybetű váltása</value>
+  </data>
+<data name="Recreated_5129">
+    <value>Tabulátorok konvertálása szóközökre</value>
+  </data>
+<data name="Recreated_5130">
+    <value>Szóközök konvertálása tabulátorokra</value>
+  </data>
+<data name="Recreated_5131">
+    <value>Növekményes keresés visszafelé</value>
+  </data>
+<data name="Recreated_5132">
+    <value>Fordítás</value>
+  </data>
+<data name="Recreated_5133">
+    <value>Dupla kattintás a könyvjelzőhöz ugráshoz; jobb kattintás a könyvjelző műveleteihez</value>
+  </data>
+<data name="Recreated_5134">
+    <value>Kattintás átkapcsol; dupla kattintás a beállítások szerkesztése; Ctrl+F9 az engedélyezés/letiltás átkapcsolása</value>
+  </data>
+<data name="Recreated_5135">
+    <value>Fájlútvonal megadása kötelező.</value>
+  </data>
+<data name="Recreated_5136">
+    <value>A hexa dokumentum fájlja nem található.</value>
+  </data>
+<data name="Recreated_5137">
+    <value>A dokumentum túl nagy ahhoz, hogy bájttömbként materializálható legyen.</value>
+  </data>
+<data name="Recreated_5138">
+    <value>A hexa dokumentum írásvédett.</value>
+  </data>
+<data name="Recreated_5139">
+    <value>Az adat túl nagy egy metadata blobhoz.</value>
+  </data>
+<data name="Recreated_5140">
+    <value>Bájtok</value>
+  </data>
+<data name="Recreated_5141">
+    <value>Jelölje ki a megjelenítendő bájtokat.</value>
+  </data>
+<data name="Recreated_5142">
+    <value>A kurzornál nincs beágyazott fájl.</value>
+  </data>
+<data name="Recreated_5143">
+    <value>A kurzornál nincs mezőérték-hivatkozás.</value>
+  </data>
+<data name="Recreated_5144">
+    <value>A kurzornál nincs kód vagy struktúra.</value>
+  </data>
+<data name="Recreated_5145" xml:space="preserve">
+    <value>Eltolás: </value>
+  </data>
+<data name="Recreated_5146" xml:space="preserve">
+    <value>RVA: </value>
+  </data>
+<data name="Recreated_5147" xml:space="preserve">
+    <value>Fájleltolás: </value>
+  </data>
+<data name="Recreated_5148" xml:space="preserve">
+    <value>Bájtok: </value>
+  </data>
+<data name="Recreated_5149" xml:space="preserve">
+    <value>ASCII: </value>
+  </data>
+<data name="Recreated_5150" xml:space="preserve">
+    <value>UTF-8: </value>
+  </data>
+<data name="Recreated_5151" xml:space="preserve">
+    <value>Érték: </value>
+  </data>
+<data name="Recreated_5152">
+    <value>Frissítve a fájlból</value>
+  </data>
+<data name="Recreated_5153">
+    <value>Frissítve</value>
+  </data>
+<data name="Recreated_5154">
+    <value>Függőben</value>
+  </data>
+<data name="Recreated_5155">
+    <value>Ellenőrzött</value>
+  </data>
+<data name="Recreated_5156">
+    <value>Nem ellenőrzött</value>
+  </data>
+<data name="Recreated_5157">
+    <value>nincs PDB-forrásleképezés</value>
+  </data>
+<data name="Recreated_5158">
+    <value>Nem sikerült megnyitni a disassemblyt (IL) az aktuális dokumentumhoz.</value>
+  </data>
+<data name="Recreated_5159">
+    <value>A Futtatás a kurzorig funkcióhoz a hibakeresőnek szünetelnie kell.</value>
+  </data>
+<data name="Recreated_5160">
+    <value>A hibakereső nincs szüneteltetve.</value>
+  </data>
+<data name="Recreated_5161">
+    <value>Az aktuális veremkeretnek nincs forráspozíciója.</value>
+  </data>
+<data name="Recreated_5162">
+    <value>A kiválasztott keretnek nincs forráspozíciója a Futtatás a kurzorig funkcióhoz.</value>
+  </data>
+<data name="Recreated_5163">
+    <value>Nincs aktív hibakereső ablak.</value>
+  </data>
+<data name="Recreated_5164">
+    <value>A Következő utasítás beállításához megállított forráspozíció szükséges.</value>
+  </data>
+<data name="Recreated_5165">
+    <value>A felügyelt IL disassembly (IL (managed) felirattal) megnyitva az aktuális kerethez.</value>
+  </data>
+<data name="Recreated_5166">
+    <value>A natív disassembly megnyitva az aktuális kerethez.</value>
+  </data>
+<data name="Recreated_5167">
+    <value>Minden betöltött szerelvény</value>
+  </data>
+<data name="Recreated_5168">
+    <value>Betöltött szerelvények vizsgálata…</value>
+  </data>
+<data name="Recreated_5169">
+    <value>Formázott karakterlánc-literál másolva.</value>
+  </data>
+<data name="Recreated_5170">
+    <value>Nyers karakterlánc-literál másolva.</value>
+  </data>
+<data name="Recreated_5171">
+    <value>Betöltött szerelvények keresése típus, tag vagy karakterlánc-literál szerint.</value>
+  </data>
+<data name="Recreated_5172">
+    <value>Még nincs elemzett elem</value>
+  </data>
+<data name="Recreated_5173">
+    <value>Válasszon ki egy típust vagy tagot a Szerelvény Böngészőben, majd válassza az Elemzés lehetőséget (vagy nyomja meg a Ctrl+Shift+R kombinációt).</value>
+  </data>
+<data name="Recreated_5174">
+    <value>IL-metadata és hívásgráf elemzése…</value>
+  </data>
+<data name="Recreated_5175">
+    <value>Karakterlánc-literálok</value>
+  </data>
+<data name="Recreated_5176">
+    <value>Szerelvényhivatkozások</value>
+  </data>
+<data name="Recreated_5177">
+    <value>Modulhivatkozások</value>
+  </data>
+<data name="Recreated_5178">
+    <value>Találatok</value>
+  </data>
+<data name="Recreated_5179">
+    <value>Paraméterek</value>
+  </data>
+<data name="Recreated_5180">
+    <value>Helyi változók</value>
+  </data>
+<data name="Recreated_5181">
+    <value>Szerelvények</value>
+  </data>
+<data name="Recreated_5182">
+    <value>Literálok</value>
+  </data>
+<data name="Recreated_5183">
+    <value>elem</value>
+  </data>
+<data name="Recreated_5184">
+    <value>Alaptípus</value>
+  </data>
+<data name="Recreated_5185">
+    <value>(dokumentum)</value>
+  </data>
+<data name="Recreated_5186">
+    <value>1 bejegyzés</value>
+  </data>
+<data name="Recreated_5187">
+    <value>{0:N0} bejegyzés</value>
+  </data>
+<data name="Recreated_5188">
+    <value>1 könyvjelző</value>
+  </data>
+<data name="Recreated_5189">
+    <value>{0:N0} könyvjelző</value>
+  </data>
+<data name="Recreated_5190">
+    <value>Könyvjelző — {0}:{1}</value>
+  </data>
+<data name="Recreated_5191">
+    <value>Modul: {0}</value>
+  </data>
+<data name="Recreated_5192">
+    <value>Címkék: {0}</value>
+  </data>
+<data name="Recreated_5193" xml:space="preserve">
+    <value>Oszlopszűrők (a kifejezés elé írjon egy oszlopnevet és egy szóközt; a ! megfordítja):
+-n &lt;text&gt;  Név
+-l &lt;text&gt;  Címkék
+-o &lt;text&gt;  Hely
+-m &lt;text&gt;  Modul
+
+Az alábbiak is elfogadottak: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;. Az oszlop nélküli kifejezések minden oszlopra illeszkednek. Minden kifejezés és (AND) kapcsolatban van.</value>
+  </data>
+<data name="Recreated_5194">
+    <value>{0} / {1} könyvjelző</value>
+  </data>
+<data name="Recreated_5195">
+    <value>{0} szerelvény</value>
+  </data>
+<data name="Recreated_5196">
+    <value>"{0}" keresése…</value>
+  </data>
+<data name="Recreated_5197">
+    <value>Keresési hiba: {0}</value>
+  </data>
+<data name="Recreated_5198">
+    <value>A keresés sikertelen: {0}</value>
+  </data>
+<data name="Recreated_5199">
+    <value>Érvénytelen reguláris kifejezés: {0}</value>
+  </data>
+<data name="Recreated_5200">
+    <value>Túl sok találat: a találati korlát {0:N0} egyezésnél elérve ({1:N0} megjelenítve). Finomítsa a keresést.</value>
+  </data>
+<data name="Recreated_5201">
+    <value>Nincs találat a következőre: "{0}"</value>
+  </data>
+<data name="Recreated_5202">
+    <value>1 találat a következőre: "{0}"</value>
+  </data>
+<data name="Recreated_5203">
+    <value>{0:N0} találat a következőre: "{1}"</value>
+  </data>
+<data name="Recreated_5204">
+    <value>{0} — {1} csoport, {2} elem</value>
+  </data>
+<data name="Recreated_5205">
+    <value>Karakterlánc-hivatkozások keresése a modulban — {0}</value>
+  </data>
+<data name="Recreated_5206">
+    <value>.NET {0} · {1}</value>
+  </data>
+<data name="Recreated_5207">
+    <value>Profil: {0}</value>
+  </data>
+<data name="Recreated_5208">
+    <value>A frissítésellenőrzés sikertelen: {0}</value>
+  </data>
+<data name="Recreated_5209">
+    <value>A legújabb verzió fut (v{0}).</value>
+  </data>
+<data name="Recreated_5210">
+    <value>Új verzió érhető el: v{0}.</value>
+  </data>
+<data name="Recreated_5211" xml:space="preserve">
+    <value>Újabb verzió érhető el: v{0}.
+{1}</value>
+  </data>
+<data name="Recreated_5212">
+    <value>A(z) {0} fájl a(z) '{1}' listában már nem létezik.</value>
+  </data>
+<data name="Recreated_5213">
+    <value>{0} fájl megjelenítve: {1}</value>
+  </data>
+<data name="Recreated_5214">
+    <value>{0} fájl megjelenítve: {1} · {2} hiányzik</value>
+  </data>
+<data name="Recreated_5215">
+    <value>{0} a következőben: {1}</value>
+  </data>
+<data name="Recreated_5216">
+    <value>Token: 0x{0:X8}</value>
+  </data>
+<data name="Recreated_5217">
+    <value>{0}. sor</value>
+  </data>
+<data name="Recreated_5218">
+    <value>{0}. sor: {1}</value>
+  </data>
+<data name="Recreated_5219">
+    <value>Feltétel (változáskor): {0}</value>
+  </data>
+<data name="Recreated_5220">
+    <value>Feltétel: {0}</value>
+  </data>
+<data name="Recreated_5221">
+    <value>Találatszám: {0}</value>
+  </data>
+<data name="Recreated_5222">
+    <value>Szűrő: {0}</value>
+  </data>
+<data name="Recreated_5223">
+    <value>Napló: {0}</value>
+  </data>
+<data name="Recreated_5224">
+    <value>Napló (megálláskor): {0}</value>
+  </data>
+<data name="Recreated_5225">
+    <value>Nem lehet töréspontot beállítani itt: {0}:{1} — {2}</value>
+  </data>
+<data name="Recreated_5226">
+    <value>Nincs PDB-forrásleképezés a következőhöz: {0}; {1} metódusbelépési függvény hozzáadva: {2} a DAP setFunctionBreakpoints (Type::Method) használatával.</value>
+  </data>
+<data name="Recreated_5227">
+    <value>Nem találhatók forráshoz rendelt metódusok vagy függvénytöréspontok a következőhöz: {0} (hiányzó PDB vagy a metódusoknak nincsenek szekvenciapontjaik).</value>
+  </data>
+<data name="Recreated_5228">
+    <value>({0} PDB-forrásútvonal nem létezik a lemezen; PDB-útvonal töréspontként elküldve, és a netcoredbg a PDB-n keresztül még köthet)</value>
+  </data>
+<data name="Recreated_5229">
+    <value>{0} {1} hozzáadva ehhez: {2}.{3}</value>
+  </data>
+<data name="Recreated_5230">
+    <value>A(z) {0} osztálytöréspontjai már léteznek.</value>
+  </data>
+<data name="Recreated_5231">
+    <value>Megállás, amikor {0} kiváltódik.</value>
+  </data>
+<data name="Recreated_5232">
+    <value>Egy nyitott dokumentum sem képezi le a következőt: {0}:{1}.</value>
+  </data>
+<data name="Recreated_5233">
+    <value>Nem sikerült ideiglenes töréspontot beállítani itt: {0}:{1}.</value>
+  </data>
+<data name="Recreated_5234">
+    <value>Futtatás a kurzorig ({0}:{1})…</value>
+  </data>
+<data name="Recreated_5235">
+    <value>A forrásfájl nem található: {0}</value>
+  </data>
+<data name="Recreated_5236">
+    <value>Nem sikerült megnyitni a forrásfájlt: {0}</value>
+  </data>
+<data name="Recreated_5237">
+    <value>A disassembly (IL tartalék) nem érhető el: a(z) '{0}' modul nincs betöltve a munkaterületre.</value>
+  </data>
+<data name="Recreated_5238">
+    <value>IL disassembly megnyitva (a natív disassembly tartaléka; az adapter nem támogatja a DAP disassemble-t) ehhez: {0}.</value>
+  </data>
+<data name="Recreated_5239">
+    <value>{0} megnyitva a(z) {1} karakterlánc-hivatkozáshoz</value>
+  </data>
+<data name="Recreated_5240">
+    <value>Nincs a következőnek megfelelő hivatkozás: "{0}"</value>
+  </data>
+<data name="Recreated_5241">
+    <value>{0:N0} hivatkozás {1:0} ms alatt</value>
+  </data>
+<data name="Recreated_5242">
+    <value>{0:N0} hivatkozás {1:0} ms alatt (csonkolva)</value>
+  </data>
+<data name="Recreated_5243">
+    <value>0x{0:X}..0x{1:X} bájtok megjelenítése</value>
+  </data>
+<data name="Recreated_5244">
+    <value>Minden {0:N0} bájt megjelenítése</value>
+  </data>
+<data name="Recreated_5245">
+    <value>Kiválasztott fájl ({0:N0} bájt)</value>
+  </data>
+<data name="Recreated_5246">
+    <value>Kiválasztott beágyazott fájl: 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5247">
+    <value>Kiválasztott mező: 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5248">
+    <value>Kiválasztva: {0}</value>
+  </data>
+<data name="Recreated_5249">
+    <value>Hivatkozás követve: 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5250">
+    <value>Hivatkozás követve: 0x{0:X}</value>
+  </data>
+<data name="Recreated_5251">
+    <value>Navigálva: 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5252">
+    <value>Navigálva a metadata tokenre: 0x{0:X8} ({1})</value>
+  </data>
+<data name="Recreated_5253">
+    <value>{0} bájt törölve itt: 0x{1:X}</value>
+  </data>
+<data name="Recreated_5254">
+    <value>Beillesztve ({0})</value>
+  </data>
+<data name="Recreated_5255">
+    <value>A(z) {0} beillesztése sikertelen</value>
+  </data>
+<data name="Recreated_5257">
+    <value>Relatív pozíciók engedélyezve</value>
+  </data>
+<data name="Recreated_5258">
+    <value>Relatív pozíciók letiltva</value>
+  </data>
+<data name="Recreated_5259">
+    <value>nyomkövetési pont(ok)</value>
+  </data>
+<data name="Recreated_5260">
+    <value>töréspont(ok)</value>
+  </data>
+<data name="Recreated_5261">
+    <value>osztály nyomkövetési pont(ok)</value>
+  </data>
+<data name="Recreated_5262">
+    <value>osztály töréspont(ok)</value>
+  </data>
+<data name="Recreated_5263">
+    <value>{0:N0} találat</value>
+  </data>
+<data name="Recreated_5264">
+    <value>Ebben a sorban nincs engedélyezhető vagy letiltható töréspont.</value>
   </data>
 </root>
