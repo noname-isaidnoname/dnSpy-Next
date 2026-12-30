@@ -66,8 +66,8 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
     public RelayCommand FollowReferenceNewTabCommand { get; }
 
     public string ScopeLabel => _scope.Count == 0
-        ? (ScopeAssemblies.Count > 0 ? string.Join(", ", ScopeAssemblies.Select(a => a.Name)) : "All loaded assemblies")
-        : (_scope.Count == 1 ? _scope[0].Name : $"{_scope.Count} assemblies");
+        ? (ScopeAssemblies.Count > 0 ? string.Join(", ", ScopeAssemblies.Select(a => a.Name)) : Localization.T("All loaded assemblies"))
+        : (_scope.Count == 1 ? _scope[0].Name : string.Format(Localization.T("{0} assemblies"), _scope.Count));
 
     public string Query
     {
@@ -191,6 +191,10 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
     public string ReferrerSortGlyph => _sortColumn == "Referrer" ? (_sortAscending ? " ▲" : " ▼") : "";
     public string ModuleSortGlyph => _sortColumn == "Module" ? (_sortAscending ? " ▲" : " ▼") : "";
     public string KindSortGlyph => _sortColumn == "Kind" ? (_sortAscending ? " ▲" : " ▼") : "";
+    public string LiteralHeader => Localization.T("Literal") + LiteralSortGlyph;
+    public string ReferrerHeader => Localization.T("Referrer") + ReferrerSortGlyph;
+    public string ModuleHeader => Localization.T("Module") + ModuleSortGlyph;
+    public string KindHeader => Localization.T("Kind") + KindSortGlyph;
 
     public StringReferenceResultEntry? SelectedResult
     {
@@ -382,7 +386,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
         }
         catch (ArgumentException ex)
         {
-            RegexError = $"Invalid regular expression: {ex.Message}";
+            RegexError = string.Format(Localization.T("Invalid regular expression: {0}"), ex.Message);
         }
     }
 
@@ -394,7 +398,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
         var generation = ++_generation;
         IsScanning = true;
         ErrorText = "";
-        Summary = "Scanning loaded assemblies…";
+        Summary = Localization.T("Scanning loaded assemblies…");
         try
         {
             if (!force && _scanned)
@@ -441,7 +445,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
             if (response.Error is not null)
             {
                 ErrorText = response.Error;
-                Summary = $"Search error: {response.Error}";
+                Summary = string.Format(Localization.T("Search error: {0}"), response.Error);
                 Results.Clear();
                 OnPropertyChanged(nameof(HasResults));
                 return 0;
@@ -464,7 +468,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
         catch (Exception ex)
         {
             ErrorText = ex.Message;
-            Summary = $"Search failed: {ex.Message}";
+            Summary = string.Format(Localization.T("Search failed: {0}"), ex.Message);
             return 0;
         }
         finally
@@ -514,7 +518,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
             }
             catch (Exception ex)
             {
-                RegexError = $"Invalid regular expression: {ex.Message}";
+                RegexError = string.Format(Localization.T("Invalid regular expression: {0}"), ex.Message);
                 Results.Clear();
                 TotalCount = 0;
                 Summary = RegexError;
@@ -560,8 +564,10 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
             : Results.FirstOrDefault();
         var ms = elapsed.TotalMilliseconds;
         Summary = matched.Count == 0
-            ? $"No references match \"{query}\""
-            : $"{matched.Count:N0} reference(s) in {ms:0} ms" + (truncated ? " (truncated)" : "");
+            ? string.Format(Localization.T("No references match \"{0}\""), query)
+            : truncated
+                ? string.Format(Localization.T("{0:N0} reference(s) in {1:0} ms (truncated)"), matched.Count, ms)
+                : string.Format(Localization.T("{0:N0} reference(s) in {1:0} ms"), matched.Count, ms);
         OnPropertyChanged(nameof(HasResults));
     }
 
@@ -578,6 +584,10 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
         OnPropertyChanged(nameof(ReferrerSortGlyph));
         OnPropertyChanged(nameof(ModuleSortGlyph));
         OnPropertyChanged(nameof(KindSortGlyph));
+        OnPropertyChanged(nameof(LiteralHeader));
+        OnPropertyChanged(nameof(ReferrerHeader));
+        OnPropertyChanged(nameof(ModuleHeader));
+        OnPropertyChanged(nameof(KindHeader));
         if (_scanned)
             ApplyFilterAndNotify();
     }
@@ -690,7 +700,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
         {
             if (!string.IsNullOrEmpty(info.Literal))
                 _main.ActiveDocument?.OpenFind(info.Literal);
-            _main.StatusMessage = $"Opened {info.MemberName} for string reference {info.Literal}";
+            _main.StatusMessage = string.Format(Localization.T("Opened {0} for string reference {1}"), info.MemberName, info.Literal);
         }
         return ok;
     }
@@ -699,7 +709,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
     {
         if (SelectedResult is null) return false;
         await _main.CopyTextToClipboardAsync(SelectedResult.FormattedLiteral);
-        _main.StatusMessage = "Copied formatted string literal.";
+        _main.StatusMessage = Localization.T("Copied formatted string literal.");
         return true;
     }
 
@@ -707,7 +717,7 @@ public sealed class StringSearcherPanelViewModel : ObservableObject
     {
         if (SelectedResult is null) return false;
         await _main.CopyTextToClipboardAsync(SelectedResult.RawLiteral);
-        _main.StatusMessage = "Copied raw string literal.";
+        _main.StatusMessage = Localization.T("Copied raw string literal.");
         return true;
     }
 

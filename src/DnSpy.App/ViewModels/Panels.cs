@@ -276,7 +276,7 @@ public sealed class OutputPanelViewModel : ObservableObject
 
 	public bool HasEntries => Entries.Count > 0;
 	public int EntryCount => Entries.Count;
-	public string CountText => Entries.Count == 1 ? "1 entry" : $"{Entries.Count:N0} entries";
+	public string CountText => Entries.Count == 1 ? Localization.T("1 entry") : string.Format(Localization.T("{0:N0} entries"), Entries.Count);
 
 	public event EventHandler? OptionsChanged;
 
@@ -887,7 +887,7 @@ public sealed class SearchPanelViewModel : ObservableObject
 	private int _scopeIndex;
 	private bool _isSearching;
 	private bool _hasSearched;
-	private string _status = "Search loaded assemblies by type, member or string literal.";
+	private string _status = Localization.T("Search loaded assemblies by type, member or string literal.");
 	private string _elapsedText = "";
 	private bool _truncated;
 	private int _resultCount;
@@ -1159,7 +1159,8 @@ public sealed class SearchPanelViewModel : ObservableObject
 	public string Status { get => _status; private set => SetProperty(ref _status, value); }
 	public string ElapsedText { get => _elapsedText; private set => SetProperty(ref _elapsedText, value); }
 	public bool Truncated { get => _truncated; private set => SetProperty(ref _truncated, value); }
-	public int ResultCount { get => _resultCount; private set => SetProperty(ref _resultCount, value); }
+	public int ResultCount { get => _resultCount; private set { if (SetProperty(ref _resultCount, value)) OnPropertyChanged(nameof(ResultCountText)); } }
+	public string ResultCountText => string.Format(Localization.T("{0:N0} results"), ResultCount);
 	public int MaxResults { get; set; } = DefaultMaxResults;
 	public ObservableCollection<SearchGroupViewModel> Groups { get; } = new();
 	public bool HasResults => Groups.Count > 0;
@@ -1271,7 +1272,7 @@ public sealed class SearchPanelViewModel : ObservableObject
 	{
 		CancelPendingLiveSearch();
 		IsSearching = true;
-		Status = $"Searching for \"{Query}\"…";
+		Status = string.Format(Localization.T("Searching for \"{0}\"…"), Query);
 		ElapsedText = "";
 	}
 
@@ -1287,7 +1288,7 @@ public sealed class SearchPanelViewModel : ObservableObject
 		if (response.Error is not null)
 		{
 			ResultCount = 0;
-			Status = $"Search error: {response.Error}";
+			Status = string.Format(Localization.T("Search error: {0}"), response.Error);
 			NotifyResultsChanged();
 			return;
 		}
@@ -1327,14 +1328,15 @@ public sealed class SearchPanelViewModel : ObservableObject
 		if (response.Truncated)
 		{
 			var limit = response.Limit > 0 ? response.Limit : MaxResults;
-			Status = $"Too many results: result limit reached at {limit:N0} matches (showing {total:N0}). Refine the search.";
+			Status = string.Format(Localization.T("Too many results: result limit reached at {0:N0} matches (showing {1:N0}). Refine the search."), limit, total);
 		}
 		else
 		{
-			var hitWord = total == 1 ? "match" : "matches";
 			Status = total == 0
-				? $"No matches for \"{Query}\""
-				: $"{total:N0} {hitWord} for \"{Query}\"";
+				? string.Format(Localization.T("No matches for \"{0}\""), Query)
+				: total == 1
+					? string.Format(Localization.T("1 match for \"{0}\""), Query)
+					: string.Format(Localization.T("{0:N0} matches for \"{1}\""), total, Query);
 		}
 		NotifyResultsChanged();
 	}
@@ -1370,7 +1372,7 @@ public sealed class SearchPanelViewModel : ObservableObject
 		ElapsedText = "";
 		ResultCount = 0;
 		SelectedItem = null;
-		Status = "Search loaded assemblies by type, member or string literal.";
+		Status = Localization.T("Search loaded assemblies by type, member or string literal.");
 		NotifyResultsChanged();
 	}
 
@@ -1402,22 +1404,22 @@ public sealed class SearchPanelViewModel : ObservableObject
 
 	private static string GroupTitle(AdvancedSearchResultKind kind) => kind switch
 	{
-		AdvancedSearchResultKind.Type => "Types",
-		AdvancedSearchResultKind.Method => "Methods",
-		AdvancedSearchResultKind.Property => "Properties",
-		AdvancedSearchResultKind.Event => "Events",
-		AdvancedSearchResultKind.Field => "Fields",
-		AdvancedSearchResultKind.String => "String literals",
-		AdvancedSearchResultKind.Literal => "Literals",
-		AdvancedSearchResultKind.Parameter => "Parameters",
-		AdvancedSearchResultKind.Local => "Locals",
-		AdvancedSearchResultKind.Resource => "Resources",
-		AdvancedSearchResultKind.Assembly => "Assemblies",
-		AdvancedSearchResultKind.Module => "Modules",
-		AdvancedSearchResultKind.Namespace => "Namespaces",
-		AdvancedSearchResultKind.AssemblyReference => "Assembly references",
-		AdvancedSearchResultKind.ModuleReference => "Module references",
-		_ => "Results",
+		AdvancedSearchResultKind.Type => Localization.T("Types"),
+		AdvancedSearchResultKind.Method => Localization.T("Methods"),
+		AdvancedSearchResultKind.Property => Localization.T("Properties"),
+		AdvancedSearchResultKind.Event => Localization.T("Events"),
+		AdvancedSearchResultKind.Field => Localization.T("Fields"),
+		AdvancedSearchResultKind.String => Localization.T("String literals"),
+		AdvancedSearchResultKind.Literal => Localization.T("Literals"),
+		AdvancedSearchResultKind.Parameter => Localization.T("Parameters"),
+		AdvancedSearchResultKind.Local => Localization.T("Locals"),
+		AdvancedSearchResultKind.Resource => Localization.T("Resources"),
+		AdvancedSearchResultKind.Assembly => Localization.T("Assemblies"),
+		AdvancedSearchResultKind.Module => Localization.T("Modules"),
+		AdvancedSearchResultKind.Namespace => Localization.T("Namespaces"),
+		AdvancedSearchResultKind.AssemblyReference => Localization.T("Assembly references"),
+		AdvancedSearchResultKind.ModuleReference => Localization.T("Module references"),
+		_ => Localization.T("Results"),
 	};
 }
 
@@ -1672,7 +1674,7 @@ public sealed class AnalysisRootViewModel : ObservableObject
 	public ObservableCollection<AnalysisGroupViewModel> Groups { get; } = new();
 	public int GroupCount => Groups.Count;
 	public int ItemCount => Groups.Sum(g => g.Items.Count);
-	public string Header => $"{TargetTitle} — {GroupCount} group(s), {ItemCount} item(s)";
+	public string Header => string.Format(Localization.T("{0} — {1} group(s), {2} item(s)"), TargetTitle, GroupCount, ItemCount);
 
 	public bool IsActive
 	{
@@ -1700,8 +1702,8 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 	private readonly ObservableCollection<AnalysisGroupViewModel> _emptyGroups = new();
 	private bool _isAnalyzing;
 	private string _targetKindHint = "Analyzer";
-	private string _analyzingTitle = "Nothing analyzed yet";
-	private string _analyzingSummary = "Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R).";
+	private string _analyzingTitle = Localization.T("Nothing analyzed yet");
+	private string _analyzingSummary = Localization.T("Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R).");
 	private string _errorSummary = "";
 	private AnalysisRootViewModel? _activeRoot;
 	private AnalysisItemViewModel? _selectedItem;
@@ -1797,8 +1799,8 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		}
 	}
 
-	public string TargetTitle => IsAnalyzing ? _analyzingTitle : ActiveRoot?.TargetTitle ?? "Nothing analyzed yet";
-	public string Summary => IsAnalyzing ? _analyzingSummary : (!string.IsNullOrEmpty(_errorSummary) ? _errorSummary : ActiveRoot?.Summary ?? "Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R).");
+	public string TargetTitle => IsAnalyzing ? _analyzingTitle : ActiveRoot?.TargetTitle ?? Localization.T("Nothing analyzed yet");
+	public string Summary => IsAnalyzing ? _analyzingSummary : (!string.IsNullOrEmpty(_errorSummary) ? _errorSummary : ActiveRoot?.Summary ?? Localization.T("Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R)."));
 	public bool IsAnalyzing { get => _isAnalyzing; private set { if (SetProperty(ref _isAnalyzing, value)) NotifyActiveRootChanged(); } }
 	public bool HasResult => Roots.Count > 0;
 	public bool HasGroups => ActiveRoot?.Groups.Count > 0;
@@ -1887,7 +1889,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 	public void SetAnalyzing(string targetTitle)
 	{
 		_analyzingTitle = targetTitle;
-		_analyzingSummary = "Analyzing IL metadata and call graph…";
+		_analyzingSummary = Localization.T("Analyzing IL metadata and call graph…");
 		_errorSummary = "";
 		IsAnalyzing = true;
 		OnPropertyChanged(nameof(TargetTitle));
@@ -1901,7 +1903,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		foreach (var group in result.Groups)
 		{
 			var items = group.Items.ToList();
-			sections.Add(new AnalysisSection(AnalysisCategory.Other, group.Title, "item", "Reference", items.Any(AnalysisPresentation.CanAnalyzeFurther), items));
+			sections.Add(new AnalysisSection(AnalysisCategory.Other, group.Title, Localization.T("item"), "Reference", items.Any(AnalysisPresentation.CanAnalyzeFurther), items));
 		}
 		var report = new AnalysisReport(result.TargetTitle, result.Summary, sections, result.Elapsed);
 		AddReport(report);
@@ -1975,7 +1977,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		foreach (var section in report.Sections)
 		{
 			var title = section.Title is "Base Type" or "Interfaces"
-				? section.Title
+				? Localization.T(section.Title)
 				: $"{section.Title} ({section.Items.Count})";
 			var group = new AnalysisGroupViewModel
 			{
@@ -2136,7 +2138,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 		SelectedItem = null;
 		IsAnalyzing = false;
 		_errorSummary = "";
-		_analyzingTitle = "Nothing analyzed yet";
+		_analyzingTitle = Localization.T("Nothing analyzed yet");
 		OnPropertyChanged(nameof(TargetTitle));
 		OnPropertyChanged(nameof(Summary));
 		OnPropertyChanged(nameof(ElapsedText));

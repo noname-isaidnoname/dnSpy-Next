@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -26,7 +27,7 @@ public partial class StringReferencesPanelView : UserControl
     {
         MenuItem Item(string header, Action action, KeyGesture? gesture = null)
         {
-            var item = new MenuItem { Header = header };
+            var item = new MenuItem { Header = Localization.T(header) };
             if (gesture is not null)
                 item.InputGesture = gesture;
             item.Click += (_, _) => action();

@@ -4977,4 +4977,804 @@ Filter can be changed in Assembly Explorer options.</value>
 <data name="Recreated_2016">
     <value>Step Out Current Process</value>
   </data>
+
+<data name="Recreated_5000">
+    <value>Search types, members, strings, resources…</value>
+  </data>
+<data name="Recreated_5001">
+    <value>Search for</value>
+  </data>
+<data name="Recreated_5002">
+    <value>What to search for</value>
+  </data>
+<data name="Recreated_5003">
+    <value>Members</value>
+  </data>
+<data name="Recreated_5004">
+    <value>Strings</value>
+  </data>
+<data name="Recreated_5005">
+    <value>Generic type</value>
+  </data>
+<data name="Recreated_5006">
+    <value>Non-generic type</value>
+  </data>
+<data name="Recreated_5007">
+    <value>Literal</value>
+  </data>
+<data name="Recreated_5008">
+    <value>Parameter or local</value>
+  </data>
+<data name="Recreated_5009">
+    <value>Where to search</value>
+  </data>
+<data name="Recreated_5010">
+    <value>All files</value>
+  </data>
+<data name="Recreated_5011">
+    <value>Selected files</value>
+  </data>
+<data name="Recreated_5012">
+    <value>Files in same folder</value>
+  </data>
+<data name="Recreated_5013">
+    <value>Selected type</value>
+  </data>
+<data name="Recreated_5014">
+    <value>Match whole words</value>
+  </data>
+<data name="Recreated_5015">
+    <value>Case sensitive</value>
+  </data>
+<data name="Recreated_5016">
+    <value>Case sensitive search</value>
+  </data>
+<data name="Recreated_5017">
+    <value>Match any term</value>
+  </data>
+<data name="Recreated_5018">
+    <value>Match items containing any whitespace-separated term (otherwise all terms must match)</value>
+  </data>
+<data name="Recreated_5019">
+    <value>Decompile resources</value>
+  </data>
+<data name="Recreated_5020">
+    <value>Search inside resource text/data as well as resource names</value>
+  </data>
+<data name="Recreated_5021">
+    <value>Search framework assemblies</value>
+  </data>
+<data name="Recreated_5022">
+    <value>Include framework assemblies loaded in the workspace</value>
+  </data>
+<data name="Recreated_5023">
+    <value>Include compiler-generated types and members</value>
+  </data>
+<data name="Recreated_5024">
+    <value>Regular expression</value>
+  </data>
+<data name="Recreated_5025">
+    <value>Interpret query as a regular expression (also supports /regex/ syntax)</value>
+  </data>
+<data name="Recreated_5026">
+    <value>Live search (500 ms)</value>
+  </data>
+<data name="Recreated_5027">
+    <value>Search automatically 500 ms after typing or changing options</value>
+  </data>
+<data name="Recreated_5028">
+    <value>Syntax highlight results</value>
+  </data>
+<data name="Recreated_5029">
+    <value>Color result titles by symbol kind</value>
+  </data>
+<data name="Recreated_5030">
+    <value>Try a type name such as TaskBoard, a member such as StreamAsync, a resource name or a string literal.</value>
+  </data>
+<data name="Recreated_5031">
+    <value>Show output from:</value>
+  </data>
+<data name="Recreated_5032">
+    <value>Select the output source</value>
+  </data>
+<data name="Recreated_5033">
+    <value>Clear All (Ctrl+L)</value>
+  </data>
+<data name="Recreated_5034">
+    <value>Save (Ctrl+S)</value>
+  </data>
+<data name="Recreated_5035">
+    <value>Filter output…</value>
+  </data>
+<data name="Recreated_5036">
+    <value>Timestamps</value>
+  </data>
+<data name="Recreated_5037">
+    <value>Output zoom (%)</value>
+  </data>
+<data name="Recreated_5038">
+    <value>Tokens</value>
+  </data>
+<data name="Recreated_5039">
+    <value>Show metadata tokens (@XXXXXXXX) on analysis results</value>
+  </data>
+<data name="Recreated_5040">
+    <value>Highlight</value>
+  </data>
+<data name="Recreated_5041">
+    <value>Syntax highlight result labels</value>
+  </data>
+<data name="Recreated_5042">
+    <value>Copy selected result(s) as tab-indented text</value>
+  </data>
+<data name="Recreated_5043">
+    <value>Remove</value>
+  </data>
+<data name="Recreated_5044">
+    <value>Remove the selected analyzed target (Del)</value>
+  </data>
+<data name="Recreated_5045">
+    <value>Remove all analyzed targets</value>
+  </data>
+<data name="Recreated_5046">
+    <value>Expand/collapse this analyzed target</value>
+  </data>
+<data name="Recreated_5047">
+    <value>Remove analyzed target (Del)</value>
+  </data>
+<data name="Recreated_5048">
+    <value>Expand references</value>
+  </data>
+<data name="Recreated_5049">
+    <value>Open ›</value>
+  </data>
+<data name="Recreated_5050">
+    <value>Loading…</value>
+  </data>
+<data name="Recreated_5051">
+    <value>Match Any</value>
+  </data>
+<data name="Recreated_5052">
+    <value>Decompile Resources</value>
+  </data>
+<data name="Recreated_5053">
+    <value>Search Framework Assemblies</value>
+  </data>
+<data name="Recreated_5054">
+    <value>Search Compiler Generated Members</value>
+  </data>
+<data name="Recreated_5055">
+    <value>Go to Reference in Code</value>
+  </data>
+<data name="Recreated_5056">
+    <value>Go to Reference in Code (New Tab)</value>
+  </data>
+<data name="Recreated_5057">
+    <value>Show Metadata Tokens</value>
+  </data>
+<data name="Recreated_5058">
+    <value>Single-click Expand</value>
+  </data>
+<data name="Recreated_5059">
+    <value>Search string literals, constants or attribute arguments…</value>
+  </data>
+<data name="Recreated_5060">
+    <value>Re-scan the workspace (F5)</value>
+  </data>
+<data name="Recreated_5061">
+    <value>Re-run the string reference scan</value>
+  </data>
+<data name="Recreated_5062">
+    <value>Kind</value>
+  </data>
+<data name="Recreated_5063">
+    <value>Referrer</value>
+  </data>
+<data name="Recreated_5064">
+    <value>Open Reference</value>
+  </data>
+<data name="Recreated_5065">
+    <value>Match formatted string</value>
+  </data>
+<data name="Recreated_5066">
+    <value>Compiler-generated</value>
+  </data>
+<data name="Recreated_5067">
+    <value>Filter:</value>
+  </data>
+<data name="Recreated_5068">
+    <value>Filter current results…</value>
+  </data>
+<data name="Recreated_5069">
+    <value>Copy Formatted</value>
+  </data>
+<data name="Recreated_5070">
+    <value>Copy Raw</value>
+  </data>
+<data name="Recreated_5071">
+    <value>Go To Reference in Code (Dbl Click)</value>
+  </data>
+<data name="Recreated_5072">
+    <value>Go To Reference in Code (New Tab)</value>
+  </data>
+<data name="Recreated_5073">
+    <value>The containing member for this string reference was not found.</value>
+  </data>
+<data name="Recreated_5074">
+    <value>Find String References in Module</value>
+  </data>
+<data name="Recreated_5075">
+    <value>Copy All</value>
+  </data>
+<data name="Recreated_5076">
+    <value>Show Virtual Space</value>
+  </data>
+<data name="Recreated_5077">
+    <value>Go To</value>
+  </data>
+<data name="Recreated_5078">
+    <value>Labels (comma separated):</value>
+  </data>
+<data name="Recreated_5079">
+    <value>label1, label2</value>
+  </data>
+<data name="Recreated_5080">
+    <value>Bookmark Search Help</value>
+  </data>
+<data name="Recreated_5081">
+    <value>Remove Selected Bookmark(s)</value>
+  </data>
+<data name="Recreated_5082">
+    <value>Export Selected…</value>
+  </data>
+<data name="Recreated_5083">
+    <value>Show Module Names</value>
+  </data>
+<data name="Recreated_5084">
+    <value>Show Parameter Names</value>
+  </data>
+<data name="Recreated_5085">
+    <value>Cut</value>
+  </data>
+<data name="Recreated_5086">
+    <value>Copy Code</value>
+  </data>
+<data name="Recreated_5087">
+    <value>Checking for updates…</value>
+  </data>
+<data name="Recreated_5088">
+    <value>Update Available</value>
+  </data>
+<data name="Recreated_5089">
+    <value>Copied version and extension info.</value>
+  </data>
+<data name="Recreated_5090">
+    <value>dnSpy Next is an independent cross-platform rebuild inspired by dnSpy / dnSpyEx (GPLv3).</value>
+  </data>
+<data name="Recreated_5091">
+    <value>New List</value>
+  </data>
+<data name="Recreated_5092">
+    <value>New Assembly List</value>
+  </data>
+<data name="Recreated_5093">
+    <value>List name:</value>
+  </data>
+<data name="Recreated_5094">
+    <value>Add Files to List</value>
+  </data>
+<data name="Recreated_5095">
+    <value>Locals &amp; Parameters</value>
+  </data>
+<data name="Recreated_5096">
+    <value>Constants</value>
+  </data>
+<data name="Recreated_5097">
+    <value>Extension Methods</value>
+  </data>
+<data name="Recreated_5098">
+    <value>Interfaces</value>
+  </data>
+<data name="Recreated_5099">
+    <value>Classes</value>
+  </data>
+<data name="Recreated_5100">
+    <value>Modules</value>
+  </data>
+<data name="Recreated_5101">
+    <value>Structures</value>
+  </data>
+<data name="Recreated_5102">
+    <value>Enums</value>
+  </data>
+<data name="Recreated_5103">
+    <value>Delegates</value>
+  </data>
+<data name="Recreated_5104">
+    <value>Namespaces</value>
+  </data>
+<data name="Recreated_5105">
+    <value>Keywords</value>
+  </data>
+<data name="Recreated_5106">
+    <value>Snippets</value>
+  </data>
+<data name="Recreated_5107">
+    <value>Delete</value>
+  </data>
+<data name="Recreated_5108">
+    <value>Edit Settings</value>
+  </data>
+<data name="Recreated_5109">
+    <value>Tracepoint</value>
+  </data>
+<data name="Recreated_5110">
+    <value>Ctrl+Click to open</value>
+  </data>
+<data name="Recreated_5111">
+    <value>Select Current Word</value>
+  </data>
+<data name="Recreated_5112">
+    <value>Cut Line</value>
+  </data>
+<data name="Recreated_5113">
+    <value>Delete Line</value>
+  </data>
+<data name="Recreated_5114">
+    <value>Open Line Above</value>
+  </data>
+<data name="Recreated_5115">
+    <value>Open Line Below</value>
+  </data>
+<data name="Recreated_5116">
+    <value>Transpose Character</value>
+  </data>
+<data name="Recreated_5117">
+    <value>Transpose Word</value>
+  </data>
+<data name="Recreated_5118">
+    <value>Transpose Line</value>
+  </data>
+<data name="Recreated_5119">
+    <value>Delete Word Left</value>
+  </data>
+<data name="Recreated_5120">
+    <value>Delete Word Right</value>
+  </data>
+<data name="Recreated_5121">
+    <value>Move Lines Up</value>
+  </data>
+<data name="Recreated_5122">
+    <value>Move Lines Down</value>
+  </data>
+<data name="Recreated_5123">
+    <value>Indent Selection</value>
+  </data>
+<data name="Recreated_5124">
+    <value>Unindent Selection</value>
+  </data>
+<data name="Recreated_5125">
+    <value>Upper Case</value>
+  </data>
+<data name="Recreated_5126">
+    <value>Lower Case</value>
+  </data>
+<data name="Recreated_5127">
+    <value>Title Case</value>
+  </data>
+<data name="Recreated_5128">
+    <value>Toggle Case</value>
+  </data>
+<data name="Recreated_5129">
+    <value>Convert Tabs to Spaces</value>
+  </data>
+<data name="Recreated_5130">
+    <value>Convert Spaces to Tabs</value>
+  </data>
+<data name="Recreated_5131">
+    <value>Incremental Search Backward</value>
+  </data>
+<data name="Recreated_5132">
+    <value>Compile</value>
+  </data>
+<data name="Recreated_5133">
+    <value>Double-click to go to bookmark; right-click for bookmark actions</value>
+  </data>
+<data name="Recreated_5134">
+    <value>Click toggles; double-click edits settings; Ctrl+F9 toggles enable/disable</value>
+  </data>
+<data name="Recreated_5135">
+    <value>A file path is required.</value>
+  </data>
+<data name="Recreated_5136">
+    <value>Hex document file was not found.</value>
+  </data>
+<data name="Recreated_5137">
+    <value>The document is too large to materialize as a byte array.</value>
+  </data>
+<data name="Recreated_5138">
+    <value>The hex document is read-only.</value>
+  </data>
+<data name="Recreated_5139">
+    <value>Data is too large for a metadata blob.</value>
+  </data>
+<data name="Recreated_5140">
+    <value>Bytes</value>
+  </data>
+<data name="Recreated_5141">
+    <value>Select bytes to show.</value>
+  </data>
+<data name="Recreated_5142">
+    <value>No nested file at the caret.</value>
+  </data>
+<data name="Recreated_5143">
+    <value>No field value reference at the caret.</value>
+  </data>
+<data name="Recreated_5144">
+    <value>No code or structure at the caret.</value>
+  </data>
+<data name="Recreated_5145" xml:space="preserve">
+    <value>Offset: </value>
+  </data>
+<data name="Recreated_5146" xml:space="preserve">
+    <value>RVA: </value>
+  </data>
+<data name="Recreated_5147" xml:space="preserve">
+    <value>File offset: </value>
+  </data>
+<data name="Recreated_5148" xml:space="preserve">
+    <value>Bytes: </value>
+  </data>
+<data name="Recreated_5149" xml:space="preserve">
+    <value>ASCII: </value>
+  </data>
+<data name="Recreated_5150" xml:space="preserve">
+    <value>UTF8: </value>
+  </data>
+<data name="Recreated_5151" xml:space="preserve">
+    <value>Value: </value>
+  </data>
+<data name="Recreated_5152">
+    <value>Refreshed from file</value>
+  </data>
+<data name="Recreated_5153">
+    <value>Refreshed</value>
+  </data>
+<data name="Recreated_5154">
+    <value>Pending</value>
+  </data>
+<data name="Recreated_5155">
+    <value>Verified</value>
+  </data>
+<data name="Recreated_5156">
+    <value>Unverified</value>
+  </data>
+<data name="Recreated_5157">
+    <value>no PDB source mapping</value>
+  </data>
+<data name="Recreated_5158">
+    <value>Could not open disassembly (IL) for the current document.</value>
+  </data>
+<data name="Recreated_5159">
+    <value>Run To Cursor requires the debugger to be paused.</value>
+  </data>
+<data name="Recreated_5160">
+    <value>The debugger is not paused.</value>
+  </data>
+<data name="Recreated_5161">
+    <value>The current stack frame has no source location.</value>
+  </data>
+<data name="Recreated_5162">
+    <value>The selected frame has no source location for Run To Cursor.</value>
+  </data>
+<data name="Recreated_5163">
+    <value>No active debugger window.</value>
+  </data>
+<data name="Recreated_5164">
+    <value>A stopped source location is required for Set Next Statement.</value>
+  </data>
+<data name="Recreated_5165">
+    <value>Opened managed IL disassembly (labelled IL (managed)) for the current frame.</value>
+  </data>
+<data name="Recreated_5166">
+    <value>Opened native disassembly for the current frame.</value>
+  </data>
+<data name="Recreated_5167">
+    <value>All loaded assemblies</value>
+  </data>
+<data name="Recreated_5168">
+    <value>Scanning loaded assemblies…</value>
+  </data>
+<data name="Recreated_5169">
+    <value>Copied formatted string literal.</value>
+  </data>
+<data name="Recreated_5170">
+    <value>Copied raw string literal.</value>
+  </data>
+<data name="Recreated_5171">
+    <value>Search loaded assemblies by type, member or string literal.</value>
+  </data>
+<data name="Recreated_5172">
+    <value>Nothing analyzed yet</value>
+  </data>
+<data name="Recreated_5173">
+    <value>Select a type or member in Assembly Explorer, then choose Analyze (or press Ctrl+Shift+R).</value>
+  </data>
+<data name="Recreated_5174">
+    <value>Analyzing IL metadata and call graph…</value>
+  </data>
+<data name="Recreated_5175">
+    <value>String literals</value>
+  </data>
+<data name="Recreated_5176">
+    <value>Assembly references</value>
+  </data>
+<data name="Recreated_5177">
+    <value>Module references</value>
+  </data>
+<data name="Recreated_5178">
+    <value>Results</value>
+  </data>
+<data name="Recreated_5179">
+    <value>Parameters</value>
+  </data>
+<data name="Recreated_5180">
+    <value>Locals</value>
+  </data>
+<data name="Recreated_5181">
+    <value>Assemblies</value>
+  </data>
+<data name="Recreated_5182">
+    <value>Literals</value>
+  </data>
+<data name="Recreated_5183">
+    <value>item</value>
+  </data>
+<data name="Recreated_5184">
+    <value>Base Type</value>
+  </data>
+<data name="Recreated_5185">
+    <value>(document)</value>
+  </data>
+<data name="Recreated_5186">
+    <value>1 entry</value>
+  </data>
+<data name="Recreated_5187">
+    <value>{0:N0} entries</value>
+  </data>
+<data name="Recreated_5188">
+    <value>1 bookmark</value>
+  </data>
+<data name="Recreated_5189">
+    <value>{0:N0} bookmarks</value>
+  </data>
+<data name="Recreated_5190">
+    <value>Bookmark — {0}:{1}</value>
+  </data>
+<data name="Recreated_5191">
+    <value>Module: {0}</value>
+  </data>
+<data name="Recreated_5192">
+    <value>Labels: {0}</value>
+  </data>
+<data name="Recreated_5193" xml:space="preserve">
+    <value>Column filters (prefix a term with a column and a space; add ! to invert):
+-n &lt;text&gt;  Name
+-l &lt;text&gt;  Labels
+-o &lt;text&gt;  Location
+-m &lt;text&gt;  Module
+
+Also accepted: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;. Terms without a column match all columns. All terms are ANDed.</value>
+  </data>
+<data name="Recreated_5194">
+    <value>{0} of {1} bookmark(s)</value>
+  </data>
+<data name="Recreated_5195">
+    <value>{0} assemblies</value>
+  </data>
+<data name="Recreated_5196">
+    <value>Searching for "{0}"…</value>
+  </data>
+<data name="Recreated_5197">
+    <value>Search error: {0}</value>
+  </data>
+<data name="Recreated_5198">
+    <value>Search failed: {0}</value>
+  </data>
+<data name="Recreated_5199">
+    <value>Invalid regular expression: {0}</value>
+  </data>
+<data name="Recreated_5200">
+    <value>Too many results: result limit reached at {0:N0} matches (showing {1:N0}). Refine the search.</value>
+  </data>
+<data name="Recreated_5201">
+    <value>No matches for "{0}"</value>
+  </data>
+<data name="Recreated_5202">
+    <value>1 match for "{0}"</value>
+  </data>
+<data name="Recreated_5203">
+    <value>{0:N0} matches for "{1}"</value>
+  </data>
+<data name="Recreated_5204">
+    <value>{0} — {1} group(s), {2} item(s)</value>
+  </data>
+<data name="Recreated_5205">
+    <value>Find String References in Module — {0}</value>
+  </data>
+<data name="Recreated_5206">
+    <value>.NET {0} · {1}</value>
+  </data>
+<data name="Recreated_5207">
+    <value>Profile: {0}</value>
+  </data>
+<data name="Recreated_5208">
+    <value>Update check failed: {0}</value>
+  </data>
+<data name="Recreated_5209">
+    <value>Running the latest version (v{0}).</value>
+  </data>
+<data name="Recreated_5210">
+    <value>New version v{0} available.</value>
+  </data>
+<data name="Recreated_5211" xml:space="preserve">
+    <value>A newer version v{0} is available.
+{1}</value>
+  </data>
+<data name="Recreated_5212">
+    <value>{0} file(s) in list '{1}' no longer exist.</value>
+  </data>
+<data name="Recreated_5213">
+    <value>{0} file(s) shown: {1}</value>
+  </data>
+<data name="Recreated_5214">
+    <value>{0} file(s) shown: {1} · {2} missing</value>
+  </data>
+<data name="Recreated_5215">
+    <value>{0} in {1}</value>
+  </data>
+<data name="Recreated_5216">
+    <value>Token: 0x{0:X8}</value>
+  </data>
+<data name="Recreated_5217">
+    <value>Line {0}</value>
+  </data>
+<data name="Recreated_5218">
+    <value>Line {0}: {1}</value>
+  </data>
+<data name="Recreated_5219">
+    <value>Condition (when changed): {0}</value>
+  </data>
+<data name="Recreated_5220">
+    <value>Condition: {0}</value>
+  </data>
+<data name="Recreated_5221">
+    <value>Hit count: {0}</value>
+  </data>
+<data name="Recreated_5222">
+    <value>Filter: {0}</value>
+  </data>
+<data name="Recreated_5223">
+    <value>Log: {0}</value>
+  </data>
+<data name="Recreated_5224">
+    <value>Log (break): {0}</value>
+  </data>
+<data name="Recreated_5225">
+    <value>Cannot set a breakpoint at {0}:{1} — {2}</value>
+  </data>
+<data name="Recreated_5226">
+    <value>No PDB source mapping for {0}; added {1} method-entry function {2} via DAP setFunctionBreakpoints (Type::Method).</value>
+  </data>
+<data name="Recreated_5227">
+    <value>No source-mapped methods or function breakpoints found for {0} (missing PDB or methods have no sequence points).</value>
+  </data>
+<data name="Recreated_5228">
+    <value>({0} PDB source path(s) are absent on disk; sent as PDB-path breakpoints and netcoredbg may still bind via PDB)</value>
+  </data>
+<data name="Recreated_5229">
+    <value>Added {0} {1} for {2}.{3}</value>
+  </data>
+<data name="Recreated_5230">
+    <value>Class breakpoints for {0} already exist.</value>
+  </data>
+<data name="Recreated_5231">
+    <value>Break when {0} is thrown.</value>
+  </data>
+<data name="Recreated_5232">
+    <value>No open document maps {0}:{1}.</value>
+  </data>
+<data name="Recreated_5233">
+    <value>Could not set a temporary breakpoint at {0}:{1}.</value>
+  </data>
+<data name="Recreated_5234">
+    <value>Running to cursor ({0}:{1})…</value>
+  </data>
+<data name="Recreated_5235">
+    <value>Source file not found: {0}</value>
+  </data>
+<data name="Recreated_5236">
+    <value>Could not open source file: {0}</value>
+  </data>
+<data name="Recreated_5237">
+    <value>Disassembly (IL fallback) unavailable: module '{0}' is not loaded in the workspace.</value>
+  </data>
+<data name="Recreated_5238">
+    <value>Opened IL disassembly (fallback for native disassembly; adapter has no DAP disassemble) for {0}.</value>
+  </data>
+<data name="Recreated_5239">
+    <value>Opened {0} for string reference {1}</value>
+  </data>
+<data name="Recreated_5240">
+    <value>No references match "{0}"</value>
+  </data>
+<data name="Recreated_5241">
+    <value>{0:N0} reference(s) in {1:0} ms</value>
+  </data>
+<data name="Recreated_5242">
+    <value>{0:N0} reference(s) in {1:0} ms (truncated)</value>
+  </data>
+<data name="Recreated_5243">
+    <value>Showing bytes 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5244">
+    <value>Showing all {0:N0} bytes</value>
+  </data>
+<data name="Recreated_5245">
+    <value>Selected file ({0:N0} bytes)</value>
+  </data>
+<data name="Recreated_5246">
+    <value>Selected nested file 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5247">
+    <value>Selected field 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5248">
+    <value>Selected {0}</value>
+  </data>
+<data name="Recreated_5249">
+    <value>Followed reference to 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5250">
+    <value>Followed reference to 0x{0:X}</value>
+  </data>
+<data name="Recreated_5251">
+    <value>Navigated to 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5252">
+    <value>Navigated to metadata token 0x{0:X8} ({1})</value>
+  </data>
+<data name="Recreated_5253">
+    <value>Cleared {0} byte(s) at 0x{1:X}</value>
+  </data>
+<data name="Recreated_5254">
+    <value>Pasted ({0})</value>
+  </data>
+<data name="Recreated_5255">
+    <value>Paste ({0}) failed</value>
+  </data>
+<data name="Recreated_5257">
+    <value>Relative positions enabled</value>
+  </data>
+<data name="Recreated_5258">
+    <value>Relative positions disabled</value>
+  </data>
+<data name="Recreated_5259">
+    <value>tracepoint(s)</value>
+  </data>
+<data name="Recreated_5260">
+    <value>breakpoint(s)</value>
+  </data>
+<data name="Recreated_5261">
+    <value>class tracepoint(s)</value>
+  </data>
+<data name="Recreated_5262">
+    <value>class breakpoint(s)</value>
+  </data>
+<data name="Recreated_5263">
+    <value>{0:N0} results</value>
+  </data>
+<data name="Recreated_5264">
+    <value>No breakpoint at this line to enable or disable.</value>
+  </data>
 </root>

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -136,7 +137,7 @@ public partial class AnalyzerPanelView : UserControl
 			return;
 		_vm.Analyzer.SelectGroup(group);
 		var menu = new ContextMenu();
-		var copy = new MenuItem { Header = "Copy" };
+		var copy = new MenuItem { Header = Localization.T("Copy") };
 		copy.Click += (_, _) => _vm?.Analyzer.CopySelectedCommand.Execute(null);
 		menu.Items.Add(copy);
 		menu.Items.Add(new Separator());
@@ -176,7 +177,7 @@ public partial class AnalyzerPanelView : UserControl
 	{
 		MenuItem Item(string header, System.Windows.Input.ICommand command, KeyGesture? gesture = null)
 		{
-			var menuItem = new MenuItem { Header = header, Command = command };
+			var menuItem = new MenuItem { Header = Localization.T(header), Command = command };
 			if (gesture is not null)
 				menuItem.InputGesture = gesture;
 			return menuItem;
@@ -196,7 +197,7 @@ public partial class AnalyzerPanelView : UserControl
 		if (item.Root is not null)
 		{
 			var root = item.Root;
-			var remove = new MenuItem { Header = "Remove" };
+			var remove = new MenuItem { Header = Localization.T("Remove") };
 			remove.Click += (_, _) => _vm?.Analyzer.RemoveRoot(root);
 			menu.Items.Add(remove);
 		}
@@ -209,12 +210,12 @@ public partial class AnalyzerPanelView : UserControl
 	public ContextMenu BuildRootContextMenu(AnalysisRootViewModel root)
 	{
 		var menu = new ContextMenu();
-		var copy = new MenuItem { Header = "Copy", Command = _vm?.Analyzer.CopySelectedCommand };
+		var copy = new MenuItem { Header = Localization.T("Copy"), Command = _vm?.Analyzer.CopySelectedCommand };
 		menu.Items.Add(copy);
-		menu.Items.Add(new MenuItem { Header = "Copy MD Token", Command = root.CopyMDTokenCommand });
-		menu.Items.Add(new MenuItem { Header = "Copy Full Name", Command = root.CopyFullNameCommand });
-		menu.Items.Add(new MenuItem { Header = "Search MSDN", Command = root.SearchMsdnCommand });
-		var remove = new MenuItem { Header = "Remove" };
+		menu.Items.Add(new MenuItem { Header = Localization.T("Copy MD Token"), Command = root.CopyMDTokenCommand });
+		menu.Items.Add(new MenuItem { Header = Localization.T("Copy Full Name"), Command = root.CopyFullNameCommand });
+		menu.Items.Add(new MenuItem { Header = Localization.T("Search MSDN"), Command = root.SearchMsdnCommand });
+		var remove = new MenuItem { Header = Localization.T("Remove") };
 		remove.Click += (_, _) => _vm?.Analyzer.RemoveRoot(root);
 		menu.Items.Add(remove);
 		menu.Items.Add(new Separator());
@@ -226,13 +227,13 @@ public partial class AnalyzerPanelView : UserControl
 	{
 		if (_vm is null)
 			return;
-		var tokens = new MenuItem { Header = "Show Metadata Tokens", ToggleType = MenuItemToggleType.CheckBox, IsChecked = _vm.Analyzer.ShowTokens };
+		var tokens = new MenuItem { Header = Localization.T("Show Metadata Tokens"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = _vm.Analyzer.ShowTokens };
 		tokens.Click += (_, _) => _vm.Analyzer.ShowTokens = !_vm.Analyzer.ShowTokens;
 		menu.Items.Add(tokens);
-		var highlight = new MenuItem { Header = "Syntax Highlight", ToggleType = MenuItemToggleType.CheckBox, IsChecked = _vm.Analyzer.SyntaxHighlight };
+		var highlight = new MenuItem { Header = Localization.T("Syntax Highlight"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = _vm.Analyzer.SyntaxHighlight };
 		highlight.Click += (_, _) => _vm.Analyzer.SyntaxHighlight = !_vm.Analyzer.SyntaxHighlight;
 		menu.Items.Add(highlight);
-		var singleClick = new MenuItem { Header = "Single-click Expand", ToggleType = MenuItemToggleType.CheckBox, IsChecked = _vm.Analyzer.SingleClickExpands };
+		var singleClick = new MenuItem { Header = Localization.T("Single-click Expand"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = _vm.Analyzer.SingleClickExpands };
 		singleClick.Click += (_, _) => _vm.Analyzer.SingleClickExpands = !_vm.Analyzer.SingleClickExpands;
 		menu.Items.Add(singleClick);
 	}

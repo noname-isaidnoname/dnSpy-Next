@@ -10,76 +10,76 @@
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
                 <TextBox Grid.Column="0" x:Name="SearchBox" Text="{Binding Search.Query, Mode=TwoWay}"
-                         PlaceholderText="Search types, members, strings, resources…" MinHeight="28"
+                         PlaceholderText="{DynamicResource Loc_Recreated_5000}" MinHeight="28"
                          KeyDown="SearchBox_KeyDown" />
-                <TextBlock Grid.Column="1" Text="Search for" VerticalAlignment="Center" FontSize="11.5"
+                <TextBlock Grid.Column="1" Text="{DynamicResource Loc_Recreated_5001}" VerticalAlignment="Center" FontSize="11.5"
                            Foreground="{DynamicResource TextSecondaryBrush}" Margin="4,0,0,0" />
                 <ComboBox Grid.Column="2" x:Name="KindCombo" Width="154"
-                          SelectedIndex="{Binding Search.KindIndex, Mode=TwoWay}" ToolTip.Tip="What to search for">
-                    <ComboBoxItem Content="All" />
-                    <ComboBoxItem Content="Types" />
-                    <ComboBoxItem Content="Members" />
-                    <ComboBoxItem Content="Strings" />
-                    <ComboBoxItem Content="Assembly" />
-                    <ComboBoxItem Content="Module" />
-                    <ComboBoxItem Content="Namespace" />
-                    <ComboBoxItem Content="Class" />
-                    <ComboBoxItem Content="Interface" />
-                    <ComboBoxItem Content="Struct" />
-                    <ComboBoxItem Content="Enum" />
-                    <ComboBoxItem Content="Delegate" />
-                    <ComboBoxItem Content="Generic type" />
-                    <ComboBoxItem Content="Non-generic type" />
-                    <ComboBoxItem Content="Field" />
-                    <ComboBoxItem Content="Method" />
-                    <ComboBoxItem Content="Property" />
-                    <ComboBoxItem Content="Event" />
-                    <ComboBoxItem Content="Parameter" />
-                    <ComboBoxItem Content="Member" />
-                    <ComboBoxItem Content="Resource" />
-                    <ComboBoxItem Content="Literal" />
-                    <ComboBoxItem Content="AssemblyRef" />
-                    <ComboBoxItem Content="ModuleRef" />
-                    <ComboBoxItem Content="Local" />
-                    <ComboBoxItem Content="Parameter or local" />
+                          SelectedIndex="{Binding Search.KindIndex, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_5002}">
+                    <ComboBoxItem Content="{DynamicResource Loc_DocumentFilterType_All}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_TreeViewTypesFolder}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5003}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5004}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Assembly}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Module}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Namespace}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Class}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Interface}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Struct}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Enum}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Delegate}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5005}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5006}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Field}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Method}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Property}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Event}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Parameter}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Member}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Resource}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5007}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_AssemblyRef}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_ModuleRef}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_SearchWindow_Local}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5008}" />
                 </ComboBox>
                 <ComboBox Grid.Column="3" x:Name="ScopeCombo" Width="150"
-                          SelectedIndex="{Binding Search.ScopeIndex, Mode=TwoWay}" ToolTip.Tip="Where to search">
-                    <ComboBoxItem Content="All files" />
-                    <ComboBoxItem Content="Selected files" />
-                    <ComboBoxItem Content="Files in same folder" />
-                    <ComboBoxItem Content="Selected type" />
+                          SelectedIndex="{Binding Search.ScopeIndex, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_5009}">
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5010}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5011}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5012}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_Recreated_5013}" />
                 </ComboBox>
-                <Button Grid.Column="4" Classes="accent" Content="Search" MinHeight="28" Padding="14,4"
+                <Button Grid.Column="4" Classes="accent" Content="{DynamicResource Loc_SearchWindow_Title}" MinHeight="28" Padding="14,4"
                         Command="{Binding Search.SearchCommand}" />
             </Grid>
         </Border>
 
         <!-- Expandable options (default collapsed) -->
-        <Expander Grid.Row="1" x:Name="OptionsExpander" Header="Options"
+        <Expander Grid.Row="1" x:Name="OptionsExpander" Header="{DynamicResource Loc_SearchWindow_Options}"
                   IsExpanded="{Binding Search.IsOptionsExpanded, Mode=TwoWay}"
                   HorizontalAlignment="Stretch" Padding="8,0,8,4"
                   Background="{DynamicResource PanelBackgroundBrush}"
                   BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
             <WrapPanel Orientation="Horizontal">
-                <CheckBox Content="Match whole words" IsChecked="{Binding Search.WholeWord, Mode=TwoWay}" Margin="0,2,14,2"
-                          ToolTip.Tip="Match whole words" />
-                <CheckBox Content="Case sensitive" IsChecked="{Binding Search.MatchCase, Mode=TwoWay}" Margin="0,2,14,2"
-                          ToolTip.Tip="Case sensitive search" />
-                <CheckBox Content="Match any term" IsChecked="{Binding Search.MatchAnyTerm, Mode=TwoWay}" Margin="0,2,14,2"
-                          ToolTip.Tip="Match items containing any whitespace-separated term (otherwise all terms must match)" />
-                <CheckBox Content="Decompile resources" IsChecked="{Binding Search.DecompileResources, Mode=TwoWay}" Margin="0,2,14,2"
-                          ToolTip.Tip="Search inside resource text/data as well as resource names" />
-                <CheckBox Content="Search framework assemblies" IsChecked="{Binding Search.SearchFrameworkAssemblies, Mode=TwoWay}" Margin="0,2,14,2"
-                          ToolTip.Tip="Include framework assemblies loaded in the workspace" />
-                <CheckBox Content="Search compiler generated members" IsChecked="{Binding Search.SearchCompilerGeneratedMembers, Mode=TwoWay}" Margin="0,2,14,2"
-                          ToolTip.Tip="Include compiler-generated types and members" />
-                <CheckBox Content="Regular expression" IsChecked="{Binding Search.UseRegex, Mode=TwoWay}" Margin="0,2,14,2"
-                          ToolTip.Tip="Interpret query as a regular expression (also supports /regex/ syntax)" />
-                <CheckBox Content="Live search (500 ms)" IsChecked="{Binding Search.LiveSearchEnabled, Mode=TwoWay}" Margin="0,2,14,2"
-                          ToolTip.Tip="Search automatically 500 ms after typing or changing options" />
-                <CheckBox Content="Syntax highlight results" IsChecked="{Binding Search.SyntaxHighlight, Mode=TwoWay}" Margin="0,2,14,2"
-                          ToolTip.Tip="Color result titles by symbol kind" />
+                <CheckBox Content="{DynamicResource Loc_Recreated_5014}" IsChecked="{Binding Search.WholeWord, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_5014}" />
+                <CheckBox Content="{DynamicResource Loc_Recreated_5015}" IsChecked="{Binding Search.MatchCase, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_5016}" />
+                <CheckBox Content="{DynamicResource Loc_Recreated_5017}" IsChecked="{Binding Search.MatchAnyTerm, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_5018}" />
+                <CheckBox Content="{DynamicResource Loc_Recreated_5019}" IsChecked="{Binding Search.DecompileResources, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_5020}" />
+                <CheckBox Content="{DynamicResource Loc_Recreated_5021}" IsChecked="{Binding Search.SearchFrameworkAssemblies, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_5022}" />
+                <CheckBox Content="{DynamicResource Loc_SearchWindow_SearchCompilerGeneratedMembers}" IsChecked="{Binding Search.SearchCompilerGeneratedMembers, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_5023}" />
+                <CheckBox Content="{DynamicResource Loc_Recreated_5024}" IsChecked="{Binding Search.UseRegex, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_5025}" />
+                <CheckBox Content="{DynamicResource Loc_Recreated_5026}" IsChecked="{Binding Search.LiveSearchEnabled, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_5027}" />
+                <CheckBox Content="{DynamicResource Loc_Recreated_5028}" IsChecked="{Binding Search.SyntaxHighlight, Mode=TwoWay}" Margin="0,2,14,2"
+                          ToolTip.Tip="{DynamicResource Loc_Recreated_5029}" />
             </WrapPanel>
         </Expander>
 
@@ -90,7 +90,7 @@
                 <TextBlock Grid.Column="0" x:Name="StatusText" Text="{Binding Search.Status}" FontSize="11.5"
                            Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="1" Text="{Binding Search.ResultCount, StringFormat={}{0:N0} results}"
+                <TextBlock Grid.Column="1" Text="{Binding Search.ResultCountText}"
                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="2" Text="{Binding Search.ElapsedText}" FontSize="11"
                            Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
@@ -136,7 +136,7 @@
             </ScrollViewer>
             <StackPanel IsVisible="{Binding !Search.HasResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
                 <TextBlock Text="{Binding Search.Status}" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-                <TextBlock Text="Try a type name such as TaskBoard, a member such as StreamAsync, a resource name or a string literal."
+                <TextBlock Text="{DynamicResource Loc_Recreated_5030}"
                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
             </StackPanel>
         </Grid>

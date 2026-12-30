@@ -206,13 +206,13 @@ public sealed class HexDocument : IDisposable
 
 	/// <summary>Creates a document backed by the supplied bytes.</summary>
 	public HexDocument(byte[] bytes, string? title = null)
-		: this(title ?? "Bytes", bytes, null)
+		: this(title ?? Localization.T("Bytes"), bytes, null)
 	{
 	}
 
 	/// <summary>Creates a document from in-memory bytes.</summary>
 	public static HexDocument FromBytes(byte[] bytes, string? title = null, string? path = null)
-		=> new(title ?? "Bytes", bytes ?? Array.Empty<byte>(), path);
+		=> new(title ?? Localization.T("Bytes"), bytes ?? Array.Empty<byte>(), path);
 
 	/// <summary>
 	/// Opens <paramref name="path"/>. Non-empty files are memory mapped until the first edit when
@@ -221,12 +221,12 @@ public sealed class HexDocument : IDisposable
 	public static HexDocument FromFile(string path, bool useMemoryMappedIO, string? title = null)
 	{
 		if (string.IsNullOrWhiteSpace(path))
-			throw new ArgumentException("A file path is required.", nameof(path));
+			throw new ArgumentException(Localization.T("A file path is required."), nameof(path));
 
 		string fullPath = System.IO.Path.GetFullPath(path);
 		var info = new FileInfo(fullPath);
 		if (!info.Exists)
-			throw new FileNotFoundException("Hex document file was not found.", fullPath);
+			throw new FileNotFoundException(Localization.T("Hex document file was not found."), fullPath);
 		if (info.Length == 0)
 			return new HexDocument(title ?? System.IO.Path.GetFileName(fullPath), Array.Empty<byte>(), fullPath);
 
@@ -267,7 +267,7 @@ public sealed class HexDocument : IDisposable
 			if (_materializedBytes is not null)
 				return _materializedBytes;
 			if (_source.Length > int.MaxValue)
-				throw new InvalidOperationException("The document is too large to materialize as a byte array.");
+				throw new InvalidOperationException(Localization.T("The document is too large to materialize as a byte array."));
 			var bytes = new byte[(int)_source.Length];
 			_source.Read(0, bytes);
 			_materializedBytes = bytes;
@@ -304,7 +304,7 @@ public sealed class HexDocument : IDisposable
 	private void ThrowIfEditable()
 	{
 		if (IsReadOnly)
-			throw new InvalidOperationException("The hex document is read-only.");
+			throw new InvalidOperationException(Localization.T("The hex document is read-only."));
 	}
 
 	/// <summary>Reads the byte at <paramref name="offset"/>.</summary>
@@ -1082,7 +1082,7 @@ public sealed class HexView : UserControl
 			ItemsSource = new[] { "100%", "125%", "150%", "200%", "300%" },
 			Text = "100%",
 		};
-		ToolTip.SetTip(_zoomBox, "Zoom");
+		ToolTip.SetTip(_zoomBox, Localization.T("Zoom"));
 		_zoomBox.KeyDown += OnZoomBoxKeyDown;
 		_zoomBox.LostFocus += (_, _) => CommitZoomText();
 		_zoomBox.SelectionChanged += (_, _) => CommitZoomText();
@@ -1099,7 +1099,7 @@ public sealed class HexView : UserControl
 		_rootGrid.Children.Add(_zoomControlHost);
 		Content = _rootGrid;
 
-		_ownedDocument = new HexDocument("Bytes", Array.Empty<byte>());
+		_ownedDocument = new HexDocument(Localization.T("Bytes"), Array.Empty<byte>());
 		_document = _ownedDocument;
 
 		ApplyTheme();
@@ -1470,7 +1470,7 @@ public sealed class HexView : UserControl
 	public void LoadFile(string path)
 	{
 		if (string.IsNullOrWhiteSpace(path))
-			throw new ArgumentException("A file path is required.", nameof(path));
+			throw new ArgumentException(Localization.T("A file path is required."), nameof(path));
 		var document = HexDocument.FromFile(path, UseMemoryMappedIO);
 		LastLoadError = null;
 		_syncingFilePath = true;
@@ -1660,7 +1660,7 @@ public sealed class HexView : UserControl
 				_syncingBytes = false;
 			}
 			LastLoadError = null;
-			ApplyOwnedDocument(new HexDocument("Bytes", bytes));
+			ApplyOwnedDocument(new HexDocument(Localization.T("Bytes"), bytes));
 		}
 		else if (property == FilePathProperty) {
 			if (!_syncingFilePath)
@@ -1900,7 +1900,7 @@ public sealed class HexView : UserControl
 	{
 		if (string.IsNullOrWhiteSpace(path)) {
 			LastLoadError = null;
-			ApplyOwnedDocument(new HexDocument("Bytes", Array.Empty<byte>()));
+			ApplyOwnedDocument(new HexDocument(Localization.T("Bytes"), Array.Empty<byte>()));
 			return;
 		}
 		try {
@@ -2373,12 +2373,12 @@ public sealed class HexView : UserControl
 	{
 		if (!HasSelection || DataLength <= 0)
 		{
-			SetCommandStatus("Select bytes to show.");
+			SetCommandStatus(Localization.T("Select bytes to show."));
 			return false;
 		}
 		GetSelectionRange(out long start, out long end);
 		SetVisibleRange(start, end);
-		SetCommandStatus($"Showing bytes 0x{start:X}..0x{end - 1:X}");
+		SetCommandStatus(string.Format(Localization.T("Showing bytes 0x{0:X}..0x{1:X}"), start, end - 1));
 		return true;
 	}
 
@@ -2392,7 +2392,7 @@ public sealed class HexView : UserControl
 		_filterEnd = -1;
 		_filterEnd = DataLength;
 		OnFilterChanged(DataLength > 0 ? FilterStartOffset : 0);
-		SetCommandStatus($"Showing all {DataLength:N0} bytes");
+		SetCommandStatus(string.Format(Localization.T("Showing all {0:N0} bytes"), DataLength));
 		return true;
 	}
 
@@ -2450,7 +2450,7 @@ public sealed class HexView : UserControl
 		if (IsFiltered)
 			ShowAllBytes();
 		UpdateSelectionState(0, DataLength - 1, true, ensureVisible: true, center: false);
-		SetCommandStatus($"Selected file ({DataLength:N0} bytes)");
+		SetCommandStatus(string.Format(Localization.T("Selected file ({0:N0} bytes)"), DataLength));
 		return true;
 	}
 
@@ -2462,10 +2462,10 @@ public sealed class HexView : UserControl
 		if (StructureMap is { } map && map.TryGetContainingNestedFile(CaretOffset, out long start, out long end))
 		{
 			SelectRangeIncludingFilter(start, end);
-			SetCommandStatus($"Selected nested file 0x{start:X}..0x{end - 1:X}");
+			SetCommandStatus(string.Format(Localization.T("Selected nested file 0x{0:X}..0x{1:X}"), start, end - 1));
 			return true;
 		}
-		SetCommandStatus("No nested file at the caret.");
+		SetCommandStatus(Localization.T("No nested file at the caret."));
 		return false;
 	}
 
@@ -2480,14 +2480,14 @@ public sealed class HexView : UserControl
 			if (map.TryGetMetadataFieldSpan(caret, out long fStart, out long fLength) && fLength > 0)
 			{
 				SelectRangeIncludingFilter(fStart, fStart + fLength);
-				SetCommandStatus($"Selected field 0x{fStart:X}..0x{fStart + fLength - 1:X}");
+				SetCommandStatus(string.Format(Localization.T("Selected field 0x{0:X}..0x{1:X}"), fStart, fStart + fLength - 1));
 				return true;
 			}
 			var range = map.Find(caret);
 			if (range is not null)
 			{
 				SelectRangeIncludingFilter(range.Start, range.End);
-				SetCommandStatus($"Selected {range.Description}");
+				SetCommandStatus(string.Format(Localization.T("Selected {0}"), range.Description));
 				return true;
 			}
 		}
@@ -2515,17 +2515,17 @@ public sealed class HexView : UserControl
 				if (IsFiltered && (reference.TargetOffset < FilterStartOffset || reference.TargetOffset >= FilterEndOffset))
 					ShowAllBytes();
 				GoToOffset(reference.TargetOffset);
-				SetCommandStatus($"Followed reference to 0x{reference.TargetOffset:X} ({reference.Description})");
+				SetCommandStatus(string.Format(Localization.T("Followed reference to 0x{0:X} ({1})"), reference.TargetOffset, reference.Description));
 				return true;
 			}
 		}
 		if (StructureReferenceResolver?.Invoke(CaretOffset) is { } resolved && resolved >= 0 && resolved < DataLength)
 		{
 			GoToOffset(resolved);
-			SetCommandStatus($"Followed reference to 0x{resolved:X}");
+			SetCommandStatus(string.Format(Localization.T("Followed reference to 0x{0:X}"), resolved));
 			return true;
 		}
-		SetCommandStatus("No field value reference at the caret.");
+		SetCommandStatus(Localization.T("No field value reference at the caret."));
 		return false;
 	}
 
@@ -2556,7 +2556,7 @@ public sealed class HexView : UserControl
 					if (IsFiltered && (reference.TargetOffset < FilterStartOffset || reference.TargetOffset >= FilterEndOffset))
 						ShowAllBytes();
 					GoToOffset(reference.TargetOffset);
-					SetCommandStatus($"Navigated to 0x{reference.TargetOffset:X} ({reference.Description})");
+					SetCommandStatus(string.Format(Localization.T("Navigated to 0x{0:X} ({1})"), reference.TargetOffset, reference.Description));
 					return true;
 				}
 			}
@@ -2568,14 +2568,14 @@ public sealed class HexView : UserControl
 				if (range.ReferenceOffset is { } refOffset && refOffset >= 0 && refOffset < DataLength)
 				{
 					GoToOffset(refOffset);
-					SetCommandStatus($"Navigated to 0x{refOffset:X} ({range.Description})");
+					SetCommandStatus(string.Format(Localization.T("Navigated to 0x{0:X} ({1})"), refOffset, range.Description));
 					return true;
 				}
 			}
 		}
 		if (StructureNavigationHandler is not null && StructureNavigationHandler(caret))
 			return true;
-		SetCommandStatus("No code or structure at the caret.");
+		SetCommandStatus(Localization.T("No code or structure at the caret."));
 		return false;
 	}
 
@@ -2586,7 +2586,7 @@ public sealed class HexView : UserControl
 			if (IsFiltered && (rowOffset < FilterStartOffset || rowOffset >= FilterEndOffset))
 				ShowAllBytes();
 			GoToOffset(rowOffset);
-			SetCommandStatus($"Navigated to metadata token 0x{token:X8} ({description})");
+			SetCommandStatus(string.Format(Localization.T("Navigated to metadata token 0x{0:X8} ({1})"), token, description));
 			return true;
 		}
 		return false;
@@ -2961,13 +2961,13 @@ public sealed class HexView : UserControl
 		var bytes = GetSelectedBytes();
 		long start = SelectionStartOffset;
 		var sb = new StringBuilder();
-		sb.AppendLine("Offset: " + FormatAddress(ToLogicalOffset(start), LowerCaseHex));
-		sb.AppendLine("RVA: " + FormatAddress(GetSelectedRva(), LowerCaseHex));
-		sb.AppendLine("File offset: " + GetSelectedFileOffsetString());
-		sb.AppendLine("Bytes: " + GetSelectedHexBytes());
-		sb.AppendLine("ASCII: " + GetSelectedAscii());
-		sb.AppendLine("UTF8: " + Encoding.UTF8.GetString(bytes));
-		sb.AppendLine("Value: " + GetSelectedValueString());
+		sb.AppendLine(Localization.T("Offset: ") + FormatAddress(ToLogicalOffset(start), LowerCaseHex));
+		sb.AppendLine(Localization.T("RVA: ") + FormatAddress(GetSelectedRva(), LowerCaseHex));
+		sb.AppendLine(Localization.T("File offset: ") + GetSelectedFileOffsetString());
+		sb.AppendLine(Localization.T("Bytes: ") + GetSelectedHexBytes());
+		sb.AppendLine(Localization.T("ASCII: ") + GetSelectedAscii());
+		sb.AppendLine(Localization.T("UTF8: ") + Encoding.UTF8.GetString(bytes));
+		sb.AppendLine(Localization.T("Value: ") + GetSelectedValueString());
 		return sb.ToString();
 	}
 
@@ -3105,7 +3105,7 @@ public sealed class HexView : UserControl
 			UpdateSelectionState(ClampOffset(start), ClampOffset(start), false, true, false);
 		else
 			UpdateSelectionState(ClampOffset(start + length), ClampOffset(start + length), false, true, false);
-		SetCommandStatus($"Cleared {length} byte(s) at 0x{start:X}");
+		SetCommandStatus(string.Format(Localization.T("Cleared {0} byte(s) at 0x{1:X}"), length, start));
 		return true;
 	}
 
@@ -3216,7 +3216,7 @@ public sealed class HexView : UserControl
 		else if (len <= 0x1FFFFFFF)
 			prefix = new[] { (byte)((len >> 24) | 0xC0), (byte)(len >> 16), (byte)(len >> 8), (byte)len };
 		else
-			throw new InvalidOperationException("Data is too large for a metadata blob.");
+			throw new InvalidOperationException(Localization.T("Data is too large for a metadata blob."));
 		var result = new byte[prefix.Length + data.Length];
 		prefix.CopyTo(result, 0);
 		data.CopyTo(result, prefix.Length);
@@ -3281,7 +3281,7 @@ public sealed class HexView : UserControl
 				return false;
 		}
 		bool result = PasteText(text, insert, format);
-		SetCommandStatus(result ? $"Pasted ({format})" : $"Paste ({format}) failed");
+		SetCommandStatus(result ? string.Format(Localization.T("Pasted ({0})"), format) : string.Format(Localization.T("Paste ({0}) failed"), format));
 		return result;
 	}
 
@@ -3777,7 +3777,7 @@ public sealed class HexView : UserControl
 			return ExecuteHexCommand(HexCommand.SaveSelection);
 		if (ctrl && !shift && !alt && e.Key == Key.R) {
 			UseRelativePositions = !UseRelativePositions;
-			SetCommandStatus($"Relative positions {(UseRelativePositions ? "enabled" : "disabled")}");
+			SetCommandStatus(Localization.T(UseRelativePositions ? "Relative positions enabled" : "Relative positions disabled"));
 			return true;
 		}
 		if (ctrl && !alt && e.Key == Key.D) {
@@ -4040,7 +4040,7 @@ public sealed class HexView : UserControl
 		ClearTextCaches();
 		_surface?.InvalidateMeasure();
 		_surface?.InvalidateVisual();
-		SetCommandStatus(reloaded ? "Refreshed from file" : "Refreshed");
+		SetCommandStatus(Localization.T(reloaded ? "Refreshed from file" : "Refreshed"));
 		return true;
 	}
 

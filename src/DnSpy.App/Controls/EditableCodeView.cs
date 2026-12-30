@@ -355,11 +355,11 @@ public sealed class EditableCodeView : UserControl
 			glyphButtons.Children.Add(button);
 			_glyphPopupButtons.Add(button);
 		}
-		AddGlyphButton("Delete", CodeGlyphAction.Delete);
-		AddGlyphButton("Enable", CodeGlyphAction.Enable);
-		AddGlyphButton("Disable", CodeGlyphAction.Disable);
-		AddGlyphButton("Edit Settings", CodeGlyphAction.EditSettings);
-		AddGlyphButton("Tracepoint", CodeGlyphAction.Tracepoint);
+		AddGlyphButton(Localization.T("Delete"), CodeGlyphAction.Delete);
+		AddGlyphButton(Localization.T("Enable"), CodeGlyphAction.Enable);
+		AddGlyphButton(Localization.T("Disable"), CodeGlyphAction.Disable);
+		AddGlyphButton(Localization.T("Edit Settings"), CodeGlyphAction.EditSettings);
+		AddGlyphButton(Localization.T("Tracepoint"), CodeGlyphAction.Tracepoint);
 		var glyphPanel = new StackPanel();
 		glyphPanel.Children.Add(_glyphPopupText);
 		glyphPanel.Children.Add(glyphButtons);
@@ -422,7 +422,7 @@ public sealed class EditableCodeView : UserControl
 	{
 		MenuItem Item(string header, Action action, string? gesture = null)
 		{
-			var item = new MenuItem { Header = header };
+			var item = new MenuItem { Header = Localization.T(header) };
 			_ = gesture;
 			item.Click += (_, _) => action();
 			return item;
@@ -833,7 +833,7 @@ public sealed class EditableCodeView : UserControl
 		if (marker is null)
 			return false;
 		_glyphHoverMarker = marker;
-		_glyphPopupText.Text = marker.ToolTip + "\nClick toggles; double-click edits settings; Ctrl+F9 toggles enable/disable";
+		_glyphPopupText.Text = marker.ToolTip + "\n" + Localization.T("Click toggles; double-click edits settings; Ctrl+F9 toggles enable/disable");
 		bool isBookmark = marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled;
 		foreach (var button in _glyphPopupButtons)
 			button.IsVisible = !isBookmark;
@@ -1906,7 +1906,7 @@ public sealed class EditableCodeView : UserControl
 			return;
 		}
 		_glyphPopupHideTimer.Stop();
-		_glyphPopupText.Text = e.Marker.ToolTip + "\nClick toggles; double-click edits settings; Ctrl+F9 toggles enable/disable";
+		_glyphPopupText.Text = e.Marker.ToolTip + "\n" + Localization.T("Click toggles; double-click edits settings; Ctrl+F9 toggles enable/disable");
 		bool isBookmark = e.Marker.Kind is CodeGlyphKind.BookmarkEnabled or CodeGlyphKind.BookmarkDisabled;
 		foreach (var button in _glyphPopupButtons)
 			button.IsVisible = !isBookmark;
