@@ -109,7 +109,7 @@ public sealed partial class McpToolService
 			  "properties": {
 				"token": { "type": ["integer", "string"], "description": "Metadata token as decimal uint or 0x-prefixed hex string." },
 				"assembly_name": { "type": "string", "description": "Optional module the token belongs to." },
-				"language": { "type": "string", "enum": ["csharp", "il"], "description": "Output language; defaults to csharp." },
+				"language": { "type": "string", "enum": ["csharp", "vb", "il"], "description": "Output language; defaults to csharp." },
 				"include_state_machine": { "type": "boolean", "description": "For async/iterator methods, append raw MoveNext body when await/yield could not be reconstructed; defaults to true." }
 			  },
 			  "required": ["token"]

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:tear": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && tear test --runs 80"
+    "test:tear": "dotnet build ../DnSpy.App.TearHost/DnSpy.App.TearHost.csproj -v q && dotnet build ../../src/DnSpy.Cli/DnSpy.Cli.csproj -v q && dotnet build ../DnSpy.Cli.TearHost/DnSpy.Cli.TearHost.csproj -v q && tear test --runs 80"
   },
   "devDependencies": {
     "@anomaly/tear": "^0.4.0"

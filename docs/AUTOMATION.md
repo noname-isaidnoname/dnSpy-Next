@@ -24,8 +24,11 @@ xvfb-run -a -s "-screen 0 1600x1000x24" \
 
 `--automation <script>` writes `<script-without-extension>.log` next to the script and to stdout.
 Every line ends with `RESULT: OK` or `RESULT: FAILED (exit N)`. On a failed step, a failure
-screenshot is saved next to the script as `fail-HHmmss.png`. Use `--automation-noexit` to leave the
-window open after the script (handy while inspecting with `xdotool`).
+screenshot is saved next to the script as `fail-HHmmss.png`. The baseline aliases
+`--automate <script>`, `--automate:<script>` and `--automate-noexit` are accepted too (as are
+`--automation=<script>` and `--automation-noexit`). Use `--automation-noexit` /
+`--automate-noexit` to leave the window open after the script (handy while inspecting with
+`xdotool`). A bare `--automate` looks for `automate.txt` next to the executable.
 
 `automation/showcase.txt` produces the screenshots in `docs/screenshots/`. It runs against a
 working copy in `/tmp/dnspy-next-showcase/` so the repository sample is never modified.
@@ -40,10 +43,10 @@ in double quotes; `\"`, `\\`, `\n`, `\r` and `\t` are understood. Commands are c
 | Command | Description |
 | --- | --- |
 | `open <path>` | Load an assembly (fails the script if loading fails). |
-| `select <Type>` or `select <Type::Member>` or `select 0xTOKEN` | Open a type/member using the current language (C#/IL). |
-| `language csharp\|il` | Switch the active document's language (or the default for the next open). |
+| `select <Type>` or `select <Type::Member>` or `select 0xTOKEN` | Open a type/member using the current language (C#/IL/VB). |
+| `language csharp\|il\|vb` | Switch the active document's language (or the default for the next open). |
 | `metadata [assembly]` | Open the metadata overview document. |
-| `module [assembly] [csharp\|il]` | Decompile the whole module. |
+| `module [assembly] [csharp\|il\|vb]` | Decompile the whole module. |
 | `resource <name>` | Open an embedded resource (BAML resources decompile to XAML automatically). |
 | `search <query>` | Run workspace search with the current search options. |
 | `search-option <kind\|scope\|case\|whole\|regex> <value>` | Configure search: kind `all/types/members/strings`, scope `all/current`, booleans `true/false`. |

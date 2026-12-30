@@ -69,6 +69,155 @@ internal static class ArgParsing
 	}
 }
 
+/// <summary>
+/// Parses the dnSpy.Console-style generated decompiler options (for example
+/// <c>--no-async</c>, <c>--tokens</c>, <c>--member-order mpeft</c>, <c>--bytes</c>) and maps
+/// them onto <see cref="DecompilerPreferences"/> properties alongside <c>--option key=value</c>.
+/// </summary>
+internal static class LegacyDecompilerOptions
+{
+	private static readonly Dictionary<string, string> CSharpBoolFlags = new(StringComparer.Ordinal)
+	{
+		["anon-methods"] = nameof(DecompilerPreferences.AnonymousMethods),
+		["expr-trees"] = nameof(DecompilerPreferences.ExpressionTrees),
+		["yield"] = nameof(DecompilerPreferences.YieldReturn),
+		["async"] = nameof(DecompilerPreferences.AsyncAwait),
+		["auto-props"] = nameof(DecompilerPreferences.AutomaticProperties),
+		["auto-events"] = nameof(DecompilerPreferences.AutomaticEvents),
+		["using-stmt"] = nameof(DecompilerPreferences.UsingStatement),
+		["foreach-stmt"] = nameof(DecompilerPreferences.ForEachStatement),
+		["lock-stmt"] = nameof(DecompilerPreferences.LockStatement),
+		["switch-string"] = nameof(DecompilerPreferences.SwitchStatementOnString),
+		["using-decl"] = nameof(DecompilerPreferences.UsingDeclarations),
+		["query-expr"] = nameof(DecompilerPreferences.QueryExpressions),
+		["ambig-full-names"] = nameof(DecompilerPreferences.FullyQualifyAmbiguousTypeNames),
+		["full-names"] = nameof(DecompilerPreferences.FullyQualifyAllTypes),
+		["use-debug-syms"] = nameof(DecompilerPreferences.UseDebugSymbols),
+		["obj-inits"] = nameof(DecompilerPreferences.ObjectOrCollectionInitializers),
+		["xml-doc"] = nameof(DecompilerPreferences.ShowXmlDocumentation),
+		["remove-emtpy-ctors"] = nameof(DecompilerPreferences.RemoveEmptyDefaultConstructors),
+		["remove-empty-ctors"] = nameof(DecompilerPreferences.RemoveEmptyDefaultConstructors),
+		["inc-dec"] = nameof(DecompilerPreferences.IntroduceIncrementAndDecrement),
+		["make-assign-expr"] = nameof(DecompilerPreferences.MakeAssignmentExpressions),
+		["always-create-ex-var"] = nameof(DecompilerPreferences.AlwaysGenerateExceptionVariableForCatchBlocksUnlessTypeIsObject),
+		["tokens"] = nameof(DecompilerPreferences.ShowTokenAndRvaComments),
+		["sort-members"] = nameof(DecompilerPreferences.SortMembers),
+		["show-all"] = nameof(DecompilerPreferences.ForceShowAllMembers),
+		["system-first"] = nameof(DecompilerPreferences.SortSystemUsingStatementsFirst),
+		["sort-custom-attrs"] = nameof(DecompilerPreferences.SortCustomAttributes),
+		["src-order"] = nameof(DecompilerPreferences.UseSourceCodeOrder),
+		["field-initializers"] = nameof(DecompilerPreferences.AllowFieldInitializers),
+		["one-ca-per-line"] = nameof(DecompilerPreferences.OneCustomAttributePerLine),
+		["internal-modifier-type"] = nameof(DecompilerPreferences.TypeAddInternalModifier),
+		["private-modifier-member"] = nameof(DecompilerPreferences.MemberAddPrivateModifier),
+		["remove-new-delegate-class"] = nameof(DecompilerPreferences.RemoveNewDelegateClass),
+		["hex"] = nameof(DecompilerPreferences.HexadecimalNumbers),
+		["emit-calli-as-invoke"] = nameof(DecompilerPreferences.EmitCalliAsInvocationExpression),
+		["insert-parentheses-for-readability"] = nameof(DecompilerPreferences.InsertParenthesesForReadability),
+	};
+
+	private static readonly Dictionary<string, string> IlBoolFlags = new(StringComparer.Ordinal)
+	{
+		["comments"] = nameof(DecompilerPreferences.ILShowILComments),
+		["xml-doc"] = nameof(DecompilerPreferences.ILShowXmlDocumentation),
+		["tokens"] = nameof(DecompilerPreferences.ILShowTokenAndRvaComments),
+		["sort-members"] = nameof(DecompilerPreferences.ILSortMembers),
+		["hex"] = nameof(DecompilerPreferences.ILHexadecimalNumbers),
+	};
+
+	private static readonly HashSet<string> ValueFlags = new(StringComparer.Ordinal)
+	{
+		"member-order",
+		"max-array-elems",
+		"max-string-length",
+	};
+
+	private static bool IsKnownBoolFlag(string name) =>
+		CSharpBoolFlags.ContainsKey(name) || IlBoolFlags.ContainsKey(name) || name == "bytes" || name == "pdb-info";
+
+	public static bool TryParseArgument(string[] args, ref int index, string optionName, string? inlineValue, out (string Name, string Value) parsed)
+	{
+		parsed = default;
+		if (!optionName.StartsWith("--", StringComparison.Ordinal))
+			return false;
+		var raw = optionName[2..];
+		var value = "true";
+		var name = raw;
+		if (raw.StartsWith("no-", StringComparison.Ordinal) && IsKnownBoolFlag(raw[3..]))
+		{
+			name = raw[3..];
+			value = "false";
+		}
+		else if (raw.StartsWith("dont-", StringComparison.Ordinal) && IsKnownBoolFlag(raw[5..]))
+		{
+			name = raw[5..];
+			value = "false";
+		}
+		if (IsKnownBoolFlag(name))
+		{
+			if (inlineValue is not null)
+				throw new CliUsageException($"Option '{optionName}' does not take a value.");
+			parsed = (name, value);
+			return true;
+		}
+		if (ValueFlags.Contains(name))
+		{
+			var text = inlineValue;
+			if (text is null)
+			{
+				if (index + 1 >= args.Length)
+					throw new CliUsageException($"Option '{optionName}' requires a value.");
+				text = args[++index];
+			}
+			parsed = (name, text);
+			return true;
+		}
+		return false;
+	}
+
+	public static void Resolve(DecompilerLanguage language, IEnumerable<(string Name, string Value)> legacyOptions, List<(string Key, string Value)> options)
+	{
+		var isIl = language == DecompilerLanguage.IL;
+		foreach (var (name, value) in legacyOptions)
+		{
+			if (name == "member-order")
+			{
+				if (isIl)
+					throw new CliUsageException("Unknown option '--member-order' for IL.");
+				options.Add(("member-order", value));
+				continue;
+			}
+			if (name is "max-array-elems" or "max-string-length")
+			{
+				if (isIl && name == "max-array-elems")
+					throw new CliUsageException("Unknown option '--max-array-elems' for IL.");
+				if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+					throw new CliUsageException($"Invalid value '{value}' for option '--{name}'.");
+				options.Add((isIl ? nameof(DecompilerPreferences.ILMaxStringLength) : name == "max-array-elems"
+					? nameof(DecompilerPreferences.MaxArrayElements)
+					: nameof(DecompilerPreferences.MaxStringLength), value));
+				continue;
+			}
+			if (isIl && name == "bytes")
+			{
+				options.Add((nameof(DecompilerPreferences.ILShowInstructionBytes), value));
+				options.Add((nameof(DecompilerPreferences.ILShowRawRVAOffsetAndBytes), value));
+				continue;
+			}
+			if (isIl && name == "pdb-info")
+			{
+				options.Add((nameof(DecompilerPreferences.ILShowLineNumbersAndFilenames), value));
+				options.Add((nameof(DecompilerPreferences.ILShowSequencePoints), value));
+				continue;
+			}
+			var map = isIl ? IlBoolFlags : CSharpBoolFlags;
+			if (!map.TryGetValue(name, out var propertyName))
+				throw new CliUsageException($"Unknown option '--{name}' for {language}.");
+			options.Add((propertyName, value));
+		}
+	}
+}
+
 internal static class Commands
 {
 	private static readonly JsonSerializerOptions JsonOptions = new()
@@ -295,6 +444,7 @@ internal static class Commands
 		var userGacPaths = new List<string>();
 		var gacFiles = new List<string>();
 		var decompilerOptions = new List<(string Key, string Value)>();
+		var legacyOptions = new List<(string Name, string Value)>();
 		string? typeTarget = null;
 		string? methodTarget = null;
 		string? fieldTarget = null;
@@ -388,8 +538,12 @@ internal static class Commands
 						ArgParsing.RejectInlineValue(name, inline);
 						break;
 					case "--threads":
-						_ = ArgParsing.RequireValue(args, ref i, name, inline);
+					{
+						var text = ArgParsing.RequireValue(args, ref i, name, inline);
+						if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+							throw new CliUsageException($"Invalid --threads value '{text}'.");
 						break;
+					}
 					case "--option":
 					{
 						var text = ArgParsing.RequireValue(args, ref i, name, inline);
@@ -400,6 +554,11 @@ internal static class Commands
 						break;
 					}
 					default:
+						if (LegacyDecompilerOptions.TryParseArgument(args, ref i, name, inline, out var legacy))
+						{
+							legacyOptions.Add(legacy);
+							break;
+						}
 						throw new CliUsageException($"Unknown option '{name}' for '{commandName}'.");
 				}
 				continue;
@@ -412,6 +571,7 @@ internal static class Commands
 			language = ParseLanguage(languageText, allowIl: true);
 			commandName = language switch { DecompilerLanguage.IL => "il", _ => "decompile" };
 		}
+		LegacyDecompilerOptions.Resolve(language, legacyOptions, decompilerOptions);
 
 		var targetCount = (typeTarget is not null ? 1 : 0) + (methodTarget is not null ? 1 : 0) +
 			(fieldTarget is not null ? 1 : 0) + (propertyTarget is not null ? 1 : 0) + (eventTarget is not null ? 1 : 0) +
@@ -435,9 +595,9 @@ internal static class Commands
 		workspace.Decompiler.Preferences.ILShowMetadataTokens = true;
 		ApplyDecompilerOptions(workspace.Decompiler.Preferences, decompilerOptions);
 		if (spaces > 0)
-		{
-			// The Core decompiler has fixed tab indentation; --spaces is accepted for baseline parity.
-		}
+			workspace.Decompiler.Preferences.IndentationString = new string(' ', spaces);
+		else if (spaces == 0)
+			workspace.Decompiler.Preferences.IndentationString = "\t";
 
 		LoadedAssembly assembly;
 		if (positionals.Count == 1)
@@ -761,6 +921,7 @@ internal static class Commands
 		var userGacPaths = new List<string>();
 		var gacFiles = new List<string>();
 		var decompilerOptions = new List<(string Key, string Value)>();
+		var legacyOptions = new List<(string Name, string Value)>();
 		string? outputDirectory = null;
 		string? slnName = "solution.sln";
 		string? languageText = null;
@@ -905,6 +1066,11 @@ internal static class Commands
 						break;
 					}
 					default:
+						if (LegacyDecompilerOptions.TryParseArgument(args, ref i, name, inline, out var legacy))
+						{
+							legacyOptions.Add(legacy);
+							break;
+						}
 						throw new CliUsageException($"Unknown option '{name}' for 'export'.");
 				}
 				continue;
@@ -912,12 +1078,17 @@ internal static class Commands
 			positionals.Add(arg);
 		}
 
+		var exportLanguage = ProjectExportLanguage.CSharp;
+		var decompilerLanguage = DecompilerLanguage.CSharp;
 		if (languageText is not null)
 		{
 			var lang = ParseLanguage(languageText, allowIl: true);
-			if (lang != DecompilerLanguage.CSharp)
-				throw new CliUsageException("Project export supports C# projects only; use --lang csharp.");
+			if (lang == DecompilerLanguage.IL)
+				throw new CliUsageException("Project export does not support IL language.");
+			exportLanguage = lang == DecompilerLanguage.VisualBasic ? ProjectExportLanguage.VisualBasic : ProjectExportLanguage.CSharp;
+			decompilerLanguage = lang;
 		}
+		LegacyDecompilerOptions.Resolve(decompilerLanguage, legacyOptions, decompilerOptions);
 		if (string.IsNullOrWhiteSpace(outputDirectory))
 			throw new CliUsageException("'export' requires -o <directory>.");
 		if (positionals.Count == 0 && gacFiles.Count == 0)
@@ -931,6 +1102,10 @@ internal static class Commands
 
 		using var workspace = new AssemblyWorkspace();
 		ApplyDecompilerOptions(workspace.Decompiler.Preferences, decompilerOptions);
+		if (spaces > 0)
+			workspace.Decompiler.Preferences.IndentationString = new string(' ', spaces);
+		else if (spaces == 0)
+			workspace.Decompiler.Preferences.IndentationString = "\t";
 		var assemblies = new List<LoadedAssembly>();
 		var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		foreach (var input in positionals)
@@ -1002,6 +1177,9 @@ internal static class Commands
 			ProjectGuid = projectGuid,
 			DontReferenceStdLib = !addCorlibRef,
 			IncludeDebugInfo = true,
+			Language = exportLanguage,
+			Preferences = workspace.Decompiler.Preferences,
+			NumberOfThreads = threads,
 		};
 
 		var exporter = new ProjectExporter();
@@ -1087,11 +1265,23 @@ internal static class Commands
 
 	private static DecompilerLanguage ParseLanguage(string text, bool allowIl)
 	{
+		if (Guid.TryParse((text ?? "").Trim(), out var guid))
+		{
+			if (guid == new Guid("F5A318D4-4B2A-48D2-AE33-F4D2B1EFF4B0") ||
+				guid == new Guid("4162DADA-67C3-4DE4-A5F3-6552C8353ECE"))
+				return DecompilerLanguage.CSharp;
+			if (guid == new Guid("B6849618-8239-4FBB-8DFF-D45EB023C193") ||
+				guid == new Guid("BBA40092-76B2-4184-8E81-0F1E3ED14E72"))
+				return DecompilerLanguage.VisualBasic;
+			if (allowIl && (guid == new Guid("9EF276FD-3293-42A4-B48A-1D6A69086B3D") ||
+				guid == new Guid("A4F35508-691F-4BD0-B74D-D5D5D1D0E8E6")))
+				return DecompilerLanguage.IL;
+		}
 		var lang = (text ?? "").Trim().ToLowerInvariant();
 		return lang switch
 		{
 			"csharp" or "cs" or "c#" => DecompilerLanguage.CSharp,
-			"vb" or "visualbasic" or "visualbasic.net" or "vb.net" => DecompilerLanguage.VisualBasic,
+			"vb" or "visual basic" or "visualbasic" or "visualbasic.net" or "vb.net" => DecompilerLanguage.VisualBasic,
 			"il" when allowIl => DecompilerLanguage.IL,
 			"il" => throw new CliUsageException("Project export does not support IL language."),
 			_ => throw new CliUsageException($"Unknown language '{text}': expected csharp, vb or il."),
@@ -1235,6 +1425,27 @@ internal static class Commands
 		foreach (var (key, value) in options)
 		{
 			var normalized = new string(key.Where(c => c != '-' && c != '_' && !char.IsWhiteSpace(c)).ToArray());
+			if (string.Equals(normalized, "memberorder", StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(normalized, "decompilationorder", StringComparison.OrdinalIgnoreCase))
+			{
+				var order = new int[5];
+				if (value.Length != 5)
+					throw new CliUsageException($"Invalid member order '{value}': expected 5 characters from t, f, e, p, m.");
+				for (var i = 0; i < 5; i++)
+				{
+					order[i] = char.ToLowerInvariant(value[i]) switch
+					{
+						't' => 0,
+						'f' => 1,
+						'e' => 2,
+						'p' => 3,
+						'm' => 4,
+						_ => throw new CliUsageException($"Invalid member order '{value}': expected 5 characters from t, f, e, p, m."),
+					};
+				}
+				preferences.SetDecompilationOrder(order);
+				continue;
+			}
 			var property = typeof(DecompilerPreferences).GetProperties(BindingFlags.Public | BindingFlags.Instance)
 				.FirstOrDefault(p => string.Equals(p.Name, normalized, StringComparison.OrdinalIgnoreCase));
 			if (property is null || !property.CanWrite)

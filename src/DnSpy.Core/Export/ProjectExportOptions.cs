@@ -120,6 +120,17 @@ public sealed class ProjectExportOptions
     /// <summary>Use debug symbol information while decompiling (best effort).</summary>
     public bool IncludeDebugInfo { get; set; } = true;
 
+    /// <summary>
+    /// Optional decompiler preferences applied to generated sources (for example from CLI
+    /// --option/--spaces or the desktop decompiler settings). Null uses the exporter defaults.
+    /// </summary>
+    public DecompilerPreferences? Preferences { get; set; }
+
+    /// <summary>
+    /// Number of worker threads for project decompilation; zero or negative uses the processor count.
+    /// </summary>
+    public int NumberOfThreads { get; set; }
+
     /// <summary>Open the generated solution/project after a clean export.</summary>
     public bool OpenProject { get; set; }
 }

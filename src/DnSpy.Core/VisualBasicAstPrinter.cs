@@ -55,14 +55,18 @@ public sealed class VisualBasicAstPrinter
     private readonly bool _includeTokenComments;
     private readonly Func<AstNode, string?>? _fallbackMember;
     private readonly CancellationToken _cancellationToken;
+    private readonly string _indentString;
+    private readonly bool _hexadecimalNumbers;
     private int _indent;
     private int _tempCounter;
     private readonly Stack<LoopContext> _breakStack = new();
     private readonly Stack<LoopContext> _continueStack = new();
     private TypeContext? _typeContext;
     private MethodContext? _methodContext;
+    private Dictionary<string, string>? _patternBindings;
+    private readonly Stack<SwitchLowering?> _switchLowerings = new();
 
-    private enum LoopKind { For, While, Do, Select }
+    private enum LoopKind { For, While, Do, Select, LoweredSwitch }
 
     private sealed record LoopContext(LoopKind Kind, bool IsBreak, string? DiscardVariable = null);
 
@@ -87,6 +91,15 @@ public sealed class VisualBasicAstPrinter
         public bool HasYield { get; set; }
         public HashSet<string> DeclaredDiscards { get; } = new(StringComparer.Ordinal);
         public Dictionary<OutVarDeclarationExpression, string> OutVarNames { get; } = new();
+        public Dictionary<string, string>? PatternBindings { get; set; }
+    }
+
+    private sealed class SwitchLowering
+    {
+        public Dictionary<string, string> LabelsByCaseKey { get; } = new(StringComparer.Ordinal);
+        public string DefaultLabel { get; set; } = "";
+        public string EndLabel { get; set; } = "";
+        public int LabelCounter { get; set; }
     }
 
     private VisualBasicAstPrinter(
@@ -94,12 +107,16 @@ public sealed class VisualBasicAstPrinter
         ModuleDef? module,
         bool includeTokenComments,
         Func<AstNode, string?>? fallbackMember,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string indentString = "    ",
+        bool hexadecimalNumbers = false)
     {
         _module = module;
         _includeTokenComments = includeTokenComments;
         _fallbackMember = fallbackMember;
         _cancellationToken = cancellationToken;
+        _indentString = string.IsNullOrEmpty(indentString) ? "    " : indentString;
+        _hexadecimalNumbers = hexadecimalNumbers;
         _ = tree;
     }
 
@@ -108,10 +125,12 @@ public sealed class VisualBasicAstPrinter
         ModuleDef? module = null,
         bool includeTokenComments = true,
         Func<AstNode, string?>? fallbackMember = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string indentString = "    ",
+        bool hexadecimalNumbers = false)
     {
         ArgumentNullException.ThrowIfNull(tree);
-        var printer = new VisualBasicAstPrinter(tree, module, includeTokenComments, fallbackMember, cancellationToken);
+        var printer = new VisualBasicAstPrinter(tree, module, includeTokenComments, fallbackMember, cancellationToken, indentString, hexadecimalNumbers);
         return printer.PrintTree(tree);
     }
 
@@ -144,6 +163,9 @@ public sealed class VisualBasicAstPrinter
                 topMembers.Add(member);
             }
         }
+        if (tree.DescendantsAndSelf.OfType<MethodDeclaration>().Any(m => m.IsExtensionMethod) &&
+            !imports.Any(i => i.Contains("System.Runtime.CompilerServices", StringComparison.Ordinal)))
+            imports.Insert(0, "Imports System.Runtime.CompilerServices");
         foreach (var import in imports)
             WriteLine(import);
         if (imports.Count > 0 && (assemblyAttributes.Count > 0 || topMembers.Count > 0))
@@ -152,12 +174,58 @@ public sealed class VisualBasicAstPrinter
             PrintAttributeSection(section, currentIndent: true);
         if (assemblyAttributes.Count > 0 && topMembers.Count > 0)
             WriteLine();
-        foreach (var member in topMembers)
+        if (!topMembers.Any(m => m is NamespaceDeclaration) &&
+            TryGetDeclaringNamespace(topMembers, out var singleNamespace))
         {
-            _cancellationToken.ThrowIfCancellationRequested();
-            PrintTopMember(member);
+            WriteLine("Namespace " + EscapeQualifiedName(singleNamespace));
+            _indent++;
+            foreach (var member in topMembers)
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+                PrintTopMember(member);
+            }
+            _indent--;
+            WriteLine("End Namespace");
+        }
+        else
+        {
+            foreach (var member in topMembers)
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+                PrintTopMember(member);
+            }
         }
         return new VisualBasicPrintResult(_sb.ToString().TrimEnd() + "\n");
+    }
+
+    private static bool TryGetDeclaringNamespace(List<AstNode> topMembers, out string @namespace)
+    {
+        @namespace = "";
+        if (topMembers.Count == 0)
+            return false;
+        string? found = null;
+        foreach (var member in topMembers)
+        {
+            ITypeDefinition? typeDef = member switch
+            {
+                TypeDeclaration type => AnnotationExtensions.GetSymbol(type) as ITypeDefinition,
+                DelegateDeclaration del => AnnotationExtensions.GetSymbol(del) as ITypeDefinition,
+                _ => null,
+            };
+            if (typeDef is null)
+                continue;
+            var ns = typeDef.Namespace ?? "";
+            if (string.IsNullOrEmpty(ns))
+                return false;
+            if (found is null)
+                found = ns;
+            else if (!string.Equals(found, ns, StringComparison.Ordinal))
+                return false;
+        }
+        if (string.IsNullOrEmpty(found))
+            return false;
+        @namespace = found!;
+        return true;
     }
 
     private void PrintTopMember(AstNode member)
@@ -375,9 +443,9 @@ public sealed class VisualBasicAstPrinter
         if (allInterfaces.Count > 0)
         {
             if (type.ClassType == ClassType.Interface)
-                lines.Add("Inherits " + string.Join(", ", allInterfaces.Select(EscapeQualifiedName)));
+                lines.Add("Inherits " + string.Join(", ", allInterfaces));
             else
-                lines.Add("Implements " + string.Join(", ", allInterfaces.Select(EscapeQualifiedName)));
+                lines.Add("Implements " + string.Join(", ", allInterfaces));
         }
         return lines;
     }
@@ -392,19 +460,18 @@ public sealed class VisualBasicAstPrinter
     {
         try
         {
-            var name = type.Name;
-            if (type.Namespace is { Length: > 0 } ns && !string.IsNullOrEmpty(ns) && type.DeclaringType is null)
-            {
-                // Prefer simple names just like the decompiled C# AST uses imports.
-            }
-            var sb = new StringBuilder(name);
+            var typeName = VbIntrinsicTypes.Contains(type.Name) ? type.Name : EscapeIdentifier(type.Name);
+            var sb = new StringBuilder(typeName);
             if (type.TypeArguments.Count > 0)
                 sb.Append("(Of ").Append(string.Join(", ", type.TypeArguments.Select(FormatTypeSystemName))).Append(')');
-            return sb.ToString();
+            var text = sb.ToString();
+            if (type.DeclaringType is not null)
+                return FormatTypeSystemName(type.DeclaringType) + "." + text;
+            return text;
         }
         catch
         {
-            return type.Name;
+            return EscapeIdentifier(type.Name);
         }
     }
 
@@ -573,6 +640,8 @@ public sealed class VisualBasicAstPrinter
             {
                 if (arg is NamedArgumentExpression named)
                     args.Add($"{EscapeIdentifier(named.Name)}:={FormatExpressionStatic(named.Expression)}");
+                else if (arg is NamedExpression namedExpr)
+                    args.Add($"{EscapeIdentifier(namedExpr.Name)}:={FormatExpressionStatic(namedExpr.Expression)}");
                 else
                     args.Add(FormatExpressionStatic(arg));
             }
@@ -621,7 +690,7 @@ public sealed class VisualBasicAstPrinter
         {
             var line = new StringBuilder();
             line.Append(modifiers).Append(readonlyPrefix).Append("Property ");
-            line.Append(EscapeIdentifier(property.Name)).Append(" As ").Append(FormatType(property.ReturnType));
+            line.Append(GetDeclarationName(property, property.Name)).Append(" As ").Append(FormatType(property.ReturnType));
             if (property.Initializer is not null)
                 line.Append(" = ").Append(FormatInitializerExpression(property.Initializer, property.ReturnType));
             line.Append(ImplementsClauses(property, property.Name));
@@ -630,7 +699,7 @@ public sealed class VisualBasicAstPrinter
         }
 
         var header = new StringBuilder();
-        header.Append(modifiers).Append(readonlyPrefix).Append("Property ").Append(EscapeIdentifier(property.Name));
+        header.Append(modifiers).Append(readonlyPrefix).Append("Property ").Append(GetDeclarationName(property, property.Name));
         if (property.PrivateImplementationType is not null)
             header.Append(" As ").Append(FormatType(property.ReturnType));
         else
@@ -667,7 +736,8 @@ public sealed class VisualBasicAstPrinter
     {
         var modifiers = FormatMemberModifiers(indexer, isField: false);
         var parameters = FormatParameters(indexer.Parameters);
-        var line = $"{modifiers}Default Property Item({parameters}) As {FormatType(indexer.ReturnType)}{ImplementsClauses(indexer, indexer.Name)}";
+        var propertyName = string.IsNullOrWhiteSpace(indexer.Name) ? "Item" : GetDeclarationName(indexer, indexer.Name);
+        var line = $"{modifiers}Default Property {propertyName}({parameters}) As {FormatType(indexer.ReturnType)}{ImplementsClauses(indexer, indexer.Name)}";
         WriteLine(line);
         _indent++;
         if (indexer.Getter is not null || indexer.ExpressionBody is not null)
@@ -700,7 +770,7 @@ public sealed class VisualBasicAstPrinter
         foreach (var variable in ev.Variables)
         {
             var line = new StringBuilder();
-            line.Append(modifiers).Append("Event ").Append(EscapeIdentifier(variable.Name));
+            line.Append(modifiers).Append("Event ").Append(GetDeclarationName(ev, variable.Name));
             line.Append(" As ").Append(FormatType(ev.ReturnType));
             line.Append(ImplementsClauses(ev, variable.Name));
             WriteLine(line.ToString());
@@ -709,7 +779,79 @@ public sealed class VisualBasicAstPrinter
 
     private void PrintCustomEvent(CustomEventDeclaration ev)
     {
-        throw Unsupported(ev, "Custom events are handled by fallback conversion.");
+        var modifiers = FormatMemberModifiers(ev, isField: false);
+        var eventType = FormatType(ev.ReturnType);
+        var header = new StringBuilder();
+        header.Append(modifiers).Append("Custom Event ").Append(GetDeclarationName(ev, ev.Name));
+        header.Append(" As ").Append(eventType);
+        header.Append(ImplementsClauses(ev, ev.Name));
+        WriteLine(header.ToString());
+        _indent++;
+        PrintEventAccessor("AddHandler", ev.AddAccessor, eventType);
+        PrintEventAccessor("RemoveHandler", ev.RemoveAccessor, eventType);
+        PrintRaiseEventAccessor(ev, eventType);
+        _indent--;
+        WriteLine("End Event");
+    }
+
+    private void PrintEventAccessor(string keyword, Accessor? accessor, string eventType)
+    {
+        if (accessor is null)
+        {
+            WriteLine($"{keyword}(value As {eventType})");
+            WriteLine($"End {keyword}");
+            return;
+        }
+        WriteLine($"{keyword}(value As {eventType})");
+        _indent++;
+        if (accessor.Body is not null)
+            PrintBlockStatements(accessor.Body);
+        _indent--;
+        WriteLine($"End {keyword}");
+    }
+
+    private void PrintRaiseEventAccessor(CustomEventDeclaration ev, string eventType)
+    {
+        ICSharpCode.Decompiler.TypeSystem.IMethod? invoke = null;
+        try
+        {
+            if (AnnotationExtensions.GetSymbol(ev) is IEvent evtSymbol)
+                invoke = evtSymbol.InvokeAccessor;
+        }
+        catch
+        {
+            invoke = null;
+        }
+        if (invoke is null || invoke.IsAccessor)
+        {
+            // VB allows a custom event without a RaiseEvent block; C# custom events have no
+            // explicit raise accessor, so only emit one when the metadata carries it.
+            var delegateInvoke = TryResolveDelegateInvoke(ev.ReturnType);
+            if (delegateInvoke is null)
+                return;
+            invoke = delegateInvoke;
+        }
+        var parameters = new List<string>();
+        foreach (var p in invoke.Parameters)
+            parameters.Add($"{EscapeIdentifier(p.Name)} As {FormatTypeSystemType(p.Type)}");
+        WriteLine($"RaiseEvent({string.Join(", ", parameters)})");
+        _indent++;
+        _indent--;
+        WriteLine("End RaiseEvent");
+    }
+
+    private ICSharpCode.Decompiler.TypeSystem.IMethod? TryResolveDelegateInvoke(AstType? delegateType)
+    {
+        try
+        {
+            if (delegateType?.GetSymbol() is ITypeDefinition typeDef)
+                return typeDef.Methods.FirstOrDefault(m => m.Name == "Invoke");
+        }
+        catch
+        {
+            // Best effort; a missing delegate symbol simply omits the optional block.
+        }
+        return null;
     }
 
     private void PrintDelegate(DelegateDeclaration del)
@@ -765,6 +907,11 @@ public sealed class VisualBasicAstPrinter
         {
             var isSub = IsVoidType(method.ReturnType);
             var modifiers = FormatMemberModifiers(method, isField: false);
+            if (IsDllImportMethod(method))
+            {
+                PrintDllImportMethod(method, modifiers, isSub);
+                return;
+            }
             if (method.IsExtensionMethod && !modifiers.Contains("Extension", StringComparison.Ordinal))
                 WriteLine("<Extension>");
             var sb = new StringBuilder();
@@ -774,13 +921,13 @@ public sealed class VisualBasicAstPrinter
             if (hasYield)
                 sb.Append("Iterator ");
             sb.Append(isSub ? "Sub " : "Function ");
-            sb.Append(EscapeIdentifier(method.Name)).Append(FormatTypeParameters(method.TypeParameters, method.Constraints));
+            sb.Append(GetDeclarationName(method, method.Name)).Append(FormatTypeParameters(method.TypeParameters, method.Constraints));
             sb.Append('(').Append(FormatParameters(method.Parameters)).Append(')');
             if (!isSub)
                 sb.Append(" As ").Append(FormatType(method.ReturnType));
             sb.Append(ImplementsClauses(method, method.Name));
             WriteLine(sb.ToString());
-            if (_typeContext?.IsInterface == true || method.Body is null)
+            if (_typeContext?.IsInterface == true || method.Body is null || (method.Modifiers & Modifiers.Abstract) != 0)
             {
                 // Interface and MustOverride members are declarations without a body/End block.
             }
@@ -799,9 +946,118 @@ public sealed class VisualBasicAstPrinter
         }
     }
 
+    private static bool IsDllImportMethod(MethodDeclaration method) =>
+        (method.Modifiers & Modifiers.Extern) != 0 &&
+        method.Attributes.SelectMany(s => s.Attributes).Any(a =>
+            FormatTypeStatic(a.Type).EndsWith("DllImport", StringComparison.Ordinal) ||
+            FormatTypeStatic(a.Type).Contains("DllImportAttribute", StringComparison.Ordinal));
+
+    private void PrintDllImportMethod(MethodDeclaration method, string modifiers, bool isSub)
+    {
+        string lib = "";
+        string? alias = null;
+        var extraArgs = new List<string>();
+        foreach (var attribute in method.Attributes.SelectMany(s => s.Attributes))
+        {
+            var typeName = FormatTypeStatic(attribute.Type);
+            if (!typeName.EndsWith("DllImport", StringComparison.Ordinal) && !typeName.Contains("DllImportAttribute", StringComparison.Ordinal))
+                continue;
+            var args = attribute.Arguments.ToList();
+            if (args.Count > 0 && args[0] is PrimitiveExpression { Value: string s })
+                lib = s;
+            for (var i = 1; i < args.Count; i++)
+            {
+                if (args[i] is NamedArgumentExpression named)
+                {
+                    if (named.Name == "EntryPoint" && named.Expression is PrimitiveExpression { Value: string entry })
+                        alias = entry;
+                    else if (named.Name is "CharSet" or "CallingConvention" or "SetLastError" or "ExactSpelling")
+                        extraArgs.Add($"{named.Name}:={FormatExpression(named.Expression)}");
+                }
+            }
+        }
+        var sb = new StringBuilder();
+        sb.Append(StripSharedFromModifiers(modifiers));
+        sb.Append("Declare ").Append(isSub ? "Sub " : "Function ");
+        sb.Append(EscapeIdentifier(method.Name));
+        sb.Append(" Lib ").Append(FormatStringLiteral(lib));
+        if (!string.IsNullOrEmpty(alias) && alias != method.Name)
+            sb.Append(" Alias ").Append(FormatStringLiteral(alias!));
+        if (extraArgs.Count > 0)
+            sb.Append(" (").Append(string.Join(", ", extraArgs)).Append(')');
+        sb.Append('(').Append(FormatParameters(method.Parameters)).Append(')');
+        if (!isSub)
+            sb.Append(" As ").Append(FormatType(method.ReturnType));
+        WriteLine(sb.ToString());
+    }
+
+    private static string StripSharedFromModifiers(string modifiers) =>
+        string.Join(" ", modifiers.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(m => !string.Equals(m, "Shared", StringComparison.Ordinal))).TrimEnd() + (string.IsNullOrWhiteSpace(modifiers) ? "" : " ");
+
     private void PrintOperator(OperatorDeclaration op)
     {
-        throw Unsupported(op, "VB operator declarations require shared operator name mapping.");
+        var modifiers = FormatMemberModifiers(op, isField: false);
+        var operatorType = op.OperatorType;
+        if (operatorType is OperatorType.Increment or OperatorType.CheckedIncrement or OperatorType.Decrement or OperatorType.CheckedDecrement)
+        {
+            var methodName = operatorType is OperatorType.Increment or OperatorType.CheckedIncrement ? "op_Increment" : "op_Decrement";
+            var header = new StringBuilder();
+            header.Append(modifiers).Append("Function ").Append(methodName);
+            header.Append('(').Append(FormatParameters(op.Parameters)).Append(')');
+            header.Append(" As ").Append(FormatType(op.ReturnType));
+            WriteLine(header.ToString());
+            if (op.Body is not null && (op.Modifiers & Modifiers.Abstract) == 0 && _typeContext?.IsInterface != true)
+            {
+                _indent++;
+                PrintBlockStatements(op.Body);
+                _indent--;
+                WriteLine("End Function");
+            }
+            return;
+        }
+        var keyword = new StringBuilder();
+        if (operatorType is OperatorType.Implicit)
+            keyword.Append("Widening ");
+        else if (operatorType is OperatorType.Explicit or OperatorType.CheckedExplicit)
+            keyword.Append("Narrowing ");
+        var opText = operatorType switch
+        {
+            OperatorType.LogicalNot or OperatorType.OnesComplement => "Not",
+            OperatorType.True => "IsTrue",
+            OperatorType.False => "IsFalse",
+            OperatorType.Implicit or OperatorType.Explicit or OperatorType.CheckedExplicit => "CType",
+            OperatorType.Addition or OperatorType.CheckedAddition or OperatorType.UnaryPlus => "+",
+            OperatorType.Subtraction or OperatorType.CheckedSubtraction or OperatorType.UnaryNegation or OperatorType.CheckedUnaryNegation => "-",
+            OperatorType.Multiply or OperatorType.CheckedMultiply => "*",
+            OperatorType.Division or OperatorType.CheckedDivision => "/",
+            OperatorType.Modulus => "Mod",
+            OperatorType.BitwiseAnd => "And",
+            OperatorType.BitwiseOr => "Or",
+            OperatorType.ExclusiveOr => "Xor",
+            OperatorType.LeftShift => "<<",
+            OperatorType.RightShift or OperatorType.UnsignedRightShift => ">>",
+            OperatorType.Equality => "=",
+            OperatorType.Inequality => "<>",
+            OperatorType.GreaterThan => ">",
+            OperatorType.LessThan => "<",
+            OperatorType.GreaterThanOrEqual => ">=",
+            OperatorType.LessThanOrEqual => "<=",
+            _ => "Not",
+        };
+        var line = new StringBuilder();
+        line.Append(modifiers).Append(keyword).Append("Operator ").Append(opText);
+        line.Append('(').Append(FormatParameters(op.Parameters)).Append(')');
+        if (!IsVoidType(op.ReturnType))
+            line.Append(" As ").Append(FormatType(op.ReturnType));
+        WriteLine(line.ToString());
+        if (op.Body is not null && (op.Modifiers & Modifiers.Abstract) == 0 && _typeContext?.IsInterface != true)
+        {
+            _indent++;
+            PrintBlockStatements(op.Body);
+            _indent--;
+            WriteLine("End Operator");
+        }
     }
 
     private string FormatMemberModifiers(EntityDeclaration entity, bool isField)
@@ -872,12 +1128,40 @@ public sealed class VisualBasicAstPrinter
         return "";
     }
 
+    private static AstType? GetPrivateImplementationType(EntityDeclaration member) => member switch
+    {
+        MethodDeclaration method => method.PrivateImplementationType,
+        PropertyDeclaration property => property.PrivateImplementationType,
+        IndexerDeclaration indexer => indexer.PrivateImplementationType,
+        CustomEventDeclaration customEvent => customEvent.PrivateImplementationType,
+        _ => null,
+    };
+
+    private string GetDeclarationName(EntityDeclaration member, string memberName)
+    {
+        var privateType = GetPrivateImplementationType(member);
+        if (privateType is null)
+            return EscapeIdentifier(memberName);
+        var interfaceName = FormatType(privateType);
+        var sanitized = new string(interfaceName.Select(c => char.IsLetterOrDigit(c) || c == '_' ? c : '_').ToArray());
+        if (string.IsNullOrEmpty(sanitized))
+            sanitized = "Interface";
+        return EscapeIdentifier(sanitized + "_" + memberName);
+    }
+
     private string ImplementsClauses(EntityDeclaration member, string memberName)
     {
-        if (_typeContext is null || _typeContext.IsInterface || _typeContext.InterfaceMembers.Count == 0)
+        if (_typeContext is null || _typeContext.IsInterface)
+            return "";
+        var privateType = GetPrivateImplementationType(member);
+        if (privateType is not null)
+            return $" Implements {FormatType(privateType)}.{EscapeIdentifier(memberName)}";
+        if (_typeContext.InterfaceMembers.Count == 0)
             return "";
         var sym = AnnotationExtensions.GetSymbol(member) as IMember;
         if (sym is null)
+            return "";
+        if ((member.Modifiers & Modifiers.Public) == 0)
             return "";
         List<string>? clauses = null;
         foreach (var impl in _typeContext.InterfaceMembers)
@@ -890,7 +1174,7 @@ public sealed class VisualBasicAstPrinter
                     continue;
             }
             clauses ??= new List<string>();
-            var clause = $"{EscapeQualifiedName(impl.InterfaceName)}.{EscapeIdentifier(impl.MemberName)}";
+            var clause = $"{impl.InterfaceName}.{EscapeIdentifier(impl.MemberName)}";
             if (!clauses.Contains(clause))
                 clauses.Add(clause);
         }
@@ -1080,7 +1364,7 @@ public sealed class VisualBasicAstPrinter
                 WriteLine("End SyncLock");
                 break;
             case ReturnStatement returnStatement:
-                WriteLine(returnStatement.Expression is null ? "Return" : "Return " + FormatExpression(returnStatement.Expression));
+                PrintReturnStatement(returnStatement);
                 break;
             case YieldReturnStatement yieldReturn:
                 WriteLine("Yield " + FormatExpression(yieldReturn.Expression));
@@ -1089,7 +1373,7 @@ public sealed class VisualBasicAstPrinter
                 WriteLine("Return");
                 break;
             case ThrowStatement throwStatement:
-                WriteLine(throwStatement.Expression is null ? "Throw" : "Throw " + FormatExpression(throwStatement.Expression));
+                WriteLine(throwStatement.Expression is null ? "Throw" : "Throw " + FormatThrowOperand(throwStatement.Expression));
                 break;
             case BreakStatement:
                 WriteLine(BreakStatementText());
@@ -1100,6 +1384,12 @@ public sealed class VisualBasicAstPrinter
             case LabelStatement label:
                 WriteLine(EscapeIdentifier(label.Label) + ":");
                 break;
+            case GotoCaseStatement gotoCase:
+                WriteLine("GoTo " + CurrentCaseLabel(gotoCase.LabelExpression));
+                break;
+            case GotoDefaultStatement:
+                WriteLine("GoTo " + CurrentDefaultLabel());
+                break;
             case GotoStatement gotoStatement:
                 WriteLine("GoTo " + EscapeIdentifier(gotoStatement.Label));
                 break;
@@ -1109,35 +1399,99 @@ public sealed class VisualBasicAstPrinter
             case UncheckedStatement uncheckedStatement:
                 PrintBlockStatements(uncheckedStatement.Body);
                 break;
+            case UnsafeStatement unsafeStatement:
+                PrintBlockStatements(unsafeStatement.Body);
+                break;
+            case FixedStatement fixedStatement:
+                PrintFixedStatement(fixedStatement);
+                break;
             case EmptyStatement:
                 break;
             case LocalFunctionDeclarationStatement localFunction:
-                if (localFunction.Declaration.Body is not null && !localFunction.Declaration.Body.DescendantsAndSelf.Any(n => n is YieldReturnStatement or YieldBreakStatement))
-                {
-                    // VB has no local functions; emit as a lambda assigned to a local.
-                    var name = EscapeIdentifier(localFunction.Declaration.Name);
-                    var isSub = IsVoidType(localFunction.Declaration.ReturnType);
-                    WriteLine($"Dim {name} = {FormatMethodLambda(localFunction.Declaration, isSub)}");
-                }
-                else
-                    throw Unsupported(statement, "Local functions with iterators are unsupported.");
+                PrintLocalFunction(localFunction);
                 break;
             default:
                 throw Unsupported(statement, $"Unsupported statement {statement.GetType().Name}");
         }
     }
 
+    private void PrintFixedStatement(FixedStatement fixedStatement)
+    {
+        var type = FormatType(fixedStatement.Type);
+        foreach (var variable in fixedStatement.Variables)
+        {
+            var name = EscapeIdentifier(variable.Name);
+            if (variable.Initializer is not null)
+                WriteLine($"Dim {name} As {type} = {FormatExpression(variable.Initializer)}");
+            else
+                WriteLine($"Dim {name} As {type}");
+        }
+        PrintEmbeddedStatement(fixedStatement.EmbeddedStatement);
+    }
+
+    private void PrintLocalFunction(LocalFunctionDeclarationStatement localFunction)
+    {
+        var decl = localFunction.Declaration;
+        var name = EscapeIdentifier(decl.Name);
+        var isSub = IsVoidType(decl.ReturnType);
+        var hasYield = decl.Body?.DescendantsAndSelf.Any(n => n is YieldReturnStatement or YieldBreakStatement) == true;
+        var isAsync = (decl.Modifiers & Modifiers.Async) != 0;
+        _methodContext ??= new MethodContext();
+        var previousBindings = _methodContext.PatternBindings;
+        _methodContext.PatternBindings = null;
+        try
+        {
+            var lambda = FormatMethodLambda(decl, isSub, isAsync, hasYield);
+            WriteLine($"Dim {name} = {lambda}");
+        }
+        finally
+        {
+            if (_methodContext is not null)
+                _methodContext.PatternBindings = previousBindings;
+        }
+    }
+
+    private string CurrentCaseLabel(Expression labelExpression)
+    {
+        if (_switchLowerings.Count > 0 && _switchLowerings.Peek() is { } lowering)
+        {
+            var key = CaseKey(labelExpression);
+            if (lowering.LabelsByCaseKey.TryGetValue(key, out var label))
+                return label;
+            var generated = "__case_" + (++lowering.LabelCounter);
+            lowering.LabelsByCaseKey[key] = generated;
+            return generated;
+        }
+        return "case";
+    }
+
+    private string CurrentDefaultLabel()
+    {
+        if (_switchLowerings.Count > 0 && _switchLowerings.Peek() is { } lowering)
+        {
+            if (string.IsNullOrEmpty(lowering.DefaultLabel))
+                lowering.DefaultLabel = "__case_else";
+            return lowering.DefaultLabel;
+        }
+        return "case_else";
+    }
+
+    private static string CaseKey(Expression expression) => expression.ToString();
+
     private string BreakStatementText()
     {
         if (_breakStack.Count == 0)
             return "Exit Sub";
         var ctx = _breakStack.Peek();
+        if (ctx.Kind == LoopKind.LoweredSwitch && _switchLowerings.Count > 0 && _switchLowerings.Peek() is { } lowering)
+            return "GoTo " + lowering.EndLabel;
         return ctx.Kind switch
         {
             LoopKind.For => "Exit For",
             LoopKind.While => "Exit While",
             LoopKind.Do => "Exit Do",
             LoopKind.Select => "Exit Select",
+            LoopKind.LoweredSwitch => "Exit Select",
             _ => "Exit Sub",
         };
     }
@@ -1166,40 +1520,74 @@ public sealed class VisualBasicAstPrinter
 
     private void PrintVariableDeclaration(VariableDeclarationStatement decl)
     {
-        // Out variables and throw-expressions need statement lowering before the declaration.
         var type = FormatType(decl.Type);
         foreach (var variable in decl.Variables)
         {
+            var name = EscapeIdentifier(variable.Name);
             if (variable.Initializer is null)
             {
-                WriteLine($"Dim {EscapeIdentifier(variable.Name)} As {type}");
+                WriteLine($"Dim {name} As {type}");
                 continue;
             }
             if (variable.Initializer is ObjectCreateExpression { Initializer: { } init } objCreate &&
                 init.Elements.Any(e => e is NamedExpression { Expression: ArrayInitializerExpression }))
             {
-                var name = EscapeIdentifier(variable.Name);
                 WriteLine($"Dim {name} As {type} = {FormatObjectCreate(objCreate, includeInitializer: false)}");
                 EmitObjectInitializerStatements(name, init, objCreate.Type);
                 continue;
             }
-            if (TryPrintThrowExpressionDeclaration(variable.Name, type, variable.Initializer))
+            var unwrappedInitializer = UnwrapParentheses(variable.Initializer);
+            if (unwrappedInitializer is AssignmentExpression nestedAssign)
+            {
+                var nestedValue = EmitNestedAssignment(nestedAssign);
+                WriteLine($"Dim {name} As {type} = {nestedValue}");
                 continue;
+            }
+            if (ContainsThrowExpression(variable.Initializer))
+            {
+                WriteLine($"Dim {name} As {type} = Nothing");
+                if (TryPrintThrowExpression(variable.Initializer, name))
+                    continue;
+            }
             var outVars = new List<OutVarDescription>();
             CollectOutVars(variable.Initializer, outVars);
             foreach (var ov in outVars)
                 WriteLine($"Dim {EscapeIdentifier(ov.Name)} As {ov.Type} = Nothing");
-            WriteLine($"Dim {EscapeIdentifier(variable.Name)} As {type} = {FormatExpression(variable.Initializer)}");
+            WriteLine($"Dim {name} As {type} = {FormatExpression(variable.Initializer)}");
         }
     }
 
-    private bool TryPrintThrowExpressionDeclaration(string name, string type, Expression initializer)
+    private static bool ContainsThrowExpression(Expression expression) =>
+        expression.DescendantsAndSelf.Any(n => n is ThrowExpression);
+
+    private void PrintReturnStatement(ReturnStatement returnStatement)
     {
-        if (initializer is BinaryOperatorExpression { Operator: BinaryOperatorType.NullCoalescing, Right: ThrowExpression throwExpr } coalesce)
+        if (returnStatement.Expression is null)
         {
-            WriteLine($"If {FormatExpression(coalesce.Left)} IsNot Nothing Then");
+            WriteLine("Return");
+            return;
+        }
+        if (ContainsThrowExpression(returnStatement.Expression) && TryPrintThrowExpression(returnStatement.Expression, null))
+            return;
+        WriteLine("Return " + FormatExpression(returnStatement.Expression));
+    }
+
+    private bool TryPrintThrowExpression(Expression value, string? assignTarget)
+    {
+        if (value is ThrowExpression directThrow)
+        {
+            WriteLine("Throw " + FormatThrowOperand(directThrow.Expression));
+            return true;
+        }
+        if (value is ParenthesizedExpression paren)
+            return TryPrintThrowExpression(paren.Expression, assignTarget);
+        if (value is BinaryOperatorExpression { Operator: BinaryOperatorType.NullCoalescing, Right: ThrowExpression throwExpr } coalesce)
+        {
+            var temp = "__coalesce" + (++_tempCounter);
+            WriteLine($"Dim {temp} = {FormatExpression(coalesce.Left)}");
+            WriteLine($"If {temp} IsNot Nothing Then");
             _indent++;
-            WriteLine($"Dim {EscapeIdentifier(name)} As {type} = {FormatExpression(coalesce.Left)}");
+            EmitThrowAwareBranchText(temp, assignTarget);
             _indent--;
             WriteLine("Else");
             _indent++;
@@ -1208,7 +1596,36 @@ public sealed class VisualBasicAstPrinter
             WriteLine("End If");
             return true;
         }
+        if (value is ConditionalExpression cond)
+        {
+            WriteLine($"If {FormatCondition(cond.Condition, null)} Then");
+            _indent++;
+            if (!TryPrintThrowExpression(cond.TrueExpression, assignTarget))
+                EmitThrowAwareBranch(cond.TrueExpression, assignTarget);
+            _indent--;
+            WriteLine("Else");
+            _indent++;
+            if (!TryPrintThrowExpression(cond.FalseExpression, assignTarget))
+                EmitThrowAwareBranch(cond.FalseExpression, assignTarget);
+            _indent--;
+            WriteLine("End If");
+            return true;
+        }
         return false;
+    }
+
+    private void EmitThrowAwareBranch(Expression branch, string? assignTarget)
+    {
+        var text = FormatExpression(branch);
+        EmitThrowAwareBranchText(text, assignTarget);
+    }
+
+    private void EmitThrowAwareBranchText(string text, string? assignTarget)
+    {
+        if (assignTarget is null)
+            WriteLine("Return " + text);
+        else
+            WriteLine($"{assignTarget} = {text}");
     }
 
     private void EmitObjectInitializerStatements(string target, ArrayInitializerExpression init, AstType createdType)
@@ -1248,10 +1665,30 @@ public sealed class VisualBasicAstPrinter
     {
         var expr = statement.Expression;
         AssignmentExpression? assign = expr as AssignmentExpression;
+        if (expr is ThrowExpression directThrow)
+        {
+            WriteLine("Throw " + FormatThrowOperand(directThrow.Expression));
+            return;
+        }
+        if (TryPrintEventInvocation(expr))
+            return;
+        if (assign is not null && assign.Operator == AssignmentOperatorType.Assign &&
+            assign.Left is IdentifierExpression { Identifier: "_" })
+        {
+            WriteLine($"Dim __discard{++_tempCounter} = {FormatExpression(assign.Right)}");
+            return;
+        }
         if (assign is not null)
         {
-            if (TryPrintThrowExpressionAssignment(assign))
+            if (assign.Operator == AssignmentOperatorType.Assign && ContainsThrowExpression(assign.Right) &&
+                TryPrintThrowExpression(assign.Right, FormatExpression(assign.Left)))
                 return;
+            if (assign.Operator == AssignmentOperatorType.Assign && UnwrapParentheses(assign.Right) is AssignmentExpression nestedAssign)
+            {
+                var nestedValue = EmitNestedAssignment(nestedAssign);
+                WriteLine($"{FormatExpression(assign.Left)} = {nestedValue}");
+                return;
+            }
         }
         var outVars = new List<OutVarDescription>();
         CollectOutVars(expr, outVars);
@@ -1260,7 +1697,7 @@ public sealed class VisualBasicAstPrinter
 
         if (IsEventHandlerAssignment(assign, out var eventAction, out var eventExpression, out var handlerExpression))
         {
-            WriteLine($"{eventAction} {FormatExpression(eventExpression)}, {FormatExpression(handlerExpression)}");
+            WriteLine($"{eventAction} {FormatExpression(eventExpression)}, {FormatMethodGroup(handlerExpression)}");
             return;
         }
         if (expr is UnaryOperatorExpression unary && TryFormatIncrementAssignment(unary, out var incrementStatement))
@@ -1273,11 +1710,116 @@ public sealed class VisualBasicAstPrinter
             WriteLine(FormatExpression(rewrap.Expression));
             return;
         }
+        if (expr is not InvocationExpression and not AssignmentExpression and not UnaryOperatorExpression and not NamedExpression)
+        {
+            WriteLine($"Dim __discard{++_tempCounter} = {FormatExpression(expr)}");
+            return;
+        }
         WriteLine(FormatExpression(expr));
+    }
+
+    private bool TryPrintEventInvocation(Expression expression)
+    {
+        while (expression is UnaryOperatorExpression { Operator: UnaryOperatorType.NullConditional or UnaryOperatorType.NullConditionalRewrap } wrapper)
+            expression = wrapper.Expression;
+        if (expression is not InvocationExpression invocation)
+            return false;
+        var args = string.Join(", ", invocation.Arguments.Select(FormatArgument));
+        Expression? target = invocation.Target;
+        if (target is MemberReferenceExpression { MemberName: "Invoke" } invokeRef)
+            target = invokeRef.Target;
+        while (target is UnaryOperatorExpression { Operator: UnaryOperatorType.NullConditional or UnaryOperatorType.NullConditionalRewrap } nullable)
+            target = nullable.Expression;
+        if (target is null)
+            return false;
+        var name = target switch
+        {
+            IdentifierExpression id => id.Identifier,
+            MemberReferenceExpression mr => mr.MemberName,
+            _ => null,
+        };
+        if (string.IsNullOrEmpty(name))
+            return false;
+        var isEvent = _typeContext?.EventNames.Contains(name) == true;
+        if (!isEvent)
+        {
+            try
+            {
+                var symbol = AnnotationExtensions.GetSymbol(target);
+                isEvent = symbol is IEvent || symbol?.GetType().Name.Contains("Event", StringComparison.Ordinal) == true;
+            }
+            catch
+            {
+                isEvent = false;
+            }
+        }
+        if (!isEvent)
+            return false;
+        WriteLine($"RaiseEvent {FormatExpression(target)}({args})");
+        return true;
+    }
+
+    private string EmitNestedAssignment(AssignmentExpression assign)
+    {
+        if (assign.Operator != AssignmentOperatorType.Assign)
+        {
+            WriteLine(FormatAssignment(assign));
+            return FormatExpression(assign.Left);
+        }
+        var left = FormatExpression(assign.Left);
+        var right = UnwrapParentheses(assign.Right);
+        if (right is AssignmentExpression nested)
+        {
+            var nestedValue = EmitNestedAssignment(nested);
+            WriteLine($"{left} = {nestedValue}");
+            return left;
+        }
+        if (ContainsThrowExpression(right))
+        {
+            if (TryPrintThrowExpression(right, left))
+                return left;
+        }
+        WriteLine($"{left} = {FormatExpression(right)}");
+        return left;
+    }
+
+    private string FormatMethodGroup(Expression expression)
+    {
+        if (expression is not (IdentifierExpression or MemberReferenceExpression))
+            return FormatExpression(expression);
+        try
+        {
+            var resolved = AnnotationExtensions.GetSymbol(expression);
+            if (resolved is ICSharpCode.Decompiler.TypeSystem.IMethod && resolved is not IProperty and not IEvent)
+                return "AddressOf " + FormatExpression(expression);
+        }
+        catch
+        {
+            // Keep the plain expression when symbols are unavailable.
+        }
+        return FormatExpression(expression);
     }
 
     private void PrintIfElse(IfElseStatement ifElse)
     {
+        if (TryGetNegatedPatternBindings(ifElse.Condition, out var conditionText, out var preDeclarations, out var matchedAssignments))
+        {
+            foreach (var declaration in preDeclarations)
+                WriteLine("Dim " + declaration + " = Nothing");
+            WriteLine("If " + conditionText + " Then");
+            _indent++;
+            PrintEmbeddedStatement(ifElse.TrueStatement);
+            _indent--;
+            WriteLine("Else");
+            _indent++;
+            foreach (var assignment in matchedAssignments)
+                WriteLine(assignment);
+            if (ifElse.FalseStatement is not null && ifElse.FalseStatement is not BlockStatement { Statements.Count: 0 })
+                PrintEmbeddedStatement(ifElse.FalseStatement!);
+            _indent--;
+            WriteLine("End If");
+            return;
+        }
         PrintIfBlock(ifElse, "If", "ElseIf");
         if (ifElse.FalseStatement is not null && ifElse.FalseStatement is not BlockStatement { Statements.Count: 0 })
         {
@@ -1287,6 +1829,42 @@ public sealed class VisualBasicAstPrinter
             _indent--;
         }
         WriteLine("End If");
+    }
+
+    private bool TryGetNegatedPatternBindings(Expression condition, out string conditionText, out List<string> declarations, out List<string> assignments)
+    {
+        conditionText = "";
+        declarations = new List<string>();
+        assignments = new List<string>();
+        var unwrapped = UnwrapParentheses(condition);
+        if (unwrapped is not UnaryOperatorExpression { Expression: { } inner } unary ||
+            unary.Operator is not (UnaryOperatorType.PatternNot or UnaryOperatorType.Not))
+            return false;
+        var patternCore = UnwrapParentheses(inner);
+        if (patternCore is not (DeclarationExpression or RecursivePatternExpression or BinaryOperatorExpression { Operator: BinaryOperatorType.IsPattern }))
+            return false;
+        var bindings = new List<string>();
+        var positive = FormatCondition(inner, bindings);
+        if (bindings.Count == 0)
+            return false;
+        foreach (var binding in bindings)
+        {
+            if (!binding.StartsWith("Dim ", StringComparison.Ordinal))
+                continue;
+            var rest = binding[4..];
+            var eq = rest.IndexOf(" = ", StringComparison.Ordinal);
+            if (eq <= 0)
+                continue;
+            var declaration = rest[..eq];
+            var rhs = rest[(eq + 3)..];
+            var name = declaration.Split(" As ", 2, StringSplitOptions.None)[0].Trim();
+            declarations.Add(declaration);
+            assignments.Add($"{name} = {rhs}");
+        }
+        if (declarations.Count == 0)
+            return false;
+        conditionText = "Not (" + positive + ")";
+        return true;
     }
 
     private void PrintIfBlock(IfElseStatement ifElse, string keyword, string elseIfKeyword)
@@ -1414,6 +1992,11 @@ public sealed class VisualBasicAstPrinter
 
     private void PrintForeachStatement(ForeachStatement foreachStatement)
     {
+        if (foreachStatement.IsAsync)
+        {
+            PrintAsyncForeachStatement(foreachStatement);
+            return;
+        }
         if (foreachStatement.VariableDesignation is ParenthesizedVariableDesignation pvd)
         {
             var temp = "__item" + (++_tempCounter);
@@ -1443,8 +2026,11 @@ public sealed class VisualBasicAstPrinter
         };
         var type = FormatType(foreachStatement.VariableType);
         var typeSuffix = type is "Object" or "var" or "" ? "" : " As " + type;
-        var inExpression = FormatExpressionPrepared(foreachStatement.InExpression);
-        if (foreachStatement.IsAsync && !(foreachStatement.InExpression is UnaryOperatorExpression { Operator: UnaryOperatorType.Await }))
+        var foreachSource = foreachStatement.InExpression;
+        if (foreachStatement.IsAsync && TryStripConfigureAwait(foreachSource, out var unwrappedAwait))
+            foreachSource = unwrappedAwait;
+        var inExpression = FormatExpressionPrepared(foreachSource);
+        if (foreachStatement.IsAsync && !(foreachSource is UnaryOperatorExpression { Operator: UnaryOperatorType.Await }))
             inExpression = "Await " + inExpression;
         WriteLine($"For Each {name}{typeSuffix} In {inExpression}");
         _breakStack.Push(new LoopContext(LoopKind.For, true));
@@ -1457,6 +2043,55 @@ public sealed class VisualBasicAstPrinter
         WriteLine("Next");
     }
 
+    private void PrintAsyncForeachStatement(ForeachStatement foreachStatement)
+    {
+        var source = foreachStatement.InExpression;
+        if (source is UnaryOperatorExpression { Operator: UnaryOperatorType.Await } awaited)
+            source = awaited.Expression;
+        if (TryStripConfigureAwait(source, out var stripped))
+            source = stripped;
+        var sourceText = FormatExpressionPrepared(source);
+        var enumerator = "__enumerator" + (++_tempCounter);
+        WriteLine($"Dim {enumerator} = {sourceText}.GetAsyncEnumerator()");
+        WriteLine("Try");
+        _indent++;
+        WriteLine($"While Await {enumerator}.MoveNextAsync()");
+        _breakStack.Push(new LoopContext(LoopKind.While, true));
+        _continueStack.Push(new LoopContext(LoopKind.While, false));
+        _indent++;
+        if (foreachStatement.VariableDesignation is ParenthesizedVariableDesignation pvd)
+        {
+            var temp = "__item" + (++_tempCounter);
+            WriteLine($"Dim {temp} = {enumerator}.Current");
+            int index = 1;
+            foreach (var designation in pvd.VariableDesignations)
+            {
+                if (designation is SingleVariableDesignation single)
+                    WriteLine($"Dim {EscapeIdentifier(single.Identifier)} = {temp}.Item{index}");
+                index++;
+            }
+        }
+        else if (foreachStatement.VariableDesignation is SingleVariableDesignation singleVar)
+        {
+            var type = FormatType(foreachStatement.VariableType);
+            var suffix = type is "Object" or "var" or "" ? "" : " As " + type;
+            WriteLine($"Dim {EscapeIdentifier(singleVar.Identifier)}{suffix} = {enumerator}.Current");
+        }
+        PrintEmbeddedStatement(foreachStatement.EmbeddedStatement);
+        _indent--;
+        _breakStack.Pop();
+        _continueStack.Pop();
+        WriteLine("End While");
+        _indent--;
+        WriteLine("Finally");
+        _indent++;
+        // Visual Basic forbids Await in Finally blocks; dispose synchronously while still
+        // preserving disposal on return/break/exception paths.
+        WriteLine($"{enumerator}.DisposeAsync().AsTask().GetAwaiter().GetResult()");
+        _indent--;
+        WriteLine("End Try");
+    }
+
     private string FormatExpressionPrepared(Expression expression)
     {
         var outVars = new List<OutVarDescription>();
@@ -1464,15 +2099,43 @@ public sealed class VisualBasicAstPrinter
         return FormatExpression(expression);
     }
 
+    private static bool TryStripConfigureAwait(Expression expression, out Expression replacement)
+    {
+        replacement = expression;
+        if (expression is ParenthesizedExpression paren)
+            return TryStripConfigureAwait(paren.Expression, out replacement);
+        if (expression is InvocationExpression
+            {
+                Target: MemberReferenceExpression { MemberName: "ConfigureAwait", Target: { } target }
+            })
+        {
+            replacement = target;
+            return true;
+        }
+        return false;
+    }
+
     private void PrintSwitchStatement(SwitchStatement switchStatement)
     {
+        var sections = switchStatement.SwitchSections.ToList();
+        var needsLowering = sections.Any(s =>
+            s.Statements.SelectMany(st => st.DescendantsAndSelf).Any(n => n is GotoCaseStatement or GotoDefaultStatement) ||
+            s.CaseLabels.Any(l => l.Expression is not null && l.Expression is not PrimitiveExpression and not IdentifierExpression and not MemberReferenceExpression and not UnaryOperatorExpression and not BinaryOperatorExpression and not NullReferenceExpression));
+        if (needsLowering)
+        {
+            PrintLoweredSwitch(switchStatement, sections);
+            return;
+        }
         WriteLine("Select Case " + FormatExpression(switchStatement.Expression));
         _indent++;
         _breakStack.Push(new LoopContext(LoopKind.Select, true));
-        foreach (var section in switchStatement.SwitchSections)
+        var orderedSections = sections
+            .OrderBy(s => IsDefaultSwitchSection(s) ? 1 : 0)
+            .ToList();
+        foreach (var section in orderedSections)
         {
             var labels = section.CaseLabels.ToList();
-            if (labels.Count == 0 || labels.Any(l => l.Expression is null))
+            if (labels.Count == 0 || IsDefaultSwitchSection(section))
                 WriteLine("Case Else");
             else
                 WriteLine("Case " + string.Join(", ", labels.Select(l => FormatExpression(l.Expression))));
@@ -1484,6 +2147,104 @@ public sealed class VisualBasicAstPrinter
         _breakStack.Pop();
         _indent--;
         WriteLine("End Select");
+    }
+
+    private static bool IsDefaultSwitchSection(SwitchSection section)
+    {
+        var labels = section.CaseLabels.ToList();
+        return labels.Count == 0 || labels.Any(l => l.Expression is null or NullReferenceExpression);
+    }
+
+    private void PrintLoweredSwitch(SwitchStatement switchStatement, List<SwitchSection> sections)
+    {
+        var selectorTemp = "__switch" + (++_tempCounter);
+        var lowering = new SwitchLowering
+        {
+            EndLabel = "__switch_end_" + selectorTemp,
+        };
+        WriteLine($"Dim {selectorTemp} = {FormatExpression(switchStatement.Expression)}");
+        var orderedSections = sections
+            .OrderBy(s => IsDefaultSwitchSection(s) ? 1 : 0)
+            .ToList();
+        foreach (var section in orderedSections)
+        {
+            foreach (var label in section.CaseLabels)
+            {
+                if (label.Expression is null)
+                    continue;
+                var key = CaseKey(label.Expression);
+                if (!lowering.LabelsByCaseKey.ContainsKey(key))
+                    lowering.LabelsByCaseKey[key] = "__" + key.GetHashCode().ToString("X8", CultureInfo.InvariantCulture) + "_" + (++lowering.LabelCounter);
+            }
+        }
+        lowering.DefaultLabel = "__case_else_" + selectorTemp;
+        foreach (var section in orderedSections)
+        {
+            if (IsDefaultSwitchSection(section))
+                continue;
+            var labels = section.CaseLabels.ToList();
+            var conditions = new List<string>();
+            foreach (var label in labels)
+            {
+                if (label.Expression is null or NullReferenceExpression)
+                    continue;
+                var condition = FormatCaseCondition(selectorTemp, label.Expression!);
+                if (!string.IsNullOrEmpty(condition) && !conditions.Contains(condition))
+                    conditions.Add(condition);
+            }
+            if (conditions.Count == 0)
+                continue;
+            WriteLine($"If {string.Join(" OrElse ", conditions)} Then GoTo {lowering.LabelsByCaseKey[CaseKey(labels.First(l => l.Expression is not null).Expression!)]}");
+        }
+        if (orderedSections.Any(IsDefaultSwitchSection))
+            WriteLine("GoTo " + lowering.DefaultLabel);
+        else
+            WriteLine("GoTo " + lowering.EndLabel);
+        _switchLowerings.Push(lowering);
+        _breakStack.Push(new LoopContext(LoopKind.LoweredSwitch, true));
+        foreach (var section in orderedSections)
+        {
+            var labels = section.CaseLabels.ToList();
+            var isDefault = IsDefaultSwitchSection(section);
+            if (isDefault)
+                WriteLine(lowering.DefaultLabel + ":");
+            foreach (var label in labels)
+            {
+                if (label.Expression is null)
+                    continue;
+                if (isDefault && label.Expression is NullReferenceExpression)
+                    continue;
+                WriteLine(lowering.LabelsByCaseKey[CaseKey(label.Expression)] + ":");
+            }
+            foreach (var stmt in section.Statements)
+                PrintStatement(stmt);
+            if (section.Statements.Count == 0 || !EndsWithUnconditionalTransfer(section.Statements[^1]))
+                WriteLine("GoTo " + lowering.EndLabel);
+        }
+        _breakStack.Pop();
+        _switchLowerings.Pop();
+        WriteLine(lowering.EndLabel + ":");
+    }
+
+    private static bool EndsWithUnconditionalTransfer(Statement statement)
+    {
+        if (statement is ReturnStatement or ThrowStatement or BreakStatement or ContinueStatement or GotoStatement or GotoCaseStatement or GotoDefaultStatement or YieldBreakStatement)
+            return true;
+        return statement is BlockStatement { Statements.Count: > 0 } block && EndsWithUnconditionalTransfer(block.Statements[^1]);
+    }
+
+    private string FormatCaseCondition(string selectorText, Expression condition)
+    {
+        if (condition is NullReferenceExpression)
+            return $"{selectorText} Is Nothing";
+        if (condition is BinaryOperatorExpression { Operator: BinaryOperatorType.IsPattern } isPattern)
+            return FormatIsPatternCondition(selectorText, isPattern.Left, isPattern.Right, null);
+        if (condition is IdentifierExpression { Identifier: "_" })
+            return "True";
+        if (condition is RecursivePatternExpression or DeclarationExpression or UnaryOperatorExpression { Operator: UnaryOperatorType.PatternRelationalGreaterThan or UnaryOperatorType.PatternRelationalGreaterThanOrEqual or UnaryOperatorType.PatternRelationalLessThan or UnaryOperatorType.PatternRelationalLessThanOrEqual or UnaryOperatorType.PatternNot })
+            return FormatPatternAsCondition(selectorText, condition, null);
+        var valueText = FormatExpression(condition);
+        return $"{selectorText} = {valueText}";
     }
 
     private void PrintTryCatch(TryCatchStatement tryCatch)
@@ -1502,7 +2263,12 @@ public sealed class VisualBasicAstPrinter
                     catchVar = "__ex" + (++_tempCounter);
                 line.Append(' ').Append(EscapeIdentifier(catchVar));
                 if (catchClause.Type is not null)
-                    line.Append(" As ").Append(FormatType(catchClause.Type));
+                {
+                    var catchType = FormatType(catchClause.Type);
+                    if (catchType is "Object" or "System.Object")
+                        catchType = "Exception";
+                    line.Append(" As ").Append(catchType);
+                }
             }
             if (catchClause.Condition is not null)
                 line.Append(" When ").Append(FormatExpression(catchClause.Condition));
@@ -1525,7 +2291,10 @@ public sealed class VisualBasicAstPrinter
     private void PrintUsingStatement(UsingStatement usingStatement)
     {
         if (usingStatement.IsAsync)
-            throw Unsupported(usingStatement, "Await Using requires fallback.");
+        {
+            PrintAsyncUsingStatement(usingStatement);
+            return;
+        }
         var resource = usingStatement.ResourceAcquisition;
         string header;
         if (resource is VariableDeclarationStatement vd)
@@ -1534,18 +2303,26 @@ public sealed class VisualBasicAstPrinter
             if (vd.Variables.Count == 1)
             {
                 var v = vd.Variables[0];
-                header = $"Using {EscapeIdentifier(v.Name)} As {type}";
+                var typeSuffix = type is "Object" or "var" or "" ? "" : " As " + type;
+                header = $"Using {EscapeIdentifier(v.Name)}{typeSuffix}";
                 if (v.Initializer is not null)
+                {
+                    EmitOutVarDeclarations(v.Initializer);
                     header += " = " + FormatInitializerExpression(v.Initializer, vd.Type);
+                }
             }
             else
             {
                 var resources = new List<string>();
                 foreach (var v in vd.Variables)
                 {
-                    var one = $"{EscapeIdentifier(v.Name)} As {type}";
+                    var typeSuffix = type is "Object" or "var" or "" ? "" : " As " + type;
+                    var one = $"{EscapeIdentifier(v.Name)}{typeSuffix}";
                     if (v.Initializer is not null)
+                    {
+                        EmitOutVarDeclarations(v.Initializer);
                         one += " = " + FormatInitializerExpression(v.Initializer, vd.Type);
+                    }
                     resources.Add(one);
                 }
                 header = "Using " + string.Join(", ", resources);
@@ -1559,17 +2336,76 @@ public sealed class VisualBasicAstPrinter
         {
             header = "Using " + FormatExpression(ex);
         }
-        else if (resource is VariableDeclarationStatement)
-        {
-            header = "Using";
-        }
         else
-            throw Unsupported(usingStatement, "Unsupported using resource.");
+        {
+            header = "Using " + FormatExpression(null);
+        }
         WriteLine(header);
         _indent++;
         PrintEmbeddedStatement(usingStatement.EmbeddedStatement);
         _indent--;
         WriteLine("End Using");
+    }
+
+    private void EmitOutVarDeclarations(Expression expression)
+    {
+        var outVars = new List<OutVarDescription>();
+        CollectOutVars(expression, outVars);
+        foreach (var ov in outVars)
+            WriteLine($"Dim {EscapeIdentifier(ov.Name)} As {ov.Type} = Nothing");
+    }
+
+    private void PrintAsyncUsingStatement(UsingStatement usingStatement)
+    {
+        var resource = usingStatement.ResourceAcquisition;
+        var resources = new List<string>();
+        if (resource is VariableDeclarationStatement vd)
+        {
+            var type = FormatType(vd.Type);
+            foreach (var v in vd.Variables)
+            {
+                var name = EscapeIdentifier(v.Name);
+                var suffix = type is "Object" or "var" or "" ? "" : " As " + type;
+                if (v.Initializer is not null)
+                {
+                    EmitOutVarDeclarations(v.Initializer);
+                    WriteLine($"Dim {name}{suffix} = {FormatInitializerExpression(v.Initializer, vd.Type)}");
+                }
+                else
+                {
+                    WriteLine($"Dim {name}{suffix}");
+                }
+                resources.Add(name);
+            }
+        }
+        else
+        {
+            var expression = resource switch
+            {
+                ExpressionStatement es => es.Expression,
+                Expression ex => ex,
+                _ => null,
+            };
+            var temp = "__using" + (++_tempCounter);
+            WriteLine($"Dim {temp} = {FormatExpression(expression)}");
+            resources.Add(temp);
+        }
+        WriteLine("Try");
+        _indent++;
+        PrintEmbeddedStatement(usingStatement.EmbeddedStatement);
+        _indent--;
+        WriteLine("Finally");
+        _indent++;
+        foreach (var resourceName in Enumerable.Reverse(resources))
+        {
+            WriteLine($"If CType({resourceName}, Object) IsNot Nothing Then");
+            _indent++;
+            WriteLine($"Await {resourceName}.DisposeAsync()");
+            _indent--;
+            WriteLine("End If");
+        }
+        _indent--;
+        WriteLine("End Try");
     }
 
     private bool TryPrintThrowExpressionAssignment(AssignmentExpression assign)
@@ -1591,7 +2427,7 @@ public sealed class VisualBasicAstPrinter
         }
         if (assign.Right is ThrowExpression directThrow)
         {
-            WriteLine("Throw " + FormatExpression(directThrow.Expression));
+            WriteLine("Throw " + FormatThrowOperand(directThrow.Expression));
             return true;
         }
         return false;
@@ -1681,22 +2517,33 @@ public sealed class VisualBasicAstPrinter
         return FormatExpression(condition);
     }
 
-    private string FormatIsPatternCondition(Expression? left, Expression? pattern, List<string>? bindings)
+    private string FormatIsPatternCondition(Expression? left, Expression? pattern, List<string>? bindings) =>
+        FormatIsPatternCondition(FormatExpression(left), left, pattern, bindings);
+
+    private string FormatIsPatternCondition(string leftText, Expression? left, Expression? pattern, List<string>? bindings)
     {
-        var leftText = FormatExpression(left);
+        if (pattern is null)
+            return $"{leftText} Is Nothing";
         if (pattern is DeclarationExpression decl)
         {
             var type = FormatType(decl.Type);
             var condition = $"TypeOf {leftText} Is {type}";
-            if (decl.Designation is SingleVariableDesignation single && bindings is not null)
-                bindings.Add($"Dim {EscapeIdentifier(single.Identifier)} As {type} = DirectCast({leftText}, {type})");
+            if (decl.Designation is SingleVariableDesignation single)
+            {
+                if (bindings is not null)
+                    bindings.Add($"Dim {EscapeIdentifier(single.Identifier)} As {type} = DirectCast({leftText}, {type})");
+                else
+                    AddPatternBinding(single.Identifier, $"DirectCast({leftText}, {type})");
+            }
             return condition;
         }
         if (pattern is RecursivePatternExpression recursive)
         {
             var type = recursive.Type is not null ? FormatType(recursive.Type) : "Object";
             var cast = $"DirectCast({leftText}, {type})";
-            var parts = new List<string> { $"TypeOf {leftText} Is {type}" };
+            var parts = new List<string>();
+            if (recursive.Type is not null)
+                parts.Add($"TypeOf {leftText} Is {type}");
             if (recursive.SubPatterns is not null)
             {
                 foreach (var sub in recursive.SubPatterns)
@@ -1706,17 +2553,30 @@ public sealed class VisualBasicAstPrinter
                         var property = EscapeIdentifier(named.Name);
                         if (named.Expression is DeclarationExpression declExpr)
                         {
-                            if (declExpr.Designation is SingleVariableDesignation sv && bindings is not null)
-                                bindings.Add($"Dim {EscapeIdentifier(sv.Identifier)} = {cast}.{property}");
+                            if (declExpr.Designation is SingleVariableDesignation sv)
+                            {
+                                var expr = $"{cast}.{property}";
+                                if (bindings is not null)
+                                    bindings.Add($"Dim {EscapeIdentifier(sv.Identifier)} = {expr}");
+                                else
+                                    AddPatternBinding(sv.Identifier, expr);
+                            }
+                            else if (named.Expression is not null)
+                                parts.Add($"{cast}.{property} = {FormatExpression(named.Expression)}");
                         }
-                        else
-                        {
+                        else if (named.Expression is not null)
                             parts.Add($"{cast}.{property} = {FormatExpression(named.Expression)}");
-                        }
                     }
-                    else if (sub is DeclarationExpression positional && positional.Designation is SingleVariableDesignation psv && bindings is not null)
+                    else if (sub is DeclarationExpression positional)
                     {
-                        bindings.Add($"Dim {EscapeIdentifier(psv.Identifier)} = {cast}.Item{recursive.SubPatterns.IndexOf(sub) + 1}");
+                        var expr = $"{cast}.Item{recursive.SubPatterns.IndexOf(sub) + 1}";
+                        if (positional.Designation is SingleVariableDesignation psv)
+                        {
+                            if (bindings is not null)
+                                bindings.Add($"Dim {EscapeIdentifier(psv.Identifier)} = {expr}");
+                            else
+                                AddPatternBinding(psv.Identifier, expr);
+                        }
                     }
                     else
                     {
@@ -1724,11 +2584,41 @@ public sealed class VisualBasicAstPrinter
                     }
                 }
             }
-            if (recursive.Designation is SingleVariableDesignation desig && bindings is not null)
-                bindings.Add($"Dim {EscapeIdentifier(desig.Identifier)} As {type} = {cast}");
+            if (recursive.Designation is SingleVariableDesignation desig)
+            {
+                if (bindings is not null)
+                    bindings.Add($"Dim {EscapeIdentifier(desig.Identifier)} As {type} = {cast}");
+                else
+                    AddPatternBinding(desig.Identifier, cast);
+            }
+            if (parts.Count == 0)
+                parts.Add($"{leftText} IsNot Nothing");
             return "(" + string.Join(" AndAlso ", parts) + ")";
         }
-        return $"(TypeOf {leftText} Is {FormatExpression(pattern)})";
+        if (pattern is UnaryOperatorExpression unaryPattern && unaryPattern.Operator == UnaryOperatorType.PatternNot)
+            return "Not (" + FormatIsPatternCondition(leftText, left, unaryPattern.Expression, bindings) + ")";
+        if (pattern is UnaryOperatorExpression relational)
+            return FormatPatternConstraint(leftText, relational);
+        if (pattern is BinaryOperatorExpression { Operator: BinaryOperatorType.ConditionalAnd } andBin)
+            return "(" + FormatIsPatternCondition(leftText, left, andBin.Left, bindings) + " AndAlso " + FormatIsPatternCondition(leftText, left, andBin.Right, bindings) + ")";
+        if (pattern is BinaryOperatorExpression { Operator: BinaryOperatorType.ConditionalOr } orBin)
+            return "(" + FormatIsPatternCondition(leftText, left, orBin.Left, bindings) + " OrElse " + FormatIsPatternCondition(leftText, left, orBin.Right, bindings) + ")";
+        if (pattern is NullReferenceExpression)
+            return $"{leftText} Is Nothing";
+        if (pattern is IdentifierExpression { Identifier: "_" })
+            return "True";
+        return $"({leftText} = {FormatExpression(pattern)})";
+    }
+
+    private string FormatPatternAsCondition(string leftText, Expression pattern, List<string>? bindings) =>
+        FormatIsPatternCondition(leftText, null, pattern, bindings);
+
+    private void AddPatternBinding(string name, string expression)
+    {
+        _patternBindings ??= new Dictionary<string, string>(StringComparer.Ordinal);
+        _patternBindings[name] = expression;
+        if (_methodContext is not null)
+            _methodContext.PatternBindings = _patternBindings;
     }
 
     private string FormatPatternConstraint(string cast, AstNode? pattern)
@@ -1771,13 +2661,17 @@ public sealed class VisualBasicAstPrinter
             case BaseReferenceExpression:
                 return "MyBase";
             case IdentifierExpression id:
+                if (_patternBindings is not null && _patternBindings.TryGetValue(id.Identifier, out var bound))
+                    return bound;
+                if (_methodContext?.PatternBindings is not null && _methodContext.PatternBindings.TryGetValue(id.Identifier, out bound))
+                    return bound;
                 return EscapeIdentifier(id.Identifier) + FormatTypeArgumentList(id.TypeArguments);
             case TypeReferenceExpression tr:
                 return FormatType(tr.Type);
             case MemberReferenceExpression mr:
                 return FormatMemberReference(mr);
             case PointerReferenceExpression ptr:
-                throw Unsupported(ptr, "Pointer member reference requires fallback.");
+                return "CType(" + FormatTargetExpression(ptr.Target) + ", Object)." + EscapeIdentifier(ptr.MemberName) + FormatTypeArgumentList(ptr.TypeArguments);
             case InvocationExpression inv:
                 return FormatInvocation(inv);
             case IndexerExpression idx:
@@ -1807,11 +2701,11 @@ public sealed class VisualBasicAstPrinter
             case TypeOfExpression typeOfExpr:
                 return $"GetType({FormatType(typeOfExpr.Type)})";
             case SizeOfExpression sizeOfExpr:
-                throw Unsupported(sizeOfExpr, "sizeof requires fallback.");
-            case DefaultValueExpression:
-                return "Nothing";
+                return FormatSizeOf(sizeOfExpr);
+            case DefaultValueExpression defaultValue:
+                return FormatDefaultValue(defaultValue);
             case ThrowExpression throwExpr:
-                throw Unsupported(throwExpr, "Throw expressions require statement lowering.");
+                return FormatThrowExpressionLambda(throwExpr);
             case LambdaExpression lambda:
                 return FormatLambda(lambda);
             case AnonymousMethodExpression anonMethod:
@@ -1839,17 +2733,17 @@ public sealed class VisualBasicAstPrinter
             case UncheckedExpression uncheckedExpr:
                 return FormatExpression(uncheckedExpr.Expression);
             case StackAllocExpression stackAlloc:
-                throw Unsupported(stackAlloc, "stackalloc requires fallback.");
+                return FormatStackAlloc(stackAlloc);
             case SwitchExpression switchExpr:
-                throw Unsupported(switchExpr, "Switch expressions require fallback.");
+                return FormatSwitchExpression(switchExpr);
             case WithInitializerExpression withInit:
-                return FormatExpression(withInit.Expression) + " With { " + string.Join(", ", withInit.Initializer.Elements.Select(FormatExpression)) + " }";
+                return FormatWithInitializer(withInit);
             case UndocumentedExpression undoc:
-                throw Unsupported(undoc, "Undocumented expression requires fallback.");
-            case ErrorExpression error:
-                throw Unsupported(error, "Decompiler error expression.");
-            case RecursivePatternExpression:
-                throw Unsupported(expression, "Standalone recursive pattern requires fallback.");
+                return FormatUndocumented(undoc);
+            case ErrorExpression:
+                return "Nothing";
+            case RecursivePatternExpression recursive:
+                return FormatPatternAsCondition("Nothing", recursive, null);
             default:
                 throw Unsupported(expression, $"Unsupported expression {expression.GetType().Name}");
         }
@@ -1889,12 +2783,12 @@ public sealed class VisualBasicAstPrinter
     private string FormatArgument(Expression argument)
     {
         if (argument is NamedArgumentExpression named)
-            return $"{EscapeIdentifier(named.Name)}:={FormatExpression(named.Expression)}";
+            return $"{EscapeIdentifier(named.Name)}:={FormatMethodGroup(named.Expression)}";
         if (argument is DirectionExpression direction)
             return FormatExpression(direction.Expression);
         if (argument is OutVarDeclarationExpression outVar)
             return FormatExpression(outVar);
-        return FormatExpression(argument);
+        return FormatMethodGroup(argument);
     }
 
     private string FormatObjectCreate(ObjectCreateExpression oc, bool includeInitializer)
@@ -1905,6 +2799,16 @@ public sealed class VisualBasicAstPrinter
         sb.Append(')');
         if (includeInitializer && oc.Initializer is { Elements.Count: > 0 } init)
         {
+            var hasCollectionMember = init.Elements.Any(e => e is NamedExpression { Expression: ArrayInitializerExpression });
+            if (hasCollectionMember)
+            {
+                var temp = "__obj" + (++_tempCounter);
+                var baseCreate = FormatObjectCreate(oc, includeInitializer: false);
+                var lines = new List<string> { $"Dim {temp} = {baseCreate}" };
+                AppendObjectInitializerLines(lines, temp, init);
+                lines.Add($"Return {temp}");
+                return BuildFunctionLambda(lines);
+            }
             if (init.Elements.All(e => e is NamedExpression or ArrayInitializerExpression))
             {
                 if (init.Elements.All(e => e is NamedExpression))
@@ -1914,11 +2818,7 @@ public sealed class VisualBasicAstPrinter
                     foreach (var element in init.Elements)
                     {
                         if (element is NamedExpression named)
-                        {
-                            if (named.Expression is ArrayInitializerExpression)
-                                throw Unsupported(oc, "Collection member initializer requires statement lowering.");
                             members.Add($".{EscapeIdentifier(named.Name)} = {FormatExpression(named.Expression)}");
-                        }
                     }
                     sb.Append(string.Join(", ", members)).Append(" }");
                 }
@@ -1933,6 +2833,39 @@ public sealed class VisualBasicAstPrinter
             }
         }
         return sb.ToString();
+    }
+
+    private void AppendObjectInitializerLines(List<string> lines, string target, ArrayInitializerExpression init)
+    {
+        foreach (var element in init.Elements)
+        {
+            if (element is NamedExpression named)
+            {
+                if (named.Expression is ArrayInitializerExpression collection)
+                {
+                    foreach (var item in collection.Elements)
+                    {
+                        if (item is ArrayInitializerExpression pair)
+                        {
+                            var args = string.Join(", ", pair.Elements.Select(FormatExpression));
+                            lines.Add($"{target}.{EscapeIdentifier(named.Name)}.Add({args})");
+                        }
+                        else
+                        {
+                            lines.Add($"{target}.{EscapeIdentifier(named.Name)}.Add({FormatExpression(item)})");
+                        }
+                    }
+                }
+                else
+                {
+                    lines.Add($"{target}.{EscapeIdentifier(named.Name)} = {FormatExpression(named.Expression)}");
+                }
+            }
+            else
+            {
+                lines.Add($"{target}.Add({FormatExpression(element)})");
+            }
+        }
     }
 
     private string FormatArrayCreate(ArrayCreateExpression ac)
@@ -1963,9 +2896,27 @@ public sealed class VisualBasicAstPrinter
             return FormatIsPatternCondition(bin.Left, bin.Right, null);
         if (bin.Operator == BinaryOperatorType.NullCoalescing)
         {
-            if (bin.Right is ThrowExpression)
-                throw Unsupported(bin, "Null-coalescing throw expression requires statement lowering.");
+            if (bin.Right is ThrowExpression throwExpr)
+            {
+                var leftText = FormatExpression(bin.Left);
+                return BuildFunctionLambda(new[]
+                {
+                    $"If {leftText} IsNot Nothing Then",
+                    $"Return {leftText}",
+                    "End If",
+                    $"Throw {FormatExpression(throwExpr.Expression)}",
+                });
+            }
             return $"If({FormatExpression(bin.Left)}, {FormatExpression(bin.Right)})";
+        }
+        if (bin.Operator == BinaryOperatorType.Range)
+        {
+            return $"New System.Range({FormatExpression(bin.Left)}, {FormatExpression(bin.Right)})";
+        }
+        if (bin.Operator is BinaryOperatorType.Equality or BinaryOperatorType.InEquality && IsReferenceEquality(bin))
+        {
+            var refOp = bin.Operator == BinaryOperatorType.Equality ? "Is" : "IsNot";
+            return $"({FormatExpression(bin.Left)} {refOp} {FormatExpression(bin.Right)})";
         }
         string op = bin.Operator switch
         {
@@ -1993,6 +2944,73 @@ public sealed class VisualBasicAstPrinter
         if (bin.Operator == BinaryOperatorType.Divide && !IsFloatingExpression(bin.Left) && !IsFloatingExpression(bin.Right))
             op = "\\";
         return $"({FormatExpression(bin.Left)} {op} {FormatExpression(bin.Right)})";
+    }
+
+    private static Expression UnwrapParentheses(Expression expression)
+    {
+        while (expression is ParenthesizedExpression paren && paren.Expression is not null)
+            expression = paren.Expression;
+        return expression;
+    }
+
+    private static bool IsNullLiteral(Expression expression) => UnwrapParentheses(expression) is NullReferenceExpression;
+
+    private static bool IsReferenceEquality(BinaryOperatorExpression bin)
+    {
+        var left = UnwrapParentheses(bin.Left!);
+        var right = UnwrapParentheses(bin.Right!);
+        if (IsNullLiteral(left) || IsNullLiteral(right))
+        {
+            var other = IsNullLiteral(left) ? right : left;
+            return other is NullReferenceExpression || IsReferenceTypeExpression(other);
+        }
+        try
+        {
+            if (AnnotationExtensions.GetSymbol(bin) is ICSharpCode.Decompiler.TypeSystem.IMethod)
+                return false;
+        }
+        catch
+        {
+            // Fall through to the type check.
+        }
+        if (IsStringExpression(left) || IsStringExpression(right))
+            return false;
+        return IsReferenceTypeExpression(left) && IsReferenceTypeExpression(right);
+    }
+
+    private static bool IsStringExpression(Expression expression)
+    {
+        try
+        {
+            var type = AnnotationExtensions.GetResolveResult(expression)?.Type;
+            if (type is not null && type.FullName == "System.String")
+                return true;
+        }
+        catch
+        {
+            // Fall through.
+        }
+        return expression is PrimitiveExpression { Value: string };
+    }
+
+    private static bool IsReferenceTypeExpression(Expression expression)
+    {
+        try
+        {
+            var type = AnnotationExtensions.GetResolveResult(expression)?.Type;
+            if (type?.IsReferenceType is { } isRef)
+                return isRef;
+        }
+        catch
+        {
+            // Fall through.
+        }
+        return expression switch
+        {
+            NullReferenceExpression => true,
+            PrimitiveExpression { Value: string } => true,
+            _ => false,
+        };
     }
 
     private static bool IsStringLike(Expression? expr) => expr switch
@@ -2047,12 +3065,247 @@ public sealed class VisualBasicAstPrinter
             case UnaryOperatorType.Decrement:
             case UnaryOperatorType.PostIncrement:
             case UnaryOperatorType.PostDecrement:
-                throw Unsupported(unary, "Increment/decrement in expression context requires fallback.");
+                return FormatIncrementExpression(unary);
             case UnaryOperatorType.Dereference:
-                throw Unsupported(unary, "Dereference requires fallback.");
+                return "CType(" + FormatExpression(unary.Expression) + ", Object)";
+            case UnaryOperatorType.IndexFromEnd:
+                return $"New System.Index({FormatExpression(unary.Expression)}, True)";
+            case UnaryOperatorType.PatternRelationalLessThan:
+                return "< " + FormatExpression(unary.Expression);
+            case UnaryOperatorType.PatternRelationalLessThanOrEqual:
+                return "<= " + FormatExpression(unary.Expression);
+            case UnaryOperatorType.PatternRelationalGreaterThan:
+                return "> " + FormatExpression(unary.Expression);
+            case UnaryOperatorType.PatternRelationalGreaterThanOrEqual:
+                return ">= " + FormatExpression(unary.Expression);
+            case UnaryOperatorType.PatternNot:
+                return "Not (" + FormatExpression(unary.Expression) + ")";
+            case UnaryOperatorType.IsTrue:
+                return FormatExpression(unary.Expression);
             default:
                 throw Unsupported(unary, $"Unsupported unary operator {unary.Operator}");
         }
+    }
+
+    private string FormatIncrementExpression(UnaryOperatorExpression unary)
+    {
+        var target = FormatExpression(unary.Expression);
+        var isIncrement = unary.Operator is UnaryOperatorType.Increment or UnaryOperatorType.PostIncrement;
+        var isPost = unary.Operator is UnaryOperatorType.PostIncrement or UnaryOperatorType.PostDecrement;
+        var op = isIncrement ? "+=" : "-=";
+        var lines = new List<string>();
+        if (isPost)
+        {
+            var temp = "__old" + (++_tempCounter);
+            lines.Add($"Dim {temp} = {target}");
+            lines.Add($"{target} {op} 1");
+            lines.Add($"Return {temp}");
+        }
+        else
+        {
+            lines.Add($"{target} {op} 1");
+            lines.Add($"Return {target}");
+        }
+        return BuildFunctionLambda(lines);
+    }
+
+    private string FormatSizeOf(SizeOfExpression sizeOfExpr)
+    {
+        var type = sizeOfExpr.Type;
+        var typeName = FormatType(type);
+        var size = type switch
+        {
+            PrimitiveType pt => pt.Keyword switch
+            {
+                "bool" or "sbyte" or "byte" => 1,
+                "char" or "short" or "ushort" => 2,
+                "int" or "uint" or "float" => 4,
+                "long" or "ulong" or "double" => 8,
+                "decimal" => 16,
+                "nint" or "nuint" => null,
+                _ => (int?)null,
+            },
+            SimpleType st => st.Identifier switch
+            {
+                "IntPtr" or "UIntPtr" or "nint" or "nuint" => null,
+                _ => (int?)null,
+            },
+            _ => null,
+        };
+        if (size is not null)
+            return FormatIntegerLiteral(size.Value);
+        if (typeName is "IntPtr" or "UIntPtr")
+            return "IntPtr.Size";
+        return $"System.Runtime.InteropServices.Marshal.SizeOf(Of {typeName})()";
+    }
+
+    private string FormatDefaultValue(DefaultValueExpression defaultValue) => "Nothing";
+
+    private string FormatThrowOperand(Expression expression)
+    {
+        var text = FormatExpression(expression);
+        try
+        {
+            var type = AnnotationExtensions.GetResolveResult(expression)?.Type;
+            if (type is not null)
+            {
+                if (string.Equals(type.FullName, "System.Object", StringComparison.Ordinal) ||
+                    (type.Kind != TypeKind.Class && type.Kind != TypeKind.Struct && type.Kind != TypeKind.Interface && type.Kind != TypeKind.Unknown))
+                    return $"CType({text}, Exception)";
+                var isException = type.FullName is "System.Exception" or "System.SystemException" or "System.ApplicationException" ||
+                    type.GetNonInterfaceBaseTypes().Any(b => b.FullName == "System.Exception");
+                if (!isException && type.Kind is TypeKind.Class or TypeKind.Unknown)
+                    return $"CType({text}, Exception)";
+            }
+            if (expression is IdentifierExpression or MemberReferenceExpression)
+                return $"CType({text}, Exception)";
+        }
+        catch
+        {
+            // Best effort; direct output is still valid for Exception-typed operands.
+        }
+        return text;
+    }
+
+    private string FormatThrowExpressionLambda(ThrowExpression throwExpr)
+    {
+        var expression = FormatThrowOperand(throwExpr.Expression);
+        return BuildFunctionLambda([$"Throw {expression}"]);
+    }
+
+    private string BuildFunctionLambda(IReadOnlyList<string> bodyLines, string? returnType = null)
+    {
+        var sb = new StringBuilder();
+        sb.Append("(Function()");
+        if (!string.IsNullOrEmpty(returnType))
+            sb.Append(" As ").Append(returnType);
+        sb.Append('\n');
+        var childIndent = IndentString(_indent + 1);
+        foreach (var line in bodyLines)
+        {
+            foreach (var raw in line.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+            {
+                if (raw.Length > 0)
+                    sb.Append(childIndent).Append(raw);
+                sb.Append('\n');
+            }
+        }
+        sb.Append(IndentString(_indent)).Append("End Function)()");
+        return sb.ToString();
+    }
+
+    private string FormatStackAlloc(StackAllocExpression stackAlloc)
+    {
+        var typeName = FormatType(stackAlloc.Type);
+        if (stackAlloc.Initializer is { } initializer)
+            return $"New {typeName}() {FormatExpression(initializer)}";
+        var count = stackAlloc.CountExpression;
+        var upper = count is PrimitiveExpression { Value: int n }
+            ? FormatIntegerLiteral(n - 1)
+            : $"({FormatExpression(count)}) - 1";
+        return $"New {typeName}({upper}) {{}}";
+    }
+
+    private string FormatUndocumented(UndocumentedExpression undoc)
+    {
+        var args = string.Join(", ", undoc.Arguments.Select(FormatArgument));
+        return undoc.UndocumentedExpressionType switch
+        {
+            UndocumentedExpressionType.ArgListAccess => "__ArgList",
+            UndocumentedExpressionType.ArgList => $"__ArgList({args})",
+            UndocumentedExpressionType.RefValue => $"__RefValue({args})",
+            UndocumentedExpressionType.RefType => "__RefType",
+            UndocumentedExpressionType.MakeRef => $"__MakeRef({args})",
+            _ => $"__ArgList({args})",
+        };
+    }
+
+    private string FormatWithInitializer(WithInitializerExpression withInit)
+    {
+        var expressions = new List<string>();
+        foreach (var element in withInit.Initializer.Elements)
+        {
+            if (element is NamedExpression named)
+                expressions.Add($".{EscapeIdentifier(named.Name)} = {FormatExpression(named.Expression)}");
+            else
+                expressions.Add(FormatExpression(element));
+        }
+        return $"New {FormatExpression(withInit.Expression)} With {{ {string.Join(", ", expressions)} }}";
+    }
+
+    private string FormatSwitchExpression(SwitchExpression switchExpr)
+    {
+        var sections = switchExpr.SwitchSections.ToList();
+        if (sections.Count == 0)
+            return "Nothing";
+        var selectorText = FormatExpression(switchExpr.Expression);
+        string? elseExpr = null;
+        for (var i = sections.Count - 1; i >= 0; i--)
+        {
+            var section = sections[i];
+            var bodyExpr = FormatSwitchArmBody(selectorText, section.Pattern, section.Body);
+            if (IsDiscardPattern(section.Pattern))
+            {
+                elseExpr = bodyExpr;
+                continue;
+            }
+            var condition = FormatSwitchArmCondition(selectorText, section.Pattern);
+            elseExpr = $"If({condition}, {bodyExpr}, {(elseExpr ?? "Nothing")})";
+        }
+        return elseExpr ?? "Nothing";
+    }
+
+    private string FormatSwitchArmBody(string selectorTemp, Expression pattern, Expression body)
+    {
+        var previous = _patternBindings;
+        var previousMethod = _methodContext?.PatternBindings;
+        _patternBindings = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (_methodContext is not null)
+            _methodContext.PatternBindings = _patternBindings;
+        try
+        {
+            _ = FormatSwitchArmCondition(selectorTemp, pattern);
+            return FormatExpression(body);
+        }
+        finally
+        {
+            _patternBindings = previous;
+            if (_methodContext is not null)
+                _methodContext.PatternBindings = previousMethod;
+        }
+    }
+
+    private static bool IsDiscardPattern(Expression? pattern) =>
+        pattern is null or IdentifierExpression { Identifier: "_" } or ErrorExpression;
+
+    private string FormatSwitchArmCondition(string selectorTemp, Expression? pattern)
+    {
+        if (IsDiscardPattern(pattern))
+            return "True";
+        if (pattern is null)
+            return "True";
+        if (pattern is NullReferenceExpression)
+            return $"{selectorTemp} Is Nothing";
+        if (pattern is UnaryOperatorExpression relational)
+        {
+            return relational.Operator switch
+            {
+                UnaryOperatorType.PatternRelationalLessThan => $"{selectorTemp} < {FormatExpression(relational.Expression)}",
+                UnaryOperatorType.PatternRelationalLessThanOrEqual => $"{selectorTemp} <= {FormatExpression(relational.Expression)}",
+                UnaryOperatorType.PatternRelationalGreaterThan => $"{selectorTemp} > {FormatExpression(relational.Expression)}",
+                UnaryOperatorType.PatternRelationalGreaterThanOrEqual => $"{selectorTemp} >= {FormatExpression(relational.Expression)}",
+                _ => FormatIsPatternCondition(selectorTemp, null, relational, null),
+            };
+        }
+        if (pattern is RecursivePatternExpression or DeclarationExpression)
+            return FormatIsPatternCondition(selectorTemp, null, pattern, null);
+        if (pattern is BinaryOperatorExpression { Operator: BinaryOperatorType.ConditionalAnd } andBin)
+            return $"({FormatSwitchArmCondition(selectorTemp, andBin.Left)} AndAlso {FormatSwitchArmCondition(selectorTemp, andBin.Right)})";
+        if (pattern is BinaryOperatorExpression { Operator: BinaryOperatorType.ConditionalOr } orBin)
+            return $"({FormatSwitchArmCondition(selectorTemp, orBin.Left)} OrElse {FormatSwitchArmCondition(selectorTemp, orBin.Right)})";
+        if (pattern is BinaryOperatorExpression { Operator: BinaryOperatorType.IsPattern } isPat)
+            return FormatIsPatternCondition(selectorTemp, null, isPat.Right, null);
+        return $"{selectorTemp} = {FormatExpression(pattern)}";
     }
 
     private string FormatAssignment(AssignmentExpression assign)
@@ -2088,7 +3341,18 @@ public sealed class VisualBasicAstPrinter
     private string FormatConditional(ConditionalExpression cond)
     {
         if (cond.TrueExpression is ThrowExpression || cond.FalseExpression is ThrowExpression)
-            throw Unsupported(cond, "Throw expression in conditional requires fallback.");
+        {
+            var lines = new List<string> { $"If {FormatCondition(cond.Condition, null)} Then" };
+            lines.Add(cond.TrueExpression is ThrowExpression trueThrow
+                ? $"Throw {FormatExpression(trueThrow.Expression)}"
+                : $"Return {FormatExpression(cond.TrueExpression)}");
+            lines.Add("Else");
+            lines.Add(cond.FalseExpression is ThrowExpression falseThrow
+                ? $"Throw {FormatExpression(falseThrow.Expression)}"
+                : $"Return {FormatExpression(cond.FalseExpression)}");
+            lines.Add("End If");
+            return BuildFunctionLambda(lines);
+        }
         return $"If({FormatExpression(cond.Condition)}, {FormatExpression(cond.TrueExpression)}, {FormatExpression(cond.FalseExpression)})";
     }
 
@@ -2129,15 +3393,17 @@ public sealed class VisualBasicAstPrinter
     private string FormatLambda(LambdaExpression lambda)
     {
         var parameters = FormatLambdaParameters(lambda.Parameters);
-        if (lambda.Body is BlockStatement block)
+        var isSub = lambda.Body is BlockStatement block
+            ? !block.DescendantsAndSelf.OfType<ReturnStatement>().Any(r => r.Expression is not null)
+            : lambda.Body is InvocationExpression or AssignmentExpression or ThrowExpression;
+        if (lambda.Body is BlockStatement blockBody)
         {
-            var isSub = !block.DescendantsAndSelf.OfType<ReturnStatement>().Any(r => r.Expression is not null);
-            return FormatMultilineLambda(isSub ? "Sub" : "Function", parameters, block, isSub ? null : "Object");
+            var keyword = isSub ? "Sub" : "Function";
+            var prefix = lambda.IsAsync ? "Async " : "";
+            return FormatMultilineLambda(prefix + keyword, keyword, parameters, blockBody, isSub ? null : "Object");
         }
-        var isVoidExpression = lambda.Body is InvocationExpression or AssignmentExpression or ThrowExpression;
-        return isVoidExpression
-            ? $"Sub({parameters}) {FormatLambdaBody(lambda.Body)}"
-            : $"Function({parameters}) {FormatLambdaBody(lambda.Body)}";
+        var singleKeyword = (lambda.IsAsync ? "Async " : "") + (isSub ? "Sub" : "Function");
+        return $"{singleKeyword}({parameters}) {FormatLambdaBody(lambda.Body)}";
     }
 
     private string FormatLambdaBody(AstNode body)
@@ -2149,23 +3415,28 @@ public sealed class VisualBasicAstPrinter
         throw Unsupported(body, "Unsupported lambda body.");
     }
 
-    private string FormatMethodLambda(MethodDeclaration method, bool isSub)
+    private string FormatMethodLambda(MethodDeclaration method, bool isSub, bool isAsync = false, bool isIterator = false)
     {
         var parameters = FormatLambdaParameters(method.Parameters);
         var keyword = isSub ? "Sub" : "Function";
+        var prefix = "";
+        if (isAsync) prefix += "Async ";
+        if (isIterator) prefix += "Iterator ";
         if (method.Body is null)
-            return keyword + "(" + parameters + ")";
-        return FormatMultilineLambda(keyword, parameters, method.Body, isSub ? null : FormatType(method.ReturnType));
+            return prefix + keyword + "(" + parameters + ")";
+        return FormatMultilineLambda(prefix + keyword, keyword, parameters, method.Body, isSub ? null : FormatType(method.ReturnType));
     }
 
     private string FormatAnonymousMethod(AnonymousMethodExpression method)
     {
         var parameters = FormatLambdaParameters(method.Parameters);
         var isSub = !method.Body.DescendantsAndSelf.OfType<ReturnStatement>().Any(r => r.Expression is not null);
-        return FormatMultilineLambda(isSub ? "Sub" : "Function", parameters, method.Body, isSub ? null : "Object");
+        var keyword = isSub ? "Sub" : "Function";
+        var prefix = method.IsAsync ? "Async " : "";
+        return FormatMultilineLambda(prefix + keyword, keyword, parameters, method.Body, isSub ? null : "Object");
     }
 
-    private string FormatMultilineLambda(string keyword, string parameters, BlockStatement body, string? returnType)
+    private string FormatMultilineLambda(string headerKeyword, string endKeyword, string parameters, BlockStatement body, string? returnType)
     {
         var savedLength = _sb.Length;
         var savedIndent = _indent;
@@ -2176,13 +3447,13 @@ public sealed class VisualBasicAstPrinter
         _sb.Length = savedLength;
         _indent = savedIndent;
         var sb = new StringBuilder();
-        sb.Append(keyword).Append('(').Append(parameters).Append(')');
+        sb.Append(headerKeyword).Append('(').Append(parameters).Append(')');
         if (!string.IsNullOrEmpty(returnType))
             sb.Append(" As ").Append(returnType);
         sb.Append('\n');
         sb.Append(bodyText.TrimEnd('\n'));
         sb.Append('\n');
-        sb.Append(new string(' ', savedIndent * 4)).Append("End ").Append(keyword);
+        sb.Append(IndentString(savedIndent)).Append("End ").Append(endKeyword);
         return sb.ToString();
     }
 
@@ -2232,8 +3503,10 @@ public sealed class VisualBasicAstPrinter
 
     private string FormatQuery(QueryExpression query, string? groupContinuation)
     {
-        var clauses = new List<string>();
         var list = query.Clauses.ToList();
+        if (TryFormatGroupQueryAsMethods(list, out var grouped))
+            return grouped;
+        var clauses = new List<string>();
         for (int i = 0; i < list.Count; i++)
         {
             var clause = list[i];
@@ -2246,6 +3519,121 @@ public sealed class VisualBasicAstPrinter
             clauses.Add(FormatQueryClause(clause, groupContinuation));
         }
         return string.Join(" ", clauses);
+    }
+
+    private bool TryFormatGroupQueryAsMethods(List<QueryClause> clauses, out string result)
+    {
+        result = "";
+        if (clauses.Count == 0)
+            return false;
+        if (clauses[0] is QueryContinuationClause continuation && continuation.PrecedingQuery is not null)
+        {
+            var preceding = continuation.PrecedingQuery.Clauses.ToList();
+            if (!preceding.Any(c => c is QueryGroupClause))
+                return false;
+            var groupExpr = BuildGroupedQueryExpression(preceding, continuation.Identifier, out var rangeVar);
+            if (groupExpr is null)
+                return false;
+            var applied = ApplyPostGroupClauses(groupExpr, continuation.Identifier, clauses.Skip(1).ToList());
+            if (applied is null)
+                return false;
+            result = applied;
+            return true;
+        }
+        var groupIndex = clauses.FindIndex(c => c is QueryGroupClause);
+        if (groupIndex < 0)
+            return false;
+        var groupBuilt = BuildGroupedQueryExpression(clauses.Take(groupIndex + 1).ToList(), "", out var range);
+        if (groupBuilt is null)
+            return false;
+        var post = ApplyPostGroupClauses(groupBuilt, range, clauses.Skip(groupIndex + 1).ToList());
+        if (post is null)
+            return false;
+        result = post;
+        return true;
+    }
+
+    private string? BuildGroupedQueryExpression(List<QueryClause> clauses, string continuationName, out string rangeVariable)
+    {
+        rangeVariable = "";
+        QueryFromClause? from = null;
+        QueryGroupClause? group = null;
+        var filters = new List<Expression>();
+        foreach (var clause in clauses)
+        {
+            if (clause is QueryFromClause f && from is null)
+                from = f;
+            else if (clause is QueryWhereClause w)
+                filters.Add(w.Condition);
+            else if (clause is QueryGroupClause g)
+                group = g;
+            else if (clause is QueryOrderClause or QuerySelectClause)
+                continue;
+            else
+                return null;
+        }
+        if (from is null || group is null)
+            return null;
+        rangeVariable = string.IsNullOrEmpty(continuationName) ? "g" : continuationName;
+        var source = FormatExpression(from.Expression);
+        var range = EscapeIdentifier(from.Identifier);
+        foreach (var filter in filters)
+            source = $"System.Linq.Enumerable.Where({source}, Function({range}) {FormatCondition(filter, null)})";
+        var key = FormatExpression(group.Key);
+        var projection = UnwrapParentheses(group.Projection);
+        var isIdentity = projection is IdentifierExpression id && string.Equals(id.Identifier, from.Identifier, StringComparison.Ordinal);
+        var grouped = isIdentity
+            ? $"System.Linq.Enumerable.GroupBy({source}, Function({range}) {key})"
+            : $"System.Linq.Enumerable.GroupBy({source}, Function({range}) {key}, Function({range}) {FormatExpression(projection)})";
+        if (string.IsNullOrEmpty(continuationName))
+        {
+            // The continuation variable name used by later clauses in the same clause list is the
+            // group clause's continuation when present; otherwise use Group.
+            var groupClause = clauses.OfType<QueryGroupClause>().LastOrDefault();
+            _ = groupClause;
+            rangeVariable = "g";
+        }
+        return grouped;
+    }
+
+    private string? ApplyPostGroupClauses(string expression, string continuationVariable, List<QueryClause> clauses)
+    {
+        var current = expression;
+        var variable = EscapeIdentifier(string.IsNullOrEmpty(continuationVariable) ? "g" : continuationVariable);
+        foreach (var clause in clauses)
+        {
+            switch (clause)
+            {
+                case QueryOrderClause order:
+                    {
+                        var first = true;
+                        foreach (var ordering in order.Orderings)
+                        {
+                            var descending = ordering.Direction == QueryOrderingDirection.Descending;
+                            var method = first
+                                ? (descending ? "OrderByDescending" : "OrderBy")
+                                : (descending ? "ThenByDescending" : "ThenBy");
+                            current = $"System.Linq.Enumerable.{method}({current}, Function({variable}) {FormatExpression(ordering.Expression)})";
+                            first = false;
+                        }
+                        break;
+                    }
+                case QuerySelectClause select:
+                    {
+                        var expr = UnwrapParentheses(select.Expression);
+                        if (expr is IdentifierExpression id && string.Equals(id.Identifier, continuationVariable, StringComparison.Ordinal))
+                            break;
+                        current = $"System.Linq.Enumerable.Select({current}, Function({variable}) {FormatExpression(expr)})";
+                        break;
+                    }
+                case QueryWhereClause where:
+                    current = $"System.Linq.Enumerable.Where({current}, Function({variable}) {FormatCondition(where.Condition, null)})";
+                    break;
+                default:
+                    return null;
+            }
+        }
+        return current;
     }
 
     private string FormatQueryClause(QueryClause clause, string? groupContinuation = null)
@@ -2288,18 +3676,49 @@ public sealed class VisualBasicAstPrinter
                 }
             case QueryGroupClause group:
                 {
-                    var projection = FormatExpression(group.Projection);
                     var key = FormatExpression(group.Key);
-                    var text = $"Group {projection} By {key}";
-                    if (!string.IsNullOrEmpty(groupContinuation))
-                        text += $" Into {EscapeIdentifier(groupContinuation)} = Group";
-                    return text;
+                    var intoName = string.IsNullOrEmpty(groupContinuation) ? "Group" : EscapeIdentifier(groupContinuation) + " = Group";
+                    return $"Group By {key} Into {intoName}";
                 }
             case QuerySelectClause select:
                 return "Select " + FormatExpression(select.Expression);
             default:
                 throw Unsupported(clause, $"Unsupported query clause {clause.GetType().Name}");
         }
+    }
+
+    private string IndentString(int level)
+    {
+        if (level <= 0)
+            return string.Empty;
+        var sb = new StringBuilder(_indentString.Length * level);
+        for (var i = 0; i < level; i++)
+            sb.Append(_indentString);
+        return sb.ToString();
+    }
+
+    private string FormatIntegerLiteral(long value, string suffix = "")
+    {
+        if (_hexadecimalNumbers)
+        {
+            if (value < 0)
+                return "-" + FormatUnsignedLiteral(unchecked((ulong)(-value)), suffix);
+            if (value > 9)
+                return "&H" + value.ToString("X", CultureInfo.InvariantCulture) + suffix;
+            return value.ToString(CultureInfo.InvariantCulture) + suffix;
+        }
+        return value.ToString(CultureInfo.InvariantCulture) + suffix;
+    }
+
+    private string FormatUnsignedLiteral(ulong value, string suffix)
+    {
+        if (_hexadecimalNumbers)
+        {
+            if (value > 9)
+                return "&H" + value.ToString("X", CultureInfo.InvariantCulture) + suffix;
+            return value.ToString(CultureInfo.InvariantCulture) + suffix;
+        }
+        return value.ToString(CultureInfo.InvariantCulture) + suffix;
     }
 
     private string FormatPrimitive(PrimitiveExpression expr)
@@ -2314,23 +3733,37 @@ public sealed class VisualBasicAstPrinter
         if (value is bool b)
             return b ? "True" : "False";
         if (value is double d)
-            return double.IsNaN(d) ? "Double.NaN" : double.IsInfinity(d) ? (d < 0 ? "Double.NegativeInfinity" : "Double.PositiveInfinity") : d.ToString("R", CultureInfo.InvariantCulture);
+        {
+            if (double.IsNaN(d)) return "Double.NaN";
+            if (double.IsInfinity(d)) return d < 0 ? "Double.NegativeInfinity" : "Double.PositiveInfinity";
+            var text = d.ToString("R", CultureInfo.InvariantCulture);
+            if (!text.Contains('.') && !text.Contains('E') && !text.Contains('e'))
+                text += ".0";
+            return text;
+        }
         if (value is float f)
-            return float.IsNaN(f) ? "Single.NaN" : float.IsInfinity(f) ? (f < 0 ? "Single.NegativeInfinity" : "Single.PositiveInfinity") : f.ToString("R", CultureInfo.InvariantCulture) + "F";
+        {
+            if (float.IsNaN(f)) return "Single.NaN";
+            if (float.IsInfinity(f)) return f < 0 ? "Single.NegativeInfinity" : "Single.PositiveInfinity";
+            var text = f.ToString("R", CultureInfo.InvariantCulture);
+            if (!text.Contains('.') && !text.Contains('E') && !text.Contains('e'))
+                text += ".0";
+            return text + "F";
+        }
         if (value is decimal m)
             return m.ToString(CultureInfo.InvariantCulture) + "D";
         if (value is ulong ul)
-            return ul.ToString(CultureInfo.InvariantCulture) + "UL";
+            return FormatUnsignedLiteral(ul, "UL");
         if (value is uint ui)
-            return ui.ToString(CultureInfo.InvariantCulture) + "UI";
+            return FormatUnsignedLiteral(ui, "UI");
         if (value is long l)
-            return l.ToString(CultureInfo.InvariantCulture) + "L";
+            return FormatIntegerLiteral(l, "L");
         if (value is ushort us)
-            return us.ToString(CultureInfo.InvariantCulture) + "US";
+            return FormatUnsignedLiteral(us, "US");
         if (value is short sh)
-            return sh.ToString(CultureInfo.InvariantCulture) + "S";
+            return FormatIntegerLiteral(sh, "S");
         if (value is byte or sbyte or int)
-            return Convert.ToString(value, CultureInfo.InvariantCulture) ?? "0";
+            return FormatIntegerLiteral(Convert.ToInt64(value, CultureInfo.InvariantCulture));
         return FormatStringLiteral(value.ToString() ?? "");
     }
 
@@ -2413,14 +3846,14 @@ public sealed class VisualBasicAstPrinter
                 }
             case ComposedType ct:
                 {
+                    if (ct.PointerRank > 0)
+                        return "IntPtr";
                     var baseName = FormatType(ct.BaseType);
                     var sb = new StringBuilder(baseName);
-                    if (ct.HasNullableSpecifier)
+                    if (ct.HasNullableSpecifier && IsValueTypeAstType(ct.BaseType))
                         sb.Append('?');
                     foreach (var spec in ct.ArraySpecifiers)
                         sb.Append('(').Append(new string(',', Math.Max(0, spec.Dimensions - 1))).Append(')');
-                    for (int i = 0; i < ct.PointerRank; i++)
-                        sb.Insert(0, "IntPtr(").Append(')');
                     return sb.ToString();
                 }
             case TupleAstType tuple:
@@ -2512,6 +3945,39 @@ public sealed class VisualBasicAstPrinter
 
     private static bool IsVoidType(AstType? type) => type is PrimitiveType { Keyword: "void" };
 
+    private static bool IsValueTypeAstType(AstType? type)
+    {
+        switch (type)
+        {
+            case null:
+                return false;
+            case PrimitiveType pt:
+                return pt.Keyword is not ("string" or "object" or "void" or "dynamic");
+            case SimpleType st:
+                try
+                {
+                    var symbol = AnnotationExtensions.GetSymbol(st);
+                    if (symbol is ICSharpCode.Decompiler.TypeSystem.IType t && t.IsReferenceType is { } isRef)
+                        return !isRef;
+                    if (symbol is ITypeDefinition td)
+                        return td.IsReferenceType == false;
+                }
+                catch
+                {
+                    // Fall through to the keyword guess.
+                }
+                return st.Identifier is "Boolean" or "Byte" or "SByte" or "Int16" or "UInt16" or "Int32" or "UInt32"
+                    or "Int64" or "UInt64" or "Single" or "Double" or "Decimal" or "Char" or "Date" or "DateTime"
+                    or "IntPtr" or "UIntPtr";
+            case MemberType mt:
+                return mt.GetSymbol() is ICSharpCode.Decompiler.TypeSystem.IType mtType && mtType.IsReferenceType == false;
+            case TupleAstType:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private static readonly HashSet<string> VbIntrinsicTypes = new(StringComparer.Ordinal)
     {
         "Boolean", "Byte", "SByte", "Short", "UShort", "Integer", "UInteger", "Long", "ULong",
@@ -2544,7 +4010,25 @@ public sealed class VisualBasicAstPrinter
             return identifier;
         if (!VbKeywords.Contains(identifier) && identifier.All(c => char.IsLetterOrDigit(c) || c == '_') && !char.IsDigit(identifier[0]))
             return identifier;
-        return "[" + identifier + "]";
+        if (VbKeywords.Contains(identifier))
+            return "[" + identifier + "]";
+        if (identifier.All(c => char.IsLetterOrDigit(c) || c == '_' || c == ' '))
+        {
+            var keywordCandidate = "[" + identifier + "]";
+            return keywordCandidate;
+        }
+        // Compiler-generated names such as <Method>d__1 or <>c cannot be written as VB
+        // bracketed identifiers (angle brackets are invalid even inside brackets). Replace
+        // invalid characters consistently so declarations and references still match.
+        var chars = identifier.Select(c => char.IsLetterOrDigit(c) || c == '_' ? c : '_').ToArray();
+        var sanitized = new string(chars);
+        if (sanitized.Length == 0)
+            sanitized = "_";
+        if (char.IsDigit(sanitized[0]))
+            sanitized = "_" + sanitized;
+        if (VbKeywords.Contains(sanitized))
+            sanitized = "_" + sanitized;
+        return sanitized;
     }
 
     private static string FormatTypeArgumentList(IEnumerable<AstType> typeArguments)
@@ -2576,7 +4060,7 @@ public sealed class VisualBasicAstPrinter
     private void AppendIndent()
     {
         for (int i = 0; i < _indent; i++)
-            _sb.Append("    ");
+            _sb.Append(_indentString);
     }
 
     private void WriteLeadingTrivia(AstNode node)

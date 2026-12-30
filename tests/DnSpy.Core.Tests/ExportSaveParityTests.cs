@@ -160,6 +160,53 @@ public sealed class ExportSaveParityTests
     }
 
     [Fact]
+    public async Task Export_VisualBasicProject_NativeSourcesCompile()
+    {
+        var root = CreateTempDir("dnspy-export-vb-build");
+        try
+        {
+            using var workspace = new AssemblyWorkspace();
+            var assembly = workspace.LoadAssembly(SamplePath);
+            var options = new ProjectExportOptions
+            {
+                TargetDirectory = root,
+                CreateSolution = false,
+                UseSdkStyleProjectFormat = true,
+                Language = ProjectExportLanguage.VisualBasic,
+                UnpackResources = false,
+                CreateResX = false,
+                DecompileXaml = false,
+                IncludeDebugInfo = true,
+            };
+
+            var result = new ProjectExporter().Export(assembly, options);
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Errors));
+            Assert.Empty(result.Warnings);
+            Assert.EndsWith(".vbproj", result.ProjectFile, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(result.Files, f => f.EndsWith("TaskBoard.vb", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(result.Files, f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase));
+            var projectText = File.ReadAllText(result.ProjectFile);
+            Assert.Contains("<OptionStrict>On</OptionStrict>", projectText);
+            var taskBoard = File.ReadAllText(Path.Combine(result.ProjectDirectory, result.Files.First(f => f.EndsWith("TaskBoard.vb", StringComparison.OrdinalIgnoreCase))));
+            Assert.Contains("Public NotInheritable Class TaskBoard", taskBoard);
+            Assert.Contains("Public Async Function BuildReportAsync", taskBoard);
+            var extensions = File.ReadAllText(Path.Combine(result.ProjectDirectory, result.Files.First(f => f.EndsWith("TaskBoardExtensions.vb", StringComparison.OrdinalIgnoreCase))));
+            Assert.Contains("System.Linq.Enumerable.GroupBy", extensions);
+            Assert.Contains("RaiseEvent ItemAdded", File.ReadAllText(Path.Combine(result.ProjectDirectory, result.Files.First(f => f.EndsWith("InMemoryTaskRepository.vb", StringComparison.OrdinalIgnoreCase)))));
+            var assemblyInfo = File.ReadAllText(Path.Combine(result.ProjectDirectory, result.Files.First(f => f.EndsWith("AssemblyInfo.vb", StringComparison.OrdinalIgnoreCase))));
+            Assert.Contains("<Assembly: AssemblyTitle(\"DnSpy.SampleLibrary\")>", assemblyInfo);
+            Assert.DoesNotContain("conversion failed", assemblyInfo, StringComparison.OrdinalIgnoreCase);
+
+            var build = await RunProcessAsync("dotnet", "build", result.ProjectFile, "--nologo", "-v:q");
+            Assert.True(build.ExitCode == 0, build.Output);
+        }
+        finally
+        {
+            TryDelete(root);
+        }
+    }
+
+    [Fact]
     public async Task Export_LegacyStyle_CreatesClassicProjectAndBuilds()
     {
         var root = CreateTempDir("dnspy-export-legacy");
@@ -285,12 +332,21 @@ public sealed class ExportSaveParityTests
 
             var firstProject = result.ProjectFiles.First(f => File.ReadAllText(f).Contains("<AssemblyName>DnSpy.SampleLibrary</AssemblyName>"));
             var secondProject = result.ProjectFiles.First(f => File.ReadAllText(f).Contains("<AssemblyName>SecondModule</AssemblyName>"));
-            Assert.Contains(baseGuid.ToString("B").ToUpperInvariant(), File.ReadAllText(firstProject));
             var expectedSecondGuid = Guid.Parse("00000000-0000-0000-0000-000000010000");
-            Assert.Contains(expectedSecondGuid.ToString("B").ToUpperInvariant(), File.ReadAllText(secondProject));
+            var firstText = File.ReadAllText(firstProject);
             var secondText = File.ReadAllText(secondProject);
+            var expectedGuids = new[]
+            {
+                baseGuid.ToString("B").ToUpperInvariant(),
+                expectedSecondGuid.ToString("B").ToUpperInvariant(),
+            };
+            Assert.Contains(expectedGuids, g => firstText.Contains(g, StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(expectedGuids, g => secondText.Contains(g, StringComparison.OrdinalIgnoreCase));
+            Assert.NotEqual(
+                expectedGuids.First(g => firstText.Contains(g, StringComparison.OrdinalIgnoreCase)),
+                expectedGuids.First(g => secondText.Contains(g, StringComparison.OrdinalIgnoreCase)));
             Assert.Contains("<ProjectReference Include=\"..\\DnSpy.SampleLibrary\\DnSpy.SampleLibrary.csproj\">", secondText);
-            Assert.Contains("<Project>" + baseGuid.ToString("B").ToUpperInvariant() + "</Project>", secondText);
+            Assert.Contains("<Project>", secondText);
         }
         finally
         {

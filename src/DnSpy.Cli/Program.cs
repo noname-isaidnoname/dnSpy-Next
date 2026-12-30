@@ -78,7 +78,7 @@ internal static class Program
 		var rest = args.Skip(1).ToArray();
 		if (command == "mcp")
 			return McpCommand.Run(rest);
-		try { CliExtensions.GetHost(); } catch { }
+		// Extension discovery is lazy (only commands that use extensions initialize the host).
 		if (rest.Any(a => a is "--help" or "-h"))
 		{
 			WriteHelp();
@@ -132,8 +132,9 @@ COMMANDS
       List types (default) or members, sorted by full name. --namespace matches the
       namespace exactly or a parent namespace prefix; --search filters case-insensitively.
 
-  decompile <assembly> (--type <Namespace.Type> | --method <Namespace.Type::Method> | --token <0x...> | --whole) [-o <file>]
-      Decompile an entity or the whole module to C#.
+  decompile <assembly> (--type <Namespace.Type> | --method <Namespace.Type::Method> | --token <0x...> | --whole)
+            [-l csharp|vb|il] [--spaces N] [--option key=value] [legacy decompiler flags] [-o <file>]
+      Decompile an entity or the whole module to C#, Visual Basic or IL.
 
   il <assembly> (--type <Namespace.Type> | --method <Namespace.Type::Method> | --token <0x...> | --whole) [-o <file>]
       Disassemble an entity or the whole module to IL.
@@ -148,8 +149,10 @@ COMMANDS
       Analyze a type (<Namespace.Type>) or member (<Namespace.Type>::<Member>):
       callers, callees, field accesses, type references and relationships.
 
-  export <assembly> -o <directory> [--no-resources]
-      Export the assembly as a decompiled C# project into an empty/new directory.
+  export <assembly> -o <directory> [--lang csharp|vb] [--sdk-project] [--no-resources]
+         [--spaces N] [--threads N] [--option key=value] [legacy decompiler flags]
+      Export the assembly as a decompiled C# or Visual Basic project. --threads limits
+      parallel project decompilation (<= 0 uses the processor count).
 
   tokens <assembly> [--type <Namespace.Type>]
       List metadata tokens for all types, or the members of one type.
@@ -157,13 +160,33 @@ COMMANDS
   mcp
       Run the Model Context Protocol (MCP) server over stdio. Reads newline-delimited
       JSON-RPC 2.0 requests on stdin and writes single-line responses on stdout; no
-      banners or status lines are printed to stdout.
+      banners or status lines are printed to stdout. The desktop app also exposes an
+      in-app Streamable HTTP/SSE MCP server (Settings > Extensions > MCP).
 
 GLOBAL OPTIONS
   --asm-path <directory>   Extra directory used to resolve referenced assemblies (repeatable).
   -h, --help               Show help.
   --version                Show version.
   -o, --output <path>      Write output to a file (where supported).
+
+DECOMPILER OPTIONS
+  -l, --lang <name>        Output language: csharp, vb / "Visual Basic", il, or a baseline
+                           C#/VB/IL decompiler GUID.
+  --spaces N               Indent width in spaces (0 uses tabs; default tabs).
+  --threads N              Export worker threads (<= 0 uses Environment.ProcessorCount).
+  --option key=value       Set any DecompilerPreferences property (hyphens/case ignored,
+                           e.g. --option SortMembers=true or --option HexadecimalNumbers=1).
+  Legacy dnSpy.Console flags are also accepted for decompile/il/export, including:
+    --tokens / --no-tokens, --xml-doc / --no-xml-doc, --sort-members, --show-all,
+    --hex, --src-order, --one-ca-per-line, --internal-modifier-type,
+    --private-modifier-member, --member-order mpeft, and the C#/VB flags
+    --async, --yield, --auto-props, --auto-events, --using-stmt, --foreach-stmt,
+    --lock-stmt, --switch-string, --using-decl, --query-expr, --ambig-full-names,
+    --full-names, --obj-inits, --remove-emtpy-ctors, --inc-dec, --make-assign-expr,
+    --always-create-ex-var, --system-first, --sort-custom-attrs, --field-initializers,
+    --remove-new-delegate-class, --emit-calli-as-invoke,
+    --insert-parentheses-for-readability (each boolean also accepts --no- / --dont-);
+    IL adds --comments, --bytes and --pdb-info.
 
 TARGET SYNTAX
   --type     Namespace.Type, nested as Namespace.Outer+Inner or Namespace.Outer/Inner,

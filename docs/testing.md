@@ -49,6 +49,10 @@
     shrunk failure and replay token, replay it, revert the plant, and confirm the model passes.
     Wire the model's run command into `tests/tear/package.json` and
     `scripts/run-tear-models.sh`; `.tear-failures/` and `node_modules/` stay ignored.
+- CLI Tear models use `tests/DnSpy.Cli.TearHost` (wrapped by `tests/tear/cli-harness.ts`) so
+  repeated trials invoke the real `DnSpy.Cli.Program.Main` in one persistent process instead of
+  spawning `dnspy-cli` per action; `scripts/run-tear-models.sh` and `tests/tear/package.json`
+  build both Tear hosts and the CLI before running `tear test`.
 - Every automation script uses a throwaway profile by default; pass `--profile <dir>` to persist.
 - Popups/context menus are separate top-level windows and are not in `RenderTargetBitmap` captures.
   Verify right-click menus via Xvfb + `xdotool` + `import -window root` (see `docs/AUTOMATION.md`).

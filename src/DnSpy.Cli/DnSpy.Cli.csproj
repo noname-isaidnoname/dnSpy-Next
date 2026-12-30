@@ -7,6 +7,10 @@
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="DnSpy.Core.Tests" />
+    <InternalsVisibleTo Include="DnSpy.Cli.TearHost" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\DnSpy.Core\DnSpy.Core.csproj" />
     <ProjectReference Include="..\Extensions\DnSpy.Extension.Mcp\DnSpy.Extension.Mcp.csproj" />
     <ProjectReference Include="..\DnSpy.Extensions.Abstractions\DnSpy.Extensions.Abstractions.csproj" />

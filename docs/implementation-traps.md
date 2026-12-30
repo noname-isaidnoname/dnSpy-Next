@@ -617,12 +617,11 @@ instead.
   through `EmitCalliAsInvocationExpression` (`CSharpEmitCalliAsInvocationExpression`).
 * Visual Basic decompilation uses `DecompilerLanguage.VisualBasic` and the native AST printer
   (`VisualBasicAstPrinter`, Core): it decompiles to the C# AST once and prints VB directly,
-  preserving `' Token: ...` comments/token-line mapping. Per-member fallback to
-  `VisualBasicDecompiler`/CodeConverter applies only for constructs the printer rejects
-  (custom events, operator overloads, unsafe/pointer/`stackalloc`/`sizeof`, `goto case/default`,
-  switch expressions in expression position, `await using`, iterator local functions, complex
-  throw expressions); failed member conversion emits an error comment rather than replacing the
-  whole document. `DecompilerLanguageUi`/`SelectedLanguageIndex` map C#=0, IL=1, VB=2, Mixed=3;
+  preserving `' Token: ...` comments/token-line mapping. There is no C#-text conversion fallback:
+  custom events, operator overloads, pattern matching, switch expressions, throw expressions,
+  `await using`, async foreach, iterator local functions, `goto case/default`, `sizeof`,
+  `stackalloc` and unsafe constructs are all printed natively (with VB-specific lowering where VB
+  lacks a matching syntax). `DecompilerLanguageUi`/`SelectedLanguageIndex` map C#=0, IL=1, VB=2, Mixed=3;
   Explorer context menu, View → Language and View expose VB and Mixed `IL with C#`; and
   `VisualBasic`/`VB` profile language values normalize to the same language.
 
@@ -921,9 +920,8 @@ instead.
   on the first open of a fresh editor. Headless tests that check sharing keep both editors open
   at once; `RefreshSemanticTokens` runs semantic classification on a worker with a generation
   check so Roslyn setup does not starve explorer/search UI tests under parallel shards.
-* First VisualBasic decompilation through ICSharpCode.CodeConverter costs several seconds of cold
-  Roslyn/MEF setup and can exceed a 10-second test wait under shard load; `VisualBasicAppTests`
-  waits up to 30 seconds.
+* Visual Basic decompilation uses native `VisualBasicAstPrinter` with no
+  `ICSharpCode.CodeConverter` dependency; there is no cold Roslyn/MEF conversion setup.
 
 ### 41. Roslyn completion simple items use the typed prefix span (12/22/2026 05:40 PM)
 * Roslyn `CompletionItem.Span` can point outside the typed prefix (including an empty-prefix
@@ -932,11 +930,10 @@ instead.
   `CompletionService.GetChangeAsync`. Add-using complex edits are skipped so the manual provider
   keeps the empty-prefix `ReplaceStart == caret` invariant.
 
-### 42. Native VB AST printer boundaries (12/22/2026 06:55 PM)
+### 42. Native VB AST printer boundaries (12/22/2026 06:55 PM; updated 12/30/2026 03:57 PM)
 * `DecompilerService` decompiles a VB token/module to the C# syntax tree once and prints VB directly
-  through `VisualBasicAstPrinter`; `VisualBasicDecompiler`/CodeConverter is only a per-member
-  fallback when the printer throws `VisualBasicPrinterUnsupportedException`. Do not reintroduce a
-  whole-document text-conversion fallback.
+  through `VisualBasicAstPrinter`; `VisualBasicDecompiler` only parses token comment lines and
+  there is no CodeConverter or whole-document text-conversion fallback. Do not reintroduce one.
 * ICSharpCode.Decompiler 11.x AST declaration symbols expose metadata tokens through
   `IEntity.MetadataToken`; `VisualBasicAstPrinter` maps those to dnlib `IMemberDef` for
   `' Token:` comments. VB attributes must immediately precede the declaration, so emit token
@@ -1087,3 +1084,38 @@ instead.
   asserting; checking immediately after the terminated wait is a race under loaded CI runners.
   `DapDebuggerParityTests`, `DapDebuggerTests` and `ExtendedDebuggerLiveTests` use
   `WaitUntilAsync`/`WaitForOutputAsync` helpers for this.
+
+### 54. Visual Basic syntax gaps in C# AST printing (12/30/2026 03:57 PM)
+* VB has no async iterator syntax, so `Async Iterator Function` parses but fails compilation
+  (BC36936); project export disables `AsyncEnumerator` and emits the state machine so exported VB
+  compiles, while the live decompiler printer lowers async foreach to `GetAsyncEnumerator` /
+  `MoveNextAsync` and lowers async using to `DisposeAsync` (Await is forbidden inside VB Finally:
+  BC36943, so async-foreach dispose uses `.AsTask().GetAwaiter().GetResult()`).
+* VB cannot represent compiler-generated names containing angle brackets even as bracketed
+  identifiers; `EscapeIdentifier` sanitizes invalid characters consistently so declarations and
+  references still match. Real explicit-interface implementations need distinct method names plus
+  `Implements Interface.Member`; implicit interface clauses belong only on public members.
+* VB requires `Is`/`IsNot` for reference comparisons under Option Strict On, `RaiseEvent` for event
+  invocation, `Catch ex As Exception` (object catch types become Exception), and nested C#
+  assignment expressions (`num = (state = -1)`) must be lowered to statements. VB `Group By`
+  queries do not yield an `IGrouping` with a `.Key` member, so C# group/continuation queries are
+  printed as `System.Linq.Enumerable.GroupBy(...).OrderByDescending(...)`; extension methods need
+  `Imports System.Runtime.CompilerServices` for `<Extension>` to compile.
+* VB project export uses native per-type decompilation (plus VB syntax splitting for designer
+  files). Single-type decompilation emits the type's `Namespace ... End Namespace` wrapper,
+  because the project's `RootNamespace` cannot be relied on for all namespaces: VB prepends it to
+  namespaces that do not already start with it (for example a decompiled
+  `Namespace System.Windows.Forms` would become `SampleNs.System.Windows.Forms`). VB projects also
+  set `RootNamespace` empty, `GenerateTargetFrameworkAttribute=false` (because `AssemblyInfo.vb`
+  already carries the attribute), and must be verified with a real `dotnet build` of the exported
+  `.vbproj`.
+
+### 55. CLI legacy options and startup cost (12/30/2026 03:57 PM)
+* `dnspy-cli` accepts the legacy dnSpy.Console generated decompiler flags alongside
+  `--option key=value`; bool flags generate `--no-*`/`--dont-*` variants, IL-only flags such as
+  `--bytes`/`--pdb-info` expand to two `DecompilerPreferences` properties, and
+  `--option member-order=mpeft` maps `t/f/e/p/m` to nested/field/event/property/method order.
+* `Program.Run` initializes `CliExtensions.GetHost()` lazily: doing it for every command loads all
+  extension assemblies on decompile/export startup (several seconds cold) and made the CLI Tear
+  model miss Tear's 10 s host-call timeout. Commands that need extensions (`analyze`, `export` BAML,
+  `mcp`) request them on demand.

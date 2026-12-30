@@ -8,12 +8,13 @@ using ICSharpCode.Decompiler.CSharp;
 using ICSharpCode.Decompiler.CSharp.ProjectDecompiler;
 using ICSharpCode.Decompiler.DebugInfo;
 using ICSharpCode.Decompiler.Metadata;
+using ICSharpCode.Decompiler.TypeSystem;
 using DnResource = dnlib.DotNet.Resource;
 using System.Globalization;
 
 namespace DnSpy.Core;
 
-/// <summary>Exports a loaded assembly as a decompiled C# project on disk.</summary>
+/// <summary>Exports a loaded assembly as a decompiled C# or Visual Basic project on disk.</summary>
 public sealed class ProjectExporter
 {
     // ---------------------------------------------------------------------
@@ -239,7 +240,10 @@ public sealed class ProjectExporter
                     extraReferences,
                     resourceMetadata,
                     progressIndicator,
-                    cancellationToken);
+                    cancellationToken)
+                {
+                    MaxDegreeOfParallelism = options.NumberOfThreads <= 0 ? Environment.ProcessorCount : options.NumberOfThreads,
+                };
 
                 var inMemoryImage = assembly.GetInMemoryModuleBytes(exportModule);
                 using var peFile = inMemoryImage is null
@@ -250,6 +254,7 @@ public sealed class ProjectExporter
 
                 ProjectExportPostProcessor.Apply(
                     assembly,
+                    exportModule,
                     options,
                     projectDirectory,
                     projectFilePath,
@@ -547,36 +552,16 @@ public sealed class ProjectExporter
         UsePrimaryConstructorSyntaxForNonRecordTypes = true,
     };
 
-    private static DecompilerSettings CreateSettings(ProjectExportOptions options) => new(LanguageVersion.Latest)
+    private static DecompilerSettings CreateSettings(ProjectExportOptions options)
     {
-        ThrowOnAssemblyResolveErrors = false,
-        ShowXmlDocumentation = true,
-        UseDebugSymbols = options.IncludeDebugInfo,
-        UseSdkStyleProjectFormat = options.UseSdkStyleProjectFormat,
-        FileScopedNamespaces = true,
-        NullableReferenceTypes = true,
-        DecompileMemberBodies = true,
-        NativeIntegers = true,
-        NumericIntPtr = true,
-        AsyncAwait = true,
-        AsyncEnumerator = true,
-        YieldReturn = true,
-        StringInterpolation = true,
-        SwitchExpressions = true,
-        RecursivePatternMatching = true,
-        Ranges = true,
-        FunctionPointers = true,
-        RequiredMembers = true,
-        InitAccessors = true,
-        RecordClasses = true,
-        RecordStructs = true,
-        ParamsCollections = true,
-        RefReadOnlyParameters = true,
-        ScopedRef = true,
-        Utf8StringLiterals = true,
-        FirstClassSpanTypes = true,
-        UsePrimaryConstructorSyntaxForNonRecordTypes = true,
-    };
+        var preferences = options.Preferences ?? new DecompilerPreferences();
+        var settings = DecompilerService.CreateSettings(preferences);
+        settings.ThrowOnAssemblyResolveErrors = false;
+        settings.UseDebugSymbols = options.IncludeDebugInfo && preferences.UseDebugSymbols;
+        settings.UseSdkStyleProjectFormat = options.UseSdkStyleProjectFormat;
+        settings.CSharpFormattingOptions.IndentationString = string.IsNullOrEmpty(preferences.IndentationString) ? "\t" : preferences.IndentationString;
+        return settings;
+    }
 
     private static void EnableNullableInProject(string projectFile)
     {
@@ -683,6 +668,13 @@ public sealed class ProjectExporter
             _resourceMetadata = resourceMetadata;
             _cancellationToken = cancellationToken;
             ProgressIndicator = progressIndicator;
+        }
+
+        protected override CSharpDecompiler CreateDecompiler(DecompilerTypeSystem ts)
+        {
+            var decompiler = base.CreateDecompiler(ts);
+            DecompilerService.ConfigureDecompiler(decompiler, _options.Preferences ?? new DecompilerPreferences());
+            return decompiler;
         }
 
         protected override IEnumerable<ProjectItemInfo> WriteResourceFilesInProject(MetadataFile module)

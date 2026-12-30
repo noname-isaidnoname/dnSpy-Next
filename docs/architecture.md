@@ -3,7 +3,7 @@
 ## Repository layout
 
 - `src/DnSpy.Core/` — UI-free engine: metadata/workspace (`AssemblyWorkspace`, `LoadedAssembly`,
-  lazy explorer tree), C#/IL decompilation (`DecompilerService`), metadata overview/resources
+  lazy explorer tree), C#/Visual Basic/IL decompilation (`DecompilerService`, `VisualBasicAstPrinter`), metadata overview/resources
   (`MetadataService`), search (`Search/AssemblySearchService`), analysis
   (`Analysis/AssemblyAnalyzer`), project export (`Export/ProjectExporter`), syntax highlighting and
   text search (`Text/`), metadata rename + in-memory edit tracking + Save As
@@ -21,7 +21,8 @@
   read-only renderer, `EditableCodeView` AvaloniaEdit wrapper), `Services/ThemeManager` +
   `ExtensionHost`, `Automation/AutomationRunner` (headless scripted UI automation), `Assets/Icons`.
 - `src/DnSpy.Cli/` — `dnspy-cli` headless CLI: info/list/decompile/il/metadata/search/analyze/
-  export/tokens/mcp.
+  export/tokens/mcp, including C#/VB/IL languages, `--spaces`, `--threads`, `--option` and
+  dnSpy.Console-compatible decompiler flags.
 - `src/DnSpy.App.Tests` (Avalonia.Headless + xunit v3) and `tests/DnSpy.Extensions.Tests` and
   `tests/DnSpy.Core.Tests` (xunit 2).
 - `samples/DnSpy.SampleLibrary` (rich C# sample), `samples/DnSpy.SampleConsole` (debuggee).
