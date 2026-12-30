@@ -524,7 +524,9 @@ namespace System.Windows.Controls
     public class TreeView : ItemsControl
     {
         public object? SelectedItem { get; set; }
+#pragma warning disable CS0067
         public event EventHandler? SelectedItemChanged;
+#pragma warning restore CS0067
     }
     public class TreeViewItem : ItemsControl { public bool IsExpanded { get; set; } public bool IsSelected { get; set; } public object? Header { get; set; } }
 }

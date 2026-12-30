@@ -258,7 +258,9 @@ internal sealed class LegacyTreeView : ITreeView
     public TreeNodeData[] SelectedItems => _selected.ToArray();
     public TreeNodeData[] TopLevelSelection => ComputeTopLevelSelection();
     public event EventHandler<TreeViewSelectionChangedEventArgs>? SelectionChanged;
+#pragma warning disable CS0067
     public event EventHandler<TreeViewNodeRemovedEventArgs>? NodeRemoved;
+#pragma warning restore CS0067
 
     public LegacyTreeView(Guid guid, TreeViewOptions? options)
     {

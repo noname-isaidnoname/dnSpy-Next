@@ -9,6 +9,8 @@
     <DefineConstants>$(DefineConstants);NET_4_0;NET_4_5;NET_4_6;MONO;WIN_PLATFORM;MULTIPLEX_OS;MONO_DATACONVERTER_STATIC_METHODS</DefineConstants>
     <DnSpyTargetsWindows Condition="$(RuntimeIdentifier.StartsWith('win')) Or ('$(RuntimeIdentifier)' == '' And '$(OS)' == 'Windows_NT')">true</DnSpyTargetsWindows>
     <DefineConstants Condition="'$(DnSpyTargetsWindows)' == 'true'">$(DefineConstants);WINDOWS</DefineConstants>
+    <!-- Ported Mono debugger sources are nullable-unaware and contain compatibility fields for protocol completeness. -->
+    <NoWarn>$(NoWarn);CS0169;CS0219;CS0414;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Diagnostics.NETCore.Client" />
