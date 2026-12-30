@@ -1,10 +1,6 @@
 using System.Diagnostics;
 using DnSpy.App.Services;
-using DnSpy.App.Services;
-using DnSpy.App.Services;
 using DnSpy.Core;
-using DnSpy.Core.Text;
-using DnSpy.Core.Text;
 using DnSpy.Core.Text;
 
 namespace DnSpy.App.ViewModels;
