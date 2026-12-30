@@ -17,6 +17,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\DnSpy.App\DnSpy.App.csproj" />
+    <ProjectReference Include="..\..\src\LegacyCompat\PresentationFramework\PresentationFramework.csproj" />
     <ProjectReference Include="..\..\src\LegacyCompat\System.ComponentModel.Composition\System.ComponentModel.Composition.csproj" />
     <ProjectReference Include="..\..\src\LegacyCompat\dnSpy.Contracts.Logic\dnSpy.Contracts.Logic.csproj" />
     <ProjectReference Include="..\..\src\LegacyCompat\dnSpy.Contracts.DnSpy\dnSpy.Contracts.DnSpy.csproj" />

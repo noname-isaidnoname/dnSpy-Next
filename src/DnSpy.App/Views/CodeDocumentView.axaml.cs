@@ -2351,8 +2351,16 @@ public partial class CodeDocumentView : UserControl
             {
                 try
                 {
-                    if (captured.CanExecute?.Invoke() != false)
+                    if (captured.ExecuteWithContext is not null)
+                    {
+                        if (captured.CanExecuteWithContext?.Invoke(context) == false)
+                            return;
+                        captured.ExecuteWithContext(context);
+                    }
+                    else if (captured.CanExecute?.Invoke() != false)
+                    {
                         captured.Execute();
+                    }
                 }
                 catch { }
             };

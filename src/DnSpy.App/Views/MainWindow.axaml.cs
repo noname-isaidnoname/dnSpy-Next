@@ -40,7 +40,7 @@ public partial class MainWindow : Window
     private readonly List<MenuItem> _extensionMenuItems = new();
     private readonly List<Control> _extensionPanelControls = new();
     private readonly List<Button> _extensionPanelButtons = new();
-    private readonly List<Button> _extensionToolBarButtons = new();
+    private readonly List<Control> _extensionToolBarButtons = new();
     private bool _windowGeometryRestored;
     private bool _bookmarkChordB;
     private bool _updatingDebugToolbar;
@@ -152,6 +152,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             SaveWindowGeometry();
+            try { _vm?.Extensions.RaiseMainWindowClosed(); } catch { }
             try { _vm?.ShutdownExtensions(); } catch { }
             try { DebugIntegration?.Dispose(); } catch { }
             DebugIntegration = null;
@@ -164,6 +165,15 @@ public partial class MainWindow : Window
     private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
     {
         SaveWindowGeometry();
+        if (_vm is not null && !_forceClose)
+        {
+            var legacyArgs = new System.ComponentModel.CancelEventArgs();
+            if (_vm.Extensions.RaiseMainWindowClosing(legacyArgs) || legacyArgs.Cancel)
+            {
+                e.Cancel = true;
+                return;
+            }
+        }
         if (!_forceClose && _vm?.HasModifiedDocumentsOrAssemblies == true)
         {
             e.Cancel = true;
@@ -228,6 +238,9 @@ public partial class MainWindow : Window
             _vm.RequestOpenUrl -= OnRequestOpenUrl;
             _vm.DebugAttachRequested -= OnDebugAttachRequested;
             _vm.RestartAsAdministratorStarted -= OnRestartAsAdministratorStarted;
+            _vm.Extensions.ContributionsChanged -= OnExtensionContributionsChanged;
+            _vm.Extensions.ToolWindowOpenRequested -= OnExtensionToolWindowOpenRequested;
+            _vm.Extensions.ToolWindowCloseRequested -= OnExtensionToolWindowCloseRequested;
             _vm.PropertyChanged -= OnViewModelPropertyChanged;
         }
         _vm = DataContext as MainWindowViewModel;
@@ -274,6 +287,7 @@ public partial class MainWindow : Window
             _vm.PropertyChanged += OnViewModelPropertyChanged;
             _vm.Extensions.ContributionsChanged += OnExtensionContributionsChanged;
             _vm.Extensions.ToolWindowOpenRequested += OnExtensionToolWindowOpenRequested;
+            _vm.Extensions.ToolWindowCloseRequested += OnExtensionToolWindowCloseRequested;
         }
         SyncExtensionContributions();
         UpdateTabGroupLayout();
@@ -649,7 +663,13 @@ public partial class MainWindow : Window
 
     private void OnRequestOpenUrl(object? sender, string url) => _ = OpenUrlAsync(url);
 
-    private void OnRestartAsAdministratorStarted(object? sender, EventArgs e) => Close();
+    private void OnRestartAsAdministratorStarted(object? sender, EventArgs e)
+    {
+        // Saving/confirmation already ran before the elevated process was launched; force-close so the
+        // unsaved-changes prompt isn't shown a second time and a canceled prompt can't leave a duplicate instance.
+        _forceClose = true;
+        Close();
+    }
 
     private async void OnDebugAttachRequested(object? sender, (int? Pid, string? ProcessName) request)
     {
@@ -1321,6 +1341,11 @@ public partial class MainWindow : Window
     {
         if (_vm is null)
             return;
+        if (_vm.Extensions.TryExecuteLegacyKeyBinding(e.Key, e.KeyModifiers))
+        {
+            e.Handled = true;
+            return;
+        }
         var ctrl = IsCtrl(e);
         var shift = IsShift(e);
         var alt = IsAlt(e);
@@ -3506,8 +3531,16 @@ public partial class MainWindow : Window
             {
                 try
                 {
-                    if (captured.CanExecute?.Invoke() != false)
+                    if (captured.ExecuteWithContext is not null)
+                    {
+                        if (captured.CanExecuteWithContext?.Invoke(context) == false)
+                            return;
+                        captured.ExecuteWithContext(context);
+                    }
+                    else if (captured.CanExecute?.Invoke() != false)
+                    {
                         captured.Execute();
+                    }
                 }
                 catch { }
             };
@@ -4520,6 +4553,7 @@ public partial class MainWindow : Window
     }
 
     private void OnExtensionToolWindowOpenRequested(object? sender, string id) => ShowExtensionPanelById(id);
+    private void OnExtensionToolWindowCloseRequested(object? sender, string id) => _vm?.HideToolWindow(id);
 
     /// <summary>Shows an extension dock-panel/tool-window contribution by id.</summary>
     public bool ShowExtensionPanelById(string id)
@@ -4551,22 +4585,40 @@ public partial class MainWindow : Window
         var commands = _vm.Extensions.Commands.ToDictionary(c => c.Id, StringComparer.Ordinal);
         foreach (var item in _vm.Extensions.ToolBarItems.OrderBy(t => t.Order))
         {
-            if (!commands.TryGetValue(item.CommandId, out var command))
-                continue;
-            var button = new Button { Content = item.Title };
-            button.Classes.Add("toolbar");
-            ToolTip.SetTip(button, item.ToolTip ?? command.Title);
-            button.Click += (_, _) =>
+            Control? control = null;
+            if (item.CreateView is not null)
             {
                 try
                 {
-                    if (command.CanExecute?.Invoke() != false)
-                        command.Execute();
+                    var created = item.CreateView();
+                    control = created as Control ?? new TextBlock { Text = created?.ToString() ?? item.Title, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
                 }
-                catch { }
-            };
-            MainToolBarPanel.Children.Add(button);
-            _extensionToolBarButtons.Add(button);
+                catch (Exception ex)
+                {
+                    control = new TextBlock { Text = "Classic toolbar object failed: " + ex.Message, Foreground = Brushes.OrangeRed, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+                }
+                ToolTip.SetTip(control, item.ToolTip ?? item.Title);
+            }
+            else if (commands.TryGetValue(item.CommandId, out var command))
+            {
+                var button = new Button { Content = item.Title };
+                button.Classes.Add("toolbar");
+                ToolTip.SetTip(button, item.ToolTip ?? command.Title);
+                button.Click += (_, _) =>
+                {
+                    try
+                    {
+                        if (command.CanExecute?.Invoke() != false)
+                            command.Execute();
+                    }
+                    catch { }
+                };
+                control = button;
+            }
+            if (control is null)
+                continue;
+            MainToolBarPanel.Children.Add(control);
+            _extensionToolBarButtons.Add(control);
         }
     }
 

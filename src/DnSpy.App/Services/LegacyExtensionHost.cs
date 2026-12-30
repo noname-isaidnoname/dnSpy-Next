@@ -1,4 +1,5 @@
 using System.Collections;
+using System.ComponentModel;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reflection;
@@ -30,6 +31,8 @@ using DnSpy.App.Automation;
 using DnSpy.Core;
 using DnSpy.Extensions;
 using AbstractionsExtensionInfo = DnSpy.Extensions.ExtensionInfo;
+using WpfControls = System.Windows.Controls;
+using WpfFrameworkElement = System.Windows.FrameworkElement;
 using AbstractionsIAppSettingsPageProvider = DnSpy.Extensions.IAppSettingsPageProvider;
 using LegacyAutoLoadedLoadType = dnSpy.Contracts.Extension.AutoLoadedLoadType;
 using LegacyIAutoLoaded = dnSpy.Contracts.Extension.IAutoLoaded;
@@ -102,12 +105,13 @@ public sealed class LegacyDecompilerDescriptor
 internal sealed class LegacyDecompilerOutput : IDecompilerOutput
 {
     private readonly StringBuilder _sb = new();
+    private readonly Dictionary<string, object?> _customData = new(StringComparer.Ordinal);
     private int _indent;
     private bool _atLineStart = true;
 
     public int Length => _sb.Length;
     public int NextPosition => _sb.Length;
-    public bool UsesCustomData => false;
+    public bool UsesCustomData => _customData.Count > 0;
 
     public void IncreaseIndent() => _indent++;
     public void DecreaseIndent() { if (_indent > 0) _indent--; }
@@ -137,7 +141,7 @@ internal sealed class LegacyDecompilerOutput : IDecompilerOutput
     }
     public void Write(string text, object? reference, DecompilerReferenceFlags flags, object color) => Write(text, color);
     public void Write(string text, int index, int length, object? reference, DecompilerReferenceFlags flags, object color) => Write(text, index, length, color);
-    public void AddCustomData<TData>(string id, TData data) { }
+    public void AddCustomData<TData>(string id, TData data) => _customData[id ?? ""] = data;
     public override string ToString() => _sb.ToString();
 }
 
@@ -161,6 +165,9 @@ public sealed class LegacyExtensionHost
     private LegacyTreeProvider? _treeProvider;
     private LegacySettingsService? _settings;
     private LegacyMessageBoxService? _messageBox;
+    private readonly Dictionary<Guid, Func<ToolWindowContent?>> _toolWindowContentLookups = new();
+    private LegacyUiObjectAdapter? _uiAdapter;
+    private LegacyDocumentTreeView? _documentTreeView;
     private bool _appLoaded;
     private bool _shutdown;
 
@@ -177,17 +184,34 @@ public sealed class LegacyExtensionHost
 
     public void Discover(IReadOnlyList<string> files, IReadOnlyList<string> scanDirectories)
     {
+        _toolWindowContentLookups.Clear();
         if (files.Count == 0)
             return;
         var profile = _host.ProfileDirectory ?? Path.Combine(Path.GetTempPath(), "dnspy-next-profile");
         _settings = new LegacySettingsService(profile);
         _messageBox = new LegacyMessageBoxService(_host);
         MsgBox.SetInstance(_messageBox);
+        _uiAdapter = new LegacyUiObjectAdapter(_host);
         AppDirectories.BinDirectory = AppContext.BaseDirectory;
         AppDirectories.DataDirectory = profile;
         AppDirectories.SettingsFilename = Path.Combine(profile, "dnSpy.xml");
 
-        var services = new LegacyHostServices(_host, _settings, _messageBox, new LegacyOutputService(_host), new LegacyToolWindowService(_host), new LegacyCommandLineArgs());
+        var wpfCommandService = new LegacyWpfCommandService(_host);
+        var documentTreeView = new LegacyDocumentTreeView(_host, wpfCommandService);
+        _documentTreeView = documentTreeView;
+        var documentTabService = new LegacyDocumentTabService(_host, documentTreeView);
+        var commandLineArgs = new LegacyCommandLineArgs();
+        var appWindow = new LegacyAppWindowService(_host, wpfCommandService, commandLineArgs);
+        var toolWindowService = new LegacyToolWindowService(_host) { ContentResolver = ResolveToolWindowContent };
+        var services = new LegacyHostServices(_host, _settings, _messageBox, new LegacyOutputService(_host), toolWindowService, commandLineArgs);
+        services.RegisterService(appWindow);
+        services.RegisterService(documentTabService);
+        services.RegisterService(documentTreeView);
+        services.RegisterService(new LegacyTreeViewService());
+        services.RegisterService(wpfCommandService);
+        services.RegisterService(new LegacySettingsServiceFactory(profile));
+        services.RegisterService(new LegacyThemeService());
+        services.RegisterService(new LegacyServiceLocator(services));
         var loadedAssemblies = new List<(Assembly Assembly, string Path)>();
         foreach (var file in files.OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
         {
@@ -348,6 +372,9 @@ public sealed class LegacyExtensionHost
             AssemblyTreeExtensionPoints.RemoveProvider(_treeProvider);
         _treeProvider = null;
     }
+
+    private ToolWindowContent? ResolveToolWindowContent(Guid guid) =>
+        _toolWindowContentLookups.TryGetValue(guid, out var factory) ? factory() : null;
 
     public void SaveSettings() => _settings?.Save();
 
@@ -547,32 +574,44 @@ public sealed class LegacyExtensionHost
         var displayHeader = CleanMenuHeader(header ?? captured.GetHeader(defaultContext) ?? type.Name);
         var isContext = string.IsNullOrWhiteSpace(ownerGuid);
         var key = NormalizeShortcut(gesture ?? captured.GetInputGestureText(defaultContext));
-        _host.RegisterCommand(new ExtensionCommand(commandId, displayHeader, () =>
+        Func<ExtensionContextMenuContext, bool> canExecuteWithContext = live =>
         {
             try
             {
-                var ctx = CreateDefaultMenuContext(ownerGuid, null);
+                var ctx = CreateDefaultMenuContext(ownerGuid, null, live.Target, live);
+                return captured.IsVisible(ctx) && captured.IsEnabled(ctx);
+            }
+            catch (Exception ex)
+            {
+                _host.Log("Classic menu item '" + displayHeader + "' predicate failed: " + ex.Message, ExtensionLogLevel.Warning);
+                return false;
+            }
+        };
+        Action<ExtensionContextMenuContext> executeWithContext = live =>
+        {
+            try
+            {
+                var ctx = CreateDefaultMenuContext(ownerGuid, null, live.Target, live);
                 captured.Execute(ctx);
             }
             catch (Exception ex)
             {
                 _host.Log("Classic menu item '" + displayHeader + "' failed: " + ex, ExtensionLogLevel.Error);
             }
-        }, () => true, key, extensionId));
+        };
+        _host.RegisterCommand(new ExtensionCommand(commandId, displayHeader, () =>
+        {
+            var target = InferContextTarget();
+            var ctx = CreateDefaultMenuContext(ownerGuid, null, target);
+            try { captured.Execute(ctx); }
+            catch (Exception ex) { _host.Log("Classic menu item '" + displayHeader + "' failed: " + ex, ExtensionLogLevel.Error); }
+        }, () => true, key, extensionId, canExecuteWithContext, executeWithContext));
         if (isContext)
         {
             foreach (var target in new[] { ExtensionContextMenuTarget.ExplorerTree, ExtensionContextMenuTarget.CodeDocument })
             {
                 var capturedTarget = target;
-                Func<ExtensionContextMenuContext, bool> predicate = _ =>
-                {
-                    try
-                    {
-                        var oldContext = CreateDefaultMenuContext(ownerGuid, null, capturedTarget);
-                        return captured.IsVisible(oldContext) && captured.IsEnabled(oldContext);
-                    }
-                    catch { return true; }
-                };
+                Func<ExtensionContextMenuContext, bool> predicate = live => canExecuteWithContext(live with { Target = capturedTarget });
                 _host.RegisterContextMenuItem(new ExtensionContextMenuEntry(extensionId, target, displayHeader, commandId, predicate, key,
                     groupOrder + (int)(order % 100000)));
             }
@@ -591,7 +630,11 @@ public sealed class LegacyExtensionHost
     {
         IToolBarButton? button;
         try { button = composition.CreateInstance(type) as IToolBarButton; }
-        catch { return; }
+        catch (Exception ex)
+        {
+            _host.Log("Classic toolbar button '" + type.FullName + "' could not be created: " + ex.Message, ExtensionLogLevel.Warning);
+            return;
+        }
         if (button is null) return;
         var attr = GetAttributeData(type, "dnSpy.Contracts.ToolBars.ExportToolBarButtonAttribute");
         var header = attr is not null ? GetNamedString(attr, "Header") : null;
@@ -614,15 +657,34 @@ public sealed class LegacyExtensionHost
     {
         IToolBarObject? obj;
         try { obj = composition.CreateInstance(type) as IToolBarObject; }
-        catch { return; }
+        catch (Exception ex)
+        {
+            _host.Log("Classic toolbar object '" + type.FullName + "' could not be created: " + ex.Message, ExtensionLogLevel.Warning);
+            return;
+        }
         if (obj is null) return;
         var attr = GetAttributeData(type, "dnSpy.Contracts.ToolBars.ExportToolBarObjectAttribute");
         var order = attr is not null ? GetNamedDouble(attr, "Order", 0) : 0;
         var title = type.Name;
-        var commandId = "legacy-toolbar-obj:" + extensionId + ":" + (type.FullName ?? type.Name);
-        _host.RegisterCommand(new ExtensionCommand(commandId, title, () => { }, null, null, extensionId));
-        _host.RegisterToolBarItem(new ExtensionToolBarItem(extensionId, commandId, title, commandId, null, title, order));
-        features.Add(new ExtensionFeature("legacy-toolbar-obj:" + commandId, title, "Classic toolbar object", "Toolbars"));
+        var id = "legacy-toolbar-obj:" + extensionId + ":" + (type.FullName ?? type.Name);
+        _host.RegisterToolBarItem(new ExtensionToolBarItem(extensionId, id, title, "", null, title, order, () =>
+        {
+            object? ui;
+            try
+            {
+                var context = CreateDefaultToolBarContext();
+                if (!obj.IsVisible(context))
+                    return new StackPanel();
+                ui = obj.GetUIObject(context, null);
+            }
+            catch (Exception ex)
+            {
+                _host.WriteOutput("Classic toolbar object '" + title + "' failed to create its UI: " + ex.Message, ExtensionLogLevel.Warning, "Extensions");
+                return _uiAdapter!.CreateControl("Classic toolbar object '" + title + "' failed: " + ex.Message, title);
+            }
+            return _uiAdapter!.CreateControl(ui, title);
+        }));
+        features.Add(new ExtensionFeature("legacy-toolbar-obj:" + id, title, "Classic toolbar object", "Toolbars"));
     }
 
     private void AdaptToolWindowProvider(LegacyExtensionRecord record, Type type, LegacyComposition composition,
@@ -652,6 +714,7 @@ public sealed class LegacyExtensionHost
                 catch (Exception ex) { _host.Log("Classic tool window '" + guid + "' failed: " + ex, ExtensionLogLevel.Warning); }
                 return cached;
             }
+            _toolWindowContentLookups[guid] = () => GetContent();
             var titleContent = GetContent();
             var title = titleContent?.Title;
             if (string.IsNullOrWhiteSpace(title)) title = record.Name + " Tool Window";
@@ -687,7 +750,7 @@ public sealed class LegacyExtensionHost
             if (page is null) continue;
             var title = string.IsNullOrWhiteSpace(page.Title) ? type.Name : page.Title;
             var id = "legacy:settings:" + page.Guid.ToString("D");
-            _host.RegisterSettingsPage(new LegacySettingsPageAdapter(page, id, title, extensionId));
+            _host.RegisterSettingsPage(new LegacySettingsPageAdapter(page, id, title, extensionId, _uiAdapter!));
             features.Add(new ExtensionFeature("legacy-settings:" + id, title, "Classic options page", "Settings"));
         }
     }
@@ -700,82 +763,153 @@ public sealed class LegacyExtensionHost
         Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary),
     };
 
-    private static Control CreateLegacyToolWindowControl(string title, ToolWindowContent content)
+    private Control CreateLegacyToolWindowControl(string title, ToolWindowContent content)
     {
         object? ui;
         try { ui = content.UIObject; }
         catch (Exception ex)
         {
-            return CreateLegacyMessageControl(title + "\nCould not create UI: " + ex.Message);
+            return _uiAdapter!.CreateControl("Could not create UI: " + ex.Message, title);
         }
-        if (ui is Control control)
-            return control;
-        if (ui is string text)
-        {
-            return new StackPanel
-            {
-                Spacing = 6,
-                Margin = new Thickness(10),
-                Children =
-                {
-                    new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary) },
-                    new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary) },
-                },
-            };
-        }
-        var panel = new StackPanel { Spacing = 4, Margin = new Thickness(10) };
-        panel.Children.Add(new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary) });
-        if (ui is null)
-        {
-            panel.Children.Add(new TextBlock { Text = "(no UI object)", Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary) });
-            return panel;
-        }
-        panel.Children.Add(new TextBlock { Text = ui.GetType().FullName ?? ui.GetType().Name, FontSize = 11, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted) });
-        var props = ui.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.CanRead && p.GetIndexParameters().Length == 0)
-            .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
-            .Take(64)
-            .ToList();
-        if (props.Count == 0)
-        {
-            panel.Children.Add(new TextBlock { Text = ui.ToString() ?? "", TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary) });
-        }
-        else
-        {
-            foreach (var prop in props)
-            {
-                string value;
-                try { value = prop.GetValue(ui)?.ToString() ?? ""; }
-                catch (Exception ex) { value = "<" + ex.GetType().Name + ">"; }
-                panel.Children.Add(new TextBlock
-                {
-                    Text = prop.Name + ": " + value,
-                    TextWrapping = TextWrapping.Wrap,
-                    Foreground = new SolidColorBrush(ThemeManager.Current.TextPrimary),
-                });
-            }
-        }
-        return new ScrollViewer { Content = panel, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+        return _uiAdapter!.CreateControl(ui, title);
     }
 
-    private IMenuItemContext CreateDefaultMenuContext(string? ownerGuid, object? extra, ExtensionContextMenuTarget target = ExtensionContextMenuTarget.ExplorerTree)
+    private ExtensionContextMenuTarget InferContextTarget()
+    {
+        var vm = _host.OwnerViewModel;
+        if (vm is null)
+            return ExtensionContextMenuTarget.ExplorerTree;
+        if (vm.Explorer.SelectedNode is { IsPlaceholder: false })
+            return ExtensionContextMenuTarget.ExplorerTree;
+        return vm.ActiveDocument is not null ? ExtensionContextMenuTarget.CodeDocument : ExtensionContextMenuTarget.ExplorerTree;
+    }
+
+    private ExtensionContextMenuContext CaptureLiveContext(ExtensionContextMenuTarget target)
+    {
+        var vm = _host.OwnerViewModel;
+        if (target == ExtensionContextMenuTarget.CodeDocument)
+        {
+            var doc = vm?.ActiveDocument;
+            return new ExtensionContextMenuContext(
+                ExtensionContextMenuTarget.CodeDocument,
+                doc?.Assembly,
+                doc?.Node,
+                doc?.EntityToken ?? doc?.Node?.Token ?? 0,
+                doc?.Kind.ToString(),
+                doc?.IsModified == true,
+                doc?.IsEditableIl == true);
+        }
+        var selected = vm?.Explorer.SelectedNode is { IsPlaceholder: false } node ? node.Node : null;
+        return new ExtensionContextMenuContext(
+            ExtensionContextMenuTarget.ExplorerTree,
+            selected?.Assembly,
+            selected,
+            selected?.Token ?? 0,
+            null,
+            false,
+            false);
+    }
+
+    private IMenuItemContext CreateDefaultMenuContext(string? ownerGuid, object? extra, ExtensionContextMenuTarget target = ExtensionContextMenuTarget.ExplorerTree, ExtensionContextMenuContext? live = null)
     {
         Guid menuGuid;
         if (string.IsNullOrWhiteSpace(ownerGuid))
             menuGuid = Guid.TryParse(MenuConstants.CTX_MENU_GUID, out var ctxg) ? ctxg : Guid.NewGuid();
         else
             menuGuid = Guid.TryParse(ownerGuid, out var mg) ? mg : Guid.NewGuid();
-        var creatorGuidText = target == ExtensionContextMenuTarget.CodeDocument
+        var actualTarget = live?.Target ?? target;
+        var effective = live ?? CaptureLiveContext(actualTarget);
+        var creatorGuidText = actualTarget == ExtensionContextMenuTarget.CodeDocument
             ? MenuConstants.GUIDOBJ_DOCUMENTVIEWERCONTROL_GUID
             : MenuConstants.GUIDOBJ_DOCUMENTS_TREEVIEW_GUID;
         var creatorGuid = Guid.TryParse(creatorGuidText, out var cg) ? cg : Guid.Empty;
         var objs = new List<GuidObject>();
-        if (_host.OwnerViewModel?.Explorer.SelectedNode is { IsPlaceholder: false } node && node.Node.Assembly is not null)
-            objs.Add(new GuidObject(creatorGuid, Array.Empty<TreeNodeData>()));
+        var vm = _host.OwnerViewModel;
+        var nodes = new List<TreeNodeData>();
+        var codeDocument = actualTarget == ExtensionContextMenuTarget.CodeDocument ? vm?.ActiveDocument : null;
+        if (actualTarget == ExtensionContextMenuTarget.ExplorerTree)
+        {
+            var selectedNodes = vm?.Explorer.GetSelectedNodes()
+                .Select(n => n.Node)
+                .Where(n => n.Assembly is not null)
+                .ToList() ?? new List<AssemblyTreeNode>();
+            if (effective.Node is { } liveNode && liveNode.Assembly is not null)
+            {
+                nodes.Add(LegacyContextTreeNodes.FromAssemblyNode(liveNode));
+                // Preserve multi-selection when the live context node is part of the current explorer selection.
+                if (selectedNodes.Any(n => ReferenceEquals(n, liveNode) ||
+                    (n.Token == liveNode.Token && ReferenceEquals(n.Assembly, liveNode.Assembly) && n.Kind == liveNode.Kind)))
+                {
+                    foreach (var other in selectedNodes)
+                    {
+                        if (ReferenceEquals(other, liveNode) || (other.Token == liveNode.Token && ReferenceEquals(other.Assembly, liveNode.Assembly) && other.Kind == liveNode.Kind))
+                            continue;
+                        nodes.Add(LegacyContextTreeNodes.FromAssemblyNode(other));
+                    }
+                }
+            }
+            else
+            {
+                foreach (var selectedNode in selectedNodes)
+                    nodes.Add(LegacyContextTreeNodes.FromAssemblyNode(selectedNode));
+            }
+        }
+        else
+        {
+            if (codeDocument is not null)
+                nodes.Add(LegacyContextTreeNodes.FromCodeDocument(codeDocument));
+            else if (effective.Node is { } liveNode)
+                nodes.Add(LegacyContextTreeNodes.FromAssemblyNode(liveNode));
+            else if (effective.Token != 0)
+                nodes.Add(new LegacyBridgeNode("Document", MapContextTokenGuid(effective.Token),
+                    new NodePathName(MapContextTokenGuid(effective.Token), "document"), new LegacyBridgeTokenProvider(effective.Token)));
+        }
+        object? creatorObject = actualTarget == ExtensionContextMenuTarget.CodeDocument
+            ? (codeDocument is not null ? new LegacyDocumentViewerContext(codeDocument) : null)
+            : _documentTreeView;
+        var creator = new GuidObject(creatorGuid, creatorObject);
+        objs.Add(creator);
+        if (nodes.Count > 0)
+        {
+            objs.Add(new GuidObject(MenuConstants.GUIDOBJ_TREEVIEW_NODES_ARRAY_GUID, nodes.ToArray()));
+            foreach (var treeNode in nodes)
+                objs.Add(new GuidObject(MenuConstants.GUIDOBJ_UNKNOWN_GUID, treeNode));
+        }
+        if (actualTarget == ExtensionContextMenuTarget.CodeDocument)
+        {
+            var viewer = codeDocument is not null ? new LegacyDocumentViewerContext(codeDocument) : null;
+            if (viewer is not null)
+                objs.Add(new GuidObject(MenuConstants.GUIDOBJ_DOCUMENTVIEWER_GUID, viewer));
+            var token = effective.Token != 0 ? effective.Token : codeDocument?.EntityToken ?? codeDocument?.Node?.Token ?? 0;
+            if (token != 0)
+                objs.Add(new GuidObject(MenuConstants.GUIDOBJ_CODE_REFERENCE_GUID, new dnSpy.Contracts.Documents.Tabs.DocViewer.TextReference(
+                    new LegacyBridgeTokenProvider(token), codeDocument?.Title ?? effective.DocumentKind)));
+        }
+        else
+        {
+            var tokenNode = nodes.OfType<IMDTokenNode>().FirstOrDefault(n => n.Reference is not null && n.Reference.MDToken.Raw != 0);
+            if (tokenNode?.Reference is { } tokenRef)
+                objs.Add(new GuidObject(MenuConstants.GUIDOBJ_CODE_REFERENCE_GUID, new dnSpy.Contracts.Documents.Tabs.DocViewer.TextReference(
+                    tokenRef, tokenNode.ToString())));
+        }
         if (extra is not null)
             objs.Add(new GuidObject(creatorGuid, extra));
-        var creator = objs.Count > 0 ? objs[0] : new GuidObject(creatorGuid, null);
         return new LegacyMenuItemContext(menuGuid, creator, objs);
+    }
+
+    private static Guid MapContextTokenGuid(int token)
+    {
+        var table = (uint)token >> 24;
+        var guid = table switch
+        {
+            0x06 => DocumentTreeViewConstants.METHOD_NODE_GUID,
+            0x02 => DocumentTreeViewConstants.TYPE_NODE_GUID,
+            0x04 => DocumentTreeViewConstants.FIELD_NODE_GUID,
+            0x17 => DocumentTreeViewConstants.PROPERTY_NODE_GUID,
+            0x14 => DocumentTreeViewConstants.EVENT_NODE_GUID,
+            _ => DocumentTreeViewConstants.PEDOCUMENT_NODE_GUID,
+        };
+        return Guid.TryParse(guid, out var value) ? value : Guid.Empty;
     }
 
     private IToolBarItemContext CreateDefaultToolBarContext() => new LegacyToolBarContext();
@@ -1148,21 +1282,41 @@ internal sealed class LegacyTreeProvider : IAssemblyTreeExtensionProvider
 
 internal sealed class LegacyOwnerTreeNode : ITreeNode
 {
+    private readonly List<ITreeNode> _children = new();
+    private readonly LegacyTreeView _treeView = new(new Guid("E0ABA20F-5CD7-4CFD-A9D4-F9F3C655DD4A"), new TreeViewOptions());
+    public ITreeView TreeView => _treeView;
     public TreeNodeData Data { get; }
     public ITreeNode? Parent => null;
-    public IEnumerable<ITreeNode> Children => Array.Empty<ITreeNode>();
-    public TreeNodeData[] DataChildren => Array.Empty<TreeNodeData>();
+    public IList<ITreeNode> Children => _children;
+    public IEnumerable<TreeNodeData> DataChildren => _children.Select(c => c.Data);
+    public bool LazyLoading { get; set; }
     public bool IsExpanded { get; set; }
     public bool IsHidden { get; set; }
     public bool IsVisible => true;
-    public LegacyOwnerTreeNode(LoadedAssembly assembly, ModuleDef? module)
+    public LegacyOwnerTreeNode(LoadedAssembly? assembly, ModuleDef? module)
     {
-        Data = module is null ? new AssemblyDocumentNode() : new ModuleDocumentNode();
+        if (assembly is not null)
+        {
+            var document = new LegacyHostDocument
+            {
+                Filename = module is not null ? assembly.GetModulePath(module) : assembly.Path,
+                AssemblyDef = assembly.Assembly,
+                ModuleDef = module ?? assembly.Module,
+            };
+            Data = module is null ? new AssemblyDocumentNode(document) : new ModuleDocumentNode(document);
+        }
+        else
+        {
+            Data = new LegacyRootTreeNodeData(new Guid("E0D1E8A9-4470-4CB8-8DD7-11708EA6ED44"));
+        }
     }
     public void EnsureChildrenLoaded() { }
-    public void RefreshUI() { Data.OnRefreshUI(); }
-    public void Update() { }
-    public void AddChild(TreeNodeData data) { }
+    public void RefreshUI() => Data.OnRefreshUI();
+    public void Update() => Data.OnChildrenChanged(_children.Select(c => c.Data).ToArray(), Array.Empty<TreeNodeData>());
+    public void AddChild(ITreeNode node) { if (node is not null) { _children.Add(node); Data.OnChildrenChanged(new[] { node.Data }, Array.Empty<TreeNodeData>()); } }
+    public void AddChild(TreeNodeData data) => AddChild(new LegacyTreeViewNode(_treeView, data));
+    public IEnumerable<ITreeNode> Descendants() { foreach (var c in _children) { yield return c; foreach (var d in c.Descendants()) yield return d; } }
+    public IEnumerable<ITreeNode> DescendantsAndSelf() { yield return this; foreach (var d in Descendants()) yield return d; }
 }
 
 internal sealed class LegacyTreeNodeContent : IExtensionTreeNodeContent
@@ -1171,6 +1325,7 @@ internal sealed class LegacyTreeNodeContent : IExtensionTreeNodeContent
     private readonly LoadedAssembly _assembly;
     private readonly LegacyTreeProvider _provider;
     private readonly LegacyExtensionHost _owner;
+    public TreeNodeData ClassicNode => _node;
     public LegacyTreeNodeContent(TreeNodeData node, LoadedAssembly assembly, LegacyTreeProvider provider, LegacyExtensionHost owner)
     {
         _node = node;
@@ -1250,9 +1405,11 @@ internal sealed class LegacyShowContext : IShowContext
 internal sealed class LegacySettingsPageAdapter : AbstractionsIAppSettingsPageProvider
 {
     private readonly AppSettingsPage _page;
-    public LegacySettingsPageAdapter(AppSettingsPage page, string id, string title, string extensionId)
+    private readonly LegacyUiObjectAdapter _adapter;
+    public LegacySettingsPageAdapter(AppSettingsPage page, string id, string title, string extensionId, LegacyUiObjectAdapter adapter)
     {
         _page = page;
+        _adapter = adapter;
         Id = id;
         Title = title;
         ExtensionId = extensionId;
@@ -1266,24 +1423,16 @@ internal sealed class LegacySettingsPageAdapter : AbstractionsIAppSettingsPagePr
     {
         object? ui = null;
         try { ui = _page.UIObject; } catch { }
-        if (ui is Control control) return control;
-        var panel = new StackPanel { Spacing = 6, MaxWidth = 660, HorizontalAlignment = HorizontalAlignment.Left };
-        panel.Children.Add(new TextBlock { Text = Title, FontSize = 20, FontWeight = FontWeight.SemiBold });
-        if (ui is string text)
-            panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
-        else if (ui is not null)
+        if (ui is Avalonia.Controls.Control control)
+            return control;
+        if (ui is string)
         {
-            panel.Children.Add(new TextBlock { Text = "Classic settings model: " + ui.GetType().FullName, FontSize = 11 });
-            foreach (var prop in ui.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.CanRead && p.GetIndexParameters().Length == 0).Take(64))
-            {
-                string value;
-                try { value = prop.GetValue(ui)?.ToString() ?? ""; } catch { value = ""; }
-                panel.Children.Add(new TextBlock { Text = prop.Name + ": " + value });
-            }
+            var layout = new StackPanel { Spacing = 6, MaxWidth = 660, HorizontalAlignment = HorizontalAlignment.Left };
+            layout.Children.Add(new TextBlock { Text = Title, FontSize = 20, FontWeight = FontWeight.SemiBold });
+            layout.Children.Add(_adapter.CreateControl(ui));
+            return layout;
         }
-        else
-            panel.Children.Add(new TextBlock { Text = "This classic options page has no UI object." });
-        return new ScrollViewer { Content = panel };
+        return _adapter.CreateControl(ui, Title);
     }
     public void Load() { }
     public void Save()
@@ -1326,7 +1475,13 @@ internal sealed class LegacyMenuItemContext : IMenuItemContext
 
 internal sealed class LegacyToolBarContext : IToolBarItemContext
 {
-    public GuidObject? CreatorObject => new(Guid.Empty, null);
+    public Guid ToolBarGuid { get; }
+    public GuidObject? CreatorObject { get; }
+    public LegacyToolBarContext(Guid? toolBarGuid = null)
+    {
+        ToolBarGuid = toolBarGuid ?? (Guid.TryParse(ToolBarConstants.APP_TB_GUID, out var g) ? g : Guid.Empty);
+        CreatorObject = new GuidObject(ToolBarGuid, null);
+    }
 }
 
 internal sealed class LegacyCommandLineArgs : IAppCommandLineArgs
@@ -1368,11 +1523,19 @@ internal sealed class LegacyHostServices
     private readonly Dictionary<Type, object> _services = new();
     public LegacyHostServices(ExtensionHost host, ISettingsService settings, IMessageBoxService messageBox, IOutputService output, IDsToolWindowService toolWindows, IAppCommandLineArgs args)
     {
+        RegisterService(settings);
         _services[typeof(ISettingsService)] = settings;
         _services[typeof(IMessageBoxService)] = messageBox;
         _services[typeof(IOutputService)] = output;
         _services[typeof(IDsToolWindowService)] = toolWindows;
         _services[typeof(IAppCommandLineArgs)] = args;
+    }
+    public void RegisterService(object service)
+    {
+        if (service is null) return;
+        _services[service.GetType()] = service;
+        foreach (var iface in service.GetType().GetInterfaces())
+            _services[iface] = service;
     }
     public bool TryGet(Type type, out object? service)
     {
@@ -1380,6 +1543,14 @@ internal sealed class LegacyHostServices
         {
             service = found;
             return true;
+        }
+        foreach (var kv in _services)
+        {
+            if (type.IsAssignableFrom(kv.Key) || type.IsAssignableFrom(kv.Value.GetType()))
+            {
+                service = kv.Value;
+                return true;
+            }
         }
         service = null;
         return false;
@@ -1576,27 +1747,115 @@ internal sealed class LegacyMessageBoxService : IMessageBoxService
 {
     private readonly ExtensionHost _host;
     public LegacyMessageBoxService(ExtensionHost host) => _host = host;
-    public MsgBoxButton Show(string message, MsgBoxButton buttons = MsgBoxButton.OK)
+
+    public MsgBoxButton Show(string message, MsgBoxButton buttons = MsgBoxButton.OK, System.Windows.Window? ownerWindow = null)
     {
-        _host.WriteOutput(message, ExtensionLogLevel.Info, "Classic Extension");
-        return MsgBoxButton.OK;
+        if (!_host.HasDialogService)
+        {
+            _host.WriteOutput(message, ExtensionLogLevel.Warning, "Classic Extension");
+            return FirstButton(buttons);
+        }
+        try { return WaitFor(_host.ShowMessageBoxAsync("dnSpy Next", message, buttons)); }
+        catch (Exception ex)
+        {
+            _host.WriteOutput("Classic message box failed: " + ex.Message + "\n" + message, ExtensionLogLevel.Error, "Classic Extension");
+            return FirstButton(buttons);
+        }
     }
-    public MsgBoxButton? ShowIgnorableMessage(Guid guid, string message, MsgBoxButton buttons = MsgBoxButton.OK) => Show(message, buttons);
-    public T? Ask<T>(string labelMessage, string? defaultText = null, string? title = null, Func<string, T>? converter = null, Func<string, string?>? verifier = null)
+
+    private static MsgBoxButton FirstButton(MsgBoxButton buttons) =>
+        buttons.HasFlag(MsgBoxButton.OK) ? MsgBoxButton.OK :
+        buttons.HasFlag(MsgBoxButton.Yes) ? MsgBoxButton.Yes :
+        buttons.HasFlag(MsgBoxButton.No) ? MsgBoxButton.No : MsgBoxButton.Cancel;
+
+    public MsgBoxButton? ShowIgnorableMessage(Guid guid, string message, MsgBoxButton buttons = MsgBoxButton.OK, System.Windows.Window? ownerWindow = null) =>
+        Show(message, buttons, ownerWindow);
+
+    public T? Ask<T>(string labelMessage, string? defaultText = null, string? title = null, Func<string, T>? converter = null, Func<string, string?>? verifier = null, System.Windows.Window? ownerWindow = null)
     {
-        _host.WriteOutput(labelMessage + (string.IsNullOrEmpty(defaultText) ? "" : " (" + defaultText + ")"), ExtensionLogLevel.Info, "Classic Extension");
-        if (defaultText is null) return default;
+        if (!_host.HasDialogService)
+        {
+            _host.WriteOutput(labelMessage + (string.IsNullOrEmpty(defaultText) ? "" : " (" + defaultText + ")"), ExtensionLogLevel.Warning, "Classic Extension");
+            return ConvertOrDefault(defaultText, converter);
+        }
+        var caption = string.IsNullOrWhiteSpace(title) ? "Input" : title!;
+        var converterFunc = converter ?? DefaultConverter<T>();
+        Func<string, string?> validator = verifier ?? (s =>
+        {
+            try { _ = converterFunc(s); return string.Empty; }
+            catch (Exception ex) { return ex.Message; }
+        });
         try
         {
-            if (converter is not null) return converter(defaultText);
-            if (typeof(T) == typeof(string)) return (T)(object)defaultText;
-            if (typeof(T) == typeof(int) && int.TryParse(defaultText, out var i)) return (T)(object)i;
-            if (typeof(T) == typeof(bool) && bool.TryParse(defaultText, out var b)) return (T)(object)b;
+            var input = WaitFor(_host.ShowInputValidatedAsync(caption, labelMessage, defaultText, validator));
+            if (input is null)
+                return default;
+            try { return converterFunc(input); }
+            catch (Exception ex)
+            {
+                _host.WriteOutput("Classic input conversion failed: " + ex.Message, ExtensionLogLevel.Warning, "Classic Extension");
+                return default;
+            }
         }
-        catch { }
-        return default;
+        catch (Exception ex)
+        {
+            _host.WriteOutput("Classic input dialog failed: " + ex.Message, ExtensionLogLevel.Error, "Classic Extension");
+            return ConvertOrDefault(defaultText, converter);
+        }
     }
-    public void Show(Exception exception, string? msg = null) => _host.WriteOutput((msg is null ? "" : msg + "\n") + exception, ExtensionLogLevel.Error, "Classic Extension");
+
+    private static T? ConvertOrDefault<T>(string? defaultText, Func<string, T>? converter)
+    {
+        if (defaultText is null)
+            return default;
+        try
+        {
+            var convert = converter ?? DefaultConverter<T>();
+            return convert(defaultText);
+        }
+        catch { return default; }
+    }
+
+    private static Func<string, T> DefaultConverter<T>()
+    {
+        var target = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
+        return s =>
+        {
+            if (target == typeof(string))
+                return (T)(object)(s ?? "");
+            if (string.IsNullOrWhiteSpace(s))
+                return default!;
+            var descriptor = TypeDescriptor.GetConverter(target);
+            var value = descriptor.ConvertFromInvariantString(s);
+            return value is null ? default! : (T)value;
+        };
+    }
+
+    public void Show(Exception exception, string? msg = null, System.Windows.Window? ownerWindow = null)
+    {
+        var text = (msg is null ? "" : msg + "\n") + exception;
+        if (_host.HasDialogService)
+        {
+            try { WaitFor(_host.ShowMessageBoxAsync("dnSpy Next", text, MsgBoxButton.OK)); return; }
+            catch { }
+        }
+        _host.WriteOutput(text, ExtensionLogLevel.Error, "Classic Extension");
+    }
+
+    private static T WaitFor<T>(Task<T> task)
+    {
+        if (task.IsCompleted)
+            return task.GetAwaiter().GetResult();
+        if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+        {
+            while (!task.IsCompleted)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                Thread.Sleep(1);
+            }
+        }
+        return task.GetAwaiter().GetResult();
+    }
 }
 
 internal sealed class LegacyOutputService : IOutputService
@@ -1641,10 +1900,51 @@ internal sealed class LegacyOutputPane : IOutputTextPane
 internal sealed class LegacyToolWindowService : IDsToolWindowService
 {
     private readonly ExtensionHost _host;
+    public Func<Guid, ToolWindowContent?>? ContentResolver { get; set; }
     public LegacyToolWindowService(ExtensionHost host) => _host = host;
-    public void Show(Guid guid) => _host.OpenToolWindow("legacy:toolwindow:" + guid.ToString("D"));
-    public void Show(ToolWindowContent content) => _host.OpenToolWindow("legacy:toolwindow:" + content.Guid.ToString("D"));
-    public void Close(Guid guid) { }
+    private static string IdFor(Guid guid) => "legacy:toolwindow:" + guid.ToString("D");
+    public ToolWindowContent? Show(Guid guid, AppToolWindowLocation? location = null)
+    {
+        var content = ContentResolver?.Invoke(guid);
+        if (content is null)
+        {
+            _host.WriteOutput("Classic extension requested unknown tool window '" + guid.ToString("D") + "'.", ExtensionLogLevel.Warning, "Extensions");
+            return null;
+        }
+        _host.OpenToolWindow(IdFor(guid));
+        return content;
+    }
+    public void Show(ToolWindowContent content, AppToolWindowLocation? location = null)
+    {
+        if (content is not null) _host.OpenToolWindow(IdFor(content.Guid));
+    }
+    public void Close(ToolWindowContent content) { if (content is not null) Close(content.Guid); }
+    public void Close(Guid guid) => _host.CloseToolWindow(IdFor(guid));
+    public bool IsShown(ToolWindowContent content) => content is not null && IsShown(content.Guid);
+    public bool IsShown(Guid guid) => _host.IsToolWindowShown(IdFor(guid));
+    public bool Owns(IToolWindowGroup? toolWindowGroup) => toolWindowGroup is not null;
+    public bool CanMove(ToolWindowContent? content, AppToolWindowLocation location) => content is not null;
+    public void Move(ToolWindowContent? content, AppToolWindowLocation location)
+    {
+        if (content is null) return;
+        var id = IdFor(content.Guid);
+        if (!_host.IsToolWindowShown(id)) return;
+        _host.WriteOutput("Classic tool window '" + content.Title + "' move requested to " + location + "; Avalonia docking keeps its current layout.", ExtensionLogLevel.Info, "Extensions");
+    }
+    public bool CanMove(IToolWindowGroup? group, AppToolWindowLocation location) => group is not null;
+    public void Move(IToolWindowGroup? group, AppToolWindowLocation location)
+    {
+        if (group is not null)
+            _host.WriteOutput("Classic tool window group move requested to " + location + "; Avalonia docking keeps its current layout.", ExtensionLogLevel.Info, "Extensions");
+    }
+}
+
+internal sealed class LegacyPlaceholderToolWindowContent : ToolWindowContent
+{
+    public override Guid Guid { get; }
+    public override string Title => "Classic Tool Window";
+    public override object? UIObject => "The classic extension did not provide this tool window.";
+    public LegacyPlaceholderToolWindowContent(Guid guid) => Guid = guid;
 }
 
 internal sealed class LegacyAssemblyLoadContext : AssemblyLoadContext
@@ -1669,6 +1969,21 @@ internal sealed class LegacyAssemblyLoadContext : AssemblyLoadContext
                 if (string.Equals(loaded.GetName().Name, name, StringComparison.OrdinalIgnoreCase))
                     return loaded;
             try { return Default.LoadFromAssemblyName(new AssemblyName(name)); } catch { return null; }
+        }
+        if (name is "PresentationFramework" or "PresentationCore" or "WindowsBase")
+        {
+            foreach (var loaded in Default.Assemblies)
+                if (string.Equals(loaded.GetName().Name, "PresentationFramework", StringComparison.OrdinalIgnoreCase))
+                    return loaded;
+            try { return Default.LoadFromAssemblyName(new AssemblyName("PresentationFramework")); } catch { }
+            try
+            {
+                var shimPath = Path.Combine(AppContext.BaseDirectory, "PresentationFramework.dll");
+                if (File.Exists(shimPath))
+                    return Default.LoadFromAssemblyPath(shimPath);
+            }
+            catch { }
+            return null;
         }
         if (name is "netstandard" or "mscorlib" or "System" or "Microsoft.CSharp") return null;
         if (name.StartsWith("System.", StringComparison.Ordinal) || name.StartsWith("Microsoft.", StringComparison.Ordinal) ||

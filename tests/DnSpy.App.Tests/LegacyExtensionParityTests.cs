@@ -5,9 +5,14 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
+using DnSpy.App.Views;
 using DnSpy.Core;
 using DnSpy.Extensions;
 using Microsoft.CodeAnalysis;
@@ -41,6 +46,14 @@ using dnSpy.Contracts.ToolBars;
 using dnSpy.Contracts.ToolWindows;
 using dnSpy.Contracts.ToolWindows.App;
 using dnSpy.Contracts.TreeView;
+using dnSpy.Contracts.Documents.Tabs.DocViewer;
+using dnSpy.Contracts.Controls;
+using dnSpy.Contracts.Scripting;
+using dnSpy.Contracts.Themes;
+using dnSpy.Contracts.Command;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using dnlib.DotNet;
 
 [assembly: AssemblyTitle(""Legacy Sample"")]
@@ -61,7 +74,9 @@ namespace Legacy.Sample
     {
         public const string Menu = ""11111111-1111-1111-1111-111111111111"";
         public const string ToolWindow = ""22222222-2222-2222-2222-222222222222"";
+        public static readonly Guid WpfToolWindow = new Guid(""22222222-2222-2222-2222-222222222223"");
         public static readonly Guid Settings = new Guid(""33333333-3333-3333-3333-333333333333"");
+        public static readonly Guid WpfSettings = new Guid(""33333333-3333-3333-3333-333333333334"");
     }
 
     [ExportExtension]
@@ -119,6 +134,117 @@ namespace Legacy.Sample
         public override void Execute(IMenuItemContext context) => Log.Write(""Context:Executed"");
     }
 
+    [ExportMenuItem(Header = ""Legacy Context Probe"", Group = ""0,CTX"", Order = 1)]
+    sealed class LegacyContextProbeCommand : MenuItemBase
+    {
+        static DocumentTreeNodeData[] GetNodes(IMenuItemContext context)
+        {
+            var arr = context.Find<TreeNodeData[]>();
+            return arr == null ? Array.Empty<DocumentTreeNodeData>() : arr.OfType<DocumentTreeNodeData>().ToArray();
+        }
+        public override bool IsVisible(IMenuItemContext context) =>
+            context.CreatorObject.Guid == new Guid(MenuConstants.GUIDOBJ_DOCUMENTS_TREEVIEW_GUID) ||
+            context.CreatorObject.Guid == new Guid(MenuConstants.GUIDOBJ_DOCUMENTVIEWERCONTROL_GUID);
+        public override bool IsEnabled(IMenuItemContext context) => GetNodes(context).Length > 0;
+        public override void Execute(IMenuItemContext context)
+        {
+            var nodes = GetNodes(context);
+            var node = nodes.Length > 0 ? nodes[0] : null;
+            var tokenNode = (node as IMDTokenNode) ?? context.Find<IMDTokenNode>();
+            var textRef = context.Find<TextReference>();
+            var token = 0u;
+            if (tokenNode != null && tokenNode.Reference != null) token = tokenNode.Reference.MDToken.Raw;
+            var refToken = 0u;
+            if (textRef != null && textRef.Reference is IMDTokenProvider provider) refToken = provider.MDToken.Raw;
+            Log.Write(""ContextProbe:creator="" + context.CreatorObject.Guid + "";nodes="" + nodes.Length + "";node="" + (node == null ? """" : node.GetType().Name) + "";token="" + token.ToString(""X8"") + "";ref="" + refToken.ToString(""X8""));
+        }
+    }
+
+    [ExportMenuItem(OwnerGuid = Ids.Menu, Header = ""Legacy Ask Probe"", Group = ""1,GROUP"", Order = 20)]
+    sealed class LegacyAskProbeCommand : MenuItemBase
+    {
+        public override void Execute(IMenuItemContext context)
+        {
+            var result = MsgBox.Instance.Ask<string>(""Legacy input"", null, ""Legacy Ask"");
+            Log.Write(""AskResult:"" + (result ?? ""<null>""));
+            var choice = MsgBox.Instance.Show(""Legacy choice"", MsgBoxButton.Yes | MsgBoxButton.No);
+            Log.Write(""MsgBoxResult:"" + choice);
+        }
+    }
+
+    [ExportMenuItem(OwnerGuid = Ids.Menu, Header = ""Legacy ToolWindow Probe"", Group = ""1,GROUP"", Order = 21)]
+    sealed class LegacyToolWindowProbeCommand : MenuItemBase
+    {
+        readonly IDsToolWindowService toolWindows;
+        [ImportingConstructor] LegacyToolWindowProbeCommand(IDsToolWindowService toolWindows) => this.toolWindows = toolWindows;
+        public override void Execute(IMenuItemContext context)
+        {
+            var content = toolWindows.Show(new Guid(Ids.ToolWindow));
+            Log.Write(""ToolWindowShow:"" + (content != null) + "";"" + toolWindows.IsShown(new Guid(Ids.ToolWindow)));
+            toolWindows.Close(new Guid(Ids.ToolWindow));
+            Log.Write(""ToolWindowClose:"" + toolWindows.IsShown(new Guid(Ids.ToolWindow)));
+        }
+    }
+
+    [ExportMenuItem(OwnerGuid = Ids.Menu, Header = ""Legacy Services Probe"", Group = ""1,GROUP"", Order = 22)]
+    sealed class LegacyServicesProbeCommand : MenuItemBase
+    {
+        readonly IAppWindow appWindow;
+        readonly IDocumentTabService tabs;
+        readonly IDocumentTreeView treeView;
+        readonly ITreeViewService treeViewService;
+        readonly IWpfCommandService wpfCommands;
+        readonly IServiceLocator locator;
+        readonly ISettingsServiceFactory settingsFactory;
+        readonly IThemeService themeService;
+        [ImportingConstructor]
+        LegacyServicesProbeCommand(IAppWindow appWindow, IDocumentTabService tabs, IDocumentTreeView treeView,
+            ITreeViewService treeViewService, IWpfCommandService wpfCommands, IServiceLocator locator,
+            ISettingsServiceFactory settingsFactory, IThemeService themeService)
+        {
+            this.appWindow = appWindow; this.tabs = tabs; this.treeView = treeView;
+            this.treeViewService = treeViewService; this.wpfCommands = wpfCommands;
+            this.locator = locator; this.settingsFactory = settingsFactory; this.themeService = themeService;
+        }
+        public override void Execute(IMenuItemContext context)
+        {
+            appWindow.AddTitleInfo(""LegacyProbe"");
+            var titleOk = appWindow.MainWindow != null && appWindow.MainWindow.Title.Contains(""LegacyProbe"");
+            appWindow.RemoveTitleInfo(""LegacyProbe"");
+            var tab = tabs.OpenEmptyTab();
+            var tabOpen = tabs.ActiveTab == tab && tabs.SortedTabs.Contains(tab);
+            tabs.Close(tab);
+            var tv = treeViewService.Create(Guid.NewGuid(), new TreeViewOptions());
+            var node = tv.Create(new LegacyTreeNode());
+            tv.Root.AddChild(node);
+            tv.SelectItems(new[] { node.Data });
+            var treeOk = tv.SelectedItem == node.Data && tv.TopLevelSelection.Length == 1;
+            tv.Dispose();
+            var cmds = wpfCommands.GetCommands(ControlConstants.GUID_MAINWINDOW);
+            var resolved = locator.Resolve<IDocumentTabService>() == tabs;
+            var factory = settingsFactory.Create();
+            Log.Write(""Services:title="" + titleOk + "";tab="" + tabOpen + "";tree="" + treeOk + "";wpf="" + (cmds != null) + "";locator="" + resolved + "";factory="" + (factory != null) + "";theme="" + themeService.Theme.Name + "";docTree="" + (treeView.TreeView != null));
+        }
+    }
+
+    [ExportToolBarObject(Group = ""0,TB"", Order = 10)]
+    sealed class TBCommand2 : ToolBarObjectBase
+    {
+        readonly ComboBox comboBox;
+        TBCommand2()
+        {
+            comboBox = new ComboBox();
+            comboBox.Width = 100;
+            comboBox.Items.Add(""Item #1"");
+            comboBox.Items.Add(""Item #2"");
+            comboBox.Items.Add(""Item #3"");
+            comboBox.Items.Add(""Item #4"");
+            comboBox.SelectionChanged += (s, e) => Log.Write(""ToolbarObject:Selected="" + comboBox.SelectedIndex);
+            comboBox.SelectedIndex = 1;
+        }
+        public override object GetUIObject(IToolBarItemContext context, IInputElement? commandTarget) => comboBox;
+    }
+
     [ExportToolBarButton(Header = ""Legacy TB"", ToolTip = ""Legacy TB Tip"", Group = ""0,TB"", Order = 0)]
     sealed class LegacyToolBarButton : ToolBarButtonBase
     {
@@ -137,15 +263,44 @@ namespace Legacy.Sample
         public override void OnVisibilityChanged(ToolWindowContentVisibilityEvent visEvent) => Log.Write(""ToolWindow:"" + visEvent);
     }
 
+    sealed class LegacyWpfWindowContent : ToolWindowContent
+    {
+        public override Guid Guid => Ids.WpfToolWindow;
+        public override string Title => ""Legacy WPF Window"";
+        public override object? UIObject
+        {
+            get
+            {
+                var name = new TextBox { Text = ""initial"" };
+                var check = new CheckBox { Content = ""Enabled"", IsChecked = false };
+                var combo = new ComboBox(); combo.Items.Add(""A""); combo.Items.Add(""B""); combo.Items.Add(""C""); combo.SelectedIndex = 0;
+                var button = new Button { Content = ""Apply"" };
+                button.Click += (s, e) => Log.Write(""WpfToolWindow:name="" + name.Text + "";check="" + check.IsChecked + "";combo="" + combo.SelectedIndex);
+                var panel = new StackPanel();
+                panel.Children.Add(new TextBlock { Text = ""WPF Tool Window"" });
+                panel.Children.Add(name);
+                panel.Children.Add(check);
+                panel.Children.Add(combo);
+                panel.Children.Add(button);
+                return panel;
+            }
+        }
+    }
+
     [Export(typeof(IToolWindowContentProvider))]
     sealed class LegacyToolWindowProvider : IToolWindowContentProvider
     {
         readonly LegacyWindowContent content = new LegacyWindowContent();
+        readonly LegacyWpfWindowContent wpfContent = new LegacyWpfWindowContent();
         public IEnumerable<ToolWindowContentInfo> ContentInfos
         {
-            get { yield return new ToolWindowContentInfo(content.Guid, AppToolWindowLocation.DefaultHorizontal, 0, false); }
+            get
+            {
+                yield return new ToolWindowContentInfo(content.Guid, AppToolWindowLocation.DefaultHorizontal, 0, false);
+                yield return new ToolWindowContentInfo(wpfContent.Guid, AppToolWindowLocation.DefaultHorizontal, 1, false);
+            }
         }
-        public ToolWindowContent? GetOrCreate(Guid guid) => guid == content.Guid ? content : null;
+        public ToolWindowContent? GetOrCreate(Guid guid) => guid == content.Guid ? content : guid == wpfContent.Guid ? wpfContent : null;
     }
 
     [ExportTreeNodeDataProvider(Guid = DocumentTreeViewConstants.ASSEMBLY_NODE_GUID)]
@@ -173,7 +328,7 @@ namespace Legacy.Sample
     {
         readonly ISettingsService settings;
         [ImportingConstructor] LegacySettingsProvider(ISettingsService settings) => this.settings = settings;
-        public IEnumerable<AppSettingsPage> Create() { yield return new LegacySettingsPage(settings); }
+        public IEnumerable<AppSettingsPage> Create() { yield return new LegacySettingsPage(settings); yield return new LegacyWpfSettingsPage(); }
     }
 
     sealed class LegacySettingsPage : AppSettingsPage
@@ -189,6 +344,36 @@ namespace Legacy.Sample
             settings.RecreateSection(Ids.Settings).Attribute(""PageApplied"", true);
             Log.Write(""Settings:Applied"");
         }
+    }
+
+    sealed class LegacyWpfSettingsPage : AppSettingsPage
+    {
+        readonly TextBox nameBox = new TextBox { Text = ""alpha"" };
+        readonly CheckBox featureCheck = new CheckBox { Content = ""Enable feature"", IsChecked = false };
+        readonly ComboBox modeCombo = new ComboBox();
+        public LegacyWpfSettingsPage()
+        {
+            modeCombo.Items.Add(""One""); modeCombo.Items.Add(""Two""); modeCombo.SelectedIndex = 0;
+        }
+        public override Guid Guid => Ids.WpfSettings;
+        public override double Order => 101;
+        public override string Title => ""Legacy WPF Settings"";
+        public override object? UIObject
+        {
+            get
+            {
+                var button = new Button { Content = ""Probe"" };
+                button.Click += (s, e) => Log.Write(""WpfSettings:button="" + nameBox.Text + "";"" + featureCheck.IsChecked + "";"" + modeCombo.SelectedIndex);
+                var panel = new StackPanel();
+                panel.Children.Add(new TextBlock { Text = ""WPF Settings"" });
+                panel.Children.Add(nameBox);
+                panel.Children.Add(featureCheck);
+                panel.Children.Add(modeCombo);
+                panel.Children.Add(button);
+                return panel;
+            }
+        }
+        public override void OnApply() => Log.Write(""WpfSettings:apply="" + nameBox.Text + "";"" + featureCheck.IsChecked + "";"" + modeCombo.SelectedIndex);
     }
 
     [Export(typeof(IDecompilerProvider))]
@@ -294,6 +479,7 @@ namespace Legacy.Sample
         AddReference(typeof(dnSpy.Contracts.Decompiler.IDecompiler).Assembly.Location);
         AddReference(typeof(System.ComponentModel.Composition.ExportAttribute).Assembly.Location);
         AddReference(typeof(dnlib.DotNet.TypeDef).Assembly.Location);
+        AddReference(typeof(System.Windows.Controls.StackPanel).Assembly.Location);
 
         var tree = CSharpSyntaxTree.ParseText(FixtureSource);
         var compilation = CSharpCompilation.Create(
@@ -431,6 +617,259 @@ namespace Legacy.Sample
         }
     }
 
+    [AvaloniaFact]
+    public void ClassicSettingsPagesAreRegisteredOnceAndAppliedOnce()
+    {
+        var (dir, logPath) = CreateTemp();
+        var profile = Path.Combine(dir, "profile");
+        var previousLog = Environment.GetEnvironmentVariable("LEGACY_FIXTURE_LOG");
+        Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", logPath);
+        try
+        {
+            CompileLegacyFixture(dir);
+            var settings = new SettingsService(profile);
+            var vm = new MainWindowViewModel(settings, new HeadlessDialogService(), new[] { dir }, suppressStartupRestore: true);
+            var dialog = new SettingsDialog(vm);
+            var legacyPageKeys = dialog.PageKeys.Where(k => k.Contains("55555555", StringComparison.OrdinalIgnoreCase)).ToList();
+            Assert.Single(legacyPageKeys);
+            Assert.Single(FlattenCategories(dialog.Categories), n => n.Title == "Legacy Settings");
+            var applyBefore = File.Exists(logPath) ? File.ReadAllLines(logPath).Count(l => l == "Settings:Applied") : 0;
+            Assert.True(dialog.SaveSettings());
+            var lines = File.ReadAllLines(logPath);
+            Assert.Equal(applyBefore + 1, lines.Count(l => l == "Settings:Applied"));
+            Assert.Equal(1, lines.Count(l => l.StartsWith("WpfSettings:apply=", StringComparison.Ordinal)));
+            dialog.Close();
+            vm.ShutdownExtensions();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", previousLog);
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    private static IEnumerable<SettingsCategoryNode> FlattenCategories(IEnumerable<SettingsCategoryNode> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            yield return node;
+            foreach (var child in FlattenCategories(node.Children))
+                yield return child;
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task ClassicContextMenuUsesLiveExplorerAndCodeDocumentContext()
+    {
+        var (dir, logPath) = CreateTemp();
+        var profile = Path.Combine(dir, "profile");
+        var previousLog = Environment.GetEnvironmentVariable("LEGACY_FIXTURE_LOG");
+        Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", logPath);
+        try
+        {
+            CompileLegacyFixture(dir);
+            var vm = new MainWindowViewModel(new SettingsService(profile), new HeadlessDialogService(), new[] { dir }, suppressStartupRestore: true);
+            Assert.True(await vm.OpenAssemblyAsync(SampleAssemblyPath, showErrors: false));
+            var loaded = vm.Workspace.Assemblies.First(a => string.Equals(a.Path, Path.GetFullPath(SampleAssemblyPath), StringComparison.OrdinalIgnoreCase));
+            var methodNode = loaded.EnumerateAllNodes().First(n => n.Kind == AssemblyNodeKind.Method && n.Token != 0);
+            var explorerLive = new ExtensionContextMenuContext(ExtensionContextMenuTarget.ExplorerTree, loaded, methodNode, methodNode.Token, null, false, false);
+            var command = vm.Extensions.Commands.Single(c => c.Title == "Legacy Context Probe");
+            var explorerEntry = vm.Extensions.ContextMenuItems.Single(c => c.Path == "Legacy Context Probe" && c.Target == ExtensionContextMenuTarget.ExplorerTree);
+            Assert.True(explorerEntry.Predicate!(explorerLive));
+            Assert.True(command.CanExecuteWithContext!(explorerLive));
+            command.ExecuteWithContext!(explorerLive);
+            var explorerLine = File.ReadAllLines(logPath).Last(l => l.StartsWith("ContextProbe:", StringComparison.Ordinal));
+            Assert.Contains("creator=F64505EB-6D8B-4332-B697-73B2D1EE6C37", explorerLine, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("nodes=1", explorerLine);
+            Assert.True(explorerLine.Contains("token=" + methodNode.Token.ToString("X8"), StringComparison.Ordinal), explorerLine);
+            Assert.True(explorerLine.Contains("ref=" + methodNode.Token.ToString("X8"), StringComparison.Ordinal), explorerLine);
+
+            var typeNode = loaded.EnumerateAllNodes().First(n => n.Kind == AssemblyNodeKind.Type && n.FullName == "DnSpy.SampleLibrary.TaskBoard");
+            var doc = await vm.OpenEntityAsync(loaded, typeNode, DecompilerLanguage.CSharp, recordHistory: false);
+            Assert.NotNull(doc);
+            var codeLive = new ExtensionContextMenuContext(ExtensionContextMenuTarget.CodeDocument, loaded, doc!.Node, doc.EntityToken != 0 ? doc.EntityToken : typeNode.Token, doc.Kind.ToString(), false, false);
+            var codeEntry = vm.Extensions.ContextMenuItems.Single(c => c.Path == "Legacy Context Probe" && c.Target == ExtensionContextMenuTarget.CodeDocument);
+            Assert.True(codeEntry.Predicate!(codeLive));
+            Assert.True(command.CanExecuteWithContext!(codeLive));
+            command.ExecuteWithContext!(codeLive);
+            var codeLine = File.ReadAllLines(logPath).Last(l => l.StartsWith("ContextProbe:", StringComparison.Ordinal));
+            Assert.Contains("creator=FF1980C8-049C-4B9C-8298-5B5C30558A97", codeLine, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("nodes=1", codeLine);
+            var expectedToken = doc.EntityToken != 0 ? doc.EntityToken : typeNode.Token;
+            Assert.True(codeLine.Contains("token=" + expectedToken.ToString("X8"), StringComparison.Ordinal), codeLine);
+            Assert.True(codeLine.Contains("ref=" + expectedToken.ToString("X8"), StringComparison.Ordinal), codeLine);
+            Assert.NotEqual(explorerLine, codeLine);
+            vm.ShutdownExtensions();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", previousLog);
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
+    public void ClassicMessageBoxUsesHostDialogPromptAndFallback()
+    {
+        var (dir, logPath) = CreateTemp();
+        var profile = Path.Combine(dir, "profile");
+        var previousLog = Environment.GetEnvironmentVariable("LEGACY_FIXTURE_LOG");
+        Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", logPath);
+        try
+        {
+            CompileLegacyFixture(dir);
+            var dialogs = new HeadlessDialogService();
+            dialogs.NextPrompt = "typed value";
+            dialogs.MessageBoxResponses.Enqueue(dnSpy.Contracts.App.MsgBoxButton.Yes);
+            var vm = new MainWindowViewModel(new SettingsService(profile), dialogs, new[] { dir }, suppressStartupRestore: true);
+            var ask = vm.Extensions.Commands.Single(c => c.Title == "Legacy Ask Probe");
+            ask.Execute();
+            var lines = File.ReadAllLines(logPath);
+            Assert.Contains("AskResult:typed value", lines);
+            Assert.Contains("MsgBoxResult:Yes", lines);
+            Assert.Contains(dialogs.MessageBoxCalls, c => c.Message.Contains("Legacy choice") && c.Buttons == (dnSpy.Contracts.App.MsgBoxButton.Yes | dnSpy.Contracts.App.MsgBoxButton.No));
+            Assert.Contains(dialogs.ValidatedPromptCalls, c => c.Title == "Legacy Ask" && c.Verified == "");
+            vm.ShutdownExtensions();
+
+            var fallbackHost = new ExtensionHost((_, _) => { }, Path.Combine(dir, "fallback"));
+            fallbackHost.SetProfileDirectory(Path.Combine(dir, "fallback"));
+            fallbackHost.AddExtraDirectory(dir);
+            fallbackHost.Discover();
+            fallbackHost.Commands.Single(c => c.Title == "Legacy Ask Probe").Execute();
+            var fallbackLines = File.ReadAllLines(logPath);
+            Assert.Contains("AskResult:<null>", fallbackLines);
+            Assert.Contains("MsgBoxResult:Yes", fallbackLines);
+            fallbackHost.Shutdown();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", previousLog);
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
+    public void ClassicServicesToolWindowCloseAndWpfObjectsWork()
+    {
+        var (dir, logPath) = CreateTemp();
+        var profile = Path.Combine(dir, "profile");
+        var previousLog = Environment.GetEnvironmentVariable("LEGACY_FIXTURE_LOG");
+        Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", logPath);
+        try
+        {
+            CompileLegacyFixture(dir);
+            var vm = new MainWindowViewModel(new SettingsService(profile), new HeadlessDialogService(), new[] { dir }, suppressStartupRestore: true);
+            vm.Extensions.Commands.Single(c => c.Title == "Legacy Services Probe").Execute();
+            var serviceLine = File.ReadAllLines(logPath).Last(l => l.StartsWith("Services:", StringComparison.Ordinal));
+            Assert.Contains("title=True", serviceLine);
+            Assert.Contains("tab=True", serviceLine);
+            Assert.Contains("tree=True", serviceLine);
+            Assert.Contains("wpf=True", serviceLine);
+            Assert.Contains("locator=True", serviceLine);
+            Assert.Contains("factory=True", serviceLine);
+            Assert.Contains("docTree=True", serviceLine);
+
+            vm.Extensions.Commands.Single(c => c.Title == "Legacy ToolWindow Probe").Execute();
+            var toolLines = File.ReadAllLines(logPath);
+            Assert.Contains("ToolWindowShow:True;True", toolLines);
+            Assert.Contains("ToolWindowClose:False", toolLines);
+            var toolWindowId = "legacy:toolwindow:22222222-2222-2222-2222-222222222222";
+            Assert.False(vm.Extensions.IsToolWindowShown(toolWindowId));
+
+            var wpfWindow = vm.Extensions.ToolWindows.Single(t => t.Title == "Legacy WPF Window");
+            var toolContent = Assert.IsAssignableFrom<Avalonia.Controls.Control>(wpfWindow.CreateContent());
+            var toolHost = new Window { Content = toolContent, Width = 500, Height = 400 };
+            toolHost.Show();
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+            Dispatcher.UIThread.RunJobs();
+            var frame = toolHost.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            var artifacts = Path.Combine(Path.GetTempPath(), "dnspy-next-headless-tests");
+            Directory.CreateDirectory(artifacts);
+            var pngPath = Path.Combine(artifacts, "legacy-wpf-toolwindow.png");
+            frame!.Save(pngPath, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            Assert.True(File.Exists(pngPath));
+            var textBox = toolContent.GetLogicalDescendants().OfType<TextBox>().First();
+            var check = toolContent.GetLogicalDescendants().OfType<CheckBox>().First();
+            var combo = toolContent.GetLogicalDescendants().OfType<ComboBox>().First();
+            var apply = toolContent.GetLogicalDescendants().OfType<Button>().First(b => string.Equals(b.Content as string, "Apply", StringComparison.Ordinal));
+            Assert.Equal("initial", textBox.Text);
+            Assert.Equal(0, combo.SelectedIndex);
+            textBox.Text = "beta";
+            check.IsChecked = true;
+            combo.SelectedIndex = 2;
+            Dispatcher.UIThread.RunJobs();
+            apply.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(File.ReadAllLines(logPath).Any(l => l == "WpfToolWindow:name=beta;check=True;combo=2"), string.Join("|", File.ReadAllLines(logPath)));
+            toolHost.Close();
+            Dispatcher.UIThread.RunJobs();
+
+            var wpfPage = vm.Extensions.SettingsPages.Single(p => p.Title == "Legacy WPF Settings");
+            var pageControl = Assert.IsAssignableFrom<Avalonia.Controls.Control>(wpfPage.CreateView());
+            var pageHost = new Window { Content = pageControl, Width = 500, Height = 400 };
+            pageHost.Show();
+            Dispatcher.UIThread.RunJobs();
+            var pageBox = pageControl.GetLogicalDescendants().OfType<TextBox>().First();
+            var pageCheck = pageControl.GetLogicalDescendants().OfType<CheckBox>().First();
+            var pageCombo = pageControl.GetLogicalDescendants().OfType<ComboBox>().First();
+            var pageButton = pageControl.GetLogicalDescendants().OfType<Button>().First(b => string.Equals(b.Content as string, "Probe", StringComparison.Ordinal));
+            Assert.Equal("alpha", pageBox.Text);
+            pageBox.Text = "gamma";
+            pageCheck.IsChecked = true;
+            pageCombo.SelectedIndex = 1;
+            Dispatcher.UIThread.RunJobs();
+            pageButton.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(File.ReadAllLines(logPath).Any(l => l == "WpfSettings:button=gamma;True;1"), string.Join("|", File.ReadAllLines(logPath)));
+            pageControl.GetLogicalDescendants().OfType<Button>().Last();
+            wpfPage.Save();
+            Assert.Contains("WpfSettings:apply=gamma;True;1", File.ReadAllLines(logPath));
+            pageHost.Close();
+            Dispatcher.UIThread.RunJobs();
+            vm.ShutdownExtensions();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", previousLog);
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
+    public void ClassicToolbarObjectRendersInteractiveControlAndRaisesSelection()
+    {
+        var (dir, logPath) = CreateTemp();
+        var profile = Path.Combine(dir, "profile");
+        var previousLog = Environment.GetEnvironmentVariable("LEGACY_FIXTURE_LOG");
+        Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", logPath);
+        try
+        {
+            CompileLegacyFixture(dir);
+            var vm = new MainWindowViewModel(new SettingsService(profile), new HeadlessDialogService(), new[] { dir }, suppressStartupRestore: true);
+            var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var toolbarCombo = window.GetLogicalDescendants().OfType<ComboBox>()
+                .FirstOrDefault(c => c.Items.OfType<object>().Any(i => string.Equals(i?.ToString(), "Item #1", StringComparison.Ordinal)));
+            Assert.NotNull(toolbarCombo);
+            Assert.Equal(1, toolbarCombo!.SelectedIndex);
+            toolbarCombo.SelectedIndex = 2;
+            Dispatcher.UIThread.RunJobs();
+            var lines = File.ReadAllLines(logPath);
+            Assert.Contains("ToolbarObject:Selected=1", lines);
+            Assert.Contains("ToolbarObject:Selected=2", lines);
+            try { window.Close(); } catch { }
+            Dispatcher.UIThread.RunJobs();
+            vm.ShutdownExtensions();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("LEGACY_FIXTURE_LOG", previousLog);
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
     private static string ExecuteContextCommand(ExtensionHost host)
     {
         var cmd = host.Commands.First(c => c.Title == "Legacy Tree Command");

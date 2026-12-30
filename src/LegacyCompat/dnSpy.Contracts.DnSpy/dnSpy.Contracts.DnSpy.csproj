@@ -4,6 +4,7 @@
     <RootNamespace>dnSpy.Contracts</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../PresentationFramework/PresentationFramework.csproj" />
     <ProjectReference Include="../System.ComponentModel.Composition/System.ComponentModel.Composition.csproj" />
     <ProjectReference Include="../dnSpy.Contracts.Logic/dnSpy.Contracts.Logic.csproj" />
     <PackageReference Include="dnlib" />

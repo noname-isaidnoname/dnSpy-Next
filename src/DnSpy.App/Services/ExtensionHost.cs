@@ -40,6 +40,9 @@ public sealed class ExtensionHost : IExtensionHost
     private MainWindowViewModel? _owner;
     private LegacyExtensionHost? _legacyHost;
     private readonly List<LegacyDecompilerDescriptor> _legacyDecompilers = new();
+    private readonly HashSet<string> _openToolWindows = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<LegacyKeyBinding> _legacyKeyBindings = new();
+    private sealed record LegacyKeyBinding(Avalonia.Input.Key Key, Avalonia.Input.KeyModifiers Modifiers, Func<bool> CanExecute, Action Execute, string Description);
     internal MainWindowViewModel? OwnerViewModel => _owner;
     public IReadOnlyList<LegacyDecompilerDescriptor> LegacyDecompilers => _legacyDecompilers;
 
@@ -77,7 +80,74 @@ public sealed class ExtensionHost : IExtensionHost
     public event EventHandler? ContributionsChanged;
     /// <summary>Raised when an extension asks the shell to show a tool window id; the shell hosts it in its docking model.</summary>
     public event EventHandler<string>? ToolWindowOpenRequested;
+    public event EventHandler<string>? ToolWindowCloseRequested;
+    public event EventHandler<System.ComponentModel.CancelEventArgs>? MainWindowClosing;
+    public event EventHandler? MainWindowClosed;
     public string? ActiveToolWindowId { get; private set; }
+    public bool IsAppLoaded { get; private set; }
+    public bool HasDialogService => _dialogs is not null;
+    public IFileDialogService? DialogService => _dialogs;
+
+    public bool RaiseMainWindowClosing(System.ComponentModel.CancelEventArgs args)
+    {
+        MainWindowClosing?.Invoke(this, args);
+        return args.Cancel;
+    }
+
+    public void RaiseMainWindowClosed() => MainWindowClosed?.Invoke(this, EventArgs.Empty);
+
+    public void NotifyContributionsChanged() => ContributionsChanged?.Invoke(this, EventArgs.Empty);
+
+    public void RegisterLegacyKeyBinding(Avalonia.Input.Key key, Avalonia.Input.KeyModifiers modifiers, Func<bool> canExecute, Action execute, string description)
+    {
+        if (key == Avalonia.Input.Key.None)
+            return;
+        _legacyKeyBindings.RemoveAll(b => b.Key == key && b.Modifiers == modifiers);
+        _legacyKeyBindings.Add(new LegacyKeyBinding(key, modifiers, canExecute, execute, description));
+    }
+
+    public bool TryExecuteLegacyKeyBinding(Avalonia.Input.Key key, Avalonia.Input.KeyModifiers modifiers)
+    {
+        for (int i = _legacyKeyBindings.Count - 1; i >= 0; i--)
+        {
+            var binding = _legacyKeyBindings[i];
+            if (binding.Key != key || binding.Modifiers != modifiers)
+                continue;
+            try
+            {
+                if (binding.CanExecute())
+                {
+                    binding.Execute();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("Classic key binding '" + binding.Description + "' failed: " + ex.Message, ExtensionLogLevel.Error);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public bool CloseToolWindow(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return false;
+        var known = ToolWindows.Any(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase)) ||
+                    Panels.Any(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)) ||
+                    _openToolWindows.Contains(id);
+        if (!known)
+            return false;
+        _openToolWindows.Remove(id);
+        if (string.Equals(ActiveToolWindowId, id, StringComparison.OrdinalIgnoreCase))
+            ActiveToolWindowId = null;
+        ToolWindowCloseRequested?.Invoke(this, id);
+        return true;
+    }
+
+    public bool IsToolWindowShown(string id) =>
+        !string.IsNullOrWhiteSpace(id) && _openToolWindows.Contains(id);
 
     /// <summary>Sets the profile directory used for per-extension JSON settings.</summary>
     public void SetProfileDirectory(string directory)
@@ -186,6 +256,7 @@ public sealed class ExtensionHost : IExtensionHost
     public void Reload() => Discover();
     public void NotifyAppLoaded()
     {
+        IsAppLoaded = true;
         Registry.NotifyAppLoaded(this);
         try { _legacyHost?.NotifyAppLoaded(); } catch { }
     }
@@ -297,6 +368,7 @@ public sealed class ExtensionHost : IExtensionHost
         if (!known)
             return false;
         ActiveToolWindowId = id;
+        _openToolWindows.Add(id);
         ToolWindowOpenRequested?.Invoke(this, id);
         return true;
     }
@@ -359,6 +431,24 @@ public sealed class ExtensionHost : IExtensionHost
         if (_dialogs is not null)
             return await _dialogs.PromptAsync(title, prompt, defaultValue ?? "");
         return null;
+    }
+
+    public async Task<string?> ShowInputValidatedAsync(string title, string prompt, string? defaultValue, Func<string, string?>? verifier)
+    {
+        if (_dialogs is not null)
+            return await _dialogs.PromptValidatedAsync(title, prompt, defaultValue ?? "", verifier);
+        return null;
+    }
+
+    public async Task<dnSpy.Contracts.App.MsgBoxButton> ShowMessageBoxAsync(string title, string message, dnSpy.Contracts.App.MsgBoxButton buttons)
+    {
+        if (_dialogs is not null)
+            return await _dialogs.ShowMessageBoxAsync(title, message, buttons);
+        Log(message, buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.OK) && !buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.Cancel) ? ExtensionLogLevel.Info : ExtensionLogLevel.Warning);
+        return buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.OK) ? dnSpy.Contracts.App.MsgBoxButton.OK :
+            buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.Yes) ? dnSpy.Contracts.App.MsgBoxButton.Yes :
+            buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.No) ? dnSpy.Contracts.App.MsgBoxButton.No :
+            dnSpy.Contracts.App.MsgBoxButton.Cancel;
     }
 
     public async Task<string?> PickOpenFileAsync(string title, string? filter = null)
@@ -444,6 +534,8 @@ public sealed class ExtensionHost : IExtensionHost
         TreeColorizers.Clear();
         ToolBarItems.Clear();
         ContextMenuItems.Clear();
+        _openToolWindows.Clear();
+        _legacyKeyBindings.Clear();
         GlobalNodeColorizer = null;
         GlobalNodeUnderline = null;
         Extensions.Clear();

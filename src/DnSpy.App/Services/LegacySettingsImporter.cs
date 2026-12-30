@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using dnlib.DotNet;
 using DnSpy.App.ViewModels;
 using DnSpy.Extensions;
 
@@ -65,12 +66,26 @@ public static class LegacySettingsImporter
     private static readonly Guid TabUiSettingsGuid = new("EB2D9511-93B9-4985-BB99-1758BF2A5ADE");
     private static readonly Guid OutputServiceSettingsGuid = new("64414B81-EF07-4DA1-9D21-1F625A6E0080");
 
+    private static readonly Guid SerializedDecompileTabContentGuid = new("DE0390B0-747C-4F53-9CFF-1D10B93DD5DD");
+    private static readonly Guid SerializedAboutTabContentGuid = new("1C931C0F-D968-4664-B22D-87287A226EEC");
+    private static readonly Guid NodeGuidRoot = new("E0D1E8A9-4470-4CB8-8DD7-11708EA6ED44");
+    private static readonly Guid NodeGuidAssembly = new("AB10C139-2735-4595-9E47-2EE0EE247C6D");
+    private static readonly Guid NodeGuidModule = new("597B3358-A6F5-47EA-B0D2-57EDD1208333");
+    private static readonly Guid NodeGuidPeDocument = new("CBE3DD51-3C13-4E2D-92BB-6AAB6A64028A");
+    private static readonly Guid NodeGuidUnknownDocument = new("3117F133-58FC-4BE3-ABA6-331D6C962701");
+    private static readonly Guid NodeGuidNamespace = new("21FE74FA-4413-4F4F-964C-63DC966D66CC");
+    private static readonly Guid NodeGuidType = new("EB18E75B-3627-405F-B7A0-B2F38FCDC071");
+    private static readonly Guid NodeGuidField = new("B4CB8C07-A684-4AF5-8FA2-561DC3E63110");
+    private static readonly Guid NodeGuidMethod = new("8CBBC53F-74AB-46C9-B6CB-796225D5E58A");
+    private static readonly Guid NodeGuidProperty = new("38247C2D-AD67-4664-8118-01D21644031E");
+    private static readonly Guid NodeGuidEvent = new("CA3F5F2B-560C-43BD-A3E5-CF504E2184A0");
+
     private static readonly Dictionary<Guid, string> OldThemeGuids = new()
     {
         [new Guid("64EFBB2C-0ACA-467C-8389-9FA350376F3F")] = "Dark",
         [new Guid("61AA341E-281D-4154-985F-C81E9269034B")] = "Blue",
         [new Guid("B3D71E74-C353-4206-9AD1-05847BE95CBE")] = "Light",
-        [new Guid("D0EA082A-BF0D-439F-B396-547C29D97E37")] = "HighContrast",
+        [new Guid("D0EA082A-BF0D-439F-B396-547C29D97E37")] = "hc",
     };
 
     private static readonly Dictionary<Guid, string> OldLanguageGuids = new()
@@ -580,6 +595,7 @@ public static class LegacySettingsImporter
         {
             "Blue" => "61AA341E-281D-4154-985F-C81E9269034B",
             "Light" => "B3D71E74-C353-4206-9AD1-05847BE95CBE",
+            "hc" or "HighContrast" => "D0EA082A-BF0D-439F-B396-547C29D97E37",
             _ => "64EFBB2C-0ACA-467C-8389-9FA350376F3F",
         } } }, "ThemeGuid") ?? Guid.Empty;
         foreach (var category in section.SectionsNamed("ThemeFontSettings"))
@@ -779,61 +795,360 @@ public static class LegacySettingsImporter
     private static void ApplySavedTabs(LegacySection section, AppSettings settings, ImportResultBuilder result)
     {
         var tabs = new List<SavedTab>();
+        var groups = new List<SavedTabGroup>();
+        var moduleCache = new Dictionary<string, ModuleDefMD?>(StringComparer.OrdinalIgnoreCase);
         var groupIndex = 0;
-        foreach (var tgw in section.SectionsNamed("TabGroupWindow"))
+        int mainActiveGroupIndex = -1;
+        try
         {
-            var groupSections = tgw.SectionsNamed("TabGroup").ToList();
-            foreach (var group in groupSections)
+            foreach (var tgw in section.SectionsNamed("TabGroupWindow"))
             {
-                var activeIndex = TryInt(group.Get("index"), out var ai) ? ai : 0;
-                var tabIndex = 0;
-                foreach (var tab in group.SectionsNamed("Tab"))
+                var name = tgw.Get("name") ?? "";
+                var isHorizontal = !TryBool(tgw.Get("is-horizontal"), out var horizontal) || horizontal;
+                var windowIndex = TryInt(tgw.Get("index"), out var wi) ? wi : -1;
+                if (string.Equals(name, "Main", StringComparison.OrdinalIgnoreCase) && windowIndex >= 0)
+                    mainActiveGroupIndex = windowIndex;
+                var groupSections = tgw.SectionsNamed("TabGroup").ToList();
+                for (var groupPosition = 0; groupPosition < groupSections.Count; groupPosition++)
                 {
-                    var files = tab.SectionsNamed("File")
-                        .Select(f =>
-                        {
-                            var name = f.Get("name") ?? "";
-                            var type = f.Get("type") ?? "";
-                            if (string.IsNullOrEmpty(type) ||
-                                string.Equals(type, "file", StringComparison.OrdinalIgnoreCase) ||
-                                string.Equals(type, "57E89016-3E28-43A2-88C0-42D067520C14", StringComparison.OrdinalIgnoreCase))
-                                return name;
-                            if (string.Equals(type, "75AB0E5C-D1D7-4811-93E1-0AF26CE3856C", StringComparison.OrdinalIgnoreCase))
-                            {
-                                var sep = name.IndexOf('|');
-                                return sep >= 0 ? name[(sep + 1)..] : "";
-                            }
-                            if (string.Equals(type, "1A7BE658-FD95-46A9-BA03-A05D87161342", StringComparison.OrdinalIgnoreCase))
-                                return GacCatalog.FindInClassicGac(name) ?? "";
-                            return "";
-                        })
-                        .Where(n => !string.IsNullOrWhiteSpace(n))
-                        .ToList();
-                    foreach (var file in files)
+                    var group = groupSections[groupPosition];
+                    var activeIndex = TryInt(group.Get("index"), out var ai) ? ai : 0;
+                    if (groups.Count < 6)
+                        groups.Add(new SavedTabGroup { Orientation = isHorizontal ? "Horizontal" : "Vertical" });
+                    var tabIndex = 0;
+                    foreach (var tab in group.SectionsNamed("Tab"))
                     {
-                        if (!Path.IsPathRooted(file) && !File.Exists(file))
-                            continue;
-                        tabs.Add(new SavedTab
+                        var content = tab.FindSection("Content");
+                        var contentGuidText = content?.Get("_g_");
+                        var paths = tab.SectionsNamed("Path")
+                            .Select(ParseSerializedPath)
+                            .Where(p => p.Count > 0)
+                            .ToList();
+                        if (content is not null && Guid.TryParse(contentGuidText, out var contentGuid) && paths.Count > 0)
                         {
-                            AssemblyPath = file,
-                            IsActive = tabIndex == activeIndex,
-                            GroupIndex = Math.Clamp(groupIndex, 0, 5),
-                        });
+                            if (contentGuid == SerializedAboutTabContentGuid)
+                            {
+                                tabIndex++;
+                                continue;
+                            }
+                            var names = paths[0];
+                            string? assemblyPath = null;
+                            string? nodeKind = null;
+                            string? nodeFullName = null;
+                            Guid leafGuid = Guid.Empty;
+                            foreach (var (id, pathName) in names)
+                            {
+                                if (id == NodeGuidAssembly || id == NodeGuidModule || id == NodeGuidPeDocument || id == NodeGuidUnknownDocument)
+                                {
+                                    if (assemblyPath is null && !string.IsNullOrWhiteSpace(pathName))
+                                        assemblyPath = ResolveClassicAssemblyPath(pathName);
+                                    if (id == NodeGuidAssembly)
+                                        nodeKind = "Assembly";
+                                    else if (id == NodeGuidModule)
+                                        nodeKind = "Module";
+                                    leafGuid = id;
+                                }
+                                else if (id == NodeGuidNamespace)
+                                {
+                                    nodeKind = "Namespace";
+                                    nodeFullName = pathName;
+                                    leafGuid = id;
+                                }
+                                else if (id == NodeGuidType)
+                                {
+                                    nodeKind = "Type";
+                                    nodeFullName = pathName;
+                                    leafGuid = id;
+                                }
+                                else if (id == NodeGuidMethod)
+                                {
+                                    nodeKind = "Method";
+                                    nodeFullName = pathName;
+                                    leafGuid = id;
+                                }
+                                else if (id == NodeGuidField)
+                                {
+                                    nodeKind = "Field";
+                                    nodeFullName = pathName;
+                                    leafGuid = id;
+                                }
+                                else if (id == NodeGuidProperty)
+                                {
+                                    nodeKind = "Property";
+                                    nodeFullName = pathName;
+                                    leafGuid = id;
+                                }
+                                else if (id == NodeGuidEvent)
+                                {
+                                    nodeKind = "Event";
+                                    nodeFullName = pathName;
+                                    leafGuid = id;
+                                }
+                                else if (id != NodeGuidRoot)
+                                {
+                                    // Resource/custom node GUIDs still store a readable name; let restore match by it.
+                                    if (!string.IsNullOrWhiteSpace(pathName))
+                                    {
+                                        nodeKind ??= "Resource";
+                                        nodeFullName = pathName;
+                                        leafGuid = id;
+                                    }
+                                }
+                            }
+                            if (string.IsNullOrWhiteSpace(assemblyPath))
+                            {
+                                tabIndex++;
+                                continue;
+                            }
+                            if (nodeKind is "Assembly" or "Module")
+                            {
+                                // Assembly/module leaf nodes open the assembly summary; keep a friendly lookup name.
+                                nodeFullName = nodeKind == "Assembly"
+                                    ? Path.GetFileNameWithoutExtension(assemblyPath)
+                                    : (nodeFullName ?? Path.GetFileName(assemblyPath));
+                            }
+                            var language = ParseSerializedTabLanguage(content);
+                            var documentKind = language switch
+                            {
+                                "IL" => "IL",
+                                "VisualBasic" => "VisualBasic",
+                                "Mixed" => "Mixed",
+                                _ => "CSharp",
+                            };
+                            var token = ResolveLegacyNodeToken(assemblyPath, nodeKind, nodeFullName, moduleCache);
+                            var zoom = 100.0;
+                            if (TryDouble(tab.FindSection("TabUI")?.Get("zoom"), out var classicZoom) && classicZoom > 0)
+                            {
+                                zoom = classicZoom <= 10 ? classicZoom * 100 : classicZoom;
+                                zoom = Math.Clamp(zoom, 20, 400);
+                            }
+                            int? caretChar = null;
+                            int? topLineChar = null;
+                            var ui = tab.FindSection("UI");
+                            if (ui is not null)
+                            {
+                                if (TryInt(ui.Get("CaretPosition"), out var cp) && cp >= 0)
+                                    caretChar = cp;
+                                if (TryInt(ui.Get("TopLinePosition"), out var tp) && tp >= 0)
+                                    topLineChar = tp;
+                            }
+                            tabs.Add(new SavedTab
+                            {
+                                AssemblyPath = assemblyPath!,
+                                NodeToken = token,
+                                NodeFullName = nodeFullName ?? "",
+                                NodeKind = nodeKind ?? "",
+                                DocumentKind = documentKind,
+                                Language = language,
+                                ZoomLevel = zoom,
+                                CaretCharOffset = caretChar,
+                                TopLineCharOffset = topLineChar,
+                                IsActive = tabIndex == activeIndex,
+                                GroupIndex = Math.Clamp(groupIndex, 0, 5),
+                            });
+                        }
+                        else
+                        {
+                            // Older importer fallback: auto-loaded <File> entries stored directly under <Tab>.
+                            var files = tab.SectionsNamed("File")
+                                .Select(f =>
+                                {
+                                    var fileName = f.Get("name") ?? "";
+                                    var type = f.Get("type") ?? "";
+                                    if (string.IsNullOrEmpty(type) ||
+                                        string.Equals(type, "file", StringComparison.OrdinalIgnoreCase) ||
+                                        string.Equals(type, "57E89016-3E28-43A2-88C0-42D067520C14", StringComparison.OrdinalIgnoreCase))
+                                        return fileName;
+                                    if (string.Equals(type, "75AB0E5C-D1D7-4811-93E1-0AF26CE3856C", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        var sep = fileName.IndexOf('|');
+                                        return sep >= 0 ? fileName[(sep + 1)..] : "";
+                                    }
+                                    if (string.Equals(type, "1A7BE658-FD95-46A9-BA03-A05D87161342", StringComparison.OrdinalIgnoreCase))
+                                        return GacCatalog.FindInClassicGac(fileName) ?? "";
+                                    return "";
+                                })
+                                .Where(n => !string.IsNullOrWhiteSpace(n))
+                                .ToList();
+                            foreach (var file in files)
+                            {
+                                if (!Path.IsPathRooted(file) && !File.Exists(file))
+                                    continue;
+                                tabs.Add(new SavedTab
+                                {
+                                    AssemblyPath = file,
+                                    IsActive = tabIndex == activeIndex,
+                                    GroupIndex = Math.Clamp(groupIndex, 0, 5),
+                                });
+                            }
+                        }
+                        tabIndex++;
                     }
-                    tabIndex++;
+                    groupIndex++;
                 }
-                groupIndex++;
+            }
+        }
+        finally
+        {
+            foreach (var module in moduleCache.Values)
+            {
+                try { module?.Dispose(); } catch { }
             }
         }
         if (tabs.Count > 0)
         {
             foreach (var tab in tabs)
             {
-                if (!settings.SavedTabs.Any(t => string.Equals(t.AssemblyPath, tab.AssemblyPath, StringComparison.OrdinalIgnoreCase)))
+                if (!settings.SavedTabs.Any(t => string.Equals(t.AssemblyPath, tab.AssemblyPath, StringComparison.OrdinalIgnoreCase) &&
+                                                 t.NodeToken == tab.NodeToken &&
+                                                 string.Equals(t.NodeFullName, tab.NodeFullName, StringComparison.Ordinal) &&
+                                                 string.Equals(t.NodeKind, tab.NodeKind, StringComparison.Ordinal) &&
+                                                 string.Equals(t.DocumentKind, tab.DocumentKind, StringComparison.Ordinal) &&
+                                                 string.Equals(t.Language, tab.Language, StringComparison.Ordinal) &&
+                                                 t.GroupIndex == tab.GroupIndex))
                     settings.SavedTabs.Add(tab);
             }
             result.PropertiesApplied++;
         }
+        if (groups.Count > 0)
+        {
+            settings.SavedTabGroups = groups;
+            result.PropertiesApplied++;
+        }
+        if (mainActiveGroupIndex >= 0)
+            settings.SavedActiveTabGroupIndex = Math.Clamp(mainActiveGroupIndex, 0, 5);
+    }
+
+    private static List<(Guid Id, string Name)> ParseSerializedPath(LegacySection pathSection)
+    {
+        var names = new List<(Guid Id, string Name)>();
+        foreach (var nameSection in pathSection.SectionsNamed("Name"))
+        {
+            var id = GetGuid(nameSection, "id") ?? Guid.Empty;
+            var name = nameSection.Get("name") ?? "";
+            if (id == Guid.Empty && string.IsNullOrWhiteSpace(name))
+                continue;
+            names.Add((id, name));
+        }
+        return names;
+    }
+
+    private static string ParseSerializedTabLanguage(LegacySection content)
+    {
+        var text = content.Get("Language") ?? "";
+        if (Guid.TryParse(text, out var languageGuid) && OldLanguageGuids.TryGetValue(languageGuid, out var mapped))
+            return mapped;
+        var trimmed = text.Trim();
+        if (string.Equals(trimmed, "CSharp", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(trimmed, "C#", StringComparison.OrdinalIgnoreCase))
+            return "CSharp";
+        if (string.Equals(trimmed, "IL", StringComparison.OrdinalIgnoreCase))
+            return "IL";
+        if (string.Equals(trimmed, "VisualBasic", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(trimmed, "VB", StringComparison.OrdinalIgnoreCase))
+            return "VisualBasic";
+        if (string.Equals(trimmed, "Mixed", StringComparison.OrdinalIgnoreCase))
+            return "Mixed";
+        return "CSharp";
+    }
+
+    private static string ResolveClassicAssemblyPath(string rawPath)
+    {
+        var text = rawPath.Trim().Trim('"');
+        if (text.Length == 0)
+            return text;
+        try
+        {
+            if (File.Exists(text))
+                return Path.GetFullPath(text);
+        }
+        catch { }
+        try
+        {
+            // Classic dnSpy NodePathName stores document filenames uppercased. Resolve case-insensitively
+            // so migrated tabs still find files on case-sensitive filesystems.
+            if (Path.IsPathRooted(text))
+            {
+                var root = Path.GetPathRoot(text);
+                if (!string.IsNullOrEmpty(root))
+                {
+                    var segments = text[root.Length..].Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries);
+                    var current = root;
+                    foreach (var segment in segments)
+                    {
+                        var direct = Path.Combine(current, segment);
+                        if (File.Exists(direct) || Directory.Exists(direct))
+                        {
+                            current = direct;
+                            continue;
+                        }
+                        if (!Directory.Exists(current))
+                            break;
+                        string? found = null;
+                        try { found = Directory.EnumerateFileSystemEntries(current).FirstOrDefault(e => string.Equals(Path.GetFileName(e), segment, StringComparison.OrdinalIgnoreCase)); } catch { }
+                        if (found is null)
+                        {
+                            current = direct;
+                            break;
+                        }
+                        current = found;
+                    }
+                    if (File.Exists(current))
+                        return Path.GetFullPath(current);
+                }
+            }
+        }
+        catch { }
+        return text;
+    }
+
+    private static int ResolveLegacyNodeToken(string assemblyPath, string? nodeKind, string? nodeFullName,
+        Dictionary<string, ModuleDefMD?> moduleCache)
+    {
+        if (string.IsNullOrWhiteSpace(assemblyPath) || string.IsNullOrWhiteSpace(nodeFullName) || string.IsNullOrWhiteSpace(nodeKind))
+            return 0;
+        if (nodeKind is "Assembly" or "Module" or "Namespace" or "Folder" or "Resource")
+            return 0;
+        if (!File.Exists(assemblyPath))
+            return 0;
+        try
+        {
+            if (!moduleCache.TryGetValue(assemblyPath, out var module))
+            {
+                module = ModuleDefMD.Load(assemblyPath, new ModuleCreationOptions { TryToLoadPdbFromDisk = false });
+                moduleCache[assemblyPath] = module;
+            }
+            if (module is null)
+                return 0;
+            return nodeKind switch
+            {
+                "Type" => FindType(module, nodeFullName!) is { } type ? unchecked((int)type.MDToken.Raw) : 0,
+                "Method" => module.GetTypes().SelectMany(t => t.Methods).FirstOrDefault(m => string.Equals(m.FullName, nodeFullName, StringComparison.Ordinal)) is { } method ? unchecked((int)method.MDToken.Raw) : 0,
+                "Field" => module.GetTypes().SelectMany(t => t.Fields).FirstOrDefault(f => string.Equals(f.FullName, nodeFullName, StringComparison.Ordinal)) is { } field ? unchecked((int)field.MDToken.Raw) : 0,
+                "Property" => module.GetTypes().SelectMany(t => t.Properties).FirstOrDefault(p => string.Equals(p.FullName, nodeFullName, StringComparison.Ordinal)) is { } prop ? unchecked((int)prop.MDToken.Raw) : 0,
+                "Event" => module.GetTypes().SelectMany(t => t.Events).FirstOrDefault(e => string.Equals(e.FullName, nodeFullName, StringComparison.Ordinal)) is { } ev ? unchecked((int)ev.MDToken.Raw) : 0,
+                _ => 0,
+            };
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private static TypeDef? FindType(ModuleDefMD module, string name)
+    {
+        foreach (var type in module.GetTypes())
+        {
+            var ns = type.Namespace?.String ?? "";
+            var simple = type.Name?.String ?? "";
+            var nsName = ns.Length > 0 ? ns + "." + simple : simple;
+            if (string.Equals(nsName, name, StringComparison.Ordinal) ||
+                string.Equals(type.FullName, name, StringComparison.Ordinal) ||
+                string.Equals(simple, name, StringComparison.Ordinal))
+                return type;
+        }
+        return null;
     }
 
     private static void ApplyBookmarks(LegacySection section, AppSettings settings, ImportResultBuilder result)

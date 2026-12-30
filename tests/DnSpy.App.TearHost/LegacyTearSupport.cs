@@ -20,7 +20,7 @@ internal static class LegacyTearSupport
     private static string? _legacyLog;
     private static readonly List<string> _legacyOutput = new();
 
-    private const string OldXml = """
+    private static string OldXml => $"""
 <settings>
   <section _="34CF0AF5-D265-4393-BC68-9B8C9B8EA622" ThemeGuid="61AA341E-281D-4154-985F-C81E9269034B" ShowAllThemes="true" />
   <section _="4D05C47D-3F6A-429E-9CB3-232E10D45468" UIName="de" />
@@ -28,6 +28,20 @@ internal static class LegacyTearSupport
   <section _="53863C11-DF95-43F2-8F86-5E9DFCCE6893">
     <section _="FileLists" name="My List">
       <section _="FileList" name="My List"><section _="File" name="C:\Lib\One.dll" /></section>
+    </section>
+    <section _="TabGroupWindow" name="Main" index="0" is-horizontal="true">
+      <section _="TabGroup" index="0">
+        <section _="Tab">
+          <section _="Content" _g_="DE0390B0-747C-4F53-9CFF-1D10B93DD5DD" Language="F5A318D4-4B2A-48D2-AE33-F4D2B1EFF4B0" />
+          <section _="UI" CaretPosition="12" TopLinePosition="0" />
+          <section _="TabUI" zoom="1.5" />
+          <section _="Path">
+            <section _="Name" id="AB10C139-2735-4595-9E47-2EE0EE247C6D" name="{System.Security.SecurityElement.Escape(typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location.ToUpperInvariant())}" />
+            <section _="Name" id="21FE74FA-4413-4F4F-964C-63DC966D66CC" name="DnSpy.SampleLibrary" />
+            <section _="Name" id="EB18E75B-3627-405F-B7A0-B2F38FCDC071" name="DnSpy.SampleLibrary.TaskBoard" />
+          </section>
+        </section>
+      </section>
     </section>
   </section>
   <section _="33E1988B-8EFF-4F4C-A064-FA99A7D0C64D">
@@ -223,6 +237,10 @@ namespace TearLegacy
             ["breakpointCount"] = s.DebuggerBreakpoints.Count,
             ["watchCount"] = s.DebuggerWatch1.Count,
             ["toolWindowIds"] = new JsonArray(s.ToolWindows.Select(w => (JsonNode?)JsonValue.Create(w.Id)).ToArray()),
+            ["savedTabCount"] = s.SavedTabs.Count,
+            ["savedTabPath"] = s.SavedTabs.Count > 0 ? s.SavedTabs[0].AssemblyPath : "",
+            ["savedTabZoom"] = s.SavedTabs.Count > 0 ? s.SavedTabs[0].ZoomLevel : 0,
+            ["savedTabCaretOffset"] = s.SavedTabs.Count > 0 ? (s.SavedTabs[0].CaretCharOffset ?? -1) : -1,
             ["imported"] = service.LastLegacyImport?.Imported == true,
             ["jsonExists"] = File.Exists(Path.Combine(profile, "settings.json")),
         };
@@ -354,6 +372,7 @@ namespace TearLegacy
         AddReference(typeof(dnSpy.Contracts.Decompiler.IDecompiler).Assembly.Location);
         AddReference(typeof(System.ComponentModel.Composition.ExportAttribute).Assembly.Location);
         AddReference(typeof(dnlib.DotNet.TypeDef).Assembly.Location);
+        AddReference(typeof(System.Windows.Controls.StackPanel).Assembly.Location);
         var tree = CSharpSyntaxTree.ParseText(FixtureSource);
         var compilation = CSharpCompilation.Create("Legacy.Tear.x", new[] { tree }, references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

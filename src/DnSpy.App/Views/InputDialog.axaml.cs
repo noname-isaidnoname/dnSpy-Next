@@ -11,9 +11,12 @@ public partial class InputDialog : Window
         InitializeComponent();
     }
 
-    public InputDialog(string title, string message, string initialValue = "", string? placeholder = null)
+    private readonly Func<string, string?>? _verifier;
+
+    public InputDialog(string title, string message, string initialValue = "", string? placeholder = null, Func<string, string?>? verifier = null)
         : this()
     {
+        _verifier = verifier;
         Title = title;
         HeadingText.Text = title;
         MessageText.Text = message;
@@ -29,14 +32,26 @@ public partial class InputDialog : Window
 
     private void Ok_Click(object? sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(ValueBox.Text) && !string.IsNullOrWhiteSpace(MessageText.Text) &&
+        var value = ValueBox.Text ?? "";
+        if (_verifier is not null)
+        {
+            string? error = null;
+            try { error = _verifier(value); } catch (Exception ex) { error = ex.Message; }
+            if (!string.IsNullOrEmpty(error))
+            {
+                ErrorText.Text = error;
+                ErrorText.IsVisible = true;
+                return;
+            }
+        }
+        if (string.IsNullOrWhiteSpace(value) && !string.IsNullOrWhiteSpace(MessageText.Text) &&
             MessageText.Text.Contains("New name", StringComparison.OrdinalIgnoreCase))
         {
             ErrorText.Text = "Please enter a value.";
             ErrorText.IsVisible = true;
             return;
         }
-        Close(ValueBox.Text ?? "");
+        Close(value);
     }
 
     private void Cancel_Click(object? sender, RoutedEventArgs e) => Close(null);

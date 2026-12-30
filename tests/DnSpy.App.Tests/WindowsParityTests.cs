@@ -14,6 +14,7 @@ using DnSpy.App.Automation;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.App.Views;
+using DnSpy.Core;
 using Xunit;
 
 namespace DnSpy.App.Tests;
@@ -157,6 +158,115 @@ public sealed class WindowsParityTests
     }
 
     [Fact]
+    public void ClassicGacScansMonoLayoutAndSkipsNativeDlls()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dnspy-mono-gac-fixture-" + Guid.NewGuid().ToString("N"));
+        var monoRoot = Path.Combine(dir, "mono-gac");
+        var monoDir = Path.Combine(monoRoot, "DnSpy.SampleLibrary", "4.0.0.0__b77a5c561934e089");
+        Directory.CreateDirectory(monoDir);
+        var sample = typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location;
+        var monoDll = Path.Combine(monoDir, "DnSpy.SampleLibrary.dll");
+        File.Copy(sample, monoDll);
+        var previousGac = Environment.GetEnvironmentVariable("DNSPY_CLASSIC_GAC_DIR");
+        var previousLists = Environment.GetEnvironmentVariable("DNSPY_FILELISTS_DIRECTORY");
+        Environment.SetEnvironmentVariable("DNSPY_CLASSIC_GAC_DIR", monoRoot);
+        try
+        {
+            var entries = GacCatalog.GetAssemblies(includeRuntime: false, includeClassicGac: true, includeFileLists: false);
+            var mono = Assert.Single(entries, e => string.Equals(e.Path, Path.GetFullPath(monoDll), StringComparison.OrdinalIgnoreCase));
+            Assert.Equal("DnSpy.SampleLibrary", mono.Name);
+            Assert.Equal("4.0.0.0", mono.Version);
+            Assert.Equal("b77a5c561934e089", mono.PublicKeyToken);
+            Assert.Equal(GacAssemblySource.ClassicGac, mono.Source);
+            Assert.Equal(Path.GetFullPath(monoDll),
+                GacCatalog.FindInClassicGac("DnSpy.SampleLibrary, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"));
+
+            // Native DLLs in user FileLists (no classic GAC fallback identity) must be skipped.
+            var listDir = Path.Combine(dir, "filelists");
+            Directory.CreateDirectory(listDir);
+            var fakeNative = Path.Combine(dir, "coreclr.dll");
+            File.WriteAllBytes(fakeNative, new byte[] { 0x4D, 0x5A, 0, 0, 1, 2, 3 });
+            var escapedNative = System.Security.SecurityElement.Escape(fakeNative)!;
+            File.WriteAllText(Path.Combine(listDir, "Native.FileList.xml"),
+                "<FileList name=\"Native List\"><File name=\"" + escapedNative + "\" type=\"user-file\" /></FileList>");
+            Environment.SetEnvironmentVariable("DNSPY_FILELISTS_DIRECTORY", listDir);
+            var withLists = GacCatalog.GetAssemblies(includeRuntime: false, includeClassicGac: false, includeFileLists: true);
+            Assert.DoesNotContain(withLists, e => string.Equals(Path.GetFileName(e.Path), "coreclr.dll", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(withLists, e => string.Equals(e.Path, Path.GetFullPath(fakeNative), StringComparison.OrdinalIgnoreCase));
+
+            // A non-PE file inside a classic GAC layout still gets its fallback identity from directories.
+            var classicNativeDir = Path.Combine(monoRoot, "Fake.Native", "1.0.0.0__1234567890abcdef");
+            Directory.CreateDirectory(classicNativeDir);
+            var classicNative = Path.Combine(classicNativeDir, "Fake.Native.dll");
+            File.WriteAllBytes(classicNative, new byte[] { 1, 2, 3 });
+            var classicEntries = GacCatalog.GetAssemblies(includeRuntime: false, includeClassicGac: true, includeFileLists: false);
+            Assert.Contains(classicEntries, e => string.Equals(e.Path, Path.GetFullPath(classicNative), StringComparison.OrdinalIgnoreCase) && e.Name == "Fake.Native" && e.Version == "1.0.0.0" && e.PublicKeyToken == "1234567890abcdef");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("DNSPY_CLASSIC_GAC_DIR", previousGac);
+            Environment.SetEnvironmentVariable("DNSPY_FILELISTS_DIRECTORY", previousLists);
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task RestartAsAdministratorPromptsBeforeLaunchAndAbortsOnCancel()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dnspy-restart-admin-" + Guid.NewGuid().ToString("N"));
+        var profile = Path.Combine(dir, "profile");
+        try
+        {
+            var dialogs = new HeadlessDialogService();
+            var elevation = new FakeElevationService(dialogs);
+            var vm = new MainWindowViewModel(new SettingsService(profile), dialogs, suppressStartupRestore: true, elevationService: elevation);
+            Assert.True(await vm.OpenAssemblyAsync(typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location, showErrors: false));
+            var loaded = Assert.Single(vm.Workspace.Assemblies);
+            Assert.True(new MetadataEditor().CreateType(loaded, new TypeDefOptions { Namespace = "Restart", Name = "Dirty" }).Success);
+            Assert.True(vm.HasModifiedDocumentsOrAssemblies);
+
+            dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Cancel);
+            vm.RestartAsAdministratorCommand.Execute(null);
+            Assert.Equal(0, elevation.LaunchCalls);
+            Assert.Single(dialogs.SaveChangesCalls);
+            Assert.Contains("canceled", vm.StatusMessage, StringComparison.OrdinalIgnoreCase);
+            Assert.False(elevation.SawSavePromptBeforeLaunch);
+
+            int launchedEvents = 0;
+            vm.RestartAsAdministratorStarted += (_, _) => launchedEvents++;
+            dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.DontSave);
+            vm.RestartAsAdministratorCommand.Execute(null);
+            Assert.Equal(1, elevation.LaunchCalls);
+            Assert.Equal(2, dialogs.SaveChangesCalls.Count);
+            Assert.True(elevation.SawSavePromptBeforeLaunch);
+            Assert.Equal(1, launchedEvents);
+            Assert.Contains("Restarted as Administrator", vm.StatusMessage);
+            vm.Workspace.Dispose();
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    private sealed class FakeElevationService : IWindowsElevationService
+    {
+        private readonly HeadlessDialogService _dialogs;
+        public FakeElevationService(HeadlessDialogService dialogs) => _dialogs = dialogs;
+        public int LaunchCalls { get; private set; }
+        public bool SawSavePromptBeforeLaunch { get; private set; }
+        public bool IsSupported => true;
+        public bool IsRunningAsAdministrator() => false;
+        public bool IsCommandVisible => true;
+        public ElevationRestartResult RestartElevated(IReadOnlyList<string>? arguments = null, string? executablePath = null, string? entryAssemblyPath = null, Func<ProcessStartInfo, System.Diagnostics.Process?>? starter = null)
+        {
+            LaunchCalls++;
+            SawSavePromptBeforeLaunch = _dialogs.SaveChangesCalls.Count > 0;
+            return new ElevationRestartResult(true, false, true, "Restarted as Administrator.");
+        }
+    }
+
+    [Fact]
     public void WindowsShellIntegrationRegistersAndCleansUpRegistryEntries()
     {
         var registry = new InMemoryRegistryStore();
@@ -221,6 +331,27 @@ public sealed class WindowsParityTests
         }
     }
 
+
+    [AvaloniaFact]
+    public void ChoiceMessageDialogRendersClassicButtonFlags()
+    {
+        ThemeManager.Apply(ThemeKind.Dark);
+        var dialog = new ChoiceMessageDialog("Legacy Prompt", "Choose an option", dnSpy.Contracts.App.MsgBoxButton.OK | dnSpy.Contracts.App.MsgBoxButton.Cancel);
+        dialog.Show();
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+        Dispatcher.UIThread.RunJobs();
+        var labels = dialog.GetLogicalDescendants().OfType<Button>().Select(b => b.Content?.ToString()).ToList();
+        Assert.Contains("OK", labels);
+        Assert.Contains("Cancel", labels);
+        var frame = dialog.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        var artifacts = Path.Combine(Path.GetTempPath(), "dnspy-next-headless-tests");
+        Directory.CreateDirectory(artifacts);
+        frame!.Save(Path.Combine(artifacts, "choice-message-dialog.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        dialog.Close();
+        Dispatcher.UIThread.RunJobs();
+    }
 
     [AvaloniaFact]
     public void WindowsExplorerIntegrationOption_IsVisibleInSettingsAndPersists()

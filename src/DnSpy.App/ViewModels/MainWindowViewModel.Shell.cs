@@ -56,7 +56,8 @@ public sealed partial class MainWindowViewModel
     public event EventHandler<(int? Pid, string? ProcessName)>? DebugAttachRequested;
     public event EventHandler? RestartAsAdministratorStarted;
     public RelayCommand RestartAsAdministratorCommand { get; private set; } = null!;
-    public bool IsRestartAsAdministratorVisible => WindowsElevationService.IsCommandVisible;
+    public IWindowsElevationService ElevationService { get; set; } = new DefaultWindowsElevationService();
+    public bool IsRestartAsAdministratorVisible => ElevationService.IsCommandVisible;
 
     private void InitializeInfoBars()
     {
@@ -73,20 +74,34 @@ public sealed partial class MainWindowViewModel
         ClearAllWarningsCommand = new RelayCommand(ClearAllWarnings);
         ResetIgnoredUpdatesCommand = new RelayCommand(ResetIgnoredUpdates);
         SetCultureCommand = new RelayCommand(p => SetCulture(p as string));
-        RestartAsAdministratorCommand = new RelayCommand(() =>
+        RestartAsAdministratorCommand = new RelayCommand(() => { _ = RestartAsAdministratorAsync(); });
+
+        InfoBars.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasInfoBars));
+    }
+
+    private async Task RestartAsAdministratorAsync()
+    {
+        var elevation = ElevationService;
+        if (elevation is null || !elevation.IsSupported)
         {
-            var result = WindowsElevationService.RestartElevated();
+            ReportRestartFailure("Restart as Administrator is only supported on Windows.", showWarning: true);
+            return;
+        }
+        try
+        {
+            if (HasModifiedDocumentsOrAssemblies)
+            {
+                var canClose = await DocumentSaver.AskUserToSaveIfModifiedAsync(AllDocuments.ToList(), Workspace.Assemblies.ToList());
+                if (!canClose)
+                {
+                    StatusMessage = "Restart as Administrator canceled.";
+                    return;
+                }
+            }
+            var result = elevation.RestartElevated();
             if (!result.Success)
             {
-                if (!result.Canceled)
-                {
-                    StatusMessage = result.Message;
-                    Output.Add(result.Message, OutputLevel.Warning, "Application");
-                }
-                else
-                {
-                    StatusMessage = result.Message;
-                }
+                ReportRestartFailure(result.Message, showWarning: !result.Canceled);
                 return;
             }
             if (result.Started)
@@ -94,9 +109,18 @@ public sealed partial class MainWindowViewModel
                 StatusMessage = result.Message;
                 RestartAsAdministratorStarted?.Invoke(this, EventArgs.Empty);
             }
-        });
+        }
+        catch (Exception ex)
+        {
+            ReportRestartFailure("Could not restart as Administrator: " + ex.Message, showWarning: true);
+        }
+    }
 
-        InfoBars.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasInfoBars));
+    private void ReportRestartFailure(string message, bool showWarning)
+    {
+        StatusMessage = message;
+        if (showWarning)
+            Output.Add(message, OutputLevel.Warning, "Application");
     }
 
     public bool HasInfoBars => InfoBars.Any(b => b.IsVisible);
