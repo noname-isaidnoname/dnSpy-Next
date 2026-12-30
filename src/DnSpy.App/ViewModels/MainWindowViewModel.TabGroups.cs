@@ -223,10 +223,8 @@ public sealed partial class MainWindowViewModel
         RaiseTabGroupCommandStates();
     }
 
-    private const int MaxTabGroups = 6;
-
     private bool CanCreateTabGroup() =>
-        TabGroups.Count < MaxTabGroups && ActiveTabGroup.ActiveDocument is not null;
+        ActiveTabGroup.ActiveDocument is not null;
 
     private int ActiveTabGroupIndex => TabGroups.IndexOf(ActiveTabGroup);
 

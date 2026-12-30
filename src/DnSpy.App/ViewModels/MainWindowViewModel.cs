@@ -92,6 +92,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         InitializeBookmarks();
         InitializeTabGroups();
         InitializeShellFeatures();
+        InitializeInfoBars();
         Explorer = new ExplorerViewModel();
         Search = new SearchPanelViewModel(this);
         Analyzer = new AnalyzerPanelViewModel(this);
@@ -156,9 +157,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SaveAssemblyToPathCommand = new AsyncRelayCommand(p => SaveAssemblyToPathAsync(CurrentAssembly, p as string), p => CurrentAssembly is not null && p is string s && !string.IsNullOrWhiteSpace(s));
         SettingsCommand = new RelayCommand(() => _ = ShowSettingsAsync());
         ExtensionsInfoCommand = new RelayCommand(() => _ = ShowExtensionsAsync());
-        RunScriptCommand = new AsyncRelayCommand(RunScriptAsync, () => !IsScriptRunning && !string.IsNullOrWhiteSpace(ScriptCode));
-        ResetScriptCommand = new RelayCommand(ResetScript, () => !IsScriptRunning);
-        ClearScriptOutputCommand = new RelayCommand(ClearScriptScreen, () => ScriptOutput.Length > 0);
         InitializeReplCommands();
         RefreshProcessesCommand = new RelayCommand(RefreshProcesses);
         LaunchDebugTargetCommand = new AsyncRelayCommand(() => LaunchDebugTargetAsync(null, null), () => _extensionHost.Get<IDebuggerExtension>() is not null && !IsDebugBusy);
@@ -323,11 +321,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public bool IsBottomDockVisible
     {
-        get => _isBottomDockVisible;
+        get => ToolWindows.Any(t => t.IsVisible && t.Side == ToolWindowSide.Bottom);
         set
         {
-            if (SetProperty(ref _isBottomDockVisible, value))
-                OnPropertyChanged(nameof(DockHeaderTitle));
+            if (value == IsBottomDockVisible)
+                return;
+            if (value)
+            {
+                ShowBottomDock(_selectedBottomTab);
+                return;
+            }
+            var bottomItems = ToolWindows.Where(t => t.IsVisible && t.Side == ToolWindowSide.Bottom).ToList();
+            foreach (var item in bottomItems)
+                HideToolWindow(item.Id);
+            _isBottomDockVisible = false;
+            OnPropertyChanged(nameof(IsBottomDockVisible));
+            OnPropertyChanged(nameof(DockHeaderTitle));
         }
     }
 
@@ -337,16 +346,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         set
         {
             if (SetProperty(ref _selectedBottomTab, value))
-            {
-                OnPropertyChanged(nameof(IsSearchTabActive));
-                OnPropertyChanged(nameof(IsAnalyzerTabActive));
-                OnPropertyChanged(nameof(IsOutputTabActive));
-                OnPropertyChanged(nameof(IsScriptingTabActive));
-                OnPropertyChanged(nameof(IsDebugTabActive));
-                OnPropertyChanged(nameof(IsBookmarksTabActive));
-                OnPropertyChanged(nameof(IsStringSearcherTabActive));
-                OnPropertyChanged(nameof(DockHeaderTitle));
-            }
+                RaiseBottomTabProperties();
         }
     }
 
@@ -640,6 +640,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             RecentFiles.Add(file);
         InitializeBookmarkState(settings);
         ApplySettings(settings);
+        LoadToolWindowStates(settings);
         ApplyOwnedDecompilerSettings(settings);
         try { Search.LoadFromSettings(settings); } catch { }
     }
@@ -2329,6 +2330,25 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
         }
 
+        Func<LoadedAssembly, string, string?, byte[], CancellationToken, string?>? resourceDecompiler = null;
+        var bamlExtension = _extensionHost.Get<IBamlDecompilerExtension>();
+        if (bamlExtension is not null)
+        {
+            ApplyBamlExtensionOptions(_settingsService.Current);
+            var bamlOptions = BuildBamlDecompilationOptions();
+            resourceDecompiler = (assembly, resourceName, elementName, data, ct) =>
+            {
+                try
+                {
+                    var result = bamlExtension is DnSpy.Extension.BamlDecompiler.BamlDecompilerExtension concrete
+                        ? concrete.DecompileBytes(data, assembly, bamlOptions, ct)
+                        : bamlExtension.DecompileBytes(data, assembly, ct);
+                    return result.Success ? result.Xaml : null;
+                }
+                catch (OperationCanceledException) { throw; }
+                catch { return null; }
+            };
+        }
         var options = new AdvancedSearchOptions
         {
             Query = query,
@@ -2345,6 +2365,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             Assemblies = scopeAssemblies,
             TypeScopeToken = typeScopeToken,
             TypeScopeAssembly = typeScopeAssembly,
+            ResourceDecompiler = resourceDecompiler,
         };
         try
         {
@@ -2604,6 +2625,99 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await OpenEntityAsync(item.Assembly, node, SelectedLanguage, forceNewTab: newTab);
     }
 
+    public async Task CopyAnalysisItemTokenAsync(AnalysisItemViewModel? itemVm)
+    {
+        var item = itemVm?.Item;
+        if (item is null || item.Token == 0)
+            return;
+        if (!ReferenceEquals(Analyzer.SelectedItem, itemVm))
+            Analyzer.SelectItem(itemVm);
+        var text = $"0x{item.Token:X8}";
+        await CopyTextToClipboardAsync(text);
+        StatusMessage = $"Copied MD token {text}.";
+    }
+
+    public async Task CopyAnalysisItemFullNameAsync(AnalysisItemViewModel? itemVm)
+    {
+        var item = itemVm?.Item;
+        if (item is null)
+            return;
+        if (!ReferenceEquals(Analyzer.SelectedItem, itemVm))
+            Analyzer.SelectItem(itemVm);
+        var node = item.Token != 0 ? AssemblyTreeLookup.FindNodeByToken(item.Assembly, item.Token) : null;
+        var text = node?.FullName ?? node?.DisplayName ?? BuildAnalysisFullName(item);
+        if (string.IsNullOrWhiteSpace(text))
+            return;
+        await CopyTextToClipboardAsync(text!);
+        StatusMessage = $"Copied full name: {text}";
+    }
+
+    public Task SearchMsdnForAnalysisItemAsync(AnalysisItemViewModel? itemVm)
+    {
+        var item = itemVm?.Item;
+        if (item is null)
+            return Task.CompletedTask;
+        if (!ReferenceEquals(Analyzer.SelectedItem, itemVm))
+            Analyzer.SelectItem(itemVm);
+        var node = item.Token != 0 ? AssemblyTreeLookup.FindNodeByToken(item.Assembly, item.Token) : null;
+        var query = node?.FullName ?? node?.DisplayName ?? BuildAnalysisFullName(item) ?? item.Title;
+        return OpenAnalysisMsdnAsync(query, item.Subtitle);
+    }
+
+    public async Task CopyAnalysisRootTokenAsync(AnalysisRootViewModel root)
+    {
+        if (root.Token == 0)
+            return;
+        var text = $"0x{root.Token:X8}";
+        await CopyTextToClipboardAsync(text);
+        StatusMessage = $"Copied MD token {text}.";
+    }
+
+    public async Task CopyAnalysisRootFullNameAsync(AnalysisRootViewModel root)
+    {
+        var node = ResolveAnalysisRootNode(root);
+        var text = node?.FullName ?? node?.DisplayName ?? root.TargetTitle;
+        if (string.IsNullOrWhiteSpace(text))
+            return;
+        await CopyTextToClipboardAsync(text!);
+        StatusMessage = $"Copied full name: {text}";
+    }
+
+    public Task SearchMsdnForAnalysisRootAsync(AnalysisRootViewModel root)
+    {
+        var node = ResolveAnalysisRootNode(root);
+        var query = node?.FullName ?? node?.DisplayName ?? root.TargetTitle;
+        return OpenAnalysisMsdnAsync(query, root.Summary);
+    }
+
+    private AssemblyTreeNode? ResolveAnalysisRootNode(AnalysisRootViewModel root)
+    {
+        if (root is null || string.IsNullOrEmpty(root.AssemblyId) || root.Token == 0)
+            return null;
+        var assembly = Workspace.Assemblies.FirstOrDefault(a => string.Equals(a.Id, root.AssemblyId, StringComparison.Ordinal));
+        return assembly is null ? null : AssemblyTreeLookup.FindNodeByToken(assembly, root.Token);
+    }
+
+    private static string BuildAnalysisFullName(AnalysisItem item)
+    {
+        var title = (item.Title ?? "").Trim();
+        var subtitle = (item.Subtitle ?? "").Trim();
+        return string.IsNullOrWhiteSpace(subtitle) ? title : title + " " + subtitle;
+    }
+
+    private Task OpenAnalysisMsdnAsync(string? query, string? secondary = null)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return Task.CompletedTask;
+        var text = string.IsNullOrWhiteSpace(secondary) ? query! : $"{query} {secondary}";
+        var url = "https://learn.microsoft.com/search/?q=" + Uri.EscapeDataString(text);
+        if (OpenUrlRequested is not null)
+            OpenUrlRequested.Invoke(this, url);
+        else
+            StatusMessage = url;
+        return Task.CompletedTask;
+    }
+
     public async Task CopyTextToClipboardAsync(string text)
     {
         if (ClipboardWriter is not null)
@@ -2730,7 +2844,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public void ShowBottomDock(BottomDockTab tab)
     {
         SelectedBottomTab = tab;
-        IsBottomDockVisible = true;
+        var id = SelectedBottomTabToId(tab);
+        var item = FindToolWindow(id);
+        if (item is not null)
+        {
+            if (!item.IsVisible)
+                ShowToolWindow(id);
+            else
+                ActivateToolWindow(id);
+        }
+        _isBottomDockVisible = IsBottomDockVisible;
+        OnPropertyChanged(nameof(IsBottomDockVisible));
+        OnPropertyChanged(nameof(DockHeaderTitle));
         if (tab == BottomDockTab.Debug && DebugProcesses.Count == 0)
             RefreshProcesses();
         if (tab == BottomDockTab.Scripting)
@@ -2747,23 +2872,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         if (parameter is BottomDockTab tab)
         {
-            SelectedBottomTab = tab;
-            if (tab == BottomDockTab.Debug && DebugProcesses.Count == 0)
-                RefreshProcesses();
+            ShowBottomDock(tab);
         }
-        else if (parameter is string text && Enum.TryParse<BottomDockTab>(text, ignoreCase: true, out var parsed))
+        else if (parameter is string text)
         {
-            SelectedBottomTab = parsed;
-            if (parsed == BottomDockTab.Debug && DebugProcesses.Count == 0)
-                RefreshProcesses();
-            if (parsed == BottomDockTab.Scripting)
-                EnsureReplFirstRun();
-            if (parsed == BottomDockTab.StringSearcher)
+            if (string.Equals(text, ToolWindowIds.ReplVb, StringComparison.OrdinalIgnoreCase))
             {
-                StringSearcher.SetScopeFromSelection();
-                if (!StringSearcher.HasSearched)
-                    _ = StringSearcher.StartSearchIfNotStartedAsync();
+                ShowToolWindow(ToolWindowIds.ReplVb);
+                return;
             }
+            if (Enum.TryParse<BottomDockTab>(text, ignoreCase: true, out var parsed))
+                ShowBottomDock(parsed);
         }
     }
 

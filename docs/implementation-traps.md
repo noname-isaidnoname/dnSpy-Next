@@ -1087,3 +1087,19 @@ instead.
   asserting; checking immediately after the terminated wait is a race under loaded CI runners.
   `DapDebuggerParityTests`, `DapDebuggerTests` and `ExtendedDebuggerLiveTests` use
   `WaitUntilAsync`/`WaitForOutputAsync` helpers for this.
+
+### 54. Detaching DocumentArea re-instantiates CodeDocumentView (12/30/2026 04:56 PM)
+* Calling `MainAreaGrid.Children.Clear()` (or otherwise detaching `DocumentArea` from the visual
+  tree) before re-adding it makes the ContentControl inside the tab-group DataTemplate recreate its
+  `CodeDocumentView`; test/automation variables that captured the old view become stale and
+  `TopLevel.GetTopLevel(view)` returns null (so `CodeDocumentView.Main` is null and status looks
+  unchanged). Tool-window layout changes must remove only non-document children from
+  `MainAreaGrid` and keep `DocumentArea` attached in place.
+* `MoveToolWindowContentToPool` must skip controls already parked in the pool; reparenting an
+  already-pooled control on every layout refresh also detaches live views unnecessarily.
+
+### 55. Avalonia KeyGesture cannot represent multi-key chords (12/30/2026 04:56 PM)
+* Avalonia `KeyGesture` is sealed and parses only one key plus modifiers, so baseline chords such as
+  `Ctrl+E, Ctrl+W` cannot be assigned directly. The app represents them with `ChordMenuHeader`, a
+  `StackPanel` whose `ToString()` returns the plain chord label so existing header lookups and
+  visual rendering both work; do not replace it with `KeyGesture.Parse`.

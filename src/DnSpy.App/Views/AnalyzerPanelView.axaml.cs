@@ -31,8 +31,27 @@ public partial class AnalyzerPanelView : UserControl
 	{
 		if (_vm is null)
 			return;
-		if (e.Key == Key.Delete && !e.KeyModifiers.HasFlag(KeyModifiers.Control) &&
-			!e.KeyModifiers.HasFlag(KeyModifiers.Shift) && !e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+		bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+		bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+		bool alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+		if (ctrl && !shift && !alt && e.Key == Key.C)
+		{
+			if (_vm.Analyzer.CopySelectedCommand.CanExecute(null))
+				_vm.Analyzer.CopySelectedCommand.Execute(null);
+			e.Handled = true;
+			return;
+		}
+		if (e.Key == Key.Enter && !alt)
+		{
+			var item = _vm.Analyzer.SelectedItem;
+			if (item is not null)
+			{
+				_ = _vm.OpenAnalysisItemAsync(item.Item, newTab: ctrl || shift);
+				e.Handled = true;
+				return;
+			}
+		}
+		if (e.Key == Key.Delete && !ctrl && !shift && !alt)
 		{
 			var root = _vm.Analyzer.SelectedRoot ?? _vm.Analyzer.ActiveRoot;
 			if (root is not null)
@@ -170,7 +189,10 @@ public partial class AnalyzerPanelView : UserControl
 		menu.Items.Add(Item("Open in New Tab", item.OpenInNewTabCommand));
 		menu.Items.Add(Item("Analyze", item.AnalyzeCommand, new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift)));
 		menu.Items.Add(new Separator());
-		menu.Items.Add(Item("Copy", item.CopyCommand));
+		menu.Items.Add(Item("Copy", item.CopyCommand, new KeyGesture(Key.C, KeyModifiers.Control)));
+		menu.Items.Add(Item("Copy MD Token", item.CopyMDTokenCommand));
+		menu.Items.Add(Item("Copy Full Name", item.CopyFullNameCommand));
+		menu.Items.Add(Item("Search MSDN", item.SearchMsdnCommand));
 		if (item.Root is not null)
 		{
 			var root = item.Root;
@@ -187,9 +209,11 @@ public partial class AnalyzerPanelView : UserControl
 	public ContextMenu BuildRootContextMenu(AnalysisRootViewModel root)
 	{
 		var menu = new ContextMenu();
-		var copy = new MenuItem { Header = "Copy" };
-		copy.Click += (_, _) => _vm?.Analyzer.CopySelectedCommand.Execute(null);
+		var copy = new MenuItem { Header = "Copy", Command = _vm?.Analyzer.CopySelectedCommand };
 		menu.Items.Add(copy);
+		menu.Items.Add(new MenuItem { Header = "Copy MD Token", Command = root.CopyMDTokenCommand });
+		menu.Items.Add(new MenuItem { Header = "Copy Full Name", Command = root.CopyFullNameCommand });
+		menu.Items.Add(new MenuItem { Header = "Search MSDN", Command = root.SearchMsdnCommand });
 		var remove = new MenuItem { Header = "Remove" };
 		remove.Click += (_, _) => _vm?.Analyzer.RemoveRoot(root);
 		menu.Items.Add(remove);

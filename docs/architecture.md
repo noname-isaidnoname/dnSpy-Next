@@ -62,6 +62,28 @@
 - BAML: `IBamlDecompilerExtension` detects `.baml` / `.g.resources` bundles on dnlib resources and
   converts real BAML records to XAML; `MainWindowViewModel.OpenResourceAsync` opens a XAML document
   when decompilation succeeds and falls back to the raw resource preview with a warning otherwise.
+  Advanced search parses `.resources` containers through `ResourceElementCodec` (strings, byte/stream
+  text, serialized payload text, DateTime/TimeSpan ticks, element/container names) and uses an
+  injected `AdvancedSearchOptions.ResourceDecompiler` delegate so Core stays independent of the BAML
+  extension while App supplies real BAML decompilation.
+- Shell tool windows: `MainWindowViewModel.ToolWindows` is a generic dock model
+  (`ToolWindowItem` + `ToolWindowGroupViewModel`) with four sides (Left/Right/Top/Bottom), arbitrary
+  groups per side, per-side orientation, group movement/splitting/merging, persisted `GroupIndex`,
+  and `MainWindow.ToolWindows.cs` rendering tab strips, splitters, and context menus dynamically.
+  Inactive views stay attached in the hidden `ToolWindowPool` so control state survives side/group
+  changes and automation can still query them. Legacy `Is*TabVisible`/`SelectedBottomTab` members
+  route through the same model.
+- REPL: each language has an independent `ReplSessionViewModel` (`CSharpRepl`, `VisualBasicRepl`)
+  owns script text, history, output, wrap state, and running state; `ReplPanelView` binds its inner
+  panel to its session, and `MainWindowViewModel` exposes the legacy `Script*/Repl*` properties as
+  compatibility aliases for the active session. Ctrl+Alt+N shows C# Interactive and Ctrl+Alt+I shows
+  Visual Basic Interactive.
+- Portable PDB/source link: `PortablePdbFile` loads embedded Portable PDBs
+  (`DebugDirectoryEntryType.EmbeddedPortablePdb`), external `.pdb`/`.dll.pdb` files, and Source
+  Link JSON custom debug info (`CC110556-A091-4D38-9FEC-25AB9A351A6A`); local-name search, the
+  analyzer source map, and the IL disassembler share it. Resource accessor navigation resolves
+  generated `Properties.Resources` getters/properties to the target resource through
+  `ResourceAccessorResolver`, including Assembly Explorer and code-document context menus.
 - UI copy describes the app as an independent cross-platform rebuild (Welcome, About dialog,
   Settings > About), not Linux-only or built from scratch. Settings notes and debugger
   memory/disassembly hints describe the ClrMD/Iced fallbacks instead of claiming memory reads are

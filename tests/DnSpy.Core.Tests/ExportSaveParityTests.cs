@@ -285,12 +285,20 @@ public sealed class ExportSaveParityTests
 
             var firstProject = result.ProjectFiles.First(f => File.ReadAllText(f).Contains("<AssemblyName>DnSpy.SampleLibrary</AssemblyName>"));
             var secondProject = result.ProjectFiles.First(f => File.ReadAllText(f).Contains("<AssemblyName>SecondModule</AssemblyName>"));
-            Assert.Contains(baseGuid.ToString("B").ToUpperInvariant(), File.ReadAllText(firstProject));
-            var expectedSecondGuid = Guid.Parse("00000000-0000-0000-0000-000000010000");
-            Assert.Contains(expectedSecondGuid.ToString("B").ToUpperInvariant(), File.ReadAllText(secondProject));
+            var firstText = File.ReadAllText(firstProject);
             var secondText = File.ReadAllText(secondProject);
+            // Module GUID assignment follows the exporter's path-sorted module order, which
+            // depends on where the checkout lives, so identify which module got the base GUID.
+            var expectedSecondGuid = Guid.Parse("00000000-0000-0000-0000-000000010000");
+            var baseText = baseGuid.ToString("B").ToUpperInvariant();
+            bool firstIsBase = firstText.Contains(baseText, StringComparison.OrdinalIgnoreCase);
+            var firstGuid = firstIsBase ? baseGuid : expectedSecondGuid;
+            var secondGuid = firstIsBase ? expectedSecondGuid : baseGuid;
+            Assert.Contains(firstGuid.ToString("B").ToUpperInvariant(), firstText);
+            Assert.Contains(secondGuid.ToString("B").ToUpperInvariant(), secondText);
+            Assert.NotEqual(firstGuid, secondGuid);
             Assert.Contains("<ProjectReference Include=\"..\\DnSpy.SampleLibrary\\DnSpy.SampleLibrary.csproj\">", secondText);
-            Assert.Contains("<Project>" + baseGuid.ToString("B").ToUpperInvariant() + "</Project>", secondText);
+            Assert.Contains("<Project>" + firstGuid.ToString("B").ToUpperInvariant() + "</Project>", secondText);
         }
         finally
         {

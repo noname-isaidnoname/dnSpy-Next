@@ -6,8 +6,9 @@ namespace DnSpy.Core;
 
 /// <summary>
 /// Portable PDB sequence-point lookup used by the analyzer to attach honest source locations
-/// (SourcePath/SourceLine) to analysis hits. Results are cached per assembly path; missing or
-/// unreadable PDBs produce no location (null) instead of fabricating one.
+/// (SourcePath/SourceLine) to analysis hits. Supports embedded Portable PDBs, external sidecars
+/// and Source Link URL mapping. Results are cached per assembly path; missing or unreadable PDBs
+/// produce no location (null) instead of fabricating one.
 /// </summary>
 internal static class AnalysisPdbSourceMap
 {
@@ -34,55 +35,33 @@ internal static class AnalysisPdbSourceMap
         var point = cache.FindAtOffset(methodToken, ilOffset);
         if (point is null || point.Value.IsHidden || point.Value.Line <= 0 || string.IsNullOrWhiteSpace(point.Value.DocumentPath))
             return false;
-        var directory = Path.GetDirectoryName(assembly.Path) ?? "";
-        sourcePath = NormalizePath(point.Value.DocumentPath, directory);
+        sourcePath = cache.ResolveDocument(point.Value.DocumentPath);
         sourceLine = point.Value.Line;
         return !string.IsNullOrWhiteSpace(sourcePath);
-    }
-
-    private static string NormalizePath(string path, string assemblyDirectory)
-    {
-        var text = (path ?? "").Trim();
-        if (text.StartsWith("file://", StringComparison.OrdinalIgnoreCase))
-        {
-            try { text = new Uri(text).LocalPath; } catch { }
-        }
-        if (!Path.IsPathRooted(text) && !string.IsNullOrEmpty(assemblyDirectory))
-        {
-            try { text = Path.Combine(assemblyDirectory, text); } catch { }
-        }
-        try { return Path.GetFullPath(text); }
-        catch { return text; }
     }
 
     private readonly record struct SequencePoint(int Offset, bool IsHidden, string DocumentPath, int Line);
 
     private sealed class PdbCache
     {
-        private readonly MemoryStream _stream;
-        private readonly MetadataReaderProvider _provider;
+        private readonly PortablePdbFile _pdb;
         private readonly MetadataReader _reader;
         private readonly ConcurrentDictionary<int, List<SequencePoint>> _points = new();
+        private readonly string _assemblyPath;
 
-        private PdbCache(MemoryStream stream, MetadataReaderProvider provider, MetadataReader reader)
+        private PdbCache(PortablePdbFile pdb, string assemblyPath)
         {
-            _stream = stream;
-            _provider = provider;
-            _reader = reader;
+            _pdb = pdb;
+            _reader = pdb.Reader;
+            _assemblyPath = assemblyPath;
         }
 
         public static PdbCache? TryOpen(string assemblyPath)
         {
             try
             {
-                var pdbPath = FindPdbPath(assemblyPath);
-                if (pdbPath is null)
-                    return null;
-                var bytes = File.ReadAllBytes(pdbPath);
-                var stream = new MemoryStream(bytes, writable: false);
-                var provider = MetadataReaderProvider.FromPortablePdbStream(stream);
-                var reader = provider.GetMetadataReader();
-                return new PdbCache(stream, provider, reader);
+                var pdb = PortablePdbFile.TryOpen(assemblyPath);
+                return pdb is null ? null : new PdbCache(pdb, assemblyPath);
             }
             catch
             {
@@ -90,20 +69,7 @@ internal static class AnalysisPdbSourceMap
             }
         }
 
-        private static string? FindPdbPath(string assemblyPath)
-        {
-            try
-            {
-                var sidecar = Path.ChangeExtension(assemblyPath, ".pdb");
-                if (File.Exists(sidecar))
-                    return sidecar;
-                var alternate = assemblyPath + ".pdb";
-                if (File.Exists(alternate))
-                    return alternate;
-            }
-            catch { }
-            return null;
-        }
+        public string ResolveDocument(string documentPath) => _pdb.ResolveDocument(documentPath, _assemblyPath);
 
         public SequencePoint? FindAtOffset(int methodToken, int ilOffset)
         {

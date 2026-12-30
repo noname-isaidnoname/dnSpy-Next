@@ -66,7 +66,8 @@ public partial class OutputPanelView : UserControl
 		{
 			if (_vm is not null)
 				_vm.Output.WordWrap = !_vm.Output.WordWrap;
-		}, new KeyGesture(Key.W, KeyModifiers.Control));
+		});
+		ChordGesture.TryAttach(_wordWrapItem, "Ctrl+E, Ctrl+W");
 		_wordWrapItem.ToggleType = MenuItemToggleType.CheckBox;
 		menu.Items.Add(_wordWrapItem);
 		_highlightLineItem = Item("Highlight Current Line", () =>

@@ -866,10 +866,7 @@ public sealed class DecompilerService
             return null;
         try
         {
-            var pdbPath = Path.ChangeExtension(modulePath, ".pdb");
-            if (!File.Exists(pdbPath))
-                return null;
-            return PortablePdbDebugInfoProvider.TryCreate(pdbPath);
+            return PortablePdbDebugInfoProvider.TryCreate(modulePath);
         }
         catch
         {
@@ -1279,36 +1276,23 @@ public sealed class DecompilerService
 /// </summary>
 internal sealed class PortablePdbDebugInfoProvider : ICSharpCode.Decompiler.DebugInfo.IDebugInfoProvider, IDisposable
 {
-    private readonly MetadataReaderProvider _provider;
+    private readonly PortablePdbFile _pdb;
     private readonly MetadataReader _reader;
-    private readonly MemoryStream _stream;
+    private readonly string _assemblyPath;
 
-    private PortablePdbDebugInfoProvider(MemoryStream stream, MetadataReaderProvider provider)
+    private PortablePdbDebugInfoProvider(PortablePdbFile pdb, string assemblyPath)
     {
-        _stream = stream;
-        _provider = provider;
-        _reader = provider.GetMetadataReader();
+        _pdb = pdb;
+        _reader = pdb.Reader;
+        _assemblyPath = assemblyPath;
     }
 
-    public static PortablePdbDebugInfoProvider? TryCreate(string pdbPath)
+    public static PortablePdbDebugInfoProvider? TryCreate(string assemblyPath)
     {
-        var bytes = File.ReadAllBytes(pdbPath);
-        if (bytes.Length < 4)
+        if (string.IsNullOrWhiteSpace(assemblyPath))
             return null;
-        var stream = new MemoryStream(bytes, writable: false);
-        try
-        {
-            var provider = MetadataReaderProvider.FromPortablePdbStream(stream, MetadataStreamOptions.LeaveOpen);
-            var providerInstance = new PortablePdbDebugInfoProvider(stream, provider);
-            // Force metadata parsing now so malformed/Windows PDBs fail gracefully.
-            _ = providerInstance._reader.DebugMetadataHeader;
-            return providerInstance;
-        }
-        catch
-        {
-            stream.Dispose();
-            return null;
-        }
+        var pdb = PortablePdbFile.TryOpen(assemblyPath);
+        return pdb is null ? null : new PortablePdbDebugInfoProvider(pdb, assemblyPath);
     }
 
     public string Description => "Portable PDB";
@@ -1330,7 +1314,7 @@ internal sealed class PortablePdbDebugInfoProvider : ICSharpCode.Decompiler.Debu
                     if (!sp.Document.IsNil)
                     {
                         var doc = _reader.GetDocument(sp.Document);
-                        document = _reader.GetString(doc.Name);
+                        document = _pdb.ResolveDocument(_reader.GetString(doc.Name), _assemblyPath);
                     }
                 }
                 catch
@@ -1363,6 +1347,26 @@ internal sealed class PortablePdbDebugInfoProvider : ICSharpCode.Decompiler.Debu
     public bool TryGetName(MethodDefinitionHandle method, int index, out string name)
     {
         name = "";
+        try
+        {
+            foreach (var scopeHandle in _reader.GetLocalScopes(method))
+            {
+                var scope = _reader.GetLocalScope(scopeHandle);
+                foreach (var variableHandle in scope.GetLocalVariables())
+                {
+                    var variable = _reader.GetLocalVariable(variableHandle);
+                    if (variable.Index != index || variable.Name.IsNil)
+                        continue;
+                    name = _reader.GetString(variable.Name);
+                    if (!string.IsNullOrEmpty(name))
+                        return true;
+                }
+            }
+        }
+        catch
+        {
+        }
+        name = "";
         return false;
     }
 
@@ -1374,7 +1378,6 @@ internal sealed class PortablePdbDebugInfoProvider : ICSharpCode.Decompiler.Debu
 
     public void Dispose()
     {
-        _provider.Dispose();
-        _stream.Dispose();
+        _pdb.Dispose();
     }
 }
