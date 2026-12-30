@@ -347,7 +347,7 @@ public sealed class ExportToProjectViewModel : ObservableObject
     {
         if (_dialogs is null || !CanEditSettings)
             return;
-        var picked = await _dialogs.PickFolderAsync("Select destination folder", string.IsNullOrWhiteSpace(Directory) ? null : Directory);
+        var picked = await _dialogs.PickFolderAsync(Localization.T("Select destination folder"), string.IsNullOrWhiteSpace(Directory) ? null : Directory);
         if (!string.IsNullOrWhiteSpace(picked))
             Directory = picked;
     }
@@ -595,7 +595,7 @@ public sealed class ExportToProjectViewModel : ObservableObject
                 : extension.DecompileBytes(bamlData, assembly, cancellationToken);
             if (result.Success && !string.IsNullOrEmpty(result.Xaml))
                 return ProjectExportBamlResult.Ok(result.Xaml, result.ReferencedAssemblies, result.TypeName);
-            return ProjectExportBamlResult.Fail(result.Error ?? "BAML decompilation failed.");
+            return ProjectExportBamlResult.Fail(result.Error ?? Localization.T("BAML decompilation failed."));
         };
     }
 

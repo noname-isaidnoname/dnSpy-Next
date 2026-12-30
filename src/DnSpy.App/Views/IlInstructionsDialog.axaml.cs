@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using dnlib.DotNet;
@@ -27,6 +28,44 @@ public partial class IlInstructionsDialog : Window
 	public IlInstructionsDialog()
 	{
 		InitializeComponent();
+		LocalizeContextMenus();
+	}
+
+	protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+		CultureService.Changed += OnCultureChanged;
+		LocalizeContextMenus();
+	}
+
+	protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+	{
+		CultureService.Changed -= OnCultureChanged;
+		base.OnDetachedFromVisualTree(e);
+	}
+
+	private void OnCultureChanged(object? sender, EventArgs e) => LocalizeContextMenus();
+
+	private void LocalizeContextMenus()
+	{
+		if (InstructionsList?.ContextMenu is { } menu)
+			LocalizeContextMenuItems(menu.Items);
+	}
+
+	private static void LocalizeContextMenuItems(Avalonia.Controls.ItemCollection items)
+	{
+		foreach (var item in items.OfType<MenuItem>())
+		{
+			if (item.Tag is string spec && spec.Length > 0)
+			{
+				var parts = spec.Split('|');
+				item.Header = Localization.KeyText(parts[0], parts[0]);
+				if (parts.Length > 1)
+					ToolTip.SetTip(item, Localization.KeyText(parts[1], parts[1]));
+			}
+			if (item.Items.Count > 0)
+				LocalizeContextMenuItems(item.Items);
+		}
 	}
 
 	public IlInstructionsDialog(LoadedAssembly assembly, int methodToken, IlMethodEditor? editor = null, int lineOffset = 0)
@@ -40,7 +79,7 @@ public partial class IlInstructionsDialog : Window
 			if (clipboard is not null)
 				await clipboard.SetTextAsync(text);
 		};
-		Title = $"Edit IL Instructions — {ViewModel.MethodSignature} @{ViewModel.MethodTokenText} — {assembly.DisplayName}";
+		Title = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Edit IL Instructions — {0} @{1} — {2}"), ViewModel.MethodSignature, ViewModel.MethodTokenText, assembly.DisplayName);
 		WirePickers();
 		if (lineOffset > 0)
 			ViewModel.SelectInstructionForLineOffset(lineOffset);
@@ -113,7 +152,7 @@ public partial class IlInstructionsDialog : Window
 			}
 			catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
 			{
-				ViewModel.SetApplyError($"IL body was applied but refreshing the workspace failed: {ex.Message}");
+				ViewModel.SetApplyError(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("IL body was applied but refreshing the workspace failed: {0}"), ex.Message));
 				return false;
 			}
 			Close(true);
@@ -138,10 +177,10 @@ public partial class IlInstructionsDialog : Window
 				c.Kind,
 				c)).ToList();
 			var currentText = current is { } t ? t.ToString("X8", CultureInfo.InvariantCulture) : null;
-			var title = ViewModel.Workspace is null ? "Choose Metadata Token" : "Choose Metadata Token (Workspace)";
+			var title = ViewModel.Workspace is null ? Localization.T("Choose Metadata Token") : Localization.T("Choose Metadata Token (Workspace)");
 			var subtitle = ViewModel.Workspace is null
-				? $"Select a {kind} operand token. Filter by 0xXXXXXXXX, kind or member name."
-				: $"Select a {kind} operand token from any loaded assembly; cross-module tokens are imported automatically.";
+				? string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Select a {0} operand token. Filter by 0xXXXXXXXX, kind or member name."), kind)
+				: string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Select a {0} operand token from any loaded assembly; cross-module tokens are imported automatically."), kind);
 			var dialog = new IlTokenPickerDialog(title, subtitle, items, currentText);
 			var selected = await dialog.ShowDialog<IlPickerItem?>(this);
 			return selected?.Tag as IlTokenCandidate;
@@ -155,8 +194,8 @@ public partial class IlInstructionsDialog : Window
 				IlFormatter.QuoteString(c.Value),
 				"UserString"));
 			var dialog = new IlTokenPickerDialog(
-				"Choose User String",
-				"Select a #US heap user string or filter by its text.",
+				Localization.T("Choose User String"),
+				Localization.T("Select a #US heap user string or filter by its text."),
 				items, current);
 			var selected = await dialog.ShowDialog<IlPickerItem?>(this);
 			return selected?.Value;
@@ -242,7 +281,7 @@ public partial class IlInstructionsDialog : Window
 		}
 		if (resolved is StandAloneSig sas && (sas.MethodSig ?? sas.Signature as MethodSig) is { } sig)
 		{
-			var edited = await SignatureEditorDialogs.PickMethodSigAsync(this, assembly, sig, isProperty: false, module: ViewModel.Assembly.Module, title: "Edit StandAloneSig Signature");
+			var edited = await SignatureEditorDialogs.PickMethodSigAsync(this, assembly, sig, isProperty: false, module: ViewModel.Assembly.Module, title: Localization.T("Edit StandAloneSig Signature"));
 			if (edited is null)
 				return;
 			var result = IlMethodEditor.EditStandAloneMethodSig(assembly, new MethodSigEditOptions
@@ -283,7 +322,7 @@ public partial class IlInstructionsDialog : Window
 			await NewOperandForRowAsync(row);
 			return;
 		}
-		ViewModel.SetStatusMessage("Select an instruction whose operand is a token, MemberRef, MethodSpec, TypeSpec or StandAloneSig.");
+		ViewModel.SetStatusMessage(Localization.T("Select an instruction whose operand is a token, MemberRef, MethodSpec, TypeSpec or StandAloneSig."));
 	}
 
 	private async void NewOperand_Click(object? sender, RoutedEventArgs e)
@@ -303,31 +342,31 @@ public partial class IlInstructionsDialog : Window
 		switch (kind)
 		{
 		case IlOperandKind.Field:
-			choices.Add(("fieldref", "New Field MemberRef…"));
-			choices.Add(("pick", "Pick Existing Field Token…"));
+			choices.Add(("fieldref", Localization.T("New Field MemberRef…")));
+			choices.Add(("pick", Localization.T("Pick Existing Field Token…")));
 			break;
 		case IlOperandKind.Method:
-			choices.Add(("methodref", "New Method MemberRef…"));
-			choices.Add(("methodspec", "New MethodSpec…"));
-			choices.Add(("pick", "Pick Existing Method Token…"));
+			choices.Add(("methodref", Localization.T("New Method MemberRef…")));
+			choices.Add(("methodspec", Localization.T("New MethodSpec…")));
+			choices.Add(("pick", Localization.T("Pick Existing Method Token…")));
 			break;
 		case IlOperandKind.Token:
-			choices.Add(("typespec", "New TypeSpec…"));
-			choices.Add(("typeref", "Pick TypeDef / TypeRef…"));
-			choices.Add(("fieldref", "New Field MemberRef…"));
-			choices.Add(("methodref", "New Method MemberRef…"));
-			choices.Add(("methodspec", "New MethodSpec…"));
-			choices.Add(("pick", "Pick Existing Token…"));
+			choices.Add(("typespec", Localization.T("New TypeSpec…")));
+			choices.Add(("typeref", Localization.T("Pick TypeDef / TypeRef…")));
+			choices.Add(("fieldref", Localization.T("New Field MemberRef…")));
+			choices.Add(("methodref", Localization.T("New Method MemberRef…")));
+			choices.Add(("methodspec", Localization.T("New MethodSpec…")));
+			choices.Add(("pick", Localization.T("Pick Existing Token…")));
 			break;
 		case IlOperandKind.Type:
-			choices.Add(("typespec", "New TypeSpec…"));
-			choices.Add(("typeref", "Pick TypeDef / TypeRef…"));
+			choices.Add(("typespec", Localization.T("New TypeSpec…")));
+			choices.Add(("typeref", Localization.T("Pick TypeDef / TypeRef…")));
 			break;
 		case IlOperandKind.MethodSig:
-			choices.Add(("methodsig", "New Method Signature (StandAloneSig)…"));
+			choices.Add(("methodsig", Localization.T("New Method Signature (StandAloneSig)…")));
 			break;
 		default:
-			ViewModel.SetStatusMessage("This operand does not use a metadata token.");
+			ViewModel.SetStatusMessage(Localization.T("This operand does not use a metadata token."));
 			return;
 		}
 		string key;
@@ -335,7 +374,7 @@ public partial class IlInstructionsDialog : Window
 			key = choices[0].Key;
 		else
 		{
-			var picked = await PickChoiceAsync("New Operand", "Choose how to create or pick the operand:", choices);
+			var picked = await PickChoiceAsync(Localization.T("New Operand"), Localization.T("Choose how to create or pick the operand:"), choices);
 			if (picked is null)
 				return;
 			key = picked;
@@ -385,7 +424,7 @@ public partial class IlInstructionsDialog : Window
 			button.Click += (_, _) => { result = key; win.Close(key); };
 			panel.Children.Add(button);
 		}
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 0, 0) };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 0, 0) };
 		cancel.Click += (_, _) => win.Close(null);
 		panel.Children.Add(cancel);
 		await win.ShowDialog<string?>(this);
@@ -419,7 +458,7 @@ public partial class IlInstructionsDialog : Window
 		if (options is null)
 			return;
 		var result = IlMethodEditor.EditMemberRef(ViewModel.Assembly, options);
-		ViewModel.ApplyCreatedTokenResult(row, result, isField ? "field MemberRef" : "method MemberRef");
+		ViewModel.ApplyCreatedTokenResult(row, result, isField ? Localization.T("field MemberRef") : Localization.T("method MemberRef"));
 	}
 
 	private async Task CreateMethodSpecOperandAsync(IlInstructionRowViewModel row)
@@ -468,7 +507,7 @@ public partial class IlInstructionsDialog : Window
 			{
 			}
 		}
-		var sig = await SignatureEditorDialogs.PickMethodSigAsync(this, ViewModel.Assembly, current, isProperty: false, module: ViewModel.Assembly.Module, title: "Create Method Signature");
+		var sig = await SignatureEditorDialogs.PickMethodSigAsync(this, ViewModel.Assembly, current, isProperty: false, module: ViewModel.Assembly.Module, title: Localization.T("Create Method Signature"));
 		if (sig is null)
 			return;
 		var options = new MethodSigEditOptions
@@ -587,7 +626,7 @@ public partial class IlInstructionsDialog : Window
 		{
 		}
 		var result = await SignatureEditorDialogs.PickTypeSigAsync(this, ViewModel.Assembly, current, ownerType, ownerMethod,
-			ViewModel.Assembly.Module, allowVoid: false, title: "Pick Local Type");
+			ViewModel.Assembly.Module, allowVoid: false, title: Localization.T("Pick Local Type"));
 		if (string.IsNullOrWhiteSpace(result))
 			return;
 		local.TypeText = result!;
@@ -646,14 +685,14 @@ public partial class IlInstructionsDialog : Window
 		var result = IlMethodEditor.GetILBytes(ViewModel.Assembly, ViewModel.MethodToken, indices);
 		if (!result.Success)
 		{
-			ViewModel.SetStatusMessage(result.Error ?? "Could not copy IL bytes.");
+			ViewModel.SetStatusMessage(result.Error ?? Localization.T("Could not copy IL bytes."));
 			return;
 		}
 		var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
 		if (clipboard is not null)
 			await clipboard.SetTextAsync(result.Hex);
-		var what = indices is null ? "method body" : indices.Length == 1 ? $"instruction #{indices[0]}" : $"{indices.Length} instructions";
-		ViewModel.SetStatusMessage($"Copied {result.Bytes.Length} byte(s) of {what} as hex{(result.HadUnknownBytes ? " (some bytes unknown)" : "")}.");
+		var what = indices is null ? Localization.T("method body") : indices.Length == 1 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("instruction #{0}"), indices[0]) : string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} instructions"), indices.Length);
+		ViewModel.SetStatusMessage(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Copied {0} byte(s) of {1} as hex{2}."), result.Bytes.Length, what, result.HadUnknownBytes ? Localization.T(" (some bytes unknown)") : ""));
 	}
 
 	private void ValidationList_DoubleTapped(object? sender, TappedEventArgs e)

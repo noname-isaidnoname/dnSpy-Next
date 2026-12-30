@@ -48,7 +48,7 @@ public partial class FontPickerDialog : Window
             FontsList.SelectedItem = selected;
         else if (fonts.Count > 0)
             FontsList.SelectedIndex = 0;
-        CountText.Text = $"{fonts.Count} font(s)";
+        CountText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} font(s)"), fonts.Count);
     }
 
     public bool Confirm()

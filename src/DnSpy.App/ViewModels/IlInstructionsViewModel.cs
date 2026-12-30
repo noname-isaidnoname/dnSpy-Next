@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using dnlib.DotNet;
 using dnlib.DotNet.Emit;
@@ -22,7 +23,7 @@ public sealed record IlInstructionChoice(IlInstructionModel? Instruction)
 		get
 		{
 			if (Instruction is null)
-				return "(none)";
+				return Localization.T("(none)");
 			var label = Instruction.Label ?? $"IL_{Instruction.Offset:X4}";
 			return $"{Instruction.Index}: {label} ({Instruction.OpCode.Name})";
 		}
@@ -37,7 +38,7 @@ public sealed record IlLocalChoice(IlLocalModel? Local)
 		get
 		{
 			if (Local is null)
-				return "(none)";
+				return Localization.T("(none)");
 			var name = string.IsNullOrEmpty(Local.Name) ? $"V_{Local.Index}" : Local.Name;
 			return $"{Local.Index}: {name} : {Local.TypeText}";
 		}
@@ -93,18 +94,18 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 	public string OperandHint => _model.OperandKind switch
 	{
 		IlOperandKind.None => "",
-		IlOperandKind.SByte or IlOperandKind.Byte or IlOperandKind.Int32 or IlOperandKind.Int64 => "integer",
-		IlOperandKind.Single or IlOperandKind.Double => "float",
-		IlOperandKind.String => "string",
-		IlOperandKind.Field => "field token",
-		IlOperandKind.Method => "method token",
-		IlOperandKind.Token => "metadata token",
-		IlOperandKind.Type => "type token",
-		IlOperandKind.MethodSig => "call site sig token",
-		IlOperandKind.BranchTarget => "target instruction",
-		IlOperandKind.SwitchTargets => "target instructions",
-		IlOperandKind.Local => "local",
-		IlOperandKind.Parameter => "parameter",
+		IlOperandKind.SByte or IlOperandKind.Byte or IlOperandKind.Int32 or IlOperandKind.Int64 => Localization.T("integer"),
+		IlOperandKind.Single or IlOperandKind.Double => Localization.T("float"),
+		IlOperandKind.String => Localization.T("string"),
+		IlOperandKind.Field => Localization.T("field token"),
+		IlOperandKind.Method => Localization.T("method token"),
+		IlOperandKind.Token => Localization.T("metadata token"),
+		IlOperandKind.Type => Localization.T("type token"),
+		IlOperandKind.MethodSig => Localization.T("call site sig token"),
+		IlOperandKind.BranchTarget => Localization.T("target instruction"),
+		IlOperandKind.SwitchTargets => Localization.T("target instructions"),
+		IlOperandKind.Local => Localization.T("local"),
+		IlOperandKind.Parameter => Localization.T("parameter"),
 		_ => "",
 	};
 
@@ -123,7 +124,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 
 	public AsyncRelayCommand EditOperandCommand { get; }
 	public bool ShowEditButton => IsTokenOperand || IsSwitchOperand || IsStringOperand;
-	public string EditOperandButtonText => IsSwitchOperand ? $"Edit ({_model.SwitchTargets.Count})" : (IsStringOperand ? "String…" : "…");
+	public string EditOperandButtonText => IsSwitchOperand ? string.Format(CultureInfo.CurrentCulture, Localization.T("Edit ({0})"), _model.SwitchTargets.Count) : (IsStringOperand ? Localization.T("String…") : "…");
 	public string SwitchTargetsSummary
 	{
 		get
@@ -131,7 +132,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 			if (_model.SwitchTargets.Count == 0)
 				return "[]";
 			return "[" + string.Join(", ", _model.SwitchTargets.Select(t =>
-				t.Index < 0 ? "removed" : (t.Label ?? $"IL_{t.Offset:X4}"))) + "]";
+				t.Index < 0 ? Localization.T("removed") : (t.Label ?? $"IL_{t.Offset:X4}"))) + "]";
 		}
 	}
 
@@ -329,7 +330,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 				case IlOperandKind.SByte:
 					if (!TryParseInteger(text, out var sb) || sb < sbyte.MinValue || sb > sbyte.MaxValue)
 					{
-						error = "Expected an 8-bit signed integer (sbyte).";
+						error = Localization.T("Expected an 8-bit signed integer (sbyte).");
 						return false;
 					}
 					_owner.RecordUndo();
@@ -338,7 +339,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 				case IlOperandKind.Byte:
 					if (!TryParseInteger(text, out var bv) || bv < byte.MinValue || bv > byte.MaxValue)
 					{
-						error = "Expected an 8-bit unsigned integer (byte).";
+						error = Localization.T("Expected an 8-bit unsigned integer (byte).");
 						return false;
 					}
 					_owner.RecordUndo();
@@ -347,7 +348,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 				case IlOperandKind.Int32:
 					if (!TryParseInteger(text, out var i32) || i32 < int.MinValue || i32 > uint.MaxValue)
 					{
-						error = "Expected a 32-bit integer (int32/uint32).";
+						error = Localization.T("Expected a 32-bit integer (int32/uint32).");
 						return false;
 					}
 					_owner.RecordUndo();
@@ -356,7 +357,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 				case IlOperandKind.Int64:
 					if (!TryParseInteger64(text, out var i64))
 					{
-						error = "Expected a 64-bit integer (int64/uint64).";
+						error = Localization.T("Expected a 64-bit integer (int64/uint64).");
 						return false;
 					}
 					_owner.RecordUndo();
@@ -365,7 +366,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 				case IlOperandKind.Single:
 					if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var f))
 					{
-						error = "Expected a 32-bit floating point number.";
+						error = Localization.T("Expected a 32-bit floating point number.");
 						return false;
 					}
 					_owner.RecordUndo();
@@ -374,7 +375,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 				case IlOperandKind.Double:
 					if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d))
 					{
-						error = "Expected a 64-bit floating point number.";
+						error = Localization.T("Expected a 64-bit floating point number.");
 						return false;
 					}
 					_owner.RecordUndo();
@@ -385,7 +386,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 					_model.StringValue = text;
 					return true;
 				default:
-					error = "This operand type is edited with the operand picker.";
+					error = Localization.T("This operand type is edited with the operand picker.");
 					return false;
 			}
 		}
@@ -403,7 +404,7 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 		var trimmed = (text ?? "").Trim();
 		if (trimmed.Length == 0)
 		{
-			error = "Enter a metadata token (0x...) or member name.";
+			error = Localization.T("Enter a metadata token (0x...) or member name.");
 			return false;
 		}
 		if (TryParseTokenText(trimmed, out token))
@@ -422,12 +423,12 @@ public sealed class IlInstructionRowViewModel : ObservableObject
 			: candidates.Where(c => c.Display.Contains(trimmed, StringComparison.OrdinalIgnoreCase)).ToList();
 		if (matches.Count == 0)
 		{
-			error = $"'{trimmed}' is not a valid metadata token or member name.";
+			error = string.Format(CultureInfo.CurrentCulture, Localization.T("'{0}' is not a valid metadata token or member name."), trimmed);
 			return false;
 		}
 		if (matches.Count > 1)
 		{
-			error = $"'{trimmed}' matches {matches.Count} members; enter a token or use the picker.";
+			error = string.Format(CultureInfo.CurrentCulture, Localization.T("'{0}' matches {1} members; enter a token or use the picker."), trimmed, matches.Count);
 			return false;
 		}
 		token = matches[0].Token;
@@ -862,7 +863,7 @@ public sealed class IlValidationIssueRowViewModel : ObservableObject
 	public string InstructionIndexText => Issue.InstructionIndex < 0 ? "" : Issue.InstructionIndex.ToString(CultureInfo.InvariantCulture);
 	public string Message => Issue.Message;
 	public string KindText => Issue.Kind.ToString();
-	public string SeverityText => Issue.IsError ? "Error" : "Warning";
+	public string SeverityText => Issue.IsError ? Localization.T("Error") : Localization.T("Warning");
 	public bool IsError => Issue.IsError;
 	public bool IsWarning => !Issue.IsError;
 	public RelayCommand GoToCommand { get; }
@@ -976,9 +977,9 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	public string MethodTokenText => $"0x{_methodToken:X8}";
 	public string BodyKindText => _body.BodyKind switch
 	{
-		IlBodyKind.Cil => "IL (CIL)",
-		IlBodyKind.Native => "Native",
-		_ => "None",
+		IlBodyKind.Cil => Localization.T("IL (CIL)"),
+		IlBodyKind.Native => Localization.T("Native"),
+		_ => Localization.T("None"),
 	};
 	public string CodeTypeText => _body.CodeTypeText;
 	/// <summary>Computed from the loaded image; read-only. Header size/body edits are applied by the writer.</summary>
@@ -1003,7 +1004,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 				_headerFieldError = "";
 				if (_body.HeaderSize != v) { RecordUndo(); _body.HeaderSize = v; }
 			}
-			else _headerFieldError = "HeaderSize must be an integer between 0 and 255.";
+			else _headerFieldError = Localization.T("HeaderSize must be an integer between 0 and 255.");
 			RecomputeValidation();
 		}
 	}
@@ -1024,7 +1025,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			apply(v);
 		}
 		else
-			_headerFieldError = "Value must be a hexadecimal (0x...) or decimal unsigned 32-bit integer.";
+			_headerFieldError = Localization.T("Value must be a hexadecimal (0x...) or decimal unsigned 32-bit integer.");
 		RecomputeValidation();
 	}
 
@@ -1044,7 +1045,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		_headerFieldError = "";
 	}
 
-	public IReadOnlyList<string> BodyKindItems { get; } = new[] { "None", "IL (CIL)", "Native" };
+	public IReadOnlyList<string> BodyKindItems { get; } = new[] { "None", "IL (CIL)", "Native" }.Select(Localization.T).ToArray();
 	public bool IsNativeBody => _body.BodyKind == IlBodyKind.Native;
 	public bool IsCilBody => _body.BodyKind == IlBodyKind.Cil;
 	public bool IsNoneBody => _body.BodyKind == IlBodyKind.None;
@@ -1174,7 +1175,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			}
 		}
 	}
-	public string SelectedInstructionText => SelectedInstruction is null ? "No instruction selected" : $"Instruction #{SelectedInstruction.Index} at IL_{SelectedInstruction.Model.Offset:X4}";
+	public string SelectedInstructionText => SelectedInstruction is null ? Localization.T("No instruction selected") : string.Format(CultureInfo.CurrentCulture, Localization.T("Instruction #{0} at IL_{1:X4}"), SelectedInstruction.Index, SelectedInstruction.Model.Offset);
 
 	public IlLocalRowViewModel? SelectedLocal
 	{
@@ -1278,7 +1279,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			}
 			else
 			{
-				_maxStackError = "MaxStack must be an integer between 0 and 65535.";
+				_maxStackError = Localization.T("MaxStack must be an integer between 0 and 65535.");
 			}
 			OnPropertyChanged(nameof(MaxStackError));
 			RecomputeValidation();
@@ -1305,8 +1306,8 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			var errors = CurrentValidationIssues.Count(i => i.IsError);
 			var warnings = CurrentValidationIssues.Count - errors;
 			if (errors == 0 && warnings == 0)
-				return "No problems found.";
-			return $"{errors} error(s), {warnings} warning(s)";
+				return Localization.T("No problems found.");
+			return string.Format(CultureInfo.CurrentCulture, Localization.T("{0} error(s), {1} warning(s)"), errors, warnings);
 		}
 	}
 
@@ -1371,11 +1372,11 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	{
 		if (!result.Success)
 		{
-			SetApplyError(result.Error ?? "Signature edit failed.");
+			SetApplyError(result.Error ?? Localization.T("Signature edit failed."));
 			return;
 		}
 		row.SetToken(result.Token);
-		SetStatusMessage($"Updated signature: {result.Display}");
+		SetStatusMessage(string.Format(CultureInfo.CurrentCulture, Localization.T("Updated signature: {0}"), result.Display));
 	}
 
 	/// <summary>Applies a newly created metadata token from the New Operand / signature editor flows.</summary>
@@ -1383,12 +1384,12 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	{
 		if (!result.Success)
 		{
-			SetApplyError(result.Error ?? $"Creating {what} failed.");
+			SetApplyError(result.Error ?? string.Format(CultureInfo.CurrentCulture, Localization.T("Creating {0} failed."), what));
 			return;
 		}
 		RecordUndo();
 		row.SetToken(result.Token);
-		SetStatusMessage($"Created {what}: {result.Display}");
+		SetStatusMessage(string.Format(CultureInfo.CurrentCulture, Localization.T("Created {0}: {1}"), what, result.Display));
 	}
 
 	/// <summary>Refreshes rows/validation after a cloned-module swap (new MemberRef/MethodSpec/TypeSpec row).</summary>
@@ -1912,7 +1913,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			return;
 		RebuildRows(selectInstruction: _body.Instructions.Contains(anchor) ? anchor : _body.Instructions.FirstOrDefault());
 		RecomputeValidation(updateInstructionText: true);
-		SetStatusMessage(changed == 1 ? "Removed instruction and added pops." : $"Removed {changed} instructions and added pops.");
+		SetStatusMessage(changed == 1 ? Localization.T("Removed instruction and added pops.") : string.Format(CultureInfo.CurrentCulture, Localization.T("Removed {0} instructions and added pops."), changed));
 	}
 
 	private static Code? InvertBcc(Code code) => code switch
@@ -2114,30 +2115,30 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		}
 		if (resolved is null)
 		{
-			error = $"Metadata token 0x{token:X8} could not be resolved.";
+			error = string.Format(CultureInfo.CurrentCulture, Localization.T("Metadata token 0x{0:X8} could not be resolved."), token);
 			return false;
 		}
 		switch (kind)
 		{
 			case IlOperandKind.Field:
 				if (resolved is not IField || (resolved is IMethod fm && fm.MethodSig is not null))
-					error = "Operand must be a field.";
+					error = Localization.T("Operand must be a field.");
 				break;
 			case IlOperandKind.Method:
 				if (resolved is not IMethod || (resolved is IField mf && mf.FieldSig is not null))
-					error = "Operand must be a method.";
+					error = Localization.T("Operand must be a method.");
 				break;
 			case IlOperandKind.Token:
 				if (resolved is not ITokenOperand)
-					error = "Operand must be a type, method or field.";
+					error = Localization.T("Operand must be a type, method or field.");
 				break;
 			case IlOperandKind.Type:
 				if (resolved is not ITypeDefOrRef)
-					error = "Operand must be a type.";
+					error = Localization.T("Operand must be a type.");
 				break;
 			case IlOperandKind.MethodSig:
 				if (resolved is not StandAloneSig sas || (sas.MethodSig ?? sas.Signature as MethodSig) is null)
-					error = "Operand must be a method signature (StandAloneSig token).";
+					error = Localization.T("Operand must be a method signature (StandAloneSig token).");
 				break;
 		}
 		return error.Length == 0;
@@ -2145,12 +2146,12 @@ public sealed class IlInstructionsViewModel : ObservableObject
 
 	private static string ExpectedOperandMessage(IlOperandKind kind) => kind switch
 	{
-		IlOperandKind.Field => "Operand must be a field.",
-		IlOperandKind.Method => "Operand must be a method.",
-		IlOperandKind.Token => "Operand must be a type, method or field.",
-		IlOperandKind.Type => "Operand must be a type.",
-		IlOperandKind.MethodSig => "Operand must be a method signature.",
-		_ => "Operand is invalid.",
+		IlOperandKind.Field => Localization.T("Operand must be a field."),
+		IlOperandKind.Method => Localization.T("Operand must be a method."),
+		IlOperandKind.Token => Localization.T("Operand must be a type, method or field."),
+		IlOperandKind.Type => Localization.T("Operand must be a type."),
+		IlOperandKind.MethodSig => Localization.T("Operand must be a method signature."),
+		_ => Localization.T("Operand is invalid."),
 	};
 
 	internal async Task EditTokenOperandAsync(IlInstructionRowViewModel row)
@@ -2170,7 +2171,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 				var import = IlMethodEditor.ImportOperandToken(_assembly, kind, sourceAssembly, chosenCandidate.Token);
 				if (!import.Success)
 				{
-					SetStatusMessage(import.Error ?? "Token import failed.");
+					SetStatusMessage(import.Error ?? Localization.T("Token import failed."));
 					return;
 				}
 				token = import.Token;
@@ -2256,18 +2257,18 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	{
 		if (string.IsNullOrEmpty(text))
 		{
-			StatusText = $"Nothing to copy ({what}).";
+			StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Nothing to copy ({0})."), what);
 			return;
 		}
 		LastCopiedText = text;
 		if (ClipboardWriter is not null)
 			await ClipboardWriter(text);
-		StatusText = $"Copied {what}.";
+		StatusText = string.Format(CultureInfo.CurrentCulture, Localization.T("Copied {0}."), what);
 	}
 
-	public Task CopyMetadataTokensAsync(IEnumerable<int>? indices = null) => CopyTextAsync(BuildMetadataTokensText(indices), "metadata token(s)");
-	public Task CopyRvasAsync(IEnumerable<int>? indices = null) => CopyTextAsync(BuildRvasText(indices), "instruction RVA(s)");
-	public Task CopyFileOffsetsAsync(IEnumerable<int>? indices = null) => CopyTextAsync(BuildFileOffsetsText(indices), "instruction file offset(s)");
+	public Task CopyMetadataTokensAsync(IEnumerable<int>? indices = null) => CopyTextAsync(BuildMetadataTokensText(indices), Localization.T("metadata token(s)"));
+	public Task CopyRvasAsync(IEnumerable<int>? indices = null) => CopyTextAsync(BuildRvasText(indices), Localization.T("instruction RVA(s)"));
+	public Task CopyFileOffsetsAsync(IEnumerable<int>? indices = null) => CopyTextAsync(BuildFileOffsetsText(indices), Localization.T("instruction file offset(s)"));
 
 	/// <summary>Selects the instruction nearest to a 1-based line offset from a method declaration.</summary>
 	public void SelectInstructionForLineOffset(int lineOffset)
@@ -2325,9 +2326,9 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			}
 		}
 		if (_findMatches.Count == 0)
-			FindStatus = query.Length == 0 ? "" : "No matches";
+			FindStatus = query.Length == 0 ? "" : Localization.T("No matches");
 		else
-			FindStatus = $"{_findMatches.Count} match(es)";
+			FindStatus = string.Format(CultureInfo.CurrentCulture, Localization.T("{0} match(es)"), _findMatches.Count);
 		FindNextCommand?.RaiseCanExecuteChanged();
 		FindPreviousCommand?.RaiseCanExecuteChanged();
 	}
@@ -2374,7 +2375,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 	public IlEditResult Apply()
 	{
 		if (_isApplying)
-			return IlEditResult.Fail("An apply operation is already running.");
+			return IlEditResult.Fail(Localization.T("An apply operation is already running."));
 		RecomputeValidation(updateInstructionText: false);
 		if (!_body.IsEditable && !(_body.BodyKind == IlBodyKind.None && _body.BodyKindExplicitlySet))
 		{
@@ -2385,7 +2386,7 @@ public sealed class IlInstructionsViewModel : ObservableObject
 			{
 				var failed = _editor.Apply(_assembly, _body);
 				LastApplyResult = failed;
-				ApplyError = failed.Error ?? "This method cannot be edited.";
+				ApplyError = failed.Error ?? Localization.T("This method cannot be edited.");
 				StatusText = ApplyError;
 				SelectedTabIndex = 3;
 				OnPropertyChanged(nameof(ErrorSummary));
@@ -2403,10 +2404,10 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		if (HasErrors)
 		{
 			var first = CurrentValidationIssues.FirstOrDefault(i => i.IsError);
-			var message = first is null ? "Method body validation failed." :
-				first.InstructionIndex >= 0 ? $"Instruction {first.InstructionIndex}: {first.Message}" : first.Message;
+			var message = first is null ? Localization.T("Method body validation failed.") :
+				first.InstructionIndex >= 0 ? string.Format(CultureInfo.CurrentCulture, Localization.T("Instruction {0}: {1}"), first.InstructionIndex, first.Message) : first.Message;
 			LastApplyResult = IlEditResult.Fail(
-				$"Method body validation failed: {message}",
+				string.Format(CultureInfo.CurrentCulture, Localization.T("Method body validation failed: {0}"), message),
 				CurrentValidationIssues,
 				_methodToken,
 				_body.MethodSignature,
@@ -2429,8 +2430,8 @@ public sealed class IlInstructionsViewModel : ObservableObject
 		{
 			var result = _editor.Apply(_assembly, _body);
 			LastApplyResult = result;
-			ApplyError = result.Success ? "" : (result.Error ?? "Method body edit failed.");
-			StatusText = result.Success ? $"Applied IL changes to {_body.MethodSignature}." : ApplyError;
+			ApplyError = result.Success ? "" : (result.Error ?? Localization.T("Method body edit failed."));
+			StatusText = result.Success ? string.Format(CultureInfo.CurrentCulture, Localization.T("Applied IL changes to {0}."), _body.MethodSignature) : ApplyError;
 			if (!result.Success)
 				SelectedTabIndex = 3;
 			else

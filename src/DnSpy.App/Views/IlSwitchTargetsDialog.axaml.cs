@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -89,7 +90,7 @@ public partial class IlSwitchTargetsDialog : Window, INotifyPropertyChanged
 	{
 		if (SelectedAvailable is null)
 		{
-			ErrorText.Text = "Choose an instruction to add.";
+			ErrorText.Text = Localization.T("Choose an instruction to add.");
 			return;
 		}
 		ErrorText.Text = "";

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text;
+using DnSpy.App.Services;
 using DnSpy.Core;
 
 namespace DnSpy.App.ViewModels;
@@ -78,7 +79,7 @@ public sealed class SaveMultiModuleItemViewModel : ObservableObject
 				OnPropertyChanged(nameof(StatusText));
 		}
 	}
-	public string StatusText => HasValidationError ? $"Error: {ValidationError}" : Error is not null ? $"Error: {Error}" : Saved ? "Saved" : IsDirty ? "Modified" : "Unchanged";
+	public string StatusText => HasValidationError ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Error: {0}"), ValidationError) : Error is not null ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Error: {0}"), Error) : Saved ? Localization.T("Saved") : IsDirty ? Localization.T("Modified") : Localization.T("Unchanged");
 	public override string ToString() => DisplayName;
 
 	public void Validate()
@@ -86,19 +87,19 @@ public sealed class SaveMultiModuleItemViewModel : ObservableObject
 		var name = (_fileName ?? string.Empty).Trim();
 		if (name.Length == 0)
 		{
-			ValidationError = "Missing filename";
+			ValidationError = Localization.T("Missing filename");
 			return;
 		}
 		string full;
 		try { full = Path.GetFullPath(name); }
 		catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
 		{
-			ValidationError = "Invalid filename";
+			ValidationError = Localization.T("Invalid filename");
 			return;
 		}
 		if (Directory.Exists(full))
 		{
-			ValidationError = "Filename points to a directory.";
+			ValidationError = Localization.T("Filename points to a directory.");
 			return;
 		}
 		ValidationError = _options.GetValidationError(Assembly.Module);
@@ -188,19 +189,19 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 		get
 		{
 			if (!IsLoaded)
-				return "It's only possible to save when loaded";
+				return Localization.T("It's only possible to save when loaded");
 			for (int i = 0; i < Modules.Count; i++)
 			{
 				var module = Modules[i];
 				if (module.HasValidationError)
-					return $"File #{i + 1} ({(string.IsNullOrWhiteSpace(module.FileName) ? "Empty filename" : module.FileName)}) has errors";
+					return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("File #{0} ({1}) has errors"), i + 1, string.IsNullOrWhiteSpace(module.FileName) ? Localization.T("Empty filename") : module.FileName);
 			}
 			return null;
 		}
 	}
 	public bool CanExecuteSave => string.IsNullOrEmpty(CanExecuteSaveError) && Modules.Count > 0;
 	public bool CanShowModuleErrors => IsLoaded && !CanExecuteSave;
-	public string? FixErrorsText => CanShowModuleErrors ? " -- Fix the errors by editing the options." : null;
+	public string? FixErrorsText => CanShowModuleErrors ? Localization.T(" -- Fix the errors by editing the options.") : null;
 
 	public void OnModuleSettingsSaved()
 	{
@@ -252,7 +253,7 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 				item.Saved = false;
 				CurrentFileName = item.FileName;
 				CurrentFileProgress = 0;
-				AddLog($"Writing {item.FileName}…");
+				AddLog(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Writing {0}…"), item.FileName));
 				try
 				{
 					var path = Path.GetFullPath(item.FileName);
@@ -270,28 +271,28 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 						}, ct);
 					if (!ok)
 					{
-						item.Error = "Save failed.";
-						AddLog($"Error: failed to write {path}");
+						item.Error = Localization.T("Save failed.");
+						AddLog(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Error: failed to write {0}"), path));
 						ErrorCount++;
 						allOk = false;
 					}
 					else
 					{
 						item.Saved = true;
-						AddLog($"Saved {path}");
+						AddLog(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Saved {0}"), path));
 					}
 				}
 				catch (OperationCanceledException)
 				{
-					item.Error = "Canceled";
-					AddLog("Save was canceled.");
+					item.Error = Localization.T("Canceled");
+					AddLog(Localization.T("Save was canceled."));
 					allOk = false;
 					break;
 				}
 				catch (Exception ex)
 				{
 					item.Error = ex.Message;
-					AddLog($"Error: {ex.Message}");
+					AddLog(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Error: {0}"), ex.Message));
 					ErrorCount++;
 					allOk = false;
 				}
@@ -300,7 +301,7 @@ public sealed class SaveMultiModuleViewModel : ObservableObject
 				OnPropertyChanged(nameof(HasNoError));
 			}
 			if (allOk)
-				AddLog("All files written.");
+				AddLog(Localization.T("All files written."));
 			OnPropertyChanged(nameof(HasNoError));
 			if (allOk)
 				Saved?.Invoke(this, EventArgs.Empty);

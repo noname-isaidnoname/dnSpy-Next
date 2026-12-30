@@ -37,7 +37,7 @@ public sealed class SaveMultiModuleDialog : Window
 	{
 		ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
 		_dialogs = dialogs;
-		Title = "Save Modules";
+		Title = Localization.T("Save Modules");
 		Width = 660;
 		Height = 520;
 		MinWidth = 520;
@@ -65,21 +65,21 @@ public sealed class SaveMultiModuleDialog : Window
 		};
 
 		_validationText = new TextBlock { Margin = new Thickness(10, 0, 10, 4), Foreground = Brushes.OrangeRed, TextWrapping = TextWrapping.Wrap };
-		_currentText = new TextBlock { Text = "Ready", Margin = new Thickness(10, 4) };
+		_currentText = new TextBlock { Text = Localization.T("Ready"), Margin = new Thickness(10, 4) };
 		_progress = new ProgressBar { Minimum = 0, Maximum = 100, Height = 16, Margin = new Thickness(10, 4) };
 		_progress.Bind(ProgressBar.ValueProperty, new Avalonia.Data.Binding(nameof(SaveMultiModuleViewModel.TotalProgress)));
 		_logBox = new TextBox { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 140, Margin = new Thickness(10, 4) };
 		_logBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(SaveMultiModuleViewModel.LogText)));
 
-		_optionsButton = new Button { Name = "optionsButton", Content = "Options…", MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) };
+		_optionsButton = new Button { Name = "optionsButton", Content = Localization.T("Options…"), MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) };
 		_optionsButton.Click += async (_, _) =>
 		{
 			if (_list.SelectedItem is SaveMultiModuleItemViewModel item)
 				await OpenOptionsAsync(item);
 		};
-		_saveButton = new Button { Name = "saveButton", Content = "Save All", MinWidth = 84, IsDefault = true };
-		_cancelSaveButton = new Button { Name = "cancelSaveButton", Content = "Cancel", MinWidth = 84 };
-		_closeButton = new Button { Name = "closeButton", Content = "Close", MinWidth = 84 };
+		_saveButton = new Button { Name = "saveButton", Content = Localization.T("Save All"), MinWidth = 84, IsDefault = true };
+		_cancelSaveButton = new Button { Name = "cancelSaveButton", Content = Localization.T("Cancel"), MinWidth = 84 };
+		_closeButton = new Button { Name = "closeButton", Content = Localization.T("Close"), MinWidth = 84 };
 		_saveButton.Click += async (_, _) => await SaveAsync();
 		_cancelSaveButton.Click += (_, _) => ViewModel.CancelSave();
 		_closeButton.Click += (_, _) => Close(false);
@@ -90,7 +90,7 @@ public sealed class SaveMultiModuleDialog : Window
 		buttons.Children.Add(_saveButton);
 		buttons.Children.Add(_closeButton);
 		var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto") };
-		var header = new TextBlock { Text = "Files that will be saved:", Margin = new Thickness(10, 8, 10, 2) };
+		var header = new TextBlock { Text = Localization.T("Files that will be saved:"), Margin = new Thickness(10, 8, 10, 2) };
 		Grid.SetRow(header, 0);
 		int row = 1;
 		Grid.SetRow(_list, row++);
@@ -180,7 +180,7 @@ public sealed class SaveMultiModuleDialog : Window
 		_cancelSaveButton.IsVisible = vm.IsSaving || vm.IsCanceling;
 		_closeButton.IsEnabled = vm.CanClose;
 		_closeButton.IsVisible = !vm.IsLoaded;
-		_currentText.Text = string.IsNullOrWhiteSpace(vm.CurrentFileName) ? "Ready" : "Writing " + vm.CurrentFileName;
+		_currentText.Text = string.IsNullOrWhiteSpace(vm.CurrentFileName) ? Localization.T("Ready") : string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Writing {0}"), vm.CurrentFileName);
 		_progress.Value = vm.TotalProgress;
 		var err = vm.CanShowModuleErrors ? (vm.CanExecuteSaveError ?? string.Empty) + (vm.FixErrorsText ?? string.Empty) : string.Empty;
 		_validationText.Text = err;

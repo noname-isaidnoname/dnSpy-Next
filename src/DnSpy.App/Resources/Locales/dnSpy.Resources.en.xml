@@ -8584,4 +8584,2726 @@ Process: {0}</value>
 <data name="Recreated_4931">
     <value> (adapter error: {0})</value>
   </data>
+
+<data name="Recreated_3000">
+    <value>Main</value>
+  </data>
+<data name="Recreated_3001">
+    <value>Namespace (empty = global)</value>
+  </data>
+<data name="Recreated_3002">
+    <value>Type name</value>
+  </data>
+<data name="Recreated_3003">
+    <value>Packing size</value>
+  </data>
+<data name="Recreated_3004">
+    <value>Optional (0-65535)</value>
+  </data>
+<data name="Recreated_3005">
+    <value>Class size</value>
+  </data>
+<data name="Recreated_3006">
+    <value>Optional bytes</value>
+  </data>
+<data name="Recreated_3007">
+    <value>Kind</value>
+  </data>
+<data name="Recreated_3008">
+    <value>Visibility</value>
+  </data>
+<data name="Recreated_3009">
+    <value>Layout</value>
+  </data>
+<data name="Recreated_3010">
+    <value>Semantics</value>
+  </data>
+<data name="Recreated_3011">
+    <value>String format</value>
+  </data>
+<data name="Recreated_3012">
+    <value>Custom format</value>
+  </data>
+<data name="Recreated_3013">
+    <value>Flags</value>
+  </data>
+<data name="Recreated_3014">
+    <value>Abstract</value>
+  </data>
+<data name="Recreated_3015">
+    <value>Sealed</value>
+  </data>
+<data name="Recreated_3016">
+    <value>Serializable</value>
+  </data>
+<data name="Recreated_3017">
+    <value>Import</value>
+  </data>
+<data name="Recreated_3018">
+    <value>Forwarder</value>
+  </data>
+<data name="Recreated_3019">
+    <value>Method name</value>
+  </data>
+<data name="Recreated_3020">
+    <value>Access</value>
+  </data>
+<data name="Recreated_3021">
+    <value>Vtable layout</value>
+  </data>
+<data name="Recreated_3022">
+    <value>Code type</value>
+  </data>
+<data name="Recreated_3023">
+    <value>Managed</value>
+  </data>
+<data name="Recreated_3024">
+    <value>Method attributes</value>
+  </data>
+<data name="Recreated_3025">
+    <value>Static</value>
+  </data>
+<data name="Recreated_3026">
+    <value>Final</value>
+  </data>
+<data name="Recreated_3027">
+    <value>Virtual</value>
+  </data>
+<data name="Recreated_3028">
+    <value>Impl attributes</value>
+  </data>
+<data name="Recreated_3029">
+    <value>Return type, calling convention and parameters are edited on the Signature and Parameters tabs. New methods receive a safe default body (ret for void, throw null otherwise). Editing keeps the existing method body.</value>
+  </data>
+<data name="Recreated_3030">
+    <value>Field name</value>
+  </data>
+<data name="Recreated_3031">
+    <value>Field type is selected on the Field Type tab.</value>
+  </data>
+<data name="Recreated_3032">
+    <value>Literal</value>
+  </data>
+<data name="Recreated_3033">
+    <value>Has constant / default value</value>
+  </data>
+<data name="Recreated_3034">
+    <value>Constant value</value>
+  </data>
+<data name="Recreated_3035">
+    <value>Field offset</value>
+  </data>
+<data name="Recreated_3036">
+    <value>Optional explicit offset</value>
+  </data>
+<data name="Recreated_3037">
+    <value>Optional field RVA</value>
+  </data>
+<data name="Recreated_3038">
+    <value>Initial value (hex)</value>
+  </data>
+<data name="Recreated_3039">
+    <value>Property name</value>
+  </data>
+<data name="Recreated_3040">
+    <value>Property type, signature and index parameters are edited on the Signature tab; getters, setters and other methods have their own tabs.</value>
+  </data>
+<data name="Recreated_3041">
+    <value>Default value</value>
+  </data>
+<data name="Recreated_3042">
+    <value>Event name</value>
+  </data>
+<data name="Recreated_3043">
+    <value>Event type is edited on the Event Type tab; Add/Invoke/Remove and other methods are on the Methods tab.</value>
+  </data>
+<data name="Recreated_3044">
+    <value>Assembly name</value>
+  </data>
+<data name="Recreated_3045">
+    <value>Culture</value>
+  </data>
+<data name="Recreated_3046">
+    <value>Hash algorithm</value>
+  </data>
+<data name="Recreated_3047">
+    <value>Processor arch</value>
+  </data>
+<data name="Recreated_3048">
+    <value>Content type</value>
+  </data>
+<data name="Recreated_3049">
+    <value>Public key (hex)</value>
+  </data>
+<data name="Recreated_3050">
+    <value>Optional public key hex</value>
+  </data>
+<data name="Recreated_3051">
+    <value>Open File…</value>
+  </data>
+<data name="Recreated_3052">
+    <value>PublicKey flag</value>
+  </data>
+<data name="Recreated_3053">
+    <value>Retargetable</value>
+  </data>
+<data name="Recreated_3054">
+    <value>Module type</value>
+  </data>
+<data name="Recreated_3055">
+    <value>.NET version</value>
+  </data>
+<data name="Recreated_3056">
+    <value>New</value>
+  </data>
+<data name="Recreated_3057">
+    <value>Entry point</value>
+  </data>
+<data name="Recreated_3058">
+    <value>Native RVA</value>
+  </data>
+<data name="Recreated_3059">
+    <value>Resource name</value>
+  </data>
+<data name="Recreated_3060">
+    <value>Resource type</value>
+  </data>
+<data name="Recreated_3061">
+    <value>Embedded data (hex)</value>
+  </data>
+<data name="Recreated_3062">
+    <value>Resource bytes in hex</value>
+  </data>
+<data name="Recreated_3063">
+    <value>Pick…</value>
+  </data>
+<data name="Recreated_3064">
+    <value>Public key token</value>
+  </data>
+<data name="Recreated_3065">
+    <value>File name</value>
+  </data>
+<data name="Recreated_3066">
+    <value>File hash (hex)</value>
+  </data>
+<data name="Recreated_3067">
+    <value>File contains no metadata</value>
+  </data>
+<data name="Recreated_3068">
+    <value>Base Type</value>
+  </data>
+<data name="Recreated_3069">
+    <value>Base type (leave empty for interfaces or no base type)</value>
+  </data>
+<data name="Recreated_3070">
+    <value>The type picker supports module types, type references, System types, nested types, arrays, generic instances, pointers and byrefs.</value>
+  </data>
+<data name="Recreated_3071">
+    <value>Interfaces</value>
+  </data>
+<data name="Recreated_3072">
+    <value>Add Interface</value>
+  </data>
+<data name="Recreated_3073">
+    <value>Each interface implementation can carry its own custom attributes.</value>
+  </data>
+<data name="Recreated_3074">
+    <value>Remove</value>
+  </data>
+<data name="Recreated_3075">
+    <value>Add Attribute</value>
+  </data>
+<data name="Recreated_3076">
+    <value>Add Arg</value>
+  </data>
+<data name="Recreated_3077">
+    <value>Signature</value>
+  </data>
+<data name="Recreated_3078">
+    <value>Calling conv</value>
+  </data>
+<data name="Recreated_3079">
+    <value>HasThis (instance)</value>
+  </data>
+<data name="Recreated_3080">
+    <value>Sentinel index (optional)</value>
+  </data>
+<data name="Recreated_3081">
+    <value>Generic (calling convention)</value>
+  </data>
+<data name="Recreated_3082">
+    <value>Generic parameter count</value>
+  </data>
+<data name="Recreated_3083">
+    <value>Property type</value>
+  </data>
+<data name="Recreated_3084">
+    <value>Index parameter types (comma separated)</value>
+  </data>
+<data name="Recreated_3085">
+    <value>Optional comma-separated index parameter types</value>
+  </data>
+<data name="Recreated_3086">
+    <value>Calling convention HasThis follows the Static checkbox on the Main tab.</value>
+  </data>
+<data name="Recreated_3087">
+    <value>Field Type</value>
+  </data>
+<data name="Recreated_3088">
+    <value>Field type</value>
+  </data>
+<data name="Recreated_3089">
+    <value>Event Type</value>
+  </data>
+<data name="Recreated_3090">
+    <value>Event handler type</value>
+  </data>
+<data name="Recreated_3091">
+    <value>Getters</value>
+  </data>
+<data name="Recreated_3092">
+    <value>Getter</value>
+  </data>
+<data name="Recreated_3093">
+    <value>Clear</value>
+  </data>
+<data name="Recreated_3094">
+    <value>Add Additional Getter</value>
+  </data>
+<data name="Recreated_3095">
+    <value>Setters</value>
+  </data>
+<data name="Recreated_3096">
+    <value>Setter</value>
+  </data>
+<data name="Recreated_3097">
+    <value>Add Additional Setter</value>
+  </data>
+<data name="Recreated_3098">
+    <value>Other Methods</value>
+  </data>
+<data name="Recreated_3099">
+    <value>Add Method</value>
+  </data>
+<data name="Recreated_3100">
+    <value>Fire/Invoke</value>
+  </data>
+<data name="Recreated_3101">
+    <value>Other methods</value>
+  </data>
+<data name="Recreated_3102">
+    <value>Params</value>
+  </data>
+<data name="Recreated_3103">
+    <value>Add Parameter</value>
+  </data>
+<data name="Recreated_3104">
+    <value>In / Out / Optional attributes and default values are applied to parameter metadata rows.</value>
+  </data>
+<data name="Recreated_3105">
+    <value>Type (int, List&lt;string&gt;, ref int)</value>
+  </data>
+<data name="Recreated_3106">
+    <value>Type…</value>
+  </data>
+<data name="Recreated_3107">
+    <value>Up</value>
+  </data>
+<data name="Recreated_3108">
+    <value>Down</value>
+  </data>
+<data name="Recreated_3109">
+    <value>Seq</value>
+  </data>
+<data name="Recreated_3110">
+    <value>In</value>
+  </data>
+<data name="Recreated_3111">
+    <value>Out</value>
+  </data>
+<data name="Recreated_3112">
+    <value>Optional</value>
+  </data>
+<data name="Recreated_3113">
+    <value>Retval</value>
+  </data>
+<data name="Recreated_3114">
+    <value>Marshal native type</value>
+  </data>
+<data name="Recreated_3115">
+    <value>Raw data (hex)</value>
+  </data>
+<data name="Recreated_3116">
+    <value>Size</value>
+  </data>
+<data name="Recreated_3117">
+    <value>Optional size</value>
+  </data>
+<data name="Recreated_3118">
+    <value>Variant type</value>
+  </data>
+<data name="Recreated_3119">
+    <value>User-defined subtype</value>
+  </data>
+<data name="Recreated_3120">
+    <value>Optional type</value>
+  </data>
+<data name="Recreated_3121">
+    <value>Element type</value>
+  </data>
+<data name="Recreated_3122">
+    <value>Param number</value>
+  </data>
+<data name="Recreated_3123">
+    <value>Num elements</value>
+  </data>
+<data name="Recreated_3124">
+    <value>Native type name</value>
+  </data>
+<data name="Recreated_3125">
+    <value>Custom marshaler</value>
+  </data>
+<data name="Recreated_3126">
+    <value>Cookie</value>
+  </data>
+<data name="Recreated_3127">
+    <value>IID param index</value>
+  </data>
+<data name="Recreated_3128">
+    <value>Parameter custom attributes</value>
+  </data>
+<data name="Recreated_3129">
+    <value>Pick Constructor…</value>
+  </data>
+<data name="Recreated_3130">
+    <value>Raw attribute blob hex</value>
+  </data>
+<data name="Recreated_3131">
+    <value>Constructor arguments</value>
+  </data>
+<data name="Recreated_3132">
+    <value>Enum…</value>
+  </data>
+<data name="Recreated_3133">
+    <value>Pick an enum member value</value>
+  </data>
+<data name="Recreated_3134">
+    <value>Named arguments (fields / properties)</value>
+  </data>
+<data name="Recreated_3135">
+    <value>Add Named Arg</value>
+  </data>
+<data name="Recreated_3136">
+    <value>Add Param Attribute</value>
+  </data>
+<data name="Recreated_3137">
+    <value>Generic Params</value>
+  </data>
+<data name="Recreated_3138">
+    <value>Add Generic Parameter</value>
+  </data>
+<data name="Recreated_3139">
+    <value>Constraints are comma-separated type names; generic parameter names can be referenced by members.</value>
+  </data>
+<data name="Recreated_3140">
+    <value>Generic parameter name</value>
+  </data>
+<data name="Recreated_3141">
+    <value>Constraints (comma separated, e.g. System.IDisposable)</value>
+  </data>
+<data name="Recreated_3142">
+    <value>Kind base constraint (e.g. System.ValueType) — optional</value>
+  </data>
+<data name="Recreated_3143">
+    <value>Generic parameter custom attributes</value>
+  </data>
+<data name="Recreated_3144">
+    <value>Add Generic Param Attribute</value>
+  </data>
+<data name="Recreated_3145">
+    <value>Marshal Type</value>
+  </data>
+<data name="Recreated_3146">
+    <value>Enable marshal descriptor (HasFieldMarshal)</value>
+  </data>
+<data name="Recreated_3147">
+    <value>Native type</value>
+  </data>
+<data name="Recreated_3148">
+    <value>Enable P/Invoke mapping</value>
+  </data>
+<data name="Recreated_3149">
+    <value>Function name</value>
+  </data>
+<data name="Recreated_3150">
+    <value>Module DLL</value>
+  </data>
+<data name="Recreated_3151">
+    <value>NoMangle</value>
+  </data>
+<data name="Recreated_3152">
+    <value>SupportsLastError</value>
+  </data>
+<data name="Recreated_3153">
+    <value>BestFit</value>
+  </data>
+<data name="Recreated_3154">
+    <value>ThrowOnUnmappableChar</value>
+  </data>
+<data name="Recreated_3155">
+    <value>Overrides</value>
+  </data>
+<data name="Recreated_3156">
+    <value>Add Override</value>
+  </data>
+<data name="Recreated_3157">
+    <value>Declaration</value>
+  </data>
+<data name="Recreated_3158">
+    <value>Body</value>
+  </data>
+<data name="Recreated_3159">
+    <value>Custom Attrs</value>
+  </data>
+<data name="Recreated_3160">
+    <value>Add Custom Attribute</value>
+  </data>
+<data name="Recreated_3161">
+    <value>Add Argument</value>
+  </data>
+<data name="Recreated_3162">
+    <value>Add Named Argument</value>
+  </data>
+<data name="Recreated_3163">
+    <value>Sec Decls</value>
+  </data>
+<data name="Recreated_3164">
+    <value>Add Security Declaration</value>
+  </data>
+<data name="Recreated_3165">
+    <value>Action</value>
+  </data>
+<data name="Recreated_3166">
+    <value>Attributes</value>
+  </data>
+<data name="Recreated_3167">
+    <value>XML (v1)</value>
+  </data>
+<data name="Recreated_3168">
+    <value>Permission set XML</value>
+  </data>
+<data name="Recreated_3169">
+    <value>Add Security Attribute</value>
+  </data>
+<data name="Recreated_3170">
+    <value>Runtime version</value>
+  </data>
+<data name="Recreated_3171">
+    <value>Header version</value>
+  </data>
+<data name="Recreated_3172">
+    <value>Machine</value>
+  </data>
+<data name="Recreated_3173">
+    <value>Characteristics</value>
+  </data>
+<data name="Recreated_3174">
+    <value>Relocs Stripped</value>
+  </data>
+<data name="Recreated_3175">
+    <value>Executable Image</value>
+  </data>
+<data name="Recreated_3176">
+    <value>Line Nums Stripped</value>
+  </data>
+<data name="Recreated_3177">
+    <value>Local Syms Stripped</value>
+  </data>
+<data name="Recreated_3178">
+    <value>Aggressive WS Trim</value>
+  </data>
+<data name="Recreated_3179">
+    <value>Large Address Aware</value>
+  </data>
+<data name="Recreated_3180">
+    <value>Reserved 0040h</value>
+  </data>
+<data name="Recreated_3181">
+    <value>Bytes Reversed Lo</value>
+  </data>
+<data name="Recreated_3182">
+    <value>32-Bit Machine</value>
+  </data>
+<data name="Recreated_3183">
+    <value>Debug Stripped</value>
+  </data>
+<data name="Recreated_3184">
+    <value>Removable Run From Swap</value>
+  </data>
+<data name="Recreated_3185">
+    <value>Net Run From Swap</value>
+  </data>
+<data name="Recreated_3186">
+    <value>Dll</value>
+  </data>
+<data name="Recreated_3187">
+    <value>Up System Only</value>
+  </data>
+<data name="Recreated_3188">
+    <value>Bytes Reversed Hi</value>
+  </data>
+<data name="Recreated_3189">
+    <value>High Entropy VA</value>
+  </data>
+<data name="Recreated_3190">
+    <value>Dynamic Base</value>
+  </data>
+<data name="Recreated_3191">
+    <value>Force Integrity</value>
+  </data>
+<data name="Recreated_3192">
+    <value>NX Compat</value>
+  </data>
+<data name="Recreated_3193">
+    <value>No Isolation</value>
+  </data>
+<data name="Recreated_3194">
+    <value>No SEH</value>
+  </data>
+<data name="Recreated_3195">
+    <value>No Bind</value>
+  </data>
+<data name="Recreated_3196">
+    <value>WDM Driver</value>
+  </data>
+<data name="Recreated_3197">
+    <value>Guard CF</value>
+  </data>
+<data name="Recreated_3198">
+    <value>Terminal Server Aware</value>
+  </data>
+<data name="Recreated_3199">
+    <value>Restore the original option values</value>
+  </data>
+<data name="Recreated_3200">
+    <value>New name</value>
+  </data>
+<data name="Recreated_3201">
+    <value>Copy name</value>
+  </data>
+<data name="Recreated_3202">
+    <value>Edit IL Instructions</value>
+  </data>
+<data name="Recreated_3203">
+    <value>Code type:</value>
+  </data>
+<data name="Recreated_3204">
+    <value>Method body kind (None / CIL / Native)</value>
+  </data>
+<data name="Recreated_3205">
+    <value>Maximum evaluation stack depth</value>
+  </data>
+<data name="Recreated_3206">
+    <value>Recalculate</value>
+  </data>
+<data name="Recreated_3207">
+    <value>Calculates the number of values the stack needs and writes it to MaxStack</value>
+  </data>
+<data name="Recreated_3208">
+    <value>This method body cannot be edited as CIL.</value>
+  </data>
+<data name="Recreated_3209">
+    <value>Instructions</value>
+  </data>
+<data name="Recreated_3210">
+    <value>Keep Old MaxStack</value>
+  </data>
+<data name="Recreated_3211">
+    <value>Don't recalculate the MaxStack value when saving the file</value>
+  </data>
+<data name="Recreated_3212">
+    <value>Init Locals</value>
+  </data>
+<data name="Recreated_3213">
+    <value>Optimize Macros</value>
+  </data>
+<data name="Recreated_3214">
+    <value>Compress instructions and branches to short forms when building the body</value>
+  </data>
+<data name="Recreated_3215">
+    <value>Relax Short Branches</value>
+  </data>
+<data name="Recreated_3216">
+    <value>Automatically widen short branches when a target is out of range</value>
+  </data>
+<data name="Recreated_3217">
+    <value>Computed from the loaded image; read-only</value>
+  </data>
+<data name="Recreated_3218">
+    <value>Header RVA (computed, read-only)</value>
+  </data>
+<data name="Recreated_3219">
+    <value>Header Offset (computed, read-only)</value>
+  </data>
+<data name="Recreated_3220">
+    <value>RVA (computed, read-only)</value>
+  </data>
+<data name="Recreated_3221">
+    <value>File Offset (computed, read-only)</value>
+  </data>
+<data name="Recreated_3222">
+    <value>Append a new nop instruction after the selected instruction</value>
+  </data>
+<data name="Recreated_3223">
+    <value>Insert Before</value>
+  </data>
+<data name="Recreated_3224">
+    <value>Add a new nop instruction before the selected instruction</value>
+  </data>
+<data name="Recreated_3225">
+    <value>Move Up</value>
+  </data>
+<data name="Recreated_3226">
+    <value>Move Down</value>
+  </data>
+<data name="Recreated_3227">
+    <value>Duplicate</value>
+  </data>
+<data name="Recreated_3228">
+    <value>Replace instruction with nop</value>
+  </data>
+<data name="Recreated_3229">
+    <value>Replace instruction with as many nops as its size</value>
+  </data>
+<data name="Recreated_3230">
+    <value>Invert Branch</value>
+  </data>
+<data name="Recreated_3231">
+    <value>Convert a conditional branch to pop(s) plus unconditional branch</value>
+  </data>
+<data name="Recreated_3232">
+    <value>Replace the selected instruction(s) with pop instructions (keeping the stack balanced) and push a default value if needed</value>
+  </data>
+<data name="Recreated_3233">
+    <value>Simplify All</value>
+  </data>
+<data name="Recreated_3234">
+    <value>Expand short macros and branches</value>
+  </data>
+<data name="Recreated_3235">
+    <value>Optimize All</value>
+  </data>
+<data name="Recreated_3236">
+    <value>Contract macros and branches when legal</value>
+  </data>
+<data name="Recreated_3237">
+    <value>Edit Signature…</value>
+  </data>
+<data name="Recreated_3238">
+    <value>Edit the selected MemberRef/MethodSpec/TypeSpec/StandAloneSig signature (or create one)</value>
+  </data>
+<data name="Recreated_3239">
+    <value>New Operand…</value>
+  </data>
+<data name="Recreated_3240">
+    <value>Create a new TypeSpec/MemberRef/MethodSpec/StandAloneSig or pick an existing token operand</value>
+  </data>
+<data name="Recreated_3241">
+    <value>Find:</value>
+  </data>
+<data name="Recreated_3242">
+    <value>IL_0004, 0x0A, index, opcode or operand text</value>
+  </data>
+<data name="Recreated_3243">
+    <value>Index</value>
+  </data>
+<data name="Recreated_3244">
+    <value>Label</value>
+  </data>
+<data name="Recreated_3245">
+    <value>Stack</value>
+  </data>
+<data name="Recreated_3246">
+    <value>Operand</value>
+  </data>
+<data name="Recreated_3247">
+    <value>Pick a user string from the module</value>
+  </data>
+<data name="Recreated_3248">
+    <value>Metadata token (0x...) or member name</value>
+  </data>
+<data name="Recreated_3249">
+    <value>Choose an existing metadata token</value>
+  </data>
+<data name="Recreated_3250">
+    <value>Create a new TypeSpec, MemberRef, MethodSpec or StandAloneSig</value>
+  </data>
+<data name="Recreated_3251">
+    <value>Locals</value>
+  </data>
+<data name="Recreated_3252">
+    <value>Add Local</value>
+  </data>
+<data name="Recreated_3253">
+    <value>Remove Local</value>
+  </data>
+<data name="Recreated_3254">
+    <value>Edit Local Type…</value>
+  </data>
+<data name="Recreated_3255">
+    <value>Open the full type signature editor for the selected local</value>
+  </data>
+<data name="Recreated_3256">
+    <value>Type uses C#-style type names (int, string, List&lt;int&gt;, ref int, byte*). Pinned wraps the type in a pinned modifier.</value>
+  </data>
+<data name="Recreated_3257">
+    <value>Pinned</value>
+  </data>
+<data name="Recreated_3258">
+    <value>Pinned local</value>
+  </data>
+<data name="Recreated_3259">
+    <value>Compiler generated / debugger hidden</value>
+  </data>
+<data name="Recreated_3260">
+    <value>Exception Handlers</value>
+  </data>
+<data name="Recreated_3261">
+    <value>Add Handler</value>
+  </data>
+<data name="Recreated_3262">
+    <value>Remove Handler</value>
+  </data>
+<data name="Recreated_3263">
+    <value>Endpoint indices are instruction indices; empty means end of method (TryEnd/HandlerEnd) or not used. Filter handlers require FilterStart and a Catch type is required for Catch handlers.</value>
+  </data>
+<data name="Recreated_3264">
+    <value>Validation</value>
+  </data>
+<data name="Recreated_3265">
+    <value>Problems found in the method body. Apply is blocked while any error is present; warnings (such as unreachable instructions) do not block apply. Click Go to select the instruction.</value>
+  </data>
+<data name="Recreated_3266">
+    <value>Severity</value>
+  </data>
+<data name="Recreated_3267">
+    <value>Problem</value>
+  </data>
+<data name="Recreated_3268">
+    <value>Go</value>
+  </data>
+<data name="Recreated_3269">
+    <value>Copy raw IL bytes of the selected instruction (or whole method) as hex</value>
+  </data>
+<data name="Recreated_3270">
+    <value>Edit Switch Targets</value>
+  </data>
+<data name="Recreated_3271">
+    <value>Switch targets (one per case, in order):</value>
+  </data>
+<data name="Recreated_3272">
+    <value>Choose target instruction</value>
+  </data>
+<data name="Recreated_3273">
+    <value>Add Target</value>
+  </data>
+<data name="Recreated_3274">
+    <value>Choose Metadata Token</value>
+  </data>
+<data name="Recreated_3275">
+    <value>Choose a metadata token</value>
+  </data>
+<data name="Recreated_3276">
+    <value>Filter by token, kind or member name.</value>
+  </data>
+<data name="Recreated_3277">
+    <value>Filter (0x06000001, name, kind)…</value>
+  </data>
+<data name="Recreated_3278">
+    <value>Undo (Ctrl+Z)</value>
+  </data>
+<data name="Recreated_3279">
+    <value>Redo (Ctrl+Y)</value>
+  </data>
+<data name="Recreated_3280">
+    <value>Restore original code</value>
+  </data>
+<data name="Recreated_3281">
+    <value>Restore the original source</value>
+  </data>
+<data name="Recreated_3282">
+    <value>Match only whole words (Unicode identifier boundaries)</value>
+  </data>
+<data name="Recreated_3283">
+    <value>Interpret the query as a regular expression</value>
+  </data>
+<data name="Recreated_3284">
+    <value>Previous match</value>
+  </data>
+<data name="Recreated_3285">
+    <value>Next match</value>
+  </data>
+<data name="Recreated_3286">
+    <value>Decompiling</value>
+  </data>
+<data name="Recreated_3287">
+    <value>Filter diagnostics (code, message, file)</value>
+  </data>
+<data name="Recreated_3288">
+    <value>Filter diagnostics by code, description or file name</value>
+  </data>
+<data name="Recreated_3289">
+    <value>Copy all</value>
+  </data>
+<data name="Recreated_3290">
+    <value>Copy all diagnostics to the clipboard</value>
+  </data>
+<data name="Recreated_3291">
+    <value>Code</value>
+  </data>
+<data name="Recreated_3292">
+    <value>Description</value>
+  </data>
+<data name="Recreated_3293">
+    <value>Line</value>
+  </data>
+<data name="Recreated_3294">
+    <value>Select the document to edit</value>
+  </data>
+<data name="Recreated_3295">
+    <value>Add Assembly Reference (Ctrl+O)</value>
+  </data>
+<data name="Recreated_3296">
+    <value>Add Assembly Reference (GAC) (Ctrl+Shift+O)</value>
+  </data>
+<data name="Recreated_3297">
+    <value>Add Source Code (Ctrl+Shift+A)</value>
+  </data>
+<data name="Recreated_3298">
+    <value>Compiling...</value>
+  </data>
+<data name="Recreated_3299">
+    <value>Ctrl+Enter / F6 compile · F4 next error · Shift+F4 previous</value>
+  </data>
+<data name="Recreated_3300">
+    <value>Compile</value>
+  </data>
+<data name="Recreated_3301">
+    <value>Create Assembly</value>
+  </data>
+<data name="Recreated_3302">
+    <value>Simple name (no path)</value>
+  </data>
+<data name="Recreated_3303">
+    <value>Output path</value>
+  </data>
+<data name="Recreated_3304">
+    <value>Virtual file path</value>
+  </data>
+<data name="Recreated_3305">
+    <value>Select output file</value>
+  </data>
+<data name="Recreated_3306">
+    <value>CLR version</value>
+  </data>
+<data name="Recreated_3307">
+    <value>New MVID</value>
+  </data>
+<data name="Recreated_3308">
+    <value>Process arch</value>
+  </data>
+<data name="Recreated_3309">
+    <value>Assembly custom attributes</value>
+  </data>
+<data name="Recreated_3310">
+    <value>Add Assembly Attribute</value>
+  </data>
+<data name="Recreated_3311">
+    <value>Assembly security declarations</value>
+  </data>
+<data name="Recreated_3312">
+    <value>Create</value>
+  </data>
+<data name="Recreated_3313">
+    <value>Add Type</value>
+  </data>
+<data name="Recreated_3314">
+    <value>New type name</value>
+  </data>
+<data name="Recreated_3315">
+    <value>Namespace (empty for global)</value>
+  </data>
+<data name="Recreated_3316">
+    <value>Accessibility</value>
+  </data>
+<data name="Recreated_3317">
+    <value>Public</value>
+  </data>
+<data name="Recreated_3318">
+    <value>Internal</value>
+  </data>
+<data name="Recreated_3319">
+    <value>Protected</value>
+  </data>
+<data name="Recreated_3320">
+    <value>Protected Internal</value>
+  </data>
+<data name="Recreated_3321">
+    <value>Private</value>
+  </data>
+<data name="Recreated_3322">
+    <value>Base type</value>
+  </data>
+<data name="Recreated_3323">
+    <value>Optional base type or interface</value>
+  </data>
+<data name="Recreated_3324">
+    <value>Partial</value>
+  </data>
+<data name="Recreated_3325">
+    <value>Save Module</value>
+  </data>
+<data name="Recreated_3326">
+    <value>Save _PDB File</value>
+  </data>
+<data name="Recreated_3327">
+    <value>_Mixed-Mode Module</value>
+  </data>
+<data name="Recreated_3328">
+    <value>Should be checked if it's a mixed-mode module (e.g. C++/.NET). Most options are reinitialized when this checkbox is clicked.</value>
+  </data>
+<data name="Recreated_3329">
+    <value>Shared Method _Bodies</value>
+  </data>
+<data name="Recreated_3330">
+    <value>.NET methods that have the exact same code share method bodies. The output file is slightly smaller.</value>
+  </data>
+<data name="Recreated_3331">
+    <value>Module _Type</value>
+  </data>
+<data name="Recreated_3332">
+    <value>_Filename</value>
+  </data>
+<data name="Recreated_3333">
+    <value>Select target file</value>
+  </data>
+<data name="Recreated_3334">
+    <value>Create a .bak backup if the target file already exists</value>
+  </data>
+<data name="Recreated_3335">
+    <value>Win32 Resources</value>
+  </data>
+<data name="Recreated_3336">
+    <value>Pick from module…</value>
+  </data>
+<data name="Recreated_3337">
+    <value>Use Current Module</value>
+  </data>
+<data name="Recreated_3338">
+    <value>Run NGEN.exe if this assembly is installed in the GAC</value>
+  </data>
+<data name="Recreated_3339">
+    <value>MD Writer Options</value>
+  </data>
+<data name="Recreated_3340">
+    <value>P_reserve All MD Tokens</value>
+  </data>
+<data name="Recreated_3341">
+    <value>If the file is still obfuscated, RIDs might need to be preserved</value>
+  </data>
+<data name="Recreated_3342">
+    <value>_TypeRef</value>
+  </data>
+<data name="Recreated_3343">
+    <value>T_ypeDef</value>
+  </data>
+<data name="Recreated_3344">
+    <value>_Field</value>
+  </data>
+<data name="Recreated_3345">
+    <value>Met_hod</value>
+  </data>
+<data name="Recreated_3346">
+    <value>P_aram</value>
+  </data>
+<data name="Recreated_3347">
+    <value>_MemberRef</value>
+  </data>
+<data name="Recreated_3348">
+    <value>StandAloneS_ig</value>
+  </data>
+<data name="Recreated_3349">
+    <value>E_vent</value>
+  </data>
+<data name="Recreated_3350">
+    <value>Prop_erty</value>
+  </data>
+<data name="Recreated_3351">
+    <value>Ty_peSpec</value>
+  </data>
+<data name="Recreated_3352">
+    <value>Metho_dSpec</value>
+  </data>
+<data name="Recreated_3353">
+    <value>Preserve Heap Offsets</value>
+  </data>
+<data name="Recreated_3354">
+    <value>Create Heap Even If Empty</value>
+  </data>
+<data name="Recreated_3355">
+    <value>Misc Options</value>
+  </data>
+<data name="Recreated_3356">
+    <value>Preserve E_xtra Signature Data</value>
+  </data>
+<data name="Recreated_3357">
+    <value>Preserve any extra data after the signatures. Some obfuscators put data there.</value>
+  </data>
+<data name="Recreated_3358">
+    <value>_Keep Old MaxStack Value</value>
+  </data>
+<data name="Recreated_3359">
+    <value>Use the MaxStack value from the method instead of calculating a new MaxStack value. Needed if the methods are still obfuscated.</value>
+  </data>
+<data name="Recreated_3360">
+    <value>Copy Unkno_wn Metadata Streams</value>
+  </data>
+<data name="Recreated_3361">
+    <value>Metadata Header Options</value>
+  </data>
+<data name="Recreated_3362">
+    <value>_Signature</value>
+  </data>
+<data name="Recreated_3363">
+    <value>_VersionString</value>
+  </data>
+<data name="Recreated_3364">
+    <value>_MajorVersion</value>
+  </data>
+<data name="Recreated_3365">
+    <value>MinorVe_rsion</value>
+  </data>
+<data name="Recreated_3366">
+    <value>Reserved_1</value>
+  </data>
+<data name="Recreated_3367">
+    <value>Reserved_2</value>
+  </data>
+<data name="Recreated_3368">
+    <value>S_torageFlags</value>
+  </data>
+<data name="Recreated_3369">
+    <value>Leave this blank or set it only to 0. Any other value will crash the assembly.</value>
+  </data>
+<data name="Recreated_3370">
+    <value>Tables Heap Options</value>
+  </data>
+<data name="Recreated_3371">
+    <value>M_ajorVersion</value>
+  </data>
+<data name="Recreated_3372">
+    <value>M_inorVersion</value>
+  </data>
+<data name="Recreated_3373">
+    <value>Reserv_ed1</value>
+  </data>
+<data name="Recreated_3374">
+    <value>Extra_Data</value>
+  </data>
+<data name="Recreated_3375">
+    <value>_Log2Rid</value>
+  </data>
+<data name="Recreated_3376">
+    <value>_HasDeletedRows</value>
+  </data>
+<data name="Recreated_3377">
+    <value>_Use #- Table</value>
+  </data>
+<data name="Recreated_3378">
+    <value>_Force Big Columns</value>
+  </data>
+<data name="Recreated_3379">
+    <value>_Major RT Ver</value>
+  </data>
+<data name="Recreated_3380">
+    <value>Mino_r RT Ver</value>
+  </data>
+<data name="Recreated_3381">
+    <value>_Entry Point</value>
+  </data>
+<data name="Recreated_3382">
+    <value>_Add PE Checksum</value>
+  </data>
+<data name="Recreated_3383">
+    <value>_Add MVID Section</value>
+  </data>
+<data name="Recreated_3384">
+    <value>_Machine</value>
+  </data>
+<data name="Recreated_3385">
+    <value>_Subsystem</value>
+  </data>
+<data name="Recreated_3386">
+    <value>_Executable Image</value>
+  </data>
+<data name="Recreated_3387">
+    <value>_Large Address Aware</value>
+  </data>
+<data name="Recreated_3388">
+    <value>_32-Bit Machine</value>
+  </data>
+<data name="Recreated_3389">
+    <value>_Dll</value>
+  </data>
+<data name="Recreated_3390">
+    <value>_TimeDateStamp</value>
+  </data>
+<data name="Recreated_3391">
+    <value>_NumberOfRvaAndSizes</value>
+  </data>
+<data name="Recreated_3392">
+    <value>Save Assembly As — dnSpy Next</value>
+  </data>
+<data name="Recreated_3393">
+    <value>Save Assembly As</value>
+  </data>
+<data name="Recreated_3394">
+    <value>Target file</value>
+  </data>
+<data name="Recreated_3395">
+    <value>All changes in memory — renamed metadata, Roslyn-compiled C# edits and assembled IL — are written into the saved copy. Metadata tables are preserved.</value>
+  </data>
+<data name="Recreated_3396">
+    <value>Use original path</value>
+  </data>
+<data name="Recreated_3397">
+    <value>Folder</value>
+  </data>
+<data name="Recreated_3398">
+    <value>Destination folder</value>
+  </data>
+<data name="Recreated_3399">
+    <value>Select destination folder</value>
+  </data>
+<data name="Recreated_3400">
+    <value>Solution</value>
+  </data>
+<data name="Recreated_3401">
+    <value>Solution filename</value>
+  </data>
+<data name="Recreated_3402">
+    <value>Create solution</value>
+  </data>
+<data name="Recreated_3403">
+    <value>Project GUID</value>
+  </data>
+<data name="Recreated_3404">
+    <value>Unpack resources</value>
+  </data>
+<data name="Recreated_3405">
+    <value>Create .resx files</value>
+  </data>
+<data name="Recreated_3406">
+    <value>Decompile baml to xaml</value>
+  </data>
+<data name="Recreated_3407">
+    <value>Use SDK style project format</value>
+  </data>
+<data name="Recreated_3408">
+    <value>Do not reference standard library</value>
+  </data>
+<data name="Recreated_3409">
+    <value>Open project in Visual Studio</value>
+  </data>
+<data name="Recreated_3410">
+    <value>Opens the generated solution or project with the system default application.</value>
+  </data>
+<data name="Recreated_3411">
+    <value>An error occurred while exporting the project:</value>
+  </data>
+<data name="Recreated_3412">
+    <value>The export completed with warnings:</value>
+  </data>
+<data name="Recreated_3413">
+    <value>Export</value>
+  </data>
+<data name="Recreated_3414">
+    <value>Select Type</value>
+  </data>
+<data name="Recreated_3415">
+    <value>Filter types…</value>
+  </data>
+<data name="Recreated_3416">
+    <value>Type signature</value>
+  </data>
+<data name="Recreated_3417">
+    <value>Generic arguments (comma separated)</value>
+  </data>
+<data name="Recreated_3418">
+    <value>Array</value>
+  </data>
+<data name="Recreated_3419">
+    <value>Pointer (*)</value>
+  </data>
+<data name="Recreated_3420">
+    <value>ByRef (ref)</value>
+  </data>
+<data name="Recreated_3421">
+    <value>Metadata token (hex or decimal, e.g. 0x06000021):</value>
+  </data>
+<data name="Recreated_3422">
+    <value>Line [, column] (1-based; e.g. 40 or 40,5):</value>
+  </data>
+<data name="Recreated_3423">
+    <value>Go to MD Table Row</value>
+  </data>
+<data name="Recreated_3424">
+    <value>Metadata table row or token (e.g. TypeDef 6, 0x02000006 or 02000006):</value>
+  </data>
+<data name="Recreated_3425">
+    <value>TypeDef 6 or 0x02000006</value>
+  </data>
+<data name="Recreated_3426">
+    <value>No</value>
+  </data>
+<data name="Recreated_3427">
+    <value>Yes</value>
+  </data>
+<data name="Recreated_3428">
+    <value>Add Assembly Reference (GAC)</value>
+  </data>
+<data name="Recreated_3429">
+    <value>Select one or more runtime assemblies to add as references:</value>
+  </data>
+<data name="Recreated_3430">
+    <value>Search assemblies</value>
+  </data>
+<data name="Recreated_3431">
+    <value>Filter assemblies by name or path</value>
+  </data>
+<data name="Recreated_3432">
+    <value>Add Instruction Before</value>
+  </data>
+<data name="Recreated_3433">
+    <value>Add Instruction After</value>
+  </data>
+<data name="Recreated_3434">
+    <value>Remove Instruction(s)</value>
+  </data>
+<data name="Recreated_3435">
+    <value>Remove Instruction and Add Pops</value>
+  </data>
+<data name="Recreated_3436">
+    <value>Copy Metadata Token(s)</value>
+  </data>
+<data name="Recreated_3437">
+    <value>Copy RVA(s)</value>
+  </data>
+<data name="Recreated_3438">
+    <value>Copy File Offset(s)</value>
+  </data>
+<data name="Recreated_3439">
+    <value>Nop</value>
+  </data>
+<data name="Recreated_3440">
+    <value>Multi-Nop</value>
+  </data>
+<data name="Recreated_3441">
+    <value>To Pop+Br</value>
+  </data>
+<data name="Recreated_3442">
+    <value>Remove+Pops</value>
+  </data>
+<data name="Recreated_3443">
+    <value>Add</value>
+  </data>
+<data name="Recreated_3444">
+    <value>Continue</value>
+  </data>
+<data name="Recreated_3445">
+    <value>Please enter a value.</value>
+  </data>
+<data name="Recreated_3446">
+    <value>Choose an instruction to add.</value>
+  </data>
+<data name="Recreated_3447">
+    <value>No matching entries.</value>
+  </data>
+<data name="Recreated_3448">
+    <value>{0} item(s)</value>
+  </data>
+<data name="Recreated_3449">
+    <value> — selected {0}</value>
+  </data>
+<data name="Recreated_3450">
+    <value>{0} font(s)</value>
+  </data>
+<data name="Recreated_3451">
+    <value>Invalid token: {0}</value>
+  </data>
+<data name="Recreated_3452">
+    <value> (no definition loaded; shows metadata row)</value>
+  </data>
+<data name="Recreated_3453">
+    <value>Resolves to {0}{1}</value>
+  </data>
+<data name="Recreated_3454">
+    <value>Token {0}</value>
+  </data>
+<data name="Recreated_3455">
+    <value>Token {0} was not found.</value>
+  </data>
+<data name="Recreated_3456">
+    <value>{0} row {1} → {2}{3}</value>
+  </data>
+<data name="Recreated_3457">
+    <value>Name is required.</value>
+  </data>
+<data name="Recreated_3458">
+    <value>Name must be a valid C# identifier.</value>
+  </data>
+<data name="Recreated_3459">
+    <value>Namespace must be a valid C# namespace.</value>
+  </data>
+<data name="Recreated_3460">
+    <value>Base type is not a valid type name.</value>
+  </data>
+<data name="Recreated_3461">
+    <value>Select or enter a type name.</value>
+  </data>
+<data name="Recreated_3462">
+    <value>System.Void is only valid as a return type.</value>
+  </data>
+<data name="Recreated_3463">
+    <value>Go to Address</value>
+  </data>
+<data name="Recreated_3464">
+    <value>Address / token / table row</value>
+  </data>
+<data name="Recreated_3465">
+    <value>Select range</value>
+  </data>
+<data name="Recreated_3466">
+    <value>Mode</value>
+  </data>
+<data name="Recreated_3467">
+    <value>Address</value>
+  </data>
+<data name="Recreated_3468">
+    <value>Range length must be a positive number.</value>
+  </data>
+<data name="Recreated_3469">
+    <value>Offset 0x{0:X} is outside the buffer (length 0x{1:X}).</value>
+  </data>
+<data name="Recreated_3470">
+    <value>Offset: 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_3471">
+    <value>Offset: 0x{0:X} ({1}) — {2}</value>
+  </data>
+<data name="Recreated_3472">
+    <value>Enter an address.</value>
+  </data>
+<data name="Recreated_3473">
+    <value>Enter a decimal or 0x-prefixed hexadecimal address.</value>
+  </data>
+<data name="Recreated_3474">
+    <value>Enter a decimal or 0x-prefixed RVA.</value>
+  </data>
+<data name="Recreated_3475">
+    <value>RVA 0x{0:X} -&gt; file offset 0x{1:X}</value>
+  </data>
+<data name="Recreated_3476">
+    <value>Enter a valid position or leave empty for the current caret.</value>
+  </data>
+<data name="Recreated_3477">
+    <value>Current position</value>
+  </data>
+<data name="Recreated_3478">
+    <value>Enter a percentage between 0 and 100.</value>
+  </data>
+<data name="Recreated_3479">
+    <value>Percentage must be between 0 and 100.</value>
+  </data>
+<data name="Recreated_3480">
+    <value>Enter a decimal or 0x-prefixed metadata token.</value>
+  </data>
+<data name="Recreated_3481">
+    <value>Token 0x{0:X8} was not found in this image.</value>
+  </data>
+<data name="Recreated_3482">
+    <value>Enter a table row (for example TypeDef 6 or 0x02000006).</value>
+  </data>
+<data name="Recreated_3483">
+    <value>Metadata row '{0}' was not found in this image.</value>
+  </data>
+<data name="Recreated_3484">
+    <value>Unsupported Go To mode.</value>
+  </data>
+<data name="Recreated_3485">
+    <value>Save Assembly As — {0}</value>
+  </data>
+<data name="Recreated_3486">
+    <value>in-memory edits present</value>
+  </data>
+<data name="Recreated_3487">
+    <value>no pending changes (saves a copy of the loaded module)</value>
+  </data>
+<data name="Recreated_3488">
+    <value>Enter a target file path.</value>
+  </data>
+<data name="Recreated_3489">
+    <value>Invalid path: {0}</value>
+  </data>
+<data name="Recreated_3490">
+    <value>The target path is a directory. Enter a file name.</value>
+  </data>
+<data name="Recreated_3491">
+    <value>Could not create backup: {0}</value>
+  </data>
+<data name="Recreated_3492">
+    <value>Save Module Options</value>
+  </data>
+<data name="Recreated_3493">
+    <value>Invalid filename: {0}</value>
+  </data>
+<data name="Recreated_3494">
+    <value>Filename points to a directory.</value>
+  </data>
+<data name="Recreated_3495">
+    <value>Save failed.</value>
+  </data>
+<data name="Recreated_3496">
+    <value>Save Modules</value>
+  </data>
+<data name="Recreated_3497">
+    <value>Options…</value>
+  </data>
+<data name="Recreated_3498">
+    <value>Save All</value>
+  </data>
+<data name="Recreated_3499">
+    <value>Files that will be saved:</value>
+  </data>
+<data name="Recreated_3500">
+    <value>Writing {0}</value>
+  </data>
+<data name="Recreated_3501">
+    <value>Invalid filename.</value>
+  </data>
+<data name="Recreated_3502">
+    <value>Error: {0}</value>
+  </data>
+<data name="Recreated_3503">
+    <value>Saved</value>
+  </data>
+<data name="Recreated_3504">
+    <value>Modified</value>
+  </data>
+<data name="Recreated_3505">
+    <value>Unchanged</value>
+  </data>
+<data name="Recreated_3506">
+    <value>Invalid filename</value>
+  </data>
+<data name="Recreated_3507">
+    <value>It's only possible to save when loaded</value>
+  </data>
+<data name="Recreated_3508">
+    <value>File #{0} ({1}) has errors</value>
+  </data>
+<data name="Recreated_3509">
+    <value>Empty filename</value>
+  </data>
+<data name="Recreated_3510">
+    <value> -- Fix the errors by editing the options.</value>
+  </data>
+<data name="Recreated_3511">
+    <value>Writing {0}…</value>
+  </data>
+<data name="Recreated_3512">
+    <value>Error: failed to write {0}</value>
+  </data>
+<data name="Recreated_3513">
+    <value>Saved {0}</value>
+  </data>
+<data name="Recreated_3514">
+    <value>Canceled</value>
+  </data>
+<data name="Recreated_3515">
+    <value>Save was canceled.</value>
+  </data>
+<data name="Recreated_3516">
+    <value>All files written.</value>
+  </data>
+<data name="Recreated_3517">
+    <value>Value out of range</value>
+  </data>
+<data name="Recreated_3518">
+    <value>Default (module's current Win32 resources)</value>
+  </data>
+<data name="Recreated_3519">
+    <value>Replacement Win32 resources tree</value>
+  </data>
+<data name="Recreated_3520">
+    <value>No debug symbols (PDB) are loaded for this module.</value>
+  </data>
+<data name="Recreated_3521">
+    <value>Pick Win32 Resources Module</value>
+  </data>
+<data name="Recreated_3522">
+    <value>The selected module has no Win32 resources.</value>
+  </data>
+<data name="Recreated_3523">
+    <value>Could not load Win32 resources: {0}</value>
+  </data>
+<data name="Recreated_3524">
+    <value>VersionString is too long</value>
+  </data>
+<data name="Recreated_3525">
+    <value>Console</value>
+  </data>
+<data name="Recreated_3526">
+    <value>NetModule</value>
+  </data>
+<data name="Recreated_3527">
+    <value>BAML decompilation failed.</value>
+  </data>
+<data name="Recreated_3528">
+    <value>Search filters by assembly name, version, company, file version and path. Press Ctrl+F to focus the search box.</value>
+  </data>
+<data name="Recreated_3529">
+    <value>{0} assemblies selected</value>
+  </data>
+<data name="Recreated_3530">
+    <value>Name: {0}</value>
+  </data>
+<data name="Recreated_3531">
+    <value>(unknown)</value>
+  </data>
+<data name="Recreated_3532">
+    <value>Version: {0}</value>
+  </data>
+<data name="Recreated_3533">
+    <value>File version: {0}</value>
+  </data>
+<data name="Recreated_3534">
+    <value>Company: {0}</value>
+  </data>
+<data name="Recreated_3535">
+    <value>Path: {0}</value>
+  </data>
+<data name="Recreated_3536">
+    <value>... and {0} more</value>
+  </data>
+<data name="Recreated_3537">
+    <value>1 assembly · showing {0}</value>
+  </data>
+<data name="Recreated_3538">
+    <value>{0:N0} assemblies · showing {1:N0}</value>
+  </data>
+<data name="Recreated_3539">
+    <value>(none)</value>
+  </data>
+<data name="Recreated_3540">
+    <value>integer</value>
+  </data>
+<data name="Recreated_3541">
+    <value>float</value>
+  </data>
+<data name="Recreated_3542">
+    <value>string</value>
+  </data>
+<data name="Recreated_3543">
+    <value>field token</value>
+  </data>
+<data name="Recreated_3544">
+    <value>method token</value>
+  </data>
+<data name="Recreated_3545">
+    <value>metadata token</value>
+  </data>
+<data name="Recreated_3546">
+    <value>type token</value>
+  </data>
+<data name="Recreated_3547">
+    <value>call site sig token</value>
+  </data>
+<data name="Recreated_3548">
+    <value>target instruction</value>
+  </data>
+<data name="Recreated_3549">
+    <value>target instructions</value>
+  </data>
+<data name="Recreated_3550">
+    <value>local</value>
+  </data>
+<data name="Recreated_3551">
+    <value>parameter</value>
+  </data>
+<data name="Recreated_3552">
+    <value>Edit ({0})</value>
+  </data>
+<data name="Recreated_3553">
+    <value>String…</value>
+  </data>
+<data name="Recreated_3554">
+    <value>removed</value>
+  </data>
+<data name="Recreated_3555">
+    <value>Expected an 8-bit signed integer (sbyte).</value>
+  </data>
+<data name="Recreated_3556">
+    <value>Expected an 8-bit unsigned integer (byte).</value>
+  </data>
+<data name="Recreated_3557">
+    <value>Expected a 32-bit integer (int32/uint32).</value>
+  </data>
+<data name="Recreated_3558">
+    <value>Expected a 64-bit integer (int64/uint64).</value>
+  </data>
+<data name="Recreated_3559">
+    <value>Expected a 32-bit floating point number.</value>
+  </data>
+<data name="Recreated_3560">
+    <value>Expected a 64-bit floating point number.</value>
+  </data>
+<data name="Recreated_3561">
+    <value>This operand type is edited with the operand picker.</value>
+  </data>
+<data name="Recreated_3562">
+    <value>Enter a metadata token (0x...) or member name.</value>
+  </data>
+<data name="Recreated_3563">
+    <value>'{0}' is not a valid metadata token or member name.</value>
+  </data>
+<data name="Recreated_3564">
+    <value>'{0}' matches {1} members; enter a token or use the picker.</value>
+  </data>
+<data name="Recreated_3565">
+    <value>Error</value>
+  </data>
+<data name="Recreated_3566">
+    <value>Warning</value>
+  </data>
+<data name="Recreated_3567">
+    <value>IL (CIL)</value>
+  </data>
+<data name="Recreated_3568">
+    <value>Native</value>
+  </data>
+<data name="Recreated_3569">
+    <value>HeaderSize must be an integer between 0 and 255.</value>
+  </data>
+<data name="Recreated_3570">
+    <value>Value must be a hexadecimal (0x...) or decimal unsigned 32-bit integer.</value>
+  </data>
+<data name="Recreated_3571">
+    <value>No instruction selected</value>
+  </data>
+<data name="Recreated_3572">
+    <value>Instruction #{0} at IL_{1:X4}</value>
+  </data>
+<data name="Recreated_3573">
+    <value>MaxStack must be an integer between 0 and 65535.</value>
+  </data>
+<data name="Recreated_3574">
+    <value>No problems found.</value>
+  </data>
+<data name="Recreated_3575">
+    <value>{0} error(s), {1} warning(s)</value>
+  </data>
+<data name="Recreated_3576">
+    <value>Signature edit failed.</value>
+  </data>
+<data name="Recreated_3577">
+    <value>Updated signature: {0}</value>
+  </data>
+<data name="Recreated_3578">
+    <value>Creating {0} failed.</value>
+  </data>
+<data name="Recreated_3579">
+    <value>Created {0}: {1}</value>
+  </data>
+<data name="Recreated_3580">
+    <value>Removed instruction and added pops.</value>
+  </data>
+<data name="Recreated_3581">
+    <value>Removed {0} instructions and added pops.</value>
+  </data>
+<data name="Recreated_3582">
+    <value>Metadata token 0x{0:X8} could not be resolved.</value>
+  </data>
+<data name="Recreated_3583">
+    <value>Operand must be a field.</value>
+  </data>
+<data name="Recreated_3584">
+    <value>Operand must be a method.</value>
+  </data>
+<data name="Recreated_3585">
+    <value>Operand must be a type, method or field.</value>
+  </data>
+<data name="Recreated_3586">
+    <value>Operand must be a type.</value>
+  </data>
+<data name="Recreated_3587">
+    <value>Operand must be a method signature (StandAloneSig token).</value>
+  </data>
+<data name="Recreated_3588">
+    <value>Operand must be a method signature.</value>
+  </data>
+<data name="Recreated_3589">
+    <value>Operand is invalid.</value>
+  </data>
+<data name="Recreated_3590">
+    <value>Token import failed.</value>
+  </data>
+<data name="Recreated_3591">
+    <value>Nothing to copy ({0}).</value>
+  </data>
+<data name="Recreated_3592">
+    <value>Copied {0}.</value>
+  </data>
+<data name="Recreated_3593">
+    <value>metadata token(s)</value>
+  </data>
+<data name="Recreated_3594">
+    <value>instruction RVA(s)</value>
+  </data>
+<data name="Recreated_3595">
+    <value>instruction file offset(s)</value>
+  </data>
+<data name="Recreated_3596">
+    <value>No matches</value>
+  </data>
+<data name="Recreated_3597">
+    <value>{0} match(es)</value>
+  </data>
+<data name="Recreated_3598">
+    <value>An apply operation is already running.</value>
+  </data>
+<data name="Recreated_3599">
+    <value>This method cannot be edited.</value>
+  </data>
+<data name="Recreated_3600">
+    <value>Method body validation failed.</value>
+  </data>
+<data name="Recreated_3601">
+    <value>Instruction {0}: {1}</value>
+  </data>
+<data name="Recreated_3602">
+    <value>Method body validation failed: {0}</value>
+  </data>
+<data name="Recreated_3603">
+    <value>Method body edit failed.</value>
+  </data>
+<data name="Recreated_3604">
+    <value>Applied IL changes to {0}.</value>
+  </data>
+<data name="Recreated_3605">
+    <value>Info</value>
+  </data>
+<data name="Recreated_3606">
+    <value>{0} (generated)</value>
+  </data>
+<data name="Recreated_3607">
+    <value>Loading…</value>
+  </data>
+<data name="Recreated_3610">
+    <value>Compile to check for errors.</value>
+  </data>
+<data name="Recreated_3611">
+    <value>Add Class Members - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3612">
+    <value>Add Class Members — {0} ({1})</value>
+  </data>
+<data name="Recreated_3613">
+    <value>{0} · Add Class Members</value>
+  </data>
+<data name="Recreated_3614">
+    <value>Add Class Members</value>
+  </data>
+<data name="Recreated_3615">
+    <value>Edit Code - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3616">
+    <value>Edit Method — {0}.{1} ({2})</value>
+  </data>
+<data name="Recreated_3617">
+    <value>{0} · Edit Method</value>
+  </data>
+<data name="Recreated_3618">
+    <value>Edit Method</value>
+  </data>
+<data name="Recreated_3619">
+    <value>Edit Class - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3620">
+    <value>Edit Class — {0} ({1})</value>
+  </data>
+<data name="Recreated_3621">
+    <value>{0} · Edit Class</value>
+  </data>
+<data name="Recreated_3622">
+    <value>Edit Class</value>
+  </data>
+<data name="Recreated_3623">
+    <value>Add Class - {0}</value>
+  </data>
+<data name="Recreated_3624">
+    <value>Add Class — {0} ({1})</value>
+  </data>
+<data name="Recreated_3625">
+    <value>{0} · Add Class</value>
+  </data>
+<data name="Recreated_3626">
+    <value>Add Class</value>
+  </data>
+<data name="Recreated_3627">
+    <value>Edit Assembly Attributes - {0}</value>
+  </data>
+<data name="Recreated_3628">
+    <value>Edit Assembly Attributes — {0} ({1})</value>
+  </data>
+<data name="Recreated_3629">
+    <value>{0} · Edit Assembly Attributes</value>
+  </data>
+<data name="Recreated_3630">
+    <value>Edit Assembly Attributes</value>
+  </data>
+<data name="Recreated_3631">
+    <value>All ({0})</value>
+  </data>
+<data name="Recreated_3632">
+    <value>Errors ({0})</value>
+  </data>
+<data name="Recreated_3633">
+    <value>Warnings ({0})</value>
+  </data>
+<data name="Recreated_3634">
+    <value>Restored original code.</value>
+  </data>
+<data name="Recreated_3635">
+    <value>Restored original {0} source.</value>
+  </data>
+<data name="Recreated_3636">
+    <value>Severity	Code	Description	File	Line</value>
+  </data>
+<data name="Recreated_3637">
+    <value>Add Source Code</value>
+  </data>
+<data name="Recreated_3638">
+    <value>Assembly reference not found: {0}</value>
+  </data>
+<data name="Recreated_3639">
+    <value>Added {0} assembly reference(s).</value>
+  </data>
+<data name="Recreated_3640">
+    <value>Added {0} assembly reference(s) to {1} editor.</value>
+  </data>
+<data name="Recreated_3641">
+    <value>Source file not found: {0}</value>
+  </data>
+<data name="Recreated_3642">
+    <value>Failed to read source file '{0}': {1}</value>
+  </data>
+<data name="Recreated_3643">
+    <value>Added {0} source document(s).</value>
+  </data>
+<data name="Recreated_3644">
+    <value>Added {0} source document(s) to {1} editor.</value>
+  </data>
+<data name="Recreated_3645">
+    <value>IntelliSense unavailable: {0}</value>
+  </data>
+<data name="Recreated_3646">
+    <value>{0} IntelliSense failed: {1}</value>
+  </data>
+<data name="Recreated_3647">
+    <value>{0} editing is unavailable: the Assembly Editor extension ({1} compiler) is not loaded.</value>
+  </data>
+<data name="Recreated_3648">
+    <value>{0} compiler unavailable — Compile is disabled.</value>
+  </data>
+<data name="Recreated_3649">
+    <value>Failed to prepare {0} source: {1}</value>
+  </data>
+<data name="Recreated_3650">
+    <value>{0} — press Compile (Ctrl+Enter) to apply changes.</value>
+  </data>
+<data name="Recreated_3651">
+    <value>Compiling…</value>
+  </data>
+<data name="Recreated_3652">
+    <value>Compile cancelled.</value>
+  </data>
+<data name="Recreated_3653">
+    <value>Compile failed</value>
+  </data>
+<data name="Recreated_3654">
+    <value>Compiled in {0:0} ms</value>
+  </data>
+<data name="Recreated_3655">
+    <value>Compile failed: {0} error(s), {1} warning(s)</value>
+  </data>
+<data name="Recreated_3656">
+    <value>{0} compile failed: {1} error(s), {2} warning(s) ({3:0} ms)</value>
+  </data>
+<data name="Recreated_3657">
+    <value>Compiled successfully in {0:0} ms</value>
+  </data>
+<data name="Recreated_3658">
+    <value>Compiled and applied {0} ({1}) in {2:0} ms</value>
+  </data>
+<data name="Recreated_3659">
+    <value>{0} changes were applied, but refreshing the main window failed: {1}</value>
+  </data>
+<data name="Recreated_3660">
+    <value>Compile failed: {0}</value>
+  </data>
+<data name="Recreated_3661">
+    <value>{0} compile failed: {1}</value>
+  </data>
+<data name="Recreated_3662">
+    <value>Modified — compile to apply changes.</value>
+  </data>
+<data name="Recreated_3663">
+    <value>No diagnostics — code compiles cleanly.</value>
+  </data>
+<data name="Recreated_3664">
+    <value>No diagnostics match the selected filter.</value>
+  </data>
+<data name="Recreated_3665">
+    <value>Auto compiling…</value>
+  </data>
+<data name="Recreated_3666">
+    <value>Auto compiled in {0:0} ms</value>
+  </data>
+<data name="Recreated_3667">
+    <value>Auto compile failed: {0} error(s), {1} warning(s)</value>
+  </data>
+<data name="Recreated_3668">
+    <value>Auto compile: no diagnostics ({0:0} ms)</value>
+  </data>
+<data name="Recreated_3669">
+    <value>Auto compile: {0} error(s), {1} warning(s)</value>
+  </data>
+<data name="Recreated_3670">
+    <value>(generated)</value>
+  </data>
+<data name="Recreated_3672">
+    <value>No results</value>
+  </data>
+<data name="Recreated_3674">
+    <value> (wrapped to start)</value>
+  </data>
+<data name="Recreated_3675">
+    <value> (wrapped to end)</value>
+  </data>
+<data name="Recreated_3676">
+    <value>Pick Enum Value</value>
+  </data>
+<data name="Recreated_3677">
+    <value>Create {0}</value>
+  </data>
+<data name="Recreated_3678">
+    <value>Failed to create {0}.</value>
+  </data>
+<data name="Recreated_3679">
+    <value>{0} already exists; saving will overwrite it.</value>
+  </data>
+<data name="Recreated_3680">
+    <value>Virtual path: {0} — the module stays in memory until you save it.</value>
+  </data>
+<data name="Recreated_3681">
+    <value>Mvid must be a valid GUID.</value>
+  </data>
+<data name="Recreated_3682">
+    <value>Assembly version must be a valid version (for example 1.0.0.0).</value>
+  </data>
+<data name="Recreated_3683">
+    <value>Public key must be a valid hexadecimal string with an even number of digits.</value>
+  </data>
+<data name="Recreated_3684">
+    <value>Output path is required.</value>
+  </data>
+<data name="Recreated_3685">
+    <value>Invalid output path: {0}</value>
+  </data>
+<data name="Recreated_3686">
+    <value>Output path points to an existing directory.</value>
+  </data>
+<data name="Recreated_3687">
+    <value>A module is already loaded from '{0}'.</value>
+  </data>
+<data name="Recreated_3688">
+    <value>Pick Parameter Type</value>
+  </data>
+<data name="Recreated_3689">
+    <value>Pick Argument Type</value>
+  </data>
+<data name="Recreated_3690">
+    <value>Pick Named Argument Type</value>
+  </data>
+<data name="Recreated_3691">
+    <value>Pick Generic Parameter Kind</value>
+  </data>
+<data name="Recreated_3692">
+    <value>Pick Interface Type</value>
+  </data>
+<data name="Recreated_3693">
+    <value>Type '{0}' is not an enum.</value>
+  </data>
+<data name="Recreated_3694">
+    <value>Enum '{0}' has no members.</value>
+  </data>
+<data name="Recreated_3695">
+    <value>No loaded assemblies or assembly references are available to pick from.</value>
+  </data>
+<data name="Recreated_3696">
+    <value>Pick Assembly</value>
+  </data>
+<data name="Recreated_3697">
+    <value>Open Public Key File</value>
+  </data>
+<data name="Recreated_3698">
+    <value>Pick Base Type</value>
+  </data>
+<data name="Recreated_3699">
+    <value>Pick Event Handler Type</value>
+  </data>
+<data name="Recreated_3700">
+    <value>Pick Return Type</value>
+  </data>
+<data name="Recreated_3701">
+    <value>Pick Field Type</value>
+  </data>
+<data name="Recreated_3702">
+    <value>Pick Property Type</value>
+  </data>
+<data name="Recreated_3703">
+    <value>Pick Type</value>
+  </data>
+<data name="Recreated_3704">
+    <value>Metadata edit failed.</value>
+  </data>
+<data name="Recreated_3705">
+    <value>Edit IL Instructions — {0} @{1} — {2}</value>
+  </data>
+<data name="Recreated_3706">
+    <value>IL body was applied but refreshing the workspace failed: {0}</value>
+  </data>
+<data name="Recreated_3707">
+    <value>Choose Metadata Token (Workspace)</value>
+  </data>
+<data name="Recreated_3708">
+    <value>Select a {0} operand token. Filter by 0xXXXXXXXX, kind or member name.</value>
+  </data>
+<data name="Recreated_3709">
+    <value>Select a {0} operand token from any loaded assembly; cross-module tokens are imported automatically.</value>
+  </data>
+<data name="Recreated_3710">
+    <value>Choose User String</value>
+  </data>
+<data name="Recreated_3711">
+    <value>Select a #US heap user string or filter by its text.</value>
+  </data>
+<data name="Recreated_3712">
+    <value>Edit StandAloneSig Signature</value>
+  </data>
+<data name="Recreated_3713">
+    <value>Select an instruction whose operand is a token, MemberRef, MethodSpec, TypeSpec or StandAloneSig.</value>
+  </data>
+<data name="Recreated_3714">
+    <value>New Field MemberRef…</value>
+  </data>
+<data name="Recreated_3715">
+    <value>Pick Existing Field Token…</value>
+  </data>
+<data name="Recreated_3716">
+    <value>New Method MemberRef…</value>
+  </data>
+<data name="Recreated_3717">
+    <value>New MethodSpec…</value>
+  </data>
+<data name="Recreated_3718">
+    <value>Pick Existing Method Token…</value>
+  </data>
+<data name="Recreated_3719">
+    <value>New TypeSpec…</value>
+  </data>
+<data name="Recreated_3720">
+    <value>Pick TypeDef / TypeRef…</value>
+  </data>
+<data name="Recreated_3721">
+    <value>Pick Existing Token…</value>
+  </data>
+<data name="Recreated_3722">
+    <value>New Method Signature (StandAloneSig)…</value>
+  </data>
+<data name="Recreated_3723">
+    <value>This operand does not use a metadata token.</value>
+  </data>
+<data name="Recreated_3724">
+    <value>New Operand</value>
+  </data>
+<data name="Recreated_3725">
+    <value>Choose how to create or pick the operand:</value>
+  </data>
+<data name="Recreated_3726">
+    <value>field MemberRef</value>
+  </data>
+<data name="Recreated_3727">
+    <value>method MemberRef</value>
+  </data>
+<data name="Recreated_3728">
+    <value>Create Method Signature</value>
+  </data>
+<data name="Recreated_3729">
+    <value>Pick Local Type</value>
+  </data>
+<data name="Recreated_3730">
+    <value>Could not copy IL bytes.</value>
+  </data>
+<data name="Recreated_3731">
+    <value>method body</value>
+  </data>
+<data name="Recreated_3732">
+    <value>instruction #{0}</value>
+  </data>
+<data name="Recreated_3733">
+    <value>{0} instructions</value>
+  </data>
+<data name="Recreated_3734">
+    <value> (some bytes unknown)</value>
+  </data>
+<data name="Recreated_3735">
+    <value>Copied {0} byte(s) of {1} as hex{2}.</value>
+  </data>
+<data name="Recreated_3736">
+    <value>&lt;None&gt;</value>
+  </data>
+<data name="Recreated_3737">
+    <value>(this method)</value>
+  </data>
+<data name="Recreated_3738">
+    <value>Resource '{0}' was not found.</value>
+  </data>
+<data name="Recreated_3739">
+    <value>Custom attribute constructor type cannot be empty.</value>
+  </data>
+<data name="Recreated_3740">
+    <value>Custom attribute raw data cannot be empty.</value>
+  </data>
+<data name="Recreated_3741">
+    <value>ExplicitThis requires an instance method (uncheck Static).</value>
+  </data>
+<data name="Recreated_3742">
+    <value>ImplMap function name is required when PInvokeImpl is set.</value>
+  </data>
+<data name="Recreated_3743">
+    <value>ImplMap module name is required when PInvokeImpl is set.</value>
+  </data>
+<data name="Recreated_3744">
+    <value>Return type is required.</value>
+  </data>
+<data name="Recreated_3745">
+    <value>Method generic parameter count must be an unsigned integer.</value>
+  </data>
+<data name="Recreated_3746">
+    <value>Sentinel parameter index must be an integer.</value>
+  </data>
+<data name="Recreated_3747">
+    <value>Method override declaration method is required.</value>
+  </data>
+<data name="Recreated_3748">
+    <value>Method override external declaration is incomplete.</value>
+  </data>
+<data name="Recreated_3749">
+    <value>Field type is required.</value>
+  </data>
+<data name="Recreated_3750">
+    <value>Field offset must be an unsigned 32-bit integer.</value>
+  </data>
+<data name="Recreated_3751">
+    <value>Invalid constant value.</value>
+  </data>
+<data name="Recreated_3752">
+    <value>ImplMap function name is required when PinvokeImpl is set.</value>
+  </data>
+<data name="Recreated_3753">
+    <value>ImplMap module name is required when PinvokeImpl is set.</value>
+  </data>
+<data name="Recreated_3754">
+    <value>Field RVA must be an unsigned 32-bit integer.</value>
+  </data>
+<data name="Recreated_3755">
+    <value>Property type is required.</value>
+  </data>
+<data name="Recreated_3756">
+    <value>Invalid property default value.</value>
+  </data>
+<data name="Recreated_3757">
+    <value>Event type is required.</value>
+  </data>
+<data name="Recreated_3758">
+    <value>Assembly name cannot be empty.</value>
+  </data>
+<data name="Recreated_3759">
+    <value>Assembly name contains invalid characters.</value>
+  </data>
+<data name="Recreated_3760">
+    <value>Module name cannot be empty.</value>
+  </data>
+<data name="Recreated_3761">
+    <value>Module name contains invalid characters.</value>
+  </data>
+<data name="Recreated_3762">
+    <value>Missing module kind/machine lists.</value>
+  </data>
+<data name="Recreated_3763">
+    <value>Select a managed entry point method.</value>
+  </data>
+<data name="Recreated_3764">
+    <value>Native entry point RVA is required.</value>
+  </data>
+<data name="Recreated_3765">
+    <value>Native entry point RVA must be non-zero.</value>
+  </data>
+<data name="Recreated_3766">
+    <value>Resource name cannot be empty.</value>
+  </data>
+<data name="Recreated_3767">
+    <value>Linked resource file name cannot be empty.</value>
+  </data>
+<data name="Recreated_3768">
+    <value>Assembly linked resource requires an assembly name.</value>
+  </data>
+<data name="Recreated_3769">
+    <value>Namespace cannot start or end with '.'.</value>
+  </data>
+<data name="Recreated_3770">
+    <value>Namespace cannot contain control characters.</value>
+  </data>
+<data name="Recreated_3771">
+    <value>Namespace cannot contain whitespace.</value>
+  </data>
+<data name="Recreated_3772">
+    <value>Namespace cannot contain empty segments.</value>
+  </data>
+<data name="Recreated_3773">
+    <value>Source type was not found.</value>
+  </data>
+<data name="Recreated_3774">
+    <value>Source method was not found.</value>
+  </data>
+<data name="Recreated_3775">
+    <value>Source field was not found.</value>
+  </data>
+<data name="Recreated_3776">
+    <value>Source property was not found.</value>
+  </data>
+<data name="Recreated_3777">
+    <value>Source event was not found.</value>
+  </data>
+<data name="Recreated_3778">
+    <value>Type name cannot be empty.</value>
+  </data>
+<data name="Recreated_3779">
+    <value>Type name cannot contain whitespace.</value>
+  </data>
+<data name="Recreated_3780">
+    <value>Type name cannot contain control characters.</value>
+  </data>
+<data name="Recreated_3781">
+    <value>Type name before the generic arity suffix cannot be empty.</value>
+  </data>
+<data name="Recreated_3782">
+    <value>Type generic arity suffix must be digits.</value>
+  </data>
+<data name="Recreated_3783">
+    <value>Type name cannot start with a digit.</value>
+  </data>
+<data name="Recreated_3784">
+    <value>Packing size must be an unsigned 16-bit integer.</value>
+  </data>
+<data name="Recreated_3785">
+    <value>Class size must be an unsigned 32-bit integer.</value>
+  </data>
+<data name="Recreated_3786">
+    <value>Interface type name cannot be empty.</value>
+  </data>
+<data name="Recreated_3787">
+    <value>Version major</value>
+  </data>
+<data name="Recreated_3788">
+    <value>Version minor</value>
+  </data>
+<data name="Recreated_3789">
+    <value>Version build</value>
+  </data>
+<data name="Recreated_3790">
+    <value>Version revision</value>
+  </data>
+<data name="Recreated_3791">
+    <value>Marshal size</value>
+  </data>
+<data name="Recreated_3792">
+    <value>Marshal parameter number</value>
+  </data>
+<data name="Recreated_3793">
+    <value>Marshal element count</value>
+  </data>
+<data name="Recreated_3794">
+    <value>Marshal flags</value>
+  </data>
+<data name="Recreated_3795">
+    <value>Marshal IID parameter index</value>
+  </data>
+<data name="Recreated_3796">
+    <value>Generic parameter</value>
+  </data>
+<data name="Recreated_3797">
+    <value>Cor20 runtime version</value>
+  </data>
+<data name="Recreated_3798">
+    <value>Tables header version</value>
+  </data>
+<data name="Recreated_3799">
+    <value>Native entry point RVA</value>
+  </data>
+<data name="Recreated_3800">
+    <value>Assembly version</value>
+  </data>
+<data name="Recreated_3801">
+    <value>Namespace segment '{0}' must start with a letter or underscore.</value>
+  </data>
+<data name="Recreated_3802">
+    <value>Namespace segment '{0}' contains an invalid character '{1}'.</value>
+  </data>
+<data name="Recreated_3803">
+    <value>Namespace segment '{0}' is a C# keyword.</value>
+  </data>
+<data name="Recreated_3804">
+    <value>{0} name cannot be empty.</value>
+  </data>
+<data name="Recreated_3805">
+    <value>{0} name '{1}' is not a valid C# identifier.</value>
+  </data>
+<data name="Recreated_3806">
+    <value>{0} name '{1}' is a C# keyword.</value>
+  </data>
+<data name="Recreated_3807">
+    <value>{0} name cannot contain control characters.</value>
+  </data>
+<data name="Recreated_3808">
+    <value>{0} name cannot contain whitespace.</value>
+  </data>
+<data name="Recreated_3809">
+    <value>{0} name '{1}' contains invalid character '{2}'.</value>
+  </data>
+<data name="Recreated_3810">
+    <value>{0} name cannot start with a digit.</value>
+  </data>
+<data name="Recreated_3811">
+    <value>{0} name cannot start with '.'.</value>
+  </data>
+<data name="Recreated_3812">
+    <value>Nested type '{0}' already exists in '{1}'.</value>
+  </data>
+<data name="Recreated_3813">
+    <value>Type '{0}' already exists in this module.</value>
+  </data>
+<data name="Recreated_3814">
+    <value>A method named '{0}' already exists in '{1}'.</value>
+  </data>
+<data name="Recreated_3815">
+    <value>A field named '{0}' already exists in '{1}'.</value>
+  </data>
+<data name="Recreated_3816">
+    <value>A property named '{0}' already exists in '{1}'.</value>
+  </data>
+<data name="Recreated_3817">
+    <value>An event named '{0}' already exists in '{1}'.</value>
+  </data>
+<data name="Recreated_3818">
+    <value>Type name '{0}' contains invalid character '{1}'.</value>
+  </data>
+<data name="Recreated_3819">
+    <value>Type name '{0}' is a C# keyword.</value>
+  </data>
+<data name="Recreated_3820">
+    <value>Base type: {0}</value>
+  </data>
+<data name="Recreated_3821">
+    <value>Interface '{0}': {1}</value>
+  </data>
+<data name="Recreated_3822">
+    <value>Duplicate generic parameter name '{0}'.</value>
+  </data>
+<data name="Recreated_3823">
+    <value>Kind on '{0}': {1}</value>
+  </data>
+<data name="Recreated_3824">
+    <value>Constraint '{0}' on '{1}': {2}</value>
+  </data>
+<data name="Recreated_3825">
+    <value>Custom attribute raw data: {0}</value>
+  </data>
+<data name="Recreated_3826">
+    <value>Return type: {0}</value>
+  </data>
+<data name="Recreated_3827">
+    <value>Parameter '{0}' type is required.</value>
+  </data>
+<data name="Recreated_3828">
+    <value>Parameter '{0}' type: {1}</value>
+  </data>
+<data name="Recreated_3829">
+    <value>Parameter '{0}' sequence must be an unsigned 16-bit integer.</value>
+  </data>
+<data name="Recreated_3830">
+    <value>Parameter '{0}' marshal type: {1}</value>
+  </data>
+<data name="Recreated_3831">
+    <value>Parameter '{0}': {1}</value>
+  </data>
+<data name="Recreated_3832">
+    <value>Parameter '{0}' default value: {1}</value>
+  </data>
+<data name="Recreated_3833">
+    <value>Sentinel parameter index {0} is outside the parameter list.</value>
+  </data>
+<data name="Recreated_3834">
+    <value>Method override declaration: {0}</value>
+  </data>
+<data name="Recreated_3835">
+    <value>Field type: {0}</value>
+  </data>
+<data name="Recreated_3836">
+    <value>Marshal raw data: {0}</value>
+  </data>
+<data name="Recreated_3837">
+    <value>{0} must be an unsigned 32-bit integer.</value>
+  </data>
+<data name="Recreated_3838">
+    <value>Initial value: {0}</value>
+  </data>
+<data name="Recreated_3839">
+    <value>Property type: {0}</value>
+  </data>
+<data name="Recreated_3840">
+    <value>Index parameter type '{0}': {1}</value>
+  </data>
+<data name="Recreated_3841">
+    <value>Event type: {0}</value>
+  </data>
+<data name="Recreated_3842">
+    <value>{0} must be an integer between 0 and 65535.</value>
+  </data>
+<data name="Recreated_3843">
+    <value>Public key: {0}</value>
+  </data>
+<data name="Recreated_3844">
+    <value>{0} must be a valid GUID.</value>
+  </data>
+<data name="Recreated_3845">
+    <value>{0} must be an unsigned 16-bit integer.</value>
+  </data>
+<data name="Recreated_3846">
+    <value>{0} must have 2 to 4 numeric parts.</value>
+  </data>
+<data name="Recreated_3847">
+    <value>{0} part '{1}' must be an integer between 0 and 65535.</value>
+  </data>
+<data name="Recreated_3848">
+    <value>A resource named '{0}' already exists in this module.</value>
+  </data>
+<data name="Recreated_3849">
+    <value>Resource data: {0}</value>
+  </data>
+<data name="Recreated_3850">
+    <value>File hash: {0}</value>
+  </data>
+<data name="Recreated_3851">
+    <value>Assembly public key token: {0}</value>
+  </data>
+<data name="Recreated_3852">
+    <value>{0} must be an integer.</value>
+  </data>
+<data name="Recreated_3853">
+    <value>No managed methods are available for the entry point.</value>
+  </data>
+<data name="Recreated_3854">
+    <value>Create Type</value>
+  </data>
+<data name="Recreated_3855">
+    <value>Create Nested Type</value>
+  </data>
+<data name="Recreated_3856">
+    <value>Edit Type</value>
+  </data>
+<data name="Recreated_3857">
+    <value>Duplicate Type</value>
+  </data>
+<data name="Recreated_3858">
+    <value>Create Method</value>
+  </data>
+<data name="Recreated_3859">
+    <value>Edit Method (Metadata)</value>
+  </data>
+<data name="Recreated_3860">
+    <value>Duplicate Method</value>
+  </data>
+<data name="Recreated_3861">
+    <value>Create Field</value>
+  </data>
+<data name="Recreated_3862">
+    <value>Edit Field (Metadata)</value>
+  </data>
+<data name="Recreated_3863">
+    <value>Duplicate Field</value>
+  </data>
+<data name="Recreated_3864">
+    <value>Create Property</value>
+  </data>
+<data name="Recreated_3865">
+    <value>Edit Property (Metadata)</value>
+  </data>
+<data name="Recreated_3866">
+    <value>Duplicate Property</value>
+  </data>
+<data name="Recreated_3867">
+    <value>Create Event</value>
+  </data>
+<data name="Recreated_3868">
+    <value>Edit Event (Metadata)</value>
+  </data>
+<data name="Recreated_3869">
+    <value>Duplicate Event</value>
+  </data>
+<data name="Recreated_3870">
+    <value>Edit Assembly</value>
+  </data>
+<data name="Recreated_3871">
+    <value>Edit Module</value>
+  </data>
+<data name="Recreated_3872">
+    <value>Create Resource</value>
+  </data>
+<data name="Recreated_3873">
+    <value>Edit Resource</value>
+  </data>
+<data name="Recreated_3874">
+    <value>Edit Namespace</value>
+  </data>
+<data name="Recreated_3875">
+    <value>Metadata Editor</value>
+  </data>
+<data name="Recreated_3876">
+    <value>Static class</value>
+  </data>
+<data name="Recreated_3877">
+    <value>Unknown</value>
+  </data>
+<data name="Recreated_3878">
+    <value>Sequential</value>
+  </data>
+<data name="Recreated_3879">
+    <value>Explicit</value>
+  </data>
+<data name="Recreated_3880">
+    <value>NotPublic</value>
+  </data>
+<data name="Recreated_3881">
+    <value>Unmanaged</value>
+  </data>
+<data name="Recreated_3882">
+    <value>NestedPublic (Public)</value>
+  </data>
+<data name="Recreated_3883">
+    <value>NestedPrivate (Private)</value>
+  </data>
+<data name="Recreated_3884">
+    <value>NestedFamily (Family)</value>
+  </data>
+<data name="Recreated_3885">
+    <value>NestedAssembly (Assembly)</value>
+  </data>
+<data name="Recreated_3886">
+    <value>NestedFamANDAssem (Family and Assembly)</value>
+  </data>
+<data name="Recreated_3887">
+    <value>NestedFamORAssem (Family or Assembly)</value>
+  </data>
+<data name="Recreated_3888">
+    <value>Type token 0x{0:X8} was not found.</value>
+  </data>
+<data name="Recreated_3889">
+    <value>Declaring type token 0x{0:X8} was not found.</value>
+  </data>
+<data name="Recreated_3890">
+    <value>Method token 0x{0:X8} was not found.</value>
+  </data>
+<data name="Recreated_3891">
+    <value>{0} token 0x{1:X8} was not found.</value>
+  </data>
+<data name="Recreated_3892">
+    <value>Field token 0x{0:X8} was not found.</value>
+  </data>
+<data name="Recreated_3893">
+    <value>Property token 0x{0:X8} was not found.</value>
+  </data>
+<data name="Recreated_3894">
+    <value>Event token 0x{0:X8} was not found.</value>
+  </data>
+<data name="Recreated_3895">
+    <value>The module has no assembly manifest.</value>
+  </data>
+<data name="Recreated_3896">
+    <value>Name cannot be empty.</value>
+  </data>
+<data name="Recreated_3897">
+    <value>Unknown metadata edit mode.</value>
+  </data>
+<data name="Recreated_3898">
+    <value>Public key hex must have an even number of digits.</value>
+  </data>
+<data name="Recreated_3899">
+    <value>Public key must be a valid hexadecimal string.</value>
+  </data>
+<data name="Recreated_3900">
+    <value>Method generic parameter count</value>
+  </data>
+<data name="Recreated_3901">
+    <value>Sentinel parameter index</value>
+  </data>
+<data name="Recreated_3902">
+    <value>Field RVA</value>
+  </data>
+<data name="Recreated_3903">
+    <value>Hex data must have an even number of digits.</value>
+  </data>
+<data name="Recreated_3904">
+    <value>Invalid hex character '{0}'.</value>
+  </data>
+<data name="Recreated_3905">
+    <value>{0} (raw)</value>
+  </data>
+<data name="Recreated_3906">
+    <value>{0} (XML)</value>
+  </data>
+<data name="Recreated_3907">
+    <value>Absolute</value>
+  </data>
+<data name="Recreated_3908">
+    <value>Percentage</value>
+  </data>
+<data name="Recreated_3909">
+    <value>Metadata Table Row</value>
+  </data>
+<data name="Recreated_3910">
+    <value>Ln {0}, Col {1}</value>
+  </data>
 </root>

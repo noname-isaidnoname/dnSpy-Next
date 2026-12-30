@@ -1,4 +1,5 @@
 // Adapted from dnSpy AsmEditor (Copyright (C) 2014-2019 de4dot@gmail.com, GPLv3); rewritten for Avalonia/.NET 11.
+using DnSpy.App.Services;
 using System.Collections.ObjectModel;
 using DnSpy.Core;
 using dnlib.DotNet;
@@ -189,7 +190,7 @@ public sealed class TypePickerViewModel : ObservableObject
 		}
 	}
 
-	public IReadOnlyList<string> ArraySuffixOptions => ArraySuffixItems;
+	public IReadOnlyList<string> ArraySuffixOptions => ArraySuffixItems.Select(s => s == "None" ? Localization.T("None") : s).ToArray();
 
 	public string PreviewText
 	{
@@ -233,12 +234,12 @@ public sealed class TypePickerViewModel : ObservableObject
 		{
 			var text = PreviewText;
 			if (text.Length == 0)
-				return "Select or enter a type name.";
+				return Localization.T("Select or enter a type name.");
 			var allow = _allowVoid || text.Contains('*') || text.StartsWith("ref ", StringComparison.Ordinal) || text.EndsWith("]", StringComparison.Ordinal);
 			if (!DnSpy.Core.TypeNameParser.TryParseTypeSig(text, _module, null, null, allowVoid: allow, out _, out var error))
 				return error;
 			if (!_allowVoid && (text == "void" || text == "System.Void"))
-				return "System.Void is only valid as a return type.";
+				return Localization.T("System.Void is only valid as a return type.");
 			return null;
 		}
 	}

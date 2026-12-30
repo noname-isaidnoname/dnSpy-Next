@@ -44,13 +44,13 @@
                                Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                    <Button x:Name="UndoButton" Classes="toolbar" Content="Undo" Click="Undo_Click"
-                            ToolTip.Tip="Undo (Ctrl+Z)" />
-                    <Button x:Name="RedoButton" Classes="toolbar" Content="Redo" Click="Redo_Click"
-                            ToolTip.Tip="Redo (Ctrl+Y)" />
+                    <Button x:Name="UndoButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0971}" Click="Undo_Click"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_3278}" />
+                    <Button x:Name="RedoButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0972}" Click="Redo_Click"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_3279}" />
                     <Border Classes="toolbar-separator" />
-                    <Button x:Name="RestoreButton" Classes="toolbar" Content="Restore original code" Click="Restore_Click"
-                            ToolTip.Tip="Restore the original source" />
+                    <Button x:Name="RestoreButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_3280}" Click="Restore_Click"
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_3281}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -68,37 +68,37 @@
                         <StackPanel Orientation="Vertical" Spacing="4">
                             <Grid ColumnDefinitions="Auto,Auto,220,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
                                 <Button Grid.Column="0" Classes="toolbar icon-only" Content="⇄" Click="EditorToggleReplace_Click"
-                                        ToolTip.Tip="Toggle Replace (Ctrl+H)" />
-                                <TextBlock Grid.Column="1" Text="Find" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        ToolTip.Tip="{DynamicResource Loc_Recreated_0646}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Loc_FindCommand2}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBox Grid.Column="2" x:Name="EditorFindBox"
                                          Text="{Binding FindQuery, Mode=TwoWay}"
-                                         PlaceholderText="Find in document"
+                                         PlaceholderText="{DynamicResource Loc_Recreated_0647}"
                                          MinHeight="26" Padding="6,2"
                                          KeyDown="EditorFindBox_KeyDown" />
                                 <TextBlock Grid.Column="3" Text="{Binding FindStatus}" VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextSecondaryBrush}" MinWidth="64" />
-                                <CheckBox Grid.Column="4" Content="Match case" IsChecked="{Binding FindMatchCase, Mode=TwoWay}"
-                                          ToolTip.Tip="Match case" />
-                                <CheckBox Grid.Column="5" Content="Whole word" IsChecked="{Binding FindWholeWord, Mode=TwoWay}"
-                                          ToolTip.Tip="Match only whole words (Unicode identifier boundaries)" />
-                                <CheckBox Grid.Column="6" Content="Regex" IsChecked="{Binding FindUseRegex, Mode=TwoWay}"
-                                          ToolTip.Tip="Interpret the query as a regular expression" />
-                                <Button Grid.Column="7" Classes="toolbar icon-only" Content="↑" ToolTip.Tip="Previous match" Click="EditorFindPrevious_Click" />
-                                <Button Grid.Column="8" Classes="toolbar icon-only" Content="↓" ToolTip.Tip="Next match" Click="EditorFindNext_Click" />
-                                <Button Grid.Column="9" Classes="toolbar icon-only" Content="✕" ToolTip.Tip="Close find (Esc)" Click="EditorFindClose_Click" />
+                                <CheckBox Grid.Column="4" Content="{DynamicResource Loc_Search_MatchCaseToolTip}" IsChecked="{Binding FindMatchCase, Mode=TwoWay}"
+                                          ToolTip.Tip="{DynamicResource Loc_Search_MatchCaseToolTip}" />
+                                <CheckBox Grid.Column="5" Content="{DynamicResource Loc_Recreated_0649}" IsChecked="{Binding FindWholeWord, Mode=TwoWay}"
+                                          ToolTip.Tip="{DynamicResource Loc_Recreated_3282}" />
+                                <CheckBox Grid.Column="6" Content="{DynamicResource Loc_Recreated_0651}" IsChecked="{Binding FindUseRegex, Mode=TwoWay}"
+                                          ToolTip.Tip="{DynamicResource Loc_Recreated_3283}" />
+                                <Button Grid.Column="7" Classes="toolbar icon-only" Content="↑" ToolTip.Tip="{DynamicResource Loc_Recreated_3284}" Click="EditorFindPrevious_Click" />
+                                <Button Grid.Column="8" Classes="toolbar icon-only" Content="↓" ToolTip.Tip="{DynamicResource Loc_Recreated_3285}" Click="EditorFindNext_Click" />
+                                <Button Grid.Column="9" Classes="toolbar icon-only" Content="✕" ToolTip.Tip="{DynamicResource Loc_Recreated_0655}" Click="EditorFindClose_Click" />
                             </Grid>
                             <Grid ColumnDefinitions="Auto,220,*,Auto,Auto" ColumnSpacing="6"
                                   IsVisible="{Binding IsReplaceRowVisible}">
-                                <TextBlock Grid.Column="0" Text="Replace" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_0656}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBox Grid.Column="1" x:Name="EditorReplaceBox"
                                          Text="{Binding ReplaceText, Mode=TwoWay}"
-                                         PlaceholderText="Replace with"
+                                         PlaceholderText="{DynamicResource Loc_Recreated_0657}"
                                          MinHeight="26" Padding="6,2"
                                          KeyDown="EditorReplaceBox_KeyDown" />
-                                <Button Grid.Column="3" Classes="toolbar" Content="Replace Next"
-                                        ToolTip.Tip="Replace Next" Click="EditorReplaceNext_Click" />
-                                <Button Grid.Column="4" Classes="toolbar" Content="Replace All"
-                                        ToolTip.Tip="Replace All" Click="EditorReplaceAll_Click" />
+                                <Button Grid.Column="3" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0859}"
+                                        ToolTip.Tip="{DynamicResource Loc_Recreated_0859}" Click="EditorReplaceNext_Click" />
+                                <Button Grid.Column="4" Classes="toolbar" Content="{DynamicResource Loc_Recreated_0860}"
+                                        ToolTip.Tip="{DynamicResource Loc_Recreated_0860}" Click="EditorReplaceAll_Click" />
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -146,11 +146,11 @@
                             BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1"
                             CornerRadius="3" Padding="8,5" ZIndex="20">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="Incremental" VerticalAlignment="Center" FontSize="11.5"
+                            <TextBlock Text="{DynamicResource Loc_Recreated_0717}" VerticalAlignment="Center" FontSize="11.5"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
                             <TextBox x:Name="EditorIncrementalSearchBox"
                                      Text="{Binding FindQuery, Mode=TwoWay}"
-                                     PlaceholderText="Type to search"
+                                     PlaceholderText="{DynamicResource Loc_Recreated_0718}"
                                      MinHeight="26" Width="200" Padding="6,2"
                                      KeyDown="EditorIncrementalBox_KeyDown" />
                             <TextBlock Text="{Binding FindStatus}" VerticalAlignment="Center"
@@ -160,7 +160,7 @@
                     <Border x:Name="DecompilingOverlay" Grid.RowSpan="2" IsVisible="{Binding IsLoading}"
                             Background="{DynamicResource CodeBackgroundBrush}" Opacity="0.94">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
-                            <TextBlock Text="Decompiling" FontSize="14" HorizontalAlignment="Center"
+                            <TextBlock Text="{DynamicResource Loc_Recreated_3286}" FontSize="14" HorizontalAlignment="Center"
                                        Foreground="{DynamicResource TextPrimaryBrush}" />
                             <ProgressBar IsIndeterminate="True" Width="190" Height="5" MinHeight="5"
                                          Foreground="{DynamicResource AccentBrush}" />
@@ -192,8 +192,8 @@
                                 <TextBox x:Name="DiagnosticsFilterBox"
                                          Width="190" MinHeight="24" Padding="6,2" FontSize="11.5"
                                          Text="{Binding DiagnosticFilterText, Mode=TwoWay}"
-                                         PlaceholderText="Filter diagnostics (code, message, file)"
-                                         ToolTip.Tip="Filter diagnostics by code, description or file name" />
+                                         PlaceholderText="{DynamicResource Loc_Recreated_3287}"
+                                         ToolTip.Tip="{DynamicResource Loc_Recreated_3288}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                 <ProgressBar IsIndeterminate="True" Width="74" Height="4" MinHeight="4"
@@ -203,9 +203,9 @@
                                            FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding SummaryText}" FontSize="11.5" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
-                                <Button x:Name="CopyAllButton" Classes="toolbar" Content="Copy all"
+                                <Button x:Name="CopyAllButton" Classes="toolbar" Content="{DynamicResource Loc_Recreated_3289}"
                                         Click="CopyAll_Click" IsEnabled="{Binding HasAnyDiagnostics}"
-                                        ToolTip.Tip="Copy all diagnostics to the clipboard" />
+                                        ToolTip.Tip="{DynamicResource Loc_Recreated_3290}" />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -214,15 +214,15 @@
                     <Border Grid.Row="1" Background="{DynamicResource PanelBackgroundBrush}"
                             BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="10,4">
                         <Grid ColumnDefinitions="90,80,*,90,50">
-                            <TextBlock Grid.Column="0" Text="Severity" FontSize="11" FontWeight="SemiBold"
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_3266}" FontSize="11" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <TextBlock Grid.Column="1" Text="Code" FontSize="11" FontWeight="SemiBold"
+                            <TextBlock Grid.Column="1" Text="{DynamicResource Loc_Recreated_3291}" FontSize="11" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <TextBlock Grid.Column="2" Text="Description" FontSize="11" FontWeight="SemiBold"
+                            <TextBlock Grid.Column="2" Text="{DynamicResource Loc_Recreated_3292}" FontSize="11" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <TextBlock Grid.Column="3" Text="File" FontSize="11" FontWeight="SemiBold"
+                            <TextBlock Grid.Column="3" Text="{DynamicResource Loc_GoToFilePosition}" FontSize="11" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <TextBlock Grid.Column="4" Text="Line" FontSize="11" FontWeight="SemiBold"
+                            <TextBlock Grid.Column="4" Text="{DynamicResource Loc_Recreated_3293}" FontSize="11" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
                         </Grid>
                     </Border>
@@ -290,7 +290,7 @@
                               ItemsSource="{Binding Documents}"
                               SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
                               IsEnabled="{Binding CanSwitchDocument}"
-                              ToolTip.Tip="Select the document to edit">
+                              ToolTip.Tip="{DynamicResource Loc_Recreated_3294}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding DisplayName}" />
@@ -298,29 +298,29 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                     <Button x:Name="AddAssemblyReferenceButton" Classes="toolbar" Click="AddAssemblyReference_Click"
-                            ToolTip.Tip="Add Assembly Reference (Ctrl+O)" Padding="4" Width="28">
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_3295}" Padding="4" Width="28">
                         <Image Source="avares://dnSpy/Assets/Icons/OpenFolder.16.16.png" Width="16" Height="16" />
                     </Button>
                     <Button x:Name="AddGacReferenceButton" Classes="toolbar" Click="AddGacReference_Click"
-                            ToolTip.Tip="Add Assembly Reference (GAC) (Ctrl+Shift+O)" Padding="4" Width="28">
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_3296}" Padding="4" Width="28">
                         <Image Source="avares://dnSpy/Assets/Icons/Library.16.16.png" Width="16" Height="16" />
                     </Button>
                     <Button x:Name="AddSourceCodeButton" Classes="toolbar" Click="AddSourceCode_Click"
-                            ToolTip.Tip="Add Source Code (Ctrl+Shift+A)" Padding="4" Width="28">
+                            ToolTip.Tip="{DynamicResource Loc_Recreated_3297}" Padding="4" Width="28">
                         <Image Source="avares://dnSpy/Assets/Icons/Add.16.16.png" Width="16" Height="16" />
                     </Button>
-                    <TextBlock Text="Compiling..." IsVisible="{Binding IsBusy}" FontSize="11"
+                    <TextBlock Text="{DynamicResource Loc_Recreated_3298}" IsVisible="{Binding IsBusy}" FontSize="11"
                                Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <ComboBox x:Name="EditorZoomBox" Width="84" MinHeight="24" Padding="6,1" FontSize="11.5"
                               IsEditable="True" IsVisible="{Binding ShowZoomControl}"
-                              ToolTip.Tip="Zoom (Ctrl+mouse wheel; Ctrl+0 resets)" />
-                    <TextBlock Text="Ctrl+Enter / F6 compile · F4 next error · Shift+F4 previous" FontSize="11"
+                              ToolTip.Tip="{DynamicResource Loc_Recreated_0719}" />
+                    <TextBlock Text="{DynamicResource Loc_Recreated_3299}" FontSize="11"
                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                    <Button x:Name="CompileButton" Classes="accent" Content="Compile" MinWidth="88"
+                    <Button x:Name="CompileButton" Classes="accent" Content="{DynamicResource Loc_Recreated_3300}" MinWidth="88"
                             Click="Compile_Click" IsEnabled="{Binding CanCompile}" />
-                    <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" MinWidth="88"
+                    <Button x:Name="CancelButton" Classes="secondary" Content="{DynamicResource Loc_DecompileCancelButton}" MinWidth="88"
                             Click="Cancel_Click" />
                 </StackPanel>
             </Grid>

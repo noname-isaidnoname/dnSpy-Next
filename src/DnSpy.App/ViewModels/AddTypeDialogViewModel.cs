@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using System.Collections.ObjectModel;
 using DnSpy.Extensions;
 
@@ -58,7 +59,7 @@ public sealed class AddTypeDialogViewModel : ObservableObject
     }
 
     public NewTypeKind Kind => (NewTypeKind)Math.Clamp(_kindIndex, 0, KindNames.Length - 1);
-    public string KindName => KindNames[Math.Clamp(_kindIndex, 0, KindNames.Length - 1)];
+    public string KindName => Localization.T(KindNames[Math.Clamp(_kindIndex, 0, KindNames.Length - 1)]);
     public bool HasBaseType => Kind is NewTypeKind.Class or NewTypeKind.Struct;
     public bool IsClass => Kind == NewTypeKind.Class;
 
@@ -77,7 +78,7 @@ public sealed class AddTypeDialogViewModel : ObservableObject
 
     public NewTypeAccessibility Accessibility =>
         (NewTypeAccessibility)Math.Clamp(_accessibilityIndex, 0, AccessibilityNames.Length - 1);
-    public string AccessibilityName => AccessibilityNames[Math.Clamp(_accessibilityIndex, 0, AccessibilityNames.Length - 1)];
+    public string AccessibilityName => Localization.T(AccessibilityNames[Math.Clamp(_accessibilityIndex, 0, AccessibilityNames.Length - 1)]);
 
     public string Name
     {
@@ -161,9 +162,9 @@ public sealed class AddTypeDialogViewModel : ObservableObject
     {
         var name = Name.Trim();
         if (name.Length == 0)
-            return "Name is required.";
+            return Localization.T("Name is required.");
         if (!IsValidIdentifier(name))
-            return "Name must be a valid C# identifier.";
+            return Localization.T("Name must be a valid C# identifier.");
 
         var ns = Namespace.Trim();
         if (ns.Length > 0)
@@ -171,7 +172,7 @@ public sealed class AddTypeDialogViewModel : ObservableObject
             foreach (var part in ns.Split('.'))
             {
                 if (!IsValidIdentifier(part))
-                    return "Namespace must be a valid C# namespace.";
+                    return Localization.T("Namespace must be a valid C# namespace.");
             }
         }
 
@@ -179,7 +180,7 @@ public sealed class AddTypeDialogViewModel : ObservableObject
         {
             var baseType = BaseType.Trim();
             if (baseType.Length > 0 && !IsValidTypeName(baseType))
-                return "Base type is not a valid type name.";
+                return Localization.T("Base type is not a valid type name.");
         }
         return null;
     }

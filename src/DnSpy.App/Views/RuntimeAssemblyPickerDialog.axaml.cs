@@ -71,7 +71,7 @@ public partial class RuntimeAssemblyPickerDialog : Window
 
 	public IReadOnlyList<GacAssemblyEntry> VisibleEntries => FilteredEntries.ToList();
 
-	public string SearchHelpText => "Search filters by assembly name, version, company, file version and path. Press Ctrl+F to focus the search box.";
+	public string SearchHelpText => Localization.T("Search filters by assembly name, version, company, file version and path. Press Ctrl+F to focus the search box.");
 
 	public IReadOnlyList<string> SelectedPaths
 	{
@@ -156,15 +156,15 @@ public partial class RuntimeAssemblyPickerDialog : Window
 		}
 		var sb = new System.Text.StringBuilder();
 		if (entries.Count > 1)
-			sb.AppendLine($"{entries.Count} assemblies selected").AppendLine();
+			sb.AppendLine(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} assemblies selected"), entries.Count)).AppendLine();
 		var entry = entries[0];
-		sb.AppendLine($"Name: {entry.Name}");
-		sb.AppendLine($"Version: {(string.IsNullOrEmpty(entry.Version) ? "(unknown)" : entry.Version)}");
-		sb.AppendLine($"File version: {(string.IsNullOrEmpty(entry.FileVersion) ? "(unknown)" : entry.FileVersion)}");
-		sb.AppendLine($"Company: {(string.IsNullOrEmpty(entry.Company) ? "(unknown)" : entry.Company)}");
-		sb.AppendLine($"Path: {entry.Path}");
+		sb.AppendLine(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Name: {0}"), entry.Name));
+		sb.AppendLine(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Version: {0}"), string.IsNullOrEmpty(entry.Version) ? Localization.T("(unknown)") : entry.Version));
+		sb.AppendLine(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("File version: {0}"), string.IsNullOrEmpty(entry.FileVersion) ? Localization.T("(unknown)") : entry.FileVersion));
+		sb.AppendLine(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Company: {0}"), string.IsNullOrEmpty(entry.Company) ? Localization.T("(unknown)") : entry.Company));
+		sb.AppendLine(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Path: {0}"), entry.Path));
 		if (entries.Count > 1)
-			sb.AppendLine().Append($"... and {entries.Count - 1} more");
+			sb.AppendLine().Append(string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("... and {0} more"), entries.Count - 1));
 		DetailsText.Text = sb.ToString();
 	}
 
@@ -173,8 +173,8 @@ public partial class RuntimeAssemblyPickerDialog : Window
 		if (CountText is null)
 			return;
 		CountText.Text = _allEntries.Count == 1
-			? $"1 assembly · showing {FilteredEntries.Count}"
-			: $"{_allEntries.Count:N0} assemblies · showing {FilteredEntries.Count:N0}";
+			? string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("1 assembly · showing {0}"), FilteredEntries.Count)
+			: string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0:N0} assemblies · showing {1:N0}"), _allEntries.Count, FilteredEntries.Count);
 	}
 
 	private void ApplyFilter(string text)

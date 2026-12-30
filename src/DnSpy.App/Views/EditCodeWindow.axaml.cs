@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using DnSpy.Core.Text;
 using Avalonia.Controls;
+using DnSpy.App.Services;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -104,7 +105,7 @@ public partial class EditCodeWindow : Window
         get
         {
             var p = ActiveEditor.GetCaretPosition();
-            return $"Ln {p.Line}, Col {p.Column}";
+            return string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("Ln {0}, Col {1}"), p.Line, p.Column);
         }
     }
 
@@ -957,7 +958,7 @@ public partial class EditCodeWindow : Window
         if (_findMatches.Count == 0)
         {
             _findMatchIndex = -1;
-            ViewModel.FindStatus = "No results";
+            ViewModel.FindStatus = Localization.T("No results");
             return;
         }
         if (selectFirst || _findMatchIndex < 0 || _findMatchIndex >= _findMatches.Count)
@@ -985,12 +986,12 @@ public partial class EditCodeWindow : Window
         }
         if (_findMatches.Count == 0)
         {
-            ViewModel.FindStatus = "No results";
+            ViewModel.FindStatus = Localization.T("No results");
             return;
         }
-        var status = $"{Math.Max(0, _findMatchIndex) + 1} of {_findMatches.Count}";
+        var status = string.Format(System.Globalization.CultureInfo.CurrentCulture, Localization.T("{0} of {1}"), Math.Max(0, _findMatchIndex) + 1, _findMatches.Count);
         if (ViewModel.IsIncrementalSearchActive && _incrementalWrapped)
-            status += _incrementalForward ? " (wrapped to start)" : " (wrapped to end)";
+            status += _incrementalForward ? Localization.T(" (wrapped to start)") : Localization.T(" (wrapped to end)");
         ViewModel.FindStatus = status;
     }
 
@@ -1036,7 +1037,7 @@ public partial class EditCodeWindow : Window
         if (_findMatches.Count == 0)
         {
             _findMatchIndex = -1;
-            ViewModel.FindStatus = "No results";
+            ViewModel.FindStatus = Localization.T("No results");
             return true;
         }
         int next = 0;
@@ -1235,7 +1236,7 @@ public partial class EditCodeWindow : Window
         if (_findMatches.Count == 0)
         {
             _findMatchIndex = -1;
-            ViewModel.FindStatus = "No results";
+            ViewModel.FindStatus = Localization.T("No results");
             return;
         }
         _incrementalWrapped = false;
