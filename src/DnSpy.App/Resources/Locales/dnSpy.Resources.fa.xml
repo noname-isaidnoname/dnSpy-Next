@@ -2059,7 +2059,7 @@
     <value>انواع</value>
   </data>
   <data name="NumberBaseFormatString" xml:space="preserve">
-    <value>پایه</value>
+    <value>پایه {0}:</value>
   </data>
   <data name="RawValue" xml:space="preserve">
     <value>خام</value>
@@ -2072,5 +2072,2849 @@
   </data>
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>آپ-کد</value>
+  </data>
+  <data name="Button_SaveCode" xml:space="preserve">
+    <value>_ذخیره کد...</value>
+  </data>
+  <data name="CopyFullNameCommand" xml:space="preserve">
+    <value>کپی نام کامل</value>
+  </data>
+  <data name="Options_Misc_CheckForUpdatesOnStartup" xml:space="preserve">
+    <value>بررسی به‌روزرسانی‌ها در زمان راه‌اندازی</value>
+  </data>
+  <data name="Options_Misc_Button_ResetIgnoredUpdates" xml:space="preserve">
+    <value>بازنشانی به‌روزرسانی‌های نادیده‌گرفته‌شده</value>
+  </data>
+  <data name="RestartAsAdministratorCommand" xml:space="preserve">
+    <value>راه‌اندازی مجدد به‌عنوان مدیر</value>
+  </data>
+  <data name="SavingCode" xml:space="preserve">
+    <value>در حال ذخیره...</value>
+  </data>
+  <data name="DisplaySettings_RestoreAssemblies" xml:space="preserve">
+    <value>بازیابی اسمبلی‌ها در زمان راه‌اندازی</value>
+  </data>
+  <data name="ExportToProject_UseSDKStyleProjectFormat" xml:space="preserve">
+    <value>_استفاده از قالب پروژه به سبک SDK</value>
+  </data>
+  <data name="ExportToProject_WarningLogMsg" xml:space="preserve">
+    <value>گزارش هشدارها</value>
+  </data>
+  <data name="AboutScreen_CheckForUpdates" xml:space="preserve">
+    <value>بررسی به‌روزرسانی‌ها</value>
+  </data>
+  <data name="AboutScreen_CheckingForUpdates" xml:space="preserve">
+    <value>در حال بررسی به‌روزرسانی‌ها...</value>
+  </data>
+  <data name="AboutScreen_FailedToRetrieveUpdateInfo" xml:space="preserve">
+    <value>دریافت اطلاعات به‌روزرسانی ناموفق بود!</value>
+  </data>
+  <data name="AboutScreen_NewUpdateAvailable" xml:space="preserve">
+    <value>نسخه جدیدی از dnSpy در دسترس است: {0}. آیا می‌خواهید صفحه دانلود را باز کنید؟</value>
+  </data>
+  <data name="AboutScreen_RunningLatestVersion" xml:space="preserve">
+    <value>شما آخرین نسخه dnSpy را اجرا می‌کنید!</value>
+  </data>
+  <data name="SearchWindow_SearchCompilerGeneratedMembers" xml:space="preserve">
+    <value>جستجوی اعضای تولیدشده توسط کامپایلر</value>
+  </data>
+  <data name="InfoBar_NewUpdateAvailable" xml:space="preserve">
+    <value>نسخه جدیدی از dnSpy در دسترس است: {0}</value>
+  </data>
+  <data name="InfoBar_OpenDownloadPage" xml:space="preserve">
+    <value>باز کردن صفحه دانلود</value>
+  </data>
+  <data name="InfoBar_IgnoreThisUpdate" xml:space="preserve">
+    <value>نادیده گرفتن این به‌روزرسانی</value>
+  </data>
+  <data name="Recreated_0005" xml:space="preserve">
+    <value>بستن همه سربرگ‌ها به‌جز این (پنجره)</value>
+  </data>
+  <data name="Recreated_0006" xml:space="preserve">
+    <value>بستن همه گروه‌ها به‌جز این</value>
+  </data>
+  <data name="Recreated_0012" xml:space="preserve">
+    <value>✕</value>
+  </data>
+  <data name="Recreated_0013" xml:space="preserve">
+    <value>بستن (Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0014" xml:space="preserve">
+    <value>بستن همه اسناد</value>
+  </data>
+  <data name="Recreated_0015" xml:space="preserve">
+    <value>_باز کردن اسمبلی…</value>
+  </data>
+  <data name="Recreated_0018" xml:space="preserve">
+    <value>ایجاد _اسمبلی…</value>
+  </data>
+  <data name="Recreated_0019" xml:space="preserve">
+    <value>ایجاد _NetModule…</value>
+  </data>
+  <data name="Recreated_0022" xml:space="preserve">
+    <value>دیکامپایل _ماژول</value>
+  </data>
+  <data name="Recreated_0023" xml:space="preserve">
+    <value>باز کردن _ویرایشگر هگز</value>
+  </data>
+  <data name="Recreated_0025" xml:space="preserve">
+    <value>_ذخیره همه</value>
+  </data>
+  <data name="Recreated_0026" xml:space="preserve">
+    <value>_ذخیره اسمبلی به‌صورت…</value>
+  </data>
+  <data name="Recreated_0027" xml:space="preserve">
+    <value>_ذخیره ماژول…</value>
+  </data>
+  <data name="Recreated_0028" xml:space="preserve">
+    <value>_بارگذاری مجدد اسمبلی</value>
+  </data>
+  <data name="Recreated_0030" xml:space="preserve">
+    <value>_بستن سربرگ</value>
+  </data>
+  <data name="Recreated_0031" xml:space="preserve">
+    <value>بستن _همه اسناد</value>
+  </data>
+  <data name="Recreated_0032" xml:space="preserve">
+    <value>بستن همه _اسمبلی‌ها</value>
+  </data>
+  <data name="Recreated_0033" xml:space="preserve">
+    <value>بستن ماژول‌های قدیمی درون‌حافظه</value>
+  </data>
+  <data name="Recreated_0034" xml:space="preserve">
+    <value>بستن همه اسمبلی‌های فریم‌ورک</value>
+  </data>
+  <data name="Recreated_0035" xml:space="preserve">
+    <value>بستن همه فایل‌های گم‌شده</value>
+  </data>
+  <data name="Recreated_0038" xml:space="preserve">
+    <value>_یافتن…</value>
+  </data>
+  <data name="Recreated_0039" xml:space="preserve">
+    <value>_جایگزینی…</value>
+  </data>
+  <data name="Recreated_0043" xml:space="preserve">
+    <value>جستجوی _اسمبلی‌ها…</value>
+  </data>
+  <data name="Recreated_0044" xml:space="preserve">
+    <value>یافتن _ارجاعات رشته‌ای در ماژول</value>
+  </data>
+  <data name="Recreated_0045" xml:space="preserve">
+    <value>رفتن _به</value>
+  </data>
+  <data name="Recreated_0047" xml:space="preserve">
+    <value>رفتن به _سطر جدول MD…</value>
+  </data>
+  <data name="Recreated_0048" xml:space="preserve">
+    <value>رفتن به _خط…</value>
+  </data>
+  <data name="Recreated_0051" xml:space="preserve">
+    <value>رفتن به نشانک بعدی (F2; Ctrl+K, Ctrl+N; Ctrl+B, Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0052" xml:space="preserve">
+    <value>رفتن به نشانک قبلی (Shift+F2; Ctrl+K, Ctrl+P; Ctrl+B, Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0055" xml:space="preserve">
+    <value>حذف نشانک‌های انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_0056" xml:space="preserve">
+    <value>حذف نشانک‌های مطابق</value>
+  </data>
+  <data name="Recreated_0058" xml:space="preserve">
+    <value>پاک کردن همه نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0059" xml:space="preserve">
+    <value>فعال/غیرفعال کردن نشانک</value>
+  </data>
+  <data name="Recreated_0062" xml:space="preserve">
+    <value>تغییر وضعیت نشانک‌های مطابق</value>
+  </data>
+  <data name="Recreated_0063" xml:space="preserve">
+    <value>خروجی گرفتن از نشانک‌ها…</value>
+  </data>
+  <data name="Recreated_0064" xml:space="preserve">
+    <value>وارد کردن نشانک‌ها…</value>
+  </data>
+  <data name="Recreated_0065" xml:space="preserve">
+    <value>کپی نشانک‌های قالب‌بندی‌شده</value>
+  </data>
+  <data name="Recreated_0066" xml:space="preserve">
+    <value>نمایش پنجره نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0067" xml:space="preserve">
+    <value>نمایش نشانک‌ها (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0068" xml:space="preserve">
+    <value>_تغییر نام…</value>
+  </data>
+  <data name="Recreated_0069" xml:space="preserve">
+    <value>انتقال نوع‌ها به فضای نام خالی</value>
+  </data>
+  <data name="Recreated_0070" xml:space="preserve">
+    <value>تغییر نام فضای نام…</value>
+  </data>
+  <data name="Recreated_0071" xml:space="preserve">
+    <value>ویرایش _رویه (C#)…</value>
+  </data>
+  <data name="Recreated_0072" xml:space="preserve">
+    <value>ویرایش _کلاس (C#)…</value>
+  </data>
+  <data name="Recreated_0073" xml:space="preserve">
+    <value>افزودن _اعضای کلاس (C#)…</value>
+  </data>
+  <data name="Recreated_0074" xml:space="preserve">
+    <value>افزودن _کلاس (C#)…</value>
+  </data>
+  <data name="Recreated_0075" xml:space="preserve">
+    <value>بارگذاری _وابستگی‌ها</value>
+  </data>
+  <data name="Recreated_0076" xml:space="preserve">
+    <value>بارگذاری _بازگشتی وابستگی‌ها</value>
+  </data>
+  <data name="Recreated_0077" xml:space="preserve">
+    <value>واگرد ویرایش فراداده</value>
+  </data>
+  <data name="Recreated_0078" xml:space="preserve">
+    <value>انجام مجدد ویرایش فراداده</value>
+  </data>
+  <data name="Recreated_0079" xml:space="preserve">
+    <value>ایجاد نوع…</value>
+  </data>
+  <data name="Recreated_0080" xml:space="preserve">
+    <value>ایجاد نوع تودرتو…</value>
+  </data>
+  <data name="Recreated_0081" xml:space="preserve">
+    <value>ویرایش نوع…</value>
+  </data>
+  <data name="Recreated_0082" xml:space="preserve">
+    <value>حذف نوع</value>
+  </data>
+  <data name="Recreated_0083" xml:space="preserve">
+    <value>ایجاد نسخه تکراری از نوع…</value>
+  </data>
+  <data name="Recreated_0084" xml:space="preserve">
+    <value>ایجاد رویه…</value>
+  </data>
+  <data name="Recreated_0085" xml:space="preserve">
+    <value>ویرایش رویه… (فراداده)</value>
+  </data>
+  <data name="Recreated_0086" xml:space="preserve">
+    <value>حذف رویه</value>
+  </data>
+  <data name="Recreated_0087" xml:space="preserve">
+    <value>ایجاد نسخه تکراری از رویه…</value>
+  </data>
+  <data name="Recreated_0088" xml:space="preserve">
+    <value>ایجاد فیلد…</value>
+  </data>
+  <data name="Recreated_0089" xml:space="preserve">
+    <value>ویرایش فیلد… (فراداده)</value>
+  </data>
+  <data name="Recreated_0090" xml:space="preserve">
+    <value>حذف فیلد</value>
+  </data>
+  <data name="Recreated_0091" xml:space="preserve">
+    <value>ایجاد نسخه تکراری از فیلد…</value>
+  </data>
+  <data name="Recreated_0092" xml:space="preserve">
+    <value>ایجاد ویژگی…</value>
+  </data>
+  <data name="Recreated_0093" xml:space="preserve">
+    <value>ویرایش ویژگی… (فراداده)</value>
+  </data>
+  <data name="Recreated_0094" xml:space="preserve">
+    <value>حذف ویژگی</value>
+  </data>
+  <data name="Recreated_0095" xml:space="preserve">
+    <value>ایجاد نسخه تکراری از ویژگی…</value>
+  </data>
+  <data name="Recreated_0096" xml:space="preserve">
+    <value>ایجاد رویداد…</value>
+  </data>
+  <data name="Recreated_0097" xml:space="preserve">
+    <value>ویرایش رویداد… (فراداده)</value>
+  </data>
+  <data name="Recreated_0098" xml:space="preserve">
+    <value>حذف رویداد</value>
+  </data>
+  <data name="Recreated_0099" xml:space="preserve">
+    <value>ایجاد نسخه تکراری از رویداد…</value>
+  </data>
+  <data name="Recreated_0100" xml:space="preserve">
+    <value>ایجاد منبع…</value>
+  </data>
+  <data name="Recreated_0101" xml:space="preserve">
+    <value>ایجاد منبع فایل…</value>
+  </data>
+  <data name="Recreated_0102" xml:space="preserve">
+    <value>ایجاد منبع پیوندی اسمبلی…</value>
+  </data>
+  <data name="Recreated_0103" xml:space="preserve">
+    <value>ایجاد منبع پیوندی فایل…</value>
+  </data>
+  <data name="Recreated_0104" xml:space="preserve">
+    <value>ویرایش منبع…</value>
+  </data>
+  <data name="Recreated_0105" xml:space="preserve">
+    <value>حذف منبع</value>
+  </data>
+  <data name="Recreated_0106" xml:space="preserve">
+    <value>ویرایش اسمبلی…</value>
+  </data>
+  <data name="Recreated_0107" xml:space="preserve">
+    <value>ویرایش ماژول…</value>
+  </data>
+  <data name="Recreated_0108" xml:space="preserve">
+    <value>حذف فضای نام</value>
+  </data>
+  <data name="Recreated_0109" xml:space="preserve">
+    <value>ویرایش دستورات IL…</value>
+  </data>
+  <data name="Recreated_0110" xml:space="preserve">
+    <value>جایگزینی بدنه رویه با استاب</value>
+  </data>
+  <data name="Recreated_0111" xml:space="preserve">
+    <value>بازگرداندن مقدار پیش‌فرض</value>
+  </data>
+  <data name="Recreated_0112" xml:space="preserve">
+    <value>بازگرداندن True</value>
+  </data>
+  <data name="Recreated_0113" xml:space="preserve">
+    <value>بازگرداندن False</value>
+  </data>
+  <data name="Recreated_0114" xml:space="preserve">
+    <value>بازگرداندن Null</value>
+  </data>
+  <data name="Recreated_0115" xml:space="preserve">
+    <value>پرتاب Null</value>
+  </data>
+  <data name="Recreated_0116" xml:space="preserve">
+    <value>کپی بایت‌های IL</value>
+  </data>
+  <data name="Recreated_0118" xml:space="preserve">
+    <value>تغییر وضعیت پیوستگی کلمات (Ctrl+E, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0120" xml:space="preserve">
+    <value>تطبیق آکولادها</value>
+  </data>
+  <data name="Recreated_0123" xml:space="preserve">
+    <value>بزرگ‌نمایی</value>
+  </data>
+  <data name="Recreated_0124" xml:space="preserve">
+    <value>کوچک‌نمایی</value>
+  </data>
+  <data name="Recreated_0125" xml:space="preserve">
+    <value>بازنشانی بزرگ‌نمایی</value>
+  </data>
+  <data name="Recreated_0126" xml:space="preserve">
+    <value>C#</value>
+  </data>
+  <data name="Recreated_0127" xml:space="preserve">
+    <value>IL</value>
+  </data>
+  <data name="Recreated_0128" xml:space="preserve">
+    <value>VB</value>
+  </data>
+  <data name="Recreated_0129" xml:space="preserve">
+    <value>_زبان رابط کاربری</value>
+  </data>
+  <data name="Recreated_0131" xml:space="preserve">
+    <value>نمایش یا پنهان‌سازی پنجره ابزار کاوشگر اسمبلی</value>
+  </data>
+  <data name="Recreated_0132" xml:space="preserve">
+    <value>نمایش یا پنهان‌سازی پنجره ابزار خروجی</value>
+  </data>
+  <data name="Recreated_0133" xml:space="preserve">
+    <value>_C# تعاملی</value>
+  </data>
+  <data name="Recreated_0134" xml:space="preserve">
+    <value>نمایش یا پنهان‌سازی پنجره ابزار C# تعاملی</value>
+  </data>
+  <data name="Recreated_0135" xml:space="preserve">
+    <value>پنجره ابزار نشانک‌ها و ناوبری</value>
+  </data>
+  <data name="Recreated_0136" xml:space="preserve">
+    <value>پنجره _نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0137" xml:space="preserve">
+    <value>نمایش یا پنهان‌سازی پنجره ابزار نشانک‌ها (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0138" xml:space="preserve">
+    <value>رفتن به نشانک _بعدی</value>
+  </data>
+  <data name="Recreated_0139" xml:space="preserve">
+    <value>رفتن به نشانک _قبلی</value>
+  </data>
+  <data name="Recreated_0140" xml:space="preserve">
+    <value>_نتایج جستجو</value>
+  </data>
+  <data name="Recreated_0141" xml:space="preserve">
+    <value>_تحلیل‌گر</value>
+  </data>
+  <data name="Recreated_0142" xml:space="preserve">
+    <value>_اشکال‌زدایی و تشخیص</value>
+  </data>
+  <data name="Recreated_0143" xml:space="preserve">
+    <value>_ارجاعات رشته‌ای</value>
+  </data>
+  <data name="Recreated_0144" xml:space="preserve">
+    <value>پنهان‌سازی _همه پنجره‌های ابزار</value>
+  </data>
+  <data name="Recreated_0145" xml:space="preserve">
+    <value>انتقال کاوشگر اسمبلی</value>
+  </data>
+  <data name="Recreated_0146" xml:space="preserve">
+    <value>انتقال پنجره نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0147" xml:space="preserve">
+    <value>نمایش _IL</value>
+  </data>
+  <data name="Recreated_0148" xml:space="preserve">
+    <value>نمایش _C#</value>
+  </data>
+  <data name="Recreated_0149" xml:space="preserve">
+    <value>نمایش _VB</value>
+  </data>
+  <data name="Recreated_0150" xml:space="preserve">
+    <value>_فراداده</value>
+  </data>
+  <data name="Recreated_0151" xml:space="preserve">
+    <value>کاوشگر _فرایند</value>
+  </data>
+  <data name="Recreated_0153" xml:space="preserve">
+    <value>_ویرایشگر اسمبلی</value>
+  </data>
+  <data name="Recreated_0154" xml:space="preserve">
+    <value>_تغییر نام نماد…</value>
+  </data>
+  <data name="Recreated_0155" xml:space="preserve">
+    <value>_ویرایش IL کل ماژول…</value>
+  </data>
+  <data name="Recreated_0156" xml:space="preserve">
+    <value>_اسمبل و اعمال تغییرات IL</value>
+  </data>
+  <data name="Recreated_0157" xml:space="preserve">
+    <value>_تحلیل</value>
+  </data>
+  <data name="Recreated_0158" xml:space="preserve">
+    <value>_تحلیل موارد انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_0159" xml:space="preserve">
+    <value>باز کردن _فراداده برای اسمبلی</value>
+  </data>
+  <data name="Recreated_0160" xml:space="preserve">
+    <value>دیکامپایل کل _ماژول</value>
+  </data>
+  <data name="Recreated_0161" xml:space="preserve">
+    <value>_اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_0163" xml:space="preserve">
+    <value>_نقاط توقف</value>
+  </data>
+  <data name="Recreated_0164" xml:space="preserve">
+    <value>_تنظیمات استثناها</value>
+  </data>
+  <data name="Recreated_0165" xml:space="preserve">
+    <value>_ماژول‌ها</value>
+  </data>
+  <data name="Recreated_0166" xml:space="preserve">
+    <value>_شروع اشکال‌زدایی…</value>
+  </data>
+  <data name="Recreated_0167" xml:space="preserve">
+    <value>شروع _بدون اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_0168" xml:space="preserve">
+    <value>_پیوست به فرایند…</value>
+  </data>
+  <data name="Recreated_0169" xml:space="preserve">
+    <value>_تغییر وضعیت نقطه توقف</value>
+  </data>
+  <data name="Recreated_0170" xml:space="preserve">
+    <value>فعال/غیرفعال کردن نقطه توقف</value>
+  </data>
+  <data name="Recreated_0171" xml:space="preserve">
+    <value>_حذف همه نقاط توقف</value>
+  </data>
+  <data name="Recreated_0172" xml:space="preserve">
+    <value>_فعال‌سازی همه نقاط توقف</value>
+  </data>
+  <data name="Recreated_0173" xml:space="preserve">
+    <value>_غیرفعال‌سازی همه نقاط توقف</value>
+  </data>
+  <data name="Recreated_0174" xml:space="preserve">
+    <value>_ادامه</value>
+  </data>
+  <data name="Recreated_0175" xml:space="preserve">
+    <value>_توقف همه</value>
+  </data>
+  <data name="Recreated_0176" xml:space="preserve">
+    <value>_توقف</value>
+  </data>
+  <data name="Recreated_0177" xml:space="preserve">
+    <value>_راه‌اندازی مجدد</value>
+  </data>
+  <data name="Recreated_0178" xml:space="preserve">
+    <value>گام به _داخل</value>
+  </data>
+  <data name="Recreated_0179" xml:space="preserve">
+    <value>گام _از روی</value>
+  </data>
+  <data name="Recreated_0180" xml:space="preserve">
+    <value>گام به _بیرون</value>
+  </data>
+  <data name="Recreated_0181" xml:space="preserve">
+    <value>نمایش _دستور بعدی</value>
+  </data>
+  <data name="Recreated_0182" xml:space="preserve">
+    <value>_رفتن به دیس‌اسمبلی</value>
+  </data>
+  <data name="Recreated_0183" xml:space="preserve">
+    <value>_باز کردن اشکال‌زدا…</value>
+  </data>
+  <data name="Recreated_0184" xml:space="preserve">
+    <value>_اجرای برنامه…</value>
+  </data>
+  <data name="Recreated_0185" xml:space="preserve">
+    <value>_کاوشگر فرایند</value>
+  </data>
+  <data name="Recreated_0186" xml:space="preserve">
+    <value>تهیه _عکس لحظه‌ای تشخیصی…</value>
+  </data>
+  <data name="Recreated_0187" xml:space="preserve">
+    <value>_بازخوانی فرایندها و نشست‌ها</value>
+  </data>
+  <data name="Recreated_0188" xml:space="preserve">
+    <value>توقف نشست انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_0192" xml:space="preserve">
+    <value>استفاده از گروه‌های سربرگ _افقی در پنجره</value>
+  </data>
+  <data name="Recreated_0193" xml:space="preserve">
+    <value>استفاده از گروه‌های سربرگ _عمودی در پنجره</value>
+  </data>
+  <data name="Recreated_0196" xml:space="preserve">
+    <value>انتقال _همه سربرگ‌ها به گروه سربرگ بعدی</value>
+  </data>
+  <data name="Recreated_0197" xml:space="preserve">
+    <value>انتقال همه سربرگ‌ها به گروه سربرگ قبلی</value>
+  </data>
+  <data name="Recreated_0198" xml:space="preserve">
+    <value>انتقال گروه به _بعد</value>
+  </data>
+  <data name="Recreated_0199" xml:space="preserve">
+    <value>انتقال گروه به _قبل</value>
+  </data>
+  <data name="Recreated_0203" xml:space="preserve">
+    <value>بستن همه سربرگ‌ها به‌جز این</value>
+  </data>
+  <data name="Recreated_0204" xml:space="preserve">
+    <value>سربرگ‌های _باز</value>
+  </data>
+  <data name="Recreated_0207" xml:space="preserve">
+    <value>_افزونه‌ها…</value>
+  </data>
+  <data name="Recreated_0208" xml:space="preserve">
+    <value>_درباره dnSpy Next</value>
+  </data>
+  <data name="Recreated_0209" xml:space="preserve">
+    <value>باز کردن اسمبلی (Ctrl+O)</value>
+  </data>
+  <data name="Recreated_0210" xml:space="preserve">
+    <value>ذخیره همه (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0211" xml:space="preserve">
+    <value>ذخیره اسمبلی با نام دیگر…</value>
+  </data>
+  <data name="Recreated_0212" xml:space="preserve">
+    <value>واگرد ویرایش فراداده (Ctrl+Z)</value>
+  </data>
+  <data name="Recreated_0213" xml:space="preserve">
+    <value>انجام مجدد ویرایش فراداده (Ctrl+Y)</value>
+  </data>
+  <data name="Recreated_0214" xml:space="preserve">
+    <value>بارگذاری مجدد اسمبلی (Ctrl+R)</value>
+  </data>
+  <data name="Recreated_0215" xml:space="preserve">
+    <value>خروجی به پروژه (Ctrl+E)</value>
+  </data>
+  <data name="Recreated_0216" xml:space="preserve">
+    <value>ناوبری به عقب (Backspace)</value>
+  </data>
+  <data name="Recreated_0217" xml:space="preserve">
+    <value>ناوبری به جلو (Alt+Right Arrow)</value>
+  </data>
+  <data name="Recreated_0218" xml:space="preserve">
+    <value>زبان خروجی دیکامپایلر</value>
+  </data>
+  <data name="Recreated_0219" xml:space="preserve">
+    <value>تحلیل نوع یا عضو انتخاب‌شده (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Recreated_0220" xml:space="preserve">
+    <value>تحلیل</value>
+  </data>
+  <data name="Recreated_0221" xml:space="preserve">
+    <value>مشاهده فراداده اسمبلی</value>
+  </data>
+  <data name="Recreated_0222" xml:space="preserve">
+    <value>فراداده</value>
+  </data>
+  <data name="Recreated_0223" xml:space="preserve">
+    <value>ویرایش کلاس انتخاب‌شده در C# (Ctrl+Shift+E)</value>
+  </data>
+  <data name="Recreated_0224" xml:space="preserve">
+    <value>ویرایش C#</value>
+  </data>
+  <data name="Recreated_0225" xml:space="preserve">
+    <value>ویرایش IL کل ماژول در ویرایشگر اسمبلی (F6)</value>
+  </data>
+  <data name="Recreated_0226" xml:space="preserve">
+    <value>ویرایش IL</value>
+  </data>
+  <data name="Recreated_0227" xml:space="preserve">
+    <value>اشکال‌زدایی برنامه (F5)</value>
+  </data>
+  <data name="Recreated_0228" xml:space="preserve">
+    <value>ادامه (F5)</value>
+  </data>
+  <data name="Recreated_0229" xml:space="preserve">
+    <value>توقف همه (Ctrl+Alt+Break)</value>
+  </data>
+  <data name="Recreated_0230" xml:space="preserve">
+    <value>Ⅱ</value>
+  </data>
+  <data name="Recreated_0231" xml:space="preserve">
+    <value>توقف اشکال‌زدایی (Shift+F5)</value>
+  </data>
+  <data name="Recreated_0232" xml:space="preserve">
+    <value>■</value>
+  </data>
+  <data name="Recreated_0233" xml:space="preserve">
+    <value>راه‌اندازی مجدد (Ctrl+Shift+F5)</value>
+  </data>
+  <data name="Recreated_0234" xml:space="preserve">
+    <value>↻</value>
+  </data>
+  <data name="Recreated_0235" xml:space="preserve">
+    <value>گام از روی (F10)</value>
+  </data>
+  <data name="Recreated_0236" xml:space="preserve">
+    <value>⤵</value>
+  </data>
+  <data name="Recreated_0237" xml:space="preserve">
+    <value>گام به داخل (F11)</value>
+  </data>
+  <data name="Recreated_0238" xml:space="preserve">
+    <value>⤓</value>
+  </data>
+  <data name="Recreated_0239" xml:space="preserve">
+    <value>گام به بیرون (Shift+F11)</value>
+  </data>
+  <data name="Recreated_0240" xml:space="preserve">
+    <value>⤴</value>
+  </data>
+  <data name="Recreated_0241" xml:space="preserve">
+    <value>⤢</value>
+  </data>
+  <data name="Recreated_0242" xml:space="preserve">
+    <value>جستجوی اسمبلی‌ها (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0243" xml:space="preserve">
+    <value>جستجوی اسمبلی‌های بارگذاری‌شده (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0244" xml:space="preserve">
+    <value>اجرای جستجو</value>
+  </data>
+  <data name="Recreated_0245" xml:space="preserve">
+    <value>↵</value>
+  </data>
+  <data name="Recreated_0247" xml:space="preserve">
+    <value>باز کردن اسمبلی…</value>
+  </data>
+  <data name="Recreated_0248" xml:space="preserve">
+    <value>جمع کردن همه</value>
+  </data>
+  <data name="Recreated_0249" xml:space="preserve">
+    <value>برای باز کردن کلیک کنید  ·  Ctrl+کلیک برای سربرگ جدید  ·  راست‌کلیک برای عملیات</value>
+  </data>
+  <data name="Recreated_0250" xml:space="preserve">
+    <value>نتایج جستجو</value>
+  </data>
+  <data name="Recreated_0251" xml:space="preserve">
+    <value>تحلیل‌گر</value>
+  </data>
+  <data name="Recreated_0252" xml:space="preserve">
+    <value>C# تعاملی</value>
+  </data>
+  <data name="Recreated_0253" xml:space="preserve">
+    <value>اشکال‌زدایی و تشخیص</value>
+  </data>
+  <data name="Recreated_0254" xml:space="preserve">
+    <value>بستن پنجره ابزار</value>
+  </data>
+  <data name="Recreated_0255" xml:space="preserve">
+    <value>اجرای برنامه…</value>
+  </data>
+  <data name="Recreated_0256" xml:space="preserve">
+    <value>گرفتن عکس لحظه‌ای</value>
+  </data>
+  <data name="Recreated_0257" xml:space="preserve">
+    <value>فرایندها</value>
+  </data>
+  <data name="Recreated_0258" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="Recreated_0259" xml:space="preserve">
+    <value>نشست‌ها</value>
+  </data>
+  <data name="Recreated_0260" xml:space="preserve">
+    <value>توقف انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_0261" xml:space="preserve">
+    <value>توقف نشست انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_0263" xml:space="preserve">
+    <value>جستجوی گزینه‌ها (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0264" xml:space="preserve">
+    <value>هیچ گزینه‌ای با جستجوی شما مطابقت ندارد.</value>
+  </data>
+  <data name="Recreated_0265" xml:space="preserve">
+    <value>کلمه دیگری را امتحان کنید یا کادر جستجو را پاک کنید.</value>
+  </data>
+  <data name="Recreated_0266" xml:space="preserve">
+    <value>پوسته، راه‌اندازی، فایل‌های اخیر و دیکامپایل ارجاع. تغییرات پوسته فوراً پیش‌نمایش داده می‌شوند و در صورت انصراف بازگردانی می‌شوند.</value>
+  </data>
+  <data name="Recreated_0267" xml:space="preserve">
+    <value>پیش‌نمایش</value>
+  </data>
+  <data name="Recreated_0268" xml:space="preserve">
+    <value>// dnSpy Next — کارگاه اسمبلی بومی</value>
+  </data>
+  <data name="Recreated_0269" xml:space="preserve">
+    <value>public sealed class TaskBoard</value>
+  </data>
+  <data name="Recreated_0270" xml:space="preserve">
+    <value>    var report = await BuildReportAsync(now, ct);</value>
+  </data>
+  <data name="Recreated_0271" xml:space="preserve">
+    <value>}</value>
+  </data>
+  <data name="Recreated_0272" xml:space="preserve">
+    <value>راه‌اندازی</value>
+  </data>
+  <data name="Recreated_0273" xml:space="preserve">
+    <value>اسنادی را که در نشست قبلی باز بودند پس از بارگذاری اسمبلی‌های بازیابی‌شده، بازیابی می‌کند.</value>
+  </data>
+  <data name="Recreated_0274" xml:space="preserve">
+    <value>هنگام دنبال کردن ارجاعات عضو (مثلاً رفتن به توکن)، به‌جای خود عضو، کلاس اعلان‌کننده را باز می‌کند.</value>
+  </data>
+  <data name="Recreated_0275" xml:space="preserve">
+    <value>رفتار</value>
+  </data>
+  <data name="Recreated_0276" xml:space="preserve">
+    <value>تعداد فایل‌های اخیر برای به‌خاطر سپردن</value>
+  </data>
+  <data name="Recreated_0277" xml:space="preserve">
+    <value>زبان پیش‌فرض دیکامپایلر</value>
+  </data>
+  <data name="Recreated_0278" xml:space="preserve">
+    <value>هنگام باز کردن نوع یا عضوی که از قبل به زبان دیگر باز نیست، استفاده می‌شود.</value>
+  </data>
+  <data name="Recreated_0279" xml:space="preserve">
+    <value>فونت‌ها</value>
+  </data>
+  <data name="Recreated_0280" xml:space="preserve">
+    <value>قلم و اندازه فونت مورد استفاده نمایشگر متن دیکامپایل‌شده، ویرایشگر کد C#/IL قابل ویرایش و پنجره خروجی.</value>
+  </data>
+  <data name="Recreated_0281" xml:space="preserve">
+    <value>دسته‌بندی</value>
+  </data>
+  <data name="Recreated_0282" xml:space="preserve">
+    <value>ویرایشگر متن (نمایشگر متن و ویرایشگر کد)</value>
+  </data>
+  <data name="Recreated_0283" xml:space="preserve">
+    <value>فهرست خانواده فونت، مثلاً DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0284" xml:space="preserve">
+    <value>پیش‌تنظیم اندازه فونت</value>
+  </data>
+  <data name="Recreated_0285" xml:space="preserve">
+    <value>سفارشی</value>
+  </data>
+  <data name="Recreated_0286" xml:space="preserve">
+    <value>پیش‌تنظیم‌ها بازه ۶ تا ۲۴ را پوشش می‌دهند. اندازه قابل ویرایش ۱ تا 200 را می‌پذیرد (پیش‌فرض پایه 13.5). خانواده فونت فهرست جایگزین جداشده با ویرگول را می‌پذیرد؛ پیش‌تنظیمی از بالا انتخاب کنید یا هر خانواده فونت نصب‌شده را تایپ کنید.</value>
+  </data>
+  <data name="Recreated_0288" xml:space="preserve">
+    <value>فهرست خانواده فونت خروجی</value>
+  </data>
+  <data name="Recreated_0289" xml:space="preserve">
+    <value>پیش‌تنظیم اندازه فونت خروجی</value>
+  </data>
+  <data name="Recreated_0290" xml:space="preserve">
+    <value>فونت C# تعاملی (REPL) در صفحه REPL پیکربندی می‌شود.</value>
+  </data>
+  <data name="Recreated_0291" xml:space="preserve">
+    <value>گزینه‌های خروجی C# در ICSharpCode.Decompiler. تغییرات هنگام (باز)گشایی سند اعمال می‌شوند.</value>
+  </data>
+  <data name="Recreated_0292" xml:space="preserve">
+    <value>نمایش نظرات مستندات XML</value>
+  </data>
+  <data name="Recreated_0293" xml:space="preserve">
+    <value>نمایش توکن‌ها، RVAها و آفست‌های فایل</value>
+  </data>
+  <data name="Recreated_0294" xml:space="preserve">
+    <value>انتشار نظرات // Token/RID/RVA/File Offset قبل از نوع‌ها و اعضا</value>
+  </data>
+  <data name="Recreated_0295" xml:space="preserve">
+    <value>استفاده از نمادهای اشکال‌زدایی (نقاط ترتیب PDB در صورت وجود)</value>
+  </data>
+  <data name="Recreated_0296" xml:space="preserve">
+    <value>دیکامپایل بدنه اعضا</value>
+  </data>
+  <data name="Recreated_0297" xml:space="preserve">
+    <value>انواع ارجاعی nullable (حاشیه‌نویسی‌ها)</value>
+  </data>
+  <data name="Recreated_0298" xml:space="preserve">
+    <value>فضاهای نام با دامنه فایل</value>
+  </data>
+  <data name="Recreated_0299" xml:space="preserve">
+    <value>نحو ساخت‌شکنی</value>
+  </data>
+  <data name="Recreated_0300" xml:space="preserve">
+    <value>در صورت پشتیبانی، از نحو ساخت‌شکنی تاپل استفاده کن</value>
+  </data>
+  <data name="Recreated_0301" xml:space="preserve">
+    <value>دستورها</value>
+  </data>
+  <data name="Recreated_0302" xml:space="preserve">
+    <value>اعلان‌های using (using var x = …;)</value>
+  </data>
+  <data name="Recreated_0303" xml:space="preserve">
+    <value>دستورهای using (using (…) { })</value>
+  </data>
+  <data name="Recreated_0304" xml:space="preserve">
+    <value>دستورهای for-each</value>
+  </data>
+  <data name="Recreated_0305" xml:space="preserve">
+    <value>دستورهای lock</value>
+  </data>
+  <data name="Recreated_0306" xml:space="preserve">
+    <value>دستورهای switch روی رشته‌ها</value>
+  </data>
+  <data name="Recreated_0307" xml:space="preserve">
+    <value>عبارت‌های پرس‌وجو (نحو LINQ)</value>
+  </data>
+  <data name="Recreated_0308" xml:space="preserve">
+    <value>ویژگی‌های خودکار</value>
+  </data>
+  <data name="Recreated_0309" xml:space="preserve">
+    <value>رویدادهای خودکار</value>
+  </data>
+  <data name="Recreated_0310" xml:space="preserve">
+    <value>عبارت‌ها و C# مدرن</value>
+  </data>
+  <data name="Recreated_0311" xml:space="preserve">
+    <value>رویه‌های بی‌نام</value>
+  </data>
+  <data name="Recreated_0312" xml:space="preserve">
+    <value>درخت‌های عبارت</value>
+  </data>
+  <data name="Recreated_0313" xml:space="preserve">
+    <value>yield return (تکرارگرها)</value>
+  </data>
+  <data name="Recreated_0314" xml:space="preserve">
+    <value>Async / await</value>
+  </data>
+  <data name="Recreated_0315" xml:space="preserve">
+    <value>شمارشگرهای async و await foreach</value>
+  </data>
+  <data name="Recreated_0316" xml:space="preserve">
+    <value>درون‌یابی رشته‌ها</value>
+  </data>
+  <data name="Recreated_0317" xml:space="preserve">
+    <value>عبارت‌های switch</value>
+  </data>
+  <data name="Recreated_0318" xml:space="preserve">
+    <value>تطبیق الگوی بازگشتی</value>
+  </data>
+  <data name="Recreated_0319" xml:space="preserve">
+    <value>بازه‌ها و اندیس‌ها</value>
+  </data>
+  <data name="Recreated_0320" xml:space="preserve">
+    <value>اشاره‌گرهای تابع</value>
+  </data>
+  <data name="Recreated_0321" xml:space="preserve">
+    <value>انتشار calli به‌صورت عبارت فراخوانی اشاره‌گر تابع</value>
+  </data>
+  <data name="Recreated_0322" xml:space="preserve">
+    <value>در حالت خاموش، دستورهای calli از نحو شبه calli(...) مانند dnSpy پایه استفاده می‌کنند؛ در حالت روشن، از نحو فراخوانی delegate* استفاده می‌کنند.</value>
+  </data>
+  <data name="Recreated_0323" xml:space="preserve">
+    <value>اعضای الزامی</value>
+  </data>
+  <data name="Recreated_0324" xml:space="preserve">
+    <value>دسترس‌گرهای init</value>
+  </data>
+  <data name="Recreated_0325" xml:space="preserve">
+    <value>کلاس‌های record</value>
+  </data>
+  <data name="Recreated_0326" xml:space="preserve">
+    <value>ساختارهای record</value>
+  </data>
+  <data name="Recreated_0327" xml:space="preserve">
+    <value>مجموعه‌های params</value>
+  </data>
+  <data name="Recreated_0328" xml:space="preserve">
+    <value>پارامترهای ref readonly</value>
+  </data>
+  <data name="Recreated_0329" xml:space="preserve">
+    <value>scoped ref</value>
+  </data>
+  <data name="Recreated_0330" xml:space="preserve">
+    <value>لیترال‌های رشته‌ای UTF-8</value>
+  </data>
+  <data name="Recreated_0331" xml:space="preserve">
+    <value>انواع span درجه‌یک</value>
+  </data>
+  <data name="Recreated_0332" xml:space="preserve">
+    <value>نحو سازنده اصلی برای نوع‌های غیر record</value>
+  </data>
+  <data name="Recreated_0333" xml:space="preserve">
+    <value>جمع کردن آکولادها</value>
+  </data>
+  <data name="Recreated_0334" xml:space="preserve">
+    <value>گسترش تعریف‌های اعضا</value>
+  </data>
+  <data name="Recreated_0335" xml:space="preserve">
+    <value>گسترش اعلان‌های using</value>
+  </data>
+  <data name="Recreated_0336" xml:space="preserve">
+    <value>همیشه برای دستورهای جاسازی‌شده از آکولاد استفاده کن</value>
+  </data>
+  <data name="Recreated_0337" xml:space="preserve">
+    <value>مرتب‌سازی صفت‌های سفارشی</value>
+  </data>
+  <data name="Recreated_0338" xml:space="preserve">
+    <value>چیدمان و اعضا</value>
+  </data>
+  <data name="Recreated_0339" xml:space="preserve">
+    <value>مرتب‌سازی اعضا (رویه‌ها، ویژگی‌ها، رویدادها، فیلدها، نوع‌های تودرتو)</value>
+  </data>
+  <data name="Recreated_0340" xml:space="preserve">
+    <value>هنگام مرتب‌سازی usingها، دستورهای 'System' را اول قرار بده</value>
+  </data>
+  <data name="Recreated_0341" xml:space="preserve">
+    <value>اجازه دادن به مقداردهی‌های اولیه فیلد</value>
+  </data>
+  <data name="Recreated_0342" xml:space="preserve">
+    <value>حذف سازنده‌های پیش‌فرض خالی</value>
+  </data>
+  <data name="Recreated_0343" xml:space="preserve">
+    <value>افزودن اصلاح‌کننده 'internal' به نوع‌ها</value>
+  </data>
+  <data name="Recreated_0344" xml:space="preserve">
+    <value>افزودن اصلاح‌کننده 'private' به اعضای نوع</value>
+  </data>
+  <data name="Recreated_0345" xml:space="preserve">
+    <value>نام‌های نوع، لیترال‌ها و صفت‌ها</value>
+  </data>
+  <data name="Recreated_0346" xml:space="preserve">
+    <value>افزودن فضای نام به همه نوع‌ها</value>
+  </data>
+  <data name="Recreated_0347" xml:space="preserve">
+    <value>هر ارجاع نوع غیر داخلی را به‌طور کامل با فضای نامش واجد صلاحیت کن.</value>
+  </data>
+  <data name="Recreated_0348" xml:space="preserve">
+    <value>افزودن فضای نام به نوع‌هایی با نام یکسان</value>
+  </data>
+  <data name="Recreated_0349" xml:space="preserve">
+    <value>ارجاعات نوعی را که نام کوتاهشان مبهم است یا توسط عضو یا پارامتر نوع پنهان شده، واجد صلاحیت کن.</value>
+  </data>
+  <data name="Recreated_0350" xml:space="preserve">
+    <value>نمایش نوع‌ها و رویه‌های پنهان تولیدشده توسط کامپایلر</value>
+  </data>
+  <data name="Recreated_0351" xml:space="preserve">
+    <value>تبدیل‌های دیکامپایلر را که ماشین‌های حالت تولیدشده توسط کامپایلر، کلاس‌های نمایشی، فیلدهای پشتیبان و اعضای کمکی را پنهان می‌کنند غیرفعال می‌کند.</value>
+  </data>
+  <data name="Recreated_0352" xml:space="preserve">
+    <value>نمایش یک صفت سفارشی در هر خط</value>
+  </data>
+  <data name="Recreated_0353" xml:space="preserve">
+    <value>اعداد هگزادسیمال</value>
+  </data>
+  <data name="Recreated_0354" xml:space="preserve">
+    <value>لیترال‌های عدد صحیح C# بزرگ‌تر از ۹ را به هگزادسیمال قالب‌بندی کن.</value>
+  </data>
+  <data name="Recreated_0355" xml:space="preserve">
+    <value>درج پرانتز برای خوانایی</value>
+  </data>
+  <data name="Recreated_0356" xml:space="preserve">
+    <value>افزودن پرانتزهای اختیاری حول عبارت‌هایی که اولویت عملگرها حذف آن‌ها را مجاز می‌کند.</value>
+  </data>
+  <data name="Recreated_0357" xml:space="preserve">
+    <value>ترتیب اعضا</value>
+  </data>
+  <data name="Recreated_0358" xml:space="preserve">
+    <value>مرتب‌سازی اعضا به ترتیب کد منبع</value>
+  </data>
+  <data name="Recreated_0359" xml:space="preserve">
+    <value>ترتیب دیکامپایل (زمانی استفاده می‌شود که اعضا به ترتیب کد منبع مرتب نشده باشند):</value>
+  </data>
+  <data name="Recreated_0360" xml:space="preserve">
+    <value>1.</value>
+  </data>
+  <data name="Recreated_0361" xml:space="preserve">
+    <value>2.</value>
+  </data>
+  <data name="Recreated_0362" xml:space="preserve">
+    <value>3.</value>
+  </data>
+  <data name="Recreated_0363" xml:space="preserve">
+    <value>4.</value>
+  </data>
+  <data name="Recreated_0364" xml:space="preserve">
+    <value>5.</value>
+  </data>
+  <data name="Recreated_0365" xml:space="preserve">
+    <value>موتور</value>
+  </data>
+  <data name="Recreated_0366" xml:space="preserve">
+    <value>نسخه زبان: جدیدترین (C# 14) · خواننده فراداده: dnlib 4.5.0</value>
+  </data>
+  <data name="Recreated_0367" xml:space="preserve">
+    <value>بایت‌کد calli به‌طور پیش‌فرض از نحو شبه calli(...) پایه استفاده می‌کند؛ برای خروجی فراخوانی delegate* گزینه 'انتشار calli به‌صورت عبارت فراخوانی اشاره‌گر تابع' را فعال کنید.</value>
+  </data>
+  <data name="Recreated_0368" xml:space="preserve">
+    <value>گزینه‌های خروجی IL در ReflectionDisassembler. تغییرات هنگام (باز)گشایی سند IL اعمال می‌شوند.</value>
+  </data>
+  <data name="Recreated_0369" xml:space="preserve">
+    <value>در صورت وجود فایل مستندات جانبی .xml، نظرات مستندات /// XML را قبل از تعریف‌های IL منتشر کن.</value>
+  </data>
+  <data name="Recreated_0370" xml:space="preserve">
+    <value>انتشار نظرات // Token/RID/RVA/File Offset قبل از تعریف‌های نوع و عضو IL</value>
+  </data>
+  <data name="Recreated_0371" xml:space="preserve">
+    <value>نمایش بایت‌های دستور IL</value>
+  </data>
+  <data name="Recreated_0372" xml:space="preserve">
+    <value>ICSharpCode.Decompiler 11.3 بایت‌های دستور و آفست‌های خام RVA را در یک گزینه دیس‌اسمبلر ترکیب می‌کند.</value>
+  </data>
+  <data name="Recreated_0373" xml:space="preserve">
+    <value>نمایش نظرات کد عملگری IL</value>
+  </data>
+  <data name="Recreated_0374" xml:space="preserve">
+    <value>افزودن یک نظر کد عملگر به هر خط دستور IL</value>
+  </data>
+  <data name="Recreated_0375" xml:space="preserve">
+    <value>مرتب‌سازی رویه‌ها، فیلدها، ویژگی‌ها، رویدادها و نوع‌ها</value>
+  </data>
+  <data name="Recreated_0376" xml:space="preserve">
+    <value>مرتب‌سازی نوع‌های تودرتو، فیلدها، رویه‌ها، ویژگی‌ها و رویدادها بر اساس نام.</value>
+  </data>
+  <data name="Recreated_0377" xml:space="preserve">
+    <value>نمایش شماره خطوط و نام فایل‌ها در صورت وجود</value>
+  </data>
+  <data name="Recreated_0378" xml:space="preserve">
+    <value>نمایش نقاط ترتیب PDB / اطلاعات منبع در صورت وجود</value>
+  </data>
+  <data name="Recreated_0379" xml:space="preserve">
+    <value>قالب‌بندی عملوندهای عدد صحیح IL و ثابت‌های اولیه به هگزادسیمال (مقادیر بزرگ‌تر از ۹).</value>
+  </data>
+  <data name="Recreated_0380" xml:space="preserve">
+    <value>گزینه‌های اضافی ICSharpCode.Decompiler</value>
+  </data>
+  <data name="Recreated_0381" xml:space="preserve">
+    <value>نمایش توکن‌های فراداده در نظرات</value>
+  </data>
+  <data name="Recreated_0382" xml:space="preserve">
+    <value>قالب‌بندی توکن‌های فراداده در پایه ۱۰</value>
+  </data>
+  <data name="Recreated_0383" xml:space="preserve">
+    <value>نمایش آفست‌های خام RVA و بایت‌های دستور</value>
+  </data>
+  <data name="Recreated_0384" xml:space="preserve">
+    <value>رمزگشایی بلاب‌های صفت سفارشی</value>
+  </data>
+  <data name="Recreated_0385" xml:space="preserve">
+    <value>تشخیص ساختار جریان کنترل (برچسب‌ها/شاخه‌ها)</value>
+  </data>
+  <data name="Recreated_0386" xml:space="preserve">
+    <value>کامپایل خودکار</value>
+  </data>
+  <data name="Recreated_0387" xml:space="preserve">
+    <value>پس از توقف تایپ، کد منبع C# در پنجره ویرایش کد را به‌طور خودکار کامپایل کن. تشخیص‌ها به‌صورت زنده به‌روزرسانی می‌شوند؛ برای اعمال تغییرات در اسمبلی همچنان دکمه کامپایل لازم است.</value>
+  </data>
+  <data name="Recreated_0388" xml:space="preserve">
+    <value>کامپایل خودکار پس از ویرایش</value>
+  </data>
+  <data name="Recreated_0389" xml:space="preserve">
+    <value>تأخیر قبل از کامپایل (میلی‌ثانیه)</value>
+  </data>
+  <data name="Recreated_0390" xml:space="preserve">
+    <value>تأخیر بین ۵۰ تا ۱۰۰۰۰ میلی‌ثانیه محدود می‌شود. کامپایل خودکار فقط تشخیص‌ها را گزارش می‌کند و هرگز تغییرات را اعمال نمی‌کند یا پنجره ویرایش کد را نمی‌بندد.</value>
+  </data>
+  <data name="Recreated_0391" xml:space="preserve">
+    <value>گزینه‌های کامپایلر Roslyn که در درخواست‌های کامپایل C# و تکمیل IntelliSense در ویرایشگر اسمبلی اعمال می‌شوند.</value>
+  </data>
+  <data name="Recreated_0392" xml:space="preserve">
+    <value>نسخه زبان</value>
+  </data>
+  <data name="Recreated_0393" xml:space="preserve">
+    <value>جدیدترین</value>
+  </data>
+  <data name="Recreated_0394" xml:space="preserve">
+    <value>C# 15</value>
+  </data>
+  <data name="Recreated_0395" xml:space="preserve">
+    <value>C# 14</value>
+  </data>
+  <data name="Recreated_0396" xml:space="preserve">
+    <value>C# 13</value>
+  </data>
+  <data name="Recreated_0397" xml:space="preserve">
+    <value>C# 12</value>
+  </data>
+  <data name="Recreated_0398" xml:space="preserve">
+    <value>C# 11</value>
+  </data>
+  <data name="Recreated_0399" xml:space="preserve">
+    <value>C# 10</value>
+  </data>
+  <data name="Recreated_0400" xml:space="preserve">
+    <value>C# 9</value>
+  </data>
+  <data name="Recreated_0401" xml:space="preserve">
+    <value>C# 8</value>
+  </data>
+  <data name="Recreated_0402" xml:space="preserve">
+    <value>نمادهای پیش‌پردازنده</value>
+  </data>
+  <data name="Recreated_0403" xml:space="preserve">
+    <value>TRACE;DEBUG</value>
+  </data>
+  <data name="Recreated_0404" xml:space="preserve">
+    <value>نمادهای کامپایل شرطی جداشده با ';' یا ','.</value>
+  </data>
+  <data name="Recreated_0405" xml:space="preserve">
+    <value>اجازه دادن به کد ناامن</value>
+  </data>
+  <data name="Recreated_0406" xml:space="preserve">
+    <value>بررسی سرریز / زیرریز حسابی</value>
+  </data>
+  <data name="Recreated_0407" xml:space="preserve">
+    <value>بهینه‌سازی کد (ساخت Release)</value>
+  </data>
+  <data name="Recreated_0408" xml:space="preserve">
+    <value>زمینه nullable</value>
+  </data>
+  <data name="Recreated_0409" xml:space="preserve">
+    <value>غیرفعال</value>
+  </data>
+  <data name="Recreated_0410" xml:space="preserve">
+    <value>هشدارها</value>
+  </data>
+  <data name="Recreated_0411" xml:space="preserve">
+    <value>حاشیه‌نویسی‌ها</value>
+  </data>
+  <data name="Recreated_0412" xml:space="preserve">
+    <value>فعال</value>
+  </data>
+  <data name="Recreated_0413" xml:space="preserve">
+    <value>رفتار ویرایشگر C# / IL قابل ویرایش (پنجره ویرایش کد و ویرایشگر IL کل ماژول).</value>
+  </data>
+  <data name="Recreated_0415" xml:space="preserve">
+    <value>اجازه دادن به پیمایش پس از انتهای سند</value>
+  </data>
+  <data name="Recreated_0416" xml:space="preserve">
+    <value>فعال‌سازی پیوندهای ابرمتنی</value>
+  </data>
+  <data name="Recreated_0417" xml:space="preserve">
+    <value>بازنویسی فونت</value>
+  </data>
+  <data name="Recreated_0418" xml:space="preserve">
+    <value>برای استفاده از خانواده فونت محیط &gt; فونت‌ها خالی بگذارید</value>
+  </data>
+  <data name="Recreated_0419" xml:space="preserve">
+    <value>بازنویسی اندازه فونت</value>
+  </data>
+  <data name="Recreated_0420" xml:space="preserve">
+    <value>بازنویسی ۰ یا خانواده خالی از مقدار پیکربندی‌شده در محیط &gt; فونت‌ها استفاده می‌کند.</value>
+  </data>
+  <data name="Recreated_0421" xml:space="preserve">
+    <value>تنظیمات سربرگ و تورفتگی برای ویرایشگر کد قابل ویرایش.</value>
+  </data>
+  <data name="Recreated_0423" xml:space="preserve">
+    <value>اندازه تورفتگی</value>
+  </data>
+  <data name="Recreated_0425" xml:space="preserve">
+    <value>اندازه سربرگ ۱ تا ۶۰ را می‌پذیرد (بازه پایه)؛ اندازه تورفتگی ۱ تا ۱۶ را می‌پذیرد.</value>
+  </data>
+  <data name="Recreated_0426" xml:space="preserve">
+    <value>نمایش فاصله‌های سفید در ویرایشگر کد قابل ویرایش.</value>
+  </data>
+  <data name="Recreated_0427" xml:space="preserve">
+    <value>نمایش فاصله‌ها</value>
+  </data>
+  <data name="Recreated_0428" xml:space="preserve">
+    <value>نمایش سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_0429" xml:space="preserve">
+    <value>نمایش کاراکترهای پایان خط</value>
+  </data>
+  <data name="Recreated_0430" xml:space="preserve">
+    <value>نمایشگر کد دیکامپایل‌شده فقط‌خواندنی (اسناد C#، IL، VB، XAML و فراداده).</value>
+  </data>
+  <data name="Recreated_0431" xml:space="preserve">
+    <value>بزرگ‌نمایی (%)</value>
+  </data>
+  <data name="Recreated_0432" xml:space="preserve">
+    <value>بزرگ‌نمایی از منوی نمایش و با Ctrl+Plus / Ctrl+Minus / Ctrl+0 نیز در دسترس است.</value>
+  </data>
+  <data name="Recreated_0433" xml:space="preserve">
+    <value>عرض سربرگ مورد استفاده هنگام نمایش اسناد کد فقط‌خواندنی.</value>
+  </data>
+  <data name="Recreated_0434" xml:space="preserve">
+    <value>اندازه سربرگ ۱ تا ۶۰ را می‌پذیرد (بازه پایه).</value>
+  </data>
+  <data name="Recreated_0435" xml:space="preserve">
+    <value>رفتار برجسته‌سازی ارجاعات، راهنماها، تطبیق آکولاد و اطلاعات سریع در نمایشگر کد فقط‌خواندنی.</value>
+  </data>
+  <data name="Recreated_0436" xml:space="preserve">
+    <value>برجسته‌سازی و تطبیق آکولادها، کروشه‌ها و پرانتزها</value>
+  </data>
+  <data name="Recreated_0437" xml:space="preserve">
+    <value>برجسته‌سازی ارجاعات به نماد زیر نشانگر</value>
+  </data>
+  <data name="Recreated_0438" xml:space="preserve">
+    <value>نمایش خطوط ساختار بلوک</value>
+  </data>
+  <data name="Recreated_0439" xml:space="preserve">
+    <value>نمایش مستندات XML در اطلاعات سریع</value>
+  </data>
+  <data name="Recreated_0440" xml:space="preserve">
+    <value>برش/کپی خط خالی هنگام نبود انتخاب</value>
+  </data>
+  <data name="Recreated_0441" xml:space="preserve">
+    <value>فشرده‌سازی خطوط بدون کاراکترهای الفبایی-عددی</value>
+  </data>
+  <data name="Recreated_0442" xml:space="preserve">
+    <value>اجازه دادن به بزرگ‌نمایی با Ctrl+چرخ ماوس در نمایشگر کد</value>
+  </data>
+  <data name="Recreated_0443" xml:space="preserve">
+    <value>تطبیق آکولاد، برجسته‌سازی ارجاعات، خطوط ساختار، حاشیه‌ها، نوارهای پیمایش و پیوندهای URL در صفحه پیشرفته نمایشگر متن قابل پیکربندی هستند.</value>
+  </data>
+  <data name="Recreated_0444" xml:space="preserve">
+    <value>نمایش گزارش برنامه در پنجره ابزار خروجی پایین.</value>
+  </data>
+  <data name="Recreated_0445" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="Recreated_0446" xml:space="preserve">
+    <value>رشته قالب استاندارد تاریخ/زمان .NET (پیش‌فرض پایه HH:mm:ss.fff). قالب‌های نامعتبر یا خالی به HH:mm:ss بازمی‌گردند.</value>
+  </data>
+  <data name="Recreated_0447" xml:space="preserve">
+    <value>پنل خروجی همچنین انتخابگر منبع (برنامه/افزونه‌ها/و غیره)، پاک کردن همه (Ctrl+L)، ذخیره (Ctrl+S)، پیوستگی کلمات (Ctrl+E, Ctrl+W)، کپی و کلیدهای تغییر وضعیت منوی زمینه را ارائه می‌دهد.</value>
+  </data>
+  <data name="Recreated_0448" xml:space="preserve">
+    <value>گزینه‌های نمایش درخت کاوشگر اسمبلی.</value>
+  </data>
+  <data name="Recreated_0449" xml:space="preserve">
+    <value>نمایش توکن‌های فراداده کنار نوع‌ها و اعضا</value>
+  </data>
+  <data name="Recreated_0450" xml:space="preserve">
+    <value>نمایش نوع‌ها و اعضای تولیدشده توسط کامپایلر</value>
+  </data>
+  <data name="Recreated_0451" xml:space="preserve">
+    <value>اعضای تولیدشده توسط کامپایلر در نماهای C# و VB پنهان هستند مگر اینکه فعال شوند؛ نمای IL همیشه آن‌ها را نشان می‌دهد.</value>
+  </data>
+  <data name="Recreated_0452" xml:space="preserve">
+    <value>تغییرات ترتیب اعضا، درخت‌های اسمبلی بارگذاری‌شده را بازخوانی می‌کنند.</value>
+  </data>
+  <data name="Recreated_0453" xml:space="preserve">
+    <value>مشخص می‌کند هنگام کشیدن آیتم‌ها به کاوشگر اسمبلی، کدام فایل‌ها پذیرفته شوند.</value>
+  </data>
+  <data name="Recreated_0454" xml:space="preserve">
+    <value>اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_0455" xml:space="preserve">
+    <value>پیش‌فرض‌های مورد استفاده هنگام باز کردن اشکال‌زدای تعاملی netcoredbg. قالب‌بندی مقادیر، مرتب‌سازی، فیلتر کردن تولیدشده‌های کامپایلر، برجسته‌سازی متغیرهای تغییرکرده، فقط کد من، توقف در نقطه ورود و ثبت خروجی به پنجره اشکال‌زدا متصل هستند؛ سایر گزینه‌های پایه برای برابری با موتور در مدل تنظیمات اشکال‌زدا ذخیره می‌شوند.</value>
+  </data>
+  <data name="Recreated_0456" xml:space="preserve">
+    <value>توقف در نقطه ورود به‌طور پیش‌فرض هنگام اجرا</value>
+  </data>
+  <data name="Recreated_0457" xml:space="preserve">
+    <value>ثبت خروجی نشست اشکال‌زدایی در پنجره خروجی</value>
+  </data>
+  <data name="Recreated_0458" xml:space="preserve">
+    <value>نمایش مقادیر به هگزادسیمال</value>
+  </data>
+  <data name="Recreated_0459" xml:space="preserve">
+    <value>استفاده از جداکننده‌های رقم</value>
+  </data>
+  <data name="Recreated_0460" xml:space="preserve">
+    <value>فعال‌سازی برجسته‌سازی نحو</value>
+  </data>
+  <data name="Recreated_0461" xml:space="preserve">
+    <value>نمایش کامل رشته‌ها (کوتاه نشوند)</value>
+  </data>
+  <data name="Recreated_0462" xml:space="preserve">
+    <value>نمایش پنجره متغیرهای محلی هنگام شروع اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_0463" xml:space="preserve">
+    <value>غیرفعال‌سازی تشخیص اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_0464" xml:space="preserve">
+    <value>گزینه‌های پایه ضد‌اشکال‌زدایی ذخیره‌شده؛ آداپتور DAP در netcoredbg قلاب‌های بومی ویندوز را نصب نمی‌کند.</value>
+  </data>
+  <data name="Recreated_0465" xml:space="preserve">
+    <value>IsDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0466" xml:space="preserve">
+    <value>CheckRemoteDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0467" xml:space="preserve">
+    <value>System.Diagnostics.Debugger</value>
+  </data>
+  <data name="Recreated_0468" xml:space="preserve">
+    <value>NtRaiseHardError</value>
+  </data>
+  <data name="Recreated_0469" xml:space="preserve">
+    <value>CloseHandle</value>
+  </data>
+  <data name="Recreated_0470" xml:space="preserve">
+    <value>ارزیابی ویژگی و گام‌برداری</value>
+  </data>
+  <data name="Recreated_0471" xml:space="preserve">
+    <value>فعال‌سازی ارزیابی ویژگی و سایر فراخوانی‌های ضمنی تابع</value>
+  </data>
+  <data name="Recreated_0472" xml:space="preserve">
+    <value>فراخوانی تابع تبدیل به رشته روی اشیا در پنجره‌های متغیر</value>
+  </data>
+  <data name="Recreated_0473" xml:space="preserve">
+    <value>گام از روی ویژگی‌ها و عملگرها</value>
+  </data>
+  <data name="Recreated_0474" xml:space="preserve">
+    <value>نادیده گرفتن Debugger.Break() و دستورهای توقف</value>
+  </data>
+  <data name="Recreated_0475" xml:space="preserve">
+    <value>پنجره‌ها، فرایندها و استثناها</value>
+  </data>
+  <data name="Recreated_0476" xml:space="preserve">
+    <value>اشکال‌زدایی فایل‌های بارگذاری‌شده از حافظه فرایند (از فایل‌های روی دیسک استفاده نکن)</value>
+  </data>
+  <data name="Recreated_0477" xml:space="preserve">
+    <value>توقف همه فرایندها هنگام توقف یک فرایند</value>
+  </data>
+  <data name="Recreated_0478" xml:space="preserve">
+    <value>فعال‌سازی اشکال‌زدایی async</value>
+  </data>
+  <data name="Recreated_0479" xml:space="preserve">
+    <value>تمرکز روی فرایند در حال اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_0480" xml:space="preserve">
+    <value>آوردن dnSpy به پیش‌زمینه هنگام توقف فرایند</value>
+  </data>
+  <data name="Recreated_0481" xml:space="preserve">
+    <value>هدایت خروجی کنسول GUI به پنجره خروجی</value>
+  </data>
+  <data name="Recreated_0482" xml:space="preserve">
+    <value>فعال‌سازی دستیارهای اشکال‌زدایی مدیریت‌شده (MDA)</value>
+  </data>
+  <data name="Recreated_0483" xml:space="preserve">
+    <value>فعال‌سازی فقط کد من</value>
+  </data>
+  <data name="Recreated_0484" xml:space="preserve">
+    <value>گام از روی کد در ماژول‌های سیستم</value>
+  </data>
+  <data name="Recreated_0485" xml:space="preserve">
+    <value>فقط به کد در ماژول اصلی گام بگذار</value>
+  </data>
+  <data name="Recreated_0486" xml:space="preserve">
+    <value>نمایش ساختار خام اشیا در پنجره‌های متغیر</value>
+  </data>
+  <data name="Recreated_0487" xml:space="preserve">
+    <value>نادیده گرفتن استثناهای مدیریت‌نشده</value>
+  </data>
+  <data name="Recreated_0488" xml:space="preserve">
+    <value>سرکوب بهینه‌سازی JIT هنگام بارگذاری ماژول</value>
+  </data>
+  <data name="Recreated_0489" xml:space="preserve">
+    <value>ماژول‌های سیستم</value>
+  </data>
+  <data name="Recreated_0490" xml:space="preserve">
+    <value>ماژول‌های برنامه</value>
+  </data>
+  <data name="Recreated_0491" xml:space="preserve">
+    <value>نمایش متغیرها و اعضا</value>
+  </data>
+  <data name="Recreated_0492" xml:space="preserve">
+    <value>پنهان‌سازی اعضای تولیدشده توسط کامپایلر</value>
+  </data>
+  <data name="Recreated_0493" xml:space="preserve">
+    <value>رعایت صفت‌های HideMember</value>
+  </data>
+  <data name="Recreated_0494" xml:space="preserve">
+    <value>پنهان‌سازی اعضای منسوخ در پنجره‌های متغیر</value>
+  </data>
+  <data name="Recreated_0495" xml:space="preserve">
+    <value>مرتب‌سازی پارامترها</value>
+  </data>
+  <data name="Recreated_0496" xml:space="preserve">
+    <value>مرتب‌سازی متغیرهای محلی</value>
+  </data>
+  <data name="Recreated_0497" xml:space="preserve">
+    <value>گروه‌بندی پارامترها و متغیرهای محلی با هم</value>
+  </data>
+  <data name="Recreated_0498" xml:space="preserve">
+    <value>نمایش متغیرهای تولیدشده توسط کامپایلر</value>
+  </data>
+  <data name="Recreated_0499" xml:space="preserve">
+    <value>نمایش متغیرهای تولیدشده توسط دیکامپایلر</value>
+  </data>
+  <data name="Recreated_0500" xml:space="preserve">
+    <value>نمایش متغیرهای محلی خام</value>
+  </data>
+  <data name="Recreated_0501" xml:space="preserve">
+    <value>نمایش مقادیر بازگشتی</value>
+  </data>
+  <data name="Recreated_0502" xml:space="preserve">
+    <value>برجسته‌سازی متغیرهای تغییرکرده</value>
+  </data>
+  <data name="Recreated_0503" xml:space="preserve">
+    <value>فقط اعضای عمومی را نشان بده</value>
+  </data>
+  <data name="Recreated_0504" xml:space="preserve">
+    <value>موتور اشکال‌زدایی: .NET (netcoredbg DAP، همراه)</value>
+  </data>
+  <data name="Recreated_0505" xml:space="preserve">
+    <value>زبان: C# / IL / VB</value>
+  </data>
+  <data name="Recreated_0506" xml:space="preserve">
+    <value>فقط موتور همراه .NET (netcoredbg DAP) در دسترس است؛ سایر موتورهای اشکال‌زدایی پایه در پنجره اشکال‌زدایی برنامه به‌عنوان در دسترس‌نبودن فهرست می‌شوند.</value>
+  </data>
+  <data name="Recreated_0507" xml:space="preserve">
+    <value>دیکامپایلر BAML</value>
+  </data>
+  <data name="Recreated_0508" xml:space="preserve">
+    <value>نحوه باز شدن منابع BAML در WPF از کاوشگر اسمبلی و قالب‌بندی هنگام تبدیل به XAML را کنترل می‌کند.</value>
+  </data>
+  <data name="Recreated_0509" xml:space="preserve">
+    <value>دیکامپایل خودکار منابع BAML به XAML</value>
+  </data>
+  <data name="Recreated_0510" xml:space="preserve">
+    <value>در حالت غیرفعال، منابع BAML به‌صورت پیش‌نمایش منبع خام به‌جای XAML دیکامپایل‌شده باز می‌شوند.</value>
+  </data>
+  <data name="Recreated_0511" xml:space="preserve">
+    <value>نمایش یک صفت در هر خط</value>
+  </data>
+  <data name="Recreated_0512" xml:space="preserve">
+    <value>استفاده از سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_0513" xml:space="preserve">
+    <value>دیس‌اسمبل BAML</value>
+  </data>
+  <data name="Recreated_0514" xml:space="preserve">
+    <value>انتشار فهرست خوانای رکوردهای BAML به‌جای XAML (دیس‌اسمبل BAML پایه)</value>
+  </data>
+  <data name="Recreated_0515" xml:space="preserve">
+    <value>انتشار نظرات خطا در XAML</value>
+  </data>
+  <data name="Recreated_0516" xml:space="preserve">
+    <value>گزینه‌های قالب‌بندی دفعه بعد که منبع BAML دیکامپایل شود اعمال می‌شوند. کلید تغییر وضعیت دیس‌اسمبل در منوی زمینه سند BAML و ذخیره‌کننده XAML/BAML همچنان کار آینده هستند.</value>
+  </data>
+  <data name="Recreated_0517" xml:space="preserve">
+    <value>فونت و شکستن خطوط پنل ورودی و خروجی C# تعاملی.</value>
+  </data>
+  <data name="Recreated_0518" xml:space="preserve">
+    <value>خانواده فونت</value>
+  </data>
+  <data name="Recreated_0519" xml:space="preserve">
+    <value>DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0520" xml:space="preserve">
+    <value>اندازه فونت</value>
+  </data>
+  <data name="Recreated_0521" xml:space="preserve">
+    <value>C# تعاملی همچنین از تاریخچه (۱۰۰ ورودی، Alt+Up/Down)، #help/#clear/#reset/#r/#load، ذخیره متن (Ctrl+S) و ذخیره کد (Ctrl+Shift+S) پشتیبانی می‌کند.</value>
+  </data>
+  <data name="Recreated_0522" xml:space="preserve">
+    <value>گزینه‌هایی برای پنجره ابزار نشانک‌ها و نشانگرهای نشانک.</value>
+  </data>
+  <data name="Recreated_0523" xml:space="preserve">
+    <value>برجسته‌سازی نحوی نام‌ها و برچسب‌های نشانک</value>
+  </data>
+  <data name="Recreated_0524" xml:space="preserve">
+    <value>رنگ‌آمیزی نام‌ها/برچسب‌های نشانک در پنجره ابزار نشانک‌ها و نشانگرها</value>
+  </data>
+  <data name="Recreated_0525" xml:space="preserve">
+    <value>نشانک‌ها برای هر نمای کاربری در settings.json ذخیره می‌شوند و از طریق توکن‌های فراداده و موقعیت خطوط دوباره به اسناد نگاشت می‌شوند.</value>
+  </data>
+  <data name="Recreated_0526" xml:space="preserve">
+    <value>افزونه‌ها</value>
+  </data>
+  <data name="Recreated_0527" xml:space="preserve">
+    <value>•</value>
+  </data>
+  <data name="Recreated_0528" xml:space="preserve">
+    <value> — </value>
+  </data>
+  <data name="Recreated_0529" xml:space="preserve">
+    <value>درباره dnSpy Next</value>
+  </data>
+  <data name="Recreated_0530" xml:space="preserve">
+    <value>یک بازسازی مستقل و چندسکویی از dnSpy بر پایه .NET 11 و Avalonia 12 برای لینوکس و ویندوز.</value>
+  </data>
+  <data name="Recreated_0531" xml:space="preserve">
+    <value>dnSpy Next 1.0.0</value>
+  </data>
+  <data name="Recreated_0532" xml:space="preserve">
+    <value>زمان اجرا</value>
+  </data>
+  <data name="Recreated_0533" xml:space="preserve">
+    <value>چارچوب رابط کاربری</value>
+  </data>
+  <data name="Recreated_0534" xml:space="preserve">
+    <value>Avalonia 12.2.2 (Fluent + پوسته‌های سفارشی dnSpy)</value>
+  </data>
+  <data name="Recreated_0535" xml:space="preserve">
+    <value>dnlib 4.5.0 · System.Reflection.Metadata</value>
+  </data>
+  <data name="Recreated_0536" xml:space="preserve">
+    <value>پوشه نمایه</value>
+  </data>
+  <data name="Recreated_0537" xml:space="preserve">
+    <value>الهام‌گرفته از dnSpy / dnSpyEx (GPLv3). این یک بازسازی مستقل و چندسکویی است؛ مخزن پایه به‌عنوان مرجع رفتاری و بصری استفاده شده است.</value>
+  </data>
+  <data name="Recreated_0538" xml:space="preserve">
+    <value>بازنشانی به پیش‌فرض‌ها</value>
+  </data>
+  <data name="Recreated_0542" xml:space="preserve">
+    <value>کاوشگر اسمبلی، دیکامپایلر و اشکال‌زدای چندسکویی .NET.</value>
+  </data>
+  <data name="Recreated_0543" xml:space="preserve">
+    <value>dnSpy تحت پروانه GNU General Public License v3 (GPLv3) منتشر شده است.</value>
+  </data>
+  <data name="Recreated_0544" xml:space="preserve">
+    <value>اعتبارها و پروانه‌های شخص ثالث</value>
+  </data>
+  <data name="Recreated_0546" xml:space="preserve">
+    <value>کپی اطلاعات</value>
+  </data>
+  <data name="Recreated_0548" xml:space="preserve">
+    <value>فهرست‌های پیش‌فرض / فریم‌ورک</value>
+  </data>
+  <data name="Recreated_0549" xml:space="preserve">
+    <value>نام فهرست</value>
+  </data>
+  <data name="Recreated_0551" xml:space="preserve">
+    <value>حذف فهرست</value>
+  </data>
+  <data name="Recreated_0552" xml:space="preserve">
+    <value>فیلتر کردن فایل‌ها</value>
+  </data>
+  <data name="Recreated_0553" xml:space="preserve">
+    <value>افزودن فایل‌ها…</value>
+  </data>
+  <data name="Recreated_0554" xml:space="preserve">
+    <value>حذف انتخاب‌شده‌ها</value>
+  </data>
+  <data name="Recreated_0555" xml:space="preserve">
+    <value>بارگذاری</value>
+  </data>
+  <data name="Recreated_0556" xml:space="preserve">
+    <value>برای باز کردن یک یا چند اسمبلی زمان اجرا/فریم‌ورک را انتخاب کنید:</value>
+  </data>
+  <data name="Recreated_0557" xml:space="preserve">
+    <value>جستجوی اسمبلی‌ها (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0559" xml:space="preserve">
+    <value>جزئیات</value>
+  </data>
+  <data name="Recreated_0560" xml:space="preserve">
+    <value>برای مشاهده نسخه، شرکت، نسخه فایل و مسیر، یک اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_0561" xml:space="preserve">
+    <value>انتخاب فونت</value>
+  </data>
+  <data name="Recreated_0562" xml:space="preserve">
+    <value>فونت‌های سیستم</value>
+  </data>
+  <data name="Recreated_0563" xml:space="preserve">
+    <value>فیلتر کردن فونت‌ها</value>
+  </data>
+  <data name="Recreated_0564" xml:space="preserve">
+    <value>فقط تک‌عرض</value>
+  </data>
+  <data name="Recreated_0565" xml:space="preserve">
+    <value>dnSpy Next</value>
+  </data>
+  <data name="Recreated_0566" xml:space="preserve">
+    <value>چندسکویی</value>
+  </data>
+  <data name="Recreated_0567" xml:space="preserve">
+    <value>هر اسمبلی .NET را باز، کاوش و دیکامپایل کنید.</value>
+  </data>
+  <data name="Recreated_0568" xml:space="preserve">
+    <value>یک بازسازی مستقل و چندسکویی از dnSpy بر پایه .NET 11، Avalonia 12 و موتور دیکامپایلر مدرن ILSpy.</value>
+  </data>
+  <data name="Recreated_0569" xml:space="preserve">
+    <value>جستجوی اسمبلی‌های بارگذاری‌شده</value>
+  </data>
+  <data name="Recreated_0570" xml:space="preserve">
+    <value>اسمبلی‌های اخیر</value>
+  </data>
+  <data name="Recreated_0571" xml:space="preserve">
+    <value>برای باز کردن کلیک کنید</value>
+  </data>
+  <data name="Recreated_0572" xml:space="preserve">
+    <value>هنوز اسمبلی اخیری وجود ندارد.</value>
+  </data>
+  <data name="Recreated_0573" xml:space="preserve">
+    <value>یک فایل .dll، .exe یا .winmd باز کنید، یا اسمبلی‌ها را روی این پنجره بکشید و رها کنید.</value>
+  </data>
+  <data name="Recreated_0574" xml:space="preserve">
+    <value>شروع سریع</value>
+  </data>
+  <data name="Recreated_0575" xml:space="preserve">
+    <value>دوبار کلیک</value>
+  </data>
+  <data name="Recreated_0576" xml:space="preserve">
+    <value>روی یک نوع یا عضو در کاوشگر اسمبلی برای دیکامپایل کردن آن</value>
+  </data>
+  <data name="Recreated_0577" xml:space="preserve">
+    <value>راست‌کلیک</value>
+  </data>
+  <data name="Recreated_0578" xml:space="preserve">
+    <value>روی یک گره برای مشاهده IL، فراداده یا اجرای تحلیل گراف فراخوانی</value>
+  </data>
+  <data name="Recreated_0579" xml:space="preserve">
+    <value>Ctrl+Shift+F</value>
+  </data>
+  <data name="Recreated_0580" xml:space="preserve">
+    <value>جستجوی نوع‌ها، اعضا و لیترال‌های رشته‌ای در اسمبلی‌های بارگذاری‌شده</value>
+  </data>
+  <data name="Recreated_0581" xml:space="preserve">
+    <value>یافتن در سند فعلی C#، IL یا فراداده</value>
+  </data>
+  <data name="Recreated_0582" xml:space="preserve">
+    <value>محتویات</value>
+  </data>
+  <data name="Recreated_0583" xml:space="preserve">
+    <value>دیکامپایلر C# و IL</value>
+  </data>
+  <data name="Recreated_0584" xml:space="preserve">
+    <value>ICSharpCode.Decompiler 11.3 مدرن با خروجی C# 14، عبارت‌های switch، رشته‌های خام و حاشیه‌نویسی‌های nullable.</value>
+  </data>
+  <data name="Recreated_0585" xml:space="preserve">
+    <value>جستجوی عمیق در فضای کار</value>
+  </data>
+  <data name="Recreated_0586" xml:space="preserve">
+    <value>نوع‌ها، رویه‌ها، فیلدها، ویژگی‌ها، رویدادها و لیترال‌های رشته‌ای ldstr — زیررشته، کل کلمه یا عبارت با قاعده.</value>
+  </data>
+  <data name="Recreated_0587" xml:space="preserve">
+    <value>تحلیل‌گر گراف فراخوانی</value>
+  </data>
+  <data name="Recreated_0588" xml:space="preserve">
+    <value>فراخوان‌کننده‌ها، فراخوانی‌شونده‌ها، دسترسی‌های فیلد، انواع پایه، واسط‌ها، انواع مشتق و ارجاعات نوع قابل کلیک.</value>
+  </data>
+  <data name="Recreated_0589" xml:space="preserve">
+    <value>خروجی به یک پروژه قابل کامپایل</value>
+  </data>
+  <data name="Recreated_0590" xml:space="preserve">
+    <value>هر اسمبلی بارگذاری‌شده را به پروژه C# به سبک SDK با کدهای منبع و منابع تبدیل کنید، آماده برای dotnet build.</value>
+  </data>
+  <data name="Recreated_0591" xml:space="preserve">
+    <value>پوسته‌ها، فراداده و بیشتر</value>
+  </data>
+  <data name="Recreated_0592" xml:space="preserve">
+    <value>پوسته‌های تیره، روشن و آبی (کلاسیک)، نمای کامل فراداده، پیش‌نمایش منابع جاسازی‌شده و یک CLI بی‌سر.</value>
+  </data>
+  <data name="Recreated_0593" xml:space="preserve">
+    <value>موتور دیکامپایلر</value>
+  </data>
+  <data name="Recreated_0594" xml:space="preserve">
+    <value>زمان اجرا و رابط کاربری</value>
+  </data>
+  <data name="Recreated_0595" xml:space="preserve">
+    <value>خواننده فراداده</value>
+  </data>
+  <data name="Recreated_0596" xml:space="preserve">
+    <value>الهام‌گرفته از dnSpy / dnSpyEx · GPLv3 · بازسازی مستقل و چندسکویی</value>
+  </data>
+  <data name="Recreated_0597" xml:space="preserve">
+    <value>تغییر وضعیت نشانک در خط فعلی (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0598" xml:space="preserve">
+    <value>نشانک قبلی (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0599" xml:space="preserve">
+    <value>نشانک بعدی (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0600" xml:space="preserve">
+    <value>حذف نشانک انتخاب‌شده (Del)</value>
+  </data>
+  <data name="Recreated_0601" xml:space="preserve">
+    <value>پاک کردن همه نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0602" xml:space="preserve">
+    <value>حذف نشانک‌های مطابق</value>
+  </data>
+  <data name="Recreated_0603" xml:space="preserve">
+    <value>⌫</value>
+  </data>
+  <data name="Recreated_0604" xml:space="preserve">
+    <value>تغییر وضعیت نشانک‌های مطابق</value>
+  </data>
+  <data name="Recreated_0605" xml:space="preserve">
+    <value>◐</value>
+  </data>
+  <data name="Recreated_0607" xml:space="preserve">
+    <value>☑</value>
+  </data>
+  <data name="Recreated_0609" xml:space="preserve">
+    <value>☐</value>
+  </data>
+  <data name="Recreated_0610" xml:space="preserve">
+    <value>خروجی گرفتن از نشانک‌های انتخاب‌شده/مطابق</value>
+  </data>
+  <data name="Recreated_0611" xml:space="preserve">
+    <value>⇩</value>
+  </data>
+  <data name="Recreated_0612" xml:space="preserve">
+    <value>وارد کردن نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0613" xml:space="preserve">
+    <value>⇧</value>
+  </data>
+  <data name="Recreated_0614" xml:space="preserve">
+    <value>کپی نشانک‌های قالب‌بندی‌شده</value>
+  </data>
+  <data name="Recreated_0615" xml:space="preserve">
+    <value>⧉</value>
+  </data>
+  <data name="Recreated_0616" xml:space="preserve">
+    <value>فیلتر: -n نام  -l برچسب‌ها  -o مکان  -m ماژول</value>
+  </data>
+  <data name="Recreated_0617" xml:space="preserve">
+    <value>راهنمای نحو جستجوی نشانک</value>
+  </data>
+  <data name="Recreated_0618" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Recreated_0619" xml:space="preserve">
+    <value>روشن</value>
+  </data>
+  <data name="Recreated_0620" xml:space="preserve">
+    <value>این نشانک را فعال یا غیرفعال کن</value>
+  </data>
+  <data name="Recreated_0621" xml:space="preserve">
+    <value>(بدون نام)</value>
+  </data>
+  <data name="Recreated_0623" xml:space="preserve">
+    <value>برچسب‌های جداشده با ویرگول</value>
+  </data>
+  <data name="Recreated_0624" xml:space="preserve">
+    <value>هنوز نشانکی وجود ندارد</value>
+  </data>
+  <data name="Recreated_0625" xml:space="preserve">
+    <value>برای افزودن، در یک سند Ctrl+F2 را بزنید یا یک نوع/عضو را انتخاب کرده و Ctrl+F2 را بزنید.</value>
+  </data>
+  <data name="Recreated_0626" xml:space="preserve">
+    <value>بازنشانی موتور اسکریپت و پاک کردن خروجی</value>
+  </data>
+  <data name="Recreated_0627" xml:space="preserve">
+    <value>پاک کردن صفحه (Ctrl+L)</value>
+  </data>
+  <data name="Recreated_0628" xml:space="preserve">
+    <value>پاک کردن صفحه</value>
+  </data>
+  <data name="Recreated_0629" xml:space="preserve">
+    <value>تاریخچه قبلی (Alt+Up)</value>
+  </data>
+  <data name="Recreated_0630" xml:space="preserve">
+    <value>↑</value>
+  </data>
+  <data name="Recreated_0631" xml:space="preserve">
+    <value>تاریخچه بعدی (Alt+Down)</value>
+  </data>
+  <data name="Recreated_0632" xml:space="preserve">
+    <value>↓</value>
+  </data>
+  <data name="Recreated_0633" xml:space="preserve">
+    <value>ذخیره متن (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0634" xml:space="preserve">
+    <value>ذخیره کد (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0635" xml:space="preserve">
+    <value>ذخیره کد</value>
+  </data>
+  <data name="Recreated_0637" xml:space="preserve">
+    <value>اجرا</value>
+  </data>
+  <data name="Recreated_0638" xml:space="preserve">
+    <value>اجرای ورودی (Enter / Ctrl+Enter)</value>
+  </data>
+  <data name="Recreated_0639" xml:space="preserve">
+    <value>ویرایشگر اسمبلی</value>
+  </data>
+  <data name="Recreated_0640" xml:space="preserve">
+    <value>— IL کل ماژول را ویرایش کنید، سپس اسمبل و اعمال (Ctrl+S). یک پشتیبان .bak در کنار اسمبلی نوشته می‌شود.</value>
+  </data>
+  <data name="Recreated_0641" xml:space="preserve">
+    <value>بازگردانی</value>
+  </data>
+  <data name="Recreated_0642" xml:space="preserve">
+    <value>دور ریختن ویرایش‌ها و بازیابی IL دیس‌اسمبل‌شده</value>
+  </data>
+  <data name="Recreated_0643" xml:space="preserve">
+    <value>اسمبل و اعمال (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0644" xml:space="preserve">
+    <value>اسمبل IL با Microsoft ILAsm 11، جایگزینی اسمبلی و بارگذاری مجدد آن</value>
+  </data>
+  <data name="Recreated_0645" xml:space="preserve">
+    <value>⇄</value>
+  </data>
+  <data name="Recreated_0646" xml:space="preserve">
+    <value>تغییر وضعیت جایگزینی (Ctrl+H)</value>
+  </data>
+  <data name="Recreated_0647" xml:space="preserve">
+    <value>یافتن در سند</value>
+  </data>
+  <data name="Recreated_0648" xml:space="preserve">
+    <value>تطبیق حروف کوچک و بزرگ (Alt+C)</value>
+  </data>
+  <data name="Recreated_0649" xml:space="preserve">
+    <value>کل کلمه</value>
+  </data>
+  <data name="Recreated_0650" xml:space="preserve">
+    <value>فقط تطبیق کل کلمات (مرزهای شناسه) (Alt+W)</value>
+  </data>
+  <data name="Recreated_0651" xml:space="preserve">
+    <value>عبارت با قاعده</value>
+  </data>
+  <data name="Recreated_0652" xml:space="preserve">
+    <value>تفسیر پرس‌وجو به‌عنوان عبارت با قاعده (Alt+E)</value>
+  </data>
+  <data name="Recreated_0653" xml:space="preserve">
+    <value>تطبیق قبلی (Shift+F3)</value>
+  </data>
+  <data name="Recreated_0654" xml:space="preserve">
+    <value>تطبیق بعدی (F3)</value>
+  </data>
+  <data name="Recreated_0655" xml:space="preserve">
+    <value>بستن یافتن (Esc)</value>
+  </data>
+  <data name="Recreated_0656" xml:space="preserve">
+    <value>جایگزینی</value>
+  </data>
+  <data name="Recreated_0657" xml:space="preserve">
+    <value>جایگزین با</value>
+  </data>
+  <data name="Recreated_0659" xml:space="preserve">
+    <value>جایگزینی بعدی (Alt+R)</value>
+  </data>
+  <data name="Recreated_0661" xml:space="preserve">
+    <value>جایگزینی همه (Alt+A)</value>
+  </data>
+  <data name="Recreated_0662" xml:space="preserve">
+    <value>شروع اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_0663" xml:space="preserve">
+    <value>شروع اشکال‌زدایی برنامه فعلی (F5)</value>
+  </data>
+  <data name="Recreated_0664" xml:space="preserve">
+    <value>تغییر وضعیت نقطه توقف</value>
+  </data>
+  <data name="Recreated_0665" xml:space="preserve">
+    <value>تغییر وضعیت نقطه توقف در خط فعلی (F9)</value>
+  </data>
+  <data name="Recreated_0666" xml:space="preserve">
+    <value>افزودن نقطه ردیابی…</value>
+  </data>
+  <data name="Recreated_0667" xml:space="preserve">
+    <value>افزودن نقطه ردیابی با پیام گزارش در خط فعلی</value>
+  </data>
+  <data name="Recreated_0668" xml:space="preserve">
+    <value>غیرفعال کردن نقطه توقف</value>
+  </data>
+  <data name="Recreated_0669" xml:space="preserve">
+    <value>فعال یا غیرفعال کردن نقطه توقف در خط فعلی (Ctrl+F9)</value>
+  </data>
+  <data name="Recreated_0670" xml:space="preserve">
+    <value>تنظیمات نقطه توقف…</value>
+  </data>
+  <data name="Recreated_0671" xml:space="preserve">
+    <value>ویرایش شرط، تعداد بازدید، فیلتر و پیام گزارش نقطه توقف در این خط</value>
+  </data>
+  <data name="Recreated_0672" xml:space="preserve">
+    <value>افزودن نقطه توقف کلاس</value>
+  </data>
+  <data name="Recreated_0673" xml:space="preserve">
+    <value>توقف در هر رویه نگاشت‌شده به منبع از نوع فعلی</value>
+  </data>
+  <data name="Recreated_0674" xml:space="preserve">
+    <value>افزودن نقطه ردیابی کلاس…</value>
+  </data>
+  <data name="Recreated_0675" xml:space="preserve">
+    <value>افزودن نقطه‌های ردیابی در هر رویه نگاشت‌شده به منبع از نوع فعلی</value>
+  </data>
+  <data name="Recreated_0676" xml:space="preserve">
+    <value>توقف هنگام پرتاب استثنا</value>
+  </data>
+  <data name="Recreated_0677" xml:space="preserve">
+    <value>باز کردن تنظیمات استثناها (و فعال کردن این نوع استثنا هنگامی که نوع فعلی یک استثنا است)</value>
+  </data>
+  <data name="Recreated_0678" xml:space="preserve">
+    <value>نمایش دستور بعدی</value>
+  </data>
+  <data name="Recreated_0679" xml:space="preserve">
+    <value>پرش به دستور فعلی اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_0680" xml:space="preserve">
+    <value>رفتن به دیس‌اسمبلی</value>
+  </data>
+  <data name="Recreated_0681" xml:space="preserve">
+    <value>باز کردن نمای IL/دیس‌اسمبلی برای سند فعلی</value>
+  </data>
+  <data name="Recreated_0682" xml:space="preserve">
+    <value>افزودن نشانک</value>
+  </data>
+  <data name="Recreated_0683" xml:space="preserve">
+    <value>تغییر وضعیت نشانک در خط زمینه (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0684" xml:space="preserve">
+    <value>حذف نشانک در خط زمینه</value>
+  </data>
+  <data name="Recreated_0686" xml:space="preserve">
+    <value>رفتن به نشانک قبلی (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0688" xml:space="preserve">
+    <value>رفتن به نشانک بعدی (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0689" xml:space="preserve">
+    <value>حذف همه نشانک‌ها در سند</value>
+  </data>
+  <data name="Recreated_0690" xml:space="preserve">
+    <value>حذف تمام نشانک‌ها در این سند</value>
+  </data>
+  <data name="Recreated_0691" xml:space="preserve">
+    <value>نمایش پنجره ابزار نشانک‌ها (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0692" xml:space="preserve">
+    <value>ویرایش رویه (C#)…</value>
+  </data>
+  <data name="Recreated_0693" xml:space="preserve">
+    <value>ویرایش کلاس (C#)…</value>
+  </data>
+  <data name="Recreated_0694" xml:space="preserve">
+    <value>افزودن اعضای کلاس (C#)…</value>
+  </data>
+  <data name="Recreated_0695" xml:space="preserve">
+    <value>افزودن کلاس (C#)…</value>
+  </data>
+  <data name="Recreated_0697" xml:space="preserve">
+    <value>ویرایش دستورات IL… (رویه)</value>
+  </data>
+  <data name="Recreated_0698" xml:space="preserve">
+    <value>ویرایش IL (کل ماژول)…</value>
+  </data>
+  <data name="Recreated_0699" xml:space="preserve">
+    <value>رفتن به خط…</value>
+  </data>
+  <data name="Recreated_0701" xml:space="preserve">
+    <value>رفتن به سطر جدول MD…</value>
+  </data>
+  <data name="Recreated_0702" xml:space="preserve">
+    <value>رفتن به سطر جدول MD (توکن فعلی)</value>
+  </data>
+  <data name="Recreated_0704" xml:space="preserve">
+    <value>رفتن به Cctor جهانی</value>
+  </data>
+  <data name="Recreated_0707" xml:space="preserve">
+    <value>یافتن…</value>
+  </data>
+  <data name="Recreated_0708" xml:space="preserve">
+    <value>جایگزینی…</value>
+  </data>
+  <data name="Recreated_0714" xml:space="preserve">
+    <value>کپی بایت‌های هگز</value>
+  </data>
+  <data name="Recreated_0715" xml:space="preserve">
+    <value>کپی ASCII</value>
+  </data>
+  <data name="Recreated_0716" xml:space="preserve">
+    <value>کپی بایت‌های به سبک C</value>
+  </data>
+  <data name="Recreated_0717" xml:space="preserve">
+    <value>افزایشی</value>
+  </data>
+  <data name="Recreated_0718" xml:space="preserve">
+    <value>برای جستجو تایپ کنید</value>
+  </data>
+  <data name="Recreated_0719" xml:space="preserve">
+    <value>بزرگ‌نمایی (Ctrl+چرخ ماوس؛ Ctrl+0 بازنشانی)</value>
+  </data>
+  <data name="Recreated_0720" xml:space="preserve">
+    <value>آماده</value>
+  </data>
+  <data name="Recreated_0721" xml:space="preserve">
+    <value>سندی نیست</value>
+  </data>
+  <data name="Recreated_0722" xml:space="preserve">
+    <value>فایلی در این فهرست نیست.</value>
+  </data>
+  <data name="Recreated_0723" xml:space="preserve">
+    <value>فهرست داخلی فقط‌خواندنی</value>
+  </data>
+  <data name="Recreated_0724" xml:space="preserve">
+    <value>فهرست ذخیره‌شده</value>
+  </data>
+  <data name="Recreated_0725" xml:space="preserve">
+    <value>پیش‌فرض‌های نمایش برای ویرایشگر هگز (فایل ▸ باز کردن ویرایشگر هگز و عمل باز کردن ویرایشگر هگز در کاوشگر).</value>
+  </data>
+  <data name="Recreated_0726" xml:space="preserve">
+    <value>بایت در هر ردیف</value>
+  </data>
+  <data name="Recreated_0727" xml:space="preserve">
+    <value>انتخاب فونت…</value>
+  </data>
+  <data name="Recreated_0728" xml:space="preserve">
+    <value>تصاویر پس‌زمینه ویرایشگر هگز توسط نمایشگر هگز رندر نمی‌شوند؛ صفحه تصویر پس‌زمینه به نمایشگر متن فقط‌خواندنی اعمال می‌شود.</value>
+  </data>
+  <data name="Recreated_0729" xml:space="preserve">
+    <value>حافظه اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_0730" xml:space="preserve">
+    <value>پیش‌فرض‌های نمایش برای پنجره حافظه اشکال‌زدا. خواندن حافظه زنده از readMemory در DAP زمانی که آداپتور پشتیبانی کند استفاده می‌کند، در غیر این صورت جایگزین ClrMD حافظه واقعی فرایند را می‌خواند.</value>
+  </data>
+  <data name="Recreated_0731" xml:space="preserve">
+    <value>تصویری پشت نمایشگر متن فقط‌خواندنی (اسناد دیکامپایل‌شده C#/IL/VB) نشان می‌دهد.</value>
+  </data>
+  <data name="Recreated_0732" xml:space="preserve">
+    <value>فایل تصویر</value>
+  </data>
+  <data name="Recreated_0733" xml:space="preserve">
+    <value>مرور…</value>
+  </data>
+  <data name="Recreated_0734" xml:space="preserve">
+    <value>تنظیمات هنگام فشردن تأیید به‌صورت زنده اعمال می‌شوند؛ نمایشگر متن با تصویر، شفافیت و حالت کشش پیکربندی‌شده دوباره ترسیم می‌شود.</value>
+  </data>
+  <data name="Recreated_0735" xml:space="preserve">
+    <value>ویرایشگر کد — C# — عمومی</value>
+  </data>
+  <data name="Recreated_0736" xml:space="preserve">
+    <value>گزینه‌های زنده برای ویرایشگر کد C#/IL قابل ویرایش (پنجره‌های ویرایش کد و ویرایشگر IL درون‌خطی این کنترل‌ها را به اشتراک می‌گذارند).</value>
+  </data>
+  <data name="Recreated_0737" xml:space="preserve">
+    <value>ویرایشگر کد — C# — سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_0738" xml:space="preserve">
+    <value>ویرایشگر کد — C# — پیشرفته</value>
+  </data>
+  <data name="Recreated_0739" xml:space="preserve">
+    <value>صفحه C# — عمومی فضای مجازی، جداکننده‌های خط، نوارهای پیمایش و بزرگ‌نمایی را پیکربندی می‌کند؛ نمادهای بصری پیوستگی کلمات، انواع خطوط ساختار بلوک، حداقل فاصله خطوط و کلیدهای حاشیه انتخاب در ویرایشگر قابل ویرایش ارائه نمی‌شوند.</value>
+  </data>
+  <data name="Recreated_0740" xml:space="preserve">
+    <value>REPL — C# تعاملی</value>
+  </data>
+  <data name="Recreated_0741" xml:space="preserve">
+    <value>برنامه</value>
+  </data>
+  <data name="Recreated_0742" xml:space="preserve">
+    <value>بررسی به‌روزرسانی‌ها</value>
+  </data>
+  <data name="Recreated_0743" xml:space="preserve">
+    <value>پاک کردن همه هشدارها</value>
+  </data>
+  <data name="Recreated_0744" xml:space="preserve">
+    <value>بازنشانی به‌روزرسانی‌های نادیده‌گرفته‌شده</value>
+  </data>
+  <data name="Recreated_0745" xml:space="preserve">
+    <value>فونت‌های سیستم نصب‌شده</value>
+  </data>
+  <data name="Recreated_0746" xml:space="preserve">
+    <value>فونت‌های انتخاب‌شده به دسته‌ای که در بالا انتخاب شده (ویرایشگر متن یا پنجره خروجی) اعمال می‌شوند. فونت‌های ویرایشگر هگز در صفحه ویرایشگر هگز پیکربندی می‌شوند.</value>
+  </data>
+  <data name="Recreated_0747" xml:space="preserve">
+    <value>نمایش</value>
+  </data>
+  <data name="Recreated_0748" xml:space="preserve">
+    <value>گزینه‌های نمایش توکن و ماژول به برچسب‌ها و راهنمای ابزار نشانک‌ها اعمال می‌شوند. گزینه‌های پارامتر/اعلان‌کننده/بازگشت/فضای نام/کلیدواژه ذخیره می‌شوند و جایی که عنوان نشانک شامل امضای فراداده دیکامپایل‌شده است اعمال می‌شوند.</value>
+  </data>
+  <data name="Recreated_0749" xml:space="preserve">
+    <value>نمایشگر فقط‌خواندنی از جداکننده‌های خط، انواع خطوط ساختار بلوک، حداقل فاصله خطوط، حاشیه‌ها، نمادهای پیوستگی کلمات، پیوندهای URL و نمایش نوار پیمایش پشتیبانی می‌کند؛ ClearType و کلیدهای مستقل فضای مجازی ارائه نمی‌شوند.</value>
+  </data>
+  <data name="Recreated_0750" xml:space="preserve">
+    <value>نمایشگر سربرگ‌ها را با اندازه سربرگ در صفحه سربرگ‌ها رندر می‌کند و سربرگ‌ها را تبدیل نمی‌کند (متن فقط‌خواندنی قابل ویرایش نیست).</value>
+  </data>
+  <data name="Recreated_0751" xml:space="preserve">
+    <value>(گروه سربرگ دیگری نیست)</value>
+  </data>
+  <data name="Recreated_0752" xml:space="preserve">
+    <value>(فایل اخیری نیست)</value>
+  </data>
+  <data name="Recreated_0753" xml:space="preserve">
+    <value>(سربرگ بازی نیست)</value>
+  </data>
+  <data name="Recreated_0754" xml:space="preserve">
+    <value>۸ بایت</value>
+  </data>
+  <data name="Recreated_0755" xml:space="preserve">
+    <value>۱۶ بایت</value>
+  </data>
+  <data name="Recreated_0756" xml:space="preserve">
+    <value>۳۲ بایت</value>
+  </data>
+  <data name="Recreated_0757" xml:space="preserve">
+    <value>نمایش ستون ASCII</value>
+  </data>
+  <data name="Recreated_0758" xml:space="preserve">
+    <value>استفاده از ارقام هگزادسیمال کوچک</value>
+  </data>
+  <data name="Recreated_0759" xml:space="preserve">
+    <value>فعال‌سازی تصویر پس‌زمینه</value>
+  </data>
+  <data name="Recreated_0760" xml:space="preserve">
+    <value>اعمال روی نمایشگر متن</value>
+  </data>
+  <data name="Recreated_0761" xml:space="preserve">
+    <value>انتخاب تصویر پس‌زمینه</value>
+  </data>
+  <data name="Recreated_0762" xml:space="preserve">
+    <value>شفافیت (۰–۱)</value>
+  </data>
+  <data name="Recreated_0763" xml:space="preserve">
+    <value>یکنواخت</value>
+  </data>
+  <data name="Recreated_0764" xml:space="preserve">
+    <value>یکنواخت تا پرکردن</value>
+  </data>
+  <data name="Recreated_0765" xml:space="preserve">
+    <value>پر کردن</value>
+  </data>
+  <data name="Recreated_0766" xml:space="preserve">
+    <value>هیچ (مرکز)</value>
+  </data>
+  <data name="Recreated_0767" xml:space="preserve">
+    <value>پیوستگی کلمات</value>
+  </data>
+  <data name="Recreated_0768" xml:space="preserve">
+    <value>اندازه سربرگ (۱–۶۰)</value>
+  </data>
+  <data name="Recreated_0769" xml:space="preserve">
+    <value>اندازه تورفتگی (۱–۱۶)</value>
+  </data>
+  <data name="Recreated_0770" xml:space="preserve">
+    <value>تبدیل سربرگ‌ها به فاصله</value>
+  </data>
+  <data name="Recreated_0771" xml:space="preserve">
+    <value>اجازه دادن به پیمایش زیر سند</value>
+  </data>
+  <data name="Recreated_0772" xml:space="preserve">
+    <value>نمایش پایان خط</value>
+  </data>
+  <data name="Recreated_0773" xml:space="preserve">
+    <value>اندازه سربرگ</value>
+  </data>
+  <data name="Recreated_0774" xml:space="preserve">
+    <value>بزرگ‌نمایی با Ctrl+چرخ ماوس</value>
+  </data>
+  <data name="Recreated_0775" xml:space="preserve">
+    <value>اجازه دادن به بیش از یک نمونه</value>
+  </data>
+  <data name="Recreated_0776" xml:space="preserve">
+    <value>در حالت غیرفعال، اجرای مجدد dnSpy آرگومان‌هایش را از طریق سوکت تک‌نمونه به نمونه در حال اجرا می‌فرستد. پرچم --multiple همیشه نمونه جدیدی شروع می‌کند.</value>
+  </data>
+  <data name="Recreated_0777" xml:space="preserve">
+    <value>نمایش زمان راه‌اندازی در خروجی</value>
+  </data>
+  <data name="Recreated_0778" xml:space="preserve">
+    <value>نمایش همه پوسته‌ها (از جمله کنتراست بالا)</value>
+  </data>
+  <data name="Recreated_0779" xml:space="preserve">
+    <value>ClearAllWarningsButton</value>
+  </data>
+  <data name="Recreated_0780" xml:space="preserve">
+    <value>ResetIgnoredUpdatesButton</value>
+  </data>
+  <data name="Recreated_0781" xml:space="preserve">
+    <value>نمایش نظرات IL تولیدشده توسط دیکامپایلر (توکن‌ها، RVAها، مستندات XML، نظرات کد عملگر)</value>
+  </data>
+  <data name="Recreated_0782" xml:space="preserve">
+    <value>نمایش نام ماژول‌ها</value>
+  </data>
+  <data name="Recreated_0783" xml:space="preserve">
+    <value>نمایش انواع پارامتر</value>
+  </data>
+  <data name="Recreated_0784" xml:space="preserve">
+    <value>نمایش نام پارامترها</value>
+  </data>
+  <data name="Recreated_0785" xml:space="preserve">
+    <value>نمایش انواع اعلان‌کننده</value>
+  </data>
+  <data name="Recreated_0786" xml:space="preserve">
+    <value>نمایش انواع بازگشتی</value>
+  </data>
+  <data name="Recreated_0787" xml:space="preserve">
+    <value>نمایش فضاهای نام</value>
+  </data>
+  <data name="Recreated_0788" xml:space="preserve">
+    <value>نمایش کلیدواژه‌های نوع ذاتی</value>
+  </data>
+  <data name="Recreated_0789" xml:space="preserve">
+    <value>سبک نحو و گزینه‌های نمایش دیس‌اسمبلر x86. این گزینه‌ها با پنل دیس‌اسمبلی به اشتراک گذاشته می‌شوند و پیش‌نمایش زنده زیر را هدایت می‌کنند.</value>
+  </data>
+  <data name="Recreated_0790" xml:space="preserve">
+    <value>سبک نحو</value>
+  </data>
+  <data name="Recreated_0791" xml:space="preserve">
+    <value>GAS (AT&amp;T)</value>
+  </data>
+  <data name="Recreated_0792" xml:space="preserve">
+    <value>خط خالی بین بلوک‌های پایه</value>
+  </data>
+  <data name="Recreated_0793" xml:space="preserve">
+    <value>فهرست خانواده فونت</value>
+  </data>
+  <data name="Recreated_0794" xml:space="preserve">
+    <value>مسیر فایل تصویر</value>
+  </data>
+  <data name="Recreated_0795" xml:space="preserve">
+    <value>ویرایشگر کد — VB — نوارهای پیمایش</value>
+  </data>
+  <data name="Recreated_0796" xml:space="preserve">
+    <value>ویرایش کد منبع Visual Basic در دسترس نیست؛ اسناد Visual Basic به‌صورت متن فقط‌خواندنی دیکامپایل می‌شوند و از صفحات نمایشگر متن استفاده می‌کنند.</value>
+  </data>
+  <data name="Recreated_0797" xml:space="preserve">
+    <value>ویرایشگر کد — VB — سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_0798" xml:space="preserve">
+    <value>ویرایشگر کد — VB — پیشرفته</value>
+  </data>
+  <data name="Recreated_0799" xml:space="preserve">
+    <value>0.##</value>
+  </data>
+  <data name="Recreated_0800" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="Recreated_0801" xml:space="preserve">
+    <value>شروع</value>
+  </data>
+  <data name="Recreated_0802" xml:space="preserve">
+    <value>ذخیره کد…</value>
+  </data>
+  <data name="Recreated_0803" xml:space="preserve">
+    <value>بستن همه سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_0804" xml:space="preserve">
+    <value>بستن همه به‌جز این</value>
+  </data>
+  <data name="Recreated_0805" xml:space="preserve">
+    <value>سربرگ جدید</value>
+  </data>
+  <data name="Recreated_0806" xml:space="preserve">
+    <value>گروه سربرگ افقی جدید</value>
+  </data>
+  <data name="Recreated_0807" xml:space="preserve">
+    <value>گروه سربرگ عمودی جدید</value>
+  </data>
+  <data name="Recreated_0808" xml:space="preserve">
+    <value>انتقال به گروه سربرگ بعدی</value>
+  </data>
+  <data name="Recreated_0809" xml:space="preserve">
+    <value>انتقال به گروه سربرگ قبلی</value>
+  </data>
+  <data name="Recreated_0810" xml:space="preserve">
+    <value>باز کردن از _GAC…</value>
+  </data>
+  <data name="Recreated_0811" xml:space="preserve">
+    <value>باز کردن _فهرست…</value>
+  </data>
+  <data name="Recreated_0812" xml:space="preserve">
+    <value>_فایل‌های اخیر</value>
+  </data>
+  <data name="Recreated_0813" xml:space="preserve">
+    <value>_خروجی به پروژه…</value>
+  </data>
+  <data name="Recreated_0814" xml:space="preserve">
+    <value>_ذخیره کد…</value>
+  </data>
+  <data name="Recreated_0815" xml:space="preserve">
+    <value>بارگذاری مجدد _همه اسمبلی‌ها</value>
+  </data>
+  <data name="Recreated_0816" xml:space="preserve">
+    <value>مرتب‌سازی اسمبلی‌ها</value>
+  </data>
+  <data name="Recreated_0817" xml:space="preserve">
+    <value>_تنظیمات…</value>
+  </data>
+  <data name="Recreated_0818" xml:space="preserve">
+    <value>_جستجوی افزایشی</value>
+  </data>
+  <data name="Recreated_0819" xml:space="preserve">
+    <value>یافتن _بعدی</value>
+  </data>
+  <data name="Recreated_0820" xml:space="preserve">
+    <value>یافتن _قبلی</value>
+  </data>
+  <data name="Recreated_0821" xml:space="preserve">
+    <value>رفتن به _توکن MD…</value>
+  </data>
+  <data name="Recreated_0822" xml:space="preserve">
+    <value>_نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0823" xml:space="preserve">
+    <value>_نشانک بعدی</value>
+  </data>
+  <data name="Recreated_0824" xml:space="preserve">
+    <value>نشانک بعدی در سند</value>
+  </data>
+  <data name="Recreated_0825" xml:space="preserve">
+    <value>نشانک قبلی در سند</value>
+  </data>
+  <data name="Recreated_0826" xml:space="preserve">
+    <value>پاک کردن همه نشانک‌ها در سند</value>
+  </data>
+  <data name="Recreated_0827" xml:space="preserve">
+    <value>فعال‌سازی همه نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0828" xml:space="preserve">
+    <value>غیرفعال‌سازی همه نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0829" xml:space="preserve">
+    <value>پیوستگی کلمات</value>
+  </data>
+  <data name="Recreated_0830" xml:space="preserve">
+    <value>برجسته‌سازی خط فعلی</value>
+  </data>
+  <data name="Recreated_0831" xml:space="preserve">
+    <value>_تمام صفحه</value>
+  </data>
+  <data name="Recreated_0832" xml:space="preserve">
+    <value>جمع کردن _گره‌های نمای درختی</value>
+  </data>
+  <data name="Recreated_0833" xml:space="preserve">
+    <value>_کاوشگر اسمبلی</value>
+  </data>
+  <data name="Recreated_0834" xml:space="preserve">
+    <value>_گزینه‌ها…</value>
+  </data>
+  <data name="Recreated_0835" xml:space="preserve">
+    <value>_پنجره‌ها</value>
+  </data>
+  <data name="Recreated_0836" xml:space="preserve">
+    <value>_سربرگ جدید</value>
+  </data>
+  <data name="Recreated_0837" xml:space="preserve">
+    <value>_گروه سربرگ افقی جدید</value>
+  </data>
+  <data name="Recreated_0838" xml:space="preserve">
+    <value>_گروه سربرگ عمودی جدید</value>
+  </data>
+  <data name="Recreated_0839" xml:space="preserve">
+    <value>_انتقال به گروه سربرگ بعدی</value>
+  </data>
+  <data name="Recreated_0840" xml:space="preserve">
+    <value>_انتقال به گروه سربرگ قبلی</value>
+  </data>
+  <data name="Recreated_0841" xml:space="preserve">
+    <value>_بستن گروه سربرگ</value>
+  </data>
+  <data name="Recreated_0842" xml:space="preserve">
+    <value>_ادغام همه گروه‌های سربرگ</value>
+  </data>
+  <data name="Recreated_0843" xml:space="preserve">
+    <value>بستن _همه سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_0844" xml:space="preserve">
+    <value>_پنجره‌ها…</value>
+  </data>
+  <data name="Recreated_0845" xml:space="preserve">
+    <value>جدیدترین _نسخه</value>
+  </data>
+  <data name="Recreated_0846" xml:space="preserve">
+    <value>کاوشگر اسمبلی</value>
+  </data>
+  <data name="Recreated_0847" xml:space="preserve">
+    <value>گزینه‌ها</value>
+  </data>
+  <data name="Recreated_0848" xml:space="preserve">
+    <value>پنجره خروجی</value>
+  </data>
+  <data name="Recreated_0849" xml:space="preserve">
+    <value>تأیید</value>
+  </data>
+  <data name="Recreated_0850" xml:space="preserve">
+    <value>فعال‌سازی</value>
+  </data>
+  <data name="Recreated_0851" xml:space="preserve">
+    <value>بستن پنجره</value>
+  </data>
+  <data name="Recreated_0852" xml:space="preserve">
+    <value>فهرست‌های ذخیره‌شده</value>
+  </data>
+  <data name="Recreated_0853" xml:space="preserve">
+    <value>جدید…</value>
+  </data>
+  <data name="Recreated_0854" xml:space="preserve">
+    <value>نمایش تکراری‌ها</value>
+  </data>
+  <data name="Recreated_0855" xml:space="preserve">
+    <value>فعال‌سازی همه نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0856" xml:space="preserve">
+    <value>غیرفعال‌سازی همه نشانک‌ها</value>
+  </data>
+  <data name="Recreated_0857" xml:space="preserve">
+    <value>برچسب‌ها</value>
+  </data>
+  <data name="Recreated_0858" xml:space="preserve">
+    <value>شماره‌های خط</value>
+  </data>
+  <data name="Recreated_0859" xml:space="preserve">
+    <value>جایگزینی بعدی</value>
+  </data>
+  <data name="Recreated_0860" xml:space="preserve">
+    <value>جایگزینی همه</value>
+  </data>
+  <data name="Recreated_0861" xml:space="preserve">
+    <value>نشانک قبلی</value>
+  </data>
+  <data name="Recreated_0862" xml:space="preserve">
+    <value>نشانک بعدی</value>
+  </data>
+  <data name="Recreated_0863" xml:space="preserve">
+    <value>باز کردن در سربرگ جدید</value>
+  </data>
+  <data name="Recreated_0864" xml:space="preserve">
+    <value>رفتن به توکن MD…</value>
+  </data>
+  <data name="Recreated_0865" xml:space="preserve">
+    <value>رفتن به نقطه ورود</value>
+  </data>
+  <data name="Recreated_0866" xml:space="preserve">
+    <value>کپی توکن MD</value>
+  </data>
+  <data name="Recreated_0867" xml:space="preserve">
+    <value>جستجو در MSDN</value>
+  </data>
+  <data name="Recreated_0868" xml:space="preserve">
+    <value>یافتن بعدی</value>
+  </data>
+  <data name="Recreated_0869" xml:space="preserve">
+    <value>یافتن قبلی</value>
+  </data>
+  <data name="Recreated_0870" xml:space="preserve">
+    <value>کپی</value>
+  </data>
+  <data name="Recreated_0871" xml:space="preserve">
+    <value>انتخاب همه</value>
+  </data>
+  <data name="Recreated_0872" xml:space="preserve">
+    <value>رفتن به آفست…</value>
+  </data>
+  <data name="Recreated_0873" xml:space="preserve">
+    <value>نوع محصورکننده‌ای برای ویرایش فراداده در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_0874" xml:space="preserve">
+    <value>ویرایش نوع در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_0875" xml:space="preserve">
+    <value>در محل نشانگر توکن فراداده‌ای نیست.</value>
+  </data>
+  <data name="Recreated_0876" xml:space="preserve">
+    <value>رفتن به سطر جدول MD ({0})</value>
+  </data>
+  <data name="Recreated_0877" xml:space="preserve">
+    <value>افزودن نقطه توقف</value>
+  </data>
+  <data name="Recreated_0878" xml:space="preserve">
+    <value>حذف نقطه توقف</value>
+  </data>
+  <data name="Recreated_0879" xml:space="preserve">
+    <value>فعال‌سازی نقطه توقف</value>
+  </data>
+  <data name="Recreated_0880" xml:space="preserve">
+    <value>در موقعیت فعلی نوعی برای نقطه توقف کلاس در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_0881" xml:space="preserve">
+    <value>برای استفاده از ویرایش رویه (C#)، یک رویه، ویژگی، فیلد یا رویداد را در سند یا کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_0882" xml:space="preserve">
+    <value>برای ویرایش دستورات IL، یک رویه با بدنه CIL در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_0883" xml:space="preserve">
+    <value>برای جایگزینی بدنه با استاب، یک رویه با بدنه CIL انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_0884" xml:space="preserve">
+    <value>برای کپی بایت‌های IL، یک رویه با بدنه CIL انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_0885" xml:space="preserve">
+    <value>نمادی برای تحلیل در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_0886" xml:space="preserve">
+    <value>IL همراه C#</value>
+  </data>
+  <data name="Recreated_0887" xml:space="preserve">
+    <value>_Visual Basic تعاملی</value>
+  </data>
+  <data name="Recreated_0888" xml:space="preserve">
+    <value>تبدیل NetModule به _اسمبلی</value>
+  </data>
+  <data name="Recreated_0889" xml:space="preserve">
+    <value>تبدیل اسمبلی به Net_Module</value>
+  </data>
+  <data name="Recreated_0890" xml:space="preserve">
+    <value>_ادغام با اسمبلی…</value>
+  </data>
+  <data name="Recreated_0891" xml:space="preserve">
+    <value>افزودن NetModule _جدید به اسمبلی…</value>
+  </data>
+  <data name="Recreated_0892" xml:space="preserve">
+    <value>افزودن NetModule _موجود به اسمبلی…</value>
+  </data>
+  <data name="Recreated_0893" xml:space="preserve">
+    <value>_حذف NetModule از اسمبلی</value>
+  </data>
+  <data name="Recreated_0894" xml:space="preserve">
+    <value>ویرایش صفت‌های اسمبلی (C#)…</value>
+  </data>
+  <data name="Recreated_0895" xml:space="preserve">
+    <value>ارجاعات رشته‌ای</value>
+  </data>
+  <data name="Recreated_0896" xml:space="preserve">
+    <value>بزرگ‌نمایی با چرخ ماوس (Ctrl+چرخ ماوس)</value>
+  </data>
+  <data name="Recreated_0897" xml:space="preserve">
+    <value>نمایش کنترل بزرگ‌نمایی</value>
+  </data>
+  <data name="Recreated_0898" xml:space="preserve">
+    <value>نمایش جداکننده‌های خط</value>
+  </data>
+  <data name="Recreated_0899" xml:space="preserve">
+    <value>استفاده از فضای مجازی</value>
+  </data>
+  <data name="Recreated_0900" xml:space="preserve">
+    <value>نوار پیمایش افقی</value>
+  </data>
+  <data name="Recreated_0901" xml:space="preserve">
+    <value>خودکار</value>
+  </data>
+  <data name="Recreated_0902" xml:space="preserve">
+    <value>قابل مشاهده</value>
+  </data>
+  <data name="Recreated_0903" xml:space="preserve">
+    <value>پنهان</value>
+  </data>
+  <data name="Recreated_0904" xml:space="preserve">
+    <value>غیرفعال</value>
+  </data>
+  <data name="Recreated_0905" xml:space="preserve">
+    <value>نوار پیمایش عمودی</value>
+  </data>
+  <data name="Recreated_0906" xml:space="preserve">
+    <value>AvaloniaEdit کلید حاشیه انتخاب یا تنظیم ClearType را ارائه نمی‌دهد؛ این گزینه‌ها برای ویرایشگر کد ارائه نمی‌شوند.</value>
+  </data>
+  <data name="Recreated_0907" xml:space="preserve">
+    <value>خطوط ساختار بلوک</value>
+  </data>
+  <data name="Recreated_0908" xml:space="preserve">
+    <value>پیوسته</value>
+  </data>
+  <data name="Recreated_0909" xml:space="preserve">
+    <value>نقطه‌چین ۱</value>
+  </data>
+  <data name="Recreated_0910" xml:space="preserve">
+    <value>نقطه‌چین ۲</value>
+  </data>
+  <data name="Recreated_0911" xml:space="preserve">
+    <value>نقطه‌چین ۳</value>
+  </data>
+  <data name="Recreated_0912" xml:space="preserve">
+    <value>نقطه‌چین ۴</value>
+  </data>
+  <data name="Recreated_0913" xml:space="preserve">
+    <value>نمایش حاشیه انتخاب</value>
+  </data>
+  <data name="Recreated_0914" xml:space="preserve">
+    <value>نمایش حاشیه نماد</value>
+  </data>
+  <data name="Recreated_0915" xml:space="preserve">
+    <value>حداقل فاصله خطوط (حذف پیکسل‌های عمودی اضافی)</value>
+  </data>
+  <data name="Recreated_0916" xml:space="preserve">
+    <value>نمایش نمادهای بصری پیوستگی کلمات</value>
+  </data>
+  <data name="Recreated_0917" xml:space="preserve">
+    <value>نمایش URLها به‌صورت پیوندهای ابرمتنی (برای باز کردن Ctrl+کلیک کنید)</value>
+  </data>
+  <data name="Recreated_0918" xml:space="preserve">
+    <value>ClearType یک تنظیم رندر متن فقط مخصوص WPF است و در این نمایشگر Avalonia ارائه نمی‌شود؛ فضای مجازی در ویرایشگر کد قابل ویرایش و پنجره خروجی در دسترس است.</value>
+  </data>
+  <data name="Recreated_0919" xml:space="preserve">
+    <value>نمایش فضای مجازی</value>
+  </data>
+  <data name="Recreated_0920" xml:space="preserve">
+    <value>توسط آداپتور netcoredbg پشتیبانی نمی‌شود (پنل‌های اشکال‌زدا متن ساده هستند).</value>
+  </data>
+  <data name="Recreated_0921" xml:space="preserve">
+    <value>توسط آداپتور netcoredbg پشتیبانی نمی‌شود.</value>
+  </data>
+  <data name="Recreated_0922" xml:space="preserve">
+    <value>ارزیابی ویژگی، فراخوانی توابع و تبدیل به رشته توسط آداپتور netcoredbg پشتیبانی نمی‌شوند.</value>
+  </data>
+  <data name="Recreated_0923" xml:space="preserve">
+    <value>حلقه گام‌برداری سمت کلاینت: از رویه‌های ویژگی/عملگر بیرون می‌رود.</value>
+  </data>
+  <data name="Recreated_0924" xml:space="preserve">
+    <value>گرفتن خروجی کنسول DAP: در حالت خاموش، stdout/stderr برنامه نمایش داده یا آینه نمی‌شود.</value>
+  </data>
+  <data name="Recreated_0925" xml:space="preserve">
+    <value>حلقه گام‌برداری سمت کلاینت.</value>
+  </data>
+  <data name="Recreated_0926" xml:space="preserve">
+    <value>فیلتر توقف سمت کلاینت (هنگامی کار می‌کند که توقف روی همه استثناها خاموش باشد).</value>
+  </data>
+  <data name="Recreated_0927" xml:space="preserve">
+    <value>توسط آداپتور netcoredbg پشتیبانی نمی‌شود (فراداده منسوخ در متغیرهای DAP وجود ندارد).</value>
+  </data>
+  <data name="Recreated_0928" xml:space="preserve">
+    <value>netcoredbg DAP مقادیر بازگشتی را ارائه نمی‌دهد (اگر آداپتور آینده‌ای آن‌ها را فراهم کند نشان داده می‌شوند).</value>
+  </data>
+  <data name="Recreated_0929" xml:space="preserve">
+    <value>دسته‌های ثبت‌کننده خروجی اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_0930" xml:space="preserve">
+    <value>کلیدهای دسته ذخیره‌شده برای پنل خروجی پنجره اشکال‌زدا؛ دسته‌های فعال همچنین هنگام علامت‌خوردن 'ثبت خروجی نشست اشکال‌زدایی' در پنجره خروجی اصلی آینه می‌شوند.</value>
+  </data>
+  <data name="Recreated_0931" xml:space="preserve">
+    <value>stdout برنامه</value>
+  </data>
+  <data name="Recreated_0932" xml:space="preserve">
+    <value>stderr برنامه</value>
+  </data>
+  <data name="Recreated_0933" xml:space="preserve">
+    <value>پیام‌های اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_0934" xml:space="preserve">
+    <value>رویدادهای ماژول</value>
+  </data>
+  <data name="Recreated_0935" xml:space="preserve">
+    <value>رویدادهای نخ</value>
+  </data>
+  <data name="Recreated_0936" xml:space="preserve">
+    <value>رویدادهای فرایند</value>
+  </data>
+  <data name="Recreated_0937" xml:space="preserve">
+    <value>رویدادهای استثنا</value>
+  </data>
+  <data name="Recreated_0938" xml:space="preserve">
+    <value>نمایش پنجره پشته فراخوانی</value>
+  </data>
+  <data name="Recreated_0939" xml:space="preserve">
+    <value>نام ماژول‌ها</value>
+  </data>
+  <data name="Recreated_0940" xml:space="preserve">
+    <value>انواع پارامتر</value>
+  </data>
+  <data name="Recreated_0941" xml:space="preserve">
+    <value>نام پارامترها</value>
+  </data>
+  <data name="Recreated_0942" xml:space="preserve">
+    <value>مقادیر پارامتر</value>
+  </data>
+  <data name="Recreated_0943" xml:space="preserve">
+    <value>نوع اعلان‌کننده</value>
+  </data>
+  <data name="Recreated_0944" xml:space="preserve">
+    <value>نوع بازگشتی</value>
+  </data>
+  <data name="Recreated_0945" xml:space="preserve">
+    <value>توکن‌های فراداده</value>
+  </data>
+  <data name="Recreated_0946" xml:space="preserve">
+    <value>کلیدواژه‌های ذاتی</value>
+  </data>
+  <data name="Recreated_0947" xml:space="preserve">
+    <value>سرور MCP</value>
+  </data>
+  <data name="Recreated_0948" xml:space="preserve">
+    <value>سرور Model Context Protocol درون‌برنامه‌ای روی loopback. ابزارها و منابع BepInEx را از طریق Streamable HTTP (POST/GET /) و SSE قدیمی (GET /sse، POST /message?sessionId=) ارائه می‌دهد.</value>
+  </data>
+  <data name="Recreated_0949" xml:space="preserve">
+    <value>فعال‌سازی سرور HTTP MCP درون‌برنامه‌ای</value>
+  </data>
+  <data name="Recreated_0950" xml:space="preserve">
+    <value>میزبان</value>
+  </data>
+  <data name="Recreated_0951" xml:space="preserve">
+    <value>درگاه</value>
+  </data>
+  <data name="Recreated_0952" xml:space="preserve">
+    <value>سرور همیشه به loopback (127.0.0.1 / ::1) متصل می‌شود. اگر درگاه پیکربندی‌شده مشغول باشد، درگاه آزاد بعدی در محدوده استفاده می‌شود. شروع/توقف هنگام فشردن تأیید به‌صورت زنده انجام می‌شود؛ /health وضعیت JSON را برمی‌گرداند.</value>
+  </data>
+  <data name="Recreated_0953" xml:space="preserve">
+    <value>گزارش زنده</value>
+  </data>
+  <data name="Recreated_0954" xml:space="preserve">
+    <value>بارگذاری مجدد افزونه‌ها</value>
+  </data>
+  <data name="Recreated_0955" xml:space="preserve">
+    <value>باز کردن پوشه افزونه‌ها</value>
+  </data>
+  <data name="Recreated_0956" xml:space="preserve">
+    <value>کپی گزارش</value>
+  </data>
+  <data name="Recreated_0957" xml:space="preserve">
+    <value>افزونه‌های ناموفق</value>
+  </data>
+  <data name="Recreated_0958" xml:space="preserve">
+    <value>زبان:</value>
+  </data>
+  <data name="Recreated_0959" xml:space="preserve">
+    <value>تغییر زبان REPL (C# / VB)</value>
+  </data>
+  <data name="Recreated_0960" xml:space="preserve">
+    <value>لغو اسکریپت در حال اجرا</value>
+  </data>
+  <data name="Recreated_0961" xml:space="preserve">
+    <value>ذخیره XAML…</value>
+  </data>
+  <data name="Recreated_0962" xml:space="preserve">
+    <value>اجرا تا نشانگر</value>
+  </data>
+  <data name="Recreated_0963" xml:space="preserve">
+    <value>تعیین نقطه توقف موقت در خط فعلی، ادامه و حذف آن هنگام توقف اجرا (Ctrl+F10)</value>
+  </data>
+  <data name="Recreated_0964" xml:space="preserve">
+    <value>نمایش در ویرایشگر هگز</value>
+  </data>
+  <data name="Recreated_0965" xml:space="preserve">
+    <value>ادغام با اسمبلی…</value>
+  </data>
+  <data name="Recreated_0966" xml:space="preserve">
+    <value>تبدیل NetModule به اسمبلی</value>
+  </data>
+  <data name="Recreated_0967" xml:space="preserve">
+    <value>تبدیل اسمبلی به NetModule</value>
+  </data>
+  <data name="Recreated_0968" xml:space="preserve">
+    <value>رفتن به نشانی…</value>
+  </data>
+  <data name="Recreated_0969" xml:space="preserve">
+    <value>رفتن به توکن فراداده…</value>
+  </data>
+  <data name="Recreated_0970" xml:space="preserve">
+    <value>رفتن به سطر جدول فراداده…</value>
+  </data>
+  <data name="Recreated_0971" xml:space="preserve">
+    <value>واگرد</value>
+  </data>
+  <data name="Recreated_0972" xml:space="preserve">
+    <value>انجام مجدد</value>
+  </data>
+  <data name="Recreated_0973" xml:space="preserve">
+    <value>حالت درج</value>
+  </data>
+  <data name="Recreated_0974" xml:space="preserve">
+    <value>پر کردن انتخاب…</value>
+  </data>
+  <data name="Recreated_0975" xml:space="preserve">
+    <value>مرتب‌سازی جدول فراداده</value>
+  </data>
+  <data name="Recreated_0976" xml:space="preserve">
+    <value>بایت‌های هگز</value>
+  </data>
+  <data name="Recreated_0977" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Recreated_0978" xml:space="preserve">
+    <value>بایت‌های به سبک C</value>
+  </data>
+  <data name="Recreated_0979" xml:space="preserve">
+    <value>آرایه بایت C#</value>
+  </data>
+  <data name="Recreated_0980" xml:space="preserve">
+    <value>آرایه بایت VB</value>
+  </data>
+  <data name="Recreated_0981" xml:space="preserve">
+    <value>RVA</value>
+  </data>
+  <data name="Recreated_0982" xml:space="preserve">
+    <value>آفست فایل</value>
+  </data>
+  <data name="Recreated_0983" xml:space="preserve">
+    <value>مقدار</value>
+  </data>
+  <data name="Recreated_0984" xml:space="preserve">
+    <value>رشته UTF-8</value>
+  </data>
+  <data name="Recreated_0985" xml:space="preserve">
+    <value>رشته Unicode</value>
+  </data>
+  <data name="Recreated_0986" xml:space="preserve">
+    <value>جای‌گذاری</value>
+  </data>
+  <data name="Recreated_0987" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Recreated_0988" xml:space="preserve">
+    <value>Unicode</value>
+  </data>
+  <data name="Recreated_0989" xml:space="preserve">
+    <value>آرایه C#</value>
+  </data>
+  <data name="Recreated_0990" xml:space="preserve">
+    <value>آرایه VB</value>
+  </data>
+  <data name="Recreated_0991" xml:space="preserve">
+    <value>UTF-8 با طول</value>
+  </data>
+  <data name="Recreated_0992" xml:space="preserve">
+    <value>Unicode با طول</value>
+  </data>
+  <data name="Recreated_0993" xml:space="preserve">
+    <value>بلاب فراداده</value>
+  </data>
+  <data name="Recreated_0994" xml:space="preserve">
+    <value>ذخیره هگز</value>
+  </data>
+  <data name="Recreated_0995" xml:space="preserve">
+    <value>بایت‌های ASCII یا هگز (مثلاً 48 65 یا 0x4865)</value>
+  </data>
+  <data name="Recreated_0996" xml:space="preserve">
+    <value>پاک کردن جستجو</value>
+  </data>
+  <data name="Recreated_0997" xml:space="preserve">
+    <value>بایت/ردیف</value>
+  </data>
+  <data name="Recreated_0998" xml:space="preserve">
+    <value>حروف کوچک</value>
+  </data>
+  <data name="Recreated_0999" xml:space="preserve">
+    <value>گروه</value>
+  </data>
+  <data name="Recreated_1000" xml:space="preserve">
+    <value>نمایش نوار پیمایش افقی و عمودی برای ویرایشگر کد C# در صفحه C# — عمومی پیکربندی می‌شود.</value>
+  </data>
+  <data name="Recreated_1001" xml:space="preserve">
+    <value>نمایش نوار پیمایش افقی و عمودی برای نمایشگر متن فقط‌خواندنی در صفحه نمایشگر متن — پیشرفته پیکربندی می‌شود.</value>
+  </data>
+  <data name="Recreated_1002" xml:space="preserve">
+    <value>REPL — Visual Basic تعاملی</value>
+  </data>
+  <data name="Recreated_1003" xml:space="preserve">
+    <value>گزینه‌هایی برای REPL تعاملی Visual Basic. انتخابگر C# / VB در نوار ابزار REPL زبان‌ها را تغییر می‌دهد.</value>
+  </data>
+  <data name="Recreated_1004" xml:space="preserve">
+    <value>اندازه تورفتگی، تبدیل سربرگ، بزرگ‌نمایی با چرخ ماوس و بزرگ‌نمایی به هر دو زبان REPL اعمال می‌شوند و در صفحه C# تعاملی پیکربندی می‌شوند.</value>
+  </data>
+  <data name="Recreated_1005" xml:space="preserve">
+    <value>برای نسخه جدیدتر، فید انتشارهای GitHub مربوط به dnSpyEx را بررسی کنید.</value>
+  </data>
+  <data name="Recreated_1006" xml:space="preserve">
+    <value>کپی اطلاعات نسخه، زمان اجرا، نمایه و افزونه در کلیپ‌بورد.</value>
   </data>
 </root>

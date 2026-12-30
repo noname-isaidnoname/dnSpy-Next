@@ -2069,4 +2069,2848 @@ Filtro pode ser alterado nas opções do Explorador Assembly.</value>
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>OpCode</value>
   </data>
+  <data name="Button_SaveCode" xml:space="preserve">
+    <value>_Guardar código...</value>
+  </data>
+  <data name="CopyFullNameCommand" xml:space="preserve">
+    <value>Copiar nome completo</value>
+  </data>
+  <data name="Options_Misc_CheckForUpdatesOnStartup" xml:space="preserve">
+    <value>Procurar atualizações ao iniciar</value>
+  </data>
+  <data name="Options_Misc_Button_ResetIgnoredUpdates" xml:space="preserve">
+    <value>Repor atualizações ignoradas</value>
+  </data>
+  <data name="RestartAsAdministratorCommand" xml:space="preserve">
+    <value>Reiniciar como administrador</value>
+  </data>
+  <data name="SavingCode" xml:space="preserve">
+    <value>A guardar...</value>
+  </data>
+  <data name="DisplaySettings_RestoreAssemblies" xml:space="preserve">
+    <value>Restaurar assemblies ao iniciar</value>
+  </data>
+  <data name="ExportToProject_UseSDKStyleProjectFormat" xml:space="preserve">
+    <value>_Utilizar formato de projeto estilo SDK</value>
+  </data>
+  <data name="ExportToProject_WarningLogMsg" xml:space="preserve">
+    <value>Registo de avisos</value>
+  </data>
+  <data name="AboutScreen_CheckForUpdates" xml:space="preserve">
+    <value>Procurar atualizações</value>
+  </data>
+  <data name="AboutScreen_CheckingForUpdates" xml:space="preserve">
+    <value>A procurar atualizações...</value>
+  </data>
+  <data name="AboutScreen_FailedToRetrieveUpdateInfo" xml:space="preserve">
+    <value>Não foi possível obter as informações de atualização!</value>
+  </data>
+  <data name="AboutScreen_NewUpdateAvailable" xml:space="preserve">
+    <value>Está disponível uma nova versão do dnSpy: {0}. Pretende abrir a página de transferência?</value>
+  </data>
+  <data name="AboutScreen_RunningLatestVersion" xml:space="preserve">
+    <value>Está a utilizar a versão mais recente do dnSpy!</value>
+  </data>
+  <data name="SearchWindow_SearchCompilerGeneratedMembers" xml:space="preserve">
+    <value>Procurar membros gerados pelo compilador</value>
+  </data>
+  <data name="InfoBar_NewUpdateAvailable" xml:space="preserve">
+    <value>Está disponível uma nova versão do dnSpy: {0}</value>
+  </data>
+  <data name="InfoBar_OpenDownloadPage" xml:space="preserve">
+    <value>Abrir página de transferência</value>
+  </data>
+  <data name="InfoBar_IgnoreThisUpdate" xml:space="preserve">
+    <value>Ignorar esta atualização</value>
+  </data>
+  <data name="Recreated_0005" xml:space="preserve">
+    <value>Fechar todos os separadores exceto este (Janela)</value>
+  </data>
+  <data name="Recreated_0006" xml:space="preserve">
+    <value>Fechar todos os grupos exceto este</value>
+  </data>
+  <data name="Recreated_0012" xml:space="preserve">
+    <value>✕</value>
+  </data>
+  <data name="Recreated_0013" xml:space="preserve">
+    <value>Fechar (Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0014" xml:space="preserve">
+    <value>Fechar todos os documentos</value>
+  </data>
+  <data name="Recreated_0015" xml:space="preserve">
+    <value>_Abrir assembly…</value>
+  </data>
+  <data name="Recreated_0018" xml:space="preserve">
+    <value>Criar _assembly…</value>
+  </data>
+  <data name="Recreated_0019" xml:space="preserve">
+    <value>Criar _NetModule…</value>
+  </data>
+  <data name="Recreated_0022" xml:space="preserve">
+    <value>Descompilar _módulo</value>
+  </data>
+  <data name="Recreated_0023" xml:space="preserve">
+    <value>Abrir _editor hexadecimal</value>
+  </data>
+  <data name="Recreated_0025" xml:space="preserve">
+    <value>Guardar _tudo</value>
+  </data>
+  <data name="Recreated_0026" xml:space="preserve">
+    <value>Guardar assembly _como…</value>
+  </data>
+  <data name="Recreated_0027" xml:space="preserve">
+    <value>Guardar _módulo…</value>
+  </data>
+  <data name="Recreated_0028" xml:space="preserve">
+    <value>_Recarregar assembly</value>
+  </data>
+  <data name="Recreated_0030" xml:space="preserve">
+    <value>_Fechar separador</value>
+  </data>
+  <data name="Recreated_0031" xml:space="preserve">
+    <value>Fechar _todos os documentos</value>
+  </data>
+  <data name="Recreated_0032" xml:space="preserve">
+    <value>Fechar todos os _assemblies</value>
+  </data>
+  <data name="Recreated_0033" xml:space="preserve">
+    <value>Fechar módulos antigos em memória</value>
+  </data>
+  <data name="Recreated_0034" xml:space="preserve">
+    <value>Fechar todos os assemblies de framework</value>
+  </data>
+  <data name="Recreated_0035" xml:space="preserve">
+    <value>Fechar todos os ficheiros em falta</value>
+  </data>
+  <data name="Recreated_0038" xml:space="preserve">
+    <value>_Procurar…</value>
+  </data>
+  <data name="Recreated_0039" xml:space="preserve">
+    <value>_Substituir…</value>
+  </data>
+  <data name="Recreated_0043" xml:space="preserve">
+    <value>Procurar _assemblies…</value>
+  </data>
+  <data name="Recreated_0044" xml:space="preserve">
+    <value>Localizar _referências de cadeia no módulo</value>
+  </data>
+  <data name="Recreated_0045" xml:space="preserve">
+    <value>Ir _para</value>
+  </data>
+  <data name="Recreated_0047" xml:space="preserve">
+    <value>Ir para _linha da tabela MD…</value>
+  </data>
+  <data name="Recreated_0048" xml:space="preserve">
+    <value>Ir para _linha…</value>
+  </data>
+  <data name="Recreated_0051" xml:space="preserve">
+    <value>Ir para o marcador seguinte (F2; Ctrl+K, Ctrl+N; Ctrl+B, Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0052" xml:space="preserve">
+    <value>Ir para o marcador anterior (Shift+F2; Ctrl+K, Ctrl+P; Ctrl+B, Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0055" xml:space="preserve">
+    <value>Remover marcadores selecionados</value>
+  </data>
+  <data name="Recreated_0056" xml:space="preserve">
+    <value>Remover marcadores correspondentes</value>
+  </data>
+  <data name="Recreated_0058" xml:space="preserve">
+    <value>Limpar todos os marcadores</value>
+  </data>
+  <data name="Recreated_0059" xml:space="preserve">
+    <value>Ativar/desativar marcador</value>
+  </data>
+  <data name="Recreated_0062" xml:space="preserve">
+    <value>Alternar marcadores correspondentes</value>
+  </data>
+  <data name="Recreated_0063" xml:space="preserve">
+    <value>Exportar marcadores…</value>
+  </data>
+  <data name="Recreated_0064" xml:space="preserve">
+    <value>Importar marcadores…</value>
+  </data>
+  <data name="Recreated_0065" xml:space="preserve">
+    <value>Copiar marcadores formatados</value>
+  </data>
+  <data name="Recreated_0066" xml:space="preserve">
+    <value>Mostrar janela Marcadores</value>
+  </data>
+  <data name="Recreated_0067" xml:space="preserve">
+    <value>Mostrar marcadores (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0068" xml:space="preserve">
+    <value>_Mudar nome…</value>
+  </data>
+  <data name="Recreated_0069" xml:space="preserve">
+    <value>Mover tipos para namespace vazio</value>
+  </data>
+  <data name="Recreated_0070" xml:space="preserve">
+    <value>Mudar nome do namespace…</value>
+  </data>
+  <data name="Recreated_0071" xml:space="preserve">
+    <value>Editar _método (C#)…</value>
+  </data>
+  <data name="Recreated_0072" xml:space="preserve">
+    <value>Editar _classe (C#)…</value>
+  </data>
+  <data name="Recreated_0073" xml:space="preserve">
+    <value>Adicionar _membros da classe (C#)…</value>
+  </data>
+  <data name="Recreated_0074" xml:space="preserve">
+    <value>Adicionar _classe (C#)…</value>
+  </data>
+  <data name="Recreated_0075" xml:space="preserve">
+    <value>Carregar _dependências</value>
+  </data>
+  <data name="Recreated_0076" xml:space="preserve">
+    <value>Carregar dependências _recursivamente</value>
+  </data>
+  <data name="Recreated_0077" xml:space="preserve">
+    <value>Anular edição de metadados</value>
+  </data>
+  <data name="Recreated_0078" xml:space="preserve">
+    <value>Refazer edição de metadados</value>
+  </data>
+  <data name="Recreated_0079" xml:space="preserve">
+    <value>Criar tipo…</value>
+  </data>
+  <data name="Recreated_0080" xml:space="preserve">
+    <value>Criar tipo aninhado…</value>
+  </data>
+  <data name="Recreated_0081" xml:space="preserve">
+    <value>Editar tipo…</value>
+  </data>
+  <data name="Recreated_0082" xml:space="preserve">
+    <value>Eliminar tipo</value>
+  </data>
+  <data name="Recreated_0083" xml:space="preserve">
+    <value>Duplicar tipo…</value>
+  </data>
+  <data name="Recreated_0084" xml:space="preserve">
+    <value>Criar método…</value>
+  </data>
+  <data name="Recreated_0085" xml:space="preserve">
+    <value>Editar método… (Metadados)</value>
+  </data>
+  <data name="Recreated_0086" xml:space="preserve">
+    <value>Eliminar método</value>
+  </data>
+  <data name="Recreated_0087" xml:space="preserve">
+    <value>Duplicar método…</value>
+  </data>
+  <data name="Recreated_0088" xml:space="preserve">
+    <value>Criar campo…</value>
+  </data>
+  <data name="Recreated_0089" xml:space="preserve">
+    <value>Editar campo… (Metadados)</value>
+  </data>
+  <data name="Recreated_0090" xml:space="preserve">
+    <value>Eliminar campo</value>
+  </data>
+  <data name="Recreated_0091" xml:space="preserve">
+    <value>Duplicar campo…</value>
+  </data>
+  <data name="Recreated_0092" xml:space="preserve">
+    <value>Criar propriedade…</value>
+  </data>
+  <data name="Recreated_0093" xml:space="preserve">
+    <value>Editar propriedade… (Metadados)</value>
+  </data>
+  <data name="Recreated_0094" xml:space="preserve">
+    <value>Eliminar propriedade</value>
+  </data>
+  <data name="Recreated_0095" xml:space="preserve">
+    <value>Duplicar propriedade…</value>
+  </data>
+  <data name="Recreated_0096" xml:space="preserve">
+    <value>Criar evento…</value>
+  </data>
+  <data name="Recreated_0097" xml:space="preserve">
+    <value>Editar evento… (Metadados)</value>
+  </data>
+  <data name="Recreated_0098" xml:space="preserve">
+    <value>Eliminar evento</value>
+  </data>
+  <data name="Recreated_0099" xml:space="preserve">
+    <value>Duplicar evento…</value>
+  </data>
+  <data name="Recreated_0100" xml:space="preserve">
+    <value>Criar recurso…</value>
+  </data>
+  <data name="Recreated_0101" xml:space="preserve">
+    <value>Criar recurso de ficheiro…</value>
+  </data>
+  <data name="Recreated_0102" xml:space="preserve">
+    <value>Criar recurso associado ao assembly…</value>
+  </data>
+  <data name="Recreated_0103" xml:space="preserve">
+    <value>Criar recurso associado ao ficheiro…</value>
+  </data>
+  <data name="Recreated_0104" xml:space="preserve">
+    <value>Editar recurso…</value>
+  </data>
+  <data name="Recreated_0105" xml:space="preserve">
+    <value>Eliminar recurso</value>
+  </data>
+  <data name="Recreated_0106" xml:space="preserve">
+    <value>Editar assembly…</value>
+  </data>
+  <data name="Recreated_0107" xml:space="preserve">
+    <value>Editar módulo…</value>
+  </data>
+  <data name="Recreated_0108" xml:space="preserve">
+    <value>Eliminar namespace</value>
+  </data>
+  <data name="Recreated_0109" xml:space="preserve">
+    <value>Editar instruções IL…</value>
+  </data>
+  <data name="Recreated_0110" xml:space="preserve">
+    <value>Substituir corpo do método por stub</value>
+  </data>
+  <data name="Recreated_0111" xml:space="preserve">
+    <value>Devolver valor predefinido</value>
+  </data>
+  <data name="Recreated_0112" xml:space="preserve">
+    <value>Devolver True</value>
+  </data>
+  <data name="Recreated_0113" xml:space="preserve">
+    <value>Devolver False</value>
+  </data>
+  <data name="Recreated_0114" xml:space="preserve">
+    <value>Devolver Null</value>
+  </data>
+  <data name="Recreated_0115" xml:space="preserve">
+    <value>Lançar Null</value>
+  </data>
+  <data name="Recreated_0116" xml:space="preserve">
+    <value>Copiar bytes IL</value>
+  </data>
+  <data name="Recreated_0118" xml:space="preserve">
+    <value>Alternar quebra de linha (Ctrl+E, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0120" xml:space="preserve">
+    <value>Correspondência de chavetas</value>
+  </data>
+  <data name="Recreated_0123" xml:space="preserve">
+    <value>Aumentar zoom</value>
+  </data>
+  <data name="Recreated_0124" xml:space="preserve">
+    <value>Diminuir zoom</value>
+  </data>
+  <data name="Recreated_0125" xml:space="preserve">
+    <value>Repor zoom</value>
+  </data>
+  <data name="Recreated_0126" xml:space="preserve">
+    <value>C#</value>
+  </data>
+  <data name="Recreated_0127" xml:space="preserve">
+    <value>IL</value>
+  </data>
+  <data name="Recreated_0128" xml:space="preserve">
+    <value>VB</value>
+  </data>
+  <data name="Recreated_0129" xml:space="preserve">
+    <value>_Idioma da interface</value>
+  </data>
+  <data name="Recreated_0131" xml:space="preserve">
+    <value>Mostrar ou ocultar a janela de ferramentas Explorador Assembly</value>
+  </data>
+  <data name="Recreated_0132" xml:space="preserve">
+    <value>Mostrar ou ocultar a janela de ferramentas Output</value>
+  </data>
+  <data name="Recreated_0133" xml:space="preserve">
+    <value>_C# Interactive</value>
+  </data>
+  <data name="Recreated_0134" xml:space="preserve">
+    <value>Mostrar ou ocultar a janela de ferramentas C# Interactive</value>
+  </data>
+  <data name="Recreated_0135" xml:space="preserve">
+    <value>Janela de ferramentas Marcadores e navegação</value>
+  </data>
+  <data name="Recreated_0136" xml:space="preserve">
+    <value>Janela _Marcadores</value>
+  </data>
+  <data name="Recreated_0137" xml:space="preserve">
+    <value>Mostrar ou ocultar a janela de ferramentas Marcadores (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0138" xml:space="preserve">
+    <value>Ir para o marcador _seguinte</value>
+  </data>
+  <data name="Recreated_0139" xml:space="preserve">
+    <value>Ir para o marcador _anterior</value>
+  </data>
+  <data name="Recreated_0140" xml:space="preserve">
+    <value>_Resultados da pesquisa</value>
+  </data>
+  <data name="Recreated_0141" xml:space="preserve">
+    <value>_Analisador</value>
+  </data>
+  <data name="Recreated_0142" xml:space="preserve">
+    <value>_Depuração e diagnósticos</value>
+  </data>
+  <data name="Recreated_0143" xml:space="preserve">
+    <value>_Referências de cadeia</value>
+  </data>
+  <data name="Recreated_0144" xml:space="preserve">
+    <value>Ocultar _todas as janelas de ferramentas</value>
+  </data>
+  <data name="Recreated_0145" xml:space="preserve">
+    <value>Mover Explorador Assembly</value>
+  </data>
+  <data name="Recreated_0146" xml:space="preserve">
+    <value>Mover janela Marcadores</value>
+  </data>
+  <data name="Recreated_0147" xml:space="preserve">
+    <value>Ver _IL</value>
+  </data>
+  <data name="Recreated_0148" xml:space="preserve">
+    <value>Ver _C#</value>
+  </data>
+  <data name="Recreated_0149" xml:space="preserve">
+    <value>Ver _VB</value>
+  </data>
+  <data name="Recreated_0150" xml:space="preserve">
+    <value>_Metadados</value>
+  </data>
+  <data name="Recreated_0151" xml:space="preserve">
+    <value>E_xplorador de processos</value>
+  </data>
+  <data name="Recreated_0153" xml:space="preserve">
+    <value>_AsmEditor</value>
+  </data>
+  <data name="Recreated_0154" xml:space="preserve">
+    <value>_Mudar nome do símbolo…</value>
+  </data>
+  <data name="Recreated_0155" xml:space="preserve">
+    <value>_Editar IL de todo o módulo…</value>
+  </data>
+  <data name="Recreated_0156" xml:space="preserve">
+    <value>_Montar e aplicar alterações IL</value>
+  </data>
+  <data name="Recreated_0157" xml:space="preserve">
+    <value>_Analisar</value>
+  </data>
+  <data name="Recreated_0158" xml:space="preserve">
+    <value>_Analisar seleção</value>
+  </data>
+  <data name="Recreated_0159" xml:space="preserve">
+    <value>Abrir _metadados do assembly</value>
+  </data>
+  <data name="Recreated_0160" xml:space="preserve">
+    <value>Descompilar _módulo completo</value>
+  </data>
+  <data name="Recreated_0161" xml:space="preserve">
+    <value>_Depurar</value>
+  </data>
+  <data name="Recreated_0163" xml:space="preserve">
+    <value>_Pontos de interrupção</value>
+  </data>
+  <data name="Recreated_0164" xml:space="preserve">
+    <value>Definições de _exceções</value>
+  </data>
+  <data name="Recreated_0165" xml:space="preserve">
+    <value>_Módulos</value>
+  </data>
+  <data name="Recreated_0166" xml:space="preserve">
+    <value>_Iniciar depuração…</value>
+  </data>
+  <data name="Recreated_0167" xml:space="preserve">
+    <value>Iniciar _sem depuração</value>
+  </data>
+  <data name="Recreated_0168" xml:space="preserve">
+    <value>_Anexar ao processo…</value>
+  </data>
+  <data name="Recreated_0169" xml:space="preserve">
+    <value>_Alternar ponto de interrupção</value>
+  </data>
+  <data name="Recreated_0170" xml:space="preserve">
+    <value>Ativar/desativar ponto de interrupção</value>
+  </data>
+  <data name="Recreated_0171" xml:space="preserve">
+    <value>_Eliminar todos os pontos de interrupção</value>
+  </data>
+  <data name="Recreated_0172" xml:space="preserve">
+    <value>_Ativar todos os pontos de interrupção</value>
+  </data>
+  <data name="Recreated_0173" xml:space="preserve">
+    <value>_Desativar todos os pontos de interrupção</value>
+  </data>
+  <data name="Recreated_0174" xml:space="preserve">
+    <value>_Continuar</value>
+  </data>
+  <data name="Recreated_0175" xml:space="preserve">
+    <value>_Interromper tudo</value>
+  </data>
+  <data name="Recreated_0176" xml:space="preserve">
+    <value>_Parar</value>
+  </data>
+  <data name="Recreated_0177" xml:space="preserve">
+    <value>_Reiniciar</value>
+  </data>
+  <data name="Recreated_0178" xml:space="preserve">
+    <value>_Entrar passo a passo</value>
+  </data>
+  <data name="Recreated_0179" xml:space="preserve">
+    <value>Passar _por cima</value>
+  </data>
+  <data name="Recreated_0180" xml:space="preserve">
+    <value>Sair passo a _passo</value>
+  </data>
+  <data name="Recreated_0181" xml:space="preserve">
+    <value>Mostrar _instrução seguinte</value>
+  </data>
+  <data name="Recreated_0182" xml:space="preserve">
+    <value>_Ir para desassemblagem</value>
+  </data>
+  <data name="Recreated_0183" xml:space="preserve">
+    <value>_Abrir depurador…</value>
+  </data>
+  <data name="Recreated_0184" xml:space="preserve">
+    <value>_Iniciar programa…</value>
+  </data>
+  <data name="Recreated_0185" xml:space="preserve">
+    <value>_Explorador de processos</value>
+  </data>
+  <data name="Recreated_0186" xml:space="preserve">
+    <value>Capturar _instantâneo de diagnóstico…</value>
+  </data>
+  <data name="Recreated_0187" xml:space="preserve">
+    <value>_Atualizar processos e sessões</value>
+  </data>
+  <data name="Recreated_0188" xml:space="preserve">
+    <value>Parar sessão selecionada</value>
+  </data>
+  <data name="Recreated_0192" xml:space="preserve">
+    <value>Utilizar grupos de separadores _horizontais na janela</value>
+  </data>
+  <data name="Recreated_0193" xml:space="preserve">
+    <value>Utilizar grupos de separadores _verticais na janela</value>
+  </data>
+  <data name="Recreated_0196" xml:space="preserve">
+    <value>Mover _todos os separadores para o grupo seguinte</value>
+  </data>
+  <data name="Recreated_0197" xml:space="preserve">
+    <value>Mover todos os separadores para o grupo anterior</value>
+  </data>
+  <data name="Recreated_0198" xml:space="preserve">
+    <value>Mover grupo para _depois</value>
+  </data>
+  <data name="Recreated_0199" xml:space="preserve">
+    <value>Mover grupo para _antes</value>
+  </data>
+  <data name="Recreated_0203" xml:space="preserve">
+    <value>Fechar todos os separadores exceto este</value>
+  </data>
+  <data name="Recreated_0204" xml:space="preserve">
+    <value>Separadores _abertos</value>
+  </data>
+  <data name="Recreated_0207" xml:space="preserve">
+    <value>_Extensões…</value>
+  </data>
+  <data name="Recreated_0208" xml:space="preserve">
+    <value>_Acerca do dnSpy Next</value>
+  </data>
+  <data name="Recreated_0209" xml:space="preserve">
+    <value>Abrir assembly (Ctrl+O)</value>
+  </data>
+  <data name="Recreated_0210" xml:space="preserve">
+    <value>Guardar tudo (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0211" xml:space="preserve">
+    <value>Guardar assembly como…</value>
+  </data>
+  <data name="Recreated_0212" xml:space="preserve">
+    <value>Anular edição de metadados (Ctrl+Z)</value>
+  </data>
+  <data name="Recreated_0213" xml:space="preserve">
+    <value>Refazer edição de metadados (Ctrl+Y)</value>
+  </data>
+  <data name="Recreated_0214" xml:space="preserve">
+    <value>Recarregar assembly (Ctrl+R)</value>
+  </data>
+  <data name="Recreated_0215" xml:space="preserve">
+    <value>Exportar para projeto (Ctrl+E)</value>
+  </data>
+  <data name="Recreated_0216" xml:space="preserve">
+    <value>Navegar para trás (Backspace)</value>
+  </data>
+  <data name="Recreated_0217" xml:space="preserve">
+    <value>Navegar para a frente (Alt+Setas para a direita)</value>
+  </data>
+  <data name="Recreated_0218" xml:space="preserve">
+    <value>Idioma de saída do descompilador</value>
+  </data>
+  <data name="Recreated_0219" xml:space="preserve">
+    <value>Analisar tipo ou membro selecionado (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Recreated_0220" xml:space="preserve">
+    <value>Analisar</value>
+  </data>
+  <data name="Recreated_0221" xml:space="preserve">
+    <value>Ver metadados do assembly</value>
+  </data>
+  <data name="Recreated_0222" xml:space="preserve">
+    <value>Metadados</value>
+  </data>
+  <data name="Recreated_0223" xml:space="preserve">
+    <value>Editar a classe selecionada em C# (Ctrl+Shift+E)</value>
+  </data>
+  <data name="Recreated_0224" xml:space="preserve">
+    <value>Editar C#</value>
+  </data>
+  <data name="Recreated_0225" xml:space="preserve">
+    <value>Editar IL de todo o módulo no Editor de assembly (F6)</value>
+  </data>
+  <data name="Recreated_0226" xml:space="preserve">
+    <value>Editar IL</value>
+  </data>
+  <data name="Recreated_0227" xml:space="preserve">
+    <value>Depurar um programa (F5)</value>
+  </data>
+  <data name="Recreated_0228" xml:space="preserve">
+    <value>Continuar (F5)</value>
+  </data>
+  <data name="Recreated_0229" xml:space="preserve">
+    <value>Interromper tudo (Ctrl+Alt+Break)</value>
+  </data>
+  <data name="Recreated_0230" xml:space="preserve">
+    <value>Ⅱ</value>
+  </data>
+  <data name="Recreated_0231" xml:space="preserve">
+    <value>Parar depuração (Shift+F5)</value>
+  </data>
+  <data name="Recreated_0232" xml:space="preserve">
+    <value>■</value>
+  </data>
+  <data name="Recreated_0233" xml:space="preserve">
+    <value>Reiniciar (Ctrl+Shift+F5)</value>
+  </data>
+  <data name="Recreated_0234" xml:space="preserve">
+    <value>↻</value>
+  </data>
+  <data name="Recreated_0235" xml:space="preserve">
+    <value>Passar por cima (F10)</value>
+  </data>
+  <data name="Recreated_0236" xml:space="preserve">
+    <value>⤵</value>
+  </data>
+  <data name="Recreated_0237" xml:space="preserve">
+    <value>Entrar passo a passo (F11)</value>
+  </data>
+  <data name="Recreated_0238" xml:space="preserve">
+    <value>⤓</value>
+  </data>
+  <data name="Recreated_0239" xml:space="preserve">
+    <value>Sair passo a passo (Shift+F11)</value>
+  </data>
+  <data name="Recreated_0240" xml:space="preserve">
+    <value>⤴</value>
+  </data>
+  <data name="Recreated_0241" xml:space="preserve">
+    <value>⤢</value>
+  </data>
+  <data name="Recreated_0242" xml:space="preserve">
+    <value>Procurar assemblies (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0243" xml:space="preserve">
+    <value>Procurar assemblies carregados (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0244" xml:space="preserve">
+    <value>Executar pesquisa</value>
+  </data>
+  <data name="Recreated_0245" xml:space="preserve">
+    <value>↵</value>
+  </data>
+  <data name="Recreated_0247" xml:space="preserve">
+    <value>Abrir assembly…</value>
+  </data>
+  <data name="Recreated_0248" xml:space="preserve">
+    <value>Colapsar tudo</value>
+  </data>
+  <data name="Recreated_0249" xml:space="preserve">
+    <value>Clique para abrir  ·  Ctrl+clique para novo separador  ·  Clique direito para ações</value>
+  </data>
+  <data name="Recreated_0250" xml:space="preserve">
+    <value>Resultados da pesquisa</value>
+  </data>
+  <data name="Recreated_0251" xml:space="preserve">
+    <value>Analisador</value>
+  </data>
+  <data name="Recreated_0252" xml:space="preserve">
+    <value>C# Interactive</value>
+  </data>
+  <data name="Recreated_0253" xml:space="preserve">
+    <value>Depuração e diagnósticos</value>
+  </data>
+  <data name="Recreated_0254" xml:space="preserve">
+    <value>Fechar janela de ferramentas</value>
+  </data>
+  <data name="Recreated_0255" xml:space="preserve">
+    <value>Iniciar programa…</value>
+  </data>
+  <data name="Recreated_0256" xml:space="preserve">
+    <value>Capturar instantâneo</value>
+  </data>
+  <data name="Recreated_0257" xml:space="preserve">
+    <value>PROCESSOS</value>
+  </data>
+  <data name="Recreated_0258" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="Recreated_0259" xml:space="preserve">
+    <value>SESSÕES</value>
+  </data>
+  <data name="Recreated_0260" xml:space="preserve">
+    <value>Parar selecionado</value>
+  </data>
+  <data name="Recreated_0261" xml:space="preserve">
+    <value>Parar sessão selecionada</value>
+  </data>
+  <data name="Recreated_0263" xml:space="preserve">
+    <value>Procurar opções (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0264" xml:space="preserve">
+    <value>Nenhuma opção corresponde à pesquisa.</value>
+  </data>
+  <data name="Recreated_0265" xml:space="preserve">
+    <value>Tente outra palavra ou limpe a caixa de pesquisa.</value>
+  </data>
+  <data name="Recreated_0266" xml:space="preserve">
+    <value>Tema, arranque, ficheiros recentes e descompilação de referências. As alterações de tema são pré-visualizadas imediatamente e revertidas se cancelar.</value>
+  </data>
+  <data name="Recreated_0267" xml:space="preserve">
+    <value>Pré-visualização</value>
+  </data>
+  <data name="Recreated_0268" xml:space="preserve">
+    <value>// dnSpy Next — native assembly workbench</value>
+  </data>
+  <data name="Recreated_0269" xml:space="preserve">
+    <value>public sealed class TaskBoard</value>
+  </data>
+  <data name="Recreated_0270" xml:space="preserve">
+    <value>    var report = await BuildReportAsync(now, ct);</value>
+  </data>
+  <data name="Recreated_0271" xml:space="preserve">
+    <value>}</value>
+  </data>
+  <data name="Recreated_0272" xml:space="preserve">
+    <value>Arranque</value>
+  </data>
+  <data name="Recreated_0273" xml:space="preserve">
+    <value>Restaura os documentos que estavam abertos na sessão anterior após carregar os assemblies restaurados.</value>
+  </data>
+  <data name="Recreated_0274" xml:space="preserve">
+    <value>Ao seguir referências de membros (por exemplo, Ir para token), abrir a classe que declara em vez do membro.</value>
+  </data>
+  <data name="Recreated_0275" xml:space="preserve">
+    <value>Comportamento</value>
+  </data>
+  <data name="Recreated_0276" xml:space="preserve">
+    <value>Ficheiros recentes a memorizar</value>
+  </data>
+  <data name="Recreated_0277" xml:space="preserve">
+    <value>Idioma predefinido do descompilador</value>
+  </data>
+  <data name="Recreated_0278" xml:space="preserve">
+    <value>Utilizado ao abrir um tipo ou membro que ainda não está aberto no outro idioma.</value>
+  </data>
+  <data name="Recreated_0279" xml:space="preserve">
+    <value>Tipos de letra</value>
+  </data>
+  <data name="Recreated_0280" xml:space="preserve">
+    <value>Família e tamanho de letra utilizados pelo visualizador de texto descompilado, pelo editor de código C#/IL editável e pela janela Output.</value>
+  </data>
+  <data name="Recreated_0281" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="Recreated_0282" xml:space="preserve">
+    <value>Editor de texto (Visualizador de texto e Editor de código)</value>
+  </data>
+  <data name="Recreated_0283" xml:space="preserve">
+    <value>Lista de famílias de letras, p. ex. DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0284" xml:space="preserve">
+    <value>Predefinição de tamanho de letra</value>
+  </data>
+  <data name="Recreated_0285" xml:space="preserve">
+    <value>Personalizado</value>
+  </data>
+  <data name="Recreated_0286" xml:space="preserve">
+    <value>As predefinições abrangem 6–24. O tamanho editável aceita 1–200 (predefinição de referência 13,5). A família de letras aceita uma lista de reserva separada por vírgulas; escolha uma predefinição acima ou escreva qualquer família de letras instalada.</value>
+  </data>
+  <data name="Recreated_0288" xml:space="preserve">
+    <value>Lista de famílias de letras da saída</value>
+  </data>
+  <data name="Recreated_0289" xml:space="preserve">
+    <value>Predefinição de tamanho de letra da saída</value>
+  </data>
+  <data name="Recreated_0290" xml:space="preserve">
+    <value>O tipo de letra de C# Interactive (REPL) é configurado na página REPL.</value>
+  </data>
+  <data name="Recreated_0291" xml:space="preserve">
+    <value>Opções de saída C# do ICSharpCode.Decompiler. As alterações aplicam-se quando um documento é (re)aberto.</value>
+  </data>
+  <data name="Recreated_0292" xml:space="preserve">
+    <value>Mostrar comentários de documentação XML</value>
+  </data>
+  <data name="Recreated_0293" xml:space="preserve">
+    <value>Mostrar tokens, RVAs e desvios de ficheiro</value>
+  </data>
+  <data name="Recreated_0294" xml:space="preserve">
+    <value>Emitir comentários // Token/RID/RVA/File Offset antes de tipos e membros</value>
+  </data>
+  <data name="Recreated_0295" xml:space="preserve">
+    <value>Utilizar símbolos de depuração (pontos de sequência PDB quando disponíveis)</value>
+  </data>
+  <data name="Recreated_0296" xml:space="preserve">
+    <value>Descompilar corpos de membros</value>
+  </data>
+  <data name="Recreated_0297" xml:space="preserve">
+    <value>Tipos de referência anuláveis (anotações)</value>
+  </data>
+  <data name="Recreated_0298" xml:space="preserve">
+    <value>Namespaces com âmbito de ficheiro</value>
+  </data>
+  <data name="Recreated_0299" xml:space="preserve">
+    <value>Sintaxe de desconstrução</value>
+  </data>
+  <data name="Recreated_0300" xml:space="preserve">
+    <value>Utilizar sintaxe de desconstrução de tuplo quando suportada</value>
+  </data>
+  <data name="Recreated_0301" xml:space="preserve">
+    <value>Instruções</value>
+  </data>
+  <data name="Recreated_0302" xml:space="preserve">
+    <value>Declarações using (using var x = …;)</value>
+  </data>
+  <data name="Recreated_0303" xml:space="preserve">
+    <value>Instruções using (using (…) { })</value>
+  </data>
+  <data name="Recreated_0304" xml:space="preserve">
+    <value>Instruções for-each</value>
+  </data>
+  <data name="Recreated_0305" xml:space="preserve">
+    <value>Instruções lock</value>
+  </data>
+  <data name="Recreated_0306" xml:space="preserve">
+    <value>Instruções switch sobre cadeias</value>
+  </data>
+  <data name="Recreated_0307" xml:space="preserve">
+    <value>Expressões de consulta (sintaxe LINQ)</value>
+  </data>
+  <data name="Recreated_0308" xml:space="preserve">
+    <value>Propriedades automáticas</value>
+  </data>
+  <data name="Recreated_0309" xml:space="preserve">
+    <value>Eventos automáticos</value>
+  </data>
+  <data name="Recreated_0310" xml:space="preserve">
+    <value>Expressões e C# moderno</value>
+  </data>
+  <data name="Recreated_0311" xml:space="preserve">
+    <value>Métodos anónimos</value>
+  </data>
+  <data name="Recreated_0312" xml:space="preserve">
+    <value>Árvores de expressões</value>
+  </data>
+  <data name="Recreated_0313" xml:space="preserve">
+    <value>Yield return (iteradores)</value>
+  </data>
+  <data name="Recreated_0314" xml:space="preserve">
+    <value>Async / await</value>
+  </data>
+  <data name="Recreated_0315" xml:space="preserve">
+    <value>Enumeradores assíncronos e await foreach</value>
+  </data>
+  <data name="Recreated_0316" xml:space="preserve">
+    <value>Interpolação de cadeias</value>
+  </data>
+  <data name="Recreated_0317" xml:space="preserve">
+    <value>Expressões switch</value>
+  </data>
+  <data name="Recreated_0318" xml:space="preserve">
+    <value>Correspondência de padrões recursiva</value>
+  </data>
+  <data name="Recreated_0319" xml:space="preserve">
+    <value>Intervalos e índices</value>
+  </data>
+  <data name="Recreated_0320" xml:space="preserve">
+    <value>Ponteiros de função</value>
+  </data>
+  <data name="Recreated_0321" xml:space="preserve">
+    <value>Emitir calli como expressão de invocação de ponteiro de função</value>
+  </data>
+  <data name="Recreated_0322" xml:space="preserve">
+    <value>Quando desativado, as instruções calli utilizam a sintaxe pseudo calli(...) como o dnSpy de referência; quando ativado, utilizam a sintaxe de invocação delegate*</value>
+  </data>
+  <data name="Recreated_0323" xml:space="preserve">
+    <value>Membros obrigatórios</value>
+  </data>
+  <data name="Recreated_0324" xml:space="preserve">
+    <value>Acessores init</value>
+  </data>
+  <data name="Recreated_0325" xml:space="preserve">
+    <value>Classes record</value>
+  </data>
+  <data name="Recreated_0326" xml:space="preserve">
+    <value>Estruturas record</value>
+  </data>
+  <data name="Recreated_0327" xml:space="preserve">
+    <value>Coleções params</value>
+  </data>
+  <data name="Recreated_0328" xml:space="preserve">
+    <value>Parâmetros ref readonly</value>
+  </data>
+  <data name="Recreated_0329" xml:space="preserve">
+    <value>Scoped ref</value>
+  </data>
+  <data name="Recreated_0330" xml:space="preserve">
+    <value>Literais de cadeia UTF-8</value>
+  </data>
+  <data name="Recreated_0331" xml:space="preserve">
+    <value>Tipos span de primeira classe</value>
+  </data>
+  <data name="Recreated_0332" xml:space="preserve">
+    <value>Sintaxe de construtor primário para tipos não record</value>
+  </data>
+  <data name="Recreated_0333" xml:space="preserve">
+    <value>Dobrar chavetas</value>
+  </data>
+  <data name="Recreated_0334" xml:space="preserve">
+    <value>Expandir definições de membros</value>
+  </data>
+  <data name="Recreated_0335" xml:space="preserve">
+    <value>Expandir declarações using</value>
+  </data>
+  <data name="Recreated_0336" xml:space="preserve">
+    <value>Utilizar sempre chavetas para instruções incorporadas</value>
+  </data>
+  <data name="Recreated_0337" xml:space="preserve">
+    <value>Ordenar atributos personalizados</value>
+  </data>
+  <data name="Recreated_0338" xml:space="preserve">
+    <value>Esquema e membros</value>
+  </data>
+  <data name="Recreated_0339" xml:space="preserve">
+    <value>Ordenar membros (métodos, propriedades, eventos, campos, tipos aninhados)</value>
+  </data>
+  <data name="Recreated_0340" xml:space="preserve">
+    <value>Colocar as diretivas 'System' primeiro ao ordenar declarações using</value>
+  </data>
+  <data name="Recreated_0341" xml:space="preserve">
+    <value>Permitir inicializadores de campo</value>
+  </data>
+  <data name="Recreated_0342" xml:space="preserve">
+    <value>Remover construtores predefinidos vazios</value>
+  </data>
+  <data name="Recreated_0343" xml:space="preserve">
+    <value>Adicionar o modificador 'internal' aos tipos</value>
+  </data>
+  <data name="Recreated_0344" xml:space="preserve">
+    <value>Adicionar o modificador 'private' aos membros de tipo</value>
+  </data>
+  <data name="Recreated_0345" xml:space="preserve">
+    <value>Nomes de tipos, literais e atributos</value>
+  </data>
+  <data name="Recreated_0346" xml:space="preserve">
+    <value>Adicionar namespaces a todos os tipos</value>
+  </data>
+  <data name="Recreated_0347" xml:space="preserve">
+    <value>Qualificar completamente cada referência a tipo não incorporado com o respetivo namespace.</value>
+  </data>
+  <data name="Recreated_0348" xml:space="preserve">
+    <value>Adicionar um namespace a tipos com o mesmo nome</value>
+  </data>
+  <data name="Recreated_0349" xml:space="preserve">
+    <value>Qualificar referências a tipos cujo nome curto é ambíguo ou está oculto por um membro ou parâmetro de tipo.</value>
+  </data>
+  <data name="Recreated_0350" xml:space="preserve">
+    <value>Mostrar tipos e métodos ocultos gerados pelo compilador</value>
+  </data>
+  <data name="Recreated_0351" xml:space="preserve">
+    <value>Desativa as transformações do descompilador que ocultam máquinas de estados, classes de visualização, campos de suporte e membros auxiliares gerados pelo compilador.</value>
+  </data>
+  <data name="Recreated_0352" xml:space="preserve">
+    <value>Mostrar um atributo personalizado por linha</value>
+  </data>
+  <data name="Recreated_0353" xml:space="preserve">
+    <value>Números hexadecimais</value>
+  </data>
+  <data name="Recreated_0354" xml:space="preserve">
+    <value>Formatar em hexadecimal literais inteiros C# maiores que 9.</value>
+  </data>
+  <data name="Recreated_0355" xml:space="preserve">
+    <value>Inserir parênteses para legibilidade</value>
+  </data>
+  <data name="Recreated_0356" xml:space="preserve">
+    <value>Adicionar parênteses opcionais em torno de expressões onde a precedência permita omiti-los.</value>
+  </data>
+  <data name="Recreated_0357" xml:space="preserve">
+    <value>Ordem dos membros</value>
+  </data>
+  <data name="Recreated_0358" xml:space="preserve">
+    <value>Ordenar membros pela ordem do código-fonte</value>
+  </data>
+  <data name="Recreated_0359" xml:space="preserve">
+    <value>Ordem de descompilação (utilizada quando os membros não estão ordenados pelo código-fonte):</value>
+  </data>
+  <data name="Recreated_0360" xml:space="preserve">
+    <value>1.</value>
+  </data>
+  <data name="Recreated_0361" xml:space="preserve">
+    <value>2.</value>
+  </data>
+  <data name="Recreated_0362" xml:space="preserve">
+    <value>3.</value>
+  </data>
+  <data name="Recreated_0363" xml:space="preserve">
+    <value>4.</value>
+  </data>
+  <data name="Recreated_0364" xml:space="preserve">
+    <value>5.</value>
+  </data>
+  <data name="Recreated_0365" xml:space="preserve">
+    <value>Motor</value>
+  </data>
+  <data name="Recreated_0366" xml:space="preserve">
+    <value>Versão da linguagem: Mais recente (C# 14) · Leitor de metadados: dnlib 4.5.0</value>
+  </data>
+  <data name="Recreated_0367" xml:space="preserve">
+    <value>O bytecode calli utiliza por predefinição a sintaxe pseudo calli(...) de referência; ative «Emitir calli como expressão de invocação de ponteiro de função» para saída de invocação delegate*.</value>
+  </data>
+  <data name="Recreated_0368" xml:space="preserve">
+    <value>Opções de saída IL do ReflectionDisassembler. As alterações aplicam-se quando um documento IL é (re)aberto.</value>
+  </data>
+  <data name="Recreated_0369" xml:space="preserve">
+    <value>Emitir comentários de documentação XML /// antes das definições IL quando existe um ficheiro de documentação .xml associado.</value>
+  </data>
+  <data name="Recreated_0370" xml:space="preserve">
+    <value>Emitir comentários // Token/RID/RVA/File Offset antes das definições de tipos e membros IL</value>
+  </data>
+  <data name="Recreated_0371" xml:space="preserve">
+    <value>Mostrar bytes das instruções IL</value>
+  </data>
+  <data name="Recreated_0372" xml:space="preserve">
+    <value>O ICSharpCode.Decompiler 11.3 combina bytes de instrução e desvios RVA não processados numa única opção do desassemblador.</value>
+  </data>
+  <data name="Recreated_0373" xml:space="preserve">
+    <value>Mostrar comentários de opcode IL</value>
+  </data>
+  <data name="Recreated_0374" xml:space="preserve">
+    <value>Acrescentar um comentário de opcode a cada linha de instrução IL</value>
+  </data>
+  <data name="Recreated_0375" xml:space="preserve">
+    <value>Ordenar métodos, campos, propriedades, eventos e tipos</value>
+  </data>
+  <data name="Recreated_0376" xml:space="preserve">
+    <value>Ordenar por nome tipos aninhados, campos, métodos, propriedades e eventos.</value>
+  </data>
+  <data name="Recreated_0377" xml:space="preserve">
+    <value>Mostrar números de linha e nomes de ficheiros quando disponíveis</value>
+  </data>
+  <data name="Recreated_0378" xml:space="preserve">
+    <value>Mostrar pontos de sequência PDB / informações de origem quando disponíveis</value>
+  </data>
+  <data name="Recreated_0379" xml:space="preserve">
+    <value>Formatar em hexadecimal operandos inteiros e constantes primitivas IL (valores acima de 9).</value>
+  </data>
+  <data name="Recreated_0380" xml:space="preserve">
+    <value>Opções adicionais do ICSharpCode.Decompiler</value>
+  </data>
+  <data name="Recreated_0381" xml:space="preserve">
+    <value>Mostrar tokens de metadados nos comentários</value>
+  </data>
+  <data name="Recreated_0382" xml:space="preserve">
+    <value>Formatar tokens de metadados na base 10</value>
+  </data>
+  <data name="Recreated_0383" xml:space="preserve">
+    <value>Mostrar desvios RVA não processados e bytes das instruções</value>
+  </data>
+  <data name="Recreated_0384" xml:space="preserve">
+    <value>Descodificar blobs de atributos personalizados</value>
+  </data>
+  <data name="Recreated_0385" xml:space="preserve">
+    <value>Detetar estrutura de fluxo de controlo (etiquetas/ramificações)</value>
+  </data>
+  <data name="Recreated_0386" xml:space="preserve">
+    <value>Compilação automática</value>
+  </data>
+  <data name="Recreated_0387" xml:space="preserve">
+    <value>Compila automaticamente o código-fonte C# na janela Editar código depois de parar de escrever. Os diagnósticos são atualizados em tempo real; o botão Compilar continua a ser necessário para aplicar alterações ao assembly.</value>
+  </data>
+  <data name="Recreated_0388" xml:space="preserve">
+    <value>Compilar automaticamente após edição</value>
+  </data>
+  <data name="Recreated_0389" xml:space="preserve">
+    <value>Atraso antes de compilar (ms)</value>
+  </data>
+  <data name="Recreated_0390" xml:space="preserve">
+    <value>O atraso é limitado a 50–10000 ms. A compilação automática apenas comunica diagnósticos e nunca aplica nem fecha a janela Editar código.</value>
+  </data>
+  <data name="Recreated_0391" xml:space="preserve">
+    <value>Opções do compilador Roslyn aplicadas à compilação C# e aos pedidos de conclusão do IntelliSense no Editor de assembly.</value>
+  </data>
+  <data name="Recreated_0392" xml:space="preserve">
+    <value>Versão da linguagem</value>
+  </data>
+  <data name="Recreated_0393" xml:space="preserve">
+    <value>Mais recente</value>
+  </data>
+  <data name="Recreated_0394" xml:space="preserve">
+    <value>C# 15</value>
+  </data>
+  <data name="Recreated_0395" xml:space="preserve">
+    <value>C# 14</value>
+  </data>
+  <data name="Recreated_0396" xml:space="preserve">
+    <value>C# 13</value>
+  </data>
+  <data name="Recreated_0397" xml:space="preserve">
+    <value>C# 12</value>
+  </data>
+  <data name="Recreated_0398" xml:space="preserve">
+    <value>C# 11</value>
+  </data>
+  <data name="Recreated_0399" xml:space="preserve">
+    <value>C# 10</value>
+  </data>
+  <data name="Recreated_0400" xml:space="preserve">
+    <value>C# 9</value>
+  </data>
+  <data name="Recreated_0401" xml:space="preserve">
+    <value>C# 8</value>
+  </data>
+  <data name="Recreated_0402" xml:space="preserve">
+    <value>Símbolos do pré-processador</value>
+  </data>
+  <data name="Recreated_0403" xml:space="preserve">
+    <value>TRACE;DEBUG</value>
+  </data>
+  <data name="Recreated_0404" xml:space="preserve">
+    <value>Símbolos de compilação condicional separados por ';' ou ','.</value>
+  </data>
+  <data name="Recreated_0405" xml:space="preserve">
+    <value>Permitir código unsafe</value>
+  </data>
+  <data name="Recreated_0406" xml:space="preserve">
+    <value>Verificar overflow/underflow aritmético</value>
+  </data>
+  <data name="Recreated_0407" xml:space="preserve">
+    <value>Otimizar código (compilação Release)</value>
+  </data>
+  <data name="Recreated_0408" xml:space="preserve">
+    <value>Contexto anulável</value>
+  </data>
+  <data name="Recreated_0409" xml:space="preserve">
+    <value>Desativar</value>
+  </data>
+  <data name="Recreated_0410" xml:space="preserve">
+    <value>Avisos</value>
+  </data>
+  <data name="Recreated_0411" xml:space="preserve">
+    <value>Anotações</value>
+  </data>
+  <data name="Recreated_0412" xml:space="preserve">
+    <value>Ativar</value>
+  </data>
+  <data name="Recreated_0413" xml:space="preserve">
+    <value>Comportamento do editor C#/IL editável (janela Editar código e editor IL de todo o módulo).</value>
+  </data>
+  <data name="Recreated_0415" xml:space="preserve">
+    <value>Permitir deslocamento para além do fim do documento</value>
+  </data>
+  <data name="Recreated_0416" xml:space="preserve">
+    <value>Ativar hiperligações</value>
+  </data>
+  <data name="Recreated_0417" xml:space="preserve">
+    <value>Substituir tipo de letra</value>
+  </data>
+  <data name="Recreated_0418" xml:space="preserve">
+    <value>Deixe vazio para utilizar a família de Ambiente &gt; Tipos de letra</value>
+  </data>
+  <data name="Recreated_0419" xml:space="preserve">
+    <value>Substituir tamanho de letra</value>
+  </data>
+  <data name="Recreated_0420" xml:space="preserve">
+    <value>Um valor de 0 ou uma família vazia utiliza o valor configurado em Ambiente &gt; Tipos de letra.</value>
+  </data>
+  <data name="Recreated_0421" xml:space="preserve">
+    <value>Definições de tabulação e indentação para o editor de código editável.</value>
+  </data>
+  <data name="Recreated_0423" xml:space="preserve">
+    <value>Tamanho da indentação</value>
+  </data>
+  <data name="Recreated_0425" xml:space="preserve">
+    <value>O tamanho da tabulação aceita 1–60 (intervalo de referência); o tamanho da indentação aceita 1–16.</value>
+  </data>
+  <data name="Recreated_0426" xml:space="preserve">
+    <value>Representação de espaços em branco no editor de código editável.</value>
+  </data>
+  <data name="Recreated_0427" xml:space="preserve">
+    <value>Mostrar espaços</value>
+  </data>
+  <data name="Recreated_0428" xml:space="preserve">
+    <value>Mostrar tabulações</value>
+  </data>
+  <data name="Recreated_0429" xml:space="preserve">
+    <value>Mostrar caracteres de fim de linha</value>
+  </data>
+  <data name="Recreated_0430" xml:space="preserve">
+    <value>Visualizador de código descompilado só de leitura (documentos C#, IL, VB, XAML e metadados).</value>
+  </data>
+  <data name="Recreated_0431" xml:space="preserve">
+    <value>Zoom (%)</value>
+  </data>
+  <data name="Recreated_0432" xml:space="preserve">
+    <value>O zoom também está disponível no menu Ver e em Ctrl+Mais / Ctrl+Menos / Ctrl+0.</value>
+  </data>
+  <data name="Recreated_0433" xml:space="preserve">
+    <value>Largura de tabulação utilizada ao apresentar documentos de código só de leitura.</value>
+  </data>
+  <data name="Recreated_0434" xml:space="preserve">
+    <value>O tamanho da tabulação aceita 1–60 (intervalo de referência).</value>
+  </data>
+  <data name="Recreated_0435" xml:space="preserve">
+    <value>Comportamento de realce de referências, guias, correspondência de chavetas e informações rápidas no visualizador de código só de leitura.</value>
+  </data>
+  <data name="Recreated_0436" xml:space="preserve">
+    <value>Realçar e corresponder chavetas, parênteses retos e parênteses</value>
+  </data>
+  <data name="Recreated_0437" xml:space="preserve">
+    <value>Realçar referências ao símbolo no cursor</value>
+  </data>
+  <data name="Recreated_0438" xml:space="preserve">
+    <value>Mostrar linhas de estrutura de blocos</value>
+  </data>
+  <data name="Recreated_0439" xml:space="preserve">
+    <value>Mostrar documentação XML nas informações rápidas</value>
+  </data>
+  <data name="Recreated_0440" xml:space="preserve">
+    <value>Cortar/copiar linha em branco quando não há seleção</value>
+  </data>
+  <data name="Recreated_0441" xml:space="preserve">
+    <value>Comprimir linhas sem caracteres alfanuméricos</value>
+  </data>
+  <data name="Recreated_0442" xml:space="preserve">
+    <value>Permitir zoom com Ctrl+roda do rato no visualizador de código</value>
+  </data>
+  <data name="Recreated_0443" xml:space="preserve">
+    <value>A correspondência de chavetas, o realce de referências, as linhas de estrutura, as margens, as barras de deslocamento e as hiperligações URL são configuráveis na página Avançadas do Visualizador de texto.</value>
+  </data>
+  <data name="Recreated_0444" xml:space="preserve">
+    <value>Apresentação do registo da aplicação na janela de ferramentas Output inferior.</value>
+  </data>
+  <data name="Recreated_0445" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="Recreated_0446" xml:space="preserve">
+    <value>Cadeia de formato de data/hora .NET padrão (predefinição de referência HH:mm:ss.fff). Formatos inválidos ou vazios regressam a HH:mm:ss.</value>
+  </data>
+  <data name="Recreated_0447" xml:space="preserve">
+    <value>O painel Output também fornece um seletor de origem (Aplicação/Extensões/etc.), Limpar tudo (Ctrl+L), Guardar (Ctrl+S), Quebra de linha (Ctrl+E, Ctrl+W), Copiar e alternadores do menu de contexto.</value>
+  </data>
+  <data name="Recreated_0448" xml:space="preserve">
+    <value>Opções de apresentação da árvore do Explorador Assembly.</value>
+  </data>
+  <data name="Recreated_0449" xml:space="preserve">
+    <value>Mostrar tokens de metadados junto a tipos e membros</value>
+  </data>
+  <data name="Recreated_0450" xml:space="preserve">
+    <value>Mostrar tipos e membros gerados pelo compilador</value>
+  </data>
+  <data name="Recreated_0451" xml:space="preserve">
+    <value>Os membros gerados pelo compilador ficam ocultos nas vistas C# e VB exceto se ativados; a vista IL mostra-os sempre.</value>
+  </data>
+  <data name="Recreated_0452" xml:space="preserve">
+    <value>As alterações da ordem dos membros atualizam as árvores de assemblies carregados.</value>
+  </data>
+  <data name="Recreated_0453" xml:space="preserve">
+    <value>Especifica que ficheiros são aceites ao arrastar itens para o Explorador Assembly.</value>
+  </data>
+  <data name="Recreated_0454" xml:space="preserve">
+    <value>Depurador</value>
+  </data>
+  <data name="Recreated_0455" xml:space="preserve">
+    <value>Predefinições utilizadas ao abrir o depurador interativo netcoredbg. Formatação de valores, ordenação, filtragem de elementos gerados pelo compilador, realce de variáveis alteradas, Just My Code, paragem na entrada e registo de saída estão ligados à janela do depurador; as restantes opções de referência são persistidas no modelo de definições do depurador para paridade com o motor.</value>
+  </data>
+  <data name="Recreated_0456" xml:space="preserve">
+    <value>Parar na entrada por predefinição ao iniciar</value>
+  </data>
+  <data name="Recreated_0457" xml:space="preserve">
+    <value>Registar a saída da sessão de depuração na janela Output</value>
+  </data>
+  <data name="Recreated_0458" xml:space="preserve">
+    <value>Mostrar valores em hexadecimal</value>
+  </data>
+  <data name="Recreated_0459" xml:space="preserve">
+    <value>Utilizar separadores de dígitos</value>
+  </data>
+  <data name="Recreated_0460" xml:space="preserve">
+    <value>Ativar realce de sintaxe</value>
+  </data>
+  <data name="Recreated_0461" xml:space="preserve">
+    <value>Mostrar cadeias completas (não truncar)</value>
+  </data>
+  <data name="Recreated_0462" xml:space="preserve">
+    <value>Mostrar a janela Locais quando o depurador é iniciado</value>
+  </data>
+  <data name="Recreated_0463" xml:space="preserve">
+    <value>Desativar deteção do depurador</value>
+  </data>
+  <data name="Recreated_0464" xml:space="preserve">
+    <value>Opções anti-depuração de referência persistidas; o adaptador DAP netcoredbg não instala hooks nativos do Windows.</value>
+  </data>
+  <data name="Recreated_0465" xml:space="preserve">
+    <value>IsDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0466" xml:space="preserve">
+    <value>CheckRemoteDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0467" xml:space="preserve">
+    <value>System.Diagnostics.Debugger</value>
+  </data>
+  <data name="Recreated_0468" xml:space="preserve">
+    <value>NtRaiseHardError</value>
+  </data>
+  <data name="Recreated_0469" xml:space="preserve">
+    <value>CloseHandle</value>
+  </data>
+  <data name="Recreated_0470" xml:space="preserve">
+    <value>Avaliação de propriedades e execução passo a passo</value>
+  </data>
+  <data name="Recreated_0471" xml:space="preserve">
+    <value>Ativar avaliação de propriedades e outras chamadas implícitas a funções</value>
+  </data>
+  <data name="Recreated_0472" xml:space="preserve">
+    <value>Chamar a função de conversão de cadeia em objetos nas janelas de variáveis</value>
+  </data>
+  <data name="Recreated_0473" xml:space="preserve">
+    <value>Saltar propriedades e operadores</value>
+  </data>
+  <data name="Recreated_0474" xml:space="preserve">
+    <value>Ignorar Debugger.Break() e instruções break</value>
+  </data>
+  <data name="Recreated_0475" xml:space="preserve">
+    <value>Janelas, processos e exceções</value>
+  </data>
+  <data name="Recreated_0476" xml:space="preserve">
+    <value>Depurar ficheiros carregados da memória do processo (não utilizar ficheiros no disco)</value>
+  </data>
+  <data name="Recreated_0477" xml:space="preserve">
+    <value>Interromper todos os processos quando um processo interrompe</value>
+  </data>
+  <data name="Recreated_0478" xml:space="preserve">
+    <value>Ativar depuração assíncrona</value>
+  </data>
+  <data name="Recreated_0479" xml:space="preserve">
+    <value>Focar o processo em depuração</value>
+  </data>
+  <data name="Recreated_0480" xml:space="preserve">
+    <value>Trazer o dnSpy para a primeira linha quando o processo interrompe</value>
+  </data>
+  <data name="Recreated_0481" xml:space="preserve">
+    <value>Redirecionar a saída da consola GUI para a janela Output</value>
+  </data>
+  <data name="Recreated_0482" xml:space="preserve">
+    <value>Ativar Managed Debugging Assistants (MDA)</value>
+  </data>
+  <data name="Recreated_0483" xml:space="preserve">
+    <value>Ativar Just My Code</value>
+  </data>
+  <data name="Recreated_0484" xml:space="preserve">
+    <value>Saltar código em módulos do sistema</value>
+  </data>
+  <data name="Recreated_0485" xml:space="preserve">
+    <value>Entrar apenas em código do módulo principal</value>
+  </data>
+  <data name="Recreated_0486" xml:space="preserve">
+    <value>Mostrar estrutura não processada de objetos nas janelas de variáveis</value>
+  </data>
+  <data name="Recreated_0487" xml:space="preserve">
+    <value>Ignorar exceções não tratadas</value>
+  </data>
+  <data name="Recreated_0488" xml:space="preserve">
+    <value>Suprimir otimização JIT ao carregar o módulo</value>
+  </data>
+  <data name="Recreated_0489" xml:space="preserve">
+    <value>Módulos do sistema</value>
+  </data>
+  <data name="Recreated_0490" xml:space="preserve">
+    <value>Módulos do programa</value>
+  </data>
+  <data name="Recreated_0491" xml:space="preserve">
+    <value>Apresentação de variáveis e membros</value>
+  </data>
+  <data name="Recreated_0492" xml:space="preserve">
+    <value>Ocultar membros gerados pelo compilador</value>
+  </data>
+  <data name="Recreated_0493" xml:space="preserve">
+    <value>Respeitar atributos HideMember</value>
+  </data>
+  <data name="Recreated_0494" xml:space="preserve">
+    <value>Ocultar membros obsoletos nas janelas de variáveis</value>
+  </data>
+  <data name="Recreated_0495" xml:space="preserve">
+    <value>Ordenar parâmetros</value>
+  </data>
+  <data name="Recreated_0496" xml:space="preserve">
+    <value>Ordenar locais</value>
+  </data>
+  <data name="Recreated_0497" xml:space="preserve">
+    <value>Agrupar parâmetros e locais</value>
+  </data>
+  <data name="Recreated_0498" xml:space="preserve">
+    <value>Mostrar variáveis geradas pelo compilador</value>
+  </data>
+  <data name="Recreated_0499" xml:space="preserve">
+    <value>Mostrar variáveis geradas pelo descompilador</value>
+  </data>
+  <data name="Recreated_0500" xml:space="preserve">
+    <value>Mostrar locais não processados</value>
+  </data>
+  <data name="Recreated_0501" xml:space="preserve">
+    <value>Mostrar valores de retorno</value>
+  </data>
+  <data name="Recreated_0502" xml:space="preserve">
+    <value>Realçar variáveis alteradas</value>
+  </data>
+  <data name="Recreated_0503" xml:space="preserve">
+    <value>Mostrar apenas membros públicos</value>
+  </data>
+  <data name="Recreated_0504" xml:space="preserve">
+    <value>Motor de depuração: .NET (netcoredbg DAP, incluído)</value>
+  </data>
+  <data name="Recreated_0505" xml:space="preserve">
+    <value>Linguagem: C# / IL / VB</value>
+  </data>
+  <data name="Recreated_0506" xml:space="preserve">
+    <value>Apenas o motor .NET incluído (netcoredbg DAP) está disponível; os outros motores de depuração de referência são listados como indisponíveis na caixa de diálogo Depurar programa.</value>
+  </data>
+  <data name="Recreated_0507" xml:space="preserve">
+    <value>Descompilador BAML</value>
+  </data>
+  <data name="Recreated_0508" xml:space="preserve">
+    <value>Controla como os recursos BAML do WPF são abertos a partir do Explorador Assembly e formatados quando convertidos em XAML.</value>
+  </data>
+  <data name="Recreated_0509" xml:space="preserve">
+    <value>Descompilar automaticamente recursos BAML para XAML</value>
+  </data>
+  <data name="Recreated_0510" xml:space="preserve">
+    <value>Quando desativado, os recursos BAML são abertos como pré-visualização de recurso não processado em vez de XAML descompilado.</value>
+  </data>
+  <data name="Recreated_0511" xml:space="preserve">
+    <value>Mostrar um atributo por linha</value>
+  </data>
+  <data name="Recreated_0512" xml:space="preserve">
+    <value>Utilizar tabulações</value>
+  </data>
+  <data name="Recreated_0513" xml:space="preserve">
+    <value>Desassemblar BAML</value>
+  </data>
+  <data name="Recreated_0514" xml:space="preserve">
+    <value>Emitir uma listagem legível de registos BAML em vez de XAML (Desassemblar BAML de referência)</value>
+  </data>
+  <data name="Recreated_0515" xml:space="preserve">
+    <value>Emitir comentários de erro em XAML</value>
+  </data>
+  <data name="Recreated_0516" xml:space="preserve">
+    <value>As opções de formatação aplicam-se na próxima vez que um recurso BAML for descompilado. O alternador Desassemblar no menu de contexto do documento BAML e o gravador XAML/BAML continuam a ser trabalho futuro.</value>
+  </data>
+  <data name="Recreated_0517" xml:space="preserve">
+    <value>Tipo de letra e quebra de linha do painel de entrada e saída do C# Interactive.</value>
+  </data>
+  <data name="Recreated_0518" xml:space="preserve">
+    <value>Família de letras</value>
+  </data>
+  <data name="Recreated_0519" xml:space="preserve">
+    <value>DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0520" xml:space="preserve">
+    <value>Tamanho de letra</value>
+  </data>
+  <data name="Recreated_0521" xml:space="preserve">
+    <value>O C# Interactive também suporta histórico (100 entradas, Alt+Cima/Baixo), #help/#clear/#reset/#r/#load, Guardar texto (Ctrl+S) e Guardar código (Ctrl+Shift+S).</value>
+  </data>
+  <data name="Recreated_0522" xml:space="preserve">
+    <value>Opções para a janela de ferramentas Marcadores e marcadores de marcador.</value>
+  </data>
+  <data name="Recreated_0523" xml:space="preserve">
+    <value>Realçar sintaxe de nomes e etiquetas de marcadores</value>
+  </data>
+  <data name="Recreated_0524" xml:space="preserve">
+    <value>Colorir nomes/etiquetas de marcadores na janela Marcadores e nos marcadores</value>
+  </data>
+  <data name="Recreated_0525" xml:space="preserve">
+    <value>Os marcadores são guardados por perfil em settings.json e são mapeados para documentos através de tokens de metadados e posições de linha.</value>
+  </data>
+  <data name="Recreated_0526" xml:space="preserve">
+    <value>Extensões</value>
+  </data>
+  <data name="Recreated_0527" xml:space="preserve">
+    <value>•</value>
+  </data>
+  <data name="Recreated_0528" xml:space="preserve">
+    <value> — </value>
+  </data>
+  <data name="Recreated_0529" xml:space="preserve">
+    <value>Acerca do dnSpy Next</value>
+  </data>
+  <data name="Recreated_0530" xml:space="preserve">
+    <value>Uma reconstrução independente e multiplataforma do dnSpy em .NET 11 e Avalonia 12 para Linux e Windows.</value>
+  </data>
+  <data name="Recreated_0531" xml:space="preserve">
+    <value>dnSpy Next 1.0.0</value>
+  </data>
+  <data name="Recreated_0532" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="Recreated_0533" xml:space="preserve">
+    <value>Framework de IU</value>
+  </data>
+  <data name="Recreated_0534" xml:space="preserve">
+    <value>Avalonia 12.2.2 (Fluent + temas dnSpy personalizados)</value>
+  </data>
+  <data name="Recreated_0535" xml:space="preserve">
+    <value>dnlib 4.5.0 · System.Reflection.Metadata</value>
+  </data>
+  <data name="Recreated_0536" xml:space="preserve">
+    <value>Pasta de perfil</value>
+  </data>
+  <data name="Recreated_0537" xml:space="preserve">
+    <value>Inspirado no dnSpy / dnSpyEx (GPLv3). Esta é uma reconstrução multiplataforma independente; o repositório de referência foi utilizado como referência comportamental e visual.</value>
+  </data>
+  <data name="Recreated_0538" xml:space="preserve">
+    <value>Repor predefinições</value>
+  </data>
+  <data name="Recreated_0542" xml:space="preserve">
+    <value>Explorador, descompilador e depurador de assemblies .NET multiplataforma.</value>
+  </data>
+  <data name="Recreated_0543" xml:space="preserve">
+    <value>O dnSpy está licenciado ao abrigo da GNU General Public License v3 (GPLv3).</value>
+  </data>
+  <data name="Recreated_0544" xml:space="preserve">
+    <value>Créditos e licenças de terceiros</value>
+  </data>
+  <data name="Recreated_0546" xml:space="preserve">
+    <value>Copiar informações</value>
+  </data>
+  <data name="Recreated_0548" xml:space="preserve">
+    <value>Listas predefinidas / de framework</value>
+  </data>
+  <data name="Recreated_0549" xml:space="preserve">
+    <value>Nome da lista</value>
+  </data>
+  <data name="Recreated_0551" xml:space="preserve">
+    <value>Remover lista</value>
+  </data>
+  <data name="Recreated_0552" xml:space="preserve">
+    <value>Filtrar ficheiros</value>
+  </data>
+  <data name="Recreated_0553" xml:space="preserve">
+    <value>Adicionar ficheiros…</value>
+  </data>
+  <data name="Recreated_0554" xml:space="preserve">
+    <value>Remover selecionados</value>
+  </data>
+  <data name="Recreated_0555" xml:space="preserve">
+    <value>Carregar</value>
+  </data>
+  <data name="Recreated_0556" xml:space="preserve">
+    <value>Selecione um ou mais assemblies de runtime/framework para abrir:</value>
+  </data>
+  <data name="Recreated_0557" xml:space="preserve">
+    <value>Procurar assemblies (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0559" xml:space="preserve">
+    <value>Detalhes</value>
+  </data>
+  <data name="Recreated_0560" xml:space="preserve">
+    <value>Selecione um assembly para ver a versão, empresa, versão de ficheiro e caminho.</value>
+  </data>
+  <data name="Recreated_0561" xml:space="preserve">
+    <value>Selecionar tipo de letra</value>
+  </data>
+  <data name="Recreated_0562" xml:space="preserve">
+    <value>Tipos de letra do sistema</value>
+  </data>
+  <data name="Recreated_0563" xml:space="preserve">
+    <value>Filtrar tipos de letra</value>
+  </data>
+  <data name="Recreated_0564" xml:space="preserve">
+    <value>Apenas monoespaçados</value>
+  </data>
+  <data name="Recreated_0565" xml:space="preserve">
+    <value>dnSpy Next</value>
+  </data>
+  <data name="Recreated_0566" xml:space="preserve">
+    <value>multiplataforma</value>
+  </data>
+  <data name="Recreated_0567" xml:space="preserve">
+    <value>Abra, explore e descompile qualquer assembly .NET.</value>
+  </data>
+  <data name="Recreated_0568" xml:space="preserve">
+    <value>Uma reconstrução independente e multiplataforma do dnSpy em .NET 11, Avalonia 12 e o moderno motor de descompilação ILSpy.</value>
+  </data>
+  <data name="Recreated_0569" xml:space="preserve">
+    <value>Procurar assemblies carregados</value>
+  </data>
+  <data name="Recreated_0570" xml:space="preserve">
+    <value>Assemblies recentes</value>
+  </data>
+  <data name="Recreated_0571" xml:space="preserve">
+    <value>Clique para abrir</value>
+  </data>
+  <data name="Recreated_0572" xml:space="preserve">
+    <value>Ainda não há assemblies recentes.</value>
+  </data>
+  <data name="Recreated_0573" xml:space="preserve">
+    <value>Abra um ficheiro .dll, .exe ou .winmd, ou arraste assemblies para esta janela.</value>
+  </data>
+  <data name="Recreated_0574" xml:space="preserve">
+    <value>Início rápido</value>
+  </data>
+  <data name="Recreated_0575" xml:space="preserve">
+    <value>Duplo clique</value>
+  </data>
+  <data name="Recreated_0576" xml:space="preserve">
+    <value>num tipo ou membro no Explorador Assembly para o descompilar</value>
+  </data>
+  <data name="Recreated_0577" xml:space="preserve">
+    <value>Clique direito</value>
+  </data>
+  <data name="Recreated_0578" xml:space="preserve">
+    <value>num nó para ver IL, metadados ou executar análise do grafo de chamadas</value>
+  </data>
+  <data name="Recreated_0579" xml:space="preserve">
+    <value>Ctrl+Shift+F</value>
+  </data>
+  <data name="Recreated_0580" xml:space="preserve">
+    <value>procurar tipos, membros e literais de cadeia em assemblies carregados</value>
+  </data>
+  <data name="Recreated_0581" xml:space="preserve">
+    <value>localizar no documento C#, IL ou metadados atual</value>
+  </data>
+  <data name="Recreated_0582" xml:space="preserve">
+    <value>O que inclui</value>
+  </data>
+  <data name="Recreated_0583" xml:space="preserve">
+    <value>Descompilador C# e IL</value>
+  </data>
+  <data name="Recreated_0584" xml:space="preserve">
+    <value>ICSharpCode.Decompiler 11.3 moderno com saída C# 14, expressões switch, cadeias raw e anotações anuláveis.</value>
+  </data>
+  <data name="Recreated_0585" xml:space="preserve">
+    <value>Pesquisa profunda na área de trabalho</value>
+  </data>
+  <data name="Recreated_0586" xml:space="preserve">
+    <value>Tipos, métodos, campos, propriedades, eventos e literais de cadeia ldstr — subcadeia, palavra inteira ou expressão regular.</value>
+  </data>
+  <data name="Recreated_0587" xml:space="preserve">
+    <value>Analisador de grafo de chamadas</value>
+  </data>
+  <data name="Recreated_0588" xml:space="preserve">
+    <value>Chamadores, chamados, acessos a campos, tipos base, interfaces, tipos derivados e referências de tipo clicáveis.</value>
+  </data>
+  <data name="Recreated_0589" xml:space="preserve">
+    <value>Exportar para um projeto compilável</value>
+  </data>
+  <data name="Recreated_0590" xml:space="preserve">
+    <value>Transforme qualquer assembly carregado num projeto C# estilo SDK com código-fonte e recursos, pronto para dotnet build.</value>
+  </data>
+  <data name="Recreated_0591" xml:space="preserve">
+    <value>Temas, metadados e mais</value>
+  </data>
+  <data name="Recreated_0592" xml:space="preserve">
+    <value>Temas Escuro, Claro e Azul (Clássico), uma vista completa de metadados, pré-visualizações de recursos incorporados e uma CLI sem interface.</value>
+  </data>
+  <data name="Recreated_0593" xml:space="preserve">
+    <value>MOTOR DE DESCOMPILAÇÃO</value>
+  </data>
+  <data name="Recreated_0594" xml:space="preserve">
+    <value>RUNTIME E IU</value>
+  </data>
+  <data name="Recreated_0595" xml:space="preserve">
+    <value>LEITOR DE METADADOS</value>
+  </data>
+  <data name="Recreated_0596" xml:space="preserve">
+    <value>Inspirado no dnSpy / dnSpyEx · GPLv3 · Reconstrução multiplataforma independente</value>
+  </data>
+  <data name="Recreated_0597" xml:space="preserve">
+    <value>Alternar marcador na linha atual (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0598" xml:space="preserve">
+    <value>Marcador anterior (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0599" xml:space="preserve">
+    <value>Marcador seguinte (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0600" xml:space="preserve">
+    <value>Remover marcador selecionado (Del)</value>
+  </data>
+  <data name="Recreated_0601" xml:space="preserve">
+    <value>Limpar todos os marcadores</value>
+  </data>
+  <data name="Recreated_0602" xml:space="preserve">
+    <value>Remover marcadores correspondentes</value>
+  </data>
+  <data name="Recreated_0603" xml:space="preserve">
+    <value>⌫</value>
+  </data>
+  <data name="Recreated_0604" xml:space="preserve">
+    <value>Alternar marcadores correspondentes</value>
+  </data>
+  <data name="Recreated_0605" xml:space="preserve">
+    <value>◐</value>
+  </data>
+  <data name="Recreated_0607" xml:space="preserve">
+    <value>☑</value>
+  </data>
+  <data name="Recreated_0609" xml:space="preserve">
+    <value>☐</value>
+  </data>
+  <data name="Recreated_0610" xml:space="preserve">
+    <value>Exportar marcadores selecionados/correspondentes</value>
+  </data>
+  <data name="Recreated_0611" xml:space="preserve">
+    <value>⇩</value>
+  </data>
+  <data name="Recreated_0612" xml:space="preserve">
+    <value>Importar marcadores</value>
+  </data>
+  <data name="Recreated_0613" xml:space="preserve">
+    <value>⇧</value>
+  </data>
+  <data name="Recreated_0614" xml:space="preserve">
+    <value>Copiar marcadores formatados</value>
+  </data>
+  <data name="Recreated_0615" xml:space="preserve">
+    <value>⧉</value>
+  </data>
+  <data name="Recreated_0616" xml:space="preserve">
+    <value>Filtro: -n nome  -l etiquetas  -o localização  -m módulo</value>
+  </data>
+  <data name="Recreated_0617" xml:space="preserve">
+    <value>Ajuda da sintaxe de pesquisa de marcadores</value>
+  </data>
+  <data name="Recreated_0618" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Recreated_0619" xml:space="preserve">
+    <value>Ativado</value>
+  </data>
+  <data name="Recreated_0620" xml:space="preserve">
+    <value>Ativar ou desativar este marcador</value>
+  </data>
+  <data name="Recreated_0621" xml:space="preserve">
+    <value>(sem nome)</value>
+  </data>
+  <data name="Recreated_0623" xml:space="preserve">
+    <value>Etiquetas separadas por vírgulas</value>
+  </data>
+  <data name="Recreated_0624" xml:space="preserve">
+    <value>Ainda não há marcadores</value>
+  </data>
+  <data name="Recreated_0625" xml:space="preserve">
+    <value>Prima Ctrl+F2 num documento ou selecione um tipo/membro e prima Ctrl+F2 para adicionar um.</value>
+  </data>
+  <data name="Recreated_0626" xml:space="preserve">
+    <value>Repor motor de script e limpar saída</value>
+  </data>
+  <data name="Recreated_0627" xml:space="preserve">
+    <value>Limpar ecrã (Ctrl+L)</value>
+  </data>
+  <data name="Recreated_0628" xml:space="preserve">
+    <value>Limpar ecrã</value>
+  </data>
+  <data name="Recreated_0629" xml:space="preserve">
+    <value>Histórico anterior (Alt+Cima)</value>
+  </data>
+  <data name="Recreated_0630" xml:space="preserve">
+    <value>↑</value>
+  </data>
+  <data name="Recreated_0631" xml:space="preserve">
+    <value>Histórico seguinte (Alt+Baixo)</value>
+  </data>
+  <data name="Recreated_0632" xml:space="preserve">
+    <value>↓</value>
+  </data>
+  <data name="Recreated_0633" xml:space="preserve">
+    <value>Guardar texto (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0634" xml:space="preserve">
+    <value>Guardar código (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0635" xml:space="preserve">
+    <value>Guardar código</value>
+  </data>
+  <data name="Recreated_0637" xml:space="preserve">
+    <value>Executar</value>
+  </data>
+  <data name="Recreated_0638" xml:space="preserve">
+    <value>Executar entrada (Enter / Ctrl+Enter)</value>
+  </data>
+  <data name="Recreated_0639" xml:space="preserve">
+    <value>Editor de assembly</value>
+  </data>
+  <data name="Recreated_0640" xml:space="preserve">
+    <value>— edite IL de todo o módulo e depois Montar e aplicar (Ctrl+S). É escrito um backup .bak junto ao assembly.</value>
+  </data>
+  <data name="Recreated_0641" xml:space="preserve">
+    <value>Reverter</value>
+  </data>
+  <data name="Recreated_0642" xml:space="preserve">
+    <value>Descartar alterações e restaurar o IL desassemblado</value>
+  </data>
+  <data name="Recreated_0643" xml:space="preserve">
+    <value>Montar e aplicar (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0644" xml:space="preserve">
+    <value>Montar o IL com Microsoft ILAsm 11, substituir o assembly e recarregá-lo</value>
+  </data>
+  <data name="Recreated_0645" xml:space="preserve">
+    <value>⇄</value>
+  </data>
+  <data name="Recreated_0646" xml:space="preserve">
+    <value>Alternar Substituir (Ctrl+H)</value>
+  </data>
+  <data name="Recreated_0647" xml:space="preserve">
+    <value>Localizar no documento</value>
+  </data>
+  <data name="Recreated_0648" xml:space="preserve">
+    <value>Coincidir maiúsculas/minúsculas (Alt+C)</value>
+  </data>
+  <data name="Recreated_0649" xml:space="preserve">
+    <value>Palavra inteira</value>
+  </data>
+  <data name="Recreated_0650" xml:space="preserve">
+    <value>Coincidir apenas palavras inteiras (limites de identificador) (Alt+W)</value>
+  </data>
+  <data name="Recreated_0651" xml:space="preserve">
+    <value>Regex</value>
+  </data>
+  <data name="Recreated_0652" xml:space="preserve">
+    <value>Interpretar a consulta como expressão regular (Alt+E)</value>
+  </data>
+  <data name="Recreated_0653" xml:space="preserve">
+    <value>Correspondência anterior (Shift+F3)</value>
+  </data>
+  <data name="Recreated_0654" xml:space="preserve">
+    <value>Correspondência seguinte (F3)</value>
+  </data>
+  <data name="Recreated_0655" xml:space="preserve">
+    <value>Fechar localização (Esc)</value>
+  </data>
+  <data name="Recreated_0656" xml:space="preserve">
+    <value>Substituir</value>
+  </data>
+  <data name="Recreated_0657" xml:space="preserve">
+    <value>Substituir por</value>
+  </data>
+  <data name="Recreated_0659" xml:space="preserve">
+    <value>Substituir seguinte (Alt+R)</value>
+  </data>
+  <data name="Recreated_0661" xml:space="preserve">
+    <value>Substituir tudo (Alt+A)</value>
+  </data>
+  <data name="Recreated_0662" xml:space="preserve">
+    <value>Iniciar depuração</value>
+  </data>
+  <data name="Recreated_0663" xml:space="preserve">
+    <value>Iniciar a depuração do programa atual (F5)</value>
+  </data>
+  <data name="Recreated_0664" xml:space="preserve">
+    <value>Alternar ponto de interrupção</value>
+  </data>
+  <data name="Recreated_0665" xml:space="preserve">
+    <value>Alternar um ponto de interrupção na linha atual (F9)</value>
+  </data>
+  <data name="Recreated_0666" xml:space="preserve">
+    <value>Adicionar tracepoint…</value>
+  </data>
+  <data name="Recreated_0667" xml:space="preserve">
+    <value>Adicionar um tracepoint com mensagem de registo na linha atual</value>
+  </data>
+  <data name="Recreated_0668" xml:space="preserve">
+    <value>Desativar ponto de interrupção</value>
+  </data>
+  <data name="Recreated_0669" xml:space="preserve">
+    <value>Ativar ou desativar o ponto de interrupção na linha atual (Ctrl+F9)</value>
+  </data>
+  <data name="Recreated_0670" xml:space="preserve">
+    <value>Definições do ponto de interrupção…</value>
+  </data>
+  <data name="Recreated_0671" xml:space="preserve">
+    <value>Editar a condição, contagem de ocorrências, filtro e mensagem de registo do ponto de interrupção nesta linha</value>
+  </data>
+  <data name="Recreated_0672" xml:space="preserve">
+    <value>Adicionar ponto de interrupção de classe</value>
+  </data>
+  <data name="Recreated_0673" xml:space="preserve">
+    <value>Parar em cada método mapeado para o código-fonte do tipo atual</value>
+  </data>
+  <data name="Recreated_0674" xml:space="preserve">
+    <value>Adicionar tracepoint de classe…</value>
+  </data>
+  <data name="Recreated_0675" xml:space="preserve">
+    <value>Adicionar tracepoints em cada método mapeado para o código-fonte do tipo atual</value>
+  </data>
+  <data name="Recreated_0676" xml:space="preserve">
+    <value>Parar quando for lançada uma exceção</value>
+  </data>
+  <data name="Recreated_0677" xml:space="preserve">
+    <value>Abrir Definições de exceções (e ativar este tipo de exceção quando o tipo atual for uma exceção)</value>
+  </data>
+  <data name="Recreated_0678" xml:space="preserve">
+    <value>Mostrar instrução seguinte</value>
+  </data>
+  <data name="Recreated_0679" xml:space="preserve">
+    <value>Saltar para a instrução atual do depurador</value>
+  </data>
+  <data name="Recreated_0680" xml:space="preserve">
+    <value>Ir para desassemblagem</value>
+  </data>
+  <data name="Recreated_0681" xml:space="preserve">
+    <value>Abrir a vista IL/desassemblagem do documento atual</value>
+  </data>
+  <data name="Recreated_0682" xml:space="preserve">
+    <value>Adicionar marcador</value>
+  </data>
+  <data name="Recreated_0683" xml:space="preserve">
+    <value>Alternar um marcador na linha de contexto (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0684" xml:space="preserve">
+    <value>Remover o marcador na linha de contexto</value>
+  </data>
+  <data name="Recreated_0686" xml:space="preserve">
+    <value>Ir para o marcador anterior (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0688" xml:space="preserve">
+    <value>Ir para o marcador seguinte (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0689" xml:space="preserve">
+    <value>Remover todos os marcadores do documento</value>
+  </data>
+  <data name="Recreated_0690" xml:space="preserve">
+    <value>Remover todos os marcadores deste documento</value>
+  </data>
+  <data name="Recreated_0691" xml:space="preserve">
+    <value>Mostrar a janela de ferramentas Marcadores (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0692" xml:space="preserve">
+    <value>Editar método (C#)…</value>
+  </data>
+  <data name="Recreated_0693" xml:space="preserve">
+    <value>Editar classe (C#)…</value>
+  </data>
+  <data name="Recreated_0694" xml:space="preserve">
+    <value>Adicionar membros da classe (C#)…</value>
+  </data>
+  <data name="Recreated_0695" xml:space="preserve">
+    <value>Adicionar classe (C#)…</value>
+  </data>
+  <data name="Recreated_0697" xml:space="preserve">
+    <value>Editar instruções IL… (Método)</value>
+  </data>
+  <data name="Recreated_0698" xml:space="preserve">
+    <value>Editar IL (todo o módulo)…</value>
+  </data>
+  <data name="Recreated_0699" xml:space="preserve">
+    <value>Ir para linha…</value>
+  </data>
+  <data name="Recreated_0701" xml:space="preserve">
+    <value>Ir para linha da tabela MD…</value>
+  </data>
+  <data name="Recreated_0702" xml:space="preserve">
+    <value>Ir para linha da tabela MD (token atual)</value>
+  </data>
+  <data name="Recreated_0704" xml:space="preserve">
+    <value>Ir para Cctor global</value>
+  </data>
+  <data name="Recreated_0707" xml:space="preserve">
+    <value>Localizar…</value>
+  </data>
+  <data name="Recreated_0708" xml:space="preserve">
+    <value>Substituir…</value>
+  </data>
+  <data name="Recreated_0714" xml:space="preserve">
+    <value>Copiar bytes hexadecimais</value>
+  </data>
+  <data name="Recreated_0715" xml:space="preserve">
+    <value>Copiar ASCII</value>
+  </data>
+  <data name="Recreated_0716" xml:space="preserve">
+    <value>Copiar bytes estilo C</value>
+  </data>
+  <data name="Recreated_0717" xml:space="preserve">
+    <value>Incremental</value>
+  </data>
+  <data name="Recreated_0718" xml:space="preserve">
+    <value>Escreva para procurar</value>
+  </data>
+  <data name="Recreated_0719" xml:space="preserve">
+    <value>Zoom (Ctrl+roda do rato; Ctrl+0 repõe)</value>
+  </data>
+  <data name="Recreated_0720" xml:space="preserve">
+    <value>Pronto</value>
+  </data>
+  <data name="Recreated_0721" xml:space="preserve">
+    <value>Sem documento</value>
+  </data>
+  <data name="Recreated_0722" xml:space="preserve">
+    <value>Sem ficheiros nesta lista.</value>
+  </data>
+  <data name="Recreated_0723" xml:space="preserve">
+    <value>Lista incorporada só de leitura</value>
+  </data>
+  <data name="Recreated_0724" xml:space="preserve">
+    <value>Lista guardada</value>
+  </data>
+  <data name="Recreated_0725" xml:space="preserve">
+    <value>Predefinições de apresentação do Editor hexadecimal (Ficheiro ▸ Abrir editor hexadecimal e a ação Abrir editor hexadecimal do explorador).</value>
+  </data>
+  <data name="Recreated_0726" xml:space="preserve">
+    <value>Bytes por linha</value>
+  </data>
+  <data name="Recreated_0727" xml:space="preserve">
+    <value>Escolher tipo de letra…</value>
+  </data>
+  <data name="Recreated_0728" xml:space="preserve">
+    <value>As imagens de fundo do Editor hexadecimal não são apresentadas pelo visualizador hexadecimal; a página Imagem de fundo aplica-se ao visualizador de texto só de leitura.</value>
+  </data>
+  <data name="Recreated_0729" xml:space="preserve">
+    <value>Memória do depurador</value>
+  </data>
+  <data name="Recreated_0730" xml:space="preserve">
+    <value>Predefinições de apresentação da janela Memória do depurador. As leituras de memória em direto utilizam DAP readMemory quando o adaptador o suporta; caso contrário, o fallback ClrMD lê a memória real do processo.</value>
+  </data>
+  <data name="Recreated_0731" xml:space="preserve">
+    <value>Mostra uma imagem por trás do visualizador de texto só de leitura (documentos C#/IL/VB descompilados).</value>
+  </data>
+  <data name="Recreated_0732" xml:space="preserve">
+    <value>Ficheiro de imagem</value>
+  </data>
+  <data name="Recreated_0733" xml:space="preserve">
+    <value>Procurar…</value>
+  </data>
+  <data name="Recreated_0734" xml:space="preserve">
+    <value>As definições são aplicadas em direto ao premir OK; o visualizador de texto é redesenhado com a imagem, opacidade e modo de alongamento configurados.</value>
+  </data>
+  <data name="Recreated_0735" xml:space="preserve">
+    <value>Editor de código — C# — Geral</value>
+  </data>
+  <data name="Recreated_0736" xml:space="preserve">
+    <value>Opções em direto para o editor de código C#/IL editável (as janelas Editar código e o editor IL inline partilham estes controlos).</value>
+  </data>
+  <data name="Recreated_0737" xml:space="preserve">
+    <value>Editor de código — C# — Tabulações</value>
+  </data>
+  <data name="Recreated_0738" xml:space="preserve">
+    <value>Editor de código — C# — Avançadas</value>
+  </data>
+  <data name="Recreated_0739" xml:space="preserve">
+    <value>A página C# — Geral configura espaço virtual, separadores de linha, barras de deslocamento e zoom; glifos visuais de quebra de linha, tipos de linhas de estrutura de blocos, espaçamento mínimo entre linhas e alternadores da margem de seleção não são oferecidos pelo editor editável.</value>
+  </data>
+  <data name="Recreated_0740" xml:space="preserve">
+    <value>REPL — C# Interactive</value>
+  </data>
+  <data name="Recreated_0741" xml:space="preserve">
+    <value>Aplicação</value>
+  </data>
+  <data name="Recreated_0742" xml:space="preserve">
+    <value>Procurar atualizações</value>
+  </data>
+  <data name="Recreated_0743" xml:space="preserve">
+    <value>Limpar todos os avisos</value>
+  </data>
+  <data name="Recreated_0744" xml:space="preserve">
+    <value>Repor atualizações ignoradas</value>
+  </data>
+  <data name="Recreated_0745" xml:space="preserve">
+    <value>Tipos de letra do sistema instalados</value>
+  </data>
+  <data name="Recreated_0746" xml:space="preserve">
+    <value>Os tipos de letra escolhidos aplicam-se à categoria selecionada acima (Editor de texto ou Janela Output). Os tipos de letra do Editor hexadecimal são configurados na página Editor hexadecimal.</value>
+  </data>
+  <data name="Recreated_0747" xml:space="preserve">
+    <value>Apresentação</value>
+  </data>
+  <data name="Recreated_0748" xml:space="preserve">
+    <value>As opções de apresentação de tokens e módulos aplicam-se a etiquetas e dicas de ferramentas dos marcadores. As opções de parâmetro/tipo declarante/tipo de retorno/namespace/palavra-chave são persistidas e aplicadas quando os títulos dos marcadores incluem assinaturas de metadados descompiladas.</value>
+  </data>
+  <data name="Recreated_0749" xml:space="preserve">
+    <value>O visualizador só de leitura suporta separadores de linha, tipos de linhas de estrutura de blocos, espaçamento mínimo entre linhas, margens, glifos de quebra de linha, hiperligações URL e visibilidade das barras de deslocamento; ClearType e alternadores independentes de espaço virtual não são oferecidos.</value>
+  </data>
+  <data name="Recreated_0750" xml:space="preserve">
+    <value>O visualizador apresenta tabulações com o tamanho de tabulação da página Tabulações e não converte tabulações (o texto só de leitura não pode ser editado).</value>
+  </data>
+  <data name="Recreated_0751" xml:space="preserve">
+    <value>(Sem outros grupos de separadores)</value>
+  </data>
+  <data name="Recreated_0752" xml:space="preserve">
+    <value>(Sem ficheiros recentes)</value>
+  </data>
+  <data name="Recreated_0753" xml:space="preserve">
+    <value>(Sem separadores abertos)</value>
+  </data>
+  <data name="Recreated_0754" xml:space="preserve">
+    <value>8 bytes</value>
+  </data>
+  <data name="Recreated_0755" xml:space="preserve">
+    <value>16 bytes</value>
+  </data>
+  <data name="Recreated_0756" xml:space="preserve">
+    <value>32 bytes</value>
+  </data>
+  <data name="Recreated_0757" xml:space="preserve">
+    <value>Mostrar coluna ASCII</value>
+  </data>
+  <data name="Recreated_0758" xml:space="preserve">
+    <value>Utilizar dígitos hexadecimais em minúsculas</value>
+  </data>
+  <data name="Recreated_0759" xml:space="preserve">
+    <value>Ativar imagem de fundo</value>
+  </data>
+  <data name="Recreated_0760" xml:space="preserve">
+    <value>Aplicar ao visualizador de texto</value>
+  </data>
+  <data name="Recreated_0761" xml:space="preserve">
+    <value>Selecionar imagem de fundo</value>
+  </data>
+  <data name="Recreated_0762" xml:space="preserve">
+    <value>Opacidade (0–1)</value>
+  </data>
+  <data name="Recreated_0763" xml:space="preserve">
+    <value>Uniforme</value>
+  </data>
+  <data name="Recreated_0764" xml:space="preserve">
+    <value>Uniforme para preencher</value>
+  </data>
+  <data name="Recreated_0765" xml:space="preserve">
+    <value>Preencher</value>
+  </data>
+  <data name="Recreated_0766" xml:space="preserve">
+    <value>Nenhuma (centrada)</value>
+  </data>
+  <data name="Recreated_0767" xml:space="preserve">
+    <value>Quebra de linha</value>
+  </data>
+  <data name="Recreated_0768" xml:space="preserve">
+    <value>Tamanho da tabulação (1–60)</value>
+  </data>
+  <data name="Recreated_0769" xml:space="preserve">
+    <value>Tamanho da indentação (1–16)</value>
+  </data>
+  <data name="Recreated_0770" xml:space="preserve">
+    <value>Converter tabulações em espaços</value>
+  </data>
+  <data name="Recreated_0771" xml:space="preserve">
+    <value>Permitir deslocamento abaixo do documento</value>
+  </data>
+  <data name="Recreated_0772" xml:space="preserve">
+    <value>Mostrar fim de linha</value>
+  </data>
+  <data name="Recreated_0773" xml:space="preserve">
+    <value>Tamanho da tabulação</value>
+  </data>
+  <data name="Recreated_0774" xml:space="preserve">
+    <value>Zoom com Ctrl+roda do rato</value>
+  </data>
+  <data name="Recreated_0775" xml:space="preserve">
+    <value>Permitir mais de uma instância</value>
+  </data>
+  <data name="Recreated_0776" xml:space="preserve">
+    <value>Quando desativado, iniciar o dnSpy novamente reencaminha os seus argumentos para a instância em execução através do socket de instância única. A opção --multiple inicia sempre uma nova instância.</value>
+  </data>
+  <data name="Recreated_0777" xml:space="preserve">
+    <value>Mostrar tempo de arranque no Output</value>
+  </data>
+  <data name="Recreated_0778" xml:space="preserve">
+    <value>Mostrar todos os temas (incluindo alto contraste)</value>
+  </data>
+  <data name="Recreated_0779" xml:space="preserve">
+    <value>ClearAllWarningsButton</value>
+  </data>
+  <data name="Recreated_0780" xml:space="preserve">
+    <value>ResetIgnoredUpdatesButton</value>
+  </data>
+  <data name="Recreated_0781" xml:space="preserve">
+    <value>Mostrar comentários IL gerados pelo descompilador (tokens, RVAs, documentação XML, comentários de opcode)</value>
+  </data>
+  <data name="Recreated_0782" xml:space="preserve">
+    <value>Mostrar nomes de módulos</value>
+  </data>
+  <data name="Recreated_0783" xml:space="preserve">
+    <value>Mostrar tipos de parâmetros</value>
+  </data>
+  <data name="Recreated_0784" xml:space="preserve">
+    <value>Mostrar nomes de parâmetros</value>
+  </data>
+  <data name="Recreated_0785" xml:space="preserve">
+    <value>Mostrar tipos declarantes</value>
+  </data>
+  <data name="Recreated_0786" xml:space="preserve">
+    <value>Mostrar tipos de retorno</value>
+  </data>
+  <data name="Recreated_0787" xml:space="preserve">
+    <value>Mostrar namespaces</value>
+  </data>
+  <data name="Recreated_0788" xml:space="preserve">
+    <value>Mostrar palavras-chave de tipos intrínsecos</value>
+  </data>
+  <data name="Recreated_0789" xml:space="preserve">
+    <value>Estilo de sintaxe e opções de apresentação do desassemblador x86. Estas opções são partilhadas com o painel Desassemblagem e controlam a pré-visualização em direto abaixo.</value>
+  </data>
+  <data name="Recreated_0790" xml:space="preserve">
+    <value>Estilo de sintaxe</value>
+  </data>
+  <data name="Recreated_0791" xml:space="preserve">
+    <value>GAS (AT&amp;T)</value>
+  </data>
+  <data name="Recreated_0792" xml:space="preserve">
+    <value>Linha vazia entre blocos básicos</value>
+  </data>
+  <data name="Recreated_0793" xml:space="preserve">
+    <value>Lista de famílias de letras</value>
+  </data>
+  <data name="Recreated_0794" xml:space="preserve">
+    <value>Caminho para um ficheiro de imagem</value>
+  </data>
+  <data name="Recreated_0795" xml:space="preserve">
+    <value>Editor de código — VB — Barras de deslocamento</value>
+  </data>
+  <data name="Recreated_0796" xml:space="preserve">
+    <value>A edição de código-fonte do Visual Basic não está disponível; os documentos do Visual Basic são descompilados como texto só de leitura e utilizam as páginas Visualizador de texto.</value>
+  </data>
+  <data name="Recreated_0797" xml:space="preserve">
+    <value>Editor de código — VB — Tabulações</value>
+  </data>
+  <data name="Recreated_0798" xml:space="preserve">
+    <value>Editor de código — VB — Avançadas</value>
+  </data>
+  <data name="Recreated_0799" xml:space="preserve">
+    <value>0.##</value>
+  </data>
+  <data name="Recreated_0800" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="Recreated_0801" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="Recreated_0802" xml:space="preserve">
+    <value>Guardar código…</value>
+  </data>
+  <data name="Recreated_0803" xml:space="preserve">
+    <value>Fechar todos os separadores</value>
+  </data>
+  <data name="Recreated_0804" xml:space="preserve">
+    <value>Fechar todos exceto este</value>
+  </data>
+  <data name="Recreated_0805" xml:space="preserve">
+    <value>Novo separador</value>
+  </data>
+  <data name="Recreated_0806" xml:space="preserve">
+    <value>Novo grupo de separadores horizontal</value>
+  </data>
+  <data name="Recreated_0807" xml:space="preserve">
+    <value>Novo grupo de separadores vertical</value>
+  </data>
+  <data name="Recreated_0808" xml:space="preserve">
+    <value>Mover para o grupo de separadores seguinte</value>
+  </data>
+  <data name="Recreated_0809" xml:space="preserve">
+    <value>Mover para o grupo de separadores anterior</value>
+  </data>
+  <data name="Recreated_0810" xml:space="preserve">
+    <value>Abrir a partir da _GAC…</value>
+  </data>
+  <data name="Recreated_0811" xml:space="preserve">
+    <value>Abrir _lista…</value>
+  </data>
+  <data name="Recreated_0812" xml:space="preserve">
+    <value>_Ficheiros recentes</value>
+  </data>
+  <data name="Recreated_0813" xml:space="preserve">
+    <value>_Exportar para projeto…</value>
+  </data>
+  <data name="Recreated_0814" xml:space="preserve">
+    <value>_Guardar código…</value>
+  </data>
+  <data name="Recreated_0815" xml:space="preserve">
+    <value>Recarregar _todos os assemblies</value>
+  </data>
+  <data name="Recreated_0816" xml:space="preserve">
+    <value>Ordenar assemblies</value>
+  </data>
+  <data name="Recreated_0817" xml:space="preserve">
+    <value>_Definições…</value>
+  </data>
+  <data name="Recreated_0818" xml:space="preserve">
+    <value>Pesquisa _incremental</value>
+  </data>
+  <data name="Recreated_0819" xml:space="preserve">
+    <value>Localizar _seguinte</value>
+  </data>
+  <data name="Recreated_0820" xml:space="preserve">
+    <value>Localizar _anterior</value>
+  </data>
+  <data name="Recreated_0821" xml:space="preserve">
+    <value>Ir para _token MD…</value>
+  </data>
+  <data name="Recreated_0822" xml:space="preserve">
+    <value>_Marcadores</value>
+  </data>
+  <data name="Recreated_0823" xml:space="preserve">
+    <value>_Marcador seguinte</value>
+  </data>
+  <data name="Recreated_0824" xml:space="preserve">
+    <value>Marcador seguinte no documento</value>
+  </data>
+  <data name="Recreated_0825" xml:space="preserve">
+    <value>Marcador anterior no documento</value>
+  </data>
+  <data name="Recreated_0826" xml:space="preserve">
+    <value>Limpar todos os marcadores no documento</value>
+  </data>
+  <data name="Recreated_0827" xml:space="preserve">
+    <value>Ativar todos os marcadores</value>
+  </data>
+  <data name="Recreated_0828" xml:space="preserve">
+    <value>Desativar todos os marcadores</value>
+  </data>
+  <data name="Recreated_0829" xml:space="preserve">
+    <value>Quebra de linha</value>
+  </data>
+  <data name="Recreated_0830" xml:space="preserve">
+    <value>Realçar linha atual</value>
+  </data>
+  <data name="Recreated_0831" xml:space="preserve">
+    <value>_Ecrã inteiro</value>
+  </data>
+  <data name="Recreated_0832" xml:space="preserve">
+    <value>Colapsar _nós da TreeView</value>
+  </data>
+  <data name="Recreated_0833" xml:space="preserve">
+    <value>Explorador _Assembly</value>
+  </data>
+  <data name="Recreated_0834" xml:space="preserve">
+    <value>_Opções…</value>
+  </data>
+  <data name="Recreated_0835" xml:space="preserve">
+    <value>_Janelas</value>
+  </data>
+  <data name="Recreated_0836" xml:space="preserve">
+    <value>_Novo separador</value>
+  </data>
+  <data name="Recreated_0837" xml:space="preserve">
+    <value>_Novo grupo de separadores horizontal</value>
+  </data>
+  <data name="Recreated_0838" xml:space="preserve">
+    <value>_Novo grupo de separadores vertical</value>
+  </data>
+  <data name="Recreated_0839" xml:space="preserve">
+    <value>_Mover para o grupo de separadores seguinte</value>
+  </data>
+  <data name="Recreated_0840" xml:space="preserve">
+    <value>_Mover para o grupo de separadores anterior</value>
+  </data>
+  <data name="Recreated_0841" xml:space="preserve">
+    <value>_Fechar grupo de separadores</value>
+  </data>
+  <data name="Recreated_0842" xml:space="preserve">
+    <value>_Juntar todos os grupos de separadores</value>
+  </data>
+  <data name="Recreated_0843" xml:space="preserve">
+    <value>Fechar _todos os separadores</value>
+  </data>
+  <data name="Recreated_0844" xml:space="preserve">
+    <value>_Janelas…</value>
+  </data>
+  <data name="Recreated_0845" xml:space="preserve">
+    <value>Versão mais _recente</value>
+  </data>
+  <data name="Recreated_0846" xml:space="preserve">
+    <value>EXPLORADOR ASSEMBLY</value>
+  </data>
+  <data name="Recreated_0847" xml:space="preserve">
+    <value>OPÇÕES</value>
+  </data>
+  <data name="Recreated_0848" xml:space="preserve">
+    <value>Janela Output</value>
+  </data>
+  <data name="Recreated_0849" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Recreated_0850" xml:space="preserve">
+    <value>Ativar</value>
+  </data>
+  <data name="Recreated_0851" xml:space="preserve">
+    <value>Fechar janela</value>
+  </data>
+  <data name="Recreated_0852" xml:space="preserve">
+    <value>LISTAS GUARDADAS</value>
+  </data>
+  <data name="Recreated_0853" xml:space="preserve">
+    <value>Novo…</value>
+  </data>
+  <data name="Recreated_0854" xml:space="preserve">
+    <value>Mostrar duplicados</value>
+  </data>
+  <data name="Recreated_0855" xml:space="preserve">
+    <value>Ativar todos os marcadores</value>
+  </data>
+  <data name="Recreated_0856" xml:space="preserve">
+    <value>Desativar todos os marcadores</value>
+  </data>
+  <data name="Recreated_0857" xml:space="preserve">
+    <value>etiquetas</value>
+  </data>
+  <data name="Recreated_0858" xml:space="preserve">
+    <value>Números de linha</value>
+  </data>
+  <data name="Recreated_0859" xml:space="preserve">
+    <value>Substituir seguinte</value>
+  </data>
+  <data name="Recreated_0860" xml:space="preserve">
+    <value>Substituir tudo</value>
+  </data>
+  <data name="Recreated_0861" xml:space="preserve">
+    <value>Marcador anterior</value>
+  </data>
+  <data name="Recreated_0862" xml:space="preserve">
+    <value>Marcador seguinte</value>
+  </data>
+  <data name="Recreated_0863" xml:space="preserve">
+    <value>Abrir em novo separador</value>
+  </data>
+  <data name="Recreated_0864" xml:space="preserve">
+    <value>Ir para token MD…</value>
+  </data>
+  <data name="Recreated_0865" xml:space="preserve">
+    <value>Ir para ponto de entrada</value>
+  </data>
+  <data name="Recreated_0866" xml:space="preserve">
+    <value>Copiar token MD</value>
+  </data>
+  <data name="Recreated_0867" xml:space="preserve">
+    <value>Procurar no MSDN</value>
+  </data>
+  <data name="Recreated_0868" xml:space="preserve">
+    <value>Localizar seguinte</value>
+  </data>
+  <data name="Recreated_0869" xml:space="preserve">
+    <value>Localizar anterior</value>
+  </data>
+  <data name="Recreated_0870" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="Recreated_0871" xml:space="preserve">
+    <value>Selecionar tudo</value>
+  </data>
+  <data name="Recreated_0872" xml:space="preserve">
+    <value>Ir para desvio…</value>
+  </data>
+  <data name="Recreated_0873" xml:space="preserve">
+    <value>Não está disponível nenhum tipo contentor para edição de metadados.</value>
+  </data>
+  <data name="Recreated_0874" xml:space="preserve">
+    <value>Editar tipo não está disponível.</value>
+  </data>
+  <data name="Recreated_0875" xml:space="preserve">
+    <value>Não há token de metadados no cursor.</value>
+  </data>
+  <data name="Recreated_0876" xml:space="preserve">
+    <value>Ir para linha da tabela MD ({0})</value>
+  </data>
+  <data name="Recreated_0877" xml:space="preserve">
+    <value>Adicionar ponto de interrupção</value>
+  </data>
+  <data name="Recreated_0878" xml:space="preserve">
+    <value>Eliminar ponto de interrupção</value>
+  </data>
+  <data name="Recreated_0879" xml:space="preserve">
+    <value>Ativar ponto de interrupção</value>
+  </data>
+  <data name="Recreated_0880" xml:space="preserve">
+    <value>Não está disponível nenhum tipo na posição atual para um ponto de interrupção de classe.</value>
+  </data>
+  <data name="Recreated_0881" xml:space="preserve">
+    <value>Selecione um método, propriedade, campo ou evento no documento ou no Explorador Assembly para utilizar Editar método (C#).</value>
+  </data>
+  <data name="Recreated_0882" xml:space="preserve">
+    <value>Selecione um método com corpo CIL no Explorador Assembly para editar as suas instruções IL.</value>
+  </data>
+  <data name="Recreated_0883" xml:space="preserve">
+    <value>Selecione um método com corpo CIL para substituir o corpo por um stub.</value>
+  </data>
+  <data name="Recreated_0884" xml:space="preserve">
+    <value>Selecione um método com corpo CIL para copiar os seus bytes IL.</value>
+  </data>
+  <data name="Recreated_0885" xml:space="preserve">
+    <value>Não está disponível nenhum símbolo para analisar.</value>
+  </data>
+  <data name="Recreated_0886" xml:space="preserve">
+    <value>IL com C#</value>
+  </data>
+  <data name="Recreated_0887" xml:space="preserve">
+    <value>_Visual Basic Interactive</value>
+  </data>
+  <data name="Recreated_0888" xml:space="preserve">
+    <value>Converter NetModule em _assembly</value>
+  </data>
+  <data name="Recreated_0889" xml:space="preserve">
+    <value>Converter assembly em Net_Module</value>
+  </data>
+  <data name="Recreated_0890" xml:space="preserve">
+    <value>_Juntar ao assembly…</value>
+  </data>
+  <data name="Recreated_0891" xml:space="preserve">
+    <value>Adicionar _novo NetModule ao assembly…</value>
+  </data>
+  <data name="Recreated_0892" xml:space="preserve">
+    <value>Adicionar NetModule _existente ao assembly…</value>
+  </data>
+  <data name="Recreated_0893" xml:space="preserve">
+    <value>_Remover NetModule do assembly</value>
+  </data>
+  <data name="Recreated_0894" xml:space="preserve">
+    <value>Editar atributos do assembly (C#)…</value>
+  </data>
+  <data name="Recreated_0895" xml:space="preserve">
+    <value>Referências de cadeia</value>
+  </data>
+  <data name="Recreated_0896" xml:space="preserve">
+    <value>Zoom com roda do rato (Ctrl+roda do rato)</value>
+  </data>
+  <data name="Recreated_0897" xml:space="preserve">
+    <value>Mostrar controlo de zoom</value>
+  </data>
+  <data name="Recreated_0898" xml:space="preserve">
+    <value>Mostrar separadores de linha</value>
+  </data>
+  <data name="Recreated_0899" xml:space="preserve">
+    <value>Utilizar espaço virtual</value>
+  </data>
+  <data name="Recreated_0900" xml:space="preserve">
+    <value>Barra de deslocamento horizontal</value>
+  </data>
+  <data name="Recreated_0901" xml:space="preserve">
+    <value>Automático</value>
+  </data>
+  <data name="Recreated_0902" xml:space="preserve">
+    <value>Visível</value>
+  </data>
+  <data name="Recreated_0903" xml:space="preserve">
+    <value>Oculta</value>
+  </data>
+  <data name="Recreated_0904" xml:space="preserve">
+    <value>Desativada</value>
+  </data>
+  <data name="Recreated_0905" xml:space="preserve">
+    <value>Barra de deslocamento vertical</value>
+  </data>
+  <data name="Recreated_0906" xml:space="preserve">
+    <value>O AvaloniaEdit não expõe um alternador da margem de seleção nem uma definição ClearType; essas opções não são oferecidas para o editor de código.</value>
+  </data>
+  <data name="Recreated_0907" xml:space="preserve">
+    <value>Linhas de estrutura de blocos</value>
+  </data>
+  <data name="Recreated_0908" xml:space="preserve">
+    <value>Contínua</value>
+  </data>
+  <data name="Recreated_0909" xml:space="preserve">
+    <value>Tracejada 1</value>
+  </data>
+  <data name="Recreated_0910" xml:space="preserve">
+    <value>Tracejada 2</value>
+  </data>
+  <data name="Recreated_0911" xml:space="preserve">
+    <value>Tracejada 3</value>
+  </data>
+  <data name="Recreated_0912" xml:space="preserve">
+    <value>Tracejada 4</value>
+  </data>
+  <data name="Recreated_0913" xml:space="preserve">
+    <value>Mostrar margem de seleção</value>
+  </data>
+  <data name="Recreated_0914" xml:space="preserve">
+    <value>Mostrar margem de glifos</value>
+  </data>
+  <data name="Recreated_0915" xml:space="preserve">
+    <value>Espaçamento mínimo entre linhas (remover píxeis verticais extra)</value>
+  </data>
+  <data name="Recreated_0916" xml:space="preserve">
+    <value>Mostrar glifos visuais de quebra de linha</value>
+  </data>
+  <data name="Recreated_0917" xml:space="preserve">
+    <value>Apresentar URLs como hiperligações (Ctrl+clique para abrir)</value>
+  </data>
+  <data name="Recreated_0918" xml:space="preserve">
+    <value>ClearType é uma definição de renderização de texto apenas do WPF e não é oferecida por este visualizador Avalonia; o espaço virtual está disponível no editor de código editável e na janela Output.</value>
+  </data>
+  <data name="Recreated_0919" xml:space="preserve">
+    <value>Mostrar espaço virtual</value>
+  </data>
+  <data name="Recreated_0920" xml:space="preserve">
+    <value>Não suportado pelo adaptador netcoredbg (os painéis do depurador são texto simples).</value>
+  </data>
+  <data name="Recreated_0921" xml:space="preserve">
+    <value>Não suportado pelo adaptador netcoredbg.</value>
+  </data>
+  <data name="Recreated_0922" xml:space="preserve">
+    <value>A avaliação de propriedades, chamadas de funções e conversão de cadeias não são suportadas pelo adaptador netcoredbg.</value>
+  </data>
+  <data name="Recreated_0923" xml:space="preserve">
+    <value>Ciclo de passo do lado do cliente: sai de métodos de propriedade/operador.</value>
+  </data>
+  <data name="Recreated_0924" xml:space="preserve">
+    <value>Captura de saída da consola DAP: quando desativado, stdout/stderr do programa não é mostrado nem espelhado.</value>
+  </data>
+  <data name="Recreated_0925" xml:space="preserve">
+    <value>Ciclo de passo do lado do cliente.</value>
+  </data>
+  <data name="Recreated_0926" xml:space="preserve">
+    <value>Filtro de paragem do lado do cliente (funciona quando Interromper em todas as exceções está desativado).</value>
+  </data>
+  <data name="Recreated_0927" xml:space="preserve">
+    <value>Não suportado pelo adaptador netcoredbg (sem metadados obsoletos nas variáveis DAP).</value>
+  </data>
+  <data name="Recreated_0928" xml:space="preserve">
+    <value>O netcoredbg DAP não fornece valores de retorno (mostrados se um futuro adaptador os fornecer).</value>
+  </data>
+  <data name="Recreated_0929" xml:space="preserve">
+    <value>Categorias do registo de saída do depurador</value>
+  </data>
+  <data name="Recreated_0930" xml:space="preserve">
+    <value>Alternadores de categoria persistidos para o painel Output da janela do depurador; as categorias ativadas também são espelhadas para a janela Output principal quando «Registar saída da sessão de depuração» está assinalado.</value>
+  </data>
+  <data name="Recreated_0931" xml:space="preserve">
+    <value>stdout do programa</value>
+  </data>
+  <data name="Recreated_0932" xml:space="preserve">
+    <value>stderr do programa</value>
+  </data>
+  <data name="Recreated_0933" xml:space="preserve">
+    <value>Mensagens do depurador</value>
+  </data>
+  <data name="Recreated_0934" xml:space="preserve">
+    <value>Eventos de módulo</value>
+  </data>
+  <data name="Recreated_0935" xml:space="preserve">
+    <value>Eventos de thread</value>
+  </data>
+  <data name="Recreated_0936" xml:space="preserve">
+    <value>Eventos de processo</value>
+  </data>
+  <data name="Recreated_0937" xml:space="preserve">
+    <value>Eventos de exceção</value>
+  </data>
+  <data name="Recreated_0938" xml:space="preserve">
+    <value>Apresentação da janela Pilha de chamadas</value>
+  </data>
+  <data name="Recreated_0939" xml:space="preserve">
+    <value>Nomes dos módulos</value>
+  </data>
+  <data name="Recreated_0940" xml:space="preserve">
+    <value>Tipos de parâmetros</value>
+  </data>
+  <data name="Recreated_0941" xml:space="preserve">
+    <value>Nomes de parâmetros</value>
+  </data>
+  <data name="Recreated_0942" xml:space="preserve">
+    <value>Valores de parâmetros</value>
+  </data>
+  <data name="Recreated_0943" xml:space="preserve">
+    <value>Tipo declarante</value>
+  </data>
+  <data name="Recreated_0944" xml:space="preserve">
+    <value>Tipo de retorno</value>
+  </data>
+  <data name="Recreated_0945" xml:space="preserve">
+    <value>Tokens de metadados</value>
+  </data>
+  <data name="Recreated_0946" xml:space="preserve">
+    <value>Palavras-chave intrínsecas</value>
+  </data>
+  <data name="Recreated_0947" xml:space="preserve">
+    <value>Servidor MCP</value>
+  </data>
+  <data name="Recreated_0948" xml:space="preserve">
+    <value>Servidor Model Context Protocol incorporado em loopback. Fornece ferramentas e recursos BepInEx através de Streamable HTTP (POST/GET /) e SSE legado (GET /sse, POST /message?sessionId=).</value>
+  </data>
+  <data name="Recreated_0949" xml:space="preserve">
+    <value>Ativar servidor HTTP MCP incorporado</value>
+  </data>
+  <data name="Recreated_0950" xml:space="preserve">
+    <value>Anfitrião</value>
+  </data>
+  <data name="Recreated_0951" xml:space="preserve">
+    <value>Porta</value>
+  </data>
+  <data name="Recreated_0952" xml:space="preserve">
+    <value>O servidor associa-se sempre ao loopback (127.0.0.1 / ::1). Se a porta configurada estiver ocupada, é utilizada a porta livre seguinte no intervalo. O início/paragem ocorre em direto ao premir OK; /health devolve JSON de estado.</value>
+  </data>
+  <data name="Recreated_0953" xml:space="preserve">
+    <value>Registo em direto</value>
+  </data>
+  <data name="Recreated_0954" xml:space="preserve">
+    <value>Recarregar extensões</value>
+  </data>
+  <data name="Recreated_0955" xml:space="preserve">
+    <value>Abrir pasta de extensões</value>
+  </data>
+  <data name="Recreated_0956" xml:space="preserve">
+    <value>Copiar registo</value>
+  </data>
+  <data name="Recreated_0957" xml:space="preserve">
+    <value>Extensões falhadas</value>
+  </data>
+  <data name="Recreated_0958" xml:space="preserve">
+    <value>Idioma:</value>
+  </data>
+  <data name="Recreated_0959" xml:space="preserve">
+    <value>Alternar idioma da REPL (C# / VB)</value>
+  </data>
+  <data name="Recreated_0960" xml:space="preserve">
+    <value>Cancelar script em execução</value>
+  </data>
+  <data name="Recreated_0961" xml:space="preserve">
+    <value>Guardar XAML…</value>
+  </data>
+  <data name="Recreated_0962" xml:space="preserve">
+    <value>Executar até ao cursor</value>
+  </data>
+  <data name="Recreated_0963" xml:space="preserve">
+    <value>Definir um ponto de interrupção temporário na linha atual, continuar e removê-lo quando a execução parar (Ctrl+F10)</value>
+  </data>
+  <data name="Recreated_0964" xml:space="preserve">
+    <value>Mostrar no Editor hexadecimal</value>
+  </data>
+  <data name="Recreated_0965" xml:space="preserve">
+    <value>Juntar ao assembly…</value>
+  </data>
+  <data name="Recreated_0966" xml:space="preserve">
+    <value>Converter NetModule em assembly</value>
+  </data>
+  <data name="Recreated_0967" xml:space="preserve">
+    <value>Converter assembly em NetModule</value>
+  </data>
+  <data name="Recreated_0968" xml:space="preserve">
+    <value>Ir para endereço…</value>
+  </data>
+  <data name="Recreated_0969" xml:space="preserve">
+    <value>Ir para token de metadados…</value>
+  </data>
+  <data name="Recreated_0970" xml:space="preserve">
+    <value>Ir para linha da tabela de metadados…</value>
+  </data>
+  <data name="Recreated_0971" xml:space="preserve">
+    <value>Anular</value>
+  </data>
+  <data name="Recreated_0972" xml:space="preserve">
+    <value>Refazer</value>
+  </data>
+  <data name="Recreated_0973" xml:space="preserve">
+    <value>Modo de inserção</value>
+  </data>
+  <data name="Recreated_0974" xml:space="preserve">
+    <value>Preencher seleção…</value>
+  </data>
+  <data name="Recreated_0975" xml:space="preserve">
+    <value>Ordenar tabela de metadados</value>
+  </data>
+  <data name="Recreated_0976" xml:space="preserve">
+    <value>Bytes hexadecimais</value>
+  </data>
+  <data name="Recreated_0977" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Recreated_0978" xml:space="preserve">
+    <value>Bytes estilo C</value>
+  </data>
+  <data name="Recreated_0979" xml:space="preserve">
+    <value>Matriz de bytes C#</value>
+  </data>
+  <data name="Recreated_0980" xml:space="preserve">
+    <value>Matriz de bytes VB</value>
+  </data>
+  <data name="Recreated_0981" xml:space="preserve">
+    <value>RVA</value>
+  </data>
+  <data name="Recreated_0982" xml:space="preserve">
+    <value>Desvio de ficheiro</value>
+  </data>
+  <data name="Recreated_0983" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="Recreated_0984" xml:space="preserve">
+    <value>Cadeia UTF-8</value>
+  </data>
+  <data name="Recreated_0985" xml:space="preserve">
+    <value>Cadeia Unicode</value>
+  </data>
+  <data name="Recreated_0986" xml:space="preserve">
+    <value>Colar</value>
+  </data>
+  <data name="Recreated_0987" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Recreated_0988" xml:space="preserve">
+    <value>Unicode</value>
+  </data>
+  <data name="Recreated_0989" xml:space="preserve">
+    <value>Matriz C#</value>
+  </data>
+  <data name="Recreated_0990" xml:space="preserve">
+    <value>Matriz VB</value>
+  </data>
+  <data name="Recreated_0991" xml:space="preserve">
+    <value>UTF-8 com comprimento</value>
+  </data>
+  <data name="Recreated_0992" xml:space="preserve">
+    <value>Unicode com comprimento</value>
+  </data>
+  <data name="Recreated_0993" xml:space="preserve">
+    <value>Blob de metadados</value>
+  </data>
+  <data name="Recreated_0994" xml:space="preserve">
+    <value>Guardar hex</value>
+  </data>
+  <data name="Recreated_0995" xml:space="preserve">
+    <value>Bytes ASCII ou hexadecimais (p. ex. 48 65 ou 0x4865)</value>
+  </data>
+  <data name="Recreated_0996" xml:space="preserve">
+    <value>Limpar pesquisa</value>
+  </data>
+  <data name="Recreated_0997" xml:space="preserve">
+    <value>Bytes/linha</value>
+  </data>
+  <data name="Recreated_0998" xml:space="preserve">
+    <value>minúsculas</value>
+  </data>
+  <data name="Recreated_0999" xml:space="preserve">
+    <value>Grupo</value>
+  </data>
+  <data name="Recreated_1000" xml:space="preserve">
+    <value>A visibilidade das barras de deslocamento horizontal e vertical do editor de código C# é configurada na página C# — Geral.</value>
+  </data>
+  <data name="Recreated_1001" xml:space="preserve">
+    <value>A visibilidade das barras de deslocamento horizontal e vertical do visualizador de texto só de leitura é configurada na página Visualizador de texto — Avançadas.</value>
+  </data>
+  <data name="Recreated_1002" xml:space="preserve">
+    <value>REPL — Visual Basic Interactive</value>
+  </data>
+  <data name="Recreated_1003" xml:space="preserve">
+    <value>Opções para a REPL Visual Basic Interactive. O seletor C# / VB na barra de ferramentas da REPL alterna os idiomas.</value>
+  </data>
+  <data name="Recreated_1004" xml:space="preserve">
+    <value>O tamanho da indentação, a conversão de tabulações, o zoom com roda do rato e o zoom aplicam-se a ambas as linguagens da REPL e são configurados na página C# Interactive.</value>
+  </data>
+  <data name="Recreated_1005" xml:space="preserve">
+    <value>Verifica o feed de lançamentos do GitHub do dnSpyEx para uma versão mais recente.</value>
+  </data>
+  <data name="Recreated_1006" xml:space="preserve">
+    <value>Copiar informações de versão, runtime, perfil e extensões para a área de transferência.</value>
+  </data>
 </root>

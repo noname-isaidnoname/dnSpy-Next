@@ -2073,4 +2073,2848 @@ Bộ lọc có thể được thay đổi trong tùy chọn Assembly Explorer.</
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>OpCode</value>
   </data>
+  <data name="Button_SaveCode" xml:space="preserve">
+    <value>_Lưu mã...</value>
+  </data>
+  <data name="CopyFullNameCommand" xml:space="preserve">
+    <value>Sao chép tên đầy đủ</value>
+  </data>
+  <data name="Options_Misc_CheckForUpdatesOnStartup" xml:space="preserve">
+    <value>Kiểm tra cập nhật khi khởi động</value>
+  </data>
+  <data name="Options_Misc_Button_ResetIgnoredUpdates" xml:space="preserve">
+    <value>Đặt lại các bản cập nhật bị bỏ qua</value>
+  </data>
+  <data name="RestartAsAdministratorCommand" xml:space="preserve">
+    <value>Khởi động lại với quyền quản trị</value>
+  </data>
+  <data name="SavingCode" xml:space="preserve">
+    <value>Đang lưu...</value>
+  </data>
+  <data name="DisplaySettings_RestoreAssemblies" xml:space="preserve">
+    <value>Khôi phục assembly khi khởi động</value>
+  </data>
+  <data name="ExportToProject_UseSDKStyleProjectFormat" xml:space="preserve">
+    <value>_Dùng định dạng dự án kiểu SDK</value>
+  </data>
+  <data name="ExportToProject_WarningLogMsg" xml:space="preserve">
+    <value>Nhật ký cảnh báo</value>
+  </data>
+  <data name="AboutScreen_CheckForUpdates" xml:space="preserve">
+    <value>Kiểm tra cập nhật</value>
+  </data>
+  <data name="AboutScreen_CheckingForUpdates" xml:space="preserve">
+    <value>Đang kiểm tra cập nhật...</value>
+  </data>
+  <data name="AboutScreen_FailedToRetrieveUpdateInfo" xml:space="preserve">
+    <value>Không thể lấy thông tin cập nhật!</value>
+  </data>
+  <data name="AboutScreen_NewUpdateAvailable" xml:space="preserve">
+    <value>Đã có phiên bản dnSpy mới: {0}. Bạn có muốn mở trang tải xuống không?</value>
+  </data>
+  <data name="AboutScreen_RunningLatestVersion" xml:space="preserve">
+    <value>Bạn đang dùng phiên bản dnSpy mới nhất!</value>
+  </data>
+  <data name="SearchWindow_SearchCompilerGeneratedMembers" xml:space="preserve">
+    <value>Tìm kiếm thành viên do trình biên dịch tạo</value>
+  </data>
+  <data name="InfoBar_NewUpdateAvailable" xml:space="preserve">
+    <value>Đã có phiên bản dnSpy mới: {0}</value>
+  </data>
+  <data name="InfoBar_OpenDownloadPage" xml:space="preserve">
+    <value>Mở trang tải xuống</value>
+  </data>
+  <data name="InfoBar_IgnoreThisUpdate" xml:space="preserve">
+    <value>Bỏ qua bản cập nhật này</value>
+  </data>
+  <data name="Recreated_0005" xml:space="preserve">
+    <value>Đóng tất cả Tab, trừ Tab này (Cửa sổ)</value>
+  </data>
+  <data name="Recreated_0006" xml:space="preserve">
+    <value>Đóng tất cả Nhóm, trừ Nhóm này</value>
+  </data>
+  <data name="Recreated_0012" xml:space="preserve">
+    <value>✕</value>
+  </data>
+  <data name="Recreated_0013" xml:space="preserve">
+    <value>Đóng (Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0014" xml:space="preserve">
+    <value>Đóng tất cả tài liệu</value>
+  </data>
+  <data name="Recreated_0015" xml:space="preserve">
+    <value>_Mở Assembly…</value>
+  </data>
+  <data name="Recreated_0018" xml:space="preserve">
+    <value>Tạo _Assembly…</value>
+  </data>
+  <data name="Recreated_0019" xml:space="preserve">
+    <value>Tạo _NetModule…</value>
+  </data>
+  <data name="Recreated_0022" xml:space="preserve">
+    <value>Biên dịch ngược _Mô-đun</value>
+  </data>
+  <data name="Recreated_0023" xml:space="preserve">
+    <value>Mở _Trình chỉnh sửa Hex</value>
+  </data>
+  <data name="Recreated_0025" xml:space="preserve">
+    <value>Lưu _Tất cả</value>
+  </data>
+  <data name="Recreated_0026" xml:space="preserve">
+    <value>Lưu Assembly _Thành…</value>
+  </data>
+  <data name="Recreated_0027" xml:space="preserve">
+    <value>Lưu _Mô-đun…</value>
+  </data>
+  <data name="Recreated_0028" xml:space="preserve">
+    <value>_Tải lại Assembly</value>
+  </data>
+  <data name="Recreated_0030" xml:space="preserve">
+    <value>_Đóng Tab</value>
+  </data>
+  <data name="Recreated_0031" xml:space="preserve">
+    <value>Đóng _Tất cả Tài liệu</value>
+  </data>
+  <data name="Recreated_0032" xml:space="preserve">
+    <value>Đóng Tất cả _Assembly</value>
+  </data>
+  <data name="Recreated_0033" xml:space="preserve">
+    <value>Đóng Mô-đun Cũ trong Bộ nhớ</value>
+  </data>
+  <data name="Recreated_0034" xml:space="preserve">
+    <value>Đóng Tất cả Assembly Framework</value>
+  </data>
+  <data name="Recreated_0035" xml:space="preserve">
+    <value>Đóng Tất cả Tệp Bị thiếu</value>
+  </data>
+  <data name="Recreated_0038" xml:space="preserve">
+    <value>_Tìm…</value>
+  </data>
+  <data name="Recreated_0039" xml:space="preserve">
+    <value>_Thay thế…</value>
+  </data>
+  <data name="Recreated_0043" xml:space="preserve">
+    <value>Tìm _Assembly…</value>
+  </data>
+  <data name="Recreated_0044" xml:space="preserve">
+    <value>Tìm _Tham chiếu Chuỗi trong Mô-đun</value>
+  </data>
+  <data name="Recreated_0045" xml:space="preserve">
+    <value>Đi _Tới</value>
+  </data>
+  <data name="Recreated_0047" xml:space="preserve">
+    <value>Đi tới _Hàng Bảng MD…</value>
+  </data>
+  <data name="Recreated_0048" xml:space="preserve">
+    <value>Đi tới _Dòng…</value>
+  </data>
+  <data name="Recreated_0051" xml:space="preserve">
+    <value>Đi tới dấu trang tiếp theo (F2; Ctrl+K, Ctrl+N; Ctrl+B, Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0052" xml:space="preserve">
+    <value>Đi tới dấu trang trước đó (Shift+F2; Ctrl+K, Ctrl+P; Ctrl+B, Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0055" xml:space="preserve">
+    <value>Xóa Dấu trang Đã chọn</value>
+  </data>
+  <data name="Recreated_0056" xml:space="preserve">
+    <value>Xóa Dấu trang Khớp</value>
+  </data>
+  <data name="Recreated_0058" xml:space="preserve">
+    <value>Xóa Tất cả Dấu trang</value>
+  </data>
+  <data name="Recreated_0059" xml:space="preserve">
+    <value>Bật/Tắt Dấu trang</value>
+  </data>
+  <data name="Recreated_0062" xml:space="preserve">
+    <value>Đảo Dấu trang Khớp</value>
+  </data>
+  <data name="Recreated_0063" xml:space="preserve">
+    <value>Xuất Dấu trang…</value>
+  </data>
+  <data name="Recreated_0064" xml:space="preserve">
+    <value>Nhập Dấu trang…</value>
+  </data>
+  <data name="Recreated_0065" xml:space="preserve">
+    <value>Sao chép Dấu trang Đã định dạng</value>
+  </data>
+  <data name="Recreated_0066" xml:space="preserve">
+    <value>Hiển thị Cửa sổ Dấu trang</value>
+  </data>
+  <data name="Recreated_0067" xml:space="preserve">
+    <value>Hiển thị Dấu trang (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0068" xml:space="preserve">
+    <value>_Đổi tên…</value>
+  </data>
+  <data name="Recreated_0069" xml:space="preserve">
+    <value>Chuyển Kiểu tới Namespace Trống</value>
+  </data>
+  <data name="Recreated_0070" xml:space="preserve">
+    <value>Đổi tên Namespace…</value>
+  </data>
+  <data name="Recreated_0071" xml:space="preserve">
+    <value>Sửa _Phương thức (C#)…</value>
+  </data>
+  <data name="Recreated_0072" xml:space="preserve">
+    <value>Sửa _Lớp (C#)…</value>
+  </data>
+  <data name="Recreated_0073" xml:space="preserve">
+    <value>Thêm _Thành viên Lớp (C#)…</value>
+  </data>
+  <data name="Recreated_0074" xml:space="preserve">
+    <value>Thêm _Lớp (C#)…</value>
+  </data>
+  <data name="Recreated_0075" xml:space="preserve">
+    <value>Tải _Phụ thuộc</value>
+  </data>
+  <data name="Recreated_0076" xml:space="preserve">
+    <value>Tải Phụ thuộc _Đệ quy</value>
+  </data>
+  <data name="Recreated_0077" xml:space="preserve">
+    <value>Hoàn tác Sửa Metadata</value>
+  </data>
+  <data name="Recreated_0078" xml:space="preserve">
+    <value>Làm lại Sửa Metadata</value>
+  </data>
+  <data name="Recreated_0079" xml:space="preserve">
+    <value>Tạo Kiểu…</value>
+  </data>
+  <data name="Recreated_0080" xml:space="preserve">
+    <value>Tạo Kiểu Lồng nhau…</value>
+  </data>
+  <data name="Recreated_0081" xml:space="preserve">
+    <value>Sửa Kiểu…</value>
+  </data>
+  <data name="Recreated_0082" xml:space="preserve">
+    <value>Xóa Kiểu</value>
+  </data>
+  <data name="Recreated_0083" xml:space="preserve">
+    <value>Nhân bản Kiểu…</value>
+  </data>
+  <data name="Recreated_0084" xml:space="preserve">
+    <value>Tạo Phương thức…</value>
+  </data>
+  <data name="Recreated_0085" xml:space="preserve">
+    <value>Sửa Phương thức… (Metadata)</value>
+  </data>
+  <data name="Recreated_0086" xml:space="preserve">
+    <value>Xóa Phương thức</value>
+  </data>
+  <data name="Recreated_0087" xml:space="preserve">
+    <value>Nhân bản Phương thức…</value>
+  </data>
+  <data name="Recreated_0088" xml:space="preserve">
+    <value>Tạo Trường…</value>
+  </data>
+  <data name="Recreated_0089" xml:space="preserve">
+    <value>Sửa Trường… (Metadata)</value>
+  </data>
+  <data name="Recreated_0090" xml:space="preserve">
+    <value>Xóa Trường</value>
+  </data>
+  <data name="Recreated_0091" xml:space="preserve">
+    <value>Nhân bản Trường…</value>
+  </data>
+  <data name="Recreated_0092" xml:space="preserve">
+    <value>Tạo Thuộc tính…</value>
+  </data>
+  <data name="Recreated_0093" xml:space="preserve">
+    <value>Sửa Thuộc tính… (Metadata)</value>
+  </data>
+  <data name="Recreated_0094" xml:space="preserve">
+    <value>Xóa Thuộc tính</value>
+  </data>
+  <data name="Recreated_0095" xml:space="preserve">
+    <value>Nhân bản Thuộc tính…</value>
+  </data>
+  <data name="Recreated_0096" xml:space="preserve">
+    <value>Tạo Sự kiện…</value>
+  </data>
+  <data name="Recreated_0097" xml:space="preserve">
+    <value>Sửa Sự kiện… (Metadata)</value>
+  </data>
+  <data name="Recreated_0098" xml:space="preserve">
+    <value>Xóa Sự kiện</value>
+  </data>
+  <data name="Recreated_0099" xml:space="preserve">
+    <value>Nhân bản Sự kiện…</value>
+  </data>
+  <data name="Recreated_0100" xml:space="preserve">
+    <value>Tạo Tài nguyên…</value>
+  </data>
+  <data name="Recreated_0101" xml:space="preserve">
+    <value>Tạo Tài nguyên Tệp…</value>
+  </data>
+  <data name="Recreated_0102" xml:space="preserve">
+    <value>Tạo Tài nguyên Liên kết Assembly…</value>
+  </data>
+  <data name="Recreated_0103" xml:space="preserve">
+    <value>Tạo Tài nguyên Liên kết Tệp…</value>
+  </data>
+  <data name="Recreated_0104" xml:space="preserve">
+    <value>Sửa Tài nguyên…</value>
+  </data>
+  <data name="Recreated_0105" xml:space="preserve">
+    <value>Xóa Tài nguyên</value>
+  </data>
+  <data name="Recreated_0106" xml:space="preserve">
+    <value>Sửa Assembly…</value>
+  </data>
+  <data name="Recreated_0107" xml:space="preserve">
+    <value>Sửa Mô-đun…</value>
+  </data>
+  <data name="Recreated_0108" xml:space="preserve">
+    <value>Xóa Namespace</value>
+  </data>
+  <data name="Recreated_0109" xml:space="preserve">
+    <value>Sửa Lệnh IL…</value>
+  </data>
+  <data name="Recreated_0110" xml:space="preserve">
+    <value>Thay Thân Phương thức bằng Stub</value>
+  </data>
+  <data name="Recreated_0111" xml:space="preserve">
+    <value>Trả về Giá trị Mặc định</value>
+  </data>
+  <data name="Recreated_0112" xml:space="preserve">
+    <value>Trả về True</value>
+  </data>
+  <data name="Recreated_0113" xml:space="preserve">
+    <value>Trả về False</value>
+  </data>
+  <data name="Recreated_0114" xml:space="preserve">
+    <value>Trả về Null</value>
+  </data>
+  <data name="Recreated_0115" xml:space="preserve">
+    <value>Ném Null</value>
+  </data>
+  <data name="Recreated_0116" xml:space="preserve">
+    <value>Sao chép Byte IL</value>
+  </data>
+  <data name="Recreated_0118" xml:space="preserve">
+    <value>Bật/Tắt Ngắt dòng (Ctrl+E, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0120" xml:space="preserve">
+    <value>Khớp Ngoặc</value>
+  </data>
+  <data name="Recreated_0123" xml:space="preserve">
+    <value>Phóng to</value>
+  </data>
+  <data name="Recreated_0124" xml:space="preserve">
+    <value>Thu nhỏ</value>
+  </data>
+  <data name="Recreated_0125" xml:space="preserve">
+    <value>Đặt lại Thu phóng</value>
+  </data>
+  <data name="Recreated_0126" xml:space="preserve">
+    <value>C#</value>
+  </data>
+  <data name="Recreated_0127" xml:space="preserve">
+    <value>IL</value>
+  </data>
+  <data name="Recreated_0128" xml:space="preserve">
+    <value>VB</value>
+  </data>
+  <data name="Recreated_0129" xml:space="preserve">
+    <value>_Ngôn ngữ Giao diện</value>
+  </data>
+  <data name="Recreated_0131" xml:space="preserve">
+    <value>Hiển thị hoặc ẩn cửa sổ công cụ Assembly Explorer</value>
+  </data>
+  <data name="Recreated_0132" xml:space="preserve">
+    <value>Hiển thị hoặc ẩn cửa sổ công cụ Output</value>
+  </data>
+  <data name="Recreated_0133" xml:space="preserve">
+    <value>_C# Interactive</value>
+  </data>
+  <data name="Recreated_0134" xml:space="preserve">
+    <value>Hiển thị hoặc ẩn cửa sổ công cụ C# Interactive</value>
+  </data>
+  <data name="Recreated_0135" xml:space="preserve">
+    <value>Cửa sổ công cụ Dấu trang và điều hướng</value>
+  </data>
+  <data name="Recreated_0136" xml:space="preserve">
+    <value>Cửa sổ _Dấu trang</value>
+  </data>
+  <data name="Recreated_0137" xml:space="preserve">
+    <value>Hiển thị hoặc ẩn cửa sổ công cụ Dấu trang (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0138" xml:space="preserve">
+    <value>Tới Dấu trang _Tiếp theo</value>
+  </data>
+  <data name="Recreated_0139" xml:space="preserve">
+    <value>Tới Dấu trang _Trước đó</value>
+  </data>
+  <data name="Recreated_0140" xml:space="preserve">
+    <value>_Kết quả Tìm kiếm</value>
+  </data>
+  <data name="Recreated_0141" xml:space="preserve">
+    <value>_Trình phân tích</value>
+  </data>
+  <data name="Recreated_0142" xml:space="preserve">
+    <value>_Gỡ lỗi &amp; Chẩn đoán</value>
+  </data>
+  <data name="Recreated_0143" xml:space="preserve">
+    <value>_Tham chiếu Chuỗi</value>
+  </data>
+  <data name="Recreated_0144" xml:space="preserve">
+    <value>Ẩn _Tất cả Cửa sổ Công cụ</value>
+  </data>
+  <data name="Recreated_0145" xml:space="preserve">
+    <value>Chuyển Assembly Explorer</value>
+  </data>
+  <data name="Recreated_0146" xml:space="preserve">
+    <value>Chuyển Cửa sổ Dấu trang</value>
+  </data>
+  <data name="Recreated_0147" xml:space="preserve">
+    <value>Xem _IL</value>
+  </data>
+  <data name="Recreated_0148" xml:space="preserve">
+    <value>Xem _C#</value>
+  </data>
+  <data name="Recreated_0149" xml:space="preserve">
+    <value>Xem _VB</value>
+  </data>
+  <data name="Recreated_0150" xml:space="preserve">
+    <value>_Metadata</value>
+  </data>
+  <data name="Recreated_0151" xml:space="preserve">
+    <value>Trình _Khám phá Tiến trình</value>
+  </data>
+  <data name="Recreated_0153" xml:space="preserve">
+    <value>_AsmEditor</value>
+  </data>
+  <data name="Recreated_0154" xml:space="preserve">
+    <value>_Đổi tên Ký hiệu…</value>
+  </data>
+  <data name="Recreated_0155" xml:space="preserve">
+    <value>_Sửa IL Toàn Mô-đun…</value>
+  </data>
+  <data name="Recreated_0156" xml:space="preserve">
+    <value>_Hợp dịch &amp; Áp dụng Thay đổi IL</value>
+  </data>
+  <data name="Recreated_0157" xml:space="preserve">
+    <value>_Phân tích</value>
+  </data>
+  <data name="Recreated_0158" xml:space="preserve">
+    <value>_Phân tích Phần đã chọn</value>
+  </data>
+  <data name="Recreated_0159" xml:space="preserve">
+    <value>Mở _Metadata của Assembly</value>
+  </data>
+  <data name="Recreated_0160" xml:space="preserve">
+    <value>Biên dịch ngược Toàn _Mô-đun</value>
+  </data>
+  <data name="Recreated_0161" xml:space="preserve">
+    <value>_Gỡ lỗi</value>
+  </data>
+  <data name="Recreated_0163" xml:space="preserve">
+    <value>_Điểm dừng</value>
+  </data>
+  <data name="Recreated_0164" xml:space="preserve">
+    <value>Cài đặt _Ngoại lệ</value>
+  </data>
+  <data name="Recreated_0165" xml:space="preserve">
+    <value>_Mô-đun</value>
+  </data>
+  <data name="Recreated_0166" xml:space="preserve">
+    <value>_Bắt đầu Gỡ lỗi…</value>
+  </data>
+  <data name="Recreated_0167" xml:space="preserve">
+    <value>Bắt đầu _Không Gỡ lỗi</value>
+  </data>
+  <data name="Recreated_0168" xml:space="preserve">
+    <value>_Gắn vào Tiến trình…</value>
+  </data>
+  <data name="Recreated_0169" xml:space="preserve">
+    <value>_Bật/Tắt Điểm dừng</value>
+  </data>
+  <data name="Recreated_0170" xml:space="preserve">
+    <value>Bật/Tắt Điểm dừng</value>
+  </data>
+  <data name="Recreated_0171" xml:space="preserve">
+    <value>_Xóa Tất cả Điểm dừng</value>
+  </data>
+  <data name="Recreated_0172" xml:space="preserve">
+    <value>_Bật Tất cả Điểm dừng</value>
+  </data>
+  <data name="Recreated_0173" xml:space="preserve">
+    <value>_Tắt Tất cả Điểm dừng</value>
+  </data>
+  <data name="Recreated_0174" xml:space="preserve">
+    <value>_Tiếp tục</value>
+  </data>
+  <data name="Recreated_0175" xml:space="preserve">
+    <value>_Ngắt Tất cả</value>
+  </data>
+  <data name="Recreated_0176" xml:space="preserve">
+    <value>_Dừng</value>
+  </data>
+  <data name="Recreated_0177" xml:space="preserve">
+    <value>_Khởi động lại</value>
+  </data>
+  <data name="Recreated_0178" xml:space="preserve">
+    <value>Bước _Vào</value>
+  </data>
+  <data name="Recreated_0179" xml:space="preserve">
+    <value>Bước _Qua</value>
+  </data>
+  <data name="Recreated_0180" xml:space="preserve">
+    <value>Bước _Ra</value>
+  </data>
+  <data name="Recreated_0181" xml:space="preserve">
+    <value>Hiển thị Câu lệnh _Tiếp theo</value>
+  </data>
+  <data name="Recreated_0182" xml:space="preserve">
+    <value>_Tới Disassembly</value>
+  </data>
+  <data name="Recreated_0183" xml:space="preserve">
+    <value>_Mở Trình gỡ lỗi…</value>
+  </data>
+  <data name="Recreated_0184" xml:space="preserve">
+    <value>_Khởi chạy Chương trình…</value>
+  </data>
+  <data name="Recreated_0185" xml:space="preserve">
+    <value>_Trình khám phá Tiến trình</value>
+  </data>
+  <data name="Recreated_0186" xml:space="preserve">
+    <value>Chụp _Ảnh chụp Chẩn đoán…</value>
+  </data>
+  <data name="Recreated_0187" xml:space="preserve">
+    <value>_Làm mới Tiến trình &amp; Phiên</value>
+  </data>
+  <data name="Recreated_0188" xml:space="preserve">
+    <value>Dừng Phiên Đã chọn</value>
+  </data>
+  <data name="Recreated_0192" xml:space="preserve">
+    <value>Dùng Nhóm Tab _Ngang trong Cửa sổ</value>
+  </data>
+  <data name="Recreated_0193" xml:space="preserve">
+    <value>Dùng Nhóm Tab _Dọc trong Cửa sổ</value>
+  </data>
+  <data name="Recreated_0196" xml:space="preserve">
+    <value>Chuyển _Tất cả Tab tới Nhóm Tab Tiếp theo</value>
+  </data>
+  <data name="Recreated_0197" xml:space="preserve">
+    <value>Chuyển Tất cả Tab tới Nhóm Tab Trước đó</value>
+  </data>
+  <data name="Recreated_0198" xml:space="preserve">
+    <value>Chuyển Nhóm _Sau</value>
+  </data>
+  <data name="Recreated_0199" xml:space="preserve">
+    <value>Chuyển Nhóm _Trước</value>
+  </data>
+  <data name="Recreated_0203" xml:space="preserve">
+    <value>Đóng Tất cả Tab, trừ Tab này</value>
+  </data>
+  <data name="Recreated_0204" xml:space="preserve">
+    <value>Tab _Đang mở</value>
+  </data>
+  <data name="Recreated_0207" xml:space="preserve">
+    <value>_Tiện ích mở rộng…</value>
+  </data>
+  <data name="Recreated_0208" xml:space="preserve">
+    <value>_Giới thiệu dnSpy Next</value>
+  </data>
+  <data name="Recreated_0209" xml:space="preserve">
+    <value>Mở Assembly (Ctrl+O)</value>
+  </data>
+  <data name="Recreated_0210" xml:space="preserve">
+    <value>Lưu Tất cả (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0211" xml:space="preserve">
+    <value>Lưu Assembly Thành…</value>
+  </data>
+  <data name="Recreated_0212" xml:space="preserve">
+    <value>Hoàn tác sửa metadata (Ctrl+Z)</value>
+  </data>
+  <data name="Recreated_0213" xml:space="preserve">
+    <value>Làm lại sửa metadata (Ctrl+Y)</value>
+  </data>
+  <data name="Recreated_0214" xml:space="preserve">
+    <value>Tải lại Assembly (Ctrl+R)</value>
+  </data>
+  <data name="Recreated_0215" xml:space="preserve">
+    <value>Xuất ra Dự án (Ctrl+E)</value>
+  </data>
+  <data name="Recreated_0216" xml:space="preserve">
+    <value>Điều hướng Lùi (Backspace)</value>
+  </data>
+  <data name="Recreated_0217" xml:space="preserve">
+    <value>Điều hướng Tiến (Alt+Mũi tên Phải)</value>
+  </data>
+  <data name="Recreated_0218" xml:space="preserve">
+    <value>Ngôn ngữ đầu ra trình biên dịch ngược</value>
+  </data>
+  <data name="Recreated_0219" xml:space="preserve">
+    <value>Phân tích kiểu hoặc thành viên đã chọn (Ctrl+Shift+R)</value>
+  </data>
+  <data name="Recreated_0220" xml:space="preserve">
+    <value>Phân tích</value>
+  </data>
+  <data name="Recreated_0221" xml:space="preserve">
+    <value>Xem metadata assembly</value>
+  </data>
+  <data name="Recreated_0222" xml:space="preserve">
+    <value>Metadata</value>
+  </data>
+  <data name="Recreated_0223" xml:space="preserve">
+    <value>Sửa lớp đã chọn trong C# (Ctrl+Shift+E)</value>
+  </data>
+  <data name="Recreated_0224" xml:space="preserve">
+    <value>Sửa C#</value>
+  </data>
+  <data name="Recreated_0225" xml:space="preserve">
+    <value>Sửa IL toàn mô-đun trong Trình sửa Assembly (F6)</value>
+  </data>
+  <data name="Recreated_0226" xml:space="preserve">
+    <value>Sửa IL</value>
+  </data>
+  <data name="Recreated_0227" xml:space="preserve">
+    <value>Gỡ lỗi Chương trình (F5)</value>
+  </data>
+  <data name="Recreated_0228" xml:space="preserve">
+    <value>Tiếp tục (F5)</value>
+  </data>
+  <data name="Recreated_0229" xml:space="preserve">
+    <value>Ngắt Tất cả (Ctrl+Alt+Break)</value>
+  </data>
+  <data name="Recreated_0230" xml:space="preserve">
+    <value>Ⅱ</value>
+  </data>
+  <data name="Recreated_0231" xml:space="preserve">
+    <value>Dừng Gỡ lỗi (Shift+F5)</value>
+  </data>
+  <data name="Recreated_0232" xml:space="preserve">
+    <value>■</value>
+  </data>
+  <data name="Recreated_0233" xml:space="preserve">
+    <value>Khởi động lại (Ctrl+Shift+F5)</value>
+  </data>
+  <data name="Recreated_0234" xml:space="preserve">
+    <value>↻</value>
+  </data>
+  <data name="Recreated_0235" xml:space="preserve">
+    <value>Bước Qua (F10)</value>
+  </data>
+  <data name="Recreated_0236" xml:space="preserve">
+    <value>⤵</value>
+  </data>
+  <data name="Recreated_0237" xml:space="preserve">
+    <value>Bước Vào (F11)</value>
+  </data>
+  <data name="Recreated_0238" xml:space="preserve">
+    <value>⤓</value>
+  </data>
+  <data name="Recreated_0239" xml:space="preserve">
+    <value>Bước Ra (Shift+F11)</value>
+  </data>
+  <data name="Recreated_0240" xml:space="preserve">
+    <value>⤴</value>
+  </data>
+  <data name="Recreated_0241" xml:space="preserve">
+    <value>⤢</value>
+  </data>
+  <data name="Recreated_0242" xml:space="preserve">
+    <value>Tìm Assembly (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0243" xml:space="preserve">
+    <value>Tìm assembly đã tải (Ctrl+Shift+K)</value>
+  </data>
+  <data name="Recreated_0244" xml:space="preserve">
+    <value>Chạy tìm kiếm</value>
+  </data>
+  <data name="Recreated_0245" xml:space="preserve">
+    <value>↵</value>
+  </data>
+  <data name="Recreated_0247" xml:space="preserve">
+    <value>Mở Assembly…</value>
+  </data>
+  <data name="Recreated_0248" xml:space="preserve">
+    <value>Thu gọn tất cả</value>
+  </data>
+  <data name="Recreated_0249" xml:space="preserve">
+    <value>Nhấp để mở  ·  Ctrl+nhấp mở tab mới  ·  Nhấp chuột phải để xem hành động</value>
+  </data>
+  <data name="Recreated_0250" xml:space="preserve">
+    <value>Kết quả Tìm kiếm</value>
+  </data>
+  <data name="Recreated_0251" xml:space="preserve">
+    <value>Trình phân tích</value>
+  </data>
+  <data name="Recreated_0252" xml:space="preserve">
+    <value>C# Interactive</value>
+  </data>
+  <data name="Recreated_0253" xml:space="preserve">
+    <value>Gỡ lỗi và Chẩn đoán</value>
+  </data>
+  <data name="Recreated_0254" xml:space="preserve">
+    <value>Đóng cửa sổ công cụ</value>
+  </data>
+  <data name="Recreated_0255" xml:space="preserve">
+    <value>Khởi chạy Chương trình…</value>
+  </data>
+  <data name="Recreated_0256" xml:space="preserve">
+    <value>Chụp Ảnh chụp nhanh</value>
+  </data>
+  <data name="Recreated_0257" xml:space="preserve">
+    <value>TIẾN TRÌNH</value>
+  </data>
+  <data name="Recreated_0258" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="Recreated_0259" xml:space="preserve">
+    <value>PHIÊN</value>
+  </data>
+  <data name="Recreated_0260" xml:space="preserve">
+    <value>Dừng Phần đã chọn</value>
+  </data>
+  <data name="Recreated_0261" xml:space="preserve">
+    <value>Dừng phiên đã chọn</value>
+  </data>
+  <data name="Recreated_0263" xml:space="preserve">
+    <value>Tìm tùy chọn (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0264" xml:space="preserve">
+    <value>Không có tùy chọn nào khớp với tìm kiếm của bạn.</value>
+  </data>
+  <data name="Recreated_0265" xml:space="preserve">
+    <value>Hãy thử từ khác hoặc xóa hộp tìm kiếm.</value>
+  </data>
+  <data name="Recreated_0266" xml:space="preserve">
+    <value>Giao diện, khởi động, tệp gần đây và biên dịch ngược tham chiếu. Thay đổi giao diện được xem trước ngay lập tức và hoàn tác khi bạn hủy.</value>
+  </data>
+  <data name="Recreated_0267" xml:space="preserve">
+    <value>Xem trước</value>
+  </data>
+  <data name="Recreated_0268" xml:space="preserve">
+    <value>// dnSpy Next — native assembly workbench</value>
+  </data>
+  <data name="Recreated_0269" xml:space="preserve">
+    <value>public sealed class TaskBoard</value>
+  </data>
+  <data name="Recreated_0270" xml:space="preserve">
+    <value>    var report = await BuildReportAsync(now, ct);</value>
+  </data>
+  <data name="Recreated_0271" xml:space="preserve">
+    <value>}</value>
+  </data>
+  <data name="Recreated_0272" xml:space="preserve">
+    <value>Khởi động</value>
+  </data>
+  <data name="Recreated_0273" xml:space="preserve">
+    <value>Khôi phục các tài liệu đã mở trong phiên trước sau khi tải các assembly đã khôi phục.</value>
+  </data>
+  <data name="Recreated_0274" xml:space="preserve">
+    <value>Khi theo dõi tham chiếu thành viên (ví dụ Đi tới token), mở lớp khai báo thay vì thành viên.</value>
+  </data>
+  <data name="Recreated_0275" xml:space="preserve">
+    <value>Hành vi</value>
+  </data>
+  <data name="Recreated_0276" xml:space="preserve">
+    <value>Số tệp gần đây cần ghi nhớ</value>
+  </data>
+  <data name="Recreated_0277" xml:space="preserve">
+    <value>Ngôn ngữ biên dịch ngược mặc định</value>
+  </data>
+  <data name="Recreated_0278" xml:space="preserve">
+    <value>Được dùng khi mở kiểu hoặc thành viên chưa được mở bằng ngôn ngữ kia.</value>
+  </data>
+  <data name="Recreated_0279" xml:space="preserve">
+    <value>Phông chữ</value>
+  </data>
+  <data name="Recreated_0280" xml:space="preserve">
+    <value>Họ và cỡ phông dùng bởi trình xem văn bản đã biên dịch ngược, trình sửa mã C#/IL có thể chỉnh sửa và cửa sổ Output.</value>
+  </data>
+  <data name="Recreated_0281" xml:space="preserve">
+    <value>Danh mục</value>
+  </data>
+  <data name="Recreated_0282" xml:space="preserve">
+    <value>Trình sửa văn bản (Trình xem văn bản và Trình sửa mã)</value>
+  </data>
+  <data name="Recreated_0283" xml:space="preserve">
+    <value>Danh sách họ phông, ví dụ DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0284" xml:space="preserve">
+    <value>Cỡ phông đặt trước</value>
+  </data>
+  <data name="Recreated_0285" xml:space="preserve">
+    <value>Tùy chỉnh</value>
+  </data>
+  <data name="Recreated_0286" xml:space="preserve">
+    <value>Các mức đặt trước bao phủ 6–24. Cỡ có thể chỉnh sửa nhận 1–200 (mặc định 13,5). Họ phông chấp nhận danh sách dự phòng phân tách bằng dấu phẩy; chọn mức đặt trước ở trên hoặc nhập bất kỳ họ phông đã cài đặt nào.</value>
+  </data>
+  <data name="Recreated_0288" xml:space="preserve">
+    <value>Danh sách họ phông đầu ra</value>
+  </data>
+  <data name="Recreated_0289" xml:space="preserve">
+    <value>Cỡ phông đầu ra đặt trước</value>
+  </data>
+  <data name="Recreated_0290" xml:space="preserve">
+    <value>Phông của C# Interactive (REPL) được cấu hình trên trang REPL.</value>
+  </data>
+  <data name="Recreated_0291" xml:space="preserve">
+    <value>Tùy chọn đầu ra C# của ICSharpCode.Decompiler. Thay đổi áp dụng khi tài liệu được (mở lại) mở.</value>
+  </data>
+  <data name="Recreated_0292" xml:space="preserve">
+    <value>Hiển thị chú thích tài liệu XML</value>
+  </data>
+  <data name="Recreated_0293" xml:space="preserve">
+    <value>Hiển thị token, RVA và độ lệch tệp</value>
+  </data>
+  <data name="Recreated_0294" xml:space="preserve">
+    <value>Phát chú thích // Token/RID/RVA/File Offset trước kiểu và thành viên</value>
+  </data>
+  <data name="Recreated_0295" xml:space="preserve">
+    <value>Dùng ký hiệu gỡ lỗi (điểm tuần tự PDB khi có)</value>
+  </data>
+  <data name="Recreated_0296" xml:space="preserve">
+    <value>Biên dịch ngược thân thành viên</value>
+  </data>
+  <data name="Recreated_0297" xml:space="preserve">
+    <value>Kiểu tham chiếu nullable (chú thích)</value>
+  </data>
+  <data name="Recreated_0298" xml:space="preserve">
+    <value>Namespace theo phạm vi tệp</value>
+  </data>
+  <data name="Recreated_0299" xml:space="preserve">
+    <value>Cú pháp phân rã</value>
+  </data>
+  <data name="Recreated_0300" xml:space="preserve">
+    <value>Dùng cú pháp phân rã tuple khi được hỗ trợ</value>
+  </data>
+  <data name="Recreated_0301" xml:space="preserve">
+    <value>Câu lệnh</value>
+  </data>
+  <data name="Recreated_0302" xml:space="preserve">
+    <value>Khai báo using (using var x = …;)</value>
+  </data>
+  <data name="Recreated_0303" xml:space="preserve">
+    <value>Câu lệnh using (using (…) { })</value>
+  </data>
+  <data name="Recreated_0304" xml:space="preserve">
+    <value>Câu lệnh for-each</value>
+  </data>
+  <data name="Recreated_0305" xml:space="preserve">
+    <value>Câu lệnh lock</value>
+  </data>
+  <data name="Recreated_0306" xml:space="preserve">
+    <value>Câu lệnh switch trên chuỗi</value>
+  </data>
+  <data name="Recreated_0307" xml:space="preserve">
+    <value>Biểu thức truy vấn (cú pháp LINQ)</value>
+  </data>
+  <data name="Recreated_0308" xml:space="preserve">
+    <value>Thuộc tính tự động</value>
+  </data>
+  <data name="Recreated_0309" xml:space="preserve">
+    <value>Sự kiện tự động</value>
+  </data>
+  <data name="Recreated_0310" xml:space="preserve">
+    <value>Biểu thức và C# hiện đại</value>
+  </data>
+  <data name="Recreated_0311" xml:space="preserve">
+    <value>Phương thức ẩn danh</value>
+  </data>
+  <data name="Recreated_0312" xml:space="preserve">
+    <value>Cây biểu thức</value>
+  </data>
+  <data name="Recreated_0313" xml:space="preserve">
+    <value>Yield return (bộ lặp)</value>
+  </data>
+  <data name="Recreated_0314" xml:space="preserve">
+    <value>Async / await</value>
+  </data>
+  <data name="Recreated_0315" xml:space="preserve">
+    <value>Bộ liệt kê bất đồng bộ và await foreach</value>
+  </data>
+  <data name="Recreated_0316" xml:space="preserve">
+    <value>Nội suy chuỗi</value>
+  </data>
+  <data name="Recreated_0317" xml:space="preserve">
+    <value>Biểu thức switch</value>
+  </data>
+  <data name="Recreated_0318" xml:space="preserve">
+    <value>Khớp mẫu đệ quy</value>
+  </data>
+  <data name="Recreated_0319" xml:space="preserve">
+    <value>Phạm vi và chỉ mục</value>
+  </data>
+  <data name="Recreated_0320" xml:space="preserve">
+    <value>Con trỏ hàm</value>
+  </data>
+  <data name="Recreated_0321" xml:space="preserve">
+    <value>Phát calli dưới dạng biểu thức gọi con trỏ hàm</value>
+  </data>
+  <data name="Recreated_0322" xml:space="preserve">
+    <value>Khi tắt, lệnh calli dùng cú pháp giả calli(...) như dnSpy gốc; khi bật, chúng dùng cú pháp gọi delegate*</value>
+  </data>
+  <data name="Recreated_0323" xml:space="preserve">
+    <value>Thành viên bắt buộc</value>
+  </data>
+  <data name="Recreated_0324" xml:space="preserve">
+    <value>Bộ truy cập init</value>
+  </data>
+  <data name="Recreated_0325" xml:space="preserve">
+    <value>Lớp record</value>
+  </data>
+  <data name="Recreated_0326" xml:space="preserve">
+    <value>Struct record</value>
+  </data>
+  <data name="Recreated_0327" xml:space="preserve">
+    <value>Tập hợp params</value>
+  </data>
+  <data name="Recreated_0328" xml:space="preserve">
+    <value>Tham số ref readonly</value>
+  </data>
+  <data name="Recreated_0329" xml:space="preserve">
+    <value>Scoped ref</value>
+  </data>
+  <data name="Recreated_0330" xml:space="preserve">
+    <value>Hằng chuỗi UTF-8</value>
+  </data>
+  <data name="Recreated_0331" xml:space="preserve">
+    <value>Kiểu span hạng nhất</value>
+  </data>
+  <data name="Recreated_0332" xml:space="preserve">
+    <value>Cú pháp hàm tạo chính cho kiểu không phải record</value>
+  </data>
+  <data name="Recreated_0333" xml:space="preserve">
+    <value>Gấp dấu ngoặc nhọn</value>
+  </data>
+  <data name="Recreated_0334" xml:space="preserve">
+    <value>Mở rộng định nghĩa thành viên</value>
+  </data>
+  <data name="Recreated_0335" xml:space="preserve">
+    <value>Mở rộng khai báo using</value>
+  </data>
+  <data name="Recreated_0336" xml:space="preserve">
+    <value>Luôn dùng dấu ngoặc nhọn cho câu lệnh nhúng</value>
+  </data>
+  <data name="Recreated_0337" xml:space="preserve">
+    <value>Sắp xếp thuộc tính tùy chỉnh</value>
+  </data>
+  <data name="Recreated_0338" xml:space="preserve">
+    <value>Bố cục và thành viên</value>
+  </data>
+  <data name="Recreated_0339" xml:space="preserve">
+    <value>Sắp xếp thành viên (phương thức, thuộc tính, sự kiện, trường, kiểu lồng nhau)</value>
+  </data>
+  <data name="Recreated_0340" xml:space="preserve">
+    <value>Đặt chỉ thị 'System' lên đầu khi sắp xếp using</value>
+  </data>
+  <data name="Recreated_0341" xml:space="preserve">
+    <value>Cho phép bộ khởi tạo trường</value>
+  </data>
+  <data name="Recreated_0342" xml:space="preserve">
+    <value>Xóa hàm tạo mặc định rỗng</value>
+  </data>
+  <data name="Recreated_0343" xml:space="preserve">
+    <value>Thêm từ khóa 'internal' cho kiểu</value>
+  </data>
+  <data name="Recreated_0344" xml:space="preserve">
+    <value>Thêm từ khóa 'private' cho thành viên kiểu</value>
+  </data>
+  <data name="Recreated_0345" xml:space="preserve">
+    <value>Tên kiểu, hằng và thuộc tính</value>
+  </data>
+  <data name="Recreated_0346" xml:space="preserve">
+    <value>Thêm namespace cho mọi kiểu</value>
+  </data>
+  <data name="Recreated_0347" xml:space="preserve">
+    <value>Định danh đầy đủ mọi tham chiếu kiểu không tích hợp với namespace của nó.</value>
+  </data>
+  <data name="Recreated_0348" xml:space="preserve">
+    <value>Thêm namespace cho các kiểu trùng tên</value>
+  </data>
+  <data name="Recreated_0349" xml:space="preserve">
+    <value>Định danh tham chiếu kiểu có tên ngắn gây mơ hồ hoặc bị thành viên/tham số kiểu che khuất.</value>
+  </data>
+  <data name="Recreated_0350" xml:space="preserve">
+    <value>Hiển thị kiểu và phương thức ẩn do trình biên dịch tạo</value>
+  </data>
+  <data name="Recreated_0351" xml:space="preserve">
+    <value>Tắt các biến đổi của trình biên dịch ngược vốn ẩn máy trạng thái, lớp hiển thị, trường nền và thành viên trợ giúp do trình biên dịch tạo.</value>
+  </data>
+  <data name="Recreated_0352" xml:space="preserve">
+    <value>Hiển thị một thuộc tính tùy chỉnh mỗi dòng</value>
+  </data>
+  <data name="Recreated_0353" xml:space="preserve">
+    <value>Số thập lục phân</value>
+  </data>
+  <data name="Recreated_0354" xml:space="preserve">
+    <value>Định dạng hằng số nguyên C# lớn hơn 9 ở dạng thập lục phân.</value>
+  </data>
+  <data name="Recreated_0355" xml:space="preserve">
+    <value>Chèn dấu ngoặc để dễ đọc</value>
+  </data>
+  <data name="Recreated_0356" xml:space="preserve">
+    <value>Thêm dấu ngoặc tùy chọn quanh biểu thức khi độ ưu tiên cho phép bỏ.</value>
+  </data>
+  <data name="Recreated_0357" xml:space="preserve">
+    <value>Thứ tự thành viên</value>
+  </data>
+  <data name="Recreated_0358" xml:space="preserve">
+    <value>Sắp xếp thành viên theo thứ tự mã nguồn</value>
+  </data>
+  <data name="Recreated_0359" xml:space="preserve">
+    <value>Thứ tự biên dịch ngược (dùng khi thành viên không được sắp xếp theo mã nguồn):</value>
+  </data>
+  <data name="Recreated_0360" xml:space="preserve">
+    <value>1.</value>
+  </data>
+  <data name="Recreated_0361" xml:space="preserve">
+    <value>2.</value>
+  </data>
+  <data name="Recreated_0362" xml:space="preserve">
+    <value>3.</value>
+  </data>
+  <data name="Recreated_0363" xml:space="preserve">
+    <value>4.</value>
+  </data>
+  <data name="Recreated_0364" xml:space="preserve">
+    <value>5.</value>
+  </data>
+  <data name="Recreated_0365" xml:space="preserve">
+    <value>Công cụ</value>
+  </data>
+  <data name="Recreated_0366" xml:space="preserve">
+    <value>Phiên bản ngôn ngữ: Mới nhất (C# 14) · Trình đọc metadata: dnlib 4.5.0</value>
+  </data>
+  <data name="Recreated_0367" xml:space="preserve">
+    <value>Bytecode calli mặc định dùng cú pháp giả calli(...) như dnSpy gốc; bật 'Phát calli dưới dạng biểu thức gọi con trỏ hàm' để có đầu ra gọi delegate*.</value>
+  </data>
+  <data name="Recreated_0368" xml:space="preserve">
+    <value>Tùy chọn đầu ra IL của ReflectionDisassembler. Thay đổi áp dụng khi tài liệu IL được (mở lại) mở.</value>
+  </data>
+  <data name="Recreated_0369" xml:space="preserve">
+    <value>Phát chú thích tài liệu XML /// trước định nghĩa IL khi có tệp tài liệu .xml đi kèm.</value>
+  </data>
+  <data name="Recreated_0370" xml:space="preserve">
+    <value>Phát chú thích // Token/RID/RVA/File Offset trước định nghĩa kiểu và thành viên IL</value>
+  </data>
+  <data name="Recreated_0371" xml:space="preserve">
+    <value>Hiển thị byte lệnh IL</value>
+  </data>
+  <data name="Recreated_0372" xml:space="preserve">
+    <value>ICSharpCode.Decompiler 11.3 kết hợp byte lệnh và độ lệch RVA thô trong một tùy chọn disassembler.</value>
+  </data>
+  <data name="Recreated_0373" xml:space="preserve">
+    <value>Hiển thị chú thích opcode IL</value>
+  </data>
+  <data name="Recreated_0374" xml:space="preserve">
+    <value>Nối chú thích opcode vào mỗi dòng lệnh IL</value>
+  </data>
+  <data name="Recreated_0375" xml:space="preserve">
+    <value>Sắp xếp phương thức, trường, thuộc tính, sự kiện và kiểu</value>
+  </data>
+  <data name="Recreated_0376" xml:space="preserve">
+    <value>Sắp xếp kiểu lồng nhau, trường, phương thức, thuộc tính và sự kiện theo tên.</value>
+  </data>
+  <data name="Recreated_0377" xml:space="preserve">
+    <value>Hiển thị số dòng và tên tệp nếu có</value>
+  </data>
+  <data name="Recreated_0378" xml:space="preserve">
+    <value>Hiển thị điểm tuần tự PDB / thông tin nguồn nếu có</value>
+  </data>
+  <data name="Recreated_0379" xml:space="preserve">
+    <value>Định dạng toán hạng nguyên IL và hằng nguyên thủy ở dạng thập lục phân (giá trị lớn hơn 9).</value>
+  </data>
+  <data name="Recreated_0380" xml:space="preserve">
+    <value>Tùy chọn ICSharpCode.Decompiler bổ sung</value>
+  </data>
+  <data name="Recreated_0381" xml:space="preserve">
+    <value>Hiển thị metadata token trong chú thích</value>
+  </data>
+  <data name="Recreated_0382" xml:space="preserve">
+    <value>Định dạng metadata token ở cơ số 10</value>
+  </data>
+  <data name="Recreated_0383" xml:space="preserve">
+    <value>Hiển thị độ lệch RVA thô và byte lệnh</value>
+  </data>
+  <data name="Recreated_0384" xml:space="preserve">
+    <value>Giải mã blob thuộc tính tùy chỉnh</value>
+  </data>
+  <data name="Recreated_0385" xml:space="preserve">
+    <value>Phát hiện cấu trúc luồng điều khiển (nhãn/rẽ nhánh)</value>
+  </data>
+  <data name="Recreated_0386" xml:space="preserve">
+    <value>Tự động biên dịch</value>
+  </data>
+  <data name="Recreated_0387" xml:space="preserve">
+    <value>Tự động biên dịch mã nguồn C# trong cửa sổ Sửa mã sau khi bạn ngừng gõ. Chẩn đoán cập nhật trực tiếp; vẫn cần nút Biên dịch để áp dụng thay đổi vào assembly.</value>
+  </data>
+  <data name="Recreated_0388" xml:space="preserve">
+    <value>Tự động biên dịch sau khi sửa</value>
+  </data>
+  <data name="Recreated_0389" xml:space="preserve">
+    <value>Độ trễ trước khi biên dịch (ms)</value>
+  </data>
+  <data name="Recreated_0390" xml:space="preserve">
+    <value>Độ trễ được giới hạn trong 50–10000 ms. Tự động biên dịch chỉ báo cáo chẩn đoán và không bao giờ áp dụng hay đóng cửa sổ Sửa mã.</value>
+  </data>
+  <data name="Recreated_0391" xml:space="preserve">
+    <value>Tùy chọn trình biên dịch Roslyn áp dụng cho yêu cầu biên dịch C# và hoàn thành IntelliSense trong Trình sửa Assembly.</value>
+  </data>
+  <data name="Recreated_0392" xml:space="preserve">
+    <value>Phiên bản ngôn ngữ</value>
+  </data>
+  <data name="Recreated_0393" xml:space="preserve">
+    <value>Mới nhất</value>
+  </data>
+  <data name="Recreated_0394" xml:space="preserve">
+    <value>C# 15</value>
+  </data>
+  <data name="Recreated_0395" xml:space="preserve">
+    <value>C# 14</value>
+  </data>
+  <data name="Recreated_0396" xml:space="preserve">
+    <value>C# 13</value>
+  </data>
+  <data name="Recreated_0397" xml:space="preserve">
+    <value>C# 12</value>
+  </data>
+  <data name="Recreated_0398" xml:space="preserve">
+    <value>C# 11</value>
+  </data>
+  <data name="Recreated_0399" xml:space="preserve">
+    <value>C# 10</value>
+  </data>
+  <data name="Recreated_0400" xml:space="preserve">
+    <value>C# 9</value>
+  </data>
+  <data name="Recreated_0401" xml:space="preserve">
+    <value>C# 8</value>
+  </data>
+  <data name="Recreated_0402" xml:space="preserve">
+    <value>Ký hiệu tiền xử lý</value>
+  </data>
+  <data name="Recreated_0403" xml:space="preserve">
+    <value>TRACE;DEBUG</value>
+  </data>
+  <data name="Recreated_0404" xml:space="preserve">
+    <value>Ký hiệu biên dịch có điều kiện phân tách bằng ';' hoặc ','.</value>
+  </data>
+  <data name="Recreated_0405" xml:space="preserve">
+    <value>Cho phép mã unsafe</value>
+  </data>
+  <data name="Recreated_0406" xml:space="preserve">
+    <value>Kiểm tra tràn/tràn dưới số học</value>
+  </data>
+  <data name="Recreated_0407" xml:space="preserve">
+    <value>Tối ưu hóa mã (bản dựng Release)</value>
+  </data>
+  <data name="Recreated_0408" xml:space="preserve">
+    <value>Bối cảnh nullable</value>
+  </data>
+  <data name="Recreated_0409" xml:space="preserve">
+    <value>Tắt</value>
+  </data>
+  <data name="Recreated_0410" xml:space="preserve">
+    <value>Cảnh báo</value>
+  </data>
+  <data name="Recreated_0411" xml:space="preserve">
+    <value>Chú thích</value>
+  </data>
+  <data name="Recreated_0412" xml:space="preserve">
+    <value>Bật</value>
+  </data>
+  <data name="Recreated_0413" xml:space="preserve">
+    <value>Hành vi trình sửa C#/IL có thể chỉnh sửa (cửa sổ Sửa mã và trình sửa IL toàn mô-đun).</value>
+  </data>
+  <data name="Recreated_0415" xml:space="preserve">
+    <value>Cho phép cuộn quá cuối tài liệu</value>
+  </data>
+  <data name="Recreated_0416" xml:space="preserve">
+    <value>Bật siêu liên kết</value>
+  </data>
+  <data name="Recreated_0417" xml:space="preserve">
+    <value>Ghi đè phông</value>
+  </data>
+  <data name="Recreated_0418" xml:space="preserve">
+    <value>Để trống để dùng họ phông Môi trường &gt; Phông</value>
+  </data>
+  <data name="Recreated_0419" xml:space="preserve">
+    <value>Ghi đè cỡ phông</value>
+  </data>
+  <data name="Recreated_0420" xml:space="preserve">
+    <value>Giá trị ghi đè 0 hoặc họ phông trống sẽ dùng giá trị được cấu hình trong Môi trường &gt; Phông.</value>
+  </data>
+  <data name="Recreated_0421" xml:space="preserve">
+    <value>Cài đặt tab và thụt lề cho trình sửa mã có thể chỉnh sửa.</value>
+  </data>
+  <data name="Recreated_0423" xml:space="preserve">
+    <value>Cỡ thụt lề</value>
+  </data>
+  <data name="Recreated_0425" xml:space="preserve">
+    <value>Cỡ tab nhận 1–60 (phạm vi gốc); cỡ thụt lề nhận 1–16.</value>
+  </data>
+  <data name="Recreated_0426" xml:space="preserve">
+    <value>Cách hiển thị khoảng trắng trong trình sửa mã có thể chỉnh sửa.</value>
+  </data>
+  <data name="Recreated_0427" xml:space="preserve">
+    <value>Hiển thị dấu cách</value>
+  </data>
+  <data name="Recreated_0428" xml:space="preserve">
+    <value>Hiển thị tab</value>
+  </data>
+  <data name="Recreated_0429" xml:space="preserve">
+    <value>Hiển thị ký tự cuối dòng</value>
+  </data>
+  <data name="Recreated_0430" xml:space="preserve">
+    <value>Trình xem mã đã biên dịch ngược chỉ đọc (tài liệu C#, IL, VB, XAML và metadata).</value>
+  </data>
+  <data name="Recreated_0431" xml:space="preserve">
+    <value>Thu phóng (%)</value>
+  </data>
+  <data name="Recreated_0432" xml:space="preserve">
+    <value>Thu phóng cũng có trong menu Xem và Ctrl+Cộng / Ctrl+Trừ / Ctrl+0.</value>
+  </data>
+  <data name="Recreated_0433" xml:space="preserve">
+    <value>Độ rộng tab dùng khi hiển thị tài liệu mã chỉ đọc.</value>
+  </data>
+  <data name="Recreated_0434" xml:space="preserve">
+    <value>Cỡ tab nhận 1–60 (phạm vi gốc).</value>
+  </data>
+  <data name="Recreated_0435" xml:space="preserve">
+    <value>Hành vi tô sáng tham chiếu, đường dẫn, khớp ngoặc và thông tin nhanh trong trình xem mã chỉ đọc.</value>
+  </data>
+  <data name="Recreated_0436" xml:space="preserve">
+    <value>Tô sáng và khớp ngoặc nhọn, ngoặc vuông và ngoặc tròn</value>
+  </data>
+  <data name="Recreated_0437" xml:space="preserve">
+    <value>Tô sáng tham chiếu tới ký hiệu tại con trỏ</value>
+  </data>
+  <data name="Recreated_0438" xml:space="preserve">
+    <value>Hiển thị đường cấu trúc khối</value>
+  </data>
+  <data name="Recreated_0439" xml:space="preserve">
+    <value>Hiển thị tài liệu XML trong thông tin nhanh</value>
+  </data>
+  <data name="Recreated_0440" xml:space="preserve">
+    <value>Cắt/sao chép dòng trống khi không có vùng chọn</value>
+  </data>
+  <data name="Recreated_0441" xml:space="preserve">
+    <value>Nén dòng không có ký tự chữ số</value>
+  </data>
+  <data name="Recreated_0442" xml:space="preserve">
+    <value>Cho phép thu phóng Ctrl+bánh xe chuột trong trình xem mã</value>
+  </data>
+  <data name="Recreated_0443" xml:space="preserve">
+    <value>Khớp ngoặc, tô sáng tham chiếu, đường cấu trúc, lề, thanh cuộn và siêu liên kết URL có thể cấu hình trên trang Nâng cao của Trình xem văn bản.</value>
+  </data>
+  <data name="Recreated_0444" xml:space="preserve">
+    <value>Hiển thị nhật ký ứng dụng trong cửa sổ công cụ Output ở dưới.</value>
+  </data>
+  <data name="Recreated_0445" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="Recreated_0446" xml:space="preserve">
+    <value>Chuỗi định dạng ngày/giờ .NET chuẩn (mặc định HH:mm:ss.fff). Định dạng không hợp lệ hoặc rỗng sẽ quay về HH:mm:ss.</value>
+  </data>
+  <data name="Recreated_0447" xml:space="preserve">
+    <value>Bảng Output cũng cung cấp bộ chọn nguồn (Ứng dụng/Tiện ích mở rộng/v.v.), Xóa tất cả (Ctrl+L), Lưu (Ctrl+S), Ngắt dòng (Ctrl+E, Ctrl+W), Sao chép và các nút bật/tắt menu ngữ cảnh.</value>
+  </data>
+  <data name="Recreated_0448" xml:space="preserve">
+    <value>Tùy chọn hiển thị cho cây Assembly Explorer.</value>
+  </data>
+  <data name="Recreated_0449" xml:space="preserve">
+    <value>Hiển thị metadata token cạnh kiểu và thành viên</value>
+  </data>
+  <data name="Recreated_0450" xml:space="preserve">
+    <value>Hiển thị kiểu và thành viên do trình biên dịch tạo</value>
+  </data>
+  <data name="Recreated_0451" xml:space="preserve">
+    <value>Thành viên do trình biên dịch tạo bị ẩn trong chế độ xem C# và VB trừ khi được bật; chế độ xem IL luôn hiển thị chúng.</value>
+  </data>
+  <data name="Recreated_0452" xml:space="preserve">
+    <value>Thay đổi thứ tự thành viên làm mới cây assembly đã tải.</value>
+  </data>
+  <data name="Recreated_0453" xml:space="preserve">
+    <value>Chỉ định những tệp nào được chấp nhận khi kéo mục vào Assembly Explorer.</value>
+  </data>
+  <data name="Recreated_0454" xml:space="preserve">
+    <value>Trình gỡ lỗi</value>
+  </data>
+  <data name="Recreated_0455" xml:space="preserve">
+    <value>Giá trị mặc định dùng khi mở trình gỡ lỗi netcoredbg tương tác. Định dạng giá trị, sắp xếp, lọc mục do trình biên dịch tạo, tô sáng biến thay đổi, Just My Code, dừng khi vào và ghi nhật ký đầu ra được nối với cửa sổ Trình gỡ lỗi; các tùy chọn gốc còn lại được lưu trong mô hình cài đặt trình gỡ lỗi để tương đương công cụ.</value>
+  </data>
+  <data name="Recreated_0456" xml:space="preserve">
+    <value>Mặc định dừng tại điểm vào khi khởi chạy</value>
+  </data>
+  <data name="Recreated_0457" xml:space="preserve">
+    <value>Ghi nhật ký đầu ra phiên gỡ lỗi vào cửa sổ Output</value>
+  </data>
+  <data name="Recreated_0458" xml:space="preserve">
+    <value>Hiển thị giá trị ở dạng thập lục phân</value>
+  </data>
+  <data name="Recreated_0459" xml:space="preserve">
+    <value>Dùng dấu phân cách chữ số</value>
+  </data>
+  <data name="Recreated_0460" xml:space="preserve">
+    <value>Bật tô sáng cú pháp</value>
+  </data>
+  <data name="Recreated_0461" xml:space="preserve">
+    <value>Hiển thị chuỗi đầy đủ (không cắt bớt)</value>
+  </data>
+  <data name="Recreated_0462" xml:space="preserve">
+    <value>Hiển thị cửa sổ Biến cục bộ khi trình gỡ lỗi bắt đầu</value>
+  </data>
+  <data name="Recreated_0463" xml:space="preserve">
+    <value>Tắt phát hiện trình gỡ lỗi</value>
+  </data>
+  <data name="Recreated_0464" xml:space="preserve">
+    <value>Tùy chọn chống gỡ lỗi gốc được lưu; bộ điều hợp netcoredbg DAP không cài móc Windows gốc.</value>
+  </data>
+  <data name="Recreated_0465" xml:space="preserve">
+    <value>IsDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0466" xml:space="preserve">
+    <value>CheckRemoteDebuggerPresent</value>
+  </data>
+  <data name="Recreated_0467" xml:space="preserve">
+    <value>System.Diagnostics.Debugger</value>
+  </data>
+  <data name="Recreated_0468" xml:space="preserve">
+    <value>NtRaiseHardError</value>
+  </data>
+  <data name="Recreated_0469" xml:space="preserve">
+    <value>CloseHandle</value>
+  </data>
+  <data name="Recreated_0470" xml:space="preserve">
+    <value>Đánh giá thuộc tính và bước thực thi</value>
+  </data>
+  <data name="Recreated_0471" xml:space="preserve">
+    <value>Bật đánh giá thuộc tính và các lệnh gọi hàm ngầm khác</value>
+  </data>
+  <data name="Recreated_0472" xml:space="preserve">
+    <value>Gọi hàm chuyển đổi chuỗi trên đối tượng trong cửa sổ biến</value>
+  </data>
+  <data name="Recreated_0473" xml:space="preserve">
+    <value>Bước qua thuộc tính và toán tử</value>
+  </data>
+  <data name="Recreated_0474" xml:space="preserve">
+    <value>Bỏ qua Debugger.Break() và lệnh break</value>
+  </data>
+  <data name="Recreated_0475" xml:space="preserve">
+    <value>Cửa sổ, tiến trình và ngoại lệ</value>
+  </data>
+  <data name="Recreated_0476" xml:space="preserve">
+    <value>Gỡ lỗi tệp được tải từ bộ nhớ tiến trình (không dùng tệp trên ổ đĩa)</value>
+  </data>
+  <data name="Recreated_0477" xml:space="preserve">
+    <value>Ngắt tất cả tiến trình khi một tiến trình ngắt</value>
+  </data>
+  <data name="Recreated_0478" xml:space="preserve">
+    <value>Bật gỡ lỗi bất đồng bộ</value>
+  </data>
+  <data name="Recreated_0479" xml:space="preserve">
+    <value>Đưa tiến trình đang gỡ lỗi lên trước</value>
+  </data>
+  <data name="Recreated_0480" xml:space="preserve">
+    <value>Đưa dnSpy lên trước khi tiến trình ngắt</value>
+  </data>
+  <data name="Recreated_0481" xml:space="preserve">
+    <value>Chuyển hướng đầu ra bảng điều khiển GUI tới cửa sổ Output</value>
+  </data>
+  <data name="Recreated_0482" xml:space="preserve">
+    <value>Bật Trợ lý Gỡ lỗi Được quản lý (MDA)</value>
+  </data>
+  <data name="Recreated_0483" xml:space="preserve">
+    <value>Bật Just My Code</value>
+  </data>
+  <data name="Recreated_0484" xml:space="preserve">
+    <value>Bước qua mã trong mô-đun hệ thống</value>
+  </data>
+  <data name="Recreated_0485" xml:space="preserve">
+    <value>Chỉ bước vào mã trong mô-đun chính</value>
+  </data>
+  <data name="Recreated_0486" xml:space="preserve">
+    <value>Hiển thị cấu trúc thô của đối tượng trong cửa sổ biến</value>
+  </data>
+  <data name="Recreated_0487" xml:space="preserve">
+    <value>Bỏ qua ngoại lệ chưa xử lý</value>
+  </data>
+  <data name="Recreated_0488" xml:space="preserve">
+    <value>Chặn tối ưu hóa JIT khi tải mô-đun</value>
+  </data>
+  <data name="Recreated_0489" xml:space="preserve">
+    <value>Mô-đun hệ thống</value>
+  </data>
+  <data name="Recreated_0490" xml:space="preserve">
+    <value>Mô-đun chương trình</value>
+  </data>
+  <data name="Recreated_0491" xml:space="preserve">
+    <value>Hiển thị biến và thành viên</value>
+  </data>
+  <data name="Recreated_0492" xml:space="preserve">
+    <value>Ẩn thành viên do trình biên dịch tạo</value>
+  </data>
+  <data name="Recreated_0493" xml:space="preserve">
+    <value>Tôn trọng thuộc tính HideMember</value>
+  </data>
+  <data name="Recreated_0494" xml:space="preserve">
+    <value>Ẩn thành viên không dùng nữa trong cửa sổ biến</value>
+  </data>
+  <data name="Recreated_0495" xml:space="preserve">
+    <value>Sắp xếp tham số</value>
+  </data>
+  <data name="Recreated_0496" xml:space="preserve">
+    <value>Sắp xếp biến cục bộ</value>
+  </data>
+  <data name="Recreated_0497" xml:space="preserve">
+    <value>Nhóm tham số và biến cục bộ cùng nhau</value>
+  </data>
+  <data name="Recreated_0498" xml:space="preserve">
+    <value>Hiển thị biến do trình biên dịch tạo</value>
+  </data>
+  <data name="Recreated_0499" xml:space="preserve">
+    <value>Hiển thị biến do trình biên dịch ngược tạo</value>
+  </data>
+  <data name="Recreated_0500" xml:space="preserve">
+    <value>Hiển thị biến cục bộ thô</value>
+  </data>
+  <data name="Recreated_0501" xml:space="preserve">
+    <value>Hiển thị giá trị trả về</value>
+  </data>
+  <data name="Recreated_0502" xml:space="preserve">
+    <value>Tô sáng biến đã thay đổi</value>
+  </data>
+  <data name="Recreated_0503" xml:space="preserve">
+    <value>Chỉ hiển thị thành viên công khai</value>
+  </data>
+  <data name="Recreated_0504" xml:space="preserve">
+    <value>Công cụ gỡ lỗi: .NET (netcoredbg DAP, đi kèm)</value>
+  </data>
+  <data name="Recreated_0505" xml:space="preserve">
+    <value>Ngôn ngữ: C# / IL / VB</value>
+  </data>
+  <data name="Recreated_0506" xml:space="preserve">
+    <value>Chỉ có công cụ .NET (netcoredbg DAP) đi kèm khả dụng; các công cụ gỡ lỗi gốc khác được liệt kê là không khả dụng trong hộp thoại Gỡ lỗi Chương trình.</value>
+  </data>
+  <data name="Recreated_0507" xml:space="preserve">
+    <value>Trình biên dịch ngược BAML</value>
+  </data>
+  <data name="Recreated_0508" xml:space="preserve">
+    <value>Kiểm soát cách mở tài nguyên WPF BAML từ Assembly Explorer và định dạng khi chuyển đổi sang XAML.</value>
+  </data>
+  <data name="Recreated_0509" xml:space="preserve">
+    <value>Tự động biên dịch ngược tài nguyên BAML thành XAML</value>
+  </data>
+  <data name="Recreated_0510" xml:space="preserve">
+    <value>Khi tắt, tài nguyên BAML mở dưới dạng xem trước tài nguyên thô thay vì XAML đã biên dịch ngược.</value>
+  </data>
+  <data name="Recreated_0511" xml:space="preserve">
+    <value>Hiển thị một thuộc tính mỗi dòng</value>
+  </data>
+  <data name="Recreated_0512" xml:space="preserve">
+    <value>Dùng tab</value>
+  </data>
+  <data name="Recreated_0513" xml:space="preserve">
+    <value>Disassemble BAML</value>
+  </data>
+  <data name="Recreated_0514" xml:space="preserve">
+    <value>Phát danh sách bản ghi BAML dễ đọc thay vì XAML (Disassemble BAML của bản gốc)</value>
+  </data>
+  <data name="Recreated_0515" xml:space="preserve">
+    <value>Phát chú thích lỗi trong XAML</value>
+  </data>
+  <data name="Recreated_0516" xml:space="preserve">
+    <value>Tùy chọn định dạng áp dụng lần tới khi tài nguyên BAML được biên dịch ngược. Nút bật/tắt Disassemble trong menu ngữ cảnh tài liệu BAML và trình lưu XAML/BAML vẫn là công việc tương lai.</value>
+  </data>
+  <data name="Recreated_0517" xml:space="preserve">
+    <value>Phông chữ và ngắt dòng của bảng nhập và xuất C# Interactive.</value>
+  </data>
+  <data name="Recreated_0518" xml:space="preserve">
+    <value>Họ phông</value>
+  </data>
+  <data name="Recreated_0519" xml:space="preserve">
+    <value>DejaVu Sans Mono, monospace</value>
+  </data>
+  <data name="Recreated_0520" xml:space="preserve">
+    <value>Cỡ phông</value>
+  </data>
+  <data name="Recreated_0521" xml:space="preserve">
+    <value>C# Interactive cũng hỗ trợ lịch sử (100 mục, Alt+Lên/Xuống), #help/#clear/#reset/#r/#load, Lưu văn bản (Ctrl+S) và Lưu mã (Ctrl+Shift+S).</value>
+  </data>
+  <data name="Recreated_0522" xml:space="preserve">
+    <value>Tùy chọn cho cửa sổ công cụ Dấu trang và các điểm đánh dấu dấu trang.</value>
+  </data>
+  <data name="Recreated_0523" xml:space="preserve">
+    <value>Tô sáng cú pháp tên và nhãn dấu trang</value>
+  </data>
+  <data name="Recreated_0524" xml:space="preserve">
+    <value>Tô màu tên/nhãn dấu trang trong cửa sổ Dấu trang và các điểm đánh dấu</value>
+  </data>
+  <data name="Recreated_0525" xml:space="preserve">
+    <value>Dấu trang được lưu theo hồ sơ trong settings.json và được ánh xạ lại tới tài liệu thông qua metadata token và vị trí dòng.</value>
+  </data>
+  <data name="Recreated_0526" xml:space="preserve">
+    <value>Tiện ích mở rộng</value>
+  </data>
+  <data name="Recreated_0527" xml:space="preserve">
+    <value>•</value>
+  </data>
+  <data name="Recreated_0528" xml:space="preserve">
+    <value> — </value>
+  </data>
+  <data name="Recreated_0529" xml:space="preserve">
+    <value>Giới thiệu dnSpy Next</value>
+  </data>
+  <data name="Recreated_0530" xml:space="preserve">
+    <value>Bản dựng lại đa nền tảng độc lập của dnSpy trên .NET 11 và Avalonia 12 cho Linux và Windows.</value>
+  </data>
+  <data name="Recreated_0531" xml:space="preserve">
+    <value>dnSpy Next 1.0.0</value>
+  </data>
+  <data name="Recreated_0532" xml:space="preserve">
+    <value>Thời gian chạy</value>
+  </data>
+  <data name="Recreated_0533" xml:space="preserve">
+    <value>Khung giao diện</value>
+  </data>
+  <data name="Recreated_0534" xml:space="preserve">
+    <value>Avalonia 12.2.2 (Fluent + giao diện dnSpy tùy chỉnh)</value>
+  </data>
+  <data name="Recreated_0535" xml:space="preserve">
+    <value>dnlib 4.5.0 · System.Reflection.Metadata</value>
+  </data>
+  <data name="Recreated_0536" xml:space="preserve">
+    <value>Thư mục hồ sơ</value>
+  </data>
+  <data name="Recreated_0537" xml:space="preserve">
+    <value>Lấy cảm hứng từ dnSpy / dnSpyEx (GPLv3). Đây là bản dựng lại đa nền tảng độc lập; kho gốc được dùng làm tham chiếu hành vi và hình ảnh.</value>
+  </data>
+  <data name="Recreated_0538" xml:space="preserve">
+    <value>Đặt lại mặc định</value>
+  </data>
+  <data name="Recreated_0542" xml:space="preserve">
+    <value>Trình khám phá assembly, trình biên dịch ngược và trình gỡ lỗi .NET đa nền tảng.</value>
+  </data>
+  <data name="Recreated_0543" xml:space="preserve">
+    <value>dnSpy được cấp phép theo GNU General Public License v3 (GPLv3).</value>
+  </data>
+  <data name="Recreated_0544" xml:space="preserve">
+    <value>Ghi công và giấy phép bên thứ ba</value>
+  </data>
+  <data name="Recreated_0546" xml:space="preserve">
+    <value>Sao chép Thông tin</value>
+  </data>
+  <data name="Recreated_0548" xml:space="preserve">
+    <value>Danh sách mặc định / framework</value>
+  </data>
+  <data name="Recreated_0549" xml:space="preserve">
+    <value>Tên danh sách</value>
+  </data>
+  <data name="Recreated_0551" xml:space="preserve">
+    <value>Xóa Danh sách</value>
+  </data>
+  <data name="Recreated_0552" xml:space="preserve">
+    <value>Lọc tệp</value>
+  </data>
+  <data name="Recreated_0553" xml:space="preserve">
+    <value>Thêm Tệp…</value>
+  </data>
+  <data name="Recreated_0554" xml:space="preserve">
+    <value>Xóa Mục đã chọn</value>
+  </data>
+  <data name="Recreated_0555" xml:space="preserve">
+    <value>Tải</value>
+  </data>
+  <data name="Recreated_0556" xml:space="preserve">
+    <value>Chọn một hoặc nhiều assembly runtime/framework để mở:</value>
+  </data>
+  <data name="Recreated_0557" xml:space="preserve">
+    <value>Tìm assembly (Ctrl+F)</value>
+  </data>
+  <data name="Recreated_0559" xml:space="preserve">
+    <value>Chi tiết</value>
+  </data>
+  <data name="Recreated_0560" xml:space="preserve">
+    <value>Chọn một assembly để xem phiên bản, công ty, phiên bản tệp và đường dẫn.</value>
+  </data>
+  <data name="Recreated_0561" xml:space="preserve">
+    <value>Chọn Phông</value>
+  </data>
+  <data name="Recreated_0562" xml:space="preserve">
+    <value>Phông hệ thống</value>
+  </data>
+  <data name="Recreated_0563" xml:space="preserve">
+    <value>Lọc phông</value>
+  </data>
+  <data name="Recreated_0564" xml:space="preserve">
+    <value>Chỉ phông đơn cách</value>
+  </data>
+  <data name="Recreated_0565" xml:space="preserve">
+    <value>dnSpy Next</value>
+  </data>
+  <data name="Recreated_0566" xml:space="preserve">
+    <value>đa nền tảng</value>
+  </data>
+  <data name="Recreated_0567" xml:space="preserve">
+    <value>Mở, khám phá và biên dịch ngược bất kỳ assembly .NET nào.</value>
+  </data>
+  <data name="Recreated_0568" xml:space="preserve">
+    <value>Bản dựng lại đa nền tảng độc lập của dnSpy trên .NET 11, Avalonia 12 và công cụ biên dịch ngược ILSpy hiện đại.</value>
+  </data>
+  <data name="Recreated_0569" xml:space="preserve">
+    <value>Tìm Assembly Đã tải</value>
+  </data>
+  <data name="Recreated_0570" xml:space="preserve">
+    <value>Assembly Gần đây</value>
+  </data>
+  <data name="Recreated_0571" xml:space="preserve">
+    <value>Nhấp để mở</value>
+  </data>
+  <data name="Recreated_0572" xml:space="preserve">
+    <value>Chưa có assembly gần đây.</value>
+  </data>
+  <data name="Recreated_0573" xml:space="preserve">
+    <value>Mở tệp .dll, .exe hoặc .winmd, hoặc kéo thả assembly vào cửa sổ này.</value>
+  </data>
+  <data name="Recreated_0574" xml:space="preserve">
+    <value>Bắt đầu nhanh</value>
+  </data>
+  <data name="Recreated_0575" xml:space="preserve">
+    <value>Nhấp đúp</value>
+  </data>
+  <data name="Recreated_0576" xml:space="preserve">
+    <value>vào kiểu hoặc thành viên trong Assembly Explorer để biên dịch ngược</value>
+  </data>
+  <data name="Recreated_0577" xml:space="preserve">
+    <value>Nhấp chuột phải</value>
+  </data>
+  <data name="Recreated_0578" xml:space="preserve">
+    <value>vào một nút để xem IL, metadata hoặc chạy phân tích đồ thị gọi</value>
+  </data>
+  <data name="Recreated_0579" xml:space="preserve">
+    <value>Ctrl+Shift+F</value>
+  </data>
+  <data name="Recreated_0580" xml:space="preserve">
+    <value>tìm kiểu, thành viên và hằng chuỗi trong các assembly đã tải</value>
+  </data>
+  <data name="Recreated_0581" xml:space="preserve">
+    <value>tìm trong tài liệu C#, IL hoặc metadata hiện tại</value>
+  </data>
+  <data name="Recreated_0582" xml:space="preserve">
+    <value>Nội dung bên trong</value>
+  </data>
+  <data name="Recreated_0583" xml:space="preserve">
+    <value>Trình biên dịch ngược C# và IL</value>
+  </data>
+  <data name="Recreated_0584" xml:space="preserve">
+    <value>ICSharpCode.Decompiler 11.3 hiện đại với đầu ra C# 14, biểu thức switch, chuỗi thô và chú thích nullable.</value>
+  </data>
+  <data name="Recreated_0585" xml:space="preserve">
+    <value>Tìm kiếm sâu trong không gian làm việc</value>
+  </data>
+  <data name="Recreated_0586" xml:space="preserve">
+    <value>Kiểu, phương thức, trường, thuộc tính, sự kiện và hằng chuỗi ldstr — chuỗi con, toàn bộ từ hoặc biểu thức chính quy.</value>
+  </data>
+  <data name="Recreated_0587" xml:space="preserve">
+    <value>Trình phân tích đồ thị gọi</value>
+  </data>
+  <data name="Recreated_0588" xml:space="preserve">
+    <value>Bên gọi, bên được gọi, truy cập trường, kiểu cơ sở, giao diện, kiểu dẫn xuất và tham chiếu kiểu có thể nhấp.</value>
+  </data>
+  <data name="Recreated_0589" xml:space="preserve">
+    <value>Xuất ra dự án có thể biên dịch</value>
+  </data>
+  <data name="Recreated_0590" xml:space="preserve">
+    <value>Biến bất kỳ assembly đã tải nào thành dự án C# kiểu SDK với mã nguồn và tài nguyên, sẵn sàng cho dotnet build.</value>
+  </data>
+  <data name="Recreated_0591" xml:space="preserve">
+    <value>Giao diện, metadata và hơn thế nữa</value>
+  </data>
+  <data name="Recreated_0592" xml:space="preserve">
+    <value>Giao diện Tối, Sáng và Xanh (Cổ điển), tổng quan metadata đầy đủ, xem trước tài nguyên nhúng và CLI không giao diện.</value>
+  </data>
+  <data name="Recreated_0593" xml:space="preserve">
+    <value>CÔNG CỤ BIÊN DỊCH NGƯỢC</value>
+  </data>
+  <data name="Recreated_0594" xml:space="preserve">
+    <value>THỜI GIAN CHẠY &amp; GIAO DIỆN</value>
+  </data>
+  <data name="Recreated_0595" xml:space="preserve">
+    <value>TRÌNH ĐỌC METADATA</value>
+  </data>
+  <data name="Recreated_0596" xml:space="preserve">
+    <value>Lấy cảm hứng từ dnSpy / dnSpyEx · GPLv3 · Bản dựng lại đa nền tảng độc lập</value>
+  </data>
+  <data name="Recreated_0597" xml:space="preserve">
+    <value>Bật/tắt dấu trang tại dòng hiện tại (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0598" xml:space="preserve">
+    <value>Dấu trang trước (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0599" xml:space="preserve">
+    <value>Dấu trang tiếp theo (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0600" xml:space="preserve">
+    <value>Xóa dấu trang đã chọn (Del)</value>
+  </data>
+  <data name="Recreated_0601" xml:space="preserve">
+    <value>Xóa tất cả dấu trang</value>
+  </data>
+  <data name="Recreated_0602" xml:space="preserve">
+    <value>Xóa dấu trang khớp</value>
+  </data>
+  <data name="Recreated_0603" xml:space="preserve">
+    <value>⌫</value>
+  </data>
+  <data name="Recreated_0604" xml:space="preserve">
+    <value>Đảo dấu trang khớp</value>
+  </data>
+  <data name="Recreated_0605" xml:space="preserve">
+    <value>◐</value>
+  </data>
+  <data name="Recreated_0607" xml:space="preserve">
+    <value>☑</value>
+  </data>
+  <data name="Recreated_0609" xml:space="preserve">
+    <value>☐</value>
+  </data>
+  <data name="Recreated_0610" xml:space="preserve">
+    <value>Xuất dấu trang đã chọn/khớp</value>
+  </data>
+  <data name="Recreated_0611" xml:space="preserve">
+    <value>⇩</value>
+  </data>
+  <data name="Recreated_0612" xml:space="preserve">
+    <value>Nhập dấu trang</value>
+  </data>
+  <data name="Recreated_0613" xml:space="preserve">
+    <value>⇧</value>
+  </data>
+  <data name="Recreated_0614" xml:space="preserve">
+    <value>Sao chép dấu trang đã định dạng</value>
+  </data>
+  <data name="Recreated_0615" xml:space="preserve">
+    <value>⧉</value>
+  </data>
+  <data name="Recreated_0616" xml:space="preserve">
+    <value>Bộ lọc: -n tên  -l nhãn  -o vị trí  -m mô-đun</value>
+  </data>
+  <data name="Recreated_0617" xml:space="preserve">
+    <value>Trợ giúp cú pháp tìm kiếm dấu trang</value>
+  </data>
+  <data name="Recreated_0618" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Recreated_0619" xml:space="preserve">
+    <value>Bật</value>
+  </data>
+  <data name="Recreated_0620" xml:space="preserve">
+    <value>Bật hoặc tắt dấu trang này</value>
+  </data>
+  <data name="Recreated_0621" xml:space="preserve">
+    <value>(không tên)</value>
+  </data>
+  <data name="Recreated_0623" xml:space="preserve">
+    <value>Nhãn phân tách bằng dấu phẩy</value>
+  </data>
+  <data name="Recreated_0624" xml:space="preserve">
+    <value>Chưa có dấu trang</value>
+  </data>
+  <data name="Recreated_0625" xml:space="preserve">
+    <value>Nhấn Ctrl+F2 trong tài liệu hoặc chọn kiểu/thành viên rồi nhấn Ctrl+F2 để thêm.</value>
+  </data>
+  <data name="Recreated_0626" xml:space="preserve">
+    <value>Đặt lại công cụ script và xóa đầu ra</value>
+  </data>
+  <data name="Recreated_0627" xml:space="preserve">
+    <value>Xóa Màn hình (Ctrl+L)</value>
+  </data>
+  <data name="Recreated_0628" xml:space="preserve">
+    <value>Xóa Màn hình</value>
+  </data>
+  <data name="Recreated_0629" xml:space="preserve">
+    <value>Lịch sử Trước (Alt+Lên)</value>
+  </data>
+  <data name="Recreated_0630" xml:space="preserve">
+    <value>↑</value>
+  </data>
+  <data name="Recreated_0631" xml:space="preserve">
+    <value>Lịch sử Tiếp (Alt+Xuống)</value>
+  </data>
+  <data name="Recreated_0632" xml:space="preserve">
+    <value>↓</value>
+  </data>
+  <data name="Recreated_0633" xml:space="preserve">
+    <value>Lưu văn bản (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0634" xml:space="preserve">
+    <value>Lưu mã (Ctrl+Shift+S)</value>
+  </data>
+  <data name="Recreated_0635" xml:space="preserve">
+    <value>Lưu Mã</value>
+  </data>
+  <data name="Recreated_0637" xml:space="preserve">
+    <value>Chạy</value>
+  </data>
+  <data name="Recreated_0638" xml:space="preserve">
+    <value>Thực thi đầu vào (Enter / Ctrl+Enter)</value>
+  </data>
+  <data name="Recreated_0639" xml:space="preserve">
+    <value>Trình sửa Assembly</value>
+  </data>
+  <data name="Recreated_0640" xml:space="preserve">
+    <value>— sửa IL toàn mô-đun, rồi Hợp dịch &amp; Áp dụng (Ctrl+S). Bản sao lưu .bak được ghi cạnh assembly.</value>
+  </data>
+  <data name="Recreated_0641" xml:space="preserve">
+    <value>Hoàn tác</value>
+  </data>
+  <data name="Recreated_0642" xml:space="preserve">
+    <value>Hủy thay đổi và khôi phục IL đã disassemble</value>
+  </data>
+  <data name="Recreated_0643" xml:space="preserve">
+    <value>Hợp dịch &amp; Áp dụng (Ctrl+S)</value>
+  </data>
+  <data name="Recreated_0644" xml:space="preserve">
+    <value>Hợp dịch IL bằng Microsoft ILAsm 11, thay thế assembly và tải lại</value>
+  </data>
+  <data name="Recreated_0645" xml:space="preserve">
+    <value>⇄</value>
+  </data>
+  <data name="Recreated_0646" xml:space="preserve">
+    <value>Bật/tắt Thay thế (Ctrl+H)</value>
+  </data>
+  <data name="Recreated_0647" xml:space="preserve">
+    <value>Tìm trong tài liệu</value>
+  </data>
+  <data name="Recreated_0648" xml:space="preserve">
+    <value>Khớp chữ hoa/thường (Alt+C)</value>
+  </data>
+  <data name="Recreated_0649" xml:space="preserve">
+    <value>Toàn bộ từ</value>
+  </data>
+  <data name="Recreated_0650" xml:space="preserve">
+    <value>Chỉ khớp toàn bộ từ (ranh giới định danh) (Alt+W)</value>
+  </data>
+  <data name="Recreated_0651" xml:space="preserve">
+    <value>Regex</value>
+  </data>
+  <data name="Recreated_0652" xml:space="preserve">
+    <value>Diễn giải truy vấn là biểu thức chính quy (Alt+E)</value>
+  </data>
+  <data name="Recreated_0653" xml:space="preserve">
+    <value>Kết quả trước (Shift+F3)</value>
+  </data>
+  <data name="Recreated_0654" xml:space="preserve">
+    <value>Kết quả tiếp theo (F3)</value>
+  </data>
+  <data name="Recreated_0655" xml:space="preserve">
+    <value>Đóng tìm kiếm (Esc)</value>
+  </data>
+  <data name="Recreated_0656" xml:space="preserve">
+    <value>Thay thế</value>
+  </data>
+  <data name="Recreated_0657" xml:space="preserve">
+    <value>Thay thế bằng</value>
+  </data>
+  <data name="Recreated_0659" xml:space="preserve">
+    <value>Thay thế Tiếp theo (Alt+R)</value>
+  </data>
+  <data name="Recreated_0661" xml:space="preserve">
+    <value>Thay thế Tất cả (Alt+A)</value>
+  </data>
+  <data name="Recreated_0662" xml:space="preserve">
+    <value>Bắt đầu Gỡ lỗi</value>
+  </data>
+  <data name="Recreated_0663" xml:space="preserve">
+    <value>Bắt đầu gỡ lỗi chương trình hiện tại (F5)</value>
+  </data>
+  <data name="Recreated_0664" xml:space="preserve">
+    <value>Bật/tắt Điểm dừng</value>
+  </data>
+  <data name="Recreated_0665" xml:space="preserve">
+    <value>Bật/tắt điểm dừng tại dòng hiện tại (F9)</value>
+  </data>
+  <data name="Recreated_0666" xml:space="preserve">
+    <value>Thêm Tracepoint…</value>
+  </data>
+  <data name="Recreated_0667" xml:space="preserve">
+    <value>Thêm tracepoint với thông điệp nhật ký tại dòng hiện tại</value>
+  </data>
+  <data name="Recreated_0668" xml:space="preserve">
+    <value>Tắt Điểm dừng</value>
+  </data>
+  <data name="Recreated_0669" xml:space="preserve">
+    <value>Bật hoặc tắt điểm dừng tại dòng hiện tại (Ctrl+F9)</value>
+  </data>
+  <data name="Recreated_0670" xml:space="preserve">
+    <value>Cài đặt Điểm dừng…</value>
+  </data>
+  <data name="Recreated_0671" xml:space="preserve">
+    <value>Sửa điều kiện, số lần trúng, bộ lọc và thông điệp nhật ký của điểm dừng tại dòng này</value>
+  </data>
+  <data name="Recreated_0672" xml:space="preserve">
+    <value>Thêm Điểm dừng Lớp</value>
+  </data>
+  <data name="Recreated_0673" xml:space="preserve">
+    <value>Dừng tại mọi phương thức có ánh xạ nguồn của kiểu hiện tại</value>
+  </data>
+  <data name="Recreated_0674" xml:space="preserve">
+    <value>Thêm Tracepoint Lớp…</value>
+  </data>
+  <data name="Recreated_0675" xml:space="preserve">
+    <value>Thêm tracepoint tại mọi phương thức có ánh xạ nguồn của kiểu hiện tại</value>
+  </data>
+  <data name="Recreated_0676" xml:space="preserve">
+    <value>Dừng khi Ngoại lệ Được ném</value>
+  </data>
+  <data name="Recreated_0677" xml:space="preserve">
+    <value>Mở Cài đặt Ngoại lệ (và bật loại ngoại lệ này khi kiểu hiện tại là ngoại lệ)</value>
+  </data>
+  <data name="Recreated_0678" xml:space="preserve">
+    <value>Hiển thị Câu lệnh Tiếp theo</value>
+  </data>
+  <data name="Recreated_0679" xml:space="preserve">
+    <value>Nhảy tới câu lệnh trình gỡ lỗi hiện tại</value>
+  </data>
+  <data name="Recreated_0680" xml:space="preserve">
+    <value>Tới Disassembly</value>
+  </data>
+  <data name="Recreated_0681" xml:space="preserve">
+    <value>Mở chế độ xem IL/disassembly cho tài liệu hiện tại</value>
+  </data>
+  <data name="Recreated_0682" xml:space="preserve">
+    <value>Thêm Dấu trang</value>
+  </data>
+  <data name="Recreated_0683" xml:space="preserve">
+    <value>Bật/tắt dấu trang tại dòng ngữ cảnh (Ctrl+F2)</value>
+  </data>
+  <data name="Recreated_0684" xml:space="preserve">
+    <value>Xóa dấu trang tại dòng ngữ cảnh</value>
+  </data>
+  <data name="Recreated_0686" xml:space="preserve">
+    <value>Tới dấu trang trước (Shift+F2, Ctrl+K Ctrl+P)</value>
+  </data>
+  <data name="Recreated_0688" xml:space="preserve">
+    <value>Tới dấu trang tiếp theo (F2, Ctrl+K Ctrl+N)</value>
+  </data>
+  <data name="Recreated_0689" xml:space="preserve">
+    <value>Xóa Tất cả Dấu trang trong Tài liệu</value>
+  </data>
+  <data name="Recreated_0690" xml:space="preserve">
+    <value>Xóa mọi dấu trang trong tài liệu này</value>
+  </data>
+  <data name="Recreated_0691" xml:space="preserve">
+    <value>Hiển thị cửa sổ công cụ Dấu trang (Ctrl+K, Ctrl+W)</value>
+  </data>
+  <data name="Recreated_0692" xml:space="preserve">
+    <value>Sửa Phương thức (C#)…</value>
+  </data>
+  <data name="Recreated_0693" xml:space="preserve">
+    <value>Sửa Lớp (C#)…</value>
+  </data>
+  <data name="Recreated_0694" xml:space="preserve">
+    <value>Thêm Thành viên Lớp (C#)…</value>
+  </data>
+  <data name="Recreated_0695" xml:space="preserve">
+    <value>Thêm Lớp (C#)…</value>
+  </data>
+  <data name="Recreated_0697" xml:space="preserve">
+    <value>Sửa Lệnh IL… (Phương thức)</value>
+  </data>
+  <data name="Recreated_0698" xml:space="preserve">
+    <value>Sửa IL (Toàn Mô-đun)…</value>
+  </data>
+  <data name="Recreated_0699" xml:space="preserve">
+    <value>Đi tới Dòng…</value>
+  </data>
+  <data name="Recreated_0701" xml:space="preserve">
+    <value>Đi tới Hàng Bảng MD…</value>
+  </data>
+  <data name="Recreated_0702" xml:space="preserve">
+    <value>Đi tới Hàng Bảng MD (token hiện tại)</value>
+  </data>
+  <data name="Recreated_0704" xml:space="preserve">
+    <value>Đi tới Cctor Toàn cục</value>
+  </data>
+  <data name="Recreated_0707" xml:space="preserve">
+    <value>Tìm…</value>
+  </data>
+  <data name="Recreated_0708" xml:space="preserve">
+    <value>Thay thế…</value>
+  </data>
+  <data name="Recreated_0714" xml:space="preserve">
+    <value>Sao chép Byte Hex</value>
+  </data>
+  <data name="Recreated_0715" xml:space="preserve">
+    <value>Sao chép ASCII</value>
+  </data>
+  <data name="Recreated_0716" xml:space="preserve">
+    <value>Sao chép Byte kiểu C</value>
+  </data>
+  <data name="Recreated_0717" xml:space="preserve">
+    <value>Tăng dần</value>
+  </data>
+  <data name="Recreated_0718" xml:space="preserve">
+    <value>Nhập để tìm kiếm</value>
+  </data>
+  <data name="Recreated_0719" xml:space="preserve">
+    <value>Thu phóng (Ctrl+bánh xe chuột; Ctrl+0 đặt lại)</value>
+  </data>
+  <data name="Recreated_0720" xml:space="preserve">
+    <value>Sẵn sàng</value>
+  </data>
+  <data name="Recreated_0721" xml:space="preserve">
+    <value>Không có tài liệu</value>
+  </data>
+  <data name="Recreated_0722" xml:space="preserve">
+    <value>Không có tệp trong danh sách này.</value>
+  </data>
+  <data name="Recreated_0723" xml:space="preserve">
+    <value>Danh sách tích hợp chỉ đọc</value>
+  </data>
+  <data name="Recreated_0724" xml:space="preserve">
+    <value>Danh sách đã lưu</value>
+  </data>
+  <data name="Recreated_0725" xml:space="preserve">
+    <value>Giá trị hiển thị mặc định cho Trình chỉnh sửa Hex (Tệp ▸ Mở Trình chỉnh sửa Hex và hành động Mở Trình chỉnh sửa Hex của trình khám phá).</value>
+  </data>
+  <data name="Recreated_0726" xml:space="preserve">
+    <value>Byte mỗi dòng</value>
+  </data>
+  <data name="Recreated_0727" xml:space="preserve">
+    <value>Chọn Phông…</value>
+  </data>
+  <data name="Recreated_0728" xml:space="preserve">
+    <value>Trình xem hex không hiển thị ảnh nền của Trình chỉnh sửa Hex; trang Ảnh nền áp dụng cho trình xem văn bản chỉ đọc.</value>
+  </data>
+  <data name="Recreated_0729" xml:space="preserve">
+    <value>Bộ nhớ Trình gỡ lỗi</value>
+  </data>
+  <data name="Recreated_0730" xml:space="preserve">
+    <value>Giá trị hiển thị mặc định cho cửa sổ Bộ nhớ Trình gỡ lỗi. Đọc bộ nhớ trực tiếp dùng DAP readMemory khi bộ điều hợp hỗ trợ, nếu không thì dự phòng ClrMD đọc bộ nhớ tiến trình thật.</value>
+  </data>
+  <data name="Recreated_0731" xml:space="preserve">
+    <value>Hiển thị ảnh phía sau trình xem văn bản chỉ đọc (tài liệu C#/IL/VB đã biên dịch ngược).</value>
+  </data>
+  <data name="Recreated_0732" xml:space="preserve">
+    <value>Tệp ảnh</value>
+  </data>
+  <data name="Recreated_0733" xml:space="preserve">
+    <value>Duyệt…</value>
+  </data>
+  <data name="Recreated_0734" xml:space="preserve">
+    <value>Cài đặt được áp dụng trực tiếp khi bạn nhấn OK; trình xem văn bản vẽ lại với ảnh, độ mờ và chế độ kéo giãn đã cấu hình.</value>
+  </data>
+  <data name="Recreated_0735" xml:space="preserve">
+    <value>Trình sửa Mã — C# — Chung</value>
+  </data>
+  <data name="Recreated_0736" xml:space="preserve">
+    <value>Tùy chọn trực tiếp cho trình sửa mã C#/IL có thể chỉnh sửa (cửa sổ Sửa mã và trình sửa IL nội tuyến dùng chung các điều khiển này).</value>
+  </data>
+  <data name="Recreated_0737" xml:space="preserve">
+    <value>Trình sửa Mã — C# — Tab</value>
+  </data>
+  <data name="Recreated_0738" xml:space="preserve">
+    <value>Trình sửa Mã — C# — Nâng cao</value>
+  </data>
+  <data name="Recreated_0739" xml:space="preserve">
+    <value>Trang C# — Chung cấu hình không gian ảo, dấu phân cách dòng, thanh cuộn và thu phóng; glyph ngắt dòng, loại đường cấu trúc khối, khoảng cách dòng tối thiểu và nút bật/tắt lề chọn không được trình sửa có thể chỉnh sửa cung cấp.</value>
+  </data>
+  <data name="Recreated_0740" xml:space="preserve">
+    <value>REPL — C# Interactive</value>
+  </data>
+  <data name="Recreated_0741" xml:space="preserve">
+    <value>Ứng dụng</value>
+  </data>
+  <data name="Recreated_0742" xml:space="preserve">
+    <value>Kiểm tra Cập nhật</value>
+  </data>
+  <data name="Recreated_0743" xml:space="preserve">
+    <value>Xóa Tất cả Cảnh báo</value>
+  </data>
+  <data name="Recreated_0744" xml:space="preserve">
+    <value>Đặt lại Cập nhật Bị bỏ qua</value>
+  </data>
+  <data name="Recreated_0745" xml:space="preserve">
+    <value>Phông hệ thống đã cài đặt</value>
+  </data>
+  <data name="Recreated_0746" xml:space="preserve">
+    <value>Phông đã chọn áp dụng cho danh mục được chọn ở trên (Trình sửa Văn bản hoặc Cửa sổ Output). Phông của Trình chỉnh sửa Hex được cấu hình trên trang Trình chỉnh sửa Hex.</value>
+  </data>
+  <data name="Recreated_0747" xml:space="preserve">
+    <value>Hiển thị</value>
+  </data>
+  <data name="Recreated_0748" xml:space="preserve">
+    <value>Tùy chọn hiển thị token và mô-đun áp dụng cho nhãn và chú thích dấu trang. Tùy chọn tham số/kiểu khai báo/kiểu trả về/namespace/từ khóa được lưu và áp dụng khi tiêu đề dấu trang chứa chữ ký metadata đã biên dịch ngược.</value>
+  </data>
+  <data name="Recreated_0749" xml:space="preserve">
+    <value>Trình xem chỉ đọc hỗ trợ dấu phân cách dòng, loại đường cấu trúc khối, khoảng cách dòng tối thiểu, lề, glyph ngắt dòng, siêu liên kết URL và khả năng hiển thị thanh cuộn; ClearType và các nút bật/tắt không gian ảo độc lập không được cung cấp.</value>
+  </data>
+  <data name="Recreated_0750" xml:space="preserve">
+    <value>Trình xem hiển thị tab bằng cỡ tab trên trang Tab và không chuyển đổi tab (văn bản chỉ đọc không thể chỉnh sửa).</value>
+  </data>
+  <data name="Recreated_0751" xml:space="preserve">
+    <value>(Không có nhóm tab khác)</value>
+  </data>
+  <data name="Recreated_0752" xml:space="preserve">
+    <value>(Không có tệp gần đây)</value>
+  </data>
+  <data name="Recreated_0753" xml:space="preserve">
+    <value>(Không có tab đang mở)</value>
+  </data>
+  <data name="Recreated_0754" xml:space="preserve">
+    <value>8 byte</value>
+  </data>
+  <data name="Recreated_0755" xml:space="preserve">
+    <value>16 byte</value>
+  </data>
+  <data name="Recreated_0756" xml:space="preserve">
+    <value>32 byte</value>
+  </data>
+  <data name="Recreated_0757" xml:space="preserve">
+    <value>Hiển thị cột ASCII</value>
+  </data>
+  <data name="Recreated_0758" xml:space="preserve">
+    <value>Dùng chữ số thập lục phân chữ thường</value>
+  </data>
+  <data name="Recreated_0759" xml:space="preserve">
+    <value>Bật ảnh nền</value>
+  </data>
+  <data name="Recreated_0760" xml:space="preserve">
+    <value>Áp dụng cho trình xem văn bản</value>
+  </data>
+  <data name="Recreated_0761" xml:space="preserve">
+    <value>Chọn Ảnh nền</value>
+  </data>
+  <data name="Recreated_0762" xml:space="preserve">
+    <value>Độ mờ (0–1)</value>
+  </data>
+  <data name="Recreated_0763" xml:space="preserve">
+    <value>Đều</value>
+  </data>
+  <data name="Recreated_0764" xml:space="preserve">
+    <value>Đều để lấp đầy</value>
+  </data>
+  <data name="Recreated_0765" xml:space="preserve">
+    <value>Lấp đầy</value>
+  </data>
+  <data name="Recreated_0766" xml:space="preserve">
+    <value>Không (căn giữa)</value>
+  </data>
+  <data name="Recreated_0767" xml:space="preserve">
+    <value>Ngắt dòng</value>
+  </data>
+  <data name="Recreated_0768" xml:space="preserve">
+    <value>Cỡ tab (1–60)</value>
+  </data>
+  <data name="Recreated_0769" xml:space="preserve">
+    <value>Cỡ thụt lề (1–16)</value>
+  </data>
+  <data name="Recreated_0770" xml:space="preserve">
+    <value>Chuyển tab thành dấu cách</value>
+  </data>
+  <data name="Recreated_0771" xml:space="preserve">
+    <value>Cho phép cuộn bên dưới tài liệu</value>
+  </data>
+  <data name="Recreated_0772" xml:space="preserve">
+    <value>Hiển thị cuối dòng</value>
+  </data>
+  <data name="Recreated_0773" xml:space="preserve">
+    <value>Cỡ tab</value>
+  </data>
+  <data name="Recreated_0774" xml:space="preserve">
+    <value>Thu phóng Ctrl+bánh xe chuột</value>
+  </data>
+  <data name="Recreated_0775" xml:space="preserve">
+    <value>Cho phép nhiều hơn một phiên bản</value>
+  </data>
+  <data name="Recreated_0776" xml:space="preserve">
+    <value>Khi tắt, khởi chạy dnSpy lần nữa sẽ chuyển tiếp đối số tới phiên bản đang chạy qua ổ cắm đơn phiên bản. Cờ --multiple luôn khởi chạy phiên bản mới.</value>
+  </data>
+  <data name="Recreated_0777" xml:space="preserve">
+    <value>Hiển thị thời gian khởi động trong Output</value>
+  </data>
+  <data name="Recreated_0778" xml:space="preserve">
+    <value>Hiển thị tất cả giao diện (bao gồm tương phản cao)</value>
+  </data>
+  <data name="Recreated_0779" xml:space="preserve">
+    <value>ClearAllWarningsButton</value>
+  </data>
+  <data name="Recreated_0780" xml:space="preserve">
+    <value>ResetIgnoredUpdatesButton</value>
+  </data>
+  <data name="Recreated_0781" xml:space="preserve">
+    <value>Hiển thị chú thích IL do trình biên dịch ngược tạo (token, RVA, tài liệu XML, chú thích opcode)</value>
+  </data>
+  <data name="Recreated_0782" xml:space="preserve">
+    <value>Hiển thị tên mô-đun</value>
+  </data>
+  <data name="Recreated_0783" xml:space="preserve">
+    <value>Hiển thị kiểu tham số</value>
+  </data>
+  <data name="Recreated_0784" xml:space="preserve">
+    <value>Hiển thị tên tham số</value>
+  </data>
+  <data name="Recreated_0785" xml:space="preserve">
+    <value>Hiển thị kiểu khai báo</value>
+  </data>
+  <data name="Recreated_0786" xml:space="preserve">
+    <value>Hiển thị kiểu trả về</value>
+  </data>
+  <data name="Recreated_0787" xml:space="preserve">
+    <value>Hiển thị namespace</value>
+  </data>
+  <data name="Recreated_0788" xml:space="preserve">
+    <value>Hiển thị từ khóa kiểu tích hợp</value>
+  </data>
+  <data name="Recreated_0789" xml:space="preserve">
+    <value>Kiểu cú pháp và tùy chọn hiển thị của disassembler x86. Các tùy chọn này được chia sẻ với khung Disassembly và điều khiển phần xem trước trực tiếp bên dưới.</value>
+  </data>
+  <data name="Recreated_0790" xml:space="preserve">
+    <value>Kiểu cú pháp</value>
+  </data>
+  <data name="Recreated_0791" xml:space="preserve">
+    <value>GAS (AT&amp;T)</value>
+  </data>
+  <data name="Recreated_0792" xml:space="preserve">
+    <value>Dòng trống giữa các khối cơ bản</value>
+  </data>
+  <data name="Recreated_0793" xml:space="preserve">
+    <value>Danh sách họ phông</value>
+  </data>
+  <data name="Recreated_0794" xml:space="preserve">
+    <value>Đường dẫn tới tệp ảnh</value>
+  </data>
+  <data name="Recreated_0795" xml:space="preserve">
+    <value>Trình sửa Mã — VB — Thanh cuộn</value>
+  </data>
+  <data name="Recreated_0796" xml:space="preserve">
+    <value>Không thể chỉnh sửa mã nguồn Visual Basic; tài liệu Visual Basic được biên dịch ngược thành văn bản chỉ đọc và dùng các trang Trình xem văn bản.</value>
+  </data>
+  <data name="Recreated_0797" xml:space="preserve">
+    <value>Trình sửa Mã — VB — Tab</value>
+  </data>
+  <data name="Recreated_0798" xml:space="preserve">
+    <value>Trình sửa Mã — VB — Nâng cao</value>
+  </data>
+  <data name="Recreated_0799" xml:space="preserve">
+    <value>0.##</value>
+  </data>
+  <data name="Recreated_0800" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="Recreated_0801" xml:space="preserve">
+    <value>Bắt đầu</value>
+  </data>
+  <data name="Recreated_0802" xml:space="preserve">
+    <value>Lưu Mã…</value>
+  </data>
+  <data name="Recreated_0803" xml:space="preserve">
+    <value>Đóng Tất cả Tab</value>
+  </data>
+  <data name="Recreated_0804" xml:space="preserve">
+    <value>Đóng Tất cả Trừ Tab này</value>
+  </data>
+  <data name="Recreated_0805" xml:space="preserve">
+    <value>Tab Mới</value>
+  </data>
+  <data name="Recreated_0806" xml:space="preserve">
+    <value>Nhóm Tab Ngang Mới</value>
+  </data>
+  <data name="Recreated_0807" xml:space="preserve">
+    <value>Nhóm Tab Dọc Mới</value>
+  </data>
+  <data name="Recreated_0808" xml:space="preserve">
+    <value>Chuyển tới Nhóm Tab Tiếp theo</value>
+  </data>
+  <data name="Recreated_0809" xml:space="preserve">
+    <value>Chuyển tới Nhóm Tab Trước đó</value>
+  </data>
+  <data name="Recreated_0810" xml:space="preserve">
+    <value>Mở từ _GAC…</value>
+  </data>
+  <data name="Recreated_0811" xml:space="preserve">
+    <value>Mở _Danh sách…</value>
+  </data>
+  <data name="Recreated_0812" xml:space="preserve">
+    <value>_Tệp Gần đây</value>
+  </data>
+  <data name="Recreated_0813" xml:space="preserve">
+    <value>_Xuất ra Dự án…</value>
+  </data>
+  <data name="Recreated_0814" xml:space="preserve">
+    <value>_Lưu Mã…</value>
+  </data>
+  <data name="Recreated_0815" xml:space="preserve">
+    <value>Tải lại _Tất cả Assembly</value>
+  </data>
+  <data name="Recreated_0816" xml:space="preserve">
+    <value>Sắp xếp Assembly</value>
+  </data>
+  <data name="Recreated_0817" xml:space="preserve">
+    <value>_Cài đặt…</value>
+  </data>
+  <data name="Recreated_0818" xml:space="preserve">
+    <value>Tìm kiếm _Tăng dần</value>
+  </data>
+  <data name="Recreated_0819" xml:space="preserve">
+    <value>Tìm _Tiếp theo</value>
+  </data>
+  <data name="Recreated_0820" xml:space="preserve">
+    <value>Tìm _Trước đó</value>
+  </data>
+  <data name="Recreated_0821" xml:space="preserve">
+    <value>Đi tới _Token MD…</value>
+  </data>
+  <data name="Recreated_0822" xml:space="preserve">
+    <value>_Dấu trang</value>
+  </data>
+  <data name="Recreated_0823" xml:space="preserve">
+    <value>Dấu trang _Tiếp theo</value>
+  </data>
+  <data name="Recreated_0824" xml:space="preserve">
+    <value>Dấu trang Tiếp theo trong Tài liệu</value>
+  </data>
+  <data name="Recreated_0825" xml:space="preserve">
+    <value>Dấu trang Trước đó trong Tài liệu</value>
+  </data>
+  <data name="Recreated_0826" xml:space="preserve">
+    <value>Xóa Tất cả Dấu trang trong Tài liệu</value>
+  </data>
+  <data name="Recreated_0827" xml:space="preserve">
+    <value>Bật Tất cả Dấu trang</value>
+  </data>
+  <data name="Recreated_0828" xml:space="preserve">
+    <value>Tắt Tất cả Dấu trang</value>
+  </data>
+  <data name="Recreated_0829" xml:space="preserve">
+    <value>Ngắt dòng</value>
+  </data>
+  <data name="Recreated_0830" xml:space="preserve">
+    <value>Tô sáng Dòng hiện tại</value>
+  </data>
+  <data name="Recreated_0831" xml:space="preserve">
+    <value>_Toàn màn hình</value>
+  </data>
+  <data name="Recreated_0832" xml:space="preserve">
+    <value>Thu gọn _Nút TreeView</value>
+  </data>
+  <data name="Recreated_0833" xml:space="preserve">
+    <value>_Assembly Explorer</value>
+  </data>
+  <data name="Recreated_0834" xml:space="preserve">
+    <value>_Tùy chọn…</value>
+  </data>
+  <data name="Recreated_0835" xml:space="preserve">
+    <value>_Cửa sổ</value>
+  </data>
+  <data name="Recreated_0836" xml:space="preserve">
+    <value>_Tab Mới</value>
+  </data>
+  <data name="Recreated_0837" xml:space="preserve">
+    <value>_Nhóm Tab Ngang Mới</value>
+  </data>
+  <data name="Recreated_0838" xml:space="preserve">
+    <value>_Nhóm Tab Dọc Mới</value>
+  </data>
+  <data name="Recreated_0839" xml:space="preserve">
+    <value>_Chuyển tới Nhóm Tab Tiếp theo</value>
+  </data>
+  <data name="Recreated_0840" xml:space="preserve">
+    <value>_Chuyển tới Nhóm Tab Trước đó</value>
+  </data>
+  <data name="Recreated_0841" xml:space="preserve">
+    <value>_Đóng Nhóm Tab</value>
+  </data>
+  <data name="Recreated_0842" xml:space="preserve">
+    <value>_Gộp Tất cả Nhóm Tab</value>
+  </data>
+  <data name="Recreated_0843" xml:space="preserve">
+    <value>Đóng _Tất cả Tab</value>
+  </data>
+  <data name="Recreated_0844" xml:space="preserve">
+    <value>_Cửa sổ…</value>
+  </data>
+  <data name="Recreated_0845" xml:space="preserve">
+    <value>Bản phát hành _Mới nhất</value>
+  </data>
+  <data name="Recreated_0846" xml:space="preserve">
+    <value>ASSEMBLY EXPLORER</value>
+  </data>
+  <data name="Recreated_0847" xml:space="preserve">
+    <value>TÙY CHỌN</value>
+  </data>
+  <data name="Recreated_0848" xml:space="preserve">
+    <value>Cửa sổ Output</value>
+  </data>
+  <data name="Recreated_0849" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Recreated_0850" xml:space="preserve">
+    <value>Kích hoạt</value>
+  </data>
+  <data name="Recreated_0851" xml:space="preserve">
+    <value>Đóng Cửa sổ</value>
+  </data>
+  <data name="Recreated_0852" xml:space="preserve">
+    <value>DANH SÁCH ĐÃ LƯU</value>
+  </data>
+  <data name="Recreated_0853" xml:space="preserve">
+    <value>Mới…</value>
+  </data>
+  <data name="Recreated_0854" xml:space="preserve">
+    <value>Hiển thị mục trùng lặp</value>
+  </data>
+  <data name="Recreated_0855" xml:space="preserve">
+    <value>Bật tất cả dấu trang</value>
+  </data>
+  <data name="Recreated_0856" xml:space="preserve">
+    <value>Tắt tất cả dấu trang</value>
+  </data>
+  <data name="Recreated_0857" xml:space="preserve">
+    <value>nhãn</value>
+  </data>
+  <data name="Recreated_0858" xml:space="preserve">
+    <value>Số Dòng</value>
+  </data>
+  <data name="Recreated_0859" xml:space="preserve">
+    <value>Thay thế Tiếp theo</value>
+  </data>
+  <data name="Recreated_0860" xml:space="preserve">
+    <value>Thay thế Tất cả</value>
+  </data>
+  <data name="Recreated_0861" xml:space="preserve">
+    <value>Dấu trang Trước</value>
+  </data>
+  <data name="Recreated_0862" xml:space="preserve">
+    <value>Dấu trang Tiếp theo</value>
+  </data>
+  <data name="Recreated_0863" xml:space="preserve">
+    <value>Mở trong Tab Mới</value>
+  </data>
+  <data name="Recreated_0864" xml:space="preserve">
+    <value>Đi tới Token MD…</value>
+  </data>
+  <data name="Recreated_0865" xml:space="preserve">
+    <value>Đi tới Điểm vào</value>
+  </data>
+  <data name="Recreated_0866" xml:space="preserve">
+    <value>Sao chép Token MD</value>
+  </data>
+  <data name="Recreated_0867" xml:space="preserve">
+    <value>Tìm trên MSDN</value>
+  </data>
+  <data name="Recreated_0868" xml:space="preserve">
+    <value>Tìm Tiếp theo</value>
+  </data>
+  <data name="Recreated_0869" xml:space="preserve">
+    <value>Tìm Trước đó</value>
+  </data>
+  <data name="Recreated_0870" xml:space="preserve">
+    <value>Sao chép</value>
+  </data>
+  <data name="Recreated_0871" xml:space="preserve">
+    <value>Chọn Tất cả</value>
+  </data>
+  <data name="Recreated_0872" xml:space="preserve">
+    <value>Đi tới Độ lệch…</value>
+  </data>
+  <data name="Recreated_0873" xml:space="preserve">
+    <value>Không có kiểu chứa nào khả dụng để sửa metadata.</value>
+  </data>
+  <data name="Recreated_0874" xml:space="preserve">
+    <value>Sửa Kiểu không khả dụng.</value>
+  </data>
+  <data name="Recreated_0875" xml:space="preserve">
+    <value>Không có metadata token tại con trỏ.</value>
+  </data>
+  <data name="Recreated_0876" xml:space="preserve">
+    <value>Đi tới Hàng Bảng MD ({0})</value>
+  </data>
+  <data name="Recreated_0877" xml:space="preserve">
+    <value>Thêm Điểm dừng</value>
+  </data>
+  <data name="Recreated_0878" xml:space="preserve">
+    <value>Xóa Điểm dừng</value>
+  </data>
+  <data name="Recreated_0879" xml:space="preserve">
+    <value>Bật Điểm dừng</value>
+  </data>
+  <data name="Recreated_0880" xml:space="preserve">
+    <value>Không có kiểu nào khả dụng tại vị trí hiện tại cho điểm dừng lớp.</value>
+  </data>
+  <data name="Recreated_0881" xml:space="preserve">
+    <value>Chọn một phương thức, thuộc tính, trường hoặc sự kiện trong tài liệu hoặc Assembly Explorer để dùng Sửa Phương thức (C#).</value>
+  </data>
+  <data name="Recreated_0882" xml:space="preserve">
+    <value>Chọn một phương thức có thân CIL trong Assembly Explorer để sửa lệnh IL.</value>
+  </data>
+  <data name="Recreated_0883" xml:space="preserve">
+    <value>Chọn một phương thức có thân CIL để thay thân bằng stub.</value>
+  </data>
+  <data name="Recreated_0884" xml:space="preserve">
+    <value>Chọn một phương thức có thân CIL để sao chép byte IL.</value>
+  </data>
+  <data name="Recreated_0885" xml:space="preserve">
+    <value>Không có ký hiệu nào khả dụng để phân tích.</value>
+  </data>
+  <data name="Recreated_0886" xml:space="preserve">
+    <value>IL với C#</value>
+  </data>
+  <data name="Recreated_0887" xml:space="preserve">
+    <value>_Visual Basic Interactive</value>
+  </data>
+  <data name="Recreated_0888" xml:space="preserve">
+    <value>Chuyển NetModule thành _Assembly</value>
+  </data>
+  <data name="Recreated_0889" xml:space="preserve">
+    <value>Chuyển Assembly thành Net_Module</value>
+  </data>
+  <data name="Recreated_0890" xml:space="preserve">
+    <value>_Gộp với Assembly…</value>
+  </data>
+  <data name="Recreated_0891" xml:space="preserve">
+    <value>Thêm NetModule _Mới vào Assembly…</value>
+  </data>
+  <data name="Recreated_0892" xml:space="preserve">
+    <value>Thêm NetModule _Hiện có vào Assembly…</value>
+  </data>
+  <data name="Recreated_0893" xml:space="preserve">
+    <value>_Xóa NetModule khỏi Assembly</value>
+  </data>
+  <data name="Recreated_0894" xml:space="preserve">
+    <value>Sửa Thuộc tính Assembly (C#)…</value>
+  </data>
+  <data name="Recreated_0895" xml:space="preserve">
+    <value>Tham chiếu Chuỗi</value>
+  </data>
+  <data name="Recreated_0896" xml:space="preserve">
+    <value>Thu phóng bằng bánh xe chuột (Ctrl+bánh xe chuột)</value>
+  </data>
+  <data name="Recreated_0897" xml:space="preserve">
+    <value>Hiển thị điều khiển thu phóng</value>
+  </data>
+  <data name="Recreated_0898" xml:space="preserve">
+    <value>Hiển thị dấu phân cách dòng</value>
+  </data>
+  <data name="Recreated_0899" xml:space="preserve">
+    <value>Dùng không gian ảo</value>
+  </data>
+  <data name="Recreated_0900" xml:space="preserve">
+    <value>Thanh cuộn ngang</value>
+  </data>
+  <data name="Recreated_0901" xml:space="preserve">
+    <value>Tự động</value>
+  </data>
+  <data name="Recreated_0902" xml:space="preserve">
+    <value>Hiện</value>
+  </data>
+  <data name="Recreated_0903" xml:space="preserve">
+    <value>Ẩn</value>
+  </data>
+  <data name="Recreated_0904" xml:space="preserve">
+    <value>Tắt</value>
+  </data>
+  <data name="Recreated_0905" xml:space="preserve">
+    <value>Thanh cuộn dọc</value>
+  </data>
+  <data name="Recreated_0906" xml:space="preserve">
+    <value>AvaloniaEdit không cung cấp nút bật/tắt lề chọn hoặc cài đặt ClearType; các tùy chọn đó không được cung cấp cho trình sửa mã.</value>
+  </data>
+  <data name="Recreated_0907" xml:space="preserve">
+    <value>Đường cấu trúc khối</value>
+  </data>
+  <data name="Recreated_0908" xml:space="preserve">
+    <value>Nét liền</value>
+  </data>
+  <data name="Recreated_0909" xml:space="preserve">
+    <value>Nét đứt 1</value>
+  </data>
+  <data name="Recreated_0910" xml:space="preserve">
+    <value>Nét đứt 2</value>
+  </data>
+  <data name="Recreated_0911" xml:space="preserve">
+    <value>Nét đứt 3</value>
+  </data>
+  <data name="Recreated_0912" xml:space="preserve">
+    <value>Nét đứt 4</value>
+  </data>
+  <data name="Recreated_0913" xml:space="preserve">
+    <value>Hiển thị lề chọn</value>
+  </data>
+  <data name="Recreated_0914" xml:space="preserve">
+    <value>Hiển thị lề glyph</value>
+  </data>
+  <data name="Recreated_0915" xml:space="preserve">
+    <value>Khoảng cách dòng tối thiểu (loại bỏ pixel dọc thừa)</value>
+  </data>
+  <data name="Recreated_0916" xml:space="preserve">
+    <value>Hiển thị glyph ngắt dòng trực quan</value>
+  </data>
+  <data name="Recreated_0917" xml:space="preserve">
+    <value>Hiển thị URL dưới dạng siêu liên kết (Ctrl+nhấp để mở)</value>
+  </data>
+  <data name="Recreated_0918" xml:space="preserve">
+    <value>ClearType là cài đặt hiển thị văn bản chỉ dành cho WPF và không được trình xem Avalonia này cung cấp; không gian ảo khả dụng trong trình sửa mã có thể chỉnh sửa và cửa sổ Output.</value>
+  </data>
+  <data name="Recreated_0919" xml:space="preserve">
+    <value>Hiển thị không gian ảo</value>
+  </data>
+  <data name="Recreated_0920" xml:space="preserve">
+    <value>Không được bộ điều hợp netcoredbg hỗ trợ (các khung trình gỡ lỗi là văn bản thuần).</value>
+  </data>
+  <data name="Recreated_0921" xml:space="preserve">
+    <value>Không được bộ điều hợp netcoredbg hỗ trợ.</value>
+  </data>
+  <data name="Recreated_0922" xml:space="preserve">
+    <value>Đánh giá thuộc tính, lệnh gọi hàm và chuyển đổi chuỗi không được bộ điều hợp netcoredbg hỗ trợ.</value>
+  </data>
+  <data name="Recreated_0923" xml:space="preserve">
+    <value>Vòng lặp bước phía client: thoát khỏi phương thức thuộc tính/toán tử.</value>
+  </data>
+  <data name="Recreated_0924" xml:space="preserve">
+    <value>Ghi lại đầu ra bảng điều khiển DAP: khi tắt, stdout/stderr của chương trình không được hiển thị hoặc sao chép.</value>
+  </data>
+  <data name="Recreated_0925" xml:space="preserve">
+    <value>Vòng lặp bước phía client.</value>
+  </data>
+  <data name="Recreated_0926" xml:space="preserve">
+    <value>Bộ lọc dừng phía client (hoạt động khi Ngắt trên tất cả ngoại lệ đang tắt).</value>
+  </data>
+  <data name="Recreated_0927" xml:space="preserve">
+    <value>Không được bộ điều hợp netcoredbg hỗ trợ (không có metadata lỗi thời trong biến DAP).</value>
+  </data>
+  <data name="Recreated_0928" xml:space="preserve">
+    <value>netcoredbg DAP không cung cấp giá trị trả về (sẽ hiển thị nếu bộ điều hợp tương lai cung cấp).</value>
+  </data>
+  <data name="Recreated_0929" xml:space="preserve">
+    <value>Danh mục nhật ký đầu ra trình gỡ lỗi</value>
+  </data>
+  <data name="Recreated_0930" xml:space="preserve">
+    <value>Nút bật/tắt danh mục được lưu cho bảng Output của cửa sổ Trình gỡ lỗi; danh mục được bật cũng được sao chép tới cửa sổ Output chính khi 'Ghi nhật ký đầu ra phiên gỡ lỗi' được chọn.</value>
+  </data>
+  <data name="Recreated_0931" xml:space="preserve">
+    <value>stdout chương trình</value>
+  </data>
+  <data name="Recreated_0932" xml:space="preserve">
+    <value>stderr chương trình</value>
+  </data>
+  <data name="Recreated_0933" xml:space="preserve">
+    <value>Thông điệp trình gỡ lỗi</value>
+  </data>
+  <data name="Recreated_0934" xml:space="preserve">
+    <value>Sự kiện mô-đun</value>
+  </data>
+  <data name="Recreated_0935" xml:space="preserve">
+    <value>Sự kiện luồng</value>
+  </data>
+  <data name="Recreated_0936" xml:space="preserve">
+    <value>Sự kiện tiến trình</value>
+  </data>
+  <data name="Recreated_0937" xml:space="preserve">
+    <value>Sự kiện ngoại lệ</value>
+  </data>
+  <data name="Recreated_0938" xml:space="preserve">
+    <value>Hiển thị cửa sổ Ngăn xếp Gọi</value>
+  </data>
+  <data name="Recreated_0939" xml:space="preserve">
+    <value>Tên mô-đun</value>
+  </data>
+  <data name="Recreated_0940" xml:space="preserve">
+    <value>Kiểu tham số</value>
+  </data>
+  <data name="Recreated_0941" xml:space="preserve">
+    <value>Tên tham số</value>
+  </data>
+  <data name="Recreated_0942" xml:space="preserve">
+    <value>Giá trị tham số</value>
+  </data>
+  <data name="Recreated_0943" xml:space="preserve">
+    <value>Kiểu khai báo</value>
+  </data>
+  <data name="Recreated_0944" xml:space="preserve">
+    <value>Kiểu trả về</value>
+  </data>
+  <data name="Recreated_0945" xml:space="preserve">
+    <value>Metadata token</value>
+  </data>
+  <data name="Recreated_0946" xml:space="preserve">
+    <value>Từ khóa tích hợp</value>
+  </data>
+  <data name="Recreated_0947" xml:space="preserve">
+    <value>Máy chủ MCP</value>
+  </data>
+  <data name="Recreated_0948" xml:space="preserve">
+    <value>Máy chủ Model Context Protocol trong ứng dụng trên loopback. Cung cấp công cụ và tài nguyên BepInEx qua Streamable HTTP (POST/GET /) và SSE cũ (GET /sse, POST /message?sessionId=).</value>
+  </data>
+  <data name="Recreated_0949" xml:space="preserve">
+    <value>Bật máy chủ HTTP MCP trong ứng dụng</value>
+  </data>
+  <data name="Recreated_0950" xml:space="preserve">
+    <value>Máy chủ</value>
+  </data>
+  <data name="Recreated_0951" xml:space="preserve">
+    <value>Cổng</value>
+  </data>
+  <data name="Recreated_0952" xml:space="preserve">
+    <value>Máy chủ luôn liên kết với loopback (127.0.0.1 / ::1). Nếu cổng đã cấu hình đang bận, cổng trống tiếp theo trong dải được dùng. Bắt đầu/dừng diễn ra trực tiếp khi bạn nhấn OK; /health trả về JSON trạng thái.</value>
+  </data>
+  <data name="Recreated_0953" xml:space="preserve">
+    <value>Nhật ký trực tiếp</value>
+  </data>
+  <data name="Recreated_0954" xml:space="preserve">
+    <value>Tải lại Tiện ích mở rộng</value>
+  </data>
+  <data name="Recreated_0955" xml:space="preserve">
+    <value>Mở Thư mục Tiện ích mở rộng</value>
+  </data>
+  <data name="Recreated_0956" xml:space="preserve">
+    <value>Sao chép Nhật ký</value>
+  </data>
+  <data name="Recreated_0957" xml:space="preserve">
+    <value>Tiện ích mở rộng thất bại</value>
+  </data>
+  <data name="Recreated_0958" xml:space="preserve">
+    <value>Ngôn ngữ:</value>
+  </data>
+  <data name="Recreated_0959" xml:space="preserve">
+    <value>Chuyển ngôn ngữ REPL (C# / VB)</value>
+  </data>
+  <data name="Recreated_0960" xml:space="preserve">
+    <value>Hủy script đang chạy</value>
+  </data>
+  <data name="Recreated_0961" xml:space="preserve">
+    <value>Lưu XAML…</value>
+  </data>
+  <data name="Recreated_0962" xml:space="preserve">
+    <value>Chạy tới Con trỏ</value>
+  </data>
+  <data name="Recreated_0963" xml:space="preserve">
+    <value>Đặt điểm dừng tạm tại dòng hiện tại, tiếp tục và xóa khi thực thi dừng (Ctrl+F10)</value>
+  </data>
+  <data name="Recreated_0964" xml:space="preserve">
+    <value>Hiển thị trong Trình chỉnh sửa Hex</value>
+  </data>
+  <data name="Recreated_0965" xml:space="preserve">
+    <value>Gộp với Assembly…</value>
+  </data>
+  <data name="Recreated_0966" xml:space="preserve">
+    <value>Chuyển NetModule thành Assembly</value>
+  </data>
+  <data name="Recreated_0967" xml:space="preserve">
+    <value>Chuyển Assembly thành NetModule</value>
+  </data>
+  <data name="Recreated_0968" xml:space="preserve">
+    <value>Đi tới Địa chỉ…</value>
+  </data>
+  <data name="Recreated_0969" xml:space="preserve">
+    <value>Đi tới Metadata Token…</value>
+  </data>
+  <data name="Recreated_0970" xml:space="preserve">
+    <value>Đi tới Hàng Bảng Metadata…</value>
+  </data>
+  <data name="Recreated_0971" xml:space="preserve">
+    <value>Hoàn tác</value>
+  </data>
+  <data name="Recreated_0972" xml:space="preserve">
+    <value>Làm lại</value>
+  </data>
+  <data name="Recreated_0973" xml:space="preserve">
+    <value>Chế độ Chèn</value>
+  </data>
+  <data name="Recreated_0974" xml:space="preserve">
+    <value>Điền Vùng chọn…</value>
+  </data>
+  <data name="Recreated_0975" xml:space="preserve">
+    <value>Sắp xếp Bảng Metadata</value>
+  </data>
+  <data name="Recreated_0976" xml:space="preserve">
+    <value>Byte Hex</value>
+  </data>
+  <data name="Recreated_0977" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Recreated_0978" xml:space="preserve">
+    <value>Byte kiểu C</value>
+  </data>
+  <data name="Recreated_0979" xml:space="preserve">
+    <value>Mảng byte C#</value>
+  </data>
+  <data name="Recreated_0980" xml:space="preserve">
+    <value>Mảng byte VB</value>
+  </data>
+  <data name="Recreated_0981" xml:space="preserve">
+    <value>RVA</value>
+  </data>
+  <data name="Recreated_0982" xml:space="preserve">
+    <value>Độ lệch Tệp</value>
+  </data>
+  <data name="Recreated_0983" xml:space="preserve">
+    <value>Giá trị</value>
+  </data>
+  <data name="Recreated_0984" xml:space="preserve">
+    <value>Chuỗi UTF-8</value>
+  </data>
+  <data name="Recreated_0985" xml:space="preserve">
+    <value>Chuỗi Unicode</value>
+  </data>
+  <data name="Recreated_0986" xml:space="preserve">
+    <value>Dán</value>
+  </data>
+  <data name="Recreated_0987" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Recreated_0988" xml:space="preserve">
+    <value>Unicode</value>
+  </data>
+  <data name="Recreated_0989" xml:space="preserve">
+    <value>Mảng C#</value>
+  </data>
+  <data name="Recreated_0990" xml:space="preserve">
+    <value>Mảng VB</value>
+  </data>
+  <data name="Recreated_0991" xml:space="preserve">
+    <value>UTF-8 có độ dài</value>
+  </data>
+  <data name="Recreated_0992" xml:space="preserve">
+    <value>Unicode có độ dài</value>
+  </data>
+  <data name="Recreated_0993" xml:space="preserve">
+    <value>Metadata Blob</value>
+  </data>
+  <data name="Recreated_0994" xml:space="preserve">
+    <value>Lưu Hex</value>
+  </data>
+  <data name="Recreated_0995" xml:space="preserve">
+    <value>Byte ASCII hoặc hex (ví dụ 48 65 hoặc 0x4865)</value>
+  </data>
+  <data name="Recreated_0996" xml:space="preserve">
+    <value>Xóa tìm kiếm</value>
+  </data>
+  <data name="Recreated_0997" xml:space="preserve">
+    <value>Byte/dòng</value>
+  </data>
+  <data name="Recreated_0998" xml:space="preserve">
+    <value>chữ thường</value>
+  </data>
+  <data name="Recreated_0999" xml:space="preserve">
+    <value>Nhóm</value>
+  </data>
+  <data name="Recreated_1000" xml:space="preserve">
+    <value>Khả năng hiển thị thanh cuộn ngang và dọc của trình sửa mã C# được cấu hình trên trang C# — Chung.</value>
+  </data>
+  <data name="Recreated_1001" xml:space="preserve">
+    <value>Khả năng hiển thị thanh cuộn ngang và dọc của trình xem văn bản chỉ đọc được cấu hình trên trang Trình xem văn bản — Nâng cao.</value>
+  </data>
+  <data name="Recreated_1002" xml:space="preserve">
+    <value>REPL — Visual Basic Interactive</value>
+  </data>
+  <data name="Recreated_1003" xml:space="preserve">
+    <value>Tùy chọn cho REPL Visual Basic Interactive. Bộ chọn C# / VB trên thanh công cụ REPL chuyển đổi ngôn ngữ.</value>
+  </data>
+  <data name="Recreated_1004" xml:space="preserve">
+    <value>Cỡ thụt lề, chuyển đổi tab, thu phóng bánh xe chuột và thu phóng áp dụng cho cả hai ngôn ngữ REPL và được cấu hình trên trang C# Interactive.</value>
+  </data>
+  <data name="Recreated_1005" xml:space="preserve">
+    <value>Kiểm tra nguồn phát hành GitHub của dnSpyEx để tìm phiên bản mới hơn.</value>
+  </data>
+  <data name="Recreated_1006" xml:space="preserve">
+    <value>Sao chép thông tin phiên bản, thời gian chạy, hồ sơ và tiện ích mở rộng vào clipboard.</value>
+  </data>
 </root>
