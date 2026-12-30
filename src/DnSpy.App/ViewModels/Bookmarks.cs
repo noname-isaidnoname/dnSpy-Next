@@ -889,11 +889,26 @@ public sealed class BookmarkPanelViewModel : ObservableObject
                     : query.OrderByDescending(key, StringComparer.CurrentCultureIgnoreCase);
             }
             var selected = SelectedItem;
-            var wanted = SelectedItems.ToList();
-            FilteredItems.Clear();
-            foreach (var entry in query)
-                FilteredItems.Add(entry);
-            if (!FilteredItems.Contains(SelectedItems.FirstOrDefault() ?? selected!) && selected is not null && Items.Contains(selected))
+            var result = query.ToList();
+            bool same = result.Count == FilteredItems.Count;
+            if (same)
+            {
+                for (int i = 0; i < result.Count; i++)
+                {
+                    if (!ReferenceEquals(result[i], FilteredItems[i]))
+                    {
+                        same = false;
+                        break;
+                    }
+                }
+            }
+            if (!same)
+            {
+                FilteredItems.Clear();
+                foreach (var entry in result)
+                    FilteredItems.Add(entry);
+            }
+            if (SelectedItem is not null && !FilteredItems.Contains(SelectedItem) && Items.Contains(SelectedItem))
                 SelectedItem = selected;
             OnPropertyChanged(nameof(FilterStatusText));
         }
@@ -1001,6 +1016,61 @@ public sealed class BookmarkPanelViewModel : ObservableObject
     {
         var list = entries.ToList();
         BookmarksSerializer.Export(list.Select(e => e.ToSaved()), path);
+        return list.Count;
+    }
+
+    /// <summary>Tab-separated column copy used by the Bookmarks list Copy command (Ctrl+C/Ctrl+Insert).</summary>
+    public static string FormatClipboardColumns(IEnumerable<BookmarkEntry> entries)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var entry in entries)
+        {
+            sb.Append(entry.Name).Append('\t')
+                .Append(entry.LabelsDisplay).Append('\t')
+                .Append(entry.LocationText).Append('\t')
+                .Append(entry.ModuleText).Append('\n');
+        }
+        return sb.ToString();
+    }
+
+    public int SetSelectionEnabled(IEnumerable<BookmarkEntry> entries, bool enabled)
+    {
+        var list = entries.Where(e => e is not null && Items.Contains(e)).ToList();
+        if (list.Count == 0)
+            return 0;
+        int changed = 0;
+        BeginResolution();
+        try
+        {
+            foreach (var item in list)
+            {
+                if (item.Enabled != enabled)
+                {
+                    item.Enabled = enabled;
+                    changed++;
+                }
+            }
+            _resolutionChanged |= changed > 0;
+        }
+        finally { EndResolution(); }
+        RefreshFiltered();
+        return changed;
+    }
+
+    public int SetLabelsForEntries(IEnumerable<BookmarkEntry> entries, string? labelsText)
+    {
+        var list = entries.Where(e => e is not null && Items.Contains(e)).ToList();
+        if (list.Count == 0)
+            return 0;
+        BeginResolution();
+        try
+        {
+            foreach (var item in list)
+                item.LabelsText = labelsText ?? "";
+            _resolutionChanged = true;
+        }
+        finally { EndResolution(); }
+        RefreshFiltered();
         return list.Count;
     }
 

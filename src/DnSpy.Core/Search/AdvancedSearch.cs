@@ -135,6 +135,12 @@ public sealed class AdvancedSearchOptions
 	public int TypeScopeToken { get; init; }
 	public LoadedAssembly? TypeScopeAssembly { get; init; }
 	public ModuleDef? Module { get; init; }
+	/// <summary>
+	/// Optional resource decompiler used when searching embedded BAML resources. Receives the
+	/// owning assembly, resource name, element name (inside a .resources bundle), raw bytes and
+	/// cancellation token; returns decompiled text (XAML/disassembly) or null when not applicable.
+	/// </summary>
+	public Func<LoadedAssembly, string, string?, byte[], CancellationToken, string?>? ResourceDecompiler { get; init; }
 }
 
 /// <summary>Outcome of <see cref="AssemblySearchService.SearchAdvanced"/>.</summary>
@@ -1062,26 +1068,172 @@ internal static class AdvancedSearchEngine
 				}
 				if (data.Length == 0)
 					continue;
-				var text = DecodeResourceText(data);
-				if (text.Length == 0 || !_matcher.IsMatch(text))
+
+				// .resources containers hold resource elements (strings, BAML byte arrays,
+				// serialized payloads) that old dnSpy searches through its resource-node providers.
+				if (ResourceElementCodec.IsResourcesContainer(data))
+				{
+					var read = ResourceElementCodec.Read(module, data, name);
+					if (read.Success && read.Elements.Count > 0)
+					{
+						foreach (var element in read.Elements)
+						{
+							_ct.ThrowIfCancellationRequested();
+							if (!ScanResourceElement(assembly, module, resource, token, name, element))
+								return false;
+						}
+						continue;
+					}
+				}
+
+				var topText = GetTopLevelResourceText(assembly, name, data);
+				if (string.IsNullOrEmpty(topText) || !_matcher.IsMatch(topText))
 					continue;
-				var snippet = BuildSnippet(text, _options.Query);
+				var snippet = BuildSnippet(topText, _options.Query);
 				if (!_add(new AdvancedSearchResult(assembly, AdvancedSearchResultKind.Resource, token, name,
 					$"resource text in {assembly.Name} — {snippet}", $"resource · {resource.ResourceType}", ResourceName: name, FindText: _options.Query.Trim())))
 					return false;
 			}
 			return true;
 		}
+
+		private bool ScanResourceElement(LoadedAssembly assembly, ModuleDef module, Resource resource, int token, string containerName, ResourceElementOptions element)
+		{
+			var elementName = (element.Name ?? "").Trim();
+			if (elementName.Length == 0)
+				return true;
+			bool nameMatch = _matcher.IsMatch(elementName);
+			string? unescaped = null;
+			if (!nameMatch)
+			{
+				try
+				{
+					unescaped = Uri.UnescapeDataString(elementName);
+					if (!string.Equals(unescaped, elementName, StringComparison.Ordinal))
+						nameMatch = _matcher.IsMatch(unescaped);
+				}
+				catch
+				{
+					unescaped = null;
+				}
+			}
+			if (nameMatch)
+			{
+				if (!_add(new AdvancedSearchResult(assembly, AdvancedSearchResultKind.Resource, token, elementName,
+					$"resource in {assembly.Name} — {containerName}", $"resource element · {element.Type}", ResourceName: containerName)))
+					return false;
+			}
+
+			string? text = null;
+			if (element.Type == ResourceElementType.String)
+			{
+				if (_matcher.IsMatch(element.StringValue))
+					text = element.StringValue ?? "";
+			}
+			else if (element.Type is ResourceElementType.ByteArray or ResourceElementType.Stream)
+			{
+				byte[]? bytes = element.Data;
+				if (bytes is { Length: > 0 })
+				{
+					if (IsBamlHeader(bytes) && _options.ResourceDecompiler is { } decompiler)
+					{
+						string? decompiled = null;
+						try { decompiled = decompiler(assembly, containerName, elementName, bytes, _ct); }
+						catch (OperationCanceledException) { throw; }
+						catch { decompiled = null; }
+						if (!string.IsNullOrEmpty(decompiled))
+							text = decompiled;
+					}
+					if (text is null)
+						text = TryDecodeResourceText(bytes);
+				}
+			}
+			else if (element.Type == ResourceElementType.SerializedType)
+			{
+				byte[]? bytes = element.Data;
+				if (bytes is { Length: > 0 })
+					text = TryDecodeResourceText(bytes);
+			}
+			else if (element.Type is ResourceElementType.DateTime or ResourceElementType.TimeSpan)
+			{
+				// Baseline compares DateTime/TimeSpan values by ticks for resource elements.
+				if (element.Value is DateTime dt && _matcher.IsMatch(dt.Ticks.ToString(CultureInfo.InvariantCulture)))
+					text = dt.ToString(CultureInfo.InvariantCulture);
+				else if (element.Value is TimeSpan ts && _matcher.IsMatch(ts.Ticks.ToString(CultureInfo.InvariantCulture)))
+					text = ts.ToString();
+			}
+			else if (element.Value is not null && element.Value is not byte[])
+			{
+				var formatted = ResourceElementCodec.FormatValueText(element);
+				if (formatted.Length > 0 && _matcher.IsMatch(formatted))
+					text = formatted;
+			}
+
+			if (string.IsNullOrEmpty(text) || !_matcher.IsMatch(text))
+				return true;
+			var snippet = BuildSnippet(text, _options.Query);
+			var subtitle = $"resource text in {assembly.Name} — {elementName}: {snippet}";
+			return _add(new AdvancedSearchResult(assembly, AdvancedSearchResultKind.Resource, token, elementName,
+				subtitle, $"resource element · {element.Type}", ResourceName: containerName, FindText: _options.Query.Trim()));
+		}
+
+		private string GetTopLevelResourceText(LoadedAssembly assembly, string name, byte[] data)
+		{
+			if (IsBamlHeader(data) && _options.ResourceDecompiler is { } decompiler)
+			{
+				try
+				{
+					var decompiled = decompiler(assembly, name, null, data, _ct);
+					if (!string.IsNullOrEmpty(decompiled))
+						return decompiled!;
+				}
+				catch (OperationCanceledException) { throw; }
+				catch { }
+			}
+			return TryDecodeResourceText(data);
+		}
+
+		private static bool IsBamlHeader(byte[] data)
+		{
+			if (data is null || data.Length < 16)
+				return false;
+			// UTF-16LE "MSBAML" prefixed by its byte length (12), matching BamlReader.IsBamlHeader.
+			if (data[0] != 0x0C || data[1] != 0x00 || data[2] != 0x00 || data[3] != 0x00)
+				return false;
+			const string signature = "MSBAML";
+			for (int i = 0; i < signature.Length; i++)
+			{
+				if (data[4 + i * 2] != signature[i] || data[5 + i * 2] != 0x00)
+					return false;
+			}
+			return true;
+		}
 	}
 
-	private static string DecodeResourceText(byte[] data)
+	private static string TryDecodeResourceText(byte[] data)
 	{
+		if (data is null || data.Length == 0)
+			return "";
 		try
 		{
-			var utf8 = Encoding.UTF8.GetString(data);
-			var utf16 = Encoding.Unicode.GetString(data);
-			// Pick the decode with more printable content; BAML/resource streams often contain UTF-8 strings.
-			return ScorePrintable(utf16) > ScorePrintable(utf8) * 1.5 ? utf16 : utf8;
+			// Explicit BOMs first.
+			if (data.Length >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF)
+				return TryDecodeWithEncoding(data, 3, Encoding.UTF8) ?? "";
+			if (data.Length >= 2 && data[0] == 0xFF && data[1] == 0xFE)
+				return TryDecodeWithEncoding(data, 2, Encoding.Unicode) ?? "";
+			if (data.Length >= 2 && data[0] == 0xFE && data[1] == 0xFF)
+				return TryDecodeWithEncoding(data, 2, Encoding.BigEndianUnicode) ?? "";
+			string? utf8 = TryDecodeWithEncoding(data, 0, Encoding.UTF8);
+			if (utf8 is not null)
+				return utf8;
+			// Heuristic UTF-16LE (many ASCII characters with zero high bytes).
+			if (LooksLikeUtf16(data))
+			{
+				string? utf16 = TryDecodeWithEncoding(data, 0, Encoding.Unicode);
+				if (utf16 is not null)
+					return utf16;
+			}
+			return "";
 		}
 		catch
 		{
@@ -1089,17 +1241,51 @@ internal static class AdvancedSearchEngine
 		}
 	}
 
-	private static int ScorePrintable(string text)
+	private static bool LooksLikeUtf16(byte[] data)
 	{
-		int score = 0;
-		int limit = Math.Min(text.Length, 4096);
-		for (int i = 0; i < limit; i++)
+		int limit = Math.Min(data.Length, 2048);
+		if (limit < 4)
+			return false;
+		int pairs = limit / 2;
+		int zeroHigh = 0;
+		for (int i = 1; i < limit; i += 2)
 		{
-			var c = text[i];
-			if (c >= 0x20 && c < 0x7F || c == '\n' || c == '\r' || c == '\t')
-				score++;
+			if (data[i] == 0)
+				zeroHigh++;
 		}
-		return score;
+		return zeroHigh > pairs * 0.5;
+	}
+
+	private static string? TryDecodeWithEncoding(byte[] data, int offset, Encoding encoding)
+	{
+		try
+		{
+			int length = data.Length - offset;
+			if (length <= 0)
+				return null;
+			var decoder = encoding.GetDecoder();
+			var chars = new char[encoding.GetMaxCharCount(length)];
+			int count = decoder.GetChars(data, offset, length, chars, 0, flush: true);
+			if (count == 0)
+				return null;
+			int sample = Math.Min(count, 4096);
+			int printable = 0;
+			for (int i = 0; i < sample; i++)
+			{
+				char c = chars[i];
+				if (c == '\uFFFD' || c == '\0')
+					return null;
+				if (c >= 0x20 || c is '\n' or '\r' or '\t')
+					printable++;
+			}
+			if (printable < sample * 0.85)
+				return null;
+			return new string(chars, 0, count);
+		}
+		catch
+		{
+			return null;
+		}
 	}
 
 	private static string BuildSnippet(string text, string query)

@@ -49,6 +49,9 @@ public sealed class EditableCodeView : UserControl
 	private static readonly object SharedMruLock = new();
 	private static int _attachedViewCount;
 	private bool _forceSuggestionMode;
+	private bool _ctrlKPendingChord;
+	private DateTime _ctrlKChordUtc;
+	private char _pendingChordKey;
 
 	public static readonly StyledProperty<string?> TextProperty =
 		AvaloniaProperty.Register<EditableCodeView, string?>(nameof(Text), string.Empty, defaultBindingMode: BindingMode.TwoWay);
@@ -94,6 +97,24 @@ public sealed class EditableCodeView : UserControl
 
 	public static readonly StyledProperty<bool> ShowEndOfLineProperty =
 		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(ShowEndOfLine), false);
+
+	/// <summary>Unified visible-whitespace toggle (old ToggleVisSpace command): any of spaces/tabs/EOL shown.</summary>
+	public bool ShowWhitespace
+	{
+		get => ShowSpaces || ShowTabs || ShowEndOfLine;
+		set
+		{
+			if (ShowWhitespace == value)
+				return;
+			ShowSpaces = value;
+			ShowTabs = value;
+			ShowEndOfLine = value;
+		}
+	}
+
+	public void ToggleVisibleWhitespace() => ShowWhitespace = !ShowWhitespace;
+
+	public void ToggleWordWrap() => WordWrap = !WordWrap;
 
 	public static readonly StyledProperty<bool> EnableHyperlinksProperty =
 		AvaloniaProperty.Register<EditableCodeView, bool>(nameof(EnableHyperlinks), false);
@@ -153,8 +174,6 @@ public sealed class EditableCodeView : UserControl
 	private int _quickInfoGeneration;
 	private bool _quickInfoByHover;
 	private Point _quickInfoAnchor;
-	private bool _ctrlKPending;
-	private DateTime _ctrlKPressedUtc;
 	private bool _initialized;
 	private bool _syncingFromProperty;
 	private bool _syncingFromEditor;
@@ -840,6 +859,9 @@ public sealed class EditableCodeView : UserControl
 	{
 		_editor.SelectAll();
 	}
+
+	/// <summary>Currently selected editor text (tests/automation).</summary>
+	public string SelectedText => _editor.SelectedText ?? "";
 
 	/// <summary>
 	/// <summary>
@@ -1611,25 +1633,99 @@ public sealed class EditableCodeView : UserControl
 			}
 		}
 
-		// Ctrl+K, Ctrl+I quick info chord.
-		if (_ctrlKPending && ctrl && !alt && e.Key == Key.I)
+		// Baseline two-key chords: Ctrl+K Ctrl+I (quick info), Ctrl+K Ctrl+P / Ctrl+K P
+		// (parameter info), Ctrl+R Ctrl+W (visible whitespace), Ctrl+E S (visible whitespace)
+		// and Ctrl+E W (word wrap).
+		if (_ctrlKPendingChord)
 		{
-			_ctrlKPending = false;
-			e.Handled = true;
-			_ = TriggerQuickInfoAsync();
-			return;
+			var elapsed = (DateTime.UtcNow - _ctrlKChordUtc).TotalSeconds;
+			_ctrlKPendingChord = false;
+			if (elapsed <= 2 && !alt && !shift && (e.KeyModifiers == KeyModifiers.None || e.KeyModifiers == KeyModifiers.Control))
+			{
+				if (e.Key == Key.I)
+				{
+					e.Handled = true;
+					_ = TriggerQuickInfoAsync();
+					return;
+				}
+				if (e.Key == Key.P)
+				{
+					e.Handled = true;
+					_ = TriggerSignatureHelpAsync();
+					return;
+				}
+			}
 		}
-		if (_ctrlKPending && (DateTime.UtcNow - _ctrlKPressedUtc).TotalSeconds > 2)
-			_ctrlKPending = false;
+		if (_pendingChordKey != '\0')
+		{
+			char chord = _pendingChordKey;
+			_pendingChordKey = '\0';
+			bool secondModsOk = e.KeyModifiers == KeyModifiers.None || e.KeyModifiers == KeyModifiers.Control;
+			if (secondModsOk && !alt && !shift)
+			{
+				if (chord == 'R' && e.Key == Key.W)
+				{
+					ToggleVisibleWhitespace();
+					e.Handled = true;
+					return;
+				}
+				if (chord == 'E' && e.Key == Key.W)
+				{
+					ToggleWordWrap();
+					e.Handled = true;
+					return;
+				}
+				if (chord == 'E' && e.Key == Key.S)
+				{
+					ToggleVisibleWhitespace();
+					e.Handled = true;
+					return;
+				}
+			}
+		}
 		if (ctrl && !alt && !shift && e.Key == Key.K)
 		{
-			_ctrlKPending = true;
-			_ctrlKPressedUtc = DateTime.UtcNow;
+			_ctrlKPendingChord = true;
+			_ctrlKChordUtc = DateTime.UtcNow;
 			e.Handled = true;
 			return;
 		}
-		if (_ctrlKPending)
-			_ctrlKPending = false;
+		if (ctrl && !alt && !shift && e.Key == Key.R)
+		{
+			_pendingChordKey = 'R';
+			e.Handled = true;
+			return;
+		}
+		if (ctrl && !alt && !shift && e.Key == Key.E)
+		{
+			_pendingChordKey = 'E';
+			e.Handled = true;
+			return;
+		}
+		if (ctrl && shift && !alt && e.Key == Key.D8)
+		{
+			ToggleVisibleWhitespace();
+			e.Handled = true;
+			return;
+		}
+		if (alt && !ctrl && !shift && e.Key == Key.Right)
+		{
+			if (CanShowCompletion)
+			{
+				e.Handled = true;
+				_ = TriggerCompletionAsync();
+			}
+			return;
+		}
+		if (ctrl && alt && !shift && e.Key == Key.T)
+		{
+			if (CanShowCompletion)
+			{
+				e.Handled = true;
+				_ = TriggerCompletionAsync();
+			}
+			return;
+		}
 
 		if (ctrl && !alt && e.Key == Key.Space && shift)
 		{
@@ -1677,7 +1773,7 @@ public sealed class EditableCodeView : UserControl
 			if (HandleEditingCommandKey(e, ctrl, shift, alt))
 				return;
 		}
-		if (ctrl && !alt && !shift && e.Key == Key.I && !_ctrlKPending)
+		if (ctrl && !alt && !shift && e.Key == Key.I)
 		{
 			// Ctrl+I alone also triggers quick info (matches the Edit Code baseline shortcut set).
 			if (CanShowQuickInfo)
@@ -1740,6 +1836,8 @@ public sealed class EditableCodeView : UserControl
 		if (alt && !ctrl && !shift && e.Key == Key.Down) { MoveLinesDown(); e.Handled = true; return true; }
 		if (ctrl && !alt && !shift && e.Key == Key.W) { SelectCurrentWord(); e.Handled = true; return true; }
 		if (ctrl && shift && !alt && e.Key == Key.W) { SelectCurrentWord(); e.Handled = true; return true; }
+		if (ctrl && !alt && !shift && e.Key == Key.OemCloseBrackets) { JumpToMatchingBrace(); e.Handled = true; return true; }
+		if (ctrl && shift && !alt && e.Key == Key.OemCloseBrackets) { SelectToMatchingBrace(); e.Handled = true; return true; }
 		if (ctrl && !alt && !shift && e.Key == Key.U) { ConvertSelectionCase(TextCaseKind.Lower); e.Handled = true; return true; }
 		if (ctrl && shift && !alt && e.Key == Key.U) { ConvertSelectionCase(TextCaseKind.Upper); e.Handled = true; return true; }
 		if (ctrl && !alt && !shift && e.Key == Key.Q) { ConvertSpacesToTabsInSelection(); e.Handled = true; return true; }
@@ -1973,6 +2071,84 @@ public sealed class EditableCodeView : UserControl
 		string newline = doc.Text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
 		int offset = line.Offset + line.Length;
 		ApplyEdit(offset, 0, newline + indent, newline.Length + indent.Length);
+	}
+
+	/// <summary>Moves the caret to the matching brace/bracket/parenthesis (Ctrl+]).</summary>
+	public bool JumpToMatchingBrace()
+	{
+		var doc = EditableDocument;
+		if (doc is null || doc.LineCount == 0)
+			return false;
+		if (!TryGetEditableBracePair(out var pair, out int line, out int braceCol, out bool isOpener))
+			return false;
+		int targetLine;
+		int targetColumn;
+		if (isOpener)
+		{
+			targetLine = pair.Close.Line;
+			targetColumn = pair.Close.Column;
+		}
+		else
+		{
+			targetLine = pair.Open.Line;
+			targetColumn = pair.Open.Column;
+		}
+		var targetDocLine = doc.GetLineByNumber(Math.Clamp(targetLine + 1, 1, doc.LineCount));
+		int offset = Math.Clamp(targetDocLine.Offset + targetColumn, 0, doc.TextLength);
+		_editor.Select(offset, 0);
+		_editor.CaretOffset = offset;
+		_editor.ScrollToLine(targetLine + 1);
+		return true;
+	}
+
+	/// <summary>Selects the whole matching brace pair from the brace at the caret (Ctrl+Shift+]).</summary>
+	public bool SelectToMatchingBrace()
+	{
+		var doc = EditableDocument;
+		if (doc is null || doc.LineCount == 0)
+			return false;
+		if (!TryGetEditableBracePair(out var pair, out int line, out int braceCol, out bool isOpener))
+			return false;
+		var openLine = doc.GetLineByNumber(Math.Clamp(pair.Open.Line + 1, 1, doc.LineCount));
+		var closeLine = doc.GetLineByNumber(Math.Clamp(pair.Close.Line + 1, 1, doc.LineCount));
+		int start = Math.Clamp(openLine.Offset + pair.Open.Column, 0, doc.TextLength);
+		int end = Math.Clamp(closeLine.Offset + pair.Close.Column + 1, start, doc.TextLength);
+		_editor.Select(start, end - start);
+		_editor.CaretOffset = end;
+		_editor.ScrollToLine(pair.Close.Line + 1);
+		return true;
+	}
+
+	private bool TryGetEditableBracePair(out BracePairMatch pair, out int line, out int braceCol, out bool isOpener)
+	{
+		pair = default;
+		line = 0;
+		braceCol = -1;
+		isOpener = false;
+		var doc = EditableDocument;
+		if (doc is null)
+			return false;
+		var lines = new List<string>(doc.LineCount);
+		for (int lineNumber = 1; lineNumber <= doc.LineCount; lineNumber++)
+		{
+			var docLine = doc.GetLineByNumber(lineNumber);
+			lines.Add(doc.GetText(docLine.Offset, docLine.Length));
+		}
+		var matcher = BraceMatcher.Build(lines, Language);
+		line = Math.Clamp(_editor.TextArea.Caret.Line - 1, 0, Math.Max(0, lines.Count - 1));
+		if (lines.Count == 0)
+			return false;
+		string text = lines[line];
+		int caretColumn = Math.Clamp(_editor.TextArea.Caret.Column - 1, 0, text.Length);
+		if (caretColumn < text.Length && matcher.IsBraceAt(line, caretColumn))
+			braceCol = caretColumn;
+		else if (caretColumn > 0 && caretColumn - 1 < text.Length && matcher.IsBraceAt(line, caretColumn - 1))
+			braceCol = caretColumn - 1;
+		if (braceCol < 0 || !matcher.TryGetPairAt(line, braceCol, out pair))
+			return false;
+		char ch = text[braceCol];
+		isOpener = ch is '{' or '[' or '(';
+		return true;
 	}
 
 	public void SelectCurrentWord()

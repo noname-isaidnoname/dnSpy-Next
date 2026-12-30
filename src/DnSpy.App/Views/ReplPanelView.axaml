@@ -21,7 +21,7 @@
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
     </UserControl.Styles>
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,*,Auto">
         <!-- Toolbar -->
         <Border Grid.Row="0" Background="{DynamicResource PanelAltBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="6,3">
@@ -44,13 +44,7 @@
                               Click="WordWrap_Click" ToolTip.Tip="{DynamicResource Loc_Recreated_0118}" FontSize="11.5" MinHeight="24" />
                     <CheckBox x:Name="LineNumbersCheck" Content="{DynamicResource Loc_Recreated_0858}" IsChecked="{Binding ReplLineNumbers, Mode=OneWay}"
                               Click="LineNumbers_Click" ToolTip.Tip="{DynamicResource Loc_DisplaySettings_ShowLineNumbers}" FontSize="11.5" MinHeight="24" />
-                    <Border Classes="toolbar-separator" />
-                    <TextBlock Text="{DynamicResource Loc_Recreated_0958}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <ComboBox x:Name="ReplLanguageCombo" Width="74" MinHeight="24" FontSize="11.5" Padding="5,2"
-                              SelectedIndex="{Binding ReplLanguageIndex, Mode=TwoWay}" ToolTip.Tip="{DynamicResource Loc_Recreated_0959}">
-                        <ComboBoxItem Content="{DynamicResource Loc_Recreated_0126}" />
-                        <ComboBoxItem Content="{DynamicResource Loc_Recreated_0128}" />
-                    </ComboBox>
+
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock Text="{Binding ScriptStatus}" VerticalAlignment="Center" FontSize="11.5"
@@ -85,9 +79,9 @@
                                                        Classes="repl-line"
                                                        Classes.error="{Binding $parent[ItemsControl].DataContext.IsError}"
                                                        Classes.input="{Binding $parent[ItemsControl].DataContext.IsInput}"
-                                                       FontFamily="{Binding $parent[UserControl].DataContext.ReplFontFamilyValue}"
-                                                       FontSize="{Binding $parent[UserControl].DataContext.ReplEffectiveFontSize}"
-                                                       TextWrapping="{Binding $parent[UserControl].DataContext.ReplTextWrapping}" />
+                                                       FontFamily="{Binding $parent[ItemsControl].DataContext.ReplFontFamilyValue}"
+                                                       FontSize="{Binding $parent[ItemsControl].DataContext.ReplEffectiveFontSize}"
+                                                       TextWrapping="{Binding $parent[ItemsControl].DataContext.ReplTextWrapping}" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>

@@ -916,10 +916,7 @@ public partial class MainWindow : Window
             }
             settings.WindowMaximized = WindowState == WindowState.Maximized;
             settings.WindowFullScreen = WindowState == WindowState.FullScreen;
-            if (ExplorerPanel is not null && ExplorerPanel.IsVisible && ExplorerPanel.Bounds.Width >= 120)
-                settings.ExplorerWidth = ExplorerPanel.Bounds.Width;
-            if (BottomDockPanel is not null && BottomDockPanel.IsVisible && BottomDockPanel.Bounds.Height >= 80)
-                settings.BottomDockHeight = BottomDockPanel.Bounds.Height;
+            CaptureToolDockSizesFromLayout();
             _vm.SaveToolWindowLayout();
         }
         catch
@@ -932,73 +929,7 @@ public partial class MainWindow : Window
 
     private void ApplyToolWindowLayout()
     {
-        if (_vm is null || MainAreaGrid is null || ExplorerPanel is null || ExplorerSplitter is null || DocumentArea is null)
-            return;
-        try
-        {
-            var explorer = _vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Explorer);
-            var side = explorer?.Side ?? ToolWindowSide.Left;
-            bool visible = _vm.ExplorerVisible;
-            double explorerSize = Math.Max(150, _vm.SettingsService.Current.ExplorerWidth > 0 ? _vm.SettingsService.Current.ExplorerWidth : 300);
-            double dockHeight = Math.Max(120, _vm.SettingsService.Current.BottomDockHeight > 0 ? _vm.SettingsService.Current.BottomDockHeight : 300);
-            if (BottomDockPanel is not null && _vm.IsBottomDockVisible && dockHeight > 0 && Math.Abs(BottomDockPanel.Height - dockHeight) > 0.5)
-                BottomDockPanel.Height = dockHeight;
-            ExplorerPanel.IsVisible = visible;
-            ExplorerSplitter.IsVisible = visible;
-            MainAreaGrid.RowDefinitions = new RowDefinitions("*");
-            Grid.SetRow(DocumentArea, 0);
-            Grid.SetColumn(DocumentArea, 0);
-            Grid.SetColumnSpan(DocumentArea, 1);
-            Grid.SetRow(ExplorerPanel, 0);
-            Grid.SetRow(ExplorerSplitter, 0);
-            Grid.SetColumnSpan(ExplorerPanel, 1);
-            Grid.SetColumnSpan(ExplorerSplitter, 1);
-            if (side == ToolWindowSide.Bottom && visible)
-            {
-                MainAreaGrid.ColumnDefinitions = new ColumnDefinitions("*");
-                MainAreaGrid.RowDefinitions = new RowDefinitions("*,4,Auto");
-                DocumentArea.Height = double.NaN;
-                Grid.SetRow(DocumentArea, 0);
-                Grid.SetColumn(DocumentArea, 0);
-                Grid.SetRow(ExplorerSplitter, 1);
-                Grid.SetColumn(ExplorerSplitter, 0);
-                ExplorerSplitter.ResizeDirection = GridResizeDirection.Rows;
-                ExplorerSplitter.Height = 4;
-                ExplorerSplitter.Width = double.NaN;
-                ExplorerSplitter.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
-                Grid.SetRow(ExplorerPanel, 2);
-                Grid.SetColumn(ExplorerPanel, 0);
-                ExplorerPanel.Height = Math.Clamp(explorerSize, 120, 420);
-                ExplorerPanel.Width = double.NaN;
-                ExplorerPanel.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
-            }
-            else
-            {
-                bool right = side == ToolWindowSide.Right;
-                double leftWidth = right ? 1 : (visible ? explorerSize : 0);
-                double rightWidth = right && visible ? explorerSize : (right ? 0 : 1);
-                MainAreaGrid.ColumnDefinitions = new ColumnDefinitions(
-                    right
-                        ? $"{new GridLength(1, GridUnitType.Star)},{new GridLength(visible ? 5 : 0, GridUnitType.Pixel)},{new GridLength(Math.Max(0, explorerSize), GridUnitType.Pixel)}"
-                        : $"{new GridLength(visible ? explorerSize : 0, GridUnitType.Pixel)},{new GridLength(visible ? 5 : 0, GridUnitType.Pixel)},{new GridLength(1, GridUnitType.Star)}");
-                Grid.SetColumn(DocumentArea, right ? 0 : 2);
-                Grid.SetRow(DocumentArea, 0);
-                DocumentArea.Height = double.NaN;
-                Grid.SetColumn(ExplorerSplitter, 1);
-                Grid.SetColumn(ExplorerPanel, right ? 2 : 0);
-                ExplorerPanel.Width = double.NaN;
-                ExplorerPanel.Height = double.NaN;
-                ExplorerPanel.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
-                ExplorerPanel.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch;
-                ExplorerSplitter.ResizeDirection = GridResizeDirection.Columns;
-                ExplorerSplitter.Width = double.NaN;
-                ExplorerSplitter.Height = double.NaN;
-            }
-        }
-        catch
-        {
-            // layout fallback is best effort
-        }
+        ApplyToolWindowDocks();
     }
 
     private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -1307,9 +1238,34 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(() => SearchPanelHost.FocusSearchBox(), DispatcherPriority.Input);
     }
 
+    private ReplSessionViewModel? FocusedReplSession()
+    {
+        if (_vm is null)
+            return null;
+        if (ReplPanelHost is { IsVisible: true } csharp && csharp.ContainsFocus())
+            return csharp.Session;
+        if (ReplVbPanelHost is { IsVisible: true } vb && vb.ContainsFocus())
+            return vb.Session;
+        if (ReplVbPanelHost is { IsVisible: true } vbVisible &&
+            string.Equals(_vm.ActiveToolWindow?.Id, MainWindowViewModel.ToolWindowIds.ReplVb, StringComparison.OrdinalIgnoreCase))
+            return vbVisible.Session;
+        if (ReplPanelHost is { IsVisible: true } csharpVisible)
+            return csharpVisible.Session;
+        return _vm.ActiveRepl;
+    }
+
     private bool IsPanelContextActive(BottomDockTab tab, Control? panel)
     {
-        if (_vm is null || !_vm.IsBottomDockVisible || _vm.SelectedBottomTab != tab)
+        if (_vm is null)
+            return false;
+        if (tab == BottomDockTab.Scripting)
+        {
+            if (ReplPanelHost is { IsVisible: true } csharpRepl && csharpRepl.ContainsFocus())
+                return true;
+            if (ReplVbPanelHost is { IsVisible: true } vbRepl && vbRepl.ContainsFocus())
+                return true;
+        }
+        if (!_vm.IsBottomDockVisible || _vm.SelectedBottomTab != tab)
             return false;
         if (panel is ReplPanelView repl && repl.ContainsFocus())
             return true;
@@ -1343,6 +1299,14 @@ public partial class MainWindow : Window
         var ctrl = IsCtrl(e);
         var shift = IsShift(e);
         var alt = IsAlt(e);
+
+        // Search panel owns its baseline Ctrl+letter type/location shortcuts while focused.
+        if (SearchPanelHost is not null && SearchPanelHost.ContainsFocus() && SearchPanelHost.HandleSearchShortcut(e))
+            return;
+
+        // Bookmarks panel owns its baseline list/filter shortcuts while focused.
+        if (BookmarksPanelHost is not null && BookmarksPanelHost.ContainsFocus() && BookmarksPanelHost.HandleBookmarkShortcut(e))
+            return;
 
         // Bookmark chords: Ctrl+K and Ctrl+B followed by a command key (second Ctrl optional).
         if (_bookmarkChordPending)
@@ -1453,7 +1417,7 @@ public partial class MainWindow : Window
         }
         if (shift && !ctrl && !alt && e.Key == Key.Escape)
         {
-            HideFocusedToolWindow();
+            _vm.HideAllToolWindows();
             e.Handled = true;
             return;
         }
@@ -1516,7 +1480,13 @@ public partial class MainWindow : Window
         }
         if (ctrl && alt && !shift && e.Key == Key.N)
         {
-            _vm.ShowBottomDock(BottomDockTab.Scripting);
+            _vm.ShowToolWindow(MainWindowViewModel.ToolWindowIds.Repl);
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && alt && !shift && e.Key == Key.I)
+        {
+            _vm.ShowToolWindow(MainWindowViewModel.ToolWindowIds.ReplVb);
             e.Handled = true;
             return;
         }
@@ -1637,7 +1607,7 @@ public partial class MainWindow : Window
             {
                 if (_wordWrapChordTarget == WordWrapChordTarget.Repl)
                 {
-                    _vm.ToggleReplWordWrap();
+                    (FocusedReplSession() ?? _vm.ActiveRepl).ToggleWordWrap();
                     e.Handled = true;
                     return;
                 }
@@ -1659,9 +1629,10 @@ public partial class MainWindow : Window
 
         if (ctrl && !shift && !alt && e.Key == Key.L)
         {
-            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost))
+            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost) ||
+                (ReplVbPanelHost is { IsVisible: true } vbClear && vbClear.ContainsFocus()))
             {
-                _vm.ClearScriptScreen();
+                (FocusedReplSession() ?? _vm.ActiveRepl).ClearScriptScreen();
                 e.Handled = true;
                 return;
             }
@@ -1785,6 +1756,18 @@ public partial class MainWindow : Window
         }
         if (ctrl && !alt && e.Key == Key.D)
         {
+            var focusedForToken = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+            bool explorerFocused = focusedForToken is not null &&
+                (ReferenceEquals(focusedForToken, ExplorerTree) || ExplorerTree.IsVisualAncestorOf(focusedForToken));
+            if (explorerFocused && _vm.Explorer.SelectedNode is { IsPlaceholder: false } selectedTokenNode)
+            {
+                if (shift)
+                    OpenGoToTableRowForNode(selectedTokenNode.Node);
+                else
+                    OpenGoToTokenForNode(selectedTokenNode.Node);
+                e.Handled = true;
+                return;
+            }
             if (_vm.ActiveDocument is { IsEditableIl: false } && FindActiveCodeView() is { } codeView)
             {
                 if (shift)
@@ -1815,9 +1798,10 @@ public partial class MainWindow : Window
         }
         if (ctrl && shift && !alt && e.Key == Key.S)
         {
-            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost))
+            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost) ||
+                (ReplVbPanelHost is { IsVisible: true } vbSaveCode && vbSaveCode.ContainsFocus()))
             {
-                _ = _vm.SaveReplCodeAsync();
+                _ = (FocusedReplSession() ?? _vm.ActiveRepl).SaveCodeAsync();
                 e.Handled = true;
                 return;
             }
@@ -1830,9 +1814,10 @@ public partial class MainWindow : Window
         }
         if (ctrl && !shift && !alt && e.Key == Key.S)
         {
-            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost))
+            if (IsPanelContextActive(BottomDockTab.Scripting, ReplPanelHost) ||
+                (ReplVbPanelHost is { IsVisible: true } vbSaveText && vbSaveText.ContainsFocus()))
             {
-                _ = _vm.SaveReplTextAsync();
+                _ = (FocusedReplSession() ?? _vm.ActiveRepl).SaveTextAsync();
                 e.Handled = true;
                 return;
             }
@@ -1872,6 +1857,10 @@ public partial class MainWindow : Window
         }
         else if (ctrl && !shift && !alt && e.Key == Key.W)
         {
+            // Text editors/viewers own Ctrl+W (Select Current Word); only close the document
+            // when focus is outside a text surface.
+            if (IsEditableTextEditorFocused() || IsCodeViewerFocused())
+                return;
             _ = ConfirmCloseDocumentAsync(_vm.ActiveDocument);
             e.Handled = true;
         }
@@ -2064,10 +2053,45 @@ public partial class MainWindow : Window
             .FirstOrDefault(v => ReferenceEquals(v.DataContext, doc));
     }
 
+    private bool IsCodeViewerFocused()
+    {
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+        if (focused is null)
+            return false;
+        if (focused is DnSpy.App.Controls.CodeView)
+            return true;
+        return focused.FindAncestorOfType<DnSpy.App.Controls.CodeView>() is not null;
+    }
+
+    private bool IsEditableTextEditorFocused()
+    {
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+        if (focused is null)
+            return false;
+        if (focused is TextBox or DnSpy.App.Controls.EditableCodeView)
+            return true;
+        if (focused is Visual v)
+        {
+            if (v.FindAncestorOfType<DnSpy.App.Controls.EditableCodeView>() is not null)
+                return true;
+            if (v.FindAncestorOfType<DnSpy.App.Controls.ReplEditorView>() is not null)
+                return true;
+        }
+        return false;
+    }
+
     private bool IsTextEditingFocused()
     {
-        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
-        return focused is TextBox or DnSpy.App.Controls.EditableCodeView;
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+        if (focused is null)
+            return false;
+        if (focused is TextBox or DnSpy.App.Controls.EditableCodeView)
+            return true;
+        if (focused.FindAncestorOfType<DnSpy.App.Controls.EditableCodeView>() is not null)
+            return true;
+        if (focused.FindAncestorOfType<DnSpy.App.Controls.ReplEditorView>() is not null)
+            return true;
+        return false;
     }
 
     private static void Execute(System.Windows.Input.ICommand command, object? parameter)
@@ -3346,6 +3370,10 @@ public partial class MainWindow : Window
             Sep();
         }
 
+        var accessorTarget = ResourceAccessorResolver.TryResolve(node.MetadataObject);
+        if (accessorTarget is not null)
+            Add("Go to Resource", () => _ = vm.GoToResourceAsync(assembly, accessorTarget));
+
         var effectiveToken = GetEffectiveToken(node);
         if (effectiveToken != 0 && node.Category != AssemblyNodeCategory.PeField)
         {
@@ -4009,6 +4037,38 @@ public partial class MainWindow : Window
             Execute(_vm.MoveToPreviousTabGroupCommand, null);
     }
 
+    private void TabContextMoveAllNextGroup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        ActivateGroupForMenuDocument(sender);
+        Execute(_vm.MoveAllTabsToNextTabGroupCommand, null);
+    }
+
+    private void TabContextMoveAllPreviousGroup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        ActivateGroupForMenuDocument(sender);
+        Execute(_vm.MoveAllTabsToPreviousTabGroupCommand, null);
+    }
+
+    private void TabContextMoveGroupAfter_SubmenuOpened(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        ActivateGroupForMenuDocument(sender);
+        PopulateMoveGroupMenu(sender as MenuItem, after: true);
+    }
+
+    private void TabContextMoveGroupBefore_SubmenuOpened(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        ActivateGroupForMenuDocument(sender);
+        PopulateMoveGroupMenu(sender as MenuItem, after: false);
+    }
+
     private void TabContextUseHorizontalGroups_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm is not null)
@@ -4324,7 +4384,7 @@ public partial class MainWindow : Window
 
     private void SyncExtensionContributions()
     {
-        if (MainMenu is null || DockTabButtons is null || DockContentGrid is null)
+        if (MainMenu is null)
             return;
         foreach (var item in _extensionMenuItems)
         {
@@ -4432,29 +4492,23 @@ public partial class MainWindow : Window
     /// <summary>Shows an extension dock-panel/tool-window contribution by id.</summary>
     public bool ShowExtensionPanelById(string id)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if (string.IsNullOrWhiteSpace(id) || _vm is null)
             return false;
-        var index = -1;
-        for (int i = 0; i < _extensionPanelButtons.Count; i++)
+        if (_vm.FindToolWindow(id) is null)
         {
-            if (string.Equals(_extensionPanelButtons[i].Tag as string, id, StringComparison.OrdinalIgnoreCase))
-            {
-                index = i;
-                break;
-            }
+            var contribution = _vm.Extensions.Panels.FirstOrDefault(p =>
+                string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (contribution is null)
+                return false;
+            Control? view = null;
+            try { view = CreateExtensionPanelView(contribution); } catch { }
+            if (view is null)
+                return false;
+            var sideName = contribution.Location;
+            _vm.EnsureExtensionToolWindow(contribution.Id, contribution.Title, sideName, contribution.IconHint);
+            RegisterToolWindowContent(contribution.Id, view);
         }
-        if (index < 0 || index >= _extensionPanelControls.Count)
-            return false;
-        if (_vm is not null)
-            _vm.IsBottomDockVisible = true;
-        foreach (var child in DockContentGrid.Children.OfType<Control>())
-            child.IsVisible = false;
-        for (int i = 0; i < _extensionPanelControls.Count; i++)
-            _extensionPanelControls[i].IsVisible = i == index;
-        for (int i = 0; i < _extensionPanelButtons.Count; i++)
-        {
-            _extensionPanelButtons[i].Classes.Set("active", i == index);
-        }
+        _vm.ShowToolWindow(id);
         return true;
     }
 
@@ -4508,42 +4562,39 @@ public partial class MainWindow : Window
 
     private void BuildExtensionPanels()
     {
-        if (_vm is null || DockTabButtons is null || DockContentGrid is null)
+        if (_vm is null)
             return;
         var host = _vm;
+        var currentIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var contribution in host.Extensions.Panels)
         {
-            Control? view = null;
-            try
-            {
-                view = CreateExtensionPanelView(contribution);
-            }
-            catch { }
-            if (view is null)
+            if (string.IsNullOrWhiteSpace(contribution.Id))
                 continue;
-            view.IsVisible = false;
-            if (view is Control c)
-                Grid.SetRow(c, 0);
-            DockContentGrid.Children.Add(view);
-            _extensionPanelControls.Add(view);
-            var button = new Button { Content = contribution.Title, Tag = contribution.Id };
-            button.Classes.Add("dock-tab");
-            button.Click += (_, _) =>
+            currentIds.Add(contribution.Id);
+            Control? view = null;
+            if (_toolWindowContent.TryGetValue(contribution.Id, out var existing))
+                view = existing;
+            else
             {
-                host.IsBottomDockVisible = true;
-                foreach (var child in DockContentGrid.Children.OfType<Control>())
-                {
-                    if (child == view)
-                        continue;
-                    child.IsVisible = false;
-                }
-                foreach (var panel in _extensionPanelControls)
-                    panel.IsVisible = ReferenceEquals(panel, view);
-            };
-            DockTabButtons.Children.Add(button);
-            _extensionPanelButtons.Add(button);
+                try { view = CreateExtensionPanelView(contribution); } catch { }
+                if (view is null)
+                    continue;
+            }
+            host.EnsureExtensionToolWindow(contribution.Id, contribution.Title,
+                string.IsNullOrWhiteSpace(contribution.Location) ? "Bottom" : contribution.Location,
+                contribution.IconHint);
+            RegisterToolWindowContent(contribution.Id, view);
         }
+        foreach (var id in _extensionRegisteredPanelIds.Where(id => !currentIds.Contains(id)).ToList())
+        {
+            RemoveToolWindowContent(id);
+            _extensionRegisteredPanelIds.Remove(id);
+        }
+        foreach (var id in currentIds)
+            _extensionRegisteredPanelIds.Add(id);
     }
+
+    private readonly HashSet<string> _extensionRegisteredPanelIds = new(StringComparer.OrdinalIgnoreCase);
 
     private static Control? CreateExtensionPanelView(ExtensionPanelContribution contribution)
     {

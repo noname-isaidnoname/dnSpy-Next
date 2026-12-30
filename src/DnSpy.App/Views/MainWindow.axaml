@@ -64,6 +64,10 @@
                                                     <MenuItem Tag="Recreated_0807" Click="TabContextNewVerticalGroup_Click" />
                                                     <MenuItem Tag="Recreated_0808" Click="TabContextMoveNextGroup_Click" />
                                                     <MenuItem Tag="Recreated_0809" Click="TabContextMovePreviousGroup_Click" />
+                                                    <MenuItem Tag="Recreated_0196" Click="TabContextMoveAllNextGroup_Click" />
+                                                    <MenuItem Tag="Recreated_0197" Click="TabContextMoveAllPreviousGroup_Click" />
+                                                    <MenuItem Tag="Recreated_0198" SubmenuOpened="TabContextMoveGroupAfter_SubmenuOpened" />
+                                                    <MenuItem Tag="Recreated_0199" SubmenuOpened="TabContextMoveGroupBefore_SubmenuOpened" />
                                                     <MenuItem Tag="UseHorizontalTabGroupsCommand" Click="TabContextUseHorizontalGroups_Click" />
                                                     <MenuItem Tag="UseVerticalTabGroupsCommand" Click="TabContextUseVerticalGroups_Click" />
                                                     <Separator />
@@ -316,14 +320,58 @@
                 <MenuItem Header="{DynamicResource Loc_Recreated_0143}" Command="{Binding ShowToolWindowCommand}" CommandParameter="StringReferences" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0144}" InputGesture="Shift+Escape" Command="{Binding HideAllToolWindowsCommand}" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0145}">
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Top}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Explorer:Top" />
                     <MenuItem Header="{DynamicResource Loc_ImagePlacement_Left}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Explorer:Left" />
                     <MenuItem Header="{DynamicResource Loc_ImagePlacement_Right}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Explorer:Right" />
                     <MenuItem Header="{DynamicResource Loc_ImagePlacement_Bottom}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Explorer:Bottom" />
                 </MenuItem>
                 <MenuItem Header="{DynamicResource Loc_Recreated_0146}">
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Top}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Bookmarks:Top" />
                     <MenuItem Header="{DynamicResource Loc_ImagePlacement_Left}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Bookmarks:Left" />
                     <MenuItem Header="{DynamicResource Loc_ImagePlacement_Right}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Bookmarks:Right" />
                     <MenuItem Header="{DynamicResource Loc_ImagePlacement_Bottom}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Bookmarks:Bottom" />
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Loc_Recreated_0140}">
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Top}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Search:Top" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Left}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Search:Left" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Right}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Search:Right" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Bottom}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Search:Bottom" />
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Loc_Recreated_0141}">
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Top}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Analyzer:Top" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Left}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Analyzer:Left" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Right}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Analyzer:Right" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Bottom}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Analyzer:Bottom" />
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Loc_Window_Output}">
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Top}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Output:Top" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Left}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Output:Left" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Right}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Output:Right" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Bottom}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Output:Bottom" />
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Loc_Recreated_0252}">
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Top}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Repl:Top" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Left}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Repl:Left" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Right}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Repl:Right" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Bottom}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Repl:Bottom" />
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Loc_Recreated_0887}">
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Top}" Command="{Binding MoveToolWindowCommand}" CommandParameter="ReplVb:Top" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Left}" Command="{Binding MoveToolWindowCommand}" CommandParameter="ReplVb:Left" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Right}" Command="{Binding MoveToolWindowCommand}" CommandParameter="ReplVb:Right" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Bottom}" Command="{Binding MoveToolWindowCommand}" CommandParameter="ReplVb:Bottom" />
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Loc_Recreated_0142}">
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Top}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Debug:Top" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Left}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Debug:Left" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Right}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Debug:Right" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Bottom}" Command="{Binding MoveToolWindowCommand}" CommandParameter="Debug:Bottom" />
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Loc_Recreated_0143}">
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Top}" Command="{Binding MoveToolWindowCommand}" CommandParameter="StringReferences:Top" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Left}" Command="{Binding MoveToolWindowCommand}" CommandParameter="StringReferences:Left" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Right}" Command="{Binding MoveToolWindowCommand}" CommandParameter="StringReferences:Right" />
+                    <MenuItem Header="{DynamicResource Loc_ImagePlacement_Bottom}" Command="{Binding MoveToolWindowCommand}" CommandParameter="StringReferences:Bottom" />
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0147}" Command="{Binding ViewILCommand}" />
@@ -645,7 +693,7 @@
         <!-- ================= Main area ================= -->
         <Grid Grid.Row="5" x:Name="MainAreaGrid" ColumnDefinitions="300,5,*">
             <!-- Assembly Explorer -->
-            <Border Grid.Column="0" x:Name="ExplorerPanel" IsVisible="{Binding ExplorerVisible}" Background="{DynamicResource PanelBackgroundBrush}">
+            <Border Grid.Column="0" x:Name="ExplorerPanel" IsVisible="True" Background="{DynamicResource PanelBackgroundBrush}">
                 <Grid RowDefinitions="Auto,*,Auto">
                     <Border Grid.Row="0" Height="32" Background="{DynamicResource PanelAltBackgroundBrush}"
                             BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1" Padding="8,0,4,0">
@@ -792,25 +840,26 @@
                         <!-- Dock content -->
                         <Grid x:Name="DockContentGrid" Grid.Row="1">
                             <!-- Search panel -->
-                            <views:SearchPanelView x:Name="SearchPanelHost" IsVisible="{Binding IsSearchTabActive}" />
+                            <views:SearchPanelView x:Name="SearchPanelHost" IsVisible="True" />
 
                             <!-- Analyzer panel -->
-                            <views:AnalyzerPanelView x:Name="AnalyzerPanelHost" IsVisible="{Binding IsAnalyzerTabActive}" />
+                            <views:AnalyzerPanelView x:Name="AnalyzerPanelHost" IsVisible="True" />
 
                             <!-- Output panel -->
-                            <views:OutputPanelView x:Name="OutputPanelHost" IsVisible="{Binding IsOutputTabActive}" />
+                            <views:OutputPanelView x:Name="OutputPanelHost" IsVisible="True" />
 
                             <!-- String Searcher panel (DnSpy.Extension.StringSearcher) -->
-                            <views:StringReferencesPanelView x:Name="StringSearcherPanelHost" IsVisible="{Binding IsStringSearcherTabActive}" />
+                            <views:StringReferencesPanelView x:Name="StringSearcherPanelHost" IsVisible="True" />
 
                             <!-- Bookmarks panel -->
-                            <views:BookmarksPanelView x:Name="BookmarksPanelHost" IsVisible="{Binding IsBookmarksTabActive}" />
+                            <views:BookmarksPanelView x:Name="BookmarksPanelHost" IsVisible="True" />
 
                             <!-- C# Interactive panel (DnSpy.Extension.Scripting) -->
-                            <views:ReplPanelView x:Name="ReplPanelHost" IsVisible="{Binding IsScriptingTabActive}" />
+                            <views:ReplPanelView x:Name="ReplPanelHost" Language="C#" IsVisible="True" />
+                            <views:ReplPanelView x:Name="ReplVbPanelHost" Language="VB" IsVisible="True" />
 
                             <!-- Debug & Diagnostics panel (DnSpy.Extension.Debugger) -->
-                            <Grid IsVisible="{Binding IsDebugTabActive}" RowDefinitions="Auto,*" Background="{DynamicResource PanelBackgroundBrush}">
+                            <Grid x:Name="DebugPanelHost" IsVisible="True" RowDefinitions="Auto,*" Background="{DynamicResource PanelBackgroundBrush}">
                                 <Border Grid.Row="0" Padding="10,6" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
                                     <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
                                         <TextBlock Grid.Column="0" Text="{Binding DebugStatus}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"

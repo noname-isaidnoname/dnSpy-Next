@@ -59,6 +59,9 @@ internal static class Program
 	private static int _srDirtySeq;
 	private static SettingsService? _settings;
 	private static string? _settingsProfile;
+	private static MainWindowViewModel? _shellVm;
+	private static MainWindow? _shellWindow;
+	private static string? _shellProfile;
 	private static string DocSampleText =>
 		"alpha beta alpha gamma\n" +
 		"alpha beta alpha\n";
@@ -766,6 +769,90 @@ internal static class Program
 				return LegacyTearSupport.ExtensionRediscover();
 			case "legacySnapshot":
 				return LegacyTearSupport.CurrentSnapshot();
+			case "shellReset": {
+				try { _shellWindow?.Close(); } catch { }
+				_shellVm?.Workspace.Dispose();
+				_shellWindow = null;
+				_shellVm = null;
+				_shellProfile ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-shell-{Environment.ProcessId}");
+				try { if (Directory.Exists(_shellProfile)) Directory.Delete(_shellProfile, true); } catch { }
+				Directory.CreateDirectory(_shellProfile);
+				var settings = new SettingsService(_shellProfile);
+				settings.Load();
+				_shellVm = new MainWindowViewModel(settings, new HeadlessDialogService(), suppressStartupRestore: true);
+				_shellWindow = new MainWindow { DataContext = _shellVm, Width = 1360, Height = 860 };
+				_shellWindow.Show();
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellShow": {
+				EnsureShell();
+				_shellVm!.ShowToolWindow(request["id"]?.GetValue<string>());
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellMove": {
+				EnsureShell();
+				var id = request["id"]?.GetValue<string>() ?? "";
+				var sideText = request["side"]?.GetValue<string>() ?? "Bottom";
+				if (!Enum.TryParse<ToolWindowSide>(sideText, true, out var side))
+					throw new InvalidOperationException("unknown side " + sideText);
+				_shellVm!.MoveToolWindow(id, side);
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellHide": {
+				EnsureShell();
+				_shellVm!.HideToolWindow(request["id"]?.GetValue<string>());
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellHideAll": {
+				EnsureShell();
+				_shellVm!.HideAllToolWindows();
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellNewGroup": {
+				EnsureShell();
+				var orientation = string.Equals(request["orientation"]?.GetValue<string>(), "Vertical", StringComparison.OrdinalIgnoreCase)
+					? TabGroupOrientation.Vertical : TabGroupOrientation.Horizontal;
+				_shellVm!.NewToolWindowGroup(orientation);
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellMoveAllNext": {
+				EnsureShell();
+				_shellVm!.MoveAllToolWindowTabsToNextGroupCommand.Execute(null);
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellCloseGroup": {
+				EnsureShell();
+				_shellVm!.CloseToolWindowGroup(_shellVm.ActiveToolWindowGroup);
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellMergeGroups": {
+				EnsureShell();
+				_shellVm!.MergeAllToolWindowGroups();
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellSetRepl": {
+				EnsureShell();
+				string lang = request["language"]?.GetValue<string>() ?? "C#";
+				string code = request["code"]?.GetValue<string>() ?? "";
+				if (string.Equals(lang, "VB", StringComparison.OrdinalIgnoreCase))
+					_shellVm!.VisualBasicRepl.ScriptCode = code;
+				else
+					_shellVm!.CSharpRepl.ScriptCode = code;
+				return ShellSnapshot();
+			}
+			case "shellSnapshot": {
+				EnsureShell();
+				return ShellSnapshot();
+			}
 			default:
 				return new JsonObject { ["ok"] = false, ["error"] = "unknown op " + op };
 		}
@@ -1341,8 +1428,55 @@ internal static class Program
 		};
 	}
 
+	private static void EnsureShell()
+	{
+		if (_shellVm is null || _shellWindow is null)
+			throw new InvalidOperationException("shellReset first");
+	}
+
+	private static JsonObject ShellSnapshot()
+	{
+		var vm = _shellVm!;
+		var items = new JsonArray();
+		foreach (var item in vm.ToolWindows) {
+			var group = item.Group;
+			int groupIndex = group is null ? -1 : vm.ToolWindowGroups.IndexOf(group);
+			items.Add(new JsonObject {
+				["id"] = item.Id,
+				["side"] = item.Side.ToString(),
+				["visible"] = item.IsVisible,
+				["active"] = item.IsActive,
+				["groupIndex"] = groupIndex,
+			});
+		}
+		var groups = new JsonArray();
+		foreach (var group in vm.ToolWindowGroups) {
+			groups.Add(new JsonObject {
+				["side"] = group.Side.ToString(),
+				["order"] = group.Order,
+				["active"] = group.IsActive,
+				["activeId"] = group.ActiveItem?.Id,
+				["items"] = new JsonArray(group.Items.Select(i => (JsonNode?)JsonValue.Create(i.Id)).ToArray()),
+			});
+		}
+		return new JsonObject {
+			["ok"] = true,
+			["items"] = items,
+			["groups"] = groups,
+			["activeId"] = vm.ActiveToolWindow?.Id,
+			["activeGroupSide"] = vm.ActiveToolWindowGroup?.Side.ToString(),
+			["csharpCode"] = vm.CSharpRepl.ScriptCode,
+			["vbCode"] = vm.VisualBasicRepl.ScriptCode,
+			["csharpOutput"] = vm.CSharpRepl.ScriptOutput,
+			["vbOutput"] = vm.VisualBasicRepl.ScriptOutput,
+			["legacyReplLanguage"] = vm.ReplLanguage,
+			["settingsReplLanguage"] = vm.Settings.ReplLanguage,
+		};
+	}
+
 	private static void Close()
 	{
+		try { _shellWindow?.Close(); } catch { }
 		try { _window?.Close(); } catch { }
 		try { _docWindow?.Close(); } catch { }
 		_window = null;

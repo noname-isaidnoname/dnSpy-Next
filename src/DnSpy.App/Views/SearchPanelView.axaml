@@ -4,7 +4,7 @@
              x:Class="DnSpy.App.Views.SearchPanelView"
              x:DataType="vm:MainWindowViewModel"
              Background="{DynamicResource PanelBackgroundBrush}">
-    <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,Auto,Auto,*">
         <!-- Search input row -->
         <Border Grid.Row="0" Padding="10,8,10,4" Background="{DynamicResource PanelBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
@@ -98,7 +98,7 @@
         </Border>
 
         <!-- Grouped results -->
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="3" ContextRequested="ResultsArea_ContextRequested">
             <ScrollViewer IsVisible="{Binding Search.HasResults}" VerticalScrollBarVisibility="Auto" Padding="4,4">
                 <ItemsControl ItemsSource="{Binding Search.Groups}">
                     <ItemsControl.ItemTemplate>
@@ -113,6 +113,7 @@
                                                     ToolTip.Tip="{Binding Subtitle}"
                                                     GotFocus="ResultRow_GotFocus"
                                                     PointerPressed="ResultRow_PointerPressed"
+                                                    DoubleTapped="ResultRow_DoubleTapped"
                                                     ContextRequested="ResultRow_ContextRequested">
                                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
                                                     <Image Grid.Column="0" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />

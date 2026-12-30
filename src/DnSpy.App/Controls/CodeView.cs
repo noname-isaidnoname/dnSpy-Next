@@ -3075,6 +3075,12 @@ public sealed class CodeView : UserControl
 					return true;
 				}
 				break;
+			case Key.W:
+				if (ctrl) {
+					SelectWord(_focusLine, _focusColumn);
+					return true;
+				}
+				break;
 			case Key.G:
 				if (ctrl && !shift) {
 					GoToLineRequested?.Invoke(this, EventArgs.Empty);

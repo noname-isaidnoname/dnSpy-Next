@@ -1418,6 +1418,73 @@ public partial class CodeDocumentView : UserControl
         return text;
     }
 
+    /// <summary>Resolves a generated Resources accessor at the right-click/caret to its resource target.</summary>
+    public ResourceAccessorTarget? ResolveResourceAccessorTarget()
+    {
+        if (_vm is null || _vm.IsEditableIl)
+            return null;
+        var target = ResolveContextTarget();
+        object? metadata = target?.Node?.MetadataObject;
+        if (metadata is not MethodDef and not PropertyDef)
+        {
+            if (target?.TargetToken is int targetToken && targetToken != 0)
+            {
+                var tokenNode = target.Assembly?.FindNodeByToken(targetToken);
+                if (tokenNode?.MetadataObject is MethodDef or PropertyDef)
+                    metadata = tokenNode.MetadataObject;
+            }
+        }
+        if (metadata is not MethodDef and not PropertyDef)
+        {
+            var memberName = target?.DisplayName ?? Code.WordAtCaret;
+            if (!string.IsNullOrWhiteSpace(memberName))
+            {
+                memberName = memberName.Trim();
+                int paren = memberName.IndexOf('(');
+                if (paren > 0)
+                    memberName = memberName[..paren];
+                int dot = memberName.LastIndexOf('.');
+                if (dot >= 0 && dot + 1 < memberName.Length)
+                    memberName = memberName[(dot + 1)..];
+                var typeNode = GetContainingTypeNode();
+                var type = typeNode?.MetadataObject as TypeDef
+                    ?? (_vm.Node?.MetadataObject as TypeDef)
+                    ?? (_vm.Node?.MetadataObject as IMemberDef)?.DeclaringType;
+                if (type is not null)
+                {
+                    var property = type.Properties.FirstOrDefault(p =>
+                        string.Equals(p.Name?.String, memberName, StringComparison.Ordinal));
+                    if (property is not null)
+                        metadata = property;
+                    else
+                    {
+                        var method = type.Methods.FirstOrDefault(m =>
+                            string.Equals(m.Name?.String, memberName, StringComparison.Ordinal));
+                        if (method is not null)
+                            metadata = method;
+                    }
+                }
+            }
+        }
+        if (metadata is MethodDef methodMeta)
+            return ResourceAccessorResolver.TryResolveMethod(methodMeta);
+        return ResourceAccessorResolver.TryResolve(metadata);
+    }
+
+    private async Task GoToResourceAsync()
+    {
+        if (_vm is null || Main is not { } main)
+            return;
+        if (ResolveResourceAccessorTarget() is not { } target)
+        {
+            main.StatusMessage = Localization.T("No resource accessor is at the cursor.");
+            return;
+        }
+        await main.GoToResourceAsync(_vm.Assembly, target);
+    }
+
+    private async void GoToResource_Click(object? sender, RoutedEventArgs e) => await GoToResourceAsync();
+
     /// <summary>Builds the baseline Search MSDN URL for a symbol name.</summary>
     public static string BuildMsdnSearchUrl(string symbol) =>
         "https://learn.microsoft.com/search/?q=" + Uri.EscapeDataString(symbol ?? "");
@@ -1592,6 +1659,15 @@ public partial class CodeDocumentView : UserControl
             disassemblyItem.IsEnabled = supported && _vm is not null && integration?.CanGoToDisassembly(_vm) == true;
         if (runToCursorItem is not null)
             runToCursorItem.IsEnabled = supported && integration is not null && integration.IsPaused;
+
+        var goToResourceItem = FindContextItem(menu, "GoToResourceItem");
+        if (goToResourceItem is not null)
+        {
+            var accessor = ResolveResourceAccessorTarget();
+            goToResourceItem.IsVisible = accessor is not null;
+            goToResourceItem.IsEnabled = accessor is not null;
+            goToResourceItem.Header = Localization.T("Go to Resource");
+        }
 
         var main = Main;
         var bookmarkToggleItem = FindContextItem(menu, "BookmarkToggleItem");

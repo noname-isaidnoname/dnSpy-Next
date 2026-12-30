@@ -8,7 +8,7 @@
 - **Use Tear for UI and stateful core/engine logic changes and for bugs that are hard to
   reproduce.** Tear models live in `tests/tear/*.tear.ts` and drive the real app through hosts:
   headless Avalonia controls via `tests/DnSpy.App.TearHost` (`tests/tear/harness.ts` is the local
-  host wrapper; the tooltip models are the reference examples), and core/engine behavior through
+  host wrapper; the tooltip and `shell-docking` models are reference examples), and core/engine behavior through
   the CLI or another headless host process when no UI is involved. Install once with
   `(cd tests/tear && bun install)`; Bun and the installed `./node_modules/.bin/tear` CLI are
   required. Run `./scripts/run-tear-models.sh` (or

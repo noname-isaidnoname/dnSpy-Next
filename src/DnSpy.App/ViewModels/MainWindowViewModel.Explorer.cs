@@ -180,6 +180,51 @@ public sealed partial class MainWindowViewModel
         return true;
     }
 
+    /// <summary>Follows a generated Resources accessor to its embedded resource element node.</summary>
+    public async Task<bool> GoToResourceAsync(LoadedAssembly? assembly, ResourceAccessorTarget? target)
+    {
+        if (assembly is null || target is null)
+            return false;
+        var nodes = assembly.EnumerateAllNodes().Where(n => n.Kind == AssemblyNodeKind.Resource).ToList();
+        AssemblyTreeNode? elementNode = null;
+        foreach (var candidate in nodes)
+        {
+            if (candidate.MetadataObject is not ResourceElementRef elementRef)
+                continue;
+            if (!string.Equals(elementRef.ResourceName, target.ResourcesFilename, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(elementRef.ResourceName, target.ResourcesFilename, StringComparison.Ordinal))
+                continue;
+            if (string.Equals(elementRef.ElementName, target.ResourceName, StringComparison.Ordinal) ||
+                string.Equals(elementRef.ElementName, target.ResourceName, StringComparison.OrdinalIgnoreCase))
+            {
+                elementNode = candidate;
+                break;
+            }
+            try
+            {
+                if (string.Equals(Uri.UnescapeDataString(elementRef.ElementName), target.ResourceName, StringComparison.Ordinal))
+                {
+                    elementNode = candidate;
+                    break;
+                }
+            }
+            catch { }
+        }
+        elementNode ??= nodes.FirstOrDefault(n =>
+            n.MetadataObject is not ResourceElementRef &&
+            (string.Equals(n.Name, target.ResourcesFilename, StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(n.FullName, target.ResourcesFilename, StringComparison.OrdinalIgnoreCase)));
+        if (elementNode is null)
+        {
+            StatusMessage = $"Resource element '{target.ResourcesFilename}' / '{target.ResourceName}' was not found in {assembly.Name}.";
+            return false;
+        }
+        Explorer.SelectNode(elementNode);
+        await OpenResourceAsync(assembly, elementNode, recordHistory: true);
+        StatusMessage = $"Opened resource {target.ResourcesFilename} / {target.ResourceName}";
+        return true;
+    }
+
     public async Task<bool> GoToResourceAsync(LoadedAssembly? assembly = null)
     {
         assembly ??= CurrentAssembly;

@@ -1,7 +1,6 @@
-// Reads local variable names from portable PDBs for the Search Locals/Parameter-or-local kinds.
+// Reads local variable names from portable PDBs (embedded or external) for the Search Locals/Parameter-or-local kinds.
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
-using System.Reflection.PortableExecutable;
 
 namespace DnSpy.Core;
 
@@ -15,12 +14,10 @@ internal static class PortablePdbLocalNames
 			var assemblyPath = assembly.Path;
 			if (string.IsNullOrWhiteSpace(assemblyPath))
 				return null;
-			var pdbPath = Path.ChangeExtension(assemblyPath, ".pdb");
-			if (!File.Exists(pdbPath))
+			using var pdb = PortablePdbFile.TryOpen(assemblyPath);
+			if (pdb is null)
 				return null;
-			using var stream = File.OpenRead(pdbPath);
-			using var provider = MetadataReaderProvider.FromPortablePdbStream(stream, MetadataStreamOptions.LeaveOpen);
-			var reader = provider.GetMetadataReader();
+			var reader = pdb.Reader;
 			var result = new Dictionary<int, Dictionary<int, string>>();
 			foreach (var methodHandle in reader.MethodDebugInformation)
 			{

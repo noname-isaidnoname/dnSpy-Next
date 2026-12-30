@@ -39,6 +39,9 @@ public sealed partial class MainWindowViewModel
     public AsyncRelayCommand ExportBookmarksCommand { get; private set; } = null!;
     public AsyncRelayCommand ImportBookmarksCommand { get; private set; } = null!;
     public AsyncRelayCommand CopyFormattedBookmarksCommand { get; private set; } = null!;
+    public AsyncRelayCommand CopyBookmarksCommand { get; private set; } = null!;
+    public RelayCommand EnableSelectedBookmarksCommand { get; private set; } = null!;
+    public RelayCommand DisableSelectedBookmarksCommand { get; private set; } = null!;
 
     private void InitializeBookmarks()
     {
@@ -70,6 +73,44 @@ public sealed partial class MainWindowViewModel
         ExportBookmarksCommand = new AsyncRelayCommand(ExportBookmarksAsync, () => Bookmarks.HasBookmarks);
         ImportBookmarksCommand = new AsyncRelayCommand(ImportBookmarksAsync);
         CopyFormattedBookmarksCommand = new AsyncRelayCommand(CopyFormattedBookmarksAsync, () => Bookmarks.HasBookmarks);
+        CopyBookmarksCommand = new AsyncRelayCommand(CopySelectedBookmarksAsync, () => Bookmarks.SelectedItem is not null || Bookmarks.SelectedItems.Count > 0);
+        EnableSelectedBookmarksCommand = new RelayCommand(() => SetSelectedBookmarksEnabled(true), () => GetSelectedBookmarkEntries().Any(b => !b.Enabled));
+        DisableSelectedBookmarksCommand = new RelayCommand(() => SetSelectedBookmarksEnabled(false), () => GetSelectedBookmarkEntries().Any(b => b.Enabled));
+    }
+
+    private List<BookmarkEntry> GetSelectedBookmarkEntries()
+    {
+        if (Bookmarks.SelectedItems.Count > 0)
+            return Bookmarks.SelectedItems.ToList();
+        return Bookmarks.SelectedItem is { } selected ? new List<BookmarkEntry> { selected } : new List<BookmarkEntry>();
+    }
+
+    private async Task CopySelectedBookmarksAsync()
+    {
+        var entries = GetSelectedBookmarkEntries();
+        if (entries.Count == 0)
+            return;
+        var text = BookmarkPanelViewModel.FormatClipboardColumns(entries);
+        await CopyTextToClipboardAsync(text);
+        StatusMessage = entries.Count == 1 ? "Copied bookmark." : $"Copied {entries.Count} bookmarks.";
+    }
+
+    private void SetSelectedBookmarksEnabled(bool enabled)
+    {
+        var entries = GetSelectedBookmarkEntries();
+        if (entries.Count == 0)
+            return;
+        int changed = Bookmarks.SetSelectionEnabled(entries, enabled);
+        StatusMessage = enabled ? "Enabled selected bookmark(s)." : "Disabled selected bookmark(s).";
+        RaiseBookmarkCommandStates();
+    }
+
+    public int ApplyBookmarkLabels(IEnumerable<BookmarkEntry> entries, string? labelsText)
+    {
+        int count = Bookmarks.SetLabelsForEntries(entries, labelsText);
+        if (count > 0)
+            StatusMessage = count == 1 ? "Updated bookmark labels." : $"Updated labels for {count} bookmarks.";
+        return count;
     }
 
     private void OnBookmarksChanged()
@@ -101,6 +142,9 @@ public sealed partial class MainWindowViewModel
         ToggleMatchingBookmarksCommand?.RaiseCanExecuteChanged();
         ExportBookmarksCommand?.RaiseCanExecuteChanged();
         CopyFormattedBookmarksCommand?.RaiseCanExecuteChanged();
+        CopyBookmarksCommand?.RaiseCanExecuteChanged();
+        EnableSelectedBookmarksCommand?.RaiseCanExecuteChanged();
+        DisableSelectedBookmarksCommand?.RaiseCanExecuteChanged();
     }
 
     private bool CanToggleBookmark() =>

@@ -202,6 +202,7 @@
                     <MenuItem Click="CopyFullName_Click" Tag="CopyFullNameCommand" />
                     <MenuItem InputGesture="Ctrl+Shift+R" Click="AnalyzeContext_Click" Tag="Recreated_0220" />
                     <MenuItem Click="SearchMsdn_Click" Tag="Recreated_0867" />
+                    <MenuItem x:Name="GoToResourceItem" Click="GoToResource_Click" Tag="GoToResourceCommand" />
                     <Separator />
                     <MenuItem InputGesture="Ctrl+F" Click="Find_Click" Tag="Recreated_0707" />
                     <MenuItem InputGesture="Ctrl+H" Click="Replace_Click" Tag="Recreated_0708" />

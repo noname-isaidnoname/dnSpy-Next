@@ -474,5 +474,154 @@ public sealed class SearchParityTests
 		});
 		Assert.DoesNotContain(excluded.Results, r => ReferenceEquals(r.Assembly, framework));
 	}
+	[Fact]
+	public void AdvancedSearch_ResourceContainer_DecompilesBamlAndSearchesResourceElements()
+	{
+		var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "dnspy-search-resources", Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(dir);
+		var path = System.IO.Path.Combine(dir, "ResourceParity.dll");
+		try
+		{
+			var module = new ModuleDefUser("ResourceParity") { Mvid = Guid.NewGuid(), Kind = ModuleKind.Dll };
+			var elements = new List<ResourceElementOptions>
+			{
+				new() { Name = "Greeting", Type = ResourceElementType.String, StringValue = "hello-string-needle" },
+				new() { Name = "form.baml", Type = ResourceElementType.ByteArray, Data = CreateBamlHeader() },
+				new() { Name = "Serialized.txt", Type = ResourceElementType.SerializedType, TypeName = "System.String", Data = Encoding.UTF8.GetBytes("serialized-needle") },
+			};
+			var resourcesBytes = ResourceElementCodec.Write(module, elements);
+			module.Resources.Add(new EmbeddedResource("ResourceParity.resources", resourcesBytes));
+			module.Write(path, new ModuleWriterOptions(module));
+
+			using var workspace = new AssemblyWorkspace();
+			var assembly = workspace.LoadAssembly(path);
+			var service = new AssemblySearchService();
+			string? seenElement = null;
+			string? seenContainer = null;
+			var decompiler = new Func<LoadedAssembly, string, string?, byte[], CancellationToken, string?>(
+				(asm, container, element, data, ct) =>
+				{
+					seenContainer = container;
+					seenElement = element;
+					return "<Button Content=\"baml-needle\" />";
+				});
+
+			var stringHit = service.SearchAdvanced(workspace, new AdvancedSearchOptions
+			{
+				Query = "hello-string-needle",
+				Target = SearchTargetKind.Resource,
+				DecompileResources = true,
+			});
+			var stringResult = Assert.Single(stringHit.Results);
+			Assert.Equal("ResourceParity.resources", stringResult.ResourceName);
+			Assert.Equal("Greeting", stringResult.Title);
+			Assert.Contains("resource text", stringResult.Subtitle);
+
+			var bamlHit = service.SearchAdvanced(workspace, new AdvancedSearchOptions
+			{
+				Query = "baml-needle",
+				Target = SearchTargetKind.Resource,
+				DecompileResources = true,
+				ResourceDecompiler = decompiler,
+			});
+			var bamlResult = Assert.Single(bamlHit.Results);
+			Assert.Equal("ResourceParity.resources", bamlResult.ResourceName);
+			Assert.Equal("form.baml", bamlResult.Title);
+			Assert.Equal("ResourceParity.resources", seenContainer);
+			Assert.Equal("form.baml", seenElement);
+
+			var serializedHit = service.SearchAdvanced(workspace, new AdvancedSearchOptions
+			{
+				Query = "serialized-needle",
+				Target = SearchTargetKind.Resource,
+				DecompileResources = true,
+			});
+			Assert.Contains(serializedHit.Results, r => r.Title == "Serialized.txt" && r.ResourceName == "ResourceParity.resources");
+
+			var noDecompile = service.SearchAdvanced(workspace, new AdvancedSearchOptions
+			{
+				Query = "hello-string-needle",
+				Target = SearchTargetKind.Resource,
+				DecompileResources = false,
+				ResourceDecompiler = decompiler,
+			});
+			Assert.Empty(noDecompile.Results);
+
+			var byContainer = service.SearchAdvanced(workspace, new AdvancedSearchOptions
+			{
+				Query = "ResourceParity.resources",
+				Target = SearchTargetKind.Resource,
+				DecompileResources = false,
+			});
+			Assert.Contains(byContainer.Results, r => r.Title == "ResourceParity.resources" && r.ResourceName == "ResourceParity.resources");
+		}
+		finally
+		{
+			try { Directory.Delete(dir, true); } catch { }
+		}
+	}
+
+	private static byte[] CreateBamlHeader()
+	{
+		var bytes = new byte[32];
+		bytes[0] = 0x0C;
+		var sig = Encoding.Unicode.GetBytes("MSBAML");
+		Array.Copy(sig, 0, bytes, 4, sig.Length);
+		return bytes;
+	}
+
+	[Fact]
+	public void ResourceAccessorResolver_ResolvesGeneratedResourcesAccessor()
+	{
+		var module = new ModuleDefUser("ResourceAccessor") { Kind = ModuleKind.Dll };
+		var corlib = module.CorLibTypes.AssemblyRef;
+		var objectRef = new TypeRefUser(module, "System", "Object", corlib);
+		var resourcesClass = new TypeDefUser("NS.Properties", "Resources", objectRef)
+		{
+			Attributes = TypeAttributes.NotPublic | TypeAttributes.Class,
+		};
+		module.Types.Add(resourcesClass);
+		var rmType = new TypeRefUser(module, "System.Resources", "ResourceManager", corlib);
+		var cultureType = new TypeRefUser(module, "System.Globalization", "CultureInfo", corlib);
+		resourcesClass.Fields.Add(new FieldDefUser("resourceCulture", new FieldSig(cultureType.ToTypeSig()), FieldAttributes.Assembly | FieldAttributes.Static));
+		resourcesClass.Fields.Add(new FieldDefUser("resourceMan", new FieldSig(rmType.ToTypeSig()), FieldAttributes.Assembly | FieldAttributes.Static));
+
+		var ctor = new MemberRefUser(module, ".ctor",
+			MethodSig.CreateInstance(module.CorLibTypes.Void, module.CorLibTypes.String, new TypeRefUser(module, "System.Reflection", "Assembly", corlib).ToTypeSig()),
+			rmType);
+		var getter = new MethodDefUser("get_ResourceManager",
+			MethodSig.CreateStatic(rmType.ToTypeSig()),
+			MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig)
+		{
+			Body = new CilBody(),
+		};
+		getter.Body.Instructions.Add(Instruction.Create(OpCodes.Ldstr, "NS.Properties.Resources"));
+		getter.Body.Instructions.Add(Instruction.Create(OpCodes.Newobj, ctor));
+		getter.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
+		resourcesClass.Methods.Add(getter);
+
+		var getString = new MemberRefUser(module, "GetString", MethodSig.CreateInstance(module.CorLibTypes.String, module.CorLibTypes.String), rmType);
+		var prop = new PropertyDefUser("HelloResource", new PropertySig(true, module.CorLibTypes.String));
+		var accessor = new MethodDefUser("get_HelloResource",
+			MethodSig.CreateStatic(module.CorLibTypes.String),
+			MethodAttributes.Assembly | MethodAttributes.Static | MethodAttributes.HideBySig)
+		{
+			Body = new CilBody(),
+		};
+		accessor.Body.Instructions.Add(Instruction.Create(OpCodes.Call, getter));
+		accessor.Body.Instructions.Add(Instruction.Create(OpCodes.Ldstr, "HelloResource"));
+		accessor.Body.Instructions.Add(Instruction.Create(OpCodes.Callvirt, getString));
+		accessor.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
+		resourcesClass.Methods.Add(accessor);
+		prop.GetMethod = accessor;
+
+		var target = ResourceAccessorResolver.TryResolve(prop);
+		Assert.NotNull(target);
+		Assert.Equal("NS.Properties.Resources.resources", target!.ResourcesFilename);
+		Assert.Equal("HelloResource", target.ResourceName);
+		Assert.NotNull(ResourceAccessorResolver.TryResolve(accessor));
+		Assert.Null(ResourceAccessorResolver.TryResolve(resourcesClass));
+	}
+
 }
 

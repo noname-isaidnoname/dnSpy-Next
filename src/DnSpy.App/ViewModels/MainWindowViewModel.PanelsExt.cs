@@ -24,11 +24,7 @@ public sealed partial class MainWindowViewModel
             if (!StringSearcher.HasSearched)
                 _ = StringSearcher.StartSearchIfNotStartedAsync();
         });
-        ShowVisualBasicReplCommand = new RelayCommand(() =>
-        {
-            SetReplLanguage("VB");
-            ShowBottomDock(BottomDockTab.Scripting);
-        });
+        ShowVisualBasicReplCommand = new RelayCommand(() => ShowToolWindow(ToolWindowIds.ReplVb));
         foreach (var line in _settingsService.Current.McpLogMessages)
             McpLog.Add(line);
     }

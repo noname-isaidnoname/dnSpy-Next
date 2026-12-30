@@ -186,6 +186,26 @@ public sealed class ReplEditorView : UserControl
 
 	public void SelectAll() => _editor.SelectAll();
 
+	public void SelectCurrentWord()
+	{
+		var doc = _editor.Document;
+		if (doc is null)
+			return;
+		string text = doc.Text;
+		int pos = Math.Clamp(_editor.CaretOffset, 0, text.Length);
+		static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_';
+		if (pos < text.Length && !IsWordChar(text[pos]) && pos > 0 && IsWordChar(text[pos - 1]))
+			pos--;
+		if (pos >= text.Length || !IsWordChar(text[pos]))
+			return;
+		int start = pos;
+		while (start > 0 && IsWordChar(text[start - 1])) start--;
+		int end = pos;
+		while (end < text.Length && IsWordChar(text[end])) end++;
+		_editor.Select(start, end - start);
+		_editor.CaretOffset = end;
+	}
+
 	public string GetSelectionText() => _editor.SelectedText ?? "";
 
 	public void Copy() => _editor.Copy();

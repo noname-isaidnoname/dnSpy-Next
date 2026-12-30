@@ -1121,6 +1121,9 @@ public sealed class AnalysisItemViewModel : ObservableObject
 		GoToReferenceInCodeNewTabCommand = new RelayCommand(() => _ = main.GoToAnalysisReferenceAsync(Item, newTab: true), () => CanNavigate);
 		AnalyzeCommand = new RelayCommand(() => _ = main.AnalyzeAnalysisItemAsync(this), () => CanNavigate);
 		CopyCommand = new RelayCommand(() => _ = main.CopyAnalysisItemAsTextAsync(this));
+		CopyMDTokenCommand = new RelayCommand(() => _ = main.CopyAnalysisItemTokenAsync(this), () => Item.Token != 0);
+		CopyFullNameCommand = new RelayCommand(() => _ = main.CopyAnalysisItemFullNameAsync(this));
+		SearchMsdnCommand = new RelayCommand(() => _ = main.SearchMsdnForAnalysisItemAsync(this));
 		ToggleExpandCommand = new AsyncRelayCommand(ToggleExpandAsync, () => IsExpandable && !IsLoadingChildren);
 		ApplyAppearance();
 	}
@@ -1142,6 +1145,9 @@ public sealed class AnalysisItemViewModel : ObservableObject
 	public ICommand GoToReferenceInCodeNewTabCommand { get; }
 	public ICommand AnalyzeCommand { get; }
 	public ICommand CopyCommand { get; }
+	public ICommand CopyMDTokenCommand { get; }
+	public ICommand CopyFullNameCommand { get; }
+	public ICommand SearchMsdnCommand { get; }
 	public AsyncRelayCommand ToggleExpandCommand { get; }
 	public AnalysisGroupViewModel? Group { get; internal set; }
 	public AnalysisRootViewModel? Root { get; internal set; }
@@ -1319,6 +1325,18 @@ public sealed class AnalysisRootViewModel : ObservableObject
 {
 	private bool _isActive;
 	private bool _isExpanded = true;
+
+	public AnalysisRootViewModel()
+	{
+		CopyMDTokenCommand = new RelayCommand(() => _ = Owner?.CopyAnalysisRootTokenAsync(this), () => Token != 0);
+		CopyFullNameCommand = new RelayCommand(() => _ = (Owner?.CopyAnalysisRootFullNameAsync(this) ?? Task.CompletedTask));
+		SearchMsdnCommand = new RelayCommand(() => _ = (Owner?.SearchMsdnForAnalysisRootAsync(this) ?? Task.CompletedTask));
+	}
+
+	internal MainWindowViewModel? Owner { get; set; }
+	public ICommand CopyMDTokenCommand { get; }
+	public ICommand CopyFullNameCommand { get; }
+	public ICommand SearchMsdnCommand { get; }
 
 	public string Key { get; init; } = "";
 	public string AssemblyId { get; internal set; } = "";
@@ -1576,7 +1594,7 @@ public sealed class AnalyzerPanelViewModel : ObservableObject
 				: null);
 		if (root is null)
 		{
-			root = new AnalysisRootViewModel { Key = rootKey };
+			root = new AnalysisRootViewModel { Key = rootKey, Owner = _main };
 			Roots.Add(root);
 		}
 		else

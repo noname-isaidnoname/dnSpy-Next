@@ -1121,3 +1121,19 @@ instead.
   (`Name/Version_Culture_PublicKeyToken`) rather than the file's assembly metadata; use
   `GacCatalog` for GAC/FileLists lookups and inject a registry store (`WindowsShellIntegrationService`)
   for cross-platform tests.
+
+### 57. Detaching DocumentArea re-instantiates CodeDocumentView (12/30/2026 05:46 PM)
+* Calling `MainAreaGrid.Children.Clear()` (or otherwise detaching `DocumentArea` from the visual
+  tree) before re-adding it makes the ContentControl inside the tab-group DataTemplate recreate its
+  `CodeDocumentView`; test/automation variables that captured the old view become stale and
+  `TopLevel.GetTopLevel(view)` returns null (so `CodeDocumentView.Main` is null and status looks
+  unchanged). Tool-window layout changes must remove only non-document children from
+  `MainAreaGrid` and keep `DocumentArea` attached in place.
+* `MoveToolWindowContentToPool` must skip controls already parked in the pool; reparenting an
+  already-pooled control on every layout refresh also detaches live views unnecessarily.
+
+### 58. Avalonia KeyGesture cannot represent multi-key chords (12/30/2026 05:46 PM)
+* Avalonia `KeyGesture` is sealed and parses only one key plus modifiers, so baseline chords such as
+  `Ctrl+E, Ctrl+W` cannot be assigned directly. The app represents them with `ChordMenuHeader`, a
+  `StackPanel` whose `ToString()` returns the plain chord label so existing header lookups and
+  visual rendering both work; do not replace it with `KeyGesture.Parse`.
