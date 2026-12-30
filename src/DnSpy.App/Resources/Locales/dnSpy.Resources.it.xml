@@ -4982,54 +4982,854 @@
   </data>
 
 <data name="Recreated_2000">
-    <value>Show module-load messages</value>
+    <value>Mostra messaggi di caricamento modulo</value>
   </data>
 <data name="Recreated_2001">
-    <value>Show module-unload messages</value>
+    <value>Mostra messaggi di scaricamento modulo</value>
   </data>
 <data name="Recreated_2002">
-    <value>Show step-filtering messages</value>
+    <value>Mostra messaggi di filtro dei passaggi</value>
   </data>
 <data name="Recreated_2003">
-    <value>Show Managed Debugging Assistant (MDA) messages</value>
+    <value>Mostra messaggi di Managed Debugging Assistant (MDA)</value>
   </data>
 <data name="Recreated_2004">
-    <value>Show process exit messages</value>
+    <value>Mostra messaggi di uscita processo</value>
   </data>
 <data name="Recreated_2005">
-    <value>Show thread exit messages</value>
+    <value>Mostra messaggi di uscita thread</value>
   </data>
 <data name="Recreated_2006">
-    <value>Show instruction pointer offset</value>
+    <value>Mostra offset del puntatore all'istruzione</value>
   </data>
 <data name="Recreated_2007">
-    <value>Debug engine</value>
+    <value>Motore di debug</value>
   </data>
 <data name="Recreated_2008">
-    <value>Language</value>
+    <value>Lingua</value>
   </data>
 <data name="Recreated_2009">
-    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+    <value>Usa la valutazione delle espressioni C# o Visual Basic per il motore di debug selezionato.</value>
   </data>
 <data name="Recreated_2010">
-    <value>Continue All</value>
+    <value>Continua tutto</value>
   </data>
 <data name="Recreated_2011">
-    <value>Break All Processes</value>
+    <value>Interrompi tutti i processi</value>
   </data>
 <data name="Recreated_2012">
-    <value>Detach All</value>
+    <value>Scollega tutto</value>
   </data>
 <data name="Recreated_2013">
-    <value>Terminate All</value>
+    <value>Termina tutto</value>
   </data>
 <data name="Recreated_2014">
-    <value>Step Into Current Process</value>
+    <value>Passa dentro nel processo corrente</value>
   </data>
 <data name="Recreated_2015">
-    <value>Step Over Current Process</value>
+    <value>Passa oltre nel processo corrente</value>
   </data>
 <data name="Recreated_2016">
-    <value>Step Out Current Process</value>
+    <value>Passa fuori dal processo corrente</value>
+  </data>
+
+<data name="Recreated_5000">
+    <value>Cerca tipi, membri, stringhe, risorse…</value>
+  </data>
+<data name="Recreated_5001">
+    <value>Cerca</value>
+  </data>
+<data name="Recreated_5002">
+    <value>Cosa cercare</value>
+  </data>
+<data name="Recreated_5003">
+    <value>Membri</value>
+  </data>
+<data name="Recreated_5004">
+    <value>Stringhe</value>
+  </data>
+<data name="Recreated_5005">
+    <value>Tipo generico</value>
+  </data>
+<data name="Recreated_5006">
+    <value>Tipo non-generico</value>
+  </data>
+<data name="Recreated_5007">
+    <value>Letterale</value>
+  </data>
+<data name="Recreated_5008">
+    <value>Parametro o variabile locale</value>
+  </data>
+<data name="Recreated_5009">
+    <value>Dove cercare</value>
+  </data>
+<data name="Recreated_5010">
+    <value>Tutti i file</value>
+  </data>
+<data name="Recreated_5011">
+    <value>File selezionati</value>
+  </data>
+<data name="Recreated_5012">
+    <value>File nella stessa cartella</value>
+  </data>
+<data name="Recreated_5013">
+    <value>Tipo selezionato</value>
+  </data>
+<data name="Recreated_5014">
+    <value>Trova parole intere</value>
+  </data>
+<data name="Recreated_5015">
+    <value>Distingui maiuscole/minuscole</value>
+  </data>
+<data name="Recreated_5016">
+    <value>Ricerca con distinzione tra maiuscole e minuscole</value>
+  </data>
+<data name="Recreated_5017">
+    <value>Corrispondi a qualsiasi termine</value>
+  </data>
+<data name="Recreated_5018">
+    <value>Trova elementi che contengono almeno un termine separato da spazi (altrimenti tutti i termini devono corrispondere)</value>
+  </data>
+<data name="Recreated_5019">
+    <value>Decompila risorse</value>
+  </data>
+<data name="Recreated_5020">
+    <value>Cerca anche nel testo/dati delle risorse oltre che nei nomi delle risorse</value>
+  </data>
+<data name="Recreated_5021">
+    <value>Cerca assembly del framework</value>
+  </data>
+<data name="Recreated_5022">
+    <value>Includi gli assembly del framework caricati nell'area di lavoro</value>
+  </data>
+<data name="Recreated_5023">
+    <value>Includi tipi e membri generati dal compilatore</value>
+  </data>
+<data name="Recreated_5024">
+    <value>Espressione regolare</value>
+  </data>
+<data name="Recreated_5025">
+    <value>Interpreta la query come espressione regolare (supporta anche la sintassi /regex/)</value>
+  </data>
+<data name="Recreated_5026">
+    <value>Ricerca in tempo reale (500 ms)</value>
+  </data>
+<data name="Recreated_5027">
+    <value>Cerca automaticamente 500 ms dopo la digitazione o la modifica delle opzioni</value>
+  </data>
+<data name="Recreated_5028">
+    <value>Evidenzia sintassi dei risultati</value>
+  </data>
+<data name="Recreated_5029">
+    <value>Colora i titoli dei risultati in base al tipo di simbolo</value>
+  </data>
+<data name="Recreated_5030">
+    <value>Prova un nome di tipo come TaskBoard, un membro come StreamAsync, un nome di risorsa o un letterale stringa.</value>
+  </data>
+<data name="Recreated_5031">
+    <value>Mostra output da:</value>
+  </data>
+<data name="Recreated_5032">
+    <value>Seleziona l'origine dell'output</value>
+  </data>
+<data name="Recreated_5033">
+    <value>Cancella tutto (Ctrl+L)</value>
+  </data>
+<data name="Recreated_5034">
+    <value>Salva (Ctrl+S)</value>
+  </data>
+<data name="Recreated_5035">
+    <value>Filtra output…</value>
+  </data>
+<data name="Recreated_5036">
+    <value>Marche temporali</value>
+  </data>
+<data name="Recreated_5037">
+    <value>Zoom output (%)</value>
+  </data>
+<data name="Recreated_5038">
+    <value>Token di metadati</value>
+  </data>
+<data name="Recreated_5039">
+    <value>Mostra i token di metadati (@XXXXXXXX) sui risultati dell'analisi</value>
+  </data>
+<data name="Recreated_5040">
+    <value>Evidenzia</value>
+  </data>
+<data name="Recreated_5041">
+    <value>Evidenzia sintassi delle etichette dei risultati</value>
+  </data>
+<data name="Recreated_5042">
+    <value>Copia i risultati selezionati come testo rientrato con tabulazioni</value>
+  </data>
+<data name="Recreated_5043">
+    <value>Rimuovi</value>
+  </data>
+<data name="Recreated_5044">
+    <value>Rimuovi il target analizzato selezionato (Canc)</value>
+  </data>
+<data name="Recreated_5045">
+    <value>Rimuovi tutti i target analizzati</value>
+  </data>
+<data name="Recreated_5046">
+    <value>Espandi/comprimi questo target analizzato</value>
+  </data>
+<data name="Recreated_5047">
+    <value>Rimuovi target analizzato (Canc)</value>
+  </data>
+<data name="Recreated_5048">
+    <value>Espandi riferimenti</value>
+  </data>
+<data name="Recreated_5049">
+    <value>Apri ›</value>
+  </data>
+<data name="Recreated_5050">
+    <value>Caricamento…</value>
+  </data>
+<data name="Recreated_5051">
+    <value>Qualsiasi corrispondenza</value>
+  </data>
+<data name="Recreated_5052">
+    <value>Decompila risorse</value>
+  </data>
+<data name="Recreated_5053">
+    <value>Cerca assembly del framework</value>
+  </data>
+<data name="Recreated_5054">
+    <value>Cerca membri generati dal compilatore</value>
+  </data>
+<data name="Recreated_5055">
+    <value>Vai al riferimento nel codice</value>
+  </data>
+<data name="Recreated_5056">
+    <value>Vai al riferimento nel codice (nuova scheda)</value>
+  </data>
+<data name="Recreated_5057">
+    <value>Mostra token di metadati</value>
+  </data>
+<data name="Recreated_5058">
+    <value>Espansione con un solo clic</value>
+  </data>
+<data name="Recreated_5059">
+    <value>Cerca letterali stringa, costanti o argomenti di attributo…</value>
+  </data>
+<data name="Recreated_5060">
+    <value>Nuova scansione dell'area di lavoro (F5)</value>
+  </data>
+<data name="Recreated_5061">
+    <value>Esegui di nuovo la scansione dei riferimenti stringa</value>
+  </data>
+<data name="Recreated_5062">
+    <value>Tipo</value>
+  </data>
+<data name="Recreated_5063">
+    <value>Referenziante</value>
+  </data>
+<data name="Recreated_5064">
+    <value>Apri riferimento</value>
+  </data>
+<data name="Recreated_5065">
+    <value>Corrispondi a stringa formattata</value>
+  </data>
+<data name="Recreated_5066">
+    <value>Generato dal compilatore</value>
+  </data>
+<data name="Recreated_5067">
+    <value>Filtro:</value>
+  </data>
+<data name="Recreated_5068">
+    <value>Filtra i risultati correnti…</value>
+  </data>
+<data name="Recreated_5069">
+    <value>Copia formattato</value>
+  </data>
+<data name="Recreated_5070">
+    <value>Copia grezzo</value>
+  </data>
+<data name="Recreated_5071">
+    <value>Vai al riferimento nel codice (doppio clic)</value>
+  </data>
+<data name="Recreated_5072">
+    <value>Vai al riferimento nel codice (nuova scheda)</value>
+  </data>
+<data name="Recreated_5073">
+    <value>Il membro contenente questo riferimento stringa non è stato trovato.</value>
+  </data>
+<data name="Recreated_5074">
+    <value>Trova riferimenti stringa nel modulo</value>
+  </data>
+<data name="Recreated_5075">
+    <value>Copia tutto</value>
+  </data>
+<data name="Recreated_5076">
+    <value>Mostra spazio virtuale</value>
+  </data>
+<data name="Recreated_5077">
+    <value>Vai a</value>
+  </data>
+<data name="Recreated_5078">
+    <value>Etichette (separate da virgole):</value>
+  </data>
+<data name="Recreated_5079">
+    <value>etichetta1, etichetta2</value>
+  </data>
+<data name="Recreated_5080">
+    <value>Guida alla ricerca dei segnalibri</value>
+  </data>
+<data name="Recreated_5081">
+    <value>Rimuovi i segnalibri selezionati</value>
+  </data>
+<data name="Recreated_5082">
+    <value>Esporta selezionati…</value>
+  </data>
+<data name="Recreated_5083">
+    <value>Mostra nomi dei moduli</value>
+  </data>
+<data name="Recreated_5084">
+    <value>Mostra nomi dei parametri</value>
+  </data>
+<data name="Recreated_5085">
+    <value>Taglia</value>
+  </data>
+<data name="Recreated_5086">
+    <value>Copia codice</value>
+  </data>
+<data name="Recreated_5087">
+    <value>Controllo aggiornamenti…</value>
+  </data>
+<data name="Recreated_5088">
+    <value>Aggiornamento disponibile</value>
+  </data>
+<data name="Recreated_5089">
+    <value>Informazioni su versione ed estensioni copiate.</value>
+  </data>
+<data name="Recreated_5090">
+    <value>dnSpy Next è una ricostruzione multipiattaforma indipendente ispirata a dnSpy / dnSpyEx (GPLv3).</value>
+  </data>
+<data name="Recreated_5091">
+    <value>Nuovo elenco</value>
+  </data>
+<data name="Recreated_5092">
+    <value>Nuovo elenco assembly</value>
+  </data>
+<data name="Recreated_5093">
+    <value>Nome elenco:</value>
+  </data>
+<data name="Recreated_5094">
+    <value>Aggiungi file all'elenco</value>
+  </data>
+<data name="Recreated_5095">
+    <value>Variabili locali e parametri</value>
+  </data>
+<data name="Recreated_5096">
+    <value>Costanti</value>
+  </data>
+<data name="Recreated_5097">
+    <value>Metodi di estensione</value>
+  </data>
+<data name="Recreated_5098">
+    <value>Interfacce</value>
+  </data>
+<data name="Recreated_5099">
+    <value>Classi</value>
+  </data>
+<data name="Recreated_5100">
+    <value>Moduli</value>
+  </data>
+<data name="Recreated_5101">
+    <value>Strutture</value>
+  </data>
+<data name="Recreated_5102">
+    <value>Enumerazioni</value>
+  </data>
+<data name="Recreated_5103">
+    <value>Delegati</value>
+  </data>
+<data name="Recreated_5104">
+    <value>Spazi dei nomi</value>
+  </data>
+<data name="Recreated_5105">
+    <value>Parole chiave</value>
+  </data>
+<data name="Recreated_5106">
+    <value>Frammenti di codice</value>
+  </data>
+<data name="Recreated_5107">
+    <value>Elimina</value>
+  </data>
+<data name="Recreated_5108">
+    <value>Modifica impostazioni</value>
+  </data>
+<data name="Recreated_5109">
+    <value>Punto di traccia</value>
+  </data>
+<data name="Recreated_5110">
+    <value>CTRL + clic per aprire</value>
+  </data>
+<data name="Recreated_5111">
+    <value>Seleziona parola corrente</value>
+  </data>
+<data name="Recreated_5112">
+    <value>Taglia riga</value>
+  </data>
+<data name="Recreated_5113">
+    <value>Elimina riga</value>
+  </data>
+<data name="Recreated_5114">
+    <value>Apri riga sopra</value>
+  </data>
+<data name="Recreated_5115">
+    <value>Apri riga sotto</value>
+  </data>
+<data name="Recreated_5116">
+    <value>Trasponi carattere</value>
+  </data>
+<data name="Recreated_5117">
+    <value>Trasponi parola</value>
+  </data>
+<data name="Recreated_5118">
+    <value>Trasponi riga</value>
+  </data>
+<data name="Recreated_5119">
+    <value>Elimina parola a sinistra</value>
+  </data>
+<data name="Recreated_5120">
+    <value>Elimina parola a destra</value>
+  </data>
+<data name="Recreated_5121">
+    <value>Sposta righe su</value>
+  </data>
+<data name="Recreated_5122">
+    <value>Sposta righe giù</value>
+  </data>
+<data name="Recreated_5123">
+    <value>Rientra selezione</value>
+  </data>
+<data name="Recreated_5124">
+    <value>Riduci rientro selezione</value>
+  </data>
+<data name="Recreated_5125">
+    <value>Maiuscolo</value>
+  </data>
+<data name="Recreated_5126">
+    <value>Minuscolo</value>
+  </data>
+<data name="Recreated_5127">
+    <value>Titolo maiuscolo</value>
+  </data>
+<data name="Recreated_5128">
+    <value>Inverti maiuscole/minuscole</value>
+  </data>
+<data name="Recreated_5129">
+    <value>Converti tabulazioni in spazi</value>
+  </data>
+<data name="Recreated_5130">
+    <value>Converti spazi in tabulazioni</value>
+  </data>
+<data name="Recreated_5131">
+    <value>Ricerca incrementale all'indietro</value>
+  </data>
+<data name="Recreated_5132">
+    <value>Compila</value>
+  </data>
+<data name="Recreated_5133">
+    <value>Doppio clic per andare al segnalibro; clic destro per le azioni sul segnalibro</value>
+  </data>
+<data name="Recreated_5134">
+    <value>Il clic attiva/disattiva; il doppio clic modifica le impostazioni; Ctrl+F9 attiva/disattiva</value>
+  </data>
+<data name="Recreated_5135">
+    <value>È richiesto un percorso di file.</value>
+  </data>
+<data name="Recreated_5136">
+    <value>Il file del documento esadecimale non è stato trovato.</value>
+  </data>
+<data name="Recreated_5137">
+    <value>Il documento è troppo grande per essere materializzato come matrice di byte.</value>
+  </data>
+<data name="Recreated_5138">
+    <value>Il documento esadecimale è in sola lettura.</value>
+  </data>
+<data name="Recreated_5139">
+    <value>I dati sono troppo grandi per un blob di metadati.</value>
+  </data>
+<data name="Recreated_5140">
+    <value>Byte</value>
+  </data>
+<data name="Recreated_5141">
+    <value>Seleziona i byte da mostrare.</value>
+  </data>
+<data name="Recreated_5142">
+    <value>Nessun file annidato in corrispondenza del cursore.</value>
+  </data>
+<data name="Recreated_5143">
+    <value>Nessun riferimento al valore del campo in corrispondenza del cursore.</value>
+  </data>
+<data name="Recreated_5144">
+    <value>Nessun codice o struttura in corrispondenza del cursore.</value>
+  </data>
+<data name="Recreated_5145" xml:space="preserve">
+    <value>Scostamento: </value>
+  </data>
+<data name="Recreated_5146" xml:space="preserve">
+    <value>RVA: </value>
+  </data>
+<data name="Recreated_5147" xml:space="preserve">
+    <value>Offset file: </value>
+  </data>
+<data name="Recreated_5148" xml:space="preserve">
+    <value>Byte: </value>
+  </data>
+<data name="Recreated_5149" xml:space="preserve">
+    <value>ASCII: </value>
+  </data>
+<data name="Recreated_5150" xml:space="preserve">
+    <value>UTF-8: </value>
+  </data>
+<data name="Recreated_5151" xml:space="preserve">
+    <value>Valore: </value>
+  </data>
+<data name="Recreated_5152">
+    <value>Aggiornato dal file</value>
+  </data>
+<data name="Recreated_5153">
+    <value>Aggiornato</value>
+  </data>
+<data name="Recreated_5154">
+    <value>In sospeso</value>
+  </data>
+<data name="Recreated_5155">
+    <value>Verificato</value>
+  </data>
+<data name="Recreated_5156">
+    <value>Non verificato</value>
+  </data>
+<data name="Recreated_5157">
+    <value>nessuna mappatura sorgente PDB</value>
+  </data>
+<data name="Recreated_5158">
+    <value>Impossibile aprire il disassemblaggio (IL) per il documento corrente.</value>
+  </data>
+<data name="Recreated_5159">
+    <value>Esegui fino al cursore richiede che il debugger sia in pausa.</value>
+  </data>
+<data name="Recreated_5160">
+    <value>Il debugger non è in pausa.</value>
+  </data>
+<data name="Recreated_5161">
+    <value>Il frame dello stack corrente non ha una posizione nel sorgente.</value>
+  </data>
+<data name="Recreated_5162">
+    <value>Il frame selezionato non ha una posizione nel sorgente per Esegui fino al cursore.</value>
+  </data>
+<data name="Recreated_5163">
+    <value>Nessuna finestra del debugger attiva.</value>
+  </data>
+<data name="Recreated_5164">
+    <value>Per Imposta istruzione successiva è richiesta una posizione nel sorgente in stato di arresto.</value>
+  </data>
+<data name="Recreated_5165">
+    <value>Aperto il disassemblaggio IL gestito (etichettato IL (managed)) per il frame corrente.</value>
+  </data>
+<data name="Recreated_5166">
+    <value>Aperto il disassemblaggio nativo per il frame corrente.</value>
+  </data>
+<data name="Recreated_5167">
+    <value>Tutti gli assembly caricati</value>
+  </data>
+<data name="Recreated_5168">
+    <value>Scansione degli assembly caricati…</value>
+  </data>
+<data name="Recreated_5169">
+    <value>Letterale stringa formattato copiato.</value>
+  </data>
+<data name="Recreated_5170">
+    <value>Letterale stringa grezzo copiato.</value>
+  </data>
+<data name="Recreated_5171">
+    <value>Cerca negli assembly caricati per tipo, membro o letterale stringa.</value>
+  </data>
+<data name="Recreated_5172">
+    <value>Non è ancora stato analizzato nulla</value>
+  </data>
+<data name="Recreated_5173">
+    <value>Seleziona un tipo o membro in Assembly Explorer, poi scegli Analizza (o premi Ctrl+Maiusc+R).</value>
+  </data>
+<data name="Recreated_5174">
+    <value>Analisi di metadati IL e grafo delle chiamate…</value>
+  </data>
+<data name="Recreated_5175">
+    <value>Letterali stringa</value>
+  </data>
+<data name="Recreated_5176">
+    <value>Riferimenti assembly</value>
+  </data>
+<data name="Recreated_5177">
+    <value>Riferimenti modulo</value>
+  </data>
+<data name="Recreated_5178">
+    <value>Risultati</value>
+  </data>
+<data name="Recreated_5179">
+    <value>Parametri</value>
+  </data>
+<data name="Recreated_5180">
+    <value>Variabili locali</value>
+  </data>
+<data name="Recreated_5181">
+    <value>Assembly</value>
+  </data>
+<data name="Recreated_5182">
+    <value>Letterali</value>
+  </data>
+<data name="Recreated_5183">
+    <value>elemento</value>
+  </data>
+<data name="Recreated_5184">
+    <value>Tipo base</value>
+  </data>
+<data name="Recreated_5185">
+    <value>(documento)</value>
+  </data>
+<data name="Recreated_5186">
+    <value>1 voce</value>
+  </data>
+<data name="Recreated_5187">
+    <value>{0:N0} voci</value>
+  </data>
+<data name="Recreated_5188">
+    <value>1 segnalibro</value>
+  </data>
+<data name="Recreated_5189">
+    <value>{0:N0} segnalibri</value>
+  </data>
+<data name="Recreated_5190">
+    <value>Segnalibro — {0}:{1}</value>
+  </data>
+<data name="Recreated_5191">
+    <value>Modulo: {0}</value>
+  </data>
+<data name="Recreated_5192">
+    <value>Etichette: {0}</value>
+  </data>
+<data name="Recreated_5193" xml:space="preserve">
+    <value>Filtri di colonna (anteponi un termine con una colonna e uno spazio; aggiungi ! per invertire):
+-n &lt;text&gt;  Nome
+-l &lt;text&gt;  Etichette
+-o &lt;text&gt;  Posizione
+-m &lt;text&gt;  Modulo
+
+Accettati anche: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&gt;. I termini senza colonna corrispondono a tutte le colonne. Tutti i termini sono in AND.</value>
+  </data>
+<data name="Recreated_5194">
+    <value>{0} di {1} segnalibro</value>
+  </data>
+<data name="Recreated_5195">
+    <value>{0} assembly</value>
+  </data>
+<data name="Recreated_5196">
+    <value>Ricerca di "{0}"…</value>
+  </data>
+<data name="Recreated_5197">
+    <value>Errore di ricerca: {0}</value>
+  </data>
+<data name="Recreated_5198">
+    <value>Ricerca non riuscita: {0}</value>
+  </data>
+<data name="Recreated_5199">
+    <value>Espressione regolare non valida: {0}</value>
+  </data>
+<data name="Recreated_5200">
+    <value>Troppi risultati: limite di risultati raggiunto a {0:N0} corrispondenze (visualizzate {1:N0}). Affina la ricerca.</value>
+  </data>
+<data name="Recreated_5201">
+    <value>Nessuna corrispondenza per "{0}"</value>
+  </data>
+<data name="Recreated_5202">
+    <value>1 corrispondenza per "{0}"</value>
+  </data>
+<data name="Recreated_5203">
+    <value>{0:N0} corrispondenze per "{1}"</value>
+  </data>
+<data name="Recreated_5204">
+    <value>{0} — {1} gruppi, {2} elementi</value>
+  </data>
+<data name="Recreated_5205">
+    <value>Trova riferimenti stringa nel modulo — {0}</value>
+  </data>
+<data name="Recreated_5206">
+    <value>.NET {0} · {1}</value>
+  </data>
+<data name="Recreated_5207">
+    <value>Profilo: {0}</value>
+  </data>
+<data name="Recreated_5208">
+    <value>Controllo aggiornamenti non riuscito: {0}</value>
+  </data>
+<data name="Recreated_5209">
+    <value>Stai usando l'ultima versione (v{0}).</value>
+  </data>
+<data name="Recreated_5210">
+    <value>Nuova versione v{0} disponibile.</value>
+  </data>
+<data name="Recreated_5211" xml:space="preserve">
+    <value>È disponibile una versione più recente v{0}.
+{1}</value>
+  </data>
+<data name="Recreated_5212">
+    <value>{0} file nell'elenco '{1}' non esistono più.</value>
+  </data>
+<data name="Recreated_5213">
+    <value>{0} file visualizzati: {1}</value>
+  </data>
+<data name="Recreated_5214">
+    <value>{0} file visualizzati: {1} · {2} mancanti</value>
+  </data>
+<data name="Recreated_5215">
+    <value>{0} all'interno di {1}</value>
+  </data>
+<data name="Recreated_5216">
+    <value>Token: 0x{0:X8}</value>
+  </data>
+<data name="Recreated_5217">
+    <value>Riga {0}</value>
+  </data>
+<data name="Recreated_5218">
+    <value>Riga {0}: {1}</value>
+  </data>
+<data name="Recreated_5219">
+    <value>Condizione (quando cambia): {0}</value>
+  </data>
+<data name="Recreated_5220">
+    <value>Condizione: {0}</value>
+  </data>
+<data name="Recreated_5221">
+    <value>Conteggio colpi: {0}</value>
+  </data>
+<data name="Recreated_5222">
+    <value>Filtro: {0}</value>
+  </data>
+<data name="Recreated_5223">
+    <value>Registro: {0}</value>
+  </data>
+<data name="Recreated_5224">
+    <value>Log (interruzione): {0}</value>
+  </data>
+<data name="Recreated_5225">
+    <value>Impossibile impostare un punto di interruzione in {0}:{1} — {2}</value>
+  </data>
+<data name="Recreated_5226">
+    <value>Nessuna mappatura sorgente PDB per {0}; aggiunte {1} funzioni di ingresso metodo {2} tramite DAP setFunctionBreakpoints (Type::Method).</value>
+  </data>
+<data name="Recreated_5227">
+    <value>Nessun metodo mappato al sorgente o punto di interruzione di funzione trovato per {0} (PDB mancante o metodi senza punti di sequenza).</value>
+  </data>
+<data name="Recreated_5228">
+    <value>({0} percorsi sorgente PDB assenti dal disco; inviati come punti di interruzione con percorso PDB e netcoredbg potrebbe comunque associarli tramite PDB)</value>
+  </data>
+<data name="Recreated_5229">
+    <value>Aggiunti {0} {1} per {2}.{3}</value>
+  </data>
+<data name="Recreated_5230">
+    <value>I punti di interruzione di classe per {0} esistono già.</value>
+  </data>
+<data name="Recreated_5231">
+    <value>Interrompi quando viene generata {0}.</value>
+  </data>
+<data name="Recreated_5232">
+    <value>Nessun documento aperto mappa {0}:{1}.</value>
+  </data>
+<data name="Recreated_5233">
+    <value>Impossibile impostare un punto di interruzione temporaneo in {0}:{1}.</value>
+  </data>
+<data name="Recreated_5234">
+    <value>Esecuzione fino al cursore ({0}:{1})…</value>
+  </data>
+<data name="Recreated_5235">
+    <value>File di origine non trovato: {0}</value>
+  </data>
+<data name="Recreated_5236">
+    <value>Impossibile aprire il file di origine: {0}</value>
+  </data>
+<data name="Recreated_5237">
+    <value>Disassemblaggio (fallback IL) non disponibile: il modulo '{0}' non è caricato nell'area di lavoro.</value>
+  </data>
+<data name="Recreated_5238">
+    <value>Aperto il disassemblaggio IL (fallback per il disassemblaggio nativo; l'adattatore non ha DAP disassemble) per {0}.</value>
+  </data>
+<data name="Recreated_5239">
+    <value>Aperto {0} per il riferimento stringa {1}</value>
+  </data>
+<data name="Recreated_5240">
+    <value>Nessun riferimento corrisponde a "{0}"</value>
+  </data>
+<data name="Recreated_5241">
+    <value>{0:N0} riferimenti in {1:0} ms</value>
+  </data>
+<data name="Recreated_5242">
+    <value>{0:N0} riferimenti in {1:0} ms (troncati)</value>
+  </data>
+<data name="Recreated_5243">
+    <value>Visualizzazione byte 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5244">
+    <value>Visualizzazione di tutti i {0:N0} byte</value>
+  </data>
+<data name="Recreated_5245">
+    <value>File selezionato ({0:N0} byte)</value>
+  </data>
+<data name="Recreated_5246">
+    <value>File annidato selezionato 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5247">
+    <value>Campo selezionato 0x{0:X}..0x{1:X}</value>
+  </data>
+<data name="Recreated_5248">
+    <value>Selezionato {0}</value>
+  </data>
+<data name="Recreated_5249">
+    <value>Seguito il riferimento a 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5250">
+    <value>Seguito il riferimento a 0x{0:X}</value>
+  </data>
+<data name="Recreated_5251">
+    <value>Spostato a 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_5252">
+    <value>Spostato al token di metadati 0x{0:X8} ({1})</value>
+  </data>
+<data name="Recreated_5253">
+    <value>Cancellati {0} byte in 0x{1:X}</value>
+  </data>
+<data name="Recreated_5254">
+    <value>Incollato ({0})</value>
+  </data>
+<data name="Recreated_5255">
+    <value>Incolla ({0}) non riuscito</value>
+  </data>
+<data name="Recreated_5257">
+    <value>Posizioni relative abilitate</value>
+  </data>
+<data name="Recreated_5258">
+    <value>Posizioni relative disabilitate</value>
+  </data>
+<data name="Recreated_5259">
+    <value>punto/i di traccia</value>
+  </data>
+<data name="Recreated_5260">
+    <value>punto/i di interruzione</value>
+  </data>
+<data name="Recreated_5261">
+    <value>punto/i di traccia di classe</value>
+  </data>
+<data name="Recreated_5262">
+    <value>punto/i di interruzione di classe</value>
+  </data>
+<data name="Recreated_5263">
+    <value>{0:N0} risultati</value>
+  </data>
+<data name="Recreated_5264">
+    <value>Nessun punto di interruzione in questa riga da abilitare o disabilitare.</value>
   </data>
 </root>
