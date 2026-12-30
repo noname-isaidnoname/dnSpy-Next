@@ -677,6 +677,59 @@ public interface ICSharpEditorService
         CSharpCompileOptions? options = null);
 }
 
+/// <summary>
+/// Visual Basic compiler options for Edit Code (fmr. VisualBasicCompilerSettings).
+/// </summary>
+public sealed record VisualBasicCompileOptions
+{
+    /// <summary>Roslyn Visual Basic language version name (Latest, VisualBasic16, ...).</summary>
+    public string LanguageVersion { get; init; } = "Latest";
+    /// <summary>Conditional compilation symbols separated by ';' or ',' (name or name=value).</summary>
+    public string PreprocessorSymbols { get; init; } = "TRACE";
+    public bool Optimize { get; init; } = true;
+    public bool OptionExplicit { get; init; } = true;
+    public bool OptionInfer { get; init; } = true;
+    public bool OptionStrict { get; init; }
+    public bool OptionCompareBinary { get; init; } = true;
+    public bool CheckOverflow { get; init; }
+    /// <summary>Embed the Visual Basic core runtime into the temporary compilation (required on .NET Core/modern targets).</summary>
+    public bool EmbedVbCoreRuntime { get; init; } = true;
+    public IReadOnlyList<string>? AdditionalReferencePaths { get; init; }
+    public static VisualBasicCompileOptions Default { get; } = new();
+}
+
+/// <summary>
+/// Visual Basic source editing for loaded assemblies (fmr. dnSpy.Roslyn VisualBasic compiler
+/// provider + dnSpy.AsmEditor Edit Code): decompile a type/member/assembly to editable VB,
+/// compile with Roslyn Visual Basic and merge the result back into the loaded module.
+/// </summary>
+public interface IVisualBasicEditorService
+{
+    VisualBasicCompileOptions DefaultCompileOptions { get; set; }
+    DecompilerPreferences DecompilerPreferences { get; set; }
+
+    CSharpSourceDocument CreateTypeSource(LoadedAssembly assembly, int typeToken, int? focusMemberToken = null, int memberLineOffset = 0);
+    CSharpSourceDocument CreateNewTypeSource(string @namespace, string? suggestedName = null);
+    CSharpSourceDocument CreateNewTypeSource(NewTypeOptions options);
+    CSharpSourceDocument CreateAddMembersSource(LoadedAssembly assembly, int typeToken);
+    CSharpSourceDocument CreateAssemblySource(LoadedAssembly assembly);
+
+    Task<CSharpCompileResult> CompileAsync(LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpCompileResult> CompileAndApplyAsync(LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpCompileResult> CompileAndAddTypesAsync(LoadedAssembly assembly, IReadOnlyList<CSharpSourceDocument> documents, CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpCompileResult> CompileAndApplyAssemblyAsync(LoadedAssembly assembly, IReadOnlyList<CSharpSourceDocument> documents, CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+
+    Task<IReadOnlyList<CSharpCompletionItem>> GetCompletionsAsync(
+        LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, int line, int column,
+        CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpSignatureHelp?> GetSignatureHelpAsync(
+        LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, int line, int column,
+        CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+    Task<CSharpQuickInfo?> GetQuickInfoAsync(
+        LoadedAssembly assembly, int typeToken, IReadOnlyList<CSharpSourceDocument> documents, int line, int column,
+        CancellationToken cancellationToken = default, VisualBasicCompileOptions? options = null);
+}
+
 public enum CSharpEnterKeyRule
 {
     Default,
@@ -756,6 +809,7 @@ public interface IAsmEditorExtension : IDnSpyExtension
 {
     IILAssemblyService ILAssembly { get; }
     ICSharpEditorService CSharpEditor { get; }
+    IVisualBasicEditorService VisualBasicEditor { get; }
 }
 
 // -------------------------------------------------------------------------

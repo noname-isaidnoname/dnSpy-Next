@@ -1462,27 +1462,31 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    public sealed record CodeEditRequest(LoadedAssembly Assembly, int TypeToken, int? MemberToken, bool IsAddType, string Namespace, string? SuggestedName, bool AddMembersOnly = false, NewTypeOptions? NewTypeOptions = null, int MemberLineOffset = 0, bool EditAssembly = false);
+    public sealed record CodeEditRequest(LoadedAssembly Assembly, int TypeToken, int? MemberToken, bool IsAddType, string Namespace, string? SuggestedName, bool AddMembersOnly = false, NewTypeOptions? NewTypeOptions = null, int MemberLineOffset = 0, bool EditAssembly = false, DecompilerLanguage Language = DecompilerLanguage.CSharp);
 
     public event EventHandler<CodeEditRequest>? CodeEditRequested;
 
-    public sealed record AddTypeDialogRequest(LoadedAssembly Assembly, string DefaultNamespace, IReadOnlyList<string> Namespaces, string? SuggestedName);
+    public sealed record AddTypeDialogRequest(LoadedAssembly Assembly, string DefaultNamespace, IReadOnlyList<string> Namespaces, string? SuggestedName, DecompilerLanguage Language = DecompilerLanguage.CSharp);
 
     public event EventHandler<AddTypeDialogRequest>? AddTypeDialogRequested;
 
     /// <summary>Opens the Edit Code window for a new type described by the Add Type dialog.</summary>
-    public void OpenAddTypeEditor(LoadedAssembly assembly, NewTypeOptions options)
+    public void OpenAddTypeEditor(LoadedAssembly assembly, NewTypeOptions options, DecompilerLanguage language = DecompilerLanguage.CSharp)
     {
         if (options is null)
             return;
         var ns = options.Namespace ?? "";
-        CodeEditRequested?.Invoke(this, new CodeEditRequest(assembly, 0, null, true, ns, options.Name, NewTypeOptions: options));
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(assembly, 0, null, true, ns, options.Name, NewTypeOptions: options, Language: language));
     }
 
     public AsyncRelayCommand EditClassCSharpCommand { get; private set; } = null!;
     public AsyncRelayCommand EditMethodCSharpCommand { get; private set; } = null!;
     public AsyncRelayCommand AddClassMembersCSharpCommand { get; private set; } = null!;
     public AsyncRelayCommand AddClassCSharpCommand { get; private set; } = null!;
+    public AsyncRelayCommand EditClassVBCommand { get; private set; } = null!;
+    public AsyncRelayCommand EditMethodVBCommand { get; private set; } = null!;
+    public AsyncRelayCommand AddClassMembersVBCommand { get; private set; } = null!;
+    public AsyncRelayCommand AddClassVBCommand { get; private set; } = null!;
     public RelayCommand OpenDebuggerCommand { get; private set; } = null!;
 
     private static bool IsPotentialMemberToken(int token) =>
@@ -1632,7 +1636,7 @@ public sealed partial class MainWindowViewModel
     /// <paramref name="memberLineOffset"/> places the caret that many lines below the member
     /// declaration (code context menu clicks); Edit Class ignores it.
     /// </summary>
-    public bool RequestCodeEdit(AssemblyTreeNode? node, bool methodContext, int memberLineOffset = 0)
+    public bool RequestCodeEdit(AssemblyTreeNode? node, bool methodContext, int memberLineOffset = 0, DecompilerLanguage language = DecompilerLanguage.CSharp)
     {
         if (node is null || node.Token == 0)
             return false;
@@ -1640,7 +1644,7 @@ public sealed partial class MainWindowViewModel
         {
             if (methodContext)
                 return false;
-            CodeEditRequested?.Invoke(this, new CodeEditRequest(node.Assembly, node.Token, null, false, "", null));
+            CodeEditRequested?.Invoke(this, new CodeEditRequest(node.Assembly, node.Token, null, false, "", null, Language: language));
             return true;
         }
         if (node.Kind is AssemblyNodeKind.Method or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Field)
@@ -1655,14 +1659,14 @@ public sealed partial class MainWindowViewModel
                 return false;
             var memberToken = methodContext ? (int?)node.Token : null;
             int lineOffset = methodContext ? Math.Max(0, memberLineOffset) : 0;
-            CodeEditRequested?.Invoke(this, new CodeEditRequest(node.Assembly, (int)declaring.MDToken.Raw, memberToken, false, "", null, MemberLineOffset: lineOffset));
+            CodeEditRequested?.Invoke(this, new CodeEditRequest(node.Assembly, (int)declaring.MDToken.Raw, memberToken, false, "", null, MemberLineOffset: lineOffset, Language: language));
             return true;
         }
         return false;
     }
 
     /// <summary>Opens the Add Class Members skeleton for the selected type or member's declaring type.</summary>
-    public bool RequestAddClassMembers(AssemblyTreeNode? node)
+    public bool RequestAddClassMembers(AssemblyTreeNode? node, DecompilerLanguage language = DecompilerLanguage.CSharp)
     {
         if (node is null || node.Token == 0)
             return false;
@@ -1683,43 +1687,54 @@ public sealed partial class MainWindowViewModel
         }
         else
             return false;
-        CodeEditRequested?.Invoke(this, new CodeEditRequest(node.Assembly, typeToken, null, false, "", null, AddMembersOnly: true));
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(node.Assembly, typeToken, null, false, "", null, AddMembersOnly: true, Language: language));
         return true;
     }
 
-    private Task EditClassCSharpAsync()
+    private Task EditClassCSharpAsync() => EditClassCodeAsync(DecompilerLanguage.CSharp);
+    private Task EditMethodCSharpAsync() => EditMethodCodeAsync(DecompilerLanguage.CSharp);
+    private Task AddClassMembersCSharpAsync() => AddClassMembersCodeAsync(DecompilerLanguage.CSharp);
+    private Task AddClassCSharpAsync() => AddClassCodeAsync(DecompilerLanguage.CSharp);
+    private Task EditClassVBAsync() => EditClassCodeAsync(DecompilerLanguage.VisualBasic);
+    private Task EditMethodVBAsync() => EditMethodCodeAsync(DecompilerLanguage.VisualBasic);
+    private Task AddClassMembersVBAsync() => AddClassMembersCodeAsync(DecompilerLanguage.VisualBasic);
+    private Task AddClassVBAsync() => AddClassCodeAsync(DecompilerLanguage.VisualBasic);
+
+    private static string CodeLanguageName(DecompilerLanguage language) => language == DecompilerLanguage.VisualBasic ? "VB" : "C#";
+
+    private Task EditClassCodeAsync(DecompilerLanguage language)
     {
         var target = ResolveCodeEditTarget(requireMember: false);
         if (target is null)
         {
-            StatusMessage = "Select a type or member in Assembly Explorer to edit its C# code.";
+            StatusMessage = $"Select a type or member in Assembly Explorer to edit its {CodeLanguageName(language)} code.";
             return Task.CompletedTask;
         }
-        CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, null, false, "", null));
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, null, false, "", null, Language: language));
         return Task.CompletedTask;
     }
 
-    private Task EditMethodCSharpAsync()
+    private Task EditMethodCodeAsync(DecompilerLanguage language)
     {
         var target = ResolveCodeEditTarget(requireMember: true);
         if (target is null)
         {
-            StatusMessage = "Select a method, property, field or event to edit its declaring type in C#.";
+            StatusMessage = $"Select a method, property, field or event to edit its declaring type in {CodeLanguageName(language)}.";
             return Task.CompletedTask;
         }
         int lineOffset = 0;
         var doc = ActiveDocument;
         if (target.Value.MemberToken is { } memberToken && doc is not null &&
-            doc.Kind == CodeDocumentKind.CSharp && !doc.IsEditableIl &&
+            doc.Kind == (language == DecompilerLanguage.VisualBasic ? CodeDocumentKind.VisualBasic : CodeDocumentKind.CSharp) && !doc.IsEditableIl &&
             ResolveActiveDocumentMemberNode() is { } activeMember && activeMember.Token == memberToken)
         {
             lineOffset = GetMemberSourceLineOffset(doc, memberToken, doc.CaretLine);
         }
-        CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, target.Value.MemberToken, false, "", null, MemberLineOffset: lineOffset));
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, target.Value.MemberToken, false, "", null, MemberLineOffset: lineOffset, Language: language));
         return Task.CompletedTask;
     }
 
-    private Task AddClassMembersCSharpAsync()
+    private Task AddClassMembersCodeAsync(DecompilerLanguage language)
     {
         var target = ResolveCodeEditTarget(requireMember: false);
         if (target is null)
@@ -1727,11 +1742,11 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select a type or member in Assembly Explorer to add members to its class.";
             return Task.CompletedTask;
         }
-        CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, null, false, "", null, AddMembersOnly: true));
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, null, false, "", null, AddMembersOnly: true, Language: language));
         return Task.CompletedTask;
     }
 
-    private Task AddClassCSharpAsync()
+    private Task AddClassCodeAsync(DecompilerLanguage language)
     {
         var assembly = CurrentAssembly;
         if (assembly is null)
@@ -1772,11 +1787,11 @@ public sealed partial class MainWindowViewModel
             }
             if (ns.Length > 0 && !namespaces.Contains(ns, StringComparer.Ordinal))
                 namespaces.Add(ns);
-            AddTypeDialogRequested.Invoke(this, new AddTypeDialogRequest(assembly, ns, namespaces, ""));
+            AddTypeDialogRequested.Invoke(this, new AddTypeDialogRequest(assembly, ns, namespaces, "", language));
             return Task.CompletedTask;
         }
 
-        CodeEditRequested?.Invoke(this, new CodeEditRequest(assembly, 0, null, true, ns, ""));
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(assembly, 0, null, true, ns, "", Language: language));
         return Task.CompletedTask;
     }
 
@@ -1947,14 +1962,14 @@ public sealed partial class MainWindowViewModel
 
     private Task ConvertAssemblyToNetModuleAsync() => ConvertAssemblyToNetModuleAsync(null);
 
-    public async Task<MetadataEditResult> MergeWithAssemblyAsync(LoadedAssembly? targetAssembly, byte[] sourceModuleBytes)
+    public async Task<MetadataEditResult> MergeWithAssemblyAsync(LoadedAssembly? targetAssembly, byte[] sourceModuleBytes, byte[]? sourcePdbBytes = null)
     {
         targetAssembly ??= ResolveConversionAssembly();
         if (targetAssembly is null)
             return MetadataEditResult.Fail("No assembly is selected.");
         var before = CaptureMetadataBefore(targetAssembly);
         var selection = DescribeNode(targetAssembly.Tree);
-        var result = _metadataEditor.MergeWithAssembly(targetAssembly, sourceModuleBytes);
+        var result = _metadataEditor.MergeWithAssembly(targetAssembly, sourceModuleBytes, sourcePdbBytes);
         if (!result.Success)
         {
             Output.Add($"Merge failed: {result.Error}", OutputLevel.Error);
@@ -1969,7 +1984,9 @@ public sealed partial class MainWindowViewModel
     {
         if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
             return MetadataEditResult.Fail($"Merge source file not found: {sourcePath}");
-        return await MergeWithAssemblyAsync(targetAssembly, await File.ReadAllBytesAsync(sourcePath));
+        var sourceBytes = await File.ReadAllBytesAsync(sourcePath);
+        var pdbBytes = ModuleMerger.TryReadPdb(sourceBytes, sourcePath);
+        return await MergeWithAssemblyAsync(targetAssembly, sourceBytes, pdbBytes);
     }
 
     private async Task MergeWithAssemblyAsync()
@@ -1991,7 +2008,10 @@ public sealed partial class MainWindowViewModel
             await _dialogs.ShowMessageAsync("Merge with Assembly", result.Error ?? "Merge failed.", isError: true);
     }
 
-    private Task EditAssemblyAttributesCodeAsync()
+    private Task EditAssemblyAttributesCodeAsync() => EditAssemblyAttributesCodeAsync(DecompilerLanguage.CSharp);
+    private Task EditAssemblyAttributesVBAsync() => EditAssemblyAttributesCodeAsync(DecompilerLanguage.VisualBasic);
+
+    private Task EditAssemblyAttributesCodeAsync(DecompilerLanguage language)
     {
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
@@ -1999,25 +2019,33 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Open an assembly before editing its assembly attributes.";
             return Task.CompletedTask;
         }
-        CodeEditRequested?.Invoke(this, new CodeEditRequest(assembly, 0, null, false, "", null, EditAssembly: true));
+        CodeEditRequested?.Invoke(this, new CodeEditRequest(assembly, 0, null, false, "", null, EditAssembly: true, Language: language));
         return Task.CompletedTask;
     }
 
-    public Task<MetadataEditResult> AddNewNetModuleToAssemblyAsync(LoadedAssembly? assembly, string name, Guid mvid, ClrVersion clrVersion = ClrVersion.DefaultVersion)
+    public sealed record NetModuleOptionsDialogRequest(LoadedAssembly Assembly);
+    public event EventHandler<NetModuleOptionsDialogRequest>? NetModuleOptionsDialogRequested;
+
+    public Task<MetadataEditResult> AddNewNetModuleToAssemblyAsync(LoadedAssembly? assembly, string name, Guid mvid, ClrVersion clrVersion = ClrVersion.DefaultVersion) =>
+        AddNewNetModuleToAssemblyAsync(assembly, new CreateNetModuleOptions { Name = name, Mvid = mvid, ClrVersion = clrVersion });
+
+    public Task<MetadataEditResult> AddNewNetModuleToAssemblyAsync(LoadedAssembly? assembly, CreateNetModuleOptions options)
     {
         assembly ??= ResolveMetadataAssembly();
         if (assembly is null)
             return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+        if (options is null)
+            return Task.FromResult(MetadataEditResult.Fail("NetModule options are required."));
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(assembly.Tree);
-        var result = _metadataEditor.AddNewNetModuleToAssembly(assembly, name, mvid, clrVersion);
+        var result = _metadataEditor.AddNewNetModuleToAssembly(assembly, options);
         if (!result.Success)
         {
             Output.Add($"Add netmodule failed: {result.Error}", OutputLevel.Error);
             StatusMessage = $"Add netmodule failed: {result.Error}";
             return Task.FromResult(result);
         }
-        CompleteMetadataEdit(assembly, result, before, $"Added netmodule '{name}' to assembly '{assembly.Name}'", selection);
+        CompleteMetadataEdit(assembly, result, before, $"Added netmodule '{options.Name}' to assembly '{assembly.Name}'", selection);
         return Task.FromResult(result);
     }
 
@@ -2029,12 +2057,15 @@ public sealed partial class MainWindowViewModel
             StatusMessage = "Select an assembly before adding a netmodule.";
             return;
         }
-        var name = await _dialogs.PromptAsync("Add New NetModule", "NetModule name:", "NewModule.netmodule", "Simple name");
+        if (NetModuleOptionsDialogRequested is not null)
+        {
+            NetModuleOptionsDialogRequested.Invoke(this, new NetModuleOptionsDialogRequest(assembly));
+            return;
+        }
+        var name = await _dialogs.PromptAsync("Add New NetModule", "NetModule name:", "MyNetModule.netmodule", "Simple name");
         if (string.IsNullOrWhiteSpace(name))
             return;
-        if (!name!.EndsWith(".netmodule", StringComparison.OrdinalIgnoreCase))
-            name += ".netmodule";
-        await AddNewNetModuleToAssemblyAsync(assembly, name.Trim(), Guid.NewGuid());
+        await AddNewNetModuleToAssemblyAsync(assembly, name!.Trim(), Guid.NewGuid());
     }
 
     public Task<MetadataEditResult> AddExistingNetModuleToAssemblyAsync(LoadedAssembly? assembly, string netModulePath)
@@ -2208,6 +2239,7 @@ public sealed partial class MainWindowViewModel
     public AsyncRelayCommand ConvertAssemblyToNetModuleCommand { get; private set; } = null!;
     public AsyncRelayCommand MergeWithAssemblyCommand { get; private set; } = null!;
     public AsyncRelayCommand EditAssemblyAttributesCodeCommand { get; private set; } = null!;
+    public AsyncRelayCommand EditAssemblyAttributesVBCommand { get; private set; } = null!;
     public AsyncRelayCommand AddNewNetModuleToAssemblyCommand { get; private set; } = null!;
     public AsyncRelayCommand AddExistingNetModuleToAssemblyCommand { get; private set; } = null!;
     public AsyncRelayCommand RemoveNetModuleFromAssemblyCommand { get; private set; } = null!;
@@ -2254,6 +2286,7 @@ public sealed partial class MainWindowViewModel
         ConvertAssemblyToNetModuleCommand = new AsyncRelayCommand(ConvertAssemblyToNetModuleAsync, () => CanConvertAssemblyToNetModule());
         MergeWithAssemblyCommand = new AsyncRelayCommand(MergeWithAssemblyAsync, () => ResolveMetadataAssembly() is not null);
         EditAssemblyAttributesCodeCommand = new AsyncRelayCommand(EditAssemblyAttributesCodeAsync, () => ResolveMetadataAssembly() is not null);
+        EditAssemblyAttributesVBCommand = new AsyncRelayCommand(EditAssemblyAttributesVBAsync, () => ResolveMetadataAssembly() is not null);
         AddNewNetModuleToAssemblyCommand = new AsyncRelayCommand(AddNewNetModuleToAssemblyAsync, () => ResolveMetadataAssembly() is { Assembly: not null });
         AddExistingNetModuleToAssemblyCommand = new AsyncRelayCommand(AddExistingNetModuleToAssemblyAsync, () => ResolveMetadataAssembly() is { Assembly: not null });
         RemoveNetModuleFromAssemblyCommand = new AsyncRelayCommand(RemoveSelectedNetModuleFromAssemblyAsync, () => ResolveRemovableNetModuleNode() is not null);
@@ -2485,6 +2518,7 @@ public sealed partial class MainWindowViewModel
 
     private void RequestMetadataDialog(MetadataEditorViewModel vm, LoadedAssembly assembly)
     {
+        vm.Workspace = Workspace;
         ActiveMetadataViewModel = vm;
         if (MetadataDialogRequested is null)
         {
@@ -4411,6 +4445,11 @@ public sealed partial class MainWindowViewModel
         EditMethodCSharpCommand?.RaiseCanExecuteChanged();
         AddClassMembersCSharpCommand?.RaiseCanExecuteChanged();
         AddClassCSharpCommand?.RaiseCanExecuteChanged();
+        EditClassVBCommand?.RaiseCanExecuteChanged();
+        EditMethodVBCommand?.RaiseCanExecuteChanged();
+        AddClassMembersVBCommand?.RaiseCanExecuteChanged();
+        AddClassVBCommand?.RaiseCanExecuteChanged();
+        EditAssemblyAttributesVBCommand?.RaiseCanExecuteChanged();
         RunScriptCommand?.RaiseCanExecuteChanged();
         ResetScriptCommand?.RaiseCanExecuteChanged();
         ClearScriptOutputCommand?.RaiseCanExecuteChanged();

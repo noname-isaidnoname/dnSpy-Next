@@ -1134,9 +1134,9 @@ public sealed partial class MetadataEditor
 			var paramSigTypeList = new List<TypeSig>();
 			foreach (var p in signatureParameters)
 				paramSigTypeList.Add(ParseTypeSig(ctx, p.Type, $"Parameter '{p.Name}' type", allowVoid: false));
-			var genericCount = (uint)method.GenericParameters.Count;
+			var genericCount = options.GenericParameterCount ?? (uint)method.GenericParameters.Count;
 			var conv = (options.CallingConvention ?? CallingConvention.Default) & CallingConvention.Mask;
-			if (genericCount > 0)
+			if (options.GenericFlag ?? (genericCount > 0 || method.GenericParameters.Count > 0))
 				conv |= CallingConvention.Generic;
 			if (hasThis)
 				conv |= CallingConvention.HasThis;
@@ -1259,6 +1259,26 @@ public sealed partial class MetadataEditor
 						body = method;
 					}
 					IMethodDefOrRef? decl = ov.MethodDeclarationToken is { } dt ? FindMethodByToken(module, dt)?.Method : null;
+					if (decl is null && !string.IsNullOrWhiteSpace(ov.MethodDeclarationParentType) &&
+						!string.IsNullOrWhiteSpace(ov.MethodDeclarationMemberName) &&
+						!string.IsNullOrWhiteSpace(ov.MethodDeclarationReturnType))
+					{
+						var parentText = ov.MethodDeclarationParentType!.Trim();
+						if (!string.IsNullOrWhiteSpace(ov.MethodDeclarationParentAssembly) &&
+							!parentText.Contains(',', StringComparison.Ordinal))
+							parentText += ", " + ov.MethodDeclarationParentAssembly!.Trim();
+						var parent = ParseTypeDefOrRef(ctx, parentText, "Method override declaration type");
+						var ret = ParseTypeSig(ctx, ov.MethodDeclarationReturnType!, "Method override declaration return type", allowVoid: true);
+						var msig = new MethodSig((ov.MethodDeclarationCallingConvention ?? CallingConvention.Default) & CallingConvention.Mask)
+						{
+							RetType = ret,
+						};
+						if (ov.MethodDeclarationHasThis)
+							msig.CallingConvention |= CallingConvention.HasThis;
+						foreach (var pt in ov.MethodDeclarationParameterTypes ?? new List<string>())
+							msig.Params.Add(ParseTypeSig(ctx, pt, "Method override declaration parameter type", allowVoid: false));
+						decl = module.UpdateRowId(new MemberRefUser(module, ov.MethodDeclarationMemberName!.Trim(), msig, parent));
+					}
 					if (decl is null)
 						throw new MetadataEditException("Method override declaration method was not found.");
 					var targetList = ReferenceEquals(body, method) ? method.Overrides : body.Overrides;
@@ -1712,7 +1732,7 @@ public sealed partial class MetadataEditor
 		return false;
 	}
 
-	private static void ApplyCustomAttributes(ModuleDef module, TypeNameParserContext ctx, IList<CustomAttribute> target,
+	internal static void ApplyCustomAttributes(ModuleDef module, TypeNameParserContext ctx, IList<CustomAttribute> target,
 		IReadOnlyList<CustomAttribute> existing, List<CustomAttributeOptions> options, TypeDef? ownerType, MethodDef? ownerMethod)
 	{
 		target.Clear();

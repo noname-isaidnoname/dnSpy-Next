@@ -198,6 +198,11 @@
                 <MenuItem Header="{DynamicResource Loc_Recreated_0072}" Command="{Binding EditClassCSharpCommand}" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0073}" Command="{Binding AddClassMembersCSharpCommand}" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0074}" Command="{Binding AddClassCSharpCommand}" />
+                <Separator />
+                <MenuItem Header="{DynamicResource Loc_Recreated_1900}" Command="{Binding EditMethodVBCommand}" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_1901}" Command="{Binding EditClassVBCommand}" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_1902}" Command="{Binding AddClassMembersVBCommand}" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_1903}" Command="{Binding AddClassVBCommand}" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0075}" Command="{Binding LoadDependenciesCommand}" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0076}" Command="{Binding LoadDependenciesRecursiveCommand}" />
                 <Separator />
@@ -340,6 +345,11 @@
                 <MenuItem Header="{DynamicResource Loc_Recreated_0073}" Command="{Binding AddClassMembersCSharpCommand}" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0074}" Command="{Binding AddClassCSharpCommand}" />
                 <Separator />
+                <MenuItem Header="{DynamicResource Loc_Recreated_1900}" Command="{Binding EditMethodVBCommand}" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_1901}" Command="{Binding EditClassVBCommand}" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_1902}" Command="{Binding AddClassMembersVBCommand}" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_1903}" Command="{Binding AddClassVBCommand}" />
+                <Separator />
                 <MenuItem Tag="Recreated_0888" Command="{Binding ConvertNetModuleToAssemblyCommand}" />
                 <MenuItem Tag="Recreated_0889" Command="{Binding ConvertAssemblyToNetModuleCommand}" />
                 <MenuItem Tag="Recreated_0890" Command="{Binding MergeWithAssemblyCommand}" />
@@ -374,6 +384,7 @@
                     <MenuItem Header="{DynamicResource Loc_Recreated_0099}" Command="{Binding DuplicateEventCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0106}" Command="{Binding EditAssemblyCommand}" />
                     <MenuItem Tag="Recreated_0894" Command="{Binding EditAssemblyAttributesCodeCommand}" />
+                    <MenuItem Tag="Recreated_1904" Command="{Binding EditAssemblyAttributesVBCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0107}" Command="{Binding EditModuleCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0100}" Command="{Binding CreateEmbeddedResourceCommand}" />
                     <MenuItem Header="{DynamicResource Loc_Recreated_0101}" Command="{Binding CreateFileResourceCommand}" />

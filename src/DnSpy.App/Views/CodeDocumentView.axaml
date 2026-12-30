@@ -158,6 +158,11 @@
                     <MenuItem Click="AddClassMembersCSharp_Click" Tag="Recreated_0694" />
                     <MenuItem Click="AddClassCSharp_Click" Tag="Recreated_0695" />
                     <Separator />
+                    <MenuItem Click="EditMethodVB_Click" Tag="Recreated_1905" />
+                    <MenuItem Click="EditClassVB_Click" Tag="Recreated_1906" />
+                    <MenuItem Click="AddClassMembersVB_Click" Tag="Recreated_1907" />
+                    <MenuItem Click="AddClassVB_Click" Tag="Recreated_1908" />
+                    <Separator />
                     <MenuItem Click="OpenInNewTab_Click" Tag="Recreated_0863" />
                     <MenuItem Tag="Recreated_0964" Click="ShowInHex_Click" />
                     <MenuItem InputGesture="Alt+Enter" Click="EditType_Click" Tag="Recreated_0081" />
@@ -174,6 +179,7 @@
                     <MenuItem Click="CopyIlBytes_Click" Tag="Recreated_0116" />
                     <MenuItem InputGesture="F6" Click="EditIl_Click" Tag="Recreated_0698" />
                     <MenuItem Tag="Recreated_0894" Click="EditAssemblyAttributesCode_Click" />
+                    <MenuItem Tag="Recreated_1904" Click="EditAssemblyAttributesVB_Click" />
                     <MenuItem Tag="Recreated_0965" Click="MergeWithAssembly_Click" />
                     <MenuItem Tag="Recreated_0966" Click="ConvertNetModuleToAssembly_Click" />
                     <MenuItem Tag="Recreated_0967" Click="ConvertAssemblyToNetModule_Click" />

@@ -29,6 +29,15 @@ public sealed partial class BamlDecompilerExtension
 			return Array.Empty<BamlTooltipReference>();
 		}
 
+		if (disassemble)
+		{
+			// The disassembler records exact reference spans (record names, resolved type /
+			// attribute / assembly / string / resource IDs and string values) while emitting text.
+			var built = BamlDisassembler.Build(document, assembly?.Module);
+			if (string.Equals(built.Text, renderedText, StringComparison.Ordinal) && built.References.Count > 0)
+				return built.References;
+		}
+
 		var tokens = new List<(string Token, string Kind, string Text)>();
 		var typeNames = new Dictionary<ushort, string>();
 		foreach (var rec in document) {

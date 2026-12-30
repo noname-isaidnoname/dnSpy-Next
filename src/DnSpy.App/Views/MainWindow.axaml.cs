@@ -69,6 +69,9 @@ public partial class MainWindow : Window
     /// <summary>The most recently opened Create Assembly / Create NetModule dialog (used by tests).</summary>
     public CreateAssemblyDialog? ActiveCreateAssemblyDialog { get; private set; }
 
+    /// <summary>The most recently opened Add New NetModule options dialog (used by tests).</summary>
+    public NetModuleOptionsDialog? ActiveNetModuleOptionsDialog { get; private set; }
+
     /// <summary>The most recently opened metadata editor dialog (used by automation and tests).</summary>
     public MetadataEditorDialog? ActiveMetadataDialog { get; private set; }
 
@@ -194,6 +197,7 @@ public partial class MainWindow : Window
             _vm.SettingsRequested -= OnSettingsRequested;
             _vm.SaveAssemblyAsRequested -= OnSaveAssemblyAsRequested;
             _vm.CreateAssemblyDialogRequested -= OnCreateAssemblyDialogRequested;
+            _vm.NetModuleOptionsDialogRequested -= OnNetModuleOptionsDialogRequested;
             _vm.DebuggerWindowRequested -= OnDebuggerWindowRequested;
             _vm.CodeEditRequested -= OnCodeEditRequested;
             _vm.AddTypeDialogRequested -= OnAddTypeDialogRequested;
@@ -229,6 +233,7 @@ public partial class MainWindow : Window
             _vm.SettingsRequested += OnSettingsRequested;
             _vm.SaveAssemblyAsRequested += OnSaveAssemblyAsRequested;
             _vm.CreateAssemblyDialogRequested += OnCreateAssemblyDialogRequested;
+            _vm.NetModuleOptionsDialogRequested += OnNetModuleOptionsDialogRequested;
             _vm.DebuggerWindowRequested += OnDebuggerWindowRequested;
             _vm.CodeEditRequested += OnCodeEditRequested;
             _vm.AddTypeDialogRequested += OnAddTypeDialogRequested;
@@ -1012,6 +1017,25 @@ public partial class MainWindow : Window
         dialog.Show(this);
     }
 
+    private void OnNetModuleOptionsDialogRequested(object? sender, MainWindowViewModel.NetModuleOptionsDialogRequest request)
+    {
+        if (_vm is null)
+            return;
+        if (ActiveNetModuleOptionsDialog is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var dialog = new NetModuleOptionsDialog(_vm, request.Assembly);
+        ActiveNetModuleOptionsDialog = dialog;
+        dialog.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(ActiveNetModuleOptionsDialog, dialog))
+                ActiveNetModuleOptionsDialog = null;
+        };
+        dialog.Show(this);
+    }
+
     private void OnCreateAssemblyDialogRequested(object? sender, MainWindowViewModel.CreateAssemblyDialogRequest request)
     {
         if (_vm is null)
@@ -1094,7 +1118,7 @@ public partial class MainWindow : Window
         {
             if (_vm is not null && !string.IsNullOrEmpty(_vm.StatusMessage))
                 _vm.StatusMessage = $"Creating {dialog.ViewModel.KindName} {dialog.ViewModel.Namespace}{(string.IsNullOrEmpty(dialog.ViewModel.Namespace) ? "" : ".")}{dialog.ViewModel.Name}…";
-            _vm?.OpenAddTypeEditor(request.Assembly, dialog.ViewModel.GetOptions());
+            _vm?.OpenAddTypeEditor(request.Assembly, dialog.ViewModel.GetOptions(), request.Language);
         };
         dialog.Closed += (_, _) =>
         {
@@ -1126,6 +1150,7 @@ public partial class MainWindow : Window
                               existingVm.SourceLineOffset == request.MemberLineOffset &&
                               existingVm.IsAddMembers == request.AddMembersOnly &&
                               existingVm.IsEditAssembly == request.EditAssembly &&
+                              existingVm.Language == request.Language &&
                               existingVm.IsAddType == (request.NewTypeOptions is not null || request.IsAddType) &&
                               sameAddType;
             if (!sameTarget && !existingVm.IsModified)
@@ -1140,12 +1165,12 @@ public partial class MainWindow : Window
             }
         }
         var window = request.NewTypeOptions is not null
-            ? new EditCodeWindow(_vm, request.Assembly, request.NewTypeOptions)
+            ? new EditCodeWindow(_vm, request.Assembly, request.NewTypeOptions, request.Language)
             : request.EditAssembly
-                ? new EditCodeWindow(_vm, request.Assembly, CompilationKind.EditAssembly)
+                ? new EditCodeWindow(_vm, request.Assembly, CompilationKind.EditAssembly, request.Language)
                 : request.IsAddType
-                    ? new EditCodeWindow(_vm, request.Assembly, request.Namespace ?? "", request.SuggestedName)
-                    : new EditCodeWindow(_vm, request.Assembly, request.TypeToken, request.MemberToken, request.AddMembersOnly, request.MemberLineOffset);
+                    ? new EditCodeWindow(_vm, request.Assembly, request.Namespace ?? "", request.SuggestedName, request.Language)
+                    : new EditCodeWindow(_vm, request.Assembly, request.TypeToken, request.MemberToken, request.AddMembersOnly, request.MemberLineOffset, request.Language);
         ActiveEditCodeWindow = window;
         window.Closed += (_, _) =>
         {
@@ -3034,6 +3059,9 @@ public partial class MainWindow : Window
             AddCommand("Edit Class (C#)…", vm.EditClassCSharpCommand);
             AddCommand("Add Class Members (C#)…", vm.AddClassMembersCSharpCommand);
             AddCommand("Add Class (C#)…", vm.AddClassCSharpCommand);
+            AddCommand("Edit Class (VB)…", vm.EditClassVBCommand);
+            AddCommand("Add Class Members (VB)…", vm.AddClassMembersVBCommand);
+            AddCommand("Add Class (VB)…", vm.AddClassVBCommand);
             Add("Add Class Breakpoint", () => _ = AddClassBreakpointFromExplorerAsync(node, tracepoint: false), DebugIntegration is not null);
             Add("Add Class Tracepoint", () => _ = AddClassBreakpointFromExplorerAsync(node, tracepoint: true), DebugIntegration is not null);
             Add("Break When Exception Thrown", () => _ = BreakWhenExceptionFromExplorerAsync(node), DebugIntegration is not null);
@@ -3072,12 +3100,15 @@ public partial class MainWindow : Window
             if (node.Kind == AssemblyNodeKind.Method)
             {
                 AddCommand("Edit Method (C#)…", vm.EditMethodCSharpCommand);
+                AddCommand("Edit Method (VB)…", vm.EditMethodVBCommand);
                 Add("Add Method Breakpoint", () => _ = AddMethodBreakpointFromExplorerAsync(node), DebugIntegration is not null);
             }
             if (isMember)
                 Add("Break When Exception Thrown", () => _ = BreakWhenExceptionFromExplorerAsync(node), DebugIntegration is not null);
             AddCommand("Edit Class (C#)…", vm.EditClassCSharpCommand);
             AddCommand("Add Class Members (C#)…", vm.AddClassMembersCSharpCommand);
+            AddCommand("Edit Class (VB)…", vm.EditClassVBCommand);
+            AddCommand("Add Class Members (VB)…", vm.AddClassMembersVBCommand);
             if (node.Kind == AssemblyNodeKind.Method)
             {
                 AddCommand("Edit IL Instructions…", vm.EditIlInstructionsCommand);
@@ -3132,6 +3163,7 @@ public partial class MainWindow : Window
             menu.Items.Add(resourceMenu);
             AddCommand("Edit Assembly…", vm.EditAssemblyCommand);
             AddCommand("Edit Assembly Attributes (C#)…", vm.EditAssemblyAttributesCodeCommand);
+            AddCommand("Edit Assembly Attributes (VB)…", vm.EditAssemblyAttributesVBCommand);
             AddCommand("Edit Module…", vm.EditModuleCommand);
             AddCommand("Convert NetModule to Assembly", vm.ConvertNetModuleToAssemblyCommand);
             AddCommand("Convert Assembly to NetModule", vm.ConvertAssemblyToNetModuleCommand);

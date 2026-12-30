@@ -2071,4 +2071,31 @@ O Filtro pode ser alterado nas opções do Assembly Explorer.</value>
   <data name="ToolTip_OpCode" xml:space="preserve">
     <value>OpCode</value>
   </data>
+  <data name="Recreated_1900">
+    <value>Edit _Method (VB)…</value>
+  </data>
+  <data name="Recreated_1901">
+    <value>Edit _Class (VB)…</value>
+  </data>
+  <data name="Recreated_1902">
+    <value>Add Class _Members (VB)…</value>
+  </data>
+  <data name="Recreated_1903">
+    <value>Add _Class (VB)…</value>
+  </data>
+  <data name="Recreated_1904">
+    <value>Edit Assembly Attributes (VB)…</value>
+  </data>
+  <data name="Recreated_1905">
+    <value>Edit Method (VB)…</value>
+  </data>
+  <data name="Recreated_1906">
+    <value>Edit Class (VB)…</value>
+  </data>
+  <data name="Recreated_1907">
+    <value>Add Class Members (VB)…</value>
+  </data>
+  <data name="Recreated_1908">
+    <value>Add Class (VB)…</value>
+  </data>
 </root>

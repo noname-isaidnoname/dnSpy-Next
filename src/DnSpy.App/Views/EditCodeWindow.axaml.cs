@@ -52,23 +52,23 @@ public partial class EditCodeWindow : Window
 
     private EditableCodeView ActiveEditor => _activeEditor ?? Editor;
 
-    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false, int memberLineOffset = 0)
-        : this(new EditCodeWindowViewModel(main, assembly, typeToken, memberToken, addMembersOnly, memberLineOffset))
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, int typeToken, int? memberToken = null, bool addMembersOnly = false, int memberLineOffset = 0, DecompilerLanguage language = DecompilerLanguage.CSharp)
+        : this(new EditCodeWindowViewModel(main, assembly, typeToken, memberToken, addMembersOnly, memberLineOffset, language))
     {
     }
 
-    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, string @namespace, string? suggestedName = null)
-        : this(new EditCodeWindowViewModel(main, assembly, @namespace, suggestedName))
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, string @namespace, string? suggestedName = null, DecompilerLanguage language = DecompilerLanguage.CSharp)
+        : this(new EditCodeWindowViewModel(main, assembly, @namespace, suggestedName, language))
     {
     }
 
-    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, NewTypeOptions options)
-        : this(new EditCodeWindowViewModel(main, assembly, options))
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, NewTypeOptions options, DecompilerLanguage language = DecompilerLanguage.CSharp)
+        : this(new EditCodeWindowViewModel(main, assembly, options, language))
     {
     }
 
-    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, CompilationKind kind)
-        : this(new EditCodeWindowViewModel(main, assembly, kind))
+    public EditCodeWindow(MainWindowViewModel main, LoadedAssembly assembly, CompilationKind kind, DecompilerLanguage language = DecompilerLanguage.CSharp)
+        : this(new EditCodeWindowViewModel(main, assembly, kind, language))
     {
     }
 
@@ -271,7 +271,7 @@ public partial class EditCodeWindow : Window
             return existing;
         var view = new EditableCodeView
         {
-            Language = CodeLanguage.CSharp,
+            Language = ViewModel.EditorCodeLanguage,
             Text = document.Text,
         };
         CopyEditorSettings(ActiveEditor, view);

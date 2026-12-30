@@ -547,15 +547,27 @@ public sealed class MethodOverrideRowViewModel : MetadataRowViewModel
 		set => SetProperty(ref _displayText, value ?? "");
 	}
 
-	public MethodOverrideOptions BuildOptions() => new()
+	public MethodOverrideOptions BuildOptions()
 	{
-		MethodDeclarationToken = Declaration?.Token,
-		MethodBodyToken = Body?.Token,
-		MethodDeclarationName = Declaration?.Display,
-		MethodBodyName = Body?.Display,
-		ExistingIndex = ExistingIndex,
-		IsUnchanged = IsUnchanged,
-	};
+		var decl = Declaration;
+		var body = Body;
+		return new MethodOverrideOptions
+		{
+			MethodDeclarationToken = decl?.IsLocalToken == true ? decl.Token : null,
+			MethodBodyToken = body?.IsLocalToken == true ? body.Token : null,
+			MethodDeclarationName = decl?.Display,
+			MethodBodyName = body?.Display,
+			MethodDeclarationParentType = decl?.IsExternal == true ? decl.ParentType : null,
+			MethodDeclarationParentAssembly = decl?.IsExternal == true ? decl.ParentAssemblyName : null,
+			MethodDeclarationMemberName = decl?.IsExternal == true ? decl.MemberName : null,
+			MethodDeclarationReturnType = decl?.IsExternal == true ? decl.ReturnType : null,
+			MethodDeclarationParameterTypes = decl?.IsExternal == true ? decl.ParameterTypes.ToList() : null,
+			MethodDeclarationHasThis = decl?.IsExternal == true ? decl.HasThis : true,
+			MethodDeclarationCallingConvention = decl?.IsExternal == true ? decl.CallingConvention : null,
+			ExistingIndex = ExistingIndex,
+			IsUnchanged = IsUnchanged,
+		};
+	}
 }
 
 public static class MetadataOptionParsing

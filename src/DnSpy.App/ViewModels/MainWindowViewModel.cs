@@ -173,6 +173,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         EditMethodCSharpCommand = new AsyncRelayCommand(EditMethodCSharpAsync, () => ResolveCodeEditTarget(requireMember: true) is not null);
         AddClassMembersCSharpCommand = new AsyncRelayCommand(AddClassMembersCSharpAsync, () => ResolveCodeEditTarget(requireMember: false) is not null);
         AddClassCSharpCommand = new AsyncRelayCommand(AddClassCSharpAsync, () => CurrentAssembly is not null);
+        EditClassVBCommand = new AsyncRelayCommand(EditClassVBAsync, () => ResolveCodeEditTarget(requireMember: false) is not null);
+        EditMethodVBCommand = new AsyncRelayCommand(EditMethodVBAsync, () => ResolveCodeEditTarget(requireMember: true) is not null);
+        AddClassMembersVBCommand = new AsyncRelayCommand(AddClassMembersVBAsync, () => ResolveCodeEditTarget(requireMember: false) is not null);
+        AddClassVBCommand = new AsyncRelayCommand(AddClassVBAsync, () => CurrentAssembly is not null);
         OpenDebuggerCommand = new RelayCommand(() => DebuggerWindowRequested?.Invoke(this, EventArgs.Empty));
         SaveCodeCommand = new AsyncRelayCommand(SaveActiveCodeAsync, () => ActiveDocument is not null);
         SaveAllCommand = new AsyncRelayCommand(SaveAllAsync, () => HasModifiedDocumentsOrAssemblies);
@@ -1875,6 +1879,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             EditMethodCSharpCommand?.RaiseCanExecuteChanged();
             EditClassCSharpCommand?.RaiseCanExecuteChanged();
             AddClassMembersCSharpCommand?.RaiseCanExecuteChanged();
+            EditMethodVBCommand?.RaiseCanExecuteChanged();
+            EditClassVBCommand?.RaiseCanExecuteChanged();
+            AddClassMembersVBCommand?.RaiseCanExecuteChanged();
             EditIlInstructionsCommand?.RaiseCanExecuteChanged();
             ReplaceMethodBodyWithStubCommand?.RaiseCanExecuteChanged();
         }

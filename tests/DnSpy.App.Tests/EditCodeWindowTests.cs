@@ -495,4 +495,86 @@ public sealed class EditCodeWindowTests
             Dispatcher.UIThread.RunJobs();
         }
     }
+
+    [AvaloniaFact]
+    public async Task VisualBasic_EditClassWindow_LoadsCompilesAppliesAndRenders()
+    {
+        using var session = new TestSession();
+        var assembly = await LoadSampleAsync(session.Vm);
+        var typeNode = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem");
+        Assert.NotNull(typeNode);
+
+        // MainWindow VB commands emit VisualBasic code-edit requests.
+        var requests = new List<MainWindowViewModel.CodeEditRequest>();
+        session.Vm.CodeEditRequested += (_, req) => requests.Add(req);
+        session.Vm.Explorer.SelectNode(typeNode!);
+        Dispatcher.UIThread.RunJobs();
+        session.Vm.EditClassVBCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(requests, r => r.Language == DecompilerLanguage.VisualBasic && r.TypeToken == typeNode!.Token && !r.IsAddType);
+        requests.Clear();
+        var methodNode = typeNode!.GetChildren().First(n => n.Kind == AssemblyNodeKind.Method && n.Name == "IsOverdue");
+        session.Vm.Explorer.SelectNode(methodNode);
+        Dispatcher.UIThread.RunJobs();
+        session.Vm.EditMethodVBCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(requests, r => r.Language == DecompilerLanguage.VisualBasic && r.MemberToken == methodNode.Token);
+        requests.Clear();
+        session.Vm.EditAssemblyAttributesVBCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(requests, r => r.Language == DecompilerLanguage.VisualBasic && r.EditAssembly);
+
+        var window = new EditCodeWindow(session.Vm, assembly, typeNode.Token, language: DecompilerLanguage.VisualBasic);
+        try
+        {
+            window.Show(session.Window);
+            ForceRender(window);
+            await WaitReadyAsync(window);
+            await window.ViewModel.WaitForAutoCompileAsync();
+            ForceRender(window);
+
+            Assert.True(window.ViewModel.IsVisualBasic);
+            Assert.Equal(DecompilerLanguage.VisualBasic, window.ViewModel.Language);
+            Assert.Equal(DnSpy.Core.Text.CodeLanguage.VisualBasic, window.ViewModel.EditorCodeLanguage);
+            Assert.Equal("main.vb", window.ViewModel.SourceFileName);
+            Assert.Equal("main.g.vb", window.ViewModel.GeneratedFileName);
+            Assert.Equal("VB", window.ViewModel.LanguageDisplayName);
+            Assert.Contains("(VB)", window.ViewModel.ModeDescription);
+            Assert.Contains("VB", window.ViewModel.ModeShortText);
+            Assert.Contains("Class WorkItem", window.CodeText, StringComparison.OrdinalIgnoreCase);
+            Assert.True(window.ViewModel.HasSource);
+            Assert.True(window.ViewModel.CanCompile);
+            Assert.DoesNotContain(window.ViewModel.AllDiagnostics, d => d.IsError);
+
+            var bytes = CapturePng(window, "visual-basic-edit-class-window");
+            Assert.True(bytes.Length > 10_000);
+
+            var edited = window.CodeText;
+            var endClass = edited.LastIndexOf("End Class", StringComparison.OrdinalIgnoreCase);
+            Assert.True(endClass > 0);
+            edited = edited.Insert(endClass,
+                "    Public Function VbHeadlessParity() As Integer\n" +
+                "        Return 123\n" +
+                "    End Function\n");
+            window.CodeText = edited;
+            Assert.Contains("VbHeadlessParity", window.CodeText);
+            var applied = await window.CompileAsync();
+            ForceRender(session.Window);
+            Thread.Sleep(1);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(applied, window.ViewModel.StatusText + " " + window.ViewModel.SummaryText);
+            Assert.Contains(session.Vm.Output.Entries, e =>
+                e.Level == OutputLevel.Success &&
+                e.Message.Contains("Compiled and applied Visual Basic", StringComparison.Ordinal));
+            var updated = assembly.Module.GetTypes().First(t => t.Name == "WorkItem");
+            Assert.Contains(updated.Methods, m => m.Name == "VbHeadlessParity");
+        }
+        finally
+        {
+            if (window.IsVisible)
+                window.CloseWindow();
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
 }

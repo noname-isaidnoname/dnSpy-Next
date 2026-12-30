@@ -252,8 +252,8 @@ public sealed class TypeNameParserContext
 		for (var i = 0; i < text.Length; i++)
 		{
 			var ch = text[i];
-			if (ch is '<' or '[') depth++;
-			else if (ch is '>' or ']') depth = Math.Max(0, depth - 1);
+			if (ch is '<' or '[' or '(') depth++;
+			else if (ch is '>' or ']' or ')') depth = Math.Max(0, depth - 1);
 			else if (ch == ',' && depth == 0)
 			{
 				typeText = text[..i].Trim();
@@ -328,9 +328,57 @@ public sealed class TypeNameParserContext
 			return true;
 		}
 
+		private bool TryConsumeKeyword(string keyword)
+		{
+			var save = _pos;
+			if (ConsumeKeyword(keyword))
+				return true;
+			_pos = save;
+			return false;
+		}
+
+		private ITypeDefOrRef ToTypeDefOrRef(TypeSig sig)
+		{
+			sig = sig.RemovePinnedAndModifiers();
+			if (sig is TypeDefOrRefSig tdrSig)
+				return tdrSig.TypeDefOrRef;
+			return new TypeSpecUser(sig);
+		}
+
+		private ITypeDefOrRef ParseModifierType()
+		{
+			SkipWs();
+			if (Peek != '(')
+				throw Error("Expected '(' after modifier keyword.");
+			_pos++;
+			var modSig = ParseType(allowVoid: false);
+			SkipWs();
+			if (Peek != ')')
+				throw Error("Expected ')' after modifier type.");
+			_pos++;
+			return ToTypeDefOrRef(modSig);
+		}
+
 		public TypeSig ParseType(bool allowVoid)
 		{
 			SkipWs();
+			if (ConsumeKeyword("pinned"))
+			{
+				var inner = ParseType(allowVoid);
+				return new PinnedSig(inner);
+			}
+			if (ConsumeKeyword("modreq"))
+			{
+				var mod = ParseModifierType();
+				var inner = ParseType(allowVoid);
+				return new CModReqdSig(mod, inner);
+			}
+			if (ConsumeKeyword("modopt"))
+			{
+				var mod = ParseModifierType();
+				var inner = ParseType(allowVoid);
+				return new CModOptSig(mod, inner);
+			}
 			if (ConsumeKeyword("ref") || ConsumeKeyword("out") || ConsumeKeyword("in"))
 			{
 				var inner = ParseType(allowVoid: false);
@@ -340,7 +388,15 @@ public sealed class TypeNameParserContext
 				return ParseType(allowVoid);
 			SkipWs();
 			TypeSig sig;
-			if (Peek == '!' || Peek == '!')
+			if (TryParseDelegatePointer(out var fnPtrSig))
+			{
+				sig = fnPtrSig;
+			}
+			else if (TryParseFnPtr(out var explicitFnPtr))
+			{
+				sig = explicitFnPtr;
+			}
+			else if (Peek == '!')
 			{
 				sig = ParseBangGeneric();
 			}
@@ -374,9 +430,265 @@ public sealed class TypeNameParserContext
 					sig = ParseArraySuffix(sig);
 					continue;
 				}
+				if (TryConsumeKeyword("pinned"))
+				{
+					sig = new PinnedSig(sig);
+					continue;
+				}
+				if (TryConsumeKeyword("modreq"))
+				{
+					SkipWs();
+					if (Peek != '(')
+						throw Error("Expected '(' after modifier keyword.");
+					_pos++;
+					var modSig = ParseType(allowVoid: false);
+					SkipWs();
+					if (Peek != ')')
+						throw Error("Expected ')' after modifier type.");
+					_pos++;
+					sig = new CModReqdSig(ToTypeDefOrRef(modSig), sig);
+					continue;
+				}
+				if (TryConsumeKeyword("modopt"))
+				{
+					SkipWs();
+					if (Peek != '(')
+						throw Error("Expected '(' after modifier keyword.");
+					_pos++;
+					var modSig = ParseType(allowVoid: false);
+					SkipWs();
+					if (Peek != ')')
+						throw Error("Expected ')' after modifier type.");
+					_pos++;
+					sig = new CModOptSig(ToTypeDefOrRef(modSig), sig);
+					continue;
+				}
 				break;
 			}
 			return sig;
+		}
+
+		private void Expect(char ch)
+		{
+			SkipWs();
+			if (Peek != ch)
+				throw Error($"Expected '{ch}' at position {_pos}.");
+			_pos++;
+		}
+
+		private static CallingConvention ParseCallingConventionName(string name) => name.Trim().ToLowerInvariant() switch
+		{
+			"" or "default" or "managed" => CallingConvention.Default,
+			"c" or "cdecl" => CallingConvention.C,
+			"stdcall" => CallingConvention.StdCall,
+			"thiscall" => CallingConvention.ThisCall,
+			"fastcall" => CallingConvention.FastCall,
+			"vararg" => CallingConvention.VarArg,
+			"unmanaged" => CallingConvention.Unmanaged,
+			"nativevararg" => CallingConvention.NativeVarArg,
+			_ => throw new TypeNameParseException($"Unknown calling convention '{name}'."),
+		};
+
+		private bool TryParseDelegatePointer(out TypeSig sig)
+		{
+			sig = null!;
+			var save = _pos;
+			if (!ConsumeKeyword("delegate"))
+			{
+				_pos = save;
+				return false;
+			}
+			SkipWs();
+			if (Peek != '*')
+			{
+				_pos = save;
+				return false;
+			}
+			_pos++;
+			SkipWs();
+			var convStart = _pos;
+			while (_pos < _text.Length && _text[_pos] != '<')
+				_pos++;
+			if (_pos >= _text.Length)
+				throw Error("Expected '<' after delegate*.");
+			var convSpec = _text[convStart.._pos].Trim();
+			var conv = CallingConvention.Default;
+			if (convSpec.Length > 0)
+			{
+				var bracket = convSpec.IndexOf('[');
+				var name = bracket >= 0 ? convSpec[..bracket].Trim() : convSpec;
+				if (name.Equals("unmanaged", StringComparison.OrdinalIgnoreCase))
+				{
+					conv = CallingConvention.C;
+					if (bracket >= 0)
+					{
+						var end = convSpec.IndexOf(']', bracket);
+						if (end < 0)
+							throw Error("Unterminated unmanaged calling convention.");
+						var inner = convSpec[(bracket + 1)..end];
+						var first = inner.Split(',')[0].Trim();
+						conv = ParseCallingConventionName(first) == CallingConvention.Unmanaged ? CallingConvention.C : ParseCallingConventionName(first);
+					}
+				}
+				else
+				{
+					conv = ParseCallingConventionName(name);
+				}
+			}
+			_pos++; // '<'
+			var types = new List<TypeSig>();
+			while (true)
+			{
+				SkipWs();
+				if (Peek == '>')
+					throw Error("Empty delegate* type list.");
+				types.Add(ParseType(allowVoid: true));
+				SkipWs();
+				if (Peek == ',')
+				{
+					_pos++;
+					continue;
+				}
+				if (Peek == '>')
+				{
+					_pos++;
+					break;
+				}
+				throw Error($"Expected ',' or '>' in delegate* type list at position {_pos}.");
+			}
+			if (types.Count == 0)
+				throw Error("A delegate* type requires a return type.");
+			var msig = new MethodSig(conv);
+			msig.RetType = types[^1];
+			for (var i = 0; i < types.Count - 1; i++)
+				msig.Params.Add(types[i]);
+			sig = new FnPtrSig(msig);
+			return true;
+		}
+
+		private bool TryParseFnPtr(out TypeSig sig)
+		{
+			sig = null!;
+			var save = _pos;
+			if (!ConsumeKeyword("fnptr"))
+			{
+				_pos = save;
+				return false;
+			}
+			var conv = (CallingConvention)0;
+			var hasConv = false;
+			uint? genCount = null;
+			var hasThis = false;
+			var explicitThis = false;
+			int? sentinel = null;
+			SkipWs();
+			if (Peek == '[')
+			{
+				_pos++;
+				var flagsStart = _pos;
+				var depth = 1;
+				while (_pos < _text.Length && depth > 0)
+				{
+					if (_text[_pos] == '[') depth++;
+					else if (_text[_pos] == ']') depth--;
+					if (depth == 0)
+						break;
+					_pos++;
+				}
+				if (depth != 0)
+					throw Error("Unterminated fnptr flag list.");
+				var flagsText = _text[flagsStart.._pos];
+				_pos++; // ']'
+				foreach (var rawFlag in flagsText.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+				{
+					var flag = rawFlag.Trim();
+					if (flag.Length == 0)
+						continue;
+					var eq = flag.IndexOf('=');
+					var key = (eq >= 0 ? flag[..eq] : flag).Trim();
+					var val = eq >= 0 ? flag[(eq + 1)..].Trim() : "";
+					if (key.Equals("HasThis", StringComparison.OrdinalIgnoreCase))
+						hasThis = true;
+					else if (key.Equals("ExplicitThis", StringComparison.OrdinalIgnoreCase))
+						explicitThis = true;
+					else if (key.Equals("Generic", StringComparison.OrdinalIgnoreCase))
+					{
+						hasConv = true;
+						conv |= CallingConvention.Generic;
+						if (val.Length > 0)
+						{
+							if (!uint.TryParse(val, out var parsedGen))
+								throw Error($"Invalid generic parameter count '{val}'.");
+							genCount = parsedGen;
+						}
+					}
+					else if (key.Equals("Sentinel", StringComparison.OrdinalIgnoreCase))
+					{
+						if (!int.TryParse(val, out var s))
+							throw Error($"Invalid sentinel index '{val}'.");
+						sentinel = s;
+						hasConv = true;
+					}
+					else
+					{
+						var parsed = ParseCallingConventionName(key);
+						conv = (conv & ~CallingConvention.Mask) | parsed;
+						hasConv = true;
+					}
+				}
+			}
+			Expect('(');
+			var all = new List<TypeSig>();
+			SkipWs();
+			if (Peek != ')')
+			{
+				while (true)
+				{
+					all.Add(ParseType(allowVoid: true));
+					SkipWs();
+					if (Peek == ',')
+					{
+						_pos++;
+						continue;
+					}
+					if (Peek == ')')
+						break;
+					throw Error($"Expected ',' or ')' in function pointer signature at position {_pos}.");
+				}
+			}
+			Expect(')');
+			if (all.Count == 0)
+				throw Error("A function pointer signature requires a return type.");
+			var finalConv = (conv & CallingConvention.Mask) != 0 ? (conv & CallingConvention.Mask) : CallingConvention.Default;
+			if (hasThis)
+				finalConv |= CallingConvention.HasThis;
+			if (explicitThis)
+				finalConv |= CallingConvention.ExplicitThis;
+			if (hasConv && (conv & CallingConvention.Generic) != 0)
+				finalConv |= CallingConvention.Generic;
+			else if (genCount is > 0)
+				finalConv |= CallingConvention.Generic;
+			// A sentinel is recorded by ParamsAfterSentinel; VarArg shares the low calling-convention
+			// field with StdCall/etc. and must not be OR'ed on top of another convention.
+			var msig = new MethodSig(finalConv);
+			msig.RetType = all[0];
+			var paramList = all.Skip(1).ToList();
+			msig.GenParamCount = genCount ?? 0;
+			if (sentinel is { } sent)
+			{
+				if (sent < 0 || sent > paramList.Count)
+					throw Error($"Sentinel index {sent} is outside the parameter list.");
+				foreach (var p in paramList.Take(sent))
+					msig.Params.Add(p);
+				msig.ParamsAfterSentinel = new List<TypeSig>(paramList.Skip(sent));
+			}
+			else
+			{
+				foreach (var p in paramList)
+					msig.Params.Add(p);
+			}
+			sig = new FnPtrSig(msig);
+			return true;
 		}
 
 		private TypeSig ParseBangGeneric()
@@ -504,27 +816,73 @@ public sealed class TypeNameParserContext
 				_pos++;
 				return new SZArraySig(elem);
 			}
-			var commas = 0;
-			var bounds = new List<int>();
-			while (true)
+			var entries = new List<string>();
+			var current = new StringBuilder();
+			while (_pos < _text.Length)
 			{
-				SkipWs();
-				if (Peek == ',')
+				var ch = _text[_pos++];
+				if (ch == ',')
 				{
-					commas++;
-					_pos++;
+					entries.Add(current.ToString().Trim());
+					current.Clear();
 					continue;
 				}
-				if (Peek == ']')
+				if (ch == ']')
 				{
-					_pos++;
+					entries.Add(current.ToString().Trim());
 					break;
 				}
-				throw Error($"Invalid array suffix at position {_pos}.");
+				if (ch == '[')
+					throw Error($"Invalid array suffix at position {_pos}.");
+				current.Append(ch);
 			}
-			if (commas == 0)
+			if (_pos > _text.Length || _text[_pos - 1] != ']')
+				throw Error("Unterminated array suffix.");
+			if (entries.Count == 1 && entries[0].Length == 0)
 				return new SZArraySig(elem);
-			return new ArraySig(elem, (uint)(commas + 1));
+			var sizes = new List<uint>();
+			var lowerBounds = new List<int>();
+			var hasSizeOrBound = entries.Any(e => e.Length > 0);
+			if (!hasSizeOrBound)
+				return new ArraySig(elem, (uint)entries.Count);
+			var hasExplicitLowerBound = entries.Any(e => e.Contains(':', StringComparison.Ordinal));
+			foreach (var entry in entries)
+			{
+				if (entry.Length == 0)
+				{
+					sizes.Add(0);
+					lowerBounds.Add(0);
+					continue;
+				}
+				var colon = entry.IndexOf(':');
+				if (colon < 0)
+				{
+					if (!uint.TryParse(entry, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var size))
+						throw Error($"Invalid array size '{entry}'.");
+					sizes.Add(size);
+					lowerBounds.Add(0);
+				}
+				else
+				{
+					var lbText = entry[..colon].Trim();
+					var sizeText = entry[(colon + 1)..].Trim();
+					var lb = lbText.Length == 0 ? 0 : int.Parse(lbText, System.Globalization.CultureInfo.InvariantCulture);
+					uint size = 0;
+					if (sizeText.Length > 0 && !uint.TryParse(sizeText, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out size))
+						throw Error($"Invalid array size '{sizeText}'.");
+					sizes.Add(size);
+					lowerBounds.Add(lb);
+				}
+			}
+			var arraySig = new ArraySig(elem, (uint)entries.Count);
+			foreach (var s in sizes)
+				arraySig.Sizes.Add(s);
+			if (hasExplicitLowerBound)
+			{
+				foreach (var lb in lowerBounds)
+					arraySig.LowerBounds.Add(lb);
+			}
+			return arraySig;
 		}
 
 		private TypeSig MakeNullable(TypeSig inner)

@@ -161,14 +161,18 @@
                         <Button Classes="secondary cell" Content="Multi-Nop" Command="{Binding ReplaceWithMultipleNopsCommand}" Margin="0,0,4,2"
                                 ToolTip.Tip="Replace instruction with as many nops as its size" />
                         <Button Classes="secondary cell" Content="Invert Branch" Command="{Binding InvertBranchCommand}" Margin="0,0,4,2" />
-                        <Button Classes="secondary cell" Content="To Pop+Br" Command="{Binding ConvertBranchToUnconditionalCommand}" Margin="0,0,10,2"
+                        <Button Classes="secondary cell" Content="To Pop+Br" Command="{Binding ConvertBranchToUnconditionalCommand}" Margin="0,0,4,2"
                                 ToolTip.Tip="Convert a conditional branch to pop(s) plus unconditional branch" />
+                        <Button Classes="secondary cell" Content="Remove+Pops" Command="{Binding RemoveInstructionAndAddPopsCommand}" Margin="0,0,10,2"
+                                ToolTip.Tip="Replace the selected instruction(s) with pop instructions (keeping the stack balanced) and push a default value if needed" />
                         <Button Classes="secondary cell" Content="Simplify All" Command="{Binding SimplifyAllCommand}" Margin="0,0,4,2"
                                 ToolTip.Tip="Expand short macros and branches" />
                         <Button Classes="secondary cell" Content="Optimize All" Command="{Binding OptimizeAllCommand}" Margin="0,0,4,2"
                                 ToolTip.Tip="Contract macros and branches when legal" />
                         <Button Classes="secondary cell" Content="Edit Signature…" Click="EditSignature_Click" Margin="0,0,4,2"
-                                ToolTip.Tip="Edit the selected MemberRef/MethodSpec signature" />
+                                ToolTip.Tip="Edit the selected MemberRef/MethodSpec/TypeSpec/StandAloneSig signature (or create one)" />
+                        <Button Classes="secondary cell" Content="New Operand…" Click="NewOperandForSelected_Click" Margin="0,0,4,2"
+                                ToolTip.Tip="Create a new TypeSpec/MemberRef/MethodSpec/StandAloneSig or pick an existing token operand" />
                         <Button Classes="secondary cell" Content="Find" Command="{Binding FindNextCommand}" Margin="0,0,4,2" />
                         <Button Classes="secondary cell" Content="Find Previous" Command="{Binding FindPreviousCommand}" Margin="0,0,4,2" />
                     </WrapPanel>
@@ -197,20 +201,36 @@
 
                     <!-- Instruction list -->
                     <ListBox Grid.Row="4" x:Name="InstructionsList" Classes="list" ItemsSource="{Binding Instructions}"
+                             SelectionMode="Multiple"
                              SelectedItem="{Binding SelectedInstruction, Mode=TwoWay}"
+                             SelectionChanged="InstructionsList_SelectionChanged"
                              Background="Transparent" BorderThickness="0" Padding="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              ScrollViewer.VerticalScrollBarVisibility="Auto">
                         <ListBox.ContextMenu>
                             <ContextMenu>
+                                <MenuItem Header="Add Instruction Before" Click="InsertBefore_Click" />
+                                <MenuItem Header="Add Instruction After" Click="InsertAfter_Click" />
+                                <MenuItem Header="Remove Instruction(s)" Click="RemoveInstructions_Click" />
+                                <MenuItem Header="Move Up" Click="MoveUp_Click" />
+                                <MenuItem Header="Move Down" Click="MoveDown_Click" />
+                                <Separator />
+                                <MenuItem Header="Nop" Click="Nop_Click" />
+                                <MenuItem Header="Multi-Nop" Click="MultiNop_Click" />
+                                <MenuItem Header="Invert Branch" Click="InvertBranch_Click" />
+                                <MenuItem Header="To Pop+Br" Click="ToPopBr_Click" />
+                                <MenuItem Header="Remove Instruction and Add Pops" Click="RemoveAddPops_Click" />
+                                <Separator />
                                 <MenuItem Header="Simplify All" Click="SimplifyAll_Click" />
                                 <MenuItem Header="Optimize All" Click="OptimizeAll_Click" />
                                 <Separator />
                                 <MenuItem Header="Copy Metadata Token(s)" Click="CopyMetadataTokens_Click" />
                                 <MenuItem Header="Copy RVA(s)" Click="CopyRvas_Click" />
                                 <MenuItem Header="Copy File Offset(s)" Click="CopyFileOffsets_Click" />
+                                <MenuItem Header="Copy IL Bytes" Click="CopyILBytes_Click" />
                                 <Separator />
-                                <MenuItem Header="Edit MemberRef/MethodSpec Signature…" Click="EditSignature_Click" />
+                                <MenuItem Header="Edit Signature…" Click="EditSignature_Click" />
+                                <MenuItem Header="New Operand…" Click="NewOperandForSelected_Click" />
                             </ContextMenu>
                         </ListBox.ContextMenu>
                         <ListBox.ItemTemplate>
@@ -236,12 +256,14 @@
                                                     ToolTip.Tip="Pick a user string from the module" Margin="4,0,0,0" />
                                         </Grid>
                                         <!-- Metadata token operand -->
-                                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4" IsVisible="{Binding IsTokenOperand}">
+                                        <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="4" IsVisible="{Binding IsTokenOperand}">
                                             <TextBox Grid.Column="0" Classes="cell mono" Width="104" Text="{Binding TokenInput, Mode=TwoWay}"
                                                      PlaceholderText="0x06000001" ToolTip.Tip="Metadata token (0x...) or member name" />
                                             <Button Grid.Column="1" Classes="secondary cell" Content="…" Command="{Binding EditOperandCommand}"
-                                                    ToolTip.Tip="Choose a metadata token" />
-                                            <TextBlock Grid.Column="2" Text="{Binding TokenDisplay}" Classes="mono" VerticalAlignment="Center"
+                                                    ToolTip.Tip="Choose an existing metadata token" />
+                                            <Button Grid.Column="2" Classes="secondary cell" Content="New…" Click="NewOperand_Click"
+                                                    ToolTip.Tip="Create a new TypeSpec, MemberRef, MethodSpec or StandAloneSig" />
+                                            <TextBlock Grid.Column="3" Text="{Binding TokenDisplay}" Classes="mono" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TokenDisplay}" />
                                         </Grid>
                                         <!-- Branch target -->
@@ -276,6 +298,8 @@
                     <WrapPanel Grid.Row="0" Orientation="Horizontal">
                         <Button Classes="secondary cell" Content="Add Local" Command="{Binding AddLocalCommand}" Margin="0,0,4,0" />
                         <Button Classes="secondary cell" Content="Remove Local" Command="{Binding RemoveLocalCommand}" Margin="0,0,4,0" />
+                        <Button Classes="secondary cell" Content="Edit Local Type…" Click="BrowseLocalType_Click" Margin="0,0,4,0"
+                                ToolTip.Tip="Open the full type signature editor for the selected local" />
                         <TextBlock Text="Type uses C#-style type names (int, string, List&lt;int&gt;, ref int, byte*). Pinned wraps the type in a pinned modifier."
                                    VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="6,0,0,0" />
                     </WrapPanel>

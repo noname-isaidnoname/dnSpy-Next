@@ -104,7 +104,7 @@
                     </Border>
                     <Grid Grid.Row="1" x:Name="EditorHost">
                     <controls:EditableCodeView x:Name="Editor"
-                                               Language="CSharp"
+                                               Language="{Binding EditorCodeLanguage}"
                                                FontSize="{Binding EditorFontSize}"
                                                EditorFontFamily="{Binding EditorFontFamily}"
                                                ShowLineNumbers="{Binding ShowLineNumbers}"

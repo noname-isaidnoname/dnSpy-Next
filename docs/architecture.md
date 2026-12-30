@@ -62,6 +62,20 @@
 - BAML: `IBamlDecompilerExtension` detects `.baml` / `.g.resources` bundles on dnlib resources and
   converts real BAML records to XAML; `MainWindowViewModel.OpenResourceAsync` opens a XAML document
   when decompilation succeeds and falls back to the raw resource preview with a warning otherwise.
+  Disassembly tooltips use exact reference spans (`BamlDisassembler.Build` returns `Text` plus
+  `References` for record names, resolved Type/Attribute/Assembly/String/Resource IDs and literal
+  values); missing target records resolve to deterministic placeholder text instead of failing.
+- Metadata/AsmEditor parity: `TypeNameParser`/formatter round-trip every `TypeSig` shape (modreq/
+  modopt, pinned, pointers/byrefs, array ranks/sizes/lower bounds, generic instantiations,
+  `delegate*` and explicit `fnptr`, generic calling conventions/sentinels); Metadata/IL signature
+  editor dialogs share those models and `IlSignatureEditors` creates/updates MemberRef,
+  MethodSpec, TypeSpec and StandAloneSig rows in a cloned module before swapping. `ModuleMerger`
+  imports all resources, complex marshal descriptors, declarative security/custom attributes,
+  exports/overrides, initializes embedded types and copies portable PDB/sequence points.
+  `IlMethodEditor.RemoveInstructionsAndAddPops` resolves generic method instantiations before
+  emitting default-value pushes. Visual Basic edit-code uses the shared edit window/decompiler/
+  compile/merge flow through `IVisualBasicEditorService`/`VisualBasicEditorAdapter`; the Add New
+  NetModule flow validates name/MVID/CLR version through `NetModuleOptionsDialog`.
 - UI copy describes the app as an independent cross-platform rebuild (Welcome, About dialog,
   Settings > About), not Linux-only or built from scratch. Settings notes and debugger
   memory/disassembly hints describe the ClrMD/Iced fallbacks instead of claiming memory reads are
