@@ -71,6 +71,7 @@ internal static class Program
 	private static HexView? _hexView;
 	private static Window? _hexViewWindow;
 	private static string? _hexClipboard;
+	private static DateTime _hexChordNow = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 	private static readonly List<string> _hexCommands = new();
 	private static HexDocument? _hexMetaDoc;
 	private static HexMetadataTable? _hexMetaModel;
@@ -809,6 +810,29 @@ internal static class Program
 				_srLast = new JsonObject { ["action"] = "editImageListEmpty", ["canSave"] = canSave, ["built"] = opts is not null, ["error"] = vm.Error ?? "" };
 				return SrSnapshot();
 			}
+			case "srResetDialogs": {
+				var original = new ResourceElementOptions { Name = "Greeting", Type = ResourceElementType.String, StringValue = "hello" };
+				var vm = new ResourceElementSettingsViewModel(original);
+				vm.Name = "changed";
+				vm.ValueText = "changed";
+				vm.Reset();
+				var built = vm.BuildOptions(out _);
+				var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+				var imageOriginal = SerializedImageUtilities.CreateSerializedImage(png, "logo.png");
+				var imageVm = new ImageResourceElementSettingsViewModel(imageOriginal);
+				var originalHex = Convert.ToHexString(imageVm.Data ?? Array.Empty<byte>());
+				imageVm.Name = "changed.bmp";
+				imageVm.SetImageBytes(TinyBmpBytes(16, 16, 1, 2, 3));
+				imageVm.Reset();
+				var imageBuilt = imageVm.BuildOptions(out _);
+				bool textOk = built?.Name == "Greeting" && built.StringValue == "hello";
+				bool imageOk = imageVm.Name == imageOriginal.Name &&
+					Convert.ToHexString(imageVm.Data ?? Array.Empty<byte>()) == originalHex &&
+					imageBuilt is not null &&
+					Convert.ToHexString(ResourceOperations.GetElementFileBytes(imageBuilt)) == Convert.ToHexString(png);
+				_srLast = new JsonObject { ["action"] = "resetDialogs", ["ok"] = textOk && imageOk, ["textOk"] = textOk, ["imageOk"] = imageOk };
+				return SrSnapshot();
+			}
 			case "srSnapshot": {
 				EnsureSr();
 				return SrSnapshot();
@@ -1079,6 +1103,28 @@ internal static class Program
 					_shellVm!.CSharpRepl.ScriptCode = code;
 				return ShellSnapshot();
 			}
+			case "shellMoveGroupBefore": {
+				EnsureShell();
+				var target = _shellVm!.FindToolWindow(request["targetId"]?.GetValue<string>());
+				if (target?.Group is not null && !ReferenceEquals(target.Group, _shellVm.ActiveToolWindowGroup))
+					_shellVm.MoveToolWindowGroupRelative(target.Group, after: false);
+				Pump(0);
+				return ShellSnapshot();
+			}
+			case "shellSaveReload": {
+				EnsureShell();
+				_shellVm!.SaveSettings();
+				try { _shellWindow?.Close(); } catch { }
+				_shellVm.Workspace.Dispose();
+				_shellProfile ??= Path.Combine(Path.GetTempPath(), $"dnspy-tear-shell-{Environment.ProcessId}");
+				var settings = new SettingsService(_shellProfile);
+				settings.Load();
+				_shellVm = new MainWindowViewModel(settings, new HeadlessDialogService(), suppressStartupRestore: true);
+				_shellWindow = new MainWindow { DataContext = _shellVm, Width = 1360, Height = 860 };
+				_shellWindow.Show();
+				Pump(0);
+				return ShellSnapshot();
+			}
 			case "shellSnapshot": {
 				EnsureShell();
 				return ShellSnapshot();
@@ -1172,6 +1218,11 @@ internal static class Program
 					default: throw new InvalidOperationException("unknown hex view option " + name);
 				}
 				Pump(0);
+				return HexViewSnapshot();
+			}
+			case "hvChordExpire": {
+				EnsureHexView();
+				_hexChordNow = _hexChordNow.AddSeconds(5);
 				return HexViewSnapshot();
 			}
 			case "hvSnapshot":
@@ -1443,7 +1494,8 @@ internal static class Program
 			for (int i = 0; i < data.Length; i++)
 				data[i] = (byte)(i + 1);
 		}
-		_hexView = new HexView { Width = 820, Height = 380, Bytes = data, BytesPerRow = 16 };
+		_hexChordNow = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+		_hexView = new HexView { Width = 820, Height = 380, Bytes = data, BytesPerRow = 16, UtcNowProvider = () => _hexChordNow };
 		_hexView.ClipboardWriter = text => { _hexClipboard = text; return Task.CompletedTask; };
 		_hexView.ClipboardReader = () => Task.FromResult<string?>(_hexClipboard);
 		_hexView.CommandExecutor = cmd => { _hexCommands.Add(cmd.ToString()); return true; };
@@ -1487,6 +1539,7 @@ internal static class Program
 			["columnLines"] = v.ShowColumnLines,
 			["encoding"] = v.EncodingCodePage,
 			["dirty"] = v.IsDirty,
+			["isWaitingForChord"] = v.IsWaitingForChord,
 			["clipboard"] = _hexClipboard ?? "",
 			["lastStatus"] = v.LastCommandStatus ?? "",
 			["commands"] = new JsonArray(_hexCommands.Select(c => (JsonNode?)JsonValue.Create(c)).ToArray()),

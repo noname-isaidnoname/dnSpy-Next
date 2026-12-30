@@ -817,7 +817,7 @@ public static class LegacySettingsImporter
                         {
                             AssemblyPath = file,
                             IsActive = tabIndex == activeIndex,
-                            GroupIndex = Math.Clamp(groupIndex, 0, 5),
+                            GroupIndex = Math.Max(0, groupIndex),
                         });
                     }
                     tabIndex++;

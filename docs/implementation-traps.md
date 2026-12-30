@@ -546,8 +546,8 @@ instead.
   `RuntimeAssemblyPickerDialog` (Open from GAC/runtime), `OpenListDialog` (saved assembly lists)
   and `StringReferencesDialog` (Find String References in Module). Save Code (`Ctrl+S` for
   decompiled/resource docs via `MainWindowViewModel` shell commands) and Save All (`Ctrl+Shift+S`
-  when dirty docs exist; otherwise Save Assembly As fallback) are wired. Tab groups support up to
-  six horizontal/vertical split groups (`MainWindowViewModel.TabGroups.cs`): `TabGroups` owns
+  when dirty docs exist; otherwise Save Assembly As fallback) are wired. Tab groups support any number of
+  horizontal/vertical split groups (`MainWindowViewModel.TabGroups.cs`): `TabGroups` owns
   `TabGroupViewModel` instances with independent documents, active document, back/forward stacks
   and tab histories; the document grid is rebuilt dynamically for the current group count. Window
   and tab context menus create/move/close/merge groups, and pointer dragging reorders tabs within
@@ -1255,3 +1255,33 @@ instead.
 * `tests/DnSpy.App.Tests`/Tear hosts write build artifacts under `/tmp`; when `/tmp` is a small
   tmpfs shared with other worktrees, redirect `TMPDIR` (and bun caches) to a directory on the
   large disk before building/testing.
+
+### 68. Tool-window group order needs explicit persistence and item renumbering (12/30/2026 09:16 PM)
+* `SavedToolWindowState.GroupIndex` alone stores per-side group membership, while restore builds
+  groups from `ToolWindowItem.Order`; moving groups changes group `Order` but not item `Order`, so
+  saving and restarting reorders groups by stale item positions. Persist `GroupOrder` and renumber
+  item `Order` after group create/move/show/hide (and after restore) so saved item order matches
+  the visible group order.
+* `RebuildToolWindowGroupsFromItems` clears `ToolWindowGroups`; reset `ActiveToolWindowGroup` to
+  null first or a restore with no visible group on the previously active side leaves a stale
+  group reference, and a later `ShowToolWindow` attaches items to a group absent from the
+  collection.
+
+### 69. Multi-key chord prefixes need expiry, focus/document clearing and modifier checks (12/30/2026 09:16 PM)
+* Track a timestamp for every two-key chord prefix (Ctrl+K/Ctrl+R/Ctrl+E) and ignore/clear it when
+  the second key arrives after the two-second window; otherwise an arbitrarily later plain key
+  (w/8/U/F/N/S) completes the chord and is swallowed.
+* Clear chord state on focus loss and document switches, and require the second key to have no
+  Alt/Shift modifiers (for example Ctrl+E then Ctrl+Alt+S must run Save Selection, not chord
+  Select Structure). Expose an injectable `UtcNowProvider` so tests advance time deterministically.
+* Editable-code Ctrl+R/Ctrl+E prefixes stay unhandled so bare window Reload/Export shortcuts still
+  work when no chord completes; completed chords consume the second key only.
+
+### 70. Every document close path needs the async DocumentSaver prompt (12/30/2026 09:16 PM)
+* Menu commands and context-menu handlers that call sync VM loops (`CloseDocument`,
+  `CloseAllTabsEverywhereButThis`, `CloseAllTabGroupsButThis`, `WindowsDialog.TryCloseSelected`)
+  bypass Save/Don't Save/Cancel prompts. Route all of them through async `DocumentSaver` /
+  `Close*Async` methods and make the commands `AsyncRelayCommand`; a single prompt for all target
+  documents keeps Cancel atomic.
+* Resource settings dialog Reset buttons must recreate the opening snapshot stored in the view
+  model, not construct a fresh VM from already-mutated current row/options state.

@@ -81,10 +81,10 @@ public sealed partial class MainWindowViewModel
     public RelayCommand UseVerticalTabGroupsCommand { get; private set; } = null!;
     public AsyncRelayCommand CloseAllTabsCommand { get; private set; } = null!;
     public RelayCommand MoveAllTabsToPreviousTabGroupCommand { get; private set; } = null!;
-    public RelayCommand CloseAllGroupsButThisCommand { get; private set; } = null!;
+    public AsyncRelayCommand CloseAllGroupsButThisCommand { get; private set; } = null!;
     public RelayCommand MoveGroupAfterCommand { get; private set; } = null!;
     public RelayCommand MoveGroupBeforeCommand { get; private set; } = null!;
-    public RelayCommand CloseAllTabsButThisCommand { get; private set; } = null!;
+    public AsyncRelayCommand CloseAllTabsButThisCommand { get; private set; } = null!;
 
     private List<NavigationEntry> _backStack => ActiveTabGroup.BackStack;
     private List<NavigationEntry> _forwardStack => ActiveTabGroup.ForwardStack;
@@ -113,10 +113,10 @@ public sealed partial class MainWindowViewModel
             () => HasSecondaryTabGroup && _tabGroupOrientation == TabGroupOrientation.Horizontal);
         CloseAllTabsCommand = new AsyncRelayCommand(async () => await CloseAllDocumentsAsync(), () => AllDocuments.Any());
         MoveAllTabsToPreviousTabGroupCommand = new RelayCommand(MoveAllTabsToPreviousTabGroup, CanMoveAllToPreviousTabGroup);
-        CloseAllGroupsButThisCommand = new RelayCommand(CloseAllTabGroupsButThis, () => TabGroups.Count > 1);
+        CloseAllGroupsButThisCommand = new AsyncRelayCommand(CloseAllTabGroupsButThisAsync, () => TabGroups.Count > 1);
         MoveGroupAfterCommand = new RelayCommand(p => MoveActiveGroup(p as TabGroupViewModel, after: true), _ => TabGroups.Count > 1);
         MoveGroupBeforeCommand = new RelayCommand(p => MoveActiveGroup(p as TabGroupViewModel, after: false), _ => TabGroups.Count > 1);
-        CloseAllTabsButThisCommand = new RelayCommand(p => CloseAllTabsButThis(p as CodeDocumentViewModel), _ => ActiveTabGroup.Documents.Count > 1);
+        CloseAllTabsButThisCommand = new AsyncRelayCommand(p => CloseAllTabsButThisAsync(p as CodeDocumentViewModel), _ => ActiveTabGroup.Documents.Count > 1);
     }
 
     private List<SavedTabGroup> CaptureTabGroups()
@@ -161,11 +161,20 @@ public sealed partial class MainWindowViewModel
         RaiseTabGroupCommandStates();
     }
 
-    public void CloseAllTabGroupsButThis()
+    /// <summary>Prompts for every document in the other groups, then closes those groups; Cancel aborts.</summary>
+    public async Task<bool> CloseAllTabGroupsButThisAsync()
     {
-        foreach (var group in TabGroups.Where(g => !ReferenceEquals(g, ActiveTabGroup)).ToList())
-            CloseTabGroup(group);
+        var groups = TabGroups.Where(g => !ReferenceEquals(g, ActiveTabGroup)).ToList();
+        var docs = groups.SelectMany(g => g.Documents).ToList();
+        if (!await DocumentSaver.AskUserToSaveIfModifiedAsync(docs, Array.Empty<LoadedAssembly>()))
+            return false;
+        foreach (var group in groups)
+        {
+            if (TabGroups.Contains(group))
+                CloseTabGroup(group);
+        }
         StatusMessage = "Closed all tab groups except the active group.";
+        return true;
     }
 
     public void MoveActiveGroup(TabGroupViewModel? target, bool after)
@@ -185,18 +194,28 @@ public sealed partial class MainWindowViewModel
         StatusMessage = after ? "Moved tab group after target group." : "Moved tab group before target group.";
     }
 
-    public void CloseAllTabsButThis(CodeDocumentViewModel? keep)
+    /// <summary>Prompts for the other tabs in the target group, then closes them; Cancel aborts.</summary>
+    public async Task<bool> CloseAllTabsButThisAsync(CodeDocumentViewModel? keep)
     {
         var group = keep is not null ? FindTabGroupForDocument(keep) ?? ActiveTabGroup : ActiveTabGroup;
-        foreach (var doc in group.Documents.Where(d => !ReferenceEquals(d, keep)).ToList())
+        var docs = group.Documents.Where(d => !ReferenceEquals(d, keep)).ToList();
+        if (!await DocumentSaver.AskUserToSaveIfModifiedAsync(docs, Array.Empty<LoadedAssembly>()))
+            return false;
+        foreach (var doc in docs)
             CloseDocument(doc);
         StatusMessage = "Closed all tabs except the active tab.";
+        return true;
     }
 
-    public void CloseAllTabsEverywhereButThis(CodeDocumentViewModel? keep)
+    /// <summary>Prompts for every other tab in every group, then closes them; Cancel aborts.</summary>
+    public async Task<bool> CloseAllTabsEverywhereButThisAsync(CodeDocumentViewModel? keep)
     {
-        foreach (var doc in AllDocuments.Where(d => !ReferenceEquals(d, keep)).ToList())
+        var docs = AllDocuments.Where(d => !ReferenceEquals(d, keep)).ToList();
+        if (!await DocumentSaver.AskUserToSaveIfModifiedAsync(docs, Array.Empty<LoadedAssembly>()))
+            return false;
+        foreach (var doc in docs)
             CloseDocument(doc);
+        return true;
     }
 
     private void OnTabGroupsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
@@ -258,6 +277,8 @@ public sealed partial class MainWindowViewModel
         UseHorizontalTabGroupsCommand?.RaiseCanExecuteChanged();
         UseVerticalTabGroupsCommand?.RaiseCanExecuteChanged();
         CloseAllTabsCommand?.RaiseCanExecuteChanged();
+        CloseAllGroupsButThisCommand?.RaiseCanExecuteChanged();
+        CloseAllTabsButThisCommand?.RaiseCanExecuteChanged();
         CloseAllDocumentsCommand?.RaiseCanExecuteChanged();
     }
 

@@ -66,6 +66,7 @@ public sealed class SavedToolWindowState
     public double Size { get; set; } = 0;
     public int Order { get; set; }
     public int GroupIndex { get; set; }
+    public int GroupOrder { get; set; } = -1;
 }
 
 /// <summary>
@@ -1100,6 +1101,7 @@ public sealed class AppSettings : INotifyPropertyChanged
                     Size = w.Size,
                     Order = w.Order,
                     GroupIndex = w.GroupIndex,
+                    GroupOrder = w.GroupOrder,
                 }).ToList();
             else if (value is List<SavedDebugBreakpoint> savedBreakpoints)
             {
@@ -1261,7 +1263,7 @@ public sealed class AppSettings : INotifyPropertyChanged
             tab.DocumentKind ??= "";
             tab.Language ??= "";
             tab.EditText ??= "";
-            tab.GroupIndex = Math.Clamp(tab.GroupIndex, 0, 5);
+            tab.GroupIndex = Math.Max(0, tab.GroupIndex);
             tab.ZoomLevel = double.IsFinite(tab.ZoomLevel) ? Math.Clamp(tab.ZoomLevel, 20, 400) : 100;
             tab.CaretLine = Math.Max(1, tab.CaretLine);
             tab.CaretColumn = Math.Max(1, tab.CaretColumn);
@@ -1308,6 +1310,9 @@ public sealed class AppSettings : INotifyPropertyChanged
         {
             state.Id ??= "";
             state.Side = state.Side is "Left" or "Right" or "Bottom" or "Top" ? state.Side : "Bottom";
+            state.GroupIndex = Math.Max(0, state.GroupIndex);
+            if (state.GroupOrder < 0)
+                state.GroupOrder = -1;
             if (!double.IsFinite(state.Size) || state.Size <= 0)
                 state.Size = 0;
         }

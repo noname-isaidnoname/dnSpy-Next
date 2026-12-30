@@ -228,6 +228,102 @@ public sealed class ShellParityP1Tests
 		Assert.Single(s.Vm.TabGroups);
 	}
 
+
+	[AvaloniaFact]
+	public async Task TabGroups_SaveReloadAndLegacyImport_KeepMoreThanSixGroups()
+	{
+		using var s = new Session();
+		var assembly = await s.LoadSampleAsync();
+		var doc = (await s.Vm.OpenEntityAsync(assembly, assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp))!;
+		for (int i = 0; i < 7; i++)
+			s.Vm.NewVerticalTabGroupCommand.Execute(null);
+		Assert.Equal(8, s.Vm.TabGroups.Count);
+		Assert.Equal(7, s.Vm.TabGroups.IndexOf(s.Vm.FindTabGroupForDocument(doc)!));
+
+		s.Vm.SaveSettings();
+		var reloaded = new SettingsService(s.ProfileDirectory).Load();
+		Assert.Equal(8, reloaded.SavedTabGroups.Count);
+		Assert.Equal(7, Assert.Single(reloaded.SavedTabs).GroupIndex);
+
+		var restoredVm = new MainWindowViewModel(new SettingsService(s.ProfileDirectory), new HeadlessDialogService());
+		try
+		{
+			await WaitUntilAsync(() => restoredVm.TabGroups.Count == 8 && restoredVm.AllDocuments.Any(),
+				"Session restore did not recreate all eight tab groups.", 20000);
+			var restoredDoc = Assert.Single(restoredVm.AllDocuments);
+			Assert.Equal(7, restoredVm.TabGroups.IndexOf(restoredVm.FindTabGroupForDocument(restoredDoc)!));
+		}
+		finally
+		{
+			restoredVm.Workspace.Dispose();
+		}
+
+		var legacyPath = Path.Combine(s.ProfileDirectory, "legacy-eight-groups.xml");
+		var groups = string.Join("", Enumerable.Range(0, 8).Select(i =>
+		{
+			var path = Path.Combine(s.ProfileDirectory, $"group{i}.dll");
+			return $"<section _=\"TabGroup\" index=\"0\"><section _=\"Tab\"><section _=\"File\" name=\"{path}\" /></section></section>";
+		}));
+		File.WriteAllText(legacyPath, $"<settings><section _=\"53863C11-DF95-43F2-8F86-5E9DFCCE6893\"><section _=\"TabGroupWindow\">{groups}</section></section></settings>");
+		var imported = new AppSettings();
+		var result = LegacySettingsImporter.ImportFile(legacyPath, imported);
+		imported.Normalize();
+		Assert.True(result.Imported);
+		Assert.Equal(8, imported.SavedTabs.Count);
+		Assert.Equal(7, imported.SavedTabs.Max(t => t.GroupIndex));
+		Assert.Contains(imported.SavedTabs, t => t.GroupIndex == 7);
+	}
+
+	[AvaloniaFact]
+	public void ToolWindowGroups_OrderPersistsAcrossSaveAndRestart()
+	{
+		using var s = new Session();
+		var vm = s.Vm;
+		var bookmarksItem = vm.FindToolWindow(MainWindowViewModel.ToolWindowIds.Bookmarks)!;
+		Assert.True(bookmarksItem.IsVisible);
+		vm.ActivateToolWindowItem(bookmarksItem);
+		var originalGroup = bookmarksItem.Group!;
+		vm.NewVerticalToolWindowGroupCommand.Execute(null);
+		var bookmarksGroup = vm.ActiveToolWindowGroup!;
+		Assert.NotSame(originalGroup, bookmarksGroup);
+		Assert.Contains(bookmarksItem, bookmarksGroup.Items);
+
+		// Move the Bookmarks group (item Order 6) before the original group (Search Order 0..)
+		// so stale item order would restore the groups backwards.
+		vm.MoveToolWindowGroupRelative(originalGroup, after: false);
+		var expectedGroups = vm.GetToolWindowGroups(ToolWindowSide.Bottom)
+			.Select(g => g.Items.Select(i => i.Id).ToArray()).ToList();
+		Assert.True(expectedGroups.Count >= 2);
+		Assert.Equal("Bookmarks", expectedGroups[0][0]);
+		Assert.Contains("Search", expectedGroups[1]);
+		var layout = vm.CaptureToolWindowLayout();
+		Assert.Equal(0, layout.First(w => w.Id == MainWindowViewModel.ToolWindowIds.Bookmarks).GroupOrder);
+		Assert.Equal(1, layout.First(w => w.Id == MainWindowViewModel.ToolWindowIds.Search).GroupOrder);
+
+		vm.SaveSettings();
+		var reloaded = new SettingsService(s.ProfileDirectory).Load();
+		Assert.Equal(0, reloaded.ToolWindows.First(w => w.Id == MainWindowViewModel.ToolWindowIds.Bookmarks).GroupOrder);
+		Assert.Equal(0, reloaded.ToolWindows.First(w => w.Id == MainWindowViewModel.ToolWindowIds.Bookmarks).GroupIndex);
+		Assert.Equal(1, reloaded.ToolWindows.First(w => w.Id == MainWindowViewModel.ToolWindowIds.Search).GroupIndex);
+
+		var restored = new MainWindowViewModel(new SettingsService(s.ProfileDirectory), new HeadlessDialogService(), suppressStartupRestore: true);
+		try
+		{
+			var restoredGroups = restored.GetToolWindowGroups(ToolWindowSide.Bottom)
+				.Select(g => g.Items.Select(i => i.Id).ToArray()).ToList();
+			Assert.Equal(expectedGroups.Count, restoredGroups.Count);
+			for (int i = 0; i < expectedGroups.Count; i++)
+				Assert.Equal(expectedGroups[i], restoredGroups[i]);
+			var recaptured = restored.CaptureToolWindowLayout();
+			Assert.Equal(0, recaptured.First(w => w.Id == MainWindowViewModel.ToolWindowIds.Bookmarks).GroupOrder);
+			Assert.Equal(1, recaptured.First(w => w.Id == MainWindowViewModel.ToolWindowIds.Search).GroupOrder);
+		}
+		finally
+		{
+			restored.Workspace.Dispose();
+		}
+	}
+
 	[AvaloniaFact]
 	public async Task SearchPanel_ShortcutsContextOptionsAndResultFollowKeys()
 	{

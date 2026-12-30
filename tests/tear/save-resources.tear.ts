@@ -19,7 +19,8 @@ type Act =
   | { op: "saveContainerRaw" }
   | { op: "createBitmap" }
   | { op: "createImageList" }
-  | { op: "editImageListEmpty" };
+  | { op: "editImageListEmpty" }
+  | { op: "resetDialogs" };
 
 type ElementSnap = { name: string; type: string; typeName: string };
 type Snap = {
@@ -73,6 +74,7 @@ const app = host<{ harness: Harness }, Act, Snap, Snap>({
     else if (action.op === "createBitmap") req.op = "srCreateBitmap";
     else if (action.op === "createImageList") req.op = "srCreateImageList";
     else if (action.op === "editImageListEmpty") req.op = "srEditImageListEmpty";
+    else if (action.op === "resetDialogs") req.op = "srResetDialogs";
     const reply = await hostApp.harness.request(req);
     if (!reply.ok) throw new Error("sr action failed: " + JSON.stringify(reply));
     return reply as Snap;
@@ -108,6 +110,7 @@ export default test<Act, State, { app: typeof app }>({
       choice<Act>({ op: "createBitmap" }, 1),
       choice<Act>({ op: "createImageList" }, 2),
       choice<Act>({ op: "editImageListEmpty" }, 1),
+      choice<Act>({ op: "resetDialogs" }, 2),
     ];
   },
   act(w, action) {
@@ -155,8 +158,7 @@ export default test<Act, State, { app: typeof app }>({
         if (ok) st.dirty = false;
         assert(snap.assemblyCount === (st.loaded ? 1 : 0), "reload-assembly-count", "count=" + snap.assemblyCount);
         assert(snap.dirty === st.dirty, "reload-dirty-state", "dirty=" + snap.dirty + " expected=" + st.dirty);
-        if (ok)
-          st.hasImageList = prompt === "Save" ? st.hasImageList : false;
+        if (ok) st.hasImageList = snap.resourceElements.some((e) => e.name === "tear.ImageList");
       }
       return;
     }
@@ -186,6 +188,11 @@ export default test<Act, State, { app: typeof app }>({
       }
       return;
     }
+    if (action.op === "resetDialogs") {
+      assert(last.ok === true, "reset-dialogs-restores-originals", JSON.stringify(last));
+      assert(last.textOk === true && last.imageOk === true, "reset-dialogs-both-kinds", JSON.stringify(last));
+      return;
+    }
     if (action.op === "createBitmap" || action.op === "createImageList" || action.op === "editImageListEmpty") {
       if (!st.loaded) {
         assert(last.ok === false, "resource-edit-requires-loaded", "last.ok=" + last.ok);
@@ -211,7 +218,8 @@ export default test<Act, State, { app: typeof app }>({
         st.hasImageList = true;
         st.dirty = true;
       } else {
-        if (!st.hasImageList) {
+        const hasList = snap.resourceElements.some((e) => e.name === "tear.ImageList");
+        if (!hasList) {
           assert(last.ok === false, "edit-imagelist-missing", JSON.stringify(last));
         } else {
           assert(last.canSave === false, "empty-imagelist-rejected", "canSave=" + last.canSave);

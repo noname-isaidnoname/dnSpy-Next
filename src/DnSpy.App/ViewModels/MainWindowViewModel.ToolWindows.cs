@@ -402,14 +402,16 @@ public sealed partial class MainWindowViewModel
     private void RebuildToolWindowGroupsFromItems(Dictionary<string, SavedToolWindowState>? savedById = null)
     {
         ToolWindowGroups.Clear();
+        ActiveToolWindowGroup = null;
         var visibleItems = ToolWindows.Where(t => t.IsVisible).ToList();
+        bool hasSavedGroups = savedById is not null &&
+            savedById.Values.Any(s => s is not null && (s.GroupIndex > 0 || s.GroupOrder > 0));
         foreach (var side in new[] { ToolWindowSide.Left, ToolWindowSide.Right, ToolWindowSide.Top, ToolWindowSide.Bottom })
         {
             var sideItems = visibleItems.Where(t => t.Side == side).OrderBy(t => t.Order).ToList();
             if (sideItems.Count == 0)
                 continue;
 
-            ToolWindowGroupViewModel? activeGroup = null;
             ToolWindowGroupViewModel CreateGroup(int order)
             {
                 var g = new ToolWindowGroupViewModel { Side = side, Order = order };
@@ -417,22 +419,30 @@ public sealed partial class MainWindowViewModel
                 return g;
             }
 
-            if (savedById is not null && savedById.Values.Any(s => s.GroupIndex > 0))
+            if (hasSavedGroups && savedById is not null)
             {
-                var groupsByIndex = new Dictionary<int, ToolWindowGroupViewModel>();
-                foreach (var item in sideItems)
+                var indexed = sideItems.Select(item =>
                 {
-                    int groupIndex = savedById.TryGetValue(item.Id, out var saved) && saved is not null ? Math.Max(0, saved.GroupIndex) : 0;
-                    if (!groupsByIndex.TryGetValue(groupIndex, out var group))
+                    savedById.TryGetValue(item.Id, out var saved);
+                    int groupIndex = saved is not null ? Math.Max(0, saved.GroupIndex) : 0;
+                    int groupOrder = saved is not null && saved.GroupOrder >= 0 ? saved.GroupOrder : groupIndex;
+                    return (Item: item, GroupIndex: groupIndex, GroupOrder: groupOrder);
+                }).ToList();
+                var groupKeys = indexed
+                    .GroupBy(x => x.GroupIndex)
+                    .Select(g => (GroupIndex: g.Key, GroupOrder: g.Min(x => x.GroupOrder)))
+                    .OrderBy(x => x.GroupOrder)
+                    .ThenBy(x => x.GroupIndex)
+                    .ToList();
+                int order = 0;
+                foreach (var key in groupKeys)
+                {
+                    var group = CreateGroup(order++);
+                    foreach (var entry in indexed.Where(x => x.GroupIndex == key.GroupIndex))
                     {
-                        group = CreateGroup(groupsByIndex.Count);
-                        groupsByIndex[groupIndex] = group;
+                        group.Items.Add(entry.Item);
+                        entry.Item.Group = group;
                     }
-                    group.Items.Add(item);
-                    item.Group = group;
-                }
-                foreach (var group in ToolWindowGroups.Where(g => g.Side == side))
-                {
                     group.ActiveItem = group.Items.FirstOrDefault();
                     if (group.ActiveItem is not null)
                         group.ActiveItem.IsActive = true;
@@ -448,12 +458,31 @@ public sealed partial class MainWindowViewModel
                 }
                 group.ActiveItem = group.Items.FirstOrDefault();
             }
-            activeGroup ??= ToolWindowGroups.FirstOrDefault(g => g.Side == side);
             if (side == ToolWindowSide.Bottom)
-                ActiveToolWindowGroup = activeGroup;
+                ActiveToolWindowGroup = ToolWindowGroups.FirstOrDefault(g => g.Side == side);
         }
         ActiveToolWindowGroup ??= ToolWindowGroups.FirstOrDefault(g => g.Side == ToolWindowSide.Bottom) ?? ToolWindowGroups.FirstOrDefault();
+        NormalizeToolWindowOrders();
         UpdateGroupActivation();
+    }
+
+    /// <summary>Renumbers group and item Order values so saved item order matches the current group order.</summary>
+    private void NormalizeToolWindowOrders()
+    {
+        foreach (var side in new[] { ToolWindowSide.Left, ToolWindowSide.Right, ToolWindowSide.Top, ToolWindowSide.Bottom })
+        {
+            int next = 0;
+            var groups = ToolWindowGroups.Where(g => g.Side == side && g.Items.Count > 0).OrderBy(g => g.Order).ToList();
+            for (int i = 0; i < groups.Count; i++)
+            {
+                groups[i].Order = i;
+                foreach (var item in groups[i].Items)
+                    item.Order = next++;
+            }
+            var grouped = new HashSet<ToolWindowItem>(groups.SelectMany(g => g.Items));
+            foreach (var item in ToolWindows.Where(t => t.Side == side && !grouped.Contains(t)).OrderBy(t => t.Order))
+                item.Order = next++;
+        }
     }
 
     private void UpdateGroupActivation()
@@ -599,6 +628,7 @@ public sealed partial class MainWindowViewModel
         item.IsVisible = true;
         group.ActiveItem = item;
         ActiveToolWindowGroup = group;
+        NormalizeToolWindowOrders();
         SyncLegacyToolWindowProperties();
         if (item.Id == ToolWindowIds.Repl)
             SendToCSharpRepl();
@@ -628,6 +658,7 @@ public sealed partial class MainWindowViewModel
         item.IsActive = false;
         if (ActiveToolWindowGroup is null)
             ActiveToolWindowGroup = ToolWindowGroups.FirstOrDefault();
+        NormalizeToolWindowOrders();
         UpdateGroupActivation();
         SyncLegacyToolWindowProperties();
         ToolWindowHidden?.Invoke(this, item.Id);
@@ -680,6 +711,7 @@ public sealed partial class MainWindowViewModel
             ActiveToolWindowGroup = target;
             item.IsVisible = true;
         }
+        NormalizeToolWindowOrders();
         SyncLegacyToolWindowProperties();
         UpdateGroupActivation();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
@@ -706,6 +738,7 @@ public sealed partial class MainWindowViewModel
             ToolWindowGroups.Remove(group);
         target.ActiveItem = active;
         ActiveToolWindowGroup = target;
+        NormalizeToolWindowOrders();
         SyncLegacyToolWindowProperties();
         UpdateGroupActivation();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
@@ -784,6 +817,7 @@ public sealed partial class MainWindowViewModel
         AddToolWindowToGroup(newGroup, item);
         newGroup.ActiveItem = item;
         ActiveToolWindowGroup = newGroup;
+        NormalizeToolWindowOrders();
         SyncLegacyToolWindowProperties();
         UpdateGroupActivation();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
@@ -863,6 +897,7 @@ public sealed partial class MainWindowViewModel
         groups.Insert(Math.Clamp(newIndex, 0, groups.Count), moving);
         for (int i = 0; i < groups.Count; i++)
             groups[i].Order = i;
+        NormalizeToolWindowOrders();
         OnPropertyChanged(nameof(ToolWindowGroups));
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
         StatusMessage = after ? "Moved tool window group after target group." : "Moved tool window group before target group.";
@@ -884,6 +919,7 @@ public sealed partial class MainWindowViewModel
             ToolWindowGroups.Remove(group);
         if (ReferenceEquals(ActiveToolWindowGroup, group))
             ActiveToolWindowGroup = ToolWindowGroups.FirstOrDefault();
+        NormalizeToolWindowOrders();
         UpdateGroupActivation();
         SyncLegacyToolWindowProperties();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
@@ -926,6 +962,7 @@ public sealed partial class MainWindowViewModel
         }
         active.ActiveItem = activeItem ?? active.Items.FirstOrDefault();
         ActiveToolWindowGroup = active;
+        NormalizeToolWindowOrders();
         UpdateGroupActivation();
         SyncLegacyToolWindowProperties();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
@@ -1050,6 +1087,7 @@ public sealed partial class MainWindowViewModel
                 Size = size,
                 Order = item.Order,
                 GroupIndex = groupIndex,
+                GroupOrder = group is not null ? group.Order : 0,
             });
         }
         return list;

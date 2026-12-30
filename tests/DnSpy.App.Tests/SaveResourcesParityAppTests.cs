@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Text;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Interactivity;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -570,6 +571,242 @@ public sealed class SaveResourcesParityAppTests
 		Assert.Equal(target, doc.HexDocument.Path);
 		Assert.False(doc.HexDocument.IsDirty);
 		Assert.Equal(expectedBytes, await File.ReadAllBytesAsync(target));
+	}
+
+
+	private static void MakeDocumentDirty(CodeDocumentViewModel doc)
+	{
+		doc.FindQuery = "class";
+		doc.ReplaceText = "class ";
+		Assert.True(doc.ReplaceAll() > 0, "Expected the document text to contain 'class'.");
+		Assert.True(doc.IsModified);
+	}
+
+	[AvaloniaFact]
+	public async Task DocumentSaver_CloseDocumentCommand_AndWindowsDialog_PromptAndAbort()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assembly = await session.LoadSampleCopyAsync("CloseDocumentPrompt.dll");
+		var doc = (await vm.OpenEntityAsync(assembly, assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!, DecompilerLanguage.CSharp))!;
+		await WaitUntilAsync(() => doc.Text.Contains("class TaskBoard", StringComparison.Ordinal), "Document did not decompile.");
+		MakeDocumentDirty(doc);
+
+		// File > Close / Window > Close Tab use CloseDocumentCommand and honor Cancel/Save failure/DontSave.
+		int prompts = session.Dialogs.SaveChangesCalls.Count;
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Cancel);
+		vm.CloseDocumentCommand.Execute(doc);
+		await WaitUntilAsync(() => session.Dialogs.SaveChangesCalls.Count == prompts + 1, "CloseDocumentCommand did not prompt.");
+		Assert.True(vm.IsDocumentOpen(doc));
+		Assert.Contains("hasn't been saved", session.Dialogs.SaveChangesCalls[^1].Message);
+
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Save);
+		session.Dialogs.NextSaveFile = null;
+		vm.CloseDocumentCommand.Execute(doc);
+		await WaitUntilAsync(() => session.Dialogs.SaveChangesCalls.Count == prompts + 2, "CloseDocumentCommand did not prompt for failed save.");
+		Assert.True(vm.IsDocumentOpen(doc));
+
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.DontSave);
+		vm.CloseDocumentCommand.Execute(doc);
+		await WaitUntilAsync(() => !vm.IsDocumentOpen(doc), "CloseDocumentCommand with Don't Save did not close the document.");
+
+		// Dirty hex documents route through the same prompt.
+		var hex = (await vm.OpenHexAsync(assembly))!;
+		Assert.NotNull(hex.HexDocument);
+		var originalByte = hex.HexDocument!.Bytes[0];
+		Assert.True(hex.HexDocument.SetByte(0, (byte)(originalByte ^ 0xFF)));
+		await WaitUntilAsync(() => hex.IsModified, "Hex edit did not mark the document modified.");
+		prompts = session.Dialogs.SaveChangesCalls.Count;
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Cancel);
+		vm.CloseDocumentCommand.Execute(hex);
+		await WaitUntilAsync(() => session.Dialogs.SaveChangesCalls.Count == prompts + 1, "Dirty hex close did not prompt.");
+		Assert.True(vm.IsDocumentOpen(hex));
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.DontSave);
+		vm.CloseDocumentCommand.Execute(hex);
+		await WaitUntilAsync(() => !vm.IsDocumentOpen(hex), "Dirty hex close with Don't Save did not close the document.");
+
+		// Window > Windows dialog Close Window prompts for dirty documents too.
+		var doc2 = (await vm.OpenEntityAsync(assembly, assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		await WaitUntilAsync(() => doc2.Text.Contains("class WorkItem", StringComparison.Ordinal), "Second document did not decompile.");
+		MakeDocumentDirty(doc2);
+		prompts = session.Dialogs.SaveChangesCalls.Count;
+		var dialog = new WindowsDialog(vm);
+		dialog.Show();
+		ForceRender(dialog);
+		try
+		{
+			dialog.SelectedEntry = dialog.Entries.First(e => ReferenceEquals(e.Document, doc2));
+			session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Cancel);
+			Assert.False(await dialog.TryCloseSelectedAsync());
+			Assert.True(vm.IsDocumentOpen(doc2));
+			Assert.Single(session.Dialogs.SaveChangesCalls.Skip(prompts));
+
+			session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Save);
+			session.Dialogs.NextSaveFile = null;
+			Assert.False(await dialog.TryCloseSelectedAsync());
+			Assert.True(vm.IsDocumentOpen(doc2));
+
+			session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.DontSave);
+			Assert.True(await dialog.TryCloseSelectedAsync());
+			Assert.False(vm.IsDocumentOpen(doc2));
+			Assert.Empty(dialog.Entries);
+		}
+		finally
+		{
+			dialog.Close();
+		}
+	}
+
+	[AvaloniaFact]
+	public async Task DocumentSaver_CloseAllTabsAndGroupPaths_PromptAndCancelAborts()
+	{
+		using var session = new Session();
+		var vm = session.Vm;
+		var assembly = await session.LoadSampleCopyAsync("CloseManyPaths.dll");
+		var taskBoard = assembly.FindTypeNode("DnSpy.SampleLibrary.TaskBoard")!;
+		var workItem = assembly.FindTypeNode("DnSpy.SampleLibrary.WorkItem")!;
+		var doc1 = (await vm.OpenEntityAsync(assembly, taskBoard, DecompilerLanguage.CSharp))!;
+		var doc2 = (await vm.OpenEntityAsync(assembly, workItem, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		await WaitUntilAsync(() => doc2.Text.Contains("class WorkItem", StringComparison.Ordinal), "Second document did not decompile.");
+		Assert.Equal(2, vm.ActiveTabGroup.Documents.Count);
+		MakeDocumentDirty(doc2);
+
+		// Window > Close All Tabs But This (same async VM path as the tab context menu).
+		int prompts = session.Dialogs.SaveChangesCalls.Count;
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Cancel);
+		vm.CloseAllTabsButThisCommand.Execute(doc1);
+		await WaitUntilAsync(() => session.Dialogs.SaveChangesCalls.Count == prompts + 1, "Close All Tabs But This did not prompt.");
+		Assert.True(vm.IsDocumentOpen(doc2));
+		Assert.True(vm.IsDocumentOpen(doc1));
+
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Save);
+		session.Dialogs.NextSaveFile = null;
+		vm.CloseAllTabsButThisCommand.Execute(doc1);
+		await WaitUntilAsync(() => session.Dialogs.SaveChangesCalls.Count == prompts + 2, "Close All Tabs But This did not prompt for failed save.");
+		Assert.True(vm.IsDocumentOpen(doc2));
+		Assert.True(vm.IsDocumentOpen(doc1));
+
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.DontSave);
+		vm.CloseAllTabsButThisCommand.Execute(doc1);
+		await WaitUntilAsync(() => !vm.IsDocumentOpen(doc2), "Close All Tabs But This with Don't Save did not close the other tab.");
+		Assert.True(vm.IsDocumentOpen(doc1));
+
+		// Split into two groups and exercise Close All Tabs Everywhere But This.
+		doc2 = (await vm.OpenEntityAsync(assembly, workItem, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		await WaitUntilAsync(() => doc2.Text.Contains("class WorkItem", StringComparison.Ordinal), "Second document did not reopen.");
+		vm.NewVerticalTabGroupCommand.Execute(null);
+		Assert.Equal(2, vm.TabGroups.Count);
+		Assert.Contains(doc2, vm.ActiveTabGroup.Documents);
+		var otherGroup = vm.TabGroups.First(g => !ReferenceEquals(g, vm.ActiveTabGroup));
+		Assert.Contains(doc1, otherGroup.Documents);
+		MakeDocumentDirty(doc1);
+
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Cancel);
+		Assert.False(await vm.CloseAllTabsEverywhereButThisAsync(doc2));
+		Assert.True(vm.IsDocumentOpen(doc1));
+		Assert.True(vm.IsDocumentOpen(doc2));
+
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Save);
+		session.Dialogs.NextSaveFile = null;
+		Assert.False(await vm.CloseAllTabsEverywhereButThisAsync(doc2));
+		Assert.True(vm.IsDocumentOpen(doc1));
+
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.DontSave);
+		Assert.True(await vm.CloseAllTabsEverywhereButThisAsync(doc2));
+		Assert.False(vm.IsDocumentOpen(doc1));
+		Assert.True(vm.IsDocumentOpen(doc2));
+
+		// Close All Tab Groups But This prompts for documents in the other groups and aborts on Cancel/Save failure.
+		doc1 = (await vm.OpenEntityAsync(assembly, taskBoard, DecompilerLanguage.CSharp, forceNewTab: true))!;
+		await WaitUntilAsync(() => doc1.Text.Contains("class TaskBoard", StringComparison.Ordinal), "Third document did not open.");
+		vm.NewVerticalTabGroupCommand.Execute(null);
+		Assert.Equal(2, vm.TabGroups.Count);
+		var activeGroupDoc = vm.ActiveTabGroup.ActiveDocument!;
+		var otherGroupDoc = vm.TabGroups.First(g => !ReferenceEquals(g, vm.ActiveTabGroup)).Documents[0];
+		MakeDocumentDirty(otherGroupDoc);
+
+		prompts = session.Dialogs.SaveChangesCalls.Count;
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Cancel);
+		vm.CloseAllGroupsButThisCommand.Execute(null);
+		await WaitUntilAsync(() => session.Dialogs.SaveChangesCalls.Count == prompts + 1, "Close All Groups But This did not prompt.");
+		Assert.Equal(2, vm.TabGroups.Count);
+		Assert.True(vm.IsDocumentOpen(otherGroupDoc));
+
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.Save);
+		session.Dialogs.NextSaveFile = null;
+		vm.CloseAllGroupsButThisCommand.Execute(null);
+		await WaitUntilAsync(() => session.Dialogs.SaveChangesCalls.Count == prompts + 2, "Close All Groups But This did not prompt for failed save.");
+		Assert.Equal(2, vm.TabGroups.Count);
+		Assert.True(vm.IsDocumentOpen(otherGroupDoc));
+
+		session.Dialogs.UnsavedChangesResponses.Enqueue(UnsavedChangesAction.DontSave);
+		vm.CloseAllGroupsButThisCommand.Execute(null);
+		await WaitUntilAsync(() => vm.TabGroups.Count == 1, "Close All Groups But This with Don't Save did not close the other group.");
+		Assert.False(vm.IsDocumentOpen(otherGroupDoc));
+		Assert.True(vm.IsDocumentOpen(activeGroupDoc));
+	}
+
+	[AvaloniaFact]
+	public void ResourceSettingsDialogs_ResetRestoresOriginalSnapshots()
+	{
+		using var session = new Session();
+		var original = new ResourceElementOptions
+		{
+			Name = "Greeting",
+			Type = ResourceElementType.String,
+			StringValue = "original value",
+		};
+		var vm = new ResourceElementSettingsViewModel(original);
+		var dialog = new ResourceElementSettingsDialog(vm, v => v.BuildOptions(out _));
+		dialog.Show();
+		ForceRender(dialog);
+		try
+		{
+			vm.Name = "changed";
+			vm.ValueText = "changed value";
+			var reset = dialog.GetVisualDescendants().OfType<Button>().First(b => b.Name == "ResetButton");
+			reset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			Dispatcher.UIThread.RunJobs();
+			Assert.Equal("Greeting", vm.Name);
+			Assert.Equal("original value", vm.ValueText);
+			var built = vm.BuildOptions(out var err);
+			Assert.NotNull(built);
+			Assert.Null(err);
+			Assert.Equal("Greeting", built!.Name);
+			Assert.Equal("original value", built.StringValue);
+		}
+		finally
+		{
+			dialog.Close();
+		}
+
+		var originalImage = SerializedImageUtilities.CreateSerializedImage(TinyPng, "logo.png");
+		var imageVm = new ImageResourceElementSettingsViewModel(originalImage);
+		var originalBytes = imageVm.Data!.ToArray();
+		var replacement = TinyBmp(16, 16, 200, 10, 20);
+		var imageDialog = new ImageResourceElementSettingsDialog(imageVm, v => v.BuildOptions(out _));
+		imageDialog.Show();
+		ForceRender(imageDialog);
+		try
+		{
+			Assert.True(imageVm.SetImageBytes(replacement));
+			imageVm.Name = "changed.bmp";
+			Assert.False(imageVm.Data!.AsSpan().SequenceEqual(originalBytes));
+			var reset = imageDialog.GetVisualDescendants().OfType<Button>().First(b => b.Name == "ResetButton");
+			reset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			Dispatcher.UIThread.RunJobs();
+			Assert.Equal(originalImage.Name, imageVm.Name);
+			Assert.True(imageVm.Data!.AsSpan().SequenceEqual(originalBytes));
+			var built = imageVm.BuildOptions(out var err);
+			Assert.NotNull(built);
+			Assert.Null(err);
+			Assert.Equal(originalImage.Name, built!.Name);
+			Assert.Equal(TinyPng, ResourceOperations.GetElementFileBytes(built));
+		}
+		finally
+		{
+			imageDialog.Close();
+		}
 	}
 
 	private static async Task<CodeDocumentViewModel?> OpenResourceElementDocAsync(MainWindowViewModel vm, LoadedAssembly assembly, string resourceName, string elementName)

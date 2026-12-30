@@ -218,6 +218,113 @@ public sealed class HexCommandParityTests
 	}
 
 	[AvaloniaFact]
+	public void HexView_ChordsExpire_CancelOnFocusLossAndDocumentSwitch_AndDoNotSwallowLaterKeys()
+	{
+		ThemeManager.Apply(ThemeKind.Dark);
+		var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+		var data = new byte[64];
+		for (int i = 0; i < data.Length; i++)
+			data[i] = (byte)i;
+		var view = new HexView
+		{
+			Width = 820,
+			Height = 360,
+			Bytes = data,
+			UtcNowProvider = () => now,
+		};
+		string? clipboard = "AB";
+		view.ClipboardWriter = text => { clipboard = text; return Task.CompletedTask; };
+		view.ClipboardReader = () => Task.FromResult<string?>(clipboard);
+		var commands = new List<HexCommand>();
+		view.CommandExecutor = cmd => { commands.Add(cmd); return true; };
+		var other = new Button { Content = "Other" };
+		var panel = new StackPanel();
+		panel.Children.Add(view);
+		panel.Children.Add(other);
+		var window = new Window { Width = 840, Height = 420, Content = panel };
+		window.Show();
+		ForceRender(window);
+		try
+		{
+			view.Focus();
+			Dispatcher.UIThread.RunJobs();
+
+			// Unexpired Ctrl+K, Ctrl+8 still pastes the length-prefixed string.
+			view.GoToOffset(10);
+			PressKey(window, Key.K, RawInputModifiers.Control);
+			Assert.True(view.IsWaitingForChord);
+			PressKey(window, Key.D8, RawInputModifiers.Control);
+			Assert.Equal(2, view.Document!.Bytes[10]);
+			Assert.Equal((byte)'A', view.Document.Bytes[11]);
+			Assert.False(view.IsWaitingForChord);
+
+			// Expired Ctrl+K followed by plain 8 / U must not paste or swallow the keys.
+			view.IsEditable = false;
+			view.GoToOffset(20);
+			byte before20 = view.Document.Bytes[20];
+			byte before21 = view.Document.Bytes[21];
+			now = now.AddSeconds(4);
+			PressKey(window, Key.K, RawInputModifiers.Control);
+			Assert.True(view.IsWaitingForChord);
+			now = now.AddSeconds(3);
+			PressKey(window, Key.D8, RawInputModifiers.None);
+			Assert.False(view.IsWaitingForChord);
+			Assert.Equal(before20, view.Document.Bytes[20]);
+			Assert.Equal(before21, view.Document.Bytes[21]);
+
+			now = now.AddSeconds(1);
+			PressKey(window, Key.K, RawInputModifiers.Control);
+			now = now.AddSeconds(3);
+			PressKey(window, Key.U, RawInputModifiers.None);
+			Assert.False(view.IsWaitingForChord);
+			Assert.Equal(before20, view.Document.Bytes[20]);
+			Assert.Equal(before21, view.Document.Bytes[21]);
+
+			// Expired Ctrl+E followed by plain F / N / S must not dispatch select commands.
+			commands.Clear();
+			now = now.AddSeconds(1);
+			PressKey(window, Key.E, RawInputModifiers.Control);
+			Assert.True(view.IsWaitingForChord);
+			now = now.AddSeconds(3);
+			PressKey(window, Key.F, RawInputModifiers.None);
+			Assert.Empty(commands);
+			Assert.False(view.IsWaitingForChord);
+
+			now = now.AddSeconds(1);
+			PressKey(window, Key.E, RawInputModifiers.Control);
+			now = now.AddSeconds(3);
+			PressKey(window, Key.N, RawInputModifiers.None);
+			Assert.Empty(commands);
+
+			now = now.AddSeconds(1);
+			PressKey(window, Key.E, RawInputModifiers.Control);
+			now = now.AddSeconds(3);
+			PressKey(window, Key.S, RawInputModifiers.None);
+			Assert.Empty(commands);
+
+			// Focus loss clears pending chords.
+			now = now.AddSeconds(1);
+			PressKey(window, Key.K, RawInputModifiers.Control);
+			Assert.True(view.IsWaitingForChord);
+			other.Focus();
+			Dispatcher.UIThread.RunJobs();
+			Assert.False(view.IsWaitingForChord);
+
+			// Document switch clears pending chords.
+			view.Focus();
+			Dispatcher.UIThread.RunJobs();
+			PressKey(window, Key.E, RawInputModifiers.Control);
+			Assert.True(view.IsWaitingForChord);
+			view.Bytes = new byte[16];
+			Assert.False(view.IsWaitingForChord);
+		}
+		finally
+		{
+			CloseWindow(window);
+		}
+	}
+
+	[AvaloniaFact]
 	public void HexView_Shortcuts_UpdateRelativeFilterCopyAndCommands()
 	{
 		ThemeManager.Apply(ThemeKind.Dark);
