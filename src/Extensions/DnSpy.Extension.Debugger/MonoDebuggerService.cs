@@ -1267,16 +1267,28 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		// Remove old requests for this file.
 		RemoveBreakpointRequestsForFile(filePath);
 		IList<TypeMirror> types = Array.Empty<TypeMirror>();
-		lock (_vmLock)
+		for (int attempt = 0; attempt < 40; attempt++)
 		{
-			try
+			lock (_vmLock)
 			{
-				types = vm.GetTypesForSourceFile(filePath, ignoreCase: true);
+				try
+				{
+					types = vm.GetTypesForSourceFile(filePath, ignoreCase: true);
+				}
+				catch
+				{
+					types = Array.Empty<TypeMirror>();
+				}
 			}
-			catch
-			{
-				types = Array.Empty<TypeMirror>();
-			}
+			if (types.Count > 0)
+				break;
+			bool stopped;
+			lock (_gate) stopped = _isStopped;
+			if (stopped)
+				break;
+			// Attach runs against an already-loaded assembly; Mono publishes its source-file
+			// index shortly after resume, so retry briefly while the VM is running.
+			await Task.Delay(25).ConfigureAwait(false);
 		}
 		foreach (var spec in specs)
 		{

@@ -215,6 +215,55 @@ public static class Program
 		}
 	}
 
+	[Fact]
+	public async Task UnityLaunch_LiveInjectedAgentEnvironmentConnectsAndHitsBreakpoint()
+	{
+		string? mono = FindMono();
+		if (mono is null || OperatingSystem.IsWindows())
+			return;
+		string dir = Path.Combine(Path.GetTempPath(), "dnspy-unity-live-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(dir);
+		try
+		{
+			if (!TryCompileSample(mono, dir, LaunchSample, out string exe, out string source))
+				return;
+			string script = Path.Combine(dir, "unity-player.sh");
+			string scriptText = """
+#!/bin/sh
+agent="$DNSPY_UNITY_DBG2"
+[ -z "$agent" ] && agent="$DNSPY_UNITY_DBG"
+port=$(printf '%s' "$agent" | sed -n 's/.*address=127.0.0.1:\([0-9]*\).*/\1/p')
+exec __MONO__ --debug "--debugger-agent=transport=dt_socket,server=y,address=127.0.0.1:$port" __EXE__
+""";
+			scriptText = scriptText.Replace("__MONO__", mono).Replace("__EXE__", exe);
+			File.WriteAllText(script, scriptText);
+			File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+			using var service = new MonoDebuggerService();
+			var stops = Channel.CreateUnbounded<DebugStopEvent>();
+			service.Stopped += (_, e) => stops.Writer.TryWrite(e);
+			await service.SetBreakpointsAsync(source, new[] { 7 });
+			var request = new DapLaunchRequest(script, null, dir, null, true, DebugProgramEngines.Unity) { MonoExecutablePath = mono };
+			var session = await service.LaunchAsync(request);
+			Assert.True(session.ProcessId > 0);
+			var entry = await stops.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15));
+			Assert.Equal("entry", entry.Reason);
+			await service.ContinueAsync();
+			var hit = await stops.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15));
+			Assert.Equal("breakpoint", hit.Reason);
+			var frames = await service.GetStackTraceAsync(hit.ThreadId);
+			Assert.NotEmpty(frames);
+			Assert.Equal(7, frames[0].Line);
+			var eval = await service.EvaluateAsync(frames[0].Id, "a + b");
+			Assert.True(eval.Success, eval.Error);
+			Assert.Equal("5", eval.Result);
+			await service.TerminateAsync();
+		}
+		finally
+		{
+			try { Directory.Delete(dir, recursive: true); } catch { }
+		}
+	}
+
 	private static int FindFreePort()
 	{
 		using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
