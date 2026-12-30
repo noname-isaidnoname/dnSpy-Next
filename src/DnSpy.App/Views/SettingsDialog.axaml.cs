@@ -183,7 +183,6 @@ public partial class SettingsDialog : Window
                 McpLogText.Text = vm.McpLogText;
         };
         RefreshExtensionManagementRows();
-        AddExtensionSettingsPages();
         DecompilerInfoText.Text = DecompilerService.Version + " · " + DecompilerService.DescribeSettings();
         AboutDecompilerText.Text = DecompilerService.Version;
         RuntimeText.Text = $".NET {Environment.Version} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
@@ -2435,10 +2434,6 @@ public partial class SettingsDialog : Window
             .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
             .SequenceEqual((_original?.DisabledExtensions ?? new List<string>())
                 .OrderBy(x => x, StringComparer.OrdinalIgnoreCase));
-        foreach (var provider in _vm.Extensions.SettingsPages)
-        {
-            try { provider.Save(); } catch { }
-        }
         _closedWithDecision = true;
         foreach (var binding in _extensionPageBindings)
         {
@@ -2574,82 +2569,6 @@ public partial class SettingsDialog : Window
             _ = _vm.CopyTextToClipboardAsync(text);
     }
 
-    private void AddExtensionSettingsPages()
-    {
-        if (_vm is null || _vm.Extensions.SettingsPages.Count == 0)
-            return;
-        SettingsCategoryNode? group = null;
-        foreach (var provider in _vm.Extensions.SettingsPages)
-        {
-            try
-            {
-                provider.Load();
-                object? viewObject = provider.CreateView();
-                Control view = BuildExtensionSettingsView(provider, viewObject);
-                var scroll = new ScrollViewer { IsVisible = false, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
-                scroll.Content = view;
-                if (PageExtensions.Parent is Panel pagesPanel)
-                    pagesPanel.Children.Add(scroll);
-                string key = "extensionpage." + provider.Id;
-                if (group is null)
-                {
-                    group = new SettingsCategoryNode { Title = provider.Category.Length > 0 ? provider.Category : "Extension Settings" };
-                    _categoryRoots.Add(group);
-                }
-                var node = new SettingsCategoryNode { Title = provider.Title, PageKey = key };
-                group.Children.Add(node);
-                _nodesByKey[key] = node;
-                _pageKeys.Add(key);
-                _pageControls[key] = scroll;
-                _filteredPageKeys.Add(key);
-                _pageSearchText[key] = string.Join(" ", provider.Id, provider.Title, provider.Category, provider.Description, provider.SearchKeywords);
-            }
-            catch
-            {
-                // A broken extension settings page must not break the Options dialog.
-            }
-        }
-        if (group is not null)
-        {
-            CategoryTree.ItemsSource = null;
-            CategoryTree.ItemsSource = _categoryRoots;
-        }
-    }
-
-    private static Control BuildExtensionSettingsView(IAppSettingsPageProvider provider, object? viewObject)
-    {
-        if (viewObject is Control existingControl)
-            return existingControl;
-        var panel = new StackPanel { Spacing = 8, MaxWidth = 660, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
-        panel.Children.Add(new TextBlock { Text = provider.Title, FontSize = 18, FontWeight = FontWeight.SemiBold });
-        if (viewObject is null)
-        {
-            panel.Children.Add(new TextBlock { Text = "This extension settings page has no editable UI object.", Foreground = Brushes.Gray });
-            return panel;
-        }
-        foreach (var property in viewObject.GetType().GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
-        {
-            if (!property.CanRead || property.CanWrite || property.GetIndexParameters().Length > 0)
-                continue;
-            if (property.PropertyType == typeof(bool))
-            {
-                var check = new CheckBox { Content = SplitWords(property.Name), IsChecked = property.GetValue(viewObject) is true };
-                var captured = property;
-                check.IsCheckedChanged += (_, _) => captured.SetValue(viewObject, check.IsChecked == true);
-                panel.Children.Add(check);
-            }
-            else if (property.PropertyType == typeof(string))
-            {
-                panel.Children.Add(new TextBlock { Text = SplitWords(property.Name), FontSize = 11.5 });
-                var textBox = new TextBox { Text = property.GetValue(viewObject) as string ?? "" };
-                var captured = property;
-                textBox.TextChanged += (_, _) => captured.SetValue(viewObject, textBox.Text ?? "");
-                panel.Children.Add(textBox);
-            }
-        }
-        return panel;
-    }
-
     private static IBrush? ResourceBrush(string key)
     {
         try
@@ -2661,15 +2580,5 @@ public partial class SettingsDialog : Window
         return null;
     }
 
-    private static string SplitWords(string name)
-    {
-        var sb = new System.Text.StringBuilder();
-        for (int i = 0; i < name.Length; i++)
-        {
-            if (i > 0 && char.IsUpper(name[i]) && !char.IsUpper(name[i - 1]))
-                sb.Append(' ');
-            sb.Append(name[i]);
-        }
-        return sb.ToString();
-    }
+
 }

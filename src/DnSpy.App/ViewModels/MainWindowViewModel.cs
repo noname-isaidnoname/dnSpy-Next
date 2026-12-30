@@ -85,10 +85,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string _busyText = "";
     private readonly bool _suppressStartupRestore;
 
-    public MainWindowViewModel(SettingsService settingsService, IFileDialogService? dialogs = null, IReadOnlyList<string>? extraExtensionDirectories = null, bool suppressStartupRestore = false)
+    public MainWindowViewModel(SettingsService settingsService, IFileDialogService? dialogs = null, IReadOnlyList<string>? extraExtensionDirectories = null, bool suppressStartupRestore = false, IWindowsElevationService? elevationService = null)
     {
         _settingsService = settingsService;
         _dialogs = dialogs ?? new HeadlessDialogService();
+        ElevationService = elevationService ?? new DefaultWindowsElevationService();
         DocumentSaver = new DocumentSaver(this);
         _suppressStartupRestore = suppressStartupRestore;
         InitializeBookmarks();
@@ -948,6 +949,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
             openedDoc.CaretLine = Math.Clamp(tab.CaretLine, 1, Math.Max(1, openedDoc.LineCount));
             openedDoc.CaretColumn = Math.Max(1, tab.CaretColumn);
             openedDoc.ScrollOffset = Math.Max(0, tab.ScrollOffset);
+            if (tab.CaretCharOffset is { } caretCharOffset)
+            {
+                var (line, column) = GetLegacyLineColumn(openedDoc.Text, caretCharOffset);
+                openedDoc.CaretLine = Math.Clamp(line, 1, Math.Max(1, openedDoc.LineCount));
+                openedDoc.CaretColumn = column;
+            }
+            if (tab.TopLineCharOffset is { } topLineCharOffset)
+            {
+                var (topLine, _) = GetLegacyLineColumn(openedDoc.Text, topLineCharOffset);
+                openedDoc.ScrollOffset = Math.Max(0, topLine - 1) * 18.0;
+            }
             var finalGroup = FindTabGroupForDocument(openedDoc);
             if (finalGroup is not null)
             {
@@ -979,6 +991,27 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ActivateDocument(restoredActive);
         else if (ActiveTabGroup.ActiveDocument is not null)
             SyncZoomToActiveDocument();
+    }
+
+    private static (int Line, int Column) GetLegacyLineColumn(string text, int charOffset)
+    {
+        if (string.IsNullOrEmpty(text) || charOffset <= 0)
+            return (1, 1);
+        var offset = Math.Clamp(charOffset, 0, text.Length);
+        int line = 1, column = 1;
+        for (int i = 0; i < offset; i++)
+        {
+            if (text[i] == '\n')
+            {
+                line++;
+                column = 1;
+            }
+            else if (text[i] != '\r')
+            {
+                column++;
+            }
+        }
+        return (line, column);
     }
 
     private async Task<CodeDocumentViewModel?> RestoreSavedTabAsync(LoadedAssembly assembly, SavedTab tab)

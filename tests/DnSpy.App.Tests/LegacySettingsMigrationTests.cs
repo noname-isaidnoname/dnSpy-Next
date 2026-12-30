@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using DnSpy.App.Services;
+using DnSpy.App.ViewModels;
 using Xunit;
 
 namespace DnSpy.App.Tests;
@@ -339,6 +342,178 @@ public sealed class LegacySettingsMigrationTests
             Assert.Equal(new[] { "one", "two" }, bookmark.Labels);
             Assert.Equal(0x02000008, bookmark.Token);
             Assert.True(bookmark.Enabled);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
+    public void HighContrastThemeImportsToSelectableThemeId()
+    {
+        var dir = CreateTempDir();
+        try
+        {
+            var xmlPath = Path.Combine(dir, "dnSpy.xml");
+            File.WriteAllText(xmlPath, """
+<settings>
+  <section _="34CF0AF5-D265-4393-BC68-9B8C9B8EA622" ThemeGuid="D0EA082A-BF0D-439F-B396-547C29D97E37" ShowAllThemes="true" />
+</settings>
+""");
+            var settings = new AppSettings();
+            var result = LegacySettingsImporter.ImportFile(xmlPath, settings);
+            settings.Normalize();
+            Assert.True(result.Imported);
+            Assert.Equal("hc", settings.Theme);
+            ThemeManager.Apply(ThemeKind.Dark);
+            ThemeManager.LoadThemes();
+            Assert.True(ThemeManager.Apply(settings.Theme));
+            Assert.Equal(ThemeKind.HighContrast, ThemeManager.Current.Kind);
+            Assert.True(ThemeManager.Current.IsHighContrast);
+        }
+        finally
+        {
+            ThemeManager.Apply(ThemeKind.Dark);
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void SavedTabsImportClassicPathContentAndUiSections()
+    {
+        var dir = CreateTempDir();
+        try
+        {
+            var assemblyPath = Path.Combine(dir, "DnSpy.SampleLibrary.dll");
+            File.Copy(typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location, assemblyPath);
+            var escapedPath = System.Security.SecurityElement.Escape(assemblyPath.ToUpperInvariant())!;
+            var xmlPath = Path.Combine(dir, "dnSpy.xml");
+            File.WriteAllText(xmlPath, $"""
+<settings>
+  <section _="53863C11-DF95-43F2-8F86-5E9DFCCE6893">
+    <section _="TabGroupWindow" name="Main" index="0" is-horizontal="true">
+      <section _="TabGroup" index="1">
+        <section _="Tab">
+          <section _="Content" _g_="DE0390B0-747C-4F53-9CFF-1D10B93DD5DD" Language="F5A318D4-4B2A-48D2-AE33-F4D2B1EFF4B0" />
+          <section _="UI" CaretAffinity="0" CaretVirtualSpaces="0" CaretPosition="40" ViewportLeft="0" TopLinePosition="0" TopLineVerticalDistance="0" />
+          <section _="TabUI" zoom="1.5" />
+          <section _="Path">
+            <section _="Name" id="AB10C139-2735-4595-9E47-2EE0EE247C6D" name="{escapedPath}" />
+            <section _="Name" id="21FE74FA-4413-4F4F-964C-63DC966D66CC" name="DnSpy.SampleLibrary" />
+            <section _="Name" id="EB18E75B-3627-405F-B7A0-B2F38FCDC071" name="DnSpy.SampleLibrary.TaskBoard" />
+          </section>
+        </section>
+        <section _="Tab">
+          <section _="Content" _g_="DE0390B0-747C-4F53-9CFF-1D10B93DD5DD" Language="9EF276FD-3293-42A4-B48A-1D6A69086B3D" />
+          <section _="UI" CaretPosition="180" TopLinePosition="90" />
+          <section _="TabUI" zoom="1" />
+          <section _="Path">
+            <section _="Name" id="AB10C139-2735-4595-9E47-2EE0EE247C6D" name="{escapedPath}" />
+            <section _="Name" id="21FE74FA-4413-4F4F-964C-63DC966D66CC" name="DnSpy.SampleLibrary" />
+            <section _="Name" id="EB18E75B-3627-405F-B7A0-B2F38FCDC071" name="DnSpy.SampleLibrary.TaskBoard" />
+          </section>
+        </section>
+      </section>
+    </section>
+  </section>
+</settings>
+""");
+            var settings = new AppSettings();
+            var result = LegacySettingsImporter.ImportFile(xmlPath, settings);
+            settings.Normalize();
+            Assert.True(result.Imported);
+            Assert.Equal(2, settings.SavedTabs.Count);
+            var first = settings.SavedTabs[0];
+            Assert.Equal(Path.GetFullPath(assemblyPath), first.AssemblyPath);
+            Assert.NotEqual(0, first.NodeToken);
+            Assert.Equal("DnSpy.SampleLibrary.TaskBoard", first.NodeFullName);
+            Assert.Equal("Type", first.NodeKind);
+            Assert.Equal("CSharp", first.DocumentKind);
+            Assert.Equal("CSharp", first.Language);
+            Assert.Equal(150, first.ZoomLevel);
+            Assert.Equal(40, first.CaretCharOffset);
+            Assert.False(first.IsActive);
+            var second = settings.SavedTabs[1];
+            Assert.Equal("IL", second.DocumentKind);
+            Assert.Equal("IL", second.Language);
+            Assert.Equal(100, second.ZoomLevel);
+            Assert.Equal(180, second.CaretCharOffset);
+            Assert.Equal(90, second.TopLineCharOffset);
+            Assert.True(second.IsActive);
+            Assert.Equal("Horizontal", Assert.Single(settings.SavedTabGroups).Orientation);
+            Assert.Equal(0, settings.SavedActiveTabGroupIndex);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task SavedTabsClassicPositionsRestoreOnStartup()
+    {
+        var dir = CreateTempDir();
+        try
+        {
+            var assemblyPath = Path.Combine(dir, "DnSpy.SampleLibrary.dll");
+            File.Copy(typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.Location, assemblyPath);
+            var escapedPath = System.Security.SecurityElement.Escape(assemblyPath.ToUpperInvariant())!;
+            var profile = Path.Combine(dir, "profile");
+            Directory.CreateDirectory(profile);
+            File.WriteAllText(Path.Combine(profile, "dnSpy.xml"), $"""
+<settings>
+  <section _="34CF0AF5-D265-4393-BC68-9B8C9B8EA622" ThemeGuid="64EFBB2C-0ACA-467C-8389-9FA350376F3F" />
+  <section _="1ACE15FD-D689-40DC-B1E7-6EEC25B3116F" RestoreAssemblies="true" RestoreTabs="true" />
+  <section _="53863C11-DF95-43F2-8F86-5E9DFCCE6893">
+    <section _="TabGroupWindow" name="Main" index="0" is-horizontal="true">
+      <section _="TabGroup" index="0">
+        <section _="Tab">
+          <section _="Content" _g_="DE0390B0-747C-4F53-9CFF-1D10B93DD5DD" Language="F5A318D4-4B2A-48D2-AE33-F4D2B1EFF4B0" />
+          <section _="UI" CaretPosition="180" TopLinePosition="90" />
+          <section _="TabUI" zoom="1" />
+          <section _="Path">
+            <section _="Name" id="AB10C139-2735-4595-9E47-2EE0EE247C6D" name="{escapedPath}" />
+            <section _="Name" id="21FE74FA-4413-4F4F-964C-63DC966D66CC" name="DnSpy.SampleLibrary" />
+            <section _="Name" id="EB18E75B-3627-405F-B7A0-B2F38FCDC071" name="DnSpy.SampleLibrary.TaskBoard" />
+          </section>
+        </section>
+      </section>
+    </section>
+  </section>
+</settings>
+""");
+            var service = new SettingsService(profile);
+            var loaded = service.Load();
+            Assert.True(loaded.RestoreTabsOnStartup);
+            Assert.Single(loaded.SavedTabs);
+            var vm = new MainWindowViewModel(service, new HeadlessDialogService());
+            try
+            {
+                var deadline = Environment.TickCount64 + 15000;
+                while (vm.Documents.Count == 0 && Environment.TickCount64 < deadline)
+                {
+                    await Task.Delay(10);
+                    Dispatcher.UIThread.RunJobs();
+                }
+                var doc = Assert.Single(vm.Documents);
+                Assert.Contains("TaskBoard", doc.Title);
+                var text = doc.Text;
+                var offset = Math.Clamp(180, 0, text.Length);
+                int line = 1, column = 1;
+                for (int i = 0; i < offset; i++)
+                {
+                    if (text[i] == '\n') { line++; column = 1; }
+                    else if (text[i] != '\r') column++;
+                }
+                Assert.Equal(line, doc.CaretLine);
+                Assert.Equal(column, doc.CaretColumn);
+                Assert.True(doc.ScrollOffset >= 0);
+            }
+            finally
+            {
+                vm.Workspace.Dispose();
+            }
         }
         finally
         {

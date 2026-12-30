@@ -43,6 +43,7 @@ Automation scripts run under `xvfb-run` via `dotnet src/DnSpy.App/bin/Debug/net1
 
 The classic extension compatibility contract shims under `src/LegacyCompat/` are project
 references of `DnSpy.App` and appear in `dnSpy.slnx`; they are copied next to the app as
-`System.ComponentModel.Composition.dll`, `dnSpy.Contracts.Logic.dll` and
-`dnSpy.Contracts.DnSpy.dll` so classic `.x.dll` extensions resolve their contract references.
+`System.ComponentModel.Composition.dll`, `dnSpy.Contracts.Logic.dll`,
+`dnSpy.Contracts.DnSpy.dll` and the lightweight `PresentationFramework.dll` control/model shim so
+classic `.x.dll` extensions resolve their contract references.
 

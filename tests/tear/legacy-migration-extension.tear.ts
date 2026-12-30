@@ -23,6 +23,10 @@ type Snap = {
   breakpointCount?: number;
   watchCount?: number;
   toolWindowIds?: string[];
+  savedTabCount?: number;
+  savedTabPath?: string;
+  savedTabZoom?: number;
+  savedTabCaretOffset?: number;
   imported?: boolean;
   jsonExists?: boolean;
   legacyExtensions?: number;
@@ -115,6 +119,10 @@ export default test<Act, State, { legacy: typeof legacy }>({
       assert(snap.breakpointCount === 1, "migration-breakpoint", String(snap.breakpointCount));
       assert(snap.watchCount === 2, "migration-watch", String(snap.watchCount));
       assert((snap.toolWindowIds ?? []).includes("Bookmarks"), "migration-layout", JSON.stringify(snap.toolWindowIds));
+      assert(snap.savedTabCount === 1, "migration-saved-tab-count", String(snap.savedTabCount));
+      assert((snap.savedTabPath ?? "").toUpperCase().endsWith("DNSPY.SAMPLELIBRARY.DLL"), "migration-saved-tab-path", String(snap.savedTabPath));
+      assert(snap.savedTabZoom === 150, "migration-saved-tab-zoom", String(snap.savedTabZoom));
+      assert(snap.savedTabCaretOffset === 12, "migration-saved-tab-caret", String(snap.savedTabCaretOffset));
       assert(snap.jsonExists === true, "migration-json-persisted");
       w.state.migrationResetDone = true;
     } else if (action.op === "migrationModifyOld") {

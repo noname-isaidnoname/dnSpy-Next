@@ -127,4 +127,22 @@ public sealed class AvaloniaFileDialogService : IFileDialogService
         dialog.Show();
         return UnsavedChangesAction.Cancel;
     }
+
+    public async Task<dnSpy.Contracts.App.MsgBoxButton> ShowMessageBoxAsync(string title, string message, dnSpy.Contracts.App.MsgBoxButton buttons)
+    {
+        var dialog = new ChoiceMessageDialog(title, message, buttons);
+        if (_owner.IsVisible)
+            return await dialog.ShowDialog<dnSpy.Contracts.App.MsgBoxButton>(_owner);
+        dialog.Show();
+        return dialog.DefaultButton;
+    }
+
+    public async Task<string?> PromptValidatedAsync(string title, string message, string initialValue, Func<string, string?>? verifier)
+    {
+        var dialog = new InputDialog(title, message, initialValue, null, verifier);
+        if (_owner.IsVisible)
+            return await dialog.ShowDialog<string?>(_owner);
+        dialog.Show();
+        return null;
+    }
 }

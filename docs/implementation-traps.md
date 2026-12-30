@@ -1321,3 +1321,18 @@ instead.
   documents keeps Cancel atomic.
 * Resource settings dialog Reset buttons must recreate the opening snapshot stored in the view
   model, not construct a fresh VM from already-mutated current row/options state.
+
+### 73. Classic WPF shim and programmatic UI adapter (12/30/2026 11:55 PM)
+* `src/LegacyCompat/PresentationFramework` is a lightweight programmatic control/model shim named
+  `PresentationFramework`; `LegacyAssemblyLoadContext` maps `PresentationFramework`, `PresentationCore`
+  and `WindowsBase` to it. It supports code-built controls (TextBox/Button/CheckBox/ComboBox/ListBox/
+  StackPanel/Grid/etc.) through `LegacyUiObjectAdapter`; XAML/BAML `Application.LoadComponent` throws
+  because XAML/BAML visual loading is not portable to Avalonia. Do not claim full WPF/XAML parity.
+* In the shim, `UIElementCollection.Add/Insert(object?)` must call `base.Add`/`base.Insert`; calling
+  `Add(ui)` recursively resolves to the same overload and stack-overflows when a classic extension
+  builds a panel in code.
+* Fixtures compiled at test time against the classic contracts must reference
+  `PresentationFramework.dll` explicitly (the contract `IMessageBoxService`/`ToolWindowContent`
+  signatures expose shim `Window`/`IInputElement` types); add
+  `typeof(System.Windows.Controls.StackPanel).Assembly.Location` to Roslyn fixture references in both
+  App tests and App TearHost.

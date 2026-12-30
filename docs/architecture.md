@@ -11,10 +11,13 @@
 - `src/DnSpy.Extensions.Abstractions/` — extension contracts (`IDnSpyExtension`, capability
   interfaces for analyzer, string searcher, IL assembly, C# editor, scripting, BAML, debugger, MCP)
   and `ExtensionRegistry`.
-- `src/LegacyCompat/` — classic dnSpy extension compatibility contracts: `System.ComponentModel.Composition`
-  MEF attribute shim, `dnSpy.Contracts.Logic` and `dnSpy.Contracts.DnSpy` subsets (extension lifecycle,
-  menus, toolbars, tool windows, tree nodes, document factories, settings pages, decompilers,
-  command-line handlers, output/settings services).
+- `src/LegacyCompat/` — classic dnSpy extension compatibility shims: `System.ComponentModel.Composition`
+  MEF attributes, `dnSpy.Contracts.Logic`/`dnSpy.Contracts.DnSpy` contracts (extension lifecycle,
+  menus/contexts, toolbars/tool windows, tree nodes, document tabs, app window/status/info bar,
+  output/settings/dialogs, theme/service locator, metadata node types, `IWpfCommandService`) and a
+  lightweight `PresentationFramework.dll` programmatic WPF control/model shim (TextBlock, TextBox,
+  Button, CheckBox, ComboBox, ListBox, StackPanel, Grid, etc.). It does not implement XAML/BAML
+  `Application.LoadComponent` loading.
 - `src/Extensions/DnSpy.Extension.*/` — one project per rebuilt extension:
   - `Analyzer` (wraps Core analyzer), `StringSearcher` (IL string literals via Core search),
     `AsmEditor` (Microsoft ILAsm 11 wrapper, Roslyn C# compile/merge engine, rename/Save As),
@@ -86,13 +89,29 @@
   `IMenuItem`/`IMenu`, toolbar buttons/objects, `IToolWindowContentProvider`, `IAppSettingsPageProvider`,
   `ITreeNodeDataProvider`, `IDocumentTabContentFactory`, `IDecompilerProvider` and
   `IAppCommandLineArgsHandler` exports into real commands, menus, panels, explorer nodes,
-  documents, decompilers and legacy per-extension settings. Old `.dntheme` files are loaded from the
-  app `Themes` folder and classic `%APPDATA%/dnSpy/Themes`.
+  documents, decompilers and legacy per-extension settings. Context-menu items receive the live
+  `ExtensionContextMenuContext` and bridged `GuidObjects` (selected `TreeNodeData[]`/`IMDTokenNode`,
+  `GUIDOBJ_TREEVIEW_NODES_ARRAY_GUID`, document node/token `TextReference`, and `IDocumentViewer`).
+  Classic toolbars render real `IToolBarObject.GetUIObject` controls (or a visible diagnostic for
+  unsupported objects), `IDsToolWindowService.Close` hides the docked tool window, and classic
+  settings/tool-window UI objects adapt to interactive Avalonia controls (Avalonia controls,
+  programmatic WPF shim controls, or interactive property grids; unsupported objects produce a
+  visible warning instead of a silent placeholder). `IMessageBoxService` uses the host dialog service
+  (`Ask` prompts even without a default; non-interactive hosts log and return the default/first
+  button). Host services include `IAppWindow`, `IDocumentTreeView`, `IDocumentTabService`,
+  `ITreeViewService`, `IWpfCommandService`, `IThemeService`, `ISettingsServiceFactory`,
+  `IServiceLocator`, `IOutputService`, `IMessageBoxService`, `IDsToolWindowService`, settings,
+  output and command-line services. Old `.dntheme` files are loaded from the app `Themes` folder and
+  classic `%APPDATA%/dnSpy/Themes`.
 - Legacy XML migration: `LegacySettingsImporter` reads the real classic `dnSpy.xml` schema
   (`<settings><section _="GUID" ...>`, `©XXXX` escapes) and maps themes, fonts, language,
   explorer/search/analyzer/string-searcher/UI/window/tool-window layout, saved file lists/tabs,
   bookmarks, debugger settings/breakpoints/module breakpoints/exceptions/watches/call stack/output
-  logger, and old C#/IL decompiler options. `SettingsService.Load` auto-imports the legacy XML
+  logger, and old C#/IL decompiler options. Classic saved `<Tab>` entries from `<Path>/<Content>`,
+  `<UI>` and `<TabUI>` map NodePathName chains to assembly/node/token/language/document kind/zoom
+  and caret/top-line character offsets that are converted to line/column/scroll after the documents
+  reopen; auto-loaded `<File>` entries remain accepted. Old High Contrast imports as the selectable
+  `hc` theme id. `SettingsService.Load` auto-imports the legacy XML
   once for the default first-run profile (and a `dnSpy.xml` placed in the active profile), then
   persists `settings.json`; `--import-settings <path>`, `--settings-file <dnSpy.xml>` and
   `SettingsService.ImportLegacySettings` provide explicit imports. Classic exported bookmark XML
@@ -100,10 +119,15 @@
 - Windows parity: `JitDebugService` implements the AeDebug `-p/-e/--jdinfo` contract (bare-hex
   `--jdinfo` address, Windows `ReadProcessMemory` of `JIT_DEBUG_INFO` and event signaling, graceful
   warnings elsewhere) and still attaches through the DAP debugger. File ▸ Restart as Administrator
-  uses `WindowsElevationService` (ShellExecute `runas`, hidden when elevated on Windows, graceful
-  unsupported message elsewhere). `GacCatalog` scans runtime/TPA/shared frameworks on all platforms
-  plus classic .NET Framework/Mono GAC roots, reference assemblies and `FileLists` on Windows; it
-  backs Open from GAC, Add Assembly Reference (GAC) and Open List built-in lists.
+  prompts through `DocumentSaver` (aborting on Cancel/failed save), then launches through
+  `WindowsElevationService` (ShellExecute `runas`, hidden when elevated on Windows, graceful
+  unsupported message elsewhere) and force-closes only after a successful launch. `GacCatalog`
+  scans runtime/TPA/shared frameworks on all platforms plus classic .NET Framework/Mono GAC roots
+  (including `<root>/<AssemblyName>/<version>__<publicKeyToken>/<Assembly>.dll`), reference
+  assemblies and `FileLists` on Windows; non-managed DLLs are skipped unless the classic GAC
+  directory layout provides the fallback identity. It backs Open from GAC, Add Assembly Reference
+  (GAC) and Open List built-in lists. `SettingsDialog` registers each classic extension settings
+  page once and calls each provider's `Save`/`OnApply` once.
   `WindowsShellIntegrationService` registers/removes `HKCU\Software\Classes\.{exe,dll,netmodule,winmd}\shell\Open with dnSpy\command`
   (recording/restoring ProgIds it creates) and is exposed by the Environment ▸ General
   "Windows Explorer integration" checkbox.

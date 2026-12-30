@@ -108,3 +108,30 @@ public static class WindowsElevationService
         }
     }
 }
+
+/// <summary>Injectible abstraction over <see cref="WindowsElevationService"/> used by the shell command.</summary>
+public interface IWindowsElevationService
+{
+    bool IsSupported { get; }
+    bool IsRunningAsAdministrator();
+    bool IsCommandVisible { get; }
+    ElevationRestartResult RestartElevated(
+        IReadOnlyList<string>? arguments = null,
+        string? executablePath = null,
+        string? entryAssemblyPath = null,
+        Func<ProcessStartInfo, Process?>? starter = null);
+}
+
+/// <summary>Default implementation delegating to the static <see cref="WindowsElevationService"/> helpers.</summary>
+public sealed class DefaultWindowsElevationService : IWindowsElevationService
+{
+    public bool IsSupported => WindowsElevationService.IsSupported;
+    public bool IsRunningAsAdministrator() => WindowsElevationService.IsRunningAsAdministrator();
+    public bool IsCommandVisible => WindowsElevationService.IsCommandVisible;
+    public ElevationRestartResult RestartElevated(
+        IReadOnlyList<string>? arguments = null,
+        string? executablePath = null,
+        string? entryAssemblyPath = null,
+        Func<ProcessStartInfo, Process?>? starter = null) =>
+        WindowsElevationService.RestartElevated(arguments, executablePath, entryAssemblyPath, starter);
+}

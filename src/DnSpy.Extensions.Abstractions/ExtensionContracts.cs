@@ -176,7 +176,9 @@ public sealed record ExtensionCommand(
     Action Execute,
     Func<bool>? CanExecute = null,
     string? KeyGesture = null,
-    string ExtensionId = "");
+    string ExtensionId = "",
+    Func<ExtensionContextMenuContext, bool>? CanExecuteWithContext = null,
+    Action<ExtensionContextMenuContext>? ExecuteWithContext = null);
 
 /// <summary>Menu contribution. <see cref="Path"/> is a slash-separated menu path such as "View/Example 1".</summary>
 public sealed record ExtensionMenuItem(
@@ -231,7 +233,8 @@ public sealed record ExtensionToolBarItem(
     string CommandId,
     string? IconHint = null,
     string? ToolTip = null,
-    double Order = 0);
+    double Order = 0,
+    Func<object?>? CreateView = null);
 
 /// <summary>Explorer tree colorizer contribution. Returns a #RRGGBB foreground color or null.</summary>
 public sealed record ExtensionTreeColorizer(

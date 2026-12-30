@@ -10,6 +10,7 @@ using dnSpy.Contracts.Images;
 using dnSpy.Contracts.Menus;
 using dnSpy.Contracts.Settings;
 using dnSpy.Contracts.Text;
+using System.Windows;
 using dnSpy.Contracts.TreeView;
 
 namespace dnSpy.Contracts.Extension
@@ -107,14 +108,22 @@ namespace dnSpy.Contracts.App
         void OnNewArgs(IAppCommandLineArgs args);
     }
 
-    public enum MsgBoxButton { OK, OKCancel, YesNo, YesNoCancel }
+    [Flags]
+    public enum MsgBoxButton
+    {
+        None = 0,
+        OK = 1,
+        Yes = 2,
+        No = 4,
+        Cancel = 8,
+    }
 
     public interface IMessageBoxService
     {
-        MsgBoxButton Show(string message, MsgBoxButton buttons = MsgBoxButton.OK);
-        MsgBoxButton? ShowIgnorableMessage(Guid guid, string message, MsgBoxButton buttons = MsgBoxButton.OK);
-        T? Ask<T>(string labelMessage, string? defaultText = null, string? title = null, Func<string, T>? converter = null, Func<string, string?>? verifier = null);
-        void Show(Exception exception, string? msg = null);
+        MsgBoxButton Show(string message, MsgBoxButton buttons = MsgBoxButton.OK, System.Windows.Window? ownerWindow = null);
+        MsgBoxButton? ShowIgnorableMessage(Guid guid, string message, MsgBoxButton buttons = MsgBoxButton.OK, System.Windows.Window? ownerWindow = null);
+        T? Ask<T>(string labelMessage, string? defaultText = null, string? title = null, Func<string, T>? converter = null, Func<string, string?>? verifier = null, System.Windows.Window? ownerWindow = null);
+        void Show(Exception exception, string? msg = null, System.Windows.Window? ownerWindow = null);
     }
 
     public static class MsgBox
@@ -423,6 +432,8 @@ namespace dnSpy.Contracts.Menus
         public const string GUIDOBJ_DOCUMENTVIEWERCONTROL_GUID = "FF1980C8-049C-4B9C-8298-5B5C30558A97";
         public const string GUIDOBJ_DOCUMENTVIEWER_GUID = "F7088928-7BF0-4044-B631-201F6565077A";
         public const string GUIDOBJ_TREEVIEW_NODES_ARRAY_GUID = "B116BABD-BD8B-4870-968A-D1871CC21638";
+        public const string GUIDOBJ_CODE_REFERENCE_GUID = "751F4075-D420-4196-BCF0-A0149A8948A4";
+        public const string GUIDOBJ_TEXTEDITORPOSITION_GUID = "F093458D-C95B-4745-8388-047DE348B500";
         public const string GUIDOBJ_LOG_TEXTEDITORCONTROL_GUID = "0D39B0A6-5A4D-4C2B-BB2D-9B3A0F456E2D";
         public const string GROUP_APP_MENU_FILE_EXIT = "90000,5A0C9D8A-1E2D-4C1F-8D32-2A1B4E7B7A11";
         public const string GROUP_APP_MENU_VIEW_WINDOWS = "1000,1C1D7B37-2D47-4D37-9C58-E8E2F6A11A22";
@@ -433,11 +444,13 @@ namespace dnSpy.Contracts.ToolWindows
 {
     public enum ToolWindowContentVisibilityEvent { Added, Removed, Visible, Hidden }
 
-    public abstract class ToolWindowContent
+    public abstract class ToolWindowContent : dnSpy.Contracts.Controls.IUIObjectProvider
     {
         public abstract Guid Guid { get; }
         public abstract string Title { get; }
         public abstract object? UIObject { get; }
+        public virtual System.Windows.IInputElement? FocusedElement => null;
+        public virtual System.Windows.FrameworkElement? ZoomElement => null;
         public virtual object? ToolTip => null;
         public virtual void OnVisibilityChanged(ToolWindowContentVisibilityEvent visEvent) { }
     }
@@ -480,9 +493,17 @@ namespace dnSpy.Contracts.ToolWindows.App
 
     public interface IDsToolWindowService
     {
-        void Show(Guid guid);
-        void Show(dnSpy.Contracts.ToolWindows.ToolWindowContent content);
+        dnSpy.Contracts.ToolWindows.ToolWindowContent? Show(Guid guid, AppToolWindowLocation? location = null);
+        void Show(dnSpy.Contracts.ToolWindows.ToolWindowContent content, AppToolWindowLocation? location = null);
+        void Close(dnSpy.Contracts.ToolWindows.ToolWindowContent content);
         void Close(Guid guid);
+        bool IsShown(dnSpy.Contracts.ToolWindows.ToolWindowContent content);
+        bool IsShown(Guid guid);
+        bool Owns(IToolWindowGroup toolWindowGroup);
+        bool CanMove(dnSpy.Contracts.ToolWindows.ToolWindowContent? content, AppToolWindowLocation location);
+        void Move(dnSpy.Contracts.ToolWindows.ToolWindowContent? content, AppToolWindowLocation location);
+        bool CanMove(IToolWindowGroup group, AppToolWindowLocation location);
+        void Move(IToolWindowGroup group, AppToolWindowLocation location);
     }
 }
 
@@ -495,14 +516,19 @@ namespace dnSpy.Contracts.TreeView
 
     public interface ITreeNode
     {
+        ITreeView TreeView { get; }
         TreeNodeData Data { get; }
         ITreeNode? Parent { get; }
-        IEnumerable<ITreeNode> Children { get; }
-        TreeNodeData[] DataChildren { get; }
+        IList<ITreeNode> Children { get; }
+        IEnumerable<TreeNodeData> DataChildren { get; }
+        bool LazyLoading { get; set; }
         bool IsExpanded { get; set; }
         bool IsHidden { get; set; }
         bool IsVisible { get; }
         void EnsureChildrenLoaded();
+        void AddChild(ITreeNode node);
+        IEnumerable<ITreeNode> Descendants();
+        IEnumerable<ITreeNode> DescendantsAndSelf();
         void RefreshUI();
         void Update();
         void AddChild(TreeNodeData data);
@@ -567,8 +593,15 @@ namespace dnSpy.Contracts.TreeView
 
     public sealed class TreeViewOptions
     {
-        public bool CanDragAndDrop { get; set; }
+        public bool CanDragAndDrop { get; set; } = true;
+        public bool AllowDrop { get; set; }
+        public bool IsVirtualizing { get; set; } = true;
+        public System.Windows.Controls.VirtualizationMode VirtualizationMode { get; set; } = System.Windows.Controls.VirtualizationMode.Recycling;
+        public System.Windows.Controls.SelectionMode SelectionMode { get; set; } = System.Windows.Controls.SelectionMode.Extended;
+        public bool IsGridView { get; set; }
         public ITreeViewListener? TreeViewListener { get; set; }
+        public TreeNodeData? RootNode { get; set; }
+        public object? ForegroundBrushResourceKey { get; set; }
     }
 
     public interface ITreeViewListener
@@ -584,7 +617,26 @@ namespace dnSpy.Contracts.TreeView
     }
 
     public enum TreeViewListenerEvent { NodeCreated, NodeRemoved, NodesRemoved, SelectionChanged }
-    public interface ITreeView { ITreeNode Root { get; } }
+    public interface ITreeView : IDisposable
+    {
+        Guid Guid { get; }
+        ITreeNode Root { get; }
+        ITreeNode Create(TreeNodeData data);
+        System.Windows.Controls.Control UIObject { get; }
+        void SelectItems(IEnumerable<TreeNodeData> items);
+        void SelectAll();
+        event EventHandler<TreeViewSelectionChangedEventArgs>? SelectionChanged;
+        event EventHandler<TreeViewNodeRemovedEventArgs>? NodeRemoved;
+        TreeNodeData? SelectedItem { get; }
+        TreeNodeData[] SelectedItems { get; }
+        TreeNodeData[] TopLevelSelection { get; }
+        void Focus();
+        void ScrollIntoView();
+        void RefreshAllNodes();
+        TreeNodeData? FromImplNode(object? selectedItem);
+        object? ToImplNode(TreeNodeData node);
+        void CollapseUnusedNodes();
+    }
 }
 
 namespace dnSpy.Contracts.Documents.TreeView
@@ -643,18 +695,26 @@ namespace dnSpy.Contracts.Documents.TreeView
         public const string NAMESPACE_NODE_GUID = "21FE74FA-4413-4F4F-964C-63DC966D66CC";
         public const string TYPE_NODE_GUID = "EB18E75B-3627-405F-B7A0-B2F38FCDC071";
         public const string METHOD_NODE_GUID = "8CBBC53F-74AB-46C9-B6CB-796225D5E58A";
+        public const string FIELD_NODE_GUID = "B4CB8C07-A684-4AF5-8FA2-561DC3E63110";
+        public const string PROPERTY_NODE_GUID = "38247C2D-AD67-4664-8118-01D21644031E";
+        public const string EVENT_NODE_GUID = "CA3F5F2B-560C-43BD-A3E5-CF504E2184A0";
+        public const string UNKNOWN_DOCUMENT_NODE_GUID = "3117F133-58FC-4BE3-ABA6-331D6C962701";
+        public const string MESSAGE_NODE_GUID = "C6F57A88-A030-4E8F-BCBC-3F17A3EADE57";
+        public const string RESOURCES_FOLDER_NODE_GUID = "1DD75445-9DED-482F-B6EB-4FD13E4A2197";
+        public const string REFERENCES_FOLDER_NODE_GUID = "D2C27572-6874-4287-BE59-2D2A28C4D80B";
+        public const string TYPE_REFERENCES_FOLDER_NODE_GUID = "83ACAAE4-9259-4604-BC85-B39A35B07FD4";
     }
 
-    public class AssemblyDocumentNode : DocumentTreeNodeData
+    public class AssemblyDocumentNode : DsDocumentNode
     {
+        public AssemblyDocumentNode(IDsDocument? document = null) : base(document) { }
         public override Guid Guid => new(DocumentTreeViewConstants.ASSEMBLY_NODE_GUID);
-        public override NodePathName NodePathName => new(Guid);
     }
 
-    public class ModuleDocumentNode : DocumentTreeNodeData
+    public class ModuleDocumentNode : DsDocumentNode
     {
+        public ModuleDocumentNode(IDsDocument? document = null) : base(document) { }
         public override Guid Guid => new(DocumentTreeViewConstants.MODULE_NODE_GUID);
-        public override NodePathName NodePathName => new(Guid);
     }
 
     public interface IMDTokenNode
@@ -662,19 +722,75 @@ namespace dnSpy.Contracts.Documents.TreeView
         dnlib.DotNet.IMDTokenProvider? Reference { get; }
     }
 
+    public class NamespaceNode : DocumentTreeNodeData
+    {
+        public string Name { get; set; }
+        public NamespaceNode(string name) => Name = name;
+        public override Guid Guid => new(DocumentTreeViewConstants.NAMESPACE_NODE_GUID);
+        public override NodePathName NodePathName => new(Guid, Name);
+        protected override void WriteCore(ITextColorWriter output, IDecompiler decompiler, DocumentNodeWriteOptions options) =>
+            output.Write(BoxedTextColor.Namespace, string.IsNullOrEmpty(Name) ? "{ }" : Name);
+    }
+
+    public class TypeNode : DocumentTreeNodeData, IMDTokenNode
+    {
+        public dnlib.DotNet.TypeDef TypeDef { get; }
+        public TypeNode(dnlib.DotNet.TypeDef type) => TypeDef = type ?? throw new ArgumentNullException(nameof(type));
+        public override Guid Guid => new(DocumentTreeViewConstants.TYPE_NODE_GUID);
+        public override NodePathName NodePathName => new(Guid, (TypeDef.Namespace?.String ?? "") + "." + TypeDef.Name?.String);
+        public dnlib.DotNet.IMDTokenProvider? Reference => TypeDef;
+        protected override void WriteCore(ITextColorWriter output, IDecompiler decompiler, DocumentNodeWriteOptions options) =>
+            output.Write(BoxedTextColor.Type, TypeDef.FullName);
+    }
+
     public class MethodNode : DocumentTreeNodeData, IMDTokenNode
     {
+        public dnlib.DotNet.MethodDef MethodDef { get; }
+        public MethodNode(dnlib.DotNet.MethodDef method) => MethodDef = method ?? throw new ArgumentNullException(nameof(method));
         public override Guid Guid => new(DocumentTreeViewConstants.METHOD_NODE_GUID);
-        public override NodePathName NodePathName => new(Guid);
-        public dnlib.DotNet.IMDTokenProvider? Reference => null;
+        public override NodePathName NodePathName => new(Guid, MethodDef.FullName);
+        public dnlib.DotNet.IMDTokenProvider? Reference => MethodDef;
+        protected override void WriteCore(ITextColorWriter output, IDecompiler decompiler, DocumentNodeWriteOptions options) =>
+            output.Write(BoxedTextColor.InstanceMethod, MethodDef.FullName);
+    }
+
+    public class FieldNode : DocumentTreeNodeData, IMDTokenNode
+    {
+        public dnlib.DotNet.FieldDef FieldDef { get; }
+        public FieldNode(dnlib.DotNet.FieldDef field) => FieldDef = field ?? throw new ArgumentNullException(nameof(field));
+        public override Guid Guid => new(DocumentTreeViewConstants.FIELD_NODE_GUID);
+        public override NodePathName NodePathName => new(Guid, FieldDef.FullName);
+        public dnlib.DotNet.IMDTokenProvider? Reference => FieldDef;
+        protected override void WriteCore(ITextColorWriter output, IDecompiler decompiler, DocumentNodeWriteOptions options) =>
+            output.Write(BoxedTextColor.InstanceField, FieldDef.FullName);
+    }
+
+    public class PropertyNode : DocumentTreeNodeData, IMDTokenNode
+    {
+        public dnlib.DotNet.PropertyDef PropertyDef { get; }
+        public PropertyNode(dnlib.DotNet.PropertyDef property) => PropertyDef = property ?? throw new ArgumentNullException(nameof(property));
+        public override Guid Guid => new(DocumentTreeViewConstants.PROPERTY_NODE_GUID);
+        public override NodePathName NodePathName => new(Guid, PropertyDef.FullName);
+        public dnlib.DotNet.IMDTokenProvider? Reference => PropertyDef;
+        protected override void WriteCore(ITextColorWriter output, IDecompiler decompiler, DocumentNodeWriteOptions options) =>
+            output.Write(BoxedTextColor.InstanceProperty, PropertyDef.FullName);
+    }
+
+    public class EventNode : DocumentTreeNodeData, IMDTokenNode
+    {
+        public dnlib.DotNet.EventDef EventDef { get; }
+        public EventNode(dnlib.DotNet.EventDef @event) => EventDef = @event ?? throw new ArgumentNullException(nameof(@event));
+        public override Guid Guid => new(DocumentTreeViewConstants.EVENT_NODE_GUID);
+        public override NodePathName NodePathName => new(Guid, EventDef.FullName);
+        public dnlib.DotNet.IMDTokenProvider? Reference => EventDef;
+        protected override void WriteCore(ITextColorWriter output, IDecompiler decompiler, DocumentNodeWriteOptions options) =>
+            output.Write(BoxedTextColor.InstanceEvent, EventDef.FullName);
     }
 }
 
 namespace dnSpy.Contracts.Documents.Tabs
 {
     using dnSpy.Contracts.Documents.TreeView;
-
-    public interface IDocumentTab { }
 
     public abstract class DocumentTabContent
     {
@@ -767,6 +883,7 @@ namespace dnSpy.Contracts.ToolBars
 {
     public interface IToolBarItemContext
     {
+        Guid ToolBarGuid { get; }
         GuidObject? CreatorObject { get; }
     }
 
@@ -786,7 +903,7 @@ namespace dnSpy.Contracts.ToolBars
 
     public interface IToolBarObject : IToolBarItem
     {
-        object GetUIObject(IToolBarItemContext context, object? commandTarget);
+        object GetUIObject(IToolBarItemContext context, IInputElement? commandTarget);
     }
 
     public interface IToolBarItemMetadata
@@ -831,8 +948,13 @@ namespace dnSpy.Contracts.ToolBars
 
     public abstract class ToolBarObjectBase : IToolBarObject
     {
-        public abstract object GetUIObject(IToolBarItemContext context, object? commandTarget);
+        public abstract object GetUIObject(IToolBarItemContext context, IInputElement? commandTarget);
         public bool IsVisible(IToolBarItemContext context) => true;
+    }
+
+    public static class ToolBarConstants
+    {
+        public const string APP_TB_GUID = "DCDABF16-B5AF-484F-92FD-E852918BF367";
     }
 }
 

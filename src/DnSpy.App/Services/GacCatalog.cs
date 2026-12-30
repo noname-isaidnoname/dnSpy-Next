@@ -46,6 +46,7 @@ public static class GacCatalog
 {
     private static readonly Regex Gac2Regex = new(@"^([^_]+)_([^_]*)_([a-fA-F0-9]{16})$", RegexOptions.Compiled);
     private static readonly Regex Gac4Regex = new(@"^v[^_]+_([^_]+)_([^_]*)_([a-fA-F0-9]{16})$", RegexOptions.Compiled);
+    private static readonly Regex MonoGacRegex = new(@"^([^_]+)(?:_([^_]*))?__([a-fA-F0-9]{16})$", RegexOptions.Compiled);
     private static readonly string[] GacSubDirs64 = { "GAC_MSIL", "GAC_64", "GAC_32", "GAC" };
     private static readonly string[] GacSubDirs32 = { "GAC_MSIL", "GAC_32", "GAC_64", "GAC" };
     private static readonly string[] GacSubDirsV2 = { "GAC_MSIL", "GAC_32", "GAC_64", "GAC" };
@@ -123,6 +124,8 @@ public static class GacCatalog
                 if (!File.Exists(full) || byPath.ContainsKey(full))
                     return;
                 var entry = CreateEntry(full, source, fallbackName, fallbackVersion, fallbackCulture, fallbackPublicKeyToken);
+                if (entry is null)
+                    return;
                 byPath[full] = entry;
             }
             catch { }
@@ -195,12 +198,12 @@ public static class GacCatalog
             .ToList();
     }
 
-    private static GacCatalogEntry CreateEntry(string path, GacAssemblySource source, string? fallbackName, string? fallbackVersion, string? fallbackCulture = null, string? fallbackPublicKeyToken = null)
+    private static GacCatalogEntry? CreateEntry(string path, GacAssemblySource source, string? fallbackName, string? fallbackVersion, string? fallbackCulture = null, string? fallbackPublicKeyToken = null)
     {
         var name = fallbackName ?? Path.GetFileNameWithoutExtension(path);
         var version = fallbackVersion ?? "";
-        var culture = "";
-        var publicKeyToken = "";
+        var culture = fallbackCulture ?? "";
+        var publicKeyToken = fallbackPublicKeyToken?.ToLowerInvariant() ?? "";
         var company = "";
         var fileVersion = "";
         try
@@ -226,9 +229,10 @@ public static class GacCatalog
         }
         catch
         {
-            // Not a managed assembly (e.g. native DLL): keep filename-based entries out of the list.
+            // Not a managed assembly (e.g. native DLL): keep filename-based entries out of the list
+            // unless the classic GAC directory layout supplied the assembly identity.
             if (fallbackName is null)
-                return new GacCatalogEntry { Name = name, Version = version, Path = path, Source = source };
+                return null;
         }
         try
         {
@@ -318,45 +322,69 @@ public static class GacCatalog
                 var subDir = Path.Combine(root, sub);
                 if (!Directory.Exists(subDir))
                     continue;
-                IEnumerable<string> asmDirs;
-                try { asmDirs = Directory.EnumerateDirectories(subDir); } catch { continue; }
-                foreach (var asmDir in asmDirs.OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+                foreach (var entry in EnumerateGacAssembliesIn(subDir, useMonoVersionRegex: false))
+                    yield return entry;
+            }
+            // Real Mono GAC layout: <root>/<AssemblyName>/<version>__<publicKeyToken>/<Assembly>.dll.
+            // GetClassicGacRoots adds both <prefix>/lib/mono/gac and <prefix>/lib/mono; non-GAC
+            // directories underneath those roots don't match the version-directory pattern.
+            foreach (var entry in EnumerateGacAssembliesIn(root, useMonoVersionRegex: true))
+                yield return entry;
+        }
+    }
+
+    private static IEnumerable<GacCatalogEntry> EnumerateGacAssembliesIn(string assemblyRoot, bool useMonoVersionRegex)
+    {
+        IEnumerable<string> asmDirs;
+        try { asmDirs = Directory.EnumerateDirectories(assemblyRoot); } catch { yield break; }
+        foreach (var asmDir in asmDirs.OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+        {
+            var asmName = Path.GetFileName(asmDir);
+            if (string.Equals(asmName, "gac", StringComparison.OrdinalIgnoreCase) ||
+                GacSubDirs64.Any(s => string.Equals(asmName, s, StringComparison.OrdinalIgnoreCase)))
+                continue;
+            IEnumerable<string> versionDirs;
+            try { versionDirs = Directory.EnumerateDirectories(asmDir); } catch { continue; }
+            foreach (var versionDir in versionDirs.OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+            {
+                var dirName = Path.GetFileName(versionDir);
+                string version;
+                string culture;
+                string pkt;
+                if (useMonoVersionRegex)
                 {
-                    var asmName = Path.GetFileName(asmDir);
-                    IEnumerable<string> versionDirs;
-                    try { versionDirs = Directory.EnumerateDirectories(asmDir); } catch { continue; }
-                    foreach (var versionDir in versionDirs.OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
-                    {
-                        var match = Gac4Regex.Match(Path.GetFileName(versionDir));
-                        if (!match.Success)
-                            match = Gac2Regex.Match(Path.GetFileName(versionDir));
-                        if (!match.Success && !Path.GetFileName(versionDir).StartsWith("v", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(versionDir).Split('_').Length >= 3)
-                        {
-                            // Plain "4.0.0.0__token" Mono-style directory.
-                            var parts = Path.GetFileName(versionDir).Split('_');
-                            if (parts.Length >= 3 && Version.TryParse(parts[0], out _))
-                                match = Gac2Regex.Match(Path.GetFileName(versionDir));
-                        }
-                        if (!match.Success)
-                            continue;
-                        var version = match.Groups[1].Value;
-                        var pkt = match.Groups[3].Value;
-                        var dll = Path.Combine(versionDir, asmName + ".dll");
-                        var exe = Path.Combine(versionDir, asmName + ".exe");
-                        var file = File.Exists(dll) ? dll : (File.Exists(exe) ? exe : null);
-                        if (file is null)
-                            continue;
-                        yield return new GacCatalogEntry
-                        {
-                            Name = asmName,
-                            Version = version,
-                            Culture = match.Groups[2].Value,
-                            PublicKeyToken = pkt.ToLowerInvariant(),
-                            Path = file,
-                            Source = GacAssemblySource.ClassicGac,
-                        };
-                    }
+                    var match = MonoGacRegex.Match(dirName);
+                    if (!match.Success)
+                        continue;
+                    version = match.Groups[1].Value;
+                    culture = match.Groups[2].Success ? match.Groups[2].Value : "";
+                    pkt = match.Groups[3].Value;
                 }
+                else
+                {
+                    var match = Gac4Regex.Match(dirName);
+                    if (!match.Success)
+                        match = Gac2Regex.Match(dirName);
+                    if (!match.Success)
+                        continue;
+                    version = match.Groups[1].Value;
+                    culture = match.Groups[2].Value;
+                    pkt = match.Groups[3].Value;
+                }
+                var dll = Path.Combine(versionDir, asmName + ".dll");
+                var exe = Path.Combine(versionDir, asmName + ".exe");
+                var file = File.Exists(dll) ? dll : (File.Exists(exe) ? exe : null);
+                if (file is null)
+                    continue;
+                yield return new GacCatalogEntry
+                {
+                    Name = asmName,
+                    Version = version,
+                    Culture = culture,
+                    PublicKeyToken = pkt.ToLowerInvariant(),
+                    Path = file,
+                    Source = GacAssemblySource.ClassicGac,
+                };
             }
         }
     }
@@ -422,6 +450,7 @@ public static class GacCatalog
             try
             {
                 files = Directory.EnumerateFiles(dir, "*.dll", SearchOption.TopDirectoryOnly)
+                    .Where(IsManagedAssembly)
                     .OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
             }
             catch { continue; }
@@ -645,6 +674,19 @@ public static class GacCatalog
                         files.Add(full);
                 }
             }
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsManagedAssembly(string path)
+    {
+        try
+        {
+            AssemblyName.GetAssemblyName(path);
             return true;
         }
         catch

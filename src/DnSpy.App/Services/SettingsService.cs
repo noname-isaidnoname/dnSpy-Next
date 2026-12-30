@@ -87,6 +87,10 @@ public sealed class SavedTab
     public bool IsActive { get; set; }
     public int GroupIndex { get; set; }
     public double ZoomLevel { get; set; } = 100;
+    /// <summary>Classic dnSpy document-viewer CaretPosition (character offset) imported from dnSpy.xml, or null.</summary>
+    public int? CaretCharOffset { get; set; }
+    /// <summary>Classic dnSpy document-viewer TopLinePosition (character offset) imported from dnSpy.xml, or null.</summary>
+    public int? TopLineCharOffset { get; set; }
     public int SelectionAnchorLine { get; set; }
     public int SelectionAnchorColumn { get; set; }
     public string EditText { get; set; } = "";
@@ -1245,6 +1249,8 @@ public sealed class AppSettings : INotifyPropertyChanged
         IsActive = t.IsActive,
         GroupIndex = t.GroupIndex,
         ZoomLevel = t.ZoomLevel,
+        CaretCharOffset = t.CaretCharOffset,
+        TopLineCharOffset = t.TopLineCharOffset,
         SelectionAnchorLine = t.SelectionAnchorLine,
         SelectionAnchorColumn = t.SelectionAnchorColumn,
         EditText = t.EditText ?? "",
