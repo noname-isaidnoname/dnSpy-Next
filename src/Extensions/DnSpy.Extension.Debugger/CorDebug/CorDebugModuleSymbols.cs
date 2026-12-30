@@ -2,6 +2,7 @@
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
+using System.Runtime.InteropServices;
 using ClrDebug;
 
 namespace DnSpy.Extension.Debugger;
@@ -52,12 +53,13 @@ internal sealed class CorDebugModuleSymbols
 			return result;
 
 		// Native Windows PDBs are read through the diasymreader symbol binder when COM activation is available.
+		string? headerError = result.Error;
 		if (result.TryLoadWindowsPdb(module, modulePath!, pdbPath))
 			return result;
 
-		result.Error = File.Exists(pdbPath)
+		result.Error = result.Error ?? headerError ?? (File.Exists(pdbPath)
 			? "PDB exists but no supported symbol reader could read it."
-			: "No PDB file next to the module.";
+			: "No PDB file next to the module.");
 		return result;
 	}
 
@@ -136,20 +138,35 @@ internal sealed class CorDebugModuleSymbols
 			return false;
 		try
 		{
+			// ClrDebug's symbol interfaces use source-generated COM interop; CoCreateInstance plus
+			// ClrDebug's StrategyBasedComWrappers factory is required instead of Activator casting
+			// an RCW to GeneratedComInterface.
 			var binderClsid = new Guid("0A29FF9E-7F9C-4437-8B11-F424491E3931");
-			var binderType = Type.GetTypeFromCLSID(binderClsid);
-			if (binderType is null)
+			var binderIid = new Guid("AA544D42-28CB-11D3-BD22-0000F80849BD");
+			int hr = CoCreateInstance(ref binderClsid, IntPtr.Zero, 1, ref binderIid, out IntPtr binderPtr);
+			if (hr != 0 || binderPtr == IntPtr.Zero)
+			{
+				Error = "CoCreateInstance(CorSymBinder_SxS) failed: 0x" + hr.ToString("X8");
 				return false;
-			object? comObject = Activator.CreateInstance(binderType);
-			if (comObject is not ISymUnmanagedBinder rawBinder)
-				return false;
+			}
+			ISymUnmanagedBinder rawBinder;
+			try
+			{
+				rawBinder = ClrDebug.Extensions.GetObjectForIUnknown<ISymUnmanagedBinder>(binderPtr);
+			}
+			finally
+			{
+				Marshal.Release(binderPtr);
+			}
 			var binder = new SymUnmanagedBinder(rawBinder);
 			var metaData = module.GetMetaDataInterface().MetaDataImport;
-			var reader = binder.TryGetReaderForFile(metaData.Raw, modulePath, Path.GetDirectoryName(modulePath) ?? "", out var symReader) == HRESULT.S_OK
-				? symReader
-				: null;
-			if (reader is null)
+			var readerHr = binder.TryGetReaderForFile(metaData.Raw, modulePath, Path.GetDirectoryName(modulePath) ?? "", out var symReader);
+			if (readerHr != HRESULT.S_OK || symReader is null)
+			{
+				Error = "SymUnmanagedBinder.GetReaderForFile failed: " + readerHr;
 				return false;
+			}
+			var reader = symReader;
 
 			foreach (int token in EnumerateMethodTokens(metaData))
 			{
@@ -179,6 +196,16 @@ internal sealed class CorDebugModuleSymbols
 					var point = new SequencePoint(points.offsets[i], docPath, line, i < points.columns.Length ? points.columns[i] : 1);
 					AddPoint(token, point);
 				}
+				try
+				{
+					var scopes = new List<LocalScope>();
+					CollectWindowsPdbScopes(method.RootScope, scopes, 0);
+					if (scopes.Count > 0)
+						_scopesByMethod[token] = scopes;
+				}
+				catch
+				{
+				}
 			}
 			HasSymbols = _byMethod.Count > 0;
 			SymbolFile = pdbPath;
@@ -192,6 +219,37 @@ internal sealed class CorDebugModuleSymbols
 			_byDocument.Clear();
 			_byFileName.Clear();
 			return false;
+		}
+	}
+
+
+	private static void CollectWindowsPdbScopes(SymUnmanagedScope? scope, List<LocalScope> scopes, int depth)
+	{
+		if (scope is null || depth > 32)
+			return;
+		try
+		{
+			var locals = scope.Locals;
+			var names = new Dictionary<int, string>();
+			for (int i = 0; i < locals.Length; i++)
+			{
+				try
+				{
+					string name = locals[i].Name;
+					if (!string.IsNullOrEmpty(name))
+						names[i] = name;
+				}
+				catch
+				{
+				}
+			}
+			if (names.Count > 0)
+				scopes.Add(new LocalScope(scope.StartOffset, scope.EndOffset, names));
+			foreach (var child in scope.Children)
+				CollectWindowsPdbScopes(child, scopes, depth + 1);
+		}
+		catch
+		{
 		}
 	}
 
@@ -329,6 +387,9 @@ internal sealed class CorDebugModuleSymbols
 		}
 		return null;
 	}
+
+	[DllImport("ole32.dll")]
+	private static extern int CoCreateInstance(ref Guid rclsid, IntPtr pUnkOuter, uint dwClsContext, ref Guid riid, out IntPtr ppv);
 
 	public static string NormalizePath(string path)
 	{

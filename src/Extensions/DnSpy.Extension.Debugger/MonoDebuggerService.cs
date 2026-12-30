@@ -51,6 +51,7 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 	private readonly Dictionary<int, object> _refs = new();
 	private readonly Dictionary<int, string> _hitConditions = new();
 	private readonly HashSet<int> _threadPoolThreadIds = new();
+	private readonly List<AssemblyMirror> _pendingAssemblySymbolBinds = new();
 	private readonly object _moduleGate = new();
 	private VirtualMachine? _vm;
 	private Process? _process;
@@ -666,11 +667,9 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		{
 			while (!_disposed && sessionVersion == _sessionVersion)
 			{
-				EventSet eventSet;
-				lock (_vmLock)
-				{
-					eventSet = vm.GetNextEventSet();
-				}
+				// GetNextEventSet only waits on the local event queue; do not hold _vmLock while
+				// blocked or inspection calls (threads/stack/evaluate) deadlock on a stopped VM.
+				EventSet eventSet = vm.GetNextEventSet();
 				await HandleEventSetAsync(vm, eventSet, sessionVersion).ConfigureAwait(false);
 				if (vm is null)
 					break;
@@ -709,6 +708,7 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 		var moduleLoads = new List<DebuggerModuleInfo>();
 		var moduleUnloads = new List<string>();
 		var threadDeaths = new List<int>();
+		var loadedAssemblies = new List<AssemblyMirror>();
 		EventType? firstType = eventSet.Events.Length > 0 ? eventSet.Events[0].EventType : (EventType?)null;
 
 		foreach (var evt in eventSet.Events)
@@ -754,7 +754,8 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 								}
 							}
 							moduleLoads.Add(info);
-							await BindBreakpointsForAssemblyAsync(vm, asm).ConfigureAwait(false);
+							if (asm is not null)
+								loadedAssemblies.Add(asm);
 						}
 						catch
 						{
@@ -901,6 +902,11 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 
 		if (stop)
 		{
+			if (loadedAssemblies.Count > 0)
+			{
+				lock (_gate)
+					_pendingAssemblySymbolBinds.AddRange(loadedAssemblies);
+			}
 			ThreadMirror? thread = stoppedThread ?? eventSet.Events.Select(e => e.Thread).FirstOrDefault(t => t is not null);
 			if (thread is null && _lastThread is not null)
 				thread = _lastThread;
@@ -972,6 +978,32 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 			catch (VMDisconnectedException)
 			{
 			}
+		}
+		// Mono's symbol index for a newly loaded assembly is only populated after the
+		// AssemblyLoad event set is resumed; bind its pending source breakpoints now.
+		foreach (var asm in loadedAssemblies)
+		{
+			try { await BindBreakpointsForAssemblyAsync(vm, asm).ConfigureAwait(false); }
+			catch { }
+		}
+		if (loadedAssemblies.Count > 0)
+			await FlushPendingAssemblySymbolBindsAsync(vm).ConfigureAwait(false);
+	}
+
+	private async Task FlushPendingAssemblySymbolBindsAsync(VirtualMachine vm)
+	{
+		List<AssemblyMirror> pending;
+		lock (_gate)
+		{
+			if (_pendingAssemblySymbolBinds.Count == 0)
+				return;
+			pending = _pendingAssemblySymbolBinds.ToList();
+			_pendingAssemblySymbolBinds.Clear();
+		}
+		foreach (var asm in pending)
+		{
+			try { await BindBreakpointsForAssemblyAsync(vm, asm).ConfigureAwait(false); }
+			catch { }
 		}
 	}
 
@@ -1208,7 +1240,15 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 			files = _pendingBreaks.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
 		foreach (string file in files)
 		{
-			if (string.Equals(SafeFullPath(file), SafeFullPath(loc), StringComparison.OrdinalIgnoreCase))
+			// The source file path is not the assembly path; probe the loaded assembly's debug
+			// symbols for this source file and bind whenever types from the new assembly use it.
+			bool hasTypes = false;
+			lock (_vmLock)
+			{
+				try { hasTypes = vm.GetTypesForSourceFile(file, ignoreCase: true)?.Count > 0; }
+				catch { hasTypes = false; }
+			}
+			if (hasTypes)
 				await BindBreakpointsForFileAsync(vm, file).ConfigureAwait(false);
 		}
 		await BindFunctionBreakpointsAsync(vm).ConfigureAwait(false);
@@ -1559,6 +1599,7 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 				try { vm.Resume(); }
 				catch (VMNotSuspendedException) { }
 			}
+			await FlushPendingAssemblySymbolBindsAsync(vm).ConfigureAwait(false);
 		}
 		catch (VMDisconnectedException)
 		{
@@ -2378,6 +2419,15 @@ public sealed class MonoDebuggerService : IDapDebuggerService, IAdvancedDapDebug
 				if (local is null)
 					return new DebugSetVariableResult(false, null, null, $"Variable '{name}' was not found.");
 				scope.Frame.Frame.SetValue(local, parsed);
+				return new DebugSetVariableResult(true, FormatValue(parsed), GetValueTypeName(parsed));
+			}
+			if (target is MonoScopeRef argumentScope && !argumentScope.IsLocals)
+			{
+				var parameters = argumentScope.Frame.Frame.Method?.GetParameters() ?? Array.Empty<ParameterInfoMirror>();
+				var parameter = parameters.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.Ordinal));
+				if (parameter is null)
+					return new DebugSetVariableResult(false, null, null, $"Argument '{name}' was not found.");
+				argumentScope.Frame.Frame.SetValue(parameter, parsed);
 				return new DebugSetVariableResult(true, FormatValue(parsed), GetValueTypeName(parsed));
 			}
 			if (target is MonoObjectRef obj)

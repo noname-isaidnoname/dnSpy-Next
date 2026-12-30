@@ -68,6 +68,32 @@ internal sealed class MonoExpressionEvaluator
 			if (parsed.ContainsDiagnostics || parsed is not LiteralExpressionSyntax && parsed is not PrefixUnaryExpressionSyntax)
 				return null;
 			var result = Eval(parsed);
+			if (_vm is null)
+				return result.Value;
+			if (result.IsNull && result.Value is null)
+				return new PrimitiveValue(_vm, ElementType.I4, null);
+			if (result.Value is PrimitiveValue pv)
+			{
+				object? raw = pv.VirtualMachine is null ? pv.Value : pv.Value;
+				ElementType elementType = raw switch
+				{
+					bool => ElementType.Boolean,
+					char => ElementType.Char,
+					sbyte => ElementType.I1,
+					byte => ElementType.U1,
+					short => ElementType.I2,
+					ushort => ElementType.U2,
+					int => ElementType.I4,
+					uint => ElementType.U4,
+					long => ElementType.I8,
+					ulong => ElementType.U8,
+					float => ElementType.R4,
+					double => ElementType.R8,
+					string => ElementType.String,
+					_ => ElementType.I4,
+				};
+				return new PrimitiveValue(_vm, elementType, raw!);
+			}
 			return result.Value;
 		}
 		catch
@@ -114,6 +140,8 @@ internal sealed class MonoExpressionEvaluator
 
 	private EvalResult EvalLiteral(LiteralExpressionSyntax literal)
 	{
+		if (literal.IsKind(SyntaxKind.NullLiteralExpression))
+			return EvalResult.Null;
 		object? value = literal.Token.Value;
 		if (literal.IsKind(SyntaxKind.NullLiteralExpression))
 			return EvalResult.Null;

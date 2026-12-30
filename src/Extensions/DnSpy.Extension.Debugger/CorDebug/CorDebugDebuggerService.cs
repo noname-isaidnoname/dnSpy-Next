@@ -27,6 +27,10 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 
 	private readonly object _gate = new();
 	private readonly EngineDispatcher _dispatcher;
+	private readonly AutoResetEvent _continueSignal = new(false);
+	private readonly ManualResetEventSlim _pumpStop = new(false);
+	private Thread? _pumpThread;
+	private int _continuePending;
 	private CorDebug? _corDebug;
 	private CorDebugManagedCallback? _callback;
 	private CorDebugProcess? _process;
@@ -74,6 +78,48 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	public CorDebugDebuggerService()
 	{
 		_dispatcher = new EngineDispatcher(InitializeEngine);
+		_pumpThread = new Thread(PumpLoop)
+		{
+			IsBackground = true,
+			Name = "CorDebug Continue Pump",
+		};
+		_pumpThread.SetApartmentState(ApartmentState.MTA);
+		_pumpThread.Start();
+	}
+
+	private void PumpLoop()
+	{
+		var handles = new WaitHandle[] { _continueSignal, _pumpStop.WaitHandle };
+		while (true)
+		{
+			int signaled = WaitHandle.WaitAny(handles);
+			if (signaled == 1 || _pumpStop.IsSet)
+				break;
+			Interlocked.Exchange(ref _continuePending, 0);
+			CorDebugProcess? process;
+			lock (_gate) process = _process;
+			if (process is null || _processExited)
+				continue;
+			try
+			{
+				// ICorDebug Continue blocks while the debuggee runs and callbacks are dispatched
+				// on this pump thread; callbacks post their work to the engine dispatcher and this
+				// thread waits for the next explicit continue signal.
+				process.Continue(false);
+			}
+			catch (Exception ex)
+			{
+				EmitOutput("Resume failed: " + ex.Message + "\n", DebugOutputCategory.Debugger);
+			}
+		}
+	}
+
+	private void RequestContinue()
+	{
+		if (_pumpStop.IsSet)
+			return;
+		if (Interlocked.Exchange(ref _continuePending, 1) == 0)
+			_continueSignal.Set();
 	}
 
 	// -----------------------------------------------------------------
@@ -199,10 +245,66 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 
 	private void InitializeEngine()
 	{
-		_corDebug = new CorDebug();
+		// ClrDebug's parameterless CorDebug constructor asks for RuntimeEnvironment.GetSystemVersion(),
+		// which on this .NET host can be a CoreCLR version string instead of the installed desktop CLR
+		// version. Resolve the desktop CLR explicitly (v4.0.30319, then installed runtimes).
+		CorDebug? corDebug = null;
+		Exception? lastError = null;
+		try
+		{
+			var metaHost = new CLRMetaHost();
+			corDebug = CreateLegacyCorDebug(metaHost, "v4.0.30319");
+			if (corDebug is null)
+			{
+				foreach (var item in metaHost.EnumerateInstalledRuntimes())
+				{
+					if (corDebug is not null)
+						break;
+					object? runtimeObject = item is CLRRuntimeInfo alreadyWrapped ? alreadyWrapped.Raw : item;
+					if (runtimeObject is ICLRRuntimeInfo runtimeInfo)
+					{
+						var info = new CLRRuntimeInfo(runtimeInfo);
+						try
+						{
+							if (info.TryGetVersionString(out string version) == HRESULT.S_OK &&
+								version.StartsWith("v4.", StringComparison.OrdinalIgnoreCase))
+								corDebug = CreateLegacyCorDebug(metaHost, version);
+						}
+						catch (Exception ex)
+						{
+							lastError = ex;
+						}
+					}
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			lastError = ex;
+		}
+		if (corDebug is null)
+			throw new InvalidOperationException("Could not create the desktop CLR ICorDebug interface (install .NET Framework 4.x).", lastError);
+		_corDebug = corDebug;
+		_corDebug.Initialize();
 		_callback = new CorDebugManagedCallback();
 		HookCallbacks(_callback);
 		_corDebug.SetManagedHandler(_callback);
+	}
+
+	private static CorDebug? CreateLegacyCorDebug(CLRMetaHost metaHost, string version)
+	{
+		try
+		{
+			var runtimeObject = metaHost.GetRuntime(version, typeof(ICLRRuntimeInfo).GUID);
+			var runtimeInfo = new CLRRuntimeInfo((ICLRRuntimeInfo)runtimeObject);
+			var legacyClsid = new Guid("DF8395B5-A4BA-450B-A77C-A9A47762C520");
+			var raw = runtimeInfo.GetInterface(legacyClsid, typeof(ICorDebug).GUID);
+			return raw is ICorDebug corDebug ? new CorDebug(corDebug) : null;
+		}
+		catch
+		{
+			return null;
+		}
 	}
 
 	private Task<T> EngineAsync<T>(Func<T> func)
@@ -339,7 +441,6 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 			_stopped = false;
 		}
 		_breakAtCreateProcess = _breakAtCreateProcess || request.BreakAt != DapBreakAtKind.DontBreak;
-		ResumeProcess();
 		return session;
 	}
 
@@ -364,7 +465,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 				_currentSession = session;
 				_stopped = false;
 			}
-			_process.Continue(false);
+			RequestContinue();
 			return session;
 		}).ConfigureAwait(false);
 	}
@@ -385,14 +486,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 				_currentExceptionMessage = null;
 			}
 			UpdateSessionState("Running", null);
-			try
-			{
-				_process.Continue(false);
-			}
-			catch (Exception ex)
-			{
-				EmitOutput("Continue failed: " + ex.Message + "\n", DebugOutputCategory.Debugger);
-			}
+			RequestContinue();
 			RaiseContinued();
 		});
 
@@ -568,8 +662,44 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		callback.OnException += (_, e) => _dispatcher.Post(() => HandleException1(e.Thread, e.Unhandled != 0));
 		callback.OnException2 += (_, e) => _dispatcher.Post(() => HandleException2(e.Thread, e.Frame, e.Offset, e.EventType, e.Flags));
 		callback.OnMDANotification += (_, e) => _dispatcher.Post(() => HandleMda(e.MDA));
-		callback.OnDebuggerError += (_, e) => _dispatcher.Post(() => EmitOutput("Debugger error: " + e.ErrorHR + "\n", DebugOutputCategory.Debugger));
-		callback.OnLogMessage += (_, e) => _dispatcher.Post(() => EmitOutput(e.Message + "\n", DebugOutputCategory.Debugger));
+		callback.OnDebuggerError += (_, e) => _dispatcher.Post(() => { EmitOutput("Debugger error: " + e.ErrorHR + "\n", DebugOutputCategory.Debugger); ContinueAfterCallback(); });
+		callback.OnLogMessage += (_, e) => _dispatcher.Post(() => { EmitOutput(e.Message + "\n", DebugOutputCategory.Debugger); ContinueAfterCallback(); });
+		callback.OnEvalComplete += (_, e) => CompletePendingFuncEval(null);
+		callback.OnEvalException += (_, e) => CompletePendingFuncEval("Evaluation threw an exception.");
+		// ICorDebug stops the process at every managed callback until Continue is called.
+		// Specific handlers above decide when to hold and when to resume; every other callback
+		// kind is transparent to the session and must be resumed immediately.
+		var handledKinds = new HashSet<CorDebugManagedCallbackKind>
+		{
+			CorDebugManagedCallbackKind.CreateProcess,
+			CorDebugManagedCallbackKind.ExitProcess,
+			CorDebugManagedCallbackKind.CreateThread,
+			CorDebugManagedCallbackKind.ExitThread,
+			CorDebugManagedCallbackKind.LoadModule,
+			CorDebugManagedCallbackKind.UnloadModule,
+			CorDebugManagedCallbackKind.Breakpoint,
+			CorDebugManagedCallbackKind.StepComplete,
+			CorDebugManagedCallbackKind.Break,
+			CorDebugManagedCallbackKind.Exception,
+			CorDebugManagedCallbackKind.Exception2,
+			CorDebugManagedCallbackKind.MDANotification,
+			CorDebugManagedCallbackKind.DebuggerError,
+			CorDebugManagedCallbackKind.LogMessage,
+			CorDebugManagedCallbackKind.EvalComplete,
+			CorDebugManagedCallbackKind.EvalException,
+		};
+		callback.OnAnyEvent += (_, e) =>
+		{
+			if (handledKinds.Contains(e.Kind))
+				return;
+			try
+			{
+				e.Controller.Continue(false);
+			}
+			catch
+			{
+			}
+		};
 	}
 
 	private void HandleCreateProcess(CorDebugProcess process)
@@ -839,14 +969,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	{
 		if (_process is null || _processExited)
 			return;
-		try
-		{
-			_process.Continue(false);
-		}
-		catch (Exception ex)
-		{
-			EmitOutput("Resume failed: " + ex.Message + "\n", DebugOutputCategory.Debugger);
-		}
+		RequestContinue();
 	}
 
 	private void ResumeProcess()
@@ -1313,7 +1436,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 				_currentStopReason = null;
 			}
 			UpdateSessionState("Running", null);
-			_process.Continue(false);
+			RequestContinue();
 			RaiseContinued();
 		});
 
@@ -1522,6 +1645,7 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 	private partial bool TryApplyExpressionValue(CorDebugValue target, string expression, DebugEvaluateResult eval, out string? error);
 	private partial bool IsTruthy(DebugEvaluateResult eval);
 	private partial string FormatTracepointMessage(string template, CorDebugThread? thread);
+	private partial void CompletePendingFuncEval(string? error);
 
 	// -----------------------------------------------------------------
 	// Memory / disassembly / modules / SetNextStatement / EnC
@@ -1820,7 +1944,10 @@ public sealed partial class CorDebugDebuggerService : IAdvancedDapDebuggerServic
 		catch
 		{
 		}
+		_pumpStop.Set();
+		_continueSignal.Set();
 		_dispatcher.Dispose();
+		try { _pumpThread?.Join(TimeSpan.FromSeconds(2)); } catch { }
 	}
 
 	// -----------------------------------------------------------------

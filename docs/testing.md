@@ -52,6 +52,13 @@
     shrunk failure and replay token, replay it, revert the plant, and confirm the model passes.
     Wire the model's run command into `tests/tear/package.json` and
     `scripts/run-tear-models.sh`; `.tear-failures/` and `node_modules/` stay ignored.
+- Live Mono debugger tests (`MonoDebuggerLiveTests`) run when Mono is available through
+  `MONO_PATH_EXE` or `PATH` (and require `mcs.exe` next to it to compile the temporary sample);
+  they launch and attach to a real Mono soft-debugger agent, hit breakpoints, inspect frames and
+  evaluate/set variables. `CorDebug` is compiled with
+  `dotnet build src/Extensions/DnSpy.Extension.Debugger/DnSpy.Extension.Debugger.csproj -p:DnSpyTargetsWindows=true`
+  and verified under a Wine prefix with .NET Framework 4.8 installed (`winetricks dotnet48`):
+  publish a `win-x64` probe referencing the extension and launch a Framework exe.
 - Every automation script uses a throwaway profile by default; pass `--profile <dir>` to persist.
 - Popups/context menus are separate top-level windows and are not in `RenderTargetBitmap` captures.
   Verify right-click menus via Xvfb + `xdotool` + `import -window root` (see `docs/AUTOMATION.md`).

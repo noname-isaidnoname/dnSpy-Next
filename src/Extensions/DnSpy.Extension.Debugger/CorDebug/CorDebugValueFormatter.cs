@@ -1197,8 +1197,312 @@ public sealed partial class CorDebugDebuggerService
 			if (arg.HasPrimitive)
 				return EvalValue.FromPrimitive(string.IsNullOrEmpty(UnquoteString(FormatPrimitive(arg.Primitive))));
 		}
-		throw new EvalException("Method call '" + callee + "' is not supported by the ICorDebug evaluator; inspect fields/locals or use a breakpoint condition.");
+		return EvaluateMethodInvocation(frame, invocation, callee);
 	}
+
+	private sealed class PendingFuncEval
+	{
+		public readonly ManualResetEventSlim Done = new(false);
+		public volatile bool IsException;
+		public volatile string? Error;
+	}
+
+	private PendingFuncEval? _pendingFuncEval;
+
+	private partial void CompletePendingFuncEval(string? error)
+	{
+		var pending = _pendingFuncEval;
+		if (pending is null)
+			return;
+		pending.IsException = error is not null;
+		pending.Error = error;
+		pending.Done.Set();
+	}
+
+	private EvalValue EvaluateMethodInvocation(FrameHandle frame, InvocationExpressionSyntax invocation, string callee)
+	{
+		var args = invocation.ArgumentList.Arguments.Select(a => EvaluateNode(a.Expression, frame)).ToList();
+		if (invocation.Expression is MemberAccessExpressionSyntax memberCall)
+		{
+			string leftText = memberCall.Expression.ToString();
+			if (TryFindTypeByName(leftText, out var staticModule, out var staticType))
+			{
+				var function = FindMethodForCall(staticModule!, staticType, callee);
+				return InvokeFunction(frame, null, function, args, isStatic: true);
+			}
+			var target = EvaluateNode(memberCall.Expression, frame);
+			if (target.IsNull)
+				throw new EvalException("Cannot call method '" + callee + "' on null.");
+			if (target.DebugValue is not null)
+			{
+				var unwrapped = UnwrapValue(target.DebugValue);
+				if (unwrapped is CorDebugObjectValue objectValue)
+				{
+					var function = FindMethodForCall(objectValue.Class.Module, objectValue.Class.Token, callee);
+					return InvokeFunction(frame, target, function, args, isStatic: false);
+				}
+			}
+			throw new EvalException("Method '" + callee + "' could not be resolved on this value.");
+		}
+		if (invocation.Expression is IdentifierNameSyntax && frame.ILFrame is not null && frame.ModulePath is not null)
+		{
+			if (_modulesByPath.TryGetValue(frame.ModulePath, out var module))
+			{
+				var metaData = GetMetaDataForModule(frame.ModulePath);
+				if (metaData is not null)
+				{
+					var methodProps = metaData.GetMethodProps(frame.ILFrame.FunctionToken);
+					var function = FindMethodForCall(module, unchecked((int)methodProps.pClass.Value), callee);
+					var thisValue = FindVariableInFrame(frame, "this");
+					bool isStatic = thisValue is null;
+					return InvokeFunction(frame, isStatic ? null : EvalValue.FromDebugValue(thisValue), function, args, isStatic: isStatic);
+				}
+			}
+		}
+		throw new EvalException("Method call '" + callee + "' could not be resolved.");
+	}
+
+	private bool TryFindTypeByName(string typeName, out CorDebugModule? module, out int typeToken)
+	{
+		module = null;
+		typeToken = 0;
+		string normalizedType = (typeName ?? "").Trim();
+		if (normalizedType.Length == 0)
+			return false;
+		int dot = normalizedType.LastIndexOf('.');
+		string simpleName = dot >= 0 ? normalizedType[(dot + 1)..] : normalizedType;
+		foreach (var candidate in _modulesByPath.Values.ToList())
+		{
+			try
+			{
+				var metaData = GetMetaDataForModule(NormalizePath(candidate.Name));
+				if (metaData is null)
+					continue;
+				nint enumHandle = 0;
+				var buffer = new mdTypeDef[128];
+				while (true)
+				{
+					int count = metaData.EnumTypeDefs(ref enumHandle, buffer);
+					for (int i = 0; i < count; i++)
+					{
+						var props = metaData.GetTypeDefProps(buffer[i]);
+						if (string.Equals(props.szTypeDef, simpleName, StringComparison.Ordinal) ||
+							string.Equals(props.szTypeDef, normalizedType, StringComparison.Ordinal) ||
+							props.szTypeDef.EndsWith("." + normalizedType, StringComparison.Ordinal))
+						{
+							module = candidate;
+							typeToken = buffer[i].Value > int.MaxValue ? unchecked((int)buffer[i].Value) : (int)buffer[i].Value;
+							return true;
+						}
+					}
+					if (count < buffer.Length)
+						break;
+				}
+			}
+			catch
+			{
+			}
+		}
+		return false;
+	}
+
+	private CorDebugFunction FindMethodForCall(CorDebugModule module, int typeToken, string methodName)
+	{
+		int depth = 0;
+		int currentToken = typeToken;
+		while (currentToken != 0 && depth++ < 16)
+		{
+			try
+			{
+				var metaData = module.GetMetaDataInterface().MetaDataImport;
+				nint enumHandle = 0;
+				var buffer = new mdMethodDef[128];
+				while (true)
+				{
+					int count = metaData.EnumMethods(ref enumHandle, new mdTypeDef(currentToken), buffer);
+					for (int i = 0; i < count; i++)
+					{
+						try
+						{
+							var props = metaData.GetMethodProps(buffer[i]);
+							if (string.Equals(props.szMethod, methodName, StringComparison.Ordinal))
+								return module.GetFunctionFromToken(buffer[i]);
+						}
+						catch
+						{
+						}
+					}
+					if (count < buffer.Length)
+						break;
+				}
+				var typeProps = metaData.GetTypeDefProps(new mdTypeDef(currentToken));
+				if (typeProps.ptkExtends.Type == CorTokenType.mdtTypeDef && typeProps.ptkExtends.Value != 0)
+				{
+					currentToken = (int)typeProps.ptkExtends.Value;
+					continue;
+				}
+			}
+			catch
+			{
+			}
+			break;
+		}
+		throw new EvalException("Method '" + methodName + "' was not found on the target type.");
+	}
+
+	private EvalValue InvokeFunction(FrameHandle frame, EvalValue? target, CorDebugFunction function, List<EvalValue> args, bool isStatic)
+	{
+		if (_process is null)
+			throw new EvalException("No active ICorDebug process.");
+		var thread = frame.Thread ?? GetThreadById(frame.ThreadId) ?? _process.Threads.FirstOrDefault();
+		if (thread is null)
+			throw new EvalException("The stopped thread is not available for evaluation.");
+		var eval = thread.CreateEval();
+		var rawArgs = new List<ICorDebugValue>();
+		if (!isStatic)
+		{
+			if (target?.DebugValue is null)
+				throw new EvalException("Instance method invocation requires a target object.");
+			rawArgs.Add(target.DebugValue.Raw);
+		}
+		foreach (var argument in args)
+		{
+			if (argument.DebugValue is not null)
+			{
+				rawArgs.Add(argument.DebugValue.Raw);
+				continue;
+			}
+			if (argument.IsNull || (argument.HasPrimitive && argument.Primitive is null))
+			{
+				var nullValue = eval.CreateValue(CorElementType.Class, null!);
+				rawArgs.Add(nullValue.Raw);
+				continue;
+			}
+			if (argument.HasPrimitive && argument.Primitive is string text)
+			{
+				var stringValue = CreateStringValueForEval(thread, text);
+				if (stringValue is null)
+					throw new EvalException("Could not create a string argument for the method call.");
+				rawArgs.Add(stringValue.Raw);
+				continue;
+			}
+			if (argument.HasPrimitive && argument.Primitive is not null)
+			{
+				var created = eval.CreateValue(GetCorElementTypeForValue(argument.Primitive), null!);
+				var bytes = ParsePrimitiveText(created.Type, created.Size, Convert.ToString(argument.Primitive, CultureInfo.InvariantCulture) ?? "");
+				if (bytes is null && argument.Primitive is bool b)
+					bytes = new[] { b ? (byte)1 : (byte)0 };
+				if (bytes is null)
+					throw new EvalException("Could not convert argument to " + created.Type + ".");
+				if (created is CorDebugGenericValue generic)
+				{
+					nint ptr = Marshal.AllocHGlobal(bytes.Length);
+					try
+					{
+						Marshal.Copy(bytes, 0, ptr, bytes.Length);
+						generic.SetValue(ptr);
+					}
+					finally
+					{
+						Marshal.FreeHGlobal(ptr);
+					}
+				}
+				rawArgs.Add(created.Raw);
+				continue;
+			}
+			throw new EvalException("Unsupported argument value for method invocation.");
+		}
+
+		var pending = new PendingFuncEval();
+		_pendingFuncEval = pending;
+		List<CorDebugFunctionBreakpoint> suspendedBreakpoints;
+		lock (_gate)
+			suspendedBreakpoints = _activeBreakpoints.ToList();
+		foreach (var bp in suspendedBreakpoints)
+		{
+			try { bp.Activate(false); } catch { }
+		}
+		try
+		{
+			eval.CallFunction(function.Raw, rawArgs.Count, rawArgs.ToArray());
+			RequestContinue();
+			if (!pending.Done.Wait(TimeSpan.FromSeconds(10)))
+			{
+				try { eval.Abort(); } catch { }
+				throw new EvalException("Function evaluation timed out.");
+			}
+			if (pending.IsException)
+				throw new EvalException(pending.Error ?? "Function evaluation threw an exception.");
+			CorDebugValue? result = null;
+			try { result = eval.Result; } catch { }
+			return result is null ? EvalValue.FromPrimitive(null) : EvalValue.FromDebugValue(result);
+		}
+		catch (EvalException)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			throw new EvalException(ex.Message);
+		}
+		finally
+		{
+			_pendingFuncEval = null;
+			foreach (var bp in suspendedBreakpoints)
+			{
+				lock (_gate)
+				{
+					if (!_activeBreakpoints.Contains(bp))
+						continue;
+				}
+				try { bp.Activate(true); } catch { }
+			}
+		}
+	}
+
+	private CorDebugValue? CreateStringValueForEval(CorDebugThread thread, string text)
+	{
+		if (_process is null)
+			return null;
+		var eval = thread.CreateEval();
+		var pending = new PendingFuncEval();
+		_pendingFuncEval = pending;
+		try
+		{
+			eval.NewString(text);
+			RequestContinue();
+			if (!pending.Done.Wait(TimeSpan.FromSeconds(10)))
+				return null;
+			if (pending.IsException)
+				return null;
+			return eval.Result;
+		}
+		catch
+		{
+			return null;
+		}
+		finally
+		{
+			_pendingFuncEval = null;
+		}
+	}
+
+	private static CorElementType GetCorElementTypeForValue(object value) => value switch
+	{
+		bool => CorElementType.Boolean,
+		char => CorElementType.Char,
+		sbyte => CorElementType.I1,
+		byte => CorElementType.U1,
+		short => CorElementType.I2,
+		ushort => CorElementType.U2,
+		int => CorElementType.I4,
+		uint => CorElementType.U4,
+		long => CorElementType.I8,
+		ulong => CorElementType.U8,
+		float => CorElementType.R4,
+		double => CorElementType.R8,
+		_ => CorElementType.I4,
+	};
 
 	private static string UnquoteString(string text)
 	{
