@@ -24,7 +24,10 @@
   - Any UI interaction/state change (hover/tooltip lifetimes, focus, menus, dialogs, panes/tabs,
     keyboard shortcuts, debounced or timer-driven transitions) or stateful core/engine change
     includes a Tear model addition or update covering the changed behavior. Rendered-frame and
-    unit checks complement it; they do not replace a multi-step model.
+    unit checks complement it; they do not replace a multi-step model. `debugger-session.tear.ts`
+    drives `DebuggerWindowViewModel` through `DebuggerTearHost.cs` (memory windows/edit
+    write-back, breakpoint add/search/toggle/remove/XML and per-process switching) with
+    deterministic process ids that keep `--twice` replays stable.
   - Ordering: for a new feature or logic fix, make the focused unit/headless tests pass first
     (they pin the expected behavior and localize import/compile/assertion errors), then
     add/extend and run a quick Tear model after that baseline passes and before the full test

@@ -704,7 +704,7 @@ public partial class SettingsDialog : Window
         fontRow.Children.Add(pick);
         panel.Children.Add(fontRow);
         panel.Children.Add(Row("Font size", BoundNumber(nameof(AppSettings.HexFontSize), 1, 200, 0.5m, "0.##")));
-        panel.Children.Add(new TextBlock { Text = Localization.T("Hex Editor background images are not rendered by the hex viewer; the Background Image page applies to the read-only text viewer."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
+        panel.Children.Add(new TextBlock { Text = Localization.T("The Background Image page can also render a background image behind the Hex Editor and Debugger Memory windows."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
         return WrapPage(panel);
     }
 
@@ -717,6 +717,18 @@ public partial class SettingsDialog : Window
         panel.Children.Add(BoundCombo(nameof(AppSettings.DebuggerMemoryBytesPerRowIndex), "8 bytes", "16 bytes", "32 bytes"));
         panel.Children.Add(BoundCheckBox("Show ASCII column", nameof(AppSettings.DebuggerMemoryShowAscii)));
         panel.Children.Add(BoundCheckBox("Use lower-case hexadecimal digits", nameof(AppSettings.DebuggerMemoryLowerCaseHex)));
+        panel.Children.Add(new TextBlock { Text = Localization.T("Group size"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(BoundCombo(nameof(AppSettings.DebuggerMemoryGroupSizeIndex), "No grouping", "4 bytes", "8 bytes"));
+        panel.Children.Add(new TextBlock { Text = Localization.T("Font"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        var fontRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var fontBox = BoundTextBox(nameof(AppSettings.DebuggerMemoryFontFamily), "Font family list", 380);
+        var pick = new Button { Content = Localization.T("Pick Font…"), Classes = { "secondary" } };
+        pick.Click += async (_, _) => await PickFontIntoAsync(fontBox, family => ((AppSettings)DataContext!).DebuggerMemoryFontFamily = family);
+        fontRow.Children.Add(fontBox);
+        fontRow.Children.Add(pick);
+        panel.Children.Add(fontRow);
+        panel.Children.Add(Row("Font size", BoundNumber(nameof(AppSettings.DebuggerMemoryFontSize), 1, 200, 0.5m, "0.##")));
+        panel.Children.Add(BoundCheckBox("Apply background image to the Hex Editor / Debugger Memory window", nameof(AppSettings.BackgroundImageApplyToHexViewer)));
         return WrapPage(panel);
     }
 
@@ -727,6 +739,7 @@ public partial class SettingsDialog : Window
         panel.Children.Add(new TextBlock { Text = Localization.T("Shows an image behind the read-only text viewer (decompiled C#/IL/VB documents)."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
         panel.Children.Add(BoundCheckBox("Enable background image", nameof(AppSettings.BackgroundImageEnabled)));
         panel.Children.Add(BoundCheckBox("Apply to text viewer", nameof(AppSettings.BackgroundImageApplyToTextViewer)));
+        panel.Children.Add(BoundCheckBox("Apply to Hex Editor / Debugger Memory", nameof(AppSettings.BackgroundImageApplyToHexViewer)));
         panel.Children.Add(new TextBlock { Text = Localization.T("Image file"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
         var pathRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var pathBox = BoundTextBox(nameof(AppSettings.BackgroundImagePath), "Path to an image file", 420);
@@ -1065,7 +1078,74 @@ public partial class SettingsDialog : Window
         var nullableIndex = Array.FindIndex(NullableContextValues, v => string.Equals(v, _working.CSharpCompilerNullableContext, StringComparison.OrdinalIgnoreCase));
         CompilerNullableCombo.SelectedIndex = nullableIndex >= 0 ? nullableIndex : NullableContextValues.Length - 1;
 
+        LoadDebuggerRuntimeLanguageCombos();
         UpdateDependentStates();
+    }
+
+    private static readonly string[] DebuggerRuntimes = { ".NET", ".NET Framework", "Unity", "Unity Connect" };
+    private static readonly string[] DebuggerLanguages = { "C#", "Visual Basic" };
+
+    private void LoadDebuggerRuntimeLanguageCombos()
+    {
+        if (DebuggerRuntimeCombo is null || DebuggerLanguageCombo is null)
+            return;
+        bool previous = _loading;
+        _loading = true;
+        try
+        {
+            if (DebuggerRuntimeCombo.ItemCount == 0)
+            {
+                foreach (string runtime in DebuggerRuntimes)
+                    DebuggerRuntimeCombo.Items.Add(runtime);
+            }
+            string selectedRuntime = DebuggerRuntimes.Contains(_working.DebuggerRuntimeSelection) ? _working.DebuggerRuntimeSelection : ".NET";
+            DebuggerRuntimeCombo.SelectedItem = selectedRuntime;
+            PopulateDebuggerLanguageCombo(selectedRuntime);
+        }
+        finally
+        {
+            _loading = previous;
+        }
+    }
+
+    private void PopulateDebuggerLanguageCombo(string runtime)
+    {
+        if (DebuggerLanguageCombo is null)
+            return;
+        bool previous = _loading;
+        _loading = true;
+        try
+        {
+            DebuggerLanguageCombo.Items.Clear();
+            foreach (string language in DebuggerLanguages)
+                DebuggerLanguageCombo.Items.Add(language);
+            string selected = _working.DebuggerRuntimeLanguages.TryGetValue(runtime, out string? configured) && DebuggerLanguages.Contains(configured)
+                ? configured
+                : DebuggerLanguages.Contains(_working.DebuggerEvaluatorLanguage) ? _working.DebuggerEvaluatorLanguage : "C#";
+            DebuggerLanguageCombo.SelectedItem = selected;
+        }
+        finally
+        {
+            _loading = previous;
+        }
+    }
+
+    private void DebuggerRuntimeCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || DebuggerRuntimeCombo?.SelectedItem is not string runtime)
+            return;
+        _working.DebuggerRuntimeSelection = runtime;
+        PopulateDebuggerLanguageCombo(runtime);
+    }
+
+    private void DebuggerLanguageCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || DebuggerLanguageCombo?.SelectedItem is not string language)
+            return;
+        string runtime = DebuggerRuntimeCombo?.SelectedItem as string ?? _working.DebuggerRuntimeSelection ?? ".NET";
+        _working.DebuggerRuntimeLanguages[runtime] = language;
+        if (string.Equals(runtime, ".NET", StringComparison.Ordinal) || string.Equals(runtime, _working.DebuggerRuntimeSelection, StringComparison.Ordinal))
+            _working.DebuggerEvaluatorLanguage = language;
     }
 
     private void UpdateDependentStates()
@@ -1076,7 +1156,7 @@ public partial class SettingsDialog : Window
         var jmc = DebuggerJmcCheckBox.IsChecked == true;
         DebuggerStepOverSystemCheckBox.IsEnabled = jmc;
         DebuggerOnlyPrimaryCheckBox.IsEnabled = jmc;
-        DebuggerStringConversionCheckBox.IsEnabled = false;
+        DebuggerStringConversionCheckBox.IsEnabled = DebuggerPropertyEvalCheckBox.IsChecked == true;
     }
 
     private static int FindFontSizeIndex(double size)
@@ -1535,6 +1615,7 @@ public partial class SettingsDialog : Window
 
     private void DebuggerPropertyEval_Changed(object? sender, RoutedEventArgs e)
     {
+        UpdateDependentStates();
         if (!_loading)
             UpdateDependentStates();
     }

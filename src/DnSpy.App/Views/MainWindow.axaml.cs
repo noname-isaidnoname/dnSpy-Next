@@ -1052,6 +1052,7 @@ public partial class MainWindow : Window
     {
         if (_vm is null)
             return;
+        _vm.ActiveDebuggerWindowProvider ??= () => ActiveDebuggerWindow?.ViewModel;
         if (ActiveDebuggerWindow is { } existing)
         {
             DebugIntegration?.AttachDebuggerWindow(existing, syncStoreToViewModel: true);
@@ -4077,6 +4078,18 @@ public partial class MainWindow : Window
     }
 
     private void DebugStepOut_Click(object? sender, RoutedEventArgs e) => _ = DebugStepOutAsync();
+
+    private async Task DebugContinueAllAsync() { if (ActiveDebuggerWindow is { } window) await window.ViewModel.ContinueAllAsync(); }
+    private async Task DebugBreakAllAsync() { if (ActiveDebuggerWindow is { } window) await window.ViewModel.BreakAllAsync(); }
+    private async Task DebugDetachAllAsync() { if (ActiveDebuggerWindow is { } window) await window.ViewModel.DetachAllAsync(); }
+    private async Task DebugTerminateAllAsync() { if (ActiveDebuggerWindow is { } window) await window.ViewModel.TerminateAllAsync(); }
+    private void DebugContinueAll_Click(object? sender, RoutedEventArgs e) => _ = DebugContinueAllAsync();
+    private void DebugBreakAll_Click(object? sender, RoutedEventArgs e) => _ = DebugBreakAllAsync();
+    private void DebugDetachAll_Click(object? sender, RoutedEventArgs e) => _ = DebugDetachAllAsync();
+    private void DebugTerminateAll_Click(object? sender, RoutedEventArgs e) => _ = DebugTerminateAllAsync();
+    private async void DebugStepIntoCurrentProcess_Click(object? sender, RoutedEventArgs e) { if (ActiveDebuggerWindow is { } window) await window.ViewModel.StepIntoCurrentProcessAsync(); }
+    private async void DebugStepOverCurrentProcess_Click(object? sender, RoutedEventArgs e) { if (ActiveDebuggerWindow is { } window) await window.ViewModel.StepOverCurrentProcessAsync(); }
+    private async void DebugStepOutCurrentProcess_Click(object? sender, RoutedEventArgs e) { if (ActiveDebuggerWindow is { } window) await window.ViewModel.StepOutCurrentProcessAsync(); }
 
     private async Task ToggleBreakpointAtCaretAsync()
     {

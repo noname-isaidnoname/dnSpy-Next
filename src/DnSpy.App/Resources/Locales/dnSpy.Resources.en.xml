@@ -4598,13 +4598,13 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Show virtual space</value>
   </data>
   <data name="Recreated_0920">
-    <value>Not supported by netcoredbg adapter (debugger panes are plain text).</value>
+    <value>Syntax highlighting is applied to debugger tree/list value text where supported.</value>
   </data>
   <data name="Recreated_0921">
-    <value>Not supported by netcoredbg adapter.</value>
+    <value>Applies to the active debug engine when it supports the corresponding option.</value>
   </data>
   <data name="Recreated_0922">
-    <value>Property evaluation, function calls and string conversion are not supported by netcoredbg adapter.</value>
+    <value>Property evaluation and function calls are applied by the active debug engine evaluator; string conversion controls value formatting.</value>
   </data>
   <data name="Recreated_0923">
     <value>Client-side step loop: steps out of property/operator methods.</value>
@@ -4619,10 +4619,10 @@ Filter can be changed in Assembly Explorer options.</value>
     <value>Client-side stop filter (works when Break on all exceptions is off).</value>
   </data>
   <data name="Recreated_0927">
-    <value>Not supported by netcoredbg adapter (no obsolete metadata in DAP variables).</value>
+    <value>Obsolete/deprecated members are hidden using loaded assembly metadata when available.</value>
   </data>
   <data name="Recreated_0928">
-    <value>netcoredbg DAP does not provide return values (shown if a future adapter supplies them).</value>
+    <value>Show return values reported by the debug engine after method exit steps.</value>
   </data>
   <data name="Recreated_0929">
     <value>Debugger output logger categories</value>
@@ -4857,5 +4857,56 @@ Filter can be changed in Assembly Explorer options.</value>
   </data>
   <data name="Recreated_1006">
     <value>Copy version, runtime, profile and extension info to the clipboard.</value>
+  </data>
+  <data name="Recreated_1007">
+    <value>Show module-load messages</value>
+  </data>
+  <data name="Recreated_1008">
+    <value>Show module-unload messages</value>
+  </data>
+  <data name="Recreated_1009">
+    <value>Show step-filtering messages</value>
+  </data>
+  <data name="Recreated_1010">
+    <value>Show Managed Debugging Assistant (MDA) messages</value>
+  </data>
+  <data name="Recreated_1011">
+    <value>Show process exit messages</value>
+  </data>
+  <data name="Recreated_1012">
+    <value>Show thread exit messages</value>
+  </data>
+  <data name="Recreated_1013">
+    <value>Show instruction pointer offset</value>
+  </data>
+  <data name="Recreated_1014">
+    <value>Debug engine</value>
+  </data>
+  <data name="Recreated_1015">
+    <value>Language</value>
+  </data>
+  <data name="Recreated_1016">
+    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+  </data>
+  <data name="Recreated_1017">
+    <value>Continue All</value>
+  </data>
+  <data name="Recreated_1018">
+    <value>Break All Processes</value>
+  </data>
+  <data name="Recreated_1019">
+    <value>Detach All</value>
+  </data>
+  <data name="Recreated_1020">
+    <value>Terminate All</value>
+  </data>
+  <data name="Recreated_1021">
+    <value>Step Into Current Process</value>
+  </data>
+  <data name="Recreated_1022">
+    <value>Step Over Current Process</value>
+  </data>
+  <data name="Recreated_1023">
+    <value>Step Out Current Process</value>
   </data>
 </root>

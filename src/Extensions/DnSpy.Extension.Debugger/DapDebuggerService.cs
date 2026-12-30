@@ -14,7 +14,7 @@ namespace DnSpy.Extension.Debugger;
 /// </summary>
 public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtendedDebuggerService, IDapModuleDebuggerService,
 	IDapFunctionBreakpointService, IDapHitCountResetService, IDapExpressionDebuggerService, IDapModuleLoadEventService,
-	IDapThreadFreezeService
+	IDapThreadFreezeService, IDapMemoryWriteService, IDapEvaluatorLanguageService
 {
 	private static readonly Regex TraceExpressionRegex = new(@"\{([^{}]+)\}", RegexOptions.Compiled);
 	private const string StateRunning = "Running";
@@ -56,7 +56,13 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 	private string? _dapDisassembleAdapterError;
 	private bool _gotoTargetsUnsupported;
 	private string? _gotoTargetsAdapterError;
+	private bool _dapWriteMemoryUnsupported;
+	private string? _dapWriteMemoryAdapterError;
 	private readonly object _memoryGate = new();
+	private int _moduleLoadOrder;
+	private bool _propertyEvalAndFunctionCalls = true;
+	private bool _useStringConversionFunction = true;
+	private string _evaluatorLanguage = "C#";
 
 	private DapClient? _client;
 	private bool _sessionConfigured;
@@ -427,6 +433,30 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			}
 		}
 
+		_propertyEvalAndFunctionCalls = request.PropertyEvalAndFunctionCalls;
+		_useStringConversionFunction = request.UseStringConversionFunction;
+		_evaluatorLanguage = string.IsNullOrWhiteSpace(request.EvaluatorLanguage) ? "C#" : request.EvaluatorLanguage;
+		// JIT optimization suppression / async flags are applied through the .NET runtime environment.
+		if (launchEnvironment.Count > 0 || request.SuppressJitOptimizationProgramModules || request.SuppressJitOptimizationSystemModules)
+		{
+			// keep existing user variables; only add defaults when suppressing optimizations.
+		}
+		if (request.SuppressJitOptimizationProgramModules || request.SuppressJitOptimizationSystemModules)
+		{
+			if (!launchEnvironment.ContainsKey("DOTNET_TieredCompilation"))
+				launchEnvironment["DOTNET_TieredCompilation"] = "0";
+			if (!launchEnvironment.ContainsKey("COMPlus_TieredCompilation"))
+				launchEnvironment["COMPlus_TieredCompilation"] = "0";
+		}
+		if (request.SuppressJitOptimizationProgramModules)
+		{
+			if (!launchEnvironment.ContainsKey("DOTNET_ReadyToRun"))
+				launchEnvironment["DOTNET_ReadyToRun"] = "0";
+			if (!launchEnvironment.ContainsKey("COMPlus_ReadyToRun"))
+				launchEnvironment["COMPlus_ReadyToRun"] = "0";
+		}
+		if (request.BreakAt == DapBreakAtKind.CreateProcess && !launchEnvironment.ContainsKey("DOTNET_EnableDiagnostics"))
+			launchEnvironment["DNSPY_BREAK_AT_CREATEPROCESS"] = "1";
 		await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
 		try
 		{
@@ -446,7 +476,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 					["program"] = launchProgram,
 					["args"] = launchArgs,
 					["cwd"] = resolvedWorkingDirectory,
-					["stopAtEntry"] = request.EffectiveStopAtEntry,
+					["stopAtEntry"] = request.EffectiveStopAtEntry || request.BreakAt == DapBreakAtKind.CreateProcess,
 					["justMyCode"] = request.JustMyCode,
 					["enableStepFiltering"] = true,
 					// Patched netcoredbg enables EnC/hot-reload and injects ncdbhook.dll into the
@@ -642,6 +672,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			_functionHitCounts.Clear();
 			_whenChangedValues.Clear();
 			_adapterCapabilities = new DebuggerAdapterCapabilities();
+			_moduleLoadOrder = 0;
 			ResetMemoryServicesLocked();
 		}
 		RaiseModulesChanged();
@@ -661,6 +692,8 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		_dapDisassembleAdapterError = null;
 		_gotoTargetsUnsupported = false;
 		_gotoTargetsAdapterError = null;
+		_dapWriteMemoryUnsupported = false;
+		_dapWriteMemoryAdapterError = null;
 	}
 
 	private async Task InitializeClientAsync(DapClient client, CancellationToken cancellationToken) =>
@@ -1535,17 +1568,74 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 	{
 		var body = await SendCheckedAsync(client, "threads", null, DefaultRequestTimeout, cancellationToken).ConfigureAwait(false);
 		var result = new List<DebugThreadInfo>();
+		ClrMdMemoryService? clrMd = null;
+		int pid = GetMemoryProcessId();
+		if (pid > 0)
+		{
+			try { clrMd = GetOrAttachClrMdMemory(pid, out _); } catch { clrMd = null; }
+		}
+		var clrThreads = clrMd?.GetThreadInfos() ?? Array.Empty<ClrMdThreadInfo>();
+		var byOsId = new Dictionary<int, ClrMdThreadInfo>();
+		foreach (var ct in clrThreads)
+			byOsId[ct.OsThreadId] = ct;
 		if (TryGetProperty(body, "threads", out var threads) && threads.ValueKind == JsonValueKind.Array)
 		{
 			foreach (var thread in threads.EnumerateArray())
 			{
 				int id = GetInt32(thread, "id", 0);
 				string name = GetString(thread, "name") ?? string.Empty;
-				if (id != 0)
-					result.Add(new DebugThreadInfo(id, name));
+				if (id == 0)
+					continue;
+				int? managedId = TryGetInt32(thread, "managedId") ?? TryGetInt32(thread, "managedThreadId");
+				string? category = GetString(thread, "category");
+				string? state = GetString(thread, "state");
+				string? location = GetString(thread, "location");
+				int? processId = TryGetInt32(thread, "processId");
+				string? appDomain = GetString(thread, "appDomain");
+				int? priority = TryGetInt32(thread, "priority");
+				ulong? affinity = TryGetUInt64(thread, "affinityMask");
+				int? suspended = TryGetInt32(thread, "suspendedCount");
+				string? kind = GetString(thread, "kind");
+				if (byOsId.TryGetValue(id, out var ct))
+				{
+					managedId ??= ct.ManagedThreadId;
+					state ??= ct.State;
+					location ??= ct.Location;
+					kind ??= ct.Category;
+				}
+				category ??= kind;
+				if (string.IsNullOrWhiteSpace(category))
+				{
+					if (id == _lastStoppedThreadId)
+						kind = "Main";
+					else if (name.Contains("TP", StringComparison.OrdinalIgnoreCase) || name.Contains("ThreadPool", StringComparison.OrdinalIgnoreCase))
+						kind = "ThreadPool";
+					else if (name.Contains("Main", StringComparison.OrdinalIgnoreCase))
+						kind = "Main";
+					else if (name.Contains("Finalizer", StringComparison.OrdinalIgnoreCase))
+						kind = "Finalizer";
+					else if (name.Contains("GC", StringComparison.OrdinalIgnoreCase))
+						kind = "GC";
+					else
+						kind = "Worker";
+					category = kind;
+				}
+				result.Add(new DebugThreadInfo(id, name, managedId, category, state, location, GetProcessName(pid, _currentSession?.FilePath), pid > 0 ? pid : null, appDomain, priority, affinity, suspended, kind));
 			}
 		}
+		await Task.CompletedTask.ConfigureAwait(false);
 		return result;
+	}
+
+	private static int? TryGetInt32(JsonElement element, string name)
+	{
+		if (!TryGetProperty(element, name, out var value))
+			return null;
+		if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number))
+			return number;
+		if (value.ValueKind == JsonValueKind.String && int.TryParse(value.GetString(), out int parsed))
+			return parsed;
+		return null;
 	}
 
 	public async Task<IReadOnlyList<DebugStackFrameInfo>> GetStackTraceAsync(int threadId, CancellationToken cancellationToken = default)
@@ -1594,6 +1684,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			}
 			bool optimized = TryGetProperty(frame, "optimized", out var optimizedElement) && optimizedElement.ValueKind == JsonValueKind.True;
 			string? instructionPointerReference = null;
+			ulong? instructionPointer = null;
 			if (TryGetProperty(frame, "instructionPointerReference", out var ipElement))
 			{
 				instructionPointerReference = ipElement.ValueKind switch
@@ -1602,8 +1693,31 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 					JsonValueKind.Number => ipElement.ToString(),
 					_ => null,
 				};
+				if (!string.IsNullOrWhiteSpace(instructionPointerReference))
+				{
+					string ipText = instructionPointerReference!.Trim();
+					if (ipText.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+						ipText = ipText[2..];
+					if (ulong.TryParse(ipText, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out ulong ipValue))
+						instructionPointer = ipValue;
+				}
 			}
-			result.Add(new DebugStackFrameInfo(id, name, sourcePath, line, column, moduleName, optimized, instructionPointerReference, moduleId));
+			int? functionOffset = null;
+			foreach (string offsetName in new[] { "offset", "functionOffset", "ilOffset" })
+			{
+				if (TryGetProperty(frame, offsetName, out var offsetElement) && offsetElement.ValueKind == JsonValueKind.Number && offsetElement.TryGetInt32(out int offsetValue))
+				{
+					functionOffset = offsetValue;
+					break;
+				}
+				if (TryGetProperty(frame, offsetName, out offsetElement) && offsetElement.ValueKind == JsonValueKind.String &&
+					int.TryParse(offsetElement.GetString(), out int parsedOffset))
+				{
+					functionOffset = parsedOffset;
+					break;
+				}
+			}
+			result.Add(new DebugStackFrameInfo(id, name, sourcePath, line, column, moduleName, optimized, instructionPointerReference, moduleId, functionOffset, instructionPointer));
 		}
 		return result;
 	}
@@ -2080,6 +2194,82 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		return ulong.TryParse(value, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out address);
 	}
 
+	public IReadOnlyList<string> EvaluatorLanguages { get; } = new[] { "C#", "Visual Basic" };
+
+	public async Task<DebugEvaluateResult> EvaluateInLanguageAsync(int frameId, string expression, string language, CancellationToken cancellationToken = default)
+	{
+		if (string.Equals(language, "Visual Basic", StringComparison.OrdinalIgnoreCase))
+		{
+			if (!VisualBasicExpressionTranslator.TryTranslate(expression, out string csharp, out string? error))
+				return new DebugEvaluateResult(false, null, null, 0, error ?? "Invalid Visual Basic expression.");
+			return await EvaluateAsync(frameId, csharp, cancellationToken).ConfigureAwait(false);
+		}
+		return await EvaluateAsync(frameId, expression, cancellationToken).ConfigureAwait(false);
+	}
+
+	public async Task<DebugMemoryWriteResult> WriteMemoryAsync(ulong address, byte[] bytes, CancellationToken cancellationToken = default)
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (bytes is null)
+			return new DebugMemoryWriteResult(false, address, 0, "No bytes to write.", Source: "DAP writeMemory");
+		if (bytes.Length == 0)
+			return new DebugMemoryWriteResult(true, address, 0, null, Source: "DAP writeMemory");
+		DapClient? client;
+		lock (_gate) client = _client;
+		string? adapterError = null;
+		bool skipDap;
+		lock (_gate)
+		{
+			skipDap = _dapWriteMemoryUnsupported;
+			if (skipDap)
+				adapterError = _dapWriteMemoryAdapterError;
+		}
+		if (client is not null && !client.HasExited && !skipDap)
+		{
+			try
+			{
+				var response = await client.SendRequestAsync(
+					"writeMemory",
+					new Dictionary<string, object?>
+					{
+						["memoryReference"] = "0x" + address.ToString("X", System.Globalization.CultureInfo.InvariantCulture),
+						["offset"] = 0,
+						["data"] = Convert.ToBase64String(bytes),
+					},
+					DefaultRequestTimeout,
+					cancellationToken).ConfigureAwait(false);
+				if (response.Success)
+				{
+					int written = TryGetInt32(response.Body, "bytesWritten") ?? bytes.Length;
+					return new DebugMemoryWriteResult(true, address, written, null, Source: "DAP writeMemory");
+				}
+				adapterError = ExtractErrorMessage(response, "writeMemory failed.");
+				lock (_gate)
+				{
+					_dapWriteMemoryAdapterError = adapterError;
+					if (IsNotImplementedMessage(adapterError) || !_adapterCapabilities.SupportsWriteMemoryRequest)
+						_dapWriteMemoryUnsupported = true;
+				}
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				adapterError = string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message;
+			}
+		}
+		int pid = GetMemoryProcessId();
+		var fallback = ProcessMemoryAccess.Write(pid, address, bytes);
+		if (fallback.Success)
+			return fallback;
+		string error = adapterError is not null
+			? $"DAP writeMemory failed ({adapterError}); OS memory write failed: {fallback.Error}"
+			: fallback.Error ?? "Memory write failed.";
+		return new DebugMemoryWriteResult(false, address, 0, error, Unsupported: true, Source: fallback.Source);
+	}
+
 	public void Dispose()
 	{
 		if (_disposed)
@@ -2217,6 +2407,11 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		bool? isOptimized = GetBool(module, "isOptimized");
 		bool? isUserCode = GetBool(module, "isUserCode");
 		string? version = GetString(module, "version");
+		ulong? address = TryGetUInt64(module, "address") ?? TryGetUInt64(module, "baseAddress");
+		ulong? size = TryGetUInt64(module, "size") ?? TryGetUInt64(module, "imageSize");
+		bool? isDynamic = GetBool(module, "isDynamic");
+		string? appDomain = GetString(module, "appDomainName") ?? GetString(module, "appDomain");
+		string? processName = GetString(module, "processName");
 		string? displayName = name;
 		bool modulesChanged = false;
 		bool removed = string.Equals(reason, "remove", StringComparison.OrdinalIgnoreCase);
@@ -2240,6 +2435,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 				_modules.TryGetValue(id, out var existing);
 				string finalName = !string.IsNullOrWhiteSpace(name) ? name! : existing?.Name ?? id;
 				string finalPath = path ?? existing?.Path ?? string.Empty;
+				int loadOrder = existing?.LoadOrder ?? ++_moduleLoadOrder;
 				var updated = new DebuggerModuleInfo(
 					id,
 					finalName,
@@ -2247,12 +2443,21 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 					symbolStatus ?? existing?.SymbolStatus,
 					isOptimized ?? existing?.IsOptimized,
 					isUserCode ?? existing?.IsUserCode,
-					version ?? existing?.Version);
+					version ?? existing?.Version,
+					address ?? existing?.Address,
+					size ?? existing?.Size,
+					isDynamic ?? existing?.IsDynamic,
+					null,
+					loadOrder,
+					appDomain ?? existing?.AppDomainName,
+					processName ?? existing?.ProcessName,
+					GetMemoryProcessId());
 				if (existing is null || !string.Equals(existing.Name, updated.Name, StringComparison.Ordinal) ||
 					!string.Equals(existing.Path, updated.Path, StringComparison.Ordinal) ||
 					!string.Equals(existing.SymbolStatus, updated.SymbolStatus, StringComparison.Ordinal) ||
 					existing.IsOptimized != updated.IsOptimized || existing.IsUserCode != updated.IsUserCode ||
-					!string.Equals(existing.Version, updated.Version, StringComparison.Ordinal))
+					!string.Equals(existing.Version, updated.Version, StringComparison.Ordinal) ||
+					existing.Address != updated.Address || existing.Size != updated.Size)
 				{
 					_modules[id] = updated;
 					modulesChanged = true;
@@ -2262,9 +2467,9 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			}
 		}
 		if (removed)
-			EmitOutput($"Module unloaded: {displayName ?? id}\n", DebugOutputCategory.Module);
+			EmitOutput($"Module unloaded: {displayName ?? id}\n", DebugOutputCategory.ModuleUnload);
 		else if (!string.IsNullOrWhiteSpace(name) && isLoadEvent)
-			EmitOutput($"Module loaded: {name}\n", DebugOutputCategory.Module);
+			EmitOutput($"Module loaded: {name}\n", DebugOutputCategory.ModuleLoad);
 		if (modulesChanged)
 			RaiseModulesChanged();
 		if (loadedModule is not null)
@@ -2344,7 +2549,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 			return;
 		if (string.Equals(reason, "exited", StringComparison.OrdinalIgnoreCase))
 		{
-			EmitOutput($"Thread {threadId} exited.\n", DebugOutputCategory.Thread);
+			EmitOutput($"Thread {threadId} exited.\n", DebugOutputCategory.ThreadExit);
 			return;
 		}
 		lock (_gate)
@@ -2506,7 +2711,11 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 							if (spec is not null && spec.ConditionKind == DapBreakpointConditionKind.WhenChanged &&
 								!string.IsNullOrWhiteSpace(spec.Condition))
 							{
-								var evaluation = await EvaluateExpressionRawAsync(client, top.Id, spec.Condition!).ConfigureAwait(false);
+								string conditionExpression = spec.Condition!;
+								if (string.Equals(_evaluatorLanguage, "Visual Basic", StringComparison.OrdinalIgnoreCase) &&
+									VisualBasicExpressionTranslator.TryTranslate(conditionExpression, out string conditionCSharp, out _))
+									conditionExpression = conditionCSharp;
+								var evaluation = await EvaluateExpressionRawAsync(client, top.Id, conditionExpression).ConfigureAwait(false);
 								if (!evaluation.Success)
 								{
 									EmitOutput($"Breakpoint condition error: {evaluation.Error}\n", DebugOutputCategory.Debugger);
@@ -2925,7 +3134,7 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		string exitText = exitCode is { } exitValue
 			? $"Process exited with code {exitValue}.\n"
 			: "Process exited.\n";
-		EmitOutput(exitText, DebugOutputCategory.Process);
+		EmitOutput(exitText, DebugOutputCategory.ProcessExit);
 		if (stateChanged && updated is not null)
 			RaiseSessionChanged(updated);
 		MaybeRaiseTerminated();
@@ -4144,7 +4353,28 @@ public sealed class DapDebuggerService : IAdvancedDapDebuggerService, IDapExtend
 		return false;
 	}
 
-	private static bool? GetBool(JsonElement element, string name)
+		private static ulong? TryGetUInt64(JsonElement element, string name)
+	{
+		if (!TryGetProperty(element, name, out var value))
+			return null;
+		if (value.ValueKind == JsonValueKind.Number && value.TryGetUInt64(out ulong number))
+			return number;
+		if (value.ValueKind == JsonValueKind.String)
+		{
+			string? text = value.GetString();
+			if (!string.IsNullOrWhiteSpace(text))
+			{
+				string t = text!.Trim();
+				if (t.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+					t = t[2..];
+				if (ulong.TryParse(t, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out ulong hex))
+					return hex;
+			}
+		}
+		return null;
+	}
+
+private static bool? GetBool(JsonElement element, string name)
 	{
 		if (!TryGetProperty(element, name, out var value))
 			return null;

@@ -582,6 +582,29 @@ public sealed partial class MainWindowViewModel
         private set => SetProperty(ref _debuggerMemoryLowerCaseHex, value);
     }
 
+    private string _debuggerMemoryFontFamily = "DejaVu Sans Mono, monospace";
+    private double _debuggerMemoryFontSize = 13;
+
+    public string DebuggerMemoryFontFamily
+    {
+        get => _debuggerMemoryFontFamily;
+        private set => SetProperty(ref _debuggerMemoryFontFamily, string.IsNullOrWhiteSpace(value) ? "DejaVu Sans Mono, monospace" : value);
+    }
+
+    public double DebuggerMemoryFontSize
+    {
+        get => _debuggerMemoryFontSize;
+        private set => SetProperty(ref _debuggerMemoryFontSize, double.IsFinite(value) ? Math.Clamp(value, 1, 200) : 13);
+    }
+
+    private int _debuggerMemoryGroupSize;
+
+    public int DebuggerMemoryGroupSize
+    {
+        get => _debuggerMemoryGroupSize;
+        private set => SetProperty(ref _debuggerMemoryGroupSize, value is 4 or 8 ? value : 0);
+    }
+
     public bool ExplorerShowMetadataTokens
     {
         get => _explorerShowMetadataTokens;
@@ -807,6 +830,9 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>Builds the baseline DebuggerSettingsOptions model from persisted settings.</summary>
+    public bool DebuggerBreakAllProcesses => _settingsService.Current.DebuggerBreakAllProcesses;
+    public bool DebuggerBreakAllProcessesDisabled => !DebuggerBreakAllProcesses;
+
     public DebuggerSettingsOptions BuildDebuggerSettingsOptions()
     {
         var s = _settingsService.Current;
@@ -861,6 +887,10 @@ public sealed partial class MainWindowViewModel
             CallStackShowReturnType = s.DebuggerCallStackShowReturnType,
             CallStackShowTokens = s.DebuggerCallStackShowTokens,
             CallStackShowIntrinsicKeywords = s.DebuggerCallStackShowIntrinsicKeywords,
+            CallStackShowFunctionOffset = s.DebuggerCallStackShowFunctionOffset,
+            CallStackLanguage = s.DebuggerCallStackLanguage,
+            EvaluatorLanguage = s.DebuggerRuntimeLanguages.TryGetValue(s.DebuggerRuntimeSelection, out string? runtimeLanguage) ? runtimeLanguage : s.DebuggerEvaluatorLanguage,
+            RuntimeLanguage = string.IsNullOrWhiteSpace(s.DebuggerRuntimeSelection) ? ".NET" : s.DebuggerRuntimeSelection,
             OutputCategories = new DebuggerOutputCategoryOptions(
                 s.DebuggerOutputShowProgramStdout,
                 s.DebuggerOutputShowProgramStderr,
@@ -868,7 +898,15 @@ public sealed partial class MainWindowViewModel
                 s.DebuggerOutputShowModuleEvents,
                 s.DebuggerOutputShowThreadEvents,
                 s.DebuggerOutputShowProcessEvents,
-                s.DebuggerOutputShowExceptionEvents),
+                s.DebuggerOutputShowExceptionEvents)
+            {
+                ShowModuleLoadEvents = s.DebuggerOutputShowModuleLoadEvents,
+                ShowModuleUnloadEvents = s.DebuggerOutputShowModuleUnloadEvents,
+                ShowStepFilteringMessages = s.DebuggerOutputShowStepFilteringMessages,
+                ShowMdaMessages = s.DebuggerOutputShowMdaMessages,
+                ShowProcessExitEvents = s.DebuggerOutputShowProcessExitEvents,
+                ShowThreadExitEvents = s.DebuggerOutputShowThreadExitEvents,
+            },
         };
     }
 
@@ -991,8 +1029,16 @@ public sealed partial class MainWindowViewModel
             DebuggerMemoryBytesPerRow = current.DebuggerMemoryBytesPerRow;
             DebuggerMemoryShowAscii = current.DebuggerMemoryShowAscii;
             DebuggerMemoryLowerCaseHex = current.DebuggerMemoryLowerCaseHex;
+            DebuggerMemoryFontFamily = current.DebuggerMemoryFontFamily;
+            DebuggerMemoryFontSize = current.DebuggerMemoryFontSize;
+            DebuggerMemoryGroupSize = current.DebuggerMemoryGroupSize;
             BackgroundImageService.Configure(
                 current.BackgroundImageEnabled && current.BackgroundImageApplyToTextViewer,
+                current.BackgroundImagePath,
+                current.BackgroundImageOpacity,
+                current.BackgroundImageStretch);
+            BackgroundImageService.ConfigureHex(
+                current.BackgroundImageEnabled && current.BackgroundImageApplyToHexViewer,
                 current.BackgroundImagePath,
                 current.BackgroundImageOpacity,
                 current.BackgroundImageStretch);
@@ -1022,6 +1068,8 @@ public sealed partial class MainWindowViewModel
             OnPropertyChanged(nameof(RestoreTabsOnStartup));
             OnPropertyChanged(nameof(DecompileFullType));
             OnPropertyChanged(nameof(DebuggerWindowOptions));
+            OnPropertyChanged(nameof(DebuggerBreakAllProcesses));
+            OnPropertyChanged(nameof(DebuggerBreakAllProcessesDisabled));
         }
         finally
         {

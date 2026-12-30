@@ -52,10 +52,25 @@
 - Whole-module IL editing flow: F6 opens editable IL from `DecompilerService.DecompileAssembly(IL)`;
   Ctrl+S runs `SaveAssemblyIlAsync`: AsmEditor `ILAssemblyService` invokes native Microsoft ILAsm,
   writes a `.bak` next to the assembly, atomically replaces the file and reloads the workspace.
-- DAP debugging: `DnSpy.Extension.Debugger.DapDebuggerService` spawns
-  `tools/netcoredbg/netcoredbg` (`netcoredbg.exe` on Windows) `--interpreter=vscode`, speaks LSP-style `Content-Length` framed JSON DAP over stdio, and exposes
-  launch/attach, breakpoints, stepping, threads, stack, scopes, variables, evaluate, set variable.
-  `DebuggerWindow` (App) is the UI on top of `IDapDebuggerService`.
+- Debugging: `DnSpy.Extension.Debugger.MultiEngineDebuggerService` routes each target to a real
+  engine: .NET launches through `DapDebuggerService` (spawns `tools/netcoredbg/netcoredbg`,
+  `netcoredbg.exe` on Windows, `--interpreter=vscode`, LSP-style `Content-Length` framed JSON DAP
+  over stdio), .NET Framework/Unity/Unity Connect use `MonoDebuggerService` over the ported
+  `Mono.Debugger.Soft` soft-debugger protocol on Unix, and Windows .NET Framework uses
+  `CorDebugDebuggerService` over the native ICorDebug API through the Windows-only ClrDebug
+  package. `DebuggerExtension.CreateDebugSession(engineId)` creates independent sessions.
+  Services implement launch/attach, breakpoints (conditions, hit counts, tracepoints, labels,
+  function and module breakpoints, XML import/export in the baseline `<settings>` format),
+  stepping, threads, stack with function offset/language display, scopes/variables, C# and
+  translated Visual Basic evaluation, set variable/expression, memory read/write, disassembly,
+  modules, exception settings and Edit and Continue where the engine supports it.
+  `DebuggerWindowViewModel` owns multiple editable `MemoryBufferViewModel` windows per process
+  (HexView buffer write-back through DAP `writeMemory`/ICorDebug with OS process-memory fallback,
+  find/copy/save and background image), per-process stepping/attach/detach/terminate, Autos and
+  Static Fields from live engine scopes/static fields, Process/Threads/Modules panes, call stack
+  options, evaluator language selection and categorized Output filtering. `DebuggerWindow` (App)
+  is the UI on top of `IDapDebuggerService`; settings round-trip runtime/language selections,
+  debugger memory font/grouping/ASCII/lower-case/background options and output categories.
 - Extension discovery: `ExtensionHost.Discover()` loads known `DnSpy.Extension.*` assemblies,
   scans `DnSpy.Extension.*.dll` next to the app and `extensions/*.dll`, and initializes every
   `IDnSpyExtension` through `ExtensionRegistry`. Features appear in Settings/Extensions and Output.

@@ -79,6 +79,9 @@ public enum HexPasteFormat
 /// in-memory byte array or from a file. File-backed documents use a read-only memory map until
 /// the first edit materializes the bytes; edits support undo/redo and dirty tracking.
 /// </summary>
+/// <summary>Describes one edit applied to a <see cref="HexDocument"/> (byte replacement, insertion, deletion, undo or redo).</summary>
+public sealed record HexDocumentEditedEventArgs(long Offset, byte[] PreviousData, byte[] NewData, bool IsUndoOrRedo);
+
 public sealed class HexDocument : IDisposable
 {
 	private IHexByteSource _source;
@@ -105,6 +108,9 @@ public sealed class HexDocument : IDisposable
 
 	/// <summary>Raised when the dirty/undo state changes.</summary>
 	public event EventHandler? DirtyChanged;
+
+	/// <summary>Raised with the exact edit range after an edit, undo or redo (used to write live memory buffers back to the debuggee).</summary>
+	public event EventHandler<HexDocumentEditedEventArgs>? Edited;
 
 	/// <summary>True when there are unsaved edits.</summary>
 	public bool IsDirty => _dirty;
@@ -331,6 +337,7 @@ public sealed class HexDocument : IDisposable
 		_redo.Clear();
 		_dirty = !replacement.AsSpan().SequenceEqual(_savedBytes);
 		ApplyBuffer(replacement);
+		Edited?.Invoke(this, new HexDocumentEditedEventArgs(offset, oldData, newData, false));
 		return true;
 	}
 
@@ -368,6 +375,7 @@ public sealed class HexDocument : IDisposable
 		EnsureSavedBaseline(bytes);
 		_dirty = !replacement.AsSpan().SequenceEqual(_savedBytes);
 		ApplyBuffer(replacement);
+		Edited?.Invoke(this, new HexDocumentEditedEventArgs(edit.Offset, edit.NewData, edit.OldData, true));
 		return true;
 	}
 
@@ -391,6 +399,7 @@ public sealed class HexDocument : IDisposable
 		EnsureSavedBaseline(bytes);
 		_dirty = !replacement.AsSpan().SequenceEqual(_savedBytes);
 		ApplyBuffer(replacement);
+		Edited?.Invoke(this, new HexDocumentEditedEventArgs(edit.Offset, edit.OldData, edit.NewData, true));
 		return true;
 	}
 
@@ -753,6 +762,7 @@ public sealed class HexView : UserControl
 
 		_surface = new HexSurface(this);
 		_scrollViewer.Content = _surface;
+		DnSpy.App.Services.BackgroundImageService.Changed += OnBackgroundImageServiceChanged;
 		_scrollViewer.ScrollChanged += OnScrollViewerScrollChanged;
 		_scrollViewer.SizeChanged += OnScrollViewerSizeChanged;
 		_surface.SizeChanged += (_, _) => ApplyPendingScroll();
@@ -1239,6 +1249,8 @@ public sealed class HexView : UserControl
 		LastHoverTooltip = null;
 		base.OnDetachedFromVisualTree(e);
 	}
+
+	private void OnBackgroundImageServiceChanged(object? sender, EventArgs e) => _surface?.InvalidateVisual();
 
 	private void OnThemeChanged(object? sender, EventArgs e)
 	{
@@ -2793,6 +2805,7 @@ public sealed class HexView : UserControl
 			return;
 
 		context.FillRectangle(_backgroundBrush, new Rect(0, 0, width, height));
+		try { DnSpy.App.Services.BackgroundImageService.DrawHex(context, new Rect(0, 0, width, height)); } catch { }
 
 		long length = DataLength;
 		long rowCount = ComputeRowCount();

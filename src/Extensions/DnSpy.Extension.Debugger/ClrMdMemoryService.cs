@@ -380,6 +380,108 @@ public sealed class ClrMdMemoryService : IDisposable
 		return null;
 	}
 
+
+	/// <summary>Enumerates the target runtime's real managed threads with ids, state, kind and top frame.</summary>
+	public IReadOnlyList<ClrMdThreadInfo> GetThreadInfos()
+	{
+		ObjectDisposedException.ThrowIf(_disposed, this);
+		if (_runtime is null)
+			return Array.Empty<ClrMdThreadInfo>();
+		var result = new List<ClrMdThreadInfo>();
+		try
+		{
+			foreach (ClrThread thread in _runtime.Threads)
+			{
+				try
+				{
+					string? category = null;
+					if (thread.IsFinalizer)
+						category = "Finalizer";
+					else if (thread.IsGc)
+						category = "GC";
+					else if (thread.ManagedThreadId == 1)
+						category = "Main";
+					else
+					{
+						bool tp = false;
+						try
+						{
+							var prop = typeof(ClrThread).GetProperty("IsThreadPoolWorker") ?? typeof(ClrThread).GetProperty("IsThreadpoolWorker");
+							if (prop?.GetValue(thread) is bool b)
+								tp = b;
+						}
+						catch
+						{
+						}
+						if (tp)
+							category = "ThreadPool";
+						else if (!thread.IsAlive)
+							category = "Terminated";
+						else
+						{
+							string? frameName = null;
+							try
+							{
+								var frame = thread.EnumerateStackTrace().FirstOrDefault();
+								if (frame is not null)
+									frameName = frame.Method is null ? frame.FrameName : (frame.Method.Type?.Name ?? "") + "." + frame.Method.Name;
+							}
+							catch
+							{
+							}
+							if (!string.IsNullOrWhiteSpace(frameName) && frameName!.Contains("ThreadPool", StringComparison.OrdinalIgnoreCase))
+								category = "ThreadPool";
+							else
+								category = "Worker";
+						}
+					}
+					string? state = null;
+					try { state = thread.State.ToString(); } catch { }
+					string? location = null;
+					try
+					{
+						var frame = thread.EnumerateStackTrace().FirstOrDefault();
+						if (frame is not null)
+						{
+							location = frame.Method is null ? frame.FrameName : (frame.Method.Type?.Name ?? "") + "." + frame.Method.Name;
+							try
+							{
+								var method = frame.Method;
+								if (method is not null && frame.InstructionPointer != 0)
+									location += " (0x" + frame.InstructionPointer.ToString("X", System.Globalization.CultureInfo.InvariantCulture) + ")";
+							}
+							catch
+							{
+							}
+						}
+					}
+					catch
+					{
+					}
+					string? appDomain = null;
+					try { appDomain = thread.CurrentAppDomain?.Name; } catch { }
+					result.Add(new ClrMdThreadInfo(
+						(int)thread.OSThreadId,
+						thread.ManagedThreadId,
+						thread.IsAlive,
+						thread.IsFinalizer,
+						thread.IsGc,
+						category,
+						state,
+						location,
+						appDomain));
+				}
+				catch
+				{
+				}
+			}
+		}
+		catch
+		{
+		}
+		return result;
+	}
+
 	public void Dispose()
 	{
 		if (_disposed)
@@ -397,3 +499,16 @@ public sealed record ClrMdStackFrameInfo(
 	string? TypeName,
 	string? MethodName,
 	string Kind);
+
+
+/// <summary>Managed thread information read from the target runtime through ClrMD.</summary>
+public sealed record ClrMdThreadInfo(
+	int OsThreadId,
+	int ManagedThreadId,
+	bool IsAlive,
+	bool IsFinalizer,
+	bool IsGc,
+	string? Category,
+	string? State,
+	string? Location,
+	string? AppDomain);

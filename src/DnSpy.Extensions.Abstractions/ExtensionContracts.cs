@@ -1086,9 +1086,22 @@ public interface IMcpExtension : IDnSpyExtension
 
 public sealed record DebugBreakpointInfo(int Id, string FilePath, int Line, bool Verified, string? Message = null);
 
-public sealed record DebugThreadInfo(int Id, string Name);
+public sealed record DebugThreadInfo(
+	int Id,
+	string Name,
+	int? ManagedThreadId = null,
+	string? Category = null,
+	string? State = null,
+	string? Location = null,
+	string? ProcessName = null,
+	int? ProcessId = null,
+	string? AppDomain = null,
+	int? Priority = null,
+	ulong? AffinityMask = null,
+	int? SuspendedCount = null,
+	string? ThreadKind = null);
 
-public sealed record DebugStackFrameInfo(int Id, string FunctionName, string? SourcePath, int Line, int Column, string ModuleName, bool IsOptimized = false, string? InstructionPointerReference = null, string? ModuleId = null);
+public sealed record DebugStackFrameInfo(int Id, string FunctionName, string? SourcePath, int Line, int Column, string ModuleName, bool IsOptimized = false, string? InstructionPointerReference = null, string? ModuleId = null, int? FunctionOffset = null, ulong? InstructionPointer = null);
 
 public sealed record DebugScopeInfo(string Name, int VariablesReference, bool Expensive);
 

@@ -82,6 +82,18 @@ public partial class ModulesDialog : Window
 
 	private async void SaveModule_Click(object? sender, RoutedEventArgs e) => ViewModel.StatusText = await ViewModel.SaveModuleAsync(GetModuleRow(sender));
 
+	private async void OpenModuleFromMemory_Click(object? sender, RoutedEventArgs e) => ViewModel.StatusText = await ViewModel.OpenModuleFromMemoryAsync(GetModuleRow(sender));
+
+	private async void ShowInMemory_Click(object? sender, RoutedEventArgs e) => ViewModel.StatusText = await ViewModel.ShowInMemoryAsync(ViewModel.SelectedItem);
+
+	private async void ShowInMemoryMenu_Click(object? sender, RoutedEventArgs e)
+	{
+		int windowIndex = 0;
+		if (sender is Control { Tag: string tag } && int.TryParse(tag, out int parsed))
+			windowIndex = Math.Clamp(parsed, 0, 3);
+		ViewModel.StatusText = await ViewModel.ShowInMemoryAsync(ViewModel.SelectedItem, windowIndex);
+	}
+
 	private void ModulesList_ContextRequested(object? sender, ContextRequestedEventArgs e)
 	{
 		if ((e.Source as Control)?.DataContext is ModuleRowViewModel row)
@@ -104,6 +116,69 @@ public partial class ModulesDialog : Window
 		catch
 		{
 			// Help display failures are non-fatal.
+		}
+	}
+
+	private async void ImportModuleBreakpoints_Click(object? sender, RoutedEventArgs e)
+	{
+		var main = ViewModel.Main;
+		if (main is null)
+		{
+			ViewModel.StatusText = "Workspace file dialogs are not available in this window.";
+			return;
+		}
+		try
+		{
+			var files = await main.Dialogs.PickFilesAsync("Import Module Breakpoints");
+			if (files is null || files.Length == 0)
+				return;
+			int count = 0;
+			foreach (string file in files)
+			{
+				if (!File.Exists(file))
+					continue;
+				var result = DebugBreakpointXml.Deserialize(await File.ReadAllTextAsync(file));
+				count += ViewModel.ModuleBreakpoints.ImportSaved(result.ModuleBreakpoints);
+				if (result.ModuleBreakpoints.Count == 0 && result.CodeBreakpoints.Count > 0)
+					count += ViewModel.ModuleBreakpoints.ImportSaved(result.CodeBreakpoints.Select(b =>
+					{
+						var spec = b.ToSpec();
+						return new SavedDebuggerModuleBreakpoint
+						{
+							NamePattern = Path.GetFileName(b.FilePath),
+							PathPattern = null,
+							Enabled = b.Enabled,
+						};
+					}).Where(s => !string.IsNullOrWhiteSpace(s.NamePattern)));
+			}
+			ViewModel.StatusText = $"Imported {count} module breakpoint(s).";
+		}
+		catch (Exception ex)
+		{
+			ViewModel.StatusText = $"Import failed: {ex.Message}";
+		}
+	}
+
+	private async void ExportModuleBreakpoints_Click(object? sender, RoutedEventArgs e)
+	{
+		var main = ViewModel.Main;
+		if (main is null)
+		{
+			ViewModel.StatusText = "Workspace file dialogs are not available in this window.";
+			return;
+		}
+		try
+		{
+			string? path = await main.Dialogs.PickSaveFileAsync("Export Module Breakpoints", "ModuleBreakpoints.xml", ".xml");
+			if (string.IsNullOrWhiteSpace(path))
+				return;
+			string xml = DebugBreakpointXml.SerializeModuleBreakpoints(ViewModel.ModuleBreakpoints.ExportSaved());
+			await File.WriteAllTextAsync(path, xml);
+			ViewModel.StatusText = $"Exported {ViewModel.ModuleBreakpoints.ExportSaved().Count} module breakpoint(s) to {path}.";
+		}
+		catch (Exception ex)
+		{
+			ViewModel.StatusText = $"Export failed: {ex.Message}";
 		}
 	}
 

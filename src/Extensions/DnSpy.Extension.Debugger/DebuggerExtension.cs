@@ -28,10 +28,23 @@ public sealed class DebuggerExtension : IExtendedDebuggerExtension, IDebuggerPro
 	public string Version => "0.1.0";
 	public string Category => "Debugging";
 
-	public IDapDebuggerService Debugging { get; } = new DapDebuggerService();
+	public IDapDebuggerService Debugging { get; } = new MultiEngineDebuggerService();
 
-	/// <summary>Creates an independent DAP debugger session (one netcoredbg per debuggee for multi-process debugging).</summary>
-	public IDapDebuggerService CreateDebugSession() => new DapDebuggerService();
+	/// <summary>Creates an independent multi-engine debugger session (netcoredbg, CorDebug or Mono soft debugger per debuggee).</summary>
+	public IDapDebuggerService CreateDebugSession() => new MultiEngineDebuggerService();
+
+	/// <summary>Creates a debug session dedicated to one engine id.</summary>
+	public IDapDebuggerService CreateDebugSession(string engineId)
+	{
+		if (string.Equals(engineId, DebugProgramEngines.DotNet, StringComparison.Ordinal))
+			return new DapDebuggerService();
+		if (string.Equals(engineId, DebugProgramEngines.Unity, StringComparison.Ordinal) ||
+			string.Equals(engineId, DebugProgramEngines.UnityConnect, StringComparison.Ordinal))
+			return new MonoDebuggerService();
+		if (string.Equals(engineId, DebugProgramEngines.DotNetFramework, StringComparison.Ordinal))
+			return WindowsEngineFactory.CreateFrameworkService();
+		return new MultiEngineDebuggerService();
+	}
 
 	public string Description =>
 		"Launch .NET and native processes with captured stdout/stderr, explore running processes and .NET detection, " +
@@ -102,7 +115,14 @@ public sealed class DebuggerExtension : IExtendedDebuggerExtension, IDebuggerPro
 				int space = summary.CommandLine!.IndexOf(' ');
 				fileName = space < 0 ? summary.CommandLine : summary.CommandLine[..space];
 			}
-			details.Add(new DebuggerProcessDetails(summary, Title: null, Architecture: architecture, FileName: fileName));
+			bool isMono = summary.Name.Equals("mono", StringComparison.OrdinalIgnoreCase) || summary.Name.StartsWith("mono-", StringComparison.OrdinalIgnoreCase);
+			bool isUnity = summary.Name.Contains("Unity", StringComparison.OrdinalIgnoreCase) || (summary.CommandLine?.Contains("Unity", StringComparison.OrdinalIgnoreCase) == true);
+			details.Add(new DebuggerProcessDetails(summary, Title: null, Architecture: architecture, FileName: fileName)
+			{
+				IsMono = isMono,
+				IsUnity = isUnity,
+				DetectedEngineId = isUnity ? DebugProgramEngines.UnityConnect : isMono ? DebugProgramEngines.DotNetFramework : summary.IsDotNet ? DebugProgramEngines.DotNet : null,
+			});
 		}
 		return details;
 	}

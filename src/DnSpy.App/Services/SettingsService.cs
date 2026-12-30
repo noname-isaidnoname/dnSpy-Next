@@ -223,6 +223,15 @@ public sealed class AppSettings : INotifyPropertyChanged
     }
     public bool DebuggerMemoryShowAscii { get; set; } = true;
     public bool DebuggerMemoryLowerCaseHex { get; set; }
+    public string DebuggerMemoryFontFamily { get; set; } = "DejaVu Sans Mono, monospace";
+    public double DebuggerMemoryFontSize { get; set; } = 13;
+    public int DebuggerMemoryGroupSize { get; set; }
+    public int DebuggerMemoryGroupSizeIndex
+    {
+        get => DebuggerMemoryGroupSize == 8 ? 2 : DebuggerMemoryGroupSize == 4 ? 1 : 0;
+        set => DebuggerMemoryGroupSize = value switch { 1 => 4, 2 => 8, _ => 0 };
+    }
+    public bool BackgroundImageApplyToHexViewer { get; set; } = true;
 
     // ---- Background Image ----
     public bool BackgroundImageEnabled { get; set; }
@@ -599,6 +608,17 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool DebuggerCallStackShowReturnType { get; set; } = true;
     public bool DebuggerCallStackShowTokens { get; set; } = true;
     public bool DebuggerCallStackShowIntrinsicKeywords { get; set; } = true;
+    public bool DebuggerCallStackShowFunctionOffset { get; set; } = true;
+    public string DebuggerCallStackLanguage { get; set; } = "C#";
+    public string DebuggerEvaluatorLanguage { get; set; } = "C#";
+    public string DebuggerRuntimeSelection { get; set; } = ".NET";
+    public Dictionary<string, string> DebuggerRuntimeLanguages { get; set; } = new();
+    public bool DebuggerOutputShowModuleLoadEvents { get; set; } = true;
+    public bool DebuggerOutputShowModuleUnloadEvents { get; set; } = true;
+    public bool DebuggerOutputShowStepFilteringMessages { get; set; } = true;
+    public bool DebuggerOutputShowMdaMessages { get; set; } = true;
+    public bool DebuggerOutputShowProcessExitEvents { get; set; } = true;
+    public bool DebuggerOutputShowThreadExitEvents { get; set; } = true;
     public bool DebuggerShowBreakpointsPane { get; set; } = true;
     public bool DebuggerShowProcessesPane { get; set; } = true;
     public bool DebuggerShowThreadsPane { get; set; } = true;
@@ -661,7 +681,9 @@ public sealed class AppSettings : INotifyPropertyChanged
                 property.Name.StartsWith("CSharpDecompilationOrder", StringComparison.Ordinal))
                 continue;
             var value = property.GetValue(other);
-            if (value is List<string> list)
+            if (value is Dictionary<string, string> map)
+                value = new Dictionary<string, string>(map, StringComparer.OrdinalIgnoreCase);
+            else if (value is List<string> list)
                 value = list.ToList();
             else if (value is string[] array)
                 value = array.ToArray();
@@ -727,6 +749,12 @@ public sealed class AppSettings : INotifyPropertyChanged
                     Order = m.Order,
                     Kind = m.Kind,
                     FunctionName = m.FunctionName,
+                    IsDynamic = m.IsDynamic,
+                    IsInMemory = m.IsInMemory,
+                    IsLoaded = m.IsLoaded,
+                    ModuleLoadOrder = m.ModuleLoadOrder,
+                    AppDomainName = m.AppDomainName,
+                    ProcessName = m.ProcessName,
                 }).ToList();
             }
             else if (value is List<SavedDebugProgramOptions> savedProgramOptions)
@@ -744,6 +772,10 @@ public sealed class AppSettings : INotifyPropertyChanged
                     HostPath = o.HostPath,
                     HostArguments = o.HostArguments,
                     ConnectionTimeoutSeconds = o.ConnectionTimeoutSeconds,
+                    ConnectionAddress = o.ConnectionAddress,
+                    ConnectionPort = o.ConnectionPort,
+                    ProcessIsSuspended = o.ProcessIsSuspended,
+                    MonoExecutablePath = o.MonoExecutablePath,
                 }).ToList();
             }
             else if (value is List<SavedBookmark> savedBookmarks)
@@ -867,7 +899,9 @@ public sealed class AppSettings : INotifyPropertyChanged
         DebuggerExceptionSettings ??= new List<SavedDebuggerExceptionSetting>();
         DebuggerExceptionSettings.RemoveAll(e => e is null || string.IsNullOrWhiteSpace(e.Name));
         DebuggerModuleBreakpoints ??= new List<SavedDebuggerModuleBreakpoint>();
-        DebuggerModuleBreakpoints.RemoveAll(m => m is null || (string.IsNullOrWhiteSpace(m.NamePattern) && string.IsNullOrWhiteSpace(m.PathPattern)));
+        DebuggerModuleBreakpoints.RemoveAll(m => m is null || (string.IsNullOrWhiteSpace(m.NamePattern) && string.IsNullOrWhiteSpace(m.PathPattern) &&
+            m.IsDynamic is null && m.IsInMemory is null && m.IsLoaded is null && m.ModuleLoadOrder is null &&
+            string.IsNullOrWhiteSpace(m.AppDomainName) && string.IsNullOrWhiteSpace(m.ProcessName)));
         DebuggerWatch1 ??= new List<string>();
         DebuggerWatch2 ??= new List<string>();
         DebuggerWatch3 ??= new List<string>();
@@ -903,6 +937,19 @@ public sealed class AppSettings : INotifyPropertyChanged
             BackgroundImageStretch = "Uniform";
         HexBytesPerRow = HexBytesPerRow == 8 || HexBytesPerRow == 32 ? HexBytesPerRow : 16;
         DebuggerMemoryBytesPerRow = DebuggerMemoryBytesPerRow == 8 || DebuggerMemoryBytesPerRow == 32 ? DebuggerMemoryBytesPerRow : 16;
+        if (string.IsNullOrWhiteSpace(DebuggerMemoryFontFamily))
+            DebuggerMemoryFontFamily = "DejaVu Sans Mono, monospace";
+        DebuggerMemoryFontFamily = DebuggerMemoryFontFamily.Trim();
+        DebuggerMemoryFontSize = double.IsFinite(DebuggerMemoryFontSize) ? Math.Clamp(DebuggerMemoryFontSize, 1, 200) : 13;
+        if (DebuggerMemoryGroupSize is not (0 or 4 or 8))
+            DebuggerMemoryGroupSize = 0;
+        if (string.IsNullOrWhiteSpace(DebuggerEvaluatorLanguage))
+            DebuggerEvaluatorLanguage = "C#";
+        if (string.IsNullOrWhiteSpace(DebuggerCallStackLanguage))
+            DebuggerCallStackLanguage = "C#";
+        DebuggerRuntimeLanguages ??= new Dictionary<string, string>();
+        if (string.IsNullOrWhiteSpace(DebuggerRuntimeSelection))
+            DebuggerRuntimeSelection = ".NET";
         if (string.IsNullOrWhiteSpace(HexFontFamily))
             HexFontFamily = "DejaVu Sans Mono, monospace";
         HexFontFamily = HexFontFamily.Trim();

@@ -1087,3 +1087,20 @@ instead.
   asserting; checking immediately after the terminated wait is a race under loaded CI runners.
   `DapDebuggerParityTests`, `DapDebuggerTests` and `ExtendedDebuggerLiveTests` use
   `WaitUntilAsync`/`WaitForOutputAsync` helpers for this.
+
+
+### 54. CorDebug Windows compile check and debugger Tear determinism (12/30/2026 06:01 PM)
+* The Windows-only `CorDebugDebuggerService` uses ClrDebug, whose package reference is conditioned
+  on `DnSpyTargetsWindows`. Compile-check it from Linux with
+  `dotnet build src/Extensions/DnSpy.Extension.Debugger/DnSpy.Extension.Debugger.csproj -p:DnSpyTargetsWindows=true`;
+  passing only `-p:DefineConstants=WINDOWS` does not restore ClrDebug. ICorDebug callbacks run on
+  the CLR debugger thread; schedule engine work onto the dedicated MTA dispatcher and call
+  `ICorDebugController.Continue` only after the callback has returned (leaving it uncalled keeps
+  the process stopped).
+* `DebuggerWindowViewModel` assigns a fresh GUID as a fallback process-row id, so Tear snapshots
+  must expose deterministic indices/ids (`p0`, `p1`, ...) rather than those GUIDs; random ids
+  diverge in `--twice` replays.
+* `DapDebuggerService` tests resolve the sample source through `AppContext.BaseDirectory`; when
+  test `bin` symlinks live outside the repo, copy the sample DLL/PDB built from that tree (for
+  example `/home/.../.build-debugger/samples/...`) so PDB source paths match the source file the
+  test sets breakpoints in, otherwise live launch tests time out waiting for a breakpoint stop.
