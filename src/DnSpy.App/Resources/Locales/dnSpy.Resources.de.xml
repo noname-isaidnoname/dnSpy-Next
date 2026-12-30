@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -5835,5 +5835,5532 @@ Ebenfalls zulässig: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&
   </data>
 <data name="Recreated_5264">
     <value>Kein Haltepunkt in dieser Zeile zum Aktivieren oder Deaktivieren.</value>
+  </data>
+<data name="Recreated_3000">
+    <value>Hauptmenü</value>
+  </data>
+<data name="Recreated_3001">
+    <value>Namespace (leer = global)</value>
+  </data>
+<data name="Recreated_3002">
+    <value>Typname</value>
+  </data>
+<data name="Recreated_3003">
+    <value>Packungsgröße</value>
+  </data>
+<data name="Recreated_3004">
+    <value>Optional (0-65535)</value>
+  </data>
+<data name="Recreated_3005">
+    <value>Klassengröße</value>
+  </data>
+<data name="Recreated_3006">
+    <value>Optionale Bytes</value>
+  </data>
+<data name="Recreated_3007">
+    <value>Art</value>
+  </data>
+<data name="Recreated_3008">
+    <value>Sichtbarkeit</value>
+  </data>
+<data name="Recreated_3009">
+    <value>Layout</value>
+  </data>
+<data name="Recreated_3010">
+    <value>Semantik</value>
+  </data>
+<data name="Recreated_3011">
+    <value>Zeichenfolgenformat</value>
+  </data>
+<data name="Recreated_3012">
+    <value>Benutzerdefiniertes Format</value>
+  </data>
+<data name="Recreated_3013">
+    <value>Flags</value>
+  </data>
+<data name="Recreated_3014">
+    <value>Abstrakt</value>
+  </data>
+<data name="Recreated_3015">
+    <value>Versiegelt</value>
+  </data>
+<data name="Recreated_3016">
+    <value>Serialisierbar</value>
+  </data>
+<data name="Recreated_3017">
+    <value>Import</value>
+  </data>
+<data name="Recreated_3018">
+    <value>Weiterleitung</value>
+  </data>
+<data name="Recreated_3019">
+    <value>Methodenname</value>
+  </data>
+<data name="Recreated_3020">
+    <value>Zugriff</value>
+  </data>
+<data name="Recreated_3021">
+    <value>Vtable-Layout</value>
+  </data>
+<data name="Recreated_3022">
+    <value>Codetyp</value>
+  </data>
+<data name="Recreated_3023">
+    <value>Verwaltet</value>
+  </data>
+<data name="Recreated_3024">
+    <value>Methodenattribute</value>
+  </data>
+<data name="Recreated_3025">
+    <value>Statisch</value>
+  </data>
+<data name="Recreated_3026">
+    <value>Final</value>
+  </data>
+<data name="Recreated_3027">
+    <value>Virtuell</value>
+  </data>
+<data name="Recreated_3028">
+    <value>Impl-Attribute</value>
+  </data>
+<data name="Recreated_3029">
+    <value>Rückgabetyp, Aufrufkonvention und Parameter werden auf den Registerkarten „Signatur“ und „Parameter“ bearbeitet. Neue Methoden erhalten einen sicheren Standardtext (ret für void, sonst throw null). Beim Bearbeiten bleibt der vorhandene Methodentext erhalten.</value>
+  </data>
+<data name="Recreated_3030">
+    <value>Feldname</value>
+  </data>
+<data name="Recreated_3031">
+    <value>Der Feldtyp wird auf der Registerkarte „Feldtyp“ ausgewählt.</value>
+  </data>
+<data name="Recreated_3032">
+    <value>Literale</value>
+  </data>
+<data name="Recreated_3033">
+    <value>Besitzt Konstante / Standardwert</value>
+  </data>
+<data name="Recreated_3034">
+    <value>Konstantenwert</value>
+  </data>
+<data name="Recreated_3035">
+    <value>Feldoffset</value>
+  </data>
+<data name="Recreated_3036">
+    <value>Optionaler expliziter Offset</value>
+  </data>
+<data name="Recreated_3037">
+    <value>Optionale Feld-RVA</value>
+  </data>
+<data name="Recreated_3038">
+    <value>Anfangswert (hex)</value>
+  </data>
+<data name="Recreated_3039">
+    <value>Eigenschaftsname</value>
+  </data>
+<data name="Recreated_3040">
+    <value>Eigenschaftstyp, Signatur und Indexparameter werden auf der Registerkarte „Signatur“ bearbeitet; Getter, Setter und andere Methoden besitzen eigene Registerkarten.</value>
+  </data>
+<data name="Recreated_3041">
+    <value>Standardwert</value>
+  </data>
+<data name="Recreated_3042">
+    <value>Ereignisname</value>
+  </data>
+<data name="Recreated_3043">
+    <value>Der Ereignistyp wird auf der Registerkarte „Ereignistyp“ bearbeitet; Add/Invoke/Remove und andere Methoden befinden sich auf der Registerkarte „Methoden“.</value>
+  </data>
+<data name="Recreated_3044">
+    <value>Assemblyname</value>
+  </data>
+<data name="Recreated_3045">
+    <value>Kultur</value>
+  </data>
+<data name="Recreated_3046">
+    <value>Hashalgorithmus</value>
+  </data>
+<data name="Recreated_3047">
+    <value>Prozessorarchitektur</value>
+  </data>
+<data name="Recreated_3048">
+    <value>Inhaltstyp</value>
+  </data>
+<data name="Recreated_3049">
+    <value>Öffentlicher Schlüssel (hex)</value>
+  </data>
+<data name="Recreated_3050">
+    <value>Optionaler öffentlicher Schlüssel (hex)</value>
+  </data>
+<data name="Recreated_3051">
+    <value>Datei öffnen…</value>
+  </data>
+<data name="Recreated_3052">
+    <value>PublicKey-Flag</value>
+  </data>
+<data name="Recreated_3053">
+    <value>Neu ausrichtbar</value>
+  </data>
+<data name="Recreated_3054">
+    <value>Modultyp</value>
+  </data>
+<data name="Recreated_3055">
+    <value>.NET-Version</value>
+  </data>
+<data name="Recreated_3056">
+    <value>Neu</value>
+  </data>
+<data name="Recreated_3057">
+    <value>Einstiegspunkt</value>
+  </data>
+<data name="Recreated_3058">
+    <value>Native RVA</value>
+  </data>
+<data name="Recreated_3059">
+    <value>Ressourcenname</value>
+  </data>
+<data name="Recreated_3060">
+    <value>Ressourcentyp</value>
+  </data>
+<data name="Recreated_3061">
+    <value>Eingebettete Daten (hex)</value>
+  </data>
+<data name="Recreated_3062">
+    <value>Ressourcenbytes in Hex</value>
+  </data>
+<data name="Recreated_3063">
+    <value>Auswählen…</value>
+  </data>
+<data name="Recreated_3064">
+    <value>Öffentliches Schlüsseltoken</value>
+  </data>
+<data name="Recreated_3065">
+    <value>Dateiname</value>
+  </data>
+<data name="Recreated_3066">
+    <value>Dateihash (hex)</value>
+  </data>
+<data name="Recreated_3067">
+    <value>Datei enthält keine Metadaten</value>
+  </data>
+<data name="Recreated_3068">
+    <value>Basistyp</value>
+  </data>
+<data name="Recreated_3069">
+    <value>Basistyp (leer lassen für Schnittstellen oder keinen Basistyp)</value>
+  </data>
+<data name="Recreated_3070">
+    <value>Die Typauswahl unterstützt Modultypen, Typverweise, Systemtypen, geschachtelte Typen, Arrays, generische Instanzen, Zeiger und Byrefs.</value>
+  </data>
+<data name="Recreated_3071">
+    <value>Schnittstellen</value>
+  </data>
+<data name="Recreated_3072">
+    <value>Schnittstelle hinzufügen</value>
+  </data>
+<data name="Recreated_3073">
+    <value>Jede Schnittstellenimplementierung kann eigene benutzerdefinierte Attribute tragen.</value>
+  </data>
+<data name="Recreated_3074">
+    <value>Entfernen</value>
+  </data>
+<data name="Recreated_3075">
+    <value>Attribut hinzufügen</value>
+  </data>
+<data name="Recreated_3076">
+    <value>Arg hinzufügen</value>
+  </data>
+<data name="Recreated_3077">
+    <value>Signatur</value>
+  </data>
+<data name="Recreated_3078">
+    <value>Aufrufkonv.</value>
+  </data>
+<data name="Recreated_3079">
+    <value>HasThis (Instanz)</value>
+  </data>
+<data name="Recreated_3080">
+    <value>Sentinel-Index (optional)</value>
+  </data>
+<data name="Recreated_3081">
+    <value>Generisch (Aufrufkonvention)</value>
+  </data>
+<data name="Recreated_3082">
+    <value>Anzahl generischer Parameter</value>
+  </data>
+<data name="Recreated_3083">
+    <value>Eigenschaftstyp</value>
+  </data>
+<data name="Recreated_3084">
+    <value>Indexparametertypen (kommagetrennt)</value>
+  </data>
+<data name="Recreated_3085">
+    <value>Optionale kommagetrennte Indexparametertypen</value>
+  </data>
+<data name="Recreated_3086">
+    <value>Die Aufrufkonvention HasThis folgt dem Kontrollkästchen „Statisch“ auf der Registerkarte „Allgemein“.</value>
+  </data>
+<data name="Recreated_3087">
+    <value>Feldtyp</value>
+  </data>
+<data name="Recreated_3088">
+    <value>Feldtyp</value>
+  </data>
+<data name="Recreated_3089">
+    <value>Ereignistyp</value>
+  </data>
+<data name="Recreated_3090">
+    <value>Ereignishandlertyp</value>
+  </data>
+<data name="Recreated_3091">
+    <value>Getter</value>
+  </data>
+<data name="Recreated_3092">
+    <value>Getter</value>
+  </data>
+<data name="Recreated_3093">
+    <value>Leeren</value>
+  </data>
+<data name="Recreated_3094">
+    <value>Zusätzlichen Getter hinzufügen</value>
+  </data>
+<data name="Recreated_3095">
+    <value>Setter</value>
+  </data>
+<data name="Recreated_3096">
+    <value>Setter</value>
+  </data>
+<data name="Recreated_3097">
+    <value>Zusätzlichen Setter hinzufügen</value>
+  </data>
+<data name="Recreated_3098">
+    <value>Andere Methoden</value>
+  </data>
+<data name="Recreated_3099">
+    <value>Methode hinzufügen</value>
+  </data>
+<data name="Recreated_3100">
+    <value>Auslösen/Invoke</value>
+  </data>
+<data name="Recreated_3101">
+    <value>Weitere Methoden</value>
+  </data>
+<data name="Recreated_3102">
+    <value>Parameter</value>
+  </data>
+<data name="Recreated_3103">
+    <value>Parameter hinzufügen</value>
+  </data>
+<data name="Recreated_3104">
+    <value>In-/Out-/Optional-Attribute und Standardwerte werden auf Parametermetadatenzeilen angewendet.</value>
+  </data>
+<data name="Recreated_3105">
+    <value>Typ (int, List&lt;string&gt;, ref int)</value>
+  </data>
+<data name="Recreated_3106">
+    <value>Typ…</value>
+  </data>
+<data name="Recreated_3107">
+    <value>Nach oben</value>
+  </data>
+<data name="Recreated_3108">
+    <value>Nach unten</value>
+  </data>
+<data name="Recreated_3109">
+    <value>Seq</value>
+  </data>
+<data name="Recreated_3110">
+    <value>In</value>
+  </data>
+<data name="Recreated_3111">
+    <value>Out</value>
+  </data>
+<data name="Recreated_3112">
+    <value>Optional</value>
+  </data>
+<data name="Recreated_3113">
+    <value>Rückgabewert</value>
+  </data>
+<data name="Recreated_3114">
+    <value>Nativer Marshal-Typ</value>
+  </data>
+<data name="Recreated_3115">
+    <value>Rohdaten (hex)</value>
+  </data>
+<data name="Recreated_3116">
+    <value>Größe</value>
+  </data>
+<data name="Recreated_3117">
+    <value>Optionale Größe</value>
+  </data>
+<data name="Recreated_3118">
+    <value>Variantentyp</value>
+  </data>
+<data name="Recreated_3119">
+    <value>Benutzerdefinierter Untertyp</value>
+  </data>
+<data name="Recreated_3120">
+    <value>Optionaler Typ</value>
+  </data>
+<data name="Recreated_3121">
+    <value>Elementtyp</value>
+  </data>
+<data name="Recreated_3122">
+    <value>Parameternummer</value>
+  </data>
+<data name="Recreated_3123">
+    <value>Anzahl Elemente</value>
+  </data>
+<data name="Recreated_3124">
+    <value>Nativer Typname</value>
+  </data>
+<data name="Recreated_3125">
+    <value>Benutzerdefinierter Marshaler</value>
+  </data>
+<data name="Recreated_3126">
+    <value>Cookie</value>
+  </data>
+<data name="Recreated_3127">
+    <value>IID-Parameterindex</value>
+  </data>
+<data name="Recreated_3128">
+    <value>Benutzerdefinierte Parameterattribute</value>
+  </data>
+<data name="Recreated_3129">
+    <value>Konstruktor auswählen…</value>
+  </data>
+<data name="Recreated_3130">
+    <value>Roh-Attribut-Blob (hex)</value>
+  </data>
+<data name="Recreated_3131">
+    <value>Konstruktorargumente</value>
+  </data>
+<data name="Recreated_3132">
+    <value>Enumeration…</value>
+  </data>
+<data name="Recreated_3133">
+    <value>Enumerationsmemberwert auswählen</value>
+  </data>
+<data name="Recreated_3134">
+    <value>Benannte Argumente (Felder / Eigenschaften)</value>
+  </data>
+<data name="Recreated_3135">
+    <value>Benanntes Arg hinzufügen</value>
+  </data>
+<data name="Recreated_3136">
+    <value>Param-Attribut hinzufügen</value>
+  </data>
+<data name="Recreated_3137">
+    <value>Generische Parameter</value>
+  </data>
+<data name="Recreated_3138">
+    <value>Generischen Parameter hinzufügen</value>
+  </data>
+<data name="Recreated_3139">
+    <value>Bedingungen sind kommagetrennte Typnamen; generische Parameternamen können von Membern referenziert werden.</value>
+  </data>
+<data name="Recreated_3140">
+    <value>Name des generischen Parameters</value>
+  </data>
+<data name="Recreated_3141">
+    <value>Bedingungen (kommagetrennt, z. B. System.IDisposable)</value>
+  </data>
+<data name="Recreated_3142">
+    <value>Art-Basisbedingung (z. B. System.ValueType) — optional</value>
+  </data>
+<data name="Recreated_3143">
+    <value>Benutzerdefinierte Attribute des generischen Parameters</value>
+  </data>
+<data name="Recreated_3144">
+    <value>Attribut für generischen Parameter hinzufügen</value>
+  </data>
+<data name="Recreated_3145">
+    <value>Marschall Typ</value>
+  </data>
+<data name="Recreated_3146">
+    <value>Marshalbeschreibung aktivieren (HasFieldMarshal)</value>
+  </data>
+<data name="Recreated_3147">
+    <value>Nativer Typ</value>
+  </data>
+<data name="Recreated_3148">
+    <value>P/Invoke-Zuordnung aktivieren</value>
+  </data>
+<data name="Recreated_3149">
+    <value>Funktionsname</value>
+  </data>
+<data name="Recreated_3150">
+    <value>Modul-DLL</value>
+  </data>
+<data name="Recreated_3151">
+    <value>NoMangle</value>
+  </data>
+<data name="Recreated_3152">
+    <value>SupportsLastError</value>
+  </data>
+<data name="Recreated_3153">
+    <value>BestFit</value>
+  </data>
+<data name="Recreated_3154">
+    <value>ThrowOnUnmappableChar</value>
+  </data>
+<data name="Recreated_3155">
+    <value>Überschreibungen</value>
+  </data>
+<data name="Recreated_3156">
+    <value>Überschreibung hinzufügen</value>
+  </data>
+<data name="Recreated_3157">
+    <value>Deklaration</value>
+  </data>
+<data name="Recreated_3158">
+    <value>Text</value>
+  </data>
+<data name="Recreated_3159">
+    <value>Benutzerdefinierte Attrs</value>
+  </data>
+<data name="Recreated_3160">
+    <value>Benutzerdefiniertes Attribut hinzufügen</value>
+  </data>
+<data name="Recreated_3161">
+    <value>Argument hinzufügen</value>
+  </data>
+<data name="Recreated_3162">
+    <value>Benanntes Argument hinzufügen</value>
+  </data>
+<data name="Recreated_3163">
+    <value>Sicherheitsdekl.</value>
+  </data>
+<data name="Recreated_3164">
+    <value>Sicherheitsdeklaration hinzufügen</value>
+  </data>
+<data name="Recreated_3165">
+    <value>Aktion</value>
+  </data>
+<data name="Recreated_3166">
+    <value>Attribute</value>
+  </data>
+<data name="Recreated_3167">
+    <value>XML (v1)</value>
+  </data>
+<data name="Recreated_3168">
+    <value>XML des Berechtigungssatzes</value>
+  </data>
+<data name="Recreated_3169">
+    <value>Sicherheitsattribut hinzufügen</value>
+  </data>
+<data name="Recreated_3170">
+    <value>Laufzeitversion</value>
+  </data>
+<data name="Recreated_3171">
+    <value>Headerversion</value>
+  </data>
+<data name="Recreated_3172">
+    <value>Maschine</value>
+  </data>
+<data name="Recreated_3173">
+    <value>Merkmale</value>
+  </data>
+<data name="Recreated_3174">
+    <value>Relocs entfernt</value>
+  </data>
+<data name="Recreated_3175">
+    <value>Ausführbares Abbild</value>
+  </data>
+<data name="Recreated_3176">
+    <value>Zeilennummern entfernt</value>
+  </data>
+<data name="Recreated_3177">
+    <value>Lokale Symbole entfernt</value>
+  </data>
+<data name="Recreated_3178">
+    <value>Aggressive WS-Trimmung</value>
+  </data>
+<data name="Recreated_3179">
+    <value>Große Adressen unterstützt</value>
+  </data>
+<data name="Recreated_3180">
+    <value>Reserviert 0040h</value>
+  </data>
+<data name="Recreated_3181">
+    <value>Bytes umgekehrt Lo</value>
+  </data>
+<data name="Recreated_3182">
+    <value>32-Bit-Maschine</value>
+  </data>
+<data name="Recreated_3183">
+    <value>Debug entfernt</value>
+  </data>
+<data name="Recreated_3184">
+    <value>Wechselbar, aus Auslagerungsspeicher ausführbar</value>
+  </data>
+<data name="Recreated_3185">
+    <value>Netzwerk, aus Auslagerungsspeicher ausführbar</value>
+  </data>
+<data name="Recreated_3186">
+    <value>Dll</value>
+  </data>
+<data name="Recreated_3187">
+    <value>Nur Up-System</value>
+  </data>
+<data name="Recreated_3188">
+    <value>Bytes umgekehrt Hi</value>
+  </data>
+<data name="Recreated_3189">
+    <value>Hohe Entropie-VA</value>
+  </data>
+<data name="Recreated_3190">
+    <value>Dynamische Basis</value>
+  </data>
+<data name="Recreated_3191">
+    <value>Integrität erzwingen</value>
+  </data>
+<data name="Recreated_3192">
+    <value>NX-kompatibel</value>
+  </data>
+<data name="Recreated_3193">
+    <value>Keine Isolation</value>
+  </data>
+<data name="Recreated_3194">
+    <value>Kein SEH</value>
+  </data>
+<data name="Recreated_3195">
+    <value>Keine Bindung</value>
+  </data>
+<data name="Recreated_3196">
+    <value>WDM-Treiber</value>
+  </data>
+<data name="Recreated_3197">
+    <value>Guard CF</value>
+  </data>
+<data name="Recreated_3198">
+    <value>Terminal Server-kompatibel</value>
+  </data>
+<data name="Recreated_3199">
+    <value>Die ursprünglichen Optionswerte wiederherstellen</value>
+  </data>
+<data name="Recreated_3200">
+    <value>Neuer Name</value>
+  </data>
+<data name="Recreated_3201">
+    <value>Namen kopieren</value>
+  </data>
+<data name="Recreated_3202">
+    <value>IL-Anweisungen bearbeiten</value>
+  </data>
+<data name="Recreated_3203">
+    <value>Codetyp:</value>
+  </data>
+<data name="Recreated_3204">
+    <value>Art des Methodentexts (None / CIL / Native)</value>
+  </data>
+<data name="Recreated_3205">
+    <value>Maximale Auswertungsstapeltiefe</value>
+  </data>
+<data name="Recreated_3206">
+    <value>Neu berechnen</value>
+  </data>
+<data name="Recreated_3207">
+    <value>Berechnet die Anzahl der Werte, die der Stapel benötigt, und schreibt sie in MaxStack</value>
+  </data>
+<data name="Recreated_3208">
+    <value>Dieser Methodentext kann nicht als CIL bearbeitet werden.</value>
+  </data>
+<data name="Recreated_3209">
+    <value>Instruktionen</value>
+  </data>
+<data name="Recreated_3210">
+    <value>Altes MaxStack behalten</value>
+  </data>
+<data name="Recreated_3211">
+    <value>MaxStack-Wert beim Speichern der Datei nicht neu berechnen</value>
+  </data>
+<data name="Recreated_3212">
+    <value>Lokale initialisieren</value>
+  </data>
+<data name="Recreated_3213">
+    <value>Makros optimieren</value>
+  </data>
+<data name="Recreated_3214">
+    <value>Anweisungen und Verzweigungen beim Erstellen des Texts auf Kurzformen komprimieren</value>
+  </data>
+<data name="Recreated_3215">
+    <value>Kurze Verzweigungen erweitern</value>
+  </data>
+<data name="Recreated_3216">
+    <value>Kurze Verzweigungen automatisch erweitern, wenn ein Ziel außerhalb des Bereichs liegt</value>
+  </data>
+<data name="Recreated_3217">
+    <value>Aus dem geladenen Abbild berechnet; schreibgeschützt</value>
+  </data>
+<data name="Recreated_3218">
+    <value>Header-RVA (berechnet, schreibgeschützt)</value>
+  </data>
+<data name="Recreated_3219">
+    <value>Header-Offset (berechnet, schreibgeschützt)</value>
+  </data>
+<data name="Recreated_3220">
+    <value>RVA (berechnet, schreibgeschützt)</value>
+  </data>
+<data name="Recreated_3221">
+    <value>Datei-Offset (berechnet, schreibgeschützt)</value>
+  </data>
+<data name="Recreated_3222">
+    <value>Eine neue nop-Anweisung nach der ausgewählten Anweisung anhängen</value>
+  </data>
+<data name="Recreated_3223">
+    <value>Vorher einfügen</value>
+  </data>
+<data name="Recreated_3224">
+    <value>Eine neue nop-Anweisung vor der ausgewählten Anweisung einfügen</value>
+  </data>
+<data name="Recreated_3225">
+    <value>Nach oben</value>
+  </data>
+<data name="Recreated_3226">
+    <value>Nach unten</value>
+  </data>
+<data name="Recreated_3227">
+    <value>Duplizieren</value>
+  </data>
+<data name="Recreated_3228">
+    <value>Anweisung durch nop ersetzen</value>
+  </data>
+<data name="Recreated_3229">
+    <value>Anweisung durch so viele nops wie ihre Größe ersetzen</value>
+  </data>
+<data name="Recreated_3230">
+    <value>Verzweigung umkehren</value>
+  </data>
+<data name="Recreated_3231">
+    <value>Bedingte Verzweigung in pop(s) plus unbedingte Verzweigung umwandeln</value>
+  </data>
+<data name="Recreated_3232">
+    <value>Die ausgewählte(n) Anweisung(en) durch pop-Anweisungen ersetzen (Stapel ausgeglichen halten) und bei Bedarf einen Standardwert pushen</value>
+  </data>
+<data name="Recreated_3233">
+    <value>Alle vereinfachen</value>
+  </data>
+<data name="Recreated_3234">
+    <value>Kurze Makros und Verzweigungen erweitern</value>
+  </data>
+<data name="Recreated_3235">
+    <value>Alle optimieren</value>
+  </data>
+<data name="Recreated_3236">
+    <value>Makros und Verzweigungen zusammenziehen, wenn zulässig</value>
+  </data>
+<data name="Recreated_3237">
+    <value>Signatur bearbeiten…</value>
+  </data>
+<data name="Recreated_3238">
+    <value>Die ausgewählte MemberRef-/MethodSpec-/TypeSpec-/StandAloneSig-Signatur bearbeiten (oder eine erstellen)</value>
+  </data>
+<data name="Recreated_3239">
+    <value>Neuer Operand…</value>
+  </data>
+<data name="Recreated_3240">
+    <value>Ein neues TypeSpec/MemberRef/MethodSpec/StandAloneSig erstellen oder einen vorhandenen Token-Operanden auswählen</value>
+  </data>
+<data name="Recreated_3241">
+    <value>Suchen:</value>
+  </data>
+<data name="Recreated_3242">
+    <value>IL_0004, 0x0A, Index, Opcode- oder Operandentext</value>
+  </data>
+<data name="Recreated_3243">
+    <value>Index</value>
+  </data>
+<data name="Recreated_3244">
+    <value>Beschriftung</value>
+  </data>
+<data name="Recreated_3245">
+    <value>Stapel</value>
+  </data>
+<data name="Recreated_3246">
+    <value>Operand</value>
+  </data>
+<data name="Recreated_3247">
+    <value>Eine Benutzerzeichenfolge aus dem Modul auswählen</value>
+  </data>
+<data name="Recreated_3248">
+    <value>Metadatentoken (0x...) oder Membername</value>
+  </data>
+<data name="Recreated_3249">
+    <value>Ein vorhandenes Metadatentoken auswählen</value>
+  </data>
+<data name="Recreated_3250">
+    <value>Ein neues TypeSpec, MemberRef, MethodSpec oder StandAloneSig erstellen</value>
+  </data>
+<data name="Recreated_3251">
+    <value>Lokale Variablen</value>
+  </data>
+<data name="Recreated_3252">
+    <value>Lokale hinzufügen</value>
+  </data>
+<data name="Recreated_3253">
+    <value>Lokale entfernen</value>
+  </data>
+<data name="Recreated_3254">
+    <value>Lokalen Typ bearbeiten…</value>
+  </data>
+<data name="Recreated_3255">
+    <value>Den vollständigen Typsignatur-Editor für die ausgewählte lokale Variable öffnen</value>
+  </data>
+<data name="Recreated_3256">
+    <value>Typen verwenden C#-ähnliche Typnamen (int, string, List&lt;int&gt;, ref int, byte*). Pinned umschließt den Typ mit einem pinned-Modifizierer.</value>
+  </data>
+<data name="Recreated_3257">
+    <value>Fixiert</value>
+  </data>
+<data name="Recreated_3258">
+    <value>Angeheftete lokale Variable</value>
+  </data>
+<data name="Recreated_3259">
+    <value>Vom Compiler generiert / vor Debugger verborgen</value>
+  </data>
+<data name="Recreated_3260">
+    <value>Ausnahmebehandler</value>
+  </data>
+<data name="Recreated_3261">
+    <value>Handler hinzufügen</value>
+  </data>
+<data name="Recreated_3262">
+    <value>Handler entfernen</value>
+  </data>
+<data name="Recreated_3263">
+    <value>Endpunktindizes sind Anweisungsindizes; leer bedeutet Methodenende (TryEnd/HandlerEnd) oder nicht verwendet. Filterhandler erfordern FilterStart, und ein Catch-Typ ist für Catch-Handler erforderlich.</value>
+  </data>
+<data name="Recreated_3264">
+    <value>Überprüfung</value>
+  </data>
+<data name="Recreated_3265">
+    <value>Probleme im Methodentext gefunden. „Anwenden“ ist blockiert, solange ein Fehler vorhanden ist; Warnungen (z. B. nicht erreichbare Anweisungen) blockieren das Anwenden nicht. Klicken Sie auf „Los“, um die Anweisung auszuwählen.</value>
+  </data>
+<data name="Recreated_3266">
+    <value>Warnstufe</value>
+  </data>
+<data name="Recreated_3267">
+    <value>Problem</value>
+  </data>
+<data name="Recreated_3268">
+    <value>Los</value>
+  </data>
+<data name="Recreated_3269">
+    <value>Rohe IL-Bytes der ausgewählten Anweisung (oder der gesamten Methode) als Hex kopieren</value>
+  </data>
+<data name="Recreated_3270">
+    <value>Switch-Ziele bearbeiten</value>
+  </data>
+<data name="Recreated_3271">
+    <value>Switch-Ziele (eines pro Fall, der Reihe nach):</value>
+  </data>
+<data name="Recreated_3272">
+    <value>Zielanweisung auswählen</value>
+  </data>
+<data name="Recreated_3273">
+    <value>Ziel hinzufügen</value>
+  </data>
+<data name="Recreated_3274">
+    <value>Metadatentoken auswählen</value>
+  </data>
+<data name="Recreated_3275">
+    <value>Ein Metadatentoken auswählen</value>
+  </data>
+<data name="Recreated_3276">
+    <value>Nach Token, Art oder Membername filtern.</value>
+  </data>
+<data name="Recreated_3277">
+    <value>Filtern (0x06000001, Name, Art)…</value>
+  </data>
+<data name="Recreated_3278">
+    <value>Rückgängig (Strg+Z)</value>
+  </data>
+<data name="Recreated_3279">
+    <value>Wiederholen (Strg+Y)</value>
+  </data>
+<data name="Recreated_3280">
+    <value>Originalcode wiederherstellen</value>
+  </data>
+<data name="Recreated_3281">
+    <value>Die ursprüngliche Quelle wiederherstellen</value>
+  </data>
+<data name="Recreated_3282">
+    <value>Nur ganze Wörter abgleichen (Unicode-Bezeichnergrenzen)</value>
+  </data>
+<data name="Recreated_3283">
+    <value>Die Abfrage als regulären Ausdruck interpretieren</value>
+  </data>
+<data name="Recreated_3284">
+    <value>Vorheriger Treffer</value>
+  </data>
+<data name="Recreated_3285">
+    <value>Nächster Treffer</value>
+  </data>
+<data name="Recreated_3286">
+    <value>Dekompiliere</value>
+  </data>
+<data name="Recreated_3287">
+    <value>Diagnosen filtern (Code, Meldung, Datei)</value>
+  </data>
+<data name="Recreated_3288">
+    <value>Diagnosen nach Code, Beschreibung oder Dateiname filtern</value>
+  </data>
+<data name="Recreated_3289">
+    <value>Alle kopieren</value>
+  </data>
+<data name="Recreated_3290">
+    <value>Alle Diagnosen in die Zwischenablage kopieren</value>
+  </data>
+<data name="Recreated_3291">
+    <value>Code</value>
+  </data>
+<data name="Recreated_3292">
+    <value>Beschreibung</value>
+  </data>
+<data name="Recreated_3293">
+    <value>Zeile</value>
+  </data>
+<data name="Recreated_3294">
+    <value>Das zu bearbeitende Dokument auswählen</value>
+  </data>
+<data name="Recreated_3295">
+    <value>Assemblyverweis hinzufügen (Strg+O)</value>
+  </data>
+<data name="Recreated_3296">
+    <value>Assemblyverweis hinzufügen (GAC) (Strg+Umschalt+O)</value>
+  </data>
+<data name="Recreated_3297">
+    <value>Quellcode hinzufügen (Strg+Umschalt+A)</value>
+  </data>
+<data name="Recreated_3298">
+    <value>Kompiliere...</value>
+  </data>
+<data name="Recreated_3299">
+    <value>Strg+Eingabe / F6 kompilieren · F4 nächster Fehler · Umschalt+F4 vorheriger</value>
+  </data>
+<data name="Recreated_3300">
+    <value>Kompilieren</value>
+  </data>
+<data name="Recreated_3301">
+    <value>Assembly erstellen</value>
+  </data>
+<data name="Recreated_3302">
+    <value>Einfacher Name (ohne Pfad)</value>
+  </data>
+<data name="Recreated_3303">
+    <value>Ausgabepfad</value>
+  </data>
+<data name="Recreated_3304">
+    <value>Virtueller Dateipfad</value>
+  </data>
+<data name="Recreated_3305">
+    <value>Ausgabedatei auswählen</value>
+  </data>
+<data name="Recreated_3306">
+    <value>CLR-Version</value>
+  </data>
+<data name="Recreated_3307">
+    <value>Neue MVID</value>
+  </data>
+<data name="Recreated_3308">
+    <value>Prozessarchitektur</value>
+  </data>
+<data name="Recreated_3309">
+    <value>Benutzerdefinierte Assemblyattribute</value>
+  </data>
+<data name="Recreated_3310">
+    <value>Assemblyattribut hinzufügen</value>
+  </data>
+<data name="Recreated_3311">
+    <value>Assembly-Sicherheitsdeklarationen</value>
+  </data>
+<data name="Recreated_3312">
+    <value>Erstellen</value>
+  </data>
+<data name="Recreated_3313">
+    <value>Typ hinzufügen</value>
+  </data>
+<data name="Recreated_3314">
+    <value>Neuer Typname</value>
+  </data>
+<data name="Recreated_3315">
+    <value>Namespace (leer für global)</value>
+  </data>
+<data name="Recreated_3316">
+    <value>Zugriffsebene</value>
+  </data>
+<data name="Recreated_3317">
+    <value>Öffentlich</value>
+  </data>
+<data name="Recreated_3318">
+    <value>Intern</value>
+  </data>
+<data name="Recreated_3319">
+    <value>Geschützt</value>
+  </data>
+<data name="Recreated_3320">
+    <value>Geschützt intern</value>
+  </data>
+<data name="Recreated_3321">
+    <value>Privat</value>
+  </data>
+<data name="Recreated_3322">
+    <value>Basistyp</value>
+  </data>
+<data name="Recreated_3323">
+    <value>Optionaler Basistyp oder Schnittstelle</value>
+  </data>
+<data name="Recreated_3324">
+    <value>Partiell</value>
+  </data>
+<data name="Recreated_3325">
+    <value>Modul speichern</value>
+  </data>
+<data name="Recreated_3326">
+    <value>_PDB Datei speichern</value>
+  </data>
+<data name="Recreated_3327">
+    <value>_Mixed-Mode Modul</value>
+  </data>
+<data name="Recreated_3328">
+    <value>Sollte aktiviert werden, wenn es ein Mixed-Mode-Modul ist (z. B. C++/.NET). Die meisten Optionen werden beim Klicken auf dieses Kontrollkästchen neu initialisiert.</value>
+  </data>
+<data name="Recreated_3329">
+    <value>Shared-Methode _Bodies</value>
+  </data>
+<data name="Recreated_3330">
+    <value>.NET-Methoden mit exakt demselben Code teilen sich Methodentexte. Die Ausgabedatei ist etwas kleiner.</value>
+  </data>
+<data name="Recreated_3331">
+    <value>Modul_typ</value>
+  </data>
+<data name="Recreated_3332">
+    <value>_Dateiname</value>
+  </data>
+<data name="Recreated_3333">
+    <value>Zieldatei auswählen</value>
+  </data>
+<data name="Recreated_3334">
+    <value>Eine .bak-Sicherung erstellen, wenn die Zieldatei bereits existiert</value>
+  </data>
+<data name="Recreated_3335">
+    <value>Win32-Ressourcen</value>
+  </data>
+<data name="Recreated_3336">
+    <value>Aus Modul auswählen…</value>
+  </data>
+<data name="Recreated_3337">
+    <value>Aktuelles Modul verwenden</value>
+  </data>
+<data name="Recreated_3338">
+    <value>Starten Sie NGEN.exe, wenn diese Assembly im GAC installiert ist</value>
+  </data>
+<data name="Recreated_3339">
+    <value>MD Schreiboptionen</value>
+  </data>
+<data name="Recreated_3340">
+    <value>P_reserve alle MD-Token</value>
+  </data>
+<data name="Recreated_3341">
+    <value>Wenn die Datei noch verborgen ist, könnte RIDs bewahrt werden müssen</value>
+  </data>
+<data name="Recreated_3342">
+    <value>_TypeRef</value>
+  </data>
+<data name="Recreated_3343">
+    <value>T_ypeDef</value>
+  </data>
+<data name="Recreated_3344">
+    <value>_Field</value>
+  </data>
+<data name="Recreated_3345">
+    <value>Met_hod</value>
+  </data>
+<data name="Recreated_3346">
+    <value>P_aram</value>
+  </data>
+<data name="Recreated_3347">
+    <value>_MemberRef</value>
+  </data>
+<data name="Recreated_3348">
+    <value>StandAloneS_ig</value>
+  </data>
+<data name="Recreated_3349">
+    <value>E_vent</value>
+  </data>
+<data name="Recreated_3350">
+    <value>Prop_erty</value>
+  </data>
+<data name="Recreated_3351">
+    <value>Ty_peSpec</value>
+  </data>
+<data name="Recreated_3352">
+    <value>Metho_dSpec</value>
+  </data>
+<data name="Recreated_3353">
+    <value>Heap-Offsets bewahren</value>
+  </data>
+<data name="Recreated_3354">
+    <value>Erstelle Heap auch wenn leer</value>
+  </data>
+<data name="Recreated_3355">
+    <value>Sonstige Optionen</value>
+  </data>
+<data name="Recreated_3356">
+    <value>E_xtra Signaturdaten beibehalten</value>
+  </data>
+<data name="Recreated_3357">
+    <value>Alle zusätzlichen Daten nach den Signaturen beibehalten. Manche Obfuskatoren platzieren dort Daten.</value>
+  </data>
+<data name="Recreated_3358">
+    <value>MaxStac_k Wert beibehalten</value>
+  </data>
+<data name="Recreated_3359">
+    <value>Den MaxStack-Wert der Methode statt eines neu berechneten MaxStack-Werts verwenden. Erforderlich, wenn die Methoden noch obfuskiert sind.</value>
+  </data>
+<data name="Recreated_3360">
+    <value>Unbekannte Metadatenströme kopieren</value>
+  </data>
+<data name="Recreated_3361">
+    <value>Metadaten-Header Optionen</value>
+  </data>
+<data name="Recreated_3362">
+    <value>_Signature</value>
+  </data>
+<data name="Recreated_3363">
+    <value>_Versionszeichenfolge</value>
+  </data>
+<data name="Recreated_3364">
+    <value>_Major Version</value>
+  </data>
+<data name="Recreated_3365">
+    <value>Minor Ve_rsion</value>
+  </data>
+<data name="Recreated_3366">
+    <value>Reserved_1</value>
+  </data>
+<data name="Recreated_3367">
+    <value>Reserved_2</value>
+  </data>
+<data name="Recreated_3368">
+    <value>S_torageFlags</value>
+  </data>
+<data name="Recreated_3369">
+    <value>Leer lassen oder nur auf 0 setzen. Jeder andere Wert bringt die Assembly zum Absturz.</value>
+  </data>
+<data name="Recreated_3370">
+    <value>Tabellen Heap Optionen</value>
+  </data>
+<data name="Recreated_3371">
+    <value>M_ajorVersion</value>
+  </data>
+<data name="Recreated_3372">
+    <value>Reserv_ed1</value>
+  </data>
+<data name="Recreated_3373">
+    <value>Reserv_ed1</value>
+  </data>
+<data name="Recreated_3374">
+    <value>Extra_Data</value>
+  </data>
+<data name="Recreated_3375">
+    <value>_Log2Rid</value>
+  </data>
+<data name="Recreated_3376">
+    <value>_HasDeletedRows</value>
+  </data>
+<data name="Recreated_3377">
+    <value>_Use #-Tabelle</value>
+  </data>
+<data name="Recreated_3378">
+    <value>_Große Spalten erzwingen</value>
+  </data>
+<data name="Recreated_3379">
+    <value>_Majorversion der Laufzeit</value>
+  </data>
+<data name="Recreated_3380">
+    <value>_Minorversion der Laufzeit</value>
+  </data>
+<data name="Recreated_3381">
+    <value>_Einstiegspunkt</value>
+  </data>
+<data name="Recreated_3382">
+    <value>PE Checksumme _hinzufügen</value>
+  </data>
+<data name="Recreated_3383">
+    <value>MVID-Abschnitt _hinzufügen</value>
+  </data>
+<data name="Recreated_3384">
+    <value>_Maschine</value>
+  </data>
+<data name="Recreated_3385">
+    <value>_Subsystem</value>
+  </data>
+<data name="Recreated_3386">
+    <value>_Ausführbares Abbild</value>
+  </data>
+<data name="Recreated_3387">
+    <value>_Große Adressen unterstützt</value>
+  </data>
+<data name="Recreated_3388">
+    <value>_32-Bit-Maschine</value>
+  </data>
+<data name="Recreated_3389">
+    <value>_Dll</value>
+  </data>
+<data name="Recreated_3390">
+    <value>_TimeDateStamp</value>
+  </data>
+<data name="Recreated_3391">
+    <value>_NumberOfRvaAndSizes</value>
+  </data>
+<data name="Recreated_3392">
+    <value>Assembly speichern unter — dnSpy Next</value>
+  </data>
+<data name="Recreated_3393">
+    <value>Assembly speichern unter</value>
+  </data>
+<data name="Recreated_3394">
+    <value>Zieldatei</value>
+  </data>
+<data name="Recreated_3395">
+    <value>Alle Änderungen im Speicher — umbenannte Metadaten, mit Roslyn kompilierte C#-Änderungen und assembliertes IL — werden in die gespeicherte Kopie geschrieben. Metadatentabellen werden beibehalten.</value>
+  </data>
+<data name="Recreated_3396">
+    <value>Ursprünglichen Pfad verwenden</value>
+  </data>
+<data name="Recreated_3397">
+    <value>Ordner</value>
+  </data>
+<data name="Recreated_3398">
+    <value>Zielordner</value>
+  </data>
+<data name="Recreated_3399">
+    <value>Zielordner auswählen</value>
+  </data>
+<data name="Recreated_3400">
+    <value>Projektmappe</value>
+  </data>
+<data name="Recreated_3401">
+    <value>Dateiname der Projektmappe</value>
+  </data>
+<data name="Recreated_3402">
+    <value>Projektmappe erstellen</value>
+  </data>
+<data name="Recreated_3403">
+    <value>Projekt-GUID</value>
+  </data>
+<data name="Recreated_3404">
+    <value>Ressourcen entpacken</value>
+  </data>
+<data name="Recreated_3405">
+    <value>.resx-Dateien erstellen</value>
+  </data>
+<data name="Recreated_3406">
+    <value>BAML in XAML dekompilieren</value>
+  </data>
+<data name="Recreated_3407">
+    <value>SDK-Projektformat verwenden</value>
+  </data>
+<data name="Recreated_3408">
+    <value>Nicht auf die Standardbibliothek verweisen</value>
+  </data>
+<data name="Recreated_3409">
+    <value>Projekt in Visual Studio öffnen</value>
+  </data>
+<data name="Recreated_3410">
+    <value>Öffnet die erzeugte Projektmappe oder das Projekt mit der Standardanwendung des Systems.</value>
+  </data>
+<data name="Recreated_3411">
+    <value>Beim Exportieren des Projekts ist ein Fehler aufgetreten:</value>
+  </data>
+<data name="Recreated_3412">
+    <value>Der Export wurde mit Warnungen abgeschlossen:</value>
+  </data>
+<data name="Recreated_3413">
+    <value>Exportieren</value>
+  </data>
+<data name="Recreated_3414">
+    <value>Typ auswählen</value>
+  </data>
+<data name="Recreated_3415">
+    <value>Typen filtern…</value>
+  </data>
+<data name="Recreated_3416">
+    <value>Typsignatur</value>
+  </data>
+<data name="Recreated_3417">
+    <value>Generische Argumente (kommagetrennt)</value>
+  </data>
+<data name="Recreated_3418">
+    <value>Array</value>
+  </data>
+<data name="Recreated_3419">
+    <value>Zeiger (*)</value>
+  </data>
+<data name="Recreated_3420">
+    <value>ByRef (ref)</value>
+  </data>
+<data name="Recreated_3421">
+    <value>Metadatentoken (hex oder dezimal, z. B. 0x06000021):</value>
+  </data>
+<data name="Recreated_3422">
+    <value>Zeile [, Spalte] (1-basiert; z. B. 40 oder 40,5):</value>
+  </data>
+<data name="Recreated_3423">
+    <value>Gehe zu MD Tabellenzeile</value>
+  </data>
+<data name="Recreated_3424">
+    <value>Metadatentabellenzeile oder Token (z. B. TypeDef 6, 0x02000006 oder 02000006):</value>
+  </data>
+<data name="Recreated_3425">
+    <value>TypeDef 6 oder 0x02000006</value>
+  </data>
+<data name="Recreated_3426">
+    <value>Nein</value>
+  </data>
+<data name="Recreated_3427">
+    <value>Ja</value>
+  </data>
+<data name="Recreated_3428">
+    <value>Verweis auf Assembly (GAC) hinzufügen</value>
+  </data>
+<data name="Recreated_3429">
+    <value>Eine oder mehrere Laufzeitassemblys zum Hinzufügen als Verweise auswählen:</value>
+  </data>
+<data name="Recreated_3430">
+    <value>Assemblys durchsuchen</value>
+  </data>
+<data name="Recreated_3431">
+    <value>Assemblys nach Name oder Pfad filtern</value>
+  </data>
+<data name="Recreated_3432">
+    <value>Anweisung davor einfügen</value>
+  </data>
+<data name="Recreated_3433">
+    <value>Anweisung danach einfügen</value>
+  </data>
+<data name="Recreated_3434">
+    <value>Anweisung(en) entfernen</value>
+  </data>
+<data name="Recreated_3435">
+    <value>Anweisung entfernen und Pops hinzufügen</value>
+  </data>
+<data name="Recreated_3436">
+    <value>Metadatentoken kopieren</value>
+  </data>
+<data name="Recreated_3437">
+    <value>RVAs kopieren</value>
+  </data>
+<data name="Recreated_3438">
+    <value>Datei-Offsets kopieren</value>
+  </data>
+<data name="Recreated_3439">
+    <value>Nop</value>
+  </data>
+<data name="Recreated_3440">
+    <value>Multi-Nop</value>
+  </data>
+<data name="Recreated_3441">
+    <value>Zu Pop+Br</value>
+  </data>
+<data name="Recreated_3442">
+    <value>Entfernen+Pops</value>
+  </data>
+<data name="Recreated_3443">
+    <value>Hinzufügen</value>
+  </data>
+<data name="Recreated_3444">
+    <value>Weiter</value>
+  </data>
+<data name="Recreated_3445">
+    <value>Bitte geben Sie einen Wert ein.</value>
+  </data>
+<data name="Recreated_3446">
+    <value>Wählen Sie eine Anweisung zum Hinzufügen aus.</value>
+  </data>
+<data name="Recreated_3447">
+    <value>Keine passenden Einträge.</value>
+  </data>
+<data name="Recreated_3448">
+    <value>{0} Eintrag/Einträge</value>
+  </data>
+<data name="Recreated_3449" xml:space="preserve">
+    <value> — {0} ausgewählt</value>
+  </data>
+<data name="Recreated_3450">
+    <value>{0} Schriftart(en)</value>
+  </data>
+<data name="Recreated_3451">
+    <value>Ungültiges Token: {0}</value>
+  </data>
+<data name="Recreated_3452" xml:space="preserve">
+    <value> (keine Definition geladen; zeigt Metadatenzeile)</value>
+  </data>
+<data name="Recreated_3453">
+    <value>Wird zu {0}{1} aufgelöst</value>
+  </data>
+<data name="Recreated_3454">
+    <value>Token {0}</value>
+  </data>
+<data name="Recreated_3455">
+    <value>Token {0} wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3456">
+    <value>{0} Zeile {1} → {2}{3}</value>
+  </data>
+<data name="Recreated_3457">
+    <value>Name ist erforderlich.</value>
+  </data>
+<data name="Recreated_3458">
+    <value>Der Name muss ein gültiger C#-Bezeichner sein.</value>
+  </data>
+<data name="Recreated_3459">
+    <value>Der Namespace muss ein gültiger C#-Namespace sein.</value>
+  </data>
+<data name="Recreated_3460">
+    <value>Der Basistyp ist kein gültiger Typname.</value>
+  </data>
+<data name="Recreated_3461">
+    <value>Wählen oder geben Sie einen Typnamen ein.</value>
+  </data>
+<data name="Recreated_3462">
+    <value>System.Void ist nur als Rückgabetyp gültig.</value>
+  </data>
+<data name="Recreated_3463">
+    <value>Zu Adresse wechseln</value>
+  </data>
+<data name="Recreated_3464">
+    <value>Adresse / Token / Tabellenzeile</value>
+  </data>
+<data name="Recreated_3465">
+    <value>Bereich auswählen</value>
+  </data>
+<data name="Recreated_3466">
+    <value>Modus</value>
+  </data>
+<data name="Recreated_3467">
+    <value>Adresse</value>
+  </data>
+<data name="Recreated_3468">
+    <value>Die Bereichslänge muss eine positive Zahl sein.</value>
+  </data>
+<data name="Recreated_3469">
+    <value>Offset 0x{0:X} liegt außerhalb des Puffers (Länge 0x{1:X}).</value>
+  </data>
+<data name="Recreated_3470">
+    <value>Offset: 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_3471">
+    <value>Offset: 0x{0:X} ({1}) — {2}</value>
+  </data>
+<data name="Recreated_3472">
+    <value>Geben Sie eine Adresse ein.</value>
+  </data>
+<data name="Recreated_3473">
+    <value>Geben Sie eine dezimale oder mit 0x präfixierte hexadezimale Adresse ein.</value>
+  </data>
+<data name="Recreated_3474">
+    <value>Geben Sie eine dezimale oder mit 0x präfixierte hexadezimale RVA ein.</value>
+  </data>
+<data name="Recreated_3475">
+    <value>RVA 0x{0:X} -&gt; Datei-Offset 0x{1:X}</value>
+  </data>
+<data name="Recreated_3476">
+    <value>Geben Sie eine gültige Position ein oder lassen Sie das Feld leer für die aktuelle Caretposition.</value>
+  </data>
+<data name="Recreated_3477">
+    <value>Aktuelle Position</value>
+  </data>
+<data name="Recreated_3478">
+    <value>Geben Sie einen Prozentsatz zwischen 0 und 100 ein.</value>
+  </data>
+<data name="Recreated_3479">
+    <value>Der Prozentsatz muss zwischen 0 und 100 liegen.</value>
+  </data>
+<data name="Recreated_3480">
+    <value>Geben Sie ein dezimales oder mit 0x präfixiertes Metadatentoken ein.</value>
+  </data>
+<data name="Recreated_3481">
+    <value>Token 0x{0:X8} wurde in diesem Abbild nicht gefunden.</value>
+  </data>
+<data name="Recreated_3482">
+    <value>Geben Sie eine Tabellenzeile ein (z. B. TypeDef 6 oder 0x02000006).</value>
+  </data>
+<data name="Recreated_3483">
+    <value>Metadatenzeile '{0}' wurde in diesem Abbild nicht gefunden.</value>
+  </data>
+<data name="Recreated_3484">
+    <value>Nicht unterstützter „Gehe zu“-Modus.</value>
+  </data>
+<data name="Recreated_3485">
+    <value>Assembly speichern unter — {0}</value>
+  </data>
+<data name="Recreated_3486">
+    <value>Speicherinterne Änderungen vorhanden</value>
+  </data>
+<data name="Recreated_3487">
+    <value>keine ausstehenden Änderungen (speichert eine Kopie des geladenen Moduls)</value>
+  </data>
+<data name="Recreated_3488">
+    <value>Geben Sie einen Zieldateipfad ein.</value>
+  </data>
+<data name="Recreated_3489">
+    <value>Ungültiger Pfad: {0}</value>
+  </data>
+<data name="Recreated_3490">
+    <value>Der Zielpfad ist ein Verzeichnis. Geben Sie einen Dateinamen ein.</value>
+  </data>
+<data name="Recreated_3491">
+    <value>Sicherung konnte nicht erstellt werden: {0}</value>
+  </data>
+<data name="Recreated_3492">
+    <value>Optionen zum Speichern von Modulen</value>
+  </data>
+<data name="Recreated_3493">
+    <value>Ungültiger Dateiname: {0}</value>
+  </data>
+<data name="Recreated_3494">
+    <value>Dateiname verweist auf ein Verzeichnis.</value>
+  </data>
+<data name="Recreated_3495">
+    <value>Speichern fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_3496">
+    <value>Module speichern</value>
+  </data>
+<data name="Recreated_3497">
+    <value>Optionen…</value>
+  </data>
+<data name="Recreated_3498">
+    <value>Alles speichern</value>
+  </data>
+<data name="Recreated_3499">
+    <value>Zu speichernde Dateien:</value>
+  </data>
+<data name="Recreated_3500">
+    <value>Schreibe {0}</value>
+  </data>
+<data name="Recreated_3501">
+    <value>Ungültiger Dateiname.</value>
+  </data>
+<data name="Recreated_3502">
+    <value>Fehler: {0}</value>
+  </data>
+<data name="Recreated_3503">
+    <value>Gespeichert</value>
+  </data>
+<data name="Recreated_3504">
+    <value>Geändert</value>
+  </data>
+<data name="Recreated_3505">
+    <value>Unverändert</value>
+  </data>
+<data name="Recreated_3506">
+    <value>Ungültiger Dateiname</value>
+  </data>
+<data name="Recreated_3507">
+    <value>Speichern ist nur im geladenen Zustand möglich</value>
+  </data>
+<data name="Recreated_3508">
+    <value>Datei #{0} ({1}) hat Fehler</value>
+  </data>
+<data name="Recreated_3509">
+    <value>Leerer Dateiname</value>
+  </data>
+<data name="Recreated_3510" xml:space="preserve">
+    <value> -- Beheben Sie die Fehler, indem Sie die Optionen bearbeiten.</value>
+  </data>
+<data name="Recreated_3511">
+    <value>Schreibe {0}…</value>
+  </data>
+<data name="Recreated_3512">
+    <value>Fehler: {0} konnte nicht geschrieben werden</value>
+  </data>
+<data name="Recreated_3513">
+    <value>{0} gespeichert</value>
+  </data>
+<data name="Recreated_3514">
+    <value>Abgebrochen</value>
+  </data>
+<data name="Recreated_3515">
+    <value>Das Speichern wurde abgebrochen.</value>
+  </data>
+<data name="Recreated_3516">
+    <value>Alle Dateien geschrieben.</value>
+  </data>
+<data name="Recreated_3517">
+    <value>Wert außerhalb des Bereichs</value>
+  </data>
+<data name="Recreated_3518">
+    <value>Standard (aktuelle Win32-Ressourcen des Moduls)</value>
+  </data>
+<data name="Recreated_3519">
+    <value>Ersetzender Win32-Ressourcenbaum</value>
+  </data>
+<data name="Recreated_3520">
+    <value>Für dieses Modul sind keine Debugsymbole (PDB) geladen.</value>
+  </data>
+<data name="Recreated_3521">
+    <value>Win32-Ressourcenmodul auswählen</value>
+  </data>
+<data name="Recreated_3522">
+    <value>Das ausgewählte Modul besitzt keine Win32-Ressourcen.</value>
+  </data>
+<data name="Recreated_3523">
+    <value>Win32-Ressourcen konnten nicht geladen werden: {0}</value>
+  </data>
+<data name="Recreated_3524">
+    <value>VersionString ist zu lang</value>
+  </data>
+<data name="Recreated_3525">
+    <value>Konsole</value>
+  </data>
+<data name="Recreated_3526">
+    <value>NetModule</value>
+  </data>
+<data name="Recreated_3527">
+    <value>BAML-Dekompilierung fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_3528">
+    <value>Die Suche filtert nach Assemblyname, Version, Unternehmen, Dateiversion und Pfad. Drücken Sie Strg+F, um das Suchfeld zu fokussieren.</value>
+  </data>
+<data name="Recreated_3529">
+    <value>{0} Assemblys ausgewählt</value>
+  </data>
+<data name="Recreated_3530">
+    <value>Name: {0}</value>
+  </data>
+<data name="Recreated_3531">
+    <value>(unbekannt)</value>
+  </data>
+<data name="Recreated_3532">
+    <value>Version: {0}</value>
+  </data>
+<data name="Recreated_3533">
+    <value>Dateiversion: {0}</value>
+  </data>
+<data name="Recreated_3534">
+    <value>Unternehmen: {0}</value>
+  </data>
+<data name="Recreated_3535">
+    <value>Pfad: {0}</value>
+  </data>
+<data name="Recreated_3536">
+    <value>... und {0} weitere</value>
+  </data>
+<data name="Recreated_3537">
+    <value>1 Assembly · zeigt {0}</value>
+  </data>
+<data name="Recreated_3538">
+    <value>{0:N0} Assemblys · zeigt {1:N0}</value>
+  </data>
+<data name="Recreated_3539">
+    <value>(keine)</value>
+  </data>
+<data name="Recreated_3540">
+    <value>Ganzzahl</value>
+  </data>
+<data name="Recreated_3541">
+    <value>Gleitkomma</value>
+  </data>
+<data name="Recreated_3542">
+    <value>Zeichenfolge</value>
+  </data>
+<data name="Recreated_3543">
+    <value>Feldtoken</value>
+  </data>
+<data name="Recreated_3544">
+    <value>Methodentoken</value>
+  </data>
+<data name="Recreated_3545">
+    <value>Metadatentoken</value>
+  </data>
+<data name="Recreated_3546">
+    <value>Typ-Token</value>
+  </data>
+<data name="Recreated_3547">
+    <value>Aufrufstellensignatur-Token</value>
+  </data>
+<data name="Recreated_3548">
+    <value>Zielanweisung</value>
+  </data>
+<data name="Recreated_3549">
+    <value>Zielanweisungen</value>
+  </data>
+<data name="Recreated_3550">
+    <value>Lokale</value>
+  </data>
+<data name="Recreated_3551">
+    <value>Parameter</value>
+  </data>
+<data name="Recreated_3552">
+    <value>Bearbeiten ({0})</value>
+  </data>
+<data name="Recreated_3553">
+    <value>Zeichenfolge…</value>
+  </data>
+<data name="Recreated_3554">
+    <value>entfernt</value>
+  </data>
+<data name="Recreated_3555">
+    <value>Erwartet eine 8-Bit-Ganzzahl mit Vorzeichen (sbyte).</value>
+  </data>
+<data name="Recreated_3556">
+    <value>Erwartet eine 8-Bit-Ganzzahl ohne Vorzeichen (byte).</value>
+  </data>
+<data name="Recreated_3557">
+    <value>Erwartet eine 32-Bit-Ganzzahl (int32/uint32).</value>
+  </data>
+<data name="Recreated_3558">
+    <value>Erwartet eine 64-Bit-Ganzzahl (int64/uint64).</value>
+  </data>
+<data name="Recreated_3559">
+    <value>Erwartet eine 32-Bit-Gleitkommazahl.</value>
+  </data>
+<data name="Recreated_3560">
+    <value>Erwartet eine 64-Bit-Gleitkommazahl.</value>
+  </data>
+<data name="Recreated_3561">
+    <value>Dieser Operandentyp wird mit der Operandenauswahl bearbeitet.</value>
+  </data>
+<data name="Recreated_3562">
+    <value>Geben Sie ein Metadatentoken (0x...) oder einen Membernamen ein.</value>
+  </data>
+<data name="Recreated_3563">
+    <value>'{0}' ist kein gültiges Metadatentoken und kein gültiger Membername.</value>
+  </data>
+<data name="Recreated_3564">
+    <value>'{0}' stimmt mit {1} Membern überein; geben Sie ein Token ein oder verwenden Sie die Auswahl.</value>
+  </data>
+<data name="Recreated_3565">
+    <value>Fehler</value>
+  </data>
+<data name="Recreated_3566">
+    <value>Warnung</value>
+  </data>
+<data name="Recreated_3567">
+    <value>IL (CIL)</value>
+  </data>
+<data name="Recreated_3568">
+    <value>Nativ</value>
+  </data>
+<data name="Recreated_3569">
+    <value>HeaderSize muss eine Ganzzahl zwischen 0 und 255 sein.</value>
+  </data>
+<data name="Recreated_3570">
+    <value>Der Wert muss eine hexadezimale (0x...) oder dezimale vorzeichenlose 32-Bit-Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3571">
+    <value>Keine Anweisung ausgewählt</value>
+  </data>
+<data name="Recreated_3572">
+    <value>Anweisung #{0} bei IL_{1:X4}</value>
+  </data>
+<data name="Recreated_3573">
+    <value>MaxStack muss eine Ganzzahl zwischen 0 und 65535 sein.</value>
+  </data>
+<data name="Recreated_3574">
+    <value>Keine Probleme gefunden.</value>
+  </data>
+<data name="Recreated_3575">
+    <value>{0} Fehler, {1} Warnung(en)</value>
+  </data>
+<data name="Recreated_3576">
+    <value>Bearbeiten der Signatur fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_3577">
+    <value>Aktualisierte Signatur: {0}</value>
+  </data>
+<data name="Recreated_3578">
+    <value>Erstellen von {0} fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_3579">
+    <value>{0} erstellt: {1}</value>
+  </data>
+<data name="Recreated_3580">
+    <value>Anweisung entfernt und Pops hinzugefügt.</value>
+  </data>
+<data name="Recreated_3581">
+    <value>{0} Anweisungen entfernt und Pops hinzugefügt.</value>
+  </data>
+<data name="Recreated_3582">
+    <value>Metadatentoken 0x{0:X8} konnte nicht aufgelöst werden.</value>
+  </data>
+<data name="Recreated_3583">
+    <value>Der Operand muss ein Feld sein.</value>
+  </data>
+<data name="Recreated_3584">
+    <value>Der Operand muss eine Methode sein.</value>
+  </data>
+<data name="Recreated_3585">
+    <value>Der Operand muss ein Typ, eine Methode oder ein Feld sein.</value>
+  </data>
+<data name="Recreated_3586">
+    <value>Der Operand muss ein Typ sein.</value>
+  </data>
+<data name="Recreated_3587">
+    <value>Der Operand muss eine Methodensignatur sein (StandAloneSig-Token).</value>
+  </data>
+<data name="Recreated_3588">
+    <value>Der Operand muss eine Methodensignatur sein.</value>
+  </data>
+<data name="Recreated_3589">
+    <value>Der Operand ist ungültig.</value>
+  </data>
+<data name="Recreated_3590">
+    <value>Tokenimport fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_3591">
+    <value>Nichts zu kopieren ({0}).</value>
+  </data>
+<data name="Recreated_3592">
+    <value>{0} kopiert.</value>
+  </data>
+<data name="Recreated_3593">
+    <value>Metadatentoken</value>
+  </data>
+<data name="Recreated_3594">
+    <value>Anweisungs-RVA(s)</value>
+  </data>
+<data name="Recreated_3595">
+    <value>Anweisungsdatei-Offset(s)</value>
+  </data>
+<data name="Recreated_3596">
+    <value>Keine Treffer</value>
+  </data>
+<data name="Recreated_3597">
+    <value>{0} Treffer</value>
+  </data>
+<data name="Recreated_3598">
+    <value>Ein Anwendungsvorgang läuft bereits.</value>
+  </data>
+<data name="Recreated_3599">
+    <value>Diese Methode kann nicht bearbeitet werden.</value>
+  </data>
+<data name="Recreated_3600">
+    <value>Überprüfung des Methodentexts fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_3601">
+    <value>Anweisung {0}: {1}</value>
+  </data>
+<data name="Recreated_3602">
+    <value>Überprüfung des Methodentexts fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_3603">
+    <value>Bearbeiten des Methodentexts fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_3604">
+    <value>IL-Änderungen auf {0} angewendet.</value>
+  </data>
+<data name="Recreated_3605">
+    <value>Information</value>
+  </data>
+<data name="Recreated_3606">
+    <value>{0} (generiert)</value>
+  </data>
+<data name="Recreated_3607">
+    <value>Wird geladen…</value>
+  </data>
+<data name="Recreated_3610">
+    <value>Kompilieren, um auf Fehler zu prüfen.</value>
+  </data>
+<data name="Recreated_3611">
+    <value>Klassenmember hinzufügen - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3612">
+    <value>Klassenmember hinzufügen — {0} ({1})</value>
+  </data>
+<data name="Recreated_3613">
+    <value>{0} · Klassenmember hinzufügen</value>
+  </data>
+<data name="Recreated_3614">
+    <value>Klassenmember hinzufügen</value>
+  </data>
+<data name="Recreated_3615">
+    <value>Code bearbeiten - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3616">
+    <value>Methode bearbeiten — {0}.{1} ({2})</value>
+  </data>
+<data name="Recreated_3617">
+    <value>{0} · Methode bearbeiten</value>
+  </data>
+<data name="Recreated_3618">
+    <value>Methode bearbeiten</value>
+  </data>
+<data name="Recreated_3619">
+    <value>Klasse bearbeiten - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3620">
+    <value>Klasse bearbeiten — {0} ({1})</value>
+  </data>
+<data name="Recreated_3621">
+    <value>{0} · Klasse bearbeiten</value>
+  </data>
+<data name="Recreated_3622">
+    <value>Klasse bearbeiten</value>
+  </data>
+<data name="Recreated_3623">
+    <value>Klasse hinzufügen - {0}</value>
+  </data>
+<data name="Recreated_3624">
+    <value>Klasse hinzufügen — {0} ({1})</value>
+  </data>
+<data name="Recreated_3625">
+    <value>{0} · Klasse hinzufügen</value>
+  </data>
+<data name="Recreated_3626">
+    <value>Klasse hinzufügen</value>
+  </data>
+<data name="Recreated_3627">
+    <value>Assemblyattribute bearbeiten - {0}</value>
+  </data>
+<data name="Recreated_3628">
+    <value>Assemblyattribute bearbeiten — {0} ({1})</value>
+  </data>
+<data name="Recreated_3629">
+    <value>{0} · Assemblyattribute bearbeiten</value>
+  </data>
+<data name="Recreated_3630">
+    <value>Assemblyattribute bearbeiten</value>
+  </data>
+<data name="Recreated_3631">
+    <value>Alle ({0})</value>
+  </data>
+<data name="Recreated_3632">
+    <value>Fehler ({0})</value>
+  </data>
+<data name="Recreated_3633">
+    <value>Warnungen ({0})</value>
+  </data>
+<data name="Recreated_3634">
+    <value>Originalcode wiederhergestellt.</value>
+  </data>
+<data name="Recreated_3635">
+    <value>Ursprüngliche {0}-Quelle wiederhergestellt.</value>
+  </data>
+<data name="Recreated_3636">
+    <value>Schweregrad	Code	Beschreibung	Datei	Zeile</value>
+  </data>
+<data name="Recreated_3637">
+    <value>Quellcode hinzufügen</value>
+  </data>
+<data name="Recreated_3638">
+    <value>Assemblyverweis nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_3639">
+    <value>{0} Assemblyverweis(e) hinzugefügt.</value>
+  </data>
+<data name="Recreated_3640">
+    <value>{0} Assemblyverweis(e) zum {1}-Editor hinzugefügt.</value>
+  </data>
+<data name="Recreated_3641">
+    <value>Quelldatei nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_3642">
+    <value>Quelldatei '{0}' konnte nicht gelesen werden: {1}</value>
+  </data>
+<data name="Recreated_3643">
+    <value>{0} Quelldokument(e) hinzugefügt.</value>
+  </data>
+<data name="Recreated_3644">
+    <value>{0} Quelldokument(e) zum {1}-Editor hinzugefügt.</value>
+  </data>
+<data name="Recreated_3645">
+    <value>IntelliSense nicht verfügbar: {0}</value>
+  </data>
+<data name="Recreated_3646">
+    <value>{0}-IntelliSense fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_3647">
+    <value>Bearbeiten von {0} ist nicht verfügbar: Die Assembly-Editor-Erweiterung ({1}-Compiler) ist nicht geladen.</value>
+  </data>
+<data name="Recreated_3648">
+    <value>{0}-Compiler nicht verfügbar — „Kompilieren“ ist deaktiviert.</value>
+  </data>
+<data name="Recreated_3649">
+    <value>{0}-Quelle konnte nicht vorbereitet werden: {1}</value>
+  </data>
+<data name="Recreated_3650">
+    <value>{0} — drücken Sie „Kompilieren“ (Strg+Eingabe), um Änderungen anzuwenden.</value>
+  </data>
+<data name="Recreated_3651">
+    <value>Kompiliere…</value>
+  </data>
+<data name="Recreated_3652">
+    <value>Kompilieren abgebrochen.</value>
+  </data>
+<data name="Recreated_3653">
+    <value>Kompilieren fehlgeschlagen</value>
+  </data>
+<data name="Recreated_3654">
+    <value>In {0:0} ms kompiliert</value>
+  </data>
+<data name="Recreated_3655">
+    <value>Kompilieren fehlgeschlagen: {0} Fehler, {1} Warnung(en)</value>
+  </data>
+<data name="Recreated_3656">
+    <value>{0}-Kompilieren fehlgeschlagen: {1} Fehler, {2} Warnung(en) ({3:0} ms)</value>
+  </data>
+<data name="Recreated_3657">
+    <value>Erfolgreich in {0:0} ms kompiliert</value>
+  </data>
+<data name="Recreated_3658">
+    <value>{0} ({1}) in {2:0} ms kompiliert und angewendet</value>
+  </data>
+<data name="Recreated_3659">
+    <value>{0}-Änderungen wurden angewendet, aber das Aktualisieren des Hauptfensters ist fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_3660">
+    <value>Kompilieren fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_3661">
+    <value>{0}-Kompilieren fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_3662">
+    <value>Geändert — kompilieren, um Änderungen anzuwenden.</value>
+  </data>
+<data name="Recreated_3663">
+    <value>Keine Diagnosen — Code kompiliert fehlerfrei.</value>
+  </data>
+<data name="Recreated_3664">
+    <value>Keine Diagnosen entsprechen dem ausgewählten Filter.</value>
+  </data>
+<data name="Recreated_3665">
+    <value>Automatische Kompilierung…</value>
+  </data>
+<data name="Recreated_3666">
+    <value>Automatisch in {0:0} ms kompiliert</value>
+  </data>
+<data name="Recreated_3667">
+    <value>Automatische Kompilierung fehlgeschlagen: {0} Fehler, {1} Warnung(en)</value>
+  </data>
+<data name="Recreated_3668">
+    <value>Automatische Kompilierung: keine Diagnosen ({0:0} ms)</value>
+  </data>
+<data name="Recreated_3669">
+    <value>Automatische Kompilierung: {0} Fehler, {1} Warnung(en)</value>
+  </data>
+<data name="Recreated_3670">
+    <value>(generiert)</value>
+  </data>
+<data name="Recreated_3672">
+    <value>Keine Ergebnisse</value>
+  </data>
+<data name="Recreated_3674" xml:space="preserve">
+    <value> (am Anfang fortgesetzt)</value>
+  </data>
+<data name="Recreated_3675" xml:space="preserve">
+    <value> (am Ende fortgesetzt)</value>
+  </data>
+<data name="Recreated_3676">
+    <value>Enumerationswert auswählen</value>
+  </data>
+<data name="Recreated_3677">
+    <value>Erstelle {0}</value>
+  </data>
+<data name="Recreated_3678">
+    <value>{0} konnte nicht erstellt werden.</value>
+  </data>
+<data name="Recreated_3679">
+    <value>{0} existiert bereits; Speichern überschreibt sie.</value>
+  </data>
+<data name="Recreated_3680">
+    <value>Virtueller Pfad: {0} — das Modul bleibt im Speicher, bis Sie es speichern.</value>
+  </data>
+<data name="Recreated_3681">
+    <value>Die Mvid muss eine gültige GUID sein.</value>
+  </data>
+<data name="Recreated_3682">
+    <value>Die Assemblyversion muss eine gültige Version sein (z. B. 1.0.0.0).</value>
+  </data>
+<data name="Recreated_3683">
+    <value>Der öffentliche Schlüssel muss eine gültige hexadezimale Zeichenfolge mit einer geraden Anzahl von Ziffern sein.</value>
+  </data>
+<data name="Recreated_3684">
+    <value>Ausgabepfad ist erforderlich.</value>
+  </data>
+<data name="Recreated_3685">
+    <value>Ungültiger Ausgabepfad: {0}</value>
+  </data>
+<data name="Recreated_3686">
+    <value>Der Ausgabepfad verweist auf ein vorhandenes Verzeichnis.</value>
+  </data>
+<data name="Recreated_3687">
+    <value>Aus '{0}' ist bereits ein Modul geladen.</value>
+  </data>
+<data name="Recreated_3688">
+    <value>Parametertyp auswählen</value>
+  </data>
+<data name="Recreated_3689">
+    <value>Argumenttyp auswählen</value>
+  </data>
+<data name="Recreated_3690">
+    <value>Typ des benannten Arguments auswählen</value>
+  </data>
+<data name="Recreated_3691">
+    <value>Art des generischen Parameters auswählen</value>
+  </data>
+<data name="Recreated_3692">
+    <value>Schnittstellentyp auswählen</value>
+  </data>
+<data name="Recreated_3693">
+    <value>Typ '{0}' ist keine Enumeration.</value>
+  </data>
+<data name="Recreated_3694">
+    <value>Enumeration '{0}' besitzt keine Member.</value>
+  </data>
+<data name="Recreated_3695">
+    <value>Keine geladenen Assemblys oder Assemblyverweise zur Auswahl verfügbar.</value>
+  </data>
+<data name="Recreated_3696">
+    <value>Assembly auswählen</value>
+  </data>
+<data name="Recreated_3697">
+    <value>Datei für öffentlichen Schlüssel öffnen</value>
+  </data>
+<data name="Recreated_3698">
+    <value>Basistyp auswählen</value>
+  </data>
+<data name="Recreated_3699">
+    <value>Ereignishandlertyp auswählen</value>
+  </data>
+<data name="Recreated_3700">
+    <value>Rückgabetyp auswählen</value>
+  </data>
+<data name="Recreated_3701">
+    <value>Feldtyp auswählen</value>
+  </data>
+<data name="Recreated_3702">
+    <value>Eigenschaftstyp auswählen</value>
+  </data>
+<data name="Recreated_3703">
+    <value>Typ auswählen</value>
+  </data>
+<data name="Recreated_3704">
+    <value>Metadatenbearbeitung fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_3705">
+    <value>IL-Anweisungen bearbeiten — {0} @{1} — {2}</value>
+  </data>
+<data name="Recreated_3706">
+    <value>IL-Text wurde angewendet, aber das Aktualisieren des Workspace ist fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_3707">
+    <value>Metadatentoken auswählen (Workspace)</value>
+  </data>
+<data name="Recreated_3708">
+    <value>Operandentoken für {0} auswählen. Nach 0xXXXXXXXX, Art oder Membername filtern.</value>
+  </data>
+<data name="Recreated_3709">
+    <value>Operandentoken für {0} aus einer beliebigen geladenen Assembly auswählen; modulübergreifende Token werden automatisch importiert.</value>
+  </data>
+<data name="Recreated_3710">
+    <value>Benutzerzeichenfolge auswählen</value>
+  </data>
+<data name="Recreated_3711">
+    <value>Eine #US-Heap-Benutzerzeichenfolge auswählen oder nach ihrem Text filtern.</value>
+  </data>
+<data name="Recreated_3712">
+    <value>StandAloneSig-Signatur bearbeiten</value>
+  </data>
+<data name="Recreated_3713">
+    <value>Eine Anweisung auswählen, deren Operand ein Token, MemberRef, MethodSpec, TypeSpec oder StandAloneSig ist.</value>
+  </data>
+<data name="Recreated_3714">
+    <value>Neuer Feld-MemberRef…</value>
+  </data>
+<data name="Recreated_3715">
+    <value>Vorhandenes Feldtoken auswählen…</value>
+  </data>
+<data name="Recreated_3716">
+    <value>Neuer Methoden-MemberRef…</value>
+  </data>
+<data name="Recreated_3717">
+    <value>Neue MethodSpec…</value>
+  </data>
+<data name="Recreated_3718">
+    <value>Vorhandenes Methodentoken auswählen…</value>
+  </data>
+<data name="Recreated_3719">
+    <value>Neue TypeSpec…</value>
+  </data>
+<data name="Recreated_3720">
+    <value>TypeDef / TypeRef auswählen…</value>
+  </data>
+<data name="Recreated_3721">
+    <value>Vorhandenes Token auswählen…</value>
+  </data>
+<data name="Recreated_3722">
+    <value>Neue Methodensignatur (StandAloneSig)…</value>
+  </data>
+<data name="Recreated_3723">
+    <value>Dieser Operand verwendet kein Metadatentoken.</value>
+  </data>
+<data name="Recreated_3724">
+    <value>Neuer Operand</value>
+  </data>
+<data name="Recreated_3725">
+    <value>Auswählen, wie der Operand erstellt oder ausgewählt wird:</value>
+  </data>
+<data name="Recreated_3726">
+    <value>Feld-MemberRef</value>
+  </data>
+<data name="Recreated_3727">
+    <value>Methoden-MemberRef</value>
+  </data>
+<data name="Recreated_3728">
+    <value>Erstelle Methodensignatur</value>
+  </data>
+<data name="Recreated_3729">
+    <value>Lokalen Typ auswählen</value>
+  </data>
+<data name="Recreated_3730">
+    <value>IL-Bytes konnten nicht kopiert werden.</value>
+  </data>
+<data name="Recreated_3731">
+    <value>Methodentext</value>
+  </data>
+<data name="Recreated_3732">
+    <value>Anweisung #{0}</value>
+  </data>
+<data name="Recreated_3733">
+    <value>{0} Anweisungen</value>
+  </data>
+<data name="Recreated_3734" xml:space="preserve">
+    <value> (einige Bytes unbekannt)</value>
+  </data>
+<data name="Recreated_3735">
+    <value>{0} Byte(s) von {1} als Hex kopiert{2}.</value>
+  </data>
+<data name="Recreated_3736">
+    <value>&lt;Keine&gt;</value>
+  </data>
+<data name="Recreated_3737">
+    <value>(diese Methode)</value>
+  </data>
+<data name="Recreated_3738">
+    <value>Ressource '{0}' wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3739">
+    <value>Der Konstruktortyp des benutzerdefinierten Attributs darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3740">
+    <value>Die Rohdaten des benutzerdefinierten Attributs dürfen nicht leer sein.</value>
+  </data>
+<data name="Recreated_3741">
+    <value>ExplicitThis erfordert eine Instanzmethode („Statisch“ deaktivieren).</value>
+  </data>
+<data name="Recreated_3742">
+    <value>Der ImplMap-Funktionsname ist erforderlich, wenn PInvokeImpl gesetzt ist.</value>
+  </data>
+<data name="Recreated_3743">
+    <value>Der ImplMap-Modulname ist erforderlich, wenn PInvokeImpl gesetzt ist.</value>
+  </data>
+<data name="Recreated_3744">
+    <value>Rückgabetyp ist erforderlich.</value>
+  </data>
+<data name="Recreated_3745">
+    <value>Die Anzahl generischer Methodenparameter muss eine vorzeichenlose Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3746">
+    <value>Der Sentinel-Parameterindex muss eine Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3747">
+    <value>Die Deklarationsmethode der Methodenüberschreibung ist erforderlich.</value>
+  </data>
+<data name="Recreated_3748">
+    <value>Die externe Deklaration der Methodenüberschreibung ist unvollständig.</value>
+  </data>
+<data name="Recreated_3749">
+    <value>Feldtyp ist erforderlich.</value>
+  </data>
+<data name="Recreated_3750">
+    <value>Der Feldoffset muss eine vorzeichenlose 32-Bit-Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3751">
+    <value>Ungültiger Konstantenwert.</value>
+  </data>
+<data name="Recreated_3752">
+    <value>Der ImplMap-Funktionsname ist erforderlich, wenn PinvokeImpl gesetzt ist.</value>
+  </data>
+<data name="Recreated_3753">
+    <value>Der ImplMap-Modulname ist erforderlich, wenn PinvokeImpl gesetzt ist.</value>
+  </data>
+<data name="Recreated_3754">
+    <value>Die Feld-RVA muss eine vorzeichenlose 32-Bit-Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3755">
+    <value>Eigenschaftstyp ist erforderlich.</value>
+  </data>
+<data name="Recreated_3756">
+    <value>Ungültiger Standardwert der Eigenschaft.</value>
+  </data>
+<data name="Recreated_3757">
+    <value>Ereignistyp ist erforderlich.</value>
+  </data>
+<data name="Recreated_3758">
+    <value>Der Assemblyname darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3759">
+    <value>Der Assemblyname enthält ungültige Zeichen.</value>
+  </data>
+<data name="Recreated_3760">
+    <value>Der Modulname darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3761">
+    <value>Der Modulname enthält ungültige Zeichen.</value>
+  </data>
+<data name="Recreated_3762">
+    <value>Listen für Modulart/Maschine fehlen.</value>
+  </data>
+<data name="Recreated_3763">
+    <value>Eine verwaltete Einstiegspunktmethode auswählen.</value>
+  </data>
+<data name="Recreated_3764">
+    <value>Die native Einstiegspunkt-RVA ist erforderlich.</value>
+  </data>
+<data name="Recreated_3765">
+    <value>Die native Einstiegspunkt-RVA muss ungleich null sein.</value>
+  </data>
+<data name="Recreated_3766">
+    <value>Der Ressourcenname darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3767">
+    <value>Der Dateiname der verknüpften Ressource darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3768">
+    <value>Eine mit der Assembly verknüpfte Ressource erfordert einen Assemblynamen.</value>
+  </data>
+<data name="Recreated_3769">
+    <value>Der Namespace darf nicht mit '.' beginnen oder enden.</value>
+  </data>
+<data name="Recreated_3770">
+    <value>Der Namespace darf keine Steuerzeichen enthalten.</value>
+  </data>
+<data name="Recreated_3771">
+    <value>Der Namespace darf keine Leerzeichen enthalten.</value>
+  </data>
+<data name="Recreated_3772">
+    <value>Der Namespace darf keine leeren Segmente enthalten.</value>
+  </data>
+<data name="Recreated_3773">
+    <value>Quelltyp wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3774">
+    <value>Quellmethode wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3775">
+    <value>Quellfeld wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3776">
+    <value>Quelleigenschaft wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3777">
+    <value>Quellereignis wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3778">
+    <value>Der Typname darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3779">
+    <value>Der Typname darf keine Leerzeichen enthalten.</value>
+  </data>
+<data name="Recreated_3780">
+    <value>Der Typname darf keine Steuerzeichen enthalten.</value>
+  </data>
+<data name="Recreated_3781">
+    <value>Der Typname vor dem Suffix der generischen Stelligkeit darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3782">
+    <value>Das Suffix der generischen Stelligkeit des Typs muss aus Ziffern bestehen.</value>
+  </data>
+<data name="Recreated_3783">
+    <value>Der Typname darf nicht mit einer Ziffer beginnen.</value>
+  </data>
+<data name="Recreated_3784">
+    <value>Die Packungsgröße muss eine vorzeichenlose 16-Bit-Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3785">
+    <value>Die Klassengröße muss eine vorzeichenlose 32-Bit-Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3786">
+    <value>Der Schnittstellentypname darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3787">
+    <value>Version (Hauptnummer)</value>
+  </data>
+<data name="Recreated_3788">
+    <value>Version (Nebenversion)</value>
+  </data>
+<data name="Recreated_3789">
+    <value>Version (Build)</value>
+  </data>
+<data name="Recreated_3790">
+    <value>Version (Revision)</value>
+  </data>
+<data name="Recreated_3791">
+    <value>Marshal-Größe</value>
+  </data>
+<data name="Recreated_3792">
+    <value>Marshal-Parameternummer</value>
+  </data>
+<data name="Recreated_3793">
+    <value>Marshal-Elementanzahl</value>
+  </data>
+<data name="Recreated_3794">
+    <value>Marshal-Flags</value>
+  </data>
+<data name="Recreated_3795">
+    <value>Marshal-IID-Parameterindex</value>
+  </data>
+<data name="Recreated_3796">
+    <value>Generischer Parameter</value>
+  </data>
+<data name="Recreated_3797">
+    <value>Cor20-Laufzeitversion</value>
+  </data>
+<data name="Recreated_3798">
+    <value>Tabellenheader-Version</value>
+  </data>
+<data name="Recreated_3799">
+    <value>Native Einstiegspunkt-RVA</value>
+  </data>
+<data name="Recreated_3800">
+    <value>Assemblyversion</value>
+  </data>
+<data name="Recreated_3801">
+    <value>Namespace-Segment '{0}' muss mit einem Buchstaben oder Unterstrich beginnen.</value>
+  </data>
+<data name="Recreated_3802">
+    <value>Namespace-Segment '{0}' enthält ein ungültiges Zeichen '{1}'.</value>
+  </data>
+<data name="Recreated_3803">
+    <value>Namespace-Segment '{0}' ist ein C#-Schlüsselwort.</value>
+  </data>
+<data name="Recreated_3804">
+    <value>{0}-Name darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3805">
+    <value>{0}-Name '{1}' ist kein gültiger C#-Bezeichner.</value>
+  </data>
+<data name="Recreated_3806">
+    <value>{0}-Name '{1}' ist ein C#-Schlüsselwort.</value>
+  </data>
+<data name="Recreated_3807">
+    <value>{0}-Name darf keine Steuerzeichen enthalten.</value>
+  </data>
+<data name="Recreated_3808">
+    <value>{0}-Name darf keine Leerzeichen enthalten.</value>
+  </data>
+<data name="Recreated_3809">
+    <value>{0}-Name '{1}' enthält ein ungültiges Zeichen '{2}'.</value>
+  </data>
+<data name="Recreated_3810">
+    <value>{0}-Name darf nicht mit einer Ziffer beginnen.</value>
+  </data>
+<data name="Recreated_3811">
+    <value>{0}-Name darf nicht mit '.' beginnen.</value>
+  </data>
+<data name="Recreated_3812">
+    <value>Geschachtelter Typ '{0}' existiert bereits in '{1}'.</value>
+  </data>
+<data name="Recreated_3813">
+    <value>Typ '{0}' existiert bereits in diesem Modul.</value>
+  </data>
+<data name="Recreated_3814">
+    <value>Eine Methode namens '{0}' existiert bereits in '{1}'.</value>
+  </data>
+<data name="Recreated_3815">
+    <value>Ein Feld namens '{0}' existiert bereits in '{1}'.</value>
+  </data>
+<data name="Recreated_3816">
+    <value>Eine Eigenschaft namens '{0}' existiert bereits in '{1}'.</value>
+  </data>
+<data name="Recreated_3817">
+    <value>Ein Ereignis namens '{0}' existiert bereits in '{1}'.</value>
+  </data>
+<data name="Recreated_3818">
+    <value>Typname '{0}' enthält ein ungültiges Zeichen '{1}'.</value>
+  </data>
+<data name="Recreated_3819">
+    <value>Typname '{0}' ist ein C#-Schlüsselwort.</value>
+  </data>
+<data name="Recreated_3820">
+    <value>Basistyp: {0}</value>
+  </data>
+<data name="Recreated_3821">
+    <value>Schnittstelle '{0}': {1}</value>
+  </data>
+<data name="Recreated_3822">
+    <value>Doppelter Name des generischen Parameters '{0}'.</value>
+  </data>
+<data name="Recreated_3823">
+    <value>Art auf '{0}': {1}</value>
+  </data>
+<data name="Recreated_3824">
+    <value>Bedingung '{0}' auf '{1}': {2}</value>
+  </data>
+<data name="Recreated_3825">
+    <value>Rohdaten des benutzerdefinierten Attributs: {0}</value>
+  </data>
+<data name="Recreated_3826">
+    <value>Rückgabetyp: {0}</value>
+  </data>
+<data name="Recreated_3827">
+    <value>Typ des Parameters '{0}' ist erforderlich.</value>
+  </data>
+<data name="Recreated_3828">
+    <value>Typ des Parameters '{0}': {1}</value>
+  </data>
+<data name="Recreated_3829">
+    <value>Die Sequenz des Parameters '{0}' muss eine vorzeichenlose 16-Bit-Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3830">
+    <value>Marshal-Typ des Parameters '{0}': {1}</value>
+  </data>
+<data name="Recreated_3831">
+    <value>Parameter '{0}': {1}</value>
+  </data>
+<data name="Recreated_3832">
+    <value>Standardwert des Parameters '{0}': {1}</value>
+  </data>
+<data name="Recreated_3833">
+    <value>Sentinel-Parameterindex {0} liegt außerhalb der Parameterliste.</value>
+  </data>
+<data name="Recreated_3834">
+    <value>Methodenüberschreibungsdeklaration: {0}</value>
+  </data>
+<data name="Recreated_3835">
+    <value>Feldtyp: {0}</value>
+  </data>
+<data name="Recreated_3836">
+    <value>Marshal-Rohdaten: {0}</value>
+  </data>
+<data name="Recreated_3837">
+    <value>{0} muss eine vorzeichenlose 32-Bit-Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3838">
+    <value>Anfangswert: {0}</value>
+  </data>
+<data name="Recreated_3839">
+    <value>Eigenschaftstyp: {0}</value>
+  </data>
+<data name="Recreated_3840">
+    <value>Indexparametertyp '{0}': {1}</value>
+  </data>
+<data name="Recreated_3841">
+    <value>Ereignistyp: {0}</value>
+  </data>
+<data name="Recreated_3842">
+    <value>{0} muss eine Ganzzahl zwischen 0 und 65535 sein.</value>
+  </data>
+<data name="Recreated_3843">
+    <value>Öffentlicher Schlüssel: {0}</value>
+  </data>
+<data name="Recreated_3844">
+    <value>{0} muss eine gültige GUID sein.</value>
+  </data>
+<data name="Recreated_3845">
+    <value>{0} muss eine vorzeichenlose 16-Bit-Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3846">
+    <value>{0} muss 2 bis 4 numerische Teile besitzen.</value>
+  </data>
+<data name="Recreated_3847">
+    <value>Teil '{1}' von {0} muss eine Ganzzahl zwischen 0 und 65535 sein.</value>
+  </data>
+<data name="Recreated_3848">
+    <value>Eine Ressource namens '{0}' existiert bereits in diesem Modul.</value>
+  </data>
+<data name="Recreated_3849">
+    <value>Ressourcendaten: {0}</value>
+  </data>
+<data name="Recreated_3850">
+    <value>Dateihash: {0}</value>
+  </data>
+<data name="Recreated_3851">
+    <value>Token des öffentlichen Assemblyschlüssels: {0}</value>
+  </data>
+<data name="Recreated_3852">
+    <value>{0} muss eine Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_3853">
+    <value>Für den Einstiegspunkt sind keine verwalteten Methoden verfügbar.</value>
+  </data>
+<data name="Recreated_3854">
+    <value>Typ erstellen</value>
+  </data>
+<data name="Recreated_3855">
+    <value>Geschachtelten Typ erstellen</value>
+  </data>
+<data name="Recreated_3856">
+    <value>Typ bearbeiten</value>
+  </data>
+<data name="Recreated_3857">
+    <value>Typ duplizieren</value>
+  </data>
+<data name="Recreated_3858">
+    <value>Methode erstellen</value>
+  </data>
+<data name="Recreated_3859">
+    <value>Methode bearbeiten (Metadaten)</value>
+  </data>
+<data name="Recreated_3860">
+    <value>Methode duplizieren</value>
+  </data>
+<data name="Recreated_3861">
+    <value>Feld erstellen</value>
+  </data>
+<data name="Recreated_3862">
+    <value>Feld bearbeiten (Metadaten)</value>
+  </data>
+<data name="Recreated_3863">
+    <value>Feld duplizieren</value>
+  </data>
+<data name="Recreated_3864">
+    <value>Eigenschaft erstellen</value>
+  </data>
+<data name="Recreated_3865">
+    <value>Eigenschaft bearbeiten (Metadaten)</value>
+  </data>
+<data name="Recreated_3866">
+    <value>Eigenschaft duplizieren</value>
+  </data>
+<data name="Recreated_3867">
+    <value>Ereignis erstellen</value>
+  </data>
+<data name="Recreated_3868">
+    <value>Ereignis bearbeiten (Metadaten)</value>
+  </data>
+<data name="Recreated_3869">
+    <value>Ereignis duplizieren</value>
+  </data>
+<data name="Recreated_3870">
+    <value>Assembly bearbeiten</value>
+  </data>
+<data name="Recreated_3871">
+    <value>Modul bearbeiten</value>
+  </data>
+<data name="Recreated_3872">
+    <value>Ressource erstellen</value>
+  </data>
+<data name="Recreated_3873">
+    <value>Ressource bearbeiten</value>
+  </data>
+<data name="Recreated_3874">
+    <value>Bearbeite Namensraum</value>
+  </data>
+<data name="Recreated_3875">
+    <value>Metadaten-Editor</value>
+  </data>
+<data name="Recreated_3876">
+    <value>Statische Klasse</value>
+  </data>
+<data name="Recreated_3877">
+    <value>Unbekannt</value>
+  </data>
+<data name="Recreated_3878">
+    <value>Sequenziell</value>
+  </data>
+<data name="Recreated_3879">
+    <value>Explizit</value>
+  </data>
+<data name="Recreated_3880">
+    <value>Nicht öffentlich</value>
+  </data>
+<data name="Recreated_3881">
+    <value>Nicht verwaltet</value>
+  </data>
+<data name="Recreated_3882">
+    <value>NestedPublic (Öffentlich)</value>
+  </data>
+<data name="Recreated_3883">
+    <value>NestedPrivate (Privat)</value>
+  </data>
+<data name="Recreated_3884">
+    <value>NestedFamily (Familie)</value>
+  </data>
+<data name="Recreated_3885">
+    <value>NestedAssembly (Assembly)</value>
+  </data>
+<data name="Recreated_3886">
+    <value>NestedFamANDAssem (Familie und Assembly)</value>
+  </data>
+<data name="Recreated_3887">
+    <value>NestedFamORAssem (Familie oder Assembly)</value>
+  </data>
+<data name="Recreated_3888">
+    <value>Typ-Token 0x{0:X8} wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3889">
+    <value>Token des deklarierenden Typs 0x{0:X8} wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3890">
+    <value>Methodentoken 0x{0:X8} wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3891">
+    <value>{0}-Token 0x{1:X8} wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3892">
+    <value>Feldtoken 0x{0:X8} wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3893">
+    <value>Eigenschaftstoken 0x{0:X8} wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3894">
+    <value>Ereignistoken 0x{0:X8} wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_3895">
+    <value>Das Modul besitzt kein Assemblymanifest.</value>
+  </data>
+<data name="Recreated_3896">
+    <value>Der Name darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_3897">
+    <value>Unbekannter Metadaten-Bearbeitungsmodus.</value>
+  </data>
+<data name="Recreated_3898">
+    <value>Der Hexadezimalwert des öffentlichen Schlüssels muss eine gerade Anzahl von Ziffern besitzen.</value>
+  </data>
+<data name="Recreated_3899">
+    <value>Der öffentliche Schlüssel muss eine gültige hexadezimale Zeichenfolge sein.</value>
+  </data>
+<data name="Recreated_3900">
+    <value>Anzahl generischer Methodenparameter</value>
+  </data>
+<data name="Recreated_3901">
+    <value>Sentinel-Parameterindex</value>
+  </data>
+<data name="Recreated_3902">
+    <value>Feld-RVA</value>
+  </data>
+<data name="Recreated_3903">
+    <value>Hex-Daten müssen eine gerade Anzahl von Ziffern besitzen.</value>
+  </data>
+<data name="Recreated_3904">
+    <value>Ungültiges Hex-Zeichen '{0}'.</value>
+  </data>
+<data name="Recreated_3905">
+    <value>{0} (roh)</value>
+  </data>
+<data name="Recreated_3906">
+    <value>{0} (XML)</value>
+  </data>
+<data name="Recreated_3907">
+    <value>Absolut</value>
+  </data>
+<data name="Recreated_3908">
+    <value>Prozentual</value>
+  </data>
+<data name="Recreated_3909">
+    <value>Metadatentabellenzeile</value>
+  </data>
+<data name="Recreated_3910">
+    <value>Z {0}, Sp {1}</value>
+  </data>
+<data name="Recreated_4000">
+    <value>Debugger — dnSpy Next</value>
+  </data>
+<data name="Recreated_4001">
+    <value>▶ Weiter</value>
+  </data>
+<data name="Recreated_4002">
+    <value>Aktuellen Prozess fortsetzen (F5)</value>
+  </data>
+<data name="Recreated_4003">
+    <value>Ⅱ Anhalten</value>
+  </data>
+<data name="Recreated_4004">
+    <value>Aktuellen Prozess anhalten / pausieren (Strg+Alt+Pause)</value>
+  </data>
+<data name="Recreated_4005">
+    <value>▶▶ Alle fortsetzen</value>
+  </data>
+<data name="Recreated_4006">
+    <value>Alle pausierten Prozesse fortsetzen</value>
+  </data>
+<data name="Recreated_4007">
+    <value>Ⅱ Alle anhalten</value>
+  </data>
+<data name="Recreated_4008">
+    <value>Alle laufenden Prozesse anhalten</value>
+  </data>
+<data name="Recreated_4009">
+    <value>Prozedurschritt</value>
+  </data>
+<data name="Recreated_4010">
+    <value>Aktuellen Prozess überspringen (F10)</value>
+  </data>
+<data name="Recreated_4011">
+    <value>Einzelschritt</value>
+  </data>
+<data name="Recreated_4012">
+    <value>In aktuellen Prozess einsteigen (F11)</value>
+  </data>
+<data name="Recreated_4013">
+    <value>Ausführen bis Rücksprung</value>
+  </data>
+<data name="Recreated_4014">
+    <value>Aus aktuellem Prozess aussteigen (Umschalt+F11)</value>
+  </data>
+<data name="Recreated_4015">
+    <value>Nächste Anweisung setzen</value>
+  </data>
+<data name="Recreated_4016">
+    <value>Entladen</value>
+  </data>
+<data name="Recreated_4017">
+    <value>EnC</value>
+  </data>
+<data name="Recreated_4018">
+    <value>■ Beenden</value>
+  </data>
+<data name="Recreated_4019">
+    <value>Debuggen beenden (Umschalt+F5)</value>
+  </data>
+<data name="Recreated_4020">
+    <value>Trennen</value>
+  </data>
+<data name="Recreated_4021">
+    <value>Vom Debugziel trennen und es weiterlaufen lassen (disconnect, terminateDebuggee=false)</value>
+  </data>
+<data name="Recreated_4022">
+    <value>Von allen angehängten/gestarteten Prozessen trennen</value>
+  </data>
+<data name="Recreated_4023">
+    <value>Alle Debugsitzungen beenden</value>
+  </data>
+<data name="Recreated_4024">
+    <value>⟲ Neu starten</value>
+  </data>
+<data name="Recreated_4025">
+    <value>Das zuletzt gestartete Programm beenden und mit denselben Optionen neu starten</value>
+  </data>
+<data name="Recreated_4026">
+    <value>Ausnahmen…</value>
+  </data>
+<data name="Recreated_4027">
+    <value>Ausnahmehaltepunkte konfigurieren (bei Auslösung je Ausnahmetyp anhalten)</value>
+  </data>
+<data name="Recreated_4028">
+    <value>Module…</value>
+  </data>
+<data name="Recreated_4029">
+    <value>Geladene Module aus DAP-Modulereignissen, Workspace-Aktionen und Modulhaltepunkten anzeigen</value>
+  </data>
+<data name="Recreated_4030">
+    <value>Arbeitsspeicher</value>
+  </data>
+<data name="Recreated_4031">
+    <value>Arbeitsspeicherbereich ein-/ausblenden (schreibgeschützter Prozessspeicher in HexView; DAP readMemory falls unterstützt, sonst schreibgeschütztes ClrMD-Anhängen)</value>
+  </data>
+<data name="Recreated_4032">
+    <value>Disassemblybereich ein-/ausblenden (DAP disassemble falls unterstützt, sonst ClrMD + Iced.Intel; fällt auf beschriftetes IL (verwaltet) zurück, wenn kein Befehlszeiger vorhanden ist)</value>
+  </data>
+<data name="Recreated_4033">
+    <value>Bereiche ▾</value>
+  </data>
+<data name="Recreated_4034">
+    <value>Debuggerbereiche ein-/ausblenden (persistiert)</value>
+  </data>
+<data name="Recreated_4035">
+    <value>Haltepunkte</value>
+  </data>
+<data name="Recreated_4036">
+    <value>Prozesse</value>
+  </data>
+<data name="Recreated_4037">
+    <value>Threads</value>
+  </data>
+<data name="Recreated_4038">
+    <value>Aufrufliste</value>
+  </data>
+<data name="Recreated_4039">
+    <value>Variablen / Lokale</value>
+  </data>
+<data name="Recreated_4040">
+    <value>Auto</value>
+  </data>
+<data name="Recreated_4041">
+    <value>Statische Felder</value>
+  </data>
+<data name="Recreated_4042">
+    <value>Auswerten / Überwachen</value>
+  </data>
+<data name="Recreated_4043">
+    <value>Aktiver Prozess</value>
+  </data>
+<data name="Recreated_4044">
+    <value>Den Prozess auswählen, der die Bereiche Threads/Aufrufliste/Variablen/Auswerten steuert. Jeder Prozess besitzt eine eigene netcoredbg-Sitzung.</value>
+  </data>
+<data name="Recreated_4045">
+    <value>Verstrichen</value>
+  </data>
+<data name="Recreated_4046">
+    <value>Programm</value>
+  </data>
+<data name="Recreated_4047">
+    <value>Pfad zu einer zu debuggenden .dll oder ausführbaren Datei</value>
+  </data>
+<data name="Recreated_4048">
+    <value>Zu debuggendes Programm auswählen</value>
+  </data>
+<data name="Recreated_4049">
+    <value>Debuggen starten…</value>
+  </data>
+<data name="Recreated_4050">
+    <value>Dialog „Programm debuggen“ öffnen (Programm, Argumente, Arbeitsverzeichnis, Umgebung, am Einstiegspunkt anhalten)</value>
+  </data>
+<data name="Recreated_4051">
+    <value>▶ Starten</value>
+  </data>
+<data name="Recreated_4052">
+    <value>Debugger starten (F5, wenn nicht gedebuggt wird). Mehrfaches Starten erzeugt unabhängige netcoredbg-Sitzungen.</value>
+  </data>
+<data name="Recreated_4053">
+    <value>PID anhängen</value>
+  </data>
+<data name="Recreated_4054">
+    <value>1234</value>
+  </data>
+<data name="Recreated_4055">
+    <value>Anhängen</value>
+  </data>
+<data name="Recreated_4056">
+    <value>Debugger an die Prozess-ID im PID-Feld anhängen</value>
+  </data>
+<data name="Recreated_4057">
+    <value>An Prozess anhängen…</value>
+  </data>
+<data name="Recreated_4058">
+    <value>Laufende Prozesse durchsuchen und an die ausgewählten verwalteten Prozesse anhängen</value>
+  </data>
+<data name="Recreated_4059">
+    <value>Argumente</value>
+  </data>
+<data name="Recreated_4060">
+    <value>Befehlszeilenargumente (optional)</value>
+  </data>
+<data name="Recreated_4061">
+    <value>Arbeitsverz.</value>
+  </data>
+<data name="Recreated_4062">
+    <value>Standardmäßig der Programmordner</value>
+  </data>
+<data name="Recreated_4063">
+    <value>Am Einstieg anhalten</value>
+  </data>
+<data name="Recreated_4064">
+    <value>Am Programmeinstiegspunkt pausieren, bevor Benutzercode ausgeführt wird</value>
+  </data>
+<data name="Recreated_4065">
+    <value>Umgebung…</value>
+  </data>
+<data name="Recreated_4066">
+    <value>An das gestartete Programm übergebene Umgebungsvariablen bearbeiten</value>
+  </data>
+<data name="Recreated_4067">
+    <value>Ohne Debuggen starten</value>
+  </data>
+<data name="Recreated_4068">
+    <value>Das Programm normal starten (ohne angehängten Debugger) mit denselben Argumenten, demselben Arbeitsverzeichnis und derselben Umgebung</value>
+  </data>
+<data name="Recreated_4069">
+    <value>Durch Ausnahme angehalten:</value>
+  </data>
+<data name="Recreated_4070">
+    <value>Haltepunkte suchen (Name, Beschriftungen, Bedingung, Modul…)</value>
+  </data>
+<data name="Recreated_4071">
+    <value>Importieren…</value>
+  </data>
+<data name="Recreated_4072">
+    <value>Haltepunkte aus einer Baseline-/dnSpy-Next-XML-Datei importieren</value>
+  </data>
+<data name="Recreated_4073">
+    <value>Exportieren…</value>
+  </data>
+<data name="Recreated_4074">
+    <value>Ausgewählte (oder passende) Haltepunkte in eine XML-Datei exportieren</value>
+  </data>
+<data name="Recreated_4075">
+    <value>Sortieren</value>
+  </data>
+<data name="Recreated_4076">
+    <value>Aufst.</value>
+  </data>
+<data name="Recreated_4077">
+    <value>An Funktion anhalten…</value>
+  </data>
+<data name="Recreated_4078">
+    <value>DAP-Funktionshaltepunkt erstellen (setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4079">
+    <value>Trefferanzahlen zurücksetzen</value>
+  </data>
+<data name="Recreated_4080">
+    <value>Passende entfernen</value>
+  </data>
+<data name="Recreated_4081">
+    <value>Alle Haltepunkte entfernen, die dem aktuellen Suchfilter entsprechen</value>
+  </data>
+<data name="Recreated_4082">
+    <value>Passende umschalten</value>
+  </data>
+<data name="Recreated_4083">
+    <value>Alle Haltepunkte aktivieren/deaktivieren, die dem aktuellen Suchfilter entsprechen</value>
+  </data>
+<data name="Recreated_4084">
+    <value>Bedingung</value>
+  </data>
+<data name="Recreated_4085">
+    <value>Treffer</value>
+  </data>
+<data name="Recreated_4086">
+    <value>Filter</value>
+  </data>
+<data name="Recreated_4087">
+    <value>Bei Treffer</value>
+  </data>
+<data name="Recreated_4088">
+    <value>Zum Quellcode</value>
+  </data>
+<data name="Recreated_4089">
+    <value>Aktivieren / Deaktivieren</value>
+  </data>
+<data name="Recreated_4090">
+    <value>Ausgewählte aktivieren</value>
+  </data>
+<data name="Recreated_4091">
+    <value>Ausgewählte deaktivieren</value>
+  </data>
+<data name="Recreated_4092">
+    <value>Trefferanzahl zurücksetzen</value>
+  </data>
+<data name="Recreated_4093">
+    <value>Zeile kopieren</value>
+  </data>
+<data name="Recreated_4094">
+    <value>Haltenpunkt löschen</value>
+  </data>
+<data name="Recreated_4095">
+    <value>Ausgewählte exportieren…</value>
+  </data>
+<data name="Recreated_4096">
+    <value>Passende exportieren…</value>
+  </data>
+<data name="Recreated_4097">
+    <value>Haltepunkte importieren…</value>
+  </data>
+<data name="Recreated_4098">
+    <value>Haltenpunkt löschen</value>
+  </data>
+<data name="Recreated_4099">
+    <value>Noch keine Haltepunkte.
+Fügen Sie unten Quellzeilen hinzu oder verwenden Sie „An Funktion anhalten…“, um einen DAP-Funktionshaltepunkt zu setzen.</value>
+  </data>
+<data name="Recreated_4100">
+    <value>Quelldatei</value>
+  </data>
+<data name="Recreated_4101">
+    <value>/pfad/zu/Program.cs</value>
+  </data>
+<data name="Recreated_4102">
+    <value>Quelldatei auswählen</value>
+  </data>
+<data name="Recreated_4103">
+    <value>Zeilen: 13 oder 13; 14</value>
+  </data>
+<data name="Recreated_4104">
+    <value>Festlegen</value>
+  </data>
+<data name="Recreated_4105">
+    <value>Haltepunkte für diese Datei an den aufgeführten Zeilen setzen</value>
+  </data>
+<data name="Recreated_4106">
+    <value>Bearbeiten…</value>
+  </data>
+<data name="Recreated_4107">
+    <value>Entfernen</value>
+  </data>
+<data name="Recreated_4108">
+    <value>Prozesse (eine netcoredbg-Sitzung pro Ziel)</value>
+  </data>
+<data name="Recreated_4109">
+    <value>Als aktiven Prozess auswählen</value>
+  </data>
+<data name="Recreated_4110">
+    <value>Weiter</value>
+  </data>
+<data name="Recreated_4111">
+    <value>Anhalten</value>
+  </data>
+<data name="Recreated_4112">
+    <value>Beenden</value>
+  </data>
+<data name="Recreated_4113">
+    <value>▶</value>
+  </data>
+<data name="Recreated_4114">
+    <value>Diesen Prozess fortsetzen</value>
+  </data>
+<data name="Recreated_4115">
+    <value>Diesen Prozess anhalten</value>
+  </data>
+<data name="Recreated_4116">
+    <value>↘</value>
+  </data>
+<data name="Recreated_4117">
+    <value>Diesen Prozess überspringen (F10)</value>
+  </data>
+<data name="Recreated_4118">
+    <value>⇘</value>
+  </data>
+<data name="Recreated_4119">
+    <value>In diesen Prozess einsteigen (F11)</value>
+  </data>
+<data name="Recreated_4120">
+    <value>↗</value>
+  </data>
+<data name="Recreated_4121">
+    <value>Aus diesem Prozess aussteigen (Umschalt+F11)</value>
+  </data>
+<data name="Recreated_4122">
+    <value>Diesen Prozess trennen (er läuft weiter)</value>
+  </data>
+<data name="Recreated_4123">
+    <value>Diesen Prozess beenden</value>
+  </data>
+<data name="Recreated_4124">
+    <value>Keine Prozesse. Starten oder anhängen, um eine Debugsitzung zu beginnen.</value>
+  </data>
+<data name="Recreated_4125">
+    <value>Threads durchsuchen (-i ID, -m Verwaltet, -cat Kategorie, -n Name, -o Ort, -s Zustand, -p Prozess)</value>
+  </data>
+<data name="Recreated_4126">
+    <value>ID</value>
+  </data>
+<data name="Recreated_4127">
+    <value>Verwaltet</value>
+  </data>
+<data name="Recreated_4128">
+    <value>Zustand</value>
+  </data>
+<data name="Recreated_4129">
+    <value>Prozess</value>
+  </data>
+<data name="Recreated_4130">
+    <value>Zu Thread wechseln</value>
+  </data>
+<data name="Recreated_4131">
+    <value>Umbenennen (Anzeigealias)…</value>
+  </data>
+<data name="Recreated_4132">
+    <value>Alle kopieren</value>
+  </data>
+<data name="Recreated_4133">
+    <value>Thread einfrieren</value>
+  </data>
+<data name="Recreated_4134">
+    <value>Diesen Thread einfrieren (erfordert Adapterfähigkeit supportsFreezeThread; sendet DAP-Anforderung freezeThread mit threadId).</value>
+  </data>
+<data name="Recreated_4135">
+    <value>Thread auftauen</value>
+  </data>
+<data name="Recreated_4136">
+    <value>Diesen Thread auftauen (erfordert Adapterfähigkeit supportsThawThread; sendet DAP-Anforderung thawThread mit threadId).</value>
+  </data>
+<data name="Recreated_4137">
+    <value>Keine Threads. Threads erscheinen, wenn das Debugziel pausiert.</value>
+  </data>
+<data name="Recreated_4138">
+    <value>Anzeige ▾</value>
+  </data>
+<data name="Recreated_4139">
+    <value>Anzeigeoptionen der Aufrufliste (persistiert)</value>
+  </data>
+<data name="Recreated_4140">
+    <value>Rückgabetyp (Token-zugeordnet)</value>
+  </data>
+<data name="Recreated_4141">
+    <value>Abstand des Befehlszeigers</value>
+  </data>
+<data name="Recreated_4142">
+    <value>Aufrufliste durchsuchen (Funktion, Datei, Modul)</value>
+  </data>
+<data name="Recreated_4143">
+    <value>Zu Rahmen wechseln</value>
+  </data>
+<data name="Recreated_4144">
+    <value>Zum Quellcode wechseln</value>
+  </data>
+<data name="Recreated_4145">
+    <value>Zum Quellcode wechseln (neuer Tab)</value>
+  </data>
+<data name="Recreated_4146">
+    <value>Zum Disassembly wechseln (IL-Ersatz)</value>
+  </data>
+<data name="Recreated_4147">
+    <value>Haltepunkt hinzufügen / umschalten</value>
+  </data>
+<data name="Recreated_4148">
+    <value>Nächste Anweisung setzen</value>
+  </data>
+<data name="Recreated_4149">
+    <value>Bis Rahmen entladen</value>
+  </data>
+<data name="Recreated_4150">
+    <value>Bearbeiten und Fortfahren</value>
+  </data>
+<data name="Recreated_4151">
+    <value>Abstand des Befehlszeigers anzeigen</value>
+  </data>
+<data name="Recreated_4152">
+    <value>Hexadezimale Anzeige</value>
+  </data>
+<data name="Recreated_4153">
+    <value>Ziffern-Separatoren</value>
+  </data>
+<data name="Recreated_4154">
+    <value>Visual Basic</value>
+  </data>
+<data name="Recreated_4155">
+    <value>Keine Aufrufliste. An einem Haltepunkt pausieren oder schrittweise ausführen, um Rahmen zu sehen.</value>
+  </data>
+<data name="Recreated_4156">
+    <value>Variablen</value>
+  </data>
+<data name="Recreated_4157">
+    <value>Lokale, Überwachungen, Autos und statische Felder aktualisieren</value>
+  </data>
+<data name="Recreated_4158">
+    <value>In Datei speichern…</value>
+  </data>
+<data name="Recreated_4159">
+    <value>Variablen und Überwachungen in eine Textdatei speichern</value>
+  </data>
+<data name="Recreated_4160">
+    <value>Lokale Variablen</value>
+  </data>
+<data name="Recreated_4161">
+    <value>Namen kopieren</value>
+  </data>
+<data name="Recreated_4162">
+    <value>Zur Überwachung hinzufügen</value>
+  </data>
+<data name="Recreated_4163">
+    <value>Wert bearbeiten…</value>
+  </data>
+<data name="Recreated_4164">
+    <value>Erweitern</value>
+  </data>
+<data name="Recreated_4165">
+    <value>Zusammenklappen</value>
+  </data>
+<data name="Recreated_4166">
+    <value>Alle erweitern</value>
+  </data>
+<data name="Recreated_4167">
+    <value>Alle zusammenklappen</value>
+  </data>
+<data name="Recreated_4168">
+    <value>Nur öffentliche Member anzeigen</value>
+  </data>
+<data name="Recreated_4169">
+    <value>Rohdatenlokale anzeigen</value>
+  </data>
+<data name="Recreated_4170">
+    <value>Vollständige Zeichenfolge</value>
+  </data>
+<data name="Recreated_4171">
+    <value>Rohe Objektstruktur anzeigen</value>
+  </data>
+<data name="Recreated_4172">
+    <value>Im Arbeitsspeicher anzeigen</value>
+  </data>
+<data name="Recreated_4173">
+    <value>„Nur öffentliche Member anzeigen“ umschalten</value>
+  </data>
+<data name="Recreated_4174">
+    <value>„Rohdatenlokale anzeigen“ umschalten</value>
+  </data>
+<data name="Recreated_4175">
+    <value>„Vollständige Zeichenfolge“ umschalten</value>
+  </data>
+<data name="Recreated_4176">
+    <value>„Rohe Objektstruktur anzeigen“ umschalten</value>
+  </data>
+<data name="Recreated_4177">
+    <value>Hexadezimale Anzeige umschalten</value>
+  </data>
+<data name="Recreated_4178">
+    <value>Ziffern-Separatoren umschalten</value>
+  </data>
+<data name="Recreated_4179">
+    <value>Arbeitsspeicher an der Variablenadresse lesen (DAP readMemory falls unterstützt, sonst ClrMD-Ersatz).</value>
+  </data>
+<data name="Recreated_4180">
+    <value>Keine Variablen. An einem Haltepunkt pausieren oder schrittweise ausführen, um lokale Variablen und Argumente zu prüfen.</value>
+  </data>
+<data name="Recreated_4181">
+    <value>Autos (abgeleitet)</value>
+  </data>
+<data name="Recreated_4182">
+    <value>Keine abgeleiteten Autos. Autos werten Namen aus der aktuellen Anweisung und lokalen Variablen im ausgewählten Rahmen aus (als abgeleitet gekennzeichnet).</value>
+  </data>
+<data name="Recreated_4183">
+    <value>Noch keine statischen Felder ausgewertet. In einem Rahmen mit geladenen Workspace-Assemblys pausieren und dann aktualisieren.</value>
+  </data>
+<data name="Recreated_4184">
+    <value>Rechtsklick für Aktionen</value>
+  </data>
+<data name="Recreated_4185">
+    <value>Ausdruck (z. B. a + b)</value>
+  </data>
+<data name="Recreated_4186">
+    <value>Ausdruck kopieren</value>
+  </data>
+<data name="Recreated_4187">
+    <value>Ausdruck einfügen</value>
+  </data>
+<data name="Recreated_4188">
+    <value>Auswerten</value>
+  </data>
+<data name="Recreated_4189">
+    <value>Den Ausdruck im ausgewählten Rahmen auswerten (Eingabetaste)</value>
+  </data>
+<data name="Recreated_4190">
+    <value>Das Auswertungsergebnis erscheint hier. Im Feld die Eingabetaste drücken, um auszuwerten.</value>
+  </data>
+<data name="Recreated_4191">
+    <value>Überwachungen</value>
+  </data>
+<data name="Recreated_4192">
+    <value>Überwachungslisten 1–4 (in AppSettings persistiert)</value>
+  </data>
+<data name="Recreated_4193">
+    <value>Überwachen 1</value>
+  </data>
+<data name="Recreated_4194">
+    <value>Überwachen 2</value>
+  </data>
+<data name="Recreated_4195">
+    <value>Überwachen 3</value>
+  </data>
+<data name="Recreated_4196">
+    <value>Überwachen 4</value>
+  </data>
+<data name="Recreated_4197">
+    <value>Alle neu auswerten</value>
+  </data>
+<data name="Recreated_4198">
+    <value>Jede Überwachung in allen Listen „Überwachen 1–4“ neu auswerten</value>
+  </data>
+<data name="Recreated_4199">
+    <value>Leeren</value>
+  </data>
+<data name="Recreated_4200">
+    <value>Die aktive Überwachungsliste leeren</value>
+  </data>
+<data name="Recreated_4201">
+    <value>Neu auswerten</value>
+  </data>
+<data name="Recreated_4202">
+    <value>Ausdruck bearbeiten…</value>
+  </data>
+<data name="Recreated_4203">
+    <value>Ergebnis bearbeiten…</value>
+  </data>
+<data name="Recreated_4204">
+    <value>Überwachung zur aktiven Liste hinzufügen</value>
+  </data>
+<data name="Recreated_4205">
+    <value>Arbeitsspeicher über DAP readMemory lesen, wenn der Adapter supportsReadMemoryRequest meldet.</value>
+  </data>
+<data name="Recreated_4206">
+    <value>Überwachung entfernen</value>
+  </data>
+<data name="Recreated_4207">
+    <value>✎</value>
+  </data>
+<data name="Recreated_4208">
+    <value>Überwachungsausdruck bearbeiten</value>
+  </data>
+<data name="Recreated_4209">
+    <value>Überwachung entfernen</value>
+  </data>
+<data name="Recreated_4210">
+    <value>Keine Überwachungen in dieser Liste. Einen Ausdruck auswerten oder eine Variable zu „Überwachen“ hinzufügen (Listen werden fensterübergreifend beibehalten).</value>
+  </data>
+<data name="Recreated_4211">
+    <value>Die sichtbare Ausgabe in die Zwischenablage kopieren</value>
+  </data>
+<data name="Recreated_4212">
+    <value>Das Ausgabeprotokoll leeren</value>
+  </data>
+<data name="Recreated_4213">
+    <value>stdout</value>
+  </data>
+<data name="Recreated_4214">
+    <value>stderr</value>
+  </data>
+<data name="Recreated_4215">
+    <value>Debugger</value>
+  </data>
+<data name="Recreated_4216">
+    <value>Module</value>
+  </data>
+<data name="Recreated_4217">
+    <value>Threads</value>
+  </data>
+<data name="Recreated_4218">
+    <value>Prozess</value>
+  </data>
+<data name="Recreated_4219">
+    <value>Ausnahmen</value>
+  </data>
+<data name="Recreated_4220">
+    <value>Modul geladen</value>
+  </data>
+<data name="Recreated_4221">
+    <value>Modul entladen</value>
+  </data>
+<data name="Recreated_4222">
+    <value>Schrittfilter</value>
+  </data>
+<data name="Recreated_4223">
+    <value>MDA</value>
+  </data>
+<data name="Recreated_4224">
+    <value>Prozess beendet</value>
+  </data>
+<data name="Recreated_4225">
+    <value>Thread beendet</value>
+  </data>
+<data name="Recreated_4226">
+    <value>Programmausgabe und Debuggermeldungen erscheinen hier.</value>
+  </data>
+<data name="Recreated_4227">
+    <value>Arbeitsspeicher 1–4 (jeder Prozess behält seine eigenen vier Puffer)</value>
+  </data>
+<data name="Recreated_4228">
+    <value>lokaler Puffer</value>
+  </data>
+<data name="Recreated_4229">
+    <value>Adresse</value>
+  </data>
+<data name="Recreated_4230">
+    <value>0x7f...</value>
+  </data>
+<data name="Recreated_4231">
+    <value>Byteinhalt</value>
+  </data>
+<data name="Recreated_4232">
+    <value>Los</value>
+  </data>
+<data name="Recreated_4233">
+    <value>Live-Prozessspeicher an der Adresse lesen (DAP readMemory falls unterstützt, sonst ClrMD-/OS-Speicherlesen)</value>
+  </data>
+<data name="Recreated_4234">
+    <value>Einzelmodule</value>
+  </data>
+<data name="Recreated_4235">
+    <value>Geladene Modul-Basis-/Größenbereiche über ClrMD laden</value>
+  </data>
+<data name="Recreated_4236">
+    <value>Modulbereiche (ClrMD)</value>
+  </data>
+<data name="Recreated_4237">
+    <value>Hex-Bytes (4D 5A) oder Text</value>
+  </data>
+<data name="Recreated_4238">
+    <value>◀</value>
+  </data>
+<data name="Recreated_4239">
+    <value>Vorheriges Vorkommen suchen</value>
+  </data>
+<data name="Recreated_4240">
+    <value>Nächstes Vorkommen suchen</value>
+  </data>
+<data name="Recreated_4241">
+    <value>Ausgewählte Arbeitsspeicherbytes kopieren</value>
+  </data>
+<data name="Recreated_4242">
+    <value>Speichern…</value>
+  </data>
+<data name="Recreated_4243">
+    <value>Den Arbeitsspeicherpuffer in eine Datei speichern</value>
+  </data>
+<data name="Recreated_4244">
+    <value>Oben eine Adresse eingeben und auf „Los“ klicken oder „Im Arbeitsspeicher anzeigen“ bei einer Variablen oder einem Modul verwenden. Änderungen werden an das Debugziel zurückgeschrieben, wenn die Engine Speicherschreibvorgänge unterstützt; andernfalls verbleiben sie in diesem lokalen Puffer.</value>
+  </data>
+<data name="Recreated_4245">
+    <value>Nativen Arbeitsspeicher an der Adresse disassemblieren (DAP disassemble falls unterstützt, sonst ClrMD + Iced.Intel)</value>
+  </data>
+<data name="Recreated_4246">
+    <value>Aktueller Rahmen</value>
+  </data>
+<data name="Recreated_4247">
+    <value>Am Befehlszeiger des ausgewählten Rahmens disassemblieren; wenn kein nativer IP vorhanden ist, wird verwaltetes IL als „IL (verwaltet)“ beschriftet angezeigt</value>
+  </data>
+<data name="Recreated_4248">
+    <value>Auf „Aktueller Rahmen“ klicken (oder eine Adresse eingeben), um zu disassemblieren. Wenn kein nativer Befehlszeiger vorhanden ist, wird verwaltetes IL ausdrücklich als „IL (verwaltet)“ angezeigt.</value>
+  </data>
+<data name="Recreated_4249">
+    <value>Prozesse: ein netcoredbg-Prozess pro Ziel. Einfrieren/Auftauen folgen den Adapterfähigkeiten; „Im Arbeitsspeicher anzeigen“ nutzt DAP readMemory mit ClrMD-Ersatz; „Bis Rahmen entladen“ ist deaktiviert (keine DAP-Entsprechung).</value>
+  </data>
+<data name="Recreated_4250">
+    <value>Programm debuggen</value>
+  </data>
+<data name="Recreated_4251">
+    <value>Zuletzt verwendet</value>
+  </data>
+<data name="Recreated_4252">
+    <value>Aktuelles hinzufügen</value>
+  </data>
+<data name="Recreated_4253">
+    <value>Ausführbare Datei</value>
+  </data>
+<data name="Recreated_4254">
+    <value>Pfad zu einer .dll oder ausführbaren Datei</value>
+  </data>
+<data name="Recreated_4255">
+    <value>…</value>
+  </data>
+<data name="Recreated_4256">
+    <value>Nach einem Programm suchen</value>
+  </data>
+<data name="Recreated_4257">
+    <value>Arbeitsverzeichnis</value>
+  </data>
+<data name="Recreated_4258">
+    <value>Nach einem Arbeitsverzeichnis suchen</value>
+  </data>
+<data name="Recreated_4259">
+    <value>Keine Umgebungsvariablen</value>
+  </data>
+<data name="Recreated_4260">
+    <value>Umgebungsvariablen bearbeiten</value>
+  </data>
+<data name="Recreated_4261">
+    <value>Laufzeitversion</value>
+  </data>
+<data name="Recreated_4262">
+    <value>Anhalten bei</value>
+  </data>
+<data name="Recreated_4263">
+    <value>Ausführbaren Host verwenden</value>
+  </data>
+<data name="Recreated_4264">
+    <value>dotnet-Hostprogramm (optional)</value>
+  </data>
+<data name="Recreated_4265">
+    <value>Nach einem Hostprogramm suchen</value>
+  </data>
+<data name="Recreated_4266">
+    <value>Hostargumente</value>
+  </data>
+<data name="Recreated_4267">
+    <value>exec</value>
+  </data>
+<data name="Recreated_4268">
+    <value>Zeitlimit</value>
+  </data>
+<data name="Recreated_4269">
+    <value>Debugger-Agent</value>
+  </data>
+<data name="Recreated_4270">
+    <value>127.0.0.1</value>
+  </data>
+<data name="Recreated_4271">
+    <value>Agent-Port</value>
+  </data>
+<data name="Recreated_4272">
+    <value>Debugger-Agent-Port (0 = freien Port auswählen)</value>
+  </data>
+<data name="Recreated_4273">
+    <value>Der Prozess ist bereits angehalten</value>
+  </data>
+<data name="Recreated_4274">
+    <value>Mono-Programm</value>
+  </data>
+<data name="Recreated_4275">
+    <value>mono (PATH) oder vollständiger Pfad (optional)</value>
+  </data>
+<data name="Recreated_4276">
+    <value>Nach einem Mono-Programm suchen</value>
+  </data>
+<data name="Recreated_4277">
+    <value>Verbindungszeitlimit</value>
+  </data>
+<data name="Recreated_4278">
+    <value>0 (Standard) Sekunden</value>
+  </data>
+<data name="Recreated_4279">
+    <value>.NET startet über netcoredbg (Laufzeitversion wird auf DOTNET_ROLL_FORWARD abgebildet); Unity/Unity Connect/.NET Framework verwenden den Mono-Soft-Debugger; Windows .NET Framework verwendet CLR CorDebug. CreateProcess hält so früh an, wie die gewählte Engine es unterstützt.</value>
+  </data>
+<data name="Recreated_4280">
+    <value>Haltepunkteinstellungen</value>
+  </data>
+<data name="Recreated_4281">
+    <value>An Funktion anhalten (DAP setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4282">
+    <value>Nach einer Quelldatei suchen</value>
+  </data>
+<data name="Recreated_4283">
+    <value>Zeile</value>
+  </data>
+<data name="Recreated_4284">
+    <value>13</value>
+  </data>
+<data name="Recreated_4285">
+    <value>Funktion</value>
+  </data>
+<data name="Recreated_4286">
+    <value>Namespace.Type::Method oder Namespace.Type.Method</value>
+  </data>
+<data name="Recreated_4287">
+    <value>Kommagetrennte Beschriftungen (optional)</value>
+  </data>
+<data name="Recreated_4288">
+    <value>Haltepunkt aktiviert</value>
+  </data>
+<data name="Recreated_4289">
+    <value>Bedingter Ausdruck</value>
+  </data>
+<data name="Recreated_4290">
+    <value>Ausdruck, z. B. a &gt; 0</value>
+  </data>
+<data name="Recreated_4291">
+    <value>„Ist wahr“ hält an, wenn der Ausdruck wahr ist; „Bei Änderung“ speichert den Wert beim ersten Treffer und hält nur an, wenn er sich bei einem späteren Treffer ändert.</value>
+  </data>
+<data name="Recreated_4292">
+    <value>Trefferanzahl</value>
+  </data>
+<data name="Recreated_4293">
+    <value>1</value>
+  </data>
+<data name="Recreated_4294">
+    <value>Beim N-ten Treffer anhalten (=), bei jedem Vielfachen von N („Ist ein Vielfaches von“) oder bei jedem Treffer ab N (&gt;=). Der Mindestwert ist 1.</value>
+  </data>
+<data name="Recreated_4295">
+    <value>z. B. ProcessId == 0x1234 &amp;&amp; ThreadName == "Main Thread"</value>
+  </data>
+<data name="Recreated_4296">
+    <value>Hilfe zum Filterausdruck</value>
+  </data>
+<data name="Recreated_4297">
+    <value>Der netcoredbg-DAP-Adapter besitzt kein natives Haltepunkt-Filterfeld. dnSpy Next wertet diesen Ausdruck bei jedem Treffer clientseitig mit MachineName, ProcessId, ProcessName, ThreadId und ThreadName aus.</value>
+  </data>
+<data name="Recreated_4298">
+    <value>Protokollmeldung</value>
+  </data>
+<data name="Recreated_4299">
+    <value>Ausführung fortsetzen</value>
+  </data>
+<data name="Recreated_4300">
+    <value>Protokollmeldung, z. B. a={a}, b={b}</value>
+  </data>
+<data name="Recreated_4301">
+    <value>Hilfe zu Protokollmeldung / Tracepunkt</value>
+  </data>
+<data name="Recreated_4302">
+    <value>Ausnahmeeinstellungen</value>
+  </data>
+<data name="Recreated_4303">
+    <value>Suchen: Klartext oder -n Name / -cat Kategorie / -c Bedingungen</value>
+  </data>
+<data name="Recreated_4304">
+    <value>Nur aktivierte anzeigen</value>
+  </data>
+<data name="Recreated_4305">
+    <value>Nur aktivierte Ausnahmen anzeigen</value>
+  </data>
+<data name="Recreated_4306">
+    <value>Suche zurücksetzen</value>
+  </data>
+<data name="Recreated_4307">
+    <value>Suche löschen</value>
+  </data>
+<data name="Recreated_4308">
+    <value>Hilfe zur Suchsyntax</value>
+  </data>
+<data name="Recreated_4309">
+    <value>Kategorie hinzufügen</value>
+  </data>
+<data name="Recreated_4310">
+    <value>Namen eines Ausnahmetyps oder einen Dezimal-/0x-Code für COM-/HRESULT-Ausnahmen eingeben</value>
+  </data>
+<data name="Recreated_4311">
+    <value>Hinzufügen</value>
+  </data>
+<data name="Recreated_4312">
+    <value>Ausnahme zu der Liste hinzufügen</value>
+  </data>
+<data name="Recreated_4313">
+    <value>Die ausgewählte Ausnahme aus der Liste entfernen</value>
+  </data>
+<data name="Recreated_4314">
+    <value>Bedingungen bearbeiten…</value>
+  </data>
+<data name="Recreated_4315">
+    <value>Ausnahmebedingungen bearbeiten</value>
+  </data>
+<data name="Recreated_4316">
+    <value>Sichtbare aktivieren</value>
+  </data>
+<data name="Recreated_4317">
+    <value>Alle Ausnahmen aktivieren, die den aktuellen Suchkriterien entsprechen</value>
+  </data>
+<data name="Recreated_4318">
+    <value>Sichtbare deaktivieren</value>
+  </data>
+<data name="Recreated_4319">
+    <value>Alle Ausnahmen deaktivieren, die den aktuellen Suchkriterien entsprechen</value>
+  </data>
+<data name="Recreated_4320">
+    <value>Alle Ausnahmen aktivieren bzw. deaktivieren, die mit den aktuellen Suchkriterien übereinstimmen</value>
+  </data>
+<data name="Recreated_4321">
+    <value>Bei allen Ausnahmen anhalten (auch behandelten)</value>
+  </data>
+<data name="Recreated_4322">
+    <value>Die Suche unterstützt -n Name, -cat Kategorie, -c Bedingungen und -option!-Verneinung.</value>
+  </data>
+<data name="Recreated_4323">
+    <value>Standard wiederherstellen</value>
+  </data>
+<data name="Recreated_4324">
+    <value>Standardeinstellungen für Liste wiederherstellen</value>
+  </data>
+<data name="Recreated_4325">
+    <value>Unterbrechen wenn ausgelöst</value>
+  </data>
+<data name="Recreated_4326">
+    <value>Ausnahmetyp</value>
+  </data>
+<data name="Recreated_4327">
+    <value>Bedingungen</value>
+  </data>
+<data name="Recreated_4328">
+    <value>Anhalten, wenn diese Ausnahme ausgelöst wird (auch wenn sie abgefangen wird)</value>
+  </data>
+<data name="Recreated_4329">
+    <value>Keine Ausnahmetypen stimmen mit dem Suchfilter überein.</value>
+  </data>
+<data name="Recreated_4330">
+    <value>Änderungen gelten sofort für die aktive Debugsitzung und werden beim nächsten Start wiederverwendet. Doppelklicken Sie auf eine Ausnahme, um Bedingungen zu bearbeiten.</value>
+  </data>
+<data name="Recreated_4331">
+    <value>Suchen: Klartext oder -n Name / -p Pfad / -s Symbolstatus / -v Version</value>
+  </data>
+<data name="Recreated_4332">
+    <value>Aufsteigend</value>
+  </data>
+<data name="Recreated_4333">
+    <value>Symbolstatus</value>
+  </data>
+<data name="Recreated_4334">
+    <value>Optimiert</value>
+  </data>
+<data name="Recreated_4335">
+    <value>Benutzercode</value>
+  </data>
+<data name="Recreated_4336">
+    <value>Größe</value>
+  </data>
+<data name="Recreated_4337">
+    <value>Ladereihenfolge</value>
+  </data>
+<data name="Recreated_4338">
+    <value>Dateiname kopieren</value>
+  </data>
+<data name="Recreated_4339">
+    <value>Enthaltenden Ordner öffnen</value>
+  </data>
+<data name="Recreated_4340">
+    <value>Zum Modul wechseln</value>
+  </data>
+<data name="Recreated_4341">
+    <value>Modul laden</value>
+  </data>
+<data name="Recreated_4342">
+    <value>Modul aus Arbeitsspeicher öffnen</value>
+  </data>
+<data name="Recreated_4343">
+    <value>Alle laden</value>
+  </data>
+<data name="Recreated_4344">
+    <value>Modul speichern…</value>
+  </data>
+<data name="Recreated_4345">
+    <value>Arbeitsspeicher 1</value>
+  </data>
+<data name="Recreated_4346">
+    <value>Arbeitsspeicher 2</value>
+  </data>
+<data name="Recreated_4347">
+    <value>Arbeitsspeicher 3</value>
+  </data>
+<data name="Recreated_4348">
+    <value>Arbeitsspeicher 4</value>
+  </data>
+<data name="Recreated_4349">
+    <value>Noch keine Module geladen.</value>
+  </data>
+<data name="Recreated_4350">
+    <value>Modulhaltepunkte (Platzhalter: NamePattern / PathPattern; in AppSettings persistiert)</value>
+  </data>
+<data name="Recreated_4351">
+    <value>XML importieren…</value>
+  </data>
+<data name="Recreated_4352">
+    <value>XML exportieren…</value>
+  </data>
+<data name="Recreated_4353">
+    <value>Aktiviert</value>
+  </data>
+<data name="Recreated_4354">
+    <value>Modulplatzhalter (*.dll)</value>
+  </data>
+<data name="Recreated_4355">
+    <value>Pfadplatzhalter (optional)</value>
+  </data>
+<data name="Recreated_4356">
+    <value>Reihenfolge</value>
+  </data>
+<data name="Recreated_4357">
+    <value>Sortierreihenfolge</value>
+  </data>
+<data name="Recreated_4358">
+    <value>Type::.cctor</value>
+  </data>
+<data name="Recreated_4359">
+    <value>Dynamisch</value>
+  </data>
+<data name="Recreated_4360">
+    <value>Im Speicher</value>
+  </data>
+<data name="Recreated_4361">
+    <value>Geladen</value>
+  </data>
+<data name="Recreated_4362">
+    <value>Ladereihenfolge</value>
+  </data>
+<data name="Recreated_4363">
+    <value>AppDomain</value>
+  </data>
+<data name="Recreated_4364">
+    <value>Platzhalter</value>
+  </data>
+<data name="Recreated_4365">
+    <value>An den Prozess anhängen</value>
+  </data>
+<data name="Recreated_4366">
+    <value>Suchen: Klartext oder -p Prozess / -i ID / -t Titel / -T Typ / -a Architektur / -f Dateiname / -c Befehlszeile</value>
+  </data>
+<data name="Recreated_4367">
+    <value>Nur verwaltete</value>
+  </data>
+<data name="Recreated_4368">
+    <value>Nur verwaltete .NET-Prozesse anzeigen, die über /proc/PID/maps und exe erkannt werden</value>
+  </data>
+<data name="Recreated_4369">
+    <value>Titel</value>
+  </data>
+<data name="Recreated_4370">
+    <value>Arch</value>
+  </data>
+<data name="Recreated_4371">
+    <value>Dateiname</value>
+  </data>
+<data name="Recreated_4372">
+    <value>Kommandozeile</value>
+  </data>
+<data name="Recreated_4373">
+    <value>Keine laufenden Prozesse entsprechen dem Filter.</value>
+  </data>
+<data name="Recreated_4374">
+    <value>ℹ</value>
+  </data>
+<data name="Recreated_4375">
+    <value>Bedingungen bearbeiten</value>
+  </data>
+<data name="Recreated_4376">
+    <value>Und</value>
+  </data>
+<data name="Recreated_4377">
+    <value>Modulname, z. B. MyAssembly.dll</value>
+  </data>
+<data name="Recreated_4378">
+    <value>Diese Bedingung entfernen</value>
+  </data>
+<data name="Recreated_4379">
+    <value>Keine Bedingungen. Auf „Bedingung hinzufügen“ klicken, um eine Modulnamen-Bedingung hinzuzufügen.</value>
+  </data>
+<data name="Recreated_4380">
+    <value>Modulbedingungen werden von dnSpy Next clientseitig nach dem Ausnahmehalt durchgesetzt (wertet $exception aus und setzt automatisch fort, wenn eine Bedingung fehlschlägt); netcoredbg-DAP-Filter unterstützen nur exakte Ausnahmetypnamen.</value>
+  </data>
+<data name="Recreated_4381">
+    <value>Bedingung hinzufügen</value>
+  </data>
+<data name="Recreated_4382">
+    <value>Umgebungsvariablen</value>
+  </data>
+<data name="Recreated_4383">
+    <value>Mehrere hinzufügen: KEY1=value1;KEY2="quoted;value";</value>
+  </data>
+<data name="Recreated_4384">
+    <value>Mehrere hinzufügen</value>
+  </data>
+<data name="Recreated_4385">
+    <value>Ein oder mehrere KEY=value-Einträge, getrennt durch ';', analysieren (in Anführungszeichen gesetzte Werte dürfen ';' enthalten)</value>
+  </data>
+<data name="Recreated_4386">
+    <value>Schlüssel</value>
+  </data>
+<data name="Recreated_4387">
+    <value>NAME</value>
+  </data>
+<data name="Recreated_4388">
+    <value>Wert</value>
+  </data>
+<data name="Recreated_4389">
+    <value>Keine Umgebungsvariablen. Auf „Hinzufügen“ klicken, um eine zu erstellen.</value>
+  </data>
+<data name="Recreated_4390">
+    <value>Auf Original zurücksetzen</value>
+  </data>
+<data name="Recreated_4391">
+    <value>Suchhilfe</value>
+  </data>
+<data name="Recreated_4392">
+    <value>Hilfe zum Filterausdruck</value>
+  </data>
+<data name="Recreated_4393">
+    <value>Hilfe zur Protokollmeldung</value>
+  </data>
+<data name="Recreated_4394">
+    <value>Debug Erleichterung für ein Abbild</value>
+  </data>
+<data name="Recreated_4395">
+    <value>{0} Modul(e) in den Workspace geladen.</value>
+  </data>
+<data name="Recreated_4396">
+    <value>Workspace-Dateidialoge sind in diesem Fenster nicht verfügbar.</value>
+  </data>
+<data name="Recreated_4397">
+    <value>Modulhaltepunkte importieren</value>
+  </data>
+<data name="Recreated_4398">
+    <value>{0} Modulhaltepunkt(e) importiert.</value>
+  </data>
+<data name="Recreated_4399">
+    <value>Import fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4400">
+    <value>Modulhaltepunkte exportieren</value>
+  </data>
+<data name="Recreated_4401">
+    <value>{0} Modulhaltepunkt(e) nach {1} exportiert.</value>
+  </data>
+<data name="Recreated_4402">
+    <value>Export fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4403">
+    <value>Den Arbeitsspeicherbereich an dieser Adresse öffnen (DAP readMemory falls unterstützt, sonst ClrMD-Ersatz).</value>
+  </data>
+<data name="Recreated_4404">
+    <value>„Im Arbeitsspeicher anzeigen“ ist nicht verfügbar: Diese Variable besitzt keine Speicheradresse (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4405">
+    <value>Kein Arbeitsspeicherpuffer zum Speichern.</value>
+  </data>
+<data name="Recreated_4406">
+    <value>Arbeitsspeicher speichern</value>
+  </data>
+<data name="Recreated_4407">
+    <value>Speichern fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4408">
+    <value>Haltepunkte exportieren</value>
+  </data>
+<data name="Recreated_4409">
+    <value>Nach {0} exportiert.</value>
+  </data>
+<data name="Recreated_4410">
+    <value>Quelle {0}:{1} geöffnet.</value>
+  </data>
+<data name="Recreated_4411">
+    <value>Quelle {0}:{1} konnte nicht geöffnet werden.</value>
+  </data>
+<data name="Recreated_4412">
+    <value>Wechseln zur Quelle fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4413">
+    <value>„Bis Cursor ausführen“ erfordert ein geöffnetes Dokument, das die Quellzeile des Rahmens zuordnet.</value>
+  </data>
+<data name="Recreated_4414">
+    <value>„Bis Cursor ausführen“ fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4415">
+    <value>Umgebung aktualisiert ({0}).</value>
+  </data>
+<data name="Recreated_4416">
+    <value>Ausgewählte Haltepunkte exportieren</value>
+  </data>
+<data name="Recreated_4417">
+    <value>Passende Haltepunkte exportieren</value>
+  </data>
+<data name="Recreated_4418">
+    <value>Haltepunkte importieren</value>
+  </data>
+<data name="Recreated_4419">
+    <value>„Nächste Anweisung setzen“ erfordert einen ausgewählten Stapelrahmen mit Quellposition.</value>
+  </data>
+<data name="Recreated_4420">
+    <value>Zielquellzeile in {0} (derzeit angehalten in Zeile {1}):</value>
+  </data>
+<data name="Recreated_4421">
+    <value>Zeile</value>
+  </data>
+<data name="Recreated_4422">
+    <value>Geben Sie eine positive Zeilennummer für „Nächste Anweisung setzen“ ein.</value>
+  </data>
+<data name="Recreated_4423">
+    <value>Thread umbenennen</value>
+  </data>
+<data name="Recreated_4424">
+    <value>Anzeigealias für Thread #{0} ({1}):</value>
+  </data>
+<data name="Recreated_4425">
+    <value>Alias (leer zum Entfernen)</value>
+  </data>
+<data name="Recreated_4426">
+    <value>„Bis Cursor ausführen“ erfordert eine geöffnete Hauptfensterintegration.</value>
+  </data>
+<data name="Recreated_4427">
+    <value>Überwachungsergebnis bearbeiten</value>
+  </data>
+<data name="Recreated_4428">
+    <value>Neues Ergebnis für '{0}':</value>
+  </data>
+<data name="Recreated_4429">
+    <value>Überwachungsausdruck bearbeiten</value>
+  </data>
+<data name="Recreated_4430">
+    <value>Ausdruck für Überwachung '{0}':</value>
+  </data>
+<data name="Recreated_4431">
+    <value>Ausdruck</value>
+  </data>
+<data name="Recreated_4432">
+    <value>Variablen speichern</value>
+  </data>
+<data name="Recreated_4433">
+    <value>Variablen nach {0} gespeichert.</value>
+  </data>
+<data name="Recreated_4434">
+    <value>Speichern der Variablen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4435">
+    <value>Wert bearbeiten</value>
+  </data>
+<data name="Recreated_4436">
+    <value>Neuer Wert für {0} (aktuell: {1}):</value>
+  </data>
+<data name="Recreated_4437">
+    <value>Verwenden Sie -option! &lt;text&gt;, um alles zuzuordnen, was den Text NICHT enthält (z. B. -{0}! &lt;text&gt;).</value>
+  </data>
+<data name="Recreated_4438">
+    <value>Präfixtoken wie p:&lt;text&gt; werden als Alias für -p &lt;text&gt; akzeptiert.</value>
+  </data>
+<data name="Recreated_4439">
+    <value>An Funktion anhalten</value>
+  </data>
+<data name="Recreated_4440">
+    <value>(keine Funktion)</value>
+  </data>
+<data name="Recreated_4441">
+    <value>(keine Datei)</value>
+  </data>
+<data name="Recreated_4442">
+    <value>Trifft zu</value>
+  </data>
+<data name="Recreated_4443">
+    <value>Bei Änderung</value>
+  </data>
+<data name="Recreated_4444">
+    <value>Ist ein Mehrfaches von</value>
+  </data>
+<data name="Recreated_4445">
+    <value>Beispiel: $CALLERTOKEN: string: {s}</value>
+  </data>
+<data name="Recreated_4446">
+    <value>Verwenden Sie {xxx} um den Ausdruck xxx auszuwerten</value>
+  </data>
+<data name="Recreated_4447">
+    <value>Escapesequenzen: \\ \$ \{ \} \a \b \f \n \r \t \v</value>
+  </data>
+<data name="Recreated_4448">
+    <value>Die folgenden Schlüsselwörter können verwendet werden:</value>
+  </data>
+<data name="Recreated_4449">
+    <value>{expression}-Platzhalter werden im aktuellen Rahmen ausgewertet. $PID, $PNAME, $TID, $TNAME, $FUNCTION, $CALLER und $CALLSTACK werden clientseitig aus der Live-Debugsitzung formatiert; $ADDRESS*, $ADID, $BPADDR und $MID haben keine DAP-Entsprechung und liefern leer.</value>
+  </data>
+<data name="Recreated_4450">
+    <value>Schreibt die Meldung (mit im aktuellen Rahmen ausgewerteten {expression}-Werten) in den Ausgabebereich und setzt die Ausführung fort.</value>
+  </data>
+<data name="Recreated_4451">
+    <value>Schreibt die Meldung und hält am Haltepunkt an (Anhalten und Meldung ausgeben).</value>
+  </data>
+<data name="Recreated_4452">
+    <value>Geben Sie einen Funktionsnamen ein (z. B. Namespace.Type::Method oder Namespace.Type.Method).</value>
+  </data>
+<data name="Recreated_4453">
+    <value>Funktionsnamen dürfen keine Leerzeichen enthalten.</value>
+  </data>
+<data name="Recreated_4454">
+    <value>Geben Sie einen Quelldateipfad ein.</value>
+  </data>
+<data name="Recreated_4455">
+    <value>Die Zeile muss eine positive Zahl sein.</value>
+  </data>
+<data name="Recreated_4456">
+    <value>Geben Sie einen Bedingungsausdruck ein oder deaktivieren Sie „Bedingter Ausdruck“.</value>
+  </data>
+<data name="Recreated_4457">
+    <value>Die Trefferanzahl muss eine positive Ganzzahl sein (z. B. 3).</value>
+  </data>
+<data name="Recreated_4458">
+    <value>Geben Sie eine Protokollmeldung ein oder deaktivieren Sie „Protokollmeldung“.</value>
+  </data>
+<data name="Recreated_4459">
+    <value>Protokollmeldung: {0}</value>
+  </data>
+<data name="Recreated_4460">
+    <value>1 Umgebungsvariable</value>
+  </data>
+<data name="Recreated_4461">
+    <value>{0} Umgebungsvariablen</value>
+  </data>
+<data name="Recreated_4462">
+    <value>Ungültige Umgebungszeichenfolge.</value>
+  </data>
+<data name="Recreated_4463">
+    <value>Namen von Umgebungsvariablen dürfen nicht leer sein.</value>
+  </data>
+<data name="Recreated_4464">
+    <value>Der Name der Umgebungsvariablen '{0}' darf kein '=' enthalten.</value>
+  </data>
+<data name="Recreated_4465">
+    <value>Der Name der Umgebungsvariablen '{0}' darf keine Leerzeichen enthalten.</value>
+  </data>
+<data name="Recreated_4466">
+    <value>Doppelte Umgebungsvariable '{0}'.</value>
+  </data>
+<data name="Recreated_4467">
+    <value>Nicht unterbrechen</value>
+  </data>
+<data name="Recreated_4468">
+    <value>Prozess erzeugen</value>
+  </data>
+<data name="Recreated_4469">
+    <value>Einstiegspunkt</value>
+  </data>
+<data name="Recreated_4470">
+    <value>Modul-.cctor oder Einstiegspunkt</value>
+  </data>
+<data name="Recreated_4471">
+    <value>Automatisch erkennen</value>
+  </data>
+<data name="Recreated_4472">
+    <value>Debug-Engine: .NET-Programme werden über den netcoredbg-DAP-Adapter (dotnet-Host) gestartet.</value>
+  </data>
+<data name="Recreated_4473">
+    <value>Debug-Engine: .NET Framework-Programme werden über die Windows-CLR-CorDebug-Engine gedebuggt.</value>
+  </data>
+<data name="Recreated_4474">
+    <value>Debug-Engine: .NET Framework-Assemblys laufen unter Mono und werden über den Mono-Soft-Debugger gedebuggt.</value>
+  </data>
+<data name="Recreated_4475">
+    <value>Debug-Engine: startet den Unity-Player mit Mono-Debugger-Agent-Umgebungsvariablen (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) und verbindet sich mit seinem Soft-Debugger.</value>
+  </data>
+<data name="Recreated_4476">
+    <value>Debug-Engine: verbindet sich mit einem laufenden Unity-/Mono-Debugger-Agent (Standardport 55555, der Port der Unity-gepatchten mono.dll).</value>
+  </data>
+<data name="Recreated_4477">
+    <value>Diese Debug-Engine ist in diesem Build nicht verfügbar.</value>
+  </data>
+<data name="Recreated_4478">
+    <value>Startet das Programm, ohne am Einstieg anzuhalten.</value>
+  </data>
+<data name="Recreated_4479">
+    <value>Hält am Programmeinstiegspunkt an (stopAtEntry=true / VM-Start).</value>
+  </data>
+<data name="Recreated_4480">
+    <value>Hält bei der Prozesserstellung an: Die Debug-Engine pausiert so früh wie möglich (Prozesserstellungsereignis für CorDebug/Mono, frühester Startstopp für netcoredbg).</value>
+  </data>
+<data name="Recreated_4481">
+    <value>Hält am Einstieg an (stopAtEntry=true) und setzt einen echten Funktionshaltepunkt am Programmeinstiegspunkt / Modul-.cctor, abgeleitet aus den Workspace-Metadaten.</value>
+  </data>
+<data name="Recreated_4482">
+    <value>(nicht festgelegt)</value>
+  </data>
+<data name="Recreated_4483">
+    <value>Geben Sie einen Programmpfad ein (eine .dll oder ausführbare Datei).</value>
+  </data>
+<data name="Recreated_4484">
+    <value>Die Datei existiert nicht</value>
+  </data>
+<data name="Recreated_4485">
+    <value>Ungültiger Programmpfad: {0}</value>
+  </data>
+<data name="Recreated_4486">
+    <value>Der Programmpfad ist ein Verzeichnis, kein Programm.</value>
+  </data>
+<data name="Recreated_4487">
+    <value>Programm nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_4488">
+    <value>Ungültiger Hostpfad: {0}</value>
+  </data>
+<data name="Recreated_4489">
+    <value>Hostprogramm nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_4490">
+    <value>Arbeitsverzeichnis nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_4491">
+    <value>Ungültiges Arbeitsverzeichnis: {0}</value>
+  </data>
+<data name="Recreated_4492">
+    <value>Das Zeitlimit muss eine nicht negative Ganzzahl in Sekunden sein.</value>
+  </data>
+<data name="Recreated_4493">
+    <value>Der Verbindungsport muss zwischen 0 (automatisch) und 65535 liegen.</value>
+  </data>
+<data name="Recreated_4494">
+    <value>Unity Connect erfordert einen positiven Verbindungsport (Standard 55555).</value>
+  </data>
+<data name="Recreated_4495">
+    <value>Geben Sie die Adresse des Debugger-Agents ein (z. B. 127.0.0.1).</value>
+  </data>
+<data name="Recreated_4496">
+    <value>Mono-Programm nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_4497">
+    <value>Ungültiger Pfad zum Mono-Programm: {0}</value>
+  </data>
+<data name="Recreated_4498">
+    <value>64-Bit</value>
+  </data>
+<data name="Recreated_4499">
+    <value>32-Bit</value>
+  </data>
+<data name="Recreated_4500">
+    <value>Architekturkonflikt: Das Programm ist {0}, der Debugger-Host jedoch {1}.</value>
+  </data>
+<data name="Recreated_4501">
+    <value>Die Datei ist kein gültiges PE-Abbild.</value>
+  </data>
+<data name="Recreated_4502">
+    <value>Das Programm enthält keinen CLR-Header; netcoredbg debuggt nur verwaltete .NET-Assemblys.</value>
+  </data>
+<data name="Recreated_4503">
+    <value>Modulname gleich</value>
+  </data>
+<data name="Recreated_4504">
+    <value>Modulname ungleich</value>
+  </data>
+<data name="Recreated_4505" xml:space="preserve">
+    <value> Und </value>
+  </data>
+<data name="Recreated_4506">
+    <value>Keine Bedingungen. Bedingungen für Modulnamen-Gleichheit/Ungleichheit werden von dnSpy Next clientseitig nach einem Ausnahmehalt durchgesetzt; netcoredbg-DAP-Filter unterstützen nur vollständige Ausnahmetypnamen.</value>
+  </data>
+<data name="Recreated_4507">
+    <value>{0}
+Modulbedingungen werden von dnSpy Next clientseitig durchgesetzt (wertet $exception nach dem Halt aus und setzt automatisch fort, wenn eine Bedingung fehlschlägt); netcoredbg-DAP-Filter unterstützen nur vollständige Ausnahmetypnamen.</value>
+  </data>
+<data name="Recreated_4508">
+    <value>Ausnahmecode (z. B. 0x80004005 oder -2147467259)</value>
+  </data>
+<data name="Recreated_4509">
+    <value>Ausnahmetypname (z. B. System.ArgumentException)</value>
+  </data>
+<data name="Recreated_4510">
+    <value>{0} von {1} Ausnahmetypen aktiviert</value>
+  </data>
+<data name="Recreated_4511">
+    <value>{0} Typen</value>
+  </data>
+<data name="Recreated_4512">
+    <value>{0} von {1} Typen</value>
+  </data>
+<data name="Recreated_4513">
+    <value>Nach einer Ausnahme suchen</value>
+  </data>
+<data name="Recreated_4514">
+    <value>Adapter: Der Filter 'all' hält bei jeder ausgelösten Ausnahme an (auch bei abgefangenen Ausnahmen). Bedingungen je Ausnahme werden im Modell gespeichert, aber von netcoredbg DAP nicht unterstützt.</value>
+  </data>
+<data name="Recreated_4515">
+    <value>Adapter: Ausnahmetypfilter werden über filterOptions unterstützt (Filter: {0}). Aktivierte Typen halten bei Auslösung an (auch wenn abgefangen). Modulbedingungen je Typ werden von dnSpy Next clientseitig nach dem Halt durchgesetzt ($exception-Auswertung + automatisches Fortsetzen).</value>
+  </data>
+<data name="Recreated_4516">
+    <value>Adapter: filterOptions (Ausnahmefilter je Typ) werden von diesem Adapter nicht unterstützt. Nur der Filter 'all' ist verfügbar.</value>
+  </data>
+<data name="Recreated_4517">
+    <value>Adapterfähigkeiten werden beim Start einer Debugsitzung gelesen. netcoredbg unterstützt Ausnahmefilter je Typ (filterId 'all' + vollständiger Typname) und den Filter 'all'; fein granulare Bedingungen werden nicht unterstützt.</value>
+  </data>
+<data name="Recreated_4518">
+    <value>Geben Sie einen Ausnahmecode ein (z. B. 0x80004005).</value>
+  </data>
+<data name="Recreated_4519">
+    <value>Geben Sie einen Ausnahmetypnamen ein (z. B. System.ArgumentException).</value>
+  </data>
+<data name="Recreated_4520">
+    <value>'{0}' befindet sich bereits in der Ausnahmeliste.</value>
+  </data>
+<data name="Recreated_4521">
+    <value>Ausnahmetypnamen dürfen keine Leerzeichen enthalten.</value>
+  </data>
+<data name="Recreated_4522">
+    <value>Kein verwalteter .NET-, Mono-, Unity- oder .NET Framework-Prozess. Unterstützte Anhängeziele sind CoreCLR (.NET), Mono, Unity-Player/-Editoren und Windows-CLR-Prozesse von .NET Framework.</value>
+  </data>
+<data name="Recreated_4523">
+    <value>Unity (Mono)</value>
+  </data>
+<data name="Recreated_4524">
+    <value>Mono (.NET Framework)</value>
+  </data>
+<data name="Recreated_4525">
+    <value>Verwaltet (.NET)</value>
+  </data>
+<data name="Recreated_4526">
+    <value>Nativ</value>
+  </data>
+<data name="Recreated_4527">
+    <value>{0} ausgewählt</value>
+  </data>
+<data name="Recreated_4528">
+    <value>1 Prozess</value>
+  </data>
+<data name="Recreated_4529">
+    <value>{0} Prozesse</value>
+  </data>
+<data name="Recreated_4530">
+    <value>{0} von {1} Prozessen</value>
+  </data>
+<data name="Recreated_4531">
+    <value>Verwenden Sie ein 64-Bit-dnSpy, um an 64-Bit-Prozesse anzuhängen.</value>
+  </data>
+<data name="Recreated_4532">
+    <value>Verwenden Sie ein 32-Bit-dnSpy, um an 32-Bit-Prozesse anzuhängen.</value>
+  </data>
+<data name="Recreated_4533">
+    <value>Nach einem Prozess suchen</value>
+  </data>
+<data name="Recreated_4534">
+    <value>Der Filter gleicht Spalten mit -p (Prozess), -i (ID), -t (Titel), -T (Typ), -a (Architektur), -f (Dateiname), -c (Befehlszeile) oder Klartext ab. „Aktualisieren“ zählt laufende Prozesse neu auf.</value>
+  </data>
+<data name="Recreated_4535">
+    <value>(unbenannt)</value>
+  </data>
+<data name="Recreated_4536">
+    <value>Ja</value>
+  </data>
+<data name="Recreated_4537">
+    <value>Nein</value>
+  </data>
+<data name="Recreated_4538">
+    <value>{0} aus dem Prozessspeicher bei 0x{1:X} öffnen.</value>
+  </data>
+<data name="Recreated_4539">
+    <value>Öffnen Sie eine Debugsitzung und aktualisieren Sie mit Modulbereichen, um eine Live-Moduladresse aufzulösen.</value>
+  </data>
+<data name="Recreated_4540">
+    <value>Anhalten, wenn Modul geladen wird</value>
+  </data>
+<data name="Recreated_4541">
+    <value>Funktionshaltepunkt (.cctor / Einstieg)</value>
+  </data>
+<data name="Recreated_4542">
+    <value>Beliebig</value>
+  </data>
+<data name="Recreated_4543">
+    <value>Module werden aus DAP-Modulereignissen gesammelt, während eine Debugsitzung aktiv ist. Starten oder hängen Sie eine Sitzung an und klicken Sie dann auf „Aktualisieren“.</value>
+  </data>
+<data name="Recreated_4544">
+    <value>Module werden aus DAP-Modulereignissen gesammelt (netcoredbg implementiert die DAP-Anforderung 'modules' nicht: E_NOTIMPL 0x80004001). Moduladressen/-größen werden aus einem Live-ClrMD-/Modulbereich-Anhang aufgelöst, falls verfügbar; fehlende Felder werden als — angezeigt.</value>
+  </data>
+<data name="Recreated_4545">
+    <value>Geben Sie Text ein, der in allen Modulen gesucht werden soll</value>
+  </data>
+<data name="Recreated_4546">
+    <value>{0} bei 0x{1:X} in einem Arbeitsspeicherfenster öffnen; bearbeitbare Puffer schreiben zurück, wenn die Engine Speicherschreibvorgänge unterstützt.</value>
+  </data>
+<data name="Recreated_4547">
+    <value>„Im Arbeitsspeicher anzeigen“ benötigt eine geladene Moduladresse. Aktualisieren Sie Modulbereiche, während eine Debugsitzung aktiv ist; wählen Sie dann Arbeitsspeicher 1-4.</value>
+  </data>
+<data name="Recreated_4548">
+    <value>1 Modul</value>
+  </data>
+<data name="Recreated_4549">
+    <value>{0} Module</value>
+  </data>
+<data name="Recreated_4550">
+    <value>{0} von {1} Modulen</value>
+  </data>
+<data name="Recreated_4551">
+    <value>Modulbereiche sind nicht verfügbar.</value>
+  </data>
+<data name="Recreated_4552">
+    <value>Adressen für {0} von {1} Modul(en) aus ClrMD aufgelöst.</value>
+  </data>
+<data name="Recreated_4553">
+    <value>Modulbereiche fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4554">
+    <value>Das Modul besitzt keinen Dateipfad.</value>
+  </data>
+<data name="Recreated_4555">
+    <value>Enthaltender Ordner für {0} nicht gefunden.</value>
+  </data>
+<data name="Recreated_4556">
+    <value>Ordner {0} geöffnet.</value>
+  </data>
+<data name="Recreated_4557">
+    <value>Ordner konnte nicht geöffnet werden: {0}</value>
+  </data>
+<data name="Recreated_4558">
+    <value>Kein Modul ausgewählt.</value>
+  </data>
+<data name="Recreated_4559">
+    <value>Workspace-Navigation ist in diesem Fenster nicht verfügbar.</value>
+  </data>
+<data name="Recreated_4560">
+    <value>Modul {0} besitzt keinen Pfad zum Öffnen.</value>
+  </data>
+<data name="Recreated_4561">
+    <value>Moduldatei nicht gefunden: {0}. Verwenden Sie 'Modul aus dem Arbeitsspeicher öffnen', um das Live-Abbild zu laden.</value>
+  </data>
+<data name="Recreated_4562">
+    <value>Modul {0} konnte nicht in den Workspace geladen werden.</value>
+  </data>
+<data name="Recreated_4563">
+    <value>Modul {0} ist im Workspace nicht geladen.</value>
+  </data>
+<data name="Recreated_4564">
+    <value>Ausgewähltes Modul {0} im Assembly-Explorer.</value>
+  </data>
+<data name="Recreated_4565">
+    <value>Workspace-Laden ist in diesem Fenster nicht verfügbar.</value>
+  </data>
+<data name="Recreated_4566">
+    <value>{0} in den Workspace geladen.</value>
+  </data>
+<data name="Recreated_4567">
+    <value>{0} konnte nicht geladen werden.</value>
+  </data>
+<data name="Recreated_4568">
+    <value>{0} besitzt keine Speicheradresse. Aktualisieren Sie, während eine Debugsitzung pausiert ist.</value>
+  </data>
+<data name="Recreated_4569">
+    <value>{0} besitzt keine bekannte Speicherabbildgröße. Aktualisieren Sie zuerst die Modulbereiche.</value>
+  </data>
+<data name="Recreated_4570">
+    <value>Das Lesen von Prozessspeicher erfordert eine Debug-Engine mit erweiterter Speicherunterstützung.</value>
+  </data>
+<data name="Recreated_4571">
+    <value>Abgebrochen.</value>
+  </data>
+<data name="Recreated_4572">
+    <value>keine Bytes zurückgegeben</value>
+  </data>
+<data name="Recreated_4573">
+    <value>{0} konnte nicht aus dem Arbeitsspeicher gelesen werden: {1}</value>
+  </data>
+<data name="Recreated_4574">
+    <value>{0} aus dem Prozessspeicher geladen ({1} Bytes).</value>
+  </data>
+<data name="Recreated_4575">
+    <value>{0} konnte nicht aus dem Arbeitsspeicher geladen werden: {1}</value>
+  </data>
+<data name="Recreated_4576">
+    <value>{0} besitzt keine Speicheradresse. Aktualisieren Sie, während eine Debugsitzung aktiv ist.</value>
+  </data>
+<data name="Recreated_4577">
+    <value>Das Debuggerfenster ist in diesem Fenster nicht verfügbar.</value>
+  </data>
+<data name="Recreated_4578">
+    <value>{0} wird bei 0x{1:X} in Arbeitsspeicher {2} angezeigt.</value>
+  </data>
+<data name="Recreated_4579">
+    <value>Arbeitsspeicher {0} konnte für {1} nicht geöffnet werden.</value>
+  </data>
+<data name="Recreated_4580">
+    <value>Speichern ist in diesem Fenster nicht verfügbar.</value>
+  </data>
+<data name="Recreated_4581">
+    <value>{0} besitzt keinen Datenträgerpfad und keinen Speicherbereich zum Speichern.</value>
+  </data>
+<data name="Recreated_4582">
+    <value>Modul speichern</value>
+  </data>
+<data name="Recreated_4583">
+    <value>Speichern abgebrochen.</value>
+  </data>
+<data name="Recreated_4584">
+    <value>{0} aus dem Prozessspeicher ({1} Bytes) nach {2} gespeichert.</value>
+  </data>
+<data name="Recreated_4585">
+    <value>{0} nach {1} gespeichert.</value>
+  </data>
+<data name="Recreated_4586">
+    <value>Moduldatei nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_4587">
+    <value>Protokoll: {0}</value>
+  </data>
+<data name="Recreated_4588">
+    <value>Protokoll (Unterbrechung): {0}</value>
+  </data>
+<data name="Recreated_4589">
+    <value>(Funktion)</value>
+  </data>
+<data name="Recreated_4590">
+    <value>Ausstehend</value>
+  </data>
+<data name="Recreated_4591">
+    <value>Verifiziert</value>
+  </data>
+<data name="Recreated_4592">
+    <value>Unverifiziert</value>
+  </data>
+<data name="Recreated_4593" xml:space="preserve">
+    <value> (bei Änderung)</value>
+  </data>
+<data name="Recreated_4594">
+    <value>Bedingung{0}: {1}</value>
+  </data>
+<data name="Recreated_4595">
+    <value>Trefferanzahl: {0}</value>
+  </data>
+<data name="Recreated_4596">
+    <value>Filterbedingung: {0}</value>
+  </data>
+<data name="Recreated_4597">
+    <value>Deaktiviert — nicht an den Debugger gesendet</value>
+  </data>
+<data name="Recreated_4598">
+    <value>Ausstehend — wird gebunden, wenn die Sitzung startet</value>
+  </data>
+<data name="Recreated_4599">
+    <value>Ausstehend — noch nicht gebunden</value>
+  </data>
+<data name="Recreated_4600">
+    <value>Gebunden</value>
+  </data>
+<data name="Recreated_4601" xml:space="preserve">
+    <value>
+Temporär (Bis Cursor ausführen); wird entfernt, wenn die Ausführung anhält.</value>
+  </data>
+<data name="Recreated_4602" xml:space="preserve">
+    <value>
+Beschriftungen: </value>
+  </data>
+<data name="Recreated_4603" xml:space="preserve">
+    <value>
+Treffer: </value>
+  </data>
+<data name="Recreated_4604">
+    <value>(unbekannt)</value>
+  </data>
+<data name="Recreated_4605">
+    <value>Unbekannt</value>
+  </data>
+<data name="Recreated_4606">
+    <value>Niedrigste</value>
+  </data>
+<data name="Recreated_4607">
+    <value>BelowNormal</value>
+  </data>
+<data name="Recreated_4608">
+    <value>Normal</value>
+  </data>
+<data name="Recreated_4609">
+    <value>AboveNormal</value>
+  </data>
+<data name="Recreated_4610">
+    <value>Höchste</value>
+  </data>
+<data name="Recreated_4611" xml:space="preserve">
+    <value>[eingefroren] </value>
+  </data>
+<data name="Recreated_4612">
+    <value>{0}Thread {1}</value>
+  </data>
+<data name="Recreated_4613">
+    <value>{0}#{1}  {2} ({3})</value>
+  </data>
+<data name="Recreated_4614">
+    <value>{0}#{1}  {2}</value>
+  </data>
+<data name="Recreated_4615">
+    <value>Thread {0}: {1} (verwaltet {2}, {3})</value>
+  </data>
+<data name="Recreated_4616" xml:space="preserve">
+    <value> (Alias: {0})</value>
+  </data>
+<data name="Recreated_4617" xml:space="preserve">
+    <value>
+Zustand: {0}</value>
+  </data>
+<data name="Recreated_4618" xml:space="preserve">
+    <value>
+Ort: {0}</value>
+  </data>
+<data name="Recreated_4619" xml:space="preserve">
+    <value>
+AppDomain: {0}</value>
+  </data>
+<data name="Recreated_4620" xml:space="preserve">
+    <value>
+Prozess: {0}</value>
+  </data>
+<data name="Recreated_4621" xml:space="preserve">
+    <value>
+(eingefroren)</value>
+  </data>
+<data name="Recreated_4622">
+    <value>(keine Quelle)</value>
+  </data>
+<data name="Recreated_4623">
+    <value>(unbekanntes Modul)</value>
+  </data>
+<data name="Recreated_4624">
+    <value>Bereich</value>
+  </data>
+<data name="Recreated_4625">
+    <value>(wird geladen…)</value>
+  </data>
+<data name="Recreated_4626">
+    <value>(zum Laden erweitern)</value>
+  </data>
+<data name="Recreated_4627">
+    <value>(keine untergeordneten Werte)</value>
+  </data>
+<data name="Recreated_4628">
+    <value>(nicht verfügbar)</value>
+  </data>
+<data name="Recreated_4629">
+    <value>{0} (abgeleitet{1})</value>
+  </data>
+<data name="Recreated_4630">
+    <value>Auswertung fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_4631">
+    <value>(unbenanntes Modul)</value>
+  </data>
+<data name="Recreated_4632">
+    <value>Wird gestartet</value>
+  </data>
+<data name="Recreated_4633">
+    <value>Ausführen</value>
+  </data>
+<data name="Recreated_4634">
+    <value>Pausiert</value>
+  </data>
+<data name="Recreated_4635">
+    <value>Pausiert ({0})</value>
+  </data>
+<data name="Recreated_4636">
+    <value>Beendet ({0})</value>
+  </data>
+<data name="Recreated_4637">
+    <value>Beendet</value>
+  </data>
+<data name="Recreated_4638">
+    <value>Kein Debuggen</value>
+  </data>
+<data name="Recreated_4639">
+    <value>Der Debuggerdienst ist nicht verfügbar. Stellen Sie sicher, dass die Debuggererweiterung geladen ist.</value>
+  </data>
+<data name="Recreated_4640">
+    <value>Bereit. Setzen Sie Haltepunkte und starten Sie ein Programm (oder hängen Sie an einen Prozess an).</value>
+  </data>
+<data name="Recreated_4641">
+    <value>Debuggererweiterung nicht verfügbar</value>
+  </data>
+<data name="Recreated_4642">
+    <value>DAP-Debugger bereit</value>
+  </data>
+<data name="Recreated_4643">
+    <value>„Im Arbeitsspeicher anzeigen“ liest Prozessspeicher über DAP readMemory (Adapter meldet supportsReadMemoryRequest).</value>
+  </data>
+<data name="Recreated_4644">
+    <value>„Im Arbeitsspeicher anzeigen“ liest Prozessspeicher über den ClrMD-Ersatz (Adapter meldet supportsReadMemoryRequest nicht).</value>
+  </data>
+<data name="Recreated_4645">
+    <value>„Im Arbeitsspeicher anzeigen“ ist nicht verfügbar: Der Debuggerdienst stellt keine Speicherlesevorgänge bereit.</value>
+  </data>
+<data name="Recreated_4646">
+    <value>Überwachungsergebnis über DAP setExpression bearbeiten (Adapter meldet supportsSetExpression).</value>
+  </data>
+<data name="Recreated_4647">
+    <value>Das Bearbeiten eines Überwachungsergebnisses ist nicht verfügbar: Der Adapter meldet DAP supportsSetExpression nicht.</value>
+  </data>
+<data name="Recreated_4648">
+    <value>„Nächste Anweisung setzen“ verwendet DAP gotoTargets + goto (Adapter meldet supportsGotoTargetsRequest).</value>
+  </data>
+<data name="Recreated_4649">
+    <value>„Nächste Anweisung setzen“ wird vom aktuellen Debugadapter nicht unterstützt: DAP supportsGotoTargetsRequest ist falsch; netcoredbg liefert E_NOTIMPL (0x80004001) für gotoTargets/goto. Es wird keine Simulation mit temporären Haltepunkten verwendet.</value>
+  </data>
+<data name="Recreated_4650">
+    <value>„Bis Rahmen entladen“ verwendet die Operation unwindToFrame des Adapters.</value>
+  </data>
+<data name="Recreated_4651">
+    <value>„Bis Rahmen entladen“ wird vom netcoredbg-Adapter nicht unterstützt (DAP besitzt keine Unwind-to-Frame-Anforderung).</value>
+  </data>
+<data name="Recreated_4652">
+    <value>„Bearbeiten und Fortfahren“ erzeugt ein echtes Roslyn-Metadaten-/IL-/PDB-Delta und sendet es über die gepatchte netcoredbg-Anforderung applyDeltas (ICorDebugModule2::ApplyChanges).</value>
+  </data>
+<data name="Recreated_4653">
+    <value>„Bearbeiten und Fortfahren“ wird vom aktuellen Debugadapter nicht unterstützt (er meldet weder supportsEditAndContinue noch applyDeltas).</value>
+  </data>
+<data name="Recreated_4654">
+    <value>Nur lokaler Puffer bearbeitet (keine Live-Basisadresse).</value>
+  </data>
+<data name="Recreated_4655">
+    <value>Lokaler Puffer bearbeitet (Länge geändert; Live-Schreiben nicht möglich).</value>
+  </data>
+<data name="Recreated_4656">
+    <value>Lokaler Arbeitsspeicherpuffer bearbeitet; die aktive Debug-Engine unterstützt keine Speicherschreibvorgänge.</value>
+  </data>
+<data name="Recreated_4657">
+    <value>{0} Byte(s) bei 0x{1:X} an das Debugziel geschrieben ({2}).</value>
+  </data>
+<data name="Recreated_4658">
+    <value>Lokaler Puffer bearbeitet; Live-Speicherschreiben fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4659">
+    <value>IL (verwaltet) — verwaltetes IL-Disassembly, kein nativer Maschinencode.</value>
+  </data>
+<data name="Recreated_4660">
+    <value>1 Zeile</value>
+  </data>
+<data name="Recreated_4661">
+    <value>{0} Zeilen</value>
+  </data>
+<data name="Recreated_4662">
+    <value>Geben Sie eine gültige hexadezimale Speicheradresse ein (z. B. 0x7f... oder 7ff...).</value>
+  </data>
+<data name="Recreated_4663">
+    <value>Geben Sie eine positive Byteanzahl ein (dezimal oder hexadezimal mit 0x-Präfix).</value>
+  </data>
+<data name="Recreated_4664">
+    <value>Lesen des Arbeitsspeichers ist nicht verfügbar: Der Debuggerdienst implementiert IDapExtendedDebuggerService nicht.</value>
+  </data>
+<data name="Recreated_4665">
+    <value>Adresse 0x0 ist nicht lesbar.</value>
+  </data>
+<data name="Recreated_4666">
+    <value>Lese {0} Byte(s) bei 0x{1:X}…</value>
+  </data>
+<data name="Recreated_4667">
+    <value>Lesen des Arbeitsspeichers bei 0x{0:X} fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_4668">
+    <value>Prozessspeicher</value>
+  </data>
+<data name="Recreated_4669">
+    <value>{0} (Ersatz; DAP readMemory-Fehler: {1})</value>
+  </data>
+<data name="Recreated_4670">
+    <value>Arbeitsspeicher 0x{0:X}</value>
+  </data>
+<data name="Recreated_4671">
+    <value>{0} Byte(s) bei 0x{1:X} aus {2} gelesen.</value>
+  </data>
+<data name="Recreated_4672">
+    <value>Arbeitsspeicher: {0} Byte(s) bei 0x{1:X} über {2} gelesen.</value>
+  </data>
+<data name="Recreated_4673">
+    <value>Lesen des Arbeitsspeichers bei 0x{0:X} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4674">
+    <value>Modulbereiche sind nicht verfügbar: Der Debuggerdienst implementiert IDapExtendedDebuggerService nicht.</value>
+  </data>
+<data name="Recreated_4675">
+    <value>Modulbereiche konnten nicht gelesen werden.</value>
+  </data>
+<data name="Recreated_4676">
+    <value>Modulbereiche: {0}</value>
+  </data>
+<data name="Recreated_4677">
+    <value>1 Modulbereich (schreibgeschützter ClrMD-Anhang)</value>
+  </data>
+<data name="Recreated_4678">
+    <value>{0} Modulbereiche (schreibgeschützter ClrMD-Anhang)</value>
+  </data>
+<data name="Recreated_4679">
+    <value>„Im Arbeitsspeicher anzeigen“ ist für '{0}' nicht verfügbar: Die Variable besitzt keine Speicheradresse (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4680">
+    <value>Modul {0}</value>
+  </data>
+<data name="Recreated_4681">
+    <value>Geben Sie hexadezimale Bytes (z. B. 4D 5A) oder zu findenden Text ein.</value>
+  </data>
+<data name="Recreated_4682">
+    <value>Muster in {0} nicht gefunden.</value>
+  </data>
+<data name="Recreated_4683">
+    <value>Gefunden bei Offset 0x{0:X} (Adresse 0x{1:X}).</value>
+  </data>
+<data name="Recreated_4684">
+    <value>{0} Byte(s) nach {1} gespeichert.</value>
+  </data>
+<data name="Recreated_4685">
+    <value>Geben Sie eine gültige hexadezimale Adresse zum Disassemblieren ein (z. B. 0x7f... oder 7ff...).</value>
+  </data>
+<data name="Recreated_4686">
+    <value>Disassembly ist nicht verfügbar: Der Debuggerdienst implementiert IDapExtendedDebuggerService nicht.</value>
+  </data>
+<data name="Recreated_4687">
+    <value>Adresse 0x0 kann nicht disassembliert werden.</value>
+  </data>
+<data name="Recreated_4688">
+    <value>Disassembliere bei 0x{0:X}…</value>
+  </data>
+<data name="Recreated_4689">
+    <value>Disassemblieren bei 0x{0:X} fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_4690">
+    <value>Natives Disassembly</value>
+  </data>
+<data name="Recreated_4691">
+    <value>{0} (Ersatz; DAP disassemble-Fehler: {1})</value>
+  </data>
+<data name="Recreated_4692" xml:space="preserve">
+    <value> aus {0}</value>
+  </data>
+<data name="Recreated_4693">
+    <value>{0} Befehl(e) bei 0x{1:X}{2} über {3} disassembliert.</value>
+  </data>
+<data name="Recreated_4694">
+    <value>Disassembly: {0} Befehl(e) bei 0x{1:X} über {2}.</value>
+  </data>
+<data name="Recreated_4695">
+    <value>Disassemblieren bei 0x{0:X} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4696">
+    <value>Warten Sie, bis das Debugziel pausiert ist, um den aktuellen Rahmen zu disassemblieren.</value>
+  </data>
+<data name="Recreated_4697">
+    <value>Kein Anwendungsstapelrahmen ausgewählt.</value>
+  </data>
+<data name="Recreated_4698">
+    <value>Befehlszeiger für {0} wird aufgelöst…</value>
+  </data>
+<data name="Recreated_4699">
+    <value>Befehlszeiger</value>
+  </data>
+<data name="Recreated_4700">
+    <value>Natives Disassembly bei 0x{0:X} ({1}) für {2}.</value>
+  </data>
+<data name="Recreated_4701">
+    <value>Der Adapter und der Stapellauf lieferten keinen Befehlszeiger</value>
+  </data>
+<data name="Recreated_4702">
+    <value>natives Disassembly fehlgeschlagen</value>
+  </data>
+<data name="Recreated_4703">
+    <value>Disassembly für {0} konnte nicht angezeigt werden: nativer Befehlszeiger nicht verfügbar ({1}); verwaltetes IL-Disassembly fehlgeschlagen ({2}).</value>
+  </data>
+<data name="Recreated_4704">
+    <value>IL (verwaltet)</value>
+  </data>
+<data name="Recreated_4705">
+    <value>Nativer Befehlszeiger nicht verfügbar ({0}); zeige IL-(verwaltet)-Disassembly für {1}.</value>
+  </data>
+<data name="Recreated_4706">
+    <value>Disassembly: zeige IL (verwaltet) für {0} (nativer IP nicht verfügbar: {1}).</value>
+  </data>
+<data name="Recreated_4707">
+    <value>das Rahmenmodul '{0}' ist im Workspace nicht geladen</value>
+  </data>
+<data name="Recreated_4708">
+    <value>Methodenname konnte nicht aus '{0}' analysiert werden</value>
+  </data>
+<data name="Recreated_4709">
+    <value>Methode '{0}' wurde in '{1}' nicht gefunden</value>
+  </data>
+<data name="Recreated_4710">
+    <value>der IL-Decompiler lieferte keinen Text</value>
+  </data>
+<data name="Recreated_4711">
+    <value>abgebrochen</value>
+  </data>
+<data name="Recreated_4712">
+    <value>Das Debuggerfenster ist geschlossen.</value>
+  </data>
+<data name="Recreated_4713">
+    <value>„Nächste Anweisung setzen“ ist nicht verfügbar: Der Debuggerdienst implementiert IDapExtendedDebuggerService nicht.</value>
+  </data>
+<data name="Recreated_4714">
+    <value>„Nächste Anweisung setzen“ erfordert einen angehaltenen Thread.</value>
+  </data>
+<data name="Recreated_4715">
+    <value>„Nächste Anweisung setzen“ hat die Ausführung nach {0}:{1} verschoben</value>
+  </data>
+<data name="Recreated_4716" xml:space="preserve">
+    <value> (Goto-Ziel {0}).</value>
+  </data>
+<data name="Recreated_4717">
+    <value>„Nächste Anweisung setzen“ fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_4718">
+    <value>„Nächste Anweisung setzen“ fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4719">
+    <value>„Nächste Anweisung setzen“ wurde abgebrochen.</value>
+  </data>
+<data name="Recreated_4720">
+    <value>„Bis Rahmen entladen“ erfordert einen ausgewählten Stapelrahmen.</value>
+  </data>
+<data name="Recreated_4721">
+    <value>„Bis Rahmen entladen“ ist nicht verfügbar: Der Debuggerdienst implementiert IDapExtendedDebuggerService nicht.</value>
+  </data>
+<data name="Recreated_4722">
+    <value>Ausführung bis {0} entladen.</value>
+  </data>
+<data name="Recreated_4723">
+    <value>„Bis Rahmen entladen“ fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_4724">
+    <value>„Bis Rahmen entladen“ fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4725">
+    <value>„Bearbeiten und Fortfahren“ ist nicht verfügbar: Der Debuggerdienst implementiert IDapExtendedDebuggerService nicht.</value>
+  </data>
+<data name="Recreated_4726">
+    <value>Für die aktuell angehaltene Methode ist kein bearbeiteter Methodentext verfügbar.</value>
+  </data>
+<data name="Recreated_4727">
+    <value>Bearbeiten und Fortfahren: {0}</value>
+  </data>
+<data name="Recreated_4728">
+    <value>Roslyn-EnC-Deltaerzeugung fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_4729">
+    <value>Änderungen aus „Bearbeiten und Fortfahren“ angewendet.</value>
+  </data>
+<data name="Recreated_4730">
+    <value>„Bearbeiten und Fortfahren“ fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_4731">
+    <value>„Bearbeiten und Fortfahren“ fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4732">
+    <value>Warten Sie, bis das Debugziel in der zu bearbeitenden Methode pausiert ist.</value>
+  </data>
+<data name="Recreated_4733">
+    <value>Kein Stapelrahmen ausgewählt.</value>
+  </data>
+<data name="Recreated_4734">
+    <value>Das Modul '{0}' des angehaltenen Rahmens ist im Workspace nicht geladen.</value>
+  </data>
+<data name="Recreated_4735">
+    <value>Kein bearbeiteter Methodentext für {0} gefunden. Öffnen Sie den Dialog „IL-Anweisungen“ der Methode und bearbeiten Sie ihren Text, bevor Sie „Bearbeiten und Fortfahren“ aufrufen.</value>
+  </data>
+<data name="Recreated_4736">
+    <value>Methode '{0}' konnte im Modul '{1}' nicht gefunden werden.</value>
+  </data>
+<data name="Recreated_4737">
+    <value>Ursprüngliches Methodentoken 0x{0:X8} wurde in '{1}' nicht gefunden.</value>
+  </data>
+<data name="Recreated_4738">
+    <value>Der Workspace-Text von {0} stimmt mit dem ursprünglichen Modul überein; bearbeiten Sie sein IL in „IL-Anweisungen“, bevor Sie „Bearbeiten und Fortfahren“ aufrufen.</value>
+  </data>
+<data name="Recreated_4739">
+    <value>leere Ausgabe</value>
+  </data>
+<data name="Recreated_4740">
+    <value>Dekompilieren der bearbeiteten Methode {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4741">
+    <value>Ursprüngliche Quelle '{0}' ist nicht verfügbar und das Dekompilieren des ursprünglichen Moduls ist fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4742">
+    <value>Der bearbeitete Methodentext konnte nicht in die Quelle eingefügt werden.</value>
+  </data>
+<data name="Recreated_4743">
+    <value>Wird gestartet…</value>
+  </data>
+<data name="Recreated_4744">
+    <value>Am Haltepunkt pausiert</value>
+  </data>
+<data name="Recreated_4745">
+    <value>Am Einstieg pausiert</value>
+  </data>
+<data name="Recreated_4746">
+    <value>Pausiert (Schritt)</value>
+  </data>
+<data name="Recreated_4747">
+    <value>Pausiert (Ausnahme)</value>
+  </data>
+<data name="Recreated_4748">
+    <value>Pausiert (Modul geladen)</value>
+  </data>
+<data name="Recreated_4749">
+    <value>Beendet (Code {0})</value>
+  </data>
+<data name="Recreated_4750">
+    <value>Keine Umgebungsvariablen</value>
+  </data>
+<data name="Recreated_4751">
+    <value>1 Umgebungsvariable</value>
+  </data>
+<data name="Recreated_4752">
+    <value>{0} Umgebungsvariablen</value>
+  </data>
+<data name="Recreated_4753">
+    <value>Kein Prozess</value>
+  </data>
+<data name="Recreated_4754">
+    <value>Ausnahme</value>
+  </data>
+<data name="Recreated_4755" xml:space="preserve">
+    <value> [{0}]</value>
+  </data>
+<data name="Recreated_4756">
+    <value>Status</value>
+  </data>
+<data name="Recreated_4757">
+    <value>1 Haltepunkt</value>
+  </data>
+<data name="Recreated_4758">
+    <value>{0} Haltepunkte</value>
+  </data>
+<data name="Recreated_4759">
+    <value>Verwaltete ID</value>
+  </data>
+<data name="Recreated_4760">
+    <value>Priorität</value>
+  </data>
+<data name="Recreated_4761">
+    <value>Affinitätsmaske</value>
+  </data>
+<data name="Recreated_4762">
+    <value>Anhalteanzahl</value>
+  </data>
+<data name="Recreated_4763">
+    <value>Kein Rahmen ausgewählt</value>
+  </data>
+<data name="Recreated_4764">
+    <value>Ungültige Umgebungsvariablen.</value>
+  </data>
+<data name="Recreated_4765">
+    <value>Debuggerdienst ist nicht verfügbar.</value>
+  </data>
+<data name="Recreated_4766">
+    <value>Geben Sie einen Programmpfad zum Starten ein (eine .dll oder ausführbare Datei).</value>
+  </data>
+<data name="Recreated_4767">
+    <value>Ein Debugvorgang läuft bereits.</value>
+  </data>
+<data name="Recreated_4768">
+    <value>Umgebungsvariablen erfordern einen erweiterten DAP-Debuggerdienst.</value>
+  </data>
+<data name="Recreated_4769">
+    <value>Starten fehlgeschlagen</value>
+  </data>
+<data name="Recreated_4770">
+    <value>Geben Sie eine gültige positive Prozess-ID zum Anhängen ein.</value>
+  </data>
+<data name="Recreated_4771">
+    <value>Anhängen fehlgeschlagen</value>
+  </data>
+<data name="Recreated_4772">
+    <value>Alle anhalten angefordert.</value>
+  </data>
+<data name="Recreated_4773">
+    <value>Das Debugziel läuft nicht.</value>
+  </data>
+<data name="Recreated_4774">
+    <value>Wird pausiert…</value>
+  </data>
+<data name="Recreated_4775">
+    <value>Das Debugziel ist nicht pausiert.</value>
+  </data>
+<data name="Recreated_4776">
+    <value>Prozess wird beendet…</value>
+  </data>
+<data name="Recreated_4777">
+    <value>Prozess beendet.</value>
+  </data>
+<data name="Recreated_4778">
+    <value>Debugsitzung wird beendet…</value>
+  </data>
+<data name="Recreated_4779">
+    <value>Trennen ist nur für eine Debugsitzung verfügbar.</value>
+  </data>
+<data name="Recreated_4780">
+    <value>Trennen wird vom aktuellen Debugadapter nicht unterstützt.</value>
+  </data>
+<data name="Recreated_4781">
+    <value>Wird vom Debugziel getrennt…</value>
+  </data>
+<data name="Recreated_4782">
+    <value>Getrennt — das Debugziel läuft ohne Debugger weiter.</value>
+  </data>
+<data name="Recreated_4783">
+    <value>Neustart ist nur für eine Debugsitzung verfügbar.</value>
+  </data>
+<data name="Recreated_4784">
+    <value>Neustart ist nur nach dem Starten eines Programms verfügbar (nicht nach dem Anhängen).</value>
+  </data>
+<data name="Recreated_4785">
+    <value>Debugsitzung wird neu gestartet…</value>
+  </data>
+<data name="Recreated_4786">
+    <value>„Ohne Debuggen starten“ erfordert die Debuggererweiterung.</value>
+  </data>
+<data name="Recreated_4787">
+    <value>Starten ohne Debuggen fehlgeschlagen</value>
+  </data>
+<data name="Recreated_4788">
+    <value>Geben Sie eine oder mehrere positive Zeilennummern ein (z. B. 13 oder 13; 14).</value>
+  </data>
+<data name="Recreated_4789">
+    <value>Geben Sie einen Quelldateipfad für die Haltepunkte ein.</value>
+  </data>
+<data name="Recreated_4790">
+    <value>Geben Sie mindestens eine Zeilennummer für die Haltepunkte ein.</value>
+  </data>
+<data name="Recreated_4791">
+    <value>Wird fortgesetzt…</value>
+  </data>
+<data name="Recreated_4792">
+    <value>Wird fortgesetzt</value>
+  </data>
+<data name="Recreated_4793">
+    <value>Wird übersprungen…</value>
+  </data>
+<data name="Recreated_4794">
+    <value>Überspringen</value>
+  </data>
+<data name="Recreated_4795">
+    <value>Wird eingestiegen…</value>
+  </data>
+<data name="Recreated_4796">
+    <value>Einsteigen</value>
+  </data>
+<data name="Recreated_4797">
+    <value>Wird ausgestiegen…</value>
+  </data>
+<data name="Recreated_4798">
+    <value>Aussteigen</value>
+  </data>
+<data name="Recreated_4799">
+    <value>Der Programmpfad ist ein Verzeichnis, kein Programm: {0}</value>
+  </data>
+<data name="Recreated_4800">
+    <value>Läuft — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4801">
+    <value>Anhängen an Prozess {0}…</value>
+  </data>
+<data name="Recreated_4802">
+    <value>An Prozess {0} angehängt — läuft.</value>
+  </data>
+<data name="Recreated_4803">
+    <value>Fortsetzen für {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4804">
+    <value>Anhalten für {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4805">
+    <value>Prozess {0} ist nicht pausiert und kann nicht schrittweise ausgeführt werden.</value>
+  </data>
+<data name="Recreated_4806">
+    <value>über</value>
+  </data>
+<data name="Recreated_4807">
+    <value>in</value>
+  </data>
+<data name="Recreated_4808">
+    <value>aus</value>
+  </data>
+<data name="Recreated_4809">
+    <value>Schritt {0} ({1})…</value>
+  </data>
+<data name="Recreated_4810">
+    <value>Schritt für {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4811">
+    <value>Getrennt</value>
+  </data>
+<data name="Recreated_4812">
+    <value>Trennen für {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4813">
+    <value>Beenden für {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4814">
+    <value>Inspektion für {0} konnte nicht geladen werden: {1}</value>
+  </data>
+<data name="Recreated_4815">
+    <value>{0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4816">
+    <value>Pausieren fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4817">
+    <value>Beenden fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4818">
+    <value>Trennen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4819">
+    <value>{0} wird ohne Debuggen gestartet…</value>
+  </data>
+<data name="Recreated_4820">
+    <value>Läuft ohne Debuggen — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4821">
+    <value>Ungültige Haltepunktzeile '{0}'. Zeilennummern müssen positiv sein.</value>
+  </data>
+<data name="Recreated_4822">
+    <value>Ungültiger Quelldateipfad: {0}</value>
+  </data>
+<data name="Recreated_4823">
+    <value>Trefferanzahlen der Haltepunkte zurückgesetzt.</value>
+  </data>
+<data name="Recreated_4824">
+    <value>Keine passenden Haltepunkte zum Entfernen.</value>
+  </data>
+<data name="Recreated_4825">
+    <value>Keine passenden Haltepunkte zum Umschalten.</value>
+  </data>
+<data name="Recreated_4826">
+    <value>Haltepunkteinträge dürfen nicht leer sein.</value>
+  </data>
+<data name="Recreated_4827">
+    <value>Funktionshaltepunkte werden vom aktuellen Adapter nicht unterstützt.</value>
+  </data>
+<data name="Recreated_4828">
+    <value>Ausstehend — Adapter unterstützt setFunctionBreakpoints nicht</value>
+  </data>
+<data name="Recreated_4829">
+    <value>Trefferanzahl für {0} zurückgesetzt.</value>
+  </data>
+<data name="Recreated_4830">
+    <value>Name	Beschriftungen	Bedingung	Trefferanzahl	Filter	Bei Treffer	Modul	Status</value>
+  </data>
+<data name="Recreated_4831">
+    <value>{0} Code- und {1} Modulhaltepunkt(e) nach {2} exportiert.</value>
+  </data>
+<data name="Recreated_4832">
+    <value>Haltepunkte konnten nicht exportiert werden: {0}</value>
+  </data>
+<data name="Recreated_4833">
+    <value>Haltepunktimport fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4834" xml:space="preserve">
+    <value> ({0} übersprungen)</value>
+  </data>
+<data name="Recreated_4835">
+    <value>{0} Code- und {1} Modulhaltepunkt(e) importiert{2}.</value>
+  </data>
+<data name="Recreated_4836">
+    <value>{0} passende Haltepunkt(e) entfernt.</value>
+  </data>
+<data name="Recreated_4837">
+    <value>{0} {1} passende Haltepunkt(e) umgeschaltet.</value>
+  </data>
+<data name="Recreated_4838">
+    <value>{0} {1} Haltepunkt(e) umgeschaltet.</value>
+  </data>
+<data name="Recreated_4839">
+    <value>Doppelte Haltepunktzeile {0}.</value>
+  </data>
+<data name="Recreated_4840">
+    <value>Funktionshaltepunkte: {0} von {1} überprüft.</value>
+  </data>
+<data name="Recreated_4841">
+    <value>Ausstehend — {0}</value>
+  </data>
+<data name="Recreated_4842">
+    <value>Funktionshaltepunkte konnten nicht gesetzt werden: {0}</value>
+  </data>
+<data name="Recreated_4843">
+    <value>Haltepunkte für {0} konnten nicht gesetzt werden: {1}</value>
+  </data>
+<data name="Recreated_4844">
+    <value>Haltepunkte für {0} als ausstehend gespeichert ({1}).</value>
+  </data>
+<data name="Recreated_4845">
+    <value>Haltepunkte für {0} gesetzt: {1} von {2} überprüft.</value>
+  </data>
+<data name="Recreated_4846">
+    <value>Haltepunkte für {0} in Warteschlange: {1} Zeile(n). Sie werden gebunden, wenn eine Sitzung startet.</value>
+  </data>
+<data name="Recreated_4847">
+    <value>Alle Haltepunkte für {0} sind deaktiviert.</value>
+  </data>
+<data name="Recreated_4848">
+    <value>Geben Sie einen auszuwertenden Ausdruck ein.</value>
+  </data>
+<data name="Recreated_4849">
+    <value>Kein pausierter Stapelrahmen zum Auswerten des Ausdrucks verfügbar.</value>
+  </data>
+<data name="Recreated_4850">
+    <value>Visual Basic-Auswertung wird vom aktuellen Debuggerdienst nicht unterstützt.</value>
+  </data>
+<data name="Recreated_4851">
+    <value>Geben Sie einen Ausdruck für die Überwachung ein.</value>
+  </data>
+<data name="Recreated_4852">
+    <value>Warten Sie, bis das Debugziel pausiert ist, um Variablenwerte zu bearbeiten.</value>
+  </data>
+<data name="Recreated_4853">
+    <value>Der Debugger hat den neuen Wert abgelehnt.</value>
+  </data>
+<data name="Recreated_4854">
+    <value>Warten Sie, bis das Debugziel pausiert ist, um ein Überwachungsergebnis zu bearbeiten.</value>
+  </data>
+<data name="Recreated_4855">
+    <value>Der ausgewählte Rahmen besitzt keine Quellposition.</value>
+  </data>
+<data name="Recreated_4856">
+    <value>Der ausgewählte Rahmen hat keinen Quellcodeort für „Ausführen bis Cursor“.</value>
+  </data>
+<data name="Recreated_4857">
+    <value>„Bis Cursor ausführen“ erfordert eine pausierte Debugsitzung und ein geöffnetes Dokument.</value>
+  </data>
+<data name="Recreated_4858">
+    <value>Das Einfrieren von Threads wird von diesem Debugadapter nicht unterstützt (fehlende Fähigkeit supportsFreezeThread).</value>
+  </data>
+<data name="Recreated_4859">
+    <value>Das Einfrieren von Threads ist nicht verfügbar: Der Debuggerdienst implementiert IDapThreadFreezeService nicht.</value>
+  </data>
+<data name="Recreated_4860">
+    <value>Der Adapter hat die Thread-Einfrieranforderung abgelehnt.</value>
+  </data>
+<data name="Recreated_4861">
+    <value>Das Auftauen von Threads wird von diesem Debugadapter nicht unterstützt (fehlende Fähigkeit supportsThawThread).</value>
+  </data>
+<data name="Recreated_4862">
+    <value>Das Auftauen von Threads ist nicht verfügbar: Der Debuggerdienst implementiert IDapThreadFreezeService nicht.</value>
+  </data>
+<data name="Recreated_4863">
+    <value>Der Adapter hat die Thread-Auftauanforderung abgelehnt.</value>
+  </data>
+<data name="Recreated_4864">
+    <value>Lesen des Arbeitsspeichers fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_4865">
+    <value>'{0}' ausgewertet.</value>
+  </data>
+<data name="Recreated_4866">
+    <value>Auswertung fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4867">
+    <value>'{0}' kann nicht bearbeitet werden.</value>
+  </data>
+<data name="Recreated_4868">
+    <value>{0} = {1} festgelegt.</value>
+  </data>
+<data name="Recreated_4869">
+    <value>{0} konnte nicht festgelegt werden: {1}</value>
+  </data>
+<data name="Recreated_4870">
+    <value>'{0}' konnte nicht festgelegt werden: {1}</value>
+  </data>
+<data name="Recreated_4871">
+    <value>Disassembly (IL-Fallback) nicht verfügbar: Modul '{0}' ist im Arbeitsbereich nicht geladen.</value>
+  </data>
+<data name="Recreated_4872">
+    <value>IL-Disassembly (Ersatz für natives Disassembly; netcoredbg besitzt kein DAP disassemble) für {0} geöffnet.</value>
+  </data>
+<data name="Recreated_4873">
+    <value>Wechseln zum Disassembly fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4874">
+    <value>Thread #{0} eingefroren.</value>
+  </data>
+<data name="Recreated_4875">
+    <value>Thread #{0} aufgetaut.</value>
+  </data>
+<data name="Recreated_4876">
+    <value>Einfrieren des Threads fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4877">
+    <value>Auftauen des Threads fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4878">
+    <value>'{0}' besitzt keine DAP memoryReference.</value>
+  </data>
+<data name="Recreated_4879">
+    <value>Nicht unterstütztes memoryReference-Format: '{0}'.</value>
+  </data>
+<data name="Recreated_4880">
+    <value>{0} Byte(s) bei 0x{1:X} für {2} gelesen.</value>
+  </data>
+<data name="Recreated_4881">
+    <value>Lesen des Arbeitsspeichers fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4882">
+    <value>Ausnahmeeinstellungen konnten nicht angewendet werden: {0}</value>
+  </data>
+<data name="Recreated_4883">
+    <value>Ausnahmeeinstellungen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4884">
+    <value>Prozess beendet (kein Debuggen).</value>
+  </data>
+<data name="Recreated_4885">
+    <value>Autos erscheinen, wenn in einem Rahmen pausiert wird.</value>
+  </data>
+<data name="Recreated_4886">
+    <value>Die Engine lieferte keine Auto-Variablen für den aktuellen Rahmen.</value>
+  </data>
+<data name="Recreated_4887">
+    <value>Statische Felder erscheinen, wenn in einem Rahmen mit geladenen Workspace-Assemblys pausiert wird.</value>
+  </data>
+<data name="Recreated_4888">
+    <value>Keine statischen Felder für den aktuellen Rahmen gefunden.</value>
+  </data>
+<data name="Recreated_4889">
+    <value>Prozess mit Code {0} beendet (kein Debuggen).</value>
+  </data>
+<data name="Recreated_4890">
+    <value>Modul geladen</value>
+  </data>
+<data name="Recreated_4891">
+    <value>Pausiert (Modul geladen) — {0}</value>
+  </data>
+<data name="Recreated_4892">
+    <value>Pausiert (Ausnahme) — {0}</value>
+  </data>
+<data name="Recreated_4893" xml:space="preserve">
+    <value> — Rückgabewert: {0}</value>
+  </data>
+<data name="Recreated_4894">
+    <value>{0} — Threads konnten nicht geladen werden: {1}</value>
+  </data>
+<data name="Recreated_4895">
+    <value>Threads konnten nicht geladen werden: {0}</value>
+  </data>
+<data name="Recreated_4896">
+    <value>Aufrufliste konnte nicht geladen werden: {0}</value>
+  </data>
+<data name="Recreated_4897">
+    <value>{0} — Aufrufliste konnte nicht geladen werden: {1}</value>
+  </data>
+<data name="Recreated_4898">
+    <value>{0} — Inspektion fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_4899">
+    <value>Eigenschafts-/Operatormethode {0}</value>
+  </data>
+<data name="Recreated_4900">
+    <value>Systemmodul {0} von „Nur mein Code“</value>
+  </data>
+<data name="Recreated_4901">
+    <value>Systemmodul {0}</value>
+  </data>
+<data name="Recreated_4902">
+    <value>Nicht-Primärmodul {0}</value>
+  </data>
+<data name="Recreated_4903">
+    <value>Schritt gefiltert: {0}; wird ausgestiegen…</value>
+  </data>
+<data name="Recreated_4904">
+    <value>Schritt gefiltert ({0}) — wird ausgestiegen…</value>
+  </data>
+<data name="Recreated_4905">
+    <value>Schrittfilter fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4906">
+    <value>Fortgesetzt</value>
+  </data>
+<data name="Recreated_4907">
+    <value>Bereiche konnten nicht geladen werden: {0}</value>
+  </data>
+<data name="Recreated_4908">
+    <value>nicht verfügbar</value>
+  </data>
+<data name="Recreated_4909">
+    <value>Variablen für {0} konnten nicht geladen werden: {1}</value>
+  </data>
+<data name="Recreated_4910">
+    <value>Parameter und Lokale</value>
+  </data>
+<data name="Recreated_4911">
+    <value>Debugsitzung mit Code {0} beendet.</value>
+  </data>
+<data name="Recreated_4912">
+    <value>Debugsitzung beendet.</value>
+  </data>
+<data name="Recreated_4913">
+    <value>{0}: {1}</value>
+  </data>
+<data name="Recreated_4914" xml:space="preserve">
+    <value> in Thread {0}</value>
+  </data>
+<data name="Recreated_4915">
+    <value>pausiert</value>
+  </data>
+<data name="Recreated_4916">
+    <value>Pausiert ({0}){1}</value>
+  </data>
+<data name="Recreated_4917">
+    <value>unbekannt</value>
+  </data>
+<data name="Recreated_4918" xml:space="preserve">
+    <value> — Treffer {0}:{1}</value>
+  </data>
+<data name="Recreated_4919" xml:space="preserve">
+    <value> — {0}</value>
+  </data>
+<data name="Recreated_4920" xml:space="preserve">
+    <value> · beendet</value>
+  </data>
+<data name="Recreated_4921">
+    <value>PID {0} · {1}{2}</value>
+  </data>
+<data name="Recreated_4922">
+    <value>{0} wird gestartet…</value>
+  </data>
+<data name="Recreated_4923">
+    <value>Modul geladen: {0}</value>
+  </data>
+<data name="Recreated_4924">
+    <value>Autos fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_4925">
+    <value>{0} Auto-Variablen aus Engine-Bereichen (unbegrenzt)</value>
+  </data>
+<data name="Recreated_4926">
+    <value>Modul</value>
+  </data>
+<data name="Recreated_4927">
+    <value>aktuelle Methode + deklarierender Typ</value>
+  </data>
+<data name="Recreated_4928">
+    <value>{0} statische Felder aus Engine-Auswertung (unbegrenzt, {1})</value>
+  </data>
+<data name="Recreated_4929">
+    <value>Common Language Runtime-Ausnahmen</value>
+  </data>
+<data name="Recreated_4930">
+    <value>COM-/HRESULT-Ausnahmen</value>
+  </data>
+<data name="Recreated_4931" xml:space="preserve">
+    <value> (Adapterfehler: {0})</value>
   </data>
 </root>
