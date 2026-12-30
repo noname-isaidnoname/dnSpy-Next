@@ -5836,4 +5836,5531 @@
 <data name="Recreated_5264">
     <value>نقطه توقفی در این خط برای فعال یا غیرفعال کردن وجود ندارد.</value>
   </data>
+  <data name="Recreated_3000">
+    <value>اصلی</value>
+  </data>
+  <data name="Recreated_3001">
+    <value>فضای نام (خالی = سراسری)</value>
+  </data>
+  <data name="Recreated_3002">
+    <value>نام نوع</value>
+  </data>
+  <data name="Recreated_3003">
+    <value>اندازه بسته‌بندی</value>
+  </data>
+  <data name="Recreated_3004">
+    <value>اختیاری (0-65535)</value>
+  </data>
+  <data name="Recreated_3005">
+    <value>اندازه کلاس</value>
+  </data>
+  <data name="Recreated_3006">
+    <value>بایت‌های اختیاری</value>
+  </data>
+  <data name="Recreated_3007">
+    <value>گونه</value>
+  </data>
+  <data name="Recreated_3008">
+    <value>پدیداری</value>
+  </data>
+  <data name="Recreated_3009">
+    <value>چیدمان</value>
+  </data>
+  <data name="Recreated_3010">
+    <value>معناشناسی</value>
+  </data>
+  <data name="Recreated_3011">
+    <value>قالب رشته</value>
+  </data>
+  <data name="Recreated_3012">
+    <value>قالب سفارشی</value>
+  </data>
+  <data name="Recreated_3013">
+    <value>پرچم‌ها</value>
+  </data>
+  <data name="Recreated_3014">
+    <value>انتزاعی</value>
+  </data>
+  <data name="Recreated_3015">
+    <value>مهرشده</value>
+  </data>
+  <data name="Recreated_3016">
+    <value>قابل سریال‌سازی</value>
+  </data>
+  <data name="Recreated_3017">
+    <value>وارداتی</value>
+  </data>
+  <data name="Recreated_3018">
+    <value>هدایت‌کننده</value>
+  </data>
+  <data name="Recreated_3019">
+    <value>نام رویه</value>
+  </data>
+  <data name="Recreated_3020">
+    <value>دسترسی</value>
+  </data>
+  <data name="Recreated_3021">
+    <value>چیدمان جدول مجازی</value>
+  </data>
+  <data name="Recreated_3022">
+    <value>نوع کد</value>
+  </data>
+  <data name="Recreated_3023">
+    <value>مدیریت‌شده</value>
+  </data>
+  <data name="Recreated_3024">
+    <value>ویژگی‌های رویه</value>
+  </data>
+  <data name="Recreated_3025">
+    <value>ایستا</value>
+  </data>
+  <data name="Recreated_3026">
+    <value>نهایی</value>
+  </data>
+  <data name="Recreated_3027">
+    <value>مجازی</value>
+  </data>
+  <data name="Recreated_3028">
+    <value>ویژگی‌های پیاده‌سازی</value>
+  </data>
+  <data name="Recreated_3029">
+    <value>نوع بازگشتی، قرارداد فراخوانی و پارامترها در زبانه‌های امضا و پارامترها ویرایش می‌شوند. رویه‌های جدید یک بدنه پیش‌فرض ایمن دریافت می‌کنند (ret برای void، در غیر این صورت throw null). ویرایش بدنه موجود رویه را حفظ می‌کند.</value>
+  </data>
+  <data name="Recreated_3030">
+    <value>نام فیلد</value>
+  </data>
+  <data name="Recreated_3031">
+    <value>نوع فیلد در زبانه نوع فیلد انتخاب می‌شود.</value>
+  </data>
+  <data name="Recreated_3032">
+    <value>لیترال</value>
+  </data>
+  <data name="Recreated_3033">
+    <value>دارای مقدار ثابت / پیش‌فرض</value>
+  </data>
+  <data name="Recreated_3034">
+    <value>مقدار ثابت</value>
+  </data>
+  <data name="Recreated_3035">
+    <value>آفست فیلد</value>
+  </data>
+  <data name="Recreated_3036">
+    <value>آفست صریح اختیاری</value>
+  </data>
+  <data name="Recreated_3037">
+    <value>RVA فیلد اختیاری</value>
+  </data>
+  <data name="Recreated_3038">
+    <value>مقدار اولیه (هگز)</value>
+  </data>
+  <data name="Recreated_3039">
+    <value>نام ویژگی</value>
+  </data>
+  <data name="Recreated_3040">
+    <value>نوع ویژگی، امضا و پارامترهای شاخص در زبانه امضا ویرایش می‌شوند؛ گیرنده‌ها، تنظیم‌کننده‌ها و سایر رویه‌ها زبانه‌های خود را دارند.</value>
+  </data>
+  <data name="Recreated_3041">
+    <value>مقدار پیش‌فرض</value>
+  </data>
+  <data name="Recreated_3042">
+    <value>نام رویداد</value>
+  </data>
+  <data name="Recreated_3043">
+    <value>نوع رویداد در زبانه نوع رویداد ویرایش می‌شود؛ Add/Invoke/Remove و سایر رویه‌ها در زبانه رویه‌ها هستند.</value>
+  </data>
+  <data name="Recreated_3044">
+    <value>نام اسمبلی</value>
+  </data>
+  <data name="Recreated_3045">
+    <value>فرهنگ</value>
+  </data>
+  <data name="Recreated_3046">
+    <value>الگوریتم هش</value>
+  </data>
+  <data name="Recreated_3047">
+    <value>معماری پردازنده</value>
+  </data>
+  <data name="Recreated_3048">
+    <value>نوع محتوا</value>
+  </data>
+  <data name="Recreated_3049">
+    <value>کلید عمومی (هگز)</value>
+  </data>
+  <data name="Recreated_3050">
+    <value>هگز کلید عمومی اختیاری</value>
+  </data>
+  <data name="Recreated_3051">
+    <value>باز کردن فایل…</value>
+  </data>
+  <data name="Recreated_3052">
+    <value>پرچم PublicKey</value>
+  </data>
+  <data name="Recreated_3053">
+    <value>قابل هدف‌گیری مجدد</value>
+  </data>
+  <data name="Recreated_3054">
+    <value>نوع ماژول</value>
+  </data>
+  <data name="Recreated_3055">
+    <value>نسخه .NET</value>
+  </data>
+  <data name="Recreated_3056">
+    <value>جدید</value>
+  </data>
+  <data name="Recreated_3057">
+    <value>نقطه ورود</value>
+  </data>
+  <data name="Recreated_3058">
+    <value>RVA بومی</value>
+  </data>
+  <data name="Recreated_3059">
+    <value>نام منبع</value>
+  </data>
+  <data name="Recreated_3060">
+    <value>نوع منبع</value>
+  </data>
+  <data name="Recreated_3061">
+    <value>داده جاسازی‌شده (هگز)</value>
+  </data>
+  <data name="Recreated_3062">
+    <value>بایت‌های منبع به صورت هگز</value>
+  </data>
+  <data name="Recreated_3063">
+    <value>انتخاب…</value>
+  </data>
+  <data name="Recreated_3064">
+    <value>توکن کلید عمومی</value>
+  </data>
+  <data name="Recreated_3065">
+    <value>نام فایل</value>
+  </data>
+  <data name="Recreated_3066">
+    <value>هش فایل (هگز)</value>
+  </data>
+  <data name="Recreated_3067">
+    <value>فایل حاوی فراداده نیست</value>
+  </data>
+  <data name="Recreated_3068">
+    <value>نوع پایه</value>
+  </data>
+  <data name="Recreated_3069">
+    <value>نوع پایه (برای واسط‌ها یا بدون نوع پایه خالی بگذارید)</value>
+  </data>
+  <data name="Recreated_3070">
+    <value>انتخابگر نوع از انواع ماژول، ارجاعات نوع، انواع System، انواع تودرتو، آرایه‌ها، نمونه‌های عمومی، اشاره‌گرها و ارجاعات استفاده می‌کند.</value>
+  </data>
+  <data name="Recreated_3071">
+    <value>واسط‌ها</value>
+  </data>
+  <data name="Recreated_3072">
+    <value>افزودن واسط</value>
+  </data>
+  <data name="Recreated_3073">
+    <value>هر پیاده‌سازی واسط می‌تواند صفات سفارشی خود را داشته باشد.</value>
+  </data>
+  <data name="Recreated_3074">
+    <value>حذف</value>
+  </data>
+  <data name="Recreated_3075">
+    <value>افزودن صفت</value>
+  </data>
+  <data name="Recreated_3076">
+    <value>افزودن آرگومان</value>
+  </data>
+  <data name="Recreated_3077">
+    <value>امضا</value>
+  </data>
+  <data name="Recreated_3078">
+    <value>قرارداد فراخوانی</value>
+  </data>
+  <data name="Recreated_3079">
+    <value>HasThis (نمونه)</value>
+  </data>
+  <data name="Recreated_3080">
+    <value>شاخص Sentinel (اختیاری)</value>
+  </data>
+  <data name="Recreated_3081">
+    <value>عمومی (قرارداد فراخوانی)</value>
+  </data>
+  <data name="Recreated_3082">
+    <value>تعداد پارامترهای عمومی</value>
+  </data>
+  <data name="Recreated_3083">
+    <value>نوع ویژگی</value>
+  </data>
+  <data name="Recreated_3084">
+    <value>انواع پارامتر شاخص (جدا شده با کاما)</value>
+  </data>
+  <data name="Recreated_3085">
+    <value>انواع پارامتر شاخص اختیاری جدا شده با کاما</value>
+  </data>
+  <data name="Recreated_3086">
+    <value>قرارداد فراخوانی HasThis از کادر انتخاب Static در زبانه اصلی تبعیت می‌کند.</value>
+  </data>
+  <data name="Recreated_3087">
+    <value>نوع فیلد</value>
+  </data>
+  <data name="Recreated_3088">
+    <value>نوع فیلد</value>
+  </data>
+  <data name="Recreated_3089">
+    <value>نوع رویداد</value>
+  </data>
+  <data name="Recreated_3090">
+    <value>نوع کنترل‌کننده رویداد</value>
+  </data>
+  <data name="Recreated_3091">
+    <value>گیرنده‌ها</value>
+  </data>
+  <data name="Recreated_3092">
+    <value>گیرنده</value>
+  </data>
+  <data name="Recreated_3093">
+    <value>پاک کردن</value>
+  </data>
+  <data name="Recreated_3094">
+    <value>افزودن گیرنده اضافی</value>
+  </data>
+  <data name="Recreated_3095">
+    <value>تنظیم‌کننده‌ها</value>
+  </data>
+  <data name="Recreated_3096">
+    <value>تنظیم‌کننده</value>
+  </data>
+  <data name="Recreated_3097">
+    <value>افزودن تنظیم‌کننده اضافی</value>
+  </data>
+  <data name="Recreated_3098">
+    <value>سایر رویه‌ها</value>
+  </data>
+  <data name="Recreated_3099">
+    <value>افزودن رویه</value>
+  </data>
+  <data name="Recreated_3100">
+    <value>آتش/فراخوانی</value>
+  </data>
+  <data name="Recreated_3101">
+    <value>سایر رویه‌ها</value>
+  </data>
+  <data name="Recreated_3102">
+    <value>پارامترها</value>
+  </data>
+  <data name="Recreated_3103">
+    <value>افزودن پارامتر</value>
+  </data>
+  <data name="Recreated_3104">
+    <value>ویژگی‌های In / Out / Optional و مقادیر پیش‌فرض به ردیف‌های فراداده پارامتر اعمال می‌شوند.</value>
+  </data>
+  <data name="Recreated_3105">
+    <value>نوع (int، List&lt;string&gt;، ref int)</value>
+  </data>
+  <data name="Recreated_3106">
+    <value>نوع…</value>
+  </data>
+  <data name="Recreated_3107">
+    <value>بالا</value>
+  </data>
+  <data name="Recreated_3108">
+    <value>پایین</value>
+  </data>
+  <data name="Recreated_3109">
+    <value>توالی</value>
+  </data>
+  <data name="Recreated_3110">
+    <value>ورودی</value>
+  </data>
+  <data name="Recreated_3111">
+    <value>خروجی</value>
+  </data>
+  <data name="Recreated_3112">
+    <value>اختیاری</value>
+  </data>
+  <data name="Recreated_3113">
+    <value>مقدار بازگشتی</value>
+  </data>
+  <data name="Recreated_3114">
+    <value>نوع بومی مارشال</value>
+  </data>
+  <data name="Recreated_3115">
+    <value>داده خام (هگز)</value>
+  </data>
+  <data name="Recreated_3116">
+    <value>اندازه</value>
+  </data>
+  <data name="Recreated_3117">
+    <value>اندازه اختیاری</value>
+  </data>
+  <data name="Recreated_3118">
+    <value>نوع متغیر</value>
+  </data>
+  <data name="Recreated_3119">
+    <value>زیرنوع تعریف‌شده توسط کاربر</value>
+  </data>
+  <data name="Recreated_3120">
+    <value>نوع اختیاری</value>
+  </data>
+  <data name="Recreated_3121">
+    <value>نوع عنصر</value>
+  </data>
+  <data name="Recreated_3122">
+    <value>شماره پارامتر</value>
+  </data>
+  <data name="Recreated_3123">
+    <value>تعداد عناصر</value>
+  </data>
+  <data name="Recreated_3124">
+    <value>نام نوع بومی</value>
+  </data>
+  <data name="Recreated_3125">
+    <value>مارشال‌کننده سفارشی</value>
+  </data>
+  <data name="Recreated_3126">
+    <value>کوکی</value>
+  </data>
+  <data name="Recreated_3127">
+    <value>شاخص پارامتر IID</value>
+  </data>
+  <data name="Recreated_3128">
+    <value>صفات سفارشی پارامتر</value>
+  </data>
+  <data name="Recreated_3129">
+    <value>انتخاب سازنده…</value>
+  </data>
+  <data name="Recreated_3130">
+    <value>هگز بلاب خام صفت</value>
+  </data>
+  <data name="Recreated_3131">
+    <value>آرگومان‌های سازنده</value>
+  </data>
+  <data name="Recreated_3132">
+    <value>شمارشی…</value>
+  </data>
+  <data name="Recreated_3133">
+    <value>انتخاب مقدار عضو شمارشی</value>
+  </data>
+  <data name="Recreated_3134">
+    <value>آرگومان‌های نام‌دار (فیلدها / ویژگی‌ها)</value>
+  </data>
+  <data name="Recreated_3135">
+    <value>افزودن آرگومان نام‌دار</value>
+  </data>
+  <data name="Recreated_3136">
+    <value>افزودن صفت پارامتر</value>
+  </data>
+  <data name="Recreated_3137">
+    <value>پارامترهای عمومی</value>
+  </data>
+  <data name="Recreated_3138">
+    <value>افزودن پارامتر عمومی</value>
+  </data>
+  <data name="Recreated_3139">
+    <value>محدودیت‌ها نام انواع جدا شده با کاما هستند؛ نام پارامترهای عمومی می‌توانند توسط اعضا ارجاع داده شوند.</value>
+  </data>
+  <data name="Recreated_3140">
+    <value>نام پارامتر عمومی</value>
+  </data>
+  <data name="Recreated_3141">
+    <value>محدودیت‌ها (جدا شده با کاما، مثلاً System.IDisposable)</value>
+  </data>
+  <data name="Recreated_3142">
+    <value>محدودیت پایه گونه (مثلاً System.ValueType) — اختیاری</value>
+  </data>
+  <data name="Recreated_3143">
+    <value>صفات سفارشی پارامتر عمومی</value>
+  </data>
+  <data name="Recreated_3144">
+    <value>افزودن صفت پارامتر عمومی</value>
+  </data>
+  <data name="Recreated_3145">
+    <value>نوع مارشال</value>
+  </data>
+  <data name="Recreated_3146">
+    <value>فعال کردن توصیفگر مارشال (HasFieldMarshal)</value>
+  </data>
+  <data name="Recreated_3147">
+    <value>نوع بومی</value>
+  </data>
+  <data name="Recreated_3148">
+    <value>فعال کردن نگاشت P/Invoke</value>
+  </data>
+  <data name="Recreated_3149">
+    <value>نام تابع</value>
+  </data>
+  <data name="Recreated_3150">
+    <value>DLL ماژول</value>
+  </data>
+  <data name="Recreated_3151">
+    <value>بدون تغییر نام (NoMangle)</value>
+  </data>
+  <data name="Recreated_3152">
+    <value>پشتیبانی از آخرین خطا (SupportsLastError)</value>
+  </data>
+  <data name="Recreated_3153">
+    <value>بهترین تطابق (BestFit)</value>
+  </data>
+  <data name="Recreated_3154">
+    <value>پرتاب خطا روی کاراکتر غیرقابل نگاشت (ThrowOnUnmappableChar)</value>
+  </data>
+  <data name="Recreated_3155">
+    <value>بازنویسی‌ها</value>
+  </data>
+  <data name="Recreated_3156">
+    <value>افزودن بازنویسی</value>
+  </data>
+  <data name="Recreated_3157">
+    <value>اعلان</value>
+  </data>
+  <data name="Recreated_3158">
+    <value>بدنه</value>
+  </data>
+  <data name="Recreated_3159">
+    <value>صفات سفارشی</value>
+  </data>
+  <data name="Recreated_3160">
+    <value>افزودن صفت سفارشی</value>
+  </data>
+  <data name="Recreated_3161">
+    <value>افزودن آرگومان</value>
+  </data>
+  <data name="Recreated_3162">
+    <value>افزودن آرگومان نام‌دار</value>
+  </data>
+  <data name="Recreated_3163">
+    <value>اعلان‌های امنیتی</value>
+  </data>
+  <data name="Recreated_3164">
+    <value>افزودن اعلان امنیتی</value>
+  </data>
+  <data name="Recreated_3165">
+    <value>عملکرد</value>
+  </data>
+  <data name="Recreated_3166">
+    <value>صفات</value>
+  </data>
+  <data name="Recreated_3167">
+    <value>XML (نسخه ۱)</value>
+  </data>
+  <data name="Recreated_3168">
+    <value>XML مجموعه مجوزها</value>
+  </data>
+  <data name="Recreated_3169">
+    <value>افزودن صفت امنیتی</value>
+  </data>
+  <data name="Recreated_3170">
+    <value>نسخه زمان اجرا</value>
+  </data>
+  <data name="Recreated_3171">
+    <value>نسخه سرصفحه</value>
+  </data>
+  <data name="Recreated_3172">
+    <value>ماشین</value>
+  </data>
+  <data name="Recreated_3173">
+    <value>ویژگی‌ها</value>
+  </data>
+  <data name="Recreated_3174">
+    <value>حذف جابجایی‌ها</value>
+  </data>
+  <data name="Recreated_3175">
+    <value>تصویر اجرایی</value>
+  </data>
+  <data name="Recreated_3176">
+    <value>حذف شماره خطوط</value>
+  </data>
+  <data name="Recreated_3177">
+    <value>حذف نمادهای محلی</value>
+  </data>
+  <data name="Recreated_3178">
+    <value>حذف تهاجمی فضای خالی</value>
+  </data>
+  <data name="Recreated_3179">
+    <value>آگاه از آدرس‌های بزرگ</value>
+  </data>
+  <data name="Recreated_3180">
+    <value>رزروشده 0040h</value>
+  </data>
+  <data name="Recreated_3181">
+    <value>بایت‌های معکوس پایین</value>
+  </data>
+  <data name="Recreated_3182">
+    <value>ماشین ۳۲ بیتی</value>
+  </data>
+  <data name="Recreated_3183">
+    <value>حذف اطلاعات اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_3184">
+    <value>قابل حذف/اجرا از حافظه مبادله</value>
+  </data>
+  <data name="Recreated_3185">
+    <value>اجرای Net از حافظه مبادله</value>
+  </data>
+  <data name="Recreated_3186">
+    <value>DLL</value>
+  </data>
+  <data name="Recreated_3187">
+    <value>فقط سیستم بالا</value>
+  </data>
+  <data name="Recreated_3188">
+    <value>بایت‌های معکوس بالا</value>
+  </data>
+  <data name="Recreated_3189">
+    <value>VA با آنتروپی بالا</value>
+  </data>
+  <data name="Recreated_3190">
+    <value>پایه پویا</value>
+  </data>
+  <data name="Recreated_3191">
+    <value>اجبار یکپارچگی</value>
+  </data>
+  <data name="Recreated_3192">
+    <value>سازگار با NX</value>
+  </data>
+  <data name="Recreated_3193">
+    <value>بدون جداسازی</value>
+  </data>
+  <data name="Recreated_3194">
+    <value>بدون SEH</value>
+  </data>
+  <data name="Recreated_3195">
+    <value>بدون اتصال</value>
+  </data>
+  <data name="Recreated_3196">
+    <value>درایور WDM</value>
+  </data>
+  <data name="Recreated_3197">
+    <value>Guard CF (جریان کنترل)</value>
+  </data>
+  <data name="Recreated_3198">
+    <value>آگاه از سرور ترمینال</value>
+  </data>
+  <data name="Recreated_3199">
+    <value>بازگرداندن مقادیر اصلی گزینه‌ها</value>
+  </data>
+  <data name="Recreated_3200">
+    <value>نام جدید</value>
+  </data>
+  <data name="Recreated_3201">
+    <value>کپی نام</value>
+  </data>
+  <data name="Recreated_3202">
+    <value>ویرایش دستورات IL</value>
+  </data>
+  <data name="Recreated_3203">
+    <value>نوع کد:</value>
+  </data>
+  <data name="Recreated_3204">
+    <value>گونه بدنه رویه (هیچ / CIL / بومی)</value>
+  </data>
+  <data name="Recreated_3205">
+    <value>حداکثر عمق پشته ارزیابی</value>
+  </data>
+  <data name="Recreated_3206">
+    <value>محاسبه مجدد</value>
+  </data>
+  <data name="Recreated_3207">
+    <value>تعداد مقادیر مورد نیاز پشته را محاسبه کرده و در MaxStack می‌نویسد</value>
+  </data>
+  <data name="Recreated_3208">
+    <value>این بدنه رویه را نمی‌توان به صورت CIL ویرایش کرد.</value>
+  </data>
+  <data name="Recreated_3209">
+    <value>دستورات</value>
+  </data>
+  <data name="Recreated_3210">
+    <value>حفظ MaxStack قدیمی</value>
+  </data>
+  <data name="Recreated_3211">
+    <value>هنگام ذخیره فایل مقدار MaxStack را مجدداً محاسبه نکن</value>
+  </data>
+  <data name="Recreated_3212">
+    <value>مقداردهی اولیه متغیرهای محلی</value>
+  </data>
+  <data name="Recreated_3213">
+    <value>بهینه‌سازی ماکروها</value>
+  </data>
+  <data name="Recreated_3214">
+    <value>فشرده کردن دستورات و شاخه‌ها به فرم‌های کوتاه هنگام ساخت بدنه</value>
+  </data>
+  <data name="Recreated_3215">
+    <value>گسترش شاخه‌های کوتاه</value>
+  </data>
+  <data name="Recreated_3216">
+    <value>به طور خودکار شاخه‌های کوتاه را وقتی مقصد خارج از محدوده است گسترش بده</value>
+  </data>
+  <data name="Recreated_3217">
+    <value>محاسبه‌شده از تصویر بارگذاری‌شده؛ فقط خواندنی</value>
+  </data>
+  <data name="Recreated_3218">
+    <value>RVA سرصفحه (محاسبه‌شده، فقط خواندنی)</value>
+  </data>
+  <data name="Recreated_3219">
+    <value>آفست سرصفحه (محاسبه‌شده، فقط خواندنی)</value>
+  </data>
+  <data name="Recreated_3220">
+    <value>RVA (محاسبه‌شده، فقط خواندنی)</value>
+  </data>
+  <data name="Recreated_3221">
+    <value>آفست فایل (محاسبه‌شده، فقط خواندنی)</value>
+  </data>
+  <data name="Recreated_3222">
+    <value>افزودن یک دستور nop جدید بعد از دستور انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_3223">
+    <value>درج قبل</value>
+  </data>
+  <data name="Recreated_3224">
+    <value>افزودن یک دستور nop جدید قبل از دستور انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_3225">
+    <value>انتقال به بالا</value>
+  </data>
+  <data name="Recreated_3226">
+    <value>انتقال به پایین</value>
+  </data>
+  <data name="Recreated_3227">
+    <value>تکرار</value>
+  </data>
+  <data name="Recreated_3228">
+    <value>جایگزینی دستور با nop</value>
+  </data>
+  <data name="Recreated_3229">
+    <value>جایگزینی دستور با به تعداد اندازه آن دستور nop</value>
+  </data>
+  <data name="Recreated_3230">
+    <value>معکوس کردن شاخه</value>
+  </data>
+  <data name="Recreated_3231">
+    <value>تبدیل شاخه شرطی به pop(ها) به همراه شاخه غیرشرطی</value>
+  </data>
+  <data name="Recreated_3232">
+    <value>جایگزینی دستور(های) انتخاب‌شده با دستورات pop (با حفظ تعادل پشته) و در صورت نیاز فشار دادن یک مقدار پیش‌فرض</value>
+  </data>
+  <data name="Recreated_3233">
+    <value>ساده‌سازی همه</value>
+  </data>
+  <data name="Recreated_3234">
+    <value>گسترش ماکروها و شاخه‌های کوتاه</value>
+  </data>
+  <data name="Recreated_3235">
+    <value>بهینه‌سازی همه</value>
+  </data>
+  <data name="Recreated_3236">
+    <value>فشرده کردن ماکروها و شاخه‌ها در صورت مجاز بودن</value>
+  </data>
+  <data name="Recreated_3237">
+    <value>ویرایش امضا…</value>
+  </data>
+  <data name="Recreated_3238">
+    <value>ویرایش امضای MemberRef/MethodSpec/TypeSpec/StandAloneSig انتخاب‌شده (یا ایجاد یکی)</value>
+  </data>
+  <data name="Recreated_3239">
+    <value>عملوند جدید…</value>
+  </data>
+  <data name="Recreated_3240">
+    <value>ایجاد یک TypeSpec/MemberRef/MethodSpec/StandAloneSig جدید یا انتخاب عملوند توکن موجود</value>
+  </data>
+  <data name="Recreated_3241">
+    <value>یافتن:</value>
+  </data>
+  <data name="Recreated_3242">
+    <value>IL_0004، 0x0A، شاخص، کد عملیات یا متن عملوند</value>
+  </data>
+  <data name="Recreated_3243">
+    <value>شاخص</value>
+  </data>
+  <data name="Recreated_3244">
+    <value>برچسب</value>
+  </data>
+  <data name="Recreated_3245">
+    <value>پشته</value>
+  </data>
+  <data name="Recreated_3246">
+    <value>عملوند</value>
+  </data>
+  <data name="Recreated_3247">
+    <value>انتخاب یک رشته کاربر از ماژول</value>
+  </data>
+  <data name="Recreated_3248">
+    <value>توکن فراداده (0x...) یا نام عضو</value>
+  </data>
+  <data name="Recreated_3249">
+    <value>انتخاب یک توکن فراداده موجود</value>
+  </data>
+  <data name="Recreated_3250">
+    <value>ایجاد یک TypeSpec، MemberRef، MethodSpec یا StandAloneSig جدید</value>
+  </data>
+  <data name="Recreated_3251">
+    <value>متغیرهای محلی</value>
+  </data>
+  <data name="Recreated_3252">
+    <value>افزودن متغیر محلی</value>
+  </data>
+  <data name="Recreated_3253">
+    <value>حذف متغیر محلی</value>
+  </data>
+  <data name="Recreated_3254">
+    <value>ویرایش نوع متغیر محلی…</value>
+  </data>
+  <data name="Recreated_3255">
+    <value>باز کردن ویرایشگر کامل امضای نوع برای متغیر محلی انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_3256">
+    <value>نوع از نام انواع به سبک C# استفاده می‌کند (int، string، List&lt;int&gt;، ref int، byte*). Pinned نوع را در یک اصلاح‌کننده pinned قرار می‌دهد.</value>
+  </data>
+  <data name="Recreated_3257">
+    <value>تثبیت‌شده (Pinned)</value>
+  </data>
+  <data name="Recreated_3258">
+    <value>متغیر محلی تثبیت‌شده</value>
+  </data>
+  <data name="Recreated_3259">
+    <value>تولیدشده توسط کامپایلر / پنهان از اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_3260">
+    <value>کنترل‌کننده‌های استثنا</value>
+  </data>
+  <data name="Recreated_3261">
+    <value>افزودن کنترل‌کننده</value>
+  </data>
+  <data name="Recreated_3262">
+    <value>حذف کنترل‌کننده</value>
+  </data>
+  <data name="Recreated_3263">
+    <value>شاخص‌های نقطه پایانی شاخص دستور هستند؛ خالی به معنای پایان رویه (TryEnd/HandlerEnd) یا استفاده‌نشده است. کنترل‌کننده‌های Filter به FilterStart نیاز دارند و برای کنترل‌کننده‌های Catch نوع Catch الزامی است.</value>
+  </data>
+  <data name="Recreated_3264">
+    <value>اعتبارسنجی</value>
+  </data>
+  <data name="Recreated_3265">
+    <value>مشکلات یافت‌شده در بدنه رویه. تا زمانی که خطایی وجود دارد اعمال مسدود است؛ هشدارها (مانند دستورات غیرقابل‌دسترس) مانع اعمال نمی‌شوند. برای انتخاب دستور روی برو کلیک کنید.</value>
+  </data>
+  <data name="Recreated_3266">
+    <value>شدت</value>
+  </data>
+  <data name="Recreated_3267">
+    <value>مشکل</value>
+  </data>
+  <data name="Recreated_3268">
+    <value>برو</value>
+  </data>
+  <data name="Recreated_3269">
+    <value>کپی بایت‌های خام IL دستور انتخاب‌شده (یا کل رویه) به صورت هگز</value>
+  </data>
+  <data name="Recreated_3270">
+    <value>ویرایش مقاصد سوئیچ</value>
+  </data>
+  <data name="Recreated_3271">
+    <value>مقاصد سوئیچ (یکی برای هر حالت، به ترتیب):</value>
+  </data>
+  <data name="Recreated_3272">
+    <value>انتخاب دستور مقصد</value>
+  </data>
+  <data name="Recreated_3273">
+    <value>افزودن مقصد</value>
+  </data>
+  <data name="Recreated_3274">
+    <value>انتخاب توکن فراداده</value>
+  </data>
+  <data name="Recreated_3275">
+    <value>انتخاب یک توکن فراداده</value>
+  </data>
+  <data name="Recreated_3276">
+    <value>فیلتر بر اساس توکن، گونه یا نام عضو.</value>
+  </data>
+  <data name="Recreated_3277">
+    <value>فیلتر (0x06000001، نام، گونه)…</value>
+  </data>
+  <data name="Recreated_3278">
+    <value>واگرد (Ctrl+Z)</value>
+  </data>
+  <data name="Recreated_3279">
+    <value>انجام مجدد (Ctrl+Y)</value>
+  </data>
+  <data name="Recreated_3280">
+    <value>بازگرداندن کد اصلی</value>
+  </data>
+  <data name="Recreated_3281">
+    <value>بازگرداندن منبع اصلی</value>
+  </data>
+  <data name="Recreated_3282">
+    <value>تطبیق فقط کلمات کامل (مرزهای شناسه یونیکد)</value>
+  </data>
+  <data name="Recreated_3283">
+    <value>تفسیر پرس‌وجو به عنوان یک عبارت باقاعده</value>
+  </data>
+  <data name="Recreated_3284">
+    <value>تطبیق قبلی</value>
+  </data>
+  <data name="Recreated_3285">
+    <value>تطبیق بعدی</value>
+  </data>
+  <data name="Recreated_3286">
+    <value>در حال دیکامپایل</value>
+  </data>
+  <data name="Recreated_3287">
+    <value>فیلتر تشخیص‌ها (کد، پیام، فایل)</value>
+  </data>
+  <data name="Recreated_3288">
+    <value>فیلتر تشخیص‌ها بر اساس کد، توضیح یا نام فایل</value>
+  </data>
+  <data name="Recreated_3289">
+    <value>کپی همه</value>
+  </data>
+  <data name="Recreated_3290">
+    <value>کپی همه تشخیص‌ها در کلیپ‌بورد</value>
+  </data>
+  <data name="Recreated_3291">
+    <value>کد</value>
+  </data>
+  <data name="Recreated_3292">
+    <value>توضیح</value>
+  </data>
+  <data name="Recreated_3293">
+    <value>خط</value>
+  </data>
+  <data name="Recreated_3294">
+    <value>سند مورد نظر برای ویرایش را انتخاب کنید</value>
+  </data>
+  <data name="Recreated_3295">
+    <value>افزودن ارجاع اسمبلی (Ctrl+O)</value>
+  </data>
+  <data name="Recreated_3296">
+    <value>افزودن ارجاع اسمبلی (GAC) (Ctrl+Shift+O)</value>
+  </data>
+  <data name="Recreated_3297">
+    <value>افزودن کد منبع (Ctrl+Shift+A)</value>
+  </data>
+  <data name="Recreated_3298">
+    <value>در حال کامپایل...</value>
+  </data>
+  <data name="Recreated_3299">
+    <value>Ctrl+Enter / F6 کامپایل · F4 خطای بعدی · Shift+F4 خطای قبلی</value>
+  </data>
+  <data name="Recreated_3300">
+    <value>کامپایل</value>
+  </data>
+  <data name="Recreated_3301">
+    <value>ایجاد اسمبلی</value>
+  </data>
+  <data name="Recreated_3302">
+    <value>نام ساده (بدون مسیر)</value>
+  </data>
+  <data name="Recreated_3303">
+    <value>مسیر خروجی</value>
+  </data>
+  <data name="Recreated_3304">
+    <value>مسیر فایل مجازی</value>
+  </data>
+  <data name="Recreated_3305">
+    <value>انتخاب فایل خروجی</value>
+  </data>
+  <data name="Recreated_3306">
+    <value>نسخه CLR</value>
+  </data>
+  <data name="Recreated_3307">
+    <value>MVID جدید</value>
+  </data>
+  <data name="Recreated_3308">
+    <value>معماری فرایند</value>
+  </data>
+  <data name="Recreated_3309">
+    <value>صفات سفارشی اسمبلی</value>
+  </data>
+  <data name="Recreated_3310">
+    <value>افزودن صفت اسمبلی</value>
+  </data>
+  <data name="Recreated_3311">
+    <value>اعلان‌های امنیتی اسمبلی</value>
+  </data>
+  <data name="Recreated_3312">
+    <value>ایجاد</value>
+  </data>
+  <data name="Recreated_3313">
+    <value>افزودن نوع</value>
+  </data>
+  <data name="Recreated_3314">
+    <value>نام نوع جدید</value>
+  </data>
+  <data name="Recreated_3315">
+    <value>فضای نام (برای سراسری خالی)</value>
+  </data>
+  <data name="Recreated_3316">
+    <value>دسترس‌پذیری</value>
+  </data>
+  <data name="Recreated_3317">
+    <value>عمومی</value>
+  </data>
+  <data name="Recreated_3318">
+    <value>داخلی</value>
+  </data>
+  <data name="Recreated_3319">
+    <value>محافظت‌شده</value>
+  </data>
+  <data name="Recreated_3320">
+    <value>محافظت‌شده داخلی</value>
+  </data>
+  <data name="Recreated_3321">
+    <value>خصوصی</value>
+  </data>
+  <data name="Recreated_3322">
+    <value>نوع پایه</value>
+  </data>
+  <data name="Recreated_3323">
+    <value>نوع پایه یا واسط اختیاری</value>
+  </data>
+  <data name="Recreated_3324">
+    <value>جزئی</value>
+  </data>
+  <data name="Recreated_3325">
+    <value>ذخیره ماژول</value>
+  </data>
+  <data name="Recreated_3326">
+    <value>ذخیره فایل _PDB</value>
+  </data>
+  <data name="Recreated_3327">
+    <value>_ماژول حالت مختلط</value>
+  </data>
+  <data name="Recreated_3328">
+    <value>اگر ماژول حالت مختلط است (مثلاً C++/.NET) باید علامت زده شود. با کلیک روی این کادر بیشتر گزینه‌ها بازنشانی می‌شوند.</value>
+  </data>
+  <data name="Recreated_3329">
+    <value>_بدنه‌های رویه مشترک</value>
+  </data>
+  <data name="Recreated_3330">
+    <value>رویه‌های .NET با کد یکسان بدنه رویه مشترک دارند. فایل خروجی کمی کوچک‌تر می‌شود.</value>
+  </data>
+  <data name="Recreated_3331">
+    <value>_نوع ماژول</value>
+  </data>
+  <data name="Recreated_3332">
+    <value>_نام فایل</value>
+  </data>
+  <data name="Recreated_3333">
+    <value>انتخاب فایل مقصد</value>
+  </data>
+  <data name="Recreated_3334">
+    <value>ایجاد پشتیبان .bak در صورت وجود فایل مقصد</value>
+  </data>
+  <data name="Recreated_3335">
+    <value>منابع Win32</value>
+  </data>
+  <data name="Recreated_3336">
+    <value>انتخاب از ماژول…</value>
+  </data>
+  <data name="Recreated_3337">
+    <value>استفاده از ماژول فعلی</value>
+  </data>
+  <data name="Recreated_3338">
+    <value>اجرای NGEN.exe اگر این اسمبلی در GAC نصب شده است</value>
+  </data>
+  <data name="Recreated_3339">
+    <value>گزینه‌های نویسنده MD</value>
+  </data>
+  <data name="Recreated_3340">
+    <value>ح_فظ همه توکن‌های MD</value>
+  </data>
+  <data name="Recreated_3341">
+    <value>اگر فایل هنوز مبهم‌سازی شده است، ممکن است RIDها نیاز به حفظ شدن داشته باشند</value>
+  </data>
+  <data name="Recreated_3342">
+    <value>_TypeRef</value>
+  </data>
+  <data name="Recreated_3343">
+    <value>T_ypeDef</value>
+  </data>
+  <data name="Recreated_3344">
+    <value>_Field</value>
+  </data>
+  <data name="Recreated_3345">
+    <value>Met_hod</value>
+  </data>
+  <data name="Recreated_3346">
+    <value>P_aram</value>
+  </data>
+  <data name="Recreated_3347">
+    <value>_MemberRef</value>
+  </data>
+  <data name="Recreated_3348">
+    <value>StandAloneS_ig</value>
+  </data>
+  <data name="Recreated_3349">
+    <value>E_vent</value>
+  </data>
+  <data name="Recreated_3350">
+    <value>Prop_erty</value>
+  </data>
+  <data name="Recreated_3351">
+    <value>Ty_peSpec</value>
+  </data>
+  <data name="Recreated_3352">
+    <value>Metho_dSpec</value>
+  </data>
+  <data name="Recreated_3353">
+    <value>حفظ آفست‌های هیپ</value>
+  </data>
+  <data name="Recreated_3354">
+    <value>ایجاد هیپ حتی اگر خالی باشد</value>
+  </data>
+  <data name="Recreated_3355">
+    <value>گزینه‌های متفرقه</value>
+  </data>
+  <data name="Recreated_3356">
+    <value>حفظ داده_های امضای اضافی</value>
+  </data>
+  <data name="Recreated_3357">
+    <value>حفظ هر داده اضافی بعد از امضاها. برخی مبهم‌سازها داده را آنجا قرار می‌دهند.</value>
+  </data>
+  <data name="Recreated_3358">
+    <value>_حفظ مقدار MaxStack قدیمی</value>
+  </data>
+  <data name="Recreated_3359">
+    <value>از مقدار MaxStack رویه به جای محاسبه مقدار جدید استفاده کن. در صورتی لازم است که رویه‌ها هنوز مبهم‌سازی شده باشند.</value>
+  </data>
+  <data name="Recreated_3360">
+    <value>کپی جریان_های فراداده ناشناخته</value>
+  </data>
+  <data name="Recreated_3361">
+    <value>گزینه‌های سرصفحه فراداده</value>
+  </data>
+  <data name="Recreated_3362">
+    <value>_امضا</value>
+  </data>
+  <data name="Recreated_3363">
+    <value>_رشته نسخه</value>
+  </data>
+  <data name="Recreated_3364">
+    <value>_نسخه اصلی</value>
+  </data>
+  <data name="Recreated_3365">
+    <value>نسخه فرع_ی</value>
+  </data>
+  <data name="Recreated_3366">
+    <value>رزروشده_1</value>
+  </data>
+  <data name="Recreated_3367">
+    <value>رزروشده_2</value>
+  </data>
+  <data name="Recreated_3368">
+    <value>_پرچم‌های ذخیره‌سازی</value>
+  </data>
+  <data name="Recreated_3369">
+    <value>این را خالی بگذارید یا فقط 0 تنظیم کنید. هر مقدار دیگری اسمبلی را کرش می‌دهد.</value>
+  </data>
+  <data name="Recreated_3370">
+    <value>گزینه‌های هیپ جدول‌ها</value>
+  </data>
+  <data name="Recreated_3371">
+    <value>_نسخه اصلی</value>
+  </data>
+  <data name="Recreated_3372">
+    <value>_نسخه فرعی</value>
+  </data>
+  <data name="Recreated_3373">
+    <value>رزروشده_1</value>
+  </data>
+  <data name="Recreated_3374">
+    <value>داده_های اضافی</value>
+  </data>
+  <data name="Recreated_3375">
+    <value>_لگاریتم2Rid</value>
+  </data>
+  <data name="Recreated_3376">
+    <value>_دارای ردیف‌های حذف‌شده</value>
+  </data>
+  <data name="Recreated_3377">
+    <value>_استفاده از جدول #-</value>
+  </data>
+  <data name="Recreated_3378">
+    <value>_اجبار ستون‌های بزرگ</value>
+  </data>
+  <data name="Recreated_3379">
+    <value>_نسخه اصلی RT</value>
+  </data>
+  <data name="Recreated_3380">
+    <value>نسخه فرع_ی RT</value>
+  </data>
+  <data name="Recreated_3381">
+    <value>_نقطه ورود</value>
+  </data>
+  <data name="Recreated_3382">
+    <value>_افزودن چکسام PE</value>
+  </data>
+  <data name="Recreated_3383">
+    <value>_افزودن بخش MVID</value>
+  </data>
+  <data name="Recreated_3384">
+    <value>_ماشین</value>
+  </data>
+  <data name="Recreated_3385">
+    <value>_زیرسیستم</value>
+  </data>
+  <data name="Recreated_3386">
+    <value>_تصویر اجرایی</value>
+  </data>
+  <data name="Recreated_3387">
+    <value>_آگاه از آدرس‌های بزرگ</value>
+  </data>
+  <data name="Recreated_3388">
+    <value>_ماشین ۳۲ بیتی</value>
+  </data>
+  <data name="Recreated_3389">
+    <value>_DLL</value>
+  </data>
+  <data name="Recreated_3390">
+    <value>_مهر زمان و تاریخ</value>
+  </data>
+  <data name="Recreated_3391">
+    <value>_تعداد RVA و اندازه‌ها</value>
+  </data>
+  <data name="Recreated_3392">
+    <value>ذخیره اسمبلی به عنوان — dnSpy Next</value>
+  </data>
+  <data name="Recreated_3393">
+    <value>ذخیره اسمبلی به عنوان</value>
+  </data>
+  <data name="Recreated_3394">
+    <value>فایل مقصد</value>
+  </data>
+  <data name="Recreated_3395">
+    <value>همه تغییرات در حافظه — فراداده تغییرنام‌یافته، ویرایش‌های C# کامپایل‌شده با Roslyn و IL اسمبل‌شده — در نسخه ذخیره‌شده نوشته می‌شوند. جدول‌های فراداده حفظ می‌شوند.</value>
+  </data>
+  <data name="Recreated_3396">
+    <value>استفاده از مسیر اصلی</value>
+  </data>
+  <data name="Recreated_3397">
+    <value>پوشه</value>
+  </data>
+  <data name="Recreated_3398">
+    <value>پوشه مقصد</value>
+  </data>
+  <data name="Recreated_3399">
+    <value>انتخاب پوشه مقصد</value>
+  </data>
+  <data name="Recreated_3400">
+    <value>راه‌حل</value>
+  </data>
+  <data name="Recreated_3401">
+    <value>نام فایل راه‌حل</value>
+  </data>
+  <data name="Recreated_3402">
+    <value>ایجاد راه‌حل</value>
+  </data>
+  <data name="Recreated_3403">
+    <value>GUID پروژه</value>
+  </data>
+  <data name="Recreated_3404">
+    <value>بازکردن بسته منابع</value>
+  </data>
+  <data name="Recreated_3405">
+    <value>ایجاد فایل‌های .resx</value>
+  </data>
+  <data name="Recreated_3406">
+    <value>دیکامپایل baml به xaml</value>
+  </data>
+  <data name="Recreated_3407">
+    <value>استفاده از قالب پروژه به سبک SDK</value>
+  </data>
+  <data name="Recreated_3408">
+    <value>ارجاع ندادن به کتابخانه استاندارد</value>
+  </data>
+  <data name="Recreated_3409">
+    <value>باز کردن پروژه در Visual Studio</value>
+  </data>
+  <data name="Recreated_3410">
+    <value>راه‌حل یا پروژه تولیدشده را با برنامه پیش‌فرض سیستم باز می‌کند.</value>
+  </data>
+  <data name="Recreated_3411">
+    <value>هنگام خروجی گرفتن از پروژه خطایی رخ داد:</value>
+  </data>
+  <data name="Recreated_3412">
+    <value>خروجی با هشدارها کامل شد:</value>
+  </data>
+  <data name="Recreated_3413">
+    <value>خروجی</value>
+  </data>
+  <data name="Recreated_3414">
+    <value>انتخاب نوع</value>
+  </data>
+  <data name="Recreated_3415">
+    <value>فیلتر انواع…</value>
+  </data>
+  <data name="Recreated_3416">
+    <value>امضای نوع</value>
+  </data>
+  <data name="Recreated_3417">
+    <value>آرگومان‌های عمومی (جدا شده با کاما)</value>
+  </data>
+  <data name="Recreated_3418">
+    <value>آرایه</value>
+  </data>
+  <data name="Recreated_3419">
+    <value>اشاره‌گر (*)</value>
+  </data>
+  <data name="Recreated_3420">
+    <value>ارجاعی (ref)</value>
+  </data>
+  <data name="Recreated_3421">
+    <value>توکن فراداده (هگز یا دهدهی، مثلاً 0x06000021):</value>
+  </data>
+  <data name="Recreated_3422">
+    <value>خط [, ستون] (از ۱ شروع می‌شود؛ مثلاً 40 یا 40,5):</value>
+  </data>
+  <data name="Recreated_3423">
+    <value>رفتن به ردیف جدول MD</value>
+  </data>
+  <data name="Recreated_3424">
+    <value>ردیف یا توکن جدول فراداده (مثلاً TypeDef 6، 0x02000006 یا 02000006):</value>
+  </data>
+  <data name="Recreated_3425">
+    <value>TypeDef 6 یا 0x02000006</value>
+  </data>
+  <data name="Recreated_3426">
+    <value>خیر</value>
+  </data>
+  <data name="Recreated_3427">
+    <value>بله</value>
+  </data>
+  <data name="Recreated_3428">
+    <value>افزودن ارجاع اسمبلی (GAC)</value>
+  </data>
+  <data name="Recreated_3429">
+    <value>یک یا چند اسمبلی زمان اجرا را برای افزودن به عنوان ارجاع انتخاب کنید:</value>
+  </data>
+  <data name="Recreated_3430">
+    <value>جستجوی اسمبلی‌ها</value>
+  </data>
+  <data name="Recreated_3431">
+    <value>فیلتر اسمبلی‌ها بر اساس نام یا مسیر</value>
+  </data>
+  <data name="Recreated_3432">
+    <value>افزودن دستور قبل</value>
+  </data>
+  <data name="Recreated_3433">
+    <value>افزودن دستور بعد</value>
+  </data>
+  <data name="Recreated_3434">
+    <value>حذف دستور(ها)</value>
+  </data>
+  <data name="Recreated_3435">
+    <value>حذف دستور و افزودن popها</value>
+  </data>
+  <data name="Recreated_3436">
+    <value>کپی توکن(های) فراداده</value>
+  </data>
+  <data name="Recreated_3437">
+    <value>کپی RVA(ها)</value>
+  </data>
+  <data name="Recreated_3438">
+    <value>کپی آفست(های) فایل</value>
+  </data>
+  <data name="Recreated_3439">
+    <value>بی‌اثر (Nop)</value>
+  </data>
+  <data name="Recreated_3440">
+    <value>چند-Nop</value>
+  </data>
+  <data name="Recreated_3441">
+    <value>به Pop+Br</value>
+  </data>
+  <data name="Recreated_3442">
+    <value>حذف+Pops</value>
+  </data>
+  <data name="Recreated_3443">
+    <value>افزودن</value>
+  </data>
+  <data name="Recreated_3444">
+    <value>ادامه</value>
+  </data>
+  <data name="Recreated_3445">
+    <value>لطفاً یک مقدار وارد کنید.</value>
+  </data>
+  <data name="Recreated_3446">
+    <value>یک دستور برای افزودن انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_3447">
+    <value>هیچ مورد مطابقی وجود ندارد.</value>
+  </data>
+  <data name="Recreated_3448">
+    <value>{0} مورد</value>
+  </data>
+  <data name="Recreated_3449">
+    <value> — انتخاب‌شده {0}</value>
+  </data>
+  <data name="Recreated_3450">
+    <value>{0} فونت</value>
+  </data>
+  <data name="Recreated_3451">
+    <value>توکن نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_3452">
+    <value> (هیچ تعریفی بارگذاری نشده؛ ردیف فراداده را نشان می‌دهد)</value>
+  </data>
+  <data name="Recreated_3453">
+    <value>به {0}{1} حل می‌شود</value>
+  </data>
+  <data name="Recreated_3454">
+    <value>توکن {0}</value>
+  </data>
+  <data name="Recreated_3455">
+    <value>توکن {0} یافت نشد.</value>
+  </data>
+  <data name="Recreated_3456">
+    <value>ردیف {1} {0} → {2}{3}</value>
+  </data>
+  <data name="Recreated_3457">
+    <value>نام الزامی است.</value>
+  </data>
+  <data name="Recreated_3458">
+    <value>نام باید یک شناسه معتبر C# باشد.</value>
+  </data>
+  <data name="Recreated_3459">
+    <value>فضای نام باید یک فضای نام معتبر C# باشد.</value>
+  </data>
+  <data name="Recreated_3460">
+    <value>نوع پایه یک نام نوع معتبر نیست.</value>
+  </data>
+  <data name="Recreated_3461">
+    <value>یک نام نوع انتخاب یا وارد کنید.</value>
+  </data>
+  <data name="Recreated_3462">
+    <value>System.Void فقط به عنوان نوع بازگشتی معتبر است.</value>
+  </data>
+  <data name="Recreated_3463">
+    <value>رفتن به آدرس</value>
+  </data>
+  <data name="Recreated_3464">
+    <value>آدرس / توکن / ردیف جدول</value>
+  </data>
+  <data name="Recreated_3465">
+    <value>انتخاب محدوده</value>
+  </data>
+  <data name="Recreated_3466">
+    <value>حالت</value>
+  </data>
+  <data name="Recreated_3467">
+    <value>آدرس</value>
+  </data>
+  <data name="Recreated_3468">
+    <value>طول محدوده باید یک عدد مثبت باشد.</value>
+  </data>
+  <data name="Recreated_3469">
+    <value>آفست 0x{0:X} خارج از بافر است (طول 0x{1:X}).</value>
+  </data>
+  <data name="Recreated_3470">
+    <value>آفست: 0x{0:X} ({1})</value>
+  </data>
+  <data name="Recreated_3471">
+    <value>آفست: 0x{0:X} ({1}) — {2}</value>
+  </data>
+  <data name="Recreated_3472">
+    <value>یک آدرس وارد کنید.</value>
+  </data>
+  <data name="Recreated_3473">
+    <value>یک آدرس دهدهی یا هگز با پیشوند 0x وارد کنید.</value>
+  </data>
+  <data name="Recreated_3474">
+    <value>یک RVA دهدهی یا هگز با پیشوند 0x وارد کنید.</value>
+  </data>
+  <data name="Recreated_3475">
+    <value>RVA 0x{0:X} -&gt; آفست فایل 0x{1:X}</value>
+  </data>
+  <data name="Recreated_3476">
+    <value>یک موقعیت معتبر وارد کنید یا برای مکان‌نمای فعلی خالی بگذارید.</value>
+  </data>
+  <data name="Recreated_3477">
+    <value>موقعیت فعلی</value>
+  </data>
+  <data name="Recreated_3478">
+    <value>یک درصد بین 0 و 100 وارد کنید.</value>
+  </data>
+  <data name="Recreated_3479">
+    <value>درصد باید بین 0 و 100 باشد.</value>
+  </data>
+  <data name="Recreated_3480">
+    <value>یک توکن فراداده دهدهی یا هگز با پیشوند 0x وارد کنید.</value>
+  </data>
+  <data name="Recreated_3481">
+    <value>توکن 0x{0:X8} در این تصویر یافت نشد.</value>
+  </data>
+  <data name="Recreated_3482">
+    <value>یک ردیف جدول وارد کنید (مثلاً TypeDef 6 یا 0x02000006).</value>
+  </data>
+  <data name="Recreated_3483">
+    <value>ردیف فراداده '{0}' در این تصویر یافت نشد.</value>
+  </data>
+  <data name="Recreated_3484">
+    <value>حالت رفتن پشتیبانی نمی‌شود.</value>
+  </data>
+  <data name="Recreated_3485">
+    <value>ذخیره اسمبلی به عنوان — {0}</value>
+  </data>
+  <data name="Recreated_3486">
+    <value>ویرایش‌های در حافظه موجود است</value>
+  </data>
+  <data name="Recreated_3487">
+    <value>هیچ تغییر در انتظاری وجود ندارد (یک نسخه از ماژول بارگذاری‌شده ذخیره می‌کند)</value>
+  </data>
+  <data name="Recreated_3488">
+    <value>یک مسیر فایل مقصد وارد کنید.</value>
+  </data>
+  <data name="Recreated_3489">
+    <value>مسیر نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_3490">
+    <value>مسیر مقصد یک پوشه است. یک نام فایل وارد کنید.</value>
+  </data>
+  <data name="Recreated_3491">
+    <value>ایجاد پشتیبان ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_3492">
+    <value>گزینه‌های ذخیره ماژول</value>
+  </data>
+  <data name="Recreated_3493">
+    <value>نام فایل نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_3494">
+    <value>نام فایل به یک پوشه اشاره می‌کند.</value>
+  </data>
+  <data name="Recreated_3495">
+    <value>ذخیره ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3496">
+    <value>ذخیره ماژول‌ها</value>
+  </data>
+  <data name="Recreated_3497">
+    <value>گزینه‌ها…</value>
+  </data>
+  <data name="Recreated_3498">
+    <value>ذخیره همه</value>
+  </data>
+  <data name="Recreated_3499">
+    <value>فایل‌هایی که ذخیره خواهند شد:</value>
+  </data>
+  <data name="Recreated_3500">
+    <value>در حال نوشتن {0}</value>
+  </data>
+  <data name="Recreated_3501">
+    <value>نام فایل نامعتبر.</value>
+  </data>
+  <data name="Recreated_3502">
+    <value>خطا: {0}</value>
+  </data>
+  <data name="Recreated_3503">
+    <value>ذخیره‌شده</value>
+  </data>
+  <data name="Recreated_3504">
+    <value>تغییر یافته</value>
+  </data>
+  <data name="Recreated_3505">
+    <value>بدون تغییر</value>
+  </data>
+  <data name="Recreated_3506">
+    <value>نام فایل نامعتبر</value>
+  </data>
+  <data name="Recreated_3507">
+    <value>ذخیره فقط زمانی ممکن است که بارگذاری شده باشد</value>
+  </data>
+  <data name="Recreated_3508">
+    <value>فایل #{0} ({1}) دارای خطاست</value>
+  </data>
+  <data name="Recreated_3509">
+    <value>نام فایل خالی</value>
+  </data>
+  <data name="Recreated_3510">
+    <value> -- خطاها را با ویرایش گزینه‌ها رفع کنید.</value>
+  </data>
+  <data name="Recreated_3511">
+    <value>در حال نوشتن {0}…</value>
+  </data>
+  <data name="Recreated_3512">
+    <value>خطا: نوشتن {0} ناموفق بود</value>
+  </data>
+  <data name="Recreated_3513">
+    <value>{0} ذخیره شد</value>
+  </data>
+  <data name="Recreated_3514">
+    <value>لغو شد</value>
+  </data>
+  <data name="Recreated_3515">
+    <value>ذخیره لغو شد.</value>
+  </data>
+  <data name="Recreated_3516">
+    <value>همه فایل‌ها نوشته شدند.</value>
+  </data>
+  <data name="Recreated_3517">
+    <value>مقدار خارج از محدوده</value>
+  </data>
+  <data name="Recreated_3518">
+    <value>پیش‌فرض (منابع Win32 فعلی ماژول)</value>
+  </data>
+  <data name="Recreated_3519">
+    <value>درخت منابع Win32 جایگزین</value>
+  </data>
+  <data name="Recreated_3520">
+    <value>هیچ نماد اشکال‌زدایی (PDB) برای این ماژول بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_3521">
+    <value>انتخاب ماژول منابع Win32</value>
+  </data>
+  <data name="Recreated_3522">
+    <value>ماژول انتخاب‌شده هیچ منبع Win32 ندارد.</value>
+  </data>
+  <data name="Recreated_3523">
+    <value>بارگذاری منابع Win32 ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_3524">
+    <value>VersionString بیش از حد طولانی است</value>
+  </data>
+  <data name="Recreated_3525">
+    <value>کنسول</value>
+  </data>
+  <data name="Recreated_3526">
+    <value>ماژول .NET (NetModule)</value>
+  </data>
+  <data name="Recreated_3527">
+    <value>دیکامپایل BAML ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3528">
+    <value>جستجو بر اساس نام اسمبلی، نسخه، شرکت، نسخه فایل و مسیر فیلتر می‌کند. برای تمرکز روی کادر جستجو Ctrl+F را فشار دهید.</value>
+  </data>
+  <data name="Recreated_3529">
+    <value>{0} اسمبلی انتخاب شد</value>
+  </data>
+  <data name="Recreated_3530">
+    <value>نام: {0}</value>
+  </data>
+  <data name="Recreated_3531">
+    <value>(ناشناخته)</value>
+  </data>
+  <data name="Recreated_3532">
+    <value>نسخه: {0}</value>
+  </data>
+  <data name="Recreated_3533">
+    <value>نسخه فایل: {0}</value>
+  </data>
+  <data name="Recreated_3534">
+    <value>شرکت: {0}</value>
+  </data>
+  <data name="Recreated_3535">
+    <value>مسیر: {0}</value>
+  </data>
+  <data name="Recreated_3536">
+    <value>... و {0} مورد دیگر</value>
+  </data>
+  <data name="Recreated_3537">
+    <value>1 اسمبلی · نمایش {0}</value>
+  </data>
+  <data name="Recreated_3538">
+    <value>{0:N0} اسمبلی · نمایش {1:N0}</value>
+  </data>
+  <data name="Recreated_3539">
+    <value>(هیچ)</value>
+  </data>
+  <data name="Recreated_3540">
+    <value>عدد صحیح</value>
+  </data>
+  <data name="Recreated_3541">
+    <value>عدد اعشاری</value>
+  </data>
+  <data name="Recreated_3542">
+    <value>رشته</value>
+  </data>
+  <data name="Recreated_3543">
+    <value>توکن فیلد</value>
+  </data>
+  <data name="Recreated_3544">
+    <value>توکن رویه</value>
+  </data>
+  <data name="Recreated_3545">
+    <value>توکن فراداده</value>
+  </data>
+  <data name="Recreated_3546">
+    <value>توکن نوع</value>
+  </data>
+  <data name="Recreated_3547">
+    <value>توکن امضای محل فراخوانی</value>
+  </data>
+  <data name="Recreated_3548">
+    <value>دستور مقصد</value>
+  </data>
+  <data name="Recreated_3549">
+    <value>دستورات مقصد</value>
+  </data>
+  <data name="Recreated_3550">
+    <value>متغیر محلی</value>
+  </data>
+  <data name="Recreated_3551">
+    <value>پارامتر</value>
+  </data>
+  <data name="Recreated_3552">
+    <value>ویرایش ({0})</value>
+  </data>
+  <data name="Recreated_3553">
+    <value>رشته…</value>
+  </data>
+  <data name="Recreated_3554">
+    <value>حذف شده</value>
+  </data>
+  <data name="Recreated_3555">
+    <value>یک عدد صحیح علامت‌دار ۸ بیتی (sbyte) انتظار می‌رفت.</value>
+  </data>
+  <data name="Recreated_3556">
+    <value>یک عدد صحیح بدون علامت ۸ بیتی (byte) انتظار می‌رفت.</value>
+  </data>
+  <data name="Recreated_3557">
+    <value>یک عدد صحیح ۳۲ بیتی (int32/uint32) انتظار می‌رفت.</value>
+  </data>
+  <data name="Recreated_3558">
+    <value>یک عدد صحیح ۶۴ بیتی (int64/uint64) انتظار می‌رفت.</value>
+  </data>
+  <data name="Recreated_3559">
+    <value>یک عدد اعشاری ۳۲ بیتی انتظار می‌رفت.</value>
+  </data>
+  <data name="Recreated_3560">
+    <value>یک عدد اعشاری ۶۴ بیتی انتظار می‌رفت.</value>
+  </data>
+  <data name="Recreated_3561">
+    <value>این نوع عملوند با انتخابگر عملوند ویرایش می‌شود.</value>
+  </data>
+  <data name="Recreated_3562">
+    <value>یک توکن فراداده (0x...) یا نام عضو وارد کنید.</value>
+  </data>
+  <data name="Recreated_3563">
+    <value>'{0}' یک توکن فراداده یا نام عضو معتبر نیست.</value>
+  </data>
+  <data name="Recreated_3564">
+    <value>'{0}' با {1} عضو مطابقت دارد؛ یک توکن وارد کنید یا از انتخابگر استفاده کنید.</value>
+  </data>
+  <data name="Recreated_3565">
+    <value>خطا</value>
+  </data>
+  <data name="Recreated_3566">
+    <value>هشدار</value>
+  </data>
+  <data name="Recreated_3567">
+    <value>IL (CIL)</value>
+  </data>
+  <data name="Recreated_3568">
+    <value>بومی</value>
+  </data>
+  <data name="Recreated_3569">
+    <value>HeaderSize باید یک عدد صحیح بین 0 و 255 باشد.</value>
+  </data>
+  <data name="Recreated_3570">
+    <value>مقدار باید یک عدد صحیح بدون علامت ۳۲ بیتی هگز (0x...) یا دهدهی باشد.</value>
+  </data>
+  <data name="Recreated_3571">
+    <value>هیچ دستوری انتخاب نشده است</value>
+  </data>
+  <data name="Recreated_3572">
+    <value>دستور #{0} در IL_{1:X4}</value>
+  </data>
+  <data name="Recreated_3573">
+    <value>MaxStack باید یک عدد صحیح بین 0 و 65535 باشد.</value>
+  </data>
+  <data name="Recreated_3574">
+    <value>هیچ مشکلی یافت نشد.</value>
+  </data>
+  <data name="Recreated_3575">
+    <value>{0} خطا، {1} هشدار</value>
+  </data>
+  <data name="Recreated_3576">
+    <value>ویرایش امضا ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3577">
+    <value>امضای به‌روزرسانی‌شده: {0}</value>
+  </data>
+  <data name="Recreated_3578">
+    <value>ایجاد {0} ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3579">
+    <value>{0} ایجاد شد: {1}</value>
+  </data>
+  <data name="Recreated_3580">
+    <value>دستور حذف شد و popها اضافه شدند.</value>
+  </data>
+  <data name="Recreated_3581">
+    <value>{0} دستور حذف شد و popها اضافه شدند.</value>
+  </data>
+  <data name="Recreated_3582">
+    <value>توکن فراداده 0x{0:X8} قابل حل نبود.</value>
+  </data>
+  <data name="Recreated_3583">
+    <value>عملوند باید یک فیلد باشد.</value>
+  </data>
+  <data name="Recreated_3584">
+    <value>عملوند باید یک رویه باشد.</value>
+  </data>
+  <data name="Recreated_3585">
+    <value>عملوند باید یک نوع، رویه یا فیلد باشد.</value>
+  </data>
+  <data name="Recreated_3586">
+    <value>عملوند باید یک نوع باشد.</value>
+  </data>
+  <data name="Recreated_3587">
+    <value>عملوند باید یک امضای رویه (توکن StandAloneSig) باشد.</value>
+  </data>
+  <data name="Recreated_3588">
+    <value>عملوند باید یک امضای رویه باشد.</value>
+  </data>
+  <data name="Recreated_3589">
+    <value>عملوند نامعتبر است.</value>
+  </data>
+  <data name="Recreated_3590">
+    <value>وارد کردن توکن ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3591">
+    <value>چیزی برای کپی وجود ندارد ({0}).</value>
+  </data>
+  <data name="Recreated_3592">
+    <value>{0} کپی شد.</value>
+  </data>
+  <data name="Recreated_3593">
+    <value>توکن(های) فراداده</value>
+  </data>
+  <data name="Recreated_3594">
+    <value>RVA(های) دستور</value>
+  </data>
+  <data name="Recreated_3595">
+    <value>آفست(های) فایل دستور</value>
+  </data>
+  <data name="Recreated_3596">
+    <value>هیچ تطبیقی وجود ندارد</value>
+  </data>
+  <data name="Recreated_3597">
+    <value>{0} تطبیق</value>
+  </data>
+  <data name="Recreated_3598">
+    <value>یک عملیات اعمال هم‌اکنون در حال اجراست.</value>
+  </data>
+  <data name="Recreated_3599">
+    <value>این رویه قابل ویرایش نیست.</value>
+  </data>
+  <data name="Recreated_3600">
+    <value>اعتبارسنجی بدنه رویه ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3601">
+    <value>دستور {0}: {1}</value>
+  </data>
+  <data name="Recreated_3602">
+    <value>اعتبارسنجی بدنه رویه ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_3603">
+    <value>ویرایش بدنه رویه ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3604">
+    <value>تغییرات IL روی {0} اعمال شد.</value>
+  </data>
+  <data name="Recreated_3605">
+    <value>اطلاعات</value>
+  </data>
+  <data name="Recreated_3606">
+    <value>{0} (تولیدشده)</value>
+  </data>
+  <data name="Recreated_3607">
+    <value>در حال بارگذاری…</value>
+  </data>
+  <data name="Recreated_3610">
+    <value>برای بررسی خطاها کامپایل کنید.</value>
+  </data>
+  <data name="Recreated_3611">
+    <value>افزودن اعضای کلاس - {0} @{1:X8}</value>
+  </data>
+  <data name="Recreated_3612">
+    <value>افزودن اعضای کلاس — {0} ({1})</value>
+  </data>
+  <data name="Recreated_3613">
+    <value>{0} · افزودن اعضای کلاس</value>
+  </data>
+  <data name="Recreated_3614">
+    <value>افزودن اعضای کلاس</value>
+  </data>
+  <data name="Recreated_3615">
+    <value>ویرایش کد - {0} @{1:X8}</value>
+  </data>
+  <data name="Recreated_3616">
+    <value>ویرایش رویه — {0}.{1} ({2})</value>
+  </data>
+  <data name="Recreated_3617">
+    <value>{0} · ویرایش رویه</value>
+  </data>
+  <data name="Recreated_3618">
+    <value>ویرایش رویه</value>
+  </data>
+  <data name="Recreated_3619">
+    <value>ویرایش کلاس - {0} @{1:X8}</value>
+  </data>
+  <data name="Recreated_3620">
+    <value>ویرایش کلاس — {0} ({1})</value>
+  </data>
+  <data name="Recreated_3621">
+    <value>{0} · ویرایش کلاس</value>
+  </data>
+  <data name="Recreated_3622">
+    <value>ویرایش کلاس</value>
+  </data>
+  <data name="Recreated_3623">
+    <value>افزودن کلاس - {0}</value>
+  </data>
+  <data name="Recreated_3624">
+    <value>افزودن کلاس — {0} ({1})</value>
+  </data>
+  <data name="Recreated_3625">
+    <value>{0} · افزودن کلاس</value>
+  </data>
+  <data name="Recreated_3626">
+    <value>افزودن کلاس</value>
+  </data>
+  <data name="Recreated_3627">
+    <value>ویرایش صفات اسمبلی - {0}</value>
+  </data>
+  <data name="Recreated_3628">
+    <value>ویرایش صفات اسمبلی — {0} ({1})</value>
+  </data>
+  <data name="Recreated_3629">
+    <value>{0} · ویرایش صفات اسمبلی</value>
+  </data>
+  <data name="Recreated_3630">
+    <value>ویرایش صفات اسمبلی</value>
+  </data>
+  <data name="Recreated_3631">
+    <value>همه ({0})</value>
+  </data>
+  <data name="Recreated_3632">
+    <value>خطاها ({0})</value>
+  </data>
+  <data name="Recreated_3633">
+    <value>هشدارها ({0})</value>
+  </data>
+  <data name="Recreated_3634">
+    <value>کد اصلی بازگردانده شد.</value>
+  </data>
+  <data name="Recreated_3635">
+    <value>منبع اصلی {0} بازگردانده شد.</value>
+  </data>
+  <data name="Recreated_3636">
+    <value>شدت	کد	توضیح	فایل	خط</value>
+  </data>
+  <data name="Recreated_3637">
+    <value>افزودن کد منبع</value>
+  </data>
+  <data name="Recreated_3638">
+    <value>ارجاع اسمبلی یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_3639">
+    <value>{0} ارجاع اسمبلی اضافه شد.</value>
+  </data>
+  <data name="Recreated_3640">
+    <value>{0} ارجاع اسمبلی به ویرایشگر {1} اضافه شد.</value>
+  </data>
+  <data name="Recreated_3641">
+    <value>فایل منبع یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_3642">
+    <value>خواندن فایل منبع '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_3643">
+    <value>{0} سند منبع اضافه شد.</value>
+  </data>
+  <data name="Recreated_3644">
+    <value>{0} سند منبع به ویرایشگر {1} اضافه شد.</value>
+  </data>
+  <data name="Recreated_3645">
+    <value>IntelliSense در دسترس نیست: {0}</value>
+  </data>
+  <data name="Recreated_3646">
+    <value>IntelliSense برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_3647">
+    <value>ویرایش {0} در دسترس نیست: افزونه ویرایشگر اسمبلی (کامپایلر {1}) بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_3648">
+    <value>کامپایلر {0} در دسترس نیست — کامپایل غیرفعال است.</value>
+  </data>
+  <data name="Recreated_3649">
+    <value>آماده‌سازی منبع {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_3650">
+    <value>{0} — برای اعمال تغییرات کامپایل (Ctrl+Enter) را فشار دهید.</value>
+  </data>
+  <data name="Recreated_3651">
+    <value>در حال کامپایل…</value>
+  </data>
+  <data name="Recreated_3652">
+    <value>کامپایل لغو شد.</value>
+  </data>
+  <data name="Recreated_3653">
+    <value>کامپایل ناموفق بود</value>
+  </data>
+  <data name="Recreated_3654">
+    <value>کامپایل شد در {0:0} میلی‌ثانیه</value>
+  </data>
+  <data name="Recreated_3655">
+    <value>کامپایل ناموفق بود: {0} خطا، {1} هشدار</value>
+  </data>
+  <data name="Recreated_3656">
+    <value>کامپایل {0} ناموفق بود: {1} خطا، {2} هشدار ({3:0} میلی‌ثانیه)</value>
+  </data>
+  <data name="Recreated_3657">
+    <value>با موفقیت کامپایل شد در {0:0} میلی‌ثانیه</value>
+  </data>
+  <data name="Recreated_3658">
+    <value>{0} ({1}) کامپایل و اعمال شد در {2:0} میلی‌ثانیه</value>
+  </data>
+  <data name="Recreated_3659">
+    <value>تغییرات {0} اعمال شد، اما بازخوانی پنجره اصلی ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_3660">
+    <value>کامپایل ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_3661">
+    <value>کامپایل {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_3662">
+    <value>تغییر یافته — برای اعمال تغییرات کامپایل کنید.</value>
+  </data>
+  <data name="Recreated_3663">
+    <value>هیچ تشخیصی وجود ندارد — کد بدون خطا کامپایل می‌شود.</value>
+  </data>
+  <data name="Recreated_3664">
+    <value>هیچ تشخیصی با فیلتر انتخاب‌شده مطابقت ندارد.</value>
+  </data>
+  <data name="Recreated_3665">
+    <value>در حال کامپایل خودکار…</value>
+  </data>
+  <data name="Recreated_3666">
+    <value>کامپایل خودکار شد در {0:0} میلی‌ثانیه</value>
+  </data>
+  <data name="Recreated_3667">
+    <value>کامپایل خودکار ناموفق بود: {0} خطا، {1} هشدار</value>
+  </data>
+  <data name="Recreated_3668">
+    <value>کامپایل خودکار: هیچ تشخیصی وجود ندارد ({0:0} میلی‌ثانیه)</value>
+  </data>
+  <data name="Recreated_3669">
+    <value>کامپایل خودکار: {0} خطا، {1} هشدار</value>
+  </data>
+  <data name="Recreated_3670">
+    <value>(تولیدشده)</value>
+  </data>
+  <data name="Recreated_3672">
+    <value>هیچ نتیجه‌ای وجود ندارد</value>
+  </data>
+  <data name="Recreated_3674">
+    <value> (به ابتدا چرخید)</value>
+  </data>
+  <data name="Recreated_3675">
+    <value> (به انتها چرخید)</value>
+  </data>
+  <data name="Recreated_3676">
+    <value>انتخاب مقدار شمارشی</value>
+  </data>
+  <data name="Recreated_3677">
+    <value>ایجاد {0}</value>
+  </data>
+  <data name="Recreated_3678">
+    <value>ایجاد {0} ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3679">
+    <value>{0} از قبل وجود دارد؛ ذخیره کردن آن را بازنویسی می‌کند.</value>
+  </data>
+  <data name="Recreated_3680">
+    <value>مسیر مجازی: {0} — ماژول تا زمانی که آن را ذخیره نکنید در حافظه می‌ماند.</value>
+  </data>
+  <data name="Recreated_3681">
+    <value>Mvid باید یک GUID معتبر باشد.</value>
+  </data>
+  <data name="Recreated_3682">
+    <value>نسخه اسمبلی باید یک نسخه معتبر باشد (مثلاً 1.0.0.0).</value>
+  </data>
+  <data name="Recreated_3683">
+    <value>کلید عمومی باید یک رشته هگز معتبر با تعداد ارقام زوج باشد.</value>
+  </data>
+  <data name="Recreated_3684">
+    <value>مسیر خروجی الزامی است.</value>
+  </data>
+  <data name="Recreated_3685">
+    <value>مسیر خروجی نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_3686">
+    <value>مسیر خروجی به یک پوشه موجود اشاره می‌کند.</value>
+  </data>
+  <data name="Recreated_3687">
+    <value>یک ماژول از قبل از '{0}' بارگذاری شده است.</value>
+  </data>
+  <data name="Recreated_3688">
+    <value>انتخاب نوع پارامتر</value>
+  </data>
+  <data name="Recreated_3689">
+    <value>انتخاب نوع آرگومان</value>
+  </data>
+  <data name="Recreated_3690">
+    <value>انتخاب نوع آرگومان نام‌دار</value>
+  </data>
+  <data name="Recreated_3691">
+    <value>انتخاب گونه پارامتر عمومی</value>
+  </data>
+  <data name="Recreated_3692">
+    <value>انتخاب نوع واسط</value>
+  </data>
+  <data name="Recreated_3693">
+    <value>نوع '{0}' یک شمارشی نیست.</value>
+  </data>
+  <data name="Recreated_3694">
+    <value>شمارشی '{0}' هیچ عضوی ندارد.</value>
+  </data>
+  <data name="Recreated_3695">
+    <value>هیچ اسمبلی بارگذاری‌شده یا ارجاع اسمبلی برای انتخاب در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_3696">
+    <value>انتخاب اسمبلی</value>
+  </data>
+  <data name="Recreated_3697">
+    <value>باز کردن فایل کلید عمومی</value>
+  </data>
+  <data name="Recreated_3698">
+    <value>انتخاب نوع پایه</value>
+  </data>
+  <data name="Recreated_3699">
+    <value>انتخاب نوع کنترل‌کننده رویداد</value>
+  </data>
+  <data name="Recreated_3700">
+    <value>انتخاب نوع بازگشتی</value>
+  </data>
+  <data name="Recreated_3701">
+    <value>انتخاب نوع فیلد</value>
+  </data>
+  <data name="Recreated_3702">
+    <value>انتخاب نوع ویژگی</value>
+  </data>
+  <data name="Recreated_3703">
+    <value>انتخاب نوع</value>
+  </data>
+  <data name="Recreated_3704">
+    <value>ویرایش فراداده ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3705">
+    <value>ویرایش دستورات IL — {0} @{1} — {2}</value>
+  </data>
+  <data name="Recreated_3706">
+    <value>بدنه IL اعمال شد اما بازخوانی فضای کاری ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_3707">
+    <value>انتخاب توکن فراداده (فضای کاری)</value>
+  </data>
+  <data name="Recreated_3708">
+    <value>یک توکن عملوند {0} انتخاب کنید. بر اساس 0xXXXXXXXX، گونه یا نام عضو فیلتر کنید.</value>
+  </data>
+  <data name="Recreated_3709">
+    <value>یک توکن عملوند {0} از هر اسمبلی بارگذاری‌شده انتخاب کنید؛ توکن‌های بین‌ماژولی به طور خودکار وارد می‌شوند.</value>
+  </data>
+  <data name="Recreated_3710">
+    <value>انتخاب رشته کاربر</value>
+  </data>
+  <data name="Recreated_3711">
+    <value>یک رشته کاربر از هیپ #US انتخاب کنید یا بر اساس متن آن فیلتر کنید.</value>
+  </data>
+  <data name="Recreated_3712">
+    <value>ویرایش امضای StandAloneSig</value>
+  </data>
+  <data name="Recreated_3713">
+    <value>دستوری را انتخاب کنید که عملوند آن یک توکن، MemberRef، MethodSpec، TypeSpec یا StandAloneSig باشد.</value>
+  </data>
+  <data name="Recreated_3714">
+    <value>Field MemberRef جدید…</value>
+  </data>
+  <data name="Recreated_3715">
+    <value>انتخاب توکن فیلد موجود…</value>
+  </data>
+  <data name="Recreated_3716">
+    <value>Method MemberRef جدید…</value>
+  </data>
+  <data name="Recreated_3717">
+    <value>MethodSpec جدید…</value>
+  </data>
+  <data name="Recreated_3718">
+    <value>انتخاب توکن رویه موجود…</value>
+  </data>
+  <data name="Recreated_3719">
+    <value>TypeSpec جدید…</value>
+  </data>
+  <data name="Recreated_3720">
+    <value>انتخاب TypeDef / TypeRef…</value>
+  </data>
+  <data name="Recreated_3721">
+    <value>انتخاب توکن موجود…</value>
+  </data>
+  <data name="Recreated_3722">
+    <value>امضای رویه جدید (StandAloneSig)…</value>
+  </data>
+  <data name="Recreated_3723">
+    <value>این عملوند از توکن فراداده استفاده نمی‌کند.</value>
+  </data>
+  <data name="Recreated_3724">
+    <value>عملوند جدید</value>
+  </data>
+  <data name="Recreated_3725">
+    <value>نحوه ایجاد یا انتخاب عملوند را انتخاب کنید:</value>
+  </data>
+  <data name="Recreated_3726">
+    <value>MemberRef فیلد</value>
+  </data>
+  <data name="Recreated_3727">
+    <value>MemberRef رویه</value>
+  </data>
+  <data name="Recreated_3728">
+    <value>ایجاد امضای رویه</value>
+  </data>
+  <data name="Recreated_3729">
+    <value>انتخاب نوع متغیر محلی</value>
+  </data>
+  <data name="Recreated_3730">
+    <value>کپی بایت‌های IL ناموفق بود.</value>
+  </data>
+  <data name="Recreated_3731">
+    <value>بدنه رویه</value>
+  </data>
+  <data name="Recreated_3732">
+    <value>دستور #{0}</value>
+  </data>
+  <data name="Recreated_3733">
+    <value>{0} دستور</value>
+  </data>
+  <data name="Recreated_3734">
+    <value> (برخی بایت‌ها نامشخص)</value>
+  </data>
+  <data name="Recreated_3735">
+    <value>{0} بایت از {1} به صورت هگز{2} کپی شد.</value>
+  </data>
+  <data name="Recreated_3736">
+    <value>&lt;هیچ&gt;</value>
+  </data>
+  <data name="Recreated_3737">
+    <value>(این رویه)</value>
+  </data>
+  <data name="Recreated_3738">
+    <value>منبع '{0}' یافت نشد.</value>
+  </data>
+  <data name="Recreated_3739">
+    <value>نوع سازنده صفت سفارشی نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3740">
+    <value>داده خام صفت سفارشی نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3741">
+    <value>ExplicitThis به یک رویه نمونه نیاز دارد (Static را از حالت انتخاب خارج کنید).</value>
+  </data>
+  <data name="Recreated_3742">
+    <value>نام تابع ImplMap زمانی که PInvokeImpl تنظیم شده الزامی است.</value>
+  </data>
+  <data name="Recreated_3743">
+    <value>نام ماژول ImplMap زمانی که PInvokeImpl تنظیم شده الزامی است.</value>
+  </data>
+  <data name="Recreated_3744">
+    <value>نوع بازگشتی الزامی است.</value>
+  </data>
+  <data name="Recreated_3745">
+    <value>تعداد پارامترهای عمومی رویه باید یک عدد صحیح بدون علامت باشد.</value>
+  </data>
+  <data name="Recreated_3746">
+    <value>شاخص پارامتر Sentinel باید یک عدد صحیح باشد.</value>
+  </data>
+  <data name="Recreated_3747">
+    <value>رویه اعلان بازنویسی برای بازنویسی رویه الزامی است.</value>
+  </data>
+  <data name="Recreated_3748">
+    <value>اعلان خارجی بازنویسی رویه ناقص است.</value>
+  </data>
+  <data name="Recreated_3749">
+    <value>نوع فیلد الزامی است.</value>
+  </data>
+  <data name="Recreated_3750">
+    <value>آفست فیلد باید یک عدد صحیح بدون علامت ۳۲ بیتی باشد.</value>
+  </data>
+  <data name="Recreated_3751">
+    <value>مقدار ثابت نامعتبر.</value>
+  </data>
+  <data name="Recreated_3752">
+    <value>نام تابع ImplMap زمانی که PinvokeImpl تنظیم شده الزامی است.</value>
+  </data>
+  <data name="Recreated_3753">
+    <value>نام ماژول ImplMap زمانی که PinvokeImpl تنظیم شده الزامی است.</value>
+  </data>
+  <data name="Recreated_3754">
+    <value>RVA فیلد باید یک عدد صحیح بدون علامت ۳۲ بیتی باشد.</value>
+  </data>
+  <data name="Recreated_3755">
+    <value>نوع ویژگی الزامی است.</value>
+  </data>
+  <data name="Recreated_3756">
+    <value>مقدار پیش‌فرض ویژگی نامعتبر.</value>
+  </data>
+  <data name="Recreated_3757">
+    <value>نوع رویداد الزامی است.</value>
+  </data>
+  <data name="Recreated_3758">
+    <value>نام اسمبلی نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3759">
+    <value>نام اسمبلی شامل کاراکترهای نامعتبر است.</value>
+  </data>
+  <data name="Recreated_3760">
+    <value>نام ماژول نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3761">
+    <value>نام ماژول شامل کاراکترهای نامعتبر است.</value>
+  </data>
+  <data name="Recreated_3762">
+    <value>فهرست‌های گونه/ماشین ماژول موجود نیست.</value>
+  </data>
+  <data name="Recreated_3763">
+    <value>یک رویه نقطه ورود مدیریت‌شده انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_3764">
+    <value>RVA نقطه ورود بومی الزامی است.</value>
+  </data>
+  <data name="Recreated_3765">
+    <value>RVA نقطه ورود بومی باید غیرصفر باشد.</value>
+  </data>
+  <data name="Recreated_3766">
+    <value>نام منبع نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3767">
+    <value>نام فایل منبع پیوندی نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3768">
+    <value>منبع پیوندی اسمبلی به نام اسمبلی نیاز دارد.</value>
+  </data>
+  <data name="Recreated_3769">
+    <value>فضای نام نمی‌تواند با '.' شروع یا تمام شود.</value>
+  </data>
+  <data name="Recreated_3770">
+    <value>فضای نام نمی‌تواند شامل کاراکترهای کنترلی باشد.</value>
+  </data>
+  <data name="Recreated_3771">
+    <value>فضای نام نمی‌تواند شامل فضای خالی باشد.</value>
+  </data>
+  <data name="Recreated_3772">
+    <value>فضای نام نمی‌تواند شامل بخش‌های خالی باشد.</value>
+  </data>
+  <data name="Recreated_3773">
+    <value>نوع منبع یافت نشد.</value>
+  </data>
+  <data name="Recreated_3774">
+    <value>رویه منبع یافت نشد.</value>
+  </data>
+  <data name="Recreated_3775">
+    <value>فیلد منبع یافت نشد.</value>
+  </data>
+  <data name="Recreated_3776">
+    <value>ویژگی منبع یافت نشد.</value>
+  </data>
+  <data name="Recreated_3777">
+    <value>رویداد منبع یافت نشد.</value>
+  </data>
+  <data name="Recreated_3778">
+    <value>نام نوع نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3779">
+    <value>نام نوع نمی‌تواند شامل فضای خالی باشد.</value>
+  </data>
+  <data name="Recreated_3780">
+    <value>نام نوع نمی‌تواند شامل کاراکترهای کنترلی باشد.</value>
+  </data>
+  <data name="Recreated_3781">
+    <value>نام نوع قبل از پسوند آریتی عمومی نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3782">
+    <value>پسوند آریتی عمومی نوع باید رقم باشد.</value>
+  </data>
+  <data name="Recreated_3783">
+    <value>نام نوع نمی‌تواند با یک رقم شروع شود.</value>
+  </data>
+  <data name="Recreated_3784">
+    <value>اندازه بسته‌بندی باید یک عدد صحیح بدون علامت ۱۶ بیتی باشد.</value>
+  </data>
+  <data name="Recreated_3785">
+    <value>اندازه کلاس باید یک عدد صحیح بدون علامت ۳۲ بیتی باشد.</value>
+  </data>
+  <data name="Recreated_3786">
+    <value>نام نوع واسط نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3787">
+    <value>نسخه اصلی</value>
+  </data>
+  <data name="Recreated_3788">
+    <value>نسخه فرعی</value>
+  </data>
+  <data name="Recreated_3789">
+    <value>ساخت نسخه</value>
+  </data>
+  <data name="Recreated_3790">
+    <value>بازبینی نسخه</value>
+  </data>
+  <data name="Recreated_3791">
+    <value>اندازه مارشال</value>
+  </data>
+  <data name="Recreated_3792">
+    <value>شماره پارامتر مارشال</value>
+  </data>
+  <data name="Recreated_3793">
+    <value>تعداد عناصر مارشال</value>
+  </data>
+  <data name="Recreated_3794">
+    <value>پرچم‌های مارشال</value>
+  </data>
+  <data name="Recreated_3795">
+    <value>شاخص پارامتر IID مارشال</value>
+  </data>
+  <data name="Recreated_3796">
+    <value>پارامتر عمومی</value>
+  </data>
+  <data name="Recreated_3797">
+    <value>نسخه زمان اجرای Cor20</value>
+  </data>
+  <data name="Recreated_3798">
+    <value>نسخه سرصفحه جدول‌ها</value>
+  </data>
+  <data name="Recreated_3799">
+    <value>RVA نقطه ورود بومی</value>
+  </data>
+  <data name="Recreated_3800">
+    <value>نسخه اسمبلی</value>
+  </data>
+  <data name="Recreated_3801">
+    <value>بخش فضای نام '{0}' باید با یک حرف یا زیرخط شروع شود.</value>
+  </data>
+  <data name="Recreated_3802">
+    <value>بخش فضای نام '{0}' شامل کاراکتر نامعتبر '{1}' است.</value>
+  </data>
+  <data name="Recreated_3803">
+    <value>بخش فضای نام '{0}' یک کلیدواژه C# است.</value>
+  </data>
+  <data name="Recreated_3804">
+    <value>نام {0} نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3805">
+    <value>نام {0} '{1}' یک شناسه معتبر C# نیست.</value>
+  </data>
+  <data name="Recreated_3806">
+    <value>نام {0} '{1}' یک کلیدواژه C# است.</value>
+  </data>
+  <data name="Recreated_3807">
+    <value>نام {0} نمی‌تواند شامل کاراکترهای کنترلی باشد.</value>
+  </data>
+  <data name="Recreated_3808">
+    <value>نام {0} نمی‌تواند شامل فضای خالی باشد.</value>
+  </data>
+  <data name="Recreated_3809">
+    <value>نام {0} '{1}' شامل کاراکتر نامعتبر '{2}' است.</value>
+  </data>
+  <data name="Recreated_3810">
+    <value>نام {0} نمی‌تواند با یک رقم شروع شود.</value>
+  </data>
+  <data name="Recreated_3811">
+    <value>نام {0} نمی‌تواند با '.' شروع شود.</value>
+  </data>
+  <data name="Recreated_3812">
+    <value>نوع تودرتوی '{0}' از قبل در '{1}' وجود دارد.</value>
+  </data>
+  <data name="Recreated_3813">
+    <value>نوع '{0}' از قبل در این ماژول وجود دارد.</value>
+  </data>
+  <data name="Recreated_3814">
+    <value>یک رویه با نام '{0}' از قبل در '{1}' وجود دارد.</value>
+  </data>
+  <data name="Recreated_3815">
+    <value>یک فیلد با نام '{0}' از قبل در '{1}' وجود دارد.</value>
+  </data>
+  <data name="Recreated_3816">
+    <value>یک ویژگی با نام '{0}' از قبل در '{1}' وجود دارد.</value>
+  </data>
+  <data name="Recreated_3817">
+    <value>یک رویداد با نام '{0}' از قبل در '{1}' وجود دارد.</value>
+  </data>
+  <data name="Recreated_3818">
+    <value>نام نوع '{0}' شامل کاراکتر نامعتبر '{1}' است.</value>
+  </data>
+  <data name="Recreated_3819">
+    <value>نام نوع '{0}' یک کلیدواژه C# است.</value>
+  </data>
+  <data name="Recreated_3820">
+    <value>نوع پایه: {0}</value>
+  </data>
+  <data name="Recreated_3821">
+    <value>واسط '{0}': {1}</value>
+  </data>
+  <data name="Recreated_3822">
+    <value>نام پارامتر عمومی تکراری '{0}'.</value>
+  </data>
+  <data name="Recreated_3823">
+    <value>گونه روی '{0}': {1}</value>
+  </data>
+  <data name="Recreated_3824">
+    <value>محدودیت '{0}' روی '{1}': {2}</value>
+  </data>
+  <data name="Recreated_3825">
+    <value>داده خام صفت سفارشی: {0}</value>
+  </data>
+  <data name="Recreated_3826">
+    <value>نوع بازگشتی: {0}</value>
+  </data>
+  <data name="Recreated_3827">
+    <value>نوع پارامتر '{0}' الزامی است.</value>
+  </data>
+  <data name="Recreated_3828">
+    <value>نوع پارامتر '{0}': {1}</value>
+  </data>
+  <data name="Recreated_3829">
+    <value>توالی پارامتر '{0}' باید یک عدد صحیح بدون علامت ۱۶ بیتی باشد.</value>
+  </data>
+  <data name="Recreated_3830">
+    <value>نوع مارشال پارامتر '{0}': {1}</value>
+  </data>
+  <data name="Recreated_3831">
+    <value>پارامتر '{0}': {1}</value>
+  </data>
+  <data name="Recreated_3832">
+    <value>مقدار پیش‌فرض پارامتر '{0}': {1}</value>
+  </data>
+  <data name="Recreated_3833">
+    <value>شاخص پارامتر Sentinel {0} خارج از فهرست پارامترها است.</value>
+  </data>
+  <data name="Recreated_3834">
+    <value>اعلان بازنویسی رویه: {0}</value>
+  </data>
+  <data name="Recreated_3835">
+    <value>نوع فیلد: {0}</value>
+  </data>
+  <data name="Recreated_3836">
+    <value>داده خام مارشال: {0}</value>
+  </data>
+  <data name="Recreated_3837">
+    <value>{0} باید یک عدد صحیح بدون علامت ۳۲ بیتی باشد.</value>
+  </data>
+  <data name="Recreated_3838">
+    <value>مقدار اولیه: {0}</value>
+  </data>
+  <data name="Recreated_3839">
+    <value>نوع ویژگی: {0}</value>
+  </data>
+  <data name="Recreated_3840">
+    <value>نوع پارامتر شاخص '{0}': {1}</value>
+  </data>
+  <data name="Recreated_3841">
+    <value>نوع رویداد: {0}</value>
+  </data>
+  <data name="Recreated_3842">
+    <value>{0} باید یک عدد صحیح بین 0 و 65535 باشد.</value>
+  </data>
+  <data name="Recreated_3843">
+    <value>کلید عمومی: {0}</value>
+  </data>
+  <data name="Recreated_3844">
+    <value>{0} باید یک GUID معتبر باشد.</value>
+  </data>
+  <data name="Recreated_3845">
+    <value>{0} باید یک عدد صحیح بدون علامت ۱۶ بیتی باشد.</value>
+  </data>
+  <data name="Recreated_3846">
+    <value>{0} باید دارای ۲ تا ۴ بخش عددی باشد.</value>
+  </data>
+  <data name="Recreated_3847">
+    <value>بخش '{1}' از {0} باید یک عدد صحیح بین 0 و 65535 باشد.</value>
+  </data>
+  <data name="Recreated_3848">
+    <value>یک منبع با نام '{0}' از قبل در این ماژول وجود دارد.</value>
+  </data>
+  <data name="Recreated_3849">
+    <value>داده منبع: {0}</value>
+  </data>
+  <data name="Recreated_3850">
+    <value>هش فایل: {0}</value>
+  </data>
+  <data name="Recreated_3851">
+    <value>توکن کلید عمومی اسمبلی: {0}</value>
+  </data>
+  <data name="Recreated_3852">
+    <value>{0} باید یک عدد صحیح باشد.</value>
+  </data>
+  <data name="Recreated_3853">
+    <value>هیچ رویه مدیریت‌شده‌ای برای نقطه ورود در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_3854">
+    <value>ایجاد نوع</value>
+  </data>
+  <data name="Recreated_3855">
+    <value>ایجاد نوع تودرتو</value>
+  </data>
+  <data name="Recreated_3856">
+    <value>ویرایش نوع</value>
+  </data>
+  <data name="Recreated_3857">
+    <value>تکرار نوع</value>
+  </data>
+  <data name="Recreated_3858">
+    <value>ایجاد رویه</value>
+  </data>
+  <data name="Recreated_3859">
+    <value>ویرایش رویه (فراداده)</value>
+  </data>
+  <data name="Recreated_3860">
+    <value>تکرار رویه</value>
+  </data>
+  <data name="Recreated_3861">
+    <value>ایجاد فیلد</value>
+  </data>
+  <data name="Recreated_3862">
+    <value>ویرایش فیلد (فراداده)</value>
+  </data>
+  <data name="Recreated_3863">
+    <value>تکرار فیلد</value>
+  </data>
+  <data name="Recreated_3864">
+    <value>ایجاد ویژگی</value>
+  </data>
+  <data name="Recreated_3865">
+    <value>ویرایش ویژگی (فراداده)</value>
+  </data>
+  <data name="Recreated_3866">
+    <value>تکرار ویژگی</value>
+  </data>
+  <data name="Recreated_3867">
+    <value>ایجاد رویداد</value>
+  </data>
+  <data name="Recreated_3868">
+    <value>ویرایش رویداد (فراداده)</value>
+  </data>
+  <data name="Recreated_3869">
+    <value>تکرار رویداد</value>
+  </data>
+  <data name="Recreated_3870">
+    <value>ویرایش اسمبلی</value>
+  </data>
+  <data name="Recreated_3871">
+    <value>ویرایش ماژول</value>
+  </data>
+  <data name="Recreated_3872">
+    <value>ایجاد منبع</value>
+  </data>
+  <data name="Recreated_3873">
+    <value>ویرایش منبع</value>
+  </data>
+  <data name="Recreated_3874">
+    <value>ویرایش فضای نام</value>
+  </data>
+  <data name="Recreated_3875">
+    <value>ویرایشگر فراداده</value>
+  </data>
+  <data name="Recreated_3876">
+    <value>کلاس ایستا</value>
+  </data>
+  <data name="Recreated_3877">
+    <value>ناشناخته</value>
+  </data>
+  <data name="Recreated_3878">
+    <value>ترتیبی</value>
+  </data>
+  <data name="Recreated_3879">
+    <value>صریح</value>
+  </data>
+  <data name="Recreated_3880">
+    <value>غیرعمومی (NotPublic)</value>
+  </data>
+  <data name="Recreated_3881">
+    <value>غیرمدیریت‌شده</value>
+  </data>
+  <data name="Recreated_3882">
+    <value>عمومی تودرتو (عمومی)</value>
+  </data>
+  <data name="Recreated_3883">
+    <value>خصوصی تودرتو (خصوصی)</value>
+  </data>
+  <data name="Recreated_3884">
+    <value>خانواده تودرتو (خانواده)</value>
+  </data>
+  <data name="Recreated_3885">
+    <value>اسمبلی تودرتو (اسمبلی)</value>
+  </data>
+  <data name="Recreated_3886">
+    <value>خانواده و اسمبلی تودرتو (خانواده و اسمبلی)</value>
+  </data>
+  <data name="Recreated_3887">
+    <value>خانواده یا اسمبلی تودرتو (خانواده یا اسمبلی)</value>
+  </data>
+  <data name="Recreated_3888">
+    <value>توکن نوع 0x{0:X8} یافت نشد.</value>
+  </data>
+  <data name="Recreated_3889">
+    <value>توکن نوع اعلان‌کننده 0x{0:X8} یافت نشد.</value>
+  </data>
+  <data name="Recreated_3890">
+    <value>توکن رویه 0x{0:X8} یافت نشد.</value>
+  </data>
+  <data name="Recreated_3891">
+    <value>توکن {0} 0x{1:X8} یافت نشد.</value>
+  </data>
+  <data name="Recreated_3892">
+    <value>توکن فیلد 0x{0:X8} یافت نشد.</value>
+  </data>
+  <data name="Recreated_3893">
+    <value>توکن ویژگی 0x{0:X8} یافت نشد.</value>
+  </data>
+  <data name="Recreated_3894">
+    <value>توکن رویداد 0x{0:X8} یافت نشد.</value>
+  </data>
+  <data name="Recreated_3895">
+    <value>ماژول هیچ مانیفست اسمبلی ندارد.</value>
+  </data>
+  <data name="Recreated_3896">
+    <value>نام نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_3897">
+    <value>حالت ویرایش فراداده ناشناخته.</value>
+  </data>
+  <data name="Recreated_3898">
+    <value>هگز کلید عمومی باید تعداد ارقام زوج داشته باشد.</value>
+  </data>
+  <data name="Recreated_3899">
+    <value>کلید عمومی باید یک رشته هگز معتبر باشد.</value>
+  </data>
+  <data name="Recreated_3900">
+    <value>تعداد پارامترهای عمومی رویه</value>
+  </data>
+  <data name="Recreated_3901">
+    <value>شاخص پارامتر Sentinel</value>
+  </data>
+  <data name="Recreated_3902">
+    <value>RVA فیلد</value>
+  </data>
+  <data name="Recreated_3903">
+    <value>داده هگز باید تعداد ارقام زوج داشته باشد.</value>
+  </data>
+  <data name="Recreated_3904">
+    <value>کاراکتر هگز نامعتبر '{0}'.</value>
+  </data>
+  <data name="Recreated_3905">
+    <value>{0} (خام)</value>
+  </data>
+  <data name="Recreated_3906">
+    <value>{0} (XML)</value>
+  </data>
+  <data name="Recreated_3907">
+    <value>مطلق</value>
+  </data>
+  <data name="Recreated_3908">
+    <value>درصد</value>
+  </data>
+  <data name="Recreated_3909">
+    <value>ردیف جدول فراداده</value>
+  </data>
+  <data name="Recreated_3910">
+    <value>خط {0}، ستون {1}</value>
+  </data>
+  <data name="Recreated_4000">
+    <value>اشکال‌زن — dnSpy Next</value>
+  </data>
+  <data name="Recreated_4001">
+    <value>▶ ادامه</value>
+  </data>
+  <data name="Recreated_4002">
+    <value>ادامه فرایند فعلی (F5)</value>
+  </data>
+  <data name="Recreated_4003">
+    <value>Ⅱ توقف موقت</value>
+  </data>
+  <data name="Recreated_4004">
+    <value>توقف / توقف موقت فرایند فعلی (Ctrl+Alt+Break)</value>
+  </data>
+  <data name="Recreated_4005">
+    <value>▶▶ ادامه همه</value>
+  </data>
+  <data name="Recreated_4006">
+    <value>ادامه همه فرایندهای متوقف</value>
+  </data>
+  <data name="Recreated_4007">
+    <value>Ⅱ توقف همه</value>
+  </data>
+  <data name="Recreated_4008">
+    <value>توقف همه فرایندهای در حال اجرا</value>
+  </data>
+  <data name="Recreated_4009">
+    <value>گام از روی</value>
+  </data>
+  <data name="Recreated_4010">
+    <value>گام از روی فرایند فعلی (F10)</value>
+  </data>
+  <data name="Recreated_4011">
+    <value>گام به درون</value>
+  </data>
+  <data name="Recreated_4012">
+    <value>گام به درون فرایند فعلی (F11)</value>
+  </data>
+  <data name="Recreated_4013">
+    <value>گام به بیرون</value>
+  </data>
+  <data name="Recreated_4014">
+    <value>گام به بیرون فرایند فعلی (Shift+F11)</value>
+  </data>
+  <data name="Recreated_4015">
+    <value>تنظیم دستور بعدی</value>
+  </data>
+  <data name="Recreated_4016">
+    <value>بازگشت</value>
+  </data>
+  <data name="Recreated_4017">
+    <value>ویرایش و ادامه (EnC)</value>
+  </data>
+  <data name="Recreated_4018">
+    <value>■ توقف</value>
+  </data>
+  <data name="Recreated_4019">
+    <value>توقف اشکال‌زدایی (Shift+F5)</value>
+  </data>
+  <data name="Recreated_4020">
+    <value>جدا شدن</value>
+  </data>
+  <data name="Recreated_4021">
+    <value>جدا شدن از برنامه اشکال‌زدایی‌شده و رها کردن آن در حال اجرا (قطع اتصال، terminateDebuggee=false)</value>
+  </data>
+  <data name="Recreated_4022">
+    <value>جدا شدن از همه فرایندهای پیوسته/اجراشده</value>
+  </data>
+  <data name="Recreated_4023">
+    <value>پایان دادن به همه نشست‌های اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_4024">
+    <value>⟲ راه‌اندازی مجدد</value>
+  </data>
+  <data name="Recreated_4025">
+    <value>پایان دادن به و اجرای مجدد آخرین برنامه اجراشده با همان گزینه‌ها</value>
+  </data>
+  <data name="Recreated_4026">
+    <value>استثناها…</value>
+  </data>
+  <data name="Recreated_4027">
+    <value>پیکربندی نقاط توقف استثنا (توقف هنگام پرتاب برای هر نوع استثنا)</value>
+  </data>
+  <data name="Recreated_4028">
+    <value>ماژول‌ها…</value>
+  </data>
+  <data name="Recreated_4029">
+    <value>نمایش ماژول‌های بارگذاری‌شده جمع‌آوری‌شده از رویدادهای ماژول DAP، عملیات فضای کاری و نقاط توقف ماژول</value>
+  </data>
+  <data name="Recreated_4030">
+    <value>حافظه</value>
+  </data>
+  <data name="Recreated_4031">
+    <value>نمایش/پنهان کردن پنجره حافظه (حافظه فرایند فقط‌خواندنی در HexView؛ DAP readMemory در صورت پشتیبانی، در غیر این صورت پیوست فقط‌خواندنی ClrMD)</value>
+  </data>
+  <data name="Recreated_4032">
+    <value>نمایش/پنهان کردن پنجره دیس‌اسمبلی (DAP disassemble در صورت پشتیبانی، در غیر این صورت ClrMD + Iced.Intel؛ در نبود اشاره‌گر دستور به IL برچسب‌دار (مدیریت‌شده) برمی‌گردد)</value>
+  </data>
+  <data name="Recreated_4033">
+    <value>پنجره‌ها ▾</value>
+  </data>
+  <data name="Recreated_4034">
+    <value>نمایش/پنهان کردن پنجره‌های اشکال‌زدا (ذخیره‌شده)</value>
+  </data>
+  <data name="Recreated_4035">
+    <value>نقاط توقف</value>
+  </data>
+  <data name="Recreated_4036">
+    <value>فرایندها</value>
+  </data>
+  <data name="Recreated_4037">
+    <value>نخ‌ها</value>
+  </data>
+  <data name="Recreated_4038">
+    <value>پشته فراخوانی</value>
+  </data>
+  <data name="Recreated_4039">
+    <value>متغیرها / متغیرهای محلی</value>
+  </data>
+  <data name="Recreated_4040">
+    <value>خودکارها</value>
+  </data>
+  <data name="Recreated_4041">
+    <value>فیلدهای ایستا</value>
+  </data>
+  <data name="Recreated_4042">
+    <value>ارزیابی / پایش</value>
+  </data>
+  <data name="Recreated_4043">
+    <value>فرایند فعال</value>
+  </data>
+  <data name="Recreated_4044">
+    <value>فرایندی را انتخاب کنید که پنجره‌های نخ‌ها/پشته فراخوانی/متغیرها/ارزیابی را هدایت می‌کند. هر فرایند یک نشست netcoredbg دارد.</value>
+  </data>
+  <data name="Recreated_4045">
+    <value>سپری‌شده</value>
+  </data>
+  <data name="Recreated_4046">
+    <value>برنامه</value>
+  </data>
+  <data name="Recreated_4047">
+    <value>مسیر یک فایل .dll یا اجرایی برای اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_4048">
+    <value>انتخاب برنامه برای اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_4049">
+    <value>شروع اشکال‌زدایی…</value>
+  </data>
+  <data name="Recreated_4050">
+    <value>باز کردن پنجره گفتگوی Debug Program (برنامه، آرگومان‌ها، پوشه کاری، محیط، توقف در نقطه ورود)</value>
+  </data>
+  <data name="Recreated_4051">
+    <value>▶ اجرا</value>
+  </data>
+  <data name="Recreated_4052">
+    <value>اجرای اشکال‌زدا (F5 وقتی در حال اشکال‌زدایی نیستید). اجراهای متعدد نشست‌های مستقل netcoredbg ایجاد می‌کنند.</value>
+  </data>
+  <data name="Recreated_4053">
+    <value>پیوست PID</value>
+  </data>
+  <data name="Recreated_4054">
+    <value>۱۲۳۴</value>
+  </data>
+  <data name="Recreated_4055">
+    <value>پیوستن</value>
+  </data>
+  <data name="Recreated_4056">
+    <value>پیوستن اشکال‌زدا به شناسه فرایند موجود در کادر PID</value>
+  </data>
+  <data name="Recreated_4057">
+    <value>پیوستن به فرایند…</value>
+  </data>
+  <data name="Recreated_4058">
+    <value>مرور فرایندهای در حال اجرا و پیوستن به فرایند(های) مدیریت‌شده انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_4059">
+    <value>آرگومان‌ها</value>
+  </data>
+  <data name="Recreated_4060">
+    <value>آرگومان‌های خط فرمان (اختیاری)</value>
+  </data>
+  <data name="Recreated_4061">
+    <value>پوشه کاری</value>
+  </data>
+  <data name="Recreated_4062">
+    <value>به طور پیش‌فرض پوشه برنامه</value>
+  </data>
+  <data name="Recreated_4063">
+    <value>توقف در نقطه ورود</value>
+  </data>
+  <data name="Recreated_4064">
+    <value>توقف موقت در نقطه ورود برنامه قبل از اجرای کد کاربر</value>
+  </data>
+  <data name="Recreated_4065">
+    <value>محیط…</value>
+  </data>
+  <data name="Recreated_4066">
+    <value>ویرایش متغیرهای محیطی ارسال‌شده به برنامه اجراشده</value>
+  </data>
+  <data name="Recreated_4067">
+    <value>شروع بدون اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_4068">
+    <value>اجرای عادی برنامه (بدون اتصال اشکال‌زدا) با همان آرگومان‌ها، پوشه کاری و محیط</value>
+  </data>
+  <data name="Recreated_4069">
+    <value>در استثنا متوقف شد:</value>
+  </data>
+  <data name="Recreated_4070">
+    <value>جستجوی نقاط توقف (نام، برچسب‌ها، شرط، ماژول…)</value>
+  </data>
+  <data name="Recreated_4071">
+    <value>وارد کردن…</value>
+  </data>
+  <data name="Recreated_4072">
+    <value>وارد کردن نقاط توقف از فایل XML پایه/dnSpy Next</value>
+  </data>
+  <data name="Recreated_4073">
+    <value>خروجی گرفتن…</value>
+  </data>
+  <data name="Recreated_4074">
+    <value>خروجی گرفتن نقاط توقف انتخاب‌شده (یا مطابق) به یک فایل XML</value>
+  </data>
+  <data name="Recreated_4075">
+    <value>مرتب‌سازی</value>
+  </data>
+  <data name="Recreated_4076">
+    <value>صعودی</value>
+  </data>
+  <data name="Recreated_4077">
+    <value>توقف در تابع…</value>
+  </data>
+  <data name="Recreated_4078">
+    <value>ایجاد یک نقطه توقف تابعی DAP (setFunctionBreakpoints، Type::Method)</value>
+  </data>
+  <data name="Recreated_4079">
+    <value>بازنشانی شمارش بازدیدها</value>
+  </data>
+  <data name="Recreated_4080">
+    <value>حذف مطابق‌ها</value>
+  </data>
+  <data name="Recreated_4081">
+    <value>حذف همه نقاط توقف مطابق فیلتر جستجوی فعلی</value>
+  </data>
+  <data name="Recreated_4082">
+    <value>تغییر وضعیت مطابق‌ها</value>
+  </data>
+  <data name="Recreated_4083">
+    <value>فعال/غیرفعال کردن همه نقاط توقف مطابق فیلتر جستجوی فعلی</value>
+  </data>
+  <data name="Recreated_4084">
+    <value>شرط</value>
+  </data>
+  <data name="Recreated_4085">
+    <value>بازدید</value>
+  </data>
+  <data name="Recreated_4086">
+    <value>فیلتر</value>
+  </data>
+  <data name="Recreated_4087">
+    <value>هنگام بازدید</value>
+  </data>
+  <data name="Recreated_4088">
+    <value>رفتن به منبع</value>
+  </data>
+  <data name="Recreated_4089">
+    <value>فعال / غیرفعال</value>
+  </data>
+  <data name="Recreated_4090">
+    <value>فعال کردن انتخاب‌شده‌ها</value>
+  </data>
+  <data name="Recreated_4091">
+    <value>غیرفعال کردن انتخاب‌شده‌ها</value>
+  </data>
+  <data name="Recreated_4092">
+    <value>بازنشانی شمارش بازدید</value>
+  </data>
+  <data name="Recreated_4093">
+    <value>کپی ردیف</value>
+  </data>
+  <data name="Recreated_4094">
+    <value>حذف نقطه توقف</value>
+  </data>
+  <data name="Recreated_4095">
+    <value>خروجی انتخاب‌شده‌ها…</value>
+  </data>
+  <data name="Recreated_4096">
+    <value>خروجی مطابق‌ها…</value>
+  </data>
+  <data name="Recreated_4097">
+    <value>وارد کردن نقاط توقف…</value>
+  </data>
+  <data name="Recreated_4098">
+    <value>حذف نقطه توقف</value>
+  </data>
+  <data name="Recreated_4099">
+    <value>هنوز هیچ نقطه توقفی وجود ندارد.
+خطوط منبع را در زیر اضافه کنید یا از توقف در تابع… برای تنظیم نقطه توقف تابعی DAP استفاده کنید.</value>
+  </data>
+  <data name="Recreated_4100">
+    <value>فایل منبع</value>
+  </data>
+  <data name="Recreated_4101">
+    <value>/مسیر/به/Program.cs</value>
+  </data>
+  <data name="Recreated_4102">
+    <value>انتخاب فایل منبع</value>
+  </data>
+  <data name="Recreated_4103">
+    <value>خطوط: 13 یا 13; 14</value>
+  </data>
+  <data name="Recreated_4104">
+    <value>تنظیم</value>
+  </data>
+  <data name="Recreated_4105">
+    <value>تنظیم نقاط توقف برای این فایل در خطوط فهرست‌شده</value>
+  </data>
+  <data name="Recreated_4106">
+    <value>ویرایش…</value>
+  </data>
+  <data name="Recreated_4107">
+    <value>حذف</value>
+  </data>
+  <data name="Recreated_4108">
+    <value>فرایندها (یک نشست netcoredbg برای هر هدف)</value>
+  </data>
+  <data name="Recreated_4109">
+    <value>انتخاب به عنوان فرایند فعال</value>
+  </data>
+  <data name="Recreated_4110">
+    <value>ادامه</value>
+  </data>
+  <data name="Recreated_4111">
+    <value>توقف</value>
+  </data>
+  <data name="Recreated_4112">
+    <value>پایان دادن</value>
+  </data>
+  <data name="Recreated_4113">
+    <value>▶</value>
+  </data>
+  <data name="Recreated_4114">
+    <value>ادامه این فرایند</value>
+  </data>
+  <data name="Recreated_4115">
+    <value>توقف این فرایند</value>
+  </data>
+  <data name="Recreated_4116">
+    <value>↘</value>
+  </data>
+  <data name="Recreated_4117">
+    <value>گام از روی این فرایند (F10)</value>
+  </data>
+  <data name="Recreated_4118">
+    <value>⇘</value>
+  </data>
+  <data name="Recreated_4119">
+    <value>گام به درون این فرایند (F11)</value>
+  </data>
+  <data name="Recreated_4120">
+    <value>↗</value>
+  </data>
+  <data name="Recreated_4121">
+    <value>گام به بیرون این فرایند (Shift+F11)</value>
+  </data>
+  <data name="Recreated_4122">
+    <value>جدا شدن از این فرایند (آن را در حال اجرا رها می‌کند)</value>
+  </data>
+  <data name="Recreated_4123">
+    <value>پایان دادن به این فرایند</value>
+  </data>
+  <data name="Recreated_4124">
+    <value>هیچ فرایندی وجود ندارد. برای شروع نشست اشکال‌زدایی اجرا کنید یا پیوست شوید.</value>
+  </data>
+  <data name="Recreated_4125">
+    <value>جستجوی نخ‌ها (-i شناسه، -m مدیریت‌شده، -cat دسته، -n نام، -o مکان، -s وضعیت، -p فرایند)</value>
+  </data>
+  <data name="Recreated_4126">
+    <value>شناسه</value>
+  </data>
+  <data name="Recreated_4127">
+    <value>مدیریت‌شده</value>
+  </data>
+  <data name="Recreated_4128">
+    <value>وضعیت</value>
+  </data>
+  <data name="Recreated_4129">
+    <value>فرایند</value>
+  </data>
+  <data name="Recreated_4130">
+    <value>رفتن به نخ</value>
+  </data>
+  <data name="Recreated_4131">
+    <value>تغییر نام (نام مستعار نمایش)…</value>
+  </data>
+  <data name="Recreated_4132">
+    <value>کپی همه</value>
+  </data>
+  <data name="Recreated_4133">
+    <value>انجماد نخ</value>
+  </data>
+  <data name="Recreated_4134">
+    <value>انجماد این نخ (نیازمند قابلیت supportsFreezeThread آداپتور است؛ درخواست DAP freezeThread را با threadId ارسال می‌کند).</value>
+  </data>
+  <data name="Recreated_4135">
+    <value>رفع انجماد نخ</value>
+  </data>
+  <data name="Recreated_4136">
+    <value>رفع انجماد این نخ (نیازمند قابلیت supportsThawThread آداپتور است؛ درخواست DAP thawThread را با threadId ارسال می‌کند).</value>
+  </data>
+  <data name="Recreated_4137">
+    <value>هیچ نخی وجود ندارد. نخ‌ها هنگام توقف موقت برنامه اشکال‌زدایی‌شده ظاهر می‌شوند.</value>
+  </data>
+  <data name="Recreated_4138">
+    <value>نمایش ▾</value>
+  </data>
+  <data name="Recreated_4139">
+    <value>گزینه‌های نمایش پشته فراخوانی (ذخیره‌شده)</value>
+  </data>
+  <data name="Recreated_4140">
+    <value>نوع بازگشتی (نگاشت‌شده با توکن)</value>
+  </data>
+  <data name="Recreated_4141">
+    <value>آفست اشاره‌گر دستور</value>
+  </data>
+  <data name="Recreated_4142">
+    <value>جستجوی پشته فراخوانی (تابع، فایل، ماژول)</value>
+  </data>
+  <data name="Recreated_4143">
+    <value>رفتن به فریم</value>
+  </data>
+  <data name="Recreated_4144">
+    <value>رفتن به کد منبع</value>
+  </data>
+  <data name="Recreated_4145">
+    <value>رفتن به کد منبع (زبانه جدید)</value>
+  </data>
+  <data name="Recreated_4146">
+    <value>رفتن به دیس‌اسمبلی (جایگزین IL)</value>
+  </data>
+  <data name="Recreated_4147">
+    <value>افزودن / تغییر وضعیت نقطه توقف</value>
+  </data>
+  <data name="Recreated_4148">
+    <value>تنظیم دستور بعدی</value>
+  </data>
+  <data name="Recreated_4149">
+    <value>بازگشت به فریم</value>
+  </data>
+  <data name="Recreated_4150">
+    <value>ویرایش و ادامه</value>
+  </data>
+  <data name="Recreated_4151">
+    <value>نمایش آفست اشاره‌گر دستور</value>
+  </data>
+  <data name="Recreated_4152">
+    <value>نمایش هگزادسیمال</value>
+  </data>
+  <data name="Recreated_4153">
+    <value>جداکننده‌های ارقام</value>
+  </data>
+  <data name="Recreated_4154">
+    <value>ویژوال بیسیک</value>
+  </data>
+  <data name="Recreated_4155">
+    <value>هیچ پشته فراخوانی وجود ندارد. در یک نقطه توقف متوقف شوید یا گام بردارید تا فریم‌ها را ببینید.</value>
+  </data>
+  <data name="Recreated_4156">
+    <value>متغیرها</value>
+  </data>
+  <data name="Recreated_4157">
+    <value>بازخوانی متغیرهای محلی، پایش‌ها، خودکارها و فیلدهای ایستا</value>
+  </data>
+  <data name="Recreated_4158">
+    <value>ذخیره در فایل…</value>
+  </data>
+  <data name="Recreated_4159">
+    <value>ذخیره متغیرها و پایش‌ها در یک فایل متنی</value>
+  </data>
+  <data name="Recreated_4160">
+    <value>متغیرهای محلی</value>
+  </data>
+  <data name="Recreated_4161">
+    <value>کپی نام</value>
+  </data>
+  <data name="Recreated_4162">
+    <value>افزودن به پایش</value>
+  </data>
+  <data name="Recreated_4163">
+    <value>ویرایش مقدار…</value>
+  </data>
+  <data name="Recreated_4164">
+    <value>گسترش</value>
+  </data>
+  <data name="Recreated_4165">
+    <value>جمع کردن</value>
+  </data>
+  <data name="Recreated_4166">
+    <value>گسترش همه</value>
+  </data>
+  <data name="Recreated_4167">
+    <value>جمع کردن همه</value>
+  </data>
+  <data name="Recreated_4168">
+    <value>نمایش فقط اعضای عمومی</value>
+  </data>
+  <data name="Recreated_4169">
+    <value>نمایش متغیرهای محلی خام</value>
+  </data>
+  <data name="Recreated_4170">
+    <value>رشته کامل</value>
+  </data>
+  <data name="Recreated_4171">
+    <value>نمایش ساختار خام اشیا</value>
+  </data>
+  <data name="Recreated_4172">
+    <value>نمایش در حافظه</value>
+  </data>
+  <data name="Recreated_4173">
+    <value>تغییر وضعیت نمایش فقط اعضای عمومی</value>
+  </data>
+  <data name="Recreated_4174">
+    <value>تغییر وضعیت نمایش متغیرهای محلی خام</value>
+  </data>
+  <data name="Recreated_4175">
+    <value>تغییر وضعیت رشته کامل</value>
+  </data>
+  <data name="Recreated_4176">
+    <value>تغییر وضعیت نمایش ساختار خام اشیا</value>
+  </data>
+  <data name="Recreated_4177">
+    <value>تغییر وضعیت نمایش هگزادسیمال</value>
+  </data>
+  <data name="Recreated_4178">
+    <value>تغییر وضعیت جداکننده‌های ارقام</value>
+  </data>
+  <data name="Recreated_4179">
+    <value>خواندن حافظه در آدرس متغیر (DAP readMemory در صورت پشتیبانی، در غیر این صورت جایگزین ClrMD).</value>
+  </data>
+  <data name="Recreated_4180">
+    <value>هیچ متغیری وجود ندارد. در یک نقطه توقف متوقف شوید یا گام بردارید تا متغیرهای محلی و آرگومان‌ها را بررسی کنید.</value>
+  </data>
+  <data name="Recreated_4181">
+    <value>خودکارها (مشتق‌شده)</value>
+  </data>
+  <data name="Recreated_4182">
+    <value>هیچ خودکار مشتق‌شده‌ای وجود ندارد. خودکارها نام‌ها را از دستور فعلی و متغیرهای محلی در فریم انتخاب‌شده ارزیابی می‌کنند (برچسب مشتق‌شده).</value>
+  </data>
+  <data name="Recreated_4183">
+    <value>هنوز هیچ فیلد ایستایی ارزیابی نشده است. در فریمی با اسمبلی‌های فضای کاری بارگذاری‌شده متوقف شوید، سپس بازخوانی کنید.</value>
+  </data>
+  <data name="Recreated_4184">
+    <value>برای عملیات راست‌کلیک کنید</value>
+  </data>
+  <data name="Recreated_4185">
+    <value>عبارت (مثلاً a + b)</value>
+  </data>
+  <data name="Recreated_4186">
+    <value>کپی عبارت</value>
+  </data>
+  <data name="Recreated_4187">
+    <value>چسباندن عبارت</value>
+  </data>
+  <data name="Recreated_4188">
+    <value>ارزیابی</value>
+  </data>
+  <data name="Recreated_4189">
+    <value>ارزیابی عبارت در فریم انتخاب‌شده (Enter)</value>
+  </data>
+  <data name="Recreated_4190">
+    <value>نتیجه ارزیابی اینجا نمایش داده می‌شود. برای ارزیابی در کادر Enter را فشار دهید.</value>
+  </data>
+  <data name="Recreated_4191">
+    <value>پایش‌ها</value>
+  </data>
+  <data name="Recreated_4192">
+    <value>فهرست‌های پایش 1–4 (ذخیره‌شده در AppSettings)</value>
+  </data>
+  <data name="Recreated_4193">
+    <value>پایش 1</value>
+  </data>
+  <data name="Recreated_4194">
+    <value>پایش 2</value>
+  </data>
+  <data name="Recreated_4195">
+    <value>پایش 3</value>
+  </data>
+  <data name="Recreated_4196">
+    <value>پایش 4</value>
+  </data>
+  <data name="Recreated_4197">
+    <value>ارزیابی مجدد همه</value>
+  </data>
+  <data name="Recreated_4198">
+    <value>ارزیابی مجدد هر پایش در همه فهرست‌های پایش 1–4</value>
+  </data>
+  <data name="Recreated_4199">
+    <value>پاک کردن</value>
+  </data>
+  <data name="Recreated_4200">
+    <value>پاک کردن فهرست پایش فعال</value>
+  </data>
+  <data name="Recreated_4201">
+    <value>ارزیابی مجدد</value>
+  </data>
+  <data name="Recreated_4202">
+    <value>ویرایش عبارت…</value>
+  </data>
+  <data name="Recreated_4203">
+    <value>ویرایش نتیجه…</value>
+  </data>
+  <data name="Recreated_4204">
+    <value>افزودن پایش به فهرست فعال</value>
+  </data>
+  <data name="Recreated_4205">
+    <value>خواندن حافظه از طریق DAP readMemory هنگام اعلام supportsReadMemoryRequest توسط آداپتور.</value>
+  </data>
+  <data name="Recreated_4206">
+    <value>حذف پایش</value>
+  </data>
+  <data name="Recreated_4207">
+    <value>✎</value>
+  </data>
+  <data name="Recreated_4208">
+    <value>ویرایش عبارت پایش</value>
+  </data>
+  <data name="Recreated_4209">
+    <value>حذف پایش</value>
+  </data>
+  <data name="Recreated_4210">
+    <value>هیچ پایشی در این فهرست نیست. یک عبارت را ارزیابی کنید یا متغیری به پایش اضافه کنید (فهرست‌ها بین پنجره‌ها باقی می‌مانند).</value>
+  </data>
+  <data name="Recreated_4211">
+    <value>کپی خروجی قابل مشاهده در کلیپ‌بورد</value>
+  </data>
+  <data name="Recreated_4212">
+    <value>پاک کردن گزارش خروجی</value>
+  </data>
+  <data name="Recreated_4213">
+    <value>خروجی استاندارد (stdout)</value>
+  </data>
+  <data name="Recreated_4214">
+    <value>خطای استاندارد (stderr)</value>
+  </data>
+  <data name="Recreated_4215">
+    <value>اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_4216">
+    <value>ماژول‌ها</value>
+  </data>
+  <data name="Recreated_4217">
+    <value>نخ‌ها</value>
+  </data>
+  <data name="Recreated_4218">
+    <value>فرایند</value>
+  </data>
+  <data name="Recreated_4219">
+    <value>استثناها</value>
+  </data>
+  <data name="Recreated_4220">
+    <value>بارگذاری ماژول</value>
+  </data>
+  <data name="Recreated_4221">
+    <value>تخلیه ماژول</value>
+  </data>
+  <data name="Recreated_4222">
+    <value>فیلتر گام</value>
+  </data>
+  <data name="Recreated_4223">
+    <value>دستیار اشکال‌زدایی مدیریت‌شده (MDA)</value>
+  </data>
+  <data name="Recreated_4224">
+    <value>خروج فرایند</value>
+  </data>
+  <data name="Recreated_4225">
+    <value>خروج نخ</value>
+  </data>
+  <data name="Recreated_4226">
+    <value>خروجی برنامه و پیام‌های اشکال‌زدا اینجا نمایش داده می‌شوند.</value>
+  </data>
+  <data name="Recreated_4227">
+    <value>حافظه 1–4 (هر فرایند چهار بافر خود را نگه می‌دارد)</value>
+  </data>
+  <data name="Recreated_4228">
+    <value>بافر محلی</value>
+  </data>
+  <data name="Recreated_4229">
+    <value>آدرس</value>
+  </data>
+  <data name="Recreated_4230">
+    <value>0x7f...</value>
+  </data>
+  <data name="Recreated_4231">
+    <value>بایت</value>
+  </data>
+  <data name="Recreated_4232">
+    <value>برو</value>
+  </data>
+  <data name="Recreated_4233">
+    <value>خواندن حافظه زنده فرایند در آدرس (DAP readMemory در صورت پشتیبانی، در غیر این صورت خواندن حافظه ClrMD/OS)</value>
+  </data>
+  <data name="Recreated_4234">
+    <value>ماژول‌ها</value>
+  </data>
+  <data name="Recreated_4235">
+    <value>بارگذاری محدوده‌های پایه/اندازه ماژول بارگذاری‌شده از طریق ClrMD</value>
+  </data>
+  <data name="Recreated_4236">
+    <value>محدوده‌های ماژول (ClrMD)</value>
+  </data>
+  <data name="Recreated_4237">
+    <value>بایت‌های هگز (4D 5A) یا متن</value>
+  </data>
+  <data name="Recreated_4238">
+    <value>◀</value>
+  </data>
+  <data name="Recreated_4239">
+    <value>یافتن مورد قبلی</value>
+  </data>
+  <data name="Recreated_4240">
+    <value>یافتن مورد بعدی</value>
+  </data>
+  <data name="Recreated_4241">
+    <value>کپی بایت‌های حافظه انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_4242">
+    <value>ذخیره…</value>
+  </data>
+  <data name="Recreated_4243">
+    <value>ذخیره بافر حافظه در یک فایل</value>
+  </data>
+  <data name="Recreated_4244">
+    <value>یک آدرس در بالا وارد کنید و روی برو کلیک کنید، یا از نمایش در حافظه از یک متغیر یا ماژول استفاده کنید. ویرایش‌ها زمانی که موتور از نوشتن حافظه پشتیبانی کند به برنامه اشکال‌زدایی‌شده نوشته می‌شوند و در غیر این صورت در این بافر محلی می‌مانند.</value>
+  </data>
+  <data name="Recreated_4245">
+    <value>دیس‌اسمبل کردن حافظه بومی در آدرس (DAP disassemble در صورت پشتیبانی، در غیر این صورت ClrMD + Iced.Intel)</value>
+  </data>
+  <data name="Recreated_4246">
+    <value>فریم فعلی</value>
+  </data>
+  <data name="Recreated_4247">
+    <value>دیس‌اسمبل کردن در اشاره‌گر دستور فریم انتخاب‌شده؛ در نبود IP بومی، IL مدیریت‌شده با برچسب IL (managed) نمایش داده می‌شود</value>
+  </data>
+  <data name="Recreated_4248">
+    <value>برای دیس‌اسمبل کردن روی فریم فعلی کلیک کنید (یا یک آدرس وارد کنید). اگر اشاره‌گر دستور بومی وجود نداشته باشد، IL مدیریت‌شده به صراحت به صورت IL (managed) نمایش داده می‌شود.</value>
+  </data>
+  <data name="Recreated_4249">
+    <value>فرایندها: یک فرایند netcoredbg برای هر هدف. انجماد/رفع انجماد از قابلیت‌های آداپتور تبعیت می‌کند؛ نمایش در حافظه از DAP readMemory با جایگزین ClrMD استفاده می‌کند؛ بازگشت به فریم غیرفعال است (معادل DAP ندارد).</value>
+  </data>
+  <data name="Recreated_4250">
+    <value>برنامه اشکال‌زدایی</value>
+  </data>
+  <data name="Recreated_4251">
+    <value>اخیر</value>
+  </data>
+  <data name="Recreated_4252">
+    <value>افزودن فعلی</value>
+  </data>
+  <data name="Recreated_4253">
+    <value>فایل اجرایی</value>
+  </data>
+  <data name="Recreated_4254">
+    <value>مسیر یک فایل .dll یا اجرایی</value>
+  </data>
+  <data name="Recreated_4255">
+    <value>…</value>
+  </data>
+  <data name="Recreated_4256">
+    <value>مرور برای برنامه</value>
+  </data>
+  <data name="Recreated_4257">
+    <value>پوشه کاری</value>
+  </data>
+  <data name="Recreated_4258">
+    <value>مرور برای پوشه کاری</value>
+  </data>
+  <data name="Recreated_4259">
+    <value>هیچ متغیر محیطی وجود ندارد</value>
+  </data>
+  <data name="Recreated_4260">
+    <value>ویرایش متغیرهای محیطی</value>
+  </data>
+  <data name="Recreated_4261">
+    <value>نسخه زمان اجرا</value>
+  </data>
+  <data name="Recreated_4262">
+    <value>توقف در</value>
+  </data>
+  <data name="Recreated_4263">
+    <value>استفاده از فایل اجرایی میزبان</value>
+  </data>
+  <data name="Recreated_4264">
+    <value>فایل اجرایی میزبان dotnet (اختیاری)</value>
+  </data>
+  <data name="Recreated_4265">
+    <value>مرور برای فایل اجرایی میزبان</value>
+  </data>
+  <data name="Recreated_4266">
+    <value>آرگومان‌های میزبان</value>
+  </data>
+  <data name="Recreated_4267">
+    <value>اجرا (exec)</value>
+  </data>
+  <data name="Recreated_4268">
+    <value>مهلت زمانی</value>
+  </data>
+  <data name="Recreated_4269">
+    <value>عامل اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_4270">
+    <value>127.0.0.1</value>
+  </data>
+  <data name="Recreated_4271">
+    <value>پورت عامل</value>
+  </data>
+  <data name="Recreated_4272">
+    <value>پورت عامل اشکال‌زدا (0 = انتخاب یک پورت آزاد)</value>
+  </data>
+  <data name="Recreated_4273">
+    <value>فرایند از قبل معلق شده است</value>
+  </data>
+  <data name="Recreated_4274">
+    <value>فایل اجرایی Mono</value>
+  </data>
+  <data name="Recreated_4275">
+    <value>mono (PATH) یا مسیر کامل (اختیاری)</value>
+  </data>
+  <data name="Recreated_4276">
+    <value>مرور برای فایل اجرایی mono</value>
+  </data>
+  <data name="Recreated_4277">
+    <value>مهلت اتصال</value>
+  </data>
+  <data name="Recreated_4278">
+    <value>0 (پیش‌فرض) ثانیه</value>
+  </data>
+  <data name="Recreated_4279">
+    <value>.NET از طریق netcoredbg اجرا می‌شود (Runtime Version به DOTNET_ROLL_FORWARD نگاشت می‌شود)؛ Unity/Unity Connect/.NET Framework از اشکال‌زدای نرم Mono استفاده می‌کنند؛ .NET Framework در ویندوز از CLR CorDebug استفاده می‌کند. CreateProcess تا جایی که موتور انتخاب‌شده پشتیبانی کند زود متوقف می‌شود.</value>
+  </data>
+  <data name="Recreated_4280">
+    <value>تنظیمات نقطه توقف</value>
+  </data>
+  <data name="Recreated_4281">
+    <value>توقف در تابع (DAP setFunctionBreakpoints، Type::Method)</value>
+  </data>
+  <data name="Recreated_4282">
+    <value>مرور برای فایل منبع</value>
+  </data>
+  <data name="Recreated_4283">
+    <value>خط</value>
+  </data>
+  <data name="Recreated_4284">
+    <value>۱۳</value>
+  </data>
+  <data name="Recreated_4285">
+    <value>تابع</value>
+  </data>
+  <data name="Recreated_4286">
+    <value>قالب: Namespace.Type::Method یا Namespace.Type.Method</value>
+  </data>
+  <data name="Recreated_4287">
+    <value>برچسب‌های جدا شده با کاما (اختیاری)</value>
+  </data>
+  <data name="Recreated_4288">
+    <value>نقطه توقف فعال</value>
+  </data>
+  <data name="Recreated_4289">
+    <value>عبارت شرطی</value>
+  </data>
+  <data name="Recreated_4290">
+    <value>عبارت، مثلاً a &gt; 0</value>
+  </data>
+  <data name="Recreated_4291">
+    <value>Is true زمانی متوقف می‌شود که عبارت درست باشد؛ When changed مقدار را در اولین بازدید ذخیره می‌کند و فقط زمانی متوقف می‌شود که در بازدید بعدی تغییر کند.</value>
+  </data>
+  <data name="Recreated_4292">
+    <value>شمارش بازدید</value>
+  </data>
+  <data name="Recreated_4293">
+    <value>۱</value>
+  </data>
+  <data name="Recreated_4294">
+    <value>توقف در بازدید Nام (=)، هر مضربی از N (Is a multiple of)، یا هر بازدید از N به بعد (&gt;=). حداقل مقدار 1 است.</value>
+  </data>
+  <data name="Recreated_4295">
+    <value>مثلاً ProcessId == 0x1234 &amp;&amp; ThreadName == "Main Thread"</value>
+  </data>
+  <data name="Recreated_4296">
+    <value>راهنمای عبارت فیلتر</value>
+  </data>
+  <data name="Recreated_4297">
+    <value>آداپتور DAP مربوط به netcoredbg فیلد فیلتر نقطه توقف بومی ندارد. dnSpy Next این عبارت را در هر بازدید روی سمت کلاینت با استفاده از MachineName، ProcessId، ProcessName، ThreadId و ThreadName ارزیابی می‌کند.</value>
+  </data>
+  <data name="Recreated_4298">
+    <value>پیام گزارش</value>
+  </data>
+  <data name="Recreated_4299">
+    <value>ادامه اجرا</value>
+  </data>
+  <data name="Recreated_4300">
+    <value>پیام گزارش، مثلاً a={a}, b={b}</value>
+  </data>
+  <data name="Recreated_4301">
+    <value>راهنمای پیام گزارش / نقطه ردیابی</value>
+  </data>
+  <data name="Recreated_4302">
+    <value>تنظیمات استثنا</value>
+  </data>
+  <data name="Recreated_4303">
+    <value>جستجو: متن ساده، یا -n نام / -cat دسته / -c شرایط</value>
+  </data>
+  <data name="Recreated_4304">
+    <value>نمایش فقط فعال‌ها</value>
+  </data>
+  <data name="Recreated_4305">
+    <value>نمایش فقط استثناهای فعال</value>
+  </data>
+  <data name="Recreated_4306">
+    <value>بازنشانی جستجو</value>
+  </data>
+  <data name="Recreated_4307">
+    <value>بازنشانی همه معیارهای جستجو تا همه استثناها نمایش داده شوند</value>
+  </data>
+  <data name="Recreated_4308">
+    <value>راهنمای نحو جستجو</value>
+  </data>
+  <data name="Recreated_4309">
+    <value>افزودن دسته</value>
+  </data>
+  <data name="Recreated_4310">
+    <value>نام نوع استثنا یا یک کد دهدهی / 0x برای استثناهای COM/HRESULT وارد کنید</value>
+  </data>
+  <data name="Recreated_4311">
+    <value>افزودن</value>
+  </data>
+  <data name="Recreated_4312">
+    <value>افزودن یک استثنا به فهرست</value>
+  </data>
+  <data name="Recreated_4313">
+    <value>حذف استثنا انتخاب‌شده از فهرست</value>
+  </data>
+  <data name="Recreated_4314">
+    <value>ویرایش شرایط…</value>
+  </data>
+  <data name="Recreated_4315">
+    <value>ویرایش شرایط استثنا</value>
+  </data>
+  <data name="Recreated_4316">
+    <value>فعال کردن قابل مشاهده‌ها</value>
+  </data>
+  <data name="Recreated_4317">
+    <value>فعال کردن همه استثناهای مطابق معیارهای جستجوی فعلی</value>
+  </data>
+  <data name="Recreated_4318">
+    <value>غیرفعال کردن قابل مشاهده‌ها</value>
+  </data>
+  <data name="Recreated_4319">
+    <value>غیرفعال کردن همه استثناهای مطابق معیارهای جستجوی فعلی</value>
+  </data>
+  <data name="Recreated_4320">
+    <value>فعال یا غیرفعال کردن همه استثناهای مطابق معیارهای جستجوی فعلی</value>
+  </data>
+  <data name="Recreated_4321">
+    <value>توقف روی همه استثناها (از جمله مدیریت‌شده‌ها)</value>
+  </data>
+  <data name="Recreated_4322">
+    <value>جستجو از -n نام، -cat دسته، -c شرایط و نفی -option! پشتیبانی می‌کند.</value>
+  </data>
+  <data name="Recreated_4323">
+    <value>بازگرداندن پیش‌فرض‌ها</value>
+  </data>
+  <data name="Recreated_4324">
+    <value>بازگرداندن فهرست به تنظیمات پیش‌فرض</value>
+  </data>
+  <data name="Recreated_4325">
+    <value>توقف هنگام پرتاب</value>
+  </data>
+  <data name="Recreated_4326">
+    <value>نوع استثنا</value>
+  </data>
+  <data name="Recreated_4327">
+    <value>شرایط</value>
+  </data>
+  <data name="Recreated_4328">
+    <value>توقف زمانی که این استثنا پرتاب می‌شود (حتی اگر گرفته شود)</value>
+  </data>
+  <data name="Recreated_4329">
+    <value>هیچ نوع استثنایی با فیلتر جستجوی شما مطابقت ندارد.</value>
+  </data>
+  <data name="Recreated_4330">
+    <value>تغییرات فوراً روی نشست اشکال‌زدایی فعال اعمال می‌شوند و برای اجرای بعدی دوباره استفاده می‌شوند. برای ویرایش شرایط روی یک استثنا دوبار کلیک کنید.</value>
+  </data>
+  <data name="Recreated_4331">
+    <value>جستجو: متن ساده، یا -n نام / -p مسیر / -s وضعیت نماد / -v نسخه</value>
+  </data>
+  <data name="Recreated_4332">
+    <value>صعودی</value>
+  </data>
+  <data name="Recreated_4333">
+    <value>وضعیت نماد</value>
+  </data>
+  <data name="Recreated_4334">
+    <value>بهینه‌شده</value>
+  </data>
+  <data name="Recreated_4335">
+    <value>کد کاربر</value>
+  </data>
+  <data name="Recreated_4336">
+    <value>اندازه</value>
+  </data>
+  <data name="Recreated_4337">
+    <value>ترتیب بارگذاری</value>
+  </data>
+  <data name="Recreated_4338">
+    <value>کپی نام فایل</value>
+  </data>
+  <data name="Recreated_4339">
+    <value>باز کردن پوشه شامل</value>
+  </data>
+  <data name="Recreated_4340">
+    <value>رفتن به ماژول</value>
+  </data>
+  <data name="Recreated_4341">
+    <value>بارگذاری ماژول</value>
+  </data>
+  <data name="Recreated_4342">
+    <value>باز کردن ماژول از حافظه</value>
+  </data>
+  <data name="Recreated_4343">
+    <value>بارگذاری همه</value>
+  </data>
+  <data name="Recreated_4344">
+    <value>ذخیره ماژول…</value>
+  </data>
+  <data name="Recreated_4345">
+    <value>حافظه 1</value>
+  </data>
+  <data name="Recreated_4346">
+    <value>حافظه 2</value>
+  </data>
+  <data name="Recreated_4347">
+    <value>حافظه 3</value>
+  </data>
+  <data name="Recreated_4348">
+    <value>حافظه 4</value>
+  </data>
+  <data name="Recreated_4349">
+    <value>هنوز هیچ ماژولی بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_4350">
+    <value>نقاط توقف ماژول (نویسه‌های عام: NamePattern / PathPattern؛ ذخیره‌شده در AppSettings)</value>
+  </data>
+  <data name="Recreated_4351">
+    <value>وارد کردن XML…</value>
+  </data>
+  <data name="Recreated_4352">
+    <value>خروجی XML…</value>
+  </data>
+  <data name="Recreated_4353">
+    <value>فعال</value>
+  </data>
+  <data name="Recreated_4354">
+    <value>نویسه عام ماژول (*.dll)</value>
+  </data>
+  <data name="Recreated_4355">
+    <value>نویسه عام مسیر (اختیاری)</value>
+  </data>
+  <data name="Recreated_4356">
+    <value>ترتیب</value>
+  </data>
+  <data name="Recreated_4357">
+    <value>ترتیب مرتب‌سازی</value>
+  </data>
+  <data name="Recreated_4358">
+    <value>Type::.cctor (سازنده ایستا)</value>
+  </data>
+  <data name="Recreated_4359">
+    <value>پویا</value>
+  </data>
+  <data name="Recreated_4360">
+    <value>در حافظه</value>
+  </data>
+  <data name="Recreated_4361">
+    <value>بارگذاری‌شده</value>
+  </data>
+  <data name="Recreated_4362">
+    <value>ترتیب بارگذاری</value>
+  </data>
+  <data name="Recreated_4363">
+    <value>دامنه برنامه (AppDomain)</value>
+  </data>
+  <data name="Recreated_4364">
+    <value>نویسه عام</value>
+  </data>
+  <data name="Recreated_4365">
+    <value>پیوستن به فرایند</value>
+  </data>
+  <data name="Recreated_4366">
+    <value>جستجو: متن ساده، یا -p فرایند / -i شناسه / -t عنوان / -T نوع / -a معماری / -f نام فایل / -c خط فرمان</value>
+  </data>
+  <data name="Recreated_4367">
+    <value>فقط مدیریت‌شده</value>
+  </data>
+  <data name="Recreated_4368">
+    <value>نمایش فقط فرایندهای مدیریت‌شده .NET شناسایی‌شده از طریق /proc/PID/maps و exe</value>
+  </data>
+  <data name="Recreated_4369">
+    <value>عنوان</value>
+  </data>
+  <data name="Recreated_4370">
+    <value>معماری</value>
+  </data>
+  <data name="Recreated_4371">
+    <value>نام فایل</value>
+  </data>
+  <data name="Recreated_4372">
+    <value>خط فرمان</value>
+  </data>
+  <data name="Recreated_4373">
+    <value>هیچ فرایند در حال اجرایی با فیلتر مطابقت ندارد.</value>
+  </data>
+  <data name="Recreated_4374">
+    <value>ℹ</value>
+  </data>
+  <data name="Recreated_4375">
+    <value>ویرایش شرایط</value>
+  </data>
+  <data name="Recreated_4376">
+    <value>و</value>
+  </data>
+  <data name="Recreated_4377">
+    <value>نام ماژول، مثلاً MyAssembly.dll</value>
+  </data>
+  <data name="Recreated_4378">
+    <value>حذف این شرط</value>
+  </data>
+  <data name="Recreated_4379">
+    <value>هیچ شرطی وجود ندارد. برای افزودن شرط نام ماژول روی افزودن شرط کلیک کنید.</value>
+  </data>
+  <data name="Recreated_4380">
+    <value>شرایط ماژول در سمت کلاینت توسط dnSpy Next پس از توقف استثنا اعمال می‌شوند ($exception ارزیابی شده و در صورت ناموفق بودن شرط به طور خودکار ادامه می‌یابد)؛ فیلترهای DAP مربوط به netcoredbg فقط از نام کامل نوع استثنا پشتیبانی می‌کنند.</value>
+  </data>
+  <data name="Recreated_4381">
+    <value>افزودن شرط</value>
+  </data>
+  <data name="Recreated_4382">
+    <value>متغیرهای محیطی</value>
+  </data>
+  <data name="Recreated_4383">
+    <value>افزودن دسته‌ای: KEY1=value1;KEY2="quoted;value";</value>
+  </data>
+  <data name="Recreated_4384">
+    <value>افزودن دسته‌ای</value>
+  </data>
+  <data name="Recreated_4385">
+    <value>یک یا چند ورودی KEY=value جداشده با ';' را تجزیه کن (مقادیر نقل‌قولی ممکن است شامل ';' باشند)</value>
+  </data>
+  <data name="Recreated_4386">
+    <value>کلید</value>
+  </data>
+  <data name="Recreated_4387">
+    <value>نام</value>
+  </data>
+  <data name="Recreated_4388">
+    <value>مقدار</value>
+  </data>
+  <data name="Recreated_4389">
+    <value>هیچ متغیر محیطی وجود ندارد. برای ایجاد یکی روی افزودن کلیک کنید.</value>
+  </data>
+  <data name="Recreated_4390">
+    <value>بازنشانی به اصلی</value>
+  </data>
+  <data name="Recreated_4391">
+    <value>راهنمای جستجو</value>
+  </data>
+  <data name="Recreated_4392">
+    <value>راهنمای عبارت فیلتر</value>
+  </data>
+  <data name="Recreated_4393">
+    <value>راهنمای پیام گزارش</value>
+  </data>
+  <data name="Recreated_4394">
+    <value>آسان‌تر کردن اشکال‌زدایی یک تصویر</value>
+  </data>
+  <data name="Recreated_4395">
+    <value>{0} ماژول در فضای کاری بارگذاری شد.</value>
+  </data>
+  <data name="Recreated_4396">
+    <value>پنجره‌های گفتگوی فایل فضای کاری در این پنجره در دسترس نیستند.</value>
+  </data>
+  <data name="Recreated_4397">
+    <value>وارد کردن نقاط توقف ماژول</value>
+  </data>
+  <data name="Recreated_4398">
+    <value>{0} نقطه توقف ماژول وارد شد.</value>
+  </data>
+  <data name="Recreated_4399">
+    <value>وارد کردن ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4400">
+    <value>خروجی گرفتن نقاط توقف ماژول</value>
+  </data>
+  <data name="Recreated_4401">
+    <value>{0} نقطه توقف ماژول به {1} خروجی گرفته شد.</value>
+  </data>
+  <data name="Recreated_4402">
+    <value>خروجی گرفتن ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4403">
+    <value>باز کردن پنجره حافظه در این آدرس (DAP readMemory در صورت پشتیبانی، در غیر این صورت جایگزین ClrMD).</value>
+  </data>
+  <data name="Recreated_4404">
+    <value>نمایش در حافظه در دسترس نیست: این متغیر آدرس حافظه ندارد (DAP memoryReference).</value>
+  </data>
+  <data name="Recreated_4405">
+    <value>هیچ بافر حافظه‌ای برای ذخیره وجود ندارد.</value>
+  </data>
+  <data name="Recreated_4406">
+    <value>ذخیره حافظه</value>
+  </data>
+  <data name="Recreated_4407">
+    <value>ذخیره ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4408">
+    <value>خروجی گرفتن نقاط توقف</value>
+  </data>
+  <data name="Recreated_4409">
+    <value>به {0} خروجی گرفته شد.</value>
+  </data>
+  <data name="Recreated_4410">
+    <value>منبع {0}:{1} باز شد.</value>
+  </data>
+  <data name="Recreated_4411">
+    <value>باز کردن منبع {0}:{1} ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4412">
+    <value>رفتن به منبع ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4413">
+    <value>اجرا تا مکان‌نما نیازمند یک سند باز است که خط منبع فریم را نگاشت کند.</value>
+  </data>
+  <data name="Recreated_4414">
+    <value>اجرا تا مکان‌نما ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4415">
+    <value>محیط به‌روزرسانی شد ({0}).</value>
+  </data>
+  <data name="Recreated_4416">
+    <value>خروجی گرفتن نقاط توقف انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_4417">
+    <value>خروجی گرفتن نقاط توقف مطابق</value>
+  </data>
+  <data name="Recreated_4418">
+    <value>وارد کردن نقاط توقف</value>
+  </data>
+  <data name="Recreated_4419">
+    <value>تنظیم دستور بعدی نیازمند یک فریم پشته انتخاب‌شده با مکان منبع است.</value>
+  </data>
+  <data name="Recreated_4420">
+    <value>خط منبع مقصد در {0} (در حال حاضر در خط {1} متوقف است):</value>
+  </data>
+  <data name="Recreated_4421">
+    <value>خط</value>
+  </data>
+  <data name="Recreated_4422">
+    <value>برای تنظیم دستور بعدی یک شماره خط مثبت وارد کنید.</value>
+  </data>
+  <data name="Recreated_4423">
+    <value>تغییر نام نخ</value>
+  </data>
+  <data name="Recreated_4424">
+    <value>نام مستعار نمایش برای نخ #{0} ({1}):</value>
+  </data>
+  <data name="Recreated_4425">
+    <value>نام مستعار (برای پاک کردن خالی)</value>
+  </data>
+  <data name="Recreated_4426">
+    <value>اجرا تا مکان‌نما نیازمند یکپارچگی پنجره اصلی باز است.</value>
+  </data>
+  <data name="Recreated_4427">
+    <value>ویرایش نتیجه پایش</value>
+  </data>
+  <data name="Recreated_4428">
+    <value>نتیجه جدید برای '{0}':</value>
+  </data>
+  <data name="Recreated_4429">
+    <value>ویرایش عبارت پایش</value>
+  </data>
+  <data name="Recreated_4430">
+    <value>عبارت برای پایش '{0}':</value>
+  </data>
+  <data name="Recreated_4431">
+    <value>عبارت</value>
+  </data>
+  <data name="Recreated_4432">
+    <value>ذخیره متغیرها</value>
+  </data>
+  <data name="Recreated_4433">
+    <value>متغیرها در {0} ذخیره شد.</value>
+  </data>
+  <data name="Recreated_4434">
+    <value>ذخیره متغیرها ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4435">
+    <value>ویرایش مقدار</value>
+  </data>
+  <data name="Recreated_4436">
+    <value>مقدار جدید برای {0} (فعلی: {1}):</value>
+  </data>
+  <data name="Recreated_4437">
+    <value>از -option! &lt;text&gt; برای تطبیق همه چیزهایی که شامل متن نیستند استفاده کنید (مثلاً -{0}! &lt;text&gt;).</value>
+  </data>
+  <data name="Recreated_4438">
+    <value>توکن‌های پیشوندی مانند p:&lt;text&gt; به عنوان نام‌های مستعار برای -p &lt;text&gt; پذیرفته می‌شوند.</value>
+  </data>
+  <data name="Recreated_4439">
+    <value>توقف در تابع</value>
+  </data>
+  <data name="Recreated_4440">
+    <value>(بدون تابع)</value>
+  </data>
+  <data name="Recreated_4441">
+    <value>(بدون فایل)</value>
+  </data>
+  <data name="Recreated_4442">
+    <value>درست است</value>
+  </data>
+  <data name="Recreated_4443">
+    <value>هنگام تغییر</value>
+  </data>
+  <data name="Recreated_4444">
+    <value>مضرب است</value>
+  </data>
+  <data name="Recreated_4445">
+    <value>مثلاً: $CALLERTOKEN: string: {s}</value>
+  </data>
+  <data name="Recreated_4446">
+    <value>از {xxx} برای ارزیابی عبارت xxx استفاده کنید</value>
+  </data>
+  <data name="Recreated_4447">
+    <value>دنباله‌های فرار: \\ \$ \{ \} \a \b \f \n \r \t \v</value>
+  </data>
+  <data name="Recreated_4448">
+    <value>کلیدواژه‌های زیر می‌توانند استفاده شوند:</value>
+  </data>
+  <data name="Recreated_4449">
+    <value>جای‌نگهدارهای {expression} در فریم فعلی ارزیابی می‌شوند. $PID، $PNAME، $TID، $TNAME، $FUNCTION، $CALLER و $CALLSTACK در سمت کلاینت از نشست زنده اشکال‌زدایی قالب‌بندی می‌شوند؛ $ADDRESS*، $ADID، $BPADDR و $MID معادل DAP ندارند و خالی منتشر می‌شوند.</value>
+  </data>
+  <data name="Recreated_4450">
+    <value>پیام را (با ارزیابی مقادیر {expression} در فریم فعلی) در پنجره خروجی می‌نویسد و اجرا را ادامه می‌دهد.</value>
+  </data>
+  <data name="Recreated_4451">
+    <value>پیام را می‌نویسد و در نقطه توقف متوقف می‌شود (توقف و چاپ پیام).</value>
+  </data>
+  <data name="Recreated_4452">
+    <value>یک نام تابع وارد کنید (مثلاً Namespace.Type::Method یا Namespace.Type.Method).</value>
+  </data>
+  <data name="Recreated_4453">
+    <value>نام توابع نمی‌توانند شامل فضای خالی باشند.</value>
+  </data>
+  <data name="Recreated_4454">
+    <value>مسیر یک فایل منبع وارد کنید.</value>
+  </data>
+  <data name="Recreated_4455">
+    <value>خط باید یک عدد مثبت باشد.</value>
+  </data>
+  <data name="Recreated_4456">
+    <value>یک عبارت شرط وارد کنید یا عبارت شرطی را از حالت انتخاب خارج کنید.</value>
+  </data>
+  <data name="Recreated_4457">
+    <value>شمارش بازدید باید یک عدد صحیح مثبت باشد (مثلاً 3).</value>
+  </data>
+  <data name="Recreated_4458">
+    <value>یک پیام گزارش وارد کنید یا پیام گزارش را از حالت انتخاب خارج کنید.</value>
+  </data>
+  <data name="Recreated_4459">
+    <value>پیام گزارش: {0}</value>
+  </data>
+  <data name="Recreated_4460">
+    <value>1 متغیر محیطی</value>
+  </data>
+  <data name="Recreated_4461">
+    <value>{0} متغیر محیطی</value>
+  </data>
+  <data name="Recreated_4462">
+    <value>رشته محیط نامعتبر.</value>
+  </data>
+  <data name="Recreated_4463">
+    <value>نام متغیرهای محیطی نمی‌توانند خالی باشند.</value>
+  </data>
+  <data name="Recreated_4464">
+    <value>نام متغیر محیطی '{0}' نمی‌تواند شامل '=' باشد.</value>
+  </data>
+  <data name="Recreated_4465">
+    <value>نام متغیر محیطی '{0}' نمی‌تواند شامل فضای خالی باشد.</value>
+  </data>
+  <data name="Recreated_4466">
+    <value>متغیر محیطی تکراری '{0}'.</value>
+  </data>
+  <data name="Recreated_4467">
+    <value>توقف نکن</value>
+  </data>
+  <data name="Recreated_4468">
+    <value>ایجاد فرایند (CreateProcess)</value>
+  </data>
+  <data name="Recreated_4469">
+    <value>نقطه ورود</value>
+  </data>
+  <data name="Recreated_4470">
+    <value>سازنده ایستای ماژول (.cctor) یا نقطه ورود</value>
+  </data>
+  <data name="Recreated_4471">
+    <value>تشخیص خودکار</value>
+  </data>
+  <data name="Recreated_4472">
+    <value>موتور اشکال‌زدایی: برنامه‌های .NET از طریق آداپتور DAP مربوط به netcoredbg (میزبان dotnet) اجرا می‌شوند.</value>
+  </data>
+  <data name="Recreated_4473">
+    <value>موتور اشکال‌زدایی: برنامه‌های .NET Framework از طریق موتور Windows CLR CorDebug اشکال‌زدایی می‌شوند.</value>
+  </data>
+  <data name="Recreated_4474">
+    <value>موتور اشکال‌زدایی: اسمبلی‌های .NET Framework روی Mono اجرا می‌شوند و از طریق اشکال‌زدای نرم Mono اشکال‌زدایی می‌شوند.</value>
+  </data>
+  <data name="Recreated_4475">
+    <value>موتور اشکال‌زدایی: پخش‌کننده Unity را با متغیرهای محیطی عامل اشکال‌زدای Mono (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) اجرا می‌کند و به اشکال‌زدای نرم آن متصل می‌شود.</value>
+  </data>
+  <data name="Recreated_4476">
+    <value>موتور اشکال‌زدایی: به یک عامل اشکال‌زدای در حال اجرای Unity/Mono متصل می‌شود (پورت پیش‌فرض 55555، پورت mono.dll وصله‌شده Unity).</value>
+  </data>
+  <data name="Recreated_4477">
+    <value>این موتور اشکال‌زدایی در این ساخت در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_4478">
+    <value>برنامه را بدون توقف در نقطه ورود شروع می‌کند.</value>
+  </data>
+  <data name="Recreated_4479">
+    <value>در نقطه ورود برنامه متوقف می‌شود (stopAtEntry=true / شروع VM).</value>
+  </data>
+  <data name="Recreated_4480">
+    <value>در ایجاد فرایند متوقف می‌شود: موتور اشکال‌زدایی تا حد امکان زود توقف موقت می‌کند (رویداد ایجاد فرایند برای CorDebug/Mono، زودترین توقف اجرا برای netcoredbg).</value>
+  </data>
+  <data name="Recreated_4481">
+    <value>در نقطه ورود متوقف می‌شود (stopAtEntry=true) و یک نقطه توقف تابعی واقعی روی نقطه ورود برنامه / cctor. ماژول استخراج‌شده از فراداده فضای کاری تنظیم می‌کند.</value>
+  </data>
+  <data name="Recreated_4482">
+    <value>(تنظیم نشده)</value>
+  </data>
+  <data name="Recreated_4483">
+    <value>مسیر برنامه (یک فایل .dll یا اجرایی) را وارد کنید.</value>
+  </data>
+  <data name="Recreated_4484">
+    <value>فایل وجود ندارد</value>
+  </data>
+  <data name="Recreated_4485">
+    <value>مسیر برنامه نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_4486">
+    <value>مسیر برنامه یک پوشه است، نه یک برنامه.</value>
+  </data>
+  <data name="Recreated_4487">
+    <value>برنامه یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_4488">
+    <value>مسیر میزبان نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_4489">
+    <value>فایل اجرایی میزبان یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_4490">
+    <value>پوشه کاری یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_4491">
+    <value>پوشه کاری نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_4492">
+    <value>مهلت زمانی باید تعداد ثانیه یک عدد صحیح نامنفی باشد.</value>
+  </data>
+  <data name="Recreated_4493">
+    <value>پورت اتصال باید بین 0 (خودکار) و 65535 باشد.</value>
+  </data>
+  <data name="Recreated_4494">
+    <value>Unity Connect به یک پورت اتصال مثبت نیاز دارد (پیش‌فرض 55555).</value>
+  </data>
+  <data name="Recreated_4495">
+    <value>آدرس عامل اشکال‌زدا را وارد کنید (مثلاً 127.0.0.1).</value>
+  </data>
+  <data name="Recreated_4496">
+    <value>فایل اجرایی Mono یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_4497">
+    <value>مسیر فایل اجرایی mono نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_4498">
+    <value>۶۴ بیتی</value>
+  </data>
+  <data name="Recreated_4499">
+    <value>۳۲ بیتی</value>
+  </data>
+  <data name="Recreated_4500">
+    <value>عدم تطابق معماری: برنامه {0} است اما میزبان اشکال‌زدا {1} است.</value>
+  </data>
+  <data name="Recreated_4501">
+    <value>فایل یک تصویر PE معتبر نیست.</value>
+  </data>
+  <data name="Recreated_4502">
+    <value>برنامه حاوی سرصفحه CLR نیست؛ netcoredbg فقط اسمبلی‌های مدیریت‌شده .NET را اشکال‌زدایی می‌کند.</value>
+  </data>
+  <data name="Recreated_4503">
+    <value>نام ماژول برابر است با</value>
+  </data>
+  <data name="Recreated_4504">
+    <value>نام ماژول برابر نیست با</value>
+  </data>
+  <data name="Recreated_4505">
+    <value> و </value>
+  </data>
+  <data name="Recreated_4506">
+    <value>هیچ شرطی وجود ندارد. شرایط برابر/نابرابر نام ماژول در سمت کلاینت توسط dnSpy Next پس از توقف استثنا اعمال می‌شوند؛ فیلترهای DAP مربوط به netcoredbg فقط از نام کامل نوع استثنا پشتیبانی می‌کنند.</value>
+  </data>
+  <data name="Recreated_4507">
+    <value>{0}
+شرایط ماژول در سمت کلاینت توسط dnSpy Next اعمال می‌شوند ($exception پس از توقف ارزیابی شده و در صورت ناموفق بودن شرط به طور خودکار ادامه می‌یابد)؛ فیلترهای DAP مربوط به netcoredbg فقط از نام کامل نوع استثنا پشتیبانی می‌کنند.</value>
+  </data>
+  <data name="Recreated_4508">
+    <value>کد استثنا (مثلاً 0x80004005 یا -2147467259)</value>
+  </data>
+  <data name="Recreated_4509">
+    <value>نام نوع استثنا (مثلاً System.ArgumentException)</value>
+  </data>
+  <data name="Recreated_4510">
+    <value>{0} فعال از {1} نوع استثنا</value>
+  </data>
+  <data name="Recreated_4511">
+    <value>{0} نوع</value>
+  </data>
+  <data name="Recreated_4512">
+    <value>{0} از {1} نوع</value>
+  </data>
+  <data name="Recreated_4513">
+    <value>جستجوی استثنا</value>
+  </data>
+  <data name="Recreated_4514">
+    <value>آداپتور: فیلتر 'all' روی هر استثنای پرتاب‌شده متوقف می‌شود (از جمله استثناهای گرفته‌شده). شرایط هر استثنا در مدل ذخیره می‌شوند اما توسط DAP مربوط به netcoredbg پشتیبانی نمی‌شوند.</value>
+  </data>
+  <data name="Recreated_4515">
+    <value>آداپتور: فیلترهای نوع استثنا از طریق filterOptions پشتیبانی می‌شوند (فیلترها: {0}). انواع علامت‌خورده هنگام پرتاب متوقف می‌شوند (حتی اگر گرفته شوند). شرایط ماژول برای هر نوع در سمت کلاینت توسط dnSpy Next پس از توقف اعمال می‌شوند (ارزیابی $exception + ادامه خودکار).</value>
+  </data>
+  <data name="Recreated_4516">
+    <value>آداپتور: filterOptions (فیلترهای استثنای هر نوع) توسط این آداپتور پشتیبانی نمی‌شود. فقط فیلتر 'all' در دسترس است.</value>
+  </data>
+  <data name="Recreated_4517">
+    <value>قابلیت‌های آداپتور هنگام شروع نشست اشکال‌زدایی خوانده می‌شوند. netcoredbg از فیلترهای استثنای هر نوع (filterId "all" + نام کامل نوع) و فیلتر 'all' پشتیبانی می‌کند؛ شرایط ریزدانه پشتیبانی نمی‌شوند.</value>
+  </data>
+  <data name="Recreated_4518">
+    <value>یک کد استثنا وارد کنید (مثلاً 0x80004005).</value>
+  </data>
+  <data name="Recreated_4519">
+    <value>یک نام نوع استثنا وارد کنید (مثلاً System.ArgumentException).</value>
+  </data>
+  <data name="Recreated_4520">
+    <value>'{0}' از قبل در فهرست استثناها وجود دارد.</value>
+  </data>
+  <data name="Recreated_4521">
+    <value>نام انواع استثنا نمی‌توانند شامل فضای خالی باشند.</value>
+  </data>
+  <data name="Recreated_4522">
+    <value>یک فرایند مدیریت‌شده .NET، Mono، Unity یا .NET Framework نیست. اهداف پیوست پشتیبانی‌شده عبارتند از CoreCLR (.NET)، Mono، پخش‌کننده‌ها/ویرایشگرهای Unity و فرایندهای CLR مربوط به Windows .NET Framework.</value>
+  </data>
+  <data name="Recreated_4523">
+    <value>یونیتی (Mono)</value>
+  </data>
+  <data name="Recreated_4524">
+    <value>مونو (.NET Framework)</value>
+  </data>
+  <data name="Recreated_4525">
+    <value>مدیریت‌شده (.NET)</value>
+  </data>
+  <data name="Recreated_4526">
+    <value>بومی</value>
+  </data>
+  <data name="Recreated_4527">
+    <value>{0} انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_4528">
+    <value>1 فرایند</value>
+  </data>
+  <data name="Recreated_4529">
+    <value>{0} فرایند</value>
+  </data>
+  <data name="Recreated_4530">
+    <value>{0} از {1} فرایند</value>
+  </data>
+  <data name="Recreated_4531">
+    <value>برای پیوست به فرایندهای ۶۴ بیتی از dnSpy ۶۴ بیتی استفاده کنید.</value>
+  </data>
+  <data name="Recreated_4532">
+    <value>برای پیوست به فرایندهای ۳۲ بیتی از dnSpy ۳۲ بیتی استفاده کنید.</value>
+  </data>
+  <data name="Recreated_4533">
+    <value>جستجوی فرایند</value>
+  </data>
+  <data name="Recreated_4534">
+    <value>فیلتر با -p (فرایند)، -i (شناسه)، -t (عنوان)، -T (نوع)، -a (معماری)، -f (نام فایل)، -c (خط فرمان) یا متن ساده با ستون‌ها مطابقت دارد. بازخوانی فرایندهای در حال اجرا را دوباره شمارش می‌کند.</value>
+  </data>
+  <data name="Recreated_4535">
+    <value>(بی‌نام)</value>
+  </data>
+  <data name="Recreated_4536">
+    <value>بله</value>
+  </data>
+  <data name="Recreated_4537">
+    <value>خیر</value>
+  </data>
+  <data name="Recreated_4538">
+    <value>باز کردن {0} از حافظه فرایند در 0x{1:X}.</value>
+  </data>
+  <data name="Recreated_4539">
+    <value>یک نشست اشکال‌زدایی باز کنید و با محدوده‌های ماژول بازخوانی کنید تا آدرس ماژول زنده حل شود.</value>
+  </data>
+  <data name="Recreated_4540">
+    <value>توقف موقت هنگام بارگذاری ماژول</value>
+  </data>
+  <data name="Recreated_4541">
+    <value>نقطه توقف تابعی (.cctor / نقطه ورود)</value>
+  </data>
+  <data name="Recreated_4542">
+    <value>هر کدام</value>
+  </data>
+  <data name="Recreated_4543">
+    <value>ماژول‌ها از رویدادهای ماژول DAP هنگام فعال بودن نشست اشکال‌زدایی جمع‌آوری می‌شوند. یک نشست را شروع یا به آن پیوست شوید، سپس روی بازخوانی کلیک کنید.</value>
+  </data>
+  <data name="Recreated_4544">
+    <value>ماژول‌ها از رویدادهای ماژول DAP جمع‌آوری می‌شوند (netcoredbg درخواست 'modules' در DAP را پیاده‌سازی نمی‌کند: E_NOTIMPL 0x80004001). آدرس‌ها/اندازه‌های ماژول در صورت در دسترس بودن از پیوست زنده ClrMD/محدوده ماژول حل می‌شوند؛ فیلدهای گمشده به صورت — نمایش داده می‌شوند.</value>
+  </data>
+  <data name="Recreated_4545">
+    <value>جستجوی ماژول</value>
+  </data>
+  <data name="Recreated_4546">
+    <value>باز کردن {0} در 0x{1:X} در پنجره حافظه؛ بافرهای قابل ویرایش زمانی که موتور از نوشتن حافظه پشتیبانی کند بازنویسی می‌شوند.</value>
+  </data>
+  <data name="Recreated_4547">
+    <value>نمایش در حافظه به آدرس ماژول بارگذاری‌شده نیاز دارد. هنگام فعال بودن نشست اشکال‌زدایی محدوده‌های ماژول را بازخوانی کنید؛ سپس حافظه 1-4 را انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_4548">
+    <value>1 ماژول</value>
+  </data>
+  <data name="Recreated_4549">
+    <value>{0} ماژول</value>
+  </data>
+  <data name="Recreated_4550">
+    <value>{0} از {1} ماژول</value>
+  </data>
+  <data name="Recreated_4551">
+    <value>محدوده‌های ماژول در دسترس نیستند.</value>
+  </data>
+  <data name="Recreated_4552">
+    <value>آدرس‌های {0} از {1} ماژول از ClrMD حل شد.</value>
+  </data>
+  <data name="Recreated_4553">
+    <value>محدوده‌های ماژول ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4554">
+    <value>ماژول مسیر فایل ندارد.</value>
+  </data>
+  <data name="Recreated_4555">
+    <value>پوشه شامل برای {0} یافت نشد.</value>
+  </data>
+  <data name="Recreated_4556">
+    <value>پوشه {0} باز شد.</value>
+  </data>
+  <data name="Recreated_4557">
+    <value>باز کردن پوشه ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4558">
+    <value>هیچ ماژولی انتخاب نشده است.</value>
+  </data>
+  <data name="Recreated_4559">
+    <value>پیمایش فضای کاری در این پنجره در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_4560">
+    <value>ماژول {0} مسیری برای باز کردن ندارد.</value>
+  </data>
+  <data name="Recreated_4561">
+    <value>فایل ماژول یافت نشد: {0}. برای بارگذاری تصویر زنده از 'باز کردن ماژول از حافظه' استفاده کنید.</value>
+  </data>
+  <data name="Recreated_4562">
+    <value>بارگذاری ماژول {0} در فضای کاری ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4563">
+    <value>ماژول {0} در فضای کاری بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_4564">
+    <value>ماژول {0} در مرور اسمبلی انتخاب شد.</value>
+  </data>
+  <data name="Recreated_4565">
+    <value>بارگذاری فضای کاری در این پنجره در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_4566">
+    <value>{0} در فضای کاری بارگذاری شد.</value>
+  </data>
+  <data name="Recreated_4567">
+    <value>بارگذاری {0} ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4568">
+    <value>{0} آدرس در حافظه ندارد. هنگام متوقف بودن نشست اشکال‌زدایی بازخوانی کنید.</value>
+  </data>
+  <data name="Recreated_4569">
+    <value>{0} اندازه تصویر در حافظه شناخته‌شده‌ای ندارد. ابتدا محدوده‌های ماژول را بازخوانی کنید.</value>
+  </data>
+  <data name="Recreated_4570">
+    <value>خواندن حافظه فرایند به موتور اشکال‌زدایی با پشتیبانی حافظه گسترده نیاز دارد.</value>
+  </data>
+  <data name="Recreated_4571">
+    <value>لغو شد.</value>
+  </data>
+  <data name="Recreated_4572">
+    <value>هیچ بایتی بازگردانده نشد</value>
+  </data>
+  <data name="Recreated_4573">
+    <value>خواندن {0} از حافظه ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4574">
+    <value>{0} از حافظه فرایند ({1} بایت) بارگذاری شد.</value>
+  </data>
+  <data name="Recreated_4575">
+    <value>بارگذاری {0} از حافظه ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4576">
+    <value>{0} آدرس در حافظه ندارد. هنگام فعال بودن نشست اشکال‌زدایی بازخوانی کنید.</value>
+  </data>
+  <data name="Recreated_4577">
+    <value>پنجره اشکال‌زدا در این پنجره در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_4578">
+    <value>نمایش {0} در 0x{1:X} در حافظه {2}.</value>
+  </data>
+  <data name="Recreated_4579">
+    <value>باز کردن حافظه {0} برای {1} ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4580">
+    <value>ذخیره در این پنجره در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_4581">
+    <value>{0} مسیر دیسک و محدوده در حافظه برای ذخیره ندارد.</value>
+  </data>
+  <data name="Recreated_4582">
+    <value>ذخیره ماژول</value>
+  </data>
+  <data name="Recreated_4583">
+    <value>ذخیره لغو شد.</value>
+  </data>
+  <data name="Recreated_4584">
+    <value>{0} از حافظه فرایند ({1} بایت) در {2} ذخیره شد.</value>
+  </data>
+  <data name="Recreated_4585">
+    <value>{0} در {1} ذخیره شد.</value>
+  </data>
+  <data name="Recreated_4586">
+    <value>فایل ماژول یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_4587">
+    <value>گزارش: {0}</value>
+  </data>
+  <data name="Recreated_4588">
+    <value>گزارش (توقف): {0}</value>
+  </data>
+  <data name="Recreated_4589">
+    <value>(تابع)</value>
+  </data>
+  <data name="Recreated_4590">
+    <value>در انتظار</value>
+  </data>
+  <data name="Recreated_4591">
+    <value>تأییدشده</value>
+  </data>
+  <data name="Recreated_4592">
+    <value>تأییدنشده</value>
+  </data>
+  <data name="Recreated_4593">
+    <value> (هنگام تغییر)</value>
+  </data>
+  <data name="Recreated_4594">
+    <value>شرط{0}: {1}</value>
+  </data>
+  <data name="Recreated_4595">
+    <value>شمارش بازدید: {0}</value>
+  </data>
+  <data name="Recreated_4596">
+    <value>فیلتر: {0}</value>
+  </data>
+  <data name="Recreated_4597">
+    <value>غیرفعال — به اشکال‌زدا ارسال نمی‌شود</value>
+  </data>
+  <data name="Recreated_4598">
+    <value>در انتظار — هنگام شروع نشست متصل می‌شود</value>
+  </data>
+  <data name="Recreated_4599">
+    <value>در انتظار — هنوز متصل نشده</value>
+  </data>
+  <data name="Recreated_4600">
+    <value>متصل</value>
+  </data>
+  <data name="Recreated_4601">
+    <value>
+موقت (اجرا تا مکان‌نما)؛ هنگام توقف اجرا حذف می‌شود.</value>
+  </data>
+  <data name="Recreated_4602">
+    <value>
+برچسب‌ها: </value>
+  </data>
+  <data name="Recreated_4603">
+    <value>
+بازدیدها: </value>
+  </data>
+  <data name="Recreated_4604">
+    <value>(ناشناخته)</value>
+  </data>
+  <data name="Recreated_4605">
+    <value>ناشناخته</value>
+  </data>
+  <data name="Recreated_4606">
+    <value>پایین‌ترین</value>
+  </data>
+  <data name="Recreated_4607">
+    <value>پایین‌تر از عادی</value>
+  </data>
+  <data name="Recreated_4608">
+    <value>عادی</value>
+  </data>
+  <data name="Recreated_4609">
+    <value>بالاتر از عادی</value>
+  </data>
+  <data name="Recreated_4610">
+    <value>بالاترین</value>
+  </data>
+  <data name="Recreated_4611">
+    <value>[منجمد] </value>
+  </data>
+  <data name="Recreated_4612">
+    <value>{0}نخ {1}</value>
+  </data>
+  <data name="Recreated_4613">
+    <value>{0}#{1}  {2} ({3})</value>
+  </data>
+  <data name="Recreated_4614">
+    <value>{0}#{1}  {2}</value>
+  </data>
+  <data name="Recreated_4615">
+    <value>نخ {0}: {1} (مدیریت‌شده {2}، {3})</value>
+  </data>
+  <data name="Recreated_4616">
+    <value> (نام مستعار: {0})</value>
+  </data>
+  <data name="Recreated_4617">
+    <value>
+وضعیت: {0}</value>
+  </data>
+  <data name="Recreated_4618">
+    <value>
+مکان: {0}</value>
+  </data>
+  <data name="Recreated_4619">
+    <value>
+دامنه برنامه: {0}</value>
+  </data>
+  <data name="Recreated_4620">
+    <value>
+فرایند: {0}</value>
+  </data>
+  <data name="Recreated_4621">
+    <value>
+(منجمد)</value>
+  </data>
+  <data name="Recreated_4622">
+    <value>(بدون منبع)</value>
+  </data>
+  <data name="Recreated_4623">
+    <value>(ماژول ناشناخته)</value>
+  </data>
+  <data name="Recreated_4624">
+    <value>محدوده</value>
+  </data>
+  <data name="Recreated_4625">
+    <value>(در حال بارگذاری…)</value>
+  </data>
+  <data name="Recreated_4626">
+    <value>(برای بارگذاری گسترش دهید)</value>
+  </data>
+  <data name="Recreated_4627">
+    <value>(هیچ مقدار فرزندی وجود ندارد)</value>
+  </data>
+  <data name="Recreated_4628">
+    <value>(در دسترس نیست)</value>
+  </data>
+  <data name="Recreated_4629">
+    <value>{0} (مشتق‌شده{1})</value>
+  </data>
+  <data name="Recreated_4630">
+    <value>ارزیابی ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4631">
+    <value>(ماژول بی‌نام)</value>
+  </data>
+  <data name="Recreated_4632">
+    <value>در حال اجرا</value>
+  </data>
+  <data name="Recreated_4633">
+    <value>در حال اجرا</value>
+  </data>
+  <data name="Recreated_4634">
+    <value>متوقف موقت</value>
+  </data>
+  <data name="Recreated_4635">
+    <value>متوقف موقت ({0})</value>
+  </data>
+  <data name="Recreated_4636">
+    <value>خارج‌شده ({0})</value>
+  </data>
+  <data name="Recreated_4637">
+    <value>خارج‌شده</value>
+  </data>
+  <data name="Recreated_4638">
+    <value>در حال اشکال‌زدایی نیست</value>
+  </data>
+  <data name="Recreated_4639">
+    <value>سرویس اشکال‌زدا در دسترس نیست. اطمینان حاصل کنید که افزونه اشکال‌زدا بارگذاری شده است.</value>
+  </data>
+  <data name="Recreated_4640">
+    <value>آماده. نقاط توقف را تنظیم کرده و یک برنامه را اجرا کنید (یا به یک فرایند پیوست شوید).</value>
+  </data>
+  <data name="Recreated_4641">
+    <value>افزونه اشکال‌زدا در دسترس نیست</value>
+  </data>
+  <data name="Recreated_4642">
+    <value>اشکال‌زدای DAP آماده است</value>
+  </data>
+  <data name="Recreated_4643">
+    <value>نمایش در حافظه حافظه فرایند را با DAP readMemory می‌خواند (آداپتور supportsReadMemoryRequest را اعلام می‌کند).</value>
+  </data>
+  <data name="Recreated_4644">
+    <value>نمایش در حافظه حافظه فرایند را از طریق جایگزین ClrMD می‌خواند (آداپتور supportsReadMemoryRequest را اعلام نمی‌کند).</value>
+  </data>
+  <data name="Recreated_4645">
+    <value>نمایش در حافظه در دسترس نیست: سرویس اشکال‌زدا خواندن حافظه را ارائه نمی‌دهد.</value>
+  </data>
+  <data name="Recreated_4646">
+    <value>ویرایش نتیجه پایش از طریق DAP setExpression (آداپتور supportsSetExpression را اعلام می‌کند).</value>
+  </data>
+  <data name="Recreated_4647">
+    <value>ویرایش نتیجه پایش در دسترس نیست: آداپتور DAP supportsSetExpression را اعلام نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4648">
+    <value>تنظیم دستور بعدی از DAP gotoTargets + goto استفاده می‌کند (آداپتور supportsGotoTargetsRequest را اعلام می‌کند).</value>
+  </data>
+  <data name="Recreated_4649">
+    <value>تنظیم دستور بعدی توسط آداپتور اشکال‌زدای فعلی پشتیبانی نمی‌شود: DAP supportsGotoTargetsRequest نادرست است؛ netcoredbg برای gotoTargets/goto مقدار E_NOTIMPL (0x80004001) را برمی‌گرداند. هیچ شبیه‌سازی نقطه توقف موقت استفاده نمی‌شود.</value>
+  </data>
+  <data name="Recreated_4650">
+    <value>بازگشت به فریم از عملیات unwindToFrame آداپتور استفاده می‌کند.</value>
+  </data>
+  <data name="Recreated_4651">
+    <value>بازگشت به فریم توسط آداپتور netcoredbg پشتیبانی نمی‌شود (DAP درخواست unwind-to-frame ندارد).</value>
+  </data>
+  <data name="Recreated_4652">
+    <value>ویرایش و ادامه یک دلتای واقعی Roslyn metadata/IL/PDB تولید می‌کند و آن را از طریق درخواست applyDeltas وصله‌شده netcoredbg (ICorDebugModule2::ApplyChanges) ارسال می‌کند.</value>
+  </data>
+  <data name="Recreated_4653">
+    <value>ویرایش و ادامه توسط آداپتور اشکال‌زدای فعلی پشتیبانی نمی‌شود (supportsEditAndContinue / applyDeltas را اعلام نمی‌کند).</value>
+  </data>
+  <data name="Recreated_4654">
+    <value>فقط بافر محلی ویرایش شد (آدرس پایه زنده وجود ندارد).</value>
+  </data>
+  <data name="Recreated_4655">
+    <value>بافر محلی ویرایش شد (طول تغییر کرد؛ نوشتن زنده ممکن نیست).</value>
+  </data>
+  <data name="Recreated_4656">
+    <value>بافر حافظه محلی ویرایش شد؛ موتور اشکال‌زدایی فعال از نوشتن حافظه پشتیبانی نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4657">
+    <value>{0} بایت در 0x{1:X} در برنامه اشکال‌زدایی‌شده نوشته شد ({2}).</value>
+  </data>
+  <data name="Recreated_4658">
+    <value>بافر محلی ویرایش شد؛ نوشتن حافظه زنده ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4659">
+    <value>IL (managed) — دیس‌اسمبلی IL مدیریت‌شده، نه کد ماشین بومی.</value>
+  </data>
+  <data name="Recreated_4660">
+    <value>1 خط</value>
+  </data>
+  <data name="Recreated_4661">
+    <value>{0} خط</value>
+  </data>
+  <data name="Recreated_4662">
+    <value>یک آدرس حافظه هگز معتبر وارد کنید (مثلاً 0x7f... یا 7ff...).</value>
+  </data>
+  <data name="Recreated_4663">
+    <value>یک تعداد بایت مثبت وارد کنید (دهدهی یا هگز با پیشوند 0x).</value>
+  </data>
+  <data name="Recreated_4664">
+    <value>خواندن حافظه در دسترس نیست: سرویس اشکال‌زدا IDapExtendedDebuggerService را پیاده‌سازی نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4665">
+    <value>آدرس 0x0 قابل خواندن نیست.</value>
+  </data>
+  <data name="Recreated_4666">
+    <value>در حال خواندن {0} بایت در 0x{1:X}…</value>
+  </data>
+  <data name="Recreated_4667">
+    <value>خواندن حافظه در 0x{0:X} ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4668">
+    <value>حافظه فرایند</value>
+  </data>
+  <data name="Recreated_4669">
+    <value>{0} (جایگزین؛ خطای DAP readMemory: {1})</value>
+  </data>
+  <data name="Recreated_4670">
+    <value>حافظه 0x{0:X}</value>
+  </data>
+  <data name="Recreated_4671">
+    <value>{0} بایت در 0x{1:X} از {2} خوانده شد.</value>
+  </data>
+  <data name="Recreated_4672">
+    <value>حافظه: {0} بایت در 0x{1:X} از طریق {2} خوانده شد.</value>
+  </data>
+  <data name="Recreated_4673">
+    <value>خواندن حافظه در 0x{0:X} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4674">
+    <value>محدوده‌های ماژول در دسترس نیستند: سرویس اشکال‌زدا IDapExtendedDebuggerService را پیاده‌سازی نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4675">
+    <value>خواندن محدوده‌های ماژول ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4676">
+    <value>محدوده‌های ماژول: {0}</value>
+  </data>
+  <data name="Recreated_4677">
+    <value>1 محدوده ماژول (پیوست فقط‌خواندنی ClrMD)</value>
+  </data>
+  <data name="Recreated_4678">
+    <value>{0} محدوده ماژول (پیوست فقط‌خواندنی ClrMD)</value>
+  </data>
+  <data name="Recreated_4679">
+    <value>نمایش در حافظه برای '{0}' در دسترس نیست: متغیر آدرس حافظه ندارد (DAP memoryReference).</value>
+  </data>
+  <data name="Recreated_4680">
+    <value>ماژول {0}</value>
+  </data>
+  <data name="Recreated_4681">
+    <value>برای یافتن، بایت‌های هگز (مثلاً 4D 5A) یا متن وارد کنید.</value>
+  </data>
+  <data name="Recreated_4682">
+    <value>الگو در {0} یافت نشد.</value>
+  </data>
+  <data name="Recreated_4683">
+    <value>در آفست 0x{0:X} (آدرس 0x{1:X}) یافت شد.</value>
+  </data>
+  <data name="Recreated_4684">
+    <value>{0} بایت در {1} ذخیره شد.</value>
+  </data>
+  <data name="Recreated_4685">
+    <value>برای دیس‌اسمبل کردن یک آدرس هگز معتبر وارد کنید (مثلاً 0x7f... یا 7ff...).</value>
+  </data>
+  <data name="Recreated_4686">
+    <value>دیس‌اسمبلی در دسترس نیست: سرویس اشکال‌زدا IDapExtendedDebuggerService را پیاده‌سازی نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4687">
+    <value>آدرس 0x0 قابل دیس‌اسمبل کردن نیست.</value>
+  </data>
+  <data name="Recreated_4688">
+    <value>در حال دیس‌اسمبل کردن در 0x{0:X}…</value>
+  </data>
+  <data name="Recreated_4689">
+    <value>دیس‌اسمبل کردن در 0x{0:X} ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4690">
+    <value>دیس‌اسمبلی بومی</value>
+  </data>
+  <data name="Recreated_4691">
+    <value>{0} (جایگزین؛ خطای DAP disassemble: {1})</value>
+  </data>
+  <data name="Recreated_4692">
+    <value> از {0}</value>
+  </data>
+  <data name="Recreated_4693">
+    <value>{0} دستور در 0x{1:X}{2} از طریق {3} دیس‌اسمبل شد.</value>
+  </data>
+  <data name="Recreated_4694">
+    <value>دیس‌اسمبلی: {0} دستور در 0x{1:X} از طریق {2}.</value>
+  </data>
+  <data name="Recreated_4695">
+    <value>دیس‌اسمبل کردن در 0x{0:X} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4696">
+    <value>تا زمانی که برنامه اشکال‌زدایی‌شده متوقف موقت شود صبر کنید تا فریم فعلی دیس‌اسمبل شود.</value>
+  </data>
+  <data name="Recreated_4697">
+    <value>هیچ فریم پشته برنامه انتخاب نشده است.</value>
+  </data>
+  <data name="Recreated_4698">
+    <value>در حال حل اشاره‌گر دستور برای {0}…</value>
+  </data>
+  <data name="Recreated_4699">
+    <value>اشاره‌گر دستور</value>
+  </data>
+  <data name="Recreated_4700">
+    <value>دیس‌اسمبلی بومی در 0x{0:X} ({1}) برای {2}.</value>
+  </data>
+  <data name="Recreated_4701">
+    <value>آداپتور و پیمایش پشته هیچ اشاره‌گر دستوری برنگرداندند</value>
+  </data>
+  <data name="Recreated_4702">
+    <value>دیس‌اسمبلی بومی ناموفق بود</value>
+  </data>
+  <data name="Recreated_4703">
+    <value>نمایش دیس‌اسمبلی برای {0} ناموفق بود: اشاره‌گر دستور بومی در دسترس نیست ({1})؛ دیس‌اسمبلی IL مدیریت‌شده ناموفق بود ({2}).</value>
+  </data>
+  <data name="Recreated_4704">
+    <value>IL مدیریت‌شده (managed)</value>
+  </data>
+  <data name="Recreated_4705">
+    <value>اشاره‌گر دستور بومی در دسترس نیست ({0})؛ نمایش دیس‌اسمبلی IL (managed) برای {1}.</value>
+  </data>
+  <data name="Recreated_4706">
+    <value>دیس‌اسمبلی: نمایش IL (managed) برای {0} (IP بومی در دسترس نیست: {1}).</value>
+  </data>
+  <data name="Recreated_4707">
+    <value>ماژول فریم '{0}' در فضای کاری بارگذاری نشده است</value>
+  </data>
+  <data name="Recreated_4708">
+    <value>نام رویه از '{0}' قابل تجزیه نبود</value>
+  </data>
+  <data name="Recreated_4709">
+    <value>رویه '{0}' در '{1}' یافت نشد</value>
+  </data>
+  <data name="Recreated_4710">
+    <value>دیکامپایلر IL متنی برنگرداند</value>
+  </data>
+  <data name="Recreated_4711">
+    <value>لغو شد</value>
+  </data>
+  <data name="Recreated_4712">
+    <value>پنجره اشکال‌زدا بسته است.</value>
+  </data>
+  <data name="Recreated_4713">
+    <value>تنظیم دستور بعدی در دسترس نیست: سرویس اشکال‌زدا IDapExtendedDebuggerService را پیاده‌سازی نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4714">
+    <value>تنظیم دستور بعدی نیازمند یک نخ متوقف است.</value>
+  </data>
+  <data name="Recreated_4715">
+    <value>تنظیم دستور بعدی اجرا را به {0}:{1} منتقل کرد</value>
+  </data>
+  <data name="Recreated_4716">
+    <value> (مقصد goto {0}).</value>
+  </data>
+  <data name="Recreated_4717">
+    <value>تنظیم دستور بعدی ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4718">
+    <value>تنظیم دستور بعدی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4719">
+    <value>تنظیم دستور بعدی لغو شد.</value>
+  </data>
+  <data name="Recreated_4720">
+    <value>بازگشت به فریم نیازمند یک فریم پشته انتخاب‌شده است.</value>
+  </data>
+  <data name="Recreated_4721">
+    <value>بازگشت به فریم در دسترس نیست: سرویس اشکال‌زدا IDapExtendedDebuggerService را پیاده‌سازی نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4722">
+    <value>اجرا به {0} بازگردانده شد.</value>
+  </data>
+  <data name="Recreated_4723">
+    <value>بازگشت به فریم ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4724">
+    <value>بازگشت به فریم ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4725">
+    <value>ویرایش و ادامه در دسترس نیست: سرویس اشکال‌زدا IDapExtendedDebuggerService را پیاده‌سازی نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4726">
+    <value>هیچ بدنه رویه ویرایش‌شده‌ای برای رویه متوقف فعلی در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_4727">
+    <value>ویرایش و ادامه: {0}</value>
+  </data>
+  <data name="Recreated_4728">
+    <value>تولید دلتای Roslyn EnC ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4729">
+    <value>تغییرات ویرایش و ادامه اعمال شد.</value>
+  </data>
+  <data name="Recreated_4730">
+    <value>ویرایش و ادامه ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4731">
+    <value>ویرایش و ادامه ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4732">
+    <value>تا زمانی که برنامه اشکال‌زدایی‌شده در رویه مورد نظر برای ویرایش متوقف موقت شود صبر کنید.</value>
+  </data>
+  <data name="Recreated_4733">
+    <value>هیچ فریم پشته انتخاب نشده است.</value>
+  </data>
+  <data name="Recreated_4734">
+    <value>ماژول فریم متوقف '{0}' در فضای کاری بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_4735">
+    <value>هیچ بدنه رویه ویرایش‌شده‌ای برای {0} یافت نشد. قبل از فراخوانی ویرایش و ادامه، پنجره گفتگوی دستورات IL رویه را باز کرده و بدنه آن را ویرایش کنید.</value>
+  </data>
+  <data name="Recreated_4736">
+    <value>رویه '{0}' در ماژول '{1}' یافت نشد.</value>
+  </data>
+  <data name="Recreated_4737">
+    <value>توکن رویه اصلی 0x{0:X8} در '{1}' یافت نشد.</value>
+  </data>
+  <data name="Recreated_4738">
+    <value>بدنه فضای کاری {0} با ماژول اصلی مطابقت دارد؛ قبل از فراخوانی ویرایش و ادامه، IL آن را در دستورات IL ویرایش کنید.</value>
+  </data>
+  <data name="Recreated_4739">
+    <value>خروجی خالی</value>
+  </data>
+  <data name="Recreated_4740">
+    <value>دیکامپایل رویه ویرایش‌شده {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4741">
+    <value>منبع اصلی '{0}' در دسترس نیست و دیکامپایل ماژول اصلی ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4742">
+    <value>درج بدنه رویه ویرایش‌شده در منبع ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4743">
+    <value>در حال اجرا…</value>
+  </data>
+  <data name="Recreated_4744">
+    <value>متوقف موقت در نقطه توقف</value>
+  </data>
+  <data name="Recreated_4745">
+    <value>متوقف موقت در نقطه ورود</value>
+  </data>
+  <data name="Recreated_4746">
+    <value>متوقف موقت (گام)</value>
+  </data>
+  <data name="Recreated_4747">
+    <value>متوقف موقت (استثنا)</value>
+  </data>
+  <data name="Recreated_4748">
+    <value>متوقف موقت (بارگذاری ماژول)</value>
+  </data>
+  <data name="Recreated_4749">
+    <value>خارج‌شده (کد {0})</value>
+  </data>
+  <data name="Recreated_4750">
+    <value>هیچ متغیر محیطی وجود ندارد</value>
+  </data>
+  <data name="Recreated_4751">
+    <value>1 متغیر محیطی</value>
+  </data>
+  <data name="Recreated_4752">
+    <value>{0} متغیر محیطی</value>
+  </data>
+  <data name="Recreated_4753">
+    <value>بدون فرایند</value>
+  </data>
+  <data name="Recreated_4754">
+    <value>استثنا</value>
+  </data>
+  <data name="Recreated_4755">
+    <value> [{0}]</value>
+  </data>
+  <data name="Recreated_4756">
+    <value>وضعیت</value>
+  </data>
+  <data name="Recreated_4757">
+    <value>1 نقطه توقف</value>
+  </data>
+  <data name="Recreated_4758">
+    <value>{0} نقطه توقف</value>
+  </data>
+  <data name="Recreated_4759">
+    <value>شناسه مدیریت‌شده</value>
+  </data>
+  <data name="Recreated_4760">
+    <value>اولویت</value>
+  </data>
+  <data name="Recreated_4761">
+    <value>ماسک وابستگی</value>
+  </data>
+  <data name="Recreated_4762">
+    <value>شمارش تعلیق</value>
+  </data>
+  <data name="Recreated_4763">
+    <value>هیچ فریمی انتخاب نشده است</value>
+  </data>
+  <data name="Recreated_4764">
+    <value>متغیرهای محیطی نامعتبر.</value>
+  </data>
+  <data name="Recreated_4765">
+    <value>سرویس اشکال‌زدا در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_4766">
+    <value>مسیر یک برنامه برای اجرا (یک فایل .dll یا اجرایی) وارد کنید.</value>
+  </data>
+  <data name="Recreated_4767">
+    <value>یک عملیات اشکال‌زدایی هم‌اکنون در حال انجام است.</value>
+  </data>
+  <data name="Recreated_4768">
+    <value>متغیرهای محیطی به یک سرویس اشکال‌زدای پیشرفته DAP نیاز دارند.</value>
+  </data>
+  <data name="Recreated_4769">
+    <value>اجرا ناموفق بود</value>
+  </data>
+  <data name="Recreated_4770">
+    <value>برای پیوست یک شناسه فرایند مثبت معتبر وارد کنید.</value>
+  </data>
+  <data name="Recreated_4771">
+    <value>پیوست ناموفق بود</value>
+  </data>
+  <data name="Recreated_4772">
+    <value>توقف همه درخواست شد.</value>
+  </data>
+  <data name="Recreated_4773">
+    <value>برنامه اشکال‌زدایی‌شده در حال اجرا نیست.</value>
+  </data>
+  <data name="Recreated_4774">
+    <value>در حال توقف موقت…</value>
+  </data>
+  <data name="Recreated_4775">
+    <value>برنامه اشکال‌زدایی‌شده متوقف موقت نیست.</value>
+  </data>
+  <data name="Recreated_4776">
+    <value>در حال متوقف کردن فرایند…</value>
+  </data>
+  <data name="Recreated_4777">
+    <value>فرایند متوقف شد.</value>
+  </data>
+  <data name="Recreated_4778">
+    <value>در حال متوقف کردن نشست اشکال‌زدایی…</value>
+  </data>
+  <data name="Recreated_4779">
+    <value>جدا شدن فقط برای یک نشست اشکال‌زدایی در دسترس است.</value>
+  </data>
+  <data name="Recreated_4780">
+    <value>جدا شدن توسط آداپتور اشکال‌زدای فعلی پشتیبانی نمی‌شود.</value>
+  </data>
+  <data name="Recreated_4781">
+    <value>در حال جدا شدن از برنامه اشکال‌زدایی‌شده…</value>
+  </data>
+  <data name="Recreated_4782">
+    <value>جدا شد — برنامه اشکال‌زدایی‌شده بدون اشکال‌زدا به اجرا ادامه می‌دهد.</value>
+  </data>
+  <data name="Recreated_4783">
+    <value>راه‌اندازی مجدد فقط برای یک نشست اشکال‌زدایی در دسترس است.</value>
+  </data>
+  <data name="Recreated_4784">
+    <value>راه‌اندازی مجدد فقط پس از اجرای یک برنامه (نه پس از پیوست) در دسترس است.</value>
+  </data>
+  <data name="Recreated_4785">
+    <value>در حال راه‌اندازی مجدد نشست اشکال‌زدایی…</value>
+  </data>
+  <data name="Recreated_4786">
+    <value>شروع بدون اشکال‌زدایی به افزونه اشکال‌زدا نیاز دارد.</value>
+  </data>
+  <data name="Recreated_4787">
+    <value>شروع بدون اشکال‌زدایی ناموفق بود</value>
+  </data>
+  <data name="Recreated_4788">
+    <value>یک یا چند شماره خط مثبت وارد کنید (مثلاً 13 یا 13; 14).</value>
+  </data>
+  <data name="Recreated_4789">
+    <value>مسیر یک فایل منبع برای نقطه(های) توقف وارد کنید.</value>
+  </data>
+  <data name="Recreated_4790">
+    <value>حداقل یک شماره خط برای نقطه(های) توقف وارد کنید.</value>
+  </data>
+  <data name="Recreated_4791">
+    <value>در حال ادامه…</value>
+  </data>
+  <data name="Recreated_4792">
+    <value>در حال ادامه</value>
+  </data>
+  <data name="Recreated_4793">
+    <value>در حال گام زدن از روی…</value>
+  </data>
+  <data name="Recreated_4794">
+    <value>گام از روی</value>
+  </data>
+  <data name="Recreated_4795">
+    <value>در حال گام زدن به درون…</value>
+  </data>
+  <data name="Recreated_4796">
+    <value>گام به درون</value>
+  </data>
+  <data name="Recreated_4797">
+    <value>در حال گام زدن به بیرون…</value>
+  </data>
+  <data name="Recreated_4798">
+    <value>گام به بیرون</value>
+  </data>
+  <data name="Recreated_4799">
+    <value>مسیر برنامه یک پوشه است، نه یک برنامه: {0}</value>
+  </data>
+  <data name="Recreated_4800">
+    <value>در حال اجرا — {0} (PID {1})</value>
+  </data>
+  <data name="Recreated_4801">
+    <value>در حال پیوستن به فرایند {0}…</value>
+  </data>
+  <data name="Recreated_4802">
+    <value>به فرایند {0} پیوست شد — در حال اجرا.</value>
+  </data>
+  <data name="Recreated_4803">
+    <value>ادامه برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4804">
+    <value>توقف برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4805">
+    <value>فرایند {0} متوقف موقت نیست و نمی‌توان گام زد.</value>
+  </data>
+  <data name="Recreated_4806">
+    <value>از روی</value>
+  </data>
+  <data name="Recreated_4807">
+    <value>به درون</value>
+  </data>
+  <data name="Recreated_4808">
+    <value>به بیرون</value>
+  </data>
+  <data name="Recreated_4809">
+    <value>در حال گام زدن {0} ({1})…</value>
+  </data>
+  <data name="Recreated_4810">
+    <value>گام برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4811">
+    <value>جدا شد</value>
+  </data>
+  <data name="Recreated_4812">
+    <value>جدا شدن برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4813">
+    <value>پایان دادن برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4814">
+    <value>بارگذاری بازرسی برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4815">
+    <value>{0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4816">
+    <value>توقف موقت ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4817">
+    <value>توقف ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4818">
+    <value>جدا شدن ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4819">
+    <value>در حال شروع {0} بدون اشکال‌زدایی…</value>
+  </data>
+  <data name="Recreated_4820">
+    <value>در حال اجرا بدون اشکال‌زدایی — {0} (PID {1})</value>
+  </data>
+  <data name="Recreated_4821">
+    <value>خط نقطه توقف نامعتبر '{0}'. شماره خطوط باید مثبت باشند.</value>
+  </data>
+  <data name="Recreated_4822">
+    <value>مسیر فایل منبع نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_4823">
+    <value>شمارش بازدید نقاط توقف بازنشانی شد.</value>
+  </data>
+  <data name="Recreated_4824">
+    <value>هیچ نقطه توقف مطابقی برای حذف وجود ندارد.</value>
+  </data>
+  <data name="Recreated_4825">
+    <value>هیچ نقطه توقف مطابقی برای تغییر وضعیت وجود ندارد.</value>
+  </data>
+  <data name="Recreated_4826">
+    <value>ورودی‌های نقطه توقف نمی‌توانند خالی باشند.</value>
+  </data>
+  <data name="Recreated_4827">
+    <value>نقاط توقف تابعی توسط آداپتور فعلی پشتیبانی نمی‌شوند.</value>
+  </data>
+  <data name="Recreated_4828">
+    <value>در انتظار — آداپتور از setFunctionBreakpoints پشتیبانی نمی‌کند</value>
+  </data>
+  <data name="Recreated_4829">
+    <value>شمارش بازدید برای {0} بازنشانی شد.</value>
+  </data>
+  <data name="Recreated_4830">
+    <value>نام	برچسب‌ها	شرط	شمارش بازدید	فیلتر	هنگام بازدید	ماژول	وضعیت</value>
+  </data>
+  <data name="Recreated_4831">
+    <value>{0} نقطه توقف کد و {1} نقطه توقف ماژول به {2} خروجی گرفته شد.</value>
+  </data>
+  <data name="Recreated_4832">
+    <value>خروجی گرفتن نقاط توقف ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4833">
+    <value>وارد کردن نقاط توقف ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4834">
+    <value> ({0} رد شد)</value>
+  </data>
+  <data name="Recreated_4835">
+    <value>{0} نقطه توقف کد و {1} نقطه توقف ماژول وارد شد{2}.</value>
+  </data>
+  <data name="Recreated_4836">
+    <value>{0} نقطه توقف مطابق حذف شد.</value>
+  </data>
+  <data name="Recreated_4837">
+    <value>{0} {1} نقطه توقف مطابق.</value>
+  </data>
+  <data name="Recreated_4838">
+    <value>{0} {1} نقطه توقف.</value>
+  </data>
+  <data name="Recreated_4839">
+    <value>خط نقطه توقف تکراری {0}.</value>
+  </data>
+  <data name="Recreated_4840">
+    <value>نقاط توقف تابعی: {0} از {1} تأییدشده.</value>
+  </data>
+  <data name="Recreated_4841">
+    <value>در انتظار — {0}</value>
+  </data>
+  <data name="Recreated_4842">
+    <value>تنظیم نقاط توقف تابعی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4843">
+    <value>تنظیم نقاط توقف برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4844">
+    <value>نقاط توقف برای {0} به صورت در انتظار ذخیره شد ({1}).</value>
+  </data>
+  <data name="Recreated_4845">
+    <value>نقاط توقف برای {0} تنظیم شد: {1} از {2} تأییدشده.</value>
+  </data>
+  <data name="Recreated_4846">
+    <value>نقاط توقف برای {0} در صف قرار گرفت: {1} خط. هنگام شروع نشست متصل می‌شوند.</value>
+  </data>
+  <data name="Recreated_4847">
+    <value>همه نقاط توقف برای {0} غیرفعال هستند.</value>
+  </data>
+  <data name="Recreated_4848">
+    <value>یک عبارت برای ارزیابی وارد کنید.</value>
+  </data>
+  <data name="Recreated_4849">
+    <value>هیچ فریم پشته متوقف‌شده‌ای برای ارزیابی عبارت در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_4850">
+    <value>ارزیابی Visual Basic توسط سرویس اشکال‌زدای فعلی پشتیبانی نمی‌شود.</value>
+  </data>
+  <data name="Recreated_4851">
+    <value>یک عبارت برای پایش وارد کنید.</value>
+  </data>
+  <data name="Recreated_4852">
+    <value>تا زمانی که برنامه اشکال‌زدایی‌شده متوقف موقت شود صبر کنید تا مقادیر متغیرها ویرایش شوند.</value>
+  </data>
+  <data name="Recreated_4853">
+    <value>اشکال‌زدا مقدار جدید را رد کرد.</value>
+  </data>
+  <data name="Recreated_4854">
+    <value>تا زمانی که برنامه اشکال‌زدایی‌شده متوقف موقت شود صبر کنید تا نتیجه پایش ویرایش شود.</value>
+  </data>
+  <data name="Recreated_4855">
+    <value>فریم انتخاب‌شده مکان منبع ندارد.</value>
+  </data>
+  <data name="Recreated_4856">
+    <value>فریم انتخاب‌شده برای اجرا تا مکان‌نما مکان منبع ندارد.</value>
+  </data>
+  <data name="Recreated_4857">
+    <value>اجرا تا مکان‌نما نیازمند یک نشست اشکال‌زدایی متوقف‌شده و یک سند باز است.</value>
+  </data>
+  <data name="Recreated_4858">
+    <value>انجماد نخ توسط این آداپتور اشکال‌زدا پشتیبانی نمی‌شود (قابلیت supportsFreezeThread وجود ندارد).</value>
+  </data>
+  <data name="Recreated_4859">
+    <value>انجماد نخ در دسترس نیست: سرویس اشکال‌زدا IDapThreadFreezeService را پیاده‌سازی نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4860">
+    <value>آداپتور درخواست انجماد نخ را رد کرد.</value>
+  </data>
+  <data name="Recreated_4861">
+    <value>رفع انجماد نخ توسط این آداپتور اشکال‌زدا پشتیبانی نمی‌شود (قابلیت supportsThawThread وجود ندارد).</value>
+  </data>
+  <data name="Recreated_4862">
+    <value>رفع انجماد نخ در دسترس نیست: سرویس اشکال‌زدا IDapThreadFreezeService را پیاده‌سازی نمی‌کند.</value>
+  </data>
+  <data name="Recreated_4863">
+    <value>آداپتور درخواست رفع انجماد نخ را رد کرد.</value>
+  </data>
+  <data name="Recreated_4864">
+    <value>خواندن حافظه ناموفق بود.</value>
+  </data>
+  <data name="Recreated_4865">
+    <value>'{0}' ارزیابی شد.</value>
+  </data>
+  <data name="Recreated_4866">
+    <value>ارزیابی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4867">
+    <value>'{0}' قابل ویرایش نیست.</value>
+  </data>
+  <data name="Recreated_4868">
+    <value>{0} = {1} تنظیم شد.</value>
+  </data>
+  <data name="Recreated_4869">
+    <value>تنظیم {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4870">
+    <value>تنظیم '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4871">
+    <value>دیس‌اسمبلی (جایگزین IL) در دسترس نیست: ماژول '{0}' در فضای کاری بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_4872">
+    <value>دیس‌اسمبلی IL (جایگزین دیس‌اسمبلی بومی؛ netcoredbg DAP disassemble ندارد) برای {0} باز شد.</value>
+  </data>
+  <data name="Recreated_4873">
+    <value>رفتن به دیس‌اسمبلی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4874">
+    <value>نخ #{0} منجمد شد.</value>
+  </data>
+  <data name="Recreated_4875">
+    <value>انجماد نخ #{0} رفع شد.</value>
+  </data>
+  <data name="Recreated_4876">
+    <value>انجماد نخ ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4877">
+    <value>رفع انجماد نخ ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4878">
+    <value>'{0}' DAP memoryReference ندارد.</value>
+  </data>
+  <data name="Recreated_4879">
+    <value>قالب پشتیبانی‌نشده memoryReference: '{0}'.</value>
+  </data>
+  <data name="Recreated_4880">
+    <value>{0} بایت در 0x{1:X} برای {2} خوانده شد.</value>
+  </data>
+  <data name="Recreated_4881">
+    <value>خواندن حافظه ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4882">
+    <value>اعمال تنظیمات استثنا ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4883">
+    <value>تنظیمات استثنا ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4884">
+    <value>فرایند خارج شد (بدون اشکال‌زدایی).</value>
+  </data>
+  <data name="Recreated_4885">
+    <value>خودکارها هنگام توقف موقت در یک فریم ظاهر می‌شوند.</value>
+  </data>
+  <data name="Recreated_4886">
+    <value>موتور هیچ متغیر خودکاری برای فریم فعلی برنگرداند.</value>
+  </data>
+  <data name="Recreated_4887">
+    <value>فیلدهای ایستا هنگام توقف موقت در فریمی با اسمبلی‌های فضای کاری بارگذاری‌شده ظاهر می‌شوند.</value>
+  </data>
+  <data name="Recreated_4888">
+    <value>هیچ فیلد ایستایی برای فریم فعلی یافت نشد.</value>
+  </data>
+  <data name="Recreated_4889">
+    <value>فرایند با کد {0} خارج شد (بدون اشکال‌زدایی).</value>
+  </data>
+  <data name="Recreated_4890">
+    <value>ماژول بارگذاری شد</value>
+  </data>
+  <data name="Recreated_4891">
+    <value>متوقف موقت (بارگذاری ماژول) — {0}</value>
+  </data>
+  <data name="Recreated_4892">
+    <value>متوقف موقت (استثنا) — {0}</value>
+  </data>
+  <data name="Recreated_4893">
+    <value> — مقدار بازگشتی: {0}</value>
+  </data>
+  <data name="Recreated_4894">
+    <value>{0} — بارگذاری نخ‌ها ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4895">
+    <value>بارگذاری نخ‌ها ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4896">
+    <value>بارگذاری پشته فراخوانی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4897">
+    <value>{0} — بارگذاری پشته فراخوانی ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4898">
+    <value>{0} — بازرسی ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4899">
+    <value>ویژگی/رویه عملگر {0}</value>
+  </data>
+  <data name="Recreated_4900">
+    <value>ماژول سیستمی Just My Code {0}</value>
+  </data>
+  <data name="Recreated_4901">
+    <value>ماژول سیستمی {0}</value>
+  </data>
+  <data name="Recreated_4902">
+    <value>ماژول غیراصلی {0}</value>
+  </data>
+  <data name="Recreated_4903">
+    <value>گام فیلتر شد: {0}؛ در حال گام زدن به بیرون…</value>
+  </data>
+  <data name="Recreated_4904">
+    <value>گام فیلتر شد ({0}) — در حال گام زدن به بیرون…</value>
+  </data>
+  <data name="Recreated_4905">
+    <value>فیلتر گام ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4906">
+    <value>ادامه داده شد</value>
+  </data>
+  <data name="Recreated_4907">
+    <value>بارگذاری محدوده‌ها ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4908">
+    <value>در دسترس نیست</value>
+  </data>
+  <data name="Recreated_4909">
+    <value>بارگذاری متغیرها برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_4910">
+    <value>پارامترها و متغیرهای محلی</value>
+  </data>
+  <data name="Recreated_4911">
+    <value>نشست اشکال‌زدایی با کد {0} خارج شد.</value>
+  </data>
+  <data name="Recreated_4912">
+    <value>نشست اشکال‌زدایی پایان یافت.</value>
+  </data>
+  <data name="Recreated_4913">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Recreated_4914">
+    <value> در نخ {0}</value>
+  </data>
+  <data name="Recreated_4915">
+    <value>متوقف موقت</value>
+  </data>
+  <data name="Recreated_4916">
+    <value>متوقف موقت ({0}){1}</value>
+  </data>
+  <data name="Recreated_4917">
+    <value>ناشناخته</value>
+  </data>
+  <data name="Recreated_4918">
+    <value> — بازدید {0}:{1}</value>
+  </data>
+  <data name="Recreated_4919">
+    <value> — {0}</value>
+  </data>
+  <data name="Recreated_4920">
+    <value> · خارج شد</value>
+  </data>
+  <data name="Recreated_4921">
+    <value>شناسه فرایند {0} · {1}{2}</value>
+  </data>
+  <data name="Recreated_4922">
+    <value>در حال اجرای {0}…</value>
+  </data>
+  <data name="Recreated_4923">
+    <value>ماژول بارگذاری شد: {0}</value>
+  </data>
+  <data name="Recreated_4924">
+    <value>خودکارها ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_4925">
+    <value>{0} متغیر خودکار از محدوده‌های موتور (بدون سقف)</value>
+  </data>
+  <data name="Recreated_4926">
+    <value>ماژول</value>
+  </data>
+  <data name="Recreated_4927">
+    <value>رویه فعلی + نوع اعلان‌کننده</value>
+  </data>
+  <data name="Recreated_4928">
+    <value>{0} فیلد ایستا از ارزیابی موتور (بدون سقف، {1})</value>
+  </data>
+  <data name="Recreated_4929">
+    <value>استثناهای Common Language Runtime</value>
+  </data>
+  <data name="Recreated_4930">
+    <value>استثناهای COM / HRESULT</value>
+  </data>
+  <data name="Recreated_4931">
+    <value> (خطای آداپتور: {0})</value>
+  </data>
 </root>
