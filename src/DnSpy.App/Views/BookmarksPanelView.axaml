@@ -98,19 +98,19 @@
                 <TextBlock Grid.Column="0" Text="{DynamicResource Loc_Recreated_0619}" Classes="bookmark-header" />
                 <Button Grid.Column="1" Classes="bookmark-header" Background="Transparent" BorderThickness="0" Padding="0"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="SortName_Click">
-                    <TextBlock Text="{Binding Bookmarks.NameSortGlyph, StringFormat='Name {0}'}" Classes="bookmark-header" />
+                    <TextBlock Text="{Binding Bookmarks.NameColumnHeader}" Classes="bookmark-header" />
                 </Button>
                 <Button Grid.Column="2" Classes="bookmark-header" Background="Transparent" BorderThickness="0" Padding="0"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="SortLabels_Click">
-                    <TextBlock Text="{Binding Bookmarks.LabelsSortGlyph, StringFormat='Labels {0}'}" Classes="bookmark-header" />
+                    <TextBlock Text="{Binding Bookmarks.LabelsColumnHeader}" Classes="bookmark-header" />
                 </Button>
                 <Button Grid.Column="3" Classes="bookmark-header" Background="Transparent" BorderThickness="0" Padding="0"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="SortLocation_Click">
-                    <TextBlock Text="{Binding Bookmarks.LocationSortGlyph, StringFormat='Location {0}'}" Classes="bookmark-header" />
+                    <TextBlock Text="{Binding Bookmarks.LocationColumnHeader}" Classes="bookmark-header" />
                 </Button>
                 <Button Grid.Column="4" Classes="bookmark-header" Background="Transparent" BorderThickness="0" Padding="0"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="SortModule_Click">
-                    <TextBlock Text="{Binding Bookmarks.ModuleSortGlyph, StringFormat='Module {0}'}" Classes="bookmark-header" />
+                    <TextBlock Text="{Binding Bookmarks.ModuleColumnHeader}" Classes="bookmark-header" />
                 </Button>
             </Grid>
         </Border>

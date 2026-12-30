@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 
 namespace DnSpy.App.Views;
@@ -192,7 +193,7 @@ public partial class SearchPanelView : UserControl
 	{
 		MenuItem Item(string header, System.Windows.Input.ICommand command, KeyGesture? gesture = null)
 		{
-			var menuItem = new MenuItem { Header = header, Command = command };
+			var menuItem = new MenuItem { Header = Localization.T(header), Command = command };
 			if (gesture is not null)
 				menuItem.InputGesture = gesture;
 			return menuItem;
@@ -219,7 +220,7 @@ public partial class SearchPanelView : UserControl
 		{
 			var item = new MenuItem
 			{
-				Header = header,
+				Header = Localization.T(header),
 				ToggleType = MenuItemToggleType.CheckBox,
 				IsChecked = get(),
 			};

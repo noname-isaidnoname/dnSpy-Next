@@ -9,23 +9,23 @@
             <StackPanel Spacing="4">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBox x:Name="QueryBox" Width="300" MinHeight="26" Padding="7,3" FontSize="12"
-                             Text="{Binding Query, Mode=TwoWay}" PlaceholderText="Search string literals, constants or attribute arguments…"
+                             Text="{Binding Query, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_5059}"
                              KeyDown="QueryBox_KeyDown" />
-                    <Button x:Name="SearchButton" Classes="accent" Content="Search" MinWidth="72" MinHeight="26" FontSize="11.5"
+                    <Button x:Name="SearchButton" Classes="accent" Content="{DynamicResource Loc_SearchWindow_Title}" MinWidth="72" MinHeight="26" FontSize="11.5"
                             Command="{Binding SearchCommand}" IsDefault="True" />
-                    <Button x:Name="RefreshButton" Classes="secondary" Content="Refresh" MinWidth="72" MinHeight="26" FontSize="11.5"
-                            Command="{Binding RefreshCommand}" ToolTip.Tip="Re-scan the workspace (F5)" />
-                    <CheckBox Content="Match case" IsChecked="{Binding MatchCase, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
-                    <CheckBox Content="Whole word" IsChecked="{Binding WholeWord, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
-                    <CheckBox Content="Regular expression" IsChecked="{Binding UseRegex, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
-                    <CheckBox Content="Match formatted string" IsChecked="{Binding MatchFormattedString, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
-                    <CheckBox Content="Compiler-generated" IsChecked="{Binding ShowCompilerGenerated, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <Button x:Name="RefreshButton" Classes="secondary" Content="{DynamicResource Loc_Refresh}" MinWidth="72" MinHeight="26" FontSize="11.5"
+                            Command="{Binding RefreshCommand}" ToolTip.Tip="{DynamicResource Loc_Recreated_5060}" />
+                    <CheckBox Content="{DynamicResource Loc_Search_MatchCaseToolTip}" IsChecked="{Binding MatchCase, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <CheckBox Content="{DynamicResource Loc_Recreated_0649}" IsChecked="{Binding WholeWord, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <CheckBox Content="{DynamicResource Loc_Recreated_5024}" IsChecked="{Binding UseRegex, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <CheckBox Content="{DynamicResource Loc_Recreated_5065}" IsChecked="{Binding MatchFormattedString, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
+                    <CheckBox Content="{DynamicResource Loc_Recreated_5066}" IsChecked="{Binding ShowCompilerGenerated, Mode=TwoWay}" FontSize="11.5" MinHeight="24" />
                     <TextBlock Text="{Binding ScopeLabel}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="Filter:" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{DynamicResource Loc_Recreated_5067}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                     <TextBox x:Name="FilterBox" Width="240" MinHeight="24" Padding="6,2" FontSize="11.5"
-                             Text="{Binding FilterText, Mode=TwoWay}" PlaceholderText="Filter current results…" />
+                             Text="{Binding FilterText, Mode=TwoWay}" PlaceholderText="{DynamicResource Loc_Recreated_5068}" />
                     <TextBlock x:Name="SummaryText" Text="{Binding Summary}" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
                     <TextBlock Text="{Binding RegexError}" Foreground="{DynamicResource ErrorBrush}" FontSize="11" VerticalAlignment="Center" />
                 </StackPanel>
@@ -34,10 +34,10 @@
         <Border Grid.Row="1" Background="{DynamicResource PanelAltBackgroundBrush}" Padding="8,4"
                 BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="70,*,220,140" ColumnSpacing="8">
-                <Button Grid.Column="0" Classes="link" Content="{Binding KindSortGlyph, StringFormat=Kind{0}}" Click="SortKind_Click" FontSize="11.5" />
-                <Button Grid.Column="1" Classes="link" Content="{Binding LiteralSortGlyph, StringFormat=Literal{0}}" Click="SortLiteral_Click" FontSize="11.5" />
-                <Button Grid.Column="2" Classes="link" Content="{Binding ReferrerSortGlyph, StringFormat=Referrer{0}}" Click="SortReferrer_Click" FontSize="11.5" />
-                <Button Grid.Column="3" Classes="link" Content="{Binding ModuleSortGlyph, StringFormat=Module{0}}" Click="SortModule_Click" FontSize="11.5" />
+                <Button Grid.Column="0" Classes="link" Content="{Binding KindHeader}" Click="SortKind_Click" FontSize="11.5" />
+                <Button Grid.Column="1" Classes="link" Content="{Binding LiteralHeader}" Click="SortLiteral_Click" FontSize="11.5" />
+                <Button Grid.Column="2" Classes="link" Content="{Binding ReferrerHeader}" Click="SortReferrer_Click" FontSize="11.5" />
+                <Button Grid.Column="3" Classes="link" Content="{Binding ModuleHeader}" Click="SortModule_Click" FontSize="11.5" />
             </Grid>
         </Border>
         <ListBox Grid.Row="2" x:Name="ResultsList" ItemsSource="{Binding Results}"
@@ -70,8 +70,8 @@
             </ListBox.ItemTemplate>
         </ListBox>
         <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="8,4">
-            <Button x:Name="OpenButton" Classes="accent" Content="Go to Reference" MinWidth="110" Command="{Binding FollowReferenceCommand}" />
-            <Button x:Name="OpenNewTabButton" Classes="secondary" Content="New Tab" MinWidth="80" Command="{Binding FollowReferenceNewTabCommand}" />
+            <Button x:Name="OpenButton" Classes="accent" Content="{DynamicResource Loc_GoToReferenceCommand}" MinWidth="110" Command="{Binding FollowReferenceCommand}" />
+            <Button x:Name="OpenNewTabButton" Classes="secondary" Content="{DynamicResource Loc_Recreated_0805}" MinWidth="80" Command="{Binding FollowReferenceNewTabCommand}" />
         </StackPanel>
     </Grid>
 </UserControl>

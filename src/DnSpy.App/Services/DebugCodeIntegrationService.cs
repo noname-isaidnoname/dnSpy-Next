@@ -34,7 +34,7 @@ public sealed record DebugStoredBreakpoint(
 	public bool HasHitCondition => !string.IsNullOrWhiteSpace(Spec.HitCondition);
 	public bool HasFilter => !string.IsNullOrWhiteSpace(Spec.Filter);
 	public bool HasOptions => HasCondition || HasHitCondition || HasFilter || IsTracepoint;
-	public string StatusText => !Enabled ? "Disabled" : Pending ? "Pending" : Verified ? "Verified" : "Unverified";
+	public string StatusText => !Enabled ? Localization.T("Disabled") : Pending ? Localization.T("Pending") : Verified ? Localization.T("Verified") : Localization.T("Unverified");
 
 	public string OptionsText
 	{
@@ -42,13 +42,17 @@ public sealed record DebugStoredBreakpoint(
 		{
 			var parts = new List<string>(4);
 			if (HasCondition)
-				parts.Add($"Condition{(Spec.ConditionKind == DapBreakpointConditionKind.WhenChanged ? " (when changed)" : "")}: {Spec.Condition}");
+				parts.Add(Spec.ConditionKind == DapBreakpointConditionKind.WhenChanged
+					? string.Format(Localization.T("Condition (when changed): {0}"), Spec.Condition)
+					: string.Format(Localization.T("Condition: {0}"), Spec.Condition));
 			if (HasHitCondition)
-				parts.Add($"Hit count: {Spec.HitCondition}");
+				parts.Add(string.Format(Localization.T("Hit count: {0}"), Spec.HitCondition));
 			if (HasFilter)
-				parts.Add($"Filter: {Spec.Filter}");
+				parts.Add(string.Format(Localization.T("Filter: {0}"), Spec.Filter));
 			if (IsTracepoint)
-				parts.Add(Spec.ContinueOnHit ? $"Log: {Spec.LogMessage}" : $"Log (break): {Spec.LogMessage}");
+				parts.Add(Spec.ContinueOnHit
+					? string.Format(Localization.T("Log: {0}"), Spec.LogMessage)
+					: string.Format(Localization.T("Log (break): {0}"), Spec.LogMessage));
 			return string.Join(" · ", parts);
 		}
 	}
@@ -890,7 +894,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		var existing = FindBreakpointForSource(entry.SourcePath, entry.SourceLine);
 		if (existing is null)
 		{
-			_main.StatusMessage = "No breakpoint at this line to enable or disable.";
+			_main.StatusMessage = Localization.T("No breakpoint at this line to enable or disable.");
 			return false;
 		}
 		return await SetBreakpointEnabledAtSourceAsync(existing.FilePath, existing.Line, enabled).ConfigureAwait(true);
@@ -919,8 +923,8 @@ public sealed class DebugCodeIntegrationService : IDisposable
 
 	private void ReportUnmapped(CodeDocumentViewModel document, int displayLine, DebugDocumentMap map)
 	{
-		string reason = string.IsNullOrWhiteSpace(map.Status) ? "no PDB source mapping" : map.Status;
-		_main.StatusMessage = $"Cannot set a breakpoint at {document.Title}:{displayLine} — {reason}";
+		string reason = string.IsNullOrWhiteSpace(map.Status) ? Localization.T("no PDB source mapping") : map.Status;
+		_main.StatusMessage = string.Format(Localization.T("Cannot set a breakpoint at {0}:{1} — {2}"), document.Title, displayLine, reason);
 	}
 
 	// ---------------------------------------------------------------------
@@ -1064,7 +1068,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		var type = explicitType ?? ResolveDocumentType(document);
 		if (type is null)
 		{
-			_main.StatusMessage = "No type is available at the current position for a class breakpoint.";
+			_main.StatusMessage = Localization.T("No type is available at the current position for a class breakpoint.");
 			return 0;
 		}
 		var entries = GetClassMethodEntryLocations(document, type);
@@ -1075,11 +1079,11 @@ public sealed class DebugCodeIntegrationService : IDisposable
 			int addedFunctions = await AddFunctionBreakpointsForTypeAsync(type, template).ConfigureAwait(true);
 			if (addedFunctions > 0)
 			{
-				string kind = template?.IsTracepoint == true ? "tracepoint(s)" : "breakpoint(s)";
-				_main.StatusMessage = $"No PDB source mapping for {type.Name}; added {addedFunctions} method-entry function {kind} via DAP setFunctionBreakpoints (Type::Method).";
+				string kind = Localization.T(template?.IsTracepoint == true ? "tracepoint(s)" : "breakpoint(s)");
+				_main.StatusMessage = string.Format(Localization.T("No PDB source mapping for {0}; added {1} method-entry function {2} via DAP setFunctionBreakpoints (Type::Method)."), type.Name, addedFunctions, kind);
 				return addedFunctions;
 			}
-			_main.StatusMessage = $"No source-mapped methods or function breakpoints found for {type.Name} (missing PDB or methods have no sequence points).";
+			_main.StatusMessage = string.Format(Localization.T("No source-mapped methods or function breakpoints found for {0} (missing PDB or methods have no sequence points)."), type.Name);
 			return 0;
 		}
 		var baseSpec = template ?? new DapBreakpointSpec(1);
@@ -1089,16 +1093,16 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		int added = await AddBreakpointsAsync(requests).ConfigureAwait(true);
 		if (added > 0)
 		{
-			string kind = template?.IsTracepoint == true ? "class tracepoint(s)" : "class breakpoint(s)";
+			string kind = Localization.T(template?.IsTracepoint == true ? "class tracepoint(s)" : "class breakpoint(s)");
 			int missingSource = entries.Count(e => !System.IO.File.Exists(e.SourcePath));
 			string note = missingSource > 0
-				? $" ({missingSource} PDB source path(s) are absent on disk; sent as PDB-path breakpoints and netcoredbg may still bind via PDB)"
+				? " " + string.Format(Localization.T("({0} PDB source path(s) are absent on disk; sent as PDB-path breakpoints and netcoredbg may still bind via PDB)"), missingSource)
 				: "";
-			_main.StatusMessage = $"Added {added} {kind} for {type.Name}.{note}";
+			_main.StatusMessage = string.Format(Localization.T("Added {0} {1} for {2}.{3}"), added, kind, type.Name, note);
 		}
 		else
 		{
-			_main.StatusMessage = $"Class breakpoints for {type.Name} already exist.";
+			_main.StatusMessage = string.Format(Localization.T("Class breakpoints for {0} already exist."), type.Name);
 		}
 		return added;
 	}
@@ -1241,7 +1245,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 			{
 				settings.AddException(name);
 			}
-			_main.StatusMessage = $"Break when {name} is thrown.";
+			_main.StatusMessage = string.Format(Localization.T("Break when {0} is thrown."), name);
 		}
 		_ = window.ShowExceptionSettingsDialogAsync();
 		return true;
@@ -1253,12 +1257,12 @@ public sealed class DebugCodeIntegrationService : IDisposable
 			return false;
 		if (_debuggerVm is not { IsPaused: true })
 		{
-			_main.StatusMessage = "The debugger is not paused.";
+			_main.StatusMessage = Localization.T("The debugger is not paused.");
 			return false;
 		}
 		if (_currentLocation is not { } location)
 		{
-			_main.StatusMessage = "The current stack frame has no source location.";
+			_main.StatusMessage = Localization.T("The current stack frame has no source location.");
 			return false;
 		}
 		// Prefer an already-open document that maps this source location.
@@ -1294,7 +1298,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 				}
 			}
 		}
-		_main.StatusMessage = $"No open document maps {Path.GetFileName(location.SourcePath)}:{location.Line}.";
+		_main.StatusMessage = string.Format(Localization.T("No open document maps {0}:{1}."), Path.GetFileName(location.SourcePath), location.Line);
 		return false;
 	}
 
@@ -1321,9 +1325,9 @@ public sealed class DebugCodeIntegrationService : IDisposable
 			if (shown)
 			{
 				_debuggerWindow?.FocusDebuggerPane("Disassembly");
-				_main.StatusMessage = vm.DisassemblyIsManagedIL
+				_main.StatusMessage = Localization.T(vm.DisassemblyIsManagedIL
 					? "Opened managed IL disassembly (labelled IL (managed)) for the current frame."
-					: "Opened native disassembly for the current frame.";
+					: "Opened native disassembly for the current frame.");
 				return true;
 			}
 			// Fall through to the managed IL editor view when the debugger pane could not
@@ -1380,7 +1384,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		}
 		if (ilDoc is null)
 		{
-			_main.StatusMessage = "Could not open disassembly (IL) for the current document.";
+			_main.StatusMessage = Localization.T("Could not open disassembly (IL) for the current document.");
 			return false;
 		}
 		_main.ActivateDocument(ilDoc);
@@ -1410,19 +1414,19 @@ public sealed class DebugCodeIntegrationService : IDisposable
 	public async Task<DebugSetNextStatementResult> SetNextStatementAsync(int line, int? column = null, string? filePath = null)
 	{
 		if (_disposed || _debuggerVm is null)
-			return new DebugSetNextStatementResult(false, null, "No active debugger window.");
+			return new DebugSetNextStatementResult(false, null, Localization.T("No active debugger window."));
 		string path = filePath ?? _currentLocation?.SourcePath ?? _debuggerVm.SelectedFrame?.SourcePath ?? "";
 		if (string.IsNullOrWhiteSpace(path) || line <= 0)
-			return new DebugSetNextStatementResult(false, null, "A stopped source location is required for Set Next Statement.");
+			return new DebugSetNextStatementResult(false, null, Localization.T("A stopped source location is required for Set Next Statement."));
 		return await _debuggerVm.SetNextStatementAsync(path, line, column ?? _currentLocation?.Column).ConfigureAwait(true);
 	}
 
 	/// <summary>True when the active debugger can report supported engine operations.</summary>
 	public bool SupportsEditAndContinue => _debuggerVm?.SupportsEditAndContinue == true;
 	public bool SupportsUnwindToFrame => _debuggerVm?.SupportsUnwindToFrame == true;
-	public string EditAndContinueSupportText => _debuggerVm?.EditAndContinueSupportText ?? "No active debugger window.";
-	public string UnwindToFrameSupportText => _debuggerVm?.UnwindToFrameSupportText ?? "No active debugger window.";
-	public string SetNextStatementSupportText => _debuggerVm?.SetNextStatementSupportText ?? "No active debugger window.";
+	public string EditAndContinueSupportText => _debuggerVm?.EditAndContinueSupportText ?? Localization.T("No active debugger window.");
+	public string UnwindToFrameSupportText => _debuggerVm?.UnwindToFrameSupportText ?? Localization.T("No active debugger window.");
+	public string SetNextStatementSupportText => _debuggerVm?.SetNextStatementSupportText ?? Localization.T("No active debugger window.");
 
 	// ---------------------------------------------------------------------
 	// Run To Cursor and navigation
@@ -1446,7 +1450,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		var vm = _debuggerVm;
 		if (vm is null || !vm.IsPaused)
 		{
-			_main.StatusMessage = "Run To Cursor requires the debugger to be paused.";
+			_main.StatusMessage = Localization.T("Run To Cursor requires the debugger to be paused.");
 			return false;
 		}
 		var map = await GetDocumentMapAsync(document).ConfigureAwait(true);
@@ -1470,10 +1474,10 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		if (!added)
 		{
 			_temporaryBreakpoints.Remove(key);
-			_main.StatusMessage = $"Could not set a temporary breakpoint at {System.IO.Path.GetFileName(fullPath)}:{line}.";
+			_main.StatusMessage = string.Format(Localization.T("Could not set a temporary breakpoint at {0}:{1}."), System.IO.Path.GetFileName(fullPath), line);
 			return false;
 		}
-		_main.StatusMessage = $"Running to cursor ({System.IO.Path.GetFileName(fullPath)}:{line})…";
+		_main.StatusMessage = string.Format(Localization.T("Running to cursor ({0}:{1})…"), System.IO.Path.GetFileName(fullPath), line);
 		bool continued = await vm.ContinueAsync().ConfigureAwait(true);
 		if (!continued)
 		{
@@ -1577,7 +1581,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		}
 		if (!sourceFileExists)
 		{
-			_main.StatusMessage = $"Source file not found: {normalized}";
+			_main.StatusMessage = string.Format(Localization.T("Source file not found: {0}"), normalized);
 			return false;
 		}
 		try
@@ -1590,7 +1594,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		}
 		catch (Exception ex)
 		{
-			_main.StatusMessage = $"Could not open source file: {ex.Message}";
+			_main.StatusMessage = string.Format(Localization.T("Could not open source file: {0}"), ex.Message);
 			return false;
 		}
 	}
@@ -1606,7 +1610,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 			string.Equals(a.Name + ".dll", frame.ModuleName, StringComparison.OrdinalIgnoreCase));
 		if (assembly is null)
 		{
-			_main.StatusMessage = $"Disassembly (IL fallback) unavailable: module '{frame.ModuleName}' is not loaded in the workspace.";
+			_main.StatusMessage = string.Format(Localization.T("Disassembly (IL fallback) unavailable: module '{0}' is not loaded in the workspace."), frame.ModuleName);
 			return false;
 		}
 		CodeDocumentViewModel? doc = null;
@@ -1617,7 +1621,7 @@ public sealed class DebugCodeIntegrationService : IDisposable
 		if (doc is null)
 			return false;
 		_main.ActivateDocument(doc);
-		_main.StatusMessage = $"Opened IL disassembly (fallback for native disassembly; adapter has no DAP disassemble) for {frame.FunctionName}.";
+		_main.StatusMessage = string.Format(Localization.T("Opened IL disassembly (fallback for native disassembly; adapter has no DAP disassemble) for {0}."), frame.FunctionName);
 		return true;
 	}
 
@@ -1626,12 +1630,12 @@ public sealed class DebugCodeIntegrationService : IDisposable
 	{
 		if (_disposed || frame is null || string.IsNullOrWhiteSpace(frame.SourcePath) || frame.Line <= 0)
 		{
-			_main.StatusMessage = "The selected frame has no source location for Run To Cursor.";
+			_main.StatusMessage = Localization.T("The selected frame has no source location for Run To Cursor.");
 			return false;
 		}
 		if (_debuggerVm is null || !_debuggerVm.IsPaused)
 		{
-			_main.StatusMessage = "Run To Cursor requires the debugger to be paused.";
+			_main.StatusMessage = Localization.T("Run To Cursor requires the debugger to be paused.");
 			return false;
 		}
 		foreach (var doc in _main.Documents.ToList())

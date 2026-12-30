@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using DnSpy.Extensions;
 
 namespace DnSpy.App.Controls;
@@ -17,22 +18,22 @@ public static class CSharpCompletionFilterCatalog
 {
 	public static IReadOnlyList<CompletionFilterItem> Create() =>
 	[
-		new() { ToolTip = "Locals & Parameters", AccessKey = "L", IconHint = "LocalVariable", Tags = ["Local", "Parameter"] },
-		new() { ToolTip = "Constants", AccessKey = "O", IconHint = "ConstantPublic", Tags = ["Constant"] },
-		new() { ToolTip = "Properties", AccessKey = "P", IconHint = "Property", Tags = ["Property"] },
-		new() { ToolTip = "Events", AccessKey = "V", IconHint = "EventPublic", Tags = ["Event"] },
-		new() { ToolTip = "Fields", AccessKey = "F", IconHint = "FieldPublic", Tags = ["Field"] },
-		new() { ToolTip = "Methods", AccessKey = "M", IconHint = "MethodPublic", Tags = ["Method"] },
-		new() { ToolTip = "Extension Methods", AccessKey = "X", IconHint = "ExtensionMethod", Tags = ["ExtensionMethod"] },
-		new() { ToolTip = "Interfaces", AccessKey = "I", IconHint = "InterfacePublic", Tags = ["Interface"] },
-		new() { ToolTip = "Classes", AccessKey = "C", IconHint = "ClassPublic", Tags = ["Class"] },
-		new() { ToolTip = "Modules", AccessKey = "U", IconHint = "ModulePublic", Tags = ["Module"] },
-		new() { ToolTip = "Structures", AccessKey = "S", IconHint = "StructurePublic", Tags = ["Structure", "Struct"] },
-		new() { ToolTip = "Enums", AccessKey = "E", IconHint = "EnumerationPublic", Tags = ["Enum"] },
-		new() { ToolTip = "Delegates", AccessKey = "D", IconHint = "DelegatePublic", Tags = ["Delegate"] },
-		new() { ToolTip = "Namespaces", AccessKey = "N", IconHint = "Namespace", Tags = ["Namespace"] },
-		new() { ToolTip = "Keywords", AccessKey = "K", IconHint = "IntellisenseKeyword", Tags = ["Keyword"] },
-		new() { ToolTip = "Snippets", AccessKey = "T", IconHint = "Snippet", Tags = ["Snippet"] },
+		new() { ToolTip = Localization.T("Locals & Parameters"), AccessKey = "L", IconHint = "LocalVariable", Tags = ["Local", "Parameter"] },
+		new() { ToolTip = Localization.T("Constants"), AccessKey = "O", IconHint = "ConstantPublic", Tags = ["Constant"] },
+		new() { ToolTip = Localization.T("Properties"), AccessKey = "P", IconHint = "Property", Tags = ["Property"] },
+		new() { ToolTip = Localization.T("Events"), AccessKey = "V", IconHint = "EventPublic", Tags = ["Event"] },
+		new() { ToolTip = Localization.T("Fields"), AccessKey = "F", IconHint = "FieldPublic", Tags = ["Field"] },
+		new() { ToolTip = Localization.T("Methods"), AccessKey = "M", IconHint = "MethodPublic", Tags = ["Method"] },
+		new() { ToolTip = Localization.T("Extension Methods"), AccessKey = "X", IconHint = "ExtensionMethod", Tags = ["ExtensionMethod"] },
+		new() { ToolTip = Localization.T("Interfaces"), AccessKey = "I", IconHint = "InterfacePublic", Tags = ["Interface"] },
+		new() { ToolTip = Localization.T("Classes"), AccessKey = "C", IconHint = "ClassPublic", Tags = ["Class"] },
+		new() { ToolTip = Localization.T("Modules"), AccessKey = "U", IconHint = "ModulePublic", Tags = ["Module"] },
+		new() { ToolTip = Localization.T("Structures"), AccessKey = "S", IconHint = "StructurePublic", Tags = ["Structure", "Struct"] },
+		new() { ToolTip = Localization.T("Enums"), AccessKey = "E", IconHint = "EnumerationPublic", Tags = ["Enum"] },
+		new() { ToolTip = Localization.T("Delegates"), AccessKey = "D", IconHint = "DelegatePublic", Tags = ["Delegate"] },
+		new() { ToolTip = Localization.T("Namespaces"), AccessKey = "N", IconHint = "Namespace", Tags = ["Namespace"] },
+		new() { ToolTip = Localization.T("Keywords"), AccessKey = "K", IconHint = "IntellisenseKeyword", Tags = ["Keyword"] },
+		new() { ToolTip = Localization.T("Snippets"), AccessKey = "T", IconHint = "Snippet", Tags = ["Snippet"] },
 	];
 
 	public static string IconHintForKind(string? kind) => kind switch

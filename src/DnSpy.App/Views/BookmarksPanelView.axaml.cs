@@ -156,7 +156,7 @@ public partial class BookmarksPanelView : UserControl
             return;
         }
         var initial = selected[0].LabelsText;
-        var result = await Vm.Dialogs.PromptAsync("Edit Labels", "Labels (comma separated):", initial, "label1, label2");
+        var result = await Vm.Dialogs.PromptAsync(Localization.T("Edit Labels"), Localization.T("Labels (comma separated):"), initial, Localization.T("label1, label2"));
         if (result is null)
             return;
         Vm.ApplyBookmarkLabels(selected, result);
@@ -193,7 +193,7 @@ public partial class BookmarksPanelView : UserControl
     {
         if (Vm is null)
             return;
-        await Vm.Dialogs.ShowMessageAsync("Bookmark Search Help", Vm.Bookmarks.FilterHelpText);
+        await Vm.Dialogs.ShowMessageAsync(Localization.T("Bookmark Search Help"), Vm.Bookmarks.FilterHelpText);
     }
 
     public IReadOnlyList<BookmarkEntry> GetSelectedBookmarks()
