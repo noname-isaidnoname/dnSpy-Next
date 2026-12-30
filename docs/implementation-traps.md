@@ -1255,3 +1255,39 @@ instead.
 * `tests/DnSpy.App.Tests`/Tear hosts write build artifacts under `/tmp`; when `/tmp` is a small
   tmpfs shared with other worktrees, redirect `TMPDIR` (and bun caches) to a directory on the
   large disk before building/testing.
+
+### 68. CorDebug Windows compile check and debugger Tear determinism (12/30/2026 09:54 PM)
+* The Windows-only `CorDebugDebuggerService` uses ClrDebug, whose package reference is conditioned
+  on `DnSpyTargetsWindows`. Compile-check it from Linux with
+  `dotnet build src/Extensions/DnSpy.Extension.Debugger/DnSpy.Extension.Debugger.csproj -p:DnSpyTargetsWindows=true`;
+  passing only `-p:DefineConstants=WINDOWS` does not restore ClrDebug. ICorDebug callbacks run on
+  the CLR debugger thread; schedule engine work onto the dedicated MTA dispatcher and resume
+  through the dedicated continue pump rather than from the dispatcher (see trap 55).
+* `DebuggerWindowViewModel` assigns a fresh GUID as a fallback process-row id, so Tear snapshots
+  must expose deterministic indices/ids (`p0`, `p1`, ...) rather than those GUIDs; random ids
+  diverge in `--twice` replays.
+* `DapDebuggerService` tests resolve the sample source through `AppContext.BaseDirectory`; when
+  test `bin` symlinks live outside the repo, copy the sample DLL/PDB built from that tree (for
+  example `/home/.../.build-debugger/samples/...`) so PDB source paths match the source file the
+  test sets breakpoints in, otherwise live launch tests time out waiting for a breakpoint stop.
+
+
+### 69. Debugger engine callback pumps and symbol-load timing (12/30/2026 09:54 PM)
+* `Mono.Debugger.Soft.VirtualMachine.GetNextEventSet()` only waits on the local queue; holding
+  the service `_vmLock` around it deadlocks every inspection call while stopped. Mono also
+  indexes a newly loaded assembly's source symbols only after the `AssemblyLoad` event set is
+  resumed, so bind its pending breakpoints after `vm.Resume()` (and flush deferred assembly binds
+  on the next Continue). Setting a variable requires a VM-bound `PrimitiveValue` created from the
+  frame's `VirtualMachine`; synthetic evaluator literals with a null VM throw `VMMismatchException`,
+  and arguments must use `StackFrame.SetValue(ParameterInfoMirror, ...)` rather than the locals scope.
+* ICorDebug `Continue` blocks while the debuggee runs; never call it on the engine dispatcher
+  thread that processes callbacks. Use a dedicated pump thread signaled by the dispatcher. Every
+  managed callback stops the process until `Continue` is called: unhandled callback kinds
+  (`CreateAppDomain`, class/assembly events, GC notifications, etc.) must auto-continue through
+  `CorDebugManagedCallback.OnAnyEvent`, otherwise the process silently stalls at the first one.
+* When constructing `ClrDebug.CorDebug` from a raw `ICorDebug` interface, call `Initialize()`
+  before `SetManagedHandler`, and resolve the desktop CLR explicitly (`v4.0.30319`) instead of
+  `RuntimeEnvironment.GetSystemVersion()`, which returns a CoreCLR version string on .NET 11.
+  Suspend active breakpoints around `ICorDebugEval` FuncEval calls so a breakpoint inside the
+  evaluated method does not block `EvalComplete`. Wine 11 with a `winetricks dotnet48` prefix runs
+  the published `win-x64` probe against a real .NET Framework 4.8 CLR and exposes these paths.

@@ -134,7 +134,45 @@
 				</Border>
 			</StackPanel>
 
-			<!-- Unavailable baseline engines (.NET Framework / Unity / Unity Connect) -->
+			<!-- Mono / Unity / .NET Framework engine page -->
+			<StackPanel Spacing="10" IsVisible="{Binding IsMonoEnginePage}">
+				<StackPanel Spacing="3">
+					<Grid ColumnDefinitions="130,*" ColumnSpacing="8">
+						<TextBlock Grid.Column="0" Text="Break at" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+						<ComboBox Grid.Column="1" x:Name="MonoBreakAtCombo" HorizontalAlignment="Stretch"
+								  SelectedIndex="{Binding BreakAtKindIndex, Mode=TwoWay}" />
+					</Grid>
+					<TextBlock Text="{Binding BreakAtNote}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+							   Margin="138,0,0,0" TextWrapping="Wrap" />
+				</StackPanel>
+				<Grid ColumnDefinitions="130,*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding IsConnectEnginePage}">
+					<TextBlock Grid.Column="0" Text="Debugger agent" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+					<TextBox Grid.Column="1" x:Name="MonoAddressBox" Text="{Binding ConnectionAddress, Mode=TwoWay}"
+							 PlaceholderText="127.0.0.1" IsEnabled="{Binding IsConnectEnginePage}" />
+					<TextBlock Grid.Column="2" Text="Port" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+					<TextBox Grid.Column="3" x:Name="MonoPortBox" Text="{Binding ConnectionPortText, Mode=TwoWay}" Width="78" />
+				</Grid>
+				<Grid ColumnDefinitions="130,*" ColumnSpacing="8" IsVisible="{Binding ShowConnectionPortField}">
+					<TextBlock Grid.Column="0" Text="Agent port" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+					<TextBox Grid.Column="1" x:Name="MonoPortBoxAlways" Text="{Binding ConnectionPortText, Mode=TwoWay}" Width="100" HorizontalAlignment="Left"
+							 ToolTip.Tip="Debugger agent port (0 = pick a free port)" />
+				</Grid>
+				<CheckBox x:Name="ProcessSuspendedCheckBox" Content="Process is already suspended"
+						  IsChecked="{Binding ProcessIsSuspended, Mode=TwoWay}" IsVisible="{Binding ShowProcessSuspendedField}" />
+				<Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="8" IsVisible="{Binding ShowMonoExecutableField}">
+					<TextBlock Grid.Column="0" Text="Mono executable" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+					<TextBox Grid.Column="1" x:Name="MonoExecutableBox" Text="{Binding MonoExecutablePath, Mode=TwoWay}"
+							 PlaceholderText="mono (PATH) or full path (optional)" />
+					<Button Grid.Column="2" x:Name="BrowseMonoButton" Classes="secondary" Content="…"
+							Click="BrowseMono_Click" Padding="10,4" MinHeight="28" ToolTip.Tip="Browse for a mono executable" />
+				</Grid>
+				<Grid ColumnDefinitions="130,*" ColumnSpacing="8">
+					<TextBlock Grid.Column="0" Text="Connection timeout" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+					<TextBox Grid.Column="1" x:Name="MonoTimeoutBox" Text="{Binding ConnectionTimeoutText, Mode=TwoWay}"
+							 Width="100" HorizontalAlignment="Left" PlaceholderText="0 (default) seconds" />
+				</Grid>
+			</StackPanel>
+
 			<Border IsVisible="{Binding IsUnavailableEngine}" Background="{DynamicResource PanelAltBackgroundBrush}"
 					BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="2" Padding="10,8">
 				<TextBlock x:Name="UnavailableEngineText" Text="{Binding EngineNote}" FontSize="11.5"
@@ -146,7 +184,7 @@
 				<TextBlock x:Name="MachineWarningText" Text="{Binding MachineWarningText}" FontSize="11.5"
 						   Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
 			</Border>
-			<TextBlock Text="CreateProcess is disabled by the netcoredbg adapter (no create-process break event). Use host/arguments/timeout for the launch; Runtime Version maps to DOTNET_ROLL_FORWARD and host selection."
+			<TextBlock Text=".NET launches through netcoredbg (Runtime Version maps to DOTNET_ROLL_FORWARD); Unity/Unity Connect/.NET Framework use the Mono soft debugger; Windows .NET Framework uses CLR CorDebug. CreateProcess stops as early as the selected engine supports."
 					   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
 			<TextBlock x:Name="ErrorText" Text="{Binding ErrorText}" IsVisible="{Binding HasError}"
 					   Foreground="{DynamicResource ErrorBrush}" FontSize="11.5" TextWrapping="Wrap" />

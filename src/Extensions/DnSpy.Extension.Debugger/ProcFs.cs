@@ -29,9 +29,60 @@ internal static class ProcFs
 			string? architecture = TryGetProcessArchitecture(summary.Id);
 			// Linux /proc has no window title; the baseline Title column displays the /proc comm/status name.
 			string? title = TryGetProcessTitle(summary.Id) ?? summary.Name;
-			result.Add(new DebuggerProcessDetails(summary, Title: title, Architecture: architecture, FileName: fileName));
+			bool isMono = HasMonoRuntime(summary.Id) || summary.Name.Equals("mono", StringComparison.OrdinalIgnoreCase) ||
+				summary.Name.StartsWith("mono-", StringComparison.OrdinalIgnoreCase) ||
+				(summary.CommandLine?.Contains("mono ", StringComparison.OrdinalIgnoreCase) == true);
+			bool isUnity = summary.Name.Contains("Unity", StringComparison.OrdinalIgnoreCase) ||
+				(summary.CommandLine?.Contains("Unity", StringComparison.OrdinalIgnoreCase) == true) ||
+				(fileName?.Contains("Unity", StringComparison.OrdinalIgnoreCase) == true);
+			string? address = null;
+			int? port = null;
+			if (!string.IsNullOrWhiteSpace(summary.CommandLine))
+			{
+				var match = System.Text.RegularExpressions.Regex.Match(summary.CommandLine!, @"--debugger-agent=[^\s]*?address=([^,\s]+):(\d+)");
+				if (match.Success)
+				{
+					address = match.Groups[1].Value;
+					if (int.TryParse(match.Groups[2].Value, out int p))
+						port = p;
+				}
+			}
+			string? engineId = isUnity ? DebugProgramEngines.UnityConnect : isMono ? DebugProgramEngines.DotNetFramework : summary.IsDotNet ? DebugProgramEngines.DotNet : null;
+			if (isUnity && port is null)
+			{
+				address ??= "127.0.0.1";
+				port = 55555;
+			}
+			result.Add(new DebuggerProcessDetails(summary, Title: title, Architecture: architecture, FileName: fileName)
+			{
+				IsMono = isMono,
+				IsUnity = isUnity,
+				DetectedEngineId = engineId,
+				DebuggerAgentAddress = address,
+				DebuggerAgentPort = port,
+			});
 		}
 		return result;
+	}
+
+	private static bool HasMonoRuntime(int pid)
+	{
+		try
+		{
+			using var reader = new StreamReader($"/proc/{pid}/maps");
+			string? line;
+			while ((line = reader.ReadLine()) is not null)
+			{
+				if (line.Contains("libmono", StringComparison.OrdinalIgnoreCase) ||
+					line.Contains("mono-2.0", StringComparison.OrdinalIgnoreCase) ||
+					line.Contains("libmonosgen", StringComparison.OrdinalIgnoreCase))
+					return true;
+			}
+		}
+		catch
+		{
+		}
+		return false;
 	}
 
 	private static string? TryGetExecutablePath(int pid)

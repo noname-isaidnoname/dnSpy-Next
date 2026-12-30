@@ -1292,6 +1292,8 @@ internal static class Program
 				EnsureHexEditor();
 				return HexEditorSnapshot();
 			default:
+				if (op.StartsWith("dbg", StringComparison.Ordinal))
+					return DebuggerTearHost.Handle(request);
 				return new JsonObject { ["ok"] = false, ["error"] = "unknown op " + op };
 		}
 	}

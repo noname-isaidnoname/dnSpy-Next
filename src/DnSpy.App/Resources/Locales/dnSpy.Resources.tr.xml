@@ -4981,4 +4981,56 @@ Filtre Assembly Explorer seçeneklerinden değiştirilebilir.</value>
 <data name="Recreated_1019">
     <value>Yakınlaştırma (%)</value>
   </data>
+
+<data name="Recreated_2000">
+    <value>Show module-load messages</value>
+  </data>
+<data name="Recreated_2001">
+    <value>Show module-unload messages</value>
+  </data>
+<data name="Recreated_2002">
+    <value>Show step-filtering messages</value>
+  </data>
+<data name="Recreated_2003">
+    <value>Show Managed Debugging Assistant (MDA) messages</value>
+  </data>
+<data name="Recreated_2004">
+    <value>Show process exit messages</value>
+  </data>
+<data name="Recreated_2005">
+    <value>Show thread exit messages</value>
+  </data>
+<data name="Recreated_2006">
+    <value>Show instruction pointer offset</value>
+  </data>
+<data name="Recreated_2007">
+    <value>Debug engine</value>
+  </data>
+<data name="Recreated_2008">
+    <value>Language</value>
+  </data>
+<data name="Recreated_2009">
+    <value>Use C# or Visual Basic expression evaluation for the selected debug engine.</value>
+  </data>
+<data name="Recreated_2010">
+    <value>Continue All</value>
+  </data>
+<data name="Recreated_2011">
+    <value>Break All Processes</value>
+  </data>
+<data name="Recreated_2012">
+    <value>Detach All</value>
+  </data>
+<data name="Recreated_2013">
+    <value>Terminate All</value>
+  </data>
+<data name="Recreated_2014">
+    <value>Step Into Current Process</value>
+  </data>
+<data name="Recreated_2015">
+    <value>Step Over Current Process</value>
+  </data>
+<data name="Recreated_2016">
+    <value>Step Out Current Process</value>
+  </data>
 </root>

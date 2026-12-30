@@ -218,6 +218,84 @@ public sealed class AssemblyWorkspace : IDisposable
         return fullPath;
     }
 
+    /// <summary>
+    /// Loads a module from a process-memory image (used by the Debugger Modules window
+    /// "Open Module from Memory" action). The module is backed by the serialized image bytes and
+    /// gets a virtual path derived from <paramref name="displayPath"/> so it can be browsed,
+    /// decompiled and saved without touching the original file on disk.
+    /// </summary>
+    public LoadedAssembly LoadAssemblyFromMemory(byte[] image, string displayPath)
+    {
+        if (image is null || image.Length == 0)
+            throw new ArgumentException("Module image bytes are required.", nameof(image));
+        string baseName = string.IsNullOrWhiteSpace(displayPath) ? "memory-module.dll" : Path.GetFileName(displayPath);
+        string directory = "";
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(displayPath))
+                directory = Path.GetDirectoryName(Path.GetFullPath(displayPath)) ?? "";
+        }
+        catch
+        {
+            directory = "";
+        }
+        ModuleDefMD module;
+        try
+        {
+            module = ModuleDefMD.Load(image, new ModuleCreationOptions
+            {
+                Context = new ModuleContext(_resolver),
+                TryToLoadPdbFromDisk = false,
+            });
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidDataException($"Could not load module image '{baseName}' from memory: {ex.Message}", ex);
+        }
+        lock (_lock)
+        {
+            string candidate = string.IsNullOrWhiteSpace(directory) ? baseName : Path.Combine(directory, baseName);
+            candidate = Path.GetFullPath(candidate);
+            if (_byPath.ContainsKey(candidate))
+            {
+                string nameOnly = Path.GetFileNameWithoutExtension(baseName);
+                string ext = Path.GetExtension(baseName);
+                int n = 1;
+                do
+                {
+                    string tagged = nameOnly + " (memory " + n.ToString() + ")" + ext;
+                    candidate = Path.GetFullPath(string.IsNullOrWhiteSpace(directory) ? tagged : Path.Combine(directory, tagged));
+                    n++;
+                } while (_byPath.ContainsKey(candidate));
+            }
+            var searchDirectories = new List<string>();
+            void AddDirectory(string? dir)
+            {
+                if (string.IsNullOrWhiteSpace(dir))
+                    return;
+                try
+                {
+                    var full = Path.GetFullPath(dir);
+                    if (Directory.Exists(full) && !searchDirectories.Contains(full, StringComparer.OrdinalIgnoreCase))
+                        searchDirectories.Add(full);
+                }
+                catch
+                {
+                }
+            }
+            AddDirectory(Path.GetDirectoryName(candidate));
+            foreach (var dir in SearchDirectories)
+                AddDirectory(dir);
+            var assembly = new LoadedAssembly(candidate, module, _resolver, searchDirectories);
+            assembly.InitializeCreatedInMemoryImage(image);
+            _assemblies.Add(assembly);
+            _byPath[candidate] = assembly;
+            SearchDirectories = searchDirectories;
+            AssemblyLoaded?.Invoke(this, assembly);
+            return assembly;
+        }
+    }
+
     private LoadedAssembly FinishCreateModule(string simpleName, string fullPath, byte[] image, bool netModule)
     {
         ModuleDefMD module;

@@ -17,6 +17,12 @@ public enum DebugOutputCategory
 	Thread,
 	Process,
 	Exception,
+	ModuleLoad,
+	ModuleUnload,
+	ThreadExit,
+	ProcessExit,
+	StepFilter,
+	MDA,
 }
 
 /// <summary>One categorized line/chunk of debugger output.</summary>
@@ -112,6 +118,8 @@ public interface IDapModuleLoadEventService
 public interface IMultiProcessDebuggerExtension
 {
 	IDapDebuggerService CreateDebugSession();
+	/// <summary>Creates a debug session for a specific engine id (defaults to the standard session).</summary>
+	IDapDebuggerService CreateDebugSession(string engineId) => CreateDebugSession();
 }
 
 /// <summary>Context in which a breakpoint filter expression is evaluated.</summary>
@@ -936,7 +944,25 @@ public sealed record DapLaunchRequest(
 	bool JustMyCode = false)
 {
 	/// <summary>True when the request asks the adapter to stop at entry (either directly or through Break at).</summary>
-	public bool EffectiveStopAtEntry => StopAtEntry || BreakAt != DapBreakAtKind.DontBreak;
+	public bool EffectiveStopAtEntry => StopAtEntry || BreakAt != DapBreakAtKind.DontBreak || BreakAt == DapBreakAtKind.CreateProcess;
+
+	// Engine-specific connection and launch options (Mono/Unity soft debugger and CorDebug).
+	public string? ConnectionAddress { get; init; }
+	public int? ConnectionPort { get; init; }
+	public bool ProcessIsSuspended { get; init; }
+	public string? MonoExecutablePath { get; init; }
+	public bool PropertyEvalAndFunctionCalls { get; init; } = true;
+	public bool UseStringConversionFunction { get; init; } = true;
+	public bool EnableManagedDebuggingAssistants { get; init; }
+	public bool IgnoreBreakInstructions { get; init; }
+	public bool AsyncDebugging { get; init; } = true;
+	public bool StepOverPropertiesAndOperators { get; init; } = true;
+	public bool SuppressJitOptimizationProgramModules { get; init; }
+	public bool SuppressJitOptimizationSystemModules { get; init; }
+	public bool UseMemoryModules { get; init; }
+	public bool PreventManagedDebuggerDetection { get; init; } = true;
+	public bool BreakAllProcesses { get; init; } = true;
+	public string EvaluatorLanguage { get; init; } = "C#";
 }
 
 /// <summary>One entry of the DAP <c>setExceptionBreakpoints.filterOptions</c> array.</summary>
@@ -1066,7 +1092,21 @@ public sealed record DebuggerOutputCategoryOptions(
 	bool ShowModuleEvents = true,
 	bool ShowThreadEvents = true,
 	bool ShowProcessEvents = true,
-	bool ShowExceptionEvents = true);
+	bool ShowExceptionEvents = true)
+{
+	/// <summary>Show module-load messages independently from module-unload messages (baseline Output logger).</summary>
+	public bool ShowModuleLoadEvents { get; init; } = true;
+	/// <summary>Show module-unload messages independently from module-load messages (baseline Output logger).</summary>
+	public bool ShowModuleUnloadEvents { get; init; } = true;
+	/// <summary>Show step-filtering messages emitted while stepping over filtered code.</summary>
+	public bool ShowStepFilteringMessages { get; init; } = true;
+	/// <summary>Show Managed Debugging Assistant (MDA) messages.</summary>
+	public bool ShowMdaMessages { get; init; } = true;
+	/// <summary>Show process exit messages.</summary>
+	public bool ShowProcessExitEvents { get; init; } = true;
+	/// <summary>Show thread exit messages.</summary>
+	public bool ShowThreadExitEvents { get; init; } = true;
+}
 
 /// <summary>
 /// Defaults for the Debugger window. The settings page can construct this record to apply user
@@ -1164,6 +1204,10 @@ public sealed record DebuggerSettingsOptions
 	public bool CallStackShowReturnType { get; init; } = true;
 	public bool CallStackShowTokens { get; init; } = true;
 	public bool CallStackShowIntrinsicKeywords { get; init; } = true;
+	public bool CallStackShowFunctionOffset { get; init; } = true;
+	public string CallStackLanguage { get; init; } = "C#";
+	public string EvaluatorLanguage { get; init; } = "C#";
+	public string RuntimeLanguage { get; init; } = ".NET";
 
 	/// <summary>Default output category visibility used when creating <see cref="DebuggerWindowOptions"/>.</summary>
 	public DebuggerOutputCategoryOptions OutputCategories { get; init; } = new();
@@ -1227,6 +1271,8 @@ public static class DebuggerSettingsKeys
 	public const string CallStackShowReturnType = "DebuggerCallStackShowReturnType";
 	public const string CallStackShowTokens = "DebuggerCallStackShowTokens";
 	public const string CallStackShowIntrinsicKeywords = "DebuggerCallStackShowIntrinsicKeywords";
+	public const string CallStackShowFunctionOffset = "DebuggerCallStackShowFunctionOffset";
+	public const string CallStackLanguage = "DebuggerCallStackLanguage";
 }
 
 /// <summary>
@@ -1375,7 +1421,15 @@ public sealed record DebuggerModuleInfo(
 	string? SymbolStatus = null,
 	bool? IsOptimized = null,
 	bool? IsUserCode = null,
-	string? Version = null);
+	string? Version = null,
+	ulong? Address = null,
+	ulong? Size = null,
+	bool? IsDynamic = null,
+	bool? IsInMemory = null,
+	int? LoadOrder = null,
+	string? AppDomainName = null,
+	string? ProcessName = null,
+	int ProcessId = 0);
 
 /// <summary>
 /// Module list support layered on top of <see cref="IAdvancedDapDebuggerService"/>. netcoredbg
@@ -1396,6 +1450,15 @@ public sealed record DebuggerProcessDetails(
 	string? Architecture = null,
 	string? FileName = null)
 {
+	/// <summary>True when the process looks like a Unity player/editor (Mono soft debugger target).</summary>
+	public bool IsUnity { get; init; }
+	/// <summary>True when the process hosts the Mono runtime (Mono soft debugger target).</summary>
+	public bool IsMono { get; init; }
+	/// <summary>Detected debugger engine id (for example <c>Unity</c>, <c>Unity Connect</c>, <c>.NET</c>).</summary>
+	public string? DetectedEngineId { get; init; }
+	/// <summary>Debugger agent address/port parsed from the command line or Unity default, when known.</summary>
+	public string? DebuggerAgentAddress { get; init; }
+	public int? DebuggerAgentPort { get; init; }
 	public int Id => Summary.Id;
 	public string Name => Summary.Name;
 	public string? CommandLine => Summary.CommandLine;
@@ -1993,13 +2056,32 @@ public static class DebugProgramEngines
 	public const string Unity = "Unity";
 	public const string UnityConnect = "Unity Connect";
 
+	/// <summary>
+	/// All baseline debug engines. The engines are all backed by real debugger implementations:
+	/// .NET uses netcoredbg (CoreCLR DAP), .NET Framework uses the CLR (CorDebug on Windows) or
+	/// Mono's soft debugger for .NET Framework assemblies on Unix, Unity launches the player with
+	/// the Mono debugger-agent environment variables, and Unity Connect connects to the Mono soft
+	/// debugger port exposed by a Unity/Mono process.
+	/// </summary>
 	public static IReadOnlyList<DebugProgramEngineDefinition> All { get; } = new[]
 	{
-		new DebugProgramEngineDefinition(DotNetFramework, DotNetFramework, IsAvailable: false, "The .NET Framework CLR debugger (CorDebug) is Windows-only and not bundled. Use .NET (netcoredbg) on Linux and Windows."),
+		new DebugProgramEngineDefinition(DotNetFramework, DotNetFramework, IsAvailable: true),
 		new DebugProgramEngineDefinition(DotNet, DotNet, IsAvailable: true),
-		new DebugProgramEngineDefinition(Unity, Unity, IsAvailable: false, "The Unity/Mono debugger engine is not included in this build."),
-		new DebugProgramEngineDefinition(UnityConnect, UnityConnect, IsAvailable: false, "Unity Connect (Mono soft debugger) is not included in this build."),
+		new DebugProgramEngineDefinition(Unity, Unity, IsAvailable: true),
+		new DebugProgramEngineDefinition(UnityConnect, UnityConnect, IsAvailable: true),
 	};
+
+	/// <summary>Returns true when <paramref name="id"/> is one of the built-in engines.</summary>
+	public static bool IsKnown(string? id) => All.Any(e => string.Equals(e.Id, id, StringComparison.Ordinal));
+
+	/// <summary>Returns true when the engine uses a Mono/Unity soft-debugger connection.</summary>
+	public static bool IsMonoEngine(string? id) =>
+		string.Equals(id, Unity, StringComparison.Ordinal) ||
+		string.Equals(id, UnityConnect, StringComparison.Ordinal) ||
+		(string.Equals(id, DotNetFramework, StringComparison.Ordinal) && !OperatingSystem.IsWindows());
+
+	/// <summary>Returns true when the engine connects to an already listening debugger agent port.</summary>
+	public static bool IsConnectEngine(string? id) => string.Equals(id, UnityConnect, StringComparison.Ordinal);
 
 	public static DebugProgramEngineDefinition Find(string? id) =>
 		All.FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.Ordinal)) ??
@@ -2054,7 +2136,13 @@ public sealed record DebugProgramCachedOptions(
 	bool UseHost,
 	string? HostPath,
 	string? HostArguments,
-	int ConnectionTimeoutSeconds);
+	int ConnectionTimeoutSeconds)
+{
+	public string? ConnectionAddress { get; init; }
+	public int? ConnectionPort { get; init; }
+	public bool ProcessIsSuspended { get; init; }
+	public string? MonoExecutablePath { get; init; }
+}
 
 /// <summary>Per-file options cache used by the Debug Program dialog (baseline DebugProgramMru/Roslyn options cache).</summary>
 public sealed class DebugProgramOptionsCache
@@ -2327,7 +2415,13 @@ public sealed record DapModuleBreakpointSpec(
 	bool Enabled = true,
 	int Order = 0,
 	DapModuleBreakpointKind Kind = DapModuleBreakpointKind.PauseOnLoad,
-	string? FunctionName = null)
+	string? FunctionName = null,
+	bool? IsDynamic = null,
+	bool? IsInMemory = null,
+	bool? IsLoaded = null,
+	int? ModuleLoadOrder = null,
+	string? AppDomainName = null,
+	string? ProcessName = null)
 {
 	public string KindDisplay => Kind == DapModuleBreakpointKind.FunctionBreakpoint
 		? $"Function: {FunctionName}"
@@ -2372,17 +2466,32 @@ public static class DapModuleBreakpointMatcher
 	}
 
 	public static bool Matches(DapModuleBreakpointSpec spec, string? moduleName, string? modulePath)
+		=> Matches(spec, moduleName, modulePath, moduleInfo: null);
+
+	/// <summary>Matches a module breakpoint including optional process/appdomain/flags/load-order filters.</summary>
+	public static bool Matches(DapModuleBreakpointSpec spec, string? moduleName, string? modulePath, DebuggerModuleInfo? moduleInfo)
 	{
 		if (spec is null || !spec.Enabled)
 			return false;
 		bool hasName = !string.IsNullOrWhiteSpace(spec.NamePattern);
 		bool hasPath = !string.IsNullOrWhiteSpace(spec.PathPattern);
-		if (!hasName && !hasPath)
+		if (!hasName && !hasPath && spec.IsDynamic is null && spec.IsInMemory is null && spec.IsLoaded is null &&
+			string.IsNullOrWhiteSpace(spec.AppDomainName) && string.IsNullOrWhiteSpace(spec.ProcessName) && spec.ModuleLoadOrder is null)
 			return false;
 		if (hasName && !IsMatch(spec.NamePattern, moduleName))
 			return false;
 		if (hasPath && !IsMatch(spec.PathPattern, modulePath))
 			return false;
+		if (moduleInfo is not null)
+		{
+			if (spec.IsDynamic is not null && spec.IsDynamic != moduleInfo.IsDynamic) return false;
+			if (spec.IsInMemory is not null && spec.IsInMemory != moduleInfo.IsInMemory) return false;
+			if (spec.IsLoaded is not null && moduleInfo.Address is null && spec.IsLoaded == true) return false;
+			if (spec.IsLoaded is not null && moduleInfo.Address is not null && spec.IsLoaded == false) return false;
+			if (spec.ModuleLoadOrder is not null && spec.ModuleLoadOrder != moduleInfo.LoadOrder) return false;
+			if (!string.IsNullOrWhiteSpace(spec.AppDomainName) && !IsMatch(spec.AppDomainName, moduleInfo.AppDomainName)) return false;
+			if (!string.IsNullOrWhiteSpace(spec.ProcessName) && !IsMatch(spec.ProcessName, moduleInfo.ProcessName)) return false;
+		}
 		return true;
 	}
 }
@@ -2476,6 +2585,12 @@ public sealed class SavedDebuggerModuleBreakpoint
 	public int Order { get; set; }
 	public int Kind { get; set; }
 	public string? FunctionName { get; set; }
+	public bool? IsDynamic { get; set; }
+	public bool? IsInMemory { get; set; }
+	public bool? IsLoaded { get; set; }
+	public int? ModuleLoadOrder { get; set; }
+	public string? AppDomainName { get; set; }
+	public string? ProcessName { get; set; }
 
 	public DapModuleBreakpointSpec ToSpec() => new(
 		NamePattern,
@@ -2483,7 +2598,13 @@ public sealed class SavedDebuggerModuleBreakpoint
 		Enabled,
 		Order,
 		Kind == (int)DapModuleBreakpointKind.FunctionBreakpoint ? DapModuleBreakpointKind.FunctionBreakpoint : DapModuleBreakpointKind.PauseOnLoad,
-		FunctionName);
+		FunctionName,
+		IsDynamic,
+		IsInMemory,
+		IsLoaded,
+		ModuleLoadOrder,
+		AppDomainName,
+		ProcessName);
 
 	public static SavedDebuggerModuleBreakpoint FromSpec(DapModuleBreakpointSpec spec) => new()
 	{
@@ -2493,6 +2614,12 @@ public sealed class SavedDebuggerModuleBreakpoint
 		Order = spec.Order,
 		Kind = (int)spec.Kind,
 		FunctionName = spec.FunctionName,
+		IsDynamic = spec.IsDynamic,
+		IsInMemory = spec.IsInMemory,
+		IsLoaded = spec.IsLoaded,
+		ModuleLoadOrder = spec.ModuleLoadOrder,
+		AppDomainName = spec.AppDomainName,
+		ProcessName = spec.ProcessName,
 	};
 }
 
@@ -2510,6 +2637,10 @@ public sealed class SavedDebugProgramOptions
 	public string? HostPath { get; set; }
 	public string? HostArguments { get; set; }
 	public int ConnectionTimeoutSeconds { get; set; }
+	public string? ConnectionAddress { get; set; }
+	public int? ConnectionPort { get; set; }
+	public bool ProcessIsSuspended { get; set; }
+	public string? MonoExecutablePath { get; set; }
 }
 
 // -------------------------------------------------------------------------
@@ -2773,6 +2904,29 @@ public interface IDapExtendedDebuggerService : IAdvancedDapDebuggerService
 
 	/// <summary>Capability-gated engine edit-and-continue operation; reports an honest unsupported error when unavailable.</summary>
 	Task<DebugEngineOperationResult> ApplyEditAndContinueAsync(IReadOnlyList<DebugManagedEdit> edits, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Writes live process memory back to the debuggee (DAP writeMemory when advertised, otherwise OS process memory write).</summary>
+public interface IDapMemoryWriteService
+{
+	Task<DebugMemoryWriteResult> WriteMemoryAsync(ulong address, byte[] bytes, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Result of writing process memory.</summary>
+public sealed record DebugMemoryWriteResult(
+	bool Success,
+	ulong Address,
+	int Count,
+	string? Error = null,
+	bool Unsupported = false,
+	string? Source = null);
+
+/// <summary>Language-aware expression evaluation (C# and Visual Basic frontends over the DAP evaluator).</summary>
+public interface IDapEvaluatorLanguageService
+{
+	/// <summary>Supported evaluator languages (display names).</summary>
+	IReadOnlyList<string> EvaluatorLanguages { get; }
+	Task<DebugEvaluateResult> EvaluateInLanguageAsync(int frameId, string expression, string language, CancellationToken cancellationToken = default);
 }
 
 // -------------------------------------------------------------------------

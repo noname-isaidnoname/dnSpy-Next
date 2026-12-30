@@ -201,11 +201,14 @@ public sealed class DapDebuggerParity2Tests
 		Assert.True(dotNet.IsAvailable);
 		Assert.Equal(DebugProgramEngines.DotNet, dotNet.Id);
 		var framework = DebugProgramEngines.Find(DebugProgramEngines.DotNetFramework);
-		Assert.False(framework.IsAvailable);
-		Assert.Contains("Windows", framework.UnavailableReason);
-		Assert.Contains("unavailable", framework.ComboLabel);
-		Assert.False(DebugProgramEngines.Find(DebugProgramEngines.Unity).IsAvailable);
-		Assert.False(DebugProgramEngines.Find(DebugProgramEngines.UnityConnect).IsAvailable);
+		Assert.True(framework.IsAvailable);
+		Assert.Null(framework.UnavailableReason);
+		Assert.Equal(".NET Framework", framework.ComboLabel);
+		Assert.True(DebugProgramEngines.Find(DebugProgramEngines.Unity).IsAvailable);
+		Assert.True(DebugProgramEngines.Find(DebugProgramEngines.UnityConnect).IsAvailable);
+		Assert.True(DebugProgramEngines.IsKnown(DebugProgramEngines.Unity));
+		Assert.True(DebugProgramEngines.IsMonoEngine(DebugProgramEngines.Unity));
+		Assert.True(DebugProgramEngines.IsConnectEngine(DebugProgramEngines.UnityConnect));
 		Assert.True(DebugProgramEngines.Find("does-not-exist").IsAvailable);
 		Assert.Equal(DebugProgramEngines.DotNet, DebugProgramEngines.Find("does-not-exist").Id);
 

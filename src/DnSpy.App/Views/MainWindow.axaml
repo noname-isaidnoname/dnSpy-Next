@@ -489,8 +489,15 @@
                 <Separator />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0174}" InputGesture="F5" Click="DebugContinue_Click" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0175}" InputGesture="Ctrl+Alt+Pause" Click="DebugPause_Click" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_2010}" Click="DebugContinueAll_Click" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_2011}" Click="DebugBreakAll_Click" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0176}" InputGesture="Shift+F5" Click="DebugStop_Click" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_2012}" Click="DebugDetachAll_Click" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_2013}" Click="DebugTerminateAll_Click" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0177}" InputGesture="Ctrl+Shift+F5" Click="DebugRestart_Click" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_2014}" InputGesture="Ctrl+Alt+F11" Click="DebugStepIntoCurrentProcess_Click" IsVisible="{Binding DebuggerBreakAllProcessesDisabled}" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_2015}" InputGesture="Ctrl+Alt+F10" Click="DebugStepOverCurrentProcess_Click" IsVisible="{Binding DebuggerBreakAllProcessesDisabled}" />
+                <MenuItem Header="{DynamicResource Loc_Recreated_2016}" InputGesture="Ctrl+Shift+Alt+F11" Click="DebugStepOutCurrentProcess_Click" IsVisible="{Binding DebuggerBreakAllProcessesDisabled}" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0178}" InputGesture="F11" Click="DebugStepInto_Click" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0179}" InputGesture="F10" Click="DebugStepOver_Click" />
                 <MenuItem Header="{DynamicResource Loc_Recreated_0180}" InputGesture="Shift+F11" Click="DebugStepOut_Click" />

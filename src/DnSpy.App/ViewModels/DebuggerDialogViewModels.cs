@@ -1023,6 +1023,10 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 	private string _hostPath = "";
 	private string _hostArguments = "exec";
 	private string _connectionTimeoutText = "0";
+	private string _connectionAddress = "127.0.0.1";
+	private string _connectionPortText = "0";
+	private bool _processIsSuspended;
+	private string _monoExecutablePath = "";
 	private string? _programPathError;
 	private string? _hostPathError;
 	private string? _errorText;
@@ -1121,8 +1125,18 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 				OnPropertyChanged(nameof(SelectedEngine));
 				OnPropertyChanged(nameof(SelectedEngineName));
 				OnPropertyChanged(nameof(IsNetEnginePage));
+				OnPropertyChanged(nameof(IsFrameworkEnginePage));
+				OnPropertyChanged(nameof(IsUnityEnginePage));
+				OnPropertyChanged(nameof(IsUnityConnectEnginePage));
+				OnPropertyChanged(nameof(IsMonoEnginePage));
+				OnPropertyChanged(nameof(IsConnectEnginePage));
+				OnPropertyChanged(nameof(ShowMonoExecutableField));
+				OnPropertyChanged(nameof(ShowProcessSuspendedField));
+				OnPropertyChanged(nameof(ShowConnectionPortField));
 				OnPropertyChanged(nameof(IsUnavailableEngine));
 				OnPropertyChanged(nameof(EngineNote));
+				if (IsUnityConnectEnginePage && _connectionPortText == "0")
+					ConnectionPortText = "55555";
 				Validate();
 			}
 		}
@@ -1131,11 +1145,26 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 	public DebugProgramEngineDefinition SelectedEngine => Engines[_selectedEngineIndex];
 	public string SelectedEngineName => SelectedEngine.Id;
 	public bool IsNetEnginePage => string.Equals(SelectedEngine.Id, DebugProgramEngines.DotNet, StringComparison.Ordinal);
-	public bool IsUnavailableEngine => !SelectedEngine.IsAvailable;
+	public bool IsFrameworkEnginePage => string.Equals(SelectedEngine.Id, DebugProgramEngines.DotNetFramework, StringComparison.Ordinal);
+	public bool IsUnityEnginePage => string.Equals(SelectedEngine.Id, DebugProgramEngines.Unity, StringComparison.Ordinal);
+	public bool IsUnityConnectEnginePage => string.Equals(SelectedEngine.Id, DebugProgramEngines.UnityConnect, StringComparison.Ordinal);
+	public bool IsMonoEnginePage => !IsNetEnginePage;
+	public bool IsConnectEnginePage => IsUnityConnectEnginePage || IsFrameworkEnginePage && !OperatingSystem.IsWindows();
+	public bool IsUnavailableEngine => false;
+	public bool ShowMonoExecutableField => IsUnityEnginePage || IsFrameworkEnginePage && !OperatingSystem.IsWindows();
+	public bool ShowProcessSuspendedField => IsUnityConnectEnginePage;
+	public bool ShowConnectionPortField => IsMonoEnginePage && !IsConnectEnginePage;
 
-	public string EngineNote => SelectedEngine.IsAvailable
-		? "Debug engine: .NET programs are launched through the netcoredbg DAP adapter (dotnet host)."
-		: SelectedEngine.UnavailableReason ?? "This debug engine is not available in this build.";
+	public string EngineNote => SelectedEngine.Id switch
+	{
+		DebugProgramEngines.DotNet => "Debug engine: .NET programs are launched through the netcoredbg DAP adapter (dotnet host).",
+		DebugProgramEngines.DotNetFramework => OperatingSystem.IsWindows()
+			? "Debug engine: .NET Framework programs are debugged through the Windows CLR CorDebug engine."
+			: "Debug engine: .NET Framework assemblies run on Mono and are debugged through Mono's soft debugger.",
+		DebugProgramEngines.Unity => "Debug engine: launches the Unity player with Mono debugger-agent environment variables (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) and connects to its soft debugger.",
+		DebugProgramEngines.UnityConnect => "Debug engine: connects to a running Unity/Mono debugger agent (default port 55555, the Unity patched mono.dll port).",
+		_ => SelectedEngine.UnavailableReason ?? "This debug engine is not available in this build.",
+	};
 
 	// ---- Runtime Version ----
 
@@ -1190,9 +1219,9 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 	public string BreakAtNote => BreakAtKind switch
 	{
 		DapBreakAtKind.DontBreak => "Starts the program without stopping at entry.",
-		DapBreakAtKind.EntryPoint => "Stops at the program entry point (DAP stopAtEntry=true).",
-		DapBreakAtKind.CreateProcess => "CreateProcess is disabled: the netcoredbg adapter has no create-process break event. Choose Don't Break, Entry Point or Module .cctor or Entry Point.",
-		DapBreakAtKind.ModuleCctorOrEntryPoint => "Stops at entry (stopAtEntry=true) and sets a real DAP function breakpoint on the program entry point / module .cctor derived from the workspace metadata.",
+		DapBreakAtKind.EntryPoint => "Stops at the program entry point (stopAtEntry=true / VM start).",
+		DapBreakAtKind.CreateProcess => "Stops at process creation: the debug engine pauses as early as it can (process creation event for CorDebug/Mono, earliest launch stop for netcoredbg).",
+		DapBreakAtKind.ModuleCctorOrEntryPoint => "Stops at entry (stopAtEntry=true) and sets a real function breakpoint on the program entry point / module .cctor derived from the workspace metadata.",
 		_ => "",
 	};
 
@@ -1257,6 +1286,42 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 		set
 		{
 			if (SetProperty(ref _connectionTimeoutText, value ?? ""))
+				Validate();
+		}
+	}
+
+	public string ConnectionAddress
+	{
+		get => _connectionAddress;
+		set
+		{
+			if (SetProperty(ref _connectionAddress, value ?? ""))
+				Validate();
+		}
+	}
+
+	public string ConnectionPortText
+	{
+		get => _connectionPortText;
+		set
+		{
+			if (SetProperty(ref _connectionPortText, value ?? ""))
+				Validate();
+		}
+	}
+
+	public bool ProcessIsSuspended
+	{
+		get => _processIsSuspended;
+		set => SetProperty(ref _processIsSuspended, value);
+	}
+
+	public string MonoExecutablePath
+	{
+		get => _monoExecutablePath;
+		set
+		{
+			if (SetProperty(ref _monoExecutablePath, value ?? ""))
 				Validate();
 		}
 	}
@@ -1350,6 +1415,14 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			OnPropertyChanged(nameof(HostArguments));
 			_connectionTimeoutText = cached.ConnectionTimeoutSeconds.ToString(CultureInfo.InvariantCulture);
 			OnPropertyChanged(nameof(ConnectionTimeoutText));
+			_connectionAddress = cached.ConnectionAddress ?? "127.0.0.1";
+			OnPropertyChanged(nameof(ConnectionAddress));
+			_connectionPortText = (cached.ConnectionPort ?? 0).ToString(CultureInfo.InvariantCulture);
+			OnPropertyChanged(nameof(ConnectionPortText));
+			_processIsSuspended = cached.ProcessIsSuspended;
+			OnPropertyChanged(nameof(ProcessIsSuspended));
+			_monoExecutablePath = cached.MonoExecutablePath ?? "";
+			OnPropertyChanged(nameof(MonoExecutablePath));
 		}
 		finally
 		{
@@ -1490,6 +1563,13 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 				hostPath = _hostPath.Trim();
 			}
 		}
+		int? connectionPort = int.TryParse((_connectionPortText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedPort) ? parsedPort : null;
+		string? monoPath = null;
+		if (ShowMonoExecutableField && !string.IsNullOrWhiteSpace(_monoExecutablePath))
+		{
+			try { monoPath = Path.GetFullPath(_monoExecutablePath.Trim()); }
+			catch { monoPath = _monoExecutablePath.Trim(); }
+		}
 		request = new DapLaunchRequest(
 			fullPath,
 			string.IsNullOrWhiteSpace(_arguments) ? null : _arguments,
@@ -1502,7 +1582,13 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			_useHost,
 			hostPath,
 			string.IsNullOrWhiteSpace(_hostArguments) ? null : _hostArguments,
-			timeout);
+			timeout)
+		{
+			ConnectionAddress = string.IsNullOrWhiteSpace(_connectionAddress) ? "127.0.0.1" : _connectionAddress.Trim(),
+			ConnectionPort = connectionPort,
+			ProcessIsSuspended = _processIsSuspended,
+			MonoExecutablePath = monoPath,
+		};
 		_optionsCache.Store(fullPath, new DebugProgramCachedOptions(
 			request.Arguments,
 			request.WorkingDirectory,
@@ -1513,7 +1599,13 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 			request.UseHost,
 			request.HostPath,
 			request.HostArguments,
-			request.ConnectionTimeoutSeconds));
+			request.ConnectionTimeoutSeconds)
+		{
+			ConnectionAddress = request.ConnectionAddress,
+			ConnectionPort = request.ConnectionPort,
+			ProcessIsSuspended = request.ProcessIsSuspended,
+			MonoExecutablePath = request.MonoExecutablePath,
+		});
 		error = null;
 		return true;
 	}
@@ -1526,9 +1618,6 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 
 		if (!SelectedEngine.IsAvailable)
 			error = EngineNote;
-
-		if (error is null && BreakAtKind == DapBreakAtKind.CreateProcess)
-			error = "CreateProcess is not supported by the netcoredbg adapter (disabled). Choose another Break at option.";
 
 		if (string.IsNullOrWhiteSpace(_programPath))
 		{
@@ -1615,6 +1704,29 @@ public sealed class DebugProgramDialogViewModel : ObservableObject
 		{
 			if (!int.TryParse(_connectionTimeoutText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int timeout) || timeout < 0)
 				error = "Timeout must be a non-negative integer number of seconds.";
+		}
+
+		if (error is null && IsMonoEnginePage)
+		{
+			if (!int.TryParse((_connectionPortText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int port) || port < 0 || port > 65535)
+				error = "Connection port must be between 0 (auto) and 65535.";
+			if (error is null && IsUnityConnectEnginePage && port <= 0)
+				error = "Unity Connect requires a positive connection port (default 55555).";
+			if (error is null && IsConnectEnginePage && string.IsNullOrWhiteSpace(_connectionAddress))
+				error = "Enter the debugger agent address (for example 127.0.0.1).";
+			if (error is null && ShowMonoExecutableField && !string.IsNullOrWhiteSpace(_monoExecutablePath))
+			{
+				try
+				{
+					string fullMono = Path.GetFullPath(_monoExecutablePath.Trim());
+					if (!File.Exists(fullMono))
+						error = $"Mono executable not found: {fullMono}";
+				}
+				catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+				{
+					error = $"Invalid mono executable path: {ex.Message}";
+				}
+			}
 		}
 
 		if (error is null && !Environment.TryGetVariables(out _, out string? envError))
@@ -2508,6 +2620,10 @@ public sealed class AttachProcessItemViewModel
 	private readonly string? _title;
 	private readonly string? _architecture;
 	private readonly string? _fileName;
+	private readonly bool _isMono;
+	private readonly bool _isUnity;
+	private readonly string? _engineId;
+	private readonly string? _agentText;
 
 	public AttachProcessItemViewModel(ProcessSummary process)
 		: this(new DebuggerProcessDetails(process))
@@ -2521,6 +2637,13 @@ public sealed class AttachProcessItemViewModel
 		_title = details.Title;
 		_architecture = details.Architecture;
 		_fileName = details.FileName;
+		_isMono = details.IsMono || string.Equals(details.DetectedEngineId, DebugProgramEngines.DotNetFramework, StringComparison.Ordinal) ||
+			(!string.IsNullOrWhiteSpace(details.Summary.Name) && details.Summary.Name.StartsWith("mono", StringComparison.OrdinalIgnoreCase));
+		_isUnity = details.IsUnity || string.Equals(details.DetectedEngineId, DebugProgramEngines.UnityConnect, StringComparison.Ordinal) ||
+			string.Equals(details.DetectedEngineId, DebugProgramEngines.Unity, StringComparison.Ordinal);
+		_engineId = details.DetectedEngineId;
+		if (details.DebuggerAgentPort is { } agentPort)
+			_agentText = (string.IsNullOrWhiteSpace(details.DebuggerAgentAddress) ? "127.0.0.1" : details.DebuggerAgentAddress) + ":" + agentPort.ToString(CultureInfo.InvariantCulture);
 	}
 
 	public ProcessSummary Process { get; }
@@ -2528,18 +2651,21 @@ public sealed class AttachProcessItemViewModel
 	public string Name => Process.Name ?? "";
 	public string CommandLine => Process.CommandLine ?? "";
 	public bool IsDotNet => Process.IsDotNet;
-	public bool IsAttachable => Process.IsDotNet && Process.Id > 0;
+	public bool IsMono => _isMono;
+	public bool IsUnity => _isUnity;
+	public string? DetectedEngineId => _engineId;
+	public bool IsAttachable => (Process.IsDotNet || _isMono || _isUnity) && Process.Id > 0;
 	public string DisabledReason => IsAttachable
 		? ""
-		: OperatingSystem.IsWindows()
-			? "Not a managed .NET process (detected via process modules and executable). netcoredbg can only attach to .NET processes."
-			: "Not a managed .NET process (detected via /proc/PID/maps and exe). netcoredbg can only attach to .NET processes.";
+		: "Not a managed .NET, Mono, Unity or .NET Framework process. Supported attach targets are CoreCLR (.NET), Mono, Unity players/editors, and Windows .NET Framework CLR processes.";
 	public string? RuntimeVersion => Process.RuntimeVersion;
 	public string IdText => Process.Id.ToString(CultureInfo.InvariantCulture);
-	public string TypeText => Process.IsDotNet ? "Managed (.NET)" : "Native";
-	public string RuntimeText => string.IsNullOrWhiteSpace(Process.RuntimeVersion)
-		? (Process.IsDotNet ? ".NET" : "—")
-		: Process.RuntimeVersion!;
+	public string TypeText => _isUnity ? "Unity (Mono)" : _isMono ? "Mono (.NET Framework)" : Process.IsDotNet ? "Managed (.NET)" : "Native";
+	public string RuntimeText => !string.IsNullOrWhiteSpace(_agentText)
+		? (_engineId ?? "Debugger agent") + " @ " + _agentText
+		: string.IsNullOrWhiteSpace(Process.RuntimeVersion)
+			? (Process.IsDotNet ? ".NET" : _isUnity ? DebugProgramEngines.UnityConnect : _isMono ? DebugProgramEngines.DotNetFramework : "—")
+			: Process.RuntimeVersion!;
 	public string CommandLineText => string.IsNullOrWhiteSpace(Process.CommandLine) ? "—" : Process.CommandLine!;
 	public string TitleText => string.IsNullOrWhiteSpace(_title) ? "—" : _title!;
 	public string ArchitectureText => string.IsNullOrWhiteSpace(_architecture) ? "—" : _architecture!;
@@ -2809,26 +2935,62 @@ public sealed class AttachToProcessDialogViewModel : ObservableObject
 // Modules window
 // -------------------------------------------------------------------------
 
-public sealed class ModuleRowViewModel
+public sealed class ModuleRowViewModel : ObservableObject
 {
+	private DebuggerModuleInfo _module;
+	private string _resolvedPath;
+
 	public ModuleRowViewModel(DebuggerModuleInfo module)
 	{
-		Module = module;
+		_module = module ?? throw new ArgumentNullException(nameof(module));
+		_resolvedPath = module.Path ?? "";
 	}
 
-	public DebuggerModuleInfo Module { get; }
-	public string Id => Module.Id;
-	public string Name => string.IsNullOrWhiteSpace(Module.Name) ? "(unnamed)" : Module.Name;
-	public string Path => string.IsNullOrWhiteSpace(Module.Path) ? "—" : Module.Path;
-	public string SymbolStatusText => string.IsNullOrWhiteSpace(Module.SymbolStatus) ? "—" : Module.SymbolStatus!;
-	public string OptimizedText => Module.IsOptimized switch { true => "Yes", false => "No", _ => "—" };
-	public string UserCodeText => Module.IsUserCode switch { true => "Yes", false => "No", _ => "—" };
-	public string VersionText => string.IsNullOrWhiteSpace(Module.Version) ? "—" : Module.Version!;
+	public DebuggerModuleInfo Module => _module;
+	public void UpdateModule(DebuggerModuleInfo module)
+	{
+		if (module is null)
+			return;
+		_module = module;
+		_resolvedPath = module.Path ?? "";
+		foreach (string property in new[]
+		{
+			nameof(Name), nameof(Path), nameof(SymbolStatusText), nameof(OptimizedText), nameof(UserCodeText),
+			nameof(VersionText), nameof(AddressText), nameof(SizeText), nameof(DynamicText), nameof(LoadOrderText),
+			nameof(AppDomainText), nameof(ProcessText), nameof(CanShowInMemory), nameof(CanLoadFromMemory), nameof(LoadMemoryNote),
+		})
+			OnPropertyChanged(property);
+	}
 
-	public string[] SearchValues => new[] { Name, Path, SymbolStatusText, VersionText };
+	public string Id => _module.Id;
+	public string Name => string.IsNullOrWhiteSpace(_module.Name) ? "(unnamed)" : _module.Name;
+	public string Path => string.IsNullOrWhiteSpace(_resolvedPath) ? "—" : _resolvedPath;
+	public string SymbolStatusText => string.IsNullOrWhiteSpace(_module.SymbolStatus) ? "—" : _module.SymbolStatus!;
+	public string OptimizedText => _module.IsOptimized switch { true => "Yes", false => "No", _ => "—" };
+	public string UserCodeText => _module.IsUserCode switch { true => "Yes", false => "No", _ => "—" };
+	public string VersionText => string.IsNullOrWhiteSpace(_module.Version) ? "—" : _module.Version!;
+	public string AddressText => _module.Address is { } address && address != 0 ? "0x" + address.ToString("X") : "—";
+	public string SizeText => _module.Size is { } size && size != 0 ? "0x" + size.ToString("X") : "—";
+	public string DynamicText => _module.IsDynamic switch { true => "Yes", false => "No", _ => "—" };
+	public string LoadOrderText => _module.LoadOrder is { } order ? order.ToString(CultureInfo.InvariantCulture) : "—";
+	public string AppDomainText => string.IsNullOrWhiteSpace(_module.AppDomainName) ? "—" : _module.AppDomainName!;
+	public string ProcessText => string.IsNullOrWhiteSpace(_module.ProcessName)
+		? (_module.ProcessId > 0 ? _module.ProcessId.ToString(CultureInfo.InvariantCulture) : "—")
+		: _module.ProcessId > 0 ? $"{_module.ProcessName} ({_module.ProcessId})" : _module.ProcessName!;
+	public bool CanShowInMemory => _module.Address is { } address && address != 0;
+	public bool CanLoadFromMemory => CanShowInMemory && _module.Size is > 0;
+	public string LoadMemoryNote => CanShowInMemory
+		? $"Open {Name} from process memory at 0x{_module.Address:X}."
+		: "Open a debug session and refresh with module ranges to resolve a live module address.";
+
+	public string[] SearchValues => new[]
+	{
+		Name, Path, SymbolStatusText, VersionText, AddressText, SizeText, DynamicText,
+		AppDomainText, ProcessText, LoadOrderText,
+	};
 
 	public bool Matches(string? filter) =>
-		DebuggerColumnSearch.Matches(filter, SearchValues, new[] { "n", "p", "s", "v" });
+		DebuggerColumnSearch.Matches(filter, SearchValues, new[] { "n", "p", "s", "v", "a", "z", "d", "ad", "pr", "o" });
 }
 
 /// <summary>One editable module breakpoint row.</summary>
@@ -2840,6 +3002,12 @@ public sealed class ModuleBreakpointRowViewModel : ObservableObject
 	private int _order;
 	private int _kindIndex;
 	private string _functionName = "";
+	private bool? _isDynamic;
+	private bool? _isInMemory;
+	private bool? _isLoaded;
+	private int? _moduleLoadOrder;
+	private string _appDomainName = "";
+	private string _processName = "";
 	private readonly Action? _changed;
 
 	public ModuleBreakpointRowViewModel(Action? changed = null)
@@ -2856,6 +3024,12 @@ public sealed class ModuleBreakpointRowViewModel : ObservableObject
 		_order = spec.Order;
 		_kindIndex = spec.Kind == DapModuleBreakpointKind.FunctionBreakpoint ? 1 : 0;
 		_functionName = spec.FunctionName ?? "";
+		_isDynamic = spec.IsDynamic;
+		_isInMemory = spec.IsInMemory;
+		_isLoaded = spec.IsLoaded;
+		_moduleLoadOrder = spec.ModuleLoadOrder;
+		_appDomainName = spec.AppDomainName ?? "";
+		_processName = spec.ProcessName ?? "";
 	}
 
 	public static IReadOnlyList<string> Kinds { get; } = new[]
@@ -2863,8 +3037,10 @@ public sealed class ModuleBreakpointRowViewModel : ObservableObject
 		"Pause when module loads",
 		"Function breakpoint (.cctor / entry)",
 	};
+	public static IReadOnlyList<string> TriStateOptions { get; } = new[] { "Any", "Yes", "No" };
 
 	public IReadOnlyList<string> KindsList => Kinds;
+	public IReadOnlyList<string> TriStateList => TriStateOptions;
 
 	public string NamePattern
 	{
@@ -2904,15 +3080,94 @@ public sealed class ModuleBreakpointRowViewModel : ObservableObject
 		set { if (SetProperty(ref _functionName, value ?? "")) _changed?.Invoke(); }
 	}
 
+	public bool? IsDynamic
+	{
+		get => _isDynamic;
+		set { if (_isDynamic != value) { _isDynamic = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsDynamicIndex)); _changed?.Invoke(); } }
+	}
+
+	public int IsDynamicIndex
+	{
+		get => _isDynamic switch { true => 1, false => 2, null => 0 };
+		set => IsDynamic = IndexToNullable(value);
+	}
+
+	public bool? IsInMemory
+	{
+		get => _isInMemory;
+		set { if (_isInMemory != value) { _isInMemory = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsInMemoryIndex)); _changed?.Invoke(); } }
+	}
+
+	public int IsInMemoryIndex
+	{
+		get => _isInMemory switch { true => 1, false => 2, null => 0 };
+		set => IsInMemory = IndexToNullable(value);
+	}
+
+	public bool? IsLoaded
+	{
+		get => _isLoaded;
+		set { if (_isLoaded != value) { _isLoaded = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsLoadedIndex)); _changed?.Invoke(); } }
+	}
+
+	public int IsLoadedIndex
+	{
+		get => _isLoaded switch { true => 1, false => 2, null => 0 };
+		set => IsLoaded = IndexToNullable(value);
+	}
+
+	public int? ModuleLoadOrder
+	{
+		get => _moduleLoadOrder;
+		set
+		{
+			if (_moduleLoadOrder != value)
+			{
+				_moduleLoadOrder = value;
+				OnPropertyChanged();
+				OnPropertyChanged(nameof(ModuleLoadOrderText));
+				_changed?.Invoke();
+			}
+		}
+	}
+
+	public string ModuleLoadOrderText
+	{
+		get => _moduleLoadOrder?.ToString(CultureInfo.InvariantCulture) ?? "";
+		set
+		{
+			int? parsed = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) ? n : null;
+			ModuleLoadOrder = parsed;
+		}
+	}
+
+	public string AppDomainName
+	{
+		get => _appDomainName;
+		set { if (SetProperty(ref _appDomainName, value ?? "")) _changed?.Invoke(); }
+	}
+
+	public string ProcessName
+	{
+		get => _processName;
+		set { if (SetProperty(ref _processName, value ?? "")) _changed?.Invoke(); }
+	}
+
 	public DapModuleBreakpointSpec ToSpec() => new(
 		NamePattern.Trim(),
 		string.IsNullOrWhiteSpace(PathPattern) ? null : PathPattern.Trim(),
 		Enabled,
 		Order,
-		_isFunctionKind() ? DapModuleBreakpointKind.FunctionBreakpoint : DapModuleBreakpointKind.PauseOnLoad,
-		string.IsNullOrWhiteSpace(_functionName) ? null : _functionName.Trim());
+		_kindIndex == 1 ? DapModuleBreakpointKind.FunctionBreakpoint : DapModuleBreakpointKind.PauseOnLoad,
+		string.IsNullOrWhiteSpace(_functionName) ? null : _functionName.Trim(),
+		IsDynamic,
+		IsInMemory,
+		IsLoaded,
+		ModuleLoadOrder,
+		string.IsNullOrWhiteSpace(AppDomainName) ? null : AppDomainName.Trim(),
+		string.IsNullOrWhiteSpace(ProcessName) ? null : ProcessName.Trim());
 
-	private bool _isFunctionKind() => _kindIndex == 1;
+	private static bool? IndexToNullable(int index) => index switch { 1 => true, 2 => false, _ => null };
 }
 
 /// <summary>Editable module breakpoint list persisted in AppSettings.</summary>
@@ -2954,11 +3209,39 @@ public sealed class ModuleBreakpointsViewModel : ObservableObject
 
 	public IReadOnlyList<DapModuleBreakpointSpec> GetSpecs() =>
 		_items.OrderBy(i => i.Order).Select(i => i.ToSpec())
-			.Where(s => !string.IsNullOrWhiteSpace(s.NamePattern) || !string.IsNullOrWhiteSpace(s.PathPattern))
+			.Where(s => !string.IsNullOrWhiteSpace(s.NamePattern) || !string.IsNullOrWhiteSpace(s.PathPattern) ||
+				s.IsDynamic is not null || s.IsInMemory is not null || s.IsLoaded is not null || s.ModuleLoadOrder is not null ||
+				!string.IsNullOrWhiteSpace(s.AppDomainName) || !string.IsNullOrWhiteSpace(s.ProcessName))
 			.ToList();
 
 	public List<SavedDebuggerModuleBreakpoint> ExportSaved() =>
 		GetSpecs().Select(SavedDebuggerModuleBreakpoint.FromSpec).ToList();
+
+	/// <summary>Appends imported module breakpoints preserving their metadata/order (import XML).</summary>
+	public int ImportSaved(IEnumerable<SavedDebuggerModuleBreakpoint> imported)
+	{
+		int added = 0;
+		if (imported is null)
+			return 0;
+		foreach (var entry in imported)
+		{
+			if (entry is null)
+				continue;
+			var spec = entry.ToSpec();
+			if (string.IsNullOrWhiteSpace(spec.NamePattern) && string.IsNullOrWhiteSpace(spec.PathPattern) &&
+				spec.IsDynamic is null && spec.IsInMemory is null && spec.IsLoaded is null &&
+				spec.ModuleLoadOrder is null && string.IsNullOrWhiteSpace(spec.AppDomainName) && string.IsNullOrWhiteSpace(spec.ProcessName))
+				continue;
+			_items.Add(new ModuleBreakpointRowViewModel(spec, RaiseChanged));
+			added++;
+		}
+		if (added > 0)
+		{
+			OnPropertyChanged(nameof(IsEmpty));
+			RaiseChanged();
+		}
+		return added;
+	}
 
 	public void LoadSaved(IEnumerable<SavedDebuggerModuleBreakpoint>? saved)
 	{
@@ -2973,7 +3256,9 @@ public sealed class ModuleBreakpointsViewModel : ObservableObject
 					if (entry is null)
 						continue;
 					var spec = entry.ToSpec();
-					if (string.IsNullOrWhiteSpace(spec.NamePattern) && string.IsNullOrWhiteSpace(spec.PathPattern))
+					if (string.IsNullOrWhiteSpace(spec.NamePattern) && string.IsNullOrWhiteSpace(spec.PathPattern) &&
+						spec.IsDynamic is null && spec.IsInMemory is null && spec.IsLoaded is null &&
+						spec.ModuleLoadOrder is null && string.IsNullOrWhiteSpace(spec.AppDomainName) && string.IsNullOrWhiteSpace(spec.ProcessName))
 						continue;
 					_items.Add(new ModuleBreakpointRowViewModel(spec, RaiseChanged));
 				}
@@ -2997,9 +3282,12 @@ public sealed class ModuleBreakpointsViewModel : ObservableObject
 public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 {
 	private readonly IDapModuleDebuggerService? _service;
+	private readonly IDapExtendedDebuggerService? _extendedService;
 	private readonly MainWindowViewModel? _main;
 	private readonly List<ModuleRowViewModel> _allItems = new();
 	private readonly ObservableCollection<ModuleRowViewModel> _items = new();
+	private readonly Dictionary<string, DebugModuleRangeInfo> _rangesByPath = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, DebugModuleRangeInfo> _rangesByName = new(StringComparer.OrdinalIgnoreCase);
 	private string _filterText = "";
 	private ModuleRowViewModel? _selectedItem;
 	private ModuleBreakpointRowViewModel? _selectedModuleBreakpoint;
@@ -3011,18 +3299,22 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 	public ModulesDialogViewModel(IDapModuleDebuggerService? service, bool subscribe = true, MainWindowViewModel? main = null, ModuleBreakpointsViewModel? moduleBreakpoints = null)
 	{
 		_service = service;
+		_extendedService = service as IDapExtendedDebuggerService;
 		_main = main;
 		ModuleBreakpoints = moduleBreakpoints ?? new ModuleBreakpointsViewModel();
 		if (_service is not null && subscribe)
 			_service.ModulesChanged += OnModulesChanged;
 		Items = _items;
-		RefreshCommand = new RelayCommand(Refresh);
-		SortColumns = new[] { "Module", "Path", "Symbol Status", "Version" };
+		RefreshCommand = new RelayCommand(() => _ = RefreshAsync());
+		SortColumns = new[] { "Module", "Path", "Symbol Status", "Version", "Address", "Load Order" };
 		AddModuleBreakpointCommand = ModuleBreakpoints.AddCommand;
 		RemoveModuleBreakpointCommand = ModuleBreakpoints.RemoveCommand;
 		Refresh();
+		if (_extendedService is not null)
+			_ = RefreshModuleRangesAsync();
 	}
 
+	public MainWindowViewModel? Main => _main;
 	public ObservableCollection<ModuleRowViewModel> Items { get; }
 	public RelayCommand RefreshCommand { get; }
 	public ModuleBreakpointsViewModel ModuleBreakpoints { get; }
@@ -3030,19 +3322,28 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 	public RelayCommand RemoveModuleBreakpointCommand { get; }
 	public IReadOnlyList<string> SortColumns { get; }
 	public bool HasService => _service is not null;
+	public bool SupportsModuleRanges => _extendedService is not null;
 	public string SourceNote => _service is null
 		? "Modules are collected from DAP module events while a debug session is active. Start or attach to a session, then click Refresh."
-		: "Modules are collected from DAP module events (netcoredbg does not implement the DAP 'modules' request: E_NOTIMPL 0x80004001). Missing fields are shown as —.";
+		: "Modules are collected from DAP module events (netcoredbg does not implement the DAP 'modules' request: E_NOTIMPL 0x80004001). Module addresses/sizes are resolved from a live ClrMD/module range attach when available; missing fields are shown as —.";
 	public string SearchHelpText => DebuggerColumnSearch.GetHelpText(Columns);
 	public string SearchToolTip => "Search for a module";
 	public string SearchHelpToolTip => "Help";
-	public string ShowInMemoryNote => "Open the Debugger Variables pane and use Show in Memory; memory reads use DAP readMemory when supported, otherwise the ClrMD fallback. The Modules window lists modules only.";
+	public string ShowInMemoryNote => _selectedItem?.CanShowInMemory == true
+		? $"Open {_selectedItem.Name} at 0x{_selectedItem.Module.Address:X} in a Memory window; editable buffers write back when the engine supports memory writes."
+		: "Show in Memory needs a loaded module address. Refresh module ranges while a debug session is active; then choose Memory 1-4.";
 	private static readonly (string Short, string Display)[] Columns =
 	{
 		("n", "Module"),
 		("p", "Path"),
 		("s", "Symbol Status"),
 		("v", "Version"),
+		("a", "Address"),
+		("z", "Size"),
+		("d", "Dynamic"),
+		("ad", "AppDomain"),
+		("pr", "Process"),
+		("o", "Load Order"),
 	};
 
 	public string FilterText
@@ -3064,12 +3365,16 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 			{
 				OnPropertyChanged(nameof(HasSelectedItem));
 				OnPropertyChanged(nameof(SelectedModule));
+				OnPropertyChanged(nameof(CanShowInMemory));
+				OnPropertyChanged(nameof(ShowInMemoryNote));
 			}
 		}
 	}
 
 	public bool HasSelectedItem => _selectedItem is not null;
 	public ModuleRowViewModel? SelectedModule => _selectedItem;
+	public bool CanShowInMemory => _selectedItem?.CanShowInMemory == true;
+	public bool CanLoadFromMemory => _selectedItem?.CanLoadFromMemory == true;
 
 	public ModuleBreakpointRowViewModel? SelectedModuleBreakpoint
 	{
@@ -3088,7 +3393,7 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 		get => _sortColumn;
 		set
 		{
-			if (SetProperty(ref _sortColumn, Math.Clamp(value, 0, 3)))
+			if (SetProperty(ref _sortColumn, Math.Clamp(value, 0, 5)))
 				ApplyFilter();
 		}
 	}
@@ -3111,13 +3416,82 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 		? _allItems.Count == 1 ? "1 module" : $"{_allItems.Count} modules"
 		: $"{_items.Count} of {_allItems.Count} modules";
 
+	public async Task RefreshAsync()
+	{
+		Refresh();
+		await RefreshModuleRangesAsync().ConfigureAwait(true);
+	}
+
+	/// <summary>Queries ClrMD module base/size ranges and enriches module rows with addresses/sizes.</summary>
+	public async Task RefreshModuleRangesAsync()
+	{
+		if (_disposed || _extendedService is null)
+			return;
+		try
+		{
+			var result = await _extendedService.GetModuleRangesAsync().ConfigureAwait(true);
+			if (_disposed)
+				return;
+			if (!result.Success)
+			{
+				StatusText = result.Error ?? "Module ranges are unavailable.";
+				return;
+			}
+			_rangesByPath.Clear();
+			_rangesByName.Clear();
+			foreach (var range in result.Modules)
+			{
+				if (!string.IsNullOrWhiteSpace(range.FileName))
+				{
+					_rangesByPath[range.FileName] = range;
+					string fileName = Path.GetFileName(range.FileName);
+					if (!string.IsNullOrWhiteSpace(fileName))
+						_rangesByName[fileName] = range;
+				}
+			}
+			foreach (var row in _allItems)
+			{
+				if (TryMatchRange(row.Module) is { } range)
+					row.UpdateModule(row.Module with { Address = range.BaseAddress, Size = range.Size });
+			}
+			if (_allItems.Count > 0 && _allItems.Any(r => r.Module.Address is not null))
+				StatusText = $"Resolved addresses for {_allItems.Count(r => r.Module.Address is not null)} of {_allItems.Count} module(s) from ClrMD.";
+			ApplyFilter();
+		}
+		catch (Exception ex)
+		{
+			if (!_disposed)
+				StatusText = $"Module ranges failed: {ex.Message}";
+		}
+	}
+
+	private DebugModuleRangeInfo? TryMatchRange(DebuggerModuleInfo module)
+	{
+		if (module.Address is { } existingAddress && existingAddress != 0 && module.Size is { } existingSize && existingSize != 0)
+			return new DebugModuleRangeInfo(existingAddress, existingSize, module.Path ?? module.Name);
+		if (!string.IsNullOrWhiteSpace(module.Path) && _rangesByPath.TryGetValue(module.Path, out var byPath))
+			return byPath;
+		string name = module.Name ?? "";
+		if (_rangesByName.TryGetValue(name, out var byName))
+			return byName;
+		string pathName = string.IsNullOrWhiteSpace(module.Path) ? "" : Path.GetFileName(module.Path);
+		if (!string.IsNullOrWhiteSpace(pathName) && _rangesByName.TryGetValue(pathName, out var byFileName))
+			return byFileName;
+		return null;
+	}
+
 	public void Refresh()
 	{
 		_allItems.Clear();
 		if (_service is not null)
 		{
 			foreach (var module in _service.Modules)
-				_allItems.Add(new ModuleRowViewModel(module));
+			{
+				var normalized = module;
+				if (TryMatchRange(module) is { } range && (module.Address is null || module.Size is null))
+					normalized = module with { Address = module.Address ?? range.BaseAddress, Size = module.Size ?? range.Size };
+				_allItems.Add(new ModuleRowViewModel(normalized));
+			}
 		}
 		ApplyFilter();
 	}
@@ -3137,6 +3511,10 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 			(2, false) => filtered.OrderByDescending(i => i.SymbolStatusText, StringComparer.OrdinalIgnoreCase),
 			(3, true) => filtered.OrderBy(i => i.VersionText, StringComparer.OrdinalIgnoreCase),
 			(3, false) => filtered.OrderByDescending(i => i.VersionText, StringComparer.OrdinalIgnoreCase),
+			(4, true) => filtered.OrderBy(i => i.Module.Address ?? ulong.MaxValue),
+			(4, false) => filtered.OrderByDescending(i => i.Module.Address ?? 0),
+			(5, true) => filtered.OrderBy(i => i.Module.LoadOrder ?? int.MaxValue),
+			(5, false) => filtered.OrderByDescending(i => i.Module.LoadOrder ?? 0),
 			(_, true) => filtered.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase),
 			_ => filtered.OrderByDescending(i => i.Name, StringComparer.OrdinalIgnoreCase),
 		};
@@ -3144,11 +3522,14 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 			_items.Add(item);
 		if (previous is not null && _items.Contains(previous))
 			_selectedItem = previous;
-		else
+		else if (_selectedItem is not null && !_items.Contains(_selectedItem))
 			_selectedItem = null;
 		OnPropertyChanged(nameof(SelectedItem));
 		OnPropertyChanged(nameof(HasSelectedItem));
 		OnPropertyChanged(nameof(SelectedModule));
+		OnPropertyChanged(nameof(CanShowInMemory));
+		OnPropertyChanged(nameof(CanLoadFromMemory));
+		OnPropertyChanged(nameof(ShowInMemoryNote));
 		OnPropertyChanged(nameof(TotalCount));
 		OnPropertyChanged(nameof(VisibleCount));
 		OnPropertyChanged(nameof(IsEmpty));
@@ -3160,7 +3541,7 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 
 	public string GetCopyText(ModuleRowViewModel? row) => row is null
 		? ""
-		: $"{row.Name}\t{row.Path}\t{row.SymbolStatusText}\t{row.OptimizedText}\t{row.UserCodeText}\t{row.VersionText}";
+		: $"{row.Name}\t{row.Path}\t{row.SymbolStatusText}\t{row.OptimizedText}\t{row.UserCodeText}\t{row.VersionText}\t{row.AddressText}\t{row.SizeText}\t{row.DynamicText}\t{row.AppDomainText}\t{row.ProcessText}\t{row.LoadOrderText}";
 
 	public string GetAllText() => string.Join(Environment.NewLine, _items.Select(GetCopyText));
 
@@ -3212,7 +3593,7 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 		if (existing is null)
 		{
 			if (!File.Exists(path))
-				return $"Module file not found: {path}";
+				return $"Module file not found: {path}. Use 'Open Module from Memory' to load the live image.";
 			if (!await _main.OpenAssemblyAsync(path, showErrors: false).ConfigureAwait(true))
 				return $"Could not load module {path} into the workspace.";
 			existing = _main.Workspace.Assemblies.FirstOrDefault(a => string.Equals(a.Path, path, StringComparison.OrdinalIgnoreCase));
@@ -3230,9 +3611,43 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 		if (_main is null)
 			return "Workspace loading is not available in this window.";
 		if (string.IsNullOrWhiteSpace(row.Module.Path) || !File.Exists(row.Module.Path))
-			return $"Module file not found: {row.Module.Path}";
+			return await OpenModuleFromMemoryAsync(row).ConfigureAwait(true);
 		bool ok = await _main.OpenAssemblyAsync(row.Module.Path, showErrors: false).ConfigureAwait(true);
 		return ok ? $"Loaded {row.Name} into the workspace." : $"Could not load {row.Name}.";
+	}
+
+	/// <summary>Reads the loaded module's live image from process memory and opens it in Assembly Explorer.</summary>
+	public async Task<string> OpenModuleFromMemoryAsync(ModuleRowViewModel? row)
+	{
+		if (row is null)
+			return "No module selected.";
+		if (_main is null)
+			return "Workspace loading is not available in this window.";
+		if (!CanShowInMemory)
+			await RefreshModuleRangesAsync().ConfigureAwait(true);
+		var selected = row;
+		if (selected.Module.Address is not { } address || address == 0)
+			return $"{selected.Name} has no in-memory address. Refresh while a debug session is paused.";
+		if (selected.Module.Size is not { } size || size == 0)
+			return $"{selected.Name} has no known in-memory image size. Refresh module ranges first.";
+		if (_extendedService is null)
+			return "Reading process memory requires a debug engine with extended memory support.";
+		int capped = (int)Math.Min(size, 64UL * 1024 * 1024);
+		var read = await _extendedService.ReadMemoryAsync(address, capped).ConfigureAwait(true);
+		if (_disposed)
+			return "Cancelled.";
+		if (!read.Success || read.Bytes.Length == 0)
+			return $"Could not read {selected.Name} from memory: {read.Error ?? "no bytes returned"}";
+		try
+		{
+			var assembly = _main.Workspace.LoadAssemblyFromMemory(read.Bytes, string.IsNullOrWhiteSpace(selected.Module.Path) ? selected.Name : selected.Module.Path);
+			_main.Explorer.SelectNodeIfLoaded(assembly.Tree);
+			return $"Loaded {selected.Name} from process memory ({read.Bytes.Length} bytes).";
+		}
+		catch (Exception ex)
+		{
+			return $"Could not load {selected.Name} from memory: {ex.Message}";
+		}
 	}
 
 	public async Task<int> LoadAllAsync()
@@ -3258,22 +3673,78 @@ public sealed class ModulesDialogViewModel : ObservableObject, IDisposable
 		return loaded;
 	}
 
+	/// <summary>Opens Show in Memory in the Debugger window for the selected module (windowIndex 0-3).</summary>
+	public async Task<string> ShowInMemoryAsync(ModuleRowViewModel? row = null, int windowIndex = 0)
+	{
+		row ??= _selectedItem;
+		if (row is null)
+			return "No module selected.";
+		if (row.Module.Address is not { } address || address == 0)
+		{
+			await RefreshModuleRangesAsync().ConfigureAwait(true);
+			if (row.Module.Address is { } refreshed && refreshed != 0)
+				address = refreshed;
+			else
+				return $"{row.Name} has no in-memory address. Refresh while a debug session is active.";
+		}
+		if (_main is null)
+			return "The Debugger window is not available in this window.";
+		if (await _main.ShowModuleInMemoryAsync(address, row.Name, windowIndex).ConfigureAwait(true))
+			return $"Showing {row.Name} at 0x{address:X} in Memory {windowIndex + 1}.";
+		return $"Could not open Memory {windowIndex + 1} for {row.Name}.";
+	}
+
 	public async Task<string> SaveModuleAsync(ModuleRowViewModel? row)
 	{
 		if (row is null)
 			return "No module selected.";
-		if (string.IsNullOrWhiteSpace(row.Module.Path) || !File.Exists(row.Module.Path))
-			return $"Module file not found: {row.Module.Path}";
 		if (_main is null)
 			return "Save is not available in this window.";
-		string ext = Path.GetExtension(row.Module.Path);
-		string? destination = await _main.Dialogs.PickSaveFileAsync("Save Module", row.Name, string.IsNullOrEmpty(ext) ? ".dll" : ext).ConfigureAwait(true);
-		if (string.IsNullOrWhiteSpace(destination))
+		string? path = row.Module.Path;
+		bool hasDiskFile = !string.IsNullOrWhiteSpace(path) && File.Exists(path);
+		bool useMemory = !hasDiskFile || row.Module.IsInMemory == true || (row.Module.Address is not null && row.Module.Size is > 0 && row.Module.IsDynamic == true);
+		if (useMemory)
+		{
+			ulong address = row.Module.Address ?? 0;
+			ulong size = row.Module.Size ?? 0;
+			if (address == 0 || size == 0)
+			{
+				if (hasDiskFile)
+					useMemory = false;
+				else
+					return $"{row.Name} has no disk path and no in-memory range to save from.";
+			}
+			if (useMemory && _extendedService is not null)
+			{
+				string ext = !string.IsNullOrEmpty(path) ? Path.GetExtension(path) : Path.GetExtension(row.Name);
+				string? destination = await _main.Dialogs.PickSaveFileAsync("Save Module", Path.GetFileNameWithoutExtension(row.Name) + (string.IsNullOrEmpty(ext) ? ".dll" : ext), string.IsNullOrEmpty(ext) ? ".dll" : ext).ConfigureAwait(true);
+				if (string.IsNullOrWhiteSpace(destination))
+					return "Save cancelled.";
+				int capped = (int)Math.Min(size, 64UL * 1024 * 1024);
+				var read = await _extendedService.ReadMemoryAsync(address, capped).ConfigureAwait(true);
+				if (!read.Success || read.Bytes.Length == 0)
+					return $"Could not read {row.Name} from memory: {read.Error ?? "no bytes returned"}";
+				try
+				{
+					await File.WriteAllBytesAsync(destination, read.Bytes).ConfigureAwait(true);
+					return $"Saved {row.Name} from process memory ({read.Bytes.Length} bytes) to {destination}.";
+				}
+				catch (Exception ex)
+				{
+					return $"Save failed: {ex.Message}";
+				}
+			}
+		}
+		if (!hasDiskFile)
+			return $"Module file not found: {row.Module.Path}";
+		string extension = Path.GetExtension(row.Module.Path);
+		string? savePath = await _main.Dialogs.PickSaveFileAsync("Save Module", row.Name, string.IsNullOrEmpty(extension) ? ".dll" : extension).ConfigureAwait(true);
+		if (string.IsNullOrWhiteSpace(savePath))
 			return "Save cancelled.";
 		try
 		{
-			File.Copy(row.Module.Path, destination, overwrite: true);
-			return $"Saved {row.Name} to {destination}.";
+			File.Copy(row.Module.Path, savePath, overwrite: true);
+			return $"Saved {row.Name} to {savePath}.";
 		}
 		catch (Exception ex)
 		{

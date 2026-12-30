@@ -46,6 +46,7 @@ public partial class DebuggerWindow : Window
 	{
 		_main = main ?? throw new ArgumentNullException(nameof(main));
 		ViewModel = new DebuggerWindowViewModel(main, selectedAssembly, options, debuggingService, debuggerExtension, settings);
+		_main.ActiveDebuggerWindowProvider = () => ViewModel;
 		InitializeComponent();
 		DataContext = ViewModel;
 		_uiReady = true;
@@ -56,6 +57,7 @@ public partial class DebuggerWindow : Window
 		ViewModel.SaveTextFileRequested += OnSaveTextFileRequested;
 		ViewModel.GoToSourceRequested += OnGoToSourceRequested;
 		ViewModel.RunToCursorRequested += OnRunToCursorRequested;
+		ViewModel.MemorySearchMatchRequested += OnMemorySearchMatchRequested;
 		AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 		Closed += OnWindowClosed;
 		UpdatePaneLayout();
@@ -296,6 +298,40 @@ public partial class DebuggerWindow : Window
 		}
 	}
 
+	private void MemoryCopy_Click(object? sender, RoutedEventArgs e)
+	{
+		if (MemoryHexView is null)
+			return;
+		string text = MemoryHexView.HasSelection ? MemoryHexView.GetSelectedHexBytes() : (ViewModel.MemoryDocument is { } doc ? HexDocumentCopy(doc) : "");
+		if (!string.IsNullOrEmpty(text))
+			_ = CopyToClipboardAsync(text);
+	}
+
+	private static string HexDocumentCopy(DnSpy.App.Controls.HexDocument document)
+	{
+		try { return Convert.ToHexString(document.Bytes); }
+		catch { return ""; }
+	}
+
+	private async void MemorySave_Click(object? sender, RoutedEventArgs e)
+	{
+		if (ViewModel.MemoryDocument is null)
+		{
+			ViewModel.SetStatusForUi("No memory buffer to save.", isError: true);
+			return;
+		}
+		try
+		{
+			string? path = await _main.Dialogs.PickSaveFileAsync("Save Memory", "Memory.bin", ".bin");
+			if (!string.IsNullOrWhiteSpace(path))
+				await ViewModel.SaveMemoryToFileAsync(path);
+		}
+		catch (Exception ex)
+		{
+			ViewModel.SetStatusForUi($"Save failed: {ex.Message}", isError: true);
+		}
+	}
+
 	private void ToggleMemoryPane_Click(object? sender, RoutedEventArgs e)
 	{
 		ViewModel.ShowMemoryPane = !ViewModel.ShowMemoryPane;
@@ -315,6 +351,10 @@ public partial class DebuggerWindow : Window
 			FocusDebuggerPane("Disassembly");
 		}
 	}
+
+	private void CallStackLanguageCs_Click(object? sender, RoutedEventArgs e) => ViewModel.CallStackLanguage = "C#";
+	private void CallStackLanguageVb_Click(object? sender, RoutedEventArgs e) => ViewModel.CallStackLanguage = "Visual Basic";
+	private void CallStackLanguageIl_Click(object? sender, RoutedEventArgs e) => ViewModel.CallStackLanguage = "IL";
 
 	private void CallStackContextMenu_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
 	{
@@ -512,6 +552,15 @@ public partial class DebuggerWindow : Window
 	// ---------------------------------------------------------------------
 	// Window / view model events
 	// ---------------------------------------------------------------------
+
+	private void OnMemorySearchMatchRequested(object? sender, long offset)
+	{
+		if (MemoryHexView is null || offset < 0)
+			return;
+		MemoryHexView.GoToOffset(offset);
+		int length = Math.Max(1, ViewModel.MemorySearchMatchLength);
+		try { MemoryHexView.SelectRange(offset, length); } catch { }
+	}
 
 	private void OnWindowClosed(object? sender, EventArgs e)
 	{
@@ -939,7 +988,67 @@ public partial class DebuggerWindow : Window
 			await ViewModel.RemoveBreakpointAsync(breakpoint);
 	}
 
-	private void ExportBreakpoints_Click(object? sender, RoutedEventArgs e) => ViewModel.RequestExportBreakpoints();
+	private async void ExportBreakpoints_Click(object? sender, RoutedEventArgs e)
+	{
+		bool selectedOnly = ViewModel.SelectedBreakpoints.Count > 0;
+		await ExportBreakpointsXmlAsync(selectedOnly);
+	}
+
+	private async Task ExportBreakpointsXmlAsync(bool selectedOnly)
+	{
+		try
+		{
+			string? path = await _main.Dialogs.PickSaveFileAsync(selectedOnly ? "Export Selected Breakpoints" : "Export Matching Breakpoints", "Breakpoints.xml", ".xml");
+			if (!string.IsNullOrWhiteSpace(path))
+				await ViewModel.ExportBreakpointsXmlToAsync(path, selectedOnly, includeModuleBreakpoints: false);
+		}
+		catch (Exception ex)
+		{
+			ViewModel.SetStatusForUi($"Export failed: {ex.Message}", isError: true);
+		}
+	}
+
+	private async void ExportSelectedBreakpointsMenu_Click(object? sender, RoutedEventArgs e) => await ExportBreakpointsXmlAsync(selectedOnly: true);
+	private async void ExportMatchingBreakpointsMenu_Click(object? sender, RoutedEventArgs e) => await ExportBreakpointsXmlAsync(selectedOnly: false);
+
+	private async void ImportBreakpoints_Click(object? sender, RoutedEventArgs e) => await ImportBreakpointsAsync();
+	private async void ImportBreakpointsMenu_Click(object? sender, RoutedEventArgs e) => await ImportBreakpointsAsync();
+
+	private async Task ImportBreakpointsAsync()
+	{
+		try
+		{
+			var files = await _main.Dialogs.PickFilesAsync("Import Breakpoints");
+			if (files is null || files.Length == 0)
+				return;
+			foreach (string file in files)
+			{
+				if (!File.Exists(file))
+					continue;
+				string xml = await File.ReadAllTextAsync(file);
+				await ViewModel.ImportBreakpointsXmlAsync(xml);
+			}
+		}
+		catch (Exception ex)
+		{
+			ViewModel.SetStatusForUi($"Import failed: {ex.Message}", isError: true);
+		}
+	}
+
+	private void BreakpointsList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+	{
+		if (BreakpointsList is null)
+			return;
+		ViewModel.SetSelectedBreakpoints(BreakpointsList.SelectedItems?.OfType<BreakpointItemViewModel>() ?? Array.Empty<BreakpointItemViewModel>());
+	}
+
+	private async void RemoveMatchingBreakpoints_Click(object? sender, RoutedEventArgs e) => await ViewModel.RemoveMatchingBreakpointsAsync();
+	private async void ToggleMatchingBreakpoints_Click(object? sender, RoutedEventArgs e) => await ViewModel.ToggleMatchingBreakpointsAsync();
+	private async void RemoveMatchingBreakpointsMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.RemoveMatchingBreakpointsAsync();
+	private async void ToggleMatchingBreakpointsMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.ToggleMatchingBreakpointsAsync();
+	private async void RemoveSelectedBreakpointsMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.RemoveSelectedBreakpointsAsync();
+	private async void EnableSelectedBreakpointsMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.SetBreakpointsEnabledAsync(true, selectedOnly: true);
+	private async void DisableSelectedBreakpointsMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.SetBreakpointsEnabledAsync(false, selectedOnly: true);
 
 	private void CopyBreakpoints_Click(object? sender, RoutedEventArgs e) => ViewModel.CopySelectedOrAllBreakpoints();
 
@@ -1072,6 +1181,13 @@ public partial class DebuggerWindow : Window
 		if (GetProcessFromControl(sender) is { } process)
 			await ViewModel.PauseProcessAsync(process);
 	}
+
+	private async void StepOverProcessRow_Click(object? sender, RoutedEventArgs e) => await ViewModel.StepOverProcessAsync(GetProcessFromControl(sender));
+	private async void StepIntoProcessRow_Click(object? sender, RoutedEventArgs e) => await ViewModel.StepIntoProcessAsync(GetProcessFromControl(sender));
+	private async void StepOutProcessRow_Click(object? sender, RoutedEventArgs e) => await ViewModel.StepOutProcessAsync(GetProcessFromControl(sender));
+	private async void StepOverProcessMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.StepOverProcessAsync(GetProcessFromControl(sender));
+	private async void StepIntoProcessMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.StepIntoProcessAsync(GetProcessFromControl(sender));
+	private async void StepOutProcessMenu_Click(object? sender, RoutedEventArgs e) => await ViewModel.StepOutProcessAsync(GetProcessFromControl(sender));
 
 	private async void DetachProcessRow_Click(object? sender, RoutedEventArgs e)
 	{
@@ -1377,6 +1493,9 @@ public partial class DebuggerWindow : Window
 			// Prompt failures leave the watch unchanged.
 		}
 	}
+
+	private void EvaluatorLanguageCs_Click(object? sender, RoutedEventArgs e) => ViewModel.SelectedEvaluatorLanguage = "C#";
+	private void EvaluatorLanguageVb_Click(object? sender, RoutedEventArgs e) => ViewModel.SelectedEvaluatorLanguage = "Visual Basic";
 
 	private void CopyEvaluateExpressionMenu_Click(object? sender, RoutedEventArgs e) => ViewModel.CopyEvaluateExpression();
 

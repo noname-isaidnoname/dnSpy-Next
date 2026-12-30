@@ -584,6 +584,26 @@ public static class BackgroundImageService
         }
         Changed?.Invoke(null, EventArgs.Empty);
     }
+
+    /// <summary>Compatibility helper for debugger memory/hex callers still using the flat settings API.</summary>
+    public static void ConfigureHex(bool enabled, string? path, double opacity, string? stretch)
+    {
+        var profile = new BackgroundImageProfileSettings
+        {
+            Id = BackgroundImageProfileSettings.HexEditorId,
+            IsEnabled = enabled,
+            Opacity = double.IsFinite(opacity) ? Math.Clamp(opacity, 0, 1) : 0.35,
+            Stretch = string.IsNullOrWhiteSpace(stretch) ? "Uniform" : stretch,
+        };
+        if (!string.IsNullOrWhiteSpace(path))
+            profile.Images.Add(path);
+        BackgroundImageProfileSettings.NormalizeProfile(profile);
+        ApplyProfile(BackgroundImageTarget.HexEditor, profile);
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
+
+    public static void DrawHex(DrawingContext context, Rect bounds) =>
+        Draw(context, bounds, BackgroundImageTarget.HexEditor);
 }
 
 internal static class BackgroundImageBitmapCache
@@ -633,4 +653,5 @@ internal static class BackgroundImageBitmapCache
         lock (Sync)
             Cache.Clear();
     }
+
 }

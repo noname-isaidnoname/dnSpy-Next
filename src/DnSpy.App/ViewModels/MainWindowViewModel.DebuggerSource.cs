@@ -8,6 +8,25 @@ public sealed partial class MainWindowViewModel
 {
     private DebugProgramOptionsCache? _debuggerProgramOptionsCache;
 
+    /// <summary>Returns the active Debugger window view-model (set by MainWindow; used by Modules/dialogs for Show in Memory).</summary>
+    public Func<DebuggerWindowViewModel?>? ActiveDebuggerWindowProvider { get; set; }
+
+    /// <summary>Opens the active Debugger window's Memory pane at a module address.</summary>
+    public async Task<bool> ShowModuleInMemoryAsync(ulong address, string? moduleName = null, int? windowIndex = null, int byteCount = 256)
+    {
+        if (address == 0)
+            return false;
+        var vm = ActiveDebuggerWindowProvider?.Invoke();
+        if (vm is null)
+        {
+            DebuggerWindowRequested?.Invoke(this, EventArgs.Empty);
+            vm = ActiveDebuggerWindowProvider?.Invoke();
+        }
+        if (vm is null)
+            return false;
+        return await vm.ShowInModuleMemoryAsync(address, moduleName, windowIndex, byteCount).ConfigureAwait(true);
+    }
+
     /// <summary>Shared Debug Program per-file options cache persisted in AppSettings (shared across windows).</summary>
     public DebugProgramOptionsCache DebuggerProgramOptionsCache
     {
@@ -45,7 +64,13 @@ public sealed partial class MainWindowViewModel
                         saved.UseHost,
                         saved.HostPath,
                         saved.HostArguments,
-                        saved.ConnectionTimeoutSeconds)));
+                        saved.ConnectionTimeoutSeconds)
+                    {
+                        ConnectionAddress = saved.ConnectionAddress,
+                        ConnectionPort = saved.ConnectionPort,
+                        ProcessIsSuspended = saved.ProcessIsSuspended,
+                        MonoExecutablePath = saved.MonoExecutablePath,
+                    }));
             }
             if (entries.Count > 0)
                 cache.Load(entries);
@@ -83,6 +108,10 @@ public sealed partial class MainWindowViewModel
                 HostPath = options.HostPath,
                 HostArguments = options.HostArguments,
                 ConnectionTimeoutSeconds = options.ConnectionTimeoutSeconds,
+                ConnectionAddress = options.ConnectionAddress,
+                ConnectionPort = options.ConnectionPort,
+                ProcessIsSuspended = options.ProcessIsSuspended,
+                MonoExecutablePath = options.MonoExecutablePath,
             });
             if (list.Count > 200)
                 list = list.Skip(list.Count - 200).ToList();
