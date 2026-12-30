@@ -13,6 +13,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using DnSpy.App.Controls;
 using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
@@ -62,7 +63,9 @@ public partial class SettingsDialog : Window
         ["baml.general"] = "baml xaml wpf decompiler resources auto decompile one attribute per line use tabs disassemble errors comments",
         ["repl.general"] = "repl c# interactive scripting font family size word wrap line numbers highlight current line tab size",
         ["bookmarks.general"] = "bookmarks bookmark syntax highlight colorize names labels markers tool window show tokens module names parameter types names declaring return namespaces intrinsic keywords",
-        ["hexeditor.default"] = "hex editor bytes per row ascii lowercase hexadecimal font family size default",
+        ["hexeditor.default"] = "hex editor general bytes per row offset values ascii encoding group size lower case hex highlight current line value active column structure mouse colorization font family size offset format value format",
+        ["hexeditor.scrollbars"] = "hex editor scroll bars horizontal vertical",
+        ["hexeditor.advanced"] = "hex editor advanced column lines separators margin glyph zoom mouse wheel vertical pixels",
         ["hexeditor.memory"] = "hex editor debugger memory bytes per row ascii lowercase font",
         ["backgroundimage.general"] = "background image path opacity stretch uniform fill none text viewer",
         ["disassembler.general"] = "disassembler x86 masm nasm gas syntax style display options",
@@ -429,7 +432,9 @@ public partial class SettingsDialog : Window
         RegisterPage(bookmarks, "General", "bookmarks.general", PageBookmarks);
 
         var hex = Group("Hex Editor");
-        RegisterPage(hex, "Default", "hexeditor.default", CreateHexEditorPage());
+        RegisterPage(hex, "General", "hexeditor.default", CreateHexEditorPage());
+        RegisterPage(hex, "Scroll Bars", "hexeditor.scrollbars", CreateHexScrollBarsPage());
+        RegisterPage(hex, "Advanced", "hexeditor.advanced", CreateHexAdvancedPage());
         RegisterPage(hex, "Debugger Memory", "hexeditor.memory", CreateDebuggerMemoryPage());
 
         var background = Group("Background Image");
@@ -691,10 +696,24 @@ public partial class SettingsDialog : Window
         var panel = new StackPanel();
         panel.Children.Add(new TextBlock { Text = Localization.T("Hex Editor"), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(new TextBlock { Text = Localization.T("Display defaults for the Hex Editor (File ▸ Open Hex Editor and the explorer Open Hex Editor action)."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
-        panel.Children.Add(new TextBlock { Text = Localization.T("Bytes per row"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
-        panel.Children.Add(BoundCombo(nameof(AppSettings.HexBytesPerRowIndex), "8 bytes", "16 bytes", "32 bytes"));
+
+        panel.Children.Add(new TextBlock { Text = Localization.T("Display"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
+        panel.Children.Add(Row("Bytes per line", BoundCombo(nameof(AppSettings.HexBytesPerRowIndex), "Fit to width", "8", "16", "32", "48", "64")));
+        panel.Children.Add(Row("Value format", BoundCombo(nameof(AppSettings.HexValueFormatIndex), HexFormatCatalog.ValueFormatList.Select(v => v.Text).ToArray())));
+        panel.Children.Add(Row("Offset format", BoundCombo(nameof(AppSettings.HexOffsetFormatIndex), HexFormatCatalog.OffsetFormatList.Select(v => v.Text).ToArray())));
+        panel.Children.Add(Row("Group size in bytes", BoundNumber(nameof(AppSettings.HexGroupSize), 1, 1024, 1, "0", 130)));
+        panel.Children.Add(Row("Encoding", BoundCombo(nameof(AppSettings.HexEncodingIndex), HexEncodingCatalog.All.Select(e => e.DisplayName).ToArray())));
+        panel.Children.Add(BoundCheckBox("Show offset column", nameof(AppSettings.HexShowOffset)));
+        panel.Children.Add(BoundCheckBox("Show values column", nameof(AppSettings.HexShowValues)));
         panel.Children.Add(BoundCheckBox("Show ASCII column", nameof(AppSettings.HexShowAscii)));
-        panel.Children.Add(BoundCheckBox("Use lower-case hexadecimal digits", nameof(AppSettings.HexLowerCaseHex)));
+        panel.Children.Add(BoundCheckBox("Use lower-case hexadecimal digits (values)", nameof(AppSettings.HexLowerCaseHex)));
+        panel.Children.Add(BoundCheckBox("Use lower-case hexadecimal digits (offset)", nameof(AppSettings.HexOffsetLowerCaseHex)));
+        panel.Children.Add(BoundCheckBox("Highlight current line", nameof(AppSettings.HexHighlightCurrentLine)));
+        panel.Children.Add(BoundCheckBox("Highlight current value", nameof(AppSettings.HexHighlightCurrentValue)));
+        panel.Children.Add(BoundCheckBox("Highlight active column", nameof(AppSettings.HexHighlightActiveColumn)));
+        panel.Children.Add(BoundCheckBox("Highlight structure under mouse cursor", nameof(AppSettings.HexHighlightStructureUnderMouseCursor)));
+        panel.Children.Add(BoundCheckBox("Colorize the text", nameof(AppSettings.HexEnableColorization)));
+
         panel.Children.Add(new TextBlock { Text = Localization.T("Font"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
         var fontRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var fontBox = BoundTextBox(nameof(AppSettings.HexFontFamily), "Font family list", 380);
@@ -704,7 +723,35 @@ public partial class SettingsDialog : Window
         fontRow.Children.Add(pick);
         panel.Children.Add(fontRow);
         panel.Children.Add(Row("Font size", BoundNumber(nameof(AppSettings.HexFontSize), 1, 200, 0.5m, "0.##")));
-        panel.Children.Add(new TextBlock { Text = Localization.T("Hex Editor background images are not rendered by the hex viewer; the Background Image page applies to the read-only text viewer."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextMuted), FontSize = 11.5 });
+        panel.Children.Add(BoundCheckBox("Apply background image to Hex Editor", nameof(AppSettings.BackgroundImageApplyToHexEditor)));
+        return WrapPage(panel);
+    }
+
+    private Control CreateHexScrollBarsPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = Localization.T("Hex Editor — Scroll Bars"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Configure the hex editor scroll bar visibility."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(BoundCheckBox("Horizontal scroll bar", nameof(AppSettings.HexHorizontalScrollBar)));
+        panel.Children.Add(BoundCheckBox("Vertical scroll bar", nameof(AppSettings.HexVerticalScrollBar)));
+        return WrapPage(panel);
+    }
+
+    private Control CreateHexAdvancedPage()
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = Localization.T("Hex Editor — Advanced"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = Localization.T("Advanced hex editor rendering and input options."), TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
+        panel.Children.Add(BoundCheckBox("Show column line separators", nameof(AppSettings.HexShowColumnLines)));
+        panel.Children.Add(Row("Column line 0", BoundCombo(nameof(AppSettings.HexColumnLine0Index), HexFormatCatalog.ColumnLineKindNames)));
+        panel.Children.Add(Row("Column line 1", BoundCombo(nameof(AppSettings.HexColumnLine1Index), HexFormatCatalog.ColumnLineKindNames)));
+        panel.Children.Add(Row("Column group line 0", BoundCombo(nameof(AppSettings.HexColumnGroupLine0Index), HexFormatCatalog.ColumnLineKindNames)));
+        panel.Children.Add(Row("Column group line 1", BoundCombo(nameof(AppSettings.HexColumnGroupLine1Index), HexFormatCatalog.ColumnLineKindNames)));
+        panel.Children.Add(BoundCheckBox("Remove extra text line vertical pixels", nameof(AppSettings.HexRemoveExtraTextLineVerticalPixels)));
+        panel.Children.Add(BoundCheckBox("Selection margin", nameof(AppSettings.HexSelectionMargin)));
+        panel.Children.Add(BoundCheckBox("Glyph margin", nameof(AppSettings.HexGlyphMargin)));
+        panel.Children.Add(BoundCheckBox("Zoom control", nameof(AppSettings.HexShowZoomControl)));
+        panel.Children.Add(BoundCheckBox("Enable mouse wheel zoom", nameof(AppSettings.HexEnableMouseWheelZoom)));
         return WrapPage(panel);
     }
 

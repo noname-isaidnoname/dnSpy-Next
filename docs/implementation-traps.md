@@ -591,8 +591,8 @@ instead.
 * REPL settings cover language (C#/VB), font, word wrap, line numbers, highlight current line,
   tab/indent size, convert-tabs, mouse-wheel zoom and zoom in `AppSettings` and the Settings
   dialog; the C# Interactive and Visual Basic Interactive pages bind `Repl*` and `ReplVb*` fields,
-  and `MainWindowViewModel.ApplySettings` reapplies the selected language's values. Settings pages cover Hex Editor Default/Debugger
-  Memory, Background Image, Disassembler (syntax selector + live preview wired to
+  and `MainWindowViewModel.ApplySettings` reapplies the selected language's values. Settings pages cover Hex Editor Default (General,
+  `hexeditor.default`)/Scroll Bars/Advanced/Debugger Memory, Background Image, Disassembler (syntax selector + live preview wired to
   `Core/DisassemblerSettings`), per-language Code Editor (default/C#/VB) with
   General/ScrollBars/Tabs/Advanced, Text Viewer, Output, REPL, Debugger (incl. output logger),
   MCP (in-app host enable/host/port/log), BAML, Bookmarks, Assembler Explorer, Extensions and
@@ -1087,3 +1087,27 @@ instead.
   asserting; checking immediately after the terminated wait is a race under loaded CI runners.
   `DapDebuggerParityTests`, `DapDebuggerTests` and `ExtendedDebuggerLiveTests` use
   `WaitUntilAsync`/`WaitForOutputAsync` helpers for this.
+
+### 54. dnlib flag types are static classes, not enums (12/30/2026 03:41 PM)
+* dnlib attribute definitions such as `dnlib.DotNet.TypeAttributes`, `MethodAttributes` and
+  `MethodImplAttributes` are static classes containing public `const` fields, not enums.
+  Calling `Enum.GetNames()`/`Enum.Parse()` on them throws and aborts hex metadata field catalog
+  construction (the surrounding metadata-map catch can silently drop all fields). Enumerate
+  public static literal fields with `GetRawConstantValue()` (which also works for real enums)
+  and filter to single-bit flags; System.Reflection enum names collide with dnlib names, so use
+  aliases/qualified type names inside the catalog.
+
+### 55. Avalonia InputGesture cannot parse chord syntax (12/30/2026 03:41 PM)
+* Avalonia 12's `KeyGesture` parser expects a single gesture; chord strings such as
+  `InputGesture="Ctrl+E, Ctrl+F"` or `"Ctrl+K, Ctrl+8"` throw `ArgumentException` inside
+  XAML population and prevent `CodeDocumentView` from constructing. Keep the visual menu labels
+  in resource text/ToolTips and implement multi-key chords in the view's key handler instead of
+  putting comma-separated gestures in AXAML.
+
+### 56. TearHost copies every RID Skia runtime (12/30/2026 03:41 PM)
+* `tests/DnSpy.App.TearHost` has no RID filter, so `dotnet build` copies all SkiaSharp native
+  assets (win-x86/x64/arm64, macOS, Linux musl/arm/bionic, ~300 MB) into its `bin`. On a
+  machine where `/tmp` is a shared tmpfs this can fill the filesystem and fail the build with
+  `MSB3021 No space left on device`. If that happens, delete unused runtime folders only inside
+  your own worktree's `tests/DnSpy.App.TearHost/bin/Debug/net11.0/runtimes` (keep
+  `linux-x64`), or clean your own `bin`/`obj`; do not remove sibling worktrees.

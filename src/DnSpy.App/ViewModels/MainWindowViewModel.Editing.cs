@@ -986,16 +986,45 @@ public sealed partial class MainWindowViewModel
             HexFontFamily = current.HexFontFamily;
             HexFontSize = current.HexFontSize;
             HexBytesPerRow = current.HexBytesPerRow;
+            HexShowOffset = current.HexShowOffset;
+            HexShowValues = current.HexShowValues;
             HexShowAscii = current.HexShowAscii;
             HexLowerCaseHex = current.HexLowerCaseHex;
+            HexOffsetLowerCaseHex = current.HexOffsetLowerCaseHex;
+            HexGroupSize = current.HexGroupSize;
+            HexValueFormat = Enum.TryParse<Controls.HexValueFormat>(current.HexValueFormat, true, out var hvf) ? hvf : Controls.HexValueFormat.HexByte;
+            HexOffsetFormat = Enum.TryParse<Controls.HexOffsetFormat>(current.HexOffsetFormat, true, out var hof) ? hof : Controls.HexOffsetFormat.Hex;
+            HexUseRelativePositions = current.HexUseRelativePositions;
+            HexBasePosition = current.HexBasePosition;
+            HexOffsetBitSize = current.HexOffsetBitSize;
+            HexEnableColorization = current.HexEnableColorization;
+            HexHighlightCurrentLine = current.HexHighlightCurrentLine;
+            HexHighlightCurrentValue = current.HexHighlightCurrentValue;
+            HexHighlightActiveColumn = current.HexHighlightActiveColumn;
+            HexHighlightStructureUnderMouseCursor = current.HexHighlightStructureUnderMouseCursor;
+            HexShowColumnLines = current.HexShowColumnLines;
+            HexColumnLine0Index = current.HexColumnLine0Index;
+            HexColumnLine1Index = current.HexColumnLine1Index;
+            HexColumnGroupLine0Index = current.HexColumnGroupLine0Index;
+            HexColumnGroupLine1Index = current.HexColumnGroupLine1Index;
+            HexHorizontalScrollBar = current.HexHorizontalScrollBar;
+            HexVerticalScrollBar = current.HexVerticalScrollBar;
+            HexSelectionMargin = current.HexSelectionMargin;
+            HexGlyphMargin = current.HexGlyphMargin;
+            HexShowZoomControl = current.HexShowZoomControl;
+            HexEnableMouseWheelZoom = current.HexEnableMouseWheelZoom;
+            HexRemoveExtraTextLineVerticalPixels = current.HexRemoveExtraTextLineVerticalPixels;
+            HexEncodingCodePage = current.HexEncodingCodePage;
             DebuggerMemoryBytesPerRow = current.DebuggerMemoryBytesPerRow;
             DebuggerMemoryShowAscii = current.DebuggerMemoryShowAscii;
             DebuggerMemoryLowerCaseHex = current.DebuggerMemoryLowerCaseHex;
             BackgroundImageService.Configure(
-                current.BackgroundImageEnabled && current.BackgroundImageApplyToTextViewer,
+                current.BackgroundImageEnabled && (current.BackgroundImageApplyToTextViewer || current.BackgroundImageApplyToHexEditor),
                 current.BackgroundImagePath,
                 current.BackgroundImageOpacity,
-                current.BackgroundImageStretch);
+                current.BackgroundImageStretch,
+                applyToHexEditor: current.BackgroundImageApplyToHexEditor,
+                applyToTextViewer: current.BackgroundImageApplyToTextViewer);
 
             ExplorerShowMetadataTokens = current.ExplorerShowMetadataTokens;
             ExplorerShowAssemblyVersion = current.ExplorerShowAssemblyVersion;

@@ -294,6 +294,10 @@ public sealed class CodeDocumentViewModel : ObservableObject
     public HexStructureMap? StructureMap { get; set; }
     /// <summary>Pending byte offset to reveal in a hex document when its view is attached.</summary>
     public long? PendingHexOffset { get; set; }
+    /// <summary>Current hex view selection snapshot (updated by CodeDocumentView for save-selection).</summary>
+    public byte[]? HexSelectionBytes { get; set; }
+    public long HexSelectionStart { get; set; }
+    public long HexSelectionEnd { get; set; }
 
     /// <summary>BAML document metadata: container resource name, BAML entry name and raw bytes.</summary>
     public string? BamlResourceName { get; init; }
