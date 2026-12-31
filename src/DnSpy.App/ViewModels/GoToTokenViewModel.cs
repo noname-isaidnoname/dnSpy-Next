@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using dnlib.DotNet;
 using dnlib.DotNet.MD;
+using DnSpy.App.Services;
 using DnSpy.Core;
 
 namespace DnSpy.App.ViewModels;
@@ -133,7 +134,7 @@ public static class MetadataTokenParser
 		error = "";
 		string text = (input ?? "").Trim();
 		if (text.Length == 0) {
-			error = "Enter a metadata token";
+			error = Localization.T("Enter a metadata token");
 			return false;
 		}
 		bool parsed = false;
@@ -150,16 +151,16 @@ public static class MetadataTokenParser
 				parsed = uint.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out token);
 		}
 		if (!parsed) {
-			error = $"Invalid token: {text}";
+			error = string.Format(Localization.T("Invalid token: {0}"), text);
 			return false;
 		}
 		if (token == 0) {
-			error = "Invalid token: 0x00000000";
+			error = Localization.T("Invalid token: 0x00000000");
 			return false;
 		}
 		var table = (Table)(token >> 24);
 		if (!IsKnownTable(table)) {
-			error = $"Invalid token: {FormatToken(token)}";
+			error = string.Format(Localization.T("Invalid token: {0}"), FormatToken(token));
 			return false;
 		}
 		return true;
@@ -172,17 +173,17 @@ public static class MetadataTokenParser
 		error = "";
 		string text = (input ?? "").Trim();
 		if (text.Length == 0) {
-			error = "Enter a metadata table row or token";
+			error = Localization.T("Enter a metadata table row or token");
 			return false;
 		}
 		var nameMatch = TableNameRowRegex.Match(text);
 		if (nameMatch.Success) {
 			if (!TryParseTableName(nameMatch.Groups[1].Value, out var table)) {
-				error = $"Unknown metadata table: {nameMatch.Groups[1].Value}";
+				error = string.Format(Localization.T("Unknown metadata table: {0}"), nameMatch.Groups[1].Value);
 				return false;
 			}
 			if (!uint.TryParse(nameMatch.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out uint rid) || rid == 0) {
-				error = $"Invalid row: {nameMatch.Groups[2].Value}";
+				error = string.Format(Localization.T("Invalid row: {0}"), nameMatch.Groups[2].Value);
 				return false;
 			}
 			uint token = ((uint)table << 24) | (rid & 0x00FFFFFF);
@@ -198,11 +199,11 @@ public static class MetadataTokenParser
 				? uint.TryParse(idText.Substring(2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out tableId)
 				: uint.TryParse(idText, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out tableId);
 			if (!ok || tableId > (uint)Table.GenericParamConstraint) {
-				error = $"Unknown metadata table id: {idText}";
+				error = string.Format(Localization.T("Unknown metadata table id: {0}"), idText);
 				return false;
 			}
 			if (!uint.TryParse(idMatch.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out uint rid) || rid == 0) {
-				error = $"Invalid row: {idMatch.Groups[2].Value}";
+				error = string.Format(Localization.T("Invalid row: {0}"), idMatch.Groups[2].Value);
 				return false;
 			}
 			var table = (Table)tableId;
@@ -215,13 +216,13 @@ public static class MetadataTokenParser
 			var table = (Table)(parsedToken >> 24);
 			uint rid = parsedToken & 0x00FFFFFF;
 			if (rid == 0) {
-				error = $"Invalid token: {FormatToken(parsedToken)}";
+				error = string.Format(Localization.T("Invalid token: {0}"), FormatToken(parsedToken));
 				return false;
 			}
 			result = new ParsedMetadataToken(parsedToken, table, rid, GetTableDisplayName(table));
 			return true;
 		}
-		error = tokenError.Length > 0 ? tokenError : $"Invalid table row: {text}";
+		error = tokenError.Length > 0 ? tokenError : string.Format(Localization.T("Invalid table row: {0}"), text);
 		return false;
 	}
 
@@ -257,13 +258,13 @@ public static class MetadataTokenResolver
 		var table = (Table)(token >> 24);
 		uint rid = token & 0x00FFFFFF;
 		if (!MetadataTokenParser.IsKnownTable(table) || rid == 0) {
-			error = $"Invalid token: {MetadataTokenParser.FormatToken(token)}";
+			error = string.Format(Localization.T("Invalid token: {0}"), MetadataTokenParser.FormatToken(token));
 			return false;
 		}
 		var tables = assembly.Module.Metadata?.TablesStream;
 		var mdTable = tables?.Get(table);
 		if (mdTable is null || !mdTable.IsValidRID(rid)) {
-			error = $"Token {MetadataTokenParser.FormatToken(token)} was not found in {assembly.Name}.";
+			error = string.Format(Localization.T("Token {0} was not found in {1}."), MetadataTokenParser.FormatToken(token), assembly.Name);
 			return false;
 		}
 		return true;

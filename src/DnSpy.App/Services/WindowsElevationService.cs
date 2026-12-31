@@ -83,28 +83,28 @@ public static class WindowsElevationService
     {
         if (!OperatingSystem.IsWindows())
         {
-            return new ElevationRestartResult(false, false, false, "Restart as Administrator is only supported on Windows.");
+            return new ElevationRestartResult(false, false, false, Localization.T("Restart as Administrator is only supported on Windows."));
         }
         if (IsRunningAsAdministrator())
-            return new ElevationRestartResult(true, false, false, "dnSpy is already running as Administrator.");
+            return new ElevationRestartResult(true, false, false, Localization.T("dnSpy is already running as Administrator."));
         var psi = BuildRestartStartInfo(arguments, executablePath, entryAssemblyPath);
         if (psi is null)
-            return new ElevationRestartResult(false, false, false, "Cannot locate the dnSpy executable to restart.");
+            return new ElevationRestartResult(false, false, false, Localization.T("Cannot locate the dnSpy executable to restart."));
         try
         {
             var process = (starter ?? Process.Start)(psi);
             if (process is null)
-                return new ElevationRestartResult(false, false, false, "Windows did not start the elevated process.");
-            return new ElevationRestartResult(true, false, true, "Restarted as Administrator.", psi);
+                return new ElevationRestartResult(false, false, false, Localization.T("Windows did not start the elevated process."));
+            return new ElevationRestartResult(true, false, true, Localization.T("Restarted as Administrator."), psi);
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
             // ERROR_CANCELLED: user rejected the UAC prompt; keep the current window open (baseline behavior).
-            return new ElevationRestartResult(false, true, false, "The elevation request was canceled.", psi);
+            return new ElevationRestartResult(false, true, false, Localization.T("The elevation request was canceled."), psi);
         }
         catch (Exception ex)
         {
-            return new ElevationRestartResult(false, false, false, $"Could not restart as Administrator: {ex.Message}", psi);
+            return new ElevationRestartResult(false, false, false, string.Format(Localization.T("Could not restart as Administrator: {0}"), ex.Message), psi);
         }
     }
 }

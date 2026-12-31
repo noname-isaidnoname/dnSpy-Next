@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using DnSpy.App.Services;
 using dnlib.DotNet;
 using dnlib.DotNet.MD;
 
@@ -213,7 +214,7 @@ public sealed class HexMetadataTable
 	{
 		if (_info is null)
 		{
-			error = "No metadata table selected.";
+			error = Localization.T("No metadata table selected.");
 			return false;
 		}
 		bool ok = MetadataTableSorter.TrySort(Document, _info.Name, out _, out error);
@@ -228,19 +229,19 @@ public sealed class HexMetadataTable
 		error = null;
 		if (_info is null)
 		{
-			error = "No metadata table selected.";
+			error = Localization.T("No metadata table selected.");
 			return false;
 		}
 		var indices = selected.Select(r => r.Index).Distinct().OrderBy(i => i).ToList();
 		if (indices.Count <= 1)
 		{
-			error = "Select two or more contiguous rows to sort.";
+			error = Localization.T("Select two or more contiguous rows to sort.");
 			return false;
 		}
 		bool contiguous = indices[^1] - indices[0] + 1 == indices.Count;
 		if (!contiguous)
 		{
-			error = "Selected rows must be contiguous.";
+			error = Localization.T("Selected rows must be contiguous.");
 			return false;
 		}
 		bool ok = MetadataTableSorter.TrySortSelection(Document, _info.Name, indices[0], indices.Count, out _, out error);
@@ -326,35 +327,35 @@ public sealed class HexMetadataTable
 		error = null;
 		if (_info is null || RowSize <= 0)
 		{
-			error = "No metadata table selected.";
+			error = Localization.T("No metadata table selected.");
 			return false;
 		}
 		if (startRow is null)
 		{
-			error = "Select a row to paste at.";
+			error = Localization.T("Select a row to paste at.");
 			return false;
 		}
 		var data = ParseClipboardHex(hexText);
 		if (data is null || data.Length == 0)
 		{
-			error = "Clipboard does not contain hexadecimal bytes.";
+			error = Localization.T("Clipboard does not contain hexadecimal bytes.");
 			return false;
 		}
 		if (data.Length % RowSize != 0)
 		{
-			error = $"Clipboard size {data.Length} is not a multiple of row size {RowSize}.";
+			error = string.Format(Localization.T("Clipboard size {0} is not a multiple of row size {1}."), data.Length, RowSize);
 			return false;
 		}
 		pastedRows = data.Length / RowSize;
 		if ((long)startRow.Index + pastedRows > _info.Rows)
 		{
-			error = "Pasted records exceed the end of the metadata table.";
+			error = Localization.T("Pasted records exceed the end of the metadata table.");
 			return false;
 		}
 		long offset = _info.GetRowOffset(startRow.Rid);
 		if (!Document.ReplaceBytes(offset, data.Length, data))
 		{
-			error = "Could not write pasted records into the hex document.";
+			error = Localization.T("Could not write pasted records into the hex document.");
 			return false;
 		}
 		Refresh();
@@ -367,7 +368,7 @@ public sealed class HexMetadataTable
 		error = null;
 		if (TryGetRowByRid(rid, out row))
 			return true;
-		error = $"Row identifier {rid} is outside 1..{_rows.Count}.";
+		error = string.Format(Localization.T("Row identifier {0} is outside 1..{1}."), rid, _rows.Count);
 		return false;
 	}
 

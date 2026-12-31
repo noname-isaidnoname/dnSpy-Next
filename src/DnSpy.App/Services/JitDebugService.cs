@@ -45,7 +45,7 @@ public static class JitDebugService
         error = null;
         if (buffer.Length < JitDebugInfoSize)
         {
-            error = $"JIT_DEBUG_INFO buffer is too small ({buffer.Length} bytes, expected {JitDebugInfoSize}).";
+            error = string.Format(Localization.T("JIT_DEBUG_INFO buffer is too small ({0} bytes, expected {1})."), buffer.Length, JitDebugInfoSize);
             return false;
         }
         try
@@ -55,7 +55,7 @@ public static class JitDebugService
             // The structure starts with dwSize; some runtimes write only the prefix that fits dwSize.
             if (size != 0 && size < 16)
             {
-                error = $"JIT_DEBUG_INFO.dwSize is invalid ({size}).";
+                error = string.Format(Localization.T("JIT_DEBUG_INFO.dwSize is invalid ({0})."), size);
                 return false;
             }
             info = new JitDebugInfoData(
@@ -86,12 +86,12 @@ public static class JitDebugService
         error = null;
         if (!OperatingSystem.IsWindows())
         {
-            error = "JIT_DEBUG_INFO can only be read from a process on Windows.";
+            error = Localization.T("JIT_DEBUG_INFO can only be read from a process on Windows.");
             return null;
         }
         if (pid <= 0 || address == 0)
         {
-            error = "Invalid process id or JIT_DEBUG_INFO address.";
+            error = Localization.T("Invalid process id or JIT_DEBUG_INFO address.");
             return null;
         }
         IntPtr process = IntPtr.Zero;
@@ -100,14 +100,14 @@ public static class JitDebugService
             process = OpenProcess(ProcessQueryLimitedInformation | ProcessVmRead, false, (uint)pid);
             if (process == IntPtr.Zero)
             {
-                error = $"OpenProcess({pid}) failed (Win32 error {Marshal.GetLastWin32Error()}).";
+                error = string.Format(Localization.T("OpenProcess({0}) failed (Win32 error {1})."), pid, Marshal.GetLastWin32Error());
                 return null;
             }
             var buffer = new byte[JitDebugInfoSize];
             if (!ReadProcessMemory(process, new IntPtr(unchecked((long)address)), buffer, buffer.Length, out var read) ||
                 read.ToInt64() < 16)
             {
-                error = $"ReadProcessMemory(0x{address:X}) failed (Win32 error {Marshal.GetLastWin32Error()}).";
+                error = string.Format(Localization.T("ReadProcessMemory(0x{0}) failed (Win32 error {1})."), address.ToString("X", System.Globalization.CultureInfo.InvariantCulture), Marshal.GetLastWin32Error());
                 return null;
             }
             if (!TryParseJitDebugInfo(buffer, out var info, out error))
@@ -132,7 +132,7 @@ public static class JitDebugService
         error = null;
         if (!OperatingSystem.IsWindows())
         {
-            error = "JIT debugger event handles are only supported on Windows.";
+            error = Localization.T("JIT debugger event handles are only supported on Windows.");
             return false;
         }
         if (eventHandle == 0)
@@ -141,7 +141,7 @@ public static class JitDebugService
         {
             if (SetEvent(new IntPtr(unchecked((int)eventHandle))))
                 return true;
-            error = $"SetEvent(0x{eventHandle:X}) failed (Win32 error {Marshal.GetLastWin32Error()}).";
+            error = string.Format(Localization.T("SetEvent(0x{0}) failed (Win32 error {1})."), eventHandle.ToString("X", System.Globalization.CultureInfo.InvariantCulture), Marshal.GetLastWin32Error());
             return false;
         }
         catch (Exception ex)
@@ -165,9 +165,9 @@ public static class JitDebugService
             return result;
         if (!OperatingSystem.IsWindows())
         {
-            result.Warnings.Add("Windows JIT debugger flags (-e/--jdinfo) are only applicable on Windows; they were ignored. The process still starts normally.");
+            result.Warnings.Add(Localization.T("Windows JIT debugger flags (-e/--jdinfo) are only applicable on Windows; they were ignored. The process still starts normally."));
             if (options.DebugAttachPid is { } nonWindowsPid)
-                result.Messages.Add($"Attaching to process {nonWindowsPid} as a regular -p attach request.");
+                result.Messages.Add(string.Format(Localization.T("Attaching to process {0} as a regular -p attach request."), nonWindowsPid));
             return result;
         }
         if (options.JitDebugInfo is { } jitAddress && options.DebugAttachPid is { } pid)
@@ -175,28 +175,28 @@ public static class JitDebugService
             var info = TryReadFromProcess(pid, jitAddress, out var error);
             if (info is null)
             {
-                result.Warnings.Add($"Could not read JIT_DEBUG_INFO at 0x{jitAddress:X} from process {pid}: {error ?? "unknown error"}");
+                result.Warnings.Add(string.Format(Localization.T("Could not read JIT_DEBUG_INFO at 0x{0} from process {1}: {2}"), jitAddress.ToString("X", System.Globalization.CultureInfo.InvariantCulture), pid, error ?? Localization.T("unknown error")));
             }
             else
             {
                 result.Messages.Add(
-                    $"JIT debug info: pid={pid}, thread={info.Value.ThreadId}, module=0x{info.Value.ModuleName:X}, exception=0x{info.Value.ExceptionRecord:X}, image=0x{info.Value.BaseOfImage:X}");
+                    string.Format(Localization.T("JIT debug info: pid={0}, thread={1}, module=0x{2}, exception=0x{3}, image=0x{4}"), pid, info.Value.ThreadId, info.Value.ModuleName.ToString("X", System.Globalization.CultureInfo.InvariantCulture), info.Value.ExceptionRecord.ToString("X", System.Globalization.CultureInfo.InvariantCulture), info.Value.BaseOfImage.ToString("X", System.Globalization.CultureInfo.InvariantCulture)));
             }
         }
         else if (options.JitDebugInfo is { } addressWithoutPid)
         {
-            result.Warnings.Add($"JIT_DEBUG_INFO address 0x{addressWithoutPid:X} was supplied without -p <pid>; cannot attach to a target process.");
+            result.Warnings.Add(string.Format(Localization.T("JIT_DEBUG_INFO address 0x{0} was supplied without -p <pid>; cannot attach to a target process."), addressWithoutPid.ToString("X", System.Globalization.CultureInfo.InvariantCulture)));
         }
         if (options.DebugEvent is { } eventHandle)
         {
             if (TrySignalJitEvent(eventHandle, out var eventError))
             {
                 result.EventSignaled = true;
-                result.Messages.Add($"Signaled JIT debugger event handle 0x{eventHandle:X}.");
+                result.Messages.Add(string.Format(Localization.T("Signaled JIT debugger event handle 0x{0}."), eventHandle.ToString("X", System.Globalization.CultureInfo.InvariantCulture)));
             }
             else
             {
-                result.Warnings.Add($"Could not signal JIT debugger event handle 0x{eventHandle:X}: {eventError}");
+                result.Warnings.Add(string.Format(Localization.T("Could not signal JIT debugger event handle 0x{0}: {1}"), eventHandle.ToString("X", System.Globalization.CultureInfo.InvariantCulture), eventError));
             }
         }
         return result;

@@ -301,6 +301,14 @@ public sealed partial class MainWindowViewModel
             HideToolWindow(id);
     }
 
+    private static string LocalizedSideName(ToolWindowSide side) => side switch
+    {
+        ToolWindowSide.Left => Localization.T("Left"),
+        ToolWindowSide.Right => Localization.T("Right"),
+        ToolWindowSide.Top => Localization.T("Top"),
+        _ => Localization.T("Bottom"),
+    };
+
     private void InitializeShellFeatures()
     {
         ToolWindows.Clear();
@@ -309,7 +317,7 @@ public sealed partial class MainWindowViewModel
             => ToolWindows.Add(new ToolWindowItem
             {
                 Id = id,
-                Title = title,
+                Title = Localization.T(title),
                 IconHint = icon,
                 Side = side,
                 IsVisible = visible,
@@ -619,7 +627,7 @@ public sealed partial class MainWindowViewModel
         var item = FindToolWindow(id);
         if (item is null)
         {
-            StatusMessage = $"Unknown tool window: {id}";
+            StatusMessage = string.Format(Localization.T("Unknown tool window: {0}"), id);
             return;
         }
         var group = item.Group ?? GetOrCreateToolWindowGroup(item.Side);
@@ -715,7 +723,7 @@ public sealed partial class MainWindowViewModel
         SyncLegacyToolWindowProperties();
         UpdateGroupActivation();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        StatusMessage = $"Moved {item.Title} to {side}.";
+        StatusMessage = string.Format(Localization.T("Moved {0} to {1}."), item.Title, LocalizedSideName(side));
     }
 
     public void MoveToolWindowGroup(ToolWindowGroupViewModel? group, ToolWindowSide side)
@@ -742,7 +750,7 @@ public sealed partial class MainWindowViewModel
         SyncLegacyToolWindowProperties();
         UpdateGroupActivation();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        StatusMessage = $"Moved tool window group to {side}.";
+        StatusMessage = string.Format(Localization.T("Moved tool window group to {0}."), LocalizedSideName(side));
     }
 
     public void ActivateToolWindow(string? id)
@@ -822,8 +830,8 @@ public sealed partial class MainWindowViewModel
         UpdateGroupActivation();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
         StatusMessage = orientation == TabGroupOrientation.Vertical
-            ? "Created a new vertical tool window tab group."
-            : "Created a new horizontal tool window tab group.";
+            ? Localization.T("Created a new vertical tool window tab group.")
+            : Localization.T("Created a new horizontal tool window tab group.");
     }
 
     private void MoveActiveToolWindowToAdjacentGroup(int offset, bool allTabs)
@@ -865,7 +873,7 @@ public sealed partial class MainWindowViewModel
         SyncLegacyToolWindowProperties();
         UpdateGroupActivation();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        StatusMessage = allTabs ? "Moved all tool window tabs to the adjacent tab group." : "Moved tool window to the adjacent tab group.";
+        StatusMessage = allTabs ? Localization.T("Moved all tool window tabs to the adjacent tab group.") : Localization.T("Moved tool window to the adjacent tab group.");
     }
 
     private void MoveActiveToolWindowGroupByOffset(int offset)
@@ -900,7 +908,7 @@ public sealed partial class MainWindowViewModel
         NormalizeToolWindowOrders();
         OnPropertyChanged(nameof(ToolWindowGroups));
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        StatusMessage = after ? "Moved tool window group after target group." : "Moved tool window group before target group.";
+        StatusMessage = after ? Localization.T("Moved tool window group after target group.") : Localization.T("Moved tool window group before target group.");
     }
 
     public void CloseToolWindowGroup(ToolWindowGroupViewModel? group)
@@ -923,7 +931,7 @@ public sealed partial class MainWindowViewModel
         UpdateGroupActivation();
         SyncLegacyToolWindowProperties();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        StatusMessage = "Closed tool window group.";
+        StatusMessage = Localization.T("Closed tool window group.");
     }
 
     public void CloseAllToolWindowGroupsButThis()
@@ -937,7 +945,7 @@ public sealed partial class MainWindowViewModel
         UpdateGroupActivation();
         SyncLegacyToolWindowProperties();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        StatusMessage = "Closed all other tool window groups.";
+        StatusMessage = Localization.T("Closed all other tool window groups.");
     }
 
     public void MergeAllToolWindowGroups()
@@ -966,7 +974,7 @@ public sealed partial class MainWindowViewModel
         UpdateGroupActivation();
         SyncLegacyToolWindowProperties();
         ToolWindowLayoutChanged?.Invoke(this, EventArgs.Empty);
-        StatusMessage = "Merged all tool window tab groups.";
+        StatusMessage = Localization.T("Merged all tool window tab groups.");
     }
 
     public void SetToolWindowGroupOrientation(TabGroupOrientation orientation)

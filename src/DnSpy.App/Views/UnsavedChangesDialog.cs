@@ -31,9 +31,9 @@ public sealed class UnsavedChangesDialog : Window
 		content.Children.Add(icon);
 		content.Children.Add(text);
 
-		var saveButton = new Button { Content = "Save", MinWidth = 84, IsDefault = true, Classes = { "accent" } };
-		var dontSaveButton = new Button { Content = "Don't Save", MinWidth = 96 };
-		var cancelButton = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var saveButton = new Button { Content = Localization.T("Save"), MinWidth = 84, IsDefault = true, Classes = { "accent" } };
+		var dontSaveButton = new Button { Content = Localization.T("Don't Save"), MinWidth = 96 };
+		var cancelButton = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		saveButton.Click += (_, _) => Close(UnsavedChangesAction.Save);
 		dontSaveButton.Click += (_, _) => Close(UnsavedChangesAction.DontSave);
 		cancelButton.Click += (_, _) => Close(UnsavedChangesAction.Cancel);

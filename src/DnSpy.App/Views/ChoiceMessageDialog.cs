@@ -37,27 +37,27 @@ public sealed class ChoiceMessageDialog : Window
         panel.Children.Add(new ScrollViewer { MaxHeight = 240, Content = new SelectableTextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Foreground = foreground } });
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8 };
         if (buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.OK))
-            row.Children.Add(CreateButton("OK", dnSpy.Contracts.App.MsgBoxButton.OK));
+            row.Children.Add(CreateButton(Localization.T("OK"), dnSpy.Contracts.App.MsgBoxButton.OK));
         if (buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.Yes))
-            row.Children.Add(CreateButton("Yes", dnSpy.Contracts.App.MsgBoxButton.Yes));
+            row.Children.Add(CreateButton(Localization.T("Yes"), dnSpy.Contracts.App.MsgBoxButton.Yes));
         if (buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.No))
-            row.Children.Add(CreateButton("No", dnSpy.Contracts.App.MsgBoxButton.No));
+            row.Children.Add(CreateButton(Localization.T("No"), dnSpy.Contracts.App.MsgBoxButton.No));
         if (buttons.HasFlag(dnSpy.Contracts.App.MsgBoxButton.Cancel))
-            row.Children.Add(CreateButton("Cancel", dnSpy.Contracts.App.MsgBoxButton.Cancel));
+            row.Children.Add(CreateButton(Localization.T("Cancel"), dnSpy.Contracts.App.MsgBoxButton.Cancel));
         if (row.Children.Count == 0)
-            row.Children.Add(CreateButton("OK", dnSpy.Contracts.App.MsgBoxButton.OK));
+            row.Children.Add(CreateButton(Localization.T("OK"), dnSpy.Contracts.App.MsgBoxButton.OK));
         panel.Children.Add(row);
         Opened += (_, _) =>
         {
             foreach (var button in row.Children.OfType<Button>())
-                button.IsDefault = string.Equals(button.Content?.ToString(), DefaultButton == dnSpy.Contracts.App.MsgBoxButton.OK ? "OK" : DefaultButton == dnSpy.Contracts.App.MsgBoxButton.Yes ? "Yes" : DefaultButton == dnSpy.Contracts.App.MsgBoxButton.No ? "No" : "Cancel", StringComparison.Ordinal);
+                button.IsDefault = Equals(button.Tag, DefaultButton);
         };
         Content = panel;
     }
 
     private Button CreateButton(string text, dnSpy.Contracts.App.MsgBoxButton result)
     {
-        var button = new Button { Content = text, MinWidth = 78 };
+        var button = new Button { Content = text, Tag = result, MinWidth = 78 };
         button.Click += (_, _) => Close(result);
         return button;
     }

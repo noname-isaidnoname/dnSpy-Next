@@ -107,7 +107,7 @@ public sealed class WindowsShellIntegrationService
     public ShellIntegrationResult SetEnabled(bool enabled, string? executablePath = null)
     {
         if (!IsSupported)
-            return new ShellIntegrationResult(false, false, "Windows Explorer integration is only supported on Windows.");
+            return new ShellIntegrationResult(false, false, Localization.T("Windows Explorer integration is only supported on Windows."));
         if (!enabled)
             return Unregister();
         return Register(executablePath);
@@ -117,7 +117,7 @@ public sealed class WindowsShellIntegrationService
     {
         var exe = executablePath ?? _executablePath();
         if (string.IsNullOrWhiteSpace(exe))
-            return new ShellIntegrationResult(false, false, "Cannot locate dnSpy!");
+            return new ShellIntegrationResult(false, false, Localization.T("Cannot locate dnSpy!"));
         // If launched through the dotnet host, register the dotnet host + entry assembly.
         string command;
         var entry = System.Reflection.Assembly.GetEntryAssembly()?.Location;
@@ -150,19 +150,19 @@ public sealed class WindowsShellIntegrationService
                     created.SetValue("." + ext, progId!);
                 }
             }
-            return new ShellIntegrationResult(true, true, "Windows Explorer integration registered for .exe, .dll, .netmodule and .winmd files.");
+            return new ShellIntegrationResult(true, true, Localization.T("Windows Explorer integration registered for .exe, .dll, .netmodule and .winmd files."));
         }
         catch (UnauthorizedAccessException)
         {
-            return new ShellIntegrationResult(false, false, "Cannot obtain access to registry!");
+            return new ShellIntegrationResult(false, false, Localization.T("Cannot obtain access to registry!"));
         }
         catch (SecurityException)
         {
-            return new ShellIntegrationResult(false, false, "Cannot obtain access to registry!");
+            return new ShellIntegrationResult(false, false, Localization.T("Cannot obtain access to registry!"));
         }
         catch (Exception ex)
         {
-            return new ShellIntegrationResult(false, false, "Cannot add context menu item!" + Environment.NewLine + ex.Message);
+            return new ShellIntegrationResult(false, false, Localization.T("Cannot add context menu item!") + Environment.NewLine + ex.Message);
         }
     }
 
@@ -193,19 +193,19 @@ public sealed class WindowsShellIntegrationService
                         createdKey.DeleteValue("." + ext, false);
                 }
             }
-            return new ShellIntegrationResult(true, true, "Windows Explorer integration removed.");
+            return new ShellIntegrationResult(true, true, Localization.T("Windows Explorer integration removed."));
         }
         catch (UnauthorizedAccessException)
         {
-            return new ShellIntegrationResult(false, false, "Cannot obtain access to registry!");
+            return new ShellIntegrationResult(false, false, Localization.T("Cannot obtain access to registry!"));
         }
         catch (SecurityException)
         {
-            return new ShellIntegrationResult(false, false, "Cannot obtain access to registry!");
+            return new ShellIntegrationResult(false, false, Localization.T("Cannot obtain access to registry!"));
         }
         catch (Exception ex)
         {
-            return new ShellIntegrationResult(false, false, "Cannot remove context menu item!" + Environment.NewLine + ex.Message);
+            return new ShellIntegrationResult(false, false, Localization.T("Cannot remove context menu item!") + Environment.NewLine + ex.Message);
         }
     }
 

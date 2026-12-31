@@ -16,8 +16,8 @@ public sealed class LegacySettingsImportResult
     public List<string> Warnings { get; set; } = new();
 
     public string Summary => Imported
-        ? $"Imported {PropertiesApplied} setting(s) from {Path.GetFileName(SourcePath)} ({SectionsRead} section(s))."
-        : $"No legacy settings imported from {SourcePath}.";
+        ? string.Format(Localization.T("Imported {0} setting(s) from {1} ({2} section(s))."), PropertiesApplied, Path.GetFileName(SourcePath), SectionsRead)
+        : string.Format(Localization.T("No legacy settings imported from {0}."), SourcePath);
 }
 
 /// <summary>
@@ -188,7 +188,7 @@ public static class LegacySettingsImporter
         catch (Exception ex)
         {
             var failed = new LegacySettingsImportResult { Imported = false, SourcePath = xmlPath };
-            failed.Warnings.Add($"Could not read legacy settings '{xmlPath}': {ex.Message}");
+            failed.Warnings.Add(string.Format(Localization.T("Could not read legacy settings '{0}': {1}"), xmlPath, ex.Message));
             return failed;
         }
         return ImportDocument(doc, xmlPath, settings);
@@ -202,7 +202,7 @@ public static class LegacySettingsImporter
         var root = doc.Root;
         if (root is null || !string.Equals(root.Name.LocalName, "settings", StringComparison.OrdinalIgnoreCase))
         {
-            result.Warnings.Add("Not a dnSpy settings XML document (missing <settings> root).");
+            result.Warnings.Add(Localization.T("Not a dnSpy settings XML document (missing <settings> root)."));
             return result.Build(imported: false);
         }
 
@@ -265,7 +265,7 @@ public static class LegacySettingsImporter
     {
         if (depth >= 100)
         {
-            result.Warnings.Add("Legacy settings section depth exceeds limit; ignored nested section.");
+            result.Warnings.Add(Localization.T("Legacy settings section depth exceeds limit; ignored nested section."));
             return null;
         }
         var name = Unescape((string?)element.Attribute("_")) ?? "";
@@ -1411,7 +1411,7 @@ public static class LegacySettingsImporter
         }
         catch (Exception ex)
         {
-            result.Warnings.Add($"Could not apply {propertyName}: {ex.Message}");
+            result.Warnings.Add(string.Format(Localization.T("Could not apply {0}: {1}"), propertyName, ex.Message));
         }
     }
 

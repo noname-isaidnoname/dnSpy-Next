@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using dnlib.DotNet;
@@ -17,7 +18,7 @@ public sealed class TypeSigCreatorDialog : Window
 		ViewModel = new TypeSigCreatorViewModel(assembly, ownerType, ownerMethod, allowNull: allowNull, module: module, title: title);
 		if (!string.IsNullOrWhiteSpace(current))
 			ViewModel.TypeText = current!;
-		Title = title;
+		Title = Localization.T(title);
 		Width = 660;
 		SizeToContent = SizeToContent.Height;
 		CanResize = false;
@@ -32,7 +33,7 @@ public sealed class TypeSigCreatorDialog : Window
 		};
 		ViewModel.PickFnPtrHandler = async vm =>
 		{
-			var dialog = new MethodSigCreatorDialog(assembly, null, ownerType, ownerMethod, module: module ?? assembly.Module, title: "Create Function Pointer Signature");
+			var dialog = new MethodSigCreatorDialog(assembly, null, ownerType, ownerMethod, module: module ?? assembly.Module, title: Localization.T("Create Function Pointer Signature"));
 			var ok = await dialog.ShowDialog<bool?>(this) == true;
 			if (ok && dialog.Result is not null)
 				return ViewModel.AddFnPtr(dialog.Result);
@@ -47,7 +48,7 @@ public sealed class TypeSigCreatorDialog : Window
 	{
 		var vm = ViewModel;
 		var main = new StackPanel { Margin = new Thickness(14), Spacing = 8 };
-		main.Children.Add(new TextBlock { Text = "Type signature text (C#-style, including arrays, generics, modifiers and function pointers)", FontSize = 11.5 });
+		main.Children.Add(new TextBlock { Text = Localization.T("Type signature text (C#-style, including arrays, generics, modifiers and function pointers)"), FontSize = 11.5 });
 		var textBox = new TextBox { Text = vm.TypeText, AcceptsReturn = false, MinHeight = 30, PlaceholderText = "int, System.Collections.Generic.List<string>, delegate*<int, void>" };
 		textBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(TypeSigCreatorViewModel.TypeText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		main.Children.Add(textBox);
@@ -56,20 +57,20 @@ public sealed class TypeSigCreatorDialog : Window
 		main.Children.Add(error);
 		var info = new TextBlock { FontSize = 11.5, Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap };
 		info.Bind(TextBlock.TextProperty, new Avalonia.Data.Binding(nameof(TypeSigCreatorViewModel.TypeSigDnlibFullName)));
-		main.Children.Add(new TextBlock { Text = "dnlib full name:", FontSize = 11, FontWeight = FontWeight.SemiBold });
+		main.Children.Add(new TextBlock { Text = Localization.T("dnlib full name:"), FontSize = 11, FontWeight = FontWeight.SemiBold });
 		main.Children.Add(info);
 		var langInfo = new TextBlock { FontSize = 11.5, Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap };
 		langInfo.Bind(TextBlock.TextProperty, new Avalonia.Data.Binding(nameof(TypeSigCreatorViewModel.TypeSigLanguageFullName)));
-		main.Children.Add(new TextBlock { Text = "Round-trip type text:", FontSize = 11, FontWeight = FontWeight.SemiBold });
+		main.Children.Add(new TextBlock { Text = Localization.T("Round-trip type text:"), FontSize = 11, FontWeight = FontWeight.SemiBold });
 		main.Children.Add(langInfo);
 
 		var leafRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 6 };
-		leafRow.Children.Add(new TextBlock { Text = "Leaf type", VerticalAlignment = VerticalAlignment.Center });
-		var leafBox = new TextBox { MinHeight = 26, PlaceholderText = "Type name for new leaf / modifier / generic type" };
+		leafRow.Children.Add(new TextBlock { Text = Localization.T("Leaf type"), VerticalAlignment = VerticalAlignment.Center });
+		var leafBox = new TextBox { MinHeight = 26, PlaceholderText = Localization.T("Type name for new leaf / modifier / generic type") };
 		leafBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(TypeSigCreatorViewModel.LeafTypeText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(leafBox, 1);
 		leafRow.Children.Add(leafBox);
-		var pickLeaf = new Button { Content = "Pick Type…", MinWidth = 92 };
+		var pickLeaf = new Button { Content = Localization.T("Pick Type…"), MinWidth = 92 };
 		pickLeaf.Click += async (_, _) => await vm.AddTypeDefOrRefFromPickerAsync();
 		Grid.SetColumn(pickLeaf, 2);
 		leafRow.Children.Add(pickLeaf);
@@ -86,12 +87,12 @@ public sealed class TypeSigCreatorDialog : Window
 				ToolTip.SetTip(b, tooltip);
 			buttons.Children.Add(b);
 		}
-		AddButton("Clear", vm.Clear);
-		AddButton("Remove Last", vm.RemoveLast);
-		AddButton("Type…", () => _ = vm.AddTypeDefOrRefFromPickerAsync());
-		AddButton("Generic Var", () => vm.AddGenericVar(), "Wrap in a type generic parameter (!N)", vm.CanAddGenericTypeVarAlways);
-		AddButton("Generic MVar", () => vm.AddGenericMVar(), "Wrap in a method generic parameter (!!N)", vm.CanAddGenericMethodVarAlways);
-		AddButton("Generic Inst…", async () =>
+		AddButton(Localization.T("Clear"), vm.Clear);
+		AddButton(Localization.T("Remove Last"), vm.RemoveLast);
+		AddButton(Localization.T("Type…"), () => _ = vm.AddTypeDefOrRefFromPickerAsync());
+		AddButton(Localization.T("Generic Var"), () => vm.AddGenericVar(), Localization.T("Wrap in a type generic parameter (!N)"), vm.CanAddGenericTypeVarAlways);
+		AddButton(Localization.T("Generic MVar"), () => vm.AddGenericMVar(), Localization.T("Wrap in a method generic parameter (!!N)"), vm.CanAddGenericMethodVarAlways);
+		AddButton(Localization.T("Generic Inst…"), async () =>
 		{
 			var pickedType = await PickTypeAsync(module, vm.LeafTypeText);
 			if (string.IsNullOrWhiteSpace(pickedType))
@@ -103,56 +104,56 @@ public sealed class TypeSigCreatorDialog : Window
 				vm.SetTypeSigText(pickedType!);
 				return;
 			}
-			var argsText = await PromptWindow.PromptAsync(this, "Generic arguments", $"Comma-separated type arguments ({td.GenericParameters.Count}):", string.Join(", ", Enumerable.Repeat("System.Object", td.GenericParameters.Count)));
+			var argsText = await PromptWindow.PromptAsync(this, Localization.T("Generic arguments"), string.Format(Localization.T("Comma-separated type arguments ({0}):"), td.GenericParameters.Count), string.Join(", ", Enumerable.Repeat("System.Object", td.GenericParameters.Count)));
 			if (argsText is null)
 				return;
 			var parts = argsText.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 			vm.AddGenericInst(pickedType, parts);
 		});
-		AddButton("FnPtr…", () => _ = vm.PickFnPtrHandler?.Invoke(vm.FnPtrSignature));
-		AddButton("Ptr", () => vm.AddPtr(), "Wrap in a pointer (*)");
-		AddButton("ByRef", () => vm.AddByRef(), "Wrap in a byref (&)");
-		AddButton("SZArray", () => vm.AddSZArray(), "Wrap in a single-dimensional zero-based array ([])");
-		AddButton("Array", () => vm.AddArray(), "Wrap in a general array using rank/sizes/lower bounds");
-		AddButton("modreq…", async () =>
+		AddButton(Localization.T("FnPtr…"), () => _ = vm.PickFnPtrHandler?.Invoke(vm.FnPtrSignature));
+		AddButton(Localization.T("Ptr"), () => vm.AddPtr(), Localization.T("Wrap in a pointer (*)"));
+		AddButton(Localization.T("ByRef"), () => vm.AddByRef(), Localization.T("Wrap in a byref (&)"));
+		AddButton(Localization.T("SZArray"), () => vm.AddSZArray(), Localization.T("Wrap in a single-dimensional zero-based array ([])"));
+		AddButton(Localization.T("Array"), () => vm.AddArray(), Localization.T("Wrap in a general array using rank/sizes/lower bounds"));
+		AddButton(Localization.T("modreq…"), async () =>
 		{
 			var picked = await PickTypeAsync(module, vm.LeafTypeText);
 			if (!string.IsNullOrWhiteSpace(picked))
 				vm.AddModReq(picked);
 		});
-		AddButton("modopt…", async () =>
+		AddButton(Localization.T("modopt…"), async () =>
 		{
 			var picked = await PickTypeAsync(module, vm.LeafTypeText);
 			if (!string.IsNullOrWhiteSpace(picked))
 				vm.AddModOpt(picked);
 		});
-		AddButton("Pinned", () => vm.AddPinned(), "Wrap in a pinned modifier");
+		AddButton(Localization.T("Pinned"), () => vm.AddPinned(), Localization.T("Wrap in a pinned modifier"));
 		main.Children.Add(buttons);
 
 		var arrayGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,70,Auto,*,Auto,*"), ColumnSpacing = 6 };
-		arrayGrid.Children.Add(new TextBlock { Text = "Array rank", VerticalAlignment = VerticalAlignment.Center });
+		arrayGrid.Children.Add(new TextBlock { Text = Localization.T("Array rank"), VerticalAlignment = VerticalAlignment.Center });
 		var rank = new TextBox { MinHeight = 26 };
 		rank.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(TypeSigCreatorViewModel.ArrayRankText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(rank, 1);
 		arrayGrid.Children.Add(rank);
-		var lbLabel = new TextBlock { Text = "Sizes", VerticalAlignment = VerticalAlignment.Center };
+		var lbLabel = new TextBlock { Text = Localization.T("Sizes"), VerticalAlignment = VerticalAlignment.Center };
 		Grid.SetColumn(lbLabel, 2);
 		arrayGrid.Children.Add(lbLabel);
-		var sizes = new TextBox { MinHeight = 26, PlaceholderText = "Optional comma-separated sizes" };
+		var sizes = new TextBox { MinHeight = 26, PlaceholderText = Localization.T("Optional comma-separated sizes") };
 		sizes.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(TypeSigCreatorViewModel.ArraySizesText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(sizes, 3);
 		arrayGrid.Children.Add(sizes);
-		var lowerLabel = new TextBlock { Text = "Lower bounds", VerticalAlignment = VerticalAlignment.Center };
+		var lowerLabel = new TextBlock { Text = Localization.T("Lower bounds"), VerticalAlignment = VerticalAlignment.Center };
 		Grid.SetColumn(lowerLabel, 4);
 		arrayGrid.Children.Add(lowerLabel);
-		var lower = new TextBox { MinHeight = 26, PlaceholderText = "Optional comma-separated lower bounds" };
+		var lower = new TextBox { MinHeight = 26, PlaceholderText = Localization.T("Optional comma-separated lower bounds") };
 		lower.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(TypeSigCreatorViewModel.ArrayLowerBoundsText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(lower, 5);
 		arrayGrid.Children.Add(lower);
 		main.Children.Add(arrayGrid);
 
 		var gvRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,80,*"), ColumnSpacing = 6 };
-		gvRow.Children.Add(new TextBlock { Text = "Generic var number", VerticalAlignment = VerticalAlignment.Center });
+		gvRow.Children.Add(new TextBlock { Text = Localization.T("Generic var number"), VerticalAlignment = VerticalAlignment.Center });
 		var gvBox = new TextBox { MinHeight = 26 };
 		gvBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(TypeSigCreatorViewModel.GenericVariableNumberText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(gvBox, 1);
@@ -160,9 +161,9 @@ public sealed class TypeSigCreatorDialog : Window
 		main.Children.Add(gvRow);
 
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8 };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		cancel.Click += (_, _) => Close(false);
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
 		ok.Bind(IsEnabledProperty, new Avalonia.Data.Binding(nameof(TypeSigCreatorViewModel.IsValid)));
 		ok.Click += (_, _) => TryAccept();
 		footer.Children.Add(cancel);
@@ -203,7 +204,7 @@ public sealed class MethodSigCreatorDialog : Window
 		_ownerMethod = ownerMethod;
 		ViewModel = new MethodSigCreatorViewModel(assembly, ownerType, ownerMethod, isProperty, _module);
 		ViewModel.LoadFrom(current);
-		Title = title;
+		Title = Localization.T(title);
 		Width = 700;
 		SizeToContent = SizeToContent.Height;
 		CanResize = false;
@@ -221,7 +222,7 @@ public sealed class MethodSigCreatorDialog : Window
 		var vm = ViewModel;
 		var main = new StackPanel { Margin = new Thickness(14), Spacing = 8 };
 		var flags = new WrapPanel { Orientation = Orientation.Horizontal };
-		flags.Children.Add(new TextBlock { Text = "Calling convention", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+		flags.Children.Add(new TextBlock { Text = Localization.T("Calling convention"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
 		var conv = new ComboBox { ItemsSource = vm.CallingConventionItems, SelectedIndex = vm.CallingConventionIndex, Width = 140, Margin = new Thickness(0, 0, 12, 0) };
 		conv.Bind(ComboBox.SelectedIndexProperty, new Avalonia.Data.Binding(nameof(MethodSigCreatorViewModel.CallingConventionIndex)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		flags.Children.Add(conv);
@@ -240,7 +241,7 @@ public sealed class MethodSigCreatorDialog : Window
 		main.Children.Add(flags);
 
 		var retRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 6 };
-		retRow.Children.Add(new TextBlock { Text = "Return type", VerticalAlignment = VerticalAlignment.Center });
+		retRow.Children.Add(new TextBlock { Text = Localization.T("Return type"), VerticalAlignment = VerticalAlignment.Center });
 		var retBox = new TextBox { MinHeight = 28 };
 		retBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(MethodSigCreatorViewModel.ReturnTypeText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(retBox, 1);
@@ -251,7 +252,7 @@ public sealed class MethodSigCreatorDialog : Window
 		retRow.Children.Add(retPick);
 		main.Children.Add(retRow);
 
-		main.Children.Add(new TextBlock { Text = "Parameters", FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
+		main.Children.Add(new TextBlock { Text = Localization.T("Parameters"), FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
 		var paramPanel = new StackPanel { Spacing = 4 };
 		void RefreshParams()
 		{
@@ -261,14 +262,14 @@ public sealed class MethodSigCreatorDialog : Window
 				var item = row;
 				paramPanel.Children.Add(BuildTypeRow(item, vm.Parameters, async current => await PickTypeIntoAsync(current, false, s => item.Type = s)));
 			}
-			var add = new Button { Content = "Add Parameter", MinHeight = 24 };
+			var add = new Button { Content = Localization.T("Add Parameter"), MinHeight = 24 };
 			add.Click += (_, _) => { vm.AddParameter(); RefreshParams(); };
 			paramPanel.Children.Add(add);
 		}
 		RefreshParams();
 		main.Children.Add(new ScrollViewer { Content = paramPanel, MaxHeight = 180, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
 
-		main.Children.Add(new TextBlock { Text = "Sentinel parameters (params after vararg sentinel)", FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
+		main.Children.Add(new TextBlock { Text = Localization.T("Sentinel parameters (params after vararg sentinel)"), FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
 		var sentinelPanel = new StackPanel { Spacing = 4 };
 		void RefreshSentinel()
 		{
@@ -278,7 +279,7 @@ public sealed class MethodSigCreatorDialog : Window
 				var item = row;
 				sentinelPanel.Children.Add(BuildTypeRow(item, vm.SentinelParameters, async current => await PickTypeIntoAsync(current, false, s => item.Type = s)));
 			}
-			var add = new Button { Content = "Add Sentinel Parameter", MinHeight = 24 };
+			var add = new Button { Content = Localization.T("Add Sentinel Parameter"), MinHeight = 24 };
 			add.Click += (_, _) => { vm.AddSentinelParameter(); RefreshSentinel(); };
 			sentinelPanel.Children.Add(add);
 		}
@@ -289,9 +290,9 @@ public sealed class MethodSigCreatorDialog : Window
 		error.Bind(TextBlock.TextProperty, new Avalonia.Data.Binding(nameof(MethodSigCreatorViewModel.ErrorMessage)));
 		main.Children.Add(error);
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8 };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		cancel.Click += (_, _) => Close(false);
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
 		ok.Click += (_, _) => TryAccept();
 		footer.Children.Add(cancel);
 		footer.Children.Add(ok);
@@ -318,7 +319,7 @@ public sealed class MethodSigCreatorDialog : Window
 
 	private async Task PickTypeIntoAsync(string? current, bool allowVoid, Action<string> setter)
 	{
-		var dialog = new TypeSigCreatorDialog(_assembly, current, _ownerType, _ownerMethod, _module, allowVoid, "Pick Type");
+		var dialog = new TypeSigCreatorDialog(_assembly, current, _ownerType, _ownerMethod, _module, allowVoid, Localization.T("Pick Type"));
 		if (await dialog.ShowDialog<bool?>(this) == true && dialog.Result is not null)
 			setter(dialog.Result);
 	}
@@ -339,7 +340,7 @@ public sealed class MemberRefEditorDialog : Window
 	public MemberRefEditorDialog(LoadedAssembly assembly, MemberRefEditOptions? options = null, ModuleDef? module = null)
 	{
 		ViewModel = new MemberRefEditorViewModel(assembly, options, module);
-		Title = options?.ExistingToken is { } t && t != 0 ? $"Edit MemberRef 0x{t:X8}" : "Create MemberRef";
+		Title = options?.ExistingToken is { } t && t != 0 ? string.Format(Localization.T("Edit MemberRef 0x{0}"), t.ToString("X8", System.Globalization.CultureInfo.InvariantCulture)) : Localization.T("Create MemberRef");
 		Width = 720;
 		SizeToContent = SizeToContent.Height;
 		CanResize = false;
@@ -355,7 +356,7 @@ public sealed class MemberRefEditorDialog : Window
 		var vm = ViewModel;
 		var main = new StackPanel { Margin = new Thickness(14), Spacing = 8 };
 		var parentRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 6 };
-		parentRow.Children.Add(new TextBlock { Text = "Parent type", VerticalAlignment = VerticalAlignment.Center });
+		parentRow.Children.Add(new TextBlock { Text = Localization.T("Parent type"), VerticalAlignment = VerticalAlignment.Center });
 		var parentBox = new TextBox { MinHeight = 28 };
 		parentBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(MemberRefEditorViewModel.ParentTypeText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(parentBox, 1);
@@ -366,12 +367,12 @@ public sealed class MemberRefEditorDialog : Window
 		parentRow.Children.Add(parentPick);
 		main.Children.Add(parentRow);
 		var nameRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 6 };
-		nameRow.Children.Add(new TextBlock { Text = "Name", VerticalAlignment = VerticalAlignment.Center });
+		nameRow.Children.Add(new TextBlock { Text = Localization.T("Name"), VerticalAlignment = VerticalAlignment.Center });
 		var nameBox = new TextBox { MinHeight = 28 };
 		nameBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(MemberRefEditorViewModel.Name)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(nameBox, 1);
 		nameRow.Children.Add(nameBox);
-		var isField = new CheckBox { Content = "Field", IsChecked = vm.IsField };
+		var isField = new CheckBox { Content = Localization.T("Field"), IsChecked = vm.IsField };
 		isField.Bind(CheckBox.IsCheckedProperty, new Avalonia.Data.Binding(nameof(MemberRefEditorViewModel.IsField)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(isField, 2);
 		nameRow.Children.Add(isField);
@@ -379,7 +380,7 @@ public sealed class MemberRefEditorDialog : Window
 
 		var fieldRow = new StackPanel { Spacing = 4, IsVisible = vm.IsField };
 		fieldRow.Bind(IsVisibleProperty, new Avalonia.Data.Binding(nameof(MemberRefEditorViewModel.IsField)));
-		fieldRow.Children.Add(new TextBlock { Text = "Field type" });
+		fieldRow.Children.Add(new TextBlock { Text = Localization.T("Field type") });
 		var fieldBox = new TextBox { MinHeight = 28 };
 		fieldBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(MemberRefEditorViewModel.FieldTypeText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		fieldRow.Children.Add(fieldBox);
@@ -403,42 +404,42 @@ public sealed class MemberRefEditorDialog : Window
 		var genCount = new TextBox { Width = 50, MinHeight = 26, Margin = new Thickness(0, 0, 8, 0) };
 		genCount.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(MemberRefEditorViewModel.GenericParameterCountText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		flags.Children.Add(genCount);
-		var sentinel = new TextBox { Width = 120, MinHeight = 26, PlaceholderText = "Sentinel index" };
+		var sentinel = new TextBox { Width = 120, MinHeight = 26, PlaceholderText = Localization.T("Sentinel index") };
 		sentinel.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(MemberRefEditorViewModel.SentinelParameterIndexText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		flags.Children.Add(sentinel);
 		methodPanel.Children.Add(flags);
 		var retRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 6 };
-		retRow.Children.Add(new TextBlock { Text = "Return type", VerticalAlignment = VerticalAlignment.Center });
+		retRow.Children.Add(new TextBlock { Text = Localization.T("Return type"), VerticalAlignment = VerticalAlignment.Center });
 		var retBox = new TextBox { MinHeight = 26 };
 		retBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(MemberRefEditorViewModel.ReturnTypeText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(retBox, 1);
 		retRow.Children.Add(retBox);
 		var retPick = new Button { Content = "…", MinWidth = 30 };
-		retPick.Click += async (_, _) => { var d = new TypeSigCreatorDialog(assembly, vm.ReturnTypeText, module: module, title: "Pick Return Type"); if (await d.ShowDialog<bool?>(this) == true && d.Result is not null) vm.ReturnTypeText = d.Result; };
+		retPick.Click += async (_, _) => { var d = new TypeSigCreatorDialog(assembly, vm.ReturnTypeText, module: module, title: Localization.T("Pick Return Type")); if (await d.ShowDialog<bool?>(this) == true && d.Result is not null) vm.ReturnTypeText = d.Result; };
 		Grid.SetColumn(retPick, 2);
 		retRow.Children.Add(retPick);
 		methodPanel.Children.Add(retRow);
-		methodPanel.Children.Add(new TextBlock { Text = "Parameter types" });
+		methodPanel.Children.Add(new TextBlock { Text = Localization.T("Parameter types") });
 		var paramPanel = new StackPanel { Spacing = 3 };
 		void RefreshParams()
 		{
 			paramPanel.Children.Clear();
 			foreach (var row in vm.Parameters.ToList())
 				paramPanel.Children.Add(BuildTypeRow(row, vm.Parameters, assembly, module, this));
-			var add = new Button { Content = "Add Parameter", MinHeight = 24 };
+			var add = new Button { Content = Localization.T("Add Parameter"), MinHeight = 24 };
 			add.Click += (_, _) => { vm.AddParameter(); RefreshParams(); };
 			paramPanel.Children.Add(add);
 		}
 		RefreshParams();
 		methodPanel.Children.Add(new ScrollViewer { Content = paramPanel, MaxHeight = 150, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
-		methodPanel.Children.Add(new TextBlock { Text = "Parameters after sentinel (optional)" });
+		methodPanel.Children.Add(new TextBlock { Text = Localization.T("Parameters after sentinel (optional)") });
 		var sPanel = new StackPanel { Spacing = 3 };
 		void RefreshSentinel()
 		{
 			sPanel.Children.Clear();
 			foreach (var row in vm.ParameterTypesAfterSentinel.ToList())
 				sPanel.Children.Add(BuildTypeRow(row, vm.ParameterTypesAfterSentinel, assembly, module, this));
-			var add = new Button { Content = "Add Sentinel Parameter", MinHeight = 24 };
+			var add = new Button { Content = Localization.T("Add Sentinel Parameter"), MinHeight = 24 };
 			add.Click += (_, _) => { vm.AddSentinelParameter(); RefreshSentinel(); };
 			sPanel.Children.Add(add);
 		}
@@ -447,7 +448,7 @@ public sealed class MemberRefEditorDialog : Window
 		main.Children.Add(methodPanel);
 
 		var caPanel = new StackPanel { Spacing = 4 };
-		caPanel.Children.Add(new TextBlock { Text = "Custom attributes", FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
+		caPanel.Children.Add(new TextBlock { Text = Localization.T("Custom attributes"), FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
 		var caList = new StackPanel { Spacing = 3 };
 		void RefreshCas()
 		{
@@ -465,7 +466,7 @@ public sealed class MemberRefEditorDialog : Window
 				rowGrid.Children.Add(remove);
 				caList.Children.Add(rowGrid);
 			}
-			var add = new Button { Content = "Add Custom Attribute", MinHeight = 24 };
+			var add = new Button { Content = Localization.T("Add Custom Attribute"), MinHeight = 24 };
 			add.Click += (_, _) => { vm.AddCustomAttribute(); RefreshCas(); };
 			caList.Children.Add(add);
 		}
@@ -477,9 +478,9 @@ public sealed class MemberRefEditorDialog : Window
 		err.Bind(TextBlock.TextProperty, new Avalonia.Data.Binding(nameof(MemberRefEditorViewModel.ErrorMessage)));
 		main.Children.Add(err);
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8 };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		cancel.Click += (_, _) => Close(false);
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
 		ok.Click += (_, _) => TryAccept();
 		footer.Children.Add(cancel);
 		footer.Children.Add(ok);
@@ -496,7 +497,7 @@ public sealed class MemberRefEditorDialog : Window
 		var pick = new Button { Content = "…", MinWidth = 30, MinHeight = 26 };
 		pick.Click += async (_, _) =>
 		{
-			var d = new TypeSigCreatorDialog(assembly, row.Type, module: module, title: "Pick Parameter Type");
+			var d = new TypeSigCreatorDialog(assembly, row.Type, module: module, title: Localization.T("Pick Parameter Type"));
 			if (await d.ShowDialog<bool?>(owner) == true && d.Result is not null)
 				row.Type = d.Result;
 		};
@@ -525,7 +526,7 @@ public sealed class MethodSpecEditorDialog : Window
 	public MethodSpecEditorDialog(LoadedAssembly assembly, MethodSpecEditOptions? options = null, ModuleDef? module = null)
 	{
 		ViewModel = new MethodSpecEditorViewModel(assembly, options, module);
-		Title = options?.ExistingToken is { } t && t != 0 ? $"Edit MethodSpec 0x{t:X8}" : "Create MethodSpec";
+		Title = options?.ExistingToken is { } t && t != 0 ? string.Format(Localization.T("Edit MethodSpec 0x{0}"), t.ToString("X8", System.Globalization.CultureInfo.InvariantCulture)) : Localization.T("Create MethodSpec");
 		Width = 620;
 		SizeToContent = SizeToContent.Height;
 		CanResize = false;
@@ -541,17 +542,17 @@ public sealed class MethodSpecEditorDialog : Window
 		var vm = ViewModel;
 		var main = new StackPanel { Margin = new Thickness(14), Spacing = 8 };
 		var methodRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 6 };
-		methodRow.Children.Add(new TextBlock { Text = "Method token", VerticalAlignment = VerticalAlignment.Center });
+		methodRow.Children.Add(new TextBlock { Text = Localization.T("Method token"), VerticalAlignment = VerticalAlignment.Center });
 		var tokenBox = new TextBox { MinHeight = 28, PlaceholderText = "0x06000001" };
 		tokenBox.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(MethodSpecEditorViewModel.MethodTokenText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		Grid.SetColumn(tokenBox, 1);
 		methodRow.Children.Add(tokenBox);
-		var pickMethod = new Button { Content = "Pick Method…", MinWidth = 100 };
+		var pickMethod = new Button { Content = Localization.T("Pick Method…"), MinWidth = 100 };
 		pickMethod.Click += async (_, _) =>
 		{
 			var candidates = IlMethodEditor.EnumerateTokenCandidates(assembly, IlOperandKind.Method);
 			var items = candidates.Select(c => new IlPickerItem(c.Token.ToString("X8", System.Globalization.CultureInfo.InvariantCulture), c.TokenText, c.Display, c.Kind, c)).ToList();
-			var picker = new IlTokenPickerDialog("Pick Method", "Select a method, MemberRef or MethodSpec token.", items, vm.MethodTokenText.Replace("0x", "", StringComparison.OrdinalIgnoreCase));
+			var picker = new IlTokenPickerDialog(Localization.T("Pick Method"), Localization.T("Select a method, MemberRef or MethodSpec token."), items, vm.MethodTokenText.Replace("0x", "", StringComparison.OrdinalIgnoreCase));
 			var selected = await picker.ShowDialog<IlPickerItem?>(this);
 			if (selected?.Tag is IlTokenCandidate candidate)
 				vm.MethodTokenText = $"0x{candidate.Token:X8}";
@@ -559,21 +560,21 @@ public sealed class MethodSpecEditorDialog : Window
 		Grid.SetColumn(pickMethod, 2);
 		methodRow.Children.Add(pickMethod);
 		main.Children.Add(methodRow);
-		main.Children.Add(new TextBlock { Text = "Generic arguments", FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
+		main.Children.Add(new TextBlock { Text = Localization.T("Generic arguments"), FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
 		var argsPanel = new StackPanel { Spacing = 3 };
 		void Refresh()
 		{
 			argsPanel.Children.Clear();
 			foreach (var row in vm.GenericArguments.ToList())
 				argsPanel.Children.Add(MemberRefEditorDialog.BuildTypeRow(row, vm.GenericArguments, assembly, module, this));
-			var add = new Button { Content = "Add Generic Argument", MinHeight = 24 };
+			var add = new Button { Content = Localization.T("Add Generic Argument"), MinHeight = 24 };
 			add.Click += (_, _) => { vm.AddGenericArgument(); Refresh(); };
 			argsPanel.Children.Add(add);
 		}
 		Refresh();
 		main.Children.Add(new ScrollViewer { Content = argsPanel, MaxHeight = 200, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
 		var caPanel = new StackPanel { Spacing = 4 };
-		caPanel.Children.Add(new TextBlock { Text = "Custom attributes", FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
+		caPanel.Children.Add(new TextBlock { Text = Localization.T("Custom attributes"), FontWeight = FontWeight.SemiBold, FontSize = 11.5 });
 		var caList = new StackPanel { Spacing = 3 };
 		void RefreshCas()
 		{
@@ -591,7 +592,7 @@ public sealed class MethodSpecEditorDialog : Window
 				grid.Children.Add(remove);
 				caList.Children.Add(grid);
 			}
-			var add = new Button { Content = "Add Custom Attribute", MinHeight = 24 };
+			var add = new Button { Content = Localization.T("Add Custom Attribute"), MinHeight = 24 };
 			add.Click += (_, _) => { vm.AddCustomAttribute(); RefreshCas(); };
 			caList.Children.Add(add);
 		}
@@ -602,9 +603,9 @@ public sealed class MethodSpecEditorDialog : Window
 		err.Bind(TextBlock.TextProperty, new Avalonia.Data.Binding(nameof(MethodSpecEditorViewModel.ErrorMessage)));
 		main.Children.Add(err);
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8 };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		cancel.Click += (_, _) => Close(false);
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
 		ok.Click += (_, _) => TryAccept();
 		footer.Children.Add(cancel);
 		footer.Children.Add(ok);
@@ -636,7 +637,7 @@ public sealed class TypeSpecEditorDialog : Window
 		_ownerMethod = ownerMethod;
 		options ??= new TypeSpecEditOptions();
 		ViewModel = new TypeSpecEditorViewModel(assembly, options, _module, ownerType, ownerMethod);
-		Title = options.ExistingToken is { } t && t != 0 ? $"Edit TypeSpec 0x{t:X8}" : "Create TypeSpec";
+		Title = options.ExistingToken is { } t && t != 0 ? string.Format(Localization.T("Edit TypeSpec 0x{0}"), t.ToString("X8", System.Globalization.CultureInfo.InvariantCulture)) : Localization.T("Create TypeSpec");
 		Width = 680;
 		SizeToContent = SizeToContent.Height;
 		CanResize = false;
@@ -651,14 +652,14 @@ public sealed class TypeSpecEditorDialog : Window
 	{
 		var vm = ViewModel;
 		var main = new StackPanel { Margin = new Thickness(14), Spacing = 8 };
-		main.Children.Add(new TextBlock { Text = "Type signature for the TypeSpec row", FontSize = 11.5 });
+		main.Children.Add(new TextBlock { Text = Localization.T("Type signature for the TypeSpec row"), FontSize = 11.5 });
 		var box = new TextBox { MinHeight = 30, PlaceholderText = "e.g. System.Collections.Generic.List<int>, int[0:4], delegate*<int, void>, modreq(System.Runtime.CompilerServices.IsVolatile) int" };
 		box.Bind(TextBox.TextProperty, new Avalonia.Data.Binding(nameof(TypeSpecEditorViewModel.SignatureText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
 		main.Children.Add(box);
-		var edit = new Button { Content = "Open Signature Editor…", MinHeight = 26, HorizontalAlignment = HorizontalAlignment.Left };
+		var edit = new Button { Content = Localization.T("Open Signature Editor…"), MinHeight = 26, HorizontalAlignment = HorizontalAlignment.Left };
 		edit.Click += async (_, _) =>
 		{
-			var d = new TypeSigCreatorDialog(_assembly, vm.SignatureText, _ownerType, _ownerMethod, _module, allowVoid: false, title: "Create TypeSpec");
+			var d = new TypeSigCreatorDialog(_assembly, vm.SignatureText, _ownerType, _ownerMethod, _module, allowVoid: false, title: Localization.T("Create TypeSpec"));
 			if (await d.ShowDialog<bool?>(this) == true && d.Result is not null)
 				vm.SignatureText = d.Result;
 		};
@@ -667,9 +668,9 @@ public sealed class TypeSpecEditorDialog : Window
 		err.Bind(TextBlock.TextProperty, new Avalonia.Data.Binding(nameof(TypeSpecEditorViewModel.ErrorMessage)));
 		main.Children.Add(err);
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8 };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		cancel.Click += (_, _) => Close(false);
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
 		ok.Click += (_, _) => TryAccept();
 		footer.Children.Add(cancel);
 		footer.Children.Add(ok);
@@ -692,7 +693,7 @@ public sealed class PromptWindow : Window
 	private readonly TextBox _box;
 	public PromptWindow(string title, string prompt, string initial = "")
 	{
-		Title = title;
+		Title = Localization.T(title);
 		Width = 460;
 		SizeToContent = SizeToContent.Height;
 		CanResize = false;
@@ -700,12 +701,12 @@ public sealed class PromptWindow : Window
 		ShowInTaskbar = false;
 		_box = new TextBox { Text = initial ?? "", MinHeight = 28 };
 		var panel = new StackPanel { Margin = new Thickness(14), Spacing = 8 };
-		panel.Children.Add(new TextBlock { Text = prompt, TextWrapping = TextWrapping.Wrap });
+		panel.Children.Add(new TextBlock { Text = Localization.T(prompt), TextWrapping = TextWrapping.Wrap });
 		panel.Children.Add(_box);
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8 };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		cancel.Click += (_, _) => Close(null);
-		var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
+		var ok = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
 		ok.Click += (_, _) => Close(_box.Text ?? "");
 		buttons.Children.Add(cancel);
 		buttons.Children.Add(ok);

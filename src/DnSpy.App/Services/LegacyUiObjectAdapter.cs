@@ -33,7 +33,7 @@ internal sealed class LegacyUiObjectAdapter
         if (ui is string text)
             return BuildStringControl(text, title);
         if (ui is null)
-            return BuildWarning("This classic extension did not supply a UI object.", title);
+            return BuildWarning(Localization.T("This classic extension did not supply a UI object."), title);
         try
         {
             var control = TryAdapt(ui, 0);
@@ -41,12 +41,12 @@ internal sealed class LegacyUiObjectAdapter
                 return control;
             if (ui is INotifyPropertyChanged || ui.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Any(p => p.CanRead && p.GetIndexParameters().Length == 0))
                 return CreatePropertyGrid(ui, title);
-            return BuildWarning("Classic UI object '" + ui.GetType().FullName + "' is not an Avalonia control or a supported WPF control. " + (ui.ToString() ?? ""), title);
+            return BuildWarning(string.Format(Localization.T("Classic UI object '{0}' is not an Avalonia control or a supported WPF control. {1}"), ui.GetType().FullName, ui.ToString() ?? ""), title);
         }
         catch (Exception ex)
         {
-            _host.WriteOutput("Could not adapt classic UI object '" + ui.GetType().FullName + "': " + ex.Message, ExtensionLogLevel.Warning, "Extensions");
-            return BuildWarning("Classic UI object '" + ui.GetType().FullName + "' could not be adapted: " + ex.Message, title);
+            _host.WriteOutput(string.Format(Localization.T("Could not adapt classic UI object '{0}': {1}"), ui.GetType().FullName, ex.Message), ExtensionLogLevel.Warning, "Extensions");
+            return BuildWarning(string.Format(Localization.T("Classic UI object '{0}' could not be adapted: {1}"), ui.GetType().FullName, ex.Message), title);
         }
     }
 
@@ -72,7 +72,7 @@ internal sealed class LegacyUiObjectAdapter
     private AvaloniaControl? TryAdapt(object ui, int depth)
     {
         if (depth > 8)
-            return new TextBlock { Text = "(nested UI depth limit reached)" };
+            return new TextBlock { Text = Localization.T("(nested UI depth limit reached)") };
         switch (ui)
         {
             case Wpf.TextBlock text:
@@ -194,7 +194,7 @@ internal sealed class LegacyUiObjectAdapter
         avButton.Click += (_, _) =>
         {
             try { button.PerformClick(); }
-            catch (Exception ex) { _host.WriteOutput("Classic button click failed: " + ex.Message, ExtensionLogLevel.Warning, "Extensions"); }
+            catch (Exception ex) { _host.WriteOutput(string.Format(Localization.T("Classic button click failed: {0}"), ex.Message), ExtensionLogLevel.Warning, "Extensions"); }
         };
         return avButton;
     }
@@ -364,7 +364,7 @@ internal sealed class LegacyUiObjectAdapter
                             command.Execute(null);
                         foreach (var refresh in refreshers) refresh();
                     }
-                    catch (Exception ex) { _host.WriteOutput("Classic model command failed: " + ex.Message, ExtensionLogLevel.Warning, "Extensions"); }
+                    catch (Exception ex) { _host.WriteOutput(string.Format(Localization.T("Classic model command failed: {0}"), ex.Message), ExtensionLogLevel.Warning, "Extensions"); }
                 };
                 panel.Children.Add(button);
                 added++;
@@ -390,7 +390,7 @@ internal sealed class LegacyUiObjectAdapter
             added++;
         }
         if (added == 0)
-            panel.Children.Add(new TextBlock { Text = "(no editable properties)", Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary) });
+            panel.Children.Add(new TextBlock { Text = Localization.T("(no editable properties)"), Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary) });
         if (model is INotifyPropertyChanged notifier)
         {
             notifier.PropertyChanged += (_, _) =>

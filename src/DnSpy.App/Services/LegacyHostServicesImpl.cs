@@ -461,12 +461,12 @@ internal sealed class LegacyDocumentTreeView : IDocumentTreeView
         if (_host.OwnerViewModel is { } vm && DecompilerLanguageUi.TryParseLanguage(decompiler.UniqueGuid.ToString("D"), out var language))
             vm.SelectedLanguageIndex = language.ToLanguageIndex();
         else
-            _host.WriteOutput("Classic extension requested decompiler '" + decompiler.UniqueNameUI + "', which has no live Avalonia document-viewer mapping.", ExtensionLogLevel.Warning, "Extensions");
+            _host.WriteOutput(string.Format(Localization.T("Classic extension requested decompiler '{0}', which has no live Avalonia document-viewer mapping."), decompiler.UniqueNameUI), ExtensionLogLevel.Warning, "Extensions");
     }
 
     public void SortTopNodes()
     {
-        _host.WriteOutput("Classic document tree view sorted its nodes (the bound Avalonia explorer keeps its own order).", ExtensionLogLevel.Info, "Extensions");
+        _host.WriteOutput(Localization.T("Classic document tree view sorted its nodes (the bound Avalonia explorer keeps its own order)."), ExtensionLogLevel.Info, "Extensions");
     }
 }
 
@@ -476,7 +476,7 @@ internal sealed class LegacyEmptyDocumentTabContent : DocumentTabContent
 {
     private readonly DocumentTreeNodeData[] _nodes;
     public override IEnumerable<DocumentTreeNodeData> Nodes => _nodes;
-    public override string Title => "Empty tab";
+    public override string Title => Localization.T("Empty tab");
     public LegacyEmptyDocumentTabContent(DocumentTreeNodeData[]? nodes = null) => _nodes = nodes ?? Array.Empty<DocumentTreeNodeData>();
     public override DocumentTabContent Clone() => new LegacyEmptyDocumentTabContent(_nodes.ToArray());
     public override DocumentTabUIContext CreateUIContext(IDocumentTabUIContextLocator locator) => new LegacyDocumentTabUiContext();
@@ -484,7 +484,7 @@ internal sealed class LegacyEmptyDocumentTabContent : DocumentTabContent
 
 internal sealed class LegacyDocumentTabUiContext : DocumentTabUIContext
 {
-    public override object? UIObject => "Classic extension document tab";
+    public override object? UIObject => Localization.T("Classic extension document tab");
 }
 
 internal sealed class LegacyDocumentTab : IDocumentTab
@@ -580,12 +580,12 @@ internal sealed class LegacyDocumentTabService : IDocumentTabService
             foreach (var node in nodes)
             {
                 if (node is MethodNode m)
-                    return new LegacyNodeDocumentTabContent(node, $"Method: {m.MethodDef.FullName}");
+                    return new LegacyNodeDocumentTabContent(node, string.Format(Localization.T("Method: {0}"), m.MethodDef.FullName));
                 if (node is TypeNode t)
-                    return new LegacyNodeDocumentTabContent(node, $"Type: {t.TypeDef.FullName}");
+                    return new LegacyNodeDocumentTabContent(node, string.Format(Localization.T("Type: {0}"), t.TypeDef.FullName));
             }
         }
-        return new LegacyNodeDocumentTabContent(nodes[0], nodes[0].ToString() ?? "Document");
+        return new LegacyNodeDocumentTabContent(nodes[0], nodes[0].ToString() ?? Localization.T("Document"));
     }
 }
 
@@ -695,7 +695,7 @@ internal sealed class LegacyInfoBarService : IAppInfoBar
         }
         item = new InfoBarItem
         {
-            Title = "Extension",
+            Title = Localization.T("Extension"),
             Message = element.Message,
             IconHint = icon == InfoBarIcon.Error ? "StatusError" : icon == InfoBarIcon.Warning ? "StatusWarning" : "StatusInformation",
             IsError = icon == InfoBarIcon.Error,
@@ -854,7 +854,7 @@ internal sealed class LegacyServiceLocator : IServiceLocator
 {
     private readonly LegacyHostServices _services;
     public LegacyServiceLocator(LegacyHostServices services) => _services = services;
-    public T Resolve<T>() where T : class => TryResolve<T>() ?? throw new InvalidOperationException("Service not available: " + typeof(T).FullName);
+    public T Resolve<T>() where T : class => TryResolve<T>() ?? throw new InvalidOperationException(string.Format(Localization.T("Service not available: {0}"), typeof(T).FullName));
     public T? TryResolve<T>() where T : class => _services.TryGet(typeof(T), out var service) ? service as T : null;
 }
 
