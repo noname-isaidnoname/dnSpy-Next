@@ -211,8 +211,13 @@
 - UI copy describes the app as an independent cross-platform rebuild (Welcome, About dialog,
   Settings > About), not Linux-only or built from scratch. Settings notes and debugger
   memory/disassembly hints describe the ClrMD/Iced fallbacks instead of claiming memory reads are
-  unavailable; the Visual Basic Interactive settings page binds `ReplVb*`. Owned AXAML labels stay
-  localized through `Recreated_NNNN` keys in `Resources/Locales/dnSpy.Resources.en.xml`.
+  unavailable; the Visual Basic Interactive settings page binds `ReplVb*`. App UI text uses
+  `Localization.T` or `{DynamicResource Loc_*}` catalog keys in
+  `Resources/Locales/dnSpy.Resources.en.xml`; all 14 non-English locale catalogs have complete
+  5,146-key and placeholder parity with English, and `LocalizationCatalogTests` enforces key
+  completeness, placeholders, translation ratios and an explicit technical-identical allowlist.
+  Remaining literal AXAML values are intentional technical identifiers/placeholder examples
+  (metadata flag names, PE/header field names, token/type examples).
 - Settings: `SettingsService` persists the flat `AppSettings` model plus nested per-target
   `BackgroundImageProfiles` and Masm/Nasm/Gas `DisassemblyCodeStyleSettings`. `ThemeManager`
   provides built-in Dark/Light/Blue/HighContrast palettes; High Contrast is hidden from menus and
