@@ -11362,4 +11362,2845 @@
 <data name="Recreated_3910">
     <value>行 {0}，列 {1}</value>
   </data>
+  <data name="Recreated_6000">
+    <value>  路径: {0}</value>
+  </data>
+  <data name="Recreated_6001">
+    <value>  {0}（{1} 个类型）</value>
+  </data>
+  <data name="Recreated_6002">
+    <value> (已禁用)</value>
+  </data>
+  <data name="Recreated_6003">
+    <value> (退出 {0})</value>
+  </data>
+  <data name="Recreated_6004">
+    <value> (整数 {0})</value>
+  </data>
+  <data name="Recreated_6005">
+    <value> (项目: {0})</value>
+  </data>
+  <data name="Recreated_6006">
+    <value> (已回绕到末尾)</value>
+  </data>
+  <data name="Recreated_6007">
+    <value> (已回绕到开头)</value>
+  </data>
+  <data name="Recreated_6008">
+    <value>(空)</value>
+  </data>
+  <data name="Recreated_6009">
+    <value>(退出 {0})</value>
+  </data>
+  <data name="Recreated_6010">
+    <value>(无元数据标记)</value>
+  </data>
+  <data name="Recreated_6011">
+    <value>(未知)</value>
+  </data>
+  <data name="Recreated_6012">
+    <value>// (空)
+</value>
+  </data>
+  <data name="Recreated_6013">
+    <value>// ...（已截断）</value>
+  </data>
+  <data name="Recreated_6014">
+    <value>// 反序列化图像: {0} 字节</value>
+  </data>
+  <data name="Recreated_6015">
+    <value>// dnSpy Next 诊断快照 — PID {0}</value>
+  </data>
+  <data name="Recreated_6016">
+    <value>// 元素: {0}</value>
+  </data>
+  <data name="Recreated_6017">
+    <value>// 格式: 图像</value>
+  </data>
+  <data name="Recreated_6018">
+    <value>// 格式: {0}</value>
+  </data>
+  <data name="Recreated_6019">
+    <value>// 图像预览不可用: {0}</value>
+  </data>
+  <data name="Recreated_6020">
+    <value>// ImageListStreamer: {0} 张图像，{1}x{2}，{3} 位</value>
+  </data>
+  <data name="Recreated_6021">
+    <value>// 解析错误: {0}</value>
+  </data>
+  <data name="Recreated_6022">
+    <value>// 进程资源管理器 — dotnet 进程带有 * 标记</value>
+  </data>
+  <data name="Recreated_6023">
+    <value>// 未找到资源: {0}</value>
+  </data>
+  <data name="Recreated_6024">
+    <value>// 资源: {0}</value>
+  </data>
+  <data name="Recreated_6025">
+    <value>// 资源: {0}
+// 类型: {1}，{2} 字节
+// 格式: 图像
+</value>
+  </data>
+  <data name="Recreated_6026">
+    <value>// 序列化图像解析错误: {0}</value>
+  </data>
+  <data name="Recreated_6027">
+    <value>// 序列化类型: {0}</value>
+  </data>
+  <data name="Recreated_6028">
+    <value>// 大小: {0} 字节</value>
+  </data>
+  <data name="Recreated_6029">
+    <value>// 类型: {0}</value>
+  </data>
+  <data name="Recreated_6030">
+    <value>4 字节</value>
+  </data>
+  <data name="Recreated_6031">
+    <value>== 已加载的托管程序集 ({0}) ==================</value>
+  </data>
+  <data name="Recreated_6032">
+    <value>== 会话 ({0}) ==============</value>
+  </data>
+  <data name="Recreated_6033">
+    <value>_保存 {0}…</value>
+  </data>
+  <data name="Recreated_6034">
+    <value>_{0} 个标签页 — {1}</value>
+  </data>
+  <data name="Recreated_6035">
+    <value>有新的 dnSpyEx 版本可用（{0}）。</value>
+  </data>
+  <data name="Recreated_6036">
+    <value>添加背景图像文件夹</value>
+  </data>
+  <data name="Recreated_6037">
+    <value>添加背景图像</value>
+  </data>
+  <data name="Recreated_6038">
+    <value>添加类跟踪点</value>
+  </data>
+  <data name="Recreated_6039">
+    <value>添加元素</value>
+  </data>
+  <data name="Recreated_6040">
+    <value>添加现有 NetModule</value>
+  </data>
+  <data name="Recreated_6041">
+    <value>添加现有 netmodule 失败: {0}</value>
+  </data>
+  <data name="Recreated_6042">
+    <value>向程序集添加现有 NetModule…</value>
+  </data>
+  <data name="Recreated_6043">
+    <value>添加文件夹…</value>
+  </data>
+  <data name="Recreated_6044">
+    <value>添加帧…</value>
+  </data>
+  <data name="Recreated_6045">
+    <value>添加 ImageList 帧</value>
+  </data>
+  <data name="Recreated_6046">
+    <value>添加 ImageList 图像</value>
+  </data>
+  <data name="Recreated_6047">
+    <value>添加图像…</value>
+  </data>
+  <data name="Recreated_6048">
+    <value>添加图像…</value>
+  </data>
+  <data name="Recreated_6049">
+    <value>为十六进制数字添加前导零</value>
+  </data>
+  <data name="Recreated_6050">
+    <value>添加方法断点</value>
+  </data>
+  <data name="Recreated_6051">
+    <value>添加 netmodule 失败。</value>
+  </data>
+  <data name="Recreated_6052">
+    <value>添加 netmodule 失败: {0}</value>
+  </data>
+  <data name="Recreated_6053">
+    <value>添加新 NetModule</value>
+  </data>
+  <data name="Recreated_6054">
+    <value>向程序集添加新 NetModule…</value>
+  </data>
+  <data name="Recreated_6055">
+    <value>已在 {0}:{1} 添加书签</value>
+  </data>
+  <data name="Recreated_6056">
+    <value>已为 {0} 添加书签</value>
+  </data>
+  <data name="Recreated_6057">
+    <value>已在 {0} 添加方法断点。</value>
+  </data>
+  <data name="Recreated_6058">
+    <value>已将 netmodule“{0}”添加到程序集“{1}”</value>
+  </data>
+  <data name="Recreated_6059">
+    <value>已为 {1} 添加 {0} 个类断点。</value>
+  </data>
+  <data name="Recreated_6060">
+    <value>已为 {1} 添加 {0} 个类跟踪点。</value>
+  </data>
+  <data name="Recreated_6061">
+    <value>将“使用 dnSpy 打开”添加到 .exe、.dll、.netmodule 和 .winmd 文件的资源管理器上下文菜单（HKCU 注册表）。取消勾选会移除这些项。</value>
+  </data>
+  <data name="Recreated_6062">
+    <value>高级编辑器功能、块结构、空白可见性和边距。</value>
+  </data>
+  <data name="Recreated_6063">
+    <value>高级十六进制编辑器呈现和输入选项。</value>
+  </data>
+  <data name="Recreated_6064">
+    <value>已删除所有断点。</value>
+  </data>
+  <data name="Recreated_6065">
+    <value>所有拖放项均已被拖拽项筛选器过滤掉（{0}）。</value>
+  </data>
+  <data name="Recreated_6066">
+    <value>始终</value>
+  </data>
+  <data name="Recreated_6067">
+    <value>始终显示比例</value>
+  </data>
+  <data name="Recreated_6068">
+    <value>始终显示段寄存器</value>
+  </data>
+  <data name="Recreated_6069">
+    <value>对 {0} 的分析失败: {1}</value>
+  </data>
+  <data name="Recreated_6070">
+    <value>分析失败: {0}</value>
+  </data>
+  <data name="Recreated_6071">
+    <value>在 {1} 中未找到分析目标 0x{0:X8}。</value>
+  </data>
+  <data name="Recreated_6072">
+    <value>未找到分析目标: {0}</value>
+  </data>
+  <data name="Recreated_6073">
+    <value>已分析 {0}: {1}</value>
+  </data>
+  <data name="Recreated_6074">
+    <value>正在分析 {0}…</value>
+  </data>
+  <data name="Recreated_6075">
+    <value>另一个 dnSpy 实例已在监听单实例套接字。</value>
+  </data>
+  <data name="Recreated_6076">
+    <value>已将 C# 更改应用到 {0}。保存程序集（文件 → 另存程序集为…，Ctrl+Shift+S）以持久保留。</value>
+  </data>
+  <data name="Recreated_6077">
+    <value>已应用本地十六进制编辑器设置</value>
+  </data>
+  <data name="Recreated_6078">
+    <value>将背景图像应用于十六进制编辑器</value>
+  </data>
+  <data name="Recreated_6079">
+    <value>将背景图像应用于十六进制编辑器 / 调试器内存窗口</value>
+  </data>
+  <data name="Recreated_6080">
+    <value>架构:       {0}</value>
+  </data>
+  <data name="Recreated_6081">
+    <value>架构: {0}</value>
+  </data>
+  <data name="Recreated_6082">
+    <value>已汇编并将 IL 应用到 {0}（{1:0} ms）。备份: {2}</value>
+  </data>
+  <data name="Recreated_6083">
+    <value>无法加载已汇编的 IL。已从 {0} 恢复备份。</value>
+  </data>
+  <data name="Recreated_6084">
+    <value>程序集 (*.dll, *.exe, *.winmd)</value>
+  </data>
+  <data name="Recreated_6085">
+    <value>正在为 {0} 汇编 IL…</value>
+  </data>
+  <data name="Recreated_6086">
+    <value>正在使用 Microsoft ILAsm 11 汇编 IL…</value>
+  </data>
+  <data name="Recreated_6087">
+    <value>未加载程序集引用“{0}”，且在搜索路径中未找到。</value>
+  </data>
+  <data name="Recreated_6088">
+    <value>程序集引用 — {0}</value>
+  </data>
+  <data name="Recreated_6089">
+    <value>程序集引用: {0}</value>
+  </data>
+  <data name="Recreated_6090">
+    <value>程序集限定的序列化类型名称</value>
+  </data>
+  <data name="Recreated_6091">
+    <value>程序集限定类型名称</value>
+  </data>
+  <data name="Recreated_6092">
+    <value>未找到程序集/文件: {0}</value>
+  </data>
+  <data name="Recreated_6093">
+    <value>程序集: {0}</value>
+  </data>
+  <data name="Recreated_6094">
+    <value>附加失败: {0}</value>
+  </data>
+  <data name="Recreated_6095">
+    <value>未找到附加目标“{0}”。</value>
+  </data>
+  <data name="Recreated_6096">
+    <value>此目标已禁用背景。</value>
+  </data>
+  <data name="Recreated_6097">
+    <value>{0} 的 BAML 反编译失败，显示原始资源预览: {1}</value>
+  </data>
+  <data name="Recreated_6098">
+    <value>BAML 反编译失败: {0}</value>
+  </data>
+  <data name="Recreated_6099">
+    <value>{0} 的 BAML 反编译引发异常，显示原始资源预览: {1}</value>
+  </data>
+  <data name="Recreated_6100">
+    <value>BAML 已反编译为 XAML — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6101">
+    <value>{0} 的 BAML 反编译器警告: {1}</value>
+  </data>
+  <data name="Recreated_6102">
+    <value>二进制</value>
+  </data>
+  <data name="Recreated_6103">
+    <value>二进制数字分组大小</value>
+  </data>
+  <data name="Recreated_6104">
+    <value>二进制前缀</value>
+  </data>
+  <data name="Recreated_6105">
+    <value>二进制后缀</value>
+  </data>
+  <data name="Recreated_6106">
+    <value>块结构线类型</value>
+  </data>
+  <data name="Recreated_6107">
+    <value>{0} 的书签文档已不再打开。</value>
+  </data>
+  <data name="Recreated_6108">
+    <value>书签导出失败: {0}</value>
+  </data>
+  <data name="Recreated_6109">
+    <value>{0} 的书签导入失败: {1}</value>
+  </data>
+  <data name="Recreated_6110">
+    <value>书签 {0} — {1}</value>
+  </data>
+  <data name="Recreated_6111">
+    <value>书签 {0} — {1}:{2}</value>
+  </data>
+  <data name="Recreated_6112">
+    <value>左下</value>
+  </data>
+  <data name="Recreated_6113">
+    <value>下边距 (%)</value>
+  </data>
+  <data name="Recreated_6114">
+    <value>右下</value>
+  </data>
+  <data name="Recreated_6115">
+    <value>分支前导零</value>
+  </data>
+  <data name="Recreated_6116">
+    <value>每行字节数</value>
+  </data>
+  <data name="Recreated_6117">
+    <value>C# — 高级</value>
+  </data>
+  <data name="Recreated_6118">
+    <value>C# — 常规</value>
+  </data>
+  <data name="Recreated_6119">
+    <value>C# — 滚动条</value>
+  </data>
+  <data name="Recreated_6120">
+    <value>C# — 标签页</value>
+  </data>
+  <data name="Recreated_6121">
+    <value>无法附加到进程“{0}”: 调试器扩展不可用。</value>
+  </data>
+  <data name="Recreated_6122">
+    <value>无法附加到进程 {0}: 调试器扩展不可用。</value>
+  </data>
+  <data name="Recreated_6123">
+    <value>无法打开 {0} 的书签位置。</value>
+  </data>
+  <data name="Recreated_6124">
+    <value>无法打开 {0}:{1} 的断点设置 — {2}</value>
+  </data>
+  <data name="Recreated_6125">
+    <value>大小写</value>
+  </data>
+  <data name="Recreated_6126">
+    <value>类跟踪点: {0}</value>
+  </data>
+  <data name="Recreated_6127">
+    <value>经典反编译器“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_6128">
+    <value>经典反编译器失败: {0}</value>
+  </data>
+  <data name="Recreated_6129">
+    <value>经典扩展宿主失败: {0}</value>
+  </data>
+  <data name="Recreated_6130">
+    <value>经典键绑定“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_6131">
+    <value>经典工具栏对象失败: {0}</value>
+  </data>
+  <data name="Recreated_6132">
+    <value>已清除所有已忽略的警告。</value>
+  </data>
+  <data name="Recreated_6133">
+    <value>已清除字节</value>
+  </data>
+  <data name="Recreated_6134">
+    <value>剪贴板不包含方法体十六进制字节。</value>
+  </data>
+  <data name="Recreated_6135">
+    <value>关闭所有程序集</value>
+  </data>
+  <data name="Recreated_6136">
+    <value>关闭所选程序集</value>
+  </data>
+  <data name="Recreated_6137">
+    <value>已关闭所有程序集。</value>
+  </data>
+  <data name="Recreated_6138">
+    <value>已关闭除活动组外的所有标签组。</value>
+  </data>
+  <data name="Recreated_6139">
+    <value>已关闭除活动标签页外的所有标签页。</value>
+  </data>
+  <data name="Recreated_6140">
+    <value>已关闭框架程序集。</value>
+  </data>
+  <data name="Recreated_6141">
+    <value>已关闭缺失的文件。</value>
+  </data>
+  <data name="Recreated_6142">
+    <value>已关闭旧的内存中模块。</value>
+  </data>
+  <data name="Recreated_6143">
+    <value>已关闭 {0} 个所选程序集。</value>
+  </data>
+  <data name="Recreated_6144">
+    <value>代码编辑器 — 滚动条</value>
+  </data>
+  <data name="Recreated_6145">
+    <value>代码编辑器 — {0} — 高级</value>
+  </data>
+  <data name="Recreated_6146">
+    <value>代码编辑器 — {0} — 常规</value>
+  </data>
+  <data name="Recreated_6147">
+    <value>代码编辑器 — {0} — 标签页</value>
+  </data>
+  <data name="Recreated_6148">
+    <value>正在收集 PID {0} 的诊断信息…</value>
+  </data>
+  <data name="Recreated_6149">
+    <value>颜色深度</value>
+  </data>
+  <data name="Recreated_6150">
+    <value>列组线 0</value>
+  </data>
+  <data name="Recreated_6151">
+    <value>列组线 1</value>
+  </data>
+  <data name="Recreated_6152">
+    <value>列线 0</value>
+  </data>
+  <data name="Recreated_6153">
+    <value>列线 1</value>
+  </data>
+  <data name="Recreated_6154">
+    <value>命令行参数（可选）:</value>
+  </data>
+  <data name="Recreated_6155">
+    <value>编译</value>
+  </data>
+  <data name="Recreated_6156">
+    <value>编译器</value>
+  </data>
+  <data name="Recreated_6157">
+    <value>压缩空行或空白行</value>
+  </data>
+  <data name="Recreated_6158">
+    <value>以 ';' 或 ', ' 分隔的条件编译符号。允许 Key=Value 对。</value>
+  </data>
+  <data name="Recreated_6159">
+    <value>配置十六进制编辑器滚动条的可见性。</value>
+  </data>
+  <data name="Recreated_6160">
+    <value>在 {1} 中未找到字符串引用 0x{0:X8} 的包含成员。</value>
+  </data>
+  <data name="Recreated_6161">
+    <value>转换为程序集失败: {0}</value>
+  </data>
+  <data name="Recreated_6162">
+    <value>转换为 netmodule 失败: {0}</value>
+  </data>
+  <data name="Recreated_6163">
+    <value>已将程序集“{0}”转换为 netmodule</value>
+  </data>
+  <data name="Recreated_6164">
+    <value>已将 netmodule“{0}”转换为程序集</value>
+  </data>
+  <data name="Recreated_6165">
+    <value>已将分析器结果复制为制表符缩进文本。</value>
+  </data>
+  <data name="Recreated_6166">
+    <value>已复制书签。</value>
+  </data>
+  <data name="Recreated_6167">
+    <value>已复制 {0} 的反编译 C#（{1:N0} 个字符）。</value>
+  </data>
+  <data name="Recreated_6168">
+    <value>已将 {0} 的反编译 C# 复制到剪贴板。</value>
+  </data>
+  <data name="Recreated_6169">
+    <value>已复制完整名称: {0}</value>
+  </data>
+  <data name="Recreated_6170">
+    <value>已复制 MD 标记 {0}。</value>
+  </data>
+  <data name="Recreated_6171">
+    <value>已复制元数据标记 {0}。</value>
+  </data>
+  <data name="Recreated_6172">
+    <value>已将输出复制到剪贴板。</value>
+  </data>
+  <data name="Recreated_6173">
+    <value>已将 {0:N0} 个字符复制到剪贴板。</value>
+  </data>
+  <data name="Recreated_6174">
+    <value>已复制 {0} 个书签。</value>
+  </data>
+  <data name="Recreated_6175">
+    <value>已复制 {0} 个格式化的书签。</value>
+  </data>
+  <data name="Recreated_6176">
+    <value>已复制 {0} 个 IL 字节（十六进制）。</value>
+  </data>
+  <data name="Recreated_6177">
+    <value>已复制 {0} 个方法体字节</value>
+  </data>
+  <data name="Recreated_6178">
+    <value>已复制: {0}</value>
+  </data>
+  <data name="Recreated_6179">
+    <value>复制反编译 C# 失败: {0}</value>
+  </data>
+  <data name="Recreated_6180">
+    <value>复制显示名称</value>
+  </data>
+  <data name="Recreated_6181">
+    <value>复制方法体失败: {0}</value>
+  </data>
+  <data name="Recreated_6182">
+    <value>复制特殊块</value>
+  </data>
+  <data name="Recreated_6183">
+    <value>复制 UInt16</value>
+  </data>
+  <data name="Recreated_6184">
+    <value>复制 UInt16（大端序）</value>
+  </data>
+  <data name="Recreated_6185">
+    <value>复制 UInt32</value>
+  </data>
+  <data name="Recreated_6186">
+    <value>复制 UInt32（大端序）</value>
+  </data>
+  <data name="Recreated_6187">
+    <value>复制 UInt64</value>
+  </data>
+  <data name="Recreated_6188">
+    <value>复制 UInt64（大端序）</value>
+  </data>
+  <data name="Recreated_6189">
+    <value>无法在 {0}:{1} 绑定 MCP HTTP 侦听器: {2}</value>
+  </data>
+  <data name="Recreated_6190">
+    <value>无法清除字节。</value>
+  </data>
+  <data name="Recreated_6191">
+    <value>无法解码图像。</value>
+  </data>
+  <data name="Recreated_6192">
+    <value>找不到 {0} 的源映射声明行。</value>
+  </data>
+  <data name="Recreated_6193">
+    <value>找不到 {1} 的 {0} 节点。</value>
+  </data>
+  <data name="Recreated_6194">
+    <value>在资源管理器树中找不到 {0} 节点。</value>
+  </data>
+  <data name="Recreated_6195">
+    <value>无法加载扩展“{0}”: {1}</value>
+  </data>
+  <data name="Recreated_6196">
+    <value>无法打开可编辑 IL: {0}</value>
+  </data>
+  <data name="Recreated_6197">
+    <value>无法打开文件夹: {0}</value>
+  </data>
+  <data name="Recreated_6198">
+    <value>无法打开资源“{0}”: {1}</value>
+  </data>
+  <data name="Recreated_6199">
+    <value>无法打开 {0}: {1}</value>
+  </data>
+  <data name="Recreated_6200">
+    <value>无法以管理员身份重启: </value>
+  </data>
+  <data name="Recreated_6201">
+    <value>无法写入方法体: {0}</value>
+  </data>
+  <data name="Recreated_6202">
+    <value>无法序列化图像。错误: {0}</value>
+  </data>
+  <data name="Recreated_6203">
+    <value>创建程序集…</value>
+  </data>
+  <data name="Recreated_6204">
+    <value>创建位图资源</value>
+  </data>
+  <data name="Recreated_6205">
+    <value>创建位图资源…</value>
+  </data>
+  <data name="Recreated_6206">
+    <value>创建 ByteArray 元素…</value>
+  </data>
+  <data name="Recreated_6207">
+    <value>创建 ByteArray 资源元素</value>
+  </data>
+  <data name="Recreated_6208">
+    <value>创建文件资源</value>
+  </data>
+  <data name="Recreated_6209">
+    <value>创建文件资源失败: {0}</value>
+  </data>
+  <data name="Recreated_6210">
+    <value>创建图标资源</value>
+  </data>
+  <data name="Recreated_6211">
+    <value>创建图标资源…</value>
+  </data>
+  <data name="Recreated_6212">
+    <value>创建 ImageListStreamer 资源</value>
+  </data>
+  <data name="Recreated_6213">
+    <value>创建多文件资源</value>
+  </data>
+  <data name="Recreated_6214">
+    <value>创建多文件资源失败: {0}</value>
+  </data>
+  <data name="Recreated_6215">
+    <value>创建多文件资源…</value>
+  </data>
+  <data name="Recreated_6216">
+    <value>创建 NetModule…</value>
+  </data>
+  <data name="Recreated_6217">
+    <value>创建资源</value>
+  </data>
+  <data name="Recreated_6218">
+    <value>创建资源元素</value>
+  </data>
+  <data name="Recreated_6219">
+    <value>创建资源元素</value>
+  </data>
+  <data name="Recreated_6220">
+    <value>创建资源元素…</value>
+  </data>
+  <data name="Recreated_6221">
+    <value>创建资源失败。</value>
+  </data>
+  <data name="Recreated_6222">
+    <value>创建流元素…</value>
+  </data>
+  <data name="Recreated_6223">
+    <value>创建流资源元素</value>
+  </data>
+  <data name="Recreated_6224">
+    <value>创建 System.Windows.Forms.ImageListStreamer 资源</value>
+  </data>
+  <data name="Recreated_6225">
+    <value>创建 System.Windows.Forms.ImageListStreamer 资源…</value>
+  </data>
+  <data name="Recreated_6226">
+    <value>创建 {0}</value>
+  </data>
+  <data name="Recreated_6227">
+    <value>已创建新的水平标签组。</value>
+  </data>
+  <data name="Recreated_6228">
+    <value>已创建新的垂直标签组。</value>
+  </data>
+  <data name="Recreated_6229">
+    <value>已创建位图资源元素</value>
+  </data>
+  <data name="Recreated_6230">
+    <value>已创建 ByteArray 资源元素</value>
+  </data>
+  <data name="Recreated_6231">
+    <value>已创建图标资源元素</value>
+  </data>
+  <data name="Recreated_6232">
+    <value>已创建 ImageListStreamer 资源元素</value>
+  </data>
+  <data name="Recreated_6233">
+    <value>已创建多文件资源“{0}”</value>
+  </data>
+  <data name="Recreated_6234">
+    <value>已创建资源“{0}”</value>
+  </data>
+  <data name="Recreated_6235">
+    <value>已创建流资源元素</value>
+  </data>
+  <data name="Recreated_6236">
+    <value>已在内存中于 {2} 创建 {0}“{1}”。使用“另存程序集为”或“保存模块”将其写入磁盘。</value>
+  </data>
+  <data name="Recreated_6237">
+    <value>正在创建程序集…</value>
+  </data>
+  <data name="Recreated_6238">
+    <value>正在创建 netmodule…</value>
+  </data>
+  <data name="Recreated_6239">
+    <value>正在创建 {0} {1}{2}{3}…</value>
+  </data>
+  <data name="Recreated_6240">
+    <value>正在创建 {0} {1}…</value>
+  </data>
+  <data name="Recreated_6241">
+    <value>跨平台 .NET 程序集资源管理器、反编译器和工作区。
+
+</value>
+  </data>
+  <data name="Recreated_6242">
+    <value>没有选区时剪切或复制空行</value>
+  </data>
+  <data name="Recreated_6243">
+    <value>虚线 (1px)</value>
+  </data>
+  <data name="Recreated_6244">
+    <value>虚线 (2px)</value>
+  </data>
+  <data name="Recreated_6245">
+    <value>虚线 (3px)</value>
+  </data>
+  <data name="Recreated_6246">
+    <value>虚线 (4px)</value>
+  </data>
+  <data name="Recreated_6247">
+    <value>数据（十六进制）</value>
+  </data>
+  <data name="Recreated_6248">
+    <value>调试器扩展未加载。</value>
+  </data>
+  <data name="Recreated_6249">
+    <value>调试器扩展未加载。</value>
+  </data>
+  <data name="Recreated_6250">
+    <value>无法打开调试器窗口。</value>
+  </data>
+  <data name="Recreated_6251">
+    <value>十进制</value>
+  </data>
+  <data name="Recreated_6252">
+    <value>十进制数字分组大小</value>
+  </data>
+  <data name="Recreated_6253">
+    <value>十进制前缀</value>
+  </data>
+  <data name="Recreated_6254">
+    <value>十进制后缀</value>
+  </data>
+  <data name="Recreated_6255">
+    <value>将 BAML 反编译为 XAML</value>
+  </data>
+  <data name="Recreated_6256">
+    <value>模块 {0} 反编译错误: {1}</value>
+  </data>
+  <data name="Recreated_6257">
+    <value>{0} 反编译错误: {1}</value>
+  </data>
+  <data name="Recreated_6258">
+    <value>反编译错误: {0}</value>
+  </data>
+  <data name="Recreated_6259">
+    <value>使用 {0} 反编译</value>
+  </data>
+  <data name="Recreated_6260">
+    <value>已将 BAML 资源 {0} 反编译为 XAML（{1:N0} 行）</value>
+  </data>
+  <data name="Recreated_6261">
+    <value>已将 BAML {0} 反编译为 XAML</value>
+  </data>
+  <data name="Recreated_6262">
+    <value>反编译耗时 {0:0} ms  ·  {1:N0} 行</value>
+  </data>
+  <data name="Recreated_6263">
+    <value>已反编译整个模块 {0}，耗时 {1:0} ms</value>
+  </data>
+  <data name="Recreated_6264">
+    <value>已使用经典反编译器 {1} 反编译 {0}。</value>
+  </data>
+  <data name="Recreated_6265">
+    <value>反编译器引擎: {0}</value>
+  </data>
+  <data name="Recreated_6266">
+    <value>反编译器: {0}
+</value>
+  </data>
+  <data name="Recreated_6267">
+    <value>正在使用 {0} 反编译…</value>
+  </data>
+  <data name="Recreated_6268">
+    <value>正在反编译 {0}（{1}）…</value>
+  </data>
+  <data name="Recreated_6269">
+    <value>正在反编译 {0}…</value>
+  </data>
+  <data name="Recreated_6270">
+    <value>删除失败。</value>
+  </data>
+  <data name="Recreated_6271">
+    <value>删除命名空间失败。</value>
+  </data>
+  <data name="Recreated_6272">
+    <value>删除命名空间失败: {0}</value>
+  </data>
+  <data name="Recreated_6273">
+    <value>删除资源元素</value>
+  </data>
+  <data name="Recreated_6274">
+    <value>删除资源元素失败: {0}</value>
+  </data>
+  <data name="Recreated_6275">
+    <value>删除所选 ({0})</value>
+  </data>
+  <data name="Recreated_6276">
+    <value>删除 {0}</value>
+  </data>
+  <data name="Recreated_6277">
+    <value>已取消删除 {0}。</value>
+  </data>
+  <data name="Recreated_6278">
+    <value>删除 {0} 失败: {1}</value>
+  </data>
+  <data name="Recreated_6279">
+    <value>已删除命名空间“{0}”</value>
+  </data>
+  <data name="Recreated_6280">
+    <value>已删除资源元素“{0}”</value>
+  </data>
+  <data name="Recreated_6281">
+    <value>已删除 {0}“{1}”</value>
+  </data>
+  <data name="Recreated_6282">
+    <value>已删除 {0} 个所选节点。</value>
+  </data>
+  <data name="Recreated_6283">
+    <value>诊断</value>
+  </data>
+  <data name="Recreated_6284">
+    <value>诊断快照</value>
+  </data>
+  <data name="Recreated_6285">
+    <value>已捕获 PID {0} 的诊断快照。</value>
+  </data>
+  <data name="Recreated_6286">
+    <value>捕获 PID {0} 的诊断快照失败: {1}</value>
+  </data>
+  <data name="Recreated_6287">
+    <value>捕获诊断快照失败: {0}</value>
+  </data>
+  <data name="Recreated_6288">
+    <value>已禁用所有书签。</value>
+  </data>
+  <data name="Recreated_6289">
+    <value>已禁用书签 {0}</value>
+  </data>
+  <data name="Recreated_6290">
+    <value>已禁用所选书签。</value>
+  </data>
+  <data name="Recreated_6291">
+    <value>已禁用 {0} 个断点。</value>
+  </data>
+  <data name="Recreated_6292">
+    <value>已禁用 {0} 个匹配的书签。</value>
+  </data>
+  <data name="Recreated_6293">
+    <value>正在反汇编 BAML {0}</value>
+  </data>
+  <data name="Recreated_6294">
+    <value>正在将 {0} 反汇编为可编辑 IL…</value>
+  </data>
+  <data name="Recreated_6295">
+    <value>正在反汇编 {0}…</value>
+  </data>
+  <data name="Recreated_6296">
+    <value>{0} 的反汇编错误: {1}</value>
+  </data>
+  <data name="Recreated_6297">
+    <value>反汇编错误: {0}</value>
+  </data>
+  <data name="Recreated_6298">
+    <value>是否放弃未保存的 IL 更改并从程序集重新加载 IL？</value>
+  </data>
+  <data name="Recreated_6299">
+    <value>位移前导零</value>
+  </data>
+  <data name="Recreated_6300">
+    <value>将 URL 显示为超链接</value>
+  </data>
+  <data name="Recreated_6301">
+    <value>dnSpy Next 已是最新版本（v{0}）。</value>
+  </data>
+  <data name="Recreated_6302">
+    <value>dnSpy Next 已启动。打开一个程序集以开始。</value>
+  </data>
+  <data name="Recreated_6303">
+    <value>双击或按住 Ctrl 单击打开</value>
+  </data>
+  <data name="Recreated_6304">
+    <value>仅向下</value>
+  </data>
+  <data name="Recreated_6305">
+    <value>复制 {0}…</value>
+  </data>
+  <data name="Recreated_6306">
+    <value>例如 0x</value>
+  </data>
+  <data name="Recreated_6307">
+    <value>例如 _</value>
+  </data>
+  <data name="Recreated_6308">
+    <value>例如 h</value>
+  </data>
+  <data name="Recreated_6309">
+    <value>编辑 IL 指令失败: {0}</value>
+  </data>
+  <data name="Recreated_6310">
+    <value>编辑资源</value>
+  </data>
+  <data name="Recreated_6311">
+    <value>编辑资源元素</value>
+  </data>
+  <data name="Recreated_6312">
+    <value>编辑资源元素…</value>
+  </data>
+  <data name="Recreated_6313">
+    <value>编辑 {0}…（元数据）</value>
+  </data>
+  <data name="Recreated_6314">
+    <value>已打开可编辑 IL — {0:N0} 行。编辑后按“保存 IL”(Ctrl+S)。</value>
+  </data>
+  <data name="Recreated_6315">
+    <value>可编辑 IL — {0} (AsmEditor)</value>
+  </data>
+  <data name="Recreated_6316">
+    <value>已编辑 {0} 的 IL 体</value>
+  </data>
+  <data name="Recreated_6317">
+    <value>已编辑 ImageListStreamer 元素“{0}”</value>
+  </data>
+  <data name="Recreated_6318">
+    <value>已编辑资源元素“{0}”</value>
+  </data>
+  <data name="Recreated_6319">
+    <value>已编辑资源元素</value>
+  </data>
+  <data name="Recreated_6320">
+    <value>已编辑“{0}”的资源元素</value>
+  </data>
+  <data name="Recreated_6321">
+    <value>元素名称</value>
+  </data>
+  <data name="Recreated_6322">
+    <value>元素名称为必填项。</value>
+  </data>
+  <data name="Recreated_6323">
+    <value>嵌入 Visual Basic 运行时</value>
+  </data>
+  <data name="Recreated_6324">
+    <value>启用鼠标滚轮缩放</value>
+  </data>
+  <data name="Recreated_6325">
+    <value>启用此背景</value>
+  </data>
+  <data name="Recreated_6326">
+    <value>已启用所有书签。</value>
+  </data>
+  <data name="Recreated_6327">
+    <value>已启用书签 {0}</value>
+  </data>
+  <data name="Recreated_6328">
+    <value>已启用所选书签。</value>
+  </data>
+  <data name="Recreated_6329">
+    <value>已启用 {0} 个断点。</value>
+  </data>
+  <data name="Recreated_6330">
+    <value>已启用 {0} 个匹配的书签。</value>
+  </data>
+  <data name="Recreated_6331">
+    <value>入口点</value>
+  </data>
+  <data name="Recreated_6332">
+    <value>入口点: {0}</value>
+  </data>
+  <data name="Recreated_6333">
+    <value>读取文件时出错: {0}</value>
+  </data>
+  <data name="Recreated_6334">
+    <value>错误:              {0}</value>
+  </data>
+  <data name="Recreated_6335">
+    <value>错误: {0}</value>
+  </data>
+  <data name="Recreated_6336">
+    <value>退出全屏 (Shift+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6337">
+    <value>导出书签</value>
+  </data>
+  <data name="Recreated_6338">
+    <value>导出失败: {0}</value>
+  </data>
+  <data name="Recreated_6339">
+    <value>导出完成，但有 {0} 个错误。
+{1}</value>
+  </data>
+  <data name="Recreated_6340">
+    <value>导出完成，但有 {0} 个错误。请参阅输出。</value>
+  </data>
+  <data name="Recreated_6341">
+    <value>导出: {0}</value>
+  </data>
+  <data name="Recreated_6342">
+    <value>已将 {0} 个书签导出到 {1}。</value>
+  </data>
+  <data name="Recreated_6343">
+    <value>已将 {0} 导出到 {1} — {2} 个文件，耗时 {3:0} ms</value>
+  </data>
+  <data name="Recreated_6344">
+    <value>已导出 {0} — {1} 个文件到 {2}</value>
+  </data>
+  <data name="Recreated_6345">
+    <value>正在将 {0} 导出到 {1}…</value>
+  </data>
+  <data name="Recreated_6346">
+    <value>正在导出 {0}…</value>
+  </data>
+  <data name="Recreated_6347">
+    <value>扩展程序集“{0}”不可用: {1}</value>
+  </data>
+  <data name="Recreated_6348">
+    <value>扩展文件夹: {0}</value>
+  </data>
+  <data name="Recreated_6349">
+    <value>扩展加载错误</value>
+  </data>
+  <data name="Recreated_6350">
+    <value>扩展面板没有视图。</value>
+  </data>
+  <data name="Recreated_6351">
+    <value>扩展: 已加载 {0} 个
+
+</value>
+  </data>
+  <data name="Recreated_6352">
+    <value>未找到额外扩展目录: {0}</value>
+  </data>
+  <data name="Recreated_6353">
+    <value>失败的扩展:</value>
+  </data>
+  <data name="Recreated_6354">
+    <value>失败的扩展: {0}</value>
+  </data>
+  <data name="Recreated_6355">
+    <value>创建 {0}“{1}”失败: {2}</value>
+  </data>
+  <data name="Recreated_6356">
+    <value>反编译 {0} 失败: {1}</value>
+  </data>
+  <data name="Recreated_6357">
+    <value>反编译失败: {0}</value>
+  </data>
+  <data name="Recreated_6358">
+    <value>导出书签失败: {0}</value>
+  </data>
+  <data name="Recreated_6359">
+    <value>加载“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_6360">
+    <value>打开十六进制视图失败: {0}</value>
+  </data>
+  <data name="Recreated_6361">
+    <value>保存“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_6362">
+    <value>扫描扩展目录“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_6363">
+    <value>字段标记 0x{0:X8} 没有初始数据。</value>
+  </data>
+  <data name="Recreated_6364">
+    <value>文件已不存在: {0}</value>
+  </data>
+  <data name="Recreated_6365">
+    <value>未找到文件: {0}</value>
+  </data>
+  <data name="Recreated_6366">
+    <value>文件: {0}</value>
+  </data>
+  <data name="Recreated_6367">
+    <value>填充选区</value>
+  </data>
+  <data name="Recreated_6368">
+    <value>填充值（十六进制 0xNN 或十进制 0-255）:</value>
+  </data>
+  <data name="Recreated_6369">
+    <value>已使用 0x{1:X2} 填充 {0} 个字节</value>
+  </data>
+  <data name="Recreated_6370">
+    <value>请先完成或关闭打开的“编辑代码”窗口，再编辑其他目标。</value>
+  </data>
+  <data name="Recreated_6371">
+    <value>请先完成或关闭打开的“IL 指令”对话框，再编辑其他方法。</value>
+  </data>
+  <data name="Recreated_6372">
+    <value>请先完成或关闭打开的元数据对话框，再编辑其他实体。</value>
+  </data>
+  <data name="Recreated_6373">
+    <value>第一操作数列（0 = 助记符之后）</value>
+  </data>
+  <data name="Recreated_6374">
+    <value>适应宽度</value>
+  </data>
+  <data name="Recreated_6375">
+    <value>如有需要则强制使用 ClearType</value>
+  </data>
+  <data name="Recreated_6376">
+    <value>帧 {0}（{1}×{2}）</value>
+  </data>
+  <data name="Recreated_6377">
+    <value>完整名称: {0}</value>
+  </data>
+  <data name="Recreated_6378">
+    <value>全屏 (Shift+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6379">
+    <value>GAS: 裸寄存器</value>
+  </data>
+  <data name="Recreated_6380">
+    <value>GAS: 显示助记符大小后缀</value>
+  </data>
+  <data name="Recreated_6381">
+    <value>GAS: 内存操作数逗号后加空格</value>
+  </data>
+  <data name="Recreated_6382">
+    <value>可编辑 {0} 代码编辑器的一般显示选项。</value>
+  </data>
+  <data name="Recreated_6383">
+    <value>生成于 {0:yyyy-MM-dd HH:mm:ss}  ·  {1}</value>
+  </data>
+  <data name="Recreated_6384">
+    <value>GitHub 返回了 {0} {1}。</value>
+  </data>
+  <data name="Recreated_6385">
+    <value>全局类型构造函数</value>
+  </data>
+  <data name="Recreated_6386">
+    <value>字形边距</value>
+  </data>
+  <data name="Recreated_6387">
+    <value>转到定义失败: {0}</value>
+  </data>
+  <data name="Recreated_6388">
+    <value>转到定义: {0}</value>
+  </data>
+  <data name="Recreated_6389">
+    <value>转到定义: {0}（第 {1} 行）</value>
+  </data>
+  <data name="Recreated_6390">
+    <value>转到元数据表行</value>
+  </data>
+  <data name="Recreated_6391">
+    <value>转到元数据标记</value>
+  </data>
+  <data name="Recreated_6392">
+    <value>转到引用</value>
+  </data>
+  <data name="Recreated_6393">
+    <value>转到代码中的引用: 第 {0} 行 (IL_{1:X4})</value>
+  </data>
+  <data name="Recreated_6394">
+    <value>转到代码中的引用: 第 {0} 行（{1}）</value>
+  </data>
+  <data name="Recreated_6395">
+    <value>转到资源</value>
+  </data>
+  <data name="Recreated_6396">
+    <value>转到资源…</value>
+  </data>
+  <data name="Recreated_6397">
+    <value>分组大小（字节）</value>
+  </data>
+  <data name="Recreated_6398">
+    <value>十六进制</value>
+  </data>
+  <data name="Recreated_6399">
+    <value>十六进制字节</value>
+  </data>
+  <data name="Recreated_6400">
+    <value>十六进制字节（例如 89 50 4E 47...）</value>
+  </data>
+  <data name="Recreated_6401">
+    <value>十六进制数字分组大小</value>
+  </data>
+  <data name="Recreated_6402">
+    <value>十六进制编辑器背景图像在“背景图像”页使用“十六进制编辑器”配置文件进行配置。</value>
+  </data>
+  <data name="Recreated_6403">
+    <value>十六进制编辑器 — 高级</value>
+  </data>
+  <data name="Recreated_6404">
+    <value>十六进制编辑器 — 滚动条</value>
+  </data>
+  <data name="Recreated_6405">
+    <value>十六进制方法体</value>
+  </data>
+  <data name="Recreated_6406">
+    <value>十六进制偏移 0x{0:X}（十进制 {1}）</value>
+  </data>
+  <data name="Recreated_6407">
+    <value>十六进制偏移 0x{0:X} — {1}</value>
+  </data>
+  <data name="Recreated_6408">
+    <value>十六进制刷新失败: {0}</value>
+  </data>
+  <data name="Recreated_6409">
+    <value>十六进制保存失败: 这些字节不是有效的 PE 模块（{0}）。</value>
+  </data>
+  <data name="Recreated_6410">
+    <value>十六进制保存失败: {0}</value>
+  </data>
+  <data name="Recreated_6411">
+    <value>十六进制已保存到“{0}”，但重新加载程序集失败: {1}</value>
+  </data>
+  <data name="Recreated_6412">
+    <value>十六进制视图 — {0}</value>
+  </data>
+  <data name="Recreated_6413">
+    <value>十六进制</value>
+  </data>
+  <data name="Recreated_6414">
+    <value>高亮活动列</value>
+  </data>
+  <data name="Recreated_6415">
+    <value>高亮匹配的括号</value>
+  </data>
+  <data name="Recreated_6416">
+    <value>高亮</value>
+  </data>
+  <data name="Recreated_6417">
+    <value>水平偏移</value>
+  </data>
+  <data name="Recreated_6418">
+    <value>{0} 语法的 Iced 格式化器选项。更改会应用于实时预览和调试器反汇编。</value>
+  </data>
+  <data name="Recreated_6419">
+    <value>忽略</value>
+  </data>
+  <data name="Recreated_6420">
+    <value>IL 汇编失败。</value>
+  </data>
+  <data name="Recreated_6421">
+    <value>IL 汇编失败:
+
+{0}</value>
+  </data>
+  <data name="Recreated_6422">
+    <value>IL 汇编失败: {0}</value>
+  </data>
+  <data name="Recreated_6423">
+    <value>IL 编辑失败。</value>
+  </data>
+  <data name="Recreated_6424">
+    <value>未附加“IL 指令”对话框宿主。</value>
+  </data>
+  <data name="Recreated_6425">
+    <value>图像位置</value>
+  </data>
+  <data name="Recreated_6426">
+    <value>ImageList 帧</value>
+  </data>
+  <data name="Recreated_6427">
+    <value>ImageListStreamer 创建需要 UI 对话框宿主。</value>
+  </data>
+  <data name="Recreated_6428">
+    <value>图像和文件夹</value>
+  </data>
+  <data name="Recreated_6429">
+    <value>导入书签</value>
+  </data>
+  <data name="Recreated_6430">
+    <value>已导入 {0} 个书签。</value>
+  </data>
+  <data name="Recreated_6431">
+    <value>增量搜索</value>
+  </data>
+  <data name="Recreated_6432">
+    <value>增量搜索: {0} 个匹配</value>
+  </data>
+  <data name="Recreated_6433">
+    <value>已在位置 {1} 插入 {0} 个程序集。</value>
+  </data>
+  <data name="Recreated_6434">
+    <value>受 dnSpy / dnSpyEx (GPLv3) 启发。这是一个独立的跨平台重建。</value>
+  </data>
+  <data name="Recreated_6435">
+    <value>间隔（秒）</value>
+  </data>
+  <data name="Recreated_6436">
+    <value>填充值无效: {0}</value>
+  </data>
+  <data name="Recreated_6437">
+    <value>高度无效（必须为 1..256）</value>
+  </data>
+  <data name="Recreated_6438">
+    <value>图像列表无效。</value>
+  </data>
+  <data name="Recreated_6439">
+    <value>图像大小无效</value>
+  </data>
+  <data name="Recreated_6440">
+    <value>元数据标记无效: {0}</value>
+  </data>
+  <data name="Recreated_6441">
+    <value>资源数据无效。</value>
+  </data>
+  <data name="Recreated_6442">
+    <value>标记无效: {0}</value>
+  </data>
+  <data name="Recreated_6443">
+    <value>透明色无效</value>
+  </data>
+  <data name="Recreated_6444">
+    <value>宽度无效（必须为 1..256）</value>
+  </data>
+  <data name="Recreated_6445">
+    <value>无法创建空图像列表</value>
+  </data>
+  <data name="Recreated_6446">
+    <value>种类: {0}</value>
+  </data>
+  <data name="Recreated_6447">
+    <value>语言选项</value>
+  </data>
+  <data name="Recreated_6448">
+    <value>启动失败: {0}</value>
+  </data>
+  <data name="Recreated_6449">
+    <value>启动程序</value>
+  </data>
+  <data name="Recreated_6450">
+    <value>已启动 PID {0}: {1} {2}</value>
+  </data>
+  <data name="Recreated_6451">
+    <value>已启动 {0} {1}（PID {2}）</value>
+  </data>
+  <data name="Recreated_6452">
+    <value>布局</value>
+  </data>
+  <data name="Recreated_6453">
+    <value>前导零</value>
+  </data>
+  <data name="Recreated_6454">
+    <value>左边距 (%)</value>
+  </data>
+  <data name="Recreated_6455">
+    <value>行分隔符</value>
+  </data>
+  <data name="Recreated_6456">
+    <value>行 {0}，列 {1}</value>
+  </data>
+  <data name="Recreated_6457">
+    <value>加载依赖项</value>
+  </data>
+  <data name="Recreated_6458">
+    <value>递归加载依赖项</value>
+  </data>
+  <data name="Recreated_6459">
+    <value>已加载的扩展: {0}</value>
+  </data>
+  <data name="Recreated_6460">
+    <value>已加载 {0} 个依赖项程序集。</value>
+  </data>
+  <data name="Recreated_6461">
+    <value>已从 {1} 加载 {0}</value>
+  </data>
+  <data name="Recreated_6462">
+    <value>已加载 {0} — {1} 个类型</value>
+  </data>
+  <data name="Recreated_6463">
+    <value>正在加载 {0}…</value>
+  </data>
+  <data name="Recreated_6464">
+    <value>本地十六进制编辑器设置</value>
+  </data>
+  <data name="Recreated_6465">
+    <value>局部变量/参数</value>
+  </data>
+  <data name="Recreated_6466">
+    <value>边距和缩放</value>
+  </data>
+  <data name="Recreated_6467">
+    <value>MASM 语法</value>
+  </data>
+  <data name="Recreated_6468">
+    <value>MASM、NASM 和 GAS (AT&amp;T) 代码样式页配置反汇编预览和调试器反汇编窗格使用的完整 Iced 格式化器选项。</value>
+  </data>
+  <data name="Recreated_6469">
+    <value>MASM: 在 32 位代码中添加 DS 段前缀</value>
+  </data>
+  <data name="Recreated_6470">
+    <value>MASM: 位移放在方括号中</value>
+  </data>
+  <data name="Recreated_6471">
+    <value>MASM: 符号位移放在方括号中</value>
+  </data>
+  <data name="Recreated_6472">
+    <value>最大高度（0 = 无）</value>
+  </data>
+  <data name="Recreated_6473">
+    <value>最大宽度（0 = 无）</value>
+  </data>
+  <data name="Recreated_6474">
+    <value>MCP HTTP 服务器启动失败: {0}</value>
+  </data>
+  <data name="Recreated_6475">
+    <value>MCP HTTP 服务器已启动: {0}</value>
+  </data>
+  <data name="Recreated_6476">
+    <value>MCP 服务器已禁用</value>
+  </data>
+  <data name="Recreated_6477">
+    <value>内存大小</value>
+  </data>
+  <data name="Recreated_6478">
+    <value>合并失败。</value>
+  </data>
+  <data name="Recreated_6479">
+    <value>合并失败: {0}</value>
+  </data>
+  <data name="Recreated_6480">
+    <value>未找到合并源文件: {0}</value>
+  </data>
+  <data name="Recreated_6481">
+    <value>与程序集合并</value>
+  </data>
+  <data name="Recreated_6482">
+    <value>已合并所有标签组。</value>
+  </data>
+  <data name="Recreated_6483">
+    <value>已与程序集合并</value>
+  </data>
+  <data name="Recreated_6484">
+    <value>元数据编辑失败。</value>
+  </data>
+  <data name="Recreated_6485">
+    <value>{0} ({1}) 的元数据</value>
+  </data>
+  <data name="Recreated_6486">
+    <value>元数据概览 — {0}</value>
+  </data>
+  <data name="Recreated_6487">
+    <value>元数据读取器: dnlib 4.5.0
+</value>
+  </data>
+  <data name="Recreated_6488">
+    <value>无法将元数据行“{0}”映射到此文件。</value>
+  </data>
+  <data name="Recreated_6489">
+    <value>未找到元数据行“{0}”。</value>
+  </data>
+  <data name="Recreated_6490">
+    <value>元数据表</value>
+  </data>
+  <data name="Recreated_6491">
+    <value>元数据表...</value>
+  </data>
+  <data name="Recreated_6492">
+    <value>元数据标记（十六进制或十进制，例如 0x06000021）:</value>
+  </data>
+  <data name="Recreated_6493">
+    <value>无法将元数据标记 0x{0:X8} 映射到文件偏移。</value>
+  </data>
+  <data name="Recreated_6494">
+    <value>方法标记 0x{0:X8} 没有文件体。</value>
+  </data>
+  <data name="Recreated_6495">
+    <value>最小</value>
+  </data>
+  <data name="Recreated_6496">
+    <value>最小行距</value>
+  </data>
+  <data name="Recreated_6497">
+    <value>下移</value>
+  </data>
+  <data name="Recreated_6498">
+    <value>移动类型失败。</value>
+  </data>
+  <data name="Recreated_6499">
+    <value>移动类型失败: {0}</value>
+  </data>
+  <data name="Recreated_6500">
+    <value>上移</value>
+  </data>
+  <data name="Recreated_6501">
+    <value>已将全部标签页移到下一标签组。</value>
+  </data>
+  <data name="Recreated_6502">
+    <value>已将全部标签页移到前一标签组。</value>
+  </data>
+  <data name="Recreated_6503">
+    <value>已将标签组移到目标组之后。</value>
+  </data>
+  <data name="Recreated_6504">
+    <value>已将标签组移到目标组之前。</value>
+  </data>
+  <data name="Recreated_6505">
+    <value>已将标签页 {0} 移到另一标签组。</value>
+  </data>
+  <data name="Recreated_6506">
+    <value>已将活动标签页移到下一标签组。</value>
+  </data>
+  <data name="Recreated_6507">
+    <value>已将活动标签页移到前一标签组。</value>
+  </data>
+  <data name="Recreated_6508">
+    <value>已将类型从“{0}”移到全局命名空间</value>
+  </data>
+  <data name="Recreated_6509">
+    <value>模块 MVID: {0}</value>
+  </data>
+  <data name="Recreated_6510">
+    <value>命名空间 {0}</value>
+  </data>
+  <data name="Recreated_6511">
+    <value>命名空间: {0}</value>
+  </data>
+  <data name="Recreated_6512">
+    <value>NASM 语法</value>
+  </data>
+  <data name="Recreated_6513">
+    <value>NASM: 显示符号扩展立即数大小</value>
+  </data>
+  <data name="Recreated_6514">
+    <value>已导航到标记 0x{0:X8}（{1}）</value>
+  </data>
+  <data name="Recreated_6515">
+    <value>NetModule 模块</value>
+  </data>
+  <data name="Recreated_6516">
+    <value>NetModule 名称:</value>
+  </data>
+  <data name="Recreated_6517">
+    <value>需要提供 NetModule 选项。</value>
+  </data>
+  <data name="Recreated_6518">
+    <value>从不</value>
+  </data>
+  <data name="Recreated_6519">
+    <value>新数据必须是图像。</value>
+  </data>
+  <data name="Recreated_6520">
+    <value>新数据必须是图像。错误: {0}</value>
+  </data>
+  <data name="Recreated_6521">
+    <value>{0} 的新名称:</value>
+  </data>
+  <data name="Recreated_6522">
+    <value>新标签页</value>
+  </data>
+  <data name="Recreated_6523">
+    <value>新标签页 — 打开程序集以编辑或浏览代码。</value>
+  </data>
+  <data name="Recreated_6524">
+    <value>未选择程序集。</value>
+  </data>
+  <data name="Recreated_6525">
+    <value>未选择用于同标签导航的书签标签。</value>
+  </data>
+  <data name="Recreated_6526">
+    <value>活动文档中没有书签。</value>
+  </data>
+  <data name="Recreated_6527">
+    <value>没有可导出的书签。</value>
+  </data>
+  <data name="Recreated_6528">
+    <value>未导入任何书签。</value>
+  </data>
+  <data name="Recreated_6529">
+    <value>没有用于同文件夹搜索的当前/所选程序集。</value>
+  </data>
+  <data name="Recreated_6530">
+    <value>没有用于作用域搜索的当前/所选程序集。</value>
+  </data>
+  <data name="Recreated_6531">
+    <value>未找到光标下符号的定义。</value>
+  </data>
+  <data name="Recreated_6532">
+    <value>活动文档中没有已启用的书签。</value>
+  </data>
+  <data name="Recreated_6533">
+    <value>没有已启用的书签共享所选标签。</value>
+  </data>
+  <data name="Recreated_6534">
+    <value>没有已启用的书签。</value>
+  </data>
+  <data name="Recreated_6535">
+    <value>{0} 没有可用的文件偏移。</value>
+  </data>
+  <data name="Recreated_6536">
+    <value>不分组</value>
+  </data>
+  <data name="Recreated_6537">
+    <value>没有要汇编的 IL 更改。请先编辑 IL。</value>
+  </data>
+  <data name="Recreated_6538">
+    <value>无匹配</value>
+  </data>
+  <data name="Recreated_6539">
+    <value>没有要移除的匹配书签。</value>
+  </data>
+  <data name="Recreated_6540">
+    <value>未选择模块。</value>
+  </data>
+  <data name="Recreated_6541">
+    <value>未找到“{0}”的出现项。</value>
+  </data>
+  <data name="Recreated_6542">
+    <value>无输出</value>
+  </data>
+  <data name="Recreated_6543">
+    <value>无模式</value>
+  </data>
+  <data name="Recreated_6544">
+    <value>没有可用的预览图像。</value>
+  </data>
+  <data name="Recreated_6545">
+    <value>光标处没有资源访问器。</value>
+  </data>
+  <data name="Recreated_6546">
+    <value>没有可保存的资源。</value>
+  </data>
+  <data name="Recreated_6547">
+    <value>无结果</value>
+  </data>
+  <data name="Recreated_6548">
+    <value>没有用于作用域搜索的所选类型。</value>
+  </data>
+  <data name="Recreated_6549">
+    <value>未找到 {0} 的源映射方法（缺少 PDB 或方法没有序列点）。</value>
+  </data>
+  <data name="Recreated_6550">
+    <value>不是图像</value>
+  </data>
+  <data name="Recreated_6551">
+    <value>没有要保存的内容。</value>
+  </data>
+  <data name="Recreated_6552">
+    <value>数字基数</value>
+  </data>
+  <data name="Recreated_6553">
+    <value>数字格式</value>
+  </data>
+  <data name="Recreated_6554">
+    <value>数字字面量（{0}）</value>
+  </data>
+  <data name="Recreated_6555">
+    <value>八进制</value>
+  </data>
+  <data name="Recreated_6556">
+    <value>八进制数字分组大小</value>
+  </data>
+  <data name="Recreated_6557">
+    <value>八进制前缀</value>
+  </data>
+  <data name="Recreated_6558">
+    <value>八进制后缀</value>
+  </data>
+  <data name="Recreated_6559">
+    <value>偏移格式</value>
+  </data>
+  <data name="Recreated_6560">
+    <value>每行一个图像文件或文件夹（可选主题筛选: d|path、l|path、theme=Dark|path）</value>
+  </data>
+  <data name="Recreated_6561">
+    <value>请打开代码文档以转到某行。</value>
+  </data>
+  <data name="Recreated_6562">
+    <value>请先打开文档再使用 --find。</value>
+  </data>
+  <data name="Recreated_6563">
+    <value>请打开文档或选择类型/成员以添加书签。</value>
+  </data>
+  <data name="Recreated_6564">
+    <value>请打开文档以在文档中导航书签。</value>
+  </data>
+  <data name="Recreated_6565">
+    <value>请打开文档以保存代码。</value>
+  </data>
+  <data name="Recreated_6566">
+    <value>请打开十六进制文档以排序元数据表。</value>
+  </data>
+  <data name="Recreated_6567">
+    <value>打开新标签页</value>
+  </data>
+  <data name="Recreated_6568">
+    <value>请打开源映射的 C# 或 IL 文档以切换断点。</value>
+  </data>
+  <data name="Recreated_6569">
+    <value>请先打开程序集再添加类。</value>
+  </data>
+  <data name="Recreated_6570">
+    <value>请先打开程序集再创建类型。</value>
+  </data>
+  <data name="Recreated_6571">
+    <value>请先打开程序集再编辑其程序集特性。</value>
+  </data>
+  <data name="Recreated_6572">
+    <value>请先打开程序集再编辑其清单。</value>
+  </data>
+  <data name="Recreated_6573">
+    <value>请先打开程序集再编辑其模块元数据。</value>
+  </data>
+  <data name="Recreated_6574">
+    <value>打开程序集</value>
+  </data>
+  <data name="Recreated_6575">
+    <value>打开所在文件夹</value>
+  </data>
+  <data name="Recreated_6576">
+    <value>打开十六进制编辑器</value>
+  </data>
+  <data name="Recreated_6577">
+    <value>在新标签页中打开十六进制编辑器</value>
+  </data>
+  <data name="Recreated_6578">
+    <value>在 C# 中打开</value>
+  </data>
+  <data name="Recreated_6579">
+    <value>在 IL 中打开</value>
+  </data>
+  <data name="Recreated_6580">
+    <value>在 VB 中打开</value>
+  </data>
+  <data name="Recreated_6581">
+    <value>打开发布版本</value>
+  </data>
+  <data name="Recreated_6582">
+    <value>打开所选 ({0})</value>
+  </data>
+  <data name="Recreated_6583">
+    <value>在新标签页中打开所选 ({0})</value>
+  </data>
+  <data name="Recreated_6584">
+    <value>打开元数据表行列表</value>
+  </data>
+  <data name="Recreated_6585">
+    <value>已在新标签页中打开 {0}。</value>
+  </data>
+  <data name="Recreated_6586">
+    <value>已打开新标签页。</value>
+  </data>
+  <data name="Recreated_6587">
+    <value>已为 {0} 打开可编辑 IL（{1:N0} 行）。使用“保存 IL”(Ctrl+S) 汇编并应用更改。</value>
+  </data>
+  <data name="Recreated_6588">
+    <value>已打开文件夹: {0}</value>
+  </data>
+  <data name="Recreated_6589">
+    <value>已在 {0}（偏移 0x{1:X}）打开十六进制视图</value>
+  </data>
+  <data name="Recreated_6590">
+    <value>已打开 {0} 的十六进制视图（{1:N0} 字节）</value>
+  </data>
+  <data name="Recreated_6591">
+    <value>已打开资源 {0}</value>
+  </data>
+  <data name="Recreated_6592">
+    <value>已打开资源 {0} / {1}</value>
+  </data>
+  <data name="Recreated_6593">
+    <value>已打开 {0}</value>
+  </data>
+  <data name="Recreated_6594">
+    <value>已打开 {0}（MCP）。</value>
+  </data>
+  <data name="Recreated_6595">
+    <value>已打开 {0} 个程序集。</value>
+  </data>
+  <data name="Recreated_6596">
+    <value>已在新标签页中打开 {0}</value>
+  </data>
+  <data name="Recreated_6597">
+    <value>已打开 {0} 个所选节点。</value>
+  </data>
+  <data name="Recreated_6598">
+    <value>已打开 {0} 摘要</value>
+  </data>
+  <data name="Recreated_6599">
+    <value>已打开 {0} — 反编译耗时 {1:0} ms</value>
+  </data>
+  <data name="Recreated_6600">
+    <value>已打开 {0}: {1}</value>
+  </data>
+  <data name="Recreated_6601">
+    <value>正在打开 {0} 的元数据编辑器…</value>
+  </data>
+  <data name="Recreated_6602">
+    <value>操作数和语法</value>
+  </data>
+  <data name="Recreated_6603">
+    <value>优化（发布版本）</value>
+  </data>
+  <data name="Recreated_6604">
+    <value>Option Compare Binary（二进制比较）</value>
+  </data>
+  <data name="Recreated_6605">
+    <value>Option Explicit（要求显式声明）</value>
+  </data>
+  <data name="Recreated_6606">
+    <value>Option Infer（启用类型推断）</value>
+  </data>
+  <data name="Recreated_6607">
+    <value>Option Strict（启用严格类型检查）</value>
+  </data>
+  <data name="Recreated_6608">
+    <value>操作系统描述:     {0}</value>
+  </data>
+  <data name="Recreated_6609">
+    <value>输出路径（保存前为虚拟路径）:</value>
+  </data>
+  <data name="Recreated_6610">
+    <value>输出窗口 — 高级</value>
+  </data>
+  <data name="Recreated_6611">
+    <value>输出窗口 — 滚动条</value>
+  </data>
+  <data name="Recreated_6612">
+    <value>输出窗口 — 标签页</value>
+  </data>
+  <data name="Recreated_6613">
+    <value>粘贴方法体失败: 范围超出文件。</value>
+  </data>
+  <data name="Recreated_6614">
+    <value>粘贴方法体失败: {0}</value>
+  </data>
+  <data name="Recreated_6615">
+    <value>已在 0x{1:X} 粘贴 {0} 个方法体字节</value>
+  </data>
+  <data name="Recreated_6616">
+    <value>路径: {0}</value>
+  </data>
+  <data name="Recreated_6617">
+    <value>PE 信息: {0}</value>
+  </data>
+  <data name="Recreated_6618">
+    <value>选择文件</value>
+  </data>
+  <data name="Recreated_6619">
+    <value>选择文件…</value>
+  </data>
+  <data name="Recreated_6620">
+    <value>选择图像</value>
+  </data>
+  <data name="Recreated_6621">
+    <value>选择图像文件…</value>
+  </data>
+  <data name="Recreated_6622">
+    <value>所选字体应用于上方选择的类别（文本编辑器、输出窗口、十六进制编辑器或用户界面）。</value>
+  </data>
+  <data name="Recreated_6623">
+    <value>预览: {0}（{1} 个条目）</value>
+  </data>
+  <data name="Recreated_6624">
+    <value>预览: {0}（{1} 个条目）</value>
+  </data>
+  <data name="Recreated_6625">
+    <value>进程资源管理器</value>
+  </data>
+  <data name="Recreated_6626">
+    <value>进程 ID (PID):</value>
+  </data>
+  <data name="Recreated_6627">
+    <value>进程刷新失败: {0}</value>
+  </data>
+  <data name="Recreated_6628">
+    <value>随机图像顺序</value>
+  </data>
+  <data name="Recreated_6629">
+    <value>原始字节回退: {0}</value>
+  </data>
+  <data name="Recreated_6630">
+    <value>正在读取 {0} 的字节…</value>
+  </data>
+  <data name="Recreated_6631">
+    <value>正在读取 {0} 的元数据…</value>
+  </data>
+  <data name="Recreated_6632">
+    <value>正在读取资源 {0}…</value>
+  </data>
+  <data name="Recreated_6633">
+    <value>正在读取 {0}…</value>
+  </data>
+  <data name="Recreated_6634">
+    <value>未找到最近使用的文件: {0}</value>
+  </data>
+  <data name="Recreated_6635">
+    <value>已重做: {0}</value>
+  </data>
+  <data name="Recreated_6636">
+    <value>已刷新十六进制视图</value>
+  </data>
+  <data name="Recreated_6637">
+    <value>重新加载所有程序集</value>
+  </data>
+  <data name="Recreated_6638">
+    <value>重新加载所有方法体</value>
+  </data>
+  <data name="Recreated_6639">
+    <value>“重新加载所有方法体”需要正在运行的调试会话，且 netcoredbg DAP 适配器不支持此功能。</value>
+  </data>
+  <data name="Recreated_6640">
+    <value>重新加载程序集</value>
+  </data>
+  <data name="Recreated_6641">
+    <value>已重新加载 {0}</value>
+  </data>
+  <data name="Recreated_6642">
+    <value>已重新加载 {0} 个程序集。</value>
+  </data>
+  <data name="Recreated_6643">
+    <value>移除程序集</value>
+  </data>
+  <data name="Recreated_6644">
+    <value>移除多余的文本行垂直像素</value>
+  </data>
+  <data name="Recreated_6645">
+    <value>移除帧</value>
+  </data>
+  <data name="Recreated_6646">
+    <value>移除 NetModule</value>
+  </data>
+  <data name="Recreated_6647">
+    <value>是否从程序集“{1}”中移除 netmodule“{0}”？</value>
+  </data>
+  <data name="Recreated_6648">
+    <value>移除 netmodule 失败: {0}</value>
+  </data>
+  <data name="Recreated_6649">
+    <value>已移除全部 {0} 个书签。</value>
+  </data>
+  <data name="Recreated_6650">
+    <value>已移除 {0}:{1} 处的书签</value>
+  </data>
+  <data name="Recreated_6651">
+    <value>已移除 {0} 的书签</value>
+  </data>
+  <data name="Recreated_6652">
+    <value>已移除书签。</value>
+  </data>
+  <data name="Recreated_6653">
+    <value>已从程序集“{1}”中移除 netmodule“{0}”</value>
+  </data>
+  <data name="Recreated_6654">
+    <value>已从 {1} 移除 {0} 个书签</value>
+  </data>
+  <data name="Recreated_6655">
+    <value>已移除 {0} 个书签。</value>
+  </data>
+  <data name="Recreated_6656">
+    <value>已移除 {0} 个匹配的书签。</value>
+  </data>
+  <data name="Recreated_6657">
+    <value>重命名失败。</value>
+  </data>
+  <data name="Recreated_6658">
+    <value>重命名失败: {0}</value>
+  </data>
+  <data name="Recreated_6659">
+    <value>已将 {0}“{1}”重命名为“{2}”</value>
+  </data>
+  <data name="Recreated_6660">
+    <value>已在 {3} 中将 {0}“{1}”重命名为“{2}”。保存程序集以持久保留更改。</value>
+  </data>
+  <data name="Recreated_6661">
+    <value>已重新排序程序集（位置 {0}，共 {1}）。</value>
+  </data>
+  <data name="Recreated_6662">
+    <value>已重新排序程序集: {0} 现在位于位置 {1}。</value>
+  </data>
+  <data name="Recreated_6663">
+    <value>已重新排序标签页 {0}。</value>
+  </data>
+  <data name="Recreated_6664">
+    <value>替换帧…</value>
+  </data>
+  <data name="Recreated_6665">
+    <value>替换 ImageList 帧</value>
+  </data>
+  <data name="Recreated_6666">
+    <value>替换方法体失败: {0}</value>
+  </data>
+  <data name="Recreated_6667">
+    <value>已替换方法体（标记 0x{0:X8}，{1}）</value>
+  </data>
+  <data name="Recreated_6668">
+    <value>已用 {1} 存根替换 {0} 的方法体</value>
+  </data>
+  <data name="Recreated_6669">
+    <value>已重置已忽略的更新和警告。</value>
+  </data>
+  <data name="Recreated_6670">
+    <value>解析并加载引用</value>
+  </data>
+  <data name="Recreated_6671">
+    <value>正在解析符号…</value>
+  </data>
+  <data name="Recreated_6672">
+    <value>在 {1} 中未找到资源“{0}”。</value>
+  </data>
+  <data name="Recreated_6673">
+    <value>资源创建失败。</value>
+  </data>
+  <data name="Recreated_6674">
+    <value>资源编辑失败。</value>
+  </data>
+  <data name="Recreated_6675">
+    <value>在 {2} 中未找到资源元素“{0}”/“{1}”。</value>
+  </data>
+  <data name="Recreated_6676">
+    <value>资源元素创建失败。</value>
+  </data>
+  <data name="Recreated_6677">
+    <value>资源元素编辑失败。</value>
+  </data>
+  <data name="Recreated_6678">
+    <value>编辑资源元素需要 UI 对话框宿主。</value>
+  </data>
+  <data name="Recreated_6679">
+    <value>资源名称（可用: {0}{1}）:</value>
+  </data>
+  <data name="Recreated_6680">
+    <value>资源名称:</value>
+  </data>
+  <data name="Recreated_6681">
+    <value>未找到资源节点“{0}”。</value>
+  </data>
+  <data name="Recreated_6682">
+    <value>资源 — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6683">
+    <value>资源: {0}</value>
+  </data>
+  <data name="Recreated_6684">
+    <value>资源: {0}</value>
+  </data>
+  <data name="Recreated_6685">
+    <value>已取消以管理员身份重启。</value>
+  </data>
+  <data name="Recreated_6686">
+    <value>仅 Windows 支持以管理员身份重启。</value>
+  </data>
+  <data name="Recreated_6687">
+    <value>右边距 (%)</value>
+  </data>
+  <data name="Recreated_6688">
+    <value>VB 编译路径使用的 Roslyn Visual Basic 编译器选项。</value>
+  </data>
+  <data name="Recreated_6689">
+    <value>运行于 {0}</value>
+  </data>
+  <data name="Recreated_6690">
+    <value>运行时版本:    {0}</value>
+  </data>
+  <data name="Recreated_6691">
+    <value>运行时: .NET {0}
+</value>
+  </data>
+  <data name="Recreated_6692">
+    <value>运行时: {0}</value>
+  </data>
+  <data name="Recreated_6693">
+    <value>保存 _模块 ({0})…</value>
+  </data>
+  <data name="Recreated_6694">
+    <value>保存 _模块…</value>
+  </data>
+  <data name="Recreated_6695">
+    <value>将模块中的所有资源保存到文件夹…</value>
+  </data>
+  <data name="Recreated_6696">
+    <value>另存程序集为</value>
+  </data>
+  <data name="Recreated_6697">
+    <value>保存 BAML</value>
+  </data>
+  <data name="Recreated_6698">
+    <value>保存 BAML 失败: {0}</value>
+  </data>
+  <data name="Recreated_6699">
+    <value>保存 BAML…</value>
+  </data>
+  <data name="Recreated_6700">
+    <value>保存代码失败: {0}</value>
+  </data>
+  <data name="Recreated_6701">
+    <value>保存未完成（已保存 {0} 项）。</value>
+  </data>
+  <data name="Recreated_6702">
+    <value>保存失败。</value>
+  </data>
+  <data name="Recreated_6703">
+    <value>保存失败: {0}</value>
+  </data>
+  <data name="Recreated_6704">
+    <value>保存 IL 失败: {0}</value>
+  </data>
+  <data name="Recreated_6705">
+    <value>保存模块</value>
+  </data>
+  <data name="Recreated_6706">
+    <value>保存输出</value>
+  </data>
+  <data name="Recreated_6707">
+    <value>保存输出失败: {0}</value>
+  </data>
+  <data name="Recreated_6708">
+    <value>保存原始数据（子目录）…</value>
+  </data>
+  <data name="Recreated_6709">
+    <value>保存原始资源</value>
+  </data>
+  <data name="Recreated_6710">
+    <value>保存原始资源（子目录）…</value>
+  </data>
+  <data name="Recreated_6711">
+    <value>保存原始资源…</value>
+  </data>
+  <data name="Recreated_6712">
+    <value>保存原始数据…</value>
+  </data>
+  <data name="Recreated_6713">
+    <value>保存资源</value>
+  </data>
+  <data name="Recreated_6714">
+    <value>保存资源失败: {0}</value>
+  </data>
+  <data name="Recreated_6715">
+    <value>保存资源</value>
+  </data>
+  <data name="Recreated_6716">
+    <value>保存资源（子目录）</value>
+  </data>
+  <data name="Recreated_6717">
+    <value>保存资源（子目录）…</value>
+  </data>
+  <data name="Recreated_6718">
+    <value>保存资源失败: {0}</value>
+  </data>
+  <data name="Recreated_6719">
+    <value>保存资源…</value>
+  </data>
+  <data name="Recreated_6720">
+    <value>保存资源…</value>
+  </data>
+  <data name="Recreated_6721">
+    <value>保存所选资源… ({0})</value>
+  </data>
+  <data name="Recreated_6722">
+    <value>保存选区失败: {0}</value>
+  </data>
+  <data name="Recreated_6723">
+    <value>保存 XAML</value>
+  </data>
+  <data name="Recreated_6724">
+    <value>已将 BAML 预览保存到 {0}</value>
+  </data>
+  <data name="Recreated_6725">
+    <value>已将代码保存到 {0}</value>
+  </data>
+  <data name="Recreated_6726">
+    <value>已将十六进制字节保存到 {0}</value>
+  </data>
+  <data name="Recreated_6727">
+    <value>已将输出 ({0}) 保存到 {1}</value>
+  </data>
+  <data name="Recreated_6728">
+    <value>已将输出保存到 {0}</value>
+  </data>
+  <data name="Recreated_6729">
+    <value>已将资源 {0} 保存到 {1}</value>
+  </data>
+  <data name="Recreated_6730">
+    <value>已将 {0:N0} 个字节保存到 {1}</value>
+  </data>
+  <data name="Recreated_6731">
+    <value>已将 {0:N0} 个十六进制选区字节保存到 {1}</value>
+  </data>
+  <data name="Recreated_6732">
+    <value>已保存 {0} 项。</value>
+  </data>
+  <data name="Recreated_6733">
+    <value>已将 {0} 个资源文件保存到 {1}</value>
+  </data>
+  <data name="Recreated_6734">
+    <value>已将 {0} 保存到 {1}</value>
+  </data>
+  <data name="Recreated_6735">
+    <value>正在将 {0} 保存到 {1}…</value>
+  </data>
+  <data name="Recreated_6736">
+    <value>正在保存 {0}…</value>
+  </data>
+  <data name="Recreated_6737">
+    <value>比例位于索引之前</value>
+  </data>
+  <data name="Recreated_6738">
+    <value>扫描文件夹: {0}、{1}、Extensions/*/ 和 DNSPY_EXTENSION_DIRECTORY。</value>
+  </data>
+  <data name="Recreated_6739">
+    <value>作用域:</value>
+  </data>
+  <data name="Recreated_6740">
+    <value>搜索“{0}”: 错误 — {1}</value>
+  </data>
+  <data name="Recreated_6741">
+    <value>搜索“{0}”: 已达到上限（显示 {1:N0} 个匹配），耗时 {2:0} ms</value>
+  </data>
+  <data name="Recreated_6742">
+    <value>搜索“{0}”: {1} 个结果，耗时 {2:0} ms</value>
+  </data>
+  <data name="Recreated_6743">
+    <value>搜索 MSDN: {0}</value>
+  </data>
+  <data name="Recreated_6744">
+    <value>搜索 MSDN: {0}（{1}）</value>
+  </data>
+  <data name="Recreated_6745">
+    <value>搜索结果资源“{0}”已不存在。</value>
+  </data>
+  <data name="Recreated_6746">
+    <value>搜索结果目标 0x{0:X8} 已不存在。</value>
+  </data>
+  <data name="Recreated_6747">
+    <value>在 {1} 中未找到搜索结果目标 0x{0:X8}。</value>
+  </data>
+  <data name="Recreated_6748">
+    <value>请选择要填充的字节范围。</value>
+  </data>
+  <data name="Recreated_6749">
+    <value>选择反编译项目的文件夹</value>
+  </data>
+  <data name="Recreated_6750">
+    <value>请先选择方法。</value>
+  </data>
+  <data name="Recreated_6751">
+    <value>请在程序集资源管理器中选择具有 CIL 体的方法，以用存根替换其方法体。</value>
+  </data>
+  <data name="Recreated_6752">
+    <value>请选择方法、属性、字段或事件，以在 {0} 中编辑其声明类型。</value>
+  </data>
+  <data name="Recreated_6753">
+    <value>请在程序集资源管理器中选择要重命名的命名空间。</value>
+  </data>
+  <data name="Recreated_6754">
+    <value>请先选择资源元素。</value>
+  </data>
+  <data name="Recreated_6755">
+    <value>请在程序集资源管理器中选择要编辑的资源。</value>
+  </data>
+  <data name="Recreated_6756">
+    <value>请选择类型（或其成员之一）以创建嵌套类型。</value>
+  </data>
+  <data name="Recreated_6757">
+    <value>请在程序集资源管理器中选择要复制的类型。</value>
+  </data>
+  <data name="Recreated_6758">
+    <value>请在程序集资源管理器中选择要编辑元数据的类型。</value>
+  </data>
+  <data name="Recreated_6759">
+    <value>请在程序集资源管理器中选择类型或成员，以向其类添加成员。</value>
+  </data>
+  <data name="Recreated_6760">
+    <value>请在程序集资源管理器中选择类型或成员，以编辑其 {0} 代码。</value>
+  </data>
+  <data name="Recreated_6761">
+    <value>请选择类型或成员以复制其反编译 C#。</value>
+  </data>
+  <data name="Recreated_6762">
+    <value>请选择具有源映射方法的类型或成员以设置类断点。</value>
+  </data>
+  <data name="Recreated_6763">
+    <value>请选择类型以创建 {0}。</value>
+  </data>
+  <data name="Recreated_6764">
+    <value>请在程序集资源管理器中选择 {0} 以复制它。</value>
+  </data>
+  <data name="Recreated_6765">
+    <value>请在程序集资源管理器中选择 {0} 以编辑其元数据。</value>
+  </data>
+  <data name="Recreated_6766">
+    <value>请选择要删除的 {0}。</value>
+  </data>
+  <data name="Recreated_6767">
+    <value>请先选择程序集再添加 netmodule。</value>
+  </data>
+  <data name="Recreated_6768">
+    <value>请先选择程序集再使用经典反编译器“{0}”。</value>
+  </data>
+  <data name="Recreated_6769">
+    <value>请选择嵌入的 .resources 资源以编辑其元素。</value>
+  </data>
+  <data name="Recreated_6770">
+    <value>请选择要保存的字节。</value>
+  </data>
+  <data name="Recreated_6771">
+    <value>请选择一个或多个要关闭的程序集。</value>
+  </data>
+  <data name="Recreated_6772">
+    <value>请选择一个或多个要保存的资源。</value>
+  </data>
+  <data name="Recreated_6773">
+    <value>已选择 0x{0:X}..0x{1:X}（{2} 字节）</value>
+  </data>
+  <data name="Recreated_6774">
+    <value>序列化格式</value>
+  </data>
+  <data name="Recreated_6775">
+    <value>序列化类型名称</value>
+  </data>
+  <data name="Recreated_6776">
+    <value>按“确定”时设置立即应用。每个配置文件针对其匹配的查看器界面；“默认”是其他所有文本界面的回退。</value>
+  </data>
+  <data name="Recreated_6777">
+    <value>由扩展提供的设置。</value>
+  </data>
+  <data name="Recreated_6778">
+    <value>设置页“{0}”加载失败: {1}</value>
+  </data>
+  <data name="Recreated_6779">
+    <value>显示块结构</value>
+  </data>
+  <data name="Recreated_6780">
+    <value>显示代码</value>
+  </data>
+  <data name="Recreated_6781">
+    <value>显示偏移列</value>
+  </data>
+  <data name="Recreated_6782">
+    <value>显示或隐藏可编辑代码编辑器的水平和垂直滚动条。</value>
+  </data>
+  <data name="Recreated_6783">
+    <value>显示或隐藏只读文档查看器的水平和垂直滚动条。</value>
+  </data>
+  <data name="Recreated_6784">
+    <value>显示值</value>
+  </data>
+  <data name="Recreated_6785">
+    <value>显示值列</value>
+  </data>
+  <data name="Recreated_6786">
+    <value>在文本查看器、REPL、代码编辑器、输出窗口和十六进制编辑器后方显示可配置的图像。图像可以是文件或文件夹；可在条目开头加上 d|path、l|path 或 theme=Dark|path 等选项以按主题筛选。</value>
+  </data>
+  <data name="Recreated_6787">
+    <value>带符号立即数操作数</value>
+  </data>
+  <data name="Recreated_6788">
+    <value>带符号内存位移</value>
+  </data>
+  <data name="Recreated_6789">
+    <value>简单名称</value>
+  </data>
+  <data name="Recreated_6790">
+    <value>简单名称（无路径）</value>
+  </data>
+  <data name="Recreated_6791">
+    <value>大小</value>
+  </data>
+  <data name="Recreated_6792">
+    <value>小十六进制数以十进制显示</value>
+  </data>
+  <data name="Recreated_6793">
+    <value>排序元数据表失败: {0}</value>
+  </data>
+  <data name="Recreated_6794">
+    <value>已排序程序集。</value>
+  </data>
+  <data name="Recreated_6795">
+    <value>已排序元数据表 {0}</value>
+  </data>
+  <data name="Recreated_6796">
+    <value>内存方括号后加空格</value>
+  </data>
+  <data name="Recreated_6797">
+    <value>内存加法运算符之间加空格</value>
+  </data>
+  <data name="Recreated_6798">
+    <value>内存乘法运算符之间加空格</value>
+  </data>
+  <data name="Recreated_6799">
+    <value>间距和布局</value>
+  </data>
+  <data name="Recreated_6800">
+    <value>正在启动…</value>
+  </data>
+  <data name="Recreated_6801">
+    <value>启动时间: {0:0} ms</value>
+  </data>
+  <data name="Recreated_6802">
+    <value>停止失败: {0}</value>
+  </data>
+  <data name="Recreated_6803">
+    <value>已停止</value>
+  </data>
+  <data name="Recreated_6804">
+    <value>已停止调试会话 {0}。</value>
+  </data>
+  <data name="Recreated_6805">
+    <value>拉伸方向</value>
+  </data>
+  <data name="Recreated_6806">
+    <value>存根替换失败。</value>
+  </data>
+  <data name="Recreated_6807">
+    <value>成功:            {0}</value>
+  </data>
+  <data name="Recreated_6808">
+    <value>摘要 — {0}</value>
+  </data>
+  <data name="Recreated_6809">
+    <value>制表符大小（0 = 使用空格）</value>
+  </data>
+  <data name="Recreated_6810">
+    <value>表行（例如 TypeDef 6 或 0x02000006）:</value>
+  </data>
+  <data name="Recreated_6811">
+    <value>制表符、滚动条、缩放和高亮选项在“Visual Basic 交互窗口”的其他页中配置。</value>
+  </data>
+  <data name="Recreated_6812">
+    <value>未找到目标: {0}</value>
+  </data>
+  <data name="Recreated_6813">
+    <value>目标配置文件</value>
+  </data>
+  <data name="Recreated_6814">
+    <value>文本</value>
+  </data>
+  <data name="Recreated_6815">
+    <value>文本查看器 — 滚动条</value>
+  </data>
+  <data name="Recreated_6816">
+    <value>未加载 AsmEditor 扩展（IL 汇编器）。</value>
+  </data>
+  <data name="Recreated_6817">
+    <value>无法解析 ImageListStreamer 数据。</value>
+  </data>
+  <data name="Recreated_6818">
+    <value>最新发布版本未包含版本标记。</value>
+  </data>
+  <data name="Recreated_6819">
+    <value>已加载的模块没有程序集清单。</value>
+  </data>
+  <data name="Recreated_6820">
+    <value>资源数据不是序列化的图像。</value>
+  </data>
+  <data name="Recreated_6821">
+    <value>该资源不是有效的 .resources 容器。</value>
+  </data>
+  <data name="Recreated_6822">
+    <value>未加载脚本扩展。</value>
+  </data>
+  <data name="Recreated_6823">
+    <value>更新检查超时。</value>
+  </data>
+  <data name="Recreated_6824">
+    <value>某些程序集中的代码可能引用了此字段。确定要删除该字段吗？</value>
+  </data>
+  <data name="Recreated_6825">
+    <value>某些程序集中的代码可能引用了此方法。确定要删除该方法吗？</value>
+  </data>
+  <data name="Recreated_6826">
+    <value>某些程序集中的代码可能引用了此类型。确定要删除该类型吗？</value>
+  </data>
+  <data name="Recreated_6827">
+    <value>当前行没有可启用或禁用的断点。</value>
+  </data>
+  <data name="Recreated_6828">
+    <value>此节点没有可反编译的内容。</value>
+  </data>
+  <data name="Recreated_6829">
+    <value>已切换 {0}.{1}</value>
+  </data>
+  <data name="Recreated_6830">
+    <value>标记（十进制或 0x 十六进制）:</value>
+  </data>
+  <data name="Recreated_6831">
+    <value>无法将标记 0x{0:X8} 映射到此文件。</value>
+  </data>
+  <data name="Recreated_6832">
+    <value>在 {1} 中未找到标记 0x{0:X8}。</value>
+  </data>
+  <data name="Recreated_6833">
+    <value>标记 {0} 解析为 {1}（没有已加载的定义）。</value>
+  </data>
+  <data name="Recreated_6834">
+    <value>标记 {0} 解析为 {1}，但无法打开。</value>
+  </data>
+  <data name="Recreated_6835">
+    <value>左上</value>
+  </data>
+  <data name="Recreated_6836">
+    <value>上边距 (%)</value>
+  </data>
+  <data name="Recreated_6837">
+    <value>右上</value>
+  </data>
+  <data name="Recreated_6838">
+    <value>示例: TRACE;MY_SYMBOL</value>
+  </data>
+  <data name="Recreated_6839">
+    <value>透明色</value>
+  </data>
+  <data name="Recreated_6840">
+    <value>类型引用: {0}</value>
+  </data>
+  <data name="Recreated_6841">
+    <value>类型引用: {0}（目标程序集未加载）</value>
+  </data>
+  <data name="Recreated_6842">
+    <value>类型引用 — {0}</value>
+  </data>
+  <data name="Recreated_6843">
+    <value>类型引用: {0}</value>
+  </data>
+  <data name="Recreated_6844">
+    <value>类型:</value>
+  </data>
+  <data name="Recreated_6845">
+    <value>类型: {0}</value>
+  </data>
+  <data name="Recreated_6846">
+    <value>界面语言已设置为操作系统默认值。</value>
+  </data>
+  <data name="Recreated_6847">
+    <value>界面语言已设置为 {0}。</value>
+  </data>
+  <data name="Recreated_6848">
+    <value>界面: Avalonia 12.2.2
+</value>
+  </data>
+  <data name="Recreated_6849">
+    <value>已撤销: {0}</value>
+  </data>
+  <data name="Recreated_6850">
+    <value>未知区域性: {0}</value>
+  </data>
+  <data name="Recreated_6851">
+    <value>未知语言: {0}</value>
+  </data>
+  <data name="Recreated_6852">
+    <value>未知元数据实体。</value>
+  </data>
+  <data name="Recreated_6853">
+    <value>未知主题: {0}</value>
+  </data>
+  <data name="Recreated_6854">
+    <value>未知工具窗口: {0}</value>
+  </data>
+  <data name="Recreated_6855">
+    <value>不支持的数据</value>
+  </data>
+  <data name="Recreated_6856">
+    <value>不支持的图像流</value>
+  </data>
+  <data name="Recreated_6857">
+    <value>仅向上</value>
+  </data>
+  <data name="Recreated_6858">
+    <value>有可用更新: v{0}</value>
+  </data>
+  <data name="Recreated_6859">
+    <value>更新 v{0} 可用（已忽略）。</value>
+  </data>
+  <data name="Recreated_6860">
+    <value>更新 v{0} 可用。</value>
+  </data>
+  <data name="Recreated_6861">
+    <value>已更新书签标签。</value>
+  </data>
+  <data name="Recreated_6862">
+    <value>已更新 {0} 个书签的标签。</value>
+  </data>
+  <data name="Recreated_6863">
+    <value>装饰器大写</value>
+  </data>
+  <data name="Recreated_6864">
+    <value>全部大写</value>
+  </data>
+  <data name="Recreated_6865">
+    <value>十六进制数字大写</value>
+  </data>
+  <data name="Recreated_6866">
+    <value>关键字大写</value>
+  </data>
+  <data name="Recreated_6867">
+    <value>助记符大写</value>
+  </data>
+  <data name="Recreated_6868">
+    <value>前缀大写</value>
+  </data>
+  <data name="Recreated_6869">
+    <value>寄存器大写</value>
+  </data>
+  <data name="Recreated_6870">
+    <value>使用小写十六进制数字（偏移）</value>
+  </data>
+  <data name="Recreated_6871">
+    <value>使用小写十六进制数字（值）</value>
+  </data>
+  <data name="Recreated_6872">
+    <value>打开文件时使用内存映射 IO</value>
+  </data>
+  <data name="Recreated_6873">
+    <value>使用伪操作</value>
+  </data>
+  <data name="Recreated_6874">
+    <value>值 / 字符串</value>
+  </data>
+  <data name="Recreated_6875">
+    <value>值格式</value>
+  </data>
+  <data name="Recreated_6876">
+    <value>VB — 高级</value>
+  </data>
+  <data name="Recreated_6877">
+    <value>VB — 常规</value>
+  </data>
+  <data name="Recreated_6878">
+    <value>VB — 滚动条</value>
+  </data>
+  <data name="Recreated_6879">
+    <value>VB — 标签页</value>
+  </data>
+  <data name="Recreated_6880">
+    <value>版本: {0}</value>
+  </data>
+  <data name="Recreated_6881">
+    <value>垂直偏移</value>
+  </data>
+  <data name="Recreated_6882">
+    <value>Visual Basic (VB)</value>
+  </data>
+  <data name="Recreated_6883">
+    <value>Visual Basic 交互窗口</value>
+  </data>
+  <data name="Recreated_6884">
+    <value>禁用时（默认）文件读入内存；启用时在打开文件时进行内存映射。</value>
+  </data>
+  <data name="Recreated_6885">
+    <value>整个模块 — {0}</value>
+  </data>
+  <data name="Recreated_6886">
+    <value>Windows 资源管理器集成（上下文菜单“使用 dnSpy 打开”）</value>
+  </data>
+  <data name="Recreated_6887">
+    <value>仅 Windows 支持 Windows 资源管理器集成。</value>
+  </data>
+  <data name="Recreated_6888">
+    <value>自动换行视觉字形</value>
+  </data>
+  <data name="Recreated_6889">
+    <value>您正在运行最新版本（v{0}）。</value>
+  </data>
+  <data name="Recreated_6890">
+    <value>{0:N0} 字节  ·  十六进制视图</value>
+  </data>
+  <data name="Recreated_6891">
+    <value>{0:N0} 行  ·  BAML 已反编译为 XAML</value>
+  </data>
+  <data name="Recreated_6892">
+    <value>{0:N0} 行  ·  PE / 元数据概览</value>
+  </data>
+  <data name="Recreated_6893">
+    <value>{0:N0} 行  ·  资源预览</value>
+  </data>
+  <data name="Recreated_6894">
+    <value>{0}（元数据行 {1}；已加载的程序集中没有可用定义）。</value>
+  </data>
+  <data name="Recreated_6895">
+    <value>{0} 字节</value>
+  </data>
+  <data name="Recreated_6896">
+    <value>{0} 代码样式</value>
+  </data>
+  <data name="Recreated_6897">
+    <value>已取消创建 {0}。</value>
+  </data>
+  <data name="Recreated_6898">
+    <value>拖拽项筛选器跳过了 {0} 个拖放项（{1}）。</value>
+  </data>
+  <data name="Recreated_6899">
+    <value>拖拽项筛选器跳过了 {0} 个拖放项。</value>
+  </data>
+  <data name="Recreated_6900">
+    <value>{0} 个扩展（{1} 个已启用，{2} 个已禁用），{3} 个失败。</value>
+  </data>
+  <data name="Recreated_6901">
+    <value>已从内置扩展程序集和扩展文件夹加载 {0} 个扩展。</value>
+  </data>
+  <data name="Recreated_6902">
+    <value>{0} 失败: {1}</value>
+  </data>
+  <data name="Recreated_6903">
+    <value>{0} 个文件</value>
+  </data>
+  <data name="Recreated_6904">
+    <value>{0} 没有资源。</value>
+  </data>
+  <data name="Recreated_6905">
+    <value>{0} 没有 {1}。</value>
+  </data>
+  <data name="Recreated_6906">
+    <value>{0} 位于 {1}。保存程序集以持久保留更改。</value>
+  </data>
+  <data name="Recreated_6907">
+    <value>已选择 {0} 交互窗口。</value>
+  </data>
+  <data name="Recreated_6908">
+    <value>{0} 已加载。</value>
+  </data>
+  <data name="Recreated_6909">
+    <value>{0} 仅在内存中；请先保存再重新加载。</value>
+  </data>
+  <data name="Recreated_6910">
+    <value>{0} 名称:</value>
+  </data>
+  <data name="Recreated_6911">
+    <value>{0} 个进程（{1} 个 .NET）· {2} 个会话</value>
+  </data>
+  <data name="Recreated_6912">
+    <value>{0} — 高级</value>
+  </data>
+  <data name="Recreated_6913">
+    <value>{0} — 二进制，{1} 字节</value>
+  </data>
+  <data name="Recreated_6914">
+    <value>{0} — 图像，{1} 字节</value>
+  </data>
+  <data name="Recreated_6915">
+    <value>{0} — ImageListStreamer，{1} 张图像，{2}x{3}</value>
+  </data>
+  <data name="Recreated_6916">
+    <value>{0} — 空值</value>
+  </data>
+  <data name="Recreated_6917">
+    <value>{0} — 滚动条</value>
+  </data>
+  <data name="Recreated_6918">
+    <value>{0} — 序列化图像，{1} 字节</value>
+  </data>
+  <data name="Recreated_6919">
+    <value>{0} — 字符串，{1} 个字符</value>
+  </data>
+  <data name="Recreated_6920">
+    <value>{0} — 标签页</value>
+  </data>
+  <data name="Recreated_6921">
+    <value>{0} — 文本，{1} 字节</value>
+  </data>
+  <data name="Recreated_6922">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="Recreated_6923">
+    <value>{0}/{1} 位于 0x{2:X}</value>
+  </data>
+  <data name="Recreated_6924">
+    <value>{0}: 未附加元数据对话框宿主。</value>
+  </data>
+  <data name="Recreated_6925">
+    <value>{0}: 请先在程序集资源管理器中选择合适的节点。</value>
+  </data>
+  <data name="Recreated_6926">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="Recreated_6927">
+    <value>操作系统语言</value>
+  </data>
+  <data name="Recreated_6928">
+    <value>文本查看器（文档查看器）</value>
+  </data>
+  <data name="Recreated_6929">
+    <value>输出窗口（记录器）</value>
+  </data>
+  <data name="Recreated_6930">
+    <value>Masm 语法</value>
+  </data>
+  <data name="Recreated_6931">
+    <value>Nasm 语法</value>
+  </data>
+  <data name="Recreated_6932">
+    <value>深色</value>
+  </data>
+  <data name="Recreated_6933">
+    <value>浅色</value>
+  </data>
+  <data name="Recreated_6934">
+    <value>蓝色</value>
+  </data>
+  <data name="Recreated_6935">
+    <value>高对比度</value>
+  </data>
+  <data name="Recreated_6936">
+    <value>写入返回 True 的方法体</value>
+  </data>
+  <data name="Recreated_6937">
+    <value>写入返回 False 的方法体</value>
+  </data>
+  <data name="Recreated_6938">
+    <value>写入空方法体</value>
+  </data>
+  <data name="Recreated_6939">
+    <value>复制方法体</value>
+  </data>
+  <data name="Recreated_6940">
+    <value>粘贴方法体</value>
+  </data>
+  <data name="Recreated_6941">
+    <value>命令行</value>
+  </data>
 </root>
