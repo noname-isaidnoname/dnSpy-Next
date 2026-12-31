@@ -11363,4 +11363,2845 @@
   <data name="Recreated_4931">
     <value> (خطای آداپتور: {0})</value>
   </data>
+  <data name="Recreated_6000">
+    <value>  مسیر: {0}</value>
+  </data>
+  <data name="Recreated_6001">
+    <value>  {0} ({1} نوع)</value>
+  </data>
+  <data name="Recreated_6002">
+    <value> (غیرفعال)</value>
+  </data>
+  <data name="Recreated_6003">
+    <value> (خروج {0})</value>
+  </data>
+  <data name="Recreated_6004">
+    <value> (عدد صحیح {0})</value>
+  </data>
+  <data name="Recreated_6005">
+    <value> (پروژه: {0})</value>
+  </data>
+  <data name="Recreated_6006">
+    <value> (به انتها برگشت)</value>
+  </data>
+  <data name="Recreated_6007">
+    <value> (به ابتدا برگشت)</value>
+  </data>
+  <data name="Recreated_6008">
+    <value>(خالی)</value>
+  </data>
+  <data name="Recreated_6009">
+    <value>(خروج {0})</value>
+  </data>
+  <data name="Recreated_6010">
+    <value>(بدون توکن فراداده)</value>
+  </data>
+  <data name="Recreated_6011">
+    <value>(ناشناخته)</value>
+  </data>
+  <data name="Recreated_6012">
+    <value>// (تهی)
+</value>
+  </data>
+  <data name="Recreated_6013">
+    <value>// ... (بریده‌شده)</value>
+  </data>
+  <data name="Recreated_6014">
+    <value>// تصویر سریال‌گشایی‌شده: {0} بایت</value>
+  </data>
+  <data name="Recreated_6015">
+    <value>// عکس لحظه‌ای تشخیصی dnSpy Next — PID {0}</value>
+  </data>
+  <data name="Recreated_6016">
+    <value>// عنصر: {0}</value>
+  </data>
+  <data name="Recreated_6017">
+    <value>// قالب: تصویر</value>
+  </data>
+  <data name="Recreated_6018">
+    <value>// قالب: {0}</value>
+  </data>
+  <data name="Recreated_6019">
+    <value>// پیش‌نمایش تصویر در دسترس نیست: {0}</value>
+  </data>
+  <data name="Recreated_6020">
+    <value>// ImageListStreamer: {0} تصویر، {1}x{2}، {3} بیتی</value>
+  </data>
+  <data name="Recreated_6021">
+    <value>// خطای تجزیه: {0}</value>
+  </data>
+  <data name="Recreated_6022">
+    <value>// کاوشگر فرایند — فرایندهای dotnet با * علامت‌گذاری شده‌اند</value>
+  </data>
+  <data name="Recreated_6023">
+    <value>// منبع یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_6024">
+    <value>// منبع: {0}</value>
+  </data>
+  <data name="Recreated_6025">
+    <value>// منبع: {0}
+// نوع: {1}، {2} بایت
+// قالب: تصویر
+</value>
+  </data>
+  <data name="Recreated_6026">
+    <value>// خطای تجزیه تصویر سریال‌شده: {0}</value>
+  </data>
+  <data name="Recreated_6027">
+    <value>// نوع سریال‌شده: {0}</value>
+  </data>
+  <data name="Recreated_6028">
+    <value>// اندازه: {0} بایت</value>
+  </data>
+  <data name="Recreated_6029">
+    <value>// نوع: {0}</value>
+  </data>
+  <data name="Recreated_6030">
+    <value>4 بایت</value>
+  </data>
+  <data name="Recreated_6031">
+    <value>== اسمبلی‌های مدیریت‌شده بارگذاری‌شده ({0}) ==================</value>
+  </data>
+  <data name="Recreated_6032">
+    <value>== نشست‌ها ({0}) ==============</value>
+  </data>
+  <data name="Recreated_6033">
+    <value>_ذخیره {0}…</value>
+  </data>
+  <data name="Recreated_6034">
+    <value>_{0} سربرگ — {1}</value>
+  </data>
+  <data name="Recreated_6035">
+    <value>نسخه انتشار جدید dnSpyEx در دسترس است ({0}).</value>
+  </data>
+  <data name="Recreated_6036">
+    <value>افزودن پوشه تصویر پس‌زمینه</value>
+  </data>
+  <data name="Recreated_6037">
+    <value>افزودن تصاویر پس‌زمینه</value>
+  </data>
+  <data name="Recreated_6038">
+    <value>افزودن نقطه ردیابی کلاس</value>
+  </data>
+  <data name="Recreated_6039">
+    <value>افزودن عنصر</value>
+  </data>
+  <data name="Recreated_6040">
+    <value>افزودن NetModule موجود</value>
+  </data>
+  <data name="Recreated_6041">
+    <value>افزودن NetModule موجود ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6042">
+    <value>افزودن NetModule موجود به اسمبلی…</value>
+  </data>
+  <data name="Recreated_6043">
+    <value>افزودن پوشه…</value>
+  </data>
+  <data name="Recreated_6044">
+    <value>افزودن فریم…</value>
+  </data>
+  <data name="Recreated_6045">
+    <value>افزودن فریم ImageList</value>
+  </data>
+  <data name="Recreated_6046">
+    <value>افزودن تصاویر ImageList</value>
+  </data>
+  <data name="Recreated_6047">
+    <value>افزودن تصاویر…</value>
+  </data>
+  <data name="Recreated_6048">
+    <value>افزودن تصویر…</value>
+  </data>
+  <data name="Recreated_6049">
+    <value>افزودن صفر پیشرو به اعداد هگز</value>
+  </data>
+  <data name="Recreated_6050">
+    <value>افزودن نقطه توقف رویه</value>
+  </data>
+  <data name="Recreated_6051">
+    <value>افزودن NetModule ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6052">
+    <value>افزودن NetModule ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6053">
+    <value>افزودن NetModule جدید</value>
+  </data>
+  <data name="Recreated_6054">
+    <value>افزودن NetModule جدید به اسمبلی…</value>
+  </data>
+  <data name="Recreated_6055">
+    <value>نشانک در {0}:{1} اضافه شد</value>
+  </data>
+  <data name="Recreated_6056">
+    <value>نشانک برای {0} اضافه شد</value>
+  </data>
+  <data name="Recreated_6057">
+    <value>نقطه توقف رویه در {0} اضافه شد.</value>
+  </data>
+  <data name="Recreated_6058">
+    <value>NetModule '{0}' به اسمبلی '{1}' اضافه شد</value>
+  </data>
+  <data name="Recreated_6059">
+    <value>{0} نقطه توقف کلاس برای {1} اضافه شد.</value>
+  </data>
+  <data name="Recreated_6060">
+    <value>{0} نقطه ردیابی کلاس برای {1} اضافه شد.</value>
+  </data>
+  <data name="Recreated_6061">
+    <value>«باز کردن با dnSpy» را به منوی زمینه کاوشگر برای فایل‌های .exe، .dll، .netmodule و .winmd اضافه می‌کند (رجیستری HKCU). برداشتن تیک، موارد را حذف می‌کند.</value>
+  </data>
+  <data name="Recreated_6062">
+    <value>ویژگی‌های پیشرفته ویرایشگر، ساختار بلوک، نمایش فضای خالی و حاشیه‌ها.</value>
+  </data>
+  <data name="Recreated_6063">
+    <value>گزینه‌های پیشرفته رندر و ورودی ویرایشگر هگز.</value>
+  </data>
+  <data name="Recreated_6064">
+    <value>همه نقاط توقف حذف شدند.</value>
+  </data>
+  <data name="Recreated_6065">
+    <value>همه موارد رها‌شده توسط فیلتر موارد کشیده‌شده حذف شدند ({0}).</value>
+  </data>
+  <data name="Recreated_6066">
+    <value>همیشه</value>
+  </data>
+  <data name="Recreated_6067">
+    <value>همیشه مقیاس را نشان بده</value>
+  </data>
+  <data name="Recreated_6068">
+    <value>همیشه ثبات قطعه را نشان بده</value>
+  </data>
+  <data name="Recreated_6069">
+    <value>تحلیل {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6070">
+    <value>تحلیل ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6071">
+    <value>هدف تحلیل 0x{0:X8} در {1} یافت نشد.</value>
+  </data>
+  <data name="Recreated_6072">
+    <value>هدف تحلیل یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_6073">
+    <value>تحلیل شد {0}: {1}</value>
+  </data>
+  <data name="Recreated_6074">
+    <value>در حال تحلیل {0}…</value>
+  </data>
+  <data name="Recreated_6075">
+    <value>نمونه دیگری از dnSpy هم‌اکنون روی سوکت تک‌نمونه در حال شنیدن است.</value>
+  </data>
+  <data name="Recreated_6076">
+    <value>تغییرات C# در {0} اعمال شد. برای ماندگاری، اسمبلی را ذخیره کنید (فایل → ذخیره اسمبلی به‌عنوان…، Ctrl+Shift+S).</value>
+  </data>
+  <data name="Recreated_6077">
+    <value>تنظیمات محلی ویرایشگر هگز اعمال شد</value>
+  </data>
+  <data name="Recreated_6078">
+    <value>اعمال تصویر پس‌زمینه به ویرایشگر هگز</value>
+  </data>
+  <data name="Recreated_6079">
+    <value>اعمال تصویر پس‌زمینه به پنجره ویرایشگر هگز / حافظه اشکال‌زدا</value>
+  </data>
+  <data name="Recreated_6080">
+    <value>معماری:       {0}</value>
+  </data>
+  <data name="Recreated_6081">
+    <value>معماری: {0}</value>
+  </data>
+  <data name="Recreated_6082">
+    <value>IL برای {0} اسمبل و اعمال شد ({1:0} میلی‌ثانیه). پشتیبان: {2}</value>
+  </data>
+  <data name="Recreated_6083">
+    <value>IL اسمبل‌شده بارگذاری نشد. پشتیبان از {0} بازیابی شد.</value>
+  </data>
+  <data name="Recreated_6084">
+    <value>اسمبلی‌ها (*.dll، *.exe، *.winmd)</value>
+  </data>
+  <data name="Recreated_6085">
+    <value>در حال اسمبل IL برای {0}…</value>
+  </data>
+  <data name="Recreated_6086">
+    <value>در حال اسمبل IL با Microsoft ILAsm 11…</value>
+  </data>
+  <data name="Recreated_6087">
+    <value>ارجاع اسمبلی '{0}' بارگذاری نشده و در مسیر جستجو یافت نشد.</value>
+  </data>
+  <data name="Recreated_6088">
+    <value>ارجاعات اسمبلی — {0}</value>
+  </data>
+  <data name="Recreated_6089">
+    <value>ارجاعات اسمبلی: {0}</value>
+  </data>
+  <data name="Recreated_6090">
+    <value>نام نوع سریال‌شده با ذکر اسمبلی</value>
+  </data>
+  <data name="Recreated_6091">
+    <value>نام نوع با ذکر اسمبلی</value>
+  </data>
+  <data name="Recreated_6092">
+    <value>اسمبلی/فایل یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_6093">
+    <value>اسمبلی: {0}</value>
+  </data>
+  <data name="Recreated_6094">
+    <value>پیوستن ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6095">
+    <value>هدف پیوست '{0}' یافت نشد.</value>
+  </data>
+  <data name="Recreated_6096">
+    <value>پس‌زمینه برای این هدف غیرفعال است.</value>
+  </data>
+  <data name="Recreated_6097">
+    <value>دیکامپایل BAML برای {0} ناموفق بود؛ پیش‌نمایش منبع خام نمایش داده می‌شود: {1}</value>
+  </data>
+  <data name="Recreated_6098">
+    <value>دیکامپایل BAML ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6099">
+    <value>دیکامپایل BAML برای {0} استثنا داد؛ پیش‌نمایش منبع خام نمایش داده می‌شود: {1}</value>
+  </data>
+  <data name="Recreated_6100">
+    <value>BAML به XAML دیکامپایل شد — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6101">
+    <value>هشدارهای دیکامپایلر BAML برای {0}: {1}</value>
+  </data>
+  <data name="Recreated_6102">
+    <value>دودویی</value>
+  </data>
+  <data name="Recreated_6103">
+    <value>اندازه گروه ارقام دودویی</value>
+  </data>
+  <data name="Recreated_6104">
+    <value>پیشوند دودویی</value>
+  </data>
+  <data name="Recreated_6105">
+    <value>پسوند دودویی</value>
+  </data>
+  <data name="Recreated_6106">
+    <value>نوع خط ساختار بلوک</value>
+  </data>
+  <data name="Recreated_6107">
+    <value>سند نشانک برای {0} دیگر باز نیست.</value>
+  </data>
+  <data name="Recreated_6108">
+    <value>خروجی نشانک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6109">
+    <value>وارد کردن نشانک برای {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6110">
+    <value>نشانک {0} — {1}</value>
+  </data>
+  <data name="Recreated_6111">
+    <value>نشانک {0} — {1}:{2}</value>
+  </data>
+  <data name="Recreated_6112">
+    <value>پایین چپ</value>
+  </data>
+  <data name="Recreated_6113">
+    <value>حاشیه پایین (%)</value>
+  </data>
+  <data name="Recreated_6114">
+    <value>پایین راست</value>
+  </data>
+  <data name="Recreated_6115">
+    <value>صفرهای پیشرو انشعاب</value>
+  </data>
+  <data name="Recreated_6116">
+    <value>بایت در هر خط</value>
+  </data>
+  <data name="Recreated_6117">
+    <value>C# — پیشرفته</value>
+  </data>
+  <data name="Recreated_6118">
+    <value>C# — عمومی</value>
+  </data>
+  <data name="Recreated_6119">
+    <value>C# — نوارهای پیمایش</value>
+  </data>
+  <data name="Recreated_6120">
+    <value>C# — سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_6121">
+    <value>امکان پیوستن به فرایند '{0}' وجود ندارد: افزونه اشکال‌زدا در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_6122">
+    <value>امکان پیوستن به فرایند {0} وجود ندارد: افزونه اشکال‌زدا در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_6123">
+    <value>امکان باز کردن مکان نشانک برای {0} وجود ندارد.</value>
+  </data>
+  <data name="Recreated_6124">
+    <value>امکان باز کردن تنظیمات نقطه توقف برای {0}:{1} — {2} وجود ندارد</value>
+  </data>
+  <data name="Recreated_6125">
+    <value>حالت حروف</value>
+  </data>
+  <data name="Recreated_6126">
+    <value>نقطه ردیابی کلاس: {0}</value>
+  </data>
+  <data name="Recreated_6127">
+    <value>دیکامپایلر کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6128">
+    <value>دیکامپایلر کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6129">
+    <value>میزبان افزونه کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6130">
+    <value>اتصال کلید کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6131">
+    <value>شیء نوار ابزار کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6132">
+    <value>همه هشدارهای نادیده‌گرفته‌شده پاک شدند.</value>
+  </data>
+  <data name="Recreated_6133">
+    <value>بایت‌ها پاک شدند</value>
+  </data>
+  <data name="Recreated_6134">
+    <value>کلیپ‌بورد حاوی بایت‌های هگز بدنه رویه نیست.</value>
+  </data>
+  <data name="Recreated_6135">
+    <value>بستن همه اسمبلی‌ها</value>
+  </data>
+  <data name="Recreated_6136">
+    <value>بستن اسمبلی‌های انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_6137">
+    <value>همه اسمبلی‌ها بسته شدند.</value>
+  </data>
+  <data name="Recreated_6138">
+    <value>همه گروه‌های سربرگ به جز گروه فعال بسته شدند.</value>
+  </data>
+  <data name="Recreated_6139">
+    <value>همه سربرگ‌ها به جز سربرگ فعال بسته شدند.</value>
+  </data>
+  <data name="Recreated_6140">
+    <value>اسمبلی‌های فریم‌ورک بسته شدند.</value>
+  </data>
+  <data name="Recreated_6141">
+    <value>فایل‌های گمشده بسته شدند.</value>
+  </data>
+  <data name="Recreated_6142">
+    <value>ماژول‌های قدیمی درون‌حافظه بسته شدند.</value>
+  </data>
+  <data name="Recreated_6143">
+    <value>{0} اسمبلی انتخاب‌شده بسته شد.</value>
+  </data>
+  <data name="Recreated_6144">
+    <value>ویرایشگر کد — نوارهای پیمایش</value>
+  </data>
+  <data name="Recreated_6145">
+    <value>ویرایشگر کد — {0} — پیشرفته</value>
+  </data>
+  <data name="Recreated_6146">
+    <value>ویرایشگر کد — {0} — عمومی</value>
+  </data>
+  <data name="Recreated_6147">
+    <value>ویرایشگر کد — {0} — سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_6148">
+    <value>در حال جمع‌آوری تشخیص برای PID {0}…</value>
+  </data>
+  <data name="Recreated_6149">
+    <value>عمق رنگ</value>
+  </data>
+  <data name="Recreated_6150">
+    <value>خط 0 گروه ستون</value>
+  </data>
+  <data name="Recreated_6151">
+    <value>خط 1 گروه ستون</value>
+  </data>
+  <data name="Recreated_6152">
+    <value>خط 0 ستون</value>
+  </data>
+  <data name="Recreated_6153">
+    <value>خط 1 ستون</value>
+  </data>
+  <data name="Recreated_6154">
+    <value>آرگومان‌های خط فرمان (اختیاری):</value>
+  </data>
+  <data name="Recreated_6155">
+    <value>کامپایل</value>
+  </data>
+  <data name="Recreated_6156">
+    <value>کامپایلر</value>
+  </data>
+  <data name="Recreated_6157">
+    <value>فشرده‌سازی خطوط خالی یا دارای فضای خالی</value>
+  </data>
+  <data name="Recreated_6158">
+    <value>نمادهای کامپایل شرطی جداشده با ';' یا ', '. جفت‌های Key=Value مجاز هستند.</value>
+  </data>
+  <data name="Recreated_6159">
+    <value>نمایش نوار پیمایش ویرایشگر هگز را پیکربندی کنید.</value>
+  </data>
+  <data name="Recreated_6160">
+    <value>عضو دربرگیرنده برای ارجاع رشته 0x{0:X8} در {1} یافت نشد.</value>
+  </data>
+  <data name="Recreated_6161">
+    <value>تبدیل به اسمبلی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6162">
+    <value>تبدیل به NetModule ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6163">
+    <value>اسمبلی '{0}' به NetModule تبدیل شد</value>
+  </data>
+  <data name="Recreated_6164">
+    <value>NetModule '{0}' به اسمبلی تبدیل شد</value>
+  </data>
+  <data name="Recreated_6165">
+    <value>نتیجه(های) تحلیل‌گر به‌صورت متن با تورفتگی تب کپی شد.</value>
+  </data>
+  <data name="Recreated_6166">
+    <value>نشانک کپی شد.</value>
+  </data>
+  <data name="Recreated_6167">
+    <value>C# دیکامپایل‌شده برای {0} کپی شد ({1:N0} نویسه).</value>
+  </data>
+  <data name="Recreated_6168">
+    <value>C# دیکامپایل‌شده برای {0} در کلیپ‌بورد کپی شد.</value>
+  </data>
+  <data name="Recreated_6169">
+    <value>نام کامل کپی شد: {0}</value>
+  </data>
+  <data name="Recreated_6170">
+    <value>توکن MD {0} کپی شد.</value>
+  </data>
+  <data name="Recreated_6171">
+    <value>توکن فراداده {0} کپی شد.</value>
+  </data>
+  <data name="Recreated_6172">
+    <value>خروجی در کلیپ‌بورد کپی شد.</value>
+  </data>
+  <data name="Recreated_6173">
+    <value>{0:N0} نویسه در کلیپ‌بورد کپی شد.</value>
+  </data>
+  <data name="Recreated_6174">
+    <value>{0} نشانک کپی شد.</value>
+  </data>
+  <data name="Recreated_6175">
+    <value>{0} نشانک قالب‌بندی‌شده کپی شد.</value>
+  </data>
+  <data name="Recreated_6176">
+    <value>{0} بایت IL به‌صورت هگز کپی شد.</value>
+  </data>
+  <data name="Recreated_6177">
+    <value>{0} بایت بدنه رویه کپی شد</value>
+  </data>
+  <data name="Recreated_6178">
+    <value>کپی شد: {0}</value>
+  </data>
+  <data name="Recreated_6179">
+    <value>کپی C# دیکامپایل‌شده ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6180">
+    <value>کپی نام نمایشی</value>
+  </data>
+  <data name="Recreated_6181">
+    <value>کپی بدنه رویه ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6182">
+    <value>کپی بلوک ویژه</value>
+  </data>
+  <data name="Recreated_6183">
+    <value>کپی UInt16</value>
+  </data>
+  <data name="Recreated_6184">
+    <value>کپی UInt16 (بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_6185">
+    <value>کپی UInt32</value>
+  </data>
+  <data name="Recreated_6186">
+    <value>کپی UInt32 (بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_6187">
+    <value>کپی UInt64</value>
+  </data>
+  <data name="Recreated_6188">
+    <value>کپی UInt64 (بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_6189">
+    <value>اتصال شنونده HTTP MCP روی {0}:{1} ممکن نشد: {2}</value>
+  </data>
+  <data name="Recreated_6190">
+    <value>پاک کردن بایت(ها) ممکن نشد.</value>
+  </data>
+  <data name="Recreated_6191">
+    <value>رمزگشایی تصویر ممکن نشد.</value>
+  </data>
+  <data name="Recreated_6192">
+    <value>خط اعلان نگاشت‌شده به منبع برای {0} یافت نشد.</value>
+  </data>
+  <data name="Recreated_6193">
+    <value>گره {0} برای {1} یافت نشد.</value>
+  </data>
+  <data name="Recreated_6194">
+    <value>گره {0} در درخت کاوشگر یافت نشد.</value>
+  </data>
+  <data name="Recreated_6195">
+    <value>بارگذاری افزونه '{0}' ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_6196">
+    <value>باز کردن IL قابل ویرایش ممکن نشد: {0}</value>
+  </data>
+  <data name="Recreated_6197">
+    <value>باز کردن پوشه ممکن نشد: {0}</value>
+  </data>
+  <data name="Recreated_6198">
+    <value>باز کردن منبع '{0}' ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_6199">
+    <value>باز کردن {0} ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_6200">
+    <value>راه‌اندازی مجدد به‌عنوان مدیر ممکن نشد: </value>
+  </data>
+  <data name="Recreated_6201">
+    <value>نوشتن بدنه رویه ممکن نشد: {0}</value>
+  </data>
+  <data name="Recreated_6202">
+    <value>سریال‌سازی تصاویر ممکن نشد. خطا: {0}</value>
+  </data>
+  <data name="Recreated_6203">
+    <value>ایجاد اسمبلی…</value>
+  </data>
+  <data name="Recreated_6204">
+    <value>ایجاد منبع بیت‌مپ</value>
+  </data>
+  <data name="Recreated_6205">
+    <value>ایجاد منبع بیت‌مپ…</value>
+  </data>
+  <data name="Recreated_6206">
+    <value>ایجاد عنصر ByteArray…</value>
+  </data>
+  <data name="Recreated_6207">
+    <value>ایجاد عنصر منبع ByteArray</value>
+  </data>
+  <data name="Recreated_6208">
+    <value>ایجاد منبع فایلی</value>
+  </data>
+  <data name="Recreated_6209">
+    <value>ایجاد منبع فایلی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6210">
+    <value>ایجاد منبع آیکون</value>
+  </data>
+  <data name="Recreated_6211">
+    <value>ایجاد منبع آیکون…</value>
+  </data>
+  <data name="Recreated_6212">
+    <value>ایجاد منبع ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6213">
+    <value>ایجاد منبع چندفایلی</value>
+  </data>
+  <data name="Recreated_6214">
+    <value>ایجاد منبع چندفایلی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6215">
+    <value>ایجاد منبع چندفایلی…</value>
+  </data>
+  <data name="Recreated_6216">
+    <value>ایجاد NetModule…</value>
+  </data>
+  <data name="Recreated_6217">
+    <value>ایجاد منبع</value>
+  </data>
+  <data name="Recreated_6218">
+    <value>ایجاد عنصر منبع</value>
+  </data>
+  <data name="Recreated_6219">
+    <value>ایجاد عناصر منبع</value>
+  </data>
+  <data name="Recreated_6220">
+    <value>ایجاد عناصر منبع…</value>
+  </data>
+  <data name="Recreated_6221">
+    <value>ایجاد منبع ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6222">
+    <value>ایجاد عنصر Stream…</value>
+  </data>
+  <data name="Recreated_6223">
+    <value>ایجاد عنصر منبع Stream</value>
+  </data>
+  <data name="Recreated_6224">
+    <value>ایجاد منبع System.Windows.Forms.ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6225">
+    <value>ایجاد منبع System.Windows.Forms.ImageListStreamer…</value>
+  </data>
+  <data name="Recreated_6226">
+    <value>ایجاد {0}</value>
+  </data>
+  <data name="Recreated_6227">
+    <value>گروه سربرگ افقی جدیدی ایجاد شد.</value>
+  </data>
+  <data name="Recreated_6228">
+    <value>گروه سربرگ عمودی جدیدی ایجاد شد.</value>
+  </data>
+  <data name="Recreated_6229">
+    <value>عنصر(های) منبع بیت‌مپ ایجاد شد</value>
+  </data>
+  <data name="Recreated_6230">
+    <value>عنصر(های) منبع ByteArray ایجاد شد</value>
+  </data>
+  <data name="Recreated_6231">
+    <value>عنصر(های) منبع آیکون ایجاد شد</value>
+  </data>
+  <data name="Recreated_6232">
+    <value>عنصر منبع ImageListStreamer ایجاد شد</value>
+  </data>
+  <data name="Recreated_6233">
+    <value>منبع چندفایلی '{0}' ایجاد شد</value>
+  </data>
+  <data name="Recreated_6234">
+    <value>منبع '{0}' ایجاد شد</value>
+  </data>
+  <data name="Recreated_6235">
+    <value>عنصر(های) منبع Stream ایجاد شد</value>
+  </data>
+  <data name="Recreated_6236">
+    <value>{0} '{1}' در حافظه در {2} ایجاد شد. برای نوشتن آن، از ذخیره اسمبلی به‌عنوان یا ذخیره ماژول استفاده کنید.</value>
+  </data>
+  <data name="Recreated_6237">
+    <value>در حال ایجاد اسمبلی…</value>
+  </data>
+  <data name="Recreated_6238">
+    <value>در حال ایجاد NetModule…</value>
+  </data>
+  <data name="Recreated_6239">
+    <value>در حال ایجاد {0} {1}{2}{3}…</value>
+  </data>
+  <data name="Recreated_6240">
+    <value>در حال ایجاد {0} {1}…</value>
+  </data>
+  <data name="Recreated_6241">
+    <value>کاوشگر اسمبلی، دیکامپایلر و میزکار .NET چندسکویی.
+
+</value>
+  </data>
+  <data name="Recreated_6242">
+    <value>برش یا کپی خط خالی وقتی انتخابی وجود ندارد</value>
+  </data>
+  <data name="Recreated_6243">
+    <value>خطوط نقطه‌چین (1px)</value>
+  </data>
+  <data name="Recreated_6244">
+    <value>خطوط نقطه‌چین (2px)</value>
+  </data>
+  <data name="Recreated_6245">
+    <value>خطوط نقطه‌چین (3px)</value>
+  </data>
+  <data name="Recreated_6246">
+    <value>خطوط نقطه‌چین (4px)</value>
+  </data>
+  <data name="Recreated_6247">
+    <value>داده (هگز)</value>
+  </data>
+  <data name="Recreated_6248">
+    <value>افزونه اشکال‌زدا بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_6249">
+    <value>افزونه اشکال‌زدا بارگذاری نشد.</value>
+  </data>
+  <data name="Recreated_6250">
+    <value>پنجره اشکال‌زدا باز نشد.</value>
+  </data>
+  <data name="Recreated_6251">
+    <value>اعشاری</value>
+  </data>
+  <data name="Recreated_6252">
+    <value>اندازه گروه ارقام اعشاری</value>
+  </data>
+  <data name="Recreated_6253">
+    <value>پیشوند اعشاری</value>
+  </data>
+  <data name="Recreated_6254">
+    <value>پسوند اعشاری</value>
+  </data>
+  <data name="Recreated_6255">
+    <value>دیکامپایل BAML به XAML</value>
+  </data>
+  <data name="Recreated_6256">
+    <value>خطای دیکامپایل در ماژول {0}: {1}</value>
+  </data>
+  <data name="Recreated_6257">
+    <value>خطای دیکامپایل در {0}: {1}</value>
+  </data>
+  <data name="Recreated_6258">
+    <value>خطای دیکامپایل: {0}</value>
+  </data>
+  <data name="Recreated_6259">
+    <value>دیکامپایل با {0}</value>
+  </data>
+  <data name="Recreated_6260">
+    <value>منبع BAML {0} به XAML دیکامپایل شد ({1:N0} خط)</value>
+  </data>
+  <data name="Recreated_6261">
+    <value>BAML {0} به XAML دیکامپایل شد</value>
+  </data>
+  <data name="Recreated_6262">
+    <value>دیکامپایل‌شده در {0:0} میلی‌ثانیه  ·  {1:N0} خط</value>
+  </data>
+  <data name="Recreated_6263">
+    <value>کل ماژول {0} در {1:0} میلی‌ثانیه دیکامپایل شد</value>
+  </data>
+  <data name="Recreated_6264">
+    <value>{0} با دیکامپایلر کلاسیک {1} دیکامپایل شد.</value>
+  </data>
+  <data name="Recreated_6265">
+    <value>موتور دیکامپایلر: {0}</value>
+  </data>
+  <data name="Recreated_6266">
+    <value>دیکامپایلر: {0}
+</value>
+  </data>
+  <data name="Recreated_6267">
+    <value>در حال دیکامپایل با {0}…</value>
+  </data>
+  <data name="Recreated_6268">
+    <value>در حال دیکامپایل {0} ({1})…</value>
+  </data>
+  <data name="Recreated_6269">
+    <value>در حال دیکامپایل {0}…</value>
+  </data>
+  <data name="Recreated_6270">
+    <value>حذف ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6271">
+    <value>حذف فضای نام ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6272">
+    <value>حذف فضای نام ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6273">
+    <value>حذف عنصر منبع</value>
+  </data>
+  <data name="Recreated_6274">
+    <value>حذف عنصر منبع ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6275">
+    <value>حذف انتخاب‌شده‌ها ({0})</value>
+  </data>
+  <data name="Recreated_6276">
+    <value>حذف {0}</value>
+  </data>
+  <data name="Recreated_6277">
+    <value>حذف {0} لغو شد.</value>
+  </data>
+  <data name="Recreated_6278">
+    <value>حذف {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6279">
+    <value>فضای نام '{0}' حذف شد</value>
+  </data>
+  <data name="Recreated_6280">
+    <value>عنصر منبع '{0}' حذف شد</value>
+  </data>
+  <data name="Recreated_6281">
+    <value>{0} '{1}' حذف شد</value>
+  </data>
+  <data name="Recreated_6282">
+    <value>{0} گره انتخاب‌شده حذف شد.</value>
+  </data>
+  <data name="Recreated_6283">
+    <value>تشخیص</value>
+  </data>
+  <data name="Recreated_6284">
+    <value>عکس لحظه‌ای تشخیصی</value>
+  </data>
+  <data name="Recreated_6285">
+    <value>عکس لحظه‌ای تشخیصی برای PID {0} گرفته شد.</value>
+  </data>
+  <data name="Recreated_6286">
+    <value>عکس لحظه‌ای تشخیصی برای PID {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6287">
+    <value>عکس لحظه‌ای تشخیصی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6288">
+    <value>همه نشانک‌ها غیرفعال شدند.</value>
+  </data>
+  <data name="Recreated_6289">
+    <value>نشانک {0} غیرفعال شد</value>
+  </data>
+  <data name="Recreated_6290">
+    <value>نشانک(های) انتخاب‌شده غیرفعال شد.</value>
+  </data>
+  <data name="Recreated_6291">
+    <value>{0} نقطه توقف غیرفعال شد.</value>
+  </data>
+  <data name="Recreated_6292">
+    <value>{0} نشانک منطبق غیرفعال شد.</value>
+  </data>
+  <data name="Recreated_6293">
+    <value>در حال دیس‌اسمبل BAML {0}</value>
+  </data>
+  <data name="Recreated_6294">
+    <value>در حال دیس‌اسمبل {0} به IL قابل ویرایش…</value>
+  </data>
+  <data name="Recreated_6295">
+    <value>در حال دیس‌اسمبل {0}…</value>
+  </data>
+  <data name="Recreated_6296">
+    <value>خطای دیس‌اسمبلی برای {0}: {1}</value>
+  </data>
+  <data name="Recreated_6297">
+    <value>خطای دیس‌اسمبلی: {0}</value>
+  </data>
+  <data name="Recreated_6298">
+    <value>تغییرات ذخیره‌نشده IL کنار گذاشته شود و IL از اسمبلی دوباره بارگذاری شود؟</value>
+  </data>
+  <data name="Recreated_6299">
+    <value>صفرهای پیشرو جابه‌جایی</value>
+  </data>
+  <data name="Recreated_6300">
+    <value>نمایش نشانی‌های وب به‌صورت ابرپیوند</value>
+  </data>
+  <data name="Recreated_6301">
+    <value>dnSpy Next به‌روز است (v{0}).</value>
+  </data>
+  <data name="Recreated_6302">
+    <value>dnSpy Next راه‌اندازی شد. برای شروع یک اسمبلی باز کنید.</value>
+  </data>
+  <data name="Recreated_6303">
+    <value>برای باز کردن دوبار کلیک کنید یا Ctrl+کلیک کنید</value>
+  </data>
+  <data name="Recreated_6304">
+    <value>فقط پایین</value>
+  </data>
+  <data name="Recreated_6305">
+    <value>ایجاد نسخه تکراری {0}…</value>
+  </data>
+  <data name="Recreated_6306">
+    <value>مثلاً 0x</value>
+  </data>
+  <data name="Recreated_6307">
+    <value>مثلاً _</value>
+  </data>
+  <data name="Recreated_6308">
+    <value>مثلاً h</value>
+  </data>
+  <data name="Recreated_6309">
+    <value>ویرایش دستورات IL ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6310">
+    <value>ویرایش منبع</value>
+  </data>
+  <data name="Recreated_6311">
+    <value>ویرایش عناصر منبع</value>
+  </data>
+  <data name="Recreated_6312">
+    <value>ویرایش عناصر منبع…</value>
+  </data>
+  <data name="Recreated_6313">
+    <value>ویرایش {0}… (فراداده)</value>
+  </data>
+  <data name="Recreated_6314">
+    <value>IL قابل ویرایش باز شد — {0:N0} خط. ویرایش کنید، سپس IL را ذخیره کنید (Ctrl+S).</value>
+  </data>
+  <data name="Recreated_6315">
+    <value>IL قابل ویرایش — {0} (AsmEditor)</value>
+  </data>
+  <data name="Recreated_6316">
+    <value>بدنه IL {0} ویرایش شد</value>
+  </data>
+  <data name="Recreated_6317">
+    <value>عنصر ImageListStreamer '{0}' ویرایش شد</value>
+  </data>
+  <data name="Recreated_6318">
+    <value>عنصر منبع '{0}' ویرایش شد</value>
+  </data>
+  <data name="Recreated_6319">
+    <value>عناصر منبع ویرایش شدند</value>
+  </data>
+  <data name="Recreated_6320">
+    <value>عناصر منبع '{0}' ویرایش شدند</value>
+  </data>
+  <data name="Recreated_6321">
+    <value>نام عنصر</value>
+  </data>
+  <data name="Recreated_6322">
+    <value>نام عنصر الزامی است.</value>
+  </data>
+  <data name="Recreated_6323">
+    <value>جاسازی زمان اجرای Visual Basic</value>
+  </data>
+  <data name="Recreated_6324">
+    <value>فعال‌سازی بزرگ‌نمایی با چرخ ماوس</value>
+  </data>
+  <data name="Recreated_6325">
+    <value>فعال‌سازی این پس‌زمینه</value>
+  </data>
+  <data name="Recreated_6326">
+    <value>همه نشانک‌ها فعال شدند.</value>
+  </data>
+  <data name="Recreated_6327">
+    <value>نشانک {0} فعال شد</value>
+  </data>
+  <data name="Recreated_6328">
+    <value>نشانک(های) انتخاب‌شده فعال شد.</value>
+  </data>
+  <data name="Recreated_6329">
+    <value>{0} نقطه توقف فعال شد.</value>
+  </data>
+  <data name="Recreated_6330">
+    <value>{0} نشانک منطبق فعال شد.</value>
+  </data>
+  <data name="Recreated_6331">
+    <value>نقطه ورود</value>
+  </data>
+  <data name="Recreated_6332">
+    <value>نقطه ورود: {0}</value>
+  </data>
+  <data name="Recreated_6333">
+    <value>خطا در خواندن فایل‌ها: {0}</value>
+  </data>
+  <data name="Recreated_6334">
+    <value>خطا:              {0}</value>
+  </data>
+  <data name="Recreated_6335">
+    <value>خطا: {0}</value>
+  </data>
+  <data name="Recreated_6336">
+    <value>خروج از تمام‌صفحه (Shift+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6337">
+    <value>خروجی نشانک‌ها</value>
+  </data>
+  <data name="Recreated_6338">
+    <value>خروجی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6339">
+    <value>خروجی با {0} خطا پایان یافت.
+{1}</value>
+  </data>
+  <data name="Recreated_6340">
+    <value>خروجی با {0} خطا پایان یافت. خروجی را ببینید.</value>
+  </data>
+  <data name="Recreated_6341">
+    <value>خروجی: {0}</value>
+  </data>
+  <data name="Recreated_6342">
+    <value>{0} نشانک به {1} خروجی گرفته شد.</value>
+  </data>
+  <data name="Recreated_6343">
+    <value>{0} به {1} خروجی گرفته شد — {2} فایل در {3:0} میلی‌ثانیه</value>
+  </data>
+  <data name="Recreated_6344">
+    <value>{0} خروجی گرفته شد — {1} فایل به {2}</value>
+  </data>
+  <data name="Recreated_6345">
+    <value>در حال خروجی گرفتن {0} به {1}…</value>
+  </data>
+  <data name="Recreated_6346">
+    <value>در حال خروجی گرفتن {0}…</value>
+  </data>
+  <data name="Recreated_6347">
+    <value>اسمبلی افزونه '{0}' در دسترس نیست: {1}</value>
+  </data>
+  <data name="Recreated_6348">
+    <value>پوشه افزونه: {0}</value>
+  </data>
+  <data name="Recreated_6349">
+    <value>خطای بارگذاری افزونه</value>
+  </data>
+  <data name="Recreated_6350">
+    <value>پنل افزونه نما ندارد.</value>
+  </data>
+  <data name="Recreated_6351">
+    <value>افزونه‌ها: {0} بارگذاری شد
+
+</value>
+  </data>
+  <data name="Recreated_6352">
+    <value>پوشه افزونه اضافی یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_6353">
+    <value>افزونه‌های ناموفق:</value>
+  </data>
+  <data name="Recreated_6354">
+    <value>افزونه‌های ناموفق: {0}</value>
+  </data>
+  <data name="Recreated_6355">
+    <value>ایجاد {0} '{1}' ناموفق بود: {2}</value>
+  </data>
+  <data name="Recreated_6356">
+    <value>دیکامپایل {0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6357">
+    <value>دیکامپایل ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6358">
+    <value>خروجی گرفتن نشانک‌ها ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6359">
+    <value>بارگذاری '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6360">
+    <value>باز کردن نمای هگز ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6361">
+    <value>ذخیره '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6362">
+    <value>پیمایش پوشه افزونه '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6363">
+    <value>توکن فیلد 0x{0:X8} داده اولیه ندارد.</value>
+  </data>
+  <data name="Recreated_6364">
+    <value>فایل دیگر وجود ندارد: {0}</value>
+  </data>
+  <data name="Recreated_6365">
+    <value>فایل یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_6366">
+    <value>فایل: {0}</value>
+  </data>
+  <data name="Recreated_6367">
+    <value>پر کردن انتخاب</value>
+  </data>
+  <data name="Recreated_6368">
+    <value>مقدار پر کردن (هگز 0xNN یا اعشاری 0-255):</value>
+  </data>
+  <data name="Recreated_6369">
+    <value>{0} بایت با 0x{1:X2} پر شد</value>
+  </data>
+  <data name="Recreated_6370">
+    <value>قبل از ویرایش هدف دیگر، پنجره ویرایش کد باز را تمام یا بسته کنید.</value>
+  </data>
+  <data name="Recreated_6371">
+    <value>قبل از ویرایش رویه دیگر، گفتگوی دستورات IL باز را تمام یا بسته کنید.</value>
+  </data>
+  <data name="Recreated_6372">
+    <value>قبل از ویرایش موجودیت دیگر، گفتگوی فراداده باز را تمام یا بسته کنید.</value>
+  </data>
+  <data name="Recreated_6373">
+    <value>ستون عملوند اول (0 = پس از یادنما)</value>
+  </data>
+  <data name="Recreated_6374">
+    <value>متناسب با عرض</value>
+  </data>
+  <data name="Recreated_6375">
+    <value>در صورت نیاز ClearType را اجبار کن</value>
+  </data>
+  <data name="Recreated_6376">
+    <value>فریم {0} ({1}×{2})</value>
+  </data>
+  <data name="Recreated_6377">
+    <value>نام کامل: {0}</value>
+  </data>
+  <data name="Recreated_6378">
+    <value>تمام‌صفحه (Shift+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6379">
+    <value>GAS: ثبات‌های خام</value>
+  </data>
+  <data name="Recreated_6380">
+    <value>GAS: نمایش پسوند اندازه یادنما</value>
+  </data>
+  <data name="Recreated_6381">
+    <value>GAS: فاصله پس از کامای عملوند حافظه</value>
+  </data>
+  <data name="Recreated_6382">
+    <value>گزینه‌های نمایش عمومی برای ویرایشگر کد {0} قابل ویرایش.</value>
+  </data>
+  <data name="Recreated_6383">
+    <value>تولیدشده در {0:yyyy-MM-dd HH:mm:ss}  ·  {1}</value>
+  </data>
+  <data name="Recreated_6384">
+    <value>GitHub {0} {1} را برگرداند.</value>
+  </data>
+  <data name="Recreated_6385">
+    <value>سازنده نوع سراسری</value>
+  </data>
+  <data name="Recreated_6386">
+    <value>حاشیه گلیف</value>
+  </data>
+  <data name="Recreated_6387">
+    <value>رفتن به تعریف ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6388">
+    <value>رفتن به تعریف: {0}</value>
+  </data>
+  <data name="Recreated_6389">
+    <value>رفتن به تعریف: {0} (خط {1})</value>
+  </data>
+  <data name="Recreated_6390">
+    <value>رفتن به ردیف جدول فراداده</value>
+  </data>
+  <data name="Recreated_6391">
+    <value>رفتن به توکن فراداده</value>
+  </data>
+  <data name="Recreated_6392">
+    <value>رفتن به ارجاع</value>
+  </data>
+  <data name="Recreated_6393">
+    <value>رفتن به ارجاع در کد: خط {0} (IL_{1:X4})</value>
+  </data>
+  <data name="Recreated_6394">
+    <value>رفتن به ارجاع در کد: خط {0} ({1})</value>
+  </data>
+  <data name="Recreated_6395">
+    <value>رفتن به منبع</value>
+  </data>
+  <data name="Recreated_6396">
+    <value>رفتن به منبع…</value>
+  </data>
+  <data name="Recreated_6397">
+    <value>اندازه گروه بر حسب بایت</value>
+  </data>
+  <data name="Recreated_6398">
+    <value>هگز</value>
+  </data>
+  <data name="Recreated_6399">
+    <value>بایت‌های هگز</value>
+  </data>
+  <data name="Recreated_6400">
+    <value>بایت‌های هگز (مثلاً 89 50 4E 47...)</value>
+  </data>
+  <data name="Recreated_6401">
+    <value>اندازه گروه ارقام هگز</value>
+  </data>
+  <data name="Recreated_6402">
+    <value>تصاویر پس‌زمینه ویرایشگر هگز در صفحه تصویر پس‌زمینه با استفاده از پروفایل ویرایشگر هگز پیکربندی می‌شوند.</value>
+  </data>
+  <data name="Recreated_6403">
+    <value>ویرایشگر هگز — پیشرفته</value>
+  </data>
+  <data name="Recreated_6404">
+    <value>ویرایشگر هگز — نوارهای پیمایش</value>
+  </data>
+  <data name="Recreated_6405">
+    <value>بدنه رویه به‌صورت هگز</value>
+  </data>
+  <data name="Recreated_6406">
+    <value>آفست هگز 0x{0:X} (اعشاری {1})</value>
+  </data>
+  <data name="Recreated_6407">
+    <value>آفست هگز 0x{0:X} — {1}</value>
+  </data>
+  <data name="Recreated_6408">
+    <value>بازخوانی هگز ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6409">
+    <value>ذخیره هگز ناموفق بود: بایت‌ها ماژول PE معتبری نیستند ({0}).</value>
+  </data>
+  <data name="Recreated_6410">
+    <value>ذخیره هگز ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6411">
+    <value>هگز در '{0}' ذخیره شد، اما بارگذاری مجدد اسمبلی ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6412">
+    <value>نمای هگز — {0}</value>
+  </data>
+  <data name="Recreated_6413">
+    <value>هگز</value>
+  </data>
+  <data name="Recreated_6414">
+    <value>برجسته‌سازی ستون فعال</value>
+  </data>
+  <data name="Recreated_6415">
+    <value>برجسته‌سازی آکولاد جفت</value>
+  </data>
+  <data name="Recreated_6416">
+    <value>برجسته‌سازی</value>
+  </data>
+  <data name="Recreated_6417">
+    <value>آفست افقی</value>
+  </data>
+  <data name="Recreated_6418">
+    <value>گزینه‌های قالب‌بند Iced برای نحو {0}. تغییرات روی پیش‌نمایش زنده و دیس‌اسمبلی اشکال‌زدا اعمال می‌شوند.</value>
+  </data>
+  <data name="Recreated_6419">
+    <value>نادیده گرفتن</value>
+  </data>
+  <data name="Recreated_6420">
+    <value>اسمبل IL ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6421">
+    <value>اسمبل IL ناموفق بود:
+
+{0}</value>
+  </data>
+  <data name="Recreated_6422">
+    <value>اسمبل IL ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6423">
+    <value>ویرایش IL ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6424">
+    <value>میزبان گفتگوی دستورات IL متصل نیست.</value>
+  </data>
+  <data name="Recreated_6425">
+    <value>چیدمان تصویر</value>
+  </data>
+  <data name="Recreated_6426">
+    <value>فریم‌های ImageList</value>
+  </data>
+  <data name="Recreated_6427">
+    <value>ایجاد ImageListStreamer نیازمند میزبان گفتگوی رابط کاربری است.</value>
+  </data>
+  <data name="Recreated_6428">
+    <value>تصاویر و پوشه‌ها</value>
+  </data>
+  <data name="Recreated_6429">
+    <value>وارد کردن نشانک‌ها</value>
+  </data>
+  <data name="Recreated_6430">
+    <value>{0} نشانک وارد شد.</value>
+  </data>
+  <data name="Recreated_6431">
+    <value>جستجوی تدریجی</value>
+  </data>
+  <data name="Recreated_6432">
+    <value>جستجوی تدریجی: {0} تطابق</value>
+  </data>
+  <data name="Recreated_6433">
+    <value>{0} اسمبلی در موقعیت {1} درج شد.</value>
+  </data>
+  <data name="Recreated_6434">
+    <value>الهام‌گرفته از dnSpy / dnSpyEx (GPLv3). این یک بازسازی مستقل و چندسکویی است.</value>
+  </data>
+  <data name="Recreated_6435">
+    <value>بازه (ثانیه)</value>
+  </data>
+  <data name="Recreated_6436">
+    <value>مقدار پر کردن نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_6437">
+    <value>ارتفاع نامعتبر (باید 1..256 باشد)</value>
+  </data>
+  <data name="Recreated_6438">
+    <value>فهرست تصاویر نامعتبر.</value>
+  </data>
+  <data name="Recreated_6439">
+    <value>اندازه تصویر نامعتبر</value>
+  </data>
+  <data name="Recreated_6440">
+    <value>توکن فراداده نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_6441">
+    <value>داده منبع نامعتبر.</value>
+  </data>
+  <data name="Recreated_6442">
+    <value>توکن نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_6443">
+    <value>رنگ شفاف نامعتبر</value>
+  </data>
+  <data name="Recreated_6444">
+    <value>عرض نامعتبر (باید 1..256 باشد)</value>
+  </data>
+  <data name="Recreated_6445">
+    <value>ایجاد فهرست تصاویر خالی ممکن نیست</value>
+  </data>
+  <data name="Recreated_6446">
+    <value>نوع: {0}</value>
+  </data>
+  <data name="Recreated_6447">
+    <value>گزینه‌های زبان</value>
+  </data>
+  <data name="Recreated_6448">
+    <value>اجرا ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6449">
+    <value>اجرای برنامه</value>
+  </data>
+  <data name="Recreated_6450">
+    <value>PID {0} اجرا شد: {1} {2}</value>
+  </data>
+  <data name="Recreated_6451">
+    <value>{0} {1} اجرا شد (PID {2})</value>
+  </data>
+  <data name="Recreated_6452">
+    <value>چیدمان</value>
+  </data>
+  <data name="Recreated_6453">
+    <value>صفرهای پیشرو</value>
+  </data>
+  <data name="Recreated_6454">
+    <value>حاشیه چپ (%)</value>
+  </data>
+  <data name="Recreated_6455">
+    <value>جداکننده‌های خط</value>
+  </data>
+  <data name="Recreated_6456">
+    <value>خط {0}، ستون {1}</value>
+  </data>
+  <data name="Recreated_6457">
+    <value>بارگذاری وابستگی‌ها</value>
+  </data>
+  <data name="Recreated_6458">
+    <value>بارگذاری بازگشتی وابستگی‌ها</value>
+  </data>
+  <data name="Recreated_6459">
+    <value>افزونه‌های بارگذاری‌شده: {0}</value>
+  </data>
+  <data name="Recreated_6460">
+    <value>{0} اسمبلی وابستگی بارگذاری شد.</value>
+  </data>
+  <data name="Recreated_6461">
+    <value>{0} از {1} بارگذاری شد</value>
+  </data>
+  <data name="Recreated_6462">
+    <value>{0} بارگذاری شد — {1} نوع</value>
+  </data>
+  <data name="Recreated_6463">
+    <value>در حال بارگذاری {0}…</value>
+  </data>
+  <data name="Recreated_6464">
+    <value>تنظیمات محلی ویرایشگر هگز</value>
+  </data>
+  <data name="Recreated_6465">
+    <value>محلی/پارامتر</value>
+  </data>
+  <data name="Recreated_6466">
+    <value>حاشیه‌ها و بزرگ‌نمایی</value>
+  </data>
+  <data name="Recreated_6467">
+    <value>MASM</value>
+  </data>
+  <data name="Recreated_6468">
+    <value>صفحه‌های سبک کد MASM، NASM و GAS (AT&amp;T) گزینه‌های کامل قالب‌بند Iced را که در پیش‌نمایش دیس‌اسمبلی و پنجره دیس‌اسمبلی اشکال‌زدا استفاده می‌شوند پیکربندی می‌کنند.</value>
+  </data>
+  <data name="Recreated_6469">
+    <value>MASM: افزودن پیشوند قطعه DS در کد 32 بیتی</value>
+  </data>
+  <data name="Recreated_6470">
+    <value>MASM: جابه‌جایی داخل کروشه</value>
+  </data>
+  <data name="Recreated_6471">
+    <value>MASM: جابه‌جایی نماد داخل کروشه</value>
+  </data>
+  <data name="Recreated_6472">
+    <value>بیشینه ارتفاع (0 = بدون محدودیت)</value>
+  </data>
+  <data name="Recreated_6473">
+    <value>بیشینه عرض (0 = بدون محدودیت)</value>
+  </data>
+  <data name="Recreated_6474">
+    <value>شروع سرور HTTP MCP ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6475">
+    <value>سرور HTTP MCP شروع شد: {0}</value>
+  </data>
+  <data name="Recreated_6476">
+    <value>سرور MCP غیرفعال شد</value>
+  </data>
+  <data name="Recreated_6477">
+    <value>اندازه حافظه</value>
+  </data>
+  <data name="Recreated_6478">
+    <value>ادغام ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6479">
+    <value>ادغام ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6480">
+    <value>فایل منبع ادغام یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_6481">
+    <value>ادغام با اسمبلی</value>
+  </data>
+  <data name="Recreated_6482">
+    <value>همه گروه‌های سربرگ ادغام شدند.</value>
+  </data>
+  <data name="Recreated_6483">
+    <value>با اسمبلی ادغام شد</value>
+  </data>
+  <data name="Recreated_6484">
+    <value>ویرایش فراداده ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6485">
+    <value>فراداده برای {0} ({1})</value>
+  </data>
+  <data name="Recreated_6486">
+    <value>نمای کلی فراداده — {0}</value>
+  </data>
+  <data name="Recreated_6487">
+    <value>خواننده فراداده: dnlib 4.5.0
+</value>
+  </data>
+  <data name="Recreated_6488">
+    <value>ردیف فراداده '{0}' نمی‌تواند در این فایل نگاشت شود.</value>
+  </data>
+  <data name="Recreated_6489">
+    <value>ردیف فراداده '{0}' یافت نشد.</value>
+  </data>
+  <data name="Recreated_6490">
+    <value>جدول فراداده</value>
+  </data>
+  <data name="Recreated_6491">
+    <value>جدول فراداده...</value>
+  </data>
+  <data name="Recreated_6492">
+    <value>توکن فراداده (هگز یا اعشاری، مثلاً 0x06000021):</value>
+  </data>
+  <data name="Recreated_6493">
+    <value>توکن فراداده 0x{0:X8} نمی‌تواند به آفست فایل نگاشت شود.</value>
+  </data>
+  <data name="Recreated_6494">
+    <value>توکن رویه 0x{0:X8} بدنه فایلی ندارد.</value>
+  </data>
+  <data name="Recreated_6495">
+    <value>کمینه</value>
+  </data>
+  <data name="Recreated_6496">
+    <value>کمینه فاصله خطوط</value>
+  </data>
+  <data name="Recreated_6497">
+    <value>انتقال به پایین</value>
+  </data>
+  <data name="Recreated_6498">
+    <value>انتقال نوع‌ها ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6499">
+    <value>انتقال نوع‌ها ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6500">
+    <value>انتقال به بالا</value>
+  </data>
+  <data name="Recreated_6501">
+    <value>همه سربرگ‌ها به گروه سربرگ بعدی منتقل شدند.</value>
+  </data>
+  <data name="Recreated_6502">
+    <value>همه سربرگ‌ها به گروه سربرگ قبلی منتقل شدند.</value>
+  </data>
+  <data name="Recreated_6503">
+    <value>گروه سربرگ پس از گروه هدف منتقل شد.</value>
+  </data>
+  <data name="Recreated_6504">
+    <value>گروه سربرگ پیش از گروه هدف منتقل شد.</value>
+  </data>
+  <data name="Recreated_6505">
+    <value>سربرگ {0} به گروه سربرگ دیگری منتقل شد.</value>
+  </data>
+  <data name="Recreated_6506">
+    <value>سربرگ فعال به گروه سربرگ بعدی منتقل شد.</value>
+  </data>
+  <data name="Recreated_6507">
+    <value>سربرگ فعال به گروه سربرگ قبلی منتقل شد.</value>
+  </data>
+  <data name="Recreated_6508">
+    <value>نوع‌ها از '{0}' به فضای نام سراسری منتقل شدند</value>
+  </data>
+  <data name="Recreated_6509">
+    <value>MVID: {0}</value>
+  </data>
+  <data name="Recreated_6510">
+    <value>فضای نام {0}</value>
+  </data>
+  <data name="Recreated_6511">
+    <value>فضای نام: {0}</value>
+  </data>
+  <data name="Recreated_6512">
+    <value>NASM</value>
+  </data>
+  <data name="Recreated_6513">
+    <value>NASM: نمایش اندازه مقدار فوری با بسط علامت</value>
+  </data>
+  <data name="Recreated_6514">
+    <value>به توکن 0x{0:X8} ({1}) رفته شد</value>
+  </data>
+  <data name="Recreated_6515">
+    <value>NetModule</value>
+  </data>
+  <data name="Recreated_6516">
+    <value>نام NetModule:</value>
+  </data>
+  <data name="Recreated_6517">
+    <value>گزینه‌های NetModule الزامی هستند.</value>
+  </data>
+  <data name="Recreated_6518">
+    <value>هرگز</value>
+  </data>
+  <data name="Recreated_6519">
+    <value>داده جدید باید تصویر باشد.</value>
+  </data>
+  <data name="Recreated_6520">
+    <value>داده جدید باید تصویر باشد. خطا: {0}</value>
+  </data>
+  <data name="Recreated_6521">
+    <value>نام جدید برای {0}:</value>
+  </data>
+  <data name="Recreated_6522">
+    <value>سربرگ جدید</value>
+  </data>
+  <data name="Recreated_6523">
+    <value>سربرگ جدید — برای ویرایش یا مرور کد یک اسمبلی باز کنید.</value>
+  </data>
+  <data name="Recreated_6524">
+    <value>هیچ اسمبلی انتخاب نشده است.</value>
+  </data>
+  <data name="Recreated_6525">
+    <value>هیچ برچسب نشانکی برای ناوبری با همان برچسب انتخاب نشده است.</value>
+  </data>
+  <data name="Recreated_6526">
+    <value>هیچ نشانکی در سند فعال نیست.</value>
+  </data>
+  <data name="Recreated_6527">
+    <value>هیچ نشانکی برای خروجی گرفتن نیست.</value>
+  </data>
+  <data name="Recreated_6528">
+    <value>هیچ نشانکی وارد نشد.</value>
+  </data>
+  <data name="Recreated_6529">
+    <value>هیچ اسمبلی فعلی/انتخاب‌شده‌ای برای جستجوی هم‌پوشه وجود ندارد.</value>
+  </data>
+  <data name="Recreated_6530">
+    <value>هیچ اسمبلی فعلی/انتخاب‌شده‌ای برای جستجوی محدوده‌دار وجود ندارد.</value>
+  </data>
+  <data name="Recreated_6531">
+    <value>تعریفی برای نماد زیر مکان‌نما یافت نشد.</value>
+  </data>
+  <data name="Recreated_6532">
+    <value>هیچ نشانک فعالی در سند فعال نیست.</value>
+  </data>
+  <data name="Recreated_6533">
+    <value>هیچ نشانک فعالی برچسب انتخاب‌شده را ندارد.</value>
+  </data>
+  <data name="Recreated_6534">
+    <value>هیچ نشانک فعالی وجود ندارد.</value>
+  </data>
+  <data name="Recreated_6535">
+    <value>آفست فایلی برای {0} در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_6536">
+    <value>بدون گروه‌بندی</value>
+  </data>
+  <data name="Recreated_6537">
+    <value>تغییر IL برای اسمبل وجود ندارد. ابتدا IL را ویرایش کنید.</value>
+  </data>
+  <data name="Recreated_6538">
+    <value>بدون تطابق</value>
+  </data>
+  <data name="Recreated_6539">
+    <value>هیچ نشانک منطبقی برای حذف نیست.</value>
+  </data>
+  <data name="Recreated_6540">
+    <value>هیچ ماژولی انتخاب نشده است.</value>
+  </data>
+  <data name="Recreated_6541">
+    <value>هیچ موردی از '{0}' یافت نشد.</value>
+  </data>
+  <data name="Recreated_6542">
+    <value>بدون خروجی</value>
+  </data>
+  <data name="Recreated_6543">
+    <value>بدون الگو</value>
+  </data>
+  <data name="Recreated_6544">
+    <value>هیچ تصویر پیش‌نمایشی در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_6545">
+    <value>هیچ دسترس‌دهنده منبعی در مکان‌نما نیست.</value>
+  </data>
+  <data name="Recreated_6546">
+    <value>هیچ منبعی برای ذخیره نیست.</value>
+  </data>
+  <data name="Recreated_6547">
+    <value>بدون نتیجه</value>
+  </data>
+  <data name="Recreated_6548">
+    <value>هیچ نوع انتخاب‌شده‌ای برای جستجوی محدوده‌دار نیست.</value>
+  </data>
+  <data name="Recreated_6549">
+    <value>هیچ رویه نگاشت‌شده به منبعی برای {0} یافت نشد (PDB گمشده یا رویه‌ها نقطه دنباله ندارند).</value>
+  </data>
+  <data name="Recreated_6550">
+    <value>تصویر نیست</value>
+  </data>
+  <data name="Recreated_6551">
+    <value>چیزی برای ذخیره نیست.</value>
+  </data>
+  <data name="Recreated_6552">
+    <value>مبنای عدد</value>
+  </data>
+  <data name="Recreated_6553">
+    <value>قالب‌بندی اعداد</value>
+  </data>
+  <data name="Recreated_6554">
+    <value>عدد ثابت ({0})</value>
+  </data>
+  <data name="Recreated_6555">
+    <value>هشت‌دهی</value>
+  </data>
+  <data name="Recreated_6556">
+    <value>اندازه گروه ارقام هشت‌دهی</value>
+  </data>
+  <data name="Recreated_6557">
+    <value>پیشوند هشت‌دهی</value>
+  </data>
+  <data name="Recreated_6558">
+    <value>پسوند هشت‌دهی</value>
+  </data>
+  <data name="Recreated_6559">
+    <value>قالب آفست</value>
+  </data>
+  <data name="Recreated_6560">
+    <value>هر خط یک فایل تصویر یا پوشه (فیلتر پوسته اختیاری: d|path، l|path، theme=Dark|path)</value>
+  </data>
+  <data name="Recreated_6561">
+    <value>برای رفتن به یک خط، یک سند کد باز کنید.</value>
+  </data>
+  <data name="Recreated_6562">
+    <value>قبل از استفاده از --find یک سند باز کنید.</value>
+  </data>
+  <data name="Recreated_6563">
+    <value>برای افزودن نشانک، یک سند باز کنید یا یک نوع/عضو انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6564">
+    <value>برای ناوبری بین نشانک‌های سند، یک سند باز کنید.</value>
+  </data>
+  <data name="Recreated_6565">
+    <value>برای ذخیره کد، یک سند باز کنید.</value>
+  </data>
+  <data name="Recreated_6566">
+    <value>برای مرتب‌سازی جدول فراداده، یک سند هگز باز کنید.</value>
+  </data>
+  <data name="Recreated_6567">
+    <value>باز کردن یک سربرگ جدید</value>
+  </data>
+  <data name="Recreated_6568">
+    <value>برای تغییر وضعیت نقطه توقف، یک سند C# یا IL نگاشت‌شده به منبع باز کنید.</value>
+  </data>
+  <data name="Recreated_6569">
+    <value>قبل از افزودن کلاس، یک اسمبلی باز کنید.</value>
+  </data>
+  <data name="Recreated_6570">
+    <value>قبل از ایجاد نوع، یک اسمبلی باز کنید.</value>
+  </data>
+  <data name="Recreated_6571">
+    <value>قبل از ویرایش ویژگی‌های اسمبلی، یک اسمبلی باز کنید.</value>
+  </data>
+  <data name="Recreated_6572">
+    <value>قبل از ویرایش مانیفست، یک اسمبلی باز کنید.</value>
+  </data>
+  <data name="Recreated_6573">
+    <value>قبل از ویرایش فراداده ماژول، یک اسمبلی باز کنید.</value>
+  </data>
+  <data name="Recreated_6574">
+    <value>باز کردن اسمبلی</value>
+  </data>
+  <data name="Recreated_6575">
+    <value>باز کردن پوشه دربرگیرنده</value>
+  </data>
+  <data name="Recreated_6576">
+    <value>باز کردن ویرایشگر هگز</value>
+  </data>
+  <data name="Recreated_6577">
+    <value>باز کردن ویرایشگر هگز در سربرگ جدید</value>
+  </data>
+  <data name="Recreated_6578">
+    <value>باز کردن در C#</value>
+  </data>
+  <data name="Recreated_6579">
+    <value>باز کردن در IL</value>
+  </data>
+  <data name="Recreated_6580">
+    <value>باز کردن در VB</value>
+  </data>
+  <data name="Recreated_6581">
+    <value>باز کردن انتشار</value>
+  </data>
+  <data name="Recreated_6582">
+    <value>باز کردن انتخاب‌شده‌ها ({0})</value>
+  </data>
+  <data name="Recreated_6583">
+    <value>باز کردن انتخاب‌شده‌ها در سربرگ‌های جدید ({0})</value>
+  </data>
+  <data name="Recreated_6584">
+    <value>باز کردن فهرست ردیف‌های جدول فراداده</value>
+  </data>
+  <data name="Recreated_6585">
+    <value>سربرگ جدیدی با {0} باز شد.</value>
+  </data>
+  <data name="Recreated_6586">
+    <value>سربرگ جدیدی باز شد.</value>
+  </data>
+  <data name="Recreated_6587">
+    <value>IL قابل ویرایش برای {0} باز شد ({1:N0} خط). برای اسمبل و اعمال تغییرات از ذخیره IL (Ctrl+S) استفاده کنید.</value>
+  </data>
+  <data name="Recreated_6588">
+    <value>پوشه باز شد: {0}</value>
+  </data>
+  <data name="Recreated_6589">
+    <value>نمای هگز در {0} باز شد (آفست 0x{1:X})</value>
+  </data>
+  <data name="Recreated_6590">
+    <value>نمای هگز برای {0} باز شد ({1:N0} بایت)</value>
+  </data>
+  <data name="Recreated_6591">
+    <value>منبع {0} باز شد</value>
+  </data>
+  <data name="Recreated_6592">
+    <value>منبع {0} / {1} باز شد</value>
+  </data>
+  <data name="Recreated_6593">
+    <value>{0} باز شد</value>
+  </data>
+  <data name="Recreated_6594">
+    <value>{0} باز شد (MCP).</value>
+  </data>
+  <data name="Recreated_6595">
+    <value>{0} اسمبلی باز شد.</value>
+  </data>
+  <data name="Recreated_6596">
+    <value>{0} در سربرگ جدید باز شد</value>
+  </data>
+  <data name="Recreated_6597">
+    <value>{0} گره انتخاب‌شده باز شد.</value>
+  </data>
+  <data name="Recreated_6598">
+    <value>خلاصه {0} باز شد</value>
+  </data>
+  <data name="Recreated_6599">
+    <value>{0} باز شد — دیکامپایل‌شده در {1:0} میلی‌ثانیه</value>
+  </data>
+  <data name="Recreated_6600">
+    <value>{0} باز شد: {1}</value>
+  </data>
+  <data name="Recreated_6601">
+    <value>در حال باز کردن ویرایشگر فراداده برای {0}…</value>
+  </data>
+  <data name="Recreated_6602">
+    <value>عملوندها و نحو</value>
+  </data>
+  <data name="Recreated_6603">
+    <value>بهینه‌سازی (ساخت‌های Release)</value>
+  </data>
+  <data name="Recreated_6604">
+    <value>گزینه Compare Binary</value>
+  </data>
+  <data name="Recreated_6605">
+    <value>گزینه Explicit</value>
+  </data>
+  <data name="Recreated_6606">
+    <value>گزینه Infer</value>
+  </data>
+  <data name="Recreated_6607">
+    <value>گزینه Strict</value>
+  </data>
+  <data name="Recreated_6608">
+    <value>توضیح سیستم‌عامل:     {0}</value>
+  </data>
+  <data name="Recreated_6609">
+    <value>مسیر خروجی (تا زمان ذخیره مجازی است):</value>
+  </data>
+  <data name="Recreated_6610">
+    <value>پنجره خروجی — پیشرفته</value>
+  </data>
+  <data name="Recreated_6611">
+    <value>پنجره خروجی — نوارهای پیمایش</value>
+  </data>
+  <data name="Recreated_6612">
+    <value>پنجره خروجی — سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_6613">
+    <value>جای‌گذاری بدنه رویه ناموفق بود: محدوده بیرون از فایل است.</value>
+  </data>
+  <data name="Recreated_6614">
+    <value>جای‌گذاری بدنه رویه ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6615">
+    <value>{0} بایت بدنه رویه در 0x{1:X} جای‌گذاری شد</value>
+  </data>
+  <data name="Recreated_6616">
+    <value>مسیر: {0}</value>
+  </data>
+  <data name="Recreated_6617">
+    <value>PE: {0}</value>
+  </data>
+  <data name="Recreated_6618">
+    <value>انتخاب فایل</value>
+  </data>
+  <data name="Recreated_6619">
+    <value>انتخاب فایل…</value>
+  </data>
+  <data name="Recreated_6620">
+    <value>انتخاب تصویر</value>
+  </data>
+  <data name="Recreated_6621">
+    <value>انتخاب فایل تصویر…</value>
+  </data>
+  <data name="Recreated_6622">
+    <value>فونت‌های انتخاب‌شده به دسته انتخاب‌شده در بالا اعمال می‌شوند (ویرایشگر متن، پنجره خروجی، ویرایشگر هگز یا رابط کاربری).</value>
+  </data>
+  <data name="Recreated_6623">
+    <value>پیش‌نمایش: {0} ({1} ورودی)</value>
+  </data>
+  <data name="Recreated_6624">
+    <value>پیش‌نمایش: {0} ({1} ورودی)</value>
+  </data>
+  <data name="Recreated_6625">
+    <value>کاوشگر فرایند</value>
+  </data>
+  <data name="Recreated_6626">
+    <value>شناسه فرایند (PID):</value>
+  </data>
+  <data name="Recreated_6627">
+    <value>بازخوانی فرایندها ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6628">
+    <value>ترتیب تصادفی تصاویر</value>
+  </data>
+  <data name="Recreated_6629">
+    <value>جایگزین بایت‌های خام: {0}</value>
+  </data>
+  <data name="Recreated_6630">
+    <value>در حال خواندن بایت‌های {0}…</value>
+  </data>
+  <data name="Recreated_6631">
+    <value>در حال خواندن فراداده برای {0}…</value>
+  </data>
+  <data name="Recreated_6632">
+    <value>در حال خواندن منبع {0}…</value>
+  </data>
+  <data name="Recreated_6633">
+    <value>در حال خواندن {0}…</value>
+  </data>
+  <data name="Recreated_6634">
+    <value>فایل اخیر یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_6635">
+    <value>انجام مجدد شد: {0}</value>
+  </data>
+  <data name="Recreated_6636">
+    <value>نمای هگز بازخوانی شد</value>
+  </data>
+  <data name="Recreated_6637">
+    <value>بارگذاری مجدد همه اسمبلی‌ها</value>
+  </data>
+  <data name="Recreated_6638">
+    <value>بارگذاری مجدد همه بدنه‌های رویه</value>
+  </data>
+  <data name="Recreated_6639">
+    <value>بارگذاری مجدد همه بدنه‌های رویه نیازمند نشست اشکال‌زدای در حال اجرا است و توسط آداپتور DAP مربوط به netcoredbg پشتیبانی نمی‌شود.</value>
+  </data>
+  <data name="Recreated_6640">
+    <value>بارگذاری مجدد اسمبلی</value>
+  </data>
+  <data name="Recreated_6641">
+    <value>{0} دوباره بارگذاری شد</value>
+  </data>
+  <data name="Recreated_6642">
+    <value>{0} اسمبلی دوباره بارگذاری شد.</value>
+  </data>
+  <data name="Recreated_6643">
+    <value>حذف اسمبلی</value>
+  </data>
+  <data name="Recreated_6644">
+    <value>حذف پیکسل‌های عمودی اضافی خط متن</value>
+  </data>
+  <data name="Recreated_6645">
+    <value>حذف فریم</value>
+  </data>
+  <data name="Recreated_6646">
+    <value>حذف NetModule</value>
+  </data>
+  <data name="Recreated_6647">
+    <value>NetModule '{0}' از اسمبلی '{1}' حذف شود؟</value>
+  </data>
+  <data name="Recreated_6648">
+    <value>حذف NetModule ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6649">
+    <value>همه {0} نشانک حذف شدند.</value>
+  </data>
+  <data name="Recreated_6650">
+    <value>نشانک در {0}:{1} حذف شد</value>
+  </data>
+  <data name="Recreated_6651">
+    <value>نشانک برای {0} حذف شد</value>
+  </data>
+  <data name="Recreated_6652">
+    <value>نشانک حذف شد.</value>
+  </data>
+  <data name="Recreated_6653">
+    <value>NetModule '{0}' از اسمبلی '{1}' حذف شد</value>
+  </data>
+  <data name="Recreated_6654">
+    <value>{0} نشانک از {1} حذف شد</value>
+  </data>
+  <data name="Recreated_6655">
+    <value>{0} نشانک حذف شد.</value>
+  </data>
+  <data name="Recreated_6656">
+    <value>{0} نشانک منطبق حذف شد.</value>
+  </data>
+  <data name="Recreated_6657">
+    <value>تغییر نام ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6658">
+    <value>تغییر نام ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6659">
+    <value>{0} '{1}' به '{2}' تغییر نام یافت</value>
+  </data>
+  <data name="Recreated_6660">
+    <value>{0} '{1}' در {3} به '{2}' تغییر نام یافت. برای ماندگاری تغییر، اسمبلی را ذخیره کنید.</value>
+  </data>
+  <data name="Recreated_6661">
+    <value>اسمبلی‌ها دوباره مرتب شدند (موقعیت {0} از {1}).</value>
+  </data>
+  <data name="Recreated_6662">
+    <value>اسمبلی‌ها دوباره مرتب شدند: {0} اکنون در موقعیت {1} است.</value>
+  </data>
+  <data name="Recreated_6663">
+    <value>سربرگ {0} دوباره مرتب شد.</value>
+  </data>
+  <data name="Recreated_6664">
+    <value>جایگزینی فریم…</value>
+  </data>
+  <data name="Recreated_6665">
+    <value>جایگزینی فریم ImageList</value>
+  </data>
+  <data name="Recreated_6666">
+    <value>جایگزینی بدنه رویه ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6667">
+    <value>بدنه رویه جایگزین شد (توکن 0x{0:X8}، {1})</value>
+  </data>
+  <data name="Recreated_6668">
+    <value>بدنه رویه {0} با استاب {1} جایگزین شد</value>
+  </data>
+  <data name="Recreated_6669">
+    <value>به‌روزرسانی‌ها و هشدارهای نادیده‌گرفته‌شده بازنشانی شدند.</value>
+  </data>
+  <data name="Recreated_6670">
+    <value>حل و بارگذاری ارجاع</value>
+  </data>
+  <data name="Recreated_6671">
+    <value>در حال حل نماد…</value>
+  </data>
+  <data name="Recreated_6672">
+    <value>منبع '{0}' در {1} یافت نشد.</value>
+  </data>
+  <data name="Recreated_6673">
+    <value>ایجاد منبع ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6674">
+    <value>ویرایش منبع ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6675">
+    <value>عنصر منبع '{0}' / '{1}' در {2} یافت نشد.</value>
+  </data>
+  <data name="Recreated_6676">
+    <value>ایجاد عنصر منبع ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6677">
+    <value>ویرایش عنصر منبع ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6678">
+    <value>ویرایش عنصر منبع نیازمند میزبان گفتگوی رابط کاربری است.</value>
+  </data>
+  <data name="Recreated_6679">
+    <value>نام منبع (موجود: {0}{1}):</value>
+  </data>
+  <data name="Recreated_6680">
+    <value>نام منبع:</value>
+  </data>
+  <data name="Recreated_6681">
+    <value>گره منبع '{0}' یافت نشد.</value>
+  </data>
+  <data name="Recreated_6682">
+    <value>منبع — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6683">
+    <value>منبع: {0}</value>
+  </data>
+  <data name="Recreated_6684">
+    <value>منابع: {0}</value>
+  </data>
+  <data name="Recreated_6685">
+    <value>راه‌اندازی مجدد به‌عنوان مدیر لغو شد.</value>
+  </data>
+  <data name="Recreated_6686">
+    <value>راه‌اندازی مجدد به‌عنوان مدیر فقط در ویندوز پشتیبانی می‌شود.</value>
+  </data>
+  <data name="Recreated_6687">
+    <value>حاشیه راست (%)</value>
+  </data>
+  <data name="Recreated_6688">
+    <value>گزینه‌های کامپایلر Roslyn Visual Basic که در مسیر کامپایل VB استفاده می‌شوند.</value>
+  </data>
+  <data name="Recreated_6689">
+    <value>در حال اجرا روی {0}</value>
+  </data>
+  <data name="Recreated_6690">
+    <value>نسخه زمان اجرا:    {0}</value>
+  </data>
+  <data name="Recreated_6691">
+    <value>زمان اجرا: .NET {0}
+</value>
+  </data>
+  <data name="Recreated_6692">
+    <value>زمان اجرا: {0}</value>
+  </data>
+  <data name="Recreated_6693">
+    <value>ذخیره _ماژول ({0})…</value>
+  </data>
+  <data name="Recreated_6694">
+    <value>ذخیره _ماژول‌ها…</value>
+  </data>
+  <data name="Recreated_6695">
+    <value>ذخیره همه منابع ماژول در پوشه…</value>
+  </data>
+  <data name="Recreated_6696">
+    <value>ذخیره اسمبلی به‌عنوان</value>
+  </data>
+  <data name="Recreated_6697">
+    <value>ذخیره BAML</value>
+  </data>
+  <data name="Recreated_6698">
+    <value>ذخیره BAML ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6699">
+    <value>ذخیره BAML…</value>
+  </data>
+  <data name="Recreated_6700">
+    <value>ذخیره کد ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6701">
+    <value>ذخیره کامل نشد ({0} مورد ذخیره شد).</value>
+  </data>
+  <data name="Recreated_6702">
+    <value>ذخیره ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6703">
+    <value>ذخیره ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6704">
+    <value>ذخیره IL ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6705">
+    <value>ذخیره ماژول</value>
+  </data>
+  <data name="Recreated_6706">
+    <value>ذخیره خروجی</value>
+  </data>
+  <data name="Recreated_6707">
+    <value>ذخیره خروجی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6708">
+    <value>ذخیره خام (زیرپوشه‌ها)…</value>
+  </data>
+  <data name="Recreated_6709">
+    <value>ذخیره منبع خام</value>
+  </data>
+  <data name="Recreated_6710">
+    <value>ذخیره منابع خام (زیرپوشه‌ها)…</value>
+  </data>
+  <data name="Recreated_6711">
+    <value>ذخیره منابع خام…</value>
+  </data>
+  <data name="Recreated_6712">
+    <value>ذخیره خام…</value>
+  </data>
+  <data name="Recreated_6713">
+    <value>ذخیره منبع</value>
+  </data>
+  <data name="Recreated_6714">
+    <value>ذخیره منبع ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6715">
+    <value>ذخیره منابع</value>
+  </data>
+  <data name="Recreated_6716">
+    <value>ذخیره منابع (زیرپوشه‌ها)</value>
+  </data>
+  <data name="Recreated_6717">
+    <value>ذخیره منابع (زیرپوشه‌ها)…</value>
+  </data>
+  <data name="Recreated_6718">
+    <value>ذخیره منابع ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6719">
+    <value>ذخیره منابع…</value>
+  </data>
+  <data name="Recreated_6720">
+    <value>ذخیره منبع…</value>
+  </data>
+  <data name="Recreated_6721">
+    <value>ذخیره منابع انتخاب‌شده… ({0})</value>
+  </data>
+  <data name="Recreated_6722">
+    <value>ذخیره انتخاب ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6723">
+    <value>ذخیره XAML</value>
+  </data>
+  <data name="Recreated_6724">
+    <value>پیش‌نمایش BAML در {0} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6725">
+    <value>کد در {0} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6726">
+    <value>بایت‌های هگز در {0} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6727">
+    <value>خروجی ({0}) در {1} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6728">
+    <value>خروجی در {0} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6729">
+    <value>منبع {0} در {1} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6730">
+    <value>{0:N0} بایت در {1} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6731">
+    <value>{0:N0} بایت انتخاب هگز در {1} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6732">
+    <value>{0} مورد ذخیره شد.</value>
+  </data>
+  <data name="Recreated_6733">
+    <value>{0} فایل منبع در {1} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6734">
+    <value>{0} در {1} ذخیره شد</value>
+  </data>
+  <data name="Recreated_6735">
+    <value>در حال ذخیره {0} در {1}…</value>
+  </data>
+  <data name="Recreated_6736">
+    <value>در حال ذخیره {0}…</value>
+  </data>
+  <data name="Recreated_6737">
+    <value>مقیاس پیش از شاخص</value>
+  </data>
+  <data name="Recreated_6738">
+    <value>پیمایش پوشه‌ها: {0}، {1}، Extensions/*/ و DNSPY_EXTENSION_DIRECTORY.</value>
+  </data>
+  <data name="Recreated_6739">
+    <value>محدوده‌ها:</value>
+  </data>
+  <data name="Recreated_6740">
+    <value>جستجوی "{0}": خطا — {1}</value>
+  </data>
+  <data name="Recreated_6741">
+    <value>جستجوی "{0}": رسیدن به حد ({1:N0} تطابق نمایش داده شد) در {2:0} میلی‌ثانیه</value>
+  </data>
+  <data name="Recreated_6742">
+    <value>جستجوی "{0}": {1} نتیجه در {2:0} میلی‌ثانیه</value>
+  </data>
+  <data name="Recreated_6743">
+    <value>جستجو در MSDN: {0}</value>
+  </data>
+  <data name="Recreated_6744">
+    <value>جستجو در MSDN: {0} ({1})</value>
+  </data>
+  <data name="Recreated_6745">
+    <value>منبع نتیجه جستجو '{0}' دیگر وجود ندارد.</value>
+  </data>
+  <data name="Recreated_6746">
+    <value>هدف نتیجه جستجو 0x{0:X8} دیگر وجود ندارد.</value>
+  </data>
+  <data name="Recreated_6747">
+    <value>هدف نتیجه جستجو 0x{0:X8} در {1} یافت نشد.</value>
+  </data>
+  <data name="Recreated_6748">
+    <value>برای پر کردن، یک محدوده بایت انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6749">
+    <value>پوشه‌ای برای پروژه دیکامپایل‌شده انتخاب کنید</value>
+  </data>
+  <data name="Recreated_6750">
+    <value>ابتدا یک رویه انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6751">
+    <value>برای جایگزینی بدنه با استاب، یک رویه دارای بدنه CIL در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6752">
+    <value>یک رویه، ویژگی، فیلد یا رویداد را برای ویرایش نوع اعلان‌کننده‌اش در {0} انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6753">
+    <value>برای تغییر نام، یک فضای نام در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6754">
+    <value>ابتدا یک عنصر منبع انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6755">
+    <value>برای ویرایش، یک منبع در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6756">
+    <value>برای ایجاد نوع تودرتو، یک نوع (یا یکی از اعضای آن) انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6757">
+    <value>برای ایجاد نسخه تکراری، یک نوع در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6758">
+    <value>برای ویرایش فراداده، یک نوع در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6759">
+    <value>برای افزودن اعضا به کلاس، یک نوع یا عضو در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6760">
+    <value>برای ویرایش کد {0} آن، یک نوع یا عضو در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6761">
+    <value>برای کپی C# دیکامپایل‌شده، یک نوع یا عضو انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6762">
+    <value>برای نقطه توقف کلاس، یک نوع یا عضو دارای رویه‌های نگاشت‌شده به منبع انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6763">
+    <value>برای ایجاد {0}، یک نوع انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6764">
+    <value>برای ایجاد نسخه تکراری، یک {0} در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6765">
+    <value>برای ویرایش فراداده، یک {0} در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6766">
+    <value>برای حذف، یک {0} انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6767">
+    <value>قبل از افزودن NetModule، یک اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6768">
+    <value>قبل از استفاده از دیکامپایلر کلاسیک '{0}'، یک اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6769">
+    <value>برای ویرایش عناصر، یک منبع جاسازی‌شده .resources انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6770">
+    <value>برای ذخیره، بایت‌ها را انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6771">
+    <value>برای بستن، یک یا چند اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6772">
+    <value>برای ذخیره، یک یا چند منبع انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6773">
+    <value>انتخاب‌شده 0x{0:X}..0x{1:X} ({2} بایت)</value>
+  </data>
+  <data name="Recreated_6774">
+    <value>قالب سریال‌سازی</value>
+  </data>
+  <data name="Recreated_6775">
+    <value>نام نوع سریال‌شده</value>
+  </data>
+  <data name="Recreated_6776">
+    <value>تنظیمات هنگام فشردن قبول به‌صورت زنده اعمال می‌شوند. هر پروفایل سطح نمایشگر متناظر خود را هدف می‌گیرد؛ پیش‌فرض جایگزین هر سطح متنی دیگری است.</value>
+  </data>
+  <data name="Recreated_6777">
+    <value>تنظیمات ارائه‌شده توسط یک افزونه.</value>
+  </data>
+  <data name="Recreated_6778">
+    <value>بارگذاری صفحه تنظیمات '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6779">
+    <value>نمایش ساختار بلوک</value>
+  </data>
+  <data name="Recreated_6780">
+    <value>نمایش کد</value>
+  </data>
+  <data name="Recreated_6781">
+    <value>نمایش ستون آفست</value>
+  </data>
+  <data name="Recreated_6782">
+    <value>نمایش یا پنهان‌سازی نوارهای پیمایش افقی و عمودی ویرایشگر کد قابل ویرایش.</value>
+  </data>
+  <data name="Recreated_6783">
+    <value>نمایش یا پنهان‌سازی نوارهای پیمایش افقی و عمودی نمایشگر اسناد فقط‌خواندنی.</value>
+  </data>
+  <data name="Recreated_6784">
+    <value>نمایش مقادیر</value>
+  </data>
+  <data name="Recreated_6785">
+    <value>نمایش ستون مقادیر</value>
+  </data>
+  <data name="Recreated_6786">
+    <value>تصاویر قابل‌پیکربندی را پشت نمایشگر متن، REPL، ویرایشگر کد، پنجره خروجی و ویرایشگر هگز نشان می‌دهد. تصاویر می‌توانند فایل یا پوشه باشند؛ برای فیلتر بر اساس پوسته، ابتدای هر ورودی گزینه‌هایی مانند d|path، l|path یا theme=Dark|path را قرار دهید.</value>
+  </data>
+  <data name="Recreated_6787">
+    <value>عملوندهای فوری علامت‌دار</value>
+  </data>
+  <data name="Recreated_6788">
+    <value>جابه‌جایی‌های حافظه علامت‌دار</value>
+  </data>
+  <data name="Recreated_6789">
+    <value>نام ساده</value>
+  </data>
+  <data name="Recreated_6790">
+    <value>نام ساده (بدون مسیر)</value>
+  </data>
+  <data name="Recreated_6791">
+    <value>اندازه</value>
+  </data>
+  <data name="Recreated_6792">
+    <value>اعداد هگز کوچک به‌صورت اعشاری</value>
+  </data>
+  <data name="Recreated_6793">
+    <value>مرتب‌سازی جدول فراداده ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6794">
+    <value>اسمبلی‌ها مرتب شدند.</value>
+  </data>
+  <data name="Recreated_6795">
+    <value>جدول فراداده {0} مرتب شد</value>
+  </data>
+  <data name="Recreated_6796">
+    <value>فاصله پس از کروشه حافظه</value>
+  </data>
+  <data name="Recreated_6797">
+    <value>فاصله بین عملگرهای جمع حافظه</value>
+  </data>
+  <data name="Recreated_6798">
+    <value>فاصله بین عملگرهای ضرب حافظه</value>
+  </data>
+  <data name="Recreated_6799">
+    <value>فاصله‌گذاری و چیدمان</value>
+  </data>
+  <data name="Recreated_6800">
+    <value>در حال شروع…</value>
+  </data>
+  <data name="Recreated_6801">
+    <value>زمان راه‌اندازی: {0:0} میلی‌ثانیه</value>
+  </data>
+  <data name="Recreated_6802">
+    <value>توقف ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_6803">
+    <value>متوقف شد</value>
+  </data>
+  <data name="Recreated_6804">
+    <value>نشست اشکال‌زدایی {0} متوقف شد.</value>
+  </data>
+  <data name="Recreated_6805">
+    <value>جهت کشش</value>
+  </data>
+  <data name="Recreated_6806">
+    <value>جایگزینی استاب ناموفق بود.</value>
+  </data>
+  <data name="Recreated_6807">
+    <value>موفق:            {0}</value>
+  </data>
+  <data name="Recreated_6808">
+    <value>خلاصه — {0}</value>
+  </data>
+  <data name="Recreated_6809">
+    <value>اندازه تب (0 = استفاده از فاصله)</value>
+  </data>
+  <data name="Recreated_6810">
+    <value>ردیف جدول (مثلاً TypeDef 6 یا 0x02000006):</value>
+  </data>
+  <data name="Recreated_6811">
+    <value>گزینه‌های سربرگ‌ها، نوارهای پیمایش، بزرگ‌نمایی و برجسته‌سازی در سایر صفحه‌های Visual Basic Interactive پیکربندی می‌شوند.</value>
+  </data>
+  <data name="Recreated_6812">
+    <value>هدف یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_6813">
+    <value>پروفایل هدف</value>
+  </data>
+  <data name="Recreated_6814">
+    <value>متن</value>
+  </data>
+  <data name="Recreated_6815">
+    <value>نمایشگر متن — نوارهای پیمایش</value>
+  </data>
+  <data name="Recreated_6816">
+    <value>افزونه AsmEditor (اسمبلر IL) بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_6817">
+    <value>داده ImageListStreamer تجزیه نشد.</value>
+  </data>
+  <data name="Recreated_6818">
+    <value>آخرین انتشار شامل برچسب نسخه نبود.</value>
+  </data>
+  <data name="Recreated_6819">
+    <value>ماژول بارگذاری‌شده مانیفست اسمبلی ندارد.</value>
+  </data>
+  <data name="Recreated_6820">
+    <value>داده منبع یک تصویر سریال‌شده نیست.</value>
+  </data>
+  <data name="Recreated_6821">
+    <value>منبع یک ظرف .resources معتبر نیست.</value>
+  </data>
+  <data name="Recreated_6822">
+    <value>افزونه Scripting بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_6823">
+    <value>بررسی به‌روزرسانی به پایان زمان رسید.</value>
+  </data>
+  <data name="Recreated_6824">
+    <value>ممکن است کدی در برخی اسمبلی‌ها به این فیلد ارجاع دهد. آیا مطمئن هستید که می‌خواهید این فیلد را حذف کنید؟</value>
+  </data>
+  <data name="Recreated_6825">
+    <value>ممکن است کدی در برخی اسمبلی‌ها به این رویه ارجاع دهد. آیا مطمئن هستید که می‌خواهید این رویه را حذف کنید؟</value>
+  </data>
+  <data name="Recreated_6826">
+    <value>ممکن است کدی در برخی اسمبلی‌ها به این نوع ارجاع دهد. آیا مطمئن هستید که می‌خواهید این نوع را حذف کنید؟</value>
+  </data>
+  <data name="Recreated_6827">
+    <value>هیچ نقطه توقفی در خط فعلی برای فعال یا غیرفعال کردن وجود ندارد.</value>
+  </data>
+  <data name="Recreated_6828">
+    <value>این گره محتوای قابل دیکامپایلی ندارد.</value>
+  </data>
+  <data name="Recreated_6829">
+    <value>وضعیت {0}.{1} تغییر کرد</value>
+  </data>
+  <data name="Recreated_6830">
+    <value>توکن (اعشاری یا هگز 0x):</value>
+  </data>
+  <data name="Recreated_6831">
+    <value>توکن 0x{0:X8} نمی‌تواند در این فایل نگاشت شود.</value>
+  </data>
+  <data name="Recreated_6832">
+    <value>توکن 0x{0:X8} در {1} یافت نشد.</value>
+  </data>
+  <data name="Recreated_6833">
+    <value>توکن {0} به {1} حل می‌شود (تعریف بارگذاری‌شده‌ای وجود ندارد).</value>
+  </data>
+  <data name="Recreated_6834">
+    <value>توکن {0} به {1} حل می‌شود، اما باز کردن آن ممکن نشد.</value>
+  </data>
+  <data name="Recreated_6835">
+    <value>بالا چپ</value>
+  </data>
+  <data name="Recreated_6836">
+    <value>حاشیه بالا (%)</value>
+  </data>
+  <data name="Recreated_6837">
+    <value>بالا راست</value>
+  </data>
+  <data name="Recreated_6838">
+    <value>TRACE;MY_SYMBOL</value>
+  </data>
+  <data name="Recreated_6839">
+    <value>رنگ شفاف</value>
+  </data>
+  <data name="Recreated_6840">
+    <value>ارجاع نوع: {0}</value>
+  </data>
+  <data name="Recreated_6841">
+    <value>ارجاع نوع: {0} (اسمبلی هدف بارگذاری نشده است)</value>
+  </data>
+  <data name="Recreated_6842">
+    <value>ارجاعات نوع — {0}</value>
+  </data>
+  <data name="Recreated_6843">
+    <value>ارجاعات نوع: {0}</value>
+  </data>
+  <data name="Recreated_6844">
+    <value>انواع:</value>
+  </data>
+  <data name="Recreated_6845">
+    <value>انواع: {0}</value>
+  </data>
+  <data name="Recreated_6846">
+    <value>زبان رابط کاربری روی پیش‌فرض سیستم‌عامل تنظیم شد.</value>
+  </data>
+  <data name="Recreated_6847">
+    <value>زبان رابط کاربری روی {0} تنظیم شد.</value>
+  </data>
+  <data name="Recreated_6848">
+    <value>رابط کاربری: Avalonia 12.2.2
+</value>
+  </data>
+  <data name="Recreated_6849">
+    <value>واگرد شد: {0}</value>
+  </data>
+  <data name="Recreated_6850">
+    <value>فرهنگ ناشناخته: {0}</value>
+  </data>
+  <data name="Recreated_6851">
+    <value>زبان ناشناخته: {0}</value>
+  </data>
+  <data name="Recreated_6852">
+    <value>موجودیت فراداده ناشناخته.</value>
+  </data>
+  <data name="Recreated_6853">
+    <value>پوسته ناشناخته: {0}</value>
+  </data>
+  <data name="Recreated_6854">
+    <value>پنجره ابزار ناشناخته: {0}</value>
+  </data>
+  <data name="Recreated_6855">
+    <value>داده پشتیبانی‌نشده</value>
+  </data>
+  <data name="Recreated_6856">
+    <value>جریان تصویر پشتیبانی‌نشده</value>
+  </data>
+  <data name="Recreated_6857">
+    <value>فقط بالا</value>
+  </data>
+  <data name="Recreated_6858">
+    <value>به‌روزرسانی در دسترس: v{0}</value>
+  </data>
+  <data name="Recreated_6859">
+    <value>به‌روزرسانی v{0} در دسترس است (نادیده گرفته شد).</value>
+  </data>
+  <data name="Recreated_6860">
+    <value>به‌روزرسانی v{0} در دسترس است.</value>
+  </data>
+  <data name="Recreated_6861">
+    <value>برچسب‌های نشانک به‌روزرسانی شدند.</value>
+  </data>
+  <data name="Recreated_6862">
+    <value>برچسب‌های {0} نشانک به‌روزرسانی شد.</value>
+  </data>
+  <data name="Recreated_6863">
+    <value>تزئین‌گرها با حروف بزرگ</value>
+  </data>
+  <data name="Recreated_6864">
+    <value>همه با حروف بزرگ</value>
+  </data>
+  <data name="Recreated_6865">
+    <value>ارقام هگز با حروف بزرگ</value>
+  </data>
+  <data name="Recreated_6866">
+    <value>کلیدواژه‌ها با حروف بزرگ</value>
+  </data>
+  <data name="Recreated_6867">
+    <value>یادنماها با حروف بزرگ</value>
+  </data>
+  <data name="Recreated_6868">
+    <value>پیشوندها با حروف بزرگ</value>
+  </data>
+  <data name="Recreated_6869">
+    <value>ثبات‌ها با حروف بزرگ</value>
+  </data>
+  <data name="Recreated_6870">
+    <value>استفاده از ارقام هگز با حروف کوچک (آفست)</value>
+  </data>
+  <data name="Recreated_6871">
+    <value>استفاده از ارقام هگز با حروف کوچک (مقادیر)</value>
+  </data>
+  <data name="Recreated_6872">
+    <value>استفاده از ورودی/خروجی حافظه‌نگاشته هنگام باز کردن فایل‌ها</value>
+  </data>
+  <data name="Recreated_6873">
+    <value>استفاده از شبه‌عملیات</value>
+  </data>
+  <data name="Recreated_6874">
+    <value>مقدار / رشته</value>
+  </data>
+  <data name="Recreated_6875">
+    <value>قالب مقدار</value>
+  </data>
+  <data name="Recreated_6876">
+    <value>VB — پیشرفته</value>
+  </data>
+  <data name="Recreated_6877">
+    <value>VB — عمومی</value>
+  </data>
+  <data name="Recreated_6878">
+    <value>VB — نوارهای پیمایش</value>
+  </data>
+  <data name="Recreated_6879">
+    <value>VB — سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_6880">
+    <value>نسخه: {0}</value>
+  </data>
+  <data name="Recreated_6881">
+    <value>آفست عمودی</value>
+  </data>
+  <data name="Recreated_6882">
+    <value>ویژوال بیسیک</value>
+  </data>
+  <data name="Recreated_6883">
+    <value>Visual Basic تعاملی</value>
+  </data>
+  <data name="Recreated_6884">
+    <value>در حالت غیرفعال (پیش‌فرض)، فایل‌ها در حافظه خوانده می‌شوند؛ در حالت فعال، فایل‌ها هنگام باز شدن حافظه‌نگاشته می‌شوند.</value>
+  </data>
+  <data name="Recreated_6885">
+    <value>کل ماژول — {0}</value>
+  </data>
+  <data name="Recreated_6886">
+    <value>یکپارچه‌سازی کاوشگر ویندوز (منوی زمینه "باز کردن با dnSpy")</value>
+  </data>
+  <data name="Recreated_6887">
+    <value>یکپارچه‌سازی کاوشگر ویندوز فقط در ویندوز پشتیبانی می‌شود.</value>
+  </data>
+  <data name="Recreated_6888">
+    <value>گلیف‌های بصری شکستن خط</value>
+  </data>
+  <data name="Recreated_6889">
+    <value>شما آخرین نسخه را اجرا می‌کنید (v{0}).</value>
+  </data>
+  <data name="Recreated_6890">
+    <value>{0:N0} بایت  ·  نمای هگز</value>
+  </data>
+  <data name="Recreated_6891">
+    <value>{0:N0} خط  ·  BAML دیکامپایل‌شده به XAML</value>
+  </data>
+  <data name="Recreated_6892">
+    <value>{0:N0} خط  ·  نمای کلی PE / فراداده</value>
+  </data>
+  <data name="Recreated_6893">
+    <value>{0:N0} خط  ·  پیش‌نمایش منبع</value>
+  </data>
+  <data name="Recreated_6894">
+    <value>{0} (ردیف فراداده {1}؛ تعریفی در اسمبلی‌های بارگذاری‌شده در دسترس نیست).</value>
+  </data>
+  <data name="Recreated_6895">
+    <value>{0} بایت</value>
+  </data>
+  <data name="Recreated_6896">
+    <value>سبک کد {0}</value>
+  </data>
+  <data name="Recreated_6897">
+    <value>ایجاد {0} لغو شد.</value>
+  </data>
+  <data name="Recreated_6898">
+    <value>{0} مورد رهاشده توسط فیلتر موارد کشیده‌شده نادیده گرفته شد ({1}).</value>
+  </data>
+  <data name="Recreated_6899">
+    <value>{0} مورد رهاشده توسط فیلتر موارد کشیده‌شده نادیده گرفته شد.</value>
+  </data>
+  <data name="Recreated_6900">
+    <value>{0} افزونه ({1} فعال، {2} غیرفعال)، {3} ناموفق.</value>
+  </data>
+  <data name="Recreated_6901">
+    <value>{0} افزونه از اسمبلی‌های افزونه داخلی و پوشه افزونه‌ها بارگذاری شد.</value>
+  </data>
+  <data name="Recreated_6902">
+    <value>{0} ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_6903">
+    <value>فایل {0}</value>
+  </data>
+  <data name="Recreated_6904">
+    <value>{0} منبعی ندارد.</value>
+  </data>
+  <data name="Recreated_6905">
+    <value>{0} هیچ {1} ندارد.</value>
+  </data>
+  <data name="Recreated_6906">
+    <value>{0} در {1}. برای ماندگاری تغییر، اسمبلی را ذخیره کنید.</value>
+  </data>
+  <data name="Recreated_6907">
+    <value>{0} تعاملی انتخاب شد.</value>
+  </data>
+  <data name="Recreated_6908">
+    <value>{0} از قبل بارگذاری شده است.</value>
+  </data>
+  <data name="Recreated_6909">
+    <value>{0} فقط در حافظه است؛ قبل از بارگذاری مجدد آن را ذخیره کنید.</value>
+  </data>
+  <data name="Recreated_6910">
+    <value>نام {0}:</value>
+  </data>
+  <data name="Recreated_6911">
+    <value>{0} فرایند ({1} .NET) · {2} نشست</value>
+  </data>
+  <data name="Recreated_6912">
+    <value>{0} — پیشرفته</value>
+  </data>
+  <data name="Recreated_6913">
+    <value>{0} — دودویی، {1} بایت</value>
+  </data>
+  <data name="Recreated_6914">
+    <value>{0} — تصویر، {1} بایت</value>
+  </data>
+  <data name="Recreated_6915">
+    <value>{0} — ImageListStreamer، {1} تصویر، {2}x{3}</value>
+  </data>
+  <data name="Recreated_6916">
+    <value>{0} — تهی</value>
+  </data>
+  <data name="Recreated_6917">
+    <value>{0} — نوارهای پیمایش</value>
+  </data>
+  <data name="Recreated_6918">
+    <value>{0} — تصویر سریال‌شده، {1} بایت</value>
+  </data>
+  <data name="Recreated_6919">
+    <value>{0} — رشته، {1} نویسه</value>
+  </data>
+  <data name="Recreated_6920">
+    <value>{0} — سربرگ‌ها</value>
+  </data>
+  <data name="Recreated_6921">
+    <value>{0} — متن، {1} بایت</value>
+  </data>
+  <data name="Recreated_6922">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="Recreated_6923">
+    <value>{0}/{1} در 0x{2:X}</value>
+  </data>
+  <data name="Recreated_6924">
+    <value>{0}: میزبان گفتگوی فراداده متصل نیست.</value>
+  </data>
+  <data name="Recreated_6925">
+    <value>{0}: ابتدا یک گره مناسب در کاوشگر اسمبلی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_6926">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Recreated_6927">
+    <value>زبان سیستم‌عامل</value>
+  </data>
+  <data name="Recreated_6928">
+    <value>نمایشگر متن (نمایشگر اسناد)</value>
+  </data>
+  <data name="Recreated_6929">
+    <value>پنجره خروجی (ثبت‌کننده)</value>
+  </data>
+  <data name="Recreated_6930">
+    <value>Masm</value>
+  </data>
+  <data name="Recreated_6931">
+    <value>Nasm</value>
+  </data>
+  <data name="Recreated_6932">
+    <value>تیره</value>
+  </data>
+  <data name="Recreated_6933">
+    <value>روشن</value>
+  </data>
+  <data name="Recreated_6934">
+    <value>آبی</value>
+  </data>
+  <data name="Recreated_6935">
+    <value>کنتراست بالا</value>
+  </data>
+  <data name="Recreated_6936">
+    <value>نوشتن بدنه بازگشت true</value>
+  </data>
+  <data name="Recreated_6937">
+    <value>نوشتن بدنه بازگشت false</value>
+  </data>
+  <data name="Recreated_6938">
+    <value>نوشتن بدنه خالی</value>
+  </data>
+  <data name="Recreated_6939">
+    <value>کپی بدنه رویه</value>
+  </data>
+  <data name="Recreated_6940">
+    <value>جای‌گذاری بدنه رویه</value>
+  </data>
+  <data name="Recreated_6941">
+    <value>خط فرمان</value>
+  </data>
 </root>
