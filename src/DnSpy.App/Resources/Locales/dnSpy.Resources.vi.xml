@@ -5836,4 +5836,5531 @@ Cũng chấp nhận: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&
 <data name="Recreated_5264">
     <value>Không có điểm dừng tại dòng này để bật hoặc tắt.</value>
   </data>
+<data name="Recreated_3000">
+    <value>Chính</value>
+  </data>
+<data name="Recreated_3001">
+    <value>Namespace (trống = toàn cục)</value>
+  </data>
+<data name="Recreated_3002">
+    <value>Tên kiểu</value>
+  </data>
+<data name="Recreated_3003">
+    <value>Kích thước đóng gói</value>
+  </data>
+<data name="Recreated_3004">
+    <value>Tùy chọn (0-65535)</value>
+  </data>
+<data name="Recreated_3005">
+    <value>Kích thước lớp</value>
+  </data>
+<data name="Recreated_3006">
+    <value>Byte tùy chọn</value>
+  </data>
+<data name="Recreated_3007">
+    <value>Loại</value>
+  </data>
+<data name="Recreated_3008">
+    <value>Khả kiến</value>
+  </data>
+<data name="Recreated_3009">
+    <value>Bố cục</value>
+  </data>
+<data name="Recreated_3010">
+    <value>Ngữ nghĩa</value>
+  </data>
+<data name="Recreated_3011">
+    <value>Định dạng chuỗi</value>
+  </data>
+<data name="Recreated_3012">
+    <value>Định dạng tùy chỉnh</value>
+  </data>
+<data name="Recreated_3013">
+    <value>Cờ</value>
+  </data>
+<data name="Recreated_3014">
+    <value>Trừu tượng</value>
+  </data>
+<data name="Recreated_3015">
+    <value>Niêm phong</value>
+  </data>
+<data name="Recreated_3016">
+    <value>Có thể tuần tự hóa</value>
+  </data>
+<data name="Recreated_3017">
+    <value>Nhập</value>
+  </data>
+<data name="Recreated_3018">
+    <value>Trình chuyển tiếp</value>
+  </data>
+<data name="Recreated_3019">
+    <value>Tên phương thức</value>
+  </data>
+<data name="Recreated_3020">
+    <value>Quyền truy cập</value>
+  </data>
+<data name="Recreated_3021">
+    <value>Bố cục Vtable</value>
+  </data>
+<data name="Recreated_3022">
+    <value>Loại mã</value>
+  </data>
+<data name="Recreated_3023">
+    <value>Được quản lý</value>
+  </data>
+<data name="Recreated_3024">
+    <value>Thuộc tính phương thức</value>
+  </data>
+<data name="Recreated_3025">
+    <value>Tĩnh</value>
+  </data>
+<data name="Recreated_3026">
+    <value>Cuối cùng</value>
+  </data>
+<data name="Recreated_3027">
+    <value>Ảo</value>
+  </data>
+<data name="Recreated_3028">
+    <value>Thuộc tính triển khai</value>
+  </data>
+<data name="Recreated_3029">
+    <value>Kiểu trả về, quy ước gọi và tham số được sửa ở các tab Chữ ký và Tham số. Phương thức mới nhận thân mặc định an toàn (ret cho void, ngược lại throw null). Khi sửa, thân phương thức hiện có được giữ nguyên.</value>
+  </data>
+<data name="Recreated_3030">
+    <value>Tên trường</value>
+  </data>
+<data name="Recreated_3031">
+    <value>Kiểu trường được chọn ở tab Kiểu Trường.</value>
+  </data>
+<data name="Recreated_3032">
+    <value>Hằng</value>
+  </data>
+<data name="Recreated_3033">
+    <value>Có hằng / giá trị mặc định</value>
+  </data>
+<data name="Recreated_3034">
+    <value>Giá trị hằng</value>
+  </data>
+<data name="Recreated_3035">
+    <value>Độ lệch trường</value>
+  </data>
+<data name="Recreated_3036">
+    <value>Độ lệch rõ ràng tùy chọn</value>
+  </data>
+<data name="Recreated_3037">
+    <value>RVA trường tùy chọn</value>
+  </data>
+<data name="Recreated_3038">
+    <value>Giá trị ban đầu (hex)</value>
+  </data>
+<data name="Recreated_3039">
+    <value>Tên thuộc tính</value>
+  </data>
+<data name="Recreated_3040">
+    <value>Kiểu thuộc tính, chữ ký và tham số chỉ mục được sửa ở tab Chữ ký; getter, setter và các phương thức khác có tab riêng.</value>
+  </data>
+<data name="Recreated_3041">
+    <value>Giá trị mặc định</value>
+  </data>
+<data name="Recreated_3042">
+    <value>Tên sự kiện</value>
+  </data>
+<data name="Recreated_3043">
+    <value>Kiểu sự kiện được sửa ở tab Kiểu Sự kiện; phương thức Add/Invoke/Remove và các phương thức khác nằm ở tab Phương thức.</value>
+  </data>
+<data name="Recreated_3044">
+    <value>Tên assembly</value>
+  </data>
+<data name="Recreated_3045">
+    <value>Văn hóa</value>
+  </data>
+<data name="Recreated_3046">
+    <value>Thuật toán băm</value>
+  </data>
+<data name="Recreated_3047">
+    <value>Kiến trúc bộ xử lý</value>
+  </data>
+<data name="Recreated_3048">
+    <value>Kiểu nội dung</value>
+  </data>
+<data name="Recreated_3049">
+    <value>Khóa công khai (hex)</value>
+  </data>
+<data name="Recreated_3050">
+    <value>Hex khóa công khai tùy chọn</value>
+  </data>
+<data name="Recreated_3051">
+    <value>Mở Tệp…</value>
+  </data>
+<data name="Recreated_3052">
+    <value>Cờ PublicKey</value>
+  </data>
+<data name="Recreated_3053">
+    <value>Có thể chuyển hướng</value>
+  </data>
+<data name="Recreated_3054">
+    <value>Loại mô-đun</value>
+  </data>
+<data name="Recreated_3055">
+    <value>Phiên bản .NET</value>
+  </data>
+<data name="Recreated_3056">
+    <value>Mới</value>
+  </data>
+<data name="Recreated_3057">
+    <value>Điểm vào</value>
+  </data>
+<data name="Recreated_3058">
+    <value>RVA gốc</value>
+  </data>
+<data name="Recreated_3059">
+    <value>Tên tài nguyên</value>
+  </data>
+<data name="Recreated_3060">
+    <value>Loại tài nguyên</value>
+  </data>
+<data name="Recreated_3061">
+    <value>Dữ liệu nhúng (hex)</value>
+  </data>
+<data name="Recreated_3062">
+    <value>Byte tài nguyên dạng hex</value>
+  </data>
+<data name="Recreated_3063">
+    <value>Chọn…</value>
+  </data>
+<data name="Recreated_3064">
+    <value>Mã thông báo khóa công khai</value>
+  </data>
+<data name="Recreated_3065">
+    <value>Tên tệp</value>
+  </data>
+<data name="Recreated_3066">
+    <value>Hàm băm tệp (hex)</value>
+  </data>
+<data name="Recreated_3067">
+    <value>Tệp không chứa metadata</value>
+  </data>
+<data name="Recreated_3068">
+    <value>Kiểu Cơ sở</value>
+  </data>
+<data name="Recreated_3069">
+    <value>Kiểu cơ sở (để trống cho giao diện hoặc không có kiểu cơ sở)</value>
+  </data>
+<data name="Recreated_3070">
+    <value>Trình chọn kiểu hỗ trợ kiểu mô-đun, tham chiếu kiểu, kiểu System, kiểu lồng nhau, mảng, thể hiện generic, con trỏ và byref.</value>
+  </data>
+<data name="Recreated_3071">
+    <value>Giao diện</value>
+  </data>
+<data name="Recreated_3072">
+    <value>Thêm Giao diện</value>
+  </data>
+<data name="Recreated_3073">
+    <value>Mỗi triển khai giao diện có thể mang thuộc tính tùy chỉnh riêng.</value>
+  </data>
+<data name="Recreated_3074">
+    <value>Xóa</value>
+  </data>
+<data name="Recreated_3075">
+    <value>Thêm Thuộc tính</value>
+  </data>
+<data name="Recreated_3076">
+    <value>Thêm Đối số</value>
+  </data>
+<data name="Recreated_3077">
+    <value>Chữ ký</value>
+  </data>
+<data name="Recreated_3078">
+    <value>Quy ước gọi</value>
+  </data>
+<data name="Recreated_3079">
+    <value>HasThis (thể hiện)</value>
+  </data>
+<data name="Recreated_3080">
+    <value>Chỉ số Sentinel (tùy chọn)</value>
+  </data>
+<data name="Recreated_3081">
+    <value>Generic (quy ước gọi)</value>
+  </data>
+<data name="Recreated_3082">
+    <value>Số lượng tham số generic</value>
+  </data>
+<data name="Recreated_3083">
+    <value>Kiểu thuộc tính</value>
+  </data>
+<data name="Recreated_3084">
+    <value>Kiểu tham số chỉ mục (phân tách bằng dấu phẩy)</value>
+  </data>
+<data name="Recreated_3085">
+    <value>Kiểu tham số chỉ mục phân tách bằng dấu phẩy tùy chọn</value>
+  </data>
+<data name="Recreated_3086">
+    <value>Quy ước gọi HasThis tuân theo hộp kiểm Tĩnh ở tab Chính.</value>
+  </data>
+<data name="Recreated_3087">
+    <value>Kiểu Trường</value>
+  </data>
+<data name="Recreated_3088">
+    <value>Kiểu trường</value>
+  </data>
+<data name="Recreated_3089">
+    <value>Kiểu Sự kiện</value>
+  </data>
+<data name="Recreated_3090">
+    <value>Kiểu trình xử lý sự kiện</value>
+  </data>
+<data name="Recreated_3091">
+    <value>Các hàm lấy</value>
+  </data>
+<data name="Recreated_3092">
+    <value>Hàm lấy</value>
+  </data>
+<data name="Recreated_3093">
+    <value>Xóa</value>
+  </data>
+<data name="Recreated_3094">
+    <value>Thêm Getter Bổ sung</value>
+  </data>
+<data name="Recreated_3095">
+    <value>Các hàm gán</value>
+  </data>
+<data name="Recreated_3096">
+    <value>Hàm gán</value>
+  </data>
+<data name="Recreated_3097">
+    <value>Thêm Setter Bổ sung</value>
+  </data>
+<data name="Recreated_3098">
+    <value>Phương thức Khác</value>
+  </data>
+<data name="Recreated_3099">
+    <value>Thêm Phương thức</value>
+  </data>
+<data name="Recreated_3100">
+    <value>Kích hoạt/Gọi</value>
+  </data>
+<data name="Recreated_3101">
+    <value>Phương thức khác</value>
+  </data>
+<data name="Recreated_3102">
+    <value>Tham số</value>
+  </data>
+<data name="Recreated_3103">
+    <value>Thêm Tham số</value>
+  </data>
+<data name="Recreated_3104">
+    <value>Thuộc tính In / Out / Optional và giá trị mặc định được áp dụng cho hàng metadata của tham số.</value>
+  </data>
+<data name="Recreated_3105">
+    <value>Kiểu (int, List&lt;string&gt;, ref int)</value>
+  </data>
+<data name="Recreated_3106">
+    <value>Kiểu…</value>
+  </data>
+<data name="Recreated_3107">
+    <value>Lên</value>
+  </data>
+<data name="Recreated_3108">
+    <value>Xuống</value>
+  </data>
+<data name="Recreated_3109">
+    <value>Thứ tự</value>
+  </data>
+<data name="Recreated_3110">
+    <value>Vào</value>
+  </data>
+<data name="Recreated_3111">
+    <value>Ra</value>
+  </data>
+<data name="Recreated_3112">
+    <value>Tùy chọn</value>
+  </data>
+<data name="Recreated_3113">
+    <value>Giá trị trả về</value>
+  </data>
+<data name="Recreated_3114">
+    <value>Kiểu native marshal</value>
+  </data>
+<data name="Recreated_3115">
+    <value>Dữ liệu thô (hex)</value>
+  </data>
+<data name="Recreated_3116">
+    <value>Kích thước</value>
+  </data>
+<data name="Recreated_3117">
+    <value>Kích thước tùy chọn</value>
+  </data>
+<data name="Recreated_3118">
+    <value>Kiểu biến thể</value>
+  </data>
+<data name="Recreated_3119">
+    <value>Kiểu con do người dùng định nghĩa</value>
+  </data>
+<data name="Recreated_3120">
+    <value>Kiểu tùy chọn</value>
+  </data>
+<data name="Recreated_3121">
+    <value>Kiểu phần tử</value>
+  </data>
+<data name="Recreated_3122">
+    <value>Số tham số</value>
+  </data>
+<data name="Recreated_3123">
+    <value>Số phần tử</value>
+  </data>
+<data name="Recreated_3124">
+    <value>Tên kiểu native</value>
+  </data>
+<data name="Recreated_3125">
+    <value>Bộ marshal tùy chỉnh</value>
+  </data>
+<data name="Recreated_3126">
+    <value>Giá trị cookie</value>
+  </data>
+<data name="Recreated_3127">
+    <value>Chỉ số tham số IID</value>
+  </data>
+<data name="Recreated_3128">
+    <value>Thuộc tính tùy chỉnh của tham số</value>
+  </data>
+<data name="Recreated_3129">
+    <value>Chọn Hàm tạo…</value>
+  </data>
+<data name="Recreated_3130">
+    <value>Hex blob thuộc tính thô</value>
+  </data>
+<data name="Recreated_3131">
+    <value>Đối số hàm tạo</value>
+  </data>
+<data name="Recreated_3132">
+    <value>Liệt kê…</value>
+  </data>
+<data name="Recreated_3133">
+    <value>Chọn giá trị thành viên enum</value>
+  </data>
+<data name="Recreated_3134">
+    <value>Đối số có tên (trường / thuộc tính)</value>
+  </data>
+<data name="Recreated_3135">
+    <value>Thêm Đối số Có tên</value>
+  </data>
+<data name="Recreated_3136">
+    <value>Thêm Thuộc tính Tham số</value>
+  </data>
+<data name="Recreated_3137">
+    <value>Tham số Generic</value>
+  </data>
+<data name="Recreated_3138">
+    <value>Thêm Tham số Generic</value>
+  </data>
+<data name="Recreated_3139">
+    <value>Ràng buộc là tên kiểu phân tách bằng dấu phẩy; tên tham số generic có thể được thành viên tham chiếu.</value>
+  </data>
+<data name="Recreated_3140">
+    <value>Tên tham số generic</value>
+  </data>
+<data name="Recreated_3141">
+    <value>Ràng buộc (phân tách bằng dấu phẩy, ví dụ System.IDisposable)</value>
+  </data>
+<data name="Recreated_3142">
+    <value>Ràng buộc cơ sở Kind (ví dụ System.ValueType) — tùy chọn</value>
+  </data>
+<data name="Recreated_3143">
+    <value>Thuộc tính tùy chỉnh của tham số generic</value>
+  </data>
+<data name="Recreated_3144">
+    <value>Thêm Thuộc tính Tham số Generic</value>
+  </data>
+<data name="Recreated_3145">
+    <value>Kiểu Marshal</value>
+  </data>
+<data name="Recreated_3146">
+    <value>Bật mô tả marshal (HasFieldMarshal)</value>
+  </data>
+<data name="Recreated_3147">
+    <value>Kiểu native</value>
+  </data>
+<data name="Recreated_3148">
+    <value>Bật ánh xạ P/Invoke</value>
+  </data>
+<data name="Recreated_3149">
+    <value>Tên hàm</value>
+  </data>
+<data name="Recreated_3150">
+    <value>DLL mô-đun</value>
+  </data>
+<data name="Recreated_3151">
+    <value>Không đổi tên</value>
+  </data>
+<data name="Recreated_3152">
+    <value>Hỗ trợ LastError</value>
+  </data>
+<data name="Recreated_3153">
+    <value>Khớp tốt nhất</value>
+  </data>
+<data name="Recreated_3154">
+    <value>Ném khi ký tự không ánh xạ được</value>
+  </data>
+<data name="Recreated_3155">
+    <value>Ghi đè</value>
+  </data>
+<data name="Recreated_3156">
+    <value>Thêm Ghi đè</value>
+  </data>
+<data name="Recreated_3157">
+    <value>Khai báo</value>
+  </data>
+<data name="Recreated_3158">
+    <value>Thân</value>
+  </data>
+<data name="Recreated_3159">
+    <value>Thuộc tính Tùy chỉnh</value>
+  </data>
+<data name="Recreated_3160">
+    <value>Thêm Thuộc tính Tùy chỉnh</value>
+  </data>
+<data name="Recreated_3161">
+    <value>Thêm Đối số</value>
+  </data>
+<data name="Recreated_3162">
+    <value>Thêm Đối số Có tên</value>
+  </data>
+<data name="Recreated_3163">
+    <value>Khai báo Bảo mật</value>
+  </data>
+<data name="Recreated_3164">
+    <value>Thêm Khai báo Bảo mật</value>
+  </data>
+<data name="Recreated_3165">
+    <value>Hành động</value>
+  </data>
+<data name="Recreated_3166">
+    <value>Thuộc tính</value>
+  </data>
+<data name="Recreated_3167">
+    <value>XML (phiên bản 1)</value>
+  </data>
+<data name="Recreated_3168">
+    <value>XML tập quyền</value>
+  </data>
+<data name="Recreated_3169">
+    <value>Thêm Thuộc tính Bảo mật</value>
+  </data>
+<data name="Recreated_3170">
+    <value>Phiên bản runtime</value>
+  </data>
+<data name="Recreated_3171">
+    <value>Phiên bản header</value>
+  </data>
+<data name="Recreated_3172">
+    <value>Máy</value>
+  </data>
+<data name="Recreated_3173">
+    <value>Đặc điểm</value>
+  </data>
+<data name="Recreated_3174">
+    <value>Đã lược bỏ Relocs</value>
+  </data>
+<data name="Recreated_3175">
+    <value>Ảnh thực thi</value>
+  </data>
+<data name="Recreated_3176">
+    <value>Đã lược bỏ số dòng</value>
+  </data>
+<data name="Recreated_3177">
+    <value>Đã lược bỏ ký hiệu cục bộ</value>
+  </data>
+<data name="Recreated_3178">
+    <value>Cắt WS tích cực</value>
+  </data>
+<data name="Recreated_3179">
+    <value>Nhận biết địa chỉ lớn</value>
+  </data>
+<data name="Recreated_3180">
+    <value>Dự trữ 0040h</value>
+  </data>
+<data name="Recreated_3181">
+    <value>Byte đảo ngược Lo</value>
+  </data>
+<data name="Recreated_3182">
+    <value>Máy 32-bit</value>
+  </data>
+<data name="Recreated_3183">
+    <value>Đã lược bỏ gỡ lỗi</value>
+  </data>
+<data name="Recreated_3184">
+    <value>Có thể tháo rời chạy từ swap</value>
+  </data>
+<data name="Recreated_3185">
+    <value>Net chạy từ swap</value>
+  </data>
+<data name="Recreated_3186">
+    <value>Thư viện DLL</value>
+  </data>
+<data name="Recreated_3187">
+    <value>Chỉ hệ thống trở lên</value>
+  </data>
+<data name="Recreated_3188">
+    <value>Byte đảo ngược Hi</value>
+  </data>
+<data name="Recreated_3189">
+    <value>VA entropy cao</value>
+  </data>
+<data name="Recreated_3190">
+    <value>Cơ sở động</value>
+  </data>
+<data name="Recreated_3191">
+    <value>Buộc toàn vẹn</value>
+  </data>
+<data name="Recreated_3192">
+    <value>Tương thích NX</value>
+  </data>
+<data name="Recreated_3193">
+    <value>Không cô lập</value>
+  </data>
+<data name="Recreated_3194">
+    <value>Không SEH</value>
+  </data>
+<data name="Recreated_3195">
+    <value>Không Bind</value>
+  </data>
+<data name="Recreated_3196">
+    <value>Trình điều khiển WDM</value>
+  </data>
+<data name="Recreated_3197">
+    <value>Bảo vệ CF</value>
+  </data>
+<data name="Recreated_3198">
+    <value>Nhận biết Terminal Server</value>
+  </data>
+<data name="Recreated_3199">
+    <value>Khôi phục giá trị tùy chọn gốc</value>
+  </data>
+<data name="Recreated_3200">
+    <value>Tên mới</value>
+  </data>
+<data name="Recreated_3201">
+    <value>Sao chép tên</value>
+  </data>
+<data name="Recreated_3202">
+    <value>Sửa Lệnh IL</value>
+  </data>
+<data name="Recreated_3203">
+    <value>Loại mã:</value>
+  </data>
+<data name="Recreated_3204">
+    <value>Loại thân phương thức (Không / CIL / Native)</value>
+  </data>
+<data name="Recreated_3205">
+    <value>Độ sâu ngăn xếp đánh giá tối đa</value>
+  </data>
+<data name="Recreated_3206">
+    <value>Tính lại</value>
+  </data>
+<data name="Recreated_3207">
+    <value>Tính số giá trị ngăn xếp cần và ghi vào MaxStack</value>
+  </data>
+<data name="Recreated_3208">
+    <value>Không thể sửa thân phương thức này dưới dạng CIL.</value>
+  </data>
+<data name="Recreated_3209">
+    <value>Lệnh</value>
+  </data>
+<data name="Recreated_3210">
+    <value>Giữ MaxStack Cũ</value>
+  </data>
+<data name="Recreated_3211">
+    <value>Không tính lại giá trị MaxStack khi lưu tệp</value>
+  </data>
+<data name="Recreated_3212">
+    <value>Khởi tạo Biến cục bộ</value>
+  </data>
+<data name="Recreated_3213">
+    <value>Tối ưu Macro</value>
+  </data>
+<data name="Recreated_3214">
+    <value>Nén lệnh và nhánh thành dạng ngắn khi dựng thân</value>
+  </data>
+<data name="Recreated_3215">
+    <value>Nới Nhánh Ngắn</value>
+  </data>
+<data name="Recreated_3216">
+    <value>Tự động mở rộng nhánh ngắn khi đích nằm ngoài phạm vi</value>
+  </data>
+<data name="Recreated_3217">
+    <value>Được tính từ ảnh đã tải; chỉ đọc</value>
+  </data>
+<data name="Recreated_3218">
+    <value>RVA Header (đã tính, chỉ đọc)</value>
+  </data>
+<data name="Recreated_3219">
+    <value>Độ lệch Header (đã tính, chỉ đọc)</value>
+  </data>
+<data name="Recreated_3220">
+    <value>RVA (đã tính, chỉ đọc)</value>
+  </data>
+<data name="Recreated_3221">
+    <value>Độ lệch tệp (đã tính, chỉ đọc)</value>
+  </data>
+<data name="Recreated_3222">
+    <value>Thêm một lệnh nop mới sau lệnh đã chọn</value>
+  </data>
+<data name="Recreated_3223">
+    <value>Chèn Trước</value>
+  </data>
+<data name="Recreated_3224">
+    <value>Thêm một lệnh nop mới trước lệnh đã chọn</value>
+  </data>
+<data name="Recreated_3225">
+    <value>Di chuyển Lên</value>
+  </data>
+<data name="Recreated_3226">
+    <value>Di chuyển Xuống</value>
+  </data>
+<data name="Recreated_3227">
+    <value>Nhân bản</value>
+  </data>
+<data name="Recreated_3228">
+    <value>Thay lệnh bằng nop</value>
+  </data>
+<data name="Recreated_3229">
+    <value>Thay lệnh bằng số lượng nop bằng kích thước của nó</value>
+  </data>
+<data name="Recreated_3230">
+    <value>Đảo Nhánh</value>
+  </data>
+<data name="Recreated_3231">
+    <value>Chuyển nhánh có điều kiện thành pop(s) cộng với nhánh vô điều kiện</value>
+  </data>
+<data name="Recreated_3232">
+    <value>Thay (các) lệnh đã chọn bằng lệnh pop (giữ cân bằng ngăn xếp) và đẩy giá trị mặc định nếu cần</value>
+  </data>
+<data name="Recreated_3233">
+    <value>Đơn giản hóa Tất cả</value>
+  </data>
+<data name="Recreated_3234">
+    <value>Mở rộng macro và nhánh ngắn</value>
+  </data>
+<data name="Recreated_3235">
+    <value>Tối ưu hóa Tất cả</value>
+  </data>
+<data name="Recreated_3236">
+    <value>Thu gọn macro và nhánh khi hợp lệ</value>
+  </data>
+<data name="Recreated_3237">
+    <value>Sửa Chữ ký…</value>
+  </data>
+<data name="Recreated_3238">
+    <value>Sửa chữ ký MemberRef/MethodSpec/TypeSpec/StandAloneSig đã chọn (hoặc tạo mới)</value>
+  </data>
+<data name="Recreated_3239">
+    <value>Toán hạng Mới…</value>
+  </data>
+<data name="Recreated_3240">
+    <value>Tạo TypeSpec/MemberRef/MethodSpec/StandAloneSig mới hoặc chọn toán hạng token hiện có</value>
+  </data>
+<data name="Recreated_3241">
+    <value>Tìm:</value>
+  </data>
+<data name="Recreated_3242">
+    <value>IL_0004, 0x0A, chỉ số, mã lệnh hoặc văn bản toán hạng</value>
+  </data>
+<data name="Recreated_3243">
+    <value>Chỉ số</value>
+  </data>
+<data name="Recreated_3244">
+    <value>Nhãn</value>
+  </data>
+<data name="Recreated_3245">
+    <value>Ngăn xếp</value>
+  </data>
+<data name="Recreated_3246">
+    <value>Toán hạng</value>
+  </data>
+<data name="Recreated_3247">
+    <value>Chọn chuỗi người dùng từ mô-đun</value>
+  </data>
+<data name="Recreated_3248">
+    <value>Token metadata (0x...) hoặc tên thành viên</value>
+  </data>
+<data name="Recreated_3249">
+    <value>Chọn token metadata hiện có</value>
+  </data>
+<data name="Recreated_3250">
+    <value>Tạo TypeSpec, MemberRef, MethodSpec hoặc StandAloneSig mới</value>
+  </data>
+<data name="Recreated_3251">
+    <value>Biến cục bộ</value>
+  </data>
+<data name="Recreated_3252">
+    <value>Thêm Biến cục bộ</value>
+  </data>
+<data name="Recreated_3253">
+    <value>Xóa Biến cục bộ</value>
+  </data>
+<data name="Recreated_3254">
+    <value>Sửa Kiểu Biến cục bộ…</value>
+  </data>
+<data name="Recreated_3255">
+    <value>Mở trình sửa chữ ký kiểu đầy đủ cho biến cục bộ đã chọn</value>
+  </data>
+<data name="Recreated_3256">
+    <value>Kiểu dùng tên kiểu phong cách C# (int, string, List&lt;int&gt;, ref int, byte*). Pinned bao kiểu bằng bổ ngữ pinned.</value>
+  </data>
+<data name="Recreated_3257">
+    <value>Đã ghim</value>
+  </data>
+<data name="Recreated_3258">
+    <value>Biến cục bộ pinned</value>
+  </data>
+<data name="Recreated_3259">
+    <value>Do trình biên dịch tạo / ẩn với trình gỡ lỗi</value>
+  </data>
+<data name="Recreated_3260">
+    <value>Trình xử lý Ngoại lệ</value>
+  </data>
+<data name="Recreated_3261">
+    <value>Thêm Trình xử lý</value>
+  </data>
+<data name="Recreated_3262">
+    <value>Xóa Trình xử lý</value>
+  </data>
+<data name="Recreated_3263">
+    <value>Chỉ số điểm cuối là chỉ số lệnh; để trống nghĩa là cuối phương thức (TryEnd/HandlerEnd) hoặc không dùng. Trình xử lý Filter cần FilterStart và Trình xử lý Catch cần kiểu Catch.</value>
+  </data>
+<data name="Recreated_3264">
+    <value>Xác thực</value>
+  </data>
+<data name="Recreated_3265">
+    <value>Các vấn đề tìm thấy trong thân phương thức. Áp dụng bị chặn khi có lỗi; cảnh báo (như lệnh không thể đến được) không chặn áp dụng. Nhấp Đi để chọn lệnh.</value>
+  </data>
+<data name="Recreated_3266">
+    <value>Mức độ</value>
+  </data>
+<data name="Recreated_3267">
+    <value>Vấn đề</value>
+  </data>
+<data name="Recreated_3268">
+    <value>Đi</value>
+  </data>
+<data name="Recreated_3269">
+    <value>Sao chép byte IL thô của lệnh đã chọn (hoặc toàn phương thức) dưới dạng hex</value>
+  </data>
+<data name="Recreated_3270">
+    <value>Sửa Đích Switch</value>
+  </data>
+<data name="Recreated_3271">
+    <value>Đích switch (mỗi trường hợp một đích, theo thứ tự):</value>
+  </data>
+<data name="Recreated_3272">
+    <value>Chọn lệnh đích</value>
+  </data>
+<data name="Recreated_3273">
+    <value>Thêm Đích</value>
+  </data>
+<data name="Recreated_3274">
+    <value>Chọn Token Metadata</value>
+  </data>
+<data name="Recreated_3275">
+    <value>Chọn token metadata</value>
+  </data>
+<data name="Recreated_3276">
+    <value>Lọc theo token, loại hoặc tên thành viên.</value>
+  </data>
+<data name="Recreated_3277">
+    <value>Lọc (0x06000001, tên, loại)…</value>
+  </data>
+<data name="Recreated_3278">
+    <value>Hoàn tác (Ctrl+Z)</value>
+  </data>
+<data name="Recreated_3279">
+    <value>Làm lại (Ctrl+Y)</value>
+  </data>
+<data name="Recreated_3280">
+    <value>Khôi phục mã gốc</value>
+  </data>
+<data name="Recreated_3281">
+    <value>Khôi phục mã nguồn gốc</value>
+  </data>
+<data name="Recreated_3282">
+    <value>Chỉ khớp toàn bộ từ (ranh giới định danh Unicode)</value>
+  </data>
+<data name="Recreated_3283">
+    <value>Diễn giải truy vấn như biểu thức chính quy</value>
+  </data>
+<data name="Recreated_3284">
+    <value>Kết quả khớp trước</value>
+  </data>
+<data name="Recreated_3285">
+    <value>Kết quả khớp tiếp theo</value>
+  </data>
+<data name="Recreated_3286">
+    <value>Đang biên dịch ngược</value>
+  </data>
+<data name="Recreated_3287">
+    <value>Lọc chẩn đoán (mã, thông điệp, tệp)</value>
+  </data>
+<data name="Recreated_3288">
+    <value>Lọc chẩn đoán theo mã, mô tả hoặc tên tệp</value>
+  </data>
+<data name="Recreated_3289">
+    <value>Sao chép tất cả</value>
+  </data>
+<data name="Recreated_3290">
+    <value>Sao chép tất cả chẩn đoán vào bảng nhớ tạm</value>
+  </data>
+<data name="Recreated_3291">
+    <value>Mã</value>
+  </data>
+<data name="Recreated_3292">
+    <value>Mô tả</value>
+  </data>
+<data name="Recreated_3293">
+    <value>Dòng</value>
+  </data>
+<data name="Recreated_3294">
+    <value>Chọn tài liệu để sửa</value>
+  </data>
+<data name="Recreated_3295">
+    <value>Thêm Tham chiếu Assembly (Ctrl+O)</value>
+  </data>
+<data name="Recreated_3296">
+    <value>Thêm Tham chiếu Assembly (GAC) (Ctrl+Shift+O)</value>
+  </data>
+<data name="Recreated_3297">
+    <value>Thêm Mã Nguồn (Ctrl+Shift+A)</value>
+  </data>
+<data name="Recreated_3298">
+    <value>Đang biên dịch...</value>
+  </data>
+<data name="Recreated_3299">
+    <value>Ctrl+Enter / F6 biên dịch · F4 lỗi tiếp theo · Shift+F4 lỗi trước</value>
+  </data>
+<data name="Recreated_3300">
+    <value>Biên dịch</value>
+  </data>
+<data name="Recreated_3301">
+    <value>Tạo Assembly</value>
+  </data>
+<data name="Recreated_3302">
+    <value>Tên đơn giản (không có đường dẫn)</value>
+  </data>
+<data name="Recreated_3303">
+    <value>Đường dẫn đầu ra</value>
+  </data>
+<data name="Recreated_3304">
+    <value>Đường dẫn tệp ảo</value>
+  </data>
+<data name="Recreated_3305">
+    <value>Chọn tệp đầu ra</value>
+  </data>
+<data name="Recreated_3306">
+    <value>Phiên bản CLR</value>
+  </data>
+<data name="Recreated_3307">
+    <value>MVID mới</value>
+  </data>
+<data name="Recreated_3308">
+    <value>Kiến trúc tiến trình</value>
+  </data>
+<data name="Recreated_3309">
+    <value>Thuộc tính tùy chỉnh của assembly</value>
+  </data>
+<data name="Recreated_3310">
+    <value>Thêm Thuộc tính Assembly</value>
+  </data>
+<data name="Recreated_3311">
+    <value>Khai báo bảo mật của assembly</value>
+  </data>
+<data name="Recreated_3312">
+    <value>Tạo</value>
+  </data>
+<data name="Recreated_3313">
+    <value>Thêm Kiểu</value>
+  </data>
+<data name="Recreated_3314">
+    <value>Tên kiểu mới</value>
+  </data>
+<data name="Recreated_3315">
+    <value>Namespace (trống cho toàn cục)</value>
+  </data>
+<data name="Recreated_3316">
+    <value>Khả năng truy cập</value>
+  </data>
+<data name="Recreated_3317">
+    <value>Công khai</value>
+  </data>
+<data name="Recreated_3318">
+    <value>Nội bộ</value>
+  </data>
+<data name="Recreated_3319">
+    <value>Được bảo vệ</value>
+  </data>
+<data name="Recreated_3320">
+    <value>Được bảo vệ Nội bộ</value>
+  </data>
+<data name="Recreated_3321">
+    <value>Riêng tư</value>
+  </data>
+<data name="Recreated_3322">
+    <value>Kiểu cơ sở</value>
+  </data>
+<data name="Recreated_3323">
+    <value>Kiểu cơ sở hoặc giao diện tùy chọn</value>
+  </data>
+<data name="Recreated_3324">
+    <value>Một phần</value>
+  </data>
+<data name="Recreated_3325">
+    <value>Lưu Mô-đun</value>
+  </data>
+<data name="Recreated_3326">
+    <value>Lưu Tệp _PDB</value>
+  </data>
+<data name="Recreated_3327">
+    <value>Mô-đun _Hỗn hợp</value>
+  </data>
+<data name="Recreated_3328">
+    <value>Nên chọn nếu đây là mô-đun hỗn hợp (ví dụ C++/.NET). Hầu hết tùy chọn được khởi tạo lại khi nhấp hộp kiểm này.</value>
+  </data>
+<data name="Recreated_3329">
+    <value>Thân Phương thức _Dùng chung</value>
+  </data>
+<data name="Recreated_3330">
+    <value>Các phương thức .NET có mã giống hệt nhau dùng chung thân phương thức. Tệp đầu ra nhỏ hơn một chút.</value>
+  </data>
+<data name="Recreated_3331">
+    <value>Loại _Mô-đun</value>
+  </data>
+<data name="Recreated_3332">
+    <value>_Tên tệp</value>
+  </data>
+<data name="Recreated_3333">
+    <value>Chọn tệp đích</value>
+  </data>
+<data name="Recreated_3334">
+    <value>Tạo bản sao lưu .bak nếu tệp đích đã tồn tại</value>
+  </data>
+<data name="Recreated_3335">
+    <value>Tài nguyên Win32</value>
+  </data>
+<data name="Recreated_3336">
+    <value>Chọn từ mô-đun…</value>
+  </data>
+<data name="Recreated_3337">
+    <value>Dùng Mô-đun Hiện tại</value>
+  </data>
+<data name="Recreated_3338">
+    <value>Chạy NGEN.exe nếu assembly này được cài trong GAC</value>
+  </data>
+<data name="Recreated_3339">
+    <value>Tùy chọn Ghi MD</value>
+  </data>
+<data name="Recreated_3340">
+    <value>Bảo toàn _Tất cả Token MD</value>
+  </data>
+<data name="Recreated_3341">
+    <value>Nếu tệp vẫn bị làm rối, RID có thể cần được bảo toàn</value>
+  </data>
+<data name="Recreated_3342">
+    <value>_TypeRef</value>
+  </data>
+<data name="Recreated_3343">
+    <value>T_ypeDef</value>
+  </data>
+<data name="Recreated_3344">
+    <value>_Field</value>
+  </data>
+<data name="Recreated_3345">
+    <value>Met_hod</value>
+  </data>
+<data name="Recreated_3346">
+    <value>P_aram</value>
+  </data>
+<data name="Recreated_3347">
+    <value>_MemberRef</value>
+  </data>
+<data name="Recreated_3348">
+    <value>StandAloneS_ig</value>
+  </data>
+<data name="Recreated_3349">
+    <value>E_vent</value>
+  </data>
+<data name="Recreated_3350">
+    <value>Prop_erty</value>
+  </data>
+<data name="Recreated_3351">
+    <value>Ty_peSpec</value>
+  </data>
+<data name="Recreated_3352">
+    <value>Metho_dSpec</value>
+  </data>
+<data name="Recreated_3353">
+    <value>Bảo toàn Độ lệch Heap</value>
+  </data>
+<data name="Recreated_3354">
+    <value>Tạo Heap Kể cả Khi Trống</value>
+  </data>
+<data name="Recreated_3355">
+    <value>Tùy chọn Khác</value>
+  </data>
+<data name="Recreated_3356">
+    <value>Bảo toàn Dữ liệu Chữ ký _Phụ</value>
+  </data>
+<data name="Recreated_3357">
+    <value>Bảo toàn mọi dữ liệu phụ sau chữ ký. Một số trình làm rối đặt dữ liệu ở đó.</value>
+  </data>
+<data name="Recreated_3358">
+    <value>_Giữ Giá trị MaxStack Cũ</value>
+  </data>
+<data name="Recreated_3359">
+    <value>Dùng giá trị MaxStack của phương thức thay vì tính giá trị MaxStack mới. Cần thiết nếu phương thức vẫn bị làm rối.</value>
+  </data>
+<data name="Recreated_3360">
+    <value>Sao chép Luồng Metadata _Không rõ</value>
+  </data>
+<data name="Recreated_3361">
+    <value>Tùy chọn Header Metadata</value>
+  </data>
+<data name="Recreated_3362">
+    <value>_Chữ ký</value>
+  </data>
+<data name="Recreated_3363">
+    <value>_Chuỗi phiên bản</value>
+  </data>
+<data name="Recreated_3364">
+    <value>_Phiên bản chính</value>
+  </data>
+<data name="Recreated_3365">
+    <value>Phiên bản _phụ</value>
+  </data>
+<data name="Recreated_3366">
+    <value>Dự phòng_1</value>
+  </data>
+<data name="Recreated_3367">
+    <value>Dự phòng_2</value>
+  </data>
+<data name="Recreated_3368">
+    <value>_Cờ lưu trữ</value>
+  </data>
+<data name="Recreated_3369">
+    <value>Để trống hoặc chỉ đặt thành 0. Bất kỳ giá trị nào khác sẽ làm assembly bị treo.</value>
+  </data>
+<data name="Recreated_3370">
+    <value>Tùy chọn Heap Bảng</value>
+  </data>
+<data name="Recreated_3371">
+    <value>_Phiên bản chính</value>
+  </data>
+<data name="Recreated_3372">
+    <value>_Phiên bản phụ</value>
+  </data>
+<data name="Recreated_3373">
+    <value>Dự phòng _1</value>
+  </data>
+<data name="Recreated_3374">
+    <value>Dữ liệu _phụ</value>
+  </data>
+<data name="Recreated_3375">
+    <value>_Log2Rid</value>
+  </data>
+<data name="Recreated_3376">
+    <value>_Có hàng đã xóa</value>
+  </data>
+<data name="Recreated_3377">
+    <value>_Dùng bảng #-</value>
+  </data>
+<data name="Recreated_3378">
+    <value>_Buộc cột lớn</value>
+  </data>
+<data name="Recreated_3379">
+    <value>_Phiên bản RT chính</value>
+  </data>
+<data name="Recreated_3380">
+    <value>Phiên bản RT _phụ</value>
+  </data>
+<data name="Recreated_3381">
+    <value>_Điểm vào</value>
+  </data>
+<data name="Recreated_3382">
+    <value>_Thêm Checksum PE</value>
+  </data>
+<data name="Recreated_3383">
+    <value>_Thêm phần MVID</value>
+  </data>
+<data name="Recreated_3384">
+    <value>_Máy</value>
+  </data>
+<data name="Recreated_3385">
+    <value>_Hệ thống con</value>
+  </data>
+<data name="Recreated_3386">
+    <value>_Ảnh thực thi</value>
+  </data>
+<data name="Recreated_3387">
+    <value>_Nhận biết địa chỉ lớn</value>
+  </data>
+<data name="Recreated_3388">
+    <value>_Máy 32-bit</value>
+  </data>
+<data name="Recreated_3389">
+    <value>_Thư viện DLL</value>
+  </data>
+<data name="Recreated_3390">
+    <value>_Dấu thời gian</value>
+  </data>
+<data name="Recreated_3391">
+    <value>_Số lượng RVA và kích thước</value>
+  </data>
+<data name="Recreated_3392">
+    <value>Lưu Assembly Thành — dnSpy Next</value>
+  </data>
+<data name="Recreated_3393">
+    <value>Lưu Assembly Thành</value>
+  </data>
+<data name="Recreated_3394">
+    <value>Tệp đích</value>
+  </data>
+<data name="Recreated_3395">
+    <value>Mọi thay đổi trong bộ nhớ — metadata đã đổi tên, sửa C# do Roslyn biên dịch và IL đã hợp dịch — đều được ghi vào bản sao đã lưu. Các bảng metadata được bảo toàn.</value>
+  </data>
+<data name="Recreated_3396">
+    <value>Dùng đường dẫn gốc</value>
+  </data>
+<data name="Recreated_3397">
+    <value>Thư mục</value>
+  </data>
+<data name="Recreated_3398">
+    <value>Thư mục đích</value>
+  </data>
+<data name="Recreated_3399">
+    <value>Chọn thư mục đích</value>
+  </data>
+<data name="Recreated_3400">
+    <value>Giải pháp</value>
+  </data>
+<data name="Recreated_3401">
+    <value>Tên tệp giải pháp</value>
+  </data>
+<data name="Recreated_3402">
+    <value>Tạo giải pháp</value>
+  </data>
+<data name="Recreated_3403">
+    <value>GUID dự án</value>
+  </data>
+<data name="Recreated_3404">
+    <value>Giải nén tài nguyên</value>
+  </data>
+<data name="Recreated_3405">
+    <value>Tạo tệp .resx</value>
+  </data>
+<data name="Recreated_3406">
+    <value>Biên dịch ngược baml thành xaml</value>
+  </data>
+<data name="Recreated_3407">
+    <value>Dùng định dạng dự án kiểu SDK</value>
+  </data>
+<data name="Recreated_3408">
+    <value>Không tham chiếu thư viện chuẩn</value>
+  </data>
+<data name="Recreated_3409">
+    <value>Mở dự án trong Visual Studio</value>
+  </data>
+<data name="Recreated_3410">
+    <value>Mở giải pháp hoặc dự án đã tạo bằng ứng dụng mặc định của hệ thống.</value>
+  </data>
+<data name="Recreated_3411">
+    <value>Đã xảy ra lỗi khi xuất dự án:</value>
+  </data>
+<data name="Recreated_3412">
+    <value>Xuất hoàn tất với cảnh báo:</value>
+  </data>
+<data name="Recreated_3413">
+    <value>Xuất</value>
+  </data>
+<data name="Recreated_3414">
+    <value>Chọn Kiểu</value>
+  </data>
+<data name="Recreated_3415">
+    <value>Lọc kiểu…</value>
+  </data>
+<data name="Recreated_3416">
+    <value>Chữ ký kiểu</value>
+  </data>
+<data name="Recreated_3417">
+    <value>Đối số generic (phân tách bằng dấu phẩy)</value>
+  </data>
+<data name="Recreated_3418">
+    <value>Mảng</value>
+  </data>
+<data name="Recreated_3419">
+    <value>Con trỏ (*)</value>
+  </data>
+<data name="Recreated_3420">
+    <value>ByRef (tham chiếu)</value>
+  </data>
+<data name="Recreated_3421">
+    <value>Token metadata (thập lục phân hoặc thập phân, ví dụ 0x06000021):</value>
+  </data>
+<data name="Recreated_3422">
+    <value>Dòng [, cột] (bắt đầu từ 1; ví dụ 40 hoặc 40,5):</value>
+  </data>
+<data name="Recreated_3423">
+    <value>Đi tới Hàng Bảng MD</value>
+  </data>
+<data name="Recreated_3424">
+    <value>Hàng bảng metadata hoặc token (ví dụ TypeDef 6, 0x02000006 hoặc 02000006):</value>
+  </data>
+<data name="Recreated_3425">
+    <value>TypeDef 6 hoặc 0x02000006</value>
+  </data>
+<data name="Recreated_3426">
+    <value>Không</value>
+  </data>
+<data name="Recreated_3427">
+    <value>Có</value>
+  </data>
+<data name="Recreated_3428">
+    <value>Thêm Tham chiếu Assembly (GAC)</value>
+  </data>
+<data name="Recreated_3429">
+    <value>Chọn một hoặc nhiều assembly runtime để thêm làm tham chiếu:</value>
+  </data>
+<data name="Recreated_3430">
+    <value>Tìm kiếm assembly</value>
+  </data>
+<data name="Recreated_3431">
+    <value>Lọc assembly theo tên hoặc đường dẫn</value>
+  </data>
+<data name="Recreated_3432">
+    <value>Thêm Lệnh Trước</value>
+  </data>
+<data name="Recreated_3433">
+    <value>Thêm Lệnh Sau</value>
+  </data>
+<data name="Recreated_3434">
+    <value>Xóa (Các) Lệnh</value>
+  </data>
+<data name="Recreated_3435">
+    <value>Xóa Lệnh và Thêm Pop</value>
+  </data>
+<data name="Recreated_3436">
+    <value>Sao chép (Các) Token Metadata</value>
+  </data>
+<data name="Recreated_3437">
+    <value>Sao chép (Các) RVA</value>
+  </data>
+<data name="Recreated_3438">
+    <value>Sao chép (Các) Độ lệch Tệp</value>
+  </data>
+<data name="Recreated_3439">
+    <value>Không làm gì (Nop)</value>
+  </data>
+<data name="Recreated_3440">
+    <value>Nhiều Nop</value>
+  </data>
+<data name="Recreated_3441">
+    <value>Thành Pop+Br</value>
+  </data>
+<data name="Recreated_3442">
+    <value>Xóa+Pops</value>
+  </data>
+<data name="Recreated_3443">
+    <value>Thêm</value>
+  </data>
+<data name="Recreated_3444">
+    <value>Tiếp tục</value>
+  </data>
+<data name="Recreated_3445">
+    <value>Vui lòng nhập một giá trị.</value>
+  </data>
+<data name="Recreated_3446">
+    <value>Chọn một lệnh để thêm.</value>
+  </data>
+<data name="Recreated_3447">
+    <value>Không có mục khớp.</value>
+  </data>
+<data name="Recreated_3448">
+    <value>{0} mục</value>
+  </data>
+<data name="Recreated_3449">
+    <value> — đã chọn {0}</value>
+  </data>
+<data name="Recreated_3450">
+    <value>{0} phông chữ</value>
+  </data>
+<data name="Recreated_3451">
+    <value>Token không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_3452">
+    <value> (không có định nghĩa được tải; hiển thị hàng metadata)</value>
+  </data>
+<data name="Recreated_3453">
+    <value>Phân giải thành {0}{1}</value>
+  </data>
+<data name="Recreated_3454">
+    <value>Mã thông báo {0}</value>
+  </data>
+<data name="Recreated_3455">
+    <value>Không tìm thấy token {0}.</value>
+  </data>
+<data name="Recreated_3456">
+    <value>{0} hàng {1} → {2}{3}</value>
+  </data>
+<data name="Recreated_3457">
+    <value>Tên là bắt buộc.</value>
+  </data>
+<data name="Recreated_3458">
+    <value>Tên phải là định danh C# hợp lệ.</value>
+  </data>
+<data name="Recreated_3459">
+    <value>Namespace phải là namespace C# hợp lệ.</value>
+  </data>
+<data name="Recreated_3460">
+    <value>Kiểu cơ sở không phải là tên kiểu hợp lệ.</value>
+  </data>
+<data name="Recreated_3461">
+    <value>Chọn hoặc nhập tên kiểu.</value>
+  </data>
+<data name="Recreated_3462">
+    <value>System.Void chỉ hợp lệ làm kiểu trả về.</value>
+  </data>
+<data name="Recreated_3463">
+    <value>Đi tới Địa chỉ</value>
+  </data>
+<data name="Recreated_3464">
+    <value>Địa chỉ / token / hàng bảng</value>
+  </data>
+<data name="Recreated_3465">
+    <value>Chọn phạm vi</value>
+  </data>
+<data name="Recreated_3466">
+    <value>Chế độ</value>
+  </data>
+<data name="Recreated_3467">
+    <value>Địa chỉ</value>
+  </data>
+<data name="Recreated_3468">
+    <value>Độ dài phạm vi phải là số dương.</value>
+  </data>
+<data name="Recreated_3469">
+    <value>Độ lệch 0x{0:X} nằm ngoài bộ đệm (độ dài 0x{1:X}).</value>
+  </data>
+<data name="Recreated_3470">
+    <value>Độ lệch: 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_3471">
+    <value>Độ lệch: 0x{0:X} ({1}) — {2}</value>
+  </data>
+<data name="Recreated_3472">
+    <value>Nhập một địa chỉ.</value>
+  </data>
+<data name="Recreated_3473">
+    <value>Nhập địa chỉ thập phân hoặc thập lục phân có tiền tố 0x.</value>
+  </data>
+<data name="Recreated_3474">
+    <value>Nhập RVA thập phân hoặc thập lục phân có tiền tố 0x.</value>
+  </data>
+<data name="Recreated_3475">
+    <value>RVA 0x{0:X} -&gt; độ lệch tệp 0x{1:X}</value>
+  </data>
+<data name="Recreated_3476">
+    <value>Nhập vị trí hợp lệ hoặc để trống để dùng con trỏ hiện tại.</value>
+  </data>
+<data name="Recreated_3477">
+    <value>Vị trí hiện tại</value>
+  </data>
+<data name="Recreated_3478">
+    <value>Nhập phần trăm từ 0 đến 100.</value>
+  </data>
+<data name="Recreated_3479">
+    <value>Phần trăm phải từ 0 đến 100.</value>
+  </data>
+<data name="Recreated_3480">
+    <value>Nhập token metadata thập phân hoặc thập lục phân có tiền tố 0x.</value>
+  </data>
+<data name="Recreated_3481">
+    <value>Không tìm thấy token 0x{0:X8} trong ảnh này.</value>
+  </data>
+<data name="Recreated_3482">
+    <value>Nhập một hàng bảng (ví dụ TypeDef 6 hoặc 0x02000006).</value>
+  </data>
+<data name="Recreated_3483">
+    <value>Không tìm thấy hàng metadata '{0}' trong ảnh này.</value>
+  </data>
+<data name="Recreated_3484">
+    <value>Chế độ Đi tới không được hỗ trợ.</value>
+  </data>
+<data name="Recreated_3485">
+    <value>Lưu Assembly Thành — {0}</value>
+  </data>
+<data name="Recreated_3486">
+    <value>có thay đổi trong bộ nhớ</value>
+  </data>
+<data name="Recreated_3487">
+    <value>không có thay đổi đang chờ (lưu bản sao mô-đun đã tải)</value>
+  </data>
+<data name="Recreated_3488">
+    <value>Nhập đường dẫn tệp đích.</value>
+  </data>
+<data name="Recreated_3489">
+    <value>Đường dẫn không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_3490">
+    <value>Đường dẫn đích là một thư mục. Hãy nhập tên tệp.</value>
+  </data>
+<data name="Recreated_3491">
+    <value>Không thể tạo bản sao lưu: {0}</value>
+  </data>
+<data name="Recreated_3492">
+    <value>Tùy chọn Lưu Mô-đun</value>
+  </data>
+<data name="Recreated_3493">
+    <value>Tên tệp không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_3494">
+    <value>Tên tệp trỏ đến một thư mục.</value>
+  </data>
+<data name="Recreated_3495">
+    <value>Lưu thất bại.</value>
+  </data>
+<data name="Recreated_3496">
+    <value>Lưu Các Mô-đun</value>
+  </data>
+<data name="Recreated_3497">
+    <value>Tùy chọn…</value>
+  </data>
+<data name="Recreated_3498">
+    <value>Lưu Tất cả</value>
+  </data>
+<data name="Recreated_3499">
+    <value>Các tệp sẽ được lưu:</value>
+  </data>
+<data name="Recreated_3500">
+    <value>Đang ghi {0}</value>
+  </data>
+<data name="Recreated_3501">
+    <value>Tên tệp không hợp lệ.</value>
+  </data>
+<data name="Recreated_3502">
+    <value>Lỗi: {0}</value>
+  </data>
+<data name="Recreated_3503">
+    <value>Đã lưu</value>
+  </data>
+<data name="Recreated_3504">
+    <value>Đã chỉnh sửa</value>
+  </data>
+<data name="Recreated_3505">
+    <value>Không thay đổi</value>
+  </data>
+<data name="Recreated_3506">
+    <value>Tên tệp không hợp lệ</value>
+  </data>
+<data name="Recreated_3507">
+    <value>Chỉ có thể lưu khi đã tải</value>
+  </data>
+<data name="Recreated_3508">
+    <value>Tệp #{0} ({1}) có lỗi</value>
+  </data>
+<data name="Recreated_3509">
+    <value>Tên tệp trống</value>
+  </data>
+<data name="Recreated_3510">
+    <value> -- Sửa lỗi bằng cách chỉnh sửa tùy chọn.</value>
+  </data>
+<data name="Recreated_3511">
+    <value>Đang ghi {0}…</value>
+  </data>
+<data name="Recreated_3512">
+    <value>Lỗi: không thể ghi {0}</value>
+  </data>
+<data name="Recreated_3513">
+    <value>Đã lưu {0}</value>
+  </data>
+<data name="Recreated_3514">
+    <value>Đã hủy</value>
+  </data>
+<data name="Recreated_3515">
+    <value>Lưu đã bị hủy.</value>
+  </data>
+<data name="Recreated_3516">
+    <value>Đã ghi tất cả tệp.</value>
+  </data>
+<data name="Recreated_3517">
+    <value>Giá trị ngoài phạm vi</value>
+  </data>
+<data name="Recreated_3518">
+    <value>Mặc định (tài nguyên Win32 hiện tại của mô-đun)</value>
+  </data>
+<data name="Recreated_3519">
+    <value>Cây tài nguyên Win32 thay thế</value>
+  </data>
+<data name="Recreated_3520">
+    <value>Không có ký hiệu gỡ lỗi (PDB) nào được tải cho mô-đun này.</value>
+  </data>
+<data name="Recreated_3521">
+    <value>Chọn Mô-đun Tài nguyên Win32</value>
+  </data>
+<data name="Recreated_3522">
+    <value>Mô-đun đã chọn không có tài nguyên Win32.</value>
+  </data>
+<data name="Recreated_3523">
+    <value>Không thể tải tài nguyên Win32: {0}</value>
+  </data>
+<data name="Recreated_3524">
+    <value>VersionString quá dài</value>
+  </data>
+<data name="Recreated_3525">
+    <value>Bảng điều khiển</value>
+  </data>
+<data name="Recreated_3526">
+    <value>Mô-đun .NET (NetModule)</value>
+  </data>
+<data name="Recreated_3527">
+    <value>Biên dịch ngược BAML thất bại.</value>
+  </data>
+<data name="Recreated_3528">
+    <value>Tìm kiếm lọc theo tên assembly, phiên bản, công ty, phiên bản tệp và đường dẫn. Nhấn Ctrl+F để chuyển tới ô tìm kiếm.</value>
+  </data>
+<data name="Recreated_3529">
+    <value>Đã chọn {0} assembly</value>
+  </data>
+<data name="Recreated_3530">
+    <value>Tên: {0}</value>
+  </data>
+<data name="Recreated_3531">
+    <value>(không rõ)</value>
+  </data>
+<data name="Recreated_3532">
+    <value>Phiên bản: {0}</value>
+  </data>
+<data name="Recreated_3533">
+    <value>Phiên bản tệp: {0}</value>
+  </data>
+<data name="Recreated_3534">
+    <value>Công ty: {0}</value>
+  </data>
+<data name="Recreated_3535">
+    <value>Đường dẫn: {0}</value>
+  </data>
+<data name="Recreated_3536">
+    <value>... và {0} mục khác</value>
+  </data>
+<data name="Recreated_3537">
+    <value>1 assembly · đang hiển thị {0}</value>
+  </data>
+<data name="Recreated_3538">
+    <value>{0:N0} assembly · đang hiển thị {1:N0}</value>
+  </data>
+<data name="Recreated_3539">
+    <value>(không có)</value>
+  </data>
+<data name="Recreated_3540">
+    <value>số nguyên</value>
+  </data>
+<data name="Recreated_3541">
+    <value>thực</value>
+  </data>
+<data name="Recreated_3542">
+    <value>chuỗi</value>
+  </data>
+<data name="Recreated_3543">
+    <value>token trường</value>
+  </data>
+<data name="Recreated_3544">
+    <value>token phương thức</value>
+  </data>
+<data name="Recreated_3545">
+    <value>token metadata</value>
+  </data>
+<data name="Recreated_3546">
+    <value>token kiểu</value>
+  </data>
+<data name="Recreated_3547">
+    <value>token chữ ký vị trí gọi</value>
+  </data>
+<data name="Recreated_3548">
+    <value>lệnh đích</value>
+  </data>
+<data name="Recreated_3549">
+    <value>các lệnh đích</value>
+  </data>
+<data name="Recreated_3550">
+    <value>biến cục bộ</value>
+  </data>
+<data name="Recreated_3551">
+    <value>tham số</value>
+  </data>
+<data name="Recreated_3552">
+    <value>Sửa ({0})</value>
+  </data>
+<data name="Recreated_3553">
+    <value>Chuỗi…</value>
+  </data>
+<data name="Recreated_3554">
+    <value>đã xóa</value>
+  </data>
+<data name="Recreated_3555">
+    <value>Cần số nguyên có dấu 8-bit (sbyte).</value>
+  </data>
+<data name="Recreated_3556">
+    <value>Cần số nguyên không dấu 8-bit (byte).</value>
+  </data>
+<data name="Recreated_3557">
+    <value>Cần số nguyên 32-bit (int32/uint32).</value>
+  </data>
+<data name="Recreated_3558">
+    <value>Cần số nguyên 64-bit (int64/uint64).</value>
+  </data>
+<data name="Recreated_3559">
+    <value>Cần số thực dấu phẩy động 32-bit.</value>
+  </data>
+<data name="Recreated_3560">
+    <value>Cần số thực dấu phẩy động 64-bit.</value>
+  </data>
+<data name="Recreated_3561">
+    <value>Loại toán hạng này được sửa bằng trình chọn toán hạng.</value>
+  </data>
+<data name="Recreated_3562">
+    <value>Nhập token metadata (0x...) hoặc tên thành viên.</value>
+  </data>
+<data name="Recreated_3563">
+    <value>'{0}' không phải là token metadata hoặc tên thành viên hợp lệ.</value>
+  </data>
+<data name="Recreated_3564">
+    <value>'{0}' khớp {1} thành viên; hãy nhập token hoặc dùng trình chọn.</value>
+  </data>
+<data name="Recreated_3565">
+    <value>Lỗi</value>
+  </data>
+<data name="Recreated_3566">
+    <value>Cảnh báo</value>
+  </data>
+<data name="Recreated_3567">
+    <value>Mã IL (CIL)</value>
+  </data>
+<data name="Recreated_3568">
+    <value>Gốc</value>
+  </data>
+<data name="Recreated_3569">
+    <value>HeaderSize phải là số nguyên từ 0 đến 255.</value>
+  </data>
+<data name="Recreated_3570">
+    <value>Giá trị phải là số nguyên không dấu 32-bit dạng thập lục phân (0x...) hoặc thập phân.</value>
+  </data>
+<data name="Recreated_3571">
+    <value>Không có lệnh nào được chọn</value>
+  </data>
+<data name="Recreated_3572">
+    <value>Lệnh #{0} tại IL_{1:X4}</value>
+  </data>
+<data name="Recreated_3573">
+    <value>MaxStack phải là số nguyên từ 0 đến 65535.</value>
+  </data>
+<data name="Recreated_3574">
+    <value>Không tìm thấy vấn đề nào.</value>
+  </data>
+<data name="Recreated_3575">
+    <value>{0} lỗi, {1} cảnh báo</value>
+  </data>
+<data name="Recreated_3576">
+    <value>Sửa chữ ký thất bại.</value>
+  </data>
+<data name="Recreated_3577">
+    <value>Đã cập nhật chữ ký: {0}</value>
+  </data>
+<data name="Recreated_3578">
+    <value>Tạo {0} thất bại.</value>
+  </data>
+<data name="Recreated_3579">
+    <value>Đã tạo {0}: {1}</value>
+  </data>
+<data name="Recreated_3580">
+    <value>Đã xóa lệnh và thêm pop.</value>
+  </data>
+<data name="Recreated_3581">
+    <value>Đã xóa {0} lệnh và thêm pop.</value>
+  </data>
+<data name="Recreated_3582">
+    <value>Không thể phân giải token metadata 0x{0:X8}.</value>
+  </data>
+<data name="Recreated_3583">
+    <value>Toán hạng phải là một trường.</value>
+  </data>
+<data name="Recreated_3584">
+    <value>Toán hạng phải là một phương thức.</value>
+  </data>
+<data name="Recreated_3585">
+    <value>Toán hạng phải là một kiểu, phương thức hoặc trường.</value>
+  </data>
+<data name="Recreated_3586">
+    <value>Toán hạng phải là một kiểu.</value>
+  </data>
+<data name="Recreated_3587">
+    <value>Toán hạng phải là chữ ký phương thức (token StandAloneSig).</value>
+  </data>
+<data name="Recreated_3588">
+    <value>Toán hạng phải là chữ ký phương thức.</value>
+  </data>
+<data name="Recreated_3589">
+    <value>Toán hạng không hợp lệ.</value>
+  </data>
+<data name="Recreated_3590">
+    <value>Nhập token thất bại.</value>
+  </data>
+<data name="Recreated_3591">
+    <value>Không có gì để sao chép ({0}).</value>
+  </data>
+<data name="Recreated_3592">
+    <value>Đã sao chép {0}.</value>
+  </data>
+<data name="Recreated_3593">
+    <value>(các) token metadata</value>
+  </data>
+<data name="Recreated_3594">
+    <value>(các) RVA lệnh</value>
+  </data>
+<data name="Recreated_3595">
+    <value>(các) độ lệch tệp lệnh</value>
+  </data>
+<data name="Recreated_3596">
+    <value>Không có kết quả khớp</value>
+  </data>
+<data name="Recreated_3597">
+    <value>{0} kết quả khớp</value>
+  </data>
+<data name="Recreated_3598">
+    <value>Một thao tác áp dụng đang chạy.</value>
+  </data>
+<data name="Recreated_3599">
+    <value>Không thể sửa phương thức này.</value>
+  </data>
+<data name="Recreated_3600">
+    <value>Xác thực thân phương thức thất bại.</value>
+  </data>
+<data name="Recreated_3601">
+    <value>Lệnh {0}: {1}</value>
+  </data>
+<data name="Recreated_3602">
+    <value>Xác thực thân phương thức thất bại: {0}</value>
+  </data>
+<data name="Recreated_3603">
+    <value>Sửa thân phương thức thất bại.</value>
+  </data>
+<data name="Recreated_3604">
+    <value>Đã áp dụng thay đổi IL cho {0}.</value>
+  </data>
+<data name="Recreated_3605">
+    <value>Thông tin</value>
+  </data>
+<data name="Recreated_3606">
+    <value>{0} (đã tạo)</value>
+  </data>
+<data name="Recreated_3607">
+    <value>Đang tải…</value>
+  </data>
+<data name="Recreated_3610">
+    <value>Biên dịch để kiểm tra lỗi.</value>
+  </data>
+<data name="Recreated_3611">
+    <value>Thêm Thành viên Lớp - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3612">
+    <value>Thêm Thành viên Lớp — {0} ({1})</value>
+  </data>
+<data name="Recreated_3613">
+    <value>{0} · Thêm Thành viên Lớp</value>
+  </data>
+<data name="Recreated_3614">
+    <value>Thêm Thành viên Lớp</value>
+  </data>
+<data name="Recreated_3615">
+    <value>Sửa Mã - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3616">
+    <value>Sửa Phương thức — {0}.{1} ({2})</value>
+  </data>
+<data name="Recreated_3617">
+    <value>{0} · Sửa Phương thức</value>
+  </data>
+<data name="Recreated_3618">
+    <value>Sửa Phương thức</value>
+  </data>
+<data name="Recreated_3619">
+    <value>Sửa Lớp - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3620">
+    <value>Sửa Lớp — {0} ({1})</value>
+  </data>
+<data name="Recreated_3621">
+    <value>{0} · Sửa Lớp</value>
+  </data>
+<data name="Recreated_3622">
+    <value>Sửa Lớp</value>
+  </data>
+<data name="Recreated_3623">
+    <value>Thêm Lớp - {0}</value>
+  </data>
+<data name="Recreated_3624">
+    <value>Thêm Lớp — {0} ({1})</value>
+  </data>
+<data name="Recreated_3625">
+    <value>{0} · Thêm Lớp</value>
+  </data>
+<data name="Recreated_3626">
+    <value>Thêm Lớp</value>
+  </data>
+<data name="Recreated_3627">
+    <value>Sửa Thuộc tính Assembly - {0}</value>
+  </data>
+<data name="Recreated_3628">
+    <value>Sửa Thuộc tính Assembly — {0} ({1})</value>
+  </data>
+<data name="Recreated_3629">
+    <value>{0} · Sửa Thuộc tính Assembly</value>
+  </data>
+<data name="Recreated_3630">
+    <value>Sửa Thuộc tính Assembly</value>
+  </data>
+<data name="Recreated_3631">
+    <value>Tất cả ({0})</value>
+  </data>
+<data name="Recreated_3632">
+    <value>Lỗi ({0})</value>
+  </data>
+<data name="Recreated_3633">
+    <value>Cảnh báo ({0})</value>
+  </data>
+<data name="Recreated_3634">
+    <value>Đã khôi phục mã gốc.</value>
+  </data>
+<data name="Recreated_3635">
+    <value>Đã khôi phục mã nguồn {0} gốc.</value>
+  </data>
+<data name="Recreated_3636">
+    <value>Mức độ	Mã	Mô tả	Tệp	Dòng</value>
+  </data>
+<data name="Recreated_3637">
+    <value>Thêm Mã Nguồn</value>
+  </data>
+<data name="Recreated_3638">
+    <value>Không tìm thấy tham chiếu assembly: {0}</value>
+  </data>
+<data name="Recreated_3639">
+    <value>Đã thêm {0} tham chiếu assembly.</value>
+  </data>
+<data name="Recreated_3640">
+    <value>Đã thêm {0} tham chiếu assembly vào trình sửa {1}.</value>
+  </data>
+<data name="Recreated_3641">
+    <value>Không tìm thấy tệp nguồn: {0}</value>
+  </data>
+<data name="Recreated_3642">
+    <value>Không thể đọc tệp nguồn '{0}': {1}</value>
+  </data>
+<data name="Recreated_3643">
+    <value>Đã thêm {0} tài liệu nguồn.</value>
+  </data>
+<data name="Recreated_3644">
+    <value>Đã thêm {0} tài liệu nguồn vào trình sửa {1}.</value>
+  </data>
+<data name="Recreated_3645">
+    <value>IntelliSense không khả dụng: {0}</value>
+  </data>
+<data name="Recreated_3646">
+    <value>IntelliSense {0} thất bại: {1}</value>
+  </data>
+<data name="Recreated_3647">
+    <value>Không thể sửa {0}: tiện ích mở rộng Trình sửa Assembly (trình biên dịch {1}) chưa được tải.</value>
+  </data>
+<data name="Recreated_3648">
+    <value>Trình biên dịch {0} không khả dụng — Biên dịch bị tắt.</value>
+  </data>
+<data name="Recreated_3649">
+    <value>Không thể chuẩn bị mã nguồn {0}: {1}</value>
+  </data>
+<data name="Recreated_3650">
+    <value>{0} — nhấn Biên dịch (Ctrl+Enter) để áp dụng thay đổi.</value>
+  </data>
+<data name="Recreated_3651">
+    <value>Đang biên dịch…</value>
+  </data>
+<data name="Recreated_3652">
+    <value>Đã hủy biên dịch.</value>
+  </data>
+<data name="Recreated_3653">
+    <value>Biên dịch thất bại</value>
+  </data>
+<data name="Recreated_3654">
+    <value>Đã biên dịch trong {0:0} ms</value>
+  </data>
+<data name="Recreated_3655">
+    <value>Biên dịch thất bại: {0} lỗi, {1} cảnh báo</value>
+  </data>
+<data name="Recreated_3656">
+    <value>Biên dịch {0} thất bại: {1} lỗi, {2} cảnh báo ({3:0} ms)</value>
+  </data>
+<data name="Recreated_3657">
+    <value>Biên dịch thành công trong {0:0} ms</value>
+  </data>
+<data name="Recreated_3658">
+    <value>Đã biên dịch và áp dụng {0} ({1}) trong {2:0} ms</value>
+  </data>
+<data name="Recreated_3659">
+    <value>Đã áp dụng {0} thay đổi, nhưng làm mới cửa sổ chính thất bại: {1}</value>
+  </data>
+<data name="Recreated_3660">
+    <value>Biên dịch thất bại: {0}</value>
+  </data>
+<data name="Recreated_3661">
+    <value>Biên dịch {0} thất bại: {1}</value>
+  </data>
+<data name="Recreated_3662">
+    <value>Đã sửa — biên dịch để áp dụng thay đổi.</value>
+  </data>
+<data name="Recreated_3663">
+    <value>Không có chẩn đoán — mã biên dịch sạch.</value>
+  </data>
+<data name="Recreated_3664">
+    <value>Không có chẩn đoán nào khớp bộ lọc đã chọn.</value>
+  </data>
+<data name="Recreated_3665">
+    <value>Đang tự động biên dịch…</value>
+  </data>
+<data name="Recreated_3666">
+    <value>Đã tự động biên dịch trong {0:0} ms</value>
+  </data>
+<data name="Recreated_3667">
+    <value>Tự động biên dịch thất bại: {0} lỗi, {1} cảnh báo</value>
+  </data>
+<data name="Recreated_3668">
+    <value>Tự động biên dịch: không có chẩn đoán ({0:0} ms)</value>
+  </data>
+<data name="Recreated_3669">
+    <value>Tự động biên dịch: {0} lỗi, {1} cảnh báo</value>
+  </data>
+<data name="Recreated_3670">
+    <value>(đã tạo)</value>
+  </data>
+<data name="Recreated_3672">
+    <value>Không có kết quả</value>
+  </data>
+<data name="Recreated_3674">
+    <value> (quay vòng lên đầu)</value>
+  </data>
+<data name="Recreated_3675">
+    <value> (quay vòng xuống cuối)</value>
+  </data>
+<data name="Recreated_3676">
+    <value>Chọn Giá trị Enum</value>
+  </data>
+<data name="Recreated_3677">
+    <value>Tạo {0}</value>
+  </data>
+<data name="Recreated_3678">
+    <value>Không thể tạo {0}.</value>
+  </data>
+<data name="Recreated_3679">
+    <value>{0} đã tồn tại; lưu sẽ ghi đè lên nó.</value>
+  </data>
+<data name="Recreated_3680">
+    <value>Đường dẫn ảo: {0} — mô-đun nằm trong bộ nhớ cho đến khi bạn lưu nó.</value>
+  </data>
+<data name="Recreated_3681">
+    <value>Mvid phải là GUID hợp lệ.</value>
+  </data>
+<data name="Recreated_3682">
+    <value>Phiên bản assembly phải là phiên bản hợp lệ (ví dụ 1.0.0.0).</value>
+  </data>
+<data name="Recreated_3683">
+    <value>Khóa công khai phải là chuỗi thập lục phân hợp lệ có số chữ số chẵn.</value>
+  </data>
+<data name="Recreated_3684">
+    <value>Đường dẫn đầu ra là bắt buộc.</value>
+  </data>
+<data name="Recreated_3685">
+    <value>Đường dẫn đầu ra không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_3686">
+    <value>Đường dẫn đầu ra trỏ đến một thư mục hiện có.</value>
+  </data>
+<data name="Recreated_3687">
+    <value>Một mô-đun đã được tải từ '{0}'.</value>
+  </data>
+<data name="Recreated_3688">
+    <value>Chọn Kiểu Tham số</value>
+  </data>
+<data name="Recreated_3689">
+    <value>Chọn Kiểu Đối số</value>
+  </data>
+<data name="Recreated_3690">
+    <value>Chọn Kiểu Đối số Có tên</value>
+  </data>
+<data name="Recreated_3691">
+    <value>Chọn Loại Tham số Generic</value>
+  </data>
+<data name="Recreated_3692">
+    <value>Chọn Kiểu Giao diện</value>
+  </data>
+<data name="Recreated_3693">
+    <value>Kiểu '{0}' không phải là enum.</value>
+  </data>
+<data name="Recreated_3694">
+    <value>Enum '{0}' không có thành viên nào.</value>
+  </data>
+<data name="Recreated_3695">
+    <value>Không có assembly đã tải hoặc tham chiếu assembly nào để chọn.</value>
+  </data>
+<data name="Recreated_3696">
+    <value>Chọn Assembly</value>
+  </data>
+<data name="Recreated_3697">
+    <value>Mở Tệp Khóa Công khai</value>
+  </data>
+<data name="Recreated_3698">
+    <value>Chọn Kiểu Cơ sở</value>
+  </data>
+<data name="Recreated_3699">
+    <value>Chọn Kiểu Trình xử lý Sự kiện</value>
+  </data>
+<data name="Recreated_3700">
+    <value>Chọn Kiểu Trả về</value>
+  </data>
+<data name="Recreated_3701">
+    <value>Chọn Kiểu Trường</value>
+  </data>
+<data name="Recreated_3702">
+    <value>Chọn Kiểu Thuộc tính</value>
+  </data>
+<data name="Recreated_3703">
+    <value>Chọn Kiểu</value>
+  </data>
+<data name="Recreated_3704">
+    <value>Sửa metadata thất bại.</value>
+  </data>
+<data name="Recreated_3705">
+    <value>Sửa Lệnh IL — {0} @{1} — {2}</value>
+  </data>
+<data name="Recreated_3706">
+    <value>Đã áp dụng thân IL nhưng làm mới không gian làm việc thất bại: {0}</value>
+  </data>
+<data name="Recreated_3707">
+    <value>Chọn Token Metadata (Không gian làm việc)</value>
+  </data>
+<data name="Recreated_3708">
+    <value>Chọn token toán hạng {0}. Lọc theo 0xXXXXXXXX, loại hoặc tên thành viên.</value>
+  </data>
+<data name="Recreated_3709">
+    <value>Chọn token toán hạng {0} từ bất kỳ assembly đã tải nào; token khác mô-đun được nhập tự động.</value>
+  </data>
+<data name="Recreated_3710">
+    <value>Chọn Chuỗi Người dùng</value>
+  </data>
+<data name="Recreated_3711">
+    <value>Chọn chuỗi người dùng trong heap #US hoặc lọc theo văn bản của nó.</value>
+  </data>
+<data name="Recreated_3712">
+    <value>Sửa Chữ ký StandAloneSig</value>
+  </data>
+<data name="Recreated_3713">
+    <value>Chọn một lệnh có toán hạng là token, MemberRef, MethodSpec, TypeSpec hoặc StandAloneSig.</value>
+  </data>
+<data name="Recreated_3714">
+    <value>MemberRef Trường Mới…</value>
+  </data>
+<data name="Recreated_3715">
+    <value>Chọn Token Trường Hiện có…</value>
+  </data>
+<data name="Recreated_3716">
+    <value>MemberRef Phương thức Mới…</value>
+  </data>
+<data name="Recreated_3717">
+    <value>MethodSpec Mới…</value>
+  </data>
+<data name="Recreated_3718">
+    <value>Chọn Token Phương thức Hiện có…</value>
+  </data>
+<data name="Recreated_3719">
+    <value>TypeSpec Mới…</value>
+  </data>
+<data name="Recreated_3720">
+    <value>Chọn TypeDef / TypeRef…</value>
+  </data>
+<data name="Recreated_3721">
+    <value>Chọn Token Hiện có…</value>
+  </data>
+<data name="Recreated_3722">
+    <value>Chữ ký Phương thức Mới (StandAloneSig)…</value>
+  </data>
+<data name="Recreated_3723">
+    <value>Toán hạng này không dùng token metadata.</value>
+  </data>
+<data name="Recreated_3724">
+    <value>Toán hạng Mới</value>
+  </data>
+<data name="Recreated_3725">
+    <value>Chọn cách tạo hoặc chọn toán hạng:</value>
+  </data>
+<data name="Recreated_3726">
+    <value>MemberRef trường</value>
+  </data>
+<data name="Recreated_3727">
+    <value>MemberRef phương thức</value>
+  </data>
+<data name="Recreated_3728">
+    <value>Tạo Chữ ký Phương thức</value>
+  </data>
+<data name="Recreated_3729">
+    <value>Chọn Kiểu Biến cục bộ</value>
+  </data>
+<data name="Recreated_3730">
+    <value>Không thể sao chép byte IL.</value>
+  </data>
+<data name="Recreated_3731">
+    <value>thân phương thức</value>
+  </data>
+<data name="Recreated_3732">
+    <value>lệnh #{0}</value>
+  </data>
+<data name="Recreated_3733">
+    <value>{0} lệnh</value>
+  </data>
+<data name="Recreated_3734">
+    <value> (một số byte không rõ)</value>
+  </data>
+<data name="Recreated_3735">
+    <value>Đã sao chép {0} byte của {1} dưới dạng hex{2}.</value>
+  </data>
+<data name="Recreated_3736">
+    <value>&lt;Không&gt;</value>
+  </data>
+<data name="Recreated_3737">
+    <value>(phương thức này)</value>
+  </data>
+<data name="Recreated_3738">
+    <value>Không tìm thấy tài nguyên '{0}'.</value>
+  </data>
+<data name="Recreated_3739">
+    <value>Kiểu hàm tạo thuộc tính tùy chỉnh không được để trống.</value>
+  </data>
+<data name="Recreated_3740">
+    <value>Dữ liệu thô của thuộc tính tùy chỉnh không được để trống.</value>
+  </data>
+<data name="Recreated_3741">
+    <value>ExplicitThis yêu cầu phương thức thể hiện (bỏ chọn Tĩnh).</value>
+  </data>
+<data name="Recreated_3742">
+    <value>Tên hàm ImplMap là bắt buộc khi PInvokeImpl được bật.</value>
+  </data>
+<data name="Recreated_3743">
+    <value>Tên mô-đun ImplMap là bắt buộc khi PInvokeImpl được bật.</value>
+  </data>
+<data name="Recreated_3744">
+    <value>Kiểu trả về là bắt buộc.</value>
+  </data>
+<data name="Recreated_3745">
+    <value>Số lượng tham số generic của phương thức phải là số nguyên không dấu.</value>
+  </data>
+<data name="Recreated_3746">
+    <value>Chỉ số tham số Sentinel phải là số nguyên.</value>
+  </data>
+<data name="Recreated_3747">
+    <value>Phương thức khai báo ghi đè phương thức là bắt buộc.</value>
+  </data>
+<data name="Recreated_3748">
+    <value>Khai báo bên ngoài ghi đè phương thức chưa đầy đủ.</value>
+  </data>
+<data name="Recreated_3749">
+    <value>Kiểu trường là bắt buộc.</value>
+  </data>
+<data name="Recreated_3750">
+    <value>Độ lệch trường phải là số nguyên không dấu 32-bit.</value>
+  </data>
+<data name="Recreated_3751">
+    <value>Giá trị hằng không hợp lệ.</value>
+  </data>
+<data name="Recreated_3752">
+    <value>Tên hàm ImplMap là bắt buộc khi PinvokeImpl được bật.</value>
+  </data>
+<data name="Recreated_3753">
+    <value>Tên mô-đun ImplMap là bắt buộc khi PinvokeImpl được bật.</value>
+  </data>
+<data name="Recreated_3754">
+    <value>RVA trường phải là số nguyên không dấu 32-bit.</value>
+  </data>
+<data name="Recreated_3755">
+    <value>Kiểu thuộc tính là bắt buộc.</value>
+  </data>
+<data name="Recreated_3756">
+    <value>Giá trị mặc định của thuộc tính không hợp lệ.</value>
+  </data>
+<data name="Recreated_3757">
+    <value>Kiểu sự kiện là bắt buộc.</value>
+  </data>
+<data name="Recreated_3758">
+    <value>Tên assembly không được để trống.</value>
+  </data>
+<data name="Recreated_3759">
+    <value>Tên assembly chứa ký tự không hợp lệ.</value>
+  </data>
+<data name="Recreated_3760">
+    <value>Tên mô-đun không được để trống.</value>
+  </data>
+<data name="Recreated_3761">
+    <value>Tên mô-đun chứa ký tự không hợp lệ.</value>
+  </data>
+<data name="Recreated_3762">
+    <value>Thiếu danh sách loại/máy mô-đun.</value>
+  </data>
+<data name="Recreated_3763">
+    <value>Chọn một phương thức điểm vào được quản lý.</value>
+  </data>
+<data name="Recreated_3764">
+    <value>RVA điểm vào gốc là bắt buộc.</value>
+  </data>
+<data name="Recreated_3765">
+    <value>RVA điểm vào gốc phải khác 0.</value>
+  </data>
+<data name="Recreated_3766">
+    <value>Tên tài nguyên không được để trống.</value>
+  </data>
+<data name="Recreated_3767">
+    <value>Tên tệp tài nguyên liên kết không được để trống.</value>
+  </data>
+<data name="Recreated_3768">
+    <value>Tài nguyên liên kết assembly yêu cầu tên assembly.</value>
+  </data>
+<data name="Recreated_3769">
+    <value>Namespace không thể bắt đầu hoặc kết thúc bằng '.'.</value>
+  </data>
+<data name="Recreated_3770">
+    <value>Namespace không thể chứa ký tự điều khiển.</value>
+  </data>
+<data name="Recreated_3771">
+    <value>Namespace không thể chứa khoảng trắng.</value>
+  </data>
+<data name="Recreated_3772">
+    <value>Namespace không thể chứa đoạn trống.</value>
+  </data>
+<data name="Recreated_3773">
+    <value>Không tìm thấy kiểu nguồn.</value>
+  </data>
+<data name="Recreated_3774">
+    <value>Không tìm thấy phương thức nguồn.</value>
+  </data>
+<data name="Recreated_3775">
+    <value>Không tìm thấy trường nguồn.</value>
+  </data>
+<data name="Recreated_3776">
+    <value>Không tìm thấy thuộc tính nguồn.</value>
+  </data>
+<data name="Recreated_3777">
+    <value>Không tìm thấy sự kiện nguồn.</value>
+  </data>
+<data name="Recreated_3778">
+    <value>Tên kiểu không được để trống.</value>
+  </data>
+<data name="Recreated_3779">
+    <value>Tên kiểu không thể chứa khoảng trắng.</value>
+  </data>
+<data name="Recreated_3780">
+    <value>Tên kiểu không thể chứa ký tự điều khiển.</value>
+  </data>
+<data name="Recreated_3781">
+    <value>Tên kiểu trước hậu tố số lượng generic không được để trống.</value>
+  </data>
+<data name="Recreated_3782">
+    <value>Hậu tố số lượng generic của kiểu phải là chữ số.</value>
+  </data>
+<data name="Recreated_3783">
+    <value>Tên kiểu không thể bắt đầu bằng chữ số.</value>
+  </data>
+<data name="Recreated_3784">
+    <value>Kích thước đóng gói phải là số nguyên không dấu 16-bit.</value>
+  </data>
+<data name="Recreated_3785">
+    <value>Kích thước lớp phải là số nguyên không dấu 32-bit.</value>
+  </data>
+<data name="Recreated_3786">
+    <value>Tên kiểu giao diện không được để trống.</value>
+  </data>
+<data name="Recreated_3787">
+    <value>Phiên bản chính</value>
+  </data>
+<data name="Recreated_3788">
+    <value>Phiên bản phụ</value>
+  </data>
+<data name="Recreated_3789">
+    <value>Phiên bản bản dựng</value>
+  </data>
+<data name="Recreated_3790">
+    <value>Phiên bản hiệu đính</value>
+  </data>
+<data name="Recreated_3791">
+    <value>Kích thước marshal</value>
+  </data>
+<data name="Recreated_3792">
+    <value>Số tham số marshal</value>
+  </data>
+<data name="Recreated_3793">
+    <value>Số phần tử marshal</value>
+  </data>
+<data name="Recreated_3794">
+    <value>Cờ marshal</value>
+  </data>
+<data name="Recreated_3795">
+    <value>Chỉ số tham số IID marshal</value>
+  </data>
+<data name="Recreated_3796">
+    <value>Tham số generic</value>
+  </data>
+<data name="Recreated_3797">
+    <value>Phiên bản runtime Cor20</value>
+  </data>
+<data name="Recreated_3798">
+    <value>Phiên bản header bảng</value>
+  </data>
+<data name="Recreated_3799">
+    <value>RVA điểm vào gốc</value>
+  </data>
+<data name="Recreated_3800">
+    <value>Phiên bản assembly</value>
+  </data>
+<data name="Recreated_3801">
+    <value>Đoạn Namespace '{0}' phải bắt đầu bằng chữ cái hoặc dấu gạch dưới.</value>
+  </data>
+<data name="Recreated_3802">
+    <value>Đoạn Namespace '{0}' chứa ký tự không hợp lệ '{1}'.</value>
+  </data>
+<data name="Recreated_3803">
+    <value>Đoạn Namespace '{0}' là từ khóa C#.</value>
+  </data>
+<data name="Recreated_3804">
+    <value>Tên {0} không được để trống.</value>
+  </data>
+<data name="Recreated_3805">
+    <value>Tên {0} '{1}' không phải là định danh C# hợp lệ.</value>
+  </data>
+<data name="Recreated_3806">
+    <value>Tên {0} '{1}' là từ khóa C#.</value>
+  </data>
+<data name="Recreated_3807">
+    <value>Tên {0} không thể chứa ký tự điều khiển.</value>
+  </data>
+<data name="Recreated_3808">
+    <value>Tên {0} không thể chứa khoảng trắng.</value>
+  </data>
+<data name="Recreated_3809">
+    <value>Tên {0} '{1}' chứa ký tự không hợp lệ '{2}'.</value>
+  </data>
+<data name="Recreated_3810">
+    <value>Tên {0} không thể bắt đầu bằng chữ số.</value>
+  </data>
+<data name="Recreated_3811">
+    <value>Tên {0} không thể bắt đầu bằng '.'.</value>
+  </data>
+<data name="Recreated_3812">
+    <value>Kiểu lồng nhau '{0}' đã tồn tại trong '{1}'.</value>
+  </data>
+<data name="Recreated_3813">
+    <value>Kiểu '{0}' đã tồn tại trong mô-đun này.</value>
+  </data>
+<data name="Recreated_3814">
+    <value>Phương thức tên '{0}' đã tồn tại trong '{1}'.</value>
+  </data>
+<data name="Recreated_3815">
+    <value>Trường tên '{0}' đã tồn tại trong '{1}'.</value>
+  </data>
+<data name="Recreated_3816">
+    <value>Thuộc tính tên '{0}' đã tồn tại trong '{1}'.</value>
+  </data>
+<data name="Recreated_3817">
+    <value>Sự kiện tên '{0}' đã tồn tại trong '{1}'.</value>
+  </data>
+<data name="Recreated_3818">
+    <value>Tên kiểu '{0}' chứa ký tự không hợp lệ '{1}'.</value>
+  </data>
+<data name="Recreated_3819">
+    <value>Tên kiểu '{0}' là từ khóa C#.</value>
+  </data>
+<data name="Recreated_3820">
+    <value>Kiểu cơ sở: {0}</value>
+  </data>
+<data name="Recreated_3821">
+    <value>Giao diện '{0}': {1}</value>
+  </data>
+<data name="Recreated_3822">
+    <value>Tên tham số generic '{0}' bị trùng.</value>
+  </data>
+<data name="Recreated_3823">
+    <value>Loại trên '{0}': {1}</value>
+  </data>
+<data name="Recreated_3824">
+    <value>Ràng buộc '{0}' trên '{1}': {2}</value>
+  </data>
+<data name="Recreated_3825">
+    <value>Dữ liệu thô của thuộc tính tùy chỉnh: {0}</value>
+  </data>
+<data name="Recreated_3826">
+    <value>Kiểu trả về: {0}</value>
+  </data>
+<data name="Recreated_3827">
+    <value>Kiểu tham số '{0}' là bắt buộc.</value>
+  </data>
+<data name="Recreated_3828">
+    <value>Kiểu tham số '{0}': {1}</value>
+  </data>
+<data name="Recreated_3829">
+    <value>Thứ tự tham số '{0}' phải là số nguyên không dấu 16-bit.</value>
+  </data>
+<data name="Recreated_3830">
+    <value>Kiểu marshal của tham số '{0}': {1}</value>
+  </data>
+<data name="Recreated_3831">
+    <value>Tham số '{0}': {1}</value>
+  </data>
+<data name="Recreated_3832">
+    <value>Giá trị mặc định của tham số '{0}': {1}</value>
+  </data>
+<data name="Recreated_3833">
+    <value>Chỉ số tham số Sentinel {0} nằm ngoài danh sách tham số.</value>
+  </data>
+<data name="Recreated_3834">
+    <value>Khai báo ghi đè phương thức: {0}</value>
+  </data>
+<data name="Recreated_3835">
+    <value>Kiểu trường: {0}</value>
+  </data>
+<data name="Recreated_3836">
+    <value>Dữ liệu thô marshal: {0}</value>
+  </data>
+<data name="Recreated_3837">
+    <value>{0} phải là số nguyên không dấu 32-bit.</value>
+  </data>
+<data name="Recreated_3838">
+    <value>Giá trị ban đầu: {0}</value>
+  </data>
+<data name="Recreated_3839">
+    <value>Kiểu thuộc tính: {0}</value>
+  </data>
+<data name="Recreated_3840">
+    <value>Kiểu tham số chỉ mục '{0}': {1}</value>
+  </data>
+<data name="Recreated_3841">
+    <value>Kiểu sự kiện: {0}</value>
+  </data>
+<data name="Recreated_3842">
+    <value>{0} phải là số nguyên từ 0 đến 65535.</value>
+  </data>
+<data name="Recreated_3843">
+    <value>Khóa công khai: {0}</value>
+  </data>
+<data name="Recreated_3844">
+    <value>{0} phải là GUID hợp lệ.</value>
+  </data>
+<data name="Recreated_3845">
+    <value>{0} phải là số nguyên không dấu 16-bit.</value>
+  </data>
+<data name="Recreated_3846">
+    <value>{0} phải có 2 đến 4 phần số.</value>
+  </data>
+<data name="Recreated_3847">
+    <value>Phần {0} '{1}' phải là số nguyên từ 0 đến 65535.</value>
+  </data>
+<data name="Recreated_3848">
+    <value>Tài nguyên tên '{0}' đã tồn tại trong mô-đun này.</value>
+  </data>
+<data name="Recreated_3849">
+    <value>Dữ liệu tài nguyên: {0}</value>
+  </data>
+<data name="Recreated_3850">
+    <value>Hàm băm tệp: {0}</value>
+  </data>
+<data name="Recreated_3851">
+    <value>Mã thông báo khóa công khai của assembly: {0}</value>
+  </data>
+<data name="Recreated_3852">
+    <value>{0} phải là số nguyên.</value>
+  </data>
+<data name="Recreated_3853">
+    <value>Không có phương thức được quản lý nào khả dụng cho điểm vào.</value>
+  </data>
+<data name="Recreated_3854">
+    <value>Tạo Kiểu</value>
+  </data>
+<data name="Recreated_3855">
+    <value>Tạo Kiểu Lồng nhau</value>
+  </data>
+<data name="Recreated_3856">
+    <value>Sửa Kiểu</value>
+  </data>
+<data name="Recreated_3857">
+    <value>Nhân bản Kiểu</value>
+  </data>
+<data name="Recreated_3858">
+    <value>Tạo Phương thức</value>
+  </data>
+<data name="Recreated_3859">
+    <value>Sửa Phương thức (Metadata)</value>
+  </data>
+<data name="Recreated_3860">
+    <value>Nhân bản Phương thức</value>
+  </data>
+<data name="Recreated_3861">
+    <value>Tạo Trường</value>
+  </data>
+<data name="Recreated_3862">
+    <value>Sửa Trường (Metadata)</value>
+  </data>
+<data name="Recreated_3863">
+    <value>Nhân bản Trường</value>
+  </data>
+<data name="Recreated_3864">
+    <value>Tạo Thuộc tính</value>
+  </data>
+<data name="Recreated_3865">
+    <value>Sửa Thuộc tính (Metadata)</value>
+  </data>
+<data name="Recreated_3866">
+    <value>Nhân bản Thuộc tính</value>
+  </data>
+<data name="Recreated_3867">
+    <value>Tạo Sự kiện</value>
+  </data>
+<data name="Recreated_3868">
+    <value>Sửa Sự kiện (Metadata)</value>
+  </data>
+<data name="Recreated_3869">
+    <value>Nhân bản Sự kiện</value>
+  </data>
+<data name="Recreated_3870">
+    <value>Sửa Assembly</value>
+  </data>
+<data name="Recreated_3871">
+    <value>Sửa Mô-đun</value>
+  </data>
+<data name="Recreated_3872">
+    <value>Tạo Tài nguyên</value>
+  </data>
+<data name="Recreated_3873">
+    <value>Sửa Tài nguyên</value>
+  </data>
+<data name="Recreated_3874">
+    <value>Sửa Namespace</value>
+  </data>
+<data name="Recreated_3875">
+    <value>Trình sửa Metadata</value>
+  </data>
+<data name="Recreated_3876">
+    <value>Lớp tĩnh</value>
+  </data>
+<data name="Recreated_3877">
+    <value>Không rõ</value>
+  </data>
+<data name="Recreated_3878">
+    <value>Tuần tự</value>
+  </data>
+<data name="Recreated_3879">
+    <value>Tường minh</value>
+  </data>
+<data name="Recreated_3880">
+    <value>Không công khai</value>
+  </data>
+<data name="Recreated_3881">
+    <value>Không được quản lý</value>
+  </data>
+<data name="Recreated_3882">
+    <value>NestedPublic (Công khai)</value>
+  </data>
+<data name="Recreated_3883">
+    <value>NestedPrivate (Riêng tư)</value>
+  </data>
+<data name="Recreated_3884">
+    <value>NestedFamily (Bảo vệ)</value>
+  </data>
+<data name="Recreated_3885">
+    <value>NestedAssembly (Nội bộ)</value>
+  </data>
+<data name="Recreated_3886">
+    <value>NestedFamANDAssem (Family và Assembly)</value>
+  </data>
+<data name="Recreated_3887">
+    <value>NestedFamORAssem (Family hoặc Assembly)</value>
+  </data>
+<data name="Recreated_3888">
+    <value>Không tìm thấy token kiểu 0x{0:X8}.</value>
+  </data>
+<data name="Recreated_3889">
+    <value>Không tìm thấy token kiểu khai báo 0x{0:X8}.</value>
+  </data>
+<data name="Recreated_3890">
+    <value>Không tìm thấy token phương thức 0x{0:X8}.</value>
+  </data>
+<data name="Recreated_3891">
+    <value>Không tìm thấy token {0} 0x{1:X8}.</value>
+  </data>
+<data name="Recreated_3892">
+    <value>Không tìm thấy token trường 0x{0:X8}.</value>
+  </data>
+<data name="Recreated_3893">
+    <value>Không tìm thấy token thuộc tính 0x{0:X8}.</value>
+  </data>
+<data name="Recreated_3894">
+    <value>Không tìm thấy token sự kiện 0x{0:X8}.</value>
+  </data>
+<data name="Recreated_3895">
+    <value>Mô-đun không có manifest assembly.</value>
+  </data>
+<data name="Recreated_3896">
+    <value>Tên không được để trống.</value>
+  </data>
+<data name="Recreated_3897">
+    <value>Chế độ sửa metadata không rõ.</value>
+  </data>
+<data name="Recreated_3898">
+    <value>Hex khóa công khai phải có số chữ số chẵn.</value>
+  </data>
+<data name="Recreated_3899">
+    <value>Khóa công khai phải là chuỗi thập lục phân hợp lệ.</value>
+  </data>
+<data name="Recreated_3900">
+    <value>Số lượng tham số generic của phương thức</value>
+  </data>
+<data name="Recreated_3901">
+    <value>Chỉ số tham số Sentinel</value>
+  </data>
+<data name="Recreated_3902">
+    <value>RVA trường</value>
+  </data>
+<data name="Recreated_3903">
+    <value>Dữ liệu hex phải có số chữ số chẵn.</value>
+  </data>
+<data name="Recreated_3904">
+    <value>Ký tự hex không hợp lệ '{0}'.</value>
+  </data>
+<data name="Recreated_3905">
+    <value>{0} (thô)</value>
+  </data>
+<data name="Recreated_3906">
+    <value>{0} (dạng XML)</value>
+  </data>
+<data name="Recreated_3907">
+    <value>Tuyệt đối</value>
+  </data>
+<data name="Recreated_3908">
+    <value>Phần trăm</value>
+  </data>
+<data name="Recreated_3909">
+    <value>Hàng Bảng Metadata</value>
+  </data>
+<data name="Recreated_3910">
+    <value>Dòng {0}, Cột {1}</value>
+  </data>
+<data name="Recreated_4000">
+    <value>Trình gỡ lỗi — dnSpy Next</value>
+  </data>
+<data name="Recreated_4001">
+    <value>▶ Tiếp tục</value>
+  </data>
+<data name="Recreated_4002">
+    <value>Tiếp tục tiến trình hiện tại (F5)</value>
+  </data>
+<data name="Recreated_4003">
+    <value>Ⅱ Tạm dừng</value>
+  </data>
+<data name="Recreated_4004">
+    <value>Ngắt / Tạm dừng tiến trình hiện tại (Ctrl+Alt+Break)</value>
+  </data>
+<data name="Recreated_4005">
+    <value>▶▶ Tiếp tục Tất cả</value>
+  </data>
+<data name="Recreated_4006">
+    <value>Tiếp tục mọi tiến trình đang tạm dừng</value>
+  </data>
+<data name="Recreated_4007">
+    <value>Ⅱ Ngắt Tất cả</value>
+  </data>
+<data name="Recreated_4008">
+    <value>Ngắt mọi tiến trình đang chạy</value>
+  </data>
+<data name="Recreated_4009">
+    <value>Bước Qua</value>
+  </data>
+<data name="Recreated_4010">
+    <value>Bước qua tiến trình hiện tại (F10)</value>
+  </data>
+<data name="Recreated_4011">
+    <value>Bước Vào</value>
+  </data>
+<data name="Recreated_4012">
+    <value>Bước vào tiến trình hiện tại (F11)</value>
+  </data>
+<data name="Recreated_4013">
+    <value>Bước Ra</value>
+  </data>
+<data name="Recreated_4014">
+    <value>Bước ra tiến trình hiện tại (Shift+F11)</value>
+  </data>
+<data name="Recreated_4015">
+    <value>Đặt Lệnh Tiếp</value>
+  </data>
+<data name="Recreated_4016">
+    <value>Gỡ ngăn xếp</value>
+  </data>
+<data name="Recreated_4017">
+    <value>Sửa &amp; Tiếp tục</value>
+  </data>
+<data name="Recreated_4018">
+    <value>■ Dừng</value>
+  </data>
+<data name="Recreated_4019">
+    <value>Dừng gỡ lỗi (Shift+F5)</value>
+  </data>
+<data name="Recreated_4020">
+    <value>Tách</value>
+  </data>
+<data name="Recreated_4021">
+    <value>Tách khỏi chương trình gỡ lỗi và để nó tiếp tục chạy (disconnect, terminateDebuggee=false)</value>
+  </data>
+<data name="Recreated_4022">
+    <value>Tách mọi tiến trình đã gắn/khởi chạy</value>
+  </data>
+<data name="Recreated_4023">
+    <value>Kết thúc mọi phiên gỡ lỗi</value>
+  </data>
+<data name="Recreated_4024">
+    <value>⟲ Khởi động lại</value>
+  </data>
+<data name="Recreated_4025">
+    <value>Kết thúc và khởi chạy lại chương trình được khởi chạy gần nhất với cùng tùy chọn</value>
+  </data>
+<data name="Recreated_4026">
+    <value>Ngoại lệ…</value>
+  </data>
+<data name="Recreated_4027">
+    <value>Cấu hình điểm dừng ngoại lệ (dừng khi ném theo từng loại ngoại lệ)</value>
+  </data>
+<data name="Recreated_4028">
+    <value>Mô-đun…</value>
+  </data>
+<data name="Recreated_4029">
+    <value>Hiển thị các mô-đun đã tải thu thập từ sự kiện mô-đun DAP, hành động không gian làm việc và điểm dừng mô-đun</value>
+  </data>
+<data name="Recreated_4030">
+    <value>Bộ nhớ</value>
+  </data>
+<data name="Recreated_4031">
+    <value>Hiển thị/ẩn khung Bộ nhớ (bộ nhớ tiến trình chỉ đọc trong HexView; DAP readMemory khi được hỗ trợ, nếu không thì gắn ClrMD chỉ đọc)</value>
+  </data>
+<data name="Recreated_4032">
+    <value>Hiển thị/ẩn khung Disassembly (DAP disassemble khi được hỗ trợ, nếu không thì ClrMD + Iced.Intel; dự phòng về IL (managed) có nhãn khi không có con trỏ lệnh)</value>
+  </data>
+<data name="Recreated_4033">
+    <value>Khung ▾</value>
+  </data>
+<data name="Recreated_4034">
+    <value>Hiển thị/ẩn các khung trình gỡ lỗi (được lưu)</value>
+  </data>
+<data name="Recreated_4035">
+    <value>Điểm dừng</value>
+  </data>
+<data name="Recreated_4036">
+    <value>Tiến trình</value>
+  </data>
+<data name="Recreated_4037">
+    <value>Luồng</value>
+  </data>
+<data name="Recreated_4038">
+    <value>Ngăn xếp Gọi</value>
+  </data>
+<data name="Recreated_4039">
+    <value>Biến / Biến cục bộ</value>
+  </data>
+<data name="Recreated_4040">
+    <value>Tự động</value>
+  </data>
+<data name="Recreated_4041">
+    <value>Trường Tĩnh</value>
+  </data>
+<data name="Recreated_4042">
+    <value>Đánh giá / Theo dõi</value>
+  </data>
+<data name="Recreated_4043">
+    <value>Tiến trình hoạt động</value>
+  </data>
+<data name="Recreated_4044">
+    <value>Chọn tiến trình điều khiển các khung Luồng/Ngăn xếp Gọi/Biến/Đánh giá. Mỗi tiến trình sở hữu một phiên netcoredbg.</value>
+  </data>
+<data name="Recreated_4045">
+    <value>Đã trôi qua</value>
+  </data>
+<data name="Recreated_4046">
+    <value>Chương trình</value>
+  </data>
+<data name="Recreated_4047">
+    <value>Đường dẫn tới tệp .dll hoặc tệp thực thi cần gỡ lỗi</value>
+  </data>
+<data name="Recreated_4048">
+    <value>Chọn chương trình cần gỡ lỗi</value>
+  </data>
+<data name="Recreated_4049">
+    <value>Bắt đầu Gỡ lỗi…</value>
+  </data>
+<data name="Recreated_4050">
+    <value>Mở hộp thoại Gỡ lỗi Chương trình (chương trình, đối số, thư mục làm việc, môi trường, dừng tại điểm vào)</value>
+  </data>
+<data name="Recreated_4051">
+    <value>▶ Khởi chạy</value>
+  </data>
+<data name="Recreated_4052">
+    <value>Khởi chạy trình gỡ lỗi (F5 khi không gỡ lỗi). Nhiều lần khởi chạy tạo các phiên netcoredbg độc lập.</value>
+  </data>
+<data name="Recreated_4053">
+    <value>Gắn PID</value>
+  </data>
+<data name="Recreated_4054">
+    <value>1234</value>
+  </data>
+<data name="Recreated_4055">
+    <value>Gắn</value>
+  </data>
+<data name="Recreated_4056">
+    <value>Gắn trình gỡ lỗi vào id tiến trình trong ô PID</value>
+  </data>
+<data name="Recreated_4057">
+    <value>Gắn vào Tiến trình…</value>
+  </data>
+<data name="Recreated_4058">
+    <value>Duyệt các tiến trình đang chạy và gắn vào (các) tiến trình được quản lý đã chọn</value>
+  </data>
+<data name="Recreated_4059">
+    <value>Đối số</value>
+  </data>
+<data name="Recreated_4060">
+    <value>Đối số dòng lệnh (tùy chọn)</value>
+  </data>
+<data name="Recreated_4061">
+    <value>Thư mục làm việc</value>
+  </data>
+<data name="Recreated_4062">
+    <value>Mặc định là thư mục chương trình</value>
+  </data>
+<data name="Recreated_4063">
+    <value>Dừng tại điểm vào</value>
+  </data>
+<data name="Recreated_4064">
+    <value>Tạm dừng tại điểm vào chương trình trước khi chạy mã người dùng</value>
+  </data>
+<data name="Recreated_4065">
+    <value>Môi trường…</value>
+  </data>
+<data name="Recreated_4066">
+    <value>Sửa biến môi trường truyền cho chương trình được khởi chạy</value>
+  </data>
+<data name="Recreated_4067">
+    <value>Bắt đầu Không Gỡ lỗi</value>
+  </data>
+<data name="Recreated_4068">
+    <value>Khởi chạy chương trình bình thường (không gắn trình gỡ lỗi) với cùng đối số, thư mục làm việc và môi trường</value>
+  </data>
+<data name="Recreated_4069">
+    <value>Đã dừng do ngoại lệ:</value>
+  </data>
+<data name="Recreated_4070">
+    <value>Tìm kiếm điểm dừng (tên, nhãn, điều kiện, mô-đun…)</value>
+  </data>
+<data name="Recreated_4071">
+    <value>Nhập…</value>
+  </data>
+<data name="Recreated_4072">
+    <value>Nhập điểm dừng từ tệp XML của dnSpy gốc/dnSpy Next</value>
+  </data>
+<data name="Recreated_4073">
+    <value>Xuất…</value>
+  </data>
+<data name="Recreated_4074">
+    <value>Xuất (các) điểm dừng đã chọn (hoặc khớp) ra tệp XML</value>
+  </data>
+<data name="Recreated_4075">
+    <value>Sắp xếp</value>
+  </data>
+<data name="Recreated_4076">
+    <value>Tăng dần</value>
+  </data>
+<data name="Recreated_4077">
+    <value>Dừng tại Hàm…</value>
+  </data>
+<data name="Recreated_4078">
+    <value>Tạo điểm dừng hàm DAP (setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4079">
+    <value>Đặt lại Số lần trúng</value>
+  </data>
+<data name="Recreated_4080">
+    <value>Xóa Mục khớp</value>
+  </data>
+<data name="Recreated_4081">
+    <value>Xóa tất cả điểm dừng khớp bộ lọc tìm kiếm hiện tại</value>
+  </data>
+<data name="Recreated_4082">
+    <value>Bật/Tắt Mục khớp</value>
+  </data>
+<data name="Recreated_4083">
+    <value>Bật/tắt tất cả điểm dừng khớp bộ lọc tìm kiếm hiện tại</value>
+  </data>
+<data name="Recreated_4084">
+    <value>Điều kiện</value>
+  </data>
+<data name="Recreated_4085">
+    <value>Trúng</value>
+  </data>
+<data name="Recreated_4086">
+    <value>Bộ lọc</value>
+  </data>
+<data name="Recreated_4087">
+    <value>Khi Trúng</value>
+  </data>
+<data name="Recreated_4088">
+    <value>Đi tới Mã nguồn</value>
+  </data>
+<data name="Recreated_4089">
+    <value>Bật / Tắt</value>
+  </data>
+<data name="Recreated_4090">
+    <value>Bật Mục đã chọn</value>
+  </data>
+<data name="Recreated_4091">
+    <value>Tắt Mục đã chọn</value>
+  </data>
+<data name="Recreated_4092">
+    <value>Đặt lại Số lần trúng</value>
+  </data>
+<data name="Recreated_4093">
+    <value>Sao chép Hàng</value>
+  </data>
+<data name="Recreated_4094">
+    <value>Xóa Điểm dừng</value>
+  </data>
+<data name="Recreated_4095">
+    <value>Xuất Mục đã chọn…</value>
+  </data>
+<data name="Recreated_4096">
+    <value>Xuất Mục khớp…</value>
+  </data>
+<data name="Recreated_4097">
+    <value>Nhập Điểm dừng…</value>
+  </data>
+<data name="Recreated_4098">
+    <value>Xóa điểm dừng</value>
+  </data>
+<data name="Recreated_4099">
+    <value>Chưa có điểm dừng nào.
+Thêm dòng mã nguồn bên dưới, hoặc dùng Dừng tại Hàm… để đặt điểm dừng hàm DAP.</value>
+  </data>
+<data name="Recreated_4100">
+    <value>Tệp nguồn</value>
+  </data>
+<data name="Recreated_4101">
+    <value>/đường/dẫn/Program.cs</value>
+  </data>
+<data name="Recreated_4102">
+    <value>Chọn tệp nguồn</value>
+  </data>
+<data name="Recreated_4103">
+    <value>Dòng: 13 hoặc 13; 14</value>
+  </data>
+<data name="Recreated_4104">
+    <value>Đặt</value>
+  </data>
+<data name="Recreated_4105">
+    <value>Đặt điểm dừng cho tệp này tại các dòng được liệt kê</value>
+  </data>
+<data name="Recreated_4106">
+    <value>Sửa…</value>
+  </data>
+<data name="Recreated_4107">
+    <value>Xóa</value>
+  </data>
+<data name="Recreated_4108">
+    <value>Tiến trình (mỗi mục tiêu một phiên netcoredbg)</value>
+  </data>
+<data name="Recreated_4109">
+    <value>Chọn làm Tiến trình Hoạt động</value>
+  </data>
+<data name="Recreated_4110">
+    <value>Tiếp tục</value>
+  </data>
+<data name="Recreated_4111">
+    <value>Ngắt</value>
+  </data>
+<data name="Recreated_4112">
+    <value>Kết thúc</value>
+  </data>
+<data name="Recreated_4113">
+    <value>▶</value>
+  </data>
+<data name="Recreated_4114">
+    <value>Tiếp tục tiến trình này</value>
+  </data>
+<data name="Recreated_4115">
+    <value>Ngắt tiến trình này</value>
+  </data>
+<data name="Recreated_4116">
+    <value>↘</value>
+  </data>
+<data name="Recreated_4117">
+    <value>Bước qua tiến trình này (F10)</value>
+  </data>
+<data name="Recreated_4118">
+    <value>⇘</value>
+  </data>
+<data name="Recreated_4119">
+    <value>Bước vào tiến trình này (F11)</value>
+  </data>
+<data name="Recreated_4120">
+    <value>↗</value>
+  </data>
+<data name="Recreated_4121">
+    <value>Bước ra tiến trình này (Shift+F11)</value>
+  </data>
+<data name="Recreated_4122">
+    <value>Tách tiến trình này (để nó tiếp tục chạy)</value>
+  </data>
+<data name="Recreated_4123">
+    <value>Kết thúc tiến trình này</value>
+  </data>
+<data name="Recreated_4124">
+    <value>Không có tiến trình. Khởi chạy hoặc gắn để bắt đầu phiên gỡ lỗi.</value>
+  </data>
+<data name="Recreated_4125">
+    <value>Tìm kiếm luồng (-i ID, -m Managed, -cat Category, -n Name, -o Location, -s State, -p Process)</value>
+  </data>
+<data name="Recreated_4126">
+    <value>Mã định danh</value>
+  </data>
+<data name="Recreated_4127">
+    <value>Được quản lý</value>
+  </data>
+<data name="Recreated_4128">
+    <value>Trạng thái</value>
+  </data>
+<data name="Recreated_4129">
+    <value>Tiến trình</value>
+  </data>
+<data name="Recreated_4130">
+    <value>Chuyển sang Luồng</value>
+  </data>
+<data name="Recreated_4131">
+    <value>Đổi tên (bí danh hiển thị)…</value>
+  </data>
+<data name="Recreated_4132">
+    <value>Sao chép Tất cả</value>
+  </data>
+<data name="Recreated_4133">
+    <value>Đóng băng Luồng</value>
+  </data>
+<data name="Recreated_4134">
+    <value>Đóng băng luồng này (cần bộ điều hợp hỗ trợ khả năng supportsFreezeThread; gửi yêu cầu DAP freezeThread với threadId).</value>
+  </data>
+<data name="Recreated_4135">
+    <value>Rã đông Luồng</value>
+  </data>
+<data name="Recreated_4136">
+    <value>Rã đông luồng này (cần bộ điều hợp hỗ trợ khả năng supportsThawThread; gửi yêu cầu DAP thawThread với threadId).</value>
+  </data>
+<data name="Recreated_4137">
+    <value>Không có luồng. Luồng xuất hiện khi chương trình gỡ lỗi tạm dừng.</value>
+  </data>
+<data name="Recreated_4138">
+    <value>Hiển thị ▾</value>
+  </data>
+<data name="Recreated_4139">
+    <value>Tùy chọn hiển thị Ngăn xếp Gọi (được lưu)</value>
+  </data>
+<data name="Recreated_4140">
+    <value>Kiểu trả về (ánh xạ token)</value>
+  </data>
+<data name="Recreated_4141">
+    <value>Độ lệch con trỏ lệnh</value>
+  </data>
+<data name="Recreated_4142">
+    <value>Tìm kiếm ngăn xếp gọi (hàm, tệp, mô-đun)</value>
+  </data>
+<data name="Recreated_4143">
+    <value>Chuyển sang Khung</value>
+  </data>
+<data name="Recreated_4144">
+    <value>Đi tới Mã Nguồn</value>
+  </data>
+<data name="Recreated_4145">
+    <value>Đi tới Mã Nguồn (Tab Mới)</value>
+  </data>
+<data name="Recreated_4146">
+    <value>Đi tới Disassembly (dự phòng IL)</value>
+  </data>
+<data name="Recreated_4147">
+    <value>Thêm / Bật/Tắt Điểm dừng</value>
+  </data>
+<data name="Recreated_4148">
+    <value>Đặt Lệnh Tiếp theo</value>
+  </data>
+<data name="Recreated_4149">
+    <value>Gỡ ngăn xếp về Khung</value>
+  </data>
+<data name="Recreated_4150">
+    <value>Sửa và Tiếp tục</value>
+  </data>
+<data name="Recreated_4151">
+    <value>Hiển thị Độ lệch Con trỏ Lệnh</value>
+  </data>
+<data name="Recreated_4152">
+    <value>Hiển thị Thập lục phân</value>
+  </data>
+<data name="Recreated_4153">
+    <value>Dấu phân cách Chữ số</value>
+  </data>
+<data name="Recreated_4154">
+    <value>Visual Basic</value>
+  </data>
+<data name="Recreated_4155">
+    <value>Không có ngăn xếp gọi. Tạm dừng tại điểm dừng hoặc bước để xem các khung.</value>
+  </data>
+<data name="Recreated_4156">
+    <value>Biến</value>
+  </data>
+<data name="Recreated_4157">
+    <value>Làm mới biến cục bộ, theo dõi, Tự động và Trường Tĩnh</value>
+  </data>
+<data name="Recreated_4158">
+    <value>Lưu vào tệp…</value>
+  </data>
+<data name="Recreated_4159">
+    <value>Lưu biến và mục theo dõi vào tệp văn bản</value>
+  </data>
+<data name="Recreated_4160">
+    <value>Biến cục bộ</value>
+  </data>
+<data name="Recreated_4161">
+    <value>Sao chép Tên</value>
+  </data>
+<data name="Recreated_4162">
+    <value>Thêm vào Theo dõi</value>
+  </data>
+<data name="Recreated_4163">
+    <value>Sửa Giá trị…</value>
+  </data>
+<data name="Recreated_4164">
+    <value>Mở rộng</value>
+  </data>
+<data name="Recreated_4165">
+    <value>Thu gọn</value>
+  </data>
+<data name="Recreated_4166">
+    <value>Mở rộng Tất cả</value>
+  </data>
+<data name="Recreated_4167">
+    <value>Thu gọn Tất cả</value>
+  </data>
+<data name="Recreated_4168">
+    <value>Chỉ hiển thị Thành viên Công khai</value>
+  </data>
+<data name="Recreated_4169">
+    <value>Hiển thị Biến cục bộ Thô</value>
+  </data>
+<data name="Recreated_4170">
+    <value>Chuỗi Đầy đủ</value>
+  </data>
+<data name="Recreated_4171">
+    <value>Hiển thị Cấu trúc Thô của Đối tượng</value>
+  </data>
+<data name="Recreated_4172">
+    <value>Hiển thị trong Bộ nhớ</value>
+  </data>
+<data name="Recreated_4173">
+    <value>Bật/tắt Chỉ hiển thị Thành viên Công khai</value>
+  </data>
+<data name="Recreated_4174">
+    <value>Bật/tắt Hiển thị Biến cục bộ Thô</value>
+  </data>
+<data name="Recreated_4175">
+    <value>Bật/tắt Chuỗi Đầy đủ</value>
+  </data>
+<data name="Recreated_4176">
+    <value>Bật/tắt Hiển thị Cấu trúc Thô của Đối tượng</value>
+  </data>
+<data name="Recreated_4177">
+    <value>Bật/tắt Hiển thị Thập lục phân</value>
+  </data>
+<data name="Recreated_4178">
+    <value>Bật/tắt Dấu phân cách Chữ số</value>
+  </data>
+<data name="Recreated_4179">
+    <value>Đọc bộ nhớ tại địa chỉ của biến (DAP readMemory khi được hỗ trợ, nếu không thì dự phòng ClrMD).</value>
+  </data>
+<data name="Recreated_4180">
+    <value>Không có biến. Tạm dừng tại điểm dừng hoặc bước để kiểm tra biến cục bộ và đối số.</value>
+  </data>
+<data name="Recreated_4181">
+    <value>Tự động (dẫn xuất)</value>
+  </data>
+<data name="Recreated_4182">
+    <value>Không có tự động dẫn xuất. Tự động đánh giá tên từ câu lệnh hiện tại và biến cục bộ trong khung đã chọn (gắn nhãn dẫn xuất).</value>
+  </data>
+<data name="Recreated_4183">
+    <value>Chưa đánh giá trường tĩnh nào. Tạm dừng trong khung có assembly không gian làm việc đã tải, rồi Làm mới.</value>
+  </data>
+<data name="Recreated_4184">
+    <value>Nhấp chuột phải để xem hành động</value>
+  </data>
+<data name="Recreated_4185">
+    <value>Biểu thức (ví dụ a + b)</value>
+  </data>
+<data name="Recreated_4186">
+    <value>Sao chép Biểu thức</value>
+  </data>
+<data name="Recreated_4187">
+    <value>Dán Biểu thức</value>
+  </data>
+<data name="Recreated_4188">
+    <value>Đánh giá</value>
+  </data>
+<data name="Recreated_4189">
+    <value>Đánh giá biểu thức trong khung đã chọn (Enter)</value>
+  </data>
+<data name="Recreated_4190">
+    <value>Kết quả đánh giá xuất hiện ở đây. Nhấn Enter trong ô để đánh giá.</value>
+  </data>
+<data name="Recreated_4191">
+    <value>Theo dõi</value>
+  </data>
+<data name="Recreated_4192">
+    <value>Danh sách Theo dõi 1–4 (được lưu trong AppSettings)</value>
+  </data>
+<data name="Recreated_4193">
+    <value>Theo dõi 1</value>
+  </data>
+<data name="Recreated_4194">
+    <value>Theo dõi 2</value>
+  </data>
+<data name="Recreated_4195">
+    <value>Theo dõi 3</value>
+  </data>
+<data name="Recreated_4196">
+    <value>Theo dõi 4</value>
+  </data>
+<data name="Recreated_4197">
+    <value>Đánh giá lại Tất cả</value>
+  </data>
+<data name="Recreated_4198">
+    <value>Đánh giá lại mọi mục theo dõi trong tất cả danh sách Theo dõi 1–4</value>
+  </data>
+<data name="Recreated_4199">
+    <value>Xóa</value>
+  </data>
+<data name="Recreated_4200">
+    <value>Xóa danh sách theo dõi đang hoạt động</value>
+  </data>
+<data name="Recreated_4201">
+    <value>Đánh giá lại</value>
+  </data>
+<data name="Recreated_4202">
+    <value>Sửa Biểu thức…</value>
+  </data>
+<data name="Recreated_4203">
+    <value>Sửa Kết quả…</value>
+  </data>
+<data name="Recreated_4204">
+    <value>Thêm Theo dõi vào Danh sách Hoạt động</value>
+  </data>
+<data name="Recreated_4205">
+    <value>Đọc bộ nhớ qua DAP readMemory khi bộ điều hợp quảng bá supportsReadMemoryRequest.</value>
+  </data>
+<data name="Recreated_4206">
+    <value>Xóa Theo dõi</value>
+  </data>
+<data name="Recreated_4207">
+    <value>✎</value>
+  </data>
+<data name="Recreated_4208">
+    <value>Sửa biểu thức theo dõi</value>
+  </data>
+<data name="Recreated_4209">
+    <value>Xóa theo dõi</value>
+  </data>
+<data name="Recreated_4210">
+    <value>Không có mục theo dõi trong danh sách này. Đánh giá biểu thức hoặc thêm biến vào Theo dõi (danh sách được lưu giữa các cửa sổ).</value>
+  </data>
+<data name="Recreated_4211">
+    <value>Sao chép đầu ra hiển thị vào bảng nhớ tạm</value>
+  </data>
+<data name="Recreated_4212">
+    <value>Xóa nhật ký đầu ra</value>
+  </data>
+<data name="Recreated_4213">
+    <value>đầu ra chuẩn (stdout)</value>
+  </data>
+<data name="Recreated_4214">
+    <value>đầu ra lỗi (stderr)</value>
+  </data>
+<data name="Recreated_4215">
+    <value>trình gỡ lỗi</value>
+  </data>
+<data name="Recreated_4216">
+    <value>mô-đun</value>
+  </data>
+<data name="Recreated_4217">
+    <value>luồng</value>
+  </data>
+<data name="Recreated_4218">
+    <value>tiến trình</value>
+  </data>
+<data name="Recreated_4219">
+    <value>ngoại lệ</value>
+  </data>
+<data name="Recreated_4220">
+    <value>mô-đun tải</value>
+  </data>
+<data name="Recreated_4221">
+    <value>mô-đun gỡ tải</value>
+  </data>
+<data name="Recreated_4222">
+    <value>bộ lọc bước</value>
+  </data>
+<data name="Recreated_4223">
+    <value>MDA (trợ lý gỡ lỗi được quản lý)</value>
+  </data>
+<data name="Recreated_4224">
+    <value>tiến trình thoát</value>
+  </data>
+<data name="Recreated_4225">
+    <value>luồng thoát</value>
+  </data>
+<data name="Recreated_4226">
+    <value>Đầu ra chương trình và thông điệp trình gỡ lỗi xuất hiện ở đây.</value>
+  </data>
+<data name="Recreated_4227">
+    <value>Bộ nhớ 1–4 (mỗi tiến trình giữ bốn bộ đệm riêng)</value>
+  </data>
+<data name="Recreated_4228">
+    <value>bộ đệm cục bộ</value>
+  </data>
+<data name="Recreated_4229">
+    <value>Địa chỉ</value>
+  </data>
+<data name="Recreated_4230">
+    <value>0x7f...</value>
+  </data>
+<data name="Recreated_4231">
+    <value>Byte</value>
+  </data>
+<data name="Recreated_4232">
+    <value>Đi</value>
+  </data>
+<data name="Recreated_4233">
+    <value>Đọc bộ nhớ tiến trình trực tiếp tại địa chỉ (DAP readMemory khi được hỗ trợ, nếu không thì ClrMD/đọc bộ nhớ hệ điều hành)</value>
+  </data>
+<data name="Recreated_4234">
+    <value>Mô-đun</value>
+  </data>
+<data name="Recreated_4235">
+    <value>Tải phạm vi cơ sở/kích thước mô-đun đã tải qua ClrMD</value>
+  </data>
+<data name="Recreated_4236">
+    <value>Phạm vi mô-đun (ClrMD)</value>
+  </data>
+<data name="Recreated_4237">
+    <value>Byte hex (4D 5A) hoặc văn bản</value>
+  </data>
+<data name="Recreated_4238">
+    <value>◀</value>
+  </data>
+<data name="Recreated_4239">
+    <value>Tìm lần xuất hiện trước</value>
+  </data>
+<data name="Recreated_4240">
+    <value>Tìm lần xuất hiện tiếp theo</value>
+  </data>
+<data name="Recreated_4241">
+    <value>Sao chép byte bộ nhớ đã chọn</value>
+  </data>
+<data name="Recreated_4242">
+    <value>Lưu…</value>
+  </data>
+<data name="Recreated_4243">
+    <value>Lưu bộ đệm bộ nhớ vào tệp</value>
+  </data>
+<data name="Recreated_4244">
+    <value>Nhập địa chỉ ở trên và nhấp Đi, hoặc dùng Hiển thị trong Bộ nhớ từ một biến hoặc mô-đun. Chỉnh sửa được ghi lại vào chương trình gỡ lỗi khi công cụ hỗ trợ ghi bộ nhớ, ngược lại chỉ nằm trong bộ đệm cục bộ này.</value>
+  </data>
+<data name="Recreated_4245">
+    <value>Disassemble bộ nhớ gốc tại địa chỉ (DAP disassemble khi được hỗ trợ, nếu không thì ClrMD + Iced.Intel)</value>
+  </data>
+<data name="Recreated_4246">
+    <value>Khung Hiện tại</value>
+  </data>
+<data name="Recreated_4247">
+    <value>Disassemble tại con trỏ lệnh của khung đã chọn; khi không có IP gốc, hiển thị IL được quản lý có nhãn IL (managed)</value>
+  </data>
+<data name="Recreated_4248">
+    <value>Nhấp Khung Hiện tại (hoặc nhập địa chỉ) để disassemble. Nếu không có con trỏ lệnh gốc, IL được quản lý được hiển thị rõ là IL (managed).</value>
+  </data>
+<data name="Recreated_4249">
+    <value>Tiến trình: mỗi mục tiêu một tiến trình netcoredbg. Đóng băng/Rã đông tuân theo khả năng của bộ điều hợp; Hiển thị trong Bộ nhớ dùng DAP readMemory với dự phòng ClrMD; Gỡ ngăn xếp về Khung bị tắt (không có tương đương DAP).</value>
+  </data>
+<data name="Recreated_4250">
+    <value>Gỡ lỗi Chương trình</value>
+  </data>
+<data name="Recreated_4251">
+    <value>Gần đây</value>
+  </data>
+<data name="Recreated_4252">
+    <value>Thêm hiện tại</value>
+  </data>
+<data name="Recreated_4253">
+    <value>Tệp thực thi</value>
+  </data>
+<data name="Recreated_4254">
+    <value>Đường dẫn tới tệp .dll hoặc tệp thực thi</value>
+  </data>
+<data name="Recreated_4255">
+    <value>…</value>
+  </data>
+<data name="Recreated_4256">
+    <value>Duyệt tìm chương trình</value>
+  </data>
+<data name="Recreated_4257">
+    <value>Thư mục Làm việc</value>
+  </data>
+<data name="Recreated_4258">
+    <value>Duyệt tìm thư mục làm việc</value>
+  </data>
+<data name="Recreated_4259">
+    <value>Không có biến môi trường</value>
+  </data>
+<data name="Recreated_4260">
+    <value>Sửa biến môi trường</value>
+  </data>
+<data name="Recreated_4261">
+    <value>Phiên bản Runtime</value>
+  </data>
+<data name="Recreated_4262">
+    <value>Dừng tại</value>
+  </data>
+<data name="Recreated_4263">
+    <value>Dùng tệp thực thi máy chủ</value>
+  </data>
+<data name="Recreated_4264">
+    <value>Tệp thực thi máy chủ dotnet (tùy chọn)</value>
+  </data>
+<data name="Recreated_4265">
+    <value>Duyệt tìm tệp thực thi máy chủ</value>
+  </data>
+<data name="Recreated_4266">
+    <value>Đối số Máy chủ</value>
+  </data>
+<data name="Recreated_4267">
+    <value>exec</value>
+  </data>
+<data name="Recreated_4268">
+    <value>Thời gian chờ</value>
+  </data>
+<data name="Recreated_4269">
+    <value>Tác nhân gỡ lỗi</value>
+  </data>
+<data name="Recreated_4270">
+    <value>127.0.0.1</value>
+  </data>
+<data name="Recreated_4271">
+    <value>Cổng tác nhân</value>
+  </data>
+<data name="Recreated_4272">
+    <value>Cổng tác nhân gỡ lỗi (0 = chọn cổng trống)</value>
+  </data>
+<data name="Recreated_4273">
+    <value>Tiến trình đã bị tạm dừng</value>
+  </data>
+<data name="Recreated_4274">
+    <value>Tệp thực thi Mono</value>
+  </data>
+<data name="Recreated_4275">
+    <value>mono (PATH) hoặc đường dẫn đầy đủ (tùy chọn)</value>
+  </data>
+<data name="Recreated_4276">
+    <value>Duyệt tìm tệp thực thi mono</value>
+  </data>
+<data name="Recreated_4277">
+    <value>Thời gian chờ kết nối</value>
+  </data>
+<data name="Recreated_4278">
+    <value>0 (mặc định) giây</value>
+  </data>
+<data name="Recreated_4279">
+    <value>Các lần khởi chạy .NET đi qua netcoredbg (Phiên bản Runtime ánh xạ tới DOTNET_ROLL_FORWARD); Unity/Unity Connect/.NET Framework dùng trình gỡ lỗi mềm Mono; .NET Framework trên Windows dùng CLR CorDebug. CreateProcess dừng sớm nhất có thể theo công cụ đã chọn.</value>
+  </data>
+<data name="Recreated_4280">
+    <value>Cài đặt Điểm dừng</value>
+  </data>
+<data name="Recreated_4281">
+    <value>Dừng tại hàm (DAP setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4282">
+    <value>Duyệt tìm tệp nguồn</value>
+  </data>
+<data name="Recreated_4283">
+    <value>Dòng</value>
+  </data>
+<data name="Recreated_4284">
+    <value>13</value>
+  </data>
+<data name="Recreated_4285">
+    <value>Hàm</value>
+  </data>
+<data name="Recreated_4286">
+    <value>Namespace.Type::Method hoặc Namespace.Type.Method</value>
+  </data>
+<data name="Recreated_4287">
+    <value>Nhãn phân tách bằng dấu phẩy (tùy chọn)</value>
+  </data>
+<data name="Recreated_4288">
+    <value>Điểm dừng đã bật</value>
+  </data>
+<data name="Recreated_4289">
+    <value>Biểu thức Điều kiện</value>
+  </data>
+<data name="Recreated_4290">
+    <value>Biểu thức, ví dụ a &gt; 0</value>
+  </data>
+<data name="Recreated_4291">
+    <value>Is true dừng khi biểu thức đúng; When changed lưu giá trị ở lần trúng đầu và chỉ dừng khi giá trị thay đổi ở lần trúng sau.</value>
+  </data>
+<data name="Recreated_4292">
+    <value>Số lần Trúng</value>
+  </data>
+<data name="Recreated_4293">
+    <value>1</value>
+  </data>
+<data name="Recreated_4294">
+    <value>Dừng ở lần trúng thứ N (=), mỗi bội số của N (Is a multiple of), hoặc mọi lần trúng tại hoặc sau N (&gt;=). Giá trị tối thiểu là 1.</value>
+  </data>
+<data name="Recreated_4295">
+    <value>ví dụ ProcessId == 0x1234 &amp;&amp; ThreadName == "Main Thread"</value>
+  </data>
+<data name="Recreated_4296">
+    <value>Trợ giúp biểu thức bộ lọc</value>
+  </data>
+<data name="Recreated_4297">
+    <value>Bộ điều hợp DAP netcoredbg không có trường bộ lọc điểm dừng gốc. dnSpy Next đánh giá biểu thức này phía client mỗi lần trúng dùng MachineName, ProcessId, ProcessName, ThreadId và ThreadName.</value>
+  </data>
+<data name="Recreated_4298">
+    <value>Thông điệp Nhật ký</value>
+  </data>
+<data name="Recreated_4299">
+    <value>Tiếp tục thực thi</value>
+  </data>
+<data name="Recreated_4300">
+    <value>Thông điệp nhật ký, ví dụ a={a}, b={b}</value>
+  </data>
+<data name="Recreated_4301">
+    <value>Trợ giúp thông điệp nhật ký / tracepoint</value>
+  </data>
+<data name="Recreated_4302">
+    <value>Cài đặt Ngoại lệ</value>
+  </data>
+<data name="Recreated_4303">
+    <value>Tìm kiếm: văn bản thuần, hoặc -n Name / -cat Category / -c Conditions</value>
+  </data>
+<data name="Recreated_4304">
+    <value>Chỉ hiển thị mục đã bật</value>
+  </data>
+<data name="Recreated_4305">
+    <value>Chỉ hiển thị ngoại lệ đã bật</value>
+  </data>
+<data name="Recreated_4306">
+    <value>Đặt lại Tìm kiếm</value>
+  </data>
+<data name="Recreated_4307">
+    <value>Đặt lại mọi tiêu chí tìm kiếm để hiển thị tất cả ngoại lệ</value>
+  </data>
+<data name="Recreated_4308">
+    <value>Trợ giúp cú pháp tìm kiếm</value>
+  </data>
+<data name="Recreated_4309">
+    <value>Thêm danh mục</value>
+  </data>
+<data name="Recreated_4310">
+    <value>Nhập tên loại ngoại lệ, hoặc mã thập phân / 0x cho ngoại lệ COM/HRESULT</value>
+  </data>
+<data name="Recreated_4311">
+    <value>Thêm</value>
+  </data>
+<data name="Recreated_4312">
+    <value>Thêm một ngoại lệ vào danh sách</value>
+  </data>
+<data name="Recreated_4313">
+    <value>Xóa ngoại lệ đã chọn khỏi danh sách</value>
+  </data>
+<data name="Recreated_4314">
+    <value>Sửa Điều kiện…</value>
+  </data>
+<data name="Recreated_4315">
+    <value>Sửa điều kiện ngoại lệ</value>
+  </data>
+<data name="Recreated_4316">
+    <value>Bật Mục hiển thị</value>
+  </data>
+<data name="Recreated_4317">
+    <value>Bật mọi ngoại lệ khớp tiêu chí tìm kiếm hiện tại</value>
+  </data>
+<data name="Recreated_4318">
+    <value>Tắt Mục hiển thị</value>
+  </data>
+<data name="Recreated_4319">
+    <value>Tắt mọi ngoại lệ khớp tiêu chí tìm kiếm hiện tại</value>
+  </data>
+<data name="Recreated_4320">
+    <value>Bật hoặc tắt mọi ngoại lệ khớp tiêu chí tìm kiếm hiện tại</value>
+  </data>
+<data name="Recreated_4321">
+    <value>Ngắt trên mọi ngoại lệ (kể cả đã xử lý)</value>
+  </data>
+<data name="Recreated_4322">
+    <value>Tìm kiếm hỗ trợ -n Name, -cat Category, -c Conditions và phủ định -option!.</value>
+  </data>
+<data name="Recreated_4323">
+    <value>Khôi phục Mặc định</value>
+  </data>
+<data name="Recreated_4324">
+    <value>Khôi phục danh sách về cài đặt mặc định</value>
+  </data>
+<data name="Recreated_4325">
+    <value>Ngắt Khi Được ném</value>
+  </data>
+<data name="Recreated_4326">
+    <value>Loại Ngoại lệ</value>
+  </data>
+<data name="Recreated_4327">
+    <value>Điều kiện</value>
+  </data>
+<data name="Recreated_4328">
+    <value>Ngắt khi ngoại lệ này được ném (kể cả khi được bắt)</value>
+  </data>
+<data name="Recreated_4329">
+    <value>Không có loại ngoại lệ nào khớp bộ lọc tìm kiếm của bạn.</value>
+  </data>
+<data name="Recreated_4330">
+    <value>Thay đổi áp dụng ngay cho phiên gỡ lỗi đang hoạt động và được dùng lại cho lần khởi chạy tiếp theo. Nhấp đúp một ngoại lệ để sửa điều kiện.</value>
+  </data>
+<data name="Recreated_4331">
+    <value>Tìm kiếm: văn bản thuần, hoặc -n Name / -p Path / -s Symbol Status / -v Version</value>
+  </data>
+<data name="Recreated_4332">
+    <value>Tăng dần</value>
+  </data>
+<data name="Recreated_4333">
+    <value>Trạng thái Ký hiệu</value>
+  </data>
+<data name="Recreated_4334">
+    <value>Đã tối ưu hóa</value>
+  </data>
+<data name="Recreated_4335">
+    <value>Mã Người dùng</value>
+  </data>
+<data name="Recreated_4336">
+    <value>Kích thước</value>
+  </data>
+<data name="Recreated_4337">
+    <value>Thứ tự Tải</value>
+  </data>
+<data name="Recreated_4338">
+    <value>Sao chép Tên tệp</value>
+  </data>
+<data name="Recreated_4339">
+    <value>Mở Thư mục Chứa</value>
+  </data>
+<data name="Recreated_4340">
+    <value>Đi tới Mô-đun</value>
+  </data>
+<data name="Recreated_4341">
+    <value>Tải Mô-đun</value>
+  </data>
+<data name="Recreated_4342">
+    <value>Mở Mô-đun từ Bộ nhớ</value>
+  </data>
+<data name="Recreated_4343">
+    <value>Tải Tất cả</value>
+  </data>
+<data name="Recreated_4344">
+    <value>Lưu Mô-đun…</value>
+  </data>
+<data name="Recreated_4345">
+    <value>Bộ nhớ 1</value>
+  </data>
+<data name="Recreated_4346">
+    <value>Bộ nhớ 2</value>
+  </data>
+<data name="Recreated_4347">
+    <value>Bộ nhớ 3</value>
+  </data>
+<data name="Recreated_4348">
+    <value>Bộ nhớ 4</value>
+  </data>
+<data name="Recreated_4349">
+    <value>Chưa có mô-đun nào được tải.</value>
+  </data>
+<data name="Recreated_4350">
+    <value>Điểm dừng mô-đun (ký tự đại diện: NamePattern / PathPattern; được lưu trong AppSettings)</value>
+  </data>
+<data name="Recreated_4351">
+    <value>Nhập XML…</value>
+  </data>
+<data name="Recreated_4352">
+    <value>Xuất XML…</value>
+  </data>
+<data name="Recreated_4353">
+    <value>Đã bật</value>
+  </data>
+<data name="Recreated_4354">
+    <value>Ký tự đại diện mô-đun (*.dll)</value>
+  </data>
+<data name="Recreated_4355">
+    <value>Ký tự đại diện đường dẫn (tùy chọn)</value>
+  </data>
+<data name="Recreated_4356">
+    <value>Thứ tự</value>
+  </data>
+<data name="Recreated_4357">
+    <value>Thứ tự sắp xếp</value>
+  </data>
+<data name="Recreated_4358">
+    <value>Type::.cctor</value>
+  </data>
+<data name="Recreated_4359">
+    <value>Động</value>
+  </data>
+<data name="Recreated_4360">
+    <value>Trong bộ nhớ</value>
+  </data>
+<data name="Recreated_4361">
+    <value>Đã tải</value>
+  </data>
+<data name="Recreated_4362">
+    <value>Thứ tự tải</value>
+  </data>
+<data name="Recreated_4363">
+    <value>Miền ứng dụng (AppDomain)</value>
+  </data>
+<data name="Recreated_4364">
+    <value>ký tự đại diện</value>
+  </data>
+<data name="Recreated_4365">
+    <value>Gắn vào Tiến trình</value>
+  </data>
+<data name="Recreated_4366">
+    <value>Tìm kiếm: văn bản thuần, hoặc -p Process / -i ID / -t Title / -T Type / -a Architecture / -f Filename / -c Command Line</value>
+  </data>
+<data name="Recreated_4367">
+    <value>Chỉ được quản lý</value>
+  </data>
+<data name="Recreated_4368">
+    <value>Chỉ hiển thị tiến trình .NET được quản lý phát hiện qua /proc/PID/maps và exe</value>
+  </data>
+<data name="Recreated_4369">
+    <value>Tiêu đề</value>
+  </data>
+<data name="Recreated_4370">
+    <value>Kiến trúc</value>
+  </data>
+<data name="Recreated_4371">
+    <value>Tên tệp</value>
+  </data>
+<data name="Recreated_4372">
+    <value>Dòng lệnh</value>
+  </data>
+<data name="Recreated_4373">
+    <value>Không có tiến trình đang chạy nào khớp bộ lọc.</value>
+  </data>
+<data name="Recreated_4374">
+    <value>ℹ</value>
+  </data>
+<data name="Recreated_4375">
+    <value>Sửa Điều kiện</value>
+  </data>
+<data name="Recreated_4376">
+    <value>Và</value>
+  </data>
+<data name="Recreated_4377">
+    <value>Tên mô-đun, ví dụ MyAssembly.dll</value>
+  </data>
+<data name="Recreated_4378">
+    <value>Xóa điều kiện này</value>
+  </data>
+<data name="Recreated_4379">
+    <value>Không có điều kiện. Nhấp Thêm Điều kiện để thêm điều kiện tên mô-đun.</value>
+  </data>
+<data name="Recreated_4380">
+    <value>Điều kiện mô-đun được dnSpy Next thực thi phía client sau khi dừng do ngoại lệ (đánh giá $exception và tự động tiếp tục khi điều kiện thất bại); bộ lọc DAP netcoredbg chỉ hỗ trợ tên loại ngoại lệ chính xác.</value>
+  </data>
+<data name="Recreated_4381">
+    <value>Thêm Điều kiện</value>
+  </data>
+<data name="Recreated_4382">
+    <value>Biến Môi trường</value>
+  </data>
+<data name="Recreated_4383">
+    <value>Thêm nhiều: KEY1=value1;KEY2="quoted;value";</value>
+  </data>
+<data name="Recreated_4384">
+    <value>Thêm Nhiều</value>
+  </data>
+<data name="Recreated_4385">
+    <value>Phân tích một hoặc nhiều mục KEY=value phân tách bằng ';' (giá trị trong ngoặc kép có thể chứa ';')</value>
+  </data>
+<data name="Recreated_4386">
+    <value>Khóa</value>
+  </data>
+<data name="Recreated_4387">
+    <value>TÊN</value>
+  </data>
+<data name="Recreated_4388">
+    <value>giá trị</value>
+  </data>
+<data name="Recreated_4389">
+    <value>Không có biến môi trường. Nhấp Thêm để tạo.</value>
+  </data>
+<data name="Recreated_4390">
+    <value>Đặt lại về gốc</value>
+  </data>
+<data name="Recreated_4391">
+    <value>Trợ giúp Tìm kiếm</value>
+  </data>
+<data name="Recreated_4392">
+    <value>Trợ giúp Biểu thức Bộ lọc</value>
+  </data>
+<data name="Recreated_4393">
+    <value>Trợ giúp Thông điệp Nhật ký</value>
+  </data>
+<data name="Recreated_4394">
+    <value>Làm cho Ảnh Dễ Gỡ lỗi Hơn</value>
+  </data>
+<data name="Recreated_4395">
+    <value>Đã tải {0} mô-đun vào không gian làm việc.</value>
+  </data>
+<data name="Recreated_4396">
+    <value>Hộp thoại tệp của không gian làm việc không khả dụng trong cửa sổ này.</value>
+  </data>
+<data name="Recreated_4397">
+    <value>Nhập Điểm dừng Mô-đun</value>
+  </data>
+<data name="Recreated_4398">
+    <value>Đã nhập {0} điểm dừng mô-đun.</value>
+  </data>
+<data name="Recreated_4399">
+    <value>Nhập thất bại: {0}</value>
+  </data>
+<data name="Recreated_4400">
+    <value>Xuất Điểm dừng Mô-đun</value>
+  </data>
+<data name="Recreated_4401">
+    <value>Đã xuất {0} điểm dừng mô-đun tới {1}.</value>
+  </data>
+<data name="Recreated_4402">
+    <value>Xuất thất bại: {0}</value>
+  </data>
+<data name="Recreated_4403">
+    <value>Mở khung Bộ nhớ tại địa chỉ này (DAP readMemory khi được hỗ trợ, nếu không thì dự phòng ClrMD).</value>
+  </data>
+<data name="Recreated_4404">
+    <value>Hiển thị trong Bộ nhớ không khả dụng: biến này không có địa chỉ bộ nhớ (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4405">
+    <value>Không có bộ đệm bộ nhớ để lưu.</value>
+  </data>
+<data name="Recreated_4406">
+    <value>Lưu Bộ nhớ</value>
+  </data>
+<data name="Recreated_4407">
+    <value>Lưu thất bại: {0}</value>
+  </data>
+<data name="Recreated_4408">
+    <value>Xuất Điểm dừng</value>
+  </data>
+<data name="Recreated_4409">
+    <value>Đã xuất tới {0}.</value>
+  </data>
+<data name="Recreated_4410">
+    <value>Đã mở nguồn {0}:{1}.</value>
+  </data>
+<data name="Recreated_4411">
+    <value>Không thể mở nguồn {0}:{1}.</value>
+  </data>
+<data name="Recreated_4412">
+    <value>Đi tới nguồn thất bại: {0}</value>
+  </data>
+<data name="Recreated_4413">
+    <value>Chạy tới Con trỏ cần một tài liệu đang mở ánh xạ dòng nguồn của khung.</value>
+  </data>
+<data name="Recreated_4414">
+    <value>Chạy tới Con trỏ thất bại: {0}</value>
+  </data>
+<data name="Recreated_4415">
+    <value>Đã cập nhật môi trường ({0}).</value>
+  </data>
+<data name="Recreated_4416">
+    <value>Xuất Điểm dừng Đã chọn</value>
+  </data>
+<data name="Recreated_4417">
+    <value>Xuất Điểm dừng Khớp</value>
+  </data>
+<data name="Recreated_4418">
+    <value>Nhập Điểm dừng</value>
+  </data>
+<data name="Recreated_4419">
+    <value>Đặt Lệnh Tiếp theo cần khung ngăn xếp đã chọn có vị trí nguồn.</value>
+  </data>
+<data name="Recreated_4420">
+    <value>Dòng nguồn đích trong {0} (hiện đang dừng tại dòng {1}):</value>
+  </data>
+<data name="Recreated_4421">
+    <value>dòng</value>
+  </data>
+<data name="Recreated_4422">
+    <value>Nhập số dòng dương cho Đặt Lệnh Tiếp theo.</value>
+  </data>
+<data name="Recreated_4423">
+    <value>Đổi tên Luồng</value>
+  </data>
+<data name="Recreated_4424">
+    <value>Bí danh hiển thị cho luồng #{0} ({1}):</value>
+  </data>
+<data name="Recreated_4425">
+    <value>bí danh (trống để xóa)</value>
+  </data>
+<data name="Recreated_4426">
+    <value>Chạy tới Con trỏ cần tích hợp cửa sổ chính đang mở.</value>
+  </data>
+<data name="Recreated_4427">
+    <value>Sửa Kết quả Theo dõi</value>
+  </data>
+<data name="Recreated_4428">
+    <value>Kết quả mới cho '{0}':</value>
+  </data>
+<data name="Recreated_4429">
+    <value>Sửa Biểu thức Theo dõi</value>
+  </data>
+<data name="Recreated_4430">
+    <value>Biểu thức cho mục theo dõi '{0}':</value>
+  </data>
+<data name="Recreated_4431">
+    <value>biểu thức</value>
+  </data>
+<data name="Recreated_4432">
+    <value>Lưu Biến</value>
+  </data>
+<data name="Recreated_4433">
+    <value>Đã lưu biến vào {0}.</value>
+  </data>
+<data name="Recreated_4434">
+    <value>Lưu biến thất bại: {0}</value>
+  </data>
+<data name="Recreated_4435">
+    <value>Sửa Giá trị</value>
+  </data>
+<data name="Recreated_4436">
+    <value>Giá trị mới cho {0} (hiện tại: {1}):</value>
+  </data>
+<data name="Recreated_4437">
+    <value>Dùng -option! &lt;text&gt; để khớp mọi thứ KHÔNG chứa văn bản (ví dụ -{0}! &lt;text&gt;).</value>
+  </data>
+<data name="Recreated_4438">
+    <value>Tiền tố token như p:&lt;text&gt; được chấp nhận làm bí danh cho -p &lt;text&gt;.</value>
+  </data>
+<data name="Recreated_4439">
+    <value>Dừng tại hàm</value>
+  </data>
+<data name="Recreated_4440">
+    <value>(không có hàm)</value>
+  </data>
+<data name="Recreated_4441">
+    <value>(không có tệp)</value>
+  </data>
+<data name="Recreated_4442">
+    <value>Là đúng</value>
+  </data>
+<data name="Recreated_4443">
+    <value>Khi thay đổi</value>
+  </data>
+<data name="Recreated_4444">
+    <value>Là bội số của</value>
+  </data>
+<data name="Recreated_4445">
+    <value>Ví dụ: $CALLERTOKEN: string: {s}</value>
+  </data>
+<data name="Recreated_4446">
+    <value>Dùng {xxx} để đánh giá biểu thức xxx</value>
+  </data>
+<data name="Recreated_4447">
+    <value>Trình tự thoát: \\ \$ \{ \} \a \b \f \n \r \t \v</value>
+  </data>
+<data name="Recreated_4448">
+    <value>Các từ khóa sau có thể được dùng:</value>
+  </data>
+<data name="Recreated_4449">
+    <value>Chỗ giữ chỗ {expression} được đánh giá trong khung hiện tại. $PID, $PNAME, $TID, $TNAME, $FUNCTION, $CALLER và $CALLSTACK được định dạng phía client từ phiên gỡ lỗi trực tiếp; $ADDRESS*, $ADID, $BPADDR và $MID không có tương đương DAP và xuất ra chuỗi rỗng.</value>
+  </data>
+<data name="Recreated_4450">
+    <value>Ghi thông điệp (với giá trị {expression} được đánh giá trong khung hiện tại) vào bảng Output và tiếp tục thực thi.</value>
+  </data>
+<data name="Recreated_4451">
+    <value>Ghi thông điệp và dừng tại điểm dừng (Break and print message).</value>
+  </data>
+<data name="Recreated_4452">
+    <value>Nhập tên hàm (ví dụ Namespace.Type::Method hoặc Namespace.Type.Method).</value>
+  </data>
+<data name="Recreated_4453">
+    <value>Tên hàm không thể chứa khoảng trắng.</value>
+  </data>
+<data name="Recreated_4454">
+    <value>Nhập đường dẫn tệp nguồn.</value>
+  </data>
+<data name="Recreated_4455">
+    <value>Dòng phải là số dương.</value>
+  </data>
+<data name="Recreated_4456">
+    <value>Nhập biểu thức điều kiện hoặc bỏ chọn Biểu thức Điều kiện.</value>
+  </data>
+<data name="Recreated_4457">
+    <value>Số lần trúng phải là số nguyên dương (ví dụ 3).</value>
+  </data>
+<data name="Recreated_4458">
+    <value>Nhập thông điệp nhật ký hoặc bỏ chọn Thông điệp Nhật ký.</value>
+  </data>
+<data name="Recreated_4459">
+    <value>Thông điệp nhật ký: {0}</value>
+  </data>
+<data name="Recreated_4460">
+    <value>1 biến môi trường</value>
+  </data>
+<data name="Recreated_4461">
+    <value>{0} biến môi trường</value>
+  </data>
+<data name="Recreated_4462">
+    <value>Chuỗi môi trường không hợp lệ.</value>
+  </data>
+<data name="Recreated_4463">
+    <value>Tên biến môi trường không được để trống.</value>
+  </data>
+<data name="Recreated_4464">
+    <value>Tên biến môi trường '{0}' không thể chứa '='.</value>
+  </data>
+<data name="Recreated_4465">
+    <value>Tên biến môi trường '{0}' không thể chứa khoảng trắng.</value>
+  </data>
+<data name="Recreated_4466">
+    <value>Biến môi trường '{0}' bị trùng.</value>
+  </data>
+<data name="Recreated_4467">
+    <value>Không Ngắt</value>
+  </data>
+<data name="Recreated_4468">
+    <value>Tạo tiến trình (CreateProcess)</value>
+  </data>
+<data name="Recreated_4469">
+    <value>Điểm vào</value>
+  </data>
+<data name="Recreated_4470">
+    <value>.cctor của Mô-đun hoặc Điểm vào</value>
+  </data>
+<data name="Recreated_4471">
+    <value>Tự động phát hiện</value>
+  </data>
+<data name="Recreated_4472">
+    <value>Công cụ gỡ lỗi: chương trình .NET được khởi chạy qua bộ điều hợp DAP netcoredbg (máy chủ dotnet).</value>
+  </data>
+<data name="Recreated_4473">
+    <value>Công cụ gỡ lỗi: chương trình .NET Framework được gỡ lỗi qua công cụ CLR CorDebug trên Windows.</value>
+  </data>
+<data name="Recreated_4474">
+    <value>Công cụ gỡ lỗi: assembly .NET Framework chạy trên Mono và được gỡ lỗi qua trình gỡ lỗi mềm của Mono.</value>
+  </data>
+<data name="Recreated_4475">
+    <value>Công cụ gỡ lỗi: khởi chạy trình phát Unity với biến môi trường debugger-agent của Mono (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) và kết nối tới trình gỡ lỗi mềm của nó.</value>
+  </data>
+<data name="Recreated_4476">
+    <value>Công cụ gỡ lỗi: kết nối tới tác nhân gỡ lỗi Unity/Mono đang chạy (cổng mặc định 55555, cổng mono.dll đã vá của Unity).</value>
+  </data>
+<data name="Recreated_4477">
+    <value>Công cụ gỡ lỗi này không khả dụng trong bản dựng này.</value>
+  </data>
+<data name="Recreated_4478">
+    <value>Khởi chạy chương trình mà không dừng tại điểm vào.</value>
+  </data>
+<data name="Recreated_4479">
+    <value>Dừng tại điểm vào chương trình (stopAtEntry=true / bắt đầu VM).</value>
+  </data>
+<data name="Recreated_4480">
+    <value>Dừng tại thời điểm tạo tiến trình: công cụ gỡ lỗi tạm dừng sớm nhất có thể (sự kiện tạo tiến trình cho CorDebug/Mono, điểm dừng khởi chạy sớm nhất cho netcoredbg).</value>
+  </data>
+<data name="Recreated_4481">
+    <value>Dừng tại điểm vào (stopAtEntry=true) và đặt điểm dừng hàm thật tại điểm vào chương trình / .cctor của mô-đun suy ra từ metadata không gian làm việc.</value>
+  </data>
+<data name="Recreated_4482">
+    <value>(chưa đặt)</value>
+  </data>
+<data name="Recreated_4483">
+    <value>Nhập đường dẫn chương trình (tệp .dll hoặc tệp thực thi).</value>
+  </data>
+<data name="Recreated_4484">
+    <value>Tệp không tồn tại</value>
+  </data>
+<data name="Recreated_4485">
+    <value>Đường dẫn chương trình không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_4486">
+    <value>Đường dẫn chương trình là một thư mục, không phải chương trình.</value>
+  </data>
+<data name="Recreated_4487">
+    <value>Không tìm thấy chương trình: {0}</value>
+  </data>
+<data name="Recreated_4488">
+    <value>Đường dẫn máy chủ không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_4489">
+    <value>Không tìm thấy tệp thực thi máy chủ: {0}</value>
+  </data>
+<data name="Recreated_4490">
+    <value>Không tìm thấy thư mục làm việc: {0}</value>
+  </data>
+<data name="Recreated_4491">
+    <value>Thư mục làm việc không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_4492">
+    <value>Thời gian chờ phải là số giây nguyên không âm.</value>
+  </data>
+<data name="Recreated_4493">
+    <value>Cổng kết nối phải từ 0 (tự động) đến 65535.</value>
+  </data>
+<data name="Recreated_4494">
+    <value>Unity Connect yêu cầu cổng kết nối dương (mặc định 55555).</value>
+  </data>
+<data name="Recreated_4495">
+    <value>Nhập địa chỉ tác nhân gỡ lỗi (ví dụ 127.0.0.1).</value>
+  </data>
+<data name="Recreated_4496">
+    <value>Không tìm thấy tệp thực thi Mono: {0}</value>
+  </data>
+<data name="Recreated_4497">
+    <value>Đường dẫn tệp thực thi mono không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_4498">
+    <value>bản 64-bit</value>
+  </data>
+<data name="Recreated_4499">
+    <value>bản 32-bit</value>
+  </data>
+<data name="Recreated_4500">
+    <value>Kiến trúc không khớp: chương trình là {0} nhưng máy chủ gỡ lỗi là {1}.</value>
+  </data>
+<data name="Recreated_4501">
+    <value>Tệp không phải là ảnh PE hợp lệ.</value>
+  </data>
+<data name="Recreated_4502">
+    <value>Chương trình không chứa header CLR; netcoredbg chỉ gỡ lỗi assembly .NET được quản lý.</value>
+  </data>
+<data name="Recreated_4503">
+    <value>Tên mô-đun bằng</value>
+  </data>
+<data name="Recreated_4504">
+    <value>Tên mô-đun không bằng</value>
+  </data>
+<data name="Recreated_4505">
+    <value> Và </value>
+  </data>
+<data name="Recreated_4506">
+    <value>Không có điều kiện. Điều kiện tên mô-đun bằng/không bằng được dnSpy Next thực thi phía client sau khi dừng do ngoại lệ; bộ lọc DAP netcoredbg chỉ hỗ trợ tên loại ngoại lệ đầy đủ.</value>
+  </data>
+<data name="Recreated_4507">
+    <value>{0}
+Điều kiện mô-đun được dnSpy Next thực thi phía client (đánh giá $exception sau khi dừng và tự động tiếp tục khi điều kiện thất bại); bộ lọc DAP netcoredbg chỉ hỗ trợ tên loại ngoại lệ đầy đủ.</value>
+  </data>
+<data name="Recreated_4508">
+    <value>Mã ngoại lệ (ví dụ 0x80004005 hoặc -2147467259)</value>
+  </data>
+<data name="Recreated_4509">
+    <value>Tên loại ngoại lệ (ví dụ System.ArgumentException)</value>
+  </data>
+<data name="Recreated_4510">
+    <value>{0} đã bật trong {1} loại ngoại lệ</value>
+  </data>
+<data name="Recreated_4511">
+    <value>{0} loại</value>
+  </data>
+<data name="Recreated_4512">
+    <value>{0} trong {1} loại</value>
+  </data>
+<data name="Recreated_4513">
+    <value>Tìm kiếm một ngoại lệ</value>
+  </data>
+<data name="Recreated_4514">
+    <value>Bộ điều hợp: bộ lọc 'all' dừng ở mọi ngoại lệ được ném (kể cả ngoại lệ đã bắt). Điều kiện theo từng ngoại lệ được lưu trong mô hình nhưng không được DAP netcoredbg hỗ trợ.</value>
+  </data>
+<data name="Recreated_4515">
+    <value>Bộ điều hợp: bộ lọc loại ngoại lệ được hỗ trợ qua filterOptions (bộ lọc: {0}). Các loại được chọn sẽ dừng khi được ném (kể cả khi đã bắt). Điều kiện mô-đun theo từng loại được dnSpy Next thực thi phía client sau khi dừng (đánh giá $exception + tự động tiếp tục).</value>
+  </data>
+<data name="Recreated_4516">
+    <value>Bộ điều hợp: filterOptions (bộ lọc ngoại lệ theo từng loại) không được bộ điều hợp này hỗ trợ. Chỉ có bộ lọc 'all' khả dụng.</value>
+  </data>
+<data name="Recreated_4517">
+    <value>Khả năng của bộ điều hợp được đọc khi phiên gỡ lỗi bắt đầu. netcoredbg hỗ trợ bộ lọc ngoại lệ theo từng loại (filterId "all" + tên loại đầy đủ) và bộ lọc 'all'; điều kiện chi tiết không được hỗ trợ.</value>
+  </data>
+<data name="Recreated_4518">
+    <value>Nhập mã ngoại lệ (ví dụ 0x80004005).</value>
+  </data>
+<data name="Recreated_4519">
+    <value>Nhập tên loại ngoại lệ (ví dụ System.ArgumentException).</value>
+  </data>
+<data name="Recreated_4520">
+    <value>'{0}' đã có trong danh sách ngoại lệ.</value>
+  </data>
+<data name="Recreated_4521">
+    <value>Tên loại ngoại lệ không thể chứa khoảng trắng.</value>
+  </data>
+<data name="Recreated_4522">
+    <value>Không phải tiến trình .NET, Mono, Unity hoặc .NET Framework được quản lý. Mục tiêu gắn được hỗ trợ là CoreCLR (.NET), Mono, trình phát/trình sửa Unity và tiến trình CLR .NET Framework trên Windows.</value>
+  </data>
+<data name="Recreated_4523">
+    <value>Unity (Mono)</value>
+  </data>
+<data name="Recreated_4524">
+    <value>Mono (.NET Framework)</value>
+  </data>
+<data name="Recreated_4525">
+    <value>Được quản lý (.NET)</value>
+  </data>
+<data name="Recreated_4526">
+    <value>Gốc</value>
+  </data>
+<data name="Recreated_4527">
+    <value>Đã chọn {0}</value>
+  </data>
+<data name="Recreated_4528">
+    <value>1 tiến trình</value>
+  </data>
+<data name="Recreated_4529">
+    <value>{0} tiến trình</value>
+  </data>
+<data name="Recreated_4530">
+    <value>{0} trong {1} tiến trình</value>
+  </data>
+<data name="Recreated_4531">
+    <value>Dùng dnSpy 64-bit để gắn vào tiến trình 64-bit.</value>
+  </data>
+<data name="Recreated_4532">
+    <value>Dùng dnSpy 32-bit để gắn vào tiến trình 32-bit.</value>
+  </data>
+<data name="Recreated_4533">
+    <value>Tìm kiếm một tiến trình</value>
+  </data>
+<data name="Recreated_4534">
+    <value>Bộ lọc khớp các cột với -p (tiến trình), -i (ID), -t (tiêu đề), -T (loại), -a (kiến trúc), -f (tên tệp), -c (dòng lệnh) hoặc văn bản thuần. Làm mới liệt kê lại các tiến trình đang chạy.</value>
+  </data>
+<data name="Recreated_4535">
+    <value>(không có tên)</value>
+  </data>
+<data name="Recreated_4536">
+    <value>Có</value>
+  </data>
+<data name="Recreated_4537">
+    <value>Không</value>
+  </data>
+<data name="Recreated_4538">
+    <value>Mở {0} từ bộ nhớ tiến trình tại 0x{1:X}.</value>
+  </data>
+<data name="Recreated_4539">
+    <value>Mở một phiên gỡ lỗi và làm mới với phạm vi mô-đun để phân giải địa chỉ mô-đun trực tiếp.</value>
+  </data>
+<data name="Recreated_4540">
+    <value>Tạm dừng khi mô-đun tải</value>
+  </data>
+<data name="Recreated_4541">
+    <value>Điểm dừng hàm (.cctor / điểm vào)</value>
+  </data>
+<data name="Recreated_4542">
+    <value>Bất kỳ</value>
+  </data>
+<data name="Recreated_4543">
+    <value>Mô-đun được thu thập từ sự kiện mô-đun DAP khi phiên gỡ lỗi đang hoạt động. Bắt đầu hoặc gắn vào một phiên, rồi nhấp Làm mới.</value>
+  </data>
+<data name="Recreated_4544">
+    <value>Mô-đun được thu thập từ sự kiện mô-đun DAP (netcoredbg không triển khai yêu cầu 'modules' của DAP: E_NOTIMPL 0x80004001). Địa chỉ/kích thước mô-đun được phân giải từ gắn ClrMD/phạm vi mô-đun trực tiếp khi khả dụng; trường thiếu hiển thị là —.</value>
+  </data>
+<data name="Recreated_4545">
+    <value>Tìm kiếm một mô-đun</value>
+  </data>
+<data name="Recreated_4546">
+    <value>Mở {0} tại 0x{1:X} trong cửa sổ Bộ nhớ; bộ đệm có thể chỉnh sửa ghi lại khi công cụ hỗ trợ ghi bộ nhớ.</value>
+  </data>
+<data name="Recreated_4547">
+    <value>Hiển thị trong Bộ nhớ cần địa chỉ mô-đun đã tải. Làm mới phạm vi mô-đun khi phiên gỡ lỗi đang hoạt động; sau đó chọn Bộ nhớ 1-4.</value>
+  </data>
+<data name="Recreated_4548">
+    <value>1 mô-đun</value>
+  </data>
+<data name="Recreated_4549">
+    <value>{0} mô-đun</value>
+  </data>
+<data name="Recreated_4550">
+    <value>{0} trong {1} mô-đun</value>
+  </data>
+<data name="Recreated_4551">
+    <value>Phạm vi mô-đun không khả dụng.</value>
+  </data>
+<data name="Recreated_4552">
+    <value>Đã phân giải địa chỉ cho {0} trong {1} mô-đun từ ClrMD.</value>
+  </data>
+<data name="Recreated_4553">
+    <value>Phạm vi mô-đun thất bại: {0}</value>
+  </data>
+<data name="Recreated_4554">
+    <value>Mô-đun không có đường dẫn tệp.</value>
+  </data>
+<data name="Recreated_4555">
+    <value>Không tìm thấy thư mục chứa cho {0}.</value>
+  </data>
+<data name="Recreated_4556">
+    <value>Đã mở thư mục {0}.</value>
+  </data>
+<data name="Recreated_4557">
+    <value>Không thể mở thư mục: {0}</value>
+  </data>
+<data name="Recreated_4558">
+    <value>Không có mô-đun nào được chọn.</value>
+  </data>
+<data name="Recreated_4559">
+    <value>Điều hướng không gian làm việc không khả dụng trong cửa sổ này.</value>
+  </data>
+<data name="Recreated_4560">
+    <value>Mô-đun {0} không có đường dẫn để mở.</value>
+  </data>
+<data name="Recreated_4561">
+    <value>Không tìm thấy tệp mô-đun: {0}. Dùng 'Mở Mô-đun từ Bộ nhớ' để tải ảnh trực tiếp.</value>
+  </data>
+<data name="Recreated_4562">
+    <value>Không thể tải mô-đun {0} vào không gian làm việc.</value>
+  </data>
+<data name="Recreated_4563">
+    <value>Mô-đun {0} chưa được tải trong không gian làm việc.</value>
+  </data>
+<data name="Recreated_4564">
+    <value>Đã chọn mô-đun {0} trong Trình khám phá Assembly.</value>
+  </data>
+<data name="Recreated_4565">
+    <value>Tải không gian làm việc không khả dụng trong cửa sổ này.</value>
+  </data>
+<data name="Recreated_4566">
+    <value>Đã tải {0} vào không gian làm việc.</value>
+  </data>
+<data name="Recreated_4567">
+    <value>Không thể tải {0}.</value>
+  </data>
+<data name="Recreated_4568">
+    <value>{0} không có địa chỉ trong bộ nhớ. Làm mới khi phiên gỡ lỗi đang tạm dừng.</value>
+  </data>
+<data name="Recreated_4569">
+    <value>{0} không có kích thước ảnh trong bộ nhớ đã biết. Hãy làm mới phạm vi mô-đun trước.</value>
+  </data>
+<data name="Recreated_4570">
+    <value>Đọc bộ nhớ tiến trình cần công cụ gỡ lỗi có hỗ trợ bộ nhớ mở rộng.</value>
+  </data>
+<data name="Recreated_4571">
+    <value>Đã hủy.</value>
+  </data>
+<data name="Recreated_4572">
+    <value>không có byte nào được trả về</value>
+  </data>
+<data name="Recreated_4573">
+    <value>Không thể đọc {0} từ bộ nhớ: {1}</value>
+  </data>
+<data name="Recreated_4574">
+    <value>Đã tải {0} từ bộ nhớ tiến trình ({1} byte).</value>
+  </data>
+<data name="Recreated_4575">
+    <value>Không thể tải {0} từ bộ nhớ: {1}</value>
+  </data>
+<data name="Recreated_4576">
+    <value>{0} không có địa chỉ trong bộ nhớ. Làm mới khi phiên gỡ lỗi đang hoạt động.</value>
+  </data>
+<data name="Recreated_4577">
+    <value>Cửa sổ Trình gỡ lỗi không khả dụng trong cửa sổ này.</value>
+  </data>
+<data name="Recreated_4578">
+    <value>Đang hiển thị {0} tại 0x{1:X} trong Bộ nhớ {2}.</value>
+  </data>
+<data name="Recreated_4579">
+    <value>Không thể mở Bộ nhớ {0} cho {1}.</value>
+  </data>
+<data name="Recreated_4580">
+    <value>Lưu không khả dụng trong cửa sổ này.</value>
+  </data>
+<data name="Recreated_4581">
+    <value>{0} không có đường dẫn đĩa và không có phạm vi trong bộ nhớ để lưu.</value>
+  </data>
+<data name="Recreated_4582">
+    <value>Lưu Mô-đun</value>
+  </data>
+<data name="Recreated_4583">
+    <value>Đã hủy lưu.</value>
+  </data>
+<data name="Recreated_4584">
+    <value>Đã lưu {0} từ bộ nhớ tiến trình ({1} byte) vào {2}.</value>
+  </data>
+<data name="Recreated_4585">
+    <value>Đã lưu {0} vào {1}.</value>
+  </data>
+<data name="Recreated_4586">
+    <value>Không tìm thấy tệp mô-đun: {0}</value>
+  </data>
+<data name="Recreated_4587">
+    <value>Nhật ký: {0}</value>
+  </data>
+<data name="Recreated_4588">
+    <value>Nhật ký (ngắt): {0}</value>
+  </data>
+<data name="Recreated_4589">
+    <value>(hàm)</value>
+  </data>
+<data name="Recreated_4590">
+    <value>Đang chờ</value>
+  </data>
+<data name="Recreated_4591">
+    <value>Đã xác minh</value>
+  </data>
+<data name="Recreated_4592">
+    <value>Chưa xác minh</value>
+  </data>
+<data name="Recreated_4593">
+    <value> (khi thay đổi)</value>
+  </data>
+<data name="Recreated_4594">
+    <value>Điều kiện{0}: {1}</value>
+  </data>
+<data name="Recreated_4595">
+    <value>Số lần trúng: {0}</value>
+  </data>
+<data name="Recreated_4596">
+    <value>Bộ lọc: {0}</value>
+  </data>
+<data name="Recreated_4597">
+    <value>Đã tắt — không gửi tới trình gỡ lỗi</value>
+  </data>
+<data name="Recreated_4598">
+    <value>Đang chờ — liên kết khi phiên bắt đầu</value>
+  </data>
+<data name="Recreated_4599">
+    <value>Đang chờ — chưa liên kết</value>
+  </data>
+<data name="Recreated_4600">
+    <value>Đã liên kết</value>
+  </data>
+<data name="Recreated_4601">
+    <value>
+Tạm thời (Chạy tới Con trỏ); bị xóa khi thực thi dừng.</value>
+  </data>
+<data name="Recreated_4602">
+    <value>
+Nhãn: </value>
+  </data>
+<data name="Recreated_4603">
+    <value>
+Lần trúng: </value>
+  </data>
+<data name="Recreated_4604">
+    <value>(không rõ)</value>
+  </data>
+<data name="Recreated_4605">
+    <value>Không rõ</value>
+  </data>
+<data name="Recreated_4606">
+    <value>Thấp nhất</value>
+  </data>
+<data name="Recreated_4607">
+    <value>Dưới bình thường</value>
+  </data>
+<data name="Recreated_4608">
+    <value>Bình thường</value>
+  </data>
+<data name="Recreated_4609">
+    <value>Trên bình thường</value>
+  </data>
+<data name="Recreated_4610">
+    <value>Cao nhất</value>
+  </data>
+<data name="Recreated_4611">
+    <value>[đóng băng] </value>
+  </data>
+<data name="Recreated_4612">
+    <value>{0}Luồng {1}</value>
+  </data>
+<data name="Recreated_4613">
+    <value>{0}#{1}  {2} ({3})</value>
+  </data>
+<data name="Recreated_4614">
+    <value>{0}#{1}  {2}</value>
+  </data>
+<data name="Recreated_4615">
+    <value>Luồng {0}: {1} (được quản lý {2}, {3})</value>
+  </data>
+<data name="Recreated_4616">
+    <value> (bí danh: {0})</value>
+  </data>
+<data name="Recreated_4617">
+    <value>
+Trạng thái: {0}</value>
+  </data>
+<data name="Recreated_4618">
+    <value>
+Vị trí: {0}</value>
+  </data>
+<data name="Recreated_4619">
+    <value>
+Miền ứng dụng: {0}</value>
+  </data>
+<data name="Recreated_4620">
+    <value>
+Tiến trình: {0}</value>
+  </data>
+<data name="Recreated_4621">
+    <value>
+(đóng băng)</value>
+  </data>
+<data name="Recreated_4622">
+    <value>(không có nguồn)</value>
+  </data>
+<data name="Recreated_4623">
+    <value>(mô-đun không rõ)</value>
+  </data>
+<data name="Recreated_4624">
+    <value>Phạm vi</value>
+  </data>
+<data name="Recreated_4625">
+    <value>(đang tải…)</value>
+  </data>
+<data name="Recreated_4626">
+    <value>(mở rộng để tải)</value>
+  </data>
+<data name="Recreated_4627">
+    <value>(không có giá trị con)</value>
+  </data>
+<data name="Recreated_4628">
+    <value>(không khả dụng)</value>
+  </data>
+<data name="Recreated_4629">
+    <value>{0} (dẫn xuất{1})</value>
+  </data>
+<data name="Recreated_4630">
+    <value>Đánh giá thất bại.</value>
+  </data>
+<data name="Recreated_4631">
+    <value>(mô-đun không tên)</value>
+  </data>
+<data name="Recreated_4632">
+    <value>Đang khởi chạy</value>
+  </data>
+<data name="Recreated_4633">
+    <value>Đang chạy</value>
+  </data>
+<data name="Recreated_4634">
+    <value>Đã tạm dừng</value>
+  </data>
+<data name="Recreated_4635">
+    <value>Đã tạm dừng ({0})</value>
+  </data>
+<data name="Recreated_4636">
+    <value>Đã thoát ({0})</value>
+  </data>
+<data name="Recreated_4637">
+    <value>Đã thoát</value>
+  </data>
+<data name="Recreated_4638">
+    <value>Không gỡ lỗi</value>
+  </data>
+<data name="Recreated_4639">
+    <value>Dịch vụ trình gỡ lỗi không khả dụng. Hãy đảm bảo tiện ích mở rộng trình gỡ lỗi đã được tải.</value>
+  </data>
+<data name="Recreated_4640">
+    <value>Sẵn sàng. Đặt điểm dừng và khởi chạy chương trình (hoặc gắn vào tiến trình).</value>
+  </data>
+<data name="Recreated_4641">
+    <value>Tiện ích mở rộng trình gỡ lỗi không khả dụng</value>
+  </data>
+<data name="Recreated_4642">
+    <value>Trình gỡ lỗi DAP sẵn sàng</value>
+  </data>
+<data name="Recreated_4643">
+    <value>Hiển thị trong Bộ nhớ đọc bộ nhớ tiến trình bằng DAP readMemory (bộ điều hợp quảng bá supportsReadMemoryRequest).</value>
+  </data>
+<data name="Recreated_4644">
+    <value>Hiển thị trong Bộ nhớ đọc bộ nhớ tiến trình qua dự phòng ClrMD (bộ điều hợp không quảng bá supportsReadMemoryRequest).</value>
+  </data>
+<data name="Recreated_4645">
+    <value>Hiển thị trong Bộ nhớ không khả dụng: dịch vụ trình gỡ lỗi không cung cấp đọc bộ nhớ.</value>
+  </data>
+<data name="Recreated_4646">
+    <value>Sửa kết quả theo dõi qua DAP setExpression (bộ điều hợp quảng bá supportsSetExpression).</value>
+  </data>
+<data name="Recreated_4647">
+    <value>Sửa kết quả theo dõi không khả dụng: bộ điều hợp không quảng bá DAP supportsSetExpression.</value>
+  </data>
+<data name="Recreated_4648">
+    <value>Đặt Lệnh Tiếp theo dùng DAP gotoTargets + goto (bộ điều hợp quảng bá supportsGotoTargetsRequest).</value>
+  </data>
+<data name="Recreated_4649">
+    <value>Đặt Lệnh Tiếp theo không được bộ điều hợp gỡ lỗi hiện tại hỗ trợ: DAP supportsGotoTargetsRequest là false; netcoredbg trả về E_NOTIMPL (0x80004001) cho gotoTargets/goto. Không dùng mô phỏng điểm dừng tạm.</value>
+  </data>
+<data name="Recreated_4650">
+    <value>Gỡ ngăn xếp về Khung dùng thao tác unwindToFrame của bộ điều hợp.</value>
+  </data>
+<data name="Recreated_4651">
+    <value>Gỡ ngăn xếp về Khung không được bộ điều hợp netcoredbg hỗ trợ (DAP không có yêu cầu unwind-to-frame).</value>
+  </data>
+<data name="Recreated_4652">
+    <value>Sửa và Tiếp tục tạo delta metadata/IL/PDB Roslyn thật và gửi nó qua yêu cầu applyDeltas đã vá của netcoredbg (ICorDebugModule2::ApplyChanges).</value>
+  </data>
+<data name="Recreated_4653">
+    <value>Sửa và Tiếp tục không được bộ điều hợp gỡ lỗi hiện tại hỗ trợ (bộ điều hợp không quảng bá supportsEditAndContinue / applyDeltas).</value>
+  </data>
+<data name="Recreated_4654">
+    <value>Chỉ sửa bộ đệm cục bộ (không có địa chỉ cơ sở trực tiếp).</value>
+  </data>
+<data name="Recreated_4655">
+    <value>Đã sửa bộ đệm cục bộ (độ dài thay đổi; không thể ghi trực tiếp).</value>
+  </data>
+<data name="Recreated_4656">
+    <value>Đã sửa bộ đệm bộ nhớ cục bộ; công cụ gỡ lỗi đang hoạt động không hỗ trợ ghi bộ nhớ.</value>
+  </data>
+<data name="Recreated_4657">
+    <value>Đã ghi {0} byte tại 0x{1:X} vào chương trình gỡ lỗi ({2}).</value>
+  </data>
+<data name="Recreated_4658">
+    <value>Đã sửa bộ đệm cục bộ; ghi bộ nhớ trực tiếp thất bại: {0}</value>
+  </data>
+<data name="Recreated_4659">
+    <value>IL (managed) — bản tháo rời IL được quản lý, không phải mã máy gốc.</value>
+  </data>
+<data name="Recreated_4660">
+    <value>1 dòng</value>
+  </data>
+<data name="Recreated_4661">
+    <value>{0} dòng</value>
+  </data>
+<data name="Recreated_4662">
+    <value>Nhập địa chỉ bộ nhớ thập lục phân hợp lệ (ví dụ 0x7f... hoặc 7ff...).</value>
+  </data>
+<data name="Recreated_4663">
+    <value>Nhập số byte dương (thập phân, hoặc hex có tiền tố 0x).</value>
+  </data>
+<data name="Recreated_4664">
+    <value>Đọc bộ nhớ không khả dụng: dịch vụ trình gỡ lỗi không triển khai IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4665">
+    <value>Địa chỉ 0x0 không thể đọc.</value>
+  </data>
+<data name="Recreated_4666">
+    <value>Đang đọc {0} byte tại 0x{1:X}…</value>
+  </data>
+<data name="Recreated_4667">
+    <value>Đọc bộ nhớ tại 0x{0:X} thất bại.</value>
+  </data>
+<data name="Recreated_4668">
+    <value>Bộ nhớ tiến trình</value>
+  </data>
+<data name="Recreated_4669">
+    <value>{0} (dự phòng; lỗi DAP readMemory: {1})</value>
+  </data>
+<data name="Recreated_4670">
+    <value>Bộ nhớ 0x{0:X}</value>
+  </data>
+<data name="Recreated_4671">
+    <value>Đã đọc {0} byte tại 0x{1:X} từ {2}.</value>
+  </data>
+<data name="Recreated_4672">
+    <value>Bộ nhớ: đã đọc {0} byte tại 0x{1:X} qua {2}.</value>
+  </data>
+<data name="Recreated_4673">
+    <value>Đọc bộ nhớ tại 0x{0:X} thất bại: {1}</value>
+  </data>
+<data name="Recreated_4674">
+    <value>Phạm vi mô-đun không khả dụng: dịch vụ trình gỡ lỗi không triển khai IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4675">
+    <value>Không thể đọc phạm vi mô-đun.</value>
+  </data>
+<data name="Recreated_4676">
+    <value>Phạm vi mô-đun: {0}</value>
+  </data>
+<data name="Recreated_4677">
+    <value>1 phạm vi mô-đun (gắn ClrMD chỉ đọc)</value>
+  </data>
+<data name="Recreated_4678">
+    <value>{0} phạm vi mô-đun (gắn ClrMD chỉ đọc)</value>
+  </data>
+<data name="Recreated_4679">
+    <value>Hiển thị trong Bộ nhớ không khả dụng cho '{0}': biến không có địa chỉ bộ nhớ (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4680">
+    <value>Mô-đun {0}</value>
+  </data>
+<data name="Recreated_4681">
+    <value>Nhập byte thập lục phân (ví dụ 4D 5A) hoặc văn bản cần tìm.</value>
+  </data>
+<data name="Recreated_4682">
+    <value>Không tìm thấy mẫu trong {0}.</value>
+  </data>
+<data name="Recreated_4683">
+    <value>Tìm thấy tại độ lệch 0x{0:X} (địa chỉ 0x{1:X}).</value>
+  </data>
+<data name="Recreated_4684">
+    <value>Đã lưu {0} byte vào {1}.</value>
+  </data>
+<data name="Recreated_4685">
+    <value>Nhập địa chỉ thập lục phân hợp lệ để disassemble (ví dụ 0x7f... hoặc 7ff...).</value>
+  </data>
+<data name="Recreated_4686">
+    <value>Disassemble không khả dụng: dịch vụ trình gỡ lỗi không triển khai IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4687">
+    <value>Địa chỉ 0x0 không thể disassemble.</value>
+  </data>
+<data name="Recreated_4688">
+    <value>Đang disassemble tại 0x{0:X}…</value>
+  </data>
+<data name="Recreated_4689">
+    <value>Disassemble tại 0x{0:X} thất bại.</value>
+  </data>
+<data name="Recreated_4690">
+    <value>Bản tháo rời gốc</value>
+  </data>
+<data name="Recreated_4691">
+    <value>{0} (dự phòng; lỗi DAP disassemble: {1})</value>
+  </data>
+<data name="Recreated_4692">
+    <value> từ {0}</value>
+  </data>
+<data name="Recreated_4693">
+    <value>Đã disassemble {0} lệnh tại 0x{1:X}{2} qua {3}.</value>
+  </data>
+<data name="Recreated_4694">
+    <value>Disassembly: {0} lệnh tại 0x{1:X} qua {2}.</value>
+  </data>
+<data name="Recreated_4695">
+    <value>Disassemble tại 0x{0:X} thất bại: {1}</value>
+  </data>
+<data name="Recreated_4696">
+    <value>Đợi chương trình gỡ lỗi tạm dừng để disassemble khung hiện tại.</value>
+  </data>
+<data name="Recreated_4697">
+    <value>Không có khung ngăn xếp ứng dụng nào được chọn.</value>
+  </data>
+<data name="Recreated_4698">
+    <value>Đang phân giải con trỏ lệnh cho {0}…</value>
+  </data>
+<data name="Recreated_4699">
+    <value>con trỏ lệnh</value>
+  </data>
+<data name="Recreated_4700">
+    <value>Bản tháo rời gốc tại 0x{0:X} ({1}) cho {2}.</value>
+  </data>
+<data name="Recreated_4701">
+    <value>bộ điều hợp và bước đi ngăn xếp không trả về con trỏ lệnh</value>
+  </data>
+<data name="Recreated_4702">
+    <value>disassemble gốc thất bại</value>
+  </data>
+<data name="Recreated_4703">
+    <value>Không thể hiển thị disassembly cho {0}: con trỏ lệnh gốc không khả dụng ({1}); disassemble IL được quản lý thất bại ({2}).</value>
+  </data>
+<data name="Recreated_4704">
+    <value>IL (được quản lý)</value>
+  </data>
+<data name="Recreated_4705">
+    <value>Con trỏ lệnh gốc không khả dụng ({0}); đang hiển thị disassembly IL (managed) cho {1}.</value>
+  </data>
+<data name="Recreated_4706">
+    <value>Disassembly: đang hiển thị IL (managed) cho {0} (IP gốc không khả dụng: {1}).</value>
+  </data>
+<data name="Recreated_4707">
+    <value>mô-đun khung '{0}' chưa được tải trong không gian làm việc</value>
+  </data>
+<data name="Recreated_4708">
+    <value>không thể phân tích tên phương thức từ '{0}'</value>
+  </data>
+<data name="Recreated_4709">
+    <value>không tìm thấy phương thức '{0}' trong '{1}'</value>
+  </data>
+<data name="Recreated_4710">
+    <value>trình biên dịch ngược IL không trả về văn bản</value>
+  </data>
+<data name="Recreated_4711">
+    <value>đã hủy</value>
+  </data>
+<data name="Recreated_4712">
+    <value>Cửa sổ trình gỡ lỗi đã đóng.</value>
+  </data>
+<data name="Recreated_4713">
+    <value>Đặt Lệnh Tiếp theo không khả dụng: dịch vụ trình gỡ lỗi không triển khai IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4714">
+    <value>Đặt Lệnh Tiếp theo cần một luồng đã dừng.</value>
+  </data>
+<data name="Recreated_4715">
+    <value>Đặt Lệnh Tiếp theo đã chuyển thực thi tới {0}:{1}</value>
+  </data>
+<data name="Recreated_4716">
+    <value> (đích goto {0}).</value>
+  </data>
+<data name="Recreated_4717">
+    <value>Đặt Lệnh Tiếp theo thất bại.</value>
+  </data>
+<data name="Recreated_4718">
+    <value>Đặt Lệnh Tiếp theo thất bại: {0}</value>
+  </data>
+<data name="Recreated_4719">
+    <value>Đặt Lệnh Tiếp theo đã bị hủy.</value>
+  </data>
+<data name="Recreated_4720">
+    <value>Gỡ ngăn xếp về Khung cần khung ngăn xếp đã chọn.</value>
+  </data>
+<data name="Recreated_4721">
+    <value>Gỡ ngăn xếp về Khung không khả dụng: dịch vụ trình gỡ lỗi không triển khai IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4722">
+    <value>Đã gỡ thực thi về {0}.</value>
+  </data>
+<data name="Recreated_4723">
+    <value>Gỡ ngăn xếp về Khung thất bại.</value>
+  </data>
+<data name="Recreated_4724">
+    <value>Gỡ ngăn xếp về Khung thất bại: {0}</value>
+  </data>
+<data name="Recreated_4725">
+    <value>Sửa và Tiếp tục không khả dụng: dịch vụ trình gỡ lỗi không triển khai IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4726">
+    <value>Không có thân phương thức đã sửa cho phương thức đang dừng hiện tại.</value>
+  </data>
+<data name="Recreated_4727">
+    <value>Sửa và Tiếp tục: {0}</value>
+  </data>
+<data name="Recreated_4728">
+    <value>Tạo delta Roslyn EnC thất bại.</value>
+  </data>
+<data name="Recreated_4729">
+    <value>Đã áp dụng thay đổi Sửa và Tiếp tục.</value>
+  </data>
+<data name="Recreated_4730">
+    <value>Sửa và Tiếp tục thất bại.</value>
+  </data>
+<data name="Recreated_4731">
+    <value>Sửa và Tiếp tục thất bại: {0}</value>
+  </data>
+<data name="Recreated_4732">
+    <value>Đợi chương trình gỡ lỗi tạm dừng trong phương thức cần sửa.</value>
+  </data>
+<data name="Recreated_4733">
+    <value>Không có khung ngăn xếp nào được chọn.</value>
+  </data>
+<data name="Recreated_4734">
+    <value>Mô-đun '{0}' của khung đang dừng chưa được tải trong không gian làm việc.</value>
+  </data>
+<data name="Recreated_4735">
+    <value>Không tìm thấy thân phương thức đã sửa cho {0}. Mở hộp thoại Lệnh IL của phương thức và sửa thân trước khi gọi Sửa và Tiếp tục.</value>
+  </data>
+<data name="Recreated_4736">
+    <value>Không thể tìm thấy phương thức '{0}' trong mô-đun '{1}'.</value>
+  </data>
+<data name="Recreated_4737">
+    <value>Không tìm thấy token phương thức gốc 0x{0:X8} trong '{1}'.</value>
+  </data>
+<data name="Recreated_4738">
+    <value>Thân không gian làm việc của {0} khớp với mô-đun gốc; hãy sửa IL của nó trong Lệnh IL trước khi gọi Sửa và Tiếp tục.</value>
+  </data>
+<data name="Recreated_4739">
+    <value>đầu ra trống</value>
+  </data>
+<data name="Recreated_4740">
+    <value>Biên dịch ngược phương thức đã sửa {0} thất bại: {1}</value>
+  </data>
+<data name="Recreated_4741">
+    <value>Mã nguồn gốc '{0}' không khả dụng và biên dịch ngược mô-đun gốc thất bại: {1}</value>
+  </data>
+<data name="Recreated_4742">
+    <value>Không thể ghép thân phương thức đã sửa vào mã nguồn.</value>
+  </data>
+<data name="Recreated_4743">
+    <value>Đang khởi chạy…</value>
+  </data>
+<data name="Recreated_4744">
+    <value>Tạm dừng tại điểm dừng</value>
+  </data>
+<data name="Recreated_4745">
+    <value>Tạm dừng tại điểm vào</value>
+  </data>
+<data name="Recreated_4746">
+    <value>Tạm dừng (bước)</value>
+  </data>
+<data name="Recreated_4747">
+    <value>Tạm dừng (ngoại lệ)</value>
+  </data>
+<data name="Recreated_4748">
+    <value>Tạm dừng (tải mô-đun)</value>
+  </data>
+<data name="Recreated_4749">
+    <value>Đã thoát (mã {0})</value>
+  </data>
+<data name="Recreated_4750">
+    <value>Không có biến môi trường</value>
+  </data>
+<data name="Recreated_4751">
+    <value>1 biến môi trường</value>
+  </data>
+<data name="Recreated_4752">
+    <value>{0} biến môi trường</value>
+  </data>
+<data name="Recreated_4753">
+    <value>Không có tiến trình</value>
+  </data>
+<data name="Recreated_4754">
+    <value>Ngoại lệ</value>
+  </data>
+<data name="Recreated_4755">
+    <value> [{0}]</value>
+  </data>
+<data name="Recreated_4756">
+    <value>Trạng thái</value>
+  </data>
+<data name="Recreated_4757">
+    <value>1 điểm dừng</value>
+  </data>
+<data name="Recreated_4758">
+    <value>{0} điểm dừng</value>
+  </data>
+<data name="Recreated_4759">
+    <value>ID Được quản lý</value>
+  </data>
+<data name="Recreated_4760">
+    <value>Độ ưu tiên</value>
+  </data>
+<data name="Recreated_4761">
+    <value>Mặt nạ liên kết</value>
+  </data>
+<data name="Recreated_4762">
+    <value>Số lần tạm dừng</value>
+  </data>
+<data name="Recreated_4763">
+    <value>Không có khung nào được chọn</value>
+  </data>
+<data name="Recreated_4764">
+    <value>Biến môi trường không hợp lệ.</value>
+  </data>
+<data name="Recreated_4765">
+    <value>Dịch vụ trình gỡ lỗi không khả dụng.</value>
+  </data>
+<data name="Recreated_4766">
+    <value>Nhập đường dẫn chương trình cần khởi chạy (tệp .dll hoặc tệp thực thi).</value>
+  </data>
+<data name="Recreated_4767">
+    <value>Một thao tác gỡ lỗi đang diễn ra.</value>
+  </data>
+<data name="Recreated_4768">
+    <value>Biến môi trường cần dịch vụ trình gỡ lỗi DAP nâng cao.</value>
+  </data>
+<data name="Recreated_4769">
+    <value>Khởi chạy thất bại</value>
+  </data>
+<data name="Recreated_4770">
+    <value>Nhập id tiến trình dương hợp lệ để gắn.</value>
+  </data>
+<data name="Recreated_4771">
+    <value>Gắn thất bại</value>
+  </data>
+<data name="Recreated_4772">
+    <value>Đã yêu cầu ngắt tất cả.</value>
+  </data>
+<data name="Recreated_4773">
+    <value>Chương trình gỡ lỗi không chạy.</value>
+  </data>
+<data name="Recreated_4774">
+    <value>Đang tạm dừng…</value>
+  </data>
+<data name="Recreated_4775">
+    <value>Chương trình gỡ lỗi không bị tạm dừng.</value>
+  </data>
+<data name="Recreated_4776">
+    <value>Đang dừng tiến trình…</value>
+  </data>
+<data name="Recreated_4777">
+    <value>Đã dừng tiến trình.</value>
+  </data>
+<data name="Recreated_4778">
+    <value>Đang dừng phiên gỡ lỗi…</value>
+  </data>
+<data name="Recreated_4779">
+    <value>Tách chỉ khả dụng cho phiên gỡ lỗi.</value>
+  </data>
+<data name="Recreated_4780">
+    <value>Tách không được bộ điều hợp gỡ lỗi hiện tại hỗ trợ.</value>
+  </data>
+<data name="Recreated_4781">
+    <value>Đang tách khỏi chương trình gỡ lỗi…</value>
+  </data>
+<data name="Recreated_4782">
+    <value>Đã tách — chương trình gỡ lỗi tiếp tục chạy mà không có trình gỡ lỗi.</value>
+  </data>
+<data name="Recreated_4783">
+    <value>Khởi động lại chỉ khả dụng cho phiên gỡ lỗi.</value>
+  </data>
+<data name="Recreated_4784">
+    <value>Khởi động lại chỉ khả dụng sau khi khởi chạy chương trình (không phải sau khi gắn).</value>
+  </data>
+<data name="Recreated_4785">
+    <value>Đang khởi động lại phiên gỡ lỗi…</value>
+  </data>
+<data name="Recreated_4786">
+    <value>Bắt đầu Không Gỡ lỗi cần tiện ích mở rộng trình gỡ lỗi.</value>
+  </data>
+<data name="Recreated_4787">
+    <value>Bắt đầu không gỡ lỗi thất bại</value>
+  </data>
+<data name="Recreated_4788">
+    <value>Nhập một hoặc nhiều số dòng dương (ví dụ 13 hoặc 13; 14).</value>
+  </data>
+<data name="Recreated_4789">
+    <value>Nhập đường dẫn tệp nguồn cho (các) điểm dừng.</value>
+  </data>
+<data name="Recreated_4790">
+    <value>Nhập ít nhất một số dòng cho (các) điểm dừng.</value>
+  </data>
+<data name="Recreated_4791">
+    <value>Đang tiếp tục…</value>
+  </data>
+<data name="Recreated_4792">
+    <value>Đang tiếp tục</value>
+  </data>
+<data name="Recreated_4793">
+    <value>Đang bước qua…</value>
+  </data>
+<data name="Recreated_4794">
+    <value>Bước qua</value>
+  </data>
+<data name="Recreated_4795">
+    <value>Đang bước vào…</value>
+  </data>
+<data name="Recreated_4796">
+    <value>Bước vào</value>
+  </data>
+<data name="Recreated_4797">
+    <value>Đang bước ra…</value>
+  </data>
+<data name="Recreated_4798">
+    <value>Bước ra</value>
+  </data>
+<data name="Recreated_4799">
+    <value>Đường dẫn chương trình là một thư mục, không phải chương trình: {0}</value>
+  </data>
+<data name="Recreated_4800">
+    <value>Đang chạy — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4801">
+    <value>Đang gắn vào tiến trình {0}…</value>
+  </data>
+<data name="Recreated_4802">
+    <value>Đã gắn vào tiến trình {0} — đang chạy.</value>
+  </data>
+<data name="Recreated_4803">
+    <value>Tiếp tục thất bại cho {0}: {1}</value>
+  </data>
+<data name="Recreated_4804">
+    <value>Ngắt thất bại cho {0}: {1}</value>
+  </data>
+<data name="Recreated_4805">
+    <value>Tiến trình {0} không bị tạm dừng và không thể bước.</value>
+  </data>
+<data name="Recreated_4806">
+    <value>qua</value>
+  </data>
+<data name="Recreated_4807">
+    <value>vào</value>
+  </data>
+<data name="Recreated_4808">
+    <value>ra</value>
+  </data>
+<data name="Recreated_4809">
+    <value>Đang bước {0} ({1})…</value>
+  </data>
+<data name="Recreated_4810">
+    <value>Bước thất bại cho {0}: {1}</value>
+  </data>
+<data name="Recreated_4811">
+    <value>Đã tách</value>
+  </data>
+<data name="Recreated_4812">
+    <value>Tách thất bại cho {0}: {1}</value>
+  </data>
+<data name="Recreated_4813">
+    <value>Kết thúc thất bại cho {0}: {1}</value>
+  </data>
+<data name="Recreated_4814">
+    <value>Không thể tải kiểm tra cho {0}: {1}</value>
+  </data>
+<data name="Recreated_4815">
+    <value>{0} thất bại: {1}</value>
+  </data>
+<data name="Recreated_4816">
+    <value>Tạm dừng thất bại: {0}</value>
+  </data>
+<data name="Recreated_4817">
+    <value>Dừng thất bại: {0}</value>
+  </data>
+<data name="Recreated_4818">
+    <value>Tách thất bại: {0}</value>
+  </data>
+<data name="Recreated_4819">
+    <value>Đang bắt đầu {0} không gỡ lỗi…</value>
+  </data>
+<data name="Recreated_4820">
+    <value>Đang chạy không gỡ lỗi — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4821">
+    <value>Đường dẫn dòng điểm dừng '{0}' không hợp lệ. Số dòng phải dương.</value>
+  </data>
+<data name="Recreated_4822">
+    <value>Đường dẫn tệp nguồn không hợp lệ: {0}</value>
+  </data>
+<data name="Recreated_4823">
+    <value>Đã đặt lại số lần trúng điểm dừng.</value>
+  </data>
+<data name="Recreated_4824">
+    <value>Không có điểm dừng khớp để xóa.</value>
+  </data>
+<data name="Recreated_4825">
+    <value>Không có điểm dừng khớp để bật/tắt.</value>
+  </data>
+<data name="Recreated_4826">
+    <value>Mục điểm dừng không được để trống.</value>
+  </data>
+<data name="Recreated_4827">
+    <value>Điểm dừng hàm không được bộ điều hợp hiện tại hỗ trợ.</value>
+  </data>
+<data name="Recreated_4828">
+    <value>Đang chờ — bộ điều hợp không hỗ trợ setFunctionBreakpoints</value>
+  </data>
+<data name="Recreated_4829">
+    <value>Đã đặt lại số lần trúng cho {0}.</value>
+  </data>
+<data name="Recreated_4830">
+    <value>Tên	Nhãn	Điều kiện	Số lần trúng	Bộ lọc	Khi trúng	Mô-đun	Trạng thái</value>
+  </data>
+<data name="Recreated_4831">
+    <value>Đã xuất {0} điểm dừng mã và {1} điểm dừng mô-đun tới {2}.</value>
+  </data>
+<data name="Recreated_4832">
+    <value>Không thể xuất điểm dừng: {0}</value>
+  </data>
+<data name="Recreated_4833">
+    <value>Nhập điểm dừng thất bại: {0}</value>
+  </data>
+<data name="Recreated_4834">
+    <value> ({0} bỏ qua)</value>
+  </data>
+<data name="Recreated_4835">
+    <value>Đã nhập {0} điểm dừng mã và {1} điểm dừng mô-đun{2}.</value>
+  </data>
+<data name="Recreated_4836">
+    <value>Đã xóa {0} điểm dừng khớp.</value>
+  </data>
+<data name="Recreated_4837">
+    <value>Đã {0} {1} điểm dừng khớp.</value>
+  </data>
+<data name="Recreated_4838">
+    <value>Đã {0} {1} điểm dừng.</value>
+  </data>
+<data name="Recreated_4839">
+    <value>Dòng điểm dừng {0} bị trùng.</value>
+  </data>
+<data name="Recreated_4840">
+    <value>Điểm dừng hàm: {0} trong {1} đã xác minh.</value>
+  </data>
+<data name="Recreated_4841">
+    <value>Đang chờ — {0}</value>
+  </data>
+<data name="Recreated_4842">
+    <value>Không thể đặt điểm dừng hàm: {0}</value>
+  </data>
+<data name="Recreated_4843">
+    <value>Không thể đặt điểm dừng cho {0}: {1}</value>
+  </data>
+<data name="Recreated_4844">
+    <value>Điểm dừng được lưu ở trạng thái chờ cho {0} ({1}).</value>
+  </data>
+<data name="Recreated_4845">
+    <value>Đã đặt điểm dừng cho {0}: {1} trong {2} đã xác minh.</value>
+  </data>
+<data name="Recreated_4846">
+    <value>Đã xếp hàng điểm dừng cho {0}: {1} dòng. Chúng liên kết khi phiên bắt đầu.</value>
+  </data>
+<data name="Recreated_4847">
+    <value>Tất cả điểm dừng cho {0} đều bị tắt.</value>
+  </data>
+<data name="Recreated_4848">
+    <value>Nhập biểu thức để đánh giá.</value>
+  </data>
+<data name="Recreated_4849">
+    <value>Không có khung ngăn xếp đang tạm dừng để đánh giá biểu thức.</value>
+  </data>
+<data name="Recreated_4850">
+    <value>Đánh giá Visual Basic không được dịch vụ trình gỡ lỗi hiện tại hỗ trợ.</value>
+  </data>
+<data name="Recreated_4851">
+    <value>Nhập biểu thức cho mục theo dõi.</value>
+  </data>
+<data name="Recreated_4852">
+    <value>Đợi chương trình gỡ lỗi tạm dừng để sửa giá trị biến.</value>
+  </data>
+<data name="Recreated_4853">
+    <value>Trình gỡ lỗi đã từ chối giá trị mới.</value>
+  </data>
+<data name="Recreated_4854">
+    <value>Đợi chương trình gỡ lỗi tạm dừng để sửa kết quả theo dõi.</value>
+  </data>
+<data name="Recreated_4855">
+    <value>Khung đã chọn không có vị trí nguồn.</value>
+  </data>
+<data name="Recreated_4856">
+    <value>Khung đã chọn không có vị trí nguồn cho Chạy tới Con trỏ.</value>
+  </data>
+<data name="Recreated_4857">
+    <value>Chạy tới Con trỏ cần phiên gỡ lỗi đang tạm dừng và tài liệu đang mở.</value>
+  </data>
+<data name="Recreated_4858">
+    <value>Đóng băng luồng không được bộ điều hợp gỡ lỗi này hỗ trợ (thiếu khả năng supportsFreezeThread).</value>
+  </data>
+<data name="Recreated_4859">
+    <value>Đóng băng luồng không khả dụng: dịch vụ trình gỡ lỗi không triển khai IDapThreadFreezeService.</value>
+  </data>
+<data name="Recreated_4860">
+    <value>Bộ điều hợp đã từ chối yêu cầu đóng băng luồng.</value>
+  </data>
+<data name="Recreated_4861">
+    <value>Rã đông luồng không được bộ điều hợp gỡ lỗi này hỗ trợ (thiếu khả năng supportsThawThread).</value>
+  </data>
+<data name="Recreated_4862">
+    <value>Rã đông luồng không khả dụng: dịch vụ trình gỡ lỗi không triển khai IDapThreadFreezeService.</value>
+  </data>
+<data name="Recreated_4863">
+    <value>Bộ điều hợp đã từ chối yêu cầu rã đông luồng.</value>
+  </data>
+<data name="Recreated_4864">
+    <value>Đọc bộ nhớ thất bại.</value>
+  </data>
+<data name="Recreated_4865">
+    <value>Đã đánh giá '{0}'.</value>
+  </data>
+<data name="Recreated_4866">
+    <value>Đánh giá thất bại: {0}</value>
+  </data>
+<data name="Recreated_4867">
+    <value>Không thể sửa '{0}'.</value>
+  </data>
+<data name="Recreated_4868">
+    <value>Đặt {0} = {1}.</value>
+  </data>
+<data name="Recreated_4869">
+    <value>Không thể đặt {0}: {1}</value>
+  </data>
+<data name="Recreated_4870">
+    <value>Không thể đặt '{0}': {1}</value>
+  </data>
+<data name="Recreated_4871">
+    <value>Disassembly (dự phòng IL) không khả dụng: mô-đun '{0}' chưa được tải trong không gian làm việc.</value>
+  </data>
+<data name="Recreated_4872">
+    <value>Đã mở bản tháo rời IL (dự phòng cho bản tháo rời gốc; netcoredbg không có DAP disassemble) cho {0}.</value>
+  </data>
+<data name="Recreated_4873">
+    <value>Đi tới disassembly thất bại: {0}</value>
+  </data>
+<data name="Recreated_4874">
+    <value>Đã đóng băng luồng #{0}.</value>
+  </data>
+<data name="Recreated_4875">
+    <value>Đã rã đông luồng #{0}.</value>
+  </data>
+<data name="Recreated_4876">
+    <value>Đóng băng luồng thất bại: {0}</value>
+  </data>
+<data name="Recreated_4877">
+    <value>Rã đông luồng thất bại: {0}</value>
+  </data>
+<data name="Recreated_4878">
+    <value>'{0}' không có DAP memoryReference.</value>
+  </data>
+<data name="Recreated_4879">
+    <value>Định dạng memoryReference không được hỗ trợ: '{0}'.</value>
+  </data>
+<data name="Recreated_4880">
+    <value>Đã đọc {0} byte tại 0x{1:X} cho {2}.</value>
+  </data>
+<data name="Recreated_4881">
+    <value>Đọc bộ nhớ thất bại: {0}</value>
+  </data>
+<data name="Recreated_4882">
+    <value>Không thể áp dụng cài đặt ngoại lệ: {0}</value>
+  </data>
+<data name="Recreated_4883">
+    <value>Cài đặt ngoại lệ thất bại: {0}</value>
+  </data>
+<data name="Recreated_4884">
+    <value>Tiến trình đã thoát (không gỡ lỗi).</value>
+  </data>
+<data name="Recreated_4885">
+    <value>Tự động xuất hiện khi tạm dừng trong một khung.</value>
+  </data>
+<data name="Recreated_4886">
+    <value>Công cụ không trả về biến tự động nào cho khung hiện tại.</value>
+  </data>
+<data name="Recreated_4887">
+    <value>Trường tĩnh xuất hiện khi tạm dừng trong khung có assembly không gian làm việc đã tải.</value>
+  </data>
+<data name="Recreated_4888">
+    <value>Không tìm thấy trường tĩnh nào cho khung hiện tại.</value>
+  </data>
+<data name="Recreated_4889">
+    <value>Tiến trình đã thoát với mã {0} (không gỡ lỗi).</value>
+  </data>
+<data name="Recreated_4890">
+    <value>đã tải mô-đun</value>
+  </data>
+<data name="Recreated_4891">
+    <value>Tạm dừng (tải mô-đun) — {0}</value>
+  </data>
+<data name="Recreated_4892">
+    <value>Tạm dừng (ngoại lệ) — {0}</value>
+  </data>
+<data name="Recreated_4893">
+    <value> — giá trị trả về: {0}</value>
+  </data>
+<data name="Recreated_4894">
+    <value>{0} — không thể tải luồng: {1}</value>
+  </data>
+<data name="Recreated_4895">
+    <value>Không thể tải luồng: {0}</value>
+  </data>
+<data name="Recreated_4896">
+    <value>Không thể tải ngăn xếp gọi: {0}</value>
+  </data>
+<data name="Recreated_4897">
+    <value>{0} — không thể tải ngăn xếp gọi: {1}</value>
+  </data>
+<data name="Recreated_4898">
+    <value>{0} — kiểm tra thất bại: {1}</value>
+  </data>
+<data name="Recreated_4899">
+    <value>phương thức thuộc tính/toán tử {0}</value>
+  </data>
+<data name="Recreated_4900">
+    <value>mô-đun hệ thống Just My Code {0}</value>
+  </data>
+<data name="Recreated_4901">
+    <value>mô-đun hệ thống {0}</value>
+  </data>
+<data name="Recreated_4902">
+    <value>mô-đun không phải chính {0}</value>
+  </data>
+<data name="Recreated_4903">
+    <value>Đã lọc bước: {0}; đang bước ra…</value>
+  </data>
+<data name="Recreated_4904">
+    <value>Đã lọc bước ({0}) — đang bước ra…</value>
+  </data>
+<data name="Recreated_4905">
+    <value>Bộ lọc bước thất bại: {0}</value>
+  </data>
+<data name="Recreated_4906">
+    <value>Đã tiếp tục</value>
+  </data>
+<data name="Recreated_4907">
+    <value>Không thể tải phạm vi: {0}</value>
+  </data>
+<data name="Recreated_4908">
+    <value>không khả dụng</value>
+  </data>
+<data name="Recreated_4909">
+    <value>Không thể tải biến cho {0}: {1}</value>
+  </data>
+<data name="Recreated_4910">
+    <value>Tham số &amp; Biến cục bộ</value>
+  </data>
+<data name="Recreated_4911">
+    <value>Phiên gỡ lỗi đã thoát với mã {0}.</value>
+  </data>
+<data name="Recreated_4912">
+    <value>Phiên gỡ lỗi đã kết thúc.</value>
+  </data>
+<data name="Recreated_4913">
+    <value>{0}: {1}</value>
+  </data>
+<data name="Recreated_4914">
+    <value> tại luồng {0}</value>
+  </data>
+<data name="Recreated_4915">
+    <value>đã tạm dừng</value>
+  </data>
+<data name="Recreated_4916">
+    <value>Đã tạm dừng ({0}){1}</value>
+  </data>
+<data name="Recreated_4917">
+    <value>không rõ</value>
+  </data>
+<data name="Recreated_4918">
+    <value> — trúng {0}:{1}</value>
+  </data>
+<data name="Recreated_4919">
+    <value> — {0}</value>
+  </data>
+<data name="Recreated_4920">
+    <value> · đã thoát</value>
+  </data>
+<data name="Recreated_4921">
+    <value>Mã tiến trình (PID) {0} · {1}{2}</value>
+  </data>
+<data name="Recreated_4922">
+    <value>Đang khởi chạy {0}…</value>
+  </data>
+<data name="Recreated_4923">
+    <value>Đã tải mô-đun: {0}</value>
+  </data>
+<data name="Recreated_4924">
+    <value>Tự động thất bại: {0}</value>
+  </data>
+<data name="Recreated_4925">
+    <value>{0} biến tự động từ phạm vi công cụ (không giới hạn)</value>
+  </data>
+<data name="Recreated_4926">
+    <value>mô-đun</value>
+  </data>
+<data name="Recreated_4927">
+    <value>phương thức hiện tại + kiểu khai báo</value>
+  </data>
+<data name="Recreated_4928">
+    <value>{0} trường tĩnh từ đánh giá công cụ (không giới hạn, {1})</value>
+  </data>
+<data name="Recreated_4929">
+    <value>Ngoại lệ Common Language Runtime</value>
+  </data>
+<data name="Recreated_4930">
+    <value>Ngoại lệ COM / HRESULT</value>
+  </data>
+<data name="Recreated_4931">
+    <value> (lỗi bộ điều hợp: {0})</value>
+  </data>
 </root>
