@@ -5835,4 +5835,5531 @@
 <data name="Recreated_5264">
     <value>此行没有可启用或禁用的断点。</value>
   </data>
+<data name="Recreated_4000">
+    <value>调试器 — dnSpy Next</value>
+  </data>
+<data name="Recreated_4001">
+    <value>▶ 继续</value>
+  </data>
+<data name="Recreated_4002">
+    <value>继续当前进程 (F5)</value>
+  </data>
+<data name="Recreated_4003">
+    <value>Ⅱ 暂停</value>
+  </data>
+<data name="Recreated_4004">
+    <value>中断 / 暂停当前进程 (Ctrl+Alt+Break)</value>
+  </data>
+<data name="Recreated_4005">
+    <value>▶▶ 全部继续</value>
+  </data>
+<data name="Recreated_4006">
+    <value>继续所有已暂停的进程</value>
+  </data>
+<data name="Recreated_4007">
+    <value>Ⅱ 全部中断</value>
+  </data>
+<data name="Recreated_4008">
+    <value>中断所有正在运行的进程</value>
+  </data>
+<data name="Recreated_4009">
+    <value>逐过程</value>
+  </data>
+<data name="Recreated_4010">
+    <value>逐过程执行当前进程 (F10)</value>
+  </data>
+<data name="Recreated_4011">
+    <value>逐语句</value>
+  </data>
+<data name="Recreated_4012">
+    <value>逐语句执行当前进程 (F11)</value>
+  </data>
+<data name="Recreated_4013">
+    <value>跳出</value>
+  </data>
+<data name="Recreated_4014">
+    <value>跳出当前进程 (Shift+F11)</value>
+  </data>
+<data name="Recreated_4015">
+    <value>设置下一语句</value>
+  </data>
+<data name="Recreated_4016">
+    <value>回溯</value>
+  </data>
+<data name="Recreated_4017">
+    <value>编辑并继续 (EnC)</value>
+  </data>
+<data name="Recreated_4018">
+    <value>■ 停止</value>
+  </data>
+<data name="Recreated_4019">
+    <value>停止调试 (Shift+F5)</value>
+  </data>
+<data name="Recreated_4020">
+    <value>分离</value>
+  </data>
+<data name="Recreated_4021">
+    <value>从调试对象分离并让其继续运行（disconnect，terminateDebuggee=false）</value>
+  </data>
+<data name="Recreated_4022">
+    <value>分离所有已附加/已启动的进程</value>
+  </data>
+<data name="Recreated_4023">
+    <value>终止所有调试会话</value>
+  </data>
+<data name="Recreated_4024">
+    <value>⟲ 重新启动</value>
+  </data>
+<data name="Recreated_4025">
+    <value>终止并使用相同选项重新启动上次启动的程序</value>
+  </data>
+<data name="Recreated_4026">
+    <value>异常…</value>
+  </data>
+<data name="Recreated_4027">
+    <value>配置异常断点（按异常类型在引发时中断）</value>
+  </data>
+<data name="Recreated_4028">
+    <value>模块…</value>
+  </data>
+<data name="Recreated_4029">
+    <value>显示从 DAP 模块事件、工作区操作和模块断点收集的已加载模块</value>
+  </data>
+<data name="Recreated_4030">
+    <value>内存</value>
+  </data>
+<data name="Recreated_4031">
+    <value>显示/隐藏内存窗格（在 HexView 中只读显示进程内存；受支持时使用 DAP readMemory，否则使用 ClrMD 只读附加）</value>
+  </data>
+<data name="Recreated_4032">
+    <value>显示/隐藏反汇编窗格（受支持时使用 DAP disassemble，否则使用 ClrMD + Iced.Intel；没有指令指针时回退到带标签的 IL（托管））</value>
+  </data>
+<data name="Recreated_4033">
+    <value>窗格 ▾</value>
+  </data>
+<data name="Recreated_4034">
+    <value>显示/隐藏调试器窗格（会持久保存）</value>
+  </data>
+<data name="Recreated_4035">
+    <value>断点</value>
+  </data>
+<data name="Recreated_4036">
+    <value>进程</value>
+  </data>
+<data name="Recreated_4037">
+    <value>线程</value>
+  </data>
+<data name="Recreated_4038">
+    <value>调用堆栈</value>
+  </data>
+<data name="Recreated_4039">
+    <value>变量 / 局部变量</value>
+  </data>
+<data name="Recreated_4040">
+    <value>自动变量</value>
+  </data>
+<data name="Recreated_4041">
+    <value>静态字段</value>
+  </data>
+<data name="Recreated_4042">
+    <value>求值 / 监视</value>
+  </data>
+<data name="Recreated_4043">
+    <value>活动进程</value>
+  </data>
+<data name="Recreated_4044">
+    <value>选择驱动线程/调用堆栈/变量/求值窗格的进程。每个进程拥有一个 netcoredbg 会话。</value>
+  </data>
+<data name="Recreated_4045">
+    <value>已用时间</value>
+  </data>
+<data name="Recreated_4046">
+    <value>程序</value>
+  </data>
+<data name="Recreated_4047">
+    <value>要调试的 .dll 或可执行文件路径</value>
+  </data>
+<data name="Recreated_4048">
+    <value>选择要调试的程序</value>
+  </data>
+<data name="Recreated_4049">
+    <value>开始调试…</value>
+  </data>
+<data name="Recreated_4050">
+    <value>打开“调试程序”对话框（程序、参数、工作目录、环境、在入口处停止）</value>
+  </data>
+<data name="Recreated_4051">
+    <value>▶ 启动</value>
+  </data>
+<data name="Recreated_4052">
+    <value>启动调试器（未调试时按 F5）。多次启动会创建独立的 netcoredbg 会话。</value>
+  </data>
+<data name="Recreated_4053">
+    <value>附加 PID</value>
+  </data>
+<data name="Recreated_4054">
+    <value>1234</value>
+  </data>
+<data name="Recreated_4055">
+    <value>附加</value>
+  </data>
+<data name="Recreated_4056">
+    <value>将调试器附加到 PID 框中的进程 ID</value>
+  </data>
+<data name="Recreated_4057">
+    <value>附加到进程…</value>
+  </data>
+<data name="Recreated_4058">
+    <value>浏览正在运行的进程并附加到所选的托管进程</value>
+  </data>
+<data name="Recreated_4059">
+    <value>参数</value>
+  </data>
+<data name="Recreated_4060">
+    <value>命令行参数（可选）</value>
+  </data>
+<data name="Recreated_4061">
+    <value>工作目录</value>
+  </data>
+<data name="Recreated_4062">
+    <value>默认为程序所在文件夹</value>
+  </data>
+<data name="Recreated_4063">
+    <value>在入口处停止</value>
+  </data>
+<data name="Recreated_4064">
+    <value>在执行用户代码前于程序入口点暂停</value>
+  </data>
+<data name="Recreated_4065">
+    <value>环境…</value>
+  </data>
+<data name="Recreated_4066">
+    <value>编辑传递给已启动程序的环境变量</value>
+  </data>
+<data name="Recreated_4067">
+    <value>开始执行(不调试)</value>
+  </data>
+<data name="Recreated_4068">
+    <value>使用相同的参数、工作目录和环境正常运行程序（不附加调试器）</value>
+  </data>
+<data name="Recreated_4069">
+    <value>异常已停止:</value>
+  </data>
+<data name="Recreated_4070">
+    <value>搜索断点（名称、标签、条件、模块…）</value>
+  </data>
+<data name="Recreated_4071">
+    <value>导入…</value>
+  </data>
+<data name="Recreated_4072">
+    <value>从 baseline/dnSpy Next XML 文件导入断点</value>
+  </data>
+<data name="Recreated_4073">
+    <value>导出…</value>
+  </data>
+<data name="Recreated_4074">
+    <value>将所选（或匹配的）断点导出到 XML 文件</value>
+  </data>
+<data name="Recreated_4075">
+    <value>排序</value>
+  </data>
+<data name="Recreated_4076">
+    <value>升序</value>
+  </data>
+<data name="Recreated_4077">
+    <value>在函数处中断…</value>
+  </data>
+<data name="Recreated_4078">
+    <value>创建 DAP 函数断点（setFunctionBreakpoints，Type::Method）</value>
+  </data>
+<data name="Recreated_4079">
+    <value>重置命中计数</value>
+  </data>
+<data name="Recreated_4080">
+    <value>移除匹配项</value>
+  </data>
+<data name="Recreated_4081">
+    <value>移除所有符合当前搜索筛选条件的断点</value>
+  </data>
+<data name="Recreated_4082">
+    <value>切换匹配项</value>
+  </data>
+<data name="Recreated_4083">
+    <value>启用/禁用所有符合当前搜索筛选条件的断点</value>
+  </data>
+<data name="Recreated_4084">
+    <value>条件</value>
+  </data>
+<data name="Recreated_4085">
+    <value>命中</value>
+  </data>
+<data name="Recreated_4086">
+    <value>筛选器</value>
+  </data>
+<data name="Recreated_4087">
+    <value>命中时</value>
+  </data>
+<data name="Recreated_4088">
+    <value>转到源代码</value>
+  </data>
+<data name="Recreated_4089">
+    <value>启用 / 禁用</value>
+  </data>
+<data name="Recreated_4090">
+    <value>启用所选</value>
+  </data>
+<data name="Recreated_4091">
+    <value>禁用所选</value>
+  </data>
+<data name="Recreated_4092">
+    <value>重置命中计数</value>
+  </data>
+<data name="Recreated_4093">
+    <value>复制行</value>
+  </data>
+<data name="Recreated_4094">
+    <value>移除断点</value>
+  </data>
+<data name="Recreated_4095">
+    <value>导出所选…</value>
+  </data>
+<data name="Recreated_4096">
+    <value>导出匹配项…</value>
+  </data>
+<data name="Recreated_4097">
+    <value>导入断点…</value>
+  </data>
+<data name="Recreated_4098">
+    <value>移除断点</value>
+  </data>
+<data name="Recreated_4099">
+    <value>尚无断点。
+在下方添加源行，或使用“在函数处中断…”设置 DAP 函数断点。</value>
+  </data>
+<data name="Recreated_4100">
+    <value>源文件</value>
+  </data>
+<data name="Recreated_4101">
+    <value>/path/to/Program.cs</value>
+  </data>
+<data name="Recreated_4102">
+    <value>选择源文件</value>
+  </data>
+<data name="Recreated_4103">
+    <value>行: 13 或 13; 14</value>
+  </data>
+<data name="Recreated_4104">
+    <value>设置</value>
+  </data>
+<data name="Recreated_4105">
+    <value>在列出的行为此文件设置断点</value>
+  </data>
+<data name="Recreated_4106">
+    <value>编辑…</value>
+  </data>
+<data name="Recreated_4107">
+    <value>移除</value>
+  </data>
+<data name="Recreated_4108">
+    <value>进程（每个目标一个 netcoredbg 会话）</value>
+  </data>
+<data name="Recreated_4109">
+    <value>选择为活动进程</value>
+  </data>
+<data name="Recreated_4110">
+    <value>继续</value>
+  </data>
+<data name="Recreated_4111">
+    <value>中断</value>
+  </data>
+<data name="Recreated_4112">
+    <value>终止</value>
+  </data>
+<data name="Recreated_4113">
+    <value>▶</value>
+  </data>
+<data name="Recreated_4114">
+    <value>继续此进程</value>
+  </data>
+<data name="Recreated_4115">
+    <value>中断此进程</value>
+  </data>
+<data name="Recreated_4116">
+    <value>↘</value>
+  </data>
+<data name="Recreated_4117">
+    <value>逐过程执行此进程 (F10)</value>
+  </data>
+<data name="Recreated_4118">
+    <value>⇘</value>
+  </data>
+<data name="Recreated_4119">
+    <value>逐语句执行此进程 (F11)</value>
+  </data>
+<data name="Recreated_4120">
+    <value>↗</value>
+  </data>
+<data name="Recreated_4121">
+    <value>跳出此进程 (Shift+F11)</value>
+  </data>
+<data name="Recreated_4122">
+    <value>分离此进程（保持其运行）</value>
+  </data>
+<data name="Recreated_4123">
+    <value>终止此进程</value>
+  </data>
+<data name="Recreated_4124">
+    <value>没有进程。请启动或附加以开始调试会话。</value>
+  </data>
+<data name="Recreated_4125">
+    <value>搜索线程（-i ID、-m 托管、-cat 类别、-n 名称、-o 位置、-s 状态、-p 进程）</value>
+  </data>
+<data name="Recreated_4126">
+    <value>ID</value>
+  </data>
+<data name="Recreated_4127">
+    <value>托管</value>
+  </data>
+<data name="Recreated_4128">
+    <value>状态</value>
+  </data>
+<data name="Recreated_4129">
+    <value>进程</value>
+  </data>
+<data name="Recreated_4130">
+    <value>切换到线程</value>
+  </data>
+<data name="Recreated_4131">
+    <value>重命名（显示别名）…</value>
+  </data>
+<data name="Recreated_4132">
+    <value>全部复制</value>
+  </data>
+<data name="Recreated_4133">
+    <value>冻结线程</value>
+  </data>
+<data name="Recreated_4134">
+    <value>冻结此线程（需要适配器支持 supportsFreezeThread 能力；发送带 threadId 的 DAP freezeThread 请求）。</value>
+  </data>
+<data name="Recreated_4135">
+    <value>解冻线程</value>
+  </data>
+<data name="Recreated_4136">
+    <value>解冻此线程（需要适配器支持 supportsThawThread 能力；发送带 threadId 的 DAP thawThread 请求）。</value>
+  </data>
+<data name="Recreated_4137">
+    <value>没有线程。调试对象暂停时会显示线程。</value>
+  </data>
+<data name="Recreated_4138">
+    <value>显示 ▾</value>
+  </data>
+<data name="Recreated_4139">
+    <value>调用堆栈显示选项（会持久保存）</value>
+  </data>
+<data name="Recreated_4140">
+    <value>返回类型（标记映射）</value>
+  </data>
+<data name="Recreated_4141">
+    <value>指令指针偏移</value>
+  </data>
+<data name="Recreated_4142">
+    <value>搜索调用堆栈（函数、文件、模块）</value>
+  </data>
+<data name="Recreated_4143">
+    <value>切换到帧</value>
+  </data>
+<data name="Recreated_4144">
+    <value>转到源代码</value>
+  </data>
+<data name="Recreated_4145">
+    <value>转到源代码（新标签页）</value>
+  </data>
+<data name="Recreated_4146">
+    <value>转到反汇编（IL 回退）</value>
+  </data>
+<data name="Recreated_4147">
+    <value>添加 / 切换断点</value>
+  </data>
+<data name="Recreated_4148">
+    <value>设置下一语句</value>
+  </data>
+<data name="Recreated_4149">
+    <value>回溯到帧</value>
+  </data>
+<data name="Recreated_4150">
+    <value>编辑并继续</value>
+  </data>
+<data name="Recreated_4151">
+    <value>显示指令指针偏移</value>
+  </data>
+<data name="Recreated_4152">
+    <value>十六进制显示</value>
+  </data>
+<data name="Recreated_4153">
+    <value>数字分隔符</value>
+  </data>
+<data name="Recreated_4154">
+    <value>Visual Basic</value>
+  </data>
+<data name="Recreated_4155">
+    <value>没有调用堆栈。请在断点处暂停或单步执行以查看栈帧。</value>
+  </data>
+<data name="Recreated_4156">
+    <value>变量</value>
+  </data>
+<data name="Recreated_4157">
+    <value>刷新局部变量、监视、自动变量和静态字段</value>
+  </data>
+<data name="Recreated_4158">
+    <value>保存到文件…</value>
+  </data>
+<data name="Recreated_4159">
+    <value>将变量和监视保存到文本文件</value>
+  </data>
+<data name="Recreated_4160">
+    <value>局部变量</value>
+  </data>
+<data name="Recreated_4161">
+    <value>复制名称</value>
+  </data>
+<data name="Recreated_4162">
+    <value>添加到监视</value>
+  </data>
+<data name="Recreated_4163">
+    <value>编辑值…</value>
+  </data>
+<data name="Recreated_4164">
+    <value>展开</value>
+  </data>
+<data name="Recreated_4165">
+    <value>折叠</value>
+  </data>
+<data name="Recreated_4166">
+    <value>全部展开</value>
+  </data>
+<data name="Recreated_4167">
+    <value>全部折叠</value>
+  </data>
+<data name="Recreated_4168">
+    <value>仅显示公共成员</value>
+  </data>
+<data name="Recreated_4169">
+    <value>显示原始局部变量</value>
+  </data>
+<data name="Recreated_4170">
+    <value>完整字符串</value>
+  </data>
+<data name="Recreated_4171">
+    <value>显示对象的原始结构</value>
+  </data>
+<data name="Recreated_4172">
+    <value>在内存中显示</value>
+  </data>
+<data name="Recreated_4173">
+    <value>切换“仅显示公共成员”</value>
+  </data>
+<data name="Recreated_4174">
+    <value>切换“显示原始局部变量”</value>
+  </data>
+<data name="Recreated_4175">
+    <value>切换“完整字符串”</value>
+  </data>
+<data name="Recreated_4176">
+    <value>切换“显示对象的原始结构”</value>
+  </data>
+<data name="Recreated_4177">
+    <value>切换十六进制显示</value>
+  </data>
+<data name="Recreated_4178">
+    <value>切换数字分隔符</value>
+  </data>
+<data name="Recreated_4179">
+    <value>在变量的地址处读取内存（受支持时使用 DAP readMemory，否则回退到 ClrMD）。</value>
+  </data>
+<data name="Recreated_4180">
+    <value>没有变量。请在断点处暂停或单步执行以检查局部变量和参数。</value>
+  </data>
+<data name="Recreated_4181">
+    <value>自动变量（派生）</value>
+  </data>
+<data name="Recreated_4182">
+    <value>没有派生的自动变量。自动变量会从当前语句和所选栈帧中的局部变量求值名称（标记为派生）。</value>
+  </data>
+<data name="Recreated_4183">
+    <value>尚未求值任何静态字段。请在已加载工作区程序集的栈帧中暂停，然后刷新。</value>
+  </data>
+<data name="Recreated_4184">
+    <value>右键单击以执行操作</value>
+  </data>
+<data name="Recreated_4185">
+    <value>表达式（例如 a + b）</value>
+  </data>
+<data name="Recreated_4186">
+    <value>复制表达式</value>
+  </data>
+<data name="Recreated_4187">
+    <value>粘贴表达式</value>
+  </data>
+<data name="Recreated_4188">
+    <value>求值</value>
+  </data>
+<data name="Recreated_4189">
+    <value>在所选栈帧中对表达式求值 (Enter)</value>
+  </data>
+<data name="Recreated_4190">
+    <value>求值结果将显示在此处。在框中按 Enter 进行求值。</value>
+  </data>
+<data name="Recreated_4191">
+    <value>监视</value>
+  </data>
+<data name="Recreated_4192">
+    <value>监视 1–4 列表（持久保存在 AppSettings 中）</value>
+  </data>
+<data name="Recreated_4193">
+    <value>监视 1</value>
+  </data>
+<data name="Recreated_4194">
+    <value>监视 2</value>
+  </data>
+<data name="Recreated_4195">
+    <value>监视 3</value>
+  </data>
+<data name="Recreated_4196">
+    <value>监视 4</value>
+  </data>
+<data name="Recreated_4197">
+    <value>全部重新求值</value>
+  </data>
+<data name="Recreated_4198">
+    <value>重新求值所有监视 1–4 列表中的每个监视项</value>
+  </data>
+<data name="Recreated_4199">
+    <value>清除</value>
+  </data>
+<data name="Recreated_4200">
+    <value>清除当前活动的监视列表</value>
+  </data>
+<data name="Recreated_4201">
+    <value>重新求值</value>
+  </data>
+<data name="Recreated_4202">
+    <value>编辑表达式…</value>
+  </data>
+<data name="Recreated_4203">
+    <value>编辑结果…</value>
+  </data>
+<data name="Recreated_4204">
+    <value>将监视添加到活动列表</value>
+  </data>
+<data name="Recreated_4205">
+    <value>当适配器声明 supportsReadMemoryRequest 时，通过 DAP readMemory 读取内存。</value>
+  </data>
+<data name="Recreated_4206">
+    <value>移除监视</value>
+  </data>
+<data name="Recreated_4207">
+    <value>✎</value>
+  </data>
+<data name="Recreated_4208">
+    <value>编辑监视表达式</value>
+  </data>
+<data name="Recreated_4209">
+    <value>移除监视</value>
+  </data>
+<data name="Recreated_4210">
+    <value>此列表中没有监视项。请对表达式求值或将变量添加到监视（列表跨窗口保留）。</value>
+  </data>
+<data name="Recreated_4211">
+    <value>将可见输出复制到剪贴板</value>
+  </data>
+<data name="Recreated_4212">
+    <value>清除输出日志</value>
+  </data>
+<data name="Recreated_4213">
+    <value>标准输出</value>
+  </data>
+<data name="Recreated_4214">
+    <value>标准错误</value>
+  </data>
+<data name="Recreated_4215">
+    <value>调试器</value>
+  </data>
+<data name="Recreated_4216">
+    <value>模块</value>
+  </data>
+<data name="Recreated_4217">
+    <value>线程</value>
+  </data>
+<data name="Recreated_4218">
+    <value>进程</value>
+  </data>
+<data name="Recreated_4219">
+    <value>异常</value>
+  </data>
+<data name="Recreated_4220">
+    <value>模块加载</value>
+  </data>
+<data name="Recreated_4221">
+    <value>模块卸载</value>
+  </data>
+<data name="Recreated_4222">
+    <value>单步筛选</value>
+  </data>
+<data name="Recreated_4223">
+    <value>托管调试助手 (MDA)</value>
+  </data>
+<data name="Recreated_4224">
+    <value>进程退出</value>
+  </data>
+<data name="Recreated_4225">
+    <value>线程退出</value>
+  </data>
+<data name="Recreated_4226">
+    <value>程序输出和调试器消息显示在此处。</value>
+  </data>
+<data name="Recreated_4227">
+    <value>内存 1–4（每个进程保留自己的四个缓冲区）</value>
+  </data>
+<data name="Recreated_4228">
+    <value>本地缓冲区</value>
+  </data>
+<data name="Recreated_4229">
+    <value>地址</value>
+  </data>
+<data name="Recreated_4230">
+    <value>0x7f...</value>
+  </data>
+<data name="Recreated_4231">
+    <value>字节数</value>
+  </data>
+<data name="Recreated_4232">
+    <value>转到</value>
+  </data>
+<data name="Recreated_4233">
+    <value>在该地址读取活动进程内存（受支持时使用 DAP readMemory，否则使用 ClrMD/OS 内存读取）</value>
+  </data>
+<data name="Recreated_4234">
+    <value>模块</value>
+  </data>
+<data name="Recreated_4235">
+    <value>通过 ClrMD 加载已加载模块的基址/大小范围</value>
+  </data>
+<data name="Recreated_4236">
+    <value>模块范围 (ClrMD)</value>
+  </data>
+<data name="Recreated_4237">
+    <value>十六进制字节 (4D 5A) 或文本</value>
+  </data>
+<data name="Recreated_4238">
+    <value>◀</value>
+  </data>
+<data name="Recreated_4239">
+    <value>查找上一个匹配项</value>
+  </data>
+<data name="Recreated_4240">
+    <value>查找下一个匹配项</value>
+  </data>
+<data name="Recreated_4241">
+    <value>复制所选内存字节</value>
+  </data>
+<data name="Recreated_4242">
+    <value>保存…</value>
+  </data>
+<data name="Recreated_4243">
+    <value>将内存缓冲区保存到文件</value>
+  </data>
+<data name="Recreated_4244">
+    <value>在上方输入地址并单击“转到”，或从变量或模块使用“在内存中显示”。当引擎支持内存写入时，编辑会写回调试对象，否则仅保留在此本地缓冲区中。</value>
+  </data>
+<data name="Recreated_4245">
+    <value>在该地址反汇编本机内存（受支持时使用 DAP disassemble，否则使用 ClrMD + Iced.Intel）</value>
+  </data>
+<data name="Recreated_4246">
+    <value>当前帧</value>
+  </data>
+<data name="Recreated_4247">
+    <value>在所选栈帧的指令指针处反汇编；不存在本机 IP 时，显示标记为 IL（托管）的托管 IL</value>
+  </data>
+<data name="Recreated_4248">
+    <value>单击“当前帧”（或输入地址）以反汇编。如果不存在本机指令指针，托管 IL 将明确显示为 IL（托管）。</value>
+  </data>
+<data name="Recreated_4249">
+    <value>进程：每个目标一个 netcoredbg 进程。冻结/解冻取决于适配器能力；“在内存中显示”使用 DAP readMemory 并回退到 ClrMD；“回溯到帧”已禁用（DAP 没有对应操作）。</value>
+  </data>
+<data name="Recreated_4250">
+    <value>调试程序</value>
+  </data>
+<data name="Recreated_4251">
+    <value>最近</value>
+  </data>
+<data name="Recreated_4252">
+    <value>添加当前项</value>
+  </data>
+<data name="Recreated_4253">
+    <value>可执行文件</value>
+  </data>
+<data name="Recreated_4254">
+    <value>指向 .dll 或可执行文件的路径</value>
+  </data>
+<data name="Recreated_4255">
+    <value>…</value>
+  </data>
+<data name="Recreated_4256">
+    <value>浏览程序</value>
+  </data>
+<data name="Recreated_4257">
+    <value>工作目录</value>
+  </data>
+<data name="Recreated_4258">
+    <value>浏览工作目录</value>
+  </data>
+<data name="Recreated_4259">
+    <value>没有环境变量</value>
+  </data>
+<data name="Recreated_4260">
+    <value>编辑环境变量</value>
+  </data>
+<data name="Recreated_4261">
+    <value>运行时版本</value>
+  </data>
+<data name="Recreated_4262">
+    <value>中断于</value>
+  </data>
+<data name="Recreated_4263">
+    <value>使用宿主可执行文件</value>
+  </data>
+<data name="Recreated_4264">
+    <value>dotnet 宿主可执行文件（可选）</value>
+  </data>
+<data name="Recreated_4265">
+    <value>浏览宿主可执行文件</value>
+  </data>
+<data name="Recreated_4266">
+    <value>宿主参数</value>
+  </data>
+<data name="Recreated_4267">
+    <value>exec</value>
+  </data>
+<data name="Recreated_4268">
+    <value>超时</value>
+  </data>
+<data name="Recreated_4269">
+    <value>调试器代理</value>
+  </data>
+<data name="Recreated_4270">
+    <value>127.0.0.1</value>
+  </data>
+<data name="Recreated_4271">
+    <value>代理端口</value>
+  </data>
+<data name="Recreated_4272">
+    <value>调试器代理端口（0 = 选择空闲端口）</value>
+  </data>
+<data name="Recreated_4273">
+    <value>进程已挂起</value>
+  </data>
+<data name="Recreated_4274">
+    <value>Mono 可执行文件</value>
+  </data>
+<data name="Recreated_4275">
+    <value>mono（PATH）或完整路径（可选）</value>
+  </data>
+<data name="Recreated_4276">
+    <value>浏览 Mono 可执行文件</value>
+  </data>
+<data name="Recreated_4277">
+    <value>连接超时</value>
+  </data>
+<data name="Recreated_4278">
+    <value>0（默认）秒</value>
+  </data>
+<data name="Recreated_4279">
+    <value>.NET 通过 netcoredbg 启动（运行时版本映射到 DOTNET_ROLL_FORWARD）；Unity/Unity Connect/.NET Framework 使用 Mono 软调试器；Windows .NET Framework 使用 CLR CorDebug。CreateProcess 会在所选引擎支持的最早阶段停止。</value>
+  </data>
+<data name="Recreated_4280">
+    <value>断点设置</value>
+  </data>
+<data name="Recreated_4281">
+    <value>在函数处中断（DAP setFunctionBreakpoints，Type::Method）</value>
+  </data>
+<data name="Recreated_4282">
+    <value>浏览源文件</value>
+  </data>
+<data name="Recreated_4283">
+    <value>行</value>
+  </data>
+<data name="Recreated_4284">
+    <value>13</value>
+  </data>
+<data name="Recreated_4285">
+    <value>函数</value>
+  </data>
+<data name="Recreated_4286">
+    <value>Namespace.Type::Method 或 Namespace.Type.Method</value>
+  </data>
+<data name="Recreated_4287">
+    <value>逗号分隔的标签（可选）</value>
+  </data>
+<data name="Recreated_4288">
+    <value>启用断点</value>
+  </data>
+<data name="Recreated_4289">
+    <value>条件表达式</value>
+  </data>
+<data name="Recreated_4290">
+    <value>表达式，例如 a &gt; 0</value>
+  </data>
+<data name="Recreated_4291">
+    <value>“为 True”在表达式为真时停止；“当发生更改时”在首次命中时存储值，并仅在后续命中时值发生变化才停止。</value>
+  </data>
+<data name="Recreated_4292">
+    <value>命中计数</value>
+  </data>
+<data name="Recreated_4293">
+    <value>1</value>
+  </data>
+<data name="Recreated_4294">
+    <value>在第 N 次命中时中断 (=)、每 N 的倍数时中断（是倍数于），或在第 N 次及之后的每次命中时中断 (&gt;=)。最小值为 1。</value>
+  </data>
+<data name="Recreated_4295">
+    <value>例如 ProcessId == 0x1234 &amp;&amp; ThreadName == "Main Thread"</value>
+  </data>
+<data name="Recreated_4296">
+    <value>筛选表达式帮助</value>
+  </data>
+<data name="Recreated_4297">
+    <value>netcoredbg DAP 适配器没有原生的断点筛选字段。dnSpy Next 会在每次命中时使用 MachineName、ProcessId、ProcessName、ThreadId 和 ThreadName 在客户端求值此表达式。</value>
+  </data>
+<data name="Recreated_4298">
+    <value>日志消息</value>
+  </data>
+<data name="Recreated_4299">
+    <value>继续执行</value>
+  </data>
+<data name="Recreated_4300">
+    <value>日志消息，例如 a={a}, b={b}</value>
+  </data>
+<data name="Recreated_4301">
+    <value>日志消息 / 跟踪点帮助</value>
+  </data>
+<data name="Recreated_4302">
+    <value>异常设置</value>
+  </data>
+<data name="Recreated_4303">
+    <value>搜索：纯文本，或 -n 名称 / -cat 类别 / -c 条件</value>
+  </data>
+<data name="Recreated_4304">
+    <value>仅显示已启用</value>
+  </data>
+<data name="Recreated_4305">
+    <value>仅显示已启用的异常</value>
+  </data>
+<data name="Recreated_4306">
+    <value>重置搜索</value>
+  </data>
+<data name="Recreated_4307">
+    <value>重置所有搜索条件以显示所有异常</value>
+  </data>
+<data name="Recreated_4308">
+    <value>搜索语法帮助</value>
+  </data>
+<data name="Recreated_4309">
+    <value>添加类别</value>
+  </data>
+<data name="Recreated_4310">
+    <value>输入异常类型名称，或 COM/HRESULT 异常的十进制 / 0x 代码</value>
+  </data>
+<data name="Recreated_4311">
+    <value>添加</value>
+  </data>
+<data name="Recreated_4312">
+    <value>将异常添加到列表</value>
+  </data>
+<data name="Recreated_4313">
+    <value>从列表中移除所选异常</value>
+  </data>
+<data name="Recreated_4314">
+    <value>编辑条件…</value>
+  </data>
+<data name="Recreated_4315">
+    <value>编辑异常条件</value>
+  </data>
+<data name="Recreated_4316">
+    <value>启用可见项</value>
+  </data>
+<data name="Recreated_4317">
+    <value>启用所有符合当前搜索条件的异常</value>
+  </data>
+<data name="Recreated_4318">
+    <value>禁用可见项</value>
+  </data>
+<data name="Recreated_4319">
+    <value>禁用所有符合当前搜索条件的异常</value>
+  </data>
+<data name="Recreated_4320">
+    <value>启用或禁用所有符合当前搜索条件的异常</value>
+  </data>
+<data name="Recreated_4321">
+    <value>在所有异常上中断（包括已处理的异常）</value>
+  </data>
+<data name="Recreated_4322">
+    <value>搜索支持 -n 名称、-cat 类别、-c 条件和 -option! 取反。</value>
+  </data>
+<data name="Recreated_4323">
+    <value>还原默认值</value>
+  </data>
+<data name="Recreated_4324">
+    <value>将列表还原为默认设置</value>
+  </data>
+<data name="Recreated_4325">
+    <value>引发时中断</value>
+  </data>
+<data name="Recreated_4326">
+    <value>异常类型</value>
+  </data>
+<data name="Recreated_4327">
+    <value>条件</value>
+  </data>
+<data name="Recreated_4328">
+    <value>引发此异常时中断（即使已被捕获）</value>
+  </data>
+<data name="Recreated_4329">
+    <value>没有符合搜索筛选条件的异常类型。</value>
+  </data>
+<data name="Recreated_4330">
+    <value>更改会立即应用到活动调试会话，并在下次启动时复用。双击异常以编辑条件。</value>
+  </data>
+<data name="Recreated_4331">
+    <value>搜索：纯文本，或 -n 名称 / -p 路径 / -s 符号状态 / -v 版本</value>
+  </data>
+<data name="Recreated_4332">
+    <value>升序</value>
+  </data>
+<data name="Recreated_4333">
+    <value>符号状态</value>
+  </data>
+<data name="Recreated_4334">
+    <value>已优化</value>
+  </data>
+<data name="Recreated_4335">
+    <value>用户代码</value>
+  </data>
+<data name="Recreated_4336">
+    <value>大小</value>
+  </data>
+<data name="Recreated_4337">
+    <value>加载顺序</value>
+  </data>
+<data name="Recreated_4338">
+    <value>复制文件名</value>
+  </data>
+<data name="Recreated_4339">
+    <value>打开所在文件夹</value>
+  </data>
+<data name="Recreated_4340">
+    <value>转到模块</value>
+  </data>
+<data name="Recreated_4341">
+    <value>加载模块</value>
+  </data>
+<data name="Recreated_4342">
+    <value>从内存中打开模块</value>
+  </data>
+<data name="Recreated_4343">
+    <value>全部加载</value>
+  </data>
+<data name="Recreated_4344">
+    <value>保存模块…</value>
+  </data>
+<data name="Recreated_4345">
+    <value>内存 1</value>
+  </data>
+<data name="Recreated_4346">
+    <value>内存 2</value>
+  </data>
+<data name="Recreated_4347">
+    <value>内存 3</value>
+  </data>
+<data name="Recreated_4348">
+    <value>内存 4</value>
+  </data>
+<data name="Recreated_4349">
+    <value>尚未加载任何模块。</value>
+  </data>
+<data name="Recreated_4350">
+    <value>模块断点（通配符：NamePattern / PathPattern；持久保存在 AppSettings 中）</value>
+  </data>
+<data name="Recreated_4351">
+    <value>导入 XML…</value>
+  </data>
+<data name="Recreated_4352">
+    <value>导出 XML…</value>
+  </data>
+<data name="Recreated_4353">
+    <value>已启用</value>
+  </data>
+<data name="Recreated_4354">
+    <value>模块通配符 (*.dll)</value>
+  </data>
+<data name="Recreated_4355">
+    <value>路径通配符（可选）</value>
+  </data>
+<data name="Recreated_4356">
+    <value>顺序</value>
+  </data>
+<data name="Recreated_4357">
+    <value>排序顺序</value>
+  </data>
+<data name="Recreated_4358">
+    <value>Type::.cctor</value>
+  </data>
+<data name="Recreated_4359">
+    <value>动态</value>
+  </data>
+<data name="Recreated_4360">
+    <value>内存中</value>
+  </data>
+<data name="Recreated_4361">
+    <value>已加载</value>
+  </data>
+<data name="Recreated_4362">
+    <value>加载顺序</value>
+  </data>
+<data name="Recreated_4363">
+    <value>应用程序域</value>
+  </data>
+<data name="Recreated_4364">
+    <value>通配符</value>
+  </data>
+<data name="Recreated_4365">
+    <value>附加到进程</value>
+  </data>
+<data name="Recreated_4366">
+    <value>搜索：纯文本，或 -p 进程 / -i ID / -t 标题 / -T 类型 / -a 架构 / -f 文件名 / -c 命令行</value>
+  </data>
+<data name="Recreated_4367">
+    <value>仅托管</value>
+  </data>
+<data name="Recreated_4368">
+    <value>仅显示通过 /proc/PID/maps 和 exe 检测到的托管 .NET 进程</value>
+  </data>
+<data name="Recreated_4369">
+    <value>标题</value>
+  </data>
+<data name="Recreated_4370">
+    <value>架构</value>
+  </data>
+<data name="Recreated_4371">
+    <value>文件名</value>
+  </data>
+<data name="Recreated_4372">
+    <value>命令行</value>
+  </data>
+<data name="Recreated_4373">
+    <value>没有符合筛选条件的正在运行的进程。</value>
+  </data>
+<data name="Recreated_4374">
+    <value>ℹ</value>
+  </data>
+<data name="Recreated_4375">
+    <value>编辑条件</value>
+  </data>
+<data name="Recreated_4376">
+    <value>与</value>
+  </data>
+<data name="Recreated_4377">
+    <value>模块名称，例如 MyAssembly.dll</value>
+  </data>
+<data name="Recreated_4378">
+    <value>移除此条件</value>
+  </data>
+<data name="Recreated_4379">
+    <value>没有条件。单击“添加条件”以添加模块名称条件。</value>
+  </data>
+<data name="Recreated_4380">
+    <value>模块条件由 dnSpy Next 在异常停止后在客户端强制执行（求值 $exception，条件不满足时自动继续）；netcoredbg DAP 筛选器仅支持精确的异常类型名称。</value>
+  </data>
+<data name="Recreated_4381">
+    <value>添加条件</value>
+  </data>
+<data name="Recreated_4382">
+    <value>环境变量</value>
+  </data>
+<data name="Recreated_4383">
+    <value>批量添加: KEY1=value1;KEY2="quoted;value";</value>
+  </data>
+<data name="Recreated_4384">
+    <value>批量添加</value>
+  </data>
+<data name="Recreated_4385">
+    <value>解析一个或多个以“;”分隔的 KEY=value 项（带引号的值可以包含“;”）</value>
+  </data>
+<data name="Recreated_4386">
+    <value>键</value>
+  </data>
+<data name="Recreated_4387">
+    <value>名称</value>
+  </data>
+<data name="Recreated_4388">
+    <value>值</value>
+  </data>
+<data name="Recreated_4389">
+    <value>没有环境变量。单击“添加”以创建一个。</value>
+  </data>
+<data name="Recreated_4390">
+    <value>重置为原始值</value>
+  </data>
+<data name="Recreated_4391">
+    <value>搜索帮助</value>
+  </data>
+<data name="Recreated_4392">
+    <value>筛选表达式帮助</value>
+  </data>
+<data name="Recreated_4393">
+    <value>日志消息帮助</value>
+  </data>
+<data name="Recreated_4394">
+    <value>使映像更易于调试</value>
+  </data>
+<data name="Recreated_4395">
+    <value>已将 {0} 个模块加载到工作区。</value>
+  </data>
+<data name="Recreated_4396">
+    <value>此窗口中无法使用工作区文件对话框。</value>
+  </data>
+<data name="Recreated_4397">
+    <value>导入模块断点</value>
+  </data>
+<data name="Recreated_4398">
+    <value>已导入 {0} 个模块断点。</value>
+  </data>
+<data name="Recreated_4399">
+    <value>导入失败: {0}</value>
+  </data>
+<data name="Recreated_4400">
+    <value>导出模块断点</value>
+  </data>
+<data name="Recreated_4401">
+    <value>已将 {0} 个模块断点导出到 {1}。</value>
+  </data>
+<data name="Recreated_4402">
+    <value>导出失败: {0}</value>
+  </data>
+<data name="Recreated_4403">
+    <value>在内存窗格中打开此地址（受支持时使用 DAP readMemory，否则回退到 ClrMD）。</value>
+  </data>
+<data name="Recreated_4404">
+    <value>“在内存中显示”不可用：此变量没有内存地址（DAP memoryReference）。</value>
+  </data>
+<data name="Recreated_4405">
+    <value>没有可保存的内存缓冲区。</value>
+  </data>
+<data name="Recreated_4406">
+    <value>保存内存</value>
+  </data>
+<data name="Recreated_4407">
+    <value>保存失败: {0}</value>
+  </data>
+<data name="Recreated_4408">
+    <value>导出断点</value>
+  </data>
+<data name="Recreated_4409">
+    <value>已导出到 {0}。</value>
+  </data>
+<data name="Recreated_4410">
+    <value>已打开源文件 {0}:{1}。</value>
+  </data>
+<data name="Recreated_4411">
+    <value>无法打开源文件 {0}:{1}。</value>
+  </data>
+<data name="Recreated_4412">
+    <value>转到源代码失败: {0}</value>
+  </data>
+<data name="Recreated_4413">
+    <value>“运行到光标处”需要一个映射到该栈帧源代码行的已打开文档。</value>
+  </data>
+<data name="Recreated_4414">
+    <value>“运行到光标处”失败: {0}</value>
+  </data>
+<data name="Recreated_4415">
+    <value>环境已更新（{0}）。</value>
+  </data>
+<data name="Recreated_4416">
+    <value>导出所选断点</value>
+  </data>
+<data name="Recreated_4417">
+    <value>导出匹配断点</value>
+  </data>
+<data name="Recreated_4418">
+    <value>导入断点</value>
+  </data>
+<data name="Recreated_4419">
+    <value>“设置下一语句”需要一个带源代码位置的所选栈帧。</value>
+  </data>
+<data name="Recreated_4420">
+    <value>{0} 中的目标源代码行（当前停止在第 {1} 行）:</value>
+  </data>
+<data name="Recreated_4421">
+    <value>行</value>
+  </data>
+<data name="Recreated_4422">
+    <value>请输入“设置下一语句”的正数行号。</value>
+  </data>
+<data name="Recreated_4423">
+    <value>重命名线程</value>
+  </data>
+<data name="Recreated_4424">
+    <value>线程 #{0} ({1}) 的显示别名:</value>
+  </data>
+<data name="Recreated_4425">
+    <value>别名（留空以清除）</value>
+  </data>
+<data name="Recreated_4426">
+    <value>“运行到光标处”需要打开的主窗口集成。</value>
+  </data>
+<data name="Recreated_4427">
+    <value>编辑监视结果</value>
+  </data>
+<data name="Recreated_4428">
+    <value>“{0}”的新结果:</value>
+  </data>
+<data name="Recreated_4429">
+    <value>编辑监视表达式</value>
+  </data>
+<data name="Recreated_4430">
+    <value>监视“{0}”的表达式:</value>
+  </data>
+<data name="Recreated_4431">
+    <value>表达式</value>
+  </data>
+<data name="Recreated_4432">
+    <value>保存变量</value>
+  </data>
+<data name="Recreated_4433">
+    <value>已将变量保存到 {0}。</value>
+  </data>
+<data name="Recreated_4434">
+    <value>保存变量失败: {0}</value>
+  </data>
+<data name="Recreated_4435">
+    <value>编辑值</value>
+  </data>
+<data name="Recreated_4436">
+    <value>{0} 的新值（当前: {1}）:</value>
+  </data>
+<data name="Recreated_4437">
+    <value>使用 -option! &lt;text&gt; 匹配所有不包含该文本的内容（例如 -{0}! &lt;text&gt;）。</value>
+  </data>
+<data name="Recreated_4438">
+    <value>像 p:&lt;text&gt; 这样的前缀标记可作为 -p &lt;text&gt; 的别名。</value>
+  </data>
+<data name="Recreated_4439">
+    <value>在函数处中断</value>
+  </data>
+<data name="Recreated_4440">
+    <value>（无函数）</value>
+  </data>
+<data name="Recreated_4441">
+    <value>（无文件）</value>
+  </data>
+<data name="Recreated_4442">
+    <value>为 True</value>
+  </data>
+<data name="Recreated_4443">
+    <value>当发生更改时</value>
+  </data>
+<data name="Recreated_4444">
+    <value>是倍数于</value>
+  </data>
+<data name="Recreated_4445">
+    <value>示例: $CALLERTOKEN: string: {s}</value>
+  </data>
+<data name="Recreated_4446">
+    <value>使用 {xxx} 对表达式 xxx 求值</value>
+  </data>
+<data name="Recreated_4447">
+    <value>转义序列: \\ \$ \{ \} \a \b \f \n \r \t \v</value>
+  </data>
+<data name="Recreated_4448">
+    <value>可以使用以下关键字:</value>
+  </data>
+<data name="Recreated_4449">
+    <value>{expression} 占位符会在当前栈帧中求值。$PID、$PNAME、$TID、$TNAME、$FUNCTION、$CALLER 和 $CALLSTACK 由客户端根据活动调试会话格式化；$ADDRESS*、$ADID、$BPADDR 和 $MID 没有 DAP 对应项，会输出为空。</value>
+  </data>
+<data name="Recreated_4450">
+    <value>将消息（其中 {expression} 值在当前栈帧中求值）写入“输出”面板并继续执行。</value>
+  </data>
+<data name="Recreated_4451">
+    <value>写入消息并在断点处停止（中断并打印消息）。</value>
+  </data>
+<data name="Recreated_4452">
+    <value>请输入函数名称（例如 Namespace.Type::Method 或 Namespace.Type.Method）。</value>
+  </data>
+<data name="Recreated_4453">
+    <value>函数名称不能包含空白字符。</value>
+  </data>
+<data name="Recreated_4454">
+    <value>请输入源文件路径。</value>
+  </data>
+<data name="Recreated_4455">
+    <value>行号必须是正数。</value>
+  </data>
+<data name="Recreated_4456">
+    <value>请输入条件表达式或取消勾选“条件表达式”。</value>
+  </data>
+<data name="Recreated_4457">
+    <value>命中计数必须是正整数（例如 3）。</value>
+  </data>
+<data name="Recreated_4458">
+    <value>请输入日志消息或取消勾选“日志消息”。</value>
+  </data>
+<data name="Recreated_4459">
+    <value>日志消息: {0}</value>
+  </data>
+<data name="Recreated_4460">
+    <value>1 个环境变量</value>
+  </data>
+<data name="Recreated_4461">
+    <value>{0} 个环境变量</value>
+  </data>
+<data name="Recreated_4462">
+    <value>无效的环境字符串。</value>
+  </data>
+<data name="Recreated_4463">
+    <value>环境变量名称不能为空。</value>
+  </data>
+<data name="Recreated_4464">
+    <value>环境变量名称“{0}”不能包含“=”。</value>
+  </data>
+<data name="Recreated_4465">
+    <value>环境变量名称“{0}”不能包含空白字符。</value>
+  </data>
+<data name="Recreated_4466">
+    <value>环境变量“{0}”重复。</value>
+  </data>
+<data name="Recreated_4467">
+    <value>不中断</value>
+  </data>
+<data name="Recreated_4468">
+    <value>创建进程</value>
+  </data>
+<data name="Recreated_4469">
+    <value>入口点</value>
+  </data>
+<data name="Recreated_4470">
+    <value>模块 .cctor 或入口点</value>
+  </data>
+<data name="Recreated_4471">
+    <value>自动检测</value>
+  </data>
+<data name="Recreated_4472">
+    <value>调试引擎：.NET 程序通过 netcoredbg DAP 适配器（dotnet 宿主）启动。</value>
+  </data>
+<data name="Recreated_4473">
+    <value>调试引擎：.NET Framework 程序通过 Windows CLR CorDebug 引擎调试。</value>
+  </data>
+<data name="Recreated_4474">
+    <value>调试引擎：.NET Framework 程序集在 Mono 上运行，并通过 Mono 的软调试器进行调试。</value>
+  </data>
+<data name="Recreated_4475">
+    <value>调试引擎：使用 Mono 调试器代理环境变量 (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) 启动 Unity 播放器，并连接到其软调试器。</value>
+  </data>
+<data name="Recreated_4476">
+    <value>调试引擎：连接到正在运行的 Unity/Mono 调试器代理（默认端口 55555，即 Unity 修改版 mono.dll 的端口）。</value>
+  </data>
+<data name="Recreated_4477">
+    <value>此调试引擎在此版本中不可用。</value>
+  </data>
+<data name="Recreated_4478">
+    <value>启动程序而不在入口处停止。</value>
+  </data>
+<data name="Recreated_4479">
+    <value>在程序入口点停止 (stopAtEntry=true / VM start)。</value>
+  </data>
+<data name="Recreated_4480">
+    <value>在进程创建时停止：调试引擎会尽可能早地暂停（CorDebug/Mono 为进程创建事件，netcoredbg 为最早的启动停止点）。</value>
+  </data>
+<data name="Recreated_4481">
+    <value>在入口处停止 (stopAtEntry=true)，并根据工作区元数据在程序入口点 / 模块 .cctor 上设置真实的函数断点。</value>
+  </data>
+<data name="Recreated_4482">
+    <value>（未设置）</value>
+  </data>
+<data name="Recreated_4483">
+    <value>请输入程序路径（.dll 或可执行文件）。</value>
+  </data>
+<data name="Recreated_4484">
+    <value>文件不存在</value>
+  </data>
+<data name="Recreated_4485">
+    <value>无效程序路径: {0}</value>
+  </data>
+<data name="Recreated_4486">
+    <value>程序路径是一个目录，而不是程序。</value>
+  </data>
+<data name="Recreated_4487">
+    <value>未找到程序: {0}</value>
+  </data>
+<data name="Recreated_4488">
+    <value>无效宿主路径: {0}</value>
+  </data>
+<data name="Recreated_4489">
+    <value>未找到宿主可执行文件: {0}</value>
+  </data>
+<data name="Recreated_4490">
+    <value>未找到工作目录: {0}</value>
+  </data>
+<data name="Recreated_4491">
+    <value>无效工作目录: {0}</value>
+  </data>
+<data name="Recreated_4492">
+    <value>超时必须是表示秒数的非负整数。</value>
+  </data>
+<data name="Recreated_4493">
+    <value>连接端口必须介于 0（自动）和 65535 之间。</value>
+  </data>
+<data name="Recreated_4494">
+    <value>Unity Connect 需要正数连接端口（默认 55555）。</value>
+  </data>
+<data name="Recreated_4495">
+    <value>请输入调试器代理地址（例如 127.0.0.1）。</value>
+  </data>
+<data name="Recreated_4496">
+    <value>未找到 Mono 可执行文件: {0}</value>
+  </data>
+<data name="Recreated_4497">
+    <value>无效 Mono 可执行文件路径: {0}</value>
+  </data>
+<data name="Recreated_4498">
+    <value>64 位</value>
+  </data>
+<data name="Recreated_4499">
+    <value>32 位</value>
+  </data>
+<data name="Recreated_4500">
+    <value>架构不匹配：程序为 {0}，但调试器宿主为 {1}。</value>
+  </data>
+<data name="Recreated_4501">
+    <value>文件不是有效的 PE 映像。</value>
+  </data>
+<data name="Recreated_4502">
+    <value>程序不包含 CLR 标头；netcoredbg 仅调试托管 .NET 程序集。</value>
+  </data>
+<data name="Recreated_4503">
+    <value>模块名称等于</value>
+  </data>
+<data name="Recreated_4504">
+    <value>模块名称不等于</value>
+  </data>
+<data name="Recreated_4505">
+    <value> 与 </value>
+  </data>
+<data name="Recreated_4506">
+    <value>没有条件。模块名称等于/不等于条件由 dnSpy Next 在异常停止后在客户端强制执行；netcoredbg DAP 筛选器仅支持完整的异常类型名称。</value>
+  </data>
+<data name="Recreated_4507">
+    <value>{0}
+模块条件由 dnSpy Next 在客户端强制执行（停止后求值 $exception，条件不满足时自动继续）；netcoredbg DAP 筛选器仅支持完整的异常类型名称。</value>
+  </data>
+<data name="Recreated_4508">
+    <value>异常代码（例如 0x80004005 或 -2147467259）</value>
+  </data>
+<data name="Recreated_4509">
+    <value>异常类型名称（例如 System.ArgumentException）</value>
+  </data>
+<data name="Recreated_4510">
+    <value>已启用 {1} 个异常类型中的 {0} 个</value>
+  </data>
+<data name="Recreated_4511">
+    <value>{0} 个类型</value>
+  </data>
+<data name="Recreated_4512">
+    <value>{1} 个类型中的 {0} 个</value>
+  </data>
+<data name="Recreated_4513">
+    <value>搜索异常</value>
+  </data>
+<data name="Recreated_4514">
+    <value>适配器：“all”筛选器会在每次引发异常时停止（包括已捕获的异常）。按异常的独立条件存储在模型中，但 netcoredbg DAP 不支持。</value>
+  </data>
+<data name="Recreated_4515">
+    <value>适配器：通过 filterOptions 支持异常类型筛选器（筛选器: {0}）。勾选的类型在引发时停止（即使已被捕获）。按类型的模块条件由 dnSpy Next 在停止后在客户端强制执行（$exception 求值 + 自动继续）。</value>
+  </data>
+<data name="Recreated_4516">
+    <value>适配器：此适配器不支持 filterOptions（按类型的异常筛选器）。仅可使用“all”筛选器。</value>
+  </data>
+<data name="Recreated_4517">
+    <value>适配器能力会在调试会话启动时读取。netcoredbg 支持按类型的异常筛选器（filterId "all" + 完整类型名称）和“all”筛选器；不支持细粒度条件。</value>
+  </data>
+<data name="Recreated_4518">
+    <value>请输入异常代码（例如 0x80004005）。</value>
+  </data>
+<data name="Recreated_4519">
+    <value>请输入异常类型名称（例如 System.ArgumentException）。</value>
+  </data>
+<data name="Recreated_4520">
+    <value>“{0}”已在异常列表中。</value>
+  </data>
+<data name="Recreated_4521">
+    <value>异常类型名称不能包含空白字符。</value>
+  </data>
+<data name="Recreated_4522">
+    <value>不是托管 .NET、Mono、Unity 或 .NET Framework 进程。支持的附加目标为 CoreCLR (.NET)、Mono、Unity 播放器/编辑器以及 Windows .NET Framework CLR 进程。</value>
+  </data>
+<data name="Recreated_4523">
+    <value>Unity（Mono）</value>
+  </data>
+<data name="Recreated_4524">
+    <value>Mono（.NET Framework）</value>
+  </data>
+<data name="Recreated_4525">
+    <value>托管 (.NET)</value>
+  </data>
+<data name="Recreated_4526">
+    <value>本机</value>
+  </data>
+<data name="Recreated_4527">
+    <value>已选择 {0}</value>
+  </data>
+<data name="Recreated_4528">
+    <value>1 个进程</value>
+  </data>
+<data name="Recreated_4529">
+    <value>{0} 个进程</value>
+  </data>
+<data name="Recreated_4530">
+    <value>{1} 个进程中的 {0} 个</value>
+  </data>
+<data name="Recreated_4531">
+    <value>请使用 64 位 dnSpy 附加到 64 位进程。</value>
+  </data>
+<data name="Recreated_4532">
+    <value>请使用 32 位 dnSpy 附加到 32 位进程。</value>
+  </data>
+<data name="Recreated_4533">
+    <value>搜索进程</value>
+  </data>
+<data name="Recreated_4534">
+    <value>筛选器可使用 -p（进程）、-i (ID)、-t（标题）、-T（类型）、-a（架构）、-f（文件名）、-c（命令行）或纯文本匹配列。刷新会重新枚举正在运行的进程。</value>
+  </data>
+<data name="Recreated_4535">
+    <value>（未命名）</value>
+  </data>
+<data name="Recreated_4536">
+    <value>是</value>
+  </data>
+<data name="Recreated_4537">
+    <value>否</value>
+  </data>
+<data name="Recreated_4538">
+    <value>从进程内存 0x{1:X} 处打开 {0}。</value>
+  </data>
+<data name="Recreated_4539">
+    <value>打开调试会话并刷新模块范围以解析活动模块地址。</value>
+  </data>
+<data name="Recreated_4540">
+    <value>模块加载时暂停</value>
+  </data>
+<data name="Recreated_4541">
+    <value>函数断点（.cctor / 入口）</value>
+  </data>
+<data name="Recreated_4542">
+    <value>任意</value>
+  </data>
+<data name="Recreated_4543">
+    <value>模块在调试会话活动期间从 DAP 模块事件收集。请启动或附加到会话，然后单击刷新。</value>
+  </data>
+<data name="Recreated_4544">
+    <value>模块从 DAP 模块事件收集（netcoredbg 未实现 DAP 'modules' 请求: E_NOTIMPL 0x80004001）。可用时会从活动的 ClrMD/模块范围附加中解析模块地址/大小；缺失字段显示为 —。</value>
+  </data>
+<data name="Recreated_4545">
+    <value>搜索模块</value>
+  </data>
+<data name="Recreated_4546">
+    <value>在内存窗口中打开 0x{1:X} 处的 {0}；当引擎支持内存写入时，可编辑缓冲区会写回。</value>
+  </data>
+<data name="Recreated_4547">
+    <value>“在内存中显示”需要一个已加载模块的地址。请在调试会话活动期间刷新模块范围，然后选择内存 1-4。</value>
+  </data>
+<data name="Recreated_4548">
+    <value>1 个模块</value>
+  </data>
+<data name="Recreated_4549">
+    <value>{0} 个模块</value>
+  </data>
+<data name="Recreated_4550">
+    <value>{1} 个模块中的 {0} 个</value>
+  </data>
+<data name="Recreated_4551">
+    <value>模块范围不可用。</value>
+  </data>
+<data name="Recreated_4552">
+    <value>已通过 ClrMD 解析 {1} 个模块中 {0} 个的地址。</value>
+  </data>
+<data name="Recreated_4553">
+    <value>获取模块范围失败: {0}</value>
+  </data>
+<data name="Recreated_4554">
+    <value>模块没有文件路径。</value>
+  </data>
+<data name="Recreated_4555">
+    <value>未找到 {0} 的所在文件夹。</value>
+  </data>
+<data name="Recreated_4556">
+    <value>已打开文件夹 {0}。</value>
+  </data>
+<data name="Recreated_4557">
+    <value>无法打开文件夹: {0}</value>
+  </data>
+<data name="Recreated_4558">
+    <value>未选择模块。</value>
+  </data>
+<data name="Recreated_4559">
+    <value>此窗口中无法使用工作区导航。</value>
+  </data>
+<data name="Recreated_4560">
+    <value>模块 {0} 没有可打开的路径。</value>
+  </data>
+<data name="Recreated_4561">
+    <value>未找到模块文件: {0}。请使用“从内存中打开模块”加载活动映像。</value>
+  </data>
+<data name="Recreated_4562">
+    <value>无法将模块 {0} 加载到工作区。</value>
+  </data>
+<data name="Recreated_4563">
+    <value>模块 {0} 未加载到工作区中。</value>
+  </data>
+<data name="Recreated_4564">
+    <value>已在程序集资源管理器中选择模块 {0}。</value>
+  </data>
+<data name="Recreated_4565">
+    <value>此窗口中无法使用工作区加载功能。</value>
+  </data>
+<data name="Recreated_4566">
+    <value>已将 {0} 加载到工作区。</value>
+  </data>
+<data name="Recreated_4567">
+    <value>无法加载 {0}。</value>
+  </data>
+<data name="Recreated_4568">
+    <value>{0} 没有内存中的地址。请在调试会话暂停时刷新。</value>
+  </data>
+<data name="Recreated_4569">
+    <value>{0} 没有已知的内存中映像大小。请先刷新模块范围。</value>
+  </data>
+<data name="Recreated_4570">
+    <value>读取进程内存需要支持扩展内存的调试引擎。</value>
+  </data>
+<data name="Recreated_4571">
+    <value>已取消。</value>
+  </data>
+<data name="Recreated_4572">
+    <value>未返回任何字节</value>
+  </data>
+<data name="Recreated_4573">
+    <value>无法从内存读取 {0}: {1}</value>
+  </data>
+<data name="Recreated_4574">
+    <value>已从进程内存加载 {0}（{1} 字节）。</value>
+  </data>
+<data name="Recreated_4575">
+    <value>无法从内存加载 {0}: {1}</value>
+  </data>
+<data name="Recreated_4576">
+    <value>{0} 没有内存中的地址。请在调试会话活动时刷新。</value>
+  </data>
+<data name="Recreated_4577">
+    <value>此窗口中无法使用调试器窗口。</value>
+  </data>
+<data name="Recreated_4578">
+    <value>正在内存 {2} 中显示 0x{1:X} 处的 {0}。</value>
+  </data>
+<data name="Recreated_4579">
+    <value>无法为 {1} 打开内存 {0}。</value>
+  </data>
+<data name="Recreated_4580">
+    <value>此窗口中无法使用保存功能。</value>
+  </data>
+<data name="Recreated_4581">
+    <value>{0} 没有磁盘路径，也没有可供保存的内存范围。</value>
+  </data>
+<data name="Recreated_4582">
+    <value>保存模块</value>
+  </data>
+<data name="Recreated_4583">
+    <value>保存已取消。</value>
+  </data>
+<data name="Recreated_4584">
+    <value>已从进程内存保存 {0}（{1} 字节）到 {2}。</value>
+  </data>
+<data name="Recreated_4585">
+    <value>已将 {0} 保存到 {1}。</value>
+  </data>
+<data name="Recreated_4586">
+    <value>未找到模块文件: {0}</value>
+  </data>
+<data name="Recreated_4587">
+    <value>日志: {0}</value>
+  </data>
+<data name="Recreated_4588">
+    <value>日志（中断）: {0}</value>
+  </data>
+<data name="Recreated_4589">
+    <value>（函数）</value>
+  </data>
+<data name="Recreated_4590">
+    <value>挂起</value>
+  </data>
+<data name="Recreated_4591">
+    <value>已验证</value>
+  </data>
+<data name="Recreated_4592">
+    <value>未验证</value>
+  </data>
+<data name="Recreated_4593">
+    <value>（当发生更改时）</value>
+  </data>
+<data name="Recreated_4594">
+    <value>条件{0}: {1}</value>
+  </data>
+<data name="Recreated_4595">
+    <value>命中计数: {0}</value>
+  </data>
+<data name="Recreated_4596">
+    <value>筛选器: {0}</value>
+  </data>
+<data name="Recreated_4597">
+    <value>已禁用 — 未发送到调试器</value>
+  </data>
+<data name="Recreated_4598">
+    <value>挂起 — 会话启动时绑定</value>
+  </data>
+<data name="Recreated_4599">
+    <value>挂起 — 尚未绑定</value>
+  </data>
+<data name="Recreated_4600">
+    <value>已绑定</value>
+  </data>
+<data name="Recreated_4601">
+    <value>
+临时（运行到光标处）；执行停止时移除。</value>
+  </data>
+<data name="Recreated_4602">
+    <value>
+标签: </value>
+  </data>
+<data name="Recreated_4603">
+    <value>
+命中: </value>
+  </data>
+<data name="Recreated_4604">
+    <value>（未知）</value>
+  </data>
+<data name="Recreated_4605">
+    <value>未知</value>
+  </data>
+<data name="Recreated_4606">
+    <value>最低</value>
+  </data>
+<data name="Recreated_4607">
+    <value>低于正常</value>
+  </data>
+<data name="Recreated_4608">
+    <value>正常</value>
+  </data>
+<data name="Recreated_4609">
+    <value>高于正常</value>
+  </data>
+<data name="Recreated_4610">
+    <value>最高</value>
+  </data>
+<data name="Recreated_4611">
+    <value>[已冻结] </value>
+  </data>
+<data name="Recreated_4612">
+    <value>{0}线程 {1}</value>
+  </data>
+<data name="Recreated_4613">
+    <value>{0}#{1}  {2}（{3}）</value>
+  </data>
+<data name="Recreated_4614">
+    <value>{0}#{1}  {2}</value>
+  </data>
+<data name="Recreated_4615">
+    <value>线程 {0}: {1}（托管 {2}，{3}）</value>
+  </data>
+<data name="Recreated_4616">
+    <value>（别名: {0}）</value>
+  </data>
+<data name="Recreated_4617">
+    <value>
+状态: {0}</value>
+  </data>
+<data name="Recreated_4618">
+    <value>
+位置: {0}</value>
+  </data>
+<data name="Recreated_4619">
+    <value>
+应用程序域: {0}</value>
+  </data>
+<data name="Recreated_4620">
+    <value>
+进程: {0}</value>
+  </data>
+<data name="Recreated_4621">
+    <value>
+（已冻结）</value>
+  </data>
+<data name="Recreated_4622">
+    <value>（无源）</value>
+  </data>
+<data name="Recreated_4623">
+    <value>（未知模块）</value>
+  </data>
+<data name="Recreated_4624">
+    <value>作用域</value>
+  </data>
+<data name="Recreated_4625">
+    <value>（正在加载…）</value>
+  </data>
+<data name="Recreated_4626">
+    <value>（展开以加载）</value>
+  </data>
+<data name="Recreated_4627">
+    <value>（没有子值）</value>
+  </data>
+<data name="Recreated_4628">
+    <value>（不可用）</value>
+  </data>
+<data name="Recreated_4629">
+    <value>{0}（派生{1}）</value>
+  </data>
+<data name="Recreated_4630">
+    <value>求值失败。</value>
+  </data>
+<data name="Recreated_4631">
+    <value>（未命名模块）</value>
+  </data>
+<data name="Recreated_4632">
+    <value>正在启动</value>
+  </data>
+<data name="Recreated_4633">
+    <value>正在运行</value>
+  </data>
+<data name="Recreated_4634">
+    <value>已暂停</value>
+  </data>
+<data name="Recreated_4635">
+    <value>已暂停 ({0})</value>
+  </data>
+<data name="Recreated_4636">
+    <value>已退出 ({0})</value>
+  </data>
+<data name="Recreated_4637">
+    <value>已退出</value>
+  </data>
+<data name="Recreated_4638">
+    <value>未调试</value>
+  </data>
+<data name="Recreated_4639">
+    <value>调试器服务不可用。请确保已加载调试器扩展。</value>
+  </data>
+<data name="Recreated_4640">
+    <value>就绪。请设置断点并启动程序（或附加到进程）。</value>
+  </data>
+<data name="Recreated_4641">
+    <value>调试器扩展不可用</value>
+  </data>
+<data name="Recreated_4642">
+    <value>DAP 调试器已就绪</value>
+  </data>
+<data name="Recreated_4643">
+    <value>“在内存中显示”使用 DAP readMemory 读取进程内存（适配器声明 supportsReadMemoryRequest）。</value>
+  </data>
+<data name="Recreated_4644">
+    <value>“在内存中显示”通过 ClrMD 回退读取进程内存（适配器未声明 supportsReadMemoryRequest）。</value>
+  </data>
+<data name="Recreated_4645">
+    <value>“在内存中显示”不可用：调试器服务未提供内存读取。</value>
+  </data>
+<data name="Recreated_4646">
+    <value>通过 DAP setExpression 编辑监视结果（适配器声明 supportsSetExpression）。</value>
+  </data>
+<data name="Recreated_4647">
+    <value>编辑监视结果不可用：适配器未声明 DAP supportsSetExpression。</value>
+  </data>
+<data name="Recreated_4648">
+    <value>“设置下一语句”使用 DAP gotoTargets + goto（适配器声明 supportsGotoTargetsRequest）。</value>
+  </data>
+<data name="Recreated_4649">
+    <value>当前调试适配器不支持“设置下一语句”：DAP supportsGotoTargetsRequest 为 false；netcoredbg 对 gotoTargets/goto 返回 E_NOTIMPL (0x80004001)。不会使用临时断点模拟。</value>
+  </data>
+<data name="Recreated_4650">
+    <value>“回溯到帧”使用适配器的 unwindToFrame 操作。</value>
+  </data>
+<data name="Recreated_4651">
+    <value>netcoredbg 适配器不支持“回溯到帧”（DAP 没有 unwind-to-frame 请求）。</value>
+  </data>
+<data name="Recreated_4652">
+    <value>“编辑并继续”会生成真实的 Roslyn 元数据/IL/PDB 增量，并通过修补后的 netcoredbg applyDeltas 请求 (ICorDebugModule2::ApplyChanges) 发送。</value>
+  </data>
+<data name="Recreated_4653">
+    <value>当前调试适配器不支持“编辑并继续”（未声明 supportsEditAndContinue / applyDeltas）。</value>
+  </data>
+<data name="Recreated_4654">
+    <value>仅编辑了本地缓冲区（没有活动基址）。</value>
+  </data>
+<data name="Recreated_4655">
+    <value>已编辑本地缓冲区（长度已更改；无法实时写入）。</value>
+  </data>
+<data name="Recreated_4656">
+    <value>已编辑本地内存缓冲区；活动调试引擎不支持内存写入。</value>
+  </data>
+<data name="Recreated_4657">
+    <value>已将 0x{1:X} 处的 {0} 个字节写入调试对象（{2}）。</value>
+  </data>
+<data name="Recreated_4658">
+    <value>已编辑本地缓冲区；实时内存写入失败: {0}</value>
+  </data>
+<data name="Recreated_4659">
+    <value>IL（托管）— 托管 IL 反汇编，不是本机机器码。</value>
+  </data>
+<data name="Recreated_4660">
+    <value>1 行</value>
+  </data>
+<data name="Recreated_4661">
+    <value>{0} 行</value>
+  </data>
+<data name="Recreated_4662">
+    <value>请输入有效的十六进制内存地址（例如 0x7f... 或 7ff...）。</value>
+  </data>
+<data name="Recreated_4663">
+    <value>请输入正数字节数（十进制，或 0x 前缀的十六进制）。</value>
+  </data>
+<data name="Recreated_4664">
+    <value>内存读取不可用：调试器服务未实现 IDapExtendedDebuggerService。</value>
+  </data>
+<data name="Recreated_4665">
+    <value>地址 0x0 不可读取。</value>
+  </data>
+<data name="Recreated_4666">
+    <value>正在读取 0x{1:X} 处的 {0} 个字节…</value>
+  </data>
+<data name="Recreated_4667">
+    <value>读取 0x{0:X} 处的内存失败。</value>
+  </data>
+<data name="Recreated_4668">
+    <value>进程内存</value>
+  </data>
+<data name="Recreated_4669">
+    <value>{0}（回退；DAP readMemory 错误: {1}）</value>
+  </data>
+<data name="Recreated_4670">
+    <value>内存 0x{0:X}</value>
+  </data>
+<data name="Recreated_4671">
+    <value>已从 {2} 读取 0x{1:X} 处的 {0} 个字节。</value>
+  </data>
+<data name="Recreated_4672">
+    <value>内存：已通过 {2} 读取 0x{1:X} 处的 {0} 个字节。</value>
+  </data>
+<data name="Recreated_4673">
+    <value>读取 0x{0:X} 处的内存失败: {1}</value>
+  </data>
+<data name="Recreated_4674">
+    <value>模块范围不可用：调试器服务未实现 IDapExtendedDebuggerService。</value>
+  </data>
+<data name="Recreated_4675">
+    <value>无法读取模块范围。</value>
+  </data>
+<data name="Recreated_4676">
+    <value>模块范围: {0}</value>
+  </data>
+<data name="Recreated_4677">
+    <value>1 个模块范围（ClrMD 只读附加）</value>
+  </data>
+<data name="Recreated_4678">
+    <value>{0} 个模块范围（ClrMD 只读附加）</value>
+  </data>
+<data name="Recreated_4679">
+    <value>无法为“{0}”使用“在内存中显示”：该变量没有内存地址（DAP memoryReference）。</value>
+  </data>
+<data name="Recreated_4680">
+    <value>模块 {0}</value>
+  </data>
+<data name="Recreated_4681">
+    <value>请输入要查找的十六进制字节（例如 4D 5A）或文本。</value>
+  </data>
+<data name="Recreated_4682">
+    <value>在 {0} 中未找到模式。</value>
+  </data>
+<data name="Recreated_4683">
+    <value>在偏移 0x{0:X}（地址 0x{1:X}）处找到。</value>
+  </data>
+<data name="Recreated_4684">
+    <value>已将 {0} 个字节保存到 {1}。</value>
+  </data>
+<data name="Recreated_4685">
+    <value>请输入要反汇编的有效十六进制地址（例如 0x7f... 或 7ff...）。</value>
+  </data>
+<data name="Recreated_4686">
+    <value>反汇编不可用：调试器服务未实现 IDapExtendedDebuggerService。</value>
+  </data>
+<data name="Recreated_4687">
+    <value>地址 0x0 无法反汇编。</value>
+  </data>
+<data name="Recreated_4688">
+    <value>正在反汇编 0x{0:X}…</value>
+  </data>
+<data name="Recreated_4689">
+    <value>反汇编 0x{0:X} 失败。</value>
+  </data>
+<data name="Recreated_4690">
+    <value>本机反汇编</value>
+  </data>
+<data name="Recreated_4691">
+    <value>{0}（回退；DAP disassemble 错误: {1}）</value>
+  </data>
+<data name="Recreated_4692">
+    <value> 来自 {0}</value>
+  </data>
+<data name="Recreated_4693">
+    <value>已通过 {3} 反汇编 0x{1:X} 处的 {0} 条指令{2}。</value>
+  </data>
+<data name="Recreated_4694">
+    <value>反汇编：0x{1:X} 处的 {0} 条指令，通过 {2}。</value>
+  </data>
+<data name="Recreated_4695">
+    <value>反汇编 0x{0:X} 失败: {1}</value>
+  </data>
+<data name="Recreated_4696">
+    <value>请等待调试对象暂停后再反汇编当前帧。</value>
+  </data>
+<data name="Recreated_4697">
+    <value>未选择应用程序栈帧。</value>
+  </data>
+<data name="Recreated_4698">
+    <value>正在解析 {0} 的指令指针…</value>
+  </data>
+<data name="Recreated_4699">
+    <value>指令指针</value>
+  </data>
+<data name="Recreated_4700">
+    <value>{2} 在 0x{0:X} ({1}) 处的本机反汇编。</value>
+  </data>
+<data name="Recreated_4701">
+    <value>适配器和堆栈遍历未返回指令指针</value>
+  </data>
+<data name="Recreated_4702">
+    <value>本机反汇编失败</value>
+  </data>
+<data name="Recreated_4703">
+    <value>无法显示 {0} 的反汇编：本机指令指针不可用 ({1})；托管 IL 反汇编失败 ({2})。</value>
+  </data>
+<data name="Recreated_4704">
+    <value>IL（托管）</value>
+  </data>
+<data name="Recreated_4705">
+    <value>本机指令指针不可用 ({0})；正在显示 {1} 的 IL（托管）反汇编。</value>
+  </data>
+<data name="Recreated_4706">
+    <value>反汇编：正在显示 {0} 的 IL（托管）（本机 IP 不可用: {1}）。</value>
+  </data>
+<data name="Recreated_4707">
+    <value>栈帧模块“{0}”未加载到工作区中</value>
+  </data>
+<data name="Recreated_4708">
+    <value>无法从“{0}”解析方法名称</value>
+  </data>
+<data name="Recreated_4709">
+    <value>在“{1}”中未找到方法“{0}”</value>
+  </data>
+<data name="Recreated_4710">
+    <value>IL 反编译器未返回任何文本</value>
+  </data>
+<data name="Recreated_4711">
+    <value>已取消</value>
+  </data>
+<data name="Recreated_4712">
+    <value>调试器窗口已关闭。</value>
+  </data>
+<data name="Recreated_4713">
+    <value>“设置下一语句”不可用：调试器服务未实现 IDapExtendedDebuggerService。</value>
+  </data>
+<data name="Recreated_4714">
+    <value>“设置下一语句”需要一个已停止的线程。</value>
+  </data>
+<data name="Recreated_4715">
+    <value>“设置下一语句”已将执行移动到 {0}:{1}</value>
+  </data>
+<data name="Recreated_4716">
+    <value>（goto 目标 {0}）。</value>
+  </data>
+<data name="Recreated_4717">
+    <value>“设置下一语句”失败。</value>
+  </data>
+<data name="Recreated_4718">
+    <value>“设置下一语句”失败: {0}</value>
+  </data>
+<data name="Recreated_4719">
+    <value>“设置下一语句”已取消。</value>
+  </data>
+<data name="Recreated_4720">
+    <value>“回溯到帧”需要一个所选栈帧。</value>
+  </data>
+<data name="Recreated_4721">
+    <value>“回溯到帧”不可用：调试器服务未实现 IDapExtendedDebuggerService。</value>
+  </data>
+<data name="Recreated_4722">
+    <value>已将执行回溯到 {0}。</value>
+  </data>
+<data name="Recreated_4723">
+    <value>“回溯到帧”失败。</value>
+  </data>
+<data name="Recreated_4724">
+    <value>“回溯到帧”失败: {0}</value>
+  </data>
+<data name="Recreated_4725">
+    <value>“编辑并继续”不可用：调试器服务未实现 IDapExtendedDebuggerService。</value>
+  </data>
+<data name="Recreated_4726">
+    <value>当前停止的方法没有可用的已编辑方法体。</value>
+  </data>
+<data name="Recreated_4727">
+    <value>编辑并继续: {0}</value>
+  </data>
+<data name="Recreated_4728">
+    <value>Roslyn EnC 增量生成失败。</value>
+  </data>
+<data name="Recreated_4729">
+    <value>已应用“编辑并继续”更改。</value>
+  </data>
+<data name="Recreated_4730">
+    <value>“编辑并继续”失败。</value>
+  </data>
+<data name="Recreated_4731">
+    <value>“编辑并继续”失败: {0}</value>
+  </data>
+<data name="Recreated_4732">
+    <value>请等待调试对象在要编辑的方法中暂停。</value>
+  </data>
+<data name="Recreated_4733">
+    <value>未选择栈帧。</value>
+  </data>
+<data name="Recreated_4734">
+    <value>已停止栈帧的模块“{0}”未加载到工作区中。</value>
+  </data>
+<data name="Recreated_4735">
+    <value>未找到 {0} 的已编辑方法体。请在调用“编辑并继续”之前打开该方法的“IL 指令”对话框并编辑其方法体。</value>
+  </data>
+<data name="Recreated_4736">
+    <value>在模块“{1}”中找不到方法“{0}”。</value>
+  </data>
+<data name="Recreated_4737">
+    <value>在“{1}”中未找到原始方法标记 0x{0:X8}。</value>
+  </data>
+<data name="Recreated_4738">
+    <value>{0} 的工作区方法体与原始模块一致；请在调用“编辑并继续”之前在“IL 指令”中编辑其 IL。</value>
+  </data>
+<data name="Recreated_4739">
+    <value>输出为空</value>
+  </data>
+<data name="Recreated_4740">
+    <value>反编译已编辑的方法 {0} 失败: {1}</value>
+  </data>
+<data name="Recreated_4741">
+    <value>原始源文件“{0}”不可用，且反编译原始模块失败: {1}</value>
+  </data>
+<data name="Recreated_4742">
+    <value>无法将已编辑的方法体拼接到源代码中。</value>
+  </data>
+<data name="Recreated_4743">
+    <value>正在启动…</value>
+  </data>
+<data name="Recreated_4744">
+    <value>已在断点处暂停</value>
+  </data>
+<data name="Recreated_4745">
+    <value>已在入口处暂停</value>
+  </data>
+<data name="Recreated_4746">
+    <value>已暂停（单步）</value>
+  </data>
+<data name="Recreated_4747">
+    <value>已暂停（异常）</value>
+  </data>
+<data name="Recreated_4748">
+    <value>已暂停（模块加载）</value>
+  </data>
+<data name="Recreated_4749">
+    <value>已退出（代码 {0}）</value>
+  </data>
+<data name="Recreated_4750">
+    <value>没有环境变量</value>
+  </data>
+<data name="Recreated_4751">
+    <value>1 个环境变量</value>
+  </data>
+<data name="Recreated_4752">
+    <value>{0} 个环境变量</value>
+  </data>
+<data name="Recreated_4753">
+    <value>没有进程</value>
+  </data>
+<data name="Recreated_4754">
+    <value>异常</value>
+  </data>
+<data name="Recreated_4755">
+    <value> [{0}]</value>
+  </data>
+<data name="Recreated_4756">
+    <value>状态</value>
+  </data>
+<data name="Recreated_4757">
+    <value>1 个断点</value>
+  </data>
+<data name="Recreated_4758">
+    <value>{0} 个断点</value>
+  </data>
+<data name="Recreated_4759">
+    <value>托管 ID</value>
+  </data>
+<data name="Recreated_4760">
+    <value>优先级</value>
+  </data>
+<data name="Recreated_4761">
+    <value>关联掩码</value>
+  </data>
+<data name="Recreated_4762">
+    <value>挂起计数</value>
+  </data>
+<data name="Recreated_4763">
+    <value>未选择帧</value>
+  </data>
+<data name="Recreated_4764">
+    <value>无效的环境变量。</value>
+  </data>
+<data name="Recreated_4765">
+    <value>调试器服务不可用。</value>
+  </data>
+<data name="Recreated_4766">
+    <value>请输入要启动的程序路径（.dll 或可执行文件）。</value>
+  </data>
+<data name="Recreated_4767">
+    <value>已有调试操作正在进行。</value>
+  </data>
+<data name="Recreated_4768">
+    <value>环境变量需要高级 DAP 调试器服务。</value>
+  </data>
+<data name="Recreated_4769">
+    <value>启动失败</value>
+  </data>
+<data name="Recreated_4770">
+    <value>请输入要附加的有效正数进程 ID。</value>
+  </data>
+<data name="Recreated_4771">
+    <value>附加失败</value>
+  </data>
+<data name="Recreated_4772">
+    <value>已请求全部中断。</value>
+  </data>
+<data name="Recreated_4773">
+    <value>调试对象未在运行。</value>
+  </data>
+<data name="Recreated_4774">
+    <value>正在暂停…</value>
+  </data>
+<data name="Recreated_4775">
+    <value>调试对象未暂停。</value>
+  </data>
+<data name="Recreated_4776">
+    <value>正在停止进程…</value>
+  </data>
+<data name="Recreated_4777">
+    <value>进程已停止。</value>
+  </data>
+<data name="Recreated_4778">
+    <value>正在停止调试会话…</value>
+  </data>
+<data name="Recreated_4779">
+    <value>分离仅适用于调试会话。</value>
+  </data>
+<data name="Recreated_4780">
+    <value>当前调试器适配器不支持分离。</value>
+  </data>
+<data name="Recreated_4781">
+    <value>正在从调试对象分离…</value>
+  </data>
+<data name="Recreated_4782">
+    <value>已分离 — 调试对象将在没有调试器的情况下继续运行。</value>
+  </data>
+<data name="Recreated_4783">
+    <value>重新启动仅适用于调试会话。</value>
+  </data>
+<data name="Recreated_4784">
+    <value>重新启动仅在启动程序后可用（附加后不可用）。</value>
+  </data>
+<data name="Recreated_4785">
+    <value>正在重新启动调试会话…</value>
+  </data>
+<data name="Recreated_4786">
+    <value>“开始执行(不调试)”需要调试器扩展。</value>
+  </data>
+<data name="Recreated_4787">
+    <value>“开始执行(不调试)”失败</value>
+  </data>
+<data name="Recreated_4788">
+    <value>请输入一个或多个正数行号（例如 13 或 13; 14）。</value>
+  </data>
+<data name="Recreated_4789">
+    <value>请输入断点的源文件路径。</value>
+  </data>
+<data name="Recreated_4790">
+    <value>请为断点输入至少一个行号。</value>
+  </data>
+<data name="Recreated_4791">
+    <value>正在继续…</value>
+  </data>
+<data name="Recreated_4792">
+    <value>正在继续</value>
+  </data>
+<data name="Recreated_4793">
+    <value>正在逐过程…</value>
+  </data>
+<data name="Recreated_4794">
+    <value>逐过程</value>
+  </data>
+<data name="Recreated_4795">
+    <value>正在逐语句…</value>
+  </data>
+<data name="Recreated_4796">
+    <value>逐语句</value>
+  </data>
+<data name="Recreated_4797">
+    <value>正在跳出…</value>
+  </data>
+<data name="Recreated_4798">
+    <value>跳出</value>
+  </data>
+<data name="Recreated_4799">
+    <value>程序路径是一个目录，而不是程序: {0}</value>
+  </data>
+<data name="Recreated_4800">
+    <value>正在运行 — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4801">
+    <value>正在附加到进程 {0}…</value>
+  </data>
+<data name="Recreated_4802">
+    <value>已附加到进程 {0} — 正在运行。</value>
+  </data>
+<data name="Recreated_4803">
+    <value>{0} 的继续操作失败: {1}</value>
+  </data>
+<data name="Recreated_4804">
+    <value>{0} 的中断操作失败: {1}</value>
+  </data>
+<data name="Recreated_4805">
+    <value>进程 {0} 未暂停，无法单步执行。</value>
+  </data>
+<data name="Recreated_4806">
+    <value>逐过程</value>
+  </data>
+<data name="Recreated_4807">
+    <value>逐语句</value>
+  </data>
+<data name="Recreated_4808">
+    <value>跳出</value>
+  </data>
+<data name="Recreated_4809">
+    <value>正在{0} ({1})…</value>
+  </data>
+<data name="Recreated_4810">
+    <value>{0} 的单步执行失败: {1}</value>
+  </data>
+<data name="Recreated_4811">
+    <value>已分离</value>
+  </data>
+<data name="Recreated_4812">
+    <value>{0} 的分离失败: {1}</value>
+  </data>
+<data name="Recreated_4813">
+    <value>{0} 的终止失败: {1}</value>
+  </data>
+<data name="Recreated_4814">
+    <value>无法为 {0} 加载检查数据: {1}</value>
+  </data>
+<data name="Recreated_4815">
+    <value>{0} 失败: {1}</value>
+  </data>
+<data name="Recreated_4816">
+    <value>暂停失败: {0}</value>
+  </data>
+<data name="Recreated_4817">
+    <value>停止失败: {0}</value>
+  </data>
+<data name="Recreated_4818">
+    <value>分离失败: {0}</value>
+  </data>
+<data name="Recreated_4819">
+    <value>正在启动 {0}（不调试）…</value>
+  </data>
+<data name="Recreated_4820">
+    <value>正在运行（不调试）— {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4821">
+    <value>无效的断点行“{0}”。行号必须为正数。</value>
+  </data>
+<data name="Recreated_4822">
+    <value>无效源文件路径: {0}</value>
+  </data>
+<data name="Recreated_4823">
+    <value>断点命中计数已重置。</value>
+  </data>
+<data name="Recreated_4824">
+    <value>没有可移除的匹配断点。</value>
+  </data>
+<data name="Recreated_4825">
+    <value>没有可切换的匹配断点。</value>
+  </data>
+<data name="Recreated_4826">
+    <value>断点条目不能为空。</value>
+  </data>
+<data name="Recreated_4827">
+    <value>当前适配器不支持函数断点。</value>
+  </data>
+<data name="Recreated_4828">
+    <value>挂起 — 适配器不支持 setFunctionBreakpoints</value>
+  </data>
+<data name="Recreated_4829">
+    <value>已重置 {0} 的命中计数。</value>
+  </data>
+<data name="Recreated_4830">
+    <value>名称	标签	条件	命中计数	筛选器	命中时	模块	状态</value>
+  </data>
+<data name="Recreated_4831">
+    <value>已将 {0} 个代码断点和 {1} 个模块断点导出到 {2}。</value>
+  </data>
+<data name="Recreated_4832">
+    <value>无法导出断点: {0}</value>
+  </data>
+<data name="Recreated_4833">
+    <value>断点导入失败: {0}</value>
+  </data>
+<data name="Recreated_4834">
+    <value>（已跳过 {0} 个）</value>
+  </data>
+<data name="Recreated_4835">
+    <value>已导入 {0} 个代码断点和 {1} 个模块断点{2}。</value>
+  </data>
+<data name="Recreated_4836">
+    <value>已移除 {0} 个匹配断点。</value>
+  </data>
+<data name="Recreated_4837">
+    <value>{0} {1} 个匹配断点。</value>
+  </data>
+<data name="Recreated_4838">
+    <value>{0} {1} 个断点。</value>
+  </data>
+<data name="Recreated_4839">
+    <value>断点行 {0} 重复。</value>
+  </data>
+<data name="Recreated_4840">
+    <value>函数断点：{1} 个中 {0} 个已验证。</value>
+  </data>
+<data name="Recreated_4841">
+    <value>挂起 — {0}</value>
+  </data>
+<data name="Recreated_4842">
+    <value>无法设置函数断点: {0}</value>
+  </data>
+<data name="Recreated_4843">
+    <value>无法为 {0} 设置断点: {1}</value>
+  </data>
+<data name="Recreated_4844">
+    <value>已将 {0} ({1}) 的断点存储为挂起状态。</value>
+  </data>
+<data name="Recreated_4845">
+    <value>已为 {0} 设置断点：{2} 个中 {1} 个已验证。</value>
+  </data>
+<data name="Recreated_4846">
+    <value>已为 {0} 排队 {1} 行的断点。它们会在会话启动时绑定。</value>
+  </data>
+<data name="Recreated_4847">
+    <value>{0} 的所有断点均已禁用。</value>
+  </data>
+<data name="Recreated_4848">
+    <value>请输入要计算的表达式。</value>
+  </data>
+<data name="Recreated_4849">
+    <value>没有可用于计算该表达式的已暂停栈帧。</value>
+  </data>
+<data name="Recreated_4850">
+    <value>当前调试器服务不支持 Visual Basic 求值。</value>
+  </data>
+<data name="Recreated_4851">
+    <value>请输入监视的表达式。</value>
+  </data>
+<data name="Recreated_4852">
+    <value>请等待调试对象暂停后再编辑变量值。</value>
+  </data>
+<data name="Recreated_4853">
+    <value>调试器拒绝了新值。</value>
+  </data>
+<data name="Recreated_4854">
+    <value>请等待调试对象暂停后再编辑监视结果。</value>
+  </data>
+<data name="Recreated_4855">
+    <value>所选栈帧没有源代码位置。</value>
+  </data>
+<data name="Recreated_4856">
+    <value>所选栈帧没有用于“运行到光标处”的源代码位置。</value>
+  </data>
+<data name="Recreated_4857">
+    <value>“运行到光标处”需要已暂停的调试会话和已打开的文档。</value>
+  </data>
+<data name="Recreated_4858">
+    <value>此调试适配器不支持线程冻结（缺少 supportsFreezeThread 能力）。</value>
+  </data>
+<data name="Recreated_4859">
+    <value>线程冻结不可用：调试器服务未实现 IDapThreadFreezeService。</value>
+  </data>
+<data name="Recreated_4860">
+    <value>适配器拒绝了线程冻结请求。</value>
+  </data>
+<data name="Recreated_4861">
+    <value>此调试适配器不支持线程解冻（缺少 supportsThawThread 能力）。</value>
+  </data>
+<data name="Recreated_4862">
+    <value>线程解冻不可用：调试器服务未实现 IDapThreadFreezeService。</value>
+  </data>
+<data name="Recreated_4863">
+    <value>适配器拒绝了线程解冻请求。</value>
+  </data>
+<data name="Recreated_4864">
+    <value>内存读取失败。</value>
+  </data>
+<data name="Recreated_4865">
+    <value>已对“{0}”求值。</value>
+  </data>
+<data name="Recreated_4866">
+    <value>求值失败: {0}</value>
+  </data>
+<data name="Recreated_4867">
+    <value>“{0}”无法编辑。</value>
+  </data>
+<data name="Recreated_4868">
+    <value>已设置 {0} = {1}。</value>
+  </data>
+<data name="Recreated_4869">
+    <value>无法设置 {0}: {1}</value>
+  </data>
+<data name="Recreated_4870">
+    <value>无法设置“{0}”: {1}</value>
+  </data>
+<data name="Recreated_4871">
+    <value>反汇编（IL 回退）不可用：模块“{0}”未加载到工作区中。</value>
+  </data>
+<data name="Recreated_4872">
+    <value>已为 {0} 打开 IL 反汇编（本机反汇编的回退；netcoredbg 没有 DAP disassemble）。</value>
+  </data>
+<data name="Recreated_4873">
+    <value>转到反汇编失败: {0}</value>
+  </data>
+<data name="Recreated_4874">
+    <value>已冻结线程 #{0}。</value>
+  </data>
+<data name="Recreated_4875">
+    <value>已解冻线程 #{0}。</value>
+  </data>
+<data name="Recreated_4876">
+    <value>冻结线程失败: {0}</value>
+  </data>
+<data name="Recreated_4877">
+    <value>解冻线程失败: {0}</value>
+  </data>
+<data name="Recreated_4878">
+    <value>“{0}”没有 DAP memoryReference。</value>
+  </data>
+<data name="Recreated_4879">
+    <value>不支持的 memoryReference 格式: “{0}”。</value>
+  </data>
+<data name="Recreated_4880">
+    <value>已为 {2} 读取 0x{1:X} 处的 {0} 个字节。</value>
+  </data>
+<data name="Recreated_4881">
+    <value>内存读取失败: {0}</value>
+  </data>
+<data name="Recreated_4882">
+    <value>无法应用异常设置: {0}</value>
+  </data>
+<data name="Recreated_4883">
+    <value>异常设置失败: {0}</value>
+  </data>
+<data name="Recreated_4884">
+    <value>进程已退出（未调试）。</value>
+  </data>
+<data name="Recreated_4885">
+    <value>在栈帧中暂停时会显示自动变量。</value>
+  </data>
+<data name="Recreated_4886">
+    <value>引擎未返回当前栈帧的任何自动变量。</value>
+  </data>
+<data name="Recreated_4887">
+    <value>在已加载工作区程序集的栈帧中暂停时会显示静态字段。</value>
+  </data>
+<data name="Recreated_4888">
+    <value>未找到当前栈帧的静态字段。</value>
+  </data>
+<data name="Recreated_4889">
+    <value>进程已退出，代码为 {0}（未调试）。</value>
+  </data>
+<data name="Recreated_4890">
+    <value>模块已加载</value>
+  </data>
+<data name="Recreated_4891">
+    <value>已暂停（模块加载）— {0}</value>
+  </data>
+<data name="Recreated_4892">
+    <value>已暂停（异常）— {0}</value>
+  </data>
+<data name="Recreated_4893">
+    <value> — 返回值: {0}</value>
+  </data>
+<data name="Recreated_4894">
+    <value>{0} — 无法加载线程: {1}</value>
+  </data>
+<data name="Recreated_4895">
+    <value>无法加载线程: {0}</value>
+  </data>
+<data name="Recreated_4896">
+    <value>无法加载调用堆栈: {0}</value>
+  </data>
+<data name="Recreated_4897">
+    <value>{0} — 无法加载调用堆栈: {1}</value>
+  </data>
+<data name="Recreated_4898">
+    <value>{0} — 检查失败: {1}</value>
+  </data>
+<data name="Recreated_4899">
+    <value>属性/运算符方法 {0}</value>
+  </data>
+<data name="Recreated_4900">
+    <value>“仅我的代码”系统模块 {0}</value>
+  </data>
+<data name="Recreated_4901">
+    <value>系统模块 {0}</value>
+  </data>
+<data name="Recreated_4902">
+    <value>非主模块 {0}</value>
+  </data>
+<data name="Recreated_4903">
+    <value>已筛选单步: {0}；正在跳出…</value>
+  </data>
+<data name="Recreated_4904">
+    <value>已筛选单步（{0}）— 正在跳出…</value>
+  </data>
+<data name="Recreated_4905">
+    <value>单步筛选失败: {0}</value>
+  </data>
+<data name="Recreated_4906">
+    <value>已继续</value>
+  </data>
+<data name="Recreated_4907">
+    <value>无法加载作用域: {0}</value>
+  </data>
+<data name="Recreated_4908">
+    <value>不可用</value>
+  </data>
+<data name="Recreated_4909">
+    <value>无法加载 {0} 的变量: {1}</value>
+  </data>
+<data name="Recreated_4910">
+    <value>参数与局部变量</value>
+  </data>
+<data name="Recreated_4911">
+    <value>调试会话已退出，代码为 {0}。</value>
+  </data>
+<data name="Recreated_4912">
+    <value>调试会话已终止。</value>
+  </data>
+<data name="Recreated_4913">
+    <value>{0}：{1}</value>
+  </data>
+<data name="Recreated_4914">
+    <value> 位于线程 {0}</value>
+  </data>
+<data name="Recreated_4915">
+    <value>已暂停</value>
+  </data>
+<data name="Recreated_4916">
+    <value>已暂停 ({0}){1}</value>
+  </data>
+<data name="Recreated_4917">
+    <value>未知</value>
+  </data>
+<data name="Recreated_4918">
+    <value> — 命中 {0}:{1}</value>
+  </data>
+<data name="Recreated_4919">
+    <value> — {0}</value>
+  </data>
+<data name="Recreated_4920">
+    <value> · 已退出</value>
+  </data>
+<data name="Recreated_4921">
+    <value>PID {0} · {1}{2}</value>
+  </data>
+<data name="Recreated_4922">
+    <value>正在启动 {0}…</value>
+  </data>
+<data name="Recreated_4923">
+    <value>模块已加载: {0}</value>
+  </data>
+<data name="Recreated_4924">
+    <value>自动变量失败: {0}</value>
+  </data>
+<data name="Recreated_4925">
+    <value>来自引擎作用域的 {0} 个自动变量（未限制）</value>
+  </data>
+<data name="Recreated_4926">
+    <value>模块</value>
+  </data>
+<data name="Recreated_4927">
+    <value>当前方法 + 声明类型</value>
+  </data>
+<data name="Recreated_4928">
+    <value>来自引擎求值的 {0} 个静态字段（未限制，{1}）</value>
+  </data>
+<data name="Recreated_4929">
+    <value>公共语言运行时异常</value>
+  </data>
+<data name="Recreated_4930">
+    <value>COM / HRESULT 异常</value>
+  </data>
+<data name="Recreated_4931">
+    <value>（适配器错误: {0}）</value>
+  </data>
+<data name="Recreated_3000">
+    <value>常规</value>
+  </data>
+<data name="Recreated_3001">
+    <value>命名空间（留空 = 全局）</value>
+  </data>
+<data name="Recreated_3002">
+    <value>类型名称</value>
+  </data>
+<data name="Recreated_3003">
+    <value>打包大小</value>
+  </data>
+<data name="Recreated_3004">
+    <value>可选（0-65535）</value>
+  </data>
+<data name="Recreated_3005">
+    <value>类大小</value>
+  </data>
+<data name="Recreated_3006">
+    <value>可选字节</value>
+  </data>
+<data name="Recreated_3007">
+    <value>类别</value>
+  </data>
+<data name="Recreated_3008">
+    <value>可见性</value>
+  </data>
+<data name="Recreated_3009">
+    <value>布局</value>
+  </data>
+<data name="Recreated_3010">
+    <value>语义</value>
+  </data>
+<data name="Recreated_3011">
+    <value>字符串格式</value>
+  </data>
+<data name="Recreated_3012">
+    <value>自定义格式</value>
+  </data>
+<data name="Recreated_3013">
+    <value>标志位</value>
+  </data>
+<data name="Recreated_3014">
+    <value>抽象</value>
+  </data>
+<data name="Recreated_3015">
+    <value>密封</value>
+  </data>
+<data name="Recreated_3016">
+    <value>可序列化</value>
+  </data>
+<data name="Recreated_3017">
+    <value>导入</value>
+  </data>
+<data name="Recreated_3018">
+    <value>转发器</value>
+  </data>
+<data name="Recreated_3019">
+    <value>方法名称</value>
+  </data>
+<data name="Recreated_3020">
+    <value>访问权限</value>
+  </data>
+<data name="Recreated_3021">
+    <value>虚表布局</value>
+  </data>
+<data name="Recreated_3022">
+    <value>代码类型</value>
+  </data>
+<data name="Recreated_3023">
+    <value>托管</value>
+  </data>
+<data name="Recreated_3024">
+    <value>方法特性</value>
+  </data>
+<data name="Recreated_3025">
+    <value>静态</value>
+  </data>
+<data name="Recreated_3026">
+    <value>最终</value>
+  </data>
+<data name="Recreated_3027">
+    <value>虚拟</value>
+  </data>
+<data name="Recreated_3028">
+    <value>实现特性</value>
+  </data>
+<data name="Recreated_3029">
+    <value>返回类型、调用约定和参数在“签名”和“参数”选项卡中编辑。新方法会获得安全的默认方法体（void 返回 ret，否则抛出 null）。编辑时会保留现有方法体。</value>
+  </data>
+<data name="Recreated_3030">
+    <value>字段名称</value>
+  </data>
+<data name="Recreated_3031">
+    <value>字段类型在“字段类型”选项卡中选择。</value>
+  </data>
+<data name="Recreated_3032">
+    <value>常量</value>
+  </data>
+<data name="Recreated_3033">
+    <value>包含常量 / 默认值</value>
+  </data>
+<data name="Recreated_3034">
+    <value>常量值</value>
+  </data>
+<data name="Recreated_3035">
+    <value>字段偏移</value>
+  </data>
+<data name="Recreated_3036">
+    <value>可选显式偏移</value>
+  </data>
+<data name="Recreated_3037">
+    <value>可选字段 RVA</value>
+  </data>
+<data name="Recreated_3038">
+    <value>初始值（十六进制）</value>
+  </data>
+<data name="Recreated_3039">
+    <value>属性名称</value>
+  </data>
+<data name="Recreated_3040">
+    <value>属性类型、签名和索引参数在“签名”选项卡中编辑；取值器、赋值器及其他方法各有独立的选项卡。</value>
+  </data>
+<data name="Recreated_3041">
+    <value>默认值</value>
+  </data>
+<data name="Recreated_3042">
+    <value>事件名称</value>
+  </data>
+<data name="Recreated_3043">
+    <value>事件类型在“事件类型”选项卡中编辑；添加/调用/移除及其他方法位于“方法”选项卡中。</value>
+  </data>
+<data name="Recreated_3044">
+    <value>程序集名称</value>
+  </data>
+<data name="Recreated_3045">
+    <value>区域文化</value>
+  </data>
+<data name="Recreated_3046">
+    <value>哈希算法</value>
+  </data>
+<data name="Recreated_3047">
+    <value>处理器架构</value>
+  </data>
+<data name="Recreated_3048">
+    <value>内容类型</value>
+  </data>
+<data name="Recreated_3049">
+    <value>公钥（十六进制）</value>
+  </data>
+<data name="Recreated_3050">
+    <value>可选公钥十六进制</value>
+  </data>
+<data name="Recreated_3051">
+    <value>打开文件…</value>
+  </data>
+<data name="Recreated_3052">
+    <value>PublicKey 标志</value>
+  </data>
+<data name="Recreated_3053">
+    <value>可重定向</value>
+  </data>
+<data name="Recreated_3054">
+    <value>模块类型</value>
+  </data>
+<data name="Recreated_3055">
+    <value>.NET 版本</value>
+  </data>
+<data name="Recreated_3056">
+    <value>新建</value>
+  </data>
+<data name="Recreated_3057">
+    <value>入口点</value>
+  </data>
+<data name="Recreated_3058">
+    <value>本机 RVA</value>
+  </data>
+<data name="Recreated_3059">
+    <value>资源名称</value>
+  </data>
+<data name="Recreated_3060">
+    <value>资源类型</value>
+  </data>
+<data name="Recreated_3061">
+    <value>嵌入数据（十六进制）</value>
+  </data>
+<data name="Recreated_3062">
+    <value>十六进制资源字节</value>
+  </data>
+<data name="Recreated_3063">
+    <value>选择…</value>
+  </data>
+<data name="Recreated_3064">
+    <value>公钥标记</value>
+  </data>
+<data name="Recreated_3065">
+    <value>文件名</value>
+  </data>
+<data name="Recreated_3066">
+    <value>文件哈希（十六进制）</value>
+  </data>
+<data name="Recreated_3067">
+    <value>文件不包含元数据</value>
+  </data>
+<data name="Recreated_3068">
+    <value>基类型</value>
+  </data>
+<data name="Recreated_3069">
+    <value>基类型（接口或无基类型时留空）</value>
+  </data>
+<data name="Recreated_3070">
+    <value>类型选择器支持模块类型、类型引用、System 类型、嵌套类型、数组、泛型实例、指针和 byref。</value>
+  </data>
+<data name="Recreated_3071">
+    <value>接口</value>
+  </data>
+<data name="Recreated_3072">
+    <value>添加接口</value>
+  </data>
+<data name="Recreated_3073">
+    <value>每个接口实现都可以携带自己的自定义特性。</value>
+  </data>
+<data name="Recreated_3074">
+    <value>删除</value>
+  </data>
+<data name="Recreated_3075">
+    <value>添加特性</value>
+  </data>
+<data name="Recreated_3076">
+    <value>添加参数</value>
+  </data>
+<data name="Recreated_3077">
+    <value>签名</value>
+  </data>
+<data name="Recreated_3078">
+    <value>调用约定</value>
+  </data>
+<data name="Recreated_3079">
+    <value>HasThis（实例）</value>
+  </data>
+<data name="Recreated_3080">
+    <value>哨兵索引（可选）</value>
+  </data>
+<data name="Recreated_3081">
+    <value>泛型（调用约定）</value>
+  </data>
+<data name="Recreated_3082">
+    <value>泛型参数数量</value>
+  </data>
+<data name="Recreated_3083">
+    <value>属性类型</value>
+  </data>
+<data name="Recreated_3084">
+    <value>索引参数类型（以逗号分隔）</value>
+  </data>
+<data name="Recreated_3085">
+    <value>可选的逗号分隔索引参数类型</value>
+  </data>
+<data name="Recreated_3086">
+    <value>调用约定的 HasThis 遵循“常规”选项卡上的“静态”复选框。</value>
+  </data>
+<data name="Recreated_3087">
+    <value>字段类型</value>
+  </data>
+<data name="Recreated_3088">
+    <value>字段类型</value>
+  </data>
+<data name="Recreated_3089">
+    <value>事件类型</value>
+  </data>
+<data name="Recreated_3090">
+    <value>事件处理程序类型</value>
+  </data>
+<data name="Recreated_3091">
+    <value>取值器</value>
+  </data>
+<data name="Recreated_3092">
+    <value>取值器</value>
+  </data>
+<data name="Recreated_3093">
+    <value>清除</value>
+  </data>
+<data name="Recreated_3094">
+    <value>添加其他取值器</value>
+  </data>
+<data name="Recreated_3095">
+    <value>赋值器</value>
+  </data>
+<data name="Recreated_3096">
+    <value>赋值器</value>
+  </data>
+<data name="Recreated_3097">
+    <value>添加其他赋值器</value>
+  </data>
+<data name="Recreated_3098">
+    <value>其他方法</value>
+  </data>
+<data name="Recreated_3099">
+    <value>添加方法</value>
+  </data>
+<data name="Recreated_3100">
+    <value>触发/调用</value>
+  </data>
+<data name="Recreated_3101">
+    <value>其他方法</value>
+  </data>
+<data name="Recreated_3102">
+    <value>参数</value>
+  </data>
+<data name="Recreated_3103">
+    <value>添加参数</value>
+  </data>
+<data name="Recreated_3104">
+    <value>In / Out / Optional 特性及默认值会应用到参数元数据行。</value>
+  </data>
+<data name="Recreated_3105">
+    <value>类型（int、List&lt;string&gt;、ref int）</value>
+  </data>
+<data name="Recreated_3106">
+    <value>类型…</value>
+  </data>
+<data name="Recreated_3107">
+    <value>上移</value>
+  </data>
+<data name="Recreated_3108">
+    <value>下移</value>
+  </data>
+<data name="Recreated_3109">
+    <value>序号</value>
+  </data>
+<data name="Recreated_3110">
+    <value>传入</value>
+  </data>
+<data name="Recreated_3111">
+    <value>传出</value>
+  </data>
+<data name="Recreated_3112">
+    <value>可选</value>
+  </data>
+<data name="Recreated_3113">
+    <value>返回值</value>
+  </data>
+<data name="Recreated_3114">
+    <value>封送本机类型</value>
+  </data>
+<data name="Recreated_3115">
+    <value>原始数据（十六进制）</value>
+  </data>
+<data name="Recreated_3116">
+    <value>大小</value>
+  </data>
+<data name="Recreated_3117">
+    <value>可选大小</value>
+  </data>
+<data name="Recreated_3118">
+    <value>变体类型</value>
+  </data>
+<data name="Recreated_3119">
+    <value>用户定义子类型</value>
+  </data>
+<data name="Recreated_3120">
+    <value>可选类型</value>
+  </data>
+<data name="Recreated_3121">
+    <value>元素类型</value>
+  </data>
+<data name="Recreated_3122">
+    <value>参数编号</value>
+  </data>
+<data name="Recreated_3123">
+    <value>元素数量</value>
+  </data>
+<data name="Recreated_3124">
+    <value>本机类型名称</value>
+  </data>
+<data name="Recreated_3125">
+    <value>自定义封送处理程序</value>
+  </data>
+<data name="Recreated_3126">
+    <value>Cookie</value>
+  </data>
+<data name="Recreated_3127">
+    <value>IID 参数索引</value>
+  </data>
+<data name="Recreated_3128">
+    <value>参数自定义特性</value>
+  </data>
+<data name="Recreated_3129">
+    <value>选择构造函数…</value>
+  </data>
+<data name="Recreated_3130">
+    <value>原始特性 Blob 十六进制</value>
+  </data>
+<data name="Recreated_3131">
+    <value>构造函数参数</value>
+  </data>
+<data name="Recreated_3132">
+    <value>枚举…</value>
+  </data>
+<data name="Recreated_3133">
+    <value>选择枚举成员值</value>
+  </data>
+<data name="Recreated_3134">
+    <value>命名参数（字段 / 属性）</value>
+  </data>
+<data name="Recreated_3135">
+    <value>添加命名参数</value>
+  </data>
+<data name="Recreated_3136">
+    <value>添加参数特性</value>
+  </data>
+<data name="Recreated_3137">
+    <value>泛型参数</value>
+  </data>
+<data name="Recreated_3138">
+    <value>添加泛型参数</value>
+  </data>
+<data name="Recreated_3139">
+    <value>约束是以逗号分隔的类型名称；成员可以引用泛型参数名称。</value>
+  </data>
+<data name="Recreated_3140">
+    <value>泛型参数名称</value>
+  </data>
+<data name="Recreated_3141">
+    <value>约束（以逗号分隔，例如 System.IDisposable）</value>
+  </data>
+<data name="Recreated_3142">
+    <value>类型类别基约束（例如 System.ValueType）— 可选</value>
+  </data>
+<data name="Recreated_3143">
+    <value>泛型参数自定义特性</value>
+  </data>
+<data name="Recreated_3144">
+    <value>添加泛型参数特性</value>
+  </data>
+<data name="Recreated_3145">
+    <value>封送类型</value>
+  </data>
+<data name="Recreated_3146">
+    <value>启用封送描述符（HasFieldMarshal）</value>
+  </data>
+<data name="Recreated_3147">
+    <value>本机类型</value>
+  </data>
+<data name="Recreated_3148">
+    <value>启用 P/Invoke 映射</value>
+  </data>
+<data name="Recreated_3149">
+    <value>函数名称</value>
+  </data>
+<data name="Recreated_3150">
+    <value>模块 DLL</value>
+  </data>
+<data name="Recreated_3151">
+    <value>不修饰名称</value>
+  </data>
+<data name="Recreated_3152">
+    <value>支持 GetLastError</value>
+  </data>
+<data name="Recreated_3153">
+    <value>最佳匹配</value>
+  </data>
+<data name="Recreated_3154">
+    <value>不可映射字符时抛出</value>
+  </data>
+<data name="Recreated_3155">
+    <value>重写</value>
+  </data>
+<data name="Recreated_3156">
+    <value>添加重写</value>
+  </data>
+<data name="Recreated_3157">
+    <value>声明</value>
+  </data>
+<data name="Recreated_3158">
+    <value>方法体</value>
+  </data>
+<data name="Recreated_3159">
+    <value>自定义特性</value>
+  </data>
+<data name="Recreated_3160">
+    <value>添加自定义特性</value>
+  </data>
+<data name="Recreated_3161">
+    <value>添加参数</value>
+  </data>
+<data name="Recreated_3162">
+    <value>添加命名参数</value>
+  </data>
+<data name="Recreated_3163">
+    <value>安全性声明</value>
+  </data>
+<data name="Recreated_3164">
+    <value>添加安全性声明</value>
+  </data>
+<data name="Recreated_3165">
+    <value>操作</value>
+  </data>
+<data name="Recreated_3166">
+    <value>特性</value>
+  </data>
+<data name="Recreated_3167">
+    <value>XML（v1）</value>
+  </data>
+<data name="Recreated_3168">
+    <value>权限集 XML</value>
+  </data>
+<data name="Recreated_3169">
+    <value>添加安全性特性</value>
+  </data>
+<data name="Recreated_3170">
+    <value>运行时版本</value>
+  </data>
+<data name="Recreated_3171">
+    <value>标头版本</value>
+  </data>
+<data name="Recreated_3172">
+    <value>机器</value>
+  </data>
+<data name="Recreated_3173">
+    <value>特征</value>
+  </data>
+<data name="Recreated_3174">
+    <value>已剥离重定位</value>
+  </data>
+<data name="Recreated_3175">
+    <value>可执行映像</value>
+  </data>
+<data name="Recreated_3176">
+    <value>已剥离行号</value>
+  </data>
+<data name="Recreated_3177">
+    <value>已剥离本地符号</value>
+  </data>
+<data name="Recreated_3178">
+    <value>积极裁剪工作集</value>
+  </data>
+<data name="Recreated_3179">
+    <value>大地址感知</value>
+  </data>
+<data name="Recreated_3180">
+    <value>保留 0040h</value>
+  </data>
+<data name="Recreated_3181">
+    <value>字节反转 Lo</value>
+  </data>
+<data name="Recreated_3182">
+    <value>32 位机器</value>
+  </data>
+<data name="Recreated_3183">
+    <value>已剥离调试信息</value>
+  </data>
+<data name="Recreated_3184">
+    <value>可从交换区运行</value>
+  </data>
+<data name="Recreated_3185">
+    <value>可从网络运行</value>
+  </data>
+<data name="Recreated_3186">
+    <value>DLL</value>
+  </data>
+<data name="Recreated_3187">
+    <value>仅限 UP 系统</value>
+  </data>
+<data name="Recreated_3188">
+    <value>字节反转 Hi</value>
+  </data>
+<data name="Recreated_3189">
+    <value>高熵 VA</value>
+  </data>
+<data name="Recreated_3190">
+    <value>动态基址</value>
+  </data>
+<data name="Recreated_3191">
+    <value>强制完整性</value>
+  </data>
+<data name="Recreated_3192">
+    <value>NX 兼容</value>
+  </data>
+<data name="Recreated_3193">
+    <value>无隔离</value>
+  </data>
+<data name="Recreated_3194">
+    <value>无 SEH</value>
+  </data>
+<data name="Recreated_3195">
+    <value>不绑定</value>
+  </data>
+<data name="Recreated_3196">
+    <value>WDM 驱动程序</value>
+  </data>
+<data name="Recreated_3197">
+    <value>防护 CF</value>
+  </data>
+<data name="Recreated_3198">
+    <value>终端服务器感知</value>
+  </data>
+<data name="Recreated_3199">
+    <value>恢复原始选项值</value>
+  </data>
+<data name="Recreated_3200">
+    <value>新名称</value>
+  </data>
+<data name="Recreated_3201">
+    <value>复制名称</value>
+  </data>
+<data name="Recreated_3202">
+    <value>编辑 IL 指令</value>
+  </data>
+<data name="Recreated_3203">
+    <value>代码类型:</value>
+  </data>
+<data name="Recreated_3204">
+    <value>方法体类型（None / CIL / Native）</value>
+  </data>
+<data name="Recreated_3205">
+    <value>最大计算堆栈深度</value>
+  </data>
+<data name="Recreated_3206">
+    <value>重新计算</value>
+  </data>
+<data name="Recreated_3207">
+    <value>计算堆栈所需的值数量并写入 MaxStack</value>
+  </data>
+<data name="Recreated_3208">
+    <value>此方法体无法作为 CIL 编辑。</value>
+  </data>
+<data name="Recreated_3209">
+    <value>指令</value>
+  </data>
+<data name="Recreated_3210">
+    <value>保留旧的 MaxStack</value>
+  </data>
+<data name="Recreated_3211">
+    <value>保存文件时不重新计算 MaxStack 值</value>
+  </data>
+<data name="Recreated_3212">
+    <value>初始化局部变量</value>
+  </data>
+<data name="Recreated_3213">
+    <value>优化宏</value>
+  </data>
+<data name="Recreated_3214">
+    <value>构建方法体时将指令和分支压缩为短格式</value>
+  </data>
+<data name="Recreated_3215">
+    <value>放宽短分支</value>
+  </data>
+<data name="Recreated_3216">
+    <value>目标超出范围时自动加宽短分支</value>
+  </data>
+<data name="Recreated_3217">
+    <value>根据已加载映像计算；只读</value>
+  </data>
+<data name="Recreated_3218">
+    <value>标头 RVA（已计算，只读）</value>
+  </data>
+<data name="Recreated_3219">
+    <value>标头偏移（已计算，只读）</value>
+  </data>
+<data name="Recreated_3220">
+    <value>RVA（已计算，只读）</value>
+  </data>
+<data name="Recreated_3221">
+    <value>文件偏移（已计算，只读）</value>
+  </data>
+<data name="Recreated_3222">
+    <value>在所选指令之后追加一条新的 nop 指令</value>
+  </data>
+<data name="Recreated_3223">
+    <value>插入到前面</value>
+  </data>
+<data name="Recreated_3224">
+    <value>在所选指令之前添加一条新的 nop 指令</value>
+  </data>
+<data name="Recreated_3225">
+    <value>上移</value>
+  </data>
+<data name="Recreated_3226">
+    <value>下移</value>
+  </data>
+<data name="Recreated_3227">
+    <value>复制</value>
+  </data>
+<data name="Recreated_3228">
+    <value>用 nop 替换指令</value>
+  </data>
+<data name="Recreated_3229">
+    <value>用与其大小相同数量的 nop 替换指令</value>
+  </data>
+<data name="Recreated_3230">
+    <value>反转分支</value>
+  </data>
+<data name="Recreated_3231">
+    <value>将条件分支转换为弹出指令加无条件分支</value>
+  </data>
+<data name="Recreated_3232">
+    <value>用 pop 指令替换所选指令（保持堆栈平衡），并在需要时推送默认值</value>
+  </data>
+<data name="Recreated_3233">
+    <value>全部简化</value>
+  </data>
+<data name="Recreated_3234">
+    <value>展开短宏和分支</value>
+  </data>
+<data name="Recreated_3235">
+    <value>全部优化</value>
+  </data>
+<data name="Recreated_3236">
+    <value>在合法时将宏和分支收缩</value>
+  </data>
+<data name="Recreated_3237">
+    <value>编辑签名…</value>
+  </data>
+<data name="Recreated_3238">
+    <value>编辑所选 MemberRef/MethodSpec/TypeSpec/StandAloneSig 签名（或创建一个）</value>
+  </data>
+<data name="Recreated_3239">
+    <value>新建操作数…</value>
+  </data>
+<data name="Recreated_3240">
+    <value>创建新的 TypeSpec/MemberRef/MethodSpec/StandAloneSig，或选择现有的标记操作数</value>
+  </data>
+<data name="Recreated_3241">
+    <value>查找:</value>
+  </data>
+<data name="Recreated_3242">
+    <value>IL_0004、0x0A、索引、操作码或操作数文本</value>
+  </data>
+<data name="Recreated_3243">
+    <value>索引</value>
+  </data>
+<data name="Recreated_3244">
+    <value>标签</value>
+  </data>
+<data name="Recreated_3245">
+    <value>堆栈</value>
+  </data>
+<data name="Recreated_3246">
+    <value>操作数</value>
+  </data>
+<data name="Recreated_3247">
+    <value>从模块中选择用户字符串</value>
+  </data>
+<data name="Recreated_3248">
+    <value>元数据标记（0x...）或成员名称</value>
+  </data>
+<data name="Recreated_3249">
+    <value>选择现有元数据标记</value>
+  </data>
+<data name="Recreated_3250">
+    <value>创建新的 TypeSpec、MemberRef、MethodSpec 或 StandAloneSig</value>
+  </data>
+<data name="Recreated_3251">
+    <value>局部变量</value>
+  </data>
+<data name="Recreated_3252">
+    <value>添加局部变量</value>
+  </data>
+<data name="Recreated_3253">
+    <value>移除局部变量</value>
+  </data>
+<data name="Recreated_3254">
+    <value>编辑局部变量类型…</value>
+  </data>
+<data name="Recreated_3255">
+    <value>为所选局部变量打开完整类型签名编辑器</value>
+  </data>
+<data name="Recreated_3256">
+    <value>类型使用 C# 风格的类型名称（int、string、List&lt;int&gt;、ref int、byte*）。Pinned 会用 pinned 修饰符包装该类型。</value>
+  </data>
+<data name="Recreated_3257">
+    <value>已固定</value>
+  </data>
+<data name="Recreated_3258">
+    <value>已固定局部变量</value>
+  </data>
+<data name="Recreated_3259">
+    <value>编译器生成 / 调试器隐藏</value>
+  </data>
+<data name="Recreated_3260">
+    <value>异常处理程序</value>
+  </data>
+<data name="Recreated_3261">
+    <value>添加处理程序</value>
+  </data>
+<data name="Recreated_3262">
+    <value>移除处理程序</value>
+  </data>
+<data name="Recreated_3263">
+    <value>终结点索引是指令索引；留空表示方法末尾（TryEnd/HandlerEnd）或未使用。Filter 处理程序需要 FilterStart，Catch 处理程序需要 Catch 类型。</value>
+  </data>
+<data name="Recreated_3264">
+    <value>验证</value>
+  </data>
+<data name="Recreated_3265">
+    <value>方法体中发现的问题。存在任何错误时无法应用；警告（例如不可达指令）不会阻止应用。单击“转到”以选择对应指令。</value>
+  </data>
+<data name="Recreated_3266">
+    <value>严重程度</value>
+  </data>
+<data name="Recreated_3267">
+    <value>问题</value>
+  </data>
+<data name="Recreated_3268">
+    <value>转到</value>
+  </data>
+<data name="Recreated_3269">
+    <value>将所选指令（或整个方法）的原始 IL 字节复制为十六进制</value>
+  </data>
+<data name="Recreated_3270">
+    <value>编辑 switch 目标</value>
+  </data>
+<data name="Recreated_3271">
+    <value>switch 目标（每个 case 一个，按顺序）:</value>
+  </data>
+<data name="Recreated_3272">
+    <value>选择目标指令</value>
+  </data>
+<data name="Recreated_3273">
+    <value>添加目标</value>
+  </data>
+<data name="Recreated_3274">
+    <value>选择元数据标记</value>
+  </data>
+<data name="Recreated_3275">
+    <value>选择元数据标记</value>
+  </data>
+<data name="Recreated_3276">
+    <value>按标记、类别或成员名称筛选。</value>
+  </data>
+<data name="Recreated_3277">
+    <value>筛选（0x06000001、名称、类别）…</value>
+  </data>
+<data name="Recreated_3278">
+    <value>撤销 (Ctrl+Z)</value>
+  </data>
+<data name="Recreated_3279">
+    <value>重做 (Ctrl+Y)</value>
+  </data>
+<data name="Recreated_3280">
+    <value>还原原始代码</value>
+  </data>
+<data name="Recreated_3281">
+    <value>还原原始源文件</value>
+  </data>
+<data name="Recreated_3282">
+    <value>仅匹配整词（Unicode 标识符边界）</value>
+  </data>
+<data name="Recreated_3283">
+    <value>将查询解释为正则表达式</value>
+  </data>
+<data name="Recreated_3284">
+    <value>上一个匹配项</value>
+  </data>
+<data name="Recreated_3285">
+    <value>下一个匹配项</value>
+  </data>
+<data name="Recreated_3286">
+    <value>正在反编译</value>
+  </data>
+<data name="Recreated_3287">
+    <value>筛选诊断（代码、消息、文件）</value>
+  </data>
+<data name="Recreated_3288">
+    <value>按代码、描述或文件名筛选诊断</value>
+  </data>
+<data name="Recreated_3289">
+    <value>全部复制</value>
+  </data>
+<data name="Recreated_3290">
+    <value>将所有诊断复制到剪贴板</value>
+  </data>
+<data name="Recreated_3291">
+    <value>代码</value>
+  </data>
+<data name="Recreated_3292">
+    <value>描述</value>
+  </data>
+<data name="Recreated_3293">
+    <value>行</value>
+  </data>
+<data name="Recreated_3294">
+    <value>选择要编辑的文档</value>
+  </data>
+<data name="Recreated_3295">
+    <value>添加程序集引用 (Ctrl+O)</value>
+  </data>
+<data name="Recreated_3296">
+    <value>添加程序集引用 (GAC) (Ctrl+Shift+O)</value>
+  </data>
+<data name="Recreated_3297">
+    <value>添加源代码 (Ctrl+Shift+A)</value>
+  </data>
+<data name="Recreated_3298">
+    <value>正在编译...</value>
+  </data>
+<data name="Recreated_3299">
+    <value>Ctrl+Enter / F6 编译 · F4 下一个错误 · Shift+F4 上一个</value>
+  </data>
+<data name="Recreated_3300">
+    <value>编译</value>
+  </data>
+<data name="Recreated_3301">
+    <value>创建程序集</value>
+  </data>
+<data name="Recreated_3302">
+    <value>简单名称（不含路径）</value>
+  </data>
+<data name="Recreated_3303">
+    <value>输出路径</value>
+  </data>
+<data name="Recreated_3304">
+    <value>虚拟文件路径</value>
+  </data>
+<data name="Recreated_3305">
+    <value>选择输出文件</value>
+  </data>
+<data name="Recreated_3306">
+    <value>CLR 版本</value>
+  </data>
+<data name="Recreated_3307">
+    <value>新建 MVID</value>
+  </data>
+<data name="Recreated_3308">
+    <value>进程架构</value>
+  </data>
+<data name="Recreated_3309">
+    <value>程序集自定义特性</value>
+  </data>
+<data name="Recreated_3310">
+    <value>添加程序集特性</value>
+  </data>
+<data name="Recreated_3311">
+    <value>程序集安全性声明</value>
+  </data>
+<data name="Recreated_3312">
+    <value>创建</value>
+  </data>
+<data name="Recreated_3313">
+    <value>添加类型</value>
+  </data>
+<data name="Recreated_3314">
+    <value>新类型名称</value>
+  </data>
+<data name="Recreated_3315">
+    <value>命名空间（全局请留空）</value>
+  </data>
+<data name="Recreated_3316">
+    <value>可访问性</value>
+  </data>
+<data name="Recreated_3317">
+    <value>公共</value>
+  </data>
+<data name="Recreated_3318">
+    <value>内部</value>
+  </data>
+<data name="Recreated_3319">
+    <value>受保护</value>
+  </data>
+<data name="Recreated_3320">
+    <value>受保护内部</value>
+  </data>
+<data name="Recreated_3321">
+    <value>私有</value>
+  </data>
+<data name="Recreated_3322">
+    <value>基类型</value>
+  </data>
+<data name="Recreated_3323">
+    <value>可选基类型或接口</value>
+  </data>
+<data name="Recreated_3324">
+    <value>分部</value>
+  </data>
+<data name="Recreated_3325">
+    <value>保存模块</value>
+  </data>
+<data name="Recreated_3326">
+    <value>保存 PDB 文件(_P)</value>
+  </data>
+<data name="Recreated_3327">
+    <value>混合模式模块(_M)</value>
+  </data>
+<data name="Recreated_3328">
+    <value>如果是混合模式模块（例如 C++/.NET），则应勾选此项。单击此复选框时，大多数选项会被重新初始化。</value>
+  </data>
+<data name="Recreated_3329">
+    <value>共享方法体(_B)</value>
+  </data>
+<data name="Recreated_3330">
+    <value>具有完全相同代码的 .NET 方法会共享方法体。输出文件会略小。</value>
+  </data>
+<data name="Recreated_3331">
+    <value>模块类型(_T)</value>
+  </data>
+<data name="Recreated_3332">
+    <value>文件名(_F)</value>
+  </data>
+<data name="Recreated_3333">
+    <value>选择目标文件</value>
+  </data>
+<data name="Recreated_3334">
+    <value>如果目标文件已存在，则创建 .bak 备份</value>
+  </data>
+<data name="Recreated_3335">
+    <value>Win32 资源</value>
+  </data>
+<data name="Recreated_3336">
+    <value>从模块中选择…</value>
+  </data>
+<data name="Recreated_3337">
+    <value>使用当前模块</value>
+  </data>
+<data name="Recreated_3338">
+    <value>如果此程序集安装在 GAC 中，则运行 NGEN.exe</value>
+  </data>
+<data name="Recreated_3339">
+    <value>元数据写入器选项</value>
+  </data>
+<data name="Recreated_3340">
+    <value>保留所有元数据标记(_P)</value>
+  </data>
+<data name="Recreated_3341">
+    <value>如果文件仍被混淆，可能需要保留 RID</value>
+  </data>
+<data name="Recreated_3342">
+    <value>类型引用(_T)</value>
+  </data>
+<data name="Recreated_3343">
+    <value>类型定义(_Y)</value>
+  </data>
+<data name="Recreated_3344">
+    <value>字段(_F)</value>
+  </data>
+<data name="Recreated_3345">
+    <value>方法(_H)</value>
+  </data>
+<data name="Recreated_3346">
+    <value>参数(_A)</value>
+  </data>
+<data name="Recreated_3347">
+    <value>成员引用(_M)</value>
+  </data>
+<data name="Recreated_3348">
+    <value>独立签名(_I)</value>
+  </data>
+<data name="Recreated_3349">
+    <value>事件(_E)</value>
+  </data>
+<data name="Recreated_3350">
+    <value>属性(_E)</value>
+  </data>
+<data name="Recreated_3351">
+    <value>类型规格(_P)</value>
+  </data>
+<data name="Recreated_3352">
+    <value>方法规格(_D)</value>
+  </data>
+<data name="Recreated_3353">
+    <value>保留堆偏移量</value>
+  </data>
+<data name="Recreated_3354">
+    <value>即使为空也创建堆</value>
+  </data>
+<data name="Recreated_3355">
+    <value>其他选项</value>
+  </data>
+<data name="Recreated_3356">
+    <value>保留额外签名数据(_X)</value>
+  </data>
+<data name="Recreated_3357">
+    <value>保留签名之后的任何额外数据。某些混淆器会在那里放置数据。</value>
+  </data>
+<data name="Recreated_3358">
+    <value>保留旧的 MaxStack 值(_K)</value>
+  </data>
+<data name="Recreated_3359">
+    <value>使用方法中的 MaxStack 值，而不是计算新的 MaxStack 值。如果方法仍被混淆则需要此项。</value>
+  </data>
+<data name="Recreated_3360">
+    <value>复制未知元数据流(_W)</value>
+  </data>
+<data name="Recreated_3361">
+    <value>元数据标头选项</value>
+  </data>
+<data name="Recreated_3362">
+    <value>签名(_S)</value>
+  </data>
+<data name="Recreated_3363">
+    <value>版本字符串(_V)</value>
+  </data>
+<data name="Recreated_3364">
+    <value>主版本号(_M)</value>
+  </data>
+<data name="Recreated_3365">
+    <value>次版本号(_R)</value>
+  </data>
+<data name="Recreated_3366">
+    <value>预留1(_1)</value>
+  </data>
+<data name="Recreated_3367">
+    <value>预留2(_2)</value>
+  </data>
+<data name="Recreated_3368">
+    <value>存储标志(_T)</value>
+  </data>
+<data name="Recreated_3369">
+    <value>留空或仅设置为 0。任何其他值都会导致程序集崩溃。</value>
+  </data>
+<data name="Recreated_3370">
+    <value>表堆选项</value>
+  </data>
+<data name="Recreated_3371">
+    <value>主版本号(_A)</value>
+  </data>
+<data name="Recreated_3372">
+    <value>次版本号(_I)</value>
+  </data>
+<data name="Recreated_3373">
+    <value>预留1(_E)</value>
+  </data>
+<data name="Recreated_3374">
+    <value>额外数据(_D)</value>
+  </data>
+<data name="Recreated_3375">
+    <value>Log2Rid(_L)</value>
+  </data>
+<data name="Recreated_3376">
+    <value>包含已删除的行(_H)</value>
+  </data>
+<data name="Recreated_3377">
+    <value>使用 #- 表(_U)</value>
+  </data>
+<data name="Recreated_3378">
+    <value>强制大列(_F)</value>
+  </data>
+<data name="Recreated_3379">
+    <value>运行时主版本号(_M)</value>
+  </data>
+<data name="Recreated_3380">
+    <value>运行时次版本号(_R)</value>
+  </data>
+<data name="Recreated_3381">
+    <value>入口点(_E)</value>
+  </data>
+<data name="Recreated_3382">
+    <value>添加 PE 校验和(_A)</value>
+  </data>
+<data name="Recreated_3383">
+    <value>添加 MVID 节区(_A)</value>
+  </data>
+<data name="Recreated_3384">
+    <value>目标机器(_M)</value>
+  </data>
+<data name="Recreated_3385">
+    <value>子系统(_S)</value>
+  </data>
+<data name="Recreated_3386">
+    <value>可执行映像(_E)</value>
+  </data>
+<data name="Recreated_3387">
+    <value>大地址感知(_L)</value>
+  </data>
+<data name="Recreated_3388">
+    <value>32 位机器(_3)</value>
+  </data>
+<data name="Recreated_3389">
+    <value>DLL(_D)</value>
+  </data>
+<data name="Recreated_3390">
+    <value>时间日期戳(_T)</value>
+  </data>
+<data name="Recreated_3391">
+    <value>RVA 和大小数量(_N)</value>
+  </data>
+<data name="Recreated_3392">
+    <value>另存程序集 — dnSpy Next</value>
+  </data>
+<data name="Recreated_3393">
+    <value>另存程序集</value>
+  </data>
+<data name="Recreated_3394">
+    <value>目标文件</value>
+  </data>
+<data name="Recreated_3395">
+    <value>内存中的所有更改 — 重命名的元数据、Roslyn 编译的 C# 编辑以及汇编后的 IL — 都会写入保存的副本。元数据表会被保留。</value>
+  </data>
+<data name="Recreated_3396">
+    <value>使用原始路径</value>
+  </data>
+<data name="Recreated_3397">
+    <value>文件夹</value>
+  </data>
+<data name="Recreated_3398">
+    <value>目标文件夹</value>
+  </data>
+<data name="Recreated_3399">
+    <value>选择目标文件夹</value>
+  </data>
+<data name="Recreated_3400">
+    <value>解决方案</value>
+  </data>
+<data name="Recreated_3401">
+    <value>解决方案文件名</value>
+  </data>
+<data name="Recreated_3402">
+    <value>创建解决方案</value>
+  </data>
+<data name="Recreated_3403">
+    <value>项目 GUID</value>
+  </data>
+<data name="Recreated_3404">
+    <value>解包资源</value>
+  </data>
+<data name="Recreated_3405">
+    <value>创建 .resx 文件</value>
+  </data>
+<data name="Recreated_3406">
+    <value>将 BAML 反编译为 XAML</value>
+  </data>
+<data name="Recreated_3407">
+    <value>使用 SDK 风格项目格式</value>
+  </data>
+<data name="Recreated_3408">
+    <value>不引用标准库</value>
+  </data>
+<data name="Recreated_3409">
+    <value>在 Visual Studio 中打开项目</value>
+  </data>
+<data name="Recreated_3410">
+    <value>使用系统默认应用程序打开生成的解决方案或项目。</value>
+  </data>
+<data name="Recreated_3411">
+    <value>导出项目时发生错误:</value>
+  </data>
+<data name="Recreated_3412">
+    <value>导出完成，但出现警告:</value>
+  </data>
+<data name="Recreated_3413">
+    <value>导出</value>
+  </data>
+<data name="Recreated_3414">
+    <value>选择类型</value>
+  </data>
+<data name="Recreated_3415">
+    <value>筛选类型…</value>
+  </data>
+<data name="Recreated_3416">
+    <value>类型签名</value>
+  </data>
+<data name="Recreated_3417">
+    <value>泛型参数（以逗号分隔）</value>
+  </data>
+<data name="Recreated_3418">
+    <value>数组</value>
+  </data>
+<data name="Recreated_3419">
+    <value>指针 (*)</value>
+  </data>
+<data name="Recreated_3420">
+    <value>按引用 (ref)</value>
+  </data>
+<data name="Recreated_3421">
+    <value>元数据标记（十六进制或十进制，例如 0x06000021）:</value>
+  </data>
+<data name="Recreated_3422">
+    <value>行 [, 列]（从 1 开始；例如 40 或 40,5）:</value>
+  </data>
+<data name="Recreated_3423">
+    <value>转到元数据表行</value>
+  </data>
+<data name="Recreated_3424">
+    <value>元数据表行或标记（例如 TypeDef 6、0x02000006 或 02000006）:</value>
+  </data>
+<data name="Recreated_3425">
+    <value>TypeDef 6 或 0x02000006</value>
+  </data>
+<data name="Recreated_3426">
+    <value>否</value>
+  </data>
+<data name="Recreated_3427">
+    <value>是</value>
+  </data>
+<data name="Recreated_3428">
+    <value>添加程序集引用 (GAC)</value>
+  </data>
+<data name="Recreated_3429">
+    <value>选择一个或多个运行时程序集作为引用添加:</value>
+  </data>
+<data name="Recreated_3430">
+    <value>搜索程序集</value>
+  </data>
+<data name="Recreated_3431">
+    <value>按名称或路径筛选程序集</value>
+  </data>
+<data name="Recreated_3432">
+    <value>在前面添加指令</value>
+  </data>
+<data name="Recreated_3433">
+    <value>在后面添加指令</value>
+  </data>
+<data name="Recreated_3434">
+    <value>移除指令</value>
+  </data>
+<data name="Recreated_3435">
+    <value>移除指令并添加 pop</value>
+  </data>
+<data name="Recreated_3436">
+    <value>复制元数据标记</value>
+  </data>
+<data name="Recreated_3437">
+    <value>复制 RVA</value>
+  </data>
+<data name="Recreated_3438">
+    <value>复制文件偏移</value>
+  </data>
+<data name="Recreated_3439">
+    <value>空操作</value>
+  </data>
+<data name="Recreated_3440">
+    <value>多重空操作</value>
+  </data>
+<data name="Recreated_3441">
+    <value>转换为弹出+分支</value>
+  </data>
+<data name="Recreated_3442">
+    <value>移除+弹出</value>
+  </data>
+<data name="Recreated_3443">
+    <value>添加</value>
+  </data>
+<data name="Recreated_3444">
+    <value>继续</value>
+  </data>
+<data name="Recreated_3445">
+    <value>请输入一个值。</value>
+  </data>
+<data name="Recreated_3446">
+    <value>选择要添加的指令。</value>
+  </data>
+<data name="Recreated_3447">
+    <value>没有匹配的条目。</value>
+  </data>
+<data name="Recreated_3448">
+    <value>{0} 项</value>
+  </data>
+<data name="Recreated_3449">
+    <value> — 已选择 {0}</value>
+  </data>
+<data name="Recreated_3450">
+    <value>{0} 个字体</value>
+  </data>
+<data name="Recreated_3451">
+    <value>无效标记: {0}</value>
+  </data>
+<data name="Recreated_3452">
+    <value> （未加载定义；显示元数据行）</value>
+  </data>
+<data name="Recreated_3453">
+    <value>解析为 {0}{1}</value>
+  </data>
+<data name="Recreated_3454">
+    <value>标记 {0}</value>
+  </data>
+<data name="Recreated_3455">
+    <value>未找到标记 {0}。</value>
+  </data>
+<data name="Recreated_3456">
+    <value>{0} 行 {1} → {2}{3}</value>
+  </data>
+<data name="Recreated_3457">
+    <value>名称为必填项。</value>
+  </data>
+<data name="Recreated_3458">
+    <value>名称必须是有效的 C# 标识符。</value>
+  </data>
+<data name="Recreated_3459">
+    <value>命名空间必须是有效的 C# 命名空间。</value>
+  </data>
+<data name="Recreated_3460">
+    <value>基类型不是有效的类型名称。</value>
+  </data>
+<data name="Recreated_3461">
+    <value>请选择或输入类型名称。</value>
+  </data>
+<data name="Recreated_3462">
+    <value>System.Void 只能用作返回类型。</value>
+  </data>
+<data name="Recreated_3463">
+    <value>转到地址</value>
+  </data>
+<data name="Recreated_3464">
+    <value>地址 / 标记 / 表行</value>
+  </data>
+<data name="Recreated_3465">
+    <value>选择范围</value>
+  </data>
+<data name="Recreated_3466">
+    <value>模式</value>
+  </data>
+<data name="Recreated_3467">
+    <value>地址</value>
+  </data>
+<data name="Recreated_3468">
+    <value>范围长度必须是正数。</value>
+  </data>
+<data name="Recreated_3469">
+    <value>偏移 0x{0:X} 超出缓冲区范围（长度 0x{1:X}）。</value>
+  </data>
+<data name="Recreated_3470">
+    <value>偏移: 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_3471">
+    <value>偏移: 0x{0:X} ({1}) — {2}</value>
+  </data>
+<data name="Recreated_3472">
+    <value>请输入地址。</value>
+  </data>
+<data name="Recreated_3473">
+    <value>请输入十进制或 0x 前缀的十六进制地址。</value>
+  </data>
+<data name="Recreated_3474">
+    <value>请输入十进制或 0x 前缀的 RVA。</value>
+  </data>
+<data name="Recreated_3475">
+    <value>RVA 0x{0:X} -&gt; 文件偏移 0x{1:X}</value>
+  </data>
+<data name="Recreated_3476">
+    <value>请输入有效位置，或留空以使用当前插入符位置。</value>
+  </data>
+<data name="Recreated_3477">
+    <value>当前位置</value>
+  </data>
+<data name="Recreated_3478">
+    <value>请输入 0 到 100 之间的百分比。</value>
+  </data>
+<data name="Recreated_3479">
+    <value>百分比必须介于 0 和 100 之间。</value>
+  </data>
+<data name="Recreated_3480">
+    <value>请输入十进制或 0x 前缀的元数据标记。</value>
+  </data>
+<data name="Recreated_3481">
+    <value>在此映像中未找到标记 0x{0:X8}。</value>
+  </data>
+<data name="Recreated_3482">
+    <value>请输入表行（例如 TypeDef 6 或 0x02000006）。</value>
+  </data>
+<data name="Recreated_3483">
+    <value>在此映像中未找到元数据行“{0}”。</value>
+  </data>
+<data name="Recreated_3484">
+    <value>不支持的“转到”模式。</value>
+  </data>
+<data name="Recreated_3485">
+    <value>另存程序集 — {0}</value>
+  </data>
+<data name="Recreated_3486">
+    <value>存在内存中的编辑</value>
+  </data>
+<data name="Recreated_3487">
+    <value>没有待处理的更改（将保存已加载模块的副本）</value>
+  </data>
+<data name="Recreated_3488">
+    <value>请输入目标文件路径。</value>
+  </data>
+<data name="Recreated_3489">
+    <value>无效路径: {0}</value>
+  </data>
+<data name="Recreated_3490">
+    <value>目标路径是一个目录。请输入文件名。</value>
+  </data>
+<data name="Recreated_3491">
+    <value>无法创建备份: {0}</value>
+  </data>
+<data name="Recreated_3492">
+    <value>保存模块选项</value>
+  </data>
+<data name="Recreated_3493">
+    <value>无效文件名: {0}</value>
+  </data>
+<data name="Recreated_3494">
+    <value>文件名指向一个目录。</value>
+  </data>
+<data name="Recreated_3495">
+    <value>保存失败。</value>
+  </data>
+<data name="Recreated_3496">
+    <value>保存模块</value>
+  </data>
+<data name="Recreated_3497">
+    <value>选项…</value>
+  </data>
+<data name="Recreated_3498">
+    <value>全部保存</value>
+  </data>
+<data name="Recreated_3499">
+    <value>即将保存的文件:</value>
+  </data>
+<data name="Recreated_3500">
+    <value>正在写入 {0}</value>
+  </data>
+<data name="Recreated_3501">
+    <value>无效文件名。</value>
+  </data>
+<data name="Recreated_3502">
+    <value>错误: {0}</value>
+  </data>
+<data name="Recreated_3503">
+    <value>已保存</value>
+  </data>
+<data name="Recreated_3504">
+    <value>已修改</value>
+  </data>
+<data name="Recreated_3505">
+    <value>未更改</value>
+  </data>
+<data name="Recreated_3506">
+    <value>无效文件名</value>
+  </data>
+<data name="Recreated_3507">
+    <value>只能在已加载时保存</value>
+  </data>
+<data name="Recreated_3508">
+    <value>文件 #{0} ({1}) 有错误</value>
+  </data>
+<data name="Recreated_3509">
+    <value>文件名为空</value>
+  </data>
+<data name="Recreated_3510">
+    <value> -- 通过编辑选项修复错误。</value>
+  </data>
+<data name="Recreated_3511">
+    <value>正在写入 {0}…</value>
+  </data>
+<data name="Recreated_3512">
+    <value>错误: 无法写入 {0}</value>
+  </data>
+<data name="Recreated_3513">
+    <value>已保存 {0}</value>
+  </data>
+<data name="Recreated_3514">
+    <value>已取消</value>
+  </data>
+<data name="Recreated_3515">
+    <value>保存已取消。</value>
+  </data>
+<data name="Recreated_3516">
+    <value>所有文件已写入。</value>
+  </data>
+<data name="Recreated_3517">
+    <value>值超出范围</value>
+  </data>
+<data name="Recreated_3518">
+    <value>默认（模块当前的 Win32 资源）</value>
+  </data>
+<data name="Recreated_3519">
+    <value>替换的 Win32 资源树</value>
+  </data>
+<data name="Recreated_3520">
+    <value>没有为此模块加载调试符号 (PDB)。</value>
+  </data>
+<data name="Recreated_3521">
+    <value>选择 Win32 资源模块</value>
+  </data>
+<data name="Recreated_3522">
+    <value>所选模块没有 Win32 资源。</value>
+  </data>
+<data name="Recreated_3523">
+    <value>无法加载 Win32 资源: {0}</value>
+  </data>
+<data name="Recreated_3524">
+    <value>VersionString 过长</value>
+  </data>
+<data name="Recreated_3525">
+    <value>控制台</value>
+  </data>
+<data name="Recreated_3526">
+    <value>网络模块</value>
+  </data>
+<data name="Recreated_3527">
+    <value>BAML 反编译失败。</value>
+  </data>
+<data name="Recreated_3528">
+    <value>搜索按程序集名称、版本、公司、文件版本和路径筛选。按 Ctrl+F 聚焦搜索框。</value>
+  </data>
+<data name="Recreated_3529">
+    <value>已选择 {0} 个程序集</value>
+  </data>
+<data name="Recreated_3530">
+    <value>名称: {0}</value>
+  </data>
+<data name="Recreated_3531">
+    <value>（未知）</value>
+  </data>
+<data name="Recreated_3532">
+    <value>版本: {0}</value>
+  </data>
+<data name="Recreated_3533">
+    <value>文件版本: {0}</value>
+  </data>
+<data name="Recreated_3534">
+    <value>公司: {0}</value>
+  </data>
+<data name="Recreated_3535">
+    <value>路径: {0}</value>
+  </data>
+<data name="Recreated_3536">
+    <value>... 以及另外 {0} 个</value>
+  </data>
+<data name="Recreated_3537">
+    <value>1 个程序集 · 显示 {0}</value>
+  </data>
+<data name="Recreated_3538">
+    <value>{0:N0} 个程序集 · 显示 {1:N0}</value>
+  </data>
+<data name="Recreated_3539">
+    <value>（无）</value>
+  </data>
+<data name="Recreated_3540">
+    <value>整数</value>
+  </data>
+<data name="Recreated_3541">
+    <value>浮点数</value>
+  </data>
+<data name="Recreated_3542">
+    <value>字符串</value>
+  </data>
+<data name="Recreated_3543">
+    <value>字段标记</value>
+  </data>
+<data name="Recreated_3544">
+    <value>方法标记</value>
+  </data>
+<data name="Recreated_3545">
+    <value>元数据标记</value>
+  </data>
+<data name="Recreated_3546">
+    <value>类型标记</value>
+  </data>
+<data name="Recreated_3547">
+    <value>调用点签名标记</value>
+  </data>
+<data name="Recreated_3548">
+    <value>目标指令</value>
+  </data>
+<data name="Recreated_3549">
+    <value>目标指令</value>
+  </data>
+<data name="Recreated_3550">
+    <value>局部变量</value>
+  </data>
+<data name="Recreated_3551">
+    <value>参数</value>
+  </data>
+<data name="Recreated_3552">
+    <value>编辑 ({0})</value>
+  </data>
+<data name="Recreated_3553">
+    <value>字符串…</value>
+  </data>
+<data name="Recreated_3554">
+    <value>已移除</value>
+  </data>
+<data name="Recreated_3555">
+    <value>应为 8 位有符号整数（sbyte）。</value>
+  </data>
+<data name="Recreated_3556">
+    <value>应为 8 位无符号整数（byte）。</value>
+  </data>
+<data name="Recreated_3557">
+    <value>应为 32 位整数（int32/uint32）。</value>
+  </data>
+<data name="Recreated_3558">
+    <value>应为 64 位整数（int64/uint64）。</value>
+  </data>
+<data name="Recreated_3559">
+    <value>应为 32 位浮点数。</value>
+  </data>
+<data name="Recreated_3560">
+    <value>应为 64 位浮点数。</value>
+  </data>
+<data name="Recreated_3561">
+    <value>此操作数类型通过操作数选择器编辑。</value>
+  </data>
+<data name="Recreated_3562">
+    <value>请输入元数据标记（0x...）或成员名称。</value>
+  </data>
+<data name="Recreated_3563">
+    <value>“{0}”不是有效的元数据标记或成员名称。</value>
+  </data>
+<data name="Recreated_3564">
+    <value>“{0}”匹配 {1} 个成员；请输入标记或使用选择器。</value>
+  </data>
+<data name="Recreated_3565">
+    <value>错误</value>
+  </data>
+<data name="Recreated_3566">
+    <value>警告</value>
+  </data>
+<data name="Recreated_3567">
+    <value>IL（CIL）</value>
+  </data>
+<data name="Recreated_3568">
+    <value>本机</value>
+  </data>
+<data name="Recreated_3569">
+    <value>HeaderSize 必须是 0 到 255 之间的整数。</value>
+  </data>
+<data name="Recreated_3570">
+    <value>值必须是十六进制（0x...）或十进制的无符号 32 位整数。</value>
+  </data>
+<data name="Recreated_3571">
+    <value>未选择指令</value>
+  </data>
+<data name="Recreated_3572">
+    <value>指令 #{0}，位于 IL_{1:X4}</value>
+  </data>
+<data name="Recreated_3573">
+    <value>MaxStack 必须是 0 到 65535 之间的整数。</value>
+  </data>
+<data name="Recreated_3574">
+    <value>未发现问题。</value>
+  </data>
+<data name="Recreated_3575">
+    <value>{0} 个错误，{1} 个警告</value>
+  </data>
+<data name="Recreated_3576">
+    <value>签名编辑失败。</value>
+  </data>
+<data name="Recreated_3577">
+    <value>已更新签名: {0}</value>
+  </data>
+<data name="Recreated_3578">
+    <value>创建 {0} 失败。</value>
+  </data>
+<data name="Recreated_3579">
+    <value>已创建 {0}: {1}</value>
+  </data>
+<data name="Recreated_3580">
+    <value>已移除指令并添加弹出指令。</value>
+  </data>
+<data name="Recreated_3581">
+    <value>已移除 {0} 条指令并添加弹出指令。</value>
+  </data>
+<data name="Recreated_3582">
+    <value>无法解析元数据标记 0x{0:X8}。</value>
+  </data>
+<data name="Recreated_3583">
+    <value>操作数必须是字段。</value>
+  </data>
+<data name="Recreated_3584">
+    <value>操作数必须是方法。</value>
+  </data>
+<data name="Recreated_3585">
+    <value>操作数必须是类型、方法或字段。</value>
+  </data>
+<data name="Recreated_3586">
+    <value>操作数必须是类型。</value>
+  </data>
+<data name="Recreated_3587">
+    <value>操作数必须是方法签名（StandAloneSig 标记）。</value>
+  </data>
+<data name="Recreated_3588">
+    <value>操作数必须是方法签名。</value>
+  </data>
+<data name="Recreated_3589">
+    <value>操作数无效。</value>
+  </data>
+<data name="Recreated_3590">
+    <value>标记导入失败。</value>
+  </data>
+<data name="Recreated_3591">
+    <value>没有可复制的内容 ({0})。</value>
+  </data>
+<data name="Recreated_3592">
+    <value>已复制 {0}。</value>
+  </data>
+<data name="Recreated_3593">
+    <value>个元数据标记</value>
+  </data>
+<data name="Recreated_3594">
+    <value>个指令 RVA</value>
+  </data>
+<data name="Recreated_3595">
+    <value>个指令文件偏移</value>
+  </data>
+<data name="Recreated_3596">
+    <value>没有匹配项</value>
+  </data>
+<data name="Recreated_3597">
+    <value>{0} 个匹配项</value>
+  </data>
+<data name="Recreated_3598">
+    <value>已有应用操作正在运行。</value>
+  </data>
+<data name="Recreated_3599">
+    <value>此方法无法编辑。</value>
+  </data>
+<data name="Recreated_3600">
+    <value>方法体验证失败。</value>
+  </data>
+<data name="Recreated_3601">
+    <value>指令 {0}: {1}</value>
+  </data>
+<data name="Recreated_3602">
+    <value>方法体验证失败: {0}</value>
+  </data>
+<data name="Recreated_3603">
+    <value>方法体编辑失败。</value>
+  </data>
+<data name="Recreated_3604">
+    <value>已将 IL 更改应用到 {0}。</value>
+  </data>
+<data name="Recreated_3605">
+    <value>信息</value>
+  </data>
+<data name="Recreated_3606">
+    <value>{0}（已生成）</value>
+  </data>
+<data name="Recreated_3607">
+    <value>正在加载…</value>
+  </data>
+<data name="Recreated_3610">
+    <value>编译以检查错误。</value>
+  </data>
+<data name="Recreated_3611">
+    <value>添加类成员 - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3612">
+    <value>添加类成员 — {0} ({1})</value>
+  </data>
+<data name="Recreated_3613">
+    <value>{0} · 添加类成员</value>
+  </data>
+<data name="Recreated_3614">
+    <value>添加类成员</value>
+  </data>
+<data name="Recreated_3615">
+    <value>编辑代码 - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3616">
+    <value>编辑方法 — {0}.{1} ({2})</value>
+  </data>
+<data name="Recreated_3617">
+    <value>{0} · 编辑方法</value>
+  </data>
+<data name="Recreated_3618">
+    <value>编辑方法</value>
+  </data>
+<data name="Recreated_3619">
+    <value>编辑类 - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3620">
+    <value>编辑类 — {0} ({1})</value>
+  </data>
+<data name="Recreated_3621">
+    <value>{0} · 编辑类</value>
+  </data>
+<data name="Recreated_3622">
+    <value>编辑类</value>
+  </data>
+<data name="Recreated_3623">
+    <value>添加类 - {0}</value>
+  </data>
+<data name="Recreated_3624">
+    <value>添加类 — {0} ({1})</value>
+  </data>
+<data name="Recreated_3625">
+    <value>{0} · 添加类</value>
+  </data>
+<data name="Recreated_3626">
+    <value>添加类</value>
+  </data>
+<data name="Recreated_3627">
+    <value>编辑程序集特性 - {0}</value>
+  </data>
+<data name="Recreated_3628">
+    <value>编辑程序集特性 — {0} ({1})</value>
+  </data>
+<data name="Recreated_3629">
+    <value>{0} · 编辑程序集特性</value>
+  </data>
+<data name="Recreated_3630">
+    <value>编辑程序集特性</value>
+  </data>
+<data name="Recreated_3631">
+    <value>全部 ({0})</value>
+  </data>
+<data name="Recreated_3632">
+    <value>错误 ({0})</value>
+  </data>
+<data name="Recreated_3633">
+    <value>警告 ({0})</value>
+  </data>
+<data name="Recreated_3634">
+    <value>已还原原始代码。</value>
+  </data>
+<data name="Recreated_3635">
+    <value>已还原原始 {0} 源文件。</value>
+  </data>
+<data name="Recreated_3636">
+    <value>严重程度	代码	描述	文件	行</value>
+  </data>
+<data name="Recreated_3637">
+    <value>添加源代码</value>
+  </data>
+<data name="Recreated_3638">
+    <value>未找到程序集引用: {0}</value>
+  </data>
+<data name="Recreated_3639">
+    <value>已添加 {0} 个程序集引用。</value>
+  </data>
+<data name="Recreated_3640">
+    <value>已向 {1} 编辑器添加 {0} 个程序集引用。</value>
+  </data>
+<data name="Recreated_3641">
+    <value>未找到源文件: {0}</value>
+  </data>
+<data name="Recreated_3642">
+    <value>读取源文件“{0}”失败: {1}</value>
+  </data>
+<data name="Recreated_3643">
+    <value>已添加 {0} 个源文档。</value>
+  </data>
+<data name="Recreated_3644">
+    <value>已向 {1} 编辑器添加 {0} 个源文档。</value>
+  </data>
+<data name="Recreated_3645">
+    <value>IntelliSense 不可用: {0}</value>
+  </data>
+<data name="Recreated_3646">
+    <value>{0} IntelliSense 失败: {1}</value>
+  </data>
+<data name="Recreated_3647">
+    <value>{0} 编辑不可用：未加载程序集编辑器扩展（{1} 编译器）。</value>
+  </data>
+<data name="Recreated_3648">
+    <value>{0} 编译器不可用 — “编译”已禁用。</value>
+  </data>
+<data name="Recreated_3649">
+    <value>准备 {0} 源文件失败: {1}</value>
+  </data>
+<data name="Recreated_3650">
+    <value>{0} — 按“编译”(Ctrl+Enter) 以应用更改。</value>
+  </data>
+<data name="Recreated_3651">
+    <value>正在编译…</value>
+  </data>
+<data name="Recreated_3652">
+    <value>编译已取消。</value>
+  </data>
+<data name="Recreated_3653">
+    <value>编译失败</value>
+  </data>
+<data name="Recreated_3654">
+    <value>编译完成，用时 {0:0} ms</value>
+  </data>
+<data name="Recreated_3655">
+    <value>编译失败: {0} 个错误，{1} 个警告</value>
+  </data>
+<data name="Recreated_3656">
+    <value>{0} 编译失败: {1} 个错误，{2} 个警告（{3:0} ms）</value>
+  </data>
+<data name="Recreated_3657">
+    <value>编译成功，用时 {0:0} ms</value>
+  </data>
+<data name="Recreated_3658">
+    <value>已编译并应用 {0} ({1})，用时 {2:0} ms</value>
+  </data>
+<data name="Recreated_3659">
+    <value>已应用 {0} 更改，但刷新主窗口失败: {1}</value>
+  </data>
+<data name="Recreated_3660">
+    <value>编译失败: {0}</value>
+  </data>
+<data name="Recreated_3661">
+    <value>{0} 编译失败: {1}</value>
+  </data>
+<data name="Recreated_3662">
+    <value>已修改 — 请编译以应用更改。</value>
+  </data>
+<data name="Recreated_3663">
+    <value>没有诊断 — 代码编译无误。</value>
+  </data>
+<data name="Recreated_3664">
+    <value>没有符合所选筛选条件的诊断。</value>
+  </data>
+<data name="Recreated_3665">
+    <value>正在自动编译…</value>
+  </data>
+<data name="Recreated_3666">
+    <value>自动编译完成，用时 {0:0} ms</value>
+  </data>
+<data name="Recreated_3667">
+    <value>自动编译失败: {0} 个错误，{1} 个警告</value>
+  </data>
+<data name="Recreated_3668">
+    <value>自动编译: 没有诊断（{0:0} ms）</value>
+  </data>
+<data name="Recreated_3669">
+    <value>自动编译: {0} 个错误，{1} 个警告</value>
+  </data>
+<data name="Recreated_3670">
+    <value>（已生成）</value>
+  </data>
+<data name="Recreated_3672">
+    <value>无结果</value>
+  </data>
+<data name="Recreated_3674">
+    <value>（已回绕到开头）</value>
+  </data>
+<data name="Recreated_3675">
+    <value>（已回绕到末尾）</value>
+  </data>
+<data name="Recreated_3676">
+    <value>选择枚举值</value>
+  </data>
+<data name="Recreated_3677">
+    <value>创建 {0}</value>
+  </data>
+<data name="Recreated_3678">
+    <value>创建 {0} 失败。</value>
+  </data>
+<data name="Recreated_3679">
+    <value>{0} 已存在；保存时将会覆盖它。</value>
+  </data>
+<data name="Recreated_3680">
+    <value>虚拟路径: {0} — 模块会保留在内存中，直到你保存它。</value>
+  </data>
+<data name="Recreated_3681">
+    <value>Mvid 必须是有效的 GUID。</value>
+  </data>
+<data name="Recreated_3682">
+    <value>程序集版本必须是有效的版本（例如 1.0.0.0）。</value>
+  </data>
+<data name="Recreated_3683">
+    <value>公钥必须是位数为偶数的有效十六进制字符串。</value>
+  </data>
+<data name="Recreated_3684">
+    <value>输出路径为必填项。</value>
+  </data>
+<data name="Recreated_3685">
+    <value>无效输出路径: {0}</value>
+  </data>
+<data name="Recreated_3686">
+    <value>输出路径指向一个已存在的目录。</value>
+  </data>
+<data name="Recreated_3687">
+    <value>已从“{0}”加载了一个模块。</value>
+  </data>
+<data name="Recreated_3688">
+    <value>选择参数类型</value>
+  </data>
+<data name="Recreated_3689">
+    <value>选择实参类型</value>
+  </data>
+<data name="Recreated_3690">
+    <value>选择命名实参类型</value>
+  </data>
+<data name="Recreated_3691">
+    <value>选择泛型参数类别</value>
+  </data>
+<data name="Recreated_3692">
+    <value>选择接口类型</value>
+  </data>
+<data name="Recreated_3693">
+    <value>类型“{0}”不是枚举。</value>
+  </data>
+<data name="Recreated_3694">
+    <value>枚举“{0}”没有成员。</value>
+  </data>
+<data name="Recreated_3695">
+    <value>没有可供选择的已加载程序集或程序集引用。</value>
+  </data>
+<data name="Recreated_3696">
+    <value>选择程序集</value>
+  </data>
+<data name="Recreated_3697">
+    <value>打开公钥文件</value>
+  </data>
+<data name="Recreated_3698">
+    <value>选择基类型</value>
+  </data>
+<data name="Recreated_3699">
+    <value>选择事件处理程序类型</value>
+  </data>
+<data name="Recreated_3700">
+    <value>选择返回类型</value>
+  </data>
+<data name="Recreated_3701">
+    <value>选择字段类型</value>
+  </data>
+<data name="Recreated_3702">
+    <value>选择属性类型</value>
+  </data>
+<data name="Recreated_3703">
+    <value>选择类型</value>
+  </data>
+<data name="Recreated_3704">
+    <value>元数据编辑失败。</value>
+  </data>
+<data name="Recreated_3705">
+    <value>编辑 IL 指令 — {0} @{1} — {2}</value>
+  </data>
+<data name="Recreated_3706">
+    <value>IL 方法体已应用，但刷新工作区失败: {0}</value>
+  </data>
+<data name="Recreated_3707">
+    <value>选择元数据标记（工作区）</value>
+  </data>
+<data name="Recreated_3708">
+    <value>选择 {0} 操作数标记。可按 0xXXXXXXXX、类别或成员名称筛选。</value>
+  </data>
+<data name="Recreated_3709">
+    <value>从任意已加载程序集中选择 {0} 操作数标记；跨模块标记会自动导入。</value>
+  </data>
+<data name="Recreated_3710">
+    <value>选择用户字符串</value>
+  </data>
+<data name="Recreated_3711">
+    <value>选择 #US 堆中的用户字符串，或按其文本筛选。</value>
+  </data>
+<data name="Recreated_3712">
+    <value>编辑 StandAloneSig 签名</value>
+  </data>
+<data name="Recreated_3713">
+    <value>选择操作数为标记、MemberRef、MethodSpec、TypeSpec 或 StandAloneSig 的指令。</value>
+  </data>
+<data name="Recreated_3714">
+    <value>新建字段 MemberRef…</value>
+  </data>
+<data name="Recreated_3715">
+    <value>选择现有字段标记…</value>
+  </data>
+<data name="Recreated_3716">
+    <value>新建方法 MemberRef…</value>
+  </data>
+<data name="Recreated_3717">
+    <value>新建 MethodSpec…</value>
+  </data>
+<data name="Recreated_3718">
+    <value>选择现有方法标记…</value>
+  </data>
+<data name="Recreated_3719">
+    <value>新建 TypeSpec…</value>
+  </data>
+<data name="Recreated_3720">
+    <value>选择 TypeDef / TypeRef…</value>
+  </data>
+<data name="Recreated_3721">
+    <value>选择现有标记…</value>
+  </data>
+<data name="Recreated_3722">
+    <value>新建方法签名 (StandAloneSig)…</value>
+  </data>
+<data name="Recreated_3723">
+    <value>此操作数不使用元数据标记。</value>
+  </data>
+<data name="Recreated_3724">
+    <value>新建操作数</value>
+  </data>
+<data name="Recreated_3725">
+    <value>选择如何创建或选取操作数:</value>
+  </data>
+<data name="Recreated_3726">
+    <value>字段 MemberRef</value>
+  </data>
+<data name="Recreated_3727">
+    <value>方法 MemberRef</value>
+  </data>
+<data name="Recreated_3728">
+    <value>创建方法签名</value>
+  </data>
+<data name="Recreated_3729">
+    <value>选择局部变量类型</value>
+  </data>
+<data name="Recreated_3730">
+    <value>无法复制 IL 字节。</value>
+  </data>
+<data name="Recreated_3731">
+    <value>方法体</value>
+  </data>
+<data name="Recreated_3732">
+    <value>指令 #{0}</value>
+  </data>
+<data name="Recreated_3733">
+    <value>{0} 条指令</value>
+  </data>
+<data name="Recreated_3734">
+    <value>（部分字节未知）</value>
+  </data>
+<data name="Recreated_3735">
+    <value>已按十六进制复制 {1} 的 {0} 个字节{2}。</value>
+  </data>
+<data name="Recreated_3736">
+    <value>&lt;无&gt;</value>
+  </data>
+<data name="Recreated_3737">
+    <value>（此方法）</value>
+  </data>
+<data name="Recreated_3738">
+    <value>未找到资源“{0}”。</value>
+  </data>
+<data name="Recreated_3739">
+    <value>自定义特性构造函数类型不能为空。</value>
+  </data>
+<data name="Recreated_3740">
+    <value>自定义特性原始数据不能为空。</value>
+  </data>
+<data name="Recreated_3741">
+    <value>ExplicitThis 需要实例方法（取消勾选“静态”）。</value>
+  </data>
+<data name="Recreated_3742">
+    <value>设置 PInvokeImpl 时，ImplMap 函数名称为必填项。</value>
+  </data>
+<data name="Recreated_3743">
+    <value>设置 PInvokeImpl 时，ImplMap 模块名称为必填项。</value>
+  </data>
+<data name="Recreated_3744">
+    <value>返回类型为必填项。</value>
+  </data>
+<data name="Recreated_3745">
+    <value>方法泛型参数数量必须是无符号整数。</value>
+  </data>
+<data name="Recreated_3746">
+    <value>哨兵参数索引必须是整数。</value>
+  </data>
+<data name="Recreated_3747">
+    <value>方法重写声明方法为必填项。</value>
+  </data>
+<data name="Recreated_3748">
+    <value>方法重写的外部声明不完整。</value>
+  </data>
+<data name="Recreated_3749">
+    <value>字段类型为必填项。</value>
+  </data>
+<data name="Recreated_3750">
+    <value>字段偏移必须是无符号 32 位整数。</value>
+  </data>
+<data name="Recreated_3751">
+    <value>无效常量值。</value>
+  </data>
+<data name="Recreated_3752">
+    <value>设置 PinvokeImpl 时，ImplMap 函数名称为必填项。</value>
+  </data>
+<data name="Recreated_3753">
+    <value>设置 PinvokeImpl 时，ImplMap 模块名称为必填项。</value>
+  </data>
+<data name="Recreated_3754">
+    <value>字段 RVA 必须是无符号 32 位整数。</value>
+  </data>
+<data name="Recreated_3755">
+    <value>属性类型为必填项。</value>
+  </data>
+<data name="Recreated_3756">
+    <value>无效的属性默认值。</value>
+  </data>
+<data name="Recreated_3757">
+    <value>事件类型为必填项。</value>
+  </data>
+<data name="Recreated_3758">
+    <value>程序集名称不能为空。</value>
+  </data>
+<data name="Recreated_3759">
+    <value>程序集名称包含无效字符。</value>
+  </data>
+<data name="Recreated_3760">
+    <value>模块名称不能为空。</value>
+  </data>
+<data name="Recreated_3761">
+    <value>模块名称包含无效字符。</value>
+  </data>
+<data name="Recreated_3762">
+    <value>缺少模块类别/机器列表。</value>
+  </data>
+<data name="Recreated_3763">
+    <value>请选择托管入口点方法。</value>
+  </data>
+<data name="Recreated_3764">
+    <value>本机入口点 RVA 为必填项。</value>
+  </data>
+<data name="Recreated_3765">
+    <value>本机入口点 RVA 必须非零。</value>
+  </data>
+<data name="Recreated_3766">
+    <value>资源名称不能为空。</value>
+  </data>
+<data name="Recreated_3767">
+    <value>链接资源文件名不能为空。</value>
+  </data>
+<data name="Recreated_3768">
+    <value>程序集链接资源需要程序集名称。</value>
+  </data>
+<data name="Recreated_3769">
+    <value>命名空间不能以“.”开头或结尾。</value>
+  </data>
+<data name="Recreated_3770">
+    <value>命名空间不能包含控制字符。</value>
+  </data>
+<data name="Recreated_3771">
+    <value>命名空间不能包含空白字符。</value>
+  </data>
+<data name="Recreated_3772">
+    <value>命名空间不能包含空段。</value>
+  </data>
+<data name="Recreated_3773">
+    <value>未找到源类型。</value>
+  </data>
+<data name="Recreated_3774">
+    <value>未找到源方法。</value>
+  </data>
+<data name="Recreated_3775">
+    <value>未找到源字段。</value>
+  </data>
+<data name="Recreated_3776">
+    <value>未找到源属性。</value>
+  </data>
+<data name="Recreated_3777">
+    <value>未找到源事件。</value>
+  </data>
+<data name="Recreated_3778">
+    <value>类型名称不能为空。</value>
+  </data>
+<data name="Recreated_3779">
+    <value>类型名称不能包含空白字符。</value>
+  </data>
+<data name="Recreated_3780">
+    <value>类型名称不能包含控制字符。</value>
+  </data>
+<data name="Recreated_3781">
+    <value>泛型元数后缀之前的类型名称不能为空。</value>
+  </data>
+<data name="Recreated_3782">
+    <value>类型泛型元数后缀必须是数字。</value>
+  </data>
+<data name="Recreated_3783">
+    <value>类型名称不能以数字开头。</value>
+  </data>
+<data name="Recreated_3784">
+    <value>打包大小必须是无符号 16 位整数。</value>
+  </data>
+<data name="Recreated_3785">
+    <value>类大小必须是无符号 32 位整数。</value>
+  </data>
+<data name="Recreated_3786">
+    <value>接口类型名称不能为空。</value>
+  </data>
+<data name="Recreated_3787">
+    <value>主版本</value>
+  </data>
+<data name="Recreated_3788">
+    <value>次版本</value>
+  </data>
+<data name="Recreated_3789">
+    <value>生成版本</value>
+  </data>
+<data name="Recreated_3790">
+    <value>修订版本</value>
+  </data>
+<data name="Recreated_3791">
+    <value>封送大小</value>
+  </data>
+<data name="Recreated_3792">
+    <value>封送参数编号</value>
+  </data>
+<data name="Recreated_3793">
+    <value>封送元素数量</value>
+  </data>
+<data name="Recreated_3794">
+    <value>封送标志</value>
+  </data>
+<data name="Recreated_3795">
+    <value>封送 IID 参数索引</value>
+  </data>
+<data name="Recreated_3796">
+    <value>泛型参数</value>
+  </data>
+<data name="Recreated_3797">
+    <value>Cor20 运行时版本</value>
+  </data>
+<data name="Recreated_3798">
+    <value>表标头版本</value>
+  </data>
+<data name="Recreated_3799">
+    <value>本机入口点 RVA</value>
+  </data>
+<data name="Recreated_3800">
+    <value>程序集版本</value>
+  </data>
+<data name="Recreated_3801">
+    <value>命名空间段“{0}”必须以字母或下划线开头。</value>
+  </data>
+<data name="Recreated_3802">
+    <value>命名空间段“{0}”包含无效字符“{1}”。</value>
+  </data>
+<data name="Recreated_3803">
+    <value>命名空间段“{0}”是 C# 关键字。</value>
+  </data>
+<data name="Recreated_3804">
+    <value>{0}名称不能为空。</value>
+  </data>
+<data name="Recreated_3805">
+    <value>{0}名称“{1}”不是有效的 C# 标识符。</value>
+  </data>
+<data name="Recreated_3806">
+    <value>{0}名称“{1}”是 C# 关键字。</value>
+  </data>
+<data name="Recreated_3807">
+    <value>{0}名称不能包含控制字符。</value>
+  </data>
+<data name="Recreated_3808">
+    <value>{0}名称不能包含空白字符。</value>
+  </data>
+<data name="Recreated_3809">
+    <value>{0}名称“{1}”包含无效字符“{2}”。</value>
+  </data>
+<data name="Recreated_3810">
+    <value>{0}名称不能以数字开头。</value>
+  </data>
+<data name="Recreated_3811">
+    <value>{0}名称不能以“.”开头。</value>
+  </data>
+<data name="Recreated_3812">
+    <value>嵌套类型“{0}”已存在于“{1}”中。</value>
+  </data>
+<data name="Recreated_3813">
+    <value>类型“{0}”已存在于此模块中。</value>
+  </data>
+<data name="Recreated_3814">
+    <value>名为“{0}”的方法已存在于“{1}”中。</value>
+  </data>
+<data name="Recreated_3815">
+    <value>名为“{0}”的字段已存在于“{1}”中。</value>
+  </data>
+<data name="Recreated_3816">
+    <value>名为“{0}”的属性已存在于“{1}”中。</value>
+  </data>
+<data name="Recreated_3817">
+    <value>名为“{0}”的事件已存在于“{1}”中。</value>
+  </data>
+<data name="Recreated_3818">
+    <value>类型名称“{0}”包含无效字符“{1}”。</value>
+  </data>
+<data name="Recreated_3819">
+    <value>类型名称“{0}”是 C# 关键字。</value>
+  </data>
+<data name="Recreated_3820">
+    <value>基类型: {0}</value>
+  </data>
+<data name="Recreated_3821">
+    <value>接口“{0}”: {1}</value>
+  </data>
+<data name="Recreated_3822">
+    <value>泛型参数名称“{0}”重复。</value>
+  </data>
+<data name="Recreated_3823">
+    <value>“{0}”上的类别: {1}</value>
+  </data>
+<data name="Recreated_3824">
+    <value>“{1}”上的约束“{0}”: {2}</value>
+  </data>
+<data name="Recreated_3825">
+    <value>自定义特性原始数据: {0}</value>
+  </data>
+<data name="Recreated_3826">
+    <value>返回类型: {0}</value>
+  </data>
+<data name="Recreated_3827">
+    <value>参数“{0}”类型为必填项。</value>
+  </data>
+<data name="Recreated_3828">
+    <value>参数“{0}”类型: {1}</value>
+  </data>
+<data name="Recreated_3829">
+    <value>参数“{0}”序号必须是无符号 16 位整数。</value>
+  </data>
+<data name="Recreated_3830">
+    <value>参数“{0}”封送类型: {1}</value>
+  </data>
+<data name="Recreated_3831">
+    <value>参数“{0}”: {1}</value>
+  </data>
+<data name="Recreated_3832">
+    <value>参数“{0}”默认值: {1}</value>
+  </data>
+<data name="Recreated_3833">
+    <value>哨兵参数索引 {0} 超出参数列表范围。</value>
+  </data>
+<data name="Recreated_3834">
+    <value>方法重写声明: {0}</value>
+  </data>
+<data name="Recreated_3835">
+    <value>字段类型: {0}</value>
+  </data>
+<data name="Recreated_3836">
+    <value>封送原始数据: {0}</value>
+  </data>
+<data name="Recreated_3837">
+    <value>{0} 必须是无符号 32 位整数。</value>
+  </data>
+<data name="Recreated_3838">
+    <value>初始值: {0}</value>
+  </data>
+<data name="Recreated_3839">
+    <value>属性类型: {0}</value>
+  </data>
+<data name="Recreated_3840">
+    <value>索引参数类型“{0}”: {1}</value>
+  </data>
+<data name="Recreated_3841">
+    <value>事件类型: {0}</value>
+  </data>
+<data name="Recreated_3842">
+    <value>{0} 必须是 0 到 65535 之间的整数。</value>
+  </data>
+<data name="Recreated_3843">
+    <value>公钥: {0}</value>
+  </data>
+<data name="Recreated_3844">
+    <value>{0} 必须是有效的 GUID。</value>
+  </data>
+<data name="Recreated_3845">
+    <value>{0} 必须是无符号 16 位整数。</value>
+  </data>
+<data name="Recreated_3846">
+    <value>{0} 必须包含 2 到 4 个数字部分。</value>
+  </data>
+<data name="Recreated_3847">
+    <value>{0} 部分“{1}”必须是 0 到 65535 之间的整数。</value>
+  </data>
+<data name="Recreated_3848">
+    <value>名为“{0}”的资源已存在于此模块中。</value>
+  </data>
+<data name="Recreated_3849">
+    <value>资源数据: {0}</value>
+  </data>
+<data name="Recreated_3850">
+    <value>文件哈希: {0}</value>
+  </data>
+<data name="Recreated_3851">
+    <value>程序集公钥标记: {0}</value>
+  </data>
+<data name="Recreated_3852">
+    <value>{0} 必须是整数。</value>
+  </data>
+<data name="Recreated_3853">
+    <value>没有可用于入口点的托管方法。</value>
+  </data>
+<data name="Recreated_3854">
+    <value>创建类型</value>
+  </data>
+<data name="Recreated_3855">
+    <value>创建嵌套类型</value>
+  </data>
+<data name="Recreated_3856">
+    <value>编辑类型</value>
+  </data>
+<data name="Recreated_3857">
+    <value>复制类型</value>
+  </data>
+<data name="Recreated_3858">
+    <value>创建方法</value>
+  </data>
+<data name="Recreated_3859">
+    <value>编辑方法（元数据）</value>
+  </data>
+<data name="Recreated_3860">
+    <value>复制方法</value>
+  </data>
+<data name="Recreated_3861">
+    <value>创建字段</value>
+  </data>
+<data name="Recreated_3862">
+    <value>编辑字段（元数据）</value>
+  </data>
+<data name="Recreated_3863">
+    <value>复制字段</value>
+  </data>
+<data name="Recreated_3864">
+    <value>创建属性</value>
+  </data>
+<data name="Recreated_3865">
+    <value>编辑属性（元数据）</value>
+  </data>
+<data name="Recreated_3866">
+    <value>复制属性</value>
+  </data>
+<data name="Recreated_3867">
+    <value>创建事件</value>
+  </data>
+<data name="Recreated_3868">
+    <value>编辑事件（元数据）</value>
+  </data>
+<data name="Recreated_3869">
+    <value>复制事件</value>
+  </data>
+<data name="Recreated_3870">
+    <value>编辑程序集</value>
+  </data>
+<data name="Recreated_3871">
+    <value>编辑模块</value>
+  </data>
+<data name="Recreated_3872">
+    <value>创建资源</value>
+  </data>
+<data name="Recreated_3873">
+    <value>编辑资源</value>
+  </data>
+<data name="Recreated_3874">
+    <value>编辑命名空间</value>
+  </data>
+<data name="Recreated_3875">
+    <value>元数据编辑器</value>
+  </data>
+<data name="Recreated_3876">
+    <value>静态类</value>
+  </data>
+<data name="Recreated_3877">
+    <value>未知</value>
+  </data>
+<data name="Recreated_3878">
+    <value>顺序</value>
+  </data>
+<data name="Recreated_3879">
+    <value>显式</value>
+  </data>
+<data name="Recreated_3880">
+    <value>非公共</value>
+  </data>
+<data name="Recreated_3881">
+    <value>非托管</value>
+  </data>
+<data name="Recreated_3882">
+    <value>嵌套公共（公共）</value>
+  </data>
+<data name="Recreated_3883">
+    <value>嵌套私有（私有）</value>
+  </data>
+<data name="Recreated_3884">
+    <value>嵌套族（族）</value>
+  </data>
+<data name="Recreated_3885">
+    <value>嵌套程序集（程序集）</value>
+  </data>
+<data name="Recreated_3886">
+    <value>嵌套族与程序集（族与程序集）</value>
+  </data>
+<data name="Recreated_3887">
+    <value>嵌套族或程序集（族或程序集）</value>
+  </data>
+<data name="Recreated_3888">
+    <value>未找到类型标记 0x{0:X8}。</value>
+  </data>
+<data name="Recreated_3889">
+    <value>未找到声明类型标记 0x{0:X8}。</value>
+  </data>
+<data name="Recreated_3890">
+    <value>未找到方法标记 0x{0:X8}。</value>
+  </data>
+<data name="Recreated_3891">
+    <value>未找到 {0} 标记 0x{1:X8}。</value>
+  </data>
+<data name="Recreated_3892">
+    <value>未找到字段标记 0x{0:X8}。</value>
+  </data>
+<data name="Recreated_3893">
+    <value>未找到属性标记 0x{0:X8}。</value>
+  </data>
+<data name="Recreated_3894">
+    <value>未找到事件标记 0x{0:X8}。</value>
+  </data>
+<data name="Recreated_3895">
+    <value>模块没有程序集清单。</value>
+  </data>
+<data name="Recreated_3896">
+    <value>名称不能为空。</value>
+  </data>
+<data name="Recreated_3897">
+    <value>未知的元数据编辑模式。</value>
+  </data>
+<data name="Recreated_3898">
+    <value>公钥十六进制必须具有偶数位数。</value>
+  </data>
+<data name="Recreated_3899">
+    <value>公钥必须是有效的十六进制字符串。</value>
+  </data>
+<data name="Recreated_3900">
+    <value>方法泛型参数数量</value>
+  </data>
+<data name="Recreated_3901">
+    <value>哨兵参数索引</value>
+  </data>
+<data name="Recreated_3902">
+    <value>字段 RVA</value>
+  </data>
+<data name="Recreated_3903">
+    <value>十六进制数据必须具有偶数位数。</value>
+  </data>
+<data name="Recreated_3904">
+    <value>无效的十六进制字符“{0}”。</value>
+  </data>
+<data name="Recreated_3905">
+    <value>{0}（原始）</value>
+  </data>
+<data name="Recreated_3906">
+    <value>{0}（XML）</value>
+  </data>
+<data name="Recreated_3907">
+    <value>绝对</value>
+  </data>
+<data name="Recreated_3908">
+    <value>百分比</value>
+  </data>
+<data name="Recreated_3909">
+    <value>元数据表行</value>
+  </data>
+<data name="Recreated_3910">
+    <value>行 {0}，列 {1}</value>
+  </data>
 </root>
