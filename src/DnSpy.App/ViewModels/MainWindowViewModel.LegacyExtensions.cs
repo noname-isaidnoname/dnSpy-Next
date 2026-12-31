@@ -22,13 +22,13 @@ public sealed partial class MainWindowViewModel
             toolTip: title);
         AddDocument(doc, key);
         ActivateDocument(doc);
-        StatusMessage = "Opened " + title;
+        StatusMessage = string.Format(Localization.T("Opened {0}"), title);
         return doc;
     }
 
     public async Task OpenLegacyDecompiledAsync(LegacyDecompilerDescriptor descriptor, LoadedAssembly assembly, AssemblyTreeNode? node)
     {
-        SetBusy(true, "Decompiling with " + descriptor.Name + "…");
+        SetBusy(true, string.Format(Localization.T("Decompiling with {0}…"), descriptor.Name));
         try
         {
             var text = await Task.Run(() => descriptor.Decompile(assembly, node));
@@ -36,12 +36,12 @@ public sealed partial class MainWindowViewModel
             var ext = string.IsNullOrWhiteSpace(descriptor.GenericName) ? "txt" : descriptor.GenericName.ToLowerInvariant().Replace(' ', '_');
             var title = targetName + " (" + descriptor.Name + ")." + ext;
             var doc = await OpenLegacyTextAsync(assembly, node, title, text, "decompiler|" + descriptor.UniqueGuid + "|" + (node?.Key ?? "assembly"), "Document");
-            Output.Add("Decompiled " + targetName + " with classic decompiler " + descriptor.Name + ".", OutputLevel.Info, "Extensions");
+            Output.Add(string.Format(Localization.T("Decompiled {0} with classic decompiler {1}."), targetName, descriptor.Name), OutputLevel.Info, "Extensions");
         }
         catch (Exception ex)
         {
-            Output.Add("Classic decompiler '" + descriptor.Name + "' failed: " + ex.Message, OutputLevel.Error, "Extensions");
-            StatusMessage = "Classic decompiler failed: " + ex.Message;
+            Output.Add(string.Format(Localization.T("Classic decompiler '{0}' failed: {1}"), descriptor.Name, ex.Message), OutputLevel.Error, "Extensions");
+            StatusMessage = string.Format(Localization.T("Classic decompiler failed: {0}"), ex.Message);
         }
         finally
         {

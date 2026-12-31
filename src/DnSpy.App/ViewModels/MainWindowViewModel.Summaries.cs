@@ -1,5 +1,6 @@
 using System.Text;
 using dnlib.DotNet;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using DnSpy.Core.Text;
 
@@ -18,7 +19,7 @@ public sealed partial class MainWindowViewModel
 
         var previous = CaptureNavigation();
         int requestGeneration = ++_openGeneration;
-        SetBusy(true, $"Reading {node.DisplayName}…");
+        SetBusy(true, string.Format(Localization.T("Reading {0}…"), node.DisplayName));
         try
         {
             var text = await Task.Run(() => BuildNodeSummary(assembly, node));
@@ -26,7 +27,7 @@ public sealed partial class MainWindowViewModel
             var title = SummaryTitle(node, assembly);
             var doc = new CodeDocumentViewModel(
                 assembly, node, 0, CodeDocumentKind.Resource, title, "TextFile", highlighted,
-                TimeSpan.Zero, toolTip: $"Summary — {node.DisplayName}");
+                TimeSpan.Zero, toolTip: string.Format(Localization.T("Summary — {0}"), node.DisplayName));
 
             bool isLatest = requestGeneration == _openGeneration;
             if (!forceNewTab && !isLatest)
@@ -59,7 +60,7 @@ public sealed partial class MainWindowViewModel
                 Explorer.SelectNodeIfLoaded(node);
                 ActivateDocument(doc);
             }
-            StatusMessage = $"Opened {node.DisplayName} summary";
+            StatusMessage = string.Format(Localization.T("Opened {0} summary"), node.DisplayName);
             return doc;
         }
         finally
@@ -86,20 +87,20 @@ public sealed partial class MainWindowViewModel
         {
             case AssemblyNodeKind.Assembly:
             {
-                sb.AppendLine($"Assembly: {assembly.Name}");
-                sb.AppendLine($"Full Name: {assembly.FullAssemblyName}");
-                sb.AppendLine($"Path: {assembly.Path}");
-                sb.AppendLine($"Version: {assembly.Version}");
-                sb.AppendLine($"Runtime: {assembly.RuntimeVersion}");
-                sb.AppendLine($"Architecture: {assembly.Architecture}");
-                sb.AppendLine($"Kind: {assembly.ModuleKind}");
-                sb.AppendLine($"MVID: {assembly.Mvid}");
+                sb.AppendLine(string.Format(Localization.T("Assembly: {0}"), assembly.Name));
+                sb.AppendLine(string.Format(Localization.T("Full Name: {0}"), assembly.FullAssemblyName));
+                sb.AppendLine(string.Format(Localization.T("Path: {0}"), assembly.Path));
+                sb.AppendLine(string.Format(Localization.T("Version: {0}"), assembly.Version));
+                sb.AppendLine(string.Format(Localization.T("Runtime: {0}"), assembly.RuntimeVersion));
+                sb.AppendLine(string.Format(Localization.T("Architecture: {0}"), assembly.Architecture));
+                sb.AppendLine(string.Format(Localization.T("Kind: {0}"), assembly.ModuleKind));
+                sb.AppendLine(string.Format(Localization.T("MVID: {0}"), assembly.Mvid));
                 if (!string.IsNullOrEmpty(assembly.EntryPointDisplay))
-                    sb.AppendLine($"Entry Point: {assembly.EntryPointDisplay}");
+                    sb.AppendLine(string.Format(Localization.T("Entry Point: {0}"), assembly.EntryPointDisplay));
                 var types = assembly.AllTypeDefs;
-                sb.AppendLine($"Types: {types.Count}");
+                sb.AppendLine(string.Format(Localization.T("Types: {0}"), types.Count));
                 sb.AppendLine();
-                sb.AppendLine("Types:");
+                sb.AppendLine(Localization.T("Types:"));
                 foreach (var type in types.OrderBy(t => t.FullName, StringComparer.OrdinalIgnoreCase))
                 {
                     if (type.IsGlobalModuleType)
@@ -113,11 +114,11 @@ public sealed partial class MainWindowViewModel
             case AssemblyNodeKind.Namespace:
             {
                 string ns = node.FullName ?? "";
-                sb.AppendLine($"Namespace: {(ns.Length == 0 ? "{ }" : ns)}");
-                sb.AppendLine($"Assembly: {assembly.DisplayName}");
-                sb.AppendLine($"Module: {assembly.ModuleName}");
+                sb.AppendLine(string.Format(Localization.T("Namespace: {0}"), ns.Length == 0 ? "{ }" : ns));
+                sb.AppendLine(string.Format(Localization.T("Assembly: {0}"), assembly.DisplayName));
+                sb.AppendLine(string.Format(Localization.T("Module: {0}"), assembly.ModuleName));
                 sb.AppendLine();
-                sb.AppendLine("Types:");
+                sb.AppendLine(Localization.T("Types:"));
                 foreach (var type in assembly.AllTypeDefs
                              .Where(t => string.Equals(t.Namespace?.String ?? "", ns, StringComparison.Ordinal) && t.DeclaringType is null)
                              .OrderBy(t => DisplayFormatter.FormatTypeDefName(t), StringComparer.OrdinalIgnoreCase))
@@ -128,41 +129,41 @@ public sealed partial class MainWindowViewModel
             }
             case AssemblyNodeKind.Folder when node.Category == AssemblyNodeCategory.Module:
             {
-                sb.AppendLine($"Module: {assembly.ModuleName}");
-                sb.AppendLine($"File: {assembly.FileName}");
-                sb.AppendLine($"Assembly: {assembly.FullAssemblyName}");
-                sb.AppendLine($"Runtime: {assembly.RuntimeVersion}");
-                sb.AppendLine($"Architecture: {assembly.Architecture}");
-                sb.AppendLine($"MVID: {assembly.Mvid}");
+                sb.AppendLine(string.Format(Localization.T("Module: {0}"), assembly.ModuleName));
+                sb.AppendLine(string.Format(Localization.T("File: {0}"), assembly.FileName));
+                sb.AppendLine(string.Format(Localization.T("Assembly: {0}"), assembly.FullAssemblyName));
+                sb.AppendLine(string.Format(Localization.T("Runtime: {0}"), assembly.RuntimeVersion));
+                sb.AppendLine(string.Format(Localization.T("Architecture: {0}"), assembly.Architecture));
+                sb.AppendLine(string.Format(Localization.T("MVID: {0}"), assembly.Mvid));
                 var types = assembly.AllTypeDefs;
-                sb.AppendLine($"Types: {types.Count}");
-                sb.AppendLine($"Type References: {SafeCount(() => assembly.Module.GetTypeRefs().Count())}");
-                sb.AppendLine($"Assembly References: {SafeCount(() => assembly.Module.GetAssemblyRefs().Count())}");
-                sb.AppendLine($"Resources: {SafeCount(() => assembly.Module.Resources.Count)}");
+                sb.AppendLine(string.Format(Localization.T("Types: {0}"), types.Count));
+                sb.AppendLine(string.Format(Localization.T("Type References: {0}"), SafeCount(() => assembly.Module.GetTypeRefs().Count())));
+                sb.AppendLine(string.Format(Localization.T("Assembly References: {0}"), SafeCount(() => assembly.Module.GetAssemblyRefs().Count())));
+                sb.AppendLine(string.Format(Localization.T("Resources: {0}"), SafeCount(() => assembly.Module.Resources.Count)));
                 break;
             }
             case AssemblyNodeKind.Folder when node.Category == AssemblyNodeCategory.Pe:
             {
-                sb.AppendLine($"PE: {assembly.FileName}");
-                sb.AppendLine($"Module: {assembly.ModuleName}");
-                sb.AppendLine($"Architecture: {assembly.Architecture}");
-                sb.AppendLine($"Runtime: {assembly.RuntimeVersion}");
+                sb.AppendLine(string.Format(Localization.T("PE: {0}"), assembly.FileName));
+                sb.AppendLine(string.Format(Localization.T("Module: {0}"), assembly.ModuleName));
+                sb.AppendLine(string.Format(Localization.T("Architecture: {0}"), assembly.Architecture));
+                sb.AppendLine(string.Format(Localization.T("Runtime: {0}"), assembly.RuntimeVersion));
                 if (!string.IsNullOrWhiteSpace(node.Detail))
                     sb.AppendLine(node.Detail);
                 break;
             }
             case AssemblyNodeKind.Folder when node.Category == AssemblyNodeCategory.TypeReferences:
             {
-                sb.AppendLine($"Type References — {assembly.DisplayName}");
+                sb.AppendLine(string.Format(Localization.T("Type References — {0}"), assembly.DisplayName));
                 sb.AppendLine();
-                sb.AppendLine("Scopes:");
+                sb.AppendLine(Localization.T("Scopes:"));
                 foreach (var child in node.GetChildren().OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase))
-                    sb.AppendLine($"  {child.Name} ({SafeCount(() => child.GetChildren().Count)} types)");
+                    sb.AppendLine(string.Format(Localization.T("  {0} ({1} types)"), child.Name, SafeCount(() => child.GetChildren().Count)));
                 break;
             }
             case AssemblyNodeKind.Folder when string.Equals(node.Name, "References", StringComparison.Ordinal):
             {
-                sb.AppendLine($"Assembly References — {assembly.DisplayName}");
+                sb.AppendLine(string.Format(Localization.T("Assembly References — {0}"), assembly.DisplayName));
                 sb.AppendLine();
                 foreach (var child in node.GetChildren().OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase))
                 {
@@ -178,7 +179,7 @@ public sealed partial class MainWindowViewModel
                 sb.AppendLine();
                 var children = node.GetChildren();
                 if (children.Count == 0)
-                    sb.AppendLine("(empty)");
+                    sb.AppendLine(Localization.T("(empty)"));
                 foreach (var child in children.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase))
                     sb.AppendLine($"  {child.DisplayName}");
                 break;

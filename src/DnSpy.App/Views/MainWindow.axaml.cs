@@ -429,7 +429,7 @@ public partial class MainWindow : Window
             existing.Activate();
             if (!ReferenceEquals(existing.ViewModel.Assembly, request.Assembly) ||
                 existing.ViewModel.MethodToken != request.MethodToken)
-                _vm.StatusMessage = "Finish or close the open IL Instructions dialog before editing another method.";
+                _vm.StatusMessage = Localization.T("Finish or close the open IL Instructions dialog before editing another method.");
             return;
         }
         var dialog = new IlInstructionsDialog(_vm, request.Assembly, request.MethodToken, lineOffset: request.LineOffset);
@@ -454,7 +454,7 @@ public partial class MainWindow : Window
                               existing.ViewModel.TargetToken == request.ViewModel.TargetToken &&
                               string.Equals(existing.ViewModel.Title, request.ViewModel.Title, StringComparison.Ordinal);
             if (!sameEntity)
-                _vm.StatusMessage = "Finish or close the open metadata dialog before editing another entity.";
+                _vm.StatusMessage = Localization.T("Finish or close the open metadata dialog before editing another entity.");
             return;
         }
         var dialog = new MetadataEditorDialog(_vm, request.Assembly, request.ViewModel);
@@ -516,7 +516,7 @@ public partial class MainWindow : Window
         if (ResourceOperations.IsImageListStreamerElement(options))
         {
             var vm = new ImageListSettingsViewModel(options.Name, options);
-            var dialog = new ImageListDialog(vm, v => v.BuildOptions(out _), "Edit Resource");
+            var dialog = new ImageListDialog(vm, v => v.BuildOptions(out _), Localization.T("Edit Resource"));
             if (!await dialog.ShowDialog<bool>(this))
                 return false;
             return _vm.ApplyImageListResourceEdit(node, vm);
@@ -556,7 +556,7 @@ public partial class MainWindow : Window
         if (target is null)
             return false;
         var vm = new ImageListSettingsViewModel("my.ImageStream");
-        var dialog = new ImageListDialog(vm, v => v.BuildOptions(out _), "Create System.Windows.Forms.ImageListStreamer Resource");
+        var dialog = new ImageListDialog(vm, v => v.BuildOptions(out _), Localization.T("Create System.Windows.Forms.ImageListStreamer Resource"));
         if (!await dialog.ShowDialog<bool>(this))
             return false;
         var options = vm.BuildOptions(out var error);
@@ -565,7 +565,7 @@ public partial class MainWindow : Window
         if (error is not null)
         {
             _vm.StatusMessage = error;
-            await _vm.Dialogs.ShowMessageAsync("Create ImageListStreamer Resource", error, isError: true);
+            await _vm.Dialogs.ShowMessageAsync(Localization.T("Create ImageListStreamer Resource"), error, isError: true);
         }
         return false;
     }
@@ -689,13 +689,13 @@ public partial class MainWindow : Window
             }
             if (pid is null)
             {
-                _vm.StatusMessage = $"Attach target '{request.ProcessName}' was not found.";
+                _vm.StatusMessage = string.Format(Localization.T("Attach target '{0}' was not found."), request.ProcessName);
                 return;
             }
             var window = EnsureDebuggerWindow();
             if (window is null)
             {
-                _vm.StatusMessage = "Debugger window could not be opened.";
+                _vm.StatusMessage = Localization.T("Debugger window could not be opened.");
                 return;
             }
             window.Activate();
@@ -704,7 +704,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             if (_vm is not null)
-                _vm.StatusMessage = $"Attach failed: {ex.Message}";
+                _vm.StatusMessage = string.Format(Localization.T("Attach failed: {0}"), ex.Message);
         }
     }
 
@@ -740,12 +740,16 @@ public partial class MainWindow : Window
             var doc = _vm.ActiveDocument;
             if (this.FindControl<MenuItem>("FileSaveCodeMenuItem") is { } saveCode)
             {
-                saveCode.Header = doc is { IsModified: true } ? $"_Save {doc.Title}…" : "_Save Code…";
+                saveCode.Header = doc is { IsModified: true }
+                    ? string.Format(Localization.T("_Save {0}…"), doc.Title)
+                    : Localization.T("_Save Code…");
                 saveCode.IsEnabled = doc is not null;
             }
             if (this.FindControl<MenuItem>("FileSaveModuleMenuItem") is { } saveModule)
             {
-                saveModule.Header = _vm.CurrentAssembly is { } assembly ? $"Save _Module ({assembly.FileName})…" : "Save _Module…";
+                saveModule.Header = _vm.CurrentAssembly is { } assembly
+                    ? string.Format(Localization.T("Save _Module ({0})…"), assembly.FileName)
+                    : Localization.T("Save _Module…");
                 saveModule.IsEnabled = _vm.SaveModuleCommand.CanExecute(null);
             }
             if (this.FindControl<MenuItem>("FileCloseAllMenuItem") is { } closeAll)
@@ -792,7 +796,7 @@ public partial class MainWindow : Window
         {
             var item = new MenuItem
             {
-                Header = string.IsNullOrEmpty(option.Code) ? option.DisplayName : option.DisplayName.Replace("_", "__"),
+                Header = Localization.T(string.IsNullOrEmpty(option.Code) ? option.DisplayName : option.DisplayName.Replace("_", "__")),
                 ToggleType = MenuItemToggleType.CheckBox,
                 IsChecked = string.Equals(CultureService.CurrentCode, option.Code, StringComparison.OrdinalIgnoreCase),
             };
@@ -816,8 +820,8 @@ public partial class MainWindow : Window
         {
             if (ReferenceEquals(group, active))
                 continue;
-            var first = group.ActiveDocument?.Title ?? group.Documents.FirstOrDefault()?.Title ?? "(empty)";
-            var header = $"_{group.Documents.Count} tab(s) — {first}";
+            var first = group.ActiveDocument?.Title ?? group.Documents.FirstOrDefault()?.Title ?? Localization.T("(empty)");
+            var header = string.Format(Localization.T("_{0} tab(s) — {1}"), group.Documents.Count, first);
             var item = new MenuItem { Header = header };
             var target = group;
             item.Click += (_, _) => _vm.MoveActiveGroup(target, after);
@@ -845,6 +849,7 @@ public partial class MainWindow : Window
             if (button.ContextMenu is { } menu)
                 LocalizeTabContextMenu(menu);
         }
+        UpdateDynamicMenuHeaders();
     }
 
     private void TabButton_Loaded(object? sender, RoutedEventArgs e)
@@ -1207,7 +1212,10 @@ public partial class MainWindow : Window
         dialog.Accepted += (_, _) =>
         {
             if (_vm is not null && !string.IsNullOrEmpty(_vm.StatusMessage))
-                _vm.StatusMessage = $"Creating {dialog.ViewModel.KindName} {dialog.ViewModel.Namespace}{(string.IsNullOrEmpty(dialog.ViewModel.Namespace) ? "" : ".")}{dialog.ViewModel.Name}…";
+                _vm.StatusMessage = string.Format(Localization.T("Creating {0} {1}{2}{3}…"),
+                    dialog.ViewModel.KindName, dialog.ViewModel.Namespace,
+                    string.IsNullOrEmpty(dialog.ViewModel.Namespace) ? "" : ".",
+                    dialog.ViewModel.Name);
             _vm?.OpenAddTypeEditor(request.Assembly, dialog.ViewModel.GetOptions(), request.Language);
         };
         dialog.Closed += (_, _) =>
@@ -1250,7 +1258,7 @@ public partial class MainWindow : Window
             else
             {
                 if (!sameTarget)
-                    _vm.StatusMessage = "Finish or close the open Edit Code window before editing another target.";
+                    _vm.StatusMessage = Localization.T("Finish or close the open Edit Code window before editing another target.");
                 return;
             }
         }
@@ -1885,7 +1893,7 @@ public partial class MainWindow : Window
             }
             else if (_vm.ActiveDocument is { IsEditableIl: true })
             {
-                _vm.StatusMessage = "No IL changes to assemble. Edit the IL first.";
+                _vm.StatusMessage = Localization.T("No IL changes to assemble. Edit the IL first.");
                 e.Handled = true;
             }
             else if (_vm.ActiveDocument is not null)
@@ -1895,7 +1903,7 @@ public partial class MainWindow : Window
             }
             else
             {
-                _vm.StatusMessage = "Open a document to save code.";
+                _vm.StatusMessage = Localization.T("Open a document to save code.");
                 e.Handled = true;
             }
             return;
@@ -2155,7 +2163,7 @@ public partial class MainWindow : Window
     {
         if (_vm?.ActiveDocument is not { } doc)
             return;
-        var input = await _vm.Dialogs.PromptAsync("Go to Metadata Token", "Metadata token (hex or decimal, e.g. 0x06000021):", "0x", "0x06000021");
+        var input = await _vm.Dialogs.PromptAsync(Localization.T("Go to Metadata Token"), Localization.T("Metadata token (hex or decimal, e.g. 0x06000021):"), "0x", "0x06000021");
         if (string.IsNullOrWhiteSpace(input))
             return;
         input = input.Trim();
@@ -2165,13 +2173,13 @@ public partial class MainWindow : Window
             : int.TryParse(input, out token) || int.TryParse(input, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out token);
         if (!ok || token == 0)
         {
-            _vm.StatusMessage = $"Invalid metadata token: {input}";
+            _vm.StatusMessage = string.Format(Localization.T("Invalid metadata token: {0}"), input);
             return;
         }
         var node = doc.Assembly.FindNodeByToken(token);
         if (node is null)
         {
-            _vm.StatusMessage = $"Token 0x{token:X8} was not found in {doc.Assembly.Name}.";
+            _vm.StatusMessage = string.Format(Localization.T("Token 0x{0:X8} was not found in {1}."), token, doc.Assembly.Name);
             return;
         }
         await _vm.OpenEntityAsync(doc.Assembly, node, _vm.SelectedLanguage);
@@ -2348,7 +2356,7 @@ public partial class MainWindow : Window
         if (targetIndex != currentIndex)
         {
             _vm.Explorer.Roots.Move(currentIndex, targetIndex);
-            _vm.StatusMessage = $"Reordered assemblies (position {targetIndex + 1} of {_vm.Explorer.Roots.Count}).";
+            _vm.StatusMessage = string.Format(Localization.T("Reordered assemblies (position {0} of {1})."), targetIndex + 1, _vm.Explorer.Roots.Count);
         }
         e.Handled = true;
     }
@@ -2358,7 +2366,7 @@ public partial class MainWindow : Window
         if (_explorerDragRoot is not null && _explorerDragActive && _vm is not null)
         {
             _vm.SortAssembliesCommand?.CanExecute(null);
-            _vm.StatusMessage = $"Reordered assemblies: {_explorerDragRoot.Node.DisplayName} is now at position {_vm.Explorer.Roots.IndexOf(_explorerDragRoot) + 1}.";
+            _vm.StatusMessage = string.Format(Localization.T("Reordered assemblies: {0} is now at position {1}."), _explorerDragRoot.Node.DisplayName, _vm.Explorer.Roots.IndexOf(_explorerDragRoot) + 1);
             e.Handled = true;
         }
         _explorerDragRoot = null;
@@ -2517,7 +2525,7 @@ public partial class MainWindow : Window
                 if (filteredOut > 0)
                 {
                     var filterName = FilterName(_vm.SettingsService.Current.ExplorerFilterDraggedItems);
-                    var message = $"All dropped item(s) were filtered out by the dragged-items filter ({filterName}).";
+                    var message = string.Format(Localization.T("All dropped item(s) were filtered out by the dragged-items filter ({0})."), filterName);
                     _vm.StatusMessage = message;
                     _vm.Output.Add(message, OutputLevel.Warning, "Application");
                 }
@@ -2540,20 +2548,20 @@ public partial class MainWindow : Window
                             index++;
                         }
                     }
-                    _vm.StatusMessage = $"Inserted {added.Count} assembly(s) at position {insertionIndex + 1}.";
+                    _vm.StatusMessage = string.Format(Localization.T("Inserted {0} assembly(s) at position {1}."), added.Count, insertionIndex + 1);
                 }
             }
             if (filteredOut > 0)
-                _vm.Output.Add($"{filteredOut} dropped item(s) skipped by the dragged-items filter ({FilterName(_vm.SettingsService.Current.ExplorerFilterDraggedItems)}).", OutputLevel.Info, "Application");
+                _vm.Output.Add(string.Format(Localization.T("{0} dropped item(s) skipped by the dragged-items filter ({1})."), filteredOut, FilterName(_vm.SettingsService.Current.ExplorerFilterDraggedItems)), OutputLevel.Info, "Application");
         }
         e.Handled = true;
     }
 
     private static string FilterName(int filter) => filter switch
     {
-        0 => "All",
-        2 => ".NET only",
-        _ => "All supported",
+        0 => Localization.T("All"),
+        2 => Localization.T(".NET only"),
+        _ => Localization.T("All supported"),
     };
 
     private static bool IsSupportedAssemblyFile(string path)
@@ -2756,7 +2764,7 @@ public partial class MainWindow : Window
             var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
             if (clipboard is not null)
                 await clipboard.SetTextAsync(text);
-            _vm.StatusMessage = $"Copied: {text}";
+            _vm.StatusMessage = string.Format(Localization.T("Copied: {0}"), text);
         }
     }
 
@@ -2794,49 +2802,15 @@ public partial class MainWindow : Window
     {
         if (_vm is null)
             return;
-        var header = (sender as MenuItem)?.Header as string ?? "";
-        System.Windows.Input.ICommand? command = header switch
-        {
-            "Create Type…" => _vm.CreateTypeCommand,
-            "Create Nested Type…" => _vm.CreateNestedTypeCommand,
-            "Edit Type…" => _vm.EditTypeCommand,
-            "Delete Type" => _vm.DeleteTypeCommand,
-            "Duplicate Type…" => _vm.DuplicateTypeCommand,
-            "Create Method…" => _vm.CreateMethodCommand,
-            "Edit Method… (Metadata)" => _vm.EditMethodMetadataCommand,
-            "Delete Method" => _vm.DeleteMethodCommand,
-            "Duplicate Method…" => _vm.DuplicateMethodCommand,
-            "Create Field…" => _vm.CreateFieldCommand,
-            "Edit Field… (Metadata)" => _vm.EditFieldCommand,
-            "Delete Field" => _vm.DeleteFieldCommand,
-            "Duplicate Field…" => _vm.DuplicateFieldCommand,
-            "Create Property…" => _vm.CreatePropertyCommand,
-            "Edit Property… (Metadata)" => _vm.EditPropertyCommand,
-            "Delete Property" => _vm.DeletePropertyCommand,
-            "Duplicate Property…" => _vm.DuplicatePropertyCommand,
-            "Create Event…" => _vm.CreateEventCommand,
-            "Edit Event… (Metadata)" => _vm.EditEventCommand,
-            "Delete Event" => _vm.DeleteEventCommand,
-            "Duplicate Event…" => _vm.DuplicateEventCommand,
-            "Edit Assembly…" => _vm.EditAssemblyCommand,
-            "Edit Module…" => _vm.EditModuleCommand,
-            "Create Resource…" => _vm.CreateEmbeddedResourceCommand,
-            "Create File Resource…" => _vm.CreateFileResourceCommand,
-            "Create Assembly Linked Resource…" => _vm.CreateAssemblyLinkedResourceCommand,
-            "Create File Linked Resource…" => _vm.CreateFileLinkedResourceCommand,
-            "Edit Resource…" => _vm.EditResourceCommand,
-            "Delete Resource" => _vm.DeleteResourceCommand,
-            "Rename Namespace…" => _vm.RenameNamespaceCommand,
-            "Move Types to Empty Namespace" => _vm.MoveNamespaceTypesToEmptyCommand,
-            "Delete Namespace" => _vm.DeleteNamespaceCommand,
-            _ => null,
-        };
+        var item = sender as MenuItem;
+        var header = item?.Header as string ?? "";
+        var command = item?.Command;
         if (command is null)
             return;
         if (command.CanExecute(null))
             command.Execute(null);
         else
-            _vm.StatusMessage = $"{header}: select an appropriate node in Assembly Explorer first.";
+            _vm.StatusMessage = string.Format(Localization.T("{0}: select an appropriate node in Assembly Explorer first."), header);
     }
 
     private async void ContextEditIl_Click(object? sender, RoutedEventArgs e)
@@ -2872,13 +2846,13 @@ public partial class MainWindow : Window
         var hex = _vm.TryGetIlBytesHex(node);
         if (hex is null)
         {
-            _vm.StatusMessage = "Select a method with a CIL body to copy its IL bytes.";
+            _vm.StatusMessage = Localization.T("Select a method with a CIL body to copy its IL bytes.");
             return;
         }
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is not null)
             await clipboard.SetTextAsync(hex);
-        _vm.StatusMessage = $"Copied {hex.Length / 2} IL byte(s) as hex.";
+        _vm.StatusMessage = string.Format(Localization.T("Copied {0} IL byte(s) as hex."), hex.Length / 2);
     }
 
     private void ContextSaveAs_Click(object? sender, RoutedEventArgs e)
@@ -2895,7 +2869,7 @@ public partial class MainWindow : Window
             var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
             if (clipboard is not null)
                 await clipboard.SetTextAsync(text);
-            _vm.StatusMessage = $"Copied: {text}";
+            _vm.StatusMessage = string.Format(Localization.T("Copied: {0}"), text);
             e.Handled = true;
         }
     }
@@ -2904,11 +2878,11 @@ public partial class MainWindow : Window
     {
         if (_vm?.Explorer.SelectedNode is { IsPlaceholder: false } vm)
         {
-            var text = vm.Node.Token != 0 ? $"0x{vm.Node.Token:X8}" : "(no metadata token)";
+            var text = vm.Node.Token != 0 ? $"0x{vm.Node.Token:X8}" : Localization.T("(no metadata token)");
             var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
             if (clipboard is not null)
                 await clipboard.SetTextAsync(text);
-            _vm.StatusMessage = $"Copied: {text}";
+            _vm.StatusMessage = string.Format(Localization.T("Copied: {0}"), text);
             e.Handled = true;
         }
     }
@@ -2920,7 +2894,7 @@ public partial class MainWindow : Window
         var node = vm.Node;
         if (node.Kind == AssemblyNodeKind.Assembly)
         {
-            _vm.StatusMessage = "Select a type or member to copy its decompiled C#.";
+            _vm.StatusMessage = Localization.T("Select a type or member to copy its decompiled C#.");
             return;
         }
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
@@ -2950,16 +2924,16 @@ public partial class MainWindow : Window
             }
             else
             {
-                _vm.StatusMessage = "This node has no decompilable content.";
+                _vm.StatusMessage = Localization.T("This node has no decompilable content.");
                 return;
             }
             await clipboard.SetTextAsync(text);
-            _vm.StatusMessage = $"Copied decompiled C# for {node.DisplayName} ({text.Length:N0} chars).";
-            _vm.Output.Add($"Copied decompiled C# for {node.FullName ?? node.DisplayName} to the clipboard.", OutputLevel.Info);
+            _vm.StatusMessage = string.Format(Localization.T("Copied decompiled C# for {0} ({1:N0} chars)."), node.DisplayName, text.Length);
+            _vm.Output.Add(string.Format(Localization.T("Copied decompiled C# for {0} to the clipboard."), node.FullName ?? node.DisplayName), OutputLevel.Info);
         }
         catch (Exception ex)
         {
-            _vm.StatusMessage = $"Copy decompiled C# failed: {ex.Message}";
+            _vm.StatusMessage = string.Format(Localization.T("Copy decompiled C# failed: {0}"), ex.Message);
         }
     }
 
@@ -3039,7 +3013,7 @@ public partial class MainWindow : Window
         var paths = CollectDroppedAssemblies(rawPaths, out int filteredOut);
         if (paths.Count == 0 && filteredOut > 0)
         {
-            var message = $"All dropped item(s) were filtered out by the dragged-items filter ({FilterName(_vm.SettingsService.Current.ExplorerFilterDraggedItems)}).";
+            var message = string.Format(Localization.T("All dropped item(s) were filtered out by the dragged-items filter ({0})."), FilterName(_vm.SettingsService.Current.ExplorerFilterDraggedItems));
             _vm.StatusMessage = message;
             _vm.Output.Add(message, OutputLevel.Warning, "Application");
         }
@@ -3047,7 +3021,7 @@ public partial class MainWindow : Window
         {
             await _vm.OpenAssemblyPathsAsync(paths);
             if (filteredOut > 0)
-                _vm.Output.Add($"{filteredOut} dropped item(s) skipped by the dragged-items filter.", OutputLevel.Info, "Application");
+                _vm.Output.Add(string.Format(Localization.T("{0} dropped item(s) skipped by the dragged-items filter."), filteredOut), OutputLevel.Info, "Application");
         }
         e.Handled = true;
     }
@@ -3090,7 +3064,7 @@ public partial class MainWindow : Window
         var model = _vm.CreateResourceElementEditorModel(node);
         if (model is null)
         {
-            _vm.StatusMessage = "Select an embedded .resources resource to edit its elements.";
+            _vm.StatusMessage = Localization.T("Select an embedded .resources resource to edit its elements.");
             return;
         }
         var dialog = new ResourceElementEditorDialog(model, vmModel => _vm.ApplyResourceElementEditor(vmModel));
@@ -3118,14 +3092,14 @@ public partial class MainWindow : Window
             var text = clipboard is null ? null : await clipboard.TryGetTextAsync();
             if (string.IsNullOrWhiteSpace(text))
             {
-                _vm.StatusMessage = "Clipboard does not contain method body hex bytes.";
+                _vm.StatusMessage = Localization.T("Clipboard does not contain method body hex bytes.");
                 return;
             }
             await _vm.PasteMethodBodyAsync(text, node);
         }
         catch (Exception ex)
         {
-            _vm.StatusMessage = $"Paste method body failed: {ex.Message}";
+            _vm.StatusMessage = string.Format(Localization.T("Paste method body failed: {0}"), ex.Message);
         }
     }
 
@@ -3154,7 +3128,7 @@ public partial class MainWindow : Window
         }
         static void AddMenuItem(MenuItem parent, string header, Action action)
         {
-            var item = new MenuItem { Header = header };
+            var item = new MenuItem { Header = Localization.T(header) };
             item.Click += (_, _) => action();
             parent.Items.Add(item);
         }
@@ -3181,12 +3155,12 @@ public partial class MainWindow : Window
         if (selectedNodeVms.Count > 1)
         {
             var selectedNodes = selectedNodeVms.Select(n => n.Node).ToList();
-            Add($"Open Selected ({selectedNodes.Count})", () => _ = vm.OpenSelectedNodesAsync(newTab: false));
-            Add($"Open Selected in New Tabs ({selectedNodes.Count})", () => _ = vm.OpenSelectedNodesAsync(newTab: true));
+            Add(string.Format(Localization.T("Open Selected ({0})"), selectedNodes.Count), () => _ = vm.OpenSelectedNodesAsync(newTab: false));
+            Add(string.Format(Localization.T("Open Selected in New Tabs ({0})"), selectedNodes.Count), () => _ = vm.OpenSelectedNodesAsync(newTab: true));
             if (selectedNodes.All(n => n.Kind == AssemblyNodeKind.Resource))
-                Add($"Save Selected Resources… ({selectedNodes.Count})", () => _ = vm.SaveResourcesAsync(selectedNodes));
+                Add(string.Format(Localization.T("Save Selected Resources… ({0})"), selectedNodes.Count), () => _ = vm.SaveResourcesAsync(selectedNodes));
             if (selectedNodes.Any(n => n.Kind is AssemblyNodeKind.Type or AssemblyNodeKind.Method or AssemblyNodeKind.Field or AssemblyNodeKind.Property or AssemblyNodeKind.Event or AssemblyNodeKind.Resource))
-                Add($"Delete Selected ({selectedNodes.Count})", () => _ = vm.DeleteSelectedNodesAsync());
+                Add(string.Format(Localization.T("Delete Selected ({0})"), selectedNodes.Count), () => _ = vm.DeleteSelectedNodesAsync());
             if (selectedNodes.Any(n => n.Kind == AssemblyNodeKind.Assembly))
                 Add("Close Selected Assemblies", () => _ = vm.CloseSelectedAssembliesAsync());
             Sep();
@@ -3247,26 +3221,26 @@ public partial class MainWindow : Window
         {
             var kindName = node.Kind switch
             {
-                AssemblyNodeKind.Method => "Method",
-                AssemblyNodeKind.Field => "Field",
-                AssemblyNodeKind.Property => "Property",
-                _ => "Event",
+                AssemblyNodeKind.Method => Localization.T("Method"),
+                AssemblyNodeKind.Field => Localization.T("Field"),
+                AssemblyNodeKind.Property => Localization.T("Property"),
+                _ => Localization.T("Event"),
             };
-            AddCommand($"Edit {kindName}… (Metadata)", node.Kind switch
+            AddCommand(string.Format(Localization.T("Edit {0}… (Metadata)"), kindName), node.Kind switch
             {
                 AssemblyNodeKind.Method => vm.EditMethodMetadataCommand,
                 AssemblyNodeKind.Field => vm.EditFieldCommand,
                 AssemblyNodeKind.Property => vm.EditPropertyCommand,
                 _ => vm.EditEventCommand,
             });
-            AddCommand($"Duplicate {kindName}…", node.Kind switch
+            AddCommand(string.Format(Localization.T("Duplicate {0}…"), kindName), node.Kind switch
             {
                 AssemblyNodeKind.Method => vm.DuplicateMethodCommand,
                 AssemblyNodeKind.Field => vm.DuplicateFieldCommand,
                 AssemblyNodeKind.Property => vm.DuplicatePropertyCommand,
                 _ => vm.DuplicateEventCommand,
             });
-            AddCommand($"Delete {kindName}", node.Kind switch
+            AddCommand(string.Format(Localization.T("Delete {0}"), kindName), node.Kind switch
             {
                 AssemblyNodeKind.Method => vm.DeleteMethodCommand,
                 AssemblyNodeKind.Field => vm.DeleteFieldCommand,
@@ -3288,7 +3262,7 @@ public partial class MainWindow : Window
             if (node.Kind == AssemblyNodeKind.Method)
             {
                 AddCommand("Edit IL Instructions…", vm.EditIlInstructionsCommand);
-                var stubMenu = new MenuItem { Header = "Replace Method Body with Stub" };
+                var stubMenu = new MenuItem { Header = Localization.T("Replace Method Body with Stub") };
                 foreach (var (label, kind) in new[]
                 {
                     ("Replace Method Body with Stub", IlStubKind.Default),
@@ -3299,16 +3273,16 @@ public partial class MainWindow : Window
                     ("Throw Null", IlStubKind.ThrowNull),
                 })
                 {
-                    var item = new MenuItem { Header = label };
+                    var item = new MenuItem { Header = Localization.T(label) };
                     item.Click += async (_, _) => await vm.ReplaceMethodBodyWithStubAsync(node, kind);
                     stubMenu.Items.Add(item);
                 }
                 menu.Items.Add(stubMenu);
                 Add("Copy IL Bytes", () => _ = CopySelectedIlBytesAsync());
-                var hexBodyMenu = new MenuItem { Header = "Hex Method Body" };
+                var hexBodyMenu = new MenuItem { Header = Localization.T("Hex Method Body") };
                 void AddHexBody(string label, Func<Task> action)
                 {
-                    var hi = new MenuItem { Header = label };
+                    var hi = new MenuItem { Header = Localization.T(label) };
                     hi.Click += async (_, _) => await action();
                     hexBodyMenu.Items.Add(hi);
                 }
@@ -3324,7 +3298,7 @@ public partial class MainWindow : Window
         else if (node.Kind == AssemblyNodeKind.Assembly || node.Category == AssemblyNodeCategory.Module)
         {
             AddCommand("Create Type…", vm.CreateTypeCommand);
-            var resourceMenu = new MenuItem { Header = "Create Resource" };
+            var resourceMenu = new MenuItem { Header = Localization.T("Create Resource") };
             foreach (var (label, command) in new (string, System.Windows.Input.ICommand)[]
             {
                 ("Create Resource…", vm.CreateEmbeddedResourceCommand),
@@ -3333,7 +3307,7 @@ public partial class MainWindow : Window
                 ("Create File Linked Resource…", vm.CreateFileLinkedResourceCommand),
             })
             {
-                resourceMenu.Items.Add(new MenuItem { Header = label, Command = command, IsEnabled = command.CanExecute(null) });
+                resourceMenu.Items.Add(new MenuItem { Header = Localization.T(label), Command = command, IsEnabled = command.CanExecute(null) });
             }
             AddResourceVariantMenu(resourceMenu, node);
             menu.Items.Add(resourceMenu);
@@ -3360,7 +3334,7 @@ public partial class MainWindow : Window
             if (node.Kind == AssemblyNodeKind.Assembly)
                 Add("Remove Assembly", () => _ = vm.CloseAssemblyAsync(assembly), true);
             Add("Reload Assembly", () => _ = vm.ReloadAssemblyAsync(assembly), File.Exists(assembly.Path));
-            Add("Reload All Method Bodies", () => vm.StatusMessage = "Reload All Method Bodies requires a running debugger session and is not supported by the netcoredbg DAP adapter.", DebugIntegration is not null);
+            Add("Reload All Method Bodies", () => vm.StatusMessage = Localization.T("Reload All Method Bodies requires a running debugger session and is not supported by the netcoredbg DAP adapter."), DebugIntegration is not null);
             Sep();
         }
         else if (isNamespace)
@@ -3379,7 +3353,7 @@ public partial class MainWindow : Window
             Add("Edit Resource Elements…", () => OpenResourceElementEditor(node));
             if (node.MetadataObject is ResourceElementRef or Resource)
             {
-                var elementMenu = new MenuItem { Header = "Create Resource Element" };
+                var elementMenu = new MenuItem { Header = Localization.T("Create Resource Element") };
                 AddMenuItem(elementMenu, "Create Bitmap Resource…", () => _ = vm.CreateBitmapResourceAsync(node));
                 AddMenuItem(elementMenu, "Create Icon Resource…", () => _ = vm.CreateIconResourceAsync(node));
                 AddMenuItem(elementMenu, "Create System.Windows.Forms.ImageListStreamer Resource…", () => _ = vm.CreateImageListStreamerResourceAsync(node));
@@ -3387,7 +3361,7 @@ public partial class MainWindow : Window
                 AddMenuItem(elementMenu, "Create Stream Element…", () => _ = vm.CreateStreamResourceElementAsync(node));
                 menu.Items.Add(elementMenu);
             }
-            var saveMenu = new MenuItem { Header = "Save" };
+            var saveMenu = new MenuItem { Header = Localization.T("Save") };
             AddMenuItem(saveMenu, "Save Resource…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: false));
             AddMenuItem(saveMenu, "Save Resources (subdirectories)…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: true));
             AddMenuItem(saveMenu, "Save Raw…", () => _ = vm.SaveResourcesAsync(node, raw: true, useSubDirectories: false));
@@ -3404,7 +3378,7 @@ public partial class MainWindow : Window
         }
         else if (node.FullName == "Resources")
         {
-            var resourceMenu = new MenuItem { Header = "Create Resource" };
+            var resourceMenu = new MenuItem { Header = Localization.T("Create Resource") };
             AddResourceVariantMenu(resourceMenu, node);
             foreach (var (label, command) in new (string, System.Windows.Input.ICommand)[]
             {
@@ -3413,10 +3387,10 @@ public partial class MainWindow : Window
                 ("Create Assembly Linked Resource…", vm.CreateAssemblyLinkedResourceCommand),
                 ("Create File Linked Resource…", vm.CreateFileLinkedResourceCommand),
             })
-                resourceMenu.Items.Add(new MenuItem { Header = label, Command = command, IsEnabled = command.CanExecute(null) });
+                resourceMenu.Items.Add(new MenuItem { Header = Localization.T(label), Command = command, IsEnabled = command.CanExecute(null) });
             menu.Items.Add(resourceMenu);
             Add("Create Resource Elements…", () => OpenNewResourceElementEditor(node));
-            var saveMenu = new MenuItem { Header = "Save" };
+            var saveMenu = new MenuItem { Header = Localization.T("Save") };
             AddMenuItem(saveMenu, "Save Resources…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: false));
             AddMenuItem(saveMenu, "Save Resources (subdirectories)…", () => _ = vm.SaveResourcesAsync(node, raw: false, useSubDirectories: true));
             AddMenuItem(saveMenu, "Save Raw Resources…", () => _ = vm.SaveResourcesAsync(node, raw: true, useSubDirectories: false));
@@ -3433,7 +3407,7 @@ public partial class MainWindow : Window
         if (effectiveToken != 0 && node.Category != AssemblyNodeCategory.PeField)
         {
             Add("Go to MD Table Row…", () => OpenGoToTableRowForNode(node));
-            Add($"Go to MD Table Row ({effectiveToken:X8})", () => _ = vm.NavigateToTokenAsync(assembly, effectiveToken));
+            Add(string.Format(Localization.T("Go to MD Table Row ({0})"), effectiveToken.ToString("X8", System.Globalization.CultureInfo.InvariantCulture)), () => _ = vm.NavigateToTokenAsync(assembly, effectiveToken));
             Add("Go to MD Token…", () => OpenGoToTokenForNode(node));
             Sep();
         }
@@ -3577,15 +3551,15 @@ public partial class MainWindow : Window
         };
         if (type is null)
         {
-            _vm.StatusMessage = "Select a type or member with source-mapped methods for a class breakpoint.";
+            _vm.StatusMessage = Localization.T("Select a type or member with source-mapped methods for a class breakpoint.");
             return;
         }
-        var spec = tracepoint ? new DnSpy.Extensions.DapBreakpointSpec(1, LogMessage: $"Class tracepoint: {type.Name}") : null;
+        var spec = tracepoint ? new DnSpy.Extensions.DapBreakpointSpec(1, LogMessage: string.Format(Localization.T("Class tracepoint: {0}"), type.Name)) : null;
         int added = await DebugIntegration.AddClassBreakpointsAsync(doc, spec, type);
         if (added > 0)
             _vm.StatusMessage = tracepoint
-                ? $"Added {added} class tracepoint(s) for {type.Name}."
-                : $"Added {added} class breakpoint(s) for {type.Name}.";
+                ? string.Format(Localization.T("Added {0} class tracepoint(s) for {1}."), added, type.Name)
+                : string.Format(Localization.T("Added {0} class breakpoint(s) for {1}."), added, type.Name);
     }
 
     private async Task AddMethodBreakpointFromExplorerAsync(AssemblyTreeNode node)
@@ -3603,12 +3577,12 @@ public partial class MainWindow : Window
         }
         if (line <= 0)
         {
-            _vm.StatusMessage = $"Could not find the source-mapped declaration line for {node.DisplayName}.";
+            _vm.StatusMessage = string.Format(Localization.T("Could not find the source-mapped declaration line for {0}."), node.DisplayName);
             return;
         }
         bool ok = await DebugIntegration.AddBreakpointAtDocumentLineAsync(doc, line, null);
         if (ok)
-            _vm.StatusMessage = $"Added method breakpoint at {node.DisplayName}.";
+            _vm.StatusMessage = string.Format(Localization.T("Added method breakpoint at {0}."), node.DisplayName);
     }
 
     private async Task BreakWhenExceptionFromExplorerAsync(AssemblyTreeNode node)
@@ -3627,7 +3601,7 @@ public partial class MainWindow : Window
         if (clipboard is not null)
             await clipboard.SetTextAsync(text);
         if (_vm is not null)
-            _vm.StatusMessage = $"Copied: {text}";
+            _vm.StatusMessage = string.Format(Localization.T("Copied: {0}"), text);
     }
 
     private static uint GetEffectiveToken(AssemblyTreeNode node)
@@ -3647,7 +3621,7 @@ public partial class MainWindow : Window
     }
 
     private Task CopyNodeTokenAsync(AssemblyTreeNode node, uint token) =>
-        CopyTextAsync(token != 0 ? $"0x{token:X8}" : "(no metadata token)");
+        CopyTextAsync(token != 0 ? $"0x{token:X8}" : Localization.T("(no metadata token)"));
 
     private Task CopyNodeFullNameAsync(AssemblyTreeNode node) =>
         CopyTextAsync(node.FullName ?? node.Detail ?? node.DisplayName);
@@ -3664,13 +3638,13 @@ public partial class MainWindow : Window
                     : new System.Diagnostics.ProcessStartInfo(directory) { UseShellExecute = true };
                 System.Diagnostics.Process.Start(psi);
                 if (_vm is not null)
-                    _vm.StatusMessage = $"Opened folder: {directory}";
+                    _vm.StatusMessage = string.Format(Localization.T("Opened folder: {0}"), directory);
             }
         }
         catch (Exception ex)
         {
             if (_vm is not null)
-                _vm.StatusMessage = $"Could not open folder: {ex.Message}";
+                _vm.StatusMessage = string.Format(Localization.T("Could not open folder: {0}"), ex.Message);
         }
     }
 
@@ -3756,7 +3730,7 @@ public partial class MainWindow : Window
         if (FindActiveCodeView() is { } view)
             view.OpenGoToLineDialog();
         else if (_vm is not null)
-            _vm.StatusMessage = "Open a code document to go to a line.";
+            _vm.StatusMessage = Localization.T("Open a code document to go to a line.");
     }
 
     private static AssemblyTreeNode vmNodeForAssembly(LoadedAssembly assembly) => assembly.Tree;
@@ -3988,12 +3962,12 @@ public partial class MainWindow : Window
         {
             int insertIndex = targetIndex < 0 ? targetGroup.Documents.Count : Math.Clamp(targetIndex, 0, targetGroup.Documents.Count);
             if (_vm.MoveDocumentToTabGroup(doc, targetGroup, insertIndex, activate: true, removeEmptySource: true))
-                _vm.StatusMessage = $"Moved tab {doc.Title} to another tab group.";
+                _vm.StatusMessage = string.Format(Localization.T("Moved tab {0} to another tab group."), doc.Title);
         }
         else if (targetGroup is not null && targetIndex >= 0 && targetIndex != group.Documents.IndexOf(doc))
         {
             if (_vm.ReorderDocument(doc, targetIndex, group))
-                _vm.StatusMessage = $"Reordered tab {doc.Title}.";
+                _vm.StatusMessage = string.Format(Localization.T("Reordered tab {0}."), doc.Title);
         }
         // Suppress the tab button click that would otherwise activate the dragged tab.
         e.Handled = true;
@@ -4364,7 +4338,7 @@ public partial class MainWindow : Window
                 return;
             }
         }
-        _vm.StatusMessage = "Open a source-mapped C# or IL document to toggle a breakpoint.";
+        _vm.StatusMessage = Localization.T("Open a source-mapped C# or IL document to toggle a breakpoint.");
     }
 
     private void ToggleBreakpoint_Click(object? sender, RoutedEventArgs e) => _ = ToggleBreakpointAtCaretAsync();
@@ -4390,7 +4364,7 @@ public partial class MainWindow : Window
                 return;
             }
         }
-        _vm.StatusMessage = "There is no breakpoint at the current line to enable or disable.";
+        _vm.StatusMessage = Localization.T("There is no breakpoint at the current line to enable or disable.");
     }
 
     private void DebugToggleEnableBreakpoint_Click(object? sender, RoutedEventArgs e) =>
@@ -4401,7 +4375,7 @@ public partial class MainWindow : Window
         if (_vm is null || DebugIntegration is null)
             return;
         await DebugIntegration.ClearAllBreakpointsAsync();
-        _vm.StatusMessage = "All breakpoints deleted.";
+        _vm.StatusMessage = Localization.T("All breakpoints deleted.");
     }
 
     private void DebugDeleteAllBreakpoints_Click(object? sender, RoutedEventArgs e) =>
@@ -4413,7 +4387,7 @@ public partial class MainWindow : Window
             return;
         int count = await DebugIntegration.SetAllBreakpointsEnabledAsync(enabled);
         if (count > 0)
-            _vm.StatusMessage = enabled ? $"Enabled {count} breakpoint(s)." : $"Disabled {count} breakpoint(s).";
+            _vm.StatusMessage = enabled ? string.Format(Localization.T("Enabled {0} breakpoint(s)."), count) : string.Format(Localization.T("Disabled {0} breakpoint(s)."), count);
     }
 
     private void DebugEnableAllBreakpoints_Click(object? sender, RoutedEventArgs e) =>
@@ -4605,7 +4579,7 @@ public partial class MainWindow : Window
                 }
                 catch (Exception ex)
                 {
-                    control = new TextBlock { Text = "Classic toolbar object failed: " + ex.Message, Foreground = Brushes.OrangeRed, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+                    control = new TextBlock { Text = string.Format(Localization.T("Classic toolbar object failed: {0}"), ex.Message), Foreground = Brushes.OrangeRed, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
                 }
                 ToolTip.SetTip(control, item.ToolTip ?? item.Title);
             }
@@ -4637,7 +4611,7 @@ public partial class MainWindow : Window
         if (_vm is null || MainMenu is null)
             return;
         var viewRoot = MainMenu.Items.OfType<MenuItem>()
-            .FirstOrDefault(m => string.Equals(MenuHeaderText(m.Header), "View", StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(m => string.Equals(m.Name, "ViewMenu", StringComparison.Ordinal));
         if (viewRoot is null)
             return;
         foreach (var toolWindow in _vm.Extensions.ToolWindows)
@@ -4699,7 +4673,7 @@ public partial class MainWindow : Window
         panel.Children.Add(new TextBlock { Text = contribution.Title, FontSize = 15, FontWeight = FontWeight.SemiBold });
         if (obj is null)
         {
-            panel.Children.Add(new TextBlock { Text = "Extension panel has no view.", Foreground = Brushes.Gray });
+            panel.Children.Add(new TextBlock { Text = Localization.T("Extension panel has no view."), Foreground = Brushes.Gray });
             return panel;
         }
         var textBlocks = new List<(System.Reflection.PropertyInfo Property, TextBlock Text)>();

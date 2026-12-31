@@ -162,7 +162,7 @@ public sealed class SingleInstanceService : IDisposable
                     alive = false;
                 }
                 if (alive)
-                    throw new InvalidOperationException("Another dnSpy instance is already listening on the single-instance socket.");
+                    throw new InvalidOperationException(Localization.T("Another dnSpy instance is already listening on the single-instance socket."));
             }
             try { File.Delete(SocketPath); } catch { }
         }

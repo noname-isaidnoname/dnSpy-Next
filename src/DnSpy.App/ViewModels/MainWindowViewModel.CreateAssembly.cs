@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using DnSpy.Core;
 
 namespace DnSpy.App.ViewModels;
@@ -20,7 +21,7 @@ public sealed partial class MainWindowViewModel
 
     private async Task CreateNewModuleFromDialogAsync(bool netModule)
     {
-        var kind = netModule ? "NetModule" : "Assembly";
+        var kind = netModule ? Localization.T("NetModule") : Localization.T("Assembly");
         if (CreateAssemblyDialogRequested is not null)
         {
             CreateAssemblyDialogRequested.Invoke(this, new CreateAssemblyDialogRequest(netModule));
@@ -31,13 +32,13 @@ public sealed partial class MainWindowViewModel
         var extension = netModule ? ".netmodule" : ".dll";
         var suggestedName = netModule ? "NewModule" : "NewAssembly";
         var name = await _dialogs.PromptAsync(
-            $"Create {kind}",
-            $"{kind} name:",
+            string.Format(Localization.T("Create {0}"), kind),
+            string.Format(Localization.T("{0} name:"), kind),
             suggestedName,
-            "Simple name (no path)");
+            Localization.T("Simple name (no path)"));
         if (name is null)
         {
-            StatusMessage = $"{kind} creation cancelled.";
+            StatusMessage = string.Format(Localization.T("{0} creation cancelled."), kind);
             return;
         }
         string suggestedPath;
@@ -50,13 +51,13 @@ public sealed partial class MainWindowViewModel
             suggestedPath = suggestedName + extension;
         }
         var path = await _dialogs.PromptAsync(
-            $"Create {kind}",
-            "Output path (virtual until saved):",
+            string.Format(Localization.T("Create {0}"), kind),
+            Localization.T("Output path (virtual until saved):"),
             suggestedPath,
-            "Path");
+            Localization.T("Path"));
         if (path is null)
         {
-            StatusMessage = $"{kind} creation cancelled.";
+            StatusMessage = string.Format(Localization.T("{0} creation cancelled."), kind);
             return;
         }
         await CreateNewModuleAsync(name ?? "", string.IsNullOrWhiteSpace(path) ? null : path, netModule);
@@ -100,9 +101,9 @@ public sealed partial class MainWindowViewModel
 
     private async Task<LoadedAssembly?> CreateNewModuleCoreAsync(string name, string? path, bool netModule, Func<LoadedAssembly> create)
     {
-        var kind = netModule ? "NetModule" : "Assembly";
-        SetBusy(true, $"Creating {kind.ToLowerInvariant()}…");
-        StatusMessage = $"Creating {kind} {name}…";
+        var kind = netModule ? Localization.T("NetModule") : Localization.T("Assembly");
+        SetBusy(true, netModule ? Localization.T("Creating netmodule…") : Localization.T("Creating assembly…"));
+        StatusMessage = string.Format(Localization.T("Creating {0} {1}…"), kind, name);
         try
         {
             var assembly = await Task.Run(create);
@@ -112,7 +113,7 @@ public sealed partial class MainWindowViewModel
             root.IsSelected = true;
             Explorer.SelectedNode = root;
             RestoreBookmarksForAssembly(assembly);
-            var message = $"Created {kind} '{assembly.Name}' in memory at {assembly.Path}. Use Save Assembly As or Save Module to write it.";
+            var message = string.Format(Localization.T("Created {0} '{1}' in memory at {2}. Use Save Assembly As or Save Module to write it."), kind, assembly.Name, assembly.Path);
             Output.Add(message, OutputLevel.Success);
             StatusMessage = message;
             OnPropertyChanged(nameof(CurrentAssembly));
@@ -123,10 +124,10 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            var message = $"Failed to create {kind} '{name}': {ex.Message}";
+            var message = string.Format(Localization.T("Failed to create {0} '{1}': {2}"), kind, name, ex.Message);
             Output.Add(message, OutputLevel.Error);
             StatusMessage = message;
-            await _dialogs.ShowMessageAsync($"Create {kind}", message, isError: true);
+            await _dialogs.ShowMessageAsync(string.Format(Localization.T("Create {0}"), kind), message, isError: true);
             return null;
         }
         finally

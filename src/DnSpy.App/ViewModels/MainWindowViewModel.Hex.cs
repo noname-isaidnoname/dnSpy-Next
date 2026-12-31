@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using dnlib.DotNet;
+using DnSpy.App.Services;
 using DnSpy.App.Controls;
 using DnSpy.Core;
 using DnSpy.Core.Text;
@@ -231,7 +232,7 @@ public sealed partial class MainWindowViewModel
         var bytes = assembly.GetInMemoryModuleBytes() ?? await Task.Run(() => File.ReadAllBytes(assembly.Path));
         if (!HexAddressing.TryTokenToFileOffset(bytes, token, out long offset, out _))
         {
-            StatusMessage = $"Metadata token 0x{token:X8} could not be mapped to a file offset.";
+            StatusMessage = string.Format(Localization.T("Metadata token 0x{0:X8} could not be mapped to a file offset."), token);
             return null;
         }
         return await OpenHexCoreAsync(assembly, offset, null, null, forceNewTab, recordHistory);
@@ -243,12 +244,12 @@ public sealed partial class MainWindowViewModel
         var bytes = assembly.GetInMemoryModuleBytes() ?? await Task.Run(() => File.ReadAllBytes(assembly.Path));
         if (!HexAddressing.TryTableRowToFileOffset(bytes, tableRow, out long offset, out var description))
         {
-            StatusMessage = $"Metadata row '{tableRow}' was not found.";
+            StatusMessage = string.Format(Localization.T("Metadata row '{0}' was not found."), tableRow);
             return null;
         }
         var doc = await OpenHexCoreAsync(assembly, offset, null, null, forceNewTab, recordHistory);
         if (doc is not null)
-            StatusMessage = $"Opened hex view at {description} (offset 0x{offset:X})";
+            StatusMessage = string.Format(Localization.T("Opened hex view at {0} (offset 0x{1:X})"), description, offset);
         return doc;
     }
 
@@ -283,7 +284,7 @@ public sealed partial class MainWindowViewModel
             offset = tokenOffset;
         if (offset is null)
         {
-            StatusMessage = $"No file offset is available for {node.DisplayName}.";
+            StatusMessage = string.Format(Localization.T("No file offset is available for {0}."), node.DisplayName);
             return null;
         }
         return await OpenHexCoreAsync(assembly, offset, null, null, forceNewTab, recordHistory);
@@ -298,7 +299,7 @@ public sealed partial class MainWindowViewModel
         var method = IlMethodEditor.FindMethodByToken(assembly.Module, methodToken);
         if (method is null || method.RVA == 0)
         {
-            StatusMessage = $"Method token 0x{methodToken:X8} has no file body.";
+            StatusMessage = string.Format(Localization.T("Method token 0x{0:X8} has no file body."), methodToken);
             return null;
         }
         long offset = HexAddressing.RvaToFileOffset(bytes, (long)method.RVA);
@@ -326,7 +327,7 @@ public sealed partial class MainWindowViewModel
         }
         if (field is null || field.RVA == 0)
         {
-            StatusMessage = $"Field token 0x{fieldToken:X8} has no initial data.";
+            StatusMessage = string.Format(Localization.T("Field token 0x{0:X8} has no initial data."), fieldToken);
             return null;
         }
         long offset = HexAddressing.RvaToFileOffset(bytes, (long)field.RVA);
@@ -376,7 +377,7 @@ public sealed partial class MainWindowViewModel
 
         var previous = CaptureNavigation();
         int requestGeneration = ++_openGeneration;
-        SetBusy(true, $"Reading bytes of {assembly.FileName}…");
+        SetBusy(true, string.Format(Localization.T("Reading bytes of {0}…"), assembly.FileName));
         try
         {
             var bytes = overrideBytes ?? await Task.Run(() =>
@@ -398,7 +399,7 @@ public sealed partial class MainWindowViewModel
             var doc = new CodeDocumentViewModel(
                 assembly, assembly.Tree, 0, CodeDocumentKind.Hex, title, "ModuleFile",
                 HighlightedDocument.Create(string.Empty, CodeLanguage.Text), TimeSpan.Zero,
-                toolTip: $"Hex view — {assembly.Path}")
+                toolTip: string.Format(Localization.T("Hex view — {0}"), assembly.Path))
             {
                 HexDocument = hexDocument,
                 StructureMap = structureMap,
@@ -437,12 +438,12 @@ public sealed partial class MainWindowViewModel
             SeedHistoryForNewDocument(doc, previous, recordHistory, replacedActive, isLatest);
             if (isLatest)
                 ActivateDocument(doc);
-            StatusMessage = $"Opened hex view for {assembly.FileName} ({bytes.Length:N0} bytes)";
+            StatusMessage = string.Format(Localization.T("Opened hex view for {0} ({1:N0} bytes)"), assembly.FileName, bytes.Length);
             return doc;
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Failed to open hex view: {ex.Message}";
+            StatusMessage = string.Format(Localization.T("Failed to open hex view: {0}"), ex.Message);
             return null;
         }
         finally
@@ -475,7 +476,7 @@ public sealed partial class MainWindowViewModel
         }
         else
         {
-            target = await _dialogs.PickSaveFileAsync("Save Hex", hex.Title, ".bin");
+            target = await _dialogs.PickSaveFileAsync(Localization.T("Save Hex"), hex.Title, ".bin");
             if (string.IsNullOrWhiteSpace(target))
                 return false;
         }
@@ -494,7 +495,7 @@ public sealed partial class MainWindowViewModel
             return await SaveHexDialogAsyncHandler(doc);
         var suggested = string.IsNullOrEmpty(doc.HexDocument.Path) ? doc.Title : Path.GetFileName(doc.HexDocument.Path);
         var ext = Path.GetExtension(suggested);
-        var path = await _dialogs.PickSaveFileAsync("Save Hex", suggested, string.IsNullOrEmpty(ext) ? ".bin" : ext);
+        var path = await _dialogs.PickSaveFileAsync(Localization.T("Save Hex"), suggested, string.IsNullOrEmpty(ext) ? ".bin" : ext);
         if (string.IsNullOrWhiteSpace(path))
             return false;
         return await SaveHexDocumentToPathAsync(doc, path);
@@ -520,7 +521,7 @@ public sealed partial class MainWindowViewModel
                 }
                 catch (Exception ex)
                 {
-                    StatusMessage = $"Hex save failed: the bytes are not a valid PE module ({ex.Message}).";
+                    StatusMessage = string.Format(Localization.T("Hex save failed: the bytes are not a valid PE module ({0})."), ex.Message);
                     Output.Add(StatusMessage, OutputLevel.Error);
                     return false;
                 }
@@ -550,16 +551,16 @@ public sealed partial class MainWindowViewModel
                 }
                 catch (Exception ex)
                 {
-                    Output.Add($"Hex saved to '{fullTarget}', but reloading the assembly failed: {ex.Message}", OutputLevel.Warning);
+                    Output.Add(string.Format(Localization.T("Hex saved to '{0}', but reloading the assembly failed: {1}"), fullTarget, ex.Message), OutputLevel.Warning);
                 }
             }
-            Output.Add($"Saved hex bytes to {fullTarget}", OutputLevel.Success);
-            StatusMessage = $"Saved {hex.Title} to {fullTarget}";
+            Output.Add(string.Format(Localization.T("Saved hex bytes to {0}"), fullTarget), OutputLevel.Success);
+            StatusMessage = string.Format(Localization.T("Saved {0} to {1}"), hex.Title, fullTarget);
             return true;
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Hex save failed: {ex.Message}";
+            StatusMessage = string.Format(Localization.T("Hex save failed: {0}"), ex.Message);
             Output.Add(StatusMessage, OutputLevel.Error);
             return false;
         }
@@ -574,12 +575,12 @@ public sealed partial class MainWindowViewModel
         var data = doc.HexSelectionBytes;
         if (data is null || data.Length == 0)
         {
-            StatusMessage = "Select bytes to save.";
+            StatusMessage = Localization.T("Select bytes to save.");
             return false;
         }
         long start = doc.HexSelectionStart;
         long end = doc.HexSelectionEnd;
-        string? target = await _dialogs.PickSaveFileAsync($"Save Selection 0x{start:X}-0x{end:X}", $"0x{start:X}-0x{end:X}.bin", ".bin");
+        string? target = await _dialogs.PickSaveFileAsync(string.Format(Localization.T("Save Selection 0x{0:X}-0x{1:X}"), start, end), $"0x{start:X}-0x{end:X}.bin", ".bin");
         if (string.IsNullOrWhiteSpace(target))
             return false;
         try
@@ -594,13 +595,13 @@ public sealed partial class MainWindowViewModel
                 File.Move(temp, fullTarget, overwrite: true);
             else
                 File.Move(temp, fullTarget);
-            Output.Add($"Saved {data.Length:N0} hex selection byte(s) to {fullTarget}", OutputLevel.Success);
-            StatusMessage = $"Saved {data.Length:N0} byte(s) to {fullTarget}";
+            Output.Add(string.Format(Localization.T("Saved {0:N0} hex selection byte(s) to {1}"), data.Length, fullTarget), OutputLevel.Success);
+            StatusMessage = string.Format(Localization.T("Saved {0:N0} byte(s) to {1}"), data.Length, fullTarget);
             return true;
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Save selection failed: {ex.Message}";
+            StatusMessage = string.Format(Localization.T("Save selection failed: {0}"), ex.Message);
             Output.Add(StatusMessage, OutputLevel.Error);
             return false;
         }
@@ -627,12 +628,12 @@ public sealed partial class MainWindowViewModel
                     hex.Bytes = bytes;
                 doc.StructureMap = await Task.Run(() => HexStructureMap.TryBuild(assembly, bytes));
             }
-            StatusMessage = "Refreshed hex view";
+            StatusMessage = Localization.T("Refreshed hex view");
             return true;
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Hex refresh failed: {ex.Message}";
+            StatusMessage = string.Format(Localization.T("Hex refresh failed: {0}"), ex.Message);
             return false;
         }
     }
@@ -646,18 +647,18 @@ public sealed partial class MainWindowViewModel
         node ??= ResolveActiveMethodNode();
         if (node is null || node.Kind != AssemblyNodeKind.Method)
         {
-            StatusMessage = "Select a method first.";
+            StatusMessage = Localization.T("Select a method first.");
             return false;
         }
         var result = await Task.Run(() => MethodBodyCommands.ReplaceMethodBodyWithStub(node.Assembly, node.Token, kind));
         if (!result.Success)
         {
-            StatusMessage = $"Could not write method body: {result.Error}";
+            StatusMessage = string.Format(Localization.T("Could not write method body: {0}"), result.Error);
             Output.Add(StatusMessage, OutputLevel.Error);
             return false;
         }
         RefreshOpenHexDocument(node.Assembly);
-        StatusMessage = $"Replaced method body (token 0x{node.Token:X8}, {kind})";
+        StatusMessage = string.Format(Localization.T("Replaced method body (token 0x{0:X8}, {1})"), node.Token, kind);
         return true;
     }
 
@@ -673,12 +674,12 @@ public sealed partial class MainWindowViewModel
         var result = await Task.Run(() => MethodBodyCommands.CopyILBytes(node.Assembly, node.Token));
         if (!result.Success)
         {
-            StatusMessage = $"Copy method body failed: {result.Error}";
+            StatusMessage = string.Format(Localization.T("Copy method body failed: {0}"), result.Error);
             return null;
         }
         if (ClipboardWriter is not null)
             await ClipboardWriter(result.Hex);
-        StatusMessage = $"Copied {result.Bytes.Length} method body byte(s)";
+        StatusMessage = string.Format(Localization.T("Copied {0} method body byte(s)"), result.Bytes.Length);
         return result.Hex;
     }
 
@@ -692,7 +693,7 @@ public sealed partial class MainWindowViewModel
         node ??= ResolveActiveMethodNode();
         if (node is null || node.Kind != AssemblyNodeKind.Method)
         {
-            StatusMessage = "Select a method first.";
+            StatusMessage = Localization.T("Select a method first.");
             return false;
         }
         return await PasteMethodBodyBytesAsync(bytes, node);
@@ -713,10 +714,10 @@ public sealed partial class MainWindowViewModel
         long offset = HexAddressing.RvaToFileOffset(moduleBytes, (long)method.RVA);
         if (!hex.ReplaceBytes(offset, bytes.Length, bytes))
         {
-            StatusMessage = "Paste method body failed: range is outside the file.";
+            StatusMessage = Localization.T("Paste method body failed: range is outside the file.");
             return false;
         }
-        StatusMessage = $"Pasted {bytes.Length} method body byte(s) at 0x{offset:X}";
+        StatusMessage = string.Format(Localization.T("Pasted {0} method body byte(s) at 0x{1:X}"), bytes.Length, offset);
         return true;
     }
 
@@ -766,15 +767,15 @@ public sealed partial class MainWindowViewModel
         var doc = ActiveDocument;
         if (doc is not { Kind: CodeDocumentKind.Hex, HexDocument: { } hex })
         {
-            StatusMessage = "Open a hex document to sort a metadata table.";
+            StatusMessage = Localization.T("Open a hex document to sort a metadata table.");
             return false;
         }
         if (!MetadataTableSorter.TrySort(hex, tableName, out var sortedTable, out var error))
         {
-            StatusMessage = $"Sort metadata table failed: {error}";
+            StatusMessage = string.Format(Localization.T("Sort metadata table failed: {0}"), error);
             return false;
         }
-        StatusMessage = $"Sorted metadata table {sortedTable}";
+        StatusMessage = string.Format(Localization.T("Sorted metadata table {0}"), sortedTable);
         return true;
     }
 }

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using dnlib.DotNet.Resources;
 
@@ -36,7 +37,7 @@ public sealed class ResourceElementSettingsViewModel : ObservableObject
 	public bool IsRawBytes => _row.IsRawBytes;
 	public bool IsSerialized => _row.IsSerialized;
 	public bool IsPrimitive => _row.IsPrimitive;
-	public string DataString => $"{_row.Options.Data?.Length ?? 0} bytes";
+	public string DataString => string.Format(Localization.T("{0} bytes"), _row.Options.Data?.Length ?? 0);
 
 	/// <summary>Restores the dialog fields to the element snapshot captured when the dialog opened.</summary>
 	public void Reset()
@@ -63,7 +64,7 @@ public sealed class ResourceElementSettingsViewModel : ObservableObject
 		error = null;
 		if (string.IsNullOrWhiteSpace(Name))
 		{
-			error = "Element name is required.";
+			error = Localization.T("Element name is required.");
 			return null;
 		}
 		var options = _original.Clone();
@@ -115,7 +116,7 @@ public sealed class ImageResourceElementSettingsViewModel : ObservableObject
 			if (SerializedImageUtilities.TryGetImageData(_original.TypeName, _original.Data ?? Array.Empty<byte>(), _original.Format, out var image, out var err) && image is not null)
 				_data = image;
 			else
-				_error = err ?? "The resource data is not a serialized image.";
+				_error = err ?? Localization.T("The resource data is not a serialized image.");
 		}
 		else
 		{
@@ -154,7 +155,7 @@ public sealed class ImageResourceElementSettingsViewModel : ObservableObject
 			}
 		}
 	}
-	public string DataString => $"{_data?.Length ?? 0} bytes";
+	public string DataString => string.Format(Localization.T("{0} bytes"), _data?.Length ?? 0);
 	public string DataHex => _data is null ? string.Empty : Convert.ToHexString(_data);
 	public Bitmap? Preview => _preview;
 	public string? Error { get => _error; private set { if (SetProperty(ref _error, value)) OnPropertyChanged(nameof(DisplayError)); } }
@@ -164,7 +165,7 @@ public sealed class ImageResourceElementSettingsViewModel : ObservableObject
 	{
 		if (!SimpleImageCodec.IsRecognizedImage(data, out var err))
 		{
-			Error = "New data must be an image. Error: " + (err ?? "not an image");
+			Error = string.Format(Localization.T("New data must be an image. Error: {0}"), err ?? Localization.T("not an image"));
 			return false;
 		}
 		Error = null;
@@ -189,7 +190,7 @@ public sealed class ImageResourceElementSettingsViewModel : ObservableObject
 		var name = string.IsNullOrWhiteSpace(Name) ? _original.Name : Name.Trim();
 		if (_data is null || _data.Length == 0)
 		{
-			error = "New data must be an image.";
+			error = Localization.T("New data must be an image.");
 			return null;
 		}
 		ResourceElementOptions options;
@@ -238,7 +239,7 @@ public sealed class ImageListSourceItemViewModel : ObservableObject
 	public ImageListSourceItemViewModel(byte[] imageFileBytes)
 	{
 		if (!SimpleImageCodec.TryDecode(imageFileBytes, out int w, out int h, out var bgra, out var err))
-			throw new InvalidDataException(err ?? "Could not decode image.");
+			throw new InvalidDataException(err ?? Localization.T("Could not decode image."));
 		ImageFileBytes = imageFileBytes;
 		Width = w;
 		Height = h;
@@ -327,13 +328,13 @@ public sealed class ImageListSettingsViewModel : ObservableObject
 		get
 		{
 			if (Images.Count == 0)
-				return "It's not possible to create an empty image list";
+				return Localization.T("It's not possible to create an empty image list");
 			if (!TryParseDimension(WidthText, out _))
-				return "Invalid width (must be 1..256)";
+				return Localization.T("Invalid width (must be 1..256)");
 			if (!TryParseDimension(HeightText, out _))
-				return "Invalid height (must be 1..256)";
+				return Localization.T("Invalid height (must be 1..256)");
 			if (!TryParseColor(TransparentColorText, out _))
-				return "Invalid transparent color";
+				return Localization.T("Invalid transparent color");
 			if (_loadError is not null)
 				return _loadError;
 			return null;
@@ -386,7 +387,7 @@ public sealed class ImageListSettingsViewModel : ObservableObject
 		if (!ImageListStreamerCodec.TryGetSerializedData(original.Data ?? Array.Empty<byte>(), original.TypeName, out var inner, out _) ||
 			inner is null || !ImageListStreamerCodec.TryParse(original.Data ?? Array.Empty<byte>(), out var doc, out _) || doc is null)
 		{
-			_loadError = "The ImageListStreamer data could not be parsed.";
+			_loadError = Localization.T("The ImageListStreamer data could not be parsed.");
 			return;
 		}
 		WidthText = doc.ImageWidth.ToString(CultureInfo.InvariantCulture);
@@ -454,17 +455,17 @@ public sealed class ImageListSettingsViewModel : ObservableObject
 			return null;
 		if (!TryParseColor(TransparentColorText, out var background))
 		{
-			error = "Invalid transparent color";
+			error = Localization.T("Invalid transparent color");
 			return null;
 		}
 		if (!TryParseDimension(WidthText, out int width) || !TryParseDimension(HeightText, out int height))
 		{
-			error = "Invalid image size";
+			error = Localization.T("Invalid image size");
 			return null;
 		}
 		if (Images.Count == 0)
 		{
-			error = "It's not possible to create an empty image list";
+			error = Localization.T("It's not possible to create an empty image list");
 			return null;
 		}
 		try
@@ -485,7 +486,7 @@ public sealed class ImageListSettingsViewModel : ObservableObject
 		}
 		catch (Exception ex)
 		{
-			error = "Couldn't serialize the images. Error: " + ex.Message;
+			error = string.Format(Localization.T("Couldn't serialize the images. Error: {0}"), ex.Message);
 			return null;
 		}
 	}

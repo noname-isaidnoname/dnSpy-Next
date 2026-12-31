@@ -1,5 +1,6 @@
 using System.Text;
 using dnlib.DotNet;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using DnSpy.Extensions;
 
@@ -29,7 +30,7 @@ public sealed partial class MainWindowViewModel
     private static (LoadedAssembly Assembly, string? ResourceName) ResolveResourceInfo(AssemblyTreeNode? node)
     {
         if (node is null)
-            throw new InvalidOperationException("No assembly is selected.");
+            throw new InvalidOperationException(Localization.T("No assembly is selected."));
         if (node.MetadataObject is ResourceElementRef element)
             return (node.Assembly, element.ResourceName);
         if (node.MetadataObject is Resource resource)
@@ -43,9 +44,9 @@ public sealed partial class MainWindowViewModel
     {
         if (!result.Success)
         {
-            var error = result.Error ?? "Resource edit failed.";
-            Output.Add($"{description} failed: {error}", OutputLevel.Error);
-            StatusMessage = $"{description} failed: {error}";
+            var error = result.Error ?? Localization.T("Resource edit failed.");
+            Output.Add(string.Format(Localization.T("{0} failed: {1}"), description, error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("{0} failed: {1}"), description, error);
             return;
         }
         var beforeBytes = MetadataEditor.CaptureSnapshot(assembly);
@@ -83,7 +84,7 @@ public sealed partial class MainWindowViewModel
         var result = viewModel.Save();
         if (!result.Success)
         {
-            var error = result.Error ?? "Resource element edit failed.";
+            var error = result.Error ?? Localization.T("Resource element edit failed.");
             Output.Add(error, OutputLevel.Error);
             StatusMessage = error;
             return false;
@@ -101,11 +102,11 @@ public sealed partial class MainWindowViewModel
             AfterBytes = assembly.GetInMemoryModuleBytes() ?? MetadataEditor.CaptureSnapshot(assembly),
             BeforeHadInMemoryEdits = before.HadInMemoryEdits,
             BeforeWasDirty = before.WasDirty,
-            Description = description ?? $"Edited resource elements of '{result.FullName}'",
+            Description = description ?? string.Format(Localization.T("Edited resource elements of '{0}'"), result.FullName),
             BeforeSelection = null,
             AfterSelection = DescribeNode(node),
         });
-        var message = $"{(description ?? "Edited resource elements")} in {assembly.Name}. Save the assembly to persist the change.";
+        var message = string.Format(Localization.T("{0} in {1}. Save the assembly to persist the change."), description ?? Localization.T("Edited resource elements"), assembly.Name);
         Output.Add(message, OutputLevel.Success);
         StatusMessage = message;
         RaiseCommandStates();
@@ -117,7 +118,7 @@ public sealed partial class MainWindowViewModel
         node ??= Explorer.SelectedNode?.Node;
         if (node?.MetadataObject is not ResourceElementRef element)
         {
-            StatusMessage = "Select a resource element first.";
+            StatusMessage = Localization.T("Select a resource element first.");
             return Task.FromResult(false);
         }
         var assembly = node.Assembly;
@@ -125,11 +126,11 @@ public sealed partial class MainWindowViewModel
         var result = _metadataEditor.DeleteResourceElement(assembly, element.ResourceName, element.ElementName);
         if (!result.Success)
         {
-            Output.Add($"Delete resource element failed: {result.Error}", OutputLevel.Error);
-            StatusMessage = $"Delete resource element failed: {result.Error}";
+            Output.Add(string.Format(Localization.T("Delete resource element failed: {0}"), result.Error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Delete resource element failed: {0}"), result.Error);
             return Task.FromResult(false);
         }
-        CompleteMetadataEdit(assembly, result, before, $"Deleted resource element '{element.ElementName}'", DescribeNode(node));
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Deleted resource element '{0}'"), element.ElementName), DescribeNode(node));
         return Task.FromResult(true);
     }
 
@@ -139,7 +140,7 @@ public sealed partial class MainWindowViewModel
         node ??= Explorer.SelectedNode?.Node ?? CurrentAssembly?.Tree;
         if (node is null)
             return false;
-        var files = await _dialogs.PickFilesAsync(icon ? "Create Icon Resource" : "Create Bitmap Resource");
+        var files = await _dialogs.PickFilesAsync(icon ? Localization.T("Create Icon Resource") : Localization.T("Create Bitmap Resource"));
         if (files is null || files.Length == 0)
             return false;
         var options = new List<ResourceElementOptions>();
@@ -155,14 +156,14 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex)
             {
-                error ??= $"Error reading files: {ex.Message}";
+                error ??= string.Format(Localization.T("Error reading files: {0}"), ex.Message);
             }
         }
         if (error is not null)
-            await _dialogs.ShowMessageAsync(icon ? "Create Icon Resource" : "Create Bitmap Resource", error, isError: true);
+            await _dialogs.ShowMessageAsync(icon ? Localization.T("Create Icon Resource") : Localization.T("Create Bitmap Resource"), error, isError: true);
         if (options.Count == 0)
             return false;
-        return CreateResourceElementsFromOptions(node, options, icon ? "Created icon resource element(s)" : "Created bitmap resource element(s)");
+        return CreateResourceElementsFromOptions(node, options, icon ? Localization.T("Created icon resource element(s)") : Localization.T("Created bitmap resource element(s)"));
     }
 
     public Task<bool> CreateBitmapResourceAsync(AssemblyTreeNode? node = null) => CreateImageResourceVariantAsync(icon: false, stream: false, node);
@@ -176,7 +177,7 @@ public sealed partial class MainWindowViewModel
             return false;
         if (CreateImageListResourceDialogHandler is null)
         {
-            StatusMessage = "ImageListStreamer creation requires the UI dialog host.";
+            StatusMessage = Localization.T("ImageListStreamer creation requires the UI dialog host.");
             return false;
         }
         return await CreateImageListResourceDialogHandler(node);
@@ -191,12 +192,12 @@ public sealed partial class MainWindowViewModel
         var options = settings.BuildOptions(out var error);
         if (options is null)
         {
-            var message = error ?? "Invalid image list.";
+            var message = error ?? Localization.T("Invalid image list.");
             Output.Add(message, OutputLevel.Error);
             StatusMessage = message;
             return false;
         }
-        return CreateResourceElementsFromOptions(node, new[] { options }, description ?? "Created ImageListStreamer resource element");
+        return CreateResourceElementsFromOptions(node, new[] { options }, description ?? Localization.T("Created ImageListStreamer resource element"));
     }
 
     /// <summary>Applies specialized element settings (with baseline CheckCanUpdateData validation).</summary>
@@ -204,7 +205,7 @@ public sealed partial class MainWindowViewModel
     {
         if (node.MetadataObject is not ResourceElementRef element)
         {
-            StatusMessage = "Select a resource element first.";
+            StatusMessage = Localization.T("Select a resource element first.");
             return false;
         }
         var validation = ResourceOperations.ValidateElementUpdate(element.Options, updated);
@@ -219,12 +220,12 @@ public sealed partial class MainWindowViewModel
         var result = _metadataEditor.EditResourceElement(assembly, element.ResourceName, element.ElementName, updated);
         if (!result.Success)
         {
-            var error = result.Error ?? "Resource element edit failed.";
+            var error = result.Error ?? Localization.T("Resource element edit failed.");
             Output.Add(error, OutputLevel.Error);
             StatusMessage = error;
             return false;
         }
-        CompleteMetadataEdit(assembly, result, before, description ?? $"Edited resource element '{element.ElementName}'", DescribeNode(node));
+        CompleteMetadataEdit(assembly, result, before, description ?? string.Format(Localization.T("Edited resource element '{0}'"), element.ElementName), DescribeNode(node));
         return true;
     }
 
@@ -233,19 +234,19 @@ public sealed partial class MainWindowViewModel
     {
         if (node.MetadataObject is not ResourceElementRef element)
         {
-            StatusMessage = "Select a resource element first.";
+            StatusMessage = Localization.T("Select a resource element first.");
             return false;
         }
         var options = settings.BuildOptions(out var error);
         if (options is null)
         {
-            var message = error ?? "Invalid image list.";
+            var message = error ?? Localization.T("Invalid image list.");
             Output.Add(message, OutputLevel.Error);
             StatusMessage = message;
             return false;
         }
         options.Name = element.ElementName;
-        return ApplyResourceElementSettings(node, options, description ?? $"Edited ImageListStreamer element '{element.ElementName}'");
+        return ApplyResourceElementSettings(node, options, description ?? string.Format(Localization.T("Edited ImageListStreamer element '{0}'"), element.ElementName));
     }
 
     private bool CreateResourceElementsFromOptions(AssemblyTreeNode node, IReadOnlyList<ResourceElementOptions> elements, string description)
@@ -285,7 +286,7 @@ public sealed partial class MainWindowViewModel
                 last = _metadataEditor.CreateResourceElement(assembly, existingResourceName!, element);
                 if (!last.Success)
                 {
-                    var error = last.Error ?? "Resource element creation failed.";
+                    var error = last.Error ?? Localization.T("Resource element creation failed.");
                     Output.Add(error, OutputLevel.Error);
                     StatusMessage = error;
                     return false;
@@ -322,13 +323,13 @@ public sealed partial class MainWindowViewModel
         }
         if (!result.Success)
         {
-            var error = result.Error ?? "Resource creation failed.";
+            var error = result.Error ?? Localization.T("Resource creation failed.");
             Output.Add(error, OutputLevel.Error);
             StatusMessage = error;
             return false;
         }
         CompleteMetadataEdit(assembly, result, before, description, DescribeNode(node));
-        var message = $"{description} in {assembly.Name}. Save the assembly to persist the change.";
+        var message = string.Format(Localization.T("{0} in {1}. Save the assembly to persist the change."), description, assembly.Name);
         Output.Add(message, OutputLevel.Success);
         StatusMessage = message;
         return true;
@@ -342,7 +343,7 @@ public sealed partial class MainWindowViewModel
             return false;
         if (EditResourceElementDialogHandler is null)
         {
-            StatusMessage = "Resource element editing requires the UI dialog host.";
+            StatusMessage = Localization.T("Resource element editing requires the UI dialog host.");
             return false;
         }
         return await EditResourceElementDialogHandler(node);
@@ -353,7 +354,7 @@ public sealed partial class MainWindowViewModel
         node ??= Explorer.SelectedNode?.Node;
         if (node is null)
             return false;
-        var files = await _dialogs.PickFilesAsync(stream ? "Create Stream Resource Element" : "Create ByteArray Resource Element");
+        var files = await _dialogs.PickFilesAsync(stream ? Localization.T("Create Stream Resource Element") : Localization.T("Create ByteArray Resource Element"));
         if (files is null || files.Length == 0)
             return false;
         var options = new List<ResourceElementOptions>();
@@ -370,7 +371,7 @@ public sealed partial class MainWindowViewModel
         }
         if (options.Count == 0)
             return false;
-        return CreateResourceElementsFromOptions(node, options, stream ? "Created stream resource element(s)" : "Created ByteArray resource element(s)");
+        return CreateResourceElementsFromOptions(node, options, stream ? Localization.T("Created stream resource element(s)") : Localization.T("Created ByteArray resource element(s)"));
     }
 
     public Task<bool> CreateByteArrayResourceElementAsync(AssemblyTreeNode? node = null) => CreateByteArrayOrStreamElementAsync(stream: false, node);
@@ -381,10 +382,10 @@ public sealed partial class MainWindowViewModel
         node ??= Explorer.SelectedNode?.Node;
         if (node is null)
             return false;
-        var files = await _dialogs.PickFilesAsync("Create Multi-File Resource");
+        var files = await _dialogs.PickFilesAsync(Localization.T("Create Multi-File Resource"));
         if (files is null || files.Length == 0)
             return false;
-        var name = await _dialogs.PromptAsync("Create Multi-File Resource", "Resource name:", "my.resources", "my.resources");
+        var name = await _dialogs.PromptAsync(Localization.T("Create Multi-File Resource"), Localization.T("Resource name:"), "my.resources", "my.resources");
         if (string.IsNullOrWhiteSpace(name))
             name = "my.resources";
         name = name!.Trim();
@@ -395,11 +396,11 @@ public sealed partial class MainWindowViewModel
         var result = ResourceOperations.CreateMultiFileResource(assembly, name, files);
         if (!result.Success)
         {
-            StatusMessage = $"Create multi-file resource failed: {result.Error}";
+            StatusMessage = string.Format(Localization.T("Create multi-file resource failed: {0}"), result.Error);
             Output.Add(StatusMessage, OutputLevel.Error);
             return false;
         }
-        CompleteMetadataEdit(assembly, result, before, $"Created multi-file resource '{name}'", DescribeNode(node));
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Created multi-file resource '{0}'"), name), DescribeNode(node));
         return true;
     }
 
@@ -482,7 +483,7 @@ public sealed partial class MainWindowViewModel
     {
         if (data.Count == 0)
         {
-            StatusMessage = "No resources to save.";
+            StatusMessage = Localization.T("No resources to save.");
             return 0;
         }
         if (data.Count == 1)
@@ -494,7 +495,7 @@ public sealed partial class MainWindowViewModel
             var ext = Path.GetExtension(suggested);
             if (string.IsNullOrEmpty(ext))
                 ext = ".bin";
-            var path = await _dialogs.PickSaveFileAsync(raw ? "Save Raw Resource" : "Save Resource", suggested, ext);
+            var path = await _dialogs.PickSaveFileAsync(raw ? Localization.T("Save Raw Resource") : Localization.T("Save Resource"), suggested, ext);
             if (string.IsNullOrWhiteSpace(path))
                 return 0;
             try
@@ -504,31 +505,31 @@ public sealed partial class MainWindowViewModel
                 if (!string.IsNullOrEmpty(dir))
                     Directory.CreateDirectory(dir);
                 await File.WriteAllBytesAsync(full, item.Data);
-                Output.Add($"Saved resource {item.Name} to {full}", OutputLevel.Success);
-                StatusMessage = $"Saved {item.Name} to {full}";
+                Output.Add(string.Format(Localization.T("Saved resource {0} to {1}"), item.Name, full), OutputLevel.Success);
+                StatusMessage = string.Format(Localization.T("Saved {0} to {1}"), item.Name, full);
                 return 1;
             }
             catch (Exception ex)
             {
-                Output.Add($"Save resource failed: {ex.Message}", OutputLevel.Error);
-                StatusMessage = $"Save resource failed: {ex.Message}";
+                Output.Add(string.Format(Localization.T("Save resource failed: {0}"), ex.Message), OutputLevel.Error);
+                StatusMessage = string.Format(Localization.T("Save resource failed: {0}"), ex.Message);
                 return 0;
             }
         }
-        var folder = await _dialogs.PickFolderAsync(useSubDirectories ? "Save Resources (subdirectories)" : "Save Resources");
+        var folder = await _dialogs.PickFolderAsync(useSubDirectories ? Localization.T("Save Resources (subdirectories)") : Localization.T("Save Resources"));
         if (string.IsNullOrWhiteSpace(folder))
             return 0;
         try
         {
             var files = await Task.Run(() => ResourceOperations.SaveResourceData(data, folder!, useSubDirectories));
-            Output.Add($"Saved {files.Count} resource file(s) to {folder}", OutputLevel.Success);
-            StatusMessage = $"Saved {files.Count} resource file(s) to {folder}";
+            Output.Add(string.Format(Localization.T("Saved {0} resource file(s) to {1}"), files.Count, folder), OutputLevel.Success);
+            StatusMessage = string.Format(Localization.T("Saved {0} resource file(s) to {1}"), files.Count, folder);
             return files.Count;
         }
         catch (Exception ex)
         {
-            Output.Add($"Save resources failed: {ex.Message}", OutputLevel.Error);
-            StatusMessage = $"Save resources failed: {ex.Message}";
+            Output.Add(string.Format(Localization.T("Save resources failed: {0}"), ex.Message), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Save resources failed: {0}"), ex.Message);
             return 0;
         }
     }
@@ -558,21 +559,21 @@ public sealed partial class MainWindowViewModel
         {
             var suggested = GetBamlSaveFilename(doc);
             var ext = Path.GetExtension(suggested);
-            var path = await _dialogs.PickSaveFileAsync(doc.BamlDisassemble ? "Save BAML" : "Save XAML",
+            var path = await _dialogs.PickSaveFileAsync(doc.BamlDisassemble ? Localization.T("Save BAML") : Localization.T("Save XAML"),
                 suggested, string.IsNullOrEmpty(ext) ? (doc.BamlDisassemble ? ".baml" : ".xaml") : ext);
             if (string.IsNullOrWhiteSpace(path))
                 return 0;
             try
             {
                 await File.WriteAllTextAsync(path, doc.Text);
-                Output.Add($"Saved BAML preview to {path}", OutputLevel.Success);
-                StatusMessage = $"Saved {suggested} to {path}";
+                Output.Add(string.Format(Localization.T("Saved BAML preview to {0}"), path), OutputLevel.Success);
+                StatusMessage = string.Format(Localization.T("Saved {0} to {1}"), suggested, path);
                 return 1;
             }
             catch (Exception ex)
             {
-                Output.Add($"Save BAML failed: {ex.Message}", OutputLevel.Error);
-                StatusMessage = $"Save BAML failed: {ex.Message}";
+                Output.Add(string.Format(Localization.T("Save BAML failed: {0}"), ex.Message), OutputLevel.Error);
+                StatusMessage = string.Format(Localization.T("Save BAML failed: {0}"), ex.Message);
                 return 0;
             }
         }

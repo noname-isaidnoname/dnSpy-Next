@@ -28,11 +28,11 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex)
             {
-                Output.Add($"Could not open {node.DisplayName}: {ex.Message}", OutputLevel.Warning, "Application");
+                Output.Add(string.Format(Localization.T("Could not open {0}: {1}"), node.DisplayName, ex.Message), OutputLevel.Warning, "Application");
             }
         }
         if (opened > 1)
-            StatusMessage = $"Opened {opened} selected node(s).";
+            StatusMessage = string.Format(Localization.T("Opened {0} selected node(s)."), opened);
         return opened;
     }
 
@@ -49,7 +49,7 @@ public sealed partial class MainWindowViewModel
                 deleted++;
         }
         if (deleted > 0)
-            StatusMessage = $"Deleted {deleted} selected node(s).";
+            StatusMessage = string.Format(Localization.T("Deleted {0} selected node(s)."), deleted);
         return deleted;
     }
 
@@ -62,7 +62,7 @@ public sealed partial class MainWindowViewModel
             .ToList();
         if (assemblies.Count == 0)
         {
-            StatusMessage = "Select one or more assemblies to close.";
+            StatusMessage = Localization.T("Select one or more assemblies to close.");
             return false;
         }
         var docs = AllDocuments.Where(d => assemblies.Contains(d.Assembly)).ToList();
@@ -73,7 +73,7 @@ public sealed partial class MainWindowViewModel
             if (Workspace.Assemblies.Contains(assembly))
                 UnloadAssembly(assembly);
         }
-        StatusMessage = $"Closed {assemblies.Count} selected assembly(s).";
+        StatusMessage = string.Format(Localization.T("Closed {0} selected assembly(s)."), assemblies.Count);
         return true;
     }
 
@@ -86,7 +86,7 @@ public sealed partial class MainWindowViewModel
             .ToList();
         if (assemblies.Count == 0)
         {
-            StatusMessage = "Select one or more assemblies to close.";
+            StatusMessage = Localization.T("Select one or more assemblies to close.");
             return;
         }
         if (assemblies.Any(a => IsAssemblyModified(a) || AllDocuments.Any(d => ReferenceEquals(d.Assembly, a) && d.IsModified)))
@@ -95,7 +95,7 @@ public sealed partial class MainWindowViewModel
         {
             foreach (var assembly in assemblies)
                 UnloadAssembly(assembly);
-            StatusMessage = $"Closed {assemblies.Count} selected assembly(s).";
+            StatusMessage = string.Format(Localization.T("Closed {0} selected assembly(s)."), assemblies.Count);
         }
     }
 
@@ -105,7 +105,7 @@ public sealed partial class MainWindowViewModel
         var list = nodes.ToList();
         if (list.Count == 0)
         {
-            StatusMessage = "Select one or more resources to save.";
+            StatusMessage = Localization.T("Select one or more resources to save.");
             return 0;
         }
         var data = CollectResourceSaveData(list, raw: false);
@@ -134,7 +134,7 @@ public sealed partial class MainWindowViewModel
         MethodDef? entryPoint;
         try { entryPoint = assembly.Module.EntryPoint; }
         catch { entryPoint = null; }
-        return await GoToSpecialMethodAsync(assembly, entryPoint, "entry point");
+        return await GoToSpecialMethodAsync(assembly, entryPoint, Localization.T("entry point"));
     }
 
     public async Task<bool> GoToGlobalCctorAsync(LoadedAssembly? assembly = null)
@@ -145,14 +145,14 @@ public sealed partial class MainWindowViewModel
         MethodDef? cctor;
         try { cctor = assembly.Module.GlobalType?.FindStaticConstructor(); }
         catch { cctor = null; }
-        return await GoToSpecialMethodAsync(assembly, cctor, "global type constructor");
+        return await GoToSpecialMethodAsync(assembly, cctor, Localization.T("global type constructor"));
     }
 
     private async Task<bool> GoToSpecialMethodAsync(LoadedAssembly assembly, MethodDef? method, string description)
     {
         if (method is null)
         {
-            StatusMessage = $"{assembly.Name} has no {description}.";
+            StatusMessage = string.Format(Localization.T("{0} has no {1}."), assembly.Name, description);
             return false;
         }
         int token = unchecked((int)method.MDToken.Raw);
@@ -171,12 +171,12 @@ public sealed partial class MainWindowViewModel
         }
         if (node is null)
         {
-            StatusMessage = $"Could not find the {description} node for {method.FullName}.";
+            StatusMessage = string.Format(Localization.T("Could not find the {0} node for {1}."), description, method.FullName);
             return false;
         }
         Explorer.SelectNode(node);
         await OpenEntityAsync(assembly, node, SelectedLanguage);
-        StatusMessage = $"Opened {description}: {method.FullName}";
+        StatusMessage = string.Format(Localization.T("Opened {0}: {1}"), description, method.FullName);
         return true;
     }
 
@@ -216,12 +216,12 @@ public sealed partial class MainWindowViewModel
              string.Equals(n.FullName, target.ResourcesFilename, StringComparison.OrdinalIgnoreCase)));
         if (elementNode is null)
         {
-            StatusMessage = $"Resource element '{target.ResourcesFilename}' / '{target.ResourceName}' was not found in {assembly.Name}.";
+            StatusMessage = string.Format(Localization.T("Resource element '{0}' / '{1}' was not found in {2}."), target.ResourcesFilename, target.ResourceName, assembly.Name);
             return false;
         }
         Explorer.SelectNode(elementNode);
         await OpenResourceAsync(assembly, elementNode, recordHistory: true);
-        StatusMessage = $"Opened resource {target.ResourcesFilename} / {target.ResourceName}";
+        StatusMessage = string.Format(Localization.T("Opened resource {0} / {1}"), target.ResourcesFilename, target.ResourceName);
         return true;
     }
 
@@ -233,25 +233,25 @@ public sealed partial class MainWindowViewModel
         var names = assembly.Module.Resources.Select(r => r.Name?.String ?? "").Where(n => n.Length > 0).ToList();
         if (names.Count == 0)
         {
-            StatusMessage = $"{assembly.Name} has no resources.";
+            StatusMessage = string.Format(Localization.T("{0} has no resources."), assembly.Name);
             return false;
         }
         var input = names.Count == 1
             ? names[0]
-            : await _dialogs.PromptAsync("Go to Resource", "Resource name (available: " + string.Join(", ", names.Take(8)) + (names.Count > 8 ? ", …" : "") + "):", names[0]);
+            : await _dialogs.PromptAsync(Localization.T("Go to Resource"), string.Format(Localization.T("Resource name (available: {0}{1}):"), string.Join(", ", names.Take(8)), names.Count > 8 ? ", …" : ""), names[0]);
         if (string.IsNullOrWhiteSpace(input))
             return false;
         var target = names.FirstOrDefault(n => string.Equals(n, input.Trim(), StringComparison.OrdinalIgnoreCase))
             ?? names.FirstOrDefault(n => n.Contains(input.Trim(), StringComparison.OrdinalIgnoreCase));
         if (target is null)
         {
-            StatusMessage = $"Resource '{input}' was not found in {assembly.Name}.";
+            StatusMessage = string.Format(Localization.T("Resource '{0}' was not found in {1}."), input, assembly.Name);
             return false;
         }
         var node = assembly.EnumerateAllNodes().FirstOrDefault(n => n.Kind == AssemblyNodeKind.Resource && string.Equals(n.Name, target, StringComparison.Ordinal));
         if (node is null)
         {
-            StatusMessage = $"Resource node '{target}' was not found.";
+            StatusMessage = string.Format(Localization.T("Resource node '{0}' was not found."), target);
             return false;
         }
         Explorer.SelectNode(node);
@@ -287,11 +287,11 @@ public sealed partial class MainWindowViewModel
         if (target is not null)
         {
             Explorer.SelectNodeIfLoaded(target.Tree);
-            StatusMessage = $"Selected {target.DisplayName}";
+            StatusMessage = string.Format(Localization.T("Selected {0}"), target.DisplayName);
             return;
         }
         // If a TypeRef points into the unresolved assembly, load it and open the referenced type.
-        StatusMessage = $"Assembly reference '{targetName}' is not loaded and was not found on the search path.";
+        StatusMessage = string.Format(Localization.T("Assembly reference '{0}' is not loaded and was not found on the search path."), targetName);
         Output.Add(StatusMessage, OutputLevel.Warning, "Application");
     }
 
