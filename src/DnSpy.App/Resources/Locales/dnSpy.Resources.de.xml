@@ -11363,4 +11363,2845 @@ Prozess: {0}</value>
 <data name="Recreated_4931" xml:space="preserve">
     <value> (Adapterfehler: {0})</value>
   </data>
+<data name="Recreated_6000" xml:space="preserve">
+    <value>  Pfad: {0}</value>
+  </data>
+<data name="Recreated_6001" xml:space="preserve">
+    <value>  {0} ({1} Typen)</value>
+  </data>
+<data name="Recreated_6002" xml:space="preserve">
+    <value> (deaktiviert)</value>
+  </data>
+<data name="Recreated_6003" xml:space="preserve">
+    <value> (Exit-Code {0})</value>
+  </data>
+<data name="Recreated_6004" xml:space="preserve">
+    <value> (als int {0})</value>
+  </data>
+<data name="Recreated_6005" xml:space="preserve">
+    <value> (Projekt: {0})</value>
+  </data>
+<data name="Recreated_6006" xml:space="preserve">
+    <value> (am Ende fortgesetzt)</value>
+  </data>
+<data name="Recreated_6007" xml:space="preserve">
+    <value> (am Anfang fortgesetzt)</value>
+  </data>
+<data name="Recreated_6008">
+    <value>(leer)</value>
+  </data>
+<data name="Recreated_6009">
+    <value>(Exit-Code {0})</value>
+  </data>
+<data name="Recreated_6010">
+    <value>(kein Metadatentoken)</value>
+  </data>
+<data name="Recreated_6011">
+    <value>(unbekannt)</value>
+  </data>
+<data name="Recreated_6012" xml:space="preserve">
+    <value>// (Null)
+</value>
+  </data>
+<data name="Recreated_6013">
+    <value>// ... (gekürzt)</value>
+  </data>
+<data name="Recreated_6014">
+    <value>// Deserialisiertes Bild: {0} Bytes</value>
+  </data>
+<data name="Recreated_6015">
+    <value>// dnSpy Next-Diagnose-Momentaufnahme — PID {0}</value>
+  </data>
+<data name="Recreated_6016">
+    <value>// Element: {0}</value>
+  </data>
+<data name="Recreated_6017">
+    <value>// Format: Bild</value>
+  </data>
+<data name="Recreated_6018">
+    <value>// Format: {0}</value>
+  </data>
+<data name="Recreated_6019">
+    <value>// Bildvorschau nicht verfügbar: {0}</value>
+  </data>
+<data name="Recreated_6020">
+    <value>// ImageListStreamer: {0} Bild(er), {1}x{2}, {3}-Bit</value>
+  </data>
+<data name="Recreated_6021">
+    <value>// Parsefehler: {0}</value>
+  </data>
+<data name="Recreated_6022">
+    <value>// Prozess-Explorer — dotnet-Prozesse sind mit * markiert</value>
+  </data>
+<data name="Recreated_6023">
+    <value>// Ressource nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_6024">
+    <value>// Ressource: {0}</value>
+  </data>
+<data name="Recreated_6025" xml:space="preserve">
+    <value>// Ressource: {0}
+// Typ: {1}, {2} Bytes
+// Format: Bild
+</value>
+  </data>
+<data name="Recreated_6026">
+    <value>// Fehler beim Parsen des serialisierten Bilds: {0}</value>
+  </data>
+<data name="Recreated_6027">
+    <value>// Serialisierter Typ: {0}</value>
+  </data>
+<data name="Recreated_6028">
+    <value>// Größe: {0} Bytes</value>
+  </data>
+<data name="Recreated_6029">
+    <value>// Typ: {0}</value>
+  </data>
+<data name="Recreated_6030">
+    <value>4 Bytes</value>
+  </data>
+<data name="Recreated_6031">
+    <value>== Geladene verwaltete Assemblies ({0}) ==================</value>
+  </data>
+<data name="Recreated_6032">
+    <value>== Sitzungen ({0}) ==============</value>
+  </data>
+<data name="Recreated_6033">
+    <value>_Speichern {0}…</value>
+  </data>
+<data name="Recreated_6034">
+    <value>_{0} Registerkarte(n) — {1}</value>
+  </data>
+<data name="Recreated_6035">
+    <value>Eine neue dnSpyEx-Version ist verfügbar ({0}).</value>
+  </data>
+<data name="Recreated_6036">
+    <value>Hintergrundbildordner hinzufügen</value>
+  </data>
+<data name="Recreated_6037">
+    <value>Hintergrundbilder hinzufügen</value>
+  </data>
+<data name="Recreated_6038">
+    <value>Klassen-Tracepoint hinzufügen</value>
+  </data>
+<data name="Recreated_6039">
+    <value>Element hinzufügen</value>
+  </data>
+<data name="Recreated_6040">
+    <value>Vorhandenes NetModule hinzufügen</value>
+  </data>
+<data name="Recreated_6041">
+    <value>Vorhandenes NetModule hinzufügen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6042">
+    <value>Vorhandenes NetModule zur Assembly hinzufügen…</value>
+  </data>
+<data name="Recreated_6043">
+    <value>Ordner hinzufügen…</value>
+  </data>
+<data name="Recreated_6044">
+    <value>Rahmen hinzufügen…</value>
+  </data>
+<data name="Recreated_6045">
+    <value>ImageList-Rahmen hinzufügen</value>
+  </data>
+<data name="Recreated_6046">
+    <value>ImageList-Bilder hinzufügen</value>
+  </data>
+<data name="Recreated_6047">
+    <value>Bilder hinzufügen…</value>
+  </data>
+<data name="Recreated_6048">
+    <value>Bild hinzufügen…</value>
+  </data>
+<data name="Recreated_6049">
+    <value>Führende Null zu Hex-Zahlen hinzufügen</value>
+  </data>
+<data name="Recreated_6050">
+    <value>Methodenhaltepunkt hinzufügen</value>
+  </data>
+<data name="Recreated_6051">
+    <value>NetModule hinzufügen fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6052">
+    <value>NetModule hinzufügen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6053">
+    <value>Neues NetModule hinzufügen</value>
+  </data>
+<data name="Recreated_6054">
+    <value>Neues NetModule zur Assembly hinzufügen…</value>
+  </data>
+<data name="Recreated_6055">
+    <value>Lesezeichen bei {0}:{1} hinzugefügt</value>
+  </data>
+<data name="Recreated_6056">
+    <value>Lesezeichen für {0} hinzugefügt</value>
+  </data>
+<data name="Recreated_6057">
+    <value>Methodenhaltepunkt bei {0} hinzugefügt.</value>
+  </data>
+<data name="Recreated_6058">
+    <value>NetModule '{0}' zur Assembly '{1}' hinzugefügt</value>
+  </data>
+<data name="Recreated_6059">
+    <value>{0} Klassenhaltepunkt(e) für {1} hinzugefügt.</value>
+  </data>
+<data name="Recreated_6060">
+    <value>{0} Klassen-Tracepoint(s) für {1} hinzugefügt.</value>
+  </data>
+<data name="Recreated_6061">
+    <value>Fügt "Mit dnSpy öffnen" zum Explorer-Kontextmenü für .exe-, .dll-, .netmodule- und .winmd-Dateien hinzu (HKCU-Registrierung). Durch Deaktivieren werden die Einträge entfernt.</value>
+  </data>
+<data name="Recreated_6062">
+    <value>Erweiterte Editorfunktionen, Blockstruktur, Leerzeichen-Sichtbarkeit und Ränder.</value>
+  </data>
+<data name="Recreated_6063">
+    <value>Erweiterte Darstellungs- und Eingabeoptionen des Hex-Editors.</value>
+  </data>
+<data name="Recreated_6064">
+    <value>Alle Haltepunkte gelöscht.</value>
+  </data>
+<data name="Recreated_6065">
+    <value>Alle abgelegten Element(e) wurden vom Filter für gezogene Elemente herausgefiltert ({0}).</value>
+  </data>
+<data name="Recreated_6066">
+    <value>Immer</value>
+  </data>
+<data name="Recreated_6067">
+    <value>Skalenwert immer anzeigen</value>
+  </data>
+<data name="Recreated_6068">
+    <value>Segmentregister immer anzeigen</value>
+  </data>
+<data name="Recreated_6069">
+    <value>Analyse für {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_6070">
+    <value>Analyse fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6071">
+    <value>Analyseziel 0x{0:X8} wurde in {1} nicht gefunden.</value>
+  </data>
+<data name="Recreated_6072">
+    <value>Analyseziel nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_6073">
+    <value>{0} analysiert: {1}</value>
+  </data>
+<data name="Recreated_6074">
+    <value>{0} wird analysiert…</value>
+  </data>
+<data name="Recreated_6075">
+    <value>Eine andere dnSpy-Instanz wartet bereits auf dem Einzelinstanz-Socket.</value>
+  </data>
+<data name="Recreated_6076">
+    <value>C#-Änderungen auf {0} angewendet. Speichern Sie die Assembly (Datei → Assembly speichern unter…, Strg+Umschalt+S), um sie dauerhaft zu speichern.</value>
+  </data>
+<data name="Recreated_6077">
+    <value>Lokale Hex-Editor-Einstellungen angewendet</value>
+  </data>
+<data name="Recreated_6078">
+    <value>Hintergrundbild auf Hex-Editor anwenden</value>
+  </data>
+<data name="Recreated_6079">
+    <value>Hintergrundbild auf das Fenster Hex-Editor / Debugger-Speicher anwenden</value>
+  </data>
+<data name="Recreated_6080">
+    <value>Architektur:        {0}</value>
+  </data>
+<data name="Recreated_6081">
+    <value>Architektur: {0}</value>
+  </data>
+<data name="Recreated_6082">
+    <value>IL für {0} assembliert und angewendet ({1:0} ms). Sicherung: {2}</value>
+  </data>
+<data name="Recreated_6083">
+    <value>Assembliertes IL konnte nicht geladen werden. Sicherung von {0} wiederhergestellt.</value>
+  </data>
+<data name="Recreated_6084">
+    <value>Assembly-Dateien (*.dll, *.exe, *.winmd)</value>
+  </data>
+<data name="Recreated_6085">
+    <value>IL für {0} wird assembliert…</value>
+  </data>
+<data name="Recreated_6086">
+    <value>IL wird mit Microsoft ILAsm 11 assembliert…</value>
+  </data>
+<data name="Recreated_6087">
+    <value>Assemblyverweis '{0}' ist nicht geladen und wurde im Suchpfad nicht gefunden.</value>
+  </data>
+<data name="Recreated_6088">
+    <value>Assemblyverweise — {0}</value>
+  </data>
+<data name="Recreated_6089">
+    <value>Assemblyverweise: {0}</value>
+  </data>
+<data name="Recreated_6090">
+    <value>Assembly-qualifizierter serialisierter Typname</value>
+  </data>
+<data name="Recreated_6091">
+    <value>Assembly-qualifizierter Typname</value>
+  </data>
+<data name="Recreated_6092">
+    <value>Assembly/Datei nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_6093">
+    <value>Assembly: {0}</value>
+  </data>
+<data name="Recreated_6094">
+    <value>Anhängen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6095">
+    <value>Anfügeziel '{0}' wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_6096">
+    <value>Der Hintergrund ist für dieses Ziel deaktiviert.</value>
+  </data>
+<data name="Recreated_6097">
+    <value>BAML-Dekompilierung für {0} fehlgeschlagen, Rohressourcenvorschau wird angezeigt: {1}</value>
+  </data>
+<data name="Recreated_6098">
+    <value>BAML-Dekompilierung fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6099">
+    <value>BAML-Dekompilierung für {0} hat eine Ausnahme ausgelöst, Rohressourcenvorschau wird angezeigt: {1}</value>
+  </data>
+<data name="Recreated_6100">
+    <value>BAML zu XAML dekompiliert — {0} / {1}</value>
+  </data>
+<data name="Recreated_6101">
+    <value>BAML-Dekompiliererwarnungen für {0}: {1}</value>
+  </data>
+<data name="Recreated_6102">
+    <value>Binär</value>
+  </data>
+<data name="Recreated_6103">
+    <value>Gruppengröße der Binärziffern</value>
+  </data>
+<data name="Recreated_6104">
+    <value>Binärpräfix</value>
+  </data>
+<data name="Recreated_6105">
+    <value>Binärsuffix</value>
+  </data>
+<data name="Recreated_6106">
+    <value>Linienart der Blockstruktur</value>
+  </data>
+<data name="Recreated_6107">
+    <value>Das Lesezeichendokument für {0} ist nicht mehr geöffnet.</value>
+  </data>
+<data name="Recreated_6108">
+    <value>Lesezeichenexport fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6109">
+    <value>Lesezeichenimport für {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_6110">
+    <value>Lesezeichen {0} — {1}</value>
+  </data>
+<data name="Recreated_6111">
+    <value>Lesezeichen {0} — {1}:{2}</value>
+  </data>
+<data name="Recreated_6112">
+    <value>Unten links</value>
+  </data>
+<data name="Recreated_6113">
+    <value>Unterer Rand (%)</value>
+  </data>
+<data name="Recreated_6114">
+    <value>Unten rechts</value>
+  </data>
+<data name="Recreated_6115">
+    <value>Führende Nullen bei Verzweigungen</value>
+  </data>
+<data name="Recreated_6116">
+    <value>Bytes pro Zeile</value>
+  </data>
+<data name="Recreated_6117">
+    <value>C# — Erweitert</value>
+  </data>
+<data name="Recreated_6118">
+    <value>C# — Allgemein</value>
+  </data>
+<data name="Recreated_6119">
+    <value>C# — Bildlaufleisten</value>
+  </data>
+<data name="Recreated_6120">
+    <value>C# — Tabulatoren</value>
+  </data>
+<data name="Recreated_6121">
+    <value>An Prozess '{0}' kann nicht angehängt werden: Die Debuggererweiterung ist nicht verfügbar.</value>
+  </data>
+<data name="Recreated_6122">
+    <value>An Prozess {0} kann nicht angehängt werden: Die Debuggererweiterung ist nicht verfügbar.</value>
+  </data>
+<data name="Recreated_6123">
+    <value>Lesezeichenposition für {0} kann nicht geöffnet werden.</value>
+  </data>
+<data name="Recreated_6124">
+    <value>Haltepunkteinstellungen für {0}:{1} können nicht geöffnet werden — {2}</value>
+  </data>
+<data name="Recreated_6125">
+    <value>Schreibweise</value>
+  </data>
+<data name="Recreated_6126">
+    <value>Klassen-Tracepoint: {0}</value>
+  </data>
+<data name="Recreated_6127">
+    <value>Klassischer Dekompilierer '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_6128">
+    <value>Klassischer Dekompilierer fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6129">
+    <value>Klassischer Erweiterungshost fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6130">
+    <value>Klassische Tastenzuordnung '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_6131">
+    <value>Klassisches Symbolleistenobjekt fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6132">
+    <value>Alle ignorierten Warnungen gelöscht.</value>
+  </data>
+<data name="Recreated_6133">
+    <value>Bytes geleert</value>
+  </data>
+<data name="Recreated_6134">
+    <value>Die Zwischenablage enthält keine Hex-Bytes eines Methodentexts.</value>
+  </data>
+<data name="Recreated_6135">
+    <value>Alle Assemblies schließen</value>
+  </data>
+<data name="Recreated_6136">
+    <value>Ausgewählte Assemblies schließen</value>
+  </data>
+<data name="Recreated_6137">
+    <value>Alle Assemblies geschlossen.</value>
+  </data>
+<data name="Recreated_6138">
+    <value>Alle Registergruppen außer der aktiven Gruppe geschlossen.</value>
+  </data>
+<data name="Recreated_6139">
+    <value>Alle Registerkarten außer der aktiven Registerkarte geschlossen.</value>
+  </data>
+<data name="Recreated_6140">
+    <value>Framework-Assemblies geschlossen.</value>
+  </data>
+<data name="Recreated_6141">
+    <value>Fehlende Dateien geschlossen.</value>
+  </data>
+<data name="Recreated_6142">
+    <value>Alte In-Memory-Module geschlossen.</value>
+  </data>
+<data name="Recreated_6143">
+    <value>{0} ausgewählte Assembly(s) geschlossen.</value>
+  </data>
+<data name="Recreated_6144">
+    <value>Codeeditor — Bildlaufleisten</value>
+  </data>
+<data name="Recreated_6145">
+    <value>Codeeditor — {0} — Erweitert</value>
+  </data>
+<data name="Recreated_6146">
+    <value>Codeeditor — {0} — Allgemein</value>
+  </data>
+<data name="Recreated_6147">
+    <value>Codeeditor — {0} — Tabulatoren</value>
+  </data>
+<data name="Recreated_6148">
+    <value>Diagnose für PID {0} wird gesammelt…</value>
+  </data>
+<data name="Recreated_6149">
+    <value>Farbtiefe</value>
+  </data>
+<data name="Recreated_6150">
+    <value>Spaltengruppenlinie 0</value>
+  </data>
+<data name="Recreated_6151">
+    <value>Spaltengruppenlinie 1</value>
+  </data>
+<data name="Recreated_6152">
+    <value>Spaltenlinie 0</value>
+  </data>
+<data name="Recreated_6153">
+    <value>Spaltenlinie 1</value>
+  </data>
+<data name="Recreated_6154">
+    <value>Befehlszeilenargumente (optional):</value>
+  </data>
+<data name="Recreated_6155">
+    <value>Kompilierung</value>
+  </data>
+<data name="Recreated_6156">
+    <value>Compiler</value>
+  </data>
+<data name="Recreated_6157">
+    <value>Leere oder nur aus Leerzeichen bestehende Zeilen komprimieren</value>
+  </data>
+<data name="Recreated_6158">
+    <value>Bedingte Kompilierungssymbole, getrennt durch ';' oder ', '. Schlüssel=Wert-Paare sind zulässig.</value>
+  </data>
+<data name="Recreated_6159">
+    <value>Sichtbarkeit der Bildlaufleisten des Hex-Editors konfigurieren.</value>
+  </data>
+<data name="Recreated_6160">
+    <value>Der enthaltende Member für Stringverweis 0x{0:X8} wurde in {1} nicht gefunden.</value>
+  </data>
+<data name="Recreated_6161">
+    <value>Umwandeln in Assembly fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6162">
+    <value>Umwandeln in NetModule fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6163">
+    <value>Assembly '{0}' in ein NetModule umgewandelt</value>
+  </data>
+<data name="Recreated_6164">
+    <value>NetModule '{0}' in eine Assembly umgewandelt</value>
+  </data>
+<data name="Recreated_6165">
+    <value>Analyseergebnis(se) als mit Tabulatoren eingerückten Text kopiert.</value>
+  </data>
+<data name="Recreated_6166">
+    <value>Lesezeichen kopiert.</value>
+  </data>
+<data name="Recreated_6167">
+    <value>Dekompiliertes C# für {0} kopiert ({1:N0} Zeichen).</value>
+  </data>
+<data name="Recreated_6168">
+    <value>Dekompiliertes C# für {0} in die Zwischenablage kopiert.</value>
+  </data>
+<data name="Recreated_6169">
+    <value>Vollständigen Namen kopiert: {0}</value>
+  </data>
+<data name="Recreated_6170">
+    <value>MD-Token {0} kopiert.</value>
+  </data>
+<data name="Recreated_6171">
+    <value>Metadatentoken {0} kopiert.</value>
+  </data>
+<data name="Recreated_6172">
+    <value>Ausgabe in die Zwischenablage kopiert.</value>
+  </data>
+<data name="Recreated_6173">
+    <value>{0:N0} Zeichen in die Zwischenablage kopiert.</value>
+  </data>
+<data name="Recreated_6174">
+    <value>{0} Lesezeichen kopiert.</value>
+  </data>
+<data name="Recreated_6175">
+    <value>{0} formatierte Lesezeichen kopiert.</value>
+  </data>
+<data name="Recreated_6176">
+    <value>{0} IL-Byte(s) als Hex kopiert.</value>
+  </data>
+<data name="Recreated_6177">
+    <value>{0} Methodentext-Byte(s) kopiert</value>
+  </data>
+<data name="Recreated_6178">
+    <value>Kopiert: {0}</value>
+  </data>
+<data name="Recreated_6179">
+    <value>Kopieren von dekompiliertem C# fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6180">
+    <value>Anzeigename kopieren</value>
+  </data>
+<data name="Recreated_6181">
+    <value>Kopieren des Methodentexts fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6182">
+    <value>Speziellen Block kopieren</value>
+  </data>
+<data name="Recreated_6183">
+    <value>UInt16 kopieren</value>
+  </data>
+<data name="Recreated_6184">
+    <value>UInt16 kopieren (Big Endian)</value>
+  </data>
+<data name="Recreated_6185">
+    <value>UInt32 kopieren</value>
+  </data>
+<data name="Recreated_6186">
+    <value>UInt32 kopieren (Big Endian)</value>
+  </data>
+<data name="Recreated_6187">
+    <value>UInt64 kopieren</value>
+  </data>
+<data name="Recreated_6188">
+    <value>UInt64 kopieren (Big Endian)</value>
+  </data>
+<data name="Recreated_6189">
+    <value>MCP-HTTP-Listener konnte nicht an {0}:{1} gebunden werden: {2}</value>
+  </data>
+<data name="Recreated_6190">
+    <value>Byte(s) konnten nicht geleert werden.</value>
+  </data>
+<data name="Recreated_6191">
+    <value>Bild konnte nicht dekodiert werden.</value>
+  </data>
+<data name="Recreated_6192">
+    <value>Die quellcodezugeordnete Deklarationszeile für {0} konnte nicht gefunden werden.</value>
+  </data>
+<data name="Recreated_6193">
+    <value>Der Knoten {0} für {1} konnte nicht gefunden werden.</value>
+  </data>
+<data name="Recreated_6194">
+    <value>Der Knoten {0} konnte im Explorer-Baum nicht gefunden werden.</value>
+  </data>
+<data name="Recreated_6195">
+    <value>Erweiterung '{0}' konnte nicht geladen werden: {1}</value>
+  </data>
+<data name="Recreated_6196">
+    <value>Bearbeitbares IL konnte nicht geöffnet werden: {0}</value>
+  </data>
+<data name="Recreated_6197">
+    <value>Ordner konnte nicht geöffnet werden: {0}</value>
+  </data>
+<data name="Recreated_6198">
+    <value>Ressource '{0}' konnte nicht geöffnet werden: {1}</value>
+  </data>
+<data name="Recreated_6199">
+    <value>{0} konnte nicht geöffnet werden: {1}</value>
+  </data>
+<data name="Recreated_6200" xml:space="preserve">
+    <value>Neustart als Administrator fehlgeschlagen: </value>
+  </data>
+<data name="Recreated_6201">
+    <value>Methodentext konnte nicht geschrieben werden: {0}</value>
+  </data>
+<data name="Recreated_6202">
+    <value>Die Bilder konnten nicht serialisiert werden. Fehler: {0}</value>
+  </data>
+<data name="Recreated_6203">
+    <value>Assembly erstellen…</value>
+  </data>
+<data name="Recreated_6204">
+    <value>Bitmap-Ressource erstellen</value>
+  </data>
+<data name="Recreated_6205">
+    <value>Bitmap-Ressource erstellen…</value>
+  </data>
+<data name="Recreated_6206">
+    <value>ByteArray-Element erstellen…</value>
+  </data>
+<data name="Recreated_6207">
+    <value>ByteArray-Ressourcenelement erstellen</value>
+  </data>
+<data name="Recreated_6208">
+    <value>Dateiressource erstellen</value>
+  </data>
+<data name="Recreated_6209">
+    <value>Dateiressource erstellen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6210">
+    <value>Icon-Ressource erstellen</value>
+  </data>
+<data name="Recreated_6211">
+    <value>Icon-Ressource erstellen…</value>
+  </data>
+<data name="Recreated_6212">
+    <value>ImageListStreamer-Ressource erstellen</value>
+  </data>
+<data name="Recreated_6213">
+    <value>Mehrdateiressource erstellen</value>
+  </data>
+<data name="Recreated_6214">
+    <value>Mehrdateiressource erstellen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6215">
+    <value>Mehrdateiressource erstellen…</value>
+  </data>
+<data name="Recreated_6216">
+    <value>NetModule erstellen…</value>
+  </data>
+<data name="Recreated_6217">
+    <value>Ressource erstellen</value>
+  </data>
+<data name="Recreated_6218">
+    <value>Ressourcenelement erstellen</value>
+  </data>
+<data name="Recreated_6219">
+    <value>Ressourcenelemente erstellen</value>
+  </data>
+<data name="Recreated_6220">
+    <value>Ressourcenelemente erstellen…</value>
+  </data>
+<data name="Recreated_6221">
+    <value>Ressource erstellen fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6222">
+    <value>Stream-Element erstellen…</value>
+  </data>
+<data name="Recreated_6223">
+    <value>Stream-Ressourcenelement erstellen</value>
+  </data>
+<data name="Recreated_6224">
+    <value>System.Windows.Forms.ImageListStreamer-Ressource erstellen</value>
+  </data>
+<data name="Recreated_6225">
+    <value>System.Windows.Forms.ImageListStreamer-Ressource erstellen…</value>
+  </data>
+<data name="Recreated_6226">
+    <value>Erstelle {0}</value>
+  </data>
+<data name="Recreated_6227">
+    <value>Neue horizontale Registergruppe erstellt.</value>
+  </data>
+<data name="Recreated_6228">
+    <value>Neue vertikale Registergruppe erstellt.</value>
+  </data>
+<data name="Recreated_6229">
+    <value>Bitmap-Ressourcenelement(e) erstellt</value>
+  </data>
+<data name="Recreated_6230">
+    <value>ByteArray-Ressourcenelement(e) erstellt</value>
+  </data>
+<data name="Recreated_6231">
+    <value>Icon-Ressourcenelement(e) erstellt</value>
+  </data>
+<data name="Recreated_6232">
+    <value>ImageListStreamer-Ressourcenelement erstellt</value>
+  </data>
+<data name="Recreated_6233">
+    <value>Mehrdateiressource '{0}' erstellt</value>
+  </data>
+<data name="Recreated_6234">
+    <value>Ressource '{0}' erstellt</value>
+  </data>
+<data name="Recreated_6235">
+    <value>Stream-Ressourcenelement(e) erstellt</value>
+  </data>
+<data name="Recreated_6236">
+    <value>{0} '{1}' im Speicher unter {2} erstellt. Verwenden Sie „Assembly speichern unter“ oder „Modul speichern“, um sie zu schreiben.</value>
+  </data>
+<data name="Recreated_6237">
+    <value>Assembly wird erstellt…</value>
+  </data>
+<data name="Recreated_6238">
+    <value>NetModule wird erstellt…</value>
+  </data>
+<data name="Recreated_6239">
+    <value>{0} {1}{2}{3} wird erstellt…</value>
+  </data>
+<data name="Recreated_6240">
+    <value>{0} {1} wird erstellt…</value>
+  </data>
+<data name="Recreated_6241" xml:space="preserve">
+    <value>Plattformübergreifender .NET-Assembly-Explorer, Dekompilierer und Arbeitsbereich.
+
+</value>
+  </data>
+<data name="Recreated_6242">
+    <value>Leere Zeile ausschneiden oder kopieren, wenn nichts ausgewählt ist</value>
+  </data>
+<data name="Recreated_6243">
+    <value>Gestrichelte Linien (1 px)</value>
+  </data>
+<data name="Recreated_6244">
+    <value>Gestrichelte Linien (2 px)</value>
+  </data>
+<data name="Recreated_6245">
+    <value>Gestrichelte Linien (3 px)</value>
+  </data>
+<data name="Recreated_6246">
+    <value>Gestrichelte Linien (4 px)</value>
+  </data>
+<data name="Recreated_6247">
+    <value>Daten (hex)</value>
+  </data>
+<data name="Recreated_6248">
+    <value>Die Debuggererweiterung ist nicht geladen.</value>
+  </data>
+<data name="Recreated_6249">
+    <value>Debuggererweiterung nicht geladen.</value>
+  </data>
+<data name="Recreated_6250">
+    <value>Debuggerfenster konnte nicht geöffnet werden.</value>
+  </data>
+<data name="Recreated_6251">
+    <value>Dezimal</value>
+  </data>
+<data name="Recreated_6252">
+    <value>Gruppengröße der Dezimalziffern</value>
+  </data>
+<data name="Recreated_6253">
+    <value>Dezimalpräfix</value>
+  </data>
+<data name="Recreated_6254">
+    <value>Dezimalsuffix</value>
+  </data>
+<data name="Recreated_6255">
+    <value>BAML in XAML dekompilieren</value>
+  </data>
+<data name="Recreated_6256">
+    <value>Dekompilierungsfehler in Modul {0}: {1}</value>
+  </data>
+<data name="Recreated_6257">
+    <value>Dekompilierungsfehler in {0}: {1}</value>
+  </data>
+<data name="Recreated_6258">
+    <value>Dekompilierungsfehler: {0}</value>
+  </data>
+<data name="Recreated_6259">
+    <value>Mit {0} dekompilieren</value>
+  </data>
+<data name="Recreated_6260">
+    <value>BAML-Ressource {0} zu XAML dekompiliert ({1:N0} Zeilen)</value>
+  </data>
+<data name="Recreated_6261">
+    <value>BAML {0} zu XAML dekompiliert</value>
+  </data>
+<data name="Recreated_6262">
+    <value>In {0:0} ms dekompiliert  ·  {1:N0} Zeilen</value>
+  </data>
+<data name="Recreated_6263">
+    <value>Gesamtes Modul {0} in {1:0} ms dekompiliert</value>
+  </data>
+<data name="Recreated_6264">
+    <value>{0} mit klassischem Dekompilierer {1} dekompiliert.</value>
+  </data>
+<data name="Recreated_6265">
+    <value>Dekompilierer-Engine: {0}</value>
+  </data>
+<data name="Recreated_6266" xml:space="preserve">
+    <value>Dekompilierer: {0}
+</value>
+  </data>
+<data name="Recreated_6267">
+    <value>Dekompiliere mit {0}…</value>
+  </data>
+<data name="Recreated_6268">
+    <value>Dekompiliere {0} ({1})…</value>
+  </data>
+<data name="Recreated_6269">
+    <value>Dekompiliere {0}…</value>
+  </data>
+<data name="Recreated_6270">
+    <value>Löschen fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6271">
+    <value>Löschen des Namensraums fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6272">
+    <value>Löschen des Namensraums fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6273">
+    <value>Ressourcenelement löschen</value>
+  </data>
+<data name="Recreated_6274">
+    <value>Löschen des Ressourcenelements fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6275">
+    <value>Ausgewählte löschen ({0})</value>
+  </data>
+<data name="Recreated_6276">
+    <value>{0} löschen</value>
+  </data>
+<data name="Recreated_6277">
+    <value>Löschen von {0} abgebrochen.</value>
+  </data>
+<data name="Recreated_6278">
+    <value>Löschen von {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_6279">
+    <value>Namensraum '{0}' gelöscht</value>
+  </data>
+<data name="Recreated_6280">
+    <value>Ressourcenelement '{0}' gelöscht</value>
+  </data>
+<data name="Recreated_6281">
+    <value>{0} '{1}' gelöscht</value>
+  </data>
+<data name="Recreated_6282">
+    <value>{0} ausgewählte Knoten gelöscht.</value>
+  </data>
+<data name="Recreated_6283">
+    <value>Diagnose</value>
+  </data>
+<data name="Recreated_6284">
+    <value>Diagnose-Momentaufnahme</value>
+  </data>
+<data name="Recreated_6285">
+    <value>Diagnose-Momentaufnahme für PID {0} erstellt.</value>
+  </data>
+<data name="Recreated_6286">
+    <value>Diagnose-Momentaufnahme für PID {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_6287">
+    <value>Diagnose-Momentaufnahme fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6288">
+    <value>Alle Lesezeichen deaktiviert.</value>
+  </data>
+<data name="Recreated_6289">
+    <value>Lesezeichen {0} deaktiviert</value>
+  </data>
+<data name="Recreated_6290">
+    <value>Ausgewählte Lesezeichen deaktiviert.</value>
+  </data>
+<data name="Recreated_6291">
+    <value>{0} Haltepunkt(e) deaktiviert.</value>
+  </data>
+<data name="Recreated_6292">
+    <value>{0} passende Lesezeichen deaktiviert.</value>
+  </data>
+<data name="Recreated_6293">
+    <value>BAML {0} wird disassembliert</value>
+  </data>
+<data name="Recreated_6294">
+    <value>{0} wird in bearbeitbares IL disassembliert…</value>
+  </data>
+<data name="Recreated_6295">
+    <value>Disassembliere {0}…</value>
+  </data>
+<data name="Recreated_6296">
+    <value>Disassemblierungsfehler für {0}: {1}</value>
+  </data>
+<data name="Recreated_6297">
+    <value>Disassemblierungsfehler: {0}</value>
+  </data>
+<data name="Recreated_6298">
+    <value>Nicht gespeicherte IL-Änderungen verwerfen und das IL erneut aus der Assembly laden?</value>
+  </data>
+<data name="Recreated_6299">
+    <value>Führende Nullen bei Versätzen</value>
+  </data>
+<data name="Recreated_6300">
+    <value>URLs als Hyperlinks anzeigen</value>
+  </data>
+<data name="Recreated_6301">
+    <value>dnSpy Next ist aktuell (v{0}).</value>
+  </data>
+<data name="Recreated_6302">
+    <value>dnSpy Next wurde gestartet. Öffnen Sie eine Assembly, um zu beginnen.</value>
+  </data>
+<data name="Recreated_6303">
+    <value>Zum Öffnen doppelklicken oder Strg+klicken</value>
+  </data>
+<data name="Recreated_6304">
+    <value>Nur nach unten</value>
+  </data>
+<data name="Recreated_6305">
+    <value>{0} duplizieren…</value>
+  </data>
+<data name="Recreated_6306">
+    <value>z. B. 0x</value>
+  </data>
+<data name="Recreated_6307">
+    <value>z. B. _</value>
+  </data>
+<data name="Recreated_6308">
+    <value>z. B. h</value>
+  </data>
+<data name="Recreated_6309">
+    <value>Bearbeiten der IL-Anweisungen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6310">
+    <value>Ressource bearbeiten</value>
+  </data>
+<data name="Recreated_6311">
+    <value>Ressourcenelemente bearbeiten</value>
+  </data>
+<data name="Recreated_6312">
+    <value>Ressourcenelemente bearbeiten…</value>
+  </data>
+<data name="Recreated_6313">
+    <value>{0} bearbeiten… (Metadaten)</value>
+  </data>
+<data name="Recreated_6314">
+    <value>Bearbeitbares IL geöffnet — {0:N0} Zeilen. Bearbeiten Sie es und speichern Sie dann das IL (Strg+S).</value>
+  </data>
+<data name="Recreated_6315">
+    <value>Bearbeitbares IL — {0} (AsmEditor)</value>
+  </data>
+<data name="Recreated_6316">
+    <value>IL-Körper von {0} bearbeitet</value>
+  </data>
+<data name="Recreated_6317">
+    <value>ImageListStreamer-Element '{0}' bearbeitet</value>
+  </data>
+<data name="Recreated_6318">
+    <value>Ressourcenelement '{0}' bearbeitet</value>
+  </data>
+<data name="Recreated_6319">
+    <value>Ressourcenelemente bearbeitet</value>
+  </data>
+<data name="Recreated_6320">
+    <value>Ressourcenelemente von '{0}' bearbeitet</value>
+  </data>
+<data name="Recreated_6321">
+    <value>Elementname</value>
+  </data>
+<data name="Recreated_6322">
+    <value>Elementname ist erforderlich.</value>
+  </data>
+<data name="Recreated_6323">
+    <value>Visual Basic Laufzeitumgebung einbetten</value>
+  </data>
+<data name="Recreated_6324">
+    <value>Mausrad-Zoom aktivieren</value>
+  </data>
+<data name="Recreated_6325">
+    <value>Diesen Hintergrund aktivieren</value>
+  </data>
+<data name="Recreated_6326">
+    <value>Alle Lesezeichen aktiviert.</value>
+  </data>
+<data name="Recreated_6327">
+    <value>Lesezeichen {0} aktiviert</value>
+  </data>
+<data name="Recreated_6328">
+    <value>Ausgewählte Lesezeichen aktiviert.</value>
+  </data>
+<data name="Recreated_6329">
+    <value>{0} Haltepunkt(e) aktiviert.</value>
+  </data>
+<data name="Recreated_6330">
+    <value>{0} passende Lesezeichen aktiviert.</value>
+  </data>
+<data name="Recreated_6331">
+    <value>Einstiegspunkt</value>
+  </data>
+<data name="Recreated_6332">
+    <value>Einstiegspunkt: {0}</value>
+  </data>
+<data name="Recreated_6333">
+    <value>Fehler beim Lesen der Dateien: {0}</value>
+  </data>
+<data name="Recreated_6334">
+    <value>Fehler:             {0}</value>
+  </data>
+<data name="Recreated_6335">
+    <value>Fehler: {0}</value>
+  </data>
+<data name="Recreated_6336">
+    <value>Vollbildmodus beenden (Umschalt+Alt+Eingabe)</value>
+  </data>
+<data name="Recreated_6337">
+    <value>Lesezeichen exportieren</value>
+  </data>
+<data name="Recreated_6338">
+    <value>Export fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6339">
+    <value>Export mit {0} Fehler(n) abgeschlossen.
+{1}</value>
+  </data>
+<data name="Recreated_6340">
+    <value>Export mit {0} Fehler(n) abgeschlossen. Siehe Ausgabe.</value>
+  </data>
+<data name="Recreated_6341">
+    <value>Export: {0}</value>
+  </data>
+<data name="Recreated_6342">
+    <value>{0} Lesezeichen nach {1} exportiert.</value>
+  </data>
+<data name="Recreated_6343">
+    <value>{0} nach {1} exportiert — {2} Datei(en) in {3:0} ms</value>
+  </data>
+<data name="Recreated_6344">
+    <value>{0} exportiert — {1} Dateien nach {2}</value>
+  </data>
+<data name="Recreated_6345">
+    <value>Exportiere {0} nach {1}…</value>
+  </data>
+<data name="Recreated_6346">
+    <value>Exportiere {0}…</value>
+  </data>
+<data name="Recreated_6347">
+    <value>Erweiterungsassembly '{0}' ist nicht verfügbar: {1}</value>
+  </data>
+<data name="Recreated_6348">
+    <value>Erweiterungsordner: {0}</value>
+  </data>
+<data name="Recreated_6349">
+    <value>Fehler beim Laden der Erweiterung</value>
+  </data>
+<data name="Recreated_6350">
+    <value>Der Erweiterungsbereich hat keine Ansicht.</value>
+  </data>
+<data name="Recreated_6351" xml:space="preserve">
+    <value>Erweiterungen: {0} geladen
+
+</value>
+  </data>
+<data name="Recreated_6352">
+    <value>Zusätzliches Erweiterungsverzeichnis nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_6353">
+    <value>Fehlgeschlagene Erweiterungen:</value>
+  </data>
+<data name="Recreated_6354">
+    <value>Fehlgeschlagene Erweiterungen: {0}</value>
+  </data>
+<data name="Recreated_6355">
+    <value>{0} '{1}' konnte nicht erstellt werden: {2}</value>
+  </data>
+<data name="Recreated_6356">
+    <value>Dekompilieren von {0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_6357">
+    <value>Dekompilieren fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6358">
+    <value>Exportieren der Lesezeichen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6359">
+    <value>'{0}' konnte nicht geladen werden: {1}</value>
+  </data>
+<data name="Recreated_6360">
+    <value>Hex-Ansicht konnte nicht geöffnet werden: {0}</value>
+  </data>
+<data name="Recreated_6361">
+    <value>'{0}' konnte nicht gespeichert werden: {1}</value>
+  </data>
+<data name="Recreated_6362">
+    <value>Erweiterungsverzeichnis '{0}' konnte nicht durchsucht werden: {1}</value>
+  </data>
+<data name="Recreated_6363">
+    <value>Feldtoken 0x{0:X8} hat keine Anfangsdaten.</value>
+  </data>
+<data name="Recreated_6364">
+    <value>Datei existiert nicht mehr: {0}</value>
+  </data>
+<data name="Recreated_6365">
+    <value>Datei nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_6366">
+    <value>Datei: {0}</value>
+  </data>
+<data name="Recreated_6367">
+    <value>Auswahl füllen</value>
+  </data>
+<data name="Recreated_6368">
+    <value>Füllwert (hex 0xNN oder dezimal 0-255):</value>
+  </data>
+<data name="Recreated_6369">
+    <value>{0} Byte(s) mit 0x{1:X2} gefüllt</value>
+  </data>
+<data name="Recreated_6370">
+    <value>Beenden oder schließen Sie das geöffnete Fenster „Code bearbeiten“, bevor Sie ein anderes Ziel bearbeiten.</value>
+  </data>
+<data name="Recreated_6371">
+    <value>Beenden oder schließen Sie den geöffneten Dialog „IL-Anweisungen“, bevor Sie eine andere Methode bearbeiten.</value>
+  </data>
+<data name="Recreated_6372">
+    <value>Beenden oder schließen Sie den geöffneten Metadatendialog, bevor Sie eine andere Entität bearbeiten.</value>
+  </data>
+<data name="Recreated_6373">
+    <value>Erste Operandenspalte (0 = nach Mnemonic)</value>
+  </data>
+<data name="Recreated_6374">
+    <value>An Breite anpassen</value>
+  </data>
+<data name="Recreated_6375">
+    <value>ClearType bei Bedarf erzwingen</value>
+  </data>
+<data name="Recreated_6376">
+    <value>Rahmen {0} ({1}×{2})</value>
+  </data>
+<data name="Recreated_6377">
+    <value>Vollständiger Name: {0}</value>
+  </data>
+<data name="Recreated_6378">
+    <value>Vollbildmodus (Umschalt+Alt+Eingabe)</value>
+  </data>
+<data name="Recreated_6379">
+    <value>GAS: nackte Register</value>
+  </data>
+<data name="Recreated_6380">
+    <value>GAS: Suffix der Mnemonic-Größe anzeigen</value>
+  </data>
+<data name="Recreated_6381">
+    <value>GAS: Leerzeichen nach Komma des Speicheroperanden</value>
+  </data>
+<data name="Recreated_6382">
+    <value>Allgemeine Anzeigeoptionen für den bearbeitbaren {0}-Codeeditor.</value>
+  </data>
+<data name="Recreated_6383">
+    <value>Erstellt {0:yyyy-MM-dd HH:mm:ss}  ·  {1}</value>
+  </data>
+<data name="Recreated_6384">
+    <value>GitHub hat {0} {1} zurückgegeben.</value>
+  </data>
+<data name="Recreated_6385">
+    <value>globaler Typkonstruktor</value>
+  </data>
+<data name="Recreated_6386">
+    <value>Glyphenrand</value>
+  </data>
+<data name="Recreated_6387">
+    <value>Gehe zu Definition fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6388">
+    <value>Gehe zu Definition: {0}</value>
+  </data>
+<data name="Recreated_6389">
+    <value>Gehe zu Definition: {0} (Zeile {1})</value>
+  </data>
+<data name="Recreated_6390">
+    <value>Zu Metadatentabellenzeile gehen</value>
+  </data>
+<data name="Recreated_6391">
+    <value>Zu Metadatentoken gehen</value>
+  </data>
+<data name="Recreated_6392">
+    <value>Zu Verweis gehen</value>
+  </data>
+<data name="Recreated_6393">
+    <value>Zu Verweis im Code gehen: Zeile {0} (IL_{1:X4})</value>
+  </data>
+<data name="Recreated_6394">
+    <value>Zu Verweis im Code gehen: Zeile {0} ({1})</value>
+  </data>
+<data name="Recreated_6395">
+    <value>Zu Ressource gehen</value>
+  </data>
+<data name="Recreated_6396">
+    <value>Zu Ressource gehen…</value>
+  </data>
+<data name="Recreated_6397">
+    <value>Gruppengröße in Bytes</value>
+  </data>
+<data name="Recreated_6398">
+    <value>Hex</value>
+  </data>
+<data name="Recreated_6399">
+    <value>Hex-Bytes</value>
+  </data>
+<data name="Recreated_6400">
+    <value>Hex-Bytes (z. B. 89 50 4E 47...)</value>
+  </data>
+<data name="Recreated_6401">
+    <value>Gruppengröße der Hexziffern</value>
+  </data>
+<data name="Recreated_6402">
+    <value>Hintergrundbilder des Hex-Editors werden auf der Seite „Hintergrundbild“ über das Profil „Hex-Editor“ konfiguriert.</value>
+  </data>
+<data name="Recreated_6403">
+    <value>Hex-Editor — Erweitert</value>
+  </data>
+<data name="Recreated_6404">
+    <value>Hex-Editor — Bildlaufleisten</value>
+  </data>
+<data name="Recreated_6405">
+    <value>Hex-Methodentext</value>
+  </data>
+<data name="Recreated_6406">
+    <value>Hex-Versatz 0x{0:X} (dezimal {1})</value>
+  </data>
+<data name="Recreated_6407">
+    <value>Hex-Versatz 0x{0:X} — {1}</value>
+  </data>
+<data name="Recreated_6408">
+    <value>Aktualisieren der Hex-Ansicht fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6409">
+    <value>Speichern der Hex-Bytes fehlgeschlagen: Die Bytes sind kein gültiges PE-Modul ({0}).</value>
+  </data>
+<data name="Recreated_6410">
+    <value>Speichern der Hex-Bytes fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6411">
+    <value>Hex-Bytes in '{0}' gespeichert, aber das Neuladen der Assembly ist fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_6412">
+    <value>Hex-Ansicht — {0}</value>
+  </data>
+<data name="Recreated_6413">
+    <value>Hexadezimal</value>
+  </data>
+<data name="Recreated_6414">
+    <value>Aktive Spalte hervorheben</value>
+  </data>
+<data name="Recreated_6415">
+    <value>Passende Klammer hervorheben</value>
+  </data>
+<data name="Recreated_6416">
+    <value>Hervorhebung</value>
+  </data>
+<data name="Recreated_6417">
+    <value>Horizontaler Versatz</value>
+  </data>
+<data name="Recreated_6418">
+    <value>Iced-Formatierungsoptionen für die {0}-Syntax. Änderungen gelten für die Live-Vorschau und für die Debugger-Disassembly.</value>
+  </data>
+<data name="Recreated_6419">
+    <value>Ignorieren</value>
+  </data>
+<data name="Recreated_6420">
+    <value>IL-Assemblierung fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6421">
+    <value>IL-Assemblierung fehlgeschlagen:
+
+{0}</value>
+  </data>
+<data name="Recreated_6422">
+    <value>IL-Assemblierung fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6423">
+    <value>IL-Bearbeitung fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6424">
+    <value>Der Host des Dialogs „IL-Anweisungen“ ist nicht angehängt.</value>
+  </data>
+<data name="Recreated_6425">
+    <value>Bildplatzierung</value>
+  </data>
+<data name="Recreated_6426">
+    <value>ImageList-Rahmen</value>
+  </data>
+<data name="Recreated_6427">
+    <value>Das Erstellen von ImageListStreamer erfordert den UI-Dialoghost.</value>
+  </data>
+<data name="Recreated_6428">
+    <value>Bilder und Ordner</value>
+  </data>
+<data name="Recreated_6429">
+    <value>Lesezeichen importieren</value>
+  </data>
+<data name="Recreated_6430">
+    <value>{0} Lesezeichen importiert.</value>
+  </data>
+<data name="Recreated_6431">
+    <value>Inkrementelle Suche</value>
+  </data>
+<data name="Recreated_6432">
+    <value>Inkrementelle Suche: {0} Treffer</value>
+  </data>
+<data name="Recreated_6433">
+    <value>{0} Assembly(s) bei Position {1} eingefügt.</value>
+  </data>
+<data name="Recreated_6434">
+    <value>Inspiriert von dnSpy / dnSpyEx (GPLv3). Dies ist ein unabhängiger plattformübergreifender Neuaufbau.</value>
+  </data>
+<data name="Recreated_6435">
+    <value>Intervall (Sekunden)</value>
+  </data>
+<data name="Recreated_6436">
+    <value>Ungültiger Füllwert: {0}</value>
+  </data>
+<data name="Recreated_6437">
+    <value>Ungültige Höhe (muss 1..256 sein)</value>
+  </data>
+<data name="Recreated_6438">
+    <value>Ungültige Bildliste.</value>
+  </data>
+<data name="Recreated_6439">
+    <value>Ungültige Bildgröße</value>
+  </data>
+<data name="Recreated_6440">
+    <value>Ungültiges Metadatentoken: {0}</value>
+  </data>
+<data name="Recreated_6441">
+    <value>Ungültige Ressourcendaten.</value>
+  </data>
+<data name="Recreated_6442">
+    <value>Ungültiges Token: {0}</value>
+  </data>
+<data name="Recreated_6443">
+    <value>Ungültige transparente Farbe</value>
+  </data>
+<data name="Recreated_6444">
+    <value>Ungültige Breite (muss 1..256 sein)</value>
+  </data>
+<data name="Recreated_6445">
+    <value>Eine leere Bildliste kann nicht erstellt werden</value>
+  </data>
+<data name="Recreated_6446">
+    <value>Art: {0}</value>
+  </data>
+<data name="Recreated_6447">
+    <value>Sprachoptionen</value>
+  </data>
+<data name="Recreated_6448">
+    <value>Start fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6449">
+    <value>Programm starten</value>
+  </data>
+<data name="Recreated_6450">
+    <value>PID {0} gestartet: {1} {2}</value>
+  </data>
+<data name="Recreated_6451">
+    <value>{0} {1} gestartet (PID {2})</value>
+  </data>
+<data name="Recreated_6452">
+    <value>Layout</value>
+  </data>
+<data name="Recreated_6453">
+    <value>Führende Nullen</value>
+  </data>
+<data name="Recreated_6454">
+    <value>Linker Rand (%)</value>
+  </data>
+<data name="Recreated_6455">
+    <value>Zeilentrennzeichen</value>
+  </data>
+<data name="Recreated_6456">
+    <value>Z {0}, Sp {1}</value>
+  </data>
+<data name="Recreated_6457">
+    <value>Abhängigkeiten laden</value>
+  </data>
+<data name="Recreated_6458">
+    <value>Abhängigkeiten rekursiv laden</value>
+  </data>
+<data name="Recreated_6459">
+    <value>Geladene Erweiterungen: {0}</value>
+  </data>
+<data name="Recreated_6460">
+    <value>{0} Abhängigkeitsassembly(s) geladen.</value>
+  </data>
+<data name="Recreated_6461">
+    <value>{0} aus {1} geladen</value>
+  </data>
+<data name="Recreated_6462">
+    <value>{0} geladen — {1} Typen</value>
+  </data>
+<data name="Recreated_6463">
+    <value>{0} wird geladen…</value>
+  </data>
+<data name="Recreated_6464">
+    <value>Lokale Hex-Editor-Einstellungen</value>
+  </data>
+<data name="Recreated_6465">
+    <value>lokal/Parameter</value>
+  </data>
+<data name="Recreated_6466">
+    <value>Ränder und Zoom</value>
+  </data>
+<data name="Recreated_6467">
+    <value>MASM</value>
+  </data>
+<data name="Recreated_6468">
+    <value>Die Codestilseiten MASM, NASM und GAS (AT&amp;T) konfigurieren die vollständigen Iced-Formatierungsoptionen für die Disassembly-Vorschau und den Debugger-Disassembly-Bereich.</value>
+  </data>
+<data name="Recreated_6469">
+    <value>MASM: DS-Segmentpräfix in 32-Bit-Code hinzufügen</value>
+  </data>
+<data name="Recreated_6470">
+    <value>MASM: Versatz in Klammern</value>
+  </data>
+<data name="Recreated_6471">
+    <value>MASM: Symbolversatz in Klammern</value>
+  </data>
+<data name="Recreated_6472">
+    <value>Maximale Höhe (0 = keine)</value>
+  </data>
+<data name="Recreated_6473">
+    <value>Maximale Breite (0 = keine)</value>
+  </data>
+<data name="Recreated_6474">
+    <value>MCP-HTTP-Server konnte nicht gestartet werden: {0}</value>
+  </data>
+<data name="Recreated_6475">
+    <value>MCP-HTTP-Server gestartet: {0}</value>
+  </data>
+<data name="Recreated_6476">
+    <value>MCP-Server deaktiviert</value>
+  </data>
+<data name="Recreated_6477">
+    <value>Speichergröße</value>
+  </data>
+<data name="Recreated_6478">
+    <value>Zusammenführen fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6479">
+    <value>Zusammenführen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6480">
+    <value>Zusammenzuführende Quelldatei nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_6481">
+    <value>Mit Assembly zusammenführen</value>
+  </data>
+<data name="Recreated_6482">
+    <value>Alle Registergruppen zusammengeführt.</value>
+  </data>
+<data name="Recreated_6483">
+    <value>Mit Assembly zusammengeführt</value>
+  </data>
+<data name="Recreated_6484">
+    <value>Metadatenbearbeitung fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6485">
+    <value>Metadaten für {0} ({1})</value>
+  </data>
+<data name="Recreated_6486">
+    <value>Metadatenübersicht — {0}</value>
+  </data>
+<data name="Recreated_6487" xml:space="preserve">
+    <value>Metadatenleser: dnlib 4.5.0
+</value>
+  </data>
+<data name="Recreated_6488">
+    <value>Metadatenzeile '{0}' konnte nicht in diese Datei abgebildet werden.</value>
+  </data>
+<data name="Recreated_6489">
+    <value>Metadatenzeile '{0}' wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_6490">
+    <value>Metadatentabelle</value>
+  </data>
+<data name="Recreated_6491">
+    <value>Metadatentabelle...</value>
+  </data>
+<data name="Recreated_6492">
+    <value>Metadatentoken (hex oder dezimal, z. B. 0x06000021):</value>
+  </data>
+<data name="Recreated_6493">
+    <value>Metadatentoken 0x{0:X8} konnte keinem Dateiversatz zugeordnet werden.</value>
+  </data>
+<data name="Recreated_6494">
+    <value>Methodentoken 0x{0:X8} hat keinen Dateikörper.</value>
+  </data>
+<data name="Recreated_6495">
+    <value>Minimum</value>
+  </data>
+<data name="Recreated_6496">
+    <value>Minimaler Zeilenabstand</value>
+  </data>
+<data name="Recreated_6497">
+    <value>Nach unten</value>
+  </data>
+<data name="Recreated_6498">
+    <value>Verschieben der Typen fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6499">
+    <value>Verschieben der Typen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6500">
+    <value>Nach oben</value>
+  </data>
+<data name="Recreated_6501">
+    <value>Alle Registerkarten in die nächste Registergruppe verschoben.</value>
+  </data>
+<data name="Recreated_6502">
+    <value>Alle Registerkarten in die vorherige Registergruppe verschoben.</value>
+  </data>
+<data name="Recreated_6503">
+    <value>Registergruppe nach der Zielgruppe verschoben.</value>
+  </data>
+<data name="Recreated_6504">
+    <value>Registergruppe vor der Zielgruppe verschoben.</value>
+  </data>
+<data name="Recreated_6505">
+    <value>Registerkarte {0} in eine andere Registergruppe verschoben.</value>
+  </data>
+<data name="Recreated_6506">
+    <value>Aktive Registerkarte in die nächste Registergruppe verschoben.</value>
+  </data>
+<data name="Recreated_6507">
+    <value>Aktive Registerkarte in die vorherige Registergruppe verschoben.</value>
+  </data>
+<data name="Recreated_6508">
+    <value>Typen von '{0}' in den globalen Namensraum verschoben</value>
+  </data>
+<data name="Recreated_6509">
+    <value>MVID: {0}</value>
+  </data>
+<data name="Recreated_6510">
+    <value>Namensraum {0}</value>
+  </data>
+<data name="Recreated_6511">
+    <value>Namensraum: {0}</value>
+  </data>
+<data name="Recreated_6512">
+    <value>NASM</value>
+  </data>
+<data name="Recreated_6513">
+    <value>NASM: Größe des vorzeichenerweiterten Immediats anzeigen</value>
+  </data>
+<data name="Recreated_6514">
+    <value>Zu Token 0x{0:X8} ({1}) navigiert</value>
+  </data>
+<data name="Recreated_6515">
+    <value>NetModule</value>
+  </data>
+<data name="Recreated_6516">
+    <value>NetModule-Name:</value>
+  </data>
+<data name="Recreated_6517">
+    <value>NetModule-Optionen sind erforderlich.</value>
+  </data>
+<data name="Recreated_6518">
+    <value>Nie</value>
+  </data>
+<data name="Recreated_6519">
+    <value>Neue Daten müssen ein Bild sein.</value>
+  </data>
+<data name="Recreated_6520">
+    <value>Neue Daten müssen ein Bild sein. Fehler: {0}</value>
+  </data>
+<data name="Recreated_6521">
+    <value>Neuer Name für {0}:</value>
+  </data>
+<data name="Recreated_6522">
+    <value>Neue Registerkarte</value>
+  </data>
+<data name="Recreated_6523">
+    <value>Neue Registerkarte — öffnen Sie eine Assembly, um Code zu bearbeiten oder zu durchsuchen.</value>
+  </data>
+<data name="Recreated_6524">
+    <value>Keine Assembly ausgewählt.</value>
+  </data>
+<data name="Recreated_6525">
+    <value>Keine Lesezeichenbezeichnungen für die Navigation zu gleichen Bezeichnungen ausgewählt.</value>
+  </data>
+<data name="Recreated_6526">
+    <value>Keine Lesezeichen im aktiven Dokument.</value>
+  </data>
+<data name="Recreated_6527">
+    <value>Keine Lesezeichen zum Exportieren.</value>
+  </data>
+<data name="Recreated_6528">
+    <value>Es wurden keine Lesezeichen importiert.</value>
+  </data>
+<data name="Recreated_6529">
+    <value>Keine aktuelle/ausgewählte Assembly für die Suche im selben Ordner.</value>
+  </data>
+<data name="Recreated_6530">
+    <value>Keine aktuelle/ausgewählte Assembly für die bereichsbezogene Suche.</value>
+  </data>
+<data name="Recreated_6531">
+    <value>Keine Definition für das Symbol unter dem Cursor gefunden.</value>
+  </data>
+<data name="Recreated_6532">
+    <value>Keine aktivierten Lesezeichen im aktiven Dokument.</value>
+  </data>
+<data name="Recreated_6533">
+    <value>Keine aktivierten Lesezeichen teilen die ausgewählte Bezeichnung.</value>
+  </data>
+<data name="Recreated_6534">
+    <value>Keine aktivierten Lesezeichen.</value>
+  </data>
+<data name="Recreated_6535">
+    <value>Für {0} ist kein Dateiversatz verfügbar.</value>
+  </data>
+<data name="Recreated_6536">
+    <value>Keine Gruppierung</value>
+  </data>
+<data name="Recreated_6537">
+    <value>Keine IL-Änderungen zum Assemblieren. Bearbeiten Sie zuerst das IL.</value>
+  </data>
+<data name="Recreated_6538">
+    <value>Keine Treffer</value>
+  </data>
+<data name="Recreated_6539">
+    <value>Keine passenden Lesezeichen zum Entfernen.</value>
+  </data>
+<data name="Recreated_6540">
+    <value>Kein Modul ausgewählt.</value>
+  </data>
+<data name="Recreated_6541">
+    <value>Kein Vorkommen von '{0}' gefunden.</value>
+  </data>
+<data name="Recreated_6542">
+    <value>keine Ausgabe</value>
+  </data>
+<data name="Recreated_6543">
+    <value>Kein Muster</value>
+  </data>
+<data name="Recreated_6544">
+    <value>Kein Vorschaubild verfügbar.</value>
+  </data>
+<data name="Recreated_6545">
+    <value>Am Cursor befindet sich kein Ressourcenzugriff.</value>
+  </data>
+<data name="Recreated_6546">
+    <value>Keine Ressourcen zum Speichern.</value>
+  </data>
+<data name="Recreated_6547">
+    <value>Keine Ergebnisse</value>
+  </data>
+<data name="Recreated_6548">
+    <value>Kein ausgewählter Typ für die bereichsbezogene Suche.</value>
+  </data>
+<data name="Recreated_6549">
+    <value>Keine quellcodezugeordneten Methoden für {0} gefunden (fehlende PDB oder Methoden ohne Sequenzpunkte).</value>
+  </data>
+<data name="Recreated_6550">
+    <value>kein Bild</value>
+  </data>
+<data name="Recreated_6551">
+    <value>Nichts zum Speichern.</value>
+  </data>
+<data name="Recreated_6552">
+    <value>Zahlenbasis</value>
+  </data>
+<data name="Recreated_6553">
+    <value>Zahlenformatierung</value>
+  </data>
+<data name="Recreated_6554">
+    <value>Zahlenliteral ({0})</value>
+  </data>
+<data name="Recreated_6555">
+    <value>Oktal</value>
+  </data>
+<data name="Recreated_6556">
+    <value>Gruppengröße der Oktalziffern</value>
+  </data>
+<data name="Recreated_6557">
+    <value>Oktalpräfix</value>
+  </data>
+<data name="Recreated_6558">
+    <value>Oktalsuffix</value>
+  </data>
+<data name="Recreated_6559">
+    <value>Versatzformat</value>
+  </data>
+<data name="Recreated_6560">
+    <value>Ein Bilddatei- oder Ordnerpfad pro Zeile (optionaler Designfilter: d|Pfad, l|Pfad, theme=Dark|Pfad)</value>
+  </data>
+<data name="Recreated_6561">
+    <value>Öffnen Sie ein Codedokument, um zu einer Zeile zu gehen.</value>
+  </data>
+<data name="Recreated_6562">
+    <value>Öffnen Sie ein Dokument, bevor Sie --find verwenden.</value>
+  </data>
+<data name="Recreated_6563">
+    <value>Öffnen Sie ein Dokument oder wählen Sie einen Typ/Member aus, um ein Lesezeichen hinzuzufügen.</value>
+  </data>
+<data name="Recreated_6564">
+    <value>Öffnen Sie ein Dokument, um Lesezeichen im Dokument zu navigieren.</value>
+  </data>
+<data name="Recreated_6565">
+    <value>Öffnen Sie ein Dokument, um Code zu speichern.</value>
+  </data>
+<data name="Recreated_6566">
+    <value>Öffnen Sie ein Hex-Dokument, um eine Metadatentabelle zu sortieren.</value>
+  </data>
+<data name="Recreated_6567">
+    <value>Neue Registerkarte öffnen</value>
+  </data>
+<data name="Recreated_6568">
+    <value>Öffnen Sie ein quellcodezugeordnetes C#- oder IL-Dokument, um einen Haltepunkt umzuschalten.</value>
+  </data>
+<data name="Recreated_6569">
+    <value>Öffnen Sie eine Assembly, bevor Sie eine Klasse hinzufügen.</value>
+  </data>
+<data name="Recreated_6570">
+    <value>Öffnen Sie eine Assembly, bevor Sie einen Typ erstellen.</value>
+  </data>
+<data name="Recreated_6571">
+    <value>Öffnen Sie eine Assembly, bevor Sie ihre Assemblyattribute bearbeiten.</value>
+  </data>
+<data name="Recreated_6572">
+    <value>Öffnen Sie eine Assembly, bevor Sie ihr Manifest bearbeiten.</value>
+  </data>
+<data name="Recreated_6573">
+    <value>Öffnen Sie eine Assembly, bevor Sie ihre Modulmetadaten bearbeiten.</value>
+  </data>
+<data name="Recreated_6574">
+    <value>Assembly öffnen</value>
+  </data>
+<data name="Recreated_6575">
+    <value>Enthaltenden Ordner öffnen</value>
+  </data>
+<data name="Recreated_6576">
+    <value>Hex-Editor öffnen</value>
+  </data>
+<data name="Recreated_6577">
+    <value>Hex-Editor in neuer Registerkarte öffnen</value>
+  </data>
+<data name="Recreated_6578">
+    <value>In C# öffnen</value>
+  </data>
+<data name="Recreated_6579">
+    <value>In IL öffnen</value>
+  </data>
+<data name="Recreated_6580">
+    <value>In VB öffnen</value>
+  </data>
+<data name="Recreated_6581">
+    <value>Version öffnen</value>
+  </data>
+<data name="Recreated_6582">
+    <value>Ausgewählte öffnen ({0})</value>
+  </data>
+<data name="Recreated_6583">
+    <value>Ausgewählte in neuen Registerkarten öffnen ({0})</value>
+  </data>
+<data name="Recreated_6584">
+    <value>Liste der Metadatentabellenzeilen öffnen</value>
+  </data>
+<data name="Recreated_6585">
+    <value>Neue Registerkarte mit {0} geöffnet.</value>
+  </data>
+<data name="Recreated_6586">
+    <value>Neue Registerkarte geöffnet.</value>
+  </data>
+<data name="Recreated_6587">
+    <value>Bearbeitbares IL für {0} geöffnet ({1:N0} Zeilen). Verwenden Sie „IL speichern“ (Strg+S), um Änderungen zu assemblieren und anzuwenden.</value>
+  </data>
+<data name="Recreated_6588">
+    <value>Ordner geöffnet: {0}</value>
+  </data>
+<data name="Recreated_6589">
+    <value>Hex-Ansicht bei {0} geöffnet (Versatz 0x{1:X})</value>
+  </data>
+<data name="Recreated_6590">
+    <value>Hex-Ansicht für {0} geöffnet ({1:N0} Bytes)</value>
+  </data>
+<data name="Recreated_6591">
+    <value>Ressource {0} geöffnet</value>
+  </data>
+<data name="Recreated_6592">
+    <value>Ressource {0} / {1} geöffnet</value>
+  </data>
+<data name="Recreated_6593">
+    <value>{0} geöffnet</value>
+  </data>
+<data name="Recreated_6594">
+    <value>{0} geöffnet (MCP).</value>
+  </data>
+<data name="Recreated_6595">
+    <value>{0} Assembly(s) geöffnet.</value>
+  </data>
+<data name="Recreated_6596">
+    <value>{0} in einer neuen Registerkarte geöffnet</value>
+  </data>
+<data name="Recreated_6597">
+    <value>{0} ausgewählte Knoten geöffnet.</value>
+  </data>
+<data name="Recreated_6598">
+    <value>Übersicht für {0} geöffnet</value>
+  </data>
+<data name="Recreated_6599">
+    <value>{0} geöffnet — in {1:0} ms dekompiliert</value>
+  </data>
+<data name="Recreated_6600">
+    <value>{0} geöffnet: {1}</value>
+  </data>
+<data name="Recreated_6601">
+    <value>Metadateneditor für {0} wird geöffnet…</value>
+  </data>
+<data name="Recreated_6602">
+    <value>Operanden und Syntax</value>
+  </data>
+<data name="Recreated_6603">
+    <value>Optimieren (Release-Builds)</value>
+  </data>
+<data name="Recreated_6604">
+    <value>Option Compare: Binär</value>
+  </data>
+<data name="Recreated_6605">
+    <value>Option Explicit</value>
+  </data>
+<data name="Recreated_6606">
+    <value>Option Infer</value>
+  </data>
+<data name="Recreated_6607">
+    <value>Option Strict</value>
+  </data>
+<data name="Recreated_6608">
+    <value>Betriebssystem:     {0}</value>
+  </data>
+<data name="Recreated_6609">
+    <value>Ausgabepfad (virtuell bis zum Speichern):</value>
+  </data>
+<data name="Recreated_6610">
+    <value>Ausgabefenster — Erweitert</value>
+  </data>
+<data name="Recreated_6611">
+    <value>Ausgabefenster — Bildlaufleisten</value>
+  </data>
+<data name="Recreated_6612">
+    <value>Ausgabefenster — Tabulatoren</value>
+  </data>
+<data name="Recreated_6613">
+    <value>Einfügen des Methodentexts fehlgeschlagen: Der Bereich liegt außerhalb der Datei.</value>
+  </data>
+<data name="Recreated_6614">
+    <value>Einfügen des Methodentexts fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6615">
+    <value>{0} Methodentext-Byte(s) bei 0x{1:X} eingefügt</value>
+  </data>
+<data name="Recreated_6616">
+    <value>Pfad: {0}</value>
+  </data>
+<data name="Recreated_6617">
+    <value>PE: {0}</value>
+  </data>
+<data name="Recreated_6618">
+    <value>Datei auswählen</value>
+  </data>
+<data name="Recreated_6619">
+    <value>Datei auswählen…</value>
+  </data>
+<data name="Recreated_6620">
+    <value>Bild auswählen</value>
+  </data>
+<data name="Recreated_6621">
+    <value>Bilddatei auswählen…</value>
+  </data>
+<data name="Recreated_6622">
+    <value>Ausgewählte Schriftarten gelten für die oben gewählte Kategorie (Texteditor, Ausgabefenster, Hex-Editor oder Benutzeroberfläche).</value>
+  </data>
+<data name="Recreated_6623">
+    <value>Vorschau: {0} ({1} Einträge)</value>
+  </data>
+<data name="Recreated_6624">
+    <value>Vorschau: {0} ({1} Eintrag)</value>
+  </data>
+<data name="Recreated_6625">
+    <value>Prozess-Explorer</value>
+  </data>
+<data name="Recreated_6626">
+    <value>Prozess-ID (PID):</value>
+  </data>
+<data name="Recreated_6627">
+    <value>Aktualisieren der Prozesse fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6628">
+    <value>Zufällige Bildreihenfolge</value>
+  </data>
+<data name="Recreated_6629">
+    <value>Rohdaten-Fallback: {0}</value>
+  </data>
+<data name="Recreated_6630">
+    <value>Bytes von {0} werden gelesen…</value>
+  </data>
+<data name="Recreated_6631">
+    <value>Metadaten für {0} werden gelesen…</value>
+  </data>
+<data name="Recreated_6632">
+    <value>Ressource {0} wird gelesen…</value>
+  </data>
+<data name="Recreated_6633">
+    <value>{0} wird gelesen…</value>
+  </data>
+<data name="Recreated_6634">
+    <value>Zuletzt verwendete Datei nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_6635">
+    <value>Wiederholt: {0}</value>
+  </data>
+<data name="Recreated_6636">
+    <value>Hex-Ansicht aktualisiert</value>
+  </data>
+<data name="Recreated_6637">
+    <value>Alle Assemblies neu laden</value>
+  </data>
+<data name="Recreated_6638">
+    <value>Alle Methodentexte neu laden</value>
+  </data>
+<data name="Recreated_6639">
+    <value>Alle Methodentexte neu laden erfordert eine laufende Debugsitzung und wird vom netcoredbg-DAP-Adapter nicht unterstützt.</value>
+  </data>
+<data name="Recreated_6640">
+    <value>Assembly neu laden</value>
+  </data>
+<data name="Recreated_6641">
+    <value>{0} neu geladen</value>
+  </data>
+<data name="Recreated_6642">
+    <value>{0} Assembly(s) neu geladen.</value>
+  </data>
+<data name="Recreated_6643">
+    <value>Assembly entfernen</value>
+  </data>
+<data name="Recreated_6644">
+    <value>Zusätzliche vertikale Pixel zwischen Textzeilen entfernen</value>
+  </data>
+<data name="Recreated_6645">
+    <value>Rahmen entfernen</value>
+  </data>
+<data name="Recreated_6646">
+    <value>NetModule entfernen</value>
+  </data>
+<data name="Recreated_6647">
+    <value>NetModule '{0}' aus Assembly '{1}' entfernen?</value>
+  </data>
+<data name="Recreated_6648">
+    <value>NetModule entfernen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6649">
+    <value>Alle {0} Lesezeichen entfernt.</value>
+  </data>
+<data name="Recreated_6650">
+    <value>Lesezeichen bei {0}:{1} entfernt</value>
+  </data>
+<data name="Recreated_6651">
+    <value>Lesezeichen für {0} entfernt</value>
+  </data>
+<data name="Recreated_6652">
+    <value>Lesezeichen entfernt.</value>
+  </data>
+<data name="Recreated_6653">
+    <value>NetModule '{0}' aus Assembly '{1}' entfernt</value>
+  </data>
+<data name="Recreated_6654">
+    <value>{0} Lesezeichen aus {1} entfernt</value>
+  </data>
+<data name="Recreated_6655">
+    <value>{0} Lesezeichen entfernt.</value>
+  </data>
+<data name="Recreated_6656">
+    <value>{0} passende Lesezeichen entfernt.</value>
+  </data>
+<data name="Recreated_6657">
+    <value>Umbenennen fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6658">
+    <value>Umbenennen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6659">
+    <value>{0} '{1}' -&gt; '{2}' umbenannt</value>
+  </data>
+<data name="Recreated_6660">
+    <value>{0} '{1}' -&gt; '{2}' in {3} umbenannt. Speichern Sie die Assembly, um die Änderung dauerhaft zu speichern.</value>
+  </data>
+<data name="Recreated_6661">
+    <value>Assemblies neu angeordnet (Position {0} von {1}).</value>
+  </data>
+<data name="Recreated_6662">
+    <value>Assemblies neu angeordnet: {0} befindet sich jetzt an Position {1}.</value>
+  </data>
+<data name="Recreated_6663">
+    <value>Registerkarte {0} neu angeordnet.</value>
+  </data>
+<data name="Recreated_6664">
+    <value>Rahmen ersetzen…</value>
+  </data>
+<data name="Recreated_6665">
+    <value>ImageList-Rahmen ersetzen</value>
+  </data>
+<data name="Recreated_6666">
+    <value>Ersetzen des Methodentexts fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6667">
+    <value>Methodentext ersetzt (Token 0x{0:X8}, {1})</value>
+  </data>
+<data name="Recreated_6668">
+    <value>Methodentext von {0} durch {1}-Stub ersetzt</value>
+  </data>
+<data name="Recreated_6669">
+    <value>Ignorierte Updates und Warnungen zurücksetzen.</value>
+  </data>
+<data name="Recreated_6670">
+    <value>Verweis auflösen und laden</value>
+  </data>
+<data name="Recreated_6671">
+    <value>Symbol wird aufgelöst…</value>
+  </data>
+<data name="Recreated_6672">
+    <value>Ressource '{0}' wurde in {1} nicht gefunden.</value>
+  </data>
+<data name="Recreated_6673">
+    <value>Erstellen der Ressource fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6674">
+    <value>Bearbeiten der Ressource fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6675">
+    <value>Ressourcenelement '{0}' / '{1}' wurde in {2} nicht gefunden.</value>
+  </data>
+<data name="Recreated_6676">
+    <value>Erstellen des Ressourcenelements fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6677">
+    <value>Bearbeiten des Ressourcenelements fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6678">
+    <value>Bearbeiten von Ressourcenelementen erfordert den UI-Dialoghost.</value>
+  </data>
+<data name="Recreated_6679">
+    <value>Ressourcenname (verfügbar: {0}{1}):</value>
+  </data>
+<data name="Recreated_6680">
+    <value>Ressourcenname:</value>
+  </data>
+<data name="Recreated_6681">
+    <value>Ressourcenknoten '{0}' wurde nicht gefunden.</value>
+  </data>
+<data name="Recreated_6682">
+    <value>Ressource — {0} / {1}</value>
+  </data>
+<data name="Recreated_6683">
+    <value>Ressource: {0}</value>
+  </data>
+<data name="Recreated_6684">
+    <value>Ressourcen: {0}</value>
+  </data>
+<data name="Recreated_6685">
+    <value>Neustart als Administrator abgebrochen.</value>
+  </data>
+<data name="Recreated_6686">
+    <value>Neustart als Administrator wird nur unter Windows unterstützt.</value>
+  </data>
+<data name="Recreated_6687">
+    <value>Rechter Rand (%)</value>
+  </data>
+<data name="Recreated_6688">
+    <value>Roslyn-Visual-Basic-Compileroptionen für den VB-Kompilierungspfad.</value>
+  </data>
+<data name="Recreated_6689">
+    <value>Läuft auf {0}</value>
+  </data>
+<data name="Recreated_6690">
+    <value>Laufzeitversion:    {0}</value>
+  </data>
+<data name="Recreated_6691" xml:space="preserve">
+    <value>Laufzeit: .NET {0}
+</value>
+  </data>
+<data name="Recreated_6692">
+    <value>Laufzeit: {0}</value>
+  </data>
+<data name="Recreated_6693">
+    <value>_Modul speichern ({0})…</value>
+  </data>
+<data name="Recreated_6694">
+    <value>_Module speichern…</value>
+  </data>
+<data name="Recreated_6695">
+    <value>Alle Ressourcen im Modul in Ordner speichern…</value>
+  </data>
+<data name="Recreated_6696">
+    <value>Assembly speichern unter</value>
+  </data>
+<data name="Recreated_6697">
+    <value>BAML speichern</value>
+  </data>
+<data name="Recreated_6698">
+    <value>BAML speichern fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6699">
+    <value>BAML speichern…</value>
+  </data>
+<data name="Recreated_6700">
+    <value>Code speichern fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6701">
+    <value>Speichern nicht abgeschlossen ({0} Element(e) gespeichert).</value>
+  </data>
+<data name="Recreated_6702">
+    <value>Speichern fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6703">
+    <value>Speichern fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6704">
+    <value>IL speichern fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6705">
+    <value>Modul speichern</value>
+  </data>
+<data name="Recreated_6706">
+    <value>Ausgabe speichern</value>
+  </data>
+<data name="Recreated_6707">
+    <value>Ausgabe speichern fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6708">
+    <value>Rohdaten speichern (Unterverzeichnisse)…</value>
+  </data>
+<data name="Recreated_6709">
+    <value>Rohressource speichern</value>
+  </data>
+<data name="Recreated_6710">
+    <value>Rohressourcen speichern (Unterverzeichnisse)…</value>
+  </data>
+<data name="Recreated_6711">
+    <value>Rohressourcen speichern…</value>
+  </data>
+<data name="Recreated_6712">
+    <value>Rohdaten speichern…</value>
+  </data>
+<data name="Recreated_6713">
+    <value>Ressource speichern</value>
+  </data>
+<data name="Recreated_6714">
+    <value>Ressource speichern fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6715">
+    <value>Ressourcen speichern</value>
+  </data>
+<data name="Recreated_6716">
+    <value>Ressourcen speichern (Unterverzeichnisse)</value>
+  </data>
+<data name="Recreated_6717">
+    <value>Ressourcen speichern (Unterverzeichnisse)…</value>
+  </data>
+<data name="Recreated_6718">
+    <value>Ressourcen speichern fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6719">
+    <value>Ressourcen speichern…</value>
+  </data>
+<data name="Recreated_6720">
+    <value>Ressource speichern…</value>
+  </data>
+<data name="Recreated_6721">
+    <value>Ausgewählte Ressourcen speichern… ({0})</value>
+  </data>
+<data name="Recreated_6722">
+    <value>Auswahl speichern fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6723">
+    <value>XAML speichern</value>
+  </data>
+<data name="Recreated_6724">
+    <value>BAML-Vorschau in {0} gespeichert</value>
+  </data>
+<data name="Recreated_6725">
+    <value>Code in {0} gespeichert</value>
+  </data>
+<data name="Recreated_6726">
+    <value>Hex-Bytes in {0} gespeichert</value>
+  </data>
+<data name="Recreated_6727">
+    <value>Ausgabe ({0}) in {1} gespeichert</value>
+  </data>
+<data name="Recreated_6728">
+    <value>Ausgabe in {0} gespeichert</value>
+  </data>
+<data name="Recreated_6729">
+    <value>Ressource {0} in {1} gespeichert</value>
+  </data>
+<data name="Recreated_6730">
+    <value>{0:N0} Byte(s) in {1} gespeichert</value>
+  </data>
+<data name="Recreated_6731">
+    <value>{0:N0} Byte(s) der Hex-Auswahl in {1} gespeichert</value>
+  </data>
+<data name="Recreated_6732">
+    <value>{0} Element(e) gespeichert.</value>
+  </data>
+<data name="Recreated_6733">
+    <value>{0} Ressourcendatei(en) in {1} gespeichert</value>
+  </data>
+<data name="Recreated_6734">
+    <value>{0} in {1} gespeichert</value>
+  </data>
+<data name="Recreated_6735">
+    <value>Speichere {0} in {1}…</value>
+  </data>
+<data name="Recreated_6736">
+    <value>Speichere {0}…</value>
+  </data>
+<data name="Recreated_6737">
+    <value>Skalierung vor Index</value>
+  </data>
+<data name="Recreated_6738">
+    <value>Durchsuchte Ordner: {0}, {1}, Extensions/*/ und DNSPY_EXTENSION_DIRECTORY.</value>
+  </data>
+<data name="Recreated_6739">
+    <value>Bereiche:</value>
+  </data>
+<data name="Recreated_6740">
+    <value>Suche "{0}": Fehler — {1}</value>
+  </data>
+<data name="Recreated_6741">
+    <value>Suche "{0}": Limit erreicht ({1:N0} Treffer angezeigt) in {2:0} ms</value>
+  </data>
+<data name="Recreated_6742">
+    <value>Suche "{0}": {1} Ergebnis(se) in {2:0} ms</value>
+  </data>
+<data name="Recreated_6743">
+    <value>MSDN durchsuchen: {0}</value>
+  </data>
+<data name="Recreated_6744">
+    <value>MSDN durchsuchen: {0} ({1})</value>
+  </data>
+<data name="Recreated_6745">
+    <value>Die Suchergebnisressource '{0}' existiert nicht mehr.</value>
+  </data>
+<data name="Recreated_6746">
+    <value>Das Suchergebnisziel 0x{0:X8} existiert nicht mehr.</value>
+  </data>
+<data name="Recreated_6747">
+    <value>Das Suchergebnisziel 0x{0:X8} wurde in {1} nicht gefunden.</value>
+  </data>
+<data name="Recreated_6748">
+    <value>Wählen Sie einen zu füllenden Bytebereich aus.</value>
+  </data>
+<data name="Recreated_6749">
+    <value>Ordner für das dekompilierte Projekt auswählen</value>
+  </data>
+<data name="Recreated_6750">
+    <value>Wählen Sie zuerst eine Methode aus.</value>
+  </data>
+<data name="Recreated_6751">
+    <value>Wählen Sie im Assembly-Explorer eine Methode mit CIL-Körper aus, um ihren Methodentext durch einen Stub zu ersetzen.</value>
+  </data>
+<data name="Recreated_6752">
+    <value>Wählen Sie eine Methode, Eigenschaft, ein Feld oder Ereignis aus, um seinen deklarierenden Typ in {0} zu bearbeiten.</value>
+  </data>
+<data name="Recreated_6753">
+    <value>Wählen Sie einen Namensraum im Assembly-Explorer aus, um ihn umzubenennen.</value>
+  </data>
+<data name="Recreated_6754">
+    <value>Wählen Sie zuerst ein Ressourcenelement aus.</value>
+  </data>
+<data name="Recreated_6755">
+    <value>Wählen Sie eine Ressource im Assembly-Explorer aus, um sie zu bearbeiten.</value>
+  </data>
+<data name="Recreated_6756">
+    <value>Wählen Sie einen Typ (oder einen seiner Member) aus, um einen geschachtelten Typ zu erstellen.</value>
+  </data>
+<data name="Recreated_6757">
+    <value>Wählen Sie einen Typ im Assembly-Explorer aus, um ihn zu duplizieren.</value>
+  </data>
+<data name="Recreated_6758">
+    <value>Wählen Sie einen Typ im Assembly-Explorer aus, um seine Metadaten zu bearbeiten.</value>
+  </data>
+<data name="Recreated_6759">
+    <value>Wählen Sie einen Typ oder Member im Assembly-Explorer aus, um der Klasse Member hinzuzufügen.</value>
+  </data>
+<data name="Recreated_6760">
+    <value>Wählen Sie einen Typ oder Member im Assembly-Explorer aus, um seinen {0}-Code zu bearbeiten.</value>
+  </data>
+<data name="Recreated_6761">
+    <value>Wählen Sie einen Typ oder Member aus, um das dekompilierte C# zu kopieren.</value>
+  </data>
+<data name="Recreated_6762">
+    <value>Wählen Sie einen Typ oder Member mit quellcodezugeordneten Methoden für einen Klassenhaltepunkt aus.</value>
+  </data>
+<data name="Recreated_6763">
+    <value>Wählen Sie einen Typ aus, um {0} zu erstellen.</value>
+  </data>
+<data name="Recreated_6764">
+    <value>Wählen Sie im Assembly-Explorer {0} aus, um es zu duplizieren.</value>
+  </data>
+<data name="Recreated_6765">
+    <value>Wählen Sie im Assembly-Explorer {0} aus, um die Metadaten zu bearbeiten.</value>
+  </data>
+<data name="Recreated_6766">
+    <value>Wählen Sie {0} zum Löschen aus.</value>
+  </data>
+<data name="Recreated_6767">
+    <value>Wählen Sie eine Assembly aus, bevor Sie ein NetModule hinzufügen.</value>
+  </data>
+<data name="Recreated_6768">
+    <value>Wählen Sie eine Assembly aus, bevor Sie den klassischen Dekompilierer '{0}' verwenden.</value>
+  </data>
+<data name="Recreated_6769">
+    <value>Wählen Sie eine eingebettete .resources-Ressource aus, um ihre Elemente zu bearbeiten.</value>
+  </data>
+<data name="Recreated_6770">
+    <value>Wählen Sie Bytes zum Speichern aus.</value>
+  </data>
+<data name="Recreated_6771">
+    <value>Wählen Sie eine oder mehrere Assemblies zum Schließen aus.</value>
+  </data>
+<data name="Recreated_6772">
+    <value>Wählen Sie eine oder mehrere Ressourcen zum Speichern aus.</value>
+  </data>
+<data name="Recreated_6773">
+    <value>Ausgewählt: 0x{0:X}..0x{1:X} ({2} Bytes)</value>
+  </data>
+<data name="Recreated_6774">
+    <value>Serialisierungsformat</value>
+  </data>
+<data name="Recreated_6775">
+    <value>Serialisierter Typname</value>
+  </data>
+<data name="Recreated_6776">
+    <value>Einstellungen werden live angewendet, wenn Sie OK drücken. Jedes Profil gilt für die entsprechende Viewer-Oberfläche; „Standard“ ist der Fallback für alle anderen Textoberflächen.</value>
+  </data>
+<data name="Recreated_6777">
+    <value>Von einer Erweiterung bereitgestellte Einstellungen.</value>
+  </data>
+<data name="Recreated_6778">
+    <value>Einstellungsseite '{0}' konnte nicht geladen werden: {1}</value>
+  </data>
+<data name="Recreated_6779">
+    <value>Blockstruktur anzeigen</value>
+  </data>
+<data name="Recreated_6780">
+    <value>Code anzeigen</value>
+  </data>
+<data name="Recreated_6781">
+    <value>Versatzspalte anzeigen</value>
+  </data>
+<data name="Recreated_6782">
+    <value>Horizontale und vertikale Bildlaufleisten des bearbeitbaren Codeeditors ein- oder ausblenden.</value>
+  </data>
+<data name="Recreated_6783">
+    <value>Horizontale und vertikale Bildlaufleisten des schreibgeschützten Dokumentviewers ein- oder ausblenden.</value>
+  </data>
+<data name="Recreated_6784">
+    <value>Werte anzeigen</value>
+  </data>
+<data name="Recreated_6785">
+    <value>Wertespalte anzeigen</value>
+  </data>
+<data name="Recreated_6786">
+    <value>Zeigt konfigurierbare Bilder hinter Textviewer, REPL, Codeeditor, Ausgabefenster und Hex-Editor an. Bilder können Dateien oder Ordner sein; stellen Sie einem Eintrag Optionen wie d|Pfad, l|Pfad oder theme=Dark|Pfad voran, um nach Design zu filtern.</value>
+  </data>
+<data name="Recreated_6787">
+    <value>Vorzeichenbehaftete Immediate-Operanden</value>
+  </data>
+<data name="Recreated_6788">
+    <value>Vorzeichenbehaftete Speicherversätze</value>
+  </data>
+<data name="Recreated_6789">
+    <value>Einfacher Name</value>
+  </data>
+<data name="Recreated_6790">
+    <value>Einfacher Name (ohne Pfad)</value>
+  </data>
+<data name="Recreated_6791">
+    <value>Größe</value>
+  </data>
+<data name="Recreated_6792">
+    <value>Kleine Hex-Zahlen dezimal</value>
+  </data>
+<data name="Recreated_6793">
+    <value>Sortieren der Metadatentabelle fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6794">
+    <value>Assemblies sortiert.</value>
+  </data>
+<data name="Recreated_6795">
+    <value>Metadatentabelle {0} sortiert</value>
+  </data>
+<data name="Recreated_6796">
+    <value>Leerzeichen nach Speicherklammer</value>
+  </data>
+<data name="Recreated_6797">
+    <value>Leerzeichen zwischen Speicher-Additionsoperatoren</value>
+  </data>
+<data name="Recreated_6798">
+    <value>Leerzeichen zwischen Speicher-Multiplikationsoperatoren</value>
+  </data>
+<data name="Recreated_6799">
+    <value>Abstände und Layout</value>
+  </data>
+<data name="Recreated_6800">
+    <value>Wird gestartet…</value>
+  </data>
+<data name="Recreated_6801">
+    <value>Startzeit: {0:0} ms</value>
+  </data>
+<data name="Recreated_6802">
+    <value>Beenden fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_6803">
+    <value>Beendet</value>
+  </data>
+<data name="Recreated_6804">
+    <value>Debugsitzung {0} beendet.</value>
+  </data>
+<data name="Recreated_6805">
+    <value>Streckrichtung</value>
+  </data>
+<data name="Recreated_6806">
+    <value>Stub-Ersetzung fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6807">
+    <value>Erfolg:             {0}</value>
+  </data>
+<data name="Recreated_6808">
+    <value>Übersicht — {0}</value>
+  </data>
+<data name="Recreated_6809">
+    <value>Tabulatorgröße (0 = Leerzeichen verwenden)</value>
+  </data>
+<data name="Recreated_6810">
+    <value>Tabellenzeile (z. B. TypeDef 6 oder 0x02000006):</value>
+  </data>
+<data name="Recreated_6811">
+    <value>Tabulator-, Bildlaufleisten-, Zoom- und Hervorhebungsoptionen werden auf den anderen Seiten von Visual Basic Interactive konfiguriert.</value>
+  </data>
+<data name="Recreated_6812">
+    <value>Ziel nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_6813">
+    <value>Zielprofil</value>
+  </data>
+<data name="Recreated_6814">
+    <value>Text</value>
+  </data>
+<data name="Recreated_6815">
+    <value>Textviewer — Bildlaufleisten</value>
+  </data>
+<data name="Recreated_6816">
+    <value>Die AsmEditor-Erweiterung (IL-Assembler) ist nicht geladen.</value>
+  </data>
+<data name="Recreated_6817">
+    <value>Die ImageListStreamer-Daten konnten nicht geparst werden.</value>
+  </data>
+<data name="Recreated_6818">
+    <value>Die neueste Version enthielt kein Versions-Tag.</value>
+  </data>
+<data name="Recreated_6819">
+    <value>Das geladene Modul hat kein Assemblymanifest.</value>
+  </data>
+<data name="Recreated_6820">
+    <value>Die Ressourcendaten sind kein serialisiertes Bild.</value>
+  </data>
+<data name="Recreated_6821">
+    <value>Die Ressource ist kein gültiger .resources-Container.</value>
+  </data>
+<data name="Recreated_6822">
+    <value>Die Scripting-Erweiterung ist nicht geladen.</value>
+  </data>
+<data name="Recreated_6823">
+    <value>Die Updateprüfung hat das Zeitlimit überschritten.</value>
+  </data>
+<data name="Recreated_6824">
+    <value>Code in einer anderen Assembly könnte auf dieses Feld verweisen. Möchten Sie das Feld wirklich löschen?</value>
+  </data>
+<data name="Recreated_6825">
+    <value>Code in einer anderen Assembly könnte auf diese Methode verweisen. Möchten Sie die Methode wirklich löschen?</value>
+  </data>
+<data name="Recreated_6826">
+    <value>Code in einer anderen Assembly könnte auf diesen Typ verweisen. Möchten Sie den Typ wirklich löschen?</value>
+  </data>
+<data name="Recreated_6827">
+    <value>In der aktuellen Zeile gibt es keinen Haltepunkt zum Aktivieren oder Deaktivieren.</value>
+  </data>
+<data name="Recreated_6828">
+    <value>Dieser Knoten enthält keinen dekompilierbaren Inhalt.</value>
+  </data>
+<data name="Recreated_6829">
+    <value>{0}.{1} umgeschaltet</value>
+  </data>
+<data name="Recreated_6830">
+    <value>Token (dezimal oder 0x-Hex):</value>
+  </data>
+<data name="Recreated_6831">
+    <value>Token 0x{0:X8} konnte nicht in diese Datei abgebildet werden.</value>
+  </data>
+<data name="Recreated_6832">
+    <value>Token 0x{0:X8} wurde in {1} nicht gefunden.</value>
+  </data>
+<data name="Recreated_6833">
+    <value>Token {0} verweist auf {1} (keine geladene Definition).</value>
+  </data>
+<data name="Recreated_6834">
+    <value>Token {0} verweist auf {1}, konnte aber nicht geöffnet werden.</value>
+  </data>
+<data name="Recreated_6835">
+    <value>Oben links</value>
+  </data>
+<data name="Recreated_6836">
+    <value>Oberer Rand (%)</value>
+  </data>
+<data name="Recreated_6837">
+    <value>Oben rechts</value>
+  </data>
+<data name="Recreated_6838">
+    <value>TRACE;MY_SYMBOL</value>
+  </data>
+<data name="Recreated_6839">
+    <value>Transparente Farbe</value>
+  </data>
+<data name="Recreated_6840">
+    <value>Typverweis: {0}</value>
+  </data>
+<data name="Recreated_6841">
+    <value>Typverweis: {0} (Zielassembly ist nicht geladen)</value>
+  </data>
+<data name="Recreated_6842">
+    <value>Typverweise — {0}</value>
+  </data>
+<data name="Recreated_6843">
+    <value>Typverweise: {0}</value>
+  </data>
+<data name="Recreated_6844">
+    <value>Typen:</value>
+  </data>
+<data name="Recreated_6845">
+    <value>Typen: {0}</value>
+  </data>
+<data name="Recreated_6846">
+    <value>Oberflächensprache auf Systemstandard gesetzt.</value>
+  </data>
+<data name="Recreated_6847">
+    <value>Oberflächensprache auf {0} gesetzt.</value>
+  </data>
+<data name="Recreated_6848" xml:space="preserve">
+    <value>UI: Avalonia 12.2.2
+</value>
+  </data>
+<data name="Recreated_6849">
+    <value>Rückgängig gemacht: {0}</value>
+  </data>
+<data name="Recreated_6850">
+    <value>Unbekannte Kultur: {0}</value>
+  </data>
+<data name="Recreated_6851">
+    <value>Unbekannte Sprache: {0}</value>
+  </data>
+<data name="Recreated_6852">
+    <value>Unbekannte Metadatenentität.</value>
+  </data>
+<data name="Recreated_6853">
+    <value>Unbekanntes Design: {0}</value>
+  </data>
+<data name="Recreated_6854">
+    <value>Unbekanntes Toolfenster: {0}</value>
+  </data>
+<data name="Recreated_6855">
+    <value>nicht unterstützte Daten</value>
+  </data>
+<data name="Recreated_6856">
+    <value>nicht unterstützter Bildstream</value>
+  </data>
+<data name="Recreated_6857">
+    <value>Nur nach oben</value>
+  </data>
+<data name="Recreated_6858">
+    <value>Update verfügbar: v{0}</value>
+  </data>
+<data name="Recreated_6859">
+    <value>Update v{0} ist verfügbar (ignoriert).</value>
+  </data>
+<data name="Recreated_6860">
+    <value>Update v{0} ist verfügbar.</value>
+  </data>
+<data name="Recreated_6861">
+    <value>Lesezeichenbezeichnungen aktualisiert.</value>
+  </data>
+<data name="Recreated_6862">
+    <value>Bezeichnungen für {0} Lesezeichen aktualisiert.</value>
+  </data>
+<data name="Recreated_6863">
+    <value>Dekoratoren in Großbuchstaben</value>
+  </data>
+<data name="Recreated_6864">
+    <value>Alles in Großbuchstaben</value>
+  </data>
+<data name="Recreated_6865">
+    <value>Hex-Ziffern in Großbuchstaben</value>
+  </data>
+<data name="Recreated_6866">
+    <value>Schlüsselwörter in Großbuchstaben</value>
+  </data>
+<data name="Recreated_6867">
+    <value>Mnemonics in Großbuchstaben</value>
+  </data>
+<data name="Recreated_6868">
+    <value>Präfixe in Großbuchstaben</value>
+  </data>
+<data name="Recreated_6869">
+    <value>Register in Großbuchstaben</value>
+  </data>
+<data name="Recreated_6870">
+    <value>Kleinbuchstaben für Hexadezimalziffern verwenden (Versatz)</value>
+  </data>
+<data name="Recreated_6871">
+    <value>Kleinbuchstaben für Hexadezimalziffern verwenden (Werte)</value>
+  </data>
+<data name="Recreated_6872">
+    <value>Beim Öffnen von Dateien Memory-Mapped-IO verwenden</value>
+  </data>
+<data name="Recreated_6873">
+    <value>Pseudooperationen verwenden</value>
+  </data>
+<data name="Recreated_6874">
+    <value>Wert / Zeichenfolge</value>
+  </data>
+<data name="Recreated_6875">
+    <value>Wertformat</value>
+  </data>
+<data name="Recreated_6876">
+    <value>VB — Erweitert</value>
+  </data>
+<data name="Recreated_6877">
+    <value>VB — Allgemein</value>
+  </data>
+<data name="Recreated_6878">
+    <value>VB — Bildlaufleisten</value>
+  </data>
+<data name="Recreated_6879">
+    <value>VB — Tabulatoren</value>
+  </data>
+<data name="Recreated_6880">
+    <value>Version: {0}</value>
+  </data>
+<data name="Recreated_6881">
+    <value>Vertikaler Versatz</value>
+  </data>
+<data name="Recreated_6882">
+    <value>Visual Basic</value>
+  </data>
+<data name="Recreated_6883">
+    <value>Visual Basic interaktiv</value>
+  </data>
+<data name="Recreated_6884">
+    <value>Wenn deaktiviert (Standard), werden Dateien in den Arbeitsspeicher gelesen; wenn aktiviert, werden Dateien beim Öffnen per Memory-Mapped-IO abgebildet.</value>
+  </data>
+<data name="Recreated_6885">
+    <value>Gesamtes Modul — {0}</value>
+  </data>
+<data name="Recreated_6886">
+    <value>Windows-Explorer-Integration (Kontextmenü "Mit dnSpy öffnen")</value>
+  </data>
+<data name="Recreated_6887">
+    <value>Die Windows-Explorer-Integration wird nur unter Windows unterstützt.</value>
+  </data>
+<data name="Recreated_6888">
+    <value>Visuelle Zeilenumbruch-Glyphen</value>
+  </data>
+<data name="Recreated_6889">
+    <value>Sie verwenden die neueste Version (v{0}).</value>
+  </data>
+<data name="Recreated_6890">
+    <value>{0:N0} Bytes  ·  Hex-Ansicht</value>
+  </data>
+<data name="Recreated_6891">
+    <value>{0:N0} Zeilen  ·  BAML zu XAML dekompiliert</value>
+  </data>
+<data name="Recreated_6892">
+    <value>{0:N0} Zeilen  ·  PE-/Metadatenübersicht</value>
+  </data>
+<data name="Recreated_6893">
+    <value>{0:N0} Zeilen  ·  Ressourcenvorschau</value>
+  </data>
+<data name="Recreated_6894">
+    <value>{0} (Metadatenzeile {1}; in den geladenen Assemblies ist keine Definition verfügbar).</value>
+  </data>
+<data name="Recreated_6895">
+    <value>{0} Bytes</value>
+  </data>
+<data name="Recreated_6896">
+    <value>{0}-Codestil</value>
+  </data>
+<data name="Recreated_6897">
+    <value>Erstellen von {0} abgebrochen.</value>
+  </data>
+<data name="Recreated_6898">
+    <value>{0} abgelegte(s) Element(e) wurden vom Filter für gezogene Elemente übersprungen ({1}).</value>
+  </data>
+<data name="Recreated_6899">
+    <value>{0} abgelegte(s) Element(e) wurden vom Filter für gezogene Elemente übersprungen.</value>
+  </data>
+<data name="Recreated_6900">
+    <value>{0} Erweiterung(en) ({1} aktiviert, {2} deaktiviert), {3} fehlgeschlagen.</value>
+  </data>
+<data name="Recreated_6901">
+    <value>{0} Erweiterung(en) aus den integrierten Erweiterungsassemblys und dem Erweiterungsordner geladen.</value>
+  </data>
+<data name="Recreated_6902">
+    <value>{0} fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_6903">
+    <value>{0}-Datei</value>
+  </data>
+<data name="Recreated_6904">
+    <value>{0} hat keine Ressourcen.</value>
+  </data>
+<data name="Recreated_6905">
+    <value>{0} hat keinen {1}.</value>
+  </data>
+<data name="Recreated_6906">
+    <value>{0} in {1}. Speichern Sie die Assembly, um die Änderung dauerhaft zu speichern.</value>
+  </data>
+<data name="Recreated_6907">
+    <value>{0} Interactive ausgewählt.</value>
+  </data>
+<data name="Recreated_6908">
+    <value>{0} ist bereits geladen.</value>
+  </data>
+<data name="Recreated_6909">
+    <value>{0} ist nur im Speicher vorhanden; speichern Sie es, bevor Sie es neu laden.</value>
+  </data>
+<data name="Recreated_6910">
+    <value>{0}-Name:</value>
+  </data>
+<data name="Recreated_6911">
+    <value>{0} Prozesse ({1} .NET) · {2} Sitzung(en)</value>
+  </data>
+<data name="Recreated_6912">
+    <value>{0} — Erweitert</value>
+  </data>
+<data name="Recreated_6913">
+    <value>{0} — binär, {1} Bytes</value>
+  </data>
+<data name="Recreated_6914">
+    <value>{0} — Bild, {1} Bytes</value>
+  </data>
+<data name="Recreated_6915">
+    <value>{0} — ImageListStreamer, {1} Bild(er), {2}x{3}</value>
+  </data>
+<data name="Recreated_6916">
+    <value>{0} — Null</value>
+  </data>
+<data name="Recreated_6917">
+    <value>{0} — Bildlaufleisten</value>
+  </data>
+<data name="Recreated_6918">
+    <value>{0} — serialisiertes Bild, {1} Bytes</value>
+  </data>
+<data name="Recreated_6919">
+    <value>{0} — Zeichenfolge, {1} Zeichen</value>
+  </data>
+<data name="Recreated_6920">
+    <value>{0} — Tabulatoren</value>
+  </data>
+<data name="Recreated_6921">
+    <value>{0} — Text, {1} Bytes</value>
+  </data>
+<data name="Recreated_6922">
+    <value>{0} — {1}</value>
+  </data>
+<data name="Recreated_6923">
+    <value>{0}/{1} bei 0x{2:X}</value>
+  </data>
+<data name="Recreated_6924">
+    <value>{0}: Der Metadatendialoghost ist nicht angehängt.</value>
+  </data>
+<data name="Recreated_6925">
+    <value>{0}: Wählen Sie zuerst einen passenden Knoten im Assembly-Explorer aus.</value>
+  </data>
+<data name="Recreated_6926">
+    <value>{0}: {1}</value>
+  </data>
+<data name="Recreated_6927">
+    <value>Betriebssystemsprache</value>
+  </data>
+<data name="Recreated_6928">
+    <value>Textviewer (Dokumentviewer)</value>
+  </data>
+<data name="Recreated_6929">
+    <value>Ausgabefenster (Protokoll)</value>
+  </data>
+<data name="Recreated_6930">
+    <value>MASM</value>
+  </data>
+<data name="Recreated_6931">
+    <value>NASM</value>
+  </data>
+<data name="Recreated_6932">
+    <value>Dunkel</value>
+  </data>
+<data name="Recreated_6933">
+    <value>Hell</value>
+  </data>
+<data name="Recreated_6934">
+    <value>Blau</value>
+  </data>
+<data name="Recreated_6935">
+    <value>Hoher Kontrast</value>
+  </data>
+<data name="Recreated_6936">
+    <value>Methodentext für „True zurückgeben“ schreiben</value>
+  </data>
+<data name="Recreated_6937">
+    <value>Methodentext für „False zurückgeben“ schreiben</value>
+  </data>
+<data name="Recreated_6938">
+    <value>Leeren Methodentext schreiben</value>
+  </data>
+<data name="Recreated_6939">
+    <value>Methodentext kopieren</value>
+  </data>
+<data name="Recreated_6940">
+    <value>Methodentext einfügen</value>
+  </data>
+<data name="Recreated_6941">
+    <value>BEFEHLSZEILE</value>
+  </data>
 </root>
