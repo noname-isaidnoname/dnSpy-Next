@@ -1336,3 +1336,13 @@ instead.
   signatures expose shim `Window`/`IInputElement` types); add
   `typeof(System.Windows.Controls.StackPanel).Assembly.Location` to Roslyn fixture references in both
   App tests and App TearHost.
+
+### 74. LineSeparators are member-boundary rules, not per-line borders (12/31/2026 06:06 PM)
+* Baseline dnSpy's `LineSeparators` option draws horizontal rules only at decompiler member/
+section boundaries (after the using/Imports block, between non-grouped declarations, with
+consecutive fields grouped) using token-comment/indentation metadata; it is not a border under
+every text line. Drawing a rule after every visual row makes the whole code view look spaced
+out/highlighted. `CodeLineSeparators` computes the boundary line set from `// Token:`/`' Token:`
+comments and the leading using block, and `CodeView`/`EditableCodeView`/`ReplEditorView`
+render separators only at those rows (code area, not over the gutter); current-line highlight
+stays restricted to the clicked/caret line.

@@ -255,6 +255,8 @@ public sealed class CodeView : UserControl
 	private double _selectionMarginWidth;
 	private readonly Dictionary<int, IReadOnlyList<UriSpan>> _uriCache = new();
 	private readonly Dictionary<int, IReadOnlyList<HighlightedSpan>> _semanticLineCache = new();
+	private HighlightedDocument? _lineSeparatorsDocument;
+	private HashSet<int> _lineSeparatorLines = new();
 	private Dictionary<int, List<SemanticTokenSpan>>? _semanticByLine;
 	private IReadOnlyList<(int Line, int Start, int Length, bool Related)>? _semanticReferenceCache;
 	private string? _semanticReferenceKey;
@@ -4623,6 +4625,15 @@ public sealed class CodeView : UserControl
 		}
 	}
 
+	private HashSet<int> GetLineSeparatorLines(HighlightedDocument doc)
+	{
+		if (!ReferenceEquals(_lineSeparatorsDocument, doc)) {
+			_lineSeparatorsDocument = doc;
+			_lineSeparatorLines = CodeLineSeparators.Compute(doc.Lines);
+		}
+		return _lineSeparatorLines;
+	}
+
 	private void RenderWrappedSurface(DrawingContext context, CodeSurface surface, HighlightedDocument doc, IReadOnlyList<string> lines)
 	{
 		var bounds = surface.Bounds;
@@ -4663,6 +4674,7 @@ public sealed class CodeView : UserControl
 		int caretLineIndex = Math.Clamp(_focusLine, 0, lineCount - 1);
 		int caretRowIndex = Math.Clamp(GetFocusRowIndex(), 0, rowCount - 1);
 		double rightEdge = Math.Max(bw, offX + vw);
+		var separatorLines = LineSeparators ? GetLineSeparatorLines(doc) : null;
 
 		bool hasSelection = HasSelection;
 		bool boxSelection = hasSelection && _boxSelection;
@@ -4779,8 +4791,13 @@ public sealed class CodeView : UserControl
 				DrawWrappedRowText(context, row, lineText, spans, rowTextY);
 				if (DisplayUrlsAsHyperlinks)
 					DrawUrlUnderlinesForRow(context, row, rowTextY);
-				if (LineSeparators)
-					context.FillRectangle(_lineSeparatorBrush, new Rect(0, rowTop + rowHeight - 1, bw, 1));
+				if (separatorLines is not null && separatorLines.Contains(row.Line) &&
+					(r + 1 >= rowCount || rows[r + 1].Line != row.Line)) {
+					double sepX = Math.Max(0, _gutterWidth);
+					double sepW = Math.Max(0, bw - sepX);
+					if (sepW > 0)
+						context.FillRectangle(_lineSeparatorBrush, new Rect(sepX, rowTop + rowHeight - 1, sepW, 1));
+				}
 				if (WordWrapVisualGlyphs && r + 1 < rowCount && rows[r + 1].Line == row.Line) {
 					var glyph = new FormattedText("↩", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, _typeface, _fontSize * 0.85, _mutedBrush);
 					double gx = Math.Max(0, bw - glyph.Width - 4);

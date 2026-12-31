@@ -884,6 +884,8 @@ public sealed class ReplEditorView : UserControl
 	private sealed class ReplLineSeparatorRenderer : IBackgroundRenderer
 	{
 		private readonly ReplEditorView _view;
+		private string? _cachedText;
+		private HashSet<int> _separatorLines = new();
 
 		public ReplLineSeparatorRenderer(ReplEditorView view) => _view = view;
 
@@ -898,10 +900,22 @@ public sealed class ReplEditorView : UserControl
 			double width = textView.Bounds.Width;
 			if (!(width > 0))
 				return;
-			foreach (var line in textView.VisualLines)
+			string documentText = textView.Document?.Text ?? string.Empty;
+			if (!string.Equals(_cachedText, documentText, StringComparison.Ordinal))
 			{
-				double y = line.VisualTop - textView.ScrollOffset.Y + line.Height - 0.5;
-				drawingContext.DrawLine(pen, new Point(0, y), new Point(width, y));
+				_cachedText = documentText;
+				_separatorLines = CodeLineSeparators.Compute(documentText);
+			}
+			if (_separatorLines.Count > 0)
+			{
+				foreach (var line in textView.VisualLines)
+				{
+					int sourceIndex = (line.LastDocumentLine?.LineNumber ?? 0) - 1;
+					if (!_separatorLines.Contains(sourceIndex))
+						continue;
+					double y = line.VisualTop - textView.ScrollOffset.Y + line.Height - 0.5;
+					drawingContext.DrawLine(pen, new Point(0, y), new Point(width, y));
+				}
 			}
 			if (_view.ShowBlockStructure && textView.Document is { } doc)
 			{

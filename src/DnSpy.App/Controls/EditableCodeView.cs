@@ -3906,6 +3906,8 @@ public sealed class EditableCodeView : UserControl
 	private sealed class EditableLineSeparatorRenderer : IBackgroundRenderer
 	{
 		private readonly EditableCodeView _owner;
+		private string? _cachedText;
+		private HashSet<int> _separatorLines = new();
 
 		public EditableLineSeparatorRenderer(EditableCodeView owner) => _owner = owner;
 
@@ -3915,12 +3917,23 @@ public sealed class EditableCodeView : UserControl
 		{
 			if (!_owner.LineSeparators || textView.VisualLinesValid == false)
 				return;
+			string text = textView.Document?.Text ?? string.Empty;
+			if (!string.Equals(_cachedText, text, StringComparison.Ordinal))
+			{
+				_cachedText = text;
+				_separatorLines = CodeLineSeparators.Compute(text);
+			}
+			if (_separatorLines.Count == 0)
+				return;
 			var pen = new ImmutablePen(_owner._lineSeparatorBrush, 1);
 			double width = textView.Bounds.Width;
 			if (!(width > 0))
 				return;
 			foreach (var line in textView.VisualLines)
 			{
+				int sourceIndex = (line.LastDocumentLine?.LineNumber ?? 0) - 1;
+				if (!_separatorLines.Contains(sourceIndex))
+					continue;
 				double y = line.VisualTop - textView.ScrollOffset.Y + line.Height - 0.5;
 				drawingContext.DrawLine(pen, new Point(0, y), new Point(width, y));
 			}
