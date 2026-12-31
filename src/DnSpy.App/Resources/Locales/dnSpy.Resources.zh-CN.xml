@@ -14203,4 +14203,1408 @@
   <data name="Recreated_6941">
     <value>命令行</value>
   </data>
+  <data name="Recreated_7000">
+    <value>未选择元数据表。</value>
+  </data>
+  <data name="Recreated_7001">
+    <value>请选择两行或更多连续行进行排序。</value>
+  </data>
+  <data name="Recreated_7002">
+    <value>所选行必须连续。</value>
+  </data>
+  <data name="Recreated_7003">
+    <value>请选择要粘贴到的行。</value>
+  </data>
+  <data name="Recreated_7004">
+    <value>剪贴板中不包含十六进制字节。</value>
+  </data>
+  <data name="Recreated_7005">
+    <value>剪贴板大小 {0} 不是行大小 {1} 的倍数。</value>
+  </data>
+  <data name="Recreated_7006">
+    <value>粘贴的记录超出了元数据表的末尾。</value>
+  </data>
+  <data name="Recreated_7007">
+    <value>无法将粘贴的记录写入十六进制文档。</value>
+  </data>
+  <data name="Recreated_7008">
+    <value>行标识符 {0} 超出 1..{1} 的范围。</value>
+  </data>
+  <data name="Recreated_7009">
+    <value>未选择任何行。</value>
+  </data>
+  <data name="Recreated_7010">
+    <value>没有十六进制文档。</value>
+  </data>
+  <data name="Recreated_7011">
+    <value>文档为空。</value>
+  </data>
+  <data name="Recreated_7012">
+    <value>此映像没有 CLR 元数据表。</value>
+  </data>
+  <data name="Recreated_7013">
+    <value>未知的元数据表“{0}”。</value>
+  </data>
+  <data name="Recreated_7014">
+    <value>表 {0} 在不重写标记引用的情况下无法排序。</value>
+  </data>
+  <data name="Recreated_7015">
+    <value>所选行超出元数据表范围。</value>
+  </data>
+  <data name="Recreated_7016">
+    <value>表 {0} 未提供预期的键列。</value>
+  </data>
+  <data name="Recreated_7017">
+    <value>无法将排序后的表字节写入十六进制文档。</value>
+  </data>
+  <data name="Recreated_7018">
+    <value>未找到包含多行的可排序元数据表。</value>
+  </data>
+  <data name="Recreated_7019">
+    <value>未配置任何图像。</value>
+  </data>
+  <data name="Recreated_7020">
+    <value>未找到匹配的图像文件。</value>
+  </data>
+  <data name="Recreated_7021">
+    <value>无法解码已配置的图像文件。</value>
+  </data>
+  <data name="Recreated_7022">
+    <value>没有 {0} 个文档的调试源映射。</value>
+  </data>
+  <data name="Recreated_7023">
+    <value>无法生成源映射: {0}</value>
+  </data>
+  <data name="Recreated_7024">
+    <value>未找到 {0} 的可移植 PDB；源断点不可用。</value>
+  </data>
+  <data name="Recreated_7025">
+    <value>无法读取可移植 PDB“{0}”；源断点不可用。</value>
+  </data>
+  <data name="Recreated_7026">
+    <value>{0} 个源映射语句</value>
+  </data>
+  <data name="Recreated_7027">
+    <value>没有源映射语句（该方法没有 PDB 序列点）。</value>
+  </data>
+  <data name="Recreated_7028">
+    <value>{0} 个源映射 IL 指令</value>
+  </data>
+  <data name="Recreated_7029">
+    <value>没有源映射 IL 指令（元数据标记被隐藏或该方法没有 PDB 序列点）。</value>
+  </data>
+  <data name="Recreated_7030">
+    <value>文件尚未保存。是否要在继续之前保存？</value>
+  </data>
+  <data name="Recreated_7031">
+    <value>文件尚未保存。是否要在继续之前保存它们？</value>
+  </data>
+  <data name="Recreated_7032">
+    <value>保存更改</value>
+  </data>
+  <data name="Recreated_7033">
+    <value>GAC (.NET Framework)</value>
+  </data>
+  <data name="Recreated_7034">
+    <value>共享框架</value>
+  </data>
+  <data name="Recreated_7035">
+    <value>引用程序集</value>
+  </data>
+  <data name="Recreated_7036">
+    <value>文件列表</value>
+  </data>
+  <data name="Recreated_7037">
+    <value>公钥标记 {0}</value>
+  </data>
+  <data name="Recreated_7038">
+    <value>GAC {0} (.NET Framework)</value>
+  </data>
+  <data name="Recreated_7039">
+    <value>JIT_DEBUG_INFO 缓冲区太小（{0} 字节，应为 {1}）。</value>
+  </data>
+  <data name="Recreated_7040">
+    <value>JIT_DEBUG_INFO.dwSize 无效（{0}）。</value>
+  </data>
+  <data name="Recreated_7041">
+    <value>只能从 Windows 上的进程读取 JIT_DEBUG_INFO。</value>
+  </data>
+  <data name="Recreated_7042">
+    <value>进程 ID 或 JIT_DEBUG_INFO 地址无效。</value>
+  </data>
+  <data name="Recreated_7043">
+    <value>OpenProcess({0}) 失败（Win32 错误 {1}）。</value>
+  </data>
+  <data name="Recreated_7044">
+    <value>ReadProcessMemory(0x{0}) 失败（Win32 错误 {1}）。</value>
+  </data>
+  <data name="Recreated_7045">
+    <value>仅 Windows 支持 JIT 调试器事件句柄。</value>
+  </data>
+  <data name="Recreated_7046">
+    <value>SetEvent(0x{0}) 失败（Win32 错误 {1}）。</value>
+  </data>
+  <data name="Recreated_7047">
+    <value>Windows JIT 调试器标志（-e/--jdinfo）仅适用于 Windows；这些标志已被忽略。进程仍会正常启动。</value>
+  </data>
+  <data name="Recreated_7048">
+    <value>正在以常规 -p 附加请求附加到进程 {0}。</value>
+  </data>
+  <data name="Recreated_7049">
+    <value>无法从进程 {1} 读取位于 0x{0} 的 JIT_DEBUG_INFO: {2}</value>
+  </data>
+  <data name="Recreated_7050">
+    <value>未知错误</value>
+  </data>
+  <data name="Recreated_7051">
+    <value>JIT 调试信息: pid={0}, 线程={1}, 模块=0x{2}, 异常=0x{3}, 映像=0x{4}</value>
+  </data>
+  <data name="Recreated_7052">
+    <value>提供了 JIT_DEBUG_INFO 地址 0x{0} 但未提供 -p &lt;pid&gt;；无法附加到目标进程。</value>
+  </data>
+  <data name="Recreated_7053">
+    <value>已发出 JIT 调试器事件句柄 0x{0} 的信号。</value>
+  </data>
+  <data name="Recreated_7054">
+    <value>无法向 JIT 调试器事件句柄 0x{0} 发送信号: {1}</value>
+  </data>
+  <data name="Recreated_7055">
+    <value>不支持的经典扩展</value>
+  </data>
+  <data name="Recreated_7056">
+    <value>配置拒绝了该扩展。</value>
+  </data>
+  <data name="Recreated_7057">
+    <value>无法加载经典扩展程序集</value>
+  </data>
+  <data name="Recreated_7058">
+    <value>经典 dnSpy 扩展。</value>
+  </data>
+  <data name="Recreated_7059">
+    <value>创建经典扩展失败</value>
+  </data>
+  <data name="Recreated_7060">
+    <value>经典扩展 {0} ({1}) 已禁用。</value>
+  </data>
+  <data name="Recreated_7061">
+    <value>已加载经典 dnSpy 扩展 {0} v{1}（贡献了 {2} 项功能）</value>
+  </data>
+  <data name="Recreated_7062">
+    <value>初始化经典扩展失败</value>
+  </data>
+  <data name="Recreated_7063">
+    <value>经典扩展命令行处理程序失败: {0}</value>
+  </data>
+  <data name="Recreated_7064">
+    <value>树节点 ({0})</value>
+  </data>
+  <data name="Recreated_7065">
+    <value>经典树节点提供程序</value>
+  </data>
+  <data name="Recreated_7066">
+    <value>文档工厂 ({0})</value>
+  </data>
+  <data name="Recreated_7067">
+    <value>经典文档标签页内容工厂</value>
+  </data>
+  <data name="Recreated_7068">
+    <value>文档</value>
+  </data>
+  <data name="Recreated_7069">
+    <value>反编译器: {0}</value>
+  </data>
+  <data name="Recreated_7070">
+    <value>经典反编译器提供程序</value>
+  </data>
+  <data name="Recreated_7071">
+    <value>反编译器</value>
+  </data>
+  <data name="Recreated_7072">
+    <value>经典反编译器提供程序“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_7073">
+    <value>无法创建经典菜单项“{0}”: {1}</value>
+  </data>
+  <data name="Recreated_7074">
+    <value>经典菜单项“{0}”的谓词失败: {1}</value>
+  </data>
+  <data name="Recreated_7075">
+    <value>经典菜单项“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_7076">
+    <value>经典菜单命令</value>
+  </data>
+  <data name="Recreated_7077">
+    <value>菜单</value>
+  </data>
+  <data name="Recreated_7078">
+    <value>无法创建经典工具栏按钮“{0}”: {1}</value>
+  </data>
+  <data name="Recreated_7079">
+    <value>经典工具栏命令“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_7080">
+    <value>经典工具栏按钮</value>
+  </data>
+  <data name="Recreated_7081">
+    <value>工具栏</value>
+  </data>
+  <data name="Recreated_7082">
+    <value>无法创建经典工具栏对象“{0}”: {1}</value>
+  </data>
+  <data name="Recreated_7083">
+    <value>经典工具栏对象“{0}”创建其 UI 失败: {1}</value>
+  </data>
+  <data name="Recreated_7084">
+    <value>经典工具栏对象“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_7085">
+    <value>经典工具栏对象</value>
+  </data>
+  <data name="Recreated_7086">
+    <value>经典工具窗口提供程序“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_7087">
+    <value>经典工具窗口内容信息失败: {0}</value>
+  </data>
+  <data name="Recreated_7088">
+    <value>经典工具窗口“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_7089">
+    <value>{0} 工具窗口</value>
+  </data>
+  <data name="Recreated_7090" xml:space="preserve">
+    <value>{0}
+经典扩展未创建此工具窗口。</value>
+  </data>
+  <data name="Recreated_7091">
+    <value>经典工具窗口可见性事件失败: {0}</value>
+  </data>
+  <data name="Recreated_7092">
+    <value>经典 dnSpy 工具窗口</value>
+  </data>
+  <data name="Recreated_7093">
+    <value>工具窗口</value>
+  </data>
+  <data name="Recreated_7094">
+    <value>经典设置页提供程序“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_7095">
+    <value>经典设置页提供程序失败: {0}</value>
+  </data>
+  <data name="Recreated_7096">
+    <value>经典选项页</value>
+  </data>
+  <data name="Recreated_7097">
+    <value>设置</value>
+  </data>
+  <data name="Recreated_7098">
+    <value>无法创建 UI: {0}</value>
+  </data>
+  <data name="Recreated_7099">
+    <value>扩展命令</value>
+  </data>
+  <data name="Recreated_7100">
+    <value>需要 .NET Framework 版本 {0}（当前为 {1}）</value>
+  </data>
+  <data name="Recreated_7101">
+    <value>需要操作系统“{0}”（Linux 主机）</value>
+  </data>
+  <data name="Recreated_7102">
+    <value>扩展配置 XML 无效: {0}</value>
+  </data>
+  <data name="Recreated_7103">
+    <value>经典树节点提供程序“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_7104">
+    <value>经典树节点提供程序“{0}”在创建节点时失败: {1}</value>
+  </data>
+  <data name="Recreated_7105">
+    <value>旧版扩展</value>
+  </data>
+  <data name="Recreated_7106">
+    <value>经典 dnSpy 扩展设置页。</value>
+  </data>
+  <data name="Recreated_7107" xml:space="preserve">
+    <value>经典消息框失败: {0}
+{1}</value>
+  </data>
+  <data name="Recreated_7108">
+    <value>输入</value>
+  </data>
+  <data name="Recreated_7109">
+    <value>经典输入转换失败: {0}</value>
+  </data>
+  <data name="Recreated_7110">
+    <value>经典输入对话框失败: {0}</value>
+  </data>
+  <data name="Recreated_7111">
+    <value>经典扩展请求了未知工具窗口“{0}”。</value>
+  </data>
+  <data name="Recreated_7112">
+    <value>经典工具窗口“{0}”请求移动到 {1}；Avalonia 停靠保持其当前布局。</value>
+  </data>
+  <data name="Recreated_7113">
+    <value>经典工具窗口组请求移动到 {0}；Avalonia 停靠保持其当前布局。</value>
+  </data>
+  <data name="Recreated_7114">
+    <value>经典工具窗口</value>
+  </data>
+  <data name="Recreated_7115">
+    <value>经典扩展未提供此工具窗口。</value>
+  </data>
+  <data name="Recreated_7116">
+    <value>无法创建经典 MEF 组件“{0}”: {1}</value>
+  </data>
+  <data name="Recreated_7117">
+    <value>未找到合适的构造函数。</value>
+  </data>
+  <data name="Recreated_7118">
+    <value>经典 AutoLoaded 组件“{0}”失败: {1}</value>
+  </data>
+  <data name="Recreated_7119">
+    <value>经典扩展“{0}”的 {1} 处理程序失败: {2}</value>
+  </data>
+  <data name="Recreated_7120">
+    <value>经典扩展请求了反编译器“{0}”，该反编译器没有活动的 Avalonia 文档查看器映射。</value>
+  </data>
+  <data name="Recreated_7121">
+    <value>经典文档树视图已对其节点排序（绑定的 Avalonia 资源管理器保持自身顺序）。</value>
+  </data>
+  <data name="Recreated_7122">
+    <value>空标签页</value>
+  </data>
+  <data name="Recreated_7123">
+    <value>经典扩展文档标签页</value>
+  </data>
+  <data name="Recreated_7124">
+    <value>方法: {0}</value>
+  </data>
+  <data name="Recreated_7125">
+    <value>类型: {0}</value>
+  </data>
+  <data name="Recreated_7126">
+    <value>文档</value>
+  </data>
+  <data name="Recreated_7127">
+    <value>扩展</value>
+  </data>
+  <data name="Recreated_7128">
+    <value>服务不可用: {0}</value>
+  </data>
+  <data name="Recreated_7129">
+    <value>已从 {1} 导入 {0} 项设置（{2} 个节）。</value>
+  </data>
+  <data name="Recreated_7130">
+    <value>未从 {0} 导入任何旧版设置。</value>
+  </data>
+  <data name="Recreated_7131">
+    <value>无法读取旧版设置“{0}”: {1}</value>
+  </data>
+  <data name="Recreated_7132">
+    <value>不是 dnSpy 设置 XML 文档（缺少 &lt;settings&gt; 根元素）。</value>
+  </data>
+  <data name="Recreated_7133">
+    <value>旧版设置节深度超出限制；已忽略嵌套节。</value>
+  </data>
+  <data name="Recreated_7134">
+    <value>无法应用 {0}: {1}</value>
+  </data>
+  <data name="Recreated_7135">
+    <value>此经典扩展未提供 UI 对象。</value>
+  </data>
+  <data name="Recreated_7136">
+    <value>经典 UI 对象“{0}”不是 Avalonia 控件或受支持的 WPF 控件。{1}</value>
+  </data>
+  <data name="Recreated_7137">
+    <value>无法适配经典 UI 对象“{0}”: {1}</value>
+  </data>
+  <data name="Recreated_7138">
+    <value>经典 UI 对象“{0}”无法适配: {1}</value>
+  </data>
+  <data name="Recreated_7139">
+    <value>（已达到嵌套 UI 深度限制）</value>
+  </data>
+  <data name="Recreated_7140">
+    <value>经典按钮单击失败: {0}</value>
+  </data>
+  <data name="Recreated_7141">
+    <value>经典模型命令失败: {0}</value>
+  </data>
+  <data name="Recreated_7142">
+    <value>（无可编辑属性）</value>
+  </data>
+  <data name="Recreated_7143" xml:space="preserve">
+    <value> 位于 </value>
+  </data>
+  <data name="Recreated_7144">
+    <value>标记: 0x{0}</value>
+  </data>
+  <data name="Recreated_7145" xml:space="preserve">
+    <value>: </value>
+  </data>
+  <data name="Recreated_7146">
+    <value>局部变量</value>
+  </data>
+  <data name="Recreated_7147">
+    <value>符号</value>
+  </data>
+  <data name="Recreated_7148">
+    <value>接口</value>
+  </data>
+  <data name="Recreated_7149">
+    <value>枚举</value>
+  </data>
+  <data name="Recreated_7150">
+    <value>结构</value>
+  </data>
+  <data name="Recreated_7151">
+    <value>委托</value>
+  </data>
+  <data name="Recreated_7152">
+    <value>类</value>
+  </data>
+  <data name="Recreated_7153">
+    <value>方法</value>
+  </data>
+  <data name="Recreated_7154">
+    <value>字段</value>
+  </data>
+  <data name="Recreated_7155">
+    <value>属性</value>
+  </data>
+  <data name="Recreated_7156">
+    <value>事件</value>
+  </data>
+  <data name="Recreated_7157">
+    <value>类型</value>
+  </data>
+  <data name="Recreated_7158">
+    <value>命名空间</value>
+  </data>
+  <data name="Recreated_7159">
+    <value>程序集</value>
+  </data>
+  <data name="Recreated_7160">
+    <value>资源</value>
+  </data>
+  <data name="Recreated_7161">
+    <value>程序集引用</value>
+  </data>
+  <data name="Recreated_7162">
+    <value>dnSpy 已在以管理员身份运行。</value>
+  </data>
+  <data name="Recreated_7163">
+    <value>找不到用于重启的 dnSpy 可执行文件。</value>
+  </data>
+  <data name="Recreated_7164">
+    <value>Windows 未启动提权进程。</value>
+  </data>
+  <data name="Recreated_7165">
+    <value>已以管理员身份重启。</value>
+  </data>
+  <data name="Recreated_7166">
+    <value>提权请求已取消。</value>
+  </data>
+  <data name="Recreated_7167">
+    <value>无法以管理员身份重启: {0}</value>
+  </data>
+  <data name="Recreated_7168">
+    <value>找不到 dnSpy！</value>
+  </data>
+  <data name="Recreated_7169">
+    <value>已为 .exe、.dll、.netmodule 和 .winmd 文件注册 Windows 资源管理器集成。</value>
+  </data>
+  <data name="Recreated_7170">
+    <value>无法访问注册表！</value>
+  </data>
+  <data name="Recreated_7171">
+    <value>无法添加上下文菜单项！</value>
+  </data>
+  <data name="Recreated_7172">
+    <value>已移除 Windows 资源管理器集成。</value>
+  </data>
+  <data name="Recreated_7173">
+    <value>无法移除上下文菜单项！</value>
+  </data>
+  <data name="Recreated_7174">
+    <value>输入元数据标记</value>
+  </data>
+  <data name="Recreated_7175">
+    <value>标记无效: 0x00000000</value>
+  </data>
+  <data name="Recreated_7176">
+    <value>输入元数据表行或标记</value>
+  </data>
+  <data name="Recreated_7177">
+    <value>未知元数据表: {0}</value>
+  </data>
+  <data name="Recreated_7178">
+    <value>行无效: {0}</value>
+  </data>
+  <data name="Recreated_7179">
+    <value>未知元数据表 ID: {0}</value>
+  </data>
+  <data name="Recreated_7180">
+    <value>表行无效: {0}</value>
+  </data>
+  <data name="Recreated_7181">
+    <value>在 {1} 中未找到标记 {0}。</value>
+  </data>
+  <data name="Recreated_7182">
+    <value>已将 {0} 移动到 {1}。</value>
+  </data>
+  <data name="Recreated_7183">
+    <value>已将工具窗口组移动到 {0}。</value>
+  </data>
+  <data name="Recreated_7184">
+    <value>已创建新的垂直工具窗口标签页组。</value>
+  </data>
+  <data name="Recreated_7185">
+    <value>已创建新的水平工具窗口标签页组。</value>
+  </data>
+  <data name="Recreated_7186">
+    <value>已将所有工具窗口标签页移到相邻标签页组。</value>
+  </data>
+  <data name="Recreated_7187">
+    <value>已将工具窗口移到相邻标签页组。</value>
+  </data>
+  <data name="Recreated_7188">
+    <value>已将工具窗口组移到目标组之后。</value>
+  </data>
+  <data name="Recreated_7189">
+    <value>已将工具窗口组移到目标组之前。</value>
+  </data>
+  <data name="Recreated_7190">
+    <value>已关闭工具窗口组。</value>
+  </data>
+  <data name="Recreated_7191">
+    <value>已关闭所有其他工具窗口组。</value>
+  </data>
+  <data name="Recreated_7192">
+    <value>已合并所有工具窗口标签页组。</value>
+  </data>
+  <data name="Recreated_7193">
+    <value>Visual Basic 交互窗口 — 输入代码并按“运行”(Ctrl+Enter)。</value>
+  </data>
+  <data name="Recreated_7194">
+    <value>C# 交互窗口 — 输入代码并按“运行”(Ctrl+Enter)。</value>
+  </data>
+  <data name="Recreated_7195">
+    <value>交互屏幕已清除。</value>
+  </data>
+  <data name="Recreated_7196">
+    <value>保存 Visual Basic 交互窗口</value>
+  </data>
+  <data name="Recreated_7197">
+    <value>保存 C# 交互窗口</value>
+  </data>
+  <data name="Recreated_7198">
+    <value>已将 {0} 文本保存到 {1}</value>
+  </data>
+  <data name="Recreated_7199">
+    <value>保存 Visual Basic 代码</value>
+  </data>
+  <data name="Recreated_7200">
+    <value>已将交互代码保存到 {0}</value>
+  </data>
+  <data name="Recreated_7201">
+    <value>保存交互代码失败: {0}</value>
+  </data>
+  <data name="Recreated_7202">
+    <value>已将交互代码复制到剪贴板。</value>
+  </data>
+  <data name="Recreated_7203" xml:space="preserve">
+    <value>交互命令和指令:
+  #help                 显示此帮助
+  #clear, #cls          清除屏幕
+  #reset [noconfig]     重置脚本执行引擎（使用 noconfig 跳过响应文件）
+  #r "path"             添加一个或多个元数据引用（分号分隔；路径加引号）
+  #load "path"          加载并执行脚本文件
+键盘快捷键:
+  执行                  Enter（完成提交） / Ctrl+Enter（强制） / Shift+Enter（换行） / Esc（清除输入）
+  历史记录              Alt+Up / Alt+Down / Ctrl+Alt+Up / Ctrl+Alt+Down（搜索当前文本）
+  视图                  Ctrl+E, Ctrl+W（自动换行） / Ctrl+L（清除屏幕）
+  编辑 / 文件           Ctrl+Shift+C（复制代码） / Ctrl+S（保存文本） / Ctrl+Shift+S（保存代码）</value>
+  </data>
+  <data name="Recreated_7204">
+    <value>已显示交互帮助。</value>
+  </data>
+  <data name="Recreated_7205">
+    <value>已清除</value>
+  </data>
+  <data name="Recreated_7206">
+    <value>已重置 {0} 交互会话 (noconfig) — 变量已清除。</value>
+  </data>
+  <data name="Recreated_7207">
+    <value>已重置 {0} 交互会话 — 变量已清除。</value>
+  </data>
+  <data name="Recreated_7208">
+    <value>错误: #r 需要引用路径。</value>
+  </data>
+  <data name="Recreated_7209">
+    <value>交互窗口: #r 引用路径无效。</value>
+  </data>
+  <data name="Recreated_7210">
+    <value>错误: 未找到引用: {0}</value>
+  </data>
+  <data name="Recreated_7211">
+    <value>已添加引用: {0}</value>
+  </data>
+  <data name="Recreated_7212">
+    <value>已添加引用</value>
+  </data>
+  <data name="Recreated_7213">
+    <value>已添加 {0} 个引用</value>
+  </data>
+  <data name="Recreated_7214">
+    <value>未找到交互引用。</value>
+  </data>
+  <data name="Recreated_7215">
+    <value>错误: #load 需要脚本路径。</value>
+  </data>
+  <data name="Recreated_7216">
+    <value>错误: 未找到脚本文件: {0}</value>
+  </data>
+  <data name="Recreated_7217">
+    <value>未找到交互脚本文件。</value>
+  </data>
+  <data name="Recreated_7218">
+    <value>错误: 无法读取脚本“{0}”: {1}</value>
+  </data>
+  <data name="Recreated_7219">
+    <value>交互加载失败: {0}</value>
+  </data>
+  <data name="Recreated_7220">
+    <value>错误: 脚本会话不可用。</value>
+  </data>
+  <data name="Recreated_7221">
+    <value>不可用</value>
+  </data>
+  <data name="Recreated_7222">
+    <value>已取消</value>
+  </data>
+  <data name="Recreated_7223">
+    <value>成功 · {0} ms</value>
+  </data>
+  <data name="Recreated_7224">
+    <value>错误 · {0} ms</value>
+  </data>
+  <data name="Recreated_7225">
+    <value>脚本已取消。</value>
+  </data>
+  <data name="Recreated_7226">
+    <value>脚本执行成功。</value>
+  </data>
+  <data name="Recreated_7227">
+    <value>脚本失败。请查看交互面板。</value>
+  </data>
+  <data name="Recreated_7228">
+    <value>脚本错误: {0}</value>
+  </data>
+  <data name="Recreated_7229">
+    <value>正在取消…</value>
+  </data>
+  <data name="Recreated_7230">
+    <value>未加载 {0} 脚本扩展。</value>
+  </data>
+  <data name="Recreated_7231">
+    <value>正在运行…</value>
+  </data>
+  <data name="Recreated_7232">
+    <value>已重置 {0} 交互会话。</value>
+  </data>
+  <data name="Recreated_7233">
+    <value>无法解析 ImageListStreamer 负载。</value>
+  </data>
+  <data name="Recreated_7234">
+    <value>无法解析序列化图像负载。</value>
+  </data>
+  <data name="Recreated_7235">
+    <value>所选元素不是序列化的 System.Drawing 图像。</value>
+  </data>
+  <data name="Recreated_7236">
+    <value>需要序列化类型名称。</value>
+  </data>
+  <data name="Recreated_7237">
+    <value>“{0}”附近的十六进制数据无效。</value>
+  </data>
+  <data name="Recreated_7238">
+    <value>十六进制数据必须包含偶数位数字。</value>
+  </data>
+  <data name="Recreated_7239">
+    <value>元素名称“{0}”重复。</value>
+  </data>
+  <data name="Recreated_7240">
+    <value>无法将该资源解析为 .resources。</value>
+  </data>
+  <data name="Recreated_7241">
+    <value>资源元素无效。</value>
+  </data>
+  <data name="Recreated_7242">
+    <value>名为“{0}”的资源已存在。</value>
+  </data>
+  <data name="Recreated_7243">
+    <value>透明</value>
+  </data>
+  <data name="Recreated_7244">
+    <value>需要类型签名。</value>
+  </data>
+  <data name="Recreated_7245">
+    <value>需要类型名称。</value>
+  </data>
+  <data name="Recreated_7246">
+    <value>所属类型没有泛型参数。</value>
+  </data>
+  <data name="Recreated_7247">
+    <value>泛型类型参数编号超出所属类型的参数范围。</value>
+  </data>
+  <data name="Recreated_7248">
+    <value>所属方法没有泛型参数。</value>
+  </data>
+  <data name="Recreated_7249">
+    <value>泛型方法参数编号超出所属方法的参数范围。</value>
+  </data>
+  <data name="Recreated_7250">
+    <value>无法解析泛型类型“{0}”。</value>
+  </data>
+  <data name="Recreated_7251">
+    <value>类型“{0}”不是泛型类型。</value>
+  </data>
+  <data name="Recreated_7252">
+    <value>类型“{0}”需要 {1} 个泛型实参。</value>
+  </data>
+  <data name="Recreated_7253">
+    <value>泛型类型不能是 corlib 基元类型。</value>
+  </data>
+  <data name="Recreated_7254">
+    <value>需要方法签名。</value>
+  </data>
+  <data name="Recreated_7255">
+    <value>数组维数必须在 1 到 64 之间。</value>
+  </data>
+  <data name="Recreated_7256">
+    <value>数组大小/下界的条目数不能超过数组维数。</value>
+  </data>
+  <data name="Recreated_7257">
+    <value>数组大小“{0}”无效。</value>
+  </data>
+  <data name="Recreated_7258">
+    <value>数组下界“{0}”无效。</value>
+  </data>
+  <data name="Recreated_7259">
+    <value>泛型参数计数必须是无符号整数。</value>
+  </data>
+  <data name="Recreated_7260">
+    <value>ExplicitThis 需要 HasThis。</value>
+  </data>
+  <data name="Recreated_7261">
+    <value>参数类型: {0}</value>
+  </data>
+  <data name="Recreated_7262">
+    <value>哨兵参数类型: {0}</value>
+  </data>
+  <data name="Recreated_7263">
+    <value>父类型: {0}</value>
+  </data>
+  <data name="Recreated_7264">
+    <value>MemberRef 名称不能为空。</value>
+  </data>
+  <data name="Recreated_7265">
+    <value>哨兵参数索引超出参数列表范围。</value>
+  </data>
+  <data name="Recreated_7266">
+    <value>方法标记必须是十六进制（0x06000001）或十进制。</value>
+  </data>
+  <data name="Recreated_7267">
+    <value>需要方法标记。</value>
+  </data>
+  <data name="Recreated_7268">
+    <value>标记 0x{0} 不是方法或 MemberRef。</value>
+  </data>
+  <data name="Recreated_7269">
+    <value>泛型实参: {0}</value>
+  </data>
+  <data name="Recreated_7270">
+    <value>方法需要 {0} 个泛型实参。</value>
+  </data>
+  <data name="Recreated_7271">
+    <value>至少需要一个泛型实参。</value>
+  </data>
+  <data name="Recreated_7272">
+    <value>创建 TypeSpec</value>
+  </data>
+  <data name="Recreated_7273">
+    <value>十进制 {0}{1} · 十六进制 0x{2} · 二进制 0b{3}</value>
+  </data>
+  <data name="Recreated_7274">
+    <value>标记、偏移量、索引或 RVA</value>
+  </data>
+  <data name="Recreated_7275">
+    <value>#Blob 堆偏移量（例如 0x12）</value>
+  </data>
+  <data name="Recreated_7276">
+    <value>#Strings 堆偏移量（例如 0x12）</value>
+  </data>
+  <data name="Recreated_7277">
+    <value>#US 堆偏移量或 0x70 标记</value>
+  </data>
+  <data name="Recreated_7278">
+    <value>#GUID 堆索引（从 1 开始）</value>
+  </data>
+  <data name="Recreated_7279">
+    <value>MethodDef/FieldRVA 标记（例如 0x06000001）</value>
+  </data>
+  <data name="Recreated_7280">
+    <value>元数据标记 / 表行（例如 0x02000001 或 TypeDef 1）</value>
+  </data>
+  <data name="Recreated_7281">
+    <value>请输入一个值。</value>
+  </data>
+  <data name="Recreated_7282">
+    <value>元数据标记或表行无效。</value>
+  </data>
+  <data name="Recreated_7283">
+    <value>在此映像中未找到标记 0x{0}。</value>
+  </data>
+  <data name="Recreated_7284">
+    <value>{0} 行 {1} (0x{2})</value>
+  </data>
+  <data name="Recreated_7285">
+    <value>元数据标记无效。</value>
+  </data>
+  <data name="Recreated_7286">
+    <value>标记必须是 MethodDef 或 FieldRVA 标记。</value>
+  </data>
+  <data name="Recreated_7287">
+    <value>该成员没有 RVA/方法体。</value>
+  </data>
+  <data name="Recreated_7288">
+    <value>该成员的 RVA 未映射到此文件。</value>
+  </data>
+  <data name="Recreated_7289">
+    <value>RVA 0x{0} -&gt; 0x{1}</value>
+  </data>
+  <data name="Recreated_7290">
+    <value>堆偏移量无效。</value>
+  </data>
+  <data name="Recreated_7291">
+    <value>{0} 偏移量 0x{1} 超出堆范围。</value>
+  </data>
+  <data name="Recreated_7292">
+    <value>{0} + 0x{1} -&gt; 0x{2}</value>
+  </data>
+  <data name="Recreated_7293">
+    <value>GUID 索引必须是正整数。</value>
+  </data>
+  <data name="Recreated_7294">
+    <value>GUID 索引 {0} 超出 #GUID 堆范围。</value>
+  </data>
+  <data name="Recreated_7295">
+    <value>#GUID[{0}] -&gt; 0x{1}</value>
+  </data>
+  <data name="Recreated_7296">
+    <value>不支持的元数据类型。</value>
+  </data>
+  <data name="Recreated_7297">
+    <value>值无效。</value>
+  </data>
+  <data name="Recreated_7298">
+    <value>起始（十进制或 0x 十六进制）</value>
+  </data>
+  <data name="Recreated_7299">
+    <value>结束位置或长度</value>
+  </data>
+  <data name="Recreated_7300">
+    <value>结束</value>
+  </data>
+  <data name="Recreated_7301">
+    <value>请输入有效的起始位置。</value>
+  </data>
+  <data name="Recreated_7302">
+    <value>请输入有效的结束位置或长度。</value>
+  </data>
+  <data name="Recreated_7303">
+    <value>长度必须为正数。</value>
+  </data>
+  <data name="Recreated_7304">
+    <value>起始偏移量 0x{0} 超出文档范围（长度 0x{1}）。</value>
+  </data>
+  <data name="Recreated_7305">
+    <value>结束位置必须等于或晚于起始位置。</value>
+  </data>
+  <data name="Recreated_7306">
+    <value>选择 0x{0}..0x{1}（{2} 字节）</value>
+  </data>
+  <data name="Recreated_7307">
+    <value>选区无效。</value>
+  </data>
+  <data name="Recreated_7308">
+    <value>显示偏移量</value>
+  </data>
+  <data name="Recreated_7309">
+    <value>显示 ASCII</value>
+  </data>
+  <data name="Recreated_7310">
+    <value>使用相对偏移量</value>
+  </data>
+  <data name="Recreated_7311">
+    <value>此值会在显示到屏幕之前加到起始偏移量上</value>
+  </data>
+  <data name="Recreated_7312">
+    <value>默认设置</value>
+  </data>
+  <data name="Recreated_7313">
+    <value>起始偏移量</value>
+  </data>
+  <data name="Recreated_7314">
+    <value>结束偏移量</value>
+  </data>
+  <data name="Recreated_7315">
+    <value>基础偏移量</value>
+  </data>
+  <data name="Recreated_7316">
+    <value>偏移量位大小</value>
+  </data>
+  <data name="Recreated_7317">
+    <value>偏移量必须是非负十进制数或带 0x 前缀的十六进制数。</value>
+  </data>
+  <data name="Recreated_7318">
+    <value>结束偏移量必须大于或等于起始偏移量。</value>
+  </data>
+  <data name="Recreated_7319">
+    <value>偏移量位大小必须在 0 到 64 之间。</value>
+  </data>
+  <data name="Recreated_7320">
+    <value>每行字节数必须是适应宽度、8、16、32、48、64 或 0 到 1024 之间的值。</value>
+  </data>
+  <data name="Recreated_7321">
+    <value>选择值格式。</value>
+  </data>
+  <data name="Recreated_7322">
+    <value>表 {0}（{1} 行）</value>
+  </data>
+  <data name="Recreated_7323">
+    <value>行 ID</value>
+  </data>
+  <data name="Recreated_7324">
+    <value>标记</value>
+  </data>
+  <data name="Recreated_7325">
+    <value>未找到行。</value>
+  </data>
+  <data name="Recreated_7326">
+    <value>行 ID {0}（标记 0x{1}）位于 {2}</value>
+  </data>
+  <data name="Recreated_7327">
+    <value>已排序表 {0}</value>
+  </data>
+  <data name="Recreated_7328">
+    <value>排序失败: {0}</value>
+  </data>
+  <data name="Recreated_7329">
+    <value>已排序 {0} 中的选区</value>
+  </data>
+  <data name="Recreated_7330">
+    <value>排序选区失败: {0}</value>
+  </data>
+  <data name="Recreated_7331">
+    <value>请选择要复制的元数据行。</value>
+  </data>
+  <data name="Recreated_7332">
+    <value>已复制 {0} 条记录为十六进制</value>
+  </data>
+  <data name="Recreated_7333">
+    <value>已复制 {0} 条记录为文本</value>
+  </data>
+  <data name="Recreated_7334">
+    <value>已在行 ID {1} 粘贴 {0} 条记录</value>
+  </data>
+  <data name="Recreated_7335">
+    <value>粘贴失败: {0}</value>
+  </data>
+  <data name="Recreated_7336">
+    <value>正在十六进制编辑器中显示 0x{0}..0x{1}</value>
+  </data>
+  <data name="Recreated_7337">
+    <value>跳转到行 ID</value>
+  </data>
+  <data name="Recreated_7338">
+    <value>行标识符 (1..{0}):</value>
+  </data>
+  <data name="Recreated_7339">
+    <value>行标识符无效: {0}</value>
+  </data>
+  <data name="Recreated_7340">
+    <value>向程序集添加新 NetModule</value>
+  </data>
+  <data name="Recreated_7341">
+    <value>MVID</value>
+  </data>
+  <data name="Recreated_7342">
+    <value>NetModule 名称不能为空。</value>
+  </data>
+  <data name="Recreated_7343">
+    <value>NetModule 名称“{0}”包含无效字符。</value>
+  </data>
+  <data name="Recreated_7344">
+    <value>此程序集中已存在名为“{0}”的 netmodule。</value>
+  </data>
+  <data name="Recreated_7345">
+    <value>添加 netmodule 失败。</value>
+  </data>
+  <data name="Recreated_7346">
+    <value>创建函数指针签名</value>
+  </data>
+  <data name="Recreated_7347">
+    <value>类型签名文本（C# 风格，包括数组、泛型、修饰符和函数指针）</value>
+  </data>
+  <data name="Recreated_7348">
+    <value>dnlib 全名:</value>
+  </data>
+  <data name="Recreated_7349">
+    <value>往返类型文本:</value>
+  </data>
+  <data name="Recreated_7350">
+    <value>叶类型</value>
+  </data>
+  <data name="Recreated_7351">
+    <value>新叶类型/修饰符/泛型类型的类型名称</value>
+  </data>
+  <data name="Recreated_7352">
+    <value>选择类型…</value>
+  </data>
+  <data name="Recreated_7353">
+    <value>移除最后一个</value>
+  </data>
+  <data name="Recreated_7354">
+    <value>泛型 Var</value>
+  </data>
+  <data name="Recreated_7355">
+    <value>包装为类型泛型参数 (!N)</value>
+  </data>
+  <data name="Recreated_7356">
+    <value>泛型 MVar</value>
+  </data>
+  <data name="Recreated_7357">
+    <value>包装为方法泛型参数 (!!N)</value>
+  </data>
+  <data name="Recreated_7358">
+    <value>泛型实例…</value>
+  </data>
+  <data name="Recreated_7359">
+    <value>泛型实参</value>
+  </data>
+  <data name="Recreated_7360">
+    <value>逗号分隔的类型实参 ({0}):</value>
+  </data>
+  <data name="Recreated_7361">
+    <value>函数指针…</value>
+  </data>
+  <data name="Recreated_7362">
+    <value>指针</value>
+  </data>
+  <data name="Recreated_7363">
+    <value>包装为指针 (*)</value>
+  </data>
+  <data name="Recreated_7364">
+    <value>按引用</value>
+  </data>
+  <data name="Recreated_7365">
+    <value>包装为按引用 (&amp;)</value>
+  </data>
+  <data name="Recreated_7366">
+    <value>一维数组</value>
+  </data>
+  <data name="Recreated_7367">
+    <value>包装为从零开始的一维数组 ([])</value>
+  </data>
+  <data name="Recreated_7368">
+    <value>使用维数/大小/下界包装为一般数组</value>
+  </data>
+  <data name="Recreated_7369">
+    <value>modreq（必需）…</value>
+  </data>
+  <data name="Recreated_7370">
+    <value>modopt（可选）…</value>
+  </data>
+  <data name="Recreated_7371">
+    <value>包装为 pinned 修饰符</value>
+  </data>
+  <data name="Recreated_7372">
+    <value>数组维数</value>
+  </data>
+  <data name="Recreated_7373">
+    <value>大小</value>
+  </data>
+  <data name="Recreated_7374">
+    <value>可选的逗号分隔大小</value>
+  </data>
+  <data name="Recreated_7375">
+    <value>下界</value>
+  </data>
+  <data name="Recreated_7376">
+    <value>可选的逗号分隔下界</value>
+  </data>
+  <data name="Recreated_7377">
+    <value>泛型变量编号</value>
+  </data>
+  <data name="Recreated_7378">
+    <value>调用约定</value>
+  </data>
+  <data name="Recreated_7379">
+    <value>哨兵参数（vararg 哨兵之后的参数）</value>
+  </data>
+  <data name="Recreated_7380">
+    <value>添加哨兵参数</value>
+  </data>
+  <data name="Recreated_7381">
+    <value>编辑 MemberRef 0x{0}</value>
+  </data>
+  <data name="Recreated_7382">
+    <value>创建 MemberRef</value>
+  </data>
+  <data name="Recreated_7383">
+    <value>父类型</value>
+  </data>
+  <data name="Recreated_7384">
+    <value>哨兵索引</value>
+  </data>
+  <data name="Recreated_7385">
+    <value>哨兵之后的参数（可选）</value>
+  </data>
+  <data name="Recreated_7386">
+    <value>自定义特性</value>
+  </data>
+  <data name="Recreated_7387">
+    <value>编辑 MethodSpec 0x{0}</value>
+  </data>
+  <data name="Recreated_7388">
+    <value>创建 MethodSpec</value>
+  </data>
+  <data name="Recreated_7389">
+    <value>方法标记</value>
+  </data>
+  <data name="Recreated_7390">
+    <value>选择方法…</value>
+  </data>
+  <data name="Recreated_7391">
+    <value>选择方法</value>
+  </data>
+  <data name="Recreated_7392">
+    <value>选择方法、MemberRef 或 MethodSpec 标记。</value>
+  </data>
+  <data name="Recreated_7393">
+    <value>添加泛型实参</value>
+  </data>
+  <data name="Recreated_7394">
+    <value>编辑 TypeSpec 0x{0}</value>
+  </data>
+  <data name="Recreated_7395">
+    <value>TypeSpec 行的类型签名</value>
+  </data>
+  <data name="Recreated_7396">
+    <value>打开签名编辑器…</value>
+  </data>
+  <data name="Recreated_7397">
+    <value>不保存</value>
+  </data>
+  <data name="Recreated_7398">
+    <value>排序表</value>
+  </data>
+  <data name="Recreated_7399">
+    <value>排序元数据表 (Ctrl+Shift+T)</value>
+  </data>
+  <data name="Recreated_7400">
+    <value>排序选区</value>
+  </data>
+  <data name="Recreated_7401">
+    <value>排序所选连续行</value>
+  </data>
+  <data name="Recreated_7402">
+    <value>将所选记录复制为十六进制字节 (Ctrl+C)</value>
+  </data>
+  <data name="Recreated_7403">
+    <value>将所选记录复制为文本 (Ctrl+Shift+C)</value>
+  </data>
+  <data name="Recreated_7404">
+    <value>在所选行粘贴十六进制记录字节 (Ctrl+V)</value>
+  </data>
+  <data name="Recreated_7405">
+    <value>滚动到行标识符 (Ctrl+G)</value>
+  </data>
+  <data name="Recreated_7406">
+    <value>以十六进制显示</value>
+  </data>
+  <data name="Recreated_7407">
+    <value>在十六进制编辑器中选中所选记录 (Ctrl+X)</value>
+  </data>
+  <data name="Recreated_7408">
+    <value>复制为文本</value>
+  </data>
+  <data name="Recreated_7409">
+    <value>跳转到行 ID...</value>
+  </data>
+  <data name="Recreated_7410">
+    <value>元数据标记 / 表行</value>
+  </data>
+  <data name="Recreated_7411">
+    <value>方法体（成员 RVA）</value>
+  </data>
+  <data name="Recreated_7412">
+    <value>#Blob</value>
+  </data>
+  <data name="Recreated_7413">
+    <value>#Strings</value>
+  </data>
+  <data name="Recreated_7414">
+    <value>#US</value>
+  </data>
+  <data name="Recreated_7415">
+    <value>#GUID</value>
+  </data>
+  <data name="Recreated_7416">
+    <value>Byte（十六进制）</value>
+  </data>
+  <data name="Recreated_7417">
+    <value>Byte（十进制）</value>
+  </data>
+  <data name="Recreated_7418">
+    <value>UInt16（十六进制）</value>
+  </data>
+  <data name="Recreated_7419">
+    <value>UInt16（十进制）</value>
+  </data>
+  <data name="Recreated_7420">
+    <value>UInt16（十六进制，大端序）</value>
+  </data>
+  <data name="Recreated_7421">
+    <value>UInt16（十进制，大端序）</value>
+  </data>
+  <data name="Recreated_7422">
+    <value>UInt32（十六进制）</value>
+  </data>
+  <data name="Recreated_7423">
+    <value>UInt32（十进制）</value>
+  </data>
+  <data name="Recreated_7424">
+    <value>UInt32（十六进制，大端序）</value>
+  </data>
+  <data name="Recreated_7425">
+    <value>UInt32（十进制，大端序）</value>
+  </data>
+  <data name="Recreated_7426">
+    <value>UInt64（十六进制）</value>
+  </data>
+  <data name="Recreated_7427">
+    <value>UInt64（十进制）</value>
+  </data>
+  <data name="Recreated_7428">
+    <value>UInt64（十六进制，大端序）</value>
+  </data>
+  <data name="Recreated_7429">
+    <value>UInt64（十进制，大端序）</value>
+  </data>
+  <data name="Recreated_7430">
+    <value>SByte（十六进制）</value>
+  </data>
+  <data name="Recreated_7431">
+    <value>SByte（十进制）</value>
+  </data>
+  <data name="Recreated_7432">
+    <value>Int16（十六进制）</value>
+  </data>
+  <data name="Recreated_7433">
+    <value>Int16（十进制）</value>
+  </data>
+  <data name="Recreated_7434">
+    <value>Int16（十六进制，大端序）</value>
+  </data>
+  <data name="Recreated_7435">
+    <value>Int16（十进制，大端序）</value>
+  </data>
+  <data name="Recreated_7436">
+    <value>Int32（十六进制）</value>
+  </data>
+  <data name="Recreated_7437">
+    <value>Int32（十进制）</value>
+  </data>
+  <data name="Recreated_7438">
+    <value>Int32（十六进制，大端序）</value>
+  </data>
+  <data name="Recreated_7439">
+    <value>Int32（十进制，大端序）</value>
+  </data>
+  <data name="Recreated_7440">
+    <value>Int64（十六进制）</value>
+  </data>
+  <data name="Recreated_7441">
+    <value>Int64（十进制）</value>
+  </data>
+  <data name="Recreated_7442">
+    <value>Int64（十六进制，大端序）</value>
+  </data>
+  <data name="Recreated_7443">
+    <value>Int64（十进制，大端序）</value>
+  </data>
+  <data name="Recreated_7444">
+    <value>单精度浮点数</value>
+  </data>
+  <data name="Recreated_7445">
+    <value>单精度浮点数（大端序）</value>
+  </data>
+  <data name="Recreated_7446">
+    <value>双精度浮点数</value>
+  </data>
+  <data name="Recreated_7447">
+    <value>双精度浮点数（大端序）</value>
+  </data>
+  <data name="Recreated_7448">
+    <value>8 位</value>
+  </data>
+  <data name="Recreated_7449">
+    <value>0x 十六进制</value>
+  </data>
+  <data name="Recreated_7450">
+    <value>&amp;H 十六进制</value>
+  </data>
+  <data name="Recreated_7451">
+    <value>十六进制 (h)</value>
+  </data>
+  <data name="Recreated_7452">
+    <value>8</value>
+  </data>
+  <data name="Recreated_7453">
+    <value>16</value>
+  </data>
+  <data name="Recreated_7454">
+    <value>32</value>
+  </data>
+  <data name="Recreated_7455">
+    <value>48</value>
+  </data>
+  <data name="Recreated_7456">
+    <value>64</value>
+  </data>
+  <data name="Recreated_7457">
+    <value>Unicode (UTF-8)</value>
+  </data>
+  <data name="Recreated_7458">
+    <value>Unicode（大端序）</value>
+  </data>
+  <data name="Recreated_7459">
+    <value>Unicode (UTF-32)</value>
+  </data>
+  <data name="Recreated_7460">
+    <value>US-ASCII</value>
+  </data>
+  <data name="Recreated_7461">
+    <value>西欧 (ISO-8859-1)</value>
+  </data>
+  <data name="Recreated_7462">
+    <value>Ctrl+单击转到定义</value>
+  </data>
+  <data name="Recreated_7463">
+    <value>Ctrl+单击转到声明</value>
+  </data>
 </root>
