@@ -14204,4 +14204,1408 @@ Prozess: {0}</value>
 <data name="Recreated_6941">
     <value>BEFEHLSZEILE</value>
   </data>
+<data name="Recreated_7000">
+    <value>Keine Metadatentabelle ausgewählt.</value>
+  </data>
+<data name="Recreated_7001">
+    <value>Wählen Sie zwei oder mehr zusammenhängende Zeilen zum Sortieren aus.</value>
+  </data>
+<data name="Recreated_7002">
+    <value>Die ausgewählten Zeilen müssen zusammenhängend sein.</value>
+  </data>
+<data name="Recreated_7003">
+    <value>Wählen Sie eine Zeile aus, an der eingefügt werden soll.</value>
+  </data>
+<data name="Recreated_7004">
+    <value>Die Zwischenablage enthält keine Hex-Bytes.</value>
+  </data>
+<data name="Recreated_7005">
+    <value>Die Größe der Zwischenablage {0} ist kein Vielfaches der Zeilengröße {1}.</value>
+  </data>
+<data name="Recreated_7006">
+    <value>Die eingefügten Datensätze überschreiten das Ende der Metadatentabelle.</value>
+  </data>
+<data name="Recreated_7007">
+    <value>Die eingefügten Datensätze konnten nicht in das Hex-Dokument geschrieben werden.</value>
+  </data>
+<data name="Recreated_7008">
+    <value>Die Zeilen-ID {0} liegt außerhalb von 1..{1}.</value>
+  </data>
+<data name="Recreated_7009">
+    <value>Keine Zeilen ausgewählt.</value>
+  </data>
+<data name="Recreated_7010">
+    <value>Kein Hex-Dokument.</value>
+  </data>
+<data name="Recreated_7011">
+    <value>Das Dokument ist leer.</value>
+  </data>
+<data name="Recreated_7012">
+    <value>Das Image enthält keine CLR-Metadatentabellen.</value>
+  </data>
+<data name="Recreated_7013">
+    <value>Unbekannte Metadatentabelle '{0}'.</value>
+  </data>
+<data name="Recreated_7014">
+    <value>Die Tabelle {0} kann nicht sortiert werden, ohne Tokenverweise neu zu schreiben.</value>
+  </data>
+<data name="Recreated_7015">
+    <value>Die Zeilenauswahl liegt außerhalb der Metadatentabelle.</value>
+  </data>
+<data name="Recreated_7016">
+    <value>Die Tabelle {0} weist nicht die erwarteten Schlüsselspalten auf.</value>
+  </data>
+<data name="Recreated_7017">
+    <value>Die sortierten Tabellenbytes konnten nicht in das Hex-Dokument geschrieben werden.</value>
+  </data>
+<data name="Recreated_7018">
+    <value>Es wurde keine sortierbare Metadatentabelle mit mehr als einer Zeile gefunden.</value>
+  </data>
+<data name="Recreated_7019">
+    <value>Keine Bilder konfiguriert.</value>
+  </data>
+<data name="Recreated_7020">
+    <value>Keine passenden Bilddateien gefunden.</value>
+  </data>
+<data name="Recreated_7021">
+    <value>Die konfigurierten Bilddateien konnten nicht dekodiert werden.</value>
+  </data>
+<data name="Recreated_7022">
+    <value>Keine Debug-Quellenzuordnung für {0} Dokumente.</value>
+  </data>
+<data name="Recreated_7023">
+    <value>Quellenzuordnung konnte nicht erstellt werden: {0}</value>
+  </data>
+<data name="Recreated_7024">
+    <value>Keine Portable-PDB für {0} gefunden; Quellhaltepunkte sind nicht verfügbar.</value>
+  </data>
+<data name="Recreated_7025">
+    <value>Portable PDB '{0}' konnte nicht gelesen werden; Quellhaltepunkte sind nicht verfügbar.</value>
+  </data>
+<data name="Recreated_7026">
+    <value>{0} quellcodezugeordnete Anweisung(en)</value>
+  </data>
+<data name="Recreated_7027">
+    <value>Keine quellcodezugeordneten Anweisungen (die Methode hat keine PDB-Sequenzpunkte).</value>
+  </data>
+<data name="Recreated_7028">
+    <value>{0} quellcodezugeordnete IL-Anweisung(en)</value>
+  </data>
+<data name="Recreated_7029">
+    <value>Keine quellcodezugeordneten IL-Anweisungen (Metadaten-Tokens sind ausgeblendet oder die Methode hat keine PDB-Sequenzpunkte).</value>
+  </data>
+<data name="Recreated_7030">
+    <value>Die Datei wurde noch nicht gespeichert. Möchten Sie sie vor dem Fortfahren speichern?</value>
+  </data>
+<data name="Recreated_7031">
+    <value>Die Dateien wurden noch nicht gespeichert. Möchten Sie sie vor dem Fortfahren speichern?</value>
+  </data>
+<data name="Recreated_7032">
+    <value>Änderungen speichern</value>
+  </data>
+<data name="Recreated_7033">
+    <value>GAC (.NET Framework)</value>
+  </data>
+<data name="Recreated_7034">
+    <value>Gemeinsames Framework</value>
+  </data>
+<data name="Recreated_7035">
+    <value>Referenzassembly</value>
+  </data>
+<data name="Recreated_7036">
+    <value>Dateiliste</value>
+  </data>
+<data name="Recreated_7037">
+    <value>Public-Key-Token {0}</value>
+  </data>
+<data name="Recreated_7038">
+    <value>GAC {0} (.NET Framework)</value>
+  </data>
+<data name="Recreated_7039">
+    <value>Der JIT_DEBUG_INFO-Puffer ist zu klein ({0} Bytes, erwartet {1}).</value>
+  </data>
+<data name="Recreated_7040">
+    <value>JIT_DEBUG_INFO.dwSize ist ungültig ({0}).</value>
+  </data>
+<data name="Recreated_7041">
+    <value>JIT_DEBUG_INFO kann nur aus einem Prozess unter Windows gelesen werden.</value>
+  </data>
+<data name="Recreated_7042">
+    <value>Ungültige Prozess-ID oder JIT_DEBUG_INFO-Adresse.</value>
+  </data>
+<data name="Recreated_7043">
+    <value>OpenProcess({0}) fehlgeschlagen (Win32-Fehler {1}).</value>
+  </data>
+<data name="Recreated_7044">
+    <value>ReadProcessMemory(0x{0}) fehlgeschlagen (Win32-Fehler {1}).</value>
+  </data>
+<data name="Recreated_7045">
+    <value>JIT-Debugger-Ereignishandles werden nur unter Windows unterstützt.</value>
+  </data>
+<data name="Recreated_7046">
+    <value>SetEvent(0x{0}) fehlgeschlagen (Win32-Fehler {1}).</value>
+  </data>
+<data name="Recreated_7047">
+    <value>Windows-JIT-Debugger-Flags (-e/--jdinfo) sind nur unter Windows anwendbar; sie wurden ignoriert. Der Prozess startet trotzdem normal.</value>
+  </data>
+<data name="Recreated_7048">
+    <value>Anhängen an Prozess {0} als reguläre -p-Anhängeanforderung.</value>
+  </data>
+<data name="Recreated_7049">
+    <value>JIT_DEBUG_INFO bei 0x{0} konnte nicht aus Prozess {1} gelesen werden: {2}</value>
+  </data>
+<data name="Recreated_7050">
+    <value>unbekannter Fehler</value>
+  </data>
+<data name="Recreated_7051">
+    <value>JIT-Debuginformationen: pid={0}, Thread={1}, Modul=0x{2}, Ausnahme=0x{3}, Image=0x{4}</value>
+  </data>
+<data name="Recreated_7052">
+    <value>Die JIT_DEBUG_INFO-Adresse 0x{0} wurde ohne -p &lt;pid&gt; angegeben; es kann keine Verbindung zu einem Zielprozess hergestellt werden.</value>
+  </data>
+<data name="Recreated_7053">
+    <value>JIT-Debugger-Ereignishandle 0x{0} wurde signalisiert.</value>
+  </data>
+<data name="Recreated_7054">
+    <value>JIT-Debugger-Ereignishandle 0x{0} konnte nicht signalisiert werden: {1}</value>
+  </data>
+<data name="Recreated_7055">
+    <value>Nicht unterstützte klassische Erweiterung</value>
+  </data>
+<data name="Recreated_7056">
+    <value>Die Konfiguration hat die Erweiterung abgelehnt.</value>
+  </data>
+<data name="Recreated_7057">
+    <value>Die Assembly der klassischen Erweiterung konnte nicht geladen werden</value>
+  </data>
+<data name="Recreated_7058">
+    <value>Klassische dnSpy-Erweiterung.</value>
+  </data>
+<data name="Recreated_7059">
+    <value>Klassische Erweiterung konnte nicht erstellt werden</value>
+  </data>
+<data name="Recreated_7060">
+    <value>Die klassische Erweiterung {0} ({1}) ist deaktiviert.</value>
+  </data>
+<data name="Recreated_7061">
+    <value>Klassische dnSpy-Erweiterung {0} v{1} geladen ({2} beigesteuerte Funktion(en))</value>
+  </data>
+<data name="Recreated_7062">
+    <value>Klassische Erweiterung konnte nicht initialisiert werden</value>
+  </data>
+<data name="Recreated_7063">
+    <value>Der Befehlszeilenhandler der klassischen Erweiterung ist fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7064">
+    <value>Baumknoten ({0})</value>
+  </data>
+<data name="Recreated_7065">
+    <value>Klassischer Baumknotenanbieter</value>
+  </data>
+<data name="Recreated_7066">
+    <value>Dokumentenfabrik ({0})</value>
+  </data>
+<data name="Recreated_7067">
+    <value>Klassische Fabrik für Dokumentregisterkarteninhalte</value>
+  </data>
+<data name="Recreated_7068">
+    <value>Dokumente</value>
+  </data>
+<data name="Recreated_7069">
+    <value>Dekompilierer: {0}</value>
+  </data>
+<data name="Recreated_7070">
+    <value>Anbieter des klassischen Dekompilierers</value>
+  </data>
+<data name="Recreated_7071">
+    <value>Dekompilierer</value>
+  </data>
+<data name="Recreated_7072">
+    <value>Anbieter des klassischen Dekompilierers '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7073">
+    <value>Klassisches Menüelement '{0}' konnte nicht erstellt werden: {1}</value>
+  </data>
+<data name="Recreated_7074">
+    <value>Prädikat des klassischen Menüelements '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7075">
+    <value>Klassisches Menüelement '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7076">
+    <value>Klassischer Menübefehl</value>
+  </data>
+<data name="Recreated_7077">
+    <value>Menüs</value>
+  </data>
+<data name="Recreated_7078">
+    <value>Klassische Symbolleisten-Schaltfläche '{0}' konnte nicht erstellt werden: {1}</value>
+  </data>
+<data name="Recreated_7079">
+    <value>Klassischer Symbolleistenbefehl '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7080">
+    <value>Klassische Symbolleisten-Schaltfläche</value>
+  </data>
+<data name="Recreated_7081">
+    <value>Symbolleisten</value>
+  </data>
+<data name="Recreated_7082">
+    <value>Klassisches Symbolleistenobjekt '{0}' konnte nicht erstellt werden: {1}</value>
+  </data>
+<data name="Recreated_7083">
+    <value>Klassisches Symbolleistenobjekt '{0}' konnte seine Benutzeroberfläche nicht erstellen: {1}</value>
+  </data>
+<data name="Recreated_7084">
+    <value>Klassisches Symbolleistenobjekt '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7085">
+    <value>Klassisches Symbolleistenobjekt</value>
+  </data>
+<data name="Recreated_7086">
+    <value>Anbieter des klassischen Toolfensters '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7087">
+    <value>Inhaltsinformationen des klassischen Toolfensters fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7088">
+    <value>Klassisches Toolfenster '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7089">
+    <value>{0}-Toolfenster</value>
+  </data>
+<data name="Recreated_7090" xml:space="preserve">
+    <value>{0}
+Die klassische Erweiterung hat dieses Toolfenster nicht erstellt.</value>
+  </data>
+<data name="Recreated_7091">
+    <value>Sichtbarkeitsereignis des klassischen Toolfensters fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7092">
+    <value>Klassisches dnSpy-Toolfenster</value>
+  </data>
+<data name="Recreated_7093">
+    <value>Toolfenster</value>
+  </data>
+<data name="Recreated_7094">
+    <value>Anbieter der klassischen Einstellungsseite '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7095">
+    <value>Anbieter der klassischen Einstellungsseite fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7096">
+    <value>Klassische Optionsseite</value>
+  </data>
+<data name="Recreated_7097">
+    <value>Einstellungen</value>
+  </data>
+<data name="Recreated_7098">
+    <value>Benutzeroberfläche konnte nicht erstellt werden: {0}</value>
+  </data>
+<data name="Recreated_7099">
+    <value>Erweiterungsbefehl</value>
+  </data>
+<data name="Recreated_7100">
+    <value>erfordert .NET Framework Version {0} (aktuell {1})</value>
+  </data>
+<data name="Recreated_7101">
+    <value>erfordert Betriebssystem '{0}' (Linux-Host)</value>
+  </data>
+<data name="Recreated_7102">
+    <value>ungültige Erweiterungskonfigurations-XML: {0}</value>
+  </data>
+<data name="Recreated_7103">
+    <value>Anbieter für Baumknoten der klassischen Erweiterung '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7104">
+    <value>Anbieter für Baumknoten der klassischen Erweiterung '{0}' ist beim Erstellen von Knoten fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7105">
+    <value>Legacy-Erweiterungen</value>
+  </data>
+<data name="Recreated_7106">
+    <value>Einstellungsseite der klassischen dnSpy-Erweiterung.</value>
+  </data>
+<data name="Recreated_7107" xml:space="preserve">
+    <value>Klassisches Meldungsfenster fehlgeschlagen: {0}
+{1}</value>
+  </data>
+<data name="Recreated_7108">
+    <value>Eingabe</value>
+  </data>
+<data name="Recreated_7109">
+    <value>Eingabekonvertierung der klassischen Erweiterung fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7110">
+    <value>Eingabedialog der klassischen Erweiterung fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7111">
+    <value>Die klassische Erweiterung hat ein unbekanntes Toolfenster '{0}' angefordert.</value>
+  </data>
+<data name="Recreated_7112">
+    <value>Verschieben des klassischen Toolfensters '{0}' nach {1} angefordert; das Avalonia-Docking behält sein aktuelles Layout bei.</value>
+  </data>
+<data name="Recreated_7113">
+    <value>Verschieben der klassischen Toolfenstergruppe nach {0} angefordert; das Avalonia-Docking behält sein aktuelles Layout bei.</value>
+  </data>
+<data name="Recreated_7114">
+    <value>Klassisches Toolfenster</value>
+  </data>
+<data name="Recreated_7115">
+    <value>Die klassische Erweiterung hat dieses Toolfenster nicht bereitgestellt.</value>
+  </data>
+<data name="Recreated_7116">
+    <value>Klassische MEF-Komponente '{0}' konnte nicht erstellt werden: {1}</value>
+  </data>
+<data name="Recreated_7117">
+    <value>Kein geeigneter Konstruktor gefunden.</value>
+  </data>
+<data name="Recreated_7118">
+    <value>Klassische AutoLoaded-Komponente '{0}' fehlgeschlagen: {1}</value>
+  </data>
+<data name="Recreated_7119">
+    <value>Handler {1} der klassischen Erweiterung '{0}' fehlgeschlagen: {2}</value>
+  </data>
+<data name="Recreated_7120">
+    <value>Die klassische Erweiterung hat den Dekompilierer '{0}' angefordert, für den keine aktive Avalonia-Dokumentbetrachter-Zuordnung besteht.</value>
+  </data>
+<data name="Recreated_7121">
+    <value>Die klassische Dokumentbaumansicht hat ihre Knoten sortiert (der gebundene Avalonia-Explorer behält seine eigene Reihenfolge bei).</value>
+  </data>
+<data name="Recreated_7122">
+    <value>Leere Registerkarte</value>
+  </data>
+<data name="Recreated_7123">
+    <value>Dokumentregisterkarte der klassischen Erweiterung</value>
+  </data>
+<data name="Recreated_7124">
+    <value>Methode: {0}</value>
+  </data>
+<data name="Recreated_7125">
+    <value>Typ: {0}</value>
+  </data>
+<data name="Recreated_7126">
+    <value>Dokument</value>
+  </data>
+<data name="Recreated_7127">
+    <value>Erweiterung</value>
+  </data>
+<data name="Recreated_7128">
+    <value>Dienst nicht verfügbar: {0}</value>
+  </data>
+<data name="Recreated_7129">
+    <value>{0} Einstellung(en) aus {1} importiert ({2} Abschnitt(e)).</value>
+  </data>
+<data name="Recreated_7130">
+    <value>Keine Legacy-Einstellungen aus {0} importiert.</value>
+  </data>
+<data name="Recreated_7131">
+    <value>Legacy-Einstellungen '{0}' konnten nicht gelesen werden: {1}</value>
+  </data>
+<data name="Recreated_7132">
+    <value>Kein dnSpy-Einstellungs-XML-Dokument (fehlendes &lt;settings&gt;-Stammelement).</value>
+  </data>
+<data name="Recreated_7133">
+    <value>Die Tiefe der Legacy-Einstellungsabschnitte überschreitet das Limit; verschachtelter Abschnitt wurde ignoriert.</value>
+  </data>
+<data name="Recreated_7134">
+    <value>{0} konnte nicht angewendet werden: {1}</value>
+  </data>
+<data name="Recreated_7135">
+    <value>Diese klassische Erweiterung hat kein UI-Objekt bereitgestellt.</value>
+  </data>
+<data name="Recreated_7136">
+    <value>Das klassische UI-Objekt '{0}' ist kein Avalonia-Steuerelement oder ein unterstütztes WPF-Steuerelement. {1}</value>
+  </data>
+<data name="Recreated_7137">
+    <value>Das klassische UI-Objekt '{0}' konnte nicht angepasst werden: {1}</value>
+  </data>
+<data name="Recreated_7138">
+    <value>Das klassische UI-Objekt '{0}' konnte nicht angepasst werden: {1}</value>
+  </data>
+<data name="Recreated_7139">
+    <value>(Grenze für verschachtelte UI-Tiefe erreicht)</value>
+  </data>
+<data name="Recreated_7140">
+    <value>Klick auf die klassische Schaltfläche fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7141">
+    <value>Modellbefehl der klassischen Erweiterung fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7142">
+    <value>(keine bearbeitbaren Eigenschaften)</value>
+  </data>
+<data name="Recreated_7143" xml:space="preserve">
+    <value> in </value>
+  </data>
+<data name="Recreated_7144">
+    <value>Token: 0x{0}</value>
+  </data>
+<data name="Recreated_7145" xml:space="preserve">
+    <value>: </value>
+  </data>
+<data name="Recreated_7146">
+    <value>lokale Variable</value>
+  </data>
+<data name="Recreated_7147">
+    <value>Symbol</value>
+  </data>
+<data name="Recreated_7148">
+    <value>Schnittstelle</value>
+  </data>
+<data name="Recreated_7149">
+    <value>Enumeration</value>
+  </data>
+<data name="Recreated_7150">
+    <value>Struktur</value>
+  </data>
+<data name="Recreated_7151">
+    <value>Delegat</value>
+  </data>
+<data name="Recreated_7152">
+    <value>Klasse</value>
+  </data>
+<data name="Recreated_7153">
+    <value>Methode</value>
+  </data>
+<data name="Recreated_7154">
+    <value>Feld</value>
+  </data>
+<data name="Recreated_7155">
+    <value>Eigenschaft</value>
+  </data>
+<data name="Recreated_7156">
+    <value>Ereignis</value>
+  </data>
+<data name="Recreated_7157">
+    <value>Typ</value>
+  </data>
+<data name="Recreated_7158">
+    <value>Namensraum</value>
+  </data>
+<data name="Recreated_7159">
+    <value>Assembly</value>
+  </data>
+<data name="Recreated_7160">
+    <value>Ressource</value>
+  </data>
+<data name="Recreated_7161">
+    <value>Assemblyverweis</value>
+  </data>
+<data name="Recreated_7162">
+    <value>dnSpy läuft bereits als Administrator.</value>
+  </data>
+<data name="Recreated_7163">
+    <value>Die ausführbare dnSpy-Datei für einen Neustart konnte nicht gefunden werden.</value>
+  </data>
+<data name="Recreated_7164">
+    <value>Windows hat den erhöhten Prozess nicht gestartet.</value>
+  </data>
+<data name="Recreated_7165">
+    <value>Als Administrator neu gestartet.</value>
+  </data>
+<data name="Recreated_7166">
+    <value>Die Anforderung zur Rechteerhöhung wurde abgebrochen.</value>
+  </data>
+<data name="Recreated_7167">
+    <value>Neustart als Administrator fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7168">
+    <value>dnSpy konnte nicht gefunden werden!</value>
+  </data>
+<data name="Recreated_7169">
+    <value>Windows-Explorer-Integration für .exe-, .dll-, .netmodule- und .winmd-Dateien registriert.</value>
+  </data>
+<data name="Recreated_7170">
+    <value>Zugriff auf die Registrierung konnte nicht erhalten werden!</value>
+  </data>
+<data name="Recreated_7171">
+    <value>Kontextmenüelement konnte nicht hinzugefügt werden!</value>
+  </data>
+<data name="Recreated_7172">
+    <value>Windows-Explorer-Integration entfernt.</value>
+  </data>
+<data name="Recreated_7173">
+    <value>Kontextmenüelement konnte nicht entfernt werden!</value>
+  </data>
+<data name="Recreated_7174">
+    <value>Metadaten-Token eingeben</value>
+  </data>
+<data name="Recreated_7175">
+    <value>Ungültiges Token: 0x00000000</value>
+  </data>
+<data name="Recreated_7176">
+    <value>Metadatentabellenzeile oder Token eingeben</value>
+  </data>
+<data name="Recreated_7177">
+    <value>Unbekannte Metadatentabelle: {0}</value>
+  </data>
+<data name="Recreated_7178">
+    <value>Ungültige Zeile: {0}</value>
+  </data>
+<data name="Recreated_7179">
+    <value>Unbekannte Metadatentabellen-ID: {0}</value>
+  </data>
+<data name="Recreated_7180">
+    <value>Ungültige Tabellenzeile: {0}</value>
+  </data>
+<data name="Recreated_7181">
+    <value>Token {0} wurde in {1} nicht gefunden.</value>
+  </data>
+<data name="Recreated_7182">
+    <value>{0} nach {1} verschoben.</value>
+  </data>
+<data name="Recreated_7183">
+    <value>Toolfenstergruppe nach {0} verschoben.</value>
+  </data>
+<data name="Recreated_7184">
+    <value>Neue vertikale Toolfenster-Registerkartengruppe erstellt.</value>
+  </data>
+<data name="Recreated_7185">
+    <value>Neue horizontale Toolfenster-Registerkartengruppe erstellt.</value>
+  </data>
+<data name="Recreated_7186">
+    <value>Alle Toolfenster-Registerkarten in die benachbarte Registerkartengruppe verschoben.</value>
+  </data>
+<data name="Recreated_7187">
+    <value>Toolfenster in die benachbarte Registerkartengruppe verschoben.</value>
+  </data>
+<data name="Recreated_7188">
+    <value>Toolfenstergruppe hinter die Zielgruppe verschoben.</value>
+  </data>
+<data name="Recreated_7189">
+    <value>Toolfenstergruppe vor die Zielgruppe verschoben.</value>
+  </data>
+<data name="Recreated_7190">
+    <value>Toolfenstergruppe geschlossen.</value>
+  </data>
+<data name="Recreated_7191">
+    <value>Alle anderen Toolfenstergruppen geschlossen.</value>
+  </data>
+<data name="Recreated_7192">
+    <value>Alle Toolfenster-Registerkartengruppen zusammengeführt.</value>
+  </data>
+<data name="Recreated_7193">
+    <value>Visual Basic interaktiv — Code eingeben und Ausführen drücken (Strg+Eingabetaste).</value>
+  </data>
+<data name="Recreated_7194">
+    <value>C#-Interactive — Code eingeben und Ausführen drücken (Strg+Eingabetaste).</value>
+  </data>
+<data name="Recreated_7195">
+    <value>Interactive-Bildschirm wurde geleert.</value>
+  </data>
+<data name="Recreated_7196">
+    <value>Visual Basic interaktiv speichern</value>
+  </data>
+<data name="Recreated_7197">
+    <value>C#-Interactive speichern</value>
+  </data>
+<data name="Recreated_7198">
+    <value>{0}-Text in {1} gespeichert</value>
+  </data>
+<data name="Recreated_7199">
+    <value>Visual Basic-Code speichern</value>
+  </data>
+<data name="Recreated_7200">
+    <value>Interactive-Code in {0} gespeichert</value>
+  </data>
+<data name="Recreated_7201">
+    <value>Speichern des Interactive-Codes fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7202">
+    <value>Interactive-Code in die Zwischenablage kopiert.</value>
+  </data>
+<data name="Recreated_7203" xml:space="preserve">
+    <value>Interactive-Befehle und -Direktiven:
+  #help                 Diese Hilfe anzeigen
+  #clear, #cls          Bildschirm leeren
+  #reset [noconfig]     Skript-Ausführungsmodul zurücksetzen (mit noconfig Response-Datei überspringen)
+  #r "path"             Eine oder mehrere Metadatenreferenzen hinzufügen (durch Semikolon getrennt; Pfade in Anführungszeichen)
+  #load "path"          Skriptdatei laden und ausführen
+Tastenkürzel:
+  Ausführung            Enter (Übermittlung abschließen) / Strg+Enter (erzwingen) / Umschalt+Enter (Zeilenumbruch) / Esc (Eingabe leeren)
+  Verlauf               Alt+Up / Alt+Down / Strg+Alt+Up / Strg+Alt+Down (aktuellen Text durchsuchen)
+  Ansicht               Strg+E, Strg+W (Zeilenumbruch) / Strg+L (Bildschirm leeren)
+  Bearbeiten / Datei    Strg+Umschalt+C (Code kopieren) / Strg+S (Text speichern) / Strg+Umschalt+S (Code speichern)</value>
+  </data>
+<data name="Recreated_7204">
+    <value>Interactive-Hilfe angezeigt.</value>
+  </data>
+<data name="Recreated_7205">
+    <value>Geleert</value>
+  </data>
+<data name="Recreated_7206">
+    <value>{0}-Interactive-Sitzung zurückgesetzt (noconfig) — Variablen gelöscht.</value>
+  </data>
+<data name="Recreated_7207">
+    <value>{0}-Interactive-Sitzung zurückgesetzt — Variablen gelöscht.</value>
+  </data>
+<data name="Recreated_7208">
+    <value>Fehler: #r erfordert einen Verweispfad.</value>
+  </data>
+<data name="Recreated_7209">
+    <value>Interactive: ungültiger #r-Verweispfad.</value>
+  </data>
+<data name="Recreated_7210">
+    <value>Fehler: Verweis nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_7211">
+    <value>Verweis hinzugefügt: {0}</value>
+  </data>
+<data name="Recreated_7212">
+    <value>Verweis hinzugefügt</value>
+  </data>
+<data name="Recreated_7213">
+    <value>{0} Verweis(e) hinzugefügt</value>
+  </data>
+<data name="Recreated_7214">
+    <value>Interactive-Verweis nicht gefunden.</value>
+  </data>
+<data name="Recreated_7215">
+    <value>Fehler: #load erfordert einen Skriptpfad.</value>
+  </data>
+<data name="Recreated_7216">
+    <value>Fehler: Skriptdatei nicht gefunden: {0}</value>
+  </data>
+<data name="Recreated_7217">
+    <value>Interactive-Skriptdatei nicht gefunden.</value>
+  </data>
+<data name="Recreated_7218">
+    <value>Fehler: Skript '{0}' konnte nicht gelesen werden: {1}</value>
+  </data>
+<data name="Recreated_7219">
+    <value>Laden von Interactive fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7220">
+    <value>Fehler: Skriptsitzung ist nicht verfügbar.</value>
+  </data>
+<data name="Recreated_7221">
+    <value>Nicht verfügbar</value>
+  </data>
+<data name="Recreated_7222">
+    <value>Abgebrochen</value>
+  </data>
+<data name="Recreated_7223">
+    <value>OK · {0} ms</value>
+  </data>
+<data name="Recreated_7224">
+    <value>Fehler · {0} ms</value>
+  </data>
+<data name="Recreated_7225">
+    <value>Skript abgebrochen.</value>
+  </data>
+<data name="Recreated_7226">
+    <value>Skript erfolgreich ausgeführt.</value>
+  </data>
+<data name="Recreated_7227">
+    <value>Skript fehlgeschlagen. Siehe Interactive-Bereich.</value>
+  </data>
+<data name="Recreated_7228">
+    <value>Skriptfehler: {0}</value>
+  </data>
+<data name="Recreated_7229">
+    <value>Wird abgebrochen…</value>
+  </data>
+<data name="Recreated_7230">
+    <value>Die {0}-Skripting-Erweiterung ist nicht geladen.</value>
+  </data>
+<data name="Recreated_7231">
+    <value>Wird ausgeführt…</value>
+  </data>
+<data name="Recreated_7232">
+    <value>{0}-Interactive-Sitzung zurückgesetzt.</value>
+  </data>
+<data name="Recreated_7233">
+    <value>Die ImageListStreamer-Daten konnten nicht geparst werden.</value>
+  </data>
+<data name="Recreated_7234">
+    <value>Die Nutzdaten des serialisierten Bilds konnten nicht geparst werden.</value>
+  </data>
+<data name="Recreated_7235">
+    <value>Das ausgewählte Element ist kein serialisiertes System.Drawing-Bild.</value>
+  </data>
+<data name="Recreated_7236">
+    <value>Der Name des serialisierten Typs ist erforderlich.</value>
+  </data>
+<data name="Recreated_7237">
+    <value>Ungültige Hexadezimaldaten in der Nähe von '{0}'.</value>
+  </data>
+<data name="Recreated_7238">
+    <value>Hexadezimaldaten müssen eine gerade Anzahl von Ziffern enthalten.</value>
+  </data>
+<data name="Recreated_7239">
+    <value>Doppelter Elementname '{0}'.</value>
+  </data>
+<data name="Recreated_7240">
+    <value>Die Ressource kann nicht als .resources geparst werden.</value>
+  </data>
+<data name="Recreated_7241">
+    <value>Ungültige Ressourcenelemente.</value>
+  </data>
+<data name="Recreated_7242">
+    <value>Eine Ressource mit dem Namen '{0}' existiert bereits.</value>
+  </data>
+<data name="Recreated_7243">
+    <value>Transparent</value>
+  </data>
+<data name="Recreated_7244">
+    <value>Eine Typsignatur ist erforderlich.</value>
+  </data>
+<data name="Recreated_7245">
+    <value>Ein Typname ist erforderlich.</value>
+  </data>
+<data name="Recreated_7246">
+    <value>Der Besitzertyp hat keine generischen Parameter.</value>
+  </data>
+<data name="Recreated_7247">
+    <value>Die Nummer des generischen Typparameters liegt außerhalb der Parameter des Besitzertyps.</value>
+  </data>
+<data name="Recreated_7248">
+    <value>Die Besitzermethode hat keine generischen Parameter.</value>
+  </data>
+<data name="Recreated_7249">
+    <value>Die Nummer des generischen Methodenparameters liegt außerhalb der Parameter der Besitzermethode.</value>
+  </data>
+<data name="Recreated_7250">
+    <value>Der generische Typ '{0}' konnte nicht aufgelöst werden.</value>
+  </data>
+<data name="Recreated_7251">
+    <value>Typ '{0}' ist nicht generisch.</value>
+  </data>
+<data name="Recreated_7252">
+    <value>Typ '{0}' erfordert {1} generische Argument(e).</value>
+  </data>
+<data name="Recreated_7253">
+    <value>Ein generischer Typ kann kein primitiver Corlib-Typ sein.</value>
+  </data>
+<data name="Recreated_7254">
+    <value>Eine Methodensignatur ist erforderlich.</value>
+  </data>
+<data name="Recreated_7255">
+    <value>Der Array-Rang muss zwischen 1 und 64 liegen.</value>
+  </data>
+<data name="Recreated_7256">
+    <value>Array-Größen/Untergrenzen dürfen nicht mehr Einträge als der Array-Rang haben.</value>
+  </data>
+<data name="Recreated_7257">
+    <value>Ungültige Array-Größe '{0}'.</value>
+  </data>
+<data name="Recreated_7258">
+    <value>Ungültige Array-Untergrenze '{0}'.</value>
+  </data>
+<data name="Recreated_7259">
+    <value>Die Anzahl generischer Parameter muss eine vorzeichenlose Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_7260">
+    <value>ExplicitThis erfordert HasThis.</value>
+  </data>
+<data name="Recreated_7261">
+    <value>Parametertyp: {0}</value>
+  </data>
+<data name="Recreated_7262">
+    <value>Sentinel-Parametertyp: {0}</value>
+  </data>
+<data name="Recreated_7263">
+    <value>Übergeordneter Typ: {0}</value>
+  </data>
+<data name="Recreated_7264">
+    <value>Der MemberRef-Name darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_7265">
+    <value>Der Sentinel-Parameterindex liegt außerhalb der Parameterliste.</value>
+  </data>
+<data name="Recreated_7266">
+    <value>Das Methodentoken muss hexadezimal (0x06000001) oder dezimal sein.</value>
+  </data>
+<data name="Recreated_7267">
+    <value>Ein Methodentoken ist erforderlich.</value>
+  </data>
+<data name="Recreated_7268">
+    <value>Token 0x{0} ist keine Methode und kein MemberRef.</value>
+  </data>
+<data name="Recreated_7269">
+    <value>Generisches Argument: {0}</value>
+  </data>
+<data name="Recreated_7270">
+    <value>Die Methode erwartet {0} generische Argument(e).</value>
+  </data>
+<data name="Recreated_7271">
+    <value>Mindestens ein generisches Argument ist erforderlich.</value>
+  </data>
+<data name="Recreated_7272">
+    <value>TypeSpec erstellen</value>
+  </data>
+<data name="Recreated_7273">
+    <value>dezimal {0}{1} · hex 0x{2} · binär 0b{3}</value>
+  </data>
+<data name="Recreated_7274">
+    <value>Token, Offset, Index oder RVA</value>
+  </data>
+<data name="Recreated_7275">
+    <value>#Blob-Heap-Offset (z. B. 0x12)</value>
+  </data>
+<data name="Recreated_7276">
+    <value>#Strings-Heap-Offset (z. B. 0x12)</value>
+  </data>
+<data name="Recreated_7277">
+    <value>#US-Heap-Offset oder 0x70-Token</value>
+  </data>
+<data name="Recreated_7278">
+    <value>#GUID-Heap-Index (1-basiert)</value>
+  </data>
+<data name="Recreated_7279">
+    <value>MethodDef-/FieldRVA-Token (z. B. 0x06000001)</value>
+  </data>
+<data name="Recreated_7280">
+    <value>Metadaten-Token / Tabellenzeile (z. B. 0x02000001 oder TypeDef 1)</value>
+  </data>
+<data name="Recreated_7281">
+    <value>Geben Sie einen Wert ein.</value>
+  </data>
+<data name="Recreated_7282">
+    <value>Ungültiges Metadaten-Token oder ungültige Tabellenzeile.</value>
+  </data>
+<data name="Recreated_7283">
+    <value>Token 0x{0} wurde in diesem Image nicht gefunden.</value>
+  </data>
+<data name="Recreated_7284">
+    <value>{0}-Zeile {1} (0x{2})</value>
+  </data>
+<data name="Recreated_7285">
+    <value>Ungültiges Metadaten-Token.</value>
+  </data>
+<data name="Recreated_7286">
+    <value>Das Token muss ein MethodDef- oder FieldRVA-Token sein.</value>
+  </data>
+<data name="Recreated_7287">
+    <value>Das Member hat keine RVA und keinen Körper.</value>
+  </data>
+<data name="Recreated_7288">
+    <value>Die Member-RVA lässt sich nicht in diese Datei abbilden.</value>
+  </data>
+<data name="Recreated_7289">
+    <value>RVA 0x{0} -&gt; 0x{1}</value>
+  </data>
+<data name="Recreated_7290">
+    <value>Ungültiger Heap-Offset.</value>
+  </data>
+<data name="Recreated_7291">
+    <value>{0}-Offset 0x{1} liegt außerhalb des Heaps.</value>
+  </data>
+<data name="Recreated_7292">
+    <value>{0} + 0x{1} -&gt; 0x{2}</value>
+  </data>
+<data name="Recreated_7293">
+    <value>Der GUID-Index muss eine positive Ganzzahl sein.</value>
+  </data>
+<data name="Recreated_7294">
+    <value>GUID-Index {0} liegt außerhalb des #GUID-Heaps.</value>
+  </data>
+<data name="Recreated_7295">
+    <value>#GUID[{0}] -&gt; 0x{1}</value>
+  </data>
+<data name="Recreated_7296">
+    <value>Nicht unterstützte Metadatenart.</value>
+  </data>
+<data name="Recreated_7297">
+    <value>Ungültiger Wert.</value>
+  </data>
+<data name="Recreated_7298">
+    <value>Start (dezimal oder 0x-Hex)</value>
+  </data>
+<data name="Recreated_7299">
+    <value>Endposition oder Länge</value>
+  </data>
+<data name="Recreated_7300">
+    <value>Ende</value>
+  </data>
+<data name="Recreated_7301">
+    <value>Geben Sie eine gültige Startposition ein.</value>
+  </data>
+<data name="Recreated_7302">
+    <value>Geben Sie eine gültige Endposition oder Länge ein.</value>
+  </data>
+<data name="Recreated_7303">
+    <value>Die Länge muss positiv sein.</value>
+  </data>
+<data name="Recreated_7304">
+    <value>Startoffset 0x{0} liegt außerhalb des Dokuments (Länge 0x{1}).</value>
+  </data>
+<data name="Recreated_7305">
+    <value>Die Endposition muss an oder nach der Startposition liegen.</value>
+  </data>
+<data name="Recreated_7306">
+    <value>0x{0}..0x{1} auswählen ({2} Bytes)</value>
+  </data>
+<data name="Recreated_7307">
+    <value>Ungültige Auswahl.</value>
+  </data>
+<data name="Recreated_7308">
+    <value>Offset anzeigen</value>
+  </data>
+<data name="Recreated_7309">
+    <value>ASCII anzeigen</value>
+  </data>
+<data name="Recreated_7310">
+    <value>Relative Offsets verwenden</value>
+  </data>
+<data name="Recreated_7311">
+    <value>Dieser Wert wird vor der Anzeige auf dem Bildschirm zum Startoffset addiert</value>
+  </data>
+<data name="Recreated_7312">
+    <value>Standardeinstellungen</value>
+  </data>
+<data name="Recreated_7313">
+    <value>Startoffset</value>
+  </data>
+<data name="Recreated_7314">
+    <value>Endoffset</value>
+  </data>
+<data name="Recreated_7315">
+    <value>Basisoffset</value>
+  </data>
+<data name="Recreated_7316">
+    <value>Offset-Bitgröße</value>
+  </data>
+<data name="Recreated_7317">
+    <value>Offsets müssen nicht negative Dezimalzahlen oder Hexadezimalzahlen mit 0x-Präfix sein.</value>
+  </data>
+<data name="Recreated_7318">
+    <value>Der Endoffset muss größer oder gleich dem Startoffset sein.</value>
+  </data>
+<data name="Recreated_7319">
+    <value>Die Offset-Bitgröße muss zwischen 0 und 64 liegen.</value>
+  </data>
+<data name="Recreated_7320">
+    <value>Bytes pro Zeile muss 'An Breite anpassen', 8, 16, 32, 48, 64 oder ein Wert zwischen 0 und 1024 sein.</value>
+  </data>
+<data name="Recreated_7321">
+    <value>Wählen Sie ein Wertformat aus.</value>
+  </data>
+<data name="Recreated_7322">
+    <value>Tabelle {0} ({1} Zeilen)</value>
+  </data>
+<data name="Recreated_7323">
+    <value>RID</value>
+  </data>
+<data name="Recreated_7324">
+    <value>Token</value>
+  </data>
+<data name="Recreated_7325">
+    <value>Zeile nicht gefunden.</value>
+  </data>
+<data name="Recreated_7326">
+    <value>RID {0} (Token 0x{1}) bei {2}</value>
+  </data>
+<data name="Recreated_7327">
+    <value>Tabelle {0} sortiert</value>
+  </data>
+<data name="Recreated_7328">
+    <value>Sortieren fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7329">
+    <value>Auswahl in {0} sortiert</value>
+  </data>
+<data name="Recreated_7330">
+    <value>Sortieren der Auswahl fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7331">
+    <value>Metadatenzeilen zum Kopieren auswählen.</value>
+  </data>
+<data name="Recreated_7332">
+    <value>{0} Datensatz/Datensätze als Hex kopiert</value>
+  </data>
+<data name="Recreated_7333">
+    <value>{0} Datensatz/Datensätze als Text kopiert</value>
+  </data>
+<data name="Recreated_7334">
+    <value>{0} Datensatz/Datensätze bei RID {1} eingefügt</value>
+  </data>
+<data name="Recreated_7335">
+    <value>Einfügen fehlgeschlagen: {0}</value>
+  </data>
+<data name="Recreated_7336">
+    <value>0x{0}..0x{1} werden im Hex-Editor angezeigt</value>
+  </data>
+<data name="Recreated_7337">
+    <value>Gehe zu RID</value>
+  </data>
+<data name="Recreated_7338">
+    <value>Zeilen-ID (1..{0}):</value>
+  </data>
+<data name="Recreated_7339">
+    <value>Ungültige Zeilen-ID: {0}</value>
+  </data>
+<data name="Recreated_7340">
+    <value>Neues NetModule zur Assembly hinzufügen</value>
+  </data>
+<data name="Recreated_7341">
+    <value>MVID</value>
+  </data>
+<data name="Recreated_7342">
+    <value>Der NetModule-Name darf nicht leer sein.</value>
+  </data>
+<data name="Recreated_7343">
+    <value>Der NetModule-Name '{0}' enthält ungültige Zeichen.</value>
+  </data>
+<data name="Recreated_7344">
+    <value>Ein NetModule mit dem Namen '{0}' existiert bereits in dieser Assembly.</value>
+  </data>
+<data name="Recreated_7345">
+    <value>NetModule konnte nicht hinzugefügt werden.</value>
+  </data>
+<data name="Recreated_7346">
+    <value>Funktionszeigersignatur erstellen</value>
+  </data>
+<data name="Recreated_7347">
+    <value>Typsignaturtext (C#-Stil, einschließlich Arrays, Generika, Modifikatoren und Funktionszeiger)</value>
+  </data>
+<data name="Recreated_7348">
+    <value>dnlib-Vollname:</value>
+  </data>
+<data name="Recreated_7349">
+    <value>Roundtrip-Typentext:</value>
+  </data>
+<data name="Recreated_7350">
+    <value>Blatttyp</value>
+  </data>
+<data name="Recreated_7351">
+    <value>Typname für neuen Blatt-/Modifikator-/generischen Typ</value>
+  </data>
+<data name="Recreated_7352">
+    <value>Typ auswählen…</value>
+  </data>
+<data name="Recreated_7353">
+    <value>Letzten entfernen</value>
+  </data>
+<data name="Recreated_7354">
+    <value>Generische Var</value>
+  </data>
+<data name="Recreated_7355">
+    <value>In einen generischen Typparameter (!N) einpacken</value>
+  </data>
+<data name="Recreated_7356">
+    <value>Generische MVar</value>
+  </data>
+<data name="Recreated_7357">
+    <value>In einen generischen Methodenparameter (!!N) einpacken</value>
+  </data>
+<data name="Recreated_7358">
+    <value>Generische Instanz…</value>
+  </data>
+<data name="Recreated_7359">
+    <value>Generische Argumente</value>
+  </data>
+<data name="Recreated_7360">
+    <value>Kommagetrennte Typargumente ({0}):</value>
+  </data>
+<data name="Recreated_7361">
+    <value>Funktionszeiger…</value>
+  </data>
+<data name="Recreated_7362">
+    <value>Zeiger</value>
+  </data>
+<data name="Recreated_7363">
+    <value>In einen Zeiger (*) einpacken</value>
+  </data>
+<data name="Recreated_7364">
+    <value>ByRef</value>
+  </data>
+<data name="Recreated_7365">
+    <value>In eine Byref-Referenz (&amp;) einpacken</value>
+  </data>
+<data name="Recreated_7366">
+    <value>SZArray</value>
+  </data>
+<data name="Recreated_7367">
+    <value>In ein eindimensionales nullbasiertes Array ([]) einpacken</value>
+  </data>
+<data name="Recreated_7368">
+    <value>In ein allgemeines Array mit Rang/Größen/Untergrenzen einpacken</value>
+  </data>
+<data name="Recreated_7369">
+    <value>modreq…</value>
+  </data>
+<data name="Recreated_7370">
+    <value>modopt…</value>
+  </data>
+<data name="Recreated_7371">
+    <value>In einen pinned-Modifikator einpacken</value>
+  </data>
+<data name="Recreated_7372">
+    <value>Array-Rang</value>
+  </data>
+<data name="Recreated_7373">
+    <value>Größen</value>
+  </data>
+<data name="Recreated_7374">
+    <value>Optionale kommagetrennte Größen</value>
+  </data>
+<data name="Recreated_7375">
+    <value>Untergrenzen</value>
+  </data>
+<data name="Recreated_7376">
+    <value>Optionale kommagetrennte Untergrenzen</value>
+  </data>
+<data name="Recreated_7377">
+    <value>Nummer der generischen Variablen</value>
+  </data>
+<data name="Recreated_7378">
+    <value>Aufrufkonvention</value>
+  </data>
+<data name="Recreated_7379">
+    <value>Sentinel-Parameter (Parameter nach dem Vararg-Sentinel)</value>
+  </data>
+<data name="Recreated_7380">
+    <value>Sentinel-Parameter hinzufügen</value>
+  </data>
+<data name="Recreated_7381">
+    <value>MemberRef 0x{0} bearbeiten</value>
+  </data>
+<data name="Recreated_7382">
+    <value>MemberRef erstellen</value>
+  </data>
+<data name="Recreated_7383">
+    <value>Übergeordneter Typ</value>
+  </data>
+<data name="Recreated_7384">
+    <value>Sentinel-Index</value>
+  </data>
+<data name="Recreated_7385">
+    <value>Parameter nach dem Sentinel (optional)</value>
+  </data>
+<data name="Recreated_7386">
+    <value>Benutzerdefinierte Attribute</value>
+  </data>
+<data name="Recreated_7387">
+    <value>MethodSpec 0x{0} bearbeiten</value>
+  </data>
+<data name="Recreated_7388">
+    <value>MethodSpec erstellen</value>
+  </data>
+<data name="Recreated_7389">
+    <value>Methodentoken</value>
+  </data>
+<data name="Recreated_7390">
+    <value>Methode auswählen…</value>
+  </data>
+<data name="Recreated_7391">
+    <value>Methode auswählen</value>
+  </data>
+<data name="Recreated_7392">
+    <value>Wählen Sie eine Methode, ein MemberRef- oder ein MethodSpec-Token aus.</value>
+  </data>
+<data name="Recreated_7393">
+    <value>Generisches Argument hinzufügen</value>
+  </data>
+<data name="Recreated_7394">
+    <value>TypeSpec 0x{0} bearbeiten</value>
+  </data>
+<data name="Recreated_7395">
+    <value>Typsignatur für die TypeSpec-Zeile</value>
+  </data>
+<data name="Recreated_7396">
+    <value>Signatur-Editor öffnen…</value>
+  </data>
+<data name="Recreated_7397">
+    <value>Nicht speichern</value>
+  </data>
+<data name="Recreated_7398">
+    <value>Tabelle sortieren</value>
+  </data>
+<data name="Recreated_7399">
+    <value>Metadatentabelle sortieren (Strg+Umschalt+T)</value>
+  </data>
+<data name="Recreated_7400">
+    <value>Auswahl sortieren</value>
+  </data>
+<data name="Recreated_7401">
+    <value>Die ausgewählten zusammenhängenden Zeilen sortieren</value>
+  </data>
+<data name="Recreated_7402">
+    <value>Ausgewählte Datensätze als Hex-Bytes kopieren (Strg+C)</value>
+  </data>
+<data name="Recreated_7403">
+    <value>Ausgewählte Datensätze als Text kopieren (Strg+Umschalt+C)</value>
+  </data>
+<data name="Recreated_7404">
+    <value>Hex-Datensatzbytes an der ausgewählten Zeile einfügen (Strg+V)</value>
+  </data>
+<data name="Recreated_7405">
+    <value>Zu einer Zeilen-ID scrollen (Strg+G)</value>
+  </data>
+<data name="Recreated_7406">
+    <value>Im Hex-Editor anzeigen</value>
+  </data>
+<data name="Recreated_7407">
+    <value>Die ausgewählten Datensätze im Hex-Editor auswählen (Strg+X)</value>
+  </data>
+<data name="Recreated_7408">
+    <value>Als Text kopieren</value>
+  </data>
+<data name="Recreated_7409">
+    <value>Gehe zu RID...</value>
+  </data>
+<data name="Recreated_7410">
+    <value>Metadaten-Token / Tabellenzeile</value>
+  </data>
+<data name="Recreated_7411">
+    <value>Methodenrumpf (Member-RVA)</value>
+  </data>
+<data name="Recreated_7412">
+    <value>#Blob</value>
+  </data>
+<data name="Recreated_7413">
+    <value>#Strings</value>
+  </data>
+<data name="Recreated_7414">
+    <value>#US</value>
+  </data>
+<data name="Recreated_7415">
+    <value>#GUID</value>
+  </data>
+<data name="Recreated_7416">
+    <value>Byte (Hex)</value>
+  </data>
+<data name="Recreated_7417">
+    <value>Byte (Dezimal)</value>
+  </data>
+<data name="Recreated_7418">
+    <value>UInt16 (Hex)</value>
+  </data>
+<data name="Recreated_7419">
+    <value>UInt16 (Dezimal)</value>
+  </data>
+<data name="Recreated_7420">
+    <value>UInt16 (Hex, Big Endian)</value>
+  </data>
+<data name="Recreated_7421">
+    <value>UInt16 (Dezimal, Big Endian)</value>
+  </data>
+<data name="Recreated_7422">
+    <value>UInt32 (Hex)</value>
+  </data>
+<data name="Recreated_7423">
+    <value>UInt32 (Dezimal)</value>
+  </data>
+<data name="Recreated_7424">
+    <value>UInt32 (Hex, Big Endian)</value>
+  </data>
+<data name="Recreated_7425">
+    <value>UInt32 (Dezimal, Big Endian)</value>
+  </data>
+<data name="Recreated_7426">
+    <value>UInt64 (Hex)</value>
+  </data>
+<data name="Recreated_7427">
+    <value>UInt64 (Dezimal)</value>
+  </data>
+<data name="Recreated_7428">
+    <value>UInt64 (Hex, Big Endian)</value>
+  </data>
+<data name="Recreated_7429">
+    <value>UInt64 (Dezimal, Big Endian)</value>
+  </data>
+<data name="Recreated_7430">
+    <value>SByte (Hex)</value>
+  </data>
+<data name="Recreated_7431">
+    <value>SByte (Dezimal)</value>
+  </data>
+<data name="Recreated_7432">
+    <value>Int16 (Hex)</value>
+  </data>
+<data name="Recreated_7433">
+    <value>Int16 (Dezimal)</value>
+  </data>
+<data name="Recreated_7434">
+    <value>Int16 (Hex, Big Endian)</value>
+  </data>
+<data name="Recreated_7435">
+    <value>Int16 (Dezimal, Big Endian)</value>
+  </data>
+<data name="Recreated_7436">
+    <value>Int32 (Hex)</value>
+  </data>
+<data name="Recreated_7437">
+    <value>Int32 (Dezimal)</value>
+  </data>
+<data name="Recreated_7438">
+    <value>Int32 (Hex, Big Endian)</value>
+  </data>
+<data name="Recreated_7439">
+    <value>Int32 (Dezimal, Big Endian)</value>
+  </data>
+<data name="Recreated_7440">
+    <value>Int64 (Hex)</value>
+  </data>
+<data name="Recreated_7441">
+    <value>Int64 (Dezimal)</value>
+  </data>
+<data name="Recreated_7442">
+    <value>Int64 (Hex, Big Endian)</value>
+  </data>
+<data name="Recreated_7443">
+    <value>Int64 (Dezimal, Big Endian)</value>
+  </data>
+<data name="Recreated_7444">
+    <value>Single</value>
+  </data>
+<data name="Recreated_7445">
+    <value>Single (Big Endian)</value>
+  </data>
+<data name="Recreated_7446">
+    <value>Double</value>
+  </data>
+<data name="Recreated_7447">
+    <value>Double (Big Endian)</value>
+  </data>
+<data name="Recreated_7448">
+    <value>8 Bit</value>
+  </data>
+<data name="Recreated_7449">
+    <value>0x Hexadezimal</value>
+  </data>
+<data name="Recreated_7450">
+    <value>&amp;H Hexadezimal</value>
+  </data>
+<data name="Recreated_7451">
+    <value>Hexadezimal (h)</value>
+  </data>
+<data name="Recreated_7452">
+    <value>8</value>
+  </data>
+<data name="Recreated_7453">
+    <value>16</value>
+  </data>
+<data name="Recreated_7454">
+    <value>32</value>
+  </data>
+<data name="Recreated_7455">
+    <value>48</value>
+  </data>
+<data name="Recreated_7456">
+    <value>64</value>
+  </data>
+<data name="Recreated_7457">
+    <value>Unicode (UTF-8)</value>
+  </data>
+<data name="Recreated_7458">
+    <value>Unicode (Big Endian)</value>
+  </data>
+<data name="Recreated_7459">
+    <value>Unicode (UTF-32)</value>
+  </data>
+<data name="Recreated_7460">
+    <value>US-ASCII</value>
+  </data>
+<data name="Recreated_7461">
+    <value>Westeuropäisch (ISO-8859-1)</value>
+  </data>
+<data name="Recreated_7462">
+    <value>Strg+Klick zur Definition</value>
+  </data>
+<data name="Recreated_7463">
+    <value>Strg+Klick zur Deklaration</value>
+  </data>
 </root>

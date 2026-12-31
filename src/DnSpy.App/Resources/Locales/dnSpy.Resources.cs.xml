@@ -14204,4 +14204,1408 @@ Proces: {0}</value>
 <data name="Recreated_6941">
     <value>PŘÍKAZOVÝ ŘÁDEK</value>
   </data>
+<data name="Recreated_7000">
+    <value>Není vybrána žádná tabulka metadat.</value>
+  </data>
+<data name="Recreated_7001">
+    <value>Vyberte dva nebo více souvislých řádků k seřazení.</value>
+  </data>
+<data name="Recreated_7002">
+    <value>Vybrané řádky musí být souvislé.</value>
+  </data>
+<data name="Recreated_7003">
+    <value>Vyberte řádek, na který se má vložit.</value>
+  </data>
+<data name="Recreated_7004">
+    <value>Schránka neobsahuje hexadecimální bajty.</value>
+  </data>
+<data name="Recreated_7005">
+    <value>Velikost schránky {0} není násobkem velikosti řádku {1}.</value>
+  </data>
+<data name="Recreated_7006">
+    <value>Vložené záznamy překračují konec tabulky metadat.</value>
+  </data>
+<data name="Recreated_7007">
+    <value>Vložené záznamy se nepodařilo zapsat do dokumentu hex.</value>
+  </data>
+<data name="Recreated_7008">
+    <value>Identifikátor řádku {0} je mimo rozsah 1..{1}.</value>
+  </data>
+<data name="Recreated_7009">
+    <value>Nejsou vybrány žádné řádky.</value>
+  </data>
+<data name="Recreated_7010">
+    <value>Žádný dokument hex.</value>
+  </data>
+<data name="Recreated_7011">
+    <value>Dokument je prázdný.</value>
+  </data>
+<data name="Recreated_7012">
+    <value>Obrázek neobsahuje žádné tabulky metadat CLR.</value>
+  </data>
+<data name="Recreated_7013">
+    <value>Neznámá tabulka metadat '{0}'.</value>
+  </data>
+<data name="Recreated_7014">
+    <value>Tabulku {0} nelze seřadit bez přepsání odkazů tokenů.</value>
+  </data>
+<data name="Recreated_7015">
+    <value>Výběr řádků je mimo tabulku metadat.</value>
+  </data>
+<data name="Recreated_7016">
+    <value>Tabulka {0} neobsahuje očekávané klíčové sloupce.</value>
+  </data>
+<data name="Recreated_7017">
+    <value>Seřazené bajty tabulky se nepodařilo zapsat do dokumentu hex.</value>
+  </data>
+<data name="Recreated_7018">
+    <value>Nebyla nalezena žádná seřaditelná tabulka metadat s více než jedním řádkem.</value>
+  </data>
+<data name="Recreated_7019">
+    <value>Nejsou nakonfigurovány žádné obrázky.</value>
+  </data>
+<data name="Recreated_7020">
+    <value>Nebyly nalezeny žádné odpovídající soubory obrázků.</value>
+  </data>
+<data name="Recreated_7021">
+    <value>Nakonfigurované soubory obrázků se nepodařilo dekódovat.</value>
+  </data>
+<data name="Recreated_7022">
+    <value>Žádné mapování zdrojů ladění pro {0} dokumentů.</value>
+  </data>
+<data name="Recreated_7023">
+    <value>Nepodařilo se sestavit mapu zdrojů: {0}</value>
+  </data>
+<data name="Recreated_7024">
+    <value>Pro {0} nebylo nalezeno žádné přenosné PDB; zdrojové body přerušení nejsou k dispozici.</value>
+  </data>
+<data name="Recreated_7025">
+    <value>Nepodařilo se přečíst přenosné PDB '{0}'; zdrojové body přerušení nejsou k dispozici.</value>
+  </data>
+<data name="Recreated_7026">
+    <value>{0} příkazů namapovaných na zdroj</value>
+  </data>
+<data name="Recreated_7027">
+    <value>Žádné příkazy namapované na zdroj (metoda nemá žádné body sekvence PDB).</value>
+  </data>
+<data name="Recreated_7028">
+    <value>{0} instrukcí IL namapovaných na zdroj</value>
+  </data>
+<data name="Recreated_7029">
+    <value>Žádné instrukce IL namapované na zdroj (metadata tokeny jsou skryté nebo metoda nemá žádné body sekvence PDB).</value>
+  </data>
+<data name="Recreated_7030">
+    <value>Soubor ještě nebyl uložen. Chcete jej před pokračováním uložit?</value>
+  </data>
+<data name="Recreated_7031">
+    <value>Soubory ještě nebyly uloženy. Chcete je před pokračováním uložit?</value>
+  </data>
+<data name="Recreated_7032">
+    <value>Uložit změny</value>
+  </data>
+<data name="Recreated_7033">
+    <value>GAC (.NET Framework)</value>
+  </data>
+<data name="Recreated_7034">
+    <value>Sdílený rámec</value>
+  </data>
+<data name="Recreated_7035">
+    <value>Referenční sestavení</value>
+  </data>
+<data name="Recreated_7036">
+    <value>Seznam souborů</value>
+  </data>
+<data name="Recreated_7037">
+    <value>Token veřejného klíče {0}</value>
+  </data>
+<data name="Recreated_7038">
+    <value>GAC {0} (.NET Framework)</value>
+  </data>
+<data name="Recreated_7039">
+    <value>Vyrovnávací paměť JIT_DEBUG_INFO je příliš malá ({0} bajtů, očekáváno {1}).</value>
+  </data>
+<data name="Recreated_7040">
+    <value>JIT_DEBUG_INFO.dwSize je neplatná ({0}).</value>
+  </data>
+<data name="Recreated_7041">
+    <value>JIT_DEBUG_INFO lze načíst pouze z procesu v systému Windows.</value>
+  </data>
+<data name="Recreated_7042">
+    <value>Neplatné ID procesu nebo adresa JIT_DEBUG_INFO.</value>
+  </data>
+<data name="Recreated_7043">
+    <value>OpenProcess({0}) selhal (chyba Win32 {1}).</value>
+  </data>
+<data name="Recreated_7044">
+    <value>ReadProcessMemory(0x{0}) selhal (chyba Win32 {1}).</value>
+  </data>
+<data name="Recreated_7045">
+    <value>Popisovače událostí ladicího programu JIT jsou podporovány pouze v systému Windows.</value>
+  </data>
+<data name="Recreated_7046">
+    <value>SetEvent(0x{0}) selhal (chyba Win32 {1}).</value>
+  </data>
+<data name="Recreated_7047">
+    <value>Příznaky ladicího programu JIT systému Windows (-e/--jdinfo) lze použít pouze ve Windows; byly ignorovány. Proces se přesto spustí normálně.</value>
+  </data>
+<data name="Recreated_7048">
+    <value>Připojování k procesu {0} jako běžný požadavek připojení -p.</value>
+  </data>
+<data name="Recreated_7049">
+    <value>Nepodařilo se přečíst JIT_DEBUG_INFO na adrese 0x{0} z procesu {1}: {2}</value>
+  </data>
+<data name="Recreated_7050">
+    <value>neznámá chyba</value>
+  </data>
+<data name="Recreated_7051">
+    <value>Informace ladění JIT: pid={0}, vlákno={1}, modul=0x{2}, výjimka=0x{3}, obrázek=0x{4}</value>
+  </data>
+<data name="Recreated_7052">
+    <value>Adresa JIT_DEBUG_INFO 0x{0} byla zadána bez -p &lt;pid&gt;; nelze se připojit k cílovému procesu.</value>
+  </data>
+<data name="Recreated_7053">
+    <value>Byl signalizován popisovač události ladicího programu JIT 0x{0}.</value>
+  </data>
+<data name="Recreated_7054">
+    <value>Nepodařilo se signalizovat popisovač události ladicího programu JIT 0x{0}: {1}</value>
+  </data>
+<data name="Recreated_7055">
+    <value>Nepodporované klasické rozšíření</value>
+  </data>
+<data name="Recreated_7056">
+    <value>Konfigurace rozšíření odmítla.</value>
+  </data>
+<data name="Recreated_7057">
+    <value>Nepodařilo se načíst sestavení klasického rozšíření</value>
+  </data>
+<data name="Recreated_7058">
+    <value>Klasické rozšíření dnSpy.</value>
+  </data>
+<data name="Recreated_7059">
+    <value>Nepodařilo se vytvořit klasické rozšíření</value>
+  </data>
+<data name="Recreated_7060">
+    <value>Klasické rozšíření {0} ({1}) je zakázáno.</value>
+  </data>
+<data name="Recreated_7061">
+    <value>Načteno klasické rozšíření dnSpy {0} v{1} (přispěné funkce: {2})</value>
+  </data>
+<data name="Recreated_7062">
+    <value>Nepodařilo se inicializovat klasické rozšíření</value>
+  </data>
+<data name="Recreated_7063">
+    <value>Obslužný program příkazového řádku klasického rozšíření selhal: {0}</value>
+  </data>
+<data name="Recreated_7064">
+    <value>Uzly stromu ({0})</value>
+  </data>
+<data name="Recreated_7065">
+    <value>Klasický poskytovatel uzlů stromu</value>
+  </data>
+<data name="Recreated_7066">
+    <value>Továrna dokumentů ({0})</value>
+  </data>
+<data name="Recreated_7067">
+    <value>Továrna obsahu karty dokumentu klasického rozšíření</value>
+  </data>
+<data name="Recreated_7068">
+    <value>Dokumenty</value>
+  </data>
+<data name="Recreated_7069">
+    <value>Dekompilátor: {0}</value>
+  </data>
+<data name="Recreated_7070">
+    <value>Poskytovatel klasického dekompilátoru</value>
+  </data>
+<data name="Recreated_7071">
+    <value>Dekompilátory</value>
+  </data>
+<data name="Recreated_7072">
+    <value>Poskytovatel klasického dekompilátoru '{0}' selhal: {1}</value>
+  </data>
+<data name="Recreated_7073">
+    <value>Položku klasického menu '{0}' se nepodařilo vytvořit: {1}</value>
+  </data>
+<data name="Recreated_7074">
+    <value>Predikát položky klasického menu '{0}' selhal: {1}</value>
+  </data>
+<data name="Recreated_7075">
+    <value>Položka klasického menu '{0}' selhala: {1}</value>
+  </data>
+<data name="Recreated_7076">
+    <value>Příkaz klasického menu</value>
+  </data>
+<data name="Recreated_7077">
+    <value>Nabídky</value>
+  </data>
+<data name="Recreated_7078">
+    <value>Tlačítko klasického panelu nástrojů '{0}' se nepodařilo vytvořit: {1}</value>
+  </data>
+<data name="Recreated_7079">
+    <value>Příkaz klasického panelu nástrojů '{0}' selhal: {1}</value>
+  </data>
+<data name="Recreated_7080">
+    <value>Tlačítko klasického panelu nástrojů</value>
+  </data>
+<data name="Recreated_7081">
+    <value>Panely nástrojů</value>
+  </data>
+<data name="Recreated_7082">
+    <value>Objekt klasického panelu nástrojů '{0}' se nepodařilo vytvořit: {1}</value>
+  </data>
+<data name="Recreated_7083">
+    <value>Objekt klasického panelu nástrojů '{0}' nedokázalo vytvořit své uživatelské rozhraní: {1}</value>
+  </data>
+<data name="Recreated_7084">
+    <value>Objekt klasického panelu nástrojů '{0}' selhalo: {1}</value>
+  </data>
+<data name="Recreated_7085">
+    <value>Objekt klasického panelu nástrojů</value>
+  </data>
+<data name="Recreated_7086">
+    <value>Poskytovatel okna nástroje klasického rozšíření '{0}' selhal: {1}</value>
+  </data>
+<data name="Recreated_7087">
+    <value>Informace o obsahu okna nástroje klasického rozšíření selhaly: {0}</value>
+  </data>
+<data name="Recreated_7088">
+    <value>Okno nástroje klasického rozšíření '{0}' selhalo: {1}</value>
+  </data>
+<data name="Recreated_7089">
+    <value>{0} – okno nástroje</value>
+  </data>
+<data name="Recreated_7090" xml:space="preserve">
+    <value>{0}
+Klasické rozšíření toto okno nástroje nevytvořilo.</value>
+  </data>
+<data name="Recreated_7091">
+    <value>Událost viditelnosti okna nástroje klasického rozšíření selhala: {0}</value>
+  </data>
+<data name="Recreated_7092">
+    <value>Klasické okno nástroje dnSpy</value>
+  </data>
+<data name="Recreated_7093">
+    <value>Okna nástrojů</value>
+  </data>
+<data name="Recreated_7094">
+    <value>Poskytovatel stránky nastavení klasického rozšíření '{0}' selhal: {1}</value>
+  </data>
+<data name="Recreated_7095">
+    <value>Poskytovatel stránky nastavení klasického rozšíření selhal: {0}</value>
+  </data>
+<data name="Recreated_7096">
+    <value>Stránka možností klasického rozšíření</value>
+  </data>
+<data name="Recreated_7097">
+    <value>Nastavení</value>
+  </data>
+<data name="Recreated_7098">
+    <value>Nepodařilo se vytvořit uživatelské rozhraní: {0}</value>
+  </data>
+<data name="Recreated_7099">
+    <value>Příkaz rozšíření</value>
+  </data>
+<data name="Recreated_7100">
+    <value>vyžaduje verzi .NET Framework {0} (aktuální {1})</value>
+  </data>
+<data name="Recreated_7101">
+    <value>vyžaduje operační systém '{0}' (hostitel Linux)</value>
+  </data>
+<data name="Recreated_7102">
+    <value>neplatný konfigurační XML rozšíření: {0}</value>
+  </data>
+<data name="Recreated_7103">
+    <value>Poskytovatel uzlů stromu klasického rozšíření '{0}' selhal: {1}</value>
+  </data>
+<data name="Recreated_7104">
+    <value>Poskytovatel uzlů stromu klasického rozšíření '{0}' selhal při vytváření uzlů: {1}</value>
+  </data>
+<data name="Recreated_7105">
+    <value>Starší rozšíření</value>
+  </data>
+<data name="Recreated_7106">
+    <value>Stránka nastavení klasického rozšíření dnSpy.</value>
+  </data>
+<data name="Recreated_7107" xml:space="preserve">
+    <value>Klasické okno zprávy selhalo: {0}
+{1}</value>
+  </data>
+<data name="Recreated_7108">
+    <value>Vstup</value>
+  </data>
+<data name="Recreated_7109">
+    <value>Převod vstupu klasického rozšíření selhal: {0}</value>
+  </data>
+<data name="Recreated_7110">
+    <value>Dialog vstupu klasického rozšíření selhal: {0}</value>
+  </data>
+<data name="Recreated_7111">
+    <value>Klasické rozšíření požadovalo neznámé okno nástroje '{0}'.</value>
+  </data>
+<data name="Recreated_7112">
+    <value>Bylo požadováno přesunutí okna nástroje klasického rozšíření '{0}' na {1}; ukotvení Avalonia zachovává své aktuální uspořádání.</value>
+  </data>
+<data name="Recreated_7113">
+    <value>Bylo požadováno přesunutí skupiny oken nástrojů klasického rozšíření na {0}; ukotvení Avalonia zachovává své aktuální uspořádání.</value>
+  </data>
+<data name="Recreated_7114">
+    <value>Klasické okno nástroje</value>
+  </data>
+<data name="Recreated_7115">
+    <value>Klasické rozšíření neposkytlo toto okno nástroje.</value>
+  </data>
+<data name="Recreated_7116">
+    <value>Komponentu MEF klasického rozšíření '{0}' se nepodařilo vytvořit: {1}</value>
+  </data>
+<data name="Recreated_7117">
+    <value>Nebyl nalezen žádný vhodný konstruktor.</value>
+  </data>
+<data name="Recreated_7118">
+    <value>Komponenta AutoLoaded klasického rozšíření '{0}' selhala: {1}</value>
+  </data>
+<data name="Recreated_7119">
+    <value>Obslužný program {1} klasického rozšíření '{0}' selhal: {2}</value>
+  </data>
+<data name="Recreated_7120">
+    <value>Klasické rozšíření požadovalo dekompilátor '{0}', který nemá živé mapování prohlížeče dokumentů Avalonia.</value>
+  </data>
+<data name="Recreated_7121">
+    <value>Zobrazení stromu dokumentů klasického rozšíření seřadilo své uzly (svázaný prohlížeč Avalonia zachovává vlastní pořadí).</value>
+  </data>
+<data name="Recreated_7122">
+    <value>Prázdná karta</value>
+  </data>
+<data name="Recreated_7123">
+    <value>Karta dokumentu klasického rozšíření</value>
+  </data>
+<data name="Recreated_7124">
+    <value>Metoda: {0}</value>
+  </data>
+<data name="Recreated_7125">
+    <value>Typ: {0}</value>
+  </data>
+<data name="Recreated_7126">
+    <value>Dokument</value>
+  </data>
+<data name="Recreated_7127">
+    <value>Rozšíření</value>
+  </data>
+<data name="Recreated_7128">
+    <value>Služba není k dispozici: {0}</value>
+  </data>
+<data name="Recreated_7129">
+    <value>Importováno {0} nastavení z {1} ({2} oddílů).</value>
+  </data>
+<data name="Recreated_7130">
+    <value>Nebyla importována žádná starší nastavení z {0}.</value>
+  </data>
+<data name="Recreated_7131">
+    <value>Nepodařilo se přečíst starší nastavení '{0}': {1}</value>
+  </data>
+<data name="Recreated_7132">
+    <value>Není to dokument XML nastavení dnSpy (chybí kořenový prvek &lt;settings&gt;).</value>
+  </data>
+<data name="Recreated_7133">
+    <value>Hloubka oddílu starších nastavení překračuje limit; vnořený oddíl byl ignorován.</value>
+  </data>
+<data name="Recreated_7134">
+    <value>Nepodařilo se použít {0}: {1}</value>
+  </data>
+<data name="Recreated_7135">
+    <value>Toto klasické rozšíření neposkytlo objekt uživatelského rozhraní.</value>
+  </data>
+<data name="Recreated_7136">
+    <value>Objekt uživatelského rozhraní klasického rozšíření '{0}' není ovládací prvek Avalonia ani podporovaný ovládací prvek WPF. {1}</value>
+  </data>
+<data name="Recreated_7137">
+    <value>Nepodařilo se adaptovat objekt uživatelského rozhraní klasického rozšíření '{0}': {1}</value>
+  </data>
+<data name="Recreated_7138">
+    <value>Objekt uživatelského rozhraní klasického rozšíření '{0}' se nepodařilo adaptovat: {1}</value>
+  </data>
+<data name="Recreated_7139">
+    <value>(dosažen limit hloubky vnořeného uživatelského rozhraní)</value>
+  </data>
+<data name="Recreated_7140">
+    <value>Kliknutí na tlačítko klasického rozšíření selhalo: {0}</value>
+  </data>
+<data name="Recreated_7141">
+    <value>Příkaz modelu klasického rozšíření selhal: {0}</value>
+  </data>
+<data name="Recreated_7142">
+    <value>(žádné upravitelné vlastnosti)</value>
+  </data>
+<data name="Recreated_7143" xml:space="preserve">
+    <value> v </value>
+  </data>
+<data name="Recreated_7144">
+    <value>Token: 0x{0}</value>
+  </data>
+<data name="Recreated_7145" xml:space="preserve">
+    <value>: </value>
+  </data>
+<data name="Recreated_7146">
+    <value>místní proměnná</value>
+  </data>
+<data name="Recreated_7147">
+    <value>symbol</value>
+  </data>
+<data name="Recreated_7148">
+    <value>rozhraní</value>
+  </data>
+<data name="Recreated_7149">
+    <value>výčet</value>
+  </data>
+<data name="Recreated_7150">
+    <value>struktura</value>
+  </data>
+<data name="Recreated_7151">
+    <value>delegát</value>
+  </data>
+<data name="Recreated_7152">
+    <value>třída</value>
+  </data>
+<data name="Recreated_7153">
+    <value>metoda</value>
+  </data>
+<data name="Recreated_7154">
+    <value>pole</value>
+  </data>
+<data name="Recreated_7155">
+    <value>vlastnost</value>
+  </data>
+<data name="Recreated_7156">
+    <value>událost</value>
+  </data>
+<data name="Recreated_7157">
+    <value>typ</value>
+  </data>
+<data name="Recreated_7158">
+    <value>jmenný prostor</value>
+  </data>
+<data name="Recreated_7159">
+    <value>sestavení</value>
+  </data>
+<data name="Recreated_7160">
+    <value>prostředek</value>
+  </data>
+<data name="Recreated_7161">
+    <value>odkaz na sestavení</value>
+  </data>
+<data name="Recreated_7162">
+    <value>dnSpy již běží jako správce.</value>
+  </data>
+<data name="Recreated_7163">
+    <value>Nelze najít spustitelný soubor dnSpy pro restart.</value>
+  </data>
+<data name="Recreated_7164">
+    <value>Windows nespustil proces se zvýšenými oprávněními.</value>
+  </data>
+<data name="Recreated_7165">
+    <value>Restartováno jako správce.</value>
+  </data>
+<data name="Recreated_7166">
+    <value>Žádost o zvýšení oprávnění byla zrušena.</value>
+  </data>
+<data name="Recreated_7167">
+    <value>Nepodařilo se restartovat jako správce: {0}</value>
+  </data>
+<data name="Recreated_7168">
+    <value>Nelze najít dnSpy!</value>
+  </data>
+<data name="Recreated_7169">
+    <value>Integrace s Průzkumníkem Windows byla zaregistrována pro soubory .exe, .dll, .netmodule a .winmd.</value>
+  </data>
+<data name="Recreated_7170">
+    <value>Nelze získat přístup k registru!</value>
+  </data>
+<data name="Recreated_7171">
+    <value>Nelze přidat položku kontextové nabídky!</value>
+  </data>
+<data name="Recreated_7172">
+    <value>Integrace s Průzkumníkem Windows byla odebrána.</value>
+  </data>
+<data name="Recreated_7173">
+    <value>Nelze odebrat položku kontextové nabídky!</value>
+  </data>
+<data name="Recreated_7174">
+    <value>Zadejte metadata token</value>
+  </data>
+<data name="Recreated_7175">
+    <value>Neplatný token: 0x00000000</value>
+  </data>
+<data name="Recreated_7176">
+    <value>Zadejte řádek tabulky metadat nebo token</value>
+  </data>
+<data name="Recreated_7177">
+    <value>Neznámá tabulka metadat: {0}</value>
+  </data>
+<data name="Recreated_7178">
+    <value>Neplatný řádek: {0}</value>
+  </data>
+<data name="Recreated_7179">
+    <value>Neznámé ID tabulky metadat: {0}</value>
+  </data>
+<data name="Recreated_7180">
+    <value>Neplatný řádek tabulky: {0}</value>
+  </data>
+<data name="Recreated_7181">
+    <value>Token {0} nebyl nalezen v {1}.</value>
+  </data>
+<data name="Recreated_7182">
+    <value>Přesunuto {0} na {1}.</value>
+  </data>
+<data name="Recreated_7183">
+    <value>Skupina oken nástrojů byla přesunuta na {0}.</value>
+  </data>
+<data name="Recreated_7184">
+    <value>Byla vytvořena nová svislá skupina karet oken nástrojů.</value>
+  </data>
+<data name="Recreated_7185">
+    <value>Byla vytvořena nová vodorovná skupina karet oken nástrojů.</value>
+  </data>
+<data name="Recreated_7186">
+    <value>Všechny karty oken nástrojů byly přesunuty do sousední skupiny karet.</value>
+  </data>
+<data name="Recreated_7187">
+    <value>Okno nástroje bylo přesunuto do sousední skupiny karet.</value>
+  </data>
+<data name="Recreated_7188">
+    <value>Skupina oken nástrojů byla přesunuta za cílovou skupinu.</value>
+  </data>
+<data name="Recreated_7189">
+    <value>Skupina oken nástrojů byla přesunuta před cílovou skupinu.</value>
+  </data>
+<data name="Recreated_7190">
+    <value>Skupina oken nástrojů byla zavřena.</value>
+  </data>
+<data name="Recreated_7191">
+    <value>Byly zavřeny všechny ostatní skupiny oken nástrojů.</value>
+  </data>
+<data name="Recreated_7192">
+    <value>Všechny skupiny karet oken nástrojů byly sloučeny.</value>
+  </data>
+<data name="Recreated_7193">
+    <value>Interaktivní Visual Basic — zadejte kód a stiskněte Spustit (Ctrl+Enter).</value>
+  </data>
+<data name="Recreated_7194">
+    <value>Interaktivní C# — zadejte kód a stiskněte Spustit (Ctrl+Enter).</value>
+  </data>
+<data name="Recreated_7195">
+    <value>Obrazovka interaktivního prostředí byla vymazána.</value>
+  </data>
+<data name="Recreated_7196">
+    <value>Uložit Interaktivní Visual Basic</value>
+  </data>
+<data name="Recreated_7197">
+    <value>Uložit Interaktivní C#</value>
+  </data>
+<data name="Recreated_7198">
+    <value>Uloženo {0} textu do {1}</value>
+  </data>
+<data name="Recreated_7199">
+    <value>Uložit kód Visual Basic</value>
+  </data>
+<data name="Recreated_7200">
+    <value>Kód Interactive byl uložen do {0}</value>
+  </data>
+<data name="Recreated_7201">
+    <value>Uložení kódu Interactive selhalo: {0}</value>
+  </data>
+<data name="Recreated_7202">
+    <value>Kód Interactive byl zkopírován do schránky.</value>
+  </data>
+<data name="Recreated_7203" xml:space="preserve">
+    <value>Příkazy a direktivy Interactive:
+  #help                 Zobrazit tuto nápovědu
+  #clear, #cls          Vymazat obrazovku
+  #reset [noconfig]     Resetovat modul spouštění skriptu (s noconfig přeskočit soubor odpovědí)
+  #r "path"             Přidat jeden nebo více odkazů na metadata (středníkem oddělené; cesty v uvozovkách)
+  #load "path"          Načíst a spustit soubor skriptu
+Klávesové zkratky:
+  Spuštění             Enter (dokončit odeslání) / Ctrl+Enter (vynutit) / Shift+Enter (nový řádek) / Esc (vymazat vstup)
+  Historie             Alt+Up / Alt+Down / Ctrl+Alt+Up / Ctrl+Alt+Down (hledat v aktuálním textu)
+  Zobrazení            Ctrl+E, Ctrl+W (zalamování řádků) / Ctrl+L (vymazat obrazovku)
+  Úpravy / Soubor       Ctrl+Shift+C (kopírovat kód) / Ctrl+S (uložit text) / Ctrl+Shift+S (uložit kód)</value>
+  </data>
+<data name="Recreated_7204">
+    <value>Nápověda Interactive byla zobrazena.</value>
+  </data>
+<data name="Recreated_7205">
+    <value>Vymazáno</value>
+  </data>
+<data name="Recreated_7206">
+    <value>Relace {0} Interactive byla resetována (noconfig) — proměnné vymazány.</value>
+  </data>
+<data name="Recreated_7207">
+    <value>Relace {0} Interactive byla resetována — proměnné vymazány.</value>
+  </data>
+<data name="Recreated_7208">
+    <value>chyba: #r vyžaduje cestu k odkazu.</value>
+  </data>
+<data name="Recreated_7209">
+    <value>Interactive: neplatná cesta k odkazu #r.</value>
+  </data>
+<data name="Recreated_7210">
+    <value>chyba: odkaz nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_7211">
+    <value>Přidán odkaz: {0}</value>
+  </data>
+<data name="Recreated_7212">
+    <value>Odkaz byl přidán</value>
+  </data>
+<data name="Recreated_7213">
+    <value>Přidáno {0} odkazů</value>
+  </data>
+<data name="Recreated_7214">
+    <value>Odkaz Interactive nebyl nalezen.</value>
+  </data>
+<data name="Recreated_7215">
+    <value>chyba: #load vyžaduje cestu ke skriptu.</value>
+  </data>
+<data name="Recreated_7216">
+    <value>chyba: soubor skriptu nebyl nalezen: {0}</value>
+  </data>
+<data name="Recreated_7217">
+    <value>Soubor skriptu Interactive nebyl nalezen.</value>
+  </data>
+<data name="Recreated_7218">
+    <value>chyba: nepodařilo se přečíst skript '{0}': {1}</value>
+  </data>
+<data name="Recreated_7219">
+    <value>Načtení Interactive selhalo: {0}</value>
+  </data>
+<data name="Recreated_7220">
+    <value>chyba: relace skriptování není k dispozici.</value>
+  </data>
+<data name="Recreated_7221">
+    <value>Není k dispozici</value>
+  </data>
+<data name="Recreated_7222">
+    <value>Zrušeno</value>
+  </data>
+<data name="Recreated_7223">
+    <value>OK · {0} ms</value>
+  </data>
+<data name="Recreated_7224">
+    <value>Chyba · {0} ms</value>
+  </data>
+<data name="Recreated_7225">
+    <value>Skript byl zrušen.</value>
+  </data>
+<data name="Recreated_7226">
+    <value>Skript byl úspěšně spuštěn.</value>
+  </data>
+<data name="Recreated_7227">
+    <value>Skript selhal. Viz panel Interactive.</value>
+  </data>
+<data name="Recreated_7228">
+    <value>Chyba skriptu: {0}</value>
+  </data>
+<data name="Recreated_7229">
+    <value>Rušení…</value>
+  </data>
+<data name="Recreated_7230">
+    <value>Skriptovací rozšíření {0} není načteno.</value>
+  </data>
+<data name="Recreated_7231">
+    <value>Spouští se…</value>
+  </data>
+<data name="Recreated_7232">
+    <value>Relace {0} Interactive byla resetována.</value>
+  </data>
+<data name="Recreated_7233">
+    <value>Data ImageListStreamer nebylo možné analyzovat.</value>
+  </data>
+<data name="Recreated_7234">
+    <value>Serializovaná data obrázku nebylo možné analyzovat.</value>
+  </data>
+<data name="Recreated_7235">
+    <value>Vybraný prvek není serializovaný obrázek System.Drawing.</value>
+  </data>
+<data name="Recreated_7236">
+    <value>Je vyžadován název serializovaného typu.</value>
+  </data>
+<data name="Recreated_7237">
+    <value>Neplatná hexadecimální data poblíž '{0}'.</value>
+  </data>
+<data name="Recreated_7238">
+    <value>Hexadecimální data musí obsahovat sudý počet číslic.</value>
+  </data>
+<data name="Recreated_7239">
+    <value>Duplicitní název prvku '{0}'.</value>
+  </data>
+<data name="Recreated_7240">
+    <value>Prostředek nelze analyzovat jako .resources.</value>
+  </data>
+<data name="Recreated_7241">
+    <value>Neplatné prvky prostředku.</value>
+  </data>
+<data name="Recreated_7242">
+    <value>Prostředek s názvem '{0}' již existuje.</value>
+  </data>
+<data name="Recreated_7243">
+    <value>Průhledná</value>
+  </data>
+<data name="Recreated_7244">
+    <value>Je vyžadován podpis typu.</value>
+  </data>
+<data name="Recreated_7245">
+    <value>Je vyžadován název typu.</value>
+  </data>
+<data name="Recreated_7246">
+    <value>Vlastnící typ nemá žádné obecné parametry.</value>
+  </data>
+<data name="Recreated_7247">
+    <value>Číslo obecného parametru typu je mimo parametry vlastnícího typu.</value>
+  </data>
+<data name="Recreated_7248">
+    <value>Vlastnící metoda nemá žádné obecné parametry.</value>
+  </data>
+<data name="Recreated_7249">
+    <value>Číslo obecného parametru metody je mimo parametry vlastnící metody.</value>
+  </data>
+<data name="Recreated_7250">
+    <value>Nepodařilo se vyřešit obecný typ '{0}'.</value>
+  </data>
+<data name="Recreated_7251">
+    <value>Typ '{0}' není obecný.</value>
+  </data>
+<data name="Recreated_7252">
+    <value>Typ '{0}' vyžaduje {1} obecných argumentů.</value>
+  </data>
+<data name="Recreated_7253">
+    <value>Obecný typ nemůže být primitivní typ corlib.</value>
+  </data>
+<data name="Recreated_7254">
+    <value>Je vyžadován podpis metody.</value>
+  </data>
+<data name="Recreated_7255">
+    <value>Počet dimenzí pole musí být mezi 1 a 64.</value>
+  </data>
+<data name="Recreated_7256">
+    <value>Velikosti/dolní meze pole nemohou mít více položek než počet dimenzí pole.</value>
+  </data>
+<data name="Recreated_7257">
+    <value>Neplatná velikost pole '{0}'.</value>
+  </data>
+<data name="Recreated_7258">
+    <value>Neplatná dolní mez pole '{0}'.</value>
+  </data>
+<data name="Recreated_7259">
+    <value>Počet obecných parametrů musí být celé nezáporné číslo.</value>
+  </data>
+<data name="Recreated_7260">
+    <value>ExplicitThis vyžaduje HasThis.</value>
+  </data>
+<data name="Recreated_7261">
+    <value>Typ parametru: {0}</value>
+  </data>
+<data name="Recreated_7262">
+    <value>Typ sentinelového parametru: {0}</value>
+  </data>
+<data name="Recreated_7263">
+    <value>Nadřazený typ: {0}</value>
+  </data>
+<data name="Recreated_7264">
+    <value>Název MemberRef nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_7265">
+    <value>Index sentinelového parametru je mimo seznam parametrů.</value>
+  </data>
+<data name="Recreated_7266">
+    <value>Token metody musí být hexadecimální (0x06000001) nebo desítkový.</value>
+  </data>
+<data name="Recreated_7267">
+    <value>Je vyžadován token metody.</value>
+  </data>
+<data name="Recreated_7268">
+    <value>Token 0x{0} není metoda ani MemberRef.</value>
+  </data>
+<data name="Recreated_7269">
+    <value>Obecný argument: {0}</value>
+  </data>
+<data name="Recreated_7270">
+    <value>Metoda očekává {0} obecných argumentů.</value>
+  </data>
+<data name="Recreated_7271">
+    <value>Je vyžadován alespoň jeden obecný argument.</value>
+  </data>
+<data name="Recreated_7272">
+    <value>Vytvořit TypeSpec</value>
+  </data>
+<data name="Recreated_7273">
+    <value>desítkově {0}{1} · hex 0x{2} · binárně 0b{3}</value>
+  </data>
+<data name="Recreated_7274">
+    <value>Token, posun, index nebo RVA</value>
+  </data>
+<data name="Recreated_7275">
+    <value>Posun haldy #Blob (např. 0x12)</value>
+  </data>
+<data name="Recreated_7276">
+    <value>Posun haldy #Strings (např. 0x12)</value>
+  </data>
+<data name="Recreated_7277">
+    <value>Posun haldy #US nebo token 0x70</value>
+  </data>
+<data name="Recreated_7278">
+    <value>Index haldy #GUID (od 1)</value>
+  </data>
+<data name="Recreated_7279">
+    <value>Token MethodDef/FieldRVA (např. 0x06000001)</value>
+  </data>
+<data name="Recreated_7280">
+    <value>Metadata token / řádek tabulky (např. 0x02000001 nebo TypeDef 1)</value>
+  </data>
+<data name="Recreated_7281">
+    <value>Zadejte hodnotu.</value>
+  </data>
+<data name="Recreated_7282">
+    <value>Neplatný metadata token nebo řádek tabulky.</value>
+  </data>
+<data name="Recreated_7283">
+    <value>Token 0x{0} nebyl v tomto obrázku nalezen.</value>
+  </data>
+<data name="Recreated_7284">
+    <value>{0} řádek {1} (0x{2})</value>
+  </data>
+<data name="Recreated_7285">
+    <value>Neplatný metadata token.</value>
+  </data>
+<data name="Recreated_7286">
+    <value>Token musí být token MethodDef nebo FieldRVA.</value>
+  </data>
+<data name="Recreated_7287">
+    <value>Člen nemá RVA/tělo.</value>
+  </data>
+<data name="Recreated_7288">
+    <value>RVA člena se nemapuje do tohoto souboru.</value>
+  </data>
+<data name="Recreated_7289">
+    <value>RVA 0x{0} -&gt; 0x{1}</value>
+  </data>
+<data name="Recreated_7290">
+    <value>Neplatný posun haldy.</value>
+  </data>
+<data name="Recreated_7291">
+    <value>Posun {0} 0x{1} je mimo haldu.</value>
+  </data>
+<data name="Recreated_7292">
+    <value>{0} + 0x{1} -&gt; 0x{2}</value>
+  </data>
+<data name="Recreated_7293">
+    <value>Index GUID musí být kladné celé číslo.</value>
+  </data>
+<data name="Recreated_7294">
+    <value>Index GUID {0} je mimo haldu #GUID.</value>
+  </data>
+<data name="Recreated_7295">
+    <value>#GUID[{0}] -&gt; 0x{1}</value>
+  </data>
+<data name="Recreated_7296">
+    <value>Nepodporovaný druh metadat.</value>
+  </data>
+<data name="Recreated_7297">
+    <value>Neplatná hodnota.</value>
+  </data>
+<data name="Recreated_7298">
+    <value>Začátek (desítkově nebo 0x hex)</value>
+  </data>
+<data name="Recreated_7299">
+    <value>Koncová pozice nebo délka</value>
+  </data>
+<data name="Recreated_7300">
+    <value>Konec</value>
+  </data>
+<data name="Recreated_7301">
+    <value>Zadejte platnou počáteční pozici.</value>
+  </data>
+<data name="Recreated_7302">
+    <value>Zadejte platnou koncovou pozici nebo délku.</value>
+  </data>
+<data name="Recreated_7303">
+    <value>Délka musí být kladná.</value>
+  </data>
+<data name="Recreated_7304">
+    <value>Počáteční posun 0x{0} je mimo dokument (délka 0x{1}).</value>
+  </data>
+<data name="Recreated_7305">
+    <value>Koncová pozice musí být na počáteční pozici nebo za ní.</value>
+  </data>
+<data name="Recreated_7306">
+    <value>Vybrat 0x{0}..0x{1} ({2} bajtů)</value>
+  </data>
+<data name="Recreated_7307">
+    <value>Neplatný výběr.</value>
+  </data>
+<data name="Recreated_7308">
+    <value>Zobrazit posun</value>
+  </data>
+<data name="Recreated_7309">
+    <value>Zobrazit ASCII</value>
+  </data>
+<data name="Recreated_7310">
+    <value>Použít relativní posuny</value>
+  </data>
+<data name="Recreated_7311">
+    <value>Tato hodnota se přičte k počátečnímu posunu před zobrazením na obrazovce</value>
+  </data>
+<data name="Recreated_7312">
+    <value>Výchozí nastavení</value>
+  </data>
+<data name="Recreated_7313">
+    <value>Počáteční posun</value>
+  </data>
+<data name="Recreated_7314">
+    <value>Koncový posun</value>
+  </data>
+<data name="Recreated_7315">
+    <value>Základní posun</value>
+  </data>
+<data name="Recreated_7316">
+    <value>Velikost posunu v bitech</value>
+  </data>
+<data name="Recreated_7317">
+    <value>Posuny musí být nezáporná desítková nebo hexadecimální čísla s předponou 0x.</value>
+  </data>
+<data name="Recreated_7318">
+    <value>Koncový posun musí být větší nebo roven počátečnímu posunu.</value>
+  </data>
+<data name="Recreated_7319">
+    <value>Velikost posunu v bitech musí být mezi 0 a 64.</value>
+  </data>
+<data name="Recreated_7320">
+    <value>Počet bajtů na řádek musí být Přizpůsobit šířce, 8, 16, 32, 48, 64 nebo hodnota mezi 0 a 1024.</value>
+  </data>
+<data name="Recreated_7321">
+    <value>Vyberte formát hodnoty.</value>
+  </data>
+<data name="Recreated_7322">
+    <value>Tabulka {0} ({1} řádků)</value>
+  </data>
+<data name="Recreated_7323">
+    <value>RID</value>
+  </data>
+<data name="Recreated_7324">
+    <value>Token</value>
+  </data>
+<data name="Recreated_7325">
+    <value>Řádek nebyl nalezen.</value>
+  </data>
+<data name="Recreated_7326">
+    <value>RID {0} (token 0x{1}) na {2}</value>
+  </data>
+<data name="Recreated_7327">
+    <value>Seřazena tabulka {0}</value>
+  </data>
+<data name="Recreated_7328">
+    <value>Řazení selhalo: {0}</value>
+  </data>
+<data name="Recreated_7329">
+    <value>Výběr v {0} byl seřazen</value>
+  </data>
+<data name="Recreated_7330">
+    <value>Řazení výběru selhalo: {0}</value>
+  </data>
+<data name="Recreated_7331">
+    <value>Vyberte řádky metadat ke zkopírování.</value>
+  </data>
+<data name="Recreated_7332">
+    <value>Zkopírováno {0} záznamů jako hex</value>
+  </data>
+<data name="Recreated_7333">
+    <value>Zkopírováno {0} záznamů jako text</value>
+  </data>
+<data name="Recreated_7334">
+    <value>Vloženo {0} záznamů na RID {1}</value>
+  </data>
+<data name="Recreated_7335">
+    <value>Vložení selhalo: {0}</value>
+  </data>
+<data name="Recreated_7336">
+    <value>Zobrazuje se 0x{0}..0x{1} v hex editoru</value>
+  </data>
+<data name="Recreated_7337">
+    <value>Přejít na RID</value>
+  </data>
+<data name="Recreated_7338">
+    <value>Identifikátor řádku (1..{0}):</value>
+  </data>
+<data name="Recreated_7339">
+    <value>Neplatný identifikátor řádku: {0}</value>
+  </data>
+<data name="Recreated_7340">
+    <value>Přidat nový NetModule k sestavení</value>
+  </data>
+<data name="Recreated_7341">
+    <value>MVID</value>
+  </data>
+<data name="Recreated_7342">
+    <value>Název NetModule nesmí být prázdný.</value>
+  </data>
+<data name="Recreated_7343">
+    <value>Název NetModule '{0}' obsahuje neplatné znaky.</value>
+  </data>
+<data name="Recreated_7344">
+    <value>NetModule s názvem '{0}' již v tomto sestavení existuje.</value>
+  </data>
+<data name="Recreated_7345">
+    <value>Nepodařilo se přidat netmodule.</value>
+  </data>
+<data name="Recreated_7346">
+    <value>Vytvořit podpis ukazatele funkce</value>
+  </data>
+<data name="Recreated_7347">
+    <value>Text podpisu typu (styl C#, včetně polí, obecných typů, modifikátorů a ukazatelů funkcí)</value>
+  </data>
+<data name="Recreated_7348">
+    <value>Úplný název dnlib:</value>
+  </data>
+<data name="Recreated_7349">
+    <value>Text typu po zpětném převodu:</value>
+  </data>
+<data name="Recreated_7350">
+    <value>Základní typ</value>
+  </data>
+<data name="Recreated_7351">
+    <value>Název typu pro nový základní / modifikátorový / obecný typ</value>
+  </data>
+<data name="Recreated_7352">
+    <value>Vybrat typ…</value>
+  </data>
+<data name="Recreated_7353">
+    <value>Odebrat poslední</value>
+  </data>
+<data name="Recreated_7354">
+    <value>Obecná proměnná Var</value>
+  </data>
+<data name="Recreated_7355">
+    <value>Zabalit do obecného parametru typu (!N)</value>
+  </data>
+<data name="Recreated_7356">
+    <value>Obecná MVar</value>
+  </data>
+<data name="Recreated_7357">
+    <value>Zabalit do obecného parametru metody (!!N)</value>
+  </data>
+<data name="Recreated_7358">
+    <value>Obecná instance…</value>
+  </data>
+<data name="Recreated_7359">
+    <value>Obecné argumenty</value>
+  </data>
+<data name="Recreated_7360">
+    <value>Typové argumenty oddělené čárkami ({0}):</value>
+  </data>
+<data name="Recreated_7361">
+    <value>Ukazatel funkce…</value>
+  </data>
+<data name="Recreated_7362">
+    <value>Ukazatel</value>
+  </data>
+<data name="Recreated_7363">
+    <value>Zabalit do ukazatele (*)</value>
+  </data>
+<data name="Recreated_7364">
+    <value>ByRef</value>
+  </data>
+<data name="Recreated_7365">
+    <value>Zabalit do byrefu (&amp;)</value>
+  </data>
+<data name="Recreated_7366">
+    <value>SZArray</value>
+  </data>
+<data name="Recreated_7367">
+    <value>Zabalit do jednorozměrného pole s nulovým základem ([])</value>
+  </data>
+<data name="Recreated_7368">
+    <value>Zabalit do obecného pole s použitím počtu dimenzí/velikostí/dolních mezí</value>
+  </data>
+<data name="Recreated_7369">
+    <value>modreq…</value>
+  </data>
+<data name="Recreated_7370">
+    <value>modopt…</value>
+  </data>
+<data name="Recreated_7371">
+    <value>Zabalit do modifikátoru pinned</value>
+  </data>
+<data name="Recreated_7372">
+    <value>Počet dimenzí pole</value>
+  </data>
+<data name="Recreated_7373">
+    <value>Velikosti</value>
+  </data>
+<data name="Recreated_7374">
+    <value>Volitelné velikosti oddělené čárkami</value>
+  </data>
+<data name="Recreated_7375">
+    <value>Dolní meze</value>
+  </data>
+<data name="Recreated_7376">
+    <value>Volitelné dolní meze oddělené čárkami</value>
+  </data>
+<data name="Recreated_7377">
+    <value>Číslo obecné proměnné</value>
+  </data>
+<data name="Recreated_7378">
+    <value>Volací konvence</value>
+  </data>
+<data name="Recreated_7379">
+    <value>Sentinelové parametry (parametry za sentinelem vararg)</value>
+  </data>
+<data name="Recreated_7380">
+    <value>Přidat sentinelový parametr</value>
+  </data>
+<data name="Recreated_7381">
+    <value>Upravit MemberRef 0x{0}</value>
+  </data>
+<data name="Recreated_7382">
+    <value>Vytvořit MemberRef</value>
+  </data>
+<data name="Recreated_7383">
+    <value>Nadřazený typ</value>
+  </data>
+<data name="Recreated_7384">
+    <value>Index sentinelu</value>
+  </data>
+<data name="Recreated_7385">
+    <value>Parametry za sentinelem (volitelné)</value>
+  </data>
+<data name="Recreated_7386">
+    <value>Vlastní atributy</value>
+  </data>
+<data name="Recreated_7387">
+    <value>Upravit MethodSpec 0x{0}</value>
+  </data>
+<data name="Recreated_7388">
+    <value>Vytvořit MethodSpec</value>
+  </data>
+<data name="Recreated_7389">
+    <value>Token metody</value>
+  </data>
+<data name="Recreated_7390">
+    <value>Vybrat metodu…</value>
+  </data>
+<data name="Recreated_7391">
+    <value>Vybrat metodu</value>
+  </data>
+<data name="Recreated_7392">
+    <value>Vyberte metodu, MemberRef nebo token MethodSpec.</value>
+  </data>
+<data name="Recreated_7393">
+    <value>Přidat obecný argument</value>
+  </data>
+<data name="Recreated_7394">
+    <value>Upravit TypeSpec 0x{0}</value>
+  </data>
+<data name="Recreated_7395">
+    <value>Podpis typu pro řádek TypeSpec</value>
+  </data>
+<data name="Recreated_7396">
+    <value>Otevřít editor podpisu…</value>
+  </data>
+<data name="Recreated_7397">
+    <value>Neukládat</value>
+  </data>
+<data name="Recreated_7398">
+    <value>Seřadit tabulku</value>
+  </data>
+<data name="Recreated_7399">
+    <value>Seřadit tabulku metadat (Ctrl+Shift+T)</value>
+  </data>
+<data name="Recreated_7400">
+    <value>Seřadit výběr</value>
+  </data>
+<data name="Recreated_7401">
+    <value>Seřadit vybrané souvislé řádky</value>
+  </data>
+<data name="Recreated_7402">
+    <value>Zkopírovat vybrané záznamy jako hexadecimální bajty (Ctrl+C)</value>
+  </data>
+<data name="Recreated_7403">
+    <value>Zkopírovat vybrané záznamy jako text (Ctrl+Shift+C)</value>
+  </data>
+<data name="Recreated_7404">
+    <value>Vložit bajty hexadecimálního záznamu na vybraný řádek (Ctrl+V)</value>
+  </data>
+<data name="Recreated_7405">
+    <value>Přejít na identifikátor řádku (Ctrl+G)</value>
+  </data>
+<data name="Recreated_7406">
+    <value>Zobrazit v hex editoru</value>
+  </data>
+<data name="Recreated_7407">
+    <value>Vybrat vybrané záznamy v hex editoru (Ctrl+X)</value>
+  </data>
+<data name="Recreated_7408">
+    <value>Kopírovat jako text</value>
+  </data>
+<data name="Recreated_7409">
+    <value>Přejít na RID...</value>
+  </data>
+<data name="Recreated_7410">
+    <value>Metadata token / řádek tabulky</value>
+  </data>
+<data name="Recreated_7411">
+    <value>Tělo metody (RVA člena)</value>
+  </data>
+<data name="Recreated_7412">
+    <value>#Blob</value>
+  </data>
+<data name="Recreated_7413">
+    <value>#Strings</value>
+  </data>
+<data name="Recreated_7414">
+    <value>#US</value>
+  </data>
+<data name="Recreated_7415">
+    <value>#GUID</value>
+  </data>
+<data name="Recreated_7416">
+    <value>Bajt (hex)</value>
+  </data>
+<data name="Recreated_7417">
+    <value>Bajt (desítkově)</value>
+  </data>
+<data name="Recreated_7418">
+    <value>UInt16 (hexadecimálně)</value>
+  </data>
+<data name="Recreated_7419">
+    <value>UInt16 (desítkově)</value>
+  </data>
+<data name="Recreated_7420">
+    <value>UInt16 (hexadecimálně, velký endian)</value>
+  </data>
+<data name="Recreated_7421">
+    <value>UInt16 (desítkově, velký endian)</value>
+  </data>
+<data name="Recreated_7422">
+    <value>UInt32 (hexadecimálně)</value>
+  </data>
+<data name="Recreated_7423">
+    <value>UInt32 (desítkově)</value>
+  </data>
+<data name="Recreated_7424">
+    <value>UInt32 (hexadecimálně, velký endian)</value>
+  </data>
+<data name="Recreated_7425">
+    <value>UInt32 (desítkově, velký endian)</value>
+  </data>
+<data name="Recreated_7426">
+    <value>UInt64 (hexadecimálně)</value>
+  </data>
+<data name="Recreated_7427">
+    <value>UInt64 (desítkově)</value>
+  </data>
+<data name="Recreated_7428">
+    <value>UInt64 (hexadecimálně, velký endian)</value>
+  </data>
+<data name="Recreated_7429">
+    <value>UInt64 (desítkově, velký endian)</value>
+  </data>
+<data name="Recreated_7430">
+    <value>SByte (hexadecimálně)</value>
+  </data>
+<data name="Recreated_7431">
+    <value>SByte (desítkově)</value>
+  </data>
+<data name="Recreated_7432">
+    <value>Int16 (hexadecimálně)</value>
+  </data>
+<data name="Recreated_7433">
+    <value>Int16 (desítkově)</value>
+  </data>
+<data name="Recreated_7434">
+    <value>Int16 (hexadecimálně, velký endian)</value>
+  </data>
+<data name="Recreated_7435">
+    <value>Int16 (desítkově, velký endian)</value>
+  </data>
+<data name="Recreated_7436">
+    <value>Int32 (hexadecimálně)</value>
+  </data>
+<data name="Recreated_7437">
+    <value>Int32 (desítkově)</value>
+  </data>
+<data name="Recreated_7438">
+    <value>Int32 (hexadecimálně, velký endian)</value>
+  </data>
+<data name="Recreated_7439">
+    <value>Int32 (desítkově, velký endian)</value>
+  </data>
+<data name="Recreated_7440">
+    <value>Int64 (hexadecimálně)</value>
+  </data>
+<data name="Recreated_7441">
+    <value>Int64 (desítkově)</value>
+  </data>
+<data name="Recreated_7442">
+    <value>Int64 (hexadecimálně, velký endian)</value>
+  </data>
+<data name="Recreated_7443">
+    <value>Int64 (desítkově, velký endian)</value>
+  </data>
+<data name="Recreated_7444">
+    <value>Single</value>
+  </data>
+<data name="Recreated_7445">
+    <value>Single (velký endian)</value>
+  </data>
+<data name="Recreated_7446">
+    <value>Double</value>
+  </data>
+<data name="Recreated_7447">
+    <value>Double (velký endian)</value>
+  </data>
+<data name="Recreated_7448">
+    <value>8 bitů</value>
+  </data>
+<data name="Recreated_7449">
+    <value>0x hexadecimálně</value>
+  </data>
+<data name="Recreated_7450">
+    <value>&amp;H hexadecimálně</value>
+  </data>
+<data name="Recreated_7451">
+    <value>Hexadecimálně (h)</value>
+  </data>
+<data name="Recreated_7452">
+    <value>8</value>
+  </data>
+<data name="Recreated_7453">
+    <value>16</value>
+  </data>
+<data name="Recreated_7454">
+    <value>32</value>
+  </data>
+<data name="Recreated_7455">
+    <value>48</value>
+  </data>
+<data name="Recreated_7456">
+    <value>64</value>
+  </data>
+<data name="Recreated_7457">
+    <value>Unicode (UTF-8)</value>
+  </data>
+<data name="Recreated_7458">
+    <value>Unicode (velký endian)</value>
+  </data>
+<data name="Recreated_7459">
+    <value>Unicode (UTF-32)</value>
+  </data>
+<data name="Recreated_7460">
+    <value>US-ASCII</value>
+  </data>
+<data name="Recreated_7461">
+    <value>Západní evropské (ISO-8859-1)</value>
+  </data>
+<data name="Recreated_7462">
+    <value>Ctrl+kliknutím přejít na definici</value>
+  </data>
+<data name="Recreated_7463">
+    <value>Ctrl+kliknutím přejít na deklaraci</value>
+  </data>
 </root>
