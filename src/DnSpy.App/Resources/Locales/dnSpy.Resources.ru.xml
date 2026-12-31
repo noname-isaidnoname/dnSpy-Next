@@ -5836,4 +5836,5531 @@
 <data name="Recreated_5264">
     <value>На этой строке нет точки останова для включения или выключения.</value>
   </data>
+<data name="Recreated_4000">
+    <value>Отладчик — dnSpy Next</value>
+  </data>
+<data name="Recreated_4001">
+    <value>▶ Продолжить</value>
+  </data>
+<data name="Recreated_4002">
+    <value>Продолжить текущий процесс (F5)</value>
+  </data>
+<data name="Recreated_4003">
+    <value>Ⅱ Пауза</value>
+  </data>
+<data name="Recreated_4004">
+    <value>Прервать / приостановить текущий процесс (Ctrl+Alt+Break)</value>
+  </data>
+<data name="Recreated_4005">
+    <value>▶▶ Продолжить все</value>
+  </data>
+<data name="Recreated_4006">
+    <value>Продолжить все приостановленные процессы</value>
+  </data>
+<data name="Recreated_4007">
+    <value>Ⅱ Прервать все</value>
+  </data>
+<data name="Recreated_4008">
+    <value>Приостановить все запущенные процессы</value>
+  </data>
+<data name="Recreated_4009">
+    <value>Шаг через</value>
+  </data>
+<data name="Recreated_4010">
+    <value>Шаг через в текущем процессе (F10)</value>
+  </data>
+<data name="Recreated_4011">
+    <value>Шаг внутрь</value>
+  </data>
+<data name="Recreated_4012">
+    <value>Шаг внутрь в текущем процессе (F11)</value>
+  </data>
+<data name="Recreated_4013">
+    <value>Шаг наружу</value>
+  </data>
+<data name="Recreated_4014">
+    <value>Шаг наружу в текущем процессе (Shift+F11)</value>
+  </data>
+<data name="Recreated_4015">
+    <value>Задать след. инструкцию</value>
+  </data>
+<data name="Recreated_4016">
+    <value>Раскрутить стек</value>
+  </data>
+<data name="Recreated_4017">
+    <value>Изменить и продолжить</value>
+  </data>
+<data name="Recreated_4018">
+    <value>■ Остановить</value>
+  </data>
+<data name="Recreated_4019">
+    <value>Остановить отладку (Shift+F5)</value>
+  </data>
+<data name="Recreated_4020">
+    <value>Отсоединить</value>
+  </data>
+<data name="Recreated_4021">
+    <value>Отсоединиться от отлаживаемой программы, оставив ее запущенной (disconnect, terminateDebuggee=false)</value>
+  </data>
+<data name="Recreated_4022">
+    <value>Отсоединить все присоединенные/запущенные процессы</value>
+  </data>
+<data name="Recreated_4023">
+    <value>Завершить все сеансы отладки</value>
+  </data>
+<data name="Recreated_4024">
+    <value>⟲ Перезапустить</value>
+  </data>
+<data name="Recreated_4025">
+    <value>Завершить и перезапустить последнюю запущенную программу с теми же параметрами</value>
+  </data>
+<data name="Recreated_4026">
+    <value>Исключения…</value>
+  </data>
+<data name="Recreated_4027">
+    <value>Настроить точки останова исключений (останавливаться при возникновении для каждого типа исключения)</value>
+  </data>
+<data name="Recreated_4028">
+    <value>Модули…</value>
+  </data>
+<data name="Recreated_4029">
+    <value>Показать загруженные модули, собранные из событий модулей DAP, действий рабочей области и точек останова модулей</value>
+  </data>
+<data name="Recreated_4030">
+    <value>Память</value>
+  </data>
+<data name="Recreated_4031">
+    <value>Показать/скрыть панель «Память» (память процесса только для чтения в HexView; DAP readMemory при поддержке, иначе присоединение только для чтения через ClrMD)</value>
+  </data>
+<data name="Recreated_4032">
+    <value>Показать/скрыть панель «Дизассемблированный код» (DAP disassemble при поддержке, иначе ClrMD + Iced.Intel; если нет указателя инструкции, используется размеченный IL (managed))</value>
+  </data>
+<data name="Recreated_4033">
+    <value>Панели ▾</value>
+  </data>
+<data name="Recreated_4034">
+    <value>Показать/скрыть панели отладчика (сохраняется)</value>
+  </data>
+<data name="Recreated_4035">
+    <value>Точки останова</value>
+  </data>
+<data name="Recreated_4036">
+    <value>Процессы</value>
+  </data>
+<data name="Recreated_4037">
+    <value>Потоки</value>
+  </data>
+<data name="Recreated_4038">
+    <value>Стек вызовов</value>
+  </data>
+<data name="Recreated_4039">
+    <value>Переменные / локальные</value>
+  </data>
+<data name="Recreated_4040">
+    <value>Автоматические</value>
+  </data>
+<data name="Recreated_4041">
+    <value>Статические поля</value>
+  </data>
+<data name="Recreated_4042">
+    <value>Вычисление / просмотр</value>
+  </data>
+<data name="Recreated_4043">
+    <value>Активный процесс</value>
+  </data>
+<data name="Recreated_4044">
+    <value>Выберите процесс, управляющий панелями «Потоки»/«Стек вызовов»/«Переменные»/«Вычисление». Каждому процессу принадлежит отдельный сеанс netcoredbg.</value>
+  </data>
+<data name="Recreated_4045">
+    <value>Прошло</value>
+  </data>
+<data name="Recreated_4046">
+    <value>Программа</value>
+  </data>
+<data name="Recreated_4047">
+    <value>Путь к .dll или исполняемому файлу для отладки</value>
+  </data>
+<data name="Recreated_4048">
+    <value>Выберите программу для отладки</value>
+  </data>
+<data name="Recreated_4049">
+    <value>Начать отладку…</value>
+  </data>
+<data name="Recreated_4050">
+    <value>Открыть диалог «Отладка программы» (программа, аргументы, рабочий каталог, среда, остановка при входе)</value>
+  </data>
+<data name="Recreated_4051">
+    <value>▶ Запустить</value>
+  </data>
+<data name="Recreated_4052">
+    <value>Запустить отладчик (F5, если отладка не выполняется). Несколько запусков создают независимые сеансы netcoredbg.</value>
+  </data>
+<data name="Recreated_4053">
+    <value>Присоединить PID</value>
+  </data>
+<data name="Recreated_4054">
+    <value>1234</value>
+  </data>
+<data name="Recreated_4055">
+    <value>Присоединить</value>
+  </data>
+<data name="Recreated_4056">
+    <value>Присоединить отладчик к идентификатору процесса в поле PID</value>
+  </data>
+<data name="Recreated_4057">
+    <value>Присоединиться к процессу…</value>
+  </data>
+<data name="Recreated_4058">
+    <value>Просмотреть запущенные процессы и присоединиться к выбранным управляемым процессам</value>
+  </data>
+<data name="Recreated_4059">
+    <value>Аргументы</value>
+  </data>
+<data name="Recreated_4060">
+    <value>Аргументы командной строки (необязательно)</value>
+  </data>
+<data name="Recreated_4061">
+    <value>Рабочий каталог</value>
+  </data>
+<data name="Recreated_4062">
+    <value>По умолчанию — каталог программы</value>
+  </data>
+<data name="Recreated_4063">
+    <value>Остановиться при входе</value>
+  </data>
+<data name="Recreated_4064">
+    <value>Приостановиться в точке входа программы перед выполнением пользовательского кода</value>
+  </data>
+<data name="Recreated_4065">
+    <value>Среда…</value>
+  </data>
+<data name="Recreated_4066">
+    <value>Изменить переменные среды, передаваемые запущенной программе</value>
+  </data>
+<data name="Recreated_4067">
+    <value>Запуск без отладки</value>
+  </data>
+<data name="Recreated_4068">
+    <value>Запустить программу обычным образом (без подключенного отладчика) с теми же аргументами, рабочим каталогом и средой</value>
+  </data>
+<data name="Recreated_4069">
+    <value>Исключение остановило выполнение:</value>
+  </data>
+<data name="Recreated_4070">
+    <value>Поиск точек останова (имя, метки, условие, модуль…)</value>
+  </data>
+<data name="Recreated_4071">
+    <value>Импорт…</value>
+  </data>
+<data name="Recreated_4072">
+    <value>Импортировать точки останова из XML-файла baseline/dnSpy Next</value>
+  </data>
+<data name="Recreated_4073">
+    <value>Экспорт…</value>
+  </data>
+<data name="Recreated_4074">
+    <value>Экспортировать выбранные (или подходящие) точки останова в XML-файл</value>
+  </data>
+<data name="Recreated_4075">
+    <value>Сортировка</value>
+  </data>
+<data name="Recreated_4076">
+    <value>По возр.</value>
+  </data>
+<data name="Recreated_4077">
+    <value>Остановка на функции…</value>
+  </data>
+<data name="Recreated_4078">
+    <value>Создать точку останова функции DAP (setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4079">
+    <value>Сбросить счетчики попаданий</value>
+  </data>
+<data name="Recreated_4080">
+    <value>Удалить подходящие</value>
+  </data>
+<data name="Recreated_4081">
+    <value>Удалить все точки останова, соответствующие текущему фильтру поиска</value>
+  </data>
+<data name="Recreated_4082">
+    <value>Переключить подходящие</value>
+  </data>
+<data name="Recreated_4083">
+    <value>Включить/выключить все точки останова, соответствующие текущему фильтру поиска</value>
+  </data>
+<data name="Recreated_4084">
+    <value>Условие</value>
+  </data>
+<data name="Recreated_4085">
+    <value>Попадание</value>
+  </data>
+<data name="Recreated_4086">
+    <value>Фильтр</value>
+  </data>
+<data name="Recreated_4087">
+    <value>При попадании</value>
+  </data>
+<data name="Recreated_4088">
+    <value>Перейти к исходному коду</value>
+  </data>
+<data name="Recreated_4089">
+    <value>Вкл. / выкл.</value>
+  </data>
+<data name="Recreated_4090">
+    <value>Включить выбранные</value>
+  </data>
+<data name="Recreated_4091">
+    <value>Отключить выбранные</value>
+  </data>
+<data name="Recreated_4092">
+    <value>Сбросить счетчик попаданий</value>
+  </data>
+<data name="Recreated_4093">
+    <value>Копировать строку</value>
+  </data>
+<data name="Recreated_4094">
+    <value>Удалить точку останова</value>
+  </data>
+<data name="Recreated_4095">
+    <value>Экспортировать выбранные…</value>
+  </data>
+<data name="Recreated_4096">
+    <value>Экспортировать подходящие…</value>
+  </data>
+<data name="Recreated_4097">
+    <value>Импортировать точки останова…</value>
+  </data>
+<data name="Recreated_4098">
+    <value>Удалить точку останова</value>
+  </data>
+<data name="Recreated_4099">
+    <value>Точек останова пока нет.
+Добавьте строки исходного кода ниже или используйте «Остановка на функции…», чтобы задать точку останова функции DAP.</value>
+  </data>
+<data name="Recreated_4100">
+    <value>Исходный файл</value>
+  </data>
+<data name="Recreated_4101">
+    <value>/путь/к/Program.cs</value>
+  </data>
+<data name="Recreated_4102">
+    <value>Выберите исходный файл</value>
+  </data>
+<data name="Recreated_4103">
+    <value>Строки: 13 или 13; 14</value>
+  </data>
+<data name="Recreated_4104">
+    <value>Задать</value>
+  </data>
+<data name="Recreated_4105">
+    <value>Задать точки останова для этого файла на указанных строках</value>
+  </data>
+<data name="Recreated_4106">
+    <value>Изменить…</value>
+  </data>
+<data name="Recreated_4107">
+    <value>Удалить</value>
+  </data>
+<data name="Recreated_4108">
+    <value>Процессы (один сеанс netcoredbg на цель)</value>
+  </data>
+<data name="Recreated_4109">
+    <value>Выбрать активным процессом</value>
+  </data>
+<data name="Recreated_4110">
+    <value>Продолжить</value>
+  </data>
+<data name="Recreated_4111">
+    <value>Прервать</value>
+  </data>
+<data name="Recreated_4112">
+    <value>Завершить</value>
+  </data>
+<data name="Recreated_4113">
+    <value>▶</value>
+  </data>
+<data name="Recreated_4114">
+    <value>Продолжить этот процесс</value>
+  </data>
+<data name="Recreated_4115">
+    <value>Приостановить этот процесс</value>
+  </data>
+<data name="Recreated_4116">
+    <value>↘</value>
+  </data>
+<data name="Recreated_4117">
+    <value>Шаг через в этом процессе (F10)</value>
+  </data>
+<data name="Recreated_4118">
+    <value>⇘</value>
+  </data>
+<data name="Recreated_4119">
+    <value>Шаг внутрь в этом процессе (F11)</value>
+  </data>
+<data name="Recreated_4120">
+    <value>↗</value>
+  </data>
+<data name="Recreated_4121">
+    <value>Шаг наружу в этом процессе (Shift+F11)</value>
+  </data>
+<data name="Recreated_4122">
+    <value>Отсоединить этот процесс (оставить запущенным)</value>
+  </data>
+<data name="Recreated_4123">
+    <value>Завершить этот процесс</value>
+  </data>
+<data name="Recreated_4124">
+    <value>Нет процессов. Запустите или присоедините процесс, чтобы начать сеанс отладки.</value>
+  </data>
+<data name="Recreated_4125">
+    <value>Поиск потоков (-i ID, -m Управляемый, -cat Категория, -n Имя, -o Расположение, -s Состояние, -p Процесс)</value>
+  </data>
+<data name="Recreated_4126">
+    <value>Идентификатор</value>
+  </data>
+<data name="Recreated_4127">
+    <value>Управляемый</value>
+  </data>
+<data name="Recreated_4128">
+    <value>Состояние</value>
+  </data>
+<data name="Recreated_4129">
+    <value>Процесс</value>
+  </data>
+<data name="Recreated_4130">
+    <value>Переключиться на поток</value>
+  </data>
+<data name="Recreated_4131">
+    <value>Переименовать (отображаемый псевдоним)…</value>
+  </data>
+<data name="Recreated_4132">
+    <value>Копировать все</value>
+  </data>
+<data name="Recreated_4133">
+    <value>Заморозить поток</value>
+  </data>
+<data name="Recreated_4134">
+    <value>Заморозить этот поток (требуется возможность адаптера supportsFreezeThread; отправляет DAP-запрос freezeThread с threadId).</value>
+  </data>
+<data name="Recreated_4135">
+    <value>Разморозить поток</value>
+  </data>
+<data name="Recreated_4136">
+    <value>Разморозить этот поток (требуется возможность адаптера supportsThawThread; отправляет DAP-запрос thawThread с threadId).</value>
+  </data>
+<data name="Recreated_4137">
+    <value>Нет потоков. Потоки появляются, когда отлаживаемая программа приостанавливается.</value>
+  </data>
+<data name="Recreated_4138">
+    <value>Отображение ▾</value>
+  </data>
+<data name="Recreated_4139">
+    <value>Параметры отображения стека вызовов (сохраняется)</value>
+  </data>
+<data name="Recreated_4140">
+    <value>Тип возврата (с сопоставлением токенов)</value>
+  </data>
+<data name="Recreated_4141">
+    <value>Смещение указателя инструкции</value>
+  </data>
+<data name="Recreated_4142">
+    <value>Поиск в стеке вызовов (функция, файл, модуль)</value>
+  </data>
+<data name="Recreated_4143">
+    <value>Переключиться на кадр</value>
+  </data>
+<data name="Recreated_4144">
+    <value>Перейти к исходному коду</value>
+  </data>
+<data name="Recreated_4145">
+    <value>Перейти к исходному коду (новая вкладка)</value>
+  </data>
+<data name="Recreated_4146">
+    <value>Перейти к дизассемблированному коду (резервный IL)</value>
+  </data>
+<data name="Recreated_4147">
+    <value>Добавить / переключить точку останова</value>
+  </data>
+<data name="Recreated_4148">
+    <value>Задать следующую инструкцию</value>
+  </data>
+<data name="Recreated_4149">
+    <value>Раскрутить до кадра</value>
+  </data>
+<data name="Recreated_4150">
+    <value>Изменить и продолжить</value>
+  </data>
+<data name="Recreated_4151">
+    <value>Показывать смещение указателя инструкции</value>
+  </data>
+<data name="Recreated_4152">
+    <value>Шестнадцатеричное отображение</value>
+  </data>
+<data name="Recreated_4153">
+    <value>Разделители цифр</value>
+  </data>
+<data name="Recreated_4154">
+    <value>Visual Basic</value>
+  </data>
+<data name="Recreated_4155">
+    <value>Нет стека вызовов. Приостановитесь на точке останова или выполните шаг, чтобы увидеть кадры.</value>
+  </data>
+<data name="Recreated_4156">
+    <value>Переменные</value>
+  </data>
+<data name="Recreated_4157">
+    <value>Обновить локальные переменные, контрольные значения, автоматические и статические поля</value>
+  </data>
+<data name="Recreated_4158">
+    <value>Сохранить в файл…</value>
+  </data>
+<data name="Recreated_4159">
+    <value>Сохранить переменные и контрольные значения в текстовый файл</value>
+  </data>
+<data name="Recreated_4160">
+    <value>Локальные</value>
+  </data>
+<data name="Recreated_4161">
+    <value>Копировать имя</value>
+  </data>
+<data name="Recreated_4162">
+    <value>Добавить в контрольные значения</value>
+  </data>
+<data name="Recreated_4163">
+    <value>Изменить значение…</value>
+  </data>
+<data name="Recreated_4164">
+    <value>Развернуть</value>
+  </data>
+<data name="Recreated_4165">
+    <value>Свернуть</value>
+  </data>
+<data name="Recreated_4166">
+    <value>Развернуть все</value>
+  </data>
+<data name="Recreated_4167">
+    <value>Свернуть все</value>
+  </data>
+<data name="Recreated_4168">
+    <value>Показывать только открытые элементы</value>
+  </data>
+<data name="Recreated_4169">
+    <value>Показывать необработанные локальные переменные</value>
+  </data>
+<data name="Recreated_4170">
+    <value>Полная строка</value>
+  </data>
+<data name="Recreated_4171">
+    <value>Показывать необработанную структуру объектов</value>
+  </data>
+<data name="Recreated_4172">
+    <value>Показать в памяти</value>
+  </data>
+<data name="Recreated_4173">
+    <value>Переключить показ только открытых элементов</value>
+  </data>
+<data name="Recreated_4174">
+    <value>Переключить показ необработанных локальных переменных</value>
+  </data>
+<data name="Recreated_4175">
+    <value>Переключить полную строку</value>
+  </data>
+<data name="Recreated_4176">
+    <value>Переключить показ необработанной структуры объектов</value>
+  </data>
+<data name="Recreated_4177">
+    <value>Переключить шестнадцатеричное отображение</value>
+  </data>
+<data name="Recreated_4178">
+    <value>Переключить разделители цифр</value>
+  </data>
+<data name="Recreated_4179">
+    <value>Прочитать память по адресу переменной (DAP readMemory при поддержке, иначе резервный вариант ClrMD).</value>
+  </data>
+<data name="Recreated_4180">
+    <value>Нет переменных. Приостановитесь на точке останова или выполните шаг, чтобы проверить локальные переменные и аргументы.</value>
+  </data>
+<data name="Recreated_4181">
+    <value>Автоматические (производные)</value>
+  </data>
+<data name="Recreated_4182">
+    <value>Нет производных автоматических переменных. Автоматические переменные вычисляют имена из текущего оператора и локальных переменных в выбранном кадре (помечаются как производные).</value>
+  </data>
+<data name="Recreated_4183">
+    <value>Статические поля еще не вычислены. Приостановитесь в кадре с загруженными сборками рабочей области, затем обновите.</value>
+  </data>
+<data name="Recreated_4184">
+    <value>Щелкните правой кнопкой для действий</value>
+  </data>
+<data name="Recreated_4185">
+    <value>Выражение (например, a + b)</value>
+  </data>
+<data name="Recreated_4186">
+    <value>Копировать выражение</value>
+  </data>
+<data name="Recreated_4187">
+    <value>Вставить выражение</value>
+  </data>
+<data name="Recreated_4188">
+    <value>Вычислить</value>
+  </data>
+<data name="Recreated_4189">
+    <value>Вычислить выражение в выбранном кадре (Enter)</value>
+  </data>
+<data name="Recreated_4190">
+    <value>Здесь появится результат вычисления. Нажмите Enter в поле, чтобы вычислить.</value>
+  </data>
+<data name="Recreated_4191">
+    <value>Контрольные значения</value>
+  </data>
+<data name="Recreated_4192">
+    <value>Списки контрольных значений 1–4 (сохраняются в AppSettings)</value>
+  </data>
+<data name="Recreated_4193">
+    <value>Контрольные значения 1</value>
+  </data>
+<data name="Recreated_4194">
+    <value>Контрольные значения 2</value>
+  </data>
+<data name="Recreated_4195">
+    <value>Контрольные значения 3</value>
+  </data>
+<data name="Recreated_4196">
+    <value>Контрольные значения 4</value>
+  </data>
+<data name="Recreated_4197">
+    <value>Пересчитать все</value>
+  </data>
+<data name="Recreated_4198">
+    <value>Пересчитать все контрольные значения во всех списках 1–4</value>
+  </data>
+<data name="Recreated_4199">
+    <value>Очистить</value>
+  </data>
+<data name="Recreated_4200">
+    <value>Очистить активный список контрольных значений</value>
+  </data>
+<data name="Recreated_4201">
+    <value>Пересчитать</value>
+  </data>
+<data name="Recreated_4202">
+    <value>Изменить выражение…</value>
+  </data>
+<data name="Recreated_4203">
+    <value>Изменить результат…</value>
+  </data>
+<data name="Recreated_4204">
+    <value>Добавить контрольное значение в активный список</value>
+  </data>
+<data name="Recreated_4205">
+    <value>Читать память через DAP readMemory, если адаптер объявляет поддержку supportsReadMemoryRequest.</value>
+  </data>
+<data name="Recreated_4206">
+    <value>Удалить контрольное значение</value>
+  </data>
+<data name="Recreated_4207">
+    <value>✎</value>
+  </data>
+<data name="Recreated_4208">
+    <value>Изменить контрольное выражение</value>
+  </data>
+<data name="Recreated_4209">
+    <value>Удалить контрольное значение</value>
+  </data>
+<data name="Recreated_4210">
+    <value>В этом списке нет контрольных значений. Вычислите выражение или добавьте переменную в контрольные значения (списки сохраняются между окнами).</value>
+  </data>
+<data name="Recreated_4211">
+    <value>Скопировать видимый вывод в буфер обмена</value>
+  </data>
+<data name="Recreated_4212">
+    <value>Очистить журнал вывода</value>
+  </data>
+<data name="Recreated_4213">
+    <value>стандартный вывод</value>
+  </data>
+<data name="Recreated_4214">
+    <value>вывод ошибок</value>
+  </data>
+<data name="Recreated_4215">
+    <value>отладчик</value>
+  </data>
+<data name="Recreated_4216">
+    <value>модули</value>
+  </data>
+<data name="Recreated_4217">
+    <value>потоки</value>
+  </data>
+<data name="Recreated_4218">
+    <value>процесс</value>
+  </data>
+<data name="Recreated_4219">
+    <value>исключения</value>
+  </data>
+<data name="Recreated_4220">
+    <value>загрузка модуля</value>
+  </data>
+<data name="Recreated_4221">
+    <value>выгрузка модуля</value>
+  </data>
+<data name="Recreated_4222">
+    <value>фильтр шагов</value>
+  </data>
+<data name="Recreated_4223">
+    <value>MDA</value>
+  </data>
+<data name="Recreated_4224">
+    <value>завершение процесса</value>
+  </data>
+<data name="Recreated_4225">
+    <value>завершение потока</value>
+  </data>
+<data name="Recreated_4226">
+    <value>Здесь появляются вывод программы и сообщения отладчика.</value>
+  </data>
+<data name="Recreated_4227">
+    <value>Память 1–4 (каждый процесс хранит свои четыре буфера)</value>
+  </data>
+<data name="Recreated_4228">
+    <value>локальный буфер</value>
+  </data>
+<data name="Recreated_4229">
+    <value>Адрес</value>
+  </data>
+<data name="Recreated_4230">
+    <value>0x7f...</value>
+  </data>
+<data name="Recreated_4231">
+    <value>Байты</value>
+  </data>
+<data name="Recreated_4232">
+    <value>Перейти</value>
+  </data>
+<data name="Recreated_4233">
+    <value>Прочитать память запущенного процесса по адресу (DAP readMemory при поддержке, иначе чтение памяти через ClrMD/ОС)</value>
+  </data>
+<data name="Recreated_4234">
+    <value>Модули</value>
+  </data>
+<data name="Recreated_4235">
+    <value>Загрузить диапазоны базы/размера загруженных модулей через ClrMD</value>
+  </data>
+<data name="Recreated_4236">
+    <value>Диапазоны модулей (ClrMD)</value>
+  </data>
+<data name="Recreated_4237">
+    <value>Шестнадцатеричные байты (4D 5A) или текст</value>
+  </data>
+<data name="Recreated_4238">
+    <value>◀</value>
+  </data>
+<data name="Recreated_4239">
+    <value>Найти предыдущее вхождение</value>
+  </data>
+<data name="Recreated_4240">
+    <value>Найти следующее вхождение</value>
+  </data>
+<data name="Recreated_4241">
+    <value>Копировать выделенные байты памяти</value>
+  </data>
+<data name="Recreated_4242">
+    <value>Сохранить…</value>
+  </data>
+<data name="Recreated_4243">
+    <value>Сохранить буфер памяти в файл</value>
+  </data>
+<data name="Recreated_4244">
+    <value>Введите адрес выше и нажмите «Перейти» или используйте «Показать в памяти» для переменной или модуля. Изменения записываются обратно в отлаживаемую программу, если движок поддерживает запись памяти; иначе они остаются в этом локальном буфере.</value>
+  </data>
+<data name="Recreated_4245">
+    <value>Дизассемблировать машинную память по адресу (DAP disassemble при поддержке, иначе ClrMD + Iced.Intel)</value>
+  </data>
+<data name="Recreated_4246">
+    <value>Текущий кадр</value>
+  </data>
+<data name="Recreated_4247">
+    <value>Дизассемблировать по указателю инструкции выбранного кадра; если машинного IP нет, показать управляемый IL с меткой IL (managed)</value>
+  </data>
+<data name="Recreated_4248">
+    <value>Нажмите «Текущий кадр» (или введите адрес), чтобы дизассемблировать. Если машинный указатель инструкции отсутствует, управляемый IL явно показывается как IL (managed).</value>
+  </data>
+<data name="Recreated_4249">
+    <value>Процессы: один процесс netcoredbg на цель. Заморозка/разморозка зависят от возможностей адаптера; «Показать в памяти» использует DAP readMemory с резервным вариантом ClrMD; «Раскрутить до кадра» отключено (нет эквивалента DAP).</value>
+  </data>
+<data name="Recreated_4250">
+    <value>Отладка программы</value>
+  </data>
+<data name="Recreated_4251">
+    <value>Недавние</value>
+  </data>
+<data name="Recreated_4252">
+    <value>Добавить текущую</value>
+  </data>
+<data name="Recreated_4253">
+    <value>Исполняемый файл</value>
+  </data>
+<data name="Recreated_4254">
+    <value>Путь к .dll или исполняемому файлу</value>
+  </data>
+<data name="Recreated_4255">
+    <value>…</value>
+  </data>
+<data name="Recreated_4256">
+    <value>Выбрать программу</value>
+  </data>
+<data name="Recreated_4257">
+    <value>Рабочий каталог</value>
+  </data>
+<data name="Recreated_4258">
+    <value>Выбрать рабочий каталог</value>
+  </data>
+<data name="Recreated_4259">
+    <value>Нет переменных среды</value>
+  </data>
+<data name="Recreated_4260">
+    <value>Изменить переменные среды</value>
+  </data>
+<data name="Recreated_4261">
+    <value>Версия среды выполнения</value>
+  </data>
+<data name="Recreated_4262">
+    <value>Остановиться в</value>
+  </data>
+<data name="Recreated_4263">
+    <value>Использовать исполняемый файл узла</value>
+  </data>
+<data name="Recreated_4264">
+    <value>Исполняемый файл узла dotnet (необязательно)</value>
+  </data>
+<data name="Recreated_4265">
+    <value>Выбрать исполняемый файл узла</value>
+  </data>
+<data name="Recreated_4266">
+    <value>Аргументы узла</value>
+  </data>
+<data name="Recreated_4267">
+    <value>exec</value>
+  </data>
+<data name="Recreated_4268">
+    <value>Тайм-аут</value>
+  </data>
+<data name="Recreated_4269">
+    <value>Агент отладчика</value>
+  </data>
+<data name="Recreated_4270">
+    <value>127.0.0.1</value>
+  </data>
+<data name="Recreated_4271">
+    <value>Порт агента</value>
+  </data>
+<data name="Recreated_4272">
+    <value>Порт агента отладчика (0 = выбрать свободный порт)</value>
+  </data>
+<data name="Recreated_4273">
+    <value>Процесс уже приостановлен</value>
+  </data>
+<data name="Recreated_4274">
+    <value>Исполняемый файл Mono</value>
+  </data>
+<data name="Recreated_4275">
+    <value>mono (PATH) или полный путь (необязательно)</value>
+  </data>
+<data name="Recreated_4276">
+    <value>Выбрать исполняемый файл mono</value>
+  </data>
+<data name="Recreated_4277">
+    <value>Тайм-аут подключения</value>
+  </data>
+<data name="Recreated_4278">
+    <value>0 (по умолчанию) секунд</value>
+  </data>
+<data name="Recreated_4279">
+    <value>.NET запускается через netcoredbg (Версия среды выполнения сопоставляется с DOTNET_ROLL_FORWARD); Unity/Unity Connect/.NET Framework используют программный отладчик Mono; .NET Framework в Windows использует CLR CorDebug. CreateProcess останавливается как можно раньше, насколько это поддерживает выбранный движок.</value>
+  </data>
+<data name="Recreated_4280">
+    <value>Параметры точки останова</value>
+  </data>
+<data name="Recreated_4281">
+    <value>Остановка на функции (DAP setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4282">
+    <value>Выбрать исходный файл</value>
+  </data>
+<data name="Recreated_4283">
+    <value>Строка</value>
+  </data>
+<data name="Recreated_4284">
+    <value>13</value>
+  </data>
+<data name="Recreated_4285">
+    <value>Функция</value>
+  </data>
+<data name="Recreated_4286">
+    <value>Namespace.Type::Method или Namespace.Type.Method</value>
+  </data>
+<data name="Recreated_4287">
+    <value>Метки через запятую (необязательно)</value>
+  </data>
+<data name="Recreated_4288">
+    <value>Точка останова включена</value>
+  </data>
+<data name="Recreated_4289">
+    <value>Условное выражение</value>
+  </data>
+<data name="Recreated_4290">
+    <value>Выражение, например a &gt; 0</value>
+  </data>
+<data name="Recreated_4291">
+    <value>«Истинно» останавливается, когда выражение истинно; «При изменении» сохраняет значение при первом попадании и останавливается только при его изменении при последующем попадании.</value>
+  </data>
+<data name="Recreated_4292">
+    <value>Счетчик попаданий</value>
+  </data>
+<data name="Recreated_4293">
+    <value>1</value>
+  </data>
+<data name="Recreated_4294">
+    <value>Остановка на N-м попадании (=), на каждом кратном N (Кратно), или на каждом попадании начиная с N (&gt;=). Минимальное значение — 1.</value>
+  </data>
+<data name="Recreated_4295">
+    <value>например, ProcessId == 0x1234 &amp;&amp; ThreadName == "Main Thread"</value>
+  </data>
+<data name="Recreated_4296">
+    <value>Справка по выражению фильтра</value>
+  </data>
+<data name="Recreated_4297">
+    <value>У адаптера DAP netcoredbg нет нативного поля фильтра точки останова. dnSpy Next вычисляет это выражение на стороне клиента при каждом попадании, используя MachineName, ProcessId, ProcessName, ThreadId и ThreadName.</value>
+  </data>
+<data name="Recreated_4298">
+    <value>Сообщение журнала</value>
+  </data>
+<data name="Recreated_4299">
+    <value>Продолжить выполнение</value>
+  </data>
+<data name="Recreated_4300">
+    <value>Сообщение журнала, например a={a}, b={b}</value>
+  </data>
+<data name="Recreated_4301">
+    <value>Справка по сообщению журнала / трассировочной точке</value>
+  </data>
+<data name="Recreated_4302">
+    <value>Параметры исключений</value>
+  </data>
+<data name="Recreated_4303">
+    <value>Поиск: обычный текст или -n Имя / -cat Категория / -c Условия</value>
+  </data>
+<data name="Recreated_4304">
+    <value>Показывать только включенные</value>
+  </data>
+<data name="Recreated_4305">
+    <value>Показывать только включенные исключения</value>
+  </data>
+<data name="Recreated_4306">
+    <value>Сбросить поиск</value>
+  </data>
+<data name="Recreated_4307">
+    <value>Сбросить все критерии поиска, чтобы отображались все исключения</value>
+  </data>
+<data name="Recreated_4308">
+    <value>Справка по синтаксису поиска</value>
+  </data>
+<data name="Recreated_4309">
+    <value>Добавить категорию</value>
+  </data>
+<data name="Recreated_4310">
+    <value>Введите имя типа исключения или десятичный/шестнадцатеричный код 0x для исключений COM/HRESULT</value>
+  </data>
+<data name="Recreated_4311">
+    <value>Добавить</value>
+  </data>
+<data name="Recreated_4312">
+    <value>Добавить исключение в список</value>
+  </data>
+<data name="Recreated_4313">
+    <value>Удалить выбранное исключение из списка</value>
+  </data>
+<data name="Recreated_4314">
+    <value>Изменить условия…</value>
+  </data>
+<data name="Recreated_4315">
+    <value>Изменить условия исключения</value>
+  </data>
+<data name="Recreated_4316">
+    <value>Включить видимые</value>
+  </data>
+<data name="Recreated_4317">
+    <value>Включить все исключения, соответствующие текущим критериям поиска</value>
+  </data>
+<data name="Recreated_4318">
+    <value>Отключить видимые</value>
+  </data>
+<data name="Recreated_4319">
+    <value>Отключить все исключения, соответствующие текущим критериям поиска</value>
+  </data>
+<data name="Recreated_4320">
+    <value>Включить или отключить все исключения, соответствующие текущим критериям поиска</value>
+  </data>
+<data name="Recreated_4321">
+    <value>Останавливаться на всех исключениях (включая обработанные)</value>
+  </data>
+<data name="Recreated_4322">
+    <value>Поиск поддерживает -n Имя, -cat Категория, -c Условия и отрицание -option!.</value>
+  </data>
+<data name="Recreated_4323">
+    <value>Восстановить значения по умолчанию</value>
+  </data>
+<data name="Recreated_4324">
+    <value>Восстановить список к настройкам по умолчанию</value>
+  </data>
+<data name="Recreated_4325">
+    <value>Останавливаться при возникновении</value>
+  </data>
+<data name="Recreated_4326">
+    <value>Тип исключения</value>
+  </data>
+<data name="Recreated_4327">
+    <value>Условия</value>
+  </data>
+<data name="Recreated_4328">
+    <value>Останавливаться при возникновении этого исключения (даже если оно перехвачено)</value>
+  </data>
+<data name="Recreated_4329">
+    <value>Ни один тип исключения не соответствует фильтру поиска.</value>
+  </data>
+<data name="Recreated_4330">
+    <value>Изменения сразу применяются к активному сеансу отладки и используются при следующем запуске. Дважды щелкните исключение, чтобы изменить условия.</value>
+  </data>
+<data name="Recreated_4331">
+    <value>Поиск: обычный текст или -n Имя / -p Путь / -s Состояние символов / -v Версия</value>
+  </data>
+<data name="Recreated_4332">
+    <value>По возрастанию</value>
+  </data>
+<data name="Recreated_4333">
+    <value>Состояние символов</value>
+  </data>
+<data name="Recreated_4334">
+    <value>Оптимизирован</value>
+  </data>
+<data name="Recreated_4335">
+    <value>Пользовательский код</value>
+  </data>
+<data name="Recreated_4336">
+    <value>Размер</value>
+  </data>
+<data name="Recreated_4337">
+    <value>Порядок загрузки</value>
+  </data>
+<data name="Recreated_4338">
+    <value>Копировать имя файла</value>
+  </data>
+<data name="Recreated_4339">
+    <value>Открыть содержащую папку</value>
+  </data>
+<data name="Recreated_4340">
+    <value>Перейти к модулю</value>
+  </data>
+<data name="Recreated_4341">
+    <value>Загрузить модуль</value>
+  </data>
+<data name="Recreated_4342">
+    <value>Открыть модуль из памяти</value>
+  </data>
+<data name="Recreated_4343">
+    <value>Загрузить все</value>
+  </data>
+<data name="Recreated_4344">
+    <value>Сохранить модуль…</value>
+  </data>
+<data name="Recreated_4345">
+    <value>Память 1</value>
+  </data>
+<data name="Recreated_4346">
+    <value>Память 2</value>
+  </data>
+<data name="Recreated_4347">
+    <value>Память 3</value>
+  </data>
+<data name="Recreated_4348">
+    <value>Память 4</value>
+  </data>
+<data name="Recreated_4349">
+    <value>Модули пока не загружены.</value>
+  </data>
+<data name="Recreated_4350">
+    <value>Точки останова модулей (шаблоны: NamePattern / PathPattern; сохраняются в AppSettings)</value>
+  </data>
+<data name="Recreated_4351">
+    <value>Импорт XML…</value>
+  </data>
+<data name="Recreated_4352">
+    <value>Экспорт XML…</value>
+  </data>
+<data name="Recreated_4353">
+    <value>Включено</value>
+  </data>
+<data name="Recreated_4354">
+    <value>Шаблон модуля (*.dll)</value>
+  </data>
+<data name="Recreated_4355">
+    <value>Шаблон пути (необязательно)</value>
+  </data>
+<data name="Recreated_4356">
+    <value>Порядок</value>
+  </data>
+<data name="Recreated_4357">
+    <value>Порядок сортировки</value>
+  </data>
+<data name="Recreated_4358">
+    <value>Type::.cctor</value>
+  </data>
+<data name="Recreated_4359">
+    <value>Динамический</value>
+  </data>
+<data name="Recreated_4360">
+    <value>В памяти</value>
+  </data>
+<data name="Recreated_4361">
+    <value>Загружен</value>
+  </data>
+<data name="Recreated_4362">
+    <value>Порядок загрузки</value>
+  </data>
+<data name="Recreated_4363">
+    <value>Домен приложения</value>
+  </data>
+<data name="Recreated_4364">
+    <value>шаблон</value>
+  </data>
+<data name="Recreated_4365">
+    <value>Присоединиться к процессу</value>
+  </data>
+<data name="Recreated_4366">
+    <value>Поиск: обычный текст или -p Процесс / -i ID / -t Заголовок / -T Тип / -a Архитектура / -f Имя файла / -c Командная строка</value>
+  </data>
+<data name="Recreated_4367">
+    <value>Только управляемые</value>
+  </data>
+<data name="Recreated_4368">
+    <value>Показывать только управляемые процессы .NET, обнаруженные через /proc/PID/maps и exe</value>
+  </data>
+<data name="Recreated_4369">
+    <value>Заголовок</value>
+  </data>
+<data name="Recreated_4370">
+    <value>Архитектура</value>
+  </data>
+<data name="Recreated_4371">
+    <value>Имя файла</value>
+  </data>
+<data name="Recreated_4372">
+    <value>Командная строка</value>
+  </data>
+<data name="Recreated_4373">
+    <value>Ни один запущенный процесс не соответствует фильтру.</value>
+  </data>
+<data name="Recreated_4374">
+    <value>ℹ</value>
+  </data>
+<data name="Recreated_4375">
+    <value>Изменить условия</value>
+  </data>
+<data name="Recreated_4376">
+    <value>И</value>
+  </data>
+<data name="Recreated_4377">
+    <value>Имя модуля, например MyAssembly.dll</value>
+  </data>
+<data name="Recreated_4378">
+    <value>Удалить это условие</value>
+  </data>
+<data name="Recreated_4379">
+    <value>Условий нет. Нажмите «Добавить условие», чтобы добавить условие имени модуля.</value>
+  </data>
+<data name="Recreated_4380">
+    <value>Условия модулей проверяются на стороне клиента в dnSpy Next после остановки на исключении (вычисляет $exception и автоматически продолжает выполнение при невыполнении условия); фильтры netcoredbg DAP поддерживают только точные имена типов исключений.</value>
+  </data>
+<data name="Recreated_4381">
+    <value>Добавить условие</value>
+  </data>
+<data name="Recreated_4382">
+    <value>Переменные среды</value>
+  </data>
+<data name="Recreated_4383">
+    <value>Добавить несколько: KEY1=value1;KEY2="quoted;value";</value>
+  </data>
+<data name="Recreated_4384">
+    <value>Добавить несколько</value>
+  </data>
+<data name="Recreated_4385">
+    <value>Разобрать одну или несколько записей KEY=value, разделенных ';' (значения в кавычках могут содержать ';')</value>
+  </data>
+<data name="Recreated_4386">
+    <value>Ключ</value>
+  </data>
+<data name="Recreated_4387">
+    <value>ИМЯ</value>
+  </data>
+<data name="Recreated_4388">
+    <value>значение</value>
+  </data>
+<data name="Recreated_4389">
+    <value>Переменных среды нет. Нажмите «Добавить», чтобы создать одну.</value>
+  </data>
+<data name="Recreated_4390">
+    <value>Сбросить к исходным</value>
+  </data>
+<data name="Recreated_4391">
+    <value>Справка по поиску</value>
+  </data>
+<data name="Recreated_4392">
+    <value>Справка по выражению фильтра</value>
+  </data>
+<data name="Recreated_4393">
+    <value>Справка по сообщению журнала</value>
+  </data>
+<data name="Recreated_4394">
+    <value>Упрощение отладки образа</value>
+  </data>
+<data name="Recreated_4395">
+    <value>В рабочую область загружено модулей: {0}.</value>
+  </data>
+<data name="Recreated_4396">
+    <value>Диалоги файлов рабочей области недоступны в этом окне.</value>
+  </data>
+<data name="Recreated_4397">
+    <value>Импорт точек останова модулей</value>
+  </data>
+<data name="Recreated_4398">
+    <value>Импортировано точек останова модулей: {0}.</value>
+  </data>
+<data name="Recreated_4399">
+    <value>Сбой импорта: {0}</value>
+  </data>
+<data name="Recreated_4400">
+    <value>Экспорт точек останова модулей</value>
+  </data>
+<data name="Recreated_4401">
+    <value>Экспортировано точек останова модулей: {0} в {1}.</value>
+  </data>
+<data name="Recreated_4402">
+    <value>Сбой экспорта: {0}</value>
+  </data>
+<data name="Recreated_4403">
+    <value>Открыть панель «Память» по этому адресу (DAP readMemory при поддержке, иначе резервный вариант ClrMD).</value>
+  </data>
+<data name="Recreated_4404">
+    <value>Показ в памяти недоступен: у этой переменной нет адреса памяти (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4405">
+    <value>Нет буфера памяти для сохранения.</value>
+  </data>
+<data name="Recreated_4406">
+    <value>Сохранить память</value>
+  </data>
+<data name="Recreated_4407">
+    <value>Сбой сохранения: {0}</value>
+  </data>
+<data name="Recreated_4408">
+    <value>Экспорт точек останова</value>
+  </data>
+<data name="Recreated_4409">
+    <value>Экспортировано в {0}.</value>
+  </data>
+<data name="Recreated_4410">
+    <value>Открыт исходный файл {0}:{1}.</value>
+  </data>
+<data name="Recreated_4411">
+    <value>Не удалось открыть исходный файл {0}:{1}.</value>
+  </data>
+<data name="Recreated_4412">
+    <value>Не удалось перейти к исходному коду: {0}</value>
+  </data>
+<data name="Recreated_4413">
+    <value>Выполнение до курсора требует открытого документа, сопоставляющего строку исходного кода кадра.</value>
+  </data>
+<data name="Recreated_4414">
+    <value>Сбой выполнения до курсора: {0}</value>
+  </data>
+<data name="Recreated_4415">
+    <value>Среда обновлена ({0}).</value>
+  </data>
+<data name="Recreated_4416">
+    <value>Экспорт выбранных точек останова</value>
+  </data>
+<data name="Recreated_4417">
+    <value>Экспорт подходящих точек останова</value>
+  </data>
+<data name="Recreated_4418">
+    <value>Импорт точек останова</value>
+  </data>
+<data name="Recreated_4419">
+    <value>Задание следующей инструкции требует выбранного кадра стека с расположением в исходном коде.</value>
+  </data>
+<data name="Recreated_4420">
+    <value>Целевая строка исходного кода в {0} (в настоящее время остановлено на строке {1}):</value>
+  </data>
+<data name="Recreated_4421">
+    <value>строка</value>
+  </data>
+<data name="Recreated_4422">
+    <value>Введите положительный номер строки для задания следующей инструкции.</value>
+  </data>
+<data name="Recreated_4423">
+    <value>Переименовать поток</value>
+  </data>
+<data name="Recreated_4424">
+    <value>Отображаемый псевдоним для потока #{0} ({1}):</value>
+  </data>
+<data name="Recreated_4425">
+    <value>псевдоним (пусто для очистки)</value>
+  </data>
+<data name="Recreated_4426">
+    <value>Выполнение до курсора требует интеграции с открытым главным окном.</value>
+  </data>
+<data name="Recreated_4427">
+    <value>Изменить результат контрольного значения</value>
+  </data>
+<data name="Recreated_4428">
+    <value>Новый результат для «{0}»:</value>
+  </data>
+<data name="Recreated_4429">
+    <value>Изменить выражение контрольного значения</value>
+  </data>
+<data name="Recreated_4430">
+    <value>Выражение для контрольного значения «{0}»:</value>
+  </data>
+<data name="Recreated_4431">
+    <value>выражение</value>
+  </data>
+<data name="Recreated_4432">
+    <value>Сохранить переменные</value>
+  </data>
+<data name="Recreated_4433">
+    <value>Переменные сохранены в {0}.</value>
+  </data>
+<data name="Recreated_4434">
+    <value>Сбой сохранения переменных: {0}</value>
+  </data>
+<data name="Recreated_4435">
+    <value>Изменить значение</value>
+  </data>
+<data name="Recreated_4436">
+    <value>Новое значение для {0} (текущее: {1}):</value>
+  </data>
+<data name="Recreated_4437">
+    <value>Используйте -option! &lt;text&gt;, чтобы сопоставить все, что НЕ содержит текст (например, -{0}! &lt;text&gt;).</value>
+  </data>
+<data name="Recreated_4438">
+    <value>Префиксные токены вида p:&lt;text&gt; принимаются как синонимы -p &lt;text&gt;.</value>
+  </data>
+<data name="Recreated_4439">
+    <value>Остановка на функции</value>
+  </data>
+<data name="Recreated_4440">
+    <value>(нет функции)</value>
+  </data>
+<data name="Recreated_4441">
+    <value>(нет файла)</value>
+  </data>
+<data name="Recreated_4442">
+    <value>Истинно</value>
+  </data>
+<data name="Recreated_4443">
+    <value>При изменении</value>
+  </data>
+<data name="Recreated_4444">
+    <value>Кратно</value>
+  </data>
+<data name="Recreated_4445">
+    <value>Пример: $CALLERTOKEN: string: {s}</value>
+  </data>
+<data name="Recreated_4446">
+    <value>Используйте {xxx} для вычисления выражения xxx</value>
+  </data>
+<data name="Recreated_4447">
+    <value>Управляющие последовательности: \\ \$ \{ \} \a \b \f \n \r \t \v</value>
+  </data>
+<data name="Recreated_4448">
+    <value>Можно использовать следующие ключевые слова:</value>
+  </data>
+<data name="Recreated_4449">
+    <value>Заполнители {expression} вычисляются в текущем кадре. $PID, $PNAME, $TID, $TNAME, $FUNCTION, $CALLER и $CALLSTACK форматируются на стороне клиента из активного сеанса отладки; $ADDRESS*, $ADID, $BPADDR и $MID не имеют эквивалента DAP и выводят пустую строку.</value>
+  </data>
+<data name="Recreated_4450">
+    <value>Записывает сообщение (со значениями {expression}, вычисленными в текущем кадре) на панель «Вывод» и продолжает выполнение.</value>
+  </data>
+<data name="Recreated_4451">
+    <value>Записывает сообщение и останавливается на точке останова (остановиться и вывести сообщение).</value>
+  </data>
+<data name="Recreated_4452">
+    <value>Введите имя функции (например, Namespace.Type::Method или Namespace.Type.Method).</value>
+  </data>
+<data name="Recreated_4453">
+    <value>Имена функций не могут содержать пробелы.</value>
+  </data>
+<data name="Recreated_4454">
+    <value>Введите путь к исходному файлу.</value>
+  </data>
+<data name="Recreated_4455">
+    <value>Строка должна быть положительным числом.</value>
+  </data>
+<data name="Recreated_4456">
+    <value>Введите выражение условия или снимите флажок «Условное выражение».</value>
+  </data>
+<data name="Recreated_4457">
+    <value>Счетчик попаданий должен быть положительным целым числом (например, 3).</value>
+  </data>
+<data name="Recreated_4458">
+    <value>Введите сообщение журнала или снимите флажок «Сообщение журнала».</value>
+  </data>
+<data name="Recreated_4459">
+    <value>Сообщение журнала: {0}</value>
+  </data>
+<data name="Recreated_4460">
+    <value>1 переменная среды</value>
+  </data>
+<data name="Recreated_4461">
+    <value>Переменных среды: {0}</value>
+  </data>
+<data name="Recreated_4462">
+    <value>Недопустимая строка среды.</value>
+  </data>
+<data name="Recreated_4463">
+    <value>Имена переменных среды не могут быть пустыми.</value>
+  </data>
+<data name="Recreated_4464">
+    <value>Имя переменной среды «{0}» не может содержать '='.</value>
+  </data>
+<data name="Recreated_4465">
+    <value>Имя переменной среды «{0}» не может содержать пробелы.</value>
+  </data>
+<data name="Recreated_4466">
+    <value>Повторяющаяся переменная среды «{0}».</value>
+  </data>
+<data name="Recreated_4467">
+    <value>Не останавливаться</value>
+  </data>
+<data name="Recreated_4468">
+    <value>Создание процесса</value>
+  </data>
+<data name="Recreated_4469">
+    <value>Точка входа</value>
+  </data>
+<data name="Recreated_4470">
+    <value>Модуль .cctor или точка входа</value>
+  </data>
+<data name="Recreated_4471">
+    <value>Автоопределение</value>
+  </data>
+<data name="Recreated_4472">
+    <value>Движок отладки: программы .NET запускаются через адаптер DAP netcoredbg (узел dotnet).</value>
+  </data>
+<data name="Recreated_4473">
+    <value>Движок отладки: программы .NET Framework отлаживаются через движок Windows CLR CorDebug.</value>
+  </data>
+<data name="Recreated_4474">
+    <value>Движок отладки: сборки .NET Framework работают на Mono и отлаживаются через программный отладчик Mono.</value>
+  </data>
+<data name="Recreated_4475">
+    <value>Движок отладки: запускает проигрыватель Unity с переменными среды агента отладчика Mono (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) и подключается к его программному отладчику.</value>
+  </data>
+<data name="Recreated_4476">
+    <value>Движок отладки: подключается к работающему агенту отладчика Unity/Mono (порт по умолчанию 55555, порт исправленного Unity mono.dll).</value>
+  </data>
+<data name="Recreated_4477">
+    <value>Этот движок отладки недоступен в данной сборке.</value>
+  </data>
+<data name="Recreated_4478">
+    <value>Запускает программу без остановки при входе.</value>
+  </data>
+<data name="Recreated_4479">
+    <value>Останавливается в точке входа программы (stopAtEntry=true / запуск виртуальной машины).</value>
+  </data>
+<data name="Recreated_4480">
+    <value>Останавливается при создании процесса: движок отладки приостанавливается как можно раньше (событие создания процесса для CorDebug/Mono, самая ранняя остановка запуска для netcoredbg).</value>
+  </data>
+<data name="Recreated_4481">
+    <value>Останавливается при входе (stopAtEntry=true) и устанавливает реальную точку останова функции в точке входа программы / .cctor модуля, полученную из метаданных рабочей области.</value>
+  </data>
+<data name="Recreated_4482">
+    <value>(не задано)</value>
+  </data>
+<data name="Recreated_4483">
+    <value>Введите путь к программе (.dll или исполняемому файлу).</value>
+  </data>
+<data name="Recreated_4484">
+    <value>Файл не существует</value>
+  </data>
+<data name="Recreated_4485">
+    <value>Недопустимый путь к программе: {0}</value>
+  </data>
+<data name="Recreated_4486">
+    <value>Путь к программе указывает на каталог, а не на программу.</value>
+  </data>
+<data name="Recreated_4487">
+    <value>Программа не найдена: {0}</value>
+  </data>
+<data name="Recreated_4488">
+    <value>Недопустимый путь к узлу: {0}</value>
+  </data>
+<data name="Recreated_4489">
+    <value>Исполняемый файл узла не найден: {0}</value>
+  </data>
+<data name="Recreated_4490">
+    <value>Рабочий каталог не найден: {0}</value>
+  </data>
+<data name="Recreated_4491">
+    <value>Недопустимый рабочий каталог: {0}</value>
+  </data>
+<data name="Recreated_4492">
+    <value>Тайм-аут должен быть неотрицательным целым числом секунд.</value>
+  </data>
+<data name="Recreated_4493">
+    <value>Порт подключения должен быть от 0 (авто) до 65535.</value>
+  </data>
+<data name="Recreated_4494">
+    <value>Unity Connect требует положительный порт подключения (по умолчанию 55555).</value>
+  </data>
+<data name="Recreated_4495">
+    <value>Введите адрес агента отладчика (например, 127.0.0.1).</value>
+  </data>
+<data name="Recreated_4496">
+    <value>Исполняемый файл Mono не найден: {0}</value>
+  </data>
+<data name="Recreated_4497">
+    <value>Недопустимый путь к исполняемому файлу mono: {0}</value>
+  </data>
+<data name="Recreated_4498">
+    <value>64-разрядная</value>
+  </data>
+<data name="Recreated_4499">
+    <value>32-разрядная</value>
+  </data>
+<data name="Recreated_4500">
+    <value>Несовпадение архитектуры: программа — {0}, а узел отладчика — {1}.</value>
+  </data>
+<data name="Recreated_4501">
+    <value>Файл не является допустимым образом PE.</value>
+  </data>
+<data name="Recreated_4502">
+    <value>Программа не содержит заголовок CLR; netcoredbg отлаживает только управляемые сборки .NET.</value>
+  </data>
+<data name="Recreated_4503">
+    <value>Имя модуля равно</value>
+  </data>
+<data name="Recreated_4504">
+    <value>Имя модуля не равно</value>
+  </data>
+<data name="Recreated_4505">
+    <value> И </value>
+  </data>
+<data name="Recreated_4506">
+    <value>Условий нет. Условия «Имя модуля равно/не равно» проверяются на стороне клиента в dnSpy Next после остановки на исключении; фильтры netcoredbg DAP поддерживают только полные имена типов исключений.</value>
+  </data>
+<data name="Recreated_4507">
+    <value>{0}
+Условия модулей проверяются на стороне клиента в dnSpy Next (вычисление $exception после остановки и автоматическое продолжение при невыполнении условия); фильтры netcoredbg DAP поддерживают только полные имена типов исключений.</value>
+  </data>
+<data name="Recreated_4508">
+    <value>Код исключения (например, 0x80004005 или -2147467259)</value>
+  </data>
+<data name="Recreated_4509">
+    <value>Имя типа исключения (например, System.ArgumentException)</value>
+  </data>
+<data name="Recreated_4510">
+    <value>Включено типов исключений: {0} из {1}</value>
+  </data>
+<data name="Recreated_4511">
+    <value>Типов: {0}</value>
+  </data>
+<data name="Recreated_4512">
+    <value>{0} из {1} типов</value>
+  </data>
+<data name="Recreated_4513">
+    <value>Поиск исключения</value>
+  </data>
+<data name="Recreated_4514">
+    <value>Адаптер: фильтр «all» останавливается на каждом возникшем исключении (включая перехваченные). Условия для отдельных исключений хранятся в модели, но не поддерживаются DAP netcoredbg.</value>
+  </data>
+<data name="Recreated_4515">
+    <value>Адаптер: фильтры типов исключений поддерживаются через filterOptions (фильтры: {0}). Отмеченные типы останавливают выполнение при возникновении (даже если перехвачены). Условия модулей для отдельных типов проверяются на стороне клиента в dnSpy Next после остановки (вычисление $exception + автопродолжение).</value>
+  </data>
+<data name="Recreated_4516">
+    <value>Адаптер: filterOptions (фильтры исключений по типам) не поддерживаются этим адаптером. Доступен только фильтр «all».</value>
+  </data>
+<data name="Recreated_4517">
+    <value>Возможности адаптера считываются при запуске сеанса отладки. netcoredbg поддерживает фильтры исключений по типам (filterId "all" + полное имя типа) и фильтр «all»; детализированные условия не поддерживаются.</value>
+  </data>
+<data name="Recreated_4518">
+    <value>Введите код исключения (например, 0x80004005).</value>
+  </data>
+<data name="Recreated_4519">
+    <value>Введите имя типа исключения (например, System.ArgumentException).</value>
+  </data>
+<data name="Recreated_4520">
+    <value>«{0}» уже есть в списке исключений.</value>
+  </data>
+<data name="Recreated_4521">
+    <value>Имена типов исключений не могут содержать пробелы.</value>
+  </data>
+<data name="Recreated_4522">
+    <value>Это не управляемый процесс .NET, Mono, Unity или .NET Framework. Поддерживаемые цели присоединения: CoreCLR (.NET), Mono, проигрыватели/редакторы Unity и процессы Windows .NET Framework CLR.</value>
+  </data>
+<data name="Recreated_4523">
+    <value>Unity (Mono)</value>
+  </data>
+<data name="Recreated_4524">
+    <value>Mono (.NET Framework)</value>
+  </data>
+<data name="Recreated_4525">
+    <value>Управляемый (.NET)</value>
+  </data>
+<data name="Recreated_4526">
+    <value>Машинный</value>
+  </data>
+<data name="Recreated_4527">
+    <value>Выбрано: {0}</value>
+  </data>
+<data name="Recreated_4528">
+    <value>1 процесс</value>
+  </data>
+<data name="Recreated_4529">
+    <value>Процессов: {0}</value>
+  </data>
+<data name="Recreated_4530">
+    <value>{0} из {1} процессов</value>
+  </data>
+<data name="Recreated_4531">
+    <value>Используйте 64-разрядный dnSpy для присоединения к 64-разрядным процессам.</value>
+  </data>
+<data name="Recreated_4532">
+    <value>Используйте 32-разрядный dnSpy для присоединения к 32-разрядным процессам.</value>
+  </data>
+<data name="Recreated_4533">
+    <value>Поиск процесса</value>
+  </data>
+<data name="Recreated_4534">
+    <value>Фильтр сопоставляет столбцы с -p (процесс), -i (ID), -t (заголовок), -T (тип), -a (архитектура), -f (имя файла), -c (командная строка) или обычным текстом. Обновление заново перечисляет запущенные процессы.</value>
+  </data>
+<data name="Recreated_4535">
+    <value>(без имени)</value>
+  </data>
+<data name="Recreated_4536">
+    <value>Да</value>
+  </data>
+<data name="Recreated_4537">
+    <value>Нет</value>
+  </data>
+<data name="Recreated_4538">
+    <value>Открыть {0} из памяти процесса по адресу 0x{1:X}.</value>
+  </data>
+<data name="Recreated_4539">
+    <value>Откройте сеанс отладки и обновите диапазоны модулей, чтобы определить адрес активного модуля.</value>
+  </data>
+<data name="Recreated_4540">
+    <value>Приостановиться при загрузке модуля</value>
+  </data>
+<data name="Recreated_4541">
+    <value>Точка останова функции (.cctor / точка входа)</value>
+  </data>
+<data name="Recreated_4542">
+    <value>Любой</value>
+  </data>
+<data name="Recreated_4543">
+    <value>Модули собираются из событий модулей DAP, пока сеанс отладки активен. Запустите сеанс или присоединитесь к нему, затем нажмите «Обновить».</value>
+  </data>
+<data name="Recreated_4544">
+    <value>Модули собираются из событий модулей DAP (netcoredbg не реализует запрос DAP 'modules': E_NOTIMPL 0x80004001). Адреса/размеры модулей определяются из активного присоединения ClrMD/диапазонов модулей, когда это доступно; отсутствующие поля отображаются как —.</value>
+  </data>
+<data name="Recreated_4545">
+    <value>Поиск модуля</value>
+  </data>
+<data name="Recreated_4546">
+    <value>Открыть {0} по адресу 0x{1:X} в окне памяти; редактируемые буферы записываются обратно, когда движок поддерживает запись памяти.</value>
+  </data>
+<data name="Recreated_4547">
+    <value>Для показа в памяти нужен адрес загруженного модуля. Обновите диапазоны модулей, пока сеанс отладки активен, затем выберите «Память 1–4».</value>
+  </data>
+<data name="Recreated_4548">
+    <value>1 модуль</value>
+  </data>
+<data name="Recreated_4549">
+    <value>Модулей: {0}</value>
+  </data>
+<data name="Recreated_4550">
+    <value>{0} из {1} модулей</value>
+  </data>
+<data name="Recreated_4551">
+    <value>Диапазоны модулей недоступны.</value>
+  </data>
+<data name="Recreated_4552">
+    <value>Определены адреса для {0} из {1} модулей через ClrMD.</value>
+  </data>
+<data name="Recreated_4553">
+    <value>Сбой получения диапазонов модулей: {0}</value>
+  </data>
+<data name="Recreated_4554">
+    <value>У модуля нет пути к файлу.</value>
+  </data>
+<data name="Recreated_4555">
+    <value>Содержащая папка не найдена для {0}.</value>
+  </data>
+<data name="Recreated_4556">
+    <value>Открыта папка {0}.</value>
+  </data>
+<data name="Recreated_4557">
+    <value>Не удалось открыть папку: {0}</value>
+  </data>
+<data name="Recreated_4558">
+    <value>Модуль не выбран.</value>
+  </data>
+<data name="Recreated_4559">
+    <value>Навигация по рабочей области недоступна в этом окне.</value>
+  </data>
+<data name="Recreated_4560">
+    <value>У модуля {0} нет пути для открытия.</value>
+  </data>
+<data name="Recreated_4561">
+    <value>Файл модуля не найден: {0}. Используйте «Открыть модуль из памяти», чтобы загрузить активный образ.</value>
+  </data>
+<data name="Recreated_4562">
+    <value>Не удалось загрузить модуль {0} в рабочую область.</value>
+  </data>
+<data name="Recreated_4563">
+    <value>Модуль {0} не загружен в рабочую область.</value>
+  </data>
+<data name="Recreated_4564">
+    <value>Выбранный модуль {0} в обозревателе сборок.</value>
+  </data>
+<data name="Recreated_4565">
+    <value>Загрузка рабочей области недоступна в этом окне.</value>
+  </data>
+<data name="Recreated_4566">
+    <value>{0} загружен в рабочую область.</value>
+  </data>
+<data name="Recreated_4567">
+    <value>Не удалось загрузить {0}.</value>
+  </data>
+<data name="Recreated_4568">
+    <value>У {0} нет адреса в памяти. Обновите, пока сеанс отладки приостановлен.</value>
+  </data>
+<data name="Recreated_4569">
+    <value>У {0} неизвестный размер образа в памяти. Сначала обновите диапазоны модулей.</value>
+  </data>
+<data name="Recreated_4570">
+    <value>Для чтения памяти процесса требуется движок отладки с расширенной поддержкой памяти.</value>
+  </data>
+<data name="Recreated_4571">
+    <value>Отменено.</value>
+  </data>
+<data name="Recreated_4572">
+    <value>не возвращено ни одного байта</value>
+  </data>
+<data name="Recreated_4573">
+    <value>Не удалось прочитать {0} из памяти: {1}</value>
+  </data>
+<data name="Recreated_4574">
+    <value>{0} загружен из памяти процесса ({1} байт).</value>
+  </data>
+<data name="Recreated_4575">
+    <value>Не удалось загрузить {0} из памяти: {1}</value>
+  </data>
+<data name="Recreated_4576">
+    <value>У {0} нет адреса в памяти. Обновите, пока сеанс отладки активен.</value>
+  </data>
+<data name="Recreated_4577">
+    <value>Окно отладчика недоступно в этом окне.</value>
+  </data>
+<data name="Recreated_4578">
+    <value>Показ {0} по адресу 0x{1:X} в «Память {2}».</value>
+  </data>
+<data name="Recreated_4579">
+    <value>Не удалось открыть «Память {0}» для {1}.</value>
+  </data>
+<data name="Recreated_4580">
+    <value>Сохранение недоступно в этом окне.</value>
+  </data>
+<data name="Recreated_4581">
+    <value>У {0} нет пути на диске и диапазона памяти для сохранения.</value>
+  </data>
+<data name="Recreated_4582">
+    <value>Сохранить модуль</value>
+  </data>
+<data name="Recreated_4583">
+    <value>Сохранение отменено.</value>
+  </data>
+<data name="Recreated_4584">
+    <value>{0} сохранен из памяти процесса ({1} байт) в {2}.</value>
+  </data>
+<data name="Recreated_4585">
+    <value>{0} сохранен в {1}.</value>
+  </data>
+<data name="Recreated_4586">
+    <value>Файл модуля не найден: {0}</value>
+  </data>
+<data name="Recreated_4587">
+    <value>Журнал: {0}</value>
+  </data>
+<data name="Recreated_4588">
+    <value>Журнал (остановка): {0}</value>
+  </data>
+<data name="Recreated_4589">
+    <value>(функция)</value>
+  </data>
+<data name="Recreated_4590">
+    <value>Ожидает</value>
+  </data>
+<data name="Recreated_4591">
+    <value>Подтверждена</value>
+  </data>
+<data name="Recreated_4592">
+    <value>Не подтверждена</value>
+  </data>
+<data name="Recreated_4593">
+    <value> (при изменении)</value>
+  </data>
+<data name="Recreated_4594">
+    <value>Условие{0}: {1}</value>
+  </data>
+<data name="Recreated_4595">
+    <value>Счетчик попаданий: {0}</value>
+  </data>
+<data name="Recreated_4596">
+    <value>Фильтр: {0}</value>
+  </data>
+<data name="Recreated_4597">
+    <value>Отключена — не отправляется в отладчик</value>
+  </data>
+<data name="Recreated_4598">
+    <value>Ожидает — привяжется при запуске сеанса</value>
+  </data>
+<data name="Recreated_4599">
+    <value>Ожидает — еще не привязана</value>
+  </data>
+<data name="Recreated_4600">
+    <value>Привязана</value>
+  </data>
+<data name="Recreated_4601">
+    <value>
+Временная (выполнение до курсора); удаляется при остановке выполнения.</value>
+  </data>
+<data name="Recreated_4602">
+    <value>
+Метки: </value>
+  </data>
+<data name="Recreated_4603">
+    <value>
+Попаданий: </value>
+  </data>
+<data name="Recreated_4604">
+    <value>(неизвестно)</value>
+  </data>
+<data name="Recreated_4605">
+    <value>Неизвестно</value>
+  </data>
+<data name="Recreated_4606">
+    <value>Самый низкий</value>
+  </data>
+<data name="Recreated_4607">
+    <value>Ниже обычного</value>
+  </data>
+<data name="Recreated_4608">
+    <value>Обычный</value>
+  </data>
+<data name="Recreated_4609">
+    <value>Выше обычного</value>
+  </data>
+<data name="Recreated_4610">
+    <value>Самый высокий</value>
+  </data>
+<data name="Recreated_4611">
+    <value>[заморожен] </value>
+  </data>
+<data name="Recreated_4612">
+    <value>{0}Поток {1}</value>
+  </data>
+<data name="Recreated_4613">
+    <value>{0}#{1}  {2} ({3})</value>
+  </data>
+<data name="Recreated_4614">
+    <value>{0}#{1}  {2}</value>
+  </data>
+<data name="Recreated_4615">
+    <value>Поток {0}: {1} (управляемый {2}, {3})</value>
+  </data>
+<data name="Recreated_4616">
+    <value> (псевдоним: {0})</value>
+  </data>
+<data name="Recreated_4617">
+    <value>
+Состояние: {0}</value>
+  </data>
+<data name="Recreated_4618">
+    <value>
+Расположение: {0}</value>
+  </data>
+<data name="Recreated_4619">
+    <value>
+Домен приложения: {0}</value>
+  </data>
+<data name="Recreated_4620">
+    <value>
+Процесс: {0}</value>
+  </data>
+<data name="Recreated_4621">
+    <value>
+(заморожен)</value>
+  </data>
+<data name="Recreated_4622">
+    <value>(нет исходного кода)</value>
+  </data>
+<data name="Recreated_4623">
+    <value>(неизвестный модуль)</value>
+  </data>
+<data name="Recreated_4624">
+    <value>Область</value>
+  </data>
+<data name="Recreated_4625">
+    <value>(загрузка…)</value>
+  </data>
+<data name="Recreated_4626">
+    <value>(разверните для загрузки)</value>
+  </data>
+<data name="Recreated_4627">
+    <value>(нет дочерних значений)</value>
+  </data>
+<data name="Recreated_4628">
+    <value>(недоступно)</value>
+  </data>
+<data name="Recreated_4629">
+    <value>{0} (производное{1})</value>
+  </data>
+<data name="Recreated_4630">
+    <value>Сбой вычисления.</value>
+  </data>
+<data name="Recreated_4631">
+    <value>(безымянный модуль)</value>
+  </data>
+<data name="Recreated_4632">
+    <value>Запуск</value>
+  </data>
+<data name="Recreated_4633">
+    <value>Выполняется</value>
+  </data>
+<data name="Recreated_4634">
+    <value>Приостановлено</value>
+  </data>
+<data name="Recreated_4635">
+    <value>Приостановлено ({0})</value>
+  </data>
+<data name="Recreated_4636">
+    <value>Завершено ({0})</value>
+  </data>
+<data name="Recreated_4637">
+    <value>Завершено</value>
+  </data>
+<data name="Recreated_4638">
+    <value>Отладка не выполняется</value>
+  </data>
+<data name="Recreated_4639">
+    <value>Служба отладчика недоступна. Убедитесь, что расширение отладчика загружено.</value>
+  </data>
+<data name="Recreated_4640">
+    <value>Готово. Установите точки останова и запустите программу (или присоединитесь к процессу).</value>
+  </data>
+<data name="Recreated_4641">
+    <value>Расширение отладчика недоступно</value>
+  </data>
+<data name="Recreated_4642">
+    <value>Отладчик DAP готов</value>
+  </data>
+<data name="Recreated_4643">
+    <value>«Показать в памяти» читает память процесса через DAP readMemory (адаптер объявляет supportsReadMemoryRequest).</value>
+  </data>
+<data name="Recreated_4644">
+    <value>«Показать в памяти» читает память процесса через резервный вариант ClrMD (адаптер не объявляет supportsReadMemoryRequest).</value>
+  </data>
+<data name="Recreated_4645">
+    <value>«Показать в памяти» недоступно: служба отладчика не предоставляет чтение памяти.</value>
+  </data>
+<data name="Recreated_4646">
+    <value>Изменение результата контрольного значения через DAP setExpression (адаптер объявляет supportsSetExpression).</value>
+  </data>
+<data name="Recreated_4647">
+    <value>Изменение результата контрольного значения недоступно: адаптер не объявляет DAP supportsSetExpression.</value>
+  </data>
+<data name="Recreated_4648">
+    <value>Задание следующей инструкции использует DAP gotoTargets + goto (адаптер объявляет supportsGotoTargetsRequest).</value>
+  </data>
+<data name="Recreated_4649">
+    <value>Задание следующей инструкции не поддерживается текущим адаптером отладки: DAP supportsGotoTargetsRequest имеет значение false; netcoredbg возвращает E_NOTIMPL (0x80004001) для gotoTargets/goto. Имитация через временную точку останова не используется.</value>
+  </data>
+<data name="Recreated_4650">
+    <value>Раскрутка до кадра использует операцию адаптера unwindToFrame.</value>
+  </data>
+<data name="Recreated_4651">
+    <value>Раскрутка до кадра не поддерживается адаптером netcoredbg (в DAP нет запроса раскрутки до кадра).</value>
+  </data>
+<data name="Recreated_4652">
+    <value>Изменить и продолжить создает настоящую дельту метаданных/IL/PDB Roslyn и отправляет ее через исправленный запрос netcoredbg applyDeltas (ICorDebugModule2::ApplyChanges).</value>
+  </data>
+<data name="Recreated_4653">
+    <value>Изменить и продолжить не поддерживается текущим адаптером отладки (он не объявляет supportsEditAndContinue / applyDeltas).</value>
+  </data>
+<data name="Recreated_4654">
+    <value>Изменен только локальный буфер (нет активного базового адреса).</value>
+  </data>
+<data name="Recreated_4655">
+    <value>Изменен локальный буфер (длина изменена; запись в активную память невозможна).</value>
+  </data>
+<data name="Recreated_4656">
+    <value>Изменен локальный буфер памяти; активный движок отладки не поддерживает запись памяти.</value>
+  </data>
+<data name="Recreated_4657">
+    <value>Записано {0} байт по адресу 0x{1:X} в отлаживаемую программу ({2}).</value>
+  </data>
+<data name="Recreated_4658">
+    <value>Изменен локальный буфер; запись в активную память не удалась: {0}</value>
+  </data>
+<data name="Recreated_4659">
+    <value>IL (managed) — дизассемблирование управляемого IL, а не машинный код.</value>
+  </data>
+<data name="Recreated_4660">
+    <value>1 строка</value>
+  </data>
+<data name="Recreated_4661">
+    <value>Строк: {0}</value>
+  </data>
+<data name="Recreated_4662">
+    <value>Введите допустимый шестнадцатеричный адрес памяти (например, 0x7f... или 7ff...).</value>
+  </data>
+<data name="Recreated_4663">
+    <value>Введите положительное количество байт (десятичное или шестнадцатеричное с префиксом 0x).</value>
+  </data>
+<data name="Recreated_4664">
+    <value>Чтение памяти недоступно: служба отладчика не реализует IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4665">
+    <value>Адрес 0x0 недоступен для чтения.</value>
+  </data>
+<data name="Recreated_4666">
+    <value>Чтение {0} байт по адресу 0x{1:X}…</value>
+  </data>
+<data name="Recreated_4667">
+    <value>Сбой чтения памяти по адресу 0x{0:X}.</value>
+  </data>
+<data name="Recreated_4668">
+    <value>Память процесса</value>
+  </data>
+<data name="Recreated_4669">
+    <value>{0} (резервный вариант; ошибка DAP readMemory: {1})</value>
+  </data>
+<data name="Recreated_4670">
+    <value>Память 0x{0:X}</value>
+  </data>
+<data name="Recreated_4671">
+    <value>Прочитано {0} байт по адресу 0x{1:X} из {2}.</value>
+  </data>
+<data name="Recreated_4672">
+    <value>Память: прочитано {0} байт по адресу 0x{1:X} через {2}.</value>
+  </data>
+<data name="Recreated_4673">
+    <value>Сбой чтения памяти по адресу 0x{0:X}: {1}</value>
+  </data>
+<data name="Recreated_4674">
+    <value>Диапазоны модулей недоступны: служба отладчика не реализует IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4675">
+    <value>Не удалось прочитать диапазоны модулей.</value>
+  </data>
+<data name="Recreated_4676">
+    <value>Диапазоны модулей: {0}</value>
+  </data>
+<data name="Recreated_4677">
+    <value>1 диапазон модуля (присоединение только для чтения через ClrMD)</value>
+  </data>
+<data name="Recreated_4678">
+    <value>Диапазонов модулей: {0} (присоединение только для чтения через ClrMD)</value>
+  </data>
+<data name="Recreated_4679">
+    <value>«Показать в памяти» недоступно для «{0}»: у переменной нет адреса памяти (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4680">
+    <value>Модуль {0}</value>
+  </data>
+<data name="Recreated_4681">
+    <value>Введите шестнадцатеричные байты (например, 4D 5A) или текст для поиска.</value>
+  </data>
+<data name="Recreated_4682">
+    <value>Шаблон не найден в {0}.</value>
+  </data>
+<data name="Recreated_4683">
+    <value>Найдено по смещению 0x{0:X} (адрес 0x{1:X}).</value>
+  </data>
+<data name="Recreated_4684">
+    <value>Сохранено {0} байт в {1}.</value>
+  </data>
+<data name="Recreated_4685">
+    <value>Введите допустимый шестнадцатеричный адрес для дизассемблирования (например, 0x7f... или 7ff...).</value>
+  </data>
+<data name="Recreated_4686">
+    <value>Дизассемблирование недоступно: служба отладчика не реализует IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4687">
+    <value>Адрес 0x0 невозможно дизассемблировать.</value>
+  </data>
+<data name="Recreated_4688">
+    <value>Дизассемблирование по адресу 0x{0:X}…</value>
+  </data>
+<data name="Recreated_4689">
+    <value>Сбой дизассемблирования по адресу 0x{0:X}.</value>
+  </data>
+<data name="Recreated_4690">
+    <value>Машинное дизассемблирование</value>
+  </data>
+<data name="Recreated_4691">
+    <value>{0} (резервный вариант; ошибка DAP disassemble: {1})</value>
+  </data>
+<data name="Recreated_4692">
+    <value> из {0}</value>
+  </data>
+<data name="Recreated_4693">
+    <value>Дизассемблировано инструкций: {0} по адресу 0x{1:X}{2} через {3}.</value>
+  </data>
+<data name="Recreated_4694">
+    <value>Дизассемблирование: инструкций {0} по адресу 0x{1:X} через {2}.</value>
+  </data>
+<data name="Recreated_4695">
+    <value>Сбой дизассемблирования по адресу 0x{0:X}: {1}</value>
+  </data>
+<data name="Recreated_4696">
+    <value>Дождитесь приостановки отлаживаемой программы, чтобы дизассемблировать текущий кадр.</value>
+  </data>
+<data name="Recreated_4697">
+    <value>Не выбран кадр стека приложения.</value>
+  </data>
+<data name="Recreated_4698">
+    <value>Определение указателя инструкции для {0}…</value>
+  </data>
+<data name="Recreated_4699">
+    <value>указатель инструкции</value>
+  </data>
+<data name="Recreated_4700">
+    <value>Машинное дизассемблирование по адресу 0x{0:X} ({1}) для {2}.</value>
+  </data>
+<data name="Recreated_4701">
+    <value>адаптер и обход стека не вернули указатель инструкции</value>
+  </data>
+<data name="Recreated_4702">
+    <value>сбой машинного дизассемблирования</value>
+  </data>
+<data name="Recreated_4703">
+    <value>Не удалось показать дизассемблирование для {0}: машинный указатель инструкции недоступен ({1}); сбой дизассемблирования управляемого IL ({2}).</value>
+  </data>
+<data name="Recreated_4704">
+    <value>IL (управляемый)</value>
+  </data>
+<data name="Recreated_4705">
+    <value>Машинный указатель инструкции недоступен ({0}); показано дизассемблирование IL (managed) для {1}.</value>
+  </data>
+<data name="Recreated_4706">
+    <value>Дизассемблирование: показан IL (managed) для {0} (машинный IP недоступен: {1}).</value>
+  </data>
+<data name="Recreated_4707">
+    <value>модуль кадра «{0}» не загружен в рабочую область</value>
+  </data>
+<data name="Recreated_4708">
+    <value>не удалось разобрать имя метода из «{0}»</value>
+  </data>
+<data name="Recreated_4709">
+    <value>метод «{0}» не найден в «{1}»</value>
+  </data>
+<data name="Recreated_4710">
+    <value>декомпилятор IL не вернул текст</value>
+  </data>
+<data name="Recreated_4711">
+    <value>отменено</value>
+  </data>
+<data name="Recreated_4712">
+    <value>Окно отладчика закрыто.</value>
+  </data>
+<data name="Recreated_4713">
+    <value>Задание следующей инструкции недоступно: служба отладчика не реализует IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4714">
+    <value>Задание следующей инструкции требует остановленного потока.</value>
+  </data>
+<data name="Recreated_4715">
+    <value>Следующая инструкция переместила выполнение в {0}:{1}</value>
+  </data>
+<data name="Recreated_4716">
+    <value> (цель перехода {0}).</value>
+  </data>
+<data name="Recreated_4717">
+    <value>Сбой задания следующей инструкции.</value>
+  </data>
+<data name="Recreated_4718">
+    <value>Сбой задания следующей инструкции: {0}</value>
+  </data>
+<data name="Recreated_4719">
+    <value>Задание следующей инструкции отменено.</value>
+  </data>
+<data name="Recreated_4720">
+    <value>Раскрутка до кадра требует выбранного кадра стека.</value>
+  </data>
+<data name="Recreated_4721">
+    <value>Раскрутка до кадра недоступна: служба отладчика не реализует IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4722">
+    <value>Выполнение раскручено до {0}.</value>
+  </data>
+<data name="Recreated_4723">
+    <value>Сбой раскрутки до кадра.</value>
+  </data>
+<data name="Recreated_4724">
+    <value>Сбой раскрутки до кадра: {0}</value>
+  </data>
+<data name="Recreated_4725">
+    <value>Изменить и продолжить недоступно: служба отладчика не реализует IDapExtendedDebuggerService.</value>
+  </data>
+<data name="Recreated_4726">
+    <value>Нет измененного тела метода для текущего остановленного метода.</value>
+  </data>
+<data name="Recreated_4727">
+    <value>Изменить и продолжить: {0}</value>
+  </data>
+<data name="Recreated_4728">
+    <value>Сбой создания дельты EnC в Roslyn.</value>
+  </data>
+<data name="Recreated_4729">
+    <value>Изменения «Изменить и продолжить» применены.</value>
+  </data>
+<data name="Recreated_4730">
+    <value>Сбой операции «Изменить и продолжить».</value>
+  </data>
+<data name="Recreated_4731">
+    <value>Сбой операции «Изменить и продолжить»: {0}</value>
+  </data>
+<data name="Recreated_4732">
+    <value>Дождитесь приостановки отлаживаемой программы в методе, который нужно изменить.</value>
+  </data>
+<data name="Recreated_4733">
+    <value>Не выбран кадр стека.</value>
+  </data>
+<data name="Recreated_4734">
+    <value>Модуль «{0}» остановленного кадра не загружен в рабочую область.</value>
+  </data>
+<data name="Recreated_4735">
+    <value>Не найдено измененного тела метода для {0}. Откройте диалог «Инструкции IL» метода и измените его тело перед вызовом «Изменить и продолжить».</value>
+  </data>
+<data name="Recreated_4736">
+    <value>Не удалось найти метод «{0}» в модуле «{1}».</value>
+  </data>
+<data name="Recreated_4737">
+    <value>Исходный токен метода 0x{0:X8} не найден в «{1}».</value>
+  </data>
+<data name="Recreated_4738">
+    <value>Тело {0} в рабочей области совпадает с исходным модулем; измените его IL в «Инструкциях IL» перед вызовом «Изменить и продолжить».</value>
+  </data>
+<data name="Recreated_4739">
+    <value>пустой вывод</value>
+  </data>
+<data name="Recreated_4740">
+    <value>Сбой декомпиляции измененного метода {0}: {1}</value>
+  </data>
+<data name="Recreated_4741">
+    <value>Исходный код «{0}» недоступен, а декомпиляция исходного модуля не удалась: {1}</value>
+  </data>
+<data name="Recreated_4742">
+    <value>Не удалось вставить измененное тело метода в исходный код.</value>
+  </data>
+<data name="Recreated_4743">
+    <value>Запуск…</value>
+  </data>
+<data name="Recreated_4744">
+    <value>Приостановлено на точке останова</value>
+  </data>
+<data name="Recreated_4745">
+    <value>Приостановлено при входе</value>
+  </data>
+<data name="Recreated_4746">
+    <value>Приостановлено (шаг)</value>
+  </data>
+<data name="Recreated_4747">
+    <value>Приостановлено (исключение)</value>
+  </data>
+<data name="Recreated_4748">
+    <value>Приостановлено (загрузка модуля)</value>
+  </data>
+<data name="Recreated_4749">
+    <value>Завершено (код {0})</value>
+  </data>
+<data name="Recreated_4750">
+    <value>Нет переменных среды</value>
+  </data>
+<data name="Recreated_4751">
+    <value>1 переменная среды</value>
+  </data>
+<data name="Recreated_4752">
+    <value>Переменных среды: {0}</value>
+  </data>
+<data name="Recreated_4753">
+    <value>Нет процесса</value>
+  </data>
+<data name="Recreated_4754">
+    <value>Исключение</value>
+  </data>
+<data name="Recreated_4755">
+    <value> [{0}]</value>
+  </data>
+<data name="Recreated_4756">
+    <value>Состояние</value>
+  </data>
+<data name="Recreated_4757">
+    <value>1 точка останова</value>
+  </data>
+<data name="Recreated_4758">
+    <value>Точек останова: {0}</value>
+  </data>
+<data name="Recreated_4759">
+    <value>Управляемый ID</value>
+  </data>
+<data name="Recreated_4760">
+    <value>Приоритет</value>
+  </data>
+<data name="Recreated_4761">
+    <value>Маска сходства</value>
+  </data>
+<data name="Recreated_4762">
+    <value>Счетчик приостановок</value>
+  </data>
+<data name="Recreated_4763">
+    <value>Кадр не выбран</value>
+  </data>
+<data name="Recreated_4764">
+    <value>Недопустимые переменные среды.</value>
+  </data>
+<data name="Recreated_4765">
+    <value>Служба отладчика недоступна.</value>
+  </data>
+<data name="Recreated_4766">
+    <value>Введите путь к программе для запуска (.dll или исполняемому файлу).</value>
+  </data>
+<data name="Recreated_4767">
+    <value>Операция отладки уже выполняется.</value>
+  </data>
+<data name="Recreated_4768">
+    <value>Для переменных среды требуется расширенная служба отладчика DAP.</value>
+  </data>
+<data name="Recreated_4769">
+    <value>Сбой запуска</value>
+  </data>
+<data name="Recreated_4770">
+    <value>Введите допустимый положительный идентификатор процесса для присоединения.</value>
+  </data>
+<data name="Recreated_4771">
+    <value>Сбой присоединения</value>
+  </data>
+<data name="Recreated_4772">
+    <value>Запрошено прерывание всех процессов.</value>
+  </data>
+<data name="Recreated_4773">
+    <value>Отлаживаемая программа не выполняется.</value>
+  </data>
+<data name="Recreated_4774">
+    <value>Приостановка…</value>
+  </data>
+<data name="Recreated_4775">
+    <value>Отлаживаемая программа не приостановлена.</value>
+  </data>
+<data name="Recreated_4776">
+    <value>Остановка процесса…</value>
+  </data>
+<data name="Recreated_4777">
+    <value>Процесс остановлен.</value>
+  </data>
+<data name="Recreated_4778">
+    <value>Остановка сеанса отладки…</value>
+  </data>
+<data name="Recreated_4779">
+    <value>Отсоединение доступно только для сеанса отладки.</value>
+  </data>
+<data name="Recreated_4780">
+    <value>Отсоединение не поддерживается текущим адаптером отладчика.</value>
+  </data>
+<data name="Recreated_4781">
+    <value>Отсоединение от отлаживаемой программы…</value>
+  </data>
+<data name="Recreated_4782">
+    <value>Отсоединено — отлаживаемая программа продолжает работу без отладчика.</value>
+  </data>
+<data name="Recreated_4783">
+    <value>Перезапуск доступен только для сеанса отладки.</value>
+  </data>
+<data name="Recreated_4784">
+    <value>Перезапуск доступен только после запуска программы (не после присоединения).</value>
+  </data>
+<data name="Recreated_4785">
+    <value>Перезапуск сеанса отладки…</value>
+  </data>
+<data name="Recreated_4786">
+    <value>Для запуска без отладки требуется расширение отладчика.</value>
+  </data>
+<data name="Recreated_4787">
+    <value>Сбой запуска без отладки</value>
+  </data>
+<data name="Recreated_4788">
+    <value>Введите один или несколько положительных номеров строк (например, 13 или 13; 14).</value>
+  </data>
+<data name="Recreated_4789">
+    <value>Введите путь к исходному файлу для точек останова.</value>
+  </data>
+<data name="Recreated_4790">
+    <value>Введите хотя бы один номер строки для точек останова.</value>
+  </data>
+<data name="Recreated_4791">
+    <value>Продолжение…</value>
+  </data>
+<data name="Recreated_4792">
+    <value>Продолжение</value>
+  </data>
+<data name="Recreated_4793">
+    <value>Шаг через…</value>
+  </data>
+<data name="Recreated_4794">
+    <value>Шаг через</value>
+  </data>
+<data name="Recreated_4795">
+    <value>Шаг внутрь…</value>
+  </data>
+<data name="Recreated_4796">
+    <value>Шаг внутрь</value>
+  </data>
+<data name="Recreated_4797">
+    <value>Шаг наружу…</value>
+  </data>
+<data name="Recreated_4798">
+    <value>Шаг наружу</value>
+  </data>
+<data name="Recreated_4799">
+    <value>Путь к программе указывает на каталог, а не на программу: {0}</value>
+  </data>
+<data name="Recreated_4800">
+    <value>Выполняется — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4801">
+    <value>Присоединение к процессу {0}…</value>
+  </data>
+<data name="Recreated_4802">
+    <value>Присоединено к процессу {0} — выполняется.</value>
+  </data>
+<data name="Recreated_4803">
+    <value>Сбой продолжения для {0}: {1}</value>
+  </data>
+<data name="Recreated_4804">
+    <value>Сбой прерывания для {0}: {1}</value>
+  </data>
+<data name="Recreated_4805">
+    <value>Процесс {0} не приостановлен, пошаговое выполнение невозможно.</value>
+  </data>
+<data name="Recreated_4806">
+    <value>через</value>
+  </data>
+<data name="Recreated_4807">
+    <value>внутрь</value>
+  </data>
+<data name="Recreated_4808">
+    <value>наружу</value>
+  </data>
+<data name="Recreated_4809">
+    <value>Шаг {0} ({1})…</value>
+  </data>
+<data name="Recreated_4810">
+    <value>Сбой шага для {0}: {1}</value>
+  </data>
+<data name="Recreated_4811">
+    <value>Отсоединено</value>
+  </data>
+<data name="Recreated_4812">
+    <value>Сбой отсоединения для {0}: {1}</value>
+  </data>
+<data name="Recreated_4813">
+    <value>Сбой завершения для {0}: {1}</value>
+  </data>
+<data name="Recreated_4814">
+    <value>Не удалось загрузить данные проверки для {0}: {1}</value>
+  </data>
+<data name="Recreated_4815">
+    <value>Сбой {0}: {1}</value>
+  </data>
+<data name="Recreated_4816">
+    <value>Сбой приостановки: {0}</value>
+  </data>
+<data name="Recreated_4817">
+    <value>Сбой остановки: {0}</value>
+  </data>
+<data name="Recreated_4818">
+    <value>Сбой отсоединения: {0}</value>
+  </data>
+<data name="Recreated_4819">
+    <value>Запуск {0} без отладки…</value>
+  </data>
+<data name="Recreated_4820">
+    <value>Выполняется без отладки — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4821">
+    <value>Недопустимая строка точки останова «{0}». Номера строк должны быть положительными.</value>
+  </data>
+<data name="Recreated_4822">
+    <value>Недопустимый путь к исходному файлу: {0}</value>
+  </data>
+<data name="Recreated_4823">
+    <value>Счетчики попаданий точек останова сброшены.</value>
+  </data>
+<data name="Recreated_4824">
+    <value>Нет подходящих точек останова для удаления.</value>
+  </data>
+<data name="Recreated_4825">
+    <value>Нет подходящих точек останова для переключения.</value>
+  </data>
+<data name="Recreated_4826">
+    <value>Записи точек останова не могут быть пустыми.</value>
+  </data>
+<data name="Recreated_4827">
+    <value>Точки останова функций не поддерживаются текущим адаптером.</value>
+  </data>
+<data name="Recreated_4828">
+    <value>Ожидает — адаптер не поддерживает setFunctionBreakpoints</value>
+  </data>
+<data name="Recreated_4829">
+    <value>Счетчик попаданий для {0} сброшен.</value>
+  </data>
+<data name="Recreated_4830">
+    <value>Имя	Метки	Условие	Счетчик попаданий	Фильтр	При попадании	Модуль	Состояние</value>
+  </data>
+<data name="Recreated_4831">
+    <value>Экспортировано {0} точек останова кода и {1} точек останова модулей в {2}.</value>
+  </data>
+<data name="Recreated_4832">
+    <value>Не удалось экспортировать точки останова: {0}</value>
+  </data>
+<data name="Recreated_4833">
+    <value>Сбой импорта точек останова: {0}</value>
+  </data>
+<data name="Recreated_4834">
+    <value> (пропущено: {0})</value>
+  </data>
+<data name="Recreated_4835">
+    <value>Импортировано {0} точек останова кода и {1} точек останова модулей{2}.</value>
+  </data>
+<data name="Recreated_4836">
+    <value>Удалено подходящих точек останова: {0}.</value>
+  </data>
+<data name="Recreated_4837">
+    <value>{0} {1} подходящих точек останова.</value>
+  </data>
+<data name="Recreated_4838">
+    <value>{0} {1} точек останова.</value>
+  </data>
+<data name="Recreated_4839">
+    <value>Дублирующаяся строка точки останова {0}.</value>
+  </data>
+<data name="Recreated_4840">
+    <value>Точки останова функций: подтверждено {0} из {1}.</value>
+  </data>
+<data name="Recreated_4841">
+    <value>Ожидает — {0}</value>
+  </data>
+<data name="Recreated_4842">
+    <value>Не удалось задать точки останова функций: {0}</value>
+  </data>
+<data name="Recreated_4843">
+    <value>Не удалось задать точки останова для {0}: {1}</value>
+  </data>
+<data name="Recreated_4844">
+    <value>Точки останова сохранены как ожидающие для {0} ({1}).</value>
+  </data>
+<data name="Recreated_4845">
+    <value>Точки останова заданы для {0}: подтверждено {1} из {2}.</value>
+  </data>
+<data name="Recreated_4846">
+    <value>Точки останова поставлены в очередь для {0}: строк — {1}. Они привяжутся при запуске сеанса.</value>
+  </data>
+<data name="Recreated_4847">
+    <value>Все точки останова для {0} отключены.</value>
+  </data>
+<data name="Recreated_4848">
+    <value>Введите выражение для вычисления.</value>
+  </data>
+<data name="Recreated_4849">
+    <value>Нет приостановленного кадра стека для вычисления выражения.</value>
+  </data>
+<data name="Recreated_4850">
+    <value>Вычисление Visual Basic не поддерживается текущей службой отладчика.</value>
+  </data>
+<data name="Recreated_4851">
+    <value>Введите выражение для контрольного значения.</value>
+  </data>
+<data name="Recreated_4852">
+    <value>Дождитесь приостановки отлаживаемой программы, чтобы изменить значения переменных.</value>
+  </data>
+<data name="Recreated_4853">
+    <value>Отладчик отклонил новое значение.</value>
+  </data>
+<data name="Recreated_4854">
+    <value>Дождитесь приостановки отлаживаемой программы, чтобы изменить результат контрольного значения.</value>
+  </data>
+<data name="Recreated_4855">
+    <value>У выбранного кадра нет расположения в исходном коде.</value>
+  </data>
+<data name="Recreated_4856">
+    <value>У выбранного кадра нет расположения в исходном коде для выполнения до курсора.</value>
+  </data>
+<data name="Recreated_4857">
+    <value>Выполнение до курсора требует приостановленного сеанса отладки и открытого документа.</value>
+  </data>
+<data name="Recreated_4858">
+    <value>Заморозка потока не поддерживается этим адаптером отладки (отсутствует возможность supportsFreezeThread).</value>
+  </data>
+<data name="Recreated_4859">
+    <value>Заморозка потока недоступна: служба отладчика не реализует IDapThreadFreezeService.</value>
+  </data>
+<data name="Recreated_4860">
+    <value>Адаптер отклонил запрос на заморозку потока.</value>
+  </data>
+<data name="Recreated_4861">
+    <value>Разморозка потока не поддерживается этим адаптером отладки (отсутствует возможность supportsThawThread).</value>
+  </data>
+<data name="Recreated_4862">
+    <value>Разморозка потока недоступна: служба отладчика не реализует IDapThreadFreezeService.</value>
+  </data>
+<data name="Recreated_4863">
+    <value>Адаптер отклонил запрос на разморозку потока.</value>
+  </data>
+<data name="Recreated_4864">
+    <value>Сбой чтения памяти.</value>
+  </data>
+<data name="Recreated_4865">
+    <value>Вычислено «{0}».</value>
+  </data>
+<data name="Recreated_4866">
+    <value>Сбой вычисления: {0}</value>
+  </data>
+<data name="Recreated_4867">
+    <value>«{0}» нельзя изменить.</value>
+  </data>
+<data name="Recreated_4868">
+    <value>Задано {0} = {1}.</value>
+  </data>
+<data name="Recreated_4869">
+    <value>Не удалось задать {0}: {1}</value>
+  </data>
+<data name="Recreated_4870">
+    <value>Не удалось задать «{0}»: {1}</value>
+  </data>
+<data name="Recreated_4871">
+    <value>Дизассемблирование (резервный IL) недоступно: модуль «{0}» не загружен в рабочую область.</value>
+  </data>
+<data name="Recreated_4872">
+    <value>Открыто IL-дизассемблирование (замена машинному дизассемблированию; в netcoredbg нет DAP disassemble) для {0}.</value>
+  </data>
+<data name="Recreated_4873">
+    <value>Сбой перехода к дизассемблированному коду: {0}</value>
+  </data>
+<data name="Recreated_4874">
+    <value>Поток #{0} заморожен.</value>
+  </data>
+<data name="Recreated_4875">
+    <value>Поток #{0} разморожен.</value>
+  </data>
+<data name="Recreated_4876">
+    <value>Сбой заморозки потока: {0}</value>
+  </data>
+<data name="Recreated_4877">
+    <value>Сбой разморозки потока: {0}</value>
+  </data>
+<data name="Recreated_4878">
+    <value>У «{0}» нет DAP memoryReference.</value>
+  </data>
+<data name="Recreated_4879">
+    <value>Неподдерживаемый формат memoryReference: «{0}».</value>
+  </data>
+<data name="Recreated_4880">
+    <value>Прочитано {0} байт по адресу 0x{1:X} для {2}.</value>
+  </data>
+<data name="Recreated_4881">
+    <value>Сбой чтения памяти: {0}</value>
+  </data>
+<data name="Recreated_4882">
+    <value>Не удалось применить параметры исключений: {0}</value>
+  </data>
+<data name="Recreated_4883">
+    <value>Сбой параметров исключений: {0}</value>
+  </data>
+<data name="Recreated_4884">
+    <value>Процесс завершен (без отладки).</value>
+  </data>
+<data name="Recreated_4885">
+    <value>Автоматические переменные появляются при приостановке в кадре.</value>
+  </data>
+<data name="Recreated_4886">
+    <value>Движок не вернул автоматических переменных для текущего кадра.</value>
+  </data>
+<data name="Recreated_4887">
+    <value>Статические поля появляются при приостановке в кадре с загруженными сборками рабочей области.</value>
+  </data>
+<data name="Recreated_4888">
+    <value>Для текущего кадра статические поля не найдены.</value>
+  </data>
+<data name="Recreated_4889">
+    <value>Процесс завершен с кодом {0} (без отладки).</value>
+  </data>
+<data name="Recreated_4890">
+    <value>модуль загружен</value>
+  </data>
+<data name="Recreated_4891">
+    <value>Приостановлено (загрузка модуля) — {0}</value>
+  </data>
+<data name="Recreated_4892">
+    <value>Приостановлено (исключение) — {0}</value>
+  </data>
+<data name="Recreated_4893">
+    <value> — возвращаемое значение: {0}</value>
+  </data>
+<data name="Recreated_4894">
+    <value>{0} — не удалось загрузить потоки: {1}</value>
+  </data>
+<data name="Recreated_4895">
+    <value>Не удалось загрузить потоки: {0}</value>
+  </data>
+<data name="Recreated_4896">
+    <value>Не удалось загрузить стек вызовов: {0}</value>
+  </data>
+<data name="Recreated_4897">
+    <value>{0} — не удалось загрузить стек вызовов: {1}</value>
+  </data>
+<data name="Recreated_4898">
+    <value>{0} — сбой проверки: {1}</value>
+  </data>
+<data name="Recreated_4899">
+    <value>метод свойства/оператора {0}</value>
+  </data>
+<data name="Recreated_4900">
+    <value>Системный модуль «Только мой код» {0}</value>
+  </data>
+<data name="Recreated_4901">
+    <value>системный модуль {0}</value>
+  </data>
+<data name="Recreated_4902">
+    <value>неосновной модуль {0}</value>
+  </data>
+<data name="Recreated_4903">
+    <value>Шаг отфильтрован: {0}; шаг наружу…</value>
+  </data>
+<data name="Recreated_4904">
+    <value>Шаг отфильтрован ({0}) — шаг наружу…</value>
+  </data>
+<data name="Recreated_4905">
+    <value>Сбой фильтра шагов: {0}</value>
+  </data>
+<data name="Recreated_4906">
+    <value>Продолжено</value>
+  </data>
+<data name="Recreated_4907">
+    <value>Не удалось загрузить области: {0}</value>
+  </data>
+<data name="Recreated_4908">
+    <value>недоступно</value>
+  </data>
+<data name="Recreated_4909">
+    <value>Не удалось загрузить переменные для {0}: {1}</value>
+  </data>
+<data name="Recreated_4910">
+    <value>Параметры и локальные переменные</value>
+  </data>
+<data name="Recreated_4911">
+    <value>Сеанс отладки завершен с кодом {0}.</value>
+  </data>
+<data name="Recreated_4912">
+    <value>Сеанс отладки принудительно завершен.</value>
+  </data>
+<data name="Recreated_4913">
+    <value>{0}: {1}</value>
+  </data>
+<data name="Recreated_4914">
+    <value> в потоке {0}</value>
+  </data>
+<data name="Recreated_4915">
+    <value>приостановлено</value>
+  </data>
+<data name="Recreated_4916">
+    <value>Приостановлено ({0}){1}</value>
+  </data>
+<data name="Recreated_4917">
+    <value>неизвестно</value>
+  </data>
+<data name="Recreated_4918">
+    <value> — попадание {0}:{1}</value>
+  </data>
+<data name="Recreated_4919">
+    <value> — {0}</value>
+  </data>
+<data name="Recreated_4920">
+    <value> · завершено</value>
+  </data>
+<data name="Recreated_4921">
+    <value>PID {0} · {1}{2}</value>
+  </data>
+<data name="Recreated_4922">
+    <value>Запуск {0}…</value>
+  </data>
+<data name="Recreated_4923">
+    <value>Модуль загружен: {0}</value>
+  </data>
+<data name="Recreated_4924">
+    <value>Сбой автоматических переменных: {0}</value>
+  </data>
+<data name="Recreated_4925">
+    <value>Автоматических переменных: {0} из областей движка (без ограничения)</value>
+  </data>
+<data name="Recreated_4926">
+    <value>модуль</value>
+  </data>
+<data name="Recreated_4927">
+    <value>текущий метод + объявляющий тип</value>
+  </data>
+<data name="Recreated_4928">
+    <value>Статических полей: {0} из вычисления движка (без ограничения, {1})</value>
+  </data>
+<data name="Recreated_4929">
+    <value>Исключения среды CLR (Common Language Runtime)</value>
+  </data>
+<data name="Recreated_4930">
+    <value>Исключения COM / HRESULT</value>
+  </data>
+<data name="Recreated_4931">
+    <value> (ошибка адаптера: {0})</value>
+  </data>
+<data name="Recreated_3000">
+    <value>Основное</value>
+  </data>
+<data name="Recreated_3001">
+    <value>Пространство имен (пусто = глобальное)</value>
+  </data>
+<data name="Recreated_3002">
+    <value>Имя типа</value>
+  </data>
+<data name="Recreated_3003">
+    <value>Размер упаковки</value>
+  </data>
+<data name="Recreated_3004">
+    <value>Необязательно (0-65535)</value>
+  </data>
+<data name="Recreated_3005">
+    <value>Размер класса</value>
+  </data>
+<data name="Recreated_3006">
+    <value>Необязательно, байты</value>
+  </data>
+<data name="Recreated_3007">
+    <value>Вид</value>
+  </data>
+<data name="Recreated_3008">
+    <value>Видимость</value>
+  </data>
+<data name="Recreated_3009">
+    <value>Макет</value>
+  </data>
+<data name="Recreated_3010">
+    <value>Семантика</value>
+  </data>
+<data name="Recreated_3011">
+    <value>Формат строки</value>
+  </data>
+<data name="Recreated_3012">
+    <value>Пользовательский формат</value>
+  </data>
+<data name="Recreated_3013">
+    <value>Флаги</value>
+  </data>
+<data name="Recreated_3014">
+    <value>Абстрактный</value>
+  </data>
+<data name="Recreated_3015">
+    <value>Запечатанный</value>
+  </data>
+<data name="Recreated_3016">
+    <value>Сериализуемый</value>
+  </data>
+<data name="Recreated_3017">
+    <value>Импорт</value>
+  </data>
+<data name="Recreated_3018">
+    <value>Форвардер</value>
+  </data>
+<data name="Recreated_3019">
+    <value>Имя метода</value>
+  </data>
+<data name="Recreated_3020">
+    <value>Доступ</value>
+  </data>
+<data name="Recreated_3021">
+    <value>Макет vtable</value>
+  </data>
+<data name="Recreated_3022">
+    <value>Тип кода</value>
+  </data>
+<data name="Recreated_3023">
+    <value>Управляемый</value>
+  </data>
+<data name="Recreated_3024">
+    <value>Атрибуты метода</value>
+  </data>
+<data name="Recreated_3025">
+    <value>Статический</value>
+  </data>
+<data name="Recreated_3026">
+    <value>Конечный</value>
+  </data>
+<data name="Recreated_3027">
+    <value>Виртуальный</value>
+  </data>
+<data name="Recreated_3028">
+    <value>Атрибуты реализации</value>
+  </data>
+<data name="Recreated_3029">
+    <value>Тип возврата, соглашение о вызове и параметры редактируются на вкладках «Сигнатура» и «Параметры». Новые методы получают безопасное тело по умолчанию (ret для void, иначе throw null). При редактировании сохраняется существующее тело метода.</value>
+  </data>
+<data name="Recreated_3030">
+    <value>Имя поля</value>
+  </data>
+<data name="Recreated_3031">
+    <value>Тип поля выбирается на вкладке «Тип поля».</value>
+  </data>
+<data name="Recreated_3032">
+    <value>Литерал</value>
+  </data>
+<data name="Recreated_3033">
+    <value>Имеет константу / значение по умолчанию</value>
+  </data>
+<data name="Recreated_3034">
+    <value>Значение константы</value>
+  </data>
+<data name="Recreated_3035">
+    <value>Смещение поля</value>
+  </data>
+<data name="Recreated_3036">
+    <value>Необязательное явное смещение</value>
+  </data>
+<data name="Recreated_3037">
+    <value>Необязательный RVA поля</value>
+  </data>
+<data name="Recreated_3038">
+    <value>Начальное значение (hex)</value>
+  </data>
+<data name="Recreated_3039">
+    <value>Имя свойства</value>
+  </data>
+<data name="Recreated_3040">
+    <value>Тип свойства, сигнатура и параметры индекса редактируются на вкладке «Сигнатура»; у методов получения, установки и других методов есть собственные вкладки.</value>
+  </data>
+<data name="Recreated_3041">
+    <value>Значение по умолчанию</value>
+  </data>
+<data name="Recreated_3042">
+    <value>Имя события</value>
+  </data>
+<data name="Recreated_3043">
+    <value>Тип события редактируется на вкладке «Тип события»; методы Add/Invoke/Remove и другие методы находятся на вкладке «Методы».</value>
+  </data>
+<data name="Recreated_3044">
+    <value>Имя сборки</value>
+  </data>
+<data name="Recreated_3045">
+    <value>Культура</value>
+  </data>
+<data name="Recreated_3046">
+    <value>Алгоритм хеширования</value>
+  </data>
+<data name="Recreated_3047">
+    <value>Архитектура процессора</value>
+  </data>
+<data name="Recreated_3048">
+    <value>Тип содержимого</value>
+  </data>
+<data name="Recreated_3049">
+    <value>Открытый ключ (hex)</value>
+  </data>
+<data name="Recreated_3050">
+    <value>Необязательный открытый ключ в hex</value>
+  </data>
+<data name="Recreated_3051">
+    <value>Открыть файл…</value>
+  </data>
+<data name="Recreated_3052">
+    <value>Флаг PublicKey</value>
+  </data>
+<data name="Recreated_3053">
+    <value>Перенацеливаемый</value>
+  </data>
+<data name="Recreated_3054">
+    <value>Тип модуля</value>
+  </data>
+<data name="Recreated_3055">
+    <value>Версия .NET</value>
+  </data>
+<data name="Recreated_3056">
+    <value>Новый</value>
+  </data>
+<data name="Recreated_3057">
+    <value>Точка входа</value>
+  </data>
+<data name="Recreated_3058">
+    <value>Машинный RVA</value>
+  </data>
+<data name="Recreated_3059">
+    <value>Имя ресурса</value>
+  </data>
+<data name="Recreated_3060">
+    <value>Тип ресурса</value>
+  </data>
+<data name="Recreated_3061">
+    <value>Встроенные данные (hex)</value>
+  </data>
+<data name="Recreated_3062">
+    <value>Байты ресурса в hex</value>
+  </data>
+<data name="Recreated_3063">
+    <value>Выбрать…</value>
+  </data>
+<data name="Recreated_3064">
+    <value>Токен открытого ключа</value>
+  </data>
+<data name="Recreated_3065">
+    <value>Имя файла</value>
+  </data>
+<data name="Recreated_3066">
+    <value>Хеш файла (hex)</value>
+  </data>
+<data name="Recreated_3067">
+    <value>Файл не содержит метаданных</value>
+  </data>
+<data name="Recreated_3068">
+    <value>Базовый тип</value>
+  </data>
+<data name="Recreated_3069">
+    <value>Базовый тип (оставьте пустым для интерфейсов или без базового типа)</value>
+  </data>
+<data name="Recreated_3070">
+    <value>Выбор типа поддерживает типы модуля, ссылки на типы, системные типы, вложенные типы, массивы, обобщенные экземпляры, указатели и ссылки byref.</value>
+  </data>
+<data name="Recreated_3071">
+    <value>Интерфейсы</value>
+  </data>
+<data name="Recreated_3072">
+    <value>Добавить интерфейс</value>
+  </data>
+<data name="Recreated_3073">
+    <value>Каждая реализация интерфейса может иметь собственные пользовательские атрибуты.</value>
+  </data>
+<data name="Recreated_3074">
+    <value>Удалить</value>
+  </data>
+<data name="Recreated_3075">
+    <value>Добавить атрибут</value>
+  </data>
+<data name="Recreated_3076">
+    <value>Добавить аргумент</value>
+  </data>
+<data name="Recreated_3077">
+    <value>Сигнатура</value>
+  </data>
+<data name="Recreated_3078">
+    <value>Соглашение о вызове</value>
+  </data>
+<data name="Recreated_3079">
+    <value>HasThis (экземпляр)</value>
+  </data>
+<data name="Recreated_3080">
+    <value>Индекс sentinel (необязательно)</value>
+  </data>
+<data name="Recreated_3081">
+    <value>Обобщенное (соглашение о вызове)</value>
+  </data>
+<data name="Recreated_3082">
+    <value>Количество обобщенных параметров</value>
+  </data>
+<data name="Recreated_3083">
+    <value>Тип свойства</value>
+  </data>
+<data name="Recreated_3084">
+    <value>Типы параметров индекса (через запятую)</value>
+  </data>
+<data name="Recreated_3085">
+    <value>Необязательные типы параметров индекса через запятую</value>
+  </data>
+<data name="Recreated_3086">
+    <value>Соглашение о вызове HasThis следует флажку «Статический» на вкладке «Основное».</value>
+  </data>
+<data name="Recreated_3087">
+    <value>Тип поля</value>
+  </data>
+<data name="Recreated_3088">
+    <value>Тип поля</value>
+  </data>
+<data name="Recreated_3089">
+    <value>Тип события</value>
+  </data>
+<data name="Recreated_3090">
+    <value>Тип обработчика события</value>
+  </data>
+<data name="Recreated_3091">
+    <value>Методы получения</value>
+  </data>
+<data name="Recreated_3092">
+    <value>Метод получения</value>
+  </data>
+<data name="Recreated_3093">
+    <value>Очистить</value>
+  </data>
+<data name="Recreated_3094">
+    <value>Добавить дополнительный метод получения</value>
+  </data>
+<data name="Recreated_3095">
+    <value>Методы установки</value>
+  </data>
+<data name="Recreated_3096">
+    <value>Метод установки</value>
+  </data>
+<data name="Recreated_3097">
+    <value>Добавить дополнительный метод установки</value>
+  </data>
+<data name="Recreated_3098">
+    <value>Другие методы</value>
+  </data>
+<data name="Recreated_3099">
+    <value>Добавить метод</value>
+  </data>
+<data name="Recreated_3100">
+    <value>Вызов (Fire/Invoke)</value>
+  </data>
+<data name="Recreated_3101">
+    <value>Другие методы</value>
+  </data>
+<data name="Recreated_3102">
+    <value>Параметры</value>
+  </data>
+<data name="Recreated_3103">
+    <value>Добавить параметр</value>
+  </data>
+<data name="Recreated_3104">
+    <value>Атрибуты In / Out / Optional и значения по умолчанию применяются к строкам метаданных параметров.</value>
+  </data>
+<data name="Recreated_3105">
+    <value>Тип (int, List&lt;string&gt;, ref int)</value>
+  </data>
+<data name="Recreated_3106">
+    <value>Тип…</value>
+  </data>
+<data name="Recreated_3107">
+    <value>Вверх</value>
+  </data>
+<data name="Recreated_3108">
+    <value>Вниз</value>
+  </data>
+<data name="Recreated_3109">
+    <value>Поз.</value>
+  </data>
+<data name="Recreated_3110">
+    <value>Входной</value>
+  </data>
+<data name="Recreated_3111">
+    <value>Выходной</value>
+  </data>
+<data name="Recreated_3112">
+    <value>Необязательный</value>
+  </data>
+<data name="Recreated_3113">
+    <value>Возвращаемое значение</value>
+  </data>
+<data name="Recreated_3114">
+    <value>Тип маршалинга</value>
+  </data>
+<data name="Recreated_3115">
+    <value>Необработанные данные (hex)</value>
+  </data>
+<data name="Recreated_3116">
+    <value>Размер</value>
+  </data>
+<data name="Recreated_3117">
+    <value>Необязательный размер</value>
+  </data>
+<data name="Recreated_3118">
+    <value>Тип варианта</value>
+  </data>
+<data name="Recreated_3119">
+    <value>Пользовательский подтип</value>
+  </data>
+<data name="Recreated_3120">
+    <value>Необязательный тип</value>
+  </data>
+<data name="Recreated_3121">
+    <value>Тип элемента</value>
+  </data>
+<data name="Recreated_3122">
+    <value>Номер параметра</value>
+  </data>
+<data name="Recreated_3123">
+    <value>Количество элементов</value>
+  </data>
+<data name="Recreated_3124">
+    <value>Имя машинного типа</value>
+  </data>
+<data name="Recreated_3125">
+    <value>Пользовательский маршалатор</value>
+  </data>
+<data name="Recreated_3126">
+    <value>Cookie (метка)</value>
+  </data>
+<data name="Recreated_3127">
+    <value>Индекс параметра IID</value>
+  </data>
+<data name="Recreated_3128">
+    <value>Пользовательские атрибуты параметра</value>
+  </data>
+<data name="Recreated_3129">
+    <value>Выбрать конструктор…</value>
+  </data>
+<data name="Recreated_3130">
+    <value>Hex-блоб необработанного атрибута</value>
+  </data>
+<data name="Recreated_3131">
+    <value>Аргументы конструктора</value>
+  </data>
+<data name="Recreated_3132">
+    <value>Перечисление…</value>
+  </data>
+<data name="Recreated_3133">
+    <value>Выбрать значение члена перечисления</value>
+  </data>
+<data name="Recreated_3134">
+    <value>Именованные аргументы (поля / свойства)</value>
+  </data>
+<data name="Recreated_3135">
+    <value>Добавить именованный аргумент</value>
+  </data>
+<data name="Recreated_3136">
+    <value>Добавить атрибут параметра</value>
+  </data>
+<data name="Recreated_3137">
+    <value>Обобщенные параметры</value>
+  </data>
+<data name="Recreated_3138">
+    <value>Добавить обобщенный параметр</value>
+  </data>
+<data name="Recreated_3139">
+    <value>Ограничения — имена типов через запятую; на имена обобщенных параметров могут ссылаться элементы.</value>
+  </data>
+<data name="Recreated_3140">
+    <value>Имя обобщенного параметра</value>
+  </data>
+<data name="Recreated_3141">
+    <value>Ограничения (через запятую, например System.IDisposable)</value>
+  </data>
+<data name="Recreated_3142">
+    <value>Базовое ограничение вида (например, System.ValueType) — необязательно</value>
+  </data>
+<data name="Recreated_3143">
+    <value>Пользовательские атрибуты обобщенного параметра</value>
+  </data>
+<data name="Recreated_3144">
+    <value>Добавить атрибут обобщенного параметра</value>
+  </data>
+<data name="Recreated_3145">
+    <value>Тип маршалинга</value>
+  </data>
+<data name="Recreated_3146">
+    <value>Включить дескриптор маршалинга (HasFieldMarshal)</value>
+  </data>
+<data name="Recreated_3147">
+    <value>Машинный тип</value>
+  </data>
+<data name="Recreated_3148">
+    <value>Включить сопоставление P/Invoke</value>
+  </data>
+<data name="Recreated_3149">
+    <value>Имя функции</value>
+  </data>
+<data name="Recreated_3150">
+    <value>Модуль DLL</value>
+  </data>
+<data name="Recreated_3151">
+    <value>Без искажения (NoMangle)</value>
+  </data>
+<data name="Recreated_3152">
+    <value>Поддерживает LastError</value>
+  </data>
+<data name="Recreated_3153">
+    <value>Наилучшее соответствие</value>
+  </data>
+<data name="Recreated_3154">
+    <value>Исключение при несопоставимом символе</value>
+  </data>
+<data name="Recreated_3155">
+    <value>Переопределения</value>
+  </data>
+<data name="Recreated_3156">
+    <value>Добавить переопределение</value>
+  </data>
+<data name="Recreated_3157">
+    <value>Объявление</value>
+  </data>
+<data name="Recreated_3158">
+    <value>Тело</value>
+  </data>
+<data name="Recreated_3159">
+    <value>Польз. атрибуты</value>
+  </data>
+<data name="Recreated_3160">
+    <value>Добавить пользовательский атрибут</value>
+  </data>
+<data name="Recreated_3161">
+    <value>Добавить аргумент</value>
+  </data>
+<data name="Recreated_3162">
+    <value>Добавить именованный аргумент</value>
+  </data>
+<data name="Recreated_3163">
+    <value>Объявления безопасности</value>
+  </data>
+<data name="Recreated_3164">
+    <value>Добавить объявление безопасности</value>
+  </data>
+<data name="Recreated_3165">
+    <value>Действие</value>
+  </data>
+<data name="Recreated_3166">
+    <value>Атрибуты</value>
+  </data>
+<data name="Recreated_3167">
+    <value>XML (версия 1)</value>
+  </data>
+<data name="Recreated_3168">
+    <value>XML набора разрешений</value>
+  </data>
+<data name="Recreated_3169">
+    <value>Добавить атрибут безопасности</value>
+  </data>
+<data name="Recreated_3170">
+    <value>Версия среды выполнения</value>
+  </data>
+<data name="Recreated_3171">
+    <value>Версия заголовка</value>
+  </data>
+<data name="Recreated_3172">
+    <value>Машина</value>
+  </data>
+<data name="Recreated_3173">
+    <value>Характеристики</value>
+  </data>
+<data name="Recreated_3174">
+    <value>Перемещения удалены</value>
+  </data>
+<data name="Recreated_3175">
+    <value>Исполняемый образ</value>
+  </data>
+<data name="Recreated_3176">
+    <value>Номера строк удалены</value>
+  </data>
+<data name="Recreated_3177">
+    <value>Локальные символы удалены</value>
+  </data>
+<data name="Recreated_3178">
+    <value>Агрессивная обрезка рабочего набора</value>
+  </data>
+<data name="Recreated_3179">
+    <value>Поддержка больших адресов</value>
+  </data>
+<data name="Recreated_3180">
+    <value>Зарезервировано 0040h</value>
+  </data>
+<data name="Recreated_3181">
+    <value>Обратные байты (мл.)</value>
+  </data>
+<data name="Recreated_3182">
+    <value>32-разрядная машина</value>
+  </data>
+<data name="Recreated_3183">
+    <value>Отладочная информация удалена</value>
+  </data>
+<data name="Recreated_3184">
+    <value>Съемный, запуск из подкачки</value>
+  </data>
+<data name="Recreated_3185">
+    <value>Сетевой, запуск из подкачки</value>
+  </data>
+<data name="Recreated_3186">
+    <value>DLL</value>
+  </data>
+<data name="Recreated_3187">
+    <value>Только система</value>
+  </data>
+<data name="Recreated_3188">
+    <value>Обратные байты (ст.)</value>
+  </data>
+<data name="Recreated_3189">
+    <value>Высокая энтропия VA</value>
+  </data>
+<data name="Recreated_3190">
+    <value>Динамическая база</value>
+  </data>
+<data name="Recreated_3191">
+    <value>Принудительная целостность</value>
+  </data>
+<data name="Recreated_3192">
+    <value>Совместимость с NX</value>
+  </data>
+<data name="Recreated_3193">
+    <value>Без изоляции</value>
+  </data>
+<data name="Recreated_3194">
+    <value>Без SEH</value>
+  </data>
+<data name="Recreated_3195">
+    <value>Без привязки</value>
+  </data>
+<data name="Recreated_3196">
+    <value>Драйвер WDM</value>
+  </data>
+<data name="Recreated_3197">
+    <value>Защита CF</value>
+  </data>
+<data name="Recreated_3198">
+    <value>Поддержка терминального сервера</value>
+  </data>
+<data name="Recreated_3199">
+    <value>Восстановить исходные значения параметров</value>
+  </data>
+<data name="Recreated_3200">
+    <value>Новое имя</value>
+  </data>
+<data name="Recreated_3201">
+    <value>Копировать имя</value>
+  </data>
+<data name="Recreated_3202">
+    <value>Редактировать инструкции IL</value>
+  </data>
+<data name="Recreated_3203">
+    <value>Тип кода:</value>
+  </data>
+<data name="Recreated_3204">
+    <value>Вид тела метода (None / CIL / Native)</value>
+  </data>
+<data name="Recreated_3205">
+    <value>Максимальная глубина стека вычислений</value>
+  </data>
+<data name="Recreated_3206">
+    <value>Пересчитать</value>
+  </data>
+<data name="Recreated_3207">
+    <value>Вычисляет необходимое стеку количество значений и записывает его в MaxStack</value>
+  </data>
+<data name="Recreated_3208">
+    <value>Это тело метода нельзя редактировать как CIL.</value>
+  </data>
+<data name="Recreated_3209">
+    <value>Инструкции</value>
+  </data>
+<data name="Recreated_3210">
+    <value>Сохранить старый MaxStack</value>
+  </data>
+<data name="Recreated_3211">
+    <value>Не пересчитывать значение MaxStack при сохранении файла</value>
+  </data>
+<data name="Recreated_3212">
+    <value>Инициализировать локальные переменные</value>
+  </data>
+<data name="Recreated_3213">
+    <value>Оптимизировать макросы</value>
+  </data>
+<data name="Recreated_3214">
+    <value>Сжимать инструкции и переходы в короткие формы при построении тела</value>
+  </data>
+<data name="Recreated_3215">
+    <value>Расширять короткие переходы</value>
+  </data>
+<data name="Recreated_3216">
+    <value>Автоматически расширять короткие переходы, когда цель вне диапазона</value>
+  </data>
+<data name="Recreated_3217">
+    <value>Вычисляется из загруженного образа; только чтение</value>
+  </data>
+<data name="Recreated_3218">
+    <value>RVA заголовка (вычисляется, только чтение)</value>
+  </data>
+<data name="Recreated_3219">
+    <value>Смещение заголовка (вычисляется, только чтение)</value>
+  </data>
+<data name="Recreated_3220">
+    <value>RVA (вычисляется, только чтение)</value>
+  </data>
+<data name="Recreated_3221">
+    <value>Смещение в файле (вычисляется, только чтение)</value>
+  </data>
+<data name="Recreated_3222">
+    <value>Добавить новую инструкцию nop после выбранной инструкции</value>
+  </data>
+<data name="Recreated_3223">
+    <value>Вставить перед</value>
+  </data>
+<data name="Recreated_3224">
+    <value>Добавить новую инструкцию nop перед выбранной инструкцией</value>
+  </data>
+<data name="Recreated_3225">
+    <value>Переместить вверх</value>
+  </data>
+<data name="Recreated_3226">
+    <value>Переместить вниз</value>
+  </data>
+<data name="Recreated_3227">
+    <value>Дублировать</value>
+  </data>
+<data name="Recreated_3228">
+    <value>Заменить инструкцию на nop</value>
+  </data>
+<data name="Recreated_3229">
+    <value>Заменить инструкцию количеством nop, равным ее размеру</value>
+  </data>
+<data name="Recreated_3230">
+    <value>Инвертировать переход</value>
+  </data>
+<data name="Recreated_3231">
+    <value>Преобразовать условный переход в pop(ы) плюс безусловный переход</value>
+  </data>
+<data name="Recreated_3232">
+    <value>Заменить выбранные инструкции инструкциями pop (сохраняя баланс стека) и при необходимости поместить значение по умолчанию</value>
+  </data>
+<data name="Recreated_3233">
+    <value>Упростить все</value>
+  </data>
+<data name="Recreated_3234">
+    <value>Развернуть короткие макросы и переходы</value>
+  </data>
+<data name="Recreated_3235">
+    <value>Оптимизировать все</value>
+  </data>
+<data name="Recreated_3236">
+    <value>Сокращать макросы и переходы, когда это допустимо</value>
+  </data>
+<data name="Recreated_3237">
+    <value>Редактировать сигнатуру…</value>
+  </data>
+<data name="Recreated_3238">
+    <value>Редактировать сигнатуру выбранного MemberRef/MethodSpec/TypeSpec/StandAloneSig (или создать ее)</value>
+  </data>
+<data name="Recreated_3239">
+    <value>Новый операнд…</value>
+  </data>
+<data name="Recreated_3240">
+    <value>Создать новый TypeSpec/MemberRef/MethodSpec/StandAloneSig или выбрать существующий токен-операнд</value>
+  </data>
+<data name="Recreated_3241">
+    <value>Найти:</value>
+  </data>
+<data name="Recreated_3242">
+    <value>IL_0004, 0x0A, индекс, код операции или текст операнда</value>
+  </data>
+<data name="Recreated_3243">
+    <value>Индекс</value>
+  </data>
+<data name="Recreated_3244">
+    <value>Метка</value>
+  </data>
+<data name="Recreated_3245">
+    <value>Стек</value>
+  </data>
+<data name="Recreated_3246">
+    <value>Операнд</value>
+  </data>
+<data name="Recreated_3247">
+    <value>Выбрать пользовательскую строку из модуля</value>
+  </data>
+<data name="Recreated_3248">
+    <value>Токен метаданных (0x...) или имя элемента</value>
+  </data>
+<data name="Recreated_3249">
+    <value>Выбрать существующий токен метаданных</value>
+  </data>
+<data name="Recreated_3250">
+    <value>Создать новый TypeSpec, MemberRef, MethodSpec или StandAloneSig</value>
+  </data>
+<data name="Recreated_3251">
+    <value>Локальные переменные</value>
+  </data>
+<data name="Recreated_3252">
+    <value>Добавить локальную переменную</value>
+  </data>
+<data name="Recreated_3253">
+    <value>Удалить локальную переменную</value>
+  </data>
+<data name="Recreated_3254">
+    <value>Изменить тип локальной переменной…</value>
+  </data>
+<data name="Recreated_3255">
+    <value>Открыть полный редактор сигнатуры типа для выбранной локальной переменной</value>
+  </data>
+<data name="Recreated_3256">
+    <value>Тип использует имена типов в стиле C# (int, string, List&lt;int&gt;, ref int, byte*). Pinned заключает тип в модификатор pinned.</value>
+  </data>
+<data name="Recreated_3257">
+    <value>Закрепленная</value>
+  </data>
+<data name="Recreated_3258">
+    <value>Закрепленная локальная переменная</value>
+  </data>
+<data name="Recreated_3259">
+    <value>Создано компилятором / скрыто от отладчика</value>
+  </data>
+<data name="Recreated_3260">
+    <value>Обработчики исключений</value>
+  </data>
+<data name="Recreated_3261">
+    <value>Добавить обработчик</value>
+  </data>
+<data name="Recreated_3262">
+    <value>Удалить обработчик</value>
+  </data>
+<data name="Recreated_3263">
+    <value>Индексы конечных точек — это индексы инструкций; пустое значение означает конец метода (TryEnd/HandlerEnd) или не используется. Обработчикам Filter требуются FilterStart, а для обработчиков Catch требуется тип Catch.</value>
+  </data>
+<data name="Recreated_3264">
+    <value>Проверка</value>
+  </data>
+<data name="Recreated_3265">
+    <value>В теле метода найдены проблемы. Применение блокируется, пока есть ошибки; предупреждения (например, недостижимые инструкции) не блокируют применение. Нажмите «Перейти», чтобы выбрать инструкцию.</value>
+  </data>
+<data name="Recreated_3266">
+    <value>Важность</value>
+  </data>
+<data name="Recreated_3267">
+    <value>Проблема</value>
+  </data>
+<data name="Recreated_3268">
+    <value>Перейти</value>
+  </data>
+<data name="Recreated_3269">
+    <value>Копировать необработанные байты IL выбранной инструкции (или всего метода) как hex</value>
+  </data>
+<data name="Recreated_3270">
+    <value>Редактировать цели switch</value>
+  </data>
+<data name="Recreated_3271">
+    <value>Цели switch (по одной на случай, по порядку):</value>
+  </data>
+<data name="Recreated_3272">
+    <value>Выбрать целевую инструкцию</value>
+  </data>
+<data name="Recreated_3273">
+    <value>Добавить цель</value>
+  </data>
+<data name="Recreated_3274">
+    <value>Выбрать токен метаданных</value>
+  </data>
+<data name="Recreated_3275">
+    <value>Выбрать токен метаданных</value>
+  </data>
+<data name="Recreated_3276">
+    <value>Фильтр по токену, виду или имени элемента.</value>
+  </data>
+<data name="Recreated_3277">
+    <value>Фильтр (0x06000001, имя, вид)…</value>
+  </data>
+<data name="Recreated_3278">
+    <value>Отменить (Ctrl+Z)</value>
+  </data>
+<data name="Recreated_3279">
+    <value>Повторить (Ctrl+Y)</value>
+  </data>
+<data name="Recreated_3280">
+    <value>Восстановить исходный код</value>
+  </data>
+<data name="Recreated_3281">
+    <value>Восстановить исходный текст</value>
+  </data>
+<data name="Recreated_3282">
+    <value>Сопоставлять только целые слова (границы идентификаторов Unicode)</value>
+  </data>
+<data name="Recreated_3283">
+    <value>Интерпретировать запрос как регулярное выражение</value>
+  </data>
+<data name="Recreated_3284">
+    <value>Предыдущее совпадение</value>
+  </data>
+<data name="Recreated_3285">
+    <value>Следующее совпадение</value>
+  </data>
+<data name="Recreated_3286">
+    <value>Декомпиляция</value>
+  </data>
+<data name="Recreated_3287">
+    <value>Фильтр диагностики (код, сообщение, файл)</value>
+  </data>
+<data name="Recreated_3288">
+    <value>Фильтровать диагностику по коду, описанию или имени файла</value>
+  </data>
+<data name="Recreated_3289">
+    <value>Копировать все</value>
+  </data>
+<data name="Recreated_3290">
+    <value>Копировать всю диагностику в буфер обмена</value>
+  </data>
+<data name="Recreated_3291">
+    <value>Код</value>
+  </data>
+<data name="Recreated_3292">
+    <value>Описание</value>
+  </data>
+<data name="Recreated_3293">
+    <value>Строка</value>
+  </data>
+<data name="Recreated_3294">
+    <value>Выберите документ для редактирования</value>
+  </data>
+<data name="Recreated_3295">
+    <value>Добавить ссылку на сборку (Ctrl+O)</value>
+  </data>
+<data name="Recreated_3296">
+    <value>Добавить ссылку на сборку (GAC) (Ctrl+Shift+O)</value>
+  </data>
+<data name="Recreated_3297">
+    <value>Добавить исходный код (Ctrl+Shift+A)</value>
+  </data>
+<data name="Recreated_3298">
+    <value>Компиляция...</value>
+  </data>
+<data name="Recreated_3299">
+    <value>Ctrl+Enter / F6 — компиляция · F4 — следующая ошибка · Shift+F4 — предыдущая</value>
+  </data>
+<data name="Recreated_3300">
+    <value>Компилировать</value>
+  </data>
+<data name="Recreated_3301">
+    <value>Создать сборку</value>
+  </data>
+<data name="Recreated_3302">
+    <value>Простое имя (без пути)</value>
+  </data>
+<data name="Recreated_3303">
+    <value>Выходной путь</value>
+  </data>
+<data name="Recreated_3304">
+    <value>Виртуальный путь к файлу</value>
+  </data>
+<data name="Recreated_3305">
+    <value>Выбрать выходной файл</value>
+  </data>
+<data name="Recreated_3306">
+    <value>Версия CLR</value>
+  </data>
+<data name="Recreated_3307">
+    <value>Новый MVID</value>
+  </data>
+<data name="Recreated_3308">
+    <value>Архитектура процесса</value>
+  </data>
+<data name="Recreated_3309">
+    <value>Пользовательские атрибуты сборки</value>
+  </data>
+<data name="Recreated_3310">
+    <value>Добавить атрибут сборки</value>
+  </data>
+<data name="Recreated_3311">
+    <value>Объявления безопасности сборки</value>
+  </data>
+<data name="Recreated_3312">
+    <value>Создать</value>
+  </data>
+<data name="Recreated_3313">
+    <value>Добавить тип</value>
+  </data>
+<data name="Recreated_3314">
+    <value>Имя нового типа</value>
+  </data>
+<data name="Recreated_3315">
+    <value>Пространство имен (пусто для глобального)</value>
+  </data>
+<data name="Recreated_3316">
+    <value>Доступность</value>
+  </data>
+<data name="Recreated_3317">
+    <value>Открытый</value>
+  </data>
+<data name="Recreated_3318">
+    <value>Внутренний</value>
+  </data>
+<data name="Recreated_3319">
+    <value>Защищенный</value>
+  </data>
+<data name="Recreated_3320">
+    <value>Защищенный внутренний</value>
+  </data>
+<data name="Recreated_3321">
+    <value>Закрытый</value>
+  </data>
+<data name="Recreated_3322">
+    <value>Базовый тип</value>
+  </data>
+<data name="Recreated_3323">
+    <value>Необязательный базовый тип или интерфейс</value>
+  </data>
+<data name="Recreated_3324">
+    <value>Частичный</value>
+  </data>
+<data name="Recreated_3325">
+    <value>Сохранить модуль</value>
+  </data>
+<data name="Recreated_3326">
+    <value>Сохранить _PDB-файл</value>
+  </data>
+<data name="Recreated_3327">
+    <value>_Смешанный модуль</value>
+  </data>
+<data name="Recreated_3328">
+    <value>Следует отметить для смешанного модуля (например, C++/.NET). Большинство параметров переинициализируются при установке этого флажка.</value>
+  </data>
+<data name="Recreated_3329">
+    <value>Общие _тела методов</value>
+  </data>
+<data name="Recreated_3330">
+    <value>Методы .NET с абсолютно одинаковым кодом разделяют тела методов. Выходной файл немного меньше.</value>
+  </data>
+<data name="Recreated_3331">
+    <value>_Тип модуля</value>
+  </data>
+<data name="Recreated_3332">
+    <value>_Имя файла</value>
+  </data>
+<data name="Recreated_3333">
+    <value>Выбрать целевой файл</value>
+  </data>
+<data name="Recreated_3334">
+    <value>Создать резервную копию .bak, если целевой файл уже существует</value>
+  </data>
+<data name="Recreated_3335">
+    <value>Ресурсы Win32</value>
+  </data>
+<data name="Recreated_3336">
+    <value>Выбрать из модуля…</value>
+  </data>
+<data name="Recreated_3337">
+    <value>Использовать текущий модуль</value>
+  </data>
+<data name="Recreated_3338">
+    <value>Запустить NGEN.exe, если эта сборка установлена в GAC</value>
+  </data>
+<data name="Recreated_3339">
+    <value>Параметры записи MD</value>
+  </data>
+<data name="Recreated_3340">
+    <value>_Сохранить все токены MD</value>
+  </data>
+<data name="Recreated_3341">
+    <value>Если файл все еще обфусцирован, может потребоваться сохранить RID</value>
+  </data>
+<data name="Recreated_3342">
+    <value>_Ссылка на тип</value>
+  </data>
+<data name="Recreated_3343">
+    <value>_Определение типа</value>
+  </data>
+<data name="Recreated_3344">
+    <value>_Поле</value>
+  </data>
+<data name="Recreated_3345">
+    <value>Мет_од</value>
+  </data>
+<data name="Recreated_3346">
+    <value>_Параметр</value>
+  </data>
+<data name="Recreated_3347">
+    <value>_Ссылка на элемент</value>
+  </data>
+<data name="Recreated_3348">
+    <value>Отдельная _сигнатура</value>
+  </data>
+<data name="Recreated_3349">
+    <value>_Событие</value>
+  </data>
+<data name="Recreated_3350">
+    <value>_Свойство</value>
+  </data>
+<data name="Recreated_3351">
+    <value>Спецификация _типа</value>
+  </data>
+<data name="Recreated_3352">
+    <value>Спецификация мето_да</value>
+  </data>
+<data name="Recreated_3353">
+    <value>Сохранять смещения кучи</value>
+  </data>
+<data name="Recreated_3354">
+    <value>Создавать кучу, даже если она пуста</value>
+  </data>
+<data name="Recreated_3355">
+    <value>Разные параметры</value>
+  </data>
+<data name="Recreated_3356">
+    <value>Сохранять _дополнительные данные сигнатур</value>
+  </data>
+<data name="Recreated_3357">
+    <value>Сохранять любые дополнительные данные после сигнатур. Некоторые обфускаторы помещают туда данные.</value>
+  </data>
+<data name="Recreated_3358">
+    <value>_Сохранять старое значение MaxStack</value>
+  </data>
+<data name="Recreated_3359">
+    <value>Использовать значение MaxStack из метода вместо вычисления нового значения MaxStack. Нужно, если методы все еще обфусцированы.</value>
+  </data>
+<data name="Recreated_3360">
+    <value>Копировать неизвестные _потоки метаданных</value>
+  </data>
+<data name="Recreated_3361">
+    <value>Параметры заголовка метаданных</value>
+  </data>
+<data name="Recreated_3362">
+    <value>_Сигнатура</value>
+  </data>
+<data name="Recreated_3363">
+    <value>_Строка версии</value>
+  </data>
+<data name="Recreated_3364">
+    <value>_Основная версия</value>
+  </data>
+<data name="Recreated_3365">
+    <value>Младшая ве_рсия</value>
+  </data>
+<data name="Recreated_3366">
+    <value>Зарезервировано_1</value>
+  </data>
+<data name="Recreated_3367">
+    <value>Зарезервировано_2</value>
+  </data>
+<data name="Recreated_3368">
+    <value>_Флаги хранилища</value>
+  </data>
+<data name="Recreated_3369">
+    <value>Оставьте это поле пустым или установите только 0. Любое другое значение приведет к сбою сборки.</value>
+  </data>
+<data name="Recreated_3370">
+    <value>Параметры кучи таблиц</value>
+  </data>
+<data name="Recreated_3371">
+    <value>_Основная версия</value>
+  </data>
+<data name="Recreated_3372">
+    <value>_Младшая версия</value>
+  </data>
+<data name="Recreated_3373">
+    <value>Зарезервирован_о 1</value>
+  </data>
+<data name="Recreated_3374">
+    <value>_Доп. данные</value>
+  </data>
+<data name="Recreated_3375">
+    <value>_Log2 RID</value>
+  </data>
+<data name="Recreated_3376">
+    <value>_Есть удаленные строки</value>
+  </data>
+<data name="Recreated_3377">
+    <value>_Использовать таблицу #-</value>
+  </data>
+<data name="Recreated_3378">
+    <value>_Принудительно большие столбцы</value>
+  </data>
+<data name="Recreated_3379">
+    <value>_Основная версия RT</value>
+  </data>
+<data name="Recreated_3380">
+    <value>Младшая ве_рсия RT</value>
+  </data>
+<data name="Recreated_3381">
+    <value>_Точка входа</value>
+  </data>
+<data name="Recreated_3382">
+    <value>_Добавить контрольную сумму PE</value>
+  </data>
+<data name="Recreated_3383">
+    <value>_Добавить раздел MVID</value>
+  </data>
+<data name="Recreated_3384">
+    <value>_Машина</value>
+  </data>
+<data name="Recreated_3385">
+    <value>_Подсистема</value>
+  </data>
+<data name="Recreated_3386">
+    <value>_Исполняемый образ</value>
+  </data>
+<data name="Recreated_3387">
+    <value>_Поддержка больших адресов</value>
+  </data>
+<data name="Recreated_3388">
+    <value>_32-разрядная машина</value>
+  </data>
+<data name="Recreated_3389">
+    <value>_DLL</value>
+  </data>
+<data name="Recreated_3390">
+    <value>_Метка времени</value>
+  </data>
+<data name="Recreated_3391">
+    <value>_Число RVA и размеров</value>
+  </data>
+<data name="Recreated_3392">
+    <value>Сохранить сборку как — dnSpy Next</value>
+  </data>
+<data name="Recreated_3393">
+    <value>Сохранить сборку как</value>
+  </data>
+<data name="Recreated_3394">
+    <value>Целевой файл</value>
+  </data>
+<data name="Recreated_3395">
+    <value>Все изменения в памяти — переименованные метаданные, скомпилированные Roslyn правки C# и собранный IL — записываются в сохраненную копию. Таблицы метаданных сохраняются.</value>
+  </data>
+<data name="Recreated_3396">
+    <value>Использовать исходный путь</value>
+  </data>
+<data name="Recreated_3397">
+    <value>Папка</value>
+  </data>
+<data name="Recreated_3398">
+    <value>Папка назначения</value>
+  </data>
+<data name="Recreated_3399">
+    <value>Выбрать папку назначения</value>
+  </data>
+<data name="Recreated_3400">
+    <value>Решение</value>
+  </data>
+<data name="Recreated_3401">
+    <value>Имя файла решения</value>
+  </data>
+<data name="Recreated_3402">
+    <value>Создать решение</value>
+  </data>
+<data name="Recreated_3403">
+    <value>GUID проекта</value>
+  </data>
+<data name="Recreated_3404">
+    <value>Распаковать ресурсы</value>
+  </data>
+<data name="Recreated_3405">
+    <value>Создать файлы .resx</value>
+  </data>
+<data name="Recreated_3406">
+    <value>Декомпилировать baml в xaml</value>
+  </data>
+<data name="Recreated_3407">
+    <value>Использовать формат проекта в стиле SDK</value>
+  </data>
+<data name="Recreated_3408">
+    <value>Не ссылаться на стандартную библиотеку</value>
+  </data>
+<data name="Recreated_3409">
+    <value>Открыть проект в Visual Studio</value>
+  </data>
+<data name="Recreated_3410">
+    <value>Открывает созданное решение или проект приложением по умолчанию.</value>
+  </data>
+<data name="Recreated_3411">
+    <value>При экспорте проекта произошла ошибка:</value>
+  </data>
+<data name="Recreated_3412">
+    <value>Экспорт завершен с предупреждениями:</value>
+  </data>
+<data name="Recreated_3413">
+    <value>Экспорт</value>
+  </data>
+<data name="Recreated_3414">
+    <value>Выбрать тип</value>
+  </data>
+<data name="Recreated_3415">
+    <value>Фильтр типов…</value>
+  </data>
+<data name="Recreated_3416">
+    <value>Сигнатура типа</value>
+  </data>
+<data name="Recreated_3417">
+    <value>Обобщенные аргументы (через запятую)</value>
+  </data>
+<data name="Recreated_3418">
+    <value>Массив</value>
+  </data>
+<data name="Recreated_3419">
+    <value>Указатель (*)</value>
+  </data>
+<data name="Recreated_3420">
+    <value>Ссылка (ref)</value>
+  </data>
+<data name="Recreated_3421">
+    <value>Токен метаданных (hex или десятичный, например 0x06000021):</value>
+  </data>
+<data name="Recreated_3422">
+    <value>Строка [, столбец] (с 1; например, 40 или 40,5):</value>
+  </data>
+<data name="Recreated_3423">
+    <value>Перейти к строке таблицы MD</value>
+  </data>
+<data name="Recreated_3424">
+    <value>Строка таблицы метаданных или токен (например, TypeDef 6, 0x02000006 или 02000006):</value>
+  </data>
+<data name="Recreated_3425">
+    <value>TypeDef 6 или 0x02000006</value>
+  </data>
+<data name="Recreated_3426">
+    <value>Нет</value>
+  </data>
+<data name="Recreated_3427">
+    <value>Да</value>
+  </data>
+<data name="Recreated_3428">
+    <value>Добавить ссылку на сборку (GAC)</value>
+  </data>
+<data name="Recreated_3429">
+    <value>Выберите одну или несколько сборок среды выполнения для добавления в качестве ссылок:</value>
+  </data>
+<data name="Recreated_3430">
+    <value>Поиск сборок</value>
+  </data>
+<data name="Recreated_3431">
+    <value>Фильтровать сборки по имени или пути</value>
+  </data>
+<data name="Recreated_3432">
+    <value>Добавить инструкцию перед</value>
+  </data>
+<data name="Recreated_3433">
+    <value>Добавить инструкцию после</value>
+  </data>
+<data name="Recreated_3434">
+    <value>Удалить инструкции</value>
+  </data>
+<data name="Recreated_3435">
+    <value>Удалить инструкцию и добавить pop</value>
+  </data>
+<data name="Recreated_3436">
+    <value>Копировать токены метаданных</value>
+  </data>
+<data name="Recreated_3437">
+    <value>Копировать RVA</value>
+  </data>
+<data name="Recreated_3438">
+    <value>Копировать смещения в файле</value>
+  </data>
+<data name="Recreated_3439">
+    <value>Nop (без операции)</value>
+  </data>
+<data name="Recreated_3440">
+    <value>Несколько nop</value>
+  </data>
+<data name="Recreated_3441">
+    <value>В pop+Br</value>
+  </data>
+<data name="Recreated_3442">
+    <value>Удалить+pop</value>
+  </data>
+<data name="Recreated_3443">
+    <value>Добавить</value>
+  </data>
+<data name="Recreated_3444">
+    <value>Продолжить</value>
+  </data>
+<data name="Recreated_3445">
+    <value>Введите значение.</value>
+  </data>
+<data name="Recreated_3446">
+    <value>Выберите инструкцию для добавления.</value>
+  </data>
+<data name="Recreated_3447">
+    <value>Нет подходящих записей.</value>
+  </data>
+<data name="Recreated_3448">
+    <value>Элементов: {0}</value>
+  </data>
+<data name="Recreated_3449">
+    <value> — выбрано {0}</value>
+  </data>
+<data name="Recreated_3450">
+    <value>Шрифтов: {0}</value>
+  </data>
+<data name="Recreated_3451">
+    <value>Недопустимый токен: {0}</value>
+  </data>
+<data name="Recreated_3452">
+    <value> (определение не загружено; показана строка метаданных)</value>
+  </data>
+<data name="Recreated_3453">
+    <value>Разрешается в {0}{1}</value>
+  </data>
+<data name="Recreated_3454">
+    <value>Токен {0}</value>
+  </data>
+<data name="Recreated_3455">
+    <value>Токен {0} не найден.</value>
+  </data>
+<data name="Recreated_3456">
+    <value>{0} строка {1} → {2}{3}</value>
+  </data>
+<data name="Recreated_3457">
+    <value>Требуется имя.</value>
+  </data>
+<data name="Recreated_3458">
+    <value>Имя должно быть допустимым идентификатором C#.</value>
+  </data>
+<data name="Recreated_3459">
+    <value>Пространство имен должно быть допустимым пространством имен C#.</value>
+  </data>
+<data name="Recreated_3460">
+    <value>Базовый тип не является допустимым именем типа.</value>
+  </data>
+<data name="Recreated_3461">
+    <value>Выберите или введите имя типа.</value>
+  </data>
+<data name="Recreated_3462">
+    <value>System.Void допустим только как тип возврата.</value>
+  </data>
+<data name="Recreated_3463">
+    <value>Перейти к адресу</value>
+  </data>
+<data name="Recreated_3464">
+    <value>Адрес / токен / строка таблицы</value>
+  </data>
+<data name="Recreated_3465">
+    <value>Выбрать диапазон</value>
+  </data>
+<data name="Recreated_3466">
+    <value>Режим</value>
+  </data>
+<data name="Recreated_3467">
+    <value>Адрес</value>
+  </data>
+<data name="Recreated_3468">
+    <value>Длина диапазона должна быть положительным числом.</value>
+  </data>
+<data name="Recreated_3469">
+    <value>Смещение 0x{0:X} вне буфера (длина 0x{1:X}).</value>
+  </data>
+<data name="Recreated_3470">
+    <value>Смещение: 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_3471">
+    <value>Смещение: 0x{0:X} ({1}) — {2}</value>
+  </data>
+<data name="Recreated_3472">
+    <value>Введите адрес.</value>
+  </data>
+<data name="Recreated_3473">
+    <value>Введите десятичный или шестнадцатеричный адрес с префиксом 0x.</value>
+  </data>
+<data name="Recreated_3474">
+    <value>Введите десятичный или шестнадцатеричный RVA с префиксом 0x.</value>
+  </data>
+<data name="Recreated_3475">
+    <value>RVA 0x{0:X} -&gt; смещение в файле 0x{1:X}</value>
+  </data>
+<data name="Recreated_3476">
+    <value>Введите допустимую позицию или оставьте пустым для текущей позиции курсора.</value>
+  </data>
+<data name="Recreated_3477">
+    <value>Текущая позиция</value>
+  </data>
+<data name="Recreated_3478">
+    <value>Введите процент от 0 до 100.</value>
+  </data>
+<data name="Recreated_3479">
+    <value>Процент должен быть от 0 до 100.</value>
+  </data>
+<data name="Recreated_3480">
+    <value>Введите десятичный токен метаданных или токен с префиксом 0x.</value>
+  </data>
+<data name="Recreated_3481">
+    <value>Токен 0x{0:X8} не найден в этом образе.</value>
+  </data>
+<data name="Recreated_3482">
+    <value>Введите строку таблицы (например, TypeDef 6 или 0x02000006).</value>
+  </data>
+<data name="Recreated_3483">
+    <value>Строка метаданных «{0}» не найдена в этом образе.</value>
+  </data>
+<data name="Recreated_3484">
+    <value>Неподдерживаемый режим перехода.</value>
+  </data>
+<data name="Recreated_3485">
+    <value>Сохранить сборку как — {0}</value>
+  </data>
+<data name="Recreated_3486">
+    <value>есть изменения в памяти</value>
+  </data>
+<data name="Recreated_3487">
+    <value>нет ожидающих изменений (сохраняется копия загруженного модуля)</value>
+  </data>
+<data name="Recreated_3488">
+    <value>Введите путь к целевому файлу.</value>
+  </data>
+<data name="Recreated_3489">
+    <value>Недопустимый путь: {0}</value>
+  </data>
+<data name="Recreated_3490">
+    <value>Целевой путь является каталогом. Введите имя файла.</value>
+  </data>
+<data name="Recreated_3491">
+    <value>Не удалось создать резервную копию: {0}</value>
+  </data>
+<data name="Recreated_3492">
+    <value>Параметры сохранения модуля</value>
+  </data>
+<data name="Recreated_3493">
+    <value>Недопустимое имя файла: {0}</value>
+  </data>
+<data name="Recreated_3494">
+    <value>Имя файла указывает на каталог.</value>
+  </data>
+<data name="Recreated_3495">
+    <value>Сбой сохранения.</value>
+  </data>
+<data name="Recreated_3496">
+    <value>Сохранить модули</value>
+  </data>
+<data name="Recreated_3497">
+    <value>Параметры…</value>
+  </data>
+<data name="Recreated_3498">
+    <value>Сохранить все</value>
+  </data>
+<data name="Recreated_3499">
+    <value>Файлы, которые будут сохранены:</value>
+  </data>
+<data name="Recreated_3500">
+    <value>Запись {0}</value>
+  </data>
+<data name="Recreated_3501">
+    <value>Недопустимое имя файла.</value>
+  </data>
+<data name="Recreated_3502">
+    <value>Ошибка: {0}</value>
+  </data>
+<data name="Recreated_3503">
+    <value>Сохранено</value>
+  </data>
+<data name="Recreated_3504">
+    <value>Изменено</value>
+  </data>
+<data name="Recreated_3505">
+    <value>Без изменений</value>
+  </data>
+<data name="Recreated_3506">
+    <value>Недопустимое имя файла</value>
+  </data>
+<data name="Recreated_3507">
+    <value>Сохранение возможно только после загрузки</value>
+  </data>
+<data name="Recreated_3508">
+    <value>Файл #{0} ({1}) содержит ошибки</value>
+  </data>
+<data name="Recreated_3509">
+    <value>Пустое имя файла</value>
+  </data>
+<data name="Recreated_3510">
+    <value> -- Исправьте ошибки, отредактировав параметры.</value>
+  </data>
+<data name="Recreated_3511">
+    <value>Запись {0}…</value>
+  </data>
+<data name="Recreated_3512">
+    <value>Ошибка: не удалось записать {0}</value>
+  </data>
+<data name="Recreated_3513">
+    <value>Сохранено {0}</value>
+  </data>
+<data name="Recreated_3514">
+    <value>Отменено</value>
+  </data>
+<data name="Recreated_3515">
+    <value>Сохранение отменено.</value>
+  </data>
+<data name="Recreated_3516">
+    <value>Все файлы записаны.</value>
+  </data>
+<data name="Recreated_3517">
+    <value>Значение вне диапазона</value>
+  </data>
+<data name="Recreated_3518">
+    <value>По умолчанию (текущие ресурсы Win32 модуля)</value>
+  </data>
+<data name="Recreated_3519">
+    <value>Дерево замены ресурсов Win32</value>
+  </data>
+<data name="Recreated_3520">
+    <value>Для этого модуля не загружены отладочные символы (PDB).</value>
+  </data>
+<data name="Recreated_3521">
+    <value>Выбрать модуль ресурсов Win32</value>
+  </data>
+<data name="Recreated_3522">
+    <value>Выбранный модуль не содержит ресурсов Win32.</value>
+  </data>
+<data name="Recreated_3523">
+    <value>Не удалось загрузить ресурсы Win32: {0}</value>
+  </data>
+<data name="Recreated_3524">
+    <value>Строка версии слишком длинная</value>
+  </data>
+<data name="Recreated_3525">
+    <value>Консоль</value>
+  </data>
+<data name="Recreated_3526">
+    <value>Модуль NetModule</value>
+  </data>
+<data name="Recreated_3527">
+    <value>Сбой декомпиляции BAML.</value>
+  </data>
+<data name="Recreated_3528">
+    <value>Поиск фильтрует по имени сборки, версии, компании, версии файла и пути. Нажмите Ctrl+F, чтобы перейти к полю поиска.</value>
+  </data>
+<data name="Recreated_3529">
+    <value>Выбрано сборок: {0}</value>
+  </data>
+<data name="Recreated_3530">
+    <value>Имя: {0}</value>
+  </data>
+<data name="Recreated_3531">
+    <value>(неизвестно)</value>
+  </data>
+<data name="Recreated_3532">
+    <value>Версия: {0}</value>
+  </data>
+<data name="Recreated_3533">
+    <value>Версия файла: {0}</value>
+  </data>
+<data name="Recreated_3534">
+    <value>Компания: {0}</value>
+  </data>
+<data name="Recreated_3535">
+    <value>Путь: {0}</value>
+  </data>
+<data name="Recreated_3536">
+    <value>... и еще {0}</value>
+  </data>
+<data name="Recreated_3537">
+    <value>1 сборка · показано {0}</value>
+  </data>
+<data name="Recreated_3538">
+    <value>Сборок: {0:N0} · показано {1:N0}</value>
+  </data>
+<data name="Recreated_3539">
+    <value>(нет)</value>
+  </data>
+<data name="Recreated_3540">
+    <value>целое</value>
+  </data>
+<data name="Recreated_3541">
+    <value>число с плавающей точкой</value>
+  </data>
+<data name="Recreated_3542">
+    <value>строка</value>
+  </data>
+<data name="Recreated_3543">
+    <value>токен поля</value>
+  </data>
+<data name="Recreated_3544">
+    <value>токен метода</value>
+  </data>
+<data name="Recreated_3545">
+    <value>токен метаданных</value>
+  </data>
+<data name="Recreated_3546">
+    <value>токен типа</value>
+  </data>
+<data name="Recreated_3547">
+    <value>токен сигнатуры места вызова</value>
+  </data>
+<data name="Recreated_3548">
+    <value>целевая инструкция</value>
+  </data>
+<data name="Recreated_3549">
+    <value>целевые инструкции</value>
+  </data>
+<data name="Recreated_3550">
+    <value>локальная переменная</value>
+  </data>
+<data name="Recreated_3551">
+    <value>параметр</value>
+  </data>
+<data name="Recreated_3552">
+    <value>Изменить ({0})</value>
+  </data>
+<data name="Recreated_3553">
+    <value>Строка…</value>
+  </data>
+<data name="Recreated_3554">
+    <value>удалено</value>
+  </data>
+<data name="Recreated_3555">
+    <value>Ожидается 8-разрядное знаковое целое (sbyte).</value>
+  </data>
+<data name="Recreated_3556">
+    <value>Ожидается 8-разрядное беззнаковое целое (byte).</value>
+  </data>
+<data name="Recreated_3557">
+    <value>Ожидается 32-разрядное целое (int32/uint32).</value>
+  </data>
+<data name="Recreated_3558">
+    <value>Ожидается 64-разрядное целое (int64/uint64).</value>
+  </data>
+<data name="Recreated_3559">
+    <value>Ожидается 32-разрядное число с плавающей точкой.</value>
+  </data>
+<data name="Recreated_3560">
+    <value>Ожидается 64-разрядное число с плавающей точкой.</value>
+  </data>
+<data name="Recreated_3561">
+    <value>Этот тип операнда редактируется с помощью выбора операнда.</value>
+  </data>
+<data name="Recreated_3562">
+    <value>Введите токен метаданных (0x...) или имя элемента.</value>
+  </data>
+<data name="Recreated_3563">
+    <value>«{0}» не является допустимым токеном метаданных или именем элемента.</value>
+  </data>
+<data name="Recreated_3564">
+    <value>«{0}» соответствует элементам ({1}); введите токен или используйте выбор.</value>
+  </data>
+<data name="Recreated_3565">
+    <value>Ошибка</value>
+  </data>
+<data name="Recreated_3566">
+    <value>Предупреждение</value>
+  </data>
+<data name="Recreated_3567">
+    <value>IL-код (CIL)</value>
+  </data>
+<data name="Recreated_3568">
+    <value>Машинный</value>
+  </data>
+<data name="Recreated_3569">
+    <value>HeaderSize должен быть целым числом от 0 до 255.</value>
+  </data>
+<data name="Recreated_3570">
+    <value>Значение должно быть беззнаковым 32-разрядным целым числом в шестнадцатеричном (0x...) или десятичном формате.</value>
+  </data>
+<data name="Recreated_3571">
+    <value>Инструкция не выбрана</value>
+  </data>
+<data name="Recreated_3572">
+    <value>Инструкция #{0} в IL_{1:X4}</value>
+  </data>
+<data name="Recreated_3573">
+    <value>MaxStack должен быть целым числом от 0 до 65535.</value>
+  </data>
+<data name="Recreated_3574">
+    <value>Проблем не найдено.</value>
+  </data>
+<data name="Recreated_3575">
+    <value>Ошибок: {0}, предупреждений: {1}</value>
+  </data>
+<data name="Recreated_3576">
+    <value>Сбой редактирования сигнатуры.</value>
+  </data>
+<data name="Recreated_3577">
+    <value>Сигнатура обновлена: {0}</value>
+  </data>
+<data name="Recreated_3578">
+    <value>Сбой создания {0}.</value>
+  </data>
+<data name="Recreated_3579">
+    <value>Создано {0}: {1}</value>
+  </data>
+<data name="Recreated_3580">
+    <value>Инструкция удалена, добавлены pop.</value>
+  </data>
+<data name="Recreated_3581">
+    <value>Удалено инструкций: {0}, добавлены pop.</value>
+  </data>
+<data name="Recreated_3582">
+    <value>Не удалось разрешить токен метаданных 0x{0:X8}.</value>
+  </data>
+<data name="Recreated_3583">
+    <value>Операнд должен быть полем.</value>
+  </data>
+<data name="Recreated_3584">
+    <value>Операнд должен быть методом.</value>
+  </data>
+<data name="Recreated_3585">
+    <value>Операнд должен быть типом, методом или полем.</value>
+  </data>
+<data name="Recreated_3586">
+    <value>Операнд должен быть типом.</value>
+  </data>
+<data name="Recreated_3587">
+    <value>Операнд должен быть сигнатурой метода (токен StandAloneSig).</value>
+  </data>
+<data name="Recreated_3588">
+    <value>Операнд должен быть сигнатурой метода.</value>
+  </data>
+<data name="Recreated_3589">
+    <value>Недопустимый операнд.</value>
+  </data>
+<data name="Recreated_3590">
+    <value>Сбой импорта токена.</value>
+  </data>
+<data name="Recreated_3591">
+    <value>Нечего копировать ({0}).</value>
+  </data>
+<data name="Recreated_3592">
+    <value>Скопировано: {0}.</value>
+  </data>
+<data name="Recreated_3593">
+    <value>токены метаданных</value>
+  </data>
+<data name="Recreated_3594">
+    <value>RVA инструкций</value>
+  </data>
+<data name="Recreated_3595">
+    <value>смещения инструкций в файле</value>
+  </data>
+<data name="Recreated_3596">
+    <value>Нет совпадений</value>
+  </data>
+<data name="Recreated_3597">
+    <value>Совпадений: {0}</value>
+  </data>
+<data name="Recreated_3598">
+    <value>Операция применения уже выполняется.</value>
+  </data>
+<data name="Recreated_3599">
+    <value>Этот метод нельзя редактировать.</value>
+  </data>
+<data name="Recreated_3600">
+    <value>Сбой проверки тела метода.</value>
+  </data>
+<data name="Recreated_3601">
+    <value>Инструкция {0}: {1}</value>
+  </data>
+<data name="Recreated_3602">
+    <value>Сбой проверки тела метода: {0}</value>
+  </data>
+<data name="Recreated_3603">
+    <value>Сбой редактирования тела метода.</value>
+  </data>
+<data name="Recreated_3604">
+    <value>Изменения IL применены к {0}.</value>
+  </data>
+<data name="Recreated_3605">
+    <value>Информация</value>
+  </data>
+<data name="Recreated_3606">
+    <value>{0} (создано)</value>
+  </data>
+<data name="Recreated_3607">
+    <value>Загрузка…</value>
+  </data>
+<data name="Recreated_3610">
+    <value>Скомпилируйте для проверки ошибок.</value>
+  </data>
+<data name="Recreated_3611">
+    <value>Добавить элементы класса - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3612">
+    <value>Добавить элементы класса — {0} ({1})</value>
+  </data>
+<data name="Recreated_3613">
+    <value>{0} · Добавить элементы класса</value>
+  </data>
+<data name="Recreated_3614">
+    <value>Добавить элементы класса</value>
+  </data>
+<data name="Recreated_3615">
+    <value>Редактировать код - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3616">
+    <value>Редактировать метод — {0}.{1} ({2})</value>
+  </data>
+<data name="Recreated_3617">
+    <value>{0} · Редактировать метод</value>
+  </data>
+<data name="Recreated_3618">
+    <value>Редактировать метод</value>
+  </data>
+<data name="Recreated_3619">
+    <value>Редактировать класс - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3620">
+    <value>Редактировать класс — {0} ({1})</value>
+  </data>
+<data name="Recreated_3621">
+    <value>{0} · Редактировать класс</value>
+  </data>
+<data name="Recreated_3622">
+    <value>Редактировать класс</value>
+  </data>
+<data name="Recreated_3623">
+    <value>Добавить класс - {0}</value>
+  </data>
+<data name="Recreated_3624">
+    <value>Добавить класс — {0} ({1})</value>
+  </data>
+<data name="Recreated_3625">
+    <value>{0} · Добавить класс</value>
+  </data>
+<data name="Recreated_3626">
+    <value>Добавить класс</value>
+  </data>
+<data name="Recreated_3627">
+    <value>Редактировать атрибуты сборки - {0}</value>
+  </data>
+<data name="Recreated_3628">
+    <value>Редактировать атрибуты сборки — {0} ({1})</value>
+  </data>
+<data name="Recreated_3629">
+    <value>{0} · Редактировать атрибуты сборки</value>
+  </data>
+<data name="Recreated_3630">
+    <value>Редактировать атрибуты сборки</value>
+  </data>
+<data name="Recreated_3631">
+    <value>Все ({0})</value>
+  </data>
+<data name="Recreated_3632">
+    <value>Ошибки ({0})</value>
+  </data>
+<data name="Recreated_3633">
+    <value>Предупреждения ({0})</value>
+  </data>
+<data name="Recreated_3634">
+    <value>Исходный код восстановлен.</value>
+  </data>
+<data name="Recreated_3635">
+    <value>Исходный код {0} восстановлен.</value>
+  </data>
+<data name="Recreated_3636">
+    <value>Важность	Код	Описание	Файл	Строка</value>
+  </data>
+<data name="Recreated_3637">
+    <value>Добавить исходный код</value>
+  </data>
+<data name="Recreated_3638">
+    <value>Ссылка на сборку не найдена: {0}</value>
+  </data>
+<data name="Recreated_3639">
+    <value>Добавлено ссылок на сборки: {0}.</value>
+  </data>
+<data name="Recreated_3640">
+    <value>Добавлено ссылок на сборки: {0} в редактор {1}.</value>
+  </data>
+<data name="Recreated_3641">
+    <value>Исходный файл не найден: {0}</value>
+  </data>
+<data name="Recreated_3642">
+    <value>Не удалось прочитать исходный файл «{0}»: {1}</value>
+  </data>
+<data name="Recreated_3643">
+    <value>Добавлено исходных документов: {0}.</value>
+  </data>
+<data name="Recreated_3644">
+    <value>Добавлено исходных документов: {0} в редактор {1}.</value>
+  </data>
+<data name="Recreated_3645">
+    <value>IntelliSense недоступен: {0}</value>
+  </data>
+<data name="Recreated_3646">
+    <value>Сбой IntelliSense {0}: {1}</value>
+  </data>
+<data name="Recreated_3647">
+    <value>Редактирование {0} недоступно: расширение редактора сборки (компилятор {1}) не загружено.</value>
+  </data>
+<data name="Recreated_3648">
+    <value>Компилятор {0} недоступен — компиляция отключена.</value>
+  </data>
+<data name="Recreated_3649">
+    <value>Не удалось подготовить исходный код {0}: {1}</value>
+  </data>
+<data name="Recreated_3650">
+    <value>{0} — нажмите «Компилировать» (Ctrl+Enter), чтобы применить изменения.</value>
+  </data>
+<data name="Recreated_3651">
+    <value>Компиляция…</value>
+  </data>
+<data name="Recreated_3652">
+    <value>Компиляция отменена.</value>
+  </data>
+<data name="Recreated_3653">
+    <value>Сбой компиляции</value>
+  </data>
+<data name="Recreated_3654">
+    <value>Скомпилировано за {0:0} мс</value>
+  </data>
+<data name="Recreated_3655">
+    <value>Сбой компиляции: ошибок — {0}, предупреждений — {1}</value>
+  </data>
+<data name="Recreated_3656">
+    <value>Сбой компиляции {0}: ошибок — {1}, предупреждений — {2} ({3:0} мс)</value>
+  </data>
+<data name="Recreated_3657">
+    <value>Успешно скомпилировано за {0:0} мс</value>
+  </data>
+<data name="Recreated_3658">
+    <value>Скомпилировано и применено {0} ({1}) за {2:0} мс</value>
+  </data>
+<data name="Recreated_3659">
+    <value>Изменения {0} применены, но обновление главного окна не удалось: {1}</value>
+  </data>
+<data name="Recreated_3660">
+    <value>Сбой компиляции: {0}</value>
+  </data>
+<data name="Recreated_3661">
+    <value>Сбой компиляции {0}: {1}</value>
+  </data>
+<data name="Recreated_3662">
+    <value>Изменено — скомпилируйте, чтобы применить изменения.</value>
+  </data>
+<data name="Recreated_3663">
+    <value>Диагностики нет — код компилируется без ошибок.</value>
+  </data>
+<data name="Recreated_3664">
+    <value>Нет диагностики, соответствующей выбранному фильтру.</value>
+  </data>
+<data name="Recreated_3665">
+    <value>Автокомпиляция…</value>
+  </data>
+<data name="Recreated_3666">
+    <value>Автокомпиляция выполнена за {0:0} мс</value>
+  </data>
+<data name="Recreated_3667">
+    <value>Сбой автокомпиляции: ошибок — {0}, предупреждений — {1}</value>
+  </data>
+<data name="Recreated_3668">
+    <value>Автокомпиляция: диагностики нет ({0:0} мс)</value>
+  </data>
+<data name="Recreated_3669">
+    <value>Автокомпиляция: ошибок — {0}, предупреждений — {1}</value>
+  </data>
+<data name="Recreated_3670">
+    <value>(создано)</value>
+  </data>
+<data name="Recreated_3672">
+    <value>Нет результатов</value>
+  </data>
+<data name="Recreated_3674">
+    <value> (переход к началу)</value>
+  </data>
+<data name="Recreated_3675">
+    <value> (переход к концу)</value>
+  </data>
+<data name="Recreated_3676">
+    <value>Выбрать значение перечисления</value>
+  </data>
+<data name="Recreated_3677">
+    <value>Создать {0}</value>
+  </data>
+<data name="Recreated_3678">
+    <value>Не удалось создать {0}.</value>
+  </data>
+<data name="Recreated_3679">
+    <value>{0} уже существует; сохранение перезапишет его.</value>
+  </data>
+<data name="Recreated_3680">
+    <value>Виртуальный путь: {0} — модуль остается в памяти, пока вы его не сохраните.</value>
+  </data>
+<data name="Recreated_3681">
+    <value>Mvid должен быть допустимым GUID.</value>
+  </data>
+<data name="Recreated_3682">
+    <value>Версия сборки должна быть допустимой версией (например, 1.0.0.0).</value>
+  </data>
+<data name="Recreated_3683">
+    <value>Открытый ключ должен быть допустимой шестнадцатеричной строкой с четным числом цифр.</value>
+  </data>
+<data name="Recreated_3684">
+    <value>Требуется выходной путь.</value>
+  </data>
+<data name="Recreated_3685">
+    <value>Недопустимый выходной путь: {0}</value>
+  </data>
+<data name="Recreated_3686">
+    <value>Выходной путь указывает на существующий каталог.</value>
+  </data>
+<data name="Recreated_3687">
+    <value>Модуль уже загружен из «{0}».</value>
+  </data>
+<data name="Recreated_3688">
+    <value>Выбрать тип параметра</value>
+  </data>
+<data name="Recreated_3689">
+    <value>Выбрать тип аргумента</value>
+  </data>
+<data name="Recreated_3690">
+    <value>Выбрать тип именованного аргумента</value>
+  </data>
+<data name="Recreated_3691">
+    <value>Выбрать вид обобщенного параметра</value>
+  </data>
+<data name="Recreated_3692">
+    <value>Выбрать тип интерфейса</value>
+  </data>
+<data name="Recreated_3693">
+    <value>Тип «{0}» не является перечислением.</value>
+  </data>
+<data name="Recreated_3694">
+    <value>Перечисление «{0}» не содержит элементов.</value>
+  </data>
+<data name="Recreated_3695">
+    <value>Нет загруженных сборок или ссылок на сборки для выбора.</value>
+  </data>
+<data name="Recreated_3696">
+    <value>Выбрать сборку</value>
+  </data>
+<data name="Recreated_3697">
+    <value>Открыть файл открытого ключа</value>
+  </data>
+<data name="Recreated_3698">
+    <value>Выбрать базовый тип</value>
+  </data>
+<data name="Recreated_3699">
+    <value>Выбрать тип обработчика события</value>
+  </data>
+<data name="Recreated_3700">
+    <value>Выбрать тип возврата</value>
+  </data>
+<data name="Recreated_3701">
+    <value>Выбрать тип поля</value>
+  </data>
+<data name="Recreated_3702">
+    <value>Выбрать тип свойства</value>
+  </data>
+<data name="Recreated_3703">
+    <value>Выбрать тип</value>
+  </data>
+<data name="Recreated_3704">
+    <value>Сбой редактирования метаданных.</value>
+  </data>
+<data name="Recreated_3705">
+    <value>Редактировать инструкции IL — {0} @{1} — {2}</value>
+  </data>
+<data name="Recreated_3706">
+    <value>Тело IL применено, но обновление рабочей области не удалось: {0}</value>
+  </data>
+<data name="Recreated_3707">
+    <value>Выбрать токен метаданных (рабочая область)</value>
+  </data>
+<data name="Recreated_3708">
+    <value>Выберите токен-операнд {0}. Фильтр по 0xXXXXXXXX, виду или имени элемента.</value>
+  </data>
+<data name="Recreated_3709">
+    <value>Выберите токен-операнд {0} из любой загруженной сборки; межмодульные токены импортируются автоматически.</value>
+  </data>
+<data name="Recreated_3710">
+    <value>Выбрать пользовательскую строку</value>
+  </data>
+<data name="Recreated_3711">
+    <value>Выберите пользовательскую строку из кучи #US или отфильтруйте по ее тексту.</value>
+  </data>
+<data name="Recreated_3712">
+    <value>Редактировать сигнатуру StandAloneSig</value>
+  </data>
+<data name="Recreated_3713">
+    <value>Выберите инструкцию, операнд которой — токен, MemberRef, MethodSpec, TypeSpec или StandAloneSig.</value>
+  </data>
+<data name="Recreated_3714">
+    <value>Новая ссылка на поле (MemberRef)…</value>
+  </data>
+<data name="Recreated_3715">
+    <value>Выбрать существующий токен поля…</value>
+  </data>
+<data name="Recreated_3716">
+    <value>Новая ссылка на метод (MemberRef)…</value>
+  </data>
+<data name="Recreated_3717">
+    <value>Новый MethodSpec…</value>
+  </data>
+<data name="Recreated_3718">
+    <value>Выбрать существующий токен метода…</value>
+  </data>
+<data name="Recreated_3719">
+    <value>Новый TypeSpec…</value>
+  </data>
+<data name="Recreated_3720">
+    <value>Выбрать TypeDef / TypeRef…</value>
+  </data>
+<data name="Recreated_3721">
+    <value>Выбрать существующий токен…</value>
+  </data>
+<data name="Recreated_3722">
+    <value>Новая сигнатура метода (StandAloneSig)…</value>
+  </data>
+<data name="Recreated_3723">
+    <value>Этот операнд не использует токен метаданных.</value>
+  </data>
+<data name="Recreated_3724">
+    <value>Новый операнд</value>
+  </data>
+<data name="Recreated_3725">
+    <value>Выберите способ создания или выбора операнда:</value>
+  </data>
+<data name="Recreated_3726">
+    <value>MemberRef поля</value>
+  </data>
+<data name="Recreated_3727">
+    <value>MemberRef метода</value>
+  </data>
+<data name="Recreated_3728">
+    <value>Создать сигнатуру метода</value>
+  </data>
+<data name="Recreated_3729">
+    <value>Выбрать тип локальной переменной</value>
+  </data>
+<data name="Recreated_3730">
+    <value>Не удалось скопировать байты IL.</value>
+  </data>
+<data name="Recreated_3731">
+    <value>тело метода</value>
+  </data>
+<data name="Recreated_3732">
+    <value>инструкция #{0}</value>
+  </data>
+<data name="Recreated_3733">
+    <value>инструкций: {0}</value>
+  </data>
+<data name="Recreated_3734">
+    <value> (часть байтов неизвестна)</value>
+  </data>
+<data name="Recreated_3735">
+    <value>Скопировано байт: {0} из {1} в hex{2}.</value>
+  </data>
+<data name="Recreated_3736">
+    <value>&lt;Нет&gt;</value>
+  </data>
+<data name="Recreated_3737">
+    <value>(этот метод)</value>
+  </data>
+<data name="Recreated_3738">
+    <value>Ресурс «{0}» не найден.</value>
+  </data>
+<data name="Recreated_3739">
+    <value>Тип конструктора пользовательского атрибута не может быть пустым.</value>
+  </data>
+<data name="Recreated_3740">
+    <value>Необработанные данные пользовательского атрибута не могут быть пустыми.</value>
+  </data>
+<data name="Recreated_3741">
+    <value>ExplicitThis требует метода экземпляра (снимите флажок «Статический»).</value>
+  </data>
+<data name="Recreated_3742">
+    <value>Имя функции ImplMap обязательно, когда установлен PInvokeImpl.</value>
+  </data>
+<data name="Recreated_3743">
+    <value>Имя модуля ImplMap обязательно, когда установлен PInvokeImpl.</value>
+  </data>
+<data name="Recreated_3744">
+    <value>Требуется тип возврата.</value>
+  </data>
+<data name="Recreated_3745">
+    <value>Количество обобщенных параметров метода должно быть беззнаковым целым числом.</value>
+  </data>
+<data name="Recreated_3746">
+    <value>Индекс параметра sentinel должен быть целым числом.</value>
+  </data>
+<data name="Recreated_3747">
+    <value>Требуется метод объявления переопределения метода.</value>
+  </data>
+<data name="Recreated_3748">
+    <value>Внешнее объявление переопределения метода неполное.</value>
+  </data>
+<data name="Recreated_3749">
+    <value>Требуется тип поля.</value>
+  </data>
+<data name="Recreated_3750">
+    <value>Смещение поля должно быть беззнаковым 32-разрядным целым числом.</value>
+  </data>
+<data name="Recreated_3751">
+    <value>Недопустимое значение константы.</value>
+  </data>
+<data name="Recreated_3752">
+    <value>Имя функции ImplMap обязательно, когда установлен PinvokeImpl.</value>
+  </data>
+<data name="Recreated_3753">
+    <value>Имя модуля ImplMap обязательно, когда установлен PinvokeImpl.</value>
+  </data>
+<data name="Recreated_3754">
+    <value>RVA поля должен быть беззнаковым 32-разрядным целым числом.</value>
+  </data>
+<data name="Recreated_3755">
+    <value>Требуется тип свойства.</value>
+  </data>
+<data name="Recreated_3756">
+    <value>Недопустимое значение свойства по умолчанию.</value>
+  </data>
+<data name="Recreated_3757">
+    <value>Требуется тип события.</value>
+  </data>
+<data name="Recreated_3758">
+    <value>Имя сборки не может быть пустым.</value>
+  </data>
+<data name="Recreated_3759">
+    <value>Имя сборки содержит недопустимые символы.</value>
+  </data>
+<data name="Recreated_3760">
+    <value>Имя модуля не может быть пустым.</value>
+  </data>
+<data name="Recreated_3761">
+    <value>Имя модуля содержит недопустимые символы.</value>
+  </data>
+<data name="Recreated_3762">
+    <value>Отсутствуют списки видов/машин модулей.</value>
+  </data>
+<data name="Recreated_3763">
+    <value>Выберите управляемый метод точки входа.</value>
+  </data>
+<data name="Recreated_3764">
+    <value>Требуется RVA машинной точки входа.</value>
+  </data>
+<data name="Recreated_3765">
+    <value>RVA машинной точки входа должен быть ненулевым.</value>
+  </data>
+<data name="Recreated_3766">
+    <value>Имя ресурса не может быть пустым.</value>
+  </data>
+<data name="Recreated_3767">
+    <value>Имя файла связанного ресурса не может быть пустым.</value>
+  </data>
+<data name="Recreated_3768">
+    <value>Связанный ресурс сборки требует имени сборки.</value>
+  </data>
+<data name="Recreated_3769">
+    <value>Пространство имен не может начинаться или заканчиваться на '.'.</value>
+  </data>
+<data name="Recreated_3770">
+    <value>Пространство имен не может содержать управляющие символы.</value>
+  </data>
+<data name="Recreated_3771">
+    <value>Пространство имен не может содержать пробелы.</value>
+  </data>
+<data name="Recreated_3772">
+    <value>Пространство имен не может содержать пустые сегменты.</value>
+  </data>
+<data name="Recreated_3773">
+    <value>Исходный тип не найден.</value>
+  </data>
+<data name="Recreated_3774">
+    <value>Исходный метод не найден.</value>
+  </data>
+<data name="Recreated_3775">
+    <value>Исходное поле не найдено.</value>
+  </data>
+<data name="Recreated_3776">
+    <value>Исходное свойство не найдено.</value>
+  </data>
+<data name="Recreated_3777">
+    <value>Исходное событие не найдено.</value>
+  </data>
+<data name="Recreated_3778">
+    <value>Имя типа не может быть пустым.</value>
+  </data>
+<data name="Recreated_3779">
+    <value>Имя типа не может содержать пробелы.</value>
+  </data>
+<data name="Recreated_3780">
+    <value>Имя типа не может содержать управляющие символы.</value>
+  </data>
+<data name="Recreated_3781">
+    <value>Имя типа перед суффиксом обобщенной арности не может быть пустым.</value>
+  </data>
+<data name="Recreated_3782">
+    <value>Суффикс обобщенной арности типа должен состоять из цифр.</value>
+  </data>
+<data name="Recreated_3783">
+    <value>Имя типа не может начинаться с цифры.</value>
+  </data>
+<data name="Recreated_3784">
+    <value>Размер упаковки должен быть беззнаковым 16-разрядным целым числом.</value>
+  </data>
+<data name="Recreated_3785">
+    <value>Размер класса должен быть беззнаковым 32-разрядным целым числом.</value>
+  </data>
+<data name="Recreated_3786">
+    <value>Имя типа интерфейса не может быть пустым.</value>
+  </data>
+<data name="Recreated_3787">
+    <value>Основная версия</value>
+  </data>
+<data name="Recreated_3788">
+    <value>Младшая версия</value>
+  </data>
+<data name="Recreated_3789">
+    <value>Номер сборки</value>
+  </data>
+<data name="Recreated_3790">
+    <value>Ревизия</value>
+  </data>
+<data name="Recreated_3791">
+    <value>Размер маршалинга</value>
+  </data>
+<data name="Recreated_3792">
+    <value>Номер параметра маршалинга</value>
+  </data>
+<data name="Recreated_3793">
+    <value>Количество элементов маршалинга</value>
+  </data>
+<data name="Recreated_3794">
+    <value>Флаги маршалинга</value>
+  </data>
+<data name="Recreated_3795">
+    <value>Индекс параметра IID маршалинга</value>
+  </data>
+<data name="Recreated_3796">
+    <value>Обобщенный параметр</value>
+  </data>
+<data name="Recreated_3797">
+    <value>Версия среды выполнения Cor20</value>
+  </data>
+<data name="Recreated_3798">
+    <value>Версия заголовка таблиц</value>
+  </data>
+<data name="Recreated_3799">
+    <value>RVA машинной точки входа</value>
+  </data>
+<data name="Recreated_3800">
+    <value>Версия сборки</value>
+  </data>
+<data name="Recreated_3801">
+    <value>Сегмент пространства имен «{0}» должен начинаться с буквы или подчеркивания.</value>
+  </data>
+<data name="Recreated_3802">
+    <value>Сегмент пространства имен «{0}» содержит недопустимый символ «{1}».</value>
+  </data>
+<data name="Recreated_3803">
+    <value>Сегмент пространства имен «{0}» является ключевым словом C#.</value>
+  </data>
+<data name="Recreated_3804">
+    <value>Имя ({0}) не может быть пустым.</value>
+  </data>
+<data name="Recreated_3805">
+    <value>Имя ({0}) «{1}» не является допустимым идентификатором C#.</value>
+  </data>
+<data name="Recreated_3806">
+    <value>Имя ({0}) «{1}» является ключевым словом C#.</value>
+  </data>
+<data name="Recreated_3807">
+    <value>Имя ({0}) не может содержать управляющие символы.</value>
+  </data>
+<data name="Recreated_3808">
+    <value>Имя ({0}) не может содержать пробелы.</value>
+  </data>
+<data name="Recreated_3809">
+    <value>Имя ({0}) «{1}» содержит недопустимый символ «{2}».</value>
+  </data>
+<data name="Recreated_3810">
+    <value>Имя ({0}) не может начинаться с цифры.</value>
+  </data>
+<data name="Recreated_3811">
+    <value>Имя ({0}) не может начинаться с '.'.</value>
+  </data>
+<data name="Recreated_3812">
+    <value>Вложенный тип «{0}» уже существует в «{1}».</value>
+  </data>
+<data name="Recreated_3813">
+    <value>Тип «{0}» уже существует в этом модуле.</value>
+  </data>
+<data name="Recreated_3814">
+    <value>Метод с именем «{0}» уже существует в «{1}».</value>
+  </data>
+<data name="Recreated_3815">
+    <value>Поле с именем «{0}» уже существует в «{1}».</value>
+  </data>
+<data name="Recreated_3816">
+    <value>Свойство с именем «{0}» уже существует в «{1}».</value>
+  </data>
+<data name="Recreated_3817">
+    <value>Событие с именем «{0}» уже существует в «{1}».</value>
+  </data>
+<data name="Recreated_3818">
+    <value>Имя типа «{0}» содержит недопустимый символ «{1}».</value>
+  </data>
+<data name="Recreated_3819">
+    <value>Имя типа «{0}» является ключевым словом C#.</value>
+  </data>
+<data name="Recreated_3820">
+    <value>Базовый тип: {0}</value>
+  </data>
+<data name="Recreated_3821">
+    <value>Интерфейс «{0}»: {1}</value>
+  </data>
+<data name="Recreated_3822">
+    <value>Повторяющееся имя обобщенного параметра «{0}».</value>
+  </data>
+<data name="Recreated_3823">
+    <value>Вид для «{0}»: {1}</value>
+  </data>
+<data name="Recreated_3824">
+    <value>Ограничение «{0}» для «{1}»: {2}</value>
+  </data>
+<data name="Recreated_3825">
+    <value>Необработанные данные пользовательского атрибута: {0}</value>
+  </data>
+<data name="Recreated_3826">
+    <value>Тип возврата: {0}</value>
+  </data>
+<data name="Recreated_3827">
+    <value>Требуется тип параметра «{0}».</value>
+  </data>
+<data name="Recreated_3828">
+    <value>Тип параметра «{0}»: {1}</value>
+  </data>
+<data name="Recreated_3829">
+    <value>Последовательность параметра «{0}» должна быть беззнаковым 16-разрядным целым числом.</value>
+  </data>
+<data name="Recreated_3830">
+    <value>Тип маршалинга параметра «{0}»: {1}</value>
+  </data>
+<data name="Recreated_3831">
+    <value>Параметр «{0}»: {1}</value>
+  </data>
+<data name="Recreated_3832">
+    <value>Значение параметра «{0}» по умолчанию: {1}</value>
+  </data>
+<data name="Recreated_3833">
+    <value>Индекс параметра sentinel {0} выходит за пределы списка параметров.</value>
+  </data>
+<data name="Recreated_3834">
+    <value>Объявление переопределения метода: {0}</value>
+  </data>
+<data name="Recreated_3835">
+    <value>Тип поля: {0}</value>
+  </data>
+<data name="Recreated_3836">
+    <value>Необработанные данные маршалинга: {0}</value>
+  </data>
+<data name="Recreated_3837">
+    <value>{0} должно быть беззнаковым 32-разрядным целым числом.</value>
+  </data>
+<data name="Recreated_3838">
+    <value>Начальное значение: {0}</value>
+  </data>
+<data name="Recreated_3839">
+    <value>Тип свойства: {0}</value>
+  </data>
+<data name="Recreated_3840">
+    <value>Тип параметра индекса «{0}»: {1}</value>
+  </data>
+<data name="Recreated_3841">
+    <value>Тип события: {0}</value>
+  </data>
+<data name="Recreated_3842">
+    <value>{0} должно быть целым числом от 0 до 65535.</value>
+  </data>
+<data name="Recreated_3843">
+    <value>Открытый ключ: {0}</value>
+  </data>
+<data name="Recreated_3844">
+    <value>{0} должно быть допустимым GUID.</value>
+  </data>
+<data name="Recreated_3845">
+    <value>{0} должно быть беззнаковым 16-разрядным целым числом.</value>
+  </data>
+<data name="Recreated_3846">
+    <value>{0} должно содержать от 2 до 4 числовых частей.</value>
+  </data>
+<data name="Recreated_3847">
+    <value>Часть «{1}» ({0}) должна быть целым числом от 0 до 65535.</value>
+  </data>
+<data name="Recreated_3848">
+    <value>Ресурс с именем «{0}» уже существует в этом модуле.</value>
+  </data>
+<data name="Recreated_3849">
+    <value>Данные ресурса: {0}</value>
+  </data>
+<data name="Recreated_3850">
+    <value>Хеш файла: {0}</value>
+  </data>
+<data name="Recreated_3851">
+    <value>Токен открытого ключа сборки: {0}</value>
+  </data>
+<data name="Recreated_3852">
+    <value>{0} должно быть целым числом.</value>
+  </data>
+<data name="Recreated_3853">
+    <value>Для точки входа нет доступных управляемых методов.</value>
+  </data>
+<data name="Recreated_3854">
+    <value>Создать тип</value>
+  </data>
+<data name="Recreated_3855">
+    <value>Создать вложенный тип</value>
+  </data>
+<data name="Recreated_3856">
+    <value>Редактировать тип</value>
+  </data>
+<data name="Recreated_3857">
+    <value>Дублировать тип</value>
+  </data>
+<data name="Recreated_3858">
+    <value>Создать метод</value>
+  </data>
+<data name="Recreated_3859">
+    <value>Редактировать метод (метаданные)</value>
+  </data>
+<data name="Recreated_3860">
+    <value>Дублировать метод</value>
+  </data>
+<data name="Recreated_3861">
+    <value>Создать поле</value>
+  </data>
+<data name="Recreated_3862">
+    <value>Редактировать поле (метаданные)</value>
+  </data>
+<data name="Recreated_3863">
+    <value>Дублировать поле</value>
+  </data>
+<data name="Recreated_3864">
+    <value>Создать свойство</value>
+  </data>
+<data name="Recreated_3865">
+    <value>Редактировать свойство (метаданные)</value>
+  </data>
+<data name="Recreated_3866">
+    <value>Дублировать свойство</value>
+  </data>
+<data name="Recreated_3867">
+    <value>Создать событие</value>
+  </data>
+<data name="Recreated_3868">
+    <value>Редактировать событие (метаданные)</value>
+  </data>
+<data name="Recreated_3869">
+    <value>Дублировать событие</value>
+  </data>
+<data name="Recreated_3870">
+    <value>Редактировать сборку</value>
+  </data>
+<data name="Recreated_3871">
+    <value>Редактировать модуль</value>
+  </data>
+<data name="Recreated_3872">
+    <value>Создать ресурс</value>
+  </data>
+<data name="Recreated_3873">
+    <value>Редактировать ресурс</value>
+  </data>
+<data name="Recreated_3874">
+    <value>Редактировать пространство имен</value>
+  </data>
+<data name="Recreated_3875">
+    <value>Редактор метаданных</value>
+  </data>
+<data name="Recreated_3876">
+    <value>Статический класс</value>
+  </data>
+<data name="Recreated_3877">
+    <value>Неизвестно</value>
+  </data>
+<data name="Recreated_3878">
+    <value>Последовательный</value>
+  </data>
+<data name="Recreated_3879">
+    <value>Явный</value>
+  </data>
+<data name="Recreated_3880">
+    <value>Не публичный</value>
+  </data>
+<data name="Recreated_3881">
+    <value>Неуправляемый</value>
+  </data>
+<data name="Recreated_3882">
+    <value>Вложенный открытый (Public)</value>
+  </data>
+<data name="Recreated_3883">
+    <value>Вложенный закрытый (Private)</value>
+  </data>
+<data name="Recreated_3884">
+    <value>Вложенный семейный (Family)</value>
+  </data>
+<data name="Recreated_3885">
+    <value>Вложенный внутренний (Assembly)</value>
+  </data>
+<data name="Recreated_3886">
+    <value>Вложенный семейный и внутренний (Family and Assembly)</value>
+  </data>
+<data name="Recreated_3887">
+    <value>Вложенный семейный или внутренний (Family or Assembly)</value>
+  </data>
+<data name="Recreated_3888">
+    <value>Токен типа 0x{0:X8} не найден.</value>
+  </data>
+<data name="Recreated_3889">
+    <value>Токен объявляющего типа 0x{0:X8} не найден.</value>
+  </data>
+<data name="Recreated_3890">
+    <value>Токен метода 0x{0:X8} не найден.</value>
+  </data>
+<data name="Recreated_3891">
+    <value>Токен {0} 0x{1:X8} не найден.</value>
+  </data>
+<data name="Recreated_3892">
+    <value>Токен поля 0x{0:X8} не найден.</value>
+  </data>
+<data name="Recreated_3893">
+    <value>Токен свойства 0x{0:X8} не найден.</value>
+  </data>
+<data name="Recreated_3894">
+    <value>Токен события 0x{0:X8} не найден.</value>
+  </data>
+<data name="Recreated_3895">
+    <value>Модуль не содержит манифеста сборки.</value>
+  </data>
+<data name="Recreated_3896">
+    <value>Имя не может быть пустым.</value>
+  </data>
+<data name="Recreated_3897">
+    <value>Неизвестный режим редактирования метаданных.</value>
+  </data>
+<data name="Recreated_3898">
+    <value>Шестнадцатеричный открытый ключ должен иметь четное число цифр.</value>
+  </data>
+<data name="Recreated_3899">
+    <value>Открытый ключ должен быть допустимой шестнадцатеричной строкой.</value>
+  </data>
+<data name="Recreated_3900">
+    <value>Количество обобщенных параметров метода</value>
+  </data>
+<data name="Recreated_3901">
+    <value>Индекс параметра sentinel</value>
+  </data>
+<data name="Recreated_3902">
+    <value>RVA поля</value>
+  </data>
+<data name="Recreated_3903">
+    <value>Hex-данные должны иметь четное число цифр.</value>
+  </data>
+<data name="Recreated_3904">
+    <value>Недопустимый символ hex «{0}».</value>
+  </data>
+<data name="Recreated_3905">
+    <value>{0} (необработанный)</value>
+  </data>
+<data name="Recreated_3906">
+    <value>{0} (формат XML)</value>
+  </data>
+<data name="Recreated_3907">
+    <value>Абсолютное</value>
+  </data>
+<data name="Recreated_3908">
+    <value>Процент</value>
+  </data>
+<data name="Recreated_3909">
+    <value>Строка таблицы метаданных</value>
+  </data>
+<data name="Recreated_3910">
+    <value>Стр. {0}, стлб. {1}</value>
+  </data>
 </root>
