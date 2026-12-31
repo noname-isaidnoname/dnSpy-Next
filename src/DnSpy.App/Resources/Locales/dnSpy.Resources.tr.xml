@@ -14200,4 +14200,1408 @@ Uygulama Etki Alanı: {0}</value>
 <data name="Recreated_6941">
     <value>KOMUT SATIRI</value>
   </data>
+  <data name="Recreated_7000">
+    <value>Seçili metaveri tablosu yok.</value>
+  </data>
+  <data name="Recreated_7001">
+    <value>Sıralamak için iki veya daha fazla bitişik satır seçin.</value>
+  </data>
+  <data name="Recreated_7002">
+    <value>Seçili satırlar bitişik olmalıdır.</value>
+  </data>
+  <data name="Recreated_7003">
+    <value>Yapıştırılacak bir satır seçin.</value>
+  </data>
+  <data name="Recreated_7004">
+    <value>Pano onaltılık baytlar içermiyor.</value>
+  </data>
+  <data name="Recreated_7005">
+    <value>Pano boyutu {0}, satır boyutu {1} değerinin katı değil.</value>
+  </data>
+  <data name="Recreated_7006">
+    <value>Yapıştırılan kayıtlar metaveri tablosunun sonunu aşıyor.</value>
+  </data>
+  <data name="Recreated_7007">
+    <value>Yapıştırılan kayıtlar hex belgesine yazılamadı.</value>
+  </data>
+  <data name="Recreated_7008">
+    <value>Satır tanımlayıcısı {0}, 1..{1} aralığının dışında.</value>
+  </data>
+  <data name="Recreated_7009">
+    <value>Seçili satır yok.</value>
+  </data>
+  <data name="Recreated_7010">
+    <value>Hex belgesi yok.</value>
+  </data>
+  <data name="Recreated_7011">
+    <value>Belge boş.</value>
+  </data>
+  <data name="Recreated_7012">
+    <value>Görüntüde CLR metaveri tablosu yok.</value>
+  </data>
+  <data name="Recreated_7013">
+    <value>Bilinmeyen metaveri tablosu '{0}'.</value>
+  </data>
+  <data name="Recreated_7014">
+    <value>{0} tablosu, belirteç başvuruları yeniden yazılmadan sıralanamaz.</value>
+  </data>
+  <data name="Recreated_7015">
+    <value>Satır seçimi metaveri tablosunun dışında.</value>
+  </data>
+  <data name="Recreated_7016">
+    <value>{0} tablosu beklenen anahtar sütunlarını sunmuyor.</value>
+  </data>
+  <data name="Recreated_7017">
+    <value>Sıralanmış tablo baytları hex belgesine yazılamadı.</value>
+  </data>
+  <data name="Recreated_7018">
+    <value>Birden fazla satırı olan sıralanabilir bir metaveri tablosu bulunamadı.</value>
+  </data>
+  <data name="Recreated_7019">
+    <value>Yapılandırılmış görüntü yok.</value>
+  </data>
+  <data name="Recreated_7020">
+    <value>Eşleşen görüntü dosyası bulunamadı.</value>
+  </data>
+  <data name="Recreated_7021">
+    <value>Yapılandırılmış görüntü dosyaları çözülemedi.</value>
+  </data>
+  <data name="Recreated_7022">
+    <value>{0} belge için hata ayıklama kaynak eşlemesi yok.</value>
+  </data>
+  <data name="Recreated_7023">
+    <value>Kaynak eşlemesi oluşturulamadı: {0}</value>
+  </data>
+  <data name="Recreated_7024">
+    <value>{0} için taşınabilir PDB bulunamadı; kaynak kesme noktaları kullanılamıyor.</value>
+  </data>
+  <data name="Recreated_7025">
+    <value>Taşınabilir PDB '{0}' okunamadı; kaynak kesme noktaları kullanılamıyor.</value>
+  </data>
+  <data name="Recreated_7026">
+    <value>{0} kaynağa eşlenmiş deyim</value>
+  </data>
+  <data name="Recreated_7027">
+    <value>Kaynağa eşlenmiş deyim yok (metodun PDB sıra noktası yok).</value>
+  </data>
+  <data name="Recreated_7028">
+    <value>{0} kaynağa eşlenmiş IL yönergesi</value>
+  </data>
+  <data name="Recreated_7029">
+    <value>Kaynağa eşlenmiş IL yönergesi yok (metaveri belirteçleri gizli veya metodun PDB sıra noktası yok).</value>
+  </data>
+  <data name="Recreated_7030">
+    <value>Dosya henüz kaydedilmedi. Devam etmeden önce kaydetmek istiyor musunuz?</value>
+  </data>
+  <data name="Recreated_7031">
+    <value>Dosyalar henüz kaydedilmedi. Devam etmeden önce kaydetmek istiyor musunuz?</value>
+  </data>
+  <data name="Recreated_7032">
+    <value>Değişiklikleri Kaydet</value>
+  </data>
+  <data name="Recreated_7033">
+    <value>GAC (.NET Framework)</value>
+  </data>
+  <data name="Recreated_7034">
+    <value>Paylaşılan çerçeve</value>
+  </data>
+  <data name="Recreated_7035">
+    <value>Başvuru derlemesi</value>
+  </data>
+  <data name="Recreated_7036">
+    <value>Dosya listesi</value>
+  </data>
+  <data name="Recreated_7037">
+    <value>Açık anahtar belirteci {0}</value>
+  </data>
+  <data name="Recreated_7038">
+    <value>GAC {0} (.NET Framework)</value>
+  </data>
+  <data name="Recreated_7039">
+    <value>JIT_DEBUG_INFO arabelleği çok küçük ({0} bayt, beklenen {1}).</value>
+  </data>
+  <data name="Recreated_7040">
+    <value>JIT_DEBUG_INFO.dwSize geçersiz ({0}).</value>
+  </data>
+  <data name="Recreated_7041">
+    <value>JIT_DEBUG_INFO yalnızca Windows'taki bir işlemden okunabilir.</value>
+  </data>
+  <data name="Recreated_7042">
+    <value>Geçersiz işlem kimliği veya JIT_DEBUG_INFO adresi.</value>
+  </data>
+  <data name="Recreated_7043">
+    <value>OpenProcess({0}) başarısız (Win32 hatası {1}).</value>
+  </data>
+  <data name="Recreated_7044">
+    <value>ReadProcessMemory(0x{0}) başarısız (Win32 hatası {1}).</value>
+  </data>
+  <data name="Recreated_7045">
+    <value>JIT hata ayıklayıcı olay tanıtıcıları yalnızca Windows'ta desteklenir.</value>
+  </data>
+  <data name="Recreated_7046">
+    <value>SetEvent(0x{0}) başarısız (Win32 hatası {1}).</value>
+  </data>
+  <data name="Recreated_7047">
+    <value>Windows JIT hata ayıklayıcı bayrakları (-e/--jdinfo) yalnızca Windows'ta geçerlidir; yoksayıldılar. İşlem yine de normal başlar.</value>
+  </data>
+  <data name="Recreated_7048">
+    <value>{0} işlemine normal bir -p ekleme isteği olarak bağlanılıyor.</value>
+  </data>
+  <data name="Recreated_7049">
+    <value>{1} işleminden 0x{0} adresindeki JIT_DEBUG_INFO okunamadı: {2}</value>
+  </data>
+  <data name="Recreated_7050">
+    <value>bilinmeyen hata</value>
+  </data>
+  <data name="Recreated_7051">
+    <value>JIT hata ayıklama bilgisi: pid={0}, iş parçacığı={1}, modül=0x{2}, özel durum=0x{3}, görüntü=0x{4}</value>
+  </data>
+  <data name="Recreated_7052">
+    <value>JIT_DEBUG_INFO adresi 0x{0}, -p &lt;pid&gt; olmadan sağlandı; hedef işleme bağlanılamıyor.</value>
+  </data>
+  <data name="Recreated_7053">
+    <value>JIT hata ayıklayıcı olay tanıtıcısı 0x{0} sinyallendi.</value>
+  </data>
+  <data name="Recreated_7054">
+    <value>JIT hata ayıklayıcı olay tanıtıcısı 0x{0} sinyallenemedi: {1}</value>
+  </data>
+  <data name="Recreated_7055">
+    <value>Desteklenmeyen klasik uzantı</value>
+  </data>
+  <data name="Recreated_7056">
+    <value>Yapılandırma uzantıyı reddetti.</value>
+  </data>
+  <data name="Recreated_7057">
+    <value>Klasik uzantı derlemesi yüklenemedi</value>
+  </data>
+  <data name="Recreated_7058">
+    <value>Klasik dnSpy uzantısı.</value>
+  </data>
+  <data name="Recreated_7059">
+    <value>Klasik uzantı oluşturulamadı</value>
+  </data>
+  <data name="Recreated_7060">
+    <value>Klasik uzantı {0} ({1}) devre dışı.</value>
+  </data>
+  <data name="Recreated_7061">
+    <value>Klasik dnSpy uzantısı {0} v{1} yüklendi ({2} katkı sağlanan özellik)</value>
+  </data>
+  <data name="Recreated_7062">
+    <value>Klasik uzantı başlatılamadı</value>
+  </data>
+  <data name="Recreated_7063">
+    <value>Klasik uzantı komut satırı işleyicisi başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7064">
+    <value>Ağaç düğümleri ({0})</value>
+  </data>
+  <data name="Recreated_7065">
+    <value>Klasik ağaç düğümü sağlayıcısı</value>
+  </data>
+  <data name="Recreated_7066">
+    <value>Belge fabrikası ({0})</value>
+  </data>
+  <data name="Recreated_7067">
+    <value>Klasik belge sekmesi içerik fabrikası</value>
+  </data>
+  <data name="Recreated_7068">
+    <value>Belgeler</value>
+  </data>
+  <data name="Recreated_7069">
+    <value>Geri derleyici: {0}</value>
+  </data>
+  <data name="Recreated_7070">
+    <value>Klasik geri derleyici sağlayıcısı</value>
+  </data>
+  <data name="Recreated_7071">
+    <value>Geri derleyiciler</value>
+  </data>
+  <data name="Recreated_7072">
+    <value>Klasik geri derleyici sağlayıcısı '{0}' başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7073">
+    <value>Klasik menü öğesi '{0}' oluşturulamadı: {1}</value>
+  </data>
+  <data name="Recreated_7074">
+    <value>Klasik menü öğesi '{0}' koşulu başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7075">
+    <value>Klasik menü öğesi '{0}' başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7076">
+    <value>Klasik menü komutu</value>
+  </data>
+  <data name="Recreated_7077">
+    <value>Menüler</value>
+  </data>
+  <data name="Recreated_7078">
+    <value>Klasik araç çubuğu düğmesi '{0}' oluşturulamadı: {1}</value>
+  </data>
+  <data name="Recreated_7079">
+    <value>Klasik araç çubuğu komutu '{0}' başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7080">
+    <value>Klasik araç çubuğu düğmesi</value>
+  </data>
+  <data name="Recreated_7081">
+    <value>Araç çubukları</value>
+  </data>
+  <data name="Recreated_7082">
+    <value>Klasik araç çubuğu nesnesi '{0}' oluşturulamadı: {1}</value>
+  </data>
+  <data name="Recreated_7083">
+    <value>Klasik araç çubuğu nesnesi '{0}' kullanıcı arayüzünü oluşturamadı: {1}</value>
+  </data>
+  <data name="Recreated_7084">
+    <value>Klasik araç çubuğu nesnesi '{0}' başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7085">
+    <value>Klasik araç çubuğu nesnesi</value>
+  </data>
+  <data name="Recreated_7086">
+    <value>Klasik araç penceresi sağlayıcısı '{0}' başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7087">
+    <value>Klasik araç penceresi içerik bilgileri başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7088">
+    <value>Klasik araç penceresi '{0}' başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7089">
+    <value>{0} Araç Penceresi</value>
+  </data>
+  <data name="Recreated_7090" xml:space="preserve">
+    <value>{0}
+Klasik uzantı bu araç penceresini oluşturmadı.</value>
+  </data>
+  <data name="Recreated_7091">
+    <value>Klasik araç penceresi görünürlük olayı başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7092">
+    <value>Klasik dnSpy araç penceresi</value>
+  </data>
+  <data name="Recreated_7093">
+    <value>Araç Pencereleri</value>
+  </data>
+  <data name="Recreated_7094">
+    <value>Klasik ayarlar sayfası sağlayıcısı '{0}' başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7095">
+    <value>Klasik ayarlar sayfası sağlayıcısı başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7096">
+    <value>Klasik seçenekler sayfası</value>
+  </data>
+  <data name="Recreated_7097">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Recreated_7098">
+    <value>Kullanıcı arayüzü oluşturulamadı: {0}</value>
+  </data>
+  <data name="Recreated_7099">
+    <value>Uzantı Komutu</value>
+  </data>
+  <data name="Recreated_7100">
+    <value>.NET Framework {0} sürümünü gerektirir (mevcut {1})</value>
+  </data>
+  <data name="Recreated_7101">
+    <value>'{0}' işletim sistemini gerektirir (Linux ana bilgisayarı)</value>
+  </data>
+  <data name="Recreated_7102">
+    <value>geçersiz uzantı yapılandırma XML'i: {0}</value>
+  </data>
+  <data name="Recreated_7103">
+    <value>Klasik ağaç düğümü sağlayıcısı '{0}' başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7104">
+    <value>Klasik ağaç düğümü sağlayıcısı '{0}', düğümleri oluştururken başarısız oldu: {1}</value>
+  </data>
+  <data name="Recreated_7105">
+    <value>Eski Uzantılar</value>
+  </data>
+  <data name="Recreated_7106">
+    <value>Klasik dnSpy uzantısı ayarlar sayfası.</value>
+  </data>
+  <data name="Recreated_7107" xml:space="preserve">
+    <value>Klasik ileti kutusu başarısız: {0}
+{1}</value>
+  </data>
+  <data name="Recreated_7108">
+    <value>Giriş</value>
+  </data>
+  <data name="Recreated_7109">
+    <value>Klasik giriş dönüştürme başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7110">
+    <value>Klasik giriş iletişim kutusu başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7111">
+    <value>Klasik uzantı bilinmeyen araç penceresi '{0}' istedi.</value>
+  </data>
+  <data name="Recreated_7112">
+    <value>Klasik araç penceresi '{0}' için {1} konumuna taşıma istendi; Avalonia yerleştirmesi mevcut düzenini koruyor.</value>
+  </data>
+  <data name="Recreated_7113">
+    <value>Klasik araç penceresi grubu için {0} konumuna taşıma istendi; Avalonia yerleştirmesi mevcut düzenini koruyor.</value>
+  </data>
+  <data name="Recreated_7114">
+    <value>Klasik Araç Penceresi</value>
+  </data>
+  <data name="Recreated_7115">
+    <value>Klasik uzantı bu araç penceresini sağlamadı.</value>
+  </data>
+  <data name="Recreated_7116">
+    <value>Klasik MEF bileşeni '{0}' oluşturulamadı: {1}</value>
+  </data>
+  <data name="Recreated_7117">
+    <value>Uygun oluşturucu bulunamadı.</value>
+  </data>
+  <data name="Recreated_7118">
+    <value>Klasik AutoLoaded bileşeni '{0}' başarısız: {1}</value>
+  </data>
+  <data name="Recreated_7119">
+    <value>Klasik uzantı '{0}' {1} işleyicisi başarısız: {2}</value>
+  </data>
+  <data name="Recreated_7120">
+    <value>Klasik uzantı '{0}' geri derleyicisini istedi; bunun etkin bir Avalonia belge görüntüleyici eşlemesi yok.</value>
+  </data>
+  <data name="Recreated_7121">
+    <value>Klasik belge ağacı görünümü düğümlerini sıraladı (bağlı Avalonia gezgini kendi sırasını korur).</value>
+  </data>
+  <data name="Recreated_7122">
+    <value>Boş sekme</value>
+  </data>
+  <data name="Recreated_7123">
+    <value>Klasik uzantı belge sekmesi</value>
+  </data>
+  <data name="Recreated_7124">
+    <value>Metot: {0}</value>
+  </data>
+  <data name="Recreated_7125">
+    <value>Tür: {0}</value>
+  </data>
+  <data name="Recreated_7126">
+    <value>Belge</value>
+  </data>
+  <data name="Recreated_7127">
+    <value>Uzantı</value>
+  </data>
+  <data name="Recreated_7128">
+    <value>Hizmet kullanılamıyor: {0}</value>
+  </data>
+  <data name="Recreated_7129">
+    <value>{1} konumundan {0} ayar içe aktarıldı ({2} bölüm).</value>
+  </data>
+  <data name="Recreated_7130">
+    <value>{0} konumundan eski ayar içe aktarılmadı.</value>
+  </data>
+  <data name="Recreated_7131">
+    <value>Eski ayarlar '{0}' okunamadı: {1}</value>
+  </data>
+  <data name="Recreated_7132">
+    <value>Bir dnSpy ayarları XML belgesi değil (&lt;settings&gt; kökü eksik).</value>
+  </data>
+  <data name="Recreated_7133">
+    <value>Eski ayarlar bölümü derinliği sınırı aşıyor; iç içe bölüm yoksayıldı.</value>
+  </data>
+  <data name="Recreated_7134">
+    <value>{0} uygulanamadı: {1}</value>
+  </data>
+  <data name="Recreated_7135">
+    <value>Bu klasik uzantı bir kullanıcı arayüzü nesnesi sağlamadı.</value>
+  </data>
+  <data name="Recreated_7136">
+    <value>Klasik kullanıcı arayüzü nesnesi '{0}', bir Avalonia denetimi veya desteklenen bir WPF denetimi değil. {1}</value>
+  </data>
+  <data name="Recreated_7137">
+    <value>Klasik kullanıcı arayüzü nesnesi '{0}' uyarlanamadı: {1}</value>
+  </data>
+  <data name="Recreated_7138">
+    <value>Klasik kullanıcı arayüzü nesnesi '{0}' uyarlanamadı: {1}</value>
+  </data>
+  <data name="Recreated_7139">
+    <value>(iç içe kullanıcı arayüzü derinlik sınırına ulaşıldı)</value>
+  </data>
+  <data name="Recreated_7140">
+    <value>Klasik düğme tıklaması başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7141">
+    <value>Klasik model komutu başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7142">
+    <value>(düzenlenebilir özellik yok)</value>
+  </data>
+  <data name="Recreated_7143" xml:space="preserve">
+    <value> içinde </value>
+  </data>
+  <data name="Recreated_7144">
+    <value>Belirteç: 0x{0}</value>
+  </data>
+  <data name="Recreated_7145" xml:space="preserve">
+    <value>: </value>
+  </data>
+  <data name="Recreated_7146">
+    <value>yerel değişken</value>
+  </data>
+  <data name="Recreated_7147">
+    <value>sembol</value>
+  </data>
+  <data name="Recreated_7148">
+    <value>arabirim</value>
+  </data>
+  <data name="Recreated_7149">
+    <value>numaralandırma</value>
+  </data>
+  <data name="Recreated_7150">
+    <value>yapı</value>
+  </data>
+  <data name="Recreated_7151">
+    <value>temsilci</value>
+  </data>
+  <data name="Recreated_7152">
+    <value>sınıf</value>
+  </data>
+  <data name="Recreated_7153">
+    <value>metot</value>
+  </data>
+  <data name="Recreated_7154">
+    <value>alan</value>
+  </data>
+  <data name="Recreated_7155">
+    <value>özellik</value>
+  </data>
+  <data name="Recreated_7156">
+    <value>olay</value>
+  </data>
+  <data name="Recreated_7157">
+    <value>tür</value>
+  </data>
+  <data name="Recreated_7158">
+    <value>ad alanı</value>
+  </data>
+  <data name="Recreated_7159">
+    <value>derleme</value>
+  </data>
+  <data name="Recreated_7160">
+    <value>kaynak</value>
+  </data>
+  <data name="Recreated_7161">
+    <value>derleme başvurusu</value>
+  </data>
+  <data name="Recreated_7162">
+    <value>dnSpy zaten Yönetici olarak çalışıyor.</value>
+  </data>
+  <data name="Recreated_7163">
+    <value>Yeniden başlatmak için dnSpy yürütülebilir dosyası bulunamıyor.</value>
+  </data>
+  <data name="Recreated_7164">
+    <value>Windows yükseltilmiş işlemi başlatmadı.</value>
+  </data>
+  <data name="Recreated_7165">
+    <value>Yönetici olarak yeniden başlatıldı.</value>
+  </data>
+  <data name="Recreated_7166">
+    <value>Yükseltme isteği iptal edildi.</value>
+  </data>
+  <data name="Recreated_7167">
+    <value>Yönetici olarak yeniden başlatılamadı: {0}</value>
+  </data>
+  <data name="Recreated_7168">
+    <value>dnSpy bulunamıyor!</value>
+  </data>
+  <data name="Recreated_7169">
+    <value>Windows Gezgini tümleştirmesi .exe, .dll, .netmodule ve .winmd dosyaları için kaydedildi.</value>
+  </data>
+  <data name="Recreated_7170">
+    <value>Kayıt defterine erişim sağlanamıyor!</value>
+  </data>
+  <data name="Recreated_7171">
+    <value>Bağlam menüsü öğesi eklenemiyor!</value>
+  </data>
+  <data name="Recreated_7172">
+    <value>Windows Gezgini tümleştirmesi kaldırıldı.</value>
+  </data>
+  <data name="Recreated_7173">
+    <value>Bağlam menüsü öğesi kaldırılamıyor!</value>
+  </data>
+  <data name="Recreated_7174">
+    <value>Bir metaveri belirteci girin</value>
+  </data>
+  <data name="Recreated_7175">
+    <value>Geçersiz belirteç: 0x00000000</value>
+  </data>
+  <data name="Recreated_7176">
+    <value>Bir metaveri tablosu satırı veya belirteci girin</value>
+  </data>
+  <data name="Recreated_7177">
+    <value>Bilinmeyen metaveri tablosu: {0}</value>
+  </data>
+  <data name="Recreated_7178">
+    <value>Geçersiz satır: {0}</value>
+  </data>
+  <data name="Recreated_7179">
+    <value>Bilinmeyen metaveri tablosu kimliği: {0}</value>
+  </data>
+  <data name="Recreated_7180">
+    <value>Geçersiz tablo satırı: {0}</value>
+  </data>
+  <data name="Recreated_7181">
+    <value>{0} belirteci {1} içinde bulunamadı.</value>
+  </data>
+  <data name="Recreated_7182">
+    <value>{0}, {1} konumuna taşındı.</value>
+  </data>
+  <data name="Recreated_7183">
+    <value>Araç penceresi grubu {0} konumuna taşındı.</value>
+  </data>
+  <data name="Recreated_7184">
+    <value>Yeni bir dikey araç penceresi sekme grubu oluşturuldu.</value>
+  </data>
+  <data name="Recreated_7185">
+    <value>Yeni bir yatay araç penceresi sekme grubu oluşturuldu.</value>
+  </data>
+  <data name="Recreated_7186">
+    <value>Tüm araç penceresi sekmeleri bitişikteki sekme grubuna taşındı.</value>
+  </data>
+  <data name="Recreated_7187">
+    <value>Araç penceresi bitişikteki sekme grubuna taşındı.</value>
+  </data>
+  <data name="Recreated_7188">
+    <value>Araç penceresi grubu hedef grubun ardına taşındı.</value>
+  </data>
+  <data name="Recreated_7189">
+    <value>Araç penceresi grubu hedef grubun önüne taşındı.</value>
+  </data>
+  <data name="Recreated_7190">
+    <value>Araç penceresi grubu kapatıldı.</value>
+  </data>
+  <data name="Recreated_7191">
+    <value>Diğer tüm araç penceresi grupları kapatıldı.</value>
+  </data>
+  <data name="Recreated_7192">
+    <value>Tüm araç penceresi sekme grupları birleştirildi.</value>
+  </data>
+  <data name="Recreated_7193">
+    <value>Visual Basic Etkileşimli — kod yazın ve Çalıştır'a basın (Ctrl+Enter).</value>
+  </data>
+  <data name="Recreated_7194">
+    <value>C# Etkileşimli — kod yazın ve Çalıştır'a basın (Ctrl+Enter).</value>
+  </data>
+  <data name="Recreated_7195">
+    <value>Etkileşimli ekran temizlendi.</value>
+  </data>
+  <data name="Recreated_7196">
+    <value>Visual Basic Etkileşimliyi Kaydet</value>
+  </data>
+  <data name="Recreated_7197">
+    <value>C# Etkileşimliyi Kaydet</value>
+  </data>
+  <data name="Recreated_7198">
+    <value>{0} metni {1} konumuna kaydedildi</value>
+  </data>
+  <data name="Recreated_7199">
+    <value>Visual Basic Kodunu Kaydet</value>
+  </data>
+  <data name="Recreated_7200">
+    <value>Etkileşimli kod {0} konumuna kaydedildi</value>
+  </data>
+  <data name="Recreated_7201">
+    <value>Etkileşimli kodu kaydetme başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7202">
+    <value>Etkileşimli kod panoya kopyalandı.</value>
+  </data>
+  <data name="Recreated_7203" xml:space="preserve">
+    <value>Etkileşimli komutlar ve yönergeler:
+  #help                 Bu yardımı göster
+  #clear, #cls          Ekranı temizle
+  #reset [noconfig]     Betik yürütme motorunu sıfırla (noconfig ile yanıt dosyasını atla)
+  #r "path"             Bir veya daha fazla metaveri başvurusu ekle (noktalı virgülle ayrılmış; tırnaklı yollar)
+  #load "path"          Bir betik dosyasını yükle ve yürüt
+Klavye kısayolları:
+  Yürütme               Enter (gönderimi tamamla) / Ctrl+Enter (zorla) / Shift+Enter (yeni satır) / Esc (girdiyi temizle)
+  Geçmiş                Alt+Up / Alt+Down / Ctrl+Alt+Up / Ctrl+Alt+Down (geçerli metinde ara)
+  Görünüm               Ctrl+E, Ctrl+W (sözcük kaydırma) / Ctrl+L (ekranı temizle)
+  Düzenle / Dosya       Ctrl+Shift+C (kodu kopyala) / Ctrl+S (metni kaydet) / Ctrl+Shift+S (kodu kaydet)</value>
+  </data>
+  <data name="Recreated_7204">
+    <value>Etkileşimli yardım gösterildi.</value>
+  </data>
+  <data name="Recreated_7205">
+    <value>Temizlendi</value>
+  </data>
+  <data name="Recreated_7206">
+    <value>{0} Etkileşimli oturumu sıfırlandı (noconfig) — değişkenler temizlendi.</value>
+  </data>
+  <data name="Recreated_7207">
+    <value>{0} Etkileşimli oturumu sıfırlandı — değişkenler temizlendi.</value>
+  </data>
+  <data name="Recreated_7208">
+    <value>hata: #r bir başvuru yolu gerektirir.</value>
+  </data>
+  <data name="Recreated_7209">
+    <value>Etkileşimli: geçersiz #r başvuru yolu.</value>
+  </data>
+  <data name="Recreated_7210">
+    <value>hata: başvuru bulunamadı: {0}</value>
+  </data>
+  <data name="Recreated_7211">
+    <value>Başvuru eklendi: {0}</value>
+  </data>
+  <data name="Recreated_7212">
+    <value>Başvuru eklendi</value>
+  </data>
+  <data name="Recreated_7213">
+    <value>{0} başvuru eklendi</value>
+  </data>
+  <data name="Recreated_7214">
+    <value>Etkileşimli başvuru bulunamadı.</value>
+  </data>
+  <data name="Recreated_7215">
+    <value>hata: #load bir betik yolu gerektirir.</value>
+  </data>
+  <data name="Recreated_7216">
+    <value>hata: betik dosyası bulunamadı: {0}</value>
+  </data>
+  <data name="Recreated_7217">
+    <value>Etkileşimli betik dosyası bulunamadı.</value>
+  </data>
+  <data name="Recreated_7218">
+    <value>hata: '{0}' betiği okunamadı: {1}</value>
+  </data>
+  <data name="Recreated_7219">
+    <value>Etkileşimli yükleme başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7220">
+    <value>hata: betik oturumu kullanılamıyor.</value>
+  </data>
+  <data name="Recreated_7221">
+    <value>Kullanılamıyor</value>
+  </data>
+  <data name="Recreated_7222">
+    <value>İptal edildi</value>
+  </data>
+  <data name="Recreated_7223">
+    <value>Tamam · {0} ms</value>
+  </data>
+  <data name="Recreated_7224">
+    <value>Hata · {0} ms</value>
+  </data>
+  <data name="Recreated_7225">
+    <value>Betik iptal edildi.</value>
+  </data>
+  <data name="Recreated_7226">
+    <value>Betik başarıyla yürütüldü.</value>
+  </data>
+  <data name="Recreated_7227">
+    <value>Betik başarısız oldu. Etkileşimli paneline bakın.</value>
+  </data>
+  <data name="Recreated_7228">
+    <value>Betik hatası: {0}</value>
+  </data>
+  <data name="Recreated_7229">
+    <value>İptal ediliyor…</value>
+  </data>
+  <data name="Recreated_7230">
+    <value>{0}: Betik uzantısı yüklü değil.</value>
+  </data>
+  <data name="Recreated_7231">
+    <value>Çalışıyor…</value>
+  </data>
+  <data name="Recreated_7232">
+    <value>{0} Etkileşimli oturumu sıfırlandı.</value>
+  </data>
+  <data name="Recreated_7233">
+    <value>ImageListStreamer yükü ayrıştırılamadı.</value>
+  </data>
+  <data name="Recreated_7234">
+    <value>Serileştirilmiş görüntü yükü ayrıştırılamadı.</value>
+  </data>
+  <data name="Recreated_7235">
+    <value>Seçili öğe serileştirilmiş bir System.Drawing görüntüsü değil.</value>
+  </data>
+  <data name="Recreated_7236">
+    <value>Serileştirilmiş tür adı gerekli.</value>
+  </data>
+  <data name="Recreated_7237">
+    <value>'{0}' yakınında geçersiz onaltılık veri.</value>
+  </data>
+  <data name="Recreated_7238">
+    <value>Onaltılık veri çift sayıda basamak içermelidir.</value>
+  </data>
+  <data name="Recreated_7239">
+    <value>Yinelenen öğe adı '{0}'.</value>
+  </data>
+  <data name="Recreated_7240">
+    <value>Kaynak .resources olarak ayrıştırılamıyor.</value>
+  </data>
+  <data name="Recreated_7241">
+    <value>Geçersiz kaynak öğeleri.</value>
+  </data>
+  <data name="Recreated_7242">
+    <value>'{0}' adlı bir kaynak zaten var.</value>
+  </data>
+  <data name="Recreated_7243">
+    <value>Saydam</value>
+  </data>
+  <data name="Recreated_7244">
+    <value>Tür imzası gerekli.</value>
+  </data>
+  <data name="Recreated_7245">
+    <value>Tür adı gerekli.</value>
+  </data>
+  <data name="Recreated_7246">
+    <value>Sahip türün genel parametreleri yok.</value>
+  </data>
+  <data name="Recreated_7247">
+    <value>Genel tür parametresi numarası, sahip türün parametreleri dışında.</value>
+  </data>
+  <data name="Recreated_7248">
+    <value>Sahip metodun genel parametreleri yok.</value>
+  </data>
+  <data name="Recreated_7249">
+    <value>Genel metot parametresi numarası, sahip metodun parametreleri dışında.</value>
+  </data>
+  <data name="Recreated_7250">
+    <value>Genel tür '{0}' çözümlenemedi.</value>
+  </data>
+  <data name="Recreated_7251">
+    <value>'{0}' türü genel değil.</value>
+  </data>
+  <data name="Recreated_7252">
+    <value>'{0}' türü {1} genel bağımsız değişken gerektirir.</value>
+  </data>
+  <data name="Recreated_7253">
+    <value>Genel tür, ilkel bir corlib türü olamaz.</value>
+  </data>
+  <data name="Recreated_7254">
+    <value>Metot imzası gerekli.</value>
+  </data>
+  <data name="Recreated_7255">
+    <value>Dizi derecesi 1 ile 64 arasında olmalıdır.</value>
+  </data>
+  <data name="Recreated_7256">
+    <value>Dizi boyutları/alt sınırları, dizi derecesinden daha fazla giriş içeremez.</value>
+  </data>
+  <data name="Recreated_7257">
+    <value>Geçersiz dizi boyutu '{0}'.</value>
+  </data>
+  <data name="Recreated_7258">
+    <value>Geçersiz dizi alt sınırı '{0}'.</value>
+  </data>
+  <data name="Recreated_7259">
+    <value>Genel parametre sayısı işaretsiz bir tam sayı olmalıdır.</value>
+  </data>
+  <data name="Recreated_7260">
+    <value>ExplicitThis, HasThis gerektirir.</value>
+  </data>
+  <data name="Recreated_7261">
+    <value>Parametre türü: {0}</value>
+  </data>
+  <data name="Recreated_7262">
+    <value>Sentinel parametre türü: {0}</value>
+  </data>
+  <data name="Recreated_7263">
+    <value>Üst tür: {0}</value>
+  </data>
+  <data name="Recreated_7264">
+    <value>MemberRef adı boş olamaz.</value>
+  </data>
+  <data name="Recreated_7265">
+    <value>Sentinel parametre dizini parametre listesinin dışında.</value>
+  </data>
+  <data name="Recreated_7266">
+    <value>Metot belirteci onaltılık (0x06000001) veya ondalık olmalıdır.</value>
+  </data>
+  <data name="Recreated_7267">
+    <value>Metot belirteci gerekli.</value>
+  </data>
+  <data name="Recreated_7268">
+    <value>0x{0} belirteci bir metot veya MemberRef değil.</value>
+  </data>
+  <data name="Recreated_7269">
+    <value>Genel bağımsız değişken: {0}</value>
+  </data>
+  <data name="Recreated_7270">
+    <value>Metot {0} genel bağımsız değişken bekliyor.</value>
+  </data>
+  <data name="Recreated_7271">
+    <value>En az bir genel bağımsız değişken gerekli.</value>
+  </data>
+  <data name="Recreated_7272">
+    <value>TypeSpec Oluştur</value>
+  </data>
+  <data name="Recreated_7273">
+    <value>ondalık {0}{1} · hex 0x{2} · ikili 0b{3}</value>
+  </data>
+  <data name="Recreated_7274">
+    <value>Belirteç, uzaklık, dizin veya RVA</value>
+  </data>
+  <data name="Recreated_7275">
+    <value>#Blob yığını uzaklığı (ör. 0x12)</value>
+  </data>
+  <data name="Recreated_7276">
+    <value>#Strings yığını uzaklığı (ör. 0x12)</value>
+  </data>
+  <data name="Recreated_7277">
+    <value>#US yığını uzaklığı veya 0x70 belirteci</value>
+  </data>
+  <data name="Recreated_7278">
+    <value>#GUID yığını dizini (1 tabanlı)</value>
+  </data>
+  <data name="Recreated_7279">
+    <value>MethodDef/FieldRVA belirteci (ör. 0x06000001)</value>
+  </data>
+  <data name="Recreated_7280">
+    <value>Metaveri belirteci / tablo satırı (ör. 0x02000001 veya TypeDef 1)</value>
+  </data>
+  <data name="Recreated_7281">
+    <value>Bir değer girin.</value>
+  </data>
+  <data name="Recreated_7282">
+    <value>Geçersiz metaveri belirteci veya tablo satırı.</value>
+  </data>
+  <data name="Recreated_7283">
+    <value>0x{0} belirteci bu görüntüde bulunamadı.</value>
+  </data>
+  <data name="Recreated_7284">
+    <value>{0} satır {1} (0x{2})</value>
+  </data>
+  <data name="Recreated_7285">
+    <value>Geçersiz metaveri belirteci.</value>
+  </data>
+  <data name="Recreated_7286">
+    <value>Belirteç bir MethodDef veya FieldRVA belirteci olmalıdır.</value>
+  </data>
+  <data name="Recreated_7287">
+    <value>Üyenin RVA/gövdesi yok.</value>
+  </data>
+  <data name="Recreated_7288">
+    <value>Üye RVA'sı bu dosyaya eşlenmiyor.</value>
+  </data>
+  <data name="Recreated_7289">
+    <value>RVA 0x{0} -&gt; 0x{1}</value>
+  </data>
+  <data name="Recreated_7290">
+    <value>Geçersiz yığın uzaklığı.</value>
+  </data>
+  <data name="Recreated_7291">
+    <value>{0} uzaklığı 0x{1}, yığının dışında.</value>
+  </data>
+  <data name="Recreated_7292">
+    <value>{0} + 0x{1} -&gt; 0x{2}</value>
+  </data>
+  <data name="Recreated_7293">
+    <value>GUID dizini pozitif bir tam sayı olmalıdır.</value>
+  </data>
+  <data name="Recreated_7294">
+    <value>GUID dizini {0}, #GUID yığınının dışında.</value>
+  </data>
+  <data name="Recreated_7295">
+    <value>#GUID[{0}] -&gt; 0x{1}</value>
+  </data>
+  <data name="Recreated_7296">
+    <value>Desteklenmeyen metaveri türü.</value>
+  </data>
+  <data name="Recreated_7297">
+    <value>Geçersiz değer.</value>
+  </data>
+  <data name="Recreated_7298">
+    <value>Başlangıç (ondalık veya 0x hex)</value>
+  </data>
+  <data name="Recreated_7299">
+    <value>Bitiş konumu veya uzunluk</value>
+  </data>
+  <data name="Recreated_7300">
+    <value>Bitiş</value>
+  </data>
+  <data name="Recreated_7301">
+    <value>Geçerli bir başlangıç konumu girin.</value>
+  </data>
+  <data name="Recreated_7302">
+    <value>Geçerli bir bitiş konumu veya uzunluk girin.</value>
+  </data>
+  <data name="Recreated_7303">
+    <value>Uzunluk pozitif olmalıdır.</value>
+  </data>
+  <data name="Recreated_7304">
+    <value>Başlangıç uzaklığı 0x{0} belgenin dışında (uzunluk 0x{1}).</value>
+  </data>
+  <data name="Recreated_7305">
+    <value>Bitiş konumu, başlangıç konumunda veya sonrasında olmalıdır.</value>
+  </data>
+  <data name="Recreated_7306">
+    <value>0x{0}..0x{1} aralığını seç ({2} bayt)</value>
+  </data>
+  <data name="Recreated_7307">
+    <value>Geçersiz seçim.</value>
+  </data>
+  <data name="Recreated_7308">
+    <value>Uzaklığı Göster</value>
+  </data>
+  <data name="Recreated_7309">
+    <value>ASCII'yi Göster</value>
+  </data>
+  <data name="Recreated_7310">
+    <value>Göreli Uzaklıkları Kullan</value>
+  </data>
+  <data name="Recreated_7311">
+    <value>Bu değer ekranda gösterilmeden önce başlangıç uzaklığına eklenir</value>
+  </data>
+  <data name="Recreated_7312">
+    <value>Varsayılan Ayarlar</value>
+  </data>
+  <data name="Recreated_7313">
+    <value>Başlangıç Uzaklığı</value>
+  </data>
+  <data name="Recreated_7314">
+    <value>Bitiş Uzaklığı</value>
+  </data>
+  <data name="Recreated_7315">
+    <value>Temel Uzaklık</value>
+  </data>
+  <data name="Recreated_7316">
+    <value>Uzaklık Bit Boyutu</value>
+  </data>
+  <data name="Recreated_7317">
+    <value>Uzaklıklar negatif olmayan ondalık veya 0x önekli onaltılık sayılar olmalıdır.</value>
+  </data>
+  <data name="Recreated_7318">
+    <value>Bitiş uzaklığı, başlangıç uzaklığından büyük veya ona eşit olmalıdır.</value>
+  </data>
+  <data name="Recreated_7319">
+    <value>Uzaklık bit boyutu 0 ile 64 arasında olmalıdır.</value>
+  </data>
+  <data name="Recreated_7320">
+    <value>Satır başına bayt sayısı Genişliğe sığdır, 8, 16, 32, 48, 64 veya 0 ile 1024 arasında bir değer olmalıdır.</value>
+  </data>
+  <data name="Recreated_7321">
+    <value>Bir değer biçimi seçin.</value>
+  </data>
+  <data name="Recreated_7322">
+    <value>{0} tablosu ({1} satır)</value>
+  </data>
+  <data name="Recreated_7323">
+    <value>RID</value>
+  </data>
+  <data name="Recreated_7324">
+    <value>Belirteç</value>
+  </data>
+  <data name="Recreated_7325">
+    <value>Satır bulunamadı.</value>
+  </data>
+  <data name="Recreated_7326">
+    <value>RID {0} (belirteç 0x{1}), {2} konumunda</value>
+  </data>
+  <data name="Recreated_7327">
+    <value>{0} tablosu sıralandı</value>
+  </data>
+  <data name="Recreated_7328">
+    <value>Sıralama başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7329">
+    <value>{0} içindeki seçim sıralandı</value>
+  </data>
+  <data name="Recreated_7330">
+    <value>Seçim sıralaması başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7331">
+    <value>Kopyalanacak metaveri satırlarını seçin.</value>
+  </data>
+  <data name="Recreated_7332">
+    <value>{0} kayıt hex olarak kopyalandı</value>
+  </data>
+  <data name="Recreated_7333">
+    <value>{0} kayıt metin olarak kopyalandı</value>
+  </data>
+  <data name="Recreated_7334">
+    <value>RID {1} konumuna {0} kayıt yapıştırıldı</value>
+  </data>
+  <data name="Recreated_7335">
+    <value>Yapıştırma başarısız: {0}</value>
+  </data>
+  <data name="Recreated_7336">
+    <value>Hex düzenleyicide 0x{0}..0x{1} gösteriliyor</value>
+  </data>
+  <data name="Recreated_7337">
+    <value>RID'ye Git</value>
+  </data>
+  <data name="Recreated_7338">
+    <value>Satır tanımlayıcısı (1..{0}):</value>
+  </data>
+  <data name="Recreated_7339">
+    <value>Geçersiz satır tanımlayıcısı: {0}</value>
+  </data>
+  <data name="Recreated_7340">
+    <value>Derlemeye Yeni NetModule Ekle</value>
+  </data>
+  <data name="Recreated_7341">
+    <value>MVID</value>
+  </data>
+  <data name="Recreated_7342">
+    <value>NetModule adı boş olamaz.</value>
+  </data>
+  <data name="Recreated_7343">
+    <value>NetModule adı '{0}' geçersiz karakterler içeriyor.</value>
+  </data>
+  <data name="Recreated_7344">
+    <value>Bu derlemede '{0}' adlı bir netmodule zaten var.</value>
+  </data>
+  <data name="Recreated_7345">
+    <value>Netmodule eklenemedi.</value>
+  </data>
+  <data name="Recreated_7346">
+    <value>İşlev İşaretçisi İmzası Oluştur</value>
+  </data>
+  <data name="Recreated_7347">
+    <value>Tür imzası metni (C# tarzı; diziler, genel türler, değiştiriciler ve işlev işaretçileri dahil)</value>
+  </data>
+  <data name="Recreated_7348">
+    <value>dnlib tam adı:</value>
+  </data>
+  <data name="Recreated_7349">
+    <value>Gidiş-dönüş tür metni:</value>
+  </data>
+  <data name="Recreated_7350">
+    <value>Yaprak tür</value>
+  </data>
+  <data name="Recreated_7351">
+    <value>Yeni yaprak / değiştirici / genel tür için tür adı</value>
+  </data>
+  <data name="Recreated_7352">
+    <value>Tür Seç…</value>
+  </data>
+  <data name="Recreated_7353">
+    <value>Sonuncuyu Kaldır</value>
+  </data>
+  <data name="Recreated_7354">
+    <value>Genel Var</value>
+  </data>
+  <data name="Recreated_7355">
+    <value>Bir tür genel parametresine sar (!N)</value>
+  </data>
+  <data name="Recreated_7356">
+    <value>Genel MVar</value>
+  </data>
+  <data name="Recreated_7357">
+    <value>Bir metot genel parametresine sar (!!N)</value>
+  </data>
+  <data name="Recreated_7358">
+    <value>Genel Örnekleme…</value>
+  </data>
+  <data name="Recreated_7359">
+    <value>Genel bağımsız değişkenler</value>
+  </data>
+  <data name="Recreated_7360">
+    <value>Virgülle ayrılmış tür bağımsız değişkenleri ({0}):</value>
+  </data>
+  <data name="Recreated_7361">
+    <value>İşlev Ptr…</value>
+  </data>
+  <data name="Recreated_7362">
+    <value>İşaretçi</value>
+  </data>
+  <data name="Recreated_7363">
+    <value>Bir işaretçiye sar (*)</value>
+  </data>
+  <data name="Recreated_7364">
+    <value>ByRef (başvuru)</value>
+  </data>
+  <data name="Recreated_7365">
+    <value>Bir byref içine sar (&amp;)</value>
+  </data>
+  <data name="Recreated_7366">
+    <value>SZArray</value>
+  </data>
+  <data name="Recreated_7367">
+    <value>Tek boyutlu, sıfır tabanlı bir diziye sar ([])</value>
+  </data>
+  <data name="Recreated_7368">
+    <value>Derece/boyutlar/alt sınırları kullanarak genel bir diziye sar</value>
+  </data>
+  <data name="Recreated_7369">
+    <value>modreq…</value>
+  </data>
+  <data name="Recreated_7370">
+    <value>modopt…</value>
+  </data>
+  <data name="Recreated_7371">
+    <value>Sabitlenmiş bir değiştiriciye sar</value>
+  </data>
+  <data name="Recreated_7372">
+    <value>Dizi derecesi</value>
+  </data>
+  <data name="Recreated_7373">
+    <value>Boyutlar</value>
+  </data>
+  <data name="Recreated_7374">
+    <value>İsteğe bağlı virgülle ayrılmış boyutlar</value>
+  </data>
+  <data name="Recreated_7375">
+    <value>Alt sınırlar</value>
+  </data>
+  <data name="Recreated_7376">
+    <value>İsteğe bağlı virgülle ayrılmış alt sınırlar</value>
+  </data>
+  <data name="Recreated_7377">
+    <value>Genel var numarası</value>
+  </data>
+  <data name="Recreated_7378">
+    <value>Çağırma kuralı</value>
+  </data>
+  <data name="Recreated_7379">
+    <value>Sentinel parametreleri (vararg sentinel sonrası parametreler)</value>
+  </data>
+  <data name="Recreated_7380">
+    <value>Sentinel Parametresi Ekle</value>
+  </data>
+  <data name="Recreated_7381">
+    <value>MemberRef 0x{0} Düzenle</value>
+  </data>
+  <data name="Recreated_7382">
+    <value>MemberRef Oluştur</value>
+  </data>
+  <data name="Recreated_7383">
+    <value>Üst tür</value>
+  </data>
+  <data name="Recreated_7384">
+    <value>Sentinel dizini</value>
+  </data>
+  <data name="Recreated_7385">
+    <value>Sentinel sonrası parametreler (isteğe bağlı)</value>
+  </data>
+  <data name="Recreated_7386">
+    <value>Özel öznitelikler</value>
+  </data>
+  <data name="Recreated_7387">
+    <value>MethodSpec 0x{0} Düzenle</value>
+  </data>
+  <data name="Recreated_7388">
+    <value>MethodSpec Oluştur</value>
+  </data>
+  <data name="Recreated_7389">
+    <value>Metot belirteci</value>
+  </data>
+  <data name="Recreated_7390">
+    <value>Metot Seç…</value>
+  </data>
+  <data name="Recreated_7391">
+    <value>Metot Seç</value>
+  </data>
+  <data name="Recreated_7392">
+    <value>Bir metot, MemberRef veya MethodSpec belirteci seçin.</value>
+  </data>
+  <data name="Recreated_7393">
+    <value>Genel Bağımsız Değişken Ekle</value>
+  </data>
+  <data name="Recreated_7394">
+    <value>TypeSpec 0x{0} Düzenle</value>
+  </data>
+  <data name="Recreated_7395">
+    <value>TypeSpec satırı için tür imzası</value>
+  </data>
+  <data name="Recreated_7396">
+    <value>İmza Düzenleyicisini Aç…</value>
+  </data>
+  <data name="Recreated_7397">
+    <value>Kaydetme</value>
+  </data>
+  <data name="Recreated_7398">
+    <value>Tabloyu Sırala</value>
+  </data>
+  <data name="Recreated_7399">
+    <value>Metaveri tablosunu sırala (Ctrl+Shift+T)</value>
+  </data>
+  <data name="Recreated_7400">
+    <value>Seçimi Sırala</value>
+  </data>
+  <data name="Recreated_7401">
+    <value>Seçili bitişik satırları sırala</value>
+  </data>
+  <data name="Recreated_7402">
+    <value>Seçili kayıtları hex baytları olarak kopyala (Ctrl+C)</value>
+  </data>
+  <data name="Recreated_7403">
+    <value>Seçili kayıtları metin olarak kopyala (Ctrl+Shift+C)</value>
+  </data>
+  <data name="Recreated_7404">
+    <value>Seçili satıra hex kayıt baytları yapıştır (Ctrl+V)</value>
+  </data>
+  <data name="Recreated_7405">
+    <value>Bir satır tanımlayıcısına kaydır (Ctrl+G)</value>
+  </data>
+  <data name="Recreated_7406">
+    <value>Hex Olarak Göster</value>
+  </data>
+  <data name="Recreated_7407">
+    <value>Seçili kayıtları hex düzenleyicide seç (Ctrl+X)</value>
+  </data>
+  <data name="Recreated_7408">
+    <value>Metin Olarak Kopyala</value>
+  </data>
+  <data name="Recreated_7409">
+    <value>RID'ye Git...</value>
+  </data>
+  <data name="Recreated_7410">
+    <value>Metaveri Belirteci / Tablo Satırı</value>
+  </data>
+  <data name="Recreated_7411">
+    <value>Metot Gövdesi (Üye RVA)</value>
+  </data>
+  <data name="Recreated_7412">
+    <value>#Blob</value>
+  </data>
+  <data name="Recreated_7413">
+    <value>#Strings</value>
+  </data>
+  <data name="Recreated_7414">
+    <value>#US</value>
+  </data>
+  <data name="Recreated_7415">
+    <value>#GUID</value>
+  </data>
+  <data name="Recreated_7416">
+    <value>Bayt (hex)</value>
+  </data>
+  <data name="Recreated_7417">
+    <value>Bayt (ondalık)</value>
+  </data>
+  <data name="Recreated_7418">
+    <value>UInt16 (onaltılık)</value>
+  </data>
+  <data name="Recreated_7419">
+    <value>UInt16 (ondalık)</value>
+  </data>
+  <data name="Recreated_7420">
+    <value>UInt16 (onaltılık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7421">
+    <value>UInt16 (ondalık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7422">
+    <value>UInt32 (onaltılık)</value>
+  </data>
+  <data name="Recreated_7423">
+    <value>UInt32 (ondalık)</value>
+  </data>
+  <data name="Recreated_7424">
+    <value>UInt32 (onaltılık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7425">
+    <value>UInt32 (ondalık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7426">
+    <value>UInt64 (onaltılık)</value>
+  </data>
+  <data name="Recreated_7427">
+    <value>UInt64 (ondalık)</value>
+  </data>
+  <data name="Recreated_7428">
+    <value>UInt64 (onaltılık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7429">
+    <value>UInt64 (ondalık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7430">
+    <value>SByte (onaltılık)</value>
+  </data>
+  <data name="Recreated_7431">
+    <value>SByte (ondalık)</value>
+  </data>
+  <data name="Recreated_7432">
+    <value>Int16 (onaltılık)</value>
+  </data>
+  <data name="Recreated_7433">
+    <value>Int16 (ondalık)</value>
+  </data>
+  <data name="Recreated_7434">
+    <value>Int16 (onaltılık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7435">
+    <value>Int16 (ondalık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7436">
+    <value>Int32 (onaltılık)</value>
+  </data>
+  <data name="Recreated_7437">
+    <value>Int32 (ondalık)</value>
+  </data>
+  <data name="Recreated_7438">
+    <value>Int32 (onaltılık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7439">
+    <value>Int32 (ondalık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7440">
+    <value>Int64 (onaltılık)</value>
+  </data>
+  <data name="Recreated_7441">
+    <value>Int64 (ondalık)</value>
+  </data>
+  <data name="Recreated_7442">
+    <value>Int64 (onaltılık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7443">
+    <value>Int64 (ondalık, büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7444">
+    <value>Tek duyarlıklı</value>
+  </data>
+  <data name="Recreated_7445">
+    <value>Tek duyarlıklı (büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7446">
+    <value>Çift duyarlıklı</value>
+  </data>
+  <data name="Recreated_7447">
+    <value>Çift duyarlıklı (büyük uçlu)</value>
+  </data>
+  <data name="Recreated_7448">
+    <value>8 Bit</value>
+  </data>
+  <data name="Recreated_7449">
+    <value>0x Onaltılık</value>
+  </data>
+  <data name="Recreated_7450">
+    <value>&amp;H Onaltılık</value>
+  </data>
+  <data name="Recreated_7451">
+    <value>Onaltılık (h)</value>
+  </data>
+  <data name="Recreated_7452">
+    <value>8</value>
+  </data>
+  <data name="Recreated_7453">
+    <value>16</value>
+  </data>
+  <data name="Recreated_7454">
+    <value>32</value>
+  </data>
+  <data name="Recreated_7455">
+    <value>48</value>
+  </data>
+  <data name="Recreated_7456">
+    <value>64</value>
+  </data>
+  <data name="Recreated_7457">
+    <value>Unicode (UTF-8)</value>
+  </data>
+  <data name="Recreated_7458">
+    <value>Unicode (Büyük Uçlu)</value>
+  </data>
+  <data name="Recreated_7459">
+    <value>Unicode (UTF-32)</value>
+  </data>
+  <data name="Recreated_7460">
+    <value>US-ASCII</value>
+  </data>
+  <data name="Recreated_7461">
+    <value>Batı Avrupa (ISO-8859-1)</value>
+  </data>
+  <data name="Recreated_7462">
+    <value>Tanıma gitmek için Ctrl+Tıkla</value>
+  </data>
+  <data name="Recreated_7463">
+    <value>Bildirime gitmek için Ctrl+Tıkla</value>
+  </data>
 </root>
