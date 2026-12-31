@@ -14204,4 +14204,1408 @@
   <data name="Recreated_6941">
     <value>خط فرمان</value>
   </data>
+  <data name="Recreated_7000">
+    <value>هیچ جدول فراداده‌ای انتخاب نشده است.</value>
+  </data>
+  <data name="Recreated_7001">
+    <value>برای مرتب‌سازی، دو یا چند ردیف پیوسته انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_7002">
+    <value>ردیف‌های انتخاب‌شده باید پیوسته باشند.</value>
+  </data>
+  <data name="Recreated_7003">
+    <value>ردیفی را برای جای‌گذاری انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_7004">
+    <value>کلیپ‌بورد حاوی بایت‌های هگز نیست.</value>
+  </data>
+  <data name="Recreated_7005">
+    <value>اندازه کلیپ‌بورد {0} مضربی از اندازه ردیف {1} نیست.</value>
+  </data>
+  <data name="Recreated_7006">
+    <value>رکوردهای جای‌گذاری‌شده از انتهای جدول فراداده فراتر می‌روند.</value>
+  </data>
+  <data name="Recreated_7007">
+    <value>نوشتن رکوردهای جای‌گذاری‌شده در سند هگز ممکن نشد.</value>
+  </data>
+  <data name="Recreated_7008">
+    <value>شناسه ردیف {0} خارج از بازه 1..{1} است.</value>
+  </data>
+  <data name="Recreated_7009">
+    <value>هیچ ردیفی انتخاب نشده است.</value>
+  </data>
+  <data name="Recreated_7010">
+    <value>سند هگز وجود ندارد.</value>
+  </data>
+  <data name="Recreated_7011">
+    <value>سند خالی است.</value>
+  </data>
+  <data name="Recreated_7012">
+    <value>تصویر هیچ جدول فراداده CLR ندارد.</value>
+  </data>
+  <data name="Recreated_7013">
+    <value>جدول فراداده ناشناخته '{0}'.</value>
+  </data>
+  <data name="Recreated_7014">
+    <value>جدول {0} بدون بازنویسی ارجاعات توکن قابل مرتب‌سازی نیست.</value>
+  </data>
+  <data name="Recreated_7015">
+    <value>انتخاب ردیف خارج از جدول فراداده است.</value>
+  </data>
+  <data name="Recreated_7016">
+    <value>جدول {0} ستون‌های کلید مورد انتظار را ارائه نمی‌دهد.</value>
+  </data>
+  <data name="Recreated_7017">
+    <value>نوشتن بایت‌های جدول مرتب‌شده در سند هگز ممکن نشد.</value>
+  </data>
+  <data name="Recreated_7018">
+    <value>هیچ جدول فراداده قابل مرتب‌سازی با بیش از یک ردیف یافت نشد.</value>
+  </data>
+  <data name="Recreated_7019">
+    <value>هیچ تصویری پیکربندی نشده است.</value>
+  </data>
+  <data name="Recreated_7020">
+    <value>هیچ فایل تصویر منطبقی یافت نشد.</value>
+  </data>
+  <data name="Recreated_7021">
+    <value>رمزگشایی فایل‌های تصویر پیکربندی‌شده ممکن نشد.</value>
+  </data>
+  <data name="Recreated_7022">
+    <value>هیچ نگاشت منبع اشکال‌زدایی برای اسناد {0} وجود ندارد.</value>
+  </data>
+  <data name="Recreated_7023">
+    <value>ساخت نگاشت منبع ممکن نشد: {0}</value>
+  </data>
+  <data name="Recreated_7024">
+    <value>هیچ PDB قابل‌حملی برای {0} یافت نشد؛ نقاط توقف منبع در دسترس نیستند.</value>
+  </data>
+  <data name="Recreated_7025">
+    <value>خواندن PDB قابل‌حمل '{0}' ممکن نشد؛ نقاط توقف منبع در دسترس نیستند.</value>
+  </data>
+  <data name="Recreated_7026">
+    <value>{0} دستور(های) نگاشت‌شده به منبع</value>
+  </data>
+  <data name="Recreated_7027">
+    <value>هیچ دستور نگاشت‌شده به منبعی وجود ندارد (رویه نقاط دنباله PDB ندارد).</value>
+  </data>
+  <data name="Recreated_7028">
+    <value>{0} دستورالعمل(های) IL نگاشت‌شده به منبع</value>
+  </data>
+  <data name="Recreated_7029">
+    <value>هیچ دستورالعمل IL نگاشت‌شده به منبعی وجود ندارد (توکن‌های فراداده پنهان‌اند یا رویه نقاط دنباله PDB ندارد).</value>
+  </data>
+  <data name="Recreated_7030">
+    <value>فایل هنوز ذخیره نشده است. آیا می‌خواهید قبل از ادامه آن را ذخیره کنید؟</value>
+  </data>
+  <data name="Recreated_7031">
+    <value>فایل‌ها هنوز ذخیره نشده‌اند. آیا می‌خواهید قبل از ادامه آن‌ها را ذخیره کنید؟</value>
+  </data>
+  <data name="Recreated_7032">
+    <value>ذخیره تغییرات</value>
+  </data>
+  <data name="Recreated_7033">
+    <value>GAC (.NET Framework)</value>
+  </data>
+  <data name="Recreated_7034">
+    <value>چارچوب مشترک</value>
+  </data>
+  <data name="Recreated_7035">
+    <value>اسمبلی مرجع</value>
+  </data>
+  <data name="Recreated_7036">
+    <value>فهرست فایل‌ها</value>
+  </data>
+  <data name="Recreated_7037">
+    <value>توکن کلید عمومی {0}</value>
+  </data>
+  <data name="Recreated_7038">
+    <value>GAC {0} (.NET Framework)</value>
+  </data>
+  <data name="Recreated_7039">
+    <value>بافر JIT_DEBUG_INFO بسیار کوچک است ({0} بایت، انتظار {1} می‌رفت).</value>
+  </data>
+  <data name="Recreated_7040">
+    <value>مقدار JIT_DEBUG_INFO.dwSize نامعتبر است ({0}).</value>
+  </data>
+  <data name="Recreated_7041">
+    <value>JIT_DEBUG_INFO فقط از یک فرایند در ویندوز قابل خواندن است.</value>
+  </data>
+  <data name="Recreated_7042">
+    <value>شناسه فرایند یا آدرس JIT_DEBUG_INFO نامعتبر است.</value>
+  </data>
+  <data name="Recreated_7043">
+    <value>OpenProcess({0}) ناموفق بود (خطای Win32 {1}).</value>
+  </data>
+  <data name="Recreated_7044">
+    <value>ReadProcessMemory(0x{0}) ناموفق بود (خطای Win32 {1}).</value>
+  </data>
+  <data name="Recreated_7045">
+    <value>دستگیره‌های رویداد اشکال‌زدای JIT فقط در ویندوز پشتیبانی می‌شوند.</value>
+  </data>
+  <data name="Recreated_7046">
+    <value>SetEvent(0x{0}) ناموفق بود (خطای Win32 {1}).</value>
+  </data>
+  <data name="Recreated_7047">
+    <value>پرچم‌های اشکال‌زدای JIT ویندوز (-e/--jdinfo) فقط در ویندوز اعمال می‌شوند؛ آن‌ها نادیده گرفته شدند. فرایند همچنان به‌طور عادی شروع می‌شود.</value>
+  </data>
+  <data name="Recreated_7048">
+    <value>پیوستن به فرایند {0} به‌عنوان یک درخواست پیوست -p عادی.</value>
+  </data>
+  <data name="Recreated_7049">
+    <value>خواندن JIT_DEBUG_INFO در 0x{0} از فرایند {1} ممکن نشد: {2}</value>
+  </data>
+  <data name="Recreated_7050">
+    <value>خطای ناشناخته</value>
+  </data>
+  <data name="Recreated_7051">
+    <value>اطلاعات اشکال‌زدایی JIT: pid={0}، نخ={1}، ماژول=0x{2}، استثنا=0x{3}، تصویر=0x{4}</value>
+  </data>
+  <data name="Recreated_7052">
+    <value>آدرس JIT_DEBUG_INFO 0x{0} بدون -p &lt;pid&gt; ارائه شد؛ نمی‌توان به فرایند هدف پیوست.</value>
+  </data>
+  <data name="Recreated_7053">
+    <value>دستگیره رویداد اشکال‌زدای JIT 0x{0} علامت‌دهی شد.</value>
+  </data>
+  <data name="Recreated_7054">
+    <value>علامت‌دهی دستگیره رویداد اشکال‌زدای JIT 0x{0} ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_7055">
+    <value>افزونه کلاسیک پشتیبانی‌نشده</value>
+  </data>
+  <data name="Recreated_7056">
+    <value>پیکربندی این افزونه را رد کرد.</value>
+  </data>
+  <data name="Recreated_7057">
+    <value>بارگذاری اسمبلی افزونه کلاسیک ممکن نشد</value>
+  </data>
+  <data name="Recreated_7058">
+    <value>افزونه کلاسیک dnSpy.</value>
+  </data>
+  <data name="Recreated_7059">
+    <value>ایجاد افزونه کلاسیک ناموفق بود</value>
+  </data>
+  <data name="Recreated_7060">
+    <value>افزونه کلاسیک {0} ({1}) غیرفعال است.</value>
+  </data>
+  <data name="Recreated_7061">
+    <value>افزونه کلاسیک dnSpy بارگذاری شد {0} v{1} ({2} قابلیت ارائه‌شده)</value>
+  </data>
+  <data name="Recreated_7062">
+    <value>مقداردهی اولیه افزونه کلاسیک ناموفق بود</value>
+  </data>
+  <data name="Recreated_7063">
+    <value>کنترل‌کننده خط فرمان افزونه کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7064">
+    <value>گره‌های درخت ({0})</value>
+  </data>
+  <data name="Recreated_7065">
+    <value>ارائه‌دهنده گره درخت کلاسیک</value>
+  </data>
+  <data name="Recreated_7066">
+    <value>کارخانه سند ({0})</value>
+  </data>
+  <data name="Recreated_7067">
+    <value>کارخانه محتوای برگه سند کلاسیک</value>
+  </data>
+  <data name="Recreated_7068">
+    <value>اسناد</value>
+  </data>
+  <data name="Recreated_7069">
+    <value>دیکامپایلر: {0}</value>
+  </data>
+  <data name="Recreated_7070">
+    <value>ارائه‌دهنده دیکامپایلر کلاسیک</value>
+  </data>
+  <data name="Recreated_7071">
+    <value>دیکامپایلرها</value>
+  </data>
+  <data name="Recreated_7072">
+    <value>ارائه‌دهنده دیکامپایلر کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7073">
+    <value>ایجاد آیتم منوی کلاسیک '{0}' ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_7074">
+    <value>محمول آیتم منوی کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7075">
+    <value>آیتم منوی کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7076">
+    <value>دستور منوی کلاسیک</value>
+  </data>
+  <data name="Recreated_7077">
+    <value>منوها</value>
+  </data>
+  <data name="Recreated_7078">
+    <value>ایجاد دکمه نوار ابزار کلاسیک '{0}' ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_7079">
+    <value>دستور نوار ابزار کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7080">
+    <value>دکمه نوار ابزار کلاسیک</value>
+  </data>
+  <data name="Recreated_7081">
+    <value>نوارهای ابزار</value>
+  </data>
+  <data name="Recreated_7082">
+    <value>ایجاد شیء نوار ابزار کلاسیک '{0}' ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_7083">
+    <value>شیء نوار ابزار کلاسیک '{0}' در ایجاد رابط کاربری خود ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7084">
+    <value>شیء نوار ابزار کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7085">
+    <value>شیء نوار ابزار کلاسیک</value>
+  </data>
+  <data name="Recreated_7086">
+    <value>ارائه‌دهنده پنجره ابزار کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7087">
+    <value>اطلاعات محتوای پنجره ابزار کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7088">
+    <value>پنجره ابزار کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7089">
+    <value>پنجره ابزار {0}</value>
+  </data>
+  <data name="Recreated_7090" xml:space="preserve">
+    <value>{0}
+افزونه کلاسیک این پنجره ابزار را ایجاد نکرد.</value>
+  </data>
+  <data name="Recreated_7091">
+    <value>رویداد نمایان بودن پنجره ابزار کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7092">
+    <value>پنجره ابزار کلاسیک dnSpy</value>
+  </data>
+  <data name="Recreated_7093">
+    <value>پنجره‌های ابزار</value>
+  </data>
+  <data name="Recreated_7094">
+    <value>ارائه‌دهنده صفحه تنظیمات کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7095">
+    <value>ارائه‌دهنده صفحه تنظیمات کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7096">
+    <value>صفحه گزینه‌های کلاسیک</value>
+  </data>
+  <data name="Recreated_7097">
+    <value>تنظیمات</value>
+  </data>
+  <data name="Recreated_7098">
+    <value>ایجاد رابط کاربری ممکن نشد: {0}</value>
+  </data>
+  <data name="Recreated_7099">
+    <value>دستور افزونه</value>
+  </data>
+  <data name="Recreated_7100">
+    <value>به نسخه {0} از چارچوب .NET نیاز دارد (فعلی {1})</value>
+  </data>
+  <data name="Recreated_7101">
+    <value>به سیستم‌عامل '{0}' نیاز دارد (میزبان لینوکس)</value>
+  </data>
+  <data name="Recreated_7102">
+    <value>XML پیکربندی افزونه نامعتبر است: {0}</value>
+  </data>
+  <data name="Recreated_7103">
+    <value>ارائه‌دهنده گره درخت کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7104">
+    <value>ارائه‌دهنده گره درخت کلاسیک '{0}' هنگام ایجاد گره‌ها ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7105">
+    <value>افزونه‌های قدیمی</value>
+  </data>
+  <data name="Recreated_7106">
+    <value>صفحه تنظیمات افزونه کلاسیک dnSpy.</value>
+  </data>
+  <data name="Recreated_7107" xml:space="preserve">
+    <value>کادر پیام کلاسیک ناموفق بود: {0}
+{1}</value>
+  </data>
+  <data name="Recreated_7108">
+    <value>ورودی</value>
+  </data>
+  <data name="Recreated_7109">
+    <value>تبدیل ورودی کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7110">
+    <value>کادر گفتگوی ورودی کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7111">
+    <value>افزونه کلاسیک پنجره ابزار ناشناخته '{0}' را درخواست کرد.</value>
+  </data>
+  <data name="Recreated_7112">
+    <value>جابه‌جایی پنجره ابزار کلاسیک '{0}' به {1} درخواست شد؛ داکینگ Avalonia چیدمان فعلی خود را حفظ می‌کند.</value>
+  </data>
+  <data name="Recreated_7113">
+    <value>جابه‌جایی گروه پنجره ابزار کلاسیک به {0} درخواست شد؛ داکینگ Avalonia چیدمان فعلی خود را حفظ می‌کند.</value>
+  </data>
+  <data name="Recreated_7114">
+    <value>پنجره ابزار کلاسیک</value>
+  </data>
+  <data name="Recreated_7115">
+    <value>افزونه کلاسیک این پنجره ابزار را ارائه نکرد.</value>
+  </data>
+  <data name="Recreated_7116">
+    <value>ایجاد مؤلفه MEF کلاسیک '{0}' ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_7117">
+    <value>هیچ سازنده مناسبی یافت نشد.</value>
+  </data>
+  <data name="Recreated_7118">
+    <value>مؤلفه AutoLoaded کلاسیک '{0}' ناموفق بود: {1}</value>
+  </data>
+  <data name="Recreated_7119">
+    <value>کنترل‌کننده {1} افزونه کلاسیک '{0}' ناموفق بود: {2}</value>
+  </data>
+  <data name="Recreated_7120">
+    <value>افزونه کلاسیک دیکامپایلر '{0}' را درخواست کرد که هیچ نگاشت زنده نمایشگر سند Avalonia ندارد.</value>
+  </data>
+  <data name="Recreated_7121">
+    <value>نمای درخت سند کلاسیک گره‌های خود را مرتب کرد (کاوشگر متصل Avalonia ترتیب خودش را حفظ می‌کند).</value>
+  </data>
+  <data name="Recreated_7122">
+    <value>برگه خالی</value>
+  </data>
+  <data name="Recreated_7123">
+    <value>برگه سند افزونه کلاسیک</value>
+  </data>
+  <data name="Recreated_7124">
+    <value>رویه: {0}</value>
+  </data>
+  <data name="Recreated_7125">
+    <value>نوع: {0}</value>
+  </data>
+  <data name="Recreated_7126">
+    <value>سند</value>
+  </data>
+  <data name="Recreated_7127">
+    <value>افزونه</value>
+  </data>
+  <data name="Recreated_7128">
+    <value>سرویس در دسترس نیست: {0}</value>
+  </data>
+  <data name="Recreated_7129">
+    <value>{0} تنظیم(ها) از {1} ({2} بخش) وارد شد.</value>
+  </data>
+  <data name="Recreated_7130">
+    <value>هیچ تنظیم قدیمی از {0} وارد نشد.</value>
+  </data>
+  <data name="Recreated_7131">
+    <value>خواندن تنظیمات قدیمی '{0}' ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_7132">
+    <value>این یک سند XML تنظیمات dnSpy نیست (ریشه &lt;settings&gt; گم شده است).</value>
+  </data>
+  <data name="Recreated_7133">
+    <value>عمق بخش تنظیمات قدیمی از حد مجاز بیشتر است؛ بخش تودرتو نادیده گرفته شد.</value>
+  </data>
+  <data name="Recreated_7134">
+    <value>اعمال {0} ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_7135">
+    <value>این افزونه کلاسیک هیچ شیء رابط کاربری ارائه نکرد.</value>
+  </data>
+  <data name="Recreated_7136">
+    <value>شیء رابط کاربری کلاسیک '{0}' یک کنترل Avalonia یا کنترل WPF پشتیبانی‌شده نیست. {1}</value>
+  </data>
+  <data name="Recreated_7137">
+    <value>انطباق شیء رابط کاربری کلاسیک '{0}' ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_7138">
+    <value>شیء رابط کاربری کلاسیک '{0}' قابل انطباق نبود: {1}</value>
+  </data>
+  <data name="Recreated_7139">
+    <value>(به حد مجاز عمق رابط کاربری تودرتو رسیده شد)</value>
+  </data>
+  <data name="Recreated_7140">
+    <value>کلیک دکمه کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7141">
+    <value>دستور مدل کلاسیک ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7142">
+    <value>(هیچ ویژگی قابل ویرایشی وجود ندارد)</value>
+  </data>
+  <data name="Recreated_7143" xml:space="preserve">
+    <value> در </value>
+  </data>
+  <data name="Recreated_7144">
+    <value>توکن: 0x{0}</value>
+  </data>
+  <data name="Recreated_7145" xml:space="preserve">
+    <value>: </value>
+  </data>
+  <data name="Recreated_7146">
+    <value>متغیر محلی</value>
+  </data>
+  <data name="Recreated_7147">
+    <value>نماد</value>
+  </data>
+  <data name="Recreated_7148">
+    <value>واسط</value>
+  </data>
+  <data name="Recreated_7149">
+    <value>داده شمارشی</value>
+  </data>
+  <data name="Recreated_7150">
+    <value>ساختار</value>
+  </data>
+  <data name="Recreated_7151">
+    <value>دلگیت</value>
+  </data>
+  <data name="Recreated_7152">
+    <value>کلاس</value>
+  </data>
+  <data name="Recreated_7153">
+    <value>رویه</value>
+  </data>
+  <data name="Recreated_7154">
+    <value>فیلد</value>
+  </data>
+  <data name="Recreated_7155">
+    <value>ویژگی</value>
+  </data>
+  <data name="Recreated_7156">
+    <value>رویداد</value>
+  </data>
+  <data name="Recreated_7157">
+    <value>نوع</value>
+  </data>
+  <data name="Recreated_7158">
+    <value>فضای نام</value>
+  </data>
+  <data name="Recreated_7159">
+    <value>اسمبلی</value>
+  </data>
+  <data name="Recreated_7160">
+    <value>منبع</value>
+  </data>
+  <data name="Recreated_7161">
+    <value>مرجع اسمبلی</value>
+  </data>
+  <data name="Recreated_7162">
+    <value>dnSpy در حال حاضر به‌عنوان مدیر در حال اجرا است.</value>
+  </data>
+  <data name="Recreated_7163">
+    <value>فایل اجرایی dnSpy برای راه‌اندازی مجدد یافت نمی‌شود.</value>
+  </data>
+  <data name="Recreated_7164">
+    <value>ویندوز فرایند ارتقایافته را شروع نکرد.</value>
+  </data>
+  <data name="Recreated_7165">
+    <value>به‌عنوان مدیر راه‌اندازی مجدد شد.</value>
+  </data>
+  <data name="Recreated_7166">
+    <value>درخواست ارتقا لغو شد.</value>
+  </data>
+  <data name="Recreated_7167">
+    <value>راه‌اندازی مجدد به‌عنوان مدیر ممکن نشد: {0}</value>
+  </data>
+  <data name="Recreated_7168">
+    <value>dnSpy یافت نمی‌شود!</value>
+  </data>
+  <data name="Recreated_7169">
+    <value>یکپارچه‌سازی کاوشگر ویندوز برای فایل‌های .exe، .dll، .netmodule و .winmd ثبت شد.</value>
+  </data>
+  <data name="Recreated_7170">
+    <value>دسترسی به رجیستری ممکن نیست!</value>
+  </data>
+  <data name="Recreated_7171">
+    <value>افزودن آیتم منوی زمینه ممکن نیست!</value>
+  </data>
+  <data name="Recreated_7172">
+    <value>یکپارچه‌سازی کاوشگر ویندوز حذف شد.</value>
+  </data>
+  <data name="Recreated_7173">
+    <value>حذف آیتم منوی زمینه ممکن نیست!</value>
+  </data>
+  <data name="Recreated_7174">
+    <value>یک توکن فراداده وارد کنید</value>
+  </data>
+  <data name="Recreated_7175">
+    <value>توکن نامعتبر: 0x00000000</value>
+  </data>
+  <data name="Recreated_7176">
+    <value>یک ردیف جدول فراداده یا توکن وارد کنید</value>
+  </data>
+  <data name="Recreated_7177">
+    <value>جدول فراداده ناشناخته: {0}</value>
+  </data>
+  <data name="Recreated_7178">
+    <value>ردیف نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_7179">
+    <value>شناسه جدول فراداده ناشناخته: {0}</value>
+  </data>
+  <data name="Recreated_7180">
+    <value>ردیف جدول نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_7181">
+    <value>توکن {0} در {1} یافت نشد.</value>
+  </data>
+  <data name="Recreated_7182">
+    <value>{0} به {1} منتقل شد.</value>
+  </data>
+  <data name="Recreated_7183">
+    <value>گروه پنجره ابزار به {0} منتقل شد.</value>
+  </data>
+  <data name="Recreated_7184">
+    <value>یک گروه برگه پنجره ابزار عمودی جدید ایجاد شد.</value>
+  </data>
+  <data name="Recreated_7185">
+    <value>یک گروه برگه پنجره ابزار افقی جدید ایجاد شد.</value>
+  </data>
+  <data name="Recreated_7186">
+    <value>همه برگه‌های پنجره ابزار به گروه برگه مجاور منتقل شدند.</value>
+  </data>
+  <data name="Recreated_7187">
+    <value>پنجره ابزار به گروه برگه مجاور منتقل شد.</value>
+  </data>
+  <data name="Recreated_7188">
+    <value>گروه پنجره ابزار بعد از گروه هدف منتقل شد.</value>
+  </data>
+  <data name="Recreated_7189">
+    <value>گروه پنجره ابزار قبل از گروه هدف منتقل شد.</value>
+  </data>
+  <data name="Recreated_7190">
+    <value>گروه پنجره ابزار بسته شد.</value>
+  </data>
+  <data name="Recreated_7191">
+    <value>همه گروه‌های دیگر پنجره ابزار بسته شدند.</value>
+  </data>
+  <data name="Recreated_7192">
+    <value>همه گروه‌های برگه پنجره ابزار ادغام شدند.</value>
+  </data>
+  <data name="Recreated_7193">
+    <value>Visual Basic تعاملی — کد را تایپ کنید و اجرا (Ctrl+Enter) را فشار دهید.</value>
+  </data>
+  <data name="Recreated_7194">
+    <value>C# تعاملی — کد را تایپ کنید و اجرا (Ctrl+Enter) را فشار دهید.</value>
+  </data>
+  <data name="Recreated_7195">
+    <value>صفحه تعاملی پاک شد.</value>
+  </data>
+  <data name="Recreated_7196">
+    <value>ذخیره Visual Basic تعاملی</value>
+  </data>
+  <data name="Recreated_7197">
+    <value>ذخیره C# تعاملی</value>
+  </data>
+  <data name="Recreated_7198">
+    <value>متن {0} در {1} ذخیره شد</value>
+  </data>
+  <data name="Recreated_7199">
+    <value>ذخیره کد Visual Basic</value>
+  </data>
+  <data name="Recreated_7200">
+    <value>کد تعاملی در {0} ذخیره شد</value>
+  </data>
+  <data name="Recreated_7201">
+    <value>ذخیره کد تعاملی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7202">
+    <value>کد تعاملی در کلیپ‌بورد کپی شد.</value>
+  </data>
+  <data name="Recreated_7203" xml:space="preserve">
+    <value>دستورها و رهنمودهای تعاملی:
+  #help                 نمایش این راهنما
+  #clear, #cls          پاک کردن صفحه
+  #reset [noconfig]     بازنشانی موتور اجرای اسکریپت (نادیده گرفتن فایل پاسخ با noconfig)
+  #r "path"             افزودن یک یا چند مرجع فراداده (جدا شده با نقطه‌ویرگول؛ مسیرهای نقل‌قول‌شده)
+  #load "path"          بارگذاری و اجرای یک فایل اسکریپت
+میان‌برهای صفحه‌کلید:
+  اجرا                  Enter (تکمیل ارسال) / Ctrl+Enter (اجبار) / Shift+Enter (خط جدید) / Esc (پاک کردن ورودی)
+  تاریخچه               Alt+Up / Alt+Down / Ctrl+Alt+Up / Ctrl+Alt+Down (جستجوی متن فعلی)
+  نما                    Ctrl+E, Ctrl+W (شکستن خط) / Ctrl+L (پاک کردن صفحه)
+  ویرایش / فایل         Ctrl+Shift+C (کپی کد) / Ctrl+S (ذخیره متن) / Ctrl+Shift+S (ذخیره کد)</value>
+  </data>
+  <data name="Recreated_7204">
+    <value>راهنمای تعاملی نمایش داده شد.</value>
+  </data>
+  <data name="Recreated_7205">
+    <value>پاک شد</value>
+  </data>
+  <data name="Recreated_7206">
+    <value>نشست تعاملی {0} بازنشانی شد (noconfig) — متغیرها پاک شدند.</value>
+  </data>
+  <data name="Recreated_7207">
+    <value>نشست تعاملی {0} بازنشانی شد — متغیرها پاک شدند.</value>
+  </data>
+  <data name="Recreated_7208">
+    <value>خطا: #r به یک مسیر مرجع نیاز دارد.</value>
+  </data>
+  <data name="Recreated_7209">
+    <value>تعاملی: مسیر مرجع #r نامعتبر است.</value>
+  </data>
+  <data name="Recreated_7210">
+    <value>خطا: مرجع یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_7211">
+    <value>مرجع اضافه شد: {0}</value>
+  </data>
+  <data name="Recreated_7212">
+    <value>مرجع اضافه شد</value>
+  </data>
+  <data name="Recreated_7213">
+    <value>{0} مرجع اضافه شد</value>
+  </data>
+  <data name="Recreated_7214">
+    <value>مرجع تعاملی یافت نشد.</value>
+  </data>
+  <data name="Recreated_7215">
+    <value>خطا: #load به یک مسیر اسکریپت نیاز دارد.</value>
+  </data>
+  <data name="Recreated_7216">
+    <value>خطا: فایل اسکریپت یافت نشد: {0}</value>
+  </data>
+  <data name="Recreated_7217">
+    <value>فایل اسکریپت تعاملی یافت نشد.</value>
+  </data>
+  <data name="Recreated_7218">
+    <value>خطا: خواندن اسکریپت '{0}' ممکن نشد: {1}</value>
+  </data>
+  <data name="Recreated_7219">
+    <value>بارگذاری تعاملی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7220">
+    <value>خطا: نشست اسکریپت‌نویسی در دسترس نیست.</value>
+  </data>
+  <data name="Recreated_7221">
+    <value>در دسترس نیست</value>
+  </data>
+  <data name="Recreated_7222">
+    <value>لغو شد</value>
+  </data>
+  <data name="Recreated_7223">
+    <value>موفق · {0} ms</value>
+  </data>
+  <data name="Recreated_7224">
+    <value>خطا · {0} ms</value>
+  </data>
+  <data name="Recreated_7225">
+    <value>اسکریپت لغو شد.</value>
+  </data>
+  <data name="Recreated_7226">
+    <value>اسکریپت با موفقیت اجرا شد.</value>
+  </data>
+  <data name="Recreated_7227">
+    <value>اسکریپت ناموفق بود. پنل تعاملی را ببینید.</value>
+  </data>
+  <data name="Recreated_7228">
+    <value>خطای اسکریپت: {0}</value>
+  </data>
+  <data name="Recreated_7229">
+    <value>در حال لغو…</value>
+  </data>
+  <data name="Recreated_7230">
+    <value>افزونه اسکریپت‌نویسی {0} بارگذاری نشده است.</value>
+  </data>
+  <data name="Recreated_7231">
+    <value>در حال اجرا…</value>
+  </data>
+  <data name="Recreated_7232">
+    <value>نشست تعاملی {0} بازنشانی شد.</value>
+  </data>
+  <data name="Recreated_7233">
+    <value>تجزیه بار داده ImageListStreamer ممکن نشد.</value>
+  </data>
+  <data name="Recreated_7234">
+    <value>تجزیه بار داده تصویر سریال‌شده ممکن نشد.</value>
+  </data>
+  <data name="Recreated_7235">
+    <value>عنصر انتخاب‌شده یک تصویر System.Drawing سریال‌شده نیست.</value>
+  </data>
+  <data name="Recreated_7236">
+    <value>نام نوع سریال‌شده الزامی است.</value>
+  </data>
+  <data name="Recreated_7237">
+    <value>داده‌های هگز نامعتبر نزدیک '{0}'.</value>
+  </data>
+  <data name="Recreated_7238">
+    <value>داده‌های هگز باید تعداد زوجی از ارقام داشته باشند.</value>
+  </data>
+  <data name="Recreated_7239">
+    <value>نام عنصر تکراری '{0}'.</value>
+  </data>
+  <data name="Recreated_7240">
+    <value>منبع را نمی‌توان به‌عنوان .resources تجزیه کرد.</value>
+  </data>
+  <data name="Recreated_7241">
+    <value>عناصر منبع نامعتبر.</value>
+  </data>
+  <data name="Recreated_7242">
+    <value>منبعی با نام '{0}' از قبل وجود دارد.</value>
+  </data>
+  <data name="Recreated_7243">
+    <value>شفاف</value>
+  </data>
+  <data name="Recreated_7244">
+    <value>امضای نوع الزامی است.</value>
+  </data>
+  <data name="Recreated_7245">
+    <value>نام نوع الزامی است.</value>
+  </data>
+  <data name="Recreated_7246">
+    <value>نوع مالک هیچ پارامتر عمومی ندارد.</value>
+  </data>
+  <data name="Recreated_7247">
+    <value>شماره پارامتر نوع عمومی خارج از پارامترهای نوع مالک است.</value>
+  </data>
+  <data name="Recreated_7248">
+    <value>رویه مالک هیچ پارامتر عمومی ندارد.</value>
+  </data>
+  <data name="Recreated_7249">
+    <value>شماره پارامتر رویه عمومی خارج از پارامترهای رویه مالک است.</value>
+  </data>
+  <data name="Recreated_7250">
+    <value>حل نوع عمومی '{0}' ممکن نشد.</value>
+  </data>
+  <data name="Recreated_7251">
+    <value>نوع '{0}' عمومی نیست.</value>
+  </data>
+  <data name="Recreated_7252">
+    <value>نوع '{0}' به {1} آرگومان عمومی نیاز دارد.</value>
+  </data>
+  <data name="Recreated_7253">
+    <value>نوع عمومی نمی‌تواند یک نوع ابتدایی corlib باشد.</value>
+  </data>
+  <data name="Recreated_7254">
+    <value>امضای رویه الزامی است.</value>
+  </data>
+  <data name="Recreated_7255">
+    <value>رتبه آرایه باید بین 1 و 64 باشد.</value>
+  </data>
+  <data name="Recreated_7256">
+    <value>اندازه‌ها/حدود پایین آرایه نمی‌توانند ورودی‌های بیشتری از رتبه آرایه داشته باشند.</value>
+  </data>
+  <data name="Recreated_7257">
+    <value>اندازه آرایه نامعتبر '{0}'.</value>
+  </data>
+  <data name="Recreated_7258">
+    <value>حد پایین آرایه نامعتبر '{0}'.</value>
+  </data>
+  <data name="Recreated_7259">
+    <value>تعداد پارامترهای عمومی باید یک عدد صحیح بدون علامت باشد.</value>
+  </data>
+  <data name="Recreated_7260">
+    <value>ExplicitThis به HasThis نیاز دارد.</value>
+  </data>
+  <data name="Recreated_7261">
+    <value>نوع پارامتر: {0}</value>
+  </data>
+  <data name="Recreated_7262">
+    <value>نوع پارامتر Sentinel: {0}</value>
+  </data>
+  <data name="Recreated_7263">
+    <value>نوع والد: {0}</value>
+  </data>
+  <data name="Recreated_7264">
+    <value>نام MemberRef نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_7265">
+    <value>شاخص پارامتر Sentinel خارج از فهرست پارامترها است.</value>
+  </data>
+  <data name="Recreated_7266">
+    <value>توکن رویه باید هگز (0x06000001) یا اعشاری باشد.</value>
+  </data>
+  <data name="Recreated_7267">
+    <value>توکن رویه الزامی است.</value>
+  </data>
+  <data name="Recreated_7268">
+    <value>توکن 0x{0} یک رویه یا MemberRef نیست.</value>
+  </data>
+  <data name="Recreated_7269">
+    <value>آرگومان عمومی: {0}</value>
+  </data>
+  <data name="Recreated_7270">
+    <value>رویه {0} آرگومان عمومی انتظار دارد.</value>
+  </data>
+  <data name="Recreated_7271">
+    <value>حداقل یک آرگومان عمومی الزامی است.</value>
+  </data>
+  <data name="Recreated_7272">
+    <value>ایجاد TypeSpec</value>
+  </data>
+  <data name="Recreated_7273">
+    <value>اعشاری {0}{1} · هگز 0x{2} · دودویی 0b{3}</value>
+  </data>
+  <data name="Recreated_7274">
+    <value>توکن، آفست، شاخص یا RVA</value>
+  </data>
+  <data name="Recreated_7275">
+    <value>آفست هیپ #Blob (مثلاً 0x12)</value>
+  </data>
+  <data name="Recreated_7276">
+    <value>آفست هیپ #Strings (مثلاً 0x12)</value>
+  </data>
+  <data name="Recreated_7277">
+    <value>آفست هیپ #US یا توکن 0x70</value>
+  </data>
+  <data name="Recreated_7278">
+    <value>شاخص هیپ #GUID (از 1)</value>
+  </data>
+  <data name="Recreated_7279">
+    <value>توکن MethodDef/FieldRVA (مثلاً 0x06000001)</value>
+  </data>
+  <data name="Recreated_7280">
+    <value>توکن فراداده / ردیف جدول (مثلاً 0x02000001 یا TypeDef 1)</value>
+  </data>
+  <data name="Recreated_7281">
+    <value>یک مقدار وارد کنید.</value>
+  </data>
+  <data name="Recreated_7282">
+    <value>توکن فراداده یا ردیف جدول نامعتبر.</value>
+  </data>
+  <data name="Recreated_7283">
+    <value>توکن 0x{0} در این تصویر یافت نشد.</value>
+  </data>
+  <data name="Recreated_7284">
+    <value>{0} ردیف {1} (0x{2})</value>
+  </data>
+  <data name="Recreated_7285">
+    <value>توکن فراداده نامعتبر.</value>
+  </data>
+  <data name="Recreated_7286">
+    <value>توکن باید یک توکن MethodDef یا FieldRVA باشد.</value>
+  </data>
+  <data name="Recreated_7287">
+    <value>عضو دارای RVA/بدنه نیست.</value>
+  </data>
+  <data name="Recreated_7288">
+    <value>RVA عضو به این فایل نگاشت نمی‌شود.</value>
+  </data>
+  <data name="Recreated_7289">
+    <value>RVA 0x{0} -&gt; 0x{1}</value>
+  </data>
+  <data name="Recreated_7290">
+    <value>آفست هیپ نامعتبر.</value>
+  </data>
+  <data name="Recreated_7291">
+    <value>آفست {0} برابر 0x{1} خارج از هیپ است.</value>
+  </data>
+  <data name="Recreated_7292">
+    <value>{0} + 0x{1} -&gt; 0x{2}</value>
+  </data>
+  <data name="Recreated_7293">
+    <value>شاخص GUID باید یک عدد صحیح مثبت باشد.</value>
+  </data>
+  <data name="Recreated_7294">
+    <value>شاخص GUID {0} خارج از هیپ #GUID است.</value>
+  </data>
+  <data name="Recreated_7295">
+    <value>#GUID[{0}] -&gt; 0x{1}</value>
+  </data>
+  <data name="Recreated_7296">
+    <value>نوع فراداده پشتیبانی‌نشده.</value>
+  </data>
+  <data name="Recreated_7297">
+    <value>مقدار نامعتبر.</value>
+  </data>
+  <data name="Recreated_7298">
+    <value>شروع (اعشاری یا هگز 0x)</value>
+  </data>
+  <data name="Recreated_7299">
+    <value>موقعیت پایان یا طول</value>
+  </data>
+  <data name="Recreated_7300">
+    <value>پایان</value>
+  </data>
+  <data name="Recreated_7301">
+    <value>یک موقعیت شروع معتبر وارد کنید.</value>
+  </data>
+  <data name="Recreated_7302">
+    <value>یک موقعیت پایان یا طول معتبر وارد کنید.</value>
+  </data>
+  <data name="Recreated_7303">
+    <value>طول باید مثبت باشد.</value>
+  </data>
+  <data name="Recreated_7304">
+    <value>آفست شروع 0x{0} خارج از سند است (طول 0x{1}).</value>
+  </data>
+  <data name="Recreated_7305">
+    <value>موقعیت پایان باید در یا بعد از موقعیت شروع باشد.</value>
+  </data>
+  <data name="Recreated_7306">
+    <value>انتخاب 0x{0}..0x{1} ({2} بایت)</value>
+  </data>
+  <data name="Recreated_7307">
+    <value>انتخاب نامعتبر.</value>
+  </data>
+  <data name="Recreated_7308">
+    <value>نمایش آفست</value>
+  </data>
+  <data name="Recreated_7309">
+    <value>نمایش ASCII</value>
+  </data>
+  <data name="Recreated_7310">
+    <value>استفاده از آفست‌های نسبی</value>
+  </data>
+  <data name="Recreated_7311">
+    <value>این مقدار پیش از نمایش روی صفحه به آفست شروع اضافه می‌شود</value>
+  </data>
+  <data name="Recreated_7312">
+    <value>تنظیمات پیش‌فرض</value>
+  </data>
+  <data name="Recreated_7313">
+    <value>آفست شروع</value>
+  </data>
+  <data name="Recreated_7314">
+    <value>آفست پایان</value>
+  </data>
+  <data name="Recreated_7315">
+    <value>آفست پایه</value>
+  </data>
+  <data name="Recreated_7316">
+    <value>اندازه بیت آفست</value>
+  </data>
+  <data name="Recreated_7317">
+    <value>آفست‌ها باید اعداد اعشاری غیرمنفی یا هگز با پیشوند 0x باشند.</value>
+  </data>
+  <data name="Recreated_7318">
+    <value>آفست پایان باید بزرگ‌تر یا مساوی آفست شروع باشد.</value>
+  </data>
+  <data name="Recreated_7319">
+    <value>اندازه بیت آفست باید بین 0 و 64 باشد.</value>
+  </data>
+  <data name="Recreated_7320">
+    <value>بایت در هر خط باید Fit to width، 8، 16، 32، 48، 64 یا مقداری بین 0 و 1024 باشد.</value>
+  </data>
+  <data name="Recreated_7321">
+    <value>یک قالب مقدار انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_7322">
+    <value>جدول {0} ({1} ردیف)</value>
+  </data>
+  <data name="Recreated_7323">
+    <value>RID</value>
+  </data>
+  <data name="Recreated_7324">
+    <value>توکن</value>
+  </data>
+  <data name="Recreated_7325">
+    <value>ردیف یافت نشد.</value>
+  </data>
+  <data name="Recreated_7326">
+    <value>RID {0} (توکن 0x{1}) در {2}</value>
+  </data>
+  <data name="Recreated_7327">
+    <value>جدول مرتب‌شده {0}</value>
+  </data>
+  <data name="Recreated_7328">
+    <value>مرتب‌سازی ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7329">
+    <value>انتخاب مرتب‌شده در {0}</value>
+  </data>
+  <data name="Recreated_7330">
+    <value>مرتب‌سازی انتخاب ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7331">
+    <value>ردیف‌های فراداده را برای کپی انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_7332">
+    <value>{0} رکورد به‌صورت هگز کپی شد</value>
+  </data>
+  <data name="Recreated_7333">
+    <value>{0} رکورد به‌صورت متن کپی شد</value>
+  </data>
+  <data name="Recreated_7334">
+    <value>{0} رکورد در RID {1} جای‌گذاری شد</value>
+  </data>
+  <data name="Recreated_7335">
+    <value>جای‌گذاری ناموفق بود: {0}</value>
+  </data>
+  <data name="Recreated_7336">
+    <value>نمایش 0x{0}..0x{1} در ویرایشگر هگز</value>
+  </data>
+  <data name="Recreated_7337">
+    <value>رفتن به RID</value>
+  </data>
+  <data name="Recreated_7338">
+    <value>شناسه ردیف (1..{0}):</value>
+  </data>
+  <data name="Recreated_7339">
+    <value>شناسه ردیف نامعتبر: {0}</value>
+  </data>
+  <data name="Recreated_7340">
+    <value>افزودن NetModule جدید به اسمبلی</value>
+  </data>
+  <data name="Recreated_7341">
+    <value>MVID</value>
+  </data>
+  <data name="Recreated_7342">
+    <value>نام NetModule نمی‌تواند خالی باشد.</value>
+  </data>
+  <data name="Recreated_7343">
+    <value>نام NetModule '{0}' شامل کاراکترهای نامعتبر است.</value>
+  </data>
+  <data name="Recreated_7344">
+    <value>یک netmodule با نام '{0}' از قبل در این اسمبلی وجود دارد.</value>
+  </data>
+  <data name="Recreated_7345">
+    <value>افزودن netmodule ناموفق بود.</value>
+  </data>
+  <data name="Recreated_7346">
+    <value>ایجاد امضای اشاره‌گر تابع</value>
+  </data>
+  <data name="Recreated_7347">
+    <value>متن امضای نوع (به سبک C#، شامل آرایه‌ها، انواع عمومی، اصلاح‌کننده‌ها و اشاره‌گرهای تابع)</value>
+  </data>
+  <data name="Recreated_7348">
+    <value>نام کامل dnlib:</value>
+  </data>
+  <data name="Recreated_7349">
+    <value>متن نوع رفت‌وبرگشتی:</value>
+  </data>
+  <data name="Recreated_7350">
+    <value>نوع برگ</value>
+  </data>
+  <data name="Recreated_7351">
+    <value>نام نوع برای نوع برگ / اصلاح‌کننده / عمومی جدید</value>
+  </data>
+  <data name="Recreated_7352">
+    <value>انتخاب نوع…</value>
+  </data>
+  <data name="Recreated_7353">
+    <value>حذف آخرین</value>
+  </data>
+  <data name="Recreated_7354">
+    <value>Var عمومی</value>
+  </data>
+  <data name="Recreated_7355">
+    <value>قرار دادن در یک پارامتر عمومی نوع (!N)</value>
+  </data>
+  <data name="Recreated_7356">
+    <value>MVar عمومی</value>
+  </data>
+  <data name="Recreated_7357">
+    <value>قرار دادن در یک پارامتر عمومی رویه (!!N)</value>
+  </data>
+  <data name="Recreated_7358">
+    <value>Inst عمومی…</value>
+  </data>
+  <data name="Recreated_7359">
+    <value>آرگومان‌های عمومی</value>
+  </data>
+  <data name="Recreated_7360">
+    <value>آرگومان‌های نوع جدا شده با کاما ({0}):</value>
+  </data>
+  <data name="Recreated_7361">
+    <value>FnPtr…</value>
+  </data>
+  <data name="Recreated_7362">
+    <value>اشاره‌گر</value>
+  </data>
+  <data name="Recreated_7363">
+    <value>قرار دادن در یک اشاره‌گر (*)</value>
+  </data>
+  <data name="Recreated_7364">
+    <value>ByRef</value>
+  </data>
+  <data name="Recreated_7365">
+    <value>قرار دادن در یک byref (&amp;)</value>
+  </data>
+  <data name="Recreated_7366">
+    <value>SZArray</value>
+  </data>
+  <data name="Recreated_7367">
+    <value>قرار دادن در یک آرایه تک‌بعدی با مبنای صفر ([])</value>
+  </data>
+  <data name="Recreated_7368">
+    <value>قرار دادن در یک آرایه عمومی با استفاده از رتبه/اندازه‌ها/حدود پایین</value>
+  </data>
+  <data name="Recreated_7369">
+    <value>modreq…</value>
+  </data>
+  <data name="Recreated_7370">
+    <value>modopt…</value>
+  </data>
+  <data name="Recreated_7371">
+    <value>قرار دادن در یک اصلاح‌کننده pinned</value>
+  </data>
+  <data name="Recreated_7372">
+    <value>رتبه آرایه</value>
+  </data>
+  <data name="Recreated_7373">
+    <value>اندازه‌ها</value>
+  </data>
+  <data name="Recreated_7374">
+    <value>اندازه‌های اختیاری جدا شده با کاما</value>
+  </data>
+  <data name="Recreated_7375">
+    <value>حدود پایین</value>
+  </data>
+  <data name="Recreated_7376">
+    <value>حدود پایین اختیاری جدا شده با کاما</value>
+  </data>
+  <data name="Recreated_7377">
+    <value>شماره Var عمومی</value>
+  </data>
+  <data name="Recreated_7378">
+    <value>قرارداد فراخوانی</value>
+  </data>
+  <data name="Recreated_7379">
+    <value>پارامترهای Sentinel (پارامترهای پس از Sentinel vararg)</value>
+  </data>
+  <data name="Recreated_7380">
+    <value>افزودن پارامتر Sentinel</value>
+  </data>
+  <data name="Recreated_7381">
+    <value>ویرایش MemberRef 0x{0}</value>
+  </data>
+  <data name="Recreated_7382">
+    <value>ایجاد MemberRef</value>
+  </data>
+  <data name="Recreated_7383">
+    <value>نوع والد</value>
+  </data>
+  <data name="Recreated_7384">
+    <value>شاخص Sentinel</value>
+  </data>
+  <data name="Recreated_7385">
+    <value>پارامترهای پس از Sentinel (اختیاری)</value>
+  </data>
+  <data name="Recreated_7386">
+    <value>صفت‌های سفارشی</value>
+  </data>
+  <data name="Recreated_7387">
+    <value>ویرایش MethodSpec 0x{0}</value>
+  </data>
+  <data name="Recreated_7388">
+    <value>ایجاد MethodSpec</value>
+  </data>
+  <data name="Recreated_7389">
+    <value>توکن رویه</value>
+  </data>
+  <data name="Recreated_7390">
+    <value>انتخاب رویه…</value>
+  </data>
+  <data name="Recreated_7391">
+    <value>انتخاب رویه</value>
+  </data>
+  <data name="Recreated_7392">
+    <value>یک توکن رویه، MemberRef یا MethodSpec انتخاب کنید.</value>
+  </data>
+  <data name="Recreated_7393">
+    <value>افزودن آرگومان عمومی</value>
+  </data>
+  <data name="Recreated_7394">
+    <value>ویرایش TypeSpec 0x{0}</value>
+  </data>
+  <data name="Recreated_7395">
+    <value>امضای نوع برای ردیف TypeSpec</value>
+  </data>
+  <data name="Recreated_7396">
+    <value>باز کردن ویرایشگر امضا…</value>
+  </data>
+  <data name="Recreated_7397">
+    <value>ذخیره نکن</value>
+  </data>
+  <data name="Recreated_7398">
+    <value>مرتب‌سازی جدول</value>
+  </data>
+  <data name="Recreated_7399">
+    <value>مرتب‌سازی جدول فراداده (Ctrl+Shift+T)</value>
+  </data>
+  <data name="Recreated_7400">
+    <value>مرتب‌سازی انتخاب</value>
+  </data>
+  <data name="Recreated_7401">
+    <value>مرتب‌سازی ردیف‌های پیوسته انتخاب‌شده</value>
+  </data>
+  <data name="Recreated_7402">
+    <value>کپی رکوردهای انتخاب‌شده به‌صورت بایت‌های هگز (Ctrl+C)</value>
+  </data>
+  <data name="Recreated_7403">
+    <value>کپی رکوردهای انتخاب‌شده به‌صورت متن (Ctrl+Shift+C)</value>
+  </data>
+  <data name="Recreated_7404">
+    <value>جای‌گذاری بایت‌های رکورد هگز در ردیف انتخاب‌شده (Ctrl+V)</value>
+  </data>
+  <data name="Recreated_7405">
+    <value>پیمایش به یک شناسه ردیف (Ctrl+G)</value>
+  </data>
+  <data name="Recreated_7406">
+    <value>نمایش در هگز</value>
+  </data>
+  <data name="Recreated_7407">
+    <value>انتخاب رکوردهای انتخاب‌شده در ویرایشگر هگز (Ctrl+X)</value>
+  </data>
+  <data name="Recreated_7408">
+    <value>کپی به‌صورت متن</value>
+  </data>
+  <data name="Recreated_7409">
+    <value>رفتن به RID...</value>
+  </data>
+  <data name="Recreated_7410">
+    <value>توکن فراداده / ردیف جدول</value>
+  </data>
+  <data name="Recreated_7411">
+    <value>بدنه رویه (RVA عضو)</value>
+  </data>
+  <data name="Recreated_7412">
+    <value>#Blob</value>
+  </data>
+  <data name="Recreated_7413">
+    <value>#Strings</value>
+  </data>
+  <data name="Recreated_7414">
+    <value>#US</value>
+  </data>
+  <data name="Recreated_7415">
+    <value>#GUID</value>
+  </data>
+  <data name="Recreated_7416">
+    <value>بایت (هگز)</value>
+  </data>
+  <data name="Recreated_7417">
+    <value>بایت (اعشاری)</value>
+  </data>
+  <data name="Recreated_7418">
+    <value>UInt16 (هگز)</value>
+  </data>
+  <data name="Recreated_7419">
+    <value>UInt16 (اعشاری)</value>
+  </data>
+  <data name="Recreated_7420">
+    <value>UInt16 (هگز، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7421">
+    <value>UInt16 (اعشاری، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7422">
+    <value>UInt32 (هگز)</value>
+  </data>
+  <data name="Recreated_7423">
+    <value>UInt32 (اعشاری)</value>
+  </data>
+  <data name="Recreated_7424">
+    <value>UInt32 (هگز، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7425">
+    <value>UInt32 (اعشاری، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7426">
+    <value>UInt64 (هگز)</value>
+  </data>
+  <data name="Recreated_7427">
+    <value>UInt64 (اعشاری)</value>
+  </data>
+  <data name="Recreated_7428">
+    <value>UInt64 (هگز، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7429">
+    <value>UInt64 (اعشاری، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7430">
+    <value>SByte (هگز)</value>
+  </data>
+  <data name="Recreated_7431">
+    <value>SByte (اعشاری)</value>
+  </data>
+  <data name="Recreated_7432">
+    <value>Int16 (هگز)</value>
+  </data>
+  <data name="Recreated_7433">
+    <value>Int16 (اعشاری)</value>
+  </data>
+  <data name="Recreated_7434">
+    <value>Int16 (هگز، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7435">
+    <value>Int16 (اعشاری، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7436">
+    <value>Int32 (هگز)</value>
+  </data>
+  <data name="Recreated_7437">
+    <value>Int32 (اعشاری)</value>
+  </data>
+  <data name="Recreated_7438">
+    <value>Int32 (هگز، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7439">
+    <value>Int32 (اعشاری، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7440">
+    <value>Int64 (هگز)</value>
+  </data>
+  <data name="Recreated_7441">
+    <value>Int64 (اعشاری)</value>
+  </data>
+  <data name="Recreated_7442">
+    <value>Int64 (هگز، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7443">
+    <value>Int64 (اعشاری، بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7444">
+    <value>Single</value>
+  </data>
+  <data name="Recreated_7445">
+    <value>Single (بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7446">
+    <value>Double</value>
+  </data>
+  <data name="Recreated_7447">
+    <value>Double (بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7448">
+    <value>8 بیت</value>
+  </data>
+  <data name="Recreated_7449">
+    <value>هگز 0x</value>
+  </data>
+  <data name="Recreated_7450">
+    <value>هگز &amp;H</value>
+  </data>
+  <data name="Recreated_7451">
+    <value>هگز (h)</value>
+  </data>
+  <data name="Recreated_7452">
+    <value>8</value>
+  </data>
+  <data name="Recreated_7453">
+    <value>16</value>
+  </data>
+  <data name="Recreated_7454">
+    <value>32</value>
+  </data>
+  <data name="Recreated_7455">
+    <value>48</value>
+  </data>
+  <data name="Recreated_7456">
+    <value>64</value>
+  </data>
+  <data name="Recreated_7457">
+    <value>یونیکد (UTF-8)</value>
+  </data>
+  <data name="Recreated_7458">
+    <value>یونیکد (بزرگ‌انتها)</value>
+  </data>
+  <data name="Recreated_7459">
+    <value>یونیکد (UTF-32)</value>
+  </data>
+  <data name="Recreated_7460">
+    <value>US-ASCII</value>
+  </data>
+  <data name="Recreated_7461">
+    <value>اروپای غربی (ISO-8859-1)</value>
+  </data>
+  <data name="Recreated_7462">
+    <value>Ctrl+کلیک برای رفتن به تعریف</value>
+  </data>
+  <data name="Recreated_7463">
+    <value>Ctrl+کلیک برای رفتن به اعلان</value>
+  </data>
 </root>
