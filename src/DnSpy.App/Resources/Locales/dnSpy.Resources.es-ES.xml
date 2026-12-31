@@ -11362,4 +11362,2845 @@ También se aceptan: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text&
 <data name="Recreated_5264">
     <value>No hay ningún punto de interrupción en esta línea para habilitar o deshabilitar.</value>
   </data>
+  <data name="Recreated_6000" xml:space="preserve">
+    <value>  Ruta: {0}</value>
+  </data>
+  <data name="Recreated_6001" xml:space="preserve">
+    <value>  {0} ({1} tipos)</value>
+  </data>
+  <data name="Recreated_6002" xml:space="preserve">
+    <value> (deshabilitado)</value>
+  </data>
+  <data name="Recreated_6003" xml:space="preserve">
+    <value> (salida {0})</value>
+  </data>
+  <data name="Recreated_6004" xml:space="preserve">
+    <value> (int {0})</value>
+  </data>
+  <data name="Recreated_6005" xml:space="preserve">
+    <value> (proyecto: {0})</value>
+  </data>
+  <data name="Recreated_6006" xml:space="preserve">
+    <value> (ajustado al final)</value>
+  </data>
+  <data name="Recreated_6007" xml:space="preserve">
+    <value> (ajustado al inicio)</value>
+  </data>
+  <data name="Recreated_6008">
+    <value>(vacío)</value>
+  </data>
+  <data name="Recreated_6009">
+    <value>(salida {0})</value>
+  </data>
+  <data name="Recreated_6010">
+    <value>(sin token de metadatos)</value>
+  </data>
+  <data name="Recreated_6011">
+    <value>(desconocido)</value>
+  </data>
+  <data name="Recreated_6012" xml:space="preserve">
+    <value>// (nulo)
+</value>
+  </data>
+  <data name="Recreated_6013">
+    <value>// ... (truncado)</value>
+  </data>
+  <data name="Recreated_6014">
+    <value>// Imagen deserializada: {0} bytes</value>
+  </data>
+  <data name="Recreated_6015">
+    <value>// Instantánea de diagnósticos de dnSpy Next — PID {0}</value>
+  </data>
+  <data name="Recreated_6016">
+    <value>// Elemento: {0}</value>
+  </data>
+  <data name="Recreated_6017">
+    <value>// Formato: imagen</value>
+  </data>
+  <data name="Recreated_6018">
+    <value>// Formato: {0}</value>
+  </data>
+  <data name="Recreated_6019">
+    <value>// Vista previa de imagen no disponible: {0}</value>
+  </data>
+  <data name="Recreated_6020">
+    <value>// ImageListStreamer: {0} imagen(es), {1}x{2}, {3} bits</value>
+  </data>
+  <data name="Recreated_6021">
+    <value>// Error de análisis: {0}</value>
+  </data>
+  <data name="Recreated_6022">
+    <value>// Explorador de procesos — los procesos dotnet se marcan con *</value>
+  </data>
+  <data name="Recreated_6023">
+    <value>// Recurso no encontrado: {0}</value>
+  </data>
+  <data name="Recreated_6024">
+    <value>// Recurso: {0}</value>
+  </data>
+  <data name="Recreated_6025" xml:space="preserve">
+    <value>// Recurso: {0}
+// Tipo: {1}, {2} bytes
+// Formato: imagen
+</value>
+  </data>
+  <data name="Recreated_6026">
+    <value>// Error de análisis de imagen serializada: {0}</value>
+  </data>
+  <data name="Recreated_6027">
+    <value>// Tipo serializado: {0}</value>
+  </data>
+  <data name="Recreated_6028">
+    <value>// Tamaño: {0} bytes</value>
+  </data>
+  <data name="Recreated_6029">
+    <value>// Tipo: {0}</value>
+  </data>
+  <data name="Recreated_6030">
+    <value>4 bytes</value>
+  </data>
+  <data name="Recreated_6031">
+    <value>== Ensamblados administrados cargados ({0}) ==================</value>
+  </data>
+  <data name="Recreated_6032">
+    <value>== Sesiones ({0}) ==============</value>
+  </data>
+  <data name="Recreated_6033">
+    <value>_Guardar {0}…</value>
+  </data>
+  <data name="Recreated_6034">
+    <value>_{0} pestaña(s) — {1}</value>
+  </data>
+  <data name="Recreated_6035">
+    <value>Hay una nueva versión de dnSpyEx disponible ({0}).</value>
+  </data>
+  <data name="Recreated_6036">
+    <value>Agregar carpeta de imágenes de fondo</value>
+  </data>
+  <data name="Recreated_6037">
+    <value>Agregar imágenes de fondo</value>
+  </data>
+  <data name="Recreated_6038">
+    <value>Agregar punto de seguimiento de clase</value>
+  </data>
+  <data name="Recreated_6039">
+    <value>Agregar elemento</value>
+  </data>
+  <data name="Recreated_6040">
+    <value>Agregar NetModule existente</value>
+  </data>
+  <data name="Recreated_6041">
+    <value>No se pudo agregar el NetModule existente: {0}</value>
+  </data>
+  <data name="Recreated_6042">
+    <value>Agregar NetModule existente al ensamblado…</value>
+  </data>
+  <data name="Recreated_6043">
+    <value>Agregar carpeta…</value>
+  </data>
+  <data name="Recreated_6044">
+    <value>Agregar fotograma…</value>
+  </data>
+  <data name="Recreated_6045">
+    <value>Agregar fotograma a ImageList</value>
+  </data>
+  <data name="Recreated_6046">
+    <value>Agregar imágenes a ImageList</value>
+  </data>
+  <data name="Recreated_6047">
+    <value>Agregar imágenes…</value>
+  </data>
+  <data name="Recreated_6048">
+    <value>Agregar imagen…</value>
+  </data>
+  <data name="Recreated_6049">
+    <value>Agregar un cero inicial a los números hexadecimales</value>
+  </data>
+  <data name="Recreated_6050">
+    <value>Agregar punto de interrupción de método</value>
+  </data>
+  <data name="Recreated_6051">
+    <value>No se pudo agregar el netmodule.</value>
+  </data>
+  <data name="Recreated_6052">
+    <value>No se pudo agregar el netmodule: {0}</value>
+  </data>
+  <data name="Recreated_6053">
+    <value>Agregar nuevo NetModule</value>
+  </data>
+  <data name="Recreated_6054">
+    <value>Agregar nuevo NetModule al ensamblado…</value>
+  </data>
+  <data name="Recreated_6055">
+    <value>Marcador agregado en {0}:{1}</value>
+  </data>
+  <data name="Recreated_6056">
+    <value>Marcador agregado para {0}</value>
+  </data>
+  <data name="Recreated_6057">
+    <value>Punto de interrupción de método agregado en {0}.</value>
+  </data>
+  <data name="Recreated_6058">
+    <value>NetModule '{0}' agregado al ensamblado '{1}'</value>
+  </data>
+  <data name="Recreated_6059">
+    <value>Se agregaron {0} punto(s) de interrupción de clase para {1}.</value>
+  </data>
+  <data name="Recreated_6060">
+    <value>Se agregaron {0} punto(s) de seguimiento de clase para {1}.</value>
+  </data>
+  <data name="Recreated_6061">
+    <value>Agrega "Abrir con dnSpy" al menú contextual del Explorador para archivos .exe, .dll, .netmodule y .winmd (registro HKCU). Al desmarcarlo se quitan las entradas.</value>
+  </data>
+  <data name="Recreated_6062">
+    <value>Características avanzadas del editor, estructura de bloques, visibilidad de espacios en blanco y márgenes.</value>
+  </data>
+  <data name="Recreated_6063">
+    <value>Opciones avanzadas de renderizado e introducción de datos del editor hexadecimal.</value>
+  </data>
+  <data name="Recreated_6064">
+    <value>Se eliminaron todos los puntos de interrupción.</value>
+  </data>
+  <data name="Recreated_6065">
+    <value>Todos los elementos soltados se filtraron con el filtro de elementos arrastrados ({0}).</value>
+  </data>
+  <data name="Recreated_6066">
+    <value>Siempre</value>
+  </data>
+  <data name="Recreated_6067">
+    <value>Mostrar siempre escala</value>
+  </data>
+  <data name="Recreated_6068">
+    <value>Mostrar siempre el registro de segmento</value>
+  </data>
+  <data name="Recreated_6069">
+    <value>Error de análisis para {0}: {1}</value>
+  </data>
+  <data name="Recreated_6070">
+    <value>Error de análisis: {0}</value>
+  </data>
+  <data name="Recreated_6071">
+    <value>No se encontró el destino de análisis 0x{0:X8} en {1}.</value>
+  </data>
+  <data name="Recreated_6072">
+    <value>Destino de análisis no encontrado: {0}</value>
+  </data>
+  <data name="Recreated_6073">
+    <value>Analizado {0}: {1}</value>
+  </data>
+  <data name="Recreated_6074">
+    <value>Analizando {0}…</value>
+  </data>
+  <data name="Recreated_6075">
+    <value>Otra instancia de dnSpy ya está escuchando en el socket de instancia única.</value>
+  </data>
+  <data name="Recreated_6076">
+    <value>Cambios de C# aplicados a {0}. Guarde el ensamblado (Archivo → Guardar ensamblado como…, Ctrl+Mayús+S) para conservarlos.</value>
+  </data>
+  <data name="Recreated_6077">
+    <value>Configuración local del editor hexadecimal aplicada</value>
+  </data>
+  <data name="Recreated_6078">
+    <value>Aplicar imagen de fondo al Editor hexadecimal</value>
+  </data>
+  <data name="Recreated_6079">
+    <value>Aplicar imagen de fondo al Editor hexadecimal / ventana Memoria del depurador</value>
+  </data>
+  <data name="Recreated_6080">
+    <value>Arquitectura:       {0}</value>
+  </data>
+  <data name="Recreated_6081">
+    <value>Arquitectura: {0}</value>
+  </data>
+  <data name="Recreated_6082">
+    <value>IL ensamblado y aplicado a {0} ({1:0} ms). Copia de seguridad: {2}</value>
+  </data>
+  <data name="Recreated_6083">
+    <value>No se pudo cargar el IL ensamblado. Se restauró la copia de seguridad de {0}.</value>
+  </data>
+  <data name="Recreated_6084">
+    <value>Ensamblados (*.dll, *.exe, *.winmd)</value>
+  </data>
+  <data name="Recreated_6085">
+    <value>Ensamblando IL para {0}…</value>
+  </data>
+  <data name="Recreated_6086">
+    <value>Ensamblando IL con Microsoft ILAsm 11…</value>
+  </data>
+  <data name="Recreated_6087">
+    <value>La referencia de ensamblado '{0}' no está cargada y no se encontró en la ruta de búsqueda.</value>
+  </data>
+  <data name="Recreated_6088">
+    <value>Referencias de ensamblado — {0}</value>
+  </data>
+  <data name="Recreated_6089">
+    <value>Referencias de ensamblado: {0}</value>
+  </data>
+  <data name="Recreated_6090">
+    <value>Nombre de tipo serializado calificado por ensamblado</value>
+  </data>
+  <data name="Recreated_6091">
+    <value>Nombre de tipo calificado por ensamblado</value>
+  </data>
+  <data name="Recreated_6092">
+    <value>Ensamblado/archivo no encontrado: {0}</value>
+  </data>
+  <data name="Recreated_6093">
+    <value>Ensamblado: {0}</value>
+  </data>
+  <data name="Recreated_6094">
+    <value>Error al asociar: {0}</value>
+  </data>
+  <data name="Recreated_6095">
+    <value>No se encontró el destino de asociación '{0}'.</value>
+  </data>
+  <data name="Recreated_6096">
+    <value>El fondo está deshabilitado para este destino.</value>
+  </data>
+  <data name="Recreated_6097">
+    <value>Error al descompilar BAML para {0}; se muestra la vista previa del recurso sin procesar: {1}</value>
+  </data>
+  <data name="Recreated_6098">
+    <value>Error al descompilar BAML: {0}</value>
+  </data>
+  <data name="Recreated_6099">
+    <value>La descompilación BAML produjo una excepción para {0}; se muestra la vista previa del recurso sin procesar: {1}</value>
+  </data>
+  <data name="Recreated_6100">
+    <value>BAML descompilado a XAML — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6101">
+    <value>Advertencias del descompilador BAML para {0}: {1}</value>
+  </data>
+  <data name="Recreated_6102">
+    <value>Binario</value>
+  </data>
+  <data name="Recreated_6103">
+    <value>Tamaño de grupo de dígitos binarios</value>
+  </data>
+  <data name="Recreated_6104">
+    <value>Prefijo binario</value>
+  </data>
+  <data name="Recreated_6105">
+    <value>Sufijo binario</value>
+  </data>
+  <data name="Recreated_6106">
+    <value>Tipo de línea de estructura de bloque</value>
+  </data>
+  <data name="Recreated_6107">
+    <value>El documento del marcador ya no está abierto para {0}.</value>
+  </data>
+  <data name="Recreated_6108">
+    <value>Error al exportar marcadores: {0}</value>
+  </data>
+  <data name="Recreated_6109">
+    <value>Error al importar marcadores para {0}: {1}</value>
+  </data>
+  <data name="Recreated_6110">
+    <value>Marcador {0} — {1}</value>
+  </data>
+  <data name="Recreated_6111">
+    <value>Marcador {0} — {1}:{2}</value>
+  </data>
+  <data name="Recreated_6112">
+    <value>Abajo a la izquierda</value>
+  </data>
+  <data name="Recreated_6113">
+    <value>Margen inferior (%)</value>
+  </data>
+  <data name="Recreated_6114">
+    <value>Abajo a la derecha</value>
+  </data>
+  <data name="Recreated_6115">
+    <value>Ceros iniciales de rama</value>
+  </data>
+  <data name="Recreated_6116">
+    <value>Bytes por línea</value>
+  </data>
+  <data name="Recreated_6117">
+    <value>C# — Avanzado</value>
+  </data>
+  <data name="Recreated_6118">
+    <value>C# — General</value>
+  </data>
+  <data name="Recreated_6119">
+    <value>C# — Barras de desplazamiento</value>
+  </data>
+  <data name="Recreated_6120">
+    <value>C# — Tabulaciones</value>
+  </data>
+  <data name="Recreated_6121">
+    <value>No se puede asociar al proceso '{0}': la extensión del depurador no está disponible.</value>
+  </data>
+  <data name="Recreated_6122">
+    <value>No se puede asociar al proceso {0}: la extensión del depurador no está disponible.</value>
+  </data>
+  <data name="Recreated_6123">
+    <value>No se puede abrir la ubicación del marcador para {0}.</value>
+  </data>
+  <data name="Recreated_6124">
+    <value>No se puede abrir la configuración del punto de interrupción para {0}:{1} — {2}</value>
+  </data>
+  <data name="Recreated_6125">
+    <value>Uso de mayúsculas</value>
+  </data>
+  <data name="Recreated_6126">
+    <value>Punto de seguimiento de clase: {0}</value>
+  </data>
+  <data name="Recreated_6127">
+    <value>El descompilador clásico '{0}' falló: {1}</value>
+  </data>
+  <data name="Recreated_6128">
+    <value>Error del descompilador clásico: {0}</value>
+  </data>
+  <data name="Recreated_6129">
+    <value>Error del host de extensión clásico: {0}</value>
+  </data>
+  <data name="Recreated_6130">
+    <value>Error del enlace de teclas clásico '{0}': {1}</value>
+  </data>
+  <data name="Recreated_6131">
+    <value>Error del objeto de barra de herramientas clásico: {0}</value>
+  </data>
+  <data name="Recreated_6132">
+    <value>Se borraron todas las advertencias ignoradas.</value>
+  </data>
+  <data name="Recreated_6133">
+    <value>Bytes borrados</value>
+  </data>
+  <data name="Recreated_6134">
+    <value>El portapapeles no contiene bytes hexadecimales del cuerpo del método.</value>
+  </data>
+  <data name="Recreated_6135">
+    <value>Cerrar todos los ensamblados</value>
+  </data>
+  <data name="Recreated_6136">
+    <value>Cerrar ensamblados seleccionados</value>
+  </data>
+  <data name="Recreated_6137">
+    <value>Se cerraron todos los ensamblados.</value>
+  </data>
+  <data name="Recreated_6138">
+    <value>Se cerraron todos los grupos de pestañas excepto el grupo activo.</value>
+  </data>
+  <data name="Recreated_6139">
+    <value>Se cerraron todas las pestañas excepto la activa.</value>
+  </data>
+  <data name="Recreated_6140">
+    <value>Se cerraron los ensamblados de framework.</value>
+  </data>
+  <data name="Recreated_6141">
+    <value>Se cerraron los archivos ausentes.</value>
+  </data>
+  <data name="Recreated_6142">
+    <value>Se cerraron los módulos antiguos en memoria.</value>
+  </data>
+  <data name="Recreated_6143">
+    <value>Se cerraron {0} ensamblado(s) seleccionado(s).</value>
+  </data>
+  <data name="Recreated_6144">
+    <value>Editor de código — Barras de desplazamiento</value>
+  </data>
+  <data name="Recreated_6145">
+    <value>Editor de código — {0} — Avanzado</value>
+  </data>
+  <data name="Recreated_6146">
+    <value>Editor de código — {0} — General</value>
+  </data>
+  <data name="Recreated_6147">
+    <value>Editor de código — {0} — Tabulaciones</value>
+  </data>
+  <data name="Recreated_6148">
+    <value>Recopilando diagnósticos para PID {0}…</value>
+  </data>
+  <data name="Recreated_6149">
+    <value>Profundidad de color</value>
+  </data>
+  <data name="Recreated_6150">
+    <value>Línea de grupo de columnas 0</value>
+  </data>
+  <data name="Recreated_6151">
+    <value>Línea de grupo de columnas 1</value>
+  </data>
+  <data name="Recreated_6152">
+    <value>Línea de columna 0</value>
+  </data>
+  <data name="Recreated_6153">
+    <value>Línea de columna 1</value>
+  </data>
+  <data name="Recreated_6154">
+    <value>Argumentos de la línea de comandos (opcional):</value>
+  </data>
+  <data name="Recreated_6155">
+    <value>Compilación</value>
+  </data>
+  <data name="Recreated_6156">
+    <value>Compilador</value>
+  </data>
+  <data name="Recreated_6157">
+    <value>Comprimir líneas vacías o de espacios en blanco</value>
+  </data>
+  <data name="Recreated_6158">
+    <value>Símbolos de compilación condicional separados por ';' o ', '. Se permiten pares Key=Value.</value>
+  </data>
+  <data name="Recreated_6159">
+    <value>Configura la visibilidad de la barra de desplazamiento del editor hexadecimal.</value>
+  </data>
+  <data name="Recreated_6160">
+    <value>No se encontró el miembro contenedor de la referencia de cadena 0x{0:X8} en {1}.</value>
+  </data>
+  <data name="Recreated_6161">
+    <value>Error al convertir a ensamblado: {0}</value>
+  </data>
+  <data name="Recreated_6162">
+    <value>Error al convertir a netmodule: {0}</value>
+  </data>
+  <data name="Recreated_6163">
+    <value>Ensamblado '{0}' convertido en netmodule</value>
+  </data>
+  <data name="Recreated_6164">
+    <value>NetModule '{0}' convertido en ensamblado</value>
+  </data>
+  <data name="Recreated_6165">
+    <value>Resultados del analizador copiados como texto con tabulaciones.</value>
+  </data>
+  <data name="Recreated_6166">
+    <value>Marcador copiado.</value>
+  </data>
+  <data name="Recreated_6167">
+    <value>C# descompilado de {0} copiado ({1:N0} caracteres).</value>
+  </data>
+  <data name="Recreated_6168">
+    <value>C# descompilado de {0} copiado al portapapeles.</value>
+  </data>
+  <data name="Recreated_6169">
+    <value>Nombre completo copiado: {0}</value>
+  </data>
+  <data name="Recreated_6170">
+    <value>Token MD {0} copiado.</value>
+  </data>
+  <data name="Recreated_6171">
+    <value>Token de metadatos {0} copiado.</value>
+  </data>
+  <data name="Recreated_6172">
+    <value>Salida copiada al portapapeles.</value>
+  </data>
+  <data name="Recreated_6173">
+    <value>Se copiaron {0:N0} carácter(es) al portapapeles.</value>
+  </data>
+  <data name="Recreated_6174">
+    <value>Se copiaron {0} marcadores.</value>
+  </data>
+  <data name="Recreated_6175">
+    <value>Se copiaron {0} marcador(es) con formato.</value>
+  </data>
+  <data name="Recreated_6176">
+    <value>Se copiaron {0} byte(s) de IL como hexadecimal.</value>
+  </data>
+  <data name="Recreated_6177">
+    <value>Se copiaron {0} byte(s) del cuerpo del método</value>
+  </data>
+  <data name="Recreated_6178">
+    <value>Copiado: {0}</value>
+  </data>
+  <data name="Recreated_6179">
+    <value>Error al copiar C# descompilado: {0}</value>
+  </data>
+  <data name="Recreated_6180">
+    <value>Copiar nombre para mostrar</value>
+  </data>
+  <data name="Recreated_6181">
+    <value>Error al copiar el cuerpo del método: {0}</value>
+  </data>
+  <data name="Recreated_6182">
+    <value>Copiar bloque especial</value>
+  </data>
+  <data name="Recreated_6183">
+    <value>Copiar UInt16</value>
+  </data>
+  <data name="Recreated_6184">
+    <value>Copiar UInt16 (big endian)</value>
+  </data>
+  <data name="Recreated_6185">
+    <value>Copiar UInt32</value>
+  </data>
+  <data name="Recreated_6186">
+    <value>Copiar UInt32 (big endian)</value>
+  </data>
+  <data name="Recreated_6187">
+    <value>Copiar UInt64</value>
+  </data>
+  <data name="Recreated_6188">
+    <value>Copiar UInt64 (big endian)</value>
+  </data>
+  <data name="Recreated_6189">
+    <value>No se pudo enlazar el agente de escucha HTTP de MCP en {0}:{1}: {2}</value>
+  </data>
+  <data name="Recreated_6190">
+    <value>No se pudieron borrar los bytes.</value>
+  </data>
+  <data name="Recreated_6191">
+    <value>No se pudo decodificar la imagen.</value>
+  </data>
+  <data name="Recreated_6192">
+    <value>No se pudo encontrar la línea de declaración asignada al código fuente para {0}.</value>
+  </data>
+  <data name="Recreated_6193">
+    <value>No se pudo encontrar el nodo {0} para {1}.</value>
+  </data>
+  <data name="Recreated_6194">
+    <value>No se pudo encontrar el nodo {0} en el árbol del explorador.</value>
+  </data>
+  <data name="Recreated_6195">
+    <value>No se pudo cargar la extensión '{0}': {1}</value>
+  </data>
+  <data name="Recreated_6196">
+    <value>No se pudo abrir el IL editable: {0}</value>
+  </data>
+  <data name="Recreated_6197">
+    <value>No se pudo abrir la carpeta: {0}</value>
+  </data>
+  <data name="Recreated_6198">
+    <value>No se pudo abrir el recurso '{0}': {1}</value>
+  </data>
+  <data name="Recreated_6199">
+    <value>No se pudo abrir {0}: {1}</value>
+  </data>
+  <data name="Recreated_6200" xml:space="preserve">
+    <value>No se pudo reiniciar como administrador: </value>
+  </data>
+  <data name="Recreated_6201">
+    <value>No se pudo escribir el cuerpo del método: {0}</value>
+  </data>
+  <data name="Recreated_6202">
+    <value>No se pudieron serializar las imágenes. Error: {0}</value>
+  </data>
+  <data name="Recreated_6203">
+    <value>Crear ensamblado…</value>
+  </data>
+  <data name="Recreated_6204">
+    <value>Crear recurso de mapa de bits</value>
+  </data>
+  <data name="Recreated_6205">
+    <value>Crear recurso de mapa de bits…</value>
+  </data>
+  <data name="Recreated_6206">
+    <value>Crear elemento ByteArray…</value>
+  </data>
+  <data name="Recreated_6207">
+    <value>Crear elemento de recurso ByteArray</value>
+  </data>
+  <data name="Recreated_6208">
+    <value>Crear recurso de archivo</value>
+  </data>
+  <data name="Recreated_6209">
+    <value>Error al crear el recurso de archivo: {0}</value>
+  </data>
+  <data name="Recreated_6210">
+    <value>Crear recurso de icono</value>
+  </data>
+  <data name="Recreated_6211">
+    <value>Crear recurso de icono…</value>
+  </data>
+  <data name="Recreated_6212">
+    <value>Crear recurso ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6213">
+    <value>Crear recurso de varios archivos</value>
+  </data>
+  <data name="Recreated_6214">
+    <value>Error al crear el recurso de varios archivos: {0}</value>
+  </data>
+  <data name="Recreated_6215">
+    <value>Crear recurso de varios archivos…</value>
+  </data>
+  <data name="Recreated_6216">
+    <value>Crear NetModule…</value>
+  </data>
+  <data name="Recreated_6217">
+    <value>Crear recurso</value>
+  </data>
+  <data name="Recreated_6218">
+    <value>Crear elemento de recurso</value>
+  </data>
+  <data name="Recreated_6219">
+    <value>Crear elementos de recurso</value>
+  </data>
+  <data name="Recreated_6220">
+    <value>Crear elementos de recurso…</value>
+  </data>
+  <data name="Recreated_6221">
+    <value>Error al crear el recurso.</value>
+  </data>
+  <data name="Recreated_6222">
+    <value>Crear elemento Stream…</value>
+  </data>
+  <data name="Recreated_6223">
+    <value>Crear elemento de recurso Stream</value>
+  </data>
+  <data name="Recreated_6224">
+    <value>Crear recurso System.Windows.Forms.ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6225">
+    <value>Crear recurso System.Windows.Forms.ImageListStreamer…</value>
+  </data>
+  <data name="Recreated_6226">
+    <value>Crear {0}</value>
+  </data>
+  <data name="Recreated_6227">
+    <value>Se creó un nuevo grupo de pestañas horizontal.</value>
+  </data>
+  <data name="Recreated_6228">
+    <value>Se creó un nuevo grupo de pestañas vertical.</value>
+  </data>
+  <data name="Recreated_6229">
+    <value>Se crearon elemento(s) de recurso de mapa de bits</value>
+  </data>
+  <data name="Recreated_6230">
+    <value>Se crearon elemento(s) de recurso ByteArray</value>
+  </data>
+  <data name="Recreated_6231">
+    <value>Se crearon elemento(s) de recurso de icono</value>
+  </data>
+  <data name="Recreated_6232">
+    <value>Se creó el elemento de recurso ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6233">
+    <value>Se creó el recurso de varios archivos '{0}'</value>
+  </data>
+  <data name="Recreated_6234">
+    <value>Se creó el recurso '{0}'</value>
+  </data>
+  <data name="Recreated_6235">
+    <value>Se crearon elemento(s) de recurso Stream</value>
+  </data>
+  <data name="Recreated_6236">
+    <value>Se creó {0} '{1}' en memoria en {2}. Use Guardar ensamblado como o Guardar módulo para escribirlo.</value>
+  </data>
+  <data name="Recreated_6237">
+    <value>Creando ensamblado…</value>
+  </data>
+  <data name="Recreated_6238">
+    <value>Creando netmodule…</value>
+  </data>
+  <data name="Recreated_6239">
+    <value>Creando {0} {1}{2}{3}…</value>
+  </data>
+  <data name="Recreated_6240">
+    <value>Creando {0} {1}…</value>
+  </data>
+  <data name="Recreated_6241" xml:space="preserve">
+    <value>Explorador, descompilador y área de trabajo de ensamblados .NET multiplataforma.
+
+</value>
+  </data>
+  <data name="Recreated_6242">
+    <value>Cortar o copiar línea en blanco si no hay selección</value>
+  </data>
+  <data name="Recreated_6243">
+    <value>Líneas discontinuas (1 px)</value>
+  </data>
+  <data name="Recreated_6244">
+    <value>Líneas discontinuas (2 px)</value>
+  </data>
+  <data name="Recreated_6245">
+    <value>Líneas discontinuas (3 px)</value>
+  </data>
+  <data name="Recreated_6246">
+    <value>Líneas discontinuas (4 px)</value>
+  </data>
+  <data name="Recreated_6247">
+    <value>Datos (hex)</value>
+  </data>
+  <data name="Recreated_6248">
+    <value>La extensión del depurador no está cargada.</value>
+  </data>
+  <data name="Recreated_6249">
+    <value>Extensión del depurador no cargada.</value>
+  </data>
+  <data name="Recreated_6250">
+    <value>No se pudo abrir la ventana del depurador.</value>
+  </data>
+  <data name="Recreated_6251">
+    <value>Decimal</value>
+  </data>
+  <data name="Recreated_6252">
+    <value>Tamaño de grupo de dígitos decimales</value>
+  </data>
+  <data name="Recreated_6253">
+    <value>Prefijo decimal</value>
+  </data>
+  <data name="Recreated_6254">
+    <value>Sufijo decimal</value>
+  </data>
+  <data name="Recreated_6255">
+    <value>Descompilar BAML a XAML</value>
+  </data>
+  <data name="Recreated_6256">
+    <value>Error de descompilación en el módulo {0}: {1}</value>
+  </data>
+  <data name="Recreated_6257">
+    <value>Error de descompilación en {0}: {1}</value>
+  </data>
+  <data name="Recreated_6258">
+    <value>Error de descompilación: {0}</value>
+  </data>
+  <data name="Recreated_6259">
+    <value>Descompilar con {0}</value>
+  </data>
+  <data name="Recreated_6260">
+    <value>Recurso BAML {0} descompilado a XAML ({1:N0} líneas)</value>
+  </data>
+  <data name="Recreated_6261">
+    <value>BAML {0} descompilado a XAML</value>
+  </data>
+  <data name="Recreated_6262">
+    <value>Descompilado en {0:0} ms  ·  {1:N0} líneas</value>
+  </data>
+  <data name="Recreated_6263">
+    <value>Módulo completo {0} descompilado en {1:0} ms</value>
+  </data>
+  <data name="Recreated_6264">
+    <value>Se descompiló {0} con el descompilador clásico {1}.</value>
+  </data>
+  <data name="Recreated_6265">
+    <value>Motor del descompilador: {0}</value>
+  </data>
+  <data name="Recreated_6266" xml:space="preserve">
+    <value>Descompilador: {0}
+</value>
+  </data>
+  <data name="Recreated_6267">
+    <value>Descompilando con {0}…</value>
+  </data>
+  <data name="Recreated_6268">
+    <value>Descompilando {0} ({1})…</value>
+  </data>
+  <data name="Recreated_6269">
+    <value>Descompilando {0}…</value>
+  </data>
+  <data name="Recreated_6270">
+    <value>Error al eliminar.</value>
+  </data>
+  <data name="Recreated_6271">
+    <value>Error al eliminar el espacio de nombres.</value>
+  </data>
+  <data name="Recreated_6272">
+    <value>Error al eliminar el espacio de nombres: {0}</value>
+  </data>
+  <data name="Recreated_6273">
+    <value>Eliminar elemento de recurso</value>
+  </data>
+  <data name="Recreated_6274">
+    <value>Error al eliminar el elemento de recurso: {0}</value>
+  </data>
+  <data name="Recreated_6275">
+    <value>Eliminar seleccionados ({0})</value>
+  </data>
+  <data name="Recreated_6276">
+    <value>Eliminar {0}</value>
+  </data>
+  <data name="Recreated_6277">
+    <value>Eliminación de {0} cancelada.</value>
+  </data>
+  <data name="Recreated_6278">
+    <value>Error al eliminar {0}: {1}</value>
+  </data>
+  <data name="Recreated_6279">
+    <value>Se eliminó el espacio de nombres '{0}'</value>
+  </data>
+  <data name="Recreated_6280">
+    <value>Se eliminó el elemento de recurso '{0}'</value>
+  </data>
+  <data name="Recreated_6281">
+    <value>Se eliminó {0} '{1}'</value>
+  </data>
+  <data name="Recreated_6282">
+    <value>Se eliminaron {0} nodo(s) seleccionado(s).</value>
+  </data>
+  <data name="Recreated_6283">
+    <value>Diagnósticos</value>
+  </data>
+  <data name="Recreated_6284">
+    <value>Instantánea de diagnósticos</value>
+  </data>
+  <data name="Recreated_6285">
+    <value>Instantánea de diagnósticos capturada para PID {0}.</value>
+  </data>
+  <data name="Recreated_6286">
+    <value>Error al capturar la instantánea de diagnósticos para PID {0}: {1}</value>
+  </data>
+  <data name="Recreated_6287">
+    <value>Error en la instantánea de diagnósticos: {0}</value>
+  </data>
+  <data name="Recreated_6288">
+    <value>Se deshabilitaron todos los marcadores.</value>
+  </data>
+  <data name="Recreated_6289">
+    <value>Marcador {0} deshabilitado</value>
+  </data>
+  <data name="Recreated_6290">
+    <value>Se deshabilitaron los marcadores seleccionados.</value>
+  </data>
+  <data name="Recreated_6291">
+    <value>Se deshabilitaron {0} punto(s) de interrupción.</value>
+  </data>
+  <data name="Recreated_6292">
+    <value>Se deshabilitaron {0} marcador(es) coincidente(s).</value>
+  </data>
+  <data name="Recreated_6293">
+    <value>Desensamblando BAML {0}</value>
+  </data>
+  <data name="Recreated_6294">
+    <value>Desensamblando {0} a IL editable…</value>
+  </data>
+  <data name="Recreated_6295">
+    <value>Desensamblando {0}…</value>
+  </data>
+  <data name="Recreated_6296">
+    <value>Error de desensamblado para {0}: {1}</value>
+  </data>
+  <data name="Recreated_6297">
+    <value>Error de desensamblado: {0}</value>
+  </data>
+  <data name="Recreated_6298">
+    <value>¿Descartar los cambios de IL sin guardar y volver a cargar el IL del ensamblado?</value>
+  </data>
+  <data name="Recreated_6299">
+    <value>Ceros iniciales del desplazamiento</value>
+  </data>
+  <data name="Recreated_6300">
+    <value>Mostrar las URL como hipervínculos</value>
+  </data>
+  <data name="Recreated_6301">
+    <value>dnSpy Next está actualizado (v{0}).</value>
+  </data>
+  <data name="Recreated_6302">
+    <value>dnSpy Next iniciado. Abra un ensamblado para empezar.</value>
+  </data>
+  <data name="Recreated_6303">
+    <value>Haga doble clic o Ctrl+clic para abrir</value>
+  </data>
+  <data name="Recreated_6304">
+    <value>Solo hacia abajo</value>
+  </data>
+  <data name="Recreated_6305">
+    <value>Duplicar {0}…</value>
+  </data>
+  <data name="Recreated_6306">
+    <value>p. ej. 0x</value>
+  </data>
+  <data name="Recreated_6307">
+    <value>p. ej. _</value>
+  </data>
+  <data name="Recreated_6308">
+    <value>p. ej. h</value>
+  </data>
+  <data name="Recreated_6309">
+    <value>Error al editar las instrucciones IL: {0}</value>
+  </data>
+  <data name="Recreated_6310">
+    <value>Editar recurso</value>
+  </data>
+  <data name="Recreated_6311">
+    <value>Editar elementos de recurso</value>
+  </data>
+  <data name="Recreated_6312">
+    <value>Editar elementos de recurso…</value>
+  </data>
+  <data name="Recreated_6313">
+    <value>Editar {0}… (Metadatos)</value>
+  </data>
+  <data name="Recreated_6314">
+    <value>IL editable abierto — {0:N0} líneas. Edite y luego guarde el IL (Ctrl+S).</value>
+  </data>
+  <data name="Recreated_6315">
+    <value>IL editable — {0} (AsmEditor)</value>
+  </data>
+  <data name="Recreated_6316">
+    <value>Cuerpo IL de {0} editado</value>
+  </data>
+  <data name="Recreated_6317">
+    <value>Elemento ImageListStreamer '{0}' editado</value>
+  </data>
+  <data name="Recreated_6318">
+    <value>Elemento de recurso '{0}' editado</value>
+  </data>
+  <data name="Recreated_6319">
+    <value>Elementos de recurso editados</value>
+  </data>
+  <data name="Recreated_6320">
+    <value>Elementos de recurso de '{0}' editados</value>
+  </data>
+  <data name="Recreated_6321">
+    <value>Nombre del elemento</value>
+  </data>
+  <data name="Recreated_6322">
+    <value>El nombre del elemento es obligatorio.</value>
+  </data>
+  <data name="Recreated_6323">
+    <value>Incrustar entorno de ejecución de Visual Basic</value>
+  </data>
+  <data name="Recreated_6324">
+    <value>Habilitar zoom con rueda del ratón</value>
+  </data>
+  <data name="Recreated_6325">
+    <value>Habilitar este fondo</value>
+  </data>
+  <data name="Recreated_6326">
+    <value>Se habilitaron todos los marcadores.</value>
+  </data>
+  <data name="Recreated_6327">
+    <value>Marcador {0} habilitado</value>
+  </data>
+  <data name="Recreated_6328">
+    <value>Se habilitaron los marcadores seleccionados.</value>
+  </data>
+  <data name="Recreated_6329">
+    <value>Se habilitaron {0} punto(s) de interrupción.</value>
+  </data>
+  <data name="Recreated_6330">
+    <value>Se habilitaron {0} marcador(es) coincidente(s).</value>
+  </data>
+  <data name="Recreated_6331">
+    <value>punto de entrada</value>
+  </data>
+  <data name="Recreated_6332">
+    <value>Punto de entrada: {0}</value>
+  </data>
+  <data name="Recreated_6333">
+    <value>Error al leer los archivos: {0}</value>
+  </data>
+  <data name="Recreated_6334">
+    <value>Error:              {0}</value>
+  </data>
+  <data name="Recreated_6335">
+    <value>Error: {0}</value>
+  </data>
+  <data name="Recreated_6336">
+    <value>Salir de pantalla completa (Mayús+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6337">
+    <value>Exportar marcadores</value>
+  </data>
+  <data name="Recreated_6338">
+    <value>Error al exportar: {0}</value>
+  </data>
+  <data name="Recreated_6339" xml:space="preserve">
+    <value>La exportación finalizó con {0} error(es).
+{1}</value>
+  </data>
+  <data name="Recreated_6340">
+    <value>La exportación finalizó con {0} error(es). Consulte Salida.</value>
+  </data>
+  <data name="Recreated_6341">
+    <value>Exportar: {0}</value>
+  </data>
+  <data name="Recreated_6342">
+    <value>Se exportaron {0} marcador(es) a {1}.</value>
+  </data>
+  <data name="Recreated_6343">
+    <value>Se exportó {0} a {1} — {2} archivo(s) en {3:0} ms</value>
+  </data>
+  <data name="Recreated_6344">
+    <value>Se exportó {0} — {1} archivos a {2}</value>
+  </data>
+  <data name="Recreated_6345">
+    <value>Exportando {0} a {1}…</value>
+  </data>
+  <data name="Recreated_6346">
+    <value>Exportando {0}…</value>
+  </data>
+  <data name="Recreated_6347">
+    <value>El ensamblado de extensión '{0}' no está disponible: {1}</value>
+  </data>
+  <data name="Recreated_6348">
+    <value>Carpeta de extensiones: {0}</value>
+  </data>
+  <data name="Recreated_6349">
+    <value>Error al cargar la extensión</value>
+  </data>
+  <data name="Recreated_6350">
+    <value>El panel de extensión no tiene vista.</value>
+  </data>
+  <data name="Recreated_6351" xml:space="preserve">
+    <value>Extensiones: {0} cargadas
+
+</value>
+  </data>
+  <data name="Recreated_6352">
+    <value>No se encontró el directorio de extensiones adicional: {0}</value>
+  </data>
+  <data name="Recreated_6353">
+    <value>Extensiones fallidas:</value>
+  </data>
+  <data name="Recreated_6354">
+    <value>Extensiones fallidas: {0}</value>
+  </data>
+  <data name="Recreated_6355">
+    <value>No se pudo crear {0} '{1}': {2}</value>
+  </data>
+  <data name="Recreated_6356">
+    <value>No se pudo descompilar {0}: {1}</value>
+  </data>
+  <data name="Recreated_6357">
+    <value>No se pudo descompilar: {0}</value>
+  </data>
+  <data name="Recreated_6358">
+    <value>No se pudieron exportar los marcadores: {0}</value>
+  </data>
+  <data name="Recreated_6359">
+    <value>No se pudo cargar '{0}': {1}</value>
+  </data>
+  <data name="Recreated_6360">
+    <value>No se pudo abrir la vista hexadecimal: {0}</value>
+  </data>
+  <data name="Recreated_6361">
+    <value>No se pudo guardar '{0}': {1}</value>
+  </data>
+  <data name="Recreated_6362">
+    <value>No se pudo examinar el directorio de extensiones '{0}': {1}</value>
+  </data>
+  <data name="Recreated_6363">
+    <value>El token de campo 0x{0:X8} no tiene datos iniciales.</value>
+  </data>
+  <data name="Recreated_6364">
+    <value>El archivo ya no existe: {0}</value>
+  </data>
+  <data name="Recreated_6365">
+    <value>Archivo no encontrado: {0}</value>
+  </data>
+  <data name="Recreated_6366">
+    <value>Archivo: {0}</value>
+  </data>
+  <data name="Recreated_6367">
+    <value>Rellenar selección</value>
+  </data>
+  <data name="Recreated_6368">
+    <value>Valor de relleno (hex 0xNN o decimal 0-255):</value>
+  </data>
+  <data name="Recreated_6369">
+    <value>Se rellenaron {0} byte(s) con 0x{1:X2}</value>
+  </data>
+  <data name="Recreated_6370">
+    <value>Termine o cierre la ventana Editar código abierta antes de editar otro destino.</value>
+  </data>
+  <data name="Recreated_6371">
+    <value>Termine o cierre el cuadro de diálogo Instrucciones IL abierto antes de editar otro método.</value>
+  </data>
+  <data name="Recreated_6372">
+    <value>Termine o cierre el cuadro de diálogo de metadatos abierto antes de editar otra entidad.</value>
+  </data>
+  <data name="Recreated_6373">
+    <value>Columna del primer operando (0 = después del mnemónico)</value>
+  </data>
+  <data name="Recreated_6374">
+    <value>Ajustar al ancho</value>
+  </data>
+  <data name="Recreated_6375">
+    <value>Forzar ClearType si es necesario</value>
+  </data>
+  <data name="Recreated_6376">
+    <value>Fotograma {0} ({1}×{2})</value>
+  </data>
+  <data name="Recreated_6377">
+    <value>Nombre completo: {0}</value>
+  </data>
+  <data name="Recreated_6378">
+    <value>Pantalla completa (Mayús+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6379">
+    <value>GAS: registros sin decorar</value>
+  </data>
+  <data name="Recreated_6380">
+    <value>GAS: mostrar sufijo de tamaño del mnemónico</value>
+  </data>
+  <data name="Recreated_6381">
+    <value>GAS: espacio después de la coma del operando de memoria</value>
+  </data>
+  <data name="Recreated_6382">
+    <value>Opciones generales de visualización para el editor de código {0} editable.</value>
+  </data>
+  <data name="Recreated_6383">
+    <value>Generado el {0:yyyy-MM-dd HH:mm:ss}  ·  {1}</value>
+  </data>
+  <data name="Recreated_6384">
+    <value>GitHub devolvió {0} {1}.</value>
+  </data>
+  <data name="Recreated_6385">
+    <value>constructor de tipo global</value>
+  </data>
+  <data name="Recreated_6386">
+    <value>Margen de glifos</value>
+  </data>
+  <data name="Recreated_6387">
+    <value>Error al ir a la definición: {0}</value>
+  </data>
+  <data name="Recreated_6388">
+    <value>Ir a definición: {0}</value>
+  </data>
+  <data name="Recreated_6389">
+    <value>Ir a definición: {0} (línea {1})</value>
+  </data>
+  <data name="Recreated_6390">
+    <value>Ir a fila de tabla de metadatos</value>
+  </data>
+  <data name="Recreated_6391">
+    <value>Ir a token de metadatos</value>
+  </data>
+  <data name="Recreated_6392">
+    <value>Ir a referencia</value>
+  </data>
+  <data name="Recreated_6393">
+    <value>Ir a la referencia en el código: línea {0} (IL_{1:X4})</value>
+  </data>
+  <data name="Recreated_6394">
+    <value>Ir a la referencia en el código: línea {0} ({1})</value>
+  </data>
+  <data name="Recreated_6395">
+    <value>Ir al recurso</value>
+  </data>
+  <data name="Recreated_6396">
+    <value>Ir al recurso…</value>
+  </data>
+  <data name="Recreated_6397">
+    <value>Tamaño de grupo en bytes</value>
+  </data>
+  <data name="Recreated_6398">
+    <value>Hexadecimal</value>
+  </data>
+  <data name="Recreated_6399">
+    <value>Bytes hexadecimales</value>
+  </data>
+  <data name="Recreated_6400">
+    <value>Bytes hexadecimales (p. ej. 89 50 4E 47...)</value>
+  </data>
+  <data name="Recreated_6401">
+    <value>Tamaño de grupo de dígitos hexadecimales</value>
+  </data>
+  <data name="Recreated_6402">
+    <value>Las imágenes de fondo del Editor hexadecimal se configuran en la página Imagen de fondo con el perfil Editor hexadecimal.</value>
+  </data>
+  <data name="Recreated_6403">
+    <value>Editor hexadecimal — Avanzado</value>
+  </data>
+  <data name="Recreated_6404">
+    <value>Editor hexadecimal — Barras de desplazamiento</value>
+  </data>
+  <data name="Recreated_6405">
+    <value>Cuerpo del método (hex)</value>
+  </data>
+  <data name="Recreated_6406">
+    <value>Desplazamiento hexadecimal 0x{0:X} (decimal {1})</value>
+  </data>
+  <data name="Recreated_6407">
+    <value>Desplazamiento hexadecimal 0x{0:X} — {1}</value>
+  </data>
+  <data name="Recreated_6408">
+    <value>Error al actualizar la vista hexadecimal: {0}</value>
+  </data>
+  <data name="Recreated_6409">
+    <value>Error al guardar hex: los bytes no forman un módulo PE válido ({0}).</value>
+  </data>
+  <data name="Recreated_6410">
+    <value>Error al guardar hex: {0}</value>
+  </data>
+  <data name="Recreated_6411">
+    <value>Hex guardado en '{0}', pero no se pudo recargar el ensamblado: {1}</value>
+  </data>
+  <data name="Recreated_6412">
+    <value>Vista hexadecimal — {0}</value>
+  </data>
+  <data name="Recreated_6413">
+    <value>Hexadecimal</value>
+  </data>
+  <data name="Recreated_6414">
+    <value>Resaltar columna activa</value>
+  </data>
+  <data name="Recreated_6415">
+    <value>Resaltar llave coincidente</value>
+  </data>
+  <data name="Recreated_6416">
+    <value>Resaltado</value>
+  </data>
+  <data name="Recreated_6417">
+    <value>Desplazamiento horizontal</value>
+  </data>
+  <data name="Recreated_6418">
+    <value>Opciones del formateador Iced para la sintaxis {0}. Los cambios se aplican a la vista previa en vivo y al desensamblado del depurador.</value>
+  </data>
+  <data name="Recreated_6419">
+    <value>Ignorar</value>
+  </data>
+  <data name="Recreated_6420">
+    <value>Error al ensamblar IL.</value>
+  </data>
+  <data name="Recreated_6421" xml:space="preserve">
+    <value>Error al ensamblar IL:
+
+{0}</value>
+  </data>
+  <data name="Recreated_6422">
+    <value>Error al ensamblar IL: {0}</value>
+  </data>
+  <data name="Recreated_6423">
+    <value>Error al editar IL.</value>
+  </data>
+  <data name="Recreated_6424">
+    <value>El host del cuadro de diálogo Instrucciones IL no está asociado.</value>
+  </data>
+  <data name="Recreated_6425">
+    <value>Posición de la imagen</value>
+  </data>
+  <data name="Recreated_6426">
+    <value>Fotogramas de ImageList</value>
+  </data>
+  <data name="Recreated_6427">
+    <value>La creación de ImageListStreamer requiere el host del cuadro de diálogo de la interfaz.</value>
+  </data>
+  <data name="Recreated_6428">
+    <value>Imágenes y carpetas</value>
+  </data>
+  <data name="Recreated_6429">
+    <value>Importar marcadores</value>
+  </data>
+  <data name="Recreated_6430">
+    <value>Se importaron {0} marcador(es).</value>
+  </data>
+  <data name="Recreated_6431">
+    <value>Búsqueda incremental</value>
+  </data>
+  <data name="Recreated_6432">
+    <value>Búsqueda incremental: {0} coincidencia(s)</value>
+  </data>
+  <data name="Recreated_6433">
+    <value>Se insertaron {0} ensamblado(s) en la posición {1}.</value>
+  </data>
+  <data name="Recreated_6434">
+    <value>Inspirado en dnSpy / dnSpyEx (GPLv3). Esta es una reconstrucción multiplataforma independiente.</value>
+  </data>
+  <data name="Recreated_6435">
+    <value>Intervalo (segundos)</value>
+  </data>
+  <data name="Recreated_6436">
+    <value>Valor de relleno no válido: {0}</value>
+  </data>
+  <data name="Recreated_6437">
+    <value>Altura no válida (debe ser 1..256)</value>
+  </data>
+  <data name="Recreated_6438">
+    <value>Lista de imágenes no válida.</value>
+  </data>
+  <data name="Recreated_6439">
+    <value>Tamaño de imagen no válido</value>
+  </data>
+  <data name="Recreated_6440">
+    <value>Token de metadatos no válido: {0}</value>
+  </data>
+  <data name="Recreated_6441">
+    <value>Datos de recurso no válidos.</value>
+  </data>
+  <data name="Recreated_6442">
+    <value>Token no válido: {0}</value>
+  </data>
+  <data name="Recreated_6443">
+    <value>Color transparente no válido</value>
+  </data>
+  <data name="Recreated_6444">
+    <value>Anchura no válida (debe ser 1..256)</value>
+  </data>
+  <data name="Recreated_6445">
+    <value>No es posible crear una lista de imágenes vacía</value>
+  </data>
+  <data name="Recreated_6446">
+    <value>Tipo: {0}</value>
+  </data>
+  <data name="Recreated_6447">
+    <value>Opciones de lenguaje</value>
+  </data>
+  <data name="Recreated_6448">
+    <value>Error de inicio: {0}</value>
+  </data>
+  <data name="Recreated_6449">
+    <value>Iniciar programa</value>
+  </data>
+  <data name="Recreated_6450">
+    <value>PID {0} iniciado: {1} {2}</value>
+  </data>
+  <data name="Recreated_6451">
+    <value>Se inició {0} {1} (PID {2})</value>
+  </data>
+  <data name="Recreated_6452">
+    <value>Disposición</value>
+  </data>
+  <data name="Recreated_6453">
+    <value>Ceros iniciales</value>
+  </data>
+  <data name="Recreated_6454">
+    <value>Margen izquierdo (%)</value>
+  </data>
+  <data name="Recreated_6455">
+    <value>Separadores de línea</value>
+  </data>
+  <data name="Recreated_6456">
+    <value>Lín. {0}, Col. {1}</value>
+  </data>
+  <data name="Recreated_6457">
+    <value>Cargar dependencias</value>
+  </data>
+  <data name="Recreated_6458">
+    <value>Cargar dependencias recursivamente</value>
+  </data>
+  <data name="Recreated_6459">
+    <value>Extensiones cargadas: {0}</value>
+  </data>
+  <data name="Recreated_6460">
+    <value>Se cargaron {0} ensamblado(s) de dependencias.</value>
+  </data>
+  <data name="Recreated_6461">
+    <value>Se cargó {0} desde {1}</value>
+  </data>
+  <data name="Recreated_6462">
+    <value>Se cargó {0} — {1} tipos</value>
+  </data>
+  <data name="Recreated_6463">
+    <value>Cargando {0}…</value>
+  </data>
+  <data name="Recreated_6464">
+    <value>Configuración local del editor hexadecimal</value>
+  </data>
+  <data name="Recreated_6465">
+    <value>local/parámetro</value>
+  </data>
+  <data name="Recreated_6466">
+    <value>Márgenes y zoom</value>
+  </data>
+  <data name="Recreated_6467">
+    <value>MASM</value>
+  </data>
+  <data name="Recreated_6468">
+    <value>Las páginas de estilo de código MASM, NASM y GAS (AT&amp;T) configuran todas las opciones del formateador Iced que usan la vista previa del desensamblado y el panel Desensamblado del depurador.</value>
+  </data>
+  <data name="Recreated_6469">
+    <value>MASM: agregar prefijo de segmento DS en código de 32 bits</value>
+  </data>
+  <data name="Recreated_6470">
+    <value>MASM: desplazamiento entre corchetes</value>
+  </data>
+  <data name="Recreated_6471">
+    <value>MASM: desplazamiento de símbolo entre corchetes</value>
+  </data>
+  <data name="Recreated_6472">
+    <value>Altura máxima (0 = ninguno)</value>
+  </data>
+  <data name="Recreated_6473">
+    <value>Anchura máxima (0 = ninguno)</value>
+  </data>
+  <data name="Recreated_6474">
+    <value>No se pudo iniciar el servidor HTTP de MCP: {0}</value>
+  </data>
+  <data name="Recreated_6475">
+    <value>Servidor HTTP de MCP iniciado: {0}</value>
+  </data>
+  <data name="Recreated_6476">
+    <value>Servidor MCP deshabilitado</value>
+  </data>
+  <data name="Recreated_6477">
+    <value>Tamaño de memoria</value>
+  </data>
+  <data name="Recreated_6478">
+    <value>Error al combinar.</value>
+  </data>
+  <data name="Recreated_6479">
+    <value>Error al combinar: {0}</value>
+  </data>
+  <data name="Recreated_6480">
+    <value>No se encontró el archivo de origen para combinar: {0}</value>
+  </data>
+  <data name="Recreated_6481">
+    <value>Combinar con ensamblado</value>
+  </data>
+  <data name="Recreated_6482">
+    <value>Se combinaron todos los grupos de pestañas.</value>
+  </data>
+  <data name="Recreated_6483">
+    <value>Combinado con el ensamblado</value>
+  </data>
+  <data name="Recreated_6484">
+    <value>Error al editar metadatos.</value>
+  </data>
+  <data name="Recreated_6485">
+    <value>Metadatos de {0} ({1})</value>
+  </data>
+  <data name="Recreated_6486">
+    <value>Resumen de metadatos — {0}</value>
+  </data>
+  <data name="Recreated_6487" xml:space="preserve">
+    <value>Lector de metadatos: dnlib 4.5.0
+</value>
+  </data>
+  <data name="Recreated_6488">
+    <value>La fila de metadatos '{0}' no se pudo asignar a este archivo.</value>
+  </data>
+  <data name="Recreated_6489">
+    <value>No se encontró la fila de metadatos '{0}'.</value>
+  </data>
+  <data name="Recreated_6490">
+    <value>Tabla de metadatos</value>
+  </data>
+  <data name="Recreated_6491">
+    <value>Tabla de metadatos...</value>
+  </data>
+  <data name="Recreated_6492">
+    <value>Token de metadatos (hex o decimal, p. ej. 0x06000021):</value>
+  </data>
+  <data name="Recreated_6493">
+    <value>El token de metadatos 0x{0:X8} no se pudo asignar a un desplazamiento de archivo.</value>
+  </data>
+  <data name="Recreated_6494">
+    <value>El token de método 0x{0:X8} no tiene cuerpo de archivo.</value>
+  </data>
+  <data name="Recreated_6495">
+    <value>Mínimo</value>
+  </data>
+  <data name="Recreated_6496">
+    <value>Espaciado mínimo entre líneas</value>
+  </data>
+  <data name="Recreated_6497">
+    <value>Bajar</value>
+  </data>
+  <data name="Recreated_6498">
+    <value>Error al mover los tipos.</value>
+  </data>
+  <data name="Recreated_6499">
+    <value>Error al mover tipos: {0}</value>
+  </data>
+  <data name="Recreated_6500">
+    <value>Subir</value>
+  </data>
+  <data name="Recreated_6501">
+    <value>Se movieron todas las pestañas al grupo de pestañas siguiente.</value>
+  </data>
+  <data name="Recreated_6502">
+    <value>Se movieron todas las pestañas al grupo de pestañas anterior.</value>
+  </data>
+  <data name="Recreated_6503">
+    <value>Se movió el grupo de pestañas después del grupo de destino.</value>
+  </data>
+  <data name="Recreated_6504">
+    <value>Se movió el grupo de pestañas antes del grupo de destino.</value>
+  </data>
+  <data name="Recreated_6505">
+    <value>Se movió la pestaña {0} a otro grupo de pestañas.</value>
+  </data>
+  <data name="Recreated_6506">
+    <value>Se movió la pestaña activa al grupo de pestañas siguiente.</value>
+  </data>
+  <data name="Recreated_6507">
+    <value>Se movió la pestaña activa al grupo de pestañas anterior.</value>
+  </data>
+  <data name="Recreated_6508">
+    <value>Se movieron los tipos de '{0}' al espacio de nombres global</value>
+  </data>
+  <data name="Recreated_6509">
+    <value>MVID: {0}</value>
+  </data>
+  <data name="Recreated_6510">
+    <value>Espacio de nombres {0}</value>
+  </data>
+  <data name="Recreated_6511">
+    <value>Espacio de nombres: {0}</value>
+  </data>
+  <data name="Recreated_6512">
+    <value>NASM</value>
+  </data>
+  <data name="Recreated_6513">
+    <value>NASM: mostrar tamaño del inmediato con extensión de signo</value>
+  </data>
+  <data name="Recreated_6514">
+    <value>Se navegó al token 0x{0:X8} ({1})</value>
+  </data>
+  <data name="Recreated_6515">
+    <value>NetModule</value>
+  </data>
+  <data name="Recreated_6516">
+    <value>Nombre de NetModule:</value>
+  </data>
+  <data name="Recreated_6517">
+    <value>Las opciones de NetModule son obligatorias.</value>
+  </data>
+  <data name="Recreated_6518">
+    <value>Nunca</value>
+  </data>
+  <data name="Recreated_6519">
+    <value>Los datos nuevos deben ser una imagen.</value>
+  </data>
+  <data name="Recreated_6520">
+    <value>Los datos nuevos deben ser una imagen. Error: {0}</value>
+  </data>
+  <data name="Recreated_6521">
+    <value>Nuevo nombre para {0}:</value>
+  </data>
+  <data name="Recreated_6522">
+    <value>Nueva pestaña</value>
+  </data>
+  <data name="Recreated_6523">
+    <value>Nueva pestaña — abra un ensamblado para editar o examinar código.</value>
+  </data>
+  <data name="Recreated_6524">
+    <value>No hay ningún ensamblado seleccionado.</value>
+  </data>
+  <data name="Recreated_6525">
+    <value>No hay etiquetas de marcador seleccionadas para la navegación por etiqueta.</value>
+  </data>
+  <data name="Recreated_6526">
+    <value>No hay marcadores en el documento activo.</value>
+  </data>
+  <data name="Recreated_6527">
+    <value>No hay marcadores para exportar.</value>
+  </data>
+  <data name="Recreated_6528">
+    <value>No se importó ningún marcador.</value>
+  </data>
+  <data name="Recreated_6529">
+    <value>No hay ningún ensamblado actual o seleccionado para la búsqueda en la misma carpeta.</value>
+  </data>
+  <data name="Recreated_6530">
+    <value>No hay ningún ensamblado actual o seleccionado para la búsqueda restringida.</value>
+  </data>
+  <data name="Recreated_6531">
+    <value>No se encontró ninguna definición para el símbolo bajo el cursor.</value>
+  </data>
+  <data name="Recreated_6532">
+    <value>No hay marcadores habilitados en el documento activo.</value>
+  </data>
+  <data name="Recreated_6533">
+    <value>Ningún marcador habilitado comparte la etiqueta seleccionada.</value>
+  </data>
+  <data name="Recreated_6534">
+    <value>No hay marcadores habilitados.</value>
+  </data>
+  <data name="Recreated_6535">
+    <value>No hay ningún desplazamiento de archivo disponible para {0}.</value>
+  </data>
+  <data name="Recreated_6536">
+    <value>Sin agrupación</value>
+  </data>
+  <data name="Recreated_6537">
+    <value>No hay cambios de IL para ensamblar. Edite el IL primero.</value>
+  </data>
+  <data name="Recreated_6538">
+    <value>Sin coincidencias</value>
+  </data>
+  <data name="Recreated_6539">
+    <value>No hay marcadores coincidentes que quitar.</value>
+  </data>
+  <data name="Recreated_6540">
+    <value>No hay ningún módulo seleccionado.</value>
+  </data>
+  <data name="Recreated_6541">
+    <value>No se encontró ninguna aparición de '{0}'.</value>
+  </data>
+  <data name="Recreated_6542">
+    <value>sin salida</value>
+  </data>
+  <data name="Recreated_6543">
+    <value>Sin patrón</value>
+  </data>
+  <data name="Recreated_6544">
+    <value>No hay ninguna imagen de vista previa disponible.</value>
+  </data>
+  <data name="Recreated_6545">
+    <value>No hay ningún descriptor de acceso de recurso en el cursor.</value>
+  </data>
+  <data name="Recreated_6546">
+    <value>No hay recursos para guardar.</value>
+  </data>
+  <data name="Recreated_6547">
+    <value>Sin resultados</value>
+  </data>
+  <data name="Recreated_6548">
+    <value>No hay ningún tipo seleccionado para la búsqueda restringida.</value>
+  </data>
+  <data name="Recreated_6549">
+    <value>No se encontraron métodos con código fuente asignado para {0} (falta el PDB o los métodos no tienen puntos de secuencia).</value>
+  </data>
+  <data name="Recreated_6550">
+    <value>no es una imagen</value>
+  </data>
+  <data name="Recreated_6551">
+    <value>Nada que guardar.</value>
+  </data>
+  <data name="Recreated_6552">
+    <value>Base numérica</value>
+  </data>
+  <data name="Recreated_6553">
+    <value>Formato de números</value>
+  </data>
+  <data name="Recreated_6554">
+    <value>literal numérico ({0})</value>
+  </data>
+  <data name="Recreated_6555">
+    <value>Octal</value>
+  </data>
+  <data name="Recreated_6556">
+    <value>Tamaño de grupo de dígitos octales</value>
+  </data>
+  <data name="Recreated_6557">
+    <value>Prefijo octal</value>
+  </data>
+  <data name="Recreated_6558">
+    <value>Sufijo octal</value>
+  </data>
+  <data name="Recreated_6559">
+    <value>Formato de desplazamiento</value>
+  </data>
+  <data name="Recreated_6560">
+    <value>Un archivo de imagen o carpeta por línea (filtro de tema opcional: d|path, l|path, theme=Dark|path)</value>
+  </data>
+  <data name="Recreated_6561">
+    <value>Abra un documento de código para ir a una línea.</value>
+  </data>
+  <data name="Recreated_6562">
+    <value>Abra un documento antes de usar --find.</value>
+  </data>
+  <data name="Recreated_6563">
+    <value>Abra un documento o seleccione un tipo o miembro para agregar un marcador.</value>
+  </data>
+  <data name="Recreated_6564">
+    <value>Abra un documento para navegar por los marcadores del documento.</value>
+  </data>
+  <data name="Recreated_6565">
+    <value>Abra un documento para guardar código.</value>
+  </data>
+  <data name="Recreated_6566">
+    <value>Abra un documento hexadecimal para ordenar una tabla de metadatos.</value>
+  </data>
+  <data name="Recreated_6567">
+    <value>Abrir una nueva pestaña</value>
+  </data>
+  <data name="Recreated_6568">
+    <value>Abra un documento C# o IL con código fuente asignado para alternar un punto de interrupción.</value>
+  </data>
+  <data name="Recreated_6569">
+    <value>Abra un ensamblado antes de agregar una clase.</value>
+  </data>
+  <data name="Recreated_6570">
+    <value>Abra un ensamblado antes de crear un tipo.</value>
+  </data>
+  <data name="Recreated_6571">
+    <value>Abra un ensamblado antes de editar sus atributos de ensamblado.</value>
+  </data>
+  <data name="Recreated_6572">
+    <value>Abra un ensamblado antes de editar su manifiesto.</value>
+  </data>
+  <data name="Recreated_6573">
+    <value>Abra un ensamblado antes de editar los metadatos de su módulo.</value>
+  </data>
+  <data name="Recreated_6574">
+    <value>Abrir ensamblado</value>
+  </data>
+  <data name="Recreated_6575">
+    <value>Abrir carpeta contenedora</value>
+  </data>
+  <data name="Recreated_6576">
+    <value>Abrir Editor hexadecimal</value>
+  </data>
+  <data name="Recreated_6577">
+    <value>Abrir Editor hexadecimal en nueva pestaña</value>
+  </data>
+  <data name="Recreated_6578">
+    <value>Abrir en C#</value>
+  </data>
+  <data name="Recreated_6579">
+    <value>Abrir en IL</value>
+  </data>
+  <data name="Recreated_6580">
+    <value>Abrir en VB</value>
+  </data>
+  <data name="Recreated_6581">
+    <value>Abrir versión</value>
+  </data>
+  <data name="Recreated_6582">
+    <value>Abrir seleccionados ({0})</value>
+  </data>
+  <data name="Recreated_6583">
+    <value>Abrir seleccionados en nuevas pestañas ({0})</value>
+  </data>
+  <data name="Recreated_6584">
+    <value>Abrir la lista de filas de la tabla de metadatos</value>
+  </data>
+  <data name="Recreated_6585">
+    <value>Se abrió una nueva pestaña con {0}.</value>
+  </data>
+  <data name="Recreated_6586">
+    <value>Se abrió una nueva pestaña.</value>
+  </data>
+  <data name="Recreated_6587">
+    <value>IL editable abierto para {0} ({1:N0} líneas). Use Guardar IL (Ctrl+S) para ensamblar y aplicar los cambios.</value>
+  </data>
+  <data name="Recreated_6588">
+    <value>Carpeta abierta: {0}</value>
+  </data>
+  <data name="Recreated_6589">
+    <value>Vista hexadecimal abierta en {0} (desplazamiento 0x{1:X})</value>
+  </data>
+  <data name="Recreated_6590">
+    <value>Vista hexadecimal abierta para {0} ({1:N0} bytes)</value>
+  </data>
+  <data name="Recreated_6591">
+    <value>Recurso {0} abierto</value>
+  </data>
+  <data name="Recreated_6592">
+    <value>Recurso {0} / {1} abierto</value>
+  </data>
+  <data name="Recreated_6593">
+    <value>{0} abierto</value>
+  </data>
+  <data name="Recreated_6594">
+    <value>{0} abierto (MCP).</value>
+  </data>
+  <data name="Recreated_6595">
+    <value>Se abrieron {0} ensamblado(s).</value>
+  </data>
+  <data name="Recreated_6596">
+    <value>{0} abierto en una nueva pestaña</value>
+  </data>
+  <data name="Recreated_6597">
+    <value>Se abrieron {0} nodo(s) seleccionado(s).</value>
+  </data>
+  <data name="Recreated_6598">
+    <value>Resumen de {0} abierto</value>
+  </data>
+  <data name="Recreated_6599">
+    <value>{0} abierto — descompilado en {1:0} ms</value>
+  </data>
+  <data name="Recreated_6600">
+    <value>{0} abierto: {1}</value>
+  </data>
+  <data name="Recreated_6601">
+    <value>Abriendo el editor de metadatos para {0}…</value>
+  </data>
+  <data name="Recreated_6602">
+    <value>Operandos y sintaxis</value>
+  </data>
+  <data name="Recreated_6603">
+    <value>Optimizar (compilaciones de versión)</value>
+  </data>
+  <data name="Recreated_6604">
+    <value>Option Compare Binary</value>
+  </data>
+  <data name="Recreated_6605">
+    <value>Option Explicit</value>
+  </data>
+  <data name="Recreated_6606">
+    <value>Option Infer</value>
+  </data>
+  <data name="Recreated_6607">
+    <value>Option Strict</value>
+  </data>
+  <data name="Recreated_6608">
+    <value>Descripción del sistema operativo:     {0}</value>
+  </data>
+  <data name="Recreated_6609">
+    <value>Ruta de salida (virtual hasta guardar):</value>
+  </data>
+  <data name="Recreated_6610">
+    <value>Ventana Salida — Avanzado</value>
+  </data>
+  <data name="Recreated_6611">
+    <value>Ventana Salida — Barras de desplazamiento</value>
+  </data>
+  <data name="Recreated_6612">
+    <value>Ventana Salida — Tabulaciones</value>
+  </data>
+  <data name="Recreated_6613">
+    <value>Error al pegar el cuerpo del método: el rango está fuera del archivo.</value>
+  </data>
+  <data name="Recreated_6614">
+    <value>Error al pegar el cuerpo del método: {0}</value>
+  </data>
+  <data name="Recreated_6615">
+    <value>Se pegaron {0} byte(s) del cuerpo del método en 0x{1:X}</value>
+  </data>
+  <data name="Recreated_6616">
+    <value>Ruta: {0}</value>
+  </data>
+  <data name="Recreated_6617">
+    <value>PE: {0}</value>
+  </data>
+  <data name="Recreated_6618">
+    <value>Elegir archivo</value>
+  </data>
+  <data name="Recreated_6619">
+    <value>Elegir archivo…</value>
+  </data>
+  <data name="Recreated_6620">
+    <value>Elegir imagen</value>
+  </data>
+  <data name="Recreated_6621">
+    <value>Elegir archivo de imagen…</value>
+  </data>
+  <data name="Recreated_6622">
+    <value>Las fuentes elegidas se aplican a la categoría seleccionada arriba (Editor de texto, Ventana Salida, Editor hexadecimal o Interfaz de usuario).</value>
+  </data>
+  <data name="Recreated_6623">
+    <value>Vista previa: {0} ({1} entradas)</value>
+  </data>
+  <data name="Recreated_6624">
+    <value>Vista previa: {0} ({1} entrada)</value>
+  </data>
+  <data name="Recreated_6625">
+    <value>Explorador de procesos</value>
+  </data>
+  <data name="Recreated_6626">
+    <value>Id. de proceso (PID):</value>
+  </data>
+  <data name="Recreated_6627">
+    <value>Error al actualizar los procesos: {0}</value>
+  </data>
+  <data name="Recreated_6628">
+    <value>Orden aleatorio de imágenes</value>
+  </data>
+  <data name="Recreated_6629">
+    <value>Respaldo de bytes sin procesar: {0}</value>
+  </data>
+  <data name="Recreated_6630">
+    <value>Leyendo bytes de {0}…</value>
+  </data>
+  <data name="Recreated_6631">
+    <value>Leyendo metadatos de {0}…</value>
+  </data>
+  <data name="Recreated_6632">
+    <value>Leyendo recurso {0}…</value>
+  </data>
+  <data name="Recreated_6633">
+    <value>Leyendo {0}…</value>
+  </data>
+  <data name="Recreated_6634">
+    <value>Archivo reciente no encontrado: {0}</value>
+  </data>
+  <data name="Recreated_6635">
+    <value>Rehecho: {0}</value>
+  </data>
+  <data name="Recreated_6636">
+    <value>Vista hexadecimal actualizada</value>
+  </data>
+  <data name="Recreated_6637">
+    <value>Recargar todos los ensamblados</value>
+  </data>
+  <data name="Recreated_6638">
+    <value>Recargar todos los cuerpos de método</value>
+  </data>
+  <data name="Recreated_6639">
+    <value>Recargar todos los cuerpos de método requiere una sesión de depuración en ejecución y el adaptador DAP de netcoredbg no lo admite.</value>
+  </data>
+  <data name="Recreated_6640">
+    <value>Recargar ensamblado</value>
+  </data>
+  <data name="Recreated_6641">
+    <value>Se recargó {0}</value>
+  </data>
+  <data name="Recreated_6642">
+    <value>Se recargaron {0} ensamblado(s).</value>
+  </data>
+  <data name="Recreated_6643">
+    <value>Quitar ensamblado</value>
+  </data>
+  <data name="Recreated_6644">
+    <value>Quitar píxeles verticales extra de la línea de texto</value>
+  </data>
+  <data name="Recreated_6645">
+    <value>Quitar fotograma</value>
+  </data>
+  <data name="Recreated_6646">
+    <value>Quitar NetModule</value>
+  </data>
+  <data name="Recreated_6647">
+    <value>¿Quitar NetModule '{0}' del ensamblado '{1}'?</value>
+  </data>
+  <data name="Recreated_6648">
+    <value>Error al quitar NetModule: {0}</value>
+  </data>
+  <data name="Recreated_6649">
+    <value>Se quitaron todos los {0} marcador(es).</value>
+  </data>
+  <data name="Recreated_6650">
+    <value>Se quitó el marcador en {0}:{1}</value>
+  </data>
+  <data name="Recreated_6651">
+    <value>Se quitó el marcador para {0}</value>
+  </data>
+  <data name="Recreated_6652">
+    <value>Marcador quitado.</value>
+  </data>
+  <data name="Recreated_6653">
+    <value>Se quitó NetModule '{0}' del ensamblado '{1}'</value>
+  </data>
+  <data name="Recreated_6654">
+    <value>Se quitaron {0} marcador(es) de {1}</value>
+  </data>
+  <data name="Recreated_6655">
+    <value>Se quitaron {0} marcadores.</value>
+  </data>
+  <data name="Recreated_6656">
+    <value>Se quitaron {0} marcador(es) coincidente(s).</value>
+  </data>
+  <data name="Recreated_6657">
+    <value>Error al cambiar el nombre.</value>
+  </data>
+  <data name="Recreated_6658">
+    <value>Error al cambiar el nombre: {0}</value>
+  </data>
+  <data name="Recreated_6659">
+    <value>Se cambió el nombre de {0} '{1}' -&gt; '{2}'</value>
+  </data>
+  <data name="Recreated_6660">
+    <value>Se cambió el nombre de {0} '{1}' -&gt; '{2}' en {3}. Guarde el ensamblado para conservar el cambio.</value>
+  </data>
+  <data name="Recreated_6661">
+    <value>Ensamblados reordenados (posición {0} de {1}).</value>
+  </data>
+  <data name="Recreated_6662">
+    <value>Ensamblados reordenados: {0} está ahora en la posición {1}.</value>
+  </data>
+  <data name="Recreated_6663">
+    <value>Pestaña {0} reordenada.</value>
+  </data>
+  <data name="Recreated_6664">
+    <value>Reemplazar fotograma…</value>
+  </data>
+  <data name="Recreated_6665">
+    <value>Reemplazar fotograma de ImageList</value>
+  </data>
+  <data name="Recreated_6666">
+    <value>Error al reemplazar el cuerpo del método: {0}</value>
+  </data>
+  <data name="Recreated_6667">
+    <value>Cuerpo del método reemplazado (token 0x{0:X8}, {1})</value>
+  </data>
+  <data name="Recreated_6668">
+    <value>Cuerpo del método de {0} reemplazado por stub {1}</value>
+  </data>
+  <data name="Recreated_6669">
+    <value>Se restablecieron las actualizaciones y advertencias ignoradas.</value>
+  </data>
+  <data name="Recreated_6670">
+    <value>Resolver y cargar referencia</value>
+  </data>
+  <data name="Recreated_6671">
+    <value>Resolviendo símbolo…</value>
+  </data>
+  <data name="Recreated_6672">
+    <value>El recurso '{0}' no se encontró en {1}.</value>
+  </data>
+  <data name="Recreated_6673">
+    <value>Error al crear el recurso.</value>
+  </data>
+  <data name="Recreated_6674">
+    <value>Error al editar el recurso.</value>
+  </data>
+  <data name="Recreated_6675">
+    <value>El elemento de recurso '{0}' / '{1}' no se encontró en {2}.</value>
+  </data>
+  <data name="Recreated_6676">
+    <value>Error al crear el elemento de recurso.</value>
+  </data>
+  <data name="Recreated_6677">
+    <value>Error al editar el elemento de recurso.</value>
+  </data>
+  <data name="Recreated_6678">
+    <value>La edición de elementos de recurso requiere el host del cuadro de diálogo de la interfaz.</value>
+  </data>
+  <data name="Recreated_6679">
+    <value>Nombre del recurso (disponible: {0}{1}):</value>
+  </data>
+  <data name="Recreated_6680">
+    <value>Nombre del recurso:</value>
+  </data>
+  <data name="Recreated_6681">
+    <value>No se encontró el nodo de recurso '{0}'.</value>
+  </data>
+  <data name="Recreated_6682">
+    <value>Recurso — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6683">
+    <value>Recurso: {0}</value>
+  </data>
+  <data name="Recreated_6684">
+    <value>Recursos: {0}</value>
+  </data>
+  <data name="Recreated_6685">
+    <value>Reinicio como administrador cancelado.</value>
+  </data>
+  <data name="Recreated_6686">
+    <value>Reiniciar como administrador solo se admite en Windows.</value>
+  </data>
+  <data name="Recreated_6687">
+    <value>Margen derecho (%)</value>
+  </data>
+  <data name="Recreated_6688">
+    <value>Opciones del compilador Roslyn de Visual Basic usadas por la ruta de compilación de VB.</value>
+  </data>
+  <data name="Recreated_6689">
+    <value>Ejecutándose en {0}</value>
+  </data>
+  <data name="Recreated_6690">
+    <value>Versión del entorno de ejecución:    {0}</value>
+  </data>
+  <data name="Recreated_6691" xml:space="preserve">
+    <value>Tiempo de ejecución: .NET {0}
+</value>
+  </data>
+  <data name="Recreated_6692">
+    <value>Tiempo de ejecución: {0}</value>
+  </data>
+  <data name="Recreated_6693">
+    <value>Guardar _módulo ({0})…</value>
+  </data>
+  <data name="Recreated_6694">
+    <value>Guardar _módulos…</value>
+  </data>
+  <data name="Recreated_6695">
+    <value>Guardar todos los recursos del módulo en una carpeta…</value>
+  </data>
+  <data name="Recreated_6696">
+    <value>Guardar ensamblado como</value>
+  </data>
+  <data name="Recreated_6697">
+    <value>Guardar BAML</value>
+  </data>
+  <data name="Recreated_6698">
+    <value>Error al guardar BAML: {0}</value>
+  </data>
+  <data name="Recreated_6699">
+    <value>Guardar BAML…</value>
+  </data>
+  <data name="Recreated_6700">
+    <value>Error al guardar el código: {0}</value>
+  </data>
+  <data name="Recreated_6701">
+    <value>El guardado no se completó ({0} elemento(s) guardado(s)).</value>
+  </data>
+  <data name="Recreated_6702">
+    <value>Error al guardar.</value>
+  </data>
+  <data name="Recreated_6703">
+    <value>Error al guardar: {0}</value>
+  </data>
+  <data name="Recreated_6704">
+    <value>Error al guardar IL: {0}</value>
+  </data>
+  <data name="Recreated_6705">
+    <value>Guardar módulo</value>
+  </data>
+  <data name="Recreated_6706">
+    <value>Guardar salida</value>
+  </data>
+  <data name="Recreated_6707">
+    <value>Error al guardar la salida: {0}</value>
+  </data>
+  <data name="Recreated_6708">
+    <value>Guardar sin procesar (subdirectorios)…</value>
+  </data>
+  <data name="Recreated_6709">
+    <value>Guardar recurso sin procesar</value>
+  </data>
+  <data name="Recreated_6710">
+    <value>Guardar recursos sin procesar (subdirectorios)…</value>
+  </data>
+  <data name="Recreated_6711">
+    <value>Guardar recursos sin procesar…</value>
+  </data>
+  <data name="Recreated_6712">
+    <value>Guardar sin procesar…</value>
+  </data>
+  <data name="Recreated_6713">
+    <value>Guardar recurso</value>
+  </data>
+  <data name="Recreated_6714">
+    <value>Error al guardar el recurso: {0}</value>
+  </data>
+  <data name="Recreated_6715">
+    <value>Guardar recursos</value>
+  </data>
+  <data name="Recreated_6716">
+    <value>Guardar recursos (subdirectorios)</value>
+  </data>
+  <data name="Recreated_6717">
+    <value>Guardar recursos (subdirectorios)…</value>
+  </data>
+  <data name="Recreated_6718">
+    <value>Error al guardar los recursos: {0}</value>
+  </data>
+  <data name="Recreated_6719">
+    <value>Guardar recursos…</value>
+  </data>
+  <data name="Recreated_6720">
+    <value>Guardar recurso…</value>
+  </data>
+  <data name="Recreated_6721">
+    <value>Guardar recursos seleccionados… ({0})</value>
+  </data>
+  <data name="Recreated_6722">
+    <value>Error al guardar la selección: {0}</value>
+  </data>
+  <data name="Recreated_6723">
+    <value>Guardar XAML</value>
+  </data>
+  <data name="Recreated_6724">
+    <value>Vista previa de BAML guardada en {0}</value>
+  </data>
+  <data name="Recreated_6725">
+    <value>Código guardado en {0}</value>
+  </data>
+  <data name="Recreated_6726">
+    <value>Bytes hexadecimales guardados en {0}</value>
+  </data>
+  <data name="Recreated_6727">
+    <value>Salida ({0}) guardada en {1}</value>
+  </data>
+  <data name="Recreated_6728">
+    <value>Salida guardada en {0}</value>
+  </data>
+  <data name="Recreated_6729">
+    <value>Recurso {0} guardado en {1}</value>
+  </data>
+  <data name="Recreated_6730">
+    <value>Se guardaron {0:N0} byte(s) en {1}</value>
+  </data>
+  <data name="Recreated_6731">
+    <value>Se guardaron {0:N0} byte(s) de la selección hexadecimal en {1}</value>
+  </data>
+  <data name="Recreated_6732">
+    <value>Se guardaron {0} elemento(s).</value>
+  </data>
+  <data name="Recreated_6733">
+    <value>Se guardaron {0} archivo(s) de recurso en {1}</value>
+  </data>
+  <data name="Recreated_6734">
+    <value>Se guardó {0} en {1}</value>
+  </data>
+  <data name="Recreated_6735">
+    <value>Guardando {0} en {1}…</value>
+  </data>
+  <data name="Recreated_6736">
+    <value>Guardando {0}…</value>
+  </data>
+  <data name="Recreated_6737">
+    <value>Escala antes del índice</value>
+  </data>
+  <data name="Recreated_6738">
+    <value>Carpetas de examen: {0}, {1}, Extensions/*/ y DNSPY_EXTENSION_DIRECTORY.</value>
+  </data>
+  <data name="Recreated_6739">
+    <value>Ámbitos:</value>
+  </data>
+  <data name="Recreated_6740">
+    <value>Buscar "{0}": error — {1}</value>
+  </data>
+  <data name="Recreated_6741">
+    <value>Buscar "{0}": límite alcanzado (se muestran {1:N0} coincidencias) en {2:0} ms</value>
+  </data>
+  <data name="Recreated_6742">
+    <value>Buscar "{0}": {1} resultado(s) en {2:0} ms</value>
+  </data>
+  <data name="Recreated_6743">
+    <value>Buscar en MSDN: {0}</value>
+  </data>
+  <data name="Recreated_6744">
+    <value>Buscar en MSDN: {0} ({1})</value>
+  </data>
+  <data name="Recreated_6745">
+    <value>El recurso de resultado de búsqueda '{0}' ya no existe.</value>
+  </data>
+  <data name="Recreated_6746">
+    <value>El destino de resultado de búsqueda 0x{0:X8} ya no existe.</value>
+  </data>
+  <data name="Recreated_6747">
+    <value>El destino de resultado de búsqueda 0x{0:X8} no se encontró en {1}.</value>
+  </data>
+  <data name="Recreated_6748">
+    <value>Seleccione un rango de bytes para rellenar.</value>
+  </data>
+  <data name="Recreated_6749">
+    <value>Seleccione una carpeta para el proyecto descompilado</value>
+  </data>
+  <data name="Recreated_6750">
+    <value>Seleccione un método primero.</value>
+  </data>
+  <data name="Recreated_6751">
+    <value>Seleccione un método con cuerpo CIL en el Explorador de ensamblados para reemplazar su cuerpo por un stub.</value>
+  </data>
+  <data name="Recreated_6752">
+    <value>Seleccione un método, propiedad, campo o evento para editar su tipo declarante en {0}.</value>
+  </data>
+  <data name="Recreated_6753">
+    <value>Seleccione un espacio de nombres en el Explorador de ensamblados para cambiarle el nombre.</value>
+  </data>
+  <data name="Recreated_6754">
+    <value>Seleccione un elemento de recurso primero.</value>
+  </data>
+  <data name="Recreated_6755">
+    <value>Seleccione un recurso en el Explorador de ensamblados para editarlo.</value>
+  </data>
+  <data name="Recreated_6756">
+    <value>Seleccione un tipo (o uno de sus miembros) para crear un tipo anidado.</value>
+  </data>
+  <data name="Recreated_6757">
+    <value>Seleccione un tipo en el Explorador de ensamblados para duplicarlo.</value>
+  </data>
+  <data name="Recreated_6758">
+    <value>Seleccione un tipo en el Explorador de ensamblados para editar sus metadatos.</value>
+  </data>
+  <data name="Recreated_6759">
+    <value>Seleccione un tipo o miembro en el Explorador de ensamblados para agregar miembros a su clase.</value>
+  </data>
+  <data name="Recreated_6760">
+    <value>Seleccione un tipo o miembro en el Explorador de ensamblados para editar su código {0}.</value>
+  </data>
+  <data name="Recreated_6761">
+    <value>Seleccione un tipo o miembro para copiar su C# descompilado.</value>
+  </data>
+  <data name="Recreated_6762">
+    <value>Seleccione un tipo o miembro con métodos de código fuente asignado para un punto de interrupción de clase.</value>
+  </data>
+  <data name="Recreated_6763">
+    <value>Seleccione un tipo para crear un {0}.</value>
+  </data>
+  <data name="Recreated_6764">
+    <value>Seleccione un {0} en el Explorador de ensamblados para duplicarlo.</value>
+  </data>
+  <data name="Recreated_6765">
+    <value>Seleccione un {0} en el Explorador de ensamblados para editar sus metadatos.</value>
+  </data>
+  <data name="Recreated_6766">
+    <value>Seleccione un {0} para eliminarlo.</value>
+  </data>
+  <data name="Recreated_6767">
+    <value>Seleccione un ensamblado antes de agregar un netmodule.</value>
+  </data>
+  <data name="Recreated_6768">
+    <value>Seleccione un ensamblado antes de usar el descompilador clásico '{0}'.</value>
+  </data>
+  <data name="Recreated_6769">
+    <value>Seleccione un recurso .resources incrustado para editar sus elementos.</value>
+  </data>
+  <data name="Recreated_6770">
+    <value>Seleccione bytes para guardar.</value>
+  </data>
+  <data name="Recreated_6771">
+    <value>Seleccione uno o varios ensamblados para cerrar.</value>
+  </data>
+  <data name="Recreated_6772">
+    <value>Seleccione uno o varios recursos para guardar.</value>
+  </data>
+  <data name="Recreated_6773">
+    <value>Seleccionado 0x{0:X}..0x{1:X} ({2} bytes)</value>
+  </data>
+  <data name="Recreated_6774">
+    <value>Formato de serialización</value>
+  </data>
+  <data name="Recreated_6775">
+    <value>Nombre de tipo serializado</value>
+  </data>
+  <data name="Recreated_6776">
+    <value>La configuración se aplica en vivo al pulsar Aceptar. Cada perfil se aplica a su superficie de visor correspondiente; Predeterminado es el valor de reserva para cualquier otra superficie de texto.</value>
+  </data>
+  <data name="Recreated_6777">
+    <value>Configuración aportada por una extensión.</value>
+  </data>
+  <data name="Recreated_6778">
+    <value>Error al cargar la página de configuración '{0}': {1}</value>
+  </data>
+  <data name="Recreated_6779">
+    <value>Mostrar estructura de bloques</value>
+  </data>
+  <data name="Recreated_6780">
+    <value>Mostrar código</value>
+  </data>
+  <data name="Recreated_6781">
+    <value>Mostrar columna de desplazamiento</value>
+  </data>
+  <data name="Recreated_6782">
+    <value>Mostrar u ocultar las barras de desplazamiento horizontal y vertical del editor de código editable.</value>
+  </data>
+  <data name="Recreated_6783">
+    <value>Mostrar u ocultar las barras de desplazamiento horizontal y vertical del visor de documentos de solo lectura.</value>
+  </data>
+  <data name="Recreated_6784">
+    <value>Mostrar valores</value>
+  </data>
+  <data name="Recreated_6785">
+    <value>Mostrar columna de valores</value>
+  </data>
+  <data name="Recreated_6786">
+    <value>Muestra imágenes configurables detrás del visor de texto, REPL, editor de código, ventana Salida y editor hexadecimal. Las imágenes pueden ser archivos o carpetas; anteponga a una entrada opciones como d|path, l|path o theme=Dark|path para filtrar por tema.</value>
+  </data>
+  <data name="Recreated_6787">
+    <value>Operandos inmediatos con signo</value>
+  </data>
+  <data name="Recreated_6788">
+    <value>Desplazamientos de memoria con signo</value>
+  </data>
+  <data name="Recreated_6789">
+    <value>Nombre simple</value>
+  </data>
+  <data name="Recreated_6790">
+    <value>Nombre simple (sin ruta)</value>
+  </data>
+  <data name="Recreated_6791">
+    <value>Tamaño</value>
+  </data>
+  <data name="Recreated_6792">
+    <value>Números hexadecimales pequeños en decimal</value>
+  </data>
+  <data name="Recreated_6793">
+    <value>Error al ordenar la tabla de metadatos: {0}</value>
+  </data>
+  <data name="Recreated_6794">
+    <value>Ensamblados ordenados.</value>
+  </data>
+  <data name="Recreated_6795">
+    <value>Tabla de metadatos {0} ordenada</value>
+  </data>
+  <data name="Recreated_6796">
+    <value>Espacio después del corchete de memoria</value>
+  </data>
+  <data name="Recreated_6797">
+    <value>Espacio entre operadores de suma de memoria</value>
+  </data>
+  <data name="Recreated_6798">
+    <value>Espacio entre operadores de multiplicación de memoria</value>
+  </data>
+  <data name="Recreated_6799">
+    <value>Espaciado y disposición</value>
+  </data>
+  <data name="Recreated_6800">
+    <value>Iniciando…</value>
+  </data>
+  <data name="Recreated_6801">
+    <value>Tiempo de inicio: {0:0} ms</value>
+  </data>
+  <data name="Recreated_6802">
+    <value>Error al detener: {0}</value>
+  </data>
+  <data name="Recreated_6803">
+    <value>Detenido</value>
+  </data>
+  <data name="Recreated_6804">
+    <value>Sesión de depuración {0} detenida.</value>
+  </data>
+  <data name="Recreated_6805">
+    <value>Dirección de estiramiento</value>
+  </data>
+  <data name="Recreated_6806">
+    <value>Error al reemplazar el stub.</value>
+  </data>
+  <data name="Recreated_6807">
+    <value>Correcto:            {0}</value>
+  </data>
+  <data name="Recreated_6808">
+    <value>Resumen — {0}</value>
+  </data>
+  <data name="Recreated_6809">
+    <value>Tamaño de tabulación (0 = usar espacios)</value>
+  </data>
+  <data name="Recreated_6810">
+    <value>Fila de tabla (p. ej. TypeDef 6 o 0x02000006):</value>
+  </data>
+  <data name="Recreated_6811">
+    <value>Las pestañas, las barras de desplazamiento, el zoom y las opciones de resaltado se configuran en las otras páginas de Visual Basic Interactive.</value>
+  </data>
+  <data name="Recreated_6812">
+    <value>Destino no encontrado: {0}</value>
+  </data>
+  <data name="Recreated_6813">
+    <value>Perfil de destino</value>
+  </data>
+  <data name="Recreated_6814">
+    <value>Texto</value>
+  </data>
+  <data name="Recreated_6815">
+    <value>Visor de texto — Barras de desplazamiento</value>
+  </data>
+  <data name="Recreated_6816">
+    <value>La extensión AsmEditor (ensamblador IL) no está cargada.</value>
+  </data>
+  <data name="Recreated_6817">
+    <value>Los datos de ImageListStreamer no se pudieron analizar.</value>
+  </data>
+  <data name="Recreated_6818">
+    <value>La última versión no incluía una etiqueta de versión.</value>
+  </data>
+  <data name="Recreated_6819">
+    <value>El módulo cargado no tiene manifiesto de ensamblado.</value>
+  </data>
+  <data name="Recreated_6820">
+    <value>Los datos del recurso no son una imagen serializada.</value>
+  </data>
+  <data name="Recreated_6821">
+    <value>El recurso no es un contenedor .resources válido.</value>
+  </data>
+  <data name="Recreated_6822">
+    <value>La extensión Scripting no está cargada.</value>
+  </data>
+  <data name="Recreated_6823">
+    <value>Se agotó el tiempo de espera de la comprobación de actualizaciones.</value>
+  </data>
+  <data name="Recreated_6824">
+    <value>Puede haber código en algún ensamblado que haga referencia a este campo. ¿Seguro que desea eliminar el campo?</value>
+  </data>
+  <data name="Recreated_6825">
+    <value>Puede haber código en algún ensamblado que haga referencia a este método. ¿Seguro que desea eliminar el método?</value>
+  </data>
+  <data name="Recreated_6826">
+    <value>Puede haber código en algún ensamblado que haga referencia a este tipo. ¿Seguro que desea eliminar el tipo?</value>
+  </data>
+  <data name="Recreated_6827">
+    <value>No hay ningún punto de interrupción en la línea actual para habilitar o deshabilitar.</value>
+  </data>
+  <data name="Recreated_6828">
+    <value>Este nodo no tiene contenido descompilable.</value>
+  </data>
+  <data name="Recreated_6829">
+    <value>Se alternó {0}.{1}</value>
+  </data>
+  <data name="Recreated_6830">
+    <value>Token (decimal o hex 0x):</value>
+  </data>
+  <data name="Recreated_6831">
+    <value>El token 0x{0:X8} no se pudo asignar a este archivo.</value>
+  </data>
+  <data name="Recreated_6832">
+    <value>El token 0x{0:X8} no se encontró en {1}.</value>
+  </data>
+  <data name="Recreated_6833">
+    <value>El token {0} se resuelve en {1} (sin definición cargada).</value>
+  </data>
+  <data name="Recreated_6834">
+    <value>El token {0} se resuelve en {1}, pero no se pudo abrir.</value>
+  </data>
+  <data name="Recreated_6835">
+    <value>Arriba a la izquierda</value>
+  </data>
+  <data name="Recreated_6836">
+    <value>Margen superior (%)</value>
+  </data>
+  <data name="Recreated_6837">
+    <value>Arriba a la derecha</value>
+  </data>
+  <data name="Recreated_6838">
+    <value>TRACE;MY_SYMBOL</value>
+  </data>
+  <data name="Recreated_6839">
+    <value>Color transparente</value>
+  </data>
+  <data name="Recreated_6840">
+    <value>Referencia de tipo: {0}</value>
+  </data>
+  <data name="Recreated_6841">
+    <value>Referencia de tipo: {0} (el ensamblado de destino no está cargado)</value>
+  </data>
+  <data name="Recreated_6842">
+    <value>Referencias de tipo — {0}</value>
+  </data>
+  <data name="Recreated_6843">
+    <value>Referencias de tipo: {0}</value>
+  </data>
+  <data name="Recreated_6844">
+    <value>Tipos:</value>
+  </data>
+  <data name="Recreated_6845">
+    <value>Tipos: {0}</value>
+  </data>
+  <data name="Recreated_6846">
+    <value>Idioma de la interfaz establecido en el valor predeterminado del sistema operativo.</value>
+  </data>
+  <data name="Recreated_6847">
+    <value>Idioma de la interfaz establecido en {0}.</value>
+  </data>
+  <data name="Recreated_6848" xml:space="preserve">
+    <value>Interfaz: Avalonia 12.2.2
+</value>
+  </data>
+  <data name="Recreated_6849">
+    <value>Deshecho: {0}</value>
+  </data>
+  <data name="Recreated_6850">
+    <value>Cultura desconocida: {0}</value>
+  </data>
+  <data name="Recreated_6851">
+    <value>Idioma desconocido: {0}</value>
+  </data>
+  <data name="Recreated_6852">
+    <value>Entidad de metadatos desconocida.</value>
+  </data>
+  <data name="Recreated_6853">
+    <value>Tema desconocido: {0}</value>
+  </data>
+  <data name="Recreated_6854">
+    <value>Ventana de herramientas desconocida: {0}</value>
+  </data>
+  <data name="Recreated_6855">
+    <value>datos no compatibles</value>
+  </data>
+  <data name="Recreated_6856">
+    <value>flujo de imagen no compatible</value>
+  </data>
+  <data name="Recreated_6857">
+    <value>Solo hacia arriba</value>
+  </data>
+  <data name="Recreated_6858">
+    <value>Actualización disponible: v{0}</value>
+  </data>
+  <data name="Recreated_6859">
+    <value>La actualización v{0} está disponible (ignorada).</value>
+  </data>
+  <data name="Recreated_6860">
+    <value>La actualización v{0} está disponible.</value>
+  </data>
+  <data name="Recreated_6861">
+    <value>Se actualizaron las etiquetas de marcador.</value>
+  </data>
+  <data name="Recreated_6862">
+    <value>Se actualizaron las etiquetas de {0} marcadores.</value>
+  </data>
+  <data name="Recreated_6863">
+    <value>Decoradores en mayúsculas</value>
+  </data>
+  <data name="Recreated_6864">
+    <value>Todo en mayúsculas</value>
+  </data>
+  <data name="Recreated_6865">
+    <value>Dígitos hexadecimales en mayúsculas</value>
+  </data>
+  <data name="Recreated_6866">
+    <value>Palabras clave en mayúsculas</value>
+  </data>
+  <data name="Recreated_6867">
+    <value>Mnemónicos en mayúsculas</value>
+  </data>
+  <data name="Recreated_6868">
+    <value>Prefijos en mayúsculas</value>
+  </data>
+  <data name="Recreated_6869">
+    <value>Registros en mayúsculas</value>
+  </data>
+  <data name="Recreated_6870">
+    <value>Usar dígitos hexadecimales en minúsculas (desplazamiento)</value>
+  </data>
+  <data name="Recreated_6871">
+    <value>Usar dígitos hexadecimales en minúsculas (valores)</value>
+  </data>
+  <data name="Recreated_6872">
+    <value>Usar E/S asignada a memoria al abrir archivos</value>
+  </data>
+  <data name="Recreated_6873">
+    <value>Usar pseudooperaciones</value>
+  </data>
+  <data name="Recreated_6874">
+    <value>Valor / Cadena</value>
+  </data>
+  <data name="Recreated_6875">
+    <value>Formato de valor</value>
+  </data>
+  <data name="Recreated_6876">
+    <value>VB — Avanzado</value>
+  </data>
+  <data name="Recreated_6877">
+    <value>VB — General</value>
+  </data>
+  <data name="Recreated_6878">
+    <value>VB — Barras de desplazamiento</value>
+  </data>
+  <data name="Recreated_6879">
+    <value>VB — Tabulaciones</value>
+  </data>
+  <data name="Recreated_6880">
+    <value>Versión: {0}</value>
+  </data>
+  <data name="Recreated_6881">
+    <value>Desplazamiento vertical</value>
+  </data>
+  <data name="Recreated_6882">
+    <value>Visual Basic</value>
+  </data>
+  <data name="Recreated_6883">
+    <value>Visual Basic interactivo</value>
+  </data>
+  <data name="Recreated_6884">
+    <value>Cuando está deshabilitado (predeterminado), los archivos se leen en memoria; cuando está habilitado, los archivos se asignan a memoria al abrirse.</value>
+  </data>
+  <data name="Recreated_6885">
+    <value>Módulo completo — {0}</value>
+  </data>
+  <data name="Recreated_6886">
+    <value>Integración con el Explorador de Windows (menú contextual "Abrir con dnSpy")</value>
+  </data>
+  <data name="Recreated_6887">
+    <value>La integración con el Explorador de Windows solo se admite en Windows.</value>
+  </data>
+  <data name="Recreated_6888">
+    <value>Glifos visuales de ajuste de línea</value>
+  </data>
+  <data name="Recreated_6889">
+    <value>Está ejecutando la versión más reciente (v{0}).</value>
+  </data>
+  <data name="Recreated_6890">
+    <value>{0:N0} bytes  ·  Vista hexadecimal</value>
+  </data>
+  <data name="Recreated_6891">
+    <value>{0:N0} líneas  ·  BAML descompilado a XAML</value>
+  </data>
+  <data name="Recreated_6892">
+    <value>{0:N0} líneas  ·  Resumen de PE / metadatos</value>
+  </data>
+  <data name="Recreated_6893">
+    <value>{0:N0} líneas  ·  Vista previa del recurso</value>
+  </data>
+  <data name="Recreated_6894">
+    <value>{0} (fila de metadatos {1}; no hay ninguna definición disponible en los ensamblados cargados).</value>
+  </data>
+  <data name="Recreated_6895">
+    <value>{0} bytes</value>
+  </data>
+  <data name="Recreated_6896">
+    <value>Estilo de código {0}</value>
+  </data>
+  <data name="Recreated_6897">
+    <value>Creación de {0} cancelada.</value>
+  </data>
+  <data name="Recreated_6898">
+    <value>Se omitieron {0} elemento(s) soltado(s) por el filtro de elementos arrastrados ({1}).</value>
+  </data>
+  <data name="Recreated_6899">
+    <value>Se omitieron {0} elemento(s) soltado(s) por el filtro de elementos arrastrados.</value>
+  </data>
+  <data name="Recreated_6900">
+    <value>{0} extensión(es) ({1} habilitadas, {2} deshabilitadas), {3} fallidas.</value>
+  </data>
+  <data name="Recreated_6901">
+    <value>{0} extensión(es) cargada(s) desde los ensamblados de extensión integrados y la carpeta de extensiones.</value>
+  </data>
+  <data name="Recreated_6902">
+    <value>Error en {0}: {1}</value>
+  </data>
+  <data name="Recreated_6903">
+    <value>{0} archivo</value>
+  </data>
+  <data name="Recreated_6904">
+    <value>{0} no tiene recursos.</value>
+  </data>
+  <data name="Recreated_6905">
+    <value>{0} no tiene {1}.</value>
+  </data>
+  <data name="Recreated_6906">
+    <value>{0} en {1}. Guarde el ensamblado para conservar el cambio.</value>
+  </data>
+  <data name="Recreated_6907">
+    <value>Se seleccionó {0} Interactive.</value>
+  </data>
+  <data name="Recreated_6908">
+    <value>{0} ya está cargado.</value>
+  </data>
+  <data name="Recreated_6909">
+    <value>{0} solo está en memoria; guárdelo antes de recargarlo.</value>
+  </data>
+  <data name="Recreated_6910">
+    <value>Nombre de {0}:</value>
+  </data>
+  <data name="Recreated_6911">
+    <value>{0} procesos ({1} .NET) · {2} sesión(es)</value>
+  </data>
+  <data name="Recreated_6912">
+    <value>{0} — Avanzado</value>
+  </data>
+  <data name="Recreated_6913">
+    <value>{0} — binario, {1} bytes</value>
+  </data>
+  <data name="Recreated_6914">
+    <value>{0} — imagen, {1} bytes</value>
+  </data>
+  <data name="Recreated_6915">
+    <value>{0} — ImageListStreamer, {1} imagen(es), {2}x{3}</value>
+  </data>
+  <data name="Recreated_6916">
+    <value>{0} — nulo</value>
+  </data>
+  <data name="Recreated_6917">
+    <value>{0} — Barras de desplazamiento</value>
+  </data>
+  <data name="Recreated_6918">
+    <value>{0} — imagen serializada, {1} bytes</value>
+  </data>
+  <data name="Recreated_6919">
+    <value>{0} — cadena, {1} caracteres</value>
+  </data>
+  <data name="Recreated_6920">
+    <value>{0} — Tabulaciones</value>
+  </data>
+  <data name="Recreated_6921">
+    <value>{0} — texto, {1} bytes</value>
+  </data>
+  <data name="Recreated_6922">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="Recreated_6923">
+    <value>{0}/{1} en 0x{2:X}</value>
+  </data>
+  <data name="Recreated_6924">
+    <value>{0}: el host del cuadro de diálogo de metadatos no está asociado.</value>
+  </data>
+  <data name="Recreated_6925">
+    <value>{0}: seleccione primero un nodo adecuado en el Explorador de ensamblados.</value>
+  </data>
+  <data name="Recreated_6926">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Recreated_6927">
+    <value>Idioma del sistema operativo</value>
+  </data>
+  <data name="Recreated_6928">
+    <value>Visor de texto (Visor de documentos)</value>
+  </data>
+  <data name="Recreated_6929">
+    <value>Ventana Salida (Registro)</value>
+  </data>
+  <data name="Recreated_6930">
+    <value>MASM</value>
+  </data>
+  <data name="Recreated_6931">
+    <value>NASM</value>
+  </data>
+  <data name="Recreated_6932">
+    <value>Oscuro</value>
+  </data>
+  <data name="Recreated_6933">
+    <value>Claro</value>
+  </data>
+  <data name="Recreated_6934">
+    <value>Azul</value>
+  </data>
+  <data name="Recreated_6935">
+    <value>Alto contraste</value>
+  </data>
+  <data name="Recreated_6936">
+    <value>Escribir cuerpo que devuelve true</value>
+  </data>
+  <data name="Recreated_6937">
+    <value>Escribir cuerpo que devuelve false</value>
+  </data>
+  <data name="Recreated_6938">
+    <value>Escribir cuerpo vacío</value>
+  </data>
+  <data name="Recreated_6939">
+    <value>Copiar cuerpo del método</value>
+  </data>
+  <data name="Recreated_6940">
+    <value>Pegar cuerpo del método</value>
+  </data>
+  <data name="Recreated_6941">
+    <value>LÍNEA DE COMANDOS</value>
+  </data>
 </root>
