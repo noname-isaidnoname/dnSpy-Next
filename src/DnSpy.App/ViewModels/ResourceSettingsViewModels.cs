@@ -275,7 +275,7 @@ public sealed class ImageListSettingsViewModel : ObservableObject
 	private int _colorDepthIndex;
 	private string _widthText = "16";
 	private string _heightText = "16";
-	private string _transparentColorText = "Transparent";
+	private string _transparentColorText = Localization.T("Transparent");
 	private string? _loadError;
 
 	public ImageListSettingsViewModel(string name = "my.ImageStream", ResourceElementOptions? original = null)
@@ -285,7 +285,7 @@ public sealed class ImageListSettingsViewModel : ObservableObject
 		ColorDepthIndex = 4;
 		WidthText = "16";
 		HeightText = "16";
-		TransparentColorText = "Transparent";
+		TransparentColorText = Localization.T("Transparent");
 		if (original is not null)
 			LoadFrom(original);
 	}
@@ -357,7 +357,7 @@ public sealed class ImageListSettingsViewModel : ObservableObject
 		if (string.IsNullOrWhiteSpace(text))
 			return false;
 		var t = text!.Trim();
-		if (string.Equals(t, "Transparent", StringComparison.OrdinalIgnoreCase))
+		if (string.Equals(t, "Transparent", StringComparison.OrdinalIgnoreCase) || string.Equals(t, Localization.T("Transparent"), StringComparison.OrdinalIgnoreCase))
 		{
 			argb = 0x00FFFFFF;
 			return true;
@@ -373,9 +373,9 @@ public sealed class ImageListSettingsViewModel : ObservableObject
 	public static string FormatColor(uint argb)
 	{
 		if ((argb & 0x00FFFFFF) == 0x00FFFFFF && (argb >> 24) == 0)
-			return "Transparent";
+			return Localization.T("Transparent");
 		if (argb == 0xFFFFFFFF)
-			return "Transparent";
+			return Localization.T("Transparent");
 		var color = Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
 		return color.A == 255
 			? $"#{color.R:X2}{color.G:X2}{color.B:X2}"

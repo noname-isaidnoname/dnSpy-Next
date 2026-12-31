@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using DnSpy.App.Services;
 using DnSpy.Core;
 using DnSpy.Extensions;
 using dnlib.DotNet;
@@ -52,7 +53,7 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 		CanAddGenericTypeVarAlways = canAddGenericTypeVar;
 		CanAddGenericMethodVarAlways = canAddGenericMethodVar;
 		AllowNull = allowNull;
-		Title = title;
+		Title = Localization.T(title);
 		_context = new TypeNameParserContext(_module, ownerType, ownerMethod);
 		FnPtrSignature = new MethodSigCreatorViewModel(assembly, ownerType, ownerMethod, module: _module);
 		ClearCommand = new RelayCommand(Clear, () => TypeSig is not null);
@@ -183,7 +184,7 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 			}
 			else
 			{
-				ErrorMessage = "A type signature is required.";
+				ErrorMessage = Localization.T("A type signature is required.");
 			}
 			return;
 		}
@@ -230,7 +231,7 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 		var value = string.IsNullOrWhiteSpace(text) ? LeafTypeText : text;
 		if (string.IsNullOrWhiteSpace(value))
 		{
-			ErrorMessage = "A type name is required.";
+			ErrorMessage = Localization.T("A type name is required.");
 			return false;
 		}
 		try
@@ -271,13 +272,13 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 	{
 		if (!CanAddGenericTypeVar || OwnerType is null)
 		{
-			ErrorMessage = "The owner type has no generic parameters.";
+			ErrorMessage = Localization.T("The owner type has no generic parameters.");
 			return false;
 		}
 		if (!uint.TryParse((GenericVariableNumberText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ||
 			number >= OwnerType.GenericParameters.Count)
 		{
-			ErrorMessage = "Generic type parameter number is outside the owner type's parameters.";
+			ErrorMessage = Localization.T("Generic type parameter number is outside the owner type's parameters.");
 			return false;
 		}
 		TypeSig = new GenericVar(number, OwnerType);
@@ -288,13 +289,13 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 	{
 		if (!CanAddGenericMethodVar || OwnerMethod is null)
 		{
-			ErrorMessage = "The owner method has no generic parameters.";
+			ErrorMessage = Localization.T("The owner method has no generic parameters.");
 			return false;
 		}
 		if (!uint.TryParse((GenericVariableNumberText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ||
 			number >= OwnerMethod.GenericParameters.Count)
 		{
-			ErrorMessage = "Generic method parameter number is outside the owner method's parameters.";
+			ErrorMessage = Localization.T("Generic method parameter number is outside the owner method's parameters.");
 			return false;
 		}
 		TypeSig = new GenericMVar(number, OwnerMethod);
@@ -319,18 +320,18 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 		var td = tdr.ResolveTypeDef();
 		if (td is null)
 		{
-			ErrorMessage = $"Could not resolve generic type '{value}'.";
+			ErrorMessage = string.Format(Localization.T("Could not resolve generic type '{0}'."), value);
 			return false;
 		}
 		if (td.GenericParameters.Count == 0)
 		{
-			ErrorMessage = $"Type '{td.FullName}' is not generic.";
+			ErrorMessage = string.Format(Localization.T("Type '{0}' is not generic."), td.FullName);
 			return false;
 		}
 		var rawArgs = genericArgumentTypes.ToList();
 		if (rawArgs.Count != td.GenericParameters.Count)
 		{
-			ErrorMessage = $"Type '{td.FullName}' requires {td.GenericParameters.Count} generic argument(s).";
+			ErrorMessage = string.Format(Localization.T("Type '{0}' requires {1} generic argument(s)."), td.FullName, td.GenericParameters.Count);
 			return false;
 		}
 		var args = new List<TypeSig>();
@@ -344,7 +345,7 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 		var corLib = _module.CorLibTypes.GetCorLibTypeSig(tdr);
 		if (corLib is not null)
 		{
-			ErrorMessage = "Generic type cannot be a primitive corlib type.";
+			ErrorMessage = Localization.T("Generic type cannot be a primitive corlib type.");
 			return false;
 		}
 		genericType = td.IsValueType ? new ValueTypeSig(tdr) : new ClassSig(tdr);
@@ -356,7 +357,7 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 	{
 		if (sig is null)
 		{
-			ErrorMessage = "Method signature is required.";
+			ErrorMessage = Localization.T("Method signature is required.");
 			return false;
 		}
 		TypeSig = new FnPtrSig(sig);
@@ -401,7 +402,7 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 			return false;
 		if (!uint.TryParse((ArrayRankText ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var rank) || rank == 0 || rank > 64)
 		{
-			ErrorMessage = "Array rank must be between 1 and 64.";
+			ErrorMessage = Localization.T("Array rank must be between 1 and 64.");
 			return false;
 		}
 		if (!TryParseUIntList(ArraySizesText, out var sizes, out var sizeError))
@@ -416,7 +417,7 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 		}
 		if (sizes.Count > rank || lower.Count > rank)
 		{
-			ErrorMessage = "Array sizes/lower bounds cannot have more entries than the array rank.";
+			ErrorMessage = Localization.T("Array sizes/lower bounds cannot have more entries than the array rank.");
 			return false;
 		}
 		var sig = new ArraySig(TypeSig!, rank);
@@ -439,7 +440,7 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 		{
 			if (!uint.TryParse(part.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
 			{
-				error = $"Invalid array size '{part.Trim()}'.";
+				error = string.Format(Localization.T("Invalid array size '{0}'."), part.Trim());
 				return false;
 			}
 			list.Add(value);
@@ -458,7 +459,7 @@ public sealed class TypeSigCreatorViewModel : ObservableObject
 		{
 			if (!int.TryParse(part.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
 			{
-				error = $"Invalid array lower bound '{part.Trim()}'.";
+				error = string.Format(Localization.T("Invalid array lower bound '{0}'."), part.Trim());
 				return false;
 			}
 			list.Add(value);
@@ -603,13 +604,13 @@ public sealed class MethodSigCreatorViewModel : ObservableObject
 		}
 		catch (TypeNameParseException ex)
 		{
-			error = $"Return type: {ex.Message}";
+			error = string.Format(Localization.T("Return type: {0}"), ex.Message);
 			ErrorMessage = error;
 			return false;
 		}
 		if (!uint.TryParse((GenericParameterCountText ?? "0").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var genCount) || genCount > 0xFFFF)
 		{
-			error = "Generic parameter count must be an unsigned integer.";
+			error = Localization.T("Generic parameter count must be an unsigned integer.");
 			ErrorMessage = error;
 			return false;
 		}
@@ -626,7 +627,7 @@ public sealed class MethodSigCreatorViewModel : ObservableObject
 		{
 			if (!HasThis)
 			{
-				error = "ExplicitThis requires HasThis.";
+				error = Localization.T("ExplicitThis requires HasThis.");
 				ErrorMessage = error;
 				return false;
 			}
@@ -647,7 +648,7 @@ public sealed class MethodSigCreatorViewModel : ObservableObject
 			}
 			catch (TypeNameParseException ex)
 			{
-				error = $"Parameter type: {ex.Message}";
+				error = string.Format(Localization.T("Parameter type: {0}"), ex.Message);
 				ErrorMessage = error;
 				return false;
 			}
@@ -663,7 +664,7 @@ public sealed class MethodSigCreatorViewModel : ObservableObject
 				}
 				catch (TypeNameParseException ex)
 				{
-					error = $"Sentinel parameter type: {ex.Message}";
+					error = string.Format(Localization.T("Sentinel parameter type: {0}"), ex.Message);
 					ErrorMessage = error;
 					return false;
 				}
@@ -822,14 +823,14 @@ public sealed class MemberRefEditorViewModel : ObservableObject
 		}
 		catch (TypeNameParseException ex)
 		{
-			error = $"Parent type: {ex.Message}";
+			error = string.Format(Localization.T("Parent type: {0}"), ex.Message);
 			ErrorMessage = error;
 			return false;
 		}
 		var name = (Name ?? "").Trim();
 		if (name.Length == 0)
 		{
-			error = "MemberRef name cannot be empty.";
+			error = Localization.T("MemberRef name cannot be empty.");
 			ErrorMessage = error;
 			return false;
 		}
@@ -854,7 +855,7 @@ public sealed class MemberRefEditorViewModel : ObservableObject
 		}
 		if (!uint.TryParse((GenericParameterCountText ?? "0").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var genCount) || genCount > 0xFFFF)
 		{
-			error = "Generic parameter count must be an unsigned integer.";
+			error = Localization.T("Generic parameter count must be an unsigned integer.");
 			ErrorMessage = error;
 			return false;
 		}
@@ -863,7 +864,7 @@ public sealed class MemberRefEditorViewModel : ObservableObject
 		{
 			if (!int.TryParse(SentinelParameterIndexText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var s) || s < 0 || s > Parameters.Count)
 			{
-				error = "Sentinel parameter index is outside the parameter list.";
+				error = Localization.T("Sentinel parameter index is outside the parameter list.");
 				ErrorMessage = error;
 				return false;
 			}
@@ -871,7 +872,7 @@ public sealed class MemberRefEditorViewModel : ObservableObject
 		}
 		if (ExplicitThis && !HasThis)
 		{
-			error = "ExplicitThis requires HasThis.";
+			error = Localization.T("ExplicitThis requires HasThis.");
 			ErrorMessage = error;
 			return false;
 		}
@@ -943,14 +944,14 @@ public sealed class MethodSpecEditorViewModel : ObservableObject
 		{
 			if (!uint.TryParse(text[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out token))
 			{
-				error = "Method token must be hexadecimal (0x06000001) or decimal.";
+				error = Localization.T("Method token must be hexadecimal (0x06000001) or decimal.");
 				ErrorMessage = error;
 				return false;
 			}
 		}
 		else if (!uint.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out token))
 		{
-			error = "Method token is required.";
+			error = Localization.T("Method token is required.");
 			ErrorMessage = error;
 			return false;
 		}
@@ -964,7 +965,7 @@ public sealed class MethodSpecEditorViewModel : ObservableObject
 		};
 		if (resolved is null || methodSig is null)
 		{
-			error = $"Token 0x{token:X8} is not a method or MemberRef.";
+			error = string.Format(Localization.T("Token 0x{0} is not a method or MemberRef."), token.ToString("X8", CultureInfo.InvariantCulture));
 			ErrorMessage = error;
 			return false;
 		}
@@ -976,20 +977,20 @@ public sealed class MethodSpecEditorViewModel : ObservableObject
 			}
 			catch (TypeNameParseException ex)
 			{
-				error = $"Generic argument: {ex.Message}";
+				error = string.Format(Localization.T("Generic argument: {0}"), ex.Message);
 				ErrorMessage = error;
 				return false;
 			}
 		}
 		if (methodSig.GenParamCount > 0 && GenericArguments.Count != methodSig.GenParamCount)
 		{
-			error = $"Method expects {methodSig.GenParamCount} generic argument(s).";
+			error = string.Format(Localization.T("Method expects {0} generic argument(s)."), methodSig.GenParamCount);
 			ErrorMessage = error;
 			return false;
 		}
 		if (GenericArguments.Count == 0)
 		{
-			error = "At least one generic argument is required.";
+			error = Localization.T("At least one generic argument is required.");
 			ErrorMessage = error;
 			return false;
 		}
@@ -1019,7 +1020,7 @@ public sealed class TypeSpecEditorViewModel : ObservableObject
 		_assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
 		options ??= new TypeSpecEditOptions();
 		_existingToken = options.ExistingToken;
-		TypeSigEditor = new TypeSigCreatorViewModel(assembly, ownerType, ownerMethod, module: module, title: "Create TypeSpec")
+		TypeSigEditor = new TypeSigCreatorViewModel(assembly, ownerType, ownerMethod, module: module, title: Localization.T("Create TypeSpec"))
 		{
 			TypeText = options.Signature,
 		};

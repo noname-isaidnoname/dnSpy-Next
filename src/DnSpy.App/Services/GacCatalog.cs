@@ -29,11 +29,11 @@ public sealed class GacCatalogEntry
     public string DisplayName => string.IsNullOrEmpty(Version) ? Name : $"{Name} ({Version})";
     public string SourceLabel => Source switch
     {
-        GacAssemblySource.ClassicGac => "GAC (.NET Framework)",
-        GacAssemblySource.SharedFramework => "Shared framework",
-        GacAssemblySource.ReferenceAssembly => "Reference assembly",
-        GacAssemblySource.FileList => "File list",
-        _ => "Runtime",
+        GacAssemblySource.ClassicGac => Localization.T("GAC (.NET Framework)"),
+        GacAssemblySource.SharedFramework => Localization.T("Shared framework"),
+        GacAssemblySource.ReferenceAssembly => Localization.T("Reference assembly"),
+        GacAssemblySource.FileList => Localization.T("File list"),
+        _ => Localization.T("Runtime"),
     };
 }
 
@@ -250,7 +250,7 @@ public static class GacCatalog
             Path = path,
             Source = source,
             Company = string.IsNullOrWhiteSpace(company) && !string.IsNullOrWhiteSpace(publicKeyToken)
-                ? "Public key token " + publicKeyToken
+                ? string.Format(Localization.T("Public key token {0}"), publicKeyToken)
                 : company,
             FileVersion = fileVersion,
         };
@@ -472,7 +472,7 @@ public static class GacCatalog
             if (files.Count == 0)
                 continue;
             var rootName = Path.GetFileName(group.Key);
-            var name = string.IsNullOrWhiteSpace(rootName) ? "GAC (.NET Framework)" : $"GAC {rootName} (.NET Framework)";
+            var name = string.IsNullOrWhiteSpace(rootName) ? Localization.T("GAC (.NET Framework)") : string.Format(Localization.T("GAC {0} (.NET Framework)"), rootName);
             var unique = name;
             var i = 2;
             while (!seenNames.Add(unique))

@@ -184,9 +184,9 @@ public sealed partial class MainWindowViewModel
     public HexColumnLineKind HexColumnGroupLine0 { get => (HexColumnLineKind)_hexColumnGroupLine0Index; set => HexColumnGroupLine0Index = (int)value; }
     public HexColumnLineKind HexColumnGroupLine1 { get => (HexColumnLineKind)_hexColumnGroupLine1Index; set => HexColumnGroupLine1Index = (int)value; }
 
-    public IReadOnlyList<string> HexBytesPerRowItems { get; } = HexFormatCatalog.BytesPerLineChoices.Select(c => c.Text).ToArray();
-    public IReadOnlyList<string> HexOffsetFormatItems { get; } = HexFormatCatalog.OffsetFormatList.Select(c => c.Text).ToArray();
-    public IReadOnlyList<string> HexValueFormatItems { get; } = HexFormatCatalog.ValueFormatList.Select(c => c.Text).ToArray();
+    public IReadOnlyList<string> HexBytesPerRowItems { get; } = HexFormatCatalog.BytesPerLineChoices.Select(c => Localization.T(c.Text)).ToArray();
+    public IReadOnlyList<string> HexOffsetFormatItems { get; } = HexFormatCatalog.OffsetFormatList.Select(c => Localization.T(c.Text)).ToArray();
+    public IReadOnlyList<string> HexValueFormatItems { get; } = HexFormatCatalog.ValueFormatList.Select(c => Localization.T(c.Text)).ToArray();
     public IReadOnlyList<string> HexGroupSizeItems { get; } = new[] { "1", "2", "4", "8", "16", "32", "64" };
 
     public int HexBytesPerRowIndex

@@ -33,9 +33,9 @@ public sealed class DocumentSaver
             return true;
         var count = dirtyDocs.Count + dirtyAssemblies.Count;
         var message = count == 1
-            ? "The file hasn't been saved yet. Do you want to save it before continuing?"
-            : "The files haven't been saved yet. Do you want to save them before continuing?";
-        var action = await _vm.Dialogs.AskSaveChangesAsync("Save Changes", message);
+            ? Localization.T("The file hasn't been saved yet. Do you want to save it before continuing?")
+            : Localization.T("The files haven't been saved yet. Do you want to save them before continuing?");
+        var action = await _vm.Dialogs.AskSaveChangesAsync(Localization.T("Save Changes"), message);
         return action switch
         {
             UnsavedChangesAction.Cancel => false,

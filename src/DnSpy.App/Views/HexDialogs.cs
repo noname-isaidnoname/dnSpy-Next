@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DnSpy.App.Controls;
+using DnSpy.App.Services;
 using DnSpy.Core;
 
 namespace DnSpy.App.Views;
@@ -34,7 +35,7 @@ public sealed class HexGoToMetadataDialog : Window
 
 	public HexGoToMetadataDialog(HexDocument? document, HexStructureMap? map, LoadedAssembly? assembly = null, long currentOffset = 0)
 	{
-		Title = "Go to Metadata";
+		Title = Localization.T("Go to Metadata");
 		Width = 460;
 		Height = 250;
 		CanResize = false;
@@ -45,12 +46,12 @@ public sealed class HexGoToMetadataDialog : Window
 		_bytes = document?.Bytes;
 		_currentOffset = currentOffset;
 
-		_modeBox = new ComboBox { ItemsSource = ModeNames, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
-		_valueBox = new TextBox { PlaceholderText = "Token, offset, index or RVA", HorizontalAlignment = HorizontalAlignment.Stretch };
+		_modeBox = new ComboBox { ItemsSource = ModeNames.Select(Localization.T).ToArray(), SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+		_valueBox = new TextBox { PlaceholderText = Localization.T("Token, offset, index or RVA"), HorizontalAlignment = HorizontalAlignment.Stretch };
 		_infoText = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray };
 		_errorText = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.OrangeRed, IsVisible = false };
-		_okButton = new Button { Content = "OK", IsDefault = true, MinWidth = 80 };
-		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 80 };
+		_okButton = new Button { Content = Localization.T("OK"), IsDefault = true, MinWidth = 80 };
+		var cancelButton = new Button { Content = Localization.T("Cancel"), IsCancel = true, MinWidth = 80 };
 		_okButton.Click += (_, _) => TryAccept();
 		cancelButton.Click += (_, _) => Close();
 		_modeBox.SelectionChanged += (_, _) => UpdateForMode();
@@ -59,13 +60,13 @@ public sealed class HexGoToMetadataDialog : Window
 
 		var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto"), Margin = new Thickness(14), RowSpacing = 8 };
 		var modeRow = new Grid { ColumnDefinitions = new ColumnDefinitions("110,*"), ColumnSpacing = 8 };
-		modeRow.Children.Add(new TextBlock { Text = "Kind", VerticalAlignment = VerticalAlignment.Center });
+		modeRow.Children.Add(new TextBlock { Text = Localization.T("Kind"), VerticalAlignment = VerticalAlignment.Center });
 		Grid.SetColumn(_modeBox, 1);
 		modeRow.Children.Add(_modeBox);
 		Grid.SetRow(modeRow, 0);
 		grid.Children.Add(modeRow);
 		var valueRow = new Grid { ColumnDefinitions = new ColumnDefinitions("110,*"), ColumnSpacing = 8 };
-		valueRow.Children.Add(new TextBlock { Text = "Value", VerticalAlignment = VerticalAlignment.Center });
+		valueRow.Children.Add(new TextBlock { Text = Localization.T("Value"), VerticalAlignment = VerticalAlignment.Center });
 		Grid.SetColumn(_valueBox, 1);
 		valueRow.Children.Add(_valueBox);
 		Grid.SetRow(valueRow, 1);
@@ -112,12 +113,12 @@ public sealed class HexGoToMetadataDialog : Window
 	{
 		switch (ModeName)
 		{
-			case "#Blob": _valueBox.PlaceholderText = "#Blob heap offset (e.g. 0x12)"; break;
-			case "#Strings": _valueBox.PlaceholderText = "#Strings heap offset (e.g. 0x12)"; break;
-			case "#US": _valueBox.PlaceholderText = "#US heap offset or 0x70 token"; break;
-			case "#GUID": _valueBox.PlaceholderText = "#GUID heap index (1-based)"; break;
-			case "Method Body (Member RVA)": _valueBox.PlaceholderText = "MethodDef/FieldRVA token (e.g. 0x06000001)"; break;
-			default: _valueBox.PlaceholderText = "Metadata token / table row (e.g. 0x02000001 or TypeDef 1)"; break;
+			case "#Blob": _valueBox.PlaceholderText = Localization.T("#Blob heap offset (e.g. 0x12)"); break;
+			case "#Strings": _valueBox.PlaceholderText = Localization.T("#Strings heap offset (e.g. 0x12)"); break;
+			case "#US": _valueBox.PlaceholderText = Localization.T("#US heap offset or 0x70 token"); break;
+			case "#GUID": _valueBox.PlaceholderText = Localization.T("#GUID heap index (1-based)"); break;
+			case "Method Body (Member RVA)": _valueBox.PlaceholderText = Localization.T("MethodDef/FieldRVA token (e.g. 0x06000001)"); break;
+			default: _valueBox.PlaceholderText = Localization.T("Metadata token / table row (e.g. 0x02000001 or TypeDef 1)"); break;
 		}
 		UpdateValidation();
 	}
@@ -135,14 +136,14 @@ public sealed class HexGoToMetadataDialog : Window
 		ResultLength = 0;
 		if (_document is null || _bytes is null || _map is null)
 		{
-			ValidationError = "No hex document.";
+			ValidationError = Localization.T("No hex document.");
 			ShowError();
 			return false;
 		}
 		string text = ValueText.Trim();
 		if (text.Length == 0)
 		{
-			ValidationError = "Enter a value.";
+			ValidationError = Localization.T("Enter a value.");
 			ShowError();
 			return false;
 		}
@@ -158,39 +159,39 @@ public sealed class HexGoToMetadataDialog : Window
 						ResultLength = 1;
 						return Success(desc);
 					}
-					ValidationError = "Invalid metadata token or table row.";
+					ValidationError = Localization.T("Invalid metadata token or table row.");
 					ShowError();
 					return false;
 				}
 				if (!_map.TryTokenRowOffset(token, out long rowOffset))
 				{
-					ValidationError = $"Token 0x{token:X8} was not found in this image.";
+					ValidationError = string.Format(Localization.T("Token 0x{0} was not found in this image."), token.ToString("X8", CultureInfo.InvariantCulture));
 					ShowError();
 					return false;
 				}
 				if (!_map.TryGetTableInfo((dnlib.DotNet.MD.Table)(token >> 24), out var table) ||
 					!_map.TryGetTableRowOffset(table.Table, token & 0x00FFFFFF, out rowOffset, out int rowSize))
 				{
-					ValidationError = $"Token 0x{token:X8} was not found in this image.";
+					ValidationError = string.Format(Localization.T("Token 0x{0} was not found in this image."), token.ToString("X8", CultureInfo.InvariantCulture));
 					ShowError();
 					return false;
 				}
 				ResultOffset = rowOffset;
 				ResultLength = rowSize;
-				return Success($"{table.Name} row {token & 0x00FFFFFF} (0x{rowOffset:X})");
+				return Success(string.Format(Localization.T("{0} row {1} (0x{2})"), table.Name, token & 0x00FFFFFF, rowOffset.ToString("X", CultureInfo.InvariantCulture)));
 			}
 			case "Method Body (Member RVA)":
 			{
 				if (!TryParseUInt(text, out uint token))
 				{
-					ValidationError = "Invalid metadata token.";
+					ValidationError = Localization.T("Invalid metadata token.");
 					ShowError();
 					return false;
 				}
 				var tableId = (dnlib.DotNet.MD.Table)(token >> 24);
 				if (tableId != dnlib.DotNet.MD.Table.Method && tableId != dnlib.DotNet.MD.Table.FieldRVA)
 				{
-					ValidationError = "Token must be a MethodDef or FieldRVA token.";
+					ValidationError = Localization.T("Token must be a MethodDef or FieldRVA token.");
 					ShowError();
 					return false;
 				}
@@ -198,27 +199,27 @@ public sealed class HexGoToMetadataDialog : Window
 				if (!_map.TryGetTableRowOffset(tableId, rid, out long rowOffset, out int rowSize) ||
 					rowOffset < 0 || rowOffset + 4 > _bytes.Length)
 				{
-					ValidationError = $"Token 0x{token:X8} was not found in this image.";
+					ValidationError = string.Format(Localization.T("Token 0x{0} was not found in this image."), token.ToString("X8", CultureInfo.InvariantCulture));
 					ShowError();
 					return false;
 				}
 				uint rva = BitConverter.ToUInt32(_bytes, (int)rowOffset);
 				if (rva == 0)
 				{
-					ValidationError = "The member has no RVA/body.";
+					ValidationError = Localization.T("The member has no RVA/body.");
 					ShowError();
 					return false;
 				}
 				long target = HexAddressing.RvaToFileOffset(_bytes, rva);
 				if (target < 0 || target >= _bytes.Length)
 				{
-					ValidationError = "The member RVA does not map into this file.";
+					ValidationError = Localization.T("The member RVA does not map into this file.");
 					ShowError();
 					return false;
 				}
 				ResultOffset = target;
 				ResultLength = 0;
-				return Success($"RVA 0x{rva:X} -> 0x{target:X}");
+				return Success(string.Format(Localization.T("RVA 0x{0} -> 0x{1}"), rva.ToString("X", CultureInfo.InvariantCulture), target.ToString("X", CultureInfo.InvariantCulture)));
 			}
 			case "#Blob":
 			case "#Strings":
@@ -226,7 +227,7 @@ public sealed class HexGoToMetadataDialog : Window
 			{
 				if (!TryParseUInt(text, out uint value))
 				{
-					ValidationError = "Invalid heap offset.";
+					ValidationError = Localization.T("Invalid heap offset.");
 					ShowError();
 					return false;
 				}
@@ -235,34 +236,34 @@ public sealed class HexGoToMetadataDialog : Window
 					value &= 0x00FFFFFF;
 				if (!_map.TryGetHeap(heap, out long start, out long length) || value >= length)
 				{
-					ValidationError = $"{heap} offset 0x{value:X} is outside the heap.";
+					ValidationError = string.Format(Localization.T("{0} offset 0x{1} is outside the heap."), heap, value.ToString("X", CultureInfo.InvariantCulture));
 					ShowError();
 					return false;
 				}
 				ResultOffset = start + value;
 				ResultLength = 0;
-				return Success($"{heap} + 0x{value:X} -> 0x{ResultOffset:X}");
+				return Success(string.Format(Localization.T("{0} + 0x{1} -> 0x{2}"), heap, value.ToString("X", CultureInfo.InvariantCulture), ResultOffset.ToString("X", CultureInfo.InvariantCulture)));
 			}
 			case "#GUID":
 			{
 				if (!TryParseUInt(text, out uint index) || index == 0)
 				{
-					ValidationError = "GUID index must be a positive integer.";
+					ValidationError = Localization.T("GUID index must be a positive integer.");
 					ShowError();
 					return false;
 				}
 				if (!_map.TryGetHeap("#GUID", out long start, out long length) || (long)(index - 1) * 16 + 16 > length)
 				{
-					ValidationError = $"GUID index {index} is outside the #GUID heap.";
+					ValidationError = string.Format(Localization.T("GUID index {0} is outside the #GUID heap."), index);
 					ShowError();
 					return false;
 				}
 				ResultOffset = start + (long)(index - 1) * 16;
 				ResultLength = 16;
-				return Success($"#GUID[{index}] -> 0x{ResultOffset:X}");
+				return Success(string.Format(Localization.T("#GUID[{0}] -> 0x{1}"), index, ResultOffset.ToString("X", CultureInfo.InvariantCulture)));
 			}
 			default:
-				ValidationError = "Unsupported metadata kind.";
+				ValidationError = Localization.T("Unsupported metadata kind.");
 				ShowError();
 				return false;
 		}
@@ -279,7 +280,7 @@ public sealed class HexGoToMetadataDialog : Window
 
 	private void ShowError()
 	{
-		_errorText.Text = ValidationError ?? "Invalid value.";
+		_errorText.Text = ValidationError ?? Localization.T("Invalid value.");
 		_errorText.IsVisible = true;
 		_infoText.Text = string.Empty;
 		_okButton.IsEnabled = false;
@@ -341,7 +342,7 @@ public sealed class HexSelectDialog : Window
 
 	private HexSelectDialog(byte[]? bytes, long documentLength, long currentOffset)
 	{
-		Title = "Select";
+		Title = Localization.T("Select");
 		Width = 520;
 		Height = 230;
 		CanResize = false;
@@ -351,14 +352,14 @@ public sealed class HexSelectDialog : Window
 		_documentLength = documentLength;
 		_currentOffset = currentOffset;
 
-		_positionModeBox = new ComboBox { ItemsSource = PositionModeNames, SelectedIndex = 0, Width = 160 };
-		_lengthModeBox = new ComboBox { ItemsSource = LengthModeNames, SelectedIndex = 1, Width = 160 };
-		_startBox = new TextBox { PlaceholderText = "Start (decimal or 0x hex)", HorizontalAlignment = HorizontalAlignment.Stretch };
-		_endBox = new TextBox { PlaceholderText = "End position or length", HorizontalAlignment = HorizontalAlignment.Stretch };
+		_positionModeBox = new ComboBox { ItemsSource = PositionModeNames.Select(Localization.T).ToArray(), SelectedIndex = 0, Width = 160 };
+		_lengthModeBox = new ComboBox { ItemsSource = LengthModeNames.Select(Localization.T).ToArray(), SelectedIndex = 1, Width = 160 };
+		_startBox = new TextBox { PlaceholderText = Localization.T("Start (decimal or 0x hex)"), HorizontalAlignment = HorizontalAlignment.Stretch };
+		_endBox = new TextBox { PlaceholderText = Localization.T("End position or length"), HorizontalAlignment = HorizontalAlignment.Stretch };
 		_infoText = new TextBlock { Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap };
 		_errorText = new TextBlock { Foreground = Brushes.OrangeRed, TextWrapping = TextWrapping.Wrap, IsVisible = false };
-		_okButton = new Button { Content = "OK", IsDefault = true, MinWidth = 80 };
-		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 80 };
+		_okButton = new Button { Content = Localization.T("OK"), IsDefault = true, MinWidth = 80 };
+		var cancelButton = new Button { Content = Localization.T("Cancel"), IsCancel = true, MinWidth = 80 };
 		_okButton.Click += (_, _) => TryAccept();
 		cancelButton.Click += (_, _) => Close();
 		_positionModeBox.SelectionChanged += (_, _) => UpdateValidation();
@@ -368,20 +369,20 @@ public sealed class HexSelectDialog : Window
 
 		var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,Auto"), Margin = new Thickness(14), RowSpacing = 8 };
 		var modeRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-		modeRow.Children.Add(new TextBlock { Text = "Position", Width = 70, VerticalAlignment = VerticalAlignment.Center });
+		modeRow.Children.Add(new TextBlock { Text = Localization.T("Position"), Width = 70, VerticalAlignment = VerticalAlignment.Center });
 		modeRow.Children.Add(_positionModeBox);
-		modeRow.Children.Add(new TextBlock { Text = "End", Width = 36, VerticalAlignment = VerticalAlignment.Center });
+		modeRow.Children.Add(new TextBlock { Text = Localization.T("End"), Width = 36, VerticalAlignment = VerticalAlignment.Center });
 		modeRow.Children.Add(_lengthModeBox);
 		Grid.SetRow(modeRow, 0);
 		grid.Children.Add(modeRow);
 		var startRow = new Grid { ColumnDefinitions = new ColumnDefinitions("70,*") };
-		startRow.Children.Add(new TextBlock { Text = "Start", VerticalAlignment = VerticalAlignment.Center });
+		startRow.Children.Add(new TextBlock { Text = Localization.T("Start"), VerticalAlignment = VerticalAlignment.Center });
 		Grid.SetColumn(_startBox, 1);
 		startRow.Children.Add(_startBox);
 		Grid.SetRow(startRow, 1);
 		grid.Children.Add(startRow);
 		var endRow = new Grid { ColumnDefinitions = new ColumnDefinitions("70,*") };
-		endRow.Children.Add(new TextBlock { Text = "End", VerticalAlignment = VerticalAlignment.Center });
+		endRow.Children.Add(new TextBlock { Text = Localization.T("End"), VerticalAlignment = VerticalAlignment.Center });
 		Grid.SetColumn(_endBox, 1);
 		endRow.Children.Add(_endBox);
 		Grid.SetRow(endRow, 2);
@@ -445,19 +446,19 @@ public sealed class HexSelectDialog : Window
 		ResultLength = 0;
 		if (_documentLength <= 0)
 		{
-			ValidationError = "No hex document.";
+			ValidationError = Localization.T("No hex document.");
 			ShowError();
 			return false;
 		}
 		if (!HexGoToMetadataDialog.TryParseLong(StartText, out long startValue) || startValue < 0)
 		{
-			ValidationError = "Enter a valid start position.";
+			ValidationError = Localization.T("Enter a valid start position.");
 			ShowError();
 			return false;
 		}
 		if (!HexGoToMetadataDialog.TryParseLong(EndText, out long endValue) || endValue < 0)
 		{
-			ValidationError = "Enter a valid end position or length.";
+			ValidationError = Localization.T("Enter a valid end position or length.");
 			ShowError();
 			return false;
 		}
@@ -467,7 +468,7 @@ public sealed class HexSelectDialog : Window
 		{
 			if (endValue <= 0)
 			{
-				ValidationError = "Length must be positive.";
+				ValidationError = Localization.T("Length must be positive.");
 				ShowError();
 				return false;
 			}
@@ -479,13 +480,13 @@ public sealed class HexSelectDialog : Window
 		}
 		if (start < 0 || start >= _documentLength)
 		{
-			ValidationError = $"Start offset 0x{start:X} is outside the document (length 0x{_documentLength:X}).";
+			ValidationError = string.Format(Localization.T("Start offset 0x{0} is outside the document (length 0x{1})."), start.ToString("X", CultureInfo.InvariantCulture), _documentLength.ToString("X", CultureInfo.InvariantCulture));
 			ShowError();
 			return false;
 		}
 		if (endInclusive < start)
 		{
-			ValidationError = "End position must be at or after the start position.";
+			ValidationError = Localization.T("End position must be at or after the start position.");
 			ShowError();
 			return false;
 		}
@@ -495,7 +496,7 @@ public sealed class HexSelectDialog : Window
 		ResultLength = endInclusive - start + 1;
 		ValidationError = null;
 		_errorText.IsVisible = false;
-		_infoText.Text = $"Select 0x{ResultOffset:X}..0x{ResultOffset + ResultLength - 1:X} ({ResultLength} bytes)";
+		_infoText.Text = string.Format(Localization.T("Select 0x{0}..0x{1} ({2} bytes)"), ResultOffset.ToString("X", CultureInfo.InvariantCulture), (ResultOffset + ResultLength - 1).ToString("X", CultureInfo.InvariantCulture), ResultLength);
 		_okButton.IsEnabled = true;
 		return true;
 	}
@@ -515,7 +516,7 @@ public sealed class HexSelectDialog : Window
 
 	private void ShowError()
 	{
-		ValidationError ??= "Invalid selection.";
+		ValidationError ??= Localization.T("Invalid selection.");
 		_errorText.Text = ValidationError;
 		_errorText.IsVisible = true;
 		_infoText.Text = string.Empty;
@@ -553,7 +554,7 @@ public sealed class HexLocalSettingsDialog : Window
 	{
 		current ??= new HexLocalSettings();
 		_original = current;
-		Title = "Local Hex Editor Settings";
+		Title = Localization.T("Local Hex Editor Settings");
 		Width = 560;
 		Height = 360;
 		CanResize = false;
@@ -567,27 +568,27 @@ public sealed class HexLocalSettingsDialog : Window
 		_bytesPerLineBox = new ComboBox
 		{
 			IsEditable = true,
-			ItemsSource = HexFormatCatalog.BytesPerLineChoices.Select(c => c.Text).ToArray(),
-			Text = current.BytesPerLine == 0 ? "Fit to width" : current.BytesPerLine.ToString(CultureInfo.InvariantCulture),
+			ItemsSource = HexFormatCatalog.BytesPerLineChoices.Select(c => c.Bytes == 0 ? Localization.T("Fit to width") : c.Text).ToArray(),
+			Text = current.BytesPerLine == 0 ? Localization.T("Fit to width") : current.BytesPerLine.ToString(CultureInfo.InvariantCulture),
 			HorizontalAlignment = HorizontalAlignment.Stretch,
 		};
 		_valueFormatBox = new ComboBox
 		{
-			ItemsSource = HexFormatCatalog.ValueFormatList.Select(v => v.Text).ToArray(),
+			ItemsSource = HexFormatCatalog.ValueFormatList.Select(v => Localization.T(v.Text)).ToArray(),
 			SelectedIndex = HexFormatCatalog.IndexOfValueFormat(current.ValueFormat),
 			HorizontalAlignment = HorizontalAlignment.Stretch,
 		};
-		_showOffsetBox = new CheckBox { Content = "Show Offset", IsChecked = current.ShowOffsetColumn };
-		_showValuesBox = new CheckBox { Content = "Show Values", IsChecked = current.ShowValuesColumn };
-		_showAsciiBox = new CheckBox { Content = "Show ASCII", IsChecked = current.ShowAsciiColumn };
-		_relativeBox = new CheckBox { Content = "Use Relative Offsets", IsChecked = current.UseRelativePositions };
-		ToolTip.SetTip(_baseBox, "This value is added to the start offset before it is shown on the screen");
-		ToolTip.SetTip(_relativeBox, "All offsets are relative to the start offset");
+		_showOffsetBox = new CheckBox { Content = Localization.T("Show Offset"), IsChecked = current.ShowOffsetColumn };
+		_showValuesBox = new CheckBox { Content = Localization.T("Show Values"), IsChecked = current.ShowValuesColumn };
+		_showAsciiBox = new CheckBox { Content = Localization.T("Show ASCII"), IsChecked = current.ShowAsciiColumn };
+		_relativeBox = new CheckBox { Content = Localization.T("Use Relative Offsets"), IsChecked = current.UseRelativePositions };
+		ToolTip.SetTip(_baseBox, Localization.T("This value is added to the start offset before it is shown on the screen"));
+		ToolTip.SetTip(_relativeBox, Localization.T("All offsets are relative to the start offset"));
 		_errorText = new TextBlock { Foreground = Brushes.OrangeRed, TextWrapping = TextWrapping.Wrap, IsVisible = false };
-		_okButton = new Button { Content = "OK", IsDefault = true, MinWidth = 80 };
-		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 80 };
-		var defaultsButton = new Button { Content = "Default Settings", MinWidth = 110 };
-		var resetButton = new Button { Content = "Reset", MinWidth = 70 };
+		_okButton = new Button { Content = Localization.T("OK"), IsDefault = true, MinWidth = 80 };
+		var cancelButton = new Button { Content = Localization.T("Cancel"), IsCancel = true, MinWidth = 80 };
+		var defaultsButton = new Button { Content = Localization.T("Default Settings"), MinWidth = 110 };
+		var resetButton = new Button { Content = Localization.T("Reset"), MinWidth = 70 };
 		_okButton.Click += (_, _) => TryAccept();
 		cancelButton.Click += (_, _) => Close();
 		defaultsButton.Click += (_, _) => ApplySettings(DefaultSettings(_original.EndPosition));
@@ -607,12 +608,12 @@ public sealed class HexLocalSettingsDialog : Window
 			Grid.SetRow(g, row);
 			grid.Children.Add(g);
 		}
-		AddRow(0, "Start Offset", _startBox);
-		AddRow(1, "End Offset", _endBox);
-		AddRow(2, "Base Offset", _baseBox);
-		AddRow(3, "Offset Bit Size", _bitSizeBox);
-		AddRow(4, "Bytes per Line", _bytesPerLineBox);
-		AddRow(5, "Value Format", _valueFormatBox);
+		AddRow(0, Localization.T("Start Offset"), _startBox);
+		AddRow(1, Localization.T("End Offset"), _endBox);
+		AddRow(2, Localization.T("Base Offset"), _baseBox);
+		AddRow(3, Localization.T("Offset Bit Size"), _bitSizeBox);
+		AddRow(4, Localization.T("Bytes per Line"), _bytesPerLineBox);
+		AddRow(5, Localization.T("Value Format"), _valueFormatBox);
 		var checks = new WrapPanel { Orientation = Orientation.Horizontal };
 		checks.Children.Add(_showOffsetBox);
 		checks.Children.Add(_showValuesBox);
@@ -673,7 +674,7 @@ public sealed class HexLocalSettingsDialog : Window
 		EndText = FormatHexOrDec(settings.EndPosition);
 		BaseText = FormatHexOrDec(settings.BasePosition);
 		OffsetBitSizeText = settings.OffsetBitSize.ToString(CultureInfo.InvariantCulture);
-		BytesPerLineText = settings.BytesPerLine == 0 ? "Fit to width" : settings.BytesPerLine.ToString(CultureInfo.InvariantCulture);
+		BytesPerLineText = settings.BytesPerLine == 0 ? Localization.T("Fit to width") : settings.BytesPerLine.ToString(CultureInfo.InvariantCulture);
 		ValueFormatIndex = HexFormatCatalog.IndexOfValueFormat(settings.ValueFormat);
 		ShowOffsetColumn = settings.ShowOffsetColumn;
 		ShowValuesColumn = settings.ShowValuesColumn;
@@ -690,7 +691,7 @@ public sealed class HexLocalSettingsDialog : Window
 	private static bool TryParseBytesPerLine(string text, out int value)
 	{
 		text = text.Trim();
-		if (text.StartsWith("Fit", StringComparison.OrdinalIgnoreCase))
+		if (text.StartsWith("Fit", StringComparison.OrdinalIgnoreCase) || text.StartsWith(Localization.T("Fit to width"), StringComparison.OrdinalIgnoreCase))
 		{
 			value = 0;
 			return true;
@@ -710,17 +711,17 @@ public sealed class HexLocalSettingsDialog : Window
 		if (!TryParseOffset(StartText, out long start) || !TryParseOffset(EndText, out long end) ||
 			!TryParseOffset(BaseText, out long basePos))
 		{
-			return Fail("Offsets must be non-negative decimal or 0x-prefixed hexadecimal numbers.");
+			return Fail(Localization.T("Offsets must be non-negative decimal or 0x-prefixed hexadecimal numbers."));
 		}
 		if (end < start)
-			return Fail("End offset must be greater than or equal to the start offset.");
+			return Fail(Localization.T("End offset must be greater than or equal to the start offset."));
 		if (!int.TryParse(OffsetBitSizeText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int bitSize) ||
 			bitSize < 0 || bitSize > 64)
-			return Fail("Offset bit size must be between 0 and 64.");
+			return Fail(Localization.T("Offset bit size must be between 0 and 64."));
 		if (!TryParseBytesPerLine(BytesPerLineText, out int bytesPerLine))
-			return Fail("Bytes per line must be Fit to width, 8, 16, 32, 48, 64 or a value between 0 and 1024.");
+			return Fail(Localization.T("Bytes per line must be Fit to width, 8, 16, 32, 48, 64 or a value between 0 and 1024."));
 		if (ValueFormatIndex < 0 || ValueFormatIndex >= HexFormatCatalog.ValueFormatList.Length)
-			return Fail("Select a value format.");
+			return Fail(Localization.T("Select a value format."));
 		ValidationError = null;
 		_errorText.IsVisible = false;
 		_okButton.IsEnabled = true;

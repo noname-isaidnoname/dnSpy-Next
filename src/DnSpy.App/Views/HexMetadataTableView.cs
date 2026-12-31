@@ -156,15 +156,15 @@ public sealed class HexMetadataTableView : UserControl
 
 	private static Button MakeButton(string label, string tooltip, Func<Task> action)
 	{
-		var button = new Button { Content = label, MinHeight = 26, Padding = new Thickness(8, 2), FontSize = 12 };
-		ToolTip.SetTip(button, tooltip);
+		var button = new Button { Content = Localization.T(label), MinHeight = 26, Padding = new Thickness(8, 2), FontSize = 12 };
+		ToolTip.SetTip(button, Localization.T(tooltip));
 		button.Click += async (_, _) => await action();
 		return button;
 	}
 
 	private static MenuItem MakeMenuItem(string header, string gesture, Func<Task> action)
 	{
-		var item = new MenuItem { Header = header };
+		var item = new MenuItem { Header = Localization.T(header) };
 		item.Click += async (_, _) => await action();
 		return item;
 	}
@@ -196,7 +196,7 @@ public sealed class HexMetadataTableView : UserControl
 		if (_suppressTableCombo || _model is null)
 			return;
 		if (_tableCombo.SelectedItem is string name && _model.SelectTable(name))
-			SetStatus($"Table {name} ({_model.RowCount} rows)");
+			SetStatus(string.Format(Localization.T("Table {0} ({1} rows)"), name, _model.RowCount));
 	}
 
 	/// <summary>Selects a metadata table by name.</summary>
@@ -207,7 +207,7 @@ public sealed class HexMetadataTableView : UserControl
 		_suppressTableCombo = true;
 		try { _tableCombo.SelectedItem = _model.TableName; }
 		finally { _suppressTableCombo = false; }
-		SetStatus($"Table {_model.TableName} ({_model.RowCount} rows)");
+		SetStatus(string.Format(Localization.T("Table {0} ({1} rows)"), _model.TableName, _model.RowCount));
 		return true;
 	}
 
@@ -281,13 +281,13 @@ public sealed class HexMetadataTableView : UserControl
 			_headerGrid.Children.Add(tb);
 			total += w;
 		}
-		AddHeader("RID", "RID");
-		AddHeader("Token", "Token");
-		AddHeader("Offset", "Offset");
+		AddHeader(Localization.T("RID"), "RID");
+		AddHeader(Localization.T("Token"), "Token");
+		AddHeader(Localization.T("Offset"), "Offset");
 		for (int ci = 0; ci < _model.Columns.Count; ci++)
 			AddHeader(_model.Columns[ci].Name, "C" + ci);
 		if (_hasInfo)
-			AddHeader("Info", "Info");
+			AddHeader(Localization.T("Info"), "Info");
 		_headerGrid.Width = total;
 	}
 
@@ -347,14 +347,14 @@ public sealed class HexMetadataTableView : UserControl
 			return false;
 		if (!_model.TryGoToRid(rid, out var row, out var error) || row is null)
 		{
-			SetStatus(error ?? "Row not found.");
+			SetStatus(error ?? Localization.T("Row not found."));
 			return false;
 		}
 		_rowsList.SelectedItems?.Clear();
 		_rowsList.SelectedItems?.Add(row);
 		_rowsList.ScrollIntoView(row);
 		_rowsList.Focus();
-		SetStatus($"RID {rid} (token 0x{row.Token:X8}) at {row.OffsetString}");
+		SetStatus(string.Format(Localization.T("RID {0} (token 0x{1}) at {2}"), rid, row.Token.ToString("X8", CultureInfo.InvariantCulture), row.OffsetString));
 		return true;
 	}
 
@@ -363,7 +363,7 @@ public sealed class HexMetadataTableView : UserControl
 		if (_model is null)
 			return false;
 		bool ok = _model.SortTable(out var error);
-		SetStatus(ok ? $"Sorted table {_model.TableName}" : $"Sort failed: {error}");
+		SetStatus(ok ? string.Format(Localization.T("Sorted table {0}"), _model.TableName) : string.Format(Localization.T("Sort failed: {0}"), error));
 		return ok;
 	}
 
@@ -372,7 +372,7 @@ public sealed class HexMetadataTableView : UserControl
 		if (_model is null)
 			return false;
 		bool ok = _model.SortSelection(SelectedRows, out var error);
-		SetStatus(ok ? $"Sorted selection in {_model.TableName}" : $"Sort selection failed: {error}");
+		SetStatus(ok ? string.Format(Localization.T("Sorted selection in {0}"), _model.TableName) : string.Format(Localization.T("Sort selection failed: {0}"), error));
 		return ok;
 	}
 
@@ -402,11 +402,11 @@ public sealed class HexMetadataTableView : UserControl
 		string text = CopySelectionText();
 		if (text.Length == 0)
 		{
-			SetStatus("Select metadata rows to copy.");
+			SetStatus(Localization.T("Select metadata rows to copy."));
 			return text;
 		}
 		await SetClipboardAsync(text);
-		SetStatus($"Copied {SelectedRows.Count} record(s) as hex");
+		SetStatus(string.Format(Localization.T("Copied {0} record(s) as hex"), SelectedRows.Count));
 		return text;
 	}
 
@@ -415,11 +415,11 @@ public sealed class HexMetadataTableView : UserControl
 		string text = CopyTextString();
 		if (text.Length == 0)
 		{
-			SetStatus("Select metadata rows to copy.");
+			SetStatus(Localization.T("Select metadata rows to copy."));
 			return text;
 		}
 		await SetClipboardAsync(text);
-		SetStatus($"Copied {SelectedRows.Count} record(s) as text");
+		SetStatus(string.Format(Localization.T("Copied {0} record(s) as text"), SelectedRows.Count));
 		return text;
 	}
 
@@ -429,7 +429,7 @@ public sealed class HexMetadataTableView : UserControl
 			return false;
 		var start = SelectedRows.FirstOrDefault() ?? _model.Rows.FirstOrDefault();
 		bool ok = _model.PasteRecordsHex(text, start, out int pasted, out var error);
-		SetStatus(ok ? $"Pasted {pasted} record(s) at RID {start?.Rid}" : $"Paste failed: {error}");
+		SetStatus(ok ? string.Format(Localization.T("Pasted {0} record(s) at RID {1}"), pasted, start?.Rid) : string.Format(Localization.T("Paste failed: {0}"), error));
 		return ok;
 	}
 
@@ -475,14 +475,14 @@ public sealed class HexMetadataTableView : UserControl
 		long start = ordered[0].FileOffset;
 		long end = ordered[^1].FileOffset + ordered[^1].RowSize;
 		GoToOffsetRequested?.Invoke(this, (start, Math.Max(1, end - start)));
-		SetStatus($"Showing 0x{start:X}..0x{end - 1:X} in hex editor");
+		SetStatus(string.Format(Localization.T("Showing 0x{0}..0x{1} in hex editor"), start.ToString("X", CultureInfo.InvariantCulture), (end - 1).ToString("X", CultureInfo.InvariantCulture)));
 	}
 
 	private async Task PromptGoToRidAsync()
 	{
 		string? input = null;
 		if (PromptAsync is not null)
-			input = await PromptAsync("Go to RID", "Row identifier (1.." + RowCount + "):", "1");
+			input = await PromptAsync(Localization.T("Go to RID"), string.Format(Localization.T("Row identifier (1..{0}):"), RowCount), "1");
 		if (string.IsNullOrWhiteSpace(input))
 			return;
 		input = input.Trim();
@@ -491,7 +491,7 @@ public sealed class HexMetadataTableView : UserControl
 			: uint.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out rid);
 		if (!parsed)
 		{
-			SetStatus("Invalid row identifier: " + input);
+			SetStatus(string.Format(Localization.T("Invalid row identifier: {0}"), input));
 			return;
 		}
 		GoToRid(rid);
@@ -563,7 +563,7 @@ public sealed class HexMetadataTableWindow : Window
 
 	public HexMetadataTableWindow(HexDocument document, string? tableName = null)
 	{
-		Title = "Metadata Table";
+		Title = Localization.T("Metadata Table");
 		Width = 1080;
 		Height = 680;
 		MinWidth = 720;

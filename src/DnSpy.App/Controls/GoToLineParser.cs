@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using DnSpy.App.Services;
 
 namespace DnSpy.App.Controls;
 
@@ -18,9 +19,9 @@ public static class GoToLineParser
 	private static readonly Regex RowAndOptionalColumn = new(@"^\s*(\d+)\s*(?:,\s*(\d+))?\s*$", RegexOptions.CultureInvariant);
 	private static readonly Regex ColumnOnly = new(@"^\s*,\s*(\d+)\s*$", RegexOptions.CultureInvariant);
 
-	public const string EmptyInputMessage = "Enter a line number";
+	public static string EmptyInputMessage => Localization.T("Enter a line number");
 
-	public static string InvalidLineMessage(string input) => $"Invalid line: {input}";
+	public static string InvalidLineMessage(string input) => string.Format(Localization.T("Invalid line: {0}"), input);
 
 	public static GoToLineParseResult Parse(string? text, int currentLine, int lineCount)
 	{

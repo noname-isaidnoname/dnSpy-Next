@@ -63,8 +63,8 @@ public sealed class ReplSessionViewModel : ObservableObject
         _language = NormalizeLanguage(language);
         _scriptCode = IsVisualBasic ? "" : "1 + 2";
         _scriptStatus = IsVisualBasic
-            ? "Visual Basic Interactive — type code and press Run (Ctrl+Enter)."
-            : "C# Interactive — type code and press Run (Ctrl+Enter).";
+            ? Localization.T("Visual Basic Interactive — type code and press Run (Ctrl+Enter).")
+            : Localization.T("C# Interactive — type code and press Run (Ctrl+Enter).");
         RunScriptCommand = new AsyncRelayCommand(RunScriptAsync, () => !IsScriptRunning && !string.IsNullOrWhiteSpace(ScriptCode));
         ResetScriptCommand = new RelayCommand(() => _ = ResetScriptAsync(loadConfig: true), () => !IsScriptRunning);
         ClearScriptOutputCommand = new RelayCommand(ClearScriptScreen, () => ScriptOutput.Length > 0);
@@ -89,10 +89,10 @@ public sealed class ReplSessionViewModel : ObservableObject
     }
 
     public bool IsVisualBasic => string.Equals(_language, "VB", StringComparison.OrdinalIgnoreCase);
-    public string DisplayName => IsVisualBasic ? "Visual Basic Interactive" : "C# Interactive";
+    public string DisplayName => IsVisualBasic ? Localization.T("Visual Basic Interactive") : Localization.T("C# Interactive");
     public bool IsVisualBasicRepl => IsVisualBasic;
     public bool IsScriptingAvailable => _owner.Extensions.GetAll<IScriptingExtension>().Any();
-    public string ScriptingUnavailableMessage => IsScriptingAvailable ? "" : "The Scripting extension is not loaded.";
+    public string ScriptingUnavailableMessage => IsScriptingAvailable ? "" : Localization.T("The Scripting extension is not loaded.");
 
     public ReplHistory ReplHistory => _history;
     public ObservableCollection<ReplOutputLine> ScriptOutputLines { get; } = new();
@@ -673,7 +673,7 @@ public sealed class ReplSessionViewModel : ObservableObject
     {
         ScriptOutput = "";
         ScriptOutputLines.Clear();
-        _owner.StatusMessage = "Interactive screen cleared.";
+        _owner.StatusMessage = Localization.T("Interactive screen cleared.");
     }
 
     public string BuildTranscript()
@@ -694,7 +694,7 @@ public sealed class ReplSessionViewModel : ObservableObject
 
     public async Task SaveTextAsync()
     {
-        var title = IsVisualBasic ? "Save Visual Basic Interactive" : "Save C# Interactive";
+        var title = IsVisualBasic ? Localization.T("Save Visual Basic Interactive") : Localization.T("Save C# Interactive");
         var defaultName = IsVisualBasic ? "VisualBasicScript.txt" : "CSharpScript.txt";
         var path = await _owner.Dialogs.PickSaveFileAsync(title, defaultName, ".txt");
         if (string.IsNullOrWhiteSpace(path))
@@ -702,13 +702,13 @@ public sealed class ReplSessionViewModel : ObservableObject
         try
         {
             await File.WriteAllTextAsync(path, BuildTranscript());
-            _owner.Output.Add($"Saved {DisplayName} text to {path}", OutputLevel.Success);
-            _owner.StatusMessage = $"Saved {DisplayName} text to {path}";
+            _owner.Output.Add(string.Format(Localization.T("Saved {0} text to {1}"), DisplayName, path), OutputLevel.Success);
+            _owner.StatusMessage = string.Format(Localization.T("Saved {0} text to {1}"), DisplayName, path);
         }
         catch (Exception ex)
         {
-            await _owner.Dialogs.ShowMessageAsync(title, $"Failed to save '{path}': {ex.Message}", isError: true);
-            _owner.StatusMessage = $"{title} failed: {ex.Message}";
+            await _owner.Dialogs.ShowMessageAsync(title, string.Format(Localization.T("Failed to save '{0}': {1}"), path, ex.Message), isError: true);
+            _owner.StatusMessage = string.Format(Localization.T("{0} failed: {1}"), title, ex.Message);
         }
     }
 
@@ -716,27 +716,27 @@ public sealed class ReplSessionViewModel : ObservableObject
     {
         var defaultName = IsVisualBasic ? "VisualBasicScript.vbx" : "CSharpScript.csx";
         var extension = IsVisualBasic ? ".vbx" : ".csx";
-        var title = IsVisualBasic ? "Save Visual Basic Code" : "Save Code";
+        var title = IsVisualBasic ? Localization.T("Save Visual Basic Code") : Localization.T("Save Code");
         var path = await _owner.Dialogs.PickSaveFileAsync(title, defaultName, extension);
         if (string.IsNullOrWhiteSpace(path))
             return;
         try
         {
             await File.WriteAllTextAsync(path, ScriptCode);
-            _owner.Output.Add($"Saved Interactive code to {path}", OutputLevel.Success);
-            _owner.StatusMessage = $"Saved Interactive code to {path}";
+            _owner.Output.Add(string.Format(Localization.T("Saved Interactive code to {0}"), path), OutputLevel.Success);
+            _owner.StatusMessage = string.Format(Localization.T("Saved Interactive code to {0}"), path);
         }
         catch (Exception ex)
         {
-            await _owner.Dialogs.ShowMessageAsync(title, $"Failed to save '{path}': {ex.Message}", isError: true);
-            _owner.StatusMessage = $"Save Interactive code failed: {ex.Message}";
+            await _owner.Dialogs.ShowMessageAsync(title, string.Format(Localization.T("Failed to save '{0}': {1}"), path, ex.Message), isError: true);
+            _owner.StatusMessage = string.Format(Localization.T("Save Interactive code failed: {0}"), ex.Message);
         }
     }
 
     public async Task CopyCodeAsync()
     {
         await _owner.CopyTextToClipboardAsync(ScriptCode);
-        _owner.StatusMessage = "Copied Interactive code to the clipboard.";
+        _owner.StatusMessage = Localization.T("Copied Interactive code to the clipboard.");
     }
 
     private List<string> BuildReferences()
@@ -872,18 +872,7 @@ public sealed class ReplSessionViewModel : ObservableObject
         }
     }
 
-    private string HelpText =>
-        "Interactive commands and directives:\n" +
-        "  #help                 Show this help\n" +
-        "  #clear, #cls          Clear the screen\n" +
-        "  #reset [noconfig]     Reset the script execution engine (skip response file with noconfig)\n" +
-        "  #r \"path\"             Add one or more metadata references (semicolon separated; quoted paths)\n" +
-        "  #load \"path\"          Load and execute a script file\n" +
-        "Keyboard shortcuts:\n" +
-        "  Execution             Enter (complete submission) / Ctrl+Enter (force) / Shift+Enter (newline) / Esc (clear input)\n" +
-        "  History               Alt+Up / Alt+Down / Ctrl+Alt+Up / Ctrl+Alt+Down (search current text)\n" +
-        "  View                  Ctrl+E, Ctrl+W (word wrap) / Ctrl+L (clear screen)\n" +
-        "  Edit / File           Ctrl+Shift+C (copy code) / Ctrl+S (save text) / Ctrl+Shift+S (save code)";
+    private string HelpText => Localization.T("Interactive commands and directives:\n  #help                 Show this help\n  #clear, #cls          Clear the screen\n  #reset [noconfig]     Reset the script execution engine (skip response file with noconfig)\n  #r \"path\"             Add one or more metadata references (semicolon separated; quoted paths)\n  #load \"path\"          Load and execute a script file\nKeyboard shortcuts:\n  Execution             Enter (complete submission) / Ctrl+Enter (force) / Shift+Enter (newline) / Esc (clear input)\n  History               Alt+Up / Alt+Down / Ctrl+Alt+Up / Ctrl+Alt+Down (search current text)\n  View                  Ctrl+E, Ctrl+W (word wrap) / Ctrl+L (clear screen)\n  Edit / File           Ctrl+Shift+C (copy code) / Ctrl+S (save text) / Ctrl+Shift+S (save code)");
 
     private async Task<bool> TryExecuteDirectiveAsync(IScriptingExtension ext, string code)
     {
@@ -893,21 +882,21 @@ public sealed class ReplSessionViewModel : ObservableObject
         {
             case "help":
                 AppendOutput(HelpText);
-                ScriptStatus = "Help";
-                _owner.StatusMessage = "Interactive help shown.";
+                ScriptStatus = Localization.T("Help");
+                _owner.StatusMessage = Localization.T("Interactive help shown.");
                 return true;
             case "clear":
             case "cls":
                 ClearScriptScreen();
-                ScriptStatus = "Cleared";
+                ScriptStatus = Localization.T("Cleared");
                 return true;
             case "reset":
             {
                 var noConfig = argument.Contains("noconfig", StringComparison.OrdinalIgnoreCase);
                 await ResetScriptAsync(loadConfig: !noConfig);
                 ScriptStatus = noConfig
-                    ? $"{Language} Interactive session reset (noconfig) — variables cleared."
-                    : $"{Language} Interactive session reset — variables cleared.";
+                    ? string.Format(Localization.T("{0} Interactive session reset (noconfig) — variables cleared."), Language)
+                    : string.Format(Localization.T("{0} Interactive session reset — variables cleared."), Language);
                 return true;
             }
             case "r":
@@ -916,9 +905,9 @@ public sealed class ReplSessionViewModel : ObservableObject
                 var rawPaths = SplitPaths(argument);
                 if (rawPaths.Count == 0)
                 {
-                    AppendErrorOutput("error: #r requires a reference path.");
-                    ScriptStatus = "Error";
-                    _owner.StatusMessage = "Interactive: invalid #r reference path.";
+                    AppendErrorOutput(Localization.T("error: #r requires a reference path."));
+                    ScriptStatus = Localization.T("Error");
+                    _owner.StatusMessage = Localization.T("Interactive: invalid #r reference path.");
                     return true;
                 }
                 var added = 0;
@@ -927,16 +916,16 @@ public sealed class ReplSessionViewModel : ObservableObject
                     var path = ResolveFilePath(raw);
                     if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
                     {
-                        AppendErrorOutput($"error: reference not found: {raw}");
+                        AppendErrorOutput(string.Format(Localization.T("error: reference not found: {0}"), raw));
                         continue;
                     }
                     if (!_extraReferences.Contains(path, StringComparer.OrdinalIgnoreCase))
                         _extraReferences.Add(path);
-                    AppendOutput($"Added reference: {path}");
+                    AppendOutput(string.Format(Localization.T("Added reference: {0}"), path));
                     added++;
                 }
-                ScriptStatus = added > 0 ? "Reference added" : "Error";
-                _owner.StatusMessage = added > 0 ? $"Added {added} reference(s)" : "Interactive reference not found.";
+                ScriptStatus = added > 0 ? Localization.T("Reference added") : Localization.T("Error");
+                _owner.StatusMessage = added > 0 ? string.Format(Localization.T("Added {0} reference(s)"), added) : Localization.T("Interactive reference not found.");
                 return true;
             }
             case "load":
@@ -944,8 +933,8 @@ public sealed class ReplSessionViewModel : ObservableObject
                 var rawPaths = SplitPaths(argument);
                 if (rawPaths.Count == 0)
                 {
-                    AppendErrorOutput("error: #load requires a script path.");
-                    ScriptStatus = "Error";
+                    AppendErrorOutput(Localization.T("error: #load requires a script path."));
+                    ScriptStatus = Localization.T("Error");
                     return true;
                 }
                 foreach (var raw in rawPaths)
@@ -953,9 +942,9 @@ public sealed class ReplSessionViewModel : ObservableObject
                     var path = ResolveFilePath(raw, isLoad: true);
                     if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
                     {
-                        AppendErrorOutput($"error: script file not found: {raw}");
-                        ScriptStatus = "Error";
-                        _owner.StatusMessage = "Interactive script file not found.";
+                        AppendErrorOutput(string.Format(Localization.T("error: script file not found: {0}"), raw));
+                        ScriptStatus = Localization.T("Error");
+                        _owner.StatusMessage = Localization.T("Interactive script file not found.");
                         continue;
                     }
                     string fileText;
@@ -965,9 +954,9 @@ public sealed class ReplSessionViewModel : ObservableObject
                     }
                     catch (Exception ex)
                     {
-                        AppendErrorOutput($"error: could not read script '{path}': {ex.Message}");
-                        ScriptStatus = "Error";
-                        _owner.StatusMessage = $"Interactive load failed: {ex.Message}";
+                        AppendErrorOutput(string.Format(Localization.T("error: could not read script '{0}': {1}"), path, ex.Message));
+                        ScriptStatus = Localization.T("Error");
+                        _owner.StatusMessage = string.Format(Localization.T("Interactive load failed: {0}"), ex.Message);
                         continue;
                     }
                     await ExecuteSubmissionAsync(ext, fileText);
@@ -986,8 +975,8 @@ public sealed class ReplSessionViewModel : ObservableObject
             var session = GetSession();
             if (session is null)
             {
-                AppendErrorOutput("error: scripting session is unavailable.");
-                ScriptStatus = "Unavailable";
+                AppendErrorOutput(Localization.T("error: scripting session is unavailable."));
+                ScriptStatus = Localization.T("Unavailable");
                 return;
             }
             var options = new ScriptExecutionOptions
@@ -1015,24 +1004,24 @@ public sealed class ReplSessionViewModel : ObservableObject
                     AppendErrorOutput(result.Error!.StartsWith("error:", StringComparison.OrdinalIgnoreCase) ? result.Error! : "error: " + result.Error);
             }
             ScriptStatus = result.Cancelled
-                ? "Cancelled"
+                ? Localization.T("Cancelled")
                 : (result.Success
-                    ? $"OK · {result.Elapsed.TotalMilliseconds:0} ms"
-                    : $"Error · {result.Elapsed.TotalMilliseconds:0} ms");
+                    ? string.Format(Localization.T("OK · {0} ms"), result.Elapsed.TotalMilliseconds.ToString("0", CultureInfo.CurrentCulture))
+                    : string.Format(Localization.T("Error · {0} ms"), result.Elapsed.TotalMilliseconds.ToString("0", CultureInfo.CurrentCulture)));
             _owner.StatusMessage = result.Cancelled
-                ? "Script cancelled."
-                : (result.Success ? "Script executed successfully." : "Script failed. See the Interactive panel.");
+                ? Localization.T("Script cancelled.")
+                : (result.Success ? Localization.T("Script executed successfully.") : Localization.T("Script failed. See the Interactive panel."));
         }
         catch (OperationCanceledException)
         {
-            ScriptStatus = "Cancelled";
-            _owner.StatusMessage = "Script cancelled.";
+            ScriptStatus = Localization.T("Cancelled");
+            _owner.StatusMessage = Localization.T("Script cancelled.");
         }
         catch (Exception ex)
         {
             AppendErrorOutput("error: " + ex.Message);
-            ScriptStatus = "Error";
-            _owner.StatusMessage = $"Script error: {ex.Message}";
+            ScriptStatus = Localization.T("Error");
+            _owner.StatusMessage = string.Format(Localization.T("Script error: {0}"), ex.Message);
         }
     }
 
@@ -1042,7 +1031,7 @@ public sealed class ReplSessionViewModel : ObservableObject
         var session = GetSession();
         if (session is not null)
             await session.CancelAsync();
-        ScriptStatus = "Cancelling…";
+        ScriptStatus = Localization.T("Cancelling…");
     }
 
     public async Task RunScriptAsync()
@@ -1050,15 +1039,15 @@ public sealed class ReplSessionViewModel : ObservableObject
         var ext = FindScriptingExtension();
         if (ext is null)
         {
-            AppendErrorOutput($"{Language} Scripting extension is not loaded.");
-            ScriptStatus = "Unavailable";
+            AppendErrorOutput(string.Format(Localization.T("{0} Scripting extension is not loaded."), Language));
+            ScriptStatus = Localization.T("Unavailable");
             return;
         }
         if (string.IsNullOrWhiteSpace(ScriptCode))
             return;
         EnsureFirstRun();
         IsScriptRunning = true;
-        ScriptStatus = "Running…";
+        ScriptStatus = Localization.T("Running…");
         var code = ScriptCode;
         ScriptCode = "";
         _historySearchText = null;
@@ -1091,9 +1080,9 @@ public sealed class ReplSessionViewModel : ObservableObject
         ScriptOutput = "";
         ScriptOutputLines.Clear();
         ScriptStatus = loadConfig
-            ? $"{Language} Interactive session reset — variables cleared."
-            : $"{Language} Interactive session reset (noconfig) — variables cleared.";
-        _owner.StatusMessage = $"{Language} Interactive session reset.";
+            ? string.Format(Localization.T("{0} Interactive session reset — variables cleared."), Language)
+            : string.Format(Localization.T("{0} Interactive session reset (noconfig) — variables cleared."), Language);
+        _owner.StatusMessage = string.Format(Localization.T("{0} Interactive session reset."), Language);
     }
 
     private static string NormalizeLanguage(string? language) =>

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 using dnlib.DotNet;
@@ -26,7 +27,7 @@ public sealed class NetModuleOptionsDialog : Window
 	{
 		_vm = vm ?? throw new ArgumentNullException(nameof(vm));
 		_assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
-		Title = "Add New NetModule to Assembly";
+		Title = Localization.T("Add New NetModule to Assembly");
 		Width = 440;
 		SizeToContent = SizeToContent.Height;
 		CanResize = false;
@@ -35,11 +36,11 @@ public sealed class NetModuleOptionsDialog : Window
 		_nameBox = new TextBox { Text = "MyNetModule.netmodule", MinHeight = 28 };
 		_mvidBox = new TextBox { Text = Guid.NewGuid().ToString(), MinHeight = 28 };
 		_clrVersionBox = new ComboBox { ItemsSource = ClrVersions, SelectedIndex = GetDefaultClrVersionIndex(), HorizontalAlignment = HorizontalAlignment.Stretch };
-		var newMvid = new Button { Content = "New MVID", MinHeight = 28, MinWidth = 84 };
+		var newMvid = new Button { Content = Localization.T("New MVID"), MinHeight = 28, MinWidth = 84 };
 		newMvid.Click += (_, _) => { _mvidBox.Text = Guid.NewGuid().ToString(); UpdateValidation(); };
 		_errorText = new TextBlock { Foreground = Brushes.OrangeRed, FontSize = 11.5, TextWrapping = TextWrapping.Wrap };
-		_okButton = new Button { Content = "OK", MinWidth = 84, IsDefault = true };
-		var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true };
+		_okButton = new Button { Content = Localization.T("OK"), MinWidth = 84, IsDefault = true };
+		var cancel = new Button { Content = Localization.T("Cancel"), MinWidth = 84, IsCancel = true };
 		_okButton.Click += async (_, _) => await CreateAsync();
 		cancel.Click += (_, _) => Close(false);
 		_nameBox.TextChanged += (_, _) => UpdateValidation();
@@ -47,7 +48,7 @@ public sealed class NetModuleOptionsDialog : Window
 		_clrVersionBox.SelectionChanged += (_, _) => UpdateValidation();
 
 		var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,Auto"), ColumnSpacing = 10, RowSpacing = 8, Margin = new Thickness(16) };
-		grid.Children.Add(new TextBlock { Text = "Name", VerticalAlignment = VerticalAlignment.Center });
+		grid.Children.Add(new TextBlock { Text = Localization.T("Name"), VerticalAlignment = VerticalAlignment.Center });
 		Grid.SetColumn(_nameBox, 1);
 		grid.Children.Add(_nameBox);
 		var mvidRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 6 };
@@ -60,10 +61,10 @@ public sealed class NetModuleOptionsDialog : Window
 		Grid.SetRow(_errorText, 2);
 		Grid.SetColumnSpan(_errorText, 2);
 		grid.Children.Add(_errorText);
-		var mvidLabel = new TextBlock { Text = "MVID", VerticalAlignment = VerticalAlignment.Center };
+		var mvidLabel = new TextBlock { Text = Localization.T("MVID"), VerticalAlignment = VerticalAlignment.Center };
 		Grid.SetRow(mvidLabel, 1);
 		grid.Children.Add(mvidLabel);
-		var clrLabel = new TextBlock { Text = "CLR version", VerticalAlignment = VerticalAlignment.Center };
+		var clrLabel = new TextBlock { Text = Localization.T("CLR version"), VerticalAlignment = VerticalAlignment.Center };
 		Grid.SetRow(clrLabel, 3);
 		grid.Children.Add(clrLabel);
 		Grid.SetRow(_clrVersionBox, 3);
@@ -109,14 +110,14 @@ public sealed class NetModuleOptionsDialog : Window
 		error = null;
 		var name = (NameText ?? "").Trim();
 		if (name.Length == 0)
-			error = "NetModule name cannot be empty.";
+			error = Localization.T("NetModule name cannot be empty.");
 		else if (name is "." or ".." || name.IndexOfAny(new[] { '/', '\\', ':', '*', '?', '"', '<', '>', '|' }) >= 0)
-			error = $"NetModule name '{name}' contains invalid characters.";
+			error = string.Format(Localization.T("NetModule name '{0}' contains invalid characters."), name);
 		else if (!Guid.TryParse((MvidText ?? "").Trim(), out _))
-			error = "Mvid must be a valid GUID.";
+			error = Localization.T("Mvid must be a valid GUID.");
 		else if (_assembly.Modules.Any(m => !ReferenceEquals(m, _assembly.Module) &&
 			string.Equals(m.Name?.String, name, StringComparison.OrdinalIgnoreCase)))
-			error = $"A netmodule named '{name}' already exists in this assembly.";
+			error = string.Format(Localization.T("A netmodule named '{0}' already exists in this assembly."), name);
 		return error is null;
 	}
 
@@ -151,7 +152,7 @@ public sealed class NetModuleOptionsDialog : Window
 			if (!result.Success)
 			{
 				ValidationError = result.Error;
-				_errorText.Text = result.Error ?? "Failed to add netmodule.";
+				_errorText.Text = result.Error ?? Localization.T("Failed to add netmodule.");
 				_errorText.IsVisible = true;
 				return false;
 			}

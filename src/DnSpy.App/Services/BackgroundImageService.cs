@@ -548,7 +548,7 @@ public static class BackgroundImageService
         ReloadFilesLocked(state);
         if (state.Files.Count == 0)
         {
-            error = profile.Images.Count == 0 ? "No images configured." : "No matching image files found.";
+            error = profile.Images.Count == 0 ? Localization.T("No images configured.") : Localization.T("No matching image files found.");
             return null;
         }
         foreach (var path in state.Files)
@@ -560,7 +560,7 @@ public static class BackgroundImageService
                 return bitmap;
             }
         }
-        error = "Could not decode the configured image files.";
+        error = Localization.T("Could not decode the configured image files.");
         return null;
     }
 

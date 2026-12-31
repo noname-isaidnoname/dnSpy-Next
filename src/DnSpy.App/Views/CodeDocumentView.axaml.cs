@@ -3525,7 +3525,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
                 bitsText.Append(rev.Pop());
         }
         string signedNote = value <= int.MaxValue ? "" : string.Format(Localization.T(" (int {0})"), unchecked((int)(uint)value));
-        string summary = $"decimal {value}{signedNote} · hex 0x{value:X} · binary 0b{bitsText}";
+        string summary = string.Format(Localization.T("decimal {0}{1} · hex 0x{2} · binary 0b{3}"), value, signedNote, value.ToString("X", System.Globalization.CultureInfo.InvariantCulture), bitsText);
         return new SymbolTooltipInfo(token, string.Format(Localization.T("number literal ({0})"), kind), summary, null, 0, null, 0, "");
     }
 

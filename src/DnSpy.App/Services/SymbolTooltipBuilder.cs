@@ -25,7 +25,7 @@ public sealed record SymbolTooltipInfo(
 			sb.Append('\n');
 			sb.Append(Kind);
 			if (!string.IsNullOrEmpty(ContainingType)) {
-				sb.Append(" in ");
+				sb.Append(Localization.T(" in "));
 				sb.Append(ContainingType);
 			}
 			if (!string.IsNullOrEmpty(FullName) && !string.Equals(FullName, Header, StringComparison.Ordinal)) {
@@ -34,13 +34,13 @@ public sealed record SymbolTooltipInfo(
 			}
 			if (Token != 0) {
 				sb.Append('\n');
-				sb.Append($"Token: 0x{Token:X8}");
+				sb.Append(string.Format(Localization.T("Token: 0x{0}"), Token.ToString("X8", System.Globalization.CultureInfo.InvariantCulture)));
 			}
 			if (DeclarationLine > 0) {
 				sb.Append('\n');
-				sb.Append($"Line {DeclarationLine}");
+				sb.Append(string.Format(Localization.T("Line {0}"), DeclarationLine));
 				if (!string.IsNullOrEmpty(DeclarationText)) {
-					sb.Append(": ");
+					sb.Append(Localization.T(": "));
 					sb.Append(DeclarationText);
 				}
 			}
@@ -84,16 +84,16 @@ public static class SymbolTooltipBuilder
 	public static SymbolTooltipInfo FromTarget(SymbolNavigationTarget target, string documentText, bool includeDocumentation = true)
 	{
 		if (target.SameDocument) {
-			string name = target.DisplayName ?? "local";
+			string name = target.DisplayName ?? Localization.T("local");
 			string? declaration = null;
-			string kind = "local variable";
+			string kind = Localization.T("local variable");
 			int declarationLine = target.CaretLine;
 			if (declarationLine > 0 && !string.IsNullOrEmpty(documentText)) {
 				var lines = documentText.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
 				if (declarationLine <= lines.Length) {
 					declaration = lines[declarationLine - 1].Trim();
 					if (LooksLikeParameter(declaration, name))
-						kind = "parameter";
+						kind = Localization.T("parameter");
 				}
 			}
 			string? documentation = includeDocumentation
@@ -107,7 +107,7 @@ public static class SymbolTooltipBuilder
 				0,
 				string.IsNullOrEmpty(declaration) ? null : declaration,
 				declarationLine,
-				GoToDeclarationHint,
+				Localization.T(GoToDeclarationHint),
 				documentation);
 		}
 
@@ -122,14 +122,14 @@ public static class SymbolTooltipBuilder
 		}
 		if (node is null) {
 			return new SymbolTooltipInfo(
-				target.DisplayName ?? "symbol",
-				"symbol",
+				target.DisplayName ?? Localization.T("symbol"),
+				Localization.T("symbol"),
 				null,
 				null,
 				target.TargetToken,
 				null,
 				0,
-				GoToDefinitionHint);
+				Localization.T(GoToDefinitionHint));
 		}
 
 		string header = GetHeader(node);
@@ -149,7 +149,7 @@ public static class SymbolTooltipBuilder
 			node.Token,
 			null,
 			0,
-			GoToDefinitionHint,
+			Localization.T(GoToDefinitionHint),
 			metadataDocumentation);
 	}
 
@@ -203,26 +203,26 @@ public static class SymbolTooltipBuilder
 	{
 		if (node.MetadataObject is TypeDef type) {
 			if (type.IsInterface)
-				return "interface";
+				return Localization.T("interface");
 			if (type.IsEnum)
-				return "enum";
+				return Localization.T("enum");
 			if (type.IsValueType)
-				return "struct";
+				return Localization.T("struct");
 			if (type.IsDelegate)
-				return "delegate";
-			return "class";
+				return Localization.T("delegate");
+			return Localization.T("class");
 		}
 		return node.Kind switch
 		{
-			AssemblyNodeKind.Method => "method",
-			AssemblyNodeKind.Field => "field",
-			AssemblyNodeKind.Property => "property",
-			AssemblyNodeKind.Event => "event",
-			AssemblyNodeKind.Type => "type",
-			AssemblyNodeKind.Namespace => "namespace",
-			AssemblyNodeKind.Assembly => "assembly",
-			AssemblyNodeKind.Resource => "resource",
-			AssemblyNodeKind.Reference => "assembly reference",
+			AssemblyNodeKind.Method => Localization.T("method"),
+			AssemblyNodeKind.Field => Localization.T("field"),
+			AssemblyNodeKind.Property => Localization.T("property"),
+			AssemblyNodeKind.Event => Localization.T("event"),
+			AssemblyNodeKind.Type => Localization.T("type"),
+			AssemblyNodeKind.Namespace => Localization.T("namespace"),
+			AssemblyNodeKind.Assembly => Localization.T("assembly"),
+			AssemblyNodeKind.Resource => Localization.T("resource"),
+			AssemblyNodeKind.Reference => Localization.T("assembly reference"),
 			_ => node.Kind.ToString().ToLowerInvariant(),
 		};
 	}

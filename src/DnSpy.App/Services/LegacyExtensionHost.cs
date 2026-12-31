@@ -219,7 +219,7 @@ public sealed class LegacyExtensionHost
                 continue;
             if (!CheckLegacyConfig(file, out var configError))
             {
-                RecordFailure("", "<assembly>", Path.GetFileName(file), file, "Unsupported classic extension", configError ?? "Configuration rejected the extension.");
+                RecordFailure("", "<assembly>", Path.GetFileName(file), file, Localization.T("Unsupported classic extension"), configError ?? Localization.T("Configuration rejected the extension."));
                 continue;
             }
             try
@@ -231,7 +231,7 @@ public sealed class LegacyExtensionHost
             }
             catch (Exception ex)
             {
-                RecordFailure("", "<assembly>", Path.GetFileName(file), file, "Could not load classic extension assembly", ex.ToString());
+                RecordFailure("", "<assembly>", Path.GetFileName(file), file, Localization.T("Could not load classic extension assembly"), ex.ToString());
             }
         }
 
@@ -270,7 +270,7 @@ public sealed class LegacyExtensionHost
                             var info = instance.ExtensionInfo;
                             extensionDescription = info?.ShortDescription ?? "";
                             if (string.IsNullOrWhiteSpace(extensionDescription))
-                                extensionDescription = "Classic dnSpy extension.";
+                                extensionDescription = Localization.T("Classic dnSpy extension.");
                             var asmTitle = assembly.GetCustomAttributes<AssemblyTitleAttribute>().FirstOrDefault()?.Title;
                             var asmProduct = assembly.GetCustomAttributes<AssemblyProductAttribute>().FirstOrDefault()?.Product;
                             if (!string.IsNullOrWhiteSpace(asmProduct))
@@ -284,7 +284,7 @@ public sealed class LegacyExtensionHost
                     catch (Exception ex)
                     {
                         RecordFailure("legacy:" + extensionName, type.FullName ?? type.Name, assembly.GetName().Name ?? "", path,
-                            "Failed to create classic extension", ex.ToString());
+                            Localization.T("Failed to create classic extension"), ex.ToString());
                     }
                 }
             }
@@ -293,7 +293,7 @@ public sealed class LegacyExtensionHost
             if (!_host.IsExtensionEnabled(extensionId))
             {
                 composition.DisableAssembly(assembly);
-                _host.Log("Classic extension " + extensionName + " (" + extensionId + ") is disabled.", ExtensionLogLevel.Info);
+                _host.Log(string.Format(Localization.T("Classic extension {0} ({1}) is disabled."), extensionName, extensionId), ExtensionLogLevel.Info);
                 _infos.Add(new AbstractionsExtensionInfo(extensionId, extensionName, extensionVersion, extensionDescription, extensionCategory,
                     assembly.GetName().Name ?? "", Array.Empty<ExtensionFeature>(), path, null, Enabled: false));
                 continue;
@@ -308,13 +308,13 @@ public sealed class LegacyExtensionHost
                 composition.OrderExtras(assembly);
                 _infos.Add(new AbstractionsExtensionInfo(extensionId, extensionName, extensionVersion, extensionDescription, extensionCategory,
                     assembly.GetName().Name ?? "", features.ToArray(), path, null, Enabled: true));
-                _host.Log("Loaded classic dnSpy extension " + extensionName + " v" + extensionVersion + " (" + features.Count + " contributed feature(s))", ExtensionLogLevel.Success);
+                _host.Log(string.Format(Localization.T("Loaded classic dnSpy extension {0} v{1} ({2} contributed feature(s))"), extensionName, extensionVersion, features.Count), ExtensionLogLevel.Success);
                 foreach (var feature in features)
                     _host.RegisterFeature(feature);
             }
             catch (Exception ex)
             {
-                RecordFailure(extensionId, "<extension>", assembly.GetName().Name ?? "", path, "Failed to initialize classic extension", ex.ToString());
+                RecordFailure(extensionId, "<extension>", assembly.GetName().Name ?? "", path, Localization.T("Failed to initialize classic extension"), ex.ToString());
             }
         }
 
@@ -357,7 +357,7 @@ public sealed class LegacyExtensionHost
         foreach (var handler in _argsHandlers.OrderBy(h => SafeOrder(h)))
         {
             try { handler.OnNewArgs(args); }
-            catch (Exception ex) { _host.Log("Classic extension command-line handler failed: " + ex, ExtensionLogLevel.Warning); }
+            catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic extension command-line handler failed: {0}"), ex), ExtensionLogLevel.Warning); }
         }
     }
 
@@ -501,14 +501,14 @@ public sealed class LegacyExtensionHost
                 var ownerGuid = attr is not null ? GetNamedString(attr, "Guid") : null;
                 var order = attr is not null ? GetNamedDouble(attr, "Order", double.MaxValue) : double.MaxValue;
                 _treeProviders.Add(new LegacyTreeProviderDescriptor(record, type, composition, ownerGuid, order, extensionId));
-                features.Add(new ExtensionFeature("legacy-tree:" + type.FullName, "Tree nodes (" + type.Name + ")", "Classic tree node provider", "Assembly Explorer"));
+                features.Add(new ExtensionFeature("legacy-tree:" + type.FullName, string.Format(Localization.T("Tree nodes ({0})"), type.Name), Localization.T("Classic tree node provider"), Localization.T("Assembly Explorer")));
             }
             if (HasAttribute(type, "dnSpy.Contracts.Documents.Tabs.ExportDocumentTabContentFactoryAttribute") ||
                 typeof(IDocumentTabContentFactory).IsAssignableFrom(type) ||
                 HasExportContract(type, typeof(IDocumentTabContentFactory)))
             {
                 _docFactories.Add(new LegacyDocFactoryDescriptor(record, type, composition));
-                features.Add(new ExtensionFeature("legacy-doc:" + type.FullName, "Document factory (" + type.Name + ")", "Classic document tab content factory", "Documents"));
+                features.Add(new ExtensionFeature("legacy-doc:" + type.FullName, string.Format(Localization.T("Document factory ({0})"), type.Name), Localization.T("Classic document tab content factory"), Localization.T("Documents")));
             }
             if (typeof(IDecompilerProvider).IsAssignableFrom(type) || HasExportContract(type, typeof(IDecompilerProvider)))
             {
@@ -532,13 +532,13 @@ public sealed class LegacyExtensionHost
                                 Decompiler = decompiler,
                             };
                             _decompilers.Add(descriptor);
-                            features.Add(new ExtensionFeature("legacy-decompiler:" + descriptor.UniqueGuid, "Decompiler: " + name, "Classic decompiler provider", "Decompilers"));
+                            features.Add(new ExtensionFeature("legacy-decompiler:" + descriptor.UniqueGuid, string.Format(Localization.T("Decompiler: {0}"), name), Localization.T("Classic decompiler provider"), Localization.T("Decompilers")));
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    _host.Log("Classic decompiler provider '" + type.FullName + "' failed: " + ex.Message, ExtensionLogLevel.Warning);
+                    _host.Log(string.Format(Localization.T("Classic decompiler provider '{0}' failed: {1}"), type.FullName, ex.Message), ExtensionLogLevel.Warning);
                 }
             }
         }
@@ -566,7 +566,7 @@ public sealed class LegacyExtensionHost
         if (instance is null)
         {
             if (createError is not null)
-                _host.Log("Classic menu item '" + type.FullName + "' could not be created: " + createError.Message, ExtensionLogLevel.Warning);
+                _host.Log(string.Format(Localization.T("Classic menu item '{0}' could not be created: {1}"), type.FullName, createError.Message), ExtensionLogLevel.Warning);
             return;
         }
         var captured = instance;
@@ -583,7 +583,7 @@ public sealed class LegacyExtensionHost
             }
             catch (Exception ex)
             {
-                _host.Log("Classic menu item '" + displayHeader + "' predicate failed: " + ex.Message, ExtensionLogLevel.Warning);
+                _host.Log(string.Format(Localization.T("Classic menu item '{0}' predicate failed: {1}"), displayHeader, ex.Message), ExtensionLogLevel.Warning);
                 return false;
             }
         };
@@ -596,7 +596,7 @@ public sealed class LegacyExtensionHost
             }
             catch (Exception ex)
             {
-                _host.Log("Classic menu item '" + displayHeader + "' failed: " + ex, ExtensionLogLevel.Error);
+                _host.Log(string.Format(Localization.T("Classic menu item '{0}' failed: {1}"), displayHeader, ex), ExtensionLogLevel.Error);
             }
         };
         _host.RegisterCommand(new ExtensionCommand(commandId, displayHeader, () =>
@@ -604,7 +604,7 @@ public sealed class LegacyExtensionHost
             var target = InferContextTarget();
             var ctx = CreateDefaultMenuContext(ownerGuid, null, target);
             try { captured.Execute(ctx); }
-            catch (Exception ex) { _host.Log("Classic menu item '" + displayHeader + "' failed: " + ex, ExtensionLogLevel.Error); }
+            catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic menu item '{0}' failed: {1}"), displayHeader, ex), ExtensionLogLevel.Error); }
         }, () => true, key, extensionId, canExecuteWithContext, executeWithContext));
         if (isContext)
         {
@@ -622,7 +622,7 @@ public sealed class LegacyExtensionHost
             var path = string.IsNullOrWhiteSpace(menuPath) ? "Extensions/Legacy/" + displayHeader : menuPath + "/" + displayHeader;
             _host.RegisterMenuItem(new ExtensionMenuItem(extensionId, path, commandId, key, null, order));
         }
-        features.Add(new ExtensionFeature("legacy-menu:" + commandId, displayHeader, "Classic menu command", "Menus"));
+        features.Add(new ExtensionFeature("legacy-menu:" + commandId, displayHeader, Localization.T("Classic menu command"), Localization.T("Menus")));
     }
 
     private void AdaptToolBarButton(LegacyExtensionRecord record, Type type, LegacyComposition composition,
@@ -632,7 +632,7 @@ public sealed class LegacyExtensionHost
         try { button = composition.CreateInstance(type) as IToolBarButton; }
         catch (Exception ex)
         {
-            _host.Log("Classic toolbar button '" + type.FullName + "' could not be created: " + ex.Message, ExtensionLogLevel.Warning);
+            _host.Log(string.Format(Localization.T("Classic toolbar button '{0}' could not be created: {1}"), type.FullName, ex.Message), ExtensionLogLevel.Warning);
             return;
         }
         if (button is null) return;
@@ -645,11 +645,11 @@ public sealed class LegacyExtensionHost
         _host.RegisterCommand(new ExtensionCommand(commandId, title, () =>
         {
             try { button.Execute(CreateDefaultToolBarContext()); }
-            catch (Exception ex) { _host.Log("Classic toolbar command '" + title + "' failed: " + ex, ExtensionLogLevel.Error); }
+            catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic toolbar command '{0}' failed: {1}"), title, ex), ExtensionLogLevel.Error); }
         }, () => button.IsEnabled(CreateDefaultToolBarContext()), null, extensionId));
         _host.RegisterToolBarItem(new ExtensionToolBarItem(extensionId, commandId, title, commandId, null,
             tooltip ?? button.GetToolTip(CreateDefaultToolBarContext()) ?? title, order));
-        features.Add(new ExtensionFeature("legacy-toolbar:" + commandId, title, "Classic toolbar button", "Toolbars"));
+        features.Add(new ExtensionFeature("legacy-toolbar:" + commandId, title, Localization.T("Classic toolbar button"), Localization.T("Toolbars")));
     }
 
     private void AdaptToolBarObject(LegacyExtensionRecord record, Type type, LegacyComposition composition,
@@ -659,7 +659,7 @@ public sealed class LegacyExtensionHost
         try { obj = composition.CreateInstance(type) as IToolBarObject; }
         catch (Exception ex)
         {
-            _host.Log("Classic toolbar object '" + type.FullName + "' could not be created: " + ex.Message, ExtensionLogLevel.Warning);
+            _host.Log(string.Format(Localization.T("Classic toolbar object '{0}' could not be created: {1}"), type.FullName, ex.Message), ExtensionLogLevel.Warning);
             return;
         }
         if (obj is null) return;
@@ -679,12 +679,12 @@ public sealed class LegacyExtensionHost
             }
             catch (Exception ex)
             {
-                _host.WriteOutput("Classic toolbar object '" + title + "' failed to create its UI: " + ex.Message, ExtensionLogLevel.Warning, "Extensions");
-                return _uiAdapter!.CreateControl("Classic toolbar object '" + title + "' failed: " + ex.Message, title);
+                _host.WriteOutput(string.Format(Localization.T("Classic toolbar object '{0}' failed to create its UI: {1}"), title, ex.Message), ExtensionLogLevel.Warning, "Extensions");
+                return _uiAdapter!.CreateControl(string.Format(Localization.T("Classic toolbar object '{0}' failed: {1}"), title, ex.Message), title);
             }
             return _uiAdapter!.CreateControl(ui, title);
         }));
-        features.Add(new ExtensionFeature("legacy-toolbar-obj:" + id, title, "Classic toolbar object", "Toolbars"));
+        features.Add(new ExtensionFeature("legacy-toolbar-obj:" + id, title, Localization.T("Classic toolbar object"), Localization.T("Toolbars")));
     }
 
     private void AdaptToolWindowProvider(LegacyExtensionRecord record, Type type, LegacyComposition composition,
@@ -694,13 +694,13 @@ public sealed class LegacyExtensionHost
         try { provider = composition.CreateInstance(type) as IToolWindowContentProvider; }
         catch (Exception ex)
         {
-            _host.Log("Classic tool window provider '" + type.FullName + "' failed: " + ex.Message, ExtensionLogLevel.Warning);
+            _host.Log(string.Format(Localization.T("Classic tool window provider '{0}' failed: {1}"), type.FullName, ex.Message), ExtensionLogLevel.Warning);
             return;
         }
         if (provider is null) return;
         IEnumerable<ToolWindowContentInfo> infos;
         try { infos = provider.ContentInfos ?? Array.Empty<ToolWindowContentInfo>(); }
-        catch (Exception ex) { _host.Log("Classic tool window content infos failed: " + ex.Message, ExtensionLogLevel.Warning); return; }
+        catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic tool window content infos failed: {0}"), ex.Message), ExtensionLogLevel.Warning); return; }
         foreach (var info in infos)
         {
             var guid = info.Guid;
@@ -711,23 +711,23 @@ public sealed class LegacyExtensionHost
             {
                 if (cached is not null) return cached;
                 try { cached = provider.GetOrCreate(guid); }
-                catch (Exception ex) { _host.Log("Classic tool window '" + guid + "' failed: " + ex, ExtensionLogLevel.Warning); }
+                catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic tool window '{0}' failed: {1}"), guid, ex), ExtensionLogLevel.Warning); }
                 return cached;
             }
             _toolWindowContentLookups[guid] = () => GetContent();
             var titleContent = GetContent();
             var title = titleContent?.Title;
-            if (string.IsNullOrWhiteSpace(title)) title = record.Name + " Tool Window";
+            if (string.IsNullOrWhiteSpace(title)) title = string.Format(Localization.T("{0} Tool Window"), record.Name);
             _host.RegisterToolWindow(new ExtensionToolWindow(extensionId, id, title!, () =>
             {
                 var content = GetContent();
                 if (content is null)
-                    return CreateLegacyMessageControl(title + "\nThe classic extension did not create this tool window.");
+                    return CreateLegacyMessageControl(string.Format(Localization.T("{0}\nThe classic extension did not create this tool window."), title));
                 try { content.OnVisibilityChanged(ToolWindowContentVisibilityEvent.Added); content.OnVisibilityChanged(ToolWindowContentVisibilityEvent.Visible); }
-                catch (Exception ex) { _host.Log("Classic tool window visibility event failed: " + ex.Message, ExtensionLogLevel.Warning); }
+                catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic tool window visibility event failed: {0}"), ex.Message), ExtensionLogLevel.Warning); }
                 return CreateLegacyToolWindowControl(title!, content);
             }));
-            features.Add(new ExtensionFeature("legacy-toolwindow:" + id, title!, "Classic dnSpy tool window", "Tool Windows"));
+            features.Add(new ExtensionFeature("legacy-toolwindow:" + id, title!, Localization.T("Classic dnSpy tool window"), Localization.T("Tool Windows")));
         }
     }
 
@@ -738,20 +738,20 @@ public sealed class LegacyExtensionHost
         try { provider = composition.CreateInstance(type) as dnSpy.Contracts.Settings.Dialog.IAppSettingsPageProvider; }
         catch (Exception ex)
         {
-            _host.Log("Classic settings page provider '" + type.FullName + "' failed: " + ex.Message, ExtensionLogLevel.Warning);
+            _host.Log(string.Format(Localization.T("Classic settings page provider '{0}' failed: {1}"), type.FullName, ex.Message), ExtensionLogLevel.Warning);
             return;
         }
         if (provider is null) return;
         IEnumerable<AppSettingsPage> pages;
         try { pages = provider.Create() ?? Array.Empty<AppSettingsPage>(); }
-        catch (Exception ex) { _host.Log("Classic settings page provider failed: " + ex.Message, ExtensionLogLevel.Warning); return; }
+        catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic settings page provider failed: {0}"), ex.Message), ExtensionLogLevel.Warning); return; }
         foreach (var page in pages)
         {
             if (page is null) continue;
             var title = string.IsNullOrWhiteSpace(page.Title) ? type.Name : page.Title;
             var id = "legacy:settings:" + page.Guid.ToString("D");
             _host.RegisterSettingsPage(new LegacySettingsPageAdapter(page, id, title, extensionId, _uiAdapter!));
-            features.Add(new ExtensionFeature("legacy-settings:" + id, title, "Classic options page", "Settings"));
+            features.Add(new ExtensionFeature("legacy-settings:" + id, title, Localization.T("Classic options page"), Localization.T("Settings")));
         }
     }
 
@@ -769,7 +769,7 @@ public sealed class LegacyExtensionHost
         try { ui = content.UIObject; }
         catch (Exception ex)
         {
-            return _uiAdapter!.CreateControl("Could not create UI: " + ex.Message, title);
+            return _uiAdapter!.CreateControl(string.Format(Localization.T("Could not create UI: {0}"), ex.Message), title);
         }
         return _uiAdapter!.CreateControl(ui, title);
     }
@@ -936,7 +936,7 @@ public sealed class LegacyExtensionHost
             var key = text[4..];
             try { return Localization.T(key); } catch { return key; }
         }
-        return string.IsNullOrWhiteSpace(text) ? "Extension Command" : text;
+        return string.IsNullOrWhiteSpace(text) ? Localization.T("Extension Command") : text;
     }
 
     private static string? NormalizeShortcut(string? text)
@@ -984,7 +984,7 @@ public sealed class LegacyExtensionHost
                 var currentFw = Environment.Version;
                 if (fwMin > new Version(currentFw.Major, currentFw.Minor, Math.Max(0, currentFw.Build)))
                 {
-                    error = "requires .NET framework version " + fwMin + " (current " + currentFw + ")";
+                    error = string.Format(Localization.T("requires .NET framework version {0} (current {1})"), fwMin, currentFw);
                     return false;
                 }
             }
@@ -993,7 +993,7 @@ public sealed class LegacyExtensionHost
             {
                 if (!Version.TryParse(osText, out var osMin) || osMin > Environment.OSVersion.Version)
                 {
-                    error = "requires OS '" + osText + "' (Linux host)";
+                    error = string.Format(Localization.T("requires OS '{0}' (Linux host)"), osText);
                     return false;
                 }
             }
@@ -1001,7 +1001,7 @@ public sealed class LegacyExtensionHost
         }
         catch (Exception ex)
         {
-            error = "invalid extension config XML: " + ex.Message;
+            error = string.Format(Localization.T("invalid extension config XML: {0}"), ex.Message);
             return false;
         }
     }
@@ -1220,7 +1220,7 @@ internal sealed class LegacyTreeProvider : IAssemblyTreeExtensionProvider
             try { provider = descriptor.Composition.CreateInstance(descriptor.Type) as ITreeNodeDataProvider; }
             catch (Exception ex)
             {
-                _host.Log("Classic tree node provider '" + descriptor.Type.FullName + "' failed: " + ex.Message, ExtensionLogLevel.Warning);
+                _host.Log(string.Format(Localization.T("Classic tree node provider '{0}' failed: {1}"), descriptor.Type.FullName, ex.Message), ExtensionLogLevel.Warning);
                 continue;
             }
             if (provider is null) continue;
@@ -1236,7 +1236,7 @@ internal sealed class LegacyTreeProvider : IAssemblyTreeExtensionProvider
             }
             catch (Exception ex)
             {
-                _host.Log("Classic tree node provider '" + descriptor.Type.FullName + "' failed while creating nodes: " + ex.Message, ExtensionLogLevel.Warning);
+                _host.Log(string.Format(Localization.T("Classic tree node provider '{0}' failed while creating nodes: {1}"), descriptor.Type.FullName, ex.Message), ExtensionLogLevel.Warning);
             }
         }
         return result;
@@ -1417,8 +1417,8 @@ internal sealed class LegacySettingsPageAdapter : AbstractionsIAppSettingsPagePr
     public string Id { get; }
     public string Title { get; }
     public string ExtensionId { get; }
-    public string Category => "Legacy Extensions";
-    public string Description => "Classic dnSpy extension settings page.";
+    public string Category => Localization.T("Legacy Extensions");
+    public string Description => Localization.T("Classic dnSpy extension settings page.");
     public object? CreateView()
     {
         object? ui = null;
@@ -1758,7 +1758,7 @@ internal sealed class LegacyMessageBoxService : IMessageBoxService
         try { return WaitFor(_host.ShowMessageBoxAsync("dnSpy Next", message, buttons)); }
         catch (Exception ex)
         {
-            _host.WriteOutput("Classic message box failed: " + ex.Message + "\n" + message, ExtensionLogLevel.Error, "Classic Extension");
+            _host.WriteOutput(string.Format(Localization.T("Classic message box failed: {0}\n{1}"), ex.Message, message), ExtensionLogLevel.Error, "Classic Extension");
             return FirstButton(buttons);
         }
     }
@@ -1778,7 +1778,7 @@ internal sealed class LegacyMessageBoxService : IMessageBoxService
             _host.WriteOutput(labelMessage + (string.IsNullOrEmpty(defaultText) ? "" : " (" + defaultText + ")"), ExtensionLogLevel.Warning, "Classic Extension");
             return ConvertOrDefault(defaultText, converter);
         }
-        var caption = string.IsNullOrWhiteSpace(title) ? "Input" : title!;
+        var caption = string.IsNullOrWhiteSpace(title) ? Localization.T("Input") : title!;
         var converterFunc = converter ?? DefaultConverter<T>();
         Func<string, string?> validator = verifier ?? (s =>
         {
@@ -1793,13 +1793,13 @@ internal sealed class LegacyMessageBoxService : IMessageBoxService
             try { return converterFunc(input); }
             catch (Exception ex)
             {
-                _host.WriteOutput("Classic input conversion failed: " + ex.Message, ExtensionLogLevel.Warning, "Classic Extension");
+                _host.WriteOutput(string.Format(Localization.T("Classic input conversion failed: {0}"), ex.Message), ExtensionLogLevel.Warning, "Classic Extension");
                 return default;
             }
         }
         catch (Exception ex)
         {
-            _host.WriteOutput("Classic input dialog failed: " + ex.Message, ExtensionLogLevel.Error, "Classic Extension");
+            _host.WriteOutput(string.Format(Localization.T("Classic input dialog failed: {0}"), ex.Message), ExtensionLogLevel.Error, "Classic Extension");
             return ConvertOrDefault(defaultText, converter);
         }
     }
@@ -1908,7 +1908,7 @@ internal sealed class LegacyToolWindowService : IDsToolWindowService
         var content = ContentResolver?.Invoke(guid);
         if (content is null)
         {
-            _host.WriteOutput("Classic extension requested unknown tool window '" + guid.ToString("D") + "'.", ExtensionLogLevel.Warning, "Extensions");
+            _host.WriteOutput(string.Format(Localization.T("Classic extension requested unknown tool window '{0}'."), guid.ToString("D")), ExtensionLogLevel.Warning, "Extensions");
             return null;
         }
         _host.OpenToolWindow(IdFor(guid));
@@ -1929,21 +1929,21 @@ internal sealed class LegacyToolWindowService : IDsToolWindowService
         if (content is null) return;
         var id = IdFor(content.Guid);
         if (!_host.IsToolWindowShown(id)) return;
-        _host.WriteOutput("Classic tool window '" + content.Title + "' move requested to " + location + "; Avalonia docking keeps its current layout.", ExtensionLogLevel.Info, "Extensions");
+        _host.WriteOutput(string.Format(Localization.T("Classic tool window '{0}' move requested to {1}; Avalonia docking keeps its current layout."), content.Title, location), ExtensionLogLevel.Info, "Extensions");
     }
     public bool CanMove(IToolWindowGroup? group, AppToolWindowLocation location) => group is not null;
     public void Move(IToolWindowGroup? group, AppToolWindowLocation location)
     {
         if (group is not null)
-            _host.WriteOutput("Classic tool window group move requested to " + location + "; Avalonia docking keeps its current layout.", ExtensionLogLevel.Info, "Extensions");
+            _host.WriteOutput(string.Format(Localization.T("Classic tool window group move requested to {0}; Avalonia docking keeps its current layout."), location), ExtensionLogLevel.Info, "Extensions");
     }
 }
 
 internal sealed class LegacyPlaceholderToolWindowContent : ToolWindowContent
 {
     public override Guid Guid { get; }
-    public override string Title => "Classic Tool Window";
-    public override object? UIObject => "The classic extension did not provide this tool window.";
+    public override string Title => Localization.T("Classic Tool Window");
+    public override object? UIObject => Localization.T("The classic extension did not provide this tool window.");
     public LegacyPlaceholderToolWindowContent(Guid guid) => Guid = guid;
 }
 
@@ -2151,7 +2151,7 @@ internal sealed class LegacyComposition
             _instances[type] = instance;
         }
         if (error is not null)
-            _host.Log("Classic MEF component '" + type.FullName + "' could not be created: " + error.Message, ExtensionLogLevel.Warning);
+            _host.Log(string.Format(Localization.T("Classic MEF component '{0}' could not be created: {1}"), type.FullName, error.Message), ExtensionLogLevel.Warning);
         return instance;
     }
 
@@ -2175,7 +2175,7 @@ internal sealed class LegacyComposition
                 .FirstOrDefault();
         }
         if (ctor is null)
-            throw new InvalidOperationException("No suitable constructor found.");
+            throw new InvalidOperationException(Localization.T("No suitable constructor found."));
         var parameters = ctor.GetParameters();
         var args = new object?[parameters.Length];
         for (int i = 0; i < parameters.Length; i++)
@@ -2383,7 +2383,7 @@ internal sealed class LegacyComposition
         foreach (var (type, _) in ordered.OrderBy(t => t.Order).ThenBy(t => t.Type.FullName, StringComparer.Ordinal))
         {
             try { CreateInstance(type); }
-            catch (Exception ex) { _host.Log("Classic AutoLoaded component '" + type.FullName + "' failed: " + ex.Message, ExtensionLogLevel.Warning); }
+            catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic AutoLoaded component '{0}' failed: {1}"), type.FullName, ex.Message), ExtensionLogLevel.Warning); }
         }
     }
 
@@ -2393,7 +2393,7 @@ internal sealed class LegacyComposition
         {
             if (record.Extension is null) continue;
             try { record.Extension.OnEvent(evt, null); }
-            catch (Exception ex) { _host.Log("Classic extension '" + record.Id + "' " + evt + " handler failed: " + ex, ExtensionLogLevel.Error); }
+            catch (Exception ex) { _host.Log(string.Format(Localization.T("Classic extension '{0}' {1} handler failed: {2}"), record.Id, evt, ex), ExtensionLogLevel.Error); }
         }
     }
 

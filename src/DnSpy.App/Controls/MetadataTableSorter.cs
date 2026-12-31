@@ -1,3 +1,4 @@
+using DnSpy.App.Services;
 using dnlib.DotNet;
 using dnlib.DotNet.MD;
 
@@ -47,7 +48,7 @@ public static class MetadataTableSorter
 		if (count <= 0)
 		{
 			sortedTable = string.Empty;
-			error = "No rows selected.";
+			error = Localization.T("No rows selected.");
 			return false;
 		}
 		return TrySortCore(hex, tableName, startRow, count, out sortedTable, out error);
@@ -59,12 +60,12 @@ public static class MetadataTableSorter
 		error = null;
 		if (hex is null)
 		{
-			error = "No hex document.";
+			error = Localization.T("No hex document.");
 			return false;
 		}
 		if (hex.IsReadOnly)
 		{
-			error = "The hex document is read-only.";
+			error = Localization.T("The hex document is read-only.");
 			return false;
 		}
 		byte[] bytes;
@@ -79,7 +80,7 @@ public static class MetadataTableSorter
 		}
 		if (bytes.Length == 0)
 		{
-			error = "The document is empty.";
+			error = Localization.T("The document is empty.");
 			return false;
 		}
 		ModuleDefMD? md = null;
@@ -89,7 +90,7 @@ public static class MetadataTableSorter
 			var tables = md.TablesStream;
 			if (tables is null)
 			{
-				error = "The image has no CLR metadata tables.";
+				error = Localization.T("The image has no CLR metadata tables.");
 				return false;
 			}
 			Table? requested = null;
@@ -97,13 +98,13 @@ public static class MetadataTableSorter
 			{
 				if (!Enum.TryParse<Table>(tableName.Trim(), ignoreCase: true, out var parsed))
 				{
-					error = $"Unknown metadata table '{tableName}'.";
+					error = string.Format(Localization.T("Unknown metadata table '{0}'."), tableName);
 					return false;
 				}
 				requested = parsed;
 				if (!IsSortable(parsed))
 				{
-					error = $"Table {parsed} cannot be sorted without rewriting token references.";
+					error = string.Format(Localization.T("Table {0} cannot be sorted without rewriting token references."), parsed);
 					return false;
 				}
 			}
@@ -129,7 +130,7 @@ public static class MetadataTableSorter
 				int countRows = count ?? (int)rowCount;
 				if (first < 0 || countRows < 0 || (long)first + countRows > rowCount)
 				{
-					error = "The row selection is outside the metadata table.";
+					error = Localization.T("The row selection is outside the metadata table.");
 					return false;
 				}
 				if (countRows <= 1)
@@ -152,7 +153,7 @@ public static class MetadataTableSorter
 				var sortCols = SortColumns[table];
 				if (sortCols.Any(c => c >= columns.Count))
 				{
-					error = $"Table {table} does not expose the expected key columns.";
+					error = string.Format(Localization.T("Table {0} does not expose the expected key columns."), table);
 					return false;
 				}
 				var isLocalScope = table == Table.LocalScope;
@@ -190,13 +191,13 @@ public static class MetadataTableSorter
 					Buffer.BlockCopy(rows[i].Data, 0, output, (int)(i * (long)rowSize), (int)rowSize);
 				if (!hex.ReplaceBytes(rangeOffset, rangeLength, output))
 				{
-					error = "Could not write sorted table bytes into the hex document.";
+					error = Localization.T("Could not write sorted table bytes into the hex document.");
 					return false;
 				}
 				sortedTable = table.ToString();
 				return true;
 			}
-			error = "No sortable metadata table with more than one row was found.";
+			error = Localization.T("No sortable metadata table with more than one row was found.");
 			return false;
 		}
 		catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
