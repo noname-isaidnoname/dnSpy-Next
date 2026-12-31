@@ -5832,4 +5832,5531 @@ Ayrıca kabul edilir: n:&lt;text&gt;, l:&lt;text&gt;, o:&lt;text&gt;, m:&lt;text
 <data name="Recreated_5264">
     <value>Bu satırda etkinleştirilecek veya devre dışı bırakılacak kesme noktası yok.</value>
   </data>
+<data name="Recreated_3000">
+    <value>Ana</value>
+  </data>
+<data name="Recreated_3001">
+    <value>İsim alanı (boş = genel)</value>
+  </data>
+<data name="Recreated_3002">
+    <value>Tür adı</value>
+  </data>
+<data name="Recreated_3003">
+    <value>Paketleme boyutu</value>
+  </data>
+<data name="Recreated_3004">
+    <value>İsteğe bağlı (0-65535)</value>
+  </data>
+<data name="Recreated_3005">
+    <value>Sınıf boyutu</value>
+  </data>
+<data name="Recreated_3006">
+    <value>İsteğe bağlı baytlar</value>
+  </data>
+<data name="Recreated_3007">
+    <value>Tür</value>
+  </data>
+<data name="Recreated_3008">
+    <value>Görünürlük</value>
+  </data>
+<data name="Recreated_3009">
+    <value>Düzen</value>
+  </data>
+<data name="Recreated_3010">
+    <value>Semantik</value>
+  </data>
+<data name="Recreated_3011">
+    <value>Dize biçimi</value>
+  </data>
+<data name="Recreated_3012">
+    <value>Özel biçim</value>
+  </data>
+<data name="Recreated_3013">
+    <value>Bayraklar</value>
+  </data>
+<data name="Recreated_3014">
+    <value>Soyut</value>
+  </data>
+<data name="Recreated_3015">
+    <value>Mühürlü</value>
+  </data>
+<data name="Recreated_3016">
+    <value>Serileştirilebilir</value>
+  </data>
+<data name="Recreated_3017">
+    <value>İçe aktar</value>
+  </data>
+<data name="Recreated_3018">
+    <value>Yönlendirici</value>
+  </data>
+<data name="Recreated_3019">
+    <value>Metot adı</value>
+  </data>
+<data name="Recreated_3020">
+    <value>Erişim</value>
+  </data>
+<data name="Recreated_3021">
+    <value>Vtable düzeni</value>
+  </data>
+<data name="Recreated_3022">
+    <value>Kod türü</value>
+  </data>
+<data name="Recreated_3023">
+    <value>Yönetilen</value>
+  </data>
+<data name="Recreated_3024">
+    <value>Metot öznitelikleri</value>
+  </data>
+<data name="Recreated_3025">
+    <value>Statik</value>
+  </data>
+<data name="Recreated_3026">
+    <value>Son</value>
+  </data>
+<data name="Recreated_3027">
+    <value>Sanal</value>
+  </data>
+<data name="Recreated_3028">
+    <value>Uygulama öznitelikleri</value>
+  </data>
+<data name="Recreated_3029">
+    <value>Dönüş türü, çağırma kuralı ve parametreler İmza ve Parametreler sekmelerinde düzenlenir. Yeni metotlar güvenli bir varsayılan gövde alır (void için ret, aksi halde throw null). Düzenleme mevcut metot gövdesini korur.</value>
+  </data>
+<data name="Recreated_3030">
+    <value>Alan adı</value>
+  </data>
+<data name="Recreated_3031">
+    <value>Alan türü, Alan Türü sekmesinde seçilir.</value>
+  </data>
+<data name="Recreated_3032">
+    <value>Değişmez</value>
+  </data>
+<data name="Recreated_3033">
+    <value>Sabit / varsayılan değeri var</value>
+  </data>
+<data name="Recreated_3034">
+    <value>Sabit değer</value>
+  </data>
+<data name="Recreated_3035">
+    <value>Alan uzaklığı</value>
+  </data>
+<data name="Recreated_3036">
+    <value>İsteğe bağlı açık uzaklık</value>
+  </data>
+<data name="Recreated_3037">
+    <value>İsteğe bağlı alan RVA</value>
+  </data>
+<data name="Recreated_3038">
+    <value>Başlangıç değeri (onaltılık)</value>
+  </data>
+<data name="Recreated_3039">
+    <value>Özellik adı</value>
+  </data>
+<data name="Recreated_3040">
+    <value>Özellik türü, imza ve dizin parametreleri İmza sekmesinde düzenlenir; alıcılar, ayarlayıcılar ve diğer metotlar kendi sekmelerine sahiptir.</value>
+  </data>
+<data name="Recreated_3041">
+    <value>Varsayılan değer</value>
+  </data>
+<data name="Recreated_3042">
+    <value>Olay adı</value>
+  </data>
+<data name="Recreated_3043">
+    <value>Olay türü, Olay Türü sekmesinde düzenlenir; Ekle/Çağır/Kaldır ve diğer metotlar Metotlar sekmesindedir.</value>
+  </data>
+<data name="Recreated_3044">
+    <value>Derleme adı</value>
+  </data>
+<data name="Recreated_3045">
+    <value>Kültür</value>
+  </data>
+<data name="Recreated_3046">
+    <value>Karma algoritması</value>
+  </data>
+<data name="Recreated_3047">
+    <value>İşlemci mimarisi</value>
+  </data>
+<data name="Recreated_3048">
+    <value>İçerik türü</value>
+  </data>
+<data name="Recreated_3049">
+    <value>Açık anahtar (onaltılık)</value>
+  </data>
+<data name="Recreated_3050">
+    <value>İsteğe bağlı açık anahtar onaltılığı</value>
+  </data>
+<data name="Recreated_3051">
+    <value>Dosya Aç…</value>
+  </data>
+<data name="Recreated_3052">
+    <value>PublicKey bayrağı</value>
+  </data>
+<data name="Recreated_3053">
+    <value>Yeniden hedeflenebilir</value>
+  </data>
+<data name="Recreated_3054">
+    <value>Modül türü</value>
+  </data>
+<data name="Recreated_3055">
+    <value>.NET sürümü</value>
+  </data>
+<data name="Recreated_3056">
+    <value>Yeni</value>
+  </data>
+<data name="Recreated_3057">
+    <value>Giriş noktası</value>
+  </data>
+<data name="Recreated_3058">
+    <value>Yerel RVA</value>
+  </data>
+<data name="Recreated_3059">
+    <value>Kaynak adı</value>
+  </data>
+<data name="Recreated_3060">
+    <value>Kaynak türü</value>
+  </data>
+<data name="Recreated_3061">
+    <value>Gömülü veriler (onaltılık)</value>
+  </data>
+<data name="Recreated_3062">
+    <value>Kaynak baytları onaltılık olarak</value>
+  </data>
+<data name="Recreated_3063">
+    <value>Seç…</value>
+  </data>
+<data name="Recreated_3064">
+    <value>Açık anahtar belirteci</value>
+  </data>
+<data name="Recreated_3065">
+    <value>Dosya adı</value>
+  </data>
+<data name="Recreated_3066">
+    <value>Dosya karması (onaltılık)</value>
+  </data>
+<data name="Recreated_3067">
+    <value>Dosya metaveri içermiyor</value>
+  </data>
+<data name="Recreated_3068">
+    <value>Temel Tür</value>
+  </data>
+<data name="Recreated_3069">
+    <value>Temel tür (arabirimler veya temel tür yoksa boş bırakın)</value>
+  </data>
+<data name="Recreated_3070">
+    <value>Tür seçici modül türlerini, tür başvurularını, System türlerini, iç içe türleri, dizileri, genel örneklemeleri, işaretçileri ve byref'leri destekler.</value>
+  </data>
+<data name="Recreated_3071">
+    <value>Arabirimler</value>
+  </data>
+<data name="Recreated_3072">
+    <value>Arabirim Ekle</value>
+  </data>
+<data name="Recreated_3073">
+    <value>Her arabirim uygulaması kendi özel özniteliklerini taşıyabilir.</value>
+  </data>
+<data name="Recreated_3074">
+    <value>Kaldır</value>
+  </data>
+<data name="Recreated_3075">
+    <value>Öznitelik Ekle</value>
+  </data>
+<data name="Recreated_3076">
+    <value>Bağımsız Değişken Ekle</value>
+  </data>
+<data name="Recreated_3077">
+    <value>İmza</value>
+  </data>
+<data name="Recreated_3078">
+    <value>Çağırma kuralı</value>
+  </data>
+<data name="Recreated_3079">
+    <value>HasThis (örnek)</value>
+  </data>
+<data name="Recreated_3080">
+    <value>Sentinel dizini (isteğe bağlı)</value>
+  </data>
+<data name="Recreated_3081">
+    <value>Genel (çağırma kuralı)</value>
+  </data>
+<data name="Recreated_3082">
+    <value>Genel parametre sayısı</value>
+  </data>
+<data name="Recreated_3083">
+    <value>Özellik türü</value>
+  </data>
+<data name="Recreated_3084">
+    <value>Dizin parametre türleri (virgülle ayrılmış)</value>
+  </data>
+<data name="Recreated_3085">
+    <value>İsteğe bağlı virgülle ayrılmış dizin parametre türleri</value>
+  </data>
+<data name="Recreated_3086">
+    <value>Çağırma kuralı HasThis, Ana sekmedeki Statik onay kutusunu izler.</value>
+  </data>
+<data name="Recreated_3087">
+    <value>Alan Türü</value>
+  </data>
+<data name="Recreated_3088">
+    <value>Alan türü</value>
+  </data>
+<data name="Recreated_3089">
+    <value>Olay Türü</value>
+  </data>
+<data name="Recreated_3090">
+    <value>Olay işleyici türü</value>
+  </data>
+<data name="Recreated_3091">
+    <value>Alıcılar</value>
+  </data>
+<data name="Recreated_3092">
+    <value>Alıcı</value>
+  </data>
+<data name="Recreated_3093">
+    <value>Temizle</value>
+  </data>
+<data name="Recreated_3094">
+    <value>Ek Alıcı Ekle</value>
+  </data>
+<data name="Recreated_3095">
+    <value>Ayarlayıcılar</value>
+  </data>
+<data name="Recreated_3096">
+    <value>Ayarlayıcı</value>
+  </data>
+<data name="Recreated_3097">
+    <value>Ek Ayarlayıcı Ekle</value>
+  </data>
+<data name="Recreated_3098">
+    <value>Diğer Metotlar</value>
+  </data>
+<data name="Recreated_3099">
+    <value>Metot Ekle</value>
+  </data>
+<data name="Recreated_3100">
+    <value>Tetikle/Çağır</value>
+  </data>
+<data name="Recreated_3101">
+    <value>Diğer metotlar</value>
+  </data>
+<data name="Recreated_3102">
+    <value>Parametreler</value>
+  </data>
+<data name="Recreated_3103">
+    <value>Parametre Ekle</value>
+  </data>
+<data name="Recreated_3104">
+    <value>In / Out / Optional öznitelikleri ve varsayılan değerler parametre metaveri satırlarına uygulanır.</value>
+  </data>
+<data name="Recreated_3105">
+    <value>Tür (int, List&lt;string&gt;, ref int)</value>
+  </data>
+<data name="Recreated_3106">
+    <value>Tür…</value>
+  </data>
+<data name="Recreated_3107">
+    <value>Yukarı</value>
+  </data>
+<data name="Recreated_3108">
+    <value>Aşağı</value>
+  </data>
+<data name="Recreated_3109">
+    <value>Sıra</value>
+  </data>
+<data name="Recreated_3110">
+    <value>Giriş</value>
+  </data>
+<data name="Recreated_3111">
+    <value>Çıkış</value>
+  </data>
+<data name="Recreated_3112">
+    <value>İsteğe bağlı</value>
+  </data>
+<data name="Recreated_3113">
+    <value>Dönüş değeri</value>
+  </data>
+<data name="Recreated_3114">
+    <value>Marshal yerel türü</value>
+  </data>
+<data name="Recreated_3115">
+    <value>Ham veriler (onaltılık)</value>
+  </data>
+<data name="Recreated_3116">
+    <value>Boyut</value>
+  </data>
+<data name="Recreated_3117">
+    <value>İsteğe bağlı boyut</value>
+  </data>
+<data name="Recreated_3118">
+    <value>Varyant türü</value>
+  </data>
+<data name="Recreated_3119">
+    <value>Kullanıcı tanımlı alt tür</value>
+  </data>
+<data name="Recreated_3120">
+    <value>İsteğe bağlı tür</value>
+  </data>
+<data name="Recreated_3121">
+    <value>Öğe türü</value>
+  </data>
+<data name="Recreated_3122">
+    <value>Parametre numarası</value>
+  </data>
+<data name="Recreated_3123">
+    <value>Öğe sayısı</value>
+  </data>
+<data name="Recreated_3124">
+    <value>Yerel tür adı</value>
+  </data>
+<data name="Recreated_3125">
+    <value>Özel marshal edici</value>
+  </data>
+<data name="Recreated_3126">
+    <value>Cookie</value>
+  </data>
+<data name="Recreated_3127">
+    <value>IID parametre dizini</value>
+  </data>
+<data name="Recreated_3128">
+    <value>Parametre özel öznitelikleri</value>
+  </data>
+<data name="Recreated_3129">
+    <value>Oluşturucu Seç…</value>
+  </data>
+<data name="Recreated_3130">
+    <value>Ham öznitelik blobu onaltılığı</value>
+  </data>
+<data name="Recreated_3131">
+    <value>Oluşturucu bağımsız değişkenleri</value>
+  </data>
+<data name="Recreated_3132">
+    <value>Numaralandırma…</value>
+  </data>
+<data name="Recreated_3133">
+    <value>Bir numaralandırma üyesi değeri seçin</value>
+  </data>
+<data name="Recreated_3134">
+    <value>Adlandırılmış bağımsız değişkenler (alanlar / özellikler)</value>
+  </data>
+<data name="Recreated_3135">
+    <value>Adlandırılmış Bağımsız Değişken Ekle</value>
+  </data>
+<data name="Recreated_3136">
+    <value>Parametre Özniteliği Ekle</value>
+  </data>
+<data name="Recreated_3137">
+    <value>Genel Parametreler</value>
+  </data>
+<data name="Recreated_3138">
+    <value>Genel Parametre Ekle</value>
+  </data>
+<data name="Recreated_3139">
+    <value>Kısıtlar virgülle ayrılmış tür adlarıdır; genel parametre adlarına üyeler tarafından başvurulabilir.</value>
+  </data>
+<data name="Recreated_3140">
+    <value>Genel parametre adı</value>
+  </data>
+<data name="Recreated_3141">
+    <value>Kısıtlar (virgülle ayrılmış, ör. System.IDisposable)</value>
+  </data>
+<data name="Recreated_3142">
+    <value>Tür temel kısıtı (ör. System.ValueType) — isteğe bağlı</value>
+  </data>
+<data name="Recreated_3143">
+    <value>Genel parametre özel öznitelikleri</value>
+  </data>
+<data name="Recreated_3144">
+    <value>Genel Parametre Özniteliği Ekle</value>
+  </data>
+<data name="Recreated_3145">
+    <value>Marshal Türü</value>
+  </data>
+<data name="Recreated_3146">
+    <value>Marshal açıklayıcısını etkinleştir (HasFieldMarshal)</value>
+  </data>
+<data name="Recreated_3147">
+    <value>Yerel tür</value>
+  </data>
+<data name="Recreated_3148">
+    <value>P/Invoke eşlemesini etkinleştir</value>
+  </data>
+<data name="Recreated_3149">
+    <value>İşlev adı</value>
+  </data>
+<data name="Recreated_3150">
+    <value>Modül DLL</value>
+  </data>
+<data name="Recreated_3151">
+    <value>Adları değiştirme</value>
+  </data>
+<data name="Recreated_3152">
+    <value>Son hatayı destekler</value>
+  </data>
+<data name="Recreated_3153">
+    <value>En uygun uyum</value>
+  </data>
+<data name="Recreated_3154">
+    <value>Eşlenemeyen karakterde fırlat</value>
+  </data>
+<data name="Recreated_3155">
+    <value>Geçersiz kılmalar</value>
+  </data>
+<data name="Recreated_3156">
+    <value>Geçersiz Kılma Ekle</value>
+  </data>
+<data name="Recreated_3157">
+    <value>Bildirim</value>
+  </data>
+<data name="Recreated_3158">
+    <value>Gövde</value>
+  </data>
+<data name="Recreated_3159">
+    <value>Özel Öznitelikler</value>
+  </data>
+<data name="Recreated_3160">
+    <value>Özel Öznitelik Ekle</value>
+  </data>
+<data name="Recreated_3161">
+    <value>Bağımsız Değişken Ekle</value>
+  </data>
+<data name="Recreated_3162">
+    <value>Adlandırılmış Bağımsız Değişken Ekle</value>
+  </data>
+<data name="Recreated_3163">
+    <value>Güvenlik Bildirimleri</value>
+  </data>
+<data name="Recreated_3164">
+    <value>Güvenlik Bildirimi Ekle</value>
+  </data>
+<data name="Recreated_3165">
+    <value>Eylem</value>
+  </data>
+<data name="Recreated_3166">
+    <value>Öznitelikler</value>
+  </data>
+<data name="Recreated_3167">
+    <value>XML (v1)</value>
+  </data>
+<data name="Recreated_3168">
+    <value>İzin kümesi XML</value>
+  </data>
+<data name="Recreated_3169">
+    <value>Güvenlik Özniteliği Ekle</value>
+  </data>
+<data name="Recreated_3170">
+    <value>Çalışma zamanı sürümü</value>
+  </data>
+<data name="Recreated_3171">
+    <value>Başlık sürümü</value>
+  </data>
+<data name="Recreated_3172">
+    <value>Makine</value>
+  </data>
+<data name="Recreated_3173">
+    <value>Özellikler</value>
+  </data>
+<data name="Recreated_3174">
+    <value>Yer Değiştirmeler Kaldırıldı</value>
+  </data>
+<data name="Recreated_3175">
+    <value>Yürütülebilir Görüntü</value>
+  </data>
+<data name="Recreated_3176">
+    <value>Satır Numaraları Kaldırıldı</value>
+  </data>
+<data name="Recreated_3177">
+    <value>Yerel Semboller Kaldırıldı</value>
+  </data>
+<data name="Recreated_3178">
+    <value>Agresif Çalışma Kümesi Kırpma</value>
+  </data>
+<data name="Recreated_3179">
+    <value>Geniş Adres Desteği</value>
+  </data>
+<data name="Recreated_3180">
+    <value>Ayrılmış 0040h</value>
+  </data>
+<data name="Recreated_3181">
+    <value>Baytlar Ters Çevrildi Lo</value>
+  </data>
+<data name="Recreated_3182">
+    <value>32 Bit Makine</value>
+  </data>
+<data name="Recreated_3183">
+    <value>Hata Ayıklama Bilgileri Kaldırıldı</value>
+  </data>
+<data name="Recreated_3184">
+    <value>Çıkarılabilir Ortamdan Takasla Çalıştırma</value>
+  </data>
+<data name="Recreated_3185">
+    <value>Ağdan Takasla Çalıştırma</value>
+  </data>
+<data name="Recreated_3186">
+    <value>DLL</value>
+  </data>
+<data name="Recreated_3187">
+    <value>Yalnızca Tek İşlemcili Sistemde Çalıştır</value>
+  </data>
+<data name="Recreated_3188">
+    <value>Baytlar Ters Çevrildi Hi</value>
+  </data>
+<data name="Recreated_3189">
+    <value>Yüksek Entropi VA</value>
+  </data>
+<data name="Recreated_3190">
+    <value>Dinamik Taban</value>
+  </data>
+<data name="Recreated_3191">
+    <value>Bütünlüğü Zorla</value>
+  </data>
+<data name="Recreated_3192">
+    <value>NX Uyumlu</value>
+  </data>
+<data name="Recreated_3193">
+    <value>Yalıtım Yok</value>
+  </data>
+<data name="Recreated_3194">
+    <value>SEH Yok</value>
+  </data>
+<data name="Recreated_3195">
+    <value>Bağlama Yok</value>
+  </data>
+<data name="Recreated_3196">
+    <value>WDM Sürücüsü</value>
+  </data>
+<data name="Recreated_3197">
+    <value>Guard CF Koruması</value>
+  </data>
+<data name="Recreated_3198">
+    <value>Terminal Sunucusu Duyarlı</value>
+  </data>
+<data name="Recreated_3199">
+    <value>Özgün seçenek değerlerini geri yükle</value>
+  </data>
+<data name="Recreated_3200">
+    <value>Yeni ad</value>
+  </data>
+<data name="Recreated_3201">
+    <value>Adı kopyala</value>
+  </data>
+<data name="Recreated_3202">
+    <value>IL Yönergelerini Düzenle</value>
+  </data>
+<data name="Recreated_3203">
+    <value>Kod türü:</value>
+  </data>
+<data name="Recreated_3204">
+    <value>Metot gövdesi türü (Yok / CIL / Yerel)</value>
+  </data>
+<data name="Recreated_3205">
+    <value>En fazla değerlendirme yığını derinliği</value>
+  </data>
+<data name="Recreated_3206">
+    <value>Yeniden hesapla</value>
+  </data>
+<data name="Recreated_3207">
+    <value>Yığının gerektirdiği değer sayısını hesaplar ve MaxStack değerine yazar</value>
+  </data>
+<data name="Recreated_3208">
+    <value>Bu metot gövdesi CIL olarak düzenlenemez.</value>
+  </data>
+<data name="Recreated_3209">
+    <value>Yönergeler</value>
+  </data>
+<data name="Recreated_3210">
+    <value>Eski MaxStack Değerini Koru</value>
+  </data>
+<data name="Recreated_3211">
+    <value>Dosyayı kaydederken MaxStack değerini yeniden hesaplama</value>
+  </data>
+<data name="Recreated_3212">
+    <value>Yerelleri Başlat</value>
+  </data>
+<data name="Recreated_3213">
+    <value>Makroları İyileştir</value>
+  </data>
+<data name="Recreated_3214">
+    <value>Gövdeyi oluştururken yönergeleri ve dalları kısa biçimlere sıkıştır</value>
+  </data>
+<data name="Recreated_3215">
+    <value>Kısa Dalları Gevşet</value>
+  </data>
+<data name="Recreated_3216">
+    <value>Hedef aralık dışındayken kısa dalları otomatik olarak genişlet</value>
+  </data>
+<data name="Recreated_3217">
+    <value>Yüklü görüntüden hesaplanır; salt okunur</value>
+  </data>
+<data name="Recreated_3218">
+    <value>Başlık RVA (hesaplanır, salt okunur)</value>
+  </data>
+<data name="Recreated_3219">
+    <value>Başlık Uzaklığı (hesaplanır, salt okunur)</value>
+  </data>
+<data name="Recreated_3220">
+    <value>RVA (hesaplanır, salt okunur)</value>
+  </data>
+<data name="Recreated_3221">
+    <value>Dosya Uzaklığı (hesaplanır, salt okunur)</value>
+  </data>
+<data name="Recreated_3222">
+    <value>Seçili yönergeden sonra yeni bir nop yönergesi ekle</value>
+  </data>
+<data name="Recreated_3223">
+    <value>Öncesine Ekle</value>
+  </data>
+<data name="Recreated_3224">
+    <value>Seçili yönergeden önce yeni bir nop yönergesi ekle</value>
+  </data>
+<data name="Recreated_3225">
+    <value>Yukarı Taşı</value>
+  </data>
+<data name="Recreated_3226">
+    <value>Aşağı Taşı</value>
+  </data>
+<data name="Recreated_3227">
+    <value>Çoğalt</value>
+  </data>
+<data name="Recreated_3228">
+    <value>Yönergeyi nop ile değiştir</value>
+  </data>
+<data name="Recreated_3229">
+    <value>Yönergeyi boyutu kadar nop ile değiştir</value>
+  </data>
+<data name="Recreated_3230">
+    <value>Dallamayı Ters Çevir</value>
+  </data>
+<data name="Recreated_3231">
+    <value>Koşullu dalı pop(lar) ve koşulsuz dala dönüştür</value>
+  </data>
+<data name="Recreated_3232">
+    <value>Seçili yönerge(ler)i pop yönergeleriyle değiştir (yığını dengede tutarak) ve gerekirse varsayılan bir değer it</value>
+  </data>
+<data name="Recreated_3233">
+    <value>Tümünü Basitleştir</value>
+  </data>
+<data name="Recreated_3234">
+    <value>Kısa makroları ve dalları genişlet</value>
+  </data>
+<data name="Recreated_3235">
+    <value>Tümünü İyileştir</value>
+  </data>
+<data name="Recreated_3236">
+    <value>Yasal olduğunda makroları ve dalları daralt</value>
+  </data>
+<data name="Recreated_3237">
+    <value>İmzayı Düzenle…</value>
+  </data>
+<data name="Recreated_3238">
+    <value>Seçili MemberRef/MethodSpec/TypeSpec/StandAloneSig imzasını düzenle (veya bir tane oluştur)</value>
+  </data>
+<data name="Recreated_3239">
+    <value>Yeni İşlenen…</value>
+  </data>
+<data name="Recreated_3240">
+    <value>Yeni bir TypeSpec/MemberRef/MethodSpec/StandAloneSig oluştur veya mevcut bir belirteç işleneni seç</value>
+  </data>
+<data name="Recreated_3241">
+    <value>Bul:</value>
+  </data>
+<data name="Recreated_3242">
+    <value>IL_0004, 0x0A, dizin, işlem kodu veya işlenen metni</value>
+  </data>
+<data name="Recreated_3243">
+    <value>Dizin</value>
+  </data>
+<data name="Recreated_3244">
+    <value>Etiket</value>
+  </data>
+<data name="Recreated_3245">
+    <value>Yığın</value>
+  </data>
+<data name="Recreated_3246">
+    <value>İşlenen</value>
+  </data>
+<data name="Recreated_3247">
+    <value>Modülden bir kullanıcı dizesi seç</value>
+  </data>
+<data name="Recreated_3248">
+    <value>Metaveri belirteci (0x...) veya üye adı</value>
+  </data>
+<data name="Recreated_3249">
+    <value>Mevcut bir metaveri belirteci seç</value>
+  </data>
+<data name="Recreated_3250">
+    <value>Yeni bir TypeSpec, MemberRef, MethodSpec veya StandAloneSig oluştur</value>
+  </data>
+<data name="Recreated_3251">
+    <value>Yereller</value>
+  </data>
+<data name="Recreated_3252">
+    <value>Yerel Değişken Ekle</value>
+  </data>
+<data name="Recreated_3253">
+    <value>Yerel Değişkeni Kaldır</value>
+  </data>
+<data name="Recreated_3254">
+    <value>Yerel Türü Düzenle…</value>
+  </data>
+<data name="Recreated_3255">
+    <value>Seçili yerel değişken için tam tür imzası düzenleyicisini aç</value>
+  </data>
+<data name="Recreated_3256">
+    <value>Tür, C# tarzı tür adlarını kullanır (int, string, List&lt;int&gt;, ref int, byte*). Pinned, türü sabitlenmiş bir değiştiriciyle sarar.</value>
+  </data>
+<data name="Recreated_3257">
+    <value>Sabitlenmiş</value>
+  </data>
+<data name="Recreated_3258">
+    <value>Sabitlenmiş yerel değişken</value>
+  </data>
+<data name="Recreated_3259">
+    <value>Derleyici tarafından oluşturulmuş / hata ayıklayıcıdan gizlenmiş</value>
+  </data>
+<data name="Recreated_3260">
+    <value>Özel Durum İşleyicileri</value>
+  </data>
+<data name="Recreated_3261">
+    <value>İşleyici Ekle</value>
+  </data>
+<data name="Recreated_3262">
+    <value>İşleyiciyi Kaldır</value>
+  </data>
+<data name="Recreated_3263">
+    <value>Uç nokta dizinleri yönerge dizinleridir; boş, metodun sonu (TryEnd/HandlerEnd) veya kullanılmıyor anlamına gelir. Filtre işleyicileri FilterStart gerektirir ve Catch işleyicileri için bir Catch türü gerekir.</value>
+  </data>
+<data name="Recreated_3264">
+    <value>Doğrulama</value>
+  </data>
+<data name="Recreated_3265">
+    <value>Metot gövdesinde sorunlar bulundu. Herhangi bir hata varken Uygula engellenir; uyarılar (ulaşılamayan yönergeler gibi) uygulamayı engellemez. Yönergeyi seçmek için Git'e tıklayın.</value>
+  </data>
+<data name="Recreated_3266">
+    <value>Önem derecesi</value>
+  </data>
+<data name="Recreated_3267">
+    <value>Sorun</value>
+  </data>
+<data name="Recreated_3268">
+    <value>Git</value>
+  </data>
+<data name="Recreated_3269">
+    <value>Seçili yönergenin (veya tüm metodun) ham IL baytlarını onaltılık olarak kopyala</value>
+  </data>
+<data name="Recreated_3270">
+    <value>Switch Hedeflerini Düzenle</value>
+  </data>
+<data name="Recreated_3271">
+    <value>Switch hedefleri (her durum için bir tane, sırayla):</value>
+  </data>
+<data name="Recreated_3272">
+    <value>Hedef yönergeyi seç</value>
+  </data>
+<data name="Recreated_3273">
+    <value>Hedef Ekle</value>
+  </data>
+<data name="Recreated_3274">
+    <value>Metaveri Belirteci Seç</value>
+  </data>
+<data name="Recreated_3275">
+    <value>Bir metaveri belirteci seç</value>
+  </data>
+<data name="Recreated_3276">
+    <value>Belirteç, tür veya üye adına göre filtrele.</value>
+  </data>
+<data name="Recreated_3277">
+    <value>Filtre (0x06000001, ad, tür)…</value>
+  </data>
+<data name="Recreated_3278">
+    <value>Geri Al (Ctrl+Z)</value>
+  </data>
+<data name="Recreated_3279">
+    <value>Yinele (Ctrl+Y)</value>
+  </data>
+<data name="Recreated_3280">
+    <value>Özgün kodu geri yükle</value>
+  </data>
+<data name="Recreated_3281">
+    <value>Özgün kaynağı geri yükle</value>
+  </data>
+<data name="Recreated_3282">
+    <value>Yalnızca tam sözcükleri eşleştir (Unicode tanımlayıcı sınırları)</value>
+  </data>
+<data name="Recreated_3283">
+    <value>Sorguyu düzenli ifade olarak yorumla</value>
+  </data>
+<data name="Recreated_3284">
+    <value>Önceki eşleşme</value>
+  </data>
+<data name="Recreated_3285">
+    <value>Sonraki eşleşme</value>
+  </data>
+<data name="Recreated_3286">
+    <value>Geri derleniyor</value>
+  </data>
+<data name="Recreated_3287">
+    <value>Tanılamaları filtrele (kod, ileti, dosya)</value>
+  </data>
+<data name="Recreated_3288">
+    <value>Tanılamaları koda, açıklamaya veya dosya adına göre filtrele</value>
+  </data>
+<data name="Recreated_3289">
+    <value>Tümünü kopyala</value>
+  </data>
+<data name="Recreated_3290">
+    <value>Tüm tanılamaları panoya kopyala</value>
+  </data>
+<data name="Recreated_3291">
+    <value>Kod</value>
+  </data>
+<data name="Recreated_3292">
+    <value>Açıklama</value>
+  </data>
+<data name="Recreated_3293">
+    <value>Satır</value>
+  </data>
+<data name="Recreated_3294">
+    <value>Düzenlenecek belgeyi seçin</value>
+  </data>
+<data name="Recreated_3295">
+    <value>Derleme Başvurusu Ekle (Ctrl+O)</value>
+  </data>
+<data name="Recreated_3296">
+    <value>Derleme Başvurusu Ekle (GAC) (Ctrl+Shift+O)</value>
+  </data>
+<data name="Recreated_3297">
+    <value>Kaynak Kodu Ekle (Ctrl+Shift+A)</value>
+  </data>
+<data name="Recreated_3298">
+    <value>Derleniyor...</value>
+  </data>
+<data name="Recreated_3299">
+    <value>Ctrl+Enter / F6 derle · F4 sonraki hata · Shift+F4 önceki</value>
+  </data>
+<data name="Recreated_3300">
+    <value>Derle</value>
+  </data>
+<data name="Recreated_3301">
+    <value>Derleme Oluştur</value>
+  </data>
+<data name="Recreated_3302">
+    <value>Basit ad (yol yok)</value>
+  </data>
+<data name="Recreated_3303">
+    <value>Çıktı yolu</value>
+  </data>
+<data name="Recreated_3304">
+    <value>Sanal dosya yolu</value>
+  </data>
+<data name="Recreated_3305">
+    <value>Çıktı dosyasını seç</value>
+  </data>
+<data name="Recreated_3306">
+    <value>CLR sürümü</value>
+  </data>
+<data name="Recreated_3307">
+    <value>Yeni MVID</value>
+  </data>
+<data name="Recreated_3308">
+    <value>İşlem mimarisi</value>
+  </data>
+<data name="Recreated_3309">
+    <value>Derleme özel öznitelikleri</value>
+  </data>
+<data name="Recreated_3310">
+    <value>Derleme Özniteliği Ekle</value>
+  </data>
+<data name="Recreated_3311">
+    <value>Derleme güvenlik bildirimleri</value>
+  </data>
+<data name="Recreated_3312">
+    <value>Oluştur</value>
+  </data>
+<data name="Recreated_3313">
+    <value>Tür Ekle</value>
+  </data>
+<data name="Recreated_3314">
+    <value>Yeni tür adı</value>
+  </data>
+<data name="Recreated_3315">
+    <value>İsim alanı (genel için boş)</value>
+  </data>
+<data name="Recreated_3316">
+    <value>Erişilebilirlik</value>
+  </data>
+<data name="Recreated_3317">
+    <value>Genel</value>
+  </data>
+<data name="Recreated_3318">
+    <value>Dahili</value>
+  </data>
+<data name="Recreated_3319">
+    <value>Korumalı</value>
+  </data>
+<data name="Recreated_3320">
+    <value>Korumalı Dahili</value>
+  </data>
+<data name="Recreated_3321">
+    <value>Özel</value>
+  </data>
+<data name="Recreated_3322">
+    <value>Temel tür</value>
+  </data>
+<data name="Recreated_3323">
+    <value>İsteğe bağlı temel tür veya arabirim</value>
+  </data>
+<data name="Recreated_3324">
+    <value>Kısmi</value>
+  </data>
+<data name="Recreated_3325">
+    <value>Modülü Kaydet</value>
+  </data>
+<data name="Recreated_3326">
+    <value>_PDB Dosyasını Kaydet</value>
+  </data>
+<data name="Recreated_3327">
+    <value>_Karma Modlu Modül</value>
+  </data>
+<data name="Recreated_3328">
+    <value>Karma modlu bir modülse (ör. C++/.NET) işaretlenmelidir. Bu onay kutusuna tıklandığında çoğu seçenek yeniden başlatılır.</value>
+  </data>
+<data name="Recreated_3329">
+    <value>Paylaşılan Metot _Gövdeleri</value>
+  </data>
+<data name="Recreated_3330">
+    <value>.NET metotlarından tamamen aynı koda sahip olanlar metot gövdelerini paylaşır. Çıktı dosyası biraz daha küçüktür.</value>
+  </data>
+<data name="Recreated_3331">
+    <value>Modül _Türü</value>
+  </data>
+<data name="Recreated_3332">
+    <value>_Dosya adı</value>
+  </data>
+<data name="Recreated_3333">
+    <value>Hedef dosyayı seç</value>
+  </data>
+<data name="Recreated_3334">
+    <value>Hedef dosya zaten varsa bir .bak yedeği oluştur</value>
+  </data>
+<data name="Recreated_3335">
+    <value>Win32 Kaynakları</value>
+  </data>
+<data name="Recreated_3336">
+    <value>Modülden seç…</value>
+  </data>
+<data name="Recreated_3337">
+    <value>Geçerli Modülü Kullan</value>
+  </data>
+<data name="Recreated_3338">
+    <value>Bu derleme GAC içinde yüklüyse NGEN.exe çalıştır</value>
+  </data>
+<data name="Recreated_3339">
+    <value>MD Yazıcı Seçenekleri</value>
+  </data>
+<data name="Recreated_3340">
+    <value>Tüm MD _Belirteçlerini Koru</value>
+  </data>
+<data name="Recreated_3341">
+    <value>Dosya hâlâ karıştırılmışsa RID'lerin korunması gerekebilir</value>
+  </data>
+<data name="Recreated_3342">
+    <value>_TypeRef</value>
+  </data>
+<data name="Recreated_3343">
+    <value>T_ypeDef</value>
+  </data>
+<data name="Recreated_3344">
+    <value>_Field</value>
+  </data>
+<data name="Recreated_3345">
+    <value>Met_hod</value>
+  </data>
+<data name="Recreated_3346">
+    <value>P_aram</value>
+  </data>
+<data name="Recreated_3347">
+    <value>_MemberRef</value>
+  </data>
+<data name="Recreated_3348">
+    <value>StandAloneS_ig</value>
+  </data>
+<data name="Recreated_3349">
+    <value>E_vent</value>
+  </data>
+<data name="Recreated_3350">
+    <value>Prop_erty</value>
+  </data>
+<data name="Recreated_3351">
+    <value>Ty_peSpec</value>
+  </data>
+<data name="Recreated_3352">
+    <value>Metho_dSpec</value>
+  </data>
+<data name="Recreated_3353">
+    <value>Yığın Uzaklıklarını Koru</value>
+  </data>
+<data name="Recreated_3354">
+    <value>Boş Olsa Bile Yığın Oluştur</value>
+  </data>
+<data name="Recreated_3355">
+    <value>Çeşitli Seçenekler</value>
+  </data>
+<data name="Recreated_3356">
+    <value>Ek _İmza Verilerini Koru</value>
+  </data>
+<data name="Recreated_3357">
+    <value>İmzalardan sonraki tüm ek verileri koru. Bazı karıştırıcılar verileri oraya koyar.</value>
+  </data>
+<data name="Recreated_3358">
+    <value>_Eski MaxStack Değerini Koru</value>
+  </data>
+<data name="Recreated_3359">
+    <value>Yeni bir MaxStack değeri hesaplamak yerine metottaki MaxStack değerini kullan. Metotlar hâlâ karıştırılmışsa gerekir.</value>
+  </data>
+<data name="Recreated_3360">
+    <value>Bilinmeyen Metaveri _Akışlarını Kopyala</value>
+  </data>
+<data name="Recreated_3361">
+    <value>Metaveri Başlığı Seçenekleri</value>
+  </data>
+<data name="Recreated_3362">
+    <value>_İmza</value>
+  </data>
+<data name="Recreated_3363">
+    <value>_Sürüm Dizesi</value>
+  </data>
+<data name="Recreated_3364">
+    <value>_Büyük Sürüm</value>
+  </data>
+<data name="Recreated_3365">
+    <value>Küçük Sür_üm</value>
+  </data>
+<data name="Recreated_3366">
+    <value>Ayrılmış_1</value>
+  </data>
+<data name="Recreated_3367">
+    <value>Ayrılmış_2</value>
+  </data>
+<data name="Recreated_3368">
+    <value>D_epolama Bayrakları</value>
+  </data>
+<data name="Recreated_3369">
+    <value>Bunu boş bırakın veya yalnızca 0 olarak ayarlayın. Başka herhangi bir değer derlemeyi çökertir.</value>
+  </data>
+<data name="Recreated_3370">
+    <value>Tablolar Yığını Seçenekleri</value>
+  </data>
+<data name="Recreated_3371">
+    <value>_Büyük Sürüm</value>
+  </data>
+<data name="Recreated_3372">
+    <value>K_üçük Sürüm</value>
+  </data>
+<data name="Recreated_3373">
+    <value>Ayrılmış_1</value>
+  </data>
+<data name="Recreated_3374">
+    <value>Ekstra_Veri</value>
+  </data>
+<data name="Recreated_3375">
+    <value>_Log2Rid</value>
+  </data>
+<data name="Recreated_3376">
+    <value>_Silinmiş Satırlar Var</value>
+  </data>
+<data name="Recreated_3377">
+    <value>_#- Tablo Kullan</value>
+  </data>
+<data name="Recreated_3378">
+    <value>_Büyük Sütunları Zorla</value>
+  </data>
+<data name="Recreated_3379">
+    <value>_Büyük RT Ver</value>
+  </data>
+<data name="Recreated_3380">
+    <value>K_üçük RT Ver</value>
+  </data>
+<data name="Recreated_3381">
+    <value>_Giriş Noktası</value>
+  </data>
+<data name="Recreated_3382">
+    <value>_PE Sağlama Toplamı Ekle</value>
+  </data>
+<data name="Recreated_3383">
+    <value>_MVID Bölümü Ekle</value>
+  </data>
+<data name="Recreated_3384">
+    <value>_Makine</value>
+  </data>
+<data name="Recreated_3385">
+    <value>_Alt Sistem</value>
+  </data>
+<data name="Recreated_3386">
+    <value>_Yürütülebilir Görüntü</value>
+  </data>
+<data name="Recreated_3387">
+    <value>_Geniş Adres Desteği</value>
+  </data>
+<data name="Recreated_3388">
+    <value>_32 Bit Makine</value>
+  </data>
+<data name="Recreated_3389">
+    <value>_DLL</value>
+  </data>
+<data name="Recreated_3390">
+    <value>_Zaman Damgası</value>
+  </data>
+<data name="Recreated_3391">
+    <value>_RVA ve Boyut Sayısı</value>
+  </data>
+<data name="Recreated_3392">
+    <value>Derlemeyi Farklı Kaydet — dnSpy Next</value>
+  </data>
+<data name="Recreated_3393">
+    <value>Derlemeyi Farklı Kaydet</value>
+  </data>
+<data name="Recreated_3394">
+    <value>Hedef dosya</value>
+  </data>
+<data name="Recreated_3395">
+    <value>Bellekteki tüm değişiklikler — yeniden adlandırılan metaveri, Roslyn ile derlenen C# düzenlemeleri ve birleştirilen IL — kaydedilen kopyaya yazılır. Metaveri tabloları korunur.</value>
+  </data>
+<data name="Recreated_3396">
+    <value>Özgün yolu kullan</value>
+  </data>
+<data name="Recreated_3397">
+    <value>Klasör</value>
+  </data>
+<data name="Recreated_3398">
+    <value>Hedef klasör</value>
+  </data>
+<data name="Recreated_3399">
+    <value>Hedef klasörü seç</value>
+  </data>
+<data name="Recreated_3400">
+    <value>Çözüm</value>
+  </data>
+<data name="Recreated_3401">
+    <value>Çözüm dosya adı</value>
+  </data>
+<data name="Recreated_3402">
+    <value>Çözüm oluştur</value>
+  </data>
+<data name="Recreated_3403">
+    <value>Proje GUID</value>
+  </data>
+<data name="Recreated_3404">
+    <value>Kaynakları çıkar</value>
+  </data>
+<data name="Recreated_3405">
+    <value>.resx dosyaları oluştur</value>
+  </data>
+<data name="Recreated_3406">
+    <value>BAML'yi XAML'ye geri derle</value>
+  </data>
+<data name="Recreated_3407">
+    <value>SDK tarzı proje biçimini kullan</value>
+  </data>
+<data name="Recreated_3408">
+    <value>Standart kitaplığa başvurma</value>
+  </data>
+<data name="Recreated_3409">
+    <value>Projeyi Visual Studio'da aç</value>
+  </data>
+<data name="Recreated_3410">
+    <value>Oluşturulan çözümü veya projeyi sistemin varsayılan uygulamasıyla açar.</value>
+  </data>
+<data name="Recreated_3411">
+    <value>Proje dışa aktarılırken bir hata oluştu:</value>
+  </data>
+<data name="Recreated_3412">
+    <value>Dışa aktarma uyarılarla tamamlandı:</value>
+  </data>
+<data name="Recreated_3413">
+    <value>Dışa aktar</value>
+  </data>
+<data name="Recreated_3414">
+    <value>Tür Seç</value>
+  </data>
+<data name="Recreated_3415">
+    <value>Türleri filtrele…</value>
+  </data>
+<data name="Recreated_3416">
+    <value>Tür imzası</value>
+  </data>
+<data name="Recreated_3417">
+    <value>Genel bağımsız değişkenler (virgülle ayrılmış)</value>
+  </data>
+<data name="Recreated_3418">
+    <value>Dizi</value>
+  </data>
+<data name="Recreated_3419">
+    <value>İşaretçi (*)</value>
+  </data>
+<data name="Recreated_3420">
+    <value>ByRef (ref)</value>
+  </data>
+<data name="Recreated_3421">
+    <value>Metaveri belirteci (onaltılık veya ondalık, ör. 0x06000021):</value>
+  </data>
+<data name="Recreated_3422">
+    <value>Satır [, sütun] (1 tabanlı; ör. 40 veya 40,5):</value>
+  </data>
+<data name="Recreated_3423">
+    <value>MD Tablo Satırına Git</value>
+  </data>
+<data name="Recreated_3424">
+    <value>Metaveri tablo satırı veya belirteci (ör. TypeDef 6, 0x02000006 veya 02000006):</value>
+  </data>
+<data name="Recreated_3425">
+    <value>TypeDef 6 veya 0x02000006</value>
+  </data>
+<data name="Recreated_3426">
+    <value>Hayır</value>
+  </data>
+<data name="Recreated_3427">
+    <value>Evet</value>
+  </data>
+<data name="Recreated_3428">
+    <value>Derleme Başvurusu Ekle (GAC)</value>
+  </data>
+<data name="Recreated_3429">
+    <value>Başvuru olarak eklenecek bir veya daha fazla çalışma zamanı derlemesi seçin:</value>
+  </data>
+<data name="Recreated_3430">
+    <value>Derlemeleri ara</value>
+  </data>
+<data name="Recreated_3431">
+    <value>Derlemeleri ada veya yola göre filtrele</value>
+  </data>
+<data name="Recreated_3432">
+    <value>Öncesine Yönerge Ekle</value>
+  </data>
+<data name="Recreated_3433">
+    <value>Sonrasına Yönerge Ekle</value>
+  </data>
+<data name="Recreated_3434">
+    <value>Yönerge(ler)i Kaldır</value>
+  </data>
+<data name="Recreated_3435">
+    <value>Yönergeyi Kaldır ve Pop Ekle</value>
+  </data>
+<data name="Recreated_3436">
+    <value>Metaveri Belirteç(ler)ini Kopyala</value>
+  </data>
+<data name="Recreated_3437">
+    <value>RVA(ları) Kopyala</value>
+  </data>
+<data name="Recreated_3438">
+    <value>Dosya Uzaklık(lar)ını Kopyala</value>
+  </data>
+<data name="Recreated_3439">
+    <value>Nop</value>
+  </data>
+<data name="Recreated_3440">
+    <value>Çoklu Nop</value>
+  </data>
+<data name="Recreated_3441">
+    <value>Pop+Br'ye Dönüştür</value>
+  </data>
+<data name="Recreated_3442">
+    <value>Kaldır+Pop</value>
+  </data>
+<data name="Recreated_3443">
+    <value>Ekle</value>
+  </data>
+<data name="Recreated_3444">
+    <value>Devam et</value>
+  </data>
+<data name="Recreated_3445">
+    <value>Lütfen bir değer girin.</value>
+  </data>
+<data name="Recreated_3446">
+    <value>Eklenecek bir yönerge seçin.</value>
+  </data>
+<data name="Recreated_3447">
+    <value>Eşleşen giriş yok.</value>
+  </data>
+<data name="Recreated_3448">
+    <value>{0} öğe</value>
+  </data>
+<data name="Recreated_3449">
+    <value> — {0} seçili</value>
+  </data>
+<data name="Recreated_3450">
+    <value>{0} yazı tipi</value>
+  </data>
+<data name="Recreated_3451">
+    <value>Geçersiz belirteç: {0}</value>
+  </data>
+<data name="Recreated_3452">
+    <value> (tanım yüklü değil; metaveri satırını gösterir)</value>
+  </data>
+<data name="Recreated_3453">
+    <value>{0}{1} olarak çözümlenir</value>
+  </data>
+<data name="Recreated_3454">
+    <value>Belirteç {0}</value>
+  </data>
+<data name="Recreated_3455">
+    <value>Belirteç {0} bulunamadı.</value>
+  </data>
+<data name="Recreated_3456">
+    <value>{0} satır {1} → {2}{3}</value>
+  </data>
+<data name="Recreated_3457">
+    <value>Ad gereklidir.</value>
+  </data>
+<data name="Recreated_3458">
+    <value>Ad geçerli bir C# tanımlayıcısı olmalıdır.</value>
+  </data>
+<data name="Recreated_3459">
+    <value>İsim alanı geçerli bir C# isim alanı olmalıdır.</value>
+  </data>
+<data name="Recreated_3460">
+    <value>Temel tür geçerli bir tür adı değil.</value>
+  </data>
+<data name="Recreated_3461">
+    <value>Bir tür adı seçin veya girin.</value>
+  </data>
+<data name="Recreated_3462">
+    <value>System.Void yalnızca dönüş türü olarak geçerlidir.</value>
+  </data>
+<data name="Recreated_3463">
+    <value>Adrese Git</value>
+  </data>
+<data name="Recreated_3464">
+    <value>Adres / belirteç / tablo satırı</value>
+  </data>
+<data name="Recreated_3465">
+    <value>Aralık seç</value>
+  </data>
+<data name="Recreated_3466">
+    <value>Mod</value>
+  </data>
+<data name="Recreated_3467">
+    <value>Adres</value>
+  </data>
+<data name="Recreated_3468">
+    <value>Aralık uzunluğu pozitif bir sayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3469">
+    <value>0x{0:X} uzaklığı tamponun dışında (uzunluk 0x{1:X}).</value>
+  </data>
+<data name="Recreated_3470">
+    <value>Uzaklık: 0x{0:X} ({1})</value>
+  </data>
+<data name="Recreated_3471">
+    <value>Uzaklık: 0x{0:X} ({1}) — {2}</value>
+  </data>
+<data name="Recreated_3472">
+    <value>Bir adres girin.</value>
+  </data>
+<data name="Recreated_3473">
+    <value>Ondalık veya 0x önekli onaltılık bir adres girin.</value>
+  </data>
+<data name="Recreated_3474">
+    <value>Ondalık veya 0x önekli bir RVA girin.</value>
+  </data>
+<data name="Recreated_3475">
+    <value>RVA 0x{0:X} -&gt; dosya uzaklığı 0x{1:X}</value>
+  </data>
+<data name="Recreated_3476">
+    <value>Geçerli bir konum girin veya geçerli imleç için boş bırakın.</value>
+  </data>
+<data name="Recreated_3477">
+    <value>Geçerli konum</value>
+  </data>
+<data name="Recreated_3478">
+    <value>0 ile 100 arasında bir yüzde girin.</value>
+  </data>
+<data name="Recreated_3479">
+    <value>Yüzde 0 ile 100 arasında olmalıdır.</value>
+  </data>
+<data name="Recreated_3480">
+    <value>Ondalık veya 0x önekli bir metaveri belirteci girin.</value>
+  </data>
+<data name="Recreated_3481">
+    <value>Belirteç 0x{0:X8} bu görüntüde bulunamadı.</value>
+  </data>
+<data name="Recreated_3482">
+    <value>Bir tablo satırı girin (örneğin TypeDef 6 veya 0x02000006).</value>
+  </data>
+<data name="Recreated_3483">
+    <value>'{0}' metaveri satırı bu görüntüde bulunamadı.</value>
+  </data>
+<data name="Recreated_3484">
+    <value>Desteklenmeyen Git modu.</value>
+  </data>
+<data name="Recreated_3485">
+    <value>Derlemeyi Farklı Kaydet — {0}</value>
+  </data>
+<data name="Recreated_3486">
+    <value>bellek içi düzenlemeler var</value>
+  </data>
+<data name="Recreated_3487">
+    <value>bekleyen değişiklik yok (yüklü modülün bir kopyasını kaydeder)</value>
+  </data>
+<data name="Recreated_3488">
+    <value>Bir hedef dosya yolu girin.</value>
+  </data>
+<data name="Recreated_3489">
+    <value>Geçersiz yol: {0}</value>
+  </data>
+<data name="Recreated_3490">
+    <value>Hedef yol bir dizin. Bir dosya adı girin.</value>
+  </data>
+<data name="Recreated_3491">
+    <value>Yedek oluşturulamadı: {0}</value>
+  </data>
+<data name="Recreated_3492">
+    <value>Modül Kaydetme Seçenekleri</value>
+  </data>
+<data name="Recreated_3493">
+    <value>Geçersiz dosya adı: {0}</value>
+  </data>
+<data name="Recreated_3494">
+    <value>Dosya adı bir dizini gösteriyor.</value>
+  </data>
+<data name="Recreated_3495">
+    <value>Kaydetme başarısız.</value>
+  </data>
+<data name="Recreated_3496">
+    <value>Modülleri Kaydet</value>
+  </data>
+<data name="Recreated_3497">
+    <value>Seçenekler…</value>
+  </data>
+<data name="Recreated_3498">
+    <value>Tümünü Kaydet</value>
+  </data>
+<data name="Recreated_3499">
+    <value>Kaydedilecek dosyalar:</value>
+  </data>
+<data name="Recreated_3500">
+    <value>Yazılıyor {0}</value>
+  </data>
+<data name="Recreated_3501">
+    <value>Geçersiz dosya adı.</value>
+  </data>
+<data name="Recreated_3502">
+    <value>Hata: {0}</value>
+  </data>
+<data name="Recreated_3503">
+    <value>Kaydedildi</value>
+  </data>
+<data name="Recreated_3504">
+    <value>Değiştirildi</value>
+  </data>
+<data name="Recreated_3505">
+    <value>Değişmedi</value>
+  </data>
+<data name="Recreated_3506">
+    <value>Geçersiz dosya adı</value>
+  </data>
+<data name="Recreated_3507">
+    <value>Yalnızca yüklüyken kaydetmek mümkündür</value>
+  </data>
+<data name="Recreated_3508">
+    <value>#{0} dosyasında ({1}) hatalar var</value>
+  </data>
+<data name="Recreated_3509">
+    <value>Boş dosya adı</value>
+  </data>
+<data name="Recreated_3510">
+    <value> -- Hataları seçenekleri düzenleyerek düzeltin.</value>
+  </data>
+<data name="Recreated_3511">
+    <value>Yazılıyor {0}…</value>
+  </data>
+<data name="Recreated_3512">
+    <value>Hata: {0} yazılamadı</value>
+  </data>
+<data name="Recreated_3513">
+    <value>{0} kaydedildi</value>
+  </data>
+<data name="Recreated_3514">
+    <value>İptal edildi</value>
+  </data>
+<data name="Recreated_3515">
+    <value>Kaydetme iptal edildi.</value>
+  </data>
+<data name="Recreated_3516">
+    <value>Tüm dosyalar yazıldı.</value>
+  </data>
+<data name="Recreated_3517">
+    <value>Değer aralık dışında</value>
+  </data>
+<data name="Recreated_3518">
+    <value>Varsayılan (modülün geçerli Win32 kaynakları)</value>
+  </data>
+<data name="Recreated_3519">
+    <value>Değiştirme Win32 kaynak ağacı</value>
+  </data>
+<data name="Recreated_3520">
+    <value>Bu modül için hata ayıklama sembolleri (PDB) yüklü değil.</value>
+  </data>
+<data name="Recreated_3521">
+    <value>Win32 Kaynakları Modülünü Seç</value>
+  </data>
+<data name="Recreated_3522">
+    <value>Seçili modülün Win32 kaynakları yok.</value>
+  </data>
+<data name="Recreated_3523">
+    <value>Win32 kaynakları yüklenemedi: {0}</value>
+  </data>
+<data name="Recreated_3524">
+    <value>Sürüm dizesi çok uzun</value>
+  </data>
+<data name="Recreated_3525">
+    <value>Konsol</value>
+  </data>
+<data name="Recreated_3526">
+    <value>NetModule</value>
+  </data>
+<data name="Recreated_3527">
+    <value>BAML geri derlemesi başarısız.</value>
+  </data>
+<data name="Recreated_3528">
+    <value>Arama; derleme adı, sürüm, şirket, dosya sürümü ve yola göre filtreler. Arama kutusuna odaklanmak için Ctrl+F tuşlarına basın.</value>
+  </data>
+<data name="Recreated_3529">
+    <value>{0} derleme seçildi</value>
+  </data>
+<data name="Recreated_3530">
+    <value>Ad: {0}</value>
+  </data>
+<data name="Recreated_3531">
+    <value>(bilinmiyor)</value>
+  </data>
+<data name="Recreated_3532">
+    <value>Sürüm: {0}</value>
+  </data>
+<data name="Recreated_3533">
+    <value>Dosya sürümü: {0}</value>
+  </data>
+<data name="Recreated_3534">
+    <value>Şirket: {0}</value>
+  </data>
+<data name="Recreated_3535">
+    <value>Yol: {0}</value>
+  </data>
+<data name="Recreated_3536">
+    <value>... ve {0} tane daha</value>
+  </data>
+<data name="Recreated_3537">
+    <value>1 derleme · {0} gösteriliyor</value>
+  </data>
+<data name="Recreated_3538">
+    <value>{0:N0} derleme · {1:N0} gösteriliyor</value>
+  </data>
+<data name="Recreated_3539">
+    <value>(yok)</value>
+  </data>
+<data name="Recreated_3540">
+    <value>tamsayı</value>
+  </data>
+<data name="Recreated_3541">
+    <value>kayan nokta</value>
+  </data>
+<data name="Recreated_3542">
+    <value>dize</value>
+  </data>
+<data name="Recreated_3543">
+    <value>alan belirteci</value>
+  </data>
+<data name="Recreated_3544">
+    <value>metot belirteci</value>
+  </data>
+<data name="Recreated_3545">
+    <value>metaveri belirteci</value>
+  </data>
+<data name="Recreated_3546">
+    <value>tür belirteci</value>
+  </data>
+<data name="Recreated_3547">
+    <value>çağrı sitesi imza belirteci</value>
+  </data>
+<data name="Recreated_3548">
+    <value>hedef yönerge</value>
+  </data>
+<data name="Recreated_3549">
+    <value>hedef yönergeler</value>
+  </data>
+<data name="Recreated_3550">
+    <value>yerel değişken</value>
+  </data>
+<data name="Recreated_3551">
+    <value>parametre</value>
+  </data>
+<data name="Recreated_3552">
+    <value>Düzenle ({0})</value>
+  </data>
+<data name="Recreated_3553">
+    <value>Dize…</value>
+  </data>
+<data name="Recreated_3554">
+    <value>kaldırıldı</value>
+  </data>
+<data name="Recreated_3555">
+    <value>8 bit işaretli tamsayı (sbyte) bekleniyordu.</value>
+  </data>
+<data name="Recreated_3556">
+    <value>8 bit işaretsiz tamsayı (byte) bekleniyordu.</value>
+  </data>
+<data name="Recreated_3557">
+    <value>32 bit tamsayı (int32/uint32) bekleniyordu.</value>
+  </data>
+<data name="Recreated_3558">
+    <value>64 bit tamsayı (int64/uint64) bekleniyordu.</value>
+  </data>
+<data name="Recreated_3559">
+    <value>32 bit kayan noktalı sayı bekleniyordu.</value>
+  </data>
+<data name="Recreated_3560">
+    <value>64 bit kayan noktalı sayı bekleniyordu.</value>
+  </data>
+<data name="Recreated_3561">
+    <value>Bu işlenen türü, işlenen seçiciyle düzenlenir.</value>
+  </data>
+<data name="Recreated_3562">
+    <value>Bir metaveri belirteci (0x...) veya üye adı girin.</value>
+  </data>
+<data name="Recreated_3563">
+    <value>'{0}' geçerli bir metaveri belirteci veya üye adı değil.</value>
+  </data>
+<data name="Recreated_3564">
+    <value>'{0}' {1} üyeyle eşleşiyor; bir belirteç girin veya seçiciyi kullanın.</value>
+  </data>
+<data name="Recreated_3565">
+    <value>Hata</value>
+  </data>
+<data name="Recreated_3566">
+    <value>Uyarı</value>
+  </data>
+<data name="Recreated_3567">
+    <value>IL (CIL)</value>
+  </data>
+<data name="Recreated_3568">
+    <value>Yerel</value>
+  </data>
+<data name="Recreated_3569">
+    <value>HeaderSize 0 ile 255 arasında bir tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3570">
+    <value>Değer onaltılık (0x...) veya ondalık işaretsiz 32 bit tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3571">
+    <value>Yönerge seçilmedi</value>
+  </data>
+<data name="Recreated_3572">
+    <value>IL_{1:X4} konumundaki #{0} yönergesi</value>
+  </data>
+<data name="Recreated_3573">
+    <value>MaxStack 0 ile 65535 arasında bir tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3574">
+    <value>Sorun bulunamadı.</value>
+  </data>
+<data name="Recreated_3575">
+    <value>{0} hata, {1} uyarı</value>
+  </data>
+<data name="Recreated_3576">
+    <value>İmza düzenlemesi başarısız.</value>
+  </data>
+<data name="Recreated_3577">
+    <value>Güncellenen imza: {0}</value>
+  </data>
+<data name="Recreated_3578">
+    <value>{0} oluşturma başarısız.</value>
+  </data>
+<data name="Recreated_3579">
+    <value>{0} oluşturuldu: {1}</value>
+  </data>
+<data name="Recreated_3580">
+    <value>Yönerge kaldırıldı ve pop eklendi.</value>
+  </data>
+<data name="Recreated_3581">
+    <value>{0} yönerge kaldırıldı ve pop eklendi.</value>
+  </data>
+<data name="Recreated_3582">
+    <value>0x{0:X8} metaveri belirteci çözümlenemedi.</value>
+  </data>
+<data name="Recreated_3583">
+    <value>İşlenen bir alan olmalıdır.</value>
+  </data>
+<data name="Recreated_3584">
+    <value>İşlenen bir metot olmalıdır.</value>
+  </data>
+<data name="Recreated_3585">
+    <value>İşlenen bir tür, metot veya alan olmalıdır.</value>
+  </data>
+<data name="Recreated_3586">
+    <value>İşlenen bir tür olmalıdır.</value>
+  </data>
+<data name="Recreated_3587">
+    <value>İşlenen bir metot imzası (StandAloneSig belirteci) olmalıdır.</value>
+  </data>
+<data name="Recreated_3588">
+    <value>İşlenen bir metot imzası olmalıdır.</value>
+  </data>
+<data name="Recreated_3589">
+    <value>İşlenen geçersiz.</value>
+  </data>
+<data name="Recreated_3590">
+    <value>Belirteç içe aktarma başarısız.</value>
+  </data>
+<data name="Recreated_3591">
+    <value>Kopyalanacak bir şey yok ({0}).</value>
+  </data>
+<data name="Recreated_3592">
+    <value>{0} kopyalandı.</value>
+  </data>
+<data name="Recreated_3593">
+    <value>metaveri belirteci</value>
+  </data>
+<data name="Recreated_3594">
+    <value>yönerge RVA değeri</value>
+  </data>
+<data name="Recreated_3595">
+    <value>yönerge dosya uzaklığı</value>
+  </data>
+<data name="Recreated_3596">
+    <value>Eşleşme yok</value>
+  </data>
+<data name="Recreated_3597">
+    <value>{0} eşleşme</value>
+  </data>
+<data name="Recreated_3598">
+    <value>Zaten bir uygulama işlemi çalışıyor.</value>
+  </data>
+<data name="Recreated_3599">
+    <value>Bu metot düzenlenemez.</value>
+  </data>
+<data name="Recreated_3600">
+    <value>Metot gövdesi doğrulaması başarısız.</value>
+  </data>
+<data name="Recreated_3601">
+    <value>Yönerge {0}: {1}</value>
+  </data>
+<data name="Recreated_3602">
+    <value>Metot gövdesi doğrulaması başarısız: {0}</value>
+  </data>
+<data name="Recreated_3603">
+    <value>Metot gövdesi düzenlemesi başarısız.</value>
+  </data>
+<data name="Recreated_3604">
+    <value>{0} üzerine IL değişiklikleri uygulandı.</value>
+  </data>
+<data name="Recreated_3605">
+    <value>Bilgi</value>
+  </data>
+<data name="Recreated_3606">
+    <value>{0} (oluşturuldu)</value>
+  </data>
+<data name="Recreated_3607">
+    <value>Yükleniyor…</value>
+  </data>
+<data name="Recreated_3610">
+    <value>Hataları denetlemek için derleyin.</value>
+  </data>
+<data name="Recreated_3611">
+    <value>Sınıf Üyeleri Ekle - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3612">
+    <value>Sınıf Üyeleri Ekle — {0} ({1})</value>
+  </data>
+<data name="Recreated_3613">
+    <value>{0} · Sınıf Üyeleri Ekle</value>
+  </data>
+<data name="Recreated_3614">
+    <value>Sınıf Üyeleri Ekle</value>
+  </data>
+<data name="Recreated_3615">
+    <value>Kodu Düzenle - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3616">
+    <value>Metodu Düzenle — {0}.{1} ({2})</value>
+  </data>
+<data name="Recreated_3617">
+    <value>{0} · Metodu Düzenle</value>
+  </data>
+<data name="Recreated_3618">
+    <value>Metodu Düzenle</value>
+  </data>
+<data name="Recreated_3619">
+    <value>Sınıfı Düzenle - {0} @{1:X8}</value>
+  </data>
+<data name="Recreated_3620">
+    <value>Sınıfı Düzenle — {0} ({1})</value>
+  </data>
+<data name="Recreated_3621">
+    <value>{0} · Sınıfı Düzenle</value>
+  </data>
+<data name="Recreated_3622">
+    <value>Sınıfı Düzenle</value>
+  </data>
+<data name="Recreated_3623">
+    <value>Sınıf Ekle - {0}</value>
+  </data>
+<data name="Recreated_3624">
+    <value>Sınıf Ekle — {0} ({1})</value>
+  </data>
+<data name="Recreated_3625">
+    <value>{0} · Sınıf Ekle</value>
+  </data>
+<data name="Recreated_3626">
+    <value>Sınıf Ekle</value>
+  </data>
+<data name="Recreated_3627">
+    <value>Derleme Özniteliklerini Düzenle - {0}</value>
+  </data>
+<data name="Recreated_3628">
+    <value>Derleme Özniteliklerini Düzenle — {0} ({1})</value>
+  </data>
+<data name="Recreated_3629">
+    <value>{0} · Derleme Özniteliklerini Düzenle</value>
+  </data>
+<data name="Recreated_3630">
+    <value>Derleme Özniteliklerini Düzenle</value>
+  </data>
+<data name="Recreated_3631">
+    <value>Tümü ({0})</value>
+  </data>
+<data name="Recreated_3632">
+    <value>Hatalar ({0})</value>
+  </data>
+<data name="Recreated_3633">
+    <value>Uyarılar ({0})</value>
+  </data>
+<data name="Recreated_3634">
+    <value>Özgün kod geri yüklendi.</value>
+  </data>
+<data name="Recreated_3635">
+    <value>Özgün {0} kaynağı geri yüklendi.</value>
+  </data>
+<data name="Recreated_3636">
+    <value>Önem Derecesi	Kod	Açıklama	Dosya	Satır</value>
+  </data>
+<data name="Recreated_3637">
+    <value>Kaynak Kodu Ekle</value>
+  </data>
+<data name="Recreated_3638">
+    <value>Derleme başvurusu bulunamadı: {0}</value>
+  </data>
+<data name="Recreated_3639">
+    <value>{0} derleme başvurusu eklendi.</value>
+  </data>
+<data name="Recreated_3640">
+    <value>{1} düzenleyicisine {0} derleme başvurusu eklendi.</value>
+  </data>
+<data name="Recreated_3641">
+    <value>Kaynak dosya bulunamadı: {0}</value>
+  </data>
+<data name="Recreated_3642">
+    <value>'{0}' kaynak dosyası okunamadı: {1}</value>
+  </data>
+<data name="Recreated_3643">
+    <value>{0} kaynak belgesi eklendi.</value>
+  </data>
+<data name="Recreated_3644">
+    <value>{1} düzenleyicisine {0} kaynak belgesi eklendi.</value>
+  </data>
+<data name="Recreated_3645">
+    <value>IntelliSense kullanılamıyor: {0}</value>
+  </data>
+<data name="Recreated_3646">
+    <value>{0} IntelliSense başarısız: {1}</value>
+  </data>
+<data name="Recreated_3647">
+    <value>{0} düzenleme kullanılamıyor: Derleme Düzenleyicisi uzantısı ({1} derleyicisi) yüklü değil.</value>
+  </data>
+<data name="Recreated_3648">
+    <value>{0} derleyicisi kullanılamıyor — Derle devre dışı.</value>
+  </data>
+<data name="Recreated_3649">
+    <value>{0} kaynağı hazırlanamadı: {1}</value>
+  </data>
+<data name="Recreated_3650">
+    <value>{0} — değişiklikleri uygulamak için Derle (Ctrl+Enter) tuşlarına basın.</value>
+  </data>
+<data name="Recreated_3651">
+    <value>Derleniyor…</value>
+  </data>
+<data name="Recreated_3652">
+    <value>Derleme iptal edildi.</value>
+  </data>
+<data name="Recreated_3653">
+    <value>Derleme başarısız</value>
+  </data>
+<data name="Recreated_3654">
+    <value>{0:0} ms içinde derlendi</value>
+  </data>
+<data name="Recreated_3655">
+    <value>Derleme başarısız: {0} hata, {1} uyarı</value>
+  </data>
+<data name="Recreated_3656">
+    <value>{0} derlemesi başarısız: {1} hata, {2} uyarı ({3:0} ms)</value>
+  </data>
+<data name="Recreated_3657">
+    <value>{0:0} ms içinde başarıyla derlendi</value>
+  </data>
+<data name="Recreated_3658">
+    <value>{0} ({1}) {2:0} ms içinde derlendi ve uygulandı</value>
+  </data>
+<data name="Recreated_3659">
+    <value>{0} değişiklik uygulandı, ancak ana pencere yenilenemedi: {1}</value>
+  </data>
+<data name="Recreated_3660">
+    <value>Derleme başarısız: {0}</value>
+  </data>
+<data name="Recreated_3661">
+    <value>{0} derlemesi başarısız: {1}</value>
+  </data>
+<data name="Recreated_3662">
+    <value>Değiştirildi — değişiklikleri uygulamak için derleyin.</value>
+  </data>
+<data name="Recreated_3663">
+    <value>Tanılama yok — kod temiz derleniyor.</value>
+  </data>
+<data name="Recreated_3664">
+    <value>Seçili filtreyle eşleşen tanılama yok.</value>
+  </data>
+<data name="Recreated_3665">
+    <value>Otomatik derleniyor…</value>
+  </data>
+<data name="Recreated_3666">
+    <value>{0:0} ms içinde otomatik derlendi</value>
+  </data>
+<data name="Recreated_3667">
+    <value>Otomatik derleme başarısız: {0} hata, {1} uyarı</value>
+  </data>
+<data name="Recreated_3668">
+    <value>Otomatik derleme: tanılama yok ({0:0} ms)</value>
+  </data>
+<data name="Recreated_3669">
+    <value>Otomatik derleme: {0} hata, {1} uyarı</value>
+  </data>
+<data name="Recreated_3670">
+    <value>(oluşturuldu)</value>
+  </data>
+<data name="Recreated_3672">
+    <value>Sonuç yok</value>
+  </data>
+<data name="Recreated_3674">
+    <value> (başa döndü)</value>
+  </data>
+<data name="Recreated_3675">
+    <value> (sona döndü)</value>
+  </data>
+<data name="Recreated_3676">
+    <value>Numaralandırma Değeri Seç</value>
+  </data>
+<data name="Recreated_3677">
+    <value>{0} Oluştur</value>
+  </data>
+<data name="Recreated_3678">
+    <value>{0} oluşturulamadı.</value>
+  </data>
+<data name="Recreated_3679">
+    <value>{0} zaten var; kaydetmek onun üzerine yazar.</value>
+  </data>
+<data name="Recreated_3680">
+    <value>Sanal yol: {0} — modül siz kaydedene kadar bellekte kalır.</value>
+  </data>
+<data name="Recreated_3681">
+    <value>Mvid geçerli bir GUID olmalıdır.</value>
+  </data>
+<data name="Recreated_3682">
+    <value>Derleme sürümü geçerli bir sürüm olmalıdır (örneğin 1.0.0.0).</value>
+  </data>
+<data name="Recreated_3683">
+    <value>Açık anahtar, çift sayıda basamak içeren geçerli bir onaltılık dize olmalıdır.</value>
+  </data>
+<data name="Recreated_3684">
+    <value>Çıktı yolu gereklidir.</value>
+  </data>
+<data name="Recreated_3685">
+    <value>Geçersiz çıktı yolu: {0}</value>
+  </data>
+<data name="Recreated_3686">
+    <value>Çıktı yolu mevcut bir dizini gösteriyor.</value>
+  </data>
+<data name="Recreated_3687">
+    <value>'{0}' konumundan bir modül zaten yüklü.</value>
+  </data>
+<data name="Recreated_3688">
+    <value>Parametre Türü Seç</value>
+  </data>
+<data name="Recreated_3689">
+    <value>Bağımsız Değişken Türü Seç</value>
+  </data>
+<data name="Recreated_3690">
+    <value>Adlandırılmış Bağımsız Değişken Türü Seç</value>
+  </data>
+<data name="Recreated_3691">
+    <value>Genel Parametre Türünü Seç</value>
+  </data>
+<data name="Recreated_3692">
+    <value>Arabirim Türü Seç</value>
+  </data>
+<data name="Recreated_3693">
+    <value>'{0}' türü bir numaralandırma değil.</value>
+  </data>
+<data name="Recreated_3694">
+    <value>'{0}' numaralandırmasının üyesi yok.</value>
+  </data>
+<data name="Recreated_3695">
+    <value>Seçim yapılabilecek yüklü derleme veya derleme başvurusu yok.</value>
+  </data>
+<data name="Recreated_3696">
+    <value>Derleme Seç</value>
+  </data>
+<data name="Recreated_3697">
+    <value>Açık Anahtar Dosyasını Aç</value>
+  </data>
+<data name="Recreated_3698">
+    <value>Temel Tür Seç</value>
+  </data>
+<data name="Recreated_3699">
+    <value>Olay İşleyici Türü Seç</value>
+  </data>
+<data name="Recreated_3700">
+    <value>Dönüş Türü Seç</value>
+  </data>
+<data name="Recreated_3701">
+    <value>Alan Türü Seç</value>
+  </data>
+<data name="Recreated_3702">
+    <value>Özellik Türü Seç</value>
+  </data>
+<data name="Recreated_3703">
+    <value>Tür Seç</value>
+  </data>
+<data name="Recreated_3704">
+    <value>Metaveri düzenlemesi başarısız.</value>
+  </data>
+<data name="Recreated_3705">
+    <value>IL Yönergelerini Düzenle — {0} @{1} — {2}</value>
+  </data>
+<data name="Recreated_3706">
+    <value>IL gövdesi uygulandı ancak çalışma alanı yenilenemedi: {0}</value>
+  </data>
+<data name="Recreated_3707">
+    <value>Metaveri Belirteci Seç (Çalışma Alanı)</value>
+  </data>
+<data name="Recreated_3708">
+    <value>Bir {0} işlenen belirteci seçin. 0xXXXXXXXX, tür veya üye adına göre filtreleyin.</value>
+  </data>
+<data name="Recreated_3709">
+    <value>Yüklü herhangi bir derlemeden bir {0} işlenen belirteci seçin; modüller arası belirteçler otomatik olarak içe aktarılır.</value>
+  </data>
+<data name="Recreated_3710">
+    <value>Kullanıcı Dizesi Seç</value>
+  </data>
+<data name="Recreated_3711">
+    <value>#US yığınından bir kullanıcı dizesi seçin veya metnine göre filtreleyin.</value>
+  </data>
+<data name="Recreated_3712">
+    <value>StandAloneSig İmzasını Düzenle</value>
+  </data>
+<data name="Recreated_3713">
+    <value>İşleneni bir belirteç, MemberRef, MethodSpec, TypeSpec veya StandAloneSig olan bir yönerge seçin.</value>
+  </data>
+<data name="Recreated_3714">
+    <value>Yeni Alan MemberRef…</value>
+  </data>
+<data name="Recreated_3715">
+    <value>Mevcut Alan Belirtecini Seç…</value>
+  </data>
+<data name="Recreated_3716">
+    <value>Yeni Metot MemberRef…</value>
+  </data>
+<data name="Recreated_3717">
+    <value>Yeni MethodSpec…</value>
+  </data>
+<data name="Recreated_3718">
+    <value>Mevcut Metot Belirtecini Seç…</value>
+  </data>
+<data name="Recreated_3719">
+    <value>Yeni TypeSpec…</value>
+  </data>
+<data name="Recreated_3720">
+    <value>TypeDef / TypeRef Seç…</value>
+  </data>
+<data name="Recreated_3721">
+    <value>Mevcut Belirteci Seç…</value>
+  </data>
+<data name="Recreated_3722">
+    <value>Yeni Metot İmzası (StandAloneSig)…</value>
+  </data>
+<data name="Recreated_3723">
+    <value>Bu işlenen bir metaveri belirteci kullanmaz.</value>
+  </data>
+<data name="Recreated_3724">
+    <value>Yeni İşlenen</value>
+  </data>
+<data name="Recreated_3725">
+    <value>İşleneni nasıl oluşturacağınızı veya seçeceğinizi seçin:</value>
+  </data>
+<data name="Recreated_3726">
+    <value>alan MemberRef</value>
+  </data>
+<data name="Recreated_3727">
+    <value>metot MemberRef</value>
+  </data>
+<data name="Recreated_3728">
+    <value>Metot İmzası Oluştur</value>
+  </data>
+<data name="Recreated_3729">
+    <value>Yerel Türü Seç</value>
+  </data>
+<data name="Recreated_3730">
+    <value>IL baytları kopyalanamadı.</value>
+  </data>
+<data name="Recreated_3731">
+    <value>metot gövdesi</value>
+  </data>
+<data name="Recreated_3732">
+    <value>#{0} yönergesi</value>
+  </data>
+<data name="Recreated_3733">
+    <value>{0} yönerge</value>
+  </data>
+<data name="Recreated_3734">
+    <value> (bazı baytlar bilinmiyor)</value>
+  </data>
+<data name="Recreated_3735">
+    <value>{1} öğesinin {0} baytı onaltılık olarak kopyalandı{2}.</value>
+  </data>
+<data name="Recreated_3736">
+    <value>&lt;Yok&gt;</value>
+  </data>
+<data name="Recreated_3737">
+    <value>(bu metot)</value>
+  </data>
+<data name="Recreated_3738">
+    <value>'{0}' kaynağı bulunamadı.</value>
+  </data>
+<data name="Recreated_3739">
+    <value>Özel öznitelik oluşturucu türü boş olamaz.</value>
+  </data>
+<data name="Recreated_3740">
+    <value>Özel öznitelik ham verileri boş olamaz.</value>
+  </data>
+<data name="Recreated_3741">
+    <value>ExplicitThis bir örnek metodunu gerektirir (Statik onayını kaldırın).</value>
+  </data>
+<data name="Recreated_3742">
+    <value>PInvokeImpl ayarlandığında ImplMap işlev adı gereklidir.</value>
+  </data>
+<data name="Recreated_3743">
+    <value>PInvokeImpl ayarlandığında ImplMap modül adı gereklidir.</value>
+  </data>
+<data name="Recreated_3744">
+    <value>Dönüş türü gereklidir.</value>
+  </data>
+<data name="Recreated_3745">
+    <value>Metot genel parametre sayısı işaretsiz bir tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3746">
+    <value>Sentinel parametre dizini bir tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3747">
+    <value>Metot geçersiz kılma bildirimi için metot gereklidir.</value>
+  </data>
+<data name="Recreated_3748">
+    <value>Metot geçersiz kılma harici bildirimi eksik.</value>
+  </data>
+<data name="Recreated_3749">
+    <value>Alan türü gereklidir.</value>
+  </data>
+<data name="Recreated_3750">
+    <value>Alan uzaklığı işaretsiz 32 bit tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3751">
+    <value>Geçersiz sabit değer.</value>
+  </data>
+<data name="Recreated_3752">
+    <value>PinvokeImpl ayarlandığında ImplMap işlev adı gereklidir.</value>
+  </data>
+<data name="Recreated_3753">
+    <value>PinvokeImpl ayarlandığında ImplMap modül adı gereklidir.</value>
+  </data>
+<data name="Recreated_3754">
+    <value>Alan RVA değeri işaretsiz 32 bit tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3755">
+    <value>Özellik türü gereklidir.</value>
+  </data>
+<data name="Recreated_3756">
+    <value>Geçersiz özellik varsayılan değeri.</value>
+  </data>
+<data name="Recreated_3757">
+    <value>Olay türü gereklidir.</value>
+  </data>
+<data name="Recreated_3758">
+    <value>Derleme adı boş olamaz.</value>
+  </data>
+<data name="Recreated_3759">
+    <value>Derleme adı geçersiz karakterler içeriyor.</value>
+  </data>
+<data name="Recreated_3760">
+    <value>Modül adı boş olamaz.</value>
+  </data>
+<data name="Recreated_3761">
+    <value>Modül adı geçersiz karakterler içeriyor.</value>
+  </data>
+<data name="Recreated_3762">
+    <value>Modül türü/makine listeleri eksik.</value>
+  </data>
+<data name="Recreated_3763">
+    <value>Yönetilen bir giriş noktası metodu seçin.</value>
+  </data>
+<data name="Recreated_3764">
+    <value>Yerel giriş noktası RVA değeri gereklidir.</value>
+  </data>
+<data name="Recreated_3765">
+    <value>Yerel giriş noktası RVA değeri sıfır olmamalıdır.</value>
+  </data>
+<data name="Recreated_3766">
+    <value>Kaynak adı boş olamaz.</value>
+  </data>
+<data name="Recreated_3767">
+    <value>Bağlantılı kaynak dosya adı boş olamaz.</value>
+  </data>
+<data name="Recreated_3768">
+    <value>Derlemeye bağlı kaynak bir derleme adı gerektirir.</value>
+  </data>
+<data name="Recreated_3769">
+    <value>İsim alanı '.' ile başlayamaz veya bitemez.</value>
+  </data>
+<data name="Recreated_3770">
+    <value>İsim alanı denetim karakterleri içeremez.</value>
+  </data>
+<data name="Recreated_3771">
+    <value>İsim alanı boşluk içeremez.</value>
+  </data>
+<data name="Recreated_3772">
+    <value>İsim alanı boş bölümler içeremez.</value>
+  </data>
+<data name="Recreated_3773">
+    <value>Kaynak tür bulunamadı.</value>
+  </data>
+<data name="Recreated_3774">
+    <value>Kaynak metot bulunamadı.</value>
+  </data>
+<data name="Recreated_3775">
+    <value>Kaynak alan bulunamadı.</value>
+  </data>
+<data name="Recreated_3776">
+    <value>Kaynak özellik bulunamadı.</value>
+  </data>
+<data name="Recreated_3777">
+    <value>Kaynak olay bulunamadı.</value>
+  </data>
+<data name="Recreated_3778">
+    <value>Tür adı boş olamaz.</value>
+  </data>
+<data name="Recreated_3779">
+    <value>Tür adı boşluk içeremez.</value>
+  </data>
+<data name="Recreated_3780">
+    <value>Tür adı denetim karakterleri içeremez.</value>
+  </data>
+<data name="Recreated_3781">
+    <value>Genel arite soneki öncesindeki tür adı boş olamaz.</value>
+  </data>
+<data name="Recreated_3782">
+    <value>Tür genel arite soneki rakamlardan oluşmalıdır.</value>
+  </data>
+<data name="Recreated_3783">
+    <value>Tür adı bir rakamla başlayamaz.</value>
+  </data>
+<data name="Recreated_3784">
+    <value>Paketleme boyutu işaretsiz 16 bit tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3785">
+    <value>Sınıf boyutu işaretsiz 32 bit tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3786">
+    <value>Arabirim türü adı boş olamaz.</value>
+  </data>
+<data name="Recreated_3787">
+    <value>Sürüm ana</value>
+  </data>
+<data name="Recreated_3788">
+    <value>Sürüm alt</value>
+  </data>
+<data name="Recreated_3789">
+    <value>Sürüm derleme</value>
+  </data>
+<data name="Recreated_3790">
+    <value>Sürüm düzeltme</value>
+  </data>
+<data name="Recreated_3791">
+    <value>Marshal boyutu</value>
+  </data>
+<data name="Recreated_3792">
+    <value>Marshal parametre numarası</value>
+  </data>
+<data name="Recreated_3793">
+    <value>Marshal öğe sayısı</value>
+  </data>
+<data name="Recreated_3794">
+    <value>Marshal bayrakları</value>
+  </data>
+<data name="Recreated_3795">
+    <value>Marshal IID parametre dizini</value>
+  </data>
+<data name="Recreated_3796">
+    <value>Genel parametre</value>
+  </data>
+<data name="Recreated_3797">
+    <value>Cor20 çalışma zamanı sürümü</value>
+  </data>
+<data name="Recreated_3798">
+    <value>Tablolar başlık sürümü</value>
+  </data>
+<data name="Recreated_3799">
+    <value>Yerel giriş noktası RVA</value>
+  </data>
+<data name="Recreated_3800">
+    <value>Derleme sürümü</value>
+  </data>
+<data name="Recreated_3801">
+    <value>'{0}' isim alanı bölümü bir harf veya alt çizgiyle başlamalıdır.</value>
+  </data>
+<data name="Recreated_3802">
+    <value>'{0}' isim alanı bölümü geçersiz bir karakter içeriyor: '{1}'.</value>
+  </data>
+<data name="Recreated_3803">
+    <value>'{0}' isim alanı bölümü bir C# anahtar sözcüğüdür.</value>
+  </data>
+<data name="Recreated_3804">
+    <value>{0} adı boş olamaz.</value>
+  </data>
+<data name="Recreated_3805">
+    <value>{0} adı '{1}' geçerli bir C# tanımlayıcısı değil.</value>
+  </data>
+<data name="Recreated_3806">
+    <value>{0} adı '{1}' bir C# anahtar sözcüğüdür.</value>
+  </data>
+<data name="Recreated_3807">
+    <value>{0} adı denetim karakterleri içeremez.</value>
+  </data>
+<data name="Recreated_3808">
+    <value>{0} adı boşluk içeremez.</value>
+  </data>
+<data name="Recreated_3809">
+    <value>{0} adı '{1}' geçersiz bir karakter içeriyor: '{2}'.</value>
+  </data>
+<data name="Recreated_3810">
+    <value>{0} adı bir rakamla başlayamaz.</value>
+  </data>
+<data name="Recreated_3811">
+    <value>{0} adı '.' ile başlayamaz.</value>
+  </data>
+<data name="Recreated_3812">
+    <value>'{0}' iç içe türü '{1}' içinde zaten var.</value>
+  </data>
+<data name="Recreated_3813">
+    <value>'{0}' türü bu modülde zaten var.</value>
+  </data>
+<data name="Recreated_3814">
+    <value>'{1}' içinde '{0}' adlı bir metot zaten var.</value>
+  </data>
+<data name="Recreated_3815">
+    <value>'{1}' içinde '{0}' adlı bir alan zaten var.</value>
+  </data>
+<data name="Recreated_3816">
+    <value>'{1}' içinde '{0}' adlı bir özellik zaten var.</value>
+  </data>
+<data name="Recreated_3817">
+    <value>'{1}' içinde '{0}' adlı bir olay zaten var.</value>
+  </data>
+<data name="Recreated_3818">
+    <value>'{0}' tür adı geçersiz bir karakter içeriyor: '{1}'.</value>
+  </data>
+<data name="Recreated_3819">
+    <value>'{0}' tür adı bir C# anahtar sözcüğüdür.</value>
+  </data>
+<data name="Recreated_3820">
+    <value>Temel tür: {0}</value>
+  </data>
+<data name="Recreated_3821">
+    <value>Arabirim '{0}': {1}</value>
+  </data>
+<data name="Recreated_3822">
+    <value>Yinelenen genel parametre adı: '{0}'.</value>
+  </data>
+<data name="Recreated_3823">
+    <value>'{0}' üzerindeki tür: {1}</value>
+  </data>
+<data name="Recreated_3824">
+    <value>'{1}' üzerindeki '{0}' kısıtı: {2}</value>
+  </data>
+<data name="Recreated_3825">
+    <value>Özel öznitelik ham verileri: {0}</value>
+  </data>
+<data name="Recreated_3826">
+    <value>Dönüş türü: {0}</value>
+  </data>
+<data name="Recreated_3827">
+    <value>'{0}' parametre türü gereklidir.</value>
+  </data>
+<data name="Recreated_3828">
+    <value>'{0}' parametre türü: {1}</value>
+  </data>
+<data name="Recreated_3829">
+    <value>'{0}' parametre sırası işaretsiz 16 bit tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3830">
+    <value>'{0}' parametre marshal türü: {1}</value>
+  </data>
+<data name="Recreated_3831">
+    <value>'{0}' parametresi: {1}</value>
+  </data>
+<data name="Recreated_3832">
+    <value>'{0}' parametre varsayılan değeri: {1}</value>
+  </data>
+<data name="Recreated_3833">
+    <value>Sentinel parametre dizini {0} parametre listesinin dışında.</value>
+  </data>
+<data name="Recreated_3834">
+    <value>Metot geçersiz kılma bildirimi: {0}</value>
+  </data>
+<data name="Recreated_3835">
+    <value>Alan türü: {0}</value>
+  </data>
+<data name="Recreated_3836">
+    <value>Marshal ham verileri: {0}</value>
+  </data>
+<data name="Recreated_3837">
+    <value>{0} işaretsiz 32 bit tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3838">
+    <value>Başlangıç değeri: {0}</value>
+  </data>
+<data name="Recreated_3839">
+    <value>Özellik türü: {0}</value>
+  </data>
+<data name="Recreated_3840">
+    <value>'{0}' dizin parametre türü: {1}</value>
+  </data>
+<data name="Recreated_3841">
+    <value>Olay türü: {0}</value>
+  </data>
+<data name="Recreated_3842">
+    <value>{0} 0 ile 65535 arasında bir tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3843">
+    <value>Açık anahtar: {0}</value>
+  </data>
+<data name="Recreated_3844">
+    <value>{0} geçerli bir GUID olmalıdır.</value>
+  </data>
+<data name="Recreated_3845">
+    <value>{0} işaretsiz 16 bit tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3846">
+    <value>{0} 2 ile 4 arasında sayısal bölüm içermelidir.</value>
+  </data>
+<data name="Recreated_3847">
+    <value>{0} bölümü '{1}' 0 ile 65535 arasında bir tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3848">
+    <value>'{0}' adlı bir kaynak bu modülde zaten var.</value>
+  </data>
+<data name="Recreated_3849">
+    <value>Kaynak verileri: {0}</value>
+  </data>
+<data name="Recreated_3850">
+    <value>Dosya karması: {0}</value>
+  </data>
+<data name="Recreated_3851">
+    <value>Derleme açık anahtar belirteci: {0}</value>
+  </data>
+<data name="Recreated_3852">
+    <value>{0} bir tamsayı olmalıdır.</value>
+  </data>
+<data name="Recreated_3853">
+    <value>Giriş noktası için kullanılabilir yönetilen metot yok.</value>
+  </data>
+<data name="Recreated_3854">
+    <value>Tür Oluştur</value>
+  </data>
+<data name="Recreated_3855">
+    <value>İç İçe Tür Oluştur</value>
+  </data>
+<data name="Recreated_3856">
+    <value>Türü Düzenle</value>
+  </data>
+<data name="Recreated_3857">
+    <value>Türü Çoğalt</value>
+  </data>
+<data name="Recreated_3858">
+    <value>Metot Oluştur</value>
+  </data>
+<data name="Recreated_3859">
+    <value>Metodu Düzenle (Metaveri)</value>
+  </data>
+<data name="Recreated_3860">
+    <value>Metodu Çoğalt</value>
+  </data>
+<data name="Recreated_3861">
+    <value>Alan Oluştur</value>
+  </data>
+<data name="Recreated_3862">
+    <value>Alanı Düzenle (Metaveri)</value>
+  </data>
+<data name="Recreated_3863">
+    <value>Alanı Çoğalt</value>
+  </data>
+<data name="Recreated_3864">
+    <value>Özellik Oluştur</value>
+  </data>
+<data name="Recreated_3865">
+    <value>Özelliği Düzenle (Metaveri)</value>
+  </data>
+<data name="Recreated_3866">
+    <value>Özelliği Çoğalt</value>
+  </data>
+<data name="Recreated_3867">
+    <value>Olay Oluştur</value>
+  </data>
+<data name="Recreated_3868">
+    <value>Olayı Düzenle (Metaveri)</value>
+  </data>
+<data name="Recreated_3869">
+    <value>Olayı Çoğalt</value>
+  </data>
+<data name="Recreated_3870">
+    <value>Derlemeyi Düzenle</value>
+  </data>
+<data name="Recreated_3871">
+    <value>Modülü Düzenle</value>
+  </data>
+<data name="Recreated_3872">
+    <value>Kaynak Oluştur</value>
+  </data>
+<data name="Recreated_3873">
+    <value>Kaynağı Düzenle</value>
+  </data>
+<data name="Recreated_3874">
+    <value>İsim Alanını Düzenle</value>
+  </data>
+<data name="Recreated_3875">
+    <value>Metaveri Düzenleyicisi</value>
+  </data>
+<data name="Recreated_3876">
+    <value>Statik sınıf</value>
+  </data>
+<data name="Recreated_3877">
+    <value>Bilinmiyor</value>
+  </data>
+<data name="Recreated_3878">
+    <value>Sıralı</value>
+  </data>
+<data name="Recreated_3879">
+    <value>Açık</value>
+  </data>
+<data name="Recreated_3880">
+    <value>Genel Değil</value>
+  </data>
+<data name="Recreated_3881">
+    <value>Yönetilmeyen</value>
+  </data>
+<data name="Recreated_3882">
+    <value>İç İçe Genel (Genel)</value>
+  </data>
+<data name="Recreated_3883">
+    <value>İç İçe Özel (Özel)</value>
+  </data>
+<data name="Recreated_3884">
+    <value>İç İçe Aile (Aile)</value>
+  </data>
+<data name="Recreated_3885">
+    <value>İç İçe Derleme (Derleme)</value>
+  </data>
+<data name="Recreated_3886">
+    <value>İç İçe AileVeDerleme (Aile ve Derleme)</value>
+  </data>
+<data name="Recreated_3887">
+    <value>İç İçe AileVeyaDerleme (Aile veya Derleme)</value>
+  </data>
+<data name="Recreated_3888">
+    <value>Tür belirteci 0x{0:X8} bulunamadı.</value>
+  </data>
+<data name="Recreated_3889">
+    <value>Bildiren tür belirteci 0x{0:X8} bulunamadı.</value>
+  </data>
+<data name="Recreated_3890">
+    <value>Metot belirteci 0x{0:X8} bulunamadı.</value>
+  </data>
+<data name="Recreated_3891">
+    <value>{0} belirteci 0x{1:X8} bulunamadı.</value>
+  </data>
+<data name="Recreated_3892">
+    <value>Alan belirteci 0x{0:X8} bulunamadı.</value>
+  </data>
+<data name="Recreated_3893">
+    <value>Özellik belirteci 0x{0:X8} bulunamadı.</value>
+  </data>
+<data name="Recreated_3894">
+    <value>Olay belirteci 0x{0:X8} bulunamadı.</value>
+  </data>
+<data name="Recreated_3895">
+    <value>Modülün derleme bildirimi yok.</value>
+  </data>
+<data name="Recreated_3896">
+    <value>Ad boş olamaz.</value>
+  </data>
+<data name="Recreated_3897">
+    <value>Bilinmeyen metaveri düzenleme modu.</value>
+  </data>
+<data name="Recreated_3898">
+    <value>Açık anahtar onaltılığı çift sayıda basamak içermelidir.</value>
+  </data>
+<data name="Recreated_3899">
+    <value>Açık anahtar geçerli bir onaltılık dize olmalıdır.</value>
+  </data>
+<data name="Recreated_3900">
+    <value>Metot genel parametre sayısı</value>
+  </data>
+<data name="Recreated_3901">
+    <value>Sentinel parametre dizini</value>
+  </data>
+<data name="Recreated_3902">
+    <value>Alan RVA</value>
+  </data>
+<data name="Recreated_3903">
+    <value>Onaltılık veriler çift sayıda basamak içermelidir.</value>
+  </data>
+<data name="Recreated_3904">
+    <value>Geçersiz onaltılık karakter: '{0}'.</value>
+  </data>
+<data name="Recreated_3905">
+    <value>{0} (ham)</value>
+  </data>
+<data name="Recreated_3906">
+    <value>{0} (XML)</value>
+  </data>
+<data name="Recreated_3907">
+    <value>Mutlak</value>
+  </data>
+<data name="Recreated_3908">
+    <value>Yüzde</value>
+  </data>
+<data name="Recreated_3909">
+    <value>Metaveri Tablosu Satırı</value>
+  </data>
+<data name="Recreated_3910">
+    <value>Sat {0}, Süt {1}</value>
+  </data>
+<data name="Recreated_4000">
+    <value>Hata Ayıklayıcı — dnSpy Next</value>
+  </data>
+<data name="Recreated_4001">
+    <value>▶ Devam</value>
+  </data>
+<data name="Recreated_4002">
+    <value>Geçerli işlemi devam ettir (F5)</value>
+  </data>
+<data name="Recreated_4003">
+    <value>Ⅱ Duraklat</value>
+  </data>
+<data name="Recreated_4004">
+    <value>Geçerli işlemi kes / duraklat (Ctrl+Alt+Break)</value>
+  </data>
+<data name="Recreated_4005">
+    <value>▶▶ Tümünü Sürdür</value>
+  </data>
+<data name="Recreated_4006">
+    <value>Duraklatılmış her işlemi sürdür</value>
+  </data>
+<data name="Recreated_4007">
+    <value>Ⅱ Tümünü Kes</value>
+  </data>
+<data name="Recreated_4008">
+    <value>Çalışan her işlemi kes</value>
+  </data>
+<data name="Recreated_4009">
+    <value>Üzerinden Adımla</value>
+  </data>
+<data name="Recreated_4010">
+    <value>Geçerli işlemin üzerinden adımla (F10)</value>
+  </data>
+<data name="Recreated_4011">
+    <value>İçine Adımla</value>
+  </data>
+<data name="Recreated_4012">
+    <value>Geçerli işlemin içine adımla (F11)</value>
+  </data>
+<data name="Recreated_4013">
+    <value>Dışına Adımla</value>
+  </data>
+<data name="Recreated_4014">
+    <value>Geçerli işlemin dışına adımla (Shift+F11)</value>
+  </data>
+<data name="Recreated_4015">
+    <value>Sonraki Deyimi Ayarla</value>
+  </data>
+<data name="Recreated_4016">
+    <value>Yığını Geri Al</value>
+  </data>
+<data name="Recreated_4017">
+    <value>EnC</value>
+  </data>
+<data name="Recreated_4018">
+    <value>■ Durdur</value>
+  </data>
+<data name="Recreated_4019">
+    <value>Hata ayıklamayı durdur (Shift+F5)</value>
+  </data>
+<data name="Recreated_4020">
+    <value>Ayır</value>
+  </data>
+<data name="Recreated_4021">
+    <value>Hata ayıklanan işlemden ayrıl ve çalışmaya devam etmesini sağla (disconnect, terminateDebuggee=false)</value>
+  </data>
+<data name="Recreated_4022">
+    <value>Eklenen/başlatılan her işlemi ayır</value>
+  </data>
+<data name="Recreated_4023">
+    <value>Her hata ayıklama oturumunu sonlandır</value>
+  </data>
+<data name="Recreated_4024">
+    <value>⟲ Yeniden Başlat</value>
+  </data>
+<data name="Recreated_4025">
+    <value>Son başlatılan programı aynı seçeneklerle sonlandırıp yeniden başlat</value>
+  </data>
+<data name="Recreated_4026">
+    <value>Özel Durumlar…</value>
+  </data>
+<data name="Recreated_4027">
+    <value>Özel durum kesme noktalarını yapılandır (özel durum türüne göre fırlatıldığında kes)</value>
+  </data>
+<data name="Recreated_4028">
+    <value>Modüller…</value>
+  </data>
+<data name="Recreated_4029">
+    <value>DAP modül olaylarından, çalışma alanı eylemlerinden ve modül kesme noktalarından toplanan yüklü modülleri göster</value>
+  </data>
+<data name="Recreated_4030">
+    <value>Bellek</value>
+  </data>
+<data name="Recreated_4031">
+    <value>Bellek bölmesini göster/gizle (HexView içinde salt okunur işlem belleği; desteklendiğinde DAP readMemory, aksi halde ClrMD salt okunur ekleme)</value>
+  </data>
+<data name="Recreated_4032">
+    <value>Ayrıştırma bölmesini göster/gizle (desteklendiğinde DAP disassemble, aksi halde ClrMD + Iced.Intel; komut işaretçisi yoksa etiketli IL (yönetilen) değerine geri döner)</value>
+  </data>
+<data name="Recreated_4033">
+    <value>Bölmeler ▾</value>
+  </data>
+<data name="Recreated_4034">
+    <value>Hata ayıklayıcı bölmelerini göster/gizle (kalıcı)</value>
+  </data>
+<data name="Recreated_4035">
+    <value>Kesme Noktaları</value>
+  </data>
+<data name="Recreated_4036">
+    <value>İşlemler</value>
+  </data>
+<data name="Recreated_4037">
+    <value>İş Parçacıkları</value>
+  </data>
+<data name="Recreated_4038">
+    <value>Çağrı Yığını</value>
+  </data>
+<data name="Recreated_4039">
+    <value>Değişkenler / Yereller</value>
+  </data>
+<data name="Recreated_4040">
+    <value>Otomatikler</value>
+  </data>
+<data name="Recreated_4041">
+    <value>Statik Alanlar</value>
+  </data>
+<data name="Recreated_4042">
+    <value>Değerlendir / Gözcü</value>
+  </data>
+<data name="Recreated_4043">
+    <value>Etkin işlem</value>
+  </data>
+<data name="Recreated_4044">
+    <value>İş Parçacıkları/Çağrı Yığını/Değişkenler/Değerlendir bölmelerini yönlendiren işlemi seçin. Her işlem bir netcoredbg oturumuna sahiptir.</value>
+  </data>
+<data name="Recreated_4045">
+    <value>Geçen süre</value>
+  </data>
+<data name="Recreated_4046">
+    <value>Program</value>
+  </data>
+<data name="Recreated_4047">
+    <value>Hata ayıklanacak .dll veya yürütülebilir dosyanın yolu</value>
+  </data>
+<data name="Recreated_4048">
+    <value>Hata ayıklanacak programı seçin</value>
+  </data>
+<data name="Recreated_4049">
+    <value>Hata Ayıklamayı Başlat…</value>
+  </data>
+<data name="Recreated_4050">
+    <value>Programda Hata Ayıkla iletişim kutusunu aç (program, bağımsız değişkenler, çalışma dizini, ortam, girişte dur)</value>
+  </data>
+<data name="Recreated_4051">
+    <value>▶ Başlat</value>
+  </data>
+<data name="Recreated_4052">
+    <value>Hata ayıklayıcıyı başlat (hata ayıklama yokken F5). Birden fazla başlatma bağımsız netcoredbg oturumları oluşturur.</value>
+  </data>
+<data name="Recreated_4053">
+    <value>PID Ekle</value>
+  </data>
+<data name="Recreated_4054">
+    <value>1234</value>
+  </data>
+<data name="Recreated_4055">
+    <value>Ekle</value>
+  </data>
+<data name="Recreated_4056">
+    <value>Hata ayıklayıcıyı PID kutusundaki işlem kimliğine ekle</value>
+  </data>
+<data name="Recreated_4057">
+    <value>İşleme Ekle…</value>
+  </data>
+<data name="Recreated_4058">
+    <value>Çalışan işlemlere göz at ve seçili yönetilen işlem(ler)e ekle</value>
+  </data>
+<data name="Recreated_4059">
+    <value>Bağımsız değişkenler</value>
+  </data>
+<data name="Recreated_4060">
+    <value>Komut satırı bağımsız değişkenleri (isteğe bağlı)</value>
+  </data>
+<data name="Recreated_4061">
+    <value>Çalışma dizini</value>
+  </data>
+<data name="Recreated_4062">
+    <value>Varsayılan olarak program klasörü</value>
+  </data>
+<data name="Recreated_4063">
+    <value>Girişte dur</value>
+  </data>
+<data name="Recreated_4064">
+    <value>Kullanıcı kodunu çalıştırmadan önce program giriş noktasında duraklat</value>
+  </data>
+<data name="Recreated_4065">
+    <value>Ortam…</value>
+  </data>
+<data name="Recreated_4066">
+    <value>Başlatılan programa geçirilen ortam değişkenlerini düzenle</value>
+  </data>
+<data name="Recreated_4067">
+    <value>Hata Ayıklamadan Başlat</value>
+  </data>
+<data name="Recreated_4068">
+    <value>Programı aynı bağımsız değişkenler, çalışma dizini ve ortamla normal olarak başlat (hata ayıklayıcı eklenmez)</value>
+  </data>
+<data name="Recreated_4069">
+    <value>Özel durumda duruldu:</value>
+  </data>
+<data name="Recreated_4070">
+    <value>Kesme noktalarını ara (ad, etiketler, koşul, modül…)</value>
+  </data>
+<data name="Recreated_4071">
+    <value>İçe Aktar…</value>
+  </data>
+<data name="Recreated_4072">
+    <value>Temel dnSpy/dnSpy Next XML dosyasından kesme noktalarını içe aktar</value>
+  </data>
+<data name="Recreated_4073">
+    <value>Dışa Aktar…</value>
+  </data>
+<data name="Recreated_4074">
+    <value>Seçili (veya eşleşen) kesme noktalarını bir XML dosyasına dışa aktar</value>
+  </data>
+<data name="Recreated_4075">
+    <value>Sırala</value>
+  </data>
+<data name="Recreated_4076">
+    <value>Art</value>
+  </data>
+<data name="Recreated_4077">
+    <value>İşlevde Kes…</value>
+  </data>
+<data name="Recreated_4078">
+    <value>Bir DAP işlev kesme noktası oluştur (setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4079">
+    <value>İsabet Sayılarını Sıfırla</value>
+  </data>
+<data name="Recreated_4080">
+    <value>Eşleşenleri Kaldır</value>
+  </data>
+<data name="Recreated_4081">
+    <value>Geçerli arama filtresiyle eşleşen tüm kesme noktalarını kaldır</value>
+  </data>
+<data name="Recreated_4082">
+    <value>Eşleşenleri Değiştir</value>
+  </data>
+<data name="Recreated_4083">
+    <value>Geçerli arama filtresiyle eşleşen tüm kesme noktalarını etkinleştir/devre dışı bırak</value>
+  </data>
+<data name="Recreated_4084">
+    <value>Koşul</value>
+  </data>
+<data name="Recreated_4085">
+    <value>İsabet</value>
+  </data>
+<data name="Recreated_4086">
+    <value>Filtre</value>
+  </data>
+<data name="Recreated_4087">
+    <value>İsabet Ettiğinde</value>
+  </data>
+<data name="Recreated_4088">
+    <value>Kaynak Koda Git</value>
+  </data>
+<data name="Recreated_4089">
+    <value>Etkinleştir / Devre Dışı Bırak</value>
+  </data>
+<data name="Recreated_4090">
+    <value>Seçilenleri Etkinleştir</value>
+  </data>
+<data name="Recreated_4091">
+    <value>Seçilenleri Devre Dışı Bırak</value>
+  </data>
+<data name="Recreated_4092">
+    <value>İsabet Sayısını Sıfırla</value>
+  </data>
+<data name="Recreated_4093">
+    <value>Satırı Kopyala</value>
+  </data>
+<data name="Recreated_4094">
+    <value>Kesme Noktasını Kaldır</value>
+  </data>
+<data name="Recreated_4095">
+    <value>Seçilenleri Dışa Aktar…</value>
+  </data>
+<data name="Recreated_4096">
+    <value>Eşleşenleri Dışa Aktar…</value>
+  </data>
+<data name="Recreated_4097">
+    <value>Kesme Noktalarını İçe Aktar…</value>
+  </data>
+<data name="Recreated_4098">
+    <value>Kesme noktasını kaldır</value>
+  </data>
+<data name="Recreated_4099">
+    <value>Henüz kesme noktası yok.
+Aşağıdan kaynak satırları ekleyin veya DAP işlev kesme noktası ayarlamak için İşlevde Kes… seçeneğini kullanın.</value>
+  </data>
+<data name="Recreated_4100">
+    <value>Kaynak dosya</value>
+  </data>
+<data name="Recreated_4101">
+    <value>/yol/Program.cs</value>
+  </data>
+<data name="Recreated_4102">
+    <value>Bir kaynak dosya seçin</value>
+  </data>
+<data name="Recreated_4103">
+    <value>Satırlar: 13 veya 13; 14</value>
+  </data>
+<data name="Recreated_4104">
+    <value>Ayarla</value>
+  </data>
+<data name="Recreated_4105">
+    <value>Bu dosya için listelenen satırlara kesme noktaları ayarla</value>
+  </data>
+<data name="Recreated_4106">
+    <value>Düzenle…</value>
+  </data>
+<data name="Recreated_4107">
+    <value>Kaldır</value>
+  </data>
+<data name="Recreated_4108">
+    <value>İşlemler (hedef başına bir netcoredbg oturumu)</value>
+  </data>
+<data name="Recreated_4109">
+    <value>Etkin İşlem Olarak Seç</value>
+  </data>
+<data name="Recreated_4110">
+    <value>Devam et</value>
+  </data>
+<data name="Recreated_4111">
+    <value>Kes</value>
+  </data>
+<data name="Recreated_4112">
+    <value>Sonlandır</value>
+  </data>
+<data name="Recreated_4113">
+    <value>▶</value>
+  </data>
+<data name="Recreated_4114">
+    <value>Bu işlemi sürdür</value>
+  </data>
+<data name="Recreated_4115">
+    <value>Bu işlemi kes</value>
+  </data>
+<data name="Recreated_4116">
+    <value>↘</value>
+  </data>
+<data name="Recreated_4117">
+    <value>Bu işlemin üzerinden adımla (F10)</value>
+  </data>
+<data name="Recreated_4118">
+    <value>⇘</value>
+  </data>
+<data name="Recreated_4119">
+    <value>Bu işlemin içine adımla (F11)</value>
+  </data>
+<data name="Recreated_4120">
+    <value>↗</value>
+  </data>
+<data name="Recreated_4121">
+    <value>Bu işlemin dışına adımla (Shift+F11)</value>
+  </data>
+<data name="Recreated_4122">
+    <value>Bu işlemi ayır (çalışmaya devam eder)</value>
+  </data>
+<data name="Recreated_4123">
+    <value>Bu işlemi sonlandır</value>
+  </data>
+<data name="Recreated_4124">
+    <value>İşlem yok. Hata ayıklama oturumu başlatmak için başlatın veya ekleyin.</value>
+  </data>
+<data name="Recreated_4125">
+    <value>İş parçacıklarını ara (-i Kimlik, -m Yönetilen, -cat Kategori, -n Ad, -o Konum, -s Durum, -p İşlem)</value>
+  </data>
+<data name="Recreated_4126">
+    <value>Kimlik</value>
+  </data>
+<data name="Recreated_4127">
+    <value>Yönetilen</value>
+  </data>
+<data name="Recreated_4128">
+    <value>Durum</value>
+  </data>
+<data name="Recreated_4129">
+    <value>İşlem</value>
+  </data>
+<data name="Recreated_4130">
+    <value>İş Parçacığına Geç</value>
+  </data>
+<data name="Recreated_4131">
+    <value>Yeniden Adlandır (görünen takma ad)…</value>
+  </data>
+<data name="Recreated_4132">
+    <value>Tümünü Kopyala</value>
+  </data>
+<data name="Recreated_4133">
+    <value>İş Parçacığını Dondur</value>
+  </data>
+<data name="Recreated_4134">
+    <value>Bu iş parçacığını dondur (bağdaştırıcının supportsFreezeThread yeteneğini gerektirir; threadId ile DAP freezeThread isteği gönderir).</value>
+  </data>
+<data name="Recreated_4135">
+    <value>İş Parçacığının Dondurmasını Çöz</value>
+  </data>
+<data name="Recreated_4136">
+    <value>Bu iş parçacığının dondurmasını çöz (bağdaştırıcının supportsThawThread yeteneğini gerektirir; threadId ile DAP thawThread isteği gönderir).</value>
+  </data>
+<data name="Recreated_4137">
+    <value>İş parçacığı yok. Hata ayıklanan işlem duraklatıldığında iş parçacıkları görünür.</value>
+  </data>
+<data name="Recreated_4138">
+    <value>Görünüm ▾</value>
+  </data>
+<data name="Recreated_4139">
+    <value>Çağrı Yığını görüntüleme seçenekleri (kalıcı)</value>
+  </data>
+<data name="Recreated_4140">
+    <value>Dönüş türü (belirteç eşlemeli)</value>
+  </data>
+<data name="Recreated_4141">
+    <value>Komut işaretçisi uzaklığı</value>
+  </data>
+<data name="Recreated_4142">
+    <value>Çağrı yığınını ara (işlev, dosya, modül)</value>
+  </data>
+<data name="Recreated_4143">
+    <value>Çerçeveye Geç</value>
+  </data>
+<data name="Recreated_4144">
+    <value>Kaynak Koda Git</value>
+  </data>
+<data name="Recreated_4145">
+    <value>Kaynak Koda Git (Yeni Sekme)</value>
+  </data>
+<data name="Recreated_4146">
+    <value>Ayrıştırmaya Git (IL yedeği)</value>
+  </data>
+<data name="Recreated_4147">
+    <value>Kesme Noktası Ekle / Değiştir</value>
+  </data>
+<data name="Recreated_4148">
+    <value>Sonraki Deyimi Ayarla</value>
+  </data>
+<data name="Recreated_4149">
+    <value>Çerçeveye Kadar Geri Al</value>
+  </data>
+<data name="Recreated_4150">
+    <value>Düzenle ve Devam Et</value>
+  </data>
+<data name="Recreated_4151">
+    <value>Komut İşaretçisi Uzaklığını Göster</value>
+  </data>
+<data name="Recreated_4152">
+    <value>Onaltılık Gösterim</value>
+  </data>
+<data name="Recreated_4153">
+    <value>Rakam Ayırıcıları</value>
+  </data>
+<data name="Recreated_4154">
+    <value>Visual Basic</value>
+  </data>
+<data name="Recreated_4155">
+    <value>Çağrı yığını yok. Çerçeveleri görmek için bir kesme noktasında duraklayın veya adımlayın.</value>
+  </data>
+<data name="Recreated_4156">
+    <value>Değişkenler</value>
+  </data>
+<data name="Recreated_4157">
+    <value>Yerel değişkenleri, gözcüleri, Otomatikleri ve Statik Alanları yenile</value>
+  </data>
+<data name="Recreated_4158">
+    <value>Dosyaya kaydet…</value>
+  </data>
+<data name="Recreated_4159">
+    <value>Değişkenleri ve gözcüleri bir metin dosyasına kaydet</value>
+  </data>
+<data name="Recreated_4160">
+    <value>Yereller</value>
+  </data>
+<data name="Recreated_4161">
+    <value>Adı Kopyala</value>
+  </data>
+<data name="Recreated_4162">
+    <value>Gözcüye Ekle</value>
+  </data>
+<data name="Recreated_4163">
+    <value>Değeri Düzenle…</value>
+  </data>
+<data name="Recreated_4164">
+    <value>Genişlet</value>
+  </data>
+<data name="Recreated_4165">
+    <value>Daralt</value>
+  </data>
+<data name="Recreated_4166">
+    <value>Tümünü Genişlet</value>
+  </data>
+<data name="Recreated_4167">
+    <value>Tümünü Daralt</value>
+  </data>
+<data name="Recreated_4168">
+    <value>Yalnızca Genel Üyeleri Göster</value>
+  </data>
+<data name="Recreated_4169">
+    <value>Ham Yerel Değişkenleri Göster</value>
+  </data>
+<data name="Recreated_4170">
+    <value>Tam Dize</value>
+  </data>
+<data name="Recreated_4171">
+    <value>Nesnelerin Ham Yapısını Göster</value>
+  </data>
+<data name="Recreated_4172">
+    <value>Bellekte Göster</value>
+  </data>
+<data name="Recreated_4173">
+    <value>Yalnızca Genel Üyeleri Göster Seçeneğini Değiştir</value>
+  </data>
+<data name="Recreated_4174">
+    <value>Ham Yerel Değişkenleri Göster Seçeneğini Değiştir</value>
+  </data>
+<data name="Recreated_4175">
+    <value>Tam Dize Seçeneğini Değiştir</value>
+  </data>
+<data name="Recreated_4176">
+    <value>Nesnelerin Ham Yapısını Göster Seçeneğini Değiştir</value>
+  </data>
+<data name="Recreated_4177">
+    <value>Onaltılık Gösterimi Değiştir</value>
+  </data>
+<data name="Recreated_4178">
+    <value>Rakam Ayırıcılarını Değiştir</value>
+  </data>
+<data name="Recreated_4179">
+    <value>Değişkenin adresindeki belleği oku (desteklendiğinde DAP readMemory, aksi halde ClrMD yedeği).</value>
+  </data>
+<data name="Recreated_4180">
+    <value>Değişken yok. Yerel değişkenleri ve bağımsız değişkenleri incelemek için bir kesme noktasında duraklayın veya adımlayın.</value>
+  </data>
+<data name="Recreated_4181">
+    <value>Otomatikler (türetilmiş)</value>
+  </data>
+<data name="Recreated_4182">
+    <value>Türetilmiş otomatik yok. Otomatikler geçerli deyimdeki adları ve seçili çerçevedeki yerel değişkenleri değerlendirir (türetilmiş olarak etiketlenir).</value>
+  </data>
+<data name="Recreated_4183">
+    <value>Henüz statik alan değerlendirilmedi. Çalışma alanı derlemeleri yüklü bir çerçevede duraklayın, ardından Yenile.</value>
+  </data>
+<data name="Recreated_4184">
+    <value>İşlemler için sağ tıklayın</value>
+  </data>
+<data name="Recreated_4185">
+    <value>İfade (ör. a + b)</value>
+  </data>
+<data name="Recreated_4186">
+    <value>İfadeyi Kopyala</value>
+  </data>
+<data name="Recreated_4187">
+    <value>İfadeyi Yapıştır</value>
+  </data>
+<data name="Recreated_4188">
+    <value>Değerlendir</value>
+  </data>
+<data name="Recreated_4189">
+    <value>İfadeyi seçili çerçevede değerlendir (Enter)</value>
+  </data>
+<data name="Recreated_4190">
+    <value>Değerlendirme sonucu burada görünür. Değerlendirmek için kutuda Enter tuşuna basın.</value>
+  </data>
+<data name="Recreated_4191">
+    <value>Gözcüler</value>
+  </data>
+<data name="Recreated_4192">
+    <value>Gözcü 1–4 listeleri (AppSettings içinde kalıcı)</value>
+  </data>
+<data name="Recreated_4193">
+    <value>Gözcü 1</value>
+  </data>
+<data name="Recreated_4194">
+    <value>Gözcü 2</value>
+  </data>
+<data name="Recreated_4195">
+    <value>Gözcü 3</value>
+  </data>
+<data name="Recreated_4196">
+    <value>Gözcü 4</value>
+  </data>
+<data name="Recreated_4197">
+    <value>Tümünü Yeniden Değerlendir</value>
+  </data>
+<data name="Recreated_4198">
+    <value>Tüm Gözcü 1–4 listelerindeki her gözcüyü yeniden değerlendir</value>
+  </data>
+<data name="Recreated_4199">
+    <value>Temizle</value>
+  </data>
+<data name="Recreated_4200">
+    <value>Etkin gözcü listesini temizle</value>
+  </data>
+<data name="Recreated_4201">
+    <value>Yeniden Değerlendir</value>
+  </data>
+<data name="Recreated_4202">
+    <value>İfadeyi Düzenle…</value>
+  </data>
+<data name="Recreated_4203">
+    <value>Sonucu Düzenle…</value>
+  </data>
+<data name="Recreated_4204">
+    <value>Etkin Listeye Gözcü Ekle</value>
+  </data>
+<data name="Recreated_4205">
+    <value>Bağdaştırıcı supportsReadMemoryRequest bildirdiğinde bellek DAP readMemory aracılığıyla okunur.</value>
+  </data>
+<data name="Recreated_4206">
+    <value>Gözcüyü Kaldır</value>
+  </data>
+<data name="Recreated_4207">
+    <value>✎</value>
+  </data>
+<data name="Recreated_4208">
+    <value>Gözcü ifadesini düzenle</value>
+  </data>
+<data name="Recreated_4209">
+    <value>Gözcüyü kaldır</value>
+  </data>
+<data name="Recreated_4210">
+    <value>Bu listede gözcü yok. Bir ifade değerlendirin veya bir değişkeni Gözcüye ekleyin (listeler pencereler arasında korunur).</value>
+  </data>
+<data name="Recreated_4211">
+    <value>Görünür çıktıyı panoya kopyala</value>
+  </data>
+<data name="Recreated_4212">
+    <value>Çıktı günlüğünü temizle</value>
+  </data>
+<data name="Recreated_4213">
+    <value>standart çıktı</value>
+  </data>
+<data name="Recreated_4214">
+    <value>standart hata</value>
+  </data>
+<data name="Recreated_4215">
+    <value>hata ayıklayıcı</value>
+  </data>
+<data name="Recreated_4216">
+    <value>modüller</value>
+  </data>
+<data name="Recreated_4217">
+    <value>iş parçacıkları</value>
+  </data>
+<data name="Recreated_4218">
+    <value>işlem</value>
+  </data>
+<data name="Recreated_4219">
+    <value>özel durumlar</value>
+  </data>
+<data name="Recreated_4220">
+    <value>modül yükleme</value>
+  </data>
+<data name="Recreated_4221">
+    <value>modül kaldırma</value>
+  </data>
+<data name="Recreated_4222">
+    <value>adım filtresi</value>
+  </data>
+<data name="Recreated_4223">
+    <value>MDA</value>
+  </data>
+<data name="Recreated_4224">
+    <value>işlem çıkışı</value>
+  </data>
+<data name="Recreated_4225">
+    <value>iş parçacığı çıkışı</value>
+  </data>
+<data name="Recreated_4226">
+    <value>Program çıktısı ve hata ayıklayıcı iletileri burada görünür.</value>
+  </data>
+<data name="Recreated_4227">
+    <value>Bellek 1–4 (her işlem kendi dört tamponunu tutar)</value>
+  </data>
+<data name="Recreated_4228">
+    <value>yerel tampon</value>
+  </data>
+<data name="Recreated_4229">
+    <value>Adres</value>
+  </data>
+<data name="Recreated_4230">
+    <value>0x7f...</value>
+  </data>
+<data name="Recreated_4231">
+    <value>Bayt</value>
+  </data>
+<data name="Recreated_4232">
+    <value>Git</value>
+  </data>
+<data name="Recreated_4233">
+    <value>Adresteki canlı işlem belleğini oku (desteklendiğinde DAP readMemory, aksi halde ClrMD/OS bellek okuma)</value>
+  </data>
+<data name="Recreated_4234">
+    <value>Modüller</value>
+  </data>
+<data name="Recreated_4235">
+    <value>ClrMD aracılığıyla yüklü modül taban/boyut aralıklarını yükle</value>
+  </data>
+<data name="Recreated_4236">
+    <value>Modül aralıkları (ClrMD)</value>
+  </data>
+<data name="Recreated_4237">
+    <value>Onaltılık baytlar (4D 5A) veya metin</value>
+  </data>
+<data name="Recreated_4238">
+    <value>◀</value>
+  </data>
+<data name="Recreated_4239">
+    <value>Önceki oluşumu bul</value>
+  </data>
+<data name="Recreated_4240">
+    <value>Sonraki oluşumu bul</value>
+  </data>
+<data name="Recreated_4241">
+    <value>Seçili bellek baytlarını kopyala</value>
+  </data>
+<data name="Recreated_4242">
+    <value>Kaydet…</value>
+  </data>
+<data name="Recreated_4243">
+    <value>Bellek tamponunu bir dosyaya kaydet</value>
+  </data>
+<data name="Recreated_4244">
+    <value>Yukarıda bir adres girip Git'e tıklayın veya bir değişken yahut modülden Bellekte Göster seçeneğini kullanın. Düzenlemeler, motor bellek yazmayı destekliyorsa hata ayıklanan işleme geri yazılır; aksi halde bu yerel tamponda kalır.</value>
+  </data>
+<data name="Recreated_4245">
+    <value>Adresteki yerel belleği ayrıştır (desteklendiğinde DAP disassemble, aksi halde ClrMD + Iced.Intel)</value>
+  </data>
+<data name="Recreated_4246">
+    <value>Geçerli Çerçeve</value>
+  </data>
+<data name="Recreated_4247">
+    <value>Seçili çerçevenin komut işaretçisinde ayrıştır; yerel IP yoksa IL (yönetilen) olarak etiketlenmiş yönetilen IL gösterir</value>
+  </data>
+<data name="Recreated_4248">
+    <value>Ayrıştırmak için Geçerli Çerçeve düğmesine tıklayın (veya bir adres girin). Yerel komut işaretçisi yoksa yönetilen IL açıkça IL (yönetilen) olarak gösterilir.</value>
+  </data>
+<data name="Recreated_4249">
+    <value>İşlemler: hedef başına bir netcoredbg işlemi. Dondur/Çöz bağdaştırıcı yeteneklerini izler; Bellekte Göster, ClrMD yedeğiyle DAP readMemory kullanır; Çerçeveye Kadar Geri Al devre dışıdır (DAP karşılığı yok).</value>
+  </data>
+<data name="Recreated_4250">
+    <value>Programda Hata Ayıkla</value>
+  </data>
+<data name="Recreated_4251">
+    <value>Son kullanılanlar</value>
+  </data>
+<data name="Recreated_4252">
+    <value>Geçerli olanı ekle</value>
+  </data>
+<data name="Recreated_4253">
+    <value>Yürütülebilir dosya</value>
+  </data>
+<data name="Recreated_4254">
+    <value>.dll veya yürütülebilir dosya yolu</value>
+  </data>
+<data name="Recreated_4255">
+    <value>…</value>
+  </data>
+<data name="Recreated_4256">
+    <value>Programa göz at</value>
+  </data>
+<data name="Recreated_4257">
+    <value>Çalışma Dizini</value>
+  </data>
+<data name="Recreated_4258">
+    <value>Çalışma dizinine göz at</value>
+  </data>
+<data name="Recreated_4259">
+    <value>Ortam değişkeni yok</value>
+  </data>
+<data name="Recreated_4260">
+    <value>Ortam değişkenlerini düzenle</value>
+  </data>
+<data name="Recreated_4261">
+    <value>Çalışma Zamanı Sürümü</value>
+  </data>
+<data name="Recreated_4262">
+    <value>Şurada kes</value>
+  </data>
+<data name="Recreated_4263">
+    <value>Ana bilgisayar yürütülebilir dosyasını kullan</value>
+  </data>
+<data name="Recreated_4264">
+    <value>dotnet ana bilgisayar yürütülebilir dosyası (isteğe bağlı)</value>
+  </data>
+<data name="Recreated_4265">
+    <value>Ana bilgisayar yürütülebilir dosyasına göz at</value>
+  </data>
+<data name="Recreated_4266">
+    <value>Ana Bilgisayar Bağımsız Değişkenleri</value>
+  </data>
+<data name="Recreated_4267">
+    <value>exec</value>
+  </data>
+<data name="Recreated_4268">
+    <value>Zaman aşımı</value>
+  </data>
+<data name="Recreated_4269">
+    <value>Hata ayıklayıcı aracısı</value>
+  </data>
+<data name="Recreated_4270">
+    <value>127.0.0.1</value>
+  </data>
+<data name="Recreated_4271">
+    <value>Aracı bağlantı noktası</value>
+  </data>
+<data name="Recreated_4272">
+    <value>Hata ayıklayıcı aracı bağlantı noktası (0 = boş bir bağlantı noktası seç)</value>
+  </data>
+<data name="Recreated_4273">
+    <value>İşlem zaten askıya alınmış</value>
+  </data>
+<data name="Recreated_4274">
+    <value>Mono yürütülebilir dosyası</value>
+  </data>
+<data name="Recreated_4275">
+    <value>mono (PATH) veya tam yol (isteğe bağlı)</value>
+  </data>
+<data name="Recreated_4276">
+    <value>Mono yürütülebilir dosyasına göz at</value>
+  </data>
+<data name="Recreated_4277">
+    <value>Bağlantı zaman aşımı</value>
+  </data>
+<data name="Recreated_4278">
+    <value>0 (varsayılan) saniye</value>
+  </data>
+<data name="Recreated_4279">
+    <value>.NET, netcoredbg aracılığıyla başlatılır (Çalışma Zamanı Sürümü DOTNET_ROLL_FORWARD değerine eşlenir); Unity/Unity Connect/.NET Framework, Mono yazılım hata ayıklayıcısını kullanır; Windows .NET Framework, CLR CorDebug kullanır. CreateProcess, seçili motor desteklediği anda durur.</value>
+  </data>
+<data name="Recreated_4280">
+    <value>Kesme Noktası Ayarları</value>
+  </data>
+<data name="Recreated_4281">
+    <value>İşlevde kes (DAP setFunctionBreakpoints, Type::Method)</value>
+  </data>
+<data name="Recreated_4282">
+    <value>Kaynak dosyaya göz at</value>
+  </data>
+<data name="Recreated_4283">
+    <value>Satır</value>
+  </data>
+<data name="Recreated_4284">
+    <value>13</value>
+  </data>
+<data name="Recreated_4285">
+    <value>İşlev</value>
+  </data>
+<data name="Recreated_4286">
+    <value>Namespace.Type::Method veya Namespace.Type.Method</value>
+  </data>
+<data name="Recreated_4287">
+    <value>Virgülle ayrılmış etiketler (isteğe bağlı)</value>
+  </data>
+<data name="Recreated_4288">
+    <value>Kesme noktası etkin</value>
+  </data>
+<data name="Recreated_4289">
+    <value>Koşullu İfade</value>
+  </data>
+<data name="Recreated_4290">
+    <value>İfade, ör. a &gt; 0</value>
+  </data>
+<data name="Recreated_4291">
+    <value>Is true, ifade doğru olduğunda durur; When changed, değeri ilk isabette saklar ve yalnızca sonraki bir isabette değiştiğinde durur.</value>
+  </data>
+<data name="Recreated_4292">
+    <value>İsabet Sayısı</value>
+  </data>
+<data name="Recreated_4293">
+    <value>1</value>
+  </data>
+<data name="Recreated_4294">
+    <value>N. isabette kes (=), N sayısının her katında (Bir katıdır) veya N ve sonrasındaki her isabette (&gt;=). En küçük değer 1.</value>
+  </data>
+<data name="Recreated_4295">
+    <value>ör. ProcessId == 0x1234 &amp;&amp; ThreadName == "Main Thread"</value>
+  </data>
+<data name="Recreated_4296">
+    <value>Filtre ifadesi yardımı</value>
+  </data>
+<data name="Recreated_4297">
+    <value>netcoredbg DAP bağdaştırıcısında yerel kesme noktası filtre alanı yoktur. dnSpy Next bu ifadeyi her isabette istemci tarafında MachineName, ProcessId, ProcessName, ThreadId ve ThreadName kullanarak değerlendirir.</value>
+  </data>
+<data name="Recreated_4298">
+    <value>Günlük İletisi</value>
+  </data>
+<data name="Recreated_4299">
+    <value>Yürütmeye devam et</value>
+  </data>
+<data name="Recreated_4300">
+    <value>Günlük iletisi, ör. a={a}, b={b}</value>
+  </data>
+<data name="Recreated_4301">
+    <value>Günlük iletisi / izleme noktası yardımı</value>
+  </data>
+<data name="Recreated_4302">
+    <value>Özel Durum Ayarları</value>
+  </data>
+<data name="Recreated_4303">
+    <value>Ara: düz metin veya -n Ad / -cat Kategori / -c Koşullar</value>
+  </data>
+<data name="Recreated_4304">
+    <value>Yalnızca etkin olanları göster</value>
+  </data>
+<data name="Recreated_4305">
+    <value>Yalnızca etkin özel durumları göster</value>
+  </data>
+<data name="Recreated_4306">
+    <value>Aramayı Sıfırla</value>
+  </data>
+<data name="Recreated_4307">
+    <value>Tüm özel durumlar görünecek şekilde tüm arama ölçütlerini sıfırla</value>
+  </data>
+<data name="Recreated_4308">
+    <value>Arama sözdizimi yardımı</value>
+  </data>
+<data name="Recreated_4309">
+    <value>Kategori ekle</value>
+  </data>
+<data name="Recreated_4310">
+    <value>Bir özel durum türü adı veya COM/HRESULT özel durumları için ondalık / 0x kodu girin</value>
+  </data>
+<data name="Recreated_4311">
+    <value>Ekle</value>
+  </data>
+<data name="Recreated_4312">
+    <value>Listeye bir özel durum ekle</value>
+  </data>
+<data name="Recreated_4313">
+    <value>Seçili özel durumu listeden kaldır</value>
+  </data>
+<data name="Recreated_4314">
+    <value>Koşulları Düzenle…</value>
+  </data>
+<data name="Recreated_4315">
+    <value>Özel durum koşullarını düzenle</value>
+  </data>
+<data name="Recreated_4316">
+    <value>Görünenleri Etkinleştir</value>
+  </data>
+<data name="Recreated_4317">
+    <value>Geçerli arama ölçütleriyle eşleşen tüm özel durumları etkinleştir</value>
+  </data>
+<data name="Recreated_4318">
+    <value>Görünenleri Devre Dışı Bırak</value>
+  </data>
+<data name="Recreated_4319">
+    <value>Geçerli arama ölçütleriyle eşleşen tüm özel durumları devre dışı bırak</value>
+  </data>
+<data name="Recreated_4320">
+    <value>Geçerli arama ölçütleriyle eşleşen tüm özel durumları etkinleştir veya devre dışı bırak</value>
+  </data>
+<data name="Recreated_4321">
+    <value>Tüm özel durumlarda kes (işlenenler dâhil)</value>
+  </data>
+<data name="Recreated_4322">
+    <value>Arama -n Ad, -cat Kategori, -c Koşullar ve -option! olumsuzlamasını destekler.</value>
+  </data>
+<data name="Recreated_4323">
+    <value>Varsayılanları Geri Yükle</value>
+  </data>
+<data name="Recreated_4324">
+    <value>Listeyi varsayılan ayarlara geri yükle</value>
+  </data>
+<data name="Recreated_4325">
+    <value>Fırlatıldığında Kes</value>
+  </data>
+<data name="Recreated_4326">
+    <value>Özel Durum Türü</value>
+  </data>
+<data name="Recreated_4327">
+    <value>Koşullar</value>
+  </data>
+<data name="Recreated_4328">
+    <value>Bu özel durum fırlatıldığında kes (yakalansa bile)</value>
+  </data>
+<data name="Recreated_4329">
+    <value>Arama filtrenizle eşleşen özel durum türü yok.</value>
+  </data>
+<data name="Recreated_4330">
+    <value>Değişiklikler etkin hata ayıklama oturumuna hemen uygulanır ve sonraki başlatma için yeniden kullanılır. Koşulları düzenlemek için bir özel duruma çift tıklayın.</value>
+  </data>
+<data name="Recreated_4331">
+    <value>Ara: düz metin veya -n Ad / -p Yol / -s Sembol Durumu / -v Sürüm</value>
+  </data>
+<data name="Recreated_4332">
+    <value>Artan</value>
+  </data>
+<data name="Recreated_4333">
+    <value>Sembol Durumu</value>
+  </data>
+<data name="Recreated_4334">
+    <value>İyileştirilmiş</value>
+  </data>
+<data name="Recreated_4335">
+    <value>Kullanıcı Kodu</value>
+  </data>
+<data name="Recreated_4336">
+    <value>Boyut</value>
+  </data>
+<data name="Recreated_4337">
+    <value>Yükleme Sırası</value>
+  </data>
+<data name="Recreated_4338">
+    <value>Dosya Adını Kopyala</value>
+  </data>
+<data name="Recreated_4339">
+    <value>İçeren Klasörü Aç</value>
+  </data>
+<data name="Recreated_4340">
+    <value>Modüle Git</value>
+  </data>
+<data name="Recreated_4341">
+    <value>Modülü Yükle</value>
+  </data>
+<data name="Recreated_4342">
+    <value>Modülü Bellekten Aç</value>
+  </data>
+<data name="Recreated_4343">
+    <value>Tümünü Yükle</value>
+  </data>
+<data name="Recreated_4344">
+    <value>Modülü Kaydet…</value>
+  </data>
+<data name="Recreated_4345">
+    <value>Bellek 1</value>
+  </data>
+<data name="Recreated_4346">
+    <value>Bellek 2</value>
+  </data>
+<data name="Recreated_4347">
+    <value>Bellek 3</value>
+  </data>
+<data name="Recreated_4348">
+    <value>Bellek 4</value>
+  </data>
+<data name="Recreated_4349">
+    <value>Henüz modül yüklenmedi.</value>
+  </data>
+<data name="Recreated_4350">
+    <value>Modül kesme noktaları (joker karakterler: NamePattern / PathPattern; AppSettings içinde kalıcı)</value>
+  </data>
+<data name="Recreated_4351">
+    <value>XML İçe Aktar…</value>
+  </data>
+<data name="Recreated_4352">
+    <value>XML Dışa Aktar…</value>
+  </data>
+<data name="Recreated_4353">
+    <value>Etkin</value>
+  </data>
+<data name="Recreated_4354">
+    <value>Modül joker karakteri (*.dll)</value>
+  </data>
+<data name="Recreated_4355">
+    <value>Yol joker karakteri (isteğe bağlı)</value>
+  </data>
+<data name="Recreated_4356">
+    <value>Sıra</value>
+  </data>
+<data name="Recreated_4357">
+    <value>Sıralama düzeni</value>
+  </data>
+<data name="Recreated_4358">
+    <value>Type::.cctor</value>
+  </data>
+<data name="Recreated_4359">
+    <value>Dinamik</value>
+  </data>
+<data name="Recreated_4360">
+    <value>Bellekte</value>
+  </data>
+<data name="Recreated_4361">
+    <value>Yüklendi</value>
+  </data>
+<data name="Recreated_4362">
+    <value>Yükleme sırası</value>
+  </data>
+<data name="Recreated_4363">
+    <value>Uygulama Etki Alanı</value>
+  </data>
+<data name="Recreated_4364">
+    <value>joker karakter</value>
+  </data>
+<data name="Recreated_4365">
+    <value>İşleme Ekle</value>
+  </data>
+<data name="Recreated_4366">
+    <value>Ara: düz metin veya -p İşlem / -i Kimlik / -t Başlık / -T Tür / -a Mimari / -f Dosya Adı / -c Komut Satırı</value>
+  </data>
+<data name="Recreated_4367">
+    <value>Yalnızca yönetilen</value>
+  </data>
+<data name="Recreated_4368">
+    <value>Yalnızca /proc/PID/maps ve exe aracılığıyla algılanan yönetilen .NET işlemlerini göster</value>
+  </data>
+<data name="Recreated_4369">
+    <value>Başlık</value>
+  </data>
+<data name="Recreated_4370">
+    <value>Mimari</value>
+  </data>
+<data name="Recreated_4371">
+    <value>Dosya adı</value>
+  </data>
+<data name="Recreated_4372">
+    <value>Komut Satırı</value>
+  </data>
+<data name="Recreated_4373">
+    <value>Filtreyle eşleşen çalışan işlem yok.</value>
+  </data>
+<data name="Recreated_4374">
+    <value>ℹ</value>
+  </data>
+<data name="Recreated_4375">
+    <value>Koşulları Düzenle</value>
+  </data>
+<data name="Recreated_4376">
+    <value>Ve</value>
+  </data>
+<data name="Recreated_4377">
+    <value>Modül adı, ör. MyAssembly.dll</value>
+  </data>
+<data name="Recreated_4378">
+    <value>Bu koşulu kaldır</value>
+  </data>
+<data name="Recreated_4379">
+    <value>Koşul yok. Bir modül adı koşulu eklemek için Koşul Ekle düğmesine tıklayın.</value>
+  </data>
+<data name="Recreated_4380">
+    <value>Modül koşulları, özel durum duruşundan sonra dnSpy Next tarafından istemci tarafında uygulanır ($exception değerlendirilir ve bir koşul başarısız olduğunda otomatik devam edilir); netcoredbg DAP filtreleri yalnızca tam özel durum türü adlarını destekler.</value>
+  </data>
+<data name="Recreated_4381">
+    <value>Koşul Ekle</value>
+  </data>
+<data name="Recreated_4382">
+    <value>Ortam Değişkenleri</value>
+  </data>
+<data name="Recreated_4383">
+    <value>Çoklu ekle: KEY1=value1;KEY2="quoted;value";</value>
+  </data>
+<data name="Recreated_4384">
+    <value>Çoklu Ekle</value>
+  </data>
+<data name="Recreated_4385">
+    <value>';' ile ayrılmış bir veya daha fazla KEY=value girişini ayrıştır (tırnaklı değerler ';' içerebilir)</value>
+  </data>
+<data name="Recreated_4386">
+    <value>Anahtar</value>
+  </data>
+<data name="Recreated_4387">
+    <value>AD</value>
+  </data>
+<data name="Recreated_4388">
+    <value>değer</value>
+  </data>
+<data name="Recreated_4389">
+    <value>Ortam değişkeni yok. Oluşturmak için Ekle düğmesine tıklayın.</value>
+  </data>
+<data name="Recreated_4390">
+    <value>Özgüne sıfırla</value>
+  </data>
+<data name="Recreated_4391">
+    <value>Arama Yardımı</value>
+  </data>
+<data name="Recreated_4392">
+    <value>Filtre İfadesi Yardımı</value>
+  </data>
+<data name="Recreated_4393">
+    <value>Günlük İletisi Yardımı</value>
+  </data>
+<data name="Recreated_4394">
+    <value>Bir Görüntüyü Hata Ayıklamayı Kolaylaştırma</value>
+  </data>
+<data name="Recreated_4395">
+    <value>Çalışma alanına {0} modül yüklendi.</value>
+  </data>
+<data name="Recreated_4396">
+    <value>Bu pencerede çalışma alanı dosya iletişim kutuları kullanılamıyor.</value>
+  </data>
+<data name="Recreated_4397">
+    <value>Modül Kesme Noktalarını İçe Aktar</value>
+  </data>
+<data name="Recreated_4398">
+    <value>{0} modül kesme noktası içe aktarıldı.</value>
+  </data>
+<data name="Recreated_4399">
+    <value>İçe aktarma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4400">
+    <value>Modül Kesme Noktalarını Dışa Aktar</value>
+  </data>
+<data name="Recreated_4401">
+    <value>{0} modül kesme noktası {1} konumuna dışa aktarıldı.</value>
+  </data>
+<data name="Recreated_4402">
+    <value>Dışa aktarma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4403">
+    <value>Bellek bölmesini bu adreste aç (desteklendiğinde DAP readMemory, aksi halde ClrMD yedeği).</value>
+  </data>
+<data name="Recreated_4404">
+    <value>Bellekte Göster kullanılamıyor: bu değişkenin bellek adresi yok (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4405">
+    <value>Kaydedilecek bellek tamponu yok.</value>
+  </data>
+<data name="Recreated_4406">
+    <value>Belleği Kaydet</value>
+  </data>
+<data name="Recreated_4407">
+    <value>Kaydetme başarısız: {0}</value>
+  </data>
+<data name="Recreated_4408">
+    <value>Kesme Noktalarını Dışa Aktar</value>
+  </data>
+<data name="Recreated_4409">
+    <value>{0} konumuna dışa aktarıldı.</value>
+  </data>
+<data name="Recreated_4410">
+    <value>{0}:{1} kaynağı açıldı.</value>
+  </data>
+<data name="Recreated_4411">
+    <value>{0}:{1} kaynağı açılamadı.</value>
+  </data>
+<data name="Recreated_4412">
+    <value>Kaynak koda gitme başarısız: {0}</value>
+  </data>
+<data name="Recreated_4413">
+    <value>İmlece Kadar Çalıştırma, çerçeve kaynak satırını eşleyen açık bir belge gerektirir.</value>
+  </data>
+<data name="Recreated_4414">
+    <value>İmlece Kadar Çalıştırma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4415">
+    <value>Ortam güncellendi ({0}).</value>
+  </data>
+<data name="Recreated_4416">
+    <value>Seçili Kesme Noktalarını Dışa Aktar</value>
+  </data>
+<data name="Recreated_4417">
+    <value>Eşleşen Kesme Noktalarını Dışa Aktar</value>
+  </data>
+<data name="Recreated_4418">
+    <value>Kesme Noktalarını İçe Aktar</value>
+  </data>
+<data name="Recreated_4419">
+    <value>Sonraki Deyimi Ayarla, kaynak konumu olan seçili bir yığın çerçevesi gerektirir.</value>
+  </data>
+<data name="Recreated_4420">
+    <value>{0} içindeki hedef kaynak satırı (şu anda {1}. satırda duruldu):</value>
+  </data>
+<data name="Recreated_4421">
+    <value>satır</value>
+  </data>
+<data name="Recreated_4422">
+    <value>Sonraki Deyimi Ayarla için pozitif bir satır numarası girin.</value>
+  </data>
+<data name="Recreated_4423">
+    <value>İş Parçacığını Yeniden Adlandır</value>
+  </data>
+<data name="Recreated_4424">
+    <value>#{0} iş parçacığı ({1}) için görünen takma ad:</value>
+  </data>
+<data name="Recreated_4425">
+    <value>takma ad (temizlemek için boş)</value>
+  </data>
+<data name="Recreated_4426">
+    <value>İmlece Kadar Çalıştırma, açık bir ana pencere tümleştirmesi gerektirir.</value>
+  </data>
+<data name="Recreated_4427">
+    <value>Gözcü Sonucunu Düzenle</value>
+  </data>
+<data name="Recreated_4428">
+    <value>'{0}' için yeni sonuç:</value>
+  </data>
+<data name="Recreated_4429">
+    <value>Gözcü İfadesini Düzenle</value>
+  </data>
+<data name="Recreated_4430">
+    <value>'{0}' gözcüsü için ifade:</value>
+  </data>
+<data name="Recreated_4431">
+    <value>ifade</value>
+  </data>
+<data name="Recreated_4432">
+    <value>Değişkenleri Kaydet</value>
+  </data>
+<data name="Recreated_4433">
+    <value>Değişkenler {0} konumuna kaydedildi.</value>
+  </data>
+<data name="Recreated_4434">
+    <value>Değişkenler kaydedilemedi: {0}</value>
+  </data>
+<data name="Recreated_4435">
+    <value>Değeri Düzenle</value>
+  </data>
+<data name="Recreated_4436">
+    <value>{0} için yeni değer (geçerli: {1}):</value>
+  </data>
+<data name="Recreated_4437">
+    <value>Metni İÇERMEYEN her şeyi eşleştirmek için -seçenek! &lt;metin&gt; kullanın (örneğin -{0}! &lt;metin&gt;).</value>
+  </data>
+<data name="Recreated_4438">
+    <value>p:&lt;metin&gt; gibi önek belirteçleri -p &lt;metin&gt; için takma ad olarak kabul edilir.</value>
+  </data>
+<data name="Recreated_4439">
+    <value>İşlevde kes</value>
+  </data>
+<data name="Recreated_4440">
+    <value>(işlev yok)</value>
+  </data>
+<data name="Recreated_4441">
+    <value>(dosya yok)</value>
+  </data>
+<data name="Recreated_4442">
+    <value>Doğruysa</value>
+  </data>
+<data name="Recreated_4443">
+    <value>Değiştiğinde</value>
+  </data>
+<data name="Recreated_4444">
+    <value>Bir katıdır</value>
+  </data>
+<data name="Recreated_4445">
+    <value>Örnek: $CALLERTOKEN: string: {s}</value>
+  </data>
+<data name="Recreated_4446">
+    <value>xxx ifadesini değerlendirmek için {xxx} kullanın</value>
+  </data>
+<data name="Recreated_4447">
+    <value>Kaçış dizileri: \\ \$ \{ \} \a \b \f \n \r \t \v</value>
+  </data>
+<data name="Recreated_4448">
+    <value>Aşağıdaki anahtar sözcükler kullanılabilir:</value>
+  </data>
+<data name="Recreated_4449">
+    <value>{expression} yer tutucuları geçerli çerçevede değerlendirilir. $PID, $PNAME, $TID, $TNAME, $FUNCTION, $CALLER ve $CALLSTACK canlı hata ayıklama oturumundan istemci tarafında biçimlendirilir; $ADDRESS*, $ADID, $BPADDR ve $MID için DAP karşılığı yoktur ve boş yayılır.</value>
+  </data>
+<data name="Recreated_4450">
+    <value>İletiyi ({expression} değerleri geçerli çerçevede değerlendirilerek) Çıktı paneline yazar ve yürütmeye devam eder.</value>
+  </data>
+<data name="Recreated_4451">
+    <value>İletiyi yazar ve kesme noktasında durur (Kes ve iletiyi yazdır).</value>
+  </data>
+<data name="Recreated_4452">
+    <value>Bir işlev adı girin (örneğin Namespace.Type::Method veya Namespace.Type.Method).</value>
+  </data>
+<data name="Recreated_4453">
+    <value>İşlev adları boşluk içeremez.</value>
+  </data>
+<data name="Recreated_4454">
+    <value>Bir kaynak dosya yolu girin.</value>
+  </data>
+<data name="Recreated_4455">
+    <value>Satır pozitif bir sayı olmalıdır.</value>
+  </data>
+<data name="Recreated_4456">
+    <value>Bir koşul ifadesi girin veya Koşullu İfade onayını kaldırın.</value>
+  </data>
+<data name="Recreated_4457">
+    <value>İsabet sayısı pozitif bir tamsayı olmalıdır (örneğin 3).</value>
+  </data>
+<data name="Recreated_4458">
+    <value>Bir günlük iletisi girin veya Günlük İletisi onayını kaldırın.</value>
+  </data>
+<data name="Recreated_4459">
+    <value>Günlük iletisi: {0}</value>
+  </data>
+<data name="Recreated_4460">
+    <value>1 ortam değişkeni</value>
+  </data>
+<data name="Recreated_4461">
+    <value>{0} ortam değişkeni</value>
+  </data>
+<data name="Recreated_4462">
+    <value>Geçersiz ortam dizesi.</value>
+  </data>
+<data name="Recreated_4463">
+    <value>Ortam değişkeni adları boş olamaz.</value>
+  </data>
+<data name="Recreated_4464">
+    <value>Ortam değişkeni adı '{0}' '=' içeremez.</value>
+  </data>
+<data name="Recreated_4465">
+    <value>Ortam değişkeni adı '{0}' boşluk içeremez.</value>
+  </data>
+<data name="Recreated_4466">
+    <value>Yinelenen ortam değişkeni: '{0}'.</value>
+  </data>
+<data name="Recreated_4467">
+    <value>Kesme</value>
+  </data>
+<data name="Recreated_4468">
+    <value>CreateProcess</value>
+  </data>
+<data name="Recreated_4469">
+    <value>Giriş Noktası</value>
+  </data>
+<data name="Recreated_4470">
+    <value>Modül .cctor veya Giriş Noktası</value>
+  </data>
+<data name="Recreated_4471">
+    <value>Otomatik algıla</value>
+  </data>
+<data name="Recreated_4472">
+    <value>Hata ayıklama motoru: .NET programları netcoredbg DAP bağdaştırıcısı (dotnet ana bilgisayarı) aracılığıyla başlatılır.</value>
+  </data>
+<data name="Recreated_4473">
+    <value>Hata ayıklama motoru: .NET Framework programları Windows CLR CorDebug motoru aracılığıyla hata ayıklanır.</value>
+  </data>
+<data name="Recreated_4474">
+    <value>Hata ayıklama motoru: .NET Framework derlemeleri Mono üzerinde çalışır ve Mono yazılım hata ayıklayıcısı aracılığıyla hata ayıklanır.</value>
+  </data>
+<data name="Recreated_4475">
+    <value>Hata ayıklama motoru: Unity oynatıcısını Mono hata ayıklayıcı aracısı ortam değişkenleriyle (DNSPY_UNITY_DBG/DNSPY_UNITY_DBG2) başlatır ve yazılım hata ayıklayıcısına bağlanır.</value>
+  </data>
+<data name="Recreated_4476">
+    <value>Hata ayıklama motoru: çalışan bir Unity/Mono hata ayıklayıcı aracısına bağlanır (varsayılan bağlantı noktası 55555, Unity tarafından yamalanmış mono.dll bağlantı noktası).</value>
+  </data>
+<data name="Recreated_4477">
+    <value>Bu hata ayıklama motoru bu derlemede kullanılamıyor.</value>
+  </data>
+<data name="Recreated_4478">
+    <value>Programı girişte durmadan başlatır.</value>
+  </data>
+<data name="Recreated_4479">
+    <value>Program giriş noktasında durur (stopAtEntry=true / VM başlangıcı).</value>
+  </data>
+<data name="Recreated_4480">
+    <value>İşlem oluşturulduğunda durur: hata ayıklama motoru mümkün olduğunca erken duraklar (CorDebug/Mono için işlem oluşturma olayı, netcoredbg için en erken başlatma duruşu).</value>
+  </data>
+<data name="Recreated_4481">
+    <value>Girişte durur (stopAtEntry=true) ve çalışma alanı metaverisinden türetilen program giriş noktası / modül .cctor üzerine gerçek bir işlev kesme noktası ayarlar.</value>
+  </data>
+<data name="Recreated_4482">
+    <value>(ayarlanmadı)</value>
+  </data>
+<data name="Recreated_4483">
+    <value>Bir program yolu girin (.dll veya yürütülebilir dosya).</value>
+  </data>
+<data name="Recreated_4484">
+    <value>Dosya mevcut değil</value>
+  </data>
+<data name="Recreated_4485">
+    <value>Geçersiz program yolu: {0}</value>
+  </data>
+<data name="Recreated_4486">
+    <value>Program yolu bir dizin, program değil.</value>
+  </data>
+<data name="Recreated_4487">
+    <value>Program bulunamadı: {0}</value>
+  </data>
+<data name="Recreated_4488">
+    <value>Geçersiz ana bilgisayar yolu: {0}</value>
+  </data>
+<data name="Recreated_4489">
+    <value>Ana bilgisayar yürütülebilir dosyası bulunamadı: {0}</value>
+  </data>
+<data name="Recreated_4490">
+    <value>Çalışma dizini bulunamadı: {0}</value>
+  </data>
+<data name="Recreated_4491">
+    <value>Geçersiz çalışma dizini: {0}</value>
+  </data>
+<data name="Recreated_4492">
+    <value>Zaman aşımı negatif olmayan bir tamsayı saniye sayısı olmalıdır.</value>
+  </data>
+<data name="Recreated_4493">
+    <value>Bağlantı noktası 0 (otomatik) ile 65535 arasında olmalıdır.</value>
+  </data>
+<data name="Recreated_4494">
+    <value>Unity Connect pozitif bir bağlantı noktası gerektirir (varsayılan 55555).</value>
+  </data>
+<data name="Recreated_4495">
+    <value>Hata ayıklayıcı aracısı adresini girin (örneğin 127.0.0.1).</value>
+  </data>
+<data name="Recreated_4496">
+    <value>Mono yürütülebilir dosyası bulunamadı: {0}</value>
+  </data>
+<data name="Recreated_4497">
+    <value>Geçersiz mono yürütülebilir dosya yolu: {0}</value>
+  </data>
+<data name="Recreated_4498">
+    <value>64 bit</value>
+  </data>
+<data name="Recreated_4499">
+    <value>32 bit</value>
+  </data>
+<data name="Recreated_4500">
+    <value>Mimari uyuşmazlığı: program {0} ancak hata ayıklayıcı ana bilgisayarı {1}.</value>
+  </data>
+<data name="Recreated_4501">
+    <value>Dosya geçerli bir PE görüntüsü değil.</value>
+  </data>
+<data name="Recreated_4502">
+    <value>Program bir CLR başlığı içermiyor; netcoredbg yalnızca yönetilen .NET derlemelerinde hata ayıklar.</value>
+  </data>
+<data name="Recreated_4503">
+    <value>Modül adı eşittir</value>
+  </data>
+<data name="Recreated_4504">
+    <value>Modül adı eşit değildir</value>
+  </data>
+<data name="Recreated_4505">
+    <value> Ve </value>
+  </data>
+<data name="Recreated_4506">
+    <value>Koşul yok. Modül adı eşittir/eşit değildir koşulları, özel durum duruşundan sonra dnSpy Next tarafından istemci tarafında uygulanır; netcoredbg DAP filtreleri yalnızca tam özel durum türü adlarını destekler.</value>
+  </data>
+<data name="Recreated_4507">
+    <value>{0}
+Modül koşulları dnSpy Next tarafından istemci tarafında uygulanır ($exception duruştan sonra değerlendirilir ve bir koşul başarısız olduğunda otomatik devam edilir); netcoredbg DAP filtreleri yalnızca tam özel durum türü adlarını destekler.</value>
+  </data>
+<data name="Recreated_4508">
+    <value>Özel durum kodu (ör. 0x80004005 veya -2147467259)</value>
+  </data>
+<data name="Recreated_4509">
+    <value>Özel durum türü adı (ör. System.ArgumentException)</value>
+  </data>
+<data name="Recreated_4510">
+    <value>{1} özel durum türünden {0} tanesi etkin</value>
+  </data>
+<data name="Recreated_4511">
+    <value>{0} tür</value>
+  </data>
+<data name="Recreated_4512">
+    <value>{1} türden {0} tanesi</value>
+  </data>
+<data name="Recreated_4513">
+    <value>Bir özel durum ara</value>
+  </data>
+<data name="Recreated_4514">
+    <value>Bağdaştırıcı: 'all' filtresi fırlatılan her özel durumda durur (yakalanan özel durumlar dâhil). Özel durum başına koşullar modelde saklanır ancak netcoredbg DAP tarafından desteklenmez.</value>
+  </data>
+<data name="Recreated_4515">
+    <value>Bağdaştırıcı: özel durum türü filtreleri filterOptions aracılığıyla desteklenir (filtreler: {0}). İşaretli türler fırlatıldığında durur (yakalansa bile). Tür başına modül koşulları, duruştan sonra dnSpy Next tarafından istemci tarafında uygulanır ($exception değerlendirmesi + otomatik devam).</value>
+  </data>
+<data name="Recreated_4516">
+    <value>Bağdaştırıcı: filterOptions (tür başına özel durum filtreleri) bu bağdaştırıcı tarafından desteklenmez. Yalnızca 'all' filtresi kullanılabilir.</value>
+  </data>
+<data name="Recreated_4517">
+    <value>Bağdaştırıcı yetenekleri bir hata ayıklama oturumu başladığında okunur. netcoredbg tür başına özel durum filtrelerini (filterId "all" + tam tür adı) ve 'all' filtresini destekler; ayrıntılı koşullar desteklenmez.</value>
+  </data>
+<data name="Recreated_4518">
+    <value>Bir özel durum kodu girin (örneğin 0x80004005).</value>
+  </data>
+<data name="Recreated_4519">
+    <value>Bir özel durum türü adı girin (örneğin System.ArgumentException).</value>
+  </data>
+<data name="Recreated_4520">
+    <value>'{0}' zaten özel durum listesinde.</value>
+  </data>
+<data name="Recreated_4521">
+    <value>Özel durum türü adları boşluk içeremez.</value>
+  </data>
+<data name="Recreated_4522">
+    <value>Yönetilen .NET, Mono, Unity veya .NET Framework işlemi değil. Desteklenen ekleme hedefleri CoreCLR (.NET), Mono, Unity oynatıcıları/düzenleyicileri ve Windows .NET Framework CLR işlemleridir.</value>
+  </data>
+<data name="Recreated_4523">
+    <value>Unity (Mono)</value>
+  </data>
+<data name="Recreated_4524">
+    <value>Mono (.NET Framework)</value>
+  </data>
+<data name="Recreated_4525">
+    <value>Yönetilen (.NET)</value>
+  </data>
+<data name="Recreated_4526">
+    <value>Yerel</value>
+  </data>
+<data name="Recreated_4527">
+    <value>{0} seçildi</value>
+  </data>
+<data name="Recreated_4528">
+    <value>1 işlem</value>
+  </data>
+<data name="Recreated_4529">
+    <value>{0} işlem</value>
+  </data>
+<data name="Recreated_4530">
+    <value>{1} işlemden {0} tanesi</value>
+  </data>
+<data name="Recreated_4531">
+    <value>64 bit işlemlere eklemek için 64 bit dnSpy kullanın.</value>
+  </data>
+<data name="Recreated_4532">
+    <value>32 bit işlemlere eklemek için 32 bit dnSpy kullanın.</value>
+  </data>
+<data name="Recreated_4533">
+    <value>Bir işlem ara</value>
+  </data>
+<data name="Recreated_4534">
+    <value>Filtre -p (işlem), -i (kimlik), -t (başlık), -T (tür), -a (mimari), -f (dosya adı), -c (komut satırı) sütunlarını veya düz metni eşleştirir. Yenile, çalışan işlemleri yeniden numaralandırır.</value>
+  </data>
+<data name="Recreated_4535">
+    <value>(adsız)</value>
+  </data>
+<data name="Recreated_4536">
+    <value>Evet</value>
+  </data>
+<data name="Recreated_4537">
+    <value>Hayır</value>
+  </data>
+<data name="Recreated_4538">
+    <value>{0} öğesini 0x{1:X} adresinde işlem belleğinden aç.</value>
+  </data>
+<data name="Recreated_4539">
+    <value>Canlı bir modül adresini çözümlemek için bir hata ayıklama oturumu açın ve modül aralıklarıyla yenileyin.</value>
+  </data>
+<data name="Recreated_4540">
+    <value>Modül yüklendiğinde duraklat</value>
+  </data>
+<data name="Recreated_4541">
+    <value>İşlev kesme noktası (.cctor / giriş)</value>
+  </data>
+<data name="Recreated_4542">
+    <value>Herhangi</value>
+  </data>
+<data name="Recreated_4543">
+    <value>Modüller, bir hata ayıklama oturumu etkinken DAP modül olaylarından toplanır. Bir oturum başlatın veya ekleyin, ardından Yenile düğmesine tıklayın.</value>
+  </data>
+<data name="Recreated_4544">
+    <value>Modüller DAP modül olaylarından toplanır (netcoredbg DAP 'modules' isteğini uygulamaz: E_NOTIMPL 0x80004001). Modül adresleri/boyutları, mümkün olduğunda canlı ClrMD/modül aralığı eklemesinden çözümlenir; eksik alanlar — olarak gösterilir.</value>
+  </data>
+<data name="Recreated_4545">
+    <value>Bir modül ara</value>
+  </data>
+<data name="Recreated_4546">
+    <value>{0} öğesini bir Bellek penceresinde 0x{1:X} adresinde aç; motor bellek yazmayı destekliyorsa düzenlenebilir tamponlar geri yazar.</value>
+  </data>
+<data name="Recreated_4547">
+    <value>Bellekte Göster yüklü bir modül adresi gerektirir. Bir hata ayıklama oturumu etkinken modül aralıklarını yenileyin; ardından Bellek 1-4 seçeneğini seçin.</value>
+  </data>
+<data name="Recreated_4548">
+    <value>1 modül</value>
+  </data>
+<data name="Recreated_4549">
+    <value>{0} modül</value>
+  </data>
+<data name="Recreated_4550">
+    <value>{1} modülden {0} tanesi</value>
+  </data>
+<data name="Recreated_4551">
+    <value>Modül aralıkları kullanılamıyor.</value>
+  </data>
+<data name="Recreated_4552">
+    <value>ClrMD aracılığıyla {1} modülden {0} tanesinin adresleri çözümlendi.</value>
+  </data>
+<data name="Recreated_4553">
+    <value>Modül aralıkları başarısız: {0}</value>
+  </data>
+<data name="Recreated_4554">
+    <value>Modülün dosya yolu yok.</value>
+  </data>
+<data name="Recreated_4555">
+    <value>{0} için içeren klasör bulunamadı.</value>
+  </data>
+<data name="Recreated_4556">
+    <value>{0} klasörü açıldı.</value>
+  </data>
+<data name="Recreated_4557">
+    <value>Klasör açılamadı: {0}</value>
+  </data>
+<data name="Recreated_4558">
+    <value>Modül seçilmedi.</value>
+  </data>
+<data name="Recreated_4559">
+    <value>Bu pencerede çalışma alanı gezinmesi kullanılamıyor.</value>
+  </data>
+<data name="Recreated_4560">
+    <value>{0} modülünün açılacak yolu yok.</value>
+  </data>
+<data name="Recreated_4561">
+    <value>Modül dosyası bulunamadı: {0}. Canlı görüntüyü yüklemek için 'Modülü Bellekten Aç' seçeneğini kullanın.</value>
+  </data>
+<data name="Recreated_4562">
+    <value>{0} modülü çalışma alanına yüklenemedi.</value>
+  </data>
+<data name="Recreated_4563">
+    <value>{0} modülü çalışma alanında yüklü değil.</value>
+  </data>
+<data name="Recreated_4564">
+    <value>Derleme Gezgininde {0} modülü seçildi.</value>
+  </data>
+<data name="Recreated_4565">
+    <value>Bu pencerede çalışma alanına yükleme kullanılamıyor.</value>
+  </data>
+<data name="Recreated_4566">
+    <value>{0} çalışma alanına yüklendi.</value>
+  </data>
+<data name="Recreated_4567">
+    <value>{0} yüklenemedi.</value>
+  </data>
+<data name="Recreated_4568">
+    <value>{0} için bellek içi adres yok. Bir hata ayıklama oturumu duraklatılmışken yenileyin.</value>
+  </data>
+<data name="Recreated_4569">
+    <value>{0} için bilinen bellek içi görüntü boyutu yok. Önce modül aralıklarını yenileyin.</value>
+  </data>
+<data name="Recreated_4570">
+    <value>İşlem belleğini okumak, genişletilmiş bellek desteğine sahip bir hata ayıklama motoru gerektirir.</value>
+  </data>
+<data name="Recreated_4571">
+    <value>İptal edildi.</value>
+  </data>
+<data name="Recreated_4572">
+    <value>bayt döndürülmedi</value>
+  </data>
+<data name="Recreated_4573">
+    <value>{0} bellekten okunamadı: {1}</value>
+  </data>
+<data name="Recreated_4574">
+    <value>{0} işlem belleğinden yüklendi ({1} bayt).</value>
+  </data>
+<data name="Recreated_4575">
+    <value>{0} bellekten yüklenemedi: {1}</value>
+  </data>
+<data name="Recreated_4576">
+    <value>{0} için bellek içi adres yok. Bir hata ayıklama oturumu etkinken yenileyin.</value>
+  </data>
+<data name="Recreated_4577">
+    <value>Hata Ayıklayıcı penceresi bu pencerede kullanılamıyor.</value>
+  </data>
+<data name="Recreated_4578">
+    <value>{0}, Bellek {2} içinde 0x{1:X} adresinde gösteriliyor.</value>
+  </data>
+<data name="Recreated_4579">
+    <value>{1} için Bellek {0} açılamadı.</value>
+  </data>
+<data name="Recreated_4580">
+    <value>Bu pencerede kaydetme kullanılamıyor.</value>
+  </data>
+<data name="Recreated_4581">
+    <value>{0} için kaydedilecek disk yolu ve bellek içi aralık yok.</value>
+  </data>
+<data name="Recreated_4582">
+    <value>Modülü Kaydet</value>
+  </data>
+<data name="Recreated_4583">
+    <value>Kaydetme iptal edildi.</value>
+  </data>
+<data name="Recreated_4584">
+    <value>{0} işlem belleğinden ({1} bayt) {2} konumuna kaydedildi.</value>
+  </data>
+<data name="Recreated_4585">
+    <value>{0}, {1} konumuna kaydedildi.</value>
+  </data>
+<data name="Recreated_4586">
+    <value>Modül dosyası bulunamadı: {0}</value>
+  </data>
+<data name="Recreated_4587">
+    <value>Günlük: {0}</value>
+  </data>
+<data name="Recreated_4588">
+    <value>Günlük (kesme): {0}</value>
+  </data>
+<data name="Recreated_4589">
+    <value>(işlev)</value>
+  </data>
+<data name="Recreated_4590">
+    <value>Bekliyor</value>
+  </data>
+<data name="Recreated_4591">
+    <value>Doğrulandı</value>
+  </data>
+<data name="Recreated_4592">
+    <value>Doğrulanmadı</value>
+  </data>
+<data name="Recreated_4593">
+    <value> (değiştiğinde)</value>
+  </data>
+<data name="Recreated_4594">
+    <value>Koşul{0}: {1}</value>
+  </data>
+<data name="Recreated_4595">
+    <value>İsabet sayısı: {0}</value>
+  </data>
+<data name="Recreated_4596">
+    <value>Filtre: {0}</value>
+  </data>
+<data name="Recreated_4597">
+    <value>Devre dışı — hata ayıklayıcıya gönderilmez</value>
+  </data>
+<data name="Recreated_4598">
+    <value>Bekliyor — oturum başladığında bağlanır</value>
+  </data>
+<data name="Recreated_4599">
+    <value>Bekliyor — henüz bağlanmadı</value>
+  </data>
+<data name="Recreated_4600">
+    <value>Bağlandı</value>
+  </data>
+<data name="Recreated_4601">
+    <value>
+Geçici (İmlece Kadar Çalıştır); yürütme durduğunda kaldırılır.</value>
+  </data>
+<data name="Recreated_4602">
+    <value>
+Etiketler: </value>
+  </data>
+<data name="Recreated_4603">
+    <value>
+İsabetler: </value>
+  </data>
+<data name="Recreated_4604">
+    <value>(bilinmiyor)</value>
+  </data>
+<data name="Recreated_4605">
+    <value>Bilinmiyor</value>
+  </data>
+<data name="Recreated_4606">
+    <value>En düşük</value>
+  </data>
+<data name="Recreated_4607">
+    <value>Normalin altında</value>
+  </data>
+<data name="Recreated_4608">
+    <value>Normal</value>
+  </data>
+<data name="Recreated_4609">
+    <value>Normalin üzerinde</value>
+  </data>
+<data name="Recreated_4610">
+    <value>En yüksek</value>
+  </data>
+<data name="Recreated_4611">
+    <value>[donduruldu] </value>
+  </data>
+<data name="Recreated_4612">
+    <value>{0}İş Parçacığı {1}</value>
+  </data>
+<data name="Recreated_4613">
+    <value>{0}#{1}  {2} ({3})</value>
+  </data>
+<data name="Recreated_4614">
+    <value>{0}#{1}  {2}</value>
+  </data>
+<data name="Recreated_4615">
+    <value>İş Parçacığı {0}: {1} (yönetilen {2}, {3})</value>
+  </data>
+<data name="Recreated_4616">
+    <value> (takma ad: {0})</value>
+  </data>
+<data name="Recreated_4617">
+    <value>
+Durum: {0}</value>
+  </data>
+<data name="Recreated_4618">
+    <value>
+Konum: {0}</value>
+  </data>
+<data name="Recreated_4619">
+    <value>
+Uygulama Etki Alanı: {0}</value>
+  </data>
+<data name="Recreated_4620">
+    <value>
+İşlem: {0}</value>
+  </data>
+<data name="Recreated_4621">
+    <value>
+(donduruldu)</value>
+  </data>
+<data name="Recreated_4622">
+    <value>(kaynak yok)</value>
+  </data>
+<data name="Recreated_4623">
+    <value>(bilinmeyen modül)</value>
+  </data>
+<data name="Recreated_4624">
+    <value>Kapsam</value>
+  </data>
+<data name="Recreated_4625">
+    <value>(yükleniyor…)</value>
+  </data>
+<data name="Recreated_4626">
+    <value>(yüklemek için genişletin)</value>
+  </data>
+<data name="Recreated_4627">
+    <value>(alt değer yok)</value>
+  </data>
+<data name="Recreated_4628">
+    <value>(kullanılamıyor)</value>
+  </data>
+<data name="Recreated_4629">
+    <value>{0} (türetilmiş{1})</value>
+  </data>
+<data name="Recreated_4630">
+    <value>Değerlendirme başarısız.</value>
+  </data>
+<data name="Recreated_4631">
+    <value>(adsız modül)</value>
+  </data>
+<data name="Recreated_4632">
+    <value>Başlatılıyor</value>
+  </data>
+<data name="Recreated_4633">
+    <value>Çalışıyor</value>
+  </data>
+<data name="Recreated_4634">
+    <value>Duraklatıldı</value>
+  </data>
+<data name="Recreated_4635">
+    <value>Duraklatıldı ({0})</value>
+  </data>
+<data name="Recreated_4636">
+    <value>Çıkıldı ({0})</value>
+  </data>
+<data name="Recreated_4637">
+    <value>Çıkıldı</value>
+  </data>
+<data name="Recreated_4638">
+    <value>Hata ayıklanmıyor</value>
+  </data>
+<data name="Recreated_4639">
+    <value>Hata ayıklayıcı hizmeti kullanılamıyor. Hata ayıklayıcı uzantısının yüklü olduğundan emin olun.</value>
+  </data>
+<data name="Recreated_4640">
+    <value>Hazır. Kesme noktaları ayarlayın ve bir program başlatın (veya bir işleme ekleyin).</value>
+  </data>
+<data name="Recreated_4641">
+    <value>Hata ayıklayıcı uzantısı kullanılamıyor</value>
+  </data>
+<data name="Recreated_4642">
+    <value>DAP hata ayıklayıcısı hazır</value>
+  </data>
+<data name="Recreated_4643">
+    <value>Bellekte Göster, işlem belleğini DAP readMemory kullanarak okur (bağdaştırıcı supportsReadMemoryRequest bildiriyor).</value>
+  </data>
+<data name="Recreated_4644">
+    <value>Bellekte Göster, işlem belleğini ClrMD yedeği aracılığıyla okur (bağdaştırıcı supportsReadMemoryRequest bildirmiyor).</value>
+  </data>
+<data name="Recreated_4645">
+    <value>Bellekte Göster kullanılamıyor: hata ayıklayıcı hizmeti bellek okumalarını sunmuyor.</value>
+  </data>
+<data name="Recreated_4646">
+    <value>Gözcü sonucunu DAP setExpression aracılığıyla düzenle (bağdaştırıcı supportsSetExpression bildiriyor).</value>
+  </data>
+<data name="Recreated_4647">
+    <value>Gözcü sonucunu düzenleme kullanılamıyor: bağdaştırıcı DAP supportsSetExpression bildirmiyor.</value>
+  </data>
+<data name="Recreated_4648">
+    <value>Sonraki Deyimi Ayarla, DAP gotoTargets + goto kullanır (bağdaştırıcı supportsGotoTargetsRequest bildiriyor).</value>
+  </data>
+<data name="Recreated_4649">
+    <value>Sonraki Deyimi Ayarla geçerli hata ayıklama bağdaştırıcısı tarafından desteklenmiyor: DAP supportsGotoTargetsRequest false; netcoredbg gotoTargets/goto için E_NOTIMPL (0x80004001) döndürür. Geçici kesme noktası benzetimi kullanılmaz.</value>
+  </data>
+<data name="Recreated_4650">
+    <value>Çerçeveye Kadar Geri Al, bağdaştırıcının unwindToFrame işlemini kullanır.</value>
+  </data>
+<data name="Recreated_4651">
+    <value>Çerçeveye Kadar Geri Al, netcoredbg bağdaştırıcısı tarafından desteklenmiyor (DAP içinde çerçeveye geri alma isteği yok).</value>
+  </data>
+<data name="Recreated_4652">
+    <value>Düzenle ve Devam Et, gerçek bir Roslyn metaveri/IL/PDB deltası üretir ve yamalı netcoredbg applyDeltas isteği (ICorDebugModule2::ApplyChanges) aracılığıyla gönderir.</value>
+  </data>
+<data name="Recreated_4653">
+    <value>Düzenle ve Devam Et geçerli hata ayıklama bağdaştırıcısı tarafından desteklenmiyor (supportsEditAndContinue / applyDeltas bildirmez).</value>
+  </data>
+<data name="Recreated_4654">
+    <value>Yalnızca yerel tampon düzenlendi (canlı taban adresi yok).</value>
+  </data>
+<data name="Recreated_4655">
+    <value>Yerel tampon düzenlendi (uzunluk değişti; canlı yazma mümkün değil).</value>
+  </data>
+<data name="Recreated_4656">
+    <value>Yerel bellek tamponu düzenlendi; etkin hata ayıklama motoru bellek yazma desteğine sahip değil.</value>
+  </data>
+<data name="Recreated_4657">
+    <value>Hata ayıklanan işleme 0x{1:X} adresinde {0} bayt yazıldı ({2}).</value>
+  </data>
+<data name="Recreated_4658">
+    <value>Yerel tampon düzenlendi; canlı bellek yazma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4659">
+    <value>IL (yönetilen) — yönetilen IL ayrıştırması, yerel makine kodu değil.</value>
+  </data>
+<data name="Recreated_4660">
+    <value>1 satır</value>
+  </data>
+<data name="Recreated_4661">
+    <value>{0} satır</value>
+  </data>
+<data name="Recreated_4662">
+    <value>Geçerli bir onaltılık bellek adresi girin (örneğin 0x7f... veya 7ff...).</value>
+  </data>
+<data name="Recreated_4663">
+    <value>Pozitif bir bayt sayısı girin (ondalık veya 0x önekli onaltılık).</value>
+  </data>
+<data name="Recreated_4664">
+    <value>Bellek okuma kullanılamıyor: hata ayıklayıcı hizmeti IDapExtendedDebuggerService uygulamıyor.</value>
+  </data>
+<data name="Recreated_4665">
+    <value>0x0 adresi okunamaz.</value>
+  </data>
+<data name="Recreated_4666">
+    <value>0x{1:X} adresinde {0} bayt okunuyor…</value>
+  </data>
+<data name="Recreated_4667">
+    <value>0x{0:X} adresindeki bellek okunamadı.</value>
+  </data>
+<data name="Recreated_4668">
+    <value>İşlem belleği</value>
+  </data>
+<data name="Recreated_4669">
+    <value>{0} (yedek; DAP readMemory hatası: {1})</value>
+  </data>
+<data name="Recreated_4670">
+    <value>Bellek 0x{0:X}</value>
+  </data>
+<data name="Recreated_4671">
+    <value>{2} öğesinden 0x{1:X} adresinde {0} bayt okundu.</value>
+  </data>
+<data name="Recreated_4672">
+    <value>Bellek: {2} aracılığıyla 0x{1:X} adresinde {0} bayt okundu.</value>
+  </data>
+<data name="Recreated_4673">
+    <value>0x{0:X} adresindeki bellek okunamadı: {1}</value>
+  </data>
+<data name="Recreated_4674">
+    <value>Modül aralıkları kullanılamıyor: hata ayıklayıcı hizmeti IDapExtendedDebuggerService uygulamıyor.</value>
+  </data>
+<data name="Recreated_4675">
+    <value>Modül aralıkları okunamadı.</value>
+  </data>
+<data name="Recreated_4676">
+    <value>Modül aralıkları: {0}</value>
+  </data>
+<data name="Recreated_4677">
+    <value>1 modül aralığı (ClrMD salt okunur ekleme)</value>
+  </data>
+<data name="Recreated_4678">
+    <value>{0} modül aralığı (ClrMD salt okunur ekleme)</value>
+  </data>
+<data name="Recreated_4679">
+    <value>'{0}' için Bellekte Göster kullanılamıyor: değişkenin bellek adresi yok (DAP memoryReference).</value>
+  </data>
+<data name="Recreated_4680">
+    <value>Modül {0}</value>
+  </data>
+<data name="Recreated_4681">
+    <value>Bulunacak onaltılık baytlar (örneğin 4D 5A) veya metin girin.</value>
+  </data>
+<data name="Recreated_4682">
+    <value>Desen {0} içinde bulunamadı.</value>
+  </data>
+<data name="Recreated_4683">
+    <value>0x{0:X} uzaklığında bulundu (adres 0x{1:X}).</value>
+  </data>
+<data name="Recreated_4684">
+    <value>{0} bayt {1} konumuna kaydedildi.</value>
+  </data>
+<data name="Recreated_4685">
+    <value>Ayrıştırılacak geçerli bir onaltılık adres girin (örneğin 0x7f... veya 7ff...).</value>
+  </data>
+<data name="Recreated_4686">
+    <value>Ayrıştırma kullanılamıyor: hata ayıklayıcı hizmeti IDapExtendedDebuggerService uygulamıyor.</value>
+  </data>
+<data name="Recreated_4687">
+    <value>0x0 adresi ayrıştırılamaz.</value>
+  </data>
+<data name="Recreated_4688">
+    <value>0x{0:X} adresinde ayrıştırılıyor…</value>
+  </data>
+<data name="Recreated_4689">
+    <value>0x{0:X} adresinde ayrıştırma başarısız.</value>
+  </data>
+<data name="Recreated_4690">
+    <value>Yerel ayrıştırma</value>
+  </data>
+<data name="Recreated_4691">
+    <value>{0} (yedek; DAP disassemble hatası: {1})</value>
+  </data>
+<data name="Recreated_4692">
+    <value> (kaynak: {0})</value>
+  </data>
+<data name="Recreated_4693">
+    <value>0x{1:X}{2} adresinde {3} aracılığıyla {0} yönerge ayrıştırıldı.</value>
+  </data>
+<data name="Recreated_4694">
+    <value>Ayrıştırma: {2} aracılığıyla 0x{1:X} adresinde {0} yönerge.</value>
+  </data>
+<data name="Recreated_4695">
+    <value>0x{0:X} adresinde ayrıştırma başarısız: {1}</value>
+  </data>
+<data name="Recreated_4696">
+    <value>Geçerli çerçeveyi ayrıştırmak için hata ayıklanan işlemin duraklatılmasını bekleyin.</value>
+  </data>
+<data name="Recreated_4697">
+    <value>Uygulama yığın çerçevesi seçilmedi.</value>
+  </data>
+<data name="Recreated_4698">
+    <value>{0} için komut işaretçisi çözümleniyor…</value>
+  </data>
+<data name="Recreated_4699">
+    <value>komut işaretçisi</value>
+  </data>
+<data name="Recreated_4700">
+    <value>{2} için 0x{0:X} ({1}) adresinde yerel ayrıştırma.</value>
+  </data>
+<data name="Recreated_4701">
+    <value>bağdaştırıcı ve yığın yürüyüşü komut işaretçisi döndürmedi</value>
+  </data>
+<data name="Recreated_4702">
+    <value>yerel ayrıştırma başarısız</value>
+  </data>
+<data name="Recreated_4703">
+    <value>{0} için ayrıştırma gösterilemedi: yerel komut işaretçisi kullanılamıyor ({1}); yönetilen IL ayrıştırması başarısız ({2}).</value>
+  </data>
+<data name="Recreated_4704">
+    <value>IL (yönetilen)</value>
+  </data>
+<data name="Recreated_4705">
+    <value>Yerel komut işaretçisi kullanılamıyor ({0}); {1} için IL (yönetilen) ayrıştırması gösteriliyor.</value>
+  </data>
+<data name="Recreated_4706">
+    <value>Ayrıştırma: {0} için IL (yönetilen) gösteriliyor (yerel IP kullanılamıyor: {1}).</value>
+  </data>
+<data name="Recreated_4707">
+    <value>'{0}' çerçeve modülü çalışma alanında yüklü değil</value>
+  </data>
+<data name="Recreated_4708">
+    <value>'{0}' içinden metot adı ayrıştırılamadı</value>
+  </data>
+<data name="Recreated_4709">
+    <value>'{0}' metodu '{1}' içinde bulunamadı</value>
+  </data>
+<data name="Recreated_4710">
+    <value>IL geri derleyicisi metin döndürmedi</value>
+  </data>
+<data name="Recreated_4711">
+    <value>iptal edildi</value>
+  </data>
+<data name="Recreated_4712">
+    <value>Hata ayıklayıcı penceresi kapalı.</value>
+  </data>
+<data name="Recreated_4713">
+    <value>Sonraki Deyimi Ayarla kullanılamıyor: hata ayıklayıcı hizmeti IDapExtendedDebuggerService uygulamıyor.</value>
+  </data>
+<data name="Recreated_4714">
+    <value>Sonraki Deyimi Ayarla, durdurulmuş bir iş parçacığı gerektirir.</value>
+  </data>
+<data name="Recreated_4715">
+    <value>Sonraki Deyimi Ayarla yürütmeyi {0}:{1} konumuna taşıdı</value>
+  </data>
+<data name="Recreated_4716">
+    <value> (goto hedefi {0}).</value>
+  </data>
+<data name="Recreated_4717">
+    <value>Sonraki Deyimi Ayarla başarısız.</value>
+  </data>
+<data name="Recreated_4718">
+    <value>Sonraki Deyimi Ayarla başarısız: {0}</value>
+  </data>
+<data name="Recreated_4719">
+    <value>Sonraki Deyimi Ayarla iptal edildi.</value>
+  </data>
+<data name="Recreated_4720">
+    <value>Çerçeveye Kadar Geri Al, seçili bir yığın çerçevesi gerektirir.</value>
+  </data>
+<data name="Recreated_4721">
+    <value>Çerçeveye Kadar Geri Al kullanılamıyor: hata ayıklayıcı hizmeti IDapExtendedDebuggerService uygulamıyor.</value>
+  </data>
+<data name="Recreated_4722">
+    <value>Yürütme {0} konumuna kadar geri alındı.</value>
+  </data>
+<data name="Recreated_4723">
+    <value>Çerçeveye Kadar Geri Al başarısız.</value>
+  </data>
+<data name="Recreated_4724">
+    <value>Çerçeveye Kadar Geri Al başarısız: {0}</value>
+  </data>
+<data name="Recreated_4725">
+    <value>Düzenle ve Devam Et kullanılamıyor: hata ayıklayıcı hizmeti IDapExtendedDebuggerService uygulamıyor.</value>
+  </data>
+<data name="Recreated_4726">
+    <value>Geçerli durdurulmuş metot için düzenlenmiş metot gövdesi yok.</value>
+  </data>
+<data name="Recreated_4727">
+    <value>Düzenle ve Devam Et: {0}</value>
+  </data>
+<data name="Recreated_4728">
+    <value>Roslyn EnC deltası oluşturma başarısız.</value>
+  </data>
+<data name="Recreated_4729">
+    <value>Düzenle ve Devam Et değişiklikleri uygulandı.</value>
+  </data>
+<data name="Recreated_4730">
+    <value>Düzenle ve Devam Et başarısız.</value>
+  </data>
+<data name="Recreated_4731">
+    <value>Düzenle ve Devam Et başarısız: {0}</value>
+  </data>
+<data name="Recreated_4732">
+    <value>Düzenlenecek metotta hata ayıklanan işlemin duraklatılmasını bekleyin.</value>
+  </data>
+<data name="Recreated_4733">
+    <value>Yığın çerçevesi seçilmedi.</value>
+  </data>
+<data name="Recreated_4734">
+    <value>Durdurulan çerçevenin '{0}' modülü çalışma alanında yüklü değil.</value>
+  </data>
+<data name="Recreated_4735">
+    <value>{0} için düzenlenmiş metot gövdesi bulunamadı. Düzenle ve Devam Et'i başlatmadan önce metodun IL Yönergeleri iletişim kutusunu açıp gövdesini düzenleyin.</value>
+  </data>
+<data name="Recreated_4736">
+    <value>'{0}' metodu '{1}' modülünde bulunamadı.</value>
+  </data>
+<data name="Recreated_4737">
+    <value>Özgün metot belirteci 0x{0:X8}, '{1}' içinde bulunamadı.</value>
+  </data>
+<data name="Recreated_4738">
+    <value>{0} öğesinin çalışma alanı gövdesi özgün modülle aynı; Düzenle ve Devam Et'i başlatmadan önce IL'ini IL Yönergeleri bölümünde düzenleyin.</value>
+  </data>
+<data name="Recreated_4739">
+    <value>boş çıktı</value>
+  </data>
+<data name="Recreated_4740">
+    <value>Düzenlenmiş {0} metodunun geri derlemesi başarısız: {1}</value>
+  </data>
+<data name="Recreated_4741">
+    <value>Özgün kaynak '{0}' kullanılamıyor ve özgün modülün geri derlemesi başarısız: {1}</value>
+  </data>
+<data name="Recreated_4742">
+    <value>Düzenlenmiş metot gövdesi kaynağa eklenemedi.</value>
+  </data>
+<data name="Recreated_4743">
+    <value>Başlatılıyor…</value>
+  </data>
+<data name="Recreated_4744">
+    <value>Kesme noktasında duraklatıldı</value>
+  </data>
+<data name="Recreated_4745">
+    <value>Girişte duraklatıldı</value>
+  </data>
+<data name="Recreated_4746">
+    <value>Duraklatıldı (adım)</value>
+  </data>
+<data name="Recreated_4747">
+    <value>Duraklatıldı (özel durum)</value>
+  </data>
+<data name="Recreated_4748">
+    <value>Duraklatıldı (modül yükleme)</value>
+  </data>
+<data name="Recreated_4749">
+    <value>Çıkıldı (kod {0})</value>
+  </data>
+<data name="Recreated_4750">
+    <value>Ortam değişkeni yok</value>
+  </data>
+<data name="Recreated_4751">
+    <value>1 ortam değişkeni</value>
+  </data>
+<data name="Recreated_4752">
+    <value>{0} ortam değişkeni</value>
+  </data>
+<data name="Recreated_4753">
+    <value>İşlem yok</value>
+  </data>
+<data name="Recreated_4754">
+    <value>Özel durum</value>
+  </data>
+<data name="Recreated_4755">
+    <value> [{0}]</value>
+  </data>
+<data name="Recreated_4756">
+    <value>Durum</value>
+  </data>
+<data name="Recreated_4757">
+    <value>1 kesme noktası</value>
+  </data>
+<data name="Recreated_4758">
+    <value>{0} kesme noktası</value>
+  </data>
+<data name="Recreated_4759">
+    <value>Yönetilen Kimlik</value>
+  </data>
+<data name="Recreated_4760">
+    <value>Öncelik</value>
+  </data>
+<data name="Recreated_4761">
+    <value>Yakınlık maskesi</value>
+  </data>
+<data name="Recreated_4762">
+    <value>Askıya alınma sayısı</value>
+  </data>
+<data name="Recreated_4763">
+    <value>Çerçeve seçilmedi</value>
+  </data>
+<data name="Recreated_4764">
+    <value>Geçersiz ortam değişkenleri.</value>
+  </data>
+<data name="Recreated_4765">
+    <value>Hata ayıklayıcı hizmeti kullanılamıyor.</value>
+  </data>
+<data name="Recreated_4766">
+    <value>Başlatılacak bir program yolu girin (.dll veya yürütülebilir dosya).</value>
+  </data>
+<data name="Recreated_4767">
+    <value>Zaten bir hata ayıklama işlemi sürüyor.</value>
+  </data>
+<data name="Recreated_4768">
+    <value>Ortam değişkenleri gelişmiş bir DAP hata ayıklayıcı hizmeti gerektirir.</value>
+  </data>
+<data name="Recreated_4769">
+    <value>Başlatma başarısız</value>
+  </data>
+<data name="Recreated_4770">
+    <value>Eklemek için geçerli bir pozitif işlem kimliği girin.</value>
+  </data>
+<data name="Recreated_4771">
+    <value>Ekleme başarısız</value>
+  </data>
+<data name="Recreated_4772">
+    <value>Tümünü kes istendi.</value>
+  </data>
+<data name="Recreated_4773">
+    <value>Hata ayıklanan işlem çalışmıyor.</value>
+  </data>
+<data name="Recreated_4774">
+    <value>Duraklatılıyor…</value>
+  </data>
+<data name="Recreated_4775">
+    <value>Hata ayıklanan işlem duraklatılmadı.</value>
+  </data>
+<data name="Recreated_4776">
+    <value>İşlem durduruluyor…</value>
+  </data>
+<data name="Recreated_4777">
+    <value>İşlem durduruldu.</value>
+  </data>
+<data name="Recreated_4778">
+    <value>Hata ayıklama oturumu durduruluyor…</value>
+  </data>
+<data name="Recreated_4779">
+    <value>Ayırma yalnızca bir hata ayıklama oturumu için kullanılabilir.</value>
+  </data>
+<data name="Recreated_4780">
+    <value>Ayırma geçerli hata ayıklayıcı bağdaştırıcısı tarafından desteklenmiyor.</value>
+  </data>
+<data name="Recreated_4781">
+    <value>Hata ayıklanan işlemden ayrılıyor…</value>
+  </data>
+<data name="Recreated_4782">
+    <value>Ayrıldı — hata ayıklanan işlem hata ayıklayıcı olmadan çalışmaya devam ediyor.</value>
+  </data>
+<data name="Recreated_4783">
+    <value>Yeniden başlatma yalnızca bir hata ayıklama oturumu için kullanılabilir.</value>
+  </data>
+<data name="Recreated_4784">
+    <value>Yeniden başlatma yalnızca bir program başlattıktan sonra kullanılabilir (ekleme sonrası değil).</value>
+  </data>
+<data name="Recreated_4785">
+    <value>Hata ayıklama oturumu yeniden başlatılıyor…</value>
+  </data>
+<data name="Recreated_4786">
+    <value>Hata Ayıklamadan Başlat, hata ayıklayıcı uzantısını gerektirir.</value>
+  </data>
+<data name="Recreated_4787">
+    <value>Hata ayıklamadan başlatma başarısız</value>
+  </data>
+<data name="Recreated_4788">
+    <value>Bir veya daha fazla pozitif satır numarası girin (örneğin 13 veya 13; 14).</value>
+  </data>
+<data name="Recreated_4789">
+    <value>Kesme noktası/noktaları için bir kaynak dosya yolu girin.</value>
+  </data>
+<data name="Recreated_4790">
+    <value>Kesme noktası/noktaları için en az bir satır numarası girin.</value>
+  </data>
+<data name="Recreated_4791">
+    <value>Devam ediliyor…</value>
+  </data>
+<data name="Recreated_4792">
+    <value>Devam ediliyor</value>
+  </data>
+<data name="Recreated_4793">
+    <value>Üzerinden adımlanıyor…</value>
+  </data>
+<data name="Recreated_4794">
+    <value>Üzerinden adımla</value>
+  </data>
+<data name="Recreated_4795">
+    <value>İçine adımlanıyor…</value>
+  </data>
+<data name="Recreated_4796">
+    <value>İçine adımla</value>
+  </data>
+<data name="Recreated_4797">
+    <value>Dışına adımlanıyor…</value>
+  </data>
+<data name="Recreated_4798">
+    <value>Dışına adımla</value>
+  </data>
+<data name="Recreated_4799">
+    <value>Program yolu bir dizin, program değil: {0}</value>
+  </data>
+<data name="Recreated_4800">
+    <value>Çalışıyor — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4801">
+    <value>{0} işlemine ekleniyor…</value>
+  </data>
+<data name="Recreated_4802">
+    <value>{0} işlemine eklendi — çalışıyor.</value>
+  </data>
+<data name="Recreated_4803">
+    <value>{0} için devam etme başarısız: {1}</value>
+  </data>
+<data name="Recreated_4804">
+    <value>{0} için kesme başarısız: {1}</value>
+  </data>
+<data name="Recreated_4805">
+    <value>{0} işlemi duraklatılmadı ve adımlanamaz.</value>
+  </data>
+<data name="Recreated_4806">
+    <value>üzerinden</value>
+  </data>
+<data name="Recreated_4807">
+    <value>içine</value>
+  </data>
+<data name="Recreated_4808">
+    <value>dışına</value>
+  </data>
+<data name="Recreated_4809">
+    <value>{0} adımlanıyor ({1})…</value>
+  </data>
+<data name="Recreated_4810">
+    <value>{0} için adımlama başarısız: {1}</value>
+  </data>
+<data name="Recreated_4811">
+    <value>Ayrıldı</value>
+  </data>
+<data name="Recreated_4812">
+    <value>{0} için ayırma başarısız: {1}</value>
+  </data>
+<data name="Recreated_4813">
+    <value>{0} için sonlandırma başarısız: {1}</value>
+  </data>
+<data name="Recreated_4814">
+    <value>{0} için inceleme yüklenemedi: {1}</value>
+  </data>
+<data name="Recreated_4815">
+    <value>{0} başarısız: {1}</value>
+  </data>
+<data name="Recreated_4816">
+    <value>Duraklatma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4817">
+    <value>Durdurma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4818">
+    <value>Ayırma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4819">
+    <value>{0} hata ayıklamadan başlatılıyor…</value>
+  </data>
+<data name="Recreated_4820">
+    <value>Hata ayıklamadan çalışıyor — {0} (PID {1})</value>
+  </data>
+<data name="Recreated_4821">
+    <value>Geçersiz kesme noktası satırı '{0}'. Satır numaraları pozitif olmalıdır.</value>
+  </data>
+<data name="Recreated_4822">
+    <value>Geçersiz kaynak dosya yolu: {0}</value>
+  </data>
+<data name="Recreated_4823">
+    <value>Kesme noktası isabet sayıları sıfırlandı.</value>
+  </data>
+<data name="Recreated_4824">
+    <value>Kaldırılacak eşleşen kesme noktası yok.</value>
+  </data>
+<data name="Recreated_4825">
+    <value>Değiştirilecek eşleşen kesme noktası yok.</value>
+  </data>
+<data name="Recreated_4826">
+    <value>Kesme noktası girişleri boş olamaz.</value>
+  </data>
+<data name="Recreated_4827">
+    <value>İşlev kesme noktaları geçerli bağdaştırıcı tarafından desteklenmiyor.</value>
+  </data>
+<data name="Recreated_4828">
+    <value>Bekliyor — bağdaştırıcı setFunctionBreakpoints desteklemiyor</value>
+  </data>
+<data name="Recreated_4829">
+    <value>{0} için isabet sayısı sıfırlandı.</value>
+  </data>
+<data name="Recreated_4830">
+    <value>Ad	Etiketler	Koşul	İsabet Sayısı	Filtre	İsabet Ettiğinde	Modül	Durum</value>
+  </data>
+<data name="Recreated_4831">
+    <value>{0} kod ve {1} modül kesme noktası {2} konumuna dışa aktarıldı.</value>
+  </data>
+<data name="Recreated_4832">
+    <value>Kesme noktaları dışa aktarılamadı: {0}</value>
+  </data>
+<data name="Recreated_4833">
+    <value>Kesme noktası içe aktarma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4834">
+    <value> ({0} atlandı)</value>
+  </data>
+<data name="Recreated_4835">
+    <value>{0} kod ve {1} modül kesme noktası içe aktarıldı{2}.</value>
+  </data>
+<data name="Recreated_4836">
+    <value>{0} eşleşen kesme noktası kaldırıldı.</value>
+  </data>
+<data name="Recreated_4837">
+    <value>{0}: {1} eşleşen kesme noktası.</value>
+  </data>
+<data name="Recreated_4838">
+    <value>{0}: {1} kesme noktası.</value>
+  </data>
+<data name="Recreated_4839">
+    <value>Yinelenen kesme noktası satırı {0}.</value>
+  </data>
+<data name="Recreated_4840">
+    <value>İşlev kesme noktaları: {1} tanesinden {0} tanesi doğrulandı.</value>
+  </data>
+<data name="Recreated_4841">
+    <value>Bekliyor — {0}</value>
+  </data>
+<data name="Recreated_4842">
+    <value>İşlev kesme noktaları ayarlanamadı: {0}</value>
+  </data>
+<data name="Recreated_4843">
+    <value>{0} için kesme noktaları ayarlanamadı: {1}</value>
+  </data>
+<data name="Recreated_4844">
+    <value>{0} ({1}) için kesme noktaları bekleyen olarak saklandı.</value>
+  </data>
+<data name="Recreated_4845">
+    <value>{0} için kesme noktaları ayarlandı: {2} tanesinden {1} tanesi doğrulandı.</value>
+  </data>
+<data name="Recreated_4846">
+    <value>{0} için kesme noktaları kuyruğa alındı: {1} satır. Bir oturum başladığında bağlanırlar.</value>
+  </data>
+<data name="Recreated_4847">
+    <value>{0} için tüm kesme noktaları devre dışı.</value>
+  </data>
+<data name="Recreated_4848">
+    <value>Değerlendirilecek bir ifade girin.</value>
+  </data>
+<data name="Recreated_4849">
+    <value>İfadeyi değerlendirmek için duraklatılmış yığın çerçevesi yok.</value>
+  </data>
+<data name="Recreated_4850">
+    <value>Visual Basic değerlendirmesi geçerli hata ayıklayıcı hizmeti tarafından desteklenmiyor.</value>
+  </data>
+<data name="Recreated_4851">
+    <value>Gözcü için bir ifade girin.</value>
+  </data>
+<data name="Recreated_4852">
+    <value>Değişken değerlerini düzenlemek için hata ayıklanan işlemin duraklatılmasını bekleyin.</value>
+  </data>
+<data name="Recreated_4853">
+    <value>Hata ayıklayıcı yeni değeri reddetti.</value>
+  </data>
+<data name="Recreated_4854">
+    <value>Bir gözcü sonucunu düzenlemek için hata ayıklanan işlemin duraklatılmasını bekleyin.</value>
+  </data>
+<data name="Recreated_4855">
+    <value>Seçili çerçevenin kaynak konumu yok.</value>
+  </data>
+<data name="Recreated_4856">
+    <value>Seçili çerçevenin İmlece Kadar Çalıştırma için kaynak konumu yok.</value>
+  </data>
+<data name="Recreated_4857">
+    <value>İmlece Kadar Çalıştırma, duraklatılmış bir hata ayıklama oturumu ve açık bir belge gerektirir.</value>
+  </data>
+<data name="Recreated_4858">
+    <value>İş parçacığı dondurma bu hata ayıklama bağdaştırıcısı tarafından desteklenmiyor (supportsFreezeThread yeteneği eksik).</value>
+  </data>
+<data name="Recreated_4859">
+    <value>İş parçacığı dondurma kullanılamıyor: hata ayıklayıcı hizmeti IDapThreadFreezeService uygulamıyor.</value>
+  </data>
+<data name="Recreated_4860">
+    <value>Bağdaştırıcı iş parçacığı dondurma isteğini reddetti.</value>
+  </data>
+<data name="Recreated_4861">
+    <value>İş parçacığı dondurma çözme bu hata ayıklama bağdaştırıcısı tarafından desteklenmiyor (supportsThawThread yeteneği eksik).</value>
+  </data>
+<data name="Recreated_4862">
+    <value>İş parçacığı dondurma çözme kullanılamıyor: hata ayıklayıcı hizmeti IDapThreadFreezeService uygulamıyor.</value>
+  </data>
+<data name="Recreated_4863">
+    <value>Bağdaştırıcı iş parçacığı dondurma çözme isteğini reddetti.</value>
+  </data>
+<data name="Recreated_4864">
+    <value>Bellek okuma başarısız.</value>
+  </data>
+<data name="Recreated_4865">
+    <value>'{0}' değerlendirildi.</value>
+  </data>
+<data name="Recreated_4866">
+    <value>Değerlendirme başarısız: {0}</value>
+  </data>
+<data name="Recreated_4867">
+    <value>'{0}' düzenlenemez.</value>
+  </data>
+<data name="Recreated_4868">
+    <value>{0} = {1} olarak ayarlandı.</value>
+  </data>
+<data name="Recreated_4869">
+    <value>{0} ayarlanamadı: {1}</value>
+  </data>
+<data name="Recreated_4870">
+    <value>'{0}' ayarlanamadı: {1}</value>
+  </data>
+<data name="Recreated_4871">
+    <value>Ayrıştırma (IL yedeği) kullanılamıyor: '{0}' modülü çalışma alanında yüklü değil.</value>
+  </data>
+<data name="Recreated_4872">
+    <value>{0} için IL ayrıştırması açıldı (yerel ayrıştırma yedeği; netcoredbg içinde DAP disassemble yok).</value>
+  </data>
+<data name="Recreated_4873">
+    <value>Ayrıştırmaya gitme başarısız: {0}</value>
+  </data>
+<data name="Recreated_4874">
+    <value>#{0} iş parçacığı donduruldu.</value>
+  </data>
+<data name="Recreated_4875">
+    <value>#{0} iş parçacığının dondurması çözüldü.</value>
+  </data>
+<data name="Recreated_4876">
+    <value>İş parçacığı dondurma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4877">
+    <value>İş parçacığı dondurma çözme başarısız: {0}</value>
+  </data>
+<data name="Recreated_4878">
+    <value>'{0}' için DAP memoryReference yok.</value>
+  </data>
+<data name="Recreated_4879">
+    <value>Desteklenmeyen memoryReference biçimi: '{0}'.</value>
+  </data>
+<data name="Recreated_4880">
+    <value>{2} için 0x{1:X} adresinde {0} bayt okundu.</value>
+  </data>
+<data name="Recreated_4881">
+    <value>Bellek okuma başarısız: {0}</value>
+  </data>
+<data name="Recreated_4882">
+    <value>Özel durum ayarları uygulanamadı: {0}</value>
+  </data>
+<data name="Recreated_4883">
+    <value>Özel durum ayarları başarısız: {0}</value>
+  </data>
+<data name="Recreated_4884">
+    <value>İşlem çıktı (hata ayıklama yok).</value>
+  </data>
+<data name="Recreated_4885">
+    <value>Bir çerçevede duraklatıldığında Otomatikler görünür.</value>
+  </data>
+<data name="Recreated_4886">
+    <value>Motor geçerli çerçeve için otomatik değişken döndürmedi.</value>
+  </data>
+<data name="Recreated_4887">
+    <value>Çalışma alanı derlemeleri yüklü bir çerçevede duraklatıldığında statik alanlar görünür.</value>
+  </data>
+<data name="Recreated_4888">
+    <value>Geçerli çerçeve için statik alan bulunamadı.</value>
+  </data>
+<data name="Recreated_4889">
+    <value>İşlem {0} koduyla çıktı (hata ayıklama yok).</value>
+  </data>
+<data name="Recreated_4890">
+    <value>modül yüklendi</value>
+  </data>
+<data name="Recreated_4891">
+    <value>Duraklatıldı (modül yükleme) — {0}</value>
+  </data>
+<data name="Recreated_4892">
+    <value>Duraklatıldı (özel durum) — {0}</value>
+  </data>
+<data name="Recreated_4893">
+    <value> — dönüş değeri: {0}</value>
+  </data>
+<data name="Recreated_4894">
+    <value>{0} — iş parçacıkları yüklenemedi: {1}</value>
+  </data>
+<data name="Recreated_4895">
+    <value>İş parçacıkları yüklenemedi: {0}</value>
+  </data>
+<data name="Recreated_4896">
+    <value>Çağrı yığını yüklenemedi: {0}</value>
+  </data>
+<data name="Recreated_4897">
+    <value>{0} — çağrı yığını yüklenemedi: {1}</value>
+  </data>
+<data name="Recreated_4898">
+    <value>{0} — inceleme başarısız: {1}</value>
+  </data>
+<data name="Recreated_4899">
+    <value>özellik/işleç metodu {0}</value>
+  </data>
+<data name="Recreated_4900">
+    <value>Just My Code sistem modülü {0}</value>
+  </data>
+<data name="Recreated_4901">
+    <value>sistem modülü {0}</value>
+  </data>
+<data name="Recreated_4902">
+    <value>birincil olmayan modül {0}</value>
+  </data>
+<data name="Recreated_4903">
+    <value>Adım filtrelendi: {0}; dışına adımlanıyor…</value>
+  </data>
+<data name="Recreated_4904">
+    <value>Adım filtrelendi ({0}) — dışına adımlanıyor…</value>
+  </data>
+<data name="Recreated_4905">
+    <value>Adım filtresi başarısız: {0}</value>
+  </data>
+<data name="Recreated_4906">
+    <value>Sürdürüldü</value>
+  </data>
+<data name="Recreated_4907">
+    <value>Kapsamlar yüklenemedi: {0}</value>
+  </data>
+<data name="Recreated_4908">
+    <value>kullanılamıyor</value>
+  </data>
+<data name="Recreated_4909">
+    <value>{0} için değişkenler yüklenemedi: {1}</value>
+  </data>
+<data name="Recreated_4910">
+    <value>Parametreler ve Yerel Değişkenler</value>
+  </data>
+<data name="Recreated_4911">
+    <value>Hata ayıklama oturumu {0} koduyla çıktı.</value>
+  </data>
+<data name="Recreated_4912">
+    <value>Hata ayıklama oturumu sonlandırıldı.</value>
+  </data>
+<data name="Recreated_4913">
+    <value>{0}: {1}</value>
+  </data>
+<data name="Recreated_4914">
+    <value> iş parçacığı {0}</value>
+  </data>
+<data name="Recreated_4915">
+    <value>duraklatıldı</value>
+  </data>
+<data name="Recreated_4916">
+    <value>Duraklatıldı ({0}){1}</value>
+  </data>
+<data name="Recreated_4917">
+    <value>bilinmiyor</value>
+  </data>
+<data name="Recreated_4918">
+    <value> — isabet {0}:{1}</value>
+  </data>
+<data name="Recreated_4919">
+    <value> — {0}</value>
+  </data>
+<data name="Recreated_4920">
+    <value> · çıkıldı</value>
+  </data>
+<data name="Recreated_4921">
+    <value>PID {0} · {1}{2}</value>
+  </data>
+<data name="Recreated_4922">
+    <value>{0} başlatılıyor…</value>
+  </data>
+<data name="Recreated_4923">
+    <value>Modül yüklendi: {0}</value>
+  </data>
+<data name="Recreated_4924">
+    <value>Otomatikler başarısız: {0}</value>
+  </data>
+<data name="Recreated_4925">
+    <value>Motor kapsamlarından {0} otomatik değişken (sınırsız)</value>
+  </data>
+<data name="Recreated_4926">
+    <value>modül</value>
+  </data>
+<data name="Recreated_4927">
+    <value>geçerli metot + bildiren tür</value>
+  </data>
+<data name="Recreated_4928">
+    <value>Motor değerlendirmesinden {0} statik alan (sınırsız, {1})</value>
+  </data>
+<data name="Recreated_4929">
+    <value>Ortak Dil Çalışma Zamanı Özel Durumları</value>
+  </data>
+<data name="Recreated_4930">
+    <value>COM / HRESULT Özel Durumları</value>
+  </data>
+<data name="Recreated_4931">
+    <value> (bağdaştırıcı hatası: {0})</value>
+  </data>
 </root>
