@@ -11363,4 +11363,2845 @@ Tiến trình: {0}</value>
 <data name="Recreated_4931">
     <value> (lỗi bộ điều hợp: {0})</value>
   </data>
+  <data name="Recreated_6000">
+    <value>  Đường dẫn: {0}</value>
+  </data>
+  <data name="Recreated_6001">
+    <value>  {0} ({1} kiểu)</value>
+  </data>
+  <data name="Recreated_6002">
+    <value> (đã tắt)</value>
+  </data>
+  <data name="Recreated_6003">
+    <value> (mã thoát {0})</value>
+  </data>
+  <data name="Recreated_6004">
+    <value> (số nguyên {0})</value>
+  </data>
+  <data name="Recreated_6005">
+    <value> (dự án: {0})</value>
+  </data>
+  <data name="Recreated_6006">
+    <value> (quay vòng về cuối)</value>
+  </data>
+  <data name="Recreated_6007">
+    <value> (quay vòng về đầu)</value>
+  </data>
+  <data name="Recreated_6008">
+    <value>(trống)</value>
+  </data>
+  <data name="Recreated_6009">
+    <value>(mã thoát {0})</value>
+  </data>
+  <data name="Recreated_6010">
+    <value>(không có token siêu dữ liệu)</value>
+  </data>
+  <data name="Recreated_6011">
+    <value>(không xác định)</value>
+  </data>
+  <data name="Recreated_6012">
+    <value>// (rỗng)
+</value>
+  </data>
+  <data name="Recreated_6013">
+    <value>// ... (đã cắt ngắn)</value>
+  </data>
+  <data name="Recreated_6014">
+    <value>// Ảnh đã giải tuần tự hóa: {0} byte</value>
+  </data>
+  <data name="Recreated_6015">
+    <value>// Ảnh chụp chẩn đoán dnSpy Next — PID {0}</value>
+  </data>
+  <data name="Recreated_6016">
+    <value>// Phần tử: {0}</value>
+  </data>
+  <data name="Recreated_6017">
+    <value>// Định dạng: ảnh</value>
+  </data>
+  <data name="Recreated_6018">
+    <value>// Định dạng: {0}</value>
+  </data>
+  <data name="Recreated_6019">
+    <value>// Không có bản xem trước ảnh: {0}</value>
+  </data>
+  <data name="Recreated_6020">
+    <value>// ImageListStreamer: {0} ảnh, {1}x{2}, {3}-bit</value>
+  </data>
+  <data name="Recreated_6021">
+    <value>// Lỗi phân tích cú pháp: {0}</value>
+  </data>
+  <data name="Recreated_6022">
+    <value>// Trình khám phá tiến trình — tiến trình dotnet được đánh dấu bằng *</value>
+  </data>
+  <data name="Recreated_6023">
+    <value>// Không tìm thấy tài nguyên: {0}</value>
+  </data>
+  <data name="Recreated_6024">
+    <value>// Tài nguyên: {0}</value>
+  </data>
+  <data name="Recreated_6025">
+    <value>// Tài nguyên: {0}
+// Loại: {1}, {2} byte
+// Định dạng: ảnh
+</value>
+  </data>
+  <data name="Recreated_6026">
+    <value>// Lỗi phân tích ảnh đã tuần tự hóa: {0}</value>
+  </data>
+  <data name="Recreated_6027">
+    <value>// Kiểu đã tuần tự hóa: {0}</value>
+  </data>
+  <data name="Recreated_6028">
+    <value>// Kích thước: {0} byte</value>
+  </data>
+  <data name="Recreated_6029">
+    <value>// Loại: {0}</value>
+  </data>
+  <data name="Recreated_6030">
+    <value>4 byte</value>
+  </data>
+  <data name="Recreated_6031">
+    <value>== Assembly được quản lý đã tải ({0}) ==================</value>
+  </data>
+  <data name="Recreated_6032">
+    <value>== Phiên ({0}) ==============</value>
+  </data>
+  <data name="Recreated_6033">
+    <value>_Lưu {0}…</value>
+  </data>
+  <data name="Recreated_6034">
+    <value>_{0} tab — {1}</value>
+  </data>
+  <data name="Recreated_6035">
+    <value>Đã có bản phát hành dnSpyEx mới ({0}).</value>
+  </data>
+  <data name="Recreated_6036">
+    <value>Thêm thư mục ảnh nền</value>
+  </data>
+  <data name="Recreated_6037">
+    <value>Thêm ảnh nền</value>
+  </data>
+  <data name="Recreated_6038">
+    <value>Thêm điểm theo dõi lớp</value>
+  </data>
+  <data name="Recreated_6039">
+    <value>Thêm phần tử</value>
+  </data>
+  <data name="Recreated_6040">
+    <value>Thêm NetModule hiện có</value>
+  </data>
+  <data name="Recreated_6041">
+    <value>Thêm netmodule hiện có thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6042">
+    <value>Thêm NetModule hiện có vào Assembly…</value>
+  </data>
+  <data name="Recreated_6043">
+    <value>Thêm thư mục…</value>
+  </data>
+  <data name="Recreated_6044">
+    <value>Thêm khung…</value>
+  </data>
+  <data name="Recreated_6045">
+    <value>Thêm khung ImageList</value>
+  </data>
+  <data name="Recreated_6046">
+    <value>Thêm ảnh ImageList</value>
+  </data>
+  <data name="Recreated_6047">
+    <value>Thêm ảnh…</value>
+  </data>
+  <data name="Recreated_6048">
+    <value>Thêm ảnh…</value>
+  </data>
+  <data name="Recreated_6049">
+    <value>Thêm số không ở đầu cho số hex</value>
+  </data>
+  <data name="Recreated_6050">
+    <value>Thêm điểm dừng phương thức</value>
+  </data>
+  <data name="Recreated_6051">
+    <value>Thêm netmodule thất bại.</value>
+  </data>
+  <data name="Recreated_6052">
+    <value>Thêm netmodule thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6053">
+    <value>Thêm NetModule mới</value>
+  </data>
+  <data name="Recreated_6054">
+    <value>Thêm NetModule mới vào Assembly…</value>
+  </data>
+  <data name="Recreated_6055">
+    <value>Đã thêm dấu trang tại {0}:{1}</value>
+  </data>
+  <data name="Recreated_6056">
+    <value>Đã thêm dấu trang cho {0}</value>
+  </data>
+  <data name="Recreated_6057">
+    <value>Đã thêm điểm dừng phương thức tại {0}.</value>
+  </data>
+  <data name="Recreated_6058">
+    <value>Đã thêm netmodule '{0}' vào assembly '{1}'</value>
+  </data>
+  <data name="Recreated_6059">
+    <value>Đã thêm {0} điểm dừng lớp cho {1}.</value>
+  </data>
+  <data name="Recreated_6060">
+    <value>Đã thêm {0} điểm theo dõi lớp cho {1}.</value>
+  </data>
+  <data name="Recreated_6061">
+    <value>Thêm "Mở bằng dnSpy" vào menu ngữ cảnh của Explorer cho các tệp .exe, .dll, .netmodule và .winmd (registry HKCU). Bỏ chọn sẽ xóa các mục này.</value>
+  </data>
+  <data name="Recreated_6062">
+    <value>Tính năng trình soạn thảo nâng cao, cấu trúc khối, hiển thị khoảng trắng và lề.</value>
+  </data>
+  <data name="Recreated_6063">
+    <value>Tùy chọn kết xuất và nhập liệu nâng cao của trình soạn thảo hex.</value>
+  </data>
+  <data name="Recreated_6064">
+    <value>Đã xóa tất cả điểm dừng.</value>
+  </data>
+  <data name="Recreated_6065">
+    <value>Tất cả mục được thả đã bị lọc bởi bộ lọc mục kéo thả ({0}).</value>
+  </data>
+  <data name="Recreated_6066">
+    <value>Luôn luôn</value>
+  </data>
+  <data name="Recreated_6067">
+    <value>Luôn hiển thị tỷ lệ</value>
+  </data>
+  <data name="Recreated_6068">
+    <value>Luôn hiển thị thanh ghi phân đoạn</value>
+  </data>
+  <data name="Recreated_6069">
+    <value>Phân tích thất bại cho {0}: {1}</value>
+  </data>
+  <data name="Recreated_6070">
+    <value>Phân tích thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6071">
+    <value>Không tìm thấy mục tiêu phân tích 0x{0:X8} trong {1}.</value>
+  </data>
+  <data name="Recreated_6072">
+    <value>Không tìm thấy mục tiêu phân tích: {0}</value>
+  </data>
+  <data name="Recreated_6073">
+    <value>Đã phân tích {0}: {1}</value>
+  </data>
+  <data name="Recreated_6074">
+    <value>Đang phân tích {0}…</value>
+  </data>
+  <data name="Recreated_6075">
+    <value>Một phiên bản dnSpy khác đang lắng nghe trên socket đơn phiên bản.</value>
+  </data>
+  <data name="Recreated_6076">
+    <value>Đã áp dụng thay đổi C# cho {0}. Lưu assembly (Tệp → Lưu Assembly thành…, Ctrl+Shift+S) để giữ lại các thay đổi.</value>
+  </data>
+  <data name="Recreated_6077">
+    <value>Đã áp dụng cài đặt trình soạn thảo hex cục bộ</value>
+  </data>
+  <data name="Recreated_6078">
+    <value>Áp dụng ảnh nền cho Trình soạn thảo hex</value>
+  </data>
+  <data name="Recreated_6079">
+    <value>Áp dụng ảnh nền cho Trình soạn thảo hex / cửa sổ Bộ nhớ trình gỡ lỗi</value>
+  </data>
+  <data name="Recreated_6080">
+    <value>Kiến trúc:       {0}</value>
+  </data>
+  <data name="Recreated_6081">
+    <value>Kiến trúc: {0}</value>
+  </data>
+  <data name="Recreated_6082">
+    <value>Đã hợp dịch và áp dụng IL cho {0} ({1:0} ms). Bản sao lưu: {2}</value>
+  </data>
+  <data name="Recreated_6083">
+    <value>Không thể tải IL đã hợp dịch. Đã khôi phục bản sao lưu từ {0}.</value>
+  </data>
+  <data name="Recreated_6084">
+    <value>Assembly (*.dll, *.exe, *.winmd)</value>
+  </data>
+  <data name="Recreated_6085">
+    <value>Đang hợp dịch IL cho {0}…</value>
+  </data>
+  <data name="Recreated_6086">
+    <value>Đang hợp dịch IL bằng Microsoft ILAsm 11…</value>
+  </data>
+  <data name="Recreated_6087">
+    <value>Tham chiếu assembly '{0}' chưa được tải và không được tìm thấy trên đường dẫn tìm kiếm.</value>
+  </data>
+  <data name="Recreated_6088">
+    <value>Tham chiếu Assembly — {0}</value>
+  </data>
+  <data name="Recreated_6089">
+    <value>Tham chiếu Assembly: {0}</value>
+  </data>
+  <data name="Recreated_6090">
+    <value>Tên kiểu đã tuần tự hóa có định danh assembly</value>
+  </data>
+  <data name="Recreated_6091">
+    <value>Tên kiểu có định danh assembly</value>
+  </data>
+  <data name="Recreated_6092">
+    <value>Không tìm thấy assembly/tệp: {0}</value>
+  </data>
+  <data name="Recreated_6093">
+    <value>Assembly: {0}</value>
+  </data>
+  <data name="Recreated_6094">
+    <value>Gắn thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6095">
+    <value>Không tìm thấy mục tiêu gắn '{0}'.</value>
+  </data>
+  <data name="Recreated_6096">
+    <value>Nền bị tắt cho mục tiêu này.</value>
+  </data>
+  <data name="Recreated_6097">
+    <value>Biên dịch ngược BAML thất bại cho {0}, đang hiển thị bản xem trước tài nguyên thô: {1}</value>
+  </data>
+  <data name="Recreated_6098">
+    <value>Biên dịch ngược BAML thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6099">
+    <value>Biên dịch ngược BAML đã ném ngoại lệ cho {0}, đang hiển thị bản xem trước tài nguyên thô: {1}</value>
+  </data>
+  <data name="Recreated_6100">
+    <value>BAML đã biên dịch ngược thành XAML — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6101">
+    <value>Cảnh báo trình biên dịch ngược BAML cho {0}: {1}</value>
+  </data>
+  <data name="Recreated_6102">
+    <value>Nhị phân</value>
+  </data>
+  <data name="Recreated_6103">
+    <value>Kích thước nhóm chữ số nhị phân</value>
+  </data>
+  <data name="Recreated_6104">
+    <value>Tiền tố nhị phân</value>
+  </data>
+  <data name="Recreated_6105">
+    <value>Hậu tố nhị phân</value>
+  </data>
+  <data name="Recreated_6106">
+    <value>Loại đường cấu trúc khối</value>
+  </data>
+  <data name="Recreated_6107">
+    <value>Tài liệu dấu trang không còn mở cho {0}.</value>
+  </data>
+  <data name="Recreated_6108">
+    <value>Xuất dấu trang thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6109">
+    <value>Nhập dấu trang thất bại cho {0}: {1}</value>
+  </data>
+  <data name="Recreated_6110">
+    <value>Dấu trang {0} — {1}</value>
+  </data>
+  <data name="Recreated_6111">
+    <value>Dấu trang {0} — {1}:{2}</value>
+  </data>
+  <data name="Recreated_6112">
+    <value>Dưới bên trái</value>
+  </data>
+  <data name="Recreated_6113">
+    <value>Lề dưới (%)</value>
+  </data>
+  <data name="Recreated_6114">
+    <value>Dưới bên phải</value>
+  </data>
+  <data name="Recreated_6115">
+    <value>Số 0 đứng đầu nhánh</value>
+  </data>
+  <data name="Recreated_6116">
+    <value>Byte mỗi dòng</value>
+  </data>
+  <data name="Recreated_6117">
+    <value>C# — Nâng cao</value>
+  </data>
+  <data name="Recreated_6118">
+    <value>C# — Chung</value>
+  </data>
+  <data name="Recreated_6119">
+    <value>C# — Thanh cuộn</value>
+  </data>
+  <data name="Recreated_6120">
+    <value>C# — Tab</value>
+  </data>
+  <data name="Recreated_6121">
+    <value>Không thể gắn vào tiến trình '{0}': tiện ích mở rộng Trình gỡ lỗi không khả dụng.</value>
+  </data>
+  <data name="Recreated_6122">
+    <value>Không thể gắn vào tiến trình {0}: tiện ích mở rộng Trình gỡ lỗi không khả dụng.</value>
+  </data>
+  <data name="Recreated_6123">
+    <value>Không thể mở vị trí dấu trang cho {0}.</value>
+  </data>
+  <data name="Recreated_6124">
+    <value>Không thể mở cài đặt điểm dừng cho {0}:{1} — {2}</value>
+  </data>
+  <data name="Recreated_6125">
+    <value>Kiểu chữ</value>
+  </data>
+  <data name="Recreated_6126">
+    <value>Điểm theo dõi lớp: {0}</value>
+  </data>
+  <data name="Recreated_6127">
+    <value>Trình biên dịch ngược cổ điển '{0}' thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6128">
+    <value>Trình biên dịch ngược cổ điển thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6129">
+    <value>Máy chủ tiện ích mở rộng cổ điển thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6130">
+    <value>Gán phím cổ điển '{0}' thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6131">
+    <value>Đối tượng thanh công cụ cổ điển thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6132">
+    <value>Đã xóa tất cả cảnh báo bị bỏ qua.</value>
+  </data>
+  <data name="Recreated_6133">
+    <value>Đã xóa byte</value>
+  </data>
+  <data name="Recreated_6134">
+    <value>Bảng nhớ tạm không chứa byte hex thân phương thức.</value>
+  </data>
+  <data name="Recreated_6135">
+    <value>Đóng tất cả Assembly</value>
+  </data>
+  <data name="Recreated_6136">
+    <value>Đóng các Assembly đã chọn</value>
+  </data>
+  <data name="Recreated_6137">
+    <value>Đã đóng tất cả assembly.</value>
+  </data>
+  <data name="Recreated_6138">
+    <value>Đã đóng tất cả nhóm tab trừ nhóm đang hoạt động.</value>
+  </data>
+  <data name="Recreated_6139">
+    <value>Đã đóng tất cả tab trừ tab đang hoạt động.</value>
+  </data>
+  <data name="Recreated_6140">
+    <value>Đã đóng các assembly framework.</value>
+  </data>
+  <data name="Recreated_6141">
+    <value>Đã đóng các tệp bị thiếu.</value>
+  </data>
+  <data name="Recreated_6142">
+    <value>Đã đóng các mô-đun cũ trong bộ nhớ.</value>
+  </data>
+  <data name="Recreated_6143">
+    <value>Đã đóng {0} assembly đã chọn.</value>
+  </data>
+  <data name="Recreated_6144">
+    <value>Trình sửa mã — Thanh cuộn</value>
+  </data>
+  <data name="Recreated_6145">
+    <value>Trình sửa mã — {0} — Nâng cao</value>
+  </data>
+  <data name="Recreated_6146">
+    <value>Trình sửa mã — {0} — Chung</value>
+  </data>
+  <data name="Recreated_6147">
+    <value>Trình sửa mã — {0} — Tab</value>
+  </data>
+  <data name="Recreated_6148">
+    <value>Đang thu thập chẩn đoán cho PID {0}…</value>
+  </data>
+  <data name="Recreated_6149">
+    <value>Độ sâu màu</value>
+  </data>
+  <data name="Recreated_6150">
+    <value>Dòng nhóm cột 0</value>
+  </data>
+  <data name="Recreated_6151">
+    <value>Dòng nhóm cột 1</value>
+  </data>
+  <data name="Recreated_6152">
+    <value>Dòng cột 0</value>
+  </data>
+  <data name="Recreated_6153">
+    <value>Dòng cột 1</value>
+  </data>
+  <data name="Recreated_6154">
+    <value>Đối số dòng lệnh (không bắt buộc):</value>
+  </data>
+  <data name="Recreated_6155">
+    <value>Biên dịch</value>
+  </data>
+  <data name="Recreated_6156">
+    <value>Trình biên dịch</value>
+  </data>
+  <data name="Recreated_6157">
+    <value>Nén dòng trống hoặc dòng chỉ có khoảng trắng</value>
+  </data>
+  <data name="Recreated_6158">
+    <value>Ký hiệu biên dịch có điều kiện phân tách bằng ';' hoặc ', '. Cho phép cặp Khóa=Giá trị.</value>
+  </data>
+  <data name="Recreated_6159">
+    <value>Cấu hình khả năng hiển thị thanh cuộn của trình soạn thảo hex.</value>
+  </data>
+  <data name="Recreated_6160">
+    <value>Không tìm thấy thành viên chứa tham chiếu chuỗi 0x{0:X8} trong {1}.</value>
+  </data>
+  <data name="Recreated_6161">
+    <value>Chuyển đổi thành assembly thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6162">
+    <value>Chuyển đổi thành netmodule thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6163">
+    <value>Đã chuyển đổi assembly '{0}' thành netmodule</value>
+  </data>
+  <data name="Recreated_6164">
+    <value>Đã chuyển đổi netmodule '{0}' thành assembly</value>
+  </data>
+  <data name="Recreated_6165">
+    <value>Đã sao chép kết quả phân tích dưới dạng văn bản thụt lề bằng tab.</value>
+  </data>
+  <data name="Recreated_6166">
+    <value>Đã sao chép dấu trang.</value>
+  </data>
+  <data name="Recreated_6167">
+    <value>Đã sao chép C# đã biên dịch ngược cho {0} ({1:N0} ký tự).</value>
+  </data>
+  <data name="Recreated_6168">
+    <value>Đã sao chép C# đã biên dịch ngược cho {0} vào bảng nhớ tạm.</value>
+  </data>
+  <data name="Recreated_6169">
+    <value>Đã sao chép tên đầy đủ: {0}</value>
+  </data>
+  <data name="Recreated_6170">
+    <value>Đã sao chép token MD {0}.</value>
+  </data>
+  <data name="Recreated_6171">
+    <value>Đã sao chép token siêu dữ liệu {0}.</value>
+  </data>
+  <data name="Recreated_6172">
+    <value>Đã sao chép đầu ra vào bảng nhớ tạm.</value>
+  </data>
+  <data name="Recreated_6173">
+    <value>Đã sao chép {0:N0} ký tự vào bảng nhớ tạm.</value>
+  </data>
+  <data name="Recreated_6174">
+    <value>Đã sao chép {0} dấu trang.</value>
+  </data>
+  <data name="Recreated_6175">
+    <value>Đã sao chép {0} dấu trang đã định dạng.</value>
+  </data>
+  <data name="Recreated_6176">
+    <value>Đã sao chép {0} byte IL dưới dạng hex.</value>
+  </data>
+  <data name="Recreated_6177">
+    <value>Đã sao chép {0} byte thân phương thức</value>
+  </data>
+  <data name="Recreated_6178">
+    <value>Đã sao chép: {0}</value>
+  </data>
+  <data name="Recreated_6179">
+    <value>Sao chép C# đã biên dịch ngược thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6180">
+    <value>Sao chép tên hiển thị</value>
+  </data>
+  <data name="Recreated_6181">
+    <value>Sao chép thân phương thức thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6182">
+    <value>Sao chép khối đặc biệt</value>
+  </data>
+  <data name="Recreated_6183">
+    <value>Sao chép UInt16</value>
+  </data>
+  <data name="Recreated_6184">
+    <value>Sao chép UInt16 (Big Endian)</value>
+  </data>
+  <data name="Recreated_6185">
+    <value>Sao chép UInt32</value>
+  </data>
+  <data name="Recreated_6186">
+    <value>Sao chép UInt32 (Big Endian)</value>
+  </data>
+  <data name="Recreated_6187">
+    <value>Sao chép UInt64</value>
+  </data>
+  <data name="Recreated_6188">
+    <value>Sao chép UInt64 (Big Endian)</value>
+  </data>
+  <data name="Recreated_6189">
+    <value>Không thể liên kết trình lắng nghe HTTP MCP trên {0}:{1}: {2}</value>
+  </data>
+  <data name="Recreated_6190">
+    <value>Không thể xóa byte.</value>
+  </data>
+  <data name="Recreated_6191">
+    <value>Không thể giải mã ảnh.</value>
+  </data>
+  <data name="Recreated_6192">
+    <value>Không thể tìm thấy dòng khai báo được ánh xạ nguồn cho {0}.</value>
+  </data>
+  <data name="Recreated_6193">
+    <value>Không thể tìm thấy nút {0} cho {1}.</value>
+  </data>
+  <data name="Recreated_6194">
+    <value>Không thể tìm thấy nút {0} trong cây trình khám phá.</value>
+  </data>
+  <data name="Recreated_6195">
+    <value>Không thể tải tiện ích mở rộng '{0}': {1}</value>
+  </data>
+  <data name="Recreated_6196">
+    <value>Không thể mở IL có thể chỉnh sửa: {0}</value>
+  </data>
+  <data name="Recreated_6197">
+    <value>Không thể mở thư mục: {0}</value>
+  </data>
+  <data name="Recreated_6198">
+    <value>Không thể mở tài nguyên '{0}': {1}</value>
+  </data>
+  <data name="Recreated_6199">
+    <value>Không thể mở {0}: {1}</value>
+  </data>
+  <data name="Recreated_6200">
+    <value>Không thể khởi động lại với quyền Quản trị viên: </value>
+  </data>
+  <data name="Recreated_6201">
+    <value>Không thể ghi thân phương thức: {0}</value>
+  </data>
+  <data name="Recreated_6202">
+    <value>Không thể tuần tự hóa các ảnh. Lỗi: {0}</value>
+  </data>
+  <data name="Recreated_6203">
+    <value>Tạo Assembly…</value>
+  </data>
+  <data name="Recreated_6204">
+    <value>Tạo tài nguyên Bitmap</value>
+  </data>
+  <data name="Recreated_6205">
+    <value>Tạo tài nguyên Bitmap…</value>
+  </data>
+  <data name="Recreated_6206">
+    <value>Tạo phần tử ByteArray…</value>
+  </data>
+  <data name="Recreated_6207">
+    <value>Tạo phần tử tài nguyên ByteArray</value>
+  </data>
+  <data name="Recreated_6208">
+    <value>Tạo tài nguyên Tệp</value>
+  </data>
+  <data name="Recreated_6209">
+    <value>Tạo tài nguyên Tệp thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6210">
+    <value>Tạo tài nguyên Biểu tượng</value>
+  </data>
+  <data name="Recreated_6211">
+    <value>Tạo tài nguyên Biểu tượng…</value>
+  </data>
+  <data name="Recreated_6212">
+    <value>Tạo tài nguyên ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6213">
+    <value>Tạo tài nguyên Nhiều tệp</value>
+  </data>
+  <data name="Recreated_6214">
+    <value>Tạo tài nguyên nhiều tệp thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6215">
+    <value>Tạo tài nguyên Nhiều tệp…</value>
+  </data>
+  <data name="Recreated_6216">
+    <value>Tạo NetModule…</value>
+  </data>
+  <data name="Recreated_6217">
+    <value>Tạo tài nguyên</value>
+  </data>
+  <data name="Recreated_6218">
+    <value>Tạo phần tử tài nguyên</value>
+  </data>
+  <data name="Recreated_6219">
+    <value>Tạo các phần tử tài nguyên</value>
+  </data>
+  <data name="Recreated_6220">
+    <value>Tạo các phần tử tài nguyên…</value>
+  </data>
+  <data name="Recreated_6221">
+    <value>Tạo tài nguyên thất bại.</value>
+  </data>
+  <data name="Recreated_6222">
+    <value>Tạo phần tử Luồng…</value>
+  </data>
+  <data name="Recreated_6223">
+    <value>Tạo phần tử tài nguyên Luồng</value>
+  </data>
+  <data name="Recreated_6224">
+    <value>Tạo tài nguyên System.Windows.Forms.ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6225">
+    <value>Tạo tài nguyên System.Windows.Forms.ImageListStreamer…</value>
+  </data>
+  <data name="Recreated_6226">
+    <value>Tạo {0}</value>
+  </data>
+  <data name="Recreated_6227">
+    <value>Đã tạo nhóm tab ngang mới.</value>
+  </data>
+  <data name="Recreated_6228">
+    <value>Đã tạo nhóm tab dọc mới.</value>
+  </data>
+  <data name="Recreated_6229">
+    <value>Đã tạo (các) phần tử tài nguyên bitmap</value>
+  </data>
+  <data name="Recreated_6230">
+    <value>Đã tạo (các) phần tử tài nguyên ByteArray</value>
+  </data>
+  <data name="Recreated_6231">
+    <value>Đã tạo (các) phần tử tài nguyên biểu tượng</value>
+  </data>
+  <data name="Recreated_6232">
+    <value>Đã tạo phần tử tài nguyên ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6233">
+    <value>Đã tạo tài nguyên nhiều tệp '{0}'</value>
+  </data>
+  <data name="Recreated_6234">
+    <value>Đã tạo tài nguyên '{0}'</value>
+  </data>
+  <data name="Recreated_6235">
+    <value>Đã tạo (các) phần tử tài nguyên luồng</value>
+  </data>
+  <data name="Recreated_6236">
+    <value>Đã tạo {0} '{1}' trong bộ nhớ tại {2}. Dùng Lưu Assembly thành hoặc Lưu Mô-đun để ghi ra đĩa.</value>
+  </data>
+  <data name="Recreated_6237">
+    <value>Đang tạo assembly…</value>
+  </data>
+  <data name="Recreated_6238">
+    <value>Đang tạo netmodule…</value>
+  </data>
+  <data name="Recreated_6239">
+    <value>Đang tạo {0} {1}{2}{3}…</value>
+  </data>
+  <data name="Recreated_6240">
+    <value>Đang tạo {0} {1}…</value>
+  </data>
+  <data name="Recreated_6241">
+    <value>Trình khám phá, trình biên dịch ngược và không gian làm việc cho .NET đa nền tảng.
+
+</value>
+  </data>
+  <data name="Recreated_6242">
+    <value>Cắt hoặc sao chép dòng trống nếu không có vùng chọn</value>
+  </data>
+  <data name="Recreated_6243">
+    <value>Đường nét đứt (1px)</value>
+  </data>
+  <data name="Recreated_6244">
+    <value>Đường nét đứt (2px)</value>
+  </data>
+  <data name="Recreated_6245">
+    <value>Đường nét đứt (3px)</value>
+  </data>
+  <data name="Recreated_6246">
+    <value>Đường nét đứt (4px)</value>
+  </data>
+  <data name="Recreated_6247">
+    <value>Dữ liệu (hex)</value>
+  </data>
+  <data name="Recreated_6248">
+    <value>Tiện ích mở rộng Trình gỡ lỗi chưa được tải.</value>
+  </data>
+  <data name="Recreated_6249">
+    <value>Tiện ích mở rộng Trình gỡ lỗi chưa tải.</value>
+  </data>
+  <data name="Recreated_6250">
+    <value>Không thể mở cửa sổ Trình gỡ lỗi.</value>
+  </data>
+  <data name="Recreated_6251">
+    <value>Thập phân</value>
+  </data>
+  <data name="Recreated_6252">
+    <value>Kích thước nhóm chữ số thập phân</value>
+  </data>
+  <data name="Recreated_6253">
+    <value>Tiền tố thập phân</value>
+  </data>
+  <data name="Recreated_6254">
+    <value>Hậu tố thập phân</value>
+  </data>
+  <data name="Recreated_6255">
+    <value>Biên dịch ngược BAML thành XAML</value>
+  </data>
+  <data name="Recreated_6256">
+    <value>Lỗi biên dịch ngược trong mô-đun {0}: {1}</value>
+  </data>
+  <data name="Recreated_6257">
+    <value>Lỗi biên dịch ngược trong {0}: {1}</value>
+  </data>
+  <data name="Recreated_6258">
+    <value>Lỗi biên dịch ngược: {0}</value>
+  </data>
+  <data name="Recreated_6259">
+    <value>Biên dịch ngược bằng {0}</value>
+  </data>
+  <data name="Recreated_6260">
+    <value>Đã biên dịch ngược tài nguyên BAML {0} thành XAML ({1:N0} dòng)</value>
+  </data>
+  <data name="Recreated_6261">
+    <value>Đã biên dịch ngược BAML {0} thành XAML</value>
+  </data>
+  <data name="Recreated_6262">
+    <value>Đã biên dịch ngược trong {0:0} ms  ·  {1:N0} dòng</value>
+  </data>
+  <data name="Recreated_6263">
+    <value>Đã biên dịch ngược toàn bộ mô-đun {0} trong {1:0} ms</value>
+  </data>
+  <data name="Recreated_6264">
+    <value>Đã biên dịch ngược {0} bằng trình biên dịch ngược cổ điển {1}.</value>
+  </data>
+  <data name="Recreated_6265">
+    <value>Công cụ biên dịch ngược: {0}</value>
+  </data>
+  <data name="Recreated_6266">
+    <value>Trình biên dịch ngược: {0}
+</value>
+  </data>
+  <data name="Recreated_6267">
+    <value>Đang biên dịch ngược bằng {0}…</value>
+  </data>
+  <data name="Recreated_6268">
+    <value>Đang biên dịch ngược {0} ({1})…</value>
+  </data>
+  <data name="Recreated_6269">
+    <value>Đang biên dịch ngược {0}…</value>
+  </data>
+  <data name="Recreated_6270">
+    <value>Xóa thất bại.</value>
+  </data>
+  <data name="Recreated_6271">
+    <value>Xóa Namespace thất bại.</value>
+  </data>
+  <data name="Recreated_6272">
+    <value>Xóa Namespace thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6273">
+    <value>Xóa phần tử tài nguyên</value>
+  </data>
+  <data name="Recreated_6274">
+    <value>Xóa phần tử tài nguyên thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6275">
+    <value>Xóa mục đã chọn ({0})</value>
+  </data>
+  <data name="Recreated_6276">
+    <value>Xóa {0}</value>
+  </data>
+  <data name="Recreated_6277">
+    <value>Đã hủy xóa {0}.</value>
+  </data>
+  <data name="Recreated_6278">
+    <value>Xóa {0} thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6279">
+    <value>Đã xóa namespace '{0}'</value>
+  </data>
+  <data name="Recreated_6280">
+    <value>Đã xóa phần tử tài nguyên '{0}'</value>
+  </data>
+  <data name="Recreated_6281">
+    <value>Đã xóa {0} '{1}'</value>
+  </data>
+  <data name="Recreated_6282">
+    <value>Đã xóa {0} nút đã chọn.</value>
+  </data>
+  <data name="Recreated_6283">
+    <value>Chẩn đoán</value>
+  </data>
+  <data name="Recreated_6284">
+    <value>Ảnh chụp chẩn đoán</value>
+  </data>
+  <data name="Recreated_6285">
+    <value>Đã chụp ảnh chẩn đoán cho PID {0}.</value>
+  </data>
+  <data name="Recreated_6286">
+    <value>Chụp ảnh chẩn đoán thất bại cho PID {0}: {1}</value>
+  </data>
+  <data name="Recreated_6287">
+    <value>Chụp ảnh chẩn đoán thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6288">
+    <value>Đã tắt tất cả dấu trang.</value>
+  </data>
+  <data name="Recreated_6289">
+    <value>Đã tắt dấu trang {0}</value>
+  </data>
+  <data name="Recreated_6290">
+    <value>Đã tắt (các) dấu trang đã chọn.</value>
+  </data>
+  <data name="Recreated_6291">
+    <value>Đã tắt {0} điểm dừng.</value>
+  </data>
+  <data name="Recreated_6292">
+    <value>Đã tắt {0} dấu trang khớp.</value>
+  </data>
+  <data name="Recreated_6293">
+    <value>Đang tháo rời BAML {0}</value>
+  </data>
+  <data name="Recreated_6294">
+    <value>Đang tháo rời {0} thành IL có thể chỉnh sửa…</value>
+  </data>
+  <data name="Recreated_6295">
+    <value>Đang tháo rời {0}…</value>
+  </data>
+  <data name="Recreated_6296">
+    <value>Lỗi tháo rời cho {0}: {1}</value>
+  </data>
+  <data name="Recreated_6297">
+    <value>Lỗi tháo rời: {0}</value>
+  </data>
+  <data name="Recreated_6298">
+    <value>Bỏ các thay đổi IL chưa lưu và tải lại IL từ assembly?</value>
+  </data>
+  <data name="Recreated_6299">
+    <value>Số 0 đứng đầu chuyển vị</value>
+  </data>
+  <data name="Recreated_6300">
+    <value>Hiển thị URL dưới dạng siêu liên kết</value>
+  </data>
+  <data name="Recreated_6301">
+    <value>dnSpy Next đã cập nhật (v{0}).</value>
+  </data>
+  <data name="Recreated_6302">
+    <value>dnSpy Next đã khởi động. Mở một assembly để bắt đầu.</value>
+  </data>
+  <data name="Recreated_6303">
+    <value>Nhấp đúp hoặc Ctrl+nhấp để mở</value>
+  </data>
+  <data name="Recreated_6304">
+    <value>Chỉ xuống</value>
+  </data>
+  <data name="Recreated_6305">
+    <value>Nhân bản {0}…</value>
+  </data>
+  <data name="Recreated_6306">
+    <value>ví dụ 0x</value>
+  </data>
+  <data name="Recreated_6307">
+    <value>ví dụ _</value>
+  </data>
+  <data name="Recreated_6308">
+    <value>ví dụ h</value>
+  </data>
+  <data name="Recreated_6309">
+    <value>Sửa lệnh IL thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6310">
+    <value>Sửa tài nguyên</value>
+  </data>
+  <data name="Recreated_6311">
+    <value>Sửa các phần tử tài nguyên</value>
+  </data>
+  <data name="Recreated_6312">
+    <value>Sửa các phần tử tài nguyên…</value>
+  </data>
+  <data name="Recreated_6313">
+    <value>Sửa {0}… (Siêu dữ liệu)</value>
+  </data>
+  <data name="Recreated_6314">
+    <value>Đã mở IL có thể chỉnh sửa — {0:N0} dòng. Chỉnh sửa, rồi Lưu IL (Ctrl+S).</value>
+  </data>
+  <data name="Recreated_6315">
+    <value>IL có thể chỉnh sửa — {0} (AsmEditor)</value>
+  </data>
+  <data name="Recreated_6316">
+    <value>Đã sửa thân IL của {0}</value>
+  </data>
+  <data name="Recreated_6317">
+    <value>Đã sửa phần tử ImageListStreamer '{0}'</value>
+  </data>
+  <data name="Recreated_6318">
+    <value>Đã sửa phần tử tài nguyên '{0}'</value>
+  </data>
+  <data name="Recreated_6319">
+    <value>Đã sửa các phần tử tài nguyên</value>
+  </data>
+  <data name="Recreated_6320">
+    <value>Đã sửa các phần tử tài nguyên của '{0}'</value>
+  </data>
+  <data name="Recreated_6321">
+    <value>Tên phần tử</value>
+  </data>
+  <data name="Recreated_6322">
+    <value>Tên phần tử là bắt buộc.</value>
+  </data>
+  <data name="Recreated_6323">
+    <value>Nhúng thời gian chạy Visual Basic</value>
+  </data>
+  <data name="Recreated_6324">
+    <value>Bật thu phóng bằng con lăn chuột</value>
+  </data>
+  <data name="Recreated_6325">
+    <value>Bật nền này</value>
+  </data>
+  <data name="Recreated_6326">
+    <value>Đã bật tất cả dấu trang.</value>
+  </data>
+  <data name="Recreated_6327">
+    <value>Đã bật dấu trang {0}</value>
+  </data>
+  <data name="Recreated_6328">
+    <value>Đã bật (các) dấu trang đã chọn.</value>
+  </data>
+  <data name="Recreated_6329">
+    <value>Đã bật {0} điểm dừng.</value>
+  </data>
+  <data name="Recreated_6330">
+    <value>Đã bật {0} dấu trang khớp.</value>
+  </data>
+  <data name="Recreated_6331">
+    <value>điểm vào</value>
+  </data>
+  <data name="Recreated_6332">
+    <value>Điểm vào: {0}</value>
+  </data>
+  <data name="Recreated_6333">
+    <value>Lỗi đọc tệp: {0}</value>
+  </data>
+  <data name="Recreated_6334">
+    <value>Lỗi:              {0}</value>
+  </data>
+  <data name="Recreated_6335">
+    <value>Lỗi: {0}</value>
+  </data>
+  <data name="Recreated_6336">
+    <value>Thoát toàn màn hình (Shift+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6337">
+    <value>Xuất dấu trang</value>
+  </data>
+  <data name="Recreated_6338">
+    <value>Xuất thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6339">
+    <value>Xuất hoàn tất với {0} lỗi.
+{1}</value>
+  </data>
+  <data name="Recreated_6340">
+    <value>Xuất hoàn tất với {0} lỗi. Xem Đầu ra.</value>
+  </data>
+  <data name="Recreated_6341">
+    <value>Xuất: {0}</value>
+  </data>
+  <data name="Recreated_6342">
+    <value>Đã xuất {0} dấu trang tới {1}.</value>
+  </data>
+  <data name="Recreated_6343">
+    <value>Đã xuất {0} tới {1} — {2} tệp trong {3:0} ms</value>
+  </data>
+  <data name="Recreated_6344">
+    <value>Đã xuất {0} — {1} tệp tới {2}</value>
+  </data>
+  <data name="Recreated_6345">
+    <value>Đang xuất {0} tới {1}…</value>
+  </data>
+  <data name="Recreated_6346">
+    <value>Đang xuất {0}…</value>
+  </data>
+  <data name="Recreated_6347">
+    <value>Assembly tiện ích mở rộng '{0}' không khả dụng: {1}</value>
+  </data>
+  <data name="Recreated_6348">
+    <value>Thư mục tiện ích mở rộng: {0}</value>
+  </data>
+  <data name="Recreated_6349">
+    <value>Lỗi tải tiện ích mở rộng</value>
+  </data>
+  <data name="Recreated_6350">
+    <value>Bảng tiện ích mở rộng không có chế độ xem.</value>
+  </data>
+  <data name="Recreated_6351">
+    <value>Tiện ích mở rộng: đã tải {0}
+
+</value>
+  </data>
+  <data name="Recreated_6352">
+    <value>Không tìm thấy thư mục tiện ích mở rộng bổ sung: {0}</value>
+  </data>
+  <data name="Recreated_6353">
+    <value>Tiện ích mở rộng thất bại:</value>
+  </data>
+  <data name="Recreated_6354">
+    <value>Tiện ích mở rộng thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6355">
+    <value>Tạo {0} '{1}' thất bại: {2}</value>
+  </data>
+  <data name="Recreated_6356">
+    <value>Biên dịch ngược {0} thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6357">
+    <value>Biên dịch ngược thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6358">
+    <value>Xuất dấu trang thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6359">
+    <value>Tải '{0}' thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6360">
+    <value>Mở chế độ xem hex thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6361">
+    <value>Lưu '{0}' thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6362">
+    <value>Quét thư mục tiện ích mở rộng '{0}' thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6363">
+    <value>Token trường 0x{0:X8} không có dữ liệu khởi tạo.</value>
+  </data>
+  <data name="Recreated_6364">
+    <value>Tệp không còn tồn tại: {0}</value>
+  </data>
+  <data name="Recreated_6365">
+    <value>Không tìm thấy tệp: {0}</value>
+  </data>
+  <data name="Recreated_6366">
+    <value>Tệp: {0}</value>
+  </data>
+  <data name="Recreated_6367">
+    <value>Điền vùng chọn</value>
+  </data>
+  <data name="Recreated_6368">
+    <value>Giá trị điền (hex 0xNN hoặc thập phân 0-255):</value>
+  </data>
+  <data name="Recreated_6369">
+    <value>Đã điền {0} byte bằng 0x{1:X2}</value>
+  </data>
+  <data name="Recreated_6370">
+    <value>Hoàn tất hoặc đóng cửa sổ Sửa mã đang mở trước khi sửa mục tiêu khác.</value>
+  </data>
+  <data name="Recreated_6371">
+    <value>Hoàn tất hoặc đóng hộp thoại Lệnh IL đang mở trước khi sửa phương thức khác.</value>
+  </data>
+  <data name="Recreated_6372">
+    <value>Hoàn tất hoặc đóng hộp thoại siêu dữ liệu đang mở trước khi sửa thực thể khác.</value>
+  </data>
+  <data name="Recreated_6373">
+    <value>Cột toán hạng đầu tiên (0 = sau mnemonic)</value>
+  </data>
+  <data name="Recreated_6374">
+    <value>Vừa chiều rộng</value>
+  </data>
+  <data name="Recreated_6375">
+    <value>Buộc dùng ClearType nếu cần</value>
+  </data>
+  <data name="Recreated_6376">
+    <value>Khung {0} ({1}×{2})</value>
+  </data>
+  <data name="Recreated_6377">
+    <value>Tên đầy đủ: {0}</value>
+  </data>
+  <data name="Recreated_6378">
+    <value>Toàn màn hình (Shift+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6379">
+    <value>GAS: thanh ghi trần</value>
+  </data>
+  <data name="Recreated_6380">
+    <value>GAS: hiển thị hậu tố kích thước mnemonic</value>
+  </data>
+  <data name="Recreated_6381">
+    <value>GAS: dấu cách sau dấu phẩy toán hạng bộ nhớ</value>
+  </data>
+  <data name="Recreated_6382">
+    <value>Tùy chọn hiển thị chung cho trình sửa mã {0} có thể chỉnh sửa.</value>
+  </data>
+  <data name="Recreated_6383">
+    <value>Đã tạo {0:yyyy-MM-dd HH:mm:ss}  ·  {1}</value>
+  </data>
+  <data name="Recreated_6384">
+    <value>GitHub đã trả về {0} {1}.</value>
+  </data>
+  <data name="Recreated_6385">
+    <value>hàm khởi tạo kiểu toàn cục</value>
+  </data>
+  <data name="Recreated_6386">
+    <value>Lề glyph</value>
+  </data>
+  <data name="Recreated_6387">
+    <value>Đi đến định nghĩa thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6388">
+    <value>Đi đến định nghĩa: {0}</value>
+  </data>
+  <data name="Recreated_6389">
+    <value>Đi đến định nghĩa: {0} (dòng {1})</value>
+  </data>
+  <data name="Recreated_6390">
+    <value>Đi đến hàng bảng siêu dữ liệu</value>
+  </data>
+  <data name="Recreated_6391">
+    <value>Đi đến token siêu dữ liệu</value>
+  </data>
+  <data name="Recreated_6392">
+    <value>Đi đến tham chiếu</value>
+  </data>
+  <data name="Recreated_6393">
+    <value>Đi đến tham chiếu trong mã: dòng {0} (IL_{1:X4})</value>
+  </data>
+  <data name="Recreated_6394">
+    <value>Đi đến tham chiếu trong mã: dòng {0} ({1})</value>
+  </data>
+  <data name="Recreated_6395">
+    <value>Đi đến tài nguyên</value>
+  </data>
+  <data name="Recreated_6396">
+    <value>Đi đến tài nguyên…</value>
+  </data>
+  <data name="Recreated_6397">
+    <value>Kích thước nhóm tính bằng byte</value>
+  </data>
+  <data name="Recreated_6398">
+    <value>Thập lục phân</value>
+  </data>
+  <data name="Recreated_6399">
+    <value>Byte hex</value>
+  </data>
+  <data name="Recreated_6400">
+    <value>Byte hex (ví dụ 89 50 4E 47...)</value>
+  </data>
+  <data name="Recreated_6401">
+    <value>Kích thước nhóm chữ số hex</value>
+  </data>
+  <data name="Recreated_6402">
+    <value>Ảnh nền Trình soạn thảo hex được cấu hình trên trang Ảnh nền bằng hồ sơ Trình soạn thảo hex.</value>
+  </data>
+  <data name="Recreated_6403">
+    <value>Trình soạn thảo hex — Nâng cao</value>
+  </data>
+  <data name="Recreated_6404">
+    <value>Trình soạn thảo hex — Thanh cuộn</value>
+  </data>
+  <data name="Recreated_6405">
+    <value>Thân phương thức dạng Hex</value>
+  </data>
+  <data name="Recreated_6406">
+    <value>Độ lệch hex 0x{0:X} (thập phân {1})</value>
+  </data>
+  <data name="Recreated_6407">
+    <value>Độ lệch hex 0x{0:X} — {1}</value>
+  </data>
+  <data name="Recreated_6408">
+    <value>Làm mới hex thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6409">
+    <value>Lưu hex thất bại: các byte không phải là mô-đun PE hợp lệ ({0}).</value>
+  </data>
+  <data name="Recreated_6410">
+    <value>Lưu hex thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6411">
+    <value>Đã lưu hex vào '{0}', nhưng tải lại assembly thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6412">
+    <value>Chế độ xem hex — {0}</value>
+  </data>
+  <data name="Recreated_6413">
+    <value>Thập lục phân</value>
+  </data>
+  <data name="Recreated_6414">
+    <value>Tô sáng cột đang hoạt động</value>
+  </data>
+  <data name="Recreated_6415">
+    <value>Tô sáng dấu ngoặc khớp</value>
+  </data>
+  <data name="Recreated_6416">
+    <value>Tô sáng</value>
+  </data>
+  <data name="Recreated_6417">
+    <value>Độ lệch ngang</value>
+  </data>
+  <data name="Recreated_6418">
+    <value>Tùy chọn trình định dạng Iced cho cú pháp {0}. Thay đổi áp dụng cho bản xem trước trực tiếp và phần tháo rời của Trình gỡ lỗi.</value>
+  </data>
+  <data name="Recreated_6419">
+    <value>Bỏ qua</value>
+  </data>
+  <data name="Recreated_6420">
+    <value>Hợp dịch IL thất bại.</value>
+  </data>
+  <data name="Recreated_6421">
+    <value>Hợp dịch IL thất bại:
+
+{0}</value>
+  </data>
+  <data name="Recreated_6422">
+    <value>Hợp dịch IL thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6423">
+    <value>Sửa IL thất bại.</value>
+  </data>
+  <data name="Recreated_6424">
+    <value>Máy chủ hộp thoại Lệnh IL chưa được gắn.</value>
+  </data>
+  <data name="Recreated_6425">
+    <value>Vị trí ảnh</value>
+  </data>
+  <data name="Recreated_6426">
+    <value>Khung ImageList</value>
+  </data>
+  <data name="Recreated_6427">
+    <value>Tạo ImageListStreamer cần máy chủ hộp thoại giao diện.</value>
+  </data>
+  <data name="Recreated_6428">
+    <value>Ảnh và thư mục</value>
+  </data>
+  <data name="Recreated_6429">
+    <value>Nhập dấu trang</value>
+  </data>
+  <data name="Recreated_6430">
+    <value>Đã nhập {0} dấu trang.</value>
+  </data>
+  <data name="Recreated_6431">
+    <value>Tìm kiếm tăng dần</value>
+  </data>
+  <data name="Recreated_6432">
+    <value>Tìm kiếm tăng dần: {0} kết quả khớp</value>
+  </data>
+  <data name="Recreated_6433">
+    <value>Đã chèn {0} assembly vào vị trí {1}.</value>
+  </data>
+  <data name="Recreated_6434">
+    <value>Lấy cảm hứng từ dnSpy / dnSpyEx (GPLv3). Đây là bản dựng lại đa nền tảng độc lập.</value>
+  </data>
+  <data name="Recreated_6435">
+    <value>Khoảng (giây)</value>
+  </data>
+  <data name="Recreated_6436">
+    <value>Giá trị điền không hợp lệ: {0}</value>
+  </data>
+  <data name="Recreated_6437">
+    <value>Chiều cao không hợp lệ (phải từ 1..256)</value>
+  </data>
+  <data name="Recreated_6438">
+    <value>Danh sách ảnh không hợp lệ.</value>
+  </data>
+  <data name="Recreated_6439">
+    <value>Kích thước ảnh không hợp lệ</value>
+  </data>
+  <data name="Recreated_6440">
+    <value>Token siêu dữ liệu không hợp lệ: {0}</value>
+  </data>
+  <data name="Recreated_6441">
+    <value>Dữ liệu tài nguyên không hợp lệ.</value>
+  </data>
+  <data name="Recreated_6442">
+    <value>Token không hợp lệ: {0}</value>
+  </data>
+  <data name="Recreated_6443">
+    <value>Màu trong suốt không hợp lệ</value>
+  </data>
+  <data name="Recreated_6444">
+    <value>Chiều rộng không hợp lệ (phải từ 1..256)</value>
+  </data>
+  <data name="Recreated_6445">
+    <value>Không thể tạo danh sách ảnh trống</value>
+  </data>
+  <data name="Recreated_6446">
+    <value>Loại: {0}</value>
+  </data>
+  <data name="Recreated_6447">
+    <value>Tùy chọn ngôn ngữ</value>
+  </data>
+  <data name="Recreated_6448">
+    <value>Khởi chạy thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6449">
+    <value>Khởi chạy chương trình</value>
+  </data>
+  <data name="Recreated_6450">
+    <value>Đã khởi chạy PID {0}: {1} {2}</value>
+  </data>
+  <data name="Recreated_6451">
+    <value>Đã khởi chạy {0} {1} (PID {2})</value>
+  </data>
+  <data name="Recreated_6452">
+    <value>Bố cục</value>
+  </data>
+  <data name="Recreated_6453">
+    <value>Số không đứng đầu</value>
+  </data>
+  <data name="Recreated_6454">
+    <value>Lề trái (%)</value>
+  </data>
+  <data name="Recreated_6455">
+    <value>Dấu phân cách dòng</value>
+  </data>
+  <data name="Recreated_6456">
+    <value>Dòng {0}, Cột {1}</value>
+  </data>
+  <data name="Recreated_6457">
+    <value>Tải phụ thuộc</value>
+  </data>
+  <data name="Recreated_6458">
+    <value>Tải phụ thuộc đệ quy</value>
+  </data>
+  <data name="Recreated_6459">
+    <value>Tiện ích mở rộng đã tải: {0}</value>
+  </data>
+  <data name="Recreated_6460">
+    <value>Đã tải {0} assembly phụ thuộc.</value>
+  </data>
+  <data name="Recreated_6461">
+    <value>Đã tải {0} từ {1}</value>
+  </data>
+  <data name="Recreated_6462">
+    <value>Đã tải {0} — {1} kiểu</value>
+  </data>
+  <data name="Recreated_6463">
+    <value>Đang tải {0}…</value>
+  </data>
+  <data name="Recreated_6464">
+    <value>Cài đặt Trình soạn thảo hex cục bộ</value>
+  </data>
+  <data name="Recreated_6465">
+    <value>cục bộ/tham số</value>
+  </data>
+  <data name="Recreated_6466">
+    <value>Lề và thu phóng</value>
+  </data>
+  <data name="Recreated_6467">
+    <value>MASM</value>
+  </data>
+  <data name="Recreated_6468">
+    <value>Các trang kiểu mã MASM, NASM và GAS (AT&amp;T) cấu hình toàn bộ tùy chọn trình định dạng Iced được dùng bởi bản xem trước tháo rời và khung tháo rời của Trình gỡ lỗi.</value>
+  </data>
+  <data name="Recreated_6469">
+    <value>MASM: thêm tiền tố phân đoạn DS trong mã 32-bit</value>
+  </data>
+  <data name="Recreated_6470">
+    <value>MASM: chuyển vị trong dấu ngoặc</value>
+  </data>
+  <data name="Recreated_6471">
+    <value>MASM: chuyển vị ký hiệu trong dấu ngoặc</value>
+  </data>
+  <data name="Recreated_6472">
+    <value>Chiều cao tối đa (0 = không có)</value>
+  </data>
+  <data name="Recreated_6473">
+    <value>Chiều rộng tối đa (0 = không có)</value>
+  </data>
+  <data name="Recreated_6474">
+    <value>Máy chủ HTTP MCP khởi động thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6475">
+    <value>Máy chủ HTTP MCP đã khởi động: {0}</value>
+  </data>
+  <data name="Recreated_6476">
+    <value>Máy chủ MCP đã tắt</value>
+  </data>
+  <data name="Recreated_6477">
+    <value>Kích thước bộ nhớ</value>
+  </data>
+  <data name="Recreated_6478">
+    <value>Hợp nhất thất bại.</value>
+  </data>
+  <data name="Recreated_6479">
+    <value>Hợp nhất thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6480">
+    <value>Không tìm thấy tệp nguồn hợp nhất: {0}</value>
+  </data>
+  <data name="Recreated_6481">
+    <value>Hợp nhất với Assembly</value>
+  </data>
+  <data name="Recreated_6482">
+    <value>Đã hợp nhất tất cả nhóm tab.</value>
+  </data>
+  <data name="Recreated_6483">
+    <value>Đã hợp nhất với assembly</value>
+  </data>
+  <data name="Recreated_6484">
+    <value>Sửa siêu dữ liệu thất bại.</value>
+  </data>
+  <data name="Recreated_6485">
+    <value>Siêu dữ liệu cho {0} ({1})</value>
+  </data>
+  <data name="Recreated_6486">
+    <value>Tổng quan siêu dữ liệu — {0}</value>
+  </data>
+  <data name="Recreated_6487">
+    <value>Trình đọc siêu dữ liệu: dnlib 4.5.0
+</value>
+  </data>
+  <data name="Recreated_6488">
+    <value>Không thể ánh xạ hàng siêu dữ liệu '{0}' vào tệp này.</value>
+  </data>
+  <data name="Recreated_6489">
+    <value>Không tìm thấy hàng siêu dữ liệu '{0}'.</value>
+  </data>
+  <data name="Recreated_6490">
+    <value>Bảng siêu dữ liệu</value>
+  </data>
+  <data name="Recreated_6491">
+    <value>Bảng siêu dữ liệu...</value>
+  </data>
+  <data name="Recreated_6492">
+    <value>Token siêu dữ liệu (hex hoặc thập phân, ví dụ 0x06000021):</value>
+  </data>
+  <data name="Recreated_6493">
+    <value>Không thể ánh xạ token siêu dữ liệu 0x{0:X8} thành độ lệch tệp.</value>
+  </data>
+  <data name="Recreated_6494">
+    <value>Token phương thức 0x{0:X8} không có thân tệp.</value>
+  </data>
+  <data name="Recreated_6495">
+    <value>Tối thiểu</value>
+  </data>
+  <data name="Recreated_6496">
+    <value>Khoảng cách dòng tối thiểu</value>
+  </data>
+  <data name="Recreated_6497">
+    <value>Di chuyển xuống</value>
+  </data>
+  <data name="Recreated_6498">
+    <value>Di chuyển kiểu thất bại.</value>
+  </data>
+  <data name="Recreated_6499">
+    <value>Di chuyển kiểu thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6500">
+    <value>Di chuyển lên</value>
+  </data>
+  <data name="Recreated_6501">
+    <value>Đã di chuyển tất cả tab sang nhóm tab tiếp theo.</value>
+  </data>
+  <data name="Recreated_6502">
+    <value>Đã di chuyển tất cả tab sang nhóm tab trước đó.</value>
+  </data>
+  <data name="Recreated_6503">
+    <value>Đã di chuyển nhóm tab sau nhóm tab đích.</value>
+  </data>
+  <data name="Recreated_6504">
+    <value>Đã di chuyển nhóm tab trước nhóm tab đích.</value>
+  </data>
+  <data name="Recreated_6505">
+    <value>Đã di chuyển tab {0} sang nhóm tab khác.</value>
+  </data>
+  <data name="Recreated_6506">
+    <value>Đã di chuyển tab đang hoạt động sang nhóm tab tiếp theo.</value>
+  </data>
+  <data name="Recreated_6507">
+    <value>Đã di chuyển tab đang hoạt động sang nhóm tab trước đó.</value>
+  </data>
+  <data name="Recreated_6508">
+    <value>Đã di chuyển các kiểu từ '{0}' sang namespace toàn cục</value>
+  </data>
+  <data name="Recreated_6509">
+    <value>MVID: {0}</value>
+  </data>
+  <data name="Recreated_6510">
+    <value>Không gian tên {0}</value>
+  </data>
+  <data name="Recreated_6511">
+    <value>Không gian tên: {0}</value>
+  </data>
+  <data name="Recreated_6512">
+    <value>NASM</value>
+  </data>
+  <data name="Recreated_6513">
+    <value>NASM: hiển thị kích thước giá trị tức thời mở rộng dấu</value>
+  </data>
+  <data name="Recreated_6514">
+    <value>Đã điều hướng đến token 0x{0:X8} ({1})</value>
+  </data>
+  <data name="Recreated_6515">
+    <value>Mô-đun NetModule</value>
+  </data>
+  <data name="Recreated_6516">
+    <value>Tên NetModule:</value>
+  </data>
+  <data name="Recreated_6517">
+    <value>Tùy chọn NetModule là bắt buộc.</value>
+  </data>
+  <data name="Recreated_6518">
+    <value>Không bao giờ</value>
+  </data>
+  <data name="Recreated_6519">
+    <value>Dữ liệu mới phải là một ảnh.</value>
+  </data>
+  <data name="Recreated_6520">
+    <value>Dữ liệu mới phải là một ảnh. Lỗi: {0}</value>
+  </data>
+  <data name="Recreated_6521">
+    <value>Tên mới cho {0}:</value>
+  </data>
+  <data name="Recreated_6522">
+    <value>Tab mới</value>
+  </data>
+  <data name="Recreated_6523">
+    <value>Tab mới — mở một assembly để sửa hoặc xem mã.</value>
+  </data>
+  <data name="Recreated_6524">
+    <value>Không có assembly nào được chọn.</value>
+  </data>
+  <data name="Recreated_6525">
+    <value>Không có nhãn dấu trang nào được chọn để điều hướng cùng nhãn.</value>
+  </data>
+  <data name="Recreated_6526">
+    <value>Không có dấu trang trong tài liệu đang hoạt động.</value>
+  </data>
+  <data name="Recreated_6527">
+    <value>Không có dấu trang để xuất.</value>
+  </data>
+  <data name="Recreated_6528">
+    <value>Không có dấu trang nào được nhập.</value>
+  </data>
+  <data name="Recreated_6529">
+    <value>Không có assembly hiện tại/đã chọn để tìm kiếm cùng thư mục.</value>
+  </data>
+  <data name="Recreated_6530">
+    <value>Không có assembly hiện tại/đã chọn để tìm kiếm theo phạm vi.</value>
+  </data>
+  <data name="Recreated_6531">
+    <value>Không tìm thấy định nghĩa cho ký hiệu dưới con trỏ.</value>
+  </data>
+  <data name="Recreated_6532">
+    <value>Không có dấu trang nào được bật trong tài liệu đang hoạt động.</value>
+  </data>
+  <data name="Recreated_6533">
+    <value>Không có dấu trang được bật nào dùng chung nhãn đã chọn.</value>
+  </data>
+  <data name="Recreated_6534">
+    <value>Không có dấu trang nào được bật.</value>
+  </data>
+  <data name="Recreated_6535">
+    <value>Không có độ lệch tệp khả dụng cho {0}.</value>
+  </data>
+  <data name="Recreated_6536">
+    <value>Không nhóm</value>
+  </data>
+  <data name="Recreated_6537">
+    <value>Không có thay đổi IL nào để hợp dịch. Hãy sửa IL trước.</value>
+  </data>
+  <data name="Recreated_6538">
+    <value>Không có kết quả khớp</value>
+  </data>
+  <data name="Recreated_6539">
+    <value>Không có dấu trang khớp để xóa.</value>
+  </data>
+  <data name="Recreated_6540">
+    <value>Không có mô-đun nào được chọn.</value>
+  </data>
+  <data name="Recreated_6541">
+    <value>Không tìm thấy lần xuất hiện nào của '{0}'.</value>
+  </data>
+  <data name="Recreated_6542">
+    <value>không có đầu ra</value>
+  </data>
+  <data name="Recreated_6543">
+    <value>Không có mẫu</value>
+  </data>
+  <data name="Recreated_6544">
+    <value>Không có ảnh xem trước khả dụng.</value>
+  </data>
+  <data name="Recreated_6545">
+    <value>Không có trình truy cập tài nguyên nào tại con trỏ.</value>
+  </data>
+  <data name="Recreated_6546">
+    <value>Không có tài nguyên để lưu.</value>
+  </data>
+  <data name="Recreated_6547">
+    <value>Không có kết quả</value>
+  </data>
+  <data name="Recreated_6548">
+    <value>Không có kiểu nào được chọn để tìm kiếm theo phạm vi.</value>
+  </data>
+  <data name="Recreated_6549">
+    <value>Không tìm thấy phương thức được ánh xạ nguồn nào cho {0} (thiếu PDB hoặc phương thức không có điểm chuỗi).</value>
+  </data>
+  <data name="Recreated_6550">
+    <value>không phải là ảnh</value>
+  </data>
+  <data name="Recreated_6551">
+    <value>Không có gì để lưu.</value>
+  </data>
+  <data name="Recreated_6552">
+    <value>Cơ số</value>
+  </data>
+  <data name="Recreated_6553">
+    <value>Định dạng số</value>
+  </data>
+  <data name="Recreated_6554">
+    <value>hằng số ({0})</value>
+  </data>
+  <data name="Recreated_6555">
+    <value>Bát phân</value>
+  </data>
+  <data name="Recreated_6556">
+    <value>Kích thước nhóm chữ số bát phân</value>
+  </data>
+  <data name="Recreated_6557">
+    <value>Tiền tố bát phân</value>
+  </data>
+  <data name="Recreated_6558">
+    <value>Hậu tố bát phân</value>
+  </data>
+  <data name="Recreated_6559">
+    <value>Định dạng độ lệch</value>
+  </data>
+  <data name="Recreated_6560">
+    <value>Mỗi dòng một tệp hoặc thư mục ảnh (bộ lọc chủ đề tùy chọn: d|path, l|path, theme=Dark|path)</value>
+  </data>
+  <data name="Recreated_6561">
+    <value>Mở một tài liệu mã để đi đến một dòng.</value>
+  </data>
+  <data name="Recreated_6562">
+    <value>Mở một tài liệu trước khi dùng --find.</value>
+  </data>
+  <data name="Recreated_6563">
+    <value>Mở một tài liệu hoặc chọn một kiểu/thành viên để thêm dấu trang.</value>
+  </data>
+  <data name="Recreated_6564">
+    <value>Mở một tài liệu để điều hướng dấu trang trong tài liệu.</value>
+  </data>
+  <data name="Recreated_6565">
+    <value>Mở một tài liệu để lưu mã.</value>
+  </data>
+  <data name="Recreated_6566">
+    <value>Mở một tài liệu hex để sắp xếp bảng siêu dữ liệu.</value>
+  </data>
+  <data name="Recreated_6567">
+    <value>Mở tab mới</value>
+  </data>
+  <data name="Recreated_6568">
+    <value>Mở một tài liệu C# hoặc IL được ánh xạ nguồn để bật/tắt điểm dừng.</value>
+  </data>
+  <data name="Recreated_6569">
+    <value>Mở một assembly trước khi thêm lớp.</value>
+  </data>
+  <data name="Recreated_6570">
+    <value>Mở một assembly trước khi tạo kiểu.</value>
+  </data>
+  <data name="Recreated_6571">
+    <value>Mở một assembly trước khi sửa thuộc tính assembly của nó.</value>
+  </data>
+  <data name="Recreated_6572">
+    <value>Mở một assembly trước khi sửa manifest của nó.</value>
+  </data>
+  <data name="Recreated_6573">
+    <value>Mở một assembly trước khi sửa siêu dữ liệu mô-đun của nó.</value>
+  </data>
+  <data name="Recreated_6574">
+    <value>Mở Assembly</value>
+  </data>
+  <data name="Recreated_6575">
+    <value>Mở thư mục chứa</value>
+  </data>
+  <data name="Recreated_6576">
+    <value>Mở Trình soạn thảo hex</value>
+  </data>
+  <data name="Recreated_6577">
+    <value>Mở Trình soạn thảo hex trong tab mới</value>
+  </data>
+  <data name="Recreated_6578">
+    <value>Mở trong C#</value>
+  </data>
+  <data name="Recreated_6579">
+    <value>Mở trong IL</value>
+  </data>
+  <data name="Recreated_6580">
+    <value>Mở trong VB</value>
+  </data>
+  <data name="Recreated_6581">
+    <value>Mở bản phát hành</value>
+  </data>
+  <data name="Recreated_6582">
+    <value>Mở mục đã chọn ({0})</value>
+  </data>
+  <data name="Recreated_6583">
+    <value>Mở mục đã chọn trong tab mới ({0})</value>
+  </data>
+  <data name="Recreated_6584">
+    <value>Mở danh sách hàng bảng siêu dữ liệu</value>
+  </data>
+  <data name="Recreated_6585">
+    <value>Đã mở tab mới với {0}.</value>
+  </data>
+  <data name="Recreated_6586">
+    <value>Đã mở tab mới.</value>
+  </data>
+  <data name="Recreated_6587">
+    <value>Đã mở IL có thể chỉnh sửa cho {0} ({1:N0} dòng). Dùng Lưu IL (Ctrl+S) để hợp dịch và áp dụng thay đổi.</value>
+  </data>
+  <data name="Recreated_6588">
+    <value>Đã mở thư mục: {0}</value>
+  </data>
+  <data name="Recreated_6589">
+    <value>Đã mở chế độ xem hex tại {0} (độ lệch 0x{1:X})</value>
+  </data>
+  <data name="Recreated_6590">
+    <value>Đã mở chế độ xem hex cho {0} ({1:N0} byte)</value>
+  </data>
+  <data name="Recreated_6591">
+    <value>Đã mở tài nguyên {0}</value>
+  </data>
+  <data name="Recreated_6592">
+    <value>Đã mở tài nguyên {0} / {1}</value>
+  </data>
+  <data name="Recreated_6593">
+    <value>Đã mở {0}</value>
+  </data>
+  <data name="Recreated_6594">
+    <value>Đã mở {0} (MCP).</value>
+  </data>
+  <data name="Recreated_6595">
+    <value>Đã mở {0} assembly.</value>
+  </data>
+  <data name="Recreated_6596">
+    <value>Đã mở {0} trong tab mới</value>
+  </data>
+  <data name="Recreated_6597">
+    <value>Đã mở {0} nút đã chọn.</value>
+  </data>
+  <data name="Recreated_6598">
+    <value>Đã mở tóm tắt {0}</value>
+  </data>
+  <data name="Recreated_6599">
+    <value>Đã mở {0} — biên dịch ngược trong {1:0} ms</value>
+  </data>
+  <data name="Recreated_6600">
+    <value>Đã mở {0}: {1}</value>
+  </data>
+  <data name="Recreated_6601">
+    <value>Đang mở trình sửa siêu dữ liệu cho {0}…</value>
+  </data>
+  <data name="Recreated_6602">
+    <value>Toán hạng và cú pháp</value>
+  </data>
+  <data name="Recreated_6603">
+    <value>Tối ưu (bản phát hành)</value>
+  </data>
+  <data name="Recreated_6604">
+    <value>Tùy chọn So sánh Nhị phân</value>
+  </data>
+  <data name="Recreated_6605">
+    <value>Tùy chọn Khai báo Tường minh</value>
+  </data>
+  <data name="Recreated_6606">
+    <value>Tùy chọn Suy luận</value>
+  </data>
+  <data name="Recreated_6607">
+    <value>Tùy chọn Nghiêm ngặt</value>
+  </data>
+  <data name="Recreated_6608">
+    <value>Mô tả hệ điều hành:     {0}</value>
+  </data>
+  <data name="Recreated_6609">
+    <value>Đường dẫn đầu ra (ảo cho đến khi lưu):</value>
+  </data>
+  <data name="Recreated_6610">
+    <value>Cửa sổ Đầu ra — Nâng cao</value>
+  </data>
+  <data name="Recreated_6611">
+    <value>Cửa sổ Đầu ra — Thanh cuộn</value>
+  </data>
+  <data name="Recreated_6612">
+    <value>Cửa sổ Đầu ra — Tab</value>
+  </data>
+  <data name="Recreated_6613">
+    <value>Dán thân phương thức thất bại: phạm vi nằm ngoài tệp.</value>
+  </data>
+  <data name="Recreated_6614">
+    <value>Dán thân phương thức thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6615">
+    <value>Đã dán {0} byte thân phương thức tại 0x{1:X}</value>
+  </data>
+  <data name="Recreated_6616">
+    <value>Đường dẫn: {0}</value>
+  </data>
+  <data name="Recreated_6617">
+    <value>PE: {0}</value>
+  </data>
+  <data name="Recreated_6618">
+    <value>Chọn tệp</value>
+  </data>
+  <data name="Recreated_6619">
+    <value>Chọn tệp…</value>
+  </data>
+  <data name="Recreated_6620">
+    <value>Chọn ảnh</value>
+  </data>
+  <data name="Recreated_6621">
+    <value>Chọn tệp ảnh…</value>
+  </data>
+  <data name="Recreated_6622">
+    <value>Phông đã chọn áp dụng cho danh mục được chọn ở trên (Trình soạn thảo văn bản, Cửa sổ Đầu ra, Trình soạn thảo hex hoặc Giao diện người dùng).</value>
+  </data>
+  <data name="Recreated_6623">
+    <value>Xem trước: {0} ({1} mục)</value>
+  </data>
+  <data name="Recreated_6624">
+    <value>Xem trước: {0} ({1} mục)</value>
+  </data>
+  <data name="Recreated_6625">
+    <value>Trình khám phá tiến trình</value>
+  </data>
+  <data name="Recreated_6626">
+    <value>ID tiến trình (PID):</value>
+  </data>
+  <data name="Recreated_6627">
+    <value>Làm mới tiến trình thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6628">
+    <value>Thứ tự ảnh ngẫu nhiên</value>
+  </data>
+  <data name="Recreated_6629">
+    <value>Dự phòng byte thô: {0}</value>
+  </data>
+  <data name="Recreated_6630">
+    <value>Đang đọc byte của {0}…</value>
+  </data>
+  <data name="Recreated_6631">
+    <value>Đang đọc siêu dữ liệu cho {0}…</value>
+  </data>
+  <data name="Recreated_6632">
+    <value>Đang đọc tài nguyên {0}…</value>
+  </data>
+  <data name="Recreated_6633">
+    <value>Đang đọc {0}…</value>
+  </data>
+  <data name="Recreated_6634">
+    <value>Không tìm thấy tệp gần đây: {0}</value>
+  </data>
+  <data name="Recreated_6635">
+    <value>Đã làm lại: {0}</value>
+  </data>
+  <data name="Recreated_6636">
+    <value>Đã làm mới chế độ xem hex</value>
+  </data>
+  <data name="Recreated_6637">
+    <value>Tải lại tất cả Assembly</value>
+  </data>
+  <data name="Recreated_6638">
+    <value>Tải lại tất cả thân phương thức</value>
+  </data>
+  <data name="Recreated_6639">
+    <value>Tải lại tất cả thân phương thức yêu cầu phiên gỡ lỗi đang chạy và không được bộ điều hợp DAP netcoredbg hỗ trợ.</value>
+  </data>
+  <data name="Recreated_6640">
+    <value>Tải lại Assembly</value>
+  </data>
+  <data name="Recreated_6641">
+    <value>Đã tải lại {0}</value>
+  </data>
+  <data name="Recreated_6642">
+    <value>Đã tải lại {0} assembly.</value>
+  </data>
+  <data name="Recreated_6643">
+    <value>Gỡ Assembly</value>
+  </data>
+  <data name="Recreated_6644">
+    <value>Loại bỏ pixel dọc thừa của dòng văn bản</value>
+  </data>
+  <data name="Recreated_6645">
+    <value>Xóa khung</value>
+  </data>
+  <data name="Recreated_6646">
+    <value>Gỡ NetModule</value>
+  </data>
+  <data name="Recreated_6647">
+    <value>Gỡ netmodule '{0}' khỏi assembly '{1}'?</value>
+  </data>
+  <data name="Recreated_6648">
+    <value>Gỡ netmodule thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6649">
+    <value>Đã xóa tất cả {0} dấu trang.</value>
+  </data>
+  <data name="Recreated_6650">
+    <value>Đã xóa dấu trang tại {0}:{1}</value>
+  </data>
+  <data name="Recreated_6651">
+    <value>Đã xóa dấu trang cho {0}</value>
+  </data>
+  <data name="Recreated_6652">
+    <value>Đã xóa dấu trang.</value>
+  </data>
+  <data name="Recreated_6653">
+    <value>Đã gỡ netmodule '{0}' khỏi assembly '{1}'</value>
+  </data>
+  <data name="Recreated_6654">
+    <value>Đã xóa {0} dấu trang khỏi {1}</value>
+  </data>
+  <data name="Recreated_6655">
+    <value>Đã xóa {0} dấu trang.</value>
+  </data>
+  <data name="Recreated_6656">
+    <value>Đã xóa {0} dấu trang khớp.</value>
+  </data>
+  <data name="Recreated_6657">
+    <value>Đổi tên thất bại.</value>
+  </data>
+  <data name="Recreated_6658">
+    <value>Đổi tên thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6659">
+    <value>Đã đổi tên {0} '{1}' -&gt; '{2}'</value>
+  </data>
+  <data name="Recreated_6660">
+    <value>Đã đổi tên {0} '{1}' -&gt; '{2}' trong {3}. Lưu assembly để giữ lại thay đổi.</value>
+  </data>
+  <data name="Recreated_6661">
+    <value>Đã sắp xếp lại assembly (vị trí {0} trên {1}).</value>
+  </data>
+  <data name="Recreated_6662">
+    <value>Đã sắp xếp lại assembly: {0} hiện ở vị trí {1}.</value>
+  </data>
+  <data name="Recreated_6663">
+    <value>Đã sắp xếp lại tab {0}.</value>
+  </data>
+  <data name="Recreated_6664">
+    <value>Thay thế khung…</value>
+  </data>
+  <data name="Recreated_6665">
+    <value>Thay thế khung ImageList</value>
+  </data>
+  <data name="Recreated_6666">
+    <value>Thay thế thân phương thức thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6667">
+    <value>Đã thay thế thân phương thức (token 0x{0:X8}, {1})</value>
+  </data>
+  <data name="Recreated_6668">
+    <value>Đã thay thế thân phương thức của {0} bằng stub {1}</value>
+  </data>
+  <data name="Recreated_6669">
+    <value>Đã đặt lại các cập nhật và cảnh báo bị bỏ qua.</value>
+  </data>
+  <data name="Recreated_6670">
+    <value>Phân giải và tải tham chiếu</value>
+  </data>
+  <data name="Recreated_6671">
+    <value>Đang phân giải ký hiệu…</value>
+  </data>
+  <data name="Recreated_6672">
+    <value>Không tìm thấy tài nguyên '{0}' trong {1}.</value>
+  </data>
+  <data name="Recreated_6673">
+    <value>Tạo tài nguyên thất bại.</value>
+  </data>
+  <data name="Recreated_6674">
+    <value>Sửa tài nguyên thất bại.</value>
+  </data>
+  <data name="Recreated_6675">
+    <value>Không tìm thấy phần tử tài nguyên '{0}' / '{1}' trong {2}.</value>
+  </data>
+  <data name="Recreated_6676">
+    <value>Tạo phần tử tài nguyên thất bại.</value>
+  </data>
+  <data name="Recreated_6677">
+    <value>Sửa phần tử tài nguyên thất bại.</value>
+  </data>
+  <data name="Recreated_6678">
+    <value>Sửa phần tử tài nguyên cần máy chủ hộp thoại giao diện.</value>
+  </data>
+  <data name="Recreated_6679">
+    <value>Tên tài nguyên (khả dụng: {0}{1}):</value>
+  </data>
+  <data name="Recreated_6680">
+    <value>Tên tài nguyên:</value>
+  </data>
+  <data name="Recreated_6681">
+    <value>Không tìm thấy nút tài nguyên '{0}'.</value>
+  </data>
+  <data name="Recreated_6682">
+    <value>Tài nguyên — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6683">
+    <value>Tài nguyên: {0}</value>
+  </data>
+  <data name="Recreated_6684">
+    <value>Tài nguyên: {0}</value>
+  </data>
+  <data name="Recreated_6685">
+    <value>Đã hủy khởi động lại với quyền Quản trị viên.</value>
+  </data>
+  <data name="Recreated_6686">
+    <value>Khởi động lại với quyền Quản trị viên chỉ được hỗ trợ trên Windows.</value>
+  </data>
+  <data name="Recreated_6687">
+    <value>Lề phải (%)</value>
+  </data>
+  <data name="Recreated_6688">
+    <value>Tùy chọn trình biên dịch Roslyn Visual Basic được dùng bởi đường biên dịch VB.</value>
+  </data>
+  <data name="Recreated_6689">
+    <value>Đang chạy trên {0}</value>
+  </data>
+  <data name="Recreated_6690">
+    <value>Phiên bản thời gian chạy:    {0}</value>
+  </data>
+  <data name="Recreated_6691">
+    <value>Thời gian chạy: .NET {0}
+</value>
+  </data>
+  <data name="Recreated_6692">
+    <value>Thời gian chạy: {0}</value>
+  </data>
+  <data name="Recreated_6693">
+    <value>Lưu _Mô-đun ({0})…</value>
+  </data>
+  <data name="Recreated_6694">
+    <value>Lưu _Mô-đun…</value>
+  </data>
+  <data name="Recreated_6695">
+    <value>Lưu tất cả tài nguyên trong Mô-đun vào thư mục…</value>
+  </data>
+  <data name="Recreated_6696">
+    <value>Lưu Assembly thành</value>
+  </data>
+  <data name="Recreated_6697">
+    <value>Lưu BAML</value>
+  </data>
+  <data name="Recreated_6698">
+    <value>Lưu BAML thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6699">
+    <value>Lưu BAML…</value>
+  </data>
+  <data name="Recreated_6700">
+    <value>Lưu mã thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6701">
+    <value>Lưu chưa hoàn tất (đã lưu {0} mục).</value>
+  </data>
+  <data name="Recreated_6702">
+    <value>Lưu thất bại.</value>
+  </data>
+  <data name="Recreated_6703">
+    <value>Lưu thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6704">
+    <value>Lưu IL thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6705">
+    <value>Lưu Mô-đun</value>
+  </data>
+  <data name="Recreated_6706">
+    <value>Lưu Đầu ra</value>
+  </data>
+  <data name="Recreated_6707">
+    <value>Lưu đầu ra thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6708">
+    <value>Lưu thô (thư mục con)…</value>
+  </data>
+  <data name="Recreated_6709">
+    <value>Lưu tài nguyên thô</value>
+  </data>
+  <data name="Recreated_6710">
+    <value>Lưu tài nguyên thô (thư mục con)…</value>
+  </data>
+  <data name="Recreated_6711">
+    <value>Lưu tài nguyên thô…</value>
+  </data>
+  <data name="Recreated_6712">
+    <value>Lưu thô…</value>
+  </data>
+  <data name="Recreated_6713">
+    <value>Lưu tài nguyên</value>
+  </data>
+  <data name="Recreated_6714">
+    <value>Lưu tài nguyên thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6715">
+    <value>Lưu tài nguyên</value>
+  </data>
+  <data name="Recreated_6716">
+    <value>Lưu tài nguyên (thư mục con)</value>
+  </data>
+  <data name="Recreated_6717">
+    <value>Lưu tài nguyên (thư mục con)…</value>
+  </data>
+  <data name="Recreated_6718">
+    <value>Lưu tài nguyên thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6719">
+    <value>Lưu tài nguyên…</value>
+  </data>
+  <data name="Recreated_6720">
+    <value>Lưu tài nguyên…</value>
+  </data>
+  <data name="Recreated_6721">
+    <value>Lưu tài nguyên đã chọn… ({0})</value>
+  </data>
+  <data name="Recreated_6722">
+    <value>Lưu vùng chọn thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6723">
+    <value>Lưu XAML</value>
+  </data>
+  <data name="Recreated_6724">
+    <value>Đã lưu bản xem trước BAML vào {0}</value>
+  </data>
+  <data name="Recreated_6725">
+    <value>Đã lưu mã vào {0}</value>
+  </data>
+  <data name="Recreated_6726">
+    <value>Đã lưu byte hex vào {0}</value>
+  </data>
+  <data name="Recreated_6727">
+    <value>Đã lưu đầu ra ({0}) vào {1}</value>
+  </data>
+  <data name="Recreated_6728">
+    <value>Đã lưu đầu ra vào {0}</value>
+  </data>
+  <data name="Recreated_6729">
+    <value>Đã lưu tài nguyên {0} vào {1}</value>
+  </data>
+  <data name="Recreated_6730">
+    <value>Đã lưu {0:N0} byte vào {1}</value>
+  </data>
+  <data name="Recreated_6731">
+    <value>Đã lưu {0:N0} byte vùng chọn hex vào {1}</value>
+  </data>
+  <data name="Recreated_6732">
+    <value>Đã lưu {0} mục.</value>
+  </data>
+  <data name="Recreated_6733">
+    <value>Đã lưu {0} tệp tài nguyên vào {1}</value>
+  </data>
+  <data name="Recreated_6734">
+    <value>Đã lưu {0} vào {1}</value>
+  </data>
+  <data name="Recreated_6735">
+    <value>Đang lưu {0} vào {1}…</value>
+  </data>
+  <data name="Recreated_6736">
+    <value>Đang lưu {0}…</value>
+  </data>
+  <data name="Recreated_6737">
+    <value>Tỷ lệ trước chỉ mục</value>
+  </data>
+  <data name="Recreated_6738">
+    <value>Quét thư mục: {0}, {1}, Extensions/*/ và DNSPY_EXTENSION_DIRECTORY.</value>
+  </data>
+  <data name="Recreated_6739">
+    <value>Phạm vi:</value>
+  </data>
+  <data name="Recreated_6740">
+    <value>Tìm kiếm "{0}": lỗi — {1}</value>
+  </data>
+  <data name="Recreated_6741">
+    <value>Tìm kiếm "{0}": đạt giới hạn (hiển thị {1:N0} kết quả khớp) trong {2:0} ms</value>
+  </data>
+  <data name="Recreated_6742">
+    <value>Tìm kiếm "{0}": {1} kết quả trong {2:0} ms</value>
+  </data>
+  <data name="Recreated_6743">
+    <value>Tìm trên MSDN: {0}</value>
+  </data>
+  <data name="Recreated_6744">
+    <value>Tìm trên MSDN: {0} ({1})</value>
+  </data>
+  <data name="Recreated_6745">
+    <value>Tài nguyên kết quả tìm kiếm '{0}' không còn tồn tại.</value>
+  </data>
+  <data name="Recreated_6746">
+    <value>Mục tiêu kết quả tìm kiếm 0x{0:X8} không còn tồn tại.</value>
+  </data>
+  <data name="Recreated_6747">
+    <value>Không tìm thấy mục tiêu kết quả tìm kiếm 0x{0:X8} trong {1}.</value>
+  </data>
+  <data name="Recreated_6748">
+    <value>Chọn một phạm vi byte để điền.</value>
+  </data>
+  <data name="Recreated_6749">
+    <value>Chọn thư mục cho dự án đã biên dịch ngược</value>
+  </data>
+  <data name="Recreated_6750">
+    <value>Chọn một phương thức trước.</value>
+  </data>
+  <data name="Recreated_6751">
+    <value>Chọn một phương thức có thân CIL trong Trình khám phá Assembly để thay thân bằng stub.</value>
+  </data>
+  <data name="Recreated_6752">
+    <value>Chọn một phương thức, thuộc tính, trường hoặc sự kiện để sửa kiểu khai báo của nó trong {0}.</value>
+  </data>
+  <data name="Recreated_6753">
+    <value>Chọn một namespace trong Trình khám phá Assembly để đổi tên.</value>
+  </data>
+  <data name="Recreated_6754">
+    <value>Chọn một phần tử tài nguyên trước.</value>
+  </data>
+  <data name="Recreated_6755">
+    <value>Chọn một tài nguyên trong Trình khám phá Assembly để sửa.</value>
+  </data>
+  <data name="Recreated_6756">
+    <value>Chọn một kiểu (hoặc một thành viên của nó) để tạo kiểu lồng nhau.</value>
+  </data>
+  <data name="Recreated_6757">
+    <value>Chọn một kiểu trong Trình khám phá Assembly để nhân bản.</value>
+  </data>
+  <data name="Recreated_6758">
+    <value>Chọn một kiểu trong Trình khám phá Assembly để sửa siêu dữ liệu của nó.</value>
+  </data>
+  <data name="Recreated_6759">
+    <value>Chọn một kiểu hoặc thành viên trong Trình khám phá Assembly để thêm thành viên vào lớp của nó.</value>
+  </data>
+  <data name="Recreated_6760">
+    <value>Chọn một kiểu hoặc thành viên trong Trình khám phá Assembly để sửa mã {0} của nó.</value>
+  </data>
+  <data name="Recreated_6761">
+    <value>Chọn một kiểu hoặc thành viên để sao chép C# đã biên dịch ngược của nó.</value>
+  </data>
+  <data name="Recreated_6762">
+    <value>Chọn một kiểu hoặc thành viên có phương thức được ánh xạ nguồn cho điểm dừng lớp.</value>
+  </data>
+  <data name="Recreated_6763">
+    <value>Chọn một kiểu để tạo {0}.</value>
+  </data>
+  <data name="Recreated_6764">
+    <value>Chọn một {0} trong Trình khám phá Assembly để nhân bản.</value>
+  </data>
+  <data name="Recreated_6765">
+    <value>Chọn một {0} trong Trình khám phá Assembly để sửa siêu dữ liệu của nó.</value>
+  </data>
+  <data name="Recreated_6766">
+    <value>Chọn một {0} để xóa.</value>
+  </data>
+  <data name="Recreated_6767">
+    <value>Chọn một assembly trước khi thêm netmodule.</value>
+  </data>
+  <data name="Recreated_6768">
+    <value>Chọn một assembly trước khi dùng trình biên dịch ngược cổ điển '{0}'.</value>
+  </data>
+  <data name="Recreated_6769">
+    <value>Chọn một tài nguyên .resources nhúng để sửa các phần tử của nó.</value>
+  </data>
+  <data name="Recreated_6770">
+    <value>Chọn byte để lưu.</value>
+  </data>
+  <data name="Recreated_6771">
+    <value>Chọn một hoặc nhiều assembly để đóng.</value>
+  </data>
+  <data name="Recreated_6772">
+    <value>Chọn một hoặc nhiều tài nguyên để lưu.</value>
+  </data>
+  <data name="Recreated_6773">
+    <value>Đã chọn 0x{0:X}..0x{1:X} ({2} byte)</value>
+  </data>
+  <data name="Recreated_6774">
+    <value>Định dạng tuần tự hóa</value>
+  </data>
+  <data name="Recreated_6775">
+    <value>Tên kiểu đã tuần tự hóa</value>
+  </data>
+  <data name="Recreated_6776">
+    <value>Cài đặt được áp dụng trực tiếp khi bạn nhấn OK. Mỗi hồ sơ nhắm tới bề mặt trình xem tương ứng của nó; Mặc định là phương án dự phòng cho mọi bề mặt văn bản khác.</value>
+  </data>
+  <data name="Recreated_6777">
+    <value>Cài đặt do tiện ích mở rộng đóng góp.</value>
+  </data>
+  <data name="Recreated_6778">
+    <value>Tải trang cài đặt '{0}' thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6779">
+    <value>Hiển thị cấu trúc khối</value>
+  </data>
+  <data name="Recreated_6780">
+    <value>Hiển thị mã</value>
+  </data>
+  <data name="Recreated_6781">
+    <value>Hiển thị cột độ lệch</value>
+  </data>
+  <data name="Recreated_6782">
+    <value>Hiển thị hoặc ẩn thanh cuộn ngang và dọc của trình sửa mã có thể chỉnh sửa.</value>
+  </data>
+  <data name="Recreated_6783">
+    <value>Hiển thị hoặc ẩn thanh cuộn ngang và dọc của trình xem tài liệu chỉ đọc.</value>
+  </data>
+  <data name="Recreated_6784">
+    <value>Hiển thị giá trị</value>
+  </data>
+  <data name="Recreated_6785">
+    <value>Hiển thị cột giá trị</value>
+  </data>
+  <data name="Recreated_6786">
+    <value>Hiển thị ảnh có thể cấu hình phía sau trình xem văn bản, REPL, trình sửa mã, cửa sổ đầu ra và trình soạn thảo hex. Ảnh có thể là tệp hoặc thư mục; thêm tiền tố tùy chọn như d|path, l|path hoặc theme=Dark|path vào mục để lọc theo chủ đề.</value>
+  </data>
+  <data name="Recreated_6787">
+    <value>Toán hạng tức thời có dấu</value>
+  </data>
+  <data name="Recreated_6788">
+    <value>Chuyển vị bộ nhớ có dấu</value>
+  </data>
+  <data name="Recreated_6789">
+    <value>Tên đơn giản</value>
+  </data>
+  <data name="Recreated_6790">
+    <value>Tên đơn giản (không có đường dẫn)</value>
+  </data>
+  <data name="Recreated_6791">
+    <value>Kích thước</value>
+  </data>
+  <data name="Recreated_6792">
+    <value>Số hex nhỏ ở dạng thập phân</value>
+  </data>
+  <data name="Recreated_6793">
+    <value>Sắp xếp bảng siêu dữ liệu thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6794">
+    <value>Đã sắp xếp assembly.</value>
+  </data>
+  <data name="Recreated_6795">
+    <value>Đã sắp xếp bảng siêu dữ liệu {0}</value>
+  </data>
+  <data name="Recreated_6796">
+    <value>Dấu cách sau ngoặc bộ nhớ</value>
+  </data>
+  <data name="Recreated_6797">
+    <value>Dấu cách giữa các toán tử cộng bộ nhớ</value>
+  </data>
+  <data name="Recreated_6798">
+    <value>Dấu cách giữa các toán tử nhân bộ nhớ</value>
+  </data>
+  <data name="Recreated_6799">
+    <value>Khoảng cách và bố cục</value>
+  </data>
+  <data name="Recreated_6800">
+    <value>Đang khởi động…</value>
+  </data>
+  <data name="Recreated_6801">
+    <value>Thời gian khởi động: {0:0} ms</value>
+  </data>
+  <data name="Recreated_6802">
+    <value>Dừng thất bại: {0}</value>
+  </data>
+  <data name="Recreated_6803">
+    <value>Đã dừng</value>
+  </data>
+  <data name="Recreated_6804">
+    <value>Đã dừng phiên gỡ lỗi {0}.</value>
+  </data>
+  <data name="Recreated_6805">
+    <value>Hướng kéo giãn</value>
+  </data>
+  <data name="Recreated_6806">
+    <value>Thay thế stub thất bại.</value>
+  </data>
+  <data name="Recreated_6807">
+    <value>Thành công:            {0}</value>
+  </data>
+  <data name="Recreated_6808">
+    <value>Tóm tắt — {0}</value>
+  </data>
+  <data name="Recreated_6809">
+    <value>Kích thước tab (0 = dùng dấu cách)</value>
+  </data>
+  <data name="Recreated_6810">
+    <value>Hàng bảng (ví dụ TypeDef 6 hoặc 0x02000006):</value>
+  </data>
+  <data name="Recreated_6811">
+    <value>Tùy chọn tab, thanh cuộn, thu phóng và tô sáng được cấu hình trên các trang Visual Basic Interactive khác.</value>
+  </data>
+  <data name="Recreated_6812">
+    <value>Không tìm thấy mục tiêu: {0}</value>
+  </data>
+  <data name="Recreated_6813">
+    <value>Hồ sơ mục tiêu</value>
+  </data>
+  <data name="Recreated_6814">
+    <value>Văn bản</value>
+  </data>
+  <data name="Recreated_6815">
+    <value>Trình xem văn bản — Thanh cuộn</value>
+  </data>
+  <data name="Recreated_6816">
+    <value>Tiện ích mở rộng AsmEditor (trình hợp dịch IL) chưa được tải.</value>
+  </data>
+  <data name="Recreated_6817">
+    <value>Không thể phân tích dữ liệu ImageListStreamer.</value>
+  </data>
+  <data name="Recreated_6818">
+    <value>Bản phát hành mới nhất không có thẻ phiên bản.</value>
+  </data>
+  <data name="Recreated_6819">
+    <value>Mô-đun đã tải không có manifest assembly.</value>
+  </data>
+  <data name="Recreated_6820">
+    <value>Dữ liệu tài nguyên không phải là ảnh đã tuần tự hóa.</value>
+  </data>
+  <data name="Recreated_6821">
+    <value>Tài nguyên không phải là vùng chứa .resources hợp lệ.</value>
+  </data>
+  <data name="Recreated_6822">
+    <value>Tiện ích mở rộng Scripting chưa được tải.</value>
+  </data>
+  <data name="Recreated_6823">
+    <value>Kiểm tra cập nhật đã hết thời gian chờ.</value>
+  </data>
+  <data name="Recreated_6824">
+    <value>Có thể có mã trong một assembly nào đó tham chiếu đến trường này. Bạn có chắc muốn xóa trường không?</value>
+  </data>
+  <data name="Recreated_6825">
+    <value>Có thể có mã trong một assembly nào đó tham chiếu đến phương thức này. Bạn có chắc muốn xóa phương thức không?</value>
+  </data>
+  <data name="Recreated_6826">
+    <value>Có thể có mã trong một assembly nào đó tham chiếu đến kiểu này. Bạn có chắc muốn xóa kiểu không?</value>
+  </data>
+  <data name="Recreated_6827">
+    <value>Không có điểm dừng tại dòng hiện tại để bật hoặc tắt.</value>
+  </data>
+  <data name="Recreated_6828">
+    <value>Nút này không có nội dung có thể biên dịch ngược.</value>
+  </data>
+  <data name="Recreated_6829">
+    <value>Đã bật/tắt {0}.{1}</value>
+  </data>
+  <data name="Recreated_6830">
+    <value>Token (thập phân hoặc hex 0x):</value>
+  </data>
+  <data name="Recreated_6831">
+    <value>Không thể ánh xạ token 0x{0:X8} vào tệp này.</value>
+  </data>
+  <data name="Recreated_6832">
+    <value>Không tìm thấy token 0x{0:X8} trong {1}.</value>
+  </data>
+  <data name="Recreated_6833">
+    <value>Token {0} phân giải thành {1} (không có định nghĩa được tải).</value>
+  </data>
+  <data name="Recreated_6834">
+    <value>Token {0} phân giải thành {1}, nhưng không thể mở nó.</value>
+  </data>
+  <data name="Recreated_6835">
+    <value>Trên bên trái</value>
+  </data>
+  <data name="Recreated_6836">
+    <value>Lề trên (%)</value>
+  </data>
+  <data name="Recreated_6837">
+    <value>Trên bên phải</value>
+  </data>
+  <data name="Recreated_6838">
+    <value>TRACE;MY_SYMBOL</value>
+  </data>
+  <data name="Recreated_6839">
+    <value>Màu trong suốt</value>
+  </data>
+  <data name="Recreated_6840">
+    <value>Tham chiếu kiểu: {0}</value>
+  </data>
+  <data name="Recreated_6841">
+    <value>Tham chiếu kiểu: {0} (assembly đích chưa được tải)</value>
+  </data>
+  <data name="Recreated_6842">
+    <value>Tham chiếu Kiểu — {0}</value>
+  </data>
+  <data name="Recreated_6843">
+    <value>Tham chiếu Kiểu: {0}</value>
+  </data>
+  <data name="Recreated_6844">
+    <value>Kiểu:</value>
+  </data>
+  <data name="Recreated_6845">
+    <value>Kiểu: {0}</value>
+  </data>
+  <data name="Recreated_6846">
+    <value>Đã đặt ngôn ngữ giao diện về mặc định của hệ điều hành.</value>
+  </data>
+  <data name="Recreated_6847">
+    <value>Đã đặt ngôn ngữ giao diện thành {0}.</value>
+  </data>
+  <data name="Recreated_6848">
+    <value>Giao diện: Avalonia 12.2.2
+</value>
+  </data>
+  <data name="Recreated_6849">
+    <value>Đã hoàn tác: {0}</value>
+  </data>
+  <data name="Recreated_6850">
+    <value>Không rõ văn hóa: {0}</value>
+  </data>
+  <data name="Recreated_6851">
+    <value>Không rõ ngôn ngữ: {0}</value>
+  </data>
+  <data name="Recreated_6852">
+    <value>Thực thể siêu dữ liệu không xác định.</value>
+  </data>
+  <data name="Recreated_6853">
+    <value>Không rõ chủ đề: {0}</value>
+  </data>
+  <data name="Recreated_6854">
+    <value>Không rõ cửa sổ công cụ: {0}</value>
+  </data>
+  <data name="Recreated_6855">
+    <value>dữ liệu không được hỗ trợ</value>
+  </data>
+  <data name="Recreated_6856">
+    <value>luồng ảnh không được hỗ trợ</value>
+  </data>
+  <data name="Recreated_6857">
+    <value>Chỉ lên</value>
+  </data>
+  <data name="Recreated_6858">
+    <value>Có bản cập nhật: v{0}</value>
+  </data>
+  <data name="Recreated_6859">
+    <value>Bản cập nhật v{0} khả dụng (đã bỏ qua).</value>
+  </data>
+  <data name="Recreated_6860">
+    <value>Bản cập nhật v{0} khả dụng.</value>
+  </data>
+  <data name="Recreated_6861">
+    <value>Đã cập nhật nhãn dấu trang.</value>
+  </data>
+  <data name="Recreated_6862">
+    <value>Đã cập nhật nhãn cho {0} dấu trang.</value>
+  </data>
+  <data name="Recreated_6863">
+    <value>Bộ trang trí chữ hoa</value>
+  </data>
+  <data name="Recreated_6864">
+    <value>Viết hoa tất cả</value>
+  </data>
+  <data name="Recreated_6865">
+    <value>Chữ số hex viết hoa</value>
+  </data>
+  <data name="Recreated_6866">
+    <value>Từ khóa viết hoa</value>
+  </data>
+  <data name="Recreated_6867">
+    <value>Mnemonic viết hoa</value>
+  </data>
+  <data name="Recreated_6868">
+    <value>Tiền tố viết hoa</value>
+  </data>
+  <data name="Recreated_6869">
+    <value>Thanh ghi viết hoa</value>
+  </data>
+  <data name="Recreated_6870">
+    <value>Dùng chữ số thập lục phân viết thường (độ lệch)</value>
+  </data>
+  <data name="Recreated_6871">
+    <value>Dùng chữ số thập lục phân viết thường (giá trị)</value>
+  </data>
+  <data name="Recreated_6872">
+    <value>Dùng IO ánh xạ bộ nhớ khi mở tệp</value>
+  </data>
+  <data name="Recreated_6873">
+    <value>Dùng thao tác giả</value>
+  </data>
+  <data name="Recreated_6874">
+    <value>Giá trị / Chuỗi</value>
+  </data>
+  <data name="Recreated_6875">
+    <value>Định dạng giá trị</value>
+  </data>
+  <data name="Recreated_6876">
+    <value>VB — Nâng cao</value>
+  </data>
+  <data name="Recreated_6877">
+    <value>VB — Chung</value>
+  </data>
+  <data name="Recreated_6878">
+    <value>VB — Thanh cuộn</value>
+  </data>
+  <data name="Recreated_6879">
+    <value>VB — Tab</value>
+  </data>
+  <data name="Recreated_6880">
+    <value>Phiên bản: {0}</value>
+  </data>
+  <data name="Recreated_6881">
+    <value>Độ lệch dọc</value>
+  </data>
+  <data name="Recreated_6882">
+    <value>Visual Basic</value>
+  </data>
+  <data name="Recreated_6883">
+    <value>Visual Basic tương tác</value>
+  </data>
+  <data name="Recreated_6884">
+    <value>Khi tắt (mặc định), tệp được đọc vào bộ nhớ; khi bật, tệp được ánh xạ bộ nhớ khi mở.</value>
+  </data>
+  <data name="Recreated_6885">
+    <value>Toàn bộ mô-đun — {0}</value>
+  </data>
+  <data name="Recreated_6886">
+    <value>Tích hợp Windows Explorer (menu ngữ cảnh "Mở bằng dnSpy")</value>
+  </data>
+  <data name="Recreated_6887">
+    <value>Tích hợp Windows Explorer chỉ được hỗ trợ trên Windows.</value>
+  </data>
+  <data name="Recreated_6888">
+    <value>Glyph ngắt dòng trực quan</value>
+  </data>
+  <data name="Recreated_6889">
+    <value>Bạn đang dùng phiên bản mới nhất (v{0}).</value>
+  </data>
+  <data name="Recreated_6890">
+    <value>{0:N0} byte  ·  Chế độ xem hex</value>
+  </data>
+  <data name="Recreated_6891">
+    <value>{0:N0} dòng  ·  BAML đã biên dịch ngược thành XAML</value>
+  </data>
+  <data name="Recreated_6892">
+    <value>{0:N0} dòng  ·  Tổng quan PE / siêu dữ liệu</value>
+  </data>
+  <data name="Recreated_6893">
+    <value>{0:N0} dòng  ·  Xem trước tài nguyên</value>
+  </data>
+  <data name="Recreated_6894">
+    <value>{0} (hàng siêu dữ liệu {1}; không có định nghĩa khả dụng trong các assembly đã tải).</value>
+  </data>
+  <data name="Recreated_6895">
+    <value>{0} byte</value>
+  </data>
+  <data name="Recreated_6896">
+    <value>Kiểu mã {0}</value>
+  </data>
+  <data name="Recreated_6897">
+    <value>Đã hủy tạo {0}.</value>
+  </data>
+  <data name="Recreated_6898">
+    <value>Đã bỏ qua {0} mục được thả bởi bộ lọc mục kéo thả ({1}).</value>
+  </data>
+  <data name="Recreated_6899">
+    <value>Đã bỏ qua {0} mục được thả bởi bộ lọc mục kéo thả.</value>
+  </data>
+  <data name="Recreated_6900">
+    <value>{0} tiện ích mở rộng ({1} đã bật, {2} đã tắt), {3} thất bại.</value>
+  </data>
+  <data name="Recreated_6901">
+    <value>Đã tải {0} tiện ích mở rộng từ các assembly tiện ích mở rộng tích hợp và thư mục tiện ích mở rộng.</value>
+  </data>
+  <data name="Recreated_6902">
+    <value>{0} thất bại: {1}</value>
+  </data>
+  <data name="Recreated_6903">
+    <value>{0} tệp</value>
+  </data>
+  <data name="Recreated_6904">
+    <value>{0} không có tài nguyên.</value>
+  </data>
+  <data name="Recreated_6905">
+    <value>{0} không có {1}.</value>
+  </data>
+  <data name="Recreated_6906">
+    <value>{0} trong {1}. Lưu assembly để giữ lại thay đổi.</value>
+  </data>
+  <data name="Recreated_6907">
+    <value>Đã chọn {0} Interactive.</value>
+  </data>
+  <data name="Recreated_6908">
+    <value>{0} đã được tải.</value>
+  </data>
+  <data name="Recreated_6909">
+    <value>{0} chỉ có trong bộ nhớ; hãy lưu trước khi tải lại.</value>
+  </data>
+  <data name="Recreated_6910">
+    <value>Tên {0}:</value>
+  </data>
+  <data name="Recreated_6911">
+    <value>{0} tiến trình ({1} .NET) · {2} phiên</value>
+  </data>
+  <data name="Recreated_6912">
+    <value>{0} — Nâng cao</value>
+  </data>
+  <data name="Recreated_6913">
+    <value>{0} — nhị phân, {1} byte</value>
+  </data>
+  <data name="Recreated_6914">
+    <value>{0} — ảnh, {1} byte</value>
+  </data>
+  <data name="Recreated_6915">
+    <value>{0} — ImageListStreamer, {1} ảnh, {2}x{3}</value>
+  </data>
+  <data name="Recreated_6916">
+    <value>{0} — rỗng</value>
+  </data>
+  <data name="Recreated_6917">
+    <value>{0} — Thanh cuộn</value>
+  </data>
+  <data name="Recreated_6918">
+    <value>{0} — ảnh đã tuần tự hóa, {1} byte</value>
+  </data>
+  <data name="Recreated_6919">
+    <value>{0} — chuỗi, {1} ký tự</value>
+  </data>
+  <data name="Recreated_6920">
+    <value>{0} — Tab</value>
+  </data>
+  <data name="Recreated_6921">
+    <value>{0} — văn bản, {1} byte</value>
+  </data>
+  <data name="Recreated_6922">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="Recreated_6923">
+    <value>{0}/{1} tại 0x{2:X}</value>
+  </data>
+  <data name="Recreated_6924">
+    <value>{0}: máy chủ hộp thoại siêu dữ liệu chưa được gắn.</value>
+  </data>
+  <data name="Recreated_6925">
+    <value>{0}: hãy chọn một nút phù hợp trong Trình khám phá Assembly trước.</value>
+  </data>
+  <data name="Recreated_6926">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Recreated_6927">
+    <value>Ngôn ngữ hệ điều hành</value>
+  </data>
+  <data name="Recreated_6928">
+    <value>Trình xem văn bản (Trình xem tài liệu)</value>
+  </data>
+  <data name="Recreated_6929">
+    <value>Cửa sổ Đầu ra (Trình ghi nhật ký)</value>
+  </data>
+  <data name="Recreated_6930">
+    <value>MASM</value>
+  </data>
+  <data name="Recreated_6931">
+    <value>NASM</value>
+  </data>
+  <data name="Recreated_6932">
+    <value>Tối</value>
+  </data>
+  <data name="Recreated_6933">
+    <value>Sáng</value>
+  </data>
+  <data name="Recreated_6934">
+    <value>Xanh</value>
+  </data>
+  <data name="Recreated_6935">
+    <value>Tương phản cao</value>
+  </data>
+  <data name="Recreated_6936">
+    <value>Viết thân trả về True</value>
+  </data>
+  <data name="Recreated_6937">
+    <value>Viết thân trả về False</value>
+  </data>
+  <data name="Recreated_6938">
+    <value>Viết thân rỗng</value>
+  </data>
+  <data name="Recreated_6939">
+    <value>Sao chép thân phương thức</value>
+  </data>
+  <data name="Recreated_6940">
+    <value>Dán thân phương thức</value>
+  </data>
+  <data name="Recreated_6941">
+    <value>DÒNG LỆNH</value>
+  </data>
 </root>
