@@ -77,7 +77,7 @@ public static class DecompilerLanguageUi
     public static string ToDisplayName(this DecompilerLanguage language) => language switch
     {
         DecompilerLanguage.IL => "IL",
-        DecompilerLanguage.Mixed => "IL with C#",
+        DecompilerLanguage.Mixed => Localization.T("IL with C#"),
         DecompilerLanguage.VisualBasic => "VB",
         _ => "C#",
     };
@@ -430,12 +430,12 @@ public sealed class CodeDocumentViewModel : ObservableObject
     {
         CodeDocumentKind.CSharp => "C#",
         CodeDocumentKind.IL => "IL",
-        CodeDocumentKind.Mixed => "IL with C#",
+        CodeDocumentKind.Mixed => Localization.T("IL with C#"),
         CodeDocumentKind.VisualBasic => "VB",
         CodeDocumentKind.Baml => "XAML",
-        CodeDocumentKind.Metadata => "Metadata",
-        CodeDocumentKind.Hex => "Hex",
-        _ => "Text",
+        CodeDocumentKind.Metadata => Localization.T("Metadata"),
+        CodeDocumentKind.Hex => Localization.T("Hex"),
+        _ => Localization.T("Text"),
     };
 
     public bool CanSwitchLanguage => EntityToken != 0 && Kind is CodeDocumentKind.CSharp or CodeDocumentKind.IL or CodeDocumentKind.VisualBasic or CodeDocumentKind.Mixed;
@@ -455,14 +455,14 @@ public sealed class CodeDocumentViewModel : ObservableObject
         get
         {
             if (IsError)
-                return $"Error: {Error}";
+                return string.Format(Localization.T("Error: {0}"), Error);
             return Kind switch
             {
-                CodeDocumentKind.Metadata => $"{LineCount:N0} lines  ·  PE / metadata overview",
-                CodeDocumentKind.Baml => $"{LineCount:N0} lines  ·  BAML decompiled to XAML",
-                CodeDocumentKind.Resource => $"{LineCount:N0} lines  ·  Resource preview",
-                CodeDocumentKind.Hex => $"{(HexDocument?.ByteCount ?? 0):N0} bytes  ·  Hex view",
-                _ => $"Decompiled in {Elapsed.TotalMilliseconds:0} ms  ·  {LineCount:N0} lines",
+                CodeDocumentKind.Metadata => string.Format(Localization.T("{0:N0} lines  ·  PE / metadata overview"), LineCount),
+                CodeDocumentKind.Baml => string.Format(Localization.T("{0:N0} lines  ·  BAML decompiled to XAML"), LineCount),
+                CodeDocumentKind.Resource => string.Format(Localization.T("{0:N0} lines  ·  Resource preview"), LineCount),
+                CodeDocumentKind.Hex => string.Format(Localization.T("{0:N0} bytes  ·  Hex view"), HexDocument?.ByteCount ?? 0),
+                _ => string.Format(Localization.T("Decompiled in {0:0} ms  ·  {1:N0} lines"), Elapsed.TotalMilliseconds, LineCount),
             };
         }
     }
@@ -646,10 +646,10 @@ public sealed class CodeDocumentViewModel : ObservableObject
             if (string.IsNullOrEmpty(FindQuery))
                 return "";
             if (Matches.Count == 0)
-                return "No results";
-            var status = $"{Math.Max(0, ActiveMatchIndex) + 1} of {Matches.Count}";
+                return Localization.T("No results");
+            var status = string.Format(Localization.T("{0} of {1}"), Math.Max(0, ActiveMatchIndex) + 1, Matches.Count);
             if (_isIncrementalSearchActive && _incrementalWrapped)
-                status += _incrementalForward ? " (wrapped to start)" : " (wrapped to end)";
+                status += _incrementalForward ? Localization.T(" (wrapped to start)") : Localization.T(" (wrapped to end)");
             return status;
         }
     }

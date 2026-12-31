@@ -84,7 +84,7 @@ public sealed partial class MainWindowViewModel
         var elevation = ElevationService;
         if (elevation is null || !elevation.IsSupported)
         {
-            ReportRestartFailure("Restart as Administrator is only supported on Windows.", showWarning: true);
+            ReportRestartFailure(Localization.T("Restart as Administrator is only supported on Windows."), showWarning: true);
             return;
         }
         try
@@ -94,7 +94,7 @@ public sealed partial class MainWindowViewModel
                 var canClose = await DocumentSaver.AskUserToSaveIfModifiedAsync(AllDocuments.ToList(), Workspace.Assemblies.ToList());
                 if (!canClose)
                 {
-                    StatusMessage = "Restart as Administrator canceled.";
+                    StatusMessage = Localization.T("Restart as Administrator canceled.");
                     return;
                 }
             }
@@ -112,7 +112,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            ReportRestartFailure("Could not restart as Administrator: " + ex.Message, showWarning: true);
+            ReportRestartFailure(Localization.T("Could not restart as Administrator: ") + ex.Message, showWarning: true);
         }
     }
 
@@ -138,16 +138,16 @@ public sealed partial class MainWindowViewModel
             }
             else
             {
-                StatusMessage = $"Unknown culture: {options.Culture}";
-                Output.Add($"Unknown culture: {options.Culture}", OutputLevel.Warning, "Application");
+                StatusMessage = string.Format(Localization.T("Unknown culture: {0}"), options.Culture);
+                Output.Add(string.Format(Localization.T("Unknown culture: {0}"), options.Culture), OutputLevel.Warning, "Application");
             }
         }
         if (!string.IsNullOrWhiteSpace(options.Theme))
         {
             if (!ApplyTheme(options.Theme))
             {
-                StatusMessage = $"Unknown theme: {options.Theme}";
-                Output.Add($"Unknown theme: {options.Theme}", OutputLevel.Warning, "Application");
+                StatusMessage = string.Format(Localization.T("Unknown theme: {0}"), options.Theme);
+                Output.Add(string.Format(Localization.T("Unknown theme: {0}"), options.Theme), OutputLevel.Warning, "Application");
             }
         }
         if (!string.IsNullOrWhiteSpace(options.Language))
@@ -159,8 +159,8 @@ public sealed partial class MainWindowViewModel
             }
             else
             {
-                StatusMessage = $"Unknown language: {options.Language}";
-                Output.Add($"Unknown language: {options.Language}", OutputLevel.Warning, "Application");
+                StatusMessage = string.Format(Localization.T("Unknown language: {0}"), options.Language);
+                Output.Add(string.Format(Localization.T("Unknown language: {0}"), options.Language), OutputLevel.Warning, "Application");
             }
         }
         if (options.FullScreen is { } fullScreen)
@@ -205,7 +205,7 @@ public sealed partial class MainWindowViewModel
             if (target is not null)
                 await AnalyzeNodeAsync(target);
             else
-                StatusMessage = $"Analyze target not found: {analyze}";
+                StatusMessage = string.Format(Localization.T("Analyze target not found: {0}"), analyze);
         }
         if (options.Find is { Length: > 0 } find)
         {
@@ -215,7 +215,7 @@ public sealed partial class MainWindowViewModel
                 doc.OpenFind();
             }
             else
-                StatusMessage = "Open a document before using --find.";
+                StatusMessage = Localization.T("Open a document before using --find.");
         }
         if (options.ExportDirectory is { Length: > 0 } export)
             await ExportToDirectoryAsync(export);
@@ -241,8 +241,8 @@ public sealed partial class MainWindowViewModel
             if (FindExtension<IDebuggerExtension>() is null)
             {
                 var message = options.DebugAttachPid is { } p
-                    ? $"Cannot attach to process {p}: the Debugger extension is not available."
-                    : $"Cannot attach to process '{options.DebugAttachProcess}': the Debugger extension is not available.";
+                    ? string.Format(Localization.T("Cannot attach to process {0}: the Debugger extension is not available."), p)
+                    : string.Format(Localization.T("Cannot attach to process '{0}': the Debugger extension is not available."), options.DebugAttachProcess);
                 StatusMessage = message;
                 Output.Add(message, OutputLevel.Warning, "Application");
             }
@@ -268,7 +268,7 @@ public sealed partial class MainWindowViewModel
         var item = FindToolWindow(id);
         if (item is null)
         {
-            StatusMessage = $"Unknown tool window: {id}";
+            StatusMessage = string.Format(Localization.T("Unknown tool window: {0}"), id);
             return;
         }
         if (parts.Length == 2)
@@ -295,8 +295,8 @@ public sealed partial class MainWindowViewModel
         var node = FindCliNode(text);
         if (node is null)
         {
-            StatusMessage = $"Target not found: {text}";
-            Output.Add($"Target not found: {text}", OutputLevel.Warning, "Application");
+            StatusMessage = string.Format(Localization.T("Target not found: {0}"), text);
+            Output.Add(string.Format(Localization.T("Target not found: {0}"), text), OutputLevel.Warning, "Application");
             return;
         }
         if (IsEntityNode(node))
@@ -386,7 +386,7 @@ public sealed partial class MainWindowViewModel
             return;
         _startupReported = true;
         var elapsed = StartupProfiler.Elapsed;
-        var message = $"Startup time: {elapsed.TotalMilliseconds:0} ms";
+        var message = string.Format(Localization.T("Startup time: {0:0} ms"), elapsed.TotalMilliseconds);
         StatusMessage = message;
         Output.Add(message, OutputLevel.Info, "Application");
     }
@@ -460,7 +460,7 @@ public sealed partial class MainWindowViewModel
         foreach (var item in InfoBars.Where(b => b.WarningId is not null).ToList())
             InfoBars.Remove(item);
         SaveSettings();
-        StatusMessage = "Cleared all ignored warnings.";
+        StatusMessage = Localization.T("Cleared all ignored warnings.");
         OnPropertyChanged(nameof(HasInfoBars));
     }
 
@@ -469,7 +469,7 @@ public sealed partial class MainWindowViewModel
         _settingsService.Current.IgnoredUpdateVersion = "";
         _settingsService.Current.IgnoredUpdateWarnings.Clear();
         SaveSettings();
-        StatusMessage = "Reset ignored updates and warnings.";
+        StatusMessage = Localization.T("Reset ignored updates and warnings.");
     }
 
     public async Task CheckForUpdatesAsync(bool manual)
@@ -477,32 +477,32 @@ public sealed partial class MainWindowViewModel
         var result = await new UpdateService().CheckForUpdatesAsync();
         if (!result.Success)
         {
-            var msg = $"Update check failed: {result.Error}";
+            var msg = string.Format(Localization.T("Update check failed: {0}"), result.Error);
             StatusMessage = msg;
             Output.Add(msg, OutputLevel.Warning, "Application");
             if (manual)
-                await _dialogs.ShowMessageAsync("Check for Updates", msg, isError: true);
+                await _dialogs.ShowMessageAsync(Localization.T("Check for Updates"), msg, isError: true);
             return;
         }
         var info = result.Info!;
         if (!result.IsNewer)
         {
-            StatusMessage = $"dnSpy Next is up to date (v{UpdateService.CurrentVersion}).";
+            StatusMessage = string.Format(Localization.T("dnSpy Next is up to date (v{0})."), UpdateService.CurrentVersion);
             if (manual)
-                await _dialogs.ShowMessageAsync("Check for Updates", $"You are running the latest version (v{UpdateService.CurrentVersion}).");
+                await _dialogs.ShowMessageAsync(Localization.T("Check for Updates"), string.Format(Localization.T("You are running the latest version (v{0})."), UpdateService.CurrentVersion));
             return;
         }
         LatestAvailableUpdate = info;
         if (string.Equals(_settingsService.Current.IgnoredUpdateVersion, info.Version, StringComparison.OrdinalIgnoreCase))
         {
-            StatusMessage = $"Update v{info.Version} is available (ignored).";
+            StatusMessage = string.Format(Localization.T("Update v{0} is available (ignored)."), info.Version);
             if (manual)
-                await _dialogs.ShowMessageAsync("Check for Updates", $"A newer version v{info.Version} is available.\n{info.HtmlUrl}");
+                await _dialogs.ShowMessageAsync(Localization.T("Check for Updates"), string.Format(Localization.T("A newer version v{0} is available.\n{1}"), info.Version, info.HtmlUrl));
             return;
         }
         ShowUpdateInfoBar(info);
         if (manual)
-            StatusMessage = $"Update v{info.Version} is available.";
+            StatusMessage = string.Format(Localization.T("Update v{0} is available."), info.Version);
     }
 
     private void ShowUpdateInfoBar(UpdateInfo info)
@@ -510,13 +510,13 @@ public sealed partial class MainWindowViewModel
         if (LatestUpdateInfoBar is not null)
             InfoBars.Remove(LatestUpdateInfoBar);
         LatestUpdateInfoBar = AddInfoBar(
-            $"Update available: v{info.Version}",
-            string.IsNullOrWhiteSpace(info.ReleaseName) ? $"A new dnSpyEx release is available ({info.TagName})." : info.ReleaseName,
-            actionText: "Open Release",
+            string.Format(Localization.T("Update available: v{0}"), info.Version),
+            string.IsNullOrWhiteSpace(info.ReleaseName) ? string.Format(Localization.T("A new dnSpyEx release is available ({0})."), info.TagName) : info.ReleaseName,
+            actionText: Localization.T("Open Release"),
             action: OpenLatestReleaseCommand,
             actionParameter: info.HtmlUrl,
             warningId: null,
-            secondaryActionText: "Ignore",
+            secondaryActionText: Localization.T("Ignore"),
             secondaryAction: IgnoreUpdateCommand,
             secondaryActionParameter: info.Version);
     }
@@ -530,8 +530,8 @@ public sealed partial class MainWindowViewModel
             SaveSettings();
             OnPropertyChanged(nameof(CurrentCultureCode));
             StatusMessage = string.IsNullOrEmpty(CultureService.CurrentCode)
-                ? "UI language set to operating system default."
-                : $"UI language set to {CultureService.CurrentCulture.NativeName}.";
+                ? Localization.T("UI language set to operating system default.")
+                : string.Format(Localization.T("UI language set to {0}."), CultureService.CurrentCulture.NativeName);
         }
     }
 
@@ -550,7 +550,7 @@ public sealed partial class MainWindowViewModel
         // Extension load errors surface as dismissible info bars.
         foreach (var error in _extensionHost.LoadErrors.Take(5))
         {
-            AddInfoBar("Extension load error", error.Replace('\n', ' '), warningId: "extension-load:" + error.GetHashCode().ToString("X8"),
+            AddInfoBar(Localization.T("Extension load error"), error.Replace('\n', ' '), warningId: "extension-load:" + error.GetHashCode().ToString("X8"),
                 isError: true);
         }
         if (_settingsService.Current.CheckForUpdatesOnStartup)

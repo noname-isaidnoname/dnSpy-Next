@@ -123,7 +123,7 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                Log("Classic key binding '" + binding.Description + "' failed: " + ex.Message, ExtensionLogLevel.Error);
+                Log(string.Format(Localization.T("Classic key binding '{0}' failed: {1}"), binding.Description, ex.Message), ExtensionLogLevel.Error);
             }
             return true;
         }
@@ -273,7 +273,7 @@ public sealed class ExtensionHost : IExtensionHost
     {
         _legacyDecompilers.Add(descriptor);
         var commandId = "legacy-decompiler:" + descriptor.UniqueGuid.ToString("D") + ":" + descriptor.ExtensionId;
-        var title = "Decompile with " + descriptor.Name;
+        var title = string.Format(Localization.T("Decompile with {0}"), descriptor.Name);
         RegisterCommand(new ExtensionCommand(commandId, title, () =>
         {
             var vm = _owner;
@@ -283,7 +283,7 @@ public sealed class ExtensionHost : IExtensionHost
             var assembly = node?.Assembly ?? vm.CurrentAssembly;
             if (assembly is null)
             {
-                Log("Select an assembly before using the classic decompiler '" + descriptor.Name + "'.", ExtensionLogLevel.Warning);
+                Log(string.Format(Localization.T("Select an assembly before using the classic decompiler '{0}'."), descriptor.Name), ExtensionLogLevel.Warning);
                 return;
             }
             _ = vm.OpenLegacyDecompiledAsync(descriptor, assembly, node);
@@ -497,7 +497,7 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                var message = $"Extension assembly '{name}' is not available: {ex.Message}";
+                var message = string.Format(Localization.T("Extension assembly '{0}' is not available: {1}"), name, ex.Message);
                 _loadErrors.Add(message);
                 Log(message, ExtensionLogLevel.Warning);
             }
@@ -515,7 +515,7 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                var message = $"Could not load extension '{Path.GetFileName(file)}': {ex.Message}";
+                var message = string.Format(Localization.T("Could not load extension '{0}': {1}"), Path.GetFileName(file), ex.Message);
                 _loadErrors.Add(message);
                 Log(message, ExtensionLogLevel.Warning);
             }
@@ -556,7 +556,7 @@ public sealed class ExtensionHost : IExtensionHost
             {
                 if (!Directory.Exists(extra))
                 {
-                    var message = $"Extra extension directory not found: {extra}";
+                    var message = string.Format(Localization.T("Extra extension directory not found: {0}"), extra);
                     _loadErrors.Add(message);
                     Log(message, ExtensionLogLevel.Warning);
                     continue;
@@ -566,7 +566,7 @@ public sealed class ExtensionHost : IExtensionHost
             }
             catch (Exception ex)
             {
-                var message = $"Failed to scan extension directory '{extra}': {ex.Message}";
+                var message = string.Format(Localization.T("Failed to scan extension directory '{0}': {1}"), extra, ex.Message);
                 _loadErrors.Add(message);
                 Log(message, ExtensionLogLevel.Warning);
             }
@@ -601,8 +601,8 @@ public sealed class ExtensionHost : IExtensionHost
         }
         catch (Exception ex)
         {
-            _loadErrors.Add("Classic extension host failed: " + ex.Message);
-            Log("Classic extension host failed: " + ex, ExtensionLogLevel.Warning);
+            _loadErrors.Add(string.Format(Localization.T("Classic extension host failed: {0}"), ex.Message));
+            Log(string.Format(Localization.T("Classic extension host failed: {0}"), ex), ExtensionLogLevel.Warning);
         }
         ContributionsChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -658,23 +658,23 @@ public sealed class ExtensionHost : IExtensionHost
     public string FormatSummary()
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"Loaded extensions: {Extensions.Count}");
+        sb.AppendLine(string.Format(Localization.T("Loaded extensions: {0}"), Extensions.Count));
         if (FailedExtensions.Count > 0)
-            sb.AppendLine($"Failed extensions: {FailedExtensions.Count}");
+            sb.AppendLine(string.Format(Localization.T("Failed extensions: {0}"), FailedExtensions.Count));
         foreach (var extension in Extensions)
         {
             sb.AppendLine();
-            sb.AppendLine($"{extension.Name}  v{extension.Version}  [{extension.Id}]" + (extension.Enabled ? "" : " (disabled)"));
+            sb.AppendLine($"{extension.Name}  v{extension.Version}  [{extension.Id}]" + (extension.Enabled ? "" : Localization.T(" (disabled)")));
             sb.AppendLine($"  {extension.Description}");
             if (!string.IsNullOrEmpty(extension.AssemblyPath))
-                sb.AppendLine($"  Path: {extension.AssemblyPath}");
+                sb.AppendLine(string.Format(Localization.T("  Path: {0}"), extension.AssemblyPath));
             foreach (var feature in extension.Features)
                 sb.AppendLine($"  • {feature.Title} — {feature.Description}");
         }
         if (FailedExtensions.Count > 0)
         {
             sb.AppendLine();
-            sb.AppendLine("Failed extensions:");
+            sb.AppendLine(Localization.T("Failed extensions:"));
             foreach (var failure in FailedExtensions)
                 sb.AppendLine($"  {failure.DisplayText}");
         }

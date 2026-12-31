@@ -79,7 +79,7 @@ public sealed class InAppMcpHost : IAsyncDisposable, IDisposable
             }
         }
         if (_listener is null)
-            throw new InvalidOperationException($"Could not bind MCP HTTP listener on {_requestedHost}:{port}: {lastError?.Message}", lastError);
+            throw new InvalidOperationException(string.Format(Localization.T("Could not bind MCP HTTP listener on {0}:{1}: {2}"), _requestedHost, port, lastError?.Message), lastError);
 
         _cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _resources = new BepInExResources(msg => Log(msg));

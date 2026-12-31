@@ -91,7 +91,7 @@ public sealed partial class MainWindowViewModel
 
     private bool _debuggerInitialized;
     private bool _isDebugBusy;
-    private string _debugStatus = "Debugger extension not loaded.";
+    private string _debugStatus = Localization.T("Debugger extension not loaded.");
     private ProcessSummary? _selectedDebugProcess;
     private DebugSessionInfo? _selectedDebugSession;
 
@@ -1285,7 +1285,7 @@ public sealed partial class MainWindowViewModel
 
     private async Task ShowExtensionsAsync()
     {
-        await _dialogs.ShowMessageAsync("Extensions", _extensionHost.FormatSummary());
+        await _dialogs.ShowMessageAsync(Localization.T("Extensions"), _extensionHost.FormatSummary());
     }
 
     // ---------------------------------------------------------------------
@@ -1326,7 +1326,7 @@ public sealed partial class MainWindowViewModel
         var node = SelectedRenameNode;
         if (node is null || !_assemblyEditor.CanRename(node))
             return false;
-        var newName = await _dialogs.PromptAsync("Rename", $"New name for {node.DisplayName}:", node.Name);
+        var newName = await _dialogs.PromptAsync(Localization.T("Rename"), string.Format(Localization.T("New name for {0}:"), node.DisplayName), node.Name);
         if (string.IsNullOrWhiteSpace(newName) || string.Equals(newName, node.Name, StringComparison.Ordinal))
             return false;
         return await RenameNodeWithNameAsync(node, newName);
@@ -1341,9 +1341,9 @@ public sealed partial class MainWindowViewModel
         var result = _assemblyEditor.Rename(node, newName);
         if (!result.Success)
         {
-            Output.Add($"Rename failed: {result.Error}", OutputLevel.Error);
-            StatusMessage = $"Rename failed: {result.Error}";
-            await _dialogs.ShowMessageAsync("Rename", result.Error ?? "Rename failed.", isError: true);
+            Output.Add(string.Format(Localization.T("Rename failed: {0}"), result.Error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Rename failed: {0}"), result.Error);
+            await _dialogs.ShowMessageAsync(Localization.T("Rename"), result.Error ?? Localization.T("Rename failed."), isError: true);
             return false;
         }
 
@@ -1365,11 +1365,11 @@ public sealed partial class MainWindowViewModel
             AfterBytes = afterBytes,
             BeforeHadInMemoryEdits = metadataBefore.HadInMemoryEdits,
             BeforeWasDirty = metadataBefore.WasDirty,
-            Description = $"Renamed {node.Kind} '{result.OldName}' -> '{result.NewName}'",
+            Description = string.Format(Localization.T("Renamed {0} '{1}' -> '{2}'"), node.Kind, result.OldName, result.NewName),
             BeforeSelection = metadataBeforeSelection,
             AfterSelection = DescribeNode(renamedNode ?? (Explorer.SelectedNode is { IsPlaceholder: false } vm ? vm.Node : null)),
         });
-        var message = $"Renamed {node.Kind} '{result.OldName}' -> '{result.NewName}' in {assembly.Name}. Save the assembly to persist the change.";
+        var message = string.Format(Localization.T("Renamed {0} '{1}' -> '{2}' in {3}. Save the assembly to persist the change."), node.Kind, result.OldName, result.NewName, assembly.Name);
         Output.Add(message, OutputLevel.Success);
         StatusMessage = message;
         OnPropertyChanged(nameof(CurrentAssembly));
@@ -1393,7 +1393,7 @@ public sealed partial class MainWindowViewModel
             SaveAssemblyAsRequested.Invoke(this, EventArgs.Empty);
             return;
         }
-        var path = await _dialogs.PickSaveFileAsync("Save Assembly As", assembly.FileName, assembly.IsExe ? ".exe" : ".dll");
+        var path = await _dialogs.PickSaveFileAsync(Localization.T("Save Assembly As"), assembly.FileName, assembly.IsExe ? ".exe" : ".dll");
         if (string.IsNullOrWhiteSpace(path))
             return;
         await SaveAssemblyToPathAsync(assembly, path);
@@ -1403,23 +1403,23 @@ public sealed partial class MainWindowViewModel
     {
         if (assembly is null || string.IsNullOrWhiteSpace(path))
             return false;
-        SetBusy(true, $"Saving {assembly.Name}…");
-        StatusMessage = $"Saving {assembly.Name} to {path}…";
+        SetBusy(true, string.Format(Localization.T("Saving {0}…"), assembly.Name));
+        StatusMessage = string.Format(Localization.T("Saving {0} to {1}…"), assembly.Name, path);
         try
         {
             await Task.Run(() => _assemblyEditor.SaveAs(assembly, path));
             var full = Path.GetFullPath(path);
-            var message = $"Saved {assembly.Name} to {full}";
+            var message = string.Format(Localization.T("Saved {0} to {1}"), assembly.Name, full);
             Output.Add(message, OutputLevel.Success);
             StatusMessage = message;
             return true;
         }
         catch (Exception ex)
         {
-            var message = $"Save failed: {ex.Message}";
+            var message = string.Format(Localization.T("Save failed: {0}"), ex.Message);
             Output.Add(message, OutputLevel.Error);
             StatusMessage = message;
-            await _dialogs.ShowMessageAsync("Save Assembly As", message, isError: true);
+            await _dialogs.ShowMessageAsync(Localization.T("Save Assembly As"), message, isError: true);
             return false;
         }
         finally
@@ -1432,23 +1432,23 @@ public sealed partial class MainWindowViewModel
     {
         if (assembly is null || string.IsNullOrWhiteSpace(path))
             return false;
-        SetBusy(true, $"Saving {assembly.Name}…");
-        StatusMessage = $"Saving {assembly.Name} to {path}…";
+        SetBusy(true, string.Format(Localization.T("Saving {0}…"), assembly.Name));
+        StatusMessage = string.Format(Localization.T("Saving {0} to {1}…"), assembly.Name, path);
         try
         {
             await Task.Run(() => _assemblyEditor.SaveAs(assembly, path, options));
             var full = Path.GetFullPath(path);
-            var message = $"Saved {assembly.Name} to {full}";
+            var message = string.Format(Localization.T("Saved {0} to {1}"), assembly.Name, full);
             Output.Add(message, OutputLevel.Success);
             StatusMessage = message;
             return true;
         }
         catch (Exception ex)
         {
-            var message = $"Save failed: {ex.Message}";
+            var message = string.Format(Localization.T("Save failed: {0}"), ex.Message);
             Output.Add(message, OutputLevel.Error);
             StatusMessage = message;
-            await _dialogs.ShowMessageAsync("Save Module", message, isError: true);
+            await _dialogs.ShowMessageAsync(Localization.T("Save Module"), message, isError: true);
             return false;
         }
         finally
@@ -1463,7 +1463,7 @@ public sealed partial class MainWindowViewModel
     public IReadOnlyList<LoadedAssembly> GetDirtyAssemblies() =>
         Workspace.Assemblies.Where(a => a.IsDirty).ToList();
 
-    public string SaveModuleMenuHeader => GetDirtyAssemblies().Count > 1 ? "Save _Modules…" : "Save _Module…";
+    public string SaveModuleMenuHeader => GetDirtyAssemblies().Count > 1 ? Localization.T("Save _Modules…") : Localization.T("Save _Module…");
     public AsyncRelayCommand SaveModulesCommand => SaveModuleCommand;
 
     private Task SaveModuleDialogAsync()
@@ -1493,7 +1493,7 @@ public sealed partial class MainWindowViewModel
         {
             if (existing.IsEditableIl && existing.IsModified)
             {
-                var discard = await _dialogs.ConfirmAsync("Edit IL", "Discard unsaved IL changes and reload the IL from the assembly?");
+                var discard = await _dialogs.ConfirmAsync(Localization.T("Edit IL"), Localization.T("Discard unsaved IL changes and reload the IL from the assembly?"));
                 if (!discard)
                 {
                     ActivateDocument(existing);
@@ -1503,8 +1503,8 @@ public sealed partial class MainWindowViewModel
             CloseDocument(existing);
         }
 
-        SetBusy(true, $"Disassembling {assembly.Name}…");
-        StatusMessage = $"Disassembling {assembly.Name} to editable IL…";
+        SetBusy(true, string.Format(Localization.T("Disassembling {0}…"), assembly.Name));
+        StatusMessage = string.Format(Localization.T("Disassembling {0} to editable IL…"), assembly.Name);
         try
         {
             var (result, highlighted) = await Task.Run(() =>
@@ -1516,7 +1516,7 @@ public sealed partial class MainWindowViewModel
             var title = $"{assembly.ModuleName}.il";
             var doc = new CodeDocumentViewModel(
                 assembly, null, 0, CodeDocumentKind.IL, title, "DisassemblyWindow", highlighted, result.Elapsed, result.Error,
-                $"Editable IL — {assembly.Path} (AsmEditor)")
+                string.Format(Localization.T("Editable IL — {0} (AsmEditor)"), assembly.Path))
             {
                 IsEditableIl = true,
             };
@@ -1524,21 +1524,21 @@ public sealed partial class MainWindowViewModel
             ActivateDocument(doc);
             if (result.Error is not null)
             {
-                Output.Add($"Disassembly error for {assembly.Name}: {result.Error}", OutputLevel.Error);
-                StatusMessage = $"Disassembly error: {result.Error}";
+                Output.Add(string.Format(Localization.T("Disassembly error for {0}: {1}"), assembly.Name, result.Error), OutputLevel.Error);
+                StatusMessage = string.Format(Localization.T("Disassembly error: {0}"), result.Error);
             }
             else
             {
-                Output.Add($"Opened editable IL for {assembly.Name} ({doc.LineCount:N0} lines). Use Save IL (Ctrl+S) to assemble and apply changes.", OutputLevel.Info);
-                StatusMessage = $"Editable IL opened — {doc.LineCount:N0} lines. Edit, then Save IL (Ctrl+S).";
+                Output.Add(string.Format(Localization.T("Opened editable IL for {0} ({1:N0} lines). Use Save IL (Ctrl+S) to assemble and apply changes."), assembly.Name, doc.LineCount), OutputLevel.Info);
+                StatusMessage = string.Format(Localization.T("Editable IL opened — {0:N0} lines. Edit, then Save IL (Ctrl+S)."), doc.LineCount);
             }
             RaiseCommandStates();
             return doc;
         }
         catch (Exception ex)
         {
-            Output.Add($"Could not open editable IL: {ex.Message}", OutputLevel.Error);
-            StatusMessage = $"Could not open editable IL: {ex.Message}";
+            Output.Add(string.Format(Localization.T("Could not open editable IL: {0}"), ex.Message), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Could not open editable IL: {0}"), ex.Message);
             return null;
         }
         finally
@@ -1555,7 +1555,7 @@ public sealed partial class MainWindowViewModel
         var ext = _extensionHost.Get<IAsmEditorExtension>();
         if (ext?.ILAssembly is null)
         {
-            var message = "The AsmEditor extension (IL assembler) is not loaded.";
+            var message = Localization.T("The AsmEditor extension (IL assembler) is not loaded.");
             Output.Add(message, OutputLevel.Error);
             StatusMessage = message;
             return false;
@@ -1565,8 +1565,8 @@ public sealed partial class MainWindowViewModel
         var originalPath = assembly.Path;
         var source = doc.EditableText;
         var backupPath = originalPath + ".bak";
-        SetBusy(true, $"Assembling IL for {assembly.Name}…");
-        StatusMessage = "Assembling IL with Microsoft ILAsm 11…";
+        SetBusy(true, string.Format(Localization.T("Assembling IL for {0}…"), assembly.Name));
+        StatusMessage = Localization.T("Assembling IL with Microsoft ILAsm 11…");
         string? stagedFile = null;
         try
         {
@@ -1579,10 +1579,10 @@ public sealed partial class MainWindowViewModel
             {
                 if (File.Exists(tempOutput))
                     File.Delete(tempOutput);
-                var error = result.Error ?? "IL assembly failed.";
-                Output.Add($"IL assembly failed: {error}", OutputLevel.Error);
-                StatusMessage = $"IL assembly failed: {error}";
-                await _dialogs.ShowMessageAsync("Edit IL", "IL assembly failed:\n\n" + error, isError: true);
+                var error = result.Error ?? Localization.T("IL assembly failed.");
+                Output.Add(string.Format(Localization.T("IL assembly failed: {0}"), error), OutputLevel.Error);
+                StatusMessage = string.Format(Localization.T("IL assembly failed: {0}"), error);
+                await _dialogs.ShowMessageAsync(Localization.T("Edit IL"), string.Format(Localization.T("IL assembly failed:\n\n{0}"), error), isError: true);
                 return false;
             }
             stagedFile = tempOutput;
@@ -1605,14 +1605,14 @@ public sealed partial class MainWindowViewModel
                 // Restore the pre-edit binary so the user never loses a working assembly.
                 if (File.Exists(backupPath))
                     File.Copy(backupPath, originalPath, overwrite: true);
-                var message = $"Assembled IL could not be loaded. Restored backup from {backupPath}.";
+                var message = string.Format(Localization.T("Assembled IL could not be loaded. Restored backup from {0}."), backupPath);
                 Output.Add(message, OutputLevel.Error);
                 StatusMessage = message;
-                await _dialogs.ShowMessageAsync("Edit IL", message, isError: true);
+                await _dialogs.ShowMessageAsync(Localization.T("Edit IL"), message, isError: true);
                 return false;
             }
             var newAssembly = Workspace.FindByPath(originalPath);
-            var okMessage = $"Assembled and applied IL to {Path.GetFileName(originalPath)} ({result.Elapsed.TotalMilliseconds:0} ms). Backup: {Path.GetFileName(backupPath)}";
+            var okMessage = string.Format(Localization.T("Assembled and applied IL to {0} ({1:0} ms). Backup: {2}"), Path.GetFileName(originalPath), result.Elapsed.TotalMilliseconds, Path.GetFileName(backupPath));
             Output.Add(okMessage, OutputLevel.Success);
             StatusMessage = okMessage;
             if (newAssembly is not null)
@@ -1625,10 +1625,10 @@ public sealed partial class MainWindowViewModel
             {
                 try { File.Delete(stagedFile); } catch { }
             }
-            var message = $"Save IL failed: {ex.Message}";
+            var message = string.Format(Localization.T("Save IL failed: {0}"), ex.Message);
             Output.Add(message, OutputLevel.Error);
             StatusMessage = message;
-            await _dialogs.ShowMessageAsync("Edit IL", message, isError: true);
+            await _dialogs.ShowMessageAsync(Localization.T("Edit IL"), message, isError: true);
             return false;
         }
         finally
@@ -1883,7 +1883,7 @@ public sealed partial class MainWindowViewModel
         var target = ResolveCodeEditTarget(requireMember: false);
         if (target is null)
         {
-            StatusMessage = $"Select a type or member in Assembly Explorer to edit its {CodeLanguageName(language)} code.";
+            StatusMessage = string.Format(Localization.T("Select a type or member in Assembly Explorer to edit its {0} code."), CodeLanguageName(language));
             return Task.CompletedTask;
         }
         CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, null, false, "", null, Language: language));
@@ -1895,7 +1895,7 @@ public sealed partial class MainWindowViewModel
         var target = ResolveCodeEditTarget(requireMember: true);
         if (target is null)
         {
-            StatusMessage = $"Select a method, property, field or event to edit its declaring type in {CodeLanguageName(language)}.";
+            StatusMessage = string.Format(Localization.T("Select a method, property, field or event to edit its declaring type in {0}."), CodeLanguageName(language));
             return Task.CompletedTask;
         }
         int lineOffset = 0;
@@ -1915,7 +1915,7 @@ public sealed partial class MainWindowViewModel
         var target = ResolveCodeEditTarget(requireMember: false);
         if (target is null)
         {
-            StatusMessage = "Select a type or member in Assembly Explorer to add members to its class.";
+            StatusMessage = Localization.T("Select a type or member in Assembly Explorer to add members to its class.");
             return Task.CompletedTask;
         }
         CodeEditRequested?.Invoke(this, new CodeEditRequest(target.Value.Assembly, target.Value.TypeToken, null, false, "", null, AddMembersOnly: true, Language: language));
@@ -1927,7 +1927,7 @@ public sealed partial class MainWindowViewModel
         var assembly = CurrentAssembly;
         if (assembly is null)
         {
-            StatusMessage = "Open an assembly before adding a class.";
+            StatusMessage = Localization.T("Open an assembly before adding a class.");
             return Task.CompletedTask;
         }
         var ns = "";
@@ -1978,7 +1978,7 @@ public sealed partial class MainWindowViewModel
         var others = Workspace.Assemblies.Where(a => !ReferenceEquals(a, doc.Assembly)).ToList();
         var assembly = doc.Assembly;
         var textSnapshot = doc.Text;
-        StatusMessage = "Resolving symbol…";
+        StatusMessage = Localization.T("Resolving symbol…");
         SymbolNavigationTarget? target;
         try
         {
@@ -1986,18 +1986,18 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Go to definition failed: {ex.Message}";
+            StatusMessage = string.Format(Localization.T("Go to definition failed: {0}"), ex.Message);
             return false;
         }
         if (target is null)
         {
-            StatusMessage = "No definition found for the symbol under the cursor.";
+            StatusMessage = Localization.T("No definition found for the symbol under the cursor.");
             return false;
         }
         if (target.SameDocument && target.CaretLine > 0)
         {
             doc.RequestCaretMove(target.CaretLine, target.CaretColumn > 0 ? target.CaretColumn : 1);
-            StatusMessage = $"Go to definition: {target.DisplayName ?? "local/parameter"} (line {target.CaretLine})";
+            StatusMessage = string.Format(Localization.T("Go to definition: {0} (line {1})"), target.DisplayName ?? Localization.T("local/parameter"), target.CaretLine);
             return true;
         }
 
@@ -2011,7 +2011,7 @@ public sealed partial class MainWindowViewModel
                 var loaded = Workspace.FindByPath(runtimePath);
                 if (loaded is null)
                 {
-                    StatusMessage = $"Loading {Path.GetFileName(runtimePath)}…";
+                    StatusMessage = string.Format(Localization.T("Loading {0}…"), Path.GetFileName(runtimePath));
                     var token = target.TargetToken;
                     var runtimeLoadOptions = CreateAssemblyLoadOptions();
                     var loadResult = await Task.Run(() =>
@@ -2037,13 +2037,13 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Go to definition failed: {ex.Message}";
+                StatusMessage = string.Format(Localization.T("Go to definition failed: {0}"), ex.Message);
                 return false;
             }
         }
         if (resolvedAssembly is null || resolvedNode is null)
         {
-            StatusMessage = "No definition found for the symbol under the cursor.";
+            StatusMessage = Localization.T("No definition found for the symbol under the cursor.");
             return false;
         }
         if (resolvedNode is not null)
@@ -2056,10 +2056,10 @@ public sealed partial class MainWindowViewModel
                 forceNewTab: newTab, revealTokenOverride: revealTokenOverride);
             if (opened is null)
                 return false;
-            StatusMessage = $"Go to definition: {target.DisplayName ?? resolvedNode.DisplayName}";
+            StatusMessage = string.Format(Localization.T("Go to definition: {0}"), target.DisplayName ?? resolvedNode.DisplayName);
             return true;
         }
-        StatusMessage = "No definition found for the symbol under the cursor.";
+        StatusMessage = Localization.T("No definition found for the symbol under the cursor.");
         return false;
     }
 
@@ -2071,7 +2071,7 @@ public sealed partial class MainWindowViewModel
         ClearAllNavigationHistories();
         AssemblyTreeNode? node = typeToken is { } token ? assembly.FindNodeByToken(token) : null;
         Explorer.ReplaceAssembly(assembly, node);
-        var message = $"Applied C# changes to {assembly.Name}. Save the assembly (File → Save Assembly As…, Ctrl+Shift+S) to persist them.";
+        var message = string.Format(Localization.T("Applied C# changes to {0}. Save the assembly (File → Save Assembly As…, Ctrl+Shift+S) to persist them."), assembly.Name);
         Output.Add(message, OutputLevel.Success);
         StatusMessage = message;
         OnPropertyChanged(nameof(CurrentAssembly));
@@ -2103,17 +2103,17 @@ public sealed partial class MainWindowViewModel
     {
         assembly ??= ResolveConversionAssembly();
         if (assembly is null)
-            return Task.FromResult(MetadataEditResult.Fail("No module is selected."));
+            return Task.FromResult(MetadataEditResult.Fail(Localization.T("No module is selected.")));
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(assembly.Tree);
         var result = _metadataEditor.ConvertNetModuleToAssembly(assembly);
         if (!result.Success)
         {
-            Output.Add($"Convert to assembly failed: {result.Error}", OutputLevel.Error);
-            StatusMessage = $"Convert to assembly failed: {result.Error}";
+            Output.Add(string.Format(Localization.T("Convert to assembly failed: {0}"), result.Error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Convert to assembly failed: {0}"), result.Error);
             return Task.FromResult(result);
         }
-        CompleteMetadataEdit(assembly, result, before, $"Converted netmodule '{assembly.ModuleName}' to an assembly", selection);
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Converted netmodule '{0}' to an assembly"), assembly.ModuleName), selection);
         return Task.FromResult(result);
     }
 
@@ -2123,17 +2123,17 @@ public sealed partial class MainWindowViewModel
     {
         assembly ??= ResolveConversionAssembly();
         if (assembly is null)
-            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+            return Task.FromResult(MetadataEditResult.Fail(Localization.T("No assembly is selected.")));
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(assembly.Tree);
         var result = _metadataEditor.ConvertAssemblyToNetModule(assembly);
         if (!result.Success)
         {
-            Output.Add($"Convert to netmodule failed: {result.Error}", OutputLevel.Error);
-            StatusMessage = $"Convert to netmodule failed: {result.Error}";
+            Output.Add(string.Format(Localization.T("Convert to netmodule failed: {0}"), result.Error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Convert to netmodule failed: {0}"), result.Error);
             return Task.FromResult(result);
         }
-        CompleteMetadataEdit(assembly, result, before, $"Converted assembly '{assembly.Assembly?.Name}' to a netmodule", selection);
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Converted assembly '{0}' to a netmodule"), assembly.Assembly?.Name), selection);
         return Task.FromResult(result);
     }
 
@@ -2143,24 +2143,24 @@ public sealed partial class MainWindowViewModel
     {
         targetAssembly ??= ResolveConversionAssembly();
         if (targetAssembly is null)
-            return MetadataEditResult.Fail("No assembly is selected.");
+            return MetadataEditResult.Fail(Localization.T("No assembly is selected."));
         var before = CaptureMetadataBefore(targetAssembly);
         var selection = DescribeNode(targetAssembly.Tree);
         var result = _metadataEditor.MergeWithAssembly(targetAssembly, sourceModuleBytes, sourcePdbBytes);
         if (!result.Success)
         {
-            Output.Add($"Merge failed: {result.Error}", OutputLevel.Error);
-            StatusMessage = $"Merge failed: {result.Error}";
+            Output.Add(string.Format(Localization.T("Merge failed: {0}"), result.Error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Merge failed: {0}"), result.Error);
             return result;
         }
-        CompleteMetadataEdit(targetAssembly, result, before, result.FullName ?? "Merged with assembly", selection);
+        CompleteMetadataEdit(targetAssembly, result, before, result.FullName ?? Localization.T("Merged with assembly"), selection);
         return result;
     }
 
     public async Task<MetadataEditResult> MergeWithAssemblyAsync(LoadedAssembly? targetAssembly, string sourcePath)
     {
         if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
-            return MetadataEditResult.Fail($"Merge source file not found: {sourcePath}");
+            return MetadataEditResult.Fail(string.Format(Localization.T("Merge source file not found: {0}"), sourcePath));
         var sourceBytes = await File.ReadAllBytesAsync(sourcePath);
         var pdbBytes = ModuleMerger.TryReadPdb(sourceBytes, sourcePath);
         return await MergeWithAssemblyAsync(targetAssembly, sourceBytes, pdbBytes);
@@ -2172,17 +2172,17 @@ public sealed partial class MainWindowViewModel
         if (target is null)
             return;
         string[]? files;
-        try { files = await _dialogs.PickFilesAsync("Merge with Assembly"); }
+        try { files = await _dialogs.PickFilesAsync(Localization.T("Merge with Assembly")); }
         catch (Exception ex)
         {
-            StatusMessage = $"Merge failed: {ex.Message}";
+            StatusMessage = string.Format(Localization.T("Merge failed: {0}"), ex.Message);
             return;
         }
         if (files is null || files.Length == 0)
             return;
         var result = await MergeWithAssemblyAsync(target, files[0]);
         if (!result.Success)
-            await _dialogs.ShowMessageAsync("Merge with Assembly", result.Error ?? "Merge failed.", isError: true);
+            await _dialogs.ShowMessageAsync(Localization.T("Merge with Assembly"), result.Error ?? Localization.T("Merge failed."), isError: true);
     }
 
     private Task EditAssemblyAttributesCodeAsync() => EditAssemblyAttributesCodeAsync(DecompilerLanguage.CSharp);
@@ -2193,7 +2193,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
         {
-            StatusMessage = "Open an assembly before editing its assembly attributes.";
+            StatusMessage = Localization.T("Open an assembly before editing its assembly attributes.");
             return Task.CompletedTask;
         }
         CodeEditRequested?.Invoke(this, new CodeEditRequest(assembly, 0, null, false, "", null, EditAssembly: true, Language: language));
@@ -2210,19 +2210,19 @@ public sealed partial class MainWindowViewModel
     {
         assembly ??= ResolveMetadataAssembly();
         if (assembly is null)
-            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+            return Task.FromResult(MetadataEditResult.Fail(Localization.T("No assembly is selected.")));
         if (options is null)
-            return Task.FromResult(MetadataEditResult.Fail("NetModule options are required."));
+            return Task.FromResult(MetadataEditResult.Fail(Localization.T("NetModule options are required.")));
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(assembly.Tree);
         var result = _metadataEditor.AddNewNetModuleToAssembly(assembly, options);
         if (!result.Success)
         {
-            Output.Add($"Add netmodule failed: {result.Error}", OutputLevel.Error);
-            StatusMessage = $"Add netmodule failed: {result.Error}";
+            Output.Add(string.Format(Localization.T("Add netmodule failed: {0}"), result.Error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Add netmodule failed: {0}"), result.Error);
             return Task.FromResult(result);
         }
-        CompleteMetadataEdit(assembly, result, before, $"Added netmodule '{options.Name}' to assembly '{assembly.Name}'", selection);
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Added netmodule '{0}' to assembly '{1}'"), options.Name, assembly.Name), selection);
         return Task.FromResult(result);
     }
 
@@ -2231,7 +2231,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly?.Assembly is null)
         {
-            StatusMessage = "Select an assembly before adding a netmodule.";
+            StatusMessage = Localization.T("Select an assembly before adding a netmodule.");
             return;
         }
         if (NetModuleOptionsDialogRequested is not null)
@@ -2239,7 +2239,7 @@ public sealed partial class MainWindowViewModel
             NetModuleOptionsDialogRequested.Invoke(this, new NetModuleOptionsDialogRequest(assembly));
             return;
         }
-        var name = await _dialogs.PromptAsync("Add New NetModule", "NetModule name:", "MyNetModule.netmodule", "Simple name");
+        var name = await _dialogs.PromptAsync(Localization.T("Add New NetModule"), Localization.T("NetModule name:"), "MyNetModule.netmodule", Localization.T("Simple name"));
         if (string.IsNullOrWhiteSpace(name))
             return;
         await AddNewNetModuleToAssemblyAsync(assembly, name!.Trim(), Guid.NewGuid());
@@ -2249,17 +2249,17 @@ public sealed partial class MainWindowViewModel
     {
         assembly ??= ResolveMetadataAssembly();
         if (assembly is null)
-            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+            return Task.FromResult(MetadataEditResult.Fail(Localization.T("No assembly is selected.")));
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(assembly.Tree);
         var result = _metadataEditor.AddExistingNetModuleToAssembly(assembly, netModulePath);
         if (!result.Success)
         {
-            Output.Add($"Add existing netmodule failed: {result.Error}", OutputLevel.Error);
-            StatusMessage = $"Add existing netmodule failed: {result.Error}";
+            Output.Add(string.Format(Localization.T("Add existing netmodule failed: {0}"), result.Error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Add existing netmodule failed: {0}"), result.Error);
             return Task.FromResult(result);
         }
-        CompleteMetadataEdit(assembly, result, before, $"Added netmodule '{Path.GetFileName(netModulePath)}' to assembly '{assembly.Name}'", selection);
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Added netmodule '{0}' to assembly '{1}'"), Path.GetFileName(netModulePath), assembly.Name), selection);
         return Task.FromResult(result);
     }
 
@@ -2268,21 +2268,21 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly?.Assembly is null)
         {
-            StatusMessage = "Select an assembly before adding a netmodule.";
+            StatusMessage = Localization.T("Select an assembly before adding a netmodule.");
             return;
         }
         string[]? files;
-        try { files = await _dialogs.PickFilesAsync("Add Existing NetModule"); }
+        try { files = await _dialogs.PickFilesAsync(Localization.T("Add Existing NetModule")); }
         catch (Exception ex)
         {
-            StatusMessage = $"Add existing netmodule failed: {ex.Message}";
+            StatusMessage = string.Format(Localization.T("Add existing netmodule failed: {0}"), ex.Message);
             return;
         }
         if (files is null || files.Length == 0)
             return;
         var result = await AddExistingNetModuleToAssemblyAsync(assembly, files[0]);
         if (!result.Success)
-            await _dialogs.ShowMessageAsync("Add Existing NetModule", result.Error ?? "Add netmodule failed.", isError: true);
+            await _dialogs.ShowMessageAsync(Localization.T("Add Existing NetModule"), result.Error ?? Localization.T("Add netmodule failed."), isError: true);
     }
 
     private AssemblyTreeNode? ResolveRemovableNetModuleNode()
@@ -2299,17 +2299,17 @@ public sealed partial class MainWindowViewModel
     {
         assembly ??= ResolveMetadataAssembly();
         if (assembly is null)
-            return Task.FromResult(MetadataEditResult.Fail("No assembly is selected."));
+            return Task.FromResult(MetadataEditResult.Fail(Localization.T("No assembly is selected.")));
         var before = CaptureMetadataBefore(assembly);
         var selection = DescribeNode(assembly.Tree);
         var result = _metadataEditor.RemoveNetModuleFromAssembly(assembly, moduleName);
         if (!result.Success)
         {
-            Output.Add($"Remove netmodule failed: {result.Error}", OutputLevel.Error);
-            StatusMessage = $"Remove netmodule failed: {result.Error}";
+            Output.Add(string.Format(Localization.T("Remove netmodule failed: {0}"), result.Error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Remove netmodule failed: {0}"), result.Error);
             return Task.FromResult(result);
         }
-        CompleteMetadataEdit(assembly, result, before, $"Removed netmodule '{moduleName}' from assembly '{assembly.Name}'", selection);
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Removed netmodule '{0}' from assembly '{1}'"), moduleName, assembly.Name), selection);
         return Task.FromResult(result);
     }
 
@@ -2322,7 +2322,7 @@ public sealed partial class MainWindowViewModel
         if (!await DocumentSaver.AskUserToSaveIfModifiedAsync(
                 AllDocuments.Where(d => ReferenceEquals(d.Assembly, assembly)).ToList(), new[] { assembly }))
             return;
-        if (!await _dialogs.ConfirmAsync("Remove NetModule", $"Remove netmodule '{module.Name}' from assembly '{assembly.Name}'?"))
+        if (!await _dialogs.ConfirmAsync(Localization.T("Remove NetModule"), string.Format(Localization.T("Remove netmodule '{0}' from assembly '{1}'?"), module.Name, assembly.Name)))
             return;
         await RemoveNetModuleFromAssemblyAsync(assembly, module.Name?.String ?? node.Name);
     }
@@ -2531,7 +2531,7 @@ public sealed partial class MainWindowViewModel
             return false;
         if (IlInstructionsDialogRequested is null)
         {
-            StatusMessage = "IL Instructions dialog host is not attached.";
+            StatusMessage = Localization.T("IL Instructions dialog host is not attached.");
             return false;
         }
         var before = CaptureMetadataBefore(node.Assembly);
@@ -2558,7 +2558,7 @@ public sealed partial class MainWindowViewModel
         var node = ResolveMethodBodyNode();
         if (node is null)
         {
-            StatusMessage = "Select a method with a CIL body in Assembly Explorer to edit its IL instructions.";
+            StatusMessage = Localization.T("Select a method with a CIL body in Assembly Explorer to edit its IL instructions.");
             return Task.CompletedTask;
         }
         RequestIlInstructions(node);
@@ -2570,9 +2570,9 @@ public sealed partial class MainWindowViewModel
     {
         if (!result.Success)
         {
-            var error = result.Error ?? "IL edit failed.";
-            Output.Add($"Edit IL instructions failed: {error}", OutputLevel.Error);
-            StatusMessage = $"Edit IL instructions failed: {error}";
+            var error = result.Error ?? Localization.T("IL edit failed.");
+            Output.Add(string.Format(Localization.T("Edit IL instructions failed: {0}"), error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Edit IL instructions failed: {0}"), error);
             return Task.CompletedTask;
         }
         var assembly = request.Assembly;
@@ -2583,7 +2583,7 @@ public sealed partial class MainWindowViewModel
             ? new NodeSelection(kind, request.SelectionToken, request.SelectionFullName, request.SelectionName)
             : null;
         var meta = new MetadataEditResult(true, null, result.MethodToken, result.MethodFullName, result.EditedBytes);
-        CompleteMetadataEdit(assembly, meta, before, $"Edited IL body of {result.MethodFullName}", selection);
+        CompleteMetadataEdit(assembly, meta, before, string.Format(Localization.T("Edited IL body of {0}"), result.MethodFullName), selection);
         return Task.CompletedTask;
     }
 
@@ -2599,7 +2599,7 @@ public sealed partial class MainWindowViewModel
             node = null;
         if (node is null)
         {
-            StatusMessage = "Select a method with a CIL body in Assembly Explorer to replace its body with a stub.";
+            StatusMessage = Localization.T("Select a method with a CIL body in Assembly Explorer to replace its body with a stub.");
             return Task.CompletedTask;
         }
         var assembly = node.Assembly;
@@ -2609,13 +2609,13 @@ public sealed partial class MainWindowViewModel
         var result = MethodBodyCommands.ReplaceMethodBodyWithStub(assembly, node.Token, kind);
         if (!result.Success)
         {
-            var error = result.Error ?? "Stub replacement failed.";
-            Output.Add($"Replace method body failed: {error}", OutputLevel.Error);
-            StatusMessage = $"Replace method body failed: {error}";
+            var error = result.Error ?? Localization.T("Stub replacement failed.");
+            Output.Add(string.Format(Localization.T("Replace method body failed: {0}"), error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Replace method body failed: {0}"), error);
             return Task.CompletedTask;
         }
         var meta = new MetadataEditResult(true, null, result.MethodToken, result.MethodFullName, result.EditedBytes);
-        CompleteMetadataEdit(assembly, meta, before, $"Replaced method body of {display} with {kind} stub", selection);
+        CompleteMetadataEdit(assembly, meta, before, string.Format(Localization.T("Replaced method body of {0} with {1} stub"), display, kind), selection);
         return Task.CompletedTask;
     }
 
@@ -2708,7 +2708,7 @@ public sealed partial class MainWindowViewModel
         ActiveMetadataViewModel = vm;
         if (MetadataDialogRequested is null)
         {
-            StatusMessage = $"{vm.Title}: metadata dialog host is not attached.";
+            StatusMessage = string.Format(Localization.T("{0}: metadata dialog host is not attached."), vm.Title);
             return;
         }
         MetadataDialogRequested.Invoke(this, new MetadataDialogRequest(assembly, vm));
@@ -2823,7 +2823,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
         {
-            StatusMessage = "Open an assembly before editing its module metadata.";
+            StatusMessage = Localization.T("Open an assembly before editing its module metadata.");
             return Task.CompletedTask;
         }
         RequestMetadataDialog(MetadataEditorViewModel.ForEditModule(assembly, ResolveMetadataNode()?.Module), assembly);
@@ -2835,7 +2835,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
             return;
-        var files = await _dialogs.PickFilesAsync("Create File Resource");
+        var files = await _dialogs.PickFilesAsync(Localization.T("Create File Resource"));
         if (files is null || files.Length == 0)
             return;
         foreach (var file in files)
@@ -2849,7 +2849,7 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex)
             {
-                await _dialogs.ShowMessageAsync("Create File Resource", $"Error reading files: {ex.Message}", isError: true);
+                await _dialogs.ShowMessageAsync(Localization.T("Create File Resource"), string.Format(Localization.T("Error reading files: {0}"), ex.Message), isError: true);
                 return;
             }
             var before = CaptureMetadataBefore(assembly);
@@ -2862,13 +2862,13 @@ public sealed partial class MainWindowViewModel
             }, ResolveMetadataNode()?.Module);
             if (!result.Success)
             {
-                var error = result.Error ?? "Create Resource failed.";
-                Output.Add($"Create File Resource failed: {error}", OutputLevel.Error);
-                StatusMessage = $"Create File Resource failed: {error}";
-                await _dialogs.ShowMessageAsync("Create File Resource", error, isError: true);
+                var error = result.Error ?? Localization.T("Create Resource failed.");
+                Output.Add(string.Format(Localization.T("Create File Resource failed: {0}"), error), OutputLevel.Error);
+                StatusMessage = string.Format(Localization.T("Create File Resource failed: {0}"), error);
+                await _dialogs.ShowMessageAsync(Localization.T("Create File Resource"), error, isError: true);
                 return;
             }
-            CompleteMetadataEdit(assembly, result, before, $"Created resource '{name}'", null);
+            CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Created resource '{0}'"), name), null);
         }
     }
 
@@ -2909,7 +2909,7 @@ public sealed partial class MainWindowViewModel
         }
         if (node is null || node.MetadataObject is not Resource resource)
         {
-            StatusMessage = "Select a resource in Assembly Explorer to edit it.";
+            StatusMessage = Localization.T("Select a resource in Assembly Explorer to edit it.");
             return;
         }
         RequestMetadataDialog(MetadataEditorViewModel.ForEditResource(node.Assembly, resource.Name?.String ?? node.Name, node.Module), node.Assembly);
@@ -2920,7 +2920,7 @@ public sealed partial class MainWindowViewModel
         var node = ResolveNamespaceNode();
         if (node is null)
         {
-            StatusMessage = "Select a namespace in Assembly Explorer to rename it.";
+            StatusMessage = Localization.T("Select a namespace in Assembly Explorer to rename it.");
             return Task.CompletedTask;
         }
         RequestMetadataDialog(MetadataEditorViewModel.ForEditNamespace(node.Assembly, node.FullName ?? node.Name, node.Module), node.Assembly);
@@ -2941,13 +2941,13 @@ public sealed partial class MainWindowViewModel
         var result = _metadataEditor.MoveTypesToEmptyNamespace(assembly, ns, node.Module);
         if (!result.Success)
         {
-            var error = result.Error ?? "Move types failed.";
-            Output.Add($"Move Types failed: {error}", OutputLevel.Error);
-            StatusMessage = $"Move Types failed: {error}";
-            await _dialogs.ShowMessageAsync("Move Types to Empty Namespace", error, isError: true);
+            var error = result.Error ?? Localization.T("Move types failed.");
+            Output.Add(string.Format(Localization.T("Move Types failed: {0}"), error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Move Types failed: {0}"), error);
+            await _dialogs.ShowMessageAsync(Localization.T("Move Types to Empty Namespace"), error, isError: true);
             return;
         }
-        CompleteMetadataEdit(assembly, result, before, $"Moved types from '{ns}' to the global namespace", selection);
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Moved types from '{0}' to the global namespace"), ns), selection);
     }
 
     private async Task DeleteNamespaceAsync()
@@ -2967,13 +2967,13 @@ public sealed partial class MainWindowViewModel
         var result = _metadataEditor.DeleteNamespace(assembly, ns, node.Module);
         if (!result.Success)
         {
-            var error = result.Error ?? "Delete Namespace failed.";
-            Output.Add($"Delete Namespace failed: {error}", OutputLevel.Error);
-            StatusMessage = $"Delete Namespace failed: {error}";
-            await _dialogs.ShowMessageAsync("Delete Namespace", error, isError: true);
+            var error = result.Error ?? Localization.T("Delete Namespace failed.");
+            Output.Add(string.Format(Localization.T("Delete Namespace failed: {0}"), error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Delete Namespace failed: {0}"), error);
+            await _dialogs.ShowMessageAsync(Localization.T("Delete Namespace"), error, isError: true);
             return;
         }
-        CompleteMetadataEdit(assembly, result, before, $"Deleted namespace '{ns}'", selection);
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Deleted namespace '{0}'"), ns), selection);
     }
 
     private Task CreateTypeAsync()
@@ -2981,7 +2981,7 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
         {
-            StatusMessage = "Open an assembly before creating a type.";
+            StatusMessage = Localization.T("Open an assembly before creating a type.");
             return Task.CompletedTask;
         }
         var ns = ResolveNamespaceForCreate(ResolveMetadataNode());
@@ -2994,7 +2994,7 @@ public sealed partial class MainWindowViewModel
         var owner = ResolveTypeOwnerNode();
         if (owner is null || !TypeNodeAllowed(owner))
         {
-            StatusMessage = "Select a type (or one of its members) to create a nested type.";
+            StatusMessage = Localization.T("Select a type (or one of its members) to create a nested type.");
             return Task.CompletedTask;
         }
         var vm = MetadataEditorViewModel.ForCreateNestedType(owner.Assembly, owner.Token, owner.Module);
@@ -3007,7 +3007,7 @@ public sealed partial class MainWindowViewModel
         var node = ResolveTypeNode();
         if (node is null)
         {
-            StatusMessage = "Select a type in Assembly Explorer to edit its metadata.";
+            StatusMessage = Localization.T("Select a type in Assembly Explorer to edit its metadata.");
             return Task.CompletedTask;
         }
         var vm = MetadataEditorViewModel.ForEditType(node.Assembly, node.Token, node.Module);
@@ -3020,7 +3020,7 @@ public sealed partial class MainWindowViewModel
         var node = ResolveTypeNode();
         if (node is null)
         {
-            StatusMessage = "Select a type in Assembly Explorer to duplicate it.";
+            StatusMessage = Localization.T("Select a type in Assembly Explorer to duplicate it.");
             return Task.CompletedTask;
         }
         var vm = MetadataEditorViewModel.ForDuplicateType(node.Assembly, node.Token, node.Module);
@@ -3033,7 +3033,7 @@ public sealed partial class MainWindowViewModel
         var owner = ResolveTypeOwnerNode();
         if (owner is null || !TypeNodeAllowed(owner))
         {
-            StatusMessage = $"Select a type to create a {kind.ToString().ToLowerInvariant()}.";
+            StatusMessage = string.Format(Localization.T("Select a type to create a {0}."), kind.ToString().ToLowerInvariant());
             return Task.CompletedTask;
         }
         var vm = kind switch
@@ -3053,7 +3053,7 @@ public sealed partial class MainWindowViewModel
         var node = ResolveMemberNode(kind);
         if (node is null)
         {
-            StatusMessage = $"Select a {kind.ToString().ToLowerInvariant()} in Assembly Explorer to edit its metadata.";
+            StatusMessage = string.Format(Localization.T("Select a {0} in Assembly Explorer to edit its metadata."), kind.ToString().ToLowerInvariant());
             return Task.CompletedTask;
         }
         var vm = kind switch
@@ -3073,7 +3073,7 @@ public sealed partial class MainWindowViewModel
         var node = ResolveMemberNode(kind);
         if (node is null)
         {
-            StatusMessage = $"Select a {kind.ToString().ToLowerInvariant()} in Assembly Explorer to duplicate it.";
+            StatusMessage = string.Format(Localization.T("Select a {0} in Assembly Explorer to duplicate it."), kind.ToString().ToLowerInvariant());
             return Task.CompletedTask;
         }
         var vm = kind switch
@@ -3093,12 +3093,12 @@ public sealed partial class MainWindowViewModel
         var assembly = ResolveMetadataAssembly();
         if (assembly is null)
         {
-            StatusMessage = "Open an assembly before editing its manifest.";
+            StatusMessage = Localization.T("Open an assembly before editing its manifest.");
             return Task.CompletedTask;
         }
         if (assembly.Assembly is null)
         {
-            StatusMessage = "The loaded module has no assembly manifest.";
+            StatusMessage = Localization.T("The loaded module has no assembly manifest.");
             return Task.CompletedTask;
         }
         RequestMetadataDialog(MetadataEditorViewModel.ForEditAssembly(assembly), assembly);
@@ -3113,9 +3113,9 @@ public sealed partial class MainWindowViewModel
         var result = viewModel.Apply(_metadataEditor);
         if (!result.Success)
         {
-            var error = result.Error ?? "Metadata edit failed.";
-            Output.Add($"{viewModel.Title} failed: {error}", OutputLevel.Error);
-            StatusMessage = $"{viewModel.Title} failed: {error}";
+            var error = result.Error ?? Localization.T("Metadata edit failed.");
+            Output.Add(string.Format(Localization.T("{0} failed: {1}"), viewModel.Title, error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("{0} failed: {1}"), viewModel.Title, error);
             return Task.FromResult(result);
         }
         CompleteMetadataEdit(assembly, result, before, viewModel.Title, beforeSelection);
@@ -3136,7 +3136,7 @@ public sealed partial class MainWindowViewModel
         };
         if (node is null)
         {
-            StatusMessage = $"Select a {kind.ToString().ToLowerInvariant()} to delete.";
+            StatusMessage = string.Format(Localization.T("Select a {0} to delete."), kind.ToString().ToLowerInvariant());
             return Task.CompletedTask;
         }
         return DeleteMetadataNodeCoreAsync(kind, node);
@@ -3148,13 +3148,13 @@ public sealed partial class MainWindowViewModel
         {
             var prompt = kind switch
             {
-                MetadataEntityKind.Type => "There could be code in some assembly that references this type. Are you sure you want to delete the type?",
-                MetadataEntityKind.Method => "There could be code in some assembly that references this method. Are you sure you want to delete the method?",
-                _ => "There could be code in some assembly that references this field. Are you sure you want to delete the field?",
+                MetadataEntityKind.Type => Localization.T("There could be code in some assembly that references this type. Are you sure you want to delete the type?"),
+                MetadataEntityKind.Method => Localization.T("There could be code in some assembly that references this method. Are you sure you want to delete the method?"),
+                _ => Localization.T("There could be code in some assembly that references this field. Are you sure you want to delete the field?"),
             };
-            if (!await _dialogs.ConfirmAsync($"Delete {kind}", prompt))
+            if (!await _dialogs.ConfirmAsync(string.Format(Localization.T("Delete {0}"), kind), prompt))
             {
-                StatusMessage = $"Delete {kind} canceled.";
+                StatusMessage = string.Format(Localization.T("Delete {0} canceled."), kind);
                 return;
             }
         }
@@ -3171,17 +3171,17 @@ public sealed partial class MainWindowViewModel
             MetadataEntityKind.Event => _metadataEditor.DeleteEvent(assembly, node.Token, node.Module),
             MetadataEntityKind.Resource when node.MetadataObject is Resource res =>
                 _metadataEditor.DeleteResource(assembly, res.Name?.String ?? node.Name, node.Module),
-            _ => MetadataEditResult.Fail("Unknown metadata entity."),
+            _ => MetadataEditResult.Fail(Localization.T("Unknown metadata entity.")),
         };
         if (!result.Success)
         {
-            var error = result.Error ?? "Delete failed.";
-            Output.Add($"Delete {kind} failed: {error}", OutputLevel.Error);
-            StatusMessage = $"Delete {kind} failed: {error}";
-            await _dialogs.ShowMessageAsync($"Delete {kind}", error, isError: true);
+            var error = result.Error ?? Localization.T("Delete failed.");
+            Output.Add(string.Format(Localization.T("Delete {0} failed: {1}"), kind, error), OutputLevel.Error);
+            StatusMessage = string.Format(Localization.T("Delete {0} failed: {1}"), kind, error);
+            await _dialogs.ShowMessageAsync(string.Format(Localization.T("Delete {0}"), kind), error, isError: true);
             return;
         }
-        CompleteMetadataEdit(assembly, result, before, $"Deleted {kind} '{oldName}'", beforeSelection);
+        CompleteMetadataEdit(assembly, result, before, string.Format(Localization.T("Deleted {0} '{1}'"), kind, oldName), beforeSelection);
     }
 
     private MetadataBeforeState CaptureMetadataBefore(LoadedAssembly assembly) =>
@@ -3209,7 +3209,7 @@ public sealed partial class MainWindowViewModel
             BeforeSelection = beforeSelection,
             AfterSelection = afterSelection,
         });
-        var message = $"{description} in {assembly.Name}. Save the assembly to persist the change.";
+        var message = string.Format(Localization.T("{0} in {1}. Save the assembly to persist the change."), description, assembly.Name);
         Output.Add(message, OutputLevel.Success);
         StatusMessage = message;
         OnPropertyChanged(nameof(CurrentAssembly));
@@ -3304,7 +3304,7 @@ public sealed partial class MainWindowViewModel
             RestoreMetadataHistoryState(assembly, entry.BeforeSnapshot, entry.BeforeSelection);
         else
             RestoreMetadataHistoryState(assembly, entry.BeforeBytes, entry.BeforeHadInMemoryEdits, entry.BeforeWasDirty, entry.BeforeSelection);
-        var message = $"Undid: {entry.Description}";
+        var message = string.Format(Localization.T("Undid: {0}"), entry.Description);
         Output.Add(message, OutputLevel.Info);
         StatusMessage = message;
         RaiseCommandStates();
@@ -3322,7 +3322,7 @@ public sealed partial class MainWindowViewModel
             RestoreMetadataHistoryState(assembly, entry.AfterSnapshot, entry.AfterSelection);
         else
             RestoreMetadataHistoryState(assembly, entry.AfterBytes, hadInMemoryEdits: true, wasDirty: true, entry.AfterSelection);
-        var message = $"Redid: {entry.Description}";
+        var message = string.Format(Localization.T("Redid: {0}"), entry.Description);
         Output.Add(message, OutputLevel.Info);
         StatusMessage = message;
         RaiseCommandStates();
@@ -3397,19 +3397,19 @@ public sealed partial class MainWindowViewModel
     public async Task SaveOutputAsync()
     {
         var extension = ".txt";
-        var path = await _dialogs.PickSaveFileAsync("Save Output", "Output.txt", extension);
+        var path = await _dialogs.PickSaveFileAsync(Localization.T("Save Output"), "Output.txt", extension);
         if (string.IsNullOrWhiteSpace(path))
             return;
         try
         {
             await File.WriteAllTextAsync(path, Output.GetSelectedSourceText());
-            Output.Add($"Saved output ({Output.SelectedSource}) to {path}", OutputLevel.Success);
-            StatusMessage = $"Saved output to {path}";
+            Output.Add(string.Format(Localization.T("Saved output ({0}) to {1}"), Output.SelectedSource, path), OutputLevel.Success);
+            StatusMessage = string.Format(Localization.T("Saved output to {0}"), path);
         }
         catch (Exception ex)
         {
-            await _dialogs.ShowMessageAsync("Save Output", $"Failed to save '{path}': {ex.Message}", isError: true);
-            StatusMessage = $"Save output failed: {ex.Message}";
+            await _dialogs.ShowMessageAsync(Localization.T("Save Output"), string.Format(Localization.T("Failed to save '{0}': {1}"), path, ex.Message), isError: true);
+            StatusMessage = string.Format(Localization.T("Save output failed: {0}"), ex.Message);
         }
     }
 
@@ -3423,7 +3423,7 @@ public sealed partial class MainWindowViewModel
         if (string.IsNullOrEmpty(text))
             return;
         await CopyTextToClipboardAsync(text);
-        StatusMessage = "Copied output to the clipboard.";
+        StatusMessage = Localization.T("Copied output to the clipboard.");
     }
 
     // ---------------------------------------------------------------------
@@ -3479,7 +3479,7 @@ public sealed partial class MainWindowViewModel
         ReplLanguage = normalized;
         _settingsService.Current.ReplLanguage = normalized;
         ApplyReplLanguageSettings(normalized);
-        StatusMessage = $"{normalized} Interactive selected.";
+        StatusMessage = string.Format(Localization.T("{0} Interactive selected."), normalized);
         SaveSettings();
     }
 
@@ -3501,7 +3501,7 @@ public sealed partial class MainWindowViewModel
     public bool CanRunScript => ActiveRepl?.CanRunScript ?? false;
     public string ScriptStatus => ActiveRepl?.ScriptStatus ?? "";
     public bool IsScriptingAvailable => _extensionHost.GetAll<IScriptingExtension>().Any();
-    public string ScriptingUnavailableMessage => IsScriptingAvailable ? "" : "The Scripting extension is not loaded.";
+    public string ScriptingUnavailableMessage => IsScriptingAvailable ? "" : Localization.T("The Scripting extension is not loaded.");
 
     public string ReplFontFamily
     {
@@ -3804,7 +3804,7 @@ public sealed partial class MainWindowViewModel
         var ext = _extensionHost.Get<IDebuggerExtension>();
         if (ext is null)
         {
-            DebugStatus = "Debugger extension is not loaded.";
+            DebugStatus = Localization.T("Debugger extension is not loaded.");
             return;
         }
         ext.SessionOutputReceived += (_, text) =>
@@ -3824,7 +3824,7 @@ public sealed partial class MainWindowViewModel
             {
                 SyncDebugSessions(ext);
                 DebugStatus = $"{Path.GetFileName(session.FilePath)} — {session.State}" +
-                              (session.ExitCode is { } code ? $" (exit {code})" : "");
+                              (session.ExitCode is { } code ? string.Format(Localization.T(" (exit {0})"), code) : "");
             });
         };
         // Process enumeration scans /proc and is deferred until the Debug dock/Process Explorer is opened.
@@ -3852,7 +3852,7 @@ public sealed partial class MainWindowViewModel
         {
             DebugProcesses.Clear();
             DebugSessions.Clear();
-            DebugStatus = "Debugger extension is not loaded.";
+            DebugStatus = Localization.T("Debugger extension is not loaded.");
             return;
         }
         try
@@ -3865,11 +3865,11 @@ public sealed partial class MainWindowViewModel
             if (selectedPid is { } pid)
                 SelectedDebugProcess = DebugProcesses.FirstOrDefault(p => p.Id == pid);
             SyncDebugSessions(ext);
-            DebugStatus = $"{DebugProcesses.Count} processes ({DebugProcesses.Count(p => p.IsDotNet)} .NET) · {DebugSessions.Count} session(s)";
+            DebugStatus = string.Format(Localization.T("{0} processes ({1} .NET) · {2} session(s)"), DebugProcesses.Count, DebugProcesses.Count(p => p.IsDotNet), DebugSessions.Count);
         }
         catch (Exception ex)
         {
-            DebugStatus = $"Process refresh failed: {ex.Message}";
+            DebugStatus = string.Format(Localization.T("Process refresh failed: {0}"), ex.Message);
         }
     }
 
@@ -3878,7 +3878,7 @@ public sealed partial class MainWindowViewModel
         var ext = _extensionHost.Get<IDebuggerExtension>();
         if (ext is null)
         {
-            await _dialogs.ShowMessageAsync("Debugger", "Debugger extension is not loaded.", isError: true);
+            await _dialogs.ShowMessageAsync(Localization.T("Debugger"), Localization.T("Debugger extension is not loaded."), isError: true);
             return;
         }
         if (path is null)
@@ -3889,7 +3889,7 @@ public sealed partial class MainWindowViewModel
             path = files[0];
             if (promptForArguments)
             {
-                var args = await _dialogs.PromptAsync("Launch Program", "Command-line arguments (optional):", "", "--flag value");
+                var args = await _dialogs.PromptAsync(Localization.T("Launch Program"), Localization.T("Command-line arguments (optional):"), "", "--flag value");
                 if (args is null)
                     return;
                 arguments = args;
@@ -3897,7 +3897,7 @@ public sealed partial class MainWindowViewModel
         }
         if (!File.Exists(path))
         {
-            await _dialogs.ShowMessageAsync("Launch Program", $"File not found: {path}", isError: true);
+            await _dialogs.ShowMessageAsync(Localization.T("Launch Program"), string.Format(Localization.T("File not found: {0}"), path), isError: true);
             return;
         }
         IsDebugBusy = true;
@@ -3909,16 +3909,16 @@ public sealed partial class MainWindowViewModel
             var session = await Task.Run(() => ext.LaunchAsync(new DebugLaunchOptions(fullPath, args, workingDir)));
             ShowBottomDock(BottomDockTab.Debug);
             RefreshProcesses();
-            DebugStatus = $"Launched PID {session.ProcessId}: {Path.GetFileName(session.FilePath)} {args}".TrimEnd();
-            Output.Add($"Launched {session.FilePath} {args} (PID {session.ProcessId})", OutputLevel.Success);
+            DebugStatus = string.Format(Localization.T("Launched PID {0}: {1} {2}"), session.ProcessId, Path.GetFileName(session.FilePath), args).TrimEnd();
+            Output.Add(string.Format(Localization.T("Launched {0} {1} (PID {2})"), session.FilePath, args, session.ProcessId), OutputLevel.Success);
             StatusMessage = DebugStatus;
         }
         catch (Exception ex)
         {
-            var message = $"Launch failed: {ex.Message}";
+            var message = string.Format(Localization.T("Launch failed: {0}"), ex.Message);
             Output.Add(message, OutputLevel.Error);
             StatusMessage = message;
-            await _dialogs.ShowMessageAsync("Launch Program", message, isError: true);
+            await _dialogs.ShowMessageAsync(Localization.T("Launch Program"), message, isError: true);
         }
         finally
         {
@@ -3969,7 +3969,7 @@ public sealed partial class MainWindowViewModel
         var ext = _extensionHost.Get<IDebuggerExtension>();
         if (ext is null)
         {
-            await _dialogs.ShowMessageAsync("Diagnostics", "Debugger extension is not loaded.", isError: true);
+            await _dialogs.ShowMessageAsync(Localization.T("Diagnostics"), Localization.T("Debugger extension is not loaded."), isError: true);
             return null;
         }
         int pid = 0;
@@ -3989,7 +3989,7 @@ public sealed partial class MainWindowViewModel
                 break;
             default:
             {
-                var input = await _dialogs.PromptAsync("Diagnostics Snapshot", "Process ID (PID):", (SelectedDebugProcess?.Id ?? Environment.ProcessId).ToString(CultureInfo.InvariantCulture));
+                var input = await _dialogs.PromptAsync(Localization.T("Diagnostics Snapshot"), Localization.T("Process ID (PID):"), (SelectedDebugProcess?.Id ?? Environment.ProcessId).ToString(CultureInfo.InvariantCulture));
                 if (string.IsNullOrWhiteSpace(input) || !int.TryParse(input.Trim(), out pid))
                     return null;
                 break;
@@ -3998,22 +3998,22 @@ public sealed partial class MainWindowViewModel
         if (pid <= 0)
             return null;
         IsDebugBusy = true;
-        DebugStatus = $"Collecting diagnostics for PID {pid}…";
+        DebugStatus = string.Format(Localization.T("Collecting diagnostics for PID {0}…"), pid);
         try
         {
             var snapshot = await Task.Run(() => ext.CaptureSnapshotAsync(pid));
             var text = FormatDiagnosticsSnapshot(snapshot);
             await OpenTextDocumentAsync($"process-{pid}.diagnostics.txt", "diagnostics", text, "ModuleFile");
             DebugStatus = snapshot.Success
-                ? $"Diagnostics snapshot captured for PID {pid}."
-                : $"Diagnostics snapshot failed for PID {pid}: {snapshot.Error}";
+                ? string.Format(Localization.T("Diagnostics snapshot captured for PID {0}."), pid)
+                : string.Format(Localization.T("Diagnostics snapshot failed for PID {0}: {1}"), pid, snapshot.Error);
             Output.Add(DebugStatus, snapshot.Success ? OutputLevel.Success : OutputLevel.Warning);
             StatusMessage = DebugStatus;
             return snapshot;
         }
         catch (Exception ex)
         {
-            DebugStatus = $"Diagnostics snapshot failed: {ex.Message}";
+            DebugStatus = string.Format(Localization.T("Diagnostics snapshot failed: {0}"), ex.Message);
             StatusMessage = DebugStatus;
             Output.Add(DebugStatus, OutputLevel.Error);
             return null;
@@ -4041,16 +4041,16 @@ public sealed partial class MainWindowViewModel
     private static string FormatDiagnosticsSnapshot(DiagnosticsSnapshot snapshot)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"// dnSpy Next diagnostics snapshot — PID {snapshot.ProcessId}");
+        sb.AppendLine(string.Format(Localization.T("// dnSpy Next diagnostics snapshot — PID {0}"), snapshot.ProcessId));
         sb.AppendLine();
-        sb.AppendLine($"Success:            {snapshot.Success}");
-        sb.AppendLine($"Runtime version:    {snapshot.RuntimeVersion ?? "(unknown)"}");
-        sb.AppendLine($"Architecture:       {snapshot.ProcessArchitecture ?? "(unknown)"}");
-        sb.AppendLine($"OS description:     {snapshot.OsDescription ?? "(unknown)"}");
+        sb.AppendLine(string.Format(Localization.T("Success:            {0}"), snapshot.Success));
+        sb.AppendLine(string.Format(Localization.T("Runtime version:    {0}"), snapshot.RuntimeVersion ?? Localization.T("(unknown)")));
+        sb.AppendLine(string.Format(Localization.T("Architecture:       {0}"), snapshot.ProcessArchitecture ?? Localization.T("(unknown)")));
+        sb.AppendLine(string.Format(Localization.T("OS description:     {0}"), snapshot.OsDescription ?? Localization.T("(unknown)")));
         if (!string.IsNullOrEmpty(snapshot.Error))
-            sb.AppendLine($"Error:              {snapshot.Error}");
+            sb.AppendLine(string.Format(Localization.T("Error:              {0}"), snapshot.Error));
         sb.AppendLine();
-        sb.AppendLine($"== Loaded managed assemblies ({snapshot.LoadedAssemblies.Count}) ==================");
+        sb.AppendLine(string.Format(Localization.T("== Loaded managed assemblies ({0}) =================="), snapshot.LoadedAssemblies.Count));
         foreach (var assembly in snapshot.LoadedAssemblies)
             sb.AppendLine(assembly);
         return sb.ToString().Replace("\r\n", "\n");
@@ -4068,13 +4068,13 @@ public sealed partial class MainWindowViewModel
         {
             IsDebugBusy = true;
             await ext.StopAsync(sessionId);
-            Output.Add($"Stopped debug session {sessionId}.", OutputLevel.Info);
+            Output.Add(string.Format(Localization.T("Stopped debug session {0}."), sessionId), OutputLevel.Info);
             RefreshProcesses();
         }
         catch (Exception ex)
         {
-            Output.Add($"Stop failed: {ex.Message}", OutputLevel.Error);
-            DebugStatus = $"Stop failed: {ex.Message}";
+            Output.Add(string.Format(Localization.T("Stop failed: {0}"), ex.Message), OutputLevel.Error);
+            DebugStatus = string.Format(Localization.T("Stop failed: {0}"), ex.Message);
         }
         finally
         {
@@ -4086,19 +4086,19 @@ public sealed partial class MainWindowViewModel
     {
         RefreshProcesses();
         var sb = new StringBuilder();
-        sb.AppendLine("// Process Explorer — dotnet processes are marked with *");
+        sb.AppendLine(Localization.T("// Process Explorer — dotnet processes are marked with *"));
         sb.AppendLine();
-        sb.AppendLine($"Generated {DateTime.Now:yyyy-MM-dd HH:mm:ss}  ·  {DebugStatus}");
+        sb.AppendLine(string.Format(Localization.T("Generated {0:yyyy-MM-dd HH:mm:ss}  ·  {1}"), DateTime.Now, DebugStatus));
         sb.AppendLine();
-        sb.AppendLine($"{"PID",8}  {"DOTNET",-6}  {"NAME",-24}  COMMAND LINE");
+        sb.AppendLine($"{"PID",8}  {"DOTNET",-6}  {"NAME",-24}  " + Localization.T("COMMAND LINE"));
         foreach (var p in DebugProcesses)
             sb.AppendLine($"{p.Id,8}  {(p.IsDotNet ? "  *" : ""),-6}  {p.Name,-24}  {p.CommandLine}");
         if (DebugSessions.Count > 0)
         {
             sb.AppendLine();
-            sb.AppendLine($"== Sessions ({DebugSessions.Count}) ==============");
+            sb.AppendLine(string.Format(Localization.T("== Sessions ({0}) =============="), DebugSessions.Count));
             foreach (var s in DebugSessions)
-                sb.AppendLine($"{s.Id[..Math.Min(8, s.Id.Length)]}  PID {s.ProcessId,6}  {s.State,-8}  {s.FilePath}  {(s.ExitCode is { } c ? $"(exit {c})" : "")}");
+                sb.AppendLine($"{s.Id[..Math.Min(8, s.Id.Length)]}  PID {s.ProcessId,6}  {s.State,-8}  {s.FilePath}  {(s.ExitCode is { } c ? string.Format(Localization.T("(exit {0})"), c) : "")}");
         }
         var highlighted = HighlightedDocument.Create(sb.ToString().Replace("\r\n", "\n"), CodeLanguage.Text);
         var assembly = CurrentAssembly ?? Workspace.Assemblies.LastOrDefault();
@@ -4107,7 +4107,7 @@ public sealed partial class MainWindowViewModel
         var key = $"{assembly.Id}|process-explorer";
         if (_documentKeys.TryGetValue(key, out var existing))
             CloseDocument(existing);
-        var doc = new CodeDocumentViewModel(assembly, null, 0, CodeDocumentKind.Resource, "Process Explorer", "ModuleFile", highlighted, TimeSpan.Zero);
+        var doc = new CodeDocumentViewModel(assembly, null, 0, CodeDocumentKind.Resource, Localization.T("Process Explorer"), "ModuleFile", highlighted, TimeSpan.Zero);
         AddDocument(doc, key);
         ActivateDocument(doc);
         StatusMessage = DebugStatus;

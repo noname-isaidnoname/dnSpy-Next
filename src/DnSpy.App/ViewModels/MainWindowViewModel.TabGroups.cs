@@ -157,7 +157,7 @@ public sealed partial class MainWindowViewModel
             MoveDocumentToTabGroup(doc, target, insertIndex: -1, activate: ReferenceEquals(doc, source.ActiveDocument), removeEmptySource: false);
         if (source.Documents.Count == 0 && TabGroups.Count > 1)
             RemoveTabGroupCore(source);
-        StatusMessage = "Moved all tabs to the previous tab group.";
+        StatusMessage = Localization.T("Moved all tabs to the previous tab group.");
         RaiseTabGroupCommandStates();
     }
 
@@ -173,7 +173,7 @@ public sealed partial class MainWindowViewModel
             if (TabGroups.Contains(group))
                 CloseTabGroup(group);
         }
-        StatusMessage = "Closed all tab groups except the active group.";
+        StatusMessage = Localization.T("Closed all tab groups except the active group.");
         return true;
     }
 
@@ -191,7 +191,7 @@ public sealed partial class MainWindowViewModel
         newIndex = Math.Clamp(newIndex, 0, TabGroups.Count);
         TabGroups.Insert(newIndex, moving);
         NotifyTabGroupLayoutChanged();
-        StatusMessage = after ? "Moved tab group after target group." : "Moved tab group before target group.";
+        StatusMessage = after ? Localization.T("Moved tab group after target group.") : Localization.T("Moved tab group before target group.");
     }
 
     /// <summary>Prompts for the other tabs in the target group, then closes them; Cancel aborts.</summary>
@@ -203,7 +203,7 @@ public sealed partial class MainWindowViewModel
             return false;
         foreach (var doc in docs)
             CloseDocument(doc);
-        StatusMessage = "Closed all tabs except the active tab.";
+        StatusMessage = Localization.T("Closed all tabs except the active tab.");
         return true;
     }
 
@@ -321,8 +321,8 @@ public sealed partial class MainWindowViewModel
 
         MoveDocumentToTabGroup(doc, newGroup, insertIndex: 0, activate: true, removeEmptySource: false);
         StatusMessage = orientation == TabGroupOrientation.Horizontal
-            ? "Created a new horizontal tab group."
-            : "Created a new vertical tab group.";
+            ? Localization.T("Created a new horizontal tab group.")
+            : Localization.T("Created a new vertical tab group.");
         RaiseCommandStates();
     }
 
@@ -527,7 +527,7 @@ public sealed partial class MainWindowViewModel
             return;
         var target = TabGroups[ActiveTabGroupIndex + 1];
         if (MoveDocumentToTabGroup(doc, target, insertIndex: 0, activate: true))
-            StatusMessage = "Moved the active tab to the next tab group.";
+            StatusMessage = Localization.T("Moved the active tab to the next tab group.");
     }
 
     public void MoveToPreviousTabGroup()
@@ -539,7 +539,7 @@ public sealed partial class MainWindowViewModel
             return;
         var target = TabGroups[ActiveTabGroupIndex - 1];
         if (MoveDocumentToTabGroup(doc, target, insertIndex: 0, activate: true))
-            StatusMessage = "Moved the active tab to the previous tab group.";
+            StatusMessage = Localization.T("Moved the active tab to the previous tab group.");
     }
 
     public void MoveAllTabsToNextTabGroup()
@@ -553,7 +553,7 @@ public sealed partial class MainWindowViewModel
             MoveDocumentToTabGroup(doc, target, insertIndex: -1, activate: ReferenceEquals(doc, source.ActiveDocument), removeEmptySource: false);
         if (source.Documents.Count == 0 && TabGroups.Count > 1)
             RemoveTabGroupCore(source);
-        StatusMessage = "Moved all tabs to the next tab group.";
+        StatusMessage = Localization.T("Moved all tabs to the next tab group.");
     }
 
     public bool ReorderDocument(CodeDocumentViewModel doc, int newIndex, TabGroupViewModel? group = null)
@@ -593,7 +593,7 @@ public sealed partial class MainWindowViewModel
             ActivateDocumentInGroup(destination, destination.Documents[0], activateGroup: true, syncExplorer: true);
         else if (ReferenceEquals(destination, _activeTabGroup))
             NotifyActiveTabGroupChanged(destination, syncExplorer: false);
-        StatusMessage = "Merged all tab groups.";
+        StatusMessage = Localization.T("Merged all tab groups.");
         RaiseCommandStates();
     }
 

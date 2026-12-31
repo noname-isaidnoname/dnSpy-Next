@@ -382,7 +382,7 @@ public partial class CodeDocumentView : UserControl
         else
             Hex.GoToOffset(dialog.ResultOffset);
         Hex.Focus();
-        main.StatusMessage = $"Hex offset 0x{dialog.ResultOffset:X} (decimal {dialog.ResultOffset})";
+        main.StatusMessage = string.Format(Localization.T("Hex offset 0x{0:X} (decimal {1})"), dialog.ResultOffset, dialog.ResultOffset);
     }
 
     private void FocusHexSearchBox()
@@ -426,17 +426,17 @@ public partial class CodeDocumentView : UserControl
         var pattern = ParseHexSearchPattern(query);
         if (pattern.Length == 0)
         {
-            (Main)?.HexSearchStatus = "No pattern";
+            (Main)?.HexSearchStatus = Localization.T("No pattern");
             return;
         }
         var offset = Hex.FindNext(pattern, forward, wrap: true);
         if (offset < 0)
         {
-            (Main)?.HexSearchStatus = "No matches";
+            (Main)?.HexSearchStatus = Localization.T("No matches");
             return;
         }
         var index = Hex.SearchMatchOffsets.ToList().IndexOf(offset);
-        (Main)?.HexSearchStatus = $"{index + 1}/{Hex.SearchMatchCount} at 0x{offset:X}";
+        (Main)?.HexSearchStatus = string.Format(Localization.T("{0}/{1} at 0x{2:X}"), index + 1, Hex.SearchMatchCount, offset);
         Hex.Focus();
     }
 
@@ -460,7 +460,7 @@ public partial class CodeDocumentView : UserControl
         try { HexSearchBox.Text = string.Empty; }
         finally { _hexSuppressIncrementalText = false; }
         Hex.ClearSearch();
-        (Main)?.HexSearchStatus = "Incremental search";
+        (Main)?.HexSearchStatus = Localization.T("Incremental search");
         FocusHexSearchBox();
     }
 
@@ -486,8 +486,8 @@ public partial class CodeDocumentView : UserControl
             return;
         _hexIncrementalActive = false;
         (Main)?.HexSearchStatus = _hexIncrementalSearchFound
-            ? $"Incremental search: {Hex.SearchMatchCount} match(es)"
-            : "No matches";
+            ? string.Format(Localization.T("Incremental search: {0} match(es)"), Hex.SearchMatchCount)
+            : Localization.T("No matches");
         Hex.Focus();
     }
 
@@ -501,14 +501,14 @@ public partial class CodeDocumentView : UserControl
             Hex.ClearSearch();
             Hex.RestoreSelectionState(_hexIncrementalOriginalAnchor, _hexIncrementalOriginalFocus, _hexIncrementalOriginalHasSelection);
             _hexIncrementalSearchFound = false;
-            (Main)?.HexSearchStatus = "Incremental search";
+            (Main)?.HexSearchStatus = Localization.T("Incremental search");
             return;
         }
         var pattern = ParseHexSearchPattern(query);
         if (pattern.Length == 0)
         {
             _hexIncrementalSearchFound = false;
-            (Main)?.HexSearchStatus = "No pattern";
+            (Main)?.HexSearchStatus = Localization.T("No pattern");
             return;
         }
         long start = _hexIncrementalOriginalFocus;
@@ -516,12 +516,12 @@ public partial class CodeDocumentView : UserControl
         if (offset < 0)
         {
             _hexIncrementalSearchFound = false;
-            (Main)?.HexSearchStatus = "No matches";
+            (Main)?.HexSearchStatus = Localization.T("No matches");
             return;
         }
         _hexIncrementalSearchFound = true;
         var index = Hex.SearchMatchOffsets.ToList().IndexOf(offset);
-        (Main)?.HexSearchStatus = $"{index + 1}/{Hex.SearchMatchCount} at 0x{offset:X}";
+        (Main)?.HexSearchStatus = string.Format(Localization.T("{0}/{1} at 0x{2:X}"), index + 1, Hex.SearchMatchCount, offset);
     }
 
     private void HexSearchBox_KeyDown(object? sender, KeyEventArgs e)
@@ -598,7 +598,7 @@ public partial class CodeDocumentView : UserControl
             return;
         bool cleared = Hex.ClearData();
         if (Main is { } main)
-            main.StatusMessage = cleared ? Hex.LastCommandStatus ?? "Cleared bytes" : "Could not clear byte(s).";
+            main.StatusMessage = cleared ? Hex.LastCommandStatus ?? Localization.T("Cleared bytes") : Localization.T("Could not clear byte(s).");
     }
 
     private async void HexFillSelection_Click(object? sender, RoutedEventArgs e)
@@ -607,10 +607,10 @@ public partial class CodeDocumentView : UserControl
             return;
         if (!Hex.HasSelection)
         {
-            main.StatusMessage = "Select a byte range to fill.";
+            main.StatusMessage = Localization.T("Select a byte range to fill.");
             return;
         }
-        var input = await main.Dialogs.PromptAsync("Fill Selection", "Fill value (hex 0xNN or decimal 0-255):", "0x00", "0x00");
+        var input = await main.Dialogs.PromptAsync(Localization.T("Fill Selection"), Localization.T("Fill value (hex 0xNN or decimal 0-255):"), "0x00", "0x00");
         if (string.IsNullOrWhiteSpace(input))
             return;
         input = input.Trim();
@@ -620,11 +620,11 @@ public partial class CodeDocumentView : UserControl
             : byte.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
         if (!ok)
         {
-            main.StatusMessage = $"Invalid fill value: {input}";
+            main.StatusMessage = string.Format(Localization.T("Invalid fill value: {0}"), input);
             return;
         }
         Hex.FillSelection(value);
-        main.StatusMessage = $"Filled {Hex.SelectionLength} byte(s) with 0x{value:X2}";
+        main.StatusMessage = string.Format(Localization.T("Filled {0} byte(s) with 0x{1:X2}"), Hex.SelectionLength, value);
     }
 
     private void HexSortMetadataTable_Click(object? sender, RoutedEventArgs e)
@@ -683,7 +683,7 @@ public partial class CodeDocumentView : UserControl
         if (Hex.HasSelection)
             await main.SaveHexSelectionAsync(_vm);
         else
-            main.StatusMessage = "Select bytes to save.";
+            main.StatusMessage = Localization.T("Select bytes to save.");
     }
 
     private async void HexLocalSettings_Click(object? sender, RoutedEventArgs e)
@@ -699,7 +699,7 @@ public partial class CodeDocumentView : UserControl
             settings.EndPosition = Math.Clamp(settings.EndPosition, settings.StartPosition, maxEnd);
             Hex.ApplyLocalSettings(settings);
             if (Main is { } main)
-                main.StatusMessage = "Applied local hex editor settings";
+                main.StatusMessage = Localization.T("Applied local hex editor settings");
         }
     }
 
@@ -720,7 +720,7 @@ public partial class CodeDocumentView : UserControl
         else
             Hex.GoToOffset(dialog.ResultOffset);
         Hex.Focus();
-        main.StatusMessage = $"Hex offset 0x{dialog.ResultOffset:X} — {dialog.ModeName}";
+        main.StatusMessage = string.Format(Localization.T("Hex offset 0x{0:X} — {1}"), dialog.ResultOffset, dialog.ModeName);
     }
 
     private async Task OpenHexSelectAsync()
@@ -735,7 +735,7 @@ public partial class CodeDocumentView : UserControl
             return;
         Hex.SelectRange(dialog.ResultOffset, dialog.ResultLength);
         Hex.Focus();
-        main.StatusMessage = $"Selected 0x{dialog.ResultOffset:X}..0x{dialog.ResultOffset + dialog.ResultLength - 1:X} ({dialog.ResultLength} bytes)";
+        main.StatusMessage = string.Format(Localization.T("Selected 0x{0:X}..0x{1:X} ({2} bytes)"), dialog.ResultOffset, dialog.ResultOffset + dialog.ResultLength - 1, dialog.ResultLength);
     }
 
     private async void HexOpenMetadataTable_Click(object? sender, RoutedEventArgs e)
@@ -848,7 +848,7 @@ public partial class CodeDocumentView : UserControl
             {
                 if (await main.NavigateToTokenAsync(vm.Assembly, token))
                 {
-                    main.StatusMessage = $"Navigated to token 0x{token:X8} ({reference.Description})";
+                    main.StatusMessage = string.Format(Localization.T("Navigated to token 0x{0:X8} ({1})"), token, reference.Description);
                     return true;
                 }
             }
@@ -863,7 +863,7 @@ public partial class CodeDocumentView : UserControl
                     Hex.ShowAllBytes();
                 Hex.GoToOffset(reference.TargetOffset);
                 if (main is not null)
-                    main.StatusMessage = $"Hex offset 0x{reference.TargetOffset:X} — {reference.Description}";
+                    main.StatusMessage = string.Format(Localization.T("Hex offset 0x{0:X} — {1}"), reference.TargetOffset, reference.Description);
                 return true;
             }
         }
@@ -874,7 +874,7 @@ public partial class CodeDocumentView : UserControl
         {
             Hex.GoToOffset(refOffset);
             if (main is not null)
-                main.StatusMessage = $"Hex offset 0x{refOffset:X} — {range.Description}";
+                main.StatusMessage = string.Format(Localization.T("Hex offset 0x{0:X} — {1}"), refOffset, range.Description);
             return true;
         }
         return Hex.GoToCodeOrStructure();
@@ -957,7 +957,7 @@ public partial class CodeDocumentView : UserControl
         HexShowAllItem.IsVisible = Hex.IsFiltered;
         HexShowOnlyItem.IsEnabled = hasSelection;
         HexClearItem.IsEnabled = editable;
-        HexClearItem.Header = hasSelection ? "Clear Selected Bytes" : "Clear Byte";
+        HexClearItem.Header = hasSelection ? Localization.T("Clear Selected Bytes") : Localization.T("Clear Byte");
         HexFillSelectionItem.IsEnabled = editable && hasSelection;
         HexCopySpecialMenu.IsEnabled = hasSelection;
         HexPasteItem.IsVisible = editable;
@@ -991,7 +991,7 @@ public partial class CodeDocumentView : UserControl
                     {
                         hexDoc.ReplaceBytes(current.Start, newData.Length, newData);
                         if (Main is { } main)
-                            main.StatusMessage = $"Toggled {current.Name}.{option.Name}";
+                            main.StatusMessage = string.Format(Localization.T("Toggled {0}.{1}"), current.Name, option.Name);
                     }
                     Hex.Focus();
                 };
@@ -1005,7 +1005,7 @@ public partial class CodeDocumentView : UserControl
     {
         if (_vm is not { IsHex: true } || Main is not { } main)
             return;
-        var tokenText = await main.Dialogs.PromptAsync("Go to Metadata Token", "Token (decimal or 0x hex):", "0x", "0x");
+        var tokenText = await main.Dialogs.PromptAsync(Localization.T("Go to Metadata Token"), Localization.T("Token (decimal or 0x hex):"), "0x", "0x");
         if (string.IsNullOrWhiteSpace(tokenText))
             return;
         tokenText = tokenText.Trim();
@@ -1014,32 +1014,32 @@ public partial class CodeDocumentView : UserControl
             : uint.TryParse(tokenText, NumberStyles.Integer, CultureInfo.InvariantCulture, out token);
         if (!parsed)
         {
-            main.StatusMessage = $"Invalid token: {tokenText}";
+            main.StatusMessage = string.Format(Localization.T("Invalid token: {0}"), tokenText);
             return;
         }
         if (_vm.HexDocument is null || !HexAddressing.TryTokenToFileOffset(_vm.HexDocument.Bytes, token, out long offset, out var desc))
         {
-            main.StatusMessage = $"Token 0x{token:X8} could not be mapped into this file.";
+            main.StatusMessage = string.Format(Localization.T("Token 0x{0:X8} could not be mapped into this file."), token);
             return;
         }
         Hex.GoToOffset(offset);
-        main.StatusMessage = $"Hex offset 0x{offset:X} — {desc}";
+        main.StatusMessage = string.Format(Localization.T("Hex offset 0x{0:X} — {1}"), offset, desc);
     }
 
     private async void HexGoToTableRow_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm is not { IsHex: true } || Main is not { } main)
             return;
-        var input = await main.Dialogs.PromptAsync("Go to Metadata Table Row", "Table row (e.g. TypeDef 6 or 0x02000006):", "TypeDef 1", "TypeDef 1");
+        var input = await main.Dialogs.PromptAsync(Localization.T("Go to Metadata Table Row"), Localization.T("Table row (e.g. TypeDef 6 or 0x02000006):"), "TypeDef 1", "TypeDef 1");
         if (string.IsNullOrWhiteSpace(input))
             return;
         if (_vm.HexDocument is null || !HexAddressing.TryTableRowToFileOffset(_vm.HexDocument.Bytes, input, out long offset, out var desc))
         {
-            main.StatusMessage = $"Metadata row '{input}' could not be mapped into this file.";
+            main.StatusMessage = string.Format(Localization.T("Metadata row '{0}' could not be mapped into this file."), input);
             return;
         }
         Hex.GoToOffset(offset);
-        main.StatusMessage = $"Hex offset 0x{offset:X} — {desc}";
+        main.StatusMessage = string.Format(Localization.T("Hex offset 0x{0:X} — {1}"), offset, desc);
     }
 
     private async void HexCopyCSharp_Click(object? sender, RoutedEventArgs e) => await Hex.CopySelectionAsync(HexCopyFormat.CSharpByteArray);
@@ -1158,7 +1158,7 @@ public partial class CodeDocumentView : UserControl
                 if (range is null)
                     return null;
                 return range.HasNavigationTarget
-                    ? range.Description + "\nDouble-click or Ctrl+click to open"
+                    ? range.Description + "\n" + Localization.T("Double-click or Ctrl+click to open")
                     : range.Description;
             };
             Hex.StructureReferenceResolver = offset => vm.StructureMap?.Find(offset)?.ReferenceOffset;
@@ -1370,7 +1370,7 @@ public partial class CodeDocumentView : UserControl
             }
             bool moved = _vm.FindNextSelected(query, forward: !shift, selStartLine, selStartColumn, selEndLine, selEndColumn);
             if (!moved && Main is { } main && !string.IsNullOrWhiteSpace(query))
-                main.StatusMessage = $"No occurrence of '{query.Trim()}' found.";
+                main.StatusMessage = string.Format(Localization.T("No occurrence of '{0}' found."), query.Trim());
             e.Handled = true;
             return;
         }
@@ -1775,7 +1775,7 @@ public partial class CodeDocumentView : UserControl
             return false;
         if (info is null) {
             if (!MetadataTokenResolver.TryResolve(_vm.Assembly, token, GetOtherAssemblies(), out info, out string? error)) {
-                main.StatusMessage = error ?? $"Invalid token: {MetadataTokenParser.FormatToken(token)}";
+                main.StatusMessage = error ?? string.Format(Localization.T("Invalid token: {0}"), MetadataTokenParser.FormatToken(token));
                 return false;
             }
         }
@@ -1784,13 +1784,13 @@ public partial class CodeDocumentView : UserControl
         if (info.Node is not null) {
             var opened = await main.OpenEntityAsync(info.Assembly, info.Node, main.SelectedLanguage);
             if (opened is not null) {
-                main.StatusMessage = $"Opened {info.Description}";
+                main.StatusMessage = string.Format(Localization.T("Opened {0}"), info.Description);
                 return true;
             }
-            main.StatusMessage = $"Token {info.TokenText} resolves to {info.Description}, but it could not be opened.";
+            main.StatusMessage = string.Format(Localization.T("Token {0} resolves to {1}, but it could not be opened."), info.TokenText, info.Description);
             return false;
         }
-        main.StatusMessage = $"{info.Description} (metadata row {info.TableRowText}; no definition is available in the loaded assemblies).";
+        main.StatusMessage = string.Format(Localization.T("{0} (metadata row {1}; no definition is available in the loaded assemblies)."), info.Description, info.TableRowText);
         return false;
     }
 
@@ -1917,7 +1917,7 @@ public partial class CodeDocumentView : UserControl
             return false;
         }
         main.EditTypeCommand.Execute(null);
-        main.StatusMessage = $"Opening metadata editor for {typeNode.DisplayName}…";
+        main.StatusMessage = string.Format(Localization.T("Opening metadata editor for {0}…"), typeNode.DisplayName);
         return true;
     }
 
@@ -1935,7 +1935,7 @@ public partial class CodeDocumentView : UserControl
             catch { /* clipboard unavailable in headless runs */ }
         }
         if (Main is { } main)
-            main.StatusMessage = $"Copied metadata token {text}.";
+            main.StatusMessage = string.Format(Localization.T("Copied metadata token {0}."), text);
         return text;
     }
 
@@ -1950,7 +1950,7 @@ public partial class CodeDocumentView : UserControl
             catch { /* clipboard unavailable in headless runs */ }
         }
         if (Main is { } main)
-            main.StatusMessage = $"Copied full name: {text}";
+            main.StatusMessage = string.Format(Localization.T("Copied full name: {0}"), text);
         return text;
     }
 
@@ -2039,7 +2039,7 @@ public partial class CodeDocumentView : UserControl
             return null;
         string url = BuildMsdnSearchUrl(symbol);
         if (Main is { } main)
-            main.StatusMessage = $"Search MSDN: {url}";
+            main.StatusMessage = string.Format(Localization.T("Search MSDN: {0}"), url);
         try {
             var uri = new Uri(url);
             if (UriLauncher is not null)
@@ -2049,7 +2049,7 @@ public partial class CodeDocumentView : UserControl
         }
         catch (Exception ex) {
             if (Main is { } mainAfterError)
-                mainAfterError.StatusMessage = $"Search MSDN: {url} ({ex.Message})";
+                mainAfterError.StatusMessage = string.Format(Localization.T("Search MSDN: {0} ({1})"), url, ex.Message);
         }
         return url;
     }
@@ -2068,7 +2068,7 @@ public partial class CodeDocumentView : UserControl
             var language = _vm.Language ?? DecompilerLanguage.CSharp;
             var opened = await main.OpenEntityAsync(target.Assembly!, targetNode, language, recordHistory: true, forceNewTab: true);
             if (opened is not null) {
-                main.StatusMessage = $"Opened {opened.Title} in a new tab";
+                main.StatusMessage = string.Format(Localization.T("Opened {0} in a new tab"), opened.Title);
                 return true;
             }
             return false;
@@ -2087,7 +2087,7 @@ public partial class CodeDocumentView : UserControl
             _vm.ToolTip) { IsEditableIl = _vm.IsEditableIl };
         main.Documents.Add(clone);
         main.ActivateDocument(clone);
-        main.StatusMessage = $"Opened {_vm.Title} in a new tab";
+        main.StatusMessage = string.Format(Localization.T("Opened {0} in a new tab"), _vm.Title);
         return true;
     }
 
@@ -2258,12 +2258,12 @@ public partial class CodeDocumentView : UserControl
         if (bamlDisassembleItem is not null) {
             bamlDisassembleItem.IsVisible = isBaml;
             bamlDisassembleItem.IsEnabled = isBaml && _vm!.BamlRawBytes is not null;
-            bamlDisassembleItem.Header = isBaml && _vm!.BamlDisassemble ? "Decompile BAML to XAML" : "Disassemble BAML";
+            bamlDisassembleItem.Header = isBaml && _vm!.BamlDisassemble ? Localization.T("Decompile BAML to XAML") : Localization.T("Disassemble BAML");
         }
         if (bamlSaveItem is not null) {
             bamlSaveItem.IsVisible = isBaml;
             bamlSaveItem.IsEnabled = isBaml;
-            bamlSaveItem.Header = isBaml && _vm!.BamlDisassemble ? "Save BAML…" : "Save XAML…";
+            bamlSaveItem.Header = isBaml && _vm!.BamlDisassemble ? Localization.T("Save BAML…") : Localization.T("Save XAML…");
         }
         if (bamlSeparator is not null)
             bamlSeparator.IsVisible = isBaml;
@@ -2669,7 +2669,7 @@ public partial class CodeDocumentView : UserControl
             if (main is not null)
             {
                 main.Bookmarks.SelectedItem = entry;
-                main.StatusMessage = $"Bookmark {entry.DisplayName} — {entry.LocationText}";
+                main.StatusMessage = string.Format(Localization.T("Bookmark {0} — {1}"), entry.DisplayName, entry.LocationText);
             }
             UpdateContextMenuState();
             return;
@@ -2780,9 +2780,9 @@ public partial class CodeDocumentView : UserControl
         var entry = map.FindByDocumentLine(displayLine, column);
         if (entry is null)
         {
-            string reason = string.IsNullOrWhiteSpace(map.Status) ? "no PDB source mapping" : map.Status;
+            string reason = string.IsNullOrWhiteSpace(map.Status) ? Localization.T("no PDB source mapping") : map.Status;
             if (Main is { } main)
-                main.StatusMessage = $"Cannot open breakpoint settings for {vm.Title}:{displayLine} — {reason}";
+                main.StatusMessage = string.Format(Localization.T("Cannot open breakpoint settings for {0}:{1} — {2}"), vm.Title, displayLine, reason);
             return false;
         }
         var existing = integration.FindBreakpointForSource(entry.SourcePath, entry.SourceLine);
@@ -2879,7 +2879,7 @@ public partial class CodeDocumentView : UserControl
         if (entries.Count == 0)
         {
             if (Main is { } main)
-                main.StatusMessage = $"No source-mapped methods found for {type.Name} (missing PDB or methods have no sequence points).";
+                main.StatusMessage = string.Format(Localization.T("No source-mapped methods found for {0} (missing PDB or methods have no sequence points)."), type.Name);
             return 0;
         }
         var settingsVm = BreakpointSettingsViewModel.ForNew(entries[0].SourcePath, entries[0].SourceLine);
@@ -2933,7 +2933,7 @@ public partial class CodeDocumentView : UserControl
         if (!_debugIntegration.IsPaused)
         {
             if (Main is { } main)
-                main.StatusMessage = "Run To Cursor requires the debugger to be paused.";
+                main.StatusMessage = Localization.T("Run To Cursor requires the debugger to be paused.");
             return false;
         }
         bool ok = await _debugIntegration.RunToCursorAsync(_vm, GetContextLine1Based(), GetContextColumn1Based()).ConfigureAwait(true);
@@ -3524,9 +3524,9 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
             while (rev.Count > 0)
                 bitsText.Append(rev.Pop());
         }
-        string signedNote = value <= int.MaxValue ? "" : $" (int {unchecked((int)(uint)value)})";
+        string signedNote = value <= int.MaxValue ? "" : string.Format(Localization.T(" (int {0})"), unchecked((int)(uint)value));
         string summary = $"decimal {value}{signedNote} · hex 0x{value:X} · binary 0b{bitsText}";
-        return new SymbolTooltipInfo(token, $"number literal ({kind})", summary, null, 0, null, 0, "");
+        return new SymbolTooltipInfo(token, string.Format(Localization.T("number literal ({0})"), kind), summary, null, 0, null, 0, "");
     }
 
     // ---------------------------------------------------------------------
@@ -3541,7 +3541,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         MethodDef? entryPoint;
         try { entryPoint = _vm.Assembly.Module.EntryPoint; }
         catch { entryPoint = null; }
-        return GoToSpecialMethodAsync(entryPoint, "entry point");
+        return GoToSpecialMethodAsync(entryPoint, Localization.T("entry point"));
     }
 
     /// <summary>Opens the module's global type static constructor (&lt;Module&gt;..cctor).</summary>
@@ -3552,7 +3552,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         MethodDef? cctor;
         try { cctor = _vm.Assembly.Module.GlobalType?.FindStaticConstructor(); }
         catch { cctor = null; }
-        return GoToSpecialMethodAsync(cctor, "global type constructor");
+        return GoToSpecialMethodAsync(cctor, Localization.T("global type constructor"));
     }
 
     private async Task<bool> GoToSpecialMethodAsync(MethodDef? method, string description)
@@ -3564,7 +3564,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
             return false;
         if (method is null)
         {
-            main.StatusMessage = $"{_vm.Assembly.Name} has no {description}.";
+            main.StatusMessage = string.Format(Localization.T("{0} has no {1}."), _vm.Assembly.Name, description);
             return false;
         }
         int token = (int)method.MDToken.Raw;
@@ -3583,7 +3583,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         }
         if (node is null)
         {
-            main.StatusMessage = $"Could not find the {description} node in the explorer tree.";
+            main.StatusMessage = string.Format(Localization.T("Could not find the {0} node in the explorer tree."), description);
             return false;
         }
         var opened = await main.OpenEntityAsync(_vm.Assembly, node, main.SelectedLanguage);
@@ -3817,7 +3817,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is not null)
             await clipboard.SetTextAsync(hex);
-        main.StatusMessage = $"Copied {hex.Length / 2} IL byte(s) as hex.";
+        main.StatusMessage = string.Format(Localization.T("Copied {0} IL byte(s) as hex."), hex.Length / 2);
     }
 
     private void GoToMetadataToken_Click(object? sender, RoutedEventArgs e) => OpenGoToTokenDialog();
@@ -3888,7 +3888,7 @@ private void DebugToggleBreakpoint_Click(object? sender, RoutedEventArgs e) =>
             return;
         }
         if (Main is { } main)
-            main.StatusMessage = $"Copied {text.Length:N0} character(s) to the clipboard.";
+            main.StatusMessage = string.Format(Localization.T("Copied {0:N0} character(s) to the clipboard."), text.Length);
     }
 
     private void SelectAll_Click(object? sender, RoutedEventArgs e) => Code.SelectAll();

@@ -172,9 +172,9 @@ public partial class SettingsDialog : Window
         AddExtensionSettingsPages(vm);
 
         ExtensionsList.ItemsSource = vm.Extensions.Extensions;
-        ExtensionsSummaryText.Text = $"{vm.Extensions.Extensions.Count} extension(s) loaded from the built-in extension assemblies and the extensions folder.";
+        ExtensionsSummaryText.Text = string.Format(Localization.T("{0} extension(s) loaded from the built-in extension assemblies and the extensions folder."), vm.Extensions.Extensions.Count);
         var extensionDir = Path.Combine(AppContext.BaseDirectory, "extensions");
-        ExtensionsDirectoryText.Text = $"Scan folders: {AppContext.BaseDirectory}, {extensionDir}, Extensions/*/ and DNSPY_EXTENSION_DIRECTORY.";
+        ExtensionsDirectoryText.Text = string.Format(Localization.T("Scan folders: {0}, {1}, Extensions/*/ and DNSPY_EXTENSION_DIRECTORY."), AppContext.BaseDirectory, extensionDir);
         FailedExtensionsList.ItemsSource = vm.Extensions.FailedExtensions;
         McpLogText.Text = vm.McpLogText;
         vm.PropertyChanged += (_, e) =>
@@ -185,7 +185,7 @@ public partial class SettingsDialog : Window
         RefreshExtensionManagementRows();
         DecompilerInfoText.Text = DecompilerService.Version + " · " + DecompilerService.DescribeSettings();
         AboutDecompilerText.Text = DecompilerService.Version;
-        RuntimeText.Text = $".NET {Environment.Version} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
+        RuntimeText.Text = string.Format(Localization.T(".NET {0} · {1}"), Environment.Version, System.Runtime.InteropServices.RuntimeInformation.OSDescription);
         ProfileText.Text = vm.SettingsService.ProfileDirectory;
 
         var initialPage = vm.SettingsRequestedPageKey;
@@ -252,7 +252,7 @@ public partial class SettingsDialog : Window
                 extensionsNode?.Children.Add(node);
                 if (extensionsNode is null)
                 {
-                    var group = new SettingsCategoryNode { Title = string.IsNullOrWhiteSpace(provider.Category) ? "Extensions" : provider.Category, IconHint = "AddReference" };
+                    var group = new SettingsCategoryNode { Title = string.IsNullOrWhiteSpace(provider.Category) ? Localization.T("Extensions") : provider.Category, IconHint = "AddReference" };
                     group.Children.Add(node);
                     _categoryRoots.Add(group);
                 }
@@ -263,7 +263,7 @@ public partial class SettingsDialog : Window
             }
             catch (Exception ex)
             {
-                _vm?.Output.Add($"Settings page '{provider.Title}' failed to load: {ex.Message}", OutputLevel.Warning, "Extensions");
+                _vm?.Output.Add(string.Format(Localization.T("Settings page '{0}' failed to load: {1}"), provider.Title, ex.Message), OutputLevel.Warning, "Extensions");
             }
         }
         if (_extensionPageBindings.Count > 0)
@@ -283,7 +283,7 @@ public partial class SettingsDialog : Window
         var panel = new StackPanel();
         panel.Children.Add(new TextBlock { Text = provider.Title, FontSize = 20, FontWeight = FontWeight.SemiBold });
         var description = string.IsNullOrWhiteSpace(provider.Description)
-            ? "Settings contributed by an extension."
+            ? Localization.T("Settings contributed by an extension.")
             : provider.Description;
         panel.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary), FontSize = 12 });
         if (view is not null)
@@ -411,7 +411,7 @@ public partial class SettingsDialog : Window
         var previous = ThemeCombo.SelectedIndex;
         ThemeCombo.Items.Clear();
         foreach (var theme in _themeChoices)
-            ThemeCombo.Items.Add(theme.DisplayName);
+            ThemeCombo.Items.Add(Localization.T(theme.DisplayName));
         if (previous >= 0 && previous < ThemeCombo.ItemCount)
             ThemeCombo.SelectedIndex = previous;
     }
@@ -604,7 +604,7 @@ public partial class SettingsDialog : Window
     {
         var cb = new CheckBox { Content = Localization.T(content), MinHeight = 24 };
         if (tooltip is not null)
-            ToolTip.SetTip(cb, tooltip);
+            ToolTip.SetTip(cb, Localization.T(tooltip));
         cb.Bind(ToggleButton.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay });
         return cb;
     }
@@ -781,10 +781,10 @@ public partial class SettingsDialog : Window
     private Control CreateDisassemblerCodeStylePage(string title, string propertyPrefix, DisassemblySyntaxStyle style)
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = Localization.T(title + " code style"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = string.Format(Localization.T("{0} code style"), title), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(new TextBlock
         {
-            Text = Localization.T("Iced formatter options for the " + title + " syntax. Changes apply to the live preview and to Debugger disassembly."),
+            Text = string.Format(Localization.T("Iced formatter options for the {0} syntax. Changes apply to the live preview and to Debugger disassembly."), title),
             TextWrapping = TextWrapping.Wrap,
             Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary),
             FontSize = 12,
@@ -836,7 +836,7 @@ public partial class SettingsDialog : Window
         Control BoolOption(string label, string property) =>
             Bound(new CheckBox { Content = Localization.T(label), MinHeight = 24 }, property);
         Control TextOption(string label, string property, string placeholder = "", double width = 220) =>
-            Row(label, Bound(new TextBox { Width = width, PlaceholderText = placeholder, MinHeight = 28 }, property));
+            Row(label, Bound(new TextBox { Width = width, PlaceholderText = string.IsNullOrEmpty(placeholder) ? "" : Localization.T(placeholder), MinHeight = 28 }, property));
         Control NumberOption(string label, string property, decimal min, decimal max, string format = "0") =>
             Row(label, Bound(new NumericUpDown { Width = 130, Minimum = min, Maximum = max, Increment = 1, FormatString = format }, property));
         Control ComboOption(string label, string property, params string[] items)
@@ -952,10 +952,10 @@ public partial class SettingsDialog : Window
     private Control CreateCodeEditorLanguageGeneralPage(string language, string prefix)
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = Localization.T($"Code Editor — {language} — General"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = string.Format(Localization.T("Code Editor — {0} — General"), language), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(new TextBlock
         {
-            Text = Localization.T("General display options for the editable " + language + " code editor."),
+            Text = string.Format(Localization.T("General display options for the editable {0} code editor."), language),
             TextWrapping = TextWrapping.Wrap,
             Foreground = new SolidColorBrush(ThemeManager.Current.TextSecondary),
             FontSize = 12,
@@ -978,7 +978,7 @@ public partial class SettingsDialog : Window
     private Control CreateCodeEditorLanguageTabsPage(string language, string prefix)
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = Localization.T($"Code Editor — {language} — Tabs"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = string.Format(Localization.T("Code Editor — {0} — Tabs"), language), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(Row("Tab size (1–60)", BoundNumber(prefix + "TabSize", 1, 60, 1, "0")));
         panel.Children.Add(Row("Indentation size (1–16)", BoundNumber(prefix + "IndentationSize", 1, 16, 1, "0")));
         panel.Children.Add(BoundCheckBox("Convert tabs to spaces", prefix + "ConvertTabsToSpaces"));
@@ -988,7 +988,7 @@ public partial class SettingsDialog : Window
     private Control CreateCodeEditorLanguageAdvancedPage(string language, string prefix)
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = Localization.T($"Code Editor — {language} — Advanced"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = string.Format(Localization.T("Code Editor — {0} — Advanced"), language), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(new TextBlock
         {
             Text = Localization.T("Advanced editor features, block structure, whitespace visibility and margins."),
@@ -1093,7 +1093,7 @@ public partial class SettingsDialog : Window
     {
         var prefix = visualBasic ? "ReplVb" : "Repl";
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = Localization.T((visualBasic ? "Visual Basic Interactive" : "C# Interactive") + " — Scroll Bars"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = string.Format(Localization.T("{0} — Scroll Bars"), visualBasic ? Localization.T("Visual Basic Interactive") : Localization.T("C# Interactive")), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(BoundCheckBox("Horizontal scroll bar", prefix + "HorizontalScrollBar"));
         panel.Children.Add(BoundCheckBox("Vertical scroll bar", prefix + "VerticalScrollBar"));
         return WrapPage(panel);
@@ -1103,7 +1103,7 @@ public partial class SettingsDialog : Window
     {
         var prefix = visualBasic ? "ReplVb" : "Repl";
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = Localization.T((visualBasic ? "Visual Basic Interactive" : "C# Interactive") + " — Tabs"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = string.Format(Localization.T("{0} — Tabs"), visualBasic ? Localization.T("Visual Basic Interactive") : Localization.T("C# Interactive")), FontSize = 20, FontWeight = FontWeight.SemiBold });
         var tabProp = visualBasic ? "ReplVbTabSize" : "ReplTabSize";
         var indentProp = visualBasic ? "ReplVbIndentationSize" : "ReplIndentationSize";
         panel.Children.Add(Row("Tab size (1–60)", BoundNumber(tabProp, 1, 60, 1, "0")));
@@ -1116,7 +1116,7 @@ public partial class SettingsDialog : Window
     {
         var prefix = visualBasic ? "ReplVb" : "Repl";
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = Localization.T((visualBasic ? "Visual Basic Interactive" : "C# Interactive") + " — Advanced"), FontSize = 20, FontWeight = FontWeight.SemiBold });
+        panel.Children.Add(new TextBlock { Text = string.Format(Localization.T("{0} — Advanced"), visualBasic ? Localization.T("Visual Basic Interactive") : Localization.T("C# Interactive")), FontSize = 20, FontWeight = FontWeight.SemiBold });
         panel.Children.Add(new TextBlock { Classes = { "section" }, Text = Localization.T("Highlighting") });
         panel.Children.Add(BoundCheckBox("Highlight references", prefix + "HighlightReferences"));
         panel.Children.Add(BoundCheckBox("Highlight related keywords", prefix + "HighlightRelatedKeywords"));
@@ -1277,7 +1277,7 @@ public partial class SettingsDialog : Window
         for (int i = 0; i < profiles.Count; i++)
         {
             var p = profiles[i];
-            var label = BackgroundImageProfileSettings.DisplayNames.TryGetValue(p.Id, out var dn) ? dn : p.Id;
+            var label = Localization.T(BackgroundImageProfileSettings.DisplayNames.TryGetValue(p.Id, out var dn) ? dn : p.Id);
             _backgroundProfileCombo.Items.Add(label);
             if (string.Equals(p.Id, selectedId, StringComparison.Ordinal))
                 selectedIndex = i;
@@ -1345,7 +1345,7 @@ public partial class SettingsDialog : Window
             MaxHeight = 140,
             Width = 520,
             HorizontalAlignment = HorizontalAlignment.Left,
-            PlaceholderText = "One image file or folder per line (optional theme filter: d|path, l|path, theme=Dark|path)",
+            PlaceholderText = Localization.T("One image file or folder per line (optional theme filter: d|path, l|path, theme=Dark|path)"),
             Text = string.Join(Environment.NewLine, profile.Images),
         };
         _backgroundImagesBox.TextChanged += (_, _) =>
@@ -1407,9 +1407,9 @@ public partial class SettingsDialog : Window
         {
             var files = await StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions
             {
-                Title = "Add Background Images",
+                Title = Localization.T("Add Background Images"),
                 AllowMultiple = true,
-                FileTypeFilter = new[] { new Avalonia.Platform.Storage.FilePickerFileType("Images") { Patterns = new[] { "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp" } } },
+                FileTypeFilter = new[] { new Avalonia.Platform.Storage.FilePickerFileType(Localization.T("Images")) { Patterns = new[] { "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp" } } },
             });
             bool changed = false;
             foreach (var file in files)
@@ -1440,7 +1440,7 @@ public partial class SettingsDialog : Window
         {
             var folders = await StorageProvider.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions
             {
-                Title = "Add Background Image Folder",
+                Title = Localization.T("Add Background Image Folder"),
                 AllowMultiple = false,
             });
             var path = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
@@ -1476,11 +1476,13 @@ public partial class SettingsDialog : Window
         if (_backgroundPreviewStatus is not null)
         {
             if (bitmap is null)
-                _backgroundPreviewStatus.Text = error ?? "No preview image available.";
+                _backgroundPreviewStatus.Text = error ?? Localization.T("No preview image available.");
             else
                 _backgroundPreviewStatus.Text = profile.IsEnabled
-                    ? $"Preview: {Path.GetFileName(resolvedPath)} ({profile.Images.Count} entr{(profile.Images.Count == 1 ? "y" : "ies")})"
-                    : "Background is disabled for this target.";
+                    ? profile.Images.Count == 1
+                        ? string.Format(Localization.T("Preview: {0} ({1} entry)"), Path.GetFileName(resolvedPath), profile.Images.Count)
+                        : string.Format(Localization.T("Preview: {0} ({1} entries)"), Path.GetFileName(resolvedPath), profile.Images.Count)
+                    : Localization.T("Background is disabled for this target.");
         }
     }
 
@@ -2515,7 +2517,7 @@ public partial class SettingsDialog : Window
         var failed = _vm.Extensions.FailedExtensions;
         FailedExtensionsHeader.IsVisible = failed.Count > 0;
         FailedExtensionsList.ItemsSource = failed.ToList();
-        ExtensionsSummaryText.Text = $"{_vm.Extensions.Extensions.Count} extension(s) ({_vm.Extensions.Extensions.Count(e => e.Enabled)} enabled, {_vm.Extensions.Extensions.Count(e => !e.Enabled)} disabled), {failed.Count} failed.";
+        ExtensionsSummaryText.Text = string.Format(Localization.T("{0} extension(s) ({1} enabled, {2} disabled), {3} failed."), _vm.Extensions.Extensions.Count, _vm.Extensions.Extensions.Count(e => e.Enabled), _vm.Extensions.Extensions.Count(e => !e.Enabled), failed.Count);
         ExtensionsList.ItemsSource = _vm.Extensions.Extensions;
     }
 
@@ -2545,7 +2547,7 @@ public partial class SettingsDialog : Window
         {
             // Headless environments have no shell; the path is displayed in the page.
         }
-        ExtensionsDirectoryText.Text = $"Extension folder: {dir}";
+        ExtensionsDirectoryText.Text = string.Format(Localization.T("Extension folder: {0}"), dir);
     }
 
     private void CopyExtensionsLog_Click(object? sender, RoutedEventArgs e)
@@ -2555,7 +2557,7 @@ public partial class SettingsDialog : Window
         var text = _vm.Extensions.FormatSummary();
         if (_vm.Extensions.FailedExtensions.Count > 0)
         {
-            text += "\n\nFailed extensions:\n";
+            text += "\n\n" + Localization.T("Failed extensions:") + "\n";
             foreach (var failed in _vm.Extensions.FailedExtensions)
                 text += $"--- {failed.DisplayText}\n{failed.ExceptionText}\n";
         }

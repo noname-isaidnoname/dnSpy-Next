@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using DnSpy.App.Services;
 using DnSpy.App.ViewModels;
 using DnSpy.Core;
 
@@ -20,35 +21,35 @@ public sealed class ResourceElementSettingsDialog : Window
 	{
 		_vm = vm;
 		_apply = apply;
-		Title = "Edit Resource";
+		Title = Localization.T("Edit Resource");
 		Width = 500;
 		Height = 360;
 		MinWidth = 420;
 		MinHeight = 280;
 		DataContext = _vm;
 
-		var nameBox = new TextBox { Text = _vm.Name, PlaceholderText = "Element name" };
+		var nameBox = new TextBox { Text = _vm.Name, PlaceholderText = Localization.T("Element name") };
 		nameBox.TextChanged += (_, _) => _vm.Name = nameBox.Text ?? string.Empty;
 		var typeCombo = new ComboBox { ItemsSource = _vm.TypeNames, SelectedIndex = _vm.TypeIndex, IsEnabled = _vm.CanChangeType, HorizontalAlignment = HorizontalAlignment.Stretch };
 		typeCombo.SelectionChanged += (_, _) => { if (_vm.CanChangeType) _vm.TypeIndex = typeCombo.SelectedIndex; };
 		var valueBox = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Text = _vm.ValueText, MinHeight = 80 };
 		valueBox.TextChanged += (_, _) => _vm.ValueText = valueBox.Text ?? string.Empty;
-		var dataBox = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Text = _vm.DataHex, Height = 100, PlaceholderText = "Hex bytes" };
+		var dataBox = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Text = _vm.DataHex, Height = 100, PlaceholderText = Localization.T("Hex bytes") };
 		dataBox.TextChanged += (_, _) => _vm.DataHex = dataBox.Text ?? string.Empty;
-		var serializedTypeBox = new TextBox { Text = _vm.SerializedTypeName, PlaceholderText = "Assembly-qualified type name" };
+		var serializedTypeBox = new TextBox { Text = _vm.SerializedTypeName, PlaceholderText = Localization.T("Assembly-qualified type name") };
 		serializedTypeBox.TextChanged += (_, _) => _vm.SerializedTypeName = serializedTypeBox.Text ?? string.Empty;
 		var formatCombo = new ComboBox { ItemsSource = _vm.SerializationFormatNames, SelectedIndex = _vm.FormatIndex, HorizontalAlignment = HorizontalAlignment.Stretch };
 		formatCombo.SelectionChanged += (_, _) => _vm.FormatIndex = formatCombo.SelectedIndex;
 
 		var panel = new StackPanel { Spacing = 6, Margin = new Thickness(12) };
-		panel.Children.Add(new TextBlock { Text = "Name" });
+		panel.Children.Add(new TextBlock { Text = Localization.T("Name") });
 		panel.Children.Add(nameBox);
-		panel.Children.Add(new TextBlock { Text = "Type" });
+		panel.Children.Add(new TextBlock { Text = Localization.T("Type") });
 		panel.Children.Add(typeCombo);
-		var valueLabel = new TextBlock { Text = "Value" };
-		var dataLabel = new TextBlock { Text = "Data (hex)" };
-		var serializedLabel = new TextBlock { Text = "Serialized type name" };
-		var formatLabel = new TextBlock { Text = "Serialization format" };
+		var valueLabel = new TextBlock { Text = Localization.T("Value") };
+		var dataLabel = new TextBlock { Text = Localization.T("Data (hex)") };
+		var serializedLabel = new TextBlock { Text = Localization.T("Serialized type name") };
+		var formatLabel = new TextBlock { Text = Localization.T("Serialization format") };
 		panel.Children.Add(valueLabel);
 		panel.Children.Add(valueBox);
 		panel.Children.Add(serializedLabel);
@@ -73,9 +74,9 @@ public sealed class ResourceElementSettingsDialog : Window
 		}
 		Sync();
 
-		var resetButton = new Button { Name = "ResetButton", Content = "Reset" };
-		var okButton = new Button { Content = "OK", IsDefault = true, MinWidth = 84 };
-		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 84 };
+		var resetButton = new Button { Name = "ResetButton", Content = Localization.T("Reset") };
+		var okButton = new Button { Content = Localization.T("OK"), IsDefault = true, MinWidth = 84 };
+		var cancelButton = new Button { Content = Localization.T("Cancel"), IsCancel = true, MinWidth = 84 };
 		resetButton.Click += (_, _) =>
 		{
 			_vm.Reset();
@@ -93,7 +94,7 @@ public sealed class ResourceElementSettingsDialog : Window
 			var opts = _apply(_vm);
 			if (opts is null)
 			{
-				_error.Text = _vm.ValidationError ?? "Invalid resource data.";
+				_error.Text = _vm.ValidationError ?? Localization.T("Invalid resource data.");
 				return;
 			}
 			Close(true);
@@ -123,25 +124,25 @@ public sealed class ImageResourceElementSettingsDialog : Window
 	{
 		_vm = vm;
 		_apply = apply;
-		Title = "Edit Resource";
+		Title = Localization.T("Edit Resource");
 		Width = 500;
 		Height = 360;
 		MinWidth = 420;
 		MinHeight = 280;
 		DataContext = _vm;
 
-		var nameBox = new TextBox { Text = _vm.Name, PlaceholderText = "Element name" };
+		var nameBox = new TextBox { Text = _vm.Name, PlaceholderText = Localization.T("Element name") };
 		nameBox.TextChanged += (_, _) => _vm.Name = nameBox.Text ?? string.Empty;
 		_info = new TextBlock { Text = _vm.DataString };
 		_error = new TextBlock { Foreground = Brushes.OrangeRed, TextWrapping = TextWrapping.Wrap };
 		_preview = new Image { Height = 160, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, Source = _vm.Preview };
-		var pickButton = new Button { Content = "Pick Image File…" };
+		var pickButton = new Button { Content = Localization.T("Pick Image File…") };
 		pickButton.Click += async (_, _) =>
 		{
 			var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
 			{
 				AllowMultiple = false,
-				Title = "Pick Image",
+				Title = Localization.T("Pick Image"),
 				FileTypeFilter = new[] { FilePickerFileTypes.ImageAll },
 			});
 			var path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
@@ -152,7 +153,7 @@ public sealed class ImageResourceElementSettingsDialog : Window
 			Refresh();
 		};
 		var panel = new StackPanel { Spacing = 6, Margin = new Thickness(12) };
-		panel.Children.Add(new TextBlock { Text = "Name" });
+		panel.Children.Add(new TextBlock { Text = Localization.T("Name") });
 		panel.Children.Add(nameBox);
 		panel.Children.Add(_info);
 		panel.Children.Add(pickButton);
@@ -165,15 +166,15 @@ public sealed class ImageResourceElementSettingsDialog : Window
 			_preview.Source = _vm.Preview;
 			_error.Text = _vm.DisplayError ?? string.Empty;
 		}
-		var resetButton = new Button { Name = "ResetButton", Content = "Reset" };
-		var okButton = new Button { Content = "OK", IsDefault = true, MinWidth = 84 };
-		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 84 };
+		var resetButton = new Button { Name = "ResetButton", Content = Localization.T("Reset") };
+		var okButton = new Button { Content = Localization.T("OK"), IsDefault = true, MinWidth = 84 };
+		var cancelButton = new Button { Content = Localization.T("Cancel"), IsCancel = true, MinWidth = 84 };
 		okButton.Click += (_, _) =>
 		{
 			var opts = _apply(_vm);
 			if (opts is null)
 			{
-				_error.Text = _vm.DisplayError ?? "New data must be an image.";
+				_error.Text = _vm.DisplayError ?? Localization.T("New data must be an image.");
 				return;
 			}
 			Close(true);
@@ -209,11 +210,11 @@ public sealed class ImageListDialog : Window
 	private readonly ListBox _list;
 	private readonly TextBlock _error;
 
-	public ImageListDialog(ImageListSettingsViewModel vm, Func<ImageListSettingsViewModel, ResourceElementOptions?> apply, string title = "Create System.Windows.Forms.ImageListStreamer Resource")
+	public ImageListDialog(ImageListSettingsViewModel vm, Func<ImageListSettingsViewModel, ResourceElementOptions?> apply, string? title = null)
 	{
 		_vm = vm;
 		_apply = apply;
-		Title = title;
+		Title = title is null ? Localization.T("Create System.Windows.Forms.ImageListStreamer Resource") : Localization.T(title);
 		Width = 380;
 		Height = 430;
 		MinWidth = 320;
@@ -246,13 +247,13 @@ public sealed class ImageListDialog : Window
 			return row;
 		}, true);
 
-		var addButton = new Button { Content = "Add Image…" };
+		var addButton = new Button { Content = Localization.T("Add Image…") };
 		addButton.Click += async (_, _) =>
 		{
 			var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
 			{
 				AllowMultiple = true,
-				Title = "Add ImageList Images",
+				Title = Localization.T("Add ImageList Images"),
 				FileTypeFilter = new[] { FilePickerFileTypes.ImageAll },
 			});
 			foreach (var file in files)
@@ -265,16 +266,16 @@ public sealed class ImageListDialog : Window
 			}
 			Refresh();
 		};
-		var removeButton = new Button { Content = "Remove" };
+		var removeButton = new Button { Content = Localization.T("Remove") };
 		removeButton.Click += (_, _) =>
 		{
 			if (_list.SelectedIndex >= 0)
 				_vm.RemoveImageAt(_list.SelectedIndex);
 			Refresh();
 		};
-		var upButton = new Button { Content = "Move Up" };
+		var upButton = new Button { Content = Localization.T("Move Up") };
 		upButton.Click += (_, _) => { if (_list.SelectedIndex >= 0) { _vm.MoveImage(_list.SelectedIndex, -1); Refresh(); } };
-		var downButton = new Button { Content = "Move Down" };
+		var downButton = new Button { Content = Localization.T("Move Down") };
 		downButton.Click += (_, _) => { if (_list.SelectedIndex >= 0) { _vm.MoveImage(_list.SelectedIndex, 1); Refresh(); } };
 		var listButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
 		listButtons.Children.Add(addButton);
@@ -297,10 +298,10 @@ public sealed class ImageListDialog : Window
 			form.Children.Add(text);
 			form.Children.Add(control);
 		}
-		AddField(0, "Name", _nameBox);
-		AddField(1, "Color depth", _colorDepthCombo);
-		AddField(2, "Transparent color", _transparentBox);
-		AddField(3, "Size", sizeRow);
+		AddField(0, Localization.T("Name"), _nameBox);
+		AddField(1, Localization.T("Color depth"), _colorDepthCombo);
+		AddField(2, Localization.T("Transparent color"), _transparentBox);
+		AddField(3, Localization.T("Size"), sizeRow);
 
 		var root = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,Auto"), Margin = new Thickness(12) };
 		Grid.SetRow(form, 0); root.Children.Add(form);
@@ -308,15 +309,15 @@ public sealed class ImageListDialog : Window
 		Grid.SetRow(_list, 2); root.Children.Add(_list);
 		Grid.SetRow(_error, 3); root.Children.Add(_error);
 
-		var resetButton = new Button { Content = "Reset" };
-		var okButton = new Button { Content = "OK", IsDefault = true, MinWidth = 84 };
-		var cancelButton = new Button { Content = "Cancel", IsCancel = true, MinWidth = 84 };
+		var resetButton = new Button { Content = Localization.T("Reset") };
+		var okButton = new Button { Content = Localization.T("OK"), IsDefault = true, MinWidth = 84 };
+		var cancelButton = new Button { Content = Localization.T("Cancel"), IsCancel = true, MinWidth = 84 };
 		okButton.Click += (_, _) =>
 		{
 			var opts = _apply(_vm);
 			if (opts is null)
 			{
-				_error.Text = _vm.Error ?? "Invalid image list.";
+				_error.Text = _vm.Error ?? Localization.T("Invalid image list.");
 				return;
 			}
 			Close(true);

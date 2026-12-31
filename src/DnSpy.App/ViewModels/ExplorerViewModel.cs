@@ -48,7 +48,7 @@ public sealed class TreeNodeViewModel : ObservableObject
         get
         {
             if (IsLoadingPlaceholder)
-                return "Loading…";
+                return Localization.T("Loading…");
             if (Node.Token != 0 && Node.Kind is AssemblyNodeKind.Type or AssemblyNodeKind.Method or
                 AssemblyNodeKind.Field or AssemblyNodeKind.Property or AssemblyNodeKind.Event or
                 AssemblyNodeKind.Reference or AssemblyNodeKind.Resource)
@@ -216,8 +216,8 @@ public sealed class TreeNodeViewModel : ObservableObject
         return palette.SyntaxInstanceField;
     }
 
-    public string Detail => IsLoadingPlaceholder ? "Loading…" : Node.Detail ?? Node.FullName ?? Node.Name;
-    public string Name => IsLoadingPlaceholder ? "Loading…" : Node.Name;
+    public string Detail => IsLoadingPlaceholder ? Localization.T("Loading…") : Node.Detail ?? Node.FullName ?? Node.Name;
+    public string Name => IsLoadingPlaceholder ? Localization.T("Loading…") : Node.Name;
     public Bitmap? Icon { get; }
     public bool IsPlaceholder { get; private init; }
     public bool IsLoadingPlaceholder { get; private init; }
@@ -349,7 +349,7 @@ public sealed class TreeNodeViewModel : ObservableObject
     private static TreeNodeViewModel CreatePlaceholder() => new(false);
     private static TreeNodeViewModel CreateLoading() => new(true);
 
-    public override string ToString() => IsLoadingPlaceholder ? "Loading…" : $"{DisplayName} ({Node.Key})";
+    public override string ToString() => IsLoadingPlaceholder ? Localization.T("Loading…") : $"{DisplayName} ({Node.Key})";
 }
 
 /// <summary>The Assembly Explorer tree.</summary>
