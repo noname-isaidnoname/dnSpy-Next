@@ -11364,4 +11364,2845 @@ Folyamat: {0}</value>
 <data name="Recreated_3910">
     <value>Sor {0}, Oszlop {1}</value>
   </data>
+<data name="Recreated_6000">
+    <value>  Útvonal: {0}</value>
+  </data>
+<data name="Recreated_6001">
+    <value>  {0} ({1} típus)</value>
+  </data>
+<data name="Recreated_6002">
+    <value> (letiltva)</value>
+  </data>
+<data name="Recreated_6003">
+    <value> (kilépés: {0})</value>
+  </data>
+<data name="Recreated_6004">
+    <value> (egész {0})</value>
+  </data>
+<data name="Recreated_6005">
+    <value> (projekt: {0})</value>
+  </data>
+<data name="Recreated_6006">
+    <value> (a végére visszaugorva)</value>
+  </data>
+<data name="Recreated_6007">
+    <value> (az elejére visszaugorva)</value>
+  </data>
+<data name="Recreated_6008">
+    <value>(üres)</value>
+  </data>
+<data name="Recreated_6009">
+    <value>(kilépés: {0})</value>
+  </data>
+<data name="Recreated_6010">
+    <value>(nincs metaadat token)</value>
+  </data>
+<data name="Recreated_6011">
+    <value>(ismeretlen)</value>
+  </data>
+<data name="Recreated_6012">
+    <value>// (null)
+</value>
+  </data>
+<data name="Recreated_6013">
+    <value>// ... (csonkolva)</value>
+  </data>
+<data name="Recreated_6014">
+    <value>// Deszerializált kép: {0} bájt</value>
+  </data>
+<data name="Recreated_6015">
+    <value>// dnSpy Next diagnosztikai pillanatkép — PID {0}</value>
+  </data>
+<data name="Recreated_6016">
+    <value>// Elem: {0}</value>
+  </data>
+<data name="Recreated_6017">
+    <value>// Formátum: kép</value>
+  </data>
+<data name="Recreated_6018">
+    <value>// Formátum: {0}</value>
+  </data>
+<data name="Recreated_6019">
+    <value>// Képelőnézet nem érhető el: {0}</value>
+  </data>
+<data name="Recreated_6020">
+    <value>// ImageListStreamer: {0} kép, {1}x{2}, {3} bites</value>
+  </data>
+<data name="Recreated_6021">
+    <value>// Elemzési hiba: {0}</value>
+  </data>
+<data name="Recreated_6022">
+    <value>// Folyamatkezelő — a dotnet folyamatok * jelöléssel szerepelnek</value>
+  </data>
+<data name="Recreated_6023">
+    <value>// Az erőforrás nem található: {0}</value>
+  </data>
+<data name="Recreated_6024">
+    <value>// Erőforrás: {0}</value>
+  </data>
+<data name="Recreated_6025">
+    <value>// Erőforrás: {0}
+// Típus: {1}, {2} bájt
+// Formátum: kép
+</value>
+  </data>
+<data name="Recreated_6026">
+    <value>// Szerializált kép elemzési hibája: {0}</value>
+  </data>
+<data name="Recreated_6027">
+    <value>// Szerializált típus: {0}</value>
+  </data>
+<data name="Recreated_6028">
+    <value>// Méret: {0} bájt</value>
+  </data>
+<data name="Recreated_6029">
+    <value>// Típus: {0}</value>
+  </data>
+<data name="Recreated_6030">
+    <value>4 bájt</value>
+  </data>
+<data name="Recreated_6031">
+    <value>== Betöltött felügyelt szerelvények ({0}) ==================</value>
+  </data>
+<data name="Recreated_6032">
+    <value>== Munkamenetek ({0}) ==============</value>
+  </data>
+<data name="Recreated_6033">
+    <value>_{0} mentése…</value>
+  </data>
+<data name="Recreated_6034">
+    <value>_{0} fül — {1}</value>
+  </data>
+<data name="Recreated_6035">
+    <value>Elérhető a dnSpyEx új kiadása ({0}).</value>
+  </data>
+<data name="Recreated_6036">
+    <value>Háttérkép-mappa hozzáadása</value>
+  </data>
+<data name="Recreated_6037">
+    <value>Háttérképek hozzáadása</value>
+  </data>
+<data name="Recreated_6038">
+    <value>Osztály nyomkövetési pont hozzáadása</value>
+  </data>
+<data name="Recreated_6039">
+    <value>Elem hozzáadása</value>
+  </data>
+<data name="Recreated_6040">
+    <value>Meglévő NetModule hozzáadása</value>
+  </data>
+<data name="Recreated_6041">
+    <value>Meglévő NetModule hozzáadása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6042">
+    <value>Meglévő NetModule hozzáadása a szerelvényhez…</value>
+  </data>
+<data name="Recreated_6043">
+    <value>Mappa hozzáadása…</value>
+  </data>
+<data name="Recreated_6044">
+    <value>Keret hozzáadása…</value>
+  </data>
+<data name="Recreated_6045">
+    <value>ImageList keret hozzáadása</value>
+  </data>
+<data name="Recreated_6046">
+    <value>ImageList képek hozzáadása</value>
+  </data>
+<data name="Recreated_6047">
+    <value>Képek hozzáadása…</value>
+  </data>
+<data name="Recreated_6048">
+    <value>Kép hozzáadása…</value>
+  </data>
+<data name="Recreated_6049">
+    <value>Vezető nulla hozzáadása a hex számokhoz</value>
+  </data>
+<data name="Recreated_6050">
+    <value>Metódus töréspont hozzáadása</value>
+  </data>
+<data name="Recreated_6051">
+    <value>A NetModule hozzáadása sikertelen.</value>
+  </data>
+<data name="Recreated_6052">
+    <value>A NetModule hozzáadása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6053">
+    <value>Új NetModule hozzáadása</value>
+  </data>
+<data name="Recreated_6054">
+    <value>Új NetModule hozzáadása a szerelvényhez…</value>
+  </data>
+<data name="Recreated_6055">
+    <value>Könyvjelző hozzáadva itt: {0}:{1}</value>
+  </data>
+<data name="Recreated_6056">
+    <value>Könyvjelző hozzáadva: {0}</value>
+  </data>
+<data name="Recreated_6057">
+    <value>Metódus töréspont hozzáadva itt: {0}.</value>
+  </data>
+<data name="Recreated_6058">
+    <value>'{0}' NetModule hozzáadva a(z) '{1}' szerelvényhez</value>
+  </data>
+<data name="Recreated_6059">
+    <value>{0} osztály töréspont hozzáadva ehhez: {1}.</value>
+  </data>
+<data name="Recreated_6060">
+    <value>{0} osztály nyomkövetési pont hozzáadva ehhez: {1}.</value>
+  </data>
+<data name="Recreated_6061">
+    <value>Hozzáadja a „Megnyitás a dnSpy programmal” elemet az Intéző helyi menüjéhez .exe, .dll, .netmodule és .winmd fájlokhoz (HKCU beállításjegyzék). A kijelölés törlése eltávolítja a bejegyzéseket.</value>
+  </data>
+<data name="Recreated_6062">
+    <value>Speciális szerkesztőfunkciók, blokkstruktúra, szóközök láthatósága és margók.</value>
+  </data>
+<data name="Recreated_6063">
+    <value>A hexaszerkesztő speciális megjelenítési és beviteli beállításai.</value>
+  </data>
+<data name="Recreated_6064">
+    <value>Minden töréspont törölve.</value>
+  </data>
+<data name="Recreated_6065">
+    <value>Az összes eldobott elemet kiszűrte a húzott elemek szűrője ({0}).</value>
+  </data>
+<data name="Recreated_6066">
+    <value>Mindig</value>
+  </data>
+<data name="Recreated_6067">
+    <value>Mindig mutassa a méretarányt</value>
+  </data>
+<data name="Recreated_6068">
+    <value>Mindig mutassa a szegmensregisztert</value>
+  </data>
+<data name="Recreated_6069">
+    <value>Az elemzés sikertelen ({0}): {1}</value>
+  </data>
+<data name="Recreated_6070">
+    <value>Az elemzés sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6071">
+    <value>A(z) 0x{0:X8} elemzési cél nem található: {1}.</value>
+  </data>
+<data name="Recreated_6072">
+    <value>Az elemzési cél nem található: {0}</value>
+  </data>
+<data name="Recreated_6073">
+    <value>{0} elemezve: {1}</value>
+  </data>
+<data name="Recreated_6074">
+    <value>{0} elemzése…</value>
+  </data>
+<data name="Recreated_6075">
+    <value>Egy másik dnSpy példány már figyel az egypéldányos socketen.</value>
+  </data>
+<data name="Recreated_6076">
+    <value>A C# módosítások alkalmazva a következőre: {0}. Mentse a szerelvényt (Fájl → Szerelvény mentése másként…, Ctrl+Shift+S) a megőrzéshez.</value>
+  </data>
+<data name="Recreated_6077">
+    <value>Helyi hexaszerkesztő-beállítások alkalmazva</value>
+  </data>
+<data name="Recreated_6078">
+    <value>Háttérkép alkalmazása a Hexa szerkesztőre</value>
+  </data>
+<data name="Recreated_6079">
+    <value>Háttérkép alkalmazása a Hexa szerkesztő / Hibakereső memória ablakra</value>
+  </data>
+<data name="Recreated_6080">
+    <value>Architektúra:       {0}</value>
+  </data>
+<data name="Recreated_6081">
+    <value>Architektúra: {0}</value>
+  </data>
+<data name="Recreated_6082">
+    <value>Az IL összeállítva és alkalmazva erre: {0} ({1:0} ms). Biztonsági mentés: {2}</value>
+  </data>
+<data name="Recreated_6083">
+    <value>Az összeállított IL nem tölthető be. Biztonsági mentés visszaállítva innen: {0}.</value>
+  </data>
+<data name="Recreated_6084">
+    <value>Szerelvények (*.dll, *.exe, *.winmd)</value>
+  </data>
+<data name="Recreated_6085">
+    <value>IL összeállítása: {0}…</value>
+  </data>
+<data name="Recreated_6086">
+    <value>IL összeállítása a Microsoft ILAsm 11-gyel…</value>
+  </data>
+<data name="Recreated_6087">
+    <value>A(z) '{0}' szerelvényhivatkozás nincs betöltve, és nem található a keresési útvonalon.</value>
+  </data>
+<data name="Recreated_6088">
+    <value>Szerelvényhivatkozások — {0}</value>
+  </data>
+<data name="Recreated_6089">
+    <value>Szerelvényhivatkozások: {0}</value>
+  </data>
+<data name="Recreated_6090">
+    <value>Szerelvénnyel minősített szerializált típusnév</value>
+  </data>
+<data name="Recreated_6091">
+    <value>Szerelvénnyel minősített típusnév</value>
+  </data>
+<data name="Recreated_6092">
+    <value>A szerelvény/fájl nem található: {0}</value>
+  </data>
+<data name="Recreated_6093">
+    <value>Szerelvény: {0}</value>
+  </data>
+<data name="Recreated_6094">
+    <value>A csatlakozás sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6095">
+    <value>A(z) '{0}' csatlakozási cél nem található.</value>
+  </data>
+<data name="Recreated_6096">
+    <value>A háttér le van tiltva ehhez a célhoz.</value>
+  </data>
+<data name="Recreated_6097">
+    <value>A(z) {0} BAML visszafejtése sikertelen, nyers erőforrás-előnézet: {1}</value>
+  </data>
+<data name="Recreated_6098">
+    <value>A BAML visszafejtése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6099">
+    <value>A(z) {0} BAML visszafejtése kivételt dobott, nyers erőforrás-előnézet: {1}</value>
+  </data>
+<data name="Recreated_6100">
+    <value>BAML XAML-ra visszafejtve — {0} / {1}</value>
+  </data>
+<data name="Recreated_6101">
+    <value>BAML visszafejtői figyelmeztetések ({0}): {1}</value>
+  </data>
+<data name="Recreated_6102">
+    <value>Bináris</value>
+  </data>
+<data name="Recreated_6103">
+    <value>Bináris számjegycsoport mérete</value>
+  </data>
+<data name="Recreated_6104">
+    <value>Bináris előtag</value>
+  </data>
+<data name="Recreated_6105">
+    <value>Bináris utótag</value>
+  </data>
+<data name="Recreated_6106">
+    <value>Blokkstruktúra-vonal típusa</value>
+  </data>
+<data name="Recreated_6107">
+    <value>A könyvjelzőhöz tartozó dokumentum már nincs megnyitva ({0}).</value>
+  </data>
+<data name="Recreated_6108">
+    <value>A könyvjelzők exportálása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6109">
+    <value>A könyvjelzők importálása sikertelen ({0}): {1}</value>
+  </data>
+<data name="Recreated_6110">
+    <value>Könyvjelző {0} — {1}</value>
+  </data>
+<data name="Recreated_6111">
+    <value>Könyvjelző {0} — {1}:{2}</value>
+  </data>
+<data name="Recreated_6112">
+    <value>Bal alsó</value>
+  </data>
+<data name="Recreated_6113">
+    <value>Alsó margó (%)</value>
+  </data>
+<data name="Recreated_6114">
+    <value>Jobb alsó</value>
+  </data>
+<data name="Recreated_6115">
+    <value>Elágazásnál vezető nullák</value>
+  </data>
+<data name="Recreated_6116">
+    <value>Bájtok soronként</value>
+  </data>
+<data name="Recreated_6117">
+    <value>C# — Speciális</value>
+  </data>
+<data name="Recreated_6118">
+    <value>C# — Általános</value>
+  </data>
+<data name="Recreated_6119">
+    <value>C# — Görgetősávok</value>
+  </data>
+<data name="Recreated_6120">
+    <value>C# — Tabulátorok</value>
+  </data>
+<data name="Recreated_6121">
+    <value>Nem lehet csatlakozni a(z) '{0}' folyamathoz: a Hibakereső bővítmény nem érhető el.</value>
+  </data>
+<data name="Recreated_6122">
+    <value>Nem lehet csatlakozni a(z) {0} folyamathoz: a Hibakereső bővítmény nem érhető el.</value>
+  </data>
+<data name="Recreated_6123">
+    <value>Nem nyitható meg a könyvjelző helye ({0}).</value>
+  </data>
+<data name="Recreated_6124">
+    <value>Nem nyithatók meg a töréspont beállításai: {0}:{1} — {2}</value>
+  </data>
+<data name="Recreated_6125">
+    <value>Kis-/nagybetű</value>
+  </data>
+<data name="Recreated_6126">
+    <value>Osztály nyomkövetési pont: {0}</value>
+  </data>
+<data name="Recreated_6127">
+    <value>A klasszikus '{0}' visszafejtő sikertelen: {1}</value>
+  </data>
+<data name="Recreated_6128">
+    <value>A klasszikus visszafejtő sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6129">
+    <value>A klasszikus bővítménygazdagép sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6130">
+    <value>A klasszikus '{0}' billentyűkötés sikertelen: {1}</value>
+  </data>
+<data name="Recreated_6131">
+    <value>A klasszikus eszköztár-objektum sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6132">
+    <value>Minden figyelmen kívül hagyott figyelmeztetés törölve.</value>
+  </data>
+<data name="Recreated_6133">
+    <value>Bájtok törölve</value>
+  </data>
+<data name="Recreated_6134">
+    <value>A vágólap nem tartalmaz hex formátumú metódustörzs-bájtokat.</value>
+  </data>
+<data name="Recreated_6135">
+    <value>Minden szerelvény bezárása</value>
+  </data>
+<data name="Recreated_6136">
+    <value>Kijelölt szerelvények bezárása</value>
+  </data>
+<data name="Recreated_6137">
+    <value>Minden szerelvény bezárva.</value>
+  </data>
+<data name="Recreated_6138">
+    <value>Minden fülcsoport bezárva az aktív csoport kivételével.</value>
+  </data>
+<data name="Recreated_6139">
+    <value>Minden fül bezárva az aktív fül kivételével.</value>
+  </data>
+<data name="Recreated_6140">
+    <value>Keretrendszer-szerelvények bezárva.</value>
+  </data>
+<data name="Recreated_6141">
+    <value>Hiányzó fájlok bezárva.</value>
+  </data>
+<data name="Recreated_6142">
+    <value>Régi memóriabeli modulok bezárva.</value>
+  </data>
+<data name="Recreated_6143">
+    <value>{0} kijelölt szerelvény bezárva.</value>
+  </data>
+<data name="Recreated_6144">
+    <value>Kódszerkesztő — Görgetősávok</value>
+  </data>
+<data name="Recreated_6145">
+    <value>Kódszerkesztő — {0} — Speciális</value>
+  </data>
+<data name="Recreated_6146">
+    <value>Kódszerkesztő — {0} — Általános</value>
+  </data>
+<data name="Recreated_6147">
+    <value>Kódszerkesztő — {0} — Tabulátorok</value>
+  </data>
+<data name="Recreated_6148">
+    <value>Diagnosztika gyűjtése (PID {0})…</value>
+  </data>
+<data name="Recreated_6149">
+    <value>Színmélység</value>
+  </data>
+<data name="Recreated_6150">
+    <value>Oszlopcsoport 0. sor</value>
+  </data>
+<data name="Recreated_6151">
+    <value>Oszlopcsoport 1. sor</value>
+  </data>
+<data name="Recreated_6152">
+    <value>Oszlop 0. sor</value>
+  </data>
+<data name="Recreated_6153">
+    <value>Oszlop 1. sor</value>
+  </data>
+<data name="Recreated_6154">
+    <value>Parancssori argumentumok (opcionális):</value>
+  </data>
+<data name="Recreated_6155">
+    <value>Fordítás</value>
+  </data>
+<data name="Recreated_6156">
+    <value>Fordító</value>
+  </data>
+<data name="Recreated_6157">
+    <value>Üres vagy szóközöket tartalmazó sorok tömörítése</value>
+  </data>
+<data name="Recreated_6158">
+    <value>Feltételes fordítási szimbólumok ';' vagy ', ' elválasztóval. Key=Value párok is engedélyezettek.</value>
+  </data>
+<data name="Recreated_6159">
+    <value>A hexaszerkesztő görgetősávjainak láthatóságának beállítása.</value>
+  </data>
+<data name="Recreated_6160">
+    <value>A(z) 0x{0:X8} sztringhivatkozáshoz tartozó tartalmazó tag nem található ({1}).</value>
+  </data>
+<data name="Recreated_6161">
+    <value>Szerelvénnyé konvertálás sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6162">
+    <value>NetModule-dá konvertálás sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6163">
+    <value>'{0}' szerelvény NetModule-dá konvertálva</value>
+  </data>
+<data name="Recreated_6164">
+    <value>'{0}' NetModule szerelvénnyé konvertálva</value>
+  </data>
+<data name="Recreated_6165">
+    <value>Elemzőeredmények másolva tabulátorral behúzott szövegként.</value>
+  </data>
+<data name="Recreated_6166">
+    <value>Könyvjelző másolva.</value>
+  </data>
+<data name="Recreated_6167">
+    <value>A(z) {0} visszafejtett C# kódja másolva ({1:N0} karakter).</value>
+  </data>
+<data name="Recreated_6168">
+    <value>A(z) {0} visszafejtett C# kódja a vágólapra másolva.</value>
+  </data>
+<data name="Recreated_6169">
+    <value>Teljes név másolva: {0}</value>
+  </data>
+<data name="Recreated_6170">
+    <value>MD token másolva: {0}.</value>
+  </data>
+<data name="Recreated_6171">
+    <value>Metaadat token másolva: {0}.</value>
+  </data>
+<data name="Recreated_6172">
+    <value>Kimenet a vágólapra másolva.</value>
+  </data>
+<data name="Recreated_6173">
+    <value>{0:N0} karakter a vágólapra másolva.</value>
+  </data>
+<data name="Recreated_6174">
+    <value>{0} könyvjelző másolva.</value>
+  </data>
+<data name="Recreated_6175">
+    <value>{0} formázott könyvjelző másolva.</value>
+  </data>
+<data name="Recreated_6176">
+    <value>{0} IL bájt másolva hexként.</value>
+  </data>
+<data name="Recreated_6177">
+    <value>{0} metódustörzs-bájt másolva</value>
+  </data>
+<data name="Recreated_6178">
+    <value>Másolva: {0}</value>
+  </data>
+<data name="Recreated_6179">
+    <value>A visszafejtett C# másolása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6180">
+    <value>Megjelenítendő név másolása</value>
+  </data>
+<data name="Recreated_6181">
+    <value>A metódustörzs másolása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6182">
+    <value>Speciális blokk másolása</value>
+  </data>
+<data name="Recreated_6183">
+    <value>UInt16 másolása</value>
+  </data>
+<data name="Recreated_6184">
+    <value>UInt16 másolása (Big Endian)</value>
+  </data>
+<data name="Recreated_6185">
+    <value>UInt32 másolása</value>
+  </data>
+<data name="Recreated_6186">
+    <value>UInt32 másolása (Big Endian)</value>
+  </data>
+<data name="Recreated_6187">
+    <value>UInt64 másolása</value>
+  </data>
+<data name="Recreated_6188">
+    <value>UInt64 másolása (Big Endian)</value>
+  </data>
+<data name="Recreated_6189">
+    <value>Nem sikerült az MCP HTTP figyelő hozzákötése ehhez: {0}:{1}: {2}</value>
+  </data>
+<data name="Recreated_6190">
+    <value>Nem sikerült a bájtok törlése.</value>
+  </data>
+<data name="Recreated_6191">
+    <value>Nem sikerült a kép dekódolása.</value>
+  </data>
+<data name="Recreated_6192">
+    <value>Nem található a(z) {0} forráshoz rendelt deklarációs sora.</value>
+  </data>
+<data name="Recreated_6193">
+    <value>Nem található a(z) {0} csomópont ({1}).</value>
+  </data>
+<data name="Recreated_6194">
+    <value>Nem található a(z) {0} csomópont a böngészőfában.</value>
+  </data>
+<data name="Recreated_6195">
+    <value>Nem sikerült a(z) '{0}' bővítmény betöltése: {1}</value>
+  </data>
+<data name="Recreated_6196">
+    <value>Nem sikerült megnyitni a szerkeszthető IL-t: {0}</value>
+  </data>
+<data name="Recreated_6197">
+    <value>Nem sikerült megnyitni a mappát: {0}</value>
+  </data>
+<data name="Recreated_6198">
+    <value>Nem sikerült megnyitni a(z) '{0}' erőforrást: {1}</value>
+  </data>
+<data name="Recreated_6199">
+    <value>Nem sikerült megnyitni: {0}: {1}</value>
+  </data>
+<data name="Recreated_6200">
+    <value>Nem sikerült rendszergazdaként újraindulni: </value>
+  </data>
+<data name="Recreated_6201">
+    <value>Nem sikerült a metódustörzs írása: {0}</value>
+  </data>
+<data name="Recreated_6202">
+    <value>Nem sikerült a képek szerializálása. Hiba: {0}</value>
+  </data>
+<data name="Recreated_6203">
+    <value>Szerelvény létrehozása…</value>
+  </data>
+<data name="Recreated_6204">
+    <value>Bitkép erőforrás létrehozása</value>
+  </data>
+<data name="Recreated_6205">
+    <value>Bitkép erőforrás létrehozása…</value>
+  </data>
+<data name="Recreated_6206">
+    <value>ByteArray elem létrehozása…</value>
+  </data>
+<data name="Recreated_6207">
+    <value>ByteArray erőforrás-elem létrehozása</value>
+  </data>
+<data name="Recreated_6208">
+    <value>Fájl erőforrás létrehozása</value>
+  </data>
+<data name="Recreated_6209">
+    <value>Fájl erőforrás létrehozása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6210">
+    <value>Ikon erőforrás létrehozása</value>
+  </data>
+<data name="Recreated_6211">
+    <value>Ikon erőforrás létrehozása…</value>
+  </data>
+<data name="Recreated_6212">
+    <value>ImageListStreamer erőforrás létrehozása</value>
+  </data>
+<data name="Recreated_6213">
+    <value>Többfájlos erőforrás létrehozása</value>
+  </data>
+<data name="Recreated_6214">
+    <value>Többfájlos erőforrás létrehozása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6215">
+    <value>Többfájlos erőforrás létrehozása…</value>
+  </data>
+<data name="Recreated_6216">
+    <value>NetModule létrehozása…</value>
+  </data>
+<data name="Recreated_6217">
+    <value>Erőforrás létrehozása</value>
+  </data>
+<data name="Recreated_6218">
+    <value>Erőforrás-elem létrehozása</value>
+  </data>
+<data name="Recreated_6219">
+    <value>Erőforrás-elemek létrehozása</value>
+  </data>
+<data name="Recreated_6220">
+    <value>Erőforrás-elemek létrehozása…</value>
+  </data>
+<data name="Recreated_6221">
+    <value>Az erőforrás létrehozása sikertelen.</value>
+  </data>
+<data name="Recreated_6222">
+    <value>Stream elem létrehozása…</value>
+  </data>
+<data name="Recreated_6223">
+    <value>Stream erőforrás-elem létrehozása</value>
+  </data>
+<data name="Recreated_6224">
+    <value>System.Windows.Forms.ImageListStreamer erőforrás létrehozása</value>
+  </data>
+<data name="Recreated_6225">
+    <value>System.Windows.Forms.ImageListStreamer erőforrás létrehozása…</value>
+  </data>
+<data name="Recreated_6226">
+    <value>{0} létrehozása</value>
+  </data>
+<data name="Recreated_6227">
+    <value>Új vízszintes fülcsoport létrehozva.</value>
+  </data>
+<data name="Recreated_6228">
+    <value>Új függőleges fülcsoport létrehozva.</value>
+  </data>
+<data name="Recreated_6229">
+    <value>Bitkép erőforrás-elem(ek) létrehozva</value>
+  </data>
+<data name="Recreated_6230">
+    <value>ByteArray erőforrás-elem(ek) létrehozva</value>
+  </data>
+<data name="Recreated_6231">
+    <value>Ikon erőforrás-elem(ek) létrehozva</value>
+  </data>
+<data name="Recreated_6232">
+    <value>ImageListStreamer erőforrás-elem létrehozva</value>
+  </data>
+<data name="Recreated_6233">
+    <value>'{0}' többfájlos erőforrás létrehozva</value>
+  </data>
+<data name="Recreated_6234">
+    <value>'{0}' erőforrás létrehozva</value>
+  </data>
+<data name="Recreated_6235">
+    <value>Stream erőforrás-elem(ek) létrehozva</value>
+  </data>
+<data name="Recreated_6236">
+    <value>{0} '{1}' létrehozva a memóriában itt: {2}. A kiíráshoz használja a Szerelvény mentése másként vagy a Modul mentése lehetőséget.</value>
+  </data>
+<data name="Recreated_6237">
+    <value>Szerelvény létrehozása…</value>
+  </data>
+<data name="Recreated_6238">
+    <value>NetModule létrehozása…</value>
+  </data>
+<data name="Recreated_6239">
+    <value>{0} {1}{2}{3} létrehozása…</value>
+  </data>
+<data name="Recreated_6240">
+    <value>{0} {1} létrehozása…</value>
+  </data>
+<data name="Recreated_6241">
+    <value>Többplatformos .NET szerelvényböngésző, visszafordító és munkaterület.
+
+</value>
+  </data>
+<data name="Recreated_6242">
+    <value>Üres sor kivágása vagy másolása, ha nincs kijelölés</value>
+  </data>
+<data name="Recreated_6243">
+    <value>Szaggatott vonalak (1px)</value>
+  </data>
+<data name="Recreated_6244">
+    <value>Szaggatott vonalak (2px)</value>
+  </data>
+<data name="Recreated_6245">
+    <value>Szaggatott vonalak (3px)</value>
+  </data>
+<data name="Recreated_6246">
+    <value>Szaggatott vonalak (4px)</value>
+  </data>
+<data name="Recreated_6247">
+    <value>Adat (hex)</value>
+  </data>
+<data name="Recreated_6248">
+    <value>A Hibakereső bővítmény nincs betöltve.</value>
+  </data>
+<data name="Recreated_6249">
+    <value>A Hibakereső bővítmény nincs betöltve.</value>
+  </data>
+<data name="Recreated_6250">
+    <value>A Hibakereső ablak nem nyitható meg.</value>
+  </data>
+<data name="Recreated_6251">
+    <value>Decimális</value>
+  </data>
+<data name="Recreated_6252">
+    <value>Decimális számjegycsoport mérete</value>
+  </data>
+<data name="Recreated_6253">
+    <value>Decimális előtag</value>
+  </data>
+<data name="Recreated_6254">
+    <value>Decimális utótag</value>
+  </data>
+<data name="Recreated_6255">
+    <value>BAML visszafejtése XAML-ra</value>
+  </data>
+<data name="Recreated_6256">
+    <value>Visszafejtési hiba a(z) {0} modulban: {1}</value>
+  </data>
+<data name="Recreated_6257">
+    <value>Visszafejtési hiba: {0}: {1}</value>
+  </data>
+<data name="Recreated_6258">
+    <value>Visszafejtési hiba: {0}</value>
+  </data>
+<data name="Recreated_6259">
+    <value>Visszafejtés ezzel: {0}</value>
+  </data>
+<data name="Recreated_6260">
+    <value>A(z) {0} BAML erőforrás XAML-ra visszafejtve ({1:N0} sor)</value>
+  </data>
+<data name="Recreated_6261">
+    <value>BAML visszafejtve XAML-ra: {0}</value>
+  </data>
+<data name="Recreated_6262">
+    <value>Visszafejtve {0:0} ms alatt  ·  {1:N0} sor</value>
+  </data>
+<data name="Recreated_6263">
+    <value>A teljes {0} modul visszafejtve {1:0} ms alatt</value>
+  </data>
+<data name="Recreated_6264">
+    <value>{0} visszafejtve a(z) {1} klasszikus visszafejtővel.</value>
+  </data>
+<data name="Recreated_6265">
+    <value>Visszafejtő motor: {0}</value>
+  </data>
+<data name="Recreated_6266">
+    <value>Visszafejtő: {0}
+</value>
+  </data>
+<data name="Recreated_6267">
+    <value>Visszafejtés ezzel: {0}…</value>
+  </data>
+<data name="Recreated_6268">
+    <value>{0} ({1}) visszafejtése…</value>
+  </data>
+<data name="Recreated_6269">
+    <value>{0} visszafejtése…</value>
+  </data>
+<data name="Recreated_6270">
+    <value>A törlés sikertelen.</value>
+  </data>
+<data name="Recreated_6271">
+    <value>A névtér törlése sikertelen.</value>
+  </data>
+<data name="Recreated_6272">
+    <value>A névtér törlése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6273">
+    <value>Erőforrás-elem törlése</value>
+  </data>
+<data name="Recreated_6274">
+    <value>Az erőforrás-elem törlése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6275">
+    <value>Kijelöltek törlése ({0})</value>
+  </data>
+<data name="Recreated_6276">
+    <value>{0} törlése</value>
+  </data>
+<data name="Recreated_6277">
+    <value>{0} törlése megszakítva.</value>
+  </data>
+<data name="Recreated_6278">
+    <value>{0} törlése sikertelen: {1}</value>
+  </data>
+<data name="Recreated_6279">
+    <value>'{0}' névtér törölve</value>
+  </data>
+<data name="Recreated_6280">
+    <value>'{0}' erőforrás-elem törölve</value>
+  </data>
+<data name="Recreated_6281">
+    <value>{0} '{1}' törölve</value>
+  </data>
+<data name="Recreated_6282">
+    <value>{0} kijelölt csomópont törölve.</value>
+  </data>
+<data name="Recreated_6283">
+    <value>Diagnosztika</value>
+  </data>
+<data name="Recreated_6284">
+    <value>Diagnosztikai pillanatkép</value>
+  </data>
+<data name="Recreated_6285">
+    <value>Diagnosztikai pillanatkép rögzítve (PID {0}).</value>
+  </data>
+<data name="Recreated_6286">
+    <value>A diagnosztikai pillanatkép készítése sikertelen (PID {0}): {1}</value>
+  </data>
+<data name="Recreated_6287">
+    <value>A diagnosztikai pillanatkép készítése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6288">
+    <value>Minden könyvjelző letiltva.</value>
+  </data>
+<data name="Recreated_6289">
+    <value>{0} könyvjelző letiltva</value>
+  </data>
+<data name="Recreated_6290">
+    <value>A kijelölt könyvjelzők letiltva.</value>
+  </data>
+<data name="Recreated_6291">
+    <value>{0} töréspont letiltva.</value>
+  </data>
+<data name="Recreated_6292">
+    <value>{0} egyező könyvjelző letiltva.</value>
+  </data>
+<data name="Recreated_6293">
+    <value>BAML disassemblálása: {0}</value>
+  </data>
+<data name="Recreated_6294">
+    <value>{0} disassemblálása szerkeszthető IL-re…</value>
+  </data>
+<data name="Recreated_6295">
+    <value>{0} disassemblálása…</value>
+  </data>
+<data name="Recreated_6296">
+    <value>Disassembly hiba ({0}): {1}</value>
+  </data>
+<data name="Recreated_6297">
+    <value>Disassembly hiba: {0}</value>
+  </data>
+<data name="Recreated_6298">
+    <value>Elveti a mentetlen IL módosításokat, és újratölti az IL-t a szerelvényből?</value>
+  </data>
+<data name="Recreated_6299">
+    <value>Eltolás vezető nullái</value>
+  </data>
+<data name="Recreated_6300">
+    <value>URL-ek megjelenítése hiperhivatkozásként</value>
+  </data>
+<data name="Recreated_6301">
+    <value>A dnSpy Next naprakész (v{0}).</value>
+  </data>
+<data name="Recreated_6302">
+    <value>A dnSpy Next elindult. Nyisson meg egy szerelvényt a kezdéshez.</value>
+  </data>
+<data name="Recreated_6303">
+    <value>Dupla kattintás vagy Ctrl+kattintás a megnyitáshoz</value>
+  </data>
+<data name="Recreated_6304">
+    <value>Csak lefelé</value>
+  </data>
+<data name="Recreated_6305">
+    <value>{0} duplikálása…</value>
+  </data>
+<data name="Recreated_6306">
+    <value>pl. 0x</value>
+  </data>
+<data name="Recreated_6307">
+    <value>pl. _</value>
+  </data>
+<data name="Recreated_6308">
+    <value>pl. h</value>
+  </data>
+<data name="Recreated_6309">
+    <value>Az IL utasítások szerkesztése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6310">
+    <value>Erőforrás szerkesztése</value>
+  </data>
+<data name="Recreated_6311">
+    <value>Erőforrás-elemek szerkesztése</value>
+  </data>
+<data name="Recreated_6312">
+    <value>Erőforrás-elemek szerkesztése…</value>
+  </data>
+<data name="Recreated_6313">
+    <value>{0} szerkesztése… (Metaadat)</value>
+  </data>
+<data name="Recreated_6314">
+    <value>Szerkeszthető IL megnyitva — {0:N0} sor. Szerkessze, majd mentse az IL-t (Ctrl+S).</value>
+  </data>
+<data name="Recreated_6315">
+    <value>Szerkeszthető IL — {0} (AsmEditor)</value>
+  </data>
+<data name="Recreated_6316">
+    <value>{0} IL törzse szerkesztve</value>
+  </data>
+<data name="Recreated_6317">
+    <value>'{0}' ImageListStreamer elem szerkesztve</value>
+  </data>
+<data name="Recreated_6318">
+    <value>'{0}' erőforrás-elem szerkesztve</value>
+  </data>
+<data name="Recreated_6319">
+    <value>Erőforrás-elemek szerkesztve</value>
+  </data>
+<data name="Recreated_6320">
+    <value>'{0}' erőforrás-elemei szerkesztve</value>
+  </data>
+<data name="Recreated_6321">
+    <value>Elem neve</value>
+  </data>
+<data name="Recreated_6322">
+    <value>Az elemnév kötelező.</value>
+  </data>
+<data name="Recreated_6323">
+    <value>Visual Basic futtatókörnyezet beágyazása</value>
+  </data>
+<data name="Recreated_6324">
+    <value>Egérgörgős nagyítás engedélyezése</value>
+  </data>
+<data name="Recreated_6325">
+    <value>E háttér engedélyezése</value>
+  </data>
+<data name="Recreated_6326">
+    <value>Minden könyvjelző engedélyezve.</value>
+  </data>
+<data name="Recreated_6327">
+    <value>{0} könyvjelző engedélyezve</value>
+  </data>
+<data name="Recreated_6328">
+    <value>A kijelölt könyvjelzők engedélyezve.</value>
+  </data>
+<data name="Recreated_6329">
+    <value>{0} töréspont engedélyezve.</value>
+  </data>
+<data name="Recreated_6330">
+    <value>{0} egyező könyvjelző engedélyezve.</value>
+  </data>
+<data name="Recreated_6331">
+    <value>belépési pont</value>
+  </data>
+<data name="Recreated_6332">
+    <value>Belépési pont: {0}</value>
+  </data>
+<data name="Recreated_6333">
+    <value>Hiba a fájlok olvasásakor: {0}</value>
+  </data>
+<data name="Recreated_6334">
+    <value>Hiba:              {0}</value>
+  </data>
+<data name="Recreated_6335">
+    <value>Hiba: {0}</value>
+  </data>
+<data name="Recreated_6336">
+    <value>Kilépés a teljes képernyőből (Shift+Alt+Enter)</value>
+  </data>
+<data name="Recreated_6337">
+    <value>Könyvjelzők exportálása</value>
+  </data>
+<data name="Recreated_6338">
+    <value>Az exportálás sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6339">
+    <value>Az exportálás befejeződött {0} hibával.
+{1}</value>
+  </data>
+<data name="Recreated_6340">
+    <value>Az exportálás befejeződött {0} hibával. Lásd a Kimenetet.</value>
+  </data>
+<data name="Recreated_6341">
+    <value>Exportálás: {0}</value>
+  </data>
+<data name="Recreated_6342">
+    <value>{0} könyvjelző exportálva ide: {1}.</value>
+  </data>
+<data name="Recreated_6343">
+    <value>{0} exportálva ide: {1} — {2} fájl {3:0} ms alatt</value>
+  </data>
+<data name="Recreated_6344">
+    <value>{0} exportálva — {1} fájl ide: {2}</value>
+  </data>
+<data name="Recreated_6345">
+    <value>{0} exportálása ide: {1}…</value>
+  </data>
+<data name="Recreated_6346">
+    <value>{0} exportálása…</value>
+  </data>
+<data name="Recreated_6347">
+    <value>A(z) '{0}' bővítményszerelvény nem érhető el: {1}</value>
+  </data>
+<data name="Recreated_6348">
+    <value>Bővítménymappa: {0}</value>
+  </data>
+<data name="Recreated_6349">
+    <value>Bővítménybetöltési hiba</value>
+  </data>
+<data name="Recreated_6350">
+    <value>A bővítménypanelnek nincs nézete.</value>
+  </data>
+<data name="Recreated_6351">
+    <value>Bővítmények: {0} betöltve
+
+</value>
+  </data>
+<data name="Recreated_6352">
+    <value>A további bővítménymappa nem található: {0}</value>
+  </data>
+<data name="Recreated_6353">
+    <value>Sikertelen bővítmények:</value>
+  </data>
+<data name="Recreated_6354">
+    <value>Sikertelen bővítmények: {0}</value>
+  </data>
+<data name="Recreated_6355">
+    <value>Nem sikerült létrehozni a(z) {0} '{1}' elemet: {2}</value>
+  </data>
+<data name="Recreated_6356">
+    <value>Nem sikerült visszafejteni: {0}: {1}</value>
+  </data>
+<data name="Recreated_6357">
+    <value>Nem sikerült visszafejteni: {0}</value>
+  </data>
+<data name="Recreated_6358">
+    <value>Nem sikerült exportálni a könyvjelzőket: {0}</value>
+  </data>
+<data name="Recreated_6359">
+    <value>Nem sikerült betölteni a(z) '{0}' elemet: {1}</value>
+  </data>
+<data name="Recreated_6360">
+    <value>Nem sikerült megnyitni a hexanézetet: {0}</value>
+  </data>
+<data name="Recreated_6361">
+    <value>Nem sikerült menteni a(z) '{0}' elemet: {1}</value>
+  </data>
+<data name="Recreated_6362">
+    <value>Nem sikerült átvizsgálni a(z) '{0}' bővítménymappát: {1}</value>
+  </data>
+<data name="Recreated_6363">
+    <value>A(z) 0x{0:X8} mezőtoken nem rendelkezik kezdeti adattal.</value>
+  </data>
+<data name="Recreated_6364">
+    <value>A fájl már nem létezik: {0}</value>
+  </data>
+<data name="Recreated_6365">
+    <value>A fájl nem található: {0}</value>
+  </data>
+<data name="Recreated_6366">
+    <value>Fájl: {0}</value>
+  </data>
+<data name="Recreated_6367">
+    <value>Kijelölés kitöltése</value>
+  </data>
+<data name="Recreated_6368">
+    <value>Kitöltési érték (hex 0xNN vagy decimális 0-255):</value>
+  </data>
+<data name="Recreated_6369">
+    <value>{0} bájt kitöltve ezzel: 0x{1:X2}</value>
+  </data>
+<data name="Recreated_6370">
+    <value>Fejezze be vagy zárja be a nyitott Kód szerkesztése ablakot, mielőtt másik célt szerkeszt.</value>
+  </data>
+<data name="Recreated_6371">
+    <value>Fejezze be vagy zárja be a nyitott IL utasítások párbeszédablakot, mielőtt másik metódust szerkeszt.</value>
+  </data>
+<data name="Recreated_6372">
+    <value>Fejezze be vagy zárja be a nyitott metaadat-párbeszédablakot, mielőtt másik entitást szerkeszt.</value>
+  </data>
+<data name="Recreated_6373">
+    <value>Első operandus oszlopa (0 = mnemonika után)</value>
+  </data>
+<data name="Recreated_6374">
+    <value>Szélességhez igazítás</value>
+  </data>
+<data name="Recreated_6375">
+    <value>ClearType kényszerítése, ha szükséges</value>
+  </data>
+<data name="Recreated_6376">
+    <value>Keret {0} ({1}×{2})</value>
+  </data>
+<data name="Recreated_6377">
+    <value>Teljes név: {0}</value>
+  </data>
+<data name="Recreated_6378">
+    <value>Teljes képernyő (Shift+Alt+Enter)</value>
+  </data>
+<data name="Recreated_6379">
+    <value>GAS: csupasz regiszterek</value>
+  </data>
+<data name="Recreated_6380">
+    <value>GAS: mnemonika méretutótagjának megjelenítése</value>
+  </data>
+<data name="Recreated_6381">
+    <value>GAS: szóköz a memória operandus vesszője után</value>
+  </data>
+<data name="Recreated_6382">
+    <value>A szerkeszthető {0} kódszerkesztő általános megjelenítési beállításai.</value>
+  </data>
+<data name="Recreated_6383">
+    <value>Generálva: {0:yyyy-MM-dd HH:mm:ss}  ·  {1}</value>
+  </data>
+<data name="Recreated_6384">
+    <value>A GitHub a következőt adta vissza: {0} {1}.</value>
+  </data>
+<data name="Recreated_6385">
+    <value>globális típuskonstruktor</value>
+  </data>
+<data name="Recreated_6386">
+    <value>Jelképmargó</value>
+  </data>
+<data name="Recreated_6387">
+    <value>Ugrás a definícióra sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6388">
+    <value>Ugrás a definícióra: {0}</value>
+  </data>
+<data name="Recreated_6389">
+    <value>Ugrás a definícióra: {0} ({1}. sor)</value>
+  </data>
+<data name="Recreated_6390">
+    <value>Ugrás a metaadattábla sorára</value>
+  </data>
+<data name="Recreated_6391">
+    <value>Ugrás a metaadat tokenre</value>
+  </data>
+<data name="Recreated_6392">
+    <value>Ugrás a hivatkozásra</value>
+  </data>
+<data name="Recreated_6393">
+    <value>Ugrás a kódban a hivatkozásra: {0}. sor (IL_{1:X4})</value>
+  </data>
+<data name="Recreated_6394">
+    <value>Ugrás a kódban a hivatkozásra: {0}. sor ({1})</value>
+  </data>
+<data name="Recreated_6395">
+    <value>Ugrás az erőforrásra</value>
+  </data>
+<data name="Recreated_6396">
+    <value>Ugrás az erőforrásra…</value>
+  </data>
+<data name="Recreated_6397">
+    <value>Csoportméret bájtban</value>
+  </data>
+<data name="Recreated_6398">
+    <value>Hexa</value>
+  </data>
+<data name="Recreated_6399">
+    <value>Hex bájtok</value>
+  </data>
+<data name="Recreated_6400">
+    <value>Hex bájtok (pl. 89 50 4E 47...)</value>
+  </data>
+<data name="Recreated_6401">
+    <value>Hex számjegycsoport mérete</value>
+  </data>
+<data name="Recreated_6402">
+    <value>A Hexa szerkesztő háttérképei a Háttérkép oldalon konfigurálhatók a Hexa szerkesztő profillal.</value>
+  </data>
+<data name="Recreated_6403">
+    <value>Hexa szerkesztő — Speciális</value>
+  </data>
+<data name="Recreated_6404">
+    <value>Hexa szerkesztő — Görgetősávok</value>
+  </data>
+<data name="Recreated_6405">
+    <value>Hex metódustörzs</value>
+  </data>
+<data name="Recreated_6406">
+    <value>Hex eltolás 0x{0:X} (decimális {1})</value>
+  </data>
+<data name="Recreated_6407">
+    <value>Hex eltolás 0x{0:X} — {1}</value>
+  </data>
+<data name="Recreated_6408">
+    <value>A hex frissítése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6409">
+    <value>A hex mentése sikertelen: a bájtok nem érvényes PE modult alkotnak ({0}).</value>
+  </data>
+<data name="Recreated_6410">
+    <value>A hex mentése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6411">
+    <value>A hex mentve ide: '{0}', de a szerelvény újratöltése sikertelen: {1}</value>
+  </data>
+<data name="Recreated_6412">
+    <value>Hexanézet — {0}</value>
+  </data>
+<data name="Recreated_6413">
+    <value>Hexadecimális</value>
+  </data>
+<data name="Recreated_6414">
+    <value>Aktív oszlop kiemelése</value>
+  </data>
+<data name="Recreated_6415">
+    <value>Egyező zárójel kiemelése</value>
+  </data>
+<data name="Recreated_6416">
+    <value>Kiemelés</value>
+  </data>
+<data name="Recreated_6417">
+    <value>Vízszintes eltolás</value>
+  </data>
+<data name="Recreated_6418">
+    <value>Iced formázóbeállítások a(z) {0} szintaxishoz. A módosítások az élő előnézetre és a Hibakereső disassemblyjére is hatnak.</value>
+  </data>
+<data name="Recreated_6419">
+    <value>Mellőzés</value>
+  </data>
+<data name="Recreated_6420">
+    <value>Az IL összeállítása sikertelen.</value>
+  </data>
+<data name="Recreated_6421">
+    <value>Az IL összeállítása sikertelen:
+
+{0}</value>
+  </data>
+<data name="Recreated_6422">
+    <value>Az IL összeállítása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6423">
+    <value>Az IL szerkesztése sikertelen.</value>
+  </data>
+<data name="Recreated_6424">
+    <value>Az IL utasítások párbeszédablak gazdája nincs csatlakoztatva.</value>
+  </data>
+<data name="Recreated_6425">
+    <value>Kép elhelyezése</value>
+  </data>
+<data name="Recreated_6426">
+    <value>ImageList keretek</value>
+  </data>
+<data name="Recreated_6427">
+    <value>Az ImageListStreamer létrehozása a felhasználói felület párbeszédablak-gazdáját igényli.</value>
+  </data>
+<data name="Recreated_6428">
+    <value>Képek és mappák</value>
+  </data>
+<data name="Recreated_6429">
+    <value>Könyvjelzők importálása</value>
+  </data>
+<data name="Recreated_6430">
+    <value>{0} könyvjelző importálva.</value>
+  </data>
+<data name="Recreated_6431">
+    <value>Inkrementális keresés</value>
+  </data>
+<data name="Recreated_6432">
+    <value>Inkrementális keresés: {0} találat</value>
+  </data>
+<data name="Recreated_6433">
+    <value>{0} szerelvény beillesztve a(z) {1}. pozícióba.</value>
+  </data>
+<data name="Recreated_6434">
+    <value>A dnSpy / dnSpyEx (GPLv3) inspirálta. Ez egy független, többplatformos újraépítés.</value>
+  </data>
+<data name="Recreated_6435">
+    <value>Intervallum (másodperc)</value>
+  </data>
+<data name="Recreated_6436">
+    <value>Érvénytelen kitöltési érték: {0}</value>
+  </data>
+<data name="Recreated_6437">
+    <value>Érvénytelen magasság (1..256 között kell lennie)</value>
+  </data>
+<data name="Recreated_6438">
+    <value>Érvénytelen képlista.</value>
+  </data>
+<data name="Recreated_6439">
+    <value>Érvénytelen képméret</value>
+  </data>
+<data name="Recreated_6440">
+    <value>Érvénytelen metaadat token: {0}</value>
+  </data>
+<data name="Recreated_6441">
+    <value>Érvénytelen erőforrásadat.</value>
+  </data>
+<data name="Recreated_6442">
+    <value>Érvénytelen token: {0}</value>
+  </data>
+<data name="Recreated_6443">
+    <value>Érvénytelen átlátszó szín</value>
+  </data>
+<data name="Recreated_6444">
+    <value>Érvénytelen szélesség (1..256 között kell lennie)</value>
+  </data>
+<data name="Recreated_6445">
+    <value>Nem lehetséges üres képlista létrehozása</value>
+  </data>
+<data name="Recreated_6446">
+    <value>Fajta: {0}</value>
+  </data>
+<data name="Recreated_6447">
+    <value>Nyelvi beállítások</value>
+  </data>
+<data name="Recreated_6448">
+    <value>Az indítás sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6449">
+    <value>Program indítása</value>
+  </data>
+<data name="Recreated_6450">
+    <value>Elindítva PID {0}: {1} {2}</value>
+  </data>
+<data name="Recreated_6451">
+    <value>Elindítva: {0} {1} (PID {2})</value>
+  </data>
+<data name="Recreated_6452">
+    <value>Elrendezés</value>
+  </data>
+<data name="Recreated_6453">
+    <value>Vezető nullák</value>
+  </data>
+<data name="Recreated_6454">
+    <value>Bal margó (%)</value>
+  </data>
+<data name="Recreated_6455">
+    <value>Sorelhatárolók</value>
+  </data>
+<data name="Recreated_6456">
+    <value>Sor {0}, Oszlop {1}</value>
+  </data>
+<data name="Recreated_6457">
+    <value>Függőségek betöltése</value>
+  </data>
+<data name="Recreated_6458">
+    <value>Függőségek rekurzív betöltése</value>
+  </data>
+<data name="Recreated_6459">
+    <value>Betöltött bővítmények: {0}</value>
+  </data>
+<data name="Recreated_6460">
+    <value>{0} függőségi szerelvény betöltve.</value>
+  </data>
+<data name="Recreated_6461">
+    <value>{0} betöltve innen: {1}</value>
+  </data>
+<data name="Recreated_6462">
+    <value>{0} betöltve — {1} típus</value>
+  </data>
+<data name="Recreated_6463">
+    <value>{0} betöltése…</value>
+  </data>
+<data name="Recreated_6464">
+    <value>Helyi Hexa szerkesztő beállítások</value>
+  </data>
+<data name="Recreated_6465">
+    <value>helyi/paraméter</value>
+  </data>
+<data name="Recreated_6466">
+    <value>Margók és nagyítás</value>
+  </data>
+<data name="Recreated_6467">
+    <value>MASM</value>
+  </data>
+<data name="Recreated_6468">
+    <value>A MASM, NASM és GAS (AT&amp;T) kódstílus-oldalak az Iced formázó teljes beállításkészletét konfigurálják, amelyet a disassembly előnézet és a Hibakereső disassembly panelje használ.</value>
+  </data>
+<data name="Recreated_6469">
+    <value>MASM: DS szegmens-előtag hozzáadása 32 bites kódban</value>
+  </data>
+<data name="Recreated_6470">
+    <value>MASM: eltolás szögletes zárójelben</value>
+  </data>
+<data name="Recreated_6471">
+    <value>MASM: szimbólumeltolás szögletes zárójelben</value>
+  </data>
+<data name="Recreated_6472">
+    <value>Max. magasság (0 = nincs)</value>
+  </data>
+<data name="Recreated_6473">
+    <value>Max. szélesség (0 = nincs)</value>
+  </data>
+<data name="Recreated_6474">
+    <value>Az MCP HTTP szerver indítása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6475">
+    <value>MCP HTTP szerver elindítva: {0}</value>
+  </data>
+<data name="Recreated_6476">
+    <value>MCP szerver letiltva</value>
+  </data>
+<data name="Recreated_6477">
+    <value>Memóriaméret</value>
+  </data>
+<data name="Recreated_6478">
+    <value>Az egyesítés sikertelen.</value>
+  </data>
+<data name="Recreated_6479">
+    <value>Az egyesítés sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6480">
+    <value>Az egyesítés forrásfájlja nem található: {0}</value>
+  </data>
+<data name="Recreated_6481">
+    <value>Egyesítés szerelvénnyel</value>
+  </data>
+<data name="Recreated_6482">
+    <value>Minden fülcsoport egyesítve.</value>
+  </data>
+<data name="Recreated_6483">
+    <value>Egyesítve szerelvénnyel</value>
+  </data>
+<data name="Recreated_6484">
+    <value>A metaadat szerkesztése sikertelen.</value>
+  </data>
+<data name="Recreated_6485">
+    <value>{0} ({1}) metaadatai</value>
+  </data>
+<data name="Recreated_6486">
+    <value>Metaadat-áttekintés — {0}</value>
+  </data>
+<data name="Recreated_6487">
+    <value>Metaadat-olvasó: dnlib 4.5.0
+</value>
+  </data>
+<data name="Recreated_6488">
+    <value>A(z) '{0}' metaadatsor nem képezhető le ebbe a fájlba.</value>
+  </data>
+<data name="Recreated_6489">
+    <value>A(z) '{0}' metaadatsor nem található.</value>
+  </data>
+<data name="Recreated_6490">
+    <value>Metaadattábla</value>
+  </data>
+<data name="Recreated_6491">
+    <value>Metaadattábla...</value>
+  </data>
+<data name="Recreated_6492">
+    <value>Metaadat token (hex vagy decimális, pl. 0x06000021):</value>
+  </data>
+<data name="Recreated_6493">
+    <value>A(z) 0x{0:X8} metaadat token nem képezhető le fájleltolódásra.</value>
+  </data>
+<data name="Recreated_6494">
+    <value>A(z) 0x{0:X8} metódustokenhez nem tartozik fájltörzs.</value>
+  </data>
+<data name="Recreated_6495">
+    <value>Minimális</value>
+  </data>
+<data name="Recreated_6496">
+    <value>Minimális sorköz</value>
+  </data>
+<data name="Recreated_6497">
+    <value>Mozgatás lefelé</value>
+  </data>
+<data name="Recreated_6498">
+    <value>A típusok áthelyezése sikertelen.</value>
+  </data>
+<data name="Recreated_6499">
+    <value>A típusok áthelyezése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6500">
+    <value>Mozgatás felfelé</value>
+  </data>
+<data name="Recreated_6501">
+    <value>Minden fül áthelyezve a következő fülcsoportba.</value>
+  </data>
+<data name="Recreated_6502">
+    <value>Minden fül áthelyezve az előző fülcsoportba.</value>
+  </data>
+<data name="Recreated_6503">
+    <value>A fülcsoport a célcsoport mögé helyezve.</value>
+  </data>
+<data name="Recreated_6504">
+    <value>A fülcsoport a célcsoport elé helyezve.</value>
+  </data>
+<data name="Recreated_6505">
+    <value>A(z) {0} fül áthelyezve egy másik fülcsoportba.</value>
+  </data>
+<data name="Recreated_6506">
+    <value>Az aktív fül áthelyezve a következő fülcsoportba.</value>
+  </data>
+<data name="Recreated_6507">
+    <value>Az aktív fül áthelyezve az előző fülcsoportba.</value>
+  </data>
+<data name="Recreated_6508">
+    <value>Típusok áthelyezve innen: '{0}' a globális névtérbe</value>
+  </data>
+<data name="Recreated_6509">
+    <value>MVID: {0}</value>
+  </data>
+<data name="Recreated_6510">
+    <value>{0} névtér</value>
+  </data>
+<data name="Recreated_6511">
+    <value>Névtér: {0}</value>
+  </data>
+<data name="Recreated_6512">
+    <value>NASM</value>
+  </data>
+<data name="Recreated_6513">
+    <value>NASM: előjellel kiterjesztett azonnali érték méretének megjelenítése</value>
+  </data>
+<data name="Recreated_6514">
+    <value>Navigálva a(z) 0x{0:X8} tokenre ({1})</value>
+  </data>
+<data name="Recreated_6515">
+    <value>NetModul</value>
+  </data>
+<data name="Recreated_6516">
+    <value>NetModule név:</value>
+  </data>
+<data name="Recreated_6517">
+    <value>A NetModule beállításai kötelezőek.</value>
+  </data>
+<data name="Recreated_6518">
+    <value>Soha</value>
+  </data>
+<data name="Recreated_6519">
+    <value>Az új adatoknak képnek kell lenniük.</value>
+  </data>
+<data name="Recreated_6520">
+    <value>Az új adatoknak képnek kell lenniük. Hiba: {0}</value>
+  </data>
+<data name="Recreated_6521">
+    <value>{0} új neve:</value>
+  </data>
+<data name="Recreated_6522">
+    <value>Új fül</value>
+  </data>
+<data name="Recreated_6523">
+    <value>Új fül — nyisson meg egy szerelvényt a kód szerkesztéséhez vagy böngészéséhez.</value>
+  </data>
+<data name="Recreated_6524">
+    <value>Nincs kijelölt szerelvény.</value>
+  </data>
+<data name="Recreated_6525">
+    <value>Nincs kijelölt könyvjelzőcímke az azonos címkéjű navigációhoz.</value>
+  </data>
+<data name="Recreated_6526">
+    <value>Nincsenek könyvjelzők az aktív dokumentumban.</value>
+  </data>
+<data name="Recreated_6527">
+    <value>Nincsenek exportálható könyvjelzők.</value>
+  </data>
+<data name="Recreated_6528">
+    <value>Nem lett importálva könyvjelző.</value>
+  </data>
+<data name="Recreated_6529">
+    <value>Nincs aktuális/kijelölt szerelvény az azonos mappán belüli kereséshez.</value>
+  </data>
+<data name="Recreated_6530">
+    <value>Nincs aktuális/kijelölt szerelvény a hatókörös kereséshez.</value>
+  </data>
+<data name="Recreated_6531">
+    <value>Nem található definíció a kurzor alatti szimbólumhoz.</value>
+  </data>
+<data name="Recreated_6532">
+    <value>Nincsenek engedélyezett könyvjelzők az aktív dokumentumban.</value>
+  </data>
+<data name="Recreated_6533">
+    <value>Egyetlen engedélyezett könyvjelző sem rendelkezik a kijelölt címkével.</value>
+  </data>
+<data name="Recreated_6534">
+    <value>Nincsenek engedélyezett könyvjelzők.</value>
+  </data>
+<data name="Recreated_6535">
+    <value>Nem érhető el fájleltolódás ({0}).</value>
+  </data>
+<data name="Recreated_6536">
+    <value>Nincs csoportosítás</value>
+  </data>
+<data name="Recreated_6537">
+    <value>Nincsenek összeállítandó IL módosítások. Előbb szerkessze az IL-t.</value>
+  </data>
+<data name="Recreated_6538">
+    <value>Nincs találat</value>
+  </data>
+<data name="Recreated_6539">
+    <value>Nincsenek eltávolítható egyező könyvjelzők.</value>
+  </data>
+<data name="Recreated_6540">
+    <value>Nincs kijelölt modul.</value>
+  </data>
+<data name="Recreated_6541">
+    <value>A(z) '{0}' egyetlen előfordulása sem található.</value>
+  </data>
+<data name="Recreated_6542">
+    <value>nincs kimenet</value>
+  </data>
+<data name="Recreated_6543">
+    <value>Nincs minta</value>
+  </data>
+<data name="Recreated_6544">
+    <value>Nem áll rendelkezésre előnézeti kép.</value>
+  </data>
+<data name="Recreated_6545">
+    <value>A kurzornál nincs erőforrás-elérést biztosító elem.</value>
+  </data>
+<data name="Recreated_6546">
+    <value>Nincsenek menthető erőforrások.</value>
+  </data>
+<data name="Recreated_6547">
+    <value>Nincs találat</value>
+  </data>
+<data name="Recreated_6548">
+    <value>Nincs kijelölt típus a hatókörös kereséshez.</value>
+  </data>
+<data name="Recreated_6549">
+    <value>Nem találhatók forráshoz rendelt metódusok ({0}) (hiányzó PDB, vagy a metódusoknak nincsenek sorszámpontjaik).</value>
+  </data>
+<data name="Recreated_6550">
+    <value>nem kép</value>
+  </data>
+<data name="Recreated_6551">
+    <value>Nincs menthető tartalom.</value>
+  </data>
+<data name="Recreated_6552">
+    <value>Számrendszer</value>
+  </data>
+<data name="Recreated_6553">
+    <value>Számformázás</value>
+  </data>
+<data name="Recreated_6554">
+    <value>számliterál ({0})</value>
+  </data>
+<data name="Recreated_6555">
+    <value>Oktális</value>
+  </data>
+<data name="Recreated_6556">
+    <value>Oktális számjegycsoport mérete</value>
+  </data>
+<data name="Recreated_6557">
+    <value>Oktális előtag</value>
+  </data>
+<data name="Recreated_6558">
+    <value>Oktális utótag</value>
+  </data>
+<data name="Recreated_6559">
+    <value>Eltolás formátuma</value>
+  </data>
+<data name="Recreated_6560">
+    <value>Soronként egy képfájl vagy mappa (opcionális témaszűrő: d|path, l|path, theme=Dark|path)</value>
+  </data>
+<data name="Recreated_6561">
+    <value>Nyisson meg egy kód dokumentumot a sorra ugráshoz.</value>
+  </data>
+<data name="Recreated_6562">
+    <value>A --find használata előtt nyisson meg egy dokumentumot.</value>
+  </data>
+<data name="Recreated_6563">
+    <value>Nyisson meg egy dokumentumot, vagy jelöljön ki egy típust/tagot könyvjelző hozzáadásához.</value>
+  </data>
+<data name="Recreated_6564">
+    <value>Nyisson meg egy dokumentumot a dokumentumon belüli könyvjelzőnavigációhoz.</value>
+  </data>
+<data name="Recreated_6565">
+    <value>Nyisson meg egy dokumentumot a kód mentéséhez.</value>
+  </data>
+<data name="Recreated_6566">
+    <value>Nyisson meg egy hex dokumentumot a metaadattábla rendezéséhez.</value>
+  </data>
+<data name="Recreated_6567">
+    <value>Új fül megnyitása</value>
+  </data>
+<data name="Recreated_6568">
+    <value>Nyisson meg egy forráshoz rendelt C# vagy IL dokumentumot a töréspont váltásához.</value>
+  </data>
+<data name="Recreated_6569">
+    <value>Osztály hozzáadása előtt nyisson meg egy szerelvényt.</value>
+  </data>
+<data name="Recreated_6570">
+    <value>Típus létrehozása előtt nyisson meg egy szerelvényt.</value>
+  </data>
+<data name="Recreated_6571">
+    <value>A szerelvényattribútumok szerkesztése előtt nyisson meg egy szerelvényt.</value>
+  </data>
+<data name="Recreated_6572">
+    <value>A szerelvénymanifeszt szerkesztése előtt nyisson meg egy szerelvényt.</value>
+  </data>
+<data name="Recreated_6573">
+    <value>A modul metaadatainak szerkesztése előtt nyisson meg egy szerelvényt.</value>
+  </data>
+<data name="Recreated_6574">
+    <value>Szerelvény megnyitása</value>
+  </data>
+<data name="Recreated_6575">
+    <value>Tartalmazó mappa megnyitása</value>
+  </data>
+<data name="Recreated_6576">
+    <value>Hexa szerkesztő megnyitása</value>
+  </data>
+<data name="Recreated_6577">
+    <value>Hexa szerkesztő megnyitása új fülön</value>
+  </data>
+<data name="Recreated_6578">
+    <value>Megnyitás C#-ban</value>
+  </data>
+<data name="Recreated_6579">
+    <value>Megnyitás IL-ben</value>
+  </data>
+<data name="Recreated_6580">
+    <value>Megnyitás VB-ben</value>
+  </data>
+<data name="Recreated_6581">
+    <value>Kiadás megnyitása</value>
+  </data>
+<data name="Recreated_6582">
+    <value>Kijelöltek megnyitása ({0})</value>
+  </data>
+<data name="Recreated_6583">
+    <value>Kijelöltek megnyitása új füleken ({0})</value>
+  </data>
+<data name="Recreated_6584">
+    <value>Metaadattábla-sorlista megnyitása</value>
+  </data>
+<data name="Recreated_6585">
+    <value>Új fül nyitva ezzel: {0}.</value>
+  </data>
+<data name="Recreated_6586">
+    <value>Új fül nyitva.</value>
+  </data>
+<data name="Recreated_6587">
+    <value>Szerkeszthető IL megnyitva ehhez: {0} ({1:N0} sor). Az IL mentése (Ctrl+S) összeállítja és alkalmazza a módosításokat.</value>
+  </data>
+<data name="Recreated_6588">
+    <value>Mappa megnyitva: {0}</value>
+  </data>
+<data name="Recreated_6589">
+    <value>Hexanézet megnyitva itt: {0} (eltolás 0x{1:X})</value>
+  </data>
+<data name="Recreated_6590">
+    <value>Hexanézet megnyitva ehhez: {0} ({1:N0} bájt)</value>
+  </data>
+<data name="Recreated_6591">
+    <value>Erőforrás megnyitva: {0}</value>
+  </data>
+<data name="Recreated_6592">
+    <value>Erőforrás megnyitva: {0} / {1}</value>
+  </data>
+<data name="Recreated_6593">
+    <value>{0} megnyitva</value>
+  </data>
+<data name="Recreated_6594">
+    <value>{0} megnyitva (MCP).</value>
+  </data>
+<data name="Recreated_6595">
+    <value>{0} szerelvény megnyitva.</value>
+  </data>
+<data name="Recreated_6596">
+    <value>{0} megnyitva egy új fülön</value>
+  </data>
+<data name="Recreated_6597">
+    <value>{0} kijelölt csomópont megnyitva.</value>
+  </data>
+<data name="Recreated_6598">
+    <value>{0} összefoglaló megnyitva</value>
+  </data>
+<data name="Recreated_6599">
+    <value>{0} megnyitva — visszafejtve {1:0} ms alatt</value>
+  </data>
+<data name="Recreated_6600">
+    <value>{0} megnyitva: {1}</value>
+  </data>
+<data name="Recreated_6601">
+    <value>Metaadatszerkesztő megnyitása ehhez: {0}…</value>
+  </data>
+<data name="Recreated_6602">
+    <value>Operandusok és szintaxis</value>
+  </data>
+<data name="Recreated_6603">
+    <value>Kód optimalizálása (kiadási fordítások)</value>
+  </data>
+<data name="Recreated_6604">
+    <value>Opció összehasonlítás: bináris</value>
+  </data>
+<data name="Recreated_6605">
+    <value>Explicit opció</value>
+  </data>
+<data name="Recreated_6606">
+    <value>Kikövetkeztetett opció</value>
+  </data>
+<data name="Recreated_6607">
+    <value>Kényszerített opció</value>
+  </data>
+<data name="Recreated_6608">
+    <value>Operációs rendszer:     {0}</value>
+  </data>
+<data name="Recreated_6609">
+    <value>Kimeneti útvonal (mentésig virtuális):</value>
+  </data>
+<data name="Recreated_6610">
+    <value>Kimeneti ablak — Speciális</value>
+  </data>
+<data name="Recreated_6611">
+    <value>Kimeneti ablak — Görgetősávok</value>
+  </data>
+<data name="Recreated_6612">
+    <value>Kimeneti ablak — Tabulátorok</value>
+  </data>
+<data name="Recreated_6613">
+    <value>A metódustörzs beillesztése sikertelen: a tartomány a fájlon kívül van.</value>
+  </data>
+<data name="Recreated_6614">
+    <value>A metódustörzs beillesztése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6615">
+    <value>{0} metódustörzs-bájt beillesztve itt: 0x{1:X}</value>
+  </data>
+<data name="Recreated_6616">
+    <value>Útvonal: {0}</value>
+  </data>
+<data name="Recreated_6617">
+    <value>PE: {0}</value>
+  </data>
+<data name="Recreated_6618">
+    <value>Fájl kiválasztása</value>
+  </data>
+<data name="Recreated_6619">
+    <value>Fájl kiválasztása…</value>
+  </data>
+<data name="Recreated_6620">
+    <value>Kép kiválasztása</value>
+  </data>
+<data name="Recreated_6621">
+    <value>Képfájl kiválasztása…</value>
+  </data>
+<data name="Recreated_6622">
+    <value>A kiválasztott betűtípusok a fent kiválasztott kategóriára vonatkoznak (Szövegszerkesztő, Kimenet ablak, Hexa szerkesztő vagy Felhasználói felület).</value>
+  </data>
+<data name="Recreated_6623">
+    <value>Előnézet: {0} ({1} bejegyzés)</value>
+  </data>
+<data name="Recreated_6624">
+    <value>Előnézet: {0} ({1} bejegyzés)</value>
+  </data>
+<data name="Recreated_6625">
+    <value>Folyamatkezelő</value>
+  </data>
+<data name="Recreated_6626">
+    <value>Folyamatazonosító (PID):</value>
+  </data>
+<data name="Recreated_6627">
+    <value>A folyamatok frissítése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6628">
+    <value>Véletlenszerű képsorrend</value>
+  </data>
+<data name="Recreated_6629">
+    <value>Nyers bájtos tartalék: {0}</value>
+  </data>
+<data name="Recreated_6630">
+    <value>{0} bájtjainak olvasása…</value>
+  </data>
+<data name="Recreated_6631">
+    <value>{0} metaadatainak olvasása…</value>
+  </data>
+<data name="Recreated_6632">
+    <value>Erőforrás olvasása: {0}…</value>
+  </data>
+<data name="Recreated_6633">
+    <value>{0} olvasása…</value>
+  </data>
+<data name="Recreated_6634">
+    <value>A legutóbbi fájl nem található: {0}</value>
+  </data>
+<data name="Recreated_6635">
+    <value>Újra végrehajtva: {0}</value>
+  </data>
+<data name="Recreated_6636">
+    <value>Hexanézet frissítve</value>
+  </data>
+<data name="Recreated_6637">
+    <value>Minden szerelvény újratöltése</value>
+  </data>
+<data name="Recreated_6638">
+    <value>Minden metódustörzs újratöltése</value>
+  </data>
+<data name="Recreated_6639">
+    <value>A minden metódustörzs újratöltése futó hibakeresési munkamenetet igényel, és a netcoredbg DAP adapter nem támogatja.</value>
+  </data>
+<data name="Recreated_6640">
+    <value>Szerelvény újratöltése</value>
+  </data>
+<data name="Recreated_6641">
+    <value>{0} újratöltve</value>
+  </data>
+<data name="Recreated_6642">
+    <value>{0} szerelvény újratöltve.</value>
+  </data>
+<data name="Recreated_6643">
+    <value>Szerelvény eltávolítása</value>
+  </data>
+<data name="Recreated_6644">
+    <value>Extra függőleges szövegsor-pixelek eltávolítása</value>
+  </data>
+<data name="Recreated_6645">
+    <value>Keret eltávolítása</value>
+  </data>
+<data name="Recreated_6646">
+    <value>NetModule eltávolítása</value>
+  </data>
+<data name="Recreated_6647">
+    <value>Eltávolítja a(z) '{0}' NetModule-t a(z) '{1}' szerelvényből?</value>
+  </data>
+<data name="Recreated_6648">
+    <value>A NetModule eltávolítása sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6649">
+    <value>Minden {0} könyvjelző eltávolítva.</value>
+  </data>
+<data name="Recreated_6650">
+    <value>Könyvjelző eltávolítva innen: {0}:{1}</value>
+  </data>
+<data name="Recreated_6651">
+    <value>Könyvjelző eltávolítva: {0}</value>
+  </data>
+<data name="Recreated_6652">
+    <value>Könyvjelző eltávolítva.</value>
+  </data>
+<data name="Recreated_6653">
+    <value>'{0}' NetModule eltávolítva a(z) '{1}' szerelvényből</value>
+  </data>
+<data name="Recreated_6654">
+    <value>{0} könyvjelző eltávolítva innen: {1}</value>
+  </data>
+<data name="Recreated_6655">
+    <value>{0} könyvjelző eltávolítva.</value>
+  </data>
+<data name="Recreated_6656">
+    <value>{0} egyező könyvjelző eltávolítva.</value>
+  </data>
+<data name="Recreated_6657">
+    <value>Az átnevezés sikertelen.</value>
+  </data>
+<data name="Recreated_6658">
+    <value>Az átnevezés sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6659">
+    <value>{0} átnevezve: '{1}' -&gt; '{2}'</value>
+  </data>
+<data name="Recreated_6660">
+    <value>{0} átnevezve: '{1}' -&gt; '{2}' ebben: {3}. A módosítás megőrzéséhez mentse a szerelvényt.</value>
+  </data>
+<data name="Recreated_6661">
+    <value>Szerelvények átrendezve ({0}. pozíció / {1}).</value>
+  </data>
+<data name="Recreated_6662">
+    <value>Szerelvények átrendezve: {0} most a(z) {1}. pozícióban van.</value>
+  </data>
+<data name="Recreated_6663">
+    <value>{0} fül átrendezve.</value>
+  </data>
+<data name="Recreated_6664">
+    <value>Keret cseréje…</value>
+  </data>
+<data name="Recreated_6665">
+    <value>ImageList keret cseréje</value>
+  </data>
+<data name="Recreated_6666">
+    <value>A metódustörzs cseréje sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6667">
+    <value>Metódustörzs lecserélve (token 0x{0:X8}, {1})</value>
+  </data>
+<data name="Recreated_6668">
+    <value>{0} metódustörzse lecserélve {1} csonkra.</value>
+  </data>
+<data name="Recreated_6669">
+    <value>Figyelmen kívül hagyott frissítések és figyelmeztetések visszaállítva.</value>
+  </data>
+<data name="Recreated_6670">
+    <value>Hivatkozás feloldása és betöltése</value>
+  </data>
+<data name="Recreated_6671">
+    <value>Szimbólum feloldása…</value>
+  </data>
+<data name="Recreated_6672">
+    <value>A(z) '{0}' erőforrás nem található: {1}.</value>
+  </data>
+<data name="Recreated_6673">
+    <value>Az erőforrás létrehozása sikertelen.</value>
+  </data>
+<data name="Recreated_6674">
+    <value>Az erőforrás szerkesztése sikertelen.</value>
+  </data>
+<data name="Recreated_6675">
+    <value>A(z) '{0}' / '{1}' erőforrás-elem nem található: {2}.</value>
+  </data>
+<data name="Recreated_6676">
+    <value>Az erőforrás-elem létrehozása sikertelen.</value>
+  </data>
+<data name="Recreated_6677">
+    <value>Az erőforrás-elem szerkesztése sikertelen.</value>
+  </data>
+<data name="Recreated_6678">
+    <value>Az erőforrás-elemek szerkesztése a felhasználói felület párbeszédablak-gazdáját igényli.</value>
+  </data>
+<data name="Recreated_6679">
+    <value>Erőforrás neve (elérhető: {0}{1}):</value>
+  </data>
+<data name="Recreated_6680">
+    <value>Erőforrás neve:</value>
+  </data>
+<data name="Recreated_6681">
+    <value>A(z) '{0}' erőforráscsomópont nem található.</value>
+  </data>
+<data name="Recreated_6682">
+    <value>Erőforrás — {0} / {1}</value>
+  </data>
+<data name="Recreated_6683">
+    <value>Erőforrás: {0}</value>
+  </data>
+<data name="Recreated_6684">
+    <value>Erőforrások: {0}</value>
+  </data>
+<data name="Recreated_6685">
+    <value>A rendszergazdakénti újraindítás megszakítva.</value>
+  </data>
+<data name="Recreated_6686">
+    <value>A rendszergazdakénti újraindítás csak Windows alatt támogatott.</value>
+  </data>
+<data name="Recreated_6687">
+    <value>Jobb margó (%)</value>
+  </data>
+<data name="Recreated_6688">
+    <value>A VB fordítási útvonal által használt Roslyn Visual Basic fordítóbeállítások.</value>
+  </data>
+<data name="Recreated_6689">
+    <value>Fut: {0}</value>
+  </data>
+<data name="Recreated_6690">
+    <value>Futtatókörnyezet verziója:    {0}</value>
+  </data>
+<data name="Recreated_6691">
+    <value>Futtatókörnyezet: .NET {0}
+</value>
+  </data>
+<data name="Recreated_6692">
+    <value>Futtatókörnyezet: {0}</value>
+  </data>
+<data name="Recreated_6693">
+    <value>_Modul mentése ({0})…</value>
+  </data>
+<data name="Recreated_6694">
+    <value>_Modulok mentése…</value>
+  </data>
+<data name="Recreated_6695">
+    <value>A modul összes erőforrásának mentése mappába…</value>
+  </data>
+<data name="Recreated_6696">
+    <value>Szerelvény mentése másként</value>
+  </data>
+<data name="Recreated_6697">
+    <value>BAML mentése</value>
+  </data>
+<data name="Recreated_6698">
+    <value>A BAML mentése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6699">
+    <value>BAML mentése…</value>
+  </data>
+<data name="Recreated_6700">
+    <value>A kód mentése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6701">
+    <value>A mentés nem fejeződött be ({0} elem mentve).</value>
+  </data>
+<data name="Recreated_6702">
+    <value>A mentés sikertelen.</value>
+  </data>
+<data name="Recreated_6703">
+    <value>A mentés sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6704">
+    <value>Az IL mentése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6705">
+    <value>Modul mentése</value>
+  </data>
+<data name="Recreated_6706">
+    <value>Kimenet mentése</value>
+  </data>
+<data name="Recreated_6707">
+    <value>A kimenet mentése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6708">
+    <value>Nyers mentése (alkönyvtárak)…</value>
+  </data>
+<data name="Recreated_6709">
+    <value>Nyers erőforrás mentése</value>
+  </data>
+<data name="Recreated_6710">
+    <value>Nyers erőforrások mentése (alkönyvtárak)…</value>
+  </data>
+<data name="Recreated_6711">
+    <value>Nyers erőforrások mentése…</value>
+  </data>
+<data name="Recreated_6712">
+    <value>Nyers mentése…</value>
+  </data>
+<data name="Recreated_6713">
+    <value>Erőforrás mentése</value>
+  </data>
+<data name="Recreated_6714">
+    <value>Az erőforrás mentése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6715">
+    <value>Erőforrások mentése</value>
+  </data>
+<data name="Recreated_6716">
+    <value>Erőforrások mentése (alkönyvtárak)</value>
+  </data>
+<data name="Recreated_6717">
+    <value>Erőforrások mentése (alkönyvtárak)…</value>
+  </data>
+<data name="Recreated_6718">
+    <value>Az erőforrások mentése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6719">
+    <value>Erőforrások mentése…</value>
+  </data>
+<data name="Recreated_6720">
+    <value>Erőforrás mentése…</value>
+  </data>
+<data name="Recreated_6721">
+    <value>Kijelölt erőforrások mentése… ({0})</value>
+  </data>
+<data name="Recreated_6722">
+    <value>A kijelölés mentése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6723">
+    <value>XAML mentése</value>
+  </data>
+<data name="Recreated_6724">
+    <value>BAML előnézet mentve ide: {0}</value>
+  </data>
+<data name="Recreated_6725">
+    <value>Kód mentve ide: {0}</value>
+  </data>
+<data name="Recreated_6726">
+    <value>Hex bájtok mentve ide: {0}</value>
+  </data>
+<data name="Recreated_6727">
+    <value>Kimenet mentve ({0}) ide: {1}</value>
+  </data>
+<data name="Recreated_6728">
+    <value>Kimenet mentve ide: {0}</value>
+  </data>
+<data name="Recreated_6729">
+    <value>{0} erőforrás mentve ide: {1}</value>
+  </data>
+<data name="Recreated_6730">
+    <value>{0:N0} bájt mentve ide: {1}</value>
+  </data>
+<data name="Recreated_6731">
+    <value>{0:N0} kijelölt hex bájt mentve ide: {1}</value>
+  </data>
+<data name="Recreated_6732">
+    <value>{0} elem mentve.</value>
+  </data>
+<data name="Recreated_6733">
+    <value>{0} erőforrásfájl mentve ide: {1}</value>
+  </data>
+<data name="Recreated_6734">
+    <value>{0} mentve ide: {1}</value>
+  </data>
+<data name="Recreated_6735">
+    <value>{0} mentése ide: {1}…</value>
+  </data>
+<data name="Recreated_6736">
+    <value>{0} mentése…</value>
+  </data>
+<data name="Recreated_6737">
+    <value>Méretezés az index előtt</value>
+  </data>
+<data name="Recreated_6738">
+    <value>Beolvasott mappák: {0}, {1}, Extensions/*/ és DNSPY_EXTENSION_DIRECTORY.</value>
+  </data>
+<data name="Recreated_6739">
+    <value>Hatókörök:</value>
+  </data>
+<data name="Recreated_6740">
+    <value>Keresés "{0}": hiba — {1}</value>
+  </data>
+<data name="Recreated_6741">
+    <value>Keresés "{0}": elérve a korlát ({1:N0} találat megjelenítve) {2:0} ms alatt</value>
+  </data>
+<data name="Recreated_6742">
+    <value>Keresés "{0}": {1} találat {2:0} ms alatt</value>
+  </data>
+<data name="Recreated_6743">
+    <value>Keresés az MSDN-en: {0}</value>
+  </data>
+<data name="Recreated_6744">
+    <value>Keresés az MSDN-en: {0} ({1})</value>
+  </data>
+<data name="Recreated_6745">
+    <value>A(z) '{0}' keresési találat erőforrás már nem létezik.</value>
+  </data>
+<data name="Recreated_6746">
+    <value>A(z) 0x{0:X8} keresési találat cél már nem létezik.</value>
+  </data>
+<data name="Recreated_6747">
+    <value>A(z) 0x{0:X8} keresési találat cél nem található: {1}.</value>
+  </data>
+<data name="Recreated_6748">
+    <value>Jelöljön ki egy bájttartományt a kitöltéshez.</value>
+  </data>
+<data name="Recreated_6749">
+    <value>Válasszon mappát a visszafejtett projekthez</value>
+  </data>
+<data name="Recreated_6750">
+    <value>Előbb válasszon metódust.</value>
+  </data>
+<data name="Recreated_6751">
+    <value>Válasszon CIL testtel rendelkező metódust a Szerelvény Böngészőben a test csonkkal való helyettesítéséhez.</value>
+  </data>
+<data name="Recreated_6752">
+    <value>Válasszon metódust, tulajdonságot, mezőt vagy eseményt deklaráló típusának szerkesztéséhez ebben: {0}.</value>
+  </data>
+<data name="Recreated_6753">
+    <value>Válasszon névteret a Szerelvény Böngészőben az átnevezéséhez.</value>
+  </data>
+<data name="Recreated_6754">
+    <value>Előbb válasszon erőforrás-elemet.</value>
+  </data>
+<data name="Recreated_6755">
+    <value>Válasszon erőforrást a Szerelvény Böngészőben a szerkesztéséhez.</value>
+  </data>
+<data name="Recreated_6756">
+    <value>Válasszon egy típust (vagy annak egy tagját) beágyazott típus létrehozásához.</value>
+  </data>
+<data name="Recreated_6757">
+    <value>Válasszon típust a Szerelvény Böngészőben a duplikálásához.</value>
+  </data>
+<data name="Recreated_6758">
+    <value>Válasszon típust a Szerelvény Böngészőben a metaadatainak szerkesztéséhez.</value>
+  </data>
+<data name="Recreated_6759">
+    <value>Válasszon típust vagy tagot a Szerelvény Böngészőben tagok hozzáadásához az osztályához.</value>
+  </data>
+<data name="Recreated_6760">
+    <value>Válasszon típust vagy tagot a Szerelvény Böngészőben a(z) {0} kódjának szerkesztéséhez.</value>
+  </data>
+<data name="Recreated_6761">
+    <value>Válasszon típust vagy tagot a visszafejtett C# kódjának másolásához.</value>
+  </data>
+<data name="Recreated_6762">
+    <value>Válasszon forráshoz rendelt metódusokkal rendelkező típust vagy tagot osztály törésponthoz.</value>
+  </data>
+<data name="Recreated_6763">
+    <value>Válasszon típust {0} létrehozásához.</value>
+  </data>
+<data name="Recreated_6764">
+    <value>Válasszon {0} elemet a Szerelvény Böngészőben a duplikálásához.</value>
+  </data>
+<data name="Recreated_6765">
+    <value>Válasszon {0} elemet a Szerelvény Böngészőben a metaadatainak szerkesztéséhez.</value>
+  </data>
+<data name="Recreated_6766">
+    <value>Válasszon {0} elemet a törléshez.</value>
+  </data>
+<data name="Recreated_6767">
+    <value>NetModule hozzáadása előtt válasszon szerelvényt.</value>
+  </data>
+<data name="Recreated_6768">
+    <value>A(z) '{0}' klasszikus visszafejtő használata előtt válasszon szerelvényt.</value>
+  </data>
+<data name="Recreated_6769">
+    <value>Válasszon beágyazott .resources erőforrást az elemei szerkesztéséhez.</value>
+  </data>
+<data name="Recreated_6770">
+    <value>Válasszon bájtokat a mentéshez.</value>
+  </data>
+<data name="Recreated_6771">
+    <value>Válasszon egy vagy több szerelvényt a bezáráshoz.</value>
+  </data>
+<data name="Recreated_6772">
+    <value>Válasszon egy vagy több erőforrást a mentéshez.</value>
+  </data>
+<data name="Recreated_6773">
+    <value>Kijelölve 0x{0:X}..0x{1:X} ({2} bájt)</value>
+  </data>
+<data name="Recreated_6774">
+    <value>Szerializálási formátum</value>
+  </data>
+<data name="Recreated_6775">
+    <value>Szerializált típusnév</value>
+  </data>
+<data name="Recreated_6776">
+    <value>A beállítások élőben alkalmazódnak az OK megnyomásakor. Minden profil a hozzá tartozó megjelenítőfelületre vonatkozik; az Alapértelmezett a tartalék bármely más szövegfelülethez.</value>
+  </data>
+<data name="Recreated_6777">
+    <value>Bővítmény által biztosított beállítások.</value>
+  </data>
+<data name="Recreated_6778">
+    <value>A(z) '{0}' beállítási oldal betöltése sikertelen: {1}</value>
+  </data>
+<data name="Recreated_6779">
+    <value>Blokkstruktúra megjelenítése</value>
+  </data>
+<data name="Recreated_6780">
+    <value>Kód megjelenítése</value>
+  </data>
+<data name="Recreated_6781">
+    <value>Eltolásoszlop megjelenítése</value>
+  </data>
+<data name="Recreated_6782">
+    <value>A szerkeszthető kódszerkesztő vízszintes és függőleges görgetősávjainak megjelenítése vagy elrejtése.</value>
+  </data>
+<data name="Recreated_6783">
+    <value>Az írásvédett dokumentummegjelenítő vízszintes és függőleges görgetősávjainak megjelenítése vagy elrejtése.</value>
+  </data>
+<data name="Recreated_6784">
+    <value>Értékek megjelenítése</value>
+  </data>
+<data name="Recreated_6785">
+    <value>Értékoszlop megjelenítése</value>
+  </data>
+<data name="Recreated_6786">
+    <value>Konfigurálható képeket jelenít meg a szövegnéző, REPL, kódszerkesztő, kimeneti ablak és hexaszerkesztő mögött. A képek fájlok vagy mappák lehetnek; a bejegyzést olyan opciókkal lehet előtagozni, mint d|path, l|path vagy theme=Dark|path a témaszűréshez.</value>
+  </data>
+<data name="Recreated_6787">
+    <value>Előjeles azonnali operandusok</value>
+  </data>
+<data name="Recreated_6788">
+    <value>Előjeles memóriaeltolások</value>
+  </data>
+<data name="Recreated_6789">
+    <value>Egyszerű név</value>
+  </data>
+<data name="Recreated_6790">
+    <value>Egyszerű név (útvonal nélkül)</value>
+  </data>
+<data name="Recreated_6791">
+    <value>Méret</value>
+  </data>
+<data name="Recreated_6792">
+    <value>Kis hex számok decimálisan</value>
+  </data>
+<data name="Recreated_6793">
+    <value>A metaadattábla rendezése sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6794">
+    <value>Szerelvények rendezve.</value>
+  </data>
+<data name="Recreated_6795">
+    <value>Metaadattábla rendezve: {0}</value>
+  </data>
+<data name="Recreated_6796">
+    <value>Szóköz a memória zárójele után</value>
+  </data>
+<data name="Recreated_6797">
+    <value>Szóköz a memória összeadás-operátorai között</value>
+  </data>
+<data name="Recreated_6798">
+    <value>Szóköz a memória szorzás-operátorai között</value>
+  </data>
+<data name="Recreated_6799">
+    <value>Térközök és elrendezés</value>
+  </data>
+<data name="Recreated_6800">
+    <value>Indulás…</value>
+  </data>
+<data name="Recreated_6801">
+    <value>Indítási idő: {0:0} ms</value>
+  </data>
+<data name="Recreated_6802">
+    <value>A leállítás sikertelen: {0}</value>
+  </data>
+<data name="Recreated_6803">
+    <value>Leállítva</value>
+  </data>
+<data name="Recreated_6804">
+    <value>{0} hibakeresési munkamenet leállítva.</value>
+  </data>
+<data name="Recreated_6805">
+    <value>Nyújtás iránya</value>
+  </data>
+<data name="Recreated_6806">
+    <value>A csonkra cserélés sikertelen.</value>
+  </data>
+<data name="Recreated_6807">
+    <value>Sikeres:            {0}</value>
+  </data>
+<data name="Recreated_6808">
+    <value>Összefoglaló — {0}</value>
+  </data>
+<data name="Recreated_6809">
+    <value>Tabulátorméret (0 = szóközök használata)</value>
+  </data>
+<data name="Recreated_6810">
+    <value>Táblasor (pl. TypeDef 6 vagy 0x02000006):</value>
+  </data>
+<data name="Recreated_6811">
+    <value>A tabulátorok, görgetősávok, nagyítás és kiemelés beállításai a Visual Basic interaktív többi oldalán konfigurálhatók.</value>
+  </data>
+<data name="Recreated_6812">
+    <value>A cél nem található: {0}</value>
+  </data>
+<data name="Recreated_6813">
+    <value>Célprofil</value>
+  </data>
+<data name="Recreated_6814">
+    <value>Szöveg</value>
+  </data>
+<data name="Recreated_6815">
+    <value>Szövegnéző — Görgetősávok</value>
+  </data>
+<data name="Recreated_6816">
+    <value>Az AsmEditor bővítmény (IL összeállító) nincs betöltve.</value>
+  </data>
+<data name="Recreated_6817">
+    <value>Az ImageListStreamer adatok nem elemezhetők.</value>
+  </data>
+<data name="Recreated_6818">
+    <value>A legutóbbi kiadás nem tartalmazott verziócímkét.</value>
+  </data>
+<data name="Recreated_6819">
+    <value>A betöltött modul nem rendelkezik szerelvénymanifeszttel.</value>
+  </data>
+<data name="Recreated_6820">
+    <value>Az erőforrásadatok nem szerializált képet tartalmaznak.</value>
+  </data>
+<data name="Recreated_6821">
+    <value>Az erőforrás nem érvényes .resources tároló.</value>
+  </data>
+<data name="Recreated_6822">
+    <value>A Scripting bővítmény nincs betöltve.</value>
+  </data>
+<data name="Recreated_6823">
+    <value>A frissítésellenőrzés időtúllépéssel leállt.</value>
+  </data>
+<data name="Recreated_6824">
+    <value>Lehet olyan kód valamely szerelvényben, amely hivatkozik erre a mezőre. Biztosan törölni szeretné a mezőt?</value>
+  </data>
+<data name="Recreated_6825">
+    <value>Lehet olyan kód valamely szerelvényben, amely hivatkozik erre a metódusra. Biztosan törölni szeretné a metódust?</value>
+  </data>
+<data name="Recreated_6826">
+    <value>Lehet olyan kód valamely szerelvényben, amely hivatkozik erre a típusra. Biztosan törölni szeretné a típust?</value>
+  </data>
+<data name="Recreated_6827">
+    <value>Az aktuális sorban nincs engedélyezhető vagy letiltható töréspont.</value>
+  </data>
+<data name="Recreated_6828">
+    <value>Ennek a csomópontnak nincs visszafejthető tartalma.</value>
+  </data>
+<data name="Recreated_6829">
+    <value>{0}.{1} váltva</value>
+  </data>
+<data name="Recreated_6830">
+    <value>Token (decimális vagy 0x hex):</value>
+  </data>
+<data name="Recreated_6831">
+    <value>A(z) 0x{0:X8} token nem képezhető le ebbe a fájlba.</value>
+  </data>
+<data name="Recreated_6832">
+    <value>A(z) 0x{0:X8} token nem található: {1}.</value>
+  </data>
+<data name="Recreated_6833">
+    <value>A(z) {0} token erre oldódik fel: {1} (nincs betöltött definíció).</value>
+  </data>
+<data name="Recreated_6834">
+    <value>A(z) {0} token erre oldódik fel: {1}, de nem nyitható meg.</value>
+  </data>
+<data name="Recreated_6835">
+    <value>Bal felső</value>
+  </data>
+<data name="Recreated_6836">
+    <value>Felső margó (%)</value>
+  </data>
+<data name="Recreated_6837">
+    <value>Jobb felső</value>
+  </data>
+<data name="Recreated_6838">
+    <value>TRACE;MY_SYMBOL</value>
+  </data>
+<data name="Recreated_6839">
+    <value>Átlátszó szín</value>
+  </data>
+<data name="Recreated_6840">
+    <value>Típushivatkozás: {0}</value>
+  </data>
+<data name="Recreated_6841">
+    <value>Típushivatkozás: {0} (a célszerelvény nincs betöltve)</value>
+  </data>
+<data name="Recreated_6842">
+    <value>Típushivatkozások — {0}</value>
+  </data>
+<data name="Recreated_6843">
+    <value>Típushivatkozások: {0}</value>
+  </data>
+<data name="Recreated_6844">
+    <value>Típusok:</value>
+  </data>
+<data name="Recreated_6845">
+    <value>Típusok: {0}</value>
+  </data>
+<data name="Recreated_6846">
+    <value>A felhasználói felület nyelve az operációs rendszer alapértelmezésére állítva.</value>
+  </data>
+<data name="Recreated_6847">
+    <value>A felhasználói felület nyelve beállítva erre: {0}.</value>
+  </data>
+<data name="Recreated_6848">
+    <value>Felhasználói felület: Avalonia 12.2.2
+</value>
+  </data>
+<data name="Recreated_6849">
+    <value>Visszavonva: {0}</value>
+  </data>
+<data name="Recreated_6850">
+    <value>Ismeretlen kultúra: {0}</value>
+  </data>
+<data name="Recreated_6851">
+    <value>Ismeretlen nyelv: {0}</value>
+  </data>
+<data name="Recreated_6852">
+    <value>Ismeretlen metaadat-entitás.</value>
+  </data>
+<data name="Recreated_6853">
+    <value>Ismeretlen téma: {0}</value>
+  </data>
+<data name="Recreated_6854">
+    <value>Ismeretlen eszközablak: {0}</value>
+  </data>
+<data name="Recreated_6855">
+    <value>nem támogatott adat</value>
+  </data>
+<data name="Recreated_6856">
+    <value>nem támogatott képfolyam</value>
+  </data>
+<data name="Recreated_6857">
+    <value>Csak felfelé</value>
+  </data>
+<data name="Recreated_6858">
+    <value>Frissítés érhető el: v{0}</value>
+  </data>
+<data name="Recreated_6859">
+    <value>A(z) v{0} frissítés elérhető (figyelmen kívül hagyva).</value>
+  </data>
+<data name="Recreated_6860">
+    <value>A(z) v{0} frissítés elérhető.</value>
+  </data>
+<data name="Recreated_6861">
+    <value>Könyvjelzőcímkék frissítve.</value>
+  </data>
+<data name="Recreated_6862">
+    <value>{0} könyvjelző címkéje frissítve.</value>
+  </data>
+<data name="Recreated_6863">
+    <value>Dekorátorok nagybetűvel</value>
+  </data>
+<data name="Recreated_6864">
+    <value>Minden nagybetűvel</value>
+  </data>
+<data name="Recreated_6865">
+    <value>Hex számjegyek nagybetűvel</value>
+  </data>
+<data name="Recreated_6866">
+    <value>Kulcsszavak nagybetűvel</value>
+  </data>
+<data name="Recreated_6867">
+    <value>Mnemonikák nagybetűvel</value>
+  </data>
+<data name="Recreated_6868">
+    <value>Előtagok nagybetűvel</value>
+  </data>
+<data name="Recreated_6869">
+    <value>Regiszterek nagybetűvel</value>
+  </data>
+<data name="Recreated_6870">
+    <value>Kisbetűs hexadecimális számjegyek használata (eltolás)</value>
+  </data>
+<data name="Recreated_6871">
+    <value>Kisbetűs hexadecimális számjegyek használata (értékek)</value>
+  </data>
+<data name="Recreated_6872">
+    <value>Memórialeképezett I/O használata fájlok megnyitásakor</value>
+  </data>
+<data name="Recreated_6873">
+    <value>Pszeudoműveletek használata</value>
+  </data>
+<data name="Recreated_6874">
+    <value>Érték / Sztring</value>
+  </data>
+<data name="Recreated_6875">
+    <value>Érték formátuma</value>
+  </data>
+<data name="Recreated_6876">
+    <value>VB — Speciális</value>
+  </data>
+<data name="Recreated_6877">
+    <value>VB — Általános</value>
+  </data>
+<data name="Recreated_6878">
+    <value>VB — Görgetősávok</value>
+  </data>
+<data name="Recreated_6879">
+    <value>VB — Tabulátorok</value>
+  </data>
+<data name="Recreated_6880">
+    <value>Verzió: {0}</value>
+  </data>
+<data name="Recreated_6881">
+    <value>Függőleges eltolás</value>
+  </data>
+<data name="Recreated_6882">
+    <value>Visual Basic</value>
+  </data>
+<data name="Recreated_6883">
+    <value>Visual Basic interaktív</value>
+  </data>
+<data name="Recreated_6884">
+    <value>Kikapcsolva (alapértelmezett) a fájlok beolvasásra kerülnek a memóriába; bekapcsolva megnyitáskor memórialeképezettek lesznek.</value>
+  </data>
+<data name="Recreated_6885">
+    <value>Teljes modul — {0}</value>
+  </data>
+<data name="Recreated_6886">
+    <value>Windows Intéző integráció (helyi menü „Megnyitás a dnSpy programmal”)</value>
+  </data>
+<data name="Recreated_6887">
+    <value>A Windows Intéző integráció csak Windows alatt támogatott.</value>
+  </data>
+<data name="Recreated_6888">
+    <value>Sortörés vizuális jelképei</value>
+  </data>
+<data name="Recreated_6889">
+    <value>A legújabb verziót futtatja (v{0}).</value>
+  </data>
+<data name="Recreated_6890">
+    <value>{0:N0} bájt  ·  Hexanézet</value>
+  </data>
+<data name="Recreated_6891">
+    <value>{0:N0} sor  ·  BAML XAML-ra visszafejtve</value>
+  </data>
+<data name="Recreated_6892">
+    <value>{0:N0} sor  ·  PE / metaadat-áttekintés</value>
+  </data>
+<data name="Recreated_6893">
+    <value>{0:N0} sor  ·  Erőforrás-előnézet</value>
+  </data>
+<data name="Recreated_6894">
+    <value>{0} ({1}. metaadatsor; a betöltött szerelvényekben nem érhető el definíció).</value>
+  </data>
+<data name="Recreated_6895">
+    <value>{0} bájt</value>
+  </data>
+<data name="Recreated_6896">
+    <value>{0} kódstílus</value>
+  </data>
+<data name="Recreated_6897">
+    <value>{0} létrehozása megszakítva.</value>
+  </data>
+<data name="Recreated_6898">
+    <value>{0} eldobott elem kihagyva a húzott elemek szűrője miatt ({1}).</value>
+  </data>
+<data name="Recreated_6899">
+    <value>{0} eldobott elem kihagyva a húzott elemek szűrője miatt.</value>
+  </data>
+<data name="Recreated_6900">
+    <value>{0} bővítmény ({1} engedélyezve, {2} letiltva), {3} sikertelen.</value>
+  </data>
+<data name="Recreated_6901">
+    <value>{0} bővítmény betöltve a beépített bővítményszerelvényekből és a bővítménymappából.</value>
+  </data>
+<data name="Recreated_6902">
+    <value>{0} sikertelen: {1}</value>
+  </data>
+<data name="Recreated_6903">
+    <value>{0} fájl</value>
+  </data>
+<data name="Recreated_6904">
+    <value>{0} nem rendelkezik erőforrásokkal.</value>
+  </data>
+<data name="Recreated_6905">
+    <value>{0} nem rendelkezik ezzel: {1}.</value>
+  </data>
+<data name="Recreated_6906">
+    <value>{0} ebben: {1}. A módosítás megőrzéséhez mentse a szerelvényt.</value>
+  </data>
+<data name="Recreated_6907">
+    <value>{0} interaktív kiválasztva.</value>
+  </data>
+<data name="Recreated_6908">
+    <value>{0} már be van töltve.</value>
+  </data>
+<data name="Recreated_6909">
+    <value>{0} csak a memóriában található; az újratöltés előtt mentse el.</value>
+  </data>
+<data name="Recreated_6910">
+    <value>{0} neve:</value>
+  </data>
+<data name="Recreated_6911">
+    <value>{0} folyamat ({1} .NET) · {2} munkamenet</value>
+  </data>
+<data name="Recreated_6912">
+    <value>{0} — Speciális</value>
+  </data>
+<data name="Recreated_6913">
+    <value>{0} — bináris, {1} bájt</value>
+  </data>
+<data name="Recreated_6914">
+    <value>{0} — kép, {1} bájt</value>
+  </data>
+<data name="Recreated_6915">
+    <value>{0} — ImageListStreamer, {1} kép, {2}x{3}</value>
+  </data>
+<data name="Recreated_6916">
+    <value>{0} — null érték</value>
+  </data>
+<data name="Recreated_6917">
+    <value>{0} — Görgetősávok</value>
+  </data>
+<data name="Recreated_6918">
+    <value>{0} — szerializált kép, {1} bájt</value>
+  </data>
+<data name="Recreated_6919">
+    <value>{0} — sztring, {1} karakter</value>
+  </data>
+<data name="Recreated_6920">
+    <value>{0} — Tabulátorok</value>
+  </data>
+<data name="Recreated_6921">
+    <value>{0} — szöveg, {1} bájt</value>
+  </data>
+<data name="Recreated_6922">
+    <value>{0} — {1}</value>
+  </data>
+<data name="Recreated_6923">
+    <value>{0}/{1} itt: 0x{2:X}</value>
+  </data>
+<data name="Recreated_6924">
+    <value>{0}: a metaadat-párbeszédablak gazdája nincs csatlakoztatva.</value>
+  </data>
+<data name="Recreated_6925">
+    <value>{0}: előbb válasszon megfelelő csomópontot a Szerelvény Böngészőben.</value>
+  </data>
+<data name="Recreated_6926">
+    <value>{0}: {1}</value>
+  </data>
+<data name="Recreated_6927">
+    <value>Operációs rendszer nyelve</value>
+  </data>
+<data name="Recreated_6928">
+    <value>Szövegnéző (Dokumentummegjelenítő)</value>
+  </data>
+<data name="Recreated_6929">
+    <value>Kimeneti ablak (Naplózó)</value>
+  </data>
+<data name="Recreated_6930">
+    <value>MASM</value>
+  </data>
+<data name="Recreated_6931">
+    <value>NASM</value>
+  </data>
+<data name="Recreated_6932">
+    <value>Sötét</value>
+  </data>
+<data name="Recreated_6933">
+    <value>Világos</value>
+  </data>
+<data name="Recreated_6934">
+    <value>Kék</value>
+  </data>
+<data name="Recreated_6935">
+    <value>Nagy kontraszt</value>
+  </data>
+<data name="Recreated_6936">
+    <value>Igaz értéket visszaadó törzs írása</value>
+  </data>
+<data name="Recreated_6937">
+    <value>Hamis értéket visszaadó törzs írása</value>
+  </data>
+<data name="Recreated_6938">
+    <value>Üres törzs írása</value>
+  </data>
+<data name="Recreated_6939">
+    <value>Metódustörzs másolása</value>
+  </data>
+<data name="Recreated_6940">
+    <value>Metódustörzs beillesztése</value>
+  </data>
+<data name="Recreated_6941">
+    <value>PARANCSSOR</value>
+  </data>
 </root>
