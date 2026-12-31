@@ -6177,7 +6177,7 @@
     <value>Завершити</value>
   </data>
 <data name="Recreated_4113">
-    <value>▶</value>
+    <value>►</value>
   </data>
 <data name="Recreated_4114">
     <value>Продовжити цей процес</value>
@@ -6186,19 +6186,19 @@
     <value>Зупинити цей процес</value>
   </data>
 <data name="Recreated_4116">
-    <value>↘</value>
+    <value>➘</value>
   </data>
 <data name="Recreated_4117">
     <value>Крок через цей процес (F10)</value>
   </data>
 <data name="Recreated_4118">
-    <value>⇘</value>
+    <value>↘</value>
   </data>
 <data name="Recreated_4119">
     <value>Крок всередину цього процесу (F11)</value>
   </data>
 <data name="Recreated_4120">
-    <value>↗</value>
+    <value>➚</value>
   </data>
 <data name="Recreated_4121">
     <value>Крок назовні з цього процесу (Shift+F11)</value>
@@ -6459,7 +6459,7 @@
     <value>Видалити спостереження</value>
   </data>
 <data name="Recreated_4207">
-    <value>✎</value>
+    <value>✏</value>
   </data>
 <data name="Recreated_4208">
     <value>Редагувати вираз спостереження</value>
@@ -6552,7 +6552,7 @@
     <value>Hex-байти (4D 5A) або текст</value>
   </data>
 <data name="Recreated_4238">
-    <value>◀</value>
+    <value>◄</value>
   </data>
 <data name="Recreated_4239">
     <value>Знайти попереднє входження</value>
@@ -6603,7 +6603,7 @@
     <value>Шлях до .dll або виконуваного файлу</value>
   </data>
 <data name="Recreated_4255">
-    <value>…</value>
+    <value>...</value>
   </data>
 <data name="Recreated_4256">
     <value>Огляд програми</value>
@@ -6648,7 +6648,7 @@
     <value>Агент відладчика</value>
   </data>
 <data name="Recreated_4270">
-    <value>127.0.0.1</value>
+    <value>напр., 127.0.0.1</value>
   </data>
 <data name="Recreated_4271">
     <value>Порт агента</value>
@@ -6690,7 +6690,7 @@
     <value>Рядок</value>
   </data>
 <data name="Recreated_4284">
-    <value>13</value>
+    <value>напр., 13</value>
   </data>
 <data name="Recreated_4285">
     <value>Функція</value>
@@ -6717,7 +6717,7 @@
     <value>Лічильник попадань</value>
   </data>
 <data name="Recreated_4293">
-    <value>1</value>
+    <value>напр., 1</value>
   </data>
 <data name="Recreated_4294">
     <value>Зупинка на N-му попаданні (=), на кожному кратному N (Is a multiple of) або на кожному попаданні від N і далі (&gt;=). Мінімальне значення — 1.</value>
@@ -6960,7 +6960,7 @@
     <value>Жоден запущений процес не відповідає фільтру.</value>
   </data>
 <data name="Recreated_4374">
-    <value>ℹ</value>
+    <value>ⓘ</value>
   </data>
 <data name="Recreated_4375">
     <value>Редагувати умови</value>
@@ -7681,10 +7681,10 @@
     <value>{0}Потік {1}</value>
   </data>
 <data name="Recreated_4613">
-    <value>{0}#{1}  {2} ({3})</value>
+    <value>{0}#{1} — {2} ({3})</value>
   </data>
 <data name="Recreated_4614">
-    <value>{0}#{1}  {2}</value>
+    <value>{0}#{1} — {2}</value>
   </data>
 <data name="Recreated_4615">
     <value>Потік {0}: {1} (керований {2}, {3})</value>
@@ -8112,7 +8112,7 @@
     <value>Виняток</value>
   </data>
 <data name="Recreated_4755">
-    <value> [{0}]</value>
+    <value> [{0} ]</value>
   </data>
 <data name="Recreated_4756">
     <value>Статус</value>
@@ -8586,7 +8586,7 @@
     <value>Сеанс відлагодження завершено.</value>
   </data>
 <data name="Recreated_4913">
-    <value>{0}: {1}</value>
+    <value>{0} — {1}</value>
   </data>
 <data name="Recreated_4914">
     <value> у потоці {0}</value>
@@ -8604,13 +8604,13 @@
     <value> — попадання {0}:{1}</value>
   </data>
 <data name="Recreated_4919">
-    <value> — {0}</value>
+    <value> – {0}</value>
   </data>
 <data name="Recreated_4920">
     <value> · завершено</value>
   </data>
 <data name="Recreated_4921">
-    <value>PID {0} · {1}{2}</value>
+    <value>PID: {0} · {1}{2}</value>
   </data>
 <data name="Recreated_4922">
     <value>Запуск {0}…</value>
@@ -11362,5 +11362,2846 @@
   </data>
 <data name="Recreated_3910">
     <value>Рядок {0}, стовпчик {1}</value>
+  </data>
+  <data name="Recreated_6000">
+    <value>  Шлях: {0}</value>
+  </data>
+  <data name="Recreated_6001">
+    <value>  {0} ({1} типів)</value>
+  </data>
+  <data name="Recreated_6002">
+    <value> (вимкнено)</value>
+  </data>
+  <data name="Recreated_6003">
+    <value> (вихід {0})</value>
+  </data>
+  <data name="Recreated_6004">
+    <value> (ціле {0})</value>
+  </data>
+  <data name="Recreated_6005">
+    <value> (проєкт: {0})</value>
+  </data>
+  <data name="Recreated_6006">
+    <value> (до кінця)</value>
+  </data>
+  <data name="Recreated_6007">
+    <value> (до початку)</value>
+  </data>
+  <data name="Recreated_6008">
+    <value>(порожньо)</value>
+  </data>
+  <data name="Recreated_6009">
+    <value>(вихід {0})</value>
+  </data>
+  <data name="Recreated_6010">
+    <value>(немає токена метаданих)</value>
+  </data>
+  <data name="Recreated_6011">
+    <value>(невідомо)</value>
+  </data>
+  <data name="Recreated_6012">
+    <value>// (нульове значення)
+</value>
+  </data>
+  <data name="Recreated_6013">
+    <value>// ... (обрізано)</value>
+  </data>
+  <data name="Recreated_6014">
+    <value>// Десеріалізоване зображення: {0} байтів</value>
+  </data>
+  <data name="Recreated_6015">
+    <value>// Знімок діагностики dnSpy Next — PID {0}</value>
+  </data>
+  <data name="Recreated_6016">
+    <value>// Елемент: {0}</value>
+  </data>
+  <data name="Recreated_6017">
+    <value>// Формат: зображення</value>
+  </data>
+  <data name="Recreated_6018">
+    <value>// Формат: {0}</value>
+  </data>
+  <data name="Recreated_6019">
+    <value>// Попередній перегляд зображення недоступний: {0}</value>
+  </data>
+  <data name="Recreated_6020">
+    <value>// ImageListStreamer: зображень: {0}, {1}x{2}, {3} біт</value>
+  </data>
+  <data name="Recreated_6021">
+    <value>// Помилка розбору: {0}</value>
+  </data>
+  <data name="Recreated_6022">
+    <value>// Оглядач процесів — процеси dotnet позначені *</value>
+  </data>
+  <data name="Recreated_6023">
+    <value>// Ресурс не знайдено: {0}</value>
+  </data>
+  <data name="Recreated_6024">
+    <value>// Ресурс: {0}</value>
+  </data>
+  <data name="Recreated_6025">
+    <value>// Ресурс: {0}
+// Тип: {1}, {2} байтів
+// Формат: зображення
+</value>
+  </data>
+  <data name="Recreated_6026">
+    <value>// Помилка розбору серіалізованого зображення: {0}</value>
+  </data>
+  <data name="Recreated_6027">
+    <value>// Серіалізований тип: {0}</value>
+  </data>
+  <data name="Recreated_6028">
+    <value>// Розмір: {0} байтів</value>
+  </data>
+  <data name="Recreated_6029">
+    <value>// Тип: {0}</value>
+  </data>
+  <data name="Recreated_6030">
+    <value>4 байти</value>
+  </data>
+  <data name="Recreated_6031">
+    <value>== Завантажені керовані збірки ({0}) ==================</value>
+  </data>
+  <data name="Recreated_6032">
+    <value>== Сеанси ({0}) ==============</value>
+  </data>
+  <data name="Recreated_6033">
+    <value>_Зберегти {0}…</value>
+  </data>
+  <data name="Recreated_6034">
+    <value>_{0} вкладок — {1}</value>
+  </data>
+  <data name="Recreated_6035">
+    <value>Доступний новий випуск dnSpyEx ({0}).</value>
+  </data>
+  <data name="Recreated_6036">
+    <value>Додати папку фонових зображень</value>
+  </data>
+  <data name="Recreated_6037">
+    <value>Додати фонові зображення</value>
+  </data>
+  <data name="Recreated_6038">
+    <value>Додати точку трасування класу</value>
+  </data>
+  <data name="Recreated_6039">
+    <value>Додати елемент</value>
+  </data>
+  <data name="Recreated_6040">
+    <value>Додати наявний NetModule</value>
+  </data>
+  <data name="Recreated_6041">
+    <value>Не вдалося додати наявний netmodule: {0}</value>
+  </data>
+  <data name="Recreated_6042">
+    <value>Додати наявний NetModule до збірки…</value>
+  </data>
+  <data name="Recreated_6043">
+    <value>Додати папку…</value>
+  </data>
+  <data name="Recreated_6044">
+    <value>Додати кадр…</value>
+  </data>
+  <data name="Recreated_6045">
+    <value>Додати кадр ImageList</value>
+  </data>
+  <data name="Recreated_6046">
+    <value>Додати зображення ImageList</value>
+  </data>
+  <data name="Recreated_6047">
+    <value>Додати зображення…</value>
+  </data>
+  <data name="Recreated_6048">
+    <value>Додати зображення…</value>
+  </data>
+  <data name="Recreated_6049">
+    <value>Додавати ведучий нуль до hex-чисел</value>
+  </data>
+  <data name="Recreated_6050">
+    <value>Додати точку зупинки методу</value>
+  </data>
+  <data name="Recreated_6051">
+    <value>Не вдалося додати netmodule.</value>
+  </data>
+  <data name="Recreated_6052">
+    <value>Не вдалося додати netmodule: {0}</value>
+  </data>
+  <data name="Recreated_6053">
+    <value>Додати новий NetModule</value>
+  </data>
+  <data name="Recreated_6054">
+    <value>Додати новий NetModule до збірки…</value>
+  </data>
+  <data name="Recreated_6055">
+    <value>Додано закладку в {0}:{1}</value>
+  </data>
+  <data name="Recreated_6056">
+    <value>Додано закладку для {0}</value>
+  </data>
+  <data name="Recreated_6057">
+    <value>Додано точку зупинки методу в {0}.</value>
+  </data>
+  <data name="Recreated_6058">
+    <value>Додано netmodule «{0}» до збірки «{1}»</value>
+  </data>
+  <data name="Recreated_6059">
+    <value>Додано точок зупинки класу: {0} для {1}.</value>
+  </data>
+  <data name="Recreated_6060">
+    <value>Додано точок трасування класу: {0} для {1}.</value>
+  </data>
+  <data name="Recreated_6061">
+    <value>Додає «Відкрити за допомогою dnSpy» до контекстного меню Провідника для файлів .exe, .dll, .netmodule і .winmd (реестр HKCU). Зняття прапорця видаляє ці записи.</value>
+  </data>
+  <data name="Recreated_6062">
+    <value>Розширені функції редактора, структура блоків, видимість пробілів і поля.</value>
+  </data>
+  <data name="Recreated_6063">
+    <value>Розширені параметри відображення та введення Hex-редактора.</value>
+  </data>
+  <data name="Recreated_6064">
+    <value>Усі точки зупинки видалено.</value>
+  </data>
+  <data name="Recreated_6065">
+    <value>Усі перетягнуті елементи були відфільтровані фільтром перетягуваних елементів ({0}).</value>
+  </data>
+  <data name="Recreated_6066">
+    <value>Завжди</value>
+  </data>
+  <data name="Recreated_6067">
+    <value>Завжди показувати шкалу</value>
+  </data>
+  <data name="Recreated_6068">
+    <value>Завжди показувати сегментний регістр</value>
+  </data>
+  <data name="Recreated_6069">
+    <value>Не вдалося виконати аналіз для {0}: {1}</value>
+  </data>
+  <data name="Recreated_6070">
+    <value>Не вдалося виконати аналіз: {0}</value>
+  </data>
+  <data name="Recreated_6071">
+    <value>Ціль аналізу 0x{0:X8} не знайдено в {1}.</value>
+  </data>
+  <data name="Recreated_6072">
+    <value>Ціль аналізу не знайдено: {0}</value>
+  </data>
+  <data name="Recreated_6073">
+    <value>Проаналізовано {0}: {1}</value>
+  </data>
+  <data name="Recreated_6074">
+    <value>Аналіз {0}…</value>
+  </data>
+  <data name="Recreated_6075">
+    <value>Інший екземпляр dnSpy вже прослуховує сокет одного екземпляра.</value>
+  </data>
+  <data name="Recreated_6076">
+    <value>Зміни C# застосовано до {0}. Збережіть збірку (Файл → Зберегти збірку як…, Ctrl+Shift+S), щоб зберегти їх.</value>
+  </data>
+  <data name="Recreated_6077">
+    <value>Застосовано локальні налаштування Hex-редактора</value>
+  </data>
+  <data name="Recreated_6078">
+    <value>Застосувати фонове зображення до Hex-редактора</value>
+  </data>
+  <data name="Recreated_6079">
+    <value>Застосувати фонове зображення до вікна Hex-редактора / пам’яті відладчика</value>
+  </data>
+  <data name="Recreated_6080">
+    <value>Архітектура:       {0}</value>
+  </data>
+  <data name="Recreated_6081">
+    <value>Архітектура: {0}</value>
+  </data>
+  <data name="Recreated_6082">
+    <value>IL зібрано й застосовано до {0} ({1:0} мс). Резервна копія: {2}</value>
+  </data>
+  <data name="Recreated_6083">
+    <value>Не вдалося завантажити зібраний IL. Відновлено резервну копію з {0}.</value>
+  </data>
+  <data name="Recreated_6084">
+    <value>Збірки (*.dll, *.exe, *.winmd)</value>
+  </data>
+  <data name="Recreated_6085">
+    <value>Збирання IL для {0}…</value>
+  </data>
+  <data name="Recreated_6086">
+    <value>Збирання IL за допомогою Microsoft ILAsm 11…</value>
+  </data>
+  <data name="Recreated_6087">
+    <value>Посилання на збірку «{0}» не завантажено й не знайдено в шляху пошуку.</value>
+  </data>
+  <data name="Recreated_6088">
+    <value>Посилання на збірки — {0}</value>
+  </data>
+  <data name="Recreated_6089">
+    <value>Посилання на збірки: {0}</value>
+  </data>
+  <data name="Recreated_6090">
+    <value>Повна назва серіалізованого типу зі збіркою</value>
+  </data>
+  <data name="Recreated_6091">
+    <value>Повна назва типу зі збіркою</value>
+  </data>
+  <data name="Recreated_6092">
+    <value>Збірку/файл не знайдено: {0}</value>
+  </data>
+  <data name="Recreated_6093">
+    <value>Збірка: {0}</value>
+  </data>
+  <data name="Recreated_6094">
+    <value>Не вдалося приєднатися: {0}</value>
+  </data>
+  <data name="Recreated_6095">
+    <value>Ціль приєднання «{0}» не знайдено.</value>
+  </data>
+  <data name="Recreated_6096">
+    <value>Фон вимкнено для цієї цілі.</value>
+  </data>
+  <data name="Recreated_6097">
+    <value>Не вдалося декомпілювати BAML для {0}, показано попередній перегляд необробленого ресурсу: {1}</value>
+  </data>
+  <data name="Recreated_6098">
+    <value>Не вдалося декомпілювати BAML: {0}</value>
+  </data>
+  <data name="Recreated_6099">
+    <value>Під час декомпіляції BAML для {0} сталася помилка, показано попередній перегляд необробленого ресурсу: {1}</value>
+  </data>
+  <data name="Recreated_6100">
+    <value>BAML декомпільовано в XAML — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6101">
+    <value>Попередження декомпілятора BAML для {0}: {1}</value>
+  </data>
+  <data name="Recreated_6102">
+    <value>Двійкова</value>
+  </data>
+  <data name="Recreated_6103">
+    <value>Розмір групи двійкових цифр</value>
+  </data>
+  <data name="Recreated_6104">
+    <value>Двійковий префікс</value>
+  </data>
+  <data name="Recreated_6105">
+    <value>Двійковий суфікс</value>
+  </data>
+  <data name="Recreated_6106">
+    <value>Вид ліній структури блоків</value>
+  </data>
+  <data name="Recreated_6107">
+    <value>Документ закладки для {0} більше не відкритий.</value>
+  </data>
+  <data name="Recreated_6108">
+    <value>Не вдалося експортувати закладки: {0}</value>
+  </data>
+  <data name="Recreated_6109">
+    <value>Не вдалося імпортувати закладки для {0}: {1}</value>
+  </data>
+  <data name="Recreated_6110">
+    <value>Закладка {0} — {1}</value>
+  </data>
+  <data name="Recreated_6111">
+    <value>Закладка {0} — {1}:{2}</value>
+  </data>
+  <data name="Recreated_6112">
+    <value>Знизу ліворуч</value>
+  </data>
+  <data name="Recreated_6113">
+    <value>Нижнє поле (%)</value>
+  </data>
+  <data name="Recreated_6114">
+    <value>Знизу праворуч</value>
+  </data>
+  <data name="Recreated_6115">
+    <value>Провідні нулі переходів</value>
+  </data>
+  <data name="Recreated_6116">
+    <value>Байтів у рядку</value>
+  </data>
+  <data name="Recreated_6117">
+    <value>C# — Додатково</value>
+  </data>
+  <data name="Recreated_6118">
+    <value>C# — Загальні</value>
+  </data>
+  <data name="Recreated_6119">
+    <value>C# — Смуги прокрутки</value>
+  </data>
+  <data name="Recreated_6120">
+    <value>C# — Вкладки</value>
+  </data>
+  <data name="Recreated_6121">
+    <value>Не вдалося приєднатися до процесу «{0}»: розширення відладчика недоступне.</value>
+  </data>
+  <data name="Recreated_6122">
+    <value>Не вдалося приєднатися до процесу {0}: розширення відладчика недоступне.</value>
+  </data>
+  <data name="Recreated_6123">
+    <value>Не вдалося відкрити розташування закладки для {0}.</value>
+  </data>
+  <data name="Recreated_6124">
+    <value>Не вдалося відкрити налаштування точки зупинки для {0}:{1} — {2}</value>
+  </data>
+  <data name="Recreated_6125">
+    <value>Регістр</value>
+  </data>
+  <data name="Recreated_6126">
+    <value>Точка трасування класу: {0}</value>
+  </data>
+  <data name="Recreated_6127">
+    <value>Класичний декомпілятор «{0}» завершився помилкою: {1}</value>
+  </data>
+  <data name="Recreated_6128">
+    <value>Класичний декомпілятор завершився помилкою: {0}</value>
+  </data>
+  <data name="Recreated_6129">
+    <value>Класичний хост розширень завершився помилкою: {0}</value>
+  </data>
+  <data name="Recreated_6130">
+    <value>Класичне прив’язування клавіш «{0}» завершилося помилкою: {1}</value>
+  </data>
+  <data name="Recreated_6131">
+    <value>Класичний об’єкт панелі інструментів завершився помилкою: {0}</value>
+  </data>
+  <data name="Recreated_6132">
+    <value>Очищено всі ігноровані попередження.</value>
+  </data>
+  <data name="Recreated_6133">
+    <value>Очищені байти</value>
+  </data>
+  <data name="Recreated_6134">
+    <value>Буфер обміну не містить hex-байтів тіла методу.</value>
+  </data>
+  <data name="Recreated_6135">
+    <value>Закрити всі збірки</value>
+  </data>
+  <data name="Recreated_6136">
+    <value>Закрити вибрані збірки</value>
+  </data>
+  <data name="Recreated_6137">
+    <value>Закрито всі збірки.</value>
+  </data>
+  <data name="Recreated_6138">
+    <value>Закрито всі групи вкладок, крім активної групи.</value>
+  </data>
+  <data name="Recreated_6139">
+    <value>Закрито всі вкладки, крім активної.</value>
+  </data>
+  <data name="Recreated_6140">
+    <value>Закрито збірки платформи.</value>
+  </data>
+  <data name="Recreated_6141">
+    <value>Закрито відсутні файли.</value>
+  </data>
+  <data name="Recreated_6142">
+    <value>Закрито старі модулі в пам’яті.</value>
+  </data>
+  <data name="Recreated_6143">
+    <value>Закрито вибраних збірок: {0}.</value>
+  </data>
+  <data name="Recreated_6144">
+    <value>Редактор коду — Смуги прокрутки</value>
+  </data>
+  <data name="Recreated_6145">
+    <value>Редактор коду — {0} — Додатково</value>
+  </data>
+  <data name="Recreated_6146">
+    <value>Редактор коду — {0} — Загальні</value>
+  </data>
+  <data name="Recreated_6147">
+    <value>Редактор коду — {0} — Вкладки</value>
+  </data>
+  <data name="Recreated_6148">
+    <value>Збір діагностики для PID {0}…</value>
+  </data>
+  <data name="Recreated_6149">
+    <value>Глибина кольору</value>
+  </data>
+  <data name="Recreated_6150">
+    <value>Лінія групи стовпців 0</value>
+  </data>
+  <data name="Recreated_6151">
+    <value>Лінія групи стовпців 1</value>
+  </data>
+  <data name="Recreated_6152">
+    <value>Лінія стовпця 0</value>
+  </data>
+  <data name="Recreated_6153">
+    <value>Лінія стовпця 1</value>
+  </data>
+  <data name="Recreated_6154">
+    <value>Аргументи командного рядка (необов’язково):</value>
+  </data>
+  <data name="Recreated_6155">
+    <value>Компіляція</value>
+  </data>
+  <data name="Recreated_6156">
+    <value>Компілятор</value>
+  </data>
+  <data name="Recreated_6157">
+    <value>Стискати порожні або пробільні рядки</value>
+  </data>
+  <data name="Recreated_6158">
+    <value>Символи умовної компіляції, розділені «;» або «, ». Дозволені пари Key=Value.</value>
+  </data>
+  <data name="Recreated_6159">
+    <value>Налаштувати видимість смуг прокрутки Hex-редактора.</value>
+  </data>
+  <data name="Recreated_6160">
+    <value>Член, що містить посилання на рядок 0x{0:X8}, не знайдено в {1}.</value>
+  </data>
+  <data name="Recreated_6161">
+    <value>Не вдалося перетворити на збірку: {0}</value>
+  </data>
+  <data name="Recreated_6162">
+    <value>Не вдалося перетворити на netmodule: {0}</value>
+  </data>
+  <data name="Recreated_6163">
+    <value>Збірку «{0}» перетворено на netmodule</value>
+  </data>
+  <data name="Recreated_6164">
+    <value>Netmodule «{0}» перетворено на збірку</value>
+  </data>
+  <data name="Recreated_6165">
+    <value>Результати аналізатора скопійовано як текст із відступами табуляції.</value>
+  </data>
+  <data name="Recreated_6166">
+    <value>Закладку скопійовано.</value>
+  </data>
+  <data name="Recreated_6167">
+    <value>Скопійовано декомпільований C# для {0} ({1:N0} символів).</value>
+  </data>
+  <data name="Recreated_6168">
+    <value>Скопійовано декомпільований C# для {0} до буфера обміну.</value>
+  </data>
+  <data name="Recreated_6169">
+    <value>Скопійовано повну назву: {0}</value>
+  </data>
+  <data name="Recreated_6170">
+    <value>Скопійовано токен MD {0}.</value>
+  </data>
+  <data name="Recreated_6171">
+    <value>Скопійовано токен метаданих {0}.</value>
+  </data>
+  <data name="Recreated_6172">
+    <value>Вивід скопійовано до буфера обміну.</value>
+  </data>
+  <data name="Recreated_6173">
+    <value>Скопійовано символів до буфера обміну: {0:N0}.</value>
+  </data>
+  <data name="Recreated_6174">
+    <value>Скопійовано закладок: {0}.</value>
+  </data>
+  <data name="Recreated_6175">
+    <value>Скопійовано відформатованих закладок: {0}.</value>
+  </data>
+  <data name="Recreated_6176">
+    <value>Скопійовано IL-байтів як hex: {0}.</value>
+  </data>
+  <data name="Recreated_6177">
+    <value>Скопійовано байтів тіла методу: {0}</value>
+  </data>
+  <data name="Recreated_6178">
+    <value>Скопійовано: {0}</value>
+  </data>
+  <data name="Recreated_6179">
+    <value>Не вдалося скопіювати декомпільований C#: {0}</value>
+  </data>
+  <data name="Recreated_6180">
+    <value>Копіювати відображувану назву</value>
+  </data>
+  <data name="Recreated_6181">
+    <value>Не вдалося скопіювати тіло методу: {0}</value>
+  </data>
+  <data name="Recreated_6182">
+    <value>Копіювати спеціальний блок</value>
+  </data>
+  <data name="Recreated_6183">
+    <value>Копіювати UInt16</value>
+  </data>
+  <data name="Recreated_6184">
+    <value>Копіювати UInt16 (великий ендіан)</value>
+  </data>
+  <data name="Recreated_6185">
+    <value>Копіювати UInt32</value>
+  </data>
+  <data name="Recreated_6186">
+    <value>Копіювати UInt32 (великий ендіан)</value>
+  </data>
+  <data name="Recreated_6187">
+    <value>Копіювати UInt64</value>
+  </data>
+  <data name="Recreated_6188">
+    <value>Копіювати UInt64 (великий ендіан)</value>
+  </data>
+  <data name="Recreated_6189">
+    <value>Не вдалося прив’язати HTTP-прослуховувач MCP на {0}:{1}: {2}</value>
+  </data>
+  <data name="Recreated_6190">
+    <value>Не вдалося очистити байт(и).</value>
+  </data>
+  <data name="Recreated_6191">
+    <value>Не вдалося декодувати зображення.</value>
+  </data>
+  <data name="Recreated_6192">
+    <value>Не вдалося знайти зіставлений із вихідним кодом рядок оголошення для {0}.</value>
+  </data>
+  <data name="Recreated_6193">
+    <value>Не вдалося знайти вузол {0} для {1}.</value>
+  </data>
+  <data name="Recreated_6194">
+    <value>Не вдалося знайти вузол {0} у дереві оглядача.</value>
+  </data>
+  <data name="Recreated_6195">
+    <value>Не вдалося завантажити розширення «{0}»: {1}</value>
+  </data>
+  <data name="Recreated_6196">
+    <value>Не вдалося відкрити редагований IL: {0}</value>
+  </data>
+  <data name="Recreated_6197">
+    <value>Не вдалося відкрити папку: {0}</value>
+  </data>
+  <data name="Recreated_6198">
+    <value>Не вдалося відкрити ресурс «{0}»: {1}</value>
+  </data>
+  <data name="Recreated_6199">
+    <value>Не вдалося відкрити {0}: {1}</value>
+  </data>
+  <data name="Recreated_6200">
+    <value>Не вдалося перезапустити від імені адміністратора: </value>
+  </data>
+  <data name="Recreated_6201">
+    <value>Не вдалося записати тіло методу: {0}</value>
+  </data>
+  <data name="Recreated_6202">
+    <value>Не вдалося серіалізувати зображення. Помилка: {0}</value>
+  </data>
+  <data name="Recreated_6203">
+    <value>Створити збірку…</value>
+  </data>
+  <data name="Recreated_6204">
+    <value>Створити растровий ресурс</value>
+  </data>
+  <data name="Recreated_6205">
+    <value>Створити растровий ресурс…</value>
+  </data>
+  <data name="Recreated_6206">
+    <value>Створити елемент ByteArray…</value>
+  </data>
+  <data name="Recreated_6207">
+    <value>Створити елемент ресурсу ByteArray</value>
+  </data>
+  <data name="Recreated_6208">
+    <value>Створити файловий ресурс</value>
+  </data>
+  <data name="Recreated_6209">
+    <value>Не вдалося створити файловий ресурс: {0}</value>
+  </data>
+  <data name="Recreated_6210">
+    <value>Створити ресурс значка</value>
+  </data>
+  <data name="Recreated_6211">
+    <value>Створити ресурс значка…</value>
+  </data>
+  <data name="Recreated_6212">
+    <value>Створити ресурс ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6213">
+    <value>Створити багатофайловий ресурс</value>
+  </data>
+  <data name="Recreated_6214">
+    <value>Не вдалося створити багатофайловий ресурс: {0}</value>
+  </data>
+  <data name="Recreated_6215">
+    <value>Створити багатофайловий ресурс…</value>
+  </data>
+  <data name="Recreated_6216">
+    <value>Створити NetModule…</value>
+  </data>
+  <data name="Recreated_6217">
+    <value>Створити ресурс</value>
+  </data>
+  <data name="Recreated_6218">
+    <value>Створити елемент ресурсу</value>
+  </data>
+  <data name="Recreated_6219">
+    <value>Створити елементи ресурсу</value>
+  </data>
+  <data name="Recreated_6220">
+    <value>Створити елементи ресурсу…</value>
+  </data>
+  <data name="Recreated_6221">
+    <value>Не вдалося створити ресурс.</value>
+  </data>
+  <data name="Recreated_6222">
+    <value>Створити елемент Stream…</value>
+  </data>
+  <data name="Recreated_6223">
+    <value>Створити елемент ресурсу Stream</value>
+  </data>
+  <data name="Recreated_6224">
+    <value>Створити ресурс System.Windows.Forms.ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6225">
+    <value>Створити ресурс System.Windows.Forms.ImageListStreamer…</value>
+  </data>
+  <data name="Recreated_6226">
+    <value>Створити {0}</value>
+  </data>
+  <data name="Recreated_6227">
+    <value>Створено нову горизонтальну групу вкладок.</value>
+  </data>
+  <data name="Recreated_6228">
+    <value>Створено нову вертикальну групу вкладок.</value>
+  </data>
+  <data name="Recreated_6229">
+    <value>Створено елементи растрового ресурсу</value>
+  </data>
+  <data name="Recreated_6230">
+    <value>Створено елементи ресурсу ByteArray</value>
+  </data>
+  <data name="Recreated_6231">
+    <value>Створено елементи ресурсу значка</value>
+  </data>
+  <data name="Recreated_6232">
+    <value>Створено елемент ресурсу ImageListStreamer</value>
+  </data>
+  <data name="Recreated_6233">
+    <value>Створено багатофайловий ресурс «{0}»</value>
+  </data>
+  <data name="Recreated_6234">
+    <value>Створено ресурс «{0}»</value>
+  </data>
+  <data name="Recreated_6235">
+    <value>Створено елементи ресурсу Stream</value>
+  </data>
+  <data name="Recreated_6236">
+    <value>Створено {0} «{1}» у пам’яті за адресою {2}. Використайте «Зберегти збірку як» або «Зберегти модуль», щоб записати його.</value>
+  </data>
+  <data name="Recreated_6237">
+    <value>Створення збірки…</value>
+  </data>
+  <data name="Recreated_6238">
+    <value>Створення netmodule…</value>
+  </data>
+  <data name="Recreated_6239">
+    <value>Створення {0} {1}{2}{3}…</value>
+  </data>
+  <data name="Recreated_6240">
+    <value>Створення {0} {1}…</value>
+  </data>
+  <data name="Recreated_6241">
+    <value>Кросплатформний оглядач збірок .NET, декомпілятор і робоча область.
+
+</value>
+  </data>
+  <data name="Recreated_6242">
+    <value>Вирізати або копіювати порожній рядок без виділення</value>
+  </data>
+  <data name="Recreated_6243">
+    <value>Пунктирні лінії (1 пкс)</value>
+  </data>
+  <data name="Recreated_6244">
+    <value>Пунктирні лінії (2 пкс)</value>
+  </data>
+  <data name="Recreated_6245">
+    <value>Пунктирні лінії (3 пкс)</value>
+  </data>
+  <data name="Recreated_6246">
+    <value>Пунктирні лінії (4 пкс)</value>
+  </data>
+  <data name="Recreated_6247">
+    <value>Дані (hex)</value>
+  </data>
+  <data name="Recreated_6248">
+    <value>Розширення відладчика не завантажено.</value>
+  </data>
+  <data name="Recreated_6249">
+    <value>Розширення відладчика не завантажено.</value>
+  </data>
+  <data name="Recreated_6250">
+    <value>Не вдалося відкрити вікно відладчика.</value>
+  </data>
+  <data name="Recreated_6251">
+    <value>Десяткова</value>
+  </data>
+  <data name="Recreated_6252">
+    <value>Розмір групи десяткових цифр</value>
+  </data>
+  <data name="Recreated_6253">
+    <value>Десятковий префікс</value>
+  </data>
+  <data name="Recreated_6254">
+    <value>Десятковий суфікс</value>
+  </data>
+  <data name="Recreated_6255">
+    <value>Декомпілювати BAML у XAML</value>
+  </data>
+  <data name="Recreated_6256">
+    <value>Помилка декомпіляції в модулі {0}: {1}</value>
+  </data>
+  <data name="Recreated_6257">
+    <value>Помилка декомпіляції в {0}: {1}</value>
+  </data>
+  <data name="Recreated_6258">
+    <value>Помилка декомпіляції: {0}</value>
+  </data>
+  <data name="Recreated_6259">
+    <value>Декомпілювати за допомогою {0}</value>
+  </data>
+  <data name="Recreated_6260">
+    <value>Ресурс BAML {0} декомпільовано в XAML ({1:N0} рядків)</value>
+  </data>
+  <data name="Recreated_6261">
+    <value>BAML {0} декомпільовано в XAML</value>
+  </data>
+  <data name="Recreated_6262">
+    <value>Декомпільовано за {0:0} мс  ·  {1:N0} рядків</value>
+  </data>
+  <data name="Recreated_6263">
+    <value>Декомпільовано весь модуль {0} за {1:0} мс</value>
+  </data>
+  <data name="Recreated_6264">
+    <value>Декомпільовано {0} класичним декомпілятором {1}.</value>
+  </data>
+  <data name="Recreated_6265">
+    <value>Рушій декомпілятора: {0}</value>
+  </data>
+  <data name="Recreated_6266">
+    <value>Декомпілятор: {0}
+</value>
+  </data>
+  <data name="Recreated_6267">
+    <value>Декомпіляція за допомогою {0}…</value>
+  </data>
+  <data name="Recreated_6268">
+    <value>Декомпіляція {0} ({1})…</value>
+  </data>
+  <data name="Recreated_6269">
+    <value>Декомпіляція {0}…</value>
+  </data>
+  <data name="Recreated_6270">
+    <value>Не вдалося видалити.</value>
+  </data>
+  <data name="Recreated_6271">
+    <value>Не вдалося видалити простір імен.</value>
+  </data>
+  <data name="Recreated_6272">
+    <value>Не вдалося видалити простір імен: {0}</value>
+  </data>
+  <data name="Recreated_6273">
+    <value>Видалити елемент ресурсу</value>
+  </data>
+  <data name="Recreated_6274">
+    <value>Не вдалося видалити елемент ресурсу: {0}</value>
+  </data>
+  <data name="Recreated_6275">
+    <value>Видалити вибрані ({0})</value>
+  </data>
+  <data name="Recreated_6276">
+    <value>Видалити {0}</value>
+  </data>
+  <data name="Recreated_6277">
+    <value>Видалення {0} скасовано.</value>
+  </data>
+  <data name="Recreated_6278">
+    <value>Не вдалося видалити {0}: {1}</value>
+  </data>
+  <data name="Recreated_6279">
+    <value>Видалено простір імен «{0}»</value>
+  </data>
+  <data name="Recreated_6280">
+    <value>Видалено елемент ресурсу «{0}»</value>
+  </data>
+  <data name="Recreated_6281">
+    <value>Видалено {0} «{1}»</value>
+  </data>
+  <data name="Recreated_6282">
+    <value>Видалено вибраних вузлів: {0}.</value>
+  </data>
+  <data name="Recreated_6283">
+    <value>Діагностика</value>
+  </data>
+  <data name="Recreated_6284">
+    <value>Знімок діагностики</value>
+  </data>
+  <data name="Recreated_6285">
+    <value>Знімок діагностики зроблено для PID {0}.</value>
+  </data>
+  <data name="Recreated_6286">
+    <value>Не вдалося зробити знімок діагностики для PID {0}: {1}</value>
+  </data>
+  <data name="Recreated_6287">
+    <value>Не вдалося зробити знімок діагностики: {0}</value>
+  </data>
+  <data name="Recreated_6288">
+    <value>Вимкнено всі закладки.</value>
+  </data>
+  <data name="Recreated_6289">
+    <value>Вимкнено закладку {0}</value>
+  </data>
+  <data name="Recreated_6290">
+    <value>Вимкнено вибрані закладки.</value>
+  </data>
+  <data name="Recreated_6291">
+    <value>Вимкнено точок зупинки: {0}.</value>
+  </data>
+  <data name="Recreated_6292">
+    <value>Вимкнено відповідних закладок: {0}.</value>
+  </data>
+  <data name="Recreated_6293">
+    <value>Дизасемблювання BAML {0}</value>
+  </data>
+  <data name="Recreated_6294">
+    <value>Дизасемблювання {0} у редагований IL…</value>
+  </data>
+  <data name="Recreated_6295">
+    <value>Дизасемблювання {0}…</value>
+  </data>
+  <data name="Recreated_6296">
+    <value>Помилка дизасемблювання для {0}: {1}</value>
+  </data>
+  <data name="Recreated_6297">
+    <value>Помилка дизасемблювання: {0}</value>
+  </data>
+  <data name="Recreated_6298">
+    <value>Відкинути незбережені зміни IL і перезавантажити IL зі збірки?</value>
+  </data>
+  <data name="Recreated_6299">
+    <value>Провідні нулі зміщень</value>
+  </data>
+  <data name="Recreated_6300">
+    <value>Показувати URL як гіперпосилання</value>
+  </data>
+  <data name="Recreated_6301">
+    <value>dnSpy Next оновлено (v{0}).</value>
+  </data>
+  <data name="Recreated_6302">
+    <value>dnSpy Next запущено. Відкрийте збірку, щоб почати.</value>
+  </data>
+  <data name="Recreated_6303">
+    <value>Двічі клацніть або Ctrl+клацніть, щоб відкрити</value>
+  </data>
+  <data name="Recreated_6304">
+    <value>Лише вниз</value>
+  </data>
+  <data name="Recreated_6305">
+    <value>Дублювати {0}…</value>
+  </data>
+  <data name="Recreated_6306">
+    <value>напр., 0x</value>
+  </data>
+  <data name="Recreated_6307">
+    <value>напр., _</value>
+  </data>
+  <data name="Recreated_6308">
+    <value>напр., h</value>
+  </data>
+  <data name="Recreated_6309">
+    <value>Не вдалося редагувати інструкції IL: {0}</value>
+  </data>
+  <data name="Recreated_6310">
+    <value>Редагувати ресурс</value>
+  </data>
+  <data name="Recreated_6311">
+    <value>Редагувати елементи ресурсу</value>
+  </data>
+  <data name="Recreated_6312">
+    <value>Редагувати елементи ресурсу…</value>
+  </data>
+  <data name="Recreated_6313">
+    <value>Редагувати {0}… (метадані)</value>
+  </data>
+  <data name="Recreated_6314">
+    <value>Відкрито редагований IL — {0:N0} рядків. Відредагуйте, потім збережіть IL (Ctrl+S).</value>
+  </data>
+  <data name="Recreated_6315">
+    <value>Редагований IL — {0} (AsmEditor)</value>
+  </data>
+  <data name="Recreated_6316">
+    <value>Відредаговано тіло IL для {0}</value>
+  </data>
+  <data name="Recreated_6317">
+    <value>Відредаговано елемент ImageListStreamer «{0}»</value>
+  </data>
+  <data name="Recreated_6318">
+    <value>Відредаговано елемент ресурсу «{0}»</value>
+  </data>
+  <data name="Recreated_6319">
+    <value>Відредаговано елементи ресурсу</value>
+  </data>
+  <data name="Recreated_6320">
+    <value>Відредаговано елементи ресурсу «{0}»</value>
+  </data>
+  <data name="Recreated_6321">
+    <value>Назва елемента</value>
+  </data>
+  <data name="Recreated_6322">
+    <value>Потрібно вказати назву елемента.</value>
+  </data>
+  <data name="Recreated_6323">
+    <value>Вбудовувати середовище виконання Visual Basic</value>
+  </data>
+  <data name="Recreated_6324">
+    <value>Увімкнути масштабування коліщатком миші</value>
+  </data>
+  <data name="Recreated_6325">
+    <value>Увімкнути цей фон</value>
+  </data>
+  <data name="Recreated_6326">
+    <value>Увімкнено всі закладки.</value>
+  </data>
+  <data name="Recreated_6327">
+    <value>Увімкнено закладку {0}</value>
+  </data>
+  <data name="Recreated_6328">
+    <value>Увімкнено вибрані закладки.</value>
+  </data>
+  <data name="Recreated_6329">
+    <value>Увімкнено точок зупинки: {0}.</value>
+  </data>
+  <data name="Recreated_6330">
+    <value>Увімкнено відповідних закладок: {0}.</value>
+  </data>
+  <data name="Recreated_6331">
+    <value>точка входу</value>
+  </data>
+  <data name="Recreated_6332">
+    <value>Точка входу: {0}</value>
+  </data>
+  <data name="Recreated_6333">
+    <value>Помилка читання файлів: {0}</value>
+  </data>
+  <data name="Recreated_6334">
+    <value>Помилка:              {0}</value>
+  </data>
+  <data name="Recreated_6335">
+    <value>Помилка: {0}</value>
+  </data>
+  <data name="Recreated_6336">
+    <value>Вийти з повноекранного режиму (Shift+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6337">
+    <value>Експортувати закладки</value>
+  </data>
+  <data name="Recreated_6338">
+    <value>Не вдалося експортувати: {0}</value>
+  </data>
+  <data name="Recreated_6339">
+    <value>Експорт завершено з помилками: {0}.
+{1}</value>
+  </data>
+  <data name="Recreated_6340">
+    <value>Експорт завершено з помилками: {0}. Див. «Вивід».</value>
+  </data>
+  <data name="Recreated_6341">
+    <value>Експорт: {0}</value>
+  </data>
+  <data name="Recreated_6342">
+    <value>Експортовано закладок: {0} до {1}.</value>
+  </data>
+  <data name="Recreated_6343">
+    <value>Експортовано {0} до {1} — файлів: {2} за {3:0} мс</value>
+  </data>
+  <data name="Recreated_6344">
+    <value>Експортовано {0} — файлів: {1} до {2}</value>
+  </data>
+  <data name="Recreated_6345">
+    <value>Експорт {0} до {1}…</value>
+  </data>
+  <data name="Recreated_6346">
+    <value>Експорт {0}…</value>
+  </data>
+  <data name="Recreated_6347">
+    <value>Збірка розширення «{0}» недоступна: {1}</value>
+  </data>
+  <data name="Recreated_6348">
+    <value>Папка розширень: {0}</value>
+  </data>
+  <data name="Recreated_6349">
+    <value>Помилка завантаження розширення</value>
+  </data>
+  <data name="Recreated_6350">
+    <value>Панель розширення не має подання.</value>
+  </data>
+  <data name="Recreated_6351">
+    <value>Розширення: завантажено {0}
+
+</value>
+  </data>
+  <data name="Recreated_6352">
+    <value>Додаткову папку розширень не знайдено: {0}</value>
+  </data>
+  <data name="Recreated_6353">
+    <value>Невдалі розширення:</value>
+  </data>
+  <data name="Recreated_6354">
+    <value>Невдалі розширення: {0}</value>
+  </data>
+  <data name="Recreated_6355">
+    <value>Не вдалося створити {0} «{1}»: {2}</value>
+  </data>
+  <data name="Recreated_6356">
+    <value>Не вдалося декомпілювати {0}: {1}</value>
+  </data>
+  <data name="Recreated_6357">
+    <value>Не вдалося декомпілювати: {0}</value>
+  </data>
+  <data name="Recreated_6358">
+    <value>Не вдалося експортувати закладки: {0}</value>
+  </data>
+  <data name="Recreated_6359">
+    <value>Не вдалося завантажити «{0}»: {1}</value>
+  </data>
+  <data name="Recreated_6360">
+    <value>Не вдалося відкрити hex-подання: {0}</value>
+  </data>
+  <data name="Recreated_6361">
+    <value>Не вдалося зберегти «{0}»: {1}</value>
+  </data>
+  <data name="Recreated_6362">
+    <value>Не вдалося просканувати папку розширень «{0}»: {1}</value>
+  </data>
+  <data name="Recreated_6363">
+    <value>Токен поля 0x{0:X8} не має початкових даних.</value>
+  </data>
+  <data name="Recreated_6364">
+    <value>Файл більше не існує: {0}</value>
+  </data>
+  <data name="Recreated_6365">
+    <value>Файл не знайдено: {0}</value>
+  </data>
+  <data name="Recreated_6366">
+    <value>Файл: {0}</value>
+  </data>
+  <data name="Recreated_6367">
+    <value>Заповнити виділення</value>
+  </data>
+  <data name="Recreated_6368">
+    <value>Значення заповнення (hex 0xNN або десяткове 0-255):</value>
+  </data>
+  <data name="Recreated_6369">
+    <value>Заповнено байтів: {0} значенням 0x{1:X2}</value>
+  </data>
+  <data name="Recreated_6370">
+    <value>Завершіть або закрийте відкрите вікно редагування коду, перш ніж редагувати іншу ціль.</value>
+  </data>
+  <data name="Recreated_6371">
+    <value>Завершіть або закрийте відкритий діалог інструкцій IL, перш ніж редагувати інший метод.</value>
+  </data>
+  <data name="Recreated_6372">
+    <value>Завершіть або закрийте відкритий діалог метаданих, перш ніж редагувати іншу сутність.</value>
+  </data>
+  <data name="Recreated_6373">
+    <value>Перший стовпець операндів (0 = після мнемоніки)</value>
+  </data>
+  <data name="Recreated_6374">
+    <value>За шириною</value>
+  </data>
+  <data name="Recreated_6375">
+    <value>Примусово ClearType за потреби</value>
+  </data>
+  <data name="Recreated_6376">
+    <value>Кадр {0} ({1}×{2})</value>
+  </data>
+  <data name="Recreated_6377">
+    <value>Повна назва: {0}</value>
+  </data>
+  <data name="Recreated_6378">
+    <value>Повноекранний режим (Shift+Alt+Enter)</value>
+  </data>
+  <data name="Recreated_6379">
+    <value>GAS: регістри без префіксів</value>
+  </data>
+  <data name="Recreated_6380">
+    <value>GAS: показувати суфікс розміру мнемонік</value>
+  </data>
+  <data name="Recreated_6381">
+    <value>GAS: пробіл після коми в операнді пам’яті</value>
+  </data>
+  <data name="Recreated_6382">
+    <value>Загальні параметри відображення для редагованого редактора коду {0}.</value>
+  </data>
+  <data name="Recreated_6383">
+    <value>Згенеровано {0:yyyy-MM-dd HH:mm:ss}  ·  {1}</value>
+  </data>
+  <data name="Recreated_6384">
+    <value>GitHub повернув {0} {1}.</value>
+  </data>
+  <data name="Recreated_6385">
+    <value>глобальний конструктор типу</value>
+  </data>
+  <data name="Recreated_6386">
+    <value>Поле гліфів</value>
+  </data>
+  <data name="Recreated_6387">
+    <value>Не вдалося перейти до визначення: {0}</value>
+  </data>
+  <data name="Recreated_6388">
+    <value>Перехід до визначення: {0}</value>
+  </data>
+  <data name="Recreated_6389">
+    <value>Перехід до визначення: {0} (рядок {1})</value>
+  </data>
+  <data name="Recreated_6390">
+    <value>Перейти до рядка таблиці метаданих</value>
+  </data>
+  <data name="Recreated_6391">
+    <value>Перейти до токена метаданих</value>
+  </data>
+  <data name="Recreated_6392">
+    <value>Перейти до посилання</value>
+  </data>
+  <data name="Recreated_6393">
+    <value>Перехід до посилання в коді: рядок {0} (IL_{1:X4})</value>
+  </data>
+  <data name="Recreated_6394">
+    <value>Перехід до посилання в коді: рядок {0} ({1})</value>
+  </data>
+  <data name="Recreated_6395">
+    <value>Перейти до ресурсу</value>
+  </data>
+  <data name="Recreated_6396">
+    <value>Перейти до ресурсу…</value>
+  </data>
+  <data name="Recreated_6397">
+    <value>Розмір групи в байтах</value>
+  </data>
+  <data name="Recreated_6398">
+    <value>Шістнадцяткова</value>
+  </data>
+  <data name="Recreated_6399">
+    <value>Hex-байти</value>
+  </data>
+  <data name="Recreated_6400">
+    <value>Hex-байти (напр., 89 50 4E 47...)</value>
+  </data>
+  <data name="Recreated_6401">
+    <value>Розмір групи hex-цифр</value>
+  </data>
+  <data name="Recreated_6402">
+    <value>Фонові зображення Hex-редактора налаштовуються на сторінці «Фонове зображення» за допомогою профілю Hex-редактора.</value>
+  </data>
+  <data name="Recreated_6403">
+    <value>Hex-редактор — Додатково</value>
+  </data>
+  <data name="Recreated_6404">
+    <value>Hex-редактор — Смуги прокрутки</value>
+  </data>
+  <data name="Recreated_6405">
+    <value>Hex-тіло методу</value>
+  </data>
+  <data name="Recreated_6406">
+    <value>Hex-зміщення 0x{0:X} (десяткове {1})</value>
+  </data>
+  <data name="Recreated_6407">
+    <value>Hex-зміщення 0x{0:X} — {1}</value>
+  </data>
+  <data name="Recreated_6408">
+    <value>Не вдалося оновити Hex: {0}</value>
+  </data>
+  <data name="Recreated_6409">
+    <value>Не вдалося зберегти Hex: байти не є дійсним модулем PE ({0}).</value>
+  </data>
+  <data name="Recreated_6410">
+    <value>Не вдалося зберегти Hex: {0}</value>
+  </data>
+  <data name="Recreated_6411">
+    <value>Hex збережено в «{0}», але не вдалося перезавантажити збірку: {1}</value>
+  </data>
+  <data name="Recreated_6412">
+    <value>Hex-подання — {0}</value>
+  </data>
+  <data name="Recreated_6413">
+    <value>Шістнадцяткова</value>
+  </data>
+  <data name="Recreated_6414">
+    <value>Підсвічувати активний стовпець</value>
+  </data>
+  <data name="Recreated_6415">
+    <value>Підсвічувати відповідну дужку</value>
+  </data>
+  <data name="Recreated_6416">
+    <value>Підсвічування</value>
+  </data>
+  <data name="Recreated_6417">
+    <value>Горизонтальне зміщення</value>
+  </data>
+  <data name="Recreated_6418">
+    <value>Параметри форматувальника Iced для синтаксису {0}. Зміни застосовуються до попереднього перегляду в реальному часі та дизасемблювання відладчика.</value>
+  </data>
+  <data name="Recreated_6419">
+    <value>Ігнорувати</value>
+  </data>
+  <data name="Recreated_6420">
+    <value>Не вдалося зібрати IL.</value>
+  </data>
+  <data name="Recreated_6421">
+    <value>Не вдалося зібрати IL:
+
+{0}</value>
+  </data>
+  <data name="Recreated_6422">
+    <value>Не вдалося зібрати IL: {0}</value>
+  </data>
+  <data name="Recreated_6423">
+    <value>Не вдалося відредагувати IL.</value>
+  </data>
+  <data name="Recreated_6424">
+    <value>Хост діалогу інструкцій IL не приєднано.</value>
+  </data>
+  <data name="Recreated_6425">
+    <value>Розміщення зображення</value>
+  </data>
+  <data name="Recreated_6426">
+    <value>Кадри ImageList</value>
+  </data>
+  <data name="Recreated_6427">
+    <value>Створення ImageListStreamer потребує хоста діалогу UI.</value>
+  </data>
+  <data name="Recreated_6428">
+    <value>Зображення та папки</value>
+  </data>
+  <data name="Recreated_6429">
+    <value>Імпортувати закладки</value>
+  </data>
+  <data name="Recreated_6430">
+    <value>Імпортовано закладок: {0}.</value>
+  </data>
+  <data name="Recreated_6431">
+    <value>Інкрементальний пошук</value>
+  </data>
+  <data name="Recreated_6432">
+    <value>Інкрементальний пошук: збігів: {0}</value>
+  </data>
+  <data name="Recreated_6433">
+    <value>Вставлено збірок: {0} на позицію {1}.</value>
+  </data>
+  <data name="Recreated_6434">
+    <value>Натхненно dnSpy / dnSpyEx (GPLv3). Це незалежна кросплатформна реалізація.</value>
+  </data>
+  <data name="Recreated_6435">
+    <value>Інтервал (секунди)</value>
+  </data>
+  <data name="Recreated_6436">
+    <value>Недійсне значення заповнення: {0}</value>
+  </data>
+  <data name="Recreated_6437">
+    <value>Недійсна висота (має бути 1..256)</value>
+  </data>
+  <data name="Recreated_6438">
+    <value>Недійсний список зображень.</value>
+  </data>
+  <data name="Recreated_6439">
+    <value>Недійсний розмір зображення</value>
+  </data>
+  <data name="Recreated_6440">
+    <value>Недійсний токен метаданих: {0}</value>
+  </data>
+  <data name="Recreated_6441">
+    <value>Недійсні дані ресурсу.</value>
+  </data>
+  <data name="Recreated_6442">
+    <value>Недійсний токен: {0}</value>
+  </data>
+  <data name="Recreated_6443">
+    <value>Недійсний прозорий колір</value>
+  </data>
+  <data name="Recreated_6444">
+    <value>Недійсна ширина (має бути 1..256)</value>
+  </data>
+  <data name="Recreated_6445">
+    <value>Неможливо створити порожній список зображень</value>
+  </data>
+  <data name="Recreated_6446">
+    <value>Вид: {0}</value>
+  </data>
+  <data name="Recreated_6447">
+    <value>Параметри мови</value>
+  </data>
+  <data name="Recreated_6448">
+    <value>Не вдалося запустити: {0}</value>
+  </data>
+  <data name="Recreated_6449">
+    <value>Запустити програму</value>
+  </data>
+  <data name="Recreated_6450">
+    <value>Запущено PID {0}: {1} {2}</value>
+  </data>
+  <data name="Recreated_6451">
+    <value>Запущено {0} {1} (PID {2})</value>
+  </data>
+  <data name="Recreated_6452">
+    <value>Макет</value>
+  </data>
+  <data name="Recreated_6453">
+    <value>Провідні нулі</value>
+  </data>
+  <data name="Recreated_6454">
+    <value>Ліве поле (%)</value>
+  </data>
+  <data name="Recreated_6455">
+    <value>Роздільники рядків</value>
+  </data>
+  <data name="Recreated_6456">
+    <value>Рядок {0}, стовп. {1}</value>
+  </data>
+  <data name="Recreated_6457">
+    <value>Завантажити залежності</value>
+  </data>
+  <data name="Recreated_6458">
+    <value>Завантажити залежності рекурсивно</value>
+  </data>
+  <data name="Recreated_6459">
+    <value>Завантажені розширення: {0}</value>
+  </data>
+  <data name="Recreated_6460">
+    <value>Завантажено залежних збірок: {0}.</value>
+  </data>
+  <data name="Recreated_6461">
+    <value>Завантажено {0} з {1}</value>
+  </data>
+  <data name="Recreated_6462">
+    <value>Завантажено {0} — типів: {1}</value>
+  </data>
+  <data name="Recreated_6463">
+    <value>Завантаження {0}…</value>
+  </data>
+  <data name="Recreated_6464">
+    <value>Локальні налаштування Hex-редактора</value>
+  </data>
+  <data name="Recreated_6465">
+    <value>локальний/параметр</value>
+  </data>
+  <data name="Recreated_6466">
+    <value>Поля та масштаб</value>
+  </data>
+  <data name="Recreated_6467">
+    <value>Синтаксис MASM</value>
+  </data>
+  <data name="Recreated_6468">
+    <value>Сторінки стилю коду MASM, NASM і GAS (AT&amp;T) налаштовують усі параметри форматувальника Iced, що використовуються в попередньому перегляді дизасемблювання та панелі дизасемблювання відладчика.</value>
+  </data>
+  <data name="Recreated_6469">
+    <value>MASM: додавати префікс сегмента DS у 32-бітному коді</value>
+  </data>
+  <data name="Recreated_6470">
+    <value>MASM: зміщення в дужках</value>
+  </data>
+  <data name="Recreated_6471">
+    <value>MASM: зміщення символу в дужках</value>
+  </data>
+  <data name="Recreated_6472">
+    <value>Макс. висота (0 = без обмежень)</value>
+  </data>
+  <data name="Recreated_6473">
+    <value>Макс. ширина (0 = без обмежень)</value>
+  </data>
+  <data name="Recreated_6474">
+    <value>Не вдалося запустити HTTP-сервер MCP: {0}</value>
+  </data>
+  <data name="Recreated_6475">
+    <value>HTTP-сервер MCP запущено: {0}</value>
+  </data>
+  <data name="Recreated_6476">
+    <value>Сервер MCP вимкнено</value>
+  </data>
+  <data name="Recreated_6477">
+    <value>Розмір пам’яті</value>
+  </data>
+  <data name="Recreated_6478">
+    <value>Не вдалося об’єднати.</value>
+  </data>
+  <data name="Recreated_6479">
+    <value>Не вдалося об’єднати: {0}</value>
+  </data>
+  <data name="Recreated_6480">
+    <value>Вихідний файл об’єднання не знайдено: {0}</value>
+  </data>
+  <data name="Recreated_6481">
+    <value>Об’єднати зі збіркою</value>
+  </data>
+  <data name="Recreated_6482">
+    <value>Об’єднано всі групи вкладок.</value>
+  </data>
+  <data name="Recreated_6483">
+    <value>Об’єднано зі збіркою</value>
+  </data>
+  <data name="Recreated_6484">
+    <value>Не вдалося відредагувати метадані.</value>
+  </data>
+  <data name="Recreated_6485">
+    <value>Метадані для {0} ({1})</value>
+  </data>
+  <data name="Recreated_6486">
+    <value>Огляд метаданих — {0}</value>
+  </data>
+  <data name="Recreated_6487">
+    <value>Зчитувач метаданих: dnlib 4.5.0
+</value>
+  </data>
+  <data name="Recreated_6488">
+    <value>Не вдалося зіставити рядок метаданих «{0}» із цим файлом.</value>
+  </data>
+  <data name="Recreated_6489">
+    <value>Рядок метаданих «{0}» не знайдено.</value>
+  </data>
+  <data name="Recreated_6490">
+    <value>Таблиця метаданих</value>
+  </data>
+  <data name="Recreated_6491">
+    <value>Таблиця метаданих...</value>
+  </data>
+  <data name="Recreated_6492">
+    <value>Токен метаданих (hex або десятковий, напр., 0x06000021):</value>
+  </data>
+  <data name="Recreated_6493">
+    <value>Не вдалося зіставити токен метаданих 0x{0:X8} зі зміщенням у файлі.</value>
+  </data>
+  <data name="Recreated_6494">
+    <value>Токен методу 0x{0:X8} не має тіла у файлі.</value>
+  </data>
+  <data name="Recreated_6495">
+    <value>Мінімум</value>
+  </data>
+  <data name="Recreated_6496">
+    <value>Мінімальний міжрядковий інтервал</value>
+  </data>
+  <data name="Recreated_6497">
+    <value>Перемістити вниз</value>
+  </data>
+  <data name="Recreated_6498">
+    <value>Не вдалося перемістити типи.</value>
+  </data>
+  <data name="Recreated_6499">
+    <value>Не вдалося перемістити типи: {0}</value>
+  </data>
+  <data name="Recreated_6500">
+    <value>Перемістити вгору</value>
+  </data>
+  <data name="Recreated_6501">
+    <value>Переміщено всі вкладки до наступної групи вкладок.</value>
+  </data>
+  <data name="Recreated_6502">
+    <value>Переміщено всі вкладки до попередньої групи вкладок.</value>
+  </data>
+  <data name="Recreated_6503">
+    <value>Переміщено групу вкладок після цільової групи.</value>
+  </data>
+  <data name="Recreated_6504">
+    <value>Переміщено групу вкладок перед цільовою групою.</value>
+  </data>
+  <data name="Recreated_6505">
+    <value>Переміщено вкладку {0} до іншої групи вкладок.</value>
+  </data>
+  <data name="Recreated_6506">
+    <value>Переміщено активну вкладку до наступної групи вкладок.</value>
+  </data>
+  <data name="Recreated_6507">
+    <value>Переміщено активну вкладку до попередньої групи вкладок.</value>
+  </data>
+  <data name="Recreated_6508">
+    <value>Переміщено типи з «{0}» до глобального простору імен</value>
+  </data>
+  <data name="Recreated_6509">
+    <value>MVID (ідентифікатор): {0}</value>
+  </data>
+  <data name="Recreated_6510">
+    <value>Простір імен {0}</value>
+  </data>
+  <data name="Recreated_6511">
+    <value>Простір імен: {0}</value>
+  </data>
+  <data name="Recreated_6512">
+    <value>Синтаксис NASM</value>
+  </data>
+  <data name="Recreated_6513">
+    <value>NASM: показувати розмір знаково-розширеного безпосереднього операнда</value>
+  </data>
+  <data name="Recreated_6514">
+    <value>Здійснено перехід до токена 0x{0:X8} ({1})</value>
+  </data>
+  <data name="Recreated_6515">
+    <value>Модуль .NET (NetModule)</value>
+  </data>
+  <data name="Recreated_6516">
+    <value>Назва NetModule:</value>
+  </data>
+  <data name="Recreated_6517">
+    <value>Потрібно вказати параметри NetModule.</value>
+  </data>
+  <data name="Recreated_6518">
+    <value>Ніколи</value>
+  </data>
+  <data name="Recreated_6519">
+    <value>Нові дані мають бути зображенням.</value>
+  </data>
+  <data name="Recreated_6520">
+    <value>Нові дані мають бути зображенням. Помилка: {0}</value>
+  </data>
+  <data name="Recreated_6521">
+    <value>Нова назва для {0}:</value>
+  </data>
+  <data name="Recreated_6522">
+    <value>Нова вкладка</value>
+  </data>
+  <data name="Recreated_6523">
+    <value>Нова вкладка — відкрийте збірку, щоб редагувати або переглядати код.</value>
+  </data>
+  <data name="Recreated_6524">
+    <value>Збірку не вибрано.</value>
+  </data>
+  <data name="Recreated_6525">
+    <value>Не вибрано мітки закладок для навігації за однаковими мітками.</value>
+  </data>
+  <data name="Recreated_6526">
+    <value>В активному документі немає закладок.</value>
+  </data>
+  <data name="Recreated_6527">
+    <value>Немає закладок для експорту.</value>
+  </data>
+  <data name="Recreated_6528">
+    <value>Жодної закладки не імпортовано.</value>
+  </data>
+  <data name="Recreated_6529">
+    <value>Немає поточної/вибраної збірки для пошуку в тій самій папці.</value>
+  </data>
+  <data name="Recreated_6530">
+    <value>Немає поточної/вибраної збірки для обмеженого пошуку.</value>
+  </data>
+  <data name="Recreated_6531">
+    <value>Для символу під курсором визначення не знайдено.</value>
+  </data>
+  <data name="Recreated_6532">
+    <value>В активному документі немає увімкнених закладок.</value>
+  </data>
+  <data name="Recreated_6533">
+    <value>Жодна увімкнена закладка не має вибраної мітки.</value>
+  </data>
+  <data name="Recreated_6534">
+    <value>Немає увімкнених закладок.</value>
+  </data>
+  <data name="Recreated_6535">
+    <value>Для {0} немає доступного зміщення у файлі.</value>
+  </data>
+  <data name="Recreated_6536">
+    <value>Без групування</value>
+  </data>
+  <data name="Recreated_6537">
+    <value>Немає змін IL для збирання. Спершу відредагуйте IL.</value>
+  </data>
+  <data name="Recreated_6538">
+    <value>Немає збігів</value>
+  </data>
+  <data name="Recreated_6539">
+    <value>Немає відповідних закладок для видалення.</value>
+  </data>
+  <data name="Recreated_6540">
+    <value>Модуль не вибрано.</value>
+  </data>
+  <data name="Recreated_6541">
+    <value>Входжень «{0}» не знайдено.</value>
+  </data>
+  <data name="Recreated_6542">
+    <value>без виводу</value>
+  </data>
+  <data name="Recreated_6543">
+    <value>Без шаблону</value>
+  </data>
+  <data name="Recreated_6544">
+    <value>Попередній перегляд зображення недоступний.</value>
+  </data>
+  <data name="Recreated_6545">
+    <value>Під курсором немає засобу доступу до ресурсу.</value>
+  </data>
+  <data name="Recreated_6546">
+    <value>Немає ресурсів для збереження.</value>
+  </data>
+  <data name="Recreated_6547">
+    <value>Немає результатів</value>
+  </data>
+  <data name="Recreated_6548">
+    <value>Не вибрано тип для обмеженого пошуку.</value>
+  </data>
+  <data name="Recreated_6549">
+    <value>Для {0} не знайдено методів, зіставлених із вихідним кодом (відсутній PDB або методи не мають точок послідовності).</value>
+  </data>
+  <data name="Recreated_6550">
+    <value>не є зображенням</value>
+  </data>
+  <data name="Recreated_6551">
+    <value>Нічого зберігати.</value>
+  </data>
+  <data name="Recreated_6552">
+    <value>Основа числення</value>
+  </data>
+  <data name="Recreated_6553">
+    <value>Форматування чисел</value>
+  </data>
+  <data name="Recreated_6554">
+    <value>числовий літерал ({0})</value>
+  </data>
+  <data name="Recreated_6555">
+    <value>Вісімкова</value>
+  </data>
+  <data name="Recreated_6556">
+    <value>Розмір групи вісімкових цифр</value>
+  </data>
+  <data name="Recreated_6557">
+    <value>Вісімковий префікс</value>
+  </data>
+  <data name="Recreated_6558">
+    <value>Вісімковий суфікс</value>
+  </data>
+  <data name="Recreated_6559">
+    <value>Формат зміщення</value>
+  </data>
+  <data name="Recreated_6560">
+    <value>Один файл зображення або папка на рядок (необов’язковий фільтр теми: d|шлях, l|шлях, theme=Dark|шлях)</value>
+  </data>
+  <data name="Recreated_6561">
+    <value>Відкрийте документ коду, щоб перейти до рядка.</value>
+  </data>
+  <data name="Recreated_6562">
+    <value>Відкрийте документ перед використанням --find.</value>
+  </data>
+  <data name="Recreated_6563">
+    <value>Відкрийте документ або виберіть тип/член, щоб додати закладку.</value>
+  </data>
+  <data name="Recreated_6564">
+    <value>Відкрийте документ, щоб переміщатися між закладками в документі.</value>
+  </data>
+  <data name="Recreated_6565">
+    <value>Відкрийте документ, щоб зберегти код.</value>
+  </data>
+  <data name="Recreated_6566">
+    <value>Відкрийте hex-документ, щоб відсортувати таблицю метаданих.</value>
+  </data>
+  <data name="Recreated_6567">
+    <value>Відкрити нову вкладку</value>
+  </data>
+  <data name="Recreated_6568">
+    <value>Відкрийте документ C# або IL, зіставлений із вихідним кодом, щоб перемкнути точку зупинки.</value>
+  </data>
+  <data name="Recreated_6569">
+    <value>Відкрийте збірку перед додаванням класу.</value>
+  </data>
+  <data name="Recreated_6570">
+    <value>Відкрийте збірку перед створенням типу.</value>
+  </data>
+  <data name="Recreated_6571">
+    <value>Відкрийте збірку перед редагуванням її атрибутів.</value>
+  </data>
+  <data name="Recreated_6572">
+    <value>Відкрийте збірку перед редагуванням її маніфесту.</value>
+  </data>
+  <data name="Recreated_6573">
+    <value>Відкрийте збірку перед редагуванням метаданих її модуля.</value>
+  </data>
+  <data name="Recreated_6574">
+    <value>Відкрити збірку</value>
+  </data>
+  <data name="Recreated_6575">
+    <value>Відкрити теку, що містить</value>
+  </data>
+  <data name="Recreated_6576">
+    <value>Відкрити Hex-редактор</value>
+  </data>
+  <data name="Recreated_6577">
+    <value>Відкрити Hex-редактор у новій вкладці</value>
+  </data>
+  <data name="Recreated_6578">
+    <value>Відкрити в C#</value>
+  </data>
+  <data name="Recreated_6579">
+    <value>Відкрити в IL</value>
+  </data>
+  <data name="Recreated_6580">
+    <value>Відкрити в VB</value>
+  </data>
+  <data name="Recreated_6581">
+    <value>Відкрити випуск</value>
+  </data>
+  <data name="Recreated_6582">
+    <value>Відкрити вибрані ({0})</value>
+  </data>
+  <data name="Recreated_6583">
+    <value>Відкрити вибрані в нових вкладках ({0})</value>
+  </data>
+  <data name="Recreated_6584">
+    <value>Відкрити список рядків таблиці метаданих</value>
+  </data>
+  <data name="Recreated_6585">
+    <value>Відкрито нову вкладку з {0}.</value>
+  </data>
+  <data name="Recreated_6586">
+    <value>Відкрито нову вкладку.</value>
+  </data>
+  <data name="Recreated_6587">
+    <value>Відкрито редагований IL для {0} ({1:N0} рядків). Використайте «Зберегти IL» (Ctrl+S), щоб зібрати й застосувати зміни.</value>
+  </data>
+  <data name="Recreated_6588">
+    <value>Відкрито папку: {0}</value>
+  </data>
+  <data name="Recreated_6589">
+    <value>Відкрито hex-подання в {0} (зміщення 0x{1:X})</value>
+  </data>
+  <data name="Recreated_6590">
+    <value>Відкрито hex-подання для {0} ({1:N0} байтів)</value>
+  </data>
+  <data name="Recreated_6591">
+    <value>Відкрито ресурс {0}</value>
+  </data>
+  <data name="Recreated_6592">
+    <value>Відкрито ресурс {0} / {1}</value>
+  </data>
+  <data name="Recreated_6593">
+    <value>Відкрито {0}</value>
+  </data>
+  <data name="Recreated_6594">
+    <value>Відкрито {0} (MCP).</value>
+  </data>
+  <data name="Recreated_6595">
+    <value>Відкрито збірок: {0}.</value>
+  </data>
+  <data name="Recreated_6596">
+    <value>Відкрито {0} у новій вкладці</value>
+  </data>
+  <data name="Recreated_6597">
+    <value>Відкрито вибраних вузлів: {0}.</value>
+  </data>
+  <data name="Recreated_6598">
+    <value>Відкрито зведення {0}</value>
+  </data>
+  <data name="Recreated_6599">
+    <value>Відкрито {0} — декомпільовано за {1:0} мс</value>
+  </data>
+  <data name="Recreated_6600">
+    <value>Відкрито {0}: {1}</value>
+  </data>
+  <data name="Recreated_6601">
+    <value>Відкриття редактора метаданих для {0}…</value>
+  </data>
+  <data name="Recreated_6602">
+    <value>Операнди та синтаксис</value>
+  </data>
+  <data name="Recreated_6603">
+    <value>Оптимізувати (збірки випуску)</value>
+  </data>
+  <data name="Recreated_6604">
+    <value>Параметр Option Compare Binary</value>
+  </data>
+  <data name="Recreated_6605">
+    <value>Параметр Option Explicit</value>
+  </data>
+  <data name="Recreated_6606">
+    <value>Параметр Option Infer</value>
+  </data>
+  <data name="Recreated_6607">
+    <value>Параметр Option Strict</value>
+  </data>
+  <data name="Recreated_6608">
+    <value>Опис ОС:     {0}</value>
+  </data>
+  <data name="Recreated_6609">
+    <value>Шлях виводу (віртуальний до збереження):</value>
+  </data>
+  <data name="Recreated_6610">
+    <value>Вікно виводу — Додатково</value>
+  </data>
+  <data name="Recreated_6611">
+    <value>Вікно виводу — Смуги прокрутки</value>
+  </data>
+  <data name="Recreated_6612">
+    <value>Вікно виводу — Вкладки</value>
+  </data>
+  <data name="Recreated_6613">
+    <value>Не вдалося вставити тіло методу: діапазон виходить за межі файлу.</value>
+  </data>
+  <data name="Recreated_6614">
+    <value>Не вдалося вставити тіло методу: {0}</value>
+  </data>
+  <data name="Recreated_6615">
+    <value>Вставлено байтів тіла методу: {0} за адресою 0x{1:X}</value>
+  </data>
+  <data name="Recreated_6616">
+    <value>Шлях: {0}</value>
+  </data>
+  <data name="Recreated_6617">
+    <value>PE-файл: {0}</value>
+  </data>
+  <data name="Recreated_6618">
+    <value>Вибрати файл</value>
+  </data>
+  <data name="Recreated_6619">
+    <value>Вибрати файл…</value>
+  </data>
+  <data name="Recreated_6620">
+    <value>Вибрати зображення</value>
+  </data>
+  <data name="Recreated_6621">
+    <value>Вибрати файл зображення…</value>
+  </data>
+  <data name="Recreated_6622">
+    <value>Вибрані шрифти застосовуються до категорії, вибраної вище (текстовий редактор, вікно виводу, Hex-редактор або інтерфейс користувача).</value>
+  </data>
+  <data name="Recreated_6623">
+    <value>Попередній перегляд: {0} ({1} записів)</value>
+  </data>
+  <data name="Recreated_6624">
+    <value>Попередній перегляд: {0} ({1} запис)</value>
+  </data>
+  <data name="Recreated_6625">
+    <value>Оглядач процесів</value>
+  </data>
+  <data name="Recreated_6626">
+    <value>Ідентифікатор процесу (PID):</value>
+  </data>
+  <data name="Recreated_6627">
+    <value>Не вдалося оновити список процесів: {0}</value>
+  </data>
+  <data name="Recreated_6628">
+    <value>Випадковий порядок зображень</value>
+  </data>
+  <data name="Recreated_6629">
+    <value>Резервне подання необроблених байтів: {0}</value>
+  </data>
+  <data name="Recreated_6630">
+    <value>Читання байтів {0}…</value>
+  </data>
+  <data name="Recreated_6631">
+    <value>Читання метаданих для {0}…</value>
+  </data>
+  <data name="Recreated_6632">
+    <value>Читання ресурсу {0}…</value>
+  </data>
+  <data name="Recreated_6633">
+    <value>Читання {0}…</value>
+  </data>
+  <data name="Recreated_6634">
+    <value>Останній файл не знайдено: {0}</value>
+  </data>
+  <data name="Recreated_6635">
+    <value>Повторено: {0}</value>
+  </data>
+  <data name="Recreated_6636">
+    <value>Оновлено hex-подання</value>
+  </data>
+  <data name="Recreated_6637">
+    <value>Перезавантажити всі збірки</value>
+  </data>
+  <data name="Recreated_6638">
+    <value>Перезавантажити всі тіла методів</value>
+  </data>
+  <data name="Recreated_6639">
+    <value>Перезавантаження всіх тіл методів потребує запущеного сеансу відладки й не підтримується адаптером DAP netcoredbg.</value>
+  </data>
+  <data name="Recreated_6640">
+    <value>Перезавантажити збірку</value>
+  </data>
+  <data name="Recreated_6641">
+    <value>Перезавантажено {0}</value>
+  </data>
+  <data name="Recreated_6642">
+    <value>Перезавантажено збірок: {0}.</value>
+  </data>
+  <data name="Recreated_6643">
+    <value>Видалити збірку</value>
+  </data>
+  <data name="Recreated_6644">
+    <value>Вилучити додаткові вертикальні пікселі текстових рядків</value>
+  </data>
+  <data name="Recreated_6645">
+    <value>Видалити кадр</value>
+  </data>
+  <data name="Recreated_6646">
+    <value>Видалити NetModule</value>
+  </data>
+  <data name="Recreated_6647">
+    <value>Видалити netmodule «{0}» зі збірки «{1}»?</value>
+  </data>
+  <data name="Recreated_6648">
+    <value>Не вдалося видалити netmodule: {0}</value>
+  </data>
+  <data name="Recreated_6649">
+    <value>Видалено всі закладки ({0}).</value>
+  </data>
+  <data name="Recreated_6650">
+    <value>Видалено закладку в {0}:{1}</value>
+  </data>
+  <data name="Recreated_6651">
+    <value>Видалено закладку для {0}</value>
+  </data>
+  <data name="Recreated_6652">
+    <value>Закладку видалено.</value>
+  </data>
+  <data name="Recreated_6653">
+    <value>Видалено netmodule «{0}» зі збірки «{1}»</value>
+  </data>
+  <data name="Recreated_6654">
+    <value>Видалено закладок: {0} з {1}</value>
+  </data>
+  <data name="Recreated_6655">
+    <value>Видалено закладок: {0}.</value>
+  </data>
+  <data name="Recreated_6656">
+    <value>Видалено відповідних закладок: {0}.</value>
+  </data>
+  <data name="Recreated_6657">
+    <value>Не вдалося перейменувати.</value>
+  </data>
+  <data name="Recreated_6658">
+    <value>Не вдалося перейменувати: {0}</value>
+  </data>
+  <data name="Recreated_6659">
+    <value>Перейменовано {0} «{1}» -&gt; «{2}»</value>
+  </data>
+  <data name="Recreated_6660">
+    <value>Перейменовано {0} «{1}» -&gt; «{2}» у {3}. Збережіть збірку, щоб закріпити зміну.</value>
+  </data>
+  <data name="Recreated_6661">
+    <value>Перевпорядковано збірки (позиція {0} з {1}).</value>
+  </data>
+  <data name="Recreated_6662">
+    <value>Перевпорядковано збірки: {0} тепер на позиції {1}.</value>
+  </data>
+  <data name="Recreated_6663">
+    <value>Перевпорядковано вкладку {0}.</value>
+  </data>
+  <data name="Recreated_6664">
+    <value>Замінити кадр…</value>
+  </data>
+  <data name="Recreated_6665">
+    <value>Замінити кадр ImageList</value>
+  </data>
+  <data name="Recreated_6666">
+    <value>Не вдалося замінити тіло методу: {0}</value>
+  </data>
+  <data name="Recreated_6667">
+    <value>Замінено тіло методу (токен 0x{0:X8}, {1})</value>
+  </data>
+  <data name="Recreated_6668">
+    <value>Замінено тіло методу {0} заглушкою {1}</value>
+  </data>
+  <data name="Recreated_6669">
+    <value>Скинуто ігноровані оновлення та попередження.</value>
+  </data>
+  <data name="Recreated_6670">
+    <value>Розпізнати й завантажити посилання</value>
+  </data>
+  <data name="Recreated_6671">
+    <value>Розпізнавання символу…</value>
+  </data>
+  <data name="Recreated_6672">
+    <value>Ресурс «{0}» не знайдено в {1}.</value>
+  </data>
+  <data name="Recreated_6673">
+    <value>Не вдалося створити ресурс.</value>
+  </data>
+  <data name="Recreated_6674">
+    <value>Не вдалося відредагувати ресурс.</value>
+  </data>
+  <data name="Recreated_6675">
+    <value>Елемент ресурсу «{0}» / «{1}» не знайдено в {2}.</value>
+  </data>
+  <data name="Recreated_6676">
+    <value>Не вдалося створити елемент ресурсу.</value>
+  </data>
+  <data name="Recreated_6677">
+    <value>Не вдалося відредагувати елемент ресурсу.</value>
+  </data>
+  <data name="Recreated_6678">
+    <value>Редагування елементів ресурсу потребує хоста діалогу UI.</value>
+  </data>
+  <data name="Recreated_6679">
+    <value>Назва ресурсу (доступно: {0}{1}):</value>
+  </data>
+  <data name="Recreated_6680">
+    <value>Назва ресурсу:</value>
+  </data>
+  <data name="Recreated_6681">
+    <value>Вузол ресурсу «{0}» не знайдено.</value>
+  </data>
+  <data name="Recreated_6682">
+    <value>Ресурс — {0} / {1}</value>
+  </data>
+  <data name="Recreated_6683">
+    <value>Ресурс: {0}</value>
+  </data>
+  <data name="Recreated_6684">
+    <value>Ресурси: {0}</value>
+  </data>
+  <data name="Recreated_6685">
+    <value>Перезапуск від імені адміністратора скасовано.</value>
+  </data>
+  <data name="Recreated_6686">
+    <value>Перезапуск від імені адміністратора підтримується лише у Windows.</value>
+  </data>
+  <data name="Recreated_6687">
+    <value>Праве поле (%)</value>
+  </data>
+  <data name="Recreated_6688">
+    <value>Параметри компілятора Roslyn Visual Basic, що використовуються шляхом компіляції VB.</value>
+  </data>
+  <data name="Recreated_6689">
+    <value>Запущено на {0}</value>
+  </data>
+  <data name="Recreated_6690">
+    <value>Версія середовища виконання:    {0}</value>
+  </data>
+  <data name="Recreated_6691">
+    <value>Середовище виконання: .NET {0}
+</value>
+  </data>
+  <data name="Recreated_6692">
+    <value>Середовище виконання: {0}</value>
+  </data>
+  <data name="Recreated_6693">
+    <value>Зберегти _модуль ({0})…</value>
+  </data>
+  <data name="Recreated_6694">
+    <value>Зберегти _модулі…</value>
+  </data>
+  <data name="Recreated_6695">
+    <value>Зберегти всі ресурси модуля в папку…</value>
+  </data>
+  <data name="Recreated_6696">
+    <value>Зберегти збірку як</value>
+  </data>
+  <data name="Recreated_6697">
+    <value>Зберегти BAML</value>
+  </data>
+  <data name="Recreated_6698">
+    <value>Не вдалося зберегти BAML: {0}</value>
+  </data>
+  <data name="Recreated_6699">
+    <value>Зберегти BAML…</value>
+  </data>
+  <data name="Recreated_6700">
+    <value>Не вдалося зберегти код: {0}</value>
+  </data>
+  <data name="Recreated_6701">
+    <value>Збереження не завершено (збережено елементів: {0}).</value>
+  </data>
+  <data name="Recreated_6702">
+    <value>Не вдалося зберегти.</value>
+  </data>
+  <data name="Recreated_6703">
+    <value>Не вдалося зберегти: {0}</value>
+  </data>
+  <data name="Recreated_6704">
+    <value>Не вдалося зберегти IL: {0}</value>
+  </data>
+  <data name="Recreated_6705">
+    <value>Зберегти модуль</value>
+  </data>
+  <data name="Recreated_6706">
+    <value>Зберегти вивід</value>
+  </data>
+  <data name="Recreated_6707">
+    <value>Не вдалося зберегти вивід: {0}</value>
+  </data>
+  <data name="Recreated_6708">
+    <value>Зберегти необроблені (з підпапками)…</value>
+  </data>
+  <data name="Recreated_6709">
+    <value>Зберегти необроблений ресурс</value>
+  </data>
+  <data name="Recreated_6710">
+    <value>Зберегти необроблені ресурси (з підпапками)…</value>
+  </data>
+  <data name="Recreated_6711">
+    <value>Зберегти необроблені ресурси…</value>
+  </data>
+  <data name="Recreated_6712">
+    <value>Зберегти необроблені…</value>
+  </data>
+  <data name="Recreated_6713">
+    <value>Зберегти ресурс</value>
+  </data>
+  <data name="Recreated_6714">
+    <value>Не вдалося зберегти ресурс: {0}</value>
+  </data>
+  <data name="Recreated_6715">
+    <value>Зберегти ресурси</value>
+  </data>
+  <data name="Recreated_6716">
+    <value>Зберегти ресурси (з підпапками)</value>
+  </data>
+  <data name="Recreated_6717">
+    <value>Зберегти ресурси (з підпапками)…</value>
+  </data>
+  <data name="Recreated_6718">
+    <value>Не вдалося зберегти ресурси: {0}</value>
+  </data>
+  <data name="Recreated_6719">
+    <value>Зберегти ресурси…</value>
+  </data>
+  <data name="Recreated_6720">
+    <value>Зберегти ресурс…</value>
+  </data>
+  <data name="Recreated_6721">
+    <value>Зберегти вибрані ресурси… ({0})</value>
+  </data>
+  <data name="Recreated_6722">
+    <value>Не вдалося зберегти виділення: {0}</value>
+  </data>
+  <data name="Recreated_6723">
+    <value>Зберегти XAML</value>
+  </data>
+  <data name="Recreated_6724">
+    <value>Збережено попередній перегляд BAML у {0}</value>
+  </data>
+  <data name="Recreated_6725">
+    <value>Збережено код у {0}</value>
+  </data>
+  <data name="Recreated_6726">
+    <value>Збережено hex-байти в {0}</value>
+  </data>
+  <data name="Recreated_6727">
+    <value>Збережено вивід ({0}) у {1}</value>
+  </data>
+  <data name="Recreated_6728">
+    <value>Збережено вивід у {0}</value>
+  </data>
+  <data name="Recreated_6729">
+    <value>Збережено ресурс {0} у {1}</value>
+  </data>
+  <data name="Recreated_6730">
+    <value>Збережено байтів: {0:N0} у {1}</value>
+  </data>
+  <data name="Recreated_6731">
+    <value>Збережено байтів виділення hex: {0:N0} у {1}</value>
+  </data>
+  <data name="Recreated_6732">
+    <value>Збережено елементів: {0}.</value>
+  </data>
+  <data name="Recreated_6733">
+    <value>Збережено файлів ресурсів: {0} у {1}</value>
+  </data>
+  <data name="Recreated_6734">
+    <value>Збережено {0} у {1}</value>
+  </data>
+  <data name="Recreated_6735">
+    <value>Збереження {0} у {1}…</value>
+  </data>
+  <data name="Recreated_6736">
+    <value>Збереження {0}…</value>
+  </data>
+  <data name="Recreated_6737">
+    <value>Масштаб перед індексом</value>
+  </data>
+  <data name="Recreated_6738">
+    <value>Папки сканування: {0}, {1}, Extensions/*/ і DNSPY_EXTENSION_DIRECTORY.</value>
+  </data>
+  <data name="Recreated_6739">
+    <value>Області:</value>
+  </data>
+  <data name="Recreated_6740">
+    <value>Пошук «{0}»: помилка — {1}</value>
+  </data>
+  <data name="Recreated_6741">
+    <value>Пошук «{0}»: досягнуто ліміт (показано збігів: {1:N0}) за {2:0} мс</value>
+  </data>
+  <data name="Recreated_6742">
+    <value>Пошук «{0}»: результатів: {1} за {2:0} мс</value>
+  </data>
+  <data name="Recreated_6743">
+    <value>Пошук в MSDN: {0}</value>
+  </data>
+  <data name="Recreated_6744">
+    <value>Пошук в MSDN: {0} ({1})</value>
+  </data>
+  <data name="Recreated_6745">
+    <value>Результат пошуку — ресурс «{0}» більше не існує.</value>
+  </data>
+  <data name="Recreated_6746">
+    <value>Ціль результату пошуку 0x{0:X8} більше не існує.</value>
+  </data>
+  <data name="Recreated_6747">
+    <value>Ціль результату пошуку 0x{0:X8} не знайдено в {1}.</value>
+  </data>
+  <data name="Recreated_6748">
+    <value>Виберіть діапазон байтів для заповнення.</value>
+  </data>
+  <data name="Recreated_6749">
+    <value>Виберіть папку для декомпільованого проєкту</value>
+  </data>
+  <data name="Recreated_6750">
+    <value>Спершу виберіть метод.</value>
+  </data>
+  <data name="Recreated_6751">
+    <value>Виберіть метод із тілом CIL в оглядачі збірок, щоб замінити його тіло заглушкою.</value>
+  </data>
+  <data name="Recreated_6752">
+    <value>Виберіть метод, властивість, поле або подію, щоб редагувати тип, що їх оголошує, у {0}.</value>
+  </data>
+  <data name="Recreated_6753">
+    <value>Виберіть простір імен в оглядачі збірок, щоб перейменувати його.</value>
+  </data>
+  <data name="Recreated_6754">
+    <value>Спершу виберіть елемент ресурсу.</value>
+  </data>
+  <data name="Recreated_6755">
+    <value>Виберіть ресурс в оглядачі збірок, щоб відредагувати його.</value>
+  </data>
+  <data name="Recreated_6756">
+    <value>Виберіть тип (або один із його членів), щоб створити вкладений тип.</value>
+  </data>
+  <data name="Recreated_6757">
+    <value>Виберіть тип в оглядачі збірок, щоб продублювати його.</value>
+  </data>
+  <data name="Recreated_6758">
+    <value>Виберіть тип в оглядачі збірок, щоб відредагувати його метадані.</value>
+  </data>
+  <data name="Recreated_6759">
+    <value>Виберіть тип або член в оглядачі збірок, щоб додати члени до його класу.</value>
+  </data>
+  <data name="Recreated_6760">
+    <value>Виберіть тип або член в оглядачі збірок, щоб відредагувати його код {0}.</value>
+  </data>
+  <data name="Recreated_6761">
+    <value>Виберіть тип або член, щоб скопіювати його декомпільований C#.</value>
+  </data>
+  <data name="Recreated_6762">
+    <value>Виберіть тип або член із методами, зіставленими із вихідним кодом, для точки зупинки класу.</value>
+  </data>
+  <data name="Recreated_6763">
+    <value>Виберіть тип, щоб створити {0}.</value>
+  </data>
+  <data name="Recreated_6764">
+    <value>Виберіть {0} в оглядачі збірок, щоб продублювати його.</value>
+  </data>
+  <data name="Recreated_6765">
+    <value>Виберіть {0} в оглядачі збірок, щоб відредагувати його метадані.</value>
+  </data>
+  <data name="Recreated_6766">
+    <value>Виберіть {0} для видалення.</value>
+  </data>
+  <data name="Recreated_6767">
+    <value>Виберіть збірку перед додаванням netmodule.</value>
+  </data>
+  <data name="Recreated_6768">
+    <value>Виберіть збірку перед використанням класичного декомпілятора «{0}».</value>
+  </data>
+  <data name="Recreated_6769">
+    <value>Виберіть вбудований ресурс .resources, щоб редагувати його елементи.</value>
+  </data>
+  <data name="Recreated_6770">
+    <value>Виберіть байти для збереження.</value>
+  </data>
+  <data name="Recreated_6771">
+    <value>Виберіть одну або більше збірок для закриття.</value>
+  </data>
+  <data name="Recreated_6772">
+    <value>Виберіть один або більше ресурсів для збереження.</value>
+  </data>
+  <data name="Recreated_6773">
+    <value>Вибрано 0x{0:X}..0x{1:X} ({2} байтів)</value>
+  </data>
+  <data name="Recreated_6774">
+    <value>Формат серіалізації</value>
+  </data>
+  <data name="Recreated_6775">
+    <value>Назва серіалізованого типу</value>
+  </data>
+  <data name="Recreated_6776">
+    <value>Налаштування застосовуються одразу після натискання «OK». Кожен профіль призначений для відповідної поверхні перегляду; «Типовий» — резервний для будь-якої іншої текстової поверхні.</value>
+  </data>
+  <data name="Recreated_6777">
+    <value>Налаштування, надані розширенням.</value>
+  </data>
+  <data name="Recreated_6778">
+    <value>Не вдалося завантажити сторінку налаштувань «{0}»: {1}</value>
+  </data>
+  <data name="Recreated_6779">
+    <value>Показувати структуру блоків</value>
+  </data>
+  <data name="Recreated_6780">
+    <value>Показувати код</value>
+  </data>
+  <data name="Recreated_6781">
+    <value>Показувати стовпець зміщення</value>
+  </data>
+  <data name="Recreated_6782">
+    <value>Показати або сховати горизонтальну та вертикальну смуги прокрутки редагованого редактора коду.</value>
+  </data>
+  <data name="Recreated_6783">
+    <value>Показати або сховати горизонтальну та вертикальну смуги прокрутки переглядача документа лише для читання.</value>
+  </data>
+  <data name="Recreated_6784">
+    <value>Показати значення</value>
+  </data>
+  <data name="Recreated_6785">
+    <value>Показувати стовпець значень</value>
+  </data>
+  <data name="Recreated_6786">
+    <value>Показує налаштовувані зображення позаду переглядача тексту, REPL, редактора коду, вікна виводу та Hex-редактора. Зображення можуть бути файлами або папками; додайте до запису префікс із параметрами, наприклад d|шлях, l|шлях або theme=Dark|шлях, щоб фільтрувати за темою.</value>
+  </data>
+  <data name="Recreated_6787">
+    <value>Знакові безпосередні операнди</value>
+  </data>
+  <data name="Recreated_6788">
+    <value>Знакові зміщення пам’яті</value>
+  </data>
+  <data name="Recreated_6789">
+    <value>Проста назва</value>
+  </data>
+  <data name="Recreated_6790">
+    <value>Проста назва (без шляху)</value>
+  </data>
+  <data name="Recreated_6791">
+    <value>Розмір</value>
+  </data>
+  <data name="Recreated_6792">
+    <value>Малі hex-числа в десятковій системі</value>
+  </data>
+  <data name="Recreated_6793">
+    <value>Не вдалося відсортувати таблицю метаданих: {0}</value>
+  </data>
+  <data name="Recreated_6794">
+    <value>Збірки відсортовано.</value>
+  </data>
+  <data name="Recreated_6795">
+    <value>Відсортовано таблицю метаданих {0}</value>
+  </data>
+  <data name="Recreated_6796">
+    <value>Пробіл після дужки пам’яті</value>
+  </data>
+  <data name="Recreated_6797">
+    <value>Пробіл між операторами додавання пам’яті</value>
+  </data>
+  <data name="Recreated_6798">
+    <value>Пробіл між операторами множення пам’яті</value>
+  </data>
+  <data name="Recreated_6799">
+    <value>Інтервали та макет</value>
+  </data>
+  <data name="Recreated_6800">
+    <value>Запуск…</value>
+  </data>
+  <data name="Recreated_6801">
+    <value>Час запуску: {0:0} мс</value>
+  </data>
+  <data name="Recreated_6802">
+    <value>Не вдалося зупинити: {0}</value>
+  </data>
+  <data name="Recreated_6803">
+    <value>Зупинено</value>
+  </data>
+  <data name="Recreated_6804">
+    <value>Зупинено сеанс відладки {0}.</value>
+  </data>
+  <data name="Recreated_6805">
+    <value>Напрямок розтягування</value>
+  </data>
+  <data name="Recreated_6806">
+    <value>Не вдалося замінити заглушкою.</value>
+  </data>
+  <data name="Recreated_6807">
+    <value>Успішно:            {0}</value>
+  </data>
+  <data name="Recreated_6808">
+    <value>Зведення — {0}</value>
+  </data>
+  <data name="Recreated_6809">
+    <value>Розмір табуляції (0 = використовувати пробіли)</value>
+  </data>
+  <data name="Recreated_6810">
+    <value>Рядок таблиці (напр., TypeDef 6 або 0x02000006):</value>
+  </data>
+  <data name="Recreated_6811">
+    <value>Параметри вкладок, смуг прокручування, масштабу та підсвічування налаштовуються на інших сторінках «Інтерактивний Visual Basic».</value>
+  </data>
+  <data name="Recreated_6812">
+    <value>Ціль не знайдено: {0}</value>
+  </data>
+  <data name="Recreated_6813">
+    <value>Цільовий профіль</value>
+  </data>
+  <data name="Recreated_6814">
+    <value>Текст</value>
+  </data>
+  <data name="Recreated_6815">
+    <value>Переглядач тексту — Смуги прокрутки</value>
+  </data>
+  <data name="Recreated_6816">
+    <value>Розширення AsmEditor (асемблер IL) не завантажено.</value>
+  </data>
+  <data name="Recreated_6817">
+    <value>Не вдалося розібрати дані ImageListStreamer.</value>
+  </data>
+  <data name="Recreated_6818">
+    <value>Останній випуск не містив тегу версії.</value>
+  </data>
+  <data name="Recreated_6819">
+    <value>Завантажений модуль не має маніфесту збірки.</value>
+  </data>
+  <data name="Recreated_6820">
+    <value>Дані ресурсу не є серіалізованим зображенням.</value>
+  </data>
+  <data name="Recreated_6821">
+    <value>Ресурс не є дійсним контейнером .resources.</value>
+  </data>
+  <data name="Recreated_6822">
+    <value>Розширення Scripting не завантажено.</value>
+  </data>
+  <data name="Recreated_6823">
+    <value>Час очікування перевірки оновлень вичерпано.</value>
+  </data>
+  <data name="Recreated_6824">
+    <value>У деякій збірці може бути код, що посилається на це поле. Ви впевнені, що хочете видалити поле?</value>
+  </data>
+  <data name="Recreated_6825">
+    <value>У деякій збірці може бути код, що посилається на цей метод. Ви впевнені, що хочете видалити метод?</value>
+  </data>
+  <data name="Recreated_6826">
+    <value>У деякій збірці може бути код, що посилається на цей тип. Ви впевнені, що хочете видалити тип?</value>
+  </data>
+  <data name="Recreated_6827">
+    <value>На поточному рядку немає точки зупинки для ввімкнення або вимкнення.</value>
+  </data>
+  <data name="Recreated_6828">
+    <value>Цей вузол не має вмісту, який можна декомпілювати.</value>
+  </data>
+  <data name="Recreated_6829">
+    <value>Перемкнено {0}.{1}</value>
+  </data>
+  <data name="Recreated_6830">
+    <value>Токен (десятковий або 0x hex):</value>
+  </data>
+  <data name="Recreated_6831">
+    <value>Не вдалося зіставити токен 0x{0:X8} із цим файлом.</value>
+  </data>
+  <data name="Recreated_6832">
+    <value>Токен 0x{0:X8} не знайдено в {1}.</value>
+  </data>
+  <data name="Recreated_6833">
+    <value>Токен {0} вказує на {1} (немає завантаженого визначення).</value>
+  </data>
+  <data name="Recreated_6834">
+    <value>Токен {0} вказує на {1}, але його не вдалося відкрити.</value>
+  </data>
+  <data name="Recreated_6835">
+    <value>Зверху ліворуч</value>
+  </data>
+  <data name="Recreated_6836">
+    <value>Верхнє поле (%)</value>
+  </data>
+  <data name="Recreated_6837">
+    <value>Зверху праворуч</value>
+  </data>
+  <data name="Recreated_6838">
+    <value>TRACE;МІЙ_СИМВОЛ</value>
+  </data>
+  <data name="Recreated_6839">
+    <value>Прозорий колір</value>
+  </data>
+  <data name="Recreated_6840">
+    <value>Посилання на тип: {0}</value>
+  </data>
+  <data name="Recreated_6841">
+    <value>Посилання на тип: {0} (цільова збірка не завантажена)</value>
+  </data>
+  <data name="Recreated_6842">
+    <value>Посилання на типи — {0}</value>
+  </data>
+  <data name="Recreated_6843">
+    <value>Посилання на типи: {0}</value>
+  </data>
+  <data name="Recreated_6844">
+    <value>Типи:</value>
+  </data>
+  <data name="Recreated_6845">
+    <value>Типи: {0}</value>
+  </data>
+  <data name="Recreated_6846">
+    <value>Мову інтерфейсу встановлено за замовчуванням операційної системи.</value>
+  </data>
+  <data name="Recreated_6847">
+    <value>Мову інтерфейсу встановлено: {0}.</value>
+  </data>
+  <data name="Recreated_6848">
+    <value>Інтерфейс: Avalonia 12.2.2
+</value>
+  </data>
+  <data name="Recreated_6849">
+    <value>Скасовано: {0}</value>
+  </data>
+  <data name="Recreated_6850">
+    <value>Невідома культура: {0}</value>
+  </data>
+  <data name="Recreated_6851">
+    <value>Невідома мова: {0}</value>
+  </data>
+  <data name="Recreated_6852">
+    <value>Невідома сутність метаданих.</value>
+  </data>
+  <data name="Recreated_6853">
+    <value>Невідома тема: {0}</value>
+  </data>
+  <data name="Recreated_6854">
+    <value>Невідоме вікно інструментів: {0}</value>
+  </data>
+  <data name="Recreated_6855">
+    <value>непідтримувані дані</value>
+  </data>
+  <data name="Recreated_6856">
+    <value>непідтримуваний потік зображення</value>
+  </data>
+  <data name="Recreated_6857">
+    <value>Лише вгору</value>
+  </data>
+  <data name="Recreated_6858">
+    <value>Доступне оновлення: v{0}</value>
+  </data>
+  <data name="Recreated_6859">
+    <value>Доступне оновлення v{0} (ігноровано).</value>
+  </data>
+  <data name="Recreated_6860">
+    <value>Доступне оновлення v{0}.</value>
+  </data>
+  <data name="Recreated_6861">
+    <value>Оновлено мітки закладок.</value>
+  </data>
+  <data name="Recreated_6862">
+    <value>Оновлено мітки для закладок: {0}.</value>
+  </data>
+  <data name="Recreated_6863">
+    <value>Декоратори у верхньому регістрі</value>
+  </data>
+  <data name="Recreated_6864">
+    <value>Усе у верхньому регістрі</value>
+  </data>
+  <data name="Recreated_6865">
+    <value>Hex-цифри у верхньому регістрі</value>
+  </data>
+  <data name="Recreated_6866">
+    <value>Ключові слова у верхньому регістрі</value>
+  </data>
+  <data name="Recreated_6867">
+    <value>Мнемоніки у верхньому регістрі</value>
+  </data>
+  <data name="Recreated_6868">
+    <value>Префікси у верхньому регістрі</value>
+  </data>
+  <data name="Recreated_6869">
+    <value>Регістри у верхньому регістрі</value>
+  </data>
+  <data name="Recreated_6870">
+    <value>Використовувати шістнадцяткові цифри в нижньому регістрі (зміщення)</value>
+  </data>
+  <data name="Recreated_6871">
+    <value>Використовувати шістнадцяткові цифри в нижньому регістрі (значення)</value>
+  </data>
+  <data name="Recreated_6872">
+    <value>Використовувати введення-виведення з відображенням у пам’ять під час відкриття файлів</value>
+  </data>
+  <data name="Recreated_6873">
+    <value>Використовувати псевдооперації</value>
+  </data>
+  <data name="Recreated_6874">
+    <value>Значення / рядок</value>
+  </data>
+  <data name="Recreated_6875">
+    <value>Формат значення</value>
+  </data>
+  <data name="Recreated_6876">
+    <value>VB — Додатково</value>
+  </data>
+  <data name="Recreated_6877">
+    <value>VB — Загальні</value>
+  </data>
+  <data name="Recreated_6878">
+    <value>VB — Смуги прокрутки</value>
+  </data>
+  <data name="Recreated_6879">
+    <value>VB — Вкладки</value>
+  </data>
+  <data name="Recreated_6880">
+    <value>Версія: {0}</value>
+  </data>
+  <data name="Recreated_6881">
+    <value>Вертикальне зміщення</value>
+  </data>
+  <data name="Recreated_6882">
+    <value>Visual Basic (VB)</value>
+  </data>
+  <data name="Recreated_6883">
+    <value>Інтерактивний Visual Basic</value>
+  </data>
+  <data name="Recreated_6884">
+    <value>Якщо вимкнено (типово), файли читаються в пам’ять; якщо увімкнено, файли відображаються в пам’ять під час відкриття.</value>
+  </data>
+  <data name="Recreated_6885">
+    <value>Весь модуль — {0}</value>
+  </data>
+  <data name="Recreated_6886">
+    <value>Інтеграція з Провідником Windows (контекстне меню «Відкрити за допомогою dnSpy»)</value>
+  </data>
+  <data name="Recreated_6887">
+    <value>Інтеграція з Провідником Windows підтримується лише у Windows.</value>
+  </data>
+  <data name="Recreated_6888">
+    <value>Візуальні гліфи перенесення слів</value>
+  </data>
+  <data name="Recreated_6889">
+    <value>Ви використовуєте останню версію (v{0}).</value>
+  </data>
+  <data name="Recreated_6890">
+    <value>{0:N0} байтів  ·  Hex-подання</value>
+  </data>
+  <data name="Recreated_6891">
+    <value>{0:N0} рядків  ·  BAML декомпільовано в XAML</value>
+  </data>
+  <data name="Recreated_6892">
+    <value>{0:N0} рядків  ·  огляд PE / метаданих</value>
+  </data>
+  <data name="Recreated_6893">
+    <value>{0:N0} рядків  ·  попередній перегляд ресурсу</value>
+  </data>
+  <data name="Recreated_6894">
+    <value>{0} (рядок метаданих {1}; у завантажених збірках немає доступного визначення).</value>
+  </data>
+  <data name="Recreated_6895">
+    <value>{0} байтів</value>
+  </data>
+  <data name="Recreated_6896">
+    <value>Стиль коду {0}</value>
+  </data>
+  <data name="Recreated_6897">
+    <value>Створення {0} скасовано.</value>
+  </data>
+  <data name="Recreated_6898">
+    <value>Пропущено перетягнутих елементів через фільтр перетягуваних елементів: {0} ({1}).</value>
+  </data>
+  <data name="Recreated_6899">
+    <value>Пропущено перетягнутих елементів через фільтр перетягуваних елементів: {0}.</value>
+  </data>
+  <data name="Recreated_6900">
+    <value>Розширень: {0} (увімкнено: {1}, вимкнено: {2}), невдалих: {3}.</value>
+  </data>
+  <data name="Recreated_6901">
+    <value>Завантажено розширень: {0} із вбудованих збірок розширень і папки розширень.</value>
+  </data>
+  <data name="Recreated_6902">
+    <value>{0} завершилося помилкою: {1}</value>
+  </data>
+  <data name="Recreated_6903">
+    <value>{0} файл</value>
+  </data>
+  <data name="Recreated_6904">
+    <value>{0} не має ресурсів.</value>
+  </data>
+  <data name="Recreated_6905">
+    <value>{0} не має {1}.</value>
+  </data>
+  <data name="Recreated_6906">
+    <value>{0} у {1}. Збережіть збірку, щоб закріпити зміну.</value>
+  </data>
+  <data name="Recreated_6907">
+    <value>Вибрано «Інтерактивний {0}».</value>
+  </data>
+  <data name="Recreated_6908">
+    <value>{0} вже завантажено.</value>
+  </data>
+  <data name="Recreated_6909">
+    <value>{0} існує лише в пам’яті; збережіть його перед перезавантаженням.</value>
+  </data>
+  <data name="Recreated_6910">
+    <value>Назва {0}:</value>
+  </data>
+  <data name="Recreated_6911">
+    <value>Процесів: {0} (.NET: {1}) · сеансів: {2}</value>
+  </data>
+  <data name="Recreated_6912">
+    <value>{0} — Додатково</value>
+  </data>
+  <data name="Recreated_6913">
+    <value>{0} — двійкові дані, {1} байтів</value>
+  </data>
+  <data name="Recreated_6914">
+    <value>{0} — зображення, {1} байтів</value>
+  </data>
+  <data name="Recreated_6915">
+    <value>{0} — ImageListStreamer, зображень: {1}, {2}x{3}</value>
+  </data>
+  <data name="Recreated_6916">
+    <value>{0} — порожньо (null)</value>
+  </data>
+  <data name="Recreated_6917">
+    <value>{0} — Смуги прокрутки</value>
+  </data>
+  <data name="Recreated_6918">
+    <value>{0} — серіалізоване зображення, {1} байтів</value>
+  </data>
+  <data name="Recreated_6919">
+    <value>{0} — рядок, {1} символів</value>
+  </data>
+  <data name="Recreated_6920">
+    <value>{0} — Вкладки</value>
+  </data>
+  <data name="Recreated_6921">
+    <value>{0} — текст, {1} байтів</value>
+  </data>
+  <data name="Recreated_6922">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Recreated_6923">
+    <value>{0}/{1} за адресою 0x{2:X}</value>
+  </data>
+  <data name="Recreated_6924">
+    <value>{0}: хост діалогу метаданих не приєднано.</value>
+  </data>
+  <data name="Recreated_6925">
+    <value>{0}: спершу виберіть відповідний вузол в оглядачі збірок.</value>
+  </data>
+  <data name="Recreated_6926">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="Recreated_6927">
+    <value>Мова операційної системи</value>
+  </data>
+  <data name="Recreated_6928">
+    <value>Переглядач тексту (переглядач документа)</value>
+  </data>
+  <data name="Recreated_6929">
+    <value>Вікно виводу (журнал)</value>
+  </data>
+  <data name="Recreated_6930">
+    <value>MASM</value>
+  </data>
+  <data name="Recreated_6931">
+    <value>NASM</value>
+  </data>
+  <data name="Recreated_6932">
+    <value>Темна</value>
+  </data>
+  <data name="Recreated_6933">
+    <value>Світла</value>
+  </data>
+  <data name="Recreated_6934">
+    <value>Синя</value>
+  </data>
+  <data name="Recreated_6935">
+    <value>Висока контрастність</value>
+  </data>
+  <data name="Recreated_6936">
+    <value>Записати тіло з поверненням true</value>
+  </data>
+  <data name="Recreated_6937">
+    <value>Записати тіло з поверненням false</value>
+  </data>
+  <data name="Recreated_6938">
+    <value>Записати порожнє тіло</value>
+  </data>
+  <data name="Recreated_6939">
+    <value>Копіювати тіло методу</value>
+  </data>
+  <data name="Recreated_6940">
+    <value>Вставити тіло методу</value>
+  </data>
+  <data name="Recreated_6941">
+    <value>КОМАНДНИЙ РЯДОК</value>
   </data>
 </root>
