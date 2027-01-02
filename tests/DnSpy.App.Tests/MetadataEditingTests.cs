@@ -738,7 +738,7 @@ public sealed class MetadataEditingTests
 		s.Vm.UndoMetadataEditCommand.Execute(null);
 		WaitJobs();
 		Assert.Equal("DnSpy.SampleLibrary", assembly.Name);
-		Assert.Equal("1.0.0.0", assembly.Version);
+		Assert.Equal(typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.GetName().Version!.ToString(), assembly.Version);
 		Assert.True(s.Vm.RedoMetadataEditCommand.CanExecute(null));
 		s.Vm.RedoMetadataEditCommand.Execute(null);
 		WaitJobs();

@@ -419,7 +419,7 @@ public sealed class EditCodeWindowTests
         try
         {
             Assert.StartsWith("Add Class - ", window.Title);
-            Assert.Contains("DnSpy.SampleLibrary (1.0.0.0)", window.Title);
+            Assert.Contains($"DnSpy.SampleLibrary ({typeof(DnSpy.SampleLibrary.TaskBoard).Assembly.GetName().Version})", window.Title);
 
             window.CodeText =
                 "namespace DnSpy.SampleLibrary\n" +

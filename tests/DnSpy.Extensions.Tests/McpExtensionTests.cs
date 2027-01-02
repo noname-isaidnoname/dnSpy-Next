@@ -122,7 +122,7 @@ public sealed class McpExtensionTests
 		Assert.False(result.GetProperty("capabilities").GetProperty("tools").GetProperty("listChanged").GetBoolean());
 		var serverInfo = result.GetProperty("serverInfo");
 		Assert.Equal("dnSpy Next MCP", serverInfo.GetProperty("name").GetString());
-		Assert.Equal("1.0.0", serverInfo.GetProperty("version").GetString());
+		Assert.Equal(DnSpy.Core.ProductInfo.Version, serverInfo.GetProperty("version").GetString());
 	}
 
 	[Fact]
