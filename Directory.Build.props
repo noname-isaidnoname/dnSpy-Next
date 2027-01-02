@@ -8,8 +8,8 @@
     <InvariantGlobalization>false</InvariantGlobalization>
     <NeutralLanguage>en</NeutralLanguage>
     <!-- App version source of truth: <Version> is X.Y.Z, informational version is vX.Y.Z (dnSpyEx-style). -->
-    <Version>1.0.0</Version>
-    <InformationalVersion>v1.0.0</InformationalVersion>
+    <Version>1.1.0</Version>
+    <InformationalVersion>v1.1.0</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
